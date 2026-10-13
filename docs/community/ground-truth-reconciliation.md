@@ -8,12 +8,12 @@ This page compares what Bezgelor holds with the facts harvested from archived re
 
 | What | Count |
 |---|---:|
-| creatures in scope | 4,690 |
+| creatures in scope | 4,730 |
 | creatures with a fact | 362 |
 | creatures in scope with no name in our texts (cannot be matched) | 9 |
 | built-instance bosses and minibosses | 285 |
 | of those, with a fact | 186 |
-| built-instance creatures in scope | 1,175 |
+| built-instance creatures in scope | 1,215 |
 | built-instance creatures with a fact | 293 |
 | vendors in scope (vendor_inventories.json) | 80 |
 | vendors with retail stock | 66 |
@@ -33,16 +33,16 @@ The ids in the facts are the client's: ability rows: 1,579; ability spell ids th
 
 | Area | confirmed | contradicted | filled | no source |
 |---|---:|---:|---:|---:|
-| creature level | 326 | 2 | 2 | 4360 |
-| creature health | 19 | 311 | 0 | 4360 |
-| creature abilities | 79 | 58 | 150 | 4403 |
-| creature health vs retail capture | 25 | 2230 | 0 | 2435 |
-| guide numbers (Dulfy, patch notes) | 13 | 11 | 30 | 0 |
-| instance creature level | 260 | 0 | 2 | 913 |
-| instance creature health | 18 | 244 | 0 | 913 |
-| instance creature abilities | 79 | 58 | 144 | 894 |
+| creature level | 326 | 2 | 2 | 4400 |
+| creature health | 224 | 106 | 0 | 4400 |
+| creature abilities | 79 | 58 | 150 | 4443 |
+| creature health vs retail capture | 2240 | 15 | 0 | 2475 |
+| guide numbers (Dulfy, patch notes) | 12 | 12 | 30 | 0 |
+| instance creature level | 260 | 0 | 2 | 953 |
+| instance creature health | 160 | 102 | 0 | 953 |
+| instance creature abilities | 79 | 58 | 144 | 934 |
 | vendor stock | 9 | 56 | 1 | 14 |
-| drop pools | 2 | 102 | 103 | 4483 |
+| drop pools | 2 | 102 | 103 | 4523 |
 | quest level | 652 | 2 | 0 | 145 |
 | quest minimum level | 652 | 2 | 0 | 145 |
 | quest giver | 537 | 2 | 50 | 210 |
@@ -53,68 +53,53 @@ The ids in the facts are the client's: ability rows: 1,579; ability spell ids th
 ## How to read the creature rows
 
 * **Level**: our level is the Level stat of the retail spawn capture (NexusForever world database) where there is one, otherwise the built instance's level. A Jabbithole creature page pools every level variant of a (name, zone) pair, so the source gives a range and "confirmed" means our level lies inside it.
-* **Health**: the server computes max health from the client tables (CreatureLevel x archetype x difficulty x tier). We evaluate that formula at the source's own levels and compare with the source's health (tolerance 1.5%). For a page with a level range the two ends are compared.
+* **Health**: the server computes max health as BaseHealth' + 14 x Stamina', where each is the creature's Creature2OverrideProperties value or CreatureLevel x archetype x difficulty x tier (`BezgelorWorld.CreatureProperties`; [semantic registry](semantic-registry.md), "Creature max health"). We evaluate that formula at the source's own levels and compare with the source's health (tolerance 1.5%). For a page with a level range the two ends are compared.
 * **Abilities**: compared by name with the ability lists of our encounter data (only built instances have one). For every other creature the source fills a list we do not have.
-* **Versions**: a Jabbithole page records the last game version it was seen in (open beta, launch, Drop 3, 4 or 5, "live"); for the pages used here the newest is Drop 5, which is before WildStar: Reloaded (Drop 6, 2015-09-29), which re-levelled dungeons and changed some creature health (for example Kel Voreth, now level 25, normal-mode trash health lowered by 10-15%). Our client is the final build. A disagreement can therefore be a version difference rather than an error; where a dated patch note settles it the row says so.
+* **Versions (eras)**: Bezgelor targets the final live game (after Reloaded and free-to-play), the build of our client. A Jabbithole page records the last game version it was seen in (open beta, launch, Drop 3, 4 or 5, "live"); for the pages used here the newest is Drop 5, which is before WildStar: Reloaded (Drop 6, 2015-09-29), which re-levelled dungeons and changed some creature health (for example Kel Voreth, now level 25, normal-mode trash health lowered by 10-15%). Dulfy's guides are from July 2014 (launch era). The NexusForever retail captures are from the final era: their zones hold free-to-play NPCs (the Protostar Store Consultant in every starting zone, the zone envoys) and Thayd an Arcterra Emissary. Where an older source agrees with the final era, our value is checked by both; where it disagrees, Bezgelor keeps the final build's value and the row is a version difference; where a dated patch note settles it the row says so.
 * **Drops**: the source's percentages are shares of recorded drops, never per-kill rates. We compare membership (is each retail item one our pool for that creature can produce: family junk, body materials, family meat; gear is a level-based pool?) and, per loot tier, the relative weights of the item classes.
 
-## Health: the formula against retail
+## Health: the formula against the retail captures (final era)
 
-358 comparisons at the source's own levels; median ratio ours/retail 0.886; 19 within 1.5%.
+The NexusForever world database holds, for each captured spawn, the Health and Level the retail server sent; the captures are from the final live era (see Versions above). For the 2,255 scope creatures that have both, the server's formula gives the captured health (within 1.5%) for **2,240**; median ratio ours/retail 1.000. Before the correction of 2026-10-12 (the table default alone: no Stamina term, no Creature2OverrideProperties) it was 25, median 0.797. Where Jabbithole also has a page for the same creature, the captured health equals the archive's health at the same level in 114 of 120 comparisons, so the two sources corroborate each other.
+
+| Level band | creatures | median ours/retail | within 1.5% | before: median | before: within |
+|---|---:|---:|---:|---:|---:|
+| 1-10 | 1140 | 1.0 | 1128 | 0.728 | 24 |
+| 11-20 | 349 | 1.0 | 348 | 0.801 | 1 |
+| 21-30 | 586 | 1.0 | 584 | 0.847 | 0 |
+| 31-40 | 18 | 1.0 | 18 | 0.885 | 0 |
+| 41-50 | 115 | 1.0 | 115 | 0.888 | 0 |
+| 51-60 | 45 | 1.0 | 45 | 0.888 | 0 |
+| 61-70 | 2 | 1.0 | 2 | 0.888 | 0 |
+
+The server gives a creature `CreatureProperties.max_health(creature, level)` and does not read the captured Health: the formula reproduces it, and the captures it does not reproduce are mostly creatures captured hurt (several healths for one creature and level, the largest equal to the formula) or scripted below full health. How the formula was found: [semantic registry](semantic-registry.md), "Creature max health"; [#229](https://github.com/jrimmer/bezgelor/issues/229).
+
+## Health: the formula against the archive (Jabbithole)
+
+358 comparisons at the source's own levels; median ratio ours/retail 1.000; 251 within 1.5%.
 
 | Level band | comparisons | median ours/retail |
 |---|---:|---:|
-| 1-10 | 62 | 0.727 |
-| 11-20 | 51 | 0.832 |
-| 21-30 | 45 | 0.884 |
-| 31-40 | 17 | 0.946 |
-| 41-50 | 183 | 1.014 |
+| 1-10 | 62 | 1.0 |
+| 11-20 | 51 | 1.0 |
+| 21-30 | 45 | 1.0 |
+| 31-40 | 17 | 1.0 |
+| 41-50 | 183 | 1.0 |
 
-## Health: the formula against the retail captures
+By the game version each page records (its era):
 
-The NexusForever world database holds, for each captured spawn, the Health and Level the retail server sent. For the 2,253 scope creatures that have both, the formula health at the captured level has a median ratio of **0.797** (ours/retail). Where Jabbithole also has a page for the same creature, the captured health equals the archive's health at the same level in 112 of 120 comparisons, so the two sources corroborate each other.
-
-| Level band | creatures | median ours/retail | within 1.5% |
+| Where | Jabbithole version | confirmed | contradicted |
 |---|---:|---:|---:|
-| 1-10 | 1138 | 0.728 | 24 |
-| 11-20 | 349 | 0.801 | 1 |
-| 21-30 | 586 | 0.847 | 0 |
-| 31-40 | 18 | 0.885 | 0 |
-| 41-50 | 115 | 0.888 | 0 |
-| 51-60 | 45 | 0.888 | 0 |
-| 61-70 | 2 | 0.888 | 0 |
+| built instance | Drop 3 | 2 | 0 |
+| built instance | Drop 4 | 9 | 5 |
+| built instance | Drop 5 | 146 | 94 |
+| built instance | launch | 1 | 3 |
+| built instance | live | 1 | 0 |
+| built instance | open beta | 1 | 0 |
+| open world | Drop 4 | 1 | 0 |
+| open world | Drop 5 | 63 | 4 |
 
-The server gives a creature `CreatureProperties.max_health(creature, level)` (the client-table formula) and does not use the captured Health. In every level band the median ratio is below 1: the formula gives less health than the retail servers sent. Why is not settled by data alone: the client tables of the final build may differ from the build the captures were taken on, or the retail server added a scaling the tables do not hold. Tracked in [#229](https://github.com/jrimmer/bezgelor/issues/229).
-
-Dividing each captured health by the creature's archetype, difficulty and tier multipliers gives the base health the retail servers used at that level. Its median per level (levels with 20 or more captured creatures), beside `CreatureLevel` BaseHealth:
-
-| Level | creatures | implied base health | client BaseHealth | implied / client |
-|---|---:|---:|---:|---:|
-| 1 | 209 | 185 | 136 | 1.359 |
-| 3 | 131 | 496 | 342 | 1.451 |
-| 4 | 59 | 870 | 570 | 1.526 |
-| 5 | 85 | 1,139 | 736 | 1.548 |
-| 6 | 209 | 1,254 | 914 | 1.373 |
-| 7 | 72 | 1,872 | 1,334 | 1.403 |
-| 8 | 133 | 2,188 | 1,715 | 1.276 |
-| 9 | 84 | 2,831 | 2,295 | 1.233 |
-| 10 | 157 | 3,385 | 2,777 | 1.219 |
-| 11 | 111 | 4,238 | 3,283 | 1.291 |
-| 12 | 96 | 4,869 | 3,826 | 1.272 |
-| 13 | 83 | 5,783 | 4,649 | 1.244 |
-| 14 | 21 | 6,436 | 5,129 | 1.255 |
-| 22 | 33 | 14,044 | 12,013 | 1.169 |
-| 23 | 111 | 14,806 | 12,495 | 1.185 |
-| 24 | 128 | 15,474 | 13,019 | 1.189 |
-| 25 | 91 | 15,875 | 13,752 | 1.154 |
-| 26 | 35 | 16,813 | 14,279 | 1.177 |
-| 27 | 37 | 17,594 | 14,699 | 1.197 |
-| 28 | 35 | 18,341 | 15,329 | 1.196 |
-| 30 | 94 | 19,584 | 17,350 | 1.129 |
-| 50 | 110 | 44,692 | 39,706 | 1.126 |
-| 60 | 45 | 44,692 | 39,706 | 1.126 |
-
-The ratio is not one number (from 1.13 to 1.55 over these levels, highest at the lowest levels), so a single scale factor would not reproduce the captures. The captured figures are a table of their own.
+Open-world pages (Drop 5) agree with the formula, as the final-era captures do. Most built-instance pages that differ are level-50 veteran creatures whose Drop 5 health is 10-20% below the final build's: the final client's Creature2OverrideProperties rows were raised after Drop 5 (Blade-Wind's veteran page says 1,000,014, the Drop 5 override of 1,000,000 plus 14 x a Stamina override of 1; the final build has 1,150,000), and level-50 trash comes out 1.2 times the Drop 5 figure. Those are an older era, and Bezgelor keeps the final build's value. Others pool several Creature2 rows of one name (a page cannot say which row its figure belongs to).
 
 ## Built-instance bosses and creatures
 
@@ -122,72 +107,72 @@ Tracked in [#230](https://github.com/jrimmer/bezgelor/issues/230) (health) and [
 
 ### Health contradicted
 
-244 contradicted.
+102 contradicted.
 
-| Creature | Instance | Level (retail) | Ours at that level | Retail health |
-|---|---:|---:|---:|---:|
-| Shadeleaf Mystic (9636) | malgrave-trail | 6-7 | 662 / 967 | 1,032 / 1,399 |
-| Shadeleaf Novice (9637) | malgrave-trail | 6-7 | 556 / 812 | 867 / 1,176 |
-| Ullana Shadeleaf (9773) | malgrave-trail | 7-7 | 1,207 | 1,746 |
-| Blade-Wind the Invoker (17160) | stormtalons-lair | 20-20 | 217,381 | 117,590 |
-| Stormtalon (17163) | stormtalons-lair | 20-20 | 217,381 | 225,000 |
-| Aethros (17166) | stormtalons-lair | 20-20 | 217,381 | 137,250 |
-| Crimson Drudger (17891) | malgrave-trail | 15-19 | 2,869 / 4,626 | 3,763 / 5,777 |
-| Crimson Gunmancer (17896) | malgrave-trail | 18-18 | 4,887 | 6,178 |
-| Arsenax Severus (17928) | hycrest-insurrection | 15-15 | 98,127 | 58,900 |
-| Blisterbone Dreglord (19818) | malgrave-trail | 45-45 | 414,843 | 521,809 |
-| Elemental Horror (20584) | malgrave-trail | 45-45 | 917,950 | 464,517 |
-| Gurk (20828) | malgrave-trail | 45-45 | 917,950 | 1,137,139 |
-| Toxicologist Poxic (21651) | malgrave-trail | 16-16 | 4,961 | 6,393 |
-| Corporal Vizrek (22168) | siege-of-tempest-refuge | 30-30 | 379,284 | 422,570 |
-| Fuelfuze Technician (22269) | malgrave-trail | 16-16 | 3,385 | 4,158 |
-| Fuelfuze Operations Overseer (22270) | malgrave-trail | 16-17 | 3,767 / 4,389 | 4,915 / 5,611 |
-| Fuelfuze Demolitionist (22272) | malgrave-trail | 16-16 | 3,209 | 4,173 |
-| Blackfrost Agent (22583) | malgrave-trail | 23-24 | 5,832 / 6,076 | 7,271 / 7,605 |
-| Blackfrost Security (22680) | malgrave-trail | 22-24 | 5,685 / 6,161 | 7,054 / 7,690 |
-| Blackfrost Analyst (22681) | malgrave-trail | 23-23 | 6,237 | 7,391 |
-| Deadwind Jackal (23450) | malgrave-trail | 7-8 | 988 / 1,270 | 1,420 / 1,783 |
-| "Ransacker" Rorgh (23455) | outpost-m-13 | 14-14 | 3,604 | 4,813 |
-| Deadwind Caster (23456) | malgrave-trail | 7-7 | 812 | 1,176 |
-| "Twitchy" Groo (23503) | hycrest-insurrection | 15-15 | 45,877 | 60,383 |
-| Captain Milo (23532) | outpost-m-13 | 11-14 | 4,440 / 6,937 | 5,360 / 8,146 |
-| Tragg (23801) | crimelords-of-whitevale | 40-40 | 251,807 | 266,270 |
-| Captain Onghr (23832) | crimelords-of-whitevale | 50-50 | 400,619 | 507,260 |
-| Goonbot (23843) | crimelords-of-whitevale | 40-40 | 192,873 | 202,720 |
-| Arcanist Breeze-Binder (24474) | stormtalons-lair | 20-20 | 108,690 | 128,375 |
-| Thunderfoot (24475) | skullcano | 35-35 | 436,552 | 355,709 |
-| Bosun Octog (24486) | skullcano | 35-35 | 436,552 | 327,049 |
-| Mordechai Redmoon (24489) | skullcano | 35-35 | 436,552 | 354,679 |
-| Quartermaster Gruh'ar (24490) | skullcano | 35-35 | 218,276 | 244,019 |
-| Stew-Shaman Tugga (24493) | skullcano | 35-35 | 436,552 | 349,569 |
-| Thunderfoot (24893) | skullcano | 50-50 | 1,396,641 | 1,562,659 |
-| Bosun Octog (24894) | skullcano | 50-50 | 1,396,641 | 1,064,444 |
-| Mordechai Redmoon (24895) | skullcano | 50-50 | 1,396,641 | 1,077,659 |
-| Stew-Shaman Tugga (24898) | skullcano | 50-50 | 1,396,641 | 883,349 |
-| Panzera (25710) | war-of-the-wilds | 25-25 | 64,804 | 41,912 |
-| Giant Moodie Totem (25952) | war-of-the-wilds | 25-25 | 93,678 | 285,761 |
-| Lord Hoarfrost (25967) | war-of-the-wilds | 25-25 | 144,533 | 255,850 |
-| Glaciax (25968) | war-of-the-wilds | 25-25 | 150,314 | 264,520 |
-| The Frozen Corrupter (25970) | war-of-the-wilds | 25-25 | 135,861 | 242,850 |
-| Exile Warbot (25992) | hycrest-insurrection | 6-6 | 677 | 1,139 |
-| Honeyhive Sentinel (26154) | crimelords-of-whitevale | 17-18 | 5,730 / 6,380 | 6,952 / 7,671 |
-| High Clanlord Zhur the Risen (26444) | protogames-academy | 14-14 | 3,604 | 4,813 |
-| Deadringer Shallaos (28599) | sanctuary-of-the-swordmaiden | 50-50 | 1,396,641 | 757,769 |
-| Deadringer Shallaos (28600) | sanctuary-of-the-swordmaiden | 50-50 | 834,623 | 757,769 |
-| Ondu Lifeweaver (28720) | sanctuary-of-the-swordmaiden | 50-50 | 1,396,641 | 2,432,659 |
-| Ondu Lifeweaver (28721) | sanctuary-of-the-swordmaiden | 50-50 | 834,623 | 1,147,252 |
-| Moldwood Overlord Skash (28728) | sanctuary-of-the-swordmaiden | 50-50 | 1,396,641 | 1,622,659 |
-| Rayna Darkspeaker (28732) | sanctuary-of-the-swordmaiden | 50-50 | 1,396,641 | 1,332,659 |
-| Spiritmother Selene the Corrupted (28736) | sanctuary-of-the-swordmaiden | 50-50 | 1,396,641 | 887,659 |
-| Lifeweaver Guardian (28774) | sanctuary-of-the-swordmaiden | 50-50 | 417,311 | 431,866 |
-| Lifeweaver Guardian (28775) | sanctuary-of-the-swordmaiden | 50-50 | 698,320 | 561,329 |
-| Corrupted Edgesmith Torian (28986) | sanctuary-of-the-swordmaiden | 50-50 | 698,320 | 462,329 |
-| Corrupted Lifecaller Khalee (28992) | sanctuary-of-the-swordmaiden | 50-50 | 417,311 | 482,836 |
-| Corrupted Lifecaller Khalee (28993) | sanctuary-of-the-swordmaiden | 50-50 | 698,320 | 772,309 |
-| Corrupted Deathbringer Dareia (28995) | sanctuary-of-the-swordmaiden | 50-50 | 417,311 | 431,866 |
-| Corrupted Deathbringer Dareia (28996) | sanctuary-of-the-swordmaiden | 50-50 | 698,320 | 474,569 |
+| Creature | Instance | Level (retail) | Ours at that level | Retail health | Era (Jabbithole version) |
+|---|---:|---:|---:|---:|---:|
+| Blisterbone Dreglord (19818) | malgrave-trail | 45-45 | 492,477 | 521,809 | Drop 5 |
+| Elemental Horror (20584) | malgrave-trail | 45-45 | 455,269 | 464,517 | Drop 5 |
+| Gurk (20828) | malgrave-trail | 45-45 | 1,073,220 | 1,137,139 | Drop 5 |
+| Corporal Vizrek (22168) | siege-of-tempest-refuge | 30-30 | 445,293 | 422,570 | Drop 5 |
+| Captain Onghr (23832) | crimelords-of-whitevale | 50-50 | 339,080 | 507,260 | launch |
+| Stew-Shaman Tugga (24493) | skullcano | 35-35 | 376,569 | 349,569 | Drop 5 |
+| Thunderfoot (24893) | skullcano | 50-50 | 1,776,409 | 1,562,659 | Drop 5 |
+| Bosun Octog (24894) | skullcano | 50-50 | 1,234,259 | 1,064,444 | Drop 5 |
+| Mordechai Redmoon (24895) | skullcano | 50-50 | 1,218,409 | 1,077,659 | Drop 5 |
+| Quartermaster Gruh'ar (24896) | skullcano | 50-50 | 593,754 | 525,879 | Drop 5 |
+| Stew-Shaman Tugga (24898) | skullcano | 50-50 | 1,109,099 | 883,349 | Drop 5 |
+| Giant Moodie Totem (25952) | war-of-the-wilds | 25-25 | 93,692 | 285,761 | Drop 5 |
+| Deadringer Shallaos (28599) | sanctuary-of-the-swordmaiden | 50-50 | 771,519 | 757,769 | Drop 5 |
+| Ondu Lifeweaver (28720) | sanctuary-of-the-swordmaiden | 50-50 | 2,776,409 | 2,432,659 | Drop 5 |
+| Moldwood Overlord Skash (28728) | sanctuary-of-the-swordmaiden | 50-50 | 1,836,409 | 1,622,659 | Drop 5 |
+| Rayna Darkspeaker (28732) | sanctuary-of-the-swordmaiden | 50-50 | 1,516,409 | 1,332,659 | Drop 5 |
+| Spiritmother Selene the Corrupted (28736) | sanctuary-of-the-swordmaiden | 50-50 | 999,659 | 887,659 | Drop 5 |
+| Lifeweaver Guardian (28775) | sanctuary-of-the-swordmaiden | 50-50 | 634,954 | 561,329 | Drop 5 |
+| Corrupted Edgesmith Torian (28986) | sanctuary-of-the-swordmaiden | 50-50 | 521,204 | 462,329 | Drop 5 |
+| Corrupted Lifecaller Khalee (28993) | sanctuary-of-the-swordmaiden | 50-50 | 877,604 | 772,309 | Drop 5 |
+| Corrupted Deathbringer Dareia (28996) | sanctuary-of-the-swordmaiden | 50-50 | 534,904 | 474,569 | Drop 5 |
+| Elder Moldwood Ravager (29199) | sanctuary-of-the-swordmaiden | 50-50 | 1,043,204 | 916,329 | Drop 5 |
+| Corrupted Deathsting Swarmer (29249) | sanctuary-of-the-swordmaiden | 50-50 | 462,110 | 385,042 | Drop 5 |
+| Corrupted Deathsting Hive Defender (29252) | sanctuary-of-the-swordmaiden | 50-50 | 511,987 | 426,600 | Drop 5 |
+| Flame-Crazed Demon (29255) | sanctuary-of-the-swordmaiden | 50-50 | 517,704 | 459,329 | Drop 5 |
+| Corrupted Deathbringer (29304) | sanctuary-of-the-swordmaiden | 50-50 | 494,579 | 412,095 | Drop 5 |
+| Forgemaster Trogun (32531) | ruins-of-kel-voreth | 20-20 | 235,200 | 185,200 | Drop 5 |
+| Forgemaster Trogun (32533) | ruins-of-kel-voreth | 50-50 | 1,346,409 | 1,159,209 | Drop 5 |
+| Grond the Corpsemaker (32534) | ruins-of-kel-voreth | 20-20 | 256,751 | 274,190 | Drop 5 |
+| Grond the Corpsemaker (32535) | ruins-of-kel-voreth | 50-50 | 1,149,409 | 1,017,589 | Drop 5 |
+| Slavemaster Drokk (32536) | ruins-of-kel-voreth | 20-20 | 200,330 | 150,330 | Drop 5 |
+| Slavemaster Drokk (32539) | ruins-of-kel-voreth | 50-50 | 1,396,409 | 1,232,659 | Drop 5 |
+| N22 Augmentor (32684) | crimelords-of-whitevale | 10-11 | 2,309 / 2,688 | 1,940 / 2,688 | Drop 5 |
+| Aethros (32703) | stormtalons-lair | 50-50 | 1,246,409 | 1,089,659 | Drop 5 |
+| Aethros (32937) | stormtalons-lair | 20-20 | 256,751 | 137,250 | Drop 5 |
+| Darkwitch Gurka (33050) | ruins-of-kel-voreth | 50-50 | 925,904 | 626,329 | Drop 5 |
+| Overseer Drift-Catcher (33362) | stormtalons-lair | 50-50 | 779,204 | 686,329 | Drop 5 |
+| Blade-Wind the Invoker (33405) | stormtalons-lair | 50-50 | 1,150,014 | 1,000,014 | Drop 5 |
+| Stormtalon (33406) | stormtalons-lair | 50-50 | 1,246,409 | 1,115,109 | Drop 5 |
+| Aethros (34034) | stormtalons-lair | 20-20 | 256,751 | 137,250 | Drop 5 |
+| Arcanist Breeze-Binder (34711) | stormtalons-lair | 50-50 | 628,424 | 555,549 | Drop 5 |
+| Blood Pit Slave (37120) | ruins-of-kel-voreth | 50-50 | 195,415 | 162,824 | Drop 5 |
+| Blood Pit Slave (37122) | ruins-of-kel-voreth | 50-50 | 195,415 | 162,824 | Drop 5 |
+| Bloodspawn Flea (37200) | ruins-of-kel-voreth | 50-50 | 7,144 | 412,095 | launch |
+| Blighted Moldwood Crawler (41204) | sanctuary-of-the-swordmaiden | 50-50 | 478,376 | 398,594 | Drop 5 |
+| Corrupted Predator (41215) | sanctuary-of-the-swordmaiden | 50-50 | 478,376 | 398,594 | Drop 5 |
+| Hammerfist Moldjaw (41220) | sanctuary-of-the-swordmaiden | 50-50 | 723,504 | 668,489 | Drop 5 |
+| Avatus (48213) | datascape | 50-50 | 22,087,976 | 72,000,016 | Drop 5 |
+| Augmented Servitor of Avatus (48375) | datascape | 50-50 | 2,073,368 | 2,021,004 | Drop 4 |
+| Fragmented Memory (48826) | datascape | 50-50 | 358,622 | 350,828 | Drop 5 |
+| Grand Warmonger Tar'gresh (49665) | datascape | 50-50 | 22,865,427 | 14,500,000 | Drop 5 |
+| Blood Pit Necromancer (50991) | ruins-of-kel-voreth | 20-20 | 90,268 | 75,941 | Drop 5 |
+| Blood Pit Necromancer (50992) | ruins-of-kel-voreth | 50-50 | 485,875 | 404,843 | Drop 5 |
+| Blood Pit Gladiator (51068) | ruins-of-kel-voreth | 20-20 | 90,268 | 77,296 | Drop 5 |
+| Blood Pit Gladiator (51069) | ruins-of-kel-voreth | 50-50 | 494,579 | 412,095 | Drop 5 |
+| Tragg (52091) | crimelords-of-whitevale | 40-40 | 505,440 | 266,270 | Drop 4 |
+| Goonbot (52112) | crimelords-of-whitevale | 40-40 | 398,260 | 202,720 | Drop 5 |
+| Cap'n Barugh (52186) | crimelords-of-whitevale | 40-40 | 422,760 | 257,920 | Drop 5 |
+| Panzera (52436) | war-of-the-wilds | 25-25 | 106,540 | 41,912 | Drop 5 |
+| Lord Hoarfrost (52497) | war-of-the-wilds | 25-25 | 489,186 | 255,850 | Drop 5 |
 
-... 184 more in the JSON.
+... 42 more in the JSON.
 
 ### Level contradicted
 
@@ -260,30 +245,30 @@ Tracked in [#230](https://github.com/jrimmer/bezgelor/issues/230) (health) and [
 
 ### Boss numbers from Dulfy's veteran guides and the July 2014 patch notes
 
-Dulfy's numbers are for level-50 veteran mode, rounded as the guide rounds them (health within 8%% counts as agreeing). "filled" means we hold no comparable value (trash interrupt armor, add health, loot rules, world-boss figures).
+Dulfy's numbers are for level-50 veteran mode, rounded as the guide rounds them (health within 8% counts as agreeing). "filled" means we hold no comparable value (trash interrupt armor, add health, loot rules, world-boss figures). The guides are of July 2014 (launch era): a veteran health they give below ours is the older era, since the final build's Creature2OverrideProperties rows are higher (see the archive section above); Bezgelor keeps the final build's value.
 
 | Subject | Fact | Dulfy / patch note | Ours | Result |
 |---|---:|---:|---:|---:|
-| Blade-Wind the Invoker | health | 1000000 | 1396641 | contradicted |
-| Thundercall Channeler | health | 378000 | 382235 | confirmed |
+| Blade-Wind the Invoker | health | 1000000 | 1150014 | contradicted |
+| Thundercall Channeler | health | 378000 | 510742 | contradicted |
 | Blade-Wind the Invoker | interrupt_armor | 2 | 2 | confirmed |
 | Blade-Wind the Invoker | cast_ms:Thunder Cross | 1500 | [1500, 2000] | confirmed |
 | Blade-Wind the Invoker | phase_boundary_pct | 55 | [50, 55, 60, 100] | confirmed |
-| Aethros | health | 1000000 | 1396641 | contradicted |
-| Gust of Aethros | health | 160000 | 417796 | contradicted |
+| Aethros | health | 1000000 | 1246409 | contradicted |
+| Gust of Aethros | health | 160000 | 176783 | contradicted |
 | Aethros | interrupt_armor | 3 | infinite except during Tempest (3) | confirmed |
 | Aethros | cast_ms:Tempest | 15000 | [30000] | contradicted |
-| Stormtalon | health | 1100000 | 1396641 | contradicted |
+| Stormtalon | health | 1100000 | 1246409 | contradicted |
 | Stormtalon | interrupt_armor | 4 | Spell4 40016 sets 5 for 16 s | contradicted |
 | Overseer Drift-Catcher | interrupt_armor | 2 | 2 | confirmed |
-| Grond the Corpsemaker | health | 1000000 | 1396641 | contradicted |
+| Grond the Corpsemaker | health | 1000000 | 1149409 | contradicted |
 | Grond the Corpsemaker | interrupt_armor | 4 | 4 | confirmed |
-| Darkwitch Gurka | health | 626000 | 698320 | contradicted |
+| Darkwitch Gurka | health | 626000 | 925904 | contradicted |
 | Darkwitch Gurka | interrupt_armor | 4 | 4 | confirmed |
-| Slavemaster Drokk | health | 1200000 | 1396641 | contradicted |
+| Slavemaster Drokk | health | 1200000 | 1396409 | contradicted |
 | Slavemaster Drokk | interrupt_armor | 2 | 2 | confirmed |
 | Slavemaster Drokk | phase_boundaries_pct | [83, 63, 43, 25] | [0, 40, 80, 100] | contradicted |
-| Forgemaster Trogun | health | 1200000 | 1396641 | contradicted |
+| Forgemaster Trogun | health | 1200000 | 1346409 | contradicted |
 | Forgemaster Trogun | interrupt_armor | 4 | 4 on Volcanic Strike | confirmed |
 | Forgemaster Trogun | phase_boundary_pct | 50 | [50, 60, 100] | confirmed |
 | The Ruins of Kel Voreth | dungeon_level | 25 | 25 | confirmed |
@@ -304,32 +289,14 @@ Dulfy's numbers are for level-50 veteran mode, rounded as the guide rounds them 
 
 ### Health contradicted
 
-67 contradicted.
+4 contradicted.
 
 | Creature | Zone | Level (retail) | Ours at that level | Retail health |
 |---|---:|---:|---:|---:|
-| Amylee Silverstand (312) | Algoroc | 8-8 | 1,859 | 2,372 |
-| Wyll Steelblade (593) | Algoroc | 10-10 | 1,510 | 1,840 |
-| Supply Officer Windward (11705) | Northern Wilds | 5-5 | 400 | 550 |
-| Merchant Brookstone Clemons (15143) | Algoroc | 12-12 | 4,148 | 4,953 |
-| Merchant Anderston (15580) | Algoroc | 6-6 | 832 | 1,143 |
-| Maddy Lunarshine (15583) | Algoroc | 10-10 | 3,011 | 3,670 |
-| Patron Purdo (17276) | Algoroc | 10-10 | 2,529 | 3,083 |
-| Lillie Pathpaw (19931) | Whitevale | 30-30 | 12,675 | 14,308 |
-| Merchant Andus (21634) | Whitevale | 27-27 | 10,738 | 12,185 |
-| Merchant Ylissa (21636) | Whitevale | 27-27 | 10,738 | 12,185 |
-| Quartermaster Hillary (21639) | Whitevale | 27-27 | 7,992 | 9,068 |
-| Merchant Kerem (21641) | Whitevale | 27-27 | 10,738 | 12,185 |
-| Quartermaster Cirxi (23227) | Whitevale | 24-24 | 9,511 | 10,737 |
-| Inventor Pinger (23229) | Whitevale | 25-25 | 10,047 | 11,338 |
-| Merchant Mirri (23232) | Whitevale | 25-25 | 10,047 | 11,338 |
-| Inventor Grimmar (23234) | Whitevale | 25-25 | 10,047 | 11,338 |
-| Enterprising Guardsman (23246) | Whitevale | 25-25 | 10,047 | 11,338 |
-| Collegium Researcher (23745) | Whitevale | 23-23 | 9,128 | 7,391 |
-| Collegium Researcher (23746) | Whitevale | 23-23 | 6,237 | 7,391 |
-| Merchant Wuzzle (24370) | Whitevale | 30-30 | 12,675 | 14,308 |
-
-... 47 more in the JSON.
+| Collegium Researcher (23745) | Whitevale | 23-23 | 10,283 | 7,391 |
+| U-Craft Lite Vendbot (35997) | Algoroc, Celestion | 50-50 | 24,300 | 16,393 |
+| U-Craft Express Vendbot (36130) | Whitevale | 50-50 | 24,300 | 16,393 |
+| Ravenous Mordesh (45503) | Everstar Grove | 3-3 | 283 | 420 |
 
 ## Vendors
 
@@ -451,7 +418,7 @@ Per loot tier (Creature2Difficulty rank and group size, as `BezgelorWorld.Loot.P
 
 ## Proposed follow-ups (not done in this pass)
 
-1. **Health** ([#229](https://github.com/jrimmer/bezgelor/issues/229), [#230](https://github.com/jrimmer/bezgelor/issues/230)): decide which retail era the server emulates, then either take max health from the captured spawn Health where there is one, or correct the formula with the implied base-health table above. Today the formula is the client-table one.
+1. **Health** ([#229](https://github.com/jrimmer/bezgelor/issues/229), [#230](https://github.com/jrimmer/bezgelor/issues/230)): done for the formula (BaseHealth' + 14 x Stamina', with Creature2OverrideProperties; the server and these tools use it). Left: the built-instance rows above that differ are older-era pages or pages that pool several rows; the other override properties (interrupt armor, move speed) are [#240](https://github.com/jrimmer/bezgelor/issues/240).
 2. **Vendor stock**: replace the generated stock of every vendor that has a retail list with that list (item ids and prices are in `jabbithole_vendors.json`), and fetch the rest of the vendors ([#213](https://github.com/jrimmer/bezgelor/issues/213)). Nothing was rewritten here.
 3. **Abilities**: give open-world creatures the ability lists of `jabbithole_creatures.json` (Spell4 ids, checked against our Spell4 table in the coverage section; [#232](https://github.com/jrimmer/bezgelor/issues/232)).
 4. **Loot pools**: add the retail items (quest, path, tradeskill and dungeon gear) to the pools of the creatures that drop them, keeping our rates, which stay designed values. The shares in `jabbithole_drops.json` give the relative frequency of items within one creature only ([#233](https://github.com/jrimmer/bezgelor/issues/233)).

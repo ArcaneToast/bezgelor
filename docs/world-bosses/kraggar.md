@@ -12,7 +12,7 @@ World boss. Labels: **derived** = client tables, **reference** = public record (
 | Boss location | WorldLocation2 20146 (3536.9, -928.1, -3314.5), radius 44.2 | derived |
 | Location (public record) | Rockridge Hollow, Algoroc, just outside Thayd's northern gate. Dominion come from the north-west corner of Galeras. | reference: jabbithole.com (archived 2014-15 NPC pages); https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html; http://dulfy.net/2014/07/24/wildstar-world-boss-raid-attunement-guide/ (archive 20140727195600) |
 | Boss creature | 26732 "Kraggar the Earth-Render" (Raid Prime (20 Man), tier 6, level 50) | derived (Creature2) |
-| Est. health | 14,264,587 | guess (level 50 base x difficulty x tier x archetype) |
+| Est. health | 16,781,287 | derived (the creature formula: BaseHealth' + 14 x Stamina', level 50, Creature2 26732) |
 | Progenitor Data Cache | creature 71753 at (3575.7, -925.7, -3303.4); **75 Progenitor Access Particles** (item 81325) force-spawn the boss; resets for **3600000 ms** (1 h) after a kill | derived (PublicEventObjective type 7/13) |
 | Arrival countdown | 120000 ms ("Kraggar the Earth-Render is coming…") | derived; the 2-minute value was normalized on 12/09/2015, reference: https://wildstar.fandom.com/wiki/Patch_12/09/2015 |
 | Natural respawn | 1-2 days after a kill (post-Reloaded) | reference: http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org) |
@@ -100,7 +100,7 @@ for 20. Full account: `docs/research/2026-10-12-kraggar.md`; the run:
 | Earthquake pulses | the quakes: 1.2 x assault power, range 30, channel 7-10 s | dealt by the script, armor applied (#182) | derived values, designed delivery |
 | Rending Tremor | 83030: 3.5 x assault power, range 200 | on a completed Collapse | derived values, designed delivery |
 | Seized Earth | 83070: circle 4 m, 45 s, 2.0 x assault power per 0.5 s, snare | under each Rock Toss; invisible cloud 26762 casts it, the script ticks | derived values, designed delivery |
-| Level 50 on spawn, health 14,264,587 | Creature2 26732, CreatureLevel 50 x Raid Prime x tier 6 | scripted spawns had a random level (he was level 11) | derived |
+| Level 50 on spawn, health 16,781,287 | Creature2 26732, the creature formula: (CreatureLevel 50 BaseHealth + 14 x Stamina) x Raid Prime x tier 6 (14,264,587 before 2026-10-12) | scripted spawns had a random level (he was level 11) | derived |
 | Damage scale 0.4, leash 100 | | simulator (20 bots: 6:32 kill, 6 deaths) | guess |
 
 Not built: Seismic Wave (66691, 83033), Landslide adds (72079), the Seized Earth

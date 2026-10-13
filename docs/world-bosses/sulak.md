@@ -12,7 +12,7 @@ World boss. Labels: **derived** = client tables, **reference** = public record (
 | Boss location | WorldLocation2 47442 (-13027.4, -40.7, -5096.2), radius 58.2 | derived |
 | Location (public record) | Halon Ring, The Borellian Cluster, "Empyreal's Last Voyage". | reference: client data only |
 | Boss creature | 44661 "Sulak the Xenophage" (Raid Prime (20 Man), tier 1, level 50) | derived (Creature2) |
-| Est. health | 8,258,885 | guess (level 50 base x difficulty x tier x archetype) |
+| Est. health | 9,659,956 | derived (the creature formula: BaseHealth' + 14 x Stamina', level 50, Creature2 44661) |
 | Respawn controller | 73476 "Sulak the Xenophage" ([WB] Halon Ring - Sulak the Xenophage - Invisible Respawning Unit) | derived |
 | Progenitor Data Cache | creature 71753 at (-13053.2, -37.3, -5167.5); **75 Progenitor Access Particles** (item 81325) force-spawn the boss; resets for **3600000 ms** (1 h) after a kill | derived (PublicEventObjective type 7/13) |
 | Arrival countdown | 120000 ms ("Sulak the Xenophage is coming…") | derived; the 2-minute value was normalized on 12/09/2015, reference: https://wildstar.fandom.com/wiki/Patch_12/09/2015 |

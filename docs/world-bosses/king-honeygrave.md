@@ -12,7 +12,7 @@ World boss. Labels: **derived** = client tables, **reference** = public record (
 | Boss location | WorldLocation2 32687 (-746.6, -828.7, -2238.2), radius 1.0 | derived |
 | Location (public record) | North-east corner of Auroria, Protostar Honeyworks. Take the rightmost Wilderrun teleporter and walk west. | reference: https://wildstar.gamepedia.com/King_Honeygrave (archive 20140917); https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html |
 | Boss creature | 29688 "King Honeygrave" (Raid Prime (20 Man), tier 6, level 50) | derived (Creature2) |
-| Est. health | 14,264,587 | guess (level 50 base x difficulty x tier x archetype) |
+| Est. health | 14,264,586 | derived (the creature formula: BaseHealth' + 14 x Stamina', level 50, Creature2 29688) |
 | Respawn controller | 71798 "King Honeygrave" ([WB] Auroria - King Honeygrave - Invisible Respawn Controller) | derived |
 | Progenitor Data Cache | creature 71753 at (-804.1, -833.0, -2294.9); **75 Progenitor Access Particles** (item 81325) force-spawn the boss; resets for **3600000 ms** (1 h) after a kill | derived (PublicEventObjective type 7/13) |
 | Arrival countdown | 120000 ms ("King Honeygrave is coming…") | derived; the 2-minute value was normalized on 12/09/2015, reference: https://wildstar.fandom.com/wiki/Patch_12/09/2015 |

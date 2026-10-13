@@ -323,8 +323,8 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 11,
      "archetype_id": 17,
-     "est_max_health": 19436284,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 14400014,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -340,8 +340,8 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 11,
      "archetype_id": 17,
-     "est_max_health": 19436284,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 14400014,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     }
    ],
@@ -359,8 +359,8 @@
      "difficulty": "Raid Superior (20 Man)",
      "tier_id": 11,
      "archetype_id": 1,
-     "est_max_health": 9572370,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 11261223,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -376,8 +376,8 @@
      "difficulty": "Raid Superior (20 Man)",
      "tier_id": 11,
      "archetype_id": 1,
-     "est_max_health": 9572370,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 11261223,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -393,8 +393,8 @@
      "difficulty": "Raid Superior (20 Man)",
      "tier_id": 11,
      "archetype_id": 17,
-     "est_max_health": 9572370,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 2200014,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -410,8 +410,8 @@
      "difficulty": "Raid Superior (20 Man)",
      "tier_id": 11,
      "archetype_id": 17,
-     "est_max_health": 9572370,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 2200014,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -427,8 +427,8 @@
      "difficulty": "Raid Superior (20 Man)",
      "tier_id": 11,
      "archetype_id": 14,
-     "est_max_health": 8998028,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 10686881,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -444,8 +444,8 @@
      "difficulty": "Raid Superior (20 Man)",
      "tier_id": 11,
      "archetype_id": 14,
-     "est_max_health": 8998028,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 10686881,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -461,8 +461,8 @@
      "difficulty": "Raid Superior (20 Man)",
      "tier_id": 11,
      "archetype_id": 10,
-     "est_max_health": 9189475,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 725000,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -478,8 +478,8 @@
      "difficulty": "Raid Superior (20 Man)",
      "tier_id": 11,
      "archetype_id": 14,
-     "est_max_health": 8998028,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 10686881,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -495,8 +495,8 @@
      "difficulty": "Raid Superior (20 Man)",
      "tier_id": 11,
      "archetype_id": 29,
-     "est_max_health": 13449180,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 15138033,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     }
    ],
@@ -2511,10 +2511,10 @@
      "tier_id": 13,
      "archetype_id": 17,
      "est_max_health": 28350000,
-     "est_max_health_label": "reference: Jabbithole (archived) health 28,350,000 at level 50: https://web.archive.org/web/20210307015716/http://www.jabbithole.com/npcs/maelstrom-authority-120 (snapshot 2021-03-07T01:57:16Z, Jabbithole last seen in: Drop 5); the client-table formula gives 20,542,713",
+     "est_max_health_label": "reference: Jabbithole (archived) health 28,350,000 at level 50: https://web.archive.org/web/20210307015716/http://www.jabbithole.com/npcs/maelstrom-authority-120 (snapshot 2021-03-07T01:57:16Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 28,350,000 (agrees)",
      "provenance": "reference",
-     "computed_max_health": 20542713,
-     "basis": "Jabbithole (archived) health 28,350,000 at level 50: https://web.archive.org/web/20210307015716/http://www.jabbithole.com/npcs/maelstrom-authority-120 (snapshot 2021-03-07T01:57:16Z, Jabbithole last seen in: Drop 5); the client-table formula gives 20,542,713"
+     "computed_max_health": 28350000,
+     "basis": "Jabbithole (archived) health 28,350,000 at level 50: https://web.archive.org/web/20210307015716/http://www.jabbithole.com/npcs/maelstrom-authority-120 (snapshot 2021-03-07T01:57:16Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 28,350,000 (agrees)"
     }
    ],
    "adds": [
@@ -2531,8 +2531,8 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 13,
      "archetype_id": 1,
-     "est_max_health": 20542713,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 24167063,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -2548,8 +2548,8 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 13,
      "archetype_id": 17,
-     "est_max_health": 20542713,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 24167063,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -2565,8 +2565,8 @@
      "difficulty": "Raid Challenger (20 Man)",
      "tier_id": 1,
      "archetype_id": 1,
-     "est_max_health": 1111773,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 1307923,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -2582,8 +2582,8 @@
      "difficulty": "Raid Challenger (20 Man)",
      "tier_id": 13,
      "archetype_id": 1,
-     "est_max_health": 2875980,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 3383388,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -2599,8 +2599,8 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 13,
      "archetype_id": 10,
-     "est_max_health": 19721004,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 23345355,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -2631,8 +2631,8 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 13,
      "archetype_id": 10,
-     "est_max_health": 19721004,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 23345355,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -2648,8 +2648,8 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 13,
      "archetype_id": 10,
-     "est_max_health": 19721004,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 23345355,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -2665,8 +2665,8 @@
      "difficulty": "Fodder",
      "tier_id": 13,
      "archetype_id": 1,
-     "est_max_health": 39750,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 42000,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -4442,9 +4442,11 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 13,
      "archetype_id": 17,
-     "est_max_health": 20542713,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-     "provenance": "derived"
+     "est_max_health": 3780000,
+     "est_max_health_label": "reference: Jabbithole (archived) health 3,780,000 at level 50: https://web.archive.org/web/20150417202241/http://www.jabbithole.com/npcs/keeper-of-sands-114 (snapshot 2015-04-17T20:22:41Z, Jabbithole last seen in: Drop 4); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 3,780,000 (agrees)",
+     "provenance": "reference",
+     "computed_max_health": 3780000,
+     "basis": "Jabbithole (archived) health 3,780,000 at level 50: https://web.archive.org/web/20150417202241/http://www.jabbithole.com/npcs/keeper-of-sands-114 (snapshot 2015-04-17T20:22:41Z, Jabbithole last seen in: Drop 4); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 3,780,000 (agrees)"
     }
    ],
    "adds": [
@@ -4461,8 +4463,8 @@
      "difficulty": "Raid Superior (20 Man)",
      "tier_id": 13,
      "archetype_id": 1,
-     "est_max_health": 10117286,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 1890000,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -4478,8 +4480,8 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 13,
      "archetype_id": 1,
-     "est_max_health": 20542713,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 24167063,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -4495,8 +4497,8 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 13,
      "archetype_id": 1,
-     "est_max_health": 20542713,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 24167063,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -4512,8 +4514,8 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 13,
      "archetype_id": 1,
-     "est_max_health": 20542713,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 24167063,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -4529,8 +4531,8 @@
      "difficulty": "Raid Superior (20 Man)",
      "tier_id": 13,
      "archetype_id": 1,
-     "est_max_health": 10117286,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 630000,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -4546,8 +4548,8 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 13,
      "archetype_id": 1,
-     "est_max_health": 20542713,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 24167063,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     }
    ],
@@ -6160,10 +6162,10 @@
      "tier_id": 13,
      "archetype_id": 17,
      "est_max_health": 21000014,
-     "est_max_health_label": "reference: Jabbithole (archived) health 21,000,014 at level 50: https://web.archive.org/web/20200117002103/http://www.jabbithole.com/npcs/gloomclaw-111 (snapshot 2020-01-17T00:21:03Z, Jabbithole last seen in: Drop 5); the client-table formula gives 20,542,713",
+     "est_max_health_label": "reference: Jabbithole (archived) health 21,000,014 at level 50: https://web.archive.org/web/20200117002103/http://www.jabbithole.com/npcs/gloomclaw-111 (snapshot 2020-01-17T00:21:03Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 21,000,014 (agrees)",
      "provenance": "reference",
-     "computed_max_health": 20542713,
-     "basis": "Jabbithole (archived) health 21,000,014 at level 50: https://web.archive.org/web/20200117002103/http://www.jabbithole.com/npcs/gloomclaw-111 (snapshot 2020-01-17T00:21:03Z, Jabbithole last seen in: Drop 5); the client-table formula gives 20,542,713"
+     "computed_max_health": 21000014,
+     "basis": "Jabbithole (archived) health 21,000,014 at level 50: https://web.archive.org/web/20200117002103/http://www.jabbithole.com/npcs/gloomclaw-111 (snapshot 2020-01-17T00:21:03Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 21,000,014 (agrees)"
     }
    ],
    "adds": [
@@ -6180,8 +6182,8 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 13,
      "archetype_id": 17,
-     "est_max_health": 20542713,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 24167063,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -6197,8 +6199,8 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 13,
      "archetype_id": 17,
-     "est_max_health": 20542713,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 24167063,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     }
    ],
@@ -8008,9 +8010,12 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 11,
      "archetype_id": 10,
-     "est_max_health": 18658833,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-     "provenance": "derived"
+     "est_max_health": 22087976,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 22,087,976, the final build's value; Jabbithole (archived) health 72,000,016 at level 50: https://web.archive.org/web/20200131050336/http://www.jabbithole.com/npcs/avatus-104 (snapshot 2020-01-31T05:03:36Z, Jabbithole last seen in: Drop 5) differs: an older era (before Reloaded) or another Creature2 row of the same name",
+     "provenance": "derived",
+     "computed_max_health": 22087976,
+     "basis": "the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 22,087,976, the final build's value; Jabbithole (archived) health 72,000,016 at level 50: https://web.archive.org/web/20200131050336/http://www.jabbithole.com/npcs/avatus-104 (snapshot 2020-01-31T05:03:36Z, Jabbithole last seen in: Drop 5) differs: an older era (before Reloaded) or another Creature2 row of the same name",
+     "older_era_health": 72000016
     }
    ],
    "adds": [
@@ -9174,8 +9179,8 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 13,
      "archetype_id": 17,
-     "est_max_health": 20542713,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 36000014,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -9191,8 +9196,8 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 13,
      "archetype_id": 17,
-     "est_max_health": 20542713,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 30014000,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -9208,8 +9213,8 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 13,
      "archetype_id": 17,
-     "est_max_health": 20542713,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 18000014,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -9225,8 +9230,8 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 13,
      "archetype_id": 17,
-     "est_max_health": 20542713,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 18000014,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -9242,8 +9247,8 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 13,
      "archetype_id": 17,
-     "est_max_health": 20542713,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 18000014,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -9259,8 +9264,8 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 13,
      "archetype_id": 17,
-     "est_max_health": 20542713,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 18000014,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     }
    ],
@@ -9278,8 +9283,8 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 13,
      "archetype_id": 29,
-     "est_max_health": 28862511,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 450000,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     }
    ],
@@ -19698,9 +19703,11 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 14,
      "archetype_id": 17,
-     "est_max_health": 21678643,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-     "provenance": "derived"
+     "est_max_health": 72000016,
+     "est_max_health_label": "reference: Jabbithole (archived) health 72,000,016 at level 50: https://web.archive.org/web/20200131050336/http://www.jabbithole.com/npcs/avatus-104 (snapshot 2020-01-31T05:03:36Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 72,000,014 (agrees)",
+     "provenance": "reference",
+     "computed_max_health": 72000014,
+     "basis": "Jabbithole (archived) health 72,000,016 at level 50: https://web.archive.org/web/20200131050336/http://www.jabbithole.com/npcs/avatus-104 (snapshot 2020-01-31T05:03:36Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 72,000,014 (agrees)"
     },
     {
      "creature_id": 46320,
@@ -19715,8 +19722,8 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 14,
      "archetype_id": 17,
-     "est_max_health": 21678643,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 25503405,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -19732,8 +19739,8 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 14,
      "archetype_id": 17,
-     "est_max_health": 21678643,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 25503405,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -19749,8 +19756,8 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 14,
      "archetype_id": 17,
-     "est_max_health": 21678643,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 25503405,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -19766,8 +19773,8 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 14,
      "archetype_id": 17,
-     "est_max_health": 21678643,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 25503405,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -19783,8 +19790,8 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 14,
      "archetype_id": 17,
-     "est_max_health": 21678643,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 25503405,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -19800,8 +19807,8 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 14,
      "archetype_id": 17,
-     "est_max_health": 21678643,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 25503405,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     }
    ],
@@ -19819,8 +19826,8 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 14,
      "archetype_id": 17,
-     "est_max_health": 21678643,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 15000000,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -19836,8 +19843,8 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 14,
      "archetype_id": 22,
-     "est_max_health": 16258982,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 11500000,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -19853,8 +19860,8 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 14,
      "archetype_id": 17,
-     "est_max_health": 21678643,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 8000000,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -19870,8 +19877,8 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 14,
      "archetype_id": 18,
-     "est_max_health": 0,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 2000014,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -19887,8 +19894,8 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 14,
      "archetype_id": 17,
-     "est_max_health": 21678643,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 25503405,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -19904,8 +19911,8 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 14,
      "archetype_id": 17,
-     "est_max_health": 21678643,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 25503405,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -19921,8 +19928,8 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 14,
      "archetype_id": 29,
-     "est_max_health": 30458493,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 34283256,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -19938,8 +19945,8 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 14,
      "archetype_id": 29,
-     "est_max_health": 30458493,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 34283256,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -19955,8 +19962,8 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 14,
      "archetype_id": 29,
-     "est_max_health": 30458493,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 34283256,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -19972,8 +19979,8 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 14,
      "archetype_id": 22,
-     "est_max_health": 16258982,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 20083745,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -19989,8 +19996,8 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 14,
      "archetype_id": 29,
-     "est_max_health": 30458493,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 34283256,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -20006,8 +20013,8 @@
      "difficulty": "Raid Superior (20 Man)",
      "tier_id": 1,
      "archetype_id": 29,
-     "est_max_health": 5495037,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 6185064,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -20023,8 +20030,8 @@
      "difficulty": "Raid Superior (20 Man)",
      "tier_id": 1,
      "archetype_id": 25,
-     "est_max_health": 5495037,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 6185064,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -20040,8 +20047,8 @@
      "difficulty": "Raid Superior (20 Man)",
      "tier_id": 1,
      "archetype_id": 25,
-     "est_max_health": 5495037,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 6185064,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     }
    ],
@@ -28751,10 +28758,10 @@
      "tier_id": 11,
      "archetype_id": 17,
      "est_max_health": 15950014,
-     "est_max_health_label": "reference: Jabbithole (archived) health 15,950,014 at level 50: https://web.archive.org/web/20200131045335/http://www.jabbithole.com/npcs/optimized-memory-probe-p2-z-104 (snapshot 2020-01-31T04:53:35Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284",
+     "est_max_health_label": "reference: Jabbithole (archived) health 15,950,014 at level 50: https://web.archive.org/web/20200131045335/http://www.jabbithole.com/npcs/optimized-memory-probe-p2-z-104 (snapshot 2020-01-31T04:53:35Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 15,950,014 (agrees)",
      "provenance": "reference",
-     "computed_max_health": 19436284,
-     "basis": "Jabbithole (archived) health 15,950,014 at level 50: https://web.archive.org/web/20200131045335/http://www.jabbithole.com/npcs/optimized-memory-probe-p2-z-104 (snapshot 2020-01-31T04:53:35Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284"
+     "computed_max_health": 15950014,
+     "basis": "Jabbithole (archived) health 15,950,014 at level 50: https://web.archive.org/web/20200131045335/http://www.jabbithole.com/npcs/optimized-memory-probe-p2-z-104 (snapshot 2020-01-31T04:53:35Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 15,950,014 (agrees)"
     },
     {
      "creature_id": 48826,
@@ -28769,9 +28776,12 @@
      "difficulty": "Raid Fodder (20 Man)",
      "tier_id": 11,
      "archetype_id": 5,
-     "est_max_health": 1276964,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-     "provenance": "derived"
+     "est_max_health": 358622,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 358,622, the final build's value; Jabbithole (archived) health 350,828 at level 50: https://web.archive.org/web/20200131051021/http://www.jabbithole.com/npcs/fragmented-memory-104 (snapshot 2020-01-31T05:10:21Z, Jabbithole last seen in: Drop 5) differs: an older era (before Reloaded) or another Creature2 row of the same name",
+     "provenance": "derived",
+     "computed_max_health": 358622,
+     "basis": "the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 358,622, the final build's value; Jabbithole (archived) health 350,828 at level 50: https://web.archive.org/web/20200131051021/http://www.jabbithole.com/npcs/fragmented-memory-104 (snapshot 2020-01-31T05:10:21Z, Jabbithole last seen in: Drop 5) differs: an older era (before Reloaded) or another Creature2 row of the same name",
+     "older_era_health": 350828
     }
    ],
    "abilities": [
@@ -29450,10 +29460,10 @@
      "tier_id": 11,
      "archetype_id": 17,
      "est_max_health": 18000000,
-     "est_max_health_label": "reference: Jabbithole (archived) health 18,000,000 at level 50: https://web.archive.org/web/20200117034736/http://www.jabbithole.com/npcs/bio-enhanced-broodmother-108 (snapshot 2020-01-17T03:47:36Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284",
+     "est_max_health_label": "reference: Jabbithole (archived) health 18,000,000 at level 50: https://web.archive.org/web/20200117034736/http://www.jabbithole.com/npcs/bio-enhanced-broodmother-108 (snapshot 2020-01-17T03:47:36Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 18,000,000 (agrees)",
      "provenance": "reference",
-     "computed_max_health": 19436284,
-     "basis": "Jabbithole (archived) health 18,000,000 at level 50: https://web.archive.org/web/20200117034736/http://www.jabbithole.com/npcs/bio-enhanced-broodmother-108 (snapshot 2020-01-17T03:47:36Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284"
+     "computed_max_health": 18000000,
+     "basis": "Jabbithole (archived) health 18,000,000 at level 50: https://web.archive.org/web/20200117034736/http://www.jabbithole.com/npcs/bio-enhanced-broodmother-108 (snapshot 2020-01-17T03:47:36Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 18,000,000 (agrees)"
     }
    ],
    "abilities": [
@@ -29963,10 +29973,10 @@
      "tier_id": 11,
      "archetype_id": 17,
      "est_max_health": 22280014,
-     "est_max_health_label": "reference: Jabbithole (archived) health 22,280,014 at level 50: https://web.archive.org/web/20220121134016/http://www.jabbithole.com/npcs/fully-optimized-canimid-108 (snapshot 2022-01-21T13:40:16Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284",
+     "est_max_health_label": "reference: Jabbithole (archived) health 22,280,014 at level 50: https://web.archive.org/web/20220121134016/http://www.jabbithole.com/npcs/fully-optimized-canimid-108 (snapshot 2022-01-21T13:40:16Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 22,280,014 (agrees)",
      "provenance": "reference",
-     "computed_max_health": 19436284,
-     "basis": "Jabbithole (archived) health 22,280,014 at level 50: https://web.archive.org/web/20220121134016/http://www.jabbithole.com/npcs/fully-optimized-canimid-108 (snapshot 2022-01-21T13:40:16Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284"
+     "computed_max_health": 22280014,
+     "basis": "Jabbithole (archived) health 22,280,014 at level 50: https://web.archive.org/web/20220121134016/http://www.jabbithole.com/npcs/fully-optimized-canimid-108 (snapshot 2022-01-21T13:40:16Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 22,280,014 (agrees)"
     }
    ],
    "abilities": []
@@ -30008,10 +30018,10 @@
      "tier_id": 11,
      "archetype_id": 17,
      "est_max_health": 12350014,
-     "est_max_health_label": "reference: Jabbithole (archived) health 12,350,014 at level 50: https://web.archive.org/web/20200116205658/http://www.jabbithole.com/npcs/logic-guided-rockslide-108 (snapshot 2020-01-16T20:56:58Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284",
+     "est_max_health_label": "reference: Jabbithole (archived) health 12,350,014 at level 50: https://web.archive.org/web/20200116205658/http://www.jabbithole.com/npcs/logic-guided-rockslide-108 (snapshot 2020-01-16T20:56:58Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 12,350,014 (agrees)",
      "provenance": "reference",
-     "computed_max_health": 19436284,
-     "basis": "Jabbithole (archived) health 12,350,014 at level 50: https://web.archive.org/web/20200116205658/http://www.jabbithole.com/npcs/logic-guided-rockslide-108 (snapshot 2020-01-16T20:56:58Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284"
+     "computed_max_health": 12350014,
+     "basis": "Jabbithole (archived) health 12,350,014 at level 50: https://web.archive.org/web/20200116205658/http://www.jabbithole.com/npcs/logic-guided-rockslide-108 (snapshot 2020-01-16T20:56:58Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 12,350,014 (agrees)"
     }
    ],
    "abilities": [
@@ -31170,10 +31180,10 @@
      "tier_id": 11,
      "archetype_id": 17,
      "est_max_health": 14500014,
-     "est_max_health_label": "reference: Jabbithole (archived) health 14,500,014 at level 50: https://web.archive.org/web/20260615051328/http://www.jabbithole.com/npcs/frost-boulder-avalanche-109 (snapshot 2026-06-15T05:13:28Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284",
+     "est_max_health_label": "reference: Jabbithole (archived) health 14,500,014 at level 50: https://web.archive.org/web/20260615051328/http://www.jabbithole.com/npcs/frost-boulder-avalanche-109 (snapshot 2026-06-15T05:13:28Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 14,500,014 (agrees)",
      "provenance": "reference",
-     "computed_max_health": 19436284,
-     "basis": "Jabbithole (archived) health 14,500,014 at level 50: https://web.archive.org/web/20260615051328/http://www.jabbithole.com/npcs/frost-boulder-avalanche-109 (snapshot 2026-06-15T05:13:28Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284"
+     "computed_max_health": 14500014,
+     "basis": "Jabbithole (archived) health 14,500,014 at level 50: https://web.archive.org/web/20260615051328/http://www.jabbithole.com/npcs/frost-boulder-avalanche-109 (snapshot 2026-06-15T05:13:28Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 14,500,014 (agrees)"
     },
     {
      "creature_id": 56200,
@@ -31189,10 +31199,10 @@
      "tier_id": 11,
      "archetype_id": 17,
      "est_max_health": 14500014,
-     "est_max_health_label": "reference: Jabbithole (archived) health 14,500,014 at level 50: https://web.archive.org/web/20260615051328/http://www.jabbithole.com/npcs/frost-boulder-avalanche-109 (snapshot 2026-06-15T05:13:28Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284",
+     "est_max_health_label": "reference: Jabbithole (archived) health 14,500,014 at level 50: https://web.archive.org/web/20260615051328/http://www.jabbithole.com/npcs/frost-boulder-avalanche-109 (snapshot 2026-06-15T05:13:28Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 14,500,014 (agrees)",
      "provenance": "reference",
-     "computed_max_health": 19436284,
-     "basis": "Jabbithole (archived) health 14,500,014 at level 50: https://web.archive.org/web/20260615051328/http://www.jabbithole.com/npcs/frost-boulder-avalanche-109 (snapshot 2026-06-15T05:13:28Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284"
+     "computed_max_health": 14500014,
+     "basis": "Jabbithole (archived) health 14,500,014 at level 50: https://web.archive.org/web/20260615051328/http://www.jabbithole.com/npcs/frost-boulder-avalanche-109 (snapshot 2026-06-15T05:13:28Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 14,500,014 (agrees)"
     }
    ],
    "abilities": [
@@ -31941,10 +31951,10 @@
      "tier_id": 11,
      "archetype_id": 17,
      "est_max_health": 15900000,
-     "est_max_health_label": "reference: Jabbithole (archived) health 15,900,000 at level 50: https://web.archive.org/web/20260615052634/http://www.jabbithole.com/npcs/frostbringer-warlock-109 (snapshot 2026-06-15T05:26:34Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284",
+     "est_max_health_label": "reference: Jabbithole (archived) health 15,900,000 at level 50: https://web.archive.org/web/20260615052634/http://www.jabbithole.com/npcs/frostbringer-warlock-109 (snapshot 2026-06-15T05:26:34Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 15,900,000 (agrees)",
      "provenance": "reference",
-     "computed_max_health": 19436284,
-     "basis": "Jabbithole (archived) health 15,900,000 at level 50: https://web.archive.org/web/20260615052634/http://www.jabbithole.com/npcs/frostbringer-warlock-109 (snapshot 2026-06-15T05:26:34Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284"
+     "computed_max_health": 15900000,
+     "basis": "Jabbithole (archived) health 15,900,000 at level 50: https://web.archive.org/web/20260615052634/http://www.jabbithole.com/npcs/frostbringer-warlock-109 (snapshot 2026-06-15T05:26:34Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 15,900,000 (agrees)"
     }
    ],
    "abilities": []
@@ -31986,10 +31996,10 @@
      "tier_id": 11,
      "archetype_id": 17,
      "est_max_health": 12500000,
-     "est_max_health_label": "reference: Jabbithole (archived) health 12,500,000 at level 50: https://web.archive.org/web/20260615044034/http://www.jabbithole.com/npcs/warmonger-agratha-110 (snapshot 2026-06-15T04:40:34Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284",
+     "est_max_health_label": "reference: Jabbithole (archived) health 12,500,000 at level 50: https://web.archive.org/web/20260615044034/http://www.jabbithole.com/npcs/warmonger-agratha-110 (snapshot 2026-06-15T04:40:34Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 12,500,000 (agrees)",
      "provenance": "reference",
-     "computed_max_health": 19436284,
-     "basis": "Jabbithole (archived) health 12,500,000 at level 50: https://web.archive.org/web/20260615044034/http://www.jabbithole.com/npcs/warmonger-agratha-110 (snapshot 2026-06-15T04:40:34Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284"
+     "computed_max_health": 12500000,
+     "basis": "Jabbithole (archived) health 12,500,000 at level 50: https://web.archive.org/web/20260615044034/http://www.jabbithole.com/npcs/warmonger-agratha-110 (snapshot 2026-06-15T04:40:34Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 12,500,000 (agrees)"
     }
    ],
    "abilities": [
@@ -32767,10 +32777,10 @@
      "tier_id": 11,
      "archetype_id": 17,
      "est_max_health": 12500000,
-     "est_max_health_label": "reference: Jabbithole (archived) health 12,500,000 at level 50: https://web.archive.org/web/20260615045648/http://www.jabbithole.com/npcs/warmonger-chuna-110 (snapshot 2026-06-15T04:56:48Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284",
+     "est_max_health_label": "reference: Jabbithole (archived) health 12,500,000 at level 50: https://web.archive.org/web/20260615045648/http://www.jabbithole.com/npcs/warmonger-chuna-110 (snapshot 2026-06-15T04:56:48Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 12,500,000 (agrees)",
      "provenance": "reference",
-     "computed_max_health": 19436284,
-     "basis": "Jabbithole (archived) health 12,500,000 at level 50: https://web.archive.org/web/20260615045648/http://www.jabbithole.com/npcs/warmonger-chuna-110 (snapshot 2026-06-15T04:56:48Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284"
+     "computed_max_health": 12500000,
+     "basis": "Jabbithole (archived) health 12,500,000 at level 50: https://web.archive.org/web/20260615045648/http://www.jabbithole.com/npcs/warmonger-chuna-110 (snapshot 2026-06-15T04:56:48Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 12,500,000 (agrees)"
     }
    ],
    "abilities": []
@@ -32812,10 +32822,10 @@
      "tier_id": 11,
      "archetype_id": 17,
      "est_max_health": 12500000,
-     "est_max_health_label": "reference: Jabbithole (archived) health 12,500,000 at level 50: https://web.archive.org/web/20200117003141/http://www.jabbithole.com/npcs/warmonger-talarii-110 (snapshot 2020-01-17T00:31:41Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284",
+     "est_max_health_label": "reference: Jabbithole (archived) health 12,500,000 at level 50: https://web.archive.org/web/20200117003141/http://www.jabbithole.com/npcs/warmonger-talarii-110 (snapshot 2020-01-17T00:31:41Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 12,500,000 (agrees)",
      "provenance": "reference",
-     "computed_max_health": 19436284,
-     "basis": "Jabbithole (archived) health 12,500,000 at level 50: https://web.archive.org/web/20200117003141/http://www.jabbithole.com/npcs/warmonger-talarii-110 (snapshot 2020-01-17T00:31:41Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284"
+     "computed_max_health": 12500000,
+     "basis": "Jabbithole (archived) health 12,500,000 at level 50: https://web.archive.org/web/20200117003141/http://www.jabbithole.com/npcs/warmonger-talarii-110 (snapshot 2020-01-17T00:31:41Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 12,500,000 (agrees)"
     }
    ],
    "abilities": []
@@ -32857,10 +32867,10 @@
      "tier_id": 11,
      "archetype_id": 17,
      "est_max_health": 14500000,
-     "est_max_health_label": "reference: Jabbithole (archived) health 14,500,000 at level 50: https://web.archive.org/web/20200116205449/http://www.jabbithole.com/npcs/grand-warmonger-targresh-110 (snapshot 2020-01-16T20:54:49Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284",
+     "est_max_health_label": "reference: Jabbithole (archived) health 14,500,000 at level 50: https://web.archive.org/web/20200116205449/http://www.jabbithole.com/npcs/grand-warmonger-targresh-110 (snapshot 2020-01-16T20:54:49Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 14,500,000 (agrees)",
      "provenance": "reference",
-     "computed_max_health": 19436284,
-     "basis": "Jabbithole (archived) health 14,500,000 at level 50: https://web.archive.org/web/20200116205449/http://www.jabbithole.com/npcs/grand-warmonger-targresh-110 (snapshot 2020-01-16T20:54:49Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284"
+     "computed_max_health": 14500000,
+     "basis": "Jabbithole (archived) health 14,500,000 at level 50: https://web.archive.org/web/20200116205449/http://www.jabbithole.com/npcs/grand-warmonger-targresh-110 (snapshot 2020-01-16T20:54:49Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 14,500,000 (agrees)"
     },
     {
      "creature_id": 49665,
@@ -32875,11 +32885,12 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 11,
      "archetype_id": 17,
-     "est_max_health": 14500000,
-     "est_max_health_label": "reference: Jabbithole (archived) health 14,500,000 at level 50: https://web.archive.org/web/20200116205449/http://www.jabbithole.com/npcs/grand-warmonger-targresh-110 (snapshot 2020-01-16T20:54:49Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284",
-     "provenance": "reference",
-     "computed_max_health": 19436284,
-     "basis": "Jabbithole (archived) health 14,500,000 at level 50: https://web.archive.org/web/20200116205449/http://www.jabbithole.com/npcs/grand-warmonger-targresh-110 (snapshot 2020-01-16T20:54:49Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284"
+     "est_max_health": 22865427,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 22,865,427, the final build's value; Jabbithole (archived) health 14,500,000 at level 50: https://web.archive.org/web/20200116205449/http://www.jabbithole.com/npcs/grand-warmonger-targresh-110 (snapshot 2020-01-16T20:54:49Z, Jabbithole last seen in: Drop 5) differs: an older era (before Reloaded) or another Creature2 row of the same name",
+     "provenance": "derived",
+     "computed_max_health": 22865427,
+     "basis": "the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 22,865,427, the final build's value; Jabbithole (archived) health 14,500,000 at level 50: https://web.archive.org/web/20200116205449/http://www.jabbithole.com/npcs/grand-warmonger-targresh-110 (snapshot 2020-01-16T20:54:49Z, Jabbithole last seen in: Drop 5) differs: an older era (before Reloaded) or another Creature2 row of the same name",
+     "older_era_health": 14500000
     }
    ],
    "abilities": []
@@ -32903,10 +32914,10 @@
      "tier_id": 11,
      "archetype_id": 17,
      "est_max_health": 10980000,
-     "est_max_health_label": "reference: Jabbithole (archived) health 10,980,000 at level 50: https://web.archive.org/web/20260615042713/http://www.jabbithole.com/npcs/abstract-augmentation-algorithm-112 (snapshot 2026-06-15T04:27:13Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284",
+     "est_max_health_label": "reference: Jabbithole (archived) health 10,980,000 at level 50: https://web.archive.org/web/20260615042713/http://www.jabbithole.com/npcs/abstract-augmentation-algorithm-112 (snapshot 2026-06-15T04:27:13Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 10,980,000 (agrees)",
      "provenance": "reference",
-     "computed_max_health": 19436284,
-     "basis": "Jabbithole (archived) health 10,980,000 at level 50: https://web.archive.org/web/20260615042713/http://www.jabbithole.com/npcs/abstract-augmentation-algorithm-112 (snapshot 2026-06-15T04:27:13Z, Jabbithole last seen in: Drop 5); the client-table formula gives 19,436,284"
+     "computed_max_health": 10980000,
+     "basis": "Jabbithole (archived) health 10,980,000 at level 50: https://web.archive.org/web/20260615042713/http://www.jabbithole.com/npcs/abstract-augmentation-algorithm-112 (snapshot 2026-06-15T04:27:13Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 10,980,000 (agrees)"
     }
    ],
    "abilities": [
@@ -33005,10 +33016,10 @@
      "tier_id": 13,
      "archetype_id": 17,
      "est_max_health": 21330000,
-     "est_max_health_label": "reference: Jabbithole (archived) health 21,330,000 at level 50: https://web.archive.org/web/20200116235852/http://www.jabbithole.com/npcs/hyper-accelerated-skeledroid-111 (snapshot 2020-01-16T23:58:52Z, Jabbithole last seen in: Drop 5); the client-table formula gives 20,542,713",
+     "est_max_health_label": "reference: Jabbithole (archived) health 21,330,000 at level 50: https://web.archive.org/web/20200116235852/http://www.jabbithole.com/npcs/hyper-accelerated-skeledroid-111 (snapshot 2020-01-16T23:58:52Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 21,330,000 (agrees)",
      "provenance": "reference",
-     "computed_max_health": 20542713,
-     "basis": "Jabbithole (archived) health 21,330,000 at level 50: https://web.archive.org/web/20200116235852/http://www.jabbithole.com/npcs/hyper-accelerated-skeledroid-111 (snapshot 2020-01-16T23:58:52Z, Jabbithole last seen in: Drop 5); the client-table formula gives 20,542,713"
+     "computed_max_health": 21330000,
+     "basis": "Jabbithole (archived) health 21,330,000 at level 50: https://web.archive.org/web/20200116235852/http://www.jabbithole.com/npcs/hyper-accelerated-skeledroid-111 (snapshot 2020-01-16T23:58:52Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 21,330,000 (agrees)"
     }
    ],
    "abilities": [
@@ -34176,8 +34187,8 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 11,
      "archetype_id": 22,
-     "est_max_health": 14577213,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 9120000,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -34193,11 +34204,12 @@
      "difficulty": "Raid Minion (20 Man)",
      "tier_id": 11,
      "archetype_id": 13,
-     "est_max_health": 2021004,
-     "est_max_health_label": "reference: Jabbithole (archived) health 2,021,004 at level 50: https://web.archive.org/web/20150417163908/http://www.jabbithole.com/npcs/augmented-servitor-of-avatus-112 (snapshot 2015-04-17T16:39:08Z, Jabbithole last seen in: Drop 4); the client-table formula gives 1,665,301",
-     "provenance": "reference",
-     "computed_max_health": 1665301,
-     "basis": "Jabbithole (archived) health 2,021,004 at level 50: https://web.archive.org/web/20150417163908/http://www.jabbithole.com/npcs/augmented-servitor-of-avatus-112 (snapshot 2015-04-17T16:39:08Z, Jabbithole last seen in: Drop 4); the client-table formula gives 1,665,301"
+     "est_max_health": 2073368,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 2,073,368, the final build's value; Jabbithole (archived) health 2,021,004 at level 50: https://web.archive.org/web/20150417163908/http://www.jabbithole.com/npcs/augmented-servitor-of-avatus-112 (snapshot 2015-04-17T16:39:08Z, Jabbithole last seen in: Drop 4) differs: an older era (before Reloaded) or another Creature2 row of the same name",
+     "provenance": "derived",
+     "computed_max_health": 2073368,
+     "basis": "the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 2,073,368, the final build's value; Jabbithole (archived) health 2,021,004 at level 50: https://web.archive.org/web/20150417163908/http://www.jabbithole.com/npcs/augmented-servitor-of-avatus-112 (snapshot 2015-04-17T16:39:08Z, Jabbithole last seen in: Drop 4) differs: an older era (before Reloaded) or another Creature2 row of the same name",
+     "older_era_health": 2021004
     }
    ],
    "abilities": [
@@ -34499,8 +34511,8 @@
    "difficulty": "Raid Grunt (20 Man)",
    "tier_id": 11,
    "archetype_id": 5,
-   "est_max_health": 1844503,
-   "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+   "est_max_health": 2000000,
+   "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
    "provenance": "derived"
   },
   {
@@ -34517,10 +34529,10 @@
    "tier_id": 11,
    "archetype_id": 20,
    "est_max_health": 1750000,
-   "est_max_health_label": "reference: Jabbithole (archived) health 1,750,000 at level 50: https://web.archive.org/web/20220808051044/http://www.jabbithole.com/npcs/anti-viral-core-protector-104 (snapshot 2022-08-08T05:10:44Z, Jabbithole last seen in: Drop 5); the client-table formula gives 2,627,786",
+   "est_max_health_label": "reference: Jabbithole (archived) health 1,750,000 at level 50: https://web.archive.org/web/20220808051044/http://www.jabbithole.com/npcs/anti-viral-core-protector-104 (snapshot 2022-08-08T05:10:44Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 1,750,000 (agrees)",
    "provenance": "reference",
-   "computed_max_health": 2627786,
-   "basis": "Jabbithole (archived) health 1,750,000 at level 50: https://web.archive.org/web/20220808051044/http://www.jabbithole.com/npcs/anti-viral-core-protector-104 (snapshot 2022-08-08T05:10:44Z, Jabbithole last seen in: Drop 5); the client-table formula gives 2,627,786"
+   "computed_max_health": 1750000,
+   "basis": "Jabbithole (archived) health 1,750,000 at level 50: https://web.archive.org/web/20220808051044/http://www.jabbithole.com/npcs/anti-viral-core-protector-104 (snapshot 2022-08-08T05:10:44Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 1,750,000 (agrees)"
   },
   {
    "creature_id": 31670,
@@ -34535,8 +34547,8 @@
    "difficulty": "Raid Superior (20 Man)",
    "tier_id": 11,
    "archetype_id": 21,
-   "est_max_health": 7370725,
-   "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+   "est_max_health": 3500000,
+   "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
    "provenance": "derived"
   },
   {
@@ -34552,8 +34564,8 @@
    "difficulty": "Raid Challenger (20 Man)",
    "tier_id": 11,
    "archetype_id": 11,
-   "est_max_health": 1986388,
-   "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+   "est_max_health": 2800000,
+   "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
    "provenance": "derived"
   },
   {
@@ -34569,8 +34581,8 @@
    "difficulty": "Raid Challenger (20 Man)",
    "tier_id": 11,
    "archetype_id": 1,
-   "est_max_health": 2721080,
-   "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+   "est_max_health": 2110000,
+   "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
    "provenance": "derived"
   },
   {
@@ -34586,8 +34598,8 @@
    "difficulty": "Raid Minion (20 Man)",
    "tier_id": 11,
    "archetype_id": 20,
-   "est_max_health": 2405434,
-   "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+   "est_max_health": 1300000,
+   "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
    "provenance": "derived"
   },
   {
@@ -34603,8 +34615,8 @@
    "difficulty": "Raid Grunt (20 Man)",
    "tier_id": 11,
    "archetype_id": 10,
-   "est_max_health": 2425648,
-   "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+   "est_max_health": 2871436,
+   "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
    "provenance": "derived"
   },
   {
@@ -34621,10 +34633,10 @@
    "tier_id": 11,
    "archetype_id": 10,
    "est_max_health": 1880000,
-   "est_max_health_label": "reference: Jabbithole (archived) health 1,880,000 at level 50: https://web.archive.org/web/20221205184210/http://www.jabbithole.com/npcs/bonechewer-rockhorde-108 (snapshot 2022-12-05T18:42:10Z, Jabbithole last seen in: Drop 5); the client-table formula gives 2,425,648",
+   "est_max_health_label": "reference: Jabbithole (archived) health 1,880,000 at level 50: https://web.archive.org/web/20221205184210/http://www.jabbithole.com/npcs/bonechewer-rockhorde-108 (snapshot 2022-12-05T18:42:10Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 1,880,000 (agrees)",
    "provenance": "reference",
-   "computed_max_health": 2425648,
-   "basis": "Jabbithole (archived) health 1,880,000 at level 50: https://web.archive.org/web/20221205184210/http://www.jabbithole.com/npcs/bonechewer-rockhorde-108 (snapshot 2022-12-05T18:42:10Z, Jabbithole last seen in: Drop 5); the client-table formula gives 2,425,648"
+   "computed_max_health": 1880000,
+   "basis": "Jabbithole (archived) health 1,880,000 at level 50: https://web.archive.org/web/20221205184210/http://www.jabbithole.com/npcs/bonechewer-rockhorde-108 (snapshot 2022-12-05T18:42:10Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 1,880,000 (agrees)"
   },
   {
    "creature_id": 48167,
@@ -34639,8 +34651,8 @@
    "difficulty": "Raid Challenger (20 Man)",
    "tier_id": 11,
    "archetype_id": 20,
-   "est_max_health": 2829923,
-   "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+   "est_max_health": 2950000,
+   "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
    "provenance": "derived"
   },
   {
@@ -34656,8 +34668,8 @@
    "difficulty": "Raid Grunt (20 Man)",
    "tier_id": 11,
    "archetype_id": 1,
-   "est_max_health": 2526717,
-   "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+   "est_max_health": 1900000,
+   "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
    "provenance": "derived"
   },
   {
@@ -34673,8 +34685,8 @@
    "difficulty": "Raid Challenger (20 Man)",
    "tier_id": 11,
    "archetype_id": 16,
-   "est_max_health": 2775501,
-   "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+   "est_max_health": 2750000,
+   "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
    "provenance": "derived"
   },
   {
@@ -34690,8 +34702,8 @@
    "difficulty": "Raid Superior (20 Man)",
    "tier_id": 11,
    "archetype_id": 1,
-   "est_max_health": 9572370,
-   "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+   "est_max_health": 3000000,
+   "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
    "provenance": "derived"
   },
   {
@@ -34707,8 +34719,8 @@
    "difficulty": "Raid Challenger (20 Man)",
    "tier_id": 11,
    "archetype_id": 1,
-   "est_max_health": 2721080,
-   "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+   "est_max_health": 1900000,
+   "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
    "provenance": "derived"
   },
   {
@@ -34724,8 +34736,8 @@
    "difficulty": "Raid Minion (20 Man)",
    "tier_id": 11,
    "archetype_id": 10,
-   "est_max_health": 2220401,
-   "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+   "est_max_health": 1350000,
+   "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
    "provenance": "derived"
   },
   {
@@ -34742,10 +34754,10 @@
    "tier_id": 11,
    "archetype_id": 10,
    "est_max_health": 1250000,
-   "est_max_health_label": "reference: Jabbithole (archived) health 1,250,000 at level 50: https://web.archive.org/web/20231202022623/http://www.jabbithole.com/npcs/bio-enhanced-arachnid-108 (snapshot 2023-12-02T02:26:23Z, Jabbithole last seen in: Drop 5); the client-table formula gives 1,679,295",
+   "est_max_health_label": "reference: Jabbithole (archived) health 1,250,000 at level 50: https://web.archive.org/web/20231202022623/http://www.jabbithole.com/npcs/bio-enhanced-arachnid-108 (snapshot 2023-12-02T02:26:23Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 1,250,000 (agrees)",
    "provenance": "reference",
-   "computed_max_health": 1679295,
-   "basis": "Jabbithole (archived) health 1,250,000 at level 50: https://web.archive.org/web/20231202022623/http://www.jabbithole.com/npcs/bio-enhanced-arachnid-108 (snapshot 2023-12-02T02:26:23Z, Jabbithole last seen in: Drop 5); the client-table formula gives 1,679,295"
+   "computed_max_health": 1250000,
+   "basis": "Jabbithole (archived) health 1,250,000 at level 50: https://web.archive.org/web/20231202022623/http://www.jabbithole.com/npcs/bio-enhanced-arachnid-108 (snapshot 2023-12-02T02:26:23Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 1,250,000 (agrees)"
   },
   {
    "creature_id": 48176,
@@ -34760,8 +34772,8 @@
    "difficulty": "Raid Challenger (20 Man)",
    "tier_id": 11,
    "archetype_id": 10,
-   "est_max_health": 2612237,
-   "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+   "est_max_health": 2500000,
+   "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
    "provenance": "derived"
   },
   {
@@ -34778,10 +34790,10 @@
    "tier_id": 11,
    "archetype_id": 10,
    "est_max_health": 1750000,
-   "est_max_health_label": "reference: Jabbithole (archived) health 1,750,000 at level 50: https://web.archive.org/web/20200112061201/http://www.jabbithole.com/npcs/blazing-firesoul-110 (snapshot 2020-01-12T06:12:01Z, Jabbithole last seen in: Drop 5); the client-table formula gives 2,425,648",
+   "est_max_health_label": "reference: Jabbithole (archived) health 1,750,000 at level 50: https://web.archive.org/web/20200112061201/http://www.jabbithole.com/npcs/blazing-firesoul-110 (snapshot 2020-01-12T06:12:01Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 1,750,000 (agrees)",
    "provenance": "reference",
-   "computed_max_health": 2425648,
-   "basis": "Jabbithole (archived) health 1,750,000 at level 50: https://web.archive.org/web/20200112061201/http://www.jabbithole.com/npcs/blazing-firesoul-110 (snapshot 2020-01-12T06:12:01Z, Jabbithole last seen in: Drop 5); the client-table formula gives 2,425,648"
+   "computed_max_health": 1750000,
+   "basis": "Jabbithole (archived) health 1,750,000 at level 50: https://web.archive.org/web/20200112061201/http://www.jabbithole.com/npcs/blazing-firesoul-110 (snapshot 2020-01-12T06:12:01Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 1,750,000 (agrees)"
   },
   {
    "creature_id": 48180,
@@ -34797,10 +34809,10 @@
    "tier_id": 11,
    "archetype_id": 10,
    "est_max_health": 1750000,
-   "est_max_health_label": "reference: Jabbithole (archived) health 1,750,000 at level 50: https://web.archive.org/web/20200112061201/http://www.jabbithole.com/npcs/blazing-firesoul-110 (snapshot 2020-01-12T06:12:01Z, Jabbithole last seen in: Drop 5); the client-table formula gives 2,425,648",
+   "est_max_health_label": "reference: Jabbithole (archived) health 1,750,000 at level 50: https://web.archive.org/web/20200112061201/http://www.jabbithole.com/npcs/blazing-firesoul-110 (snapshot 2020-01-12T06:12:01Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 1,750,000 (agrees)",
    "provenance": "reference",
-   "computed_max_health": 2425648,
-   "basis": "Jabbithole (archived) health 1,750,000 at level 50: https://web.archive.org/web/20200112061201/http://www.jabbithole.com/npcs/blazing-firesoul-110 (snapshot 2020-01-12T06:12:01Z, Jabbithole last seen in: Drop 5); the client-table formula gives 2,425,648"
+   "computed_max_health": 1750000,
+   "basis": "Jabbithole (archived) health 1,750,000 at level 50: https://web.archive.org/web/20200112061201/http://www.jabbithole.com/npcs/blazing-firesoul-110 (snapshot 2020-01-12T06:12:01Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 1,750,000 (agrees)"
   },
   {
    "creature_id": 48193,
@@ -34815,8 +34827,8 @@
    "difficulty": "Raid Challenger (20 Man)",
    "tier_id": 11,
    "archetype_id": 1,
-   "est_max_health": 2721080,
-   "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+   "est_max_health": 3000000,
+   "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
    "provenance": "derived"
   },
   {
@@ -34832,8 +34844,8 @@
    "difficulty": "Raid Fodder (20 Man)",
    "tier_id": 11,
    "archetype_id": 10,
-   "est_max_health": 1679295,
-   "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+   "est_max_health": 198630,
+   "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
    "provenance": "derived"
   },
   {
@@ -34850,10 +34862,10 @@
    "tier_id": 11,
    "archetype_id": 10,
    "est_max_health": 1500000,
-   "est_max_health_label": "reference: Jabbithole (archived) health 1,500,000 at level 50: https://web.archive.org/web/20211128234017/http://www.jabbithole.com/npcs/absolute-zero-manifestation-109 (snapshot 2021-11-28T23:40:17Z, Jabbithole last seen in: Drop 5); the client-table formula gives 2,612,237",
+   "est_max_health_label": "reference: Jabbithole (archived) health 1,500,000 at level 50: https://web.archive.org/web/20211128234017/http://www.jabbithole.com/npcs/absolute-zero-manifestation-109 (snapshot 2021-11-28T23:40:17Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 1,500,000 (agrees)",
    "provenance": "reference",
-   "computed_max_health": 2612237,
-   "basis": "Jabbithole (archived) health 1,500,000 at level 50: https://web.archive.org/web/20211128234017/http://www.jabbithole.com/npcs/absolute-zero-manifestation-109 (snapshot 2021-11-28T23:40:17Z, Jabbithole last seen in: Drop 5); the client-table formula gives 2,612,237"
+   "computed_max_health": 1500000,
+   "basis": "Jabbithole (archived) health 1,500,000 at level 50: https://web.archive.org/web/20211128234017/http://www.jabbithole.com/npcs/absolute-zero-manifestation-109 (snapshot 2021-11-28T23:40:17Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 1,500,000 (agrees)"
   },
   {
    "creature_id": 48364,
@@ -34868,8 +34880,8 @@
    "difficulty": "Raid Superior (20 Man)",
    "tier_id": 11,
    "archetype_id": 1,
-   "est_max_health": 9572370,
-   "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+   "est_max_health": 4200000,
+   "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
    "provenance": "derived"
   },
   {
@@ -34885,8 +34897,8 @@
    "difficulty": "Raid Challenger (20 Man)",
    "tier_id": 11,
    "archetype_id": 20,
-   "est_max_health": 2829923,
-   "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+   "est_max_health": 1500000,
+   "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
    "provenance": "derived"
   },
   {
@@ -34902,8 +34914,8 @@
    "difficulty": "Raid Challenger (20 Man)",
    "tier_id": 11,
    "archetype_id": 1,
-   "est_max_health": 2721080,
-   "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+   "est_max_health": 2800000,
+   "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
    "provenance": "derived"
   },
   {
@@ -34919,9 +34931,11 @@
    "difficulty": "Raid Grunt (20 Man)",
    "tier_id": 11,
    "archetype_id": 1,
-   "est_max_health": 2526717,
-   "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-   "provenance": "derived"
+   "est_max_health": 787500,
+   "est_max_health_label": "reference: Jabbithole (archived) health 787,500 at level 50: https://web.archive.org/web/20150417145305/http://www.jabbithole.com/npcs/brutal-skeledroid-111 (snapshot 2015-04-17T14:53:05Z, Jabbithole last seen in: Drop 4); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 787,500 (agrees)",
+   "provenance": "reference",
+   "computed_max_health": 787500,
+   "basis": "Jabbithole (archived) health 787,500 at level 50: https://web.archive.org/web/20150417145305/http://www.jabbithole.com/npcs/brutal-skeledroid-111 (snapshot 2015-04-17T14:53:05Z, Jabbithole last seen in: Drop 4); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 787,500 (agrees)"
   },
   {
    "creature_id": 48368,
@@ -34936,8 +34950,8 @@
    "difficulty": "Raid Challenger (20 Man)",
    "tier_id": 11,
    "archetype_id": 20,
-   "est_max_health": 2829923,
-   "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+   "est_max_health": 2360000,
+   "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
    "provenance": "derived"
   },
   {
@@ -34953,8 +34967,8 @@
    "difficulty": "Raid Grunt (20 Man)",
    "tier_id": 11,
    "archetype_id": 10,
-   "est_max_health": 2425648,
-   "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+   "est_max_health": 641250,
+   "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
    "provenance": "derived"
   },
   {
@@ -34970,8 +34984,8 @@
    "difficulty": "Raid Grunt (20 Man)",
    "tier_id": 11,
    "archetype_id": 14,
-   "est_max_health": 2375114,
-   "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+   "est_max_health": 562500,
+   "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
    "provenance": "derived"
   },
   {
@@ -34987,9 +35001,11 @@
    "difficulty": "Raid Fodder (20 Man)",
    "tier_id": 11,
    "archetype_id": 2,
-   "est_max_health": 1311949,
-   "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-   "provenance": "derived"
+   "est_max_health": 500000,
+   "est_max_health_label": "reference: Jabbithole (archived) health 500,000 at level 50: https://web.archive.org/web/20220519175746/http://www.jabbithole.com/npcs/augmented-rock-entity-108 (snapshot 2022-05-19T17:57:46Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 500,000 (agrees)",
+   "provenance": "reference",
+   "computed_max_health": 500000,
+   "basis": "Jabbithole (archived) health 500,000 at level 50: https://web.archive.org/web/20220519175746/http://www.jabbithole.com/npcs/augmented-rock-entity-108 (snapshot 2022-05-19T17:57:46Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 500,000 (agrees)"
   },
   {
    "creature_id": 62855,
@@ -35019,8 +35035,8 @@
    "difficulty": "Raid Grunt (20 Man)",
    "tier_id": 11,
    "archetype_id": 27,
-   "est_max_health": 884351,
-   "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+   "est_max_health": 662000,
+   "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
    "provenance": "derived"
   }
  ],

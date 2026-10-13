@@ -1,0 +1,185 @@
+{
+ "_comment": "Creature default properties (docs/design/semantic-registry.md). Hand-maintained. Coverage comes from the retail comparison in `static_coverage` (tools/ground_truth/reconcile.py, the NexusForever retail captures), not from the generalisation test.",
+ "subsystem": "creature_properties",
+ "title": "Creature default properties (max health)",
+ "table": "CreatureLevel, Creature2ArcheType, Creature2Difficulty, Creature2Tier, Creature2OverrideProperties",
+ "data_file": "CreatureLevel.json",
+ "summary": "A creature's unit properties are not sent by the client tables alone: the server derives them from the creature's level row (CreatureLevel), its archetype, difficulty and tier multipliers, and the creature's own values (Creature2OverrideProperties). The server sends the result (BaseHealth is the creature's maximum health). NexusForever's model is the multiplied level row; the retail captures show that max health also adds 14 per point of Stamina and that an override replaces the default as it stands. Coverage here counts the captured (creature, level) pairs whose Health the formula reproduces.",
+ "fields": {
+  "Creature max health": {
+   "name": "Creature max health",
+   "meaning": "MaxHealth = BaseHealth' + 14 x Stamina', where X' is the creature's Creature2OverrideProperties value for X (as it stands, no multipliers) when it has one, else CreatureLevel[level].X x Creature2ArcheType x Creature2Difficulty x Creature2Tier multiplier for X. The server sends it as the creature's BaseHealth property (7) and its Health at spawn.",
+   "status": "established",
+   "hypotheses": [
+    {
+     "statement": "BaseHealth' + 14 x Stamina', with overrides replacing the default (adopted)",
+     "confidence": "high",
+     "evidence": [
+      "The retail spawn captures (final live era): the Health stat equals the formula for 8,616 of 8,734 captured (creature, level) pairs, 8,598 exactly to the integer; the remaining 118 are creatures captured hurt (several healths at one level, the largest equal to the formula) or scripted below full health",
+      "Solving Health = BaseHealth' + k x Stamina' for k over 9,058 captures gives a median of 13.99-14.00 at every level from 1 to 60",
+      "Archived Jabbithole (Drop 5): open-world pages agree (64 of 68); 45 of 53 raid creatures agree exactly; Stormtalon, Blade-Wind and Aethros normal (225,000, 117,590, 137,250) exactly",
+      "Blade-Wind's veteran page reads 1,000,014: a BaseHealth override of 1,000,000 plus 14 x a Stamina override of 1 (the final build's row is 1,150,000 and 1)",
+      "The wiki's launch figures for Thunderfoot, Octog and Mordechai at level 35 (355,700 / 327,000 / 354,700) against 355,709 / 327,049 / 354,679"
+     ],
+     "counter_evidence": [
+      "Built-instance pages of Drop 5 and older that differ by 10-20% at level 50: explained by the final build's override rows being higher (Drokk's and Trogun's level-20 rows are exactly 50,000 above the Drop 5 pages), so an older era, not another formula"
+     ]
+    },
+    {
+     "statement": "The table default x a level-dependent scale (rejected)",
+     "confidence": "low",
+     "evidence": [
+      "Captured health / multiplied BaseHealth is 1.13-1.55 depending on level (the first reconciliation, 2026-10-12)"
+     ],
+     "counter_evidence": [
+      "The ratio is exactly (BaseHealth + 14 x Stamina) / BaseHealth for the CreatureLevel row: no extra table is needed"
+     ]
+    },
+    {
+     "statement": "The captures come from an older build whose tables differed (rejected)",
+     "confidence": "low",
+     "evidence": [],
+     "counter_evidence": [
+      "The captured zones hold free-to-play-era NPCs (the Protostar Store Consultant, 73334, in every starting zone; the zone envoys, 75298-75314) and Thayd an Arcterra Emissary (75993), near the top of the final Creature2 id range (75999)"
+     ]
+    }
+   ],
+   "evidence": [
+    {
+     "kind": "retail-capture",
+     "source": "NexusForever world database (retail captures), entity_stats 0 (Health) and 10 (Level)",
+     "note": "8,734 (creature, level) pairs over 21 zones; tools/ground_truth/reconcile.py compares 2,255 scope creatures: 2,240 confirmed (25 before the correction)"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "CreatureLevel, Creature2ArcheType, Creature2Difficulty, Creature2Tier, Creature2OverrideProperties (client 1.7.8.16042)",
+     "note": "k = (Health - BaseHealth') / Stamina' over 9,058 captures: median 14.00, interquartile 13.99-14.00 at levels 13-60 (truncation pulls it to 13.89 at level 1)"
+    },
+    {
+     "kind": "guide",
+     "source": "Jabbithole NPC pages (Wayback Machine), apps/bezgelor_data/priv/data/ground_truth/jabbithole_creatures.json",
+     "note": "224 of 330 health facts confirmed (19 before); every open-world page of Drop 5 but 4; built-instance pages that differ are level-50 Drop 5 rows (older era) or pages pooling several rows of one name"
+    },
+    {
+     "kind": "client-decompile",
+     "source": "WildStar64.exe 1.7.8.16042, GetProperty (unit + 0x5C4 + 8 x id), RVA 0x466a70",
+     "address": "0x140466a70",
+     "note": "The client never calls it with BaseHealth (7) as a constant, and with Stamina (40) only from the effect-value stat part (0x140566d40): it does not compute a creature's max health, it shows the BaseHealth value the server sends. So no client function exists for a differential; the 14 is in no client table (GameFormula has no 14.0) and is a server constant"
+    },
+    {
+     "kind": "nf",
+     "source": "NexusForever NonPlayerEntity.CalculateDefaultProperty",
+     "note": "The multiplied level row alone (no Stamina term, Creature2OverrideProperties loaded but not applied); Bezgelor's port matched the captures for 60 pairs"
+    }
+   ],
+   "consumers": [
+    "BezgelorWorld.CreatureProperties.max_health/2",
+    "BezgelorWorld.CreatureProperties.property/3",
+    "BezgelorWorld.Zone.Creatures (spawn health)",
+    "tools/ground_truth/scope.py Ours.max_health"
+   ],
+   "tests": [
+    "apps/bezgelor_world/test/creature_properties_test.exs"
+   ],
+   "special_cases": [],
+   "next_experiment": "None for the formula. Players: whether a player's max health also adds 14 x Stamina (our PlayerProperties have no Stamina) is open; a player capture with Health and gear would settle it."
+  },
+  "Creature2OverrideProperties": {
+   "name": "Creature2OverrideProperties",
+   "meaning": "Per-creature UnitProperty2 values (creature2Id, unitPropertyIndex, unitPropertyValue; 15,365 rows, 5,864 creatures). For BaseHealth and Stamina the value replaces the creature's default as it stands, without the archetype, difficulty and tier multipliers. The other properties (interrupt armor, move speed, recharge, regen, armor) are not yet checked.",
+   "status": "probable",
+   "hypotheses": [
+    {
+     "statement": "The value replaces the default as it stands (adopted)",
+     "confidence": "high",
+     "evidence": [
+      "132 of 155 captured health values of creatures with a BaseHealth or Stamina override match"
+     ],
+     "counter_evidence": []
+    },
+    {
+     "statement": "The value replaces the level row and is then multiplied (rejected)",
+     "confidence": "low",
+     "evidence": [],
+     "counter_evidence": [
+      "38 of 155 match that way"
+     ]
+    }
+   ],
+   "evidence": [
+    {
+     "kind": "retail-capture",
+     "source": "NexusForever world database, entity_stats 0 and 10",
+     "note": "155 captured (creature, level, health) rows of overridden creatures; 1,200-health override creatures at level 38 have 3,937 = 1,200 + 14 x Stamina'"
+    },
+    {
+     "kind": "client-table",
+     "source": "Creature2OverrideProperties.tbl (client 1.7.8.16042), extracted to Creature2OverrideProperties.json",
+     "note": "most common properties: 7 BaseHealth 2,539 rows, 8 health regen 1,782, 40 Stamina 1,244, 44 interrupt armor 1,190, 100 move speed 924"
+    }
+   ],
+   "consumers": [
+    "BezgelorWorld.CreatureProperties (@verified_overrides: 7, 40)"
+   ],
+   "tests": [
+    "apps/bezgelor_world/test/creature_properties_test.exs"
+   ],
+   "special_cases": [],
+   "next_experiment": "#240: check interrupt armor (-1 on most bosses), move speed and recharge against Dulfy's counts and video, then honour them."
+  }
+ },
+ "values_field": "UnitProperty2",
+ "values": {
+  "7": {
+   "name": "BaseHealth",
+   "meaning": "The creature's maximum health as the server sends it: BaseHealth' + 14 x Stamina' (see the field Creature max health).",
+   "status": "established",
+   "hypotheses": [],
+   "evidence": [
+    {
+     "kind": "retail-capture",
+     "source": "NexusForever world database, entity_stats 0 (Health) at spawn",
+     "note": "see Creature max health"
+    }
+   ],
+   "consumers": [
+    "BezgelorWorld.CreatureProperties.max_health/2"
+   ],
+   "tests": [
+    "apps/bezgelor_world/test/creature_properties_test.exs"
+   ],
+   "special_cases": [],
+   "next_experiment": ""
+  },
+  "40": {
+   "name": "Stamina",
+   "meaning": "Adds 14 health per point to a creature's max health. CreatureLevel gives 5 at level 1 and 500.38 at level 50, multiplied like BaseHealth (the difficulty and tier rows carry the same multiplier for both).",
+   "status": "established",
+   "hypotheses": [],
+   "evidence": [
+    {
+     "kind": "data-correlation",
+     "source": "retail captures against CreatureLevel column 40",
+     "note": "k = 14.00 at every level 1-60 (see Creature max health)"
+    }
+   ],
+   "consumers": [
+    "BezgelorWorld.CreatureProperties.property/3"
+   ],
+   "tests": [
+    "apps/bezgelor_world/test/creature_properties_test.exs"
+   ],
+   "special_cases": [],
+   "next_experiment": ""
+  }
+ },
+ "lint": {
+  "files": [
+   "apps/bezgelor_world/lib/bezgelor_world/creature_properties.ex"
+  ]
+ },
+ "static_coverage": {
+  "_source": "tools/ground_truth/reconcile.py over the NexusForever retail captures: a captured (creature, level) pair is handled when the formula gives its Health (within 1.5%)",
+  "7": {"rows": 8734, "handled": 8616, "unhandled_count": 118, "unhandled_sample": [13398, 17327, 17328, 31212, 31213, 33870, 48593, 50868], "errors": []}
+ }
+}

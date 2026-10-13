@@ -12,7 +12,7 @@ World boss. Labels: **derived** = client tables, **reference** = public record (
 | Boss location | WorldLocation2 43960 (4617.6, -955.3, -4526.8), radius 125.4 | derived |
 | Location (public record) | The Defile, Promenade of Ruin, west of the transport arrival point, past a Dominion base (PvP flag risk). | reference: https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html |
 | Boss creature | 56829 "Gargantua" (Raid Prime (20 Man), tier 6, level 50) | derived (Creature2) |
-| Est. health | 14,264,587 | guess (level 50 base x difficulty x tier x archetype) |
+| Est. health | 16,781,287 | derived (the creature formula: BaseHealth' + 14 x Stamina', level 50, Creature2 56829) |
 | Progenitor Data Cache | creature 71753 at (4591.9, -955.2, -4559.1); **75 Progenitor Access Particles** (item 81325) force-spawn the boss; resets for **3600000 ms** (1 h) after a kill | derived (PublicEventObjective type 7/13) |
 | Arrival countdown | 120000 ms ("Gargantua is coming…") | derived; the 2-minute value was normalized on 12/09/2015, reference: https://wildstar.fandom.com/wiki/Patch_12/09/2015 |
 | Natural respawn | 1-2 days after a kill (post-Reloaded) | reference: http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org) |

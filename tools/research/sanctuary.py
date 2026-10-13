@@ -173,12 +173,12 @@ def script(label_basis, encounter, module=None, provenance='guess'):
     return s
 
 
-# Health (guess): the veteran numbers are guesses of the 2014 era (Kel Voreth's guide numbers are 1.0-1.2 M for
-# level 50 dungeon bosses; Rayna's two Molten Waves at "about 900k and 520k" [W] suggest more than 1 M).
-# Normal = 15 % of the veteran (guess: the same ratio as Stormtalon's Lair and Kel Voreth).
-def tuning(vet_health):
-    return {'normal': {'health': int(vet_health * 0.15), 'damage_scale': DAMAGE_SCALE_NORMAL},
-            'veteran': {'health': vet_health}}
+# Health: no tuning, so the server's creature formula applies (BezgelorWorld.CreatureProperties: BaseHealth' +
+# 14 x Stamina', the final build's tables; docs/design/semantic-registry.md). The figures used before were
+# guesses (veteran 0.6-1.6 M, normal 15 % of it); Jabbithole's veteran pages (Drop 5) are an older era.
+# Rayna's two Molten Waves at "about 900k and 520k" [W] fit her final-build veteran health (1,516,409).
+def tuning(vet_health=None):
+    return {'normal': {'damage_scale': DAMAGE_SCALE_NORMAL}}
 
 
 ENRAGE = nv(900000, 600000)   # a soft enrage: 15 minutes on normal, 10 on veteran (guess: no guide names one)
@@ -213,7 +213,7 @@ def shallaos():
     rest = ['r1', 'r2', 'r3']
     return script(
         'Spell4 "Shallaos - ..." rows (derived); the phases (75/50/25 retreats, a final phase of everything) and Echo, chimes and Resonance are ' + W
-        + ' and ' + RL + ' (reference); cadence, health and the enrage are guesses',
+        + ' and ' + RL + ' (reference); cadence and the enrage are guesses; health comes from the creature formula (final build)',
         {
             'tuning': tuning(1400000),
             'leash_range': 110.0,
@@ -262,7 +262,7 @@ def ondu():
     fight = ['1', 'p2', 'p3']
     return script(
         'Spell4 "e480 - Ondu - ..." rows (derived); the Blight Totem phase, the Radiating player, Plague Smash/Splatter and the veteran totems are ' + W
-        + ' and ' + RL + ' (reference); cadence, bomb behaviour and health are guesses',
+        + ' and ' + RL + ' (reference); cadence and bomb behaviour are guesses; health comes from the creature formula (final build)',
         {
             'tuning': tuning(1400000),
             'leash_range': 90.0,
@@ -302,7 +302,7 @@ def skash():
     swarm = [spawn(nv(40393, 40396), 4, 9.0, tag='swarm', attack=True)]
     eggs = [spawn(nv(40436, 70950), 3, 12.0, tag='eggs')]
     return script(
-        'Spell4 "e483 - Skash - ..." rows (derived); the rotation Wrath, Heartseeker, Swarm, Siphon is ' + W + ' (reference); the veteran Revolver is a guess; cadence and health are guesses',
+        'Spell4 "e483 - Skash - ..." rows (derived); the rotation Wrath, Heartseeker, Swarm, Siphon is ' + W + ' (reference); the veteran Revolver is a guess; cadence is a guess; health comes from the creature formula (final build)',
         {
             'tuning': tuning(1400000),
             'leash_range': 110.0,
@@ -374,7 +374,7 @@ def rayna():
     abilities += walls('w3', [54402, 54403, 54404, 54401], 'p4', vet=True)
     return script(
         'Spell4 "e486 - Rayna - ..." rows (derived); P1 pools/leash/lava, the two Molten Waves, the immune wall phases and the veteran four-sided finale are ' + W
-        + ' (reference); cadence, health and the safe-spot markers (80442..80446, not modelled) are guesses',
+        + ' (reference); cadence and the safe-spot markers (80442..80446, not modelled) are guesses; health comes from the creature formula (final build)',
         {
             'tuning': tuning(1400000),
             'leash_range': 100.0,
@@ -417,7 +417,7 @@ def selene():
                       {'set_phase_after': 28000, 'phase': nxt}])
     return script(
         'Spell4 "e492 - Selene - ..." rows (derived); the five phases (Ripple; Shadow Meld with light zones; Effigies; Shade Prison; Blackout) are ' + W
-        + ' and ' + RL + ' (reference); thresholds, cadence, health and interrupt armor are guesses',
+        + ' and ' + RL + ' (reference); thresholds, cadence and interrupt armor are guesses; health comes from the creature formula (final build)',
         {
             'tuning': tuning(1600000),
             'leash_range': 100.0,
@@ -480,7 +480,7 @@ def mini(mid, name, ids, vet_health, abilities, armor, note, phases=None, auto=T
         enc.update(extra)
     return {'id': mid, 'name': name, 'role': 'miniboss', 'creature_id': ids, 'objective_id': oid, 'provenance': 'derived',
             'basis': 'Creature2 %s (derived); kit from the Spell4 rows named for it; ' % json.dumps(ids) + note,
-            'script': script('Spell4 "Miniboss - ..." rows (derived); the kit is ' + W + ' (reference); cadence and health are guesses', enc)}
+            'script': script('Spell4 "Miniboss - ..." rows (derived); the kit is ' + W + ' (reference); cadence is a guess; health comes from the creature formula (final build)', enc)}
 
 
 def minibosses():
@@ -528,7 +528,7 @@ def minibosses():
         ab('Ravage', nv(43087, 63421), 13000, 26000, 'self', extra='six 5 m circles in a chain, 3 s channel, knockdown'),
         ab('Call of Darkness', 43310, 24000, 50000, 'self', actions=[spawn(nv(43493, 57007), 3, 7.0, tag='peeps', attack=True)],
            extra='a 7 s cast that calls Blighted Moldwood Peeps'),
-    ], 2, 'Elder Moldwood Ravager: objective 639; 916k health on veteran (' + JH + ')', oid=639, auto=[43327, 43328]))
+    ], 2, 'Elder Moldwood Ravager: objective 639; 916k health on veteran in Drop 5 (' + JH + '), 1,043,204 in the final build', oid=639, auto=[43327, 43328]))
     for m in out:
         m['script']['encounter']['tuning'] = tuning({'torian': 700000, 'khalee': 600000, 'dareia': 600000, 'moldjaw': 650000,
                                                       'guardian': 650000, 'demon': 650000, 'ravager': 916000}[m['id']])

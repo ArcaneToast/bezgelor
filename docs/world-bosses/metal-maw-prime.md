@@ -12,7 +12,7 @@ World boss. Labels: **derived** = client tables, **reference** = public record (
 | Boss location | WorldLocation2 19382 (1967.8, -971.2, 363.1), radius 50.0 | derived |
 | Location (public record) | Deepfreeze Containment, Augment Facility X426, southern Whitevale ("Heavy Metal Maw" achievement). | reference: https://wildstar.fandom.com/wiki/Metal_Maw; jabbithole.com (archived 2014-15 NPC pages) |
 | Boss creature | 26190 "Metal Maw Prime" (Raid Prime (20 Man), tier 6, level 50) | derived (Creature2) |
-| Est. health | 14,264,587 | guess (level 50 base x difficulty x tier x archetype) |
+| Est. health | 16,781,287 | derived (the creature formula: BaseHealth' + 14 x Stamina', level 50, Creature2 26190) |
 | Respawn controller | 71791 "Metal Maw Prime" ([WB] Whitevale - Metal Maw Prime - Invisible Respawn Unit) | derived |
 | Progenitor Data Cache | creature 71753 at (2007.6, -969.8, 412.7); **75 Progenitor Access Particles** (item 81325) force-spawn the boss; resets for **3600000 ms** (1 h) after a kill | derived (PublicEventObjective type 7/13) |
 | Arrival countdown | 120000 ms ("Metal Maw Prime is coming…") | derived; the 2-minute value was normalized on 12/09/2015, reference: https://wildstar.fandom.com/wiki/Patch_12/09/2015 |

@@ -4168,11 +4168,7 @@
     "encounter": {
      "tuning": {
       "normal": {
-       "health": 150000,
        "damage_scale": 0.08
-      },
-      "veteran": {
-       "health": 1000000
       }
      },
      "leash_range": 90.0,
@@ -5028,11 +5024,7 @@
     "encounter": {
      "tuning": {
       "normal": {
-       "health": 94000,
        "damage_scale": 0.08
-      },
-      "veteran": {
-       "health": 626000
       }
      },
      "leash_range": 60.0,
@@ -5926,11 +5918,7 @@
     "encounter": {
      "tuning": {
       "normal": {
-       "health": 180000,
        "damage_scale": 0.08
-      },
-      "veteran": {
-       "health": 1200000
       }
      },
      "leash_range": 100.0,
@@ -8016,11 +8004,7 @@
     "encounter": {
      "tuning": {
       "normal": {
-       "health": 180000,
        "damage_scale": 0.08
-      },
-      "veteran": {
-       "health": 1200000
       }
      },
      "leash_range": 100.0,

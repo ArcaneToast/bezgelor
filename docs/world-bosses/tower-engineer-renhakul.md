@@ -12,7 +12,7 @@ World boss. Labels: **derived** = client tables, **reference** = public record (
 | Boss location | WorldLocation2 51106 (-914.6, -844.6, 169.2), radius 30.0 | derived |
 | Location (public record) | Arcterra (world 3335), near Shiverskull Tower: "the master architect of Shiverskull Tower and servant to the Osun of Bor Milug". | reference: https://wildstar.fandom.com/wiki/Patch_05/04/2016; https://wildstar.fandom.com/wiki/Patch_06/07/2016 |
 | Boss creature | 70445 "Tower-Engineer Renhakul" (Raid Prime (20 Man), tier 6, level 50) | derived (Creature2) |
-| Est. health | 10,698,440 | guess (level 50 base x difficulty x tier x archetype) |
+| Est. health | 13,215,140 | derived (the creature formula: BaseHealth' + 14 x Stamina', level 50, Creature2 70445) |
 | Respawn controller | 72905 "Tower-Engineer Renhakul" ((Zone Boss) Tower-Engineer Renhakul - Invisible World Boss Force Respawn Unit) | derived |
 | Progenitor Data Cache | creature 71753 at (-914.6, -844.6, 169.2); **75 Progenitor Access Particles** (item 81325) force-spawn the boss; resets for **3600000 ms** (1 h) after a kill | derived (PublicEventObjective type 7/13) |
 | Arrival countdown | 300000 ms ("Tower-Engineer Renhakul is coming…") | derived; the 2-minute value was normalized on 12/09/2015, reference: https://wildstar.fandom.com/wiki/Patch_12/09/2015 |

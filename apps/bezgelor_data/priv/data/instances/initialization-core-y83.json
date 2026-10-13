@@ -103,8 +103,8 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 9,
      "archetype_id": 17,
-     "est_max_health": 17301911,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 14963560,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -120,8 +120,8 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 9,
      "archetype_id": 17,
-     "est_max_health": 17301911,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 20354486,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -154,8 +154,8 @@
      "difficulty": "Group Grunt",
      "tier_id": 9,
      "archetype_id": 1,
-     "est_max_health": 566638,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 300014,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -171,8 +171,8 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 9,
      "archetype_id": 10,
-     "est_max_health": 16609834,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 19662410,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -218,8 +218,8 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 9,
      "archetype_id": 29,
-     "est_max_health": 24309184,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 1,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -250,8 +250,8 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 9,
      "archetype_id": 29,
-     "est_max_health": 24309184,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+     "est_max_health": 1,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
      "provenance": "derived"
     },
     {
@@ -2391,8 +2391,8 @@
    "difficulty": "Fodder",
    "tier_id": 9,
    "archetype_id": 2,
-   "est_max_health": 25109,
-   "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+   "est_max_health": 31016,
+   "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
    "provenance": "derived"
   },
   {
@@ -2408,8 +2408,8 @@
    "difficulty": "Fodder",
    "tier_id": 9,
    "archetype_id": 1,
-   "est_max_health": 33479,
-   "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+   "est_max_health": 39385,
+   "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
    "provenance": "derived"
   },
   {
@@ -2425,8 +2425,8 @@
    "difficulty": "Raid Superior (20 Man)",
    "tier_id": 9,
    "archetype_id": 1,
-   "est_max_health": 8521191,
-   "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+   "est_max_health": 4250014,
+   "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
    "provenance": "derived"
   },
   {
@@ -2442,8 +2442,8 @@
    "difficulty": "Raid Superior (20 Man)",
    "tier_id": 9,
    "archetype_id": 1,
-   "est_max_health": 8521191,
-   "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
+   "est_max_health": 8500014,
+   "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
    "provenance": "derived"
   }
  ],

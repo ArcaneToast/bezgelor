@@ -12,7 +12,7 @@ World boss. Labels: **derived** = client tables, **reference** = public record (
 | Boss location | WorldLocation2 23850 (-2650.9, -819.3, -4537.4), radius 1.0 | derived |
 | Location (public record) | Glintrock Dale, Larallen Highlands, on the north island of Ellevar, reached through a tunnel. Take the centre Wilderrun teleporter. | reference: https://wildstar.fandom.com/wiki/Hoarding_Stemdragon; https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html; http://dulfy.net/2014/07/24/wildstar-world-boss-raid-attunement-guide/ (archive 20140727195600) |
 | Boss creature | 30921 "Dreamspore" (Raid Prime (20 Man), tier 6, level 50) | derived (Creature2) |
-| Est. health | 14,264,587 | guess (level 50 base x difficulty x tier x archetype) |
+| Est. health | 16,781,287 | derived (the creature formula: BaseHealth' + 14 x Stamina', level 50, Creature2 30921) |
 | Respawn controller | 71830 "Dreamspore" ([WB] Ellevar - Dreamspore - Invisible Respawn Unit) | derived |
 | Progenitor Data Cache | creature 71753 at (-2662.8, -818.4, -4553.6); **75 Progenitor Access Particles** (item 81325) force-spawn the boss; resets for **3600000 ms** (1 h) after a kill | derived (PublicEventObjective type 7/13) |
 | Arrival countdown | 120000 ms ("Dreamspore is coming…") | derived; the 2-minute value was normalized on 12/09/2015, reference: https://wildstar.fandom.com/wiki/Patch_12/09/2015 |

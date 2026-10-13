@@ -12,7 +12,7 @@ World boss. Labels: **derived** = client tables, **reference** = public record (
 | Boss location | WorldLocation2 50698 (6886.0, -552.2, -2415.7), radius 1.0 | derived |
 | Location (public record) | South-east Galeras ("King Plush's Kingdom"), reached through the lower Falkrin camp and a dust devil. Replaced Doomthorn in Reloaded. | reference: https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html; https://wildstar.fandom.com/wiki/Patch_09/29/2015 |
 | Boss creature | 71731 "King Plush" (Raid Prime (20 Man), tier 6, level 50) | derived (Creature2) |
-| Est. health | 14,264,587 | guess (level 50 base x difficulty x tier x archetype) |
+| Est. health | 16,781,287 | derived (the creature formula: BaseHealth' + 14 x Stamina', level 50, Creature2 71731) |
 | Respawn controller | 71834 "Queen Plush" ([WB] Galeras - King Plush - Respawning Unit) | derived |
 | Progenitor Data Cache | creature 71753 at (6816.1, -535.8, -2465.2); **75 Progenitor Access Particles** (item 81325) force-spawn the boss; resets for **3600000 ms** (1 h) after a kill | derived (PublicEventObjective type 7/13) |
 | Arrival countdown | 120000 ms ("King Plush is coming…") | derived; the 2-minute value was normalized on 12/09/2015, reference: https://wildstar.fandom.com/wiki/Patch_12/09/2015 |

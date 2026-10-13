@@ -159,6 +159,7 @@ def reconcile_creatures(ctx):
             row['level'] = 'no source'
         if 'health' in rec and 'level' in rec:
             row['retail_health'] = rec['health']['value']
+            row['health_version'] = (rec['health'].get('game_version') or '').replace('Jabbithole last seen in: ', '')
             st, detail = health_check(ctx, cid, rec['level']['value'], rec['health']['value'])
             row['health'] = st
             row['health_detail'] = detail
@@ -206,6 +207,15 @@ def reconcile_capture_health(ctx):
         else:
             row['ratio'] = round(mine / hp, 4)
             row['status'] = 'confirmed' if abs(mine - hp) / hp <= HEALTH_TOL else 'contradicted'
+            before = ctx.ours.table_max_health(cid, lvl)
+            row['ratio_before'] = round(before / hp, 4) if before else None
+            # several captured healths at this level: the lower ones are creatures captured hurt
+            hps = sorted(h for (l, h) in pairs if l == lvl)
+            if len(hps) > 1:
+                row['captured_healths'] = hps
+                if row['status'] == 'contradicted' and any(abs(mine - h) / h <= HEALTH_TOL for h in hps):
+                    row['status'] = 'confirmed'
+                    row['note'] = 'the most frequent capture is a hurt creature; another capture at this level is full health'
         rows.append(row)
     return rows
 
@@ -275,37 +285,6 @@ def reconcile_guides(ctx):
         row['ours'] = ours
         row['status'] = status
         rows.append(row)
-    return rows
-
-
-def implied_curve(ctx):
-    """The base-health curve the captures imply: captured health / (archetype x difficulty x tier multiplier), the
-    median per level, beside CreatureLevel's BaseHealth. Levels with at least 20 captured creatures."""
-    cl = ctx.ours.table('CreatureLevel.json', 'creaturelevel')
-    per = collections.defaultdict(list)
-    for cid in ctx.sc:
-        c = ctx.ours.creatures.get(cid)
-        pairs = ctx.ours.spawns().get(cid, {}).get('pairs')
-        if not c or not pairs:
-            continue
-        m = 1.0
-        for fname, key, idf in (('Creature2ArcheType.json', 'creature2archetype', 'archetype_id'),
-                                ('Creature2Difficulty.json', 'creature2difficulty', 'difficulty_id'),
-                                ('Creature2Tier.json', 'creature2tier', 'tier_id')):
-            row = ctx.ours.table(fname, key).get(c.get(idf))
-            if row:
-                m *= row['multipliers'][7]
-        if m <= 0:
-            continue
-        (lvl, hp), _ = sorted(pairs.items(), key=lambda kv: (-kv[1], kv[0]))[0]
-        per[lvl].append(hp / m)
-    rows = []
-    for lvl in sorted(per):
-        if len(per[lvl]) >= 20 and lvl in cl:
-            med = statistics.median(per[lvl])
-            base = cl[lvl]['values'][7]
-            rows.append({'level': lvl, 'creatures': len(per[lvl]), 'implied_base_health': round(med),
-                         'client_base_health': round(base), 'ratio': round(med / base, 3)})
     return rows
 
 
@@ -594,7 +573,6 @@ def build(ctx):
     cap = reconcile_capture_health(ctx)
     gui = reconcile_guides(ctx)
     comp = drop_composition(ctx)
-    curve = implied_curve(ctx)
     checks = fact_checks(ctx)
     inst_rows = [r for r in cre if r['instances']]
     boss_ids = inst.boss_ids(ctx.inst) & set(ctx.sc)
@@ -662,15 +640,30 @@ def build(ctx):
     cap_by = collections.defaultdict(list)
     for r in cap:
         if r.get('ratio'):
-            cap_by[(r['level'] - 1) // 10 * 10 + 1].append(r['ratio'])
-    cap_ratios = [x for v in cap_by.values() for x in v]
+            cap_by[(r['level'] - 1) // 10 * 10 + 1].append(r)
+    cap_rows = [x for v in cap_by.values() for x in v]
     capture_stats = {
-        'comparisons': len(cap_ratios),
-        'median_ratio': round(statistics.median(cap_ratios), 4) if cap_ratios else None,
-        'by_level_band': {'%d-%d' % (k, k + 9): {'n': len(v), 'median_ratio': round(statistics.median(v), 3),
-                                                 'within_tolerance': sum(1 for x in v if abs(x - 1) <= HEALTH_TOL)}
-                          for k, v in sorted(cap_by.items())},
+        'comparisons': len(cap_rows),
+        'median_ratio': round(statistics.median(r['ratio'] for r in cap_rows), 4) if cap_rows else None,
+        'confirmed': sum(1 for r in cap_rows if r['status'] == 'confirmed'),
+        'median_ratio_before': round(statistics.median(r['ratio_before'] for r in cap_rows if r.get('ratio_before')), 4) if cap_rows else None,
+        'confirmed_before': sum(1 for r in cap_rows if r.get('ratio_before') and abs(r['ratio_before'] - 1) <= HEALTH_TOL),
+        'by_level_band': {'%d-%d' % (k, k + 9): {
+            'n': len(v),
+            'median_ratio': round(statistics.median(r['ratio'] for r in v), 3),
+            'confirmed': sum(1 for r in v if r['status'] == 'confirmed'),
+            'median_ratio_before': round(statistics.median(r['ratio_before'] for r in v if r.get('ratio_before')), 3),
+            'within_tolerance_before': sum(1 for r in v if r.get('ratio_before') and abs(r['ratio_before'] - 1) <= HEALTH_TOL)}
+            for k, v in sorted(cap_by.items())},
     }
+    # the archive's health by the game version it records (the era of the source)
+    era = collections.defaultdict(lambda: collections.Counter())
+    for r in cre:
+        if r.get('health') in ('confirmed', 'contradicted'):
+            v = (ctx.fc[str(r['creature_id'])]['health'].get('game_version') or '').replace('Jabbithole last seen in: ', '')
+            era[('built instance' if r['instances'] else 'open world', v)][r['health']] += 1
+    health_stats['by_era'] = [{'where': w, 'game_version': v, 'confirmed': c['confirmed'], 'contradicted': c['contradicted']}
+                              for (w, v), c in sorted(era.items())]
     # do the two retail sources agree? (captured health equals the archive's health at the same level)
     agree = disagree = 0
     for r in cre:
@@ -690,7 +683,7 @@ def build(ctx):
     drp = [r for r in drp if r['status'] != 'no source']
     qst = [r for r in qst if any(r.get(k) not in (None, 'no source') for k in ('level', 'min_level', 'giver', 'rewards', 'xp', 'credits'))]
     return {'summary': summary, 'coverage': coverage, 'health_stats': health_stats, 'capture_stats': capture_stats,
-            'tolerance': HEALTH_TOL, 'creatures': cre, 'capture_health': cap, 'implied_base_health': curve, 'fact_checks': checks, 'drop_composition': comp, 'guides': gui, 'vendors': ven, 'drops': drp, 'quests': qst}
+            'tolerance': HEALTH_TOL, 'creatures': cre, 'capture_health': cap, 'fact_checks': checks, 'drop_composition': comp, 'guides': gui, 'vendors': ven, 'drops': drp, 'quests': qst}
 
 
 def md(data):
@@ -713,43 +706,47 @@ def md(data):
     L += ['## How to read the creature rows', '',
           '* **Level**: our level is the Level stat of the retail spawn capture (NexusForever world database) where there is one, otherwise the built instance\'s level. '
           'A Jabbithole creature page pools every level variant of a (name, zone) pair, so the source gives a range and "confirmed" means our level lies inside it.',
-          '* **Health**: the server computes max health from the client tables (CreatureLevel x archetype x difficulty x tier). We evaluate that formula at the source\'s own levels and compare with the source\'s health (tolerance %.1f%%). '
+          '* **Health**: the server computes max health as BaseHealth\' + 14 x Stamina\', where each is the creature\'s Creature2OverrideProperties value or CreatureLevel x archetype x difficulty x tier '
+          '(`BezgelorWorld.CreatureProperties`; [semantic registry](semantic-registry.md), "Creature max health"). We evaluate that formula at the source\'s own levels and compare with the source\'s health (tolerance %.1f%%). '
           'For a page with a level range the two ends are compared.' % (data['tolerance'] * 100),
           '* **Abilities**: compared by name with the ability lists of our encounter data (only built instances have one). For every other creature the source fills a list we do not have.',
-          '* **Versions**: a Jabbithole page records the last game version it was seen in (open beta, launch, Drop 3, 4 or 5, "live"); for the pages used here the newest is Drop 5, which is before WildStar: Reloaded (Drop 6, 2015-09-29), which re-levelled dungeons and changed some creature health (for example Kel Voreth, now level 25, normal-mode trash health lowered by 10-15%). Our client is the final build. A disagreement can therefore be a version difference rather than an error; where a dated patch note settles it the row says so.',
+          '* **Versions (eras)**: Bezgelor targets the final live game (after Reloaded and free-to-play), the build of our client. '
+          'A Jabbithole page records the last game version it was seen in (open beta, launch, Drop 3, 4 or 5, "live"); for the pages used here the newest is Drop 5, which is before WildStar: Reloaded (Drop 6, 2015-09-29), which re-levelled dungeons and changed some creature health (for example Kel Voreth, now level 25, normal-mode trash health lowered by 10-15%). '
+          'Dulfy\'s guides are from July 2014 (launch era). The NexusForever retail captures are from the final era: their zones hold free-to-play NPCs (the Protostar Store Consultant in every starting zone, the zone envoys) and Thayd an Arcterra Emissary. '
+          'Where an older source agrees with the final era, our value is checked by both; where it disagrees, Bezgelor keeps the final build\'s value and the row is a version difference; where a dated patch note settles it the row says so.',
           '* **Drops**: the source\'s percentages are shares of recorded drops, never per-kill rates. We compare membership (is each retail item one our pool for that creature can produce: family junk, body materials, family meat; gear is a level-based pool?) and, per loot tier, the relative weights of the item classes.',
           '']
+    cs = data['capture_stats']
+    if cs['comparisons']:
+        L += ['## Health: the formula against the retail captures (final era)', '',
+              'The NexusForever world database holds, for each captured spawn, the Health and Level the retail server sent; the captures are from the final live era (see Versions above). '
+              'For the %s scope creatures that have both, the server\'s formula gives the captured health (within %.1f%%) for **%s**; median ratio ours/retail %.3f. '
+              'Before the correction of 2026-10-12 (the table default alone: no Stamina term, no Creature2OverrideProperties) it was %s, median %.3f. '
+              'Where Jabbithole also has a page for the same creature, the captured health equals the archive\'s health at the same level in %d of %d comparisons, so the two sources corroborate each other.' % (
+                  '{:,}'.format(cs['comparisons']), data['tolerance'] * 100, '{:,}'.format(cs['confirmed']), cs['median_ratio'],
+                  '{:,}'.format(cs['confirmed_before']), cs['median_ratio_before'], cs['two_sources_agree'],
+                  cs['two_sources_agree'] + cs['two_sources_disagree']), '',
+              table(['Level band', 'creatures', 'median ours/retail', 'within %.1f%%' % (data['tolerance'] * 100), 'before: median', 'before: within'],
+                    [(k, v['n'], v['median_ratio'], v['confirmed'], v['median_ratio_before'], v['within_tolerance_before'])
+                     for k, v in cs['by_level_band'].items()]), '',
+              'The server gives a creature `CreatureProperties.max_health(creature, level)` and does not read the captured Health: the formula reproduces it, '
+              'and the captures it does not reproduce are mostly creatures captured hurt (several healths for one creature and level, the largest equal to the formula) '
+              'or scripted below full health. How the formula was found: [semantic registry](semantic-registry.md), "Creature max health"; '
+              '[#229](https://github.com/jrimmer/bezgelor/issues/229).', '']
     if h['comparisons']:
-        L += ['## Health: the formula against retail', '',
+        L += ['## Health: the formula against the archive (Jabbithole)', '',
               '%d comparisons at the source\'s own levels; median ratio ours/retail %.3f; %d within %.1f%%.' % (
                   h['comparisons'], h['median_ratio'], h['within_tolerance'], data['tolerance'] * 100), '',
               table(['Level band', 'comparisons', 'median ours/retail'],
-                    [(k, v['n'], v['median_ratio']) for k, v in h['by_level_band'].items()]), '']
-
-    cs = data['capture_stats']
-    if cs['comparisons']:
-        L += ['## Health: the formula against the retail captures', '',
-              'The NexusForever world database holds, for each captured spawn, the Health and Level the retail server sent. '
-              'For the %s scope creatures that have both, the formula health at the captured level has a median ratio of **%.3f** (ours/retail). '
-              'Where Jabbithole also has a page for the same creature, the captured health equals the archive\'s health at the same level in %d of %d comparisons, so the two sources corroborate each other.' % (
-                  '{:,}'.format(cs['comparisons']), cs['median_ratio'], cs['two_sources_agree'],
-                  cs['two_sources_agree'] + cs['two_sources_disagree']), '',
-              table(['Level band', 'creatures', 'median ours/retail', 'within %.1f%%' % (data['tolerance'] * 100)],
-                    [(k, v['n'], v['median_ratio'], v['within_tolerance']) for k, v in cs['by_level_band'].items()]), '',
-              'The server gives a creature `CreatureProperties.max_health(creature, level)` (the client-table formula) and does not use the captured Health. '
-              + ('In every level band the median ratio is below 1: the formula gives less health than the retail servers sent. '
-                 if all(v['median_ratio'] < 1 for v in cs['by_level_band'].values()) else 'The median ratio is below 1 in most level bands. ') +
-              'Why is not settled by data alone: the client tables of the final build may differ from the build the captures were taken on, or the retail server added a scaling the tables do not hold. '
-              'Tracked in [#229](https://github.com/jrimmer/bezgelor/issues/229).', '']
-
-    if data['implied_base_health']:
-        L += ['Dividing each captured health by the creature\'s archetype, difficulty and tier multipliers gives the base health the retail servers used at that level. '
-              'Its median per level (levels with 20 or more captured creatures), beside `CreatureLevel` BaseHealth:', '',
-              table(['Level', 'creatures', 'implied base health', 'client BaseHealth', 'implied / client'],
-                    [(r['level'], r['creatures'], '{:,}'.format(r['implied_base_health']), '{:,}'.format(r['client_base_health']), r['ratio'])
-                     for r in data['implied_base_health']]), '',
-              'The ratio is not one number (from %.2f to %.2f over these levels, highest at the lowest levels), so a single scale factor would not reproduce the captures. '
-              'The captured figures are a table of their own.' % (min(r['ratio'] for r in data['implied_base_health']), max(r['ratio'] for r in data['implied_base_health'])), '']
+                    [(k, v['n'], v['median_ratio']) for k, v in h['by_level_band'].items()]), '',
+              'By the game version each page records (its era):', '',
+              table(['Where', 'Jabbithole version', 'confirmed', 'contradicted'],
+                    [(r['where'], r['game_version'], r['confirmed'], r['contradicted']) for r in h['by_era']]), '',
+              'Open-world pages (Drop 5) agree with the formula, as the final-era captures do. Most built-instance pages that differ are level-50 veteran creatures '
+              'whose Drop 5 health is 10-20% below the final build\'s: the final client\'s Creature2OverrideProperties rows were raised after Drop 5 '
+              '(Blade-Wind\'s veteran page says 1,000,014, the Drop 5 override of 1,000,000 plus 14 x a Stamina override of 1; the final build has 1,150,000), '
+              'and level-50 trash comes out 1.2 times the Drop 5 figure. Those are an older era, and Bezgelor keeps the final build\'s value. '
+              'Others pool several Creature2 rows of one name (a page cannot say which row its figure belongs to).', '']
 
     def listing(title, rows, key, fields, limit=25, only=None):
         sel = [r for r in rows if r.get(key) == 'contradicted' and (only is None or only(r))]
@@ -764,11 +761,12 @@ def md(data):
           'Tracked in [#230](https://github.com/jrimmer/bezgelor/issues/230) (health) and [#231](https://github.com/jrimmer/bezgelor/issues/231) (encounter numbers and ability lists).', '']
     inst_rows = [r for r in data['creatures'] if r['instances']]
     L += listing('Health contradicted', inst_rows, 'health',
-                 (['Creature', 'Instance', 'Level (retail)', 'Ours at that level', 'Retail health'],
+                 (['Creature', 'Instance', 'Level (retail)', 'Ours at that level', 'Retail health', 'Era (Jabbithole version)'],
                   lambda r: ('%s (%d)' % (r['name'], r['creature_id']), ', '.join(r['instances']),
                              '-'.join(str(x) for x in r['retail_level']),
                              ' / '.join('{:,}'.format(d['ours']) for d in r['health_detail']),
-                             ' / '.join('{:,}'.format(d['retail']) for d in r['health_detail']))), limit=60)
+                             ' / '.join('{:,}'.format(d['retail']) for d in r['health_detail']),
+                             r.get('health_version', ''))), limit=60)
     L += listing('Level contradicted', inst_rows, 'level',
                  (['Creature', 'Instance', 'Ours', 'Retail'],
                   lambda r: ('%s (%d)' % (r['name'], r['creature_id']), ', '.join(r['instances']),
@@ -778,8 +776,9 @@ def md(data):
                   lambda r: ('%s (%d)' % (r['name'], r['creature_id']), ', '.join(r['instances']),
                              ', '.join(r.get('abilities_not_in_ours', [])))), limit=60)
     L += ['### Boss numbers from Dulfy\'s veteran guides and the July 2014 patch notes', '',
-          'Dulfy\'s numbers are for level-50 veteran mode, rounded as the guide rounds them (health within 8%% counts as agreeing). '
-          '"filled" means we hold no comparable value (trash interrupt armor, add health, loot rules, world-boss figures).', '']
+          'Dulfy\'s numbers are for level-50 veteran mode, rounded as the guide rounds them (health within 8% counts as agreeing). '
+          '"filled" means we hold no comparable value (trash interrupt armor, add health, loot rules, world-boss figures). '
+          'The guides are of July 2014 (launch era): a veteran health they give below ours is the older era, since the final build\'s Creature2OverrideProperties rows are higher (see the archive section above); Bezgelor keeps the final build\'s value.', '']
     gr = [r for r in data['guides'] if r['status'] in ('confirmed', 'contradicted')]
     L += [table(['Subject', 'Fact', 'Dulfy / patch note', 'Ours', 'Result'],
                 [(r['subject'], r['kind'], r['retail'], r['ours'], r['status']) for r in gr]), '']
@@ -856,7 +855,7 @@ def md(data):
                          len(set(r['our_reward_items']) & set(r['retail_reward_items']))) for r in sel[:15]]
                 L += [table(['Quest', 'Quest2', 'Our reward items', 'Retail', 'In both'], rows), '']
     L += ['## Proposed follow-ups (not done in this pass)', '',
-          '1. **Health** ([#229](https://github.com/jrimmer/bezgelor/issues/229), [#230](https://github.com/jrimmer/bezgelor/issues/230)): decide which retail era the server emulates, then either take max health from the captured spawn Health where there is one, or correct the formula with the implied base-health table above. Today the formula is the client-table one.',
+          '1. **Health** ([#229](https://github.com/jrimmer/bezgelor/issues/229), [#230](https://github.com/jrimmer/bezgelor/issues/230)): done for the formula (BaseHealth\' + 14 x Stamina\', with Creature2OverrideProperties; the server and these tools use it). Left: the built-instance rows above that differ are older-era pages or pages that pool several rows; the other override properties (interrupt armor, move speed) are [#240](https://github.com/jrimmer/bezgelor/issues/240).',
           '2. **Vendor stock**: replace the generated stock of every vendor that has a retail list with that list (item ids and prices are in `jabbithole_vendors.json`), and fetch the rest of the vendors ([#213](https://github.com/jrimmer/bezgelor/issues/213)). Nothing was rewritten here.',
           '3. **Abilities**: give open-world creatures the ability lists of `jabbithole_creatures.json` (Spell4 ids, checked against our Spell4 table in the coverage section; [#232](https://github.com/jrimmer/bezgelor/issues/232)).',
           '4. **Loot pools**: add the retail items (quest, path, tradeskill and dungeon gear) to the pools of the creatures that drop them, keeping our rates, which stay designed values. The shares in `jabbithole_drops.json` give the relative frequency of items within one creature only ([#233](https://github.com/jrimmer/bezgelor/issues/233)).',

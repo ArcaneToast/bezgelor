@@ -12,7 +12,7 @@ World boss. Labels: **derived** = client tables, **reference** = public record (
 | Boss location | WorldLocation2 45780 (2772.4, -966.1, -1454.9), radius 1.0 | derived |
 | Location (public record) | South-east Celestion, behind Camp Viridian, at Exo-Site N22 ("Grove of the Guardian"). | reference: http://dulfy.net/2014/07/24/wildstar-world-boss-raid-attunement-guide/ (archive 20140727195600); https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html |
 | Boss creature | 33734 "Grendelus the Guardian" (Raid Prime (20 Man), tier 6, level 50) | derived (Creature2) |
-| Est. health | 14,264,587 | guess (level 50 base x difficulty x tier x archetype) |
+| Est. health | 16,781,287 | derived (the creature formula: BaseHealth' + 14 x Stamina', level 50, Creature2 33734) |
 | Respawn controller | 71831 "Grendelus the Guardian" ([WB] Celestion - Grendelus the Guardian - Invisible Respawning Unit) | derived |
 | Progenitor Data Cache | creature 71753 at (2787.7, -966.1, -1508.7); **75 Progenitor Access Particles** (item 81325) force-spawn the boss; resets for **3600000 ms** (1 h) after a kill | derived (PublicEventObjective type 7/13) |
 | Arrival countdown | 120000 ms ("Grendelus the Guardian is coming…") | derived; the 2-minute value was normalized on 12/09/2015, reference: https://wildstar.fandom.com/wiki/Patch_12/09/2015 |
