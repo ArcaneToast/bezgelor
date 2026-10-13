@@ -87,7 +87,7 @@ Reference: "some of his mechanics ... drop AoEs in large areas" (Dulfy, 2014-07-
 | Cadences | | Infuse Ground 22 s, Augmentation Bomb 45 s, Summon Probe 60 s, Empower Tower 90 s | guess |
 | Damage scale 0.4, leash 100 | | Kraggar's, not simulated (#278) | guess |
 
-Not built: the launch kit's Energy Boulder, a defuse by interrupting the bomb's cast (the bomb's cast has no script of its own), a warning before instant casts (#273), the Data Cache summon (#181).
+Leftovers: #290. Not built: the launch kit's Energy Boulder, a defuse by interrupting the bomb's cast (the bomb's cast has no script of its own), a warning before instant casts (#273), the Data Cache summon (#181).
 
 ## Open questions
 

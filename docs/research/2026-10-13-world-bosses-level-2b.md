@@ -139,8 +139,8 @@ health; they say the rule runs, not that the fight is balanced.
 #273 (a warning before instant creature casts: Infuse Ground, Honey Blast, Stinger Flurry, Wandering Swarms, Deploy Field
 Generator and Emergency Beacon carry NpcExecutionDelay rows too), #274 (the jump that avoids Upheaval and the pulls and
 pushes: the Hive Explosion knockback, Reverse Polarity's pull, the bubble's ForcedMove, the Inversion Field's float),
-#278 (the simulator, for all eight), #181 (the Data Cache summon). New leftovers: the Gargantua, Grendelus, King Honeygrave
-and Mechathorn issues linked in the client test issue. The stopping rule applies: the rest of what is missing is
+#278 (the simulator, for all eight), #181 (the Data Cache summon). New leftovers: #289 (Gargantua), #290 (Grendelus), #291 (King Honeygrave)
+and #292 (Mechathorn). The stopping rule applies: the rest of what is missing is
 guesswork or needs the client.
 
 ## Tests
@@ -191,8 +191,7 @@ pressure_plates (bypassed)); `public_event.*` per player.
 
 Tester: Exile Warrior "Tester"; GM commands on. `!character level 50` first. Each boss has its own place; use `!teleport
 coordinates x y z world`. Solo is enough to see the mechanics; `!script damage <percent>` moves the fight along, and the
-tracker, the countdown and the kill can be seen without a group. The issue "Client test: World bosses Level 2 (Gargantua,
-Grendelus, King Honeygrave, Mechathorn)" has the same steps per boss.
+tracker, the countdown and the kill can be seen without a group. Issue #288 ("Client test: World bosses Level 2, second batch") has the same steps per boss.
 
 **Gargantua** (the Defile, world 1061): `!teleport coordinates 4617 -955 -4526 1061`. `!script signal summon gargantua`
 (Scorchwing shares the world; a signal that names no boss goes to her).
@@ -220,4 +219,4 @@ Grendelus, King Honeygrave, Mechathorn)" has the same steps per boss.
 
 **Doomthorn the Ancient** (Eastern, world 51): `!teleport coordinates 6251 -896 -2468 51`: his corpse stands at Mudraker Roost; nothing happens.
 
-Issues: the client test (filed with this work), leftovers per boss, #273, #274, #278, #181, #219 (footage).
+Issues: the client test #288, leftovers #289 to #292, #273, #274, #278, #181, #219 (footage).

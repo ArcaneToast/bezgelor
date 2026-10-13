@@ -99,7 +99,7 @@ Reference: "he goes invulnerable to heal; kill the healing hives during those ph
 | Cadences | | Stinger Flurry 22 s, Honey Blast 40 s, Stir the Swarm 30 s, Wandering Swarms 60 s, Encircling Swarm 75 s | guess |
 | Damage scale 0.4, leash 100 | | Kraggar's, not simulated (#278) | guess |
 
-Not built: the Blinding Swarm's full-screen effect and forced action (41482), Fury of the Swarm's ramp (82866), the Hive Explosion knockback (#274), a warning before instant casts (#273), the Data Cache summon (#181).
+Leftovers: #291. Not built: the Blinding Swarm's full-screen effect and forced action (41482), Fury of the Swarm's ramp (82866), the Hive Explosion knockback (#274), a warning before instant casts (#273), the Data Cache summon (#181).
 
 ## Open questions
 

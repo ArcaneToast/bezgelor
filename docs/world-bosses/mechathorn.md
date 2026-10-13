@@ -93,7 +93,7 @@ Reference: "an augmented stemdragon" (Gaiscioch); the unit was bugged at launch 
 | Cadences | | Seismic Disturbance 50 s, Asteroid Smash 28 s, Deploy Field Generator 45 s, Reverse Polarity 100 s, Emergency Beacon 90 s | guess |
 | Damage scale 0.4, leash 100 | | Kraggar's, not simulated (#278) | guess |
 
-Not built: the Accelerite Dust crystal buff (66446, the Emitter Focus Crystal 72018 has no place), the ranged Electrowhip (83111), the pull and the float (ForcedMove, #274), a warning before instant casts (#273), the Data Cache summon (#181).
+Leftovers: #292. Not built: the Accelerite Dust crystal buff (66446, the Emitter Focus Crystal 72018 has no place), the ranged Electrowhip (83111), the pull and the float (ForcedMove, #274), a warning before instant casts (#273), the Data Cache summon (#181).
 
 ## Open questions
 

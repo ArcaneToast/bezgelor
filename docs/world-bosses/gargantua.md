@@ -99,7 +99,7 @@ Reference: "kill the centre of his bubble and dodge his slow effect" (the Gaisci
 | Cadences | | Neutralize 20 s, Upheaval 35 s, Forlorn Rage 45 s, Languid Spores 50 s, Contaminated Containment 120 s | guess |
 | Damage scale 0.4, leash 100 | | Kraggar's, not simulated (#278) | guess |
 
-Not built: the pull into the bubble and the jump that avoids the rings (#274), the dash that sheds Lethargic, the Isolation achievement check (86781), a warning before instant casts (#273), the Data Cache summon (#181).
+Leftovers: #289. Not built: the pull into the bubble and the jump that avoids the rings (#274), the dash that sheds Lethargic, the Isolation achievement check (86781), a warning before instant casts (#273), the Data Cache summon (#181).
 
 ## Open questions
 
