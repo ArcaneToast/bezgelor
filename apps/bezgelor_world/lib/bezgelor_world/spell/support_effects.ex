@@ -12,8 +12,8 @@ defmodule BezgelorWorld.Spell.SupportEffects do
       Mind Over Body, Reverie, Vitality Burst, Runic Healing, Crisis Wave, Emission.
       Periodic rows (tickTime > 0, Mending Probes' HoT) are left to the aura
       framework.
-    * Absorption (29): an absorb shield of the same formula (no crit) for
-      durationTime ms, as `{:absorb, guid, amount, duration_ms}`; damage to the
+    * Absorption (29): an absorb shield of the same formula (no crit, no
+      dataBits) plus dataBits01 as a flat float amount, for durationTime ms, as `{:absorb, guid, amount, duration_ms}`; damage to the
       player takes from it first (`Caster` reads the unit's `:absorb`).
       Phantasmal Armor, Runes of Protection, Spectral Form. Showing it as a
       buff (ServerSpellBuffsAdd) belongs to the aura framework.
@@ -163,7 +163,9 @@ defmodule BezgelorWorld.Spell.SupportEffects do
 
     if healable?(target, caster_unit) do
       d = DamageCalculator.heal(caster_unit, target, effect, Keyword.put(opts, :crit, false))
-      amount = d.adjusted_damage
+      # The formula's part (the client's formula reads no dataBits for
+      # Absorption) plus the flat dataBits01 amount (DamageCalculator.absorb_flat/1).
+      amount = d.adjusted_damage + DamageCalculator.absorb_flat(effect)
       duration = Map.get(effect, :durationTime, 0) || 0
 
       # Listed with its duration so the client shows the shield as a buff;

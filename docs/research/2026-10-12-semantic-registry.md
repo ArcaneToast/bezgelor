@@ -201,3 +201,209 @@ says what the condition is about but not what it compares.
 * **Keep the oracle approach for evaluators.** Running the client's own
   function under Unicorn worked in a day once the function was found. Each
   further type costs only its accessor model.
+
+# Spell effects (2026-10-12, second subsystem pass)
+
+The pilot recommended spell effects next: the largest generic system, and the
+least understood one. Spell4Effects has 131,010 rows using 134 effect types,
+and each type reads ten data columns its own way.
+
+## What was built
+
+* **Registry**: `apps/bezgelor_data/priv/semantics/spell_effects.json`.
+  * Every type in the client's enum has an entry: 151 values, 0 to 151 except
+    150.
+  * Every common column has a field entry, and every parameter type has a
+    value entry.
+  * Every data column a type uses has a column entry: 593 in all. Each starts
+    with the data's statistics (non-zero rows, distinct values, how many look
+    like floats, the top values, the table the ids name) and the tooltips that
+    print the column.
+  * The 30 most used types have hand-written meanings, hypotheses and next
+    experiments.
+  * The format gained a `columns` map per value and a `lint.allow` list
+    (client constants that look like ids).
+* **Generalisation**:
+  * `Caster.run_effect/6` is the per-row effect dispatch, now public.
+    `execute/5` uses it for each row.
+  * The generalisation test runs all 131,010 rows through it, with hostile
+    targets and then friendly ones, and writes per-type coverage. It also
+    writes what `EffectCoverage.outcome/1` claims (`static_handled`).
+* **Client differential**:
+  * `tools/semantics/effect_oracle.py` runs the client's effect value formula
+    and its level budget under Unicorn.
+  * `effect_differential.py` records 13,080 cases, covering 6,540 of the
+    34,083 rows of the eight types the formula covers.
+  * `test/semantics/effect_differential_test.exs` replays them against
+    `DamageCalculator.base_value/3` and `level_budget/1`.
+* **Lint**: 17 spell-effect modules, in `spell/` and the zone's pets, auras,
+  mounts, combat hooks and heal threat.
+
+## Findings
+
+### Client sources
+
+| Function or table (WildStar64.exe 1.7.8.16042) | What it gives |
+|---|---|
+| SpellEffectType enum, name/value table at 0x140C34140 (Lua `Spell.CodeEnumSpellEffectType`) | The name of every type. All 150 match NexusForever's enum. |
+| CCState enum (Lua `Unit.CodeEnumCCState`, Stun 0 to AbilityRestriction 27) | CCStateSet dataBits00 |
+| Tooltip token evaluator `$(eff=N.attr)` (FUN_1404de8d0) | Where the delay, tick, duration, threat, dataNN and parameter columns sit in the row, and what each suffix does to the raw bits: `pct` is a float x100, `pctAdd` is (x - 1) x 100%, `rawInt` an integer, `ms`/`msf` milliseconds |
+| EffectValue (0x140565600), stat part (0x140566d40), unit part (0x140566ad0) | An effect's base value, the number tooltips print with `input0actual` |
+| LevelBudget (0x14041f1b0) | Parameter type 18's multiplier |
+| FUN_1404de840 | UnitPropertyModifier's dataBits00 is a UnitProperty2 id |
+
+Ability tooltips are a systematic source. 23,017 token references name a
+column of a specific effect row, and the suffix the writer chose says how the
+column is encoded. The text says what the column means, for example "Pierces
+`$(eff=96242.data04pct)` Armor" or "Destroys `$(eff=53673.data03rawint)`
+Interrupt Armor".
+
+### Differences from the client, fixed (`spell/damage_calculator.ex`, `spell/support_effects.ex`)
+
+The differential compared 13,080 cases.
+* **Before**: 4,378 differed.
+* **After**: all agree, except 123 recorded ones. In those, creature casters
+  with extreme stats reach the client's 16-bit limit on the stat part.
+
+1. **Absorption reads no dataBits in the formula, and dataBits01 is a flat
+   float amount.**
+   * The client's multiplier switch doesn't include Absorption.
+   * We read dataBits01 as an integer base. The 241 rows that hold a float
+     there (650.0, 1500.0) gave absorbs of about 10^9.
+   * Example: "Grants `$(eff=70396.data01raw)` Absorb", where effect 70396
+     holds 1500.0.
+   * The absorb is now the formula's part plus dataBits01. Adding the two is
+     designed (4 rows have both).
+2. **The stat part rounds half away from zero.** NexusForever's formula rounds
+   up. At 1,000 Assault Rating, Kick deals 28 base damage, not 29.
+3. **Parameter type 18 (ItemBudget) multiplies the level budget.**
+   * The budget is 5 + 0.3 x level to level 49, then 20 x e^(0.01 x
+     (level - 50)).
+   * We squared the parameter's value instead.
+   * 340 rows use it: 43 Damage, 31 Heal and 17 Absorption among them.
+4. **Every type except Damage, Transference and DamageShields uses at least 1x
+   the caster's DamageDealtMultiplier.** Heals under a damage debuff no longer
+   shrink.
+5. **Non-player casters' stat part is capped by GameFormula 712.**
+   * Above (level x 70 + 100) times the mean stat parameter, the stat part
+     grows towards twice the cap.
+   * Effect on creature auto-attacks:
+     * 25 of 360 sampled values change.
+     * The mean is 0.2% lower at level 3 and 2.5% lower at level 50.
+     * The largest drop is 30% lower, at level 50.
+   * This doesn't explain #169 (dungeon damage about 12x too high).
+6. **Telemetry: EffectCoverage counted seven dispatched types as unhandled.**
+   * The types are HousingTeleport, HousingEscape, TitleGrant, LearnDyeColor,
+     UnlockPetFlair, UnlockVanityPet and SummonVanityPet: 1,181 rows.
+   * The portal's effect stats said they were unhandled.
+
+### Found, filed, not fixed
+
+* **#234 (bug): interrupt armor.**
+  * CCStateSet's dataBits03 is the armor removed. 154 tooltips say "Destroys
+    N Interrupt Armor".
+  * Values vary within a state: 199 Stun rows hold 0, 113 Snare rows hold 1.
+  * Our designed per-state list disagrees with the data both ways.
+* **#235 (bug)**: `prerequisiteIdTargetApply` is checked only for aura
+  effects.
+* **#236: Proxy dataBits03 is possibly the proxied cast's chance.**
+  * Tooltips say so: "There is a 30% chance ...".
+  * 657 rows hold 100.0 or 1000.0, so the reading stays a hypothesis.
+* **#237: columns tooltips name that we don't read.**
+  * Damage dataBits04 looks like armor pierce, but 1,404 rows hold 1.0.
+  * VitalModifier dataBits05 looks like a share of the maximum.
+  * PersonalDmgHealMod has a damage multiplier in dataBits02. This answers
+    the F2 doc's open question about the Stalker stances.
+  * Self-targeted CC (873 rows) and damage to oneself (41 rows) do nothing.
+  * ForcedMove kinds 6 to 8 (781 rows) aren't modelled.
+* **#238**: the two per-id paths the lint finds (`DesignedLinks @links`,
+  `Mounts @riding_spells`).
+
+### Coverage
+
+* **All rows**: 106,928 of 131,010 (82%) are handled generically, across 43 of
+  the 134 used types.
+* **Established or probable types**: 104,662 of 109,532 rows (96%).
+* **The largest unhandled types**:
+  * RavelSignal: 5,262 rows, client-side scripting, unknown.
+  * NpcExecutionDelay: 3,288.
+  * Activate: 2,711.
+  * SummonCreature: 1,951.
+  * ItemVisualSwap: 1,542.
+  * DespawnUnit: 855.
+* `EffectCoverage.outcome/1` claims 108,310 rows handled, 1,382 more than
+  the dispatch handles: their conditions stop them, or the
+  classification is broader than the handler (ThreatModification).
+
+### Status counts
+
+| Registry | Values | Established | Probable | Hypothesis | Unknown |
+|---|---|---|---|---|---|
+| Effect types | 151 | 15 | 29 | 16 | 91 (17 unused) |
+| Per-type data columns | 593 | 18 | 18 | 12 | 545 |
+| Fields and parameter types | 49 | 30 | 9 | 6 | 4 |
+
+Most column entries stay unknown on purpose. Each carries its statistics and
+tooltip quotes, which are the material for the next pass.
+
+## Design decisions
+
+* **The formula is the client's; its final rounding is not.** The base value
+  is now a float (`base_value/3`), truncated as before by `base_damage/3`.
+  The client's tooltip rounds. Recorded in designed-values.md as guess.
+* **The client's 16-bit stat part is not reproduced.** It is unreachable for
+  players and harmful if reproduced.
+* **Level budget uses the caster's level.** The tooltip uses an item level
+  when it has one.
+* **Absorption = formula + flat dataBits01**, with the flat part exact.
+* **The registry was bootstrapped by a script and is hand-maintained from now
+  on.** The script lives outside the repository (scratch). The data
+  statistics in each column entry are a snapshot; regenerate them by hand if
+  the extract changes.
+
+## Client test checklist (Exile Warrior "Tester")
+
+1. **Damage matches the tooltip.**
+   * Run `!character level 10`. Hover Relentless Strikes and note the damage
+     number. If the tooltip shows a percentage of Assault Power instead,
+     report that.
+   * Hit the Northern Wilds yetis (`!teleport coordinates 4150 -724 -5383`)
+     with Relentless Strikes. In the combat log, the raw damage before armor
+     should be 95 to 102% of the tooltip's number. Before this change it ran
+     about 1 point higher.
+2. **Heals and absorbs (another class).**
+   * As an Esper at level 15, cast Phantasmal Armor on yourself. The absorb
+     bar should show about the tooltip's number. Phantasmal Armor's value
+     doesn't change with this work; this checks the absorb path is intact.
+   * If you can get a "Defensive Effect Buff - Absorption Shield" potion
+     (Spell4 35216), its absorb should be 1,500 and not a huge number.
+3. **Portal.** Admin → Characters → Tester → Spells: after casting the
+   appearance and title effects (a dye, a vanity pet), the effect telemetry
+   should list them as handled, not unhandled.
+4. **Interrupt armor (#234, unchanged; please report).** On a yeti with
+   interrupt armor pips, use an ability whose tooltip says "Destroys 2
+   Interrupt Armor" (any class). Report how many pips go. The server removes
+   one today.
+
+## Recommendation: what to register next
+
+* **The rest of the spell-effect columns, by tooltip.** The token survey
+  turns the 545 unknown columns into a work list sorted by tooltip
+  references. Each referenced column has its quote in the registry. Settle
+  the columns of the next 20 types (RavelSignal, SummonCreature,
+  NpcExecutionDelay, Activate, DespawnUnit, SetBusy, Disguise, ItemVisualSwap)
+  from their tooltips and the creature scripts that need them.
+* **Spell4 itself (casting columns, cast methods, the `spell=N.attr` tokens),
+  next.**
+  * The same tooltip evaluator has a `spell=` branch (FUN_1404df2c0, already
+    decompiled). It names castTime, channel pulses, aoeMax/aoeTc target counts
+    and the LAS tier data. That gives established readings for Spell4Base and
+    Spell4 columns cheaply.
+  * Its `lasDataNN` tokens read the tier tables, which the ability tier work
+    needs.
+* **Public event objectives** remain a good small subsystem (the pilot's
+  second recommendation).
+* **Keep using the client's tooltip functions as oracles.** They are
+  side-effect-free and take data rows directly. The value formula's
+  differential found five errors in an afternoon. The remaining `actual`
+  values (heals, shields) come from the same function.

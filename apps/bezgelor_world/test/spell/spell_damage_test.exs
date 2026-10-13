@@ -101,8 +101,9 @@ defmodule BezgelorWorld.Spell.SpellDamageTest do
   defp payload(actions, opcode), do: for({_, ^opcode, bin} <- actions, do: bin)
 
   # Kick's damage for @player (AssaultRating 1000, level 3):
-  # ceil(1000 x 0.25 x 0.0656) + 3 x 4.16 = 17 + 12.48 -> 29
-  @kick_damage 29
+  # round(1000 x 0.25 x 0.0656) + 3 x 4.16 = 16 + 12.48 -> 28 (the client rounds the
+  # stat part half away from zero: DamageCalculator.base_value/3)
+  @kick_damage 28
 
   test "Kick damages a hostile creature in front and reports it in SpellGo" do
     mob = creature(1, ahead(4.0))
@@ -291,7 +292,7 @@ defmodule BezgelorWorld.Spell.SpellDamageTest do
     {_caster, actions} = Caster.execute(caster, id, @player, 0, world([mob]))
     assert [{guid, amount}] = damage_actions(actions)
     assert guid == mob.guid
-    # 70033: ceil(1000 x 0.25 x 0.2285) + 3 x 7.24 = 58 + 21.72 -> 79
-    assert amount == 79
+    # 70033: round(1000 x 0.25 x 0.2285 = 57.125) + 3 x 7.24 = 57 + 21.72 -> 78
+    assert amount == 78
   end
 end

@@ -1237,22 +1237,35 @@ defmodule BezgelorWorld.Spell.Caster do
   # Run every effect row on its targets. Returns the targets with their effect
   # results, the actions (combat logs, damage) and the spells proxied to the caster.
   defp execute_effects(spell4, caster_unit, targets, world, params) do
-    random = Map.get(world, :random)
-    calc_opts = if random, do: [random: random], else: []
-
     phase = Map.get(params, :phase, -1)
     emm = Map.get(params, :emm)
-    support_effects = SupportEffects.types()
 
     spell4.id
     |> Store.get_spell4_effects()
     # A multiphase execution runs its phase's effects; an EMM spend picks
     # among the effects by how much it spent.
     |> Enum.filter(&(CastMethod.in_phase?(&1, phase) and Vital.emm_applies?(&1, emm)))
-    |> Enum.reduce({targets, [], []}, fn effect, {targets, actions, proxies} ->
-      flags = Map.get(effect, :targetFlags, 0)
-      type = Map.get(effect, :effectType, 0)
-      EffectCoverage.record(effect)
+    |> Enum.reduce({targets, [], []}, &run_effect(&1, spell4, caster_unit, &2, world, params))
+  end
+
+  @doc """
+  Run one Spell4Effects row of `spell4` on the selected `targets` (as
+  `execute/5` does for each row): the effect dispatch, without a zone.
+  `acc` is `{targets, actions, proxies}`: the targets (`%{flags, unit,
+  effects}`, the flags saying which of the row's targetFlags each matches),
+  the actions so far and the proxied casts so far; returns it updated. A row
+  no handler takes returns `acc` unchanged (the semantic registry's
+  generalisation test, `test/semantics/generalisation_test.exs`, runs every
+  row through this).
+  """
+  @spec run_effect(map(), map(), map(), {list(), list(), list()}, world(), map()) :: {list(), list(), list()}
+  def run_effect(effect, spell4, caster_unit, {targets, actions, proxies}, world \\ %{}, params \\ %{}) do
+    random = Map.get(world, :random)
+    calc_opts = if random, do: [random: random], else: []
+    support_effects = SupportEffects.types()
+    flags = Map.get(effect, :targetFlags, 0)
+    type = Map.get(effect, :effectType, 0)
+    EffectCoverage.record(effect)
 
       cond do
         type in [@effect_teleport, @effect_rapid_transport, @effect_housing_teleport, @effect_housing_escape] ->
@@ -1403,7 +1416,6 @@ defmodule BezgelorWorld.Spell.Caster do
         true ->
           {targets, actions, proxies}
       end
-    end)
   end
 
   # The target at `index` as the effects so far left it.

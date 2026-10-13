@@ -29,10 +29,10 @@ Data records: **reference 335, derived 9952, guess 1446** (11733 records).
 | Housing | 0 | 1 | 0 | 1 / 27 |
 | Crafting | 0 | 0 | 0 | 12 / 70 |
 | Economy and items | 1 | 2 | 5 | 18 / 157 |
-| Combat and classes | 0 | 0 | 0 | 16 / 113 |
+| Combat and classes | 0 | 0 | 0 | 17 / 117 |
 | Social | 0 | 0 | 0 | 12 / 93 |
 | Server and tooling | 0 | 0 | 0 | 20 / 131 |
-| **All** | 335 | 9952 | 1446 | 150 / 1007 |
+| **All** | 335 | 9952 | 1446 | 151 / 1011 |
 
 ## Instances and bosses
 
@@ -1923,7 +1923,7 @@ Guesses (2 of 3 records; reference 1, derived 0, guess 2):
 
 ### Chosen in code
 
-113 entries in the designed-values register: 16 guess or to tune, 77 designed with a stated basis, 13 deviations from NexusForever, 7 taken from the client.
+117 entries in the designed-values register: 17 guess or to tune, 80 designed with a stated basis, 13 deviations from NexusForever, 7 taken from the client.
 
 **Abilities: action sets, tiers, AMPs, stance**: 17 entries, 3 guess or to tune.
 
@@ -1951,13 +1951,14 @@ Guesses (2 of 3 records; reference 1, derived 0, guess 2):
 
 * Respawn by rank when the spawn has the importer's 300 s placeholder (designed from reference, to tune)
 
-**Spells: auras and effects**: 36 entries, 5 guess or to tune.
+**Spells: auras and effects**: 40 entries, 6 guess or to tune.
 
 * Interrupt armor recharges a point every InterruptArmor_RechargeTime (property 45) after the last point was taken, RechargeCount (46) points at a time; 5000 m... (designed, to tune)
 * Interrupt armor (designed, to tune)
 * Threat from healing and absorbs (#37, #111) (designed, to tune with group play (client check C12))
 * Class pets (designed, to tune)
 * Player shields (designed, to tune)
+* Effect base value: the client's formula, truncated. (guess (rounding))
 
 ## Social
 

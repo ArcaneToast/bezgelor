@@ -32,12 +32,13 @@ defmodule BezgelorWorld.Spell.DamageCalculatorTest do
   end
 
   test "base damage follows the effect's parameters" do
-    # ceil(0 AP + 0 SP) + (0 + 3 x 4.16) x 1.0 = 12.48 -> 12
+    # round(0 AP + 0 SP) + (0 + 3 x 4.16) x 1.0 = 12.48 -> 12
     assert DamageCalculator.base_damage(@player, @mob, @kick_damage) == 12
 
     strong = %{@player | properties: %{35 => 1_000.0}}
-    # ceil(1000 x 0.25 x 0.0656) = 17; 17 + 12.48 = 29.48 -> 29
-    assert DamageCalculator.base_damage(strong, @mob, @kick_damage) == 29
+    # The client rounds the stat part half away from zero (EffectValue,
+    # 0x140566d40): round(1000 x 0.25 x 0.0656 = 16.4) = 16; 16 + 12.48 = 28.48 -> 28
+    assert DamageCalculator.base_damage(strong, @mob, @kick_damage) == 28
   end
 
   test "a plain hit" do
@@ -201,6 +202,55 @@ defmodule BezgelorWorld.Spell.DamageCalculatorTest do
       assert d.target_vulnerable
       refute plain.target_vulnerable
       assert d.adjusted_damage == round(plain.adjusted_damage * 1.5)
+    end
+  end
+
+  describe "the client's effect value formula (EffectValue 0x140565600)" do
+    # Proven by the client differential (test/semantics/effect_differential_test.exs);
+    # these pin each rule on its own.
+
+    test "the stat part rounds half away from zero" do
+      effect = %{effectType: 8, damageType: 1, dataBits00: 1_065_353_216, parameterType00: 12, parameterValue00: 1.0}
+      # 0.25 per Assault Rating point: 65.6 -> 16.4 -> 16, 66 -> 16.5 -> 17
+      assert DamageCalculator.stat_part(%{@player | properties: %{35 => 65.6}}, effect) == 16.0
+      assert DamageCalculator.stat_part(%{@player | properties: %{35 => 66.0}}, effect) == 17.0
+    end
+
+    test "Absorption reads no dataBits in the formula; dataBits01 is a flat float amount" do
+      # Spell4Effects 70396: "Grants $(eff=70396.data01raw) Absorb" = 1500
+      # (dataBits00 1.0f, dataBits01 1500.0f, no parameters).
+      effect = %{effectType: 29, damageType: 0, dataBits00: 1_065_353_216, dataBits01: 1_153_138_688}
+      assert DamageCalculator.base_value(@player, @player, effect) == 0.0
+      assert DamageCalculator.absorb_flat(effect) == 1500
+      # Before: (1_153_138_688 + 0) x 1.0 absorb.
+      refute DamageCalculator.base_damage(@player, @player, effect) > 1500
+    end
+
+    test "heals use at least 1x the caster's damage dealt multiplier; damage doesn't" do
+      heal = %{effectType: 10, damageType: 0, dataBits00: 1_065_353_216, dataBits01: 100}
+      damage = %{heal | effectType: 8}
+      weak = %{@player | properties: %{140 => 0.5}}
+      assert DamageCalculator.base_value(weak, @mob, heal) == 100.0
+      assert DamageCalculator.base_value(weak, @mob, damage) == 50.0
+    end
+
+    test "parameter type 18 multiplies the level budget" do
+      assert_in_delta DamageCalculator.level_budget(1), 5.3, 1.0e-6
+      assert_in_delta DamageCalculator.level_budget(20), 11.0, 1.0e-6
+      assert_in_delta DamageCalculator.level_budget(50), 20.0, 1.0e-6
+      effect = %{effectType: 8, damageType: 1, dataBits00: 1_065_353_216, parameterType00: 18, parameterValue00: 2.0}
+      # Before: the parameter's value squared (4).
+      assert_in_delta DamageCalculator.base_value(%{@player | level: 20}, @mob, effect), 22.0, 1.0e-6
+    end
+
+    test "a creature's stat part is capped by GameFormula 712; a player's isn't" do
+      effect = %{effectType: 8, damageType: 1, dataBits00: 1_065_353_216, parameterType00: 12, parameterValue00: 1.0}
+      # level 1: cap = (1 x 70 + 100) x 1.0 = 170; stat part 0.25 x 2000 = 500
+      creature = %{type: :creature, level: 1, properties: %{35 => 2000.0}}
+      player = Map.put(creature, :type, :player)
+      assert DamageCalculator.base_value(player, @mob, effect) == 500.0
+      expected = (1 + (1 - :math.exp(-(500 - 170) / 170))) * 170
+      assert_in_delta DamageCalculator.base_value(creature, @mob, effect), expected, 1.0e-6
     end
   end
 end
