@@ -108,9 +108,11 @@ defmodule BezgelorWorld.Scripts.Datascape.ElementalGuardian do
 
   @impl true
   def on_signal(:pull, target, ctx) do
-    case Context.owner(ctx) do
-      %{in_combat?: false} when is_integer(target) -> [{:fixate, :self, target, 2_000}]
-      _ -> :ok
+    # Joins the fight (designed): the fixate gets it moving, and its own encounter starts (a fixate alone does not enter combat).
+    if state(ctx).phase == nil and is_integer(target) do
+      Encounter.chain(on_enter_combat(target, ctx), ctx, fn _ctx -> [{:fixate, :self, target, 2_000}] end)
+    else
+      :ok
     end
   end
 
