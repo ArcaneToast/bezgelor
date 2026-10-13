@@ -70,6 +70,31 @@ Spell4 rows whose internal description names this boss. Telegraph params follow 
 - Spawn the boss at the boss location above and the Data Cache at its location. Open tagging and reward bags for all participants (https://wildstar.fandom.com/wiki/Patch_10/21/2015).
 - Ability cadences aren't published. Start with the cast times above and **guess** cooldowns of 15-30s for single-target abilities and 45-60s for raid-wide ones.
 
+## Level 2 (2026-10-13)
+
+`BezgelorWorld.Scripts.Mechathorn` (an encounter module, `script.module` in `world-bosses.json`) on the
+generic encounter runner, the `WorldBoss` map script for the lifecycle, and `Scripts.BossKit` for the
+timed ground zones the modules share. Full account, sources and the client test checklist:
+`docs/research/2026-10-13-world-bosses-level-2b.md`. Era: the target is the final live game (the
+Reloaded build of 2015-09-29 and later); older facts are marked with their era.
+
+**Level 1.** He spawns at his anchor (WorldLocation2 45734, Fatalis Fields) when public event 586 starts (summon, natural respawn 24 to 48 hours); the kill objective is 2655. **He has no countdown objective** (the table lists none): his arrival waits on objective 2654, "The defense system is deteriorating. Stand on all 6 pressure plates to bypass", for the usual two minutes, or ends at once when a player stands on each of six plates (see below). Level 50, health 16,781,287 (formula); as the Defensive Protocol Unit he was level 35 with 4,749,947 health (Jabbithole, Drop 5, archived: older era). The kill ends the event with rewards for everyone; loot is generic. Real abilities, no phases or enrage (none is documented).
+
+Reference: "an augmented stemdragon" (Gaiscioch); the unit was bugged at launch and had the title The Defiant (Dulfy, 2014-07-24); the patch of 2014-09-11 stopped it despawning one minute after it spawned; the Reloaded patch opened a new Eldan facility near it; Jabbithole's page (Drop 5, archived): Lashing Jaw, Whipping Bite, Reverse Polarity.
+
+| Mechanic | Spell4 | How | Label |
+|---|---|---|---|
+| Pressure plates | objective 2654 | six plates on a 25 m ring round the anchor (a guess: no capture of Farside survives); a player on each (2.5 m) ends the arrival wait at once; the objective stays in the data | derived objective; the reading and the places are guesses |
+| Seismic Disturbance | 82962 | an 11.2 s cast of a 100 m line, physical damage and a push; the pipeline's | derived |
+| Asteroid Smash | 83112 (Asteroids 66443) | three 8 m squares turned 120 degrees apart under a player (cast 3.3 s), knockdown 2 s (a hazard unit casts it) | derived |
+| Reverse Polarity, Singularity | 66733, 66731 | a 5 s cast (70 m, pull and tech damage) and 5.5 s later a 10 s raid-wide cast (100 m); the pipeline's; the pull is #274 | derived; the gap is a guess |
+| Deploy Field Generator | 65457, 54017 | a 15 m impact and a Field Generator; its field, 2 s later for 30 s, 15 m: Compression (68798: grounded, snared, physical damage every second) and Inversion (59225: snared, the gravity turned over) in turn; held on whoever stands in it | derived; which is which is designed |
+| Emergency Beacon | 66640, 58574, 66645 | a 16 s cast; four Protocol SubUnits arrive, each starts Explosion (3 s, 7 m) on itself 5 s later | derived; the fuse is a guess |
+| Cadences | | Seismic Disturbance 50 s, Asteroid Smash 28 s, Deploy Field Generator 45 s, Reverse Polarity 100 s, Emergency Beacon 90 s | guess |
+| Damage scale 0.4, leash 100 | | Kraggar's, not simulated (#278) | guess |
+
+Not built: the Accelerite Dust crystal buff (66446, the Emitter Focus Crystal 72018 has no place), the ranged Electrowhip (83111), the pull and the float (ForcedMove, #274), a warning before instant casts (#273), the Data Cache summon (#181).
+
 ## Open questions
 
 - Ability cooldowns and phase thresholds.

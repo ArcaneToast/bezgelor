@@ -96,7 +96,7 @@ defmodule BezgelorWorld.Scripts.Mechathorn do
       kind = if rem(s.deployed, 2) == 0, do: :compression, else: :inversion
       tag = :"generator_#{id}"
       aura = if kind == :compression, do: @compression, else: @inversion
-      field = %{kind: kind, aura: aura, position: position, tag: tag, ends_at: Context.now(ctx) + @field_delay_ms + @field_ms, affected: MapSet.new()}
+      field = %{kind: kind, aura: aura, position: position, tag: tag, ends_at: Context.now(ctx) + @field_delay_ms + field_ms(ctx), affected: MapSet.new()}
 
       BossKit.mechanic(@boss_name, "field", Atom.to_string(kind))
       Logger.info("[Script] Mechathorn's generator makes a #{kind} field at #{inspect(position)}", zone_id: ctx.world_id)
@@ -202,6 +202,12 @@ defmodule BezgelorWorld.Scripts.Mechathorn do
     target = result |> BossKit.actions_of() |> Enum.find_value(fn {:cast, _, ^spell, t} -> t; _ -> nil end)
     guid = if is_list(target), do: List.first(target), else: target
     if is_integer(guid), do: Context.player(ctx, guid)
+  end
+
+  # (`extra.field_ms` shortens a field: for tests)
+  defp field_ms(ctx) do
+    extra = args(ctx).extra
+    Map.get(extra, :field_ms) || Map.get(extra, "field_ms") || @field_ms
   end
 
   # What to take away when the fight ends: the generators, the fields' auras and the SubUnits.
