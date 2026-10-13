@@ -468,7 +468,7 @@ defmodule BezgelorWorld.Scripts.HycrestInsurrection do
     guid = player.guid
 
     cond do
-      not t["repeat"] and MapSet.member?(s.fired, key) ->
+      t["repeat"] != true and MapSet.member?(s.fired, key) ->
         {acc, s}
 
       t["needs"] == "carrying" and not MapSet.member?(s.carrying, guid) ->
@@ -534,7 +534,7 @@ defmodule BezgelorWorld.Scripts.HycrestInsurrection do
     key = {event, t["id"]}
 
     cond do
-      not t["repeat"] and MapSet.member?(s.fired, key) ->
+      t["repeat"] != true and MapSet.member?(s.fired, key) ->
         {[], s}
 
       is_integer(t["times"]) and Map.get(s.counters, key, 0) + 1 < t["times"] ->

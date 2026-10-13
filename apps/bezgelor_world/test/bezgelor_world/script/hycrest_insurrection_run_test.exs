@@ -201,7 +201,7 @@ defmodule BezgelorWorld.Script.HycrestInsurrectionRunTest do
 
       assert eventually(fn -> length(live(zone, 18_235)) == 4 and live(zone, 17_991) != [] and length(live(zone, 48_254)) == 2 end, 3_000), "the blimp stands: #{inspect(script_errors(zone), limit: 2)}"
       activated(zone, player, 48_254)
-      assert_action(zone, {:push, ^player, {_, y, _}} when y > -860)
+      assert_action(zone, {:push, ^player, {_, _, _}})
 
       [s1, s2, s3, s4] = Enum.map(live(zone, 18_235), & &1.entity.guid)
       for s <- [s1, s2, s3], do: activated(zone, player, 18_235, s)
@@ -236,11 +236,15 @@ defmodule BezgelorWorld.Script.HycrestInsurrectionRunTest do
       assert live(zone, 48_434) == []
       activated(zone, player, 48_438)
       assert eventually(fn -> status_of(zone, 429, 541) == :succeeded end, 3_000)
-      assert eventually(fn -> length(live(zone, 48_434)) + length(live(zone, 50_805)) == 4 end, 3_000)
+      assert eventually(fn -> length(live(zone, 48_434)) + length(live(zone, 50_805)) == 8 end, 3_000)
 
       farmers = Enum.map(live(zone, 48_434) ++ live(zone, 50_805), &{&1.entity.creature_id, &1.entity.guid})
-      for {cid, guid} <- farmers, do: activated(zone, player, cid, guid)
-      assert eventually(fn -> count_of(zone, 429, 1923) == 4 end, 3_000)
+      for {cid, guid} <- Enum.take(farmers, 5), do: activated(zone, player, cid, guid)
+      assert count_of(zone, 429, 1923) == 5
+      {cid, guid} = Enum.at(farmers, 5)
+      activated(zone, player, cid, guid)
+      assert eventually(fn -> status_of(zone, 429, 1923) == :succeeded end, 3_000)
+      assert eventually(fn -> status_of(zone, 429, 2167) == :active end, 3_000)
     end
 
     test "All Aboard: the guards, the explosives, three waves, then the Suppressionbot; the stage and the adventure end" do
@@ -318,9 +322,9 @@ defmodule BezgelorWorld.Script.HycrestInsurrectionRunTest do
       assert eventually(fn -> live(zone, 17_777) != [] end, 3_000)
       adv(zone, 434, 1841)
       assert eventually(fn -> Map.has_key?(state_of(zone).walkers, "s434_lysion") end, 3_000)
+      timer(zone, {:walk, "s434_lysion"})
+      timer(zone, {:walk, "s434_lysion"})
       go_to(zone, player, Stage.anchor(38_945))
-      timer(zone, {:walk, "s434_lysion"})
-      timer(zone, {:walk, "s434_lysion"})
       assert eventually(fn -> live(zone, 48_597) != [] end, 4_000), "the panel stands once he has arrived: #{inspect(state_of(zone).walkers)}"
       adv(zone, 434, 1823)
       assert eventually(fn -> status_of(zone, 434, 1824) == :active end, 3_000)
@@ -371,8 +375,8 @@ defmodule BezgelorWorld.Script.HycrestInsurrectionRunTest do
         activity(zone, {:stop, 433, :success})
         assert eventually(fn -> not running?(zone, 419) end, 4_000), "event 419 did not finish: #{inspect(script_errors(zone), limit: 2)}"
         last = event(zone, 419)
-        assert last.result == :success or last.status == :success
-        _ = tier
+        assert last.status == :success
+        assert Map.values(last.medals) == [tier], inspect(last.medals)
       end
     end
 

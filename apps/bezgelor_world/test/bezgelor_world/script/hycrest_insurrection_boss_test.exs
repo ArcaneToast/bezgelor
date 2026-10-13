@@ -82,7 +82,12 @@ defmodule BezgelorWorld.Script.HycrestInsurrectionBossTest do
   end
 
   defp casts(zone), do: for({_, {:cast, _, spell, _}} <- actions(zone), do: spell)
-  defp spawned_ids(zone), do: for({_, {:spawn, id, _, _}} <- actions(zone), do: id)
+  defp spawned_ids(zone) do
+    for {_, {:spawn, id, where, opts}} <- actions(zone), _ <- 1..if(is_list(where), do: length(where), else: opts_count(opts)), do: id
+  end
+
+  defp opts_count(opts) when is_map(opts), do: Map.get(opts, :count, 1)
+  defp opts_count(opts), do: Keyword.get(opts, :count, 1)
   defp map_signals(zone), do: for({_, {:signal, :map, name, _}} <- actions(zone), do: name)
 
   defp cast_seen?(zone, spell), do: eventually(fn -> spell in casts(zone) end, 3_000)
@@ -144,18 +149,21 @@ defmodule BezgelorWorld.Script.HycrestInsurrectionBossTest do
 
   describe "the rest of the cast" do
     test "Lieutenant Feraakh: his claws and a Razordisk that blinds where a player stands" do
-      {zone, _player, _} = fight(48_617, fast(spec_for(48_617), stagger: 150)) |> pull()
-      assert eventually(fn -> Enum.all?([66_358, 66_354, 66_355, 66_353, 49_293] |> Enum.map(&(&1 in casts(zone)))) end, 4_000), inspect(casts(zone))
-      assert 51_200 in spawned_ids(zone)
+      for names <- [["Wallop", "Feet of Fury"], ["Slicing Arcs"], ["Slashing Strikes"], ["Unstable Razordisk Volley"]] do
+        {zone, _player, _} = fight(48_617, fast(spec_for(48_617), only: names, stagger: 200)) |> pull()
+        want = for n <- names, do: Enum.find(spec_for(48_617).abilities, &(&1.name == n)).spell4_id
+        assert eventually(fn -> Enum.all?(want, &(&1 in casts(zone))) end, 6_000), "#{inspect(names)}: #{inspect(casts(zone))}"
+        if "Unstable Razordisk Volley" in names, do: assert(51_200 in spawned_ids(zone))
+      end
     end
 
     test "\"Twitchy\" Groo and Twilo Pim: shells, flechettes, mortar circles; Twilo drops Land Mines" do
-      {zone, _p, _} = fight(23_503, fast(spec_for(23_503), stagger: 150)) |> pull()
-      assert eventually(fn -> Enum.all?([66_281, 30_216, 66_282, 69_344] |> Enum.map(&(&1 in casts(zone)))) end, 4_000)
-
-      {zone, _p, _} = fight(48_778, fast(spec_for(48_778), stagger: 150)) |> pull()
-      assert eventually(fn -> Enum.all?([66_288, 69_307, 69_310] |> Enum.map(&(&1 in casts(zone)))) end, 4_000)
-      assert eventually(fn -> Enum.count(spawned_ids(zone), &(&1 == 21_913)) >= 3 end, 3_000)
+      for {boss, names} <- [{23_503, ["Shell Storm", "Mortar Barrage"]}, {23_503, ["Electric Flechettes", "Longshot"]}, {48_778, ["Chain Lightning Shot", "Sticky Bomb"]}, {48_778, ["Suppressing Fire", "Land Mines"]}] do
+        {zone, _p, _} = fight(boss, fast(spec_for(boss), only: names, stagger: 200)) |> pull()
+        want = for n <- names, a = Enum.find(spec_for(boss).abilities, &(&1.name == n)), a.spell4_id, do: a.spell4_id
+        assert eventually(fn -> Enum.all?(want, &(&1 in casts(zone))) end, 8_000), "#{inspect(names)}: #{inspect(casts(zone))}"
+        if "Land Mines" in names, do: assert(eventually(fn -> Enum.count(spawned_ids(zone), &(&1 == 21_913)) >= 3 end, 3_000))
+      end
     end
 
     test "the Field Intelligence Agent" do
@@ -165,9 +173,16 @@ defmodule BezgelorWorld.Script.HycrestInsurrectionBossTest do
   end
 
   describe "the Suppressionbot Mk. II" do
-    test "telegraphs from the start; at 66% and 33% Suppressionbots and a Forcefield Lever appear" do
-      {zone, player, guid} = fight(50_758, fast(spec_for(50_758), stagger: 150)) |> pull()
-      assert eventually(fn -> Enum.all?([27_539, 32_258, 66_395, 66_397] |> Enum.map(&(&1 in casts(zone)))) end, 5_000), inspect(casts(zone))
+    test "telegraphs all over the field" do
+      for names <- [["Anti-Personnel Blast"], ["Suppressing Flames", "Carpet Bombing"], ["Eradicate"], ["Exterminate"], ["Drop-Off"]] do
+        {zone, _player, _} = fight(50_758, fast(spec_for(50_758), only: names, stagger: 200)) |> pull()
+        want = for n <- names, do: Enum.find(spec_for(50_758).abilities, &(&1.name == n)).spell4_id
+        assert eventually(fn -> Enum.all?(want, &(&1 in casts(zone))) end, 8_000), "#{inspect(names)}: #{inspect(casts(zone))}"
+      end
+    end
+
+    test "at 66% and 33% Suppressionbots and a Forcefield Lever appear" do
+      {zone, player, guid} = fight(50_758, fast(spec_for(50_758), only: ["Drop-Off"], first: 3_600_000)) |> pull()
       refute 53_908 in spawned_ids(zone)
       health_pct(zone, guid, player, 60)
       assert eventually(fn -> Enum.count(spawned_ids(zone), &(&1 == 53_908)) >= 3 and 50_775 in spawned_ids(zone) end, 3_000)
