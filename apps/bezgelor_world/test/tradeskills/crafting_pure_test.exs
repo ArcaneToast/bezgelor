@@ -135,14 +135,16 @@ defmodule BezgelorWorld.Crafting.PureTest do
       assert Harvest.can_harvest?(node, %{level: 6}, %{})
     end
 
-    test "prerequisites: Mining tier 1 for iron, tier 2 and level above 15 for titanium" do
+    # Titanium's prerequisite 35190 is (19, 4, tier row 21) AND (1, 4, 15): comparison
+    # 4 is "at least" in the client's evaluator (semantic registry), so level 15.
+    test "prerequisites: Mining tier 1 for iron, tier 2 and level 15 or more for titanium" do
       iron = Data.harvest_node(18_563)
       titanium = Data.harvest_node(20_408)
       refute Harvest.can_harvest?(iron, %{level: 20}, %{})
       assert Harvest.can_harvest?(iron, %{level: 3}, %{13 => 1})
       refute Harvest.can_harvest?(titanium, %{level: 20}, %{13 => 1})
-      refute Harvest.can_harvest?(titanium, %{level: 15}, %{13 => 2})
-      assert Harvest.can_harvest?(titanium, %{level: 16}, %{13 => 2})
+      refute Harvest.can_harvest?(titanium, %{level: 14}, %{13 => 2})
+      assert Harvest.can_harvest?(titanium, %{level: 15}, %{13 => 2})
     end
   end
 end

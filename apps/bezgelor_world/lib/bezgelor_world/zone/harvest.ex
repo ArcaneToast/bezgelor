@@ -10,7 +10,7 @@ defmodule BezgelorWorld.Zone.Harvest do
       the player is alive and within reach (`BezgelorWorld.Interaction.range/0`);
     * the player meets the node's TradeskillHarvestingInfo prerequisite [client
       `Unit:CanBeHarvestedBy`]: e.g. 8038 "Mining tier 1", 35190 "Mining tier 2
-      and level above 15" (PrerequisiteType 19 TradeSkillProfession and 1 Level,
+      and level 15 or more" (PrerequisiteType 19 TradeSkillProfession and 1 Level,
       `BezgelorWorld.Spell.Prerequisite`). Nodes with no prerequisite (the
       Fallen Trees of "A Fiery Escape", farming plants) are free to all.
 
