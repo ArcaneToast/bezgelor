@@ -154,10 +154,14 @@ defmodule BezgelorWorld.Progress.Engine do
   defp achieved(state, changes) do
     rows = Enum.map(changes, &Map.take(Achievements.client_entry(&1.id, &1.row), [:achievement_id, :data0, :data1, :date_completed]))
 
-    effects = [
-      {:save_achievements, rows},
-      {:send, %ServerAchievementUpdate{achievements: Enum.map(changes, &Achievements.client_entry(&1.id, &1.row))}}
-    ]
+    visible = Enum.filter(changes, &Achievements.client_visible?(&1.row))
+
+    effects =
+      [{:save_achievements, rows}] ++
+        if(visible == [],
+          do: [],
+          else: [{:send, %ServerAchievementUpdate{achievements: Enum.map(visible, &Achievements.client_entry(&1.id, &1.row))}}]
+        )
 
     Enum.reduce(changes, {state, effects, []}, fn
       %{completed?: false}, acc ->

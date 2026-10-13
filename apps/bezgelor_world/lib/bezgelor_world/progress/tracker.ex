@@ -137,7 +137,8 @@ defmodule BezgelorWorld.Progress.Tracker do
   def handle_cast(:send_initial, state) do
     packet = %ServerAchievementList{
       achievements:
-        for({id, row} <- Enum.sort(state.engine.achievements.rows), do: Achievements.client_entry(id, row))
+        for({id, row} <- Enum.sort(state.engine.achievements.rows), Achievements.client_visible?(row),
+            do: Achievements.client_entry(id, row))
     }
 
     if is_pid(state.connection) do

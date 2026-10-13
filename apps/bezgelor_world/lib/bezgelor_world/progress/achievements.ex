@@ -71,6 +71,17 @@ defmodule BezgelorWorld.Progress.Achievements do
   def client_entry(id, row),
     do: %{achievement_id: id, data0: row.data0, data1: row.data1, date_completed: row.completed_at}
 
+  @doc """
+  Whether the client is told about this row. TEMPORARY (2026-10-12): in-progress
+  rows are held back, because sending their progress crashed the real client
+  (null pointer at login and on progress) while the encoding is being fixed.
+  Completions are always sent. `config :bezgelor_world, :send_achievement_progress, true`
+  sends everything again.
+  """
+  @spec client_visible?(map()) :: boolean()
+  def client_visible?(row),
+    do: match?(%{completed_at: %DateTime{}}, row) or Application.get_env(:bezgelor_world, :send_achievement_progress, false)
+
   @doc "Has the achievement been completed?"
   @spec completed?(t(), non_neg_integer()) :: boolean()
   def completed?(state, id), do: match?(%{completed_at: %DateTime{}}, Map.get(state.rows, id))
