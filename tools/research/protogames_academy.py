@@ -255,6 +255,7 @@ def gromka_script():
             'tuning': tuning('gromka'),
             'leash_range': 150.0,
             'auto_attack': [76199, 76200],
+            'stationary': True,
             'interrupt_armor': -1,
             'moo_spell': 76204,
             'on_aggro': [SIGNAL_MAP('boss_engaged', 'gromka')],

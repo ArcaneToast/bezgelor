@@ -2694,6 +2694,7 @@
       76199,
       76200
      ],
+     "stationary": true,
      "interrupt_armor": -1,
      "moo_spell": 76204,
      "on_aggro": [
