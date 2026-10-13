@@ -1,6 +1,6 @@
 {
  "schema": "bezgelor.instance.v2",
- "generated_by": "tools/research/gen_raid.py (raid research, docs/raids/README.md)",
+ "generated_by": "tools/research/gen_raid.py + overlay.py (research), tools/research/genetic_archives.py (Levels 1-3)",
  "slug": "genetic-archives",
  "name": "Genetic Archives",
  "kind": "raid",
@@ -24,13 +24,13 @@
   "provenance": "reference"
  },
  "meta": {
-  "description": "Genetic Archives: client-derived encounter data. Labels: derived = client tables (row ids given); reference = public record (see docs/raids/genetic-archives.md); guess = extrapolation. Not wired into code.",
+  "description": "Genetic Archives: client-derived encounter data. Labels: derived = client tables (row ids given); reference = public record (see docs/raids/genetic-archives.md); guess = extrapolation. Wired into code: tools/research/genetic_archives.py, BezgelorWorld.Scripts.GeneticArchives. Wired into code: tools/research/genetic_archives.py, BezgelorWorld.Scripts.GeneticArchives. Wired into code: tools/research/genetic_archives.py, BezgelorWorld.Scripts.GeneticArchives. Wired into code: tools/research/genetic_archives.py, BezgelorWorld.Scripts.GeneticArchives. Wired into code: tools/research/genetic_archives.py, BezgelorWorld.Scripts.GeneticArchives. Wired into code: tools/research/genetic_archives.py, BezgelorWorld.Scripts.GeneticArchives. Wired into code: tools/research/genetic_archives.py, BezgelorWorld.Scripts.GeneticArchives. Wired into code: tools/research/genetic_archives.py, BezgelorWorld.Scripts.GeneticArchives.",
   "generated_from": "wildstar-re/data/DB/*.tbl via tools/tbl_extractor",
   "doc": "docs/raids/genetic-archives.md"
  },
  "lockout": {
   "period": "weekly",
-  "basis": "weekly, Wednesday 2am PST; any boss or miniboss kill saves; reference (https://wildstar.fandom.com/wiki/Raid)",
+  "basis": "weekly, Wednesday 2am PST; any boss or miniboss kill saves (https://wildstar.fandom.com/wiki/Raid); every encounter of this file saves on its kill",
   "provenance": "reference"
  },
  "public_event_ids": [
@@ -44,17 +44,42 @@
  },
  "entrances": [
   {
+   "kind": "start",
+   "position": [
+    -463.5,
+    -93.4,
+    240.2
+   ],
+   "yaw": 180.0,
+   "world_location_id": 24083,
+   "world_id": 1462,
+   "basis": "WorldLocation2 24083: the lowest id of world 1462 (NexusForever map_entrance rows point at one of the lowest ids of their world in 6 of 7 cases), unreferenced, in the Act 1 parent zone 2770, on the Act 1 spine x = -463.5 south of every boss room",
+   "provenance": "guess"
+  },
+  {
    "kind": "open_world_portal",
    "creature_id": 59199,
    "instance_portal_id": 102,
-   "basis": "Creature2 59199 has InstancePortal 102; open-world entrance portal",
-   "provenance": "guess"
+   "world_id": 1061,
+   "position": [
+    -322.73,
+    -1040.8,
+    -4097.79
+   ],
+   "basis": "nf-worlddb Isigrol/WesternGrimvault.sql spawns the access panel 59199 (InstancePortal 102) here, Bio-Mech Facility Alpha, world 1061",
+   "provenance": "derived"
   },
   {
    "kind": "exit_portal",
    "creature_id": 54969,
+   "instance_portal_id": 106,
    "world_id": 1462,
-   "basis": "Creature2 54969 (raid exit portal, docs/raids); exit portal inside the raid",
+   "position": [
+    2793.2,
+    -450.0,
+    -159.6
+   ],
+   "basis": "Creature2 54969 \"Genetic Archives Zone Out - End Portal\" (InstancePortal 106, derived); spawned by the map script when Ohmna dies, at WorldLocation2 46459 in the pit (guess: no spawn exists)",
    "provenance": "guess"
   }
  ],
@@ -96,7 +121,7 @@
   {
    "id": "phagetech_prototypes",
    "creature_id": {
-    "normal": 54029
+    "normal": 54032
    },
    "position": [
     1848.04,
@@ -107,7 +132,7 @@
    "role": "boss",
    "encounter": "phagetech_prototypes",
    "world_location_id": 40467,
-   "basis": "objective location WorldLocation2 40467 (derived); Phagetech Prototypes (boss 3)",
+   "basis": "objective location WorldLocation2 40467 (derived); the Phagetech Commander, the encounter's unit (the other bots are spawned by its script on the hub's other anchors, guess)",
    "provenance": "guess"
   },
   {
@@ -141,7 +166,7 @@
    "role": "boss",
    "encounter": "phageborn_convergence",
    "world_location_id": 41638,
-   "basis": "objective location WorldLocation2 41638 (derived); Phageborn Convergence (boss 5)",
+   "basis": "objective location WorldLocation2 41638 (derived); the god unit 53608 (invisible) that spawns the roster",
    "provenance": "guess"
   },
   {
@@ -329,6 +354,942 @@
    "encounter": "malfunctioning_gear",
    "world_location_id": 43641,
    "basis": "objective location WorldLocation2 43641 (derived); Defeat the Malfunctioning Gear (miniboss)",
+   "provenance": "guess"
+  },
+  {
+   "id": "ga-a1-entry-1",
+   "creature_id": {
+    "normal": 53010
+   },
+   "position": [
+    -459.6,
+    -88.0,
+    60.0
+   ],
+   "yaw": 0,
+   "pack": "ga-a1-entry",
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Genetic Abomination with Rejects, on the way north from the start; places on a 4 m ring around a point between the anchors (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "ga-a1-entry-2",
+   "creature_id": {
+    "normal": 52985
+   },
+   "position": [
+    -465.6,
+    -88.0,
+    63.46
+   ],
+   "yaw": 0,
+   "pack": "ga-a1-entry",
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Genetic Abomination with Rejects, on the way north from the start; places on a 4 m ring around a point between the anchors (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "ga-a1-entry-3",
+   "creature_id": {
+    "normal": 52985
+   },
+   "position": [
+    -465.6,
+    -88.0,
+    56.54
+   ],
+   "yaw": 0,
+   "pack": "ga-a1-entry",
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Genetic Abomination with Rejects, on the way north from the start; places on a 4 m ring around a point between the anchors (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "ga-a1-west-1",
+   "creature_id": {
+    "normal": 52987
+   },
+   "position": [
+    -776.0,
+    -86.0,
+    -125.0
+   ],
+   "yaw": 0,
+   "pack": "ga-a1-west",
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Plague Breeder, between the Genetic Monstrosity and the Malformed Mutant; places on a 4 m ring around a point between the anchors (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "ga-a1-west-2",
+   "creature_id": {
+    "normal": 52985
+   },
+   "position": [
+    -782.0,
+    -86.0,
+    -121.54
+   ],
+   "yaw": 0,
+   "pack": "ga-a1-west",
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Plague Breeder, between the Genetic Monstrosity and the Malformed Mutant; places on a 4 m ring around a point between the anchors (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "ga-a1-west-3",
+   "creature_id": {
+    "normal": 52985
+   },
+   "position": [
+    -782.0,
+    -86.0,
+    -128.46
+   ],
+   "yaw": 0,
+   "pack": "ga-a1-west",
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Plague Breeder, between the Genetic Monstrosity and the Malformed Mutant; places on a 4 m ring around a point between the anchors (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "ga-a1-x89-1",
+   "creature_id": {
+    "normal": 54957
+   },
+   "position": [
+    -1116.0,
+    -103.0,
+    -320.0
+   ],
+   "yaw": 0,
+   "pack": "ga-a1-x89",
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Pack #5: two Corrupted Experimental Abominations before X-89 (ws-strategies); places on a 4 m ring around a point between the anchors (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "ga-a1-x89-2",
+   "creature_id": {
+    "normal": 54957
+   },
+   "position": [
+    -1124.0,
+    -103.0,
+    -320.0
+   ],
+   "yaw": 0,
+   "pack": "ga-a1-x89",
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Pack #5: two Corrupted Experimental Abominations before X-89 (ws-strategies); places on a 4 m ring around a point between the anchors (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "ga-a1-south-1",
+   "creature_id": {
+    "normal": 52986
+   },
+   "position": [
+    -801.0,
+    -100.0,
+    -505.0
+   ],
+   "yaw": 0,
+   "pack": "ga-a1-south",
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Bloated and Deficient Genetic Abominations between X-89 and the Fetid Miscreation; places on a 4 m ring around a point between the anchors (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "ga-a1-south-2",
+   "creature_id": {
+    "normal": 53017
+   },
+   "position": [
+    -809.0,
+    -100.0,
+    -505.0
+   ],
+   "yaw": 0,
+   "pack": "ga-a1-south",
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Bloated and Deficient Genetic Abominations between X-89 and the Fetid Miscreation; places on a 4 m ring around a point between the anchors (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "ga-a1-east-1",
+   "creature_id": {
+    "normal": 53020
+   },
+   "position": [
+    -143.0,
+    -88.0,
+    -124.0
+   ],
+   "yaw": 0,
+   "pack": "ga-a1-east",
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Two Genetic Symbiotes between the Monstrosity and the Gravitron Operator; places on a 4 m ring around a point between the anchors (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "ga-a1-east-2",
+   "creature_id": {
+    "normal": 53020
+   },
+   "position": [
+    -151.0,
+    -88.0,
+    -124.0
+   ],
+   "yaw": 0,
+   "pack": "ga-a1-east",
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Two Genetic Symbiotes between the Monstrosity and the Gravitron Operator; places on a 4 m ring around a point between the anchors (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "ga-a1-horsemen-1",
+   "creature_id": {
+    "normal": 55040
+   },
+   "position": [
+    174.0,
+    -96.0,
+    -306.0
+   ],
+   "yaw": 0,
+   "pack": "ga-a1-horsemen",
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Pack #6, the \"Four Horsemen\", before Kuralak (ws-strategies); places on a 4 m ring around a point between the anchors (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "ga-a1-horsemen-2",
+   "creature_id": {
+    "normal": 55041
+   },
+   "position": [
+    170.0,
+    -96.0,
+    -302.0
+   ],
+   "yaw": 0,
+   "pack": "ga-a1-horsemen",
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Pack #6, the \"Four Horsemen\", before Kuralak (ws-strategies); places on a 4 m ring around a point between the anchors (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "ga-a1-horsemen-3",
+   "creature_id": {
+    "normal": 55042
+   },
+   "position": [
+    166.0,
+    -96.0,
+    -306.0
+   ],
+   "yaw": 0,
+   "pack": "ga-a1-horsemen",
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Pack #6, the \"Four Horsemen\", before Kuralak (ws-strategies); places on a 4 m ring around a point between the anchors (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "ga-a1-horsemen-4",
+   "creature_id": {
+    "normal": 55043
+   },
+   "position": [
+    170.0,
+    -96.0,
+    -310.0
+   ],
+   "yaw": 0,
+   "pack": "ga-a1-horsemen",
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Pack #6, the \"Four Horsemen\", before Kuralak (ws-strategies); places on a 4 m ring around a point between the anchors (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "ga-a1-stalkers-1",
+   "creature_id": {
+    "normal": 55052
+   },
+   "position": [
+    -146.0,
+    -100.0,
+    -490.0
+   ],
+   "yaw": 0,
+   "pack": "ga-a1-stalkers",
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Abhorrent Stalker and a Pulsing Plague Dripper between the Fetid Miscreation and Kuralak; places on a 4 m ring around a point between the anchors (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "ga-a1-stalkers-2",
+   "creature_id": {
+    "normal": 55053
+   },
+   "position": [
+    -154.0,
+    -100.0,
+    -490.0
+   ],
+   "yaw": 0,
+   "pack": "ga-a1-stalkers",
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Abhorrent Stalker and a Pulsing Plague Dripper between the Fetid Miscreation and Kuralak; places on a 4 m ring around a point between the anchors (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "ga-a2-entry-1",
+   "creature_id": {
+    "normal": 54766
+   },
+   "position": [
+    2797.0,
+    -338.0,
+    0.0
+   ],
+   "yaw": 0,
+   "pack": "ga-a2-entry",
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Volatile Mauler and Elder Vilecaster, from the Act 2 arrival to the hub; places on a 4 m ring around a point between the anchors (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "ga-a2-entry-2",
+   "creature_id": {
+    "normal": 54771
+   },
+   "position": [
+    2789.0,
+    -338.0,
+    0.0
+   ],
+   "yaw": 0,
+   "pack": "ga-a2-entry",
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Volatile Mauler and Elder Vilecaster, from the Act 2 arrival to the hub; places on a 4 m ring around a point between the anchors (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "ga-a2-west-1",
+   "creature_id": {
+    "normal": 54792
+   },
+   "position": [
+    2204.0,
+    -320.0,
+    -122.0
+   ],
+   "yaw": 0,
+   "pack": "ga-a2-west",
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Brute, Darkblade and Crawler on the way to the Prototypes; places on a 4 m ring around a point between the anchors (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "ga-a2-west-2",
+   "creature_id": {
+    "normal": 55022
+   },
+   "position": [
+    2198.0,
+    -320.0,
+    -118.54
+   ],
+   "yaw": 0,
+   "pack": "ga-a2-west",
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Brute, Darkblade and Crawler on the way to the Prototypes; places on a 4 m ring around a point between the anchors (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "ga-a2-west-3",
+   "creature_id": {
+    "normal": 54881
+   },
+   "position": [
+    2198.0,
+    -320.0,
+    -125.46
+   ],
+   "yaw": 0,
+   "pack": "ga-a2-west",
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Brute, Darkblade and Crawler on the way to the Prototypes; places on a 4 m ring around a point between the anchors (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "ga-a2-east-1",
+   "creature_id": {
+    "normal": 55036
+   },
+   "position": [
+    3404.0,
+    -320.0,
+    -124.0
+   ],
+   "yaw": 0,
+   "pack": "ga-a2-east",
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Deathspeaker and Darksoul on the way to Phage Maw; places on a 4 m ring around a point between the anchors (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "ga-a2-east-2",
+   "creature_id": {
+    "normal": 55050
+   },
+   "position": [
+    3396.0,
+    -320.0,
+    -124.0
+   ],
+   "yaw": 0,
+   "pack": "ga-a2-east",
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Deathspeaker and Darksoul on the way to Phage Maw; places on a 4 m ring around a point between the anchors (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "ga-a2-south-1",
+   "creature_id": {
+    "normal": 55065
+   },
+   "position": [
+    2793.0,
+    -340.0,
+    -420.0
+   ],
+   "yaw": 0,
+   "pack": "ga-a2-south",
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Pack #7: the Phageborn Colossus south of the hub (ws-strategies); places on a 4 m ring around a point between the anchors (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "ga-a2-defense-1",
+   "creature_id": {
+    "normal": 56473
+   },
+   "position": [
+    2797.0,
+    -340.0,
+    -900.0
+   ],
+   "yaw": 0,
+   "pack": "ga-a2-defense",
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Techno-Phage Pylon and a Crawler before the Convergence; places on a 4 m ring around a point between the anchors (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "ga-a2-defense-2",
+   "creature_id": {
+    "normal": 54881
+   },
+   "position": [
+    2789.0,
+    -340.0,
+    -900.0
+   ],
+   "yaw": 0,
+   "pack": "ga-a2-defense",
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Techno-Phage Pylon and a Crawler before the Convergence; places on a 4 m ring around a point between the anchors (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "corrupted_beasts-1",
+   "creature_id": {
+    "normal": 56125
+   },
+   "position": [
+    2334.78,
+    -340.19,
+    191.48
+   ],
+   "yaw": 0,
+   "role": "event",
+   "event_room": "corrupted_beasts",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Event room objective 2450 anchor (derived); units on a ring around it (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "corrupted_beasts-2",
+   "creature_id": {
+    "normal": 56125
+   },
+   "position": [
+    2331.01,
+    -340.19,
+    199.3
+   ],
+   "yaw": 0,
+   "role": "event",
+   "event_room": "corrupted_beasts",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Event room objective 2450 anchor (derived); units on a ring around it (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "corrupted_beasts-3",
+   "creature_id": {
+    "normal": 56125
+   },
+   "position": [
+    2322.55,
+    -340.19,
+    201.23
+   ],
+   "yaw": 0,
+   "role": "event",
+   "event_room": "corrupted_beasts",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Event room objective 2450 anchor (derived); units on a ring around it (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "corrupted_beasts-4",
+   "creature_id": {
+    "normal": 56125
+   },
+   "position": [
+    2315.77,
+    -340.19,
+    195.82
+   ],
+   "yaw": 0,
+   "role": "event",
+   "event_room": "corrupted_beasts",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Event room objective 2450 anchor (derived); units on a ring around it (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "corrupted_beasts-5",
+   "creature_id": {
+    "normal": 56125
+   },
+   "position": [
+    2315.77,
+    -340.19,
+    187.14
+   ],
+   "yaw": 0,
+   "role": "event",
+   "event_room": "corrupted_beasts",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Event room objective 2450 anchor (derived); units on a ring around it (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "corrupted_beasts-6",
+   "creature_id": {
+    "normal": 56125
+   },
+   "position": [
+    2322.55,
+    -340.19,
+    181.73
+   ],
+   "yaw": 0,
+   "role": "event",
+   "event_room": "corrupted_beasts",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Event room objective 2450 anchor (derived); units on a ring around it (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "corrupted_beasts-7",
+   "creature_id": {
+    "normal": 56125
+   },
+   "position": [
+    2331.01,
+    -340.19,
+    183.66
+   ],
+   "yaw": 0,
+   "role": "event",
+   "event_room": "corrupted_beasts",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Event room objective 2450 anchor (derived); units on a ring around it (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "archive_defense_systems-1",
+   "creature_id": {
+    "normal": 56095
+   },
+   "position": [
+    2810.66,
+    -339.91,
+    -722.08
+   ],
+   "yaw": 0,
+   "role": "event",
+   "event_room": "archive_defense_systems",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Event room objective 2452 anchor (derived); units on a ring around it (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "archive_defense_systems-2",
+   "creature_id": {
+    "normal": 56095
+   },
+   "position": [
+    2801.66,
+    -339.91,
+    -706.49
+   ],
+   "yaw": 0,
+   "role": "event",
+   "event_room": "archive_defense_systems",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Event room objective 2452 anchor (derived); units on a ring around it (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "archive_defense_systems-3",
+   "creature_id": {
+    "normal": 56095
+   },
+   "position": [
+    2783.66,
+    -339.91,
+    -706.49
+   ],
+   "yaw": 0,
+   "role": "event",
+   "event_room": "archive_defense_systems",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Event room objective 2452 anchor (derived); units on a ring around it (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "archive_defense_systems-4",
+   "creature_id": {
+    "normal": 56095
+   },
+   "position": [
+    2774.66,
+    -339.91,
+    -722.08
+   ],
+   "yaw": 0,
+   "role": "event",
+   "event_room": "archive_defense_systems",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Event room objective 2452 anchor (derived); units on a ring around it (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "archive_defense_systems-5",
+   "creature_id": {
+    "normal": 56095
+   },
+   "position": [
+    2783.66,
+    -339.91,
+    -737.67
+   ],
+   "yaw": 0,
+   "role": "event",
+   "event_room": "archive_defense_systems",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Event room objective 2452 anchor (derived); units on a ring around it (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "archive_defense_systems-6",
+   "creature_id": {
+    "normal": 56095
+   },
+   "position": [
+    2801.66,
+    -339.91,
+    -737.67
+   ],
+   "yaw": 0,
+   "role": "event",
+   "event_room": "archive_defense_systems",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Event room objective 2452 anchor (derived); units on a ring around it (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "paragons_of_symbiosis-1",
+   "creature_id": {
+    "normal": 56185
+   },
+   "position": [
+    2324.16,
+    -340.18,
+    -433.77
+   ],
+   "yaw": 0,
+   "role": "event",
+   "event_room": "paragons_of_symbiosis",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Event room objective 2453 anchor (derived); units on a ring around it (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "eldan_centrifuge-1",
+   "creature_id": {
+    "normal": 56169
+   },
+   "position": [
+    3267.86,
+    -340.19,
+    -431.01
+   ],
+   "yaw": 0,
+   "role": "event",
+   "event_room": "eldan_centrifuge",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Event room objective 2454 anchor (derived); units on a ring around it (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "eldan_centrifuge-2",
+   "creature_id": {
+    "normal": 56169
+   },
+   "position": [
+    3257.86,
+    -340.19,
+    -421.01
+   ],
+   "yaw": 0,
+   "role": "event",
+   "event_room": "eldan_centrifuge",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Event room objective 2454 anchor (derived); units on a ring around it (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "eldan_centrifuge-3",
+   "creature_id": {
+    "normal": 56170
+   },
+   "position": [
+    3247.86,
+    -340.19,
+    -431.01
+   ],
+   "yaw": 0,
+   "role": "event",
+   "event_room": "eldan_centrifuge",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Event room objective 2454 anchor (derived); units on a ring around it (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "eldan_centrifuge-4",
+   "creature_id": {
+    "normal": 56170
+   },
+   "position": [
+    3257.86,
+    -340.19,
+    -441.01
+   ],
+   "yaw": 0,
+   "role": "event",
+   "event_room": "eldan_centrifuge",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Event room objective 2454 anchor (derived); units on a ring around it (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "nanite_filled_room-1",
+   "creature_id": {
+    "normal": 56225
+   },
+   "position": [
+    3275.64,
+    -339.86,
+    191.8
+   ],
+   "yaw": 0,
+   "role": "event",
+   "event_room": "nanite_filled_room",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Event room objective 2455 anchor (derived); units on a ring around it (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "nanite_filled_room-2",
+   "creature_id": {
+    "normal": 56225
+   },
+   "position": [
+    3269.64,
+    -339.86,
+    202.19
+   ],
+   "yaw": 0,
+   "role": "event",
+   "event_room": "nanite_filled_room",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Event room objective 2455 anchor (derived); units on a ring around it (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "nanite_filled_room-3",
+   "creature_id": {
+    "normal": 56225
+   },
+   "position": [
+    3257.64,
+    -339.86,
+    202.19
+   ],
+   "yaw": 0,
+   "role": "event",
+   "event_room": "nanite_filled_room",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Event room objective 2455 anchor (derived); units on a ring around it (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "nanite_filled_room-4",
+   "creature_id": {
+    "normal": 56225
+   },
+   "position": [
+    3251.64,
+    -339.86,
+    191.8
+   ],
+   "yaw": 0,
+   "role": "event",
+   "event_room": "nanite_filled_room",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Event room objective 2455 anchor (derived); units on a ring around it (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "nanite_filled_room-5",
+   "creature_id": {
+    "normal": 56225
+   },
+   "position": [
+    3257.64,
+    -339.86,
+    181.41
+   ],
+   "yaw": 0,
+   "role": "event",
+   "event_room": "nanite_filled_room",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Event room objective 2455 anchor (derived); units on a ring around it (guess)",
+   "provenance": "guess"
+  },
+  {
+   "id": "nanite_filled_room-6",
+   "creature_id": {
+    "normal": 56225
+   },
+   "position": [
+    3269.64,
+    -339.86,
+    181.41
+   ],
+   "yaw": 0,
+   "role": "event",
+   "event_room": "nanite_filled_room",
+   "faction1": 1209,
+   "faction2": 1209,
+   "basis": "Event room objective 2455 anchor (derived); units on a ring around it (guess)",
    "provenance": "guess"
   }
  ],
@@ -1128,6 +2089,109 @@
      0.5069
     ],
     "provenance": "derived"
+   },
+   "role": "boss",
+   "script": {
+    "basis": "derived (spells, telegraphs, platform footprint) / reference (mechanics) / guess (cadence, floor layout); docs/raids/genetic-archives.md \"1. Experiment X-89\"; the floor, Corruption Globule, Strain Bomb and Mighty Leap are GeneticArchives.ExperimentX89",
+    "module": "GeneticArchives.ExperimentX89",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 5792504,
+       "damage_scale": 0.06
+      },
+      "veteran": {
+       "health": 5792504,
+       "damage_scale": 0.06
+      }
+     },
+     "leash_range": 120.0,
+     "auto_attack": true,
+     "on_aggro": [
+      {
+       "signal": "map",
+       "name": "boss_engaged",
+       "data": {
+        "boss": "experiment_x89"
+       }
+      }
+     ],
+     "on_reset": [
+      {
+       "signal": "map",
+       "name": "boss_reset",
+       "data": {
+        "boss": "experiment_x89"
+       }
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase; running out of floor is the soft enrage (https://wildstar.fandom.com/wiki/Experiment_X-89)",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Resounding Shout",
+       "spell4_id": 47279,
+       "first_ms": 4000,
+       "every_ms": 30000,
+       "jitter_ms": 0,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (opener) / guess (cadence: no published timer); Spell4 47279 PBAE knockback, cast 2.75 s; the opener (\"the bridge collapses right after the first Resounding Shout\", https://wildstar.fandom.com/wiki/Experiment_X-89)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Shattering Shockwave (bridge)",
+       "spell4_id": 58855,
+       "first_ms": 7500,
+       "every_ms": null,
+       "jitter_ms": 0,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference; Spell4 58855 \"Bridge Destruction\": six 45 x 10 squares 85-165 m ahead; once, after the first Shout",
+       "provenance": "derived"
+      },
+      {
+       "name": "Shattering Shockwave",
+       "spell4_id": 47271,
+       "first_ms": 10000,
+       "every_ms": 12000,
+       "jitter_ms": 0,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (at the tank) / guess (cadence: no published timer); Spell4 47271 line (half-width 12, 85 m) + circle r8; destroys the last platform it touches (module)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Repugnant Spew",
+       "spell4_id": 47351,
+       "first_ms": 18000,
+       "every_ms": 25000,
+       "jitter_ms": 0,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference / guess (cadence: no published timer); Spell4 47351 -> 47350 (6 s channel, cone 15-100 30 deg) -> 47332 DoT; the spin (47726/47727) is a ForcedMove of the caster, not modelled",
+       "provenance": "guess"
+      },
+      {
+       "name": "Superheated Vapor Dispersion",
+       "spell4_id": 47469,
+       "first_ms": 20000,
+       "every_ms": 20000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "hazard": {
+        "creature": 53579,
+        "linger_ms": 1500,
+        "faction": 1209
+       },
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (platform AE) / guess (cadence: no published timer); Spell4 47469: one platform footprint around its caster, so it is placed by a hazard (the X-89 Platform Test unit 53579, derived) on a player",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
    }
   },
   {
@@ -2198,6 +3262,106 @@
      0.5002
     ],
     "provenance": "derived"
+   },
+   "role": "boss",
+   "script": {
+    "basis": "derived (spells, telegraphs) / reference (phases, RaidCore timers, pillar coordinates) / guess (threshold, outer pillars, laser cadence); docs/raids/genetic-archives.md \"2. Kuralak the Defiler\"; pillars, Vanish, DNA Siphon and the eggs are GeneticArchives.Kuralak",
+    "module": "GeneticArchives.Kuralak",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 10150603,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 10150603,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 120.0,
+     "auto_attack": true,
+     "on_aggro": [
+      {
+       "signal": "map",
+       "name": "boss_engaged",
+       "data": {
+        "boss": "kuralak"
+       }
+      }
+     ],
+     "on_reset": [
+      {
+       "signal": "map",
+       "name": "boss_reset",
+       "data": {
+        "boss": "kuralak"
+       }
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Phase 1: lasers and two Vanishes (https://wildstar.fandom.com/wiki/Kuralak_the_Defiler; https://github.com/Immemor/RaidCore/tree/master/Encounters/GA/Kuralak.lua)",
+       "provenance": "reference"
+      },
+      {
+       "id": 2,
+       "health_below": 70,
+       "basis": "reference (the phase) / guess (70 %: RaidCore warns \"P2 SOON\" at 74 %); Phase 2: pillars explode, Outbreak, eggs, DNA Siphon",
+       "on_enter": [
+        {
+         "signal": "self",
+         "name": "phase_two"
+        }
+       ],
+       "provenance": "guess"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Vileness",
+       "spell4_id": 57729,
+       "first_ms": 9000,
+       "every_ms": 15000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "burst": {
+        "count": 3,
+        "every_ms": 400
+       },
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference / guess (cadence: no published timer); Spell4 57729 circle r3, snare; three at a time",
+       "provenance": "guess"
+      },
+      {
+       "name": "Chromosome Corruption",
+       "spell4_id": 56649,
+       "first_ms": 10000,
+       "every_ms": 30000,
+       "jitter_ms": 0,
+       "target": "random_other",
+       "phases": [
+        2
+       ],
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (marks phase 2) / guess (cadence: no published timer); Spell4 56649 (cast 5 s) -> 56650 -> 56652 (+100 % damage and healing since 12/16/2014)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Outbreak",
+       "spell4_id": 60623,
+       "first_ms": 15000,
+       "every_ms": 45000,
+       "jitter_ms": 0,
+       "target": "self",
+       "phases": [
+        2
+       ],
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (RaidCore: first 15 s into phase 2, then 45 s); Spell4 60623 (8 s): circle r36.6 + four cones; the gaps are the pillar shadows",
+       "provenance": "derived"
+      }
+     ]
+    },
+    "provenance": "guess"
    }
   },
   {
@@ -3191,7 +4355,7 @@
     }
    },
    "creature_id": {
-    "normal": 54029
+    "normal": 54032
    },
    "location": {
     "world_location2_id": 40467,
@@ -3211,7 +4375,118 @@
      1.0
     ],
     "provenance": "derived"
-   }
+   },
+   "role": "boss",
+   "script": {
+    "basis": "derived (spells) / reference (rotation, openers, berserk) / guess (cadence, pedestals); docs/raids/genetic-archives.md \"3. Phagetech Prototypes\"; the rotation and openers are GeneticArchives.PhagetechPrototypes",
+    "module": "GeneticArchives.PhagetechPrototypes",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 3825775,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 3825775,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 120.0,
+     "auto_attack": true,
+     "interrupt_armor": 1,
+     "on_aggro": [
+      {
+       "signal": "map",
+       "name": "boss_engaged",
+       "data": {
+        "boss": "phagetech_prototypes"
+       }
+      }
+     ],
+     "on_reset": [
+      {
+       "signal": "map",
+       "name": "boss_reset",
+       "data": {
+        "boss": "phagetech_prototypes"
+       }
+      }
+     ],
+     "phases": [
+      {
+       "id": "active",
+       "health_below": 100,
+       "basis": "Two bots active at a time; the Commander at the pull (https://github.com/Immemor/RaidCore/tree/master/Encounters/GA/Prototypes.lua)",
+       "provenance": "reference"
+      },
+      {
+       "id": "idle",
+       "health_below": 0,
+       "basis": "Powered down: entered by the rotation (GeneticArchives.PhagetechPrototypes)",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Destruction Protocol",
+       "spell4_id": 59662,
+       "first_ms": 12000,
+       "every_ms": 20000,
+       "jitter_ms": 0,
+       "target": "target",
+       "phases": [
+        "active"
+       ],
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (tank root and heavy damage) / guess (cadence: no published timer); Spell4 59662 \"Command Bot - Pound Tank\", cast 4.5 s",
+       "provenance": "guess"
+      },
+      {
+       "name": "Forced Production",
+       "spell4_id": 60810,
+       "first_ms": 15000,
+       "every_ms": 30000,
+       "jitter_ms": 0,
+       "target": "self",
+       "phases": [
+        "active"
+       ],
+       "actions": [
+        {
+         "spawn": 54055,
+         "count": 1,
+         "radius": 6.0,
+         "tag": "adds",
+         "attack": true,
+         "faction": 1209
+        }
+       ],
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (interrupt it; \"Production Halted\") / guess (cadence: no published timer); Spell4 60810 (cast 6 s, summons Maintenance Construct C-5 54055)",
+       "provenance": "guess"
+      }
+     ],
+     "enrage": {
+      "after_ms": 585000,
+      "actions": [
+       {
+        "yell": "Phagetech Prototypes: berserk!"
+       },
+       {
+        "hurt": "players",
+        "amount": 100000000
+       }
+      ],
+      "basis": "Berserk 585 s (https://github.com/Immemor/RaidCore/tree/master/Encounters/GA/Prototypes.lua)",
+      "provenance": "reference"
+     }
+    },
+    "provenance": "guess"
+   },
+   "defeated_by": [
+    54029,
+    54030,
+    54031,
+    54032
+   ]
   },
   {
    "id": "phage_maw",
@@ -4482,6 +5757,99 @@
      0.87
     ],
     "provenance": "derived"
+   },
+   "role": "boss",
+   "script": {
+    "basis": "derived (spells, telegraphs) / reference (batteries, RaidCore bomb timers, air phase, Crater) / guess (cadence, prop positions); docs/raids/genetic-archives.md \"4. Phage Maw\"; the batteries, bombs and air phase are GeneticArchives.PhageMaw",
+    "module": "GeneticArchives.PhageMaw",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 8258275,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 8258275,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 150.0,
+     "auto_attack": true,
+     "on_aggro": [
+      {
+       "signal": "map",
+       "name": "boss_engaged",
+       "data": {
+        "boss": "phage_maw"
+       }
+      }
+     ],
+     "on_reset": [
+      {
+       "signal": "map",
+       "name": "boss_reset",
+       "data": {
+        "boss": "phage_maw"
+       }
+      }
+     ],
+     "phases": [
+      {
+       "id": "ground",
+       "health_below": 100,
+       "basis": "Ground phase: Laser Blast, Plasma Flower, Detonation Bombs (https://wildstar.fandom.com/wiki/Phage_Maw)",
+       "provenance": "reference"
+      },
+      {
+       "id": "air",
+       "health_below": 0,
+       "basis": "Air phase: entered by GeneticArchives.PhageMaw (Aerial Bombardment, Crater)",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Laser Blast",
+       "spell4_id": 60437,
+       "first_ms": 8000,
+       "every_ms": 15000,
+       "jitter_ms": 0,
+       "target": "target",
+       "phases": [
+        "ground"
+       ],
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (frontal beam at the tank) / guess (cadence: no published timer); Spell4 60437: three 2 x 130 beams and a 12 x 130 field (60835, 10 s)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Plasma Flower",
+       "spell4_id": 56531,
+       "first_ms": 12000,
+       "every_ms": 20000,
+       "jitter_ms": 0,
+       "target": "random_other",
+       "phases": [
+        "ground"
+       ],
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (on non-tanks) / guess (cadence: no published timer); Spell4 56531 -> 56532: seven r5 circles staggered 0-3.5 s",
+       "provenance": "guess"
+      },
+      {
+       "name": "Obliterate",
+       "spell4_id": 58702,
+       "first_ms": 20000,
+       "every_ms": 25000,
+       "jitter_ms": 0,
+       "target": "target",
+       "phases": [
+        "ground"
+       ],
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 58702: tank hit and threat modification",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
    }
   },
   {
@@ -7711,6 +9079,44 @@
      -0.0
     ],
     "provenance": "derived"
+   },
+   "role": "boss",
+   "script": {
+    "basis": "derived (god unit 53608, spells) / reference (roster, RaidCore timers, midphases, end phase) / guess (ring cadence, positions); docs/raids/genetic-archives.md \"5. Phageborn Convergence\"; GeneticArchives.PhagebornConvergence runs the council",
+    "module": "GeneticArchives.PhagebornConvergence",
+    "encounter": {
+     "leash_range": 200.0,
+     "auto_attack": false,
+     "stationary": true,
+     "on_aggro": [
+      {
+       "signal": "map",
+       "name": "boss_engaged",
+       "data": {
+        "boss": "phageborn_convergence"
+       }
+      }
+     ],
+     "on_reset": [
+      {
+       "signal": "map",
+       "name": "boss_reset",
+       "data": {
+        "boss": "phageborn_convergence"
+       }
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Normal phase and midphases (https://github.com/Immemor/RaidCore/tree/master/Encounters/GA/PhageCouncil.lua)",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": []
+    },
+    "provenance": "guess"
    }
   },
   {
@@ -8972,7 +10378,1150 @@
      1.0
     ],
     "provenance": "derived"
+   },
+   "role": "boss",
+   "script": {
+    "basis": "derived (spells, telegraphs, core meters) / reference (phases, RaidCore timers) / guess (thresholds of the submerges and the final phase, cadence); docs/raids/genetic-archives.md \"6. Dreadphage Ohmna\"; cores, leeches, submerges, tentacles and Maws are GeneticArchives.DreadphageOhmna",
+    "module": "GeneticArchives.DreadphageOhmna",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 11025000,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 11025000,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 150.0,
+     "auto_attack": true,
+     "interrupt_armor": 4,
+     "on_aggro": [
+      {
+       "signal": "map",
+       "name": "boss_engaged",
+       "data": {
+        "boss": "dreadphage_ohmna"
+       }
+      }
+     ],
+     "on_reset": [
+      {
+       "signal": "map",
+       "name": "boss_reset",
+       "data": {
+        "boss": "dreadphage_ohmna"
+       }
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Body Slam x3, Torrent, tank swap, Devour or Erupt (https://wildstar.fandom.com/wiki/Dreadphage_Ohmna)",
+       "provenance": "reference"
+      },
+      {
+       "id": "sub1",
+       "health_below": 85,
+       "basis": "reference (submerges) / guess (85 %); Dreadphage Ohmna submerges: Genetic Mutations walk in",
+       "on_enter": [
+        {
+         "signal": "self",
+         "name": "submerge"
+        }
+       ],
+       "provenance": "guess"
+      },
+      {
+       "id": "sub2",
+       "health_below": 65,
+       "basis": "reference (submerges) / guess (65 %); The second submerge",
+       "on_enter": [
+        {
+         "signal": "self",
+         "name": "submerge"
+        }
+       ],
+       "provenance": "guess"
+      },
+      {
+       "id": 2,
+       "health_below": 50,
+       "basis": "\"The Archives tremble\": tentacles from 50 %",
+       "on_enter": [
+        {
+         "signal": "self",
+         "name": "tentacles"
+        }
+       ],
+       "provenance": "reference"
+      },
+      {
+       "id": 3,
+       "health_below": 17,
+       "basis": "reference (RaidCore warns at 20/17 %); Three Ravenous Maws",
+       "on_enter": [
+        {
+         "signal": "self",
+         "name": "maws"
+        }
+       ],
+       "provenance": "reference"
+      },
+      {
+       "id": "final",
+       "health_below": 8,
+       "basis": "guess (when the final phase starts); Might of the Dreadphage",
+       "on_enter": [
+        {
+         "signal": "self",
+         "name": "final"
+        }
+       ],
+       "provenance": "guess"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Body Slam",
+       "spell4_id": 47359,
+       "first_ms": 10000,
+       "every_ms": 45000,
+       "jitter_ms": 0,
+       "target": "target",
+       "phases": [
+        1,
+        "sub1",
+        "sub2",
+        2,
+        3
+       ],
+       "burst": {
+        "count": 3,
+        "every_ms": 4000
+       },
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (x3 in sequence) / guess (cadence: no published timer); Spell4 47359 (cast 3 s; two cones 5-40 30 deg)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Genetic Torrent",
+       "spell4_id": 47364,
+       "first_ms": 30000,
+       "every_ms": 60000,
+       "jitter_ms": 0,
+       "target": "self",
+       "phases": [
+        1,
+        2
+       ],
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (RaidCore: every 60 s); Spell4 47364 -> 47441 (12 s rotating beam)",
+       "provenance": "derived"
+      },
+      {
+       "name": "Genetic Torrent (maws)",
+       "spell4_id": 47364,
+       "first_ms": 10000,
+       "every_ms": 40000,
+       "jitter_ms": 0,
+       "target": "self",
+       "phases": [
+        3
+       ],
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (RaidCore: every 40 s with the Maws); Spell4 47364",
+       "provenance": "derived"
+      },
+      {
+       "name": "Erupt",
+       "spell4_id": 47361,
+       "first_ms": 20000,
+       "every_ms": 32000,
+       "jitter_ms": 0,
+       "target": "self",
+       "phases": [
+        1,
+        "sub1",
+        "sub2",
+        2,
+        3
+       ],
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (RaidCore: the next \"pillar\" 32 s after a cast); Spell4 47361: circle r12 and three r33 cones; the safe lanes are the gaps",
+       "provenance": "derived"
+      },
+      {
+       "name": "Devour",
+       "spell4_id": 60925,
+       "first_ms": 25000,
+       "every_ms": 40000,
+       "jitter_ms": 0,
+       "target": "target",
+       "phases": [
+        1,
+        "sub1",
+        "sub2",
+        2,
+        3
+       ],
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (eats the tank; 4 interrupt armor) / guess (cadence: no published timer); Spell4 60925 (cast 5 s, Ability Restriction)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Bored (threat reset)",
+       "spell4_id": null,
+       "first_ms": 42000,
+       "every_ms": 43000,
+       "jitter_ms": 0,
+       "target": "target",
+       "phases": [
+        1,
+        "sub1",
+        "sub2",
+        2,
+        3
+       ],
+       "actions": [
+        {
+         "threat_reset": true
+        }
+       ],
+       "basis": "reference (RaidCore every ~42-45 s); A tank swap: her threat is reset",
+       "provenance": "reference"
+      },
+      {
+       "name": "Genetic Torrent (giant)",
+       "spell4_id": 72663,
+       "first_ms": 5000,
+       "every_ms": 40000,
+       "jitter_ms": 0,
+       "target": "self",
+       "phases": [
+        "final"
+       ],
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (final phase); Spell4 72663 -> 72709",
+       "provenance": "derived"
+      },
+      {
+       "name": "Body Slam (giant)",
+       "spell4_id": 75717,
+       "first_ms": 10000,
+       "every_ms": 15000,
+       "jitter_ms": 0,
+       "target": "target",
+       "phases": [
+        "final"
+       ],
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (final phase) / guess (cadence: no published timer); Spell4 75717",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
    }
+  },
+  {
+   "id": "hideously_malformed_mutant",
+   "name": "Hideously Malformed Mutant",
+   "role": "miniboss",
+   "objective_id": 2397,
+   "creature_id": {
+    "normal": 56178
+   },
+   "location": {
+    "world_location2_id": 43493,
+    "world_id": 1462,
+    "world_zone_id": 4263,
+    "zone": "Incubation Facility",
+    "position": [
+     -1097.91,
+     -95.12,
+     -126.43
+    ],
+    "radius": 70.0,
+    "facing_quat": [
+     0.0,
+     0.4941,
+     0.0,
+     0.8694
+    ],
+    "provenance": "derived"
+   },
+   "script": {
+    "basis": "derived (spells) / reference (mechanics: https://web.archive.org/web/2017/https://www.origination-jabbit.com/index.php/Guides/--ga/, https://github.com/olbat/ws-strategies/tree/master/ga/mini_bosses_1.md) / guess (cadence); docs/raids/genetic-archives.md \"Minibosses and event rooms\" (hideously_malformed_mutant); health 3,000,000 designed (no reference value)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 3000000,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 3000000,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 90.0,
+     "auto_attack": true,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Mitosis",
+       "spell4_id": 62732,
+       "first_ms": 8000,
+       "every_ms": 20000,
+       "jitter_ms": 0,
+       "target": "self",
+       "actions": [
+        {
+         "spawn": 56183,
+         "count": 2,
+         "radius": 8.0,
+         "tag": "squirgs",
+         "attack": true,
+         "faction": 1209
+        }
+       ],
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 62732 (summons Uncontrolled Cellular Growth 56183)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Genetic Consumption",
+       "spell4_id": 62733,
+       "first_ms": 15000,
+       "every_ms": 25000,
+       "jitter_ms": 0,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (interrupt it) / guess (cadence: no published timer); Spell4 62733 (cast 3 s)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Cancerous Breeding",
+       "spell4_id": 62657,
+       "first_ms": 20000,
+       "every_ms": 30000,
+       "jitter_ms": 0,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 62657 knockdown",
+       "provenance": "guess"
+      }
+     ],
+     "interrupt_armor": 1
+    },
+    "provenance": "guess"
+   },
+   "basis": "minibosses[] research block (Defeat the Hideously Malformed Mutant)",
+   "provenance": "derived"
+  },
+  {
+   "id": "gravitron_operator",
+   "name": "Gravitron Operator",
+   "role": "miniboss",
+   "objective_id": 2396,
+   "creature_id": {
+    "normal": 56184
+   },
+   "location": {
+    "world_location2_id": 43421,
+    "world_id": 1462,
+    "world_zone_id": 4265,
+    "zone": "Gravitron Chamber",
+    "position": [
+     169.96,
+     -83.25,
+     -123.08
+    ],
+    "radius": 70.0,
+    "facing_quat": [
+     0.0,
+     -0.5214,
+     0.0,
+     0.8533
+    ],
+    "provenance": "derived"
+   },
+   "script": {
+    "basis": "derived (spells) / reference (mechanics: https://web.archive.org/web/2017/https://www.origination-jabbit.com/index.php/Guides/--ga/, https://github.com/olbat/ws-strategies/tree/master/ga/mini_bosses_1.md) / guess (cadence); docs/raids/genetic-archives.md \"Minibosses and event rooms\" (gravitron_operator); health 3,000,000 designed (no reference value)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 3000000,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 3000000,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 90.0,
+     "auto_attack": true,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Every 25 %: Gravity Flux",
+       "provenance": "reference"
+      },
+      {
+       "id": 2,
+       "health_below": 75,
+       "basis": "Gravity Flux (70448: the raid launched)",
+       "on_enter": [
+        {
+         "cast": 70448,
+         "target": "self"
+        }
+       ],
+       "provenance": "reference"
+      },
+      {
+       "id": 3,
+       "health_below": 50,
+       "basis": "Gravity Flux",
+       "on_enter": [
+        {
+         "cast": 70448,
+         "target": "self"
+        }
+       ],
+       "provenance": "reference"
+      },
+      {
+       "id": 4,
+       "health_below": 25,
+       "basis": "Gravity Flux",
+       "on_enter": [
+        {
+         "cast": 70448,
+         "target": "self"
+        }
+       ],
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Gravity Spike",
+       "spell4_id": 62709,
+       "first_ms": 6000,
+       "every_ms": 14000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference / guess (cadence: no published timer); Spell4 62709 circle r5",
+       "provenance": "guess"
+      },
+      {
+       "name": "Gravity Swell",
+       "spell4_id": 62736,
+       "first_ms": 12000,
+       "every_ms": 25000,
+       "jitter_ms": 0,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 62736 circle r35, pull, snare",
+       "provenance": "guess"
+      },
+      {
+       "name": "Gravity Crush",
+       "spell4_id": 62652,
+       "first_ms": 20000,
+       "every_ms": 30000,
+       "jitter_ms": 0,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 62652 ring 10-150 (cast 6 s)",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   },
+   "basis": "minibosses[] research block (Defeat the Gravitron Operator)",
+   "provenance": "derived"
+  },
+  {
+   "id": "fetid_miscreation",
+   "name": "Fetid Miscreation",
+   "role": "miniboss",
+   "objective_id": 2433,
+   "creature_id": {
+    "normal": 56377
+   },
+   "location": {
+    "world_location2_id": 43348,
+    "world_id": 1462,
+    "world_zone_id": 4266,
+    "zone": "Matter Translocation Station",
+    "position": [
+     -464.18,
+     -93.36,
+     -490.14
+    ],
+    "radius": 1.0,
+    "facing_quat": [
+     0.0,
+     1.0,
+     0.0,
+     -0.0
+    ],
+    "provenance": "derived"
+   },
+   "script": {
+    "basis": "derived (spells) / reference (mechanics: https://web.archive.org/web/2017/https://www.origination-jabbit.com/index.php/Guides/--ga/, https://github.com/olbat/ws-strategies/tree/master/ga/mini_bosses_1.md) / guess (cadence); docs/raids/genetic-archives.md \"Minibosses and event rooms\" (fetid_miscreation); health 3,000,000 designed (no reference value)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 3000000,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 3000000,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 90.0,
+     "auto_attack": true,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Ravage",
+       "spell4_id": 62946,
+       "first_ms": 7000,
+       "every_ms": 15000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 62946 (DistributedDamage circle r7)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Genetic Decomposition",
+       "spell4_id": 62947,
+       "first_ms": 20000,
+       "every_ms": 45000,
+       "jitter_ms": 0,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (interrupt it: interrupt armor 63086) / guess (cadence: no published timer); Spell4 62947 (cast 20 s)",
+       "provenance": "guess"
+      }
+     ],
+     "interrupt_armor": 2
+    },
+    "provenance": "guess"
+   },
+   "basis": "minibosses[] research block (Defeat the Fetid Miscreation)",
+   "provenance": "derived"
+  },
+  {
+   "id": "genetic_monstrosity",
+   "name": "Genetic Monstrosity",
+   "role": "miniboss",
+   "objective_id": 2395,
+   "creature_id": {
+    "normal": 54968
+   },
+   "location": {
+    "world_location2_id": 43289,
+    "world_id": 1462,
+    "world_zone_id": 4264,
+    "zone": "Fusion Reactor",
+    "position": [
+     -463.58,
+     -77.53,
+     -124.83
+    ],
+    "radius": 80.0,
+    "facing_quat": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "provenance": "derived"
+   },
+   "script": {
+    "basis": "derived (spells) / reference (mechanics: https://web.archive.org/web/2017/https://www.origination-jabbit.com/index.php/Guides/--ga/, https://github.com/olbat/ws-strategies/tree/master/ga/mini_bosses_1.md) / guess (cadence); docs/raids/genetic-archives.md \"Minibosses and event rooms\" (genetic_monstrosity); health 3,000,000 designed (no reference value)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 3000000,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 3000000,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 90.0,
+     "auto_attack": true,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Foul Rupture",
+       "spell4_id": 61341,
+       "first_ms": 6000,
+       "every_ms": 15000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 61341 circle r7",
+       "provenance": "guess"
+      },
+      {
+       "name": "Repulsive Cultivation",
+       "spell4_id": 61357,
+       "first_ms": 12000,
+       "every_ms": 25000,
+       "jitter_ms": 0,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 61357 (cast 4 s)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Radiation Bath",
+       "spell4_id": 61378,
+       "first_ms": 18000,
+       "every_ms": 30000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference / guess (cadence: no published timer); Spell4 61378 circle r12",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   },
+   "basis": "minibosses[] research block (Defeat the Genetic Monstrosity)",
+   "provenance": "derived"
+  },
+  {
+   "id": "phagetech_guardian_c148",
+   "name": "Phagetech Guardian C-148",
+   "role": "miniboss",
+   "objective_id": 2393,
+   "creature_id": {
+    "normal": 54785
+   },
+   "location": {
+    "world_location2_id": 44836,
+    "world_id": 1462,
+    "world_zone_id": 2769,
+    "zone": "Techno-Phaged Laboratories",
+    "position": [
+     3078.18,
+     -339.88,
+     -120.95
+    ],
+    "radius": 1.0,
+    "facing_quat": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "provenance": "derived"
+   },
+   "script": {
+    "basis": "derived (spells) / reference (mechanics: https://web.archive.org/web/2017/https://www.origination-jabbit.com/index.php/Guides/--ga/, https://github.com/olbat/ws-strategies/tree/master/ga/mini_bosses_1.md) / guess (cadence); docs/raids/genetic-archives.md \"Minibosses and event rooms\" (phagetech_guardian_c148); health 3,000,000 designed (no reference value)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 3000000,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 3000000,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 90.0,
+     "auto_attack": true,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Hookshot",
+       "spell4_id": 61418,
+       "first_ms": 8000,
+       "every_ms": 20000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 61418",
+       "provenance": "guess"
+      },
+      {
+       "name": "Eradicate",
+       "spell4_id": 61419,
+       "first_ms": 10000,
+       "every_ms": 15000,
+       "jitter_ms": 0,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 61419 cone and circle",
+       "provenance": "guess"
+      },
+      {
+       "name": "Genetic Overload",
+       "spell4_id": 61409,
+       "first_ms": 15000,
+       "every_ms": 30000,
+       "jitter_ms": 0,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (pillars blow; interrupt the double) / guess (cadence: no published timer); Spell4 61409 / 61321",
+       "provenance": "guess"
+      }
+     ],
+     "interrupt_armor": 2
+    },
+    "provenance": "guess"
+   },
+   "basis": "minibosses[] research block (Defeat Phagetech Guardian C-148)",
+   "provenance": "derived"
+  },
+  {
+   "id": "phagetech_guardian_c432",
+   "name": "Phagetech Guardian C-432",
+   "role": "miniboss",
+   "objective_id": 2394,
+   "creature_id": {
+    "normal": 54787
+   },
+   "location": {
+    "world_location2_id": 44837,
+    "world_id": 1462,
+    "world_zone_id": 2769,
+    "zone": "Techno-Phaged Laboratories",
+    "position": [
+     2507.16,
+     -339.88,
+     -122.11
+    ],
+    "radius": 1.0,
+    "facing_quat": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "provenance": "derived"
+   },
+   "script": {
+    "basis": "derived (spells) / reference (mechanics: https://web.archive.org/web/2017/https://www.origination-jabbit.com/index.php/Guides/--ga/, https://github.com/olbat/ws-strategies/tree/master/ga/mini_bosses_1.md) / guess (cadence); docs/raids/genetic-archives.md \"Minibosses and event rooms\" (phagetech_guardian_c432); health 3,000,000 designed (no reference value)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 3000000,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 3000000,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 90.0,
+     "auto_attack": true,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Hookshot",
+       "spell4_id": 61418,
+       "first_ms": 8000,
+       "every_ms": 20000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 61418",
+       "provenance": "guess"
+      },
+      {
+       "name": "Eradicate",
+       "spell4_id": 61419,
+       "first_ms": 10000,
+       "every_ms": 15000,
+       "jitter_ms": 0,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 61419 cone and circle",
+       "provenance": "guess"
+      },
+      {
+       "name": "Genetic Overload",
+       "spell4_id": 61321,
+       "first_ms": 15000,
+       "every_ms": 30000,
+       "jitter_ms": 0,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference / guess (cadence: no published timer); Spell4 61321 (both pillars)",
+       "provenance": "guess"
+      }
+     ],
+     "interrupt_armor": 2
+    },
+    "provenance": "guess"
+   },
+   "basis": "minibosses[] research block (Defeat Phagetech Guardian C-432)",
+   "provenance": "derived"
+  },
+  {
+   "id": "malfunctioning_battery",
+   "name": "Malfunctioning Battery{p:Malfunctioning Batteries}",
+   "role": "miniboss",
+   "objective_id": 2388,
+   "creature_id": {
+    "normal": 56174
+   },
+   "location": {
+    "world_location2_id": 43639,
+    "world_id": 1462,
+    "world_zone_id": 2769,
+    "zone": "Techno-Phaged Laboratories",
+    "position": [
+     2624.66,
+     -330.84,
+     -376.69
+    ],
+    "radius": 1.0,
+    "facing_quat": [
+     0.0,
+     0.284,
+     0.0,
+     0.9588
+    ],
+    "provenance": "derived"
+   },
+   "script": {
+    "basis": "derived (spells) / reference (mechanics: https://web.archive.org/web/2017/https://www.origination-jabbit.com/index.php/Guides/--ga/, https://github.com/olbat/ws-strategies/tree/master/ga/mini_bosses_1.md) / guess (cadence); docs/raids/genetic-archives.md \"Minibosses and event rooms\" (malfunctioning_battery); health 3,000,000 designed (no reference value)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 3000000,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 3000000,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 90.0,
+     "auto_attack": true,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Alter Polarity",
+       "spell4_id": 62641,
+       "first_ms": 15000,
+       "every_ms": 40000,
+       "jitter_ms": 0,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (interrupt each Alter Polarity) / guess (cadence: no published timer); Spell4 62641 (cast 16 s)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Voltage Storm",
+       "spell4_id": 62683,
+       "first_ms": 10000,
+       "every_ms": 18000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 62683 -> 70256 circle r5",
+       "provenance": "guess"
+      },
+      {
+       "name": "Power Siphon",
+       "spell4_id": 70241,
+       "first_ms": 20000,
+       "every_ms": 30000,
+       "jitter_ms": 0,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 70241",
+       "provenance": "guess"
+      }
+     ],
+     "interrupt_armor": 2
+    },
+    "provenance": "guess"
+   },
+   "basis": "minibosses[] research block (Defeat the Malfunctioning Battery)",
+   "provenance": "derived"
+  },
+  {
+   "id": "malfunctioning_piston",
+   "name": "Malfunctioning Piston",
+   "role": "miniboss",
+   "objective_id": 2389,
+   "creature_id": {
+    "normal": 56106
+   },
+   "location": {
+    "world_location2_id": 43640,
+    "world_id": 1462,
+    "world_zone_id": 2769,
+    "zone": "Techno-Phaged Laboratories",
+    "position": [
+     2962.05,
+     -330.82,
+     -376.47
+    ],
+    "radius": 1.0,
+    "facing_quat": [
+     0.0,
+     -0.286,
+     0.0,
+     0.9582
+    ],
+    "provenance": "derived"
+   },
+   "script": {
+    "basis": "derived (spells) / reference (mechanics: https://web.archive.org/web/2017/https://www.origination-jabbit.com/index.php/Guides/--ga/, https://github.com/olbat/ws-strategies/tree/master/ga/mini_bosses_1.md) / guess (cadence); docs/raids/genetic-archives.md \"Minibosses and event rooms\" (malfunctioning_piston); health 3,000,000 designed (no reference value)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 3000000,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 3000000,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 90.0,
+     "auto_attack": true,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Lockdown",
+       "spell4_id": 62552,
+       "first_ms": 8000,
+       "every_ms": 20000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (CC-break) / guess (cadence: no published timer); Spell4 62552 circle r15, tether",
+       "provenance": "guess"
+      },
+      {
+       "name": "Dash",
+       "spell4_id": 62556,
+       "first_ms": 12000,
+       "every_ms": 22000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 62556 rect",
+       "provenance": "guess"
+      },
+      {
+       "name": "Shear Casing",
+       "spell4_id": 62568,
+       "first_ms": 20000,
+       "every_ms": 35000,
+       "jitter_ms": 0,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (interrupt) / guess (cadence: no published timer); Spell4 62568 (cast 10.25 s)",
+       "provenance": "guess"
+      }
+     ],
+     "interrupt_armor": 2
+    },
+    "provenance": "guess"
+   },
+   "basis": "minibosses[] research block (Defeat the Malfunctioning Piston)",
+   "provenance": "derived"
+  },
+  {
+   "id": "malfunctioning_dynamo",
+   "name": "Malfunctioning Dynamo",
+   "role": "miniboss",
+   "objective_id": 2390,
+   "creature_id": {
+    "normal": 54935
+   },
+   "location": {
+    "world_location2_id": 43642,
+    "world_id": 1462,
+    "world_zone_id": 2769,
+    "zone": "Techno-Phaged Laboratories",
+    "position": [
+     2624.8,
+     -330.83,
+     134.99
+    ],
+    "radius": 1.0,
+    "facing_quat": [
+     0.0,
+     0.9592,
+     0.0,
+     0.2828
+    ],
+    "provenance": "derived"
+   },
+   "script": {
+    "basis": "derived (spells) / reference (mechanics: https://web.archive.org/web/2017/https://www.origination-jabbit.com/index.php/Guides/--ga/, https://github.com/olbat/ws-strategies/tree/master/ga/mini_bosses_1.md) / guess (cadence); docs/raids/genetic-archives.md \"Minibosses and event rooms\" (malfunctioning_dynamo); health 3,000,000 designed (no reference value)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 3000000,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 3000000,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 90.0,
+     "auto_attack": true,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Static Shock",
+       "spell4_id": 61330,
+       "first_ms": 6000,
+       "every_ms": 12000,
+       "jitter_ms": 0,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (tanks collect it) / guess (cadence: no published timer); Spell4 61330",
+       "provenance": "guess"
+      },
+      {
+       "name": "Static Discharge",
+       "spell4_id": 61340,
+       "first_ms": 15000,
+       "every_ms": 25000,
+       "jitter_ms": 0,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (interrupt before the 4th circle) / guess (cadence: no published timer); Spell4 61340 (cast 6 s)",
+       "provenance": "guess"
+      }
+     ],
+     "interrupt_armor": 2
+    },
+    "provenance": "guess"
+   },
+   "basis": "minibosses[] research block (Defeat the Malfunctioning Dynamo)",
+   "provenance": "derived"
+  },
+  {
+   "id": "malfunctioning_gear",
+   "name": "Malfunctioning Gear",
+   "role": "miniboss",
+   "objective_id": 2391,
+   "creature_id": {
+    "normal": 55066
+   },
+   "location": {
+    "world_location2_id": 43641,
+    "world_id": 1462,
+    "world_zone_id": 2769,
+    "zone": "Techno-Phaged Laboratories",
+    "position": [
+     2962.0,
+     -330.81,
+     134.39
+    ],
+    "radius": 1.0,
+    "facing_quat": [
+     0.0,
+     0.9593,
+     0.0,
+     -0.2823
+    ],
+    "provenance": "derived"
+   },
+   "script": {
+    "basis": "derived (spells) / reference (mechanics: https://web.archive.org/web/2017/https://www.origination-jabbit.com/index.php/Guides/--ga/, https://github.com/olbat/ws-strategies/tree/master/ga/mini_bosses_1.md) / guess (cadence); docs/raids/genetic-archives.md \"Minibosses and event rooms\" (malfunctioning_gear); health 3,000,000 designed (no reference value)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 3000000,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 3000000,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 90.0,
+     "auto_attack": true,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Repeat",
+       "spell4_id": 61496,
+       "first_ms": 15000,
+       "every_ms": 30000,
+       "jitter_ms": 0,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (interrupt Repeat, 4 interrupt armor) / guess (cadence: no published timer); Spell4 61496 (cast 10 s)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Corrosive Fluid",
+       "spell4_id": 70948,
+       "first_ms": 8000,
+       "every_ms": 16000,
+       "jitter_ms": 0,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (tanks soak) / guess (cadence: no published timer); Spell4 70948 circle r5.5",
+       "provenance": "guess"
+      }
+     ],
+     "interrupt_armor": 4
+    },
+    "provenance": "guess"
+   },
+   "basis": "minibosses[] research block (Defeat the Malfunctioning Gear)",
+   "provenance": "derived"
   }
  ],
  "minibosses": [
@@ -13737,7 +16286,9 @@
  ],
  "trash": [
   {
-   "creature_id": 52985,
+   "creature_id": {
+    "normal": 52985
+   },
    "name": "Genetic Reject",
    "internal": "[GA] Trash - Genetic Reject",
    "level": [
@@ -13751,10 +16302,40 @@
    "archetype_id": 10,
    "est_max_health": 1318261,
    "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_52985",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / reference (kit) / guess (cadence); Kit: the Spell4 rows whose developer text names the creature (derived); cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": []
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 52986,
+   "creature_id": {
+    "normal": 52986
+   },
    "name": "Bloated Genetic Abomination",
    "internal": "[GA] Trash - Dracus - Bloated Genetic Abomination",
    "level": [
@@ -13768,10 +16349,61 @@
    "archetype_id": 1,
    "est_max_health": 2136072,
    "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_52986",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / reference (kit) / guess (cadence); Kit: the Spell4 rows whose developer text names the creature (derived); cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Mitosis",
+       "spell4_id": 56543,
+       "first_ms": 4000,
+       "every_ms": 12000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph) / reference (the pack's kit: https://github.com/olbat/ws-strategies/tree/master/ga/trashs_1.md) / guess (cadence: no published timer); Spell4 56543, its description names Bloated Genetic Abomination (\"[GA] Trash - ...\")",
+       "provenance": "guess"
+      },
+      {
+       "name": "Burrow",
+       "spell4_id": 56579,
+       "first_ms": 7000,
+       "every_ms": 17000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph) / reference (the pack's kit: https://github.com/olbat/ws-strategies/tree/master/ga/trashs_1.md) / guess (cadence: no published timer); Spell4 56579, its description names Bloated Genetic Abomination (\"[GA] Trash - ...\")",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 52987,
+   "creature_id": {
+    "normal": 52987
+   },
    "name": "Plague Breeder",
    "internal": "[GA] Trash - Grazer Guardian - Plague Breeder",
    "level": [
@@ -13785,10 +16417,61 @@
    "archetype_id": 8,
    "est_max_health": 2093350,
    "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_52987",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / reference (kit) / guess (cadence); Kit: the Spell4 rows whose developer text names the creature (derived); cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Empowering Corruption",
+       "spell4_id": 56544,
+       "first_ms": 4000,
+       "every_ms": 12000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph) / reference (the pack's kit: https://github.com/olbat/ws-strategies/tree/master/ga/trashs_1.md) / guess (cadence: no published timer); Spell4 56544, its description names Plague Breeder (\"[GA] Trash - ...\")",
+       "provenance": "guess"
+      },
+      {
+       "name": "Vile Reproduction",
+       "spell4_id": 61201,
+       "first_ms": 7000,
+       "every_ms": 17000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph) / reference (the pack's kit: https://github.com/olbat/ws-strategies/tree/master/ga/trashs_1.md) / guess (cadence: no published timer); Spell4 61201, its description names Plague Breeder (\"[GA] Trash - ...\")",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 53010,
+   "creature_id": {
+    "normal": 53010
+   },
    "name": "Genetic Abomination",
    "internal": "[GA] Trash - Dracus - Genetic Abomination - Med",
    "level": [
@@ -13802,10 +16485,61 @@
    "archetype_id": 1,
    "est_max_health": 1983495,
    "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_53010",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / reference (kit) / guess (cadence); Kit: the Spell4 rows whose developer text names the creature (derived); cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Mitosis",
+       "spell4_id": 56543,
+       "first_ms": 4000,
+       "every_ms": 12000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph) / reference (the pack's kit: https://github.com/olbat/ws-strategies/tree/master/ga/trashs_1.md) / guess (cadence: no published timer); Spell4 56543, its description names Genetic Abomination (\"[GA] Trash - ...\")",
+       "provenance": "guess"
+      },
+      {
+       "name": "Burrow",
+       "spell4_id": 56579,
+       "first_ms": 7000,
+       "every_ms": 17000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph) / reference (the pack's kit: https://github.com/olbat/ws-strategies/tree/master/ga/trashs_1.md) / guess (cadence: no published timer); Spell4 56579, its description names Genetic Abomination (\"[GA] Trash - ...\")",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 53017,
+   "creature_id": {
+    "normal": 53017
+   },
    "name": "Deficient Genetic Abomination",
    "internal": "[GA] Trash - Dracus - Deficient Genetic Abomination",
    "level": [
@@ -13819,10 +16553,61 @@
    "archetype_id": 10,
    "est_max_health": 1743034,
    "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_53017",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / reference (kit) / guess (cadence); Kit: the Spell4 rows whose developer text names the creature (derived); cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Mitosis",
+       "spell4_id": 56543,
+       "first_ms": 4000,
+       "every_ms": 12000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph) / reference (the pack's kit: https://github.com/olbat/ws-strategies/tree/master/ga/trashs_1.md) / guess (cadence: no published timer); Spell4 56543, its description names Deficient Genetic Abomination (\"[GA] Trash - ...\")",
+       "provenance": "guess"
+      },
+      {
+       "name": "Burrow",
+       "spell4_id": 56579,
+       "first_ms": 7000,
+       "every_ms": 17000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph) / reference (the pack's kit: https://github.com/olbat/ws-strategies/tree/master/ga/trashs_1.md) / guess (cadence: no published timer); Spell4 56579, its description names Deficient Genetic Abomination (\"[GA] Trash - ...\")",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 53020,
+   "creature_id": {
+    "normal": 53020
+   },
    "name": "Genetic Symbiote",
    "internal": "[GA] Trash - Triton - Genetic Symbiote",
    "level": [
@@ -13836,10 +16621,61 @@
    "archetype_id": 20,
    "est_max_health": 2221514,
    "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_53020",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / reference (kit) / guess (cadence); Kit: the Spell4 rows whose developer text names the creature (derived); cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Symbiotic Shockwave",
+       "spell4_id": 56926,
+       "first_ms": 4000,
+       "every_ms": 12000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph) / reference (the pack's kit: https://github.com/olbat/ws-strategies/tree/master/ga/trashs_1.md) / guess (cadence: no published timer); Spell4 56926, its description names Genetic Symbiote (\"[GA] Trash - ...\")",
+       "provenance": "guess"
+      },
+      {
+       "name": "Symbiotic Reconstruction",
+       "spell4_id": 56619,
+       "first_ms": 7000,
+       "every_ms": 17000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph) / reference (the pack's kit: https://github.com/olbat/ws-strategies/tree/master/ga/trashs_1.md) / guess (cadence: no published timer); Spell4 56619, its description names Genetic Symbiote (\"[GA] Trash - ...\")",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 54766,
+   "creature_id": {
+    "normal": 54766
+   },
    "name": "Volatile Phageborn Mauler",
    "internal": "[GA] Trash - Mauler - Act 2",
    "level": [
@@ -13853,10 +16689,61 @@
    "archetype_id": 1,
    "est_max_health": 1983495,
    "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_54766",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / reference (kit) / guess (cadence); Kit: the Spell4 rows whose developer text names the creature (derived); cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Spastic Sinew",
+       "spell4_id": 61207,
+       "first_ms": 4000,
+       "every_ms": 12000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph) / reference (the pack's kit: https://github.com/olbat/ws-strategies/tree/master/ga/trashs_1.md) / guess (cadence: no published timer); Spell4 61207, its description names Volatile Phageborn Mauler (\"[GA] Trash - ...\")",
+       "provenance": "guess"
+      },
+      {
+       "name": "Expel",
+       "spell4_id": 62929,
+       "first_ms": 7000,
+       "every_ms": 17000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph) / reference (the pack's kit: https://github.com/olbat/ws-strategies/tree/master/ga/trashs_1.md) / guess (cadence: no published timer); Spell4 62929, its description names Volatile Phageborn Mauler (\"[GA] Trash - ...\")",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 54771,
+   "creature_id": {
+    "normal": 54771
+   },
    "name": "Elder Phageborn Vilecaster",
    "internal": "[GA] Trash - Large Ravager - Act 2",
    "level": [
@@ -13870,10 +16757,61 @@
    "archetype_id": 14,
    "est_max_health": 2007907,
    "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_54771",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / reference (kit) / guess (cadence); Kit: the Spell4 rows whose developer text names the creature (derived); cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Bile Expulsion",
+       "spell4_id": 61210,
+       "first_ms": 4000,
+       "every_ms": 12000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph) / reference (the pack's kit: https://github.com/olbat/ws-strategies/tree/master/ga/trashs_1.md) / guess (cadence: no published timer); Spell4 61210, its description names Elder Phageborn Vilecaster (\"[GA] Trash - ...\")",
+       "provenance": "guess"
+      },
+      {
+       "name": "Putrefy",
+       "spell4_id": 61226,
+       "first_ms": 7000,
+       "every_ms": 17000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph) / reference (the pack's kit: https://github.com/olbat/ws-strategies/tree/master/ga/trashs_1.md) / guess (cadence: no published timer); Spell4 61226, its description names Elder Phageborn Vilecaster (\"[GA] Trash - ...\")",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 54792,
+   "creature_id": {
+    "normal": 54792
+   },
    "name": "Phageborn Brute",
    "internal": "[GA] Trash - Phage Lord - Act 2",
    "level": [
@@ -13887,10 +16825,61 @@
    "archetype_id": 1,
    "est_max_health": 2136072,
    "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_54792",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / reference (kit) / guess (cadence); Kit: the Spell4 rows whose developer text names the creature (derived); cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Stomp",
+       "spell4_id": 61255,
+       "first_ms": 4000,
+       "every_ms": 12000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph) / reference (the pack's kit: https://github.com/olbat/ws-strategies/tree/master/ga/trashs_1.md) / guess (cadence: no published timer); Spell4 61255, its description names Phageborn Brute (\"[GA] Trash - ...\")",
+       "provenance": "guess"
+      },
+      {
+       "name": "Demolish",
+       "spell4_id": 61403,
+       "first_ms": 7000,
+       "every_ms": 17000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph) / reference (the pack's kit: https://github.com/olbat/ws-strategies/tree/master/ga/trashs_1.md) / guess (cadence: no published timer); Spell4 61403, its description names Phageborn Brute (\"[GA] Trash - ...\")",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 54881,
+   "creature_id": {
+    "normal": 54881
+   },
    "name": "Phageborn Crawler",
    "internal": "[GA] Trash - Asura - Act 2",
    "level": [
@@ -13904,10 +16893,61 @@
    "archetype_id": 1,
    "est_max_health": 1815661,
    "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_54881",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / reference (kit) / guess (cadence); Kit: the Spell4 rows whose developer text names the creature (derived); cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Maim",
+       "spell4_id": 61283,
+       "first_ms": 4000,
+       "every_ms": 12000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph) / reference (the pack's kit: https://github.com/olbat/ws-strategies/tree/master/ga/trashs_1.md) / guess (cadence: no published timer); Spell4 61283, its description names Phageborn Crawler (\"[GA] Trash - ...\")",
+       "provenance": "guess"
+      },
+      {
+       "name": "Infect Essence",
+       "spell4_id": 70342,
+       "first_ms": 7000,
+       "every_ms": 17000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph) / reference (the pack's kit: https://github.com/olbat/ws-strategies/tree/master/ga/trashs_1.md) / guess (cadence: no published timer); Spell4 70342, its description names Phageborn Crawler (\"[GA] Trash - ...\")",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 54957,
+   "creature_id": {
+    "normal": 54957
+   },
    "name": "Corrupted Experimental Abomination",
    "internal": "[GA] Trash - Strain Corrupted Yeti - Pack #5",
    "level": [
@@ -13921,10 +16961,61 @@
    "archetype_id": 20,
    "est_max_health": 2221514,
    "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_54957",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / reference (kit) / guess (cadence); Kit: the Spell4 rows whose developer text names the creature (derived); cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Genetic Enhancement",
+       "spell4_id": 61327,
+       "first_ms": 4000,
+       "every_ms": 12000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph) / reference (the pack's kit: https://github.com/olbat/ws-strategies/tree/master/ga/trashs_1.md) / guess (cadence: no published timer); Spell4 61327, its description names Corrupted Experimental Abomination (\"[GA] Trash - ...\")",
+       "provenance": "guess"
+      },
+      {
+       "name": "Abominable Crash",
+       "spell4_id": 61381,
+       "first_ms": 7000,
+       "every_ms": 17000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph) / reference (the pack's kit: https://github.com/olbat/ws-strategies/tree/master/ga/trashs_1.md) / guess (cadence: no published timer); Spell4 61381, its description names Corrupted Experimental Abomination (\"[GA] Trash - ...\")",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 55022,
+   "creature_id": {
+    "normal": 55022
+   },
    "name": "Phageborn Darkblade",
    "internal": "[GA] Trash - Skurge - Act 2",
    "level": [
@@ -13938,10 +17029,51 @@
    "archetype_id": 1,
    "est_max_health": 1983495,
    "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_55022",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / reference (kit) / guess (cadence); Kit: the Spell4 rows whose developer text names the creature (derived); cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Castigate",
+       "spell4_id": 61404,
+       "first_ms": 4000,
+       "every_ms": 12000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph) / reference (the pack's kit: https://github.com/olbat/ws-strategies/tree/master/ga/trashs_1.md) / guess (cadence: no published timer); Spell4 61404, its description names Phageborn Darkblade (\"[GA] Trash - ...\")",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 55036,
+   "creature_id": {
+    "normal": 55036
+   },
    "name": "Phageborn Deathspeaker",
    "internal": "[GA] Trash - Small Ravager - Act 2",
    "level": [
@@ -13955,10 +17087,61 @@
    "archetype_id": 14,
    "est_max_health": 1864485,
    "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_55036",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / reference (kit) / guess (cadence); Kit: the Spell4 rows whose developer text names the creature (derived); cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Death Spike",
+       "spell4_id": 61415,
+       "first_ms": 4000,
+       "every_ms": 12000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph) / reference (the pack's kit: https://github.com/olbat/ws-strategies/tree/master/ga/trashs_1.md) / guess (cadence: no published timer); Spell4 61415, its description names Phageborn Deathspeaker (\"[GA] Trash - ...\")",
+       "provenance": "guess"
+      },
+      {
+       "name": "Strain Synergy",
+       "spell4_id": 61417,
+       "first_ms": 7000,
+       "every_ms": 17000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph) / reference (the pack's kit: https://github.com/olbat/ws-strategies/tree/master/ga/trashs_1.md) / guess (cadence: no published timer); Spell4 61417, its description names Phageborn Deathspeaker (\"[GA] Trash - ...\")",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 55040,
+   "creature_id": {
+    "normal": 55040
+   },
    "name": "Conquering Phageborn",
    "internal": "[GA] Trash - Dawngrazers - Four Horsemen #1 -  Pack #6",
    "level": [
@@ -13972,10 +17155,61 @@
    "archetype_id": 20,
    "est_max_health": 2062835,
    "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_55040",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / reference (kit) / guess (cadence); Kit: the Spell4 rows whose developer text names the creature (derived); cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Raging Rush",
+       "spell4_id": 61467,
+       "first_ms": 4000,
+       "every_ms": 12000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph) / reference (the pack's kit: https://github.com/olbat/ws-strategies/tree/master/ga/trashs_1.md) / guess (cadence: no published timer); Spell4 61467, its description names Conquering Phageborn (\"[GA] Trash - ...\")",
+       "provenance": "guess"
+      },
+      {
+       "name": "Repulsive Recharge",
+       "spell4_id": 61471,
+       "first_ms": 7000,
+       "every_ms": 17000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph) / reference (the pack's kit: https://github.com/olbat/ws-strategies/tree/master/ga/trashs_1.md) / guess (cadence: no published timer); Spell4 61471, its description names Conquering Phageborn (\"[GA] Trash - ...\")",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 55041,
+   "creature_id": {
+    "normal": 55041
+   },
    "name": "Wartorn Phageborn",
    "internal": "[GA] Trash - Dawngrazers - Four Horsemen #2 -  Pack #6",
    "level": [
@@ -13989,10 +17223,61 @@
    "archetype_id": 20,
    "est_max_health": 2062835,
    "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_55041",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / reference (kit) / guess (cadence); Kit: the Spell4 rows whose developer text names the creature (derived); cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Raging Rush",
+       "spell4_id": 61467,
+       "first_ms": 4000,
+       "every_ms": 12000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph) / reference (the pack's kit: https://github.com/olbat/ws-strategies/tree/master/ga/trashs_1.md) / guess (cadence: no published timer); Spell4 61467, its description names Wartorn Phageborn (\"[GA] Trash - ...\")",
+       "provenance": "guess"
+      },
+      {
+       "name": "Repulsive Recharge",
+       "spell4_id": 61471,
+       "first_ms": 7000,
+       "every_ms": 17000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph) / reference (the pack's kit: https://github.com/olbat/ws-strategies/tree/master/ga/trashs_1.md) / guess (cadence: no published timer); Spell4 61471, its description names Wartorn Phageborn (\"[GA] Trash - ...\")",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 55042,
+   "creature_id": {
+    "normal": 55042
+   },
    "name": "Phageborn Plaguebearer",
    "internal": "[GA] Trash - Dawngrazers - Four Horsemen #3 -  Pack #6",
    "level": [
@@ -14006,10 +17291,61 @@
    "archetype_id": 20,
    "est_max_health": 2062835,
    "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_55042",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / reference (kit) / guess (cadence); Kit: the Spell4 rows whose developer text names the creature (derived); cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Raging Rush",
+       "spell4_id": 61467,
+       "first_ms": 4000,
+       "every_ms": 12000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph) / reference (the pack's kit: https://github.com/olbat/ws-strategies/tree/master/ga/trashs_1.md) / guess (cadence: no published timer); Spell4 61467, its description names Phageborn Plaguebearer (\"[GA] Trash - ...\")",
+       "provenance": "guess"
+      },
+      {
+       "name": "Repulsive Recharge",
+       "spell4_id": 61471,
+       "first_ms": 7000,
+       "every_ms": 17000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph) / reference (the pack's kit: https://github.com/olbat/ws-strategies/tree/master/ga/trashs_1.md) / guess (cadence: no published timer); Spell4 61471, its description names Phageborn Plaguebearer (\"[GA] Trash - ...\")",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 55043,
+   "creature_id": {
+    "normal": 55043
+   },
    "name": "Phageborn Deathdealer",
    "internal": "[GA] Trash - Dawngrazers - Four Horsemen #4 -  Pack #6",
    "level": [
@@ -14023,10 +17359,61 @@
    "archetype_id": 20,
    "est_max_health": 2062835,
    "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_55043",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / reference (kit) / guess (cadence); Kit: the Spell4 rows whose developer text names the creature (derived); cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Raging Rush",
+       "spell4_id": 61467,
+       "first_ms": 4000,
+       "every_ms": 12000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph) / reference (the pack's kit: https://github.com/olbat/ws-strategies/tree/master/ga/trashs_1.md) / guess (cadence: no published timer); Spell4 61467, its description names Phageborn Deathdealer (\"[GA] Trash - ...\")",
+       "provenance": "guess"
+      },
+      {
+       "name": "Repulsive Recharge",
+       "spell4_id": 61471,
+       "first_ms": 7000,
+       "every_ms": 17000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph) / reference (the pack's kit: https://github.com/olbat/ws-strategies/tree/master/ga/trashs_1.md) / guess (cadence: no published timer); Spell4 61471, its description names Phageborn Deathdealer (\"[GA] Trash - ...\")",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 55050,
+   "creature_id": {
+    "normal": 55050
+   },
    "name": "Phageborn Darksoul",
    "internal": "[GA] Trash - Hammer Phage Lord - Act 2",
    "level": [
@@ -14040,10 +17427,61 @@
    "archetype_id": 20,
    "est_max_health": 7814970,
    "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_55050",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / reference (kit) / guess (cadence); Kit: the Spell4 rows whose developer text names the creature (derived); cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Stomp",
+       "spell4_id": 61255,
+       "first_ms": 4000,
+       "every_ms": 12000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph) / reference (the pack's kit: https://github.com/olbat/ws-strategies/tree/master/ga/trashs_1.md) / guess (cadence: no published timer); Spell4 61255, its description names Phageborn Darksoul (\"[GA] Trash - ...\")",
+       "provenance": "guess"
+      },
+      {
+       "name": "Demolish",
+       "spell4_id": 61403,
+       "first_ms": 7000,
+       "every_ms": 17000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph) / reference (the pack's kit: https://github.com/olbat/ws-strategies/tree/master/ga/trashs_1.md) / guess (cadence: no published timer); Spell4 61403, its description names Phageborn Darksoul (\"[GA] Trash - ...\")",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 55052,
+   "creature_id": {
+    "normal": 55052
+   },
    "name": "Abhorrent Stalker",
    "internal": "[GA] Trash - Spider - Abhorrent Stalker - Act 1",
    "level": [
@@ -14057,10 +17495,61 @@
    "archetype_id": 14,
    "est_max_health": 2007907,
    "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_55052",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / reference (kit) / guess (cadence); Kit: the Spell4 rows whose developer text names the creature (derived); cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Entangle",
+       "spell4_id": 61474,
+       "first_ms": 4000,
+       "every_ms": 12000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph) / reference (the pack's kit: https://github.com/olbat/ws-strategies/tree/master/ga/trashs_1.md) / guess (cadence: no published timer); Spell4 61474, its description names Abhorrent Stalker (\"[GA] Trash - ...\")",
+       "provenance": "guess"
+      },
+      {
+       "name": "Ambush",
+       "spell4_id": 61477,
+       "first_ms": 7000,
+       "every_ms": 17000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph) / reference (the pack's kit: https://github.com/olbat/ws-strategies/tree/master/ga/trashs_1.md) / guess (cadence: no published timer); Spell4 61477, its description names Abhorrent Stalker (\"[GA] Trash - ...\")",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 55053,
+   "creature_id": {
+    "normal": 55053
+   },
    "name": "Pulsing Plague Dripper",
    "internal": "[GA] Trash - Fraz - Pulsing Plague Dripper - Act 1",
    "level": [
@@ -14074,10 +17563,51 @@
    "archetype_id": 14,
    "est_max_health": 1706721,
    "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_55053",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / reference (kit) / guess (cadence); Kit: the Spell4 rows whose developer text names the creature (derived); cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Corruption Globule",
+       "spell4_id": 61458,
+       "first_ms": 4000,
+       "every_ms": 12000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph) / reference (the pack's kit: https://github.com/olbat/ws-strategies/tree/master/ga/trashs_1.md) / guess (cadence: no published timer); Spell4 61458, its description names Pulsing Plague Dripper (\"[GA] Trash - ...\")",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 55064,
+   "creature_id": {
+    "normal": 55064
+   },
    "name": "Web Tether Unit",
    "internal": "[GA] Trash - Spider - Entangle - Web Spire - Tether Unit",
    "level": [
@@ -14091,10 +17621,40 @@
    "archetype_id": 19,
    "est_max_health": 92200,
    "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_55064",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / reference (kit) / guess (cadence); Kit: the Spell4 rows whose developer text names the creature (derived); cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": []
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 55065,
+   "creature_id": {
+    "normal": 55065
+   },
    "name": "Phageborn Colossus",
    "internal": "[GA] Trash - Strain Corrupted Mammodin - Pack #7",
    "level": [
@@ -14108,10 +17668,61 @@
    "archetype_id": 20,
    "est_max_health": 7814970,
    "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_55065",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / reference (kit) / guess (cadence); Kit: the Spell4 rows whose developer text names the creature (derived); cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Colossal Crush",
+       "spell4_id": 62561,
+       "first_ms": 4000,
+       "every_ms": 12000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph) / reference (the pack's kit: https://github.com/olbat/ws-strategies/tree/master/ga/trashs_1.md) / guess (cadence: no published timer); Spell4 62561, its description names Phageborn Colossus (\"[GA] Trash - ...\")",
+       "provenance": "guess"
+      },
+      {
+       "name": "Discharge",
+       "spell4_id": 62520,
+       "first_ms": 7000,
+       "every_ms": 17000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph) / reference (the pack's kit: https://github.com/olbat/ws-strategies/tree/master/ga/trashs_1.md) / guess (cadence: no published timer); Spell4 62520, its description names Phageborn Colossus (\"[GA] Trash - ...\")",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 56095,
+   "creature_id": {
+    "normal": 56095
+   },
    "name": "Archive Defense System",
    "internal": "[GA] Trash - Event Room 3 - Orbiting Hazard",
    "level": [
@@ -14125,10 +17736,40 @@
    "archetype_id": 14,
    "est_max_health": 1706721,
    "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_56095",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / reference (kit) / guess (cadence); Kit: the Spell4 rows whose developer text names the creature (derived); cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": []
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 56113,
+   "creature_id": {
+    "normal": 56113
+   },
    "name": "Web Spire",
    "internal": "[GA] Trash - Spider - Entangle - Web Spire - Tether Unit",
    "level": [
@@ -14142,10 +17783,40 @@
    "archetype_id": 14,
    "est_max_health": 1290798,
    "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_56113",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / reference (kit) / guess (cadence); Kit: the Spell4 rows whose developer text names the creature (derived); cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": []
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 56124,
+   "creature_id": {
+    "normal": 56124
+   },
    "name": "Volatile Cyst",
    "internal": "[GA] Trash - Pack #7 - Strain Bomb",
    "level": [
@@ -14159,10 +17830,40 @@
    "archetype_id": 17,
    "est_max_health": 267009,
    "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_56124",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / reference (kit) / guess (cadence); Kit: the Spell4 rows whose developer text names the creature (derived); cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": []
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 56169,
+   "creature_id": {
+    "normal": 56169
+   },
    "name": "Nanite Infused Defender",
    "internal": "[GA] Trash - Technophaged Protector",
    "level": [
@@ -14176,10 +17877,51 @@
    "archetype_id": 2,
    "est_max_health": 1602054,
    "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_56169",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / reference (kit) / guess (cadence); Kit: the Spell4 rows whose developer text names the creature (derived); cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Nanite Empowerment",
+       "spell4_id": 70288,
+       "first_ms": 4000,
+       "every_ms": 12000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph) / reference (the pack's kit: https://github.com/olbat/ws-strategies/tree/master/ga/trashs_1.md) / guess (cadence: no published timer); Spell4 70288, its description names Nanite Infused Defender (\"[GA] Trash - ...\")",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 56170,
+   "creature_id": {
+    "normal": 56170
+   },
    "name": "Nanite Distribution Construct",
    "internal": "[GA] Trash - Technophaged Augmentor",
    "level": [
@@ -14193,10 +17935,51 @@
    "archetype_id": 11,
    "est_max_health": 1080219,
    "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_56170",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / reference (kit) / guess (cadence); Kit: the Spell4 rows whose developer text names the creature (derived); cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Nanite Infection",
+       "spell4_id": 62654,
+       "first_ms": 4000,
+       "every_ms": 12000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph) / reference (the pack's kit: https://github.com/olbat/ws-strategies/tree/master/ga/trashs_1.md) / guess (cadence: no published timer); Spell4 62654, its description names Nanite Distribution Construct (\"[GA] Trash - ...\")",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 56473,
+   "creature_id": {
+    "normal": 56473
+   },
    "name": "Techno-Phage Pylon",
    "internal": "[GA] Trash - Main Room - Beam Source",
    "level": [
@@ -14208,7 +17991,35 @@
    "difficulty": null,
    "tier_id": 7,
    "archetype_id": 14,
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_56473",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / reference (kit) / guess (cadence); Kit: the Spell4 rows whose developer text names the creature (derived); cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": []
+    },
+    "provenance": "guess"
+   }
   }
  ],
  "trash_abilities": [
@@ -17420,5 +21231,717 @@
    "basis": "reference (https://wildstar.fandom.com/wiki/Genetic_Archives)",
    "provenance": "reference"
   }
- }
+ },
+ "level": {
+  "normal_creature_level": 50,
+  "veteran_creature_level": 50,
+  "queue_min": 50,
+  "basis": "Creature2 levels of every [GA] unit are 50 (genetic-archives.json creatures)",
+  "provenance": "derived"
+ },
+ "difficulties": {
+  "normal": {
+   "note": "the raid has one difficulty (Raid Prime 20 Man rows)"
+  },
+  "veteran": {
+   "note": "the game mode dialog offers raids as veteran only (Instances.Rules.game_mode_dialog); the same creatures and tuning"
+  }
+ },
+ "expected_completion_minutes": 150,
+ "coordinate_note": "position = [x, y, z] with y up (WorldLocation2 position0..2)",
+ "units": [
+  {
+   "id": "phagetech_augmentor",
+   "name": "Phagetech Augmentor",
+   "creature_id": {
+    "normal": 54029
+   },
+   "encounter": "phagetech_prototypes",
+   "script": {
+    "basis": "derived (spells) / reference (kit) / guess (cadence); docs/raids/genetic-archives.md \"3. Phagetech Prototypes\" (augmentor)",
+    "module": "GeneticArchives.PhagetechPrototypes.Bot",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 3825775,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 3825775,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 120.0,
+     "auto_attack": true,
+     "interrupt_armor": 1,
+     "events": false,
+     "phases": [
+      {
+       "id": "active",
+       "health_below": 100,
+       "basis": "Active while the Commander has it powered up",
+       "provenance": "reference"
+      },
+      {
+       "id": "idle",
+       "health_below": 0,
+       "basis": "Powered down",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Phagetech Borer",
+       "spell4_id": 64839,
+       "first_ms": 8000,
+       "every_ms": 18000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "phases": [
+        "active"
+       ],
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference / guess (cadence: no published timer); Spell4 64839 -> 64847 -> 64840: two 3 x 12 squares crossed",
+       "provenance": "guess"
+      },
+      {
+       "name": "Summon Repairbot",
+       "spell4_id": 59758,
+       "first_ms": 14000,
+       "every_ms": 30000,
+       "jitter_ms": 0,
+       "target": "self",
+       "phases": [
+        "active"
+       ],
+       "actions": [
+        {
+         "spawn": 54055,
+         "count": 1,
+         "radius": 6.0,
+         "tag": "adds",
+         "attack": true,
+         "faction": 1209
+        }
+       ],
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference / guess (cadence: no published timer); Spell4 59758 (summons 54055)",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
+  },
+  {
+   "id": "phagetech_protector",
+   "name": "Phagetech Protector",
+   "creature_id": {
+    "normal": 54031
+   },
+   "encounter": "phagetech_prototypes",
+   "script": {
+    "basis": "derived (spells) / reference (kit) / guess (cadence); docs/raids/genetic-archives.md \"3. Phagetech Prototypes\" (protector)",
+    "module": "GeneticArchives.PhagetechPrototypes.Bot",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 3825775,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 3825775,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 120.0,
+     "auto_attack": true,
+     "interrupt_armor": 1,
+     "events": false,
+     "phases": [
+      {
+       "id": "active",
+       "health_below": 100,
+       "basis": "Active while the Commander has it powered up",
+       "provenance": "reference"
+      },
+      {
+       "id": "idle",
+       "health_below": 0,
+       "basis": "Powered down",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Pulse-A-Tron",
+       "spell4_id": 59719,
+       "first_ms": 10000,
+       "every_ms": 25000,
+       "jitter_ms": 0,
+       "target": "self",
+       "phases": [
+        "active"
+       ],
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference / guess (cadence: no published timer); Spell4 59719 -> 59723 knockback -> 59706 waves",
+       "provenance": "guess"
+      },
+      {
+       "name": "Defensive Translocation",
+       "spell4_id": 64842,
+       "first_ms": 30000,
+       "every_ms": 40000,
+       "jitter_ms": 0,
+       "target": "self",
+       "phases": [
+        "active"
+       ],
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference / guess (cadence: no published timer); Spell4 64842 (swap with the Augmentor; the swap itself is not modelled)",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
+  },
+  {
+   "id": "phagetech_fabricator",
+   "name": "Phagetech Fabricator",
+   "creature_id": {
+    "normal": 54030
+   },
+   "encounter": "phagetech_prototypes",
+   "script": {
+    "basis": "derived (spells) / reference (kit) / guess (cadence); docs/raids/genetic-archives.md \"3. Phagetech Prototypes\" (fabricator)",
+    "module": "GeneticArchives.PhagetechPrototypes.Bot",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 3825775,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 3825775,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 120.0,
+     "auto_attack": true,
+     "interrupt_armor": 1,
+     "events": false,
+     "phases": [
+      {
+       "id": "active",
+       "health_below": 100,
+       "basis": "Active while the Commander has it powered up",
+       "provenance": "reference"
+      },
+      {
+       "id": "idle",
+       "health_below": 0,
+       "basis": "Powered down",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Summon Destructobot",
+       "spell4_id": 59757,
+       "first_ms": 8000,
+       "every_ms": 30000,
+       "jitter_ms": 0,
+       "target": "self",
+       "phases": [
+        "active"
+       ],
+       "actions": [
+        {
+         "spawn": 54056,
+         "count": 1,
+         "radius": 10.0,
+         "tag": "adds",
+         "faction": 1209
+        }
+       ],
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference / guess (cadence: no published timer); Spell4 59757; the Destructo Construct X (54056) casts Self-Destruct 59709 (12 s, r25)",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
+  },
+  {
+   "id": "golgox",
+   "name": "Golgox the Lifecrusher",
+   "creature_id": {
+    "normal": 52970
+   },
+   "encounter": "phageborn_convergence",
+   "script": {
+    "basis": "derived (spells, role tags) / reference (kit) / guess (cadence); docs/raids/genetic-archives.md \"5. Phageborn Convergence\" (Tank); health: the wiki's 10,000,000 each (reference) x 0.45 (designed)",
+    "module": "GeneticArchives.ConvergenceMember",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 4500000,
+       "damage_scale": 0.05
+      },
+      "veteran": {
+       "health": 4500000,
+       "damage_scale": 0.05
+      }
+     },
+     "leash_range": 150.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase; the midphases come from the god unit",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Scatter",
+       "spell4_id": 56634,
+       "first_ms": 9000,
+       "every_ms": 20000,
+       "jitter_ms": 0,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference / guess (cadence: no published timer); Spell4 56634 cone 2.5-25 180 deg, knockback",
+       "provenance": "guess"
+      },
+      {
+       "name": "Demolish",
+       "spell4_id": 56877,
+       "first_ms": 14000,
+       "every_ms": 22000,
+       "jitter_ms": 0,
+       "target": "random_other",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference / guess (cadence: no published timer); Spell4 56877 -> 76817 DistributedDamage r7.5",
+       "provenance": "guess"
+      }
+     ],
+     "on_aggro": [
+      {
+       "cast": 56602,
+       "target": "self"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
+  },
+  {
+   "id": "vratorg",
+   "name": "Fleshmonger Vratorg",
+   "creature_id": {
+    "normal": 52964
+   },
+   "encounter": "phageborn_convergence",
+   "script": {
+    "basis": "derived (spells, role tags) / reference (kit) / guess (cadence); docs/raids/genetic-archives.md \"5. Phageborn Convergence\" (DPS); health: the wiki's 10,000,000 each (reference) x 0.45 (designed)",
+    "module": "GeneticArchives.ConvergenceMember",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 4500000,
+       "damage_scale": 0.05
+      },
+      "veteran": {
+       "health": 4500000,
+       "damage_scale": 0.05
+      }
+     },
+     "leash_range": 150.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase; the midphases come from the god unit",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Strain Rage",
+       "spell4_id": 57743,
+       "first_ms": 8000,
+       "every_ms": 18000,
+       "jitter_ms": 0,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference / guess (cadence: no published timer); Spell4 57743 five 7 x 70 rects",
+       "provenance": "guess"
+      },
+      {
+       "name": "Mighty Leap",
+       "spell4_id": 57862,
+       "first_ms": 15000,
+       "every_ms": 25000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference / guess (cadence: no published timer); Spell4 57862 circle r12, knockdown",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
+  },
+  {
+   "id": "terax",
+   "name": "Terax Blightweaver",
+   "creature_id": {
+    "normal": 52968
+   },
+   "encounter": "phageborn_convergence",
+   "script": {
+    "basis": "derived (spells, role tags) / reference (kit) / guess (cadence); docs/raids/genetic-archives.md \"5. Phageborn Convergence\" (Healer); health: the wiki's 10,000,000 each (reference) x 0.45 (designed)",
+    "module": "GeneticArchives.ConvergenceMember",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 4500000,
+       "damage_scale": 0.05
+      },
+      "veteran": {
+       "health": 4500000,
+       "damage_scale": 0.05
+      }
+     },
+     "leash_range": 150.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase; the midphases come from the god unit",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Strain Infection",
+       "spell4_id": 57623,
+       "first_ms": 6000,
+       "every_ms": 20000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference / guess (cadence: no published timer); Spell4 57623 -> 57630 circle r5, 30 s",
+       "provenance": "guess"
+      },
+      {
+       "name": "Stitching Strain",
+       "spell4_id": 57410,
+       "first_ms": 12000,
+       "every_ms": 30000,
+       "jitter_ms": 0,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (4 interrupt armor; heals every boss) / guess (cadence: no published timer); Spell4 57410 (cast 4 s)",
+       "provenance": "guess"
+      }
+     ],
+     "interrupt_armor": 4,
+     "on_aggro": [
+      {
+       "cast": 57210,
+       "target": "self"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
+  },
+  {
+   "id": "noxmind",
+   "name": "Noxmind the Insidious",
+   "creature_id": {
+    "normal": 52971
+   },
+   "encounter": "phageborn_convergence",
+   "script": {
+    "basis": "derived (spells, role tags) / reference (kit) / guess (cadence); docs/raids/genetic-archives.md \"5. Phageborn Convergence\" (Leader); health: the wiki's 10,000,000 each (reference) x 0.45 (designed)",
+    "module": "GeneticArchives.ConvergenceMember",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 4500000,
+       "damage_scale": 0.05
+      },
+      "veteran": {
+       "health": 4500000,
+       "damage_scale": 0.05
+      }
+     },
+     "leash_range": 150.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase; the midphases come from the god unit",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Essence Rot",
+       "spell4_id": 58423,
+       "first_ms": 10000,
+       "every_ms": 24000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference / guess (cadence: no published timer); Spell4 58423 -> three cones 15-20 55 deg",
+       "provenance": "guess"
+      },
+      {
+       "name": "Piercing Vision",
+       "spell4_id": 60399,
+       "first_ms": 20000,
+       "every_ms": 35000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference / guess (cadence: no published timer); Spell4 60399 cone r30 30 deg",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
+  },
+  {
+   "id": "ersoth",
+   "name": "Ersoth Curseform",
+   "creature_id": {
+    "normal": 52963
+   },
+   "encounter": "phageborn_convergence",
+   "script": {
+    "basis": "derived (spells, role tags) / reference (kit) / guess (cadence); docs/raids/genetic-archives.md \"5. Phageborn Convergence\" (Controller); health: the wiki's 10,000,000 each (reference) x 0.45 (designed)",
+    "module": "GeneticArchives.ConvergenceMember",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 4500000,
+       "damage_scale": 0.05
+      },
+      "veteran": {
+       "health": 4500000,
+       "damage_scale": 0.05
+      }
+     },
+     "leash_range": 150.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase; the midphases come from the god unit",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Foul Scourge",
+       "spell4_id": 56983,
+       "first_ms": 6000,
+       "every_ms": 16000,
+       "jitter_ms": 0,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference / guess (cadence: no published timer); Spell4 56983 -> 57000-57004 circles r5, Blind",
+       "provenance": "guess"
+      },
+      {
+       "name": "Fester Bomb",
+       "spell4_id": 56962,
+       "first_ms": 10000,
+       "every_ms": 25000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference / guess (cadence: no published timer); Spell4 56962 tether, then 56963 Burst r10",
+       "provenance": "guess"
+      },
+      {
+       "name": "Defilement",
+       "spell4_id": 57152,
+       "first_ms": 14000,
+       "every_ms": 20000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference / guess (cadence: no published timer); Spell4 57152 circle r3, 15 s",
+       "provenance": "guess"
+      }
+     ],
+     "on_aggro": [
+      {
+       "cast": 56893,
+       "target": "self"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
+  },
+  {
+   "id": "room_56125",
+   "name": "Corrupted Beast",
+   "creature_id": {
+    "normal": 56125
+   },
+   "encounter": null,
+   "script": {
+    "basis": "derived (spells) / reference (kit) / guess (cadence); Kit: the Spell4 rows whose developer text names the creature (derived); cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Bestial Scourge",
+       "spell4_id": 62627,
+       "first_ms": 4000,
+       "every_ms": 12000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph) / reference (the pack's kit: https://github.com/olbat/ws-strategies/tree/master/ga/trashs_1.md) / guess (cadence: no published timer); Spell4 62627, its description names Corrupted Beast (\"[GA] Trash - ...\")",
+       "provenance": "guess"
+      },
+      {
+       "name": "Aberrant Bite",
+       "spell4_id": 62635,
+       "first_ms": 7000,
+       "every_ms": 17000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph) / reference (the pack's kit: https://github.com/olbat/ws-strategies/tree/master/ga/trashs_1.md) / guess (cadence: no published timer); Spell4 62635, its description names Corrupted Beast (\"[GA] Trash - ...\")",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
+  },
+  {
+   "id": "room_56185",
+   "name": "Ultimate Symbiote",
+   "creature_id": {
+    "normal": 56185
+   },
+   "encounter": null,
+   "script": {
+    "basis": "derived (spells) / reference (kit) / guess (cadence); Kit: the Spell4 rows whose developer text names the creature (derived); cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Reverberating Shockwave",
+       "spell4_id": 62682,
+       "first_ms": 4000,
+       "every_ms": 12000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph) / reference (the pack's kit: https://github.com/olbat/ws-strategies/tree/master/ga/trashs_1.md) / guess (cadence: no published timer); Spell4 62682, its description names Ultimate Symbiote (\"[GA] Trash - ...\")",
+       "provenance": "guess"
+      },
+      {
+       "name": "Symbiotic Shockwave",
+       "spell4_id": 62706,
+       "first_ms": 7000,
+       "every_ms": 17000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph) / reference (the pack's kit: https://github.com/olbat/ws-strategies/tree/master/ga/trashs_1.md) / guess (cadence: no published timer); Spell4 62706, its description names Ultimate Symbiote (\"[GA] Trash - ...\")",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
+  },
+  {
+   "id": "room_56225",
+   "name": "Techno-Phage Nanite Cloud",
+   "creature_id": {
+    "normal": 56225
+   },
+   "encounter": null,
+   "script": {
+    "basis": "derived (spells) / reference (kit) / guess (cadence); Kit: the Spell4 rows whose developer text names the creature (derived); cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Nanite Expulsion",
+       "spell4_id": 62719,
+       "first_ms": 4000,
+       "every_ms": 12000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph) / reference (the pack's kit: https://github.com/olbat/ws-strategies/tree/master/ga/trashs_1.md) / guess (cadence: no published timer); Spell4 62719, its description names Techno-Phage Nanite Cloud (\"[GA] Trash - ...\")",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
+  }
+ ]
 }

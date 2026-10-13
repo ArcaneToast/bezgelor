@@ -28,9 +28,17 @@ defmodule BezgelorWorld.EncounterSim.Raid do
   @spec composition(pos_integer()) :: [%{role: :tank | :healer | :dps, class: pos_integer()}]
   def composition(5), do: BezgelorWorld.EncounterSim.default_group()
 
-  def composition(n) when is_integer(n) and n > 0 do
-    tanks = if n >= 15, do: 2, else: 1
-    healers = if n < 4, do: 0, else: max(1, round(n / 8))
+  def composition(n) when is_integer(n) and n > 0, do: composition(n, %{})
+
+  @doc """
+  `composition/1` with the counts of `tanks` and `healers` given (`opts`): a
+  raid's guides ask for more healers than a world boss (the Genetic Archives:
+  2 tanks, 4-5 healers; reference, docs/raids/genetic-archives.md).
+  """
+  def composition(n, opts) when is_integer(n) and n > 0 do
+    opts = Map.new(opts)
+    tanks = Map.get(opts, :tanks) || if(n >= 15, do: 2, else: 1)
+    healers = Map.get(opts, :healers) || if(n < 4, do: 0, else: max(1, round(n / 8)))
     dps = max(n - tanks - healers, 0)
 
     cycle(:tank, @tank_classes, min(tanks, n)) ++

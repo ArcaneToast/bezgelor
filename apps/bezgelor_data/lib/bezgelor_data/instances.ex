@@ -196,7 +196,9 @@ defmodule BezgelorData.Instances do
 
   @doc """
   The encounters' boss Creature2 ids (both difficulties) to their encounter id:
-  killing one defeats the encounter (lockouts, saved progress).
+  killing one defeats the encounter (lockouts, saved progress). An encounter of
+  several units (a raid council, the Phagetech Prototypes) may name them in
+  `defeated_by` (Creature2 ids; its script kills them together at the end).
   """
   @spec encounter_creatures(instance() | nil) :: %{non_neg_integer() => String.t()}
   def encounter_creatures(nil), do: %{}
@@ -204,7 +206,7 @@ defmodule BezgelorData.Instances do
   def encounter_creatures(instance) do
     for e <- instance["encounters"] || [],
         id = e["id"] || e["name"],
-        creature_id <- creature_ids(e["creature_id"]),
+        creature_id <- creature_ids(e["creature_id"]) ++ Enum.filter(List.wrap(e["defeated_by"]), &is_integer/1),
         into: %{},
         do: {creature_id, id}
   end
