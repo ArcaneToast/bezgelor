@@ -21,7 +21,7 @@ Data records: **reference 488, derived 10447, guess 4453** (15388 records).
 
 | Game area | reference | derived | guess | chosen in code (guess / all) |
 |---|---:|---:|---:|---:|
-| Instances and bosses | 476 | 10146 | 4060 | 30 / 179 |
+| Instances and bosses | 476 | 10146 | 4060 | 31 / 181 |
 | Open world and spawns | 7 | 125 | 29 | 2 / 52 |
 | Quests, paths and progression | 0 | 107 | 235 | 10 / 108 |
 | New player experience | 0 | 43 | 94 | 5 / 23 |
@@ -32,7 +32,7 @@ Data records: **reference 488, derived 10447, guess 4453** (15388 records).
 | Combat and classes | 0 | 0 | 0 | 17 / 120 |
 | Social | 0 | 0 | 0 | 12 / 93 |
 | Server and tooling | 0 | 0 | 0 | 136 / 335 |
-| **All** | 488 | 10447 | 4453 | 267 / 1229 |
+| **All** | 488 | 10447 | 4453 | 268 / 1231 |
 
 ## Instances and bosses
 
@@ -4196,7 +4196,7 @@ Guesses (66 of 607 records; reference 66, derived 475, guess 66):
 
 ### Chosen in code
 
-179 entries in the designed-values register: 30 guess or to tune, 123 designed with a stated basis, 13 deviations from NexusForever, 13 taken from the client.
+181 entries in the designed-values register: 31 guess or to tune, 124 designed with a stated basis, 13 deviations from NexusForever, 13 taken from the client.
 
 **Combat Training Room (#103)**: 9 entries, 1 guess or to tune.
 
@@ -4243,11 +4243,12 @@ Guesses (66 of 607 records; reference 66, derived 475, guess 66):
 
 * Medals by points, like the other dungeons (`medal: "points"`): thresholds bronze 4250, silver 6750, gold 8350. (designed (to tune with the client's medal window))
 
-**Zone scripting (F3) and encounters**: 32 entries, 3 guess or to tune.
+**Zone scripting (F3) and encounters**: 34 entries, 4 guess or to tune.
 
 * Encounter targets random_player, nearest and farthest search live players within 40 units of the boss (designed, to tune per encounter)
 * A wiped world boss despawns and reforms after the same countdown, at full health (guess)
 * Kraggar's thresholds (75/50/25%), its phase openers (Tectonic Fracture) and ability cadences (guess)
+* Power Surge (Datascape System Daemons) keeps a 5 s safety window: if its cast has neither completed nor been interrupted by then (it never started), the inte... (guess)
 
 ## Open world and spawns
 
@@ -5048,7 +5049,7 @@ Guesses (2 of 3 records; reference 1, derived 0, guess 2):
 * Minibosses' health = their retail/formula x 0.45; cadences 6-30 s (guess)
 * System Daemons start 66.7 m apart on the pillar line (N1 (133.2, -225.9, -207.7) and S1 (133.2, -225.9, -141.0), RaidCore); the other pillars of a set stand ... (guess)
 * Disconnect: first 41 s, then 60 s (85 s after an enhancement phase); the tank goes to the lower generator room (87, -336, 211); add waves at 15 s and 50 s; b... (guess)
-* Power Surge: interruptible during its 3 s cast only, each Daemon every 40 s (first 20 s and 30 s); completed (the 3.4 s timer after the cast starts runs out;... (guess)
+* Power Surge: interruptible during its 3 s cast only, each Daemon every 40 s (first 20 s and 30 s); completed (the cast ran to its last phase, (guess)
 * Enhancement sequences at 70 % and 30 %: 1,500,000-health pillars (3 then 4 a side), +1 stack of 4 % damage every 5 s (max 20), a pillar's Meltdown removes 5,... (guess)
 * Maelstrom Authority: six platforms 100 m apart along +x from the anchor; Shatter at 3 s and every 75 s; whoever is within 75 m of the old platform is moved t... (guess)
 * Limbo Infomatrix: three Keepers of Sands on a 25 m ring; Exhaust at 30 s then 60 s with Desiccate (interrupt or the raid dies); a wave of two antlions every ... (guess)

@@ -910,7 +910,7 @@ Every type's used columns have an entry in the registry (with the data's statist
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape/maelstrom_authority.ex:37` | event objective id in a content script `@meter_objective 1619` | 1619 | #242 |
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape/maelstrom_authority.ex:217` | event objective id in a content script `{:signal, :map, :challenge_failed, %{objective: 2504, why: ""}},` | 2504 | #242 |
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape/system_daemons.ex:64` | event objective id in a content script `@firewall_objective 1465` | 1465 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape/system_daemons.ex:564` | event objective id in a content script `do: [{:signal, :map, :challenge_failed, %{objective: 2503, why: "" <> why}}],` | 2503 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape/system_daemons.ex:576` | event objective id in a content script `do: [{:signal, :map, :challenge_failed, %{objective: 2503, why: "" <> why}}],` | 2503 | #242 |
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape/volatility_lattice.ex:37` | event objective id in a content script `@power_objective 1817` | 1817 | #242 |
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape/volatility_lattice.ex:189` | event objective id in a content script `{[{:despawn, {:spawned, tag}}, {:signal, :map, :challenge_failed, %{objective: 2522, why: ""}}] ++ fallen,` | 2522 | #242 |
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/evil_from_the_ether.ex:23` | event objective id in a content script `@dont_get_hit 4942` | 4942 | #242 |
