@@ -5256,6 +5256,39 @@ one); what is below is what we chose.
 - `Pollen Cloud: two clouds (a burst of two, 3 s apart), 5 m for 30 s, Allergic Reaction refreshed every 25 s` — the spell's circle, duration and debuff; the count is ours — `world-bosses.json`, `Scripts.Dreamspore` — guess
 - `Psychotropic Spores: the vegetable arrives 5 s after the cast, is fixated on the victim for 30 s, dashes at 6 s, swings Carrot Crush at 12 s, which hurts the victim and anyone within 6 m for 5.0 x assault power after its 9.1 s cast` — the telegraph shape of Carrot Crush is unknown to the server (#276) — `Scripts.Dreamspore` — guess
 
+## World bosses: Level 2 (Gargantua, Grendelus, King Honeygrave, Mechathorn; Doomthorn retired)
+
+`BezgelorWorld.Scripts.Gargantua`, `.Grendelus`, `.KingHoneygrave`, `.Mechathorn` and the four script blocks of
+`world-bosses.json` (written by `tools/research/wb_scripts.py`, the same generator as the first four); research doc
+`docs/research/2026-10-13-world-bosses-level-2b.md`. The spells, cast times, telegraphs, coefficients and creatures are
+derived from the client's tables; **cadences and thresholds are guesses** (no guide, post or video description gives
+one); the Jabbithole kit lists (Drop 5, before the final tables) and the Gaiscioch strategy lines are the reference.
+
+- `Damage scale 0.4 for all four, health untouched (16,781,287; King Honeygrave 14,264,586)` — the same creature class as Kraggar (Raid Prime, tier 6, level 50), tuned to 0.4 for about 20 players by the simulator; the official 2015 post says bosses are balanced for 20; these four are not simulated (#278) — `world-bosses.json` (`<slug>.script.encounter.tuning`) — guess, to tune in the client
+- `Their adds hit at 0.4 too (the bomb, probes, swarms, SubUnits, generators)` — so that an add is tuned like the boss's own attack — `Scripts.*:@add_scale` — guess
+- `Leash 100 for all four` — as Kraggar's — `world-bosses.json` — guess
+- `Every ability's first cast and repeat (Gargantua: Neutralize 12/20 s, Upheaval 25/35, Forlorn Rage 30/45, Languid Spores 20/50, Contaminated Containment 45/120; Grendelus: Infuse Ground 8/22, Augmentation Bomb 20/45, Summon Probe 30/60, Empower Tower 50/90; King Honeygrave: Stinger Flurry 10/22, Honey Blast 18/40, Stir the Swarm 25/30, Wandering Swarms 35/60, Encircling Swarm 60/75; Mechathorn: Seismic Disturbance 20/50, Asteroid Smash 14/28, Deploy Field Generator 24/45, Reverse Polarity 40/100, Emergency Beacon 55/90)` — none is published — `world-bosses.json` — guess
+- `One health phase and no enrage for all four` — none is documented — `world-bosses.json` — guess
+- `Public event areas are 150 m circles round the boss's WorldLocation2, and the arrival wait (countdown 5039, 5028, 5006; Mechathorn's plates 2654) may fail` — the client tables give no area — `public_event_definitions.json` (852, 593, 372, 586) — guess
+- `A signal that names no boss goes to the world's default boss: Kraggar (Eastern, with Metal Maw Prime and Grendelus), Dreamspore (Western, with Metal Maw and King Honeygrave), Scorchwing (Blighthaven's, with Gargantua)` — keeps the earlier behaviour (the first by slug) now that a world holds three; `world_boss.default_in_world` in the data — `Scripts.WorldBoss.mine?/2`, `Script.EncounterSpec.world_boss/3` — designed
+- `Gargantua's bubble: a Containment Vein 30 m from him toward a player, a 23 m circle round it for 30 s, 1.0 x support power (magic) every 2 s and Lethargic on whoever stands in it` — the spells give the 30 s cast, the 23 m circle, the 2 s tick and the 30 m distance (posAoe 30); toward a player is ours — `Scripts.Gargantua` — derived values, designed place
+- `The Vein casts Euthanize (27 s); if it lives when the cast ends everyone within 23 m is killed` — the table's Euthanize has a signal and a despawn and no damage; "kill the centre of his bubble" (Gaiscioch) needs a cost for not doing it — `Scripts.Gargantua` — guess
+- `Lethargic (no duration in the tables, removed in retail by a dash) wears off 10 s after a player last stood in the bubble` — the server has no dash — `Scripts.Gargantua:@lethargic_ms` — guess
+- `Languid Spores: the 10 x 45 m line burns for 30 s from the end of its 3 s cast, 1.0 x support power every second` — the spell's duration, shape and Damage tick — `Scripts.Gargantua` — derived values, designed delivery
+- `Isolation: the Isolation Barrier unit stands where the victim was 2 s after the cast, for 7.1 s` — the tracking circle's 2 s and the aura's 7.1 s — `Scripts.Gargantua` — derived
+- `Grendelus: Infuse Ground pools last the spell's 180 s, tick 1.0 x assault power a second, at most six at a time (the seventh takes the oldest down)` — the cap is ours — `Scripts.Grendelus:@max_pools` — derived values, designed cap
+- `Augmentation Bomb: set down where the player stood after the 1.55 s cast; unstopped, it explodes after the 15 s cast, 4.0 x assault power physical within 30 m; killing it stops it` — the explosion row has no telegraph; "interrupt his bomb immediately" (Gaiscioch) read as stopping it — `Scripts.Grendelus` — guess
+- `Four Grendelus Probes for 30 s, each lasering a different player with Scorching Beam` — the spell's four summons, duration and channel — `Scripts.Grendelus` — derived, designed targeting
+- `The Empowered Eldan Tower stands 25 m from Grendelus toward a random player; Energy Overload: 5 s of warning, 40 s of the circle and nine arcs, 1.0 x assault power tech a second` — the spell's shapes and times; the tower's place is ours (no capture of Exo-Site N22) — `Scripts.Grendelus` — derived values, guess place
+- `King Honeygrave's heal phases at 75, 50 and 25% of his health: invulnerable, three Buzzbing Hives (39458) round him, each mends 0.25% of his health every 2 s, the phase ends with the last hive or after 60 s` — "he goes invulnerable to heal; kill the healing hives" (Gaiscioch); the thresholds, the count, the rate and the 60 s (Blinding Swarm's duration) are ours — `Scripts.KingHoneygrave` — guess
+- `Stir the Swarm: three raid-wide pulses of Sting of the Swarm, 3 s apart, 1.0 x support power (magic)` — the Proxy row ticks every 3 s without an end — `Scripts.KingHoneygrave` — derived value, guess count
+- `Wandering Swarms: one every 2 s for the 10 s channel, near a random player, 15 s each` — the spell's pulse, channel and summon duration — `Scripts.KingHoneygrave` — derived
+- `Mechathorn's pressure plates: six plates on a 25 m ring round the anchor, 2.5 m to count as standing on one; with a player on each the arrival wait is over at once` — objective 2654 (type 5, count 6, "stand on all 6 pressure plates to bypass") and 5015 ("wait for the defense system to reactivate") make them a way to skip the wait; no capture of Farside survives — `world_boss.plates` in `world-bosses.json`, `Scripts.WorldBoss` — guess
+- `Field Generators make Compression Fields and Inversion Fields in turn, 15 m for 30 s from 2 s after the cast; the aura is applied when a player enters and removed when he leaves` — the spells' radius, durations and 2 s NpcExecutionDelay; the auras last 30 s in the tables, longer than a player stays; which generator makes which is ours — `Scripts.Mechathorn` — derived values, designed delivery
+- `Emergency Beacon: four Protocol SubUnits after the 16 s cast, each casts Explosion on itself 5 s later and is gone 3.3 s after` — the spells give the cast, the summon and Explosion's 3 s; the fuse is ours — `Scripts.Mechathorn` — guess
+- `Singularity follows Reverse Polarity 5.5 s after it starts` — Reverse Polarity's cast is 5 s — `Scripts.Mechathorn` — guess gap
+- `Doomthorn the Ancient is not a fight: the corpse (Creature2 45570) stands at the captured position and nothing else` — retired by the Reloaded patch; the final client holds the corpse only, no event 591 — creature spawn data — reference, derived
+
 ## Genetic Archives (raid, Levels 1-3)
 
 Data and scripts: `genetic-archives.json` (written by

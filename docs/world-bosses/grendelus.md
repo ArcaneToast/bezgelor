@@ -66,6 +66,29 @@ Spell4 rows whose internal description names this boss. Telegraph params follow 
 - Spawn the boss at the boss location above and the Data Cache at its location. Open tagging and reward bags for all participants (https://wildstar.fandom.com/wiki/Patch_10/21/2015).
 - Ability cadences aren't published. Start with the cast times above and **guess** cooldowns of 15-30s for single-target abilities and 45-60s for raid-wide ones.
 
+## Level 2 (2026-10-13)
+
+`BezgelorWorld.Scripts.Grendelus` (an encounter module, `script.module` in `world-bosses.json`) on the
+generic encounter runner, the `WorldBoss` map script for the lifecycle, and `Scripts.BossKit` for the
+timed ground zones the modules share. Full account, sources and the client test checklist:
+`docs/research/2026-10-13-world-bosses-level-2b.md`. Era: the target is the final live game (the
+Reloaded build of 2015-09-29 and later); older facts are marked with their era.
+
+**Level 1.** He spawns at his anchor (WorldLocation2 45780, the Grove of the Guardian) when public event 593 starts (summon, natural respawn 24 to 48 hours); the countdown is objective 5028, the kill objective 2662. Level 50, health 16,781,287 (formula); before the Reloaded patch he was level 11 with 1,371,100 health (Jabbithole, Drop 5, archived: older era). The kill ends the event with rewards for everyone; loot is generic. Real abilities, no phases or enrage (none is documented).
+
+Reference: "some of his mechanics ... drop AoEs in large areas" (Dulfy, 2014-07-24); "interrupt his bomb immediately" (Gaiscioch); Jabbithole's page (Drop 5, archived): Infuse Ground, Energy Boulder, Swipe, Pound (the final tables drop the boulder).
+
+| Mechanic | Spell4 | How | Label |
+|---|---|---|---|
+| Infuse Ground | 63215 -> 63220 | a 4 m circle under the tank that stays infused for the spell's 180 s, 1.0 x assault power a second (a zone and an Infused Ground unit, 57144); at most six pools stand | derived values; the cap is designed |
+| Augmentation Bomb | 63364 -> 63450, 63431 | a bomb (57006, 720,000 health) where a player stood; its Augmentation Explosion is a 15 s cast; unstopped it explodes (4.0 x assault power physical within 30 m); killed first it is stopped | derived spells; the explosion and "interrupt = stop it" are guesses |
+| Summon Probe | 63484, 63478 | four Grendelus Probes (56993) for 30 s, each lasering a different player with Scorching Beam (channel 30 s, 3 m) | derived |
+| Empower Tower | 63556 -> 66514, 63464 | the Empowered Eldan Tower (57042) casts Energy Overload: 5 s of warning, then 40 s of a 20 m circle and nine arcs (rings at 22.5, 34 and 45.5 m, 120 degrees apart), 1.0 x assault power tech a second (a zone) | derived shapes and times; the tower's place is a guess |
+| Cadences | | Infuse Ground 22 s, Augmentation Bomb 45 s, Summon Probe 60 s, Empower Tower 90 s | guess |
+| Damage scale 0.4, leash 100 | | Kraggar's, not simulated (#278) | guess |
+
+Leftovers: #290. Not built: the launch kit's Energy Boulder, a defuse by interrupting the bomb's cast (the bomb's cast has no script of its own), a warning before instant casts (#273), the Data Cache summon (#181).
+
 ## Open questions
 
 - Ability cooldowns and phase thresholds.

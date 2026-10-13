@@ -75,6 +75,32 @@ Spell4 rows whose internal description names this boss. Telegraph params follow 
 - Spawn the boss at the boss location above and the Data Cache at its location. Open tagging and reward bags for all participants (https://wildstar.fandom.com/wiki/Patch_10/21/2015).
 - Ability cadences aren't published. Start with the cast times above and **guess** cooldowns of 15-30s for single-target abilities and 45-60s for raid-wide ones.
 
+## Level 2 (2026-10-13)
+
+`BezgelorWorld.Scripts.Gargantua` (an encounter module, `script.module` in `world-bosses.json`) on the
+generic encounter runner, the `WorldBoss` map script for the lifecycle, and `Scripts.BossKit` for the
+timed ground zones the modules share. Full account, sources and the client test checklist:
+`docs/research/2026-10-13-world-bosses-level-2b.md`. Era: the target is the final live game (the
+Reloaded build of 2015-09-29 and later); older facts are marked with their era.
+
+**Level 1.** He spawns at his anchor (WorldLocation2 43960, the Promenade of Ruin) when public event 852 starts (summon, natural respawn 24 to 48 hours); the countdown is objective 5039, the kill objective 5040. Level 50, health 16,781,287 (formula); Jabbithole's Drop 5 page (archived, an older tuning) reads level 50 and 9,659,957. The kill ends the event with rewards for everyone; loot is generic. Real abilities, no phases or enrage (none is documented).
+
+Reference: "kill the centre of his bubble and dodge his slow effect" (the Gaiscioch world boss thread); the Reloaded patch (2015-09-29) "Lethargic debuff now functions properly"; Jabbithole's page (Drop 5, archived) lists a different, older kit (Tainted Soul, Waves of Corruption, Corporal Punishment, Swipe, Pound, Putrid Pugilance, Noxious Breath) that the final tables replaced.
+
+| Mechanic | Spell4 | How | Label |
+|---|---|---|---|
+| Neutralize | 82967 -> 82929 | a 270 degree, 6 m cone round him (cast 1.75 s), magic damage, and Lethargic (a snare and less damage dealt); the pipeline's | derived |
+| Upheaval | 82950 | a 6 m circle and four rings (13-17, 23-27, 33-37, 43-47 m) out from him (cast 2.5 s); the pipeline's; the jump that avoids them is #274 | derived |
+| Forlorn Rage / Isolation | 82939 -> 82940 -> 82941, 82944 | a 6 m circle follows a player for 2 s, an Isolation Barrier (71981) stands there for 7.1 s, then a knockdown | derived; the barrier unit is designed delivery |
+| Languid Spores | 82980 -> 82917 | a 10 m wide, 45 m long line of spores (cast 3.0 s) that burns for 30 s: magic damage every second (a zone) | derived values, designed delivery |
+| Contaminated Containment | 82916 -> 82938 | a 30 s cast; a Containment Vein (71976, 450,014 health) and a Barrier (71978) come out 30 m away toward a player; the bubble is 23 m for 30 s, magic damage every 2 s and Lethargic inside | derived; the place is designed |
+| Euthanize | 82979 | the Vein casts it (27 s); if it lives when the cast ends everyone in the bubble is euthanized (killed); killing the Vein ends the bubble at once | derived cast; the consequence is a guess |
+| Lethargic | 82929 | no duration in the tables (retail: a dash removes it, Shake It Off 82965); here it wears off 10 s after the last time a player stood in the bubble | designed |
+| Cadences | | Neutralize 20 s, Upheaval 35 s, Forlorn Rage 45 s, Languid Spores 50 s, Contaminated Containment 120 s | guess |
+| Damage scale 0.4, leash 100 | | Kraggar's, not simulated (#278) | guess |
+
+Leftovers: #289. Not built: the pull into the bubble and the jump that avoids the rings (#274), the dash that sheds Lethargic, the Isolation achievement check (86781), a warning before instant casts (#273), the Data Cache summon (#181).
+
 ## Open questions
 
 - Ability cooldowns and phase thresholds.

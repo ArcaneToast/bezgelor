@@ -35,17 +35,17 @@ ability and the client has a Spell4 row with that name in the right encounter.
 | Metal Maw | [metal-maw.md](../world-bosses/metal-maw.md) | 150 | 22 Deradune, The Bloodfire Savannah | **Level 2** (2026-10-13) |
 | Metal Maw Prime | [metal-maw-prime.md](../world-bosses/metal-maw-prime.md) | 177 | 51 Whitevale, Deepfreeze Containment | dome and cage start; **Level 2** (2026-10-13) |
 | Kraggar the Earth-Render | [kraggar.md](../world-bosses/kraggar.md) | 169 | 51 Algoroc, Rockridge Hollow | **Level 3** |
-| King Honeygrave | [king-honeygrave.md](../world-bosses/king-honeygrave.md) | 372 "Dethrone the King" | 22 Auroria, Protostar Honeyworks | |
+| King Honeygrave | [king-honeygrave.md](../world-bosses/king-honeygrave.md) | 372 "Dethrone the King" | 22 Auroria, Protostar Honeyworks | **Level 2** (2026-10-13) |
 | Dreamspore (was Hoarding Stemdragon) | [dreamspore.md](../world-bosses/dreamspore.md) | 590 | 22 Ellevar, Glintrock Dale | **Level 2** (2026-10-13) |
-| Grendelus the Guardian | [grendelus.md](../world-bosses/grendelus.md) | 593 | 51 Celestion, Grove of the Guardian | |
+| Grendelus the Guardian | [grendelus.md](../world-bosses/grendelus.md) | 593 | 51 Celestion, Grove of the Guardian | **Level 2** (2026-10-13) |
 | Zoetic | [zoetic.md](../world-bosses/zoetic.md) | 491 "Forgotten Trial of Tresayne" | 22 Wilderrun, The Silent Clearing | |
-| Mechathorn (was Defensive Protocol Unit) | [mechathorn.md](../world-bosses/mechathorn.md) | 586 | 1421 Farside, Fatalis Fields | 6 pressure plates |
+| Mechathorn (was Defensive Protocol Unit) | [mechathorn.md](../world-bosses/mechathorn.md) | 586 | 1421 Farside, Fatalis Fields | 6 pressure plates; **Level 2** (2026-10-13) |
 | King Plush | [king-plush.md](../world-bosses/king-plush.md) | 847 "His Own Kingdom" | 51 Galeras, King Plush's Kingdom | replaced Doomthorn |
-| Gargantua | [gargantua.md](../world-bosses/gargantua.md) | 852 | 1061 The Defile, Promenade of Ruin | |
+| Gargantua | [gargantua.md](../world-bosses/gargantua.md) | 852 | 1061 The Defile, Promenade of Ruin | **Level 2** (2026-10-13) |
 | Scorchwing | [scorchwing.md](../world-bosses/scorchwing.md) | 855 | 1061 Blighthaven, Scorchwing's Landing | **Level 2** (2026-10-13) |
 | Tower-Engineer Renhakul | [tower-engineer-renhakul.md](../world-bosses/tower-engineer-renhakul.md) | 870 | 3335 Arcterra | 2016; 5-minute countdown |
 | Sulak the Xenophage | [sulak.md](../world-bosses/sulak.md) | 641 | 1068 Halon Ring, Empyreal's Last Voyage | client only, not in the 2015 list |
-| Doomthorn the Ancient (retired) | [doomthorn-the-ancient.md](../world-bosses/doomthorn-the-ancient.md) | (591, absent) | 51 Galeras | corpse only |
+| Doomthorn the Ancient (retired) | [doomthorn-the-ancient.md](../world-bosses/doomthorn-the-ancient.md) | (591, absent) | 51 Galeras | corpse only; Level 1 = 2 (2026-10-13) |
 
 **Other launch-era world or group bosses**, not written up. These are leads for
 later.

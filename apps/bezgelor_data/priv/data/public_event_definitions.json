@@ -171,6 +171,46 @@
       "radius": 150,
       "units": [{"objective": 2658, "creature_ids": [30921]}],
       "may_fail": [5022]
+    },
+    {
+      "id": 372,
+      "name": "King Honeygrave (Auroria, Protostar Honeyworks)",
+      "provenance": "guess", "basis": "started by the WorldBoss script (docs/world-bosses/king-honeygrave.md); the area is a 150 m circle round the boss's WorldLocation2 32687 (radius 1), widened for the fight and to take in its Progenitor Data Cache (guess); the kill objective 1427 is the boss's, the arrival countdown 5006 may fail without failing the event (derived from the objective types)",
+      "start": {"kind": "script"},
+      "anchor": [-746.6, -828.7, -2238.2],
+      "radius": 150,
+      "units": [{"objective": 1427, "creature_ids": [29688]}],
+      "may_fail": [5006]
+    },
+    {
+      "id": 593,
+      "name": "Grendelus the Guardian (Celestion, Grove of the Guardian)",
+      "provenance": "guess", "basis": "started by the WorldBoss script (docs/world-bosses/grendelus.md); the area is a 150 m circle round the boss's WorldLocation2 45780 (radius 1), widened for the fight and to take in its Progenitor Data Cache (guess); the kill objective 2662 is the boss's, the arrival countdown 5028 may fail without failing the event (derived from the objective types)",
+      "start": {"kind": "script"},
+      "anchor": [2772.4, -966.1, -1454.9],
+      "radius": 150,
+      "units": [{"objective": 2662, "creature_ids": [33734]}],
+      "may_fail": [5028]
+    },
+    {
+      "id": 586,
+      "name": "Mechathorn (Farside, Fatalis Fields)",
+      "provenance": "guess", "basis": "started by the WorldBoss script (docs/world-bosses/mechathorn.md); the area is a 150 m circle round the boss's WorldLocation2 45734 (radius 64), widened for the fight and to take in its Progenitor Data Cache (guess); the kill objective 2655 is the boss's, the arrival wait (the pressure plates, objective 2654) may fail without failing the event (derived from the objective types)",
+      "start": {"kind": "script"},
+      "anchor": [3755.6, -717.8, -5817.5],
+      "radius": 150,
+      "units": [{"objective": 2655, "creature_ids": [44195]}],
+      "may_fail": [2654]
+    },
+    {
+      "id": 852,
+      "name": "Gargantua (The Defile, Promenade of Ruin)",
+      "provenance": "guess", "basis": "started by the WorldBoss script (docs/world-bosses/gargantua.md); the area is a 150 m circle round the boss's WorldLocation2 43960 (radius 125), widened for the fight and to take in its Progenitor Data Cache (guess); the kill objective 5040 is the boss's, the arrival countdown 5039 may fail without failing the event (derived from the objective types)",
+      "start": {"kind": "script"},
+      "anchor": [4617.6, -955.3, -4526.8],
+      "radius": 150,
+      "units": [{"objective": 5040, "creature_ids": [56829]}],
+      "may_fail": [5039]
     }
   ]
 }

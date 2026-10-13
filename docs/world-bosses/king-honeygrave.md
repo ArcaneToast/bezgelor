@@ -76,6 +76,31 @@ Spell4 rows whose internal description names this boss. Telegraph params follow 
 - Spawn the boss at the boss location above and the Data Cache at its location. Open tagging and reward bags for all participants (https://wildstar.fandom.com/wiki/Patch_10/21/2015).
 - Ability cadences aren't published. Start with the cast times above and **guess** cooldowns of 15-30s for single-target abilities and 45-60s for raid-wide ones.
 
+## Level 2 (2026-10-13)
+
+`BezgelorWorld.Scripts.KingHoneygrave` (an encounter module, `script.module` in `world-bosses.json`) on the
+generic encounter runner, the `WorldBoss` map script for the lifecycle, and `Scripts.BossKit` for the
+timed ground zones the modules share. Full account, sources and the client test checklist:
+`docs/research/2026-10-13-world-bosses-level-2b.md`. Era: the target is the final live game (the
+Reloaded build of 2015-09-29 and later); older facts are marked with their era.
+
+**Level 1.** He spawns at his anchor (WorldLocation2 32687, the Protostar Honeyworks) when public event 372 starts (summon, natural respawn 24 to 48 hours); the countdown is objective 5006, the kill objective 1427. Level 50, health 14,264,586 (formula); before the Reloaded patch he was level 19 with 2,544,921 health (Jabbithole, Drop 5, archived: older era). At launch he reset mid-fight and was "always up" (Dulfy, 2014-07-24); the Reloaded patch made him stay in his encounter space (the leash, 100). The kill ends the event with rewards for everyone; loot is generic (the Sauteed Buzzbing recipe drops since the patch of 2014-07-31, reference). Real abilities and the heal phases.
+
+Reference: "he goes invulnerable to heal; kill the healing hives during those phases" (Gaiscioch); Jabbithole's page (Drop 5, archived): Sting, Stinger Flurry, Needle, Honey Blast, Stinger Charge, Lingering Venom, Mending Swarm.
+
+| Mechanic | Spell4 | How | Label |
+|---|---|---|---|
+| Stinger Flurry | 64829 -> 64830, 64831 | a 50 degree, 15 m cone of three stings, then a 6 m knockdown (2 s); the pipeline's | derived (in the Jabbithole kit) |
+| Honey Blast | 41430 -> 41449 -> 42305 | a 6.3 s cast, five missiles (6 s channel) whose pools snare (60% for 2 s) and hurt every second; the pipeline's | derived (in the Jabbithole kit) |
+| Stir the Swarm | 41521 -> 41520 | a 3 s cast, then three raid-wide pulses of Sting of the Swarm, magic damage 3 s apart | derived; the count is a guess |
+| Wandering Swarms | 65454 -> 72182, 83186 | a 10 s channel: a Wandering Swarm every 2 s near a random player, each for 15 s | derived |
+| Encircling Swarm | 83335 | Storm of the Hivelord: an 8 s cast whose rings close in from the edge, physical damage to everyone in the 100 m at the end; the pipeline's | derived |
+| Heal phases | 41467, 41468, 29689 / 39458 | at 75, 50 and 25% of his health: invulnerable, three Buzzbing Hives (39458, 1,352,393 health each) rise and mend him 0.25% of his health each every 2 s; the phase ends with the last hive or after 60 s | reference behaviour; thresholds, rate and count are guesses |
+| Cadences | | Stinger Flurry 22 s, Honey Blast 40 s, Stir the Swarm 30 s, Wandering Swarms 60 s, Encircling Swarm 75 s | guess |
+| Damage scale 0.4, leash 100 | | Kraggar's, not simulated (#278) | guess |
+
+Leftovers: #291. Not built: the Blinding Swarm's full-screen effect and forced action (41482), Fury of the Swarm's ramp (82866), the Hive Explosion knockback (#274), a warning before instant casts (#273), the Data Cache summon (#181).
+
 ## Open questions
 
 - Ability cooldowns and phase thresholds.
