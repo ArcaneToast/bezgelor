@@ -36,7 +36,7 @@ def b_hoarfrost():
            'A rock thrown at a player', hazard=hz(2400), jitter=1500),
         ab('Unearthing Smash', 66137, 11000, 24000, 'target',
            'derived (Spell4 66137 "Witch Giant - Unearthing Smash - Tier 4 [M]": 2 s cast, 3 s channel, circle r7 in front, Knockdown 1.5 s; the six rocks 38494-38499) / reference ([AW]: a frontal smash and six telegraphs on a hexagon round him) / guess (cadence)',
-           'Frontal smash that knocks up; the six rocks on the hexagon are not built (#314)', jitter=2000),
+           'Frontal smash that knocks up; the six rocks on the hexagon are not built (#316)', jitter=2000),
         ab('Devastation', 66135, 16000, 30000, 'self',
            'derived (Spell4 66135 "Witch Giant - Devastation - Tier 3": 2 s cast, circle r17, knockback 38440) / reference ([AW]: a big knockback ring that must be interrupted; unanswered, he gets a snaring telegraph for 5 s)',
            'The cast to interrupt (interrupt armor 1)', jitter=2000),
@@ -45,7 +45,7 @@ def b_hoarfrost():
                 abilities=abilities, rotation=[], armor=1, first=6000, every=16000, aa_override=[65937, 65938], event_signal=False, role='boss',
                 notes='Frost giant at the middle shrine ([AW], [TTH]): Rock Throw, Unearthing Smash, Devastation (interrupt it). Killing him opens the shrine of Battle (the melee line of the Skeech upgrades).',
                 mech_basis=('The shrine bosses have no phases and rotate three abilities, one of which must always be interrupted ([AW]). Devastation unanswered is built as the cast landing; '
-                            'the 5 s snaring telegraph that follows him is not (#314).'),
+                            'the 5 s snaring telegraph that follows him is not (#316).'),
                 module='WarOfTheWilds.Boss')
 
 

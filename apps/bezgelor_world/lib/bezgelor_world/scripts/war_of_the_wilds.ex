@@ -207,13 +207,17 @@ defmodule BezgelorWorld.Scripts.WarOfTheWilds do
 
     {st, setup, s} = static_setup(s, ctx)
     s = %{s | st: st}
+    # the commander stays after the intro (the intro's own one goes with its event): he announces the strategy objectives
+    cmd = adv_side(s)["commander"]
+    s = push_pending(s, cmd, %{kind: :commander})
+    commander = [{:spawn, cmd, pos(pl["skeech_base"]["commander"]), %{tag: :commander, faction: 219, level: level(ctx)}}]
     {champs, s} = spawn_champions(s, ctx)
     spawn_at = Map.new([:base, :lair | Map.keys(s.nodes)], fn k -> {k, t + 8_000} end)
     s = %{s | spawn_at: spawn_at, strategy: %{s.strategy | since: t}, promo: control_cfg()["promotion"]["start"]}
     {hud_actions, s} = hud(%{s | reported: %{}}, ctx, :players)
     bars = [{:public_event, :set, adv["main_event"], {adv["objectives"]["destroy"], 0}}]
 
-    {node_actions ++ setup ++ champs ++ bars ++ hud_actions, s}
+    {node_actions ++ setup ++ commander ++ champs ++ bars ++ hud_actions, s}
   end
 
   # The things the instance data already put in the zone (phase 0): the Giant Totems, the Queen, the Chieftain, the huts, the three shrine bosses. Each is found; one that
@@ -354,6 +358,9 @@ defmodule BezgelorWorld.Scripts.WarOfTheWilds do
 
     {[{:set_flags, guid, flags}] ++ static_extra(name, guid, s, ctx), s}
   end
+
+  defp registered(%{kind: :commander}, guid, _p, s, _ctx),
+    do: {[{:set_flags, guid, %{passive: true, stationary: true, invulnerable: true}}], s}
 
   defp registered(%{kind: :pad}, guid, _p, s, _ctx),
     do: {[{:set_flags, guid, %{passive: true, stationary: true, invulnerable: true}}], %{s | assist: s.assist && Map.put(s.assist, :pad, guid)}}
@@ -1108,7 +1115,7 @@ defmodule BezgelorWorld.Scripts.WarOfTheWilds do
     end
   end
 
-  defp commander_unit(s), do: {:creature_id, adv_side(s)["commander"]}
+  defp commander_unit(_s), do: {:spawned, :commander}
 
   defp commander_line(key, s) do
     name = adv_side(s)["commander_name"]

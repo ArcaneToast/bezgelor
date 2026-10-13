@@ -5053,6 +5053,87 @@ are ours: no source publishes them (the doc's open questions 1 to 3).**
   interrupted division starts again at Skywatch against the same waves from the east; bronze at best.** Basis: reference ([ML]: Skywatch, bronze),
   derived (events 83 / 84, the second generator's anchor), guess (the restart and the waves from the east). Where: `crossed/2`. Status: guess (#297).
 - **Expected completion 35 minutes.** Basis: guess (no guide gives a time). Where: `expected_completion_minutes`. Status: guess.
+## War of the Wilds (adventure, Level 1 and 2)
+
+Data and scripts: `war-of-the-wilds.json` (written by `tools/research/wotw.py` and its modules; `encounters`, `units` (the champions), `trash`, `spawns`, `adventure`),
+`public_event_dungeons.json` (events 158, 165, 170, 171, 175, 176), `Scripts.WarOfTheWilds` (map script), `.Event` (the intro), `.Boss`, `.Champion`, `.Spells`, `.Control`,
+`.Army`, `.Strategy` (pure functions), `Scripts.AdventureChain` (the intro's chain, shared), `Script.Encounter`. Research: `docs/research/2026-10-13-war-of-the-wilds.md`,
+`docs/dungeons/war-of-the-wilds.md`. The client tables give the six events and 43 objectives, every creature (control points, totems, huts, shrines, units, champions, bosses)
+and spell, the Prerequisite rows behind the Chieftain's Dark Energy, and **the client's own HUD addon** (`UI/AdventureNorthernWilds`: an army level, two totem counts, three
+upgrade lines for each side, kills against deaths). Archived Jabbithole pages give the health and ability lists of the bosses, the Chieftain, the Giant Totems, 20 champions
+and the units. [AW] is the archive wiki, [TTH] Ten Ton Hammer's guide, [OC] OwnedCore's veteran guide with the 2014-06-17 notes, [JH] Jabbithole. **Where the 13 control points are,
+how big an army is, what raises the level and how the sides fight are ours.**
+
+- **The state is the HUD's: an army level 0 to 10, two totem counts, three shrine lines with an upgrade 0 to 2 for each side, kills and deaths.** Basis: derived (the addon's
+  events NWADV_UpdateLevel / UpdateProgress / SkeechBases / MoodieBases / MeleeShrine / MagicShrine / HunterShrine / KillDeathRatio, LuaEvent.tbl 64-72 and 87). Where:
+  `adventure.lua`, `Scripts.WarOfTheWilds.hud/3`. Status: derived.
+- **The Chieftain's Dark Energy is scaled 1, 0.95, 0.8, 0.65, 0.5, 0.35 for the army levels 0, 1-2, 3-4, 5-6, 7-8, 9-10 (on top of the 0.08 damage scale of normal, veteran 1.0).**
+  Basis: derived (Spell4 31711's seven damage effects gated by prerequisites 29760-29766, whose leaves 29728-29747 are one pair per level; the Queen's 70999 has the
+  same steps in pairs), [AW]/[TTH] ("each totem you get decreases the damage the Shaman does"). Where: `control.dark_energy`, `Control.dark_energy/2`. Status: derived (that the
+  counter is the level and not the count of totems is a reading: the leaves run 1 to 10).
+- **What raises the level: 40 points a capture, 0.1 a second for every control point held, 80 for a shrine, 15 for a champion kill, 1 for five Moodies; 100 points a level, ten levels.**
+  Basis: guess (the HUD shows a level and a progress; nothing says how it grows; 13 points held reach level 10 in about 13 minutes of holding). Where: `control.points`.
+  Status: guess (#314).
+- **The Skeech grow 6 percent in health and damage a level; the Moodies 3 percent a control point held.** Basis: guess ([AW]: "the more totems, the bigger the army"). Where:
+  `army.level_bonus`, `unit_dps/3`. Status: guess (#314).
+- **The 13 control points are laid along a route between the derived anchors; the first is WorldLocation2 20336 (the intro's retake point), the first seven start neutral (Energy
+  Nodes), the last six start Moodie (Moodie Totems); all but the first have a Moodie Guardian and two minions.** Basis: [TTH] (13 totems, the snake from the north, 1-6 with enemies
+  beside them), [OC] (the guardians at 4, 5 and 6 are left alone to keep neutral nodes for "Capture 3 Energy Nodes"; "flag 9" is the crossroads), derived (the anchors); the places
+  and the split are guesses. Where: `adventure.places.totems`. Status: guess (#313).
+- **A control point with a live guard cannot be taken; a Skeech Guardian (the basic minion with the aura 54646) stands at one the group takes.** Basis: [TTH] ("kill the enemies next
+  to the totems and secure them"), derived (the Guardian auras 54646 / 54647, the Capture Control Point spell's target prerequisite 17505). Where: `capture/4`. Status: guess.
+- **Capture is the creature's own activation (Building Skeech Totem 31568: 3 s cast and 3 s channel; veteran 54657, 9 s cast); the node's creature row is its state (Energy Node 25429
+  / 52464, Moodie Totem 26292, Skeech Totem 26291).** Basis: derived (Creature2 spell4IdActivate00 / 01, the disguise spells 54820 / 31775 do the same on the retail server). Status: derived.
+- **Squads of 2 spawn every 40 s at each control point a side holds, every 30 s at the base and the lair; the armies are capped at 8 + 2 a point held (34 Skeech, 28 Moodie at most);
+  they walk at 5.5 units a second to the front and fight there.** Basis: guess. Where: `army`. Status: guess (#314).
+- **The exchange of blows (every 2 s, damage a second 330 / 420 / 560 by tier, ranges 9 to 26, a Queen of 900 at 50 and a Chieftain of 700 at 60, champions 640 at 20; veteran units hit
+  and are 2.8 times as strong).** Basis: guess (health is the archived pages' (reference); the creature AI fights players, not creatures, so the fight is scripted, as the Siege's defence).
+  Where: `army`, `Army.exchange/2`. Status: guess (#314).
+- **Moodies that stand 12 s at a Skeech control point or an open shrine, with no Skeech unit or player within 16 m, take it; a Moodie point's guards come back after 90 s if nobody is near.**
+  Basis: guess ([AW]: "get some totems and get back some from the Moodies"; [OC]: the enemy champions cap the shrine). Where: `army.recapture`, `army.guard`. Status: guess.
+- **The Skeech army marches on the Giant Moodie Totem only when the group holds all 13 points; players can attack it at any time.** Basis: guess ([AW]: "the big army of Skeech
+  literally destroys ... the big Totem"; the Shaman one-shots anyone early). Status: guess.
+- **Promotions: a hut (Warrior 26704 -> Warrior, Shaman 26706 -> Shaman, Hunter 26705 -> Hunter) turns a basic Skeech soldier near the player into the tier-2 unit for 5 promotion points; a
+  second activation, once the line's shrine is held, turns a tier-2 unit of the line into the tier-3 variant picked at the shrine (1: Tribeguard, Frost Shaman, Packmaster; 2: Berserker, Blood
+  Shaman, Skug Herder) for 10; tier 2 up to 6 and tier 3 up to 4 units plus one per point held (the second halved).** Basis: derived (the Promote spells 31725-31733 carry RavelSignal -5 and
+  -10 on a counter; the huts and the "Upgrade Selector" rows 26110-26115, 26739), guess (the income: 10 to start, +5 a capture, +3 a champion kill; the caps; huts instead of action bars).
+  Where: `control.promotion`, `promote/6`. Status: guess (#314, #317).
+- **A tier-3 Skeech unit is the tier-2 creature row with its Disguise aura (31674-31679); its normal health is the veteran page's scaled by the basic minion's 19,432 / 55,129.** Basis:
+  derived (the disguise spells), reference (veteran pages), guess (the scale). Where: `adventure.units`. Status: guess.
+- **The shrines: the spider's (north, WorldLocation2 37997) is the Hunt line (Creature2 26318), the giant's (middle, 37995) Battle (26317), the crystal guardian's (south, 37996) Magic (26319).**
+  Basis: derived (the three anchors; TargetGroup 2895 lists the three shrine rows; the zone names), [TTH] (north, middle, south), guess (which line is which). Status: guess (#313).
+- **A shrine stands where its boss fell; the group takes it by activating (3 s, Spell4 1817), which sets the line's upgrade to 1, +80 points; activating again toggles to 2; a champion at it for
+  12 s with nobody within 21 m takes it (the Moodies' upgrade 1).** Basis: derived (the HUD's 0-2 per side and line), [OC] (an enemy champion capturing the shrine), guess (the toggle for the action
+  bar's choice, the timing). Where: `claim_shrine/4`, `shrines_tick/6`. Status: guess (#314).
+- **The shrine bosses rotate three abilities, one of which (Devastation, Call of Darkness, Maelstrom) is the interrupt: interrupt armor 1; each has four neutral guards (two Yeti Snowstalkers, two
+  Rootbrutes); Call of Darkness brings two adds when it starts and six more when it is cast to the end.** Basis: [AW] (rotation of three, one interrupted; "the more time you let him cast, the
+  more adds"), derived (the spells' casts and ten summon effects), guess (armor, guards, the counts). Where: `encounters[]`, `.Boss`. Status: guess (#316).
+- **Boss and champion health: the archived pages' (Hoarfrost 255,850 / 1,176,680; Corrupter 242,850 / 1,118,140; Glaciax 264,520 / 1,176,680; Chieftain 115,114 / 331,184; Giant Totems 285,761 /
+  825,002; champions about 32,000 to 42,000 / 100,000 to 120,000); damage scale 0.08 on normal, veteran untuned.** Basis: reference (Jabbithole, Drop 4 and 5, 2015-2017; where a veteran page
+  pools two rows the high end is the Totem's), #169 / #230. An Exile-named champion whose veteran page was not archived (Adora, Raizar) uses its Dominion-named counterpart's. Status: reference.
+- **Five champions: the Warrior and the Medic always, a second healer (the CC Esper or the Healer Spellslinger), two more at random; Dominion-named for an Exile group, Exile-named for a Dominion one.**
+  Basis: [AW] ("always Flint or Panzera and at least two that heal, generally the Esper and the Medic"), derived (Faction2Relationship: NPC 170 hostile to Exile players, 171 to Dominion players).
+  Where: `champions`, `pick_team/3`. Status: reference / guess (the medic as the always-present healer).
+- **Champions roam as a group to an open shrine or the Skeech point nearest their lair, stay where they take something, and come back 60 s after they fall; the Medic heals the weakest champion
+  within 30 m for 7 percent of its health every 4 s, the Healer Spellslinger 5 (scripted); interrupt armor 2; every champion casts Request Assistance (Spell4 32069, 5 s, 45 s cooldown) and the others
+  run to the pad at 16 units a second.** Basis: [AW] ("every enemy champion can be interrupted, but they have IA"; Request Assistance must be interrupted), derived (the spell), guess (the rest).
+  Where: `champions`, `champions_tick/3`, `.Champion`. Status: guess (#315).
+- **A champion kill counts for the group when a player killed it or a player is within 45 m of where it fell (a tag); it is +1 on the K:D, +15 points, +3 promotion points.** Basis: reference (the
+  2014-06-17 notes: "at least one player tagger, no longer the killing blow", [OC]). Where: `tagged?/3`. Status: reference / guess.
+- **The strategy objectives come after 10 captures and after 15 (5 and 10 on veteran), or ten minutes after the last, whichever first; one of seven, never twice, "Capture 3 Energy Nodes" and
+  "Capture an Ancient Shrine" only as the first; at most two.** Basis: [AW] (5 and 10 totems, 10 and 15 on normal), [OC] (10 minutes, never repeating, the two only first), the notes of 2014-06-17
+  (shortened timing; "Don't Die" succeeds when the Giant Totem falls). Where: `adventure.strategy`, `Strategy`. Status: guess (the two sources cannot both be final).
+- **"Kill the targeted champion": one live champion is marked and the commander (Breza or Rakaar, who stay at the Skeech base after the intro) names it; "Kill champions" counts tagged champion kills.**
+  Basis: [OC] ("a yellow skull on the minimap" is not built), derived (the objectives). Where: `strategy_setup/3`, `champion_credit/3`. Status: guess.
+- **The medals: bronze for completing; silver for champion kills >= the team's deaths + 5, all 13 points held and 1 optional; gold the same with 2; the carriers are objectives 5228-5230 (bronze, silver, gold),
+  each worth 1000 points against thresholds 1000 / 2000 / 3000.** Basis: [OC] (exact numbers, posters agree), [AW] words bronze as "5 more player kills than the enemy and more totems than the enemy",
+  derived (the three unnamed initial objectives with flags 0x2000205), guess (that they are the medals, in that order). Where: `adventure.medals`, `Strategy.medal_tiers/2`. Status: reference / guess.
+- **The intro is the objectives in id order (meet the professor, kill 3 rootbrutes, build, observe, kill 2 Moodies, follow, retake, kill the warrior, meet the commander, the 41 s briefing); the
+  professor stands twice (in the cave and outside) and the one in the cave goes when the group has followed.** Basis: derived (the texts, the anchors and flags), guess (the order is the story's
+  reading, the counts of the rootbrutes). Where: `adventure.events`. Status: guess.
+- **Request Assistance (a player): a pad at their feet, "Assist Your Ally!" for 25 s, answered by Assist Ally (a push beside the caster), cooldown 45 s per player.** Basis: derived (Spell4 31967 /
+  31962, event 165, objective 443), guess (the push stands in for the pad's teleport). Where: `request_assist/3`. Status: guess (#317: no action bar).
+- **No loot table of its own: the bosses drop their group-boss tier.** Basis: derived (`Loot.Profile`), the Catalog data would settle it (#217). Status: guess.
 
 ## Battlegrounds (Walatiki Temple, Halls of the Bloodsworn)
 

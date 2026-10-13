@@ -52,15 +52,15 @@ def places():
                                   'are the Battle, Magic and Hunt shrines (Creature2 26317 / 26319 / 26318) - the client\'s HUD shows the three lines (%s)' % (sh['zone'], sh['wl'], UI))}
     base = {
         'skeech': {'totem': SKEECH(), 'queen': off(SKEECH(), 9.0, -7.0), 'huts': {'battle': off(SKEECH(), -12.0, 5.0), 'hunt': off(SKEECH(), -12.0, 12.0), 'magic': off(SKEECH(), -12.0, 19.0)},
-                   'spawn': lerp(SKEECH(), WE.VILLAGE_GATE, 0.2), 'provenance': 'guess',
-                   'basis': 'The Skeech base is QuestDirectionEntry 3694 in the Coldburrow Cavern (derived anchor, r8); the Queen beside the totem and the three huts (Warrior 26704, Hunter 26705, Shaman 26706; derived rows) are placed round it (guess)'},
+                   'spawn': lerp(SKEECH(), WE.VILLAGE_GATE, 0.2), 'commander': off(SKEECH(), 6.0, 10.0), 'provenance': 'guess',
+                   'basis': 'The Skeech base is QuestDirectionEntry 3694 in the Coldburrow Cavern (derived anchor, r8); the Queen beside the totem, the three huts (Warrior 26704, Hunter 26705, Shaman 26706; derived rows) and the commander who announces the strategy objectives (Breza or Rakaar, who stay after the intro) are placed round it (guess)'},
         'moodie': {'totem': WE.MOODIE_BASE, 'chieftain': off(WE.MOODIE_BASE, 0.0, 3.5, 3.0), 'spawn': off(WE.MOODIE_BASE, 14.0, 10.0), 'champions': off(WE.MOODIE_BASE, 18.0, 14.0), 'provenance': 'derived',
                    'basis': 'The Giant Moodie Totem stands at WorldLocation2 19299 (derived: PublicEvent 158, objectives 408 and 1659, r10); the Chieftain stands on it ([AW], [TTH]); the Moodies spawn and the champions arrive near it (guess; [TTH]: "Moodies spawn from the lair")'},
     }
     return {'start': WE.START, 'skeech_base': base['skeech'], 'moodie_base': base['moodie'], 'totems': ts, 'shrines': shrines, 'route': WE.ROUTE, 'intro': WE.INTRO,
             'village_gate': WE.VILLAGE_GATE, 'provenance': 'guess',
             'basis': ('The way in is WorldLocation2 20275 (derived, QuestDirectionEntry 1417 in "Northern Wilds"); the intro\'s places are the objectives\' anchors (WL20285, 20336, 20341, 20344, derived); the Skeech and Moodie '
-                      'bases, the Totem and the shrines are derived anchors; the 13 control points are laid along the route between them ([TTH]\'s snake from the north down and up again) - ours: the map\'s terrain is not extracted (#314)')}
+                      'bases, the Totem and the shrines are derived anchors; the 13 control points are laid along the route between them ([TTH]\'s snake from the north down and up again) - ours: the map\'s terrain is not extracted (#313)')}
 
 
 def SKEECH():

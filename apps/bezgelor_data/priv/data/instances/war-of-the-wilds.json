@@ -2652,7 +2652,7 @@
    },
    "notes": "Frost giant at the middle shrine ([AW], [TTH]): Rock Throw, Unearthing Smash, Devastation (interrupt it). Killing him opens the shrine of Battle (the melee line of the Skeech upgrades).",
    "script": {
-    "basis": "derived (Spell4 casts, telegraphs, effects) / reference (the boss uses it: archived Jabbithole page) / guess (first cast, repeat); Ability list: http://web.archive.org/web/20170902/http://www.jabbithole.com/npcs/lord-hoarfrost-32 (reference); casts, telegraphs, cooldowns and interrupt windows are the spells' own (derived). The shrine bosses have no phases and rotate three abilities, one of which must always be interrupted ([AW]). Devastation unanswered is built as the cast landing; the 5 s snaring telegraph that follows him is not (#314). health: archived Jabbithole pages (reference); damage scale 0.08 on normal like the other dungeons (GitHub #169 / #230: the client's level x Group tier damage kills a level-appropriate group within seconds), veteran untuned. Health: http://web.archive.org/web/20170902/http://www.jabbithole.com/npcs/lord-hoarfrost-32 (health 255850, Drop 5 snapshot 20170902); http://web.archive.org/web/20170902/http://www.jabbithole.com/npcs/lord-hoarfrost-32-veteran (health 1176680, Drop 5 snapshot 20170902)",
+    "basis": "derived (Spell4 casts, telegraphs, effects) / reference (the boss uses it: archived Jabbithole page) / guess (first cast, repeat); Ability list: http://web.archive.org/web/20170902/http://www.jabbithole.com/npcs/lord-hoarfrost-32 (reference); casts, telegraphs, cooldowns and interrupt windows are the spells' own (derived). The shrine bosses have no phases and rotate three abilities, one of which must always be interrupted ([AW]). Devastation unanswered is built as the cast landing; the 5 s snaring telegraph that follows him is not (#316). health: archived Jabbithole pages (reference); damage scale 0.08 on normal like the other dungeons (GitHub #169 / #230: the client's level x Group tier damage kills a level-appropriate group within seconds), veteran untuned. Health: http://web.archive.org/web/20170902/http://www.jabbithole.com/npcs/lord-hoarfrost-32 (health 255850, Drop 5 snapshot 20170902); http://web.archive.org/web/20170902/http://www.jabbithole.com/npcs/lord-hoarfrost-32-veteran (health 1176680, Drop 5 snapshot 20170902)",
     "encounter": {
      "leash_range": 70.0,
      "auto_attack": [
@@ -2687,7 +2687,7 @@
        "every_ms": 24000,
        "jitter_ms": 2000,
        "target": "target",
-       "basis": "derived (Spell4 66137 \"Witch Giant - Unearthing Smash - Tier 4 [M]\": 2 s cast, 3 s channel, circle r7 in front, Knockdown 1.5 s; the six rocks 38494-38499) / reference ([AW]: a frontal smash and six telegraphs on a hexagon round him) / guess (cadence); Frontal smash that knocks up; the six rocks on the hexagon are not built (#314)",
+       "basis": "derived (Spell4 66137 \"Witch Giant - Unearthing Smash - Tier 4 [M]\": 2 s cast, 3 s channel, circle r7 in front, Knockdown 1.5 s; the six rocks 38494-38499) / reference ([AW]: a frontal smash and six telegraphs on a hexagon round him) / guess (cadence); Frontal smash that knocks up; the six rocks on the hexagon are not built (#316)",
        "provenance": "guess"
       },
       {
@@ -6426,8 +6426,13 @@
      -709.39,
      -5752.22
     ],
+    "commander": [
+     5000.01,
+     -709.15,
+     -5763.02
+    ],
     "provenance": "guess",
-    "basis": "The Skeech base is QuestDirectionEntry 3694 in the Coldburrow Cavern (derived anchor, r8); the Queen beside the totem and the three huts (Warrior 26704, Hunter 26705, Shaman 26706; derived rows) are placed round it (guess)"
+    "basis": "The Skeech base is QuestDirectionEntry 3694 in the Coldburrow Cavern (derived anchor, r8); the Queen beside the totem, the three huts (Warrior 26704, Hunter 26705, Shaman 26706; derived rows) and the commander who announces the strategy objectives (Breza or Rakaar, who stay after the intro) are placed round it (guess)"
    },
    "moodie_base": {
     "totem": [
@@ -6772,7 +6777,7 @@
     -5669.0
    ],
    "provenance": "guess",
-   "basis": "The way in is WorldLocation2 20275 (derived, QuestDirectionEntry 1417 in \"Northern Wilds\"); the intro's places are the objectives' anchors (WL20285, 20336, 20341, 20344, derived); the Skeech and Moodie bases, the Totem and the shrines are derived anchors; the 13 control points are laid along the route between them ([TTH]'s snake from the north down and up again) - ours: the map's terrain is not extracted (#314)"
+   "basis": "The way in is WorldLocation2 20275 (derived, QuestDirectionEntry 1417 in \"Northern Wilds\"); the intro's places are the objectives' anchors (WL20285, 20336, 20341, 20344, derived); the Skeech and Moodie bases, the Totem and the shrines are derived anchors; the 13 control points are laid along the route between them ([TTH]'s snake from the north down and up again) - ours: the map's terrain is not extracted (#313)"
   },
   "army": {
    "tick_ms": 2000,

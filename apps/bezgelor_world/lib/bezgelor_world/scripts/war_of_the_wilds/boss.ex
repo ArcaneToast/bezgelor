@@ -6,7 +6,7 @@ defmodule BezgelorWorld.Scripts.WarOfTheWilds.Boss do
     * the Frozen Corrupter's **Call of Darkness** (Spell4 45390 / 66240: a 7 s cast and a 7 s channel with ten summon effects of Wilds Shadowling, Creature2 46709;
       "the more time you let him cast, the more adds you get", [AW]): two Shadowlings appear when it starts (`on_spell_hit`, the first execution), six more when it is
       cast to the end (`on_cast_completed`); an interrupt leaves it at two (#287: a cast that finished is told by `on_cast_completed`, not by the first `on_spell_hit`);
-    * Hoarfrost's **Devastation** (Spell4 66135 / 69189), cast to the end: the 5 s snaring telegraph that follows him is not built (#314), the knockback is the spell's own.
+    * Hoarfrost's **Devastation** (Spell4 66135 / 69189), cast to the end: the 5 s snaring telegraph that follows him is not built (#316), the knockback is the spell's own.
   """
   use BezgelorWorld.Script.Encounter
 

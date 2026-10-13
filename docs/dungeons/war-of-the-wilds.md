@@ -46,8 +46,10 @@ https://www.youtube.com/watch?v=EzGrs6XBaJQ.
 - Main event 158 (type 13 AdventureNorthernWilds): bars 1658 Skeech Totem Health
   and 1659 Moodie Totem Health, 408 Destroy the Giant Moodie Totem (100-point
   bars), 462 Request Assistance (derived).
-- A narrow horizontal map with 13 capturable totems; Moodies spawn from the far
-  east where the Giant Moodie Totem stands (reference, [TTH]). Holding totems
+- A narrow horizontal map with 13 capturable totems; Moodies spawn from the
+  Giant Moodie Totem's lair (reference, [TTH], which calls the lair "the far east" in one place and "the very
+  West" in another; the client's anchors put the Giant Moodie Totem, WorldLocation2 19299 at x 3929, about 1000 units *west* of the Skeech
+  base at x 4994: the anchors win). Holding totems
   weakens the Moodie Shaman on the Giant Totem and adds Skeech soldiers (reference,
   [AW]). Control points: "Building Skeech Totem" spells and promotions (Promote to
   Tribeguard, Skug Herder, Packmaster, Frost Shaman, Blood Shaman, Berserker,
@@ -466,12 +468,51 @@ Skeech army grows with captured totems (reference, [AW]).
 - "+1 epic drop for Gold Rank" (reference, https://forum.lowyat.net/topic/3279102).
   Achievement category 88 (derived).
 
+## What the client's own HUD and spells add (derived, 2026-10-13)
+
+- **The HUD** (`UI/AdventureNorthernWilds`, the addon extracted from the client; LuaEvent.tbl ids 64-72 and 87): `NWADV_ShowUI` / `HideUI`, `UpdateLevel` (an army
+  level 0 to 9; the bar shows "Max Lvl" at 10) and `UpdateProgress` (0 to 100), `SkeechBases` and `MoodieBases` (the totem counts, "Totem" is the label),
+  `MeleeShrine`, `MagicShrine`, `HunterShrine` (two ints each: the player side's upgrade 0 to 2, the enemy side's), `KillDeathRatio` (kills, deaths).
+- **Dark Energy** (Spell4 31711, the Chieftain's, and 70999, the Queen's) has seven damage effects gated by prerequisites 29760-29766 whose coefficients are 1,
+  0.95, 0.8, 0.65, 0.5, 0.35 for the army levels 0, 1-2, 3-4, 5-6, 7-8, 9-10 (the leaves are prerequisites 29728-29747, one pair per level) and a player-only
+  multiplier (UnitPropertyModifier 163, 0.25): "each totem you get decreases the damage the Shaman does" ([AW]) is the level.
+- **Control points are Energy Nodes** (Creature2 25429 / 52464, TargetGroup 2727) activated with Building Skeech Totem (31568: 3 s cast, 3 s channel; veteran 54657:
+  9 s cast); a Moodie Totem (26292) is activated with the same spell; a Skeech Totem (26291) has none. Capture Control Point (43691) and the guards' check-in
+  spells (43714, 43716) are server signals (RavelSignal, Spell4 effect 81, whose handlers the retail server held).
+- **Promotions** cost points: Promote to a tier-2 unit (31725-31727) a RavelSignal of -5, to a tier-3 unit (31728-31733, 31785-31790) -10. The huts
+  (Creature2 26704-26706) and the shrine action bars (Spell4 31782-31784, ActionBarSet 246-248) are how a player chose.
+- **Request Assistance** (player: Spell4 31967, 6 s cast, cooldown 45 s, sets a Portable Teleporter Pad, 26482, down; AI: 32069, 5 s) and Assist Ally (31962,
+  1.5 s cast) are the "T" of [TTH]; "(Optional) Assist Your Ally!" (event 165) is its 25 s objective.
+- **The champions** are ten classes in two skins (Creature2 25703-25714, Dominion-named; 25719-25735, Exile-named); faction 170 is hostile to Exile
+  players and 171 to Dominion players (Faction2Relationship), Moodies (891) are friendly to both NPC factions and hostile to the Skeech (890).
+
+## Implementation status (2026-10-13)
+
+Built to **Level 2** (`docs/research/2026-10-13-war-of-the-wilds.md`; client test #319, leftovers #313-#318; data and generator: `war-of-the-wilds.json`,
+`tools/research/wotw.py`; the choices: `docs/design/designed-values.md`, "War of the Wilds").
+
+| Part | Level | What stops it there |
+|---|---|---|
+| Entry (`!instance enter 1393`, Sim Core 52541 in Whitevale), the way in at WorldLocation2 20275, no lockout, the exits | 1 | the start is an anchor east of the cavern (guess) |
+| The intro "The Short Straw" (events 170 / 171): ten objectives in order, the professor, the rootbrutes, the first totem, the retake, the warrior, the commander, the 41 s briefing | 2 | the places are the objectives' anchors (derived); no briefing speech, a second professor appears outside |
+| The war: 13 control points with guards, capture, recapture, the Skeech and Moodie armies and their fight, the army level, the HUD (the client's own LuaEvents) | 2 | the 13 places, the army numbers and the level's rules are guesses (#313, #314) |
+| Promotions at the three huts, the shrine lines (Battle, Magic, Hunt), their upgrades 1 and 2 | 2 | the Promote spells are not on a bar; huts stand in for them (#314, #317) |
+| The five champions (ten classes, two skins): kits, healing, roaming, Request Assistance, respawn | 2 | the heals and the roaming are scripted guesses; several class spells are not built (#315) |
+| The three shrine bosses, the Chieftain (Dark Energy by level), the Giant Totems and the Queen | 2 | boss mechanics beyond the ability lists (#316) |
+| The strategy objectives (events 175 / 176), Request Assistance (165), the medals (5228-5230) | 2 | the order and timing are a union of two sources; the carriers are a guess (#314) |
+| Loot (group boss tier on the bosses) | 1 | no adventure reward table exists in the client (#217, #317) |
+| Veteran | 2 | health from the archived veteran pages; the Exile-named champions use the Dominion-named pages for what was not archived |
+
+Not built (labelled in the data, filed): the rookie challenge (5185), achievements (category 88), the "+1 epic drop for Gold" reward, the hub, the ending
+vignette, the soul-trap shrines (#317); the Grapple pull, Delusional, decoys and the champions' milestone auras (#315); the hexagon rocks, Devastation's snaring
+telegraph and Strain Overgrowth's follow (#316).
+
 ## Open questions
 
-1. Totem positions and lane geometry (no client anchors are referenced by the
-   objectives; the map must be walked).
-2. Champion AI (ability rotations of class kits).
-3. Exact scaling of the Moodie Shaman per totem.
+1. Totem positions and lane geometry: the 13 control points are laid along a route we drew between the derived anchors; the terrain is not extracted (#313).
+2. Champion AI (ability rotations of class kits): the archived ability lists give the spells, the cadences and the roaming are ours (#315).
+3. The Moodie Shaman's scaling per totem: settled by Spell4 31711's prerequisites (the army level, not the count of totems); what raises the level is ours (#314).
+4. The two sources for the medals and the strategy objectives' timing disagree ([AW] against [OC]); both are written down in the data and the designed values.
 
 ## Appendix: other derived abilities
 
