@@ -11,8 +11,8 @@ This page compares what Bezgelor holds with the facts harvested from archived re
 | creatures in scope | 4,730 |
 | creatures with a fact | 362 |
 | creatures in scope with no name in our texts (cannot be matched) | 9 |
-| built-instance bosses and minibosses | 285 |
-| of those, with a fact | 186 |
+| built-instance bosses and minibosses | 328 |
+| of those, with a fact | 187 |
 | built-instance creatures in scope | 1,215 |
 | built-instance creatures with a fact | 293 |
 | vendors in scope (vendor_inventories.json) | 80 |
