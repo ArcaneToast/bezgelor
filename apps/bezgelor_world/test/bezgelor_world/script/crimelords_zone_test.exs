@@ -313,6 +313,25 @@ defmodule BezgelorWorld.Script.CrimelordsZoneTest do
     end
   end
 
+  describe "veteran" do
+    test "the veteran instance brings the veteran rows at level 50 (Goonbot, the guards)" do
+      zone = adventure_zone(1)
+      player = join(zone, position: {4650.0, -934.0, -230.0})
+      step_until(zone, fn -> status_of(zone, 109, 1396) == :active end, "survivors")
+      advance(zone, 109, 1396, 10)
+      Instance.player_moved(zone, player, {4715.36, -938.72, -177.3}, {0.0, 0.0, 0.0})
+      step_until(zone, fn -> status_of(zone, 109, 270) == :active end, "Ric", 8_000)
+      advance(zone, 109, 270, 1)
+      step_until(zone, fn -> status_of(zone, 109, 274) == :active end, "Goonbot")
+
+      assert eventually(fn -> creatures_of(zone, 52_112, {4600.32, -913.34, -841.3}, 5.0) != [] end, 3_000), "veteran Goonbot"
+      assert creatures_of(zone, 23_843, {4600.32, -913.34, -841.3}, 50.0) == []
+      [goon | _] = creatures_of(zone, 52_112, {4600.32, -913.34, -841.3}, 5.0)
+      assert goon.entity.level == 50
+      assert eventually(fn -> length(creatures_of(zone, 52_114, {4600.32, -913.34, -841.3}, 20.0)) == 2 end, 3_000), "veteran Grinder Smashbots"
+    end
+  end
+
   describe "the rounds" do
     defp finish_intro(zone) do
       step_until(zone, fn -> public_events(zone)[109] end, "the intro started")

@@ -231,6 +231,42 @@ Fidelity level 2. **Not simulated yet.**
 
 Issues: [#246](https://github.com/jrimmer/bezgelor/issues/246) (client test); #250 Level 3, #247 player-action rooms, #248 stealth, #249 unbuilt challenges.
 
+## Adventures
+
+### Crimelords of Whitevale (adventure, level 40)
+
+Fidelity level 2. **Not simulated yet.**
+
+| Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
+|---|---:|---:|---:|---|---|---|---|
+| Goonbot (No Place Like Home) (miniboss) | 2 | 202,720 | 0.08 | not simulated yet |  | none recorded | #262, #267, #263, #264, #265, #266 |
+| Captain Onghr (I, Captain) | 2 | 339,080 | 0.08 | not simulated yet |  | none recorded | #262, #267, #263, #264, #265, #266 |
+| Cap'n Barugh (Loose Ends: Redmoon) | 2 | 257,920 | 0.08 | not simulated yet |  | none recorded | #262, #267, #263, #264, #265, #266 |
+| Tragg (The Meatlocker) | 2 | 266,270 | 0.08 | not simulated yet |  | none recorded | #262, #267, #263, #264, #265, #266 |
+| Overbot (Loose Ends: Protostar) | 2 | 471,010 | 0.08 | not simulated yet |  | none recorded | #262, #267, #263, #264, #265, #266 |
+| Haggar the Hammer (Loose Ends: Darkspur) | 2 | 217,000 | 0.08 | not simulated yet |  | none recorded | #262, #267, #263, #264, #265, #266 |
+| Bad Cop Skarn (Redmoon Rescue) | 2 | 252,462 | 0.08 | not simulated yet |  | none recorded | #262, #267, #263, #264, #265, #266 |
+| Assassin Kozrek (Big Trouble in Little Mikros) (miniboss) | 2 | 208,500 | 0.08 | not simulated yet |  | none recorded | #262, #267, #263, #264, #265, #266 |
+| "Sureshot" Semi Wric (miniboss) | 2 | 203,500 | 0.08 | not simulated yet |  | none recorded | #262, #267, #263, #264, #265, #266 |
+| "Quick Draw" Jensen (miniboss) | 2 | 223,500 | 0.08 | not simulated yet |  | none recorded | #262, #267, #263, #264, #265, #266 |
+| Assassin Alcina (miniboss) | 2 | 208,500 | 0.08 | not simulated yet |  | none recorded | #262, #267, #263, #264, #265, #266 |
+| "Ma" Thrasher (Blood Feud) (miniboss) | 2 | 433,800 | 0.08 | not simulated yet |  | none recorded | #262, #267, #263, #264, #265, #266 |
+| "Pa" Thrasher (Training Day) (miniboss) | 2 | 135,840 | 0.08 | not simulated yet |  | none recorded | #262, #267, #263, #264, #265, #266 |
+| Deserter Drekaar (miniboss) | 2 | 135,850 | 0.08 | not simulated yet |  | none recorded | #262, #267, #263, #264, #265, #266 |
+| Deserter Kolaza (miniboss) | 2 | 140,560 | 0.08 | not simulated yet |  | none recorded | #262, #267, #263, #264, #265, #266 |
+| Deserter Zania (miniboss) | 2 | 134,670 | 0.08 | not simulated yet |  | none recorded | #262, #267, #263, #264, #265, #266 |
+| Protostar Hackerbot (Defend the Null Point!) (miniboss) | 2 | 109,620 | 0.08 | not simulated yet |  | none recorded | #262, #267, #263, #264, #265, #266 |
+| "Scars" Bragg (miniboss) | 2 | 215,600 | 0.08 | not simulated yet |  | none recorded | #262, #267, #263, #264, #265, #266 |
+| "Bigtime" Zorgg (miniboss) | 2 | 205,600 | 0.08 | not simulated yet |  | none recorded | #262, #267, #263, #264, #265, #266 |
+| "Double Tap" Vincenzok (miniboss) | 2 | 205,600 | 0.08 | not simulated yet |  | none recorded | #262, #267, #263, #264, #265, #266 |
+| "Hot Stuff" Grazati (miniboss) | 2 | 245,600 | 0.08 | not simulated yet |  | none recorded | #262, #267, #263, #264, #265, #266 |
+| "Scars" Bragg (miniboss) | 2 | 215,600 | 0.08 | not simulated yet |  | none recorded | #262, #267, #263, #264, #265, #266 |
+| "Bigtime" Zorgg (miniboss) | 2 | 205,600 | 0.08 | not simulated yet |  | none recorded | #262, #267, #263, #264, #265, #266 |
+| "Double Tap" Vincenzok (miniboss) | 2 | 205,600 | 0.08 | not simulated yet |  | none recorded | #262, #267, #263, #264, #265, #266 |
+| "Hot Stuff" Grazati (miniboss) | 2 | 245,600 | 0.08 | not simulated yet |  | none recorded | #262, #267, #263, #264, #265, #266 |
+
+Issues: [#262](https://github.com/jrimmer/bezgelor/issues/262) (client test); #267 Level 3, #263 bikes and carrying, #264 CSI and escorts, #265 boss mechanics, #266 notoriety.
+
 ## Expeditions
 
 ### Evil from the Ether (expedition, level 20 to 26)
@@ -282,7 +318,6 @@ These have client data and a research doc (labelled reference, derived or guess)
 | Instance | Kind | Bosses in the data |
 |---|---|---:|
 | Bay of Betrayal | adventure | 4 |
-| Crimelords of Whitevale | adventure | 4 |
 | Datascape | raid | 7 |
 | The Hycrest Insurrection | adventure | 4 |
 | Initialization Core Y-83 | raid | 1 |
