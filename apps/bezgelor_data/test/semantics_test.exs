@@ -2,7 +2,7 @@ defmodule BezgelorData.SemanticsTest do
   @moduledoc """
   The semantic registry (docs/design/semantic-registry.md,
   `priv/semantics/*.json`): every entry is well formed, every special case in
-  the quest-objective and prerequisite code is registered with an issue, and
+  the quest-objective, prerequisite and spell-effect code is registered with an issue, and
   `docs/community/semantic-registry.md` is current. The checks live in
   `tools/semantics/report.py --check` (one implementation for the report and
   the test); this runs it.
@@ -21,7 +21,8 @@ defmodule BezgelorData.SemanticsTest do
     for {file, data, key, columns} <- [
           {"quest_objectives.json", "quest_objectives.json", "questobjective", ["type"]},
           {"prerequisites.json", "prerequisites.json", "prerequisite",
-           ["prerequisiteTypeId0", "prerequisiteTypeId1", "prerequisiteTypeId2"]}
+           ["prerequisiteTypeId0", "prerequisiteTypeId1", "prerequisiteTypeId2"]},
+          {"spell_effects.json", "Spell4Effects.json", "spell4effects", ["effectType"]}
         ] do
       registry = @semantics |> Path.join(file) |> File.read!() |> Jason.decode!()
       rows = Path.expand("../priv/data/#{data}", __DIR__) |> File.read!() |> Jason.decode!() |> Map.fetch!(key)
