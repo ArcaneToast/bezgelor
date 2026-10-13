@@ -83,12 +83,29 @@ multiphase spell, the single execution of the others) of every Spell4 with sever
 | total | 7,753 | 89% without a special case |
 
 Player abilities (Spell4Base `classIdPlayer` set): 1,796 by the flag, 468 distinct, 133 stop-gap.
-Where the flag rule and the stop-gap differ (755 player executions), the stop-gap counted drawn lanes
-or cones of a different geometry as extra hits: Bolt Caster (three drawn lanes, one hidden lane per
-phase: up to 9 hits, now 3), Rapid Fire, Bum Rush, Blade Dance, Annihilation. The levelling kits
-(level 1-6 abilities) come out the same either way: one hit for Telekinetic Strike, Mind Burst,
-Crush, Zap, Particle Ejector, Electrocute and Hyper Wave; Pulse Blast's damage spell (37302) hits
-once per phase with that phase's hidden sector.
+Where the flag rule and the stop-gap differ (755 player executions), the stop-gap counted a drawn row
+whose geometry differs a little from the hidden one as an extra hit. In the class kits (SpellLevel
+abilities and the spells they proxy, levels 1-24):
+
+| Class | Ability (level) | Hits per execution, stop-gap / rule |
+|---|---|---|
+| Engineer | Zap (1): decal drawn 1 unit ahead of the hidden row | 2 / 1 |
+| Esper | Concentrated Blade (4): hidden row placed by `targetTypeFlags` 8, decal at the caster | 2 / 1 (its proxies) |
+| Stalker | Pounce (7) | 2 / 1 |
+| Engineer | Unsteady Miasma (7), Bio Shell (14), Unstable Anomaly (24) | 2 / 1 |
+| Engineer | Bolt Caster (8): three drawn lanes, one hidden lane per phase | 3 / 1 per phase (9 / 3 per cast) |
+| Esper | Projected Spirit (9), Pyrokinetic Flame (9) | 2 / 1 (Projected Spirit's last phase 3 / 2) |
+| Spellslinger | Rapid Fire (12) | 2 / 1 per phase |
+| Warrior | Flash Bang (14) | 3 / 1 |
+| Medic | Barrier (14) | 3 / 1 |
+| Warrior | Bum Rush (20) | 2 / 1 per phase |
+| Engineer | Shock Pulse (24) | 3 / 1, 2 / 1 |
+
+These are hits when the target stands in every row; a target outside the drawn extra takes the same
+either way. The rest of the level 1-6 kits come out the same: one hit for Telekinetic Strike, Mind
+Burst, Crush, Particle Ejector, Electrocute and Hyper Wave; Pulse Blast's damage spell (37302) hits once
+per phase with that phase's hidden sector. The day-one damage-per-second figures for the Engineer
+(Zap) and the Esper (Concentrated Blade) were measured with the stop-gap and come out a little lower.
 
 ## What changed
 

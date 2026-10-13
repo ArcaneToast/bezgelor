@@ -128,6 +128,11 @@ defmodule BezgelorWorld.Combat.TelegraphRowsTest do
     assert [{_, _, 41275, _}] = hits_of_one_cast(ctx, 2, 2, 25472)
   end
 
+  test "Zap (a hidden row and a decal drawn 1 unit ahead of it) hits once", ctx do
+    # The geometry stop-gap counted the decal as a second area: two hits.
+    assert [{_, _, 41438, _}] = hits_of_one_cast(ctx, 2, 2, 25635)
+  end
+
   test "Precision Strike (two identical rows, no hidden row: the stop-gap) hits once", ctx do
     assert [{_, _, 38989, _}] = hits_of_one_cast(ctx, 5, 5, {:spell4, 38989})
   end

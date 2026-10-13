@@ -140,7 +140,7 @@
             {
               "kind": "observation",
               "source": "docs/research/2026-10-12-day-one.md",
-              "note": "Day-one grind at level 7: Esper 264 damage per second against Warrior 99 and Spellslinger 94 with a hit per row; 121, 113 and 90 with one hit per distinct geometry (the flag rule gives the same for the levelling kits)."
+              "note": "Day-one grind at level 7: Esper 264 damage per second against Warrior 99 and Spellslinger 94 with a hit per row; 121, 113 and 90 with one hit per distinct geometry. The flag rule takes a further hit off Zap (Engineer) and Concentrated Blade (Esper), whose decal sits slightly apart from the hidden row."
             }
           ],
           "consumers": [
