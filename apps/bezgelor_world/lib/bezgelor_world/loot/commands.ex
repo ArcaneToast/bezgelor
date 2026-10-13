@@ -6,10 +6,11 @@ defmodule BezgelorWorld.Loot.Commands do
     * `!loot pinata [copper]` - a cash pinata (10 copper by default) at your
       feet, for you alone, sent exactly as a kill's drop
       (`BezgelorWorld.Zone.Loot.gm_pinata/4`); no kill, no achievement, no lore
-    * `!loot pinata unit|notify|faction|display [copper]` - the same, narrowed
-      for a crash hunt: only the PinataLoot unit, only the ServerLootNotify, or
-      both with the pinata unit carrying your faction (or its creature's
-      display info) instead of 0
+    * `!loot pinata nodisplay|unit|notify|faction [copper]` - the same,
+      narrowed for a crash hunt: the pinata unit without its model
+      (DisplayInfo 0, as pinatas were sent until 2026-10-13), only the
+      PinataLoot unit, only the ServerLootNotify, or the unit carrying your
+      faction instead of 0
     * `!loot pinata kill` - kill your target with GM damage, so its normal
       kill path drops its loot (`!script damage 100`)
     * `!loot pinatas` - whether drops appear as pinatas
@@ -25,8 +26,16 @@ defmodule BezgelorWorld.Loot.Commands do
   alias BezgelorWorld.Loot.Settings
   alias BezgelorWorld.Zone.Instance
 
-  @usage "Usage: !loot pinata [unit|notify|faction|display] [copper] | pinata kill | pinatas [on|off]"
-  @mode_atoms %{"full" => :full, "unit" => :unit, "notify" => :notify, "faction" => :faction, "display" => :display}
+  @usage "Usage: !loot pinata [nodisplay|unit|notify|faction] [copper] | pinata kill | pinatas [on|off]"
+  # "display" is the default now (kept as a name for the morning test notes)
+  @mode_atoms %{
+    "full" => :full,
+    "display" => :full,
+    "nodisplay" => :nodisplay,
+    "unit" => :unit,
+    "notify" => :notify,
+    "faction" => :faction
+  }
   @modes Map.keys(@mode_atoms)
   @max_copper 10_000_000
 

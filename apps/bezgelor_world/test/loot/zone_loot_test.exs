@@ -500,11 +500,13 @@ defmodule BezgelorWorld.Loot.ZoneLootTest do
     packet(:a, :server_entity_create)
     packet(:a, :server_loot_notify)
     assert Enum.any?(drops(ctx.pid), &(&1.pinata_faction != 0))
-    assert BezgelorWorld.Loot.Commands.run(["pinata", "display"], ctx.zone, a.guid, nil) =~ "(display)"
+    # A pinata carries its creature's model: the copper pinata (Creature2 19830,
+    # display group 28680) is Creature2DisplayInfo 26461; `nodisplay` sends 0.
+    assert Enum.all?(drops(ctx.pid), &(&1.pinata_display == 26_461))
+    assert BezgelorWorld.Loot.Commands.run(["pinata", "nodisplay"], ctx.zone, a.guid, nil) =~ "(nodisplay)"
     packet(:a, :server_entity_create)
     packet(:a, :server_loot_notify)
-    # the copper pinata (Creature2 19830, display group 28680) is Creature2DisplayInfo 26461
-    assert Enum.any?(drops(ctx.pid), &(&1.pinata_display == 26_461))
+    assert Enum.count(drops(ctx.pid), &(&1.pinata_display == 0)) == 1
 
     assert BezgelorWorld.Loot.Commands.run(["pinata", "x"], ctx.zone, a.guid, nil) =~ "Usage"
     assert BezgelorWorld.Loot.Commands.run(["pinata", "kill"], ctx.zone, a.guid, nil) =~ "Target a creature"

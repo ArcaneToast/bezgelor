@@ -313,7 +313,9 @@ defmodule BezgelorWorld.Zone.Loot do
             group_id: party.group_id,
             pinata_creature: pinata_creature(drop),
             pinata_faction: Map.get(config, :gm_faction, 0),
-            pinata_display: if(Map.get(config, :gm_display, false), do: pinata_display(pinata_creature(drop)), else: 0),
+            # Every unit the client is sent carries its model; a pinata sent with
+            # DisplayInfo 0 is the leading suspect for the 2026-10-12 crash.
+            pinata_display: if(Map.get(config, :gm_no_display, false), do: 0, else: pinata_display(pinata_creature(drop))),
             created_at: now,
             expires_at: now + config.pinata_lifetime_ms
           })
@@ -384,14 +386,14 @@ defmodule BezgelorWorld.Zone.Loot do
   GM test aid (`!loot pinata`): a cash pinata of `amount` copper at the
   player's feet, for the player alone, shown exactly as a kill's drop (the
   same ServerEntityCreate and ServerLootNotify) with the player as the
-  notify's owner unit. `mode` narrows it down for a crash hunt: `:full`,
-  `:unit` (only the PinataLoot unit), `:notify` (only the ServerLootNotify),
-  `:faction` (both, the unit carrying the player's faction instead of 0) or
-  `:display` (both, the unit carrying its creature's Creature2DisplayInfo
-  instead of 0).
-  `{reply, state}`.
+  notify's owner unit. `mode` narrows it down for a crash hunt: `:full` (as
+  a kill drops it: the unit carries its creature's Creature2DisplayInfo),
+  `:nodisplay` (the unit with DisplayInfo 0, as pinatas were sent until
+  2026-10-13), `:unit` (only the PinataLoot unit), `:notify` (only the
+  ServerLootNotify) or `:faction` (the unit carrying the player's faction
+  instead of 0). `{reply, state}`.
   """
-  @spec gm_pinata(map(), non_neg_integer(), pos_integer(), :full | :unit | :notify | :faction | :display) ::
+  @spec gm_pinata(map(), non_neg_integer(), pos_integer(), :full | :nodisplay | :unit | :notify | :faction) ::
           {String.t(), map()}
   def gm_pinata(state, guid, amount, mode \\ :full) do
     case state.entities[guid] do
@@ -399,8 +401,8 @@ defmodule BezgelorWorld.Zone.Loot do
         config =
           Config.get()
           |> Map.put(:pinatas, true)
-          |> Map.put(:gm_show, if(mode in [:faction, :display], do: :full, else: mode))
-          |> Map.put(:gm_display, mode == :display)
+          |> Map.put(:gm_show, if(mode in [:faction, :nodisplay], do: :full, else: mode))
+          |> Map.put(:gm_no_display, mode == :nodisplay)
           |> Map.put(:gm_faction, if(mode == :faction, do: player_faction(state, player), else: 0))
 
         party = %{key: {:solo, guid}, group_id: nil, members: [guid], settings: nil}
