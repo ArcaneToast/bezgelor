@@ -726,3 +726,15 @@ sub-event anchors (JSON spawns are only the objective targets).
 | 49629 | (-2645.8, -881.0, -1766.2) | 0 | 50 | 4141 | objective 1736: 'Get the Farmers past the guards' |
 | 49634 | (-2639.1, -852.3, -1744.3) | 0 | 20 | 4141 | objective 1737: 'Destroy the Chua War Blimp by rocketing up to it'; objective 1758: 'Overload the Chua Warblimp's $m(creature=18235)' |
 
+## Build status (2026-10-13): Level 2
+
+Built from this research by `tools/research/hycrest_insurrection.py`; the note with the basis of every choice, the tests and the client checklist is
+`docs/research/2026-10-13-hycrest-insurrection.md`; the designed values are in `docs/design/designed-values.md` ("The Hycrest Insurrection").
+
+* **Level 1**: entry (`!instance enter 1149`, the Simulation Entrance, InstancePortal 96), the start at the abandoned barn, an exit portal (Creature2 36869)
+  beside it and after the finale, eight bosses with real abilities, phases and a soft enrage, group-boss loot, no lockout.
+* **Level 2**: the intro and its bypass vote, the five stages with all fifteen missions, the five votes, the branch table, the regroups, the medal, the
+  failure and restart of a stage, every documented mechanic (escorts, families, the carried shield parts, the stabilizer window, the jetpacks, the land
+  mines, the falling rocks of the tunnel, the seals, the Razordisks, the Hide in Crowds stand-in).
+* Not built or stand-ins: #269 (Level 3), #270 (achievements, the rookie), #271 (mechanics that need the client), #272 (open questions).
+

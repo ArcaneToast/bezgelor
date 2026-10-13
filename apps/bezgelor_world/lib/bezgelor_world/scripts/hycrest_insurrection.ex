@@ -1,0 +1,815 @@
+defmodule BezgelorWorld.Scripts.HycrestInsurrection do
+  @moduledoc """
+  The Hycrest Insurrection (world 1149, an Exile adventure at level 15): a choose-your-own-story run of five stages
+  played as public events. Runs once per instance. Research and the label of every value:
+  `docs/research/2026-10-13-hycrest-insurrection.md`, `docs/dungeons/hycrest-insurrection.md`, the instance data
+  `hycrest-insurrection.json` (`routes`) and `public_event_dungeons.json` (events 418-434 and 445).
+
+  ## The run
+
+    1. **Intro** (event 418): the Vice-Marshal's briefing aboard the drop ship (20 s), then the meeting with Vesna
+       Taranoft at the abandoned barn. The group may vote to bypass it (vote 54, "Skip Ahead" / "Stay Put").
+    2. **Main event 419** (type 8) starts and holds the votes; its medal carriers decide the medal.
+    3. **Stage 1** is voted (vote 45: The Farmer's Daughter, The Science of Revenge, Leveling the Field), **stage 2**
+       is voted (vote 46: The Great Escape, The Keymaster, Jailbreak), **stage 3** follows from the two choices (Breach
+       of Protocol, The Thresher Initiative or Midnight Counterstrike), **stage 4** is voted from the stage 3 you got
+       (vote 47, 48 or 49: Clearance, Raid Warning, The Underground) and **stage 5**, the finale, follows from stage 4
+       (Raid Warning: Priority Target; The Underground: Coup de Grace; Clearance: All Aboard).
+    4. After each stage the group **regroups** (event 445) at a rally point; the stage's reward is the event's.
+    5. The finale's end completes the adventure (`instance.completed`, an exit portal).
+
+  ## What this module does
+
+  The branch table, the votes, the regroups, the medal clocks (a carrier objective of event 419 per medal that is
+  failed when the time or a wipe takes it), deaths, the retry of a stage whose event failed, and the **stage triggers**
+  of `Scripts.HycrestInsurrection.Stage` (spawns, objectives, timers, walkers, hazards: everything a sub-event does
+  that the event engine does not do by itself from its objective rows). The bosses and mechanics with their own
+  creature scripts are `...Mine`, `...Sigil`, `...Crowd`, `...SuppressionBot` and the data-driven `Script.Encounter`.
+
+  Logging `[Adventure]`; events `encounter.mechanic` (`stage <id> started / done / failed`, `vote <id>`, `regroup`),
+  `instance.completed`.
+  """
+  use BezgelorWorld.Script, map: 1149
+
+  require Logger
+
+  alias BezgelorWorld.PublicEvent
+  alias BezgelorWorld.Script.{Context, Encounter}
+  alias BezgelorWorld.Scripts.HycrestInsurrection.Stage
+
+  @world 1149
+  @intro 418
+  @main 419
+  @regroup 445
+  @bypass_vote 54
+  @level 15
+  @max_depth 6
+  @retry_ms 8_000
+  @hazard_caster 56_572
+  @hazard_faction 691
+
+  @doc "The main event."
+  def public_event, do: @main
+
+  @doc "The branch data of the instance (`routes.branches`)."
+  def branches, do: Stage.routes()["branches"] || %{}
+
+  # -- the branches (pure) -----------------------------------------------------------------------------------------
+
+  @doc "The options of a vote, as sub-event ids, in the client's option order."
+  def vote_options(vote_id), do: Stage.routes()["votes"][to_string(vote_id)]["options"]
+
+  @doc """
+  The stage 3 event for the stage 1 and stage 2 events. The pairs the guides document map to one event
+  (`branches.third.table`); the others are drawn from the three (`Application` env `:hycrest_third` fixes it).
+  """
+  def third(first, second) do
+    third = branches()["third"]
+
+    case Application.get_env(:bezgelor_world, :hycrest_third) do
+      id when is_integer(id) -> id
+      _ -> third["table"]["#{first},#{second}"] || Enum.random(third["pool"])
+    end
+  end
+
+  @doc "The vote that follows stage 3 event `third` (fourth stage), and the finale for each stage 4 event."
+  def fourth_vote(third), do: branches()["fourth"][to_string(third)]
+  def finale(fourth), do: branches()["finale"][to_string(fourth)]
+
+  @doc "The regroup objective after a stage."
+  def rally(event), do: get_in(Stage.routes(), ["stages", to_string(event), "rally"])
+
+  # -- load ----------------------------------------------------------------------------------------------------------
+
+  @impl true
+  def on_load(ctx) do
+    instance = Context.instance(ctx)
+    difficulty = (instance && instance[:difficulty]) || 0
+
+    state = %{
+      difficulty: difficulty,
+      started_at: now(ctx),
+      main_at: nil,
+      live: MapSet.new([@intro]),
+      event: nil,
+      stage_no: 0,
+      path: [],
+      choices: %{},
+      fired: MapSet.new(),
+      counters: %{},
+      windows: %{},
+      carrying: MapSet.new(),
+      walkers: %{},
+      hazards: MapSet.new(),
+      deaths: 0,
+      wipes: 0,
+      lost: MapSet.new(),
+      retries: 0,
+      bypass_asked: false,
+      hidden: %{},
+      unseen: false,
+      complete: false
+    }
+
+    Logger.info("[Adventure] Hycrest Insurrection started (#{inspect(instance && instance.owner)})", zone_id: @world)
+    {actions, state} = start_event(state, @intro, ctx)
+    {actions, state}
+  end
+
+  # The first player to arrive is asked whether to skip the intro (a vote needs members).
+  @impl true
+  def on_add_to_map(%{type: :player}, ctx) do
+    s = state(ctx)
+
+    if s.bypass_asked or @intro not in s.live do
+      :ok
+    else
+      {[{:public_event, :vote, @intro, {@bypass_vote, 1}}], %{s | bypass_asked: true}}
+    end
+  end
+
+  def on_add_to_map(_entity, _ctx), do: :ok
+
+  # -- the event engine's reports ------------------------------------------------------------------------------------
+
+  @impl true
+  def on_public_event_objective(event, objective, status, count, ctx) do
+    s = state(ctx)
+
+    if MapSet.member?(s.live, event) do
+      conds =
+        case status do
+          :active when count == 0 -> ["active:#{objective}"]
+          :active -> ["count:#{objective}:#{count}"]
+          :succeeded -> ["done:#{objective}"]
+          :failed -> ["failed:#{objective}"]
+          _ -> []
+        end
+
+      fire(s, event, conds, ctx, nil)
+    else
+      :ok
+    end
+  end
+
+  @impl true
+  def on_public_event_vote(@intro, @bypass_vote, winner, ctx) do
+    s = state(ctx)
+    Logger.info("[Adventure] Hycrest Insurrection: the group #{if winner == 0, do: "skips", else: "plays"} the intro", zone_id: @world)
+    mechanic("vote 54", if(winner == 0, do: "skip", else: "play"))
+    if winner == 0 and @intro in s.live, do: [{:public_event, :complete, @intro, :success}], else: :ok
+  end
+
+  def on_public_event_vote(@main, vote_id, winner, ctx) do
+    s = state(ctx)
+    options = vote_options(vote_id)
+    event = Enum.at(options, winner) || hd(options)
+    Logger.info("[Adventure] Hycrest Insurrection: vote #{vote_id} chose option #{winner}, stage #{event}", zone_id: @world)
+    mechanic("vote #{vote_id}", "option #{winner}")
+    s = %{s | choices: Map.put(s.choices, vote_id, event)}
+    {a1, s} = carrier_progress(s)
+    {a2, s} = start_stage(s, event, ctx)
+    {a1 ++ a2, s}
+  end
+
+  def on_public_event_vote(_event, _vote, _winner, _ctx), do: :ok
+
+  @impl true
+  def on_public_event_finish(@intro, result, ctx) do
+    s = state(ctx)
+    s = %{s | live: MapSet.delete(s.live, @intro)}
+
+    if result == :success and not s.complete and s.main_at == nil do
+      begin_main(s, ctx)
+    else
+      {[], s}
+    end
+  end
+
+  def on_public_event_finish(@regroup, result, ctx) do
+    s = state(ctx)
+    s = %{s | live: MapSet.delete(s.live, @regroup)}
+
+    if result == :success and s.event != nil and not s.complete do
+      next_stage(s, ctx)
+    else
+      {[], s}
+    end
+  end
+
+  def on_public_event_finish(@main, result, ctx), do: finished_main(result, ctx)
+
+  def on_public_event_finish(event, result, ctx) do
+    s = state(ctx)
+
+    if event == s.event and MapSet.member?(s.live, event) do
+      stage_finished(s, event, result, ctx)
+    else
+      :ok
+    end
+  end
+
+  # -- the run ------------------------------------------------------------------------------------------------------------
+
+  defp begin_main(s, ctx) do
+    Logger.info("[Adventure] Hycrest Insurrection: the intro is over, the adventure begins", zone_id: @world)
+    s = %{s | main_at: now(ctx), live: MapSet.put(s.live, @main)}
+    medals = Stage.routes()["medals"]
+
+    actions =
+      [{:public_event, :start, @main}] ++
+        [
+          {:timer, :silver_clock, medals["silver_ms"]},
+          {:timer, :gold_clock, medals["gold_ms"]},
+          {:timer, {:first_vote}, 4_000}
+        ]
+
+    {actions, s}
+  end
+
+  @impl true
+  def on_timer({:first_vote}, _data, ctx), do: ask(state(ctx), 1, ctx)
+  def on_timer({:ask, n}, _data, ctx), do: ask(state(ctx), n, ctx)
+  def on_timer({:retry, event}, _data, ctx), do: retry(state(ctx), event, ctx)
+  def on_timer(:silver_clock, _data, ctx), do: lose(state(ctx), :silver_obj, "the 30 minutes are over")
+  def on_timer(:gold_clock, _data, ctx), do: lose(state(ctx), :gold_obj, "the 25 minutes are over")
+  def on_timer({:stage, event, name}, _data, ctx), do: from_timer(state(ctx), event, name, ctx)
+  def on_timer({:walk, id}, _data, ctx), do: walk_step(state(ctx), id, ctx)
+  def on_timer({:hazard, event, id}, _data, ctx), do: hazard_fall(state(ctx), event, id, ctx)
+  def on_timer({:hazard_gone, tag}, _data, _ctx), do: [{:despawn, {:spawned, tag}}]
+  def on_timer(_name, _data, _ctx), do: :ok
+
+  # Stage 1 and 2 are voted; stage 3 follows; stage 4 is voted; stage 5 follows.
+  defp ask(s, 1, _ctx), do: {[{:public_event, :vote, @main, {45, 0}}], %{s | stage_no: 0}}
+  defp ask(s, 2, _ctx), do: {[{:public_event, :vote, @main, {46, 0}}], s}
+
+  defp ask(s, 3, ctx) do
+    event = third(s.choices[45], s.choices[46])
+    Logger.info("[Adventure] Hycrest Insurrection: stage 3 is #{event} (after #{s.choices[45]} and #{s.choices[46]})", zone_id: @world)
+    start_stage(s, event, ctx)
+  end
+
+  defp ask(s, 4, _ctx) do
+    vote = fourth_vote(s.path |> hd())
+    {[{:public_event, :vote, @main, {vote, 0}}], s}
+  end
+
+  defp ask(s, 5, ctx) do
+    start_stage(s, finale(s.path |> hd()), ctx)
+  end
+
+  # The medal carriers of event 419 that are earned by finishing: one stage done is one of the three "stage" objectives.
+  defp carrier_progress(s), do: {[], s}
+
+  defp start_stage(s, event, ctx) do
+    stage_no = s.stage_no + 1
+    Logger.info("[Adventure] Hycrest Insurrection: stage #{stage_no} is #{Stage.stage(event)["name"]} (#{event})", zone_id: @world)
+    mechanic("stage #{event}", "started")
+
+    s = %{s | event: event, stage_no: stage_no, live: MapSet.put(s.live, event)}
+    {actions, s} = start_event(s, event, ctx)
+
+    Bezgelor.Events.emit(:expedition_phase, %{event_id: event, phase: stage_no, world_id: @world, instance_id: instance_id(ctx)})
+    {actions, s}
+  end
+
+  defp instance_id(ctx), do: elem(Context.zone(ctx), 1)
+
+  # `{:public_event, :start}` and the event's start triggers.
+  defp start_event(s, event, ctx) do
+    {actions, s} = fire(s, event, ["start"], ctx, nil) |> normalize(s)
+    {[{:public_event, :start, event}] ++ actions, s}
+  end
+
+  defp normalize({actions, s}, _old), do: {actions, s}
+  defp normalize(actions, s) when is_list(actions), do: {actions, s}
+  defp normalize(_other, s), do: {[], s}
+
+  defp stage_finished(s, event, :success, ctx) do
+    Logger.info("[Adventure] Hycrest Insurrection: #{Stage.stage(event)["name"]} (#{event}) done after #{div(now(ctx) - (s.main_at || s.started_at), 1000)} s", zone_id: @world)
+    mechanic("stage #{event}", "done")
+    s = %{s | live: MapSet.delete(s.live, event), path: [event | s.path]}
+    cleanup = cleanup(event, s)
+
+    if s.stage_no >= 5 do
+      {more, s} = finish(s, ctx)
+      {cleanup ++ more, s}
+    else
+      {a, s} = regroup(s, event)
+      {cleanup ++ a, s}
+    end
+  end
+
+  defp stage_finished(s, event, _failure, _ctx) do
+    Logger.warning("[Adventure] Hycrest Insurrection: #{Stage.stage(event)["name"]} (#{event}) failed; it starts again in #{div(@retry_ms, 1000)} s", zone_id: @world)
+    mechanic("stage #{event}", "failed")
+    s = %{s | live: MapSet.delete(s.live, event), retries: s.retries + 1}
+    {cleanup(event, s) ++ [{:timer, {:retry, event}, @retry_ms}], reset_stage(s, event)}
+  end
+
+  # A stage that failed (the explosives were not planted in time) starts again from its beginning.
+  defp retry(s, event, ctx) do
+    if s.event == event and not s.complete do
+      Logger.info("[Adventure] Hycrest Insurrection: #{Stage.stage(event)["name"]} (#{event}) again", zone_id: @world)
+      s = %{s | live: MapSet.put(s.live, event)}
+      start_event(s, event, ctx)
+    else
+      {[], s}
+    end
+  end
+
+  defp reset_stage(s, event) do
+    keep = fn {{ev, _}, _} -> ev != event end
+    fired = s.fired |> Enum.reject(fn {ev, _} -> ev == event end) |> MapSet.new()
+    %{s | fired: fired, counters: s.counters |> Enum.filter(keep) |> Map.new(), windows: s.windows |> Enum.filter(keep) |> Map.new()}
+  end
+
+  # Everything a finished (or failed) stage spawned goes, the hazards stop.
+  defp cleanup(event, s) do
+    despawns = for g <- Stage.groups(event), do: {:despawn, {:spawned, Stage.tag(g)}}
+    cancels = for {ev, id} <- s.hazards, ev == event, do: {:cancel_timer, {:hazard, ev, id}}
+    walkers = for {id, w} <- s.walkers, w.event == event, do: {:cancel_timer, {:walk, id}}
+    despawns ++ cancels ++ walkers
+  end
+
+  # The group regroups at the stage's rally point (event 445) before the next stage.
+  defp regroup(s, event) do
+    rally = rally(event)
+    mechanic("regroup", "stage #{event}")
+    s = %{s | live: MapSet.put(s.live, @regroup)}
+    {[{:public_event, :start, @regroup}, {:public_event, :activate, @regroup, rally}], s}
+  end
+
+  defp next_stage(s, _ctx) do
+    case s.stage_no do
+      1 -> {[{:timer, {:ask, 2}, 3_000}], s}
+      2 -> {[{:timer, {:ask, 3}, 3_000}], s}
+      3 -> {[{:timer, {:ask, 4}, 3_000}], s}
+      4 -> {[{:timer, {:ask, 5}, 3_000}], s}
+      _ -> {[], s}
+    end
+  end
+
+  # -- the end ------------------------------------------------------------------------------------------------------------
+
+  defp finish(s, ctx) do
+    elapsed = now(ctx) - (s.main_at || s.started_at)
+    Logger.info("[Adventure] Hycrest Insurrection cleared in #{div(elapsed, 1000)} s (#{s.deaths} deaths, #{s.wipes} wipes)", zone_id: @world)
+    routes = Stage.routes()
+    exit = routes["exit"]
+    {x, y, z} = Stage.position(%{"wl" => exit["wl"], "dx" => exit["dx"] || 0, "dz" => exit["dz"] || 0})
+
+    actions = [
+      {:public_event, :advance, @main, routes["medals"]["main_obj"], 1},
+      {:public_event, :complete, @main, :success},
+      {:spawn, exit["creature_id"], {x, y, z}, tag: :exit, entity_type: exit["entity_type"], display_info: exit["display_info"], faction: 219},
+      {:cancel_timers}
+    ]
+
+    {actions, %{s | complete: true}}
+  end
+
+  defp finished_main(result, ctx) do
+    s = state(ctx)
+    {world, _} = Context.zone(ctx)
+    event = BezgelorWorld.Zone.PublicEvents.get(ctx.z).events[@main]
+    points = if event, do: PublicEvent.medal_points(event), else: 0
+    medal = if event && result == :success, do: PublicEvent.medal_tier(event, 0), else: 0
+    elapsed_s = div(now(ctx) - (s.main_at || s.started_at), 1000)
+
+    for p <- Context.players(ctx) do
+      Bezgelor.Events.emit(:instance_completed, %{
+        character_id: p.character_id,
+        world_id: world,
+        difficulty: 0,
+        duration_s: elapsed_s,
+        medal: medal,
+        medal_points: points,
+        deaths: s.deaths,
+        challenges: 0,
+        outcome: to_string(result)
+      })
+    end
+
+    Logger.info("[Adventure] Hycrest Insurrection finished: #{result}, medal #{medal} (#{points} points) in #{elapsed_s} s, #{s.deaths} deaths", zone_id: world)
+    {[{:cancel_timers}], %{s | complete: true}}
+  end
+
+  # -- medals -----------------------------------------------------------------------------------------------------------
+
+  defp lose(s, which, why) do
+    obj = Stage.routes()["medals"][to_string(which)]
+
+    if s.complete or MapSet.member?(s.lost, obj) do
+      :ok
+    else
+      Logger.info("[Adventure] Hycrest Insurrection: medal objective #{obj} lost: #{why}", zone_id: @world)
+      {[{:public_event, :fail, @main, obj}], %{s | lost: MapSet.put(s.lost, obj)}}
+    end
+  end
+
+  @impl true
+  def on_unit_death(%{type: :player, guid: guid}, _killer, ctx) do
+    s = %{state(ctx) | deaths: state(ctx).deaths + 1}
+    others = Enum.filter(Context.players(ctx), &(&1.guid != guid and &1.alive?))
+    wipe? = others == []
+    s = if wipe?, do: %{s | wipes: s.wipes + 1}, else: s
+
+    {a1, s} = (lose(s, :deathless_obj, "a player died") |> normalize(s))
+    {a2, s} = if wipe?, do: lose(s, :gold_obj, "the group wiped") |> normalize(s), else: {[], s}
+    if wipe?, do: Logger.warning("[Adventure] Hycrest Insurrection: the group wiped (#{s.wipes})", zone_id: @world)
+    {a1 ++ a2, s}
+  end
+
+  def on_unit_death(%{type: :creature, creature_id: cid, guid: guid}, _killer, ctx) do
+    s = state(ctx)
+
+    Enum.reduce(MapSet.to_list(s.live), {[], s}, fn event, {acc, s} ->
+      kills = if cid in Stage.kill_ids(event), do: ["killed:#{cid}"], else: []
+      cleared = for g <- Stage.groups(event), cleared?(ctx, g, guid), do: "cleared:#{g}"
+      {more, s} = fire(s, event, kills ++ cleared, ctx, nil) |> normalize(s)
+      {acc ++ more, s}
+    end)
+  end
+
+  def on_unit_death(_unit, _killer, _ctx), do: :ok
+
+  # The group is down when the dying creature was in it and no other is alive.
+  defp cleared?(ctx, group, dying) do
+    guids = Context.spawned(ctx, Stage.tag(group))
+
+    dying in guids and
+      Enum.all?(guids, fn g ->
+        g == dying or
+          case Context.creature(ctx, g) do
+            %{alive?: true} -> false
+            _ -> true
+          end
+      end)
+  end
+
+  # -- activations --------------------------------------------------------------------------------------------------------
+
+  @impl true
+  def on_activate(player, %{creature_id: cid} = unit, _kind, ctx) when is_integer(cid) do
+    s = state(ctx)
+
+    Enum.reduce(MapSet.to_list(s.live), {[], s}, fn event, {acc, s} ->
+      triggers = Stage.matching(event, "activated:#{cid}")
+      {more, s} = Enum.reduce(triggers, {[], s}, &activation(&1, &2, event, player, unit, ctx))
+      {acc ++ more, s}
+    end)
+  end
+
+  def on_activate(_player, _unit, _kind, _ctx), do: :ok
+
+  defp activation(t, {acc, s}, event, player, unit, ctx) do
+    key = {event, t["id"]}
+    guid = player.guid
+
+    cond do
+      t["repeat"] != true and MapSet.member?(s.fired, key) ->
+        {acc, s}
+
+      t["needs"] == "carrying" and not MapSet.member?(s.carrying, guid) ->
+        {acc, s}
+
+      t["needs"] == "not_carrying" and MapSet.member?(s.carrying, guid) ->
+        {acc, s}
+
+      true ->
+        {ready?, s} = window(t, s, key, unit, ctx)
+
+        if ready? do
+          s =
+            case {t["sets"], t["clears"]} do
+              {"carrying", _} -> %{s | carrying: MapSet.put(s.carrying, guid)}
+              {_, "carrying"} -> %{s | carrying: MapSet.delete(s.carrying, guid)}
+              _ -> s
+            end
+
+          unit_actions = if t["despawn"], do: [{:despawn, unit.guid}], else: []
+          {more, s} = run_trigger(t, s, event, ctx, guid)
+          {acc ++ unit_actions ++ more, s}
+        else
+          {acc, s}
+        end
+    end
+  end
+
+  # `window`: need `n` different units within `ms` (the four balance stabilizers within eleven seconds).
+  defp window(%{"window" => %{"need" => need, "ms" => ms}}, s, key, unit, ctx) do
+    t = now(ctx)
+    seen = [{t, unit.guid} | Map.get(s.windows, key, [])] |> Enum.filter(fn {at, _} -> t - at <= ms end) |> Enum.uniq_by(&elem(&1, 1))
+
+    if length(seen) >= need do
+      {true, %{s | windows: Map.delete(s.windows, key)}}
+    else
+      {false, %{s | windows: Map.put(s.windows, key, seen)}}
+    end
+  end
+
+  defp window(_t, s, _key, _unit, _ctx), do: {true, s}
+
+  # -- triggers -------------------------------------------------------------------------------------------------------------
+
+  # The triggers of `event` that `conds` fire.
+  defp fire(s, event, conds, ctx, actor, depth \\ 0) do
+    if depth > @max_depth do
+      {[], s}
+    else
+      Enum.reduce(conds, {[], s}, fn cond, {acc, s} ->
+        {more, s} =
+          Enum.reduce(Stage.matching(event, cond), {[], s}, fn t, {a, s} ->
+            {b, s} = run_trigger(t, s, event, ctx, actor, depth)
+            {a ++ b, s}
+          end)
+
+        {acc ++ more, s}
+      end)
+    end
+  end
+
+  defp run_trigger(t, s, event, ctx, actor, depth \\ 0) do
+    key = {event, t["id"]}
+
+    cond do
+      t["repeat"] != true and MapSet.member?(s.fired, key) ->
+        {[], s}
+
+      is_integer(t["times"]) and Map.get(s.counters, key, 0) + 1 < t["times"] ->
+        {[], %{s | counters: Map.update(s.counters, key, 1, &(&1 + 1))}}
+
+      true ->
+        s = %{s | fired: MapSet.put(s.fired, key), counters: Map.delete(s.counters, key)}
+        run_verbs(t["do"] || [], s, event, ctx, actor, depth)
+    end
+  end
+
+  defp run_verbs(verbs, s, event, ctx, actor, depth) do
+    Enum.reduce(verbs, {[], s}, fn verb, {acc, s} ->
+      {more, s} = verb(verb, s, event, ctx, actor, depth)
+      {acc ++ more, s}
+    end)
+  end
+
+  # -- the verbs --------------------------------------------------------------------------------------------------------------
+
+  defp verb(%{"spawn" => _} = v, s, event, _ctx, _actor, _depth) do
+    ids = Stage.ids(v)
+    positions = Stage.positions(v)
+    per = max(length(positions) |> div(length(ids)), 1)
+    tag = v["group"] && Stage.tag(v["group"])
+
+    spawns =
+      positions
+      |> Enum.with_index()
+      |> Enum.map(fn {pos, i} ->
+        id = Enum.at(ids, rem(div(i, per), length(ids)))
+        opts = [level: v["level"] || @level, yaw: (v["yaw"] || 0) * :math.pi() / 180] ++ if(tag, do: [tag: tag], else: []) ++ if(v["aggro"], do: [aggro: true], else: []) ++ if(v["faction"], do: [faction: v["faction"]], else: [])
+        {:spawn, id, pos, Map.new(opts)}
+      end)
+
+    ref = tag && {:spawned, tag}
+
+    flags =
+      for {key, flag} <- [{"passive", :passive}, {"stationary", :stationary}, {"invulnerable", :invulnerable}], v[key], into: %{}, do: {flag, true}
+
+    extra =
+      if ref do
+        (if flags == %{}, do: [], else: [{:set_flags, ref, flags}]) ++
+          (if v["hp"], do: [{:set_max_health, ref, v["hp"]}], else: []) ++
+          (if v["scale"], do: [{:set_damage_scale, ref, v["scale"] / 1}], else: []) ++
+          (if v["no_attack"], do: [{:auto_attack, ref, false}], else: [])
+      else
+        []
+      end
+
+    {spawns ++ extra, log(s, event, "spawn #{inspect(ids)}")}
+  end
+
+  defp verb(%{"despawn" => group}, s, _event, _ctx, _actor, _depth), do: {[{:despawn, {:spawned, Stage.tag(group)}}], s}
+  # (creatures another script spawned, such as the adds of a boss, are named by their Creature2 id)
+  defp verb(%{"despawn_creature" => cid}, s, _event, _ctx, _actor, _depth), do: {[{:despawn, {:creature_id, cid}}], s}
+  defp verb(%{"kill_creature" => cid}, s, _event, _ctx, _actor, _depth), do: {[{:kill, {:creature_id, cid}}], s}
+  defp verb(%{"kill" => group}, s, _event, _ctx, _actor, _depth), do: {[{:kill, {:spawned, Stage.tag(group)}}], s}
+
+  defp verb(%{"flags" => group, "set" => flags}, s, _event, _ctx, _actor, _depth),
+    do: {[{:set_flags, {:spawned, Stage.tag(group)}, Map.new(flags, fn {k, v} -> {String.to_atom(k), v} end)}], s}
+
+  defp verb(%{"faction" => group, "to" => faction} = v, s, _event, _ctx, _actor, _depth) do
+    ref = {:spawned, Stage.tag(group)}
+    {[{:set_faction, ref, faction}] ++ if(v["aggro"], do: [{:evade, ref}], else: []), s}
+  end
+
+  defp verb(%{"advance" => objective} = v, s, event, _ctx, _actor, _depth),
+    do: {[{:public_event, :advance, v["event"] || event, objective, v["n"] || 1}], s}
+
+  defp verb(%{"activate" => objective} = v, s, event, _ctx, _actor, _depth),
+    do: {[{:public_event, :activate, v["event"] || event, objective}], s}
+
+  defp verb(%{"fail" => objective} = v, s, event, _ctx, _actor, _depth),
+    do: {[{:public_event, :fail, v["event"] || event, objective}], s}
+
+  defp verb(%{"finish" => result}, s, event, _ctx, _actor, _depth),
+    do: {[{:public_event, :complete, event, if(result == "failure", do: :failure, else: :success)}], s}
+
+  defp verb(%{"timer" => name, "ms" => ms}, s, event, _ctx, _actor, _depth), do: {[{:timer, {:stage, event, name}, ms}], s}
+  defp verb(%{"cancel" => name}, s, event, _ctx, _actor, _depth), do: {[{:cancel_timer, {:stage, event, name}}], s}
+
+  defp verb(%{"say" => text} = v, s, _event, _ctx, _actor, _depth), do: {[{:say, {:creature_id, v["by"]}, text}], s}
+  defp verb(%{"yell" => text} = v, s, _event, _ctx, _actor, _depth), do: {[{:yell, {:creature_id, v["by"]}, text}], s}
+
+  defp verb(%{"signal" => name}, s, event, ctx, actor, depth), do: fire(s, event, ["signal:#{name}"], ctx, actor, depth + 1)
+
+  defp verb(%{"cast" => group, "spell" => spell} = v, s, _event, _ctx, _actor, _depth) do
+    ref = if group == "players", do: :players, else: {:spawned, Stage.tag(group)}
+    target = case v["target"] do "self" -> :self; _ -> :target end
+    {[{:cast, ref, spell, target}], s}
+  end
+
+  defp verb(%{"hurt" => "players", "amount" => amount}, s, _event, _ctx, _actor, _depth), do: {[{:hurt, :players, amount, nil}], s}
+
+  defp verb(%{"push" => who, "wl" => wl} = v, s, _event, _ctx, actor, _depth) do
+    {x, y, z} = Stage.position(%{"wl" => wl, "dx" => v["dx"] || 0, "dy" => v["dy"] || 0, "dz" => v["dz"] || 0})
+    target = if who == "actor" and is_integer(actor), do: actor, else: :players
+    {[{:push, target, {x, y, z}}], s}
+  end
+
+  defp verb(%{"aura" => who, "spell" => spell}, s, _event, _ctx, actor, _depth) do
+    case {who, actor} do
+      {"actor", guid} when is_integer(guid) -> {[{:apply_aura, guid, spell}], s}
+      _ -> {[{:apply_aura, :players, spell}], s}
+    end
+  end
+
+  defp verb(%{"unaura" => who, "spell" => spell}, s, _event, _ctx, actor, _depth) do
+    case {who, actor} do
+      {"actor", guid} when is_integer(guid) -> {[{:remove_aura, guid, spell}], s}
+      _ -> {[{:remove_aura, :players, spell}], s}
+    end
+  end
+
+  defp verb(%{"hazard" => id, "on" => true}, s, event, _ctx, _actor, _depth) do
+    h = Stage.hazards(event)[id]
+    s = %{s | hazards: MapSet.put(s.hazards, {event, id})}
+    {[{:timer, {:hazard, event, id}, h["first_ms"] || h["every_ms"]}], log(s, event, "hazard #{id} on")}
+  end
+
+  defp verb(%{"hazard" => id, "on" => false}, s, event, _ctx, _actor, _depth),
+    do: {[{:cancel_timer, {:hazard, event, id}}], %{s | hazards: MapSet.delete(s.hazards, {event, id})}}
+
+  defp verb(%{"walk" => group, "path" => path} = v, s, event, ctx, _actor, _depth) do
+    id = v["id"] || group
+    walker = %{event: event, group: group, path: Enum.map(path, &Stage.position/1), speed: (v["speed"] || 4.0) / 1, wait: v["wait"], leg: 0}
+    s = %{s | walkers: Map.put(s.walkers, id, walker)}
+    walk_leg(s, id, ctx)
+  end
+
+  defp verb(%{"signal_creature" => cid, "name" => name}, s, _event, _ctx, _actor, _depth),
+    do: {[{:signal, {:creature_id, cid}, name, %{}}], s}
+
+  # A hit of a share of a creature's maximum health (the rebels' fire on Major Rhadman, an orbital strike).
+  defp verb(%{"hurt_pct" => cid, "pct" => pct}, s, _event, ctx, _actor, _depth) do
+    hits =
+      for c <- Context.creatures(ctx, cid), c.alive?, is_integer(c.max_health), do: {:hurt, c.guid, max(trunc(c.max_health * pct / 100), 1), nil}
+
+    {hits, s}
+  end
+
+  defp verb(%{"log" => text}, s, event, _ctx, _actor, _depth), do: {[{:log, :info, "[Adventure] #{event}: #{text}"}], s}
+
+  defp verb(other, s, event, _ctx, _actor, _depth) do
+    Logger.warning("[Adventure] Hycrest Insurrection: stage #{event} has a verb nothing runs: #{inspect(other)}", zone_id: @world)
+    {[], s}
+  end
+
+  defp log(s, event, what) do
+    Logger.debug("[Adventure] #{event}: #{what}")
+    s
+  end
+
+  # A timer a stage set.
+  defp from_timer(s, event, name, ctx) do
+    if MapSet.member?(s.live, event), do: fire(s, event, ["timer:#{name}"], ctx, nil), else: :ok
+  end
+
+  # A signal from a boss or a creature script: fires `signal:` triggers of the live stages.
+  @impl true
+  def on_signal("crowd_hide", %{guid: guid, on: on, crowd: crowd}, ctx) do
+    s = state(ctx)
+    crowds = Map.get(s.hidden, guid, MapSet.new())
+    crowds = if on, do: MapSet.put(crowds, crowd), else: MapSet.delete(crowds, crowd)
+    s = %{s | hidden: if(MapSet.size(crowds) == 0, do: Map.delete(s.hidden, guid), else: Map.put(s.hidden, guid, crowds))}
+    alive = for p <- Context.players(ctx), p.alive?, do: p.guid
+    all_hidden? = alive != [] and Enum.all?(alive, &Map.has_key?(s.hidden, &1))
+
+    if all_hidden? != s.unseen do
+      Logger.info("[Adventure] Hycrest Insurrection: the group is #{if all_hidden?, do: "hidden in a crowd", else: "seen again"}", zone_id: @world)
+      guards = Stage.routes()["crowd"]["guards"]
+      {for(id <- guards, do: {:set_flags, {:creature_id, id}, %{passive: all_hidden?}}), %{s | unseen: all_hidden?}}
+    else
+      {[], s}
+    end
+  end
+
+  # GM and tests: start a stage (`!script signal` with `"stage"` and `%{event: 421}`), out of order.
+  def on_signal("stage", %{event: event} = data, ctx) when is_integer(event) do
+    s = state(ctx)
+    s = if s.main_at == nil, do: %{s | main_at: now(ctx), live: MapSet.put(s.live, @main)}, else: s
+    s = if n = data[:stage_no], do: %{s | stage_no: n - 1}, else: s
+    start_stage(s, event, ctx)
+  end
+
+  def on_signal(name, _data, ctx) when is_binary(name) or is_atom(name) do
+    s = state(ctx)
+
+    Enum.reduce(MapSet.to_list(s.live), {[], s}, fn event, {acc, s} ->
+      {more, s} = fire(s, event, ["signal:#{name}"], ctx, nil) |> normalize(s)
+      {acc ++ more, s}
+    end)
+  end
+
+  # -- walkers: the escorted and the following ---------------------------------------------------------------------------
+
+  # Move the group to the next point of its path; check back when it should be there.
+  defp walk_leg(s, id, ctx) do
+    w = s.walkers[id]
+    target = Enum.at(w.path, w.leg)
+    ref = {:spawned, Stage.tag(w.group)}
+
+    from =
+      case Context.spawned(ctx, Stage.tag(w.group)) |> List.first() |> then(&(&1 && Context.creature(ctx, &1))) do
+        %{position: p} -> p
+        _ -> target
+      end
+
+    ms = Stage.walk_ms(Context.distance(from, target), w.speed)
+    {[{:move_to, ref, target, w.speed}, {:timer, {:walk, id}, ms}], s}
+  end
+
+  defp walk_step(s, id, ctx) do
+    case s.walkers[id] do
+      nil ->
+        :ok
+
+      w ->
+        near? =
+          w.wait == nil or
+            case Context.spawned(ctx, Stage.tag(w.group)) |> List.first() |> then(&(&1 && Context.creature(ctx, &1))) do
+              %{position: p} -> Context.players_in_range(ctx, p, w.wait) != []
+              _ -> false
+            end
+
+        cond do
+          not near? ->
+            {[{:timer, {:walk, id}, 1_500}], s}
+
+          w.leg + 1 >= length(w.path) ->
+            {actions, s} = fire(s, w.event, ["walked:#{id}"], ctx, nil) |> normalize(s)
+            {actions, %{s | walkers: Map.delete(s.walkers, id)}}
+
+          true ->
+            s = %{s | walkers: Map.put(s.walkers, id, %{w | leg: w.leg + 1})}
+            walk_leg(s, id, ctx)
+        end
+    end
+  end
+
+  # -- hazards: ground telegraphs that fall on random players -----------------------------------------------------------------
+
+  defp hazard_fall(s, event, id, ctx) do
+    h = Stage.hazards(event)[id]
+
+    if MapSet.member?(s.hazards, {event, id}) and h do
+      centre = Stage.position(h["wl"])
+      range = h["radius"] || 60.0
+      targets = Context.players_in_range(ctx, centre, range)
+      count = min(h["count"] || 1, length(targets))
+      every = h["every_ms"] + if(h["jitter_ms"], do: :rand.uniform(h["jitter_ms"]), else: 0)
+
+      falls =
+        for p <- Enum.take_random(targets, count), n = :erlang.unique_integer([:positive]) do
+          tag = String.to_atom("hy_hz_#{n}")
+
+          [
+            {:spawn, @hazard_caster, p.position, %{tag: tag, level: @level, faction: @hazard_faction}},
+            {:cast, {:spawned, tag}, h["spell"], :self},
+            {:timer, {:hazard_gone, tag}, h["linger_ms"] || 3_000}
+          ]
+        end
+
+      {List.flatten(falls) ++ [{:timer, {:hazard, event, id}, every}], s}
+    else
+      :ok
+    end
+  end
+
+  # -- helpers ----------------------------------------------------------------------------------------------------------------
+
+  defp mechanic(name, outcome),
+    do: Bezgelor.Events.emit(:encounter_mechanic, %{character_id: nil, name: "Hycrest Insurrection", mechanic: name, outcome: outcome})
+
+  @doc false
+  def difficulty(ctx), do: Encounter.difficulty(ctx)
+end

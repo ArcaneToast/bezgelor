@@ -8,12 +8,12 @@ This page compares what Bezgelor holds with the facts harvested from archived re
 
 | What | Count |
 |---|---:|
-| creatures in scope | 4,954 |
+| creatures in scope | 4,978 |
 | creatures with a fact | 362 |
 | creatures in scope with no name in our texts (cannot be matched) | 9 |
-| built-instance bosses and minibosses | 382 |
+| built-instance bosses and minibosses | 385 |
 | of those, with a fact | 187 |
-| built-instance creatures in scope | 1,439 |
+| built-instance creatures in scope | 1,463 |
 | built-instance creatures with a fact | 293 |
 | vendors in scope (vendor_inventories.json) | 80 |
 | vendors with retail stock | 66 |
@@ -33,16 +33,16 @@ The ids in the facts are the client's: ability rows: 1,579; ability spell ids th
 
 | Area | confirmed | contradicted | filled | no source |
 |---|---:|---:|---:|---:|
-| creature level | 326 | 2 | 2 | 4624 |
-| creature health | 224 | 106 | 0 | 4624 |
-| creature abilities | 77 | 56 | 154 | 4667 |
-| creature health vs retail capture | 2242 | 15 | 0 | 2697 |
+| creature level | 326 | 2 | 2 | 4648 |
+| creature health | 224 | 106 | 0 | 4648 |
+| creature abilities | 77 | 53 | 157 | 4691 |
+| creature health vs retail capture | 2242 | 15 | 0 | 2721 |
 | guide numbers (Dulfy, patch notes) | 12 | 12 | 30 | 0 |
-| instance creature level | 260 | 0 | 2 | 1177 |
-| instance creature health | 160 | 102 | 0 | 1177 |
-| instance creature abilities | 77 | 56 | 148 | 1158 |
+| instance creature level | 260 | 0 | 2 | 1201 |
+| instance creature health | 160 | 102 | 0 | 1201 |
+| instance creature abilities | 77 | 53 | 151 | 1182 |
 | vendor stock | 9 | 56 | 1 | 14 |
-| drop pools | 2 | 102 | 103 | 4747 |
+| drop pools | 2 | 102 | 103 | 4771 |
 | quest level | 652 | 2 | 0 | 145 |
 | quest minimum level | 652 | 2 | 0 | 145 |
 | quest giver | 537 | 2 | 50 | 210 |
@@ -180,11 +180,10 @@ Tracked in [#230](https://github.com/jrimmer/bezgelor/issues/230) (health) and [
 
 ### Abilities in the source that our encounter data lacks
 
-56 contradicted.
+53 contradicted.
 
 | Creature | Instance | Retail abilities not in ours |
 |---|---:|---:|
-| Arsenax Severus (17928) | hycrest-insurrection | Onslaught, Slash, Slice |
 | Blisterbone Dreglord (19818) | malgrave-trail | Bleed, Burning Flames, Longshot, Mortar, Plasma Shot, Shell Storm |
 | Gurk (20828) | malgrave-trail | Clobber, Directed Rage, Smash, Sweeping Strike |
 | Corporal Vizrek (22168) | siege-of-tempest-refuge | Skull Splitter |
@@ -208,7 +207,6 @@ Tracked in [#230](https://github.com/jrimmer/bezgelor/issues/230) (health) and [
 | Avatus (48213) | datascape | Annihilation, Binding Strike, Burning Exhaust, Disruption Beam, Holo-Crush, Holo-Swipe, Invalidate, Nullifying Rays, Obliteration Beam, Phase Punch, Spell Name Missing, Swipe |
 | Warmonger Agratha (48295) | datascape | Cleave |
 | Augmented Servitor of Avatus (48375) | datascape | Logic Dart |
-| Major Rhadman (48613) | hycrest-insurrection | Blast, Precision Blast, Shot, Wild Barrage |
 | Datascape (48719) | datascape | Spell Name Missing |
 | Datascape (48720) | datascape | Spell Name Missing |
 | Datascape (48724) | datascape | Spell Name Missing |
@@ -216,7 +214,6 @@ Tracked in [#230](https://github.com/jrimmer/bezgelor/issues/230) (health) and [
 | Datascape (48907) | datascape | Spell Name Missing |
 | Experiment X-89 (49198) | genetic-archives | Deadly Bite, Forceful Smash |
 | Abstract Augmentation Algorithm (49985) | datascape | Data Deconstruction |
-| Suppressionbot Mk. II (50758) | hycrest-insurrection | Carpet Bombing, Eradicate, Exterminate, Rock 'Em, Smash, Swipe |
 | Panzera (52436) | war-of-the-wilds | Leap, Plasma Whip, Whirlwind |
 | Lord Hoarfrost (52497) | war-of-the-wilds | Pound, Rock Throw, Swipe |
 | Fleshmonger Vratorg (52964) | genetic-archives | Bite |

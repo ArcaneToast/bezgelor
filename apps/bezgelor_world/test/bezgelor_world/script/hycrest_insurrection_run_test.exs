@@ -1,0 +1,397 @@
+defmodule BezgelorWorld.Script.HycrestInsurrectionRunTest do
+  @moduledoc """
+  The Hycrest Insurrection's director (`Scripts.HycrestInsurrection`) in a real zone: the intro, the votes, the stages (their triggers,
+  spawns, walkers and hazards), the regroups, the medal clocks and the finale. The bosses' own fights are in
+  `HycrestInsurrectionBossTest`. Stages are started out of order with the `"stage"` signal where the test is about the stage only.
+  """
+  use BezgelorWorld.ScriptCase, async: false
+
+  alias BezgelorWorld.Script.{Encounter, EncounterSpec, Registry}
+  alias BezgelorWorld.Scripts.HycrestInsurrection, as: Adventure
+  alias BezgelorWorld.Scripts.HycrestInsurrection.{Mine, Stage}
+
+  @barn {-2526.8, -925.8, -1190.9}
+  @sturdy 1_000_000_000
+
+  defp spec_for(creature_id) do
+    {_, spec} = Enum.find(EncounterSpec.load_instance_encounters(), fn {_, s} -> s.creature_id == creature_id end)
+    spec
+  end
+
+  defp bound_scripts(ids) do
+    for id <- ids do
+      module = Registry.lookup(:creature, id) |> Enum.find_value(fn {m, _} -> if m in [Encounter, Mine], do: m end)
+      {:creature, [id], module, spec_for(id)}
+    end
+  end
+
+  defp adventure_zone(bound \\ []) do
+    zone =
+      start_zone(
+        scripts: [{:map, :all, Adventure, nil}] ++ bound_scripts(bound),
+        instance: %{kind: :adventure, owner: nil, difficulty: 0, defeated: []}
+      )
+
+    assert eventually(fn -> public_events(zone)[418] end, 3_000), "event 418 did not start: #{inspect(script_errors(zone), limit: 3)}"
+    zone
+  end
+
+  defp join(zone, position \\ @barn) do
+    guid = enter(zone, connection(), position: position, character: %{level: 15})
+    :ok = Instance.update_entity(zone, guid, &%{&1 | health: @sturdy, max_health: @sturdy})
+    guid
+  end
+
+  defp state_of(zone), do: script_state(zone, "HycrestInsurrection")
+  defp event(zone, id), do: public_events(zone)[id]
+
+  defp status_of(zone, ev, objective) do
+    case event(zone, ev) do
+      %{objective_states: states} -> Enum.find_value(states, &if(&1.id == objective, do: &1.status))
+      _ -> nil
+    end
+  end
+
+  defp count_of(zone, ev, objective) do
+    case event(zone, ev) do
+      %{objective_states: states} -> Enum.find_value(states, &if(&1.id == objective, do: &1.count))
+      _ -> nil
+    end
+  end
+
+  defp running?(zone, id), do: match?(%{status: :active}, event(zone, id))
+  defp live(zone, id), do: zone |> creatures_of(id, @barn, 3_000.0) |> Enum.filter(&(&1.ai.state != :dead))
+  defp kill_all(zone, player, id), do: for(c <- live(zone, id), do: damage(zone, c.entity.guid, player, @sturdy))
+  defp go_to(zone, guid, pos), do: Instance.update_entity(zone, guid, &%{&1 | position: pos})
+  defp stage(zone, ev), do: Instance.scripts(zone, {:signal_maps, "stage", %{event: ev}})
+  defp adv(zone, ev, objective, n \\ 1), do: activity(zone, {:advance, ev, objective, n})
+  defp timer(zone, name), do: trigger(zone, "HycrestInsurrection", :on_timer, [name, nil])
+
+  defp activated(zone, player, creature_id, guid \\ 1),
+    do: trigger(zone, "HycrestInsurrection", :on_activate, [%{name: "Scripted", guid: player}, %{creature_id: creature_id, guid: guid}, :activate])
+
+  describe "the run" do
+    test "the intro: Dawson and Vesna stand by the barn, the briefing runs, and the end of the intro starts the adventure and its first vote" do
+      zone = adventure_zone()
+      join(zone)
+      assert status_of(zone, 418, 2113) == :active
+      assert live(zone, 18_365) != [] and live(zone, 17_778) != []
+      refute running?(zone, 419)
+
+      adv(zone, 418, 2113)
+      assert eventually(fn -> status_of(zone, 418, 2155) == :active end, 3_000)
+      assert status_of(zone, 418, 189) == :inactive
+      activity(zone, {:stop, 418, :success})
+
+      assert eventually(fn -> running?(zone, 419) end, 4_000), "the adventure did not begin: #{inspect(script_errors(zone), limit: 3)}"
+      assert status_of(zone, 419, 1708) == :active
+      assert Enum.all?([5237, 5238, 5239], &(status_of(zone, 419, &1) == :active))
+      assert eventually(fn -> event(zone, 419).vote == %{id: 45, votes: 0} end, 8_000), "the first vote did not open"
+    end
+
+    test "the first vote chooses the stage: The Science of Revenge starts its lab, Groo comes after three scientists, his death ends the stage and the group regroups" do
+      zone = adventure_zone([23_503])
+      player = join(zone)
+      activity(zone, {:stop, 418, :success})
+      assert eventually(fn -> event(zone, 419) && event(zone, 419).vote end, 8_000)
+
+      Instance.activity(zone, player, {:vote, %{event_id: 419, vote_id: 45, team: 1, choice: 1}})
+      assert eventually(fn -> running?(zone, 421) end, 3_000), "stage 1 did not start: #{inspect(script_errors(zone), limit: 3)}"
+      assert state_of(zone).choices == %{45 => 421} and state_of(zone).stage_no == 1
+
+      assert eventually(fn -> length(live(zone, 50_465)) + length(live(zone, 50_466)) + length(live(zone, 17_824)) == 3 end, 3_000)
+      assert live(zone, 23_503) == []
+      for id <- [50_465, 50_466, 17_824], do: kill_all(zone, player, id)
+      assert eventually(fn -> status_of(zone, 421, 202) == :succeeded end, 3_000)
+      assert eventually(fn -> live(zone, 23_503) != [] end, 3_000), "Groo did not appear"
+
+      kill_all(zone, player, 23_503)
+      assert eventually(fn -> status_of(zone, 421, 1947) == :succeeded end, 3_000)
+      assert eventually(fn -> running?(zone, 445) end, 3_000), "no regroup: #{inspect(script_errors(zone), limit: 3)}"
+      assert status_of(zone, 445, 1775) == :active and status_of(zone, 445, 1776) == :inactive
+      assert state_of(zone).path == [421]
+
+      # at Sinnatus's Barn the group is together: the regroup is done and the second vote follows
+      go_to(zone, player, Stage.anchor(24_808))
+      assert eventually(fn -> not running?(zone, 445) end, 5_000)
+      assert eventually(fn -> event(zone, 419).vote == %{id: 46, votes: 0} end, 10_000), "the second vote did not open"
+    end
+  end
+
+  describe "the stages" do
+    test "every stage starts: its event runs and its first objectives are active without a script error" do
+      for ev <- [420, 421, 422, 423, 424, 425, 426, 427, 428, 429, 430, 431, 432, 433, 434] do
+        zone = adventure_zone()
+        join(zone)
+        stage(zone, ev)
+        assert eventually(fn -> running?(zone, ev) end, 3_000), "stage #{ev}: #{inspect(script_errors(zone), limit: 3)}"
+        assert script_errors(zone) == [], "stage #{ev}"
+        assert state_of(zone).event == ev
+
+        first = Enum.at(Stage.stage(ev)["triggers"], 0)
+        if first["on"] == "start", do: assert(eventually(fn -> creatures_of(zone, hd(List.wrap(hd(first["do"])["spawn"])), @barn, 3_000.0) != [] end, 3_000), "stage #{ev} spawned nothing")
+      end
+    end
+
+    test "Leveling the Field: a part is carried to a granary, one at a time; ten returned finish the stage" do
+      zone = adventure_zone()
+      player = join(zone)
+      stage(zone, 422)
+      assert eventually(fn -> length(live(zone, 48_056)) == 12 end, 3_000)
+      assert length(live(zone, 50_713)) == 3
+
+      [a, b | _] = Enum.map(live(zone, 48_056), & &1.entity.guid)
+      activated(zone, player, 48_056, a)
+      assert eventually(fn -> status_of(zone, 422, 191) == :succeeded end, 3_000)
+      assert MapSet.member?(state_of(zone).carrying, player)
+      assert_action(zone, {:apply_aura, ^player, 57_748})
+      assert length(live(zone, 48_056)) == 11
+
+      activated(zone, player, 48_056, b)
+      assert length(live(zone, 48_056)) == 11, "a second part cannot be taken while one is carried"
+
+      # no part, nothing to hand over
+      activated(zone, 99, 50_713)
+      assert count_of(zone, 422, 1732) == 0
+      for _ <- 1..10 do
+        activated(zone, player, 50_713)
+        parts = live(zone, 48_056)
+        if parts != [], do: activated(zone, player, 48_056, hd(parts).entity.guid)
+      end
+
+      assert eventually(fn -> status_of(zone, 422, 1732) == :succeeded end, 3_000), "returned: #{count_of(zone, 422, 1732)}"
+      assert eventually(fn -> running?(zone, 445) end, 3_000)
+      assert status_of(zone, 445, 1774) == :active
+    end
+
+    test "The Great Escape: a family leaves with the player near, an ambush waits at the barn, and a kept family is one escaped" do
+      zone = adventure_zone()
+      player = join(zone, Stage.anchor(24_808))
+      stage(zone, 423)
+      assert eventually(fn -> length(live(zone, 17_884)) == 1 and length(live(zone, 50_931)) == 1 and length(live(zone, 50_935)) == 1 end, 3_000)
+
+      activated(zone, player, 17_884)
+      assert Map.has_key?(state_of(zone).walkers, "s423_thatcher")
+      assert_action(zone, {:move_to, {:spawned, :hy_s423_thatcher}, {_, _, _}, _})
+      assert eventually(fn -> length(live(zone, 17_857)) + length(live(zone, 17_858)) > 0 end, 3_000), "a patrol meets them on the road"
+
+      timer(zone, {:walk, "s423_thatcher"})
+      assert eventually(fn -> not Map.has_key?(state_of(zone).walkers, "s423_thatcher") end, 3_000)
+      assert_action(zone, {:spawn, 17_858, {_, _, _}, %{aggro: true}})
+
+      for id <- [17_857, 17_858], do: kill_all(zone, player, id)
+      assert eventually(fn -> count_of(zone, 423, 203) == 1 end, 3_000), "the family is safe: #{count_of(zone, 423, 203)}"
+      assert eventually(fn -> live(zone, 17_884) == [] end, 3_000)
+    end
+
+    test "Jailbreak: freeing the farmers marches them on, four stabilizers within the window destroy the blimp" do
+      zone = adventure_zone()
+      player = join(zone, Stage.anchor(13_108))
+      stage(zone, 425)
+      assert eventually(fn -> length(live(zone, 48_141)) == 4 and length(live(zone, 17_992)) == 1 end, 3_000)
+
+      adv(zone, 425, 208)
+      assert eventually(fn -> status_of(zone, 425, 208) == :succeeded and live(zone, 18_236) != [] end, 3_000)
+      assert live(zone, 17_992) == [], "the freed farmers are the Hycrest Farmers now"
+      adv(zone, 425, 1736, 1)
+      assert eventually(fn -> count_of(zone, 425, 1736) == 1 end, 3_000)
+      assert eventually(fn -> live(zone, 17_858) != [] end, 3_000), "guards at the second panel"
+      adv(zone, 425, 1736, 2)
+      assert eventually(fn -> status_of(zone, 425, 1736) == :succeeded end, 3_000)
+
+      assert eventually(fn -> length(live(zone, 18_235)) == 4 and live(zone, 17_991) != [] and length(live(zone, 48_254)) == 2 end, 3_000), "the blimp stands: #{inspect(script_errors(zone), limit: 2)}"
+      activated(zone, player, 48_254)
+      assert_action(zone, {:push, ^player, {_, _, _}})
+
+      [s1, s2, s3, s4] = Enum.map(live(zone, 18_235), & &1.entity.guid)
+      for s <- [s1, s2, s3], do: activated(zone, player, 18_235, s)
+      assert status_of(zone, 425, 1758) in [nil, :inactive], "three are not enough"
+      activated(zone, player, 18_235, s4)
+      assert eventually(fn -> count_of(zone, 425, 1758) == 4 end, 3_000)
+      assert eventually(fn -> status_of(zone, 425, 1737) == :succeeded end, 3_000), "the blimp is down"
+      assert eventually(fn -> status_of(zone, 425, 2170) == :active end, 3_000)
+    end
+
+    test "Breach of Protocol: Arsenax and his ambushers; the objective needs the adds down and him gone" do
+      zone = adventure_zone()
+      player = join(zone, Stage.anchor(13_109))
+      stage(zone, 426)
+      assert eventually(fn -> live(zone, 56_411) != [] end, 3_000)
+      adv(zone, 426, 207)
+      assert eventually(fn -> live(zone, 48_373) != [] and length(live(zone, 17_954)) >= 4 end, 3_000)
+
+      kill_all(zone, player, 17_954)
+      assert eventually(fn -> count_of(zone, 426, 1767) == 1 end, 3_000)
+      assert status_of(zone, 426, 1767) == :active
+      Instance.scripts(zone, {:signal_maps, "arsenax_left", %{}})
+      assert eventually(fn -> status_of(zone, 426, 1767) == :succeeded end, 3_000)
+      assert eventually(fn -> running?(zone, 445) end, 3_000)
+    end
+
+    test "Clearance: hack a bot to bring the farmers out, six scanned finish the scan" do
+      zone = adventure_zone()
+      player = join(zone, Stage.anchor(24_880))
+      stage(zone, 429)
+      assert eventually(fn -> length(live(zone, 48_438)) == 1 or live(zone, 48_438) != [] end, 3_000)
+      assert live(zone, 48_434) == []
+      activated(zone, player, 48_438)
+      assert eventually(fn -> status_of(zone, 429, 541) == :succeeded end, 3_000)
+      assert eventually(fn -> length(live(zone, 48_434)) + length(live(zone, 50_805)) == 8 end, 3_000)
+
+      farmers = Enum.map(live(zone, 48_434) ++ live(zone, 50_805), &{&1.entity.creature_id, &1.entity.guid})
+      for {cid, guid} <- Enum.take(farmers, 5), do: activated(zone, player, cid, guid)
+      assert count_of(zone, 429, 1923) == 5
+      {cid, guid} = Enum.at(farmers, 5)
+      activated(zone, player, cid, guid)
+      assert eventually(fn -> status_of(zone, 429, 1923) == :succeeded end, 3_000)
+      assert eventually(fn -> status_of(zone, 429, 2167) == :active end, 3_000)
+    end
+
+    test "All Aboard: the guards, the explosives, three waves, then the Suppressionbot; the stage and the adventure end" do
+      zone = adventure_zone([50_758])
+      player = join(zone, Stage.anchor(39_450))
+      Instance.scripts(zone, {:signal_maps, "stage", %{event: 432, stage_no: 5}})
+      assert eventually(fn -> live(zone, 48_032) != [] end, 3_000)
+      adv(zone, 432, 1975)
+      assert eventually(fn -> status_of(zone, 432, 1976) == :active end, 3_000)
+      go_to(zone, player, Stage.anchor(13_142))
+      assert eventually(fn -> status_of(zone, 432, 190) == :active and status_of(zone, 432, 1887) == :active end, 4_000), "the trap: #{inspect(script_errors(zone), limit: 2)}"
+      assert eventually(fn -> live(zone, 17_857) != [] end, 3_000)
+
+      for id <- [17_857, 17_858, 17_859], do: kill_all(zone, player, id)
+      assert eventually(fn -> status_of(zone, 432, 2301) == :succeeded and live(zone, 17_939) != [] end, 3_000)
+      activated_drive = hd(live(zone, 17_939))
+      assert activated_drive.entity.creature_id == 17_939
+      adv(zone, 432, 190)
+      adv(zone, 432, 1887)
+      assert eventually(fn -> status_of(zone, 432, 2165) == :active end, 4_000)
+
+      for wave <- 1..3 do
+        assert eventually(fn -> live(zone, 49_118) != [] end, 3_000), "wave #{wave}"
+        kill_all(zone, player, 49_118)
+        kill_all(zone, player, 17_859)
+        kill_all(zone, player, 17_858)
+        assert eventually(fn -> count_of(zone, 432, 1868) == wave end, 3_000), "wave #{wave} counted: #{count_of(zone, 432, 1868)}"
+      end
+
+      assert eventually(fn -> live(zone, 50_758) != [] end, 3_000), "the Suppressionbot comes after the third wave"
+      kill_all(zone, player, 50_758)
+      assert eventually(fn -> status_of(zone, 432, 2165) == :succeeded end, 3_000)
+      assert eventually(fn -> not running?(zone, 432) end, 3_000)
+      assert state_of(zone).complete, "the finale ends the adventure"
+      assert_action(zone, {:spawn, 36_869, {_, _, _}, _})
+    end
+
+    test "a stage whose event failed starts again after a pause (the explosives not planted in time)" do
+      zone = adventure_zone()
+      join(zone)
+      stage(zone, 432)
+      assert eventually(fn -> running?(zone, 432) end, 3_000)
+      adv(zone, 432, 1975)
+      activity(zone, {:stop, 432, :failure})
+      assert eventually(fn -> not running?(zone, 432) end, 3_000)
+      assert_action(zone, {:timer, {:retry, 432}, 8_000})
+      timer(zone, {:retry, 432})
+      assert eventually(fn -> running?(zone, 432) end, 3_000)
+      assert status_of(zone, 432, 1975) == :active, "from the beginning"
+    end
+
+    test "Priority Target: Arsenax is friendly until he has spoken, then hostile" do
+      zone = adventure_zone()
+      join(zone, Stage.anchor(45_894))
+      stage(zone, 433)
+      assert eventually(fn -> length(live(zone, 49_485)) == 3 end, 3_000)
+      adv(zone, 433, 1969, 3)
+      assert eventually(fn -> status_of(zone, 433, 780) == :active end, 3_000)
+      adv(zone, 433, 780)
+      assert eventually(fn -> live(zone, 17_928) != [] end, 3_000)
+      boss = hd(live(zone, 17_928)).entity.guid
+      flags = Instance.get_creature(zone, boss).script_flags
+      assert flags[:passive] && flags[:invulnerable]
+      adv(zone, 433, 195)
+      assert eventually(fn -> status_of(zone, 433, 2177) == :active end, 3_000)
+      adv(zone, 433, 2177)
+      assert eventually(fn -> not Map.get(Instance.get_creature(zone, boss).script_flags, :invulnerable, false) end, 3_000)
+      assert_action(zone, {:set_faction, {:spawned, :hy_s433_boss}, 1_452})
+    end
+
+    test "Coup de Grace: the escort walks with a player near, three waves and Twilo Pim, the citizens help against Rhadman" do
+      zone = adventure_zone([48_778])
+      player = join(zone, Stage.anchor(39_000))
+      stage(zone, 434)
+      assert eventually(fn -> live(zone, 17_777) != [] end, 3_000)
+      adv(zone, 434, 1841)
+      assert eventually(fn -> Map.has_key?(state_of(zone).walkers, "s434_lysion") end, 3_000)
+      timer(zone, {:walk, "s434_lysion"})
+      timer(zone, {:walk, "s434_lysion"})
+      go_to(zone, player, Stage.anchor(38_945))
+      assert eventually(fn -> live(zone, 48_597) != [] end, 4_000), "the panel stands once he has arrived: #{inspect(state_of(zone).walkers)}"
+      adv(zone, 434, 1823)
+      assert eventually(fn -> status_of(zone, 434, 1824) == :active end, 3_000)
+      assert eventually(fn -> live(zone, 17_857) != [] end, 3_000)
+
+      for id <- [17_857, 17_858, 17_859, 18_509], do: kill_all(zone, player, id)
+      assert eventually(fn -> count_of(zone, 434, 1824) == 1 end, 3_000)
+      for id <- [17_857, 17_858, 18_509], do: kill_all(zone, player, id)
+      assert eventually(fn -> count_of(zone, 434, 1824) == 2 end, 3_000)
+      assert eventually(fn -> live(zone, 48_778) != [] end, 3_000), "Twilo Pim is the third wave"
+      kill_all(zone, player, 48_778)
+      assert eventually(fn -> status_of(zone, 434, 1824) == :succeeded end, 3_000)
+      assert eventually(fn -> live(zone, 48_613) != [] and live(zone, 17_733) != [] end, 3_000), "Rhadman and the square's citizens"
+
+      citizen = hd(live(zone, 17_733))
+      before = Instance.get_creature(zone, hd(live(zone, 48_613)).entity.guid).entity.health
+      activated(zone, player, 17_733, citizen.entity.guid)
+      timer(zone, {:stage, 434, "rebels"})
+      assert eventually(fn -> Instance.get_creature(zone, hd(live(zone, 48_613)).entity.guid).entity.health < before end, 3_000)
+    end
+  end
+
+  describe "the medal clocks, deaths and the end" do
+    test "the 30 and 25 minutes take the silver and gold carriers; a wipe takes gold and the deathless carrier" do
+      zone = adventure_zone()
+      player = join(zone)
+      activity(zone, {:stop, 418, :success})
+      assert eventually(fn -> running?(zone, 419) end, 4_000)
+
+      timer(zone, :silver_clock)
+      assert eventually(fn -> status_of(zone, 419, 5237) == :failed end, 3_000)
+      assert status_of(zone, 419, 5238) == :active
+
+      trigger(zone, "HycrestInsurrection", :on_unit_death, [%{type: :player, guid: player}, nil])
+      assert eventually(fn -> status_of(zone, 419, 5238) == :failed and status_of(zone, 419, 5239) == :failed end, 3_000)
+      assert state_of(zone).deaths == 1 and state_of(zone).wipes == 1
+    end
+
+    test "the finale completes event 419 and the medal carries the points: bronze with the clocks lost, gold with them held" do
+      for {lose_clock, tier} <- [{false, 3}, {true, 1}] do
+        zone = adventure_zone([50_758])
+        join(zone, Stage.anchor(13_143))
+        activity(zone, {:stop, 418, :success})
+        assert eventually(fn -> running?(zone, 419) end, 4_000)
+        if lose_clock, do: (timer(zone, :silver_clock); timer(zone, :gold_clock))
+        Instance.scripts(zone, {:signal_maps, "stage", %{event: 433, stage_no: 5}})
+        assert eventually(fn -> running?(zone, 433) end, 3_000)
+        activity(zone, {:stop, 433, :success})
+        assert eventually(fn -> not running?(zone, 419) end, 4_000), "event 419 did not finish: #{inspect(script_errors(zone), limit: 2)}"
+        last = event(zone, 419)
+        assert last.status == :success
+        assert Map.values(last.medals) == [tier], inspect(last.medals)
+      end
+    end
+
+    test "Hide in Crowds: while every living player is in a crowd the guards ignore the group; one leaving makes them see again" do
+      zone = adventure_zone()
+      player = join(zone)
+      signal = fn on, crowd -> Instance.scripts(zone, {:signal_maps, "crowd_hide", %{guid: player, on: on, crowd: crowd}}) end
+      signal.(true, 1)
+      assert_action(zone, {:set_flags, {:creature_id, 17_929}, %{passive: true}})
+      signal.(true, 2)
+      signal.(false, 1)
+      assert state_of(zone).unseen, "still in the second crowd"
+      signal.(false, 2)
+      assert eventually(fn -> not state_of(zone).unseen end, 3_000)
+      assert_action(zone, {:set_flags, {:creature_id, 17_929}, %{passive: false}})
+    end
+  end
+end

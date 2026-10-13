@@ -111,7 +111,7 @@ defmodule BezgelorWorld.PublicEvent do
         {o.id,
          %{
            id: o.id,
-           def: with_points(o, definition),
+           def: o |> with_points(definition) |> with_location(definition),
            status: :inactive,
            count: 0,
            dynamic_max: 0,
@@ -155,6 +155,15 @@ defmodule BezgelorWorld.PublicEvent do
   defp with_points(o, definition) do
     case definition && Map.get(definition, :points, %{}) do
       %{} = points when map_size(points) > 0 -> if Map.has_key?(points, o.id), do: %{o | medal_points: points[o.id]}, else: o
+      _ -> o
+    end
+  end
+
+  # An objective the client table leaves without a WorldLocation2 gets the definition's (`locations`: objective id => WorldLocation2
+  # id): the Hycrest Insurrection's "Go into the Basement" is a gather objective with no anchor of its own.
+  defp with_location(o, definition) do
+    case definition && Map.get(definition, :locations, %{}) do
+      %{} = locations when map_size(locations) > 0 -> if Map.has_key?(locations, o.id), do: %{o | location: locations[o.id]}, else: o
       _ -> o
     end
   end

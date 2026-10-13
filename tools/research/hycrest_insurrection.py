@@ -1,0 +1,946 @@
+#!/usr/bin/env python3
+"""The Hycrest Insurrection, Level 1 and Level 2 (docs/research/2026-10-13-hycrest-insurrection.md).
+
+Patches apps/bezgelor_data/priv/data/instances/hycrest-insurrection.json (the research pass that produced the file is
+docs/dungeons/hycrest-insurrection.md) and writes the adventure's public events (418, 419, 420-434, 445) into
+public_event_dungeons.json. Every value carries a label:
+
+  derived    from the client tables (the table and row are in the basis)
+  reference  from a public guide, an archived database page or a patch note (the URL is in the basis)
+  guess      our extrapolation (the reasoning is in the basis)
+
+What the client tables hold and do not hold: the PublicEvent / PublicEventObjective / PublicEventVote rows (what each stage is,
+its objectives, counts, failure timers, anchors, the five votes), the Creature2 rows tagged "Hycrest Adventure" with the stage
+they belong to ("PE424 Tactical 2"), the Spell4 rows named for the encounter (Arsenax, "Major Rhadmina"'s seals, "T5 Mercy" for
+the Suppressionbot) and the objectives' flags (0x01 initial, 0x10 completes the event: they give the order of every stage).
+They do not hold the branch rules (which stage 3 follows which choices), positions of anything but the anchors, the cadence of
+abilities, or the medal rule. The creature health is the corrected formula (BaseHealth' + 14 x Stamina'), which equals the
+archived Jabbithole figure for every creature checked (docs/research/2026-10-13-creature-health.md). The branch table comes from
+GameSkinny's 2014 guide, the stage details from the Wildstar Life guide, the medal times from elijaa.org, the abilities and
+healths from archived Jabbithole pages (Drop 4 and 5, 2015-2017: before the final game; the final-game rows agree on health).
+
+    python3 -I tools/research/hycrest_insurrection.py
+
+Needs the research cache (tools/research/q.py; RESEARCH_CACHE=...) only for the factions of new spawns.
+"""
+import json
+import math
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, '..', 'provenance'))
+from canon import canonicalise  # noqa: E402  (provenance + basis, docs/design/provenance.md)
+
+ROOT = os.path.join(HERE, '..', '..')
+DATA = os.path.join(ROOT, 'apps', 'bezgelor_data', 'priv', 'data')
+DOC_PATH = os.path.join(DATA, 'instances', 'hycrest-insurrection.json')
+
+_main_cache = '<repo>/tools/research/.cache'
+if 'RESEARCH_CACHE' not in os.environ and not os.path.isdir(os.path.join(HERE, '.cache')) and os.path.isdir(_main_cache):
+    os.environ['RESEARCH_CACHE'] = _main_cache
+sys.path.insert(0, HERE)
+try:
+    from q import row as _row  # noqa: E402
+except Exception:  # no research cache: keep the factions already in the file
+    _row = None
+
+N = 'normal'
+LEVEL = 15
+
+# -- sources -------------------------------------------------------------------------------------------------------------------
+EL = 'https://www.elijaa.org/gaming_subdomain/2014/05/wildstar-hycrect-insurrection-adventure-guide.html'
+GS = 'https://web.archive.org/web/20260308110901/https://www.gameskinny.com/tips/wildstar-adventure-guide-hycrest-insurrection-exiles/'
+ML = 'https://web.archive.org/web/20260411085314/http://wildstar.mmorpg-life.com/guides/wildstar-hycrest-insurrection-adventure-guide/'
+JHE = 'https://web.archive.org/web/20251011222445/http://www.jabbithole.com/public-events/the-hycrest-insurrection-419'
+JH = 'https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/'   # + slug-33 (Wayback resolves the nearest snapshot; Drop 4 and 5 pages)
+ERA = 'Jabbithole is the Drop 4 and 5 era (2015-2017), before the final game; the final-game health agrees (docs/research/2026-10-13-creature-health.md)'
+HEALTH = ('max health is the corrected creature formula (BaseHealth\' + 14 x Stamina\') and equals the archived Jabbithole figure (%d): no tuning')
+D4 = 'https://web.archive.org/web/20150316193131/https://forums.wildstar-online.com/forums/index.php?/topic/121661-game-update-03-feb-2015-the-protogames-initiative/'
+
+DAMAGE_SCALE = 0.08   # the same finding as GitHub #169 for the dungeons' bosses (Group Prime / Superior at the group's level)
+
+doc0 = json.load(open(DOC_PATH))
+ANCH = {a['world_location_id']: a['position'] for a in doc0['anchors']}
+OBJ = {o['objective_id']: o for o in doc0['objectives']}
+
+
+def A(wl):
+    return list(ANCH[wl])
+
+
+def mid(a, b, t=0.5):
+    pa, pb = A(a), A(b)
+    return [round(pa[i] + (pb[i] - pa[i]) * t, 2) for i in range(3)]
+
+
+def faction_of(creature_id):
+    if _row is None:
+        return None
+    r = _row('Creature2', creature_id)
+    return (r and r.get('factionId')) or None
+
+
+# -- trigger helpers ------------------------------------------------------------------------------------------------------------
+
+def tr(tid, on, do, **kw):
+    t = {'id': tid, 'on': on, 'do': do}
+    t.update(kw)
+    return t
+
+
+def sp(ids, group=None, wl=None, at=None, **kw):
+    v = {'spawn': ids}
+    if group:
+        v['group'] = group
+    if wl is not None:
+        v['wl'] = wl
+    if at is not None:
+        v['at'] = at
+    v.update(kw)
+    return v
+
+
+def adv(obj, n=1, event=None):
+    v = {'advance': obj}
+    if n != 1:
+        v['n'] = n
+    if event:
+        v['event'] = event
+    return v
+
+
+def P(wl, dx=0, dz=0):
+    p = {'wl': wl}
+    if dx:
+        p['dx'] = dx
+    if dz:
+        p['dz'] = dz
+    return p
+
+
+PROP = {'passive': True, 'stationary': True, 'invulnerable': True}   # an NPC or a prop that only stands there
+
+
+def npc(ids, group, wl, **kw):
+    return sp(ids, group, wl=wl, no_attack=True, **dict(PROP, **kw))
+
+
+# -- the stages -------------------------------------------------------------------------------------------------------------------
+# Every position is an anchor (WorldLocation2, derived) plus an offset (guess) unless the basis says otherwise. The creature
+# lists of a stage are the Creature2 rows tagged with it ("PE420", "T1 Mercy"...); the objective order is the flags'.
+
+STAGES = {}
+DEFS = {}      # event id -> definition fields for public_event_dungeons.json
+RALLY = {}     # stage event -> regroup objective of event 445
+BASIS = {}     # event id -> why
+
+# 418 Intro ------------------------------------------------------------------------------------------------------------------------
+STAGES[418] = {
+    'name': 'Intro',
+    'triggers': [
+        tr('dawson', 'start', [npc(18365, 'i_dawson', 13091, dx=-3, dz=4), npc(17778, 'i_vesna', 13091, dx=3, dz=4)]),
+        tr('exit', 'done:189', [{'log': 'the intro is over'}]),
+    ],
+}
+DEFS[418] = {'sequence': [[2113], [2155], [189]], 'counts': {}, 'credit': {}}
+BASIS[418] = ('Objectives 2113 (talk to Vice-Marshal Dawson), 2155 (a 20 s TimedWin: "Listen to the briefing"), 189 (meet Vesna Taranoft at WL13091; flag 0x10 completes the event) '
+              'are in this order by their flags (2113 initial, 189 completes) (derived). The drop ship interior has no anchor: Dawson stands at the barn (guess).')
+
+# 420 The Farmer's Daughter ---------------------------------------------------------------------------------------------------------
+STAGES[420] = {
+    'name': "The Farmer's Daughter", 'rally': 1776,
+    'triggers': [
+        tr('farmer', 'start', [npc(17773, 's420_farmer', 24811, dx=-5, dz=5)]),
+        tr('sites', 'done:1731', [
+            sp([17857, 17858], 's420_a_guards', wl=13111, dx=6, dz=-8, n=2, ring=5, aggro=False),
+            sp(51026, 's420_b_guards', wl=13130, dx=-8, dz=8, n=2, ring=5),
+            sp(18509, 's420_b_guards', wl=13130, dx=0, dz=0),
+        ]),
+        tr('prema', 'cleared:s420_a_guards', [npc(17772, 's420_prema', 13111, dx=0, dz=0)]),
+        tr('millithea', 'cleared:s420_b_guards', [npc(49490, 's420_millithea', 13130, dx=0, dz=-3)]),
+    ],
+}
+DEFS[420] = {'sequence': [[1731], [201]], 'counts': {}, 'credit': {}}
+BASIS[420] = ('Objectives 1731 (talk to Farmer Tarquim Arcwulff, TG6711 = 17773) then 201 (rescue Prema Arcwulff 17772 and the milk maid 49490, TG6973; flag 0x10) (derived, flags). '
+              'The guides: "finding the farmer and his daughter and saving them. You\'ll have to fight enemies at their locations and a giant robot" (' + GS + '); the Shatterforce Responsebot, 43k health, is the largest '
+              'mob (' + ML + '). Tarquim stands at Arcwulff Farm (WL24811); the two captives are held at two silos of the fields (WL13111 and WL13130, guess) and appear when their guards are down (guess).')
+
+# 421 The Science of Revenge ----------------------------------------------------------------------------------------------------------
+STAGES[421] = {
+    'name': 'The Science of Revenge', 'rally': 1775,
+    'triggers': [
+        tr('lab', 'start', [
+            sp([50465, 50466, 17824], 's421_scientists', wl=40368, dx=0, dz=0, n=1, ring=12, aggro=False),
+            sp([50473, 50476], 's421_farmers', wl=40368, dx=-14, dz=10, n=1, ring=4, passive=True, stationary=True, invulnerable=True, no_attack=True),
+            sp(18575, 's421_field', wl=40368, dx=0, dz=0, passive=True, stationary=True, invulnerable=True, no_attack=True),
+        ]),
+        tr('groo', 'done:202', [sp(23503, 's421_groo', wl=40368, dx=0, dz=-6, aggro=True)]),
+    ],
+}
+DEFS[421] = {'sequence': [[202], [1947]], 'counts': {'1947': 1}, 'credit': {'202': {'kill': [50465, 50466, 17824]}, '1947': {'kill': [23503]}}}
+BASIS[421] = ('Objectives 202 (kill three Dominion Scientists "until one of them gives him up", KillEventObjectiveUnit) then 1947 (kill "Twitchy" Groo near Sinnatus\'s Barn, WL40368; flag 0x10) (derived). '
+              'Scientists 50465 / 50466 are tagged "PE421 Tactical 1" (derived); Groo has 60,383 health (reference, ' + JH + 'twitchy-groo-33, Drop 5) and "strong damage output, debuffs players with AoE circle telegraphs" (' + ML + '). '
+              'Which scientist is the third (17824) is a guess; the Cornered Farmers (50473 / 50476) are the lab\'s flavour (derived names, guess placement).')
+
+# 422 Leveling the Field ----------------------------------------------------------------------------------------------------------------
+PILE = 48056
+STAGES[422] = {
+    'name': 'Leveling the Field', 'rally': 1774,
+    'triggers': [
+        tr('parts', 'start', [
+            sp(PILE, 's422_parts', wl=13115, dx=0, dz=0, n=12, ring=55, passive=True, stationary=True, invulnerable=True, no_attack=True),
+            sp(50713, 's422_rebels', wl=13111, dx=0, dz=4, passive=True, stationary=True, invulnerable=True, no_attack=True),
+            sp(50713, 's422_rebels', wl=13130, dx=0, dz=4, passive=True, stationary=True, invulnerable=True, no_attack=True),
+            sp(50713, 's422_rebels', wl=38895, dx=0, dz=4, passive=True, stationary=True, invulnerable=True, no_attack=True),
+            sp([17857, 17858], 's422_patrol_a', wl=13115, dx=40, dz=-30, n=2, ring=4),
+            sp([17857, 17859], 's422_patrol_b', wl=13115, dx=-45, dz=35, n=2, ring=4),
+            sp([17858, 17857], 's422_patrol_c', wl=13115, dx=-10, dz=-60, n=2, ring=4),
+        ]),
+        tr('steal', 'activated:%d' % PILE, [adv(191), {'aura': 'actor', 'spell': 57748}], repeat=True, needs='not_carrying', sets='carrying', despawn=True),
+        tr('give', 'activated:50713', [adv(1732), {'unaura': 'actor', 'spell': 57748}], repeat=True, needs='carrying', clears='carrying'),
+    ],
+}
+DEFS[422] = {'sequence': [], 'counts': {}, 'credit': {}}
+BASIS[422] = ('Objectives 191 (steal Shield Parts: the unit "Shield Parts" 48056 has the activate spell Stealing, 3 s cast, 49499, whose aura is "Carrying Shield Parts" 57748) and 1732 (return ten to Lysion\'s men in the granaries; both initial, 1732 completes) (derived). '
+              '"You can grab shield parts scattered around the map ... and bring them to nearby Silos" (' + ML + '). Twelve parts (ten are needed) lie on a ring of 55 m round WL13115 (the event\'s anchor, 40 m radius); the three granaries are the silos and farmhouse of the Sunripe Fields '
+              '(WL13111, WL13130, WL38895: the anchors of the Raid Warning skiffs, guess); one part per trip (guess).')
+
+# 423 The Great Escape ---------------------------------------------------------------------------------------------------------------------
+FAMILIES = [  # (key, house anchor, father id, family ids)
+    ('thatcher', 24808, 17884, [17884, 17885, 17886, 17887]),
+    ('bell', 24806, 50931, [50931, 50932, 50933, 50934]),
+    ('miller', 40202, 50935, [50935, 50936, 50937, 50938]),
+]
+s423 = [tr('start', 'start', [npc(ids, 's423_' + k, house, n=1, ring=3) for k, house, father, ids in FAMILIES])]
+for k, house, father, ids in FAMILIES:
+    s423 += [
+        tr(k + '_go', 'activated:%d' % father, [
+            {'walk': 's423_' + k, 'id': 's423_' + k, 'path': [P(13091, 2, 6)], 'speed': 3.4, 'wait': 30},
+            {'flags': 's423_' + k, 'set': {'stationary': False}},
+            sp([17857, 17858], 's423_%s_road' % k, at=mid(house, 13091, 0.55), n=1, ring=3, aggro=True),
+        ]),
+        tr(k + '_home', 'walked:s423_' + k, [sp([17857, 17857, 17858], 's423_%s_end' % k, wl=13091, dx=-8, dz=-14, n=1, ring=4, aggro=True)]),
+        tr(k + '_safe', 'cleared:s423_%s_end' % k, [adv(203), {'despawn': 's423_' + k}]),
+    ]
+STAGES[423] = {'name': 'The Great Escape', 'rally': 1772, 'triggers': s423}
+DEFS[423] = {'sequence': [[203], [2171]], 'counts': {}, 'credit': {}}
+BASIS[423] = ('Objectives 203 (help three families escape) then 2171 (return to the barn, WL13091; flag 0x10) (derived). The families are the 12 NPCs tagged "PE423 Merciful 2" (Bell 50931-50934, Miller 50935-50938) and "Side Mission #04" (Thatcher 17884-17887), '
+              'all faction 762 (derived). "Enter families\' houses and lead them to safe escape ... at the end of each family\'s trip, you have to kill enemies until the objective completes ... the longest" (' + GS + ', ' + ML + '). '
+              'Houses: the Thatcher family at Sinnatus Farmstead (WL24808), the Bell family at the Bell Farmhouse (WL24806), the Millers at the Southern Orchards (WL40202) (derived zones, guess placement); they walk to the barn at 3.4 m/s while a player is within 30 m, '
+              'meet a patrol on the road and an ambush at the barn (guess).')
+
+# 424 The Keymaster --------------------------------------------------------------------------------------------------------------------------
+STAGES[424] = {
+    'name': 'The Keymaster', 'rally': 1773,
+    'triggers': [
+        tr('agent', 'start', [sp(18445, 's424_fia', wl=13106, dx=0, dz=0, aggro=False)]),
+        tr('w1', 'killed:18445', [sp(19130, 's424_w1', wl=13106, dx=0, dz=-6, aggro=True), sp(19115, 's424_w1', wl=13106, dx=0, dz=-6, n=3, ring=7, aggro=True)]),
+        tr('w2', 'cleared:s424_w1', [sp(50677, 's424_w2', wl=13106, dx=0, dz=-6, aggro=True), sp(50676, 's424_w2', wl=13106, dx=0, dz=-6, n=3, ring=7, aggro=True)]),
+        tr('codes', 'cleared:s424_w2', [npc(48129, 's424_codes', 13106, dx=0, dz=3)]),
+    ],
+}
+DEFS[424] = {'sequence': [[209], [1971]], 'counts': {}, 'credit': {}}
+BASIS[424] = ('Objectives 209 (activate the Encryption Codes 48129, TG6731, at WL13106) then 1971 (hide out in Ayita\'s Tavern, WL24804; flag 0x10) (derived). "Kill Field Intelligence Agent and the agents that appear after defeating him, in order to loot Access '
+              'Encryption Codes on a box in front of him" (' + ML + '); "fight a few enemies in waves ... easiest" (' + GS + '). The Field Intelligence Agent has 28,076 health, a Superior (reference, ' + JH + 'field-intelligence-agent-33; map point (-2399, -1991) = WL13106); '
+              'the agents are the "Intelligence Recovery Agent (Wave 1 / Wave 1 Leader / Wave 2 / Wave 2 Leader) - PE424 Tactical 2" rows (derived); three of the wave follow each leader (guess).')
+
+# 425 Jailbreak ------------------------------------------------------------------------------------------------------------------------------
+BLIMP = 49634
+STAGES[425] = {
+    'name': 'Jailbreak', 'rally': 1776,
+    'hazards': {},
+    'triggers': [
+        tr('cells', 'start', [
+            npc([17992, 17993, 17994, 17995], 's425_farmers', 13108, n=1, ring=3),
+            sp(48141, 's425_panels', wl=13108, dx=4, dz=-6, passive=True, stationary=True, invulnerable=True, no_attack=True),
+            sp(48141, 's425_panels', wl=49629, dx=-12, dz=-4, passive=True, stationary=True, invulnerable=True, no_attack=True),
+            sp(48141, 's425_panels', wl=49629, dx=14, dz=10, passive=True, stationary=True, invulnerable=True, no_attack=True),
+            sp(48141, 's425_panels', wl=49629, dx=30, dz=-8, passive=True, stationary=True, invulnerable=True, no_attack=True),
+            sp([17858, 17857], 's425_guards0', wl=13108, dx=-10, dz=10, n=2, ring=4),
+        ]),
+        tr('freed', 'done:208', [
+            {'despawn': 's425_farmers'},
+            npc([18236, 18237, 18238, 18239, 18240], 's425_rebels', 13108, n=1, ring=3),
+            {'walk': 's425_rebels', 'id': 's425_march', 'path': [P(49629, -6, -2)], 'speed': 3.2, 'wait': 40},
+            sp([17858, 17857], 's425_guards1', wl=49629, dx=-14, dz=-12, n=2, ring=5, aggro=True),
+        ]),
+        tr('p2', 'count:1736:1', [
+            {'walk': 's425_rebels', 'id': 's425_march2', 'path': [P(49629, 12, 8)], 'speed': 3.2, 'wait': 40},
+            sp([17858, 17857], 's425_guards2', wl=49629, dx=16, dz=14, n=2, ring=5, aggro=True),
+        ]),
+        tr('p3', 'count:1736:2', [
+            {'walk': 's425_rebels', 'id': 's425_march3', 'path': [P(49629, 28, -6)], 'speed': 3.2, 'wait': 40},
+            sp([17858, 17857], 's425_guards3', wl=49629, dx=32, dz=-10, n=2, ring=5, aggro=True),
+        ]),
+        tr('blimp', 'done:1736', [
+            {'despawn': 's425_rebels'},
+            sp(17991, 's425_blimp', wl=BLIMP, dx=0, dz=0, dy=25, aggro=False, stationary=True, no_attack=False),
+            sp(18214, 's425_blimp', wl=BLIMP, dx=0, dz=0, dy=22, aggro=False, stationary=True),
+            sp(18235, 's425_stabilizers', wl=BLIMP, dx=0, dz=0, dy=22, n=4, ring=6, passive=True, stationary=True, invulnerable=True, no_attack=True),
+            sp(48254, 's425_jetpacks', wl=49629, dx=2, dz=-3, passive=True, stationary=True, invulnerable=True, no_attack=True),
+            sp(48254, 's425_jetpacks', wl=49629, dx=-3, dz=3, passive=True, stationary=True, invulnerable=True, no_attack=True),
+            sp(48255, 's425_rocketeers', wl=BLIMP, dx=-10, dz=14, n=2, ring=5, aggro=True),
+        ]),
+        tr('rocket', 'activated:48254', [{'push': 'actor', 'wl': BLIMP, 'dy': 24}], repeat=True),
+        tr('overload', 'activated:18235', [adv(1758, 4), {'kill': 's425_blimp'}, adv(1737), {'despawn': 's425_stabilizers'}],
+           window={'need': 4, 'ms': 11000}),
+    ],
+}
+DEFS[425] = {'sequence': [[208], [1736], [1737], [2170]], 'counts': {}, 'credit': {}, 'may_fail': [1758]}
+BASIS[425] = ('Objectives 208 (free the imprisoned farmers: a Detention Center Control Panel 48141, TG6733), 1736 (get the farmers past the guards: three more panel activations), 1737 (destroy the Chua Warblimp, TG6753 = 18214 + 17991), '
+              '1758 (overload the Balance Stabilizers 18235, TG6752, four within 11 s; flag 0x04 not required) and 2170 (hide in the farmhouse; flag 0x10) (derived). "Free the imprisoned farmers (hack the control panel); get the farmers past the guards (follow Hycrest Farmers and '
+              'protect them from incoming 4k health Dominion Shocktroopers); destroy the Chua War Blimp by overloading the Balance Stabilizer - grab one of the jetpacks, wait for the others on top, interact with four stabilizers by tapping the key four times in 10 seconds" (' + ML + '). '
+              'The stabilizer window is the objective\'s 11 s failure time (derived) counted by the script (an objective with a failure time is not activated early); the jetpack puts the player on the blimp (the Rocketeering spell 46658 is a forced move; guess: a push). '
+              'The overload\'s CSI minigame (Overloading (CSI) 49353) is the client\'s. The panels, guards and the blimp stand at the Detention Center anchors WL13108, WL49629 (r50) and WL49634 (derived); the offsets and the guard packs are a guess.')
+
+# 426 Breach of Protocol ------------------------------------------------------------------------------------------------------------------------
+STAGES[426] = {
+    'name': 'Breach of Protocol', 'rally': 1776,
+    'triggers': [
+        tr('ayita', 'start', [npc(56411, 's426_ayita', 13109, dx=4, dz=-4)]),
+        tr('ambush', 'done:207', [
+            sp(48373, 's426_boss', wl=13109, dx=-14, dz=-14, aggro=True),
+            sp(17954, 's426_ambush', wl=13109, dx=-12, dz=-12, n=4, ring=10, aggro=True),
+        ]),
+        tr('boss_down', 'cleared:s426_boss', [adv(1767)]),
+        tr('boss_left', 'signal:arsenax_left', [adv(1767)]),
+        tr('adds_down', 'cleared:s426_ambush', [adv(1767)]),
+    ],
+}
+DEFS[426] = {'sequence': [[207], [1767]], 'counts': {'1767': 2}, 'credit': {}}
+BASIS[426] = ('Objectives 207 (meet Ayita Sinnatus, TG8522 = 56411 "T3 Merciful", at WL13109) then 1767 (survive the ambush; flag 0x10) (derived). "Survive an ambush and fight Arsenax Severus until he leaves" (' + GS + ') against "Kill Arsenax Severus (60k health) and the group '
+              'of adds (Dominion Ambushers 8k health) ... dispel his buffs for easy kill" (' + ML + '): the sources disagree, so he can be killed and he also leaves at 20% health (guess); the objective (count 2: him gone or down and the ambushers down) needs both. '
+              'Ambusher 17954 has 18,780 health (reference, ' + JH + 'dominion-ambusher-33; map point (-2368, -1747) next to WL13109). No buff spell of his exists in the tables, so there is nothing to dispel (guess).')
+
+# 427 The Thresher Initiative -----------------------------------------------------------------------------------------------------------------
+STAGES[427] = {
+    'name': 'The Thresher Initiative', 'rally': 1776,
+    'triggers': [
+        tr('daggers', 'start', [
+            sp(48397, 's427_daggers', wl=13109, dx=-26, dz=34, passive=True, stationary=True, invulnerable=True, no_attack=True),
+            sp(48397, 's427_daggers', wl=38797, dx=-26, dz=0, passive=True, stationary=True, invulnerable=True, no_attack=True),
+        ]),
+        tr('door', 'done:1771', [npc(48383, 's427_door', 38797, dx=22, dz=-14)]),
+        tr('descend', 'activated:48383', [{'push': 'players', 'wl': 38797, 'dx': -3, 'dz': 3}]),
+        tr('farmer', 'done:1962', [npc(48399, 's427_farmer', 38797, dx=0, dz=0)]),
+        tr('perpetrators', 'done:2173', [
+            sp(27148, 's427_ici', wl=38797, dx=-6, dz=-6, n=3, ring=8, aggro=True),
+            sp(27150, 's427_ici', wl=38797, dx=-6, dz=-6, aggro=True),
+        ]),
+        tr('done', 'cleared:s427_ici', [adv(563)]),
+    ],
+}
+DEFS[427] = {'sequence': [[1771], [1962], [2173], [563]], 'counts': {'563': 1}, 'credit': {}, 'locations': {'1962': 38797}}
+BASIS[427] = ('Objectives 1771 (investigate two disappearances: Bloodstained Daggers 48397), 1962 (go into the basement by the Basement Entrance 48383; the row has no anchor of its own: the basement, WL38797, is its area), 2173 (investigate the Dead Farmer 48399 at WL38797) and 563 (kill the perpetrators; '
+              'flag 0x10) (derived). "Entrance is behind the large house ... approach and interact with the Dead Farmer" (' + ML + '). The ICI Assassin (19,858 health) and ICI Agent Corkus (39,617) stand at (-2508, -1799) and (-2492, -1799), the basement\'s anchor (reference, ' + JH + 'ici-assassin-33, ici-agent-corkus-33; Drop 3). '
+              'The second dagger sits by the basement, the first on the road (guess); the entrance door is outside the basement (guess: where the interior of "Hycrest City Hall Basement" lies is unknown).')
+
+# 428 Midnight Counterstrike --------------------------------------------------------------------------------------------------------------------
+STAGES[428] = {
+    'name': 'Midnight Counterstrike', 'rally': 1772,
+    'triggers': [
+        tr('parts', 'start', [
+            sp(17955, 's428_parts', wl=13186, dx=0, dz=0, n=7, ring=45, passive=True, stationary=True, invulnerable=True, no_attack=True),
+            npc(21647, 's428_lysion', 40202),
+            sp([17857, 17858], 's428_patrol', wl=13186, dx=30, dz=-30, n=2, ring=4),
+        ]),
+        tr('ammo', 'done:1950', [
+            npc(49285, 's428_turrets', 40202, dx=8, dz=-8),
+            sp(17991, 's428_blimps', wl=40202, dx=-30, dz=-30, dy=26, n=2, ring=18, aggro=True, stationary=True),
+            {'timer': 'flak', 'ms': 45000},
+        ]),
+        tr('flak', 'timer:flak', [{'kill': 's428_blimps'}]),
+        tr('run', 'active:1956', [
+            sp(21913, 's428_mines', at=mid(40202, 13091, 0.2), n=1, ring=9, passive=True),
+            sp(21913, 's428_mines', at=mid(40202, 13091, 0.5), n=1, ring=9, passive=True),
+            sp(21913, 's428_mines', at=mid(40202, 13091, 0.8), n=1, ring=9, passive=True),
+        ]),
+        tr('home', 'done:1956', [{'kill': 's428_blimps'}, {'despawn': 's428_mines'}, adv(193)]),
+    ],
+}
+DEFS[428] = {'sequence': [[192], [1946], [1950], [1956], [193]], 'counts': {}, 'credit': {}}
+BASIS[428] = ('Objectives 192 (get to Sinnatus\'s barn, WL13186), 1946 (gather five Weapon Parts, TG6921 = Pile of Parts 17955), 1950 (give Lysion the ammo, TG7290 = 21647, WL40202), 193 (take out the Warblimps overhead; flag 0x10) and 1956 (return to the Exile safehouse "as fast as you can. And don\'t look back!", WL13091) (derived). '
+              '"Gather scattered Weapon Parts ... take out the Warblimps / give Lysion Sinnatus the ammo (interact with her; she should now take care of the Warblimps)" (' + ML + '). The order 1956 before 193 follows the flags (193 completes the event); the Anti-Air Turret 49285 and the Mine Bomb 50596 are '
+              '"T3 Escape" rows (derived): the turrets stand by Lysion, the Land Mines (21913, Detonate 29061: a 10 m circle, knockdown) are on the way home, the Warblimps fire until Lysion\'s flak takes them down after 45 s or the group is home (guess).')
+
+# 429 Clearance ------------------------------------------------------------------------------------------------------------------------------
+STAGES[429] = {
+    'name': 'Clearance', 'rally': 1774,
+    'triggers': [
+        tr('bots', 'start', [
+            sp(48438, 's429_bots', wl=24880, dx=0, dz=0, n=1, ring=14, passive=True, stationary=True, invulnerable=True, no_attack=True),
+            sp([49118, 50378], 's429_guards', wl=24880, dx=10, dz=-20, n=2, ring=5),
+        ]),
+        tr('hack', 'activated:48438', [adv(541), {'aura': 'actor', 'spell': 49814}]),
+        tr('farmers', 'done:541', [
+            sp([48434, 50805], 's429_farmers', wl=39184, dx=0, dz=0, n=4, ring=12, passive=True, stationary=True, invulnerable=True, no_attack=True),
+            sp([50378, 50834], 's429_reinforcements', wl=39184, dx=20, dz=-14, n=2, ring=5, aggro=True),
+        ]),
+        tr('scan', 'activated:48434', [adv(1923)], repeat=True, despawn=True),
+        tr('scan2', 'activated:50805', [adv(1923)], repeat=True, despawn=True),
+    ],
+}
+DEFS[429] = {'sequence': [[541], [1923], [2167]], 'counts': {'1923': 6}, 'credit': {}}
+BASIS[429] = ('Objectives 541 (hack the Securitybot, TG1994 = faction 219: "Securitybot (Vehicle) - PE429 Merciful 4"), 1923 (scan Fleeing Farmers 48434 / 50805 to approve them for travel, at WL39184, r18) and 2167 (meet Ayita in the farmhouse, WL39450; flag 0x10) (derived). '
+              '"Hack the Securitybots - scan Fleeing Farmers (grab one of the many Security bots; use them to scan farmers in the area surrounded by barbed wire)" (' + ML + '). Piloting the bot (Piloting Securitybot 49814, a SummonVehicle) is the client\'s and the aura only marks it; '
+              'a scan is an activation of a farmer (six are needed: guess; the table counts none). The Guardbots (17,030 health, Drop 4) stand at (-2323, -1439) in the Raid Warning silo and by the checkpoint (reference, ' + JH + 'dominion-guardbot-33).')
+
+# 430 Raid Warning --------------------------------------------------------------------------------------------------------------------------
+SKIFFS = [(1814, 2161, 50448, 13130, 2148), (1815, 2162, 50449, 13111, 2149), (1816, 2163, 50450, 38895, 2150)]
+s430 = [tr('vesna', 'start', [npc(17778, 's430_vesna', 38898, dx=3, dz=3), npc(48534, 's430_skiff', 38898, dx=-4, dz=4)])]
+for disarm, attack, skiff, wl, wait in SKIFFS:
+    s430 += [
+        tr('skiff_%d' % disarm, 'active:%d' % disarm, [npc(skiff, 's430_skiff_%d' % disarm, wl, dx=0, dz=0)]),
+        tr('attack_%d' % attack, 'active:%d' % attack, [sp([49118, 49118, 50378], 's430_attack_%d' % attack, wl=wl, dx=14, dz=-14, n=1, ring=8, aggro=True)]),
+        tr('left_%d' % disarm, 'done:%d' % disarm, [{'despawn': 's430_skiff_%d' % disarm}]),
+    ]
+STAGES[430] = {'name': 'Raid Warning', 'rally': 1776, 'triggers': s430}
+DEFS[430] = {'sequence': [[205], [1814, 2161], [2148], [1815, 2162], [2149], [1816, 2163], [2150], [2169]],
+             'counts': {'1814': 1, '1815': 1, '1816': 1, '2161': 3, '2162': 3, '2163': 3, '2150': 0},
+             'credit': {'2161': {'kill': [49118, 50378]}, '2162': {'kill': [49118, 50378]}, '2163': {'kill': [49118, 50378]}}}
+BASIS[430] = ('Objectives 205 (an 18 s TimedWin at the barn: "Wait for Vesna to inspect the Weapons Skiff acquired by Thrumfort\'s team", WL38898), 1814 / 1815 / 1816 (disarm the skiffs 50448 / 50449 / 50450 at the farmhouse, the silo and the silo by Checkpoint Gamma: ActivateTargetGroup), '
+              '2161 / 2162 / 2163 (eliminate the Dominion attackers at each), 2148-2150 (three more 18 s waits) and 2169 (report to Vesna at the Arcwulff Farmhouse; flag 0x10) (derived). "Disarm 3 weapon skiffs by doing memory commands at each location. After each one, you fight enemies. Regroup after all 3 get disarmed" (' + GS + '). '
+              'The memory game is the client\'s (Disarming (CSI) 48637). The order puts each wait after its skiff (guess: nothing says where the four waits come); three attackers come for each skiff (guess).')
+
+# 431 The Underground ---------------------------------------------------------------------------------------------------------------------------
+TUNNEL_IN, TUNNEL_END, TUNNEL_OUT = 13112, 38835, 40635
+STAGES[431] = {
+    'name': 'The Underground', 'rally': 1776,
+    'hazards': {'rocks': {'spell': 46833, 'wl': TUNNEL_IN, 'radius': 160.0, 'count': 2, 'every_ms': 6000, 'first_ms': 5000, 'jitter_ms': 1500, 'linger_ms': 2800}},
+    'triggers': [
+        tr('cellar', 'start', [npc(48462, 's431_cellar', 38816, dx=5, dz=0), npc(21647, 's431_lysion', 39000, dx=-4, dz=5)]),
+        tr('down', 'activated:48462', [
+            {'push': 'players', 'wl': TUNNEL_IN},
+            {'hazard': 'rocks', 'on': True},
+            sp(49464, 's431_mines', at=mid(TUNNEL_IN, TUNNEL_END, 0.3), n=1, ring=6, passive=True, stationary=True),
+            sp(49464, 's431_mines', at=mid(TUNNEL_IN, TUNNEL_END, 0.7), n=1, ring=6, passive=True, stationary=True),
+            npc(50577, 's431_bunker', TUNNEL_IN, dx=6, dz=0),
+            npc(48457, 's431_disk', TUNNEL_END, dx=-3, dz=3),
+        ], repeat=False),
+        tr('agents', 'done:204', [
+            sp([27148, 27148, 27150], 's431_ici', at=mid(TUNNEL_IN, TUNNEL_END, 0.6), n=1, ring=6, aggro=True),
+            sp([27148, 27148], 's431_ici', at=mid(TUNNEL_IN, TUNNEL_END, 0.25), n=1, ring=5, aggro=True),
+        ]),
+        tr('out', 'cleared:s431_ici', [adv(1960)]),
+        tr('safe', 'done:1960', [{'hazard': 'rocks', 'on': False}, sp(50577, 's431_exit', at=A(TUNNEL_END), passive=True, stationary=True, invulnerable=True, no_attack=True)]),
+        tr('up', 'activated:50577', [{'push': 'players', 'wl': 38816, 'dx': 6, 'dz': 5}, {'hazard': 'rocks', 'on': False}], repeat=True),
+    ],
+}
+DEFS[431] = {'sequence': [[204], [1960], [2168]], 'counts': {'1960': 1}, 'credit': {}}
+BASIS[431] = ('Objectives 204 (recover the Datadisk 48457, TG6799, "from the tunnels beneath the rubble of Sinnatus\'s Barn", WL38816), 1960 (protect the Datadisk from ICI Agents) and 2168 (meet Lysion at the farmhouse near Hycrest, WL39000; flag 0x10) (derived). '
+              '"Find the cellar and enter Sinnatus\'s Armory underground tunnel. Avoid fights and head towards its end. Inside one of the containers you\'ll find a datapad. Run back" (' + ML + '); "you have to dodge explosions and fire on the way there and back; on the way back you fight a group of enemies" (' + GS + '). '
+              'Sinnatus\'s Armory is the tunnel region of WorldLocation2 13112 (entrance), 38835 (end) and 40635 (exit) in zones 1374 and 1326 (derived, WorldZone2605-2607 exits); the Cellar Door 48462 and the Bunker Door 50577 are teleports (guess); Falling Rocks (46833: a 7 m circle, 2 s cast, stun 2.5 s) '
+              'fall on two players every 6 s while the group is down, Collapsing Mines (49464) lie on the way (guess: cadence, count, placement).')
+
+# 432 All Aboard ----------------------------------------------------------------------------------------------------------------------------------
+CHECK = 13143
+STAGES[432] = {
+    'name': 'All Aboard', 'rally': None,
+    'triggers': [
+        tr('ayita', 'start', [npc(48032, 's432_ayita', 39450, dx=2, dz=2)]),
+        tr('warbot', 'done:1975', [npc(25992, 's432_warbot', 13142, dx=3, dz=0), npc([50931, 50932], 's432_farmers', 13142, n=1, ring=3)]),
+        tr('trap', 'active:190', [
+            sp([48622], 's432_transport', wl=CHECK, dx=0, dz=8, passive=True, stationary=True, invulnerable=True, no_attack=True),
+            sp([17857, 17858, 17859], 's432_guards', wl=CHECK, dx=0, dz=0, n=2, ring=9, aggro=False),
+        ]),
+        tr('guards', 'cleared:s432_guards', [adv(2301), npc(17939, 's432_drive', CHECK, dx=0, dz=10)]),
+        tr('wave1', 'active:2165', [sp(49118, 's432_w1', wl=CHECK, dx=-10, dz=-6, n=4, ring=9, aggro=True)]),
+        tr('wave2', 'cleared:s432_w1', [adv(1868), sp(49118, 's432_w2', wl=CHECK, dx=-10, dz=-6, n=3, ring=10, aggro=True), sp(17859, 's432_w2', wl=CHECK, dx=-10, dz=-6, aggro=True)]),
+        tr('wave3', 'cleared:s432_w2', [adv(1868), sp(49118, 's432_w3', wl=CHECK, dx=-10, dz=-6, n=4, ring=11, aggro=True), sp(17858, 's432_w3', wl=CHECK, dx=-10, dz=-6, n=2, ring=11, aggro=True)]),
+        tr('boss', 'cleared:s432_w3', [adv(1868), sp(50758, 's432_boss', wl=CHECK, dx=-14, dz=-10, aggro=True)]),
+        tr('mkii', 'killed:50758', [adv(2165), {'despawn_creature': 53908}, {'despawn_creature': 50775}]),
+        tr('lever', 'activated:50775', [{'hurt_pct': 50758, 'pct': 4.0}, {'kill_creature': 53908}, {'despawn_creature': 50775}], repeat=True),
+    ],
+}
+DEFS[432] = {'sequence': [[1975], [1976], [1887, 190, 2301], [1868, 2165]], 'counts': {'1975': 1, '2301': 1}, 'credit': {}, 'may_fail': []}
+BASIS[432] = ('Objectives 1975 (talk to Ayita in the safe house, WL39450), 1976 (get to the farmers, WL13142), 1887 (a 180 s TimedWin: "Wait for Ayita to spring the trap at the checkpoint", WL13143) with 190 (plant explosives in the lead transport car: a 180 s limit, the PEC Drive System 17939, TG6862) '
+              'and 2301 (kill the guards), then 1868 (three waves of troops) and 2165 (the Suppressionbot Mk. II); no row has flag 0x10, so the event ends when every required Main objective is done (derived). "Plant explosives inside the transport (defeat the guards guarding the explosive, then unlock the explosive and plant it on the transport; watch the timer); '
+              'defeat three waves of Dominion troops (Dominion Guardbots, 7k health; the last wave is Suppressionbot Mk. II, 64k health)" (' + ML + '); "timed ... you fail if you run out of time" (' + GS + '). Guardbot health is 17,030 on the page (Drop 4: reference, ' + JH + 'dominion-guardbot-33). '
+              'A failed 190 fails the stage and it starts again (the director\'s rule, guess). The lever 50775 (Pulling Lever, CSI) calls an orbital strike (Orbital Strike Cannon 49944) on the adds and the boss (guess: the tables name the spells, not their use).')
+
+# 433 Priority Target -------------------------------------------------------------------------------------------------------------------------------
+CHURCH, RALLY433 = 45046, 45894
+STAGES[433] = {
+    'name': 'Priority Target', 'rally': None,
+    'triggers': [
+        tr('systems', 'start', [
+            sp(49485, 's433_systems', wl=RALLY433, dx=-46, dz=30, passive=True, stationary=True, invulnerable=True, no_attack=True),
+            sp(49485, 's433_systems', wl=RALLY433, dx=38, dz=44, passive=True, stationary=True, invulnerable=True, no_attack=True),
+            sp(49485, 's433_systems', wl=RALLY433, dx=-10, dz=-56, passive=True, stationary=True, invulnerable=True, no_attack=True),
+            sp([17932, 52719], 's433_watch', wl=RALLY433, dx=-46, dz=30, n=1, ring=4),
+            sp([17932, 52719], 's433_watch', wl=RALLY433, dx=38, dz=44, n=1, ring=4),
+            sp([17932, 52719], 's433_watch', wl=RALLY433, dx=-10, dz=-56, n=1, ring=4),
+            sp([17733, 17734, 17735, 17736, 17737, 17738], 's433_crowd', wl=RALLY433, dx=-20, dz=20, n=1, ring=9, passive=True, stationary=True, invulnerable=True, no_attack=True),
+        ]),
+        tr('arsenax', 'done:780', [
+            sp(17928, 's433_boss', wl=CHURCH, dx=0, dz=0, faction=219, passive=True, stationary=True, invulnerable=True),
+            npc(27205, 's433_door', CHURCH, dx=0, dz=-12),
+        ]),
+        tr('hostile', 'done:2177', [
+            {'faction': 's433_boss', 'to': 1452},
+            {'flags': 's433_boss', 'set': {'passive': False, 'stationary': False, 'invulnerable': False}},
+            sp([17932, 52719], 's433_guard', wl=CHURCH, dx=0, dz=-14, n=2, ring=6, aggro=True),
+        ]),
+    ],
+}
+DEFS[433] = {'sequence': [[1969], [780], [195], [2177], [196]], 'counts': {'196': 1}, 'credit': {'196': {'kill': [17928]}}}
+BASIS[433] = ('Objectives 1969 (disable three Security Controls 49485, "T5 Assassinate"), 780 (gather outside the church, WL45894, r10), 195 (confront Arsenax Severus, TG7505 = 17928, at WL45046), 2177 (a 21 s TimedWin: "Listen to Arsenax Severus") and 196 (assassinate him; flag 0x10) (derived). '
+              '"Disable Security Systems (you can find them inside the house) ... get to the Rally Point and confront, kill Arsenax Severus in the church. Avoid his AOE telegraphs and kill the mobs he summons" (' + ML + '; ' + GS + '). The Shatterforce Vanguards ("Hide in Crowds - PE433") have 15,880 health and stand at (-2304, -1873) '
+              '(reference, ' + JH + 'shatterforce-vanguard-33). The three systems lie round the rally point (guess); Arsenax stands in the church friendly until he has spoken (his table faction is 219) and then turns on the group (guess).')
+
+# 434 Coup de Grace -------------------------------------------------------------------------------------------------------------------------------------
+CONTROLS, SQUARE, FIND, FERAAKH = 38945, 38946, 38947, 39437
+STAGES[434] = {
+    'name': 'Coup de Grace', 'rally': None,
+    'triggers': [
+        tr('lysion', 'start', [npc(17777, 's434_lysion', 39000, dx=-4, dz=5)]),
+        tr('escort', 'done:1841', [
+            {'walk': 's434_lysion', 'id': 's434_lysion', 'path': [P(49629, -30, -10), P(CONTROLS, 4, 4)], 'speed': 3.6, 'wait': 30},
+            {'flags': 's434_lysion', 'set': {'stationary': False}},
+            sp([17857, 17858, 17859], 's434_road1', wl=49629, dx=-40, dz=-30, n=2, ring=6, aggro=True),
+            sp([17858, 17857], 's434_road2', wl=CONTROLS, dx=14, dz=-10, n=2, ring=6, aggro=True),
+        ]),
+        tr('panels', 'walked:s434_lysion', [npc(48597, 's434_panels', CONTROLS, dx=0, dz=0)]),
+        tr('hack', 'active:1824', [
+            sp([17857, 17858, 17859], 's434_w1', wl=CONTROLS, dx=-14, dz=14, n=2, ring=10, aggro=True),
+        ]),
+        tr('w2', 'cleared:s434_w1', [adv(1824), sp([17857, 17858], 's434_w2', wl=CONTROLS, dx=-14, dz=14, n=2, ring=10, aggro=True), sp(18509, 's434_w2', wl=CONTROLS, dx=-14, dz=14, aggro=True)]),
+        tr('w3', 'cleared:s434_w2', [adv(1824), sp(48778, 's434_twilo', wl=CONTROLS, dx=-16, dz=16, aggro=True), sp([17857, 17858], 's434_w3', wl=CONTROLS, dx=-14, dz=14, n=2, ring=10, aggro=True)]),
+        tr('square', 'killed:48778', [adv(1824), {'despawn': 's434_panels'}]),
+        tr('rhadman', 'done:1824', [
+            sp(48613, 's434_rhadman', wl=SQUARE, dx=0, dz=0, aggro=False),
+            sp([17733, 17734, 17735, 17736, 17737, 17738, 18131, 18132, 18133], 's434_citizens', wl=SQUARE, dx=0, dz=0, n=1, ring=16, passive=True, stationary=True, invulnerable=True, no_attack=True),
+        ]),
+        tr('incite', 'activated:17733', [{'timer': 'rebels', 'ms': 1500}], repeat=True, despawn=True),
+        tr('incite2', 'activated:17734', [{'timer': 'rebels', 'ms': 1500}], repeat=True, despawn=True),
+        tr('incite3', 'activated:17735', [{'timer': 'rebels', 'ms': 1500}], repeat=True, despawn=True),
+        tr('incite4', 'activated:17736', [{'timer': 'rebels', 'ms': 1500}], repeat=True, despawn=True),
+        tr('incite5', 'activated:17737', [{'timer': 'rebels', 'ms': 1500}], repeat=True, despawn=True),
+        tr('incite6', 'activated:17738', [{'timer': 'rebels', 'ms': 1500}], repeat=True, despawn=True),
+        tr('fire', 'timer:rebels', [{'hurt_pct': 48613, 'pct': 1.5}], repeat=True),
+        tr('find', 'done:1827', [sp(48617, 's434_feraakh', wl=FERAAKH, dx=0, dz=0, aggro=False), npc(51122, 's434_guard', FIND, dx=0, dz=0)]),
+    ],
+}
+DEFS[434] = {'sequence': [[1841], [1823], [1824], [1826, 1827], [1828], [1829]], 'counts': {'1827': 1}, 'credit': {'1827': {'kill': [48613]}}}
+BASIS[434] = ('Objectives 1841 (escort Lysion Sinnatus, TG6836 = 17777 / 18426 / 21647, to the Warblimp controls), 1823 (help him hack the controls: a Control Panel 48597, TG6821, WL38945), 1824 (protect him while he disables the Warblimps: three waves), 1826 + 1827 (incite the citizens and kill Major Rhadman in the Town Square, WL38946), '
+              '1828 (find Arsenax Severus, WL38947) and 1829 (kill Lieutenant Feraakh, WL39437; flag 0x10) (derived). "Escort and protect Lysion on his way to the controls ... while he is working on the controls, protect him from three waves; during the last wave Twilo Pim can appear: a 61k health boss who likes to drop landmines ... incite the citizens to rebel and kill '
+              'Major Rhadman, a pretty fast boss that moves among players; when you incite the citizens they help you in the fight ... kill Lieutenant Feraakh, whose trickiest move is an AoE that blinds" (' + ML + '; ' + GS + '). The citizens\' help is a hit of 1.5% of his health for each one incited (guess); the escort is a walk of 3.6 m/s that waits for a player (guess).')
+
+# 445 Regroup ---------------------------------------------------------------------------------------------------------------------------------------------
+STAGES[445] = {'name': 'Regroup', 'triggers': []}
+DEFS[445] = {'sequence': [], 'counts': {}, 'credit': {}}
+BASIS[445] = ('Five gather objectives (1772 the abandoned barn WL24803, 1773 Ayita\'s Tavern WL24804, 1774 the Bell Farmhouse WL24806, 1775 Sinnatus\'s Barn WL24808, 1776 Arcwulff Farm WL24811), each flag 0x10 (derived). "You will often need to regroup in different places to get rewards and choose the next task" (' + ML + '). '
+              'After a stage the director activates the rally point of that stage (the stage\'s own last objective names it where there is one; the others are the nearest, guess) and the vote follows when the group is there.')
+
+RALLIES = {420: 1776, 421: 1775, 422: 1774, 423: 1772, 424: 1773, 425: 1776, 426: 1776, 427: 1776, 428: 1772, 429: 1774, 430: 1776, 431: 1776}
+for k, v in RALLIES.items():
+    STAGES[k]['rally'] = v
+
+# -- the encounters -----------------------------------------------------------------------------------------------------------------------------------
+HAZARD = 56572          # "Suppression Field" invisible unit: a caster that stands where a telegraph must be (Kel Voreth, Protogames)
+HOSTILE = 691
+
+
+def hz(creature, linger, scale=DAMAGE_SCALE):
+    return {'creature': creature, 'linger_ms': linger, 'level': LEVEL, 'faction': HOSTILE, 'damage_scale': scale}
+
+
+def ab(name, spell, first, every, target, label, basis, phases=None, jitter=1000, hazard=None, actions=None):
+    a = {'name': name, 'spell4_id': spell, 'first_ms': first, 'every_ms': every, 'jitter_ms': jitter, 'target': target}
+    if phases:
+        a['phases'] = phases
+    if hazard:
+        a['hazard'] = hazard
+    if actions:
+        a['actions'] = actions
+    a['provenance'] = 'guess' if 'guess' in label else ('reference' if label.startswith('reference') else 'derived')
+    a['basis'] = '%s. %s' % (label, basis)
+    return a
+
+
+def ph(pid, below, label, basis, on_enter=None):
+    p = {'id': pid, 'health_below': below, 'provenance': 'guess' if 'guess' in label else 'reference', 'basis': '%s. %s' % (label, basis)}
+    if on_enter:
+        p['on_enter'] = on_enter
+    return p
+
+
+def signal(name):
+    return {'signal': 'map', 'name': name}
+
+
+def boss_script(module, label, basis, enc):
+    s = {'provenance': 'guess', 'basis': '%s. %s' % (label, basis), 'encounter': enc}
+    if module:
+        s['module'] = module
+    return s
+
+
+def enc_common(auto, abilities, phases, leash=90.0, stationary=False, tuning_scale=DAMAGE_SCALE, on_death=None, on_aggro=None, on_reset=None, enrage=True, extra=None, armor=None):
+    e = {
+        'tuning': {N: {'damage_scale': tuning_scale}},
+        'leash_range': leash,
+        'auto_attack': auto,
+        'abilities': abilities,
+        'phases': phases,
+        'on_aggro': on_aggro or [],
+        'on_reset': on_reset or [],
+        'on_death': on_death or [],
+    }
+    if stationary:
+        e['stationary'] = True
+    if armor is not None:
+        e['interrupt_armor'] = armor
+    if enrage:
+        e['enrage'] = {'after_ms': 480000, 'actions': [{'damage_scale': 0.24}]}
+    if extra:
+        e['extra'] = extra
+    return e
+
+
+def encounter(eid, name, creature, notes, script, objective=None, role='boss', sources=None):
+    e = {'id': eid, 'name': name, 'creature_id': {N: creature}, 'notes': notes, 'role': role, 'script': script, 'sources': sources or [], 'provenance': 'reference', 'basis': notes}
+    if objective:
+        e['objective_id'] = objective
+    return e
+
+
+SEV = 'Spell4 26839 "The Severus Special" (summons the Shatterforce Mine 17964) and 26842 "Severus Mine Explosion" (a 4 m circle, 2.5 s cast, knockdown 2.5 s) are "Arsenax - Hycrest Adventure" rows (derived); Slash, Onslaught and Slice are on his archived page (reference, ' + JH + 'arsenax-severus-33, Drop 5)'
+
+
+def arsenax(eid, creature, flee):
+    abilities = [
+        ab('Onslaught', 66105, 7000, 12000, 'target', 'derived (spell: a 6 m cone and circle, 2.4 s telegraph) / guess (cadence)', SEV),
+        ab('The Severus Special', 26839, 12000, 20000, 'random_player', 'derived (spell: 1.5 s cast, summons a Shatterforce Mine) / guess (cadence)', SEV,
+           actions=[{'spawn': 17964, 'count': 2, 'radius': 7.0, 'tag': 'mines', 'attack': False, 'level': LEVEL}]),
+    ]
+    phases = [ph(1, 100, 'reference', 'one phase: his abilities from the page, the mines and (in Priority Target) the Vanguards it comes with (%s; %s)' % (ML, GS))]
+    on_death = [signal('arsenax_down'), {'despawn': 'mines'}]
+    if flee:
+        phases.append(ph(2, 20, 'guess (GameSkinny: "fight Arsenax Severus until he leaves"; Wildstar Life: kill him)', 'at 20% he yells and leaves: untouchable, the map script is told; the objective counts him gone',
+                         on_enter=[{'flags': {'invulnerable': True, 'passive': True}}, signal('arsenax_left'), {'despawn': 'mines'}, {'set_phase_after': 2500, 'phase': 3}]))
+        phases.append(ph(3, 0, 'guess', 'gone', on_enter=[{'despawn': 'self'}]))
+    return encounter(eid, 'Arsenax Severus' + (' (Breach of Protocol)' if flee else ' (Priority Target)'), creature,
+                     'Arsenax Severus, Prime, 58,900 health (reference, %sarsenax-severus-33; %s). %s' % (JH, ERA, 'Ambush variant "T3 Ambush": he leaves at 20%' if flee else 'End boss "End Boss - Hycrest Adventure"'),
+                     boss_script(None, 'derived (spells, mines) / reference (health, abilities, mines, adds) / guess (cadence, the flight, the enrage)',
+                                 'Health: ' + HEALTH % 58900 + '. ' + SEV + '. "Avoid his AOE telegraphs and kill the mobs he summons" (%s). Damage scale %s as the other dungeons (GitHub #169). Soft enrage after eight minutes (guess: no source gives one)' % (ML, DAMAGE_SCALE),
+                                 enc_common([65950, 65951], abilities, phases, on_death=on_death, on_reset=[{'despawn': 'mines'}])),
+                     sources=[JH + 'arsenax-severus-33', ML, GS])
+
+
+RHAD = 'Rhadman: Blast, Shot, three Precision Blasts and Wild Barrage on his archived page (reference, ' + JH + 'major-rhadman-33, Drop 5); Seal of Blindness 48823, Disorientation 48844 and Knockdown 48846 are "Major Rhadmina - T5" rows (a 4 m circle, 1.5 s cast: blind, disorient or knockdown 3 s, and the seal is gone) (derived); the Seal creatures are 50571 / 50574 / 50575'
+
+
+def rhadman():
+    abilities = [
+        ab('Precision Blast', 78165, 5000, 9000, 'target', 'derived (spell: a 26 m cone, 1.5 s telegraph) / guess (cadence)', RHAD),
+        ab('Wild Barrage', 66359, 9000, 14000, 'random_player', 'derived (spell: a 3 m circle, 25 m range, cooldown 5 s) / guess (cadence)', RHAD, hazard=hz(HAZARD, 3500)),
+        ab('Seal of Blindness', 48823, 10000, 21000, 'random_player', 'derived (spell) / reference ("fast, moves among players": the seals fall where the players stand) / guess (cadence, that the boss lays them)', RHAD,
+           hazard=hz(50571, 2000)),
+        ab('Seal of Disorientation', 48844, 16000, 21000, 'random_player', 'derived (spell) / guess (cadence)', RHAD, hazard=hz(50574, 2000)),
+        ab('Seal of Knockdown', 48846, 22000, 21000, 'random_player', 'derived (spell) / guess (cadence)', RHAD, hazard=hz(50575, 2000)),
+    ]
+    phases = [ph(1, 100, 'reference', 'one phase: ranged shots and the seals (%s)' % ML)]
+    return encounter('rhadman', 'Major Rhadman', 48613, 'Major Rhadman, Prime, 108,900 health (reference, %smajor-rhadman-33; %s). "A pretty fast boss that moves among players; the citizens you incite help you"' % (JH, ERA),
+                     boss_script(None, 'derived (spells, seals) / reference (health, abilities) / guess (cadence)', 'Health: ' + HEALTH % 108900 + '. ' + RHAD + '. Damage scale %s (GitHub #169). Soft enrage after eight minutes (guess)' % DAMAGE_SCALE,
+                                 enc_common([65794, 65795], abilities, phases, on_death=[signal('rhadman_down')])), sources=[JH + 'major-rhadman-33', ML])
+
+
+FER = 'Feraakh: Slice, Dice, Wallop, Feet of Fury, Slicing Arcs and Slashing Strikes on his archived page (reference, ' + JH + 'lieutenant-feraakh-33, Drop 5); the blinding AoE is the Unstable Razordisk Volley 49245 / Explosion 49293 ("Shadow Dart Volley - Hycrest Adventure - T5": a 2 m circle, blind 3 s) (derived; that it is his, guess)'
+
+
+def feraakh():
+    abilities = [
+        ab('Wallop', 66358, 6000, 15000, 'target', 'derived (spell: stun 1.5 s) / guess (cadence)', FER),
+        ab('Feet of Fury', 66354, 9000, 11000, 'target', 'derived (spell: two 17 m lines, 1 s cast, cooldown 5 s) / guess (cadence)', FER),
+        ab('Slicing Arcs', 66355, 13000, 17000, 'target', 'derived (spell: a cone and four arcs, 1.5 s cast) / guess (cadence)', FER),
+        ab('Slashing Strikes', 66353, 19000, 17000, 'target', 'derived (spell: two 60 degree cones, 3.6 s channel) / guess (cadence)', FER),
+        ab('Unstable Razordisk Volley', 49293, 8000, 16000, 'random_player', 'derived (spell: a 2 m circle, 1 s cast, blind 3 s) / reference ("an AoE ability that blinds players who don\'t move from the telegraph area") / guess (cadence)', FER,
+           hazard=hz(51200, 1500)),
+    ]
+    phases = [ph(1, 100, 'reference', 'one phase: claws and the blinding AoE (%s)' % ML)]
+    return encounter('feraakh', 'Lieutenant Feraakh', 48617, 'Lieutenant Feraakh, Superior, 61,020 health (reference, %slieutenant-feraakh-33; %s). "Can be easily defeated"' % (JH, ERA),
+                     boss_script(None, 'derived (spells) / reference (health, abilities, the blind) / guess (cadence)', 'Health: ' + HEALTH % 61020 + '. ' + FER + '. Damage scale %s (GitHub #169)' % DAMAGE_SCALE,
+                                 enc_common([65715, 65716], abilities, phases, on_death=[signal('feraakh_down')], enrage=False)), sources=[JH + 'lieutenant-feraakh-33', ML])
+
+
+GRO = 'Groo: Mortar Barrage, Plasma Shot, Shell Storm, Electric Flechettes and Longshot on his archived page (reference, ' + JH + 'twitchy-groo-33, Drop 5); Electric Flechettes 30216 (a 20 m cone, 1.5 s cast) and its shocking DoT 30219 (50% move speed) are "Chua Side Mission Boss" rows (derived)'
+
+
+def groo():
+    abilities = [
+        ab('Shell Storm', 66281, 6000, 11000, 'target', 'derived (spell: a 17 m cone and a 15 m circle) / guess (cadence)', GRO),
+        ab('Electric Flechettes', 30216, 10000, 16000, 'target', 'derived (spell: a 20 m 60 degree cone, 1.5 s cast) / guess (cadence)', GRO),
+        ab('Longshot', 66282, 14000, 17000, 'target', 'derived (spell: a 20 m line) / guess (cadence)', GRO),
+        ab('Mortar Barrage', 69344, 8000, 10000, 'random_player', 'derived (spell: a 2.5 m circle, range 60) / reference ("debuffs players with AoE circle telegraphs") / guess (cadence)', GRO, hazard=hz(HAZARD, 3000)),
+    ]
+    phases = [ph(1, 100, 'reference', 'one phase: strong damage output and circle telegraphs (%s)' % ML)]
+    return encounter('groo', '"Twitchy" Groo', 23503, 'Twitchy Groo, Superior, 60,383 health (reference, %stwitchy-groo-33; %s)' % (JH, ERA),
+                     boss_script(None, 'derived (spells) / reference (health, abilities) / guess (cadence)', 'Health: ' + HEALTH % 60383 + '. ' + GRO + '. Damage scale %s (GitHub #169)' % DAMAGE_SCALE,
+                                 enc_common([65717], abilities, phases, on_death=[signal('groo_down')], enrage=False)), sources=[JH + 'twitchy-groo-33', ML])
+
+
+TWI = ('Twilo Pim: Suppressing Fire (two), Plasma Shot, Sticky Bomb (two), Chain Lightning and Chain Lightning Shot on his archived page (reference, ' + JH + 'twilo-pim-33, Drop 5); the Land Mine 21913 and its Detonate 29061 '
+       '(a 10 m circle, 1.2 s cast, knockdown) are "Hycrest Adventure" rows (derived)')
+
+
+def twilo():
+    abilities = [
+        ab('Chain Lightning Shot', 66288, 6000, 9000, 'target', 'derived (spell: a 23 m cone, 5 s cooldown) / guess (cadence)', TWI),
+        ab('Suppressing Fire', 69307, 11000, 15000, 'target', 'derived (spell: a 20 m cone, 2 s channel) / guess (cadence)', TWI),
+        ab('Sticky Bomb', 69310, 14000, 18000, 'random_player', 'derived (spell: four 1 m circles, 4 s) / guess (cadence)', TWI, hazard=hz(HAZARD, 4200)),
+        ab('Land Mines', None, 9000, 14000, 'self', 'reference ("likes to drop landmines. Avoid them") / guess (cadence, count)', TWI,
+           actions=[{'spawn': 21913, 'count': 3, 'radius': 9.0, 'tag': 'mines', 'attack': False, 'level': LEVEL}]),
+    ]
+    phases = [ph(1, 100, 'reference', 'one phase: shots, bombs and the mines (%s)' % ML)]
+    return encounter('twilo_pim', 'Twilo Pim', 48778, 'Twilo Pim, Superior, 60,383 health (reference, %stwilo-pim-33; %s). "A 61k boss that likes to drop landmines"' % (JH, ERA),
+                     boss_script(None, 'derived (spells) / reference (health, abilities, mines) / guess (cadence)', 'Health: ' + HEALTH % 60383 + '. ' + TWI + '. Damage scale %s (GitHub #169)' % DAMAGE_SCALE,
+                                 enc_common([65717], abilities, phases, on_death=[signal('twilo_down'), {'despawn': 'mines'}], on_reset=[{'despawn': 'mines'}], enrage=False)), sources=[JH + 'twilo-pim-33', ML])
+
+
+FIA = 'Field Intelligence Agent: Slice, Slash, Demolition Shout and Triple Threat on his archived page (reference, ' + JH + 'field-intelligence-agent-33, Drop 5)'
+
+
+def fia():
+    abilities = [
+        ab('Triple Threat', 66275, 6000, 10000, 'target', 'derived (spell: two 130 degree cones and a 17 m line, progressive) / guess (cadence)', FIA),
+        ab('Demolition Shout', 66279, 12000, 18000, 'self', 'derived (spell: a point-blank AoE, damage taken +, 15 s) / guess (cadence)', FIA),
+    ]
+    phases = [ph(1, 100, 'reference', 'one phase: a tank with a point-blank shout')]
+    return encounter('field_intelligence_agent', 'Field Intelligence Agent', 18445, 'Field Intelligence Agent, Superior, 28,076 health (reference, %sfield-intelligence-agent-33; %s)' % (JH, ERA),
+                     boss_script(None, 'derived (spells) / reference (health, abilities) / guess (cadence)', 'Health: ' + HEALTH % 28076 + '. ' + FIA + '. Damage scale %s (GitHub #169)' % DAMAGE_SCALE,
+                                 enc_common([65950, 65951], abilities, phases, on_death=[signal('fia_down')], enrage=False, leash=70.0)), sources=[JH + 'field-intelligence-agent-33'])
+
+
+MK2 = ('Suppressionbot Mk. II: Smash, Swipe, Rock \'Em, Carpet Bombing, Exterminate and Eradicate on its archived page (reference, ' + JH + 'suppressionbot-mk-ii-33, Drop 5); the "T5 Mercy - PE432 Merciful 5" rows: Anti-Personnel Blast 27539, '
+       'Suppressing Flames 32258, Punch 50115, Drop-Off 50198, Orbital Strike Cannon 49944 and the Pulling Lever 58497 (derived)')
+
+
+def mk2():
+    abilities = [
+        ab('Anti-Personnel Blast', 27539, 8000, 14000, 'random_player', 'derived (spell: three circles, 3 s channel, cooldown 4 s) / guess (cadence)', MK2, hazard=hz(HAZARD, 4200)),
+        ab('Suppressing Flames', 32258, 12000, 17000, 'target', 'derived (spell: a 10 m 45 degree cone, 3 s channel, slows) / guess (cadence)', MK2),
+        ab('Eradicate', 66395, 16000, 20000, 'target', 'derived (spell: a 15 m 120 degree cone, 4.2 s telegraph) / guess (cadence)', MK2),
+        ab('Exterminate', 66397, 20000, 22000, 'random_player', 'derived (spell: a 4 m circle, 4.65 s cast, five more circles) / guess (cadence)', MK2),
+        ab('Drop-Off', 50198, 30000, 36000, 'self', 'derived (spell: a 15 m circle, 2.3 s cast, damage 2, forced move) / guess (cadence)', MK2),
+        ab('Carpet Bombing', 69333, 25000, 30000, 'random_player', 'derived (spell: six 3.5 m circles in two lines) / guess (cadence)', MK2, hazard=hz(HAZARD, 2600)),
+    ]
+    adds = [{'spawn': 53908, 'count': 3, 'radius': 12.0, 'tag': 'adds', 'attack': True, 'level': LEVEL},
+            {'spawn': 50775, 'count': 1, 'radius': 6.0, 'tag': 'lever', 'level': LEVEL, 'faction': 219}]
+    phases = [
+        ph(1, 100, 'reference', 'telegraphs all over the field (%s; %s)' % (GS, ML)),
+        ph(2, 66, 'guess (the thresholds are ours; "defeat mobs that appear during the fight")', 'Suppressionbots join and a Forcefield Lever stands in the field: pulling it calls an orbital strike', on_enter=adds),
+        ph(3, 33, 'guess', 'a second wave of Suppressionbots and the lever again', on_enter=adds),
+    ]
+    return encounter('suppressionbot_mk_ii', 'Suppressionbot Mk. II', 50758, 'Suppressionbot Mk. II, Superior, 63,569 health after three waves of Guardbots (reference, %ssuppressionbot-mk-ii-33; %s). "The hardest": telegraphs all over' % (JH, ERA),
+                     boss_script(None, 'derived (spells) / reference (health, abilities, the mobs) / guess (cadence, thresholds, the lever)', 'Health: ' + HEALTH % 63569 + '. ' + MK2 + '. Damage scale %s (GitHub #169). Soft enrage after eight minutes (guess)' % DAMAGE_SCALE,
+                                 enc_common([65779, 65780], abilities, phases, on_death=[signal('mkii_down'), {'despawn': 'adds'}, {'despawn': 'lever'}], on_reset=[{'despawn': 'adds'}, {'despawn': 'lever'}], leash=100.0)),
+                     sources=[JH + 'suppressionbot-mk-ii-33', GS, ML])
+
+
+def kit(kid, name, creature, spells, auto=None, stationary=False, mine=None, label_note=None, scale=None, leash=60.0, page=None):
+    """A creature of the stages: its archived abilities (Jabbithole) with a cadence of ours."""
+    abilities = []
+    for sp_ in spells:
+        nm, spell, first, every, target = sp_[:5]
+        h = sp_[5] if len(sp_) > 5 else None
+        abilities.append(ab(nm, spell, first, every, target, 'derived (spell) / reference (the ability is on the archived page) / guess (cadence)',
+                            'Spell4 %d; the page lists the ability (%s), the cadence is ours' % (spell, JH + (page or 'page') if page else 'Jabbithole'), hazard=h))
+    enc = {'leash_range': leash, 'auto_attack': auto if auto is not None else True, 'events': False, 'abilities': abilities,
+           'phases': [ph(1, 100, 'derived', 'one phase: adds have no thresholds')]}
+    if stationary:
+        enc['stationary'] = True
+    if scale:
+        enc['tuning'] = {N: {'damage_scale': scale}}
+    if mine:
+        enc['extra'] = {'mine': mine, 'basis': 'a mine casts one spell on itself and is gone (guess: the fuse and the trigger range are ours)'}
+    block = {'provenance': 'guess', 'basis': label_note or 'Cadences are guesses; casts, telegraphs and cooldowns are the spells\' own (derived); the ability list is archived Jabbithole (reference)',
+             'encounter': enc}
+    if mine:
+        block['module'] = 'HycrestInsurrection.Mine'
+    return {'id': kid, 'name': name, 'role': 'trash', 'creature_id': {N: creature}, 'provenance': 'derived',
+            'basis': 'Creature2 %d (%s)' % (creature, label_note or 'derived, with the abilities of its archived page'), 'script': block}
+
+
+def kits():
+    out = []
+    out.append(kit('dominion-soldier', 'Dominion Soldier', 17857, [('Shell Storm', 66281, 5000, 12000, 'target'), ('Mortar Barrage', 69344, 9000, 14000, 'random_player', hz(HAZARD, 3000, 1.0))], auto=[65717], page='dominion-soldier-33'))
+    out.append(kit('dominion-ambusher', 'Dominion Ambusher', 17954, [('Shell Storm', 66281, 5000, 12000, 'target'), ('Mortar Barrage', 69344, 9000, 14000, 'random_player', hz(HAZARD, 3000, 1.0))], auto=[65717], page='dominion-ambusher-33'))
+    out.append(kit('dominion-shocktrooper', 'Dominion Shocktrooper', 17858, [('Slashing Strikes', 66353, 6000, 14000, 'target'), ('Feet of Fury', 66354, 10000, 12000, 'target')], auto=[65715, 65716], page='dominion-shocktrooper-33'))
+    out.append(kit('dominion-guardbot', 'Dominion Guardbot', 49118, [('Chain Gun', 66148, 5000, 11000, 'target'), ('Default Attack Sequence', 66352, 9000, 15000, 'target')], auto=[65735], page='dominion-guardbot-33'))
+    for cid in (50465, 50466, 17824):
+        out.append(kit('dominion-scientist-%d' % cid, 'Dominion Scientist', cid, [('Flametorch', 66020, 6000, 12000, 'target'), ('Napalm Grenade', 66273, 10000, 18000, 'random_player', hz(HAZARD, 5200, 1.0))], auto=[65717], page='dominion-scientist-33'))
+    out.append(kit('rapid-response-commando', 'Rapid Response Commando', 50378, [('Flametorch', 66020, 6000, 12000, 'target')], auto=[65717], page='rapid-response-commando-33'))
+    out.append(kit('ici-assassin', 'ICI Assassin', 27148, [], auto=[65794, 65795], page='ici-assassin-33'))
+    out.append(kit('ici-agent-corkus', 'ICI Agent Corkus', 27150, [('Plasma Whip', 31401, 7000, 16000, 'random_player'), ('Whirlwind', 31399, 12000, 15000, 'self')], auto=[65950, 65951], page='ici-agent-corkus-33'))
+    for cid in (19115, 50676):
+        out.append(kit('intelligence-recovery-agent-%d' % cid, 'Intelligence Recovery Agent', cid, [('Precision Blast', 78165, 5000, 10000, 'target'), ('Wild Barrage', 66359, 9000, 14000, 'random_player', hz(HAZARD, 3500, 1.0))], auto=[65794, 65795], page='intelligence-recovery-agent-33'))
+    for cid in (19130, 50677):
+        out.append(kit('intelligence-recovery-agent-%d' % cid, 'Intelligence Recovery Agent (leader)', cid, [('Triple Threat', 66275, 6000, 10000, 'target'), ('Demolition Shout', 66279, 12000, 18000, 'self')], auto=[65950, 65951], page='intelligence-recovery-agent-33'))
+    for cid in (17932, 52719):
+        out.append(kit('shatterforce-vanguard-%d' % cid, 'Shatterforce Vanguard', cid, [], auto=[65794, 65795], page='shatterforce-vanguard-33'))
+    out.append(kit('hycrest-watchman', 'Hycrest Watchman', 17929, [('Precision Blast', 78165, 5000, 11000, 'target'), ('Wild Barrage', 66359, 9000, 15000, 'random_player', hz(HAZARD, 3500, 1.0))], auto=[65794, 65795], page='hycrest-watchman-33'))
+    out.append(kit('shatterforce-responsebot', 'Shatterforce Responsebot', 18509, [("Rock 'Em", 66398, 5000, 14000, 'target'), ('Eradicate', 66395, 9000, 17000, 'target'), ('Exterminate', 66397, 15000, 21000, 'random_player')], auto=[65779, 65780], page='shatterforce-responsebot-33', scale=DAMAGE_SCALE))
+    out.append(kit('chua-warblimp', 'Chua Warblimp', 17991, [('Gatling Blast', 48587, 4000, 12000, 'random_player')], auto=False, stationary=True, page='chua-warblimp-33',
+                   label_note='the Gatling Blast (48587: two 8 m squares, 4 s cast and 4 s channel) is on the archived page (reference)'))
+    out.append(kit('shatterforce-mine', 'Shatterforce Mine', 17964, [], auto=False, stationary=True, mine={'mode': 'fuse', 'spell': 26842, 'after_ms': 2000, 'gone_ms': 3200},
+                   label_note='the mine Arsenax Severus\' Severus Special summons; Severus Mine Explosion 26842 (derived)'))
+    out.append(kit('land-mine', 'Land Mine', 21913, [], auto=False, stationary=True, mine={'mode': 'proximity', 'spell': 29061, 'range': 5.0, 'poll_ms': 500, 'gone_ms': 1800},
+                   label_note='Landmine - Hycrest Adventure; Detonate 29061 (derived)'))
+    return out
+
+
+# -- spawns and entrances -----------------------------------------------------------------------------------------------------------------------------
+EXIT = {'creature_id': 36869, 'instance_portal_id': None}
+START = A(13091)
+ENTRANCES = [
+    {'kind': 'exit_portal', 'label': 'Exit Simulation (portal)', 'world_id': 1149, 'creature_id': 36869, 'position': [START[0] + 7.0, START[1], START[2] + 3.0], 'yaw': 0.0, 'provenance': 'guess',
+     'basis': 'Creature2 36869 "Exit Simulation - Adventure - Exits Instance" (derived: the exit the adventures share); beside the start, the abandoned barn WL13091 (guess). The last stage puts one beside the finale\'s rally'},
+]
+
+
+def spawn_entry(sid, creature, name, pos, yaw, basis, **extra):
+    s = {'id': sid, 'creature_id': {N: creature}, 'name': name, 'position': pos, 'yaw': yaw, 'provenance': 'guess', 'basis': basis}
+    s.update(extra)
+    f = faction_of(creature)
+    if f:
+        s['faction1'] = f
+        s['faction2'] = f
+    return s
+
+
+def spawns():
+    out = [spawn_entry('hyc-exit-start', 36869, 'Exit Simulation', [START[0] + 7.0, START[1], START[2] + 3.0], 0.0,
+                       'Creature2 36869 (the exit the adventures share): an exit beside the start so that a group can leave before the first stage (guess). Entity type 14 (portal) with the display of the entrance portal of the Ruins of Kel Voreth (guess).',
+                       role='portal', phase=0, entity_type=14, display_info=22237)]
+    bosses = [  # (id, creature, name, position, phase, encounter, why)
+        ('hyc-arsenax-ambush', 48373, 'Arsenax Severus', A(13109), 3, 'arsenax_ambush', 'Breach of Protocol: the ambush at WL13109 (derived anchor); the stage script spawns him'),
+        ('hyc-groo', 23503, '"Twitchy" Groo', A(40368), 1, 'groo', 'The Science of Revenge: WL40368 (objective 1947, derived)'),
+        ('hyc-fia', 18445, 'Field Intelligence Agent', A(13106), 2, 'field_intelligence_agent', 'The Keymaster: WL13106 (objective 209 and the archived map point, derived / reference)'),
+        ('hyc-mkii', 50758, 'Suppressionbot Mk. II', mid(CHECK, CHECK, 0), 5, 'suppressionbot_mk_ii', 'All Aboard: the checkpoint WL13143 (derived)'),
+        ('hyc-arsenax', 17928, 'Arsenax Severus', A(CHURCH), 5, 'arsenax', 'Priority Target: the church, WL45046 (objectives 195 / 196, derived)'),
+        ('hyc-rhadman', 48613, 'Major Rhadman', A(SQUARE), 5, 'rhadman', 'Coup de Grace: the Town Square, WL38946 (objectives 1826 / 1827, derived)'),
+        ('hyc-feraakh', 48617, 'Lieutenant Feraakh', A(FERAAKH), 5, 'feraakh', 'Coup de Grace: WL39437 (objective 1829, derived)'),
+        ('hyc-twilo', 48778, 'Twilo Pim', [A(CONTROLS)[0] - 16.0, A(CONTROLS)[1], A(CONTROLS)[2] + 16.0], 5, 'twilo_pim', 'Coup de Grace: the third wave at the controls, WL38945 (derived anchor, guess offset)'),
+    ]
+    for sid, cid, name, pos, phase, enc, why in bosses:
+        out.append(spawn_entry(sid, cid, name, pos, 0.0, '%s. Phase %d: the stage script spawns it when its objective comes (guess)' % (why, phase), role='boss', encounter=enc, phase=phase))
+    return out
+
+
+def definitions():
+    """Event definitions for public_event_dungeons.json."""
+    events = []
+    # the main event: the medal
+    events.append({
+        'id': 419, 'name': 'The Hycrest Insurrection (world 1149)', 'start': {'kind': 'script'}, 'scope': 'instance', 'medal': 'points',
+        'thresholds': [5000, 7500, 10000],
+        'points': {'1708': 5000, '5237': 2500, '5238': 2500},
+        'bonus': [5237, 5238, 5239], 'hold_unless_failed': [5237, 5238, 5239], 'may_fail': [5237, 5238, 5239],
+        'provenance': 'guess',
+        'basis': ('designed. The objectives of event 419 are the client rows: 1708 "Lead the Hycrest Rebels to victory" (the adventure), 5183 the rookie challenge (not built) and 5237-5239, three hidden Main objectives with no text (flags 0x01 initial, 0x04 not required). '
+                  'Every medalPointValue is 0, so the medal is ours (guess): 1708 is 5000 points (bronze: the adventure is won), 5237 holds 2500 points unless the 30 minutes pass (silver) and 5238 holds 2500 more unless the 25 minutes pass or the group wipes (gold) '
+                  '(' + EL + ': "gold: under 25 minutes, without wiping; silver: under 30 minutes; bronze: complete"; ' + ML + ' gives 30 and 35: the sources disagree and the first is kept, and InstancePortal 96\'s expected completion time is 30 minutes, derived). '
+                  '5239 holds unless a player dies (the achievements "Hycrest Survivalist" and "Insurrection Master"; no points: guess that the medal does not depend on deaths). Thresholds 5000 / 7500 / 10000.'),
+    })
+    for ev, st in STAGES.items():
+        d = DEFS[ev]
+        e = {'id': ev, 'name': '%s (Hycrest Insurrection)' % st['name'], 'start': {'kind': 'script'}, 'scope': 'instance'}
+        if ev not in (418, 445):
+            e['thresholds'] = [1, 1, 1]
+        e['sequence'] = d['sequence']
+        if d.get('counts'):
+            e['counts'] = d['counts']
+        if d.get('credit'):
+            e['credit'] = d['credit']
+        if d.get('may_fail'):
+            e['may_fail'] = d['may_fail']
+        if d.get('locations'):
+            e['locations'] = d['locations']
+        e['provenance'] = 'guess'
+        e['basis'] = ('designed. ' + BASIS[ev] + (' Reward tier: any contribution is the top tier (guess: "blue gear at each regroup", ' + ML + ').' if ev not in (418, 445) else ''))
+        events.append(e)
+    return events
+
+
+def main():
+    doc = json.load(open(DOC_PATH))
+    encounters = [arsenax('arsenax', 17928, False), arsenax('arsenax_ambush', 48373, True), rhadman(), feraakh(), groo(), twilo(), fia(), mk2()]
+    doc['encounters'] = encounters
+    doc['trash'] = kits()
+    doc['spawns'] = spawns()
+    doc['entrances'] = [e for e in doc['entrances'] if e.get('kind') != 'exit_portal'] + ENTRANCES
+    doc['level'] = {'creature_level': LEVEL, 'queue_min': 15, 'normal_creature_level': LEVEL}
+    doc['faction'] = 'Exile'
+    doc['routes'] = {
+        'votes': {
+            '45': {'event': 419, 'options': [420, 421, 422], 'provenance': 'derived', 'basis': 'PublicEventVote 45 "The Hycrest Insurrection": the three missions, in the order of its option texts (432875-432877)'},
+            '46': {'event': 419, 'options': [423, 424, 425], 'provenance': 'derived', 'basis': 'PublicEventVote 46 (option texts 432884-432886)'},
+            '47': {'event': 419, 'options': [429, 430, 431], 'provenance': 'derived', 'basis': 'PublicEventVote 47 (option texts 432893-432895)'},
+            '48': {'event': 419, 'options': [429, 430], 'provenance': 'derived', 'basis': 'PublicEventVote 48 (option texts 432901-432902)'},
+            '49': {'event': 419, 'options': [431, 430], 'provenance': 'derived', 'basis': 'PublicEventVote 49 (option texts 432907-432908: The Underground, Raid Warning)'},
+            '54': {'event': 418, 'options': ['skip', 'stay'], 'provenance': 'guess', 'basis': 'PublicEventVote 54 "Bypass Intro" (Skip Ahead / Stay Put) is tied to no event in the tables; that it is the Hycrest intro (418) is a guess (it follows the Hycrest votes)'},
+        },
+        'branches': {
+            'votes': {},
+            'third': {
+                'table': {'420,424': 426, '421,424': 427, '420,425': 427, '421,425': 428},
+                'pool': [426, 427, 428],
+                'provenance': 'reference',
+                'basis': ('GameSkinny (2014): "The Thresher Initiative comes after The Science of Revenge, then The Keymaster, or after The Farmer\'s Daughter, then Jailbreak; Breach of Protocol after The Farmer\'s Daughter, then The Keymaster; Midnight Counterstrike '
+                          'after The Science of Revenge, then Jailbreak. There are several possible outcomes and some may be missing" (' + GS + '). Elijaa and Wildstar Life call the third task random. The four documented pairs are the table; the other five (any pair with '
+                          'Leveling the Field, and The Great Escape with the first two) draw one of the three (guess)')},
+            'fourth': {'426': 48, '427': 47, '428': 49},
+            'finale': {'429': 432, '430': 433, '431': 434},
+            'finale_basis': 'GameSkinny: "Raid Warning leads to Priority Target (Arsenax Severus, easiest); The Underground leads to Coup de Grace (Lieutenant Feraakh); Clearance leads to All Aboard (Suppressionbot Mk. II, hardest)" (' + GS + '); '
+                            'the third stage decides the vote that follows: Thresher offers all three, Breach Clearance or Raid Warning, Midnight The Underground or Raid Warning (PublicEventVote 47 / 48 / 49, derived)',
+        },
+        'medals': {
+            'main_obj': 1708, 'silver_obj': 5237, 'gold_obj': 5238, 'deathless_obj': 5239, 'silver_ms': 1_800_000, 'gold_ms': 1_500_000,
+            'provenance': 'guess',
+            'basis': 'Gold under 25 minutes without a wipe, silver under 30 (' + EL + '); the clocks start when the intro is over (guess); the carriers are the three hidden Main objectives of event 419 (guess)',
+        },
+        'exit': {'creature_id': 36869, 'entity_type': 14, 'display_info': 22237, 'wl': 24811, 'dx': 6, 'dz': 4, 'provenance': 'guess',
+                 'basis': 'Creature2 36869 (the shared adventure exit); after the finale one stands at Arcwulff Farm (WL24811, guess); display of the entrance portal of the Ruins of Kel Voreth (guess)'},
+        'crowd': {'guards': [17929, 17932, 52719, 17745, 18465], 'provenance': 'guess',
+                  'basis': ('The Hycrest Citizens (17733-17738, 18131-18135) are tagged "Hide in Crowds" and the spell Hide Players - Hycrest Citizen (27231) says "Standing near this crowd of citizens will hide you from guards"; the guards tagged the same way are the Watchman 17929, '
+                            'the Vanguards 17932 / 52719, the Shatterforce Trooper 17745 and Enforcer 18465 (derived). "In the northern part of the map, when you approach a group of NPCs, they will transform your character into one of them ... you can pass by enemies without being noticed" (' + ML + '). '
+                            'The disguise itself is not modelled: while every living player is within 10 m of a crowd, those guards ignore the group (guess)')},
+        'stages': {str(ev): st for ev, st in STAGES.items()},
+    }
+    doc['routes']['branches'].pop('votes')
+    doc['generated_by'] = 'tools/research/hycrest_insurrection.py (Level 2, 2026-10-13) over the research pass of docs/dungeons/hycrest-insurrection.md (2026-10-10)'
+    doc['lockout'] = {'period': 'none', 'provenance': 'reference', 'basis': 'Adventures had no lockout (reference: they were repeatable; ' + EL + ')'}
+    doc['medals'] = {'event_id': 419, 'provenance': 'guess', 'basis': 'See public_event_dungeons.json event 419: bronze 5000, silver 7500 (under 30 minutes), gold 10000 (under 25 minutes, no wipe).'}
+    srcs = doc.get('sources', [])
+    for u in [EL, GS, ML, JHE, D4] + [JH + s + '-33' for s in ('arsenax-severus', 'major-rhadman', 'lieutenant-feraakh', 'suppressionbot-mk-ii', 'twitchy-groo', 'twilo-pim', 'field-intelligence-agent',
+                                                              'dominion-ambusher', 'dominion-guardbot', 'dominion-scientist', 'dominion-shocktrooper', 'dominion-soldier', 'ici-assassin', 'ici-agent-corkus',
+                                                              'intelligence-recovery-agent', 'rapid-response-commando', 'shatterforce-responsebot', 'shatterforce-vanguard', 'hycrest-watchman')]:
+        if u not in srcs:
+            srcs.append(u)
+    doc['sources'] = srcs
+    notes = [n for n in doc.get('notes', []) or [] if not n.startswith('Level 2')]
+    notes.append('Level 2 (docs/research/2026-10-13-hycrest-insurrection.md): stages, branches, bosses, kits and the event definitions: tools/research/hycrest_insurrection.py')
+    doc['notes'] = notes
+    json.dump(canonicalise(doc), open(DOC_PATH, 'w'), indent=1, ensure_ascii=False)
+    write_definitions(definitions())
+    print('patched hycrest-insurrection.json: %d spawns, %d kits, %d bosses, %d stages; wrote %d events into public_event_dungeons.json'
+          % (len(doc['spawns']), len(doc['trash']), len(doc['encounters']), len(STAGES), len(definitions())))
+
+
+def write_definitions(events):
+    """The adventure's events into the dungeons' definitions (other dungeons' entries stay)."""
+    path = os.path.join(DATA, 'public_event_dungeons.json')
+    d = json.load(open(path))
+    byid = {e['id']: i for i, e in enumerate(d['events'])}
+    for ev in events:
+        if ev['id'] in byid:
+            d['events'][byid[ev['id']]] = ev
+        else:
+            d['events'].append(ev)
+    json.dump(canonicalise(d), open(path, 'w'), indent=2)
+
+
+if __name__ == '__main__':
+    main()

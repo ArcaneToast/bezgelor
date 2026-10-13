@@ -56,7 +56,10 @@ defmodule BezgelorWorld.Script do
   `on_add_to_map(entity, ctx)` (players, and creatures spawned by scripts),
   `on_remove_from_map(entity, ctx)`, `on_enter_zone(player, world_zone_id, ctx)`
   (NF IWorldEntityScript.OnEnterZone), `on_unit_death(unit, killer_guid, ctx)`,
-  `on_public_event_finish(event_id, result, ctx)`, `on_match_finish(ctx)`,
+  `on_public_event_finish(event_id, result, ctx)`, `on_public_event_objective(event_id,
+  objective_id, status, count, ctx)` (an objective of any event of the zone became `:active`, progressed or
+  became `:succeeded` / `:failed`: an adventure's director hears its sub-events), `on_public_event_vote(event_id,
+  vote_id, winner, ctx)` (a vote ended; `winner` is the option index), `on_match_finish(ctx)`,
   `on_pvp_match_state(state, ctx)`, `on_pvp_match_finish(winner, reason, ctx)`,
   `on_creature_spell(caster, spell4_id, hit_guids, ctx)` (any creature's spell
   executed: dungeon challenges such as "nobody hit by Lightning Strike").
@@ -112,6 +115,8 @@ defmodule BezgelorWorld.Script do
   @callback on_enter_zone(entity(), non_neg_integer(), Context.t()) :: result()
   @callback on_unit_death(entity(), non_neg_integer() | nil, Context.t()) :: result()
   @callback on_public_event_finish(non_neg_integer(), term(), Context.t()) :: result()
+  @callback on_public_event_objective(non_neg_integer(), non_neg_integer(), atom(), non_neg_integer(), Context.t()) :: result()
+  @callback on_public_event_vote(non_neg_integer(), non_neg_integer(), non_neg_integer(), Context.t()) :: result()
   @callback on_match_finish(Context.t()) :: result()
   @callback on_pvp_match_state(term(), Context.t()) :: result()
   @callback on_pvp_match_finish(term(), term(), Context.t()) :: result()
@@ -172,6 +177,8 @@ defmodule BezgelorWorld.Script do
                       on_enter_zone: 3,
                       on_unit_death: 3,
                       on_public_event_finish: 3,
+                      on_public_event_objective: 5,
+                      on_public_event_vote: 4,
                       on_match_finish: 1,
                       on_pvp_match_state: 2,
                       on_pvp_match_finish: 3,
