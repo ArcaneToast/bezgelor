@@ -75,6 +75,10 @@ defmodule BezgelorWorld.Scripts.MetalMawPrime do
 
   @flight_spells [@missile, @astro_drop]
 
+  @boss_name "Metal Maw Prime"
+  # Casts that go on the event stream (`encounter.mechanic`, outcome "cast").
+  @mechanics %{69_615 => "thrust_blitz", 66_458 => "tri_plasma_beam", 66_604 => "point_blank_beam", 82_983 => "transfiguration", 82_997 => "discombobulate", 68_529 => "repair_drones", 66_606 => "barrage", 83_006 => "system_upgrade"}
+
   @impl true
   def on_load(ctx) do
     Encounter.chain(super(ctx), ctx, fn ctx ->
@@ -153,6 +157,7 @@ defmodule BezgelorWorld.Scripts.MetalMawPrime do
 
   def on_timer(:landed, _data, ctx) do
     Logger.info("[Script] Metal Maw Prime lands", zone_id: ctx.world_id)
+    BossKit.mechanic(@boss_name, "barrage", "landed")
     {[{:set_flags, :self, %{invulnerable: false}}], %{state(ctx) | flight: nil}}
   end
 
@@ -182,9 +187,12 @@ defmodule BezgelorWorld.Scripts.MetalMawPrime do
   defp follow(result, nil, _ctx), do: result
 
   defp follow(result, %{spell4_id: spell}, ctx) do
-    if BossKit.cast?(result, spell),
-      do: Encounter.chain(result, ctx, fn ctx -> after_cast(spell, result, ctx) end),
-      else: result
+    if BossKit.cast?(result, spell) do
+      BossKit.mechanic(@boss_name, Map.get(@mechanics, spell), "cast")
+      Encounter.chain(result, ctx, fn ctx -> after_cast(spell, result, ctx) end)
+    else
+      result
+    end
   end
 
   defp after_cast(@tri_beam, result, ctx) do

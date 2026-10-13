@@ -63,6 +63,10 @@ defmodule BezgelorWorld.Scripts.Dreamspore do
   @boss_faction 239
   @add_scale 0.4
 
+  @boss_name "Dreamspore"
+  # Casts that go on the event stream (`encounter.mechanic`, outcome "cast").
+  @mechanics %{63_554 => "spore_pods", 64_815 => "pollen_cloud", 63_652 => "psychotropic_spores", 63_705 => "net_of_thorns", 80_065 => "pollinate"}
+
   @impl true
   def on_load(ctx) do
     Encounter.chain(super(ctx), ctx, fn ctx ->
@@ -166,9 +170,12 @@ defmodule BezgelorWorld.Scripts.Dreamspore do
   defp follow(result, nil, _ctx), do: result
 
   defp follow(result, %{spell4_id: spell}, ctx) do
-    if BossKit.cast?(result, spell),
-      do: Encounter.chain(result, ctx, fn ctx -> after_cast(spell, result, ctx) end),
-      else: result
+    if BossKit.cast?(result, spell) do
+      BossKit.mechanic(@boss_name, Map.get(@mechanics, spell), "cast")
+      Encounter.chain(result, ctx, fn ctx -> after_cast(spell, result, ctx) end)
+    else
+      result
+    end
   end
 
   # The pods fall around the player the cast was aimed at.
@@ -220,7 +227,7 @@ defmodule BezgelorWorld.Scripts.Dreamspore do
       end
 
     tag = :"spore_#{System.unique_integer([:positive])}"
-    Bezgelor.Events.emit(:encounter_mechanic, %{character_id: nil, name: "Dreamspore", mechanic: "spores", outcome: if(spell == @poison, do: "poison", else: "medicine")})
+    BossKit.mechanic(@boss_name, "spores", if(spell == @poison, do: "poison", else: "medicine"))
 
     zone =
       if spell == @poison,

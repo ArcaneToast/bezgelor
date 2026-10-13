@@ -74,6 +74,10 @@ defmodule BezgelorWorld.Scripts.MetalMaw do
   # What he may do while he is in the air.
   @flight_spells [@missile_lh, @missile_rh, @crash]
 
+  @boss_name "Metal Maw"
+  # Casts that go on the event stream (`encounter.mechanic`, outcome "cast").
+  @mechanics %{40_797 => "thrust_blitz", 80_143 => "foot_stomp", 41_304 => "laser_field", 63_374 => "release_drones", 40_907 => "bombardment"}
+
   @impl true
   def on_load(ctx) do
     Encounter.chain(super(ctx), ctx, fn ctx ->
@@ -151,6 +155,7 @@ defmodule BezgelorWorld.Scripts.MetalMaw do
   def on_timer(:landed, _data, ctx) do
     s = state(ctx)
     Logger.info("[Script] Metal Maw lands", zone_id: ctx.world_id)
+    BossKit.mechanic(@boss_name, "bombardment", "landed")
     {[{:set_flags, :self, %{invulnerable: false}}], %{s | flight: nil}}
   end
 
@@ -167,9 +172,12 @@ defmodule BezgelorWorld.Scripts.MetalMaw do
   defp follow(result, nil, _ctx), do: result
 
   defp follow(result, %{spell4_id: spell}, ctx) do
-    if BossKit.cast?(result, spell),
-      do: Encounter.chain(result, ctx, fn ctx -> after_cast(spell, result, ctx) end),
-      else: result
+    if BossKit.cast?(result, spell) do
+      BossKit.mechanic(@boss_name, Map.get(@mechanics, spell), "cast")
+      Encounter.chain(result, ctx, fn ctx -> after_cast(spell, result, ctx) end)
+    else
+      result
+    end
   end
 
   # The right-hand stomp: the left hand follows, then the grenades.

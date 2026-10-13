@@ -76,6 +76,10 @@ defmodule BezgelorWorld.Scripts.Scorchwing do
   # The guardians' damage scale: the boss's (the encounter's tuning).
   @add_scale 0.4
 
+  @boss_name "Scorchwing"
+  # Casts that go on the event stream (`encounter.mechanic`, outcome "cast").
+  @mechanics %{69_980 => "flame_paths", 70_073 => "wind_buffet", 69_942 => "fiery_crash", 69_880 => "flame_arcs", 69_922 => "flame_and_ash"}
+
   @impl true
   def on_load(ctx) do
     Encounter.chain(super(ctx), ctx, fn ctx ->
@@ -107,7 +111,7 @@ defmodule BezgelorWorld.Scripts.Scorchwing do
     else
       Logger.info("[Script] Scorchwing hatches from an egg in #{@egg_ms} ms (egg #{s.eggs + 1})", zone_id: ctx.world_id)
       {s, fields} = fire_fields(s, ctx)
-      Bezgelor.Events.emit(:encounter_mechanic, %{character_id: nil, name: "Scorchwing", mechanic: "egg", outcome: "started"})
+      BossKit.mechanic(@boss_name, "egg", "started")
 
       {[
          {:hold, :self, @egg_ms - 2_000},
@@ -125,7 +129,7 @@ defmodule BezgelorWorld.Scripts.Scorchwing do
   def on_timer(:egg_end, _data, ctx) do
     s = state(ctx)
     Logger.info("[Script] Scorchwing has hatched", zone_id: ctx.world_id)
-    Bezgelor.Events.emit(:encounter_mechanic, %{character_id: nil, name: "Scorchwing", mechanic: "egg", outcome: "hatched"})
+    BossKit.mechanic(@boss_name, "egg", "hatched")
 
     # (the fire fields go with the egg)
     {zone_actions, s} = BossKit.clear_zones(s)
@@ -176,9 +180,12 @@ defmodule BezgelorWorld.Scripts.Scorchwing do
   defp follow(result, nil, _ctx), do: result
 
   defp follow(result, %{spell4_id: spell}, ctx) do
-    if BossKit.cast?(result, spell),
-      do: Encounter.chain(result, ctx, fn ctx -> after_cast(spell, result, ctx) end),
-      else: result
+    if BossKit.cast?(result, spell) do
+      BossKit.mechanic(@boss_name, Map.get(@mechanics, spell), "cast")
+      Encounter.chain(result, ctx, fn ctx -> after_cast(spell, result, ctx) end)
+    else
+      result
+    end
   end
 
   # Flame Paths leaves the path burning where its line was.

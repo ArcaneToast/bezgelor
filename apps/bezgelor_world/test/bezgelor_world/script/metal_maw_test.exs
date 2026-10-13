@@ -28,7 +28,7 @@ defmodule BezgelorWorld.Script.MetalMawTest do
     {:ok, zone: zone, boss: boss}
   end
 
-  test "the data: public event 150, the anchor, 11 abilities, three of them hazards, despawn on reset", %{boss: boss} do
+  test "the data: public event 150, the anchor, 10 abilities, three of them hazards, despawn on reset", %{boss: boss} do
     assert boss.public_event_id == 150
     assert boss.creature_id == @boss
     assert boss.kill_objective_id == 327

@@ -38,7 +38,7 @@ of a 20-player group is a guess everywhere (Kraggar's simulator run is the only 
 | Level, health | 50, 16,781,287 | 50, 16,781,287 | 50, 15,633,211 | 50, 16,781,287 |
 | Summon | GM `!script signal summon metal-maw`, portal trigger, natural timer 24 to 48 h (reference), Data Cache not built (#181) | `... metal-maw-prime` | `... scorchwing` | `... dreamspore` |
 | Countdown, kill objective | 326 (120 s), 327 | 2685 (120 s), 578 | 5052 (120 s), 5053 | 5022 (120 s), 2658 |
-| Abilities | 10 spells in 5 sequences | 11 spells | 5 spells and the egg cycle | 5 spells |
+| Abilities | 10 entries (5 on timers, 5 started by another cast) | 10 entries (7 on timers, 3 started by another cast) | 5 spells and the egg cycle | 5 spells |
 | Phases | one | System Upgrade at 60% and 30% (guess) | Fixated 120 s / egg 60 s (timed) | one |
 | Enrage | none documented | none documented (System Upgrade stacks) | none documented | none documented |
 | Loot, credit | generic Raid Prime table; the event ends in success with the tracker, history rows and reward bags for everyone who took part, a late joiner too | same | same | same |
@@ -152,8 +152,10 @@ restart, for all world bosses). The stopping rule applies: the rest of what is m
 clouds, fields and rings with their kind, position, end), `flight`, `egg`, `pods`. Trigger hook drives
 `on_timer` / `on_signal` (for example `egg_start` for Scorchwing, or `{:ability, n}`). GM: `!script signal
 summon | spawn_now | despawn [boss]`, `!script damage <percent>`. Logs `[Script]`; events through `Bezgelor.Events.emit/2`:
-`encounter.engaged`, `.phase`, `.defeated`, `.reset` (the runner's) and `encounter.mechanic` for Scorchwing's `egg`
-(started / hatched) and Dreamspore's `spores` (poison / medicine); `public_event.*` per player.
+`encounter.engaged`, `.phase`, `.defeated`, `.reset` (the runner's) and `encounter.mechanic` for each
+mechanic cast (outcome `cast`: thrust_blitz, laser_field, bombardment, tri_plasma_beam, discombobulate, flame_paths, wind_buffet,
+spore_pods, pollen_cloud, ...), Metal Maw's `bombardment` and Prime's `barrage` (`landed`), Scorchwing's `egg` (started / hatched)
+and Dreamspore's `spores` (poison / medicine); `public_event.*` per player.
 
 ## Open questions (need the client or footage)
 

@@ -16,7 +16,7 @@ defmodule BezgelorWorld.Script.MetalMawPrimeTest do
   @slug "metal-maw-prime"
   @script "WorldBoss(metal-maw-prime)"
 
-  test "the data: public event 177, world 51 shared with Kraggar, 11 abilities, System Upgrade at 60% and 30%" do
+  test "the data: public event 177, world 51 shared with Kraggar, 10 abilities, System Upgrade at 60% and 30%" do
     boss = Map.fetch!(Registry.world_bosses(), @slug)
     assert boss.public_event_id == 177
     assert boss.world_id == 51

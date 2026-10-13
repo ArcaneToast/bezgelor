@@ -141,6 +141,17 @@ defmodule BezgelorWorld.Scripts.BossKit do
   @doc "The yaw that faces `from` toward `to` (the telegraph code's angle convention)."
   def yaw_toward(from, to), do: Telegraph.angle_to(from, to)
 
+  # -- the event stream --------------------------------------------------------------
+
+  @doc """
+  A mechanic of the fight on the event stream (`encounter.mechanic`: the dashboards, the portal's event log
+  and the telemetry that F12 derives from it); `nil` does nothing.
+  """
+  def mechanic(_boss, nil, _outcome), do: :ok
+
+  def mechanic(boss, mechanic, outcome),
+    do: Bezgelor.Events.emit(:encounter_mechanic, %{character_id: nil, name: boss, mechanic: mechanic, outcome: outcome})
+
   # -- abilities the module triggers --------------------------------------------------
 
   @doc """
