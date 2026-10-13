@@ -300,6 +300,41 @@ Fidelity level 2. **Not simulated yet.**
 
 Issues: [#281](https://github.com/jrimmer/bezgelor/issues/281) (client test); #285 Level 3, #282 Path actions and carrying, #283 boss mechanics, #284 mine, resource bar, achievements.
 
+### The Siege of Tempest Refuge (adventure, level 30)
+
+Fidelity level 2. **Not simulated yet.**
+
+| Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
+|---|---:|---:|---:|---|---|---|---|
+| Advanced Warbot (Warbot Boss) | 2 | 422,570 | 0.08 | not simulated yet |  | none recorded | #295, #298, #296, #297 |
+| Esper Moko (Esper Boss) | 2 | 371,600 | 0.08 | not simulated yet |  | none recorded | #295, #298, #296, #297 |
+| Elementalist Vermilius (Elementalist Boss) | 2 | 397,610 | 0.08 | not simulated yet |  | none recorded | #295, #298, #296, #297 |
+| Legion Assault Tank (Tank Boss) | 2 | 271,050 | 0.08 | not simulated yet |  | none recorded | #295, #298, #296, #297 |
+| Corporal Vizrek (Berserker Boss) | 2 | 422,570 | 0.08 | not simulated yet |  | none recorded | #295, #298, #296, #297 |
+| Agent Razios (Stalker Boss) | 2 | 388,780 | 0.08 | not simulated yet |  | none recorded | #295, #298, #296, #297 |
+| Chief Engineer Vortec (Engineer Boss) | 2 | 400,460 | 0.08 | not simulated yet |  | none recorded | #295, #298, #296, #297 |
+| Marksman Decimus (Spellslinger Boss) | 2 | 423,800 | 0.08 | not simulated yet |  | none recorded | #295, #298, #296, #297 |
+| Siren Aria (Sonic Boss) | 2 | 244,400 | 0.08 | not simulated yet |  | none recorded | #295, #298, #296, #297 |
+| Physician Astius (Medic) (miniboss) | 2 | 155,910 | 0.08 | not simulated yet |  | none recorded | #295, #298, #296, #297 |
+| Bruiser Shuni (Brute) (miniboss) | 2 | 167,940 | 0.08 | not simulated yet |  | none recorded | #295, #298, #296, #297 |
+| Bloodshaman Vakaza (Frost) (miniboss) | 2 | 159,840 | 0.08 | not simulated yet |  | none recorded | #295, #298, #296, #297 |
+| Saboteur Arminex (Reaper) (miniboss) | 2 | 159,840 | 0.08 | not simulated yet |  | none recorded | #295, #298, #296, #297 |
+| Exile Warbot (Warbot Boss) | 2 | 422,570 | 0.08 | not simulated yet |  | none recorded | #295, #298, #296, #297 |
+| Esper Alderblade (Esper Boss) | 2 | 371,600 | 0.08 | not simulated yet |  | none recorded | #295, #298, #296, #297 |
+| Elementalist Blazewood (Elementalist Boss) | 2 | 397,610 | 0.08 | not simulated yet |  | none recorded | #295, #298, #296, #297 |
+| FCON Defense Tank (Tank Boss) | 2 | 271,050 | 0.08 | not simulated yet |  | none recorded | #295, #298, #296, #297 |
+| Sergeant Berog (Berserker Boss) | 2 | 422,570 | 0.08 | not simulated yet |  | none recorded | #295, #298, #296, #297 |
+| Agent Blackwatch (Stalker Boss) | 2 | 388,780 | 0.08 | not simulated yet |  | none recorded | #295, #298, #296, #297 |
+| "Dynamite" Dax (Engineer Boss) | 2 | 400,460 | 0.08 | not simulated yet |  | none recorded | #295, #298, #296, #297 |
+| Sharpshooter Sparks (Spellslinger Boss) | 2 | 423,800 | 0.08 | not simulated yet |  | none recorded | #295, #298, #296, #297 |
+| Evoker Peale (Sonic Boss) | 2 | 244,400 | 0.08 | not simulated yet |  | none recorded | #295, #298, #296, #297 |
+| Medic Springwell (Medic) (miniboss) | 2 | 155,910 | 0.08 | not simulated yet |  | none recorded | #295, #298, #296, #297 |
+| Trooper Bashok (Brute) (miniboss) | 2 | 167,940 | 0.08 | not simulated yet |  | none recorded | #295, #298, #296, #297 |
+| Elementalist Frostleaf (Frost) (miniboss) | 2 | 159,840 | 0.08 | not simulated yet |  | none recorded | #295, #298, #296, #297 |
+| Reaper Ludov (Reaper) (miniboss) | 2 | 159,840 | 0.08 | not simulated yet |  | none recorded | #295, #298, #296, #297 |
+
+Issues: [#295](https://github.com/jrimmer/bezgelor/issues/295) (client test); #298 Level 3, #296 boss mechanics, #297 lanes, troop numbers, vignette, achievements.
+
 ## Expeditions
 
 ### Evil from the Ether (expedition, level 20 to 26)
@@ -434,7 +469,6 @@ These have client data and a research doc (labelled reference, derived or guess)
 | Bay of Betrayal | adventure | 4 |
 | Initialization Core Y-83 | raid | 1 |
 | Redmoon Terror | raid | 7 |
-| The Siege of Tempest Refuge | adventure | 2 |
 | War of the Wilds | adventure | 5 |
 
 World bosses with the same status: Zoetic, King Plush, Tower-Engineer Renhakul, Sulak the Xenophage.
