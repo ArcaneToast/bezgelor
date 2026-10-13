@@ -811,13 +811,16 @@ defmodule BezgelorWorld.Script.UltimateProtogamesTest do
     end
   end
 
-  defp dungeon_zone(rooms) do
+  # `bound`: Creature2 ids whose shipped encounter script (and so its tuning) runs in the zone, as in the
+  # game. The big crate needs it: retail gives creature 62549 a BaseHealth override of 10 billion, and the
+  # script's tuning is what makes it breakable.
+  defp dungeon_zone(rooms, bound \\ []) do
     Application.put_env(:bezgelor_world, :protogames_event_rooms, rooms)
     on_exit(fn -> Application.delete_env(:bezgelor_world, :protogames_event_rooms) end)
 
     zone =
       start_zone(
-        scripts: [{:map, :all, Spawner, nil}, {:map, :all, Dungeon, nil}],
+        scripts: [{:map, :all, Spawner, nil}, {:map, :all, Dungeon, nil}] ++ for(id <- bound, do: {:creature, [id], Encounter, spec_for(id)}),
         instance: %{kind: :dungeon, owner: nil, difficulty: 0, defeated: []}
       )
 
@@ -974,7 +977,7 @@ defmodule BezgelorWorld.Script.UltimateProtogamesTest do
     end
 
     test "Lost and Found: eighty crates in four waves, the big crate releases Mondo's Monstrosity, who must fall too" do
-      zone = dungeon_zone(["lost_and_found", "petting_zoo", "hms_phineas"])
+      zone = dungeon_zone(["lost_and_found", "petting_zoo", "hms_phineas"], [62_549])
       player = join(zone, position: {0.0, 0.0, 0.0})
       room(zone, 0)
       centre = {-16_538.12, -907.6, -10_971.83}
