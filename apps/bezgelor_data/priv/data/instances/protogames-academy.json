@@ -77,6 +77,21 @@
    "creature_id": 67845,
    "instance_portal_id": 170,
    "provenance": "guess"
+  },
+  {
+   "kind": "exit_portal",
+   "label": "Leave Protogames Academy (portal)",
+   "world_id": 3173,
+   "creature_id": 69790,
+   "instance_portal_id": 188,
+   "position": [
+    -15760.69,
+    -904.84,
+    -29638.53
+   ],
+   "yaw": 136.7,
+   "basis": "Creature2 69790 \"[UPJ] Exit Protogames Academy - Exit Instance Portal\" (InstancePortal 188, portal type 3 = exit); beside the Phineas gather point WL48850 of the last room (guess)",
+   "provenance": "guess"
   }
  ],
  "objectives": [
@@ -1142,8 +1157,11 @@
    "yaw": 50.4,
    "encounter": "invulnotron",
    "role": "boss",
-   "basis": "Objective 4342 anchor (derived).; Invulnotron (boss 1)",
-   "provenance": "guess"
+   "basis": "Objective 4342 anchor WL50173 (derived). Phase 0: the map script spawns it when the boss before it is down, because the rooms overlap and the three Seminar bosses share one arena (guess)",
+   "provenance": "guess",
+   "phase": 0,
+   "faction1": 1322,
+   "faction2": 1322
   },
   {
    "id": "pa-gromka",
@@ -1160,8 +1178,11 @@
    "yaw": 47.6,
    "encounter": "gromka",
    "role": "boss",
-   "basis": "Objective 4496 anchor (derived).; Gromka the Flamewitch (boss 2)",
-   "provenance": "guess"
+   "basis": "Objective 4496 anchor WL48386 (derived). Phase 1: the map script spawns it when the boss before it is down, because the rooms overlap and the three Seminar bosses share one arena (guess)",
+   "provenance": "guess",
+   "phase": 1,
+   "faction1": 1322,
+   "faction2": 1322
   },
   {
    "id": "pa-iruki",
@@ -1178,8 +1199,11 @@
    "yaw": 141.3,
    "encounter": "iruki",
    "role": "boss",
-   "basis": "Objective 4495 anchor (derived).; Iruki Boldbeard (boss 3)",
-   "provenance": "guess"
+   "basis": "Objective 4495 anchor WL48346 (derived). Phase 2: the map script spawns it when the boss before it is down, because the rooms overlap and the three Seminar bosses share one arena (guess)",
+   "provenance": "guess",
+   "phase": 2,
+   "faction1": 1322,
+   "faction2": 1322
   },
   {
    "id": "pa-seek-n-slaughter",
@@ -1196,8 +1220,11 @@
    "yaw": 0.0,
    "encounter": "seek_n_slaughter",
    "role": "boss",
-   "basis": "Objective 4497 arena anchor WL50174 r49 (derived); the three Seminar bosses share it, one after another (guess).; Seek-N-Slaughter (boss 4)",
-   "provenance": "guess"
+   "basis": "Objective 4497 arena anchor WL50174 r49 (derived). Phase 3: the map script spawns it when the boss before it is down, because the rooms overlap and the three Seminar bosses share one arena (guess)",
+   "provenance": "guess",
+   "phase": 3,
+   "faction1": 233,
+   "faction2": 233
   },
   {
    "id": "pa-icebox",
@@ -1214,8 +1241,11 @@
    "yaw": 0.0,
    "encounter": "icebox",
    "role": "boss",
-   "basis": "Objective 4498, same arena (derived).; Icebox Mk. 2 (boss 5)",
-   "provenance": "guess"
+   "basis": "Objective 4498, same arena (derived). Phase 4: the map script spawns it when the boss before it is down, because the rooms overlap and the three Seminar bosses share one arena (guess)",
+   "provenance": "guess",
+   "phase": 4,
+   "faction1": 233,
+   "faction2": 233
   },
   {
    "id": "pa-super-invulnotron",
@@ -1232,8 +1262,11 @@
    "yaw": 0.0,
    "encounter": "super_invulnotron",
    "role": "boss",
-   "basis": "Objective 4499, same arena (derived).; Super-Invulnotron (boss 6)",
-   "provenance": "guess"
+   "basis": "Objective 4499, same arena (derived). Phase 5: the map script spawns it when the boss before it is down, because the rooms overlap and the three Seminar bosses share one arena (guess)",
+   "provenance": "guess",
+   "phase": 5,
+   "faction1": 1322,
+   "faction2": 1322
   },
   {
    "id": "pa-wrathbone",
@@ -1250,8 +1283,11 @@
    "yaw": 31.9,
    "encounter": "wrathbone",
    "role": "boss",
-   "basis": "Objective 4346 anchor WL50175 r37 (derived).; Wrathbone (final boss)",
-   "provenance": "guess"
+   "basis": "Objective 4346 anchor WL50175 r37 (derived). Phase 6: the map script spawns it when the boss before it is down, because the rooms overlap and the three Seminar bosses share one arena (guess)",
+   "provenance": "guess",
+   "phase": 6,
+   "faction1": 1322,
+   "faction2": 1322
   },
   {
    "id": "pa-exit",
@@ -1266,7 +1302,31 @@
    ],
    "yaw": 136.7,
    "role": "portal",
-   "basis": "Creature2 69790 (InstancePortal 188).; Exit Protogames Academy",
+   "basis": "Creature2 69790 (InstancePortal 188), by the Phineas gather point WL48850 (guess). Entity type 14 (portal) with the display of the entrance portal of the Ruins of Kel Voreth (guess).",
+   "provenance": "guess",
+   "entity_type": 14,
+   "display_info": 22237,
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "pa-exit-start",
+   "creature_id": {
+    "normal": 69790
+   },
+   "name": "Exit Protogames Academy",
+   "position": [
+    -24413.3,
+    -974.35,
+    -28990.21
+   ],
+   "yaw": 228.3,
+   "basis": "Creature2 69790 (InstancePortal 188): an exit beside the start (WL49006), so that a group can leave before the first pull (guess). Entity type 14 (portal) with the display of the entrance portal of the Ruins of Kel Voreth (guess).",
+   "role": "portal",
+   "entity_type": 14,
+   "display_info": 22237,
+   "faction1": 219,
+   "faction2": 219,
    "provenance": "guess"
   }
  ],
@@ -1804,7 +1864,180 @@
      "provenance": "derived"
     }
    ],
-   "sources": []
+   "sources": [],
+   "script": {
+    "module": "ProtogamesAcademy.Invulnotron",
+    "basis": "derived (spells, interrupt armor, Moment of Opportunity) / reference (health, the cycle, 4 interrupts, tether and disarm) / guess (cadence, health thresholds of the cycles, what failing does, veteran); Spell4 \"e4342 - Invulnotron - IA Cycle -...\" rows are his kit (derived). https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/: Shield and Destroy is a 30 s cast that wipes the group unless it is interrupted; a successful interrupt gives a 10 s Moment of Opportunity; the second cast pushes back and tethers, the third pushes back and disarms. https://wildstar.fandom.com/wiki/Patch_03/30/2016 and (Shielded 76103 gives 3 interrupt armor, so the fourth interrupt gets through). health: normal https://web.archive.org/web/20150417id_/http://www.jabbithole.com/npcs/invulnotron-471 (reference, archived Jabbithole creature page, level 10, Group Prime); veteran 8 times normal (guess: no veteran figure found); damage scale 0.08 on normal (GitHub #169), veteran untuned",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 49350,
+       "damage_scale": 0.08
+      },
+      "veteran": {
+       "health": 394800
+      }
+     },
+     "leash_range": 120.0,
+     "auto_attack": {
+      "normal": true,
+      "veteran": [
+       80564,
+       80565
+      ]
+     },
+     "interrupt_armor": -1,
+     "moo_spell": 76107,
+     "on_aggro": [
+      {
+       "signal": "map",
+       "name": "boss_engaged",
+       "data": {
+        "boss": "invulnotron"
+       }
+      }
+     ],
+     "on_reset": [
+      {
+       "signal": "map",
+       "name": "boss_reset",
+       "data": {
+        "boss": "invulnotron"
+       }
+      }
+     ],
+     "on_death": [
+      {
+       "signal": "map",
+       "name": "boss_down",
+       "data": {
+        "boss": "invulnotron"
+       }
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Shield and Destroy (knockdown): the first cast starts a few seconds after the pull (https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/)",
+       "provenance": "reference"
+      },
+      {
+       "id": 2,
+       "health_below": 75,
+       "basis": "guess (the order is the guide's, the thresholds ours); The second cast (tether): pushed back and tethered at the start of the cast (https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/)",
+       "provenance": "guess"
+      },
+      {
+       "id": 3,
+       "health_below": 50,
+       "basis": "guess (the order is the guide's, the thresholds ours); The third cast (subdue): pushed back and disarmed (https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/)",
+       "provenance": "guess"
+      },
+      {
+       "id": 4,
+       "health_below": 25,
+       "basis": "Basic casts for the rest of the fight (Spell4 76164 \"IA Cycle - Basic (Cast)\"; the guide describes three variants)",
+       "provenance": "guess"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Disintegrate",
+       "spell4_id": 80556,
+       "first_ms": 14000,
+       "every_ms": 18000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "difficulty": "veteran",
+       "basis": "derived (spell: a 80 m x 4 m line, 3 s cast, snare, damage proxy 81711) / guess (cadence); Spell4 80556 \"e4342 - Invulnotron - Disintegrate - Base (V)\"",
+       "provenance": "guess"
+      },
+      {
+       "name": "Unstable Energy",
+       "spell4_id": 81669,
+       "first_ms": 9000,
+       "every_ms": 15000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "hazard": {
+        "creature": 56572,
+        "linger_ms": 1500,
+        "level": {
+         "normal": 10,
+         "veteran": 50
+        },
+        "faction": 691,
+        "damage_scale": 0.08
+       },
+       "difficulty": "veteran",
+       "basis": "derived (spell: a 2 m circle) / guess (cadence; veteran adds Unstable Energy 71101); Spell4 81669 / 81670 \"e4342 - Invulnotron - Unstable Energy (V)\"; a unit on the player casts the circle",
+       "provenance": "guess"
+      }
+     ],
+     "extra": {
+      "cycle": {
+       "armor": 3,
+       "first_ms": 4000,
+       "gap_ms": 4000,
+       "retry_ms": 5000,
+       "fail_share": [
+        0.6,
+        1.0
+       ],
+       "variants": {
+        "1": {
+         "spell": {
+          "normal": 76101,
+          "veteran": 81673
+         },
+         "cast_ms": {
+          "normal": 30000,
+          "veteran": 25000
+         }
+        },
+        "2": {
+         "spell": {
+          "normal": 76109,
+          "veteran": 81673
+         },
+         "cast_ms": {
+          "normal": 30000,
+          "veteran": 25000
+         },
+         "start_aura": 76110,
+         "for_ms": 4000
+        },
+        "3": {
+         "spell": {
+          "normal": 76111,
+          "veteran": 81673
+         },
+         "cast_ms": {
+          "normal": 30000,
+          "veteran": 25000
+         },
+         "start_aura": 76112,
+         "for_ms": 5000
+        },
+        "4": {
+         "spell": {
+          "normal": 76164,
+          "veteran": 81673
+         },
+         "cast_ms": {
+          "normal": 30000,
+          "veteran": 25000
+         }
+        }
+       }
+      },
+      "basis": "armor 3: Shielded 76103 (derived); first cast 4 s after the pull and 4 s between a Moment of Opportunity and the next cast (guess); a failed cast hurts every player by 60% of their health the first time and kills on the second (guess from https://wildstar.fandom.com/wiki/Patch_03/30/2016); the tether is released after 4 s and the disarm after 5 s (guess: the client's \"destroy your tether\" and \"collect your weapon\" actions are not modelled)"
+     }
+    },
+    "provenance": "guess"
+   },
+   "role": "boss"
   },
   {
    "id": "gromka",
@@ -2442,7 +2675,286 @@
      "provenance": "derived"
     }
    ],
-   "sources": []
+   "sources": [],
+   "script": {
+    "module": "ProtogamesAcademy.Gromka",
+    "basis": "derived (spells, telegraphs, teleport anchors, interrupt armor) / reference (health, the three stages, totems and waves, no rotation in the last stage) / guess (cadence, stage thresholds, how the totems aim); Spell4 \"e4496 - Gromka - ...\" rows (derived). https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/: Shield and Destroy (35 s, interrupt armor 3, a 5 s Moment of Opportunity); the fight starts with Fire Totems spinning cones, then she teleports to the other end with red Flame Waves crossing the room, then both at once. https://wildstar.fandom.com/wiki/Patch_03/03/2015 and https://wildstar.fandom.com/wiki/Patch_09/29/2015: totems no longer rotate in the final phase and Flame Waves come slightly less often. health: normal https://web.archive.org/web/20150417id_/http://www.jabbithole.com/npcs/gromka-the-flamewitch-471 (reference, archived Jabbithole creature page, level 10, Group Prime); veteran 8 times normal (guess: no veteran figure found); damage scale 0.08 on normal (GitHub #169), veteran untuned",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 65690,
+       "damage_scale": 0.08
+      },
+      "veteran": {
+       "health": 525520
+      }
+     },
+     "leash_range": 150.0,
+     "auto_attack": [
+      76199,
+      76200
+     ],
+     "stationary": true,
+     "interrupt_armor": -1,
+     "moo_spell": 76204,
+     "on_aggro": [
+      {
+       "signal": "map",
+       "name": "boss_engaged",
+       "data": {
+        "boss": "gromka"
+       }
+      }
+     ],
+     "on_reset": [
+      {
+       "signal": "map",
+       "name": "boss_reset",
+       "data": {
+        "boss": "gromka"
+       }
+      },
+      {
+       "despawn": "totems"
+      },
+      {
+       "despawn": "waves"
+      }
+     ],
+     "on_death": [
+      {
+       "signal": "map",
+       "name": "boss_down",
+       "data": {
+        "boss": "gromka"
+       }
+      },
+      {
+       "despawn": "totems"
+      },
+      {
+       "despawn": "waves"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Fire Totems with spinning cones; Shield and Destroy from the first second (https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/)",
+       "provenance": "reference"
+      },
+      {
+       "id": 2,
+       "health_below": 66,
+       "basis": "reference (the stage) / guess (66%); She teleports to the opposite end; Flame Waves from both sides; Shield and Destroy again (https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/)",
+       "on_enter": [
+        {
+         "despawn": "totems"
+        }
+       ],
+       "provenance": "guess"
+      },
+      {
+       "id": 3,
+       "health_below": 33,
+       "basis": "reference (the stage) / guess (33%); She teleports back; totems and waves together; the totems no longer rotate (https://wildstar.fandom.com/wiki/Patch_09/29/2015)",
+       "provenance": "guess"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Firebolt Volley",
+       "spell4_id": 76199,
+       "first_ms": 3000,
+       "every_ms": 5500,
+       "jitter_ms": 500,
+       "target": "target",
+       "phases": [
+        1,
+        2,
+        3
+       ],
+       "basis": "derived (spell: 0.725 s cast) / guess (cadence); Spell4 76199 \"e4496 - Gromka - Auto-Attack #1\": her ranged filler between casts",
+       "provenance": "guess"
+      },
+      {
+       "name": "Flame Wave",
+       "spell4_id": null,
+       "first_ms": 8000,
+       "every_ms": 22000,
+       "jitter_ms": 1500,
+       "target": "self",
+       "phases": [
+        2
+       ],
+       "actions": [
+        {
+         "spawn": 67620,
+         "at": [
+          [
+           -24486.13,
+           -974.4,
+           -28788.39
+          ],
+          [
+           -24433.83,
+           -974.4,
+           -28848.93
+          ]
+         ],
+         "tag": "waves",
+         "level": {
+          "normal": 10,
+          "veteran": 50
+         },
+         "faction": 1322
+        }
+       ],
+       "basis": "derived (Spell4 76221 / 76222: a 10 m x 2 m square that crosses the room in 10 s) / reference (Flame Waves from left and right, https://wildstar.fandom.com/wiki/Patch_09/29/2015: slightly less often) / guess (cadence, two waves); The waves are Creature2 67620 units spawned by the script at the two sides of the room; each walks to the mirror point and casts the field on the way (Scripts.ProtogamesAcademy.FlameWave)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Flame Wave",
+       "spell4_id": null,
+       "first_ms": 8000,
+       "every_ms": 30000,
+       "jitter_ms": 1500,
+       "target": "self",
+       "phases": [
+        3
+       ],
+       "actions": [
+        {
+         "spawn": 67620,
+         "at": [
+          [
+           -24486.13,
+           -974.4,
+           -28788.39
+          ],
+          [
+           -24433.83,
+           -974.4,
+           -28848.93
+          ]
+         ],
+         "tag": "waves",
+         "level": {
+          "normal": 10,
+          "veteran": 50
+         },
+         "faction": 1322
+        }
+       ],
+       "basis": "derived (spell) / reference (https://wildstar.fandom.com/wiki/Patch_09/29/2015: less often in the last stage) / guess (cadence); as above",
+       "provenance": "guess"
+      },
+      {
+       "name": "Demon's Step",
+       "spell4_id": 82164,
+       "first_ms": 12000,
+       "every_ms": 30000,
+       "jitter_ms": 2000,
+       "target": "random_player",
+       "phases": [
+        2,
+        3
+       ],
+       "hazard": {
+        "creature": 56572,
+        "linger_ms": 3200,
+        "level": {
+         "normal": 10,
+         "veteran": 50
+        },
+        "faction": 691,
+        "damage_scale": 0.08
+       },
+       "difficulty": "veteran",
+       "basis": "derived (spell: 8 m circle, 3 s cast, dmg magic 2.5, forced move; veteran) / guess (cadence; the Demon's Step units 71446 / Inferno 71906 are not built); Spell4 82164 \"e4496 - Gromka - Demon's Step - Base\"",
+       "provenance": "guess"
+      }
+     ],
+     "extra": {
+      "cycle": {
+       "armor": 3,
+       "first_ms": 2000,
+       "gap_ms": 3000,
+       "retry_ms": 5000,
+       "fail_share": [
+        0.7,
+        1.0
+       ],
+       "variants": {
+        "1": {
+         "spell": {
+          "normal": 76201,
+          "veteran": 81963
+         },
+         "cast_ms": {
+          "normal": 35000,
+          "veteran": 10000
+         }
+        },
+        "2": {
+         "spell": {
+          "normal": 76201,
+          "veteran": 81963
+         },
+         "cast_ms": {
+          "normal": 35000,
+          "veteran": 10000
+         }
+        },
+        "3": {
+         "spell": {
+          "normal": 76201,
+          "veteran": 81963
+         },
+         "cast_ms": {
+          "normal": 35000,
+          "veteran": 10000
+         }
+        }
+       }
+      },
+      "stages": {
+       "1": {
+        "totems": 3,
+        "aim_ms": 6000,
+        "spot": "top"
+       },
+       "2": {
+        "totems": 0,
+        "waves": 2,
+        "spot": "bottom"
+       },
+       "3": {
+        "totems": 3,
+        "aim_ms": 14000,
+        "waves": 2,
+        "spot": "top"
+       }
+      },
+      "spots": {
+       "top": [
+        -24424.6,
+        -974.09,
+        -28788.1
+       ],
+       "bottom": [
+        -24510.5,
+        -974.72,
+        -28862.3
+       ]
+      },
+      "dash_speed": 120.0,
+      "basis": "the two spots are the anchors of Teleport 76207 (top, WL48386) and 76206 (bottom, WL48385) (derived); a creature cannot use the Teleport effect here, so she dashes at 120 m/s (guess); the totem's spinning cone is a Flamethrower aimed at a random player every 6 s, and every 14 s once the totems no longer rotate (guess); health thresholds 66% and 33% (guess)"
+     }
+    },
+    "provenance": "guess"
+   },
+   "role": "boss"
   },
   {
    "id": "iruki",
@@ -3606,7 +4118,224 @@
      "provenance": "derived"
     }
    ],
-   "sources": []
+   "sources": [],
+   "script": {
+    "module": "ProtogamesAcademy.Iruki",
+    "basis": "derived (spells, telegraphs, interrupt armor, Moment of Opportunity, donut casts) / reference (health, Annihilate, Meteor Fire, Shield and Destroy) / guess (cadence, thresholds, where the bubble is, what a failed interrupt does); Spell4 \"e4495 - Iruki -...\" rows (derived). https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/: Annihilate shields him and a safe bubble appears while the rest of the room fills red and wipes everyone outside; then Meteor Fire (a circle that follows each player, then stays and fills a second time); Shield and Destroy 15 s, interrupt armor 2; the objective says. health: normal https://web.archive.org/web/20150417id_/http://www.jabbithole.com/npcs/iruki-boldbeard-471 (reference, archived Jabbithole creature page, level 10, Group Prime); veteran 8 times normal (guess: no veteran figure found); damage scale 0.08 on normal (GitHub #169), veteran untuned",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 65690,
+       "damage_scale": 0.08
+      },
+      "veteran": {
+       "health": 525520
+      }
+     },
+     "leash_range": 120.0,
+     "auto_attack": {
+      "normal": [
+       76263
+      ],
+      "veteran": [
+       82273
+      ]
+     },
+     "interrupt_armor": -1,
+     "moo_spell": 76303,
+     "on_aggro": [
+      {
+       "signal": "map",
+       "name": "boss_engaged",
+       "data": {
+        "boss": "iruki"
+       }
+      }
+     ],
+     "on_reset": [
+      {
+       "signal": "map",
+       "name": "boss_reset",
+       "data": {
+        "boss": "iruki"
+       }
+      }
+     ],
+     "on_death": [
+      {
+       "signal": "map",
+       "name": "boss_down",
+       "data": {
+        "boss": "iruki"
+       }
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Annihilate (donut 1, 19 s) after the interrupt of Shield and Destroy; Meteor Fire between (https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/)",
+       "provenance": "reference"
+      },
+      {
+       "id": 2,
+       "health_below": 75,
+       "basis": "derived (four donut casts, 76292 / 76324 / 76326 / 76328: 19, 16, 13, 10 s) / guess (75%); Donut 2: 16 s",
+       "provenance": "guess"
+      },
+      {
+       "id": 3,
+       "health_below": 50,
+       "basis": "derived (donut casts) / guess (50%); Donut 3: 13 s",
+       "provenance": "guess"
+      },
+      {
+       "id": 4,
+       "health_below": 25,
+       "basis": "derived (donut casts) / guess (25%); Donut 4: 10 s (the guide)",
+       "provenance": "guess"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Meteor Fire",
+       "spell4_id": 76269,
+       "first_ms": 9000,
+       "every_ms": 20000,
+       "jitter_ms": 1500,
+       "target": "all_players",
+       "phases": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "hazard": {
+        "creature": 67838,
+        "linger_ms": 5400,
+        "level": {
+         "normal": 10,
+         "veteran": 50
+        },
+        "faction": 691,
+        "damage_scale": 0.08
+       },
+       "basis": "derived (spell: a 6 m circle, 5 s cast; the field stays and fills a second time) / reference (every player is targeted, spread out and step out) / guess (cadence); Spell4 76268 / 76269 / 76278 \"e4495 - Iruki - Tracking\"; veteran 82274-82277; a unit on each player casts the circle (the client has no following telegraph)",
+       "provenance": "guess"
+      }
+     ],
+     "extra": {
+      "cycle": {
+       "armor": 2,
+       "first_ms": 3000,
+       "gap_ms": 4000,
+       "retry_ms": 6000,
+       "fail_share": [
+        0.7,
+        1.0
+       ],
+       "variants": {
+        "1": {
+         "spell": {
+          "normal": 76300,
+          "veteran": 82272
+         },
+         "cast_ms": {
+          "normal": 15000,
+          "veteran": 8000
+         }
+        },
+        "2": {
+         "spell": {
+          "normal": 76300,
+          "veteran": 82272
+         },
+         "cast_ms": {
+          "normal": 15000,
+          "veteran": 8000
+         }
+        },
+        "3": {
+         "spell": {
+          "normal": 76300,
+          "veteran": 82272
+         },
+         "cast_ms": {
+          "normal": 15000,
+          "veteran": 8000
+         }
+        },
+        "4": {
+         "spell": {
+          "normal": 76300,
+          "veteran": 82272
+         },
+         "cast_ms": {
+          "normal": 15000,
+          "veteran": 8000
+         }
+        }
+       }
+      },
+      "annihilate": {
+       "anchor": 67690,
+       "distance": 38.0,
+       "radius": 10.0,
+       "donuts": {
+        "1": {
+         "spell": {
+          "normal": 76292,
+          "veteran": 82235
+         },
+         "cast_ms": {
+          "normal": 19000,
+          "veteran": 20000
+         }
+        },
+        "2": {
+         "spell": {
+          "normal": 76324,
+          "veteran": 82235
+         },
+         "cast_ms": {
+          "normal": 16000,
+          "veteran": 20000
+         }
+        },
+        "3": {
+         "spell": {
+          "normal": 76326,
+          "veteran": 82235
+         },
+         "cast_ms": {
+          "normal": 13000,
+          "veteran": 20000
+         }
+        },
+        "4": {
+         "spell": {
+          "normal": 76328,
+          "veteran": 82235
+         },
+         "cast_ms": {
+          "normal": 10000,
+          "veteran": 20000
+         }
+        }
+       },
+       "angles": [
+        0,
+        120,
+        240,
+        60
+       ]
+      },
+      "basis": "the bubble is the 10 m hole of the ring telegraph (76292: ring 10-135 m) around a Donut Anchor (Creature2 67690) 38 m from him in a different direction each time (guess); whoever is outside the hole when the cast ends loses all health (the guide); a failed Shield and Destroy hurts 70% then kills (guess)"
+     }
+    },
+    "provenance": "guess"
+   },
+   "role": "boss"
   },
   {
    "id": "seek_n_slaughter",
@@ -4074,7 +4803,155 @@
      "provenance": "derived"
     }
    ],
-   "sources": []
+   "sources": [],
+   "script": {
+    "module": "ProtogamesAcademy.SeekNSlaughter",
+    "basis": "derived (spells, telegraphs, interrupt armor of Barrage, Bomb-O-Tron) / reference (health, Barrage, the circle, Bomb-O-Tron) / guess (cadence, interrupt armor outside Barrage); Spell4 \"e4497 - Seek-N-Slaughter -...\" rows (derived). https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/: a tank-and-spank with Barrage (8 s, interrupt armor 2, aimed at the tank), a red circle that fills twice on one player, and Bomb-O-Tron adds that explode unless they are cleaved down; objective 4497. health: normal https://web.archive.org/web/20150417id_/http://www.jabbithole.com/npcs/seek-n-slaughter-472 (reference, archived Jabbithole creature page, level 10, Group Prime); veteran 8 times normal (guess: no veteran figure found); damage scale 0.08 on normal (GitHub #169), veteran untuned",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 105000,
+       "damage_scale": 0.08
+      },
+      "veteran": {
+       "health": 840000
+      }
+     },
+     "leash_range": 80.0,
+     "auto_attack": {
+      "normal": [
+       76176,
+       76177
+      ],
+      "veteran": [
+       76343,
+       76344
+      ]
+     },
+     "interrupt_armor": -1,
+     "on_aggro": [
+      {
+       "signal": "map",
+       "name": "boss_engaged",
+       "data": {
+        "boss": "seek_n_slaughter"
+       }
+      }
+     ],
+     "on_reset": [
+      {
+       "signal": "map",
+       "name": "boss_reset",
+       "data": {
+        "boss": "seek_n_slaughter"
+       }
+      },
+      {
+       "despawn": "bombs"
+      }
+     ],
+     "on_death": [
+      {
+       "signal": "map",
+       "name": "boss_down",
+       "data": {
+        "boss": "seek_n_slaughter"
+       }
+      },
+      {
+       "despawn": "bombs"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "one phase: tank and spank with Barrage, the circle and the bombs (https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/)",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Barrage",
+       "spell4_id": {
+        "normal": 76262,
+        "veteran": 81647
+       },
+       "first_ms": 9000,
+       "every_ms": 22000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell 76262: 8 s cast; veteran 81647 Shredding Barrage: a 4 m x 30 m line, 4.5 s channel) / reference (interrupt armor 2, aimed at the tank) / guess (cadence); Spell4 76262 / 81647 \"e4497 - Seek-N-Slaughter - Barrage\"; the module opens 2 interrupt armor for the cast only",
+       "provenance": "guess"
+      },
+      {
+       "name": "Homing Missile",
+       "spell4_id": {
+        "normal": 76282,
+        "veteran": 81702
+       },
+       "first_ms": 6000,
+       "every_ms": 15000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "hazard": {
+        "creature": 56572,
+        "linger_ms": {
+         "normal": 6500,
+         "veteran": 4000
+        },
+        "level": {
+         "normal": 10,
+         "veteran": 50
+        },
+        "faction": 691,
+        "damage_scale": 0.08
+       },
+       "basis": "derived (spell 76282: a 5 m circle, 6 s cast, filled twice; veteran 81702: 12 m, 3.5 s) / reference (one player gets a filling circle) / guess (cadence); Spell4 76282 / 76287 / 76304 \"e4497 - Seek-N-Slaughter - Missile\"; a unit on the player casts the circle",
+       "provenance": "guess"
+      },
+      {
+       "name": "Spawn Battlebot",
+       "spell4_id": null,
+       "first_ms": 14000,
+       "every_ms": 32000,
+       "jitter_ms": 2000,
+       "target": "self",
+       "actions": [
+        {
+         "spawn": {
+          "normal": 67724,
+          "veteran": 71204
+         },
+         "tag": "bombs",
+         "level": {
+          "normal": 10,
+          "veteran": 50
+         },
+         "count": {
+          "normal": 1,
+          "veteran": 2
+         },
+         "radius": 10.0,
+         "faction": 233
+        }
+       ],
+       "basis": "derived (Spell4 76345 \"Spawn Battlebot\": summon c67724 Bomb-O-Tron) / reference (a Bomb-O-Tron spawns during the fight) / guess (cadence, one on normal and two on veteran); The bombs are spawned by the script (Creature2 67724 / 71204); each explodes 20 s later unless killed (the kit below)",
+       "provenance": "guess"
+      }
+     ],
+     "extra": {
+      "barrage_armor": 2,
+      "barrage_ms": {
+       "normal": 8200,
+       "veteran": 5400
+      },
+      "basis": "interrupt armor 2 only while Barrage is cast (reference: \"Interrupt Armor: 2\", \"only interruptable during Barrage\"); the rest of the time none can be broken (infinite), like Octog's Shred (Skullcano)"
+     }
+    },
+    "provenance": "guess"
+   },
+   "role": "boss"
   },
   {
    "id": "icebox",
@@ -4624,7 +5501,204 @@
      "provenance": "derived"
     }
    ],
-   "sources": []
+   "sources": [],
+   "script": {
+    "basis": "derived (spells, telegraphs, Frost Machine, probes) / reference (health, Frost Machine, probes, challenges) / guess (cadence, thresholds, the sweep); Spell4 \"e4498 - Icebox Mk. 2 - ...\" rows (derived). The walkthrough https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/ stops after Seek-N-Slaughter (its Icebox text is a copy of the Barrage text, interrupt armor 2). Client objective texts: \"Defeat the Icebox Mk. 2\" and the challenge \"without anyone being hit by the Frost Machine\" (4518), \"never more than 6 Melee Mechs\" (4934). The archived Jabbithole page calls the boss Borerbot. health: normal https://web.archive.org/web/20150417id_/http://www.jabbithole.com/npcs/borerbot-472 (reference, archived Jabbithole creature page, level 10, Group Prime); veteran 8 times normal (guess: no veteran figure found); damage scale 0.08 on normal (GitHub #169), veteran untuned",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 105000,
+       "damage_scale": 0.08
+      },
+      "veteran": {
+       "health": 840000
+      }
+     },
+     "leash_range": 80.0,
+     "auto_attack": [
+      76533,
+      76534
+     ],
+     "interrupt_armor": 2,
+     "on_aggro": [
+      {
+       "signal": "map",
+       "name": "boss_engaged",
+       "data": {
+        "boss": "icebox"
+       }
+      },
+      {
+       "spawn": {
+        "normal": 67738,
+        "veteran": 71207
+       },
+       "tag": "machines",
+       "level": {
+        "normal": 10,
+        "veteran": 50
+       },
+       "count": 1,
+       "radius": 22.0,
+       "faction": 233,
+       "attack": true
+      }
+     ],
+     "on_reset": [
+      {
+       "signal": "map",
+       "name": "boss_reset",
+       "data": {
+        "boss": "icebox"
+       }
+      },
+      {
+       "despawn": "machines"
+      },
+      {
+       "despawn": "mechs"
+      }
+     ],
+     "on_death": [
+      {
+       "signal": "map",
+       "name": "boss_down",
+       "data": {
+        "boss": "icebox"
+       }
+      },
+      {
+       "despawn": "machines"
+      },
+      {
+       "despawn": "mechs"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "one Frost Machine and the Melee Mech probes",
+       "provenance": "reference"
+      },
+      {
+       "id": 2,
+       "health_below": 50,
+       "basis": "a second Frost Machine and faster probes (no source gives thresholds for him)",
+       "on_enter": [
+        {
+         "spawn": {
+          "normal": 67738,
+          "veteran": 71207
+         },
+         "tag": "machines",
+         "level": {
+          "normal": 10,
+          "veteran": 50
+         },
+         "count": 1,
+         "radius": 22.0,
+         "faction": 233,
+         "attack": true
+        }
+       ],
+       "provenance": "guess"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Blast",
+       "spell4_id": {
+        "normal": 76460,
+        "veteran": 81788
+       },
+       "first_ms": 7000,
+       "every_ms": 14000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "basis": "derived (spell 76460: a 3 m x 25 m line; veteran 81788 Hypercooled Plasma Blast: a 25 m 35 degree cone with forced move) / guess (cadence); Spell4 76460 / 81788 \"e4498 - Icebox Mk. 2 - Blast\"",
+       "provenance": "guess"
+      },
+      {
+       "name": "Melee Mech Probes",
+       "spell4_id": null,
+       "first_ms": 12000,
+       "every_ms": 26000,
+       "jitter_ms": 2000,
+       "target": "self",
+       "phases": [
+        1
+       ],
+       "actions": [
+        {
+         "spawn": {
+          "normal": 68242,
+          "veteran": 71208
+         },
+         "tag": "mechs",
+         "level": {
+          "normal": 10,
+          "veteran": 50
+         },
+         "count": 2,
+         "radius": 12.0,
+         "faction": 233,
+         "attack": true
+        }
+       ],
+       "basis": "derived (Creature2 68242 / 71208 \"Probe\") / reference (challenge 4934: never more than 6 present) / guess (two per wave, cadence); The probes are spawned by the script; each detonates (Detonate 81891, 18 m circle) 25 s after it appears",
+       "provenance": "guess"
+      },
+      {
+       "name": "Melee Mech Probes",
+       "spell4_id": null,
+       "first_ms": 8000,
+       "every_ms": 18000,
+       "jitter_ms": 2000,
+       "target": "self",
+       "phases": [
+        2
+       ],
+       "actions": [
+        {
+         "spawn": {
+          "normal": 68242,
+          "veteran": 71208
+         },
+         "tag": "mechs",
+         "level": {
+          "normal": 10,
+          "veteran": 50
+         },
+         "count": 2,
+         "radius": 12.0,
+         "faction": 233,
+         "attack": true
+        }
+       ],
+       "basis": "derived (as above) / guess (faster in phase 2); as above",
+       "provenance": "guess"
+      },
+      {
+       "name": "Ice Spikes",
+       "spell4_id": 81722,
+       "first_ms": 15000,
+       "every_ms": 36000,
+       "jitter_ms": 2000,
+       "target": "self",
+       "difficulty": "veteran",
+       "basis": "derived (spell: four rings of 15 m width up to 65 m, 20 s cast, dmg magic 2) / guess (cadence); Spell4 81722 \"e4498 - Icebox Mk. 2 - Frost Machine - Ice Spikes\"",
+       "provenance": "guess"
+      }
+     ],
+     "extra": {
+      "blast_ms": 5500,
+      "basis": "the Frost Machines (Creature2 67738 / 71207) cast Frost Blast (79253: a 10 s cast with a quarter pie and the aura 76576) at a random player every 14 s; the machine's spin (76577-76586 proxies) is not built"
+     }
+    },
+    "provenance": "guess"
+   },
+   "role": "boss"
   },
   {
    "id": "super_invulnotron",
@@ -5054,7 +6128,136 @@
      "provenance": "derived"
     }
    ],
-   "sources": []
+   "sources": [],
+   "script": {
+    "module": "ProtogamesAcademy.SuperInvulnotron",
+    "basis": "derived (spells, shield, Moment of Opportunity, Botherbots, generator) / reference (health, challenges) / guess (how the generator breaks the shield, cadence, thresholds); Spell4 \"e4499 - Super-Invulnotron - ...\" rows (derived: Super ProtoShield 77001, Moment of Opportunity 77002, Pillar Explosion 77139, Tower Signal 78985, 3 Bots 79077 / 77136 / 77137, Smash and Pound, Blast). No walkthrough covers him (https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/ stops earlier); the objective texts say \"Defeat the Super-Invulnotron\" and the challenge \"without anyone being hit by Botherbots\" (4519); veteran 4935 wants five Botherbots destroyed. How the pillar's explosion reaches the shield is not in any source we found: the shield breaks when an Energized Generator is destroyed (guess). health: normal https://web.archive.org/web/20150417id_/http://www.jabbithole.com/npcs/super-invulnotron-472 (reference, archived Jabbithole creature page, level 10, Group Prime); veteran 8 times normal (guess: no veteran figure found); damage scale 0.08 on normal (GitHub #169), veteran untuned",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 110000,
+       "damage_scale": 0.08
+      },
+      "veteran": {
+       "health": 880000
+      }
+     },
+     "leash_range": 90.0,
+     "auto_attack": [
+      77033,
+      77034
+     ],
+     "interrupt_armor": -1,
+     "moo_spell": 77002,
+     "on_aggro": [
+      {
+       "signal": "map",
+       "name": "boss_engaged",
+       "data": {
+        "boss": "super_invulnotron"
+       }
+      }
+     ],
+     "on_reset": [
+      {
+       "signal": "map",
+       "name": "boss_reset",
+       "data": {
+        "boss": "super_invulnotron"
+       }
+      },
+      {
+       "despawn": "bots"
+      },
+      {
+       "despawn": "generators"
+      }
+     ],
+     "on_death": [
+      {
+       "signal": "map",
+       "name": "boss_down",
+       "data": {
+        "boss": "super_invulnotron"
+       }
+      },
+      {
+       "despawn": "bots"
+      },
+      {
+       "despawn": "generators"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "one phase: shield, generator, Moment of Opportunity, again",
+       "provenance": "guess"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Smash and Pound",
+       "spell4_id": 77057,
+       "first_ms": 8000,
+       "every_ms": 16000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell: 3 s cast, tech 1.5) / guess (cadence); Spell4 77057 \"e4499 - Super-Invulnotron - Smash and Pound\"",
+       "provenance": "guess"
+      },
+      {
+       "name": "Blast",
+       "spell4_id": 77044,
+       "first_ms": 12000,
+       "every_ms": 14000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "basis": "derived (spell: a 4 m x 40 m line) / guess (cadence); Spell4 77044 \"e4499 - Super-Invulnotron - Blast\"",
+       "provenance": "guess"
+      },
+      {
+       "name": "Kinetic Lance",
+       "spell4_id": 81943,
+       "first_ms": 16000,
+       "every_ms": 22000,
+       "jitter_ms": 2000,
+       "target": "random_player",
+       "difficulty": "veteran",
+       "basis": "derived (spell: a 6 m x 80 m line, 4.5 s cast, slow, then 82212 tech 3.5 and forced move) / guess (cadence); Spell4 81943 / 82212 \"e4499 - Super-Invulnotron - Kinetic Lance\"",
+       "provenance": "guess"
+      }
+     ],
+     "extra": {
+      "shield_spell": 77001,
+      "bots": [
+       {
+        "spawn": {
+         "normal": 68101,
+         "veteran": 71213
+        },
+        "tag": "bots",
+        "level": {
+         "normal": 10,
+         "veteran": 50
+        },
+        "count": 3,
+        "radius": 14.0,
+        "faction": 1322,
+        "attack": true
+       }
+      ],
+      "generator": 68062,
+      "generator_radius": 14.0,
+      "cycle_ms": 14000,
+      "first_ms": 3000,
+      "basis": "Super ProtoShield 77001 (immune) is up from the pull; a wave of three Botherbots and an Energized Generator (Creature2 68062) come with it; destroying the generator shatters the shield (its Pillar Explosion 77139 hurts him and opens the 10 s Moment of Opportunity 77002; 14 s later the shield and the next wave return) (guess)"
+     }
+    },
+    "provenance": "guess"
+   },
+   "role": "boss"
   },
   {
    "id": "wrathbone",
@@ -6325,7 +7528,355 @@
      "provenance": "derived"
     }
    ],
-   "sources": []
+   "sources": [],
+   "script": {
+    "module": "ProtogamesAcademy.Wrathbone",
+    "basis": "derived (spells, telegraphs, Flamelings, Ground and Pound interrupt armor, Inevitable Destruction) / reference (health, phase transitions, Magma Rock, the leap) / guess (thresholds, cadence, shard movement, bombs); Spell4 \"e4346 - Room 3 -...\" rows (derived). https://wildstar.fandom.com/wiki/Patch_09/29/2015. Client texts: \"Defeat Wrathbone\" with the challenges \"without anyone being hit by Magma Rock or Magma Shard\" (4487) and, on veteran, \"after killing 15 Flamelings within 10 seconds\" (4936). health: normal https://web.archive.org/web/20150417id_/http://www.jabbithole.com/npcs/wrathbone-473 (reference, archived Jabbithole creature page, level 10, Group Prime); veteran 8 times normal (guess: no veteran figure found); damage scale 0.08 on normal (GitHub #169), veteran untuned",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 130690,
+       "damage_scale": 0.08
+      },
+      "veteran": {
+       "health": 1045520
+      }
+     },
+     "leash_range": 100.0,
+     "auto_attack": [
+      76740,
+      76741
+     ],
+     "interrupt_armor": -1,
+     "on_aggro": [
+      {
+       "signal": "map",
+       "name": "boss_engaged",
+       "data": {
+        "boss": "wrathbone"
+       }
+      }
+     ],
+     "on_reset": [
+      {
+       "signal": "map",
+       "name": "boss_reset",
+       "data": {
+        "boss": "wrathbone"
+       }
+      },
+      {
+       "despawn": "flamelings"
+      },
+      {
+       "despawn": "meteors"
+      },
+      {
+       "despawn": "shards"
+      },
+      {
+       "despawn": "bombs"
+      }
+     ],
+     "on_death": [
+      {
+       "signal": "map",
+       "name": "boss_down",
+       "data": {
+        "boss": "wrathbone"
+       }
+      },
+      {
+       "despawn": "flamelings"
+      },
+      {
+       "despawn": "meteors"
+      },
+      {
+       "despawn": "shards"
+      },
+      {
+       "despawn": "bombs"
+      }
+     ],
+     "phases": [
+      {
+       "id": "P1",
+       "health_below": 100,
+       "basis": "Ground and Pound, Flame Breath and Magma Rock",
+       "provenance": "derived"
+      },
+      {
+       "id": "S1",
+       "health_below": 66,
+       "basis": "reference (Elemental Swarm 76982 / 82201: a 33 s cast that shields him and brings Flamelings) / guess (66%); Transition: he leaps to the middle (https://wildstar.fandom.com/wiki/Patch_09/29/2015), is untouchable while the Flamelings live (33 s at most) and they detonate if they live when it ends (Spell4 76781)",
+       "on_enter": [
+        {
+         "flags": {
+          "invulnerable": true
+         }
+        },
+        {
+         "cast": {
+          "normal": 76982,
+          "veteran": 82201
+         },
+         "target": "self"
+        },
+        {
+         "signal": {
+          "normal": 67944,
+          "veteran": 71226
+         },
+         "name": "leap",
+         "data": {}
+        },
+        {
+         "spawn": {
+          "normal": 67977,
+          "veteran": 71229
+         },
+         "tag": "flamelings",
+         "level": {
+          "normal": 10,
+          "veteran": 50
+         },
+         "count": {
+          "normal": 6,
+          "veteran": 10
+         },
+         "radius": 14.0,
+         "faction": 1322,
+         "attack": true
+        },
+        {
+         "set_phase_after": 33000,
+         "phase": "P2"
+        }
+       ],
+       "provenance": "guess"
+      },
+      {
+       "id": "P2",
+       "health_below": 0.0,
+       "basis": "After the Flamelings: the same attacks, faster",
+       "on_enter": [
+        {
+         "flags": {
+          "invulnerable": false
+         }
+        },
+        {
+         "signal": {
+          "normal": 67977,
+          "veteran": 71229
+         },
+         "name": "detonate",
+         "data": {}
+        },
+        {
+         "threat_reset": true
+        }
+       ],
+       "provenance": "reference"
+      },
+      {
+       "id": "S2",
+       "health_below": 33,
+       "basis": "reference (Meteor Storm 76975 / Elemental Storm 82213: a 30-33 s cast) / guess (33%); Transition: the middle again, untouchable for 30 s while meteors fall (veteran: the Flamelings and rocks too)",
+       "on_enter": [
+        {
+         "flags": {
+          "invulnerable": true
+         }
+        },
+        {
+         "cast": {
+          "normal": 76975,
+          "veteran": 82213
+         },
+         "target": "self"
+        },
+        {
+         "signal": {
+          "normal": 67944,
+          "veteran": 71226
+         },
+         "name": "leap",
+         "data": {}
+        },
+        {
+         "set_phase_after": 30000,
+         "phase": "P3"
+        }
+       ],
+       "provenance": "guess"
+      },
+      {
+       "id": "P3",
+       "health_below": 0.0,
+       "basis": "After the meteors: the same attacks, faster still",
+       "on_enter": [
+        {
+         "flags": {
+          "invulnerable": false
+         }
+        },
+        {
+         "signal": {
+          "normal": 67977,
+          "veteran": 71229
+         },
+         "name": "detonate",
+         "data": {}
+        },
+        {
+         "threat_reset": true
+        }
+       ],
+       "provenance": "reference"
+      },
+      {
+       "id": "F",
+       "health_below": 12,
+       "basis": "derived (Inevitable Destruction 76991: an 18 s cast that summons bombs, Growing Weary 83872 after) / guess (12%); The last phase: Inevitable Destruction",
+       "provenance": "guess"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Flame Breath",
+       "spell4_id": 76762,
+       "first_ms": 6000,
+       "every_ms": 17000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "phases": [
+        "P1",
+        "P2",
+        "P3",
+        "F"
+       ],
+       "basis": "derived (spell: two 40 m 35 degree cones and two 6 m circles, 3.4 s cast) / guess (cadence); Spell4 76762 \"e4346 - Room 3 - Boss - Breath\"",
+       "provenance": "guess"
+      },
+      {
+       "name": "Magma Rock",
+       "spell4_id": 76999,
+       "first_ms": 10000,
+       "every_ms": 20000,
+       "jitter_ms": 2000,
+       "target": "random_player",
+       "phases": [
+        "P1",
+        "P2",
+        "P3"
+       ],
+       "hazard": {
+        "creature": 68086,
+        "linger_ms": 5400,
+        "level": {
+         "normal": 10,
+         "veteran": 50
+        },
+        "faction": 691,
+        "damage_scale": 0.08
+       },
+       "basis": "derived (spell: a 5 m circle, 5 s cast; it lands for 77003 and throws eight Magma Shards 77006) / reference (challenge 4487: nobody hit by Magma Rock or Magma Shard) / guess (cadence); Spell4 76998 / 76999 / 77000 / 77003 \"e4346 - Room 3 - Boss - Rock\"; a unit on the player casts the circle; the eight shards are Creature2 68095 units that fly outward (Scripts.ProtogamesAcademy.Shrapnel)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Ground and Pound",
+       "spell4_id": {
+        "normal": 76742,
+        "veteran": 82381
+       },
+       "first_ms": 20000,
+       "every_ms": 40000,
+       "jitter_ms": 2000,
+       "target": "self",
+       "phases": [
+        "P1",
+        "P2",
+        "P3"
+       ],
+       "basis": "derived (spell 76742: a 30 s channel, phys 0.75; veteran 82381: 15 s, phys 1; interrupt armor 2, veteran 5: Spell4 81837) / reference (Ground and Pound can be interrupted) / guess (cadence); Spell4 76742 / 82381 \"e4346 - Room 3 - Boss - Channel\"; the module opens the interrupt armor for the channel only",
+       "provenance": "guess"
+      },
+      {
+       "name": "Meteor Strike",
+       "spell4_id": 76820,
+       "first_ms": 3000,
+       "every_ms": 2200,
+       "jitter_ms": 300,
+       "target": "random_player",
+       "phases": [
+        "S2"
+       ],
+       "hazard": {
+        "creature": 68025,
+        "linger_ms": 1700,
+        "level": {
+         "normal": 10,
+         "veteran": 50
+        },
+        "faction": 691,
+        "damage_scale": 0.08
+       },
+       "while_casting": true,
+       "basis": "derived (spell: a 5 m circle, 1.5 s cast, phys 0.75; veteran 81726) / reference (the Dance transition) / guess (cadence); Spell4 76820 / 81726 \"e4346 - Room 3 - Meteor Add - Meteor\"; a unit on the player casts it",
+       "provenance": "guess"
+      },
+      {
+       "name": "Inevitable Destruction",
+       "spell4_id": 76991,
+       "first_ms": 4000,
+       "every_ms": 40000,
+       "jitter_ms": 0,
+       "target": "self",
+       "phases": [
+        "F"
+       ],
+       "basis": "derived (spell: an 18 s cast that summons Summoned Bombs 68079 at the players and detonates them, then Growing Weary 83872) / guess (cadence); Spell4 76991 / 76992 / 76994 / 76995 \"e4346 - Room 3 - Boss - Burn Down\"; the module places a bomb on each player and detonates them with the cast",
+       "provenance": "guess"
+      }
+     ],
+     "extra": {
+      "ground_and_pound": {
+       "armor": {
+        "normal": 2,
+        "veteran": 5
+       },
+       "channel_ms": {
+        "normal": 30000,
+        "veteran": 15000
+       }
+      },
+      "swarm_ms": 33000,
+      "storm_ms": {
+       "normal": 30000,
+       "veteran": 33000
+      },
+      "leap_speed": 60.0,
+      "shards": {
+       "count": 8,
+       "creature": 68095,
+       "distance": 24.0,
+       "speed": 4.0,
+       "spell": 77004
+      },
+      "burn_down": {
+       "bomb": 68079,
+       "cast_ms": 18000,
+       "detonate": 76994,
+       "weary": 83872
+      },
+      "basis": "Ground and Pound's interrupt armor is only up during the channel (81837 \"IA [DNT]\": 2 normal, 5 veteran); the shards fly outward at 4 m/s for 6 s from a Magma Rock and cast their 2 m circles (guess: the retail units moved 10 s along eight angles, 77005-77031); one bomb per player falls at the start of Inevitable Destruction and goes off when the cast ends (guess)"
+     }
+    },
+    "provenance": "guess"
+   },
+   "role": "boss"
   }
  ],
  "sources": [
@@ -6333,7 +7884,17 @@
   "https://web.archive.org/web/20150417173034/http://www.jabbithole.com/public-events/protogames-academy-667",
   "https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/",
   "https://wildstaronline-archive.fandom.com/wiki/Category:Protogames_achievements",
-  "https://wildstar.fandom.com/wiki/Patch_11/01/2017"
+  "https://wildstar.fandom.com/wiki/Patch_11/01/2017",
+  "https://wildstar.fandom.com/wiki/Patch_03/03/2015",
+  "https://wildstar.fandom.com/wiki/Patch_09/29/2015",
+  "https://wildstar.fandom.com/wiki/Patch_03/30/2016",
+  "https://web.archive.org/web/20150417id_/http://www.jabbithole.com/npcs/invulnotron-471",
+  "https://web.archive.org/web/20150417id_/http://www.jabbithole.com/npcs/gromka-the-flamewitch-471",
+  "https://web.archive.org/web/20150417id_/http://www.jabbithole.com/npcs/iruki-boldbeard-471",
+  "https://web.archive.org/web/20150417id_/http://www.jabbithole.com/npcs/seek-n-slaughter-472",
+  "https://web.archive.org/web/20150417id_/http://www.jabbithole.com/npcs/borerbot-472",
+  "https://web.archive.org/web/20150417id_/http://www.jabbithole.com/npcs/super-invulnotron-472",
+  "https://web.archive.org/web/20150417id_/http://www.jabbithole.com/npcs/wrathbone-473"
  ],
  "group_size": {
   "max": 5,
@@ -6342,7 +7903,424 @@
  },
  "lockout": {
   "period": "none",
-  "basis": "Dungeons had no lockout: they could be run repeatedly (rewards were gated by medals and daily queue bonuses, not saves).",
+  "basis": "Dungeons had no lockout: they could be run repeatedly (rewards were gated by medals and the daily queue bonus, not saves). Killing a boss saves nothing; an instance is bound to the group while it runs and closes empty after 10 minutes (Instances).",
   "provenance": "reference"
- }
+ },
+ "trash": [
+  {
+   "id": "fire-totem",
+   "name": "Fire Totem",
+   "role": "trash",
+   "creature_id": {
+    "normal": 67609,
+    "veteran": 71320
+   },
+   "basis": "Creature2 67609 / 71320 \"e4496 - Room 1 - Boss 2 - Fire Totem\": invulnerable (guess: the guide never has the group attack it); Gromka aims it with Flamethrower 76209 (a 22 m 35 degree cone, derived) every 6 s, every 14 s once it no longer rotates (https://wildstar.fandom.com/wiki/Patch_09/29/2015); https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/; veteran 4931 \"Demon's Stepping Stones\" wants Demon's Step to hit the totem (not built)",
+   "script": {
+    "basis": "derived (spells) / reference (kit) / guess (cadence, health); Cadences and health are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 60.0,
+     "auto_attack": false,
+     "events": false,
+     "abilities": [],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "one phase: adds have no thresholds",
+       "provenance": "derived"
+      }
+     ],
+     "stationary": true,
+     "on_spawn": [
+      {
+       "flags": {
+        "invulnerable": true,
+        "passive": true
+       }
+      }
+     ],
+     "tuning": {
+      "normal": {
+       "health": 40000,
+       "damage_scale": 0.08
+      },
+      "veteran": {
+       "health": 320000
+      }
+     }
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived"
+  },
+  {
+   "id": "bomb-o-tron",
+   "name": "Bomb-O-Tron",
+   "role": "trash",
+   "creature_id": {
+    "normal": 67724,
+    "veteran": 71204
+   },
+   "basis": "Creature2 67724 / 71204 \"e4497 - Seek-N-Slaughter - Bomb\"; health a guess (none found: the group must kill it inside 20 s); challenges 4517 (normal) and 4933 (veteran) fail when one goes off",
+   "script": {
+    "basis": "derived (spells) / reference (kit) / guess (cadence, health); Cadences and health are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 60.0,
+     "auto_attack": false,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Explosion",
+       "spell4_id": {
+        "normal": 76342,
+        "veteran": 81665
+       },
+       "first_ms": 200,
+       "every_ms": null,
+       "jitter_ms": 0,
+       "target": "self",
+       "basis": "derived (spell 76342: a 200 m circle, 20 s cast, 0.75 tech, knockdown 2 s, despawns it; veteran 81665) / reference (explodes unless killed) / guess (that the fuse starts at once; veteran: the table's Short Fuse channel is 180 s and its Explosion has no cast); Spell4 {\"normal\":76342,\"veteran\":81665}; the kit is the Spell4 rows named for the encounter (derived), the cadence is ours",
+       "provenance": "guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "one phase: adds have no thresholds",
+       "provenance": "derived"
+      }
+     ],
+     "stationary": true,
+     "tuning": {
+      "normal": {
+       "health": 5000,
+       "damage_scale": 0.08
+      },
+      "veteran": {
+       "health": 60000
+      }
+     }
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived"
+  },
+  {
+   "id": "frost-machine",
+   "name": "Frost Machine",
+   "role": "trash",
+   "creature_id": {
+    "normal": 67738,
+    "veteran": 71207
+   },
+   "basis": "Creature2 67738 / 71207 \"e4498 - Icebox Mk. 2 - Frost Machine\" (Group Superior): stationary and killable (guess); health a guess",
+   "script": {
+    "basis": "derived (spells) / reference (kit) / guess (cadence, health); Cadences and health are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 60.0,
+     "auto_attack": false,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Frost Blast",
+       "spell4_id": {
+        "normal": 79253,
+        "veteran": 79254
+       },
+       "first_ms": 3000,
+       "every_ms": 14000,
+       "jitter_ms": 1000,
+       "target": "random_player",
+       "basis": "derived (spell 79253: a quarter pie of 90 m and a 8 m circle, 10 s cast, then the aura 76576; veteran 79254: 5 s cast) / reference (challenge 4518: nobody hit) / guess (cadence; the machine does not spin, it re-aims); Spell4 {\"normal\":79253,\"veteran\":79254}; the kit is the Spell4 rows named for the encounter (derived), the cadence is ours",
+       "provenance": "guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "one phase: adds have no thresholds",
+       "provenance": "derived"
+      }
+     ],
+     "stationary": true,
+     "tuning": {
+      "normal": {
+       "health": 40000,
+       "damage_scale": 0.08
+      },
+      "veteran": {
+       "health": 320000
+      }
+     }
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived"
+  },
+  {
+   "id": "melee-mech",
+   "name": "Melee Mech",
+   "role": "trash",
+   "creature_id": {
+    "normal": 68242,
+    "veteran": 71208
+   },
+   "basis": "Creature2 68242 / 71208 \"e4498 - Icebox Mk. 2 - Probe\"; health a guess",
+   "script": {
+    "basis": "derived (spells) / reference (kit) / guess (cadence, health); Cadences and health are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 60.0,
+     "auto_attack": false,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Zap",
+       "spell4_id": 77292,
+       "first_ms": 1500,
+       "every_ms": 3000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "basis": "derived (spell: 4 m range, two hits) / guess (cadence); Spell4 77292; the kit is the Spell4 rows named for the encounter (derived), the cadence is ours",
+       "provenance": "guess"
+      },
+      {
+       "name": "Detonate",
+       "spell4_id": 81891,
+       "first_ms": 25000,
+       "every_ms": null,
+       "jitter_ms": 0,
+       "target": "self",
+       "basis": "derived (spell: an 18 m circle, 0.6 s cast, phys 3/2) / guess (that it blows up 25 s after it appears: \"Self Explosion\", no source for the timer); Spell4 81891; the kit is the Spell4 rows named for the encounter (derived), the cadence is ours",
+       "provenance": "guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "one phase: adds have no thresholds",
+       "provenance": "derived"
+      }
+     ],
+     "tuning": {
+      "normal": {
+       "health": 3500,
+       "damage_scale": 0.08
+      },
+      "veteran": {
+       "health": 30000
+      }
+     }
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived"
+  },
+  {
+   "id": "botherbot",
+   "name": "Botherbot",
+   "role": "trash",
+   "creature_id": {
+    "normal": 68101,
+    "veteran": 71213
+   },
+   "basis": "Creature2 68101 / 71213 \"e4499 - Super-Invulnotron - Botherbot\"; health a guess; veteran challenge 4935 wants five destroyed",
+   "script": {
+    "basis": "derived (spells) / reference (kit) / guess (cadence, health); Cadences and health are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 60.0,
+     "auto_attack": false,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Smashy",
+       "spell4_id": 77081,
+       "first_ms": 3000,
+       "every_ms": 7000,
+       "jitter_ms": 1000,
+       "target": "random_player",
+       "basis": "derived (spell: two 6 m circles, 2 s cast, damage over time) / reference (challenge 4519: nobody hit) / guess (cadence); Spell4 77081; the kit is the Spell4 rows named for the encounter (derived), the cadence is ours",
+       "provenance": "guess"
+      },
+      {
+       "name": "Bothersome Blade",
+       "spell4_id": 81965,
+       "first_ms": 5000,
+       "every_ms": 9000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "basis": "derived (spell: phys 1.5; veteran) / guess (cadence); Spell4 81965; the kit is the Spell4 rows named for the encounter (derived), the cadence is ours",
+       "provenance": "guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "one phase: adds have no thresholds",
+       "provenance": "derived"
+      }
+     ],
+     "tuning": {
+      "normal": {
+       "health": 6000,
+       "damage_scale": 0.08
+      },
+      "veteran": {
+       "health": 50000
+      }
+     }
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived"
+  },
+  {
+   "id": "energized-generator",
+   "name": "Energized Generator",
+   "role": "trash",
+   "creature_id": {
+    "normal": 68062
+   },
+   "basis": "Creature2 68062 \"e4499 - Super-Invulnotron - Generator\" (Group Superior): its death breaks the boss's shield; health a guess",
+   "script": {
+    "basis": "derived (spells) / reference (kit) / guess (cadence, health); Cadences and health are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 60.0,
+     "auto_attack": false,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Electrical Field",
+       "spell4_id": 78985,
+       "first_ms": 2000,
+       "every_ms": 8000,
+       "jitter_ms": 1000,
+       "target": "self",
+       "basis": "derived (spell 78985 \"Tower - Signal\": an 8 m circle, then Electro Pulse 76981) / guess (cadence); Spell4 78985; the kit is the Spell4 rows named for the encounter (derived), the cadence is ours",
+       "provenance": "guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "one phase: adds have no thresholds",
+       "provenance": "derived"
+      }
+     ],
+     "stationary": true,
+     "tuning": {
+      "normal": {
+       "health": 12000,
+       "damage_scale": 0.08
+      },
+      "veteran": {
+       "health": 100000
+      }
+     }
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived"
+  },
+  {
+   "id": "flameling",
+   "name": "Flameling",
+   "role": "trash",
+   "creature_id": {
+    "normal": 67977,
+    "veteran": 71229
+   },
+   "basis": "Creature2 67977 / 71229 \"e4346 - Room 3 - Boss - Fire Add\"; health a guess; it detonates (Spell4 76781, \"Adds (Detonate)\") if it lives when the transition ends (Scripts.ProtogamesAcademy.Flameling); veteran challenge 4936 wants 15 killed within 10 s",
+   "script": {
+    "basis": "derived (spells) / reference (kit) / guess (cadence, health); Cadences and health are guesses; casts, telegraphs and cooldowns are the spells' own",
+    "encounter": {
+     "leash_range": 60.0,
+     "auto_attack": false,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Burn",
+       "spell4_id": 76774,
+       "first_ms": 1500,
+       "every_ms": 2500,
+       "jitter_ms": 1000,
+       "target": "target",
+       "basis": "derived (spell: phys 0.25 / 1.2) / guess (cadence); Spell4 76774; the kit is the Spell4 rows named for the encounter (derived), the cadence is ours",
+       "provenance": "guess"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "one phase: adds have no thresholds",
+       "provenance": "derived"
+      }
+     ],
+     "tuning": {
+      "normal": {
+       "health": 2500,
+       "damage_scale": 0.08
+      },
+      "veteran": {
+       "health": 20000
+      }
+     }
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived"
+  }
+ ],
+ "medals": {
+  "event_id": 667,
+  "timer_minutes": 23,
+  "basis": "Timer bonus 4960 within 23 minutes (derived, objective 4960, 2500 points). Thresholds are ours: bronze 4000 (every boss), silver 6500 (+ the bonus), gold 10000 (+ no deaths); see public_event_dungeons.json event 667.",
+  "provenance": "guess"
+ },
+ "routes": {
+  "gromka_room": {
+   "center": [
+    -24467.55,
+    -974.4,
+    -28825.2
+   ],
+   "provenance": "guess",
+   "basis": "The middle of Gromka's room: halfway between the anchors of her two Teleport spells (76207 top WL48386, 76206 bottom WL48385, derived). The Flame Waves start 40 m to each side of the axis and walk to the mirror point (guess: the width of the room is in no table)"
+  },
+  "transfers": {
+   "positions": {
+    "gromka": [
+     -24504.89,
+     -974.75,
+     -28857.48
+    ],
+    "iruki": [
+     -24400.12,
+     -974.67,
+     -28977.07
+    ],
+    "seminar": [
+     -19804.34,
+     -945.54,
+     -29483.94
+    ],
+    "review": [
+     -15760.69,
+     -904.84,
+     -29638.53
+    ]
+   },
+   "provenance": "guess",
+   "basis": "Between assessments the group takes a teleporter (objectives 4500 / 4501). The teleporter creatures are not captured: after a boss falls and the loot has been taken (20 s) the map script puts the group at the gather volume of the next assessment: WL48843 (4493, Gromka), WL48842 (4492, Iruki), WL48846 (4491 / 4494, the Seminar) and WL48850 (4345, Phineas and Wrathbone); positions derived (WorldLocation2), the transfer a guess"
+  }
+ },
+ "notes": [
+  "Level 2 (docs/research/2026-10-12-protogames-academy.md): encounter scripts, kits, event 667 definition: tools/research/protogames_academy.py"
+ ]
 }

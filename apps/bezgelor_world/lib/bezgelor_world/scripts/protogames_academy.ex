@@ -1,0 +1,465 @@
+defmodule BezgelorWorld.Scripts.ProtogamesAcademy do
+  @moduledoc """
+  Protogames Academy (world 3173, a level 10 dungeon, veteran 50): what the bosses' encounter scripts
+  (`protogames-academy.json`, `Script.Encounter`, `Scripts.ProtogamesAcademy.*`) do not do by
+  themselves. Runs once per instance. Research and the label of every value:
+  `docs/research/2026-10-12-protogames-academy.md`, `docs/dungeons/protogames-academy.md`.
+
+    * starts public event 667 (medals by points) and completes the initiation (objective 4341);
+    * the **gauntlet**: seven bosses, one at a time. The rooms overlap and bosses 4-6 share an arena, so the
+      first boss stands at the start and each next one is spawned (`Scripts.Expedition.phase_actions/3`, the
+      spawns' `phase`) after the one before it is down. The group takes a "teleporter" between assessments
+      (objectives 4500 / 4501): 20 s after a boss falls (time for the loot) everybody is put at the gather
+      volume of the next assessment (`routes.transfers` of the data: Gromka's room, the first room again for
+      Iruki, the Seminar, the Review Zone) and the boss appears 6 s later;
+    * the **challenges** (the event holds them unless a script fails them): a death fails Immortal (4436) and
+      Deathless in the Dungeon (5156); a Shield and Destroy that completes fails Can't Hold Us Back (4437);
+      Gromka's Flamethrower or Flame Wave hitting a player fails Dodge This (4438); Meteor Fire, Stay Off
+      Target (4439); Magma Rock or Magma Shard, Shard Shirker (4487); a Bomb-O-Tron exploding, Defuse the
+      Situation (4517); the Frost Machine, Just Right (4518); a Botherbot, Botherbot Bustle (4519); more than
+      six Melee Mechs at once, Scrapyard Cleanup (4934). Veteran: five Botherbots destroyed (4935) and fifteen
+      Flamelings within ten seconds (4936) are counted; the four whose mechanics are not built (4930-4933) are
+      failed at the start, and on normal all seven veteran-only challenges are, so that no medal points are
+      given for them;
+    * **Wrathbone's death** completes his objective, earns the timer bonus 4960 within 23 minutes and completes
+      the event; `instance.completed` is emitted per player when the event ends (medal by points: event 667).
+  """
+  use BezgelorWorld.Script, map: 3173
+
+  require Logger
+
+  alias BezgelorData.Instances
+  alias BezgelorWorld.Script.{Context, Encounter}
+  alias BezgelorWorld.Scripts.Expedition
+
+  @world 3173
+  @event 667
+  @initiation 4341
+  @timer_bonus 4960
+  @bonus_minutes 23
+
+  # The bosses in order, with their objectives.
+  @order [
+    {"invulnotron", 4342},
+    {"gromka", 4496},
+    {"iruki", 4495},
+    {"seek_n_slaughter", 4497},
+    {"icebox", 4498},
+    {"super_invulnotron", 4499},
+    {"wrathbone", 4346}
+  ]
+
+  # Where the group is put before boss n (index in @order), if anywhere.
+  @transfers %{1 => "gromka", 2 => "iruki", 3 => "seminar", 6 => "review"}
+
+  @immortal 4436
+  @deathless 5156
+  @cant_hold 4437
+  @dodge 4438
+  @meteor 4439
+  @shard 4487
+  @defuse 4517
+  @just_right 4518
+  @bustle 4519
+  @cleanup 4934
+  @bother_bots 4935
+  @flameling_finisher 4936
+  @vet_only [4930, 4931, 4932, 4933, 4934, 4935, 4936]
+  @unbuilt [4930, 4931, 4932, 4933]
+  @challenges [@immortal, @deathless, @cant_hold, @dodge, @meteor, @shard, @defuse, @just_right, @bustle]
+
+  # spell -> the challenge a hit on a player loses (the spells of the texts of the challenges, and the field they leave)
+  @hits %{
+    76_209 => @dodge,
+    76_221 => @dodge,
+    76_269 => @meteor,
+    76_278 => @meteor,
+    76_532 => @meteor,
+    76_999 => @shard,
+    77_003 => @shard,
+    77_006 => @shard,
+    76_342 => @defuse,
+    76_576 => @just_right,
+    77_408 => @just_right,
+    77_081 => @bustle,
+    81_965 => @bustle
+  }
+
+  @mechs [68_242, 71_208]
+  @mech_limit 6
+  @botherbots [68_101, 71_213]
+  @bot_goal 5
+  @flamelings [67_977, 71_229]
+  @flameling_goal 15
+  @flameling_window_ms 10_000
+
+  @loot_ms 20_000
+  @arrive_ms 6_000
+
+  @doc "The public event."
+  def public_event, do: @event
+
+  @doc "The bosses in order: `{encounter id, objective}`."
+  def order, do: @order
+
+  @impl true
+  def on_load(ctx) do
+    instance = Context.instance(ctx)
+    difficulty = (instance && instance[:difficulty]) || 0
+    veteran? = difficulty == 1
+
+    # (a challenge that cannot be earned here is failed at once, so the event does not hold it to the end)
+    never = if veteran?, do: @unbuilt, else: @vet_only
+
+    state = %{
+      difficulty: difficulty,
+      started_at: now(ctx),
+      lost: MapSet.new(never),
+      deaths: 0,
+      complete: false,
+      killed: [],
+      bots: 0,
+      flamelings: []
+    }
+
+    Logger.info("[Dungeon] Protogames Academy started (difficulty #{difficulty}, #{inspect(instance && instance.owner)})", zone_id: @world)
+
+    {[{:public_event, :start, @event}, {:public_event, :advance, @event, @initiation, 1}] ++ for(id <- never, do: {:public_event, :fail, @event, id}), state}
+  end
+
+  # -- signals ---------------------------------------------------------------------------------
+
+  @impl true
+  def on_signal(name, data, ctx), do: signal(to_string(name), data, state(ctx), ctx)
+
+  defp boss(%{"boss" => boss}), do: boss
+  defp boss(%{boss: boss}), do: to_string(boss)
+  defp boss(_), do: nil
+
+  defp signal("boss_down", data, state, ctx) do
+    id = boss(data)
+
+    case Enum.find_index(@order, fn {boss_id, _} -> boss_id == id end) do
+      nil ->
+        {[], state}
+
+      index when index == length(@order) - 1 ->
+        finish(%{state | killed: [id | state.killed]}, ctx)
+
+      index ->
+        {_, objective} = Enum.at(@order, index)
+        Logger.info("[Dungeon] Protogames Academy: #{id} is down", zone_id: @world)
+        {ensure(ctx, objective) ++ [{:timer, {:next, index + 1}, @loot_ms}], %{state | killed: [id | state.killed]}}
+    end
+  end
+
+  defp signal("shield_failed", _data, state, ctx), do: fail(state, @cant_hold, "a Shield and Destroy completed", ctx)
+  defp signal(_name, _data, state, _ctx), do: {[], state}
+
+  # -- the gauntlet: the group goes on, the next boss appears -------------------------------------
+
+  @impl true
+  def on_timer({:next, index}, _data, ctx) do
+    state = state(ctx)
+
+    if state.complete do
+      :ok
+    else
+      case @transfers[index] do
+        nil ->
+          spawn_boss(index, ctx)
+
+        place ->
+          [{:push, :players, position(place)}, {:timer, {:appear, index}, @arrive_ms}]
+      end
+    end
+  end
+
+  def on_timer({:appear, index}, _data, ctx), do: spawn_boss(index, ctx)
+  def on_timer(_name, _data, _ctx), do: :ok
+
+  defp spawn_boss(index, ctx) do
+    difficulty = if state(ctx).difficulty == 1, do: :veteran, else: :normal
+    {id, _} = Enum.at(@order, index)
+    Logger.info("[Dungeon] Protogames Academy: #{id} appears", zone_id: @world)
+    Expedition.phase_actions(@world, index, difficulty)
+  end
+
+  defp position(place) do
+    case Instances.for_world(@world) do
+      %{"routes" => %{"transfers" => %{"positions" => %{^place => [x, y, z]}}}} -> {x / 1, y / 1, z / 1}
+      _ -> raise ArgumentError, "no transfer position #{place}"
+    end
+  end
+
+  # -- deaths, kills ---------------------------------------------------------------------------------
+
+  @impl true
+  def on_unit_death(%{type: :player} = player, _killer, ctx) do
+    state = %{state(ctx) | deaths: state(ctx).deaths + 1}
+    Logger.info("[Dungeon] Protogames Academy: #{player.name} died (#{state.deaths} deaths)", zone_id: @world)
+    {immortal, state} = fail(state, @immortal, "#{player.name} died", ctx)
+    {deathless, state} = fail(state, @deathless, "#{player.name} died", ctx)
+    {immortal ++ deathless, state}
+  end
+
+  def on_unit_death(%{type: :creature, creature_id: id}, _killer, ctx) do
+    state = state(ctx)
+
+    cond do
+      id in @botherbots and state.difficulty == 1 ->
+        bots = state.bots + 1
+        {if(bots <= @bot_goal, do: [{:public_event, :advance, @event, @bother_bots, 1}], else: []), %{state | bots: bots}}
+
+      id in @flamelings and state.difficulty == 1 ->
+        t = now(ctx)
+        recent = [t | Enum.filter(state.flamelings, &(t - &1 <= @flameling_window_ms))]
+
+        if length(recent) >= @flameling_goal and not MapSet.member?(state.lost, @flameling_finisher) do
+          Logger.info("[Dungeon] Protogames Academy: #{@flameling_goal} Flamelings in ten seconds", zone_id: @world)
+          {[{:public_event, :advance, @event, @flameling_finisher, @flameling_goal}], %{state | flamelings: [], lost: MapSet.put(state.lost, @flameling_finisher)}}
+        else
+          {[], %{state | flamelings: recent}}
+        end
+
+      true ->
+        :ok
+    end
+  end
+
+  def on_unit_death(_unit, _killer, _ctx), do: :ok
+
+  # More than six Melee Mechs at once: Scrapyard Cleanup (veteran 4934, the same count on normal for the record).
+  @impl true
+  def on_add_to_map(%{type: :creature, creature_id: id}, ctx) when id in @mechs do
+    present = Enum.sum(for mech <- @mechs, do: length(Enum.filter(Context.creatures(ctx, mech), & &1.alive?)))
+    if present > @mech_limit, do: fail(state(ctx), @cleanup, "#{present} Melee Mechs at once", ctx), else: :ok
+  end
+
+  def on_add_to_map(_entity, _ctx), do: :ok
+
+  # -- challenges from creature spells -------------------------------------------------------------
+
+  @impl true
+  def on_creature_spell(_caster, spell4_id, hit, ctx) do
+    with objective when is_integer(objective) <- @hits[spell4_id],
+         true <- Enum.any?(hit, &(Context.player(ctx, &1) != nil)) do
+      fail(state(ctx), objective, "spell #{spell4_id} hit a player", ctx)
+    else
+      _ -> :ok
+    end
+  end
+
+  # -- the end: Wrathbone down -------------------------------------------------------------------------
+
+  defp finish(state, ctx) do
+    elapsed = now(ctx) - state.started_at
+    in_time? = elapsed <= @bonus_minutes * 60_000
+
+    Logger.info("[Dungeon] Protogames Academy cleared in #{div(elapsed, 1000)} s (timer bonus #{in_time?}, #{state.deaths} deaths)", zone_id: @world)
+
+    actions =
+      ensure(ctx, 4346) ++
+        if(in_time?, do: [{:public_event, :advance, @event, @timer_bonus, 1}], else: []) ++
+        [{:public_event, :complete, @event, :success}, {:cancel_timers}]
+
+    {actions, %{state | complete: true}}
+  end
+
+  @impl true
+  def on_public_event_finish(@event, result, ctx) do
+    s = state(ctx)
+    {world, _} = Context.zone(ctx)
+    event = BezgelorWorld.Zone.PublicEvents.get(ctx.z).events[@event]
+    points = if event, do: BezgelorWorld.PublicEvent.medal_points(event), else: 0
+    medal = if event && result == :success, do: BezgelorWorld.PublicEvent.medal_tier(event, 0), else: 0
+    won = MapSet.difference(MapSet.new(@challenges), s.lost) |> MapSet.size()
+
+    for p <- Context.players(ctx) do
+      Bezgelor.Events.emit(:instance_completed, %{
+        character_id: p.character_id,
+        world_id: world,
+        difficulty: Encounter.difficulty(ctx),
+        duration_s: div(now(ctx) - s.started_at, 1000),
+        medal: medal,
+        medal_points: points,
+        deaths: s.deaths,
+        challenges: won,
+        outcome: to_string(result)
+      })
+    end
+
+    Logger.info("[Dungeon] Protogames Academy event finished: #{result}, medal #{medal} (#{points} points), #{s.deaths} deaths", zone_id: world)
+    [{:cancel_timers}]
+  end
+
+  def on_public_event_finish(_event, _result, _ctx), do: :ok
+
+  # -- the event's objectives ---------------------------------------------------------------------------
+
+  # A main objective done whatever the order the group took: activated if it wasn't, then completed.
+  defp ensure(ctx, objective) do
+    case objective_status(ctx, objective) do
+      :succeeded -> []
+      :active -> [{:public_event, :advance, @event, objective, 1}]
+      _ -> [{:public_event, :activate, @event, objective}, {:public_event, :advance, @event, objective, 1}]
+    end
+  end
+
+  defp objective_status(ctx, objective) do
+    with %{} = event <- BezgelorWorld.Zone.PublicEvents.get(ctx.z).events[@event],
+         %{status: status} <- event.objectives[objective],
+         do: status,
+         else: (_ -> nil)
+  end
+
+  # A medal objective lost (once): the event fails the objective, the stream hears of it.
+  defp fail(state, objective, reason, _ctx) do
+    if MapSet.member?(state.lost, objective) or state.complete do
+      {[], state}
+    else
+      Logger.info("[Dungeon] Protogames Academy: challenge #{objective} lost: #{reason}", zone_id: @world)
+
+      Bezgelor.Events.emit(:encounter_mechanic, %{
+        character_id: nil,
+        name: "Protogames Academy",
+        mechanic: "challenge #{objective}",
+        outcome: "failed"
+      })
+
+      {[{:public_event, :fail, @event, objective}], %{state | lost: MapSet.put(state.lost, objective)}}
+    end
+  end
+end
+
+defmodule BezgelorWorld.Scripts.ProtogamesAcademy.FlameWave do
+  @moduledoc """
+  A Flame Wave (Creature2 67620 "Flame Wave - Invis Unit"), Gromka's red band that crosses the room:
+  it walks from where it appeared to the mirror point across the room's middle
+  (`routes.gromka_room` of the data) in 10 s (the Flame Wave channel, Spell4 76222) and casts the field
+  (76221: a 10 m x 2 m square, damage every 0.5 s in the tables) every half second on the way.
+  """
+  use BezgelorWorld.Script, creature: 67_620
+
+  alias BezgelorData.Instances
+
+  @field 76_221
+  @cross_ms 10_000
+  @tick_ms 500
+
+  @impl true
+  def on_load(ctx) do
+    with %{position: {x, y, z}} <- owner(ctx),
+         %{"routes" => %{"gromka_room" => %{"center" => [cx, _, cz]}}} <- Instances.for_world(3173) do
+      destination = {2 * cx - x, y, 2 * cz - z}
+      {dx, _, dz} = destination
+      distance = :math.sqrt(:math.pow(x - dx, 2) + :math.pow(z - dz, 2))
+
+      {[
+         {:set_flags, :self, %{invulnerable: true, passive: true, stationary: false}},
+         {:auto_attack, :self, false},
+         {:move_to, :self, destination, max(distance / (@cross_ms / 1000), 1.0)},
+         {:timer, :sweep, @tick_ms}
+       ], %{ticks: 0}}
+    else
+      _ -> {[{:despawn, :self}], %{ticks: 0}}
+    end
+  end
+
+  @impl true
+  def on_timer(:sweep, _data, ctx) do
+    ticks = state(ctx).ticks + 1
+
+    if ticks * @tick_ms >= @cross_ms do
+      {[{:despawn, :self}], %{ticks: ticks}}
+    else
+      {[{:cast, :self, @field, :self}, {:timer, :sweep, @tick_ms}], %{ticks: ticks}}
+    end
+  end
+
+  def on_timer(_name, _data, _ctx), do: :ok
+end
+
+defmodule BezgelorWorld.Scripts.ProtogamesAcademy.Shrapnel do
+  @moduledoc """
+  A Magma Shard (Creature2 68095 "Rock Shrapnel"), thrown by Wrathbone's Magma Rock: it flies outward from
+  the nearest rock (Creature2 68086) for 6 s and casts the 2 m circle of Spell4 77004 (whose damage is Magma
+  Shard 77006) every 1.5 s. The retail units moved along eight fixed angles for 10 s (77005-77031).
+  """
+  use BezgelorWorld.Script, creature: 68_095
+
+  alias BezgelorWorld.Script.Context
+
+  @circle 77_004
+  @speed 4.0
+  @fly_ms 6_000
+  @tick_ms 1_500
+
+  @impl true
+  def on_load(ctx) do
+    with %{position: {x, y, z}} <- owner(ctx) do
+      {cx, _cy, cz} =
+        case ctx |> Context.creatures(68_086) |> Enum.filter(& &1.alive?) |> Enum.min_by(&Context.distance(&1.position, {x, y, z}), fn -> nil end) do
+          %{position: center} -> center
+          nil -> {x, y, z}
+        end
+
+      {dx, dz} = {x - cx, z - cz}
+      length = max(:math.sqrt(dx * dx + dz * dz), 0.001)
+      distance = @speed * @fly_ms / 1000
+      destination = {x + dx / length * distance, y, z + dz / length * distance}
+
+      {[
+         {:set_flags, :self, %{invulnerable: true, passive: true}},
+         {:auto_attack, :self, false},
+         {:move_to, :self, destination, @speed},
+         {:cast, :self, @circle, :self},
+         {:timer, :tick, @tick_ms}
+       ], %{ms: 0}}
+    else
+      _ -> :ok
+    end
+  end
+
+  @impl true
+  def on_timer(:tick, _data, ctx) do
+    ms = state(ctx).ms + @tick_ms
+
+    if ms >= @fly_ms,
+      do: {[{:despawn, :self}], %{ms: ms}},
+      else: {[{:cast, :self, @circle, :self}, {:timer, :tick, @tick_ms}], %{ms: ms}}
+  end
+
+  def on_timer(_name, _data, _ctx), do: :ok
+end
+
+defmodule BezgelorWorld.Scripts.ProtogamesAcademy.Flameling do
+  @moduledoc """
+  A Flameling (Creature2 67977 / 71229), Wrathbone's swarm: its death tells him (the swarm ends with the last one);
+  when the transition ends and it lives it detonates (Spell4 76781 "Adds (Detonate)") and is gone.
+  """
+  use BezgelorWorld.Script, creature: [67_977, 71_229]
+
+  @detonate 76_781
+  @boss [67_944, 71_226]
+  @gone_ms 800
+
+  @impl true
+  def on_death(_killer, ctx), do: for(id <- @boss, do: {:signal, {:creature_id, id}, :flameling_down, %{guid: ctx.owner}})
+
+  @impl true
+  def on_signal(name, data, ctx) when is_binary(name), do: on_signal(String.to_atom(name), data, ctx)
+
+  def on_signal(:detonate, _data, ctx) do
+    case owner(ctx) do
+      %{alive?: true} -> [{:cast, :self, @detonate, :self}, {:timer, :gone, @gone_ms}]
+      _ -> :ok
+    end
+  end
+
+  def on_signal(_name, _data, _ctx), do: :ok
+
+  @impl true
+  def on_timer(:gone, _data, _ctx), do: [{:despawn, :self}]
+  def on_timer(_name, _data, _ctx), do: :ok
+end
