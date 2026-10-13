@@ -148,10 +148,10 @@ defmodule BezgelorWorld.Scripts.MetalMaw do
   def on_timer(name, data, ctx), do: super(name, data, ctx)
 
   @impl true
-  def on_evade(ctx), do: Encounter.chain(super(ctx), ctx, &gone/1)
+  def on_evade(ctx), do: BossKit.cleanup_first(super(ctx), gone(ctx), ctx, &reset/1)
 
   @impl true
-  def on_death(killer, ctx), do: Encounter.chain(super(killer, ctx), ctx, &gone/1)
+  def on_death(killer, ctx), do: BossKit.cleanup_first(super(killer, ctx), gone(ctx), ctx, &reset/1)
 
   # -- what a cast implies -----------------------------------------------------------
 
@@ -238,9 +238,11 @@ defmodule BezgelorWorld.Scripts.MetalMaw do
     end
   end
 
+  # What to take away when the fight ends: the adds and the burning line.
   defp gone(ctx) do
-    s = state(ctx)
-    {actions, s} = BossKit.clear_zones(s)
-    {[{:set_flags, :self, %{invulnerable: false}}, {:despawn, {:spawned, :drones}} | actions], %{s | flight: nil, second_beam: false}}
+    {actions, _} = BossKit.clear_zones(state(ctx))
+    [{:set_flags, :self, %{invulnerable: false}}, {:despawn, {:spawned, :drones}} | actions]
   end
+
+  defp reset(s), do: %{s | zones: %{}, flight: nil, second_beam: false}
 end

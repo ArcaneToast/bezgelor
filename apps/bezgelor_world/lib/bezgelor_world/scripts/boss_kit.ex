@@ -256,6 +256,22 @@ defmodule BezgelorWorld.Scripts.BossKit do
 
   defp zone_yaw(%{yaw: yaw}, _now), do: yaw
 
+  @doc """
+  An encounter's end (a wipe, a kill): the module's own clean-up actions go **before** the generic runner's,
+  because a wipe despawns the boss (`despawn_on_reset`) and a despawned boss's script can no longer reach what
+  it spawned. `result` is what the runner's hook returned; `reset` rewrites the state it left.
+  """
+  def cleanup_first(result, cleanup, ctx, reset) do
+    {actions, state} =
+      case result do
+        {a, st} when is_list(a) -> {a, st}
+        a when is_list(a) -> {a, Context.state(ctx)}
+        _ -> {[], Context.state(ctx)}
+      end
+
+    {cleanup ++ actions, reset.(state)}
+  end
+
   @doc "Remove every zone (the fight ended): the actions that clean up and the emptied state."
   def clear_zones(state) do
     zones = Map.get(state, :zones, %{})

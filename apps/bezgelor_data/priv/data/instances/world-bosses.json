@@ -10644,7 +10644,110 @@
        "provenance": "derived"
       }
      ],
-     "adds": [],
+     "adds": [
+      {
+       "creature_id": 59738,
+       "name": "Vulcarrion Shaman",
+       "internal": "(ct) Zone Boss - Scorchwing - Add Healer",
+       "level": [
+        50,
+        50
+       ],
+       "faction_id": 198,
+       "difficulty_id": 18,
+       "difficulty": "Raid Prime (20 Man)",
+       "tier_id": 1,
+       "archetype_id": 20,
+       "est_max_health": 9659956,
+       "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
+       "provenance": "derived"
+      },
+      {
+       "creature_id": 59744,
+       "name": "Vulcarrion Blazer",
+       "internal": "(ct) Zone Boss - Scorchwing - Add DPS",
+       "level": [
+        50,
+        50
+       ],
+       "faction_id": 198,
+       "difficulty_id": 18,
+       "difficulty": "Raid Prime (20 Man)",
+       "tier_id": 1,
+       "archetype_id": 20,
+       "est_max_health": 9659956,
+       "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
+       "provenance": "derived"
+      },
+      {
+       "creature_id": 59746,
+       "name": "Flickering Flame",
+       "internal": "Zone Boss - Scorchwing - Invisible Unit - Flickering Flame",
+       "level": [
+        50,
+        50
+       ],
+       "faction_id": 198,
+       "difficulty_id": 18,
+       "difficulty": "Raid Prime (20 Man)",
+       "tier_id": 1,
+       "archetype_id": 10,
+       "est_max_health": 9024657,
+       "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
+       "provenance": "derived"
+      },
+      {
+       "creature_id": 59716,
+       "name": "Scorchwing's Egg",
+       "internal": "Zone Boss - Scorchwing - Egg",
+       "level": [
+        40,
+        50
+       ],
+       "faction_id": 218,
+       "difficulty_id": 24,
+       "difficulty": "Raid Prime (40 Man)",
+       "tier_id": 1,
+       "archetype_id": 17,
+       "est_max_health": 38537017,
+       "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
+       "provenance": "derived"
+      },
+      {
+       "creature_id": 54666,
+       "name": "Scorchwing Scorchling",
+       "internal": "Grimvault - T3 - E3 - [GV3-CBC] [WBT]",
+       "level": [
+        50,
+        50
+       ],
+       "faction_id": 198,
+       "difficulty_id": 7,
+       "difficulty": "Group Fodder",
+       "tier_id": 1,
+       "archetype_id": 10,
+       "est_max_health": 112808,
+       "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
+       "provenance": "derived"
+      },
+      {
+       "creature_id": 63534,
+       "name": "Scorchwing Feast",
+       "internal": "Grimvault - T3 - E3 - [GV3-CBC] [WBT]",
+       "level": [
+        50,
+        50
+       ],
+       "faction_id": 195,
+       "difficulty_id": 11,
+       "difficulty": "Group Superior",
+       "tier_id": 1,
+       "archetype_id": 10,
+       "est_max_health": 474245,
+       "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
+       "provenance": "derived"
+      }
+     ],
      "abilities": [
       {
        "spell4_id": 69871,
@@ -11224,6 +11327,105 @@
        1.0
       ],
       "provenance": "derived"
+     },
+     "script": {
+      "module": "Scorchwing",
+      "provenance": "guess",
+      "basis": "Level 2 (docs/research/2026-10-13-world-bosses-level-2.md). Reference: http://dulfy.net/2014/07/24/wildstar-world-boss-raid-attunement-guide/ (archive 20140727195600) (added in Drop 1 with 12,500,000 health, respawned about every 90 minutes then); https://wildstar.fandom.com/wiki/Patch_09/11/2014 (damageable \"during the Molten Phase\", no regeneration \"during the Hatching Phase\"); the archived Jabbithole ability list (Wind Buffet, Wind Buffet (Flames), Peck, Tear, Flame and Ash, Flame Paths, Flame Arcs, Fiery Crash). Derived: the spell chain Hatching (60 s) -> Fixated (120 s) -> Molten (60 s) -> Interrupt -> Hatching. Guess: reading the chain as Fixated 120 s, then the egg (Hatching and Molten together) 60 s, repeating; the first egg at 120 s; every cadence.",
+      "world_boss": {
+       "natural_respawn_hours": [
+        24,
+        48
+       ],
+       "arrival_countdown_ms": 120000,
+       "provenance": "reference",
+       "basis": "reference (official post 2015-11-12: bosses return after a day or two; patch 12/09/2015: a two minute delay before a world boss spawns) / derived (the countdown objective is 120000 ms)"
+      },
+      "encounter": {
+       "creature_id": 53918,
+       "name": "Scorchwing",
+       "leash_range": 100.0,
+       "despawn_on_reset": true,
+       "auto_attack": [
+        76065,
+        76066
+       ],
+       "on_reset": [
+        {
+         "signal": "map",
+         "name": "boss_reset",
+         "data": {
+          "boss": "scorchwing"
+         }
+        }
+       ],
+       "phases": [
+        {
+         "id": 1,
+         "health_below": 100,
+         "provenance": "guess",
+         "basis": "her phases are the timed Fixated / egg cycle of the module, not health thresholds (none is documented)"
+        }
+       ],
+       "abilities": [
+        {
+         "name": "Flame and Ash",
+         "spell4_id": 69922,
+         "first_ms": 8000,
+         "target": "target",
+         "provenance": "guess",
+         "basis": "a 60 degree, 35 m cone (cast 1.5 s); the archived Jabbithole list has it (reference); spell, cast time and telegraphs derived (Spell4 69922); the cadence is a guess (no guide gives one)",
+         "every_ms": 18000,
+         "jitter_ms": 2000
+        },
+        {
+         "name": "Flame Paths",
+         "spell4_id": 69980,
+         "first_ms": 14000,
+         "target": "random_player",
+         "provenance": "guess",
+         "basis": "a 50 m line (cast 2.5 s) that burns on for 20 s (Proxy 69993); the archived Jabbithole list has it (reference); spell, cast time and telegraphs derived (Spell4 69980); the cadence is a guess (no guide gives one)",
+         "every_ms": 35000,
+         "jitter_ms": 3000
+        },
+        {
+         "name": "Fiery Crash",
+         "spell4_id": 69942,
+         "first_ms": 24000,
+         "target": "random_player",
+         "provenance": "guess",
+         "basis": "a crash onto a player: circles of 5 m growing to 18 m (Proxy 69956); the archived Jabbithole list has it (reference); spell, cast time and telegraphs derived (Spell4 69942); the cadence is a guess (no guide gives one)",
+         "every_ms": 50000
+        },
+        {
+         "name": "Flame Arcs",
+         "spell4_id": 69880,
+         "first_ms": 38000,
+         "target": "self",
+         "provenance": "guess",
+         "basis": "4 m arcs of fire under every player for 4 s (Proxy 69871 -> 69875); the archived Jabbithole list has it (reference); spell, cast time and telegraphs derived (Spell4 69880); the cadence is a guess (no guide gives one)",
+         "every_ms": 60000
+        },
+        {
+         "name": "Wind Buffet",
+         "spell4_id": 70073,
+         "first_ms": 55000,
+         "target": "self",
+         "provenance": "guess",
+         "basis": "a 20 s cast, then a 4 s channel that pushes players out, and a ring of fire from 50 to 75 m for 20 s (Wind Buffet (Flames) 70067); the archived Jabbithole list has both (reference); the push is not built; spell, cast time and telegraphs derived (Spell4 70073); the cadence is a guess (no guide gives one)",
+         "every_ms": 100000
+        }
+       ],
+       "tuning": {
+        "normal": {
+         "damage_scale": 0.4,
+         "provenance": "guess",
+         "basis": "Kraggar is the same creature class (Raid Prime, tier 6, level 50) and the encounter simulator tuned him at 0.4 for a group of about 20 (docs/community/test-reports/kraggar-sim-2026-10-12.md: killed in 6:32 with 6 deaths); the official 2015 post says world bosses are balanced for 20. Health is the client formula's, untouched. Not simulated for this boss"
+        }
+       },
+       "provenance": "guess",
+       "basis": "derived kit (client tables), guessed cadences; leash 100 as for Kraggar"
+      }
      }
     }
    ],

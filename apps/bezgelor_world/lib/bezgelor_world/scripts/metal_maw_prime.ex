@@ -163,10 +163,10 @@ defmodule BezgelorWorld.Scripts.MetalMawPrime do
   def on_timer(name, data, ctx), do: super(name, data, ctx)
 
   @impl true
-  def on_evade(ctx), do: Encounter.chain(super(ctx), ctx, &gone/1)
+  def on_evade(ctx), do: BossKit.cleanup_first(super(ctx), gone(ctx), ctx, &reset/1)
 
   @impl true
-  def on_death(killer, ctx), do: Encounter.chain(super(killer, ctx), ctx, &gone/1)
+  def on_death(killer, ctx), do: BossKit.cleanup_first(super(killer, ctx), gone(ctx), ctx, &reset/1)
 
   # -- what a cast implies -----------------------------------------------------------
 
@@ -261,14 +261,17 @@ defmodule BezgelorWorld.Scripts.MetalMawPrime do
     if d == 0, do: {fx, fy, fz}, else: {fx + (tx - fx) / d * distance, fy, fz + (tz - fz) / d * distance}
   end
 
+  # What to take away when the fight ends: the adds and the lines.
   defp gone(ctx) do
-    {actions, s} = BossKit.clear_zones(state(ctx))
+    {actions, _} = BossKit.clear_zones(state(ctx))
 
-    {[
-       {:set_flags, :self, %{invulnerable: false}},
-       {:despawn, {:spawned, :destructo}},
-       {:despawn, {:spawned, :repair_drones}}
-       | actions
-     ], %{s | flight: nil}}
+    [
+      {:set_flags, :self, %{invulnerable: false}},
+      {:despawn, {:spawned, :destructo}},
+      {:despawn, {:spawned, :repair_drones}}
+      | actions
+    ]
   end
+
+  defp reset(s), do: %{s | zones: %{}, flight: nil}
 end

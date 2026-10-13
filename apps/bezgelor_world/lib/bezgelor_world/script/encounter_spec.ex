@@ -157,7 +157,9 @@ defmodule BezgelorWorld.Script.EncounterSpec do
     creature_id = encounter_creature(encounter)
 
     kill = Enum.find(objectives, &(&1["type"] == 0))
-    countdown = Enum.find(objectives, &(&1["type"] == 13 and &1["count"] == 1))
+    # The arrival countdown: the timer objective that is not the Data Cache's hour (3,600,000 ms).
+    # (Scorchwing's and Dreamspore's have a count of 0 in the table, Kraggar's 1.)
+    countdown = Enum.find(objectives, &(&1["type"] == 13 and is_integer(&1["timer_ms"]) and &1["timer_ms"] < 3_600_000))
 
     {min_h, max_h} =
       case lifecycle["natural_respawn_hours"] do

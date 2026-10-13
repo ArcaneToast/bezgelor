@@ -178,9 +178,63 @@ def metal_maw_prime():
     }
 
 
+# -- Scorchwing ---------------------------------------------------------------------------------------------
+
+def scorchwing():
+    return {
+        'module': 'Scorchwing',
+        'provenance': 'guess',
+        'basis': ('Level 2 (docs/research/2026-10-13-world-bosses-level-2.md). Reference: %s (added in Drop 1 with 12,500,000 health, '
+                  'respawned about every 90 minutes then); %s (damageable "during the Molten Phase", no regeneration "during the Hatching '
+                  'Phase"); the archived Jabbithole ability list (Wind Buffet, Wind Buffet (Flames), Peck, Tear, Flame and Ash, Flame Paths, '
+                  'Flame Arcs, Fiery Crash). Derived: the spell chain Hatching (60 s) -> Fixated (120 s) -> Molten (60 s) -> Interrupt -> '
+                  'Hatching. Guess: reading the chain as Fixated 120 s, then the egg (Hatching and Molten together) 60 s, repeating; the '
+                  'first egg at 120 s; every cadence.' % (DULFY_WB, PATCH_0911)),
+        'world_boss': lifecycle('scorchwing'),
+        'encounter': {
+            'creature_id': 53918, 'name': 'Scorchwing', 'leash_range': 100.0, 'despawn_on_reset': True,
+            'auto_attack': [76065, 76066],
+            'on_reset': reset('scorchwing'),
+            'phases': [{'id': 1, 'health_below': 100, 'provenance': 'guess',
+                        'basis': 'her phases are the timed Fixated / egg cycle of the module, not health thresholds (none is documented)'}],
+            'abilities': [
+                ab('Flame and Ash', 69922, 8000, 18000, 2000, 'target',
+                   'a 60 degree, 35 m cone (cast 1.5 s); the archived Jabbithole list has it (reference)'),
+                ab('Flame Paths', 69980, 14000, 35000, 3000, 'random_player',
+                   'a 50 m line (cast 2.5 s) that burns on for 20 s (Proxy 69993); the archived Jabbithole list has it (reference)'),
+                ab('Fiery Crash', 69942, 24000, 50000, 0, 'random_player',
+                   'a crash onto a player: circles of 5 m growing to 18 m (Proxy 69956); the archived Jabbithole list has it (reference)'),
+                ab('Flame Arcs', 69880, 38000, 60000, 0, 'self',
+                   '4 m arcs of fire under every player for 4 s (Proxy 69871 -> 69875); the archived Jabbithole list has it (reference)'),
+                ab('Wind Buffet', 70073, 55000, 100000, 0, 'self',
+                   'a 20 s cast, then a 4 s channel that pushes players out, and a ring of fire from 50 to 75 m for 20 s (Wind Buffet (Flames) '
+                   '70067); the archived Jabbithole list has both (reference); the push is not built'),
+            ],
+            'tuning': tuning(),
+            'provenance': 'guess',
+            'basis': 'derived kit (client tables), guessed cadences; leash 100 as for Kraggar',
+        },
+    }
+
+
 # -- the others are added below ----------------------------------------------------------------------------
 
-BLOCKS = {'metal-maw': metal_maw, 'metal-maw-prime': metal_maw_prime}
+BLOCKS = {'metal-maw': metal_maw, 'metal-maw-prime': metal_maw_prime, 'scorchwing': scorchwing}
+
+
+# Helper creatures the fights use, which the generated `adds` lists (gen_wb.py) must hold.
+ADDS = {'scorchwing': [59738, 59744, 59746, 59716, 54666, 63534]}
+
+
+def with_adds(enc, ids):
+    """Add the creatures' rows (derived, like the rest of the generated data) to an encounter's `adds`."""
+    import gen_common  # the client tables (tools/research/extract.py)
+    have = {a['creature_id'] for a in enc.get('adds', [])}
+    for cid in ids:
+        if cid not in have:
+            row = gen_common.creature_obj(cid)
+            row['provenance'] = row.pop('label', 'derived')
+            enc.setdefault('adds', []).append(row)
 
 
 def main(path):
@@ -189,7 +243,10 @@ def main(path):
     for inst in data['instances']:
         make = BLOCKS.get(inst['slug'])
         if make:
-            inst['encounters'][0]['script'] = make()
+            enc = inst['encounters'][0]
+            enc['script'] = make()
+            if inst['slug'] in ADDS:
+                with_adds(enc, ADDS[inst['slug']])
             print('script block:', inst['slug'])
     instance_v2.write(path, data)
     import wb_scripts_events  # noqa: E402

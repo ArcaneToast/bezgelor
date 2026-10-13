@@ -148,7 +148,7 @@ defmodule BezgelorWorld.Scripts.WorldBoss do
 
     countdown =
       if boss.countdown_objective_id,
-        do: [{:public_event, :activate, boss.public_event_id, boss.countdown_objective_id}],
+        do: [{:public_event, :activate, boss.public_event_id, {boss.countdown_objective_id, 1}}],
         else: []
 
     {[

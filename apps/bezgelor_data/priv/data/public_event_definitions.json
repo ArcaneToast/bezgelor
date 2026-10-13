@@ -151,6 +151,16 @@
       "radius": 150,
       "units": [{"objective": 578, "creature_ids": [26190]}],
       "may_fail": [2685]
+    },
+    {
+      "id": 855,
+      "name": "Scorchwing (Blighthaven, Scorchwing's Landing)",
+      "provenance": "guess", "basis": "started by the WorldBoss script (docs/world-bosses/scorchwing.md); the area is a 150 m circle round the boss's WorldLocation2 43606 (radius 1), widened for the fight and to take in its Progenitor Data Cache (guess); the kill objective 5053 is the boss's, the arrival countdown 5052 may fail without failing the event (derived from the objective types)",
+      "start": {"kind": "script"},
+      "anchor": [2311.9, -840.5, -6722.5],
+      "radius": 150,
+      "units": [{"objective": 5053, "creature_ids": [53918]}],
+      "may_fail": [5052]
     }
   ]
 }
