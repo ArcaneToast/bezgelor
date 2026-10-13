@@ -22,6 +22,15 @@ defmodule BezgelorWorld.Spell.EffectCoverageTest do
     assert 76002 in slinger
   end
 
+  test "types the caster dispatches count as handled (telemetry and the portal)" do
+    # HousingTeleport, HousingEscape, TitleGrant, LearnDyeColor, UnlockPetFlair,
+    # UnlockVanityPet, SummonVanityPet: Caster.run_effect/6 handles them; the
+    # semantic registry's generalisation test found them counted as unhandled.
+    for type <- [0x16, 0x74, 0x42, 0x6E, 0x7B, 0x88, 0x89] do
+      assert EffectCoverage.outcome(%{effectType: type, dataBits00: 1}) == :handled, "type #{type}"
+    end
+  end
+
   test "every class's level 1-15 kit: no more than a few unhandled rows" do
     rows =
       for {class, name} <- @classes do

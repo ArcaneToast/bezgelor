@@ -1,6 +1,8 @@
 defmodule BezgelorWorld.Spell.DamageCalculator do
   @moduledoc """
-  Spell damage, ported from NexusForever `DamageCalculator`.
+  Spell damage, ported from NexusForever `DamageCalculator`, with the base
+  value as the client computes it (`base_value/3`, checked against the
+  client's own function by the semantic registry's client differential).
 
   Order: deflect roll -> base damage (stat parameters + entity parameters, scaled
   by the effect's multiplier and the attacker's damage-dealt multiplier) ->
@@ -76,6 +78,13 @@ defmodule BezgelorWorld.Spell.DamageCalculator do
   @caster_current_health 23
   @caster_missing_health 25
   @caster_missing_shields 26
+
+  # UnitProperty2 values a client unit holds (ids 0..196).
+  @property_count 197
+  @entity_type_player 20
+  @entity_type_ghost 23
+
+  @stat_parameters [@brutality, @finesse, @tech, @moxie, @insight, @grit, @assault_power, @support_power]
 
   # Property
   @strength 0
@@ -163,6 +172,7 @@ defmodule BezgelorWorld.Spell.DamageCalculator do
       damage = trunc(base * (random.(95, 103) / 100))
       # Strikethrough beyond the victim's deflect pierces armor.
       pierce = min(rating_percent(attacker, @rating_armor_pierce) + max(strikethrough - deflect, 0.0), 1.0)
+
       damage = round(damage * (1 - mitigation(victim, damage_type) * (1 - pierce)))
       vulnerable? = vulnerable?(victim)
       damage = if vulnerable?, do: round(damage * @vulnerability_multiplier), else: damage
@@ -224,15 +234,16 @@ defmodule BezgelorWorld.Spell.DamageCalculator do
   @heal_damage_type 4
 
   @doc """
-  What a Heal (or Absorption) effect restores, from NexusForever's damage
-  formula (CalculateBaseDamage covers Heal; the Spell4Effects rows use the same
-  multiplier and base columns, dataBits00 / dataBits01, and parameters such as
-  SupportPower): base -> variance (95-102%) -> crit (the healer's crit chance
-  and severity). Nothing mitigates a heal: no deflect, armor, glance or shield.
-  NexusForever has no heal handler; WildStar heals could crit.
+  What a Heal (or Absorption, HealShields) effect restores: the client's
+  effect value (`base_value/3`: Heal and HealShields use dataBits00 / 01 as
+  multiplier and base, Absorption no dataBits) -> variance (95-102%) -> crit
+  (the healer's crit chance and severity). Nothing mitigates a heal: no
+  deflect, armor, glance or shield. NexusForever has no heal handler;
+  WildStar heals could crit.
 
   Returns a description like `calculate/4`'s, with damage type Heal and the
-  amount in `adjusted_damage`. Absorption effects pass `crit: false`.
+  amount in `adjusted_damage`. Absorption effects pass `crit: false` and add
+  `absorb_flat/1`.
   """
   @spec heal(unit(), unit(), map(), keyword()) :: description()
   def heal(caster, target, effect, opts \\ []) do
@@ -255,14 +266,57 @@ defmodule BezgelorWorld.Spell.DamageCalculator do
     }
   end
 
-  @doc "Base damage before variance and mitigation (NexusForever CalculateBaseDamage)."
-  @spec base_damage(unit(), unit(), map()) :: non_neg_integer()
-  def base_damage(attacker, victim, effect) do
-    property_damage = property_damage(attacker, effect)
-    entity_damage = entity_damage(attacker, victim, effect)
+  @doc """
+  An Absorption effect's flat amount: dataBits01 as a float (all 241 rows
+  with a non-zero dataBits01 hold a float there: 650.0, 1500.0, ...). The
+  client's formula doesn't read it (`base_value/3`), but tooltips show it as
+  the amount: "Grants $(eff=70396.data01raw) Absorb" (1500, effect 70396).
+  """
+  @spec absorb_flat(map()) :: non_neg_integer()
+  def absorb_flat(effect) do
+    if field(effect, :effectType) == @absorption,
+      do: max(trunc(bits_to_float(field(effect, :dataBits01))), 0),
+      else: 0
+  end
 
-    {multiplier, type_base} =
-      case field(effect, :effectType) do
+  @doc "Base damage before variance and mitigation: `base_value/3`, truncated, never below 0."
+  @spec base_damage(unit(), unit(), map()) :: non_neg_integer()
+  def base_damage(attacker, victim, effect), do: max(trunc(base_value(attacker, victim, effect)), 0)
+
+  @doc """
+  An effect's base value as the client computes it (WildStar64.exe
+  1.7.8.16042 `EffectValue`, 0x140565600, which ability tooltips use for
+  `$(eff=N.input0actual)`; checked against it by
+  `test/semantics/effect_differential_test.exs`):
+
+      multiplier * (stat_part + (type_base + unit_part) * type_multiplier)
+
+    * `stat_part` (0x140566d40): the primary stats, Grit, Assault and Support
+      Power times their parameter values, rounded half away from zero;
+    * `unit_part` (0x140566ad0): health, shields, level and the level budget
+      (parameter type 18, `level_budget/1` at the caster's level) times their
+      values;
+    * `type_multiplier` and `type_base`: dataBits00 (a float) and dataBits01
+      for Damage, Heal, DistanceDependentDamage, DistributedDamage,
+      HealShields and DamageShields; dataBits02 and 03 for Transference; 1
+      and 0 for anything else, Absorption included;
+    * a caster that isn't a player (entity type other than 20 and 23) has
+      its stat part capped by GameFormula 712 (`npc_normalise/4`);
+    * `multiplier`: the caster's DamageDealtMultiplier for the damage type
+      (UnitProperty2 140 + damageType), at least 1 for every type but Damage,
+      Transference and DamageShields.
+
+  The value is a float; `base_damage/1` truncates it (the client's tooltip
+  rounds; what the server did is not known).
+  """
+  @spec base_value(unit(), unit(), map()) :: float()
+  def base_value(attacker, victim, effect) do
+    type = field(effect, :effectType)
+    stat_part = stat_part(attacker, effect)
+    unit_part = entity_damage(attacker, victim, effect)
+
+    {type_multiplier, type_base} =
+      case type do
         @transference ->
           {bits_to_float(field(effect, :dataBits02)), field(effect, :dataBits03)}
 
@@ -273,8 +327,7 @@ defmodule BezgelorWorld.Spell.DamageCalculator do
                @distance_dependent_damage,
                @distributed_damage,
                @heal_shields,
-               @damage_shields,
-               @absorption
+               @damage_shields
              ] ->
           {bits_to_float(field(effect, :dataBits00)), field(effect, :dataBits01)}
 
@@ -282,13 +335,100 @@ defmodule BezgelorWorld.Spell.DamageCalculator do
           {1.0, 0}
       end
 
-    base = property_damage + (type_base + entity_damage) * multiplier
-    dealt_multiplier = property(attacker, field(effect, :damageType) + 140)
-    max(trunc(dealt_multiplier * base), 0)
+    typed = (type_base + unit_part) * type_multiplier
+
+    {stat_part, typed} =
+      if npc?(attacker), do: npc_normalise(attacker, effect, stat_part, typed), else: {stat_part, typed}
+
+    floor = if type in [@damage, @transference, @damage_shields], do: 0.0, else: 1.0
+    index = field(effect, :damageType) + 140
+    dealt_multiplier = if index < @property_count, do: property(attacker, index), else: 0.0
+    max(floor, dealt_multiplier) * (stat_part + typed)
   end
 
-  # NexusForever CalculateBasePropertyDamage: primary stats and power ratings.
-  defp property_damage(caster, effect) do
+  # The client's EffectValue skips the normalisation for players and ghosts
+  # (unit entity type 20 / 23); a unit map without an entity type is a player
+  # unless its `type` says creature.
+  defp npc?(%{entity_type: type}) when is_integer(type),
+    do: type not in [@entity_type_player, @entity_type_ghost]
+
+  defp npc?(%{type: :creature}), do: true
+  defp npc?(_unit), do: false
+
+  # GameFormula 712 (datafloat0 70, 01 100, 02 1, 03 1): the stat part of a
+  # non-player caster is capped at (level * 70 + 100) times the mean of its
+  # stat parameters' values; above the cap it grows as
+  # cap * (1 + (1 - e^-(excess / cap)) * datafloat02), so at most doubles.
+  # Both parts are divided by datafloat03.
+  defp npc_normalise(attacker, effect, stat_part, typed) do
+    f = formula(712)
+    per_level = (Map.get(f, :datafloat0) || 70.0) / 1
+    offset = (Map.get(f, :datafloat01) || 100.0) / 1
+    growth = (Map.get(f, :datafloat02) || 1.0) / 1
+    divisor = (Map.get(f, :datafloat03) || 2.0) / 1
+
+    stat_values = for {t, v} <- parameters(effect), t in @stat_parameters, do: v
+    mean = if stat_values == [], do: 0.0, else: abs(Enum.sum(stat_values) / length(stat_values))
+    cap = (field(attacker, :level) * per_level + offset) * mean
+    div = fn x -> if divisor == 0.0, do: 0.0, else: x / divisor end
+
+    stat_part =
+      if stat_part <= cap do
+        div.(stat_part)
+      else
+        e = if cap == 0.0, do: 0.0, else: (stat_part - cap) / cap
+        ((1.0 - :math.exp(-e)) * growth + 1.0) * div.(cap)
+      end
+
+    {stat_part, div.(typed)}
+  end
+
+  @doc """
+  The level budget parameter type 18 (ItemBudget) multiplies: the client's
+  0x14041f1b0, `f0 * e^(f1 * x) + f2 * x^f3` with x the level less the
+  formula's dataint0, from GameFormula 991 below level 50 (65's dataint0),
+  65 below 130 (253's dataint0) and 253 above: 5 + 0.3 * level up to 49,
+  then 20 * e^(0.01 * (level - 50)), then 47.2 * e^(0.006 * (level - 130)).
+  """
+  @spec level_budget(non_neg_integer()) :: float()
+  def level_budget(level) do
+    mid = formula(65)
+    high = formula(253)
+
+    {f, x} =
+      cond do
+        level < (mid.dataint0 || 0) -> {formula(991), level - (formula(991).dataint0 || 0)}
+        level < (high.dataint0 || 0) -> {mid, level - (mid.dataint0 || 0)}
+        true -> {high, level - (high.dataint0 || 0)}
+      end
+
+    f0 = (f.datafloat0 || 0.0) / 1
+    f1 = (f.datafloat01 || 0.0) / 1
+    f2 = (f.datafloat02 || 0.0) / 1
+    f3 = (f.datafloat03 || 0.0) / 1
+    f0 * :math.exp(f1 * x) + f2 * pow(x / 1, f3)
+  end
+
+  defp formula(id) do
+    case Store.get_game_formula(id) do
+      {:ok, f} -> f
+      :error -> %{dataint0: 0, datafloat0: 0.0, datafloat01: 0.0, datafloat02: 0.0, datafloat03: 0.0}
+    end
+  end
+
+  # C powf: 0^0 = 1, a negative base only with an integral exponent.
+  defp pow(_x, y) when y == 0.0, do: 1.0
+  defp pow(x, _y) when x == 0.0, do: 0.0
+  defp pow(x, y) when x < 0 and y != trunc(y), do: 0.0
+  defp pow(x, y), do: :math.pow(x, y)
+
+  # The client's stat part (0x140566d40): primary stats, Grit, Assault and
+  # Support Power (GameFormula 1266 scales the ratings) times the parameter
+  # values, rounded half away from zero (NexusForever's
+  # CalculateBasePropertyDamage rounds up).
+  @doc "The stat part of `base_value/3` (see there), before any normalisation."
+  @spec stat_part(unit(), map()) :: float()
+  def stat_part(caster, effect) do
     {ap_scale, sp_scale} =
       case Store.get_game_formula(1266) do
         {:ok, f} -> {f.datafloat0, f.datafloat01}
@@ -314,10 +454,11 @@ defmodule BezgelorWorld.Spell.DamageCalculator do
         acc + stat * scale
       end)
 
-    if value >= 0, do: Float.ceil(value), else: Float.floor(value)
+    if value >= 0, do: Float.floor(value + 0.5), else: Float.ceil(value - 0.5)
   end
 
-  # NexusForever CalculateBaseEntityDamage: health, shields, level, item budget.
+  # The client's unit part (0x140566ad0; NexusForever
+  # CalculateBaseEntityDamage): health, shields, level and the level budget.
   defp entity_damage(caster, target, effect) do
     parameters(effect)
     |> Enum.reduce(0.0, fn {type, scale}, acc ->
@@ -329,7 +470,7 @@ defmodule BezgelorWorld.Spell.DamageCalculator do
           @target_shield_capacity -> field(target, :shield)
           @caster_max_shield_capacity -> field(caster, :max_shield)
           @target_max_shield_capacity -> field(target, :max_shield)
-          @item_budget -> scale
+          @item_budget -> level_budget(field(caster, :level))
           @target_current_health -> field(target, :health)
           @target_missing_health -> field(target, :max_health) - field(target, :health)
           @target_missing_shields -> field(target, :max_shield) - field(target, :shield)

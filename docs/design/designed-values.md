@@ -60,7 +60,7 @@ Within each area the most gameplay-relevant entries come first.
   `casterInnateRequirement`, innate costs) before the global cooldown, so an
   unaffordable cast is not queued. NF doesn't check them. Where:
   `spell/caster.ex` `check_cast/5`. Status: NF deviation.
-- **Heals:** NF's damage formula with 95-102% variance and the healer's crit,
+- **Heals:** the client's effect value formula (`base_value/3`) with 95-102% variance and the healer's crit,
   no mitigation of any kind; only friendly living players, capped at missing
   health. NF has no heal handler. Where: `spell/damage_calculator.ex` `heal/4`,
   `spell/support_effects.ex`. Status: designed.
@@ -329,6 +329,28 @@ Within each area the most gameplay-relevant entries come first.
 - **Volatile Injection casts its Volatility gain (78061)** when it executes:
   the tooltip names effect 204468; no table links it. Where:
   `spell/designed_links.ex`. Status: designed.
+- **Effect base value: the client's formula, truncated.** The formula itself
+  is the client's (`EffectValue` 0x140565600, checked by the client
+  differential: stat part rounded half away from zero, level budget for
+  parameter 18, GameFormula 712 cap for non-player casters, heal multiplier
+  at least 1). Its float result is truncated, as before; the client's tooltip
+  rounds it, and what the live server did isn't known. Where:
+  `spell/damage_calculator.ex` `base_damage/3`. Status: guess (rounding).
+- **The level budget (parameter type 18) uses the caster's level.** The
+  client's tooltip passes `CasterItemLevel` when it has one (item tooltips)
+  and the player's level otherwise; casts have no item level here. Where:
+  `spell/damage_calculator.ex` `entity_damage/3`. Status: designed.
+- **Absorption amount = the formula's part (with variance) + dataBits01
+  (a float, exact).** The client's formula reads no dataBits for Absorption;
+  237 rows have only dataBits01 ("Grants 1500 Absorb"), 4 have both it and
+  parameters, where we add them. Where: `spell/support_effects.ex`,
+  `spell/damage_calculator.ex` `absorb_flat/1`. Status: designed (the sum and
+  the exact flat part).
+- **The client's 16-bit stat part is not reproduced.** The client keeps an
+  effect's stat part in a signed 16-bit integer, so values beyond 32,767 wrap
+  negative; player stats reach about 5,000, so only extreme creature stats
+  could. We keep the full value. Where: `spell/damage_calculator.ex`
+  `stat_part/2`. Status: designed (deliberate deviation).
 
 ## Combat: creatures
 

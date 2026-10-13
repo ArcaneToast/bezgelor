@@ -1,0 +1,1 @@
+{"values": {}, "differential": {"known": [{"rule": "int16_stat_part", "ids": [], "reason": "The client keeps the stat part in a signed 16-bit integer (movsx eax, r10w after 0x140566d40); stat parts beyond 32,767 wrap there. Unreachable for player stats; not reproduced (designed-values.md)."}]}}
