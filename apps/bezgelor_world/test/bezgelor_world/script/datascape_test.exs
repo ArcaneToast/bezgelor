@@ -1,0 +1,964 @@
+defmodule BezgelorWorld.Script.DatascapeTest do
+  @moduledoc """
+  The Datascape (world 1333): the data (every boss, miniboss, unit and trash kit
+  labelled and bound; Level 1 facts: entrances, the weekly lockout of bosses and
+  minibosses, event 157) and the encounter scripts in a real raid instance with
+  the client oracle on every packet (`BezgelorWorld.ScriptCase`). Long timers are
+  fired through `fire/5` (the hook the timer would call); spells, targets and
+  thresholds are the JSON's and the modules'.
+  """
+  use BezgelorWorld.ScriptCase, async: false
+
+  alias BezgelorData.Instances
+  alias BezgelorWorld.PublicEvent.Definitions
+  alias BezgelorWorld.Script.{Encounter, Registry}
+  alias BezgelorWorld.Scripts.Datascape, as: Raid
+
+  alias BezgelorWorld.Scripts.Datascape.{
+    Avatus,
+    ElementalGuardian,
+    Gloomclaw,
+    LimboInfomatrix,
+    MaelstromAuthority,
+    SystemDaemons,
+    VolatilityLattice
+  }
+
+  @world 1333
+  @sturdy 100_000_000
+
+  @null 30_495
+  @binary 30_496
+  @maelstrom 30_497
+  @gloomclaw 30_498
+  @avatus 30_505
+  @wdb 48_213
+  @keeper 48_041
+
+  @null_at {133.2, -225.9, -140.0}
+  @binary_at {133.2, -225.9, -209.0}
+  @maelstrom_at {7367.54, -250.0, -13_011.72}
+  @gloomclaw_at {4311.71, -569.47, -16_753.93}
+  @limbo_at {-9805.4, -462.0, -16_409.1}
+  @lattice_at {16_801.0, -357.0, -17_825.0}
+  @avatus_at {618.0, -196.0, -174.0}
+
+  defp doc, do: Instances.for_world(@world)
+  defp labelled?(provenance), do: provenance in ~w(derived reference guess)
+
+  # -- the data --------------------------------------------------------------------------------
+
+  describe "the data" do
+    test "seven boss rooms, three pairs, thirteen minibosses, the units and every trash kit have a labelled script bound to their creature" do
+      ids = Enum.map(doc()["encounters"], & &1["id"])
+      assert Enum.take(ids, 9) == ~w(system_daemons maelstrom_authority gloomclaw volatility_lattice avatus limbo_infomatrix pair_alpha pair_beta pair_delta)
+      assert length(ids) == 22
+
+      for e <- Enum.filter(doc()["encounters"], & &1["script"]) ++ doc()["units"] ++ doc()["trash"] do
+        assert labelled?(e["script"]["provenance"]), "#{e["id"]} provenance"
+        assert is_binary(e["script"]["basis"]) and e["script"]["basis"] != ""
+
+        for id <- Map.values(e["creature_id"]) do
+          assert [{module, %{creature_id: ^id}}] = Registry.lookup(:creature, id), "creature #{id} (#{e["id"]}) bound once"
+          assert module == Encounter or String.starts_with?(inspect(module), "BezgelorWorld.Scripts.Datascape")
+        end
+
+        for p <- e["script"]["encounter"]["phases"], do: assert(labelled?(p["provenance"]) and is_binary(p["basis"]), "#{e["id"]} phase #{p["id"]}")
+
+        phase_ids = Enum.map(e["script"]["encounter"]["phases"], & &1["id"])
+
+        for a <- e["script"]["encounter"]["abilities"] do
+          assert labelled?(a["provenance"]) and is_binary(a["basis"]), "#{e["id"]} #{a["name"]}"
+          for ph <- a["phases"] || [], do: assert(ph in phase_ids, "#{e["id"]} #{a["name"]} names phase #{inspect(ph)}")
+        end
+      end
+
+      # Limbo and the pairs have no creature of their own to save them: the map script does
+      for id <- ~w(limbo_infomatrix pair_alpha pair_beta pair_delta) do
+        e = Enum.find(doc()["encounters"], &(&1["id"] == id))
+        refute Map.has_key?(e, "creature_id"), id
+        assert is_binary(e["saved_by"])
+      end
+    end
+
+    test "every spell a script casts exists in the client data" do
+      spells =
+        for e <- Enum.filter(doc()["encounters"], & &1["script"]) ++ doc()["units"] ++ doc()["trash"], a <- e["script"]["encounter"]["abilities"], a["spell4_id"], do: a["spell4_id"]
+
+      module_spells = [
+        43_377, 43_370, 43_011, 43_012, 43_339, 43_002, 43_583, 43_889, 43_478, 43_477, 70_430,
+        45_503, 45_104, 44_525, 65_240,
+        46_355, 46_356, 72_996, 46_408, 46_364,
+        44_171, 44_281, 45_362,
+        69_485, 47_012, 47_023, 46_870, 47_161,
+        78_363, 78_370, 78_371, 46_307,
+        45_321, 46_047, 46_066, 45_779
+      ]
+
+      for id <- Enum.uniq(spells ++ module_spells), do: assert({:ok, _} = BezgelorData.Store.get(:spells, id), "Spell4 #{id}")
+    end
+
+    test "the creatures the scripts spawn exist" do
+      for id <- [43_024, 43_036, 43_504, 43_081, 45_451, 45_452, 45_453, 48_058, 48_096, 48_283, 44_566, 45_620, 44_569, 44_568, 44_563, 48_439, 48_771, 48_483,
+                 30_499, 30_500, 30_501, 30_502, 30_503, 30_504, 48_977, 47_771, 32_378, 46_267, 32_272, 46_268, 46_266, 65_631, 65_632, 65_316, 59_189] do
+        assert {:ok, _} = BezgelorData.Store.get_creature_full(id), "Creature2 #{id}"
+      end
+    end
+
+    test "Level 1: entrance portal in Western Grimvault, start, exit portal, a weekly raid lockout that any boss or miniboss kill saves" do
+      assert {:ok, %{direction: :enter, world_id: @world}} = BezgelorWorld.Instances.portal(59_189)
+      assert {:ok, %{direction: :exit}} = BezgelorWorld.Instances.portal(65_316)
+      assert %{position: {x, y, z}, world_location_id: 47_472} = Instances.start(doc())
+      assert_in_delta x, -44.1, 0.1
+      assert_in_delta y, -227.2, 0.1
+      assert_in_delta z, -54.2, 0.1
+      assert %{world_id: 1061} = Instances.open_world_entrance(doc())
+      assert Instances.lockout_period(doc()) == :weekly
+      assert Instances.max_players(doc()) == 20
+
+      saves = Instances.encounter_creatures(doc())
+      # System Daemons (both), Maelstrom, Gloomclaw, the Lattice's Avatus, Avatus, and the minibosses
+      for id <- [@null, @binary, @maelstrom, @gloomclaw, @wdb, @avatus, 31_667, 31_885, 48_168, 48_171, 31_677, 31_674, 48_295, 48_916, 48_917, 48_177, 49_985, 48_065, 48_374] do
+        assert Map.has_key?(saves, id), "#{id} saves the lockout"
+      end
+
+      assert saves[@binary] == "system_daemons"
+      # the guardians and the Keepers are saved by the map script (the room, the pair)
+      for id <- [30_499, 30_500, 30_501, 30_502, @keeper], do: refute(Map.has_key?(saves, id), "#{id}")
+
+      for id <- [@null, @maelstrom, @gloomclaw, @avatus], do: assert(%{tier: :raid_boss} = BezgelorWorld.Loot.Profile.for_creature(id, 50), "creature #{id}")
+    end
+
+    test "event 157: the raid's order (Daemons, the three pairs, the datacores, Avatus), bonus objectives and credit" do
+      d = Definitions.get(157)
+      assert d.scope == :instance
+      assert d.sequence == [[385], [395, 396, 397], [398], [399]]
+      assert 390 in d.bonus and 2503 in d.bonus and 2583 in d.bonus and 2506 in d.bonus
+      assert %{kill: [@avatus]} = d.credit[399]
+      assert %{kill: [@null]} = d.credit[385]
+    end
+
+    test "the tuning holds for both keys of the raid's one difficulty; health is the retail value times the raid factor" do
+      for e <- Enum.filter(doc()["encounters"], & &1["script"]) do
+        t = e["script"]["encounter"]["tuning"]
+        assert t["normal"] == t["veteran"], e["id"]
+        assert is_integer(t["normal"]["health"]), e["id"]
+      end
+
+      avatus = Enum.find(doc()["encounters"], &(&1["id"] == "avatus"))
+      # Jabbithole (archived): 72,000,016 at level 50 (the corrected formula gives 72,000,014)
+      assert avatus["script"]["encounter"]["tuning"]["normal"]["health"] == round(72_000_016 * 0.45)
+    end
+  end
+
+  # -- pure rules -----------------------------------------------------------------------------------
+
+  describe "the pure rules" do
+    test "the weekly roster is a permutation of Air, Fire and Logic over the three vortices, the same for a week and varying between weeks" do
+      weeks = for w <- 0..40, do: Raid.roster(w)
+
+      for r <- weeks do
+        assert %{alpha: {:earth, a}, beta: {:water, b}, delta: {:life, d}} = r
+        assert Enum.sort([a, b, d]) == [:air, :fire, :logic]
+      end
+
+      assert Raid.roster(7) == Raid.roster(7)
+      assert length(Enum.uniq(weeks)) >= 4, "every permutation shows up over a few weeks"
+      assert Raid.vortex_of(Raid.roster(7), :earth) == :alpha
+      assert Raid.guardian_of(30_503) == :fire
+    end
+
+    test "Avatus incoming: the pairs' enrage times (reference) and the default" do
+      assert ElementalGuardian.avatus_incoming(:earth, :air) == 280
+      assert ElementalGuardian.avatus_incoming(:air, :earth) == 280
+      assert ElementalGuardian.avatus_incoming(:life, :air) == 500
+      assert ElementalGuardian.avatus_incoming(:water, :air) == 480
+    end
+
+    test "System Daemons' pillar sets: N1 and S1 are RaidCore's, 3 then 4 a side" do
+      {north, south} = SystemDaemons.pillar_positions(3)
+      assert hd(north) == {133.2, -225.9, -207.7}
+      assert hd(south) == {133.2, -225.9, -141.0}
+      assert length(north) == 3 and length(south) == 3
+      {n4, s4} = SystemDaemons.pillar_positions(4)
+      assert length(n4) + length(s4) == 8
+    end
+
+    test "the Maelstrom's platforms, the Gloomclaw's sections, the Limbo's dehydration and the Lattice's cubes" do
+      assert MaelstromAuthority.platform({100.0, -250.0, 50.0}, 2) == {300.0, -250.0, 50.0}
+      assert MaelstromAuthority.next_weather(:air, &hd/1) == :ice
+      refute MaelstromAuthority.next_weather(:ice) == :ice
+      assert Gloomclaw.section({0.0, 0.0, 0.0}, 1) == {0.0, 0.0, 105.0}
+      assert Gloomclaw.section({0.0, 0.0, 0.0}, 2) == {0.0, 0.0, -105.0}
+      assert length(Gloomclaw.wave_units(1)) == 3 and length(Gloomclaw.wave_units(4)) == 5
+      assert LimboInfomatrix.dehydration_points(100, 2) == 70
+      assert LimboInfomatrix.dehydration_points(10, 5) == 0
+      assert LimboInfomatrix.dehydration_points(900, 0) == 640
+      assert length(VolatilityLattice.cubes({0.0, 0.0, 0.0})) == 12
+      assert Avatus.grid_spell(1) == 45_321 and Avatus.grid_spell(3) == 46_066
+      assert Enum.map(Avatus.rooms(1), &elem(&1, 0)) == [:yellow, :green]
+    end
+  end
+
+  # -- the raid instance ---------------------------------------------------------------------------
+
+  defp raid_zone(opts \\ []) do
+    overrides = Keyword.get(opts, :specs, %{})
+
+    scripts =
+      for b <- Registry.all(), b.type in [:creature, :map], b.type == :creature or b.id == @world do
+        {b.type, [b.id], b.module, Map.get(overrides, b.id, b.args)}
+      end
+
+    zone =
+      start_zone(
+        world_id: @world,
+        instance_id: 710_000 + System.unique_integer([:positive]),
+        instance: %{kind: :raid, owner: nil, difficulty: 1, defeated: Keyword.get(opts, :defeated, [])},
+        scripts: scripts
+      )
+
+    assert eventually(fn -> public_events(zone)[157] end, 5_000), "event 157 did not start: #{inspect(script_errors(zone), limit: 4)}"
+    zone
+  end
+
+  defp join(zone, position, id \\ 7_701) do
+    guid = enter(zone, connection(), position: position, id: id, character: [level: 50])
+    :ok = Instance.update_entity(zone, guid, &%{&1 | health: @sturdy, max_health: @sturdy})
+    guid
+  end
+
+  defp unit(zone, creature_id, at, range \\ 30.0) do
+    eventually(
+      fn ->
+        case creatures_of(zone, creature_id, at, range) |> Enum.filter(&(&1.ai.state != :dead)) do
+          [c | _] -> c.entity.guid
+          _ -> nil
+        end
+      end,
+      3_000
+    )
+  end
+
+  defp script_id(zone, module, owner) do
+    Enum.find_value(script_list(zone), &if(&1.module == module and &1.owner == owner, do: &1.id))
+  end
+
+  defp sstate(zone, module, owner) do
+    {:ok, s} = Instance.scripts(zone, {:state, script_id(zone, module, owner)})
+    s
+  end
+
+  defp fire(zone, module, owner, hook, args), do: Instance.scripts(zone, {:trigger, script_id(zone, module, owner), hook, args})
+
+  defp map_state(zone), do: sstate(zone, Raid, nil)
+
+  defp health_pct(zone, guid, player, pct) do
+    c = Instance.get_creature(zone, guid)
+    target = trunc(c.entity.max_health * pct / 100)
+    {:ok, _, _} = damage(zone, guid, player, max(c.entity.health - target, 1))
+  end
+
+  defp pct_of(zone, guid) do
+    e = Instance.get_creature(zone, guid).entity
+    e.health * 100 / e.max_health
+  end
+
+  defp alive?(zone, guid) do
+    {:ok, e} = Instance.get_entity(zone, guid)
+    e.health > 0
+  end
+
+  defp status_of(zone, objective) do
+    case public_events(zone)[157] do
+      %{objective_states: states} -> Enum.find_value(states, &if(&1.id == objective, do: &1.status))
+      _ -> nil
+    end
+  end
+
+  defp casts(zone), do: for({_, {:cast, _, spell, _}} <- actions(zone), do: spell)
+
+  defp drain_packets do
+    receive do
+      {:sent, op, _data, verdict} ->
+        assert verdict == :ok, "#{op} rejected by the client: #{inspect(verdict)}"
+        drain_packets()
+
+      {:connection_message, _} ->
+        drain_packets()
+    after
+      100 -> :ok
+    end
+  end
+
+  describe "the raid instance" do
+    test "spawns the bosses (tuned), the guardians of the week's roster, the probes and trash; Avatus sealed" do
+      zone = raid_zone()
+      null = unit(zone, @null, @null_at)
+      assert Instance.get_creature(zone, null).entity.max_health == round(est_health(@null) * 0.45)
+      assert unit(zone, @binary, @binary_at), "the Binary Daemon"
+      assert unit(zone, @maelstrom, @maelstrom_at)
+      assert unit(zone, @gloomclaw, @gloomclaw_at)
+      assert Instance.get_creature(zone, unit(zone, @gloomclaw, @gloomclaw_at)).entity.max_health == round(21_000_014 * 0.45)
+      assert length(creatures_of(zone, @keeper, @limbo_at, 60.0)) == 3, "three Keepers of Sands"
+      assert unit(zone, @wdb, @lattice_at)
+
+      av = unit(zone, @avatus, @avatus_at)
+      assert eventually(fn -> Map.get(Instance.get_creature(zone, av), :script_flags, %{})[:invulnerable] end, 3_000), "Avatus sealed"
+
+      roster = map_state(zone).roster
+
+      for {v, {fixed, floating}} <- roster, g <- [fixed, floating] do
+        {x, y, z} = vortex(v)
+        assert unit(zone, ElementalGuardian.id_of(g), {x, y, z}, 30.0), "#{g} in #{v}"
+      end
+
+      for {_, 31_667} <- [{1, 31_667}], do: assert(creatures_of(zone, 31_667, {619.0, -205.0, -508.0}, 10.0) != [])
+      assert creatures_of(zone, 31_669, {60.0, -227.0, -100.0}, 10.0) != [], "an Anti-Viral Core Protector pack"
+      assert script_errors(zone) == []
+    end
+  end
+
+  describe "System Daemons" do
+    test "the Null Daemon pulls the Binary in; Power Surge completed raises the Firewall (the challenge is lost), interrupted gives Overload; Disconnect sends the top threat down and back" do
+      zone = raid_zone()
+      {ax, ay, az} = @null_at
+      tank = join(zone, {ax, ay, az + 6.0})
+      null = unit(zone, @null, @null_at)
+      binary = unit(zone, @binary, @binary_at)
+      {:ok, :damaged, _} = damage(zone, null, tank, 10)
+      assert eventually(fn -> sstate(zone, SystemDaemons, null).phase == 1 end, 2_000)
+      assert_action(zone, {:fixate, :self, ^tank, _})
+
+      fire(zone, SystemDaemons, null, :on_timer, [:surge, nil])
+      assert 43_011 in casts(zone)
+      assert sstate(zone, SystemDaemons, null).surge
+      fire(zone, SystemDaemons, null, :on_spell_hit, [43_011, []])
+      assert sstate(zone, SystemDaemons, null).firewall == 10
+      assert eventually(fn -> status_of(zone, 2503) == :failed end, 2_000), "Avatus's Wi-Fi Password is 1234 is lost"
+
+      fire(zone, SystemDaemons, null, :on_timer, [:surge, nil])
+      fire(zone, SystemDaemons, null, :on_interrupted, [[43_011]])
+      assert_action(zone, {:apply_aura, ^tank, 43_012})
+      refute sstate(zone, SystemDaemons, null).surge
+
+      fire(zone, SystemDaemons, null, :on_timer, [:disconnect, nil])
+      assert 43_377 in casts(zone)
+      fire(zone, SystemDaemons, null, :on_timer, [:disconnect_exec, nil])
+      assert sstate(zone, SystemDaemons, null).downstairs == tank
+
+      assert eventually(fn ->
+               {:ok, %{position: {px, _, pz}}} = Instance.get_entity(zone, tank)
+               abs(px - 87.0) < 1.0 and abs(pz - 211.0) < 1.0
+             end, 3_000), "sent down to the lower generator room"
+
+      fire(zone, SystemDaemons, null, :on_timer, [:wave1, nil])
+      assert eventually(fn -> creatures_of(zone, 43_024, {87.0, -336.0, 211.0}, 30.0) != [] end, 3_000), "the generator room's adds"
+
+      fire(zone, SystemDaemons, null, :on_timer, [:return, nil])
+      assert sstate(zone, SystemDaemons, null).downstairs == nil
+      assert 43_370 in casts(zone), "Memory Wipe"
+
+      assert eventually(fn ->
+               {:ok, %{position: {_, _, pz}}} = Instance.get_entity(zone, tank)
+               pz < 0.0
+             end, 3_000), "back with the Daemons"
+
+      fire(zone, SystemDaemons, null, :on_timer, [:wipe, nil])
+      assert_action(zone, {:threat_reset, :self})
+      drain_packets()
+    end
+
+    test "the Black IC reaching the Firewall, the Synchronization of Daemons standing too close, and System Restore" do
+      zone = raid_zone()
+      {ax, ay, az} = @null_at
+      tank = join(zone, {ax, ay, az + 6.0})
+      null = unit(zone, @null, @null_at)
+      binary = unit(zone, @binary, @binary_at)
+      {:ok, :damaged, _} = damage(zone, null, tank, 10)
+      assert eventually(fn -> sstate(zone, SystemDaemons, null).phase == 1 end, 2_000)
+
+      fire(zone, SystemDaemons, null, :on_timer, [:black_ic, nil])
+      assert eventually(fn -> creatures_of(zone, 43_024, {133.2, -225.9, -215.0}, 15.0) != [] end, 3_000), "a Black IC"
+      fire(zone, SystemDaemons, null, :on_timer, [{:ic_check, {:ic, 1}}, nil])
+      assert sstate(zone, SystemDaemons, null).firewall == 3
+
+      # System Restore: the Binary Daemon far below the Null: healed to 4 % under it
+      health_pct(zone, binary, tank, 80)
+      fire(zone, SystemDaemons, null, :on_timer, [:sync, nil])
+      assert 43_002 in casts(zone)
+      assert eventually(fn -> pct_of(zone, binary) > 90.0 end, 2_000)
+
+      # Synchronization: they stand 66.7 m apart; bring the Binary to 40 m
+      :ok = Instance.update_creature(zone, binary, &put_in(&1.entity.position, {133.2, -225.9, -180.0}))
+      before = Instance.get_entity(zone, tank) |> elem(1) |> Map.get(:health)
+      fire(zone, SystemDaemons, null, :on_timer, [:sync, nil])
+      assert 43_339 in casts(zone), "Synchronized"
+      assert eventually(fn -> (Instance.get_entity(zone, tank) |> elem(1) |> Map.get(:health)) < before end, 2_000), "the raid takes the damage"
+      drain_packets()
+    end
+
+    test "70 %: the enhancement sequence (three pillars a side, the Daemons can't be hurt); a pillar's death is a Meltdown; the last one ends it; the kill saves and opens the way to the Oculus" do
+      zone = raid_zone()
+      {ax, ay, az} = @null_at
+      tank = join(zone, {ax, ay, az + 6.0})
+      null = unit(zone, @null, @null_at)
+      binary = unit(zone, @binary, @binary_at)
+      {:ok, :damaged, _} = damage(zone, null, tank, 10)
+      assert eventually(fn -> sstate(zone, SystemDaemons, null).phase == 1 end, 2_000)
+
+      health_pct(zone, null, tank, 69)
+      assert eventually(fn -> sstate(zone, SystemDaemons, null).in_pillars end, 2_000)
+      assert eventually(fn -> length(creatures_of(zone, 43_504, {133.2, -225.9, -175.0}, 80.0)) == 6 end, 3_000), "three pillars a side"
+      assert eventually(fn -> sstate(zone, SystemDaemons, binary).in_pillars end, 2_000)
+      assert {:error, :invulnerable} = damage(zone, null, tank, 10)
+
+      fire(zone, SystemDaemons, null, :on_timer, [:enhance, nil])
+      assert sstate(zone, SystemDaemons, null).stacks == 1
+      fire(zone, SystemDaemons, null, :on_timer, [:laser, nil])
+      assert 43_889 in casts(zone)
+
+      pillars = creatures_of(zone, 43_504, {133.2, -225.9, -175.0}, 80.0) |> Enum.map(& &1.entity.guid)
+      assert eventually(fn -> Instance.get_creature(zone, hd(pillars)).entity.max_health == 1_500_000 end, 3_000)
+
+      for {p, k} <- Enum.with_index(pillars) do
+        {:ok, :killed, _} = damage(zone, p, tank, 2_000_000)
+
+        if k < 5 do
+          assert eventually(fn -> map_size(sstate(zone, SystemDaemons, null).pillars) == k + 1 end, 3_000), "pillar #{k + 1}"
+        end
+      end
+
+      assert eventually(fn -> not sstate(zone, SystemDaemons, null).in_pillars end, 3_000), "the sequence ends with the last pillar"
+      assert eventually(fn -> sstate(zone, SystemDaemons, null).phase == 2 end, 3_000)
+      assert 43_478 in casts(zone), "Upload"
+      assert {:ok, :damaged, _} = damage(zone, null, tank, 10)
+
+      # The kill: both die together; the map opens the way (a teleporter to the Oculus and the console)
+      {:ok, :killed, _} = damage(zone, null, tank, Instance.get_creature(zone, null).entity.health + 1)
+      assert eventually(fn -> Instance.get_creature(zone, binary).ai.state == :dead end, 3_000), "the Binary Daemon dies with it"
+      assert eventually(fn -> status_of(zone, 385) == :succeeded end, 3_000)
+      assert eventually(fn -> status_of(zone, 2579) == :succeeded end, 3_000), "Immortal: System Daemons"
+      assert eventually(fn -> creatures_of(zone, 65_631, {133.2, -225.9, -110.0}, 5.0) != [] end, 3_000), "teleporter"
+      assert eventually(fn -> creatures_of(zone, 65_632, Raid.console_at(), 5.0) != [] end, 3_000), "console in the Oculus"
+      drain_packets()
+    end
+
+    test "Firewall Power at 100 is the soft enrage: the raid dies" do
+      zone = raid_zone()
+      {ax, ay, az} = @null_at
+      tank = join(zone, {ax, ay, az + 6.0})
+      null = unit(zone, @null, @null_at)
+      {:ok, :damaged, _} = damage(zone, null, tank, 10)
+      assert eventually(fn -> sstate(zone, SystemDaemons, null).phase == 1 end, 2_000)
+
+      for _ <- 1..10 do
+        fire(zone, SystemDaemons, null, :on_timer, [:surge, nil])
+        fire(zone, SystemDaemons, null, :on_spell_hit, [43_011, []])
+      end
+
+      assert sstate(zone, SystemDaemons, null).firewall == 100
+      assert 70_430 in casts(zone)
+      assert eventually(fn -> not alive?(zone, tank) end, 2_000)
+      drain_packets()
+    end
+  end
+
+  describe "the map script" do
+    test "a Teleporter takes a player to the Oculus; the console sends them on, a destination at a time, and puts a way back there" do
+      zone = raid_zone(defeated: ["system_daemons"])
+      assert eventually(fn -> status_of(zone, 385) == :succeeded end, 3_000), "a saved instance has the Daemons' objective done"
+      assert eventually(fn -> creatures_of(zone, 65_632, Raid.console_at(), 5.0) != [] end, 3_000), "console from the start"
+      assert creatures_of(zone, @null, @null_at, 30.0) == [], "the Daemons are not spawned again"
+
+      player = join(zone, {133.2, -225.9, -112.0})
+      Instance.player_moved(zone, player, {133.2, -225.9, -110.0}, {0.0, 0.0, 0.0})
+      {ox, _, oz} = Raid.oculus_arrival()
+
+      assert eventually(fn ->
+               {:ok, %{position: {px, _, pz}}} = Instance.get_entity(zone, player)
+               abs(px - ox) < 8.0 and abs(pz - oz) < 8.0
+             end, 3_000), "the Teleporter leads to the Oculus"
+
+      view = %{guid: player, name: "Scripted"}
+      console = %{creature_id: 65_632}
+      [{:earth, _, {ex, _, ez}, :daemons} | _] = Raid.destinations()
+      fire(zone, Raid, nil, :on_activate, [view, console, :interact])
+
+      assert eventually(fn ->
+               {:ok, %{position: {px, _, pz}}} = Instance.get_entity(zone, player)
+               abs(px - ex) < 1.0 and abs(pz - ez) < 1.0
+             end, 3_000), "the first destination: the Earthen Biomes"
+
+      assert eventually(fn -> creatures_of(zone, 65_631, {ex + 6.0, -793.7, ez + 6.0}, 5.0) != [] end, 3_000), "a Teleporter back"
+      fire(zone, Raid, nil, :on_activate, [view, console, :interact])
+      assert map_state(zone).console[player] == 1
+      assert Enum.all?(Raid.destinations(), fn {k, _, _, unlock} -> (k in [:alpha, :beta, :delta]) == (unlock == :branch) end)
+      drain_packets()
+    end
+
+    test "a death while a boss is engaged loses its Immortal challenge" do
+      zone = raid_zone()
+      {ax, ay, az} = @null_at
+      player = join(zone, {ax, ay, az + 6.0})
+      null = unit(zone, @null, @null_at)
+      {:ok, :damaged, _} = damage(zone, null, player, 10)
+      assert eventually(fn -> "system_daemons" in map_state(zone).engaged end, 2_000)
+
+      fire(zone, Raid, nil, :on_unit_death, [%{type: :player, name: "Victim", guid: 1}, nil])
+      assert eventually(fn -> status_of(zone, 2579) == :failed end, 3_000), "Immortal lost"
+      assert map_state(zone).deaths == 1
+      drain_packets()
+    end
+  end
+
+  describe "Maelstrom Authority" do
+    test "Shatter moves the boss and the raid to the next platform; the weather turns (never the same twice), a station casts Accelerate Weather and an interrupt stops it; Typhoon knocks players off" do
+      zone = raid_zone()
+      {ax, ay, az} = @maelstrom_at
+      tank = join(zone, {ax + 3.0, ay, az})
+      far = join(zone, {ax + 3000.0, ay, az}, 7_702)
+      boss = unit(zone, @maelstrom, @maelstrom_at)
+      {:ok, :damaged, _} = damage(zone, boss, tank, 10)
+      assert eventually(fn -> sstate(zone, MaelstromAuthority, boss).phase == 1 end, 2_000)
+
+      fire(zone, MaelstromAuthority, boss, :on_timer, [:shatter, nil])
+      assert 45_503 in casts(zone)
+      fire(zone, MaelstromAuthority, boss, :on_timer, [:shattered, nil])
+      assert sstate(zone, MaelstromAuthority, boss).platform == 1
+
+      assert eventually(fn ->
+               {:ok, %{position: {px, _, _}}} = Instance.get_entity(zone, tank)
+               abs(px - (ax + 100.0)) < 12.0
+             end, 3_000), "the raid is on the next platform"
+
+      {:ok, %{position: {fx, _, _}}} = Instance.get_entity(zone, far)
+      assert fx > ax + 2000.0, "someone far from the platform is left where they are"
+
+      fire(zone, MaelstromAuthority, boss, :on_timer, [:weather, nil])
+      first = sstate(zone, MaelstromAuthority, boss).weather
+      assert first in [:air, :ice, :lightning]
+      assert eventually(fn -> sstate(zone, MaelstromAuthority, boss).phase == Atom.to_string(first) end, 2_000), "the phase is the weather"
+      fire(zone, MaelstromAuthority, boss, :on_timer, [:weather, nil])
+      refute sstate(zone, MaelstromAuthority, boss).weather == first, "never the same twice"
+
+      assert sstate(zone, MaelstromAuthority, boss).cycles == 2
+
+      fire(zone, MaelstromAuthority, boss, :on_timer, [:station, nil])
+      weather = sstate(zone, MaelstromAuthority, boss).weather
+      id = %{air: 45_451, ice: 45_453, lightning: 45_452}[weather]
+      station = unit(zone, id, {ax + 100.0, ay, az}, 60.0) || unit(zone, id, @maelstrom_at, 60.0)
+      assert station, "the #{weather} station"
+      sid = Enum.find_value(script_list(zone), &if(&1.owner == station, do: &1.id))
+      Instance.scripts(zone, {:trigger, sid, :on_timer, [:accelerate, nil]})
+      Instance.scripts(zone, {:trigger, sid, :on_interrupted, [[65_240]]})
+      Instance.scripts(zone, {:trigger, sid, :on_timer, [:accelerated, nil]})
+      assert sstate(zone, MaelstromAuthority, boss).accelerated == 0, "an interrupted cast does not accelerate"
+
+      Instance.scripts(zone, {:trigger, sid, :on_timer, [:accelerate, nil]})
+      Instance.scripts(zone, {:trigger, sid, :on_timer, [:accelerated, nil]})
+      assert eventually(fn -> sstate(zone, MaelstromAuthority, boss).accelerated == 1 end, 2_000)
+      assert eventually(fn -> status_of(zone, 2504) == :failed end, 2_000), "75, Sunny, Blue Skies is lost"
+      drain_packets()
+    end
+
+    test "the seventh Shatter, with no platform left, drops the raid; the kill holds the challenges that were not lost" do
+      zone = raid_zone()
+      {ax, ay, az} = @maelstrom_at
+      tank = join(zone, {ax + 3.0, ay, az})
+      boss = unit(zone, @maelstrom, @maelstrom_at)
+      {:ok, :damaged, _} = damage(zone, boss, tank, 10)
+      assert eventually(fn -> sstate(zone, MaelstromAuthority, boss).phase == 1 end, 2_000)
+
+      for _ <- 1..5, do: fire(zone, MaelstromAuthority, boss, :on_timer, [:shattered, nil])
+      assert sstate(zone, MaelstromAuthority, boss).platform == 5
+      assert alive?(zone, tank)
+      fire(zone, MaelstromAuthority, boss, :on_timer, [:shattered, nil])
+      assert eventually(fn -> not alive?(zone, tank) end, 2_000), "no platform left"
+    end
+  end
+
+  describe "Maelstrom Authority, Air" do
+    test "Typhoon comes at 30, 60 and 90 % of an Air cycle and knocks players off the platform" do
+      zone = raid_zone()
+      {ax, ay, az} = @maelstrom_at
+      tank = join(zone, {ax + 3.0, ay, az})
+      boss = unit(zone, @maelstrom, @maelstrom_at)
+      {:ok, :damaged, _} = damage(zone, boss, tank, 10)
+      assert eventually(fn -> sstate(zone, MaelstromAuthority, boss).phase == 1 end, 2_000)
+
+      Enum.find(1..40, fn _ ->
+        fire(zone, MaelstromAuthority, boss, :on_timer, [:weather, nil])
+        sstate(zone, MaelstromAuthority, boss).weather == :air
+      end)
+
+      assert sstate(zone, MaelstromAuthority, boss).weather == :air
+      before = Instance.get_entity(zone, tank) |> elem(1) |> Map.get(:health)
+      for _ <- 1..5, do: fire(zone, MaelstromAuthority, boss, :on_timer, [:meter, nil])
+      assert sstate(zone, MaelstromAuthority, boss).marks == []
+      fire(zone, MaelstromAuthority, boss, :on_timer, [:meter, nil])
+      assert sstate(zone, MaelstromAuthority, boss).marks == [30]
+      assert 44_525 in casts(zone)
+      assert eventually(fn -> (Instance.get_entity(zone, tank) |> elem(1) |> Map.get(:health)) < before end, 2_000), "knocked off: fall damage"
+      drain_packets()
+    end
+  end
+
+  describe "Limbo Infomatrix" do
+    test "Desiccate completes and kills, or is interrupted; a wave of two antlions; the worm swallows five and the wall frees them; the last Keeper clears the room" do
+      zone = raid_zone()
+      {cx, cy, cz} = @limbo_at
+      tank = join(zone, {cx + 2.0, cy, cz})
+      keepers = creatures_of(zone, @keeper, @limbo_at, 60.0) |> Enum.map(& &1.entity.guid) |> Enum.sort()
+      assert length(keepers) == 3
+      [k1 | _] = keepers
+      {:ok, :damaged, _} = damage(zone, k1, tank, 10)
+      assert eventually(fn -> sstate(zone, LimboInfomatrix, k1).phase == 1 end, 2_000)
+      assert_action(zone, {:fixate, :self, ^tank, _})
+
+      # the lowest Keeper runs the room
+      fire(zone, LimboInfomatrix, k1, :on_timer, [:exhaust, nil])
+      assert 46_355 in casts(zone)
+      fire(zone, LimboInfomatrix, k1, :on_timer, [:desiccate, nil])
+      assert 46_356 in casts(zone)
+      fire(zone, LimboInfomatrix, k1, :on_interrupted, [[46_356]])
+      refute sstate(zone, LimboInfomatrix, k1).desiccating
+      fire(zone, LimboInfomatrix, k1, :on_timer, [:desiccate, nil])
+      fire(zone, LimboInfomatrix, k1, :on_timer, [:desiccated, nil])
+      assert eventually(fn -> not alive?(zone, tank) end, 2_000), "Desiccate completed: the group wipe"
+
+      zone = raid_zone()
+      tank = join(zone, {cx + 2.0, cy, cz})
+      other = join(zone, {cx + 4.0, cy, cz}, 7_702)
+      k1 = creatures_of(zone, @keeper, @limbo_at, 60.0) |> Enum.map(& &1.entity.guid) |> Enum.min()
+      {:ok, :damaged, _} = damage(zone, k1, tank, 10)
+      assert eventually(fn -> sstate(zone, LimboInfomatrix, k1).phase == 1 end, 2_000)
+
+      fire(zone, LimboInfomatrix, k1, :on_timer, [:wave, nil])
+      assert eventually(fn -> length(creatures_of(zone, 48_058, @limbo_at, 80.0)) == 2 end, 3_000), "two antlions"
+      [antlion | _] = creatures_of(zone, 48_058, @limbo_at, 80.0)
+      {:ok, :killed, _} = damage(zone, antlion.entity.guid, tank, antlion.entity.health + 1)
+      assert eventually(fn -> sstate(zone, LimboInfomatrix, k1).kills == 1 end, 3_000), "the antlion is counted"
+
+      fire(zone, LimboInfomatrix, k1, :on_timer, [:erupt, nil])
+      assert sstate(zone, LimboInfomatrix, k1).swallowed |> length() == 2
+      assert eventually(fn -> creatures_of(zone, 48_283, @limbo_at, 80.0) != [] end, 3_000), "the Intestinal Wall"
+      assert eventually(fn -> {:ok, %{position: {_, py, _}}} = Instance.get_entity(zone, tank); py < cy - 30.0 end, 3_000), "in the stomach"
+      [wall | _] = creatures_of(zone, 48_283, @limbo_at, 80.0)
+      assert eventually(fn -> Instance.get_creature(zone, wall.entity.guid).entity.max_health == 800_000 end, 3_000)
+      {:ok, :killed, _} = damage(zone, wall.entity.guid, tank, 2_000_000)
+      assert eventually(fn -> sstate(zone, LimboInfomatrix, k1).swallowed == [] end, 3_000), "freed"
+      assert eventually(fn -> {:ok, %{position: {_, py, _}}} = Instance.get_entity(zone, other); py > cy - 5.0 end, 3_000)
+
+      assert LimboInfomatrix.dehydration_points(60, 1) == 45
+
+      # the Keepers fall one by one; the last clears the room
+      all = creatures_of(zone, @keeper, @limbo_at, 60.0) |> Enum.map(& &1.entity.guid)
+
+      for g <- all do
+        {:ok, :killed, _} = damage(zone, g, tank, Instance.get_creature(zone, g).entity.health + 1)
+      end
+
+      assert eventually(fn -> status_of(zone, 392) == :succeeded end, 3_000), "objective 392"
+      assert_action(zone, {:log, :info, "[Raid] limbo_infomatrix saved to the lockout"})
+      assert eventually(fn -> status_of(zone, 2589) == :succeeded end, 3_000), "Immortal: Limbo Infomatrix"
+      assert eventually(fn -> creatures_of(zone, 65_631, @limbo_at, 30.0) != [] end, 3_000), "the way out"
+      drain_packets()
+    end
+  end
+
+  describe "Gloomclaw" do
+    test "each shield threshold burrows him for an add wave; the wave dead, he comes up at the next section with the essences repaired; Rupture completed hurts the raid and loses Defy Corruption" do
+      zone = raid_zone()
+      {ax, ay, az} = @gloomclaw_at
+      tank = join(zone, {ax + 4.0, ay, az})
+      boss = unit(zone, @gloomclaw, @gloomclaw_at)
+      assert Instance.get_creature(zone, boss).entity.max_health == round(21_000_014 * 0.45)
+      {:ok, :damaged, _} = damage(zone, boss, tank, 10)
+      assert eventually(fn -> sstate(zone, Gloomclaw, boss).phase == "p1" end, 2_000)
+
+      health_pct(zone, boss, tank, 84)
+      assert eventually(fn -> sstate(zone, Gloomclaw, boss).burrowed end, 2_000), "burrowed at 85 %"
+      assert 44_281 in casts(zone)
+      assert eventually(fn -> length(creatures_of(zone, 44_566, @gloomclaw_at, 40.0)) == 4 end, 3_000), "four Strain Parasites"
+      assert eventually(fn -> Map.get(Instance.get_creature(zone, boss), :script_flags, %{})[:invulnerable] end, 2_000)
+      assert {:error, :invulnerable} = damage(zone, boss, tank, 10)
+
+      for c <- creatures_of(zone, 44_566, @gloomclaw_at, 40.0) ++ creatures_of(zone, 45_620, @gloomclaw_at, 40.0) ++ creatures_of(zone, 44_569, @gloomclaw_at, 40.0) do
+        {:ok, :killed, _} = damage(zone, c.entity.guid, tank, c.entity.health + 1)
+      end
+
+      fire(zone, Gloomclaw, boss, :on_timer, [:wave_check, nil])
+      s = sstate(zone, Gloomclaw, boss)
+      refute s.burrowed
+      assert s.section == 1 and s.essence == 20
+      assert eventually(fn -> sstate(zone, Gloomclaw, boss).phase == "p2" end, 2_000), "back in the phase"
+      assert eventually(fn -> not Map.get(Instance.get_creature(zone, boss), :script_flags, %{})[:invulnerable] end, 2_000)
+      assert {:ok, :damaged, _} = damage(zone, boss, tank, 10)
+
+      # the clock fills while he is up
+      fire(zone, Gloomclaw, boss, :on_timer, [:clock, nil])
+      assert sstate(zone, Gloomclaw, boss).corruption > 2.0
+
+      hp = fn -> Instance.get_entity(zone, tank) |> elem(1) |> Map.get(:health) end
+      before = hp.()
+      fire(zone, Gloomclaw, boss, :on_spell_hit, [44_171, []])
+      assert hp.() < before, "Rupture hurt the raid"
+      assert eventually(fn -> status_of(zone, 2505) == :failed end, 2_000), "Defy Corruption is lost"
+      assert sstate(zone, Gloomclaw, boss).corruption > 20.0
+      fire(zone, Gloomclaw, boss, :on_interrupted, [[44_171]])
+      assert_action(zone, {:set_interrupt_armor, :self, 8})
+      drain_packets()
+    end
+
+    test "the corruption clock at 100 % ends the raid" do
+      zone = raid_zone()
+      {ax, ay, az} = @gloomclaw_at
+      tank = join(zone, {ax + 4.0, ay, az})
+      boss = unit(zone, @gloomclaw, @gloomclaw_at)
+      {:ok, :damaged, _} = damage(zone, boss, tank, 10)
+      assert eventually(fn -> sstate(zone, Gloomclaw, boss).phase == "p1" end, 2_000)
+      for _ <- 1..40, do: fire(zone, Gloomclaw, boss, :on_timer, [:clock, nil])
+      assert eventually(fn -> not alive?(zone, tank) end, 2_000)
+    end
+  end
+
+  describe "Volatility Lattice" do
+    test "Exit Power climbs; Null and Void needs four breakers; a Data Devourer that eats a cube loses Malware Byter; Format C:\\ then Obliterate hurts whoever is not at a wall; 100 is the escape" do
+      zone = raid_zone()
+      {cx, cy, cz} = @lattice_at
+      tank = join(zone, {cx + 10.0, cy, cz})
+      hider = join(zone, {cx + 14.0 * :math.cos(0.5), cy, cz + 14.0 * :math.sin(0.5)}, 7_702)
+      avatus = unit(zone, @wdb, @lattice_at)
+      assert eventually(fn -> sstate(zone, VolatilityLattice, avatus).phase == 1 end, 8_000), "the room engages when a player is near"
+
+      fire(zone, VolatilityLattice, avatus, :on_timer, [:power, nil])
+      assert sstate(zone, VolatilityLattice, avatus).power == 1
+
+      # Null and Void
+      fire(zone, VolatilityLattice, avatus, :on_timer, [:void, nil])
+      assert 69_485 in casts(zone)
+      assert eventually(fn -> length(creatures_of(zone, 48_439, @lattice_at, 40.0)) == 4 end, 3_000), "four Circuit Breakers"
+
+      for b <- creatures_of(zone, 48_439, @lattice_at, 40.0) do
+        {:ok, :killed, _} = damage(zone, b.entity.guid, tank, 10_000_000)
+      end
+
+      assert eventually(fn -> sstate(zone, VolatilityLattice, avatus).power == 5 and not sstate(zone, VolatilityLattice, avatus).voiding end, 3_000), "+4 Exit Power"
+
+      # a Data Devourer eats a cube
+      fire(zone, VolatilityLattice, avatus, :on_timer, [:devourer, nil])
+      assert eventually(fn -> length(creatures_of(zone, 48_771, @lattice_at, 80.0)) == 1 end, 3_000), "a Data Devourer"
+      cube = Enum.at(VolatilityLattice.cubes(@lattice_at), 6)
+      fire(zone, VolatilityLattice, avatus, :on_timer, [{:devoured, {:devourer, 1}, cube}, nil])
+      assert eventually(fn -> status_of(zone, 2522) == :failed end, 3_000), "Malware Byter is lost"
+      assert sstate(zone, VolatilityLattice, avatus).blocks_lost == 1
+
+      # Format C:\, Obliterate: the hider stands at a wall, the tank does not
+      fire(zone, VolatilityLattice, avatus, :on_timer, [:format, nil])
+      assert 47_023 in casts(zone)
+      assert eventually(fn -> length(creatures_of(zone, 48_483, @lattice_at, 40.0)) == 3 end, 3_000), "three Logic Walls"
+      walls = creatures_of(zone, 48_483, @lattice_at, 40.0)
+      %{entity: %{position: wp}} = hd(walls)
+      :ok = Instance.update_entity(zone, tank, &%{&1 | position: @lattice_at})
+      :ok = Instance.update_entity(zone, hider, &%{&1 | position: wp})
+      before_tank = Instance.get_entity(zone, tank) |> elem(1) |> Map.get(:health)
+      before_hider = Instance.get_entity(zone, hider) |> elem(1) |> Map.get(:health)
+      fire(zone, VolatilityLattice, avatus, :on_timer, [:obliterate, nil])
+      assert 46_870 in casts(zone)
+      fire(zone, VolatilityLattice, avatus, :on_timer, [:obliterated, nil])
+      assert eventually(fn -> (Instance.get_entity(zone, tank) |> elem(1) |> Map.get(:health)) < before_tank end, 3_000), "the exposed player is hurt"
+      assert (Instance.get_entity(zone, hider) |> elem(1) |> Map.get(:health)) == before_hider, "the player at a wall is not"
+
+      # the escape: Exit Power 100 removes Avatus (WDB), which saves the encounter and succeeds 394
+      for _ <- 1..95, do: fire(zone, VolatilityLattice, avatus, :on_timer, [:power, nil])
+      assert eventually(fn -> Instance.get_creature(zone, avatus).ai.state == :dead end, 3_000), "Avatus (WDB) is removed"
+      assert eventually(fn -> status_of(zone, 394) == :succeeded end, 3_000), "objective 394"
+      assert eventually(fn -> status_of(zone, 2588) == :succeeded end, 3_000), "Immortal: Volatility Lattice"
+      drain_packets()
+    end
+  end
+
+  defp guardian(zone, key, vortex) do
+    unit(zone, ElementalGuardian.id_of(key), vortex(vortex), 40.0)
+  end
+
+  defp kill_pair(zone, player, vortex) do
+    {fixed, floating} = map_state(zone).roster[vortex]
+
+    for g <- [fixed, floating] do
+      guid = guardian(zone, g, vortex)
+      assert guid, "#{g} in #{vortex}"
+      {:ok, :killed, _} = damage(zone, guid, player, Instance.get_creature(zone, guid).entity.health + 1)
+    end
+  end
+
+  describe "the Elemental Guardians" do
+    test "a pulled guardian finds its partner (the kit of that pairing starts), pulls it in, and takes 90 % less damage while they stand close" do
+      zone = raid_zone()
+      {x, y, z} = vortex(:alpha)
+      player = join(zone, {x, y, z + 12.0})
+      {fixed, floating} = map_state(zone).roster.alpha
+      assert fixed == :earth
+      megalith = guardian(zone, :earth, :alpha)
+      partner = guardian(zone, floating, :alpha)
+      assert Instance.get_creature(zone, megalith).entity.max_health == round(est_health(30_499) * 0.45)
+
+      {:ok, :damaged, _} = damage(zone, megalith, player, 10)
+      assert eventually(fn -> sstate(zone, ElementalGuardian, megalith).partner == floating end, 2_000), "paired with #{floating}"
+      assert eventually(fn -> sstate(zone, ElementalGuardian, megalith).phase == "with_#{floating}" end, 2_000)
+      assert_action(zone, {:fixate, :self, ^player, _})
+
+      # 18 m apart: close. 5,000,000 damage is mostly healed back (90 %).
+      before = Instance.get_creature(zone, megalith).entity.health
+      {:ok, :damaged, _} = damage(zone, megalith, player, 5_000_000)
+      assert eventually(fn -> before - Instance.get_creature(zone, megalith).entity.health < 1_000_000 end, 3_000), "90 % less damage while close"
+
+      # far apart: the full damage
+      :ok = Instance.update_creature(zone, partner, &put_in(&1.entity.position, {x + 500.0, y, z}))
+      before = Instance.get_creature(zone, megalith).entity.health
+      {:ok, :damaged, _} = damage(zone, megalith, player, 5_000_000)
+      Process.sleep(200)
+      assert before - Instance.get_creature(zone, megalith).entity.health >= 4_900_000
+      drain_packets()
+    end
+
+    test "the Avatus-incoming enrage: the lead yells, 34 s later the pair's Obliteration ends the raid" do
+      zone = raid_zone()
+      {x, y, z} = vortex(:alpha)
+      player = join(zone, {x, y, z + 12.0})
+      megalith = guardian(zone, :earth, :alpha)
+      {:ok, :damaged, _} = damage(zone, megalith, player, 10)
+      assert eventually(fn -> sstate(zone, ElementalGuardian, megalith).partner != nil end, 2_000)
+      fire(zone, ElementalGuardian, megalith, :on_timer, [:avatus_incoming, nil])
+      assert_action(zone, {:yell, :self, "Time to die, sapients!"})
+      assert sstate(zone, ElementalGuardian, megalith).incoming
+      fire(zone, ElementalGuardian, megalith, :on_timer, [:obliteration, nil])
+      assert 78_363 in casts(zone)
+      assert eventually(fn -> not alive?(zone, player) end, 2_000)
+    end
+
+    test "Life pairs share a health pool" do
+      zone = raid_zone()
+      {x, y, z} = vortex(:delta)
+      player = join(zone, {x, y, z + 12.0})
+      {:life, floating} = map_state(zone).roster.delta
+      life = guardian(zone, :life, :delta)
+      partner = guardian(zone, floating, :delta)
+      {:ok, :damaged, _} = damage(zone, life, player, 10)
+      assert eventually(fn -> sstate(zone, ElementalGuardian, life).partner == floating end, 2_000)
+      :ok = Instance.update_creature(zone, partner, &put_in(&1.entity.position, {x + 70.0, y, z}))
+      {:ok, :damaged, _} = damage(zone, life, player, 3_000_000)
+      assert eventually(fn -> abs(pct_of(zone, partner) - pct_of(zone, life)) < 1.0 end, 3_000), "one health pool"
+      assert pct_of(zone, partner) < 90.0
+    end
+
+    test "a pair is down when both guardians are dead: its objective, datacore and challenge; the third opens Avatus" do
+      Bezgelor.Events.TestHelpers.subscribe([:encounter_mechanic])
+      zone = raid_zone()
+      player = join(zone, vortex(:alpha) |> then(fn {x, y, z} -> {x, y, z + 12.0} end))
+      av = unit(zone, @avatus, @avatus_at)
+      assert eventually(fn -> Map.get(Instance.get_creature(zone, av), :script_flags, %{})[:invulnerable] end, 3_000), "Avatus sealed"
+
+      kill_pair(zone, player, :alpha)
+      assert eventually(fn -> status_of(zone, 395) == :succeeded end, 3_000), "395"
+      assert eventually(fn -> status_of(zone, 386) == :succeeded end, 3_000), "the first datacore"
+      assert_action(zone, {:log, :info, "[Raid] pair_alpha saved to the lockout"})
+      {f, g} = map_state(zone).roster.alpha
+      assert eventually(fn -> status_of(zone, 2584) == :succeeded end, 3_000), "Immortal: Megalith (#{f})"
+      assert eventually(fn -> status_of(zone, %{{:earth, :air} => 2506, {:earth, :fire} => 2507, {:earth, :logic} => 2508}[{f, g}]) == :succeeded end, 3_000), "the pair's challenge"
+      refute status_of(zone, 398) == :succeeded
+
+      kill_pair(zone, player, :beta)
+      kill_pair(zone, player, :delta)
+      assert eventually(fn -> status_of(zone, 397) == :succeeded end, 3_000)
+      assert eventually(fn -> status_of(zone, 398) == :succeeded end, 3_000), "the datacores are placed"
+      assert eventually(fn -> not Map.get(Instance.get_creature(zone, av), :script_flags, %{})[:invulnerable] end, 3_000), "Avatus opens"
+      assert map_state(zone).seal_open
+      drain_packets()
+    end
+  end
+
+  describe "Avatus" do
+    test "grids and Holo Hands or Cannons by main phase; the portals at 75 % (two color rooms) and 50 %; the Final Showdown at 25 %; the kill completes the raid and opens the exit" do
+      Bezgelor.Events.TestHelpers.subscribe([:instance_completed])
+      zone = raid_zone()
+      {ax, ay, az} = @avatus_at
+      tank = join(zone, {ax + 4.0, ay, az})
+      for v <- [:alpha, :beta, :delta], do: kill_pair(zone, tank, v)
+      av = unit(zone, @avatus, @avatus_at)
+      assert eventually(fn -> not Map.get(Instance.get_creature(zone, av), :script_flags, %{})[:invulnerable] end, 3_000), "Avatus opens"
+      assert Instance.get_creature(zone, av).entity.max_health == round(72_000_016 * 0.45)
+
+      {:ok, :damaged, _} = damage(zone, av, tank, 10)
+      assert eventually(fn -> sstate(zone, Avatus, av).phase == 1 end, 2_000)
+      fire(zone, Avatus, av, :on_timer, [:grid, nil])
+      assert 45_321 in casts(zone), "Gun Grid"
+      fire(zone, Avatus, av, :on_timer, [:holo, nil])
+      assert eventually(fn -> length(creatures_of(zone, 48_977, @avatus_at, 60.0)) == 2 end, 3_000), "two Holo Hands"
+
+      # 75 %: the portals, two color rooms; Avatus can't be hurt
+      health_pct(zone, av, tank, 74)
+      assert eventually(fn -> sstate(zone, Avatus, av).portals == 1 end, 2_000)
+      assert eventually(fn -> unit(zone, 46_267, @avatus_at, 60.0) && unit(zone, 32_272, @avatus_at, 60.0) end, 3_000), "yellow and green"
+      assert {:error, :invulnerable} = damage(zone, av, tank, 10)
+
+      yellow = unit(zone, 46_267, @avatus_at, 60.0)
+      green = unit(zone, 32_272, @avatus_at, 60.0)
+      {:ok, :killed, _} = damage(zone, yellow, tank, Instance.get_creature(zone, yellow).entity.health + 1)
+      assert eventually(fn -> status_of(zone, 2513) == :succeeded end, 3_000), "Treading Carefully"
+      refute sstate(zone, Avatus, av).room_bosses == []
+      {:ok, :killed, _} = damage(zone, green, tank, Instance.get_creature(zone, green).entity.health + 1)
+      assert eventually(fn -> sstate(zone, Avatus, av).room_bosses == [] end, 3_000)
+      assert eventually(fn -> sstate(zone, Avatus, av).phase == 2 end, 3_000), "phase 2"
+      assert eventually(fn -> status_of(zone, 2516) == :succeeded end, 3_000)
+      assert {:ok, :damaged, _} = damage(zone, av, tank, 10)
+      fire(zone, Avatus, av, :on_timer, [:grid, nil])
+      assert 46_047 in casts(zone), "Laser Grid"
+      fire(zone, Avatus, av, :on_timer, [:holo, nil])
+      assert eventually(fn -> length(creatures_of(zone, 47_771, @avatus_at, 60.0)) == 3 end, 3_000), "three Lateral Shot Cannons"
+
+      # 50 %: red and blue; Tactical Strike lost by the clock
+      health_pct(zone, av, tank, 49)
+      assert eventually(fn -> sstate(zone, Avatus, av).portals == 2 end, 2_000)
+      assert eventually(fn -> unit(zone, 46_268, @avatus_at, 60.0) && unit(zone, 46_266, @avatus_at, 60.0) end, 3_000), "red and blue"
+      fire(zone, Avatus, av, :on_timer, [:tactical_strike, nil])
+      assert eventually(fn -> status_of(zone, 2515) == :failed end, 3_000), "Tactical Strike lost"
+
+      for id <- [46_268, 46_266] do
+        g = unit(zone, id, @avatus_at, 60.0)
+        {:ok, :killed, _} = damage(zone, g, tank, Instance.get_creature(zone, g).entity.health + 1)
+      end
+
+      assert eventually(fn -> sstate(zone, Avatus, av).phase == 3 end, 3_000), "phase 3"
+      assert eventually(fn -> status_of(zone, 2514) == :succeeded end, 3_000)
+      fire(zone, Avatus, av, :on_timer, [:grid, nil])
+      assert 46_066 in casts(zone), "Threat Deterrent Grid"
+
+      # 25 %: the Final Showdown
+      health_pct(zone, av, tank, 24)
+      assert eventually(fn -> sstate(zone, Avatus, av).showdown end, 2_000)
+      assert eventually(fn -> creatures_of(zone, 32_378, @avatus_at, 60.0) != [] end, 3_000), "the Caretaker"
+      fire(zone, Avatus, av, :on_timer, [:clash, nil])
+      assert 45_779 in casts(zone), "Clashing Forces"
+      assert eventually(fn -> length(creatures_of(zone, 47_771, @avatus_at, 60.0)) >= 2 end, 3_000), "cannons come with it"
+
+      {:ok, :killed, _} = damage(zone, av, tank, Instance.get_creature(zone, av).entity.health + 1)
+      assert eventually(fn -> public_events(zone)[157].status == :success end, 5_000), "the event completes"
+      assert eventually(fn -> status_of(zone, 399) == :succeeded end, 3_000)
+      assert eventually(fn -> status_of(zone, 2583) == :succeeded end, 3_000), "Immortal: Avatus"
+      assert eventually(fn -> status_of(zone, 2512) == :succeeded end, 3_000), "The Final Showdown"
+      assert eventually(fn -> creatures_of(zone, 65_316, {618.0, -196.0, -156.0}, 5.0) != [] end, 3_000), "the exit portal"
+      assert_receive {:event, :instance_completed, %{world_id: @world, outcome: "success"}}, 5_000
+      drain_packets()
+    end
+  end
+
+  defp vortex(:alpha), do: {-14_307.55, -551.83, 17_876.13}
+  defp vortex(:beta), do: {-4052.0, -578.0, 17_879.0}
+  defp vortex(:delta), do: {9742.0, -526.0, 17_874.0}
+
+  defp est_health(creature_id) do
+    doc()["encounters"] |> Enum.flat_map(&(&1["creatures"] || [])) |> Enum.find_value(&if(&1["creature_id"] == creature_id, do: &1["est_max_health"]))
+  end
+end

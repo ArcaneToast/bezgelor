@@ -1000,6 +1000,212 @@
       ],
       "provenance": "guess",
       "basis": "designed. Objectives, texts, counts and failure times are the client tables (derived); every medalPointValue in the table is 0, so the points are ours (guess): a room 1000 points (a boss room 1500), an optional objective 500, a challenge 250 (https://web.archive.org/web/20150316193131/https://forums.wildstar-online.com/forums/index.php?/topic/121661-game-update-03-feb-2015-the-protogames-initiative/: \"optional objectives earn bonus points and challenges point multipliers\"; the multiplier is written as a flat bonus because no source gives it). Thresholds (guess): bronze 6500 (the six rooms, one may fail), silver 10000, gold 14000. Which rooms are played is drawn per run (routes.rooms of the instance data)."
+    },
+    {
+      "id": 157,
+      "name": "Reconstructive Memory Dive (Datascape, world 1333)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "sequence": [
+        [
+          385
+        ],
+        [
+          395,
+          396,
+          397
+        ],
+        [
+          398
+        ],
+        [
+          399
+        ]
+      ],
+      "bonus": [
+        386,
+        2048,
+        2049,
+        387,
+        388,
+        389,
+        390,
+        392,
+        393,
+        394,
+        648,
+        649,
+        650,
+        1876,
+        1877,
+        1878,
+        1879,
+        1880,
+        1881,
+        1882,
+        1888,
+        1889,
+        1890,
+        2503,
+        2504,
+        2505,
+        2506,
+        2507,
+        2508,
+        2509,
+        2510,
+        2511,
+        2512,
+        2513,
+        2514,
+        2515,
+        2516,
+        2517,
+        2518,
+        2519,
+        2520,
+        2521,
+        2522,
+        2523,
+        2524,
+        2525,
+        2526,
+        2579,
+        2580,
+        2581,
+        2583,
+        2584,
+        2585,
+        2586,
+        2587,
+        2588,
+        2589,
+        2651,
+        2652
+      ],
+      "counts": {
+        "395": 1,
+        "396": 1,
+        "397": 1,
+        "392": 1,
+        "394": 1,
+        "648": 1,
+        "649": 1,
+        "650": 1,
+        "2503": 1,
+        "2505": 1,
+        "2506": 1,
+        "2507": 1,
+        "2508": 1,
+        "2509": 1,
+        "2510": 1,
+        "2511": 1,
+        "2512": 1,
+        "2513": 1,
+        "2514": 1,
+        "2515": 1,
+        "2518": 1,
+        "2519": 1,
+        "2520": 1,
+        "2523": 1,
+        "2524": 1,
+        "2525": 1,
+        "2521": 9,
+        "2517": 3,
+        "2516": 18,
+        "2526": 3
+      },
+      "credit": {
+        "385": {
+          "kill": [
+            30495
+          ]
+        },
+        "390": {
+          "kill": [
+            30497
+          ]
+        },
+        "393": {
+          "kill": [
+            30498
+          ]
+        },
+        "399": {
+          "kill": [
+            30505
+          ]
+        },
+        "387": {
+          "kill": [
+            31885
+          ]
+        },
+        "1876": {
+          "kill": [
+            48168
+          ]
+        },
+        "1877": {
+          "kill": [
+            48171
+          ]
+        },
+        "388": {
+          "kill": [
+            31677
+          ]
+        },
+        "1882": {
+          "kill": [
+            31674
+          ]
+        },
+        "389": {
+          "kill": [
+            48295
+          ]
+        },
+        "1878": {
+          "kill": [
+            48916
+          ]
+        },
+        "1879": {
+          "kill": [
+            48917
+          ]
+        },
+        "1880": {
+          "kill": [
+            48177
+          ]
+        },
+        "1888": {
+          "kill": [
+            49985
+          ]
+        },
+        "1889": {
+          "kill": [
+            48065
+          ]
+        },
+        "1890": {
+          "kill": [
+            48374
+          ]
+        },
+        "1881": {
+          "kill": [
+            56200
+          ]
+        }
+      },
+      "provenance": "guess",
+      "basis": "designed. Objectives, texts, counts and anchors are the client tables (derived, PublicEvent 157 / PublicEventObjective 377-4663). The order follows the guides (reference, https://wildstar.fandom.com/wiki/Datascape): the System Daemons guard the way into the Oculus (385), then the three elemental pairs (395-397: Megalith, Hydroflux and Visceralus with their weekly partners), then Avatus (399); the three branch bosses, the wings' minibosses, the Oculus probes and the challenges are bonus objectives (any order). Challenges are held by the map script (Datascape) and advanced when their boss dies unless failed. The meters (Firewall Power 1465, Weather Cycle 1619, Corruption Shield 1557, Exit Power 1817, Dehydration 2609 and the essences) are set by the bosses' scripts. No medal: raids had none."
     }
   ]
 }

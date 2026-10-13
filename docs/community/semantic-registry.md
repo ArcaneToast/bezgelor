@@ -13,7 +13,7 @@ Statuses: **established** (the client's code or several independent sources agre
 | Quest objective types | 40 | 8 | 18 | 10 | 4 | 7717 of 10031 (77%) | 1 |
 | Prerequisites | 273 | 15 | 9 | 197 | 52 | 25361 of 49184 (52%) | 0 |
 | Spell effects | 151 | 15 | 29 | 16 | 91 | 106928 of 131010 (82%) | 2 |
-| Public event objectives | 33 | 11 | 16 | 6 | 0 | 1208 of 3703 (33%) | 114 |
+| Public event objectives | 33 | 11 | 16 | 6 | 0 | 1208 of 3703 (33%) | 156 |
 | Creature default properties (max health) | 2 | 2 | 0 | 0 | 0 | 8616 of 8734 (99%) | 0 |
 
 ## Quest objective types
@@ -725,7 +725,7 @@ Coverage (data rows our implementation handles generically, from the generalisat
 
 * all rows: **1208 of 3703** (33%);
 * rows of established or probable values: **1158 of 3581** (32%);
-* special cases: **114** registered; the lint finds 114 per-id code paths in the implementation (0 unlisted).
+* special cases: **156** registered; the lint finds 156 per-id code paths in the implementation (0 unlisted).
 
 Handled means our code has a generic route that could complete the row; whether that route is right is what the status says (a hypothesis can be handled by a reading the evidence contradicts).
 
@@ -734,9 +734,9 @@ Coverage by kind of event (an event belongs to the first definition file that na
 | events | event rows | objectives | handled generically | scripted | no event row | not handled |
 |---|---:|---:|---:|---:|---:|---:|
 | battleground_arena | 7 | 26 | 3 | 18 | 0 | 5 |
-| dungeon | 8 | 346 | 130 | 87 | 0 | 129 |
+| dungeon | 9 | 446 | 150 | 139 | 0 | 157 |
 | expedition | 2 | 51 | 31 | 1 | 0 | 19 |
-| no_definition | 546 | 3147 | 1008 | 0 | 0 | 2139 |
+| no_definition | 545 | 3047 | 988 | 0 | 0 | 2059 |
 | no_event_row | 16 | 93 | 0 | 0 | 93 | 0 |
 | open_world | 10 | 40 | 36 | 0 | 0 | 4 |
 
@@ -746,12 +746,12 @@ Coverage by kind of event (an event belongs to the first definition file that na
 | 1 | KillEventUnit | probable | 26 | 4% | 0 | `BezgelorWorld.PublicEvent.unit_killed/6`, `BezgelorWorld.PublicEvent.add_unit/4` |
 | 2 | CollectItem | hypothesis | 6 | 0% | 0 | `BezgelorWorld.PublicEvent.credit/4` |
 | 3 | ActivateTargetGroup | established | 253 | 93% | 0 | `BezgelorWorld.PublicEvent.credit/4`, `BezgelorWorld.Zone.PublicEvents.creature_used/5` |
-| 4 | ActivateTargetGroupChecklist | established | 102 | 88% | 0 | `BezgelorWorld.PublicEvent.credit/4`, `BezgelorWorld.ClientObjectiveDisplay` |
-| 5 | Script | established | 1068 | 0% | 79 | `BezgelorWorld.PublicEvent.advance/5`, `BezgelorWorld.Zone.PublicEvents.script_op/5` +1 |
+| 4 | ActivateTargetGroupChecklist | established | 102 | 88% | 3 | `BezgelorWorld.PublicEvent.credit/4`, `BezgelorWorld.ClientObjectiveDisplay` |
+| 5 | Script | established | 1068 | 0% | 111 | `BezgelorWorld.PublicEvent.advance/5`, `BezgelorWorld.Zone.PublicEvents.script_op/5` +1 |
 | 6 | ParticipantsInTriggerVolume | established | 245 | 67% | 0 | `BezgelorWorld.PublicEvent.tick/3`, `BezgelorWorld.Zone.PublicEvents.presence/2` |
 | 7 | InteractDepot | established | 45 | 93% | 0 | `BezgelorWorld.PublicEvent.credit/4`, `BezgelorWorld.Zone.PublicEvents.creature_used/5` |
 | 8 | KillEventObjectiveUnit | probable | 268 | 2% | 0 | `BezgelorWorld.PublicEvent.unit_killed/6`, `BezgelorWorld.PublicEvent.add_unit/4` +1 |
-| 9 | ScriptWithoutCount | probable | 132 | 0% | 4 | `BezgelorWorld.PublicEvent.advance/5` |
+| 9 | ScriptWithoutCount | probable | 132 | 0% | 9 | `BezgelorWorld.PublicEvent.advance/5` |
 | 10 | KillOtherTeam | hypothesis | 2 | 0% | 0 |  |
 | 11 | ControlPointDefend | hypothesis | 9 | 0% | 0 |  |
 | 12 | DefendObjectiveUnit | probable | 68 | 0% | 0 | `BezgelorWorld.PublicEvent.defend_lost/4`, `BezgelorWorld.PublicEvent.add_unit/4` |
@@ -763,7 +763,7 @@ Coverage by kind of event (an event belongs to the first definition file that na
 | 18 | TalkToChecklist | established | 11 | 91% | 0 | `BezgelorWorld.PublicEvent.credit/4`, `BezgelorWorld.ClientObjectiveDisplay` |
 | 19 | Turnstile | established | 67 | 0% | 1 | `BezgelorWorld.ClientObjectiveDisplay` |
 | 20 | Exterminate | probable | 350 | 6% | 0 | `BezgelorWorld.PublicEvent.unit_killed/6`, `BezgelorWorld.PublicEvent.add_unit/4` +1 |
-| 21 | ResourcePool | probable | 73 | 0% | 4 |  |
+| 21 | ResourcePool | probable | 73 | 0% | 16 |  |
 | 22 | VirtualCollect | probable | 34 | 0% | 0 |  |
 | 23 | ContestedArea | probable | 1 | 0% | 0 |  |
 | 24 | State | probable | 1 | 0% | 0 |  |
@@ -846,16 +846,16 @@ Every type's used columns have an entry in the registry (with the data's statist
 | 0 | KillTargetGroup | 25 of 269 | 0 | 519, 521, 523, 525, 526, 527, 532, 533 |
 | 1 | KillEventUnit | 23 of 26 | 0 | 748, 789, 965, 984, 1053, 1054, 1055, 1056 |
 | 3 | ActivateTargetGroup | 15 of 253 | 0 | 407, 528, 529, 530, 531, 536, 537, 538 |
-| 4 | ActivateTargetGroupChecklist | 6 of 102 | 0 | 403, 404, 2504, 2522, 2523, 3079 |
-| 5 | Script | 968 of 1068 | 0 | 35, 36, 41, 42, 43, 44, 54, 60 |
+| 4 | ActivateTargetGroupChecklist | 3 of 102 | 0 | 403, 404, 3079 |
+| 5 | Script | 936 of 1068 | 0 | 35, 36, 41, 42, 43, 44, 54, 60 |
 | 6 | ParticipantsInTriggerVolume | 80 of 245 | 0 | 267, 790, 1273, 1438, 1456, 1489, 1585, 1615 |
 | 8 | KillEventObjectiveUnit | 257 of 268 | 0 | 13, 37, 53, 179, 185, 194, 202, 218 |
-| 9 | ScriptWithoutCount | 126 of 132 | 0 | 275, 309, 392, 395, 396, 397, 489, 814 |
+| 9 | ScriptWithoutCount | 121 of 132 | 0 | 275, 309, 489, 814, 878, 879, 883, 884 |
 | 12 | DefendObjectiveUnit | 62 of 68 | 0 | 236, 238, 239, 243, 252, 752, 753, 808 |
 | 13 | TimedWin | 3 of 213 | 0 | 2057, 4570, 5161 |
 | 19 | Turnstile | 65 of 67 | 0 | 269, 517, 520, 522, 524, 579, 581, 590 |
 | 20 | Exterminate | 328 of 350 | 0 | 50, 52, 63, 64, 65, 67, 68, 75 |
-| 21 | ResourcePool | 67 of 73 | 0 | 311, 408, 762, 763, 797, 798, 1027, 1465 |
+| 21 | ResourcePool | 55 of 73 | 0 | 311, 408, 762, 763, 797, 798, 1027, 1492 |
 | 22 | VirtualCollect | 32 of 34 | 0 | 656, 952, 953, 1265, 1584, 1645, 1741, 1748 |
 | 23 | ContestedArea | 1 of 1 | 0 | 760 |
 | 25 | ScriptWithoutMax | 124 of 136 | 0 | 877, 972, 1123, 1126, 1152, 1153, 1154, 1155 |
@@ -871,6 +871,48 @@ Every type's used columns have an entry in the registry (with the data's statist
 
 | where | kind | ids | issue |
 |---|---|---|---|
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:93` | event objective id in a content script `@vortex_objective %{alpha: 395, beta: 396, delta: 397}` | 395, 396, 397 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:94` | event objective id in a content script `@datacore %{alpha: 386, beta: 2048, delta: 2049}` | 386, 2048, 2049 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:95` | event objective id in a content script `@memory_core 398` | 398 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:96` | event objective id in a content script `@immortal_guardian %{earth: 2584, water: 2585, fire: 2586, logic: 2587, air: 2651, life: 2652}` | 2584, 2585, 2586, 2587, 2651, 2652 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:99` | event objective id in a content script `{:earth, :air} => 2506,` | 2506 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:100` | event objective id in a content script `{:earth, :fire} => 2507,` | 2507 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:101` | event objective id in a content script `{:earth, :logic} => 2508,` | 2508 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:102` | event objective id in a content script `{:water, :air} => 2509,` | 2509 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:103` | event objective id in a content script `{:water, :fire} => 2510,` | 2510 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:104` | event objective id in a content script `{:water, :logic} => 2511,` | 2511 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:105` | event objective id in a content script `{:life, :air} => 2523,` | 2523 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:106` | event objective id in a content script `{:life, :fire} => 2524,` | 2524 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:107` | event objective id in a content script `{:life, :logic} => 2525` | 2525 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:112` | event objective id in a content script `"" => {385, [2503], 2579},` | 385, 2503, 2579 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:113` | event objective id in a content script `"" => {390, [2504], 2580},` | 390, 2504, 2580 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:114` | event objective id in a content script `"" => {393, [2505], 2581},` | 393, 2505, 2581 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:115` | event objective id in a content script `"" => {394, [2522], 2588},` | 394, 2522, 2588 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:116` | event objective id in a content script `"" => {392, [], 2589},` | 392, 2589 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:117` | event objective id in a content script `"" => {399, [2512], 2583}` | 399, 2512, 2583 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:119` | event objective id in a content script `@probe_anchors [{{618.86, -204.5, -508.14}, 648}, {{952.0, -205.0, -174.0}, 649}, {{619.0, -205.0, 159.0}, 650}]` | 648, 649, 650 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:123` | event objective id in a content script `@havok_objective 2521` | 2521 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:125` | event objective id in a content script `@cool_running 2518` | 2518 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:127` | event objective id in a content script `@defy_perspective 2526` | 2526 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:129` | event objective id in a content script `@firewalker 2519` | 2519 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:183` | event objective id in a content script `(if daemons?, do: [{:public_event, :advance, @event, 385, 1}] ++ oculus_gear(), else: []) ++` | 385 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape.ex:483` | event objective id in a content script `spell4_id == @ragnarok -> fail(ctx, 2507, "")` | 2507 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape/avatus.ex:43` | event objective id in a content script `@rooms_75 [{:yellow, 46_267, 2513}, {:green, 32_272, 2516}]` | 2513, 2516 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape/avatus.ex:44` | event objective id in a content script `@rooms_50 [{:red, 46_268, 2515}, {:blue, 46_266, 2514}]` | 2515, 2514 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape/avatus.ex:47` | event objective id in a content script `@room_amount %{2516 => 18}` | 2516 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape/avatus.ex:48` | event objective id in a content script `@tactical_strike 2515` | 2515 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape/gloomclaw.ex:39` | event objective id in a content script `@shield_objective 1557` | 1557 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape/gloomclaw.ex:40` | event objective id in a content script `@clock_objective 1572` | 1572 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape/gloomclaw.ex:41` | event objective id in a content script `@essence_objectives [1570, 1571, 1582, 1583]` | 1570, 1571, 1582, 1583 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape/gloomclaw.ex:175` | event objective id in a content script `{:signal, :map, :challenge_failed, %{objective: 2505, why: ""}},` | 2505 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape/gloomclaw.ex:222` | event objective id in a content script `{raid ++ [{:signal, :map, :challenge_failed, %{objective: 2505, why: ""}}], %{s \| corruption: clock, ruptures: s.ruptures + 1}}` | 2505 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape/limbo_infomatrix.ex:50` | event objective id in a content script `@dehydration_objective 2609` | 2609 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape/maelstrom_authority.ex:37` | event objective id in a content script `@meter_objective 1619` | 1619 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape/maelstrom_authority.ex:217` | event objective id in a content script `{:signal, :map, :challenge_failed, %{objective: 2504, why: ""}},` | 2504 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape/system_daemons.ex:64` | event objective id in a content script `@firewall_objective 1465` | 1465 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape/system_daemons.ex:569` | event objective id in a content script `do: [{:signal, :map, :challenge_failed, %{objective: 2503, why: "" <> why}}],` | 2503 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape/volatility_lattice.ex:37` | event objective id in a content script `@power_objective 1817` | 1817 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/datascape/volatility_lattice.ex:189` | event objective id in a content script `{[{:despawn, {:spawned, tag}}, {:signal, :map, :challenge_failed, %{objective: 2522, why: ""}}] ++ fallen,` | 2522 | #242 |
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/evil_from_the_ether.ex:23` | event objective id in a content script `@dont_get_hit 4942` | 4942 | #242 |
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/genetic_archives.ex:58` | event objective id in a content script `@seal %{56_174 => 2388, 56_106 => 2389, 54_935 => 2390, 55_066 => 2391}` | 2388, 2389, 2390, 2391 | #242 |
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/genetic_archives.ex:62` | event objective id in a content script `"" => {410, [2702], 2572},` | 410, 2702, 2572 | #242 |

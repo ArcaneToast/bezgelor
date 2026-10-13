@@ -75,6 +75,16 @@ LEVELS = [
     dict(slug='evil-from-the-ether', title='Evil from the Ether (expedition, level 20 to 26)', group='Expeditions',
          doc='docs/research/2026-10-11-matching.md', phrase='Boss encounters', level='1-2', sim=None,
          client_test=167, issues=[(146, 'kits are guesses')]),
+    dict(slug='datascape', title='Datascape (raid, level 50, 20 players)', group='Raids',
+         doc='docs/research/2026-10-13-datascape.md', phrase='Level 2', level=2, sim=None,
+         level_override={'pair_alpha': '1+', 'pair_beta': '1+', 'pair_delta': '1+',
+                         'optimized_memory_probes': 1, 'bio_enhanced_broodmother': 1, 'fully_optimized_canimid': 1,
+                         'logic_guided_rockslide': 1, 'frost_boulder_avalanche': 1, 'frostbringer_warlock': 1,
+                         'warmonger_agratha': 1, 'warmonger_chuna': 1, 'warmonger_talarii': 1,
+                         'grand_warmonger_targresh': 1, 'abstract_augmentation_algorithm': 1,
+                         'hyper_accelerated_skeledroid': 1, 'augmented_herald_of_avatus': 1},
+         client_test=261, issues=[(256, 'pairs'), (257, 'minibosses and trash'), (258, 'geometry and menu'),
+                                  (259, 'unbuilt mechanics'), (260, 'Level 3')]),
     dict(slug='outpost-m-13', title='Outpost M-13 (expedition, level 12 and up)', group='Expeditions',
          doc='docs/research/2026-10-11-matching.md', phrase='Boss encounters', level='1-2', sim=None,
          client_test=167, issues=[(146, 'kits are guesses')]),
@@ -341,7 +351,7 @@ def render_section():
     w('* **Retail reference (label)**: what the report compares against. Always **guess**: see '
       '"How we compare with retail".')
     w('')
-    for group in ('Dungeons', 'Expeditions'):
+    for group in ('Dungeons', 'Expeditions', 'Raids'):
         w('## %s' % group)
         w('')
         for e in LEVELS:
