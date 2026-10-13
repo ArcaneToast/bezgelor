@@ -9,7 +9,7 @@ defmodule BezgelorWorld.EncounterSim.StormtalonsLairSimTest do
   On demand (real time, about 15 minutes per run of the five encounters):
 
       cd apps/bezgelor_world
-      SIM_RUNS=3 SIM_REPORT=../../docs/community/test-reports/stormtalons-lair-sim-2026-10-12 \\
+      SIM_RUNS=3 SIM_REPORT=../../docs/community/test-reports/stormtalons-lair-sim-2026-10-13 \\
         LIMIT_HEAVY=1 ../../scripts/limited.sh mix test test/encounter_sim/stormtalons_lair_sim_test.exs --include encounter_sim
 
   `SIM_REPORT` is a path without extension: `.json` and `.md` are written.
@@ -30,11 +30,11 @@ defmodule BezgelorWorld.EncounterSim.StormtalonsLairSimTest do
 
   # Retail reference times (normal, level 20): see docs/dungeons/stormtalons-lair.md "Timings".
   @reference %{
-    "blade_wind" => "2-3 min (normal-mode videos, guess from their length)",
-    "aethros" => "2.5-3.5 min, two Tempests",
-    "stormtalon" => "3-4 min, two Static Waves",
-    "breeze_binder" => "about 1.5 min",
-    "drift_catcher" => "about 1.5 min"
+    "blade_wind" => "2-3 min (guess: estimate from normal-mode video lengths and descriptions)",
+    "aethros" => "2.5-3.5 min, two Tempests (guess: estimate from normal-mode video lengths and descriptions)",
+    "stormtalon" => "3-4 min, two Static Waves (guess: estimate from normal-mode video lengths and descriptions)",
+    "breeze_binder" => "about 1.5 min (guess: estimate from normal-mode video lengths and descriptions)",
+    "drift_catcher" => "about 1.5 min (guess: estimate from normal-mode video lengths and descriptions)"
   }
 
   setup do

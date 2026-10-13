@@ -651,7 +651,7 @@ Built from this doc (`docs/research/2026-10-12-stormtalons-lair.md`):
 `Scripts.StormtalonsLair` (map 382) and the encounter modules
 `StormtalonsLair.BladeWind / Aethros / Stormtalon` with the `script` blocks in
 `stormtalons-lair.json`; tuned with the encounter simulator
-(`docs/community/test-reports/stormtalons-lair-sim-2026-10-12.md`).
+(`docs/community/test-reports/stormtalons-lair-sim-2026-10-13.md`; the first run is `-2026-10-12.md`). The 2026-10-13 rerun after the Kraggar level fix for adds moved nothing (GitHub #169); the health values were retuned for the bots' unlimited resources (GitHub #171).
 
 | Encounter | Level | Built | Not built (issues) |
 |---|---|---|---|
@@ -674,13 +674,13 @@ Built from this doc (`docs/research/2026-10-12-stormtalons-lair.md`):
 | Stormtalon Static Wave / Eye thresholds | 87%, 61% / 50% | reference ([DU] veteran) used for normal: guess |
 | Static Wave interrupt armor | 2 normal, 4 veteran (client 3 / 5 read as interrupts needed) | reference |
 | Lightning Strike / Static Charge / Lightning Rod cadence | 10 s / 12 s / 22 s | guess |
-| Boss health (normal) | 117,600 / 137,300 / 170,500; minibosses 128,375 | reference |
-| Boss damage scale (normal) | 0.08 | designed (simulator) |
-| Channeler health (normal) | 30,000 | designed (simulator) |
+| Boss health (normal) | Blade-Wind 117,600 (reference); Aethros 220,000, Stormtalon 650,000, minibosses 260,000 (reference 137,300 / 170,500 / 128,375) | reference / designed (simulator, unlimited-resource bots) |
+| Boss damage scale (normal) | 0.08; Aethros 0.05 | designed (simulator) |
+| Channeler health (normal) | 24,000 | designed (simulator) |
 | Medal thresholds | bronze 1500, silver 6000, gold 7600 points | guess |
 
 **Timings**: no guide gives ability cooldowns; normal-mode videos (Sources)
-show kills of about 1.5-4 minutes per boss and a 25-35 minute run (the
+suggest kills of about 1.5-4 minutes per boss (a guess, estimated from video lengths and descriptions; nobody timed them) and a 25-35 minute run (the
 portal's expected completion is 35 minutes, derived). The simulator's times are
 in its report; a check against the videos in the client is open.
 

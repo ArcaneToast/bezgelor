@@ -5524,7 +5524,7 @@
       }
      ]
     },
-    "tuning_basis": "Damage scale 0.08 on normal (designed, the encounter simulator 2026-10-12: at 1.0 the client's CreatureLevel x Group Prime damage killed a level-20 group in quest gear within 20-90 s whatever it did; at 0.08 the simulated group clears with few deaths). Health is the reference value; the Channelers' is 30,000 (designed, StormtalonsLair.Channeler). Veteran is not tuned. Report: docs/community/test-reports/stormtalons-lair-sim-2026-10-12.md",
+    "tuning_basis": "Damage scale 0.08 on normal (designed, encounter simulator 2026-10-13: the Kraggar level fix for adds without a captured level moved nothing; the group kills him in 2:30 with no deaths). Health is the reference value; the Channelers' is 24,000 (designed, StormtalonsLair.Channeler). Veteran is not tuned. Report: docs/community/test-reports/stormtalons-lair-sim-2026-10-13.md (before: -2026-10-12.md). Retail kill times are a guess estimated from normal-mode video lengths and descriptions.",
     "provenance": "guess"
    }
   },
@@ -6146,8 +6146,8 @@
      "interrupt_armor": -1,
      "tuning": {
       "normal": {
-       "health": 137300,
-       "damage_scale": 0.08
+       "health": 220000,
+       "damage_scale": 0.05
       },
       "veteran": {
        "health": 1000000
@@ -6232,7 +6232,7 @@
       }
      ]
     },
-    "tuning_basis": "Damage scale 0.08 on normal (designed, the encounter simulator 2026-10-12: at 1.0 the client's CreatureLevel x Group Prime damage killed a level-20 group in quest gear within 20-90 s whatever it did; at 0.08 the simulated group clears with few deaths). Health is the reference value; the Channelers' is 30,000 (designed, StormtalonsLair.Channeler). Veteran is not tuned. Report: docs/community/test-reports/stormtalons-lair-sim-2026-10-12.md",
+    "tuning_basis": "Damage scale 0.05 on normal (designed, encounter simulator 2026-10-13: at 0.08 and the longer fight the group wiped or stalled; at 0.05 it kills in about 3:10 with 1-4 deaths). Health 220,000 (designed: the reference 137,300 died in 0:42-2:28 because the bots have unlimited resources, GitHub #171). Veteran is not tuned. Report: docs/community/test-reports/stormtalons-lair-sim-2026-10-13.md (before: -2026-10-12.md). Retail kill times are a guess estimated from normal-mode video lengths and descriptions.",
     "provenance": "guess"
    }
   },
@@ -7117,7 +7117,7 @@
      "interrupt_armor": -1,
      "tuning": {
       "normal": {
-       "health": 170500,
+       "health": 650000,
        "damage_scale": 0.08
       },
       "veteran": {
@@ -7207,7 +7207,7 @@
       }
      ]
     },
-    "tuning_basis": "Damage scale 0.08 on normal (designed, the encounter simulator 2026-10-12: at 1.0 the client's CreatureLevel x Group Prime damage killed a level-20 group in quest gear within 20-90 s whatever it did; at 0.08 the simulated group clears with few deaths). Health is the reference value; the Channelers' is 30,000 (designed, StormtalonsLair.Channeler). Veteran is not tuned. Report: docs/community/test-reports/stormtalons-lair-sim-2026-10-12.md",
+    "tuning_basis": "Damage scale 0.08 on normal (designed, encounter simulator 2026-10-13). Health 650,000 (designed: the reference 170,500 died in under a minute because the bots have unlimited resources, GitHub #171; at 650,000 the kill takes 3:19-3:55 with no deaths). Veteran is not tuned. Report: docs/community/test-reports/stormtalons-lair-sim-2026-10-13.md (before: -2026-10-12.md). Retail kill times are a guess estimated from normal-mode video lengths and descriptions.",
     "provenance": "guess"
    }
   },
@@ -7529,7 +7529,7 @@
      "interrupt_armor": 1,
      "tuning": {
       "normal": {
-       "health": 128375,
+       "health": 260000,
        "damage_scale": 0.08
       }
      },
@@ -7563,7 +7563,7 @@
       }
      ]
     },
-    "tuning_basis": "Damage scale 0.08 on normal (designed, the encounter simulator 2026-10-12: at 1.0 the client's CreatureLevel x Group Prime damage killed a level-20 group in quest gear within 20-90 s whatever it did; at 0.08 the simulated group clears with few deaths). Health is the reference value; the Channelers' is 30,000 (designed, StormtalonsLair.Channeler). Veteran is not tuned. Report: docs/community/test-reports/stormtalons-lair-sim-2026-10-12.md",
+    "tuning_basis": "Damage scale 0.08 on normal (designed, encounter simulator 2026-10-13). Health 260,000 (designed: the reference 128,375 died in 0:36-0:52, unlimited-resource bots, GitHub #171; now 1:08-1:27). Veteran is not tuned. Report: docs/community/test-reports/stormtalons-lair-sim-2026-10-13.md (before: -2026-10-12.md). Retail kill times are a guess estimated from normal-mode video lengths and descriptions.",
     "provenance": "guess"
    }
   },
@@ -7799,7 +7799,7 @@
      "interrupt_armor": 1,
      "tuning": {
       "normal": {
-       "health": 128375,
+       "health": 260000,
        "damage_scale": 0.08
       }
      },
@@ -7837,7 +7837,7 @@
       }
      ]
     },
-    "tuning_basis": "Damage scale 0.08 on normal (designed, the encounter simulator 2026-10-12: at 1.0 the client's CreatureLevel x Group Prime damage killed a level-20 group in quest gear within 20-90 s whatever it did; at 0.08 the simulated group clears with few deaths). Health is the reference value; the Channelers' is 30,000 (designed, StormtalonsLair.Channeler). Veteran is not tuned. Report: docs/community/test-reports/stormtalons-lair-sim-2026-10-12.md",
+    "tuning_basis": "Damage scale 0.08 on normal (designed, encounter simulator 2026-10-13). Health 260,000 (designed: the reference 128,375 died in 0:36, unlimited-resource bots, GitHub #171; now 1:08-1:10). Veteran is not tuned. Report: docs/community/test-reports/stormtalons-lair-sim-2026-10-13.md (before: -2026-10-12.md). Retail kill times are a guess estimated from normal-mode video lengths and descriptions.",
     "provenance": "guess"
    }
   }

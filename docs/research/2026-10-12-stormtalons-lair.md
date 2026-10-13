@@ -92,7 +92,7 @@ mechanics' outcomes and which spells hit how many players, refused casts.
 BezgelorWorld.EncounterSim.run(world_id: 382, encounter: "aethros", attempts: 2)
 ```
 
-The published run: `docs/community/test-reports/stormtalons-lair-sim-2026-10-12.md`.
+The published run: `docs/community/test-reports/stormtalons-lair-sim-2026-10-13.md`.
 
 ### Engine fixes the simulator found
 

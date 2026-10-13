@@ -1,0 +1,3693 @@
+{
+ "schema": "bezgelor.encounter_sim.v1",
+ "date": "2026-10-13",
+ "commit": "64505404",
+ "instance": "Stormtalon's Lair (normal)",
+ "notes": [
+  "Bots: Warrior tank, Medic healer, Stalker, Spellslinger and Engineer, level 20, level 18-20 green quest gear, unlimited resources, 0.7 chance to step out of a telegraph whose cast gives 0.5 s or more.",
+  "Each boss is pulled fresh in its own instance (the bosses before it are killed first when the fight needs it, e.g. Aethros before Stormtalon).",
+  "Boss numbers are the encounter tuning in stormtalons-lair.json; cadences are guesses (docs/dungeons/stormtalons-lair.md).",
+  "Blade-Wind: two kills, 2:29.6 and 2:30.7, no deaths, no wipes (health 117600, Channelers 24000); its per-run tables were lost with a stalled test run, only the log lines survive.",
+  "The run was split by encounter (SIM_ENCOUNTERS) because one test run over an hour hit the harness time limit."
+ ],
+ "command": "cd apps/bezgelor_world && SIM_RUNS=2 SIM_REPORT=<path> LIMIT_HEAVY=1 ../../scripts/limited.sh mix test test/encounter_sim/stormtalons_lair_sim_test.exs --include encounter_sim",
+ "summary": [
+  {
+   "boss_max_health": 220000,
+   "deaths": 5,
+   "encounter": "aethros",
+   "kills": 2,
+   "max_time_to_kill_s": 193.6,
+   "median_time_to_kill_s": 191.2,
+   "min_time_to_kill_s": 188.8,
+   "name": "Aethros",
+   "reference": "2.5-3.5 min, two Tempests (guess: estimate from normal-mode video lengths and descriptions)",
+   "runs": 2,
+   "wipes": 0
+  },
+  {
+   "boss_max_health": 260000,
+   "deaths": 0,
+   "encounter": "breeze_binder",
+   "kills": 2,
+   "max_time_to_kill_s": 87.8,
+   "median_time_to_kill_s": 85.9,
+   "min_time_to_kill_s": 84.1,
+   "name": "Arcanist Breeze-Binder (optional, random)",
+   "reference": "about 1.5 min (guess: estimate from normal-mode video lengths and descriptions)",
+   "runs": 2,
+   "wipes": 0
+  },
+  {
+   "boss_max_health": 260000,
+   "deaths": 0,
+   "encounter": "drift_catcher",
+   "kills": 2,
+   "max_time_to_kill_s": 70.3,
+   "median_time_to_kill_s": 69.5,
+   "min_time_to_kill_s": 68.8,
+   "name": "Overseer Drift-Catcher (optional, random)",
+   "reference": "about 1.5 min (guess: estimate from normal-mode video lengths and descriptions)",
+   "runs": 2,
+   "wipes": 0
+  },
+  {
+   "boss_max_health": 650000,
+   "deaths": 0,
+   "encounter": "stormtalon",
+   "kills": 2,
+   "max_time_to_kill_s": 235.3,
+   "median_time_to_kill_s": 217.4,
+   "min_time_to_kill_s": 199.4,
+   "name": "Stormtalon",
+   "reference": "3-4 min, two Static Waves (guess: estimate from normal-mode video lengths and descriptions)",
+   "runs": 2,
+   "wipes": 0
+  },
+  {
+   "encounter": "blade_wind",
+   "name": "Blade-Wind the Invoker",
+   "boss_max_health": 117600,
+   "runs": 2,
+   "kills": 2,
+   "min_time_to_kill_s": 149.6,
+   "median_time_to_kill_s": 150.2,
+   "max_time_to_kill_s": 150.7,
+   "wipes": 0,
+   "deaths": 0,
+   "reference": "2-3 min (guess: estimate from normal-mode video lengths and descriptions)"
+  }
+ ],
+ "runs": [
+  {
+   "attempts": [
+    {
+     "attempt": 1,
+     "boss_health_pct_at_end": 0.0,
+     "bot_actions": {
+      "cast": 1792,
+      "move": 330
+     },
+     "cast_failures": {
+      "29874/51": 5,
+      "29888/182": 67,
+      "30354/51": 4,
+      "34522/182": 20,
+      "34836/51": 1,
+      "35356/15": 1,
+      "38779/53": 1,
+      "38825/182": 15,
+      "41484/51": 3,
+      "41543/51": 3,
+      "43609/15": 1,
+      "48584/182": 14,
+      "52133/51": 7,
+      "70953/182": 5
+     },
+     "damage_taken_by_source": {
+      "17166": 12732,
+      "17316": 10166,
+      "32937": 18855,
+      "46689": 3590
+     },
+     "deaths": 1,
+     "duration_s": 193.6,
+     "encounter_events": [
+      {
+       "at_s": 0.0,
+       "event": "engaged"
+      },
+      {
+       "at_s": 193.6,
+       "event": "defeated"
+      }
+     ],
+     "event": null,
+     "group": [
+      {
+       "class": "Warrior",
+       "damage_dealt": 84686,
+       "damage_taken": 8372,
+       "deaths": 0,
+       "dps": 437,
+       "healing_received": 7665,
+       "join_at_s": null,
+       "role": "tank"
+      },
+      {
+       "class": "Medic",
+       "damage_dealt": 138645,
+       "damage_taken": 1014,
+       "deaths": 0,
+       "dps": 716,
+       "healing_received": 1014,
+       "join_at_s": null,
+       "role": "healer"
+      },
+      {
+       "class": "Stalker",
+       "damage_dealt": 164815,
+       "damage_taken": 12034,
+       "deaths": 0,
+       "dps": 851,
+       "healing_received": 11155,
+       "join_at_s": null,
+       "role": "dps"
+      },
+      {
+       "class": "Spellslinger",
+       "damage_dealt": 62289,
+       "damage_taken": 11590,
+       "deaths": 1,
+       "dps": 322,
+       "healing_received": 0,
+       "join_at_s": null,
+       "role": "dps"
+      },
+      {
+       "class": "Engineer",
+       "damage_dealt": 298992,
+       "damage_taken": 12333,
+       "deaths": 0,
+       "dps": 1544,
+       "healing_received": 5939,
+       "join_at_s": null,
+       "role": "dps"
+      }
+     ],
+     "group_size": 5,
+     "late_joiners": 0,
+     "mechanic_events": [
+      {
+       "at_s": 27.9,
+       "mechanic": "air_shift",
+       "outcome": "gusts"
+      },
+      {
+       "at_s": 50.7,
+       "mechanic": "tempest",
+       "outcome": "interrupted"
+      },
+      {
+       "at_s": 91.1,
+       "mechanic": "challenge 842",
+       "outcome": "failed"
+      },
+      {
+       "at_s": 104.9,
+       "mechanic": "air_shift",
+       "outcome": "gusts"
+      },
+      {
+       "at_s": 119.9,
+       "mechanic": "challenge 2381",
+       "outcome": "failed"
+      },
+      {
+       "at_s": 168.1,
+       "mechanic": "tempest",
+       "outcome": "interrupted"
+      }
+     ],
+     "mechanics": [
+      {
+       "caster_creature_id": 36796,
+       "casts": 31,
+       "hits": 31,
+       "name": "[Neutralizer] Pell - Auto-Attack #1 [... - Tier 1",
+       "players_hit": 1,
+       "spell4_id": 5755
+      },
+      {
+       "caster_creature_id": 36796,
+       "casts": 30,
+       "hits": 30,
+       "name": "[Neutralizer] Pell - Auto-Attack #2 [... - Tier 1",
+       "players_hit": 1,
+       "spell4_id": 26111
+      },
+      {
+       "caster_creature_id": 17316,
+       "casts": 26,
+       "hits": 26,
+       "name": "[AUTO-ATTACK](ct) Humanoid Shared Claws - Auto-Attack #1 - Tier 1",
+       "players_hit": 4,
+       "spell4_id": 2605
+      },
+      {
+       "caster_creature_id": 17166,
+       "casts": 16,
+       "hits": 24,
+       "name": "[STL] e313 - Aethros - Thunderbolt (Aethros) - Tier 1",
+       "players_hit": 4,
+       "spell4_id": 39730
+      },
+      {
+       "caster_creature_id": 17316,
+       "casts": 22,
+       "hits": 22,
+       "name": "[AUTO-ATTACK](ct) Humanoid Shared Claws - Auto-Attack #2 - Tier 1",
+       "players_hit": 3,
+       "spell4_id": 2607
+      },
+      {
+       "caster_creature_id": 17166,
+       "casts": 19,
+       "hits": 19,
+       "name": "[STL] e313 - Aethros - Torrent - Special 4 - Base - Tier 1",
+       "players_hit": 3,
+       "spell4_id": 36028
+      },
+      {
+       "caster_creature_id": 46689,
+       "casts": 5,
+       "hits": 18,
+       "name": "[AUTO-ATTACK](ct) Humanoid Shared 1H Sword - Auto-Attack #1 - Tier 1",
+       "players_hit": 4,
+       "spell4_id": 5960
+      },
+      {
+       "caster_creature_id": 46689,
+       "casts": 5,
+       "hits": 17,
+       "name": "[AUTO-ATTACK](ct) Humanoid Shared 1H Sword - Auto-Attack #2 - Tier 1",
+       "players_hit": 4,
+       "spell4_id": 5961
+      },
+      {
+       "caster_creature_id": 17166,
+       "casts": 14,
+       "hits": 14,
+       "name": "[STL] e313 - Aethros - Auto-Attack #1 - R2L - Tier 1",
+       "players_hit": 2,
+       "spell4_id": 70404
+      },
+      {
+       "caster_creature_id": 17166,
+       "casts": 14,
+       "hits": 14,
+       "name": "[STL] e313 - Aethros - Auto-Attack #2 - L2R - Tier 1",
+       "players_hit": 2,
+       "spell4_id": 70405
+      },
+      {
+       "caster_creature_id": 17166,
+       "casts": 6,
+       "hits": 6,
+       "name": "[STL] e313 - Aethros - Torrent - Special 4 - Proxy - Tier 1",
+       "players_hit": 3,
+       "spell4_id": 36042
+      }
+     ],
+     "moments_of_opportunity": 2,
+     "phases": [
+      {
+       "at_s": 27.9,
+       "name": "Aethros",
+       "phase": 2
+      },
+      {
+       "at_s": 50.7,
+       "name": "Aethros",
+       "phase": 3
+      },
+      {
+       "at_s": 104.9,
+       "name": "Aethros",
+       "phase": 4
+      },
+      {
+       "at_s": 168.1,
+       "name": "Aethros",
+       "phase": 5
+      }
+     ],
+     "result": "killed",
+     "timeline": [
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 1.3,
+       "boss_health_pct": 100.0,
+       "players": 5,
+       "t_s": 0
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 23.2,
+       "boss_health_pct": 74.9,
+       "players": 5,
+       "t_s": 30
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 14.7,
+       "boss_health_pct": 65.6,
+       "players": 5,
+       "t_s": 60
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 30.5,
+       "boss_health_pct": 37.0,
+       "players": 5,
+       "t_s": 90
+      },
+      {
+       "alive": 4,
+       "boss_from_anchor_m": 47.1,
+       "boss_health_pct": 24.9,
+       "players": 5,
+       "t_s": 120
+      },
+      {
+       "alive": 4,
+       "boss_from_anchor_m": 47.1,
+       "boss_health_pct": 24.9,
+       "players": 5,
+       "t_s": 150
+      },
+      {
+       "alive": 4,
+       "boss_from_anchor_m": 45.1,
+       "boss_health_pct": 12.9,
+       "players": 5,
+       "t_s": 180
+      }
+     ]
+    }
+   ],
+   "boss_creature_id": 17166,
+   "boss_max_health": 220000,
+   "difficulty": "normal",
+   "encounter": "aethros",
+   "event": null,
+   "group": [
+    {
+     "abilities": {
+      "damage": 17,
+      "heal": 0,
+      "interrupt": 3
+     },
+     "armor": 3138,
+     "assault_rating": 1675,
+     "class": "Warrior",
+     "gear": [
+      14087,
+      14091,
+      83742,
+      14089,
+      14088,
+      14086,
+      13122
+     ],
+     "gear_tier": "quest",
+     "level": 20,
+     "max_health": 11530,
+     "role": "tank"
+    },
+    {
+     "abilities": {
+      "damage": 10,
+      "heal": 7,
+      "interrupt": 1
+     },
+     "armor": 2540,
+     "assault_rating": 1678,
+     "class": "Medic",
+     "gear": [
+      17006,
+      17004,
+      83740,
+      17005,
+      17073,
+      17003,
+      13283
+     ],
+     "gear_tier": "quest",
+     "level": 20,
+     "max_health": 11620,
+     "role": "healer"
+    },
+    {
+     "abilities": {
+      "damage": 13,
+      "heal": 1,
+      "interrupt": 1
+     },
+     "armor": 2540,
+     "assault_rating": 1678,
+     "class": "Stalker",
+     "gear": [
+      17006,
+      17004,
+      83740,
+      17005,
+      17073,
+      17003,
+      13121
+     ],
+     "gear_tier": "quest",
+     "level": 20,
+     "max_health": 11620,
+     "role": "dps"
+    },
+    {
+     "abilities": {
+      "damage": 9,
+      "heal": 4,
+      "interrupt": 2
+     },
+     "armor": 1898,
+     "assault_rating": 1677,
+     "class": "Spellslinger",
+     "gear": [
+      17131,
+      17128,
+      83738,
+      17129,
+      29331,
+      17130,
+      13281
+     ],
+     "gear_tier": "quest",
+     "level": 20,
+     "max_health": 11590,
+     "role": "dps"
+    },
+    {
+     "abilities": {
+      "damage": 15,
+      "heal": 0,
+      "interrupt": 1
+     },
+     "armor": 3138,
+     "assault_rating": 1675,
+     "class": "Engineer",
+     "gear": [
+      14087,
+      14091,
+      83742,
+      14089,
+      14088,
+      14086,
+      13285
+     ],
+     "gear_tier": "quest",
+     "level": 20,
+     "max_health": 11530,
+     "role": "dps"
+    }
+   ],
+   "group_size": 5,
+   "joiners": 0,
+   "kill": true,
+   "name": "Aethros",
+   "open_world": false,
+   "result": "killed",
+   "roles": {
+    "dps": 3,
+    "healer": 1,
+    "tank": 1
+   },
+   "settings": {
+    "attempts": 3,
+    "dodge": 0.7,
+    "engage_delay_ms": 2000,
+    "gear": "quest",
+    "overrides": {
+     "boss_damage_scale": null,
+     "boss_health": null
+    },
+    "resources": "unlimited",
+    "seed": 1,
+    "strategy": "BezgelorWorld.EncounterSim.Strategies.StormtalonsLair",
+    "tick_ms": 400,
+    "time_limit_s": 600
+   },
+   "time_to_kill_s": 193.6,
+   "wipes": 0,
+   "world_id": 382
+  },
+  {
+   "attempts": [
+    {
+     "attempt": 1,
+     "boss_health_pct_at_end": 25.0,
+     "bot_actions": {
+      "cast": 2556,
+      "move": 201
+     },
+     "cast_failures": {
+      "29874/51": 45,
+      "29888/182": 64,
+      "30354/51": 69,
+      "34522/182": 11,
+      "34658/51": 1,
+      "34836/51": 1,
+      "38825/182": 16,
+      "41382/51": 3,
+      "41470/51": 4,
+      "41543/51": 1,
+      "41866/51": 7,
+      "41926/51": 1,
+      "43609/15": 1,
+      "48584/182": 13,
+      "52133/51": 2,
+      "70953/182": 117
+     },
+     "damage_taken_by_source": {
+      "17166": 15310,
+      "17316": 14334,
+      "32937": 30816,
+      "46689": 2532
+     },
+     "deaths": 4,
+     "duration_s": 598.3,
+     "encounter_events": [
+      {
+       "at_s": 0.0,
+       "event": "engaged"
+      }
+     ],
+     "event": null,
+     "group": [
+      {
+       "class": "Warrior",
+       "damage_dealt": 104981,
+       "damage_taken": 17873,
+       "deaths": 1,
+       "dps": 175,
+       "healing_received": 6343,
+       "join_at_s": null,
+       "role": "tank"
+      },
+      {
+       "class": "Medic",
+       "damage_dealt": 173348,
+       "damage_taken": 2005,
+       "deaths": 0,
+       "dps": 290,
+       "healing_received": 2005,
+       "join_at_s": null,
+       "role": "healer"
+      },
+      {
+       "class": "Stalker",
+       "damage_dealt": 120728,
+       "damage_taken": 15902,
+       "deaths": 1,
+       "dps": 202,
+       "healing_received": 4282,
+       "join_at_s": null,
+       "role": "dps"
+      },
+      {
+       "class": "Spellslinger",
+       "damage_dealt": 120652,
+       "damage_taken": 12481,
+       "deaths": 1,
+       "dps": 202,
+       "healing_received": 891,
+       "join_at_s": null,
+       "role": "dps"
+      },
+      {
+       "class": "Engineer",
+       "damage_dealt": 216640,
+       "damage_taken": 14731,
+       "deaths": 1,
+       "dps": 362,
+       "healing_received": 3201,
+       "join_at_s": null,
+       "role": "dps"
+      }
+     ],
+     "group_size": 5,
+     "late_joiners": 0,
+     "mechanic_events": [
+      {
+       "at_s": 21.8,
+       "mechanic": "air_shift",
+       "outcome": "gusts"
+      },
+      {
+       "at_s": 36.8,
+       "mechanic": "challenge 2381",
+       "outcome": "failed"
+      },
+      {
+       "at_s": 51.0,
+       "mechanic": "tempest",
+       "outcome": "interrupted"
+      },
+      {
+       "at_s": 95.1,
+       "mechanic": "challenge 842",
+       "outcome": "failed"
+      },
+      {
+       "at_s": 107.6,
+       "mechanic": "air_shift",
+       "outcome": "gusts"
+      }
+     ],
+     "mechanics": [
+      {
+       "caster_creature_id": 36796,
+       "casts": 39,
+       "hits": 39,
+       "name": "[Neutralizer] Pell - Auto-Attack #1 [... - Tier 1",
+       "players_hit": 1,
+       "spell4_id": 5755
+      },
+      {
+       "caster_creature_id": 36796,
+       "casts": 38,
+       "hits": 38,
+       "name": "[Neutralizer] Pell - Auto-Attack #2 [... - Tier 1",
+       "players_hit": 1,
+       "spell4_id": 26111
+      },
+      {
+       "caster_creature_id": 17316,
+       "casts": 33,
+       "hits": 33,
+       "name": "[AUTO-ATTACK](ct) Humanoid Shared Claws - Auto-Attack #1 - Tier 1",
+       "players_hit": 5,
+       "spell4_id": 2605
+      },
+      {
+       "caster_creature_id": 17316,
+       "casts": 30,
+       "hits": 30,
+       "name": "[AUTO-ATTACK](ct) Humanoid Shared Claws - Auto-Attack #2 - Tier 1",
+       "players_hit": 3,
+       "spell4_id": 2607
+      },
+      {
+       "caster_creature_id": 17166,
+       "casts": 14,
+       "hits": 28,
+       "name": "[STL] e313 - Aethros - Thunderbolt (Aethros) - Tier 1",
+       "players_hit": 5,
+       "spell4_id": 39730
+      },
+      {
+       "caster_creature_id": 32937,
+       "casts": 22,
+       "hits": 27,
+       "name": "[AUTO-ATTACK](ct) Humanoid Shared 1H Sword - Auto-Attack #1 - Tier 1",
+       "players_hit": 5,
+       "spell4_id": 5960
+      },
+      {
+       "caster_creature_id": 32937,
+       "casts": 22,
+       "hits": 26,
+       "name": "[AUTO-ATTACK](ct) Humanoid Shared 1H Sword - Auto-Attack #2 - Tier 1",
+       "players_hit": 5,
+       "spell4_id": 5961
+      },
+      {
+       "caster_creature_id": 17166,
+       "casts": 15,
+       "hits": 15,
+       "name": "[STL] e313 - Aethros - Torrent - Special 4 - Base - Tier 1",
+       "players_hit": 3,
+       "spell4_id": 36028
+      },
+      {
+       "caster_creature_id": 17166,
+       "casts": 13,
+       "hits": 13,
+       "name": "[STL] e313 - Aethros - Auto-Attack #1 - R2L - Tier 1",
+       "players_hit": 3,
+       "spell4_id": 70404
+      },
+      {
+       "caster_creature_id": 17166,
+       "casts": 12,
+       "hits": 12,
+       "name": "[STL] e313 - Aethros - Auto-Attack #2 - L2R - Tier 1",
+       "players_hit": 3,
+       "spell4_id": 70405
+      },
+      {
+       "caster_creature_id": 17166,
+       "casts": 5,
+       "hits": 6,
+       "name": "[STL] e313 - Aethros - Torrent - Special 4 - Proxy - Tier 1",
+       "players_hit": 3,
+       "spell4_id": 36042
+      }
+     ],
+     "moments_of_opportunity": 1,
+     "phases": [
+      {
+       "at_s": 21.8,
+       "name": "Aethros",
+       "phase": 2
+      },
+      {
+       "at_s": 51.0,
+       "name": "Aethros",
+       "phase": 3
+      },
+      {
+       "at_s": 107.6,
+       "name": "Aethros",
+       "phase": 4
+      }
+     ],
+     "result": "timeout",
+     "timeline": [
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 0.0,
+       "boss_health_pct": 100.0,
+       "players": 5,
+       "t_s": 0
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 21.0,
+       "boss_health_pct": 75.0,
+       "players": 5,
+       "t_s": 30
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 21.0,
+       "boss_health_pct": 65.9,
+       "players": 5,
+       "t_s": 60
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 16.7,
+       "boss_health_pct": 37.2,
+       "players": 5,
+       "t_s": 90
+      },
+      {
+       "alive": 4,
+       "boss_from_anchor_m": 16.7,
+       "boss_health_pct": 25.0,
+       "players": 5,
+       "t_s": 120
+      },
+      {
+       "alive": 1,
+       "boss_from_anchor_m": 16.7,
+       "boss_health_pct": 25.0,
+       "players": 5,
+       "t_s": 150
+      },
+      {
+       "alive": 1,
+       "boss_from_anchor_m": 16.7,
+       "boss_health_pct": 25.0,
+       "players": 5,
+       "t_s": 180
+      },
+      {
+       "alive": 1,
+       "boss_from_anchor_m": 16.7,
+       "boss_health_pct": 25.0,
+       "players": 5,
+       "t_s": 210
+      },
+      {
+       "alive": 1,
+       "boss_from_anchor_m": 62.2,
+       "boss_health_pct": 25.0,
+       "players": 5,
+       "t_s": 240
+      },
+      {
+       "alive": 1,
+       "boss_from_anchor_m": 62.2,
+       "boss_health_pct": 25.0,
+       "players": 5,
+       "t_s": 270
+      },
+      {
+       "alive": 1,
+       "boss_from_anchor_m": 62.2,
+       "boss_health_pct": 25.0,
+       "players": 5,
+       "t_s": 300
+      },
+      {
+       "alive": 1,
+       "boss_from_anchor_m": 62.2,
+       "boss_health_pct": 25.0,
+       "players": 5,
+       "t_s": 330
+      },
+      {
+       "alive": 1,
+       "boss_from_anchor_m": 62.2,
+       "boss_health_pct": 25.0,
+       "players": 5,
+       "t_s": 360
+      },
+      {
+       "alive": 1,
+       "boss_from_anchor_m": 62.2,
+       "boss_health_pct": 25.0,
+       "players": 5,
+       "t_s": 390
+      },
+      {
+       "alive": 1,
+       "boss_from_anchor_m": 62.2,
+       "boss_health_pct": 25.0,
+       "players": 5,
+       "t_s": 420
+      },
+      {
+       "alive": 1,
+       "boss_from_anchor_m": 62.2,
+       "boss_health_pct": 25.0,
+       "players": 5,
+       "t_s": 450
+      },
+      {
+       "alive": 1,
+       "boss_from_anchor_m": 62.2,
+       "boss_health_pct": 25.0,
+       "players": 5,
+       "t_s": 480
+      },
+      {
+       "alive": 1,
+       "boss_from_anchor_m": 62.2,
+       "boss_health_pct": 25.0,
+       "players": 5,
+       "t_s": 510
+      },
+      {
+       "alive": 1,
+       "boss_from_anchor_m": 62.2,
+       "boss_health_pct": 25.0,
+       "players": 5,
+       "t_s": 540
+      },
+      {
+       "alive": 1,
+       "boss_from_anchor_m": 62.2,
+       "boss_health_pct": 25.0,
+       "players": 5,
+       "t_s": 570
+      }
+     ]
+    },
+    {
+     "attempt": 2,
+     "boss_health_pct_at_end": 25.0,
+     "bot_actions": {
+      "cast": 7329,
+      "move": 71
+     },
+     "cast_failures": {
+      "29874/51": 53,
+      "29888/182": 19,
+      "30354/51": 70,
+      "34522/182": 145,
+      "34658/51": 1,
+      "34836/51": 6,
+      "36052/15": 4,
+      "38779/53": 5,
+      "38825/182": 173,
+      "38838/53": 1,
+      "38841/15": 4,
+      "41276/51": 2,
+      "41341/15": 1,
+      "41382/51": 2,
+      "41429/15": 1,
+      "41470/51": 7,
+      "41484/51": 7,
+      "41543/51": 14,
+      "41866/51": 10,
+      "43609/15": 4,
+      "48584/182": 164,
+      "52133/51": 40,
+      "57978/15": 1,
+      "58524/15": 2,
+      "70953/182": 109
+     },
+     "damage_taken_by_source": {
+      "17316": 4620,
+      "32937": 24224
+     },
+     "deaths": 0,
+     "duration_s": 600.2,
+     "encounter_events": [],
+     "event": null,
+     "group": [
+      {
+       "class": "Warrior",
+       "damage_dealt": 11615,
+       "damage_taken": 2769,
+       "deaths": 0,
+       "dps": 19,
+       "healing_received": 2769,
+       "join_at_s": null,
+       "role": "tank"
+      },
+      {
+       "class": "Medic",
+       "damage_dealt": 50377,
+       "damage_taken": 0,
+       "deaths": 0,
+       "dps": 84,
+       "healing_received": 0,
+       "join_at_s": null,
+       "role": "healer"
+      },
+      {
+       "class": "Stalker",
+       "damage_dealt": 43029,
+       "damage_taken": 1731,
+       "deaths": 0,
+       "dps": 72,
+       "healing_received": 1478,
+       "join_at_s": null,
+       "role": "dps"
+      },
+      {
+       "class": "Spellslinger",
+       "damage_dealt": 68106,
+       "damage_taken": 1191,
+       "deaths": 0,
+       "dps": 113,
+       "healing_received": 1191,
+       "join_at_s": null,
+       "role": "dps"
+      },
+      {
+       "class": "Engineer",
+       "damage_dealt": 167171,
+       "damage_taken": 23153,
+       "deaths": 0,
+       "dps": 279,
+       "healing_received": 23153,
+       "join_at_s": null,
+       "role": "dps"
+      }
+     ],
+     "group_size": 5,
+     "late_joiners": 0,
+     "mechanic_events": [],
+     "mechanics": [
+      {
+       "caster_creature_id": 32937,
+       "casts": 19,
+       "hits": 19,
+       "name": "[AUTO-ATTACK](ct) Humanoid Shared 1H Sword - Auto-Attack #1 - Tier 1",
+       "players_hit": 3,
+       "spell4_id": 5960
+      },
+      {
+       "caster_creature_id": 32937,
+       "casts": 18,
+       "hits": 18,
+       "name": "[AUTO-ATTACK](ct) Humanoid Shared 1H Sword - Auto-Attack #2 - Tier 1",
+       "players_hit": 3,
+       "spell4_id": 5961
+      },
+      {
+       "caster_creature_id": 17316,
+       "casts": 10,
+       "hits": 10,
+       "name": "[AUTO-ATTACK](ct) Humanoid Shared Claws - Auto-Attack #1 - Tier 1",
+       "players_hit": 3,
+       "spell4_id": 2605
+      },
+      {
+       "caster_creature_id": 17316,
+       "casts": 10,
+       "hits": 10,
+       "name": "[AUTO-ATTACK](ct) Humanoid Shared Claws - Auto-Attack #2 - Tier 1",
+       "players_hit": 2,
+       "spell4_id": 2607
+      }
+     ],
+     "moments_of_opportunity": 0,
+     "phases": [],
+     "result": "timeout",
+     "timeline": [
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 52.8,
+       "boss_health_pct": 25.0,
+       "players": 5,
+       "t_s": 0
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 18.1,
+       "boss_health_pct": 25.0,
+       "players": 5,
+       "t_s": 30
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 19.6,
+       "boss_health_pct": 25.0,
+       "players": 5,
+       "t_s": 60
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 19.6,
+       "boss_health_pct": 25.0,
+       "players": 5,
+       "t_s": 90
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 20.5,
+       "boss_health_pct": 25.0,
+       "players": 5,
+       "t_s": 120
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 20.5,
+       "boss_health_pct": 25.0,
+       "players": 5,
+       "t_s": 150
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 20.5,
+       "boss_health_pct": 25.0,
+       "players": 5,
+       "t_s": 180
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 20.5,
+       "boss_health_pct": 25.0,
+       "players": 5,
+       "t_s": 210
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 20.5,
+       "boss_health_pct": 25.0,
+       "players": 5,
+       "t_s": 240
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 20.5,
+       "boss_health_pct": 25.0,
+       "players": 5,
+       "t_s": 270
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 20.5,
+       "boss_health_pct": 25.0,
+       "players": 5,
+       "t_s": 300
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 20.5,
+       "boss_health_pct": 25.0,
+       "players": 5,
+       "t_s": 330
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 20.5,
+       "boss_health_pct": 25.0,
+       "players": 5,
+       "t_s": 360
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 20.5,
+       "boss_health_pct": 25.0,
+       "players": 5,
+       "t_s": 390
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 20.5,
+       "boss_health_pct": 25.0,
+       "players": 5,
+       "t_s": 420
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 20.5,
+       "boss_health_pct": 25.0,
+       "players": 5,
+       "t_s": 450
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 20.5,
+       "boss_health_pct": 25.0,
+       "players": 5,
+       "t_s": 480
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 20.5,
+       "boss_health_pct": 25.0,
+       "players": 5,
+       "t_s": 510
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 20.5,
+       "boss_health_pct": 25.0,
+       "players": 5,
+       "t_s": 540
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 20.5,
+       "boss_health_pct": 25.0,
+       "players": 5,
+       "t_s": 570
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 20.5,
+       "boss_health_pct": 25.0,
+       "players": 5,
+       "t_s": 600
+      }
+     ]
+    },
+    {
+     "attempt": 3,
+     "boss_health_pct_at_end": 0.0,
+     "bot_actions": {
+      "cast": 2093,
+      "move": 222
+     },
+     "cast_failures": {
+      "29874/51": 11,
+      "29888/182": 11,
+      "30354/51": 17,
+      "34522/182": 41,
+      "34658/51": 1,
+      "34836/51": 2,
+      "35356/15": 1,
+      "36052/15": 2,
+      "38779/53": 1,
+      "38825/182": 47,
+      "41333/51": 2,
+      "41382/51": 2,
+      "41484/51": 4,
+      "41543/51": 2,
+      "41866/51": 3,
+      "41926/51": 2,
+      "43609/15": 1,
+      "48584/182": 41,
+      "52133/51": 8,
+      "70953/182": 30
+     },
+     "damage_taken_by_source": {
+      "17166": 3698,
+      "17316": 6031
+     },
+     "deaths": 0,
+     "duration_s": 188.8,
+     "encounter_events": [
+      {
+       "at_s": 188.8,
+       "event": "defeated"
+      }
+     ],
+     "event": null,
+     "group": [
+      {
+       "class": "Warrior",
+       "damage_dealt": 8101,
+       "damage_taken": 749,
+       "deaths": 0,
+       "dps": 43,
+       "healing_received": 749,
+       "join_at_s": null,
+       "role": "tank"
+      },
+      {
+       "class": "Medic",
+       "damage_dealt": 34682,
+       "damage_taken": 414,
+       "deaths": 0,
+       "dps": 184,
+       "healing_received": 344,
+       "join_at_s": null,
+       "role": "healer"
+      },
+      {
+       "class": "Stalker",
+       "damage_dealt": 26419,
+       "damage_taken": 1166,
+       "deaths": 0,
+       "dps": 140,
+       "healing_received": 1166,
+       "join_at_s": null,
+       "role": "dps"
+      },
+      {
+       "class": "Spellslinger",
+       "damage_dealt": 92616,
+       "damage_taken": 1926,
+       "deaths": 0,
+       "dps": 491,
+       "healing_received": 609,
+       "join_at_s": null,
+       "role": "dps"
+      },
+      {
+       "class": "Engineer",
+       "damage_dealt": 183925,
+       "damage_taken": 5474,
+       "deaths": 0,
+       "dps": 974,
+       "healing_received": 3574,
+       "join_at_s": null,
+       "role": "dps"
+      }
+     ],
+     "group_size": 5,
+     "late_joiners": 0,
+     "mechanic_events": [
+      {
+       "at_s": 152.4,
+       "mechanic": "tempest",
+       "outcome": "interrupted"
+      }
+     ],
+     "mechanics": [
+      {
+       "caster_creature_id": 17316,
+       "casts": 14,
+       "hits": 14,
+       "name": "[AUTO-ATTACK](ct) Humanoid Shared Claws - Auto-Attack #1 - Tier 1",
+       "players_hit": 2,
+       "spell4_id": 2605
+      },
+      {
+       "caster_creature_id": 17316,
+       "casts": 13,
+       "hits": 13,
+       "name": "[AUTO-ATTACK](ct) Humanoid Shared Claws - Auto-Attack #2 - Tier 1",
+       "players_hit": 2,
+       "spell4_id": 2607
+      },
+      {
+       "caster_creature_id": 17166,
+       "casts": 6,
+       "hits": 11,
+       "name": "[STL] e313 - Aethros - Thunderbolt (Aethros) - Tier 1",
+       "players_hit": 4,
+       "spell4_id": 39730
+      },
+      {
+       "caster_creature_id": 17166,
+       "casts": 6,
+       "hits": 6,
+       "name": "[STL] e313 - Aethros - Torrent - Special 4 - Base - Tier 1",
+       "players_hit": 2,
+       "spell4_id": 36028
+      },
+      {
+       "caster_creature_id": 17166,
+       "casts": 3,
+       "hits": 3,
+       "name": "[STL] e313 - Aethros - Auto-Attack #1 - R2L - Tier 1",
+       "players_hit": 2,
+       "spell4_id": 70404
+      },
+      {
+       "caster_creature_id": 17166,
+       "casts": 3,
+       "hits": 3,
+       "name": "[STL] e313 - Aethros - Auto-Attack #2 - L2R - Tier 1",
+       "players_hit": 3,
+       "spell4_id": 70405
+      },
+      {
+       "caster_creature_id": 17166,
+       "casts": 2,
+       "hits": 2,
+       "name": "[STL] e313 - Aethros - Torrent - Special 4 - Proxy - Tier 1",
+       "players_hit": 2,
+       "spell4_id": 36042
+      }
+     ],
+     "moments_of_opportunity": 1,
+     "phases": [
+      {
+       "at_s": 152.4,
+       "name": "Aethros",
+       "phase": 5
+      }
+     ],
+     "result": "killed",
+     "timeline": [
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 20.5,
+       "boss_health_pct": 25.0,
+       "players": 5,
+       "t_s": 0
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 20.5,
+       "boss_health_pct": 25.0,
+       "players": 5,
+       "t_s": 30
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 20.5,
+       "boss_health_pct": 25.0,
+       "players": 5,
+       "t_s": 60
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 20.5,
+       "boss_health_pct": 25.0,
+       "players": 5,
+       "t_s": 90
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 20.5,
+       "boss_health_pct": 25.0,
+       "players": 5,
+       "t_s": 120
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 20.5,
+       "boss_health_pct": 24.5,
+       "players": 5,
+       "t_s": 150
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 51.0,
+       "boss_health_pct": 5.7,
+       "players": 5,
+       "t_s": 180
+      }
+     ]
+    }
+   ],
+   "boss_creature_id": 17166,
+   "boss_max_health": 220000,
+   "difficulty": "normal",
+   "encounter": "aethros",
+   "event": null,
+   "group": [
+    {
+     "abilities": {
+      "damage": 17,
+      "heal": 0,
+      "interrupt": 3
+     },
+     "armor": 3138,
+     "assault_rating": 1675,
+     "class": "Warrior",
+     "gear": [
+      14087,
+      14091,
+      83742,
+      14089,
+      14088,
+      14086,
+      13122
+     ],
+     "gear_tier": "quest",
+     "level": 20,
+     "max_health": 11530,
+     "role": "tank"
+    },
+    {
+     "abilities": {
+      "damage": 10,
+      "heal": 7,
+      "interrupt": 1
+     },
+     "armor": 2540,
+     "assault_rating": 1678,
+     "class": "Medic",
+     "gear": [
+      17006,
+      17004,
+      83740,
+      17005,
+      17073,
+      17003,
+      13283
+     ],
+     "gear_tier": "quest",
+     "level": 20,
+     "max_health": 11620,
+     "role": "healer"
+    },
+    {
+     "abilities": {
+      "damage": 13,
+      "heal": 1,
+      "interrupt": 1
+     },
+     "armor": 2540,
+     "assault_rating": 1678,
+     "class": "Stalker",
+     "gear": [
+      17006,
+      17004,
+      83740,
+      17005,
+      17073,
+      17003,
+      13121
+     ],
+     "gear_tier": "quest",
+     "level": 20,
+     "max_health": 11620,
+     "role": "dps"
+    },
+    {
+     "abilities": {
+      "damage": 9,
+      "heal": 4,
+      "interrupt": 2
+     },
+     "armor": 1898,
+     "assault_rating": 1677,
+     "class": "Spellslinger",
+     "gear": [
+      17131,
+      17128,
+      83738,
+      17129,
+      29331,
+      17130,
+      13281
+     ],
+     "gear_tier": "quest",
+     "level": 20,
+     "max_health": 11590,
+     "role": "dps"
+    },
+    {
+     "abilities": {
+      "damage": 15,
+      "heal": 0,
+      "interrupt": 1
+     },
+     "armor": 3138,
+     "assault_rating": 1675,
+     "class": "Engineer",
+     "gear": [
+      14087,
+      14091,
+      83742,
+      14089,
+      14088,
+      14086,
+      13285
+     ],
+     "gear_tier": "quest",
+     "level": 20,
+     "max_health": 11530,
+     "role": "dps"
+    }
+   ],
+   "group_size": 5,
+   "joiners": 0,
+   "kill": true,
+   "name": "Aethros",
+   "open_world": false,
+   "result": "killed",
+   "roles": {
+    "dps": 3,
+    "healer": 1,
+    "tank": 1
+   },
+   "settings": {
+    "attempts": 3,
+    "dodge": 0.7,
+    "engage_delay_ms": 2000,
+    "gear": "quest",
+    "overrides": {
+     "boss_damage_scale": null,
+     "boss_health": null
+    },
+    "resources": "unlimited",
+    "seed": 2,
+    "strategy": "BezgelorWorld.EncounterSim.Strategies.StormtalonsLair",
+    "tick_ms": 400,
+    "time_limit_s": 600
+   },
+   "time_to_kill_s": 188.8,
+   "wipes": 0,
+   "world_id": 382
+  },
+  {
+   "attempts": [
+    {
+     "attempt": 1,
+     "boss_health_pct_at_end": 0.0,
+     "bot_actions": {
+      "cast": 1009,
+      "move": 61
+     },
+     "cast_failures": {
+      "29874/51": 5,
+      "30354/51": 15,
+      "34522/182": 9,
+      "34836/51": 1,
+      "38779/53": 1,
+      "38825/182": 6,
+      "38841/15": 2,
+      "41543/51": 1,
+      "41866/51": 1,
+      "43609/15": 2,
+      "48584/182": 11,
+      "52133/51": 3,
+      "58524/15": 2,
+      "70953/182": 12
+     },
+     "damage_taken_by_source": {
+      "24474": 3591
+     },
+     "deaths": 0,
+     "duration_s": 87.8,
+     "encounter_events": [
+      {
+       "at_s": 0.0,
+       "event": "engaged"
+      },
+      {
+       "at_s": 87.8,
+       "event": "defeated"
+      }
+     ],
+     "event": null,
+     "group": [
+      {
+       "class": "Warrior",
+       "damage_dealt": 35974,
+       "damage_taken": 387,
+       "deaths": 0,
+       "dps": 410,
+       "healing_received": 387,
+       "join_at_s": null,
+       "role": "tank"
+      },
+      {
+       "class": "Medic",
+       "damage_dealt": 33353,
+       "damage_taken": 93,
+       "deaths": 0,
+       "dps": 380,
+       "healing_received": 93,
+       "join_at_s": null,
+       "role": "healer"
+      },
+      {
+       "class": "Stalker",
+       "damage_dealt": 84009,
+       "damage_taken": 2820,
+       "deaths": 0,
+       "dps": 957,
+       "healing_received": 2238,
+       "join_at_s": null,
+       "role": "dps"
+      },
+      {
+       "class": "Spellslinger",
+       "damage_dealt": 42670,
+       "damage_taken": 0,
+       "deaths": 0,
+       "dps": 486,
+       "healing_received": 0,
+       "join_at_s": null,
+       "role": "dps"
+      },
+      {
+       "class": "Engineer",
+       "damage_dealt": 63994,
+       "damage_taken": 291,
+       "deaths": 0,
+       "dps": 729,
+       "healing_received": 291,
+       "join_at_s": null,
+       "role": "dps"
+      }
+     ],
+     "group_size": 5,
+     "late_joiners": 0,
+     "mechanic_events": [],
+     "mechanics": [
+      {
+       "caster_creature_id": 24474,
+       "casts": 9,
+       "hits": 9,
+       "name": "[STL] Miniboss - Arcanist Breeze-Binder - 1H Sword - Auto-Attack #1 - Tier 1",
+       "players_hit": 3,
+       "spell4_id": 74649
+      },
+      {
+       "caster_creature_id": 24474,
+       "casts": 9,
+       "hits": 9,
+       "name": "[STL] Miniboss - Arcanist Breeze-Binder - 1H Sword - Auto-Attack #2 - Tier 1",
+       "players_hit": 2,
+       "spell4_id": 74650
+      },
+      {
+       "caster_creature_id": 24474,
+       "casts": 3,
+       "hits": 3,
+       "name": "[STL] Miniboss - Gust Convergence - Base - Tier 1",
+       "players_hit": 2,
+       "spell4_id": 39979
+      },
+      {
+       "caster_creature_id": 24474,
+       "casts": 1,
+       "hits": 1,
+       "name": "[STL] Miniboss - Manifest Cyclone - Aura - Tier 1",
+       "players_hit": 1,
+       "spell4_id": 39984
+      },
+      {
+       "caster_creature_id": 24474,
+       "casts": 1,
+       "hits": 1,
+       "name": "[STL] Miniboss - Manifest Cyclone - Base - Tier 1",
+       "players_hit": 1,
+       "spell4_id": 63477
+      }
+     ],
+     "moments_of_opportunity": 6,
+     "phases": [],
+     "result": "killed",
+     "timeline": [
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 0.0,
+       "boss_health_pct": 100.0,
+       "players": 5,
+       "t_s": 0
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 0.0,
+       "boss_health_pct": 69.9,
+       "players": 5,
+       "t_s": 30
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 21.9,
+       "boss_health_pct": 38.2,
+       "players": 5,
+       "t_s": 60
+      }
+     ]
+    }
+   ],
+   "boss_creature_id": 24474,
+   "boss_max_health": 260000,
+   "difficulty": "normal",
+   "encounter": "breeze_binder",
+   "event": null,
+   "group": [
+    {
+     "abilities": {
+      "damage": 17,
+      "heal": 0,
+      "interrupt": 3
+     },
+     "armor": 3138,
+     "assault_rating": 1675,
+     "class": "Warrior",
+     "gear": [
+      14087,
+      14091,
+      83742,
+      14089,
+      14088,
+      14086,
+      13122
+     ],
+     "gear_tier": "quest",
+     "level": 20,
+     "max_health": 11530,
+     "role": "tank"
+    },
+    {
+     "abilities": {
+      "damage": 10,
+      "heal": 7,
+      "interrupt": 1
+     },
+     "armor": 2540,
+     "assault_rating": 1678,
+     "class": "Medic",
+     "gear": [
+      17006,
+      17004,
+      83740,
+      17005,
+      17073,
+      17003,
+      13283
+     ],
+     "gear_tier": "quest",
+     "level": 20,
+     "max_health": 11620,
+     "role": "healer"
+    },
+    {
+     "abilities": {
+      "damage": 13,
+      "heal": 1,
+      "interrupt": 1
+     },
+     "armor": 2540,
+     "assault_rating": 1678,
+     "class": "Stalker",
+     "gear": [
+      17006,
+      17004,
+      83740,
+      17005,
+      17073,
+      17003,
+      13121
+     ],
+     "gear_tier": "quest",
+     "level": 20,
+     "max_health": 11620,
+     "role": "dps"
+    },
+    {
+     "abilities": {
+      "damage": 9,
+      "heal": 4,
+      "interrupt": 2
+     },
+     "armor": 1898,
+     "assault_rating": 1677,
+     "class": "Spellslinger",
+     "gear": [
+      17131,
+      17128,
+      83738,
+      17129,
+      29331,
+      17130,
+      13281
+     ],
+     "gear_tier": "quest",
+     "level": 20,
+     "max_health": 11590,
+     "role": "dps"
+    },
+    {
+     "abilities": {
+      "damage": 15,
+      "heal": 0,
+      "interrupt": 1
+     },
+     "armor": 3138,
+     "assault_rating": 1675,
+     "class": "Engineer",
+     "gear": [
+      14087,
+      14091,
+      83742,
+      14089,
+      14088,
+      14086,
+      13285
+     ],
+     "gear_tier": "quest",
+     "level": 20,
+     "max_health": 11530,
+     "role": "dps"
+    }
+   ],
+   "group_size": 5,
+   "joiners": 0,
+   "kill": true,
+   "name": "Arcanist Breeze-Binder (optional, random)",
+   "open_world": false,
+   "result": "killed",
+   "roles": {
+    "dps": 3,
+    "healer": 1,
+    "tank": 1
+   },
+   "settings": {
+    "attempts": 3,
+    "dodge": 0.7,
+    "engage_delay_ms": 2000,
+    "gear": "quest",
+    "overrides": {
+     "boss_damage_scale": null,
+     "boss_health": null
+    },
+    "resources": "unlimited",
+    "seed": 1,
+    "strategy": "BezgelorWorld.EncounterSim.Strategies.StormtalonsLair",
+    "tick_ms": 400,
+    "time_limit_s": 600
+   },
+   "time_to_kill_s": 87.8,
+   "wipes": 0,
+   "world_id": 382
+  },
+  {
+   "attempts": [
+    {
+     "attempt": 1,
+     "boss_health_pct_at_end": 0.0,
+     "bot_actions": {
+      "cast": 961,
+      "move": 64
+     },
+     "cast_failures": {
+      "29874/51": 6,
+      "30354/51": 12,
+      "34522/182": 4,
+      "35356/15": 1,
+      "38825/182": 7,
+      "38841/53": 1,
+      "41382/51": 1,
+      "41866/51": 2,
+      "48584/182": 11,
+      "52133/51": 1,
+      "57978/15": 1,
+      "58524/15": 2,
+      "70953/182": 8
+     },
+     "damage_taken_by_source": {
+      "24474": 4099
+     },
+     "deaths": 0,
+     "duration_s": 84.1,
+     "encounter_events": [
+      {
+       "at_s": 0.0,
+       "event": "engaged"
+      },
+      {
+       "at_s": 84.1,
+       "event": "defeated"
+      }
+     ],
+     "event": null,
+     "group": [
+      {
+       "class": "Warrior",
+       "damage_dealt": 31013,
+       "damage_taken": 630,
+       "deaths": 0,
+       "dps": 369,
+       "healing_received": 370,
+       "join_at_s": null,
+       "role": "tank"
+      },
+      {
+       "class": "Medic",
+       "damage_dealt": 54386,
+       "damage_taken": 240,
+       "deaths": 0,
+       "dps": 647,
+       "healing_received": 240,
+       "join_at_s": null,
+       "role": "healer"
+      },
+      {
+       "class": "Stalker",
+       "damage_dealt": 76885,
+       "damage_taken": 2908,
+       "deaths": 0,
+       "dps": 914,
+       "healing_received": 2364,
+       "join_at_s": null,
+       "role": "dps"
+      },
+      {
+       "class": "Spellslinger",
+       "damage_dealt": 34814,
+       "damage_taken": 131,
+       "deaths": 0,
+       "dps": 414,
+       "healing_received": 131,
+       "join_at_s": null,
+       "role": "dps"
+      },
+      {
+       "class": "Engineer",
+       "damage_dealt": 62902,
+       "damage_taken": 190,
+       "deaths": 0,
+       "dps": 748,
+       "healing_received": 190,
+       "join_at_s": null,
+       "role": "dps"
+      }
+     ],
+     "group_size": 5,
+     "late_joiners": 0,
+     "mechanic_events": [],
+     "mechanics": [
+      {
+       "caster_creature_id": 24474,
+       "casts": 13,
+       "hits": 13,
+       "name": "[STL] Miniboss - Arcanist Breeze-Binder - 1H Sword - Auto-Attack #1 - Tier 1",
+       "players_hit": 3,
+       "spell4_id": 74649
+      },
+      {
+       "caster_creature_id": 24474,
+       "casts": 12,
+       "hits": 12,
+       "name": "[STL] Miniboss - Arcanist Breeze-Binder - 1H Sword - Auto-Attack #2 - Tier 1",
+       "players_hit": 3,
+       "spell4_id": 74650
+      },
+      {
+       "caster_creature_id": 24474,
+       "casts": 3,
+       "hits": 5,
+       "name": "[STL] Miniboss - Manifest Cyclone - Base - Tier 1",
+       "players_hit": 2,
+       "spell4_id": 63477
+      },
+      {
+       "caster_creature_id": 24474,
+       "casts": 3,
+       "hits": 4,
+       "name": "[STL] Miniboss - Manifest Cyclone - Aura - Tier 1",
+       "players_hit": 2,
+       "spell4_id": 39984
+      }
+     ],
+     "moments_of_opportunity": 7,
+     "phases": [],
+     "result": "killed",
+     "timeline": [
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 0.0,
+       "boss_health_pct": 100.0,
+       "players": 5,
+       "t_s": 0
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 9.8,
+       "boss_health_pct": 74.3,
+       "players": 5,
+       "t_s": 30
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 9.8,
+       "boss_health_pct": 36.3,
+       "players": 5,
+       "t_s": 60
+      }
+     ]
+    }
+   ],
+   "boss_creature_id": 24474,
+   "boss_max_health": 260000,
+   "difficulty": "normal",
+   "encounter": "breeze_binder",
+   "event": null,
+   "group": [
+    {
+     "abilities": {
+      "damage": 17,
+      "heal": 0,
+      "interrupt": 3
+     },
+     "armor": 3138,
+     "assault_rating": 1675,
+     "class": "Warrior",
+     "gear": [
+      14087,
+      14091,
+      83742,
+      14089,
+      14088,
+      14086,
+      13122
+     ],
+     "gear_tier": "quest",
+     "level": 20,
+     "max_health": 11530,
+     "role": "tank"
+    },
+    {
+     "abilities": {
+      "damage": 10,
+      "heal": 7,
+      "interrupt": 1
+     },
+     "armor": 2540,
+     "assault_rating": 1678,
+     "class": "Medic",
+     "gear": [
+      17006,
+      17004,
+      83740,
+      17005,
+      17073,
+      17003,
+      13283
+     ],
+     "gear_tier": "quest",
+     "level": 20,
+     "max_health": 11620,
+     "role": "healer"
+    },
+    {
+     "abilities": {
+      "damage": 13,
+      "heal": 1,
+      "interrupt": 1
+     },
+     "armor": 2540,
+     "assault_rating": 1678,
+     "class": "Stalker",
+     "gear": [
+      17006,
+      17004,
+      83740,
+      17005,
+      17073,
+      17003,
+      13121
+     ],
+     "gear_tier": "quest",
+     "level": 20,
+     "max_health": 11620,
+     "role": "dps"
+    },
+    {
+     "abilities": {
+      "damage": 9,
+      "heal": 4,
+      "interrupt": 2
+     },
+     "armor": 1898,
+     "assault_rating": 1677,
+     "class": "Spellslinger",
+     "gear": [
+      17131,
+      17128,
+      83738,
+      17129,
+      29331,
+      17130,
+      13281
+     ],
+     "gear_tier": "quest",
+     "level": 20,
+     "max_health": 11590,
+     "role": "dps"
+    },
+    {
+     "abilities": {
+      "damage": 15,
+      "heal": 0,
+      "interrupt": 1
+     },
+     "armor": 3138,
+     "assault_rating": 1675,
+     "class": "Engineer",
+     "gear": [
+      14087,
+      14091,
+      83742,
+      14089,
+      14088,
+      14086,
+      13285
+     ],
+     "gear_tier": "quest",
+     "level": 20,
+     "max_health": 11530,
+     "role": "dps"
+    }
+   ],
+   "group_size": 5,
+   "joiners": 0,
+   "kill": true,
+   "name": "Arcanist Breeze-Binder (optional, random)",
+   "open_world": false,
+   "result": "killed",
+   "roles": {
+    "dps": 3,
+    "healer": 1,
+    "tank": 1
+   },
+   "settings": {
+    "attempts": 3,
+    "dodge": 0.7,
+    "engage_delay_ms": 2000,
+    "gear": "quest",
+    "overrides": {
+     "boss_damage_scale": null,
+     "boss_health": null
+    },
+    "resources": "unlimited",
+    "seed": 2,
+    "strategy": "BezgelorWorld.EncounterSim.Strategies.StormtalonsLair",
+    "tick_ms": 400,
+    "time_limit_s": 600
+   },
+   "time_to_kill_s": 84.1,
+   "wipes": 0,
+   "world_id": 382
+  },
+  {
+   "attempts": [
+    {
+     "attempt": 1,
+     "boss_health_pct_at_end": 0.0,
+     "bot_actions": {
+      "cast": 802,
+      "move": 28
+     },
+     "cast_failures": {
+      "29874/51": 4,
+      "30354/51": 6,
+      "34522/182": 4,
+      "36052/15": 1,
+      "41382/51": 1,
+      "41543/51": 1,
+      "48584/182": 10,
+      "54342/15": 1,
+      "70953/182": 10
+     },
+     "damage_taken_by_source": {
+      "33361": 3361
+     },
+     "deaths": 0,
+     "duration_s": 68.8,
+     "encounter_events": [
+      {
+       "at_s": 68.8,
+       "event": "defeated"
+      }
+     ],
+     "event": null,
+     "group": [
+      {
+       "class": "Warrior",
+       "damage_dealt": 25723,
+       "damage_taken": 804,
+       "deaths": 0,
+       "dps": 374,
+       "healing_received": 741,
+       "join_at_s": null,
+       "role": "tank"
+      },
+      {
+       "class": "Medic",
+       "damage_dealt": 94792,
+       "damage_taken": 1810,
+       "deaths": 0,
+       "dps": 1378,
+       "healing_received": 1498,
+       "join_at_s": null,
+       "role": "healer"
+      },
+      {
+       "class": "Stalker",
+       "damage_dealt": 57988,
+       "damage_taken": 412,
+       "deaths": 0,
+       "dps": 843,
+       "healing_received": 410,
+       "join_at_s": null,
+       "role": "dps"
+      },
+      {
+       "class": "Spellslinger",
+       "damage_dealt": 29499,
+       "damage_taken": 0,
+       "deaths": 0,
+       "dps": 429,
+       "healing_received": 0,
+       "join_at_s": null,
+       "role": "dps"
+      },
+      {
+       "class": "Engineer",
+       "damage_dealt": 51998,
+       "damage_taken": 335,
+       "deaths": 0,
+       "dps": 756,
+       "healing_received": 0,
+       "join_at_s": null,
+       "role": "dps"
+      }
+     ],
+     "group_size": 5,
+     "late_joiners": 0,
+     "mechanic_events": [],
+     "mechanics": [
+      {
+       "caster_creature_id": 33361,
+       "casts": 14,
+       "hits": 14,
+       "name": "[STL] Miniboss - Overseer Drift-Catcher - 2HL Staff - Auto-Attack - Tier 1",
+       "players_hit": 4,
+       "spell4_id": 74651
+      },
+      {
+       "caster_creature_id": 33361,
+       "casts": 5,
+       "hits": 5,
+       "name": "[STL] Trash - Static Paroxysm - Base n - Tier 1",
+       "players_hit": 2,
+       "spell4_id": 39955
+      },
+      {
+       "caster_creature_id": 33361,
+       "casts": 1,
+       "hits": 1,
+       "name": "[STL] Miniboss - Gust Convergence - Base - Tier 1",
+       "players_hit": 1,
+       "spell4_id": 39979
+      }
+     ],
+     "moments_of_opportunity": 1,
+     "phases": [],
+     "result": "killed",
+     "timeline": [
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 0.0,
+       "boss_health_pct": 100.0,
+       "players": 5,
+       "t_s": 0
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 17.1,
+       "boss_health_pct": 57.7,
+       "players": 5,
+       "t_s": 30
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 18.8,
+       "boss_health_pct": 12.1,
+       "players": 5,
+       "t_s": 60
+      }
+     ]
+    }
+   ],
+   "boss_creature_id": 33361,
+   "boss_max_health": 260000,
+   "difficulty": "normal",
+   "encounter": "drift_catcher",
+   "event": null,
+   "group": [
+    {
+     "abilities": {
+      "damage": 17,
+      "heal": 0,
+      "interrupt": 3
+     },
+     "armor": 3138,
+     "assault_rating": 1675,
+     "class": "Warrior",
+     "gear": [
+      14087,
+      14091,
+      83742,
+      14089,
+      14088,
+      14086,
+      13122
+     ],
+     "gear_tier": "quest",
+     "level": 20,
+     "max_health": 11530,
+     "role": "tank"
+    },
+    {
+     "abilities": {
+      "damage": 10,
+      "heal": 7,
+      "interrupt": 1
+     },
+     "armor": 2540,
+     "assault_rating": 1678,
+     "class": "Medic",
+     "gear": [
+      17006,
+      17004,
+      83740,
+      17005,
+      17073,
+      17003,
+      13283
+     ],
+     "gear_tier": "quest",
+     "level": 20,
+     "max_health": 11620,
+     "role": "healer"
+    },
+    {
+     "abilities": {
+      "damage": 13,
+      "heal": 1,
+      "interrupt": 1
+     },
+     "armor": 2540,
+     "assault_rating": 1678,
+     "class": "Stalker",
+     "gear": [
+      17006,
+      17004,
+      83740,
+      17005,
+      17073,
+      17003,
+      13121
+     ],
+     "gear_tier": "quest",
+     "level": 20,
+     "max_health": 11620,
+     "role": "dps"
+    },
+    {
+     "abilities": {
+      "damage": 9,
+      "heal": 4,
+      "interrupt": 2
+     },
+     "armor": 1898,
+     "assault_rating": 1677,
+     "class": "Spellslinger",
+     "gear": [
+      17131,
+      17128,
+      83738,
+      17129,
+      29331,
+      17130,
+      13281
+     ],
+     "gear_tier": "quest",
+     "level": 20,
+     "max_health": 11590,
+     "role": "dps"
+    },
+    {
+     "abilities": {
+      "damage": 15,
+      "heal": 0,
+      "interrupt": 1
+     },
+     "armor": 3138,
+     "assault_rating": 1675,
+     "class": "Engineer",
+     "gear": [
+      14087,
+      14091,
+      83742,
+      14089,
+      14088,
+      14086,
+      13285
+     ],
+     "gear_tier": "quest",
+     "level": 20,
+     "max_health": 11530,
+     "role": "dps"
+    }
+   ],
+   "group_size": 5,
+   "joiners": 0,
+   "kill": true,
+   "name": "Overseer Drift-Catcher (optional, random)",
+   "open_world": false,
+   "result": "killed",
+   "roles": {
+    "dps": 3,
+    "healer": 1,
+    "tank": 1
+   },
+   "settings": {
+    "attempts": 3,
+    "dodge": 0.7,
+    "engage_delay_ms": 2000,
+    "gear": "quest",
+    "overrides": {
+     "boss_damage_scale": null,
+     "boss_health": null
+    },
+    "resources": "unlimited",
+    "seed": 1,
+    "strategy": "BezgelorWorld.EncounterSim.Strategies.StormtalonsLair",
+    "tick_ms": 400,
+    "time_limit_s": 600
+   },
+   "time_to_kill_s": 68.8,
+   "wipes": 0,
+   "world_id": 382
+  },
+  {
+   "attempts": [
+    {
+     "attempt": 1,
+     "boss_health_pct_at_end": 0.0,
+     "bot_actions": {
+      "cast": 822,
+      "move": 28
+     },
+     "cast_failures": {
+      "29874/51": 5,
+      "30354/51": 11,
+      "34522/182": 6,
+      "41543/51": 1,
+      "43609/15": 1,
+      "48584/182": 12,
+      "52133/51": 2,
+      "58524/15": 1,
+      "70953/182": 13
+     },
+     "damage_taken_by_source": {
+      "33361": 3258
+     },
+     "deaths": 0,
+     "duration_s": 70.3,
+     "encounter_events": [
+      {
+       "at_s": 70.3,
+       "event": "defeated"
+      }
+     ],
+     "event": null,
+     "group": [
+      {
+       "class": "Warrior",
+       "damage_dealt": 27571,
+       "damage_taken": 1152,
+       "deaths": 0,
+       "dps": 392,
+       "healing_received": 809,
+       "join_at_s": null,
+       "role": "tank"
+      },
+      {
+       "class": "Medic",
+       "damage_dealt": 93163,
+       "damage_taken": 1285,
+       "deaths": 0,
+       "dps": 1325,
+       "healing_received": 1061,
+       "join_at_s": null,
+       "role": "healer"
+      },
+      {
+       "class": "Stalker",
+       "damage_dealt": 59473,
+       "damage_taken": 644,
+       "deaths": 0,
+       "dps": 846,
+       "healing_received": 546,
+       "join_at_s": null,
+       "role": "dps"
+      },
+      {
+       "class": "Spellslinger",
+       "damage_dealt": 29248,
+       "damage_taken": 0,
+       "deaths": 0,
+       "dps": 416,
+       "healing_received": 0,
+       "join_at_s": null,
+       "role": "dps"
+      },
+      {
+       "class": "Engineer",
+       "damage_dealt": 50545,
+       "damage_taken": 177,
+       "deaths": 0,
+       "dps": 719,
+       "healing_received": 0,
+       "join_at_s": null,
+       "role": "dps"
+      }
+     ],
+     "group_size": 5,
+     "late_joiners": 0,
+     "mechanic_events": [],
+     "mechanics": [
+      {
+       "caster_creature_id": 33361,
+       "casts": 13,
+       "hits": 13,
+       "name": "[STL] Miniboss - Overseer Drift-Catcher - 2HL Staff - Auto-Attack - Tier 1",
+       "players_hit": 4,
+       "spell4_id": 74651
+      },
+      {
+       "caster_creature_id": 33361,
+       "casts": 5,
+       "hits": 5,
+       "name": "[STL] Trash - Static Paroxysm - Base n - Tier 1",
+       "players_hit": 4,
+       "spell4_id": 39955
+      },
+      {
+       "caster_creature_id": 33361,
+       "casts": 1,
+       "hits": 1,
+       "name": "[STL] Miniboss - Gust Convergence - Base - Tier 1",
+       "players_hit": 1,
+       "spell4_id": 39979
+      }
+     ],
+     "moments_of_opportunity": 2,
+     "phases": [],
+     "result": "killed",
+     "timeline": [
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 0.0,
+       "boss_health_pct": 100.0,
+       "players": 5,
+       "t_s": 0
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 17.1,
+       "boss_health_pct": 57.0,
+       "players": 5,
+       "t_s": 30
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 17.1,
+       "boss_health_pct": 14.7,
+       "players": 5,
+       "t_s": 60
+      }
+     ]
+    }
+   ],
+   "boss_creature_id": 33361,
+   "boss_max_health": 260000,
+   "difficulty": "normal",
+   "encounter": "drift_catcher",
+   "event": null,
+   "group": [
+    {
+     "abilities": {
+      "damage": 17,
+      "heal": 0,
+      "interrupt": 3
+     },
+     "armor": 3138,
+     "assault_rating": 1675,
+     "class": "Warrior",
+     "gear": [
+      14087,
+      14091,
+      83742,
+      14089,
+      14088,
+      14086,
+      13122
+     ],
+     "gear_tier": "quest",
+     "level": 20,
+     "max_health": 11530,
+     "role": "tank"
+    },
+    {
+     "abilities": {
+      "damage": 10,
+      "heal": 7,
+      "interrupt": 1
+     },
+     "armor": 2540,
+     "assault_rating": 1678,
+     "class": "Medic",
+     "gear": [
+      17006,
+      17004,
+      83740,
+      17005,
+      17073,
+      17003,
+      13283
+     ],
+     "gear_tier": "quest",
+     "level": 20,
+     "max_health": 11620,
+     "role": "healer"
+    },
+    {
+     "abilities": {
+      "damage": 13,
+      "heal": 1,
+      "interrupt": 1
+     },
+     "armor": 2540,
+     "assault_rating": 1678,
+     "class": "Stalker",
+     "gear": [
+      17006,
+      17004,
+      83740,
+      17005,
+      17073,
+      17003,
+      13121
+     ],
+     "gear_tier": "quest",
+     "level": 20,
+     "max_health": 11620,
+     "role": "dps"
+    },
+    {
+     "abilities": {
+      "damage": 9,
+      "heal": 4,
+      "interrupt": 2
+     },
+     "armor": 1898,
+     "assault_rating": 1677,
+     "class": "Spellslinger",
+     "gear": [
+      17131,
+      17128,
+      83738,
+      17129,
+      29331,
+      17130,
+      13281
+     ],
+     "gear_tier": "quest",
+     "level": 20,
+     "max_health": 11590,
+     "role": "dps"
+    },
+    {
+     "abilities": {
+      "damage": 15,
+      "heal": 0,
+      "interrupt": 1
+     },
+     "armor": 3138,
+     "assault_rating": 1675,
+     "class": "Engineer",
+     "gear": [
+      14087,
+      14091,
+      83742,
+      14089,
+      14088,
+      14086,
+      13285
+     ],
+     "gear_tier": "quest",
+     "level": 20,
+     "max_health": 11530,
+     "role": "dps"
+    }
+   ],
+   "group_size": 5,
+   "joiners": 0,
+   "kill": true,
+   "name": "Overseer Drift-Catcher (optional, random)",
+   "open_world": false,
+   "result": "killed",
+   "roles": {
+    "dps": 3,
+    "healer": 1,
+    "tank": 1
+   },
+   "settings": {
+    "attempts": 3,
+    "dodge": 0.7,
+    "engage_delay_ms": 2000,
+    "gear": "quest",
+    "overrides": {
+     "boss_damage_scale": null,
+     "boss_health": null
+    },
+    "resources": "unlimited",
+    "seed": 2,
+    "strategy": "BezgelorWorld.EncounterSim.Strategies.StormtalonsLair",
+    "tick_ms": 400,
+    "time_limit_s": 600
+   },
+   "time_to_kill_s": 70.3,
+   "wipes": 0,
+   "world_id": 382
+  },
+  {
+   "attempts": [
+    {
+     "attempt": 1,
+     "boss_health_pct_at_end": 0.0,
+     "bot_actions": {
+      "cast": 2682,
+      "move": 216
+     },
+     "cast_failures": {
+      "29874/51": 21,
+      "30354/51": 34,
+      "34522/182": 27,
+      "34836/51": 2,
+      "35356/15": 1,
+      "36052/15": 1,
+      "38779/53": 1,
+      "38825/182": 29,
+      "38841/15": 1,
+      "41341/15": 1,
+      "41543/51": 2,
+      "41866/51": 6,
+      "43609/15": 1,
+      "48584/182": 25,
+      "52133/51": 6,
+      "54342/15": 1,
+      "70953/182": 51
+     },
+     "damage_taken_by_source": {
+      "17163": 2298
+     },
+     "deaths": 0,
+     "duration_s": 235.3,
+     "encounter_events": [
+      {
+       "at_s": 0.0,
+       "event": "engaged"
+      },
+      {
+       "at_s": 235.3,
+       "event": "defeated"
+      }
+     ],
+     "event": null,
+     "group": [
+      {
+       "class": "Warrior",
+       "damage_dealt": 63669,
+       "damage_taken": 201,
+       "deaths": 0,
+       "dps": 271,
+       "healing_received": 201,
+       "join_at_s": null,
+       "role": "tank"
+      },
+      {
+       "class": "Medic",
+       "damage_dealt": 217251,
+       "damage_taken": 119,
+       "deaths": 0,
+       "dps": 923,
+       "healing_received": 119,
+       "join_at_s": null,
+       "role": "healer"
+      },
+      {
+       "class": "Stalker",
+       "damage_dealt": 148624,
+       "damage_taken": 424,
+       "deaths": 0,
+       "dps": 632,
+       "healing_received": 356,
+       "join_at_s": null,
+       "role": "dps"
+      },
+      {
+       "class": "Spellslinger",
+       "damage_dealt": 78183,
+       "damage_taken": 1430,
+       "deaths": 0,
+       "dps": 332,
+       "healing_received": 1430,
+       "join_at_s": null,
+       "role": "dps"
+      },
+      {
+       "class": "Engineer",
+       "damage_dealt": 142273,
+       "damage_taken": 124,
+       "deaths": 0,
+       "dps": 605,
+       "healing_received": 103,
+       "join_at_s": null,
+       "role": "dps"
+      }
+     ],
+     "group_size": 5,
+     "late_joiners": 0,
+     "mechanic_events": [
+      {
+       "at_s": 8.9,
+       "mechanic": "challenge 2382",
+       "outcome": "failed"
+      },
+      {
+       "at_s": 32.8,
+       "mechanic": "static_wave",
+       "outcome": "interrupted"
+      },
+      {
+       "at_s": 96.4,
+       "mechanic": "static_wave",
+       "outcome": "interrupted"
+      },
+      {
+       "at_s": 124.0,
+       "mechanic": "eye_of_the_storm",
+       "outcome": "started"
+      }
+     ],
+     "mechanics": [
+      {
+       "caster_creature_id": 17163,
+       "casts": 243,
+       "hits": 342,
+       "name": "[STL] e314 - (N/V) Stormtalon - Lighting Storm - Proxy - Tier 1",
+       "players_hit": 4,
+       "spell4_id": 39826
+      },
+      {
+       "caster_creature_id": 17163,
+       "casts": 36,
+       "hits": 75,
+       "name": "[STL] e314 - (N/V) Stormtalon - Auto-Attack #1 - Tier 1",
+       "players_hit": 5,
+       "spell4_id": 39579
+      },
+      {
+       "caster_creature_id": 17163,
+       "casts": 55,
+       "hits": 58,
+       "name": "[STL] e314 - (N/V) Stormtalon - Lightning Rod - Proxy - Tier 2",
+       "players_hit": 4,
+       "spell4_id": 63110
+      },
+      {
+       "caster_creature_id": 17163,
+       "casts": 34,
+       "hits": 56,
+       "name": "[STL] e314 - (N/V) Stormtalon - Auto-Attack #2 - Tier 1",
+       "players_hit": 5,
+       "spell4_id": 39580
+      },
+      {
+       "caster_creature_id": 17163,
+       "casts": 55,
+       "hits": 55,
+       "name": "[STL] e314 - (N/V) Stormtalon - Lightning Rod - Proxy - Tier 1",
+       "players_hit": 3,
+       "spell4_id": 39796
+      },
+      {
+       "caster_creature_id": 17163,
+       "casts": 57,
+       "hits": 43,
+       "name": "[STL] e314 - (V) Stormtalon - Electric Charge - Auto-Attack Proxy - Tier 1",
+       "players_hit": 5,
+       "spell4_id": 70501
+      },
+      {
+       "caster_creature_id": 17163,
+       "casts": 57,
+       "hits": 43,
+       "name": "[STL] e314 - (V) Stormtalon - Electric Charge - Debuff - Tier 1",
+       "players_hit": 5,
+       "spell4_id": 70504
+      },
+      {
+       "caster_creature_id": 17163,
+       "casts": 40,
+       "hits": 40,
+       "name": "[STL] e314 - (N) Stormtalon - Thunder Call - Lightning Proxy - Tier 1",
+       "players_hit": 3,
+       "spell4_id": 39641
+      },
+      {
+       "caster_creature_id": 17163,
+       "casts": 27,
+       "hits": 27,
+       "name": "[STL] e314 - (N/V) Stormtalon - Lightning Storm - Base - Tier 1",
+       "players_hit": 2,
+       "spell4_id": 39825
+      },
+      {
+       "caster_creature_id": 17163,
+       "casts": 12,
+       "hits": 13,
+       "name": "[STL] e314 - (N/V) Stormtalon - Lightning Strikes - Tier 1",
+       "players_hit": 5,
+       "spell4_id": 39596
+      },
+      {
+       "caster_creature_id": 17163,
+       "casts": 12,
+       "hits": 12,
+       "name": "[STL] e314 - (N/V) Stormtalon - Lightning Strike - Tier 1",
+       "players_hit": 5,
+       "spell4_id": 40647
+      },
+      {
+       "caster_creature_id": 17163,
+       "casts": 5,
+       "hits": 5,
+       "name": "[STL] e314 - (N/V) Stormtalon - Lightning Rod - Base - Tier 1",
+       "players_hit": 3,
+       "spell4_id": 39793
+      },
+      {
+       "caster_creature_id": 17163,
+       "casts": 5,
+       "hits": 5,
+       "name": "[STL] e314 - (N/V) Stormtalon - Thunder Call 2 - Proxy Holder - Tier 1",
+       "players_hit": 3,
+       "spell4_id": 39891
+      }
+     ],
+     "moments_of_opportunity": 2,
+     "phases": [
+      {
+       "at_s": 31.2,
+       "name": "Stormtalon",
+       "phase": 2
+      },
+      {
+       "at_s": 96.0,
+       "name": "Stormtalon",
+       "phase": 3
+      },
+      {
+       "at_s": 124.0,
+       "name": "Stormtalon",
+       "phase": 4
+      }
+     ],
+     "result": "killed",
+     "timeline": [
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 0.4,
+       "boss_health_pct": 100.0,
+       "players": 5,
+       "t_s": 0
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 19.1,
+       "boss_health_pct": 87.2,
+       "players": 5,
+       "t_s": 30
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 26.7,
+       "boss_health_pct": 74.3,
+       "players": 5,
+       "t_s": 60
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 27.6,
+       "boss_health_pct": 62.9,
+       "players": 5,
+       "t_s": 90
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 27.5,
+       "boss_health_pct": 51.4,
+       "players": 5,
+       "t_s": 120
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 22.6,
+       "boss_health_pct": 39.5,
+       "players": 5,
+       "t_s": 150
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 23.2,
+       "boss_health_pct": 24.7,
+       "players": 5,
+       "t_s": 180
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 23.2,
+       "boss_health_pct": 10.8,
+       "players": 5,
+       "t_s": 210
+      }
+     ]
+    }
+   ],
+   "boss_creature_id": 17163,
+   "boss_max_health": 650000,
+   "difficulty": "normal",
+   "encounter": "stormtalon",
+   "event": null,
+   "group": [
+    {
+     "abilities": {
+      "damage": 17,
+      "heal": 0,
+      "interrupt": 3
+     },
+     "armor": 3138,
+     "assault_rating": 1675,
+     "class": "Warrior",
+     "gear": [
+      14087,
+      14091,
+      83742,
+      14089,
+      14088,
+      14086,
+      13122
+     ],
+     "gear_tier": "quest",
+     "level": 20,
+     "max_health": 11530,
+     "role": "tank"
+    },
+    {
+     "abilities": {
+      "damage": 10,
+      "heal": 7,
+      "interrupt": 1
+     },
+     "armor": 2540,
+     "assault_rating": 1678,
+     "class": "Medic",
+     "gear": [
+      17006,
+      17004,
+      83740,
+      17005,
+      17073,
+      17003,
+      13283
+     ],
+     "gear_tier": "quest",
+     "level": 20,
+     "max_health": 11620,
+     "role": "healer"
+    },
+    {
+     "abilities": {
+      "damage": 13,
+      "heal": 1,
+      "interrupt": 1
+     },
+     "armor": 2540,
+     "assault_rating": 1678,
+     "class": "Stalker",
+     "gear": [
+      17006,
+      17004,
+      83740,
+      17005,
+      17073,
+      17003,
+      13121
+     ],
+     "gear_tier": "quest",
+     "level": 20,
+     "max_health": 11620,
+     "role": "dps"
+    },
+    {
+     "abilities": {
+      "damage": 9,
+      "heal": 4,
+      "interrupt": 2
+     },
+     "armor": 1898,
+     "assault_rating": 1677,
+     "class": "Spellslinger",
+     "gear": [
+      17131,
+      17128,
+      83738,
+      17129,
+      29331,
+      17130,
+      13281
+     ],
+     "gear_tier": "quest",
+     "level": 20,
+     "max_health": 11590,
+     "role": "dps"
+    },
+    {
+     "abilities": {
+      "damage": 15,
+      "heal": 0,
+      "interrupt": 1
+     },
+     "armor": 3138,
+     "assault_rating": 1675,
+     "class": "Engineer",
+     "gear": [
+      14087,
+      14091,
+      83742,
+      14089,
+      14088,
+      14086,
+      13285
+     ],
+     "gear_tier": "quest",
+     "level": 20,
+     "max_health": 11530,
+     "role": "dps"
+    }
+   ],
+   "group_size": 5,
+   "joiners": 0,
+   "kill": true,
+   "name": "Stormtalon",
+   "open_world": false,
+   "result": "killed",
+   "roles": {
+    "dps": 3,
+    "healer": 1,
+    "tank": 1
+   },
+   "settings": {
+    "attempts": 3,
+    "dodge": 0.7,
+    "engage_delay_ms": 2000,
+    "gear": "quest",
+    "overrides": {
+     "boss_damage_scale": null,
+     "boss_health": null
+    },
+    "resources": "unlimited",
+    "seed": 1,
+    "strategy": "BezgelorWorld.EncounterSim.Strategies.StormtalonsLair",
+    "tick_ms": 400,
+    "time_limit_s": 600
+   },
+   "time_to_kill_s": 235.3,
+   "wipes": 0,
+   "world_id": 382
+  },
+  {
+   "attempts": [
+    {
+     "attempt": 1,
+     "boss_health_pct_at_end": 0.0,
+     "bot_actions": {
+      "cast": 2285,
+      "move": 178
+     },
+     "cast_failures": {
+      "29874/51": 19,
+      "30354/51": 20,
+      "34522/182": 30,
+      "34836/51": 1,
+      "35356/15": 1,
+      "36052/15": 2,
+      "38825/182": 18,
+      "41484/51": 2,
+      "41543/51": 5,
+      "41866/51": 6,
+      "43609/15": 3,
+      "48584/182": 32,
+      "52133/51": 7,
+      "57978/15": 2,
+      "58524/15": 1,
+      "70953/182": 41
+     },
+     "damage_taken_by_source": {
+      "17163": 4295
+     },
+     "deaths": 0,
+     "duration_s": 199.4,
+     "encounter_events": [
+      {
+       "at_s": 0.0,
+       "event": "engaged"
+      },
+      {
+       "at_s": 198.2,
+       "event": "engaged"
+      },
+      {
+       "at_s": 198.2,
+       "event": "reset"
+      },
+      {
+       "at_s": 199.4,
+       "event": "defeated"
+      }
+     ],
+     "event": null,
+     "group": [
+      {
+       "class": "Warrior",
+       "damage_dealt": 57836,
+       "damage_taken": 792,
+       "deaths": 0,
+       "dps": 290,
+       "healing_received": 792,
+       "join_at_s": null,
+       "role": "tank"
+      },
+      {
+       "class": "Medic",
+       "damage_dealt": 234433,
+       "damage_taken": 689,
+       "deaths": 0,
+       "dps": 1176,
+       "healing_received": 689,
+       "join_at_s": null,
+       "role": "healer"
+      },
+      {
+       "class": "Stalker",
+       "damage_dealt": 152506,
+       "damage_taken": 257,
+       "deaths": 0,
+       "dps": 765,
+       "healing_received": 257,
+       "join_at_s": null,
+       "role": "dps"
+      },
+      {
+       "class": "Spellslinger",
+       "damage_dealt": 74848,
+       "damage_taken": 1937,
+       "deaths": 0,
+       "dps": 375,
+       "healing_received": 1937,
+       "join_at_s": null,
+       "role": "dps"
+      },
+      {
+       "class": "Engineer",
+       "damage_dealt": 130377,
+       "damage_taken": 620,
+       "deaths": 0,
+       "dps": 654,
+       "healing_received": 620,
+       "join_at_s": null,
+       "role": "dps"
+      }
+     ],
+     "group_size": 5,
+     "late_joiners": 0,
+     "mechanic_events": [
+      {
+       "at_s": 6.9,
+       "mechanic": "challenge 2382",
+       "outcome": "failed"
+      },
+      {
+       "at_s": 27.5,
+       "mechanic": "static_wave",
+       "outcome": "interrupted"
+      },
+      {
+       "at_s": 75.6,
+       "mechanic": "static_wave",
+       "outcome": "interrupted"
+      },
+      {
+       "at_s": 101.1,
+       "mechanic": "eye_of_the_storm",
+       "outcome": "started"
+      }
+     ],
+     "mechanics": [
+      {
+       "caster_creature_id": 17163,
+       "casts": 242,
+       "hits": 242,
+       "name": "[STL] e314 - (N/V) Stormtalon - Lighting Storm - Proxy - Tier 1",
+       "players_hit": 3,
+       "spell4_id": 39826
+      },
+      {
+       "caster_creature_id": 17163,
+       "casts": 34,
+       "hits": 66,
+       "name": "[STL] e314 - (N/V) Stormtalon - Auto-Attack #1 - Tier 1",
+       "players_hit": 5,
+       "spell4_id": 39579
+      },
+      {
+       "caster_creature_id": 17163,
+       "casts": 32,
+       "hits": 62,
+       "name": "[STL] e314 - (N/V) Stormtalon - Auto-Attack #2 - Tier 1",
+       "players_hit": 5,
+       "spell4_id": 39580
+      },
+      {
+       "caster_creature_id": 17163,
+       "casts": 32,
+       "hits": 48,
+       "name": "[STL] e314 - (N) Stormtalon - Thunder Call - Lightning Proxy - Tier 1",
+       "players_hit": 5,
+       "spell4_id": 39641
+      },
+      {
+       "caster_creature_id": 17163,
+       "casts": 45,
+       "hits": 45,
+       "name": "[STL] e314 - (N/V) Stormtalon - Lightning Rod - Proxy - Tier 1",
+       "players_hit": 5,
+       "spell4_id": 39796
+      },
+      {
+       "caster_creature_id": 17163,
+       "casts": 45,
+       "hits": 45,
+       "name": "[STL] e314 - (N/V) Stormtalon - Lightning Rod - Proxy - Tier 2",
+       "players_hit": 5,
+       "spell4_id": 63110
+      },
+      {
+       "caster_creature_id": 17163,
+       "casts": 43,
+       "hits": 36,
+       "name": "[STL] e314 - (V) Stormtalon - Electric Charge - Auto-Attack Proxy - Tier 1",
+       "players_hit": 5,
+       "spell4_id": 70501
+      },
+      {
+       "caster_creature_id": 17163,
+       "casts": 43,
+       "hits": 36,
+       "name": "[STL] e314 - (V) Stormtalon - Electric Charge - Debuff - Tier 1",
+       "players_hit": 5,
+       "spell4_id": 70504
+      },
+      {
+       "caster_creature_id": 17163,
+       "casts": 27,
+       "hits": 27,
+       "name": "[STL] e314 - (N/V) Stormtalon - Lightning Storm - Base - Tier 1",
+       "players_hit": 3,
+       "spell4_id": 39825
+      },
+      {
+       "caster_creature_id": 17163,
+       "casts": 11,
+       "hits": 12,
+       "name": "[STL] e314 - (N/V) Stormtalon - Lightning Strikes - Tier 1",
+       "players_hit": 5,
+       "spell4_id": 39596
+      },
+      {
+       "caster_creature_id": 17163,
+       "casts": 11,
+       "hits": 11,
+       "name": "[STL] e314 - (N/V) Stormtalon - Lightning Strike - Tier 1",
+       "players_hit": 5,
+       "spell4_id": 40647
+      },
+      {
+       "caster_creature_id": 17163,
+       "casts": 5,
+       "hits": 5,
+       "name": "[STL] e314 - (N/V) Stormtalon - Lightning Rod - Base - Tier 1",
+       "players_hit": 5,
+       "spell4_id": 39793
+      },
+      {
+       "caster_creature_id": 17163,
+       "casts": 4,
+       "hits": 4,
+       "name": "[STL] e314 - (N/V) Stormtalon - Thunder Call 2 - Proxy Holder - Tier 1",
+       "players_hit": 4,
+       "spell4_id": 39891
+      }
+     ],
+     "moments_of_opportunity": 2,
+     "phases": [
+      {
+       "at_s": 27.1,
+       "name": "Stormtalon",
+       "phase": 2
+      },
+      {
+       "at_s": 75.2,
+       "name": "Stormtalon",
+       "phase": 3
+      },
+      {
+       "at_s": 101.1,
+       "name": "Stormtalon",
+       "phase": 4
+      }
+     ],
+     "result": "killed",
+     "timeline": [
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 0.4,
+       "boss_health_pct": 100.0,
+       "players": 5,
+       "t_s": 0
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 12.7,
+       "boss_health_pct": 84.8,
+       "players": 5,
+       "t_s": 30
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 29.3,
+       "boss_health_pct": 68.6,
+       "players": 5,
+       "t_s": 60
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 32.4,
+       "boss_health_pct": 55.0,
+       "players": 5,
+       "t_s": 90
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 34.7,
+       "boss_health_pct": 40.3,
+       "players": 5,
+       "t_s": 120
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 36.3,
+       "boss_health_pct": 25.5,
+       "players": 5,
+       "t_s": 150
+      },
+      {
+       "alive": 5,
+       "boss_from_anchor_m": 44.0,
+       "boss_health_pct": 9.3,
+       "players": 5,
+       "t_s": 180
+      }
+     ]
+    }
+   ],
+   "boss_creature_id": 17163,
+   "boss_max_health": 650000,
+   "difficulty": "normal",
+   "encounter": "stormtalon",
+   "event": null,
+   "group": [
+    {
+     "abilities": {
+      "damage": 17,
+      "heal": 0,
+      "interrupt": 3
+     },
+     "armor": 3138,
+     "assault_rating": 1675,
+     "class": "Warrior",
+     "gear": [
+      14087,
+      14091,
+      83742,
+      14089,
+      14088,
+      14086,
+      13122
+     ],
+     "gear_tier": "quest",
+     "level": 20,
+     "max_health": 11530,
+     "role": "tank"
+    },
+    {
+     "abilities": {
+      "damage": 10,
+      "heal": 7,
+      "interrupt": 1
+     },
+     "armor": 2540,
+     "assault_rating": 1678,
+     "class": "Medic",
+     "gear": [
+      17006,
+      17004,
+      83740,
+      17005,
+      17073,
+      17003,
+      13283
+     ],
+     "gear_tier": "quest",
+     "level": 20,
+     "max_health": 11620,
+     "role": "healer"
+    },
+    {
+     "abilities": {
+      "damage": 13,
+      "heal": 1,
+      "interrupt": 1
+     },
+     "armor": 2540,
+     "assault_rating": 1678,
+     "class": "Stalker",
+     "gear": [
+      17006,
+      17004,
+      83740,
+      17005,
+      17073,
+      17003,
+      13121
+     ],
+     "gear_tier": "quest",
+     "level": 20,
+     "max_health": 11620,
+     "role": "dps"
+    },
+    {
+     "abilities": {
+      "damage": 9,
+      "heal": 4,
+      "interrupt": 2
+     },
+     "armor": 1898,
+     "assault_rating": 1677,
+     "class": "Spellslinger",
+     "gear": [
+      17131,
+      17128,
+      83738,
+      17129,
+      29331,
+      17130,
+      13281
+     ],
+     "gear_tier": "quest",
+     "level": 20,
+     "max_health": 11590,
+     "role": "dps"
+    },
+    {
+     "abilities": {
+      "damage": 15,
+      "heal": 0,
+      "interrupt": 1
+     },
+     "armor": 3138,
+     "assault_rating": 1675,
+     "class": "Engineer",
+     "gear": [
+      14087,
+      14091,
+      83742,
+      14089,
+      14088,
+      14086,
+      13285
+     ],
+     "gear_tier": "quest",
+     "level": 20,
+     "max_health": 11530,
+     "role": "dps"
+    }
+   ],
+   "group_size": 5,
+   "joiners": 0,
+   "kill": true,
+   "name": "Stormtalon",
+   "open_world": false,
+   "result": "killed",
+   "roles": {
+    "dps": 3,
+    "healer": 1,
+    "tank": 1
+   },
+   "settings": {
+    "attempts": 3,
+    "dodge": 0.7,
+    "engage_delay_ms": 2000,
+    "gear": "quest",
+    "overrides": {
+     "boss_damage_scale": null,
+     "boss_health": null
+    },
+    "resources": "unlimited",
+    "seed": 2,
+    "strategy": "BezgelorWorld.EncounterSim.Strategies.StormtalonsLair",
+    "tick_ms": 400,
+    "time_limit_s": 600
+   },
+   "time_to_kill_s": 199.4,
+   "wipes": 0,
+   "world_id": 382
+  }
+ ]
+}

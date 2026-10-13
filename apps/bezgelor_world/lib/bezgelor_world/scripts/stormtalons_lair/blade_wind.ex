@@ -221,9 +221,9 @@ defmodule BezgelorWorld.Scripts.StormtalonsLair.Channeler do
   @vulnerable_ms 8_500
 
   # Normal health: designed (the client's formula gives 59,493, Jabbithole's
-  # launch value 70,956; tuned with the encounter simulator so the barrier
-  # phase takes about a minute, docs/design/designed-values.md).
-  @health %{17_173 => 30_000}
+  # launch value 70,956; 24,000 from the encounter simulator of 2026-10-13: the
+  # fight takes 2:30 with the group's unlimited resources, docs/design/designed-values.md).
+  @health %{17_173 => 24_000}
 
   @impl true
   def on_load(ctx) do
