@@ -1,0 +1,108 @@
+# Reporting a bug
+
+Found something wrong in the game? Tell us from inside the game. It takes a minute, and you don't
+need to leave or open a website. Your report goes straight to the people who build Bezgelor,
+together with the details they need to find the problem.
+
+There are two ways to report: typing `!bug` in chat, or using the game's own **Report a Bug**
+window. Both send the same kind of report.
+
+## The quick way: `!bug` in chat
+
+Type `!bug` in any chat channel and press Enter. The game asks you a few short questions. You
+answer by typing `!bug` followed by a number from the list, or by `!bug` followed by your own
+words.
+
+**Example:** a quest objective that didn't count.
+
+```
+You:  !bug
+Game: Let's report a problem. Which part of the game is it about?
+      1. Quest  2. Combat or an ability  3. An item or a vendor
+      4. A character in the world (NPC or creature)  5. Housing
+      6. Crafting  7. PvP or an instance  8. Something else
+You:  !bug 1
+Game: Which quest is it?
+      1. Reporting for Duty
+      0. None of these
+You:  !bug 1
+Game: What went wrong?
+      1. An objective didn't count  2. The quest didn't appear or I can't get it
+      3. I can't hand it in  4. Something else
+You:  !bug 1
+Game: Now tell me what happened in your own words, in one message.
+You:  !bug I killed three yetis and the tracker still says 0
+Game: Here is your report. ... Send it? !bug yes to send, !bug cancel to stop.
+You:  !bug yes
+Game: Thank you! Your report (number 12) was sent to the developers.
+```
+
+### Everything you can type
+
+| Type | What it does |
+|---|---|
+| `!bug` | Start a report |
+| `!bug 3` | Pick option 3 from the list the game just showed you |
+| `!bug` and your own words | Describe the problem (up to 500 characters). You can do this at any step, even first. |
+| `!bug yes` | Send the report after you've checked the summary |
+| `!bug cancel` | Stop. Nothing is sent. |
+| `!bug status` | See your recent reports and where each one stands |
+| `!bug help` | A short reminder of these commands |
+
+If you walk away in the middle, the report is cancelled after 10 minutes.
+
+### Tips for a useful report
+
+- **Report it where it happened.** The game records where you are and what you're targeting, so
+  report while you're still there, ideally straight away.
+- **For a combat problem, target the creature first.** The game then records which creature it
+  was and the last abilities you used, and you can pick the ability that went wrong.
+- **Say what you expected and what happened instead.** "The boss's ground circle hit me after I'd
+  left it" is more useful than "combat is broken".
+- **If you remember how it worked in the original WildStar, say so.** Bezgelor is rebuilt from
+  what survives of the original game, and some details are our best guess. Your memory is
+  evidence we can't get any other way.
+- **One problem per report.** Two separate bugs are easier to fix as two reports.
+
+## The game's Report a Bug window
+
+The game's own **Report a Bug** window (in the Interface menu) works too. Choose a category and
+subcategory, pick a quest if it's about one, click the creature or character it's about if
+there is one, describe the problem, and send it. You'll see a short confirmation in chat.
+
+The **Report Player** window is separate. It's for reporting another player (spam, bots,
+cheating). Those reports go to the staff, not to the bug list.
+
+## What happens next
+
+1. **Received.** Your report is stored straight away.
+2. **With the developers.** Within a few minutes it is added to the developers' bug list.
+3. **When someone has looked at it, you get an in-game mail** from "Game Master". It says
+   whether the problem was confirmed, fixed, already known (a duplicate), or something we've
+   decided not to change. Sometimes it includes a short note from the developer.
+
+You can check at any time with `!bug status`.
+
+You can send a report every 30 seconds, and up to 5 in an hour. That's plenty for real bugs, and
+it keeps the list readable.
+
+## What a report includes
+
+To find the problem, a report automatically includes:
+
+- your character (class, level, race, faction), where you are, and the server version;
+- the quest you picked, with each objective's progress;
+- what you're targeting (which creature, its level and health);
+- the last ten abilities you used;
+- what happened to your character in the last minute (for example kills, damage, quest updates)
+  and the server's technical log lines about your character from that minute.
+
+A report **doesn't** include your chat messages or whispers, your e-mail address or your IP
+address. The only text in it is what you wrote. Reports are read by the people who work on
+Bezgelor. The public bug list never shows your character name or account.
+
+## When not to use `!bug`
+
+- **Stuck, can't log in, or lost something valuable?** Use `!bug` if you can still play. If you
+  can't get into the game, ask on Discord or open an issue on GitHub (links are on the website).
+- **A problem with another player:** use the game's Report Player window.
