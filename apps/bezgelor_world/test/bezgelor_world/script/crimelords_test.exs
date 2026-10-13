@@ -159,7 +159,7 @@ defmodule BezgelorWorld.Script.CrimelordsTest do
         end
       end
 
-      assert Definitions.get(146).medal == :bonus and Definitions.get(146).bonus == [5225, 5226, 5227]
+      assert Definitions.get(146).medal == :points and Definitions.get(146).bonus == [5225, 5226, 5227] and Definitions.get(146).thresholds == [1000, 2000, 3000]
     end
 
     test "every creature that credits an objective is spawned by the variant that has the objective, at least as often as the objective needs" do

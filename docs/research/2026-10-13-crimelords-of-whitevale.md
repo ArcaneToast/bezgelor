@@ -72,7 +72,7 @@ Telemetry and game events: `encounter.phase`, `encounter.defeated`, `encounter.r
   difficulties once, spells exist, health matches the archived figures, Level 1 facts) and the events: each of the 41 sub-events,
   every variant, is won on the pure event engine by crediting its objectives in chain order; every credited creature is spawned at
   least as often as its objective needs.
-* `apps/bezgelor_world/test/bezgelor_world/script/crimelords_zone_test.exs` (38): zone tests with the client oracle on every packet:
+* `apps/bezgelor_world/test/bezgelor_world/script/crimelords_zone_test.exs` (about 40): zone tests with the client oracle on every packet:
   each of 21 bosses casts its rotation (telegraphs accepted), Barugh's waves, Skarn's hound, Tragg's phase, the veteran extras; the
   flow (`Flow` pure; the intro's chain step by step with its creatures; the Retaliation vote; a chain to its end and the next round;
   a missed deadline; six rounds to the Null Point; the Redmoon finale to the medals; a death costing gold, the hour silver);
