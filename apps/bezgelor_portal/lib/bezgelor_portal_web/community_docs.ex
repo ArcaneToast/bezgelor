@@ -18,6 +18,8 @@ defmodule BezgelorPortalWeb.CommunityDocs do
 
   # slug, file below docs/community, summary for the index card
   @pages [
+    {"fidelity-map", "fidelity-map.md",
+     "Every game system and zone rated on one scale (playable, faithful, checked against retail), with the evidence and what it takes to go further."},
     {"instance-testing", "instance-testing.md",
      "How instances and bosses are built, tested headless, tuned and compared with retail, and the results for every boss."},
     {"wildstar-delta", "wildstar-delta.md",
