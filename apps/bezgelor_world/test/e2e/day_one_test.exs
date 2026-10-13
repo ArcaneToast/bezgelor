@@ -36,6 +36,7 @@ defmodule BezgelorWorld.E2E.DayOneTest do
       the creatures within this many levels of the character around the start point
       (class against class on equal ground; the report's `fights` list is the measurement)
     * `DAY_ONE_TRACE` - `1` to note our spell traffic (start, go, finish, interrupts, refusals) with times
+    * `DAY_ONE_WEAR` - a scenario starts with every worn item at this durability percent (the repair trip)
     * `DAY_ONE_BOT` - `basic` for the first bot (every slotted ability in turn, no
       resting between fights, no repairs); default: the bot that rests, heals and repairs
     * `DAY_ONE_REPORT_DIR` (default `tmp/day_one` under the umbrella root)
@@ -165,6 +166,7 @@ defmodule BezgelorWorld.E2E.DayOneTest do
         config = Map.put(config, :bot, if(System.get_env("DAY_ONE_BOT") == "basic", do: :basic, else: :v2))
         config = Map.merge(config, scenario())
         config = if System.get_env("DAY_ONE_TRACE"), do: Map.put(config, :trace, true), else: config
+        config = if wear = System.get_env("DAY_ONE_WEAR"), do: Map.put(config, :wear, String.to_integer(wear)), else: config
 
         report =
           try do

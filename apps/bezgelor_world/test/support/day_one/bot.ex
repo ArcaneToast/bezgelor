@@ -279,6 +279,8 @@ defmodule BezgelorWorld.DayOne.Bot do
   defp scenario_start(%{config: %{start_at: {world, {x, y, z}, level}}} = s) do
     s = chat(s, "character level #{level}")
     {s, _} = pump(s, 1_500)
+    # DAY_ONE_WEAR=<percent>: start with every worn item at that durability (exercises the repair trip).
+    s = if wear = Map.get(s.config, :wear), do: elem(pump(chat(chat(s, "currency character add credits 5000"), "durability set #{wear}"), 800), 0), else: s
     s = teleport(s, world, {x, y, z})
     s = %{s | level: current_level(s)}
     s = maybe_level_up(s)
@@ -2168,6 +2170,12 @@ defmodule BezgelorWorld.DayOne.Bot do
     durable != [] and (Enum.any?(durable, &(&1 <= 0)) or Enum.sum(durable) / length(durable) < 60)
   end
 
+  # Any creature repairs on this server (an empty shop, designed); a person looks for the armorer or a merchant.
+  defp repair_vendor?(cid) do
+    match?({:ok, _}, BezgelorData.Store.get_entity_vendor(cid)) or
+      Regex.match?(~r/armorer|vendor|merchant|trader|quartermaster|weaponsmith|supplier/i, to_string(Knowledge.creature_name(cid)))
+  end
+
   defp repair_trip(s), do: Clock.within(:housekeeping, fn -> repair_trip_untimed(s) end)
 
   defp repair_trip_untimed(s) do
@@ -2176,7 +2184,7 @@ defmodule BezgelorWorld.DayOne.Bot do
     spawns = Knowledge.spawns(world)
 
     candidates =
-      for {cid, list} <- spawns, match?({:ok, _}, BezgelorData.Store.get_entity_vendor(cid)), sp <- list, sp.live, do: {cid, sp.position}
+      for {cid, list} <- spawns, repair_vendor?(cid), sp <- list, sp.live, do: {cid, sp.position}
 
     case Enum.min_by(candidates, fn {_, pos} -> Knowledge.distance(pos, home) end, fn -> nil end) do
       nil ->
@@ -2196,6 +2204,7 @@ defmodule BezgelorWorld.DayOne.Bot do
 
             {s, done} = await(s, &(elem(&1, 0) in [:server_repair_completed, :server_generic_error, :server_item_error]), 3_000)
             s = %{s | report: Report.count(s.report, if(match?({:server_repair_completed, _}, done), do: :repairs, else: :repairs_refused))}
+            s = note(s, "repair at #{inspect(Knowledge.creature_name(cid))}: #{inspect(done && elem(done, 0))} #{done && Base.encode16(elem(done, 1))}")
             travel(s, world, home)
         end
     end

@@ -159,9 +159,7 @@
             }
           ],
           "next_experiment": "Cast Telekinetic Strike at a training dummy in the client and read the combat log: one damage line per cast (matches) or three.",
-          "special_cases": [
-            "BezgelorWorld.Spell.Caster.select_targets/4 collapses rows of equal geometry (shape, parameters, placement, facing)"
-          ]
+          "special_cases": []
         },
         "8": {
           "name": "Unknown08",
