@@ -381,7 +381,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
             "!store mode|list|info|on|off|price|reset|buy ... | !rewardtrack list|points|reset | !dailylogin [set|claim|reset] | " <>
             "!costume unlock|forget|list|wear|clear | !dye unlock|list | !pet flair|vanity|summon|dismiss|list | " <>
             "!script list|errors|reload|signal <name>|cinematic <name>|damage <percent> | " <>
-            "!loot pinata [unit|notify|faction|display] [copper]|pinata kill|pinatas [on|off] | " <>
+            "!loot pinata [nodisplay|unit|notify|faction] [copper]|pinata kill|pinatas [on|off] | " <>
             "!event list|start <id>|stop <id>|advance <id> <obj> [n]|activate <id> <obj> | " <>
             "!challenge list|unlock|start|abandon|cooldown <id>|advance <id> [n] | " <>
             "!guild [create <name>|circle <name>|influence <n>|money <n>|give <tab> <item> [n]|perk <id>|disband|leader <name>] | " <>

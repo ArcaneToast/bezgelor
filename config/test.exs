@@ -81,10 +81,6 @@ config :bezgelor_events,
   persist: false,
   ip_salt: "test-salt"
 
-# Tests keep covering achievement progress packets; dev and prod hold them back
-# until the progress encoding that crashed the client is fixed
-# (BezgelorWorld.Progress.Achievements.client_visible?/1).
-config :bezgelor_world, send_achievement_progress: true
 config :bezgelor_world, send_archive_updates: true
 
 # Player bug reports: tests never touch the repository's own `.beads` tracker. The sync job is off

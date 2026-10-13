@@ -626,6 +626,14 @@ table or NF data has drop rates) and **to tune**.
   `pinatas` (1.0 / 0.0), default on (`config :bezgelor_world, :loot,
   pinatas:`). Where: `Loot.Settings.pinatas?/0`, `Zone.Loot.hand_over/2`.
   Status: temporary, until the crash is fixed.
+- **A pinata unit carries its creature's model** (ServerEntityCreate
+  DisplayInfo = the LootPinataInfo creature's display group entry, e.g. 26461
+  for the copper pinata 19830); until 2026-10-13 it was sent as 0, the leading
+  suspect for the client crash on pinatas. Basis: every other unit is sent
+  with its display info; the client looks the id up as the unit's model
+  (0x14047c210) and the pinata's fly-out physics reads the model. `!loot
+  pinata nodisplay` still sends 0 for the comparison. Where: `Zone.Loot`
+  `pinata_display/1`. Status: designed, to confirm in the client.
 - **Pickup reach 30 units** for clicks and vacuum (the client's vacuum radius,
   GameFormula 326); dead players can't loot. Where: `Loot.Config` `loot_range`.
   Status: client value, applied server-side.

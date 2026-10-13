@@ -310,6 +310,12 @@ defmodule BezgelorProtocol.ClientOracle.LootPacketsTest do
     # Cash (LootType 2, ItemId = CurrencyType 1).
     cash = %{create | item_id: 1, item_count: 57, loot_type: 2, creature_id: 19830}
     check(:server_entity_create, ServerEntityCreate, cash)
+
+    # With its model: the copper pinata creature's Creature2DisplayInfo (26461),
+    # which the client stores at +0x118 of the message (DisplayInfo, 17 bits) and
+    # looks up as the unit's model (0x14047c210; 0 leaves the unit without one).
+    {_payload, struct} = check(:server_entity_create, ServerEntityCreate, %{cash | display_info: 26_461})
+    assert binary_part(struct, 0x118 * 2, 8) == h32(26_461)
   end
 
   test "ServerEntityCreate: tag owner fields on a creature" do
