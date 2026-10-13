@@ -30,6 +30,21 @@ defmodule BezgelorPortalWeb.DocsControllerTest do
     assert html =~ "Blade-Wind the Invoker"
   end
 
+  test "the fidelity map has its system and zone tables, and links stay on the site", %{conn: conn} do
+    html = conn |> get("/community/docs/fidelity-map") |> html_response(200)
+    assert html =~ "<table"
+    assert html =~ "Zone measurements"
+    assert html =~ "Northern Wilds"
+    assert html =~ "Creature health and level"
+    assert html =~ ~s(href="/community/docs/instance-testing")
+    assert html =~ "https://github.com/jrimmer/bezgelor/issues/"
+
+    assert conn |> get("/community/docs") |> html_response(200) =~ "/community/docs/fidelity-map"
+
+    assert conn |> get("/community/docs/on-fidelity") |> html_response(200) =~
+             ~s(href="/community/docs/fidelity-map")
+  end
+
   test "the semantic registry page has its tables, and on-fidelity links to it", %{conn: conn} do
     html = conn |> get("/community/docs/semantic-registry") |> html_response(200)
     assert html =~ "<table"
