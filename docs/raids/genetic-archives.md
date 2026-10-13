@@ -439,6 +439,39 @@ Packs (**reference**: https://github.com/olbat/ws-strategies/blob/master/ga/tras
   **reference**
 - Housing decor creature 72449 "Dreadphage Ohmna Simulacrum" exists. Warplot boss versions of Ohmna (60269/60271, tentacles 60283/60284) reuse the model. **derived**
 
+## Build status (2026-10-12)
+
+Built from this doc (`docs/research/2026-10-12-genetic-archives.md`):
+`Scripts.GeneticArchives` (map 1462) and the encounter modules
+`GeneticArchives.ExperimentX89 / Kuralak / PhagetechPrototypes / PhageMaw /
+PhagebornConvergence / DreadphageOhmna` with the `script` blocks of
+`genetic-archives.json` (written by `tools/research/genetic_archives.py`);
+tuned with the encounter simulator
+(`docs/community/test-reports/genetic-archives-sim-2026-10-12.md`).
+
+| Encounter | Level | Built | Not built |
+|---|---|---|---|
+| Entry, lockout, event | 1 | panel 59199 (Western Grimvault, nf-worlddb position), start WL 24083 (guess), event 159 (Act 1 -> seal -> Ohmna), weekly lockout of every boss and miniboss, Act 2 teleporter (59792) on the Fetid's death, the Ohmna seal, exit portal 54969, challenges | the 2-of-4 weekly event rooms (all open), the Caretaker attunement |
+| Experiment X-89 | 3 | 61-platform floor (47469's footprint), Shockwave / Globule / Strain Bomb destroying platforms, falls, Mighty Leap, Shout, bridge, Spew, platform AE, Skywalker | the real platform positions (map props); Spew's rotation |
+| Kuralak the Defiler | 3 | ten pillars, Tainted Ventilation, two Vanishes with Swirling Corruption and the interrupt, phase 2 at 70 %, Outbreak, Chromosome Corruption, DNA Siphon window, eggs 1-2-4-8 with cocoons, 16-egg enrage, Vileness, Deadly Dance | the lasers' spin; pillar contamination; the outer pillars' real places |
+| Phagetech Prototypes | 3 (simulator) | rotation (Commander, Augmentor at 20 s, a swap every 60 s), openers (Uplink, Singularity + Event Horizon, Catalyst Nodes), kits, Forced Production + Production Halted, Destructobots, berserk 585 s, shut-down at 3 % | the phase realm (ChangePhase), Malicious Uplink's pairing, Defensive Translocation's swap |
+| Phage Maw | 3 (simulator) | the shielded pull (18 batteries, 3 generators, by walking), landing, ground phase with bomb waves 20/49/78 s and the 104 s detonation, air phase with rockets, Crater and the shield, Clear The Air | the action-bar throw, harpoon terminals, Moment of Opportunity after landing |
+| Phageborn Convergence | 2 | god unit, weekly roster 4 of 5, role kits, midphases (teleport, MegaCast with interrupt armor 20 / 10, pods, incubators, Vratorg's damage check), MoO or raid damage, Equalize, Impending Demise rings, Proximity Mines, Preemptive Strike | the Bio-Phage Cannon, the role auras' exact effects, Fester Bomb tethers, Noxspitters |
+| Dreadphage Ohmna | 2 | rotation (Body Slam x3, Torrent, Erupt, Devour IA 4, the bored tank swap), four cores drained by leeches, two submerges with Genetic Mutations, tentacles from 50 %, three Maws at 17 %, final phase at 8 %, Power Conservation | platform tiles broken by Body Slam and the goo under them, Corner Prey |
+| Minibosses (10) | 1 | kits on timers, Gravitron's Flux at 75/50/25 %, interrupt armor on the must-interrupt casts, tuning | squirgs, landing zones, the Guardians' banish room and pillars, polarity colours, coolant puddles |
+| Trash (28 kits), event rooms (5) | 1 | kits from the Spell4 rows naming each creature, 12 packs, room units, kill credit | places from a capture, pack behaviours (Symbiote link, Four Horsemen instincts) |
+
+**Chosen values** are in `docs/design/designed-values.md` ("Genetic Archives
+(raid, Levels 1-3)").
+
+**Timings.** The retail evidence for this raid's timings is RaidCore's timers
+(Kuralak's Vanish 47 s, DNA Siphon 37/88 s, Cultivate 73/66 s, Outbreak 15/45 s;
+the Prototypes' 20/60 s rotation and 585 s berserk; Phage Maw's bomb waves
+20/49/78/104 s; the Convergence's midphases 87/60/29.5 s and Equalize 31.5/37 s;
+Ohmna's Torrent 60/40 s), which the scripts use as they are. No guide gives the
+other cooldowns or a kill time; the simulator's kill times are compared with
+the enrages (the 16-egg wipe, the berserk, the floor).
+
 ## Open questions
 
 1. **X-89 hex layout.** We have no platform positions. Options:

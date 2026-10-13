@@ -84,6 +84,12 @@ defmodule BezgelorWorld.Script.EncounterSpec do
     * `{"public_event": "advance", "event": id, "objective": id, "amount": 1}`,
       `{"public_event": "complete", "event": id, "result": "success"}`
 
+  An instance's `units` (Genetic Archives: the Phageborn Convergence's bosses,
+  the Phagetech Prototypes) are scripted units of an encounter that are not an
+  encounter of their own: their `script` blocks bind like the encounters' (no
+  lockout or saved progress of their own; `events: false` keeps the encounter
+  events to the encounter).
+
   Dungeon encounters (Ruins of Kel Voreth) added, all optional:
 
     * `difficulty`: a spec is parsed for the difficulty of the creature it binds
@@ -195,7 +201,8 @@ defmodule BezgelorWorld.Script.EncounterSpec do
   def load_instance_encounters do
     for %{"kind" => kind} = instance <- BezgelorData.Instances.all(),
         kind != "world_boss",
-        %{"script" => %{"encounter" => %{} = enc} = script} = encounter <- List.wrap(instance["encounters"]) ++ List.wrap(instance["trash"]),
+        %{"script" => %{"encounter" => %{} = enc} = script} = encounter <-
+          List.wrap(instance["encounters"]) ++ List.wrap(instance["trash"]) ++ List.wrap(instance["units"]),
         {difficulty, creature_id} <- encounter_creature_list(encounter),
         is_integer(creature_id),
         spec =

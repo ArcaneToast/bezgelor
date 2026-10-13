@@ -248,7 +248,6 @@ These have client data and a research doc (labelled reference, derived or guess)
 | Bay of Betrayal | adventure | 4 |
 | Crimelords of Whitevale | adventure | 4 |
 | Datascape | raid | 7 |
-| Genetic Archives | raid | 6 |
 | The Hycrest Insurrection | adventure | 4 |
 | Initialization Core Y-83 | raid | 1 |
 | The Malgrave Trail | adventure | 3 |

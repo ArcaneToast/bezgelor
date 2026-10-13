@@ -109,7 +109,7 @@ defmodule BezgelorWorld.EncounterSim do
     group =
       cond do
         g = Map.get(opts, :group) -> g
-        n = Map.get(opts, :group_size) -> Raid.composition(n)
+        n = Map.get(opts, :group_size) -> Raid.composition(n, Map.take(opts, [:tanks, :healers]))
         true -> default_group()
       end
 
@@ -127,7 +127,11 @@ defmodule BezgelorWorld.EncounterSim do
         attempts: Map.get(opts, :attempts, 3),
         time_limit_ms: Map.get(opts, :time_limit_ms, 600_000),
         engage_delay_ms: Map.get(opts, :engage_delay_ms, 2_000),
-        overrides: Map.take(opts, [:boss_health, :boss_damage_scale])
+        overrides: Map.take(opts, [:boss_health, :boss_damage_scale]),
+        # A raid instance runs as one (its scripts read the kind); its adds are seen farther
+        # out (Ohmna's power cores stand 85 m from her).
+        kind: BezgelorWorld.Instances.Rules.kind(base.world_id),
+        enemy_range: if(BezgelorWorld.Instances.Rules.kind(base.world_id) == :raid, do: 130.0, else: 70.0)
       })
 
     zone = start_zone(sim, Map.get(opts, :map_args))
@@ -231,6 +235,7 @@ defmodule BezgelorWorld.EncounterSim do
   end
 
   defp default_strategy(382), do: BezgelorWorld.EncounterSim.Strategies.StormtalonsLair
+  defp default_strategy(1462), do: BezgelorWorld.EncounterSim.Strategies.GeneticArchives
   defp default_strategy(_), do: BezgelorWorld.EncounterSim.Strategies.Default
 
   defp level_of(doc, :veteran), do: get_in(doc, ["level", "veteran_creature_level"]) || 50
@@ -286,7 +291,7 @@ defmodule BezgelorWorld.EncounterSim do
     zone_data = %{
       id: sim.world_id,
       name: "Encounter simulator",
-      instance: %{kind: :dungeon, difficulty: if(sim.difficulty == :veteran, do: 1, else: 0), owner: {:solo, 0}},
+      instance: %{kind: if(Map.get(sim, :kind) == :raid, do: :raid, else: :dungeon), difficulty: if(sim.difficulty == :veteran, do: 1, else: 0), owner: {:solo, 0}},
       scripts: scripts
     }
 
@@ -509,13 +514,18 @@ defmodule BezgelorWorld.EncounterSim do
     end
   end
 
+  # The boss is in combat, or (a raid council's invisible controller) its units near it are.
+  defp engaged?(%{boss: %{in_combat?: true}}), do: true
+  defp engaged?(%{boss: %{invulnerable?: true}, enemies: enemies}), do: Enum.any?(enemies, & &1.in_combat?)
+  defp engaged?(_snap), do: false
+
   defp tick(sim, stats, tick, started) do
     stats = drain(sim, stats)
     sim = maybe_join(sim, stats)
     snap = snapshot(sim, stats, tick)
 
     stats =
-      if stats.engaged_at == nil and snap.boss && snap.boss.in_combat?, do: %{stats | engaged_at: now()}, else: stats
+      if stats.engaged_at == nil and engaged?(snap), do: %{stats | engaged_at: now()}, else: stats
 
     stats = if snap.boss, do: %{stats | boss_min: min(stats.boss_min, snap.boss.health_pct), boss_max_health: stats.boss_max_health || snap.boss.max_health}, else: stats
     stats = sample(stats, snap)
@@ -688,7 +698,7 @@ defmodule BezgelorWorld.EncounterSim do
           c.entity.creature_id not in sim.boss_ids,
           c.ai.state != :dead,
           hostile?(c),
-          BezgelorCore.Telegraph.distance(c.entity.position, center) < 70.0,
+          BezgelorCore.Telegraph.distance(c.entity.position, center) < Map.get(sim, :enemy_range, 70.0),
           do: creature_view(c, state, script_states, now)
 
     telegraphs =

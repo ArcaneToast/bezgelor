@@ -576,6 +576,200 @@
         "489": 1
       },
       "no_reward": true
+    },
+    {
+      "id": 159,
+      "name": "From Archives into Armies (Genetic Archives, world 1462)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "sequence": [
+        [
+          2433
+        ],
+        [
+          2388,
+          2389,
+          2390,
+          2391
+        ],
+        [
+          415
+        ]
+      ],
+      "bonus": [
+        410,
+        412,
+        411,
+        413,
+        416,
+        2393,
+        2394,
+        2395,
+        2396,
+        2397,
+        2450,
+        2452,
+        2453,
+        2454,
+        2455,
+        2498,
+        2499,
+        2500,
+        2501,
+        2502,
+        2572,
+        2573,
+        2574,
+        2575,
+        2576,
+        2577,
+        2602,
+        2603,
+        2604,
+        2605,
+        2615,
+        2702
+      ],
+      "counts": {
+        "2498": 1,
+        "2499": 1,
+        "2500": 1,
+        "2501": 1,
+        "2502": 1,
+        "2572": 1,
+        "2573": 1,
+        "2574": 1,
+        "2575": 1,
+        "2576": 1,
+        "2577": 1,
+        "2602": 1,
+        "2603": 1,
+        "2604": 1,
+        "2605": 1,
+        "2615": 1,
+        "2702": 1,
+        "415": 1,
+        "416": 1,
+        "2393": 1,
+        "2394": 1,
+        "2452": 6,
+        "2453": 1,
+        "2450": 7,
+        "2454": 4,
+        "2455": 6
+      },
+      "credit": {
+        "410": {
+          "kill": [
+            49198
+          ]
+        },
+        "412": {
+          "kill": [
+            52969
+          ]
+        },
+        "411": {
+          "kill": [
+            52974
+          ]
+        },
+        "413": {
+          "kill": [
+            54032
+          ]
+        },
+        "416": {
+          "kill": [
+            53608
+          ]
+        },
+        "415": {
+          "kill": [
+            49395
+          ]
+        },
+        "2450": {
+          "kill": [
+            56125
+          ]
+        },
+        "2452": {
+          "kill": [
+            56095
+          ]
+        },
+        "2453": {
+          "kill": [
+            56185
+          ]
+        },
+        "2454": {
+          "kill": [
+            56169,
+            56170
+          ]
+        },
+        "2455": {
+          "kill": [
+            56225
+          ]
+        },
+        "2397": {
+          "kill": [
+            56178
+          ]
+        },
+        "2396": {
+          "kill": [
+            56184
+          ]
+        },
+        "2433": {
+          "kill": [
+            56377
+          ]
+        },
+        "2395": {
+          "kill": [
+            54968
+          ]
+        },
+        "2393": {
+          "kill": [
+            54785
+          ]
+        },
+        "2394": {
+          "kill": [
+            54787
+          ]
+        },
+        "2388": {
+          "kill": [
+            56174
+          ]
+        },
+        "2389": {
+          "kill": [
+            56106
+          ]
+        },
+        "2390": {
+          "kill": [
+            54935
+          ]
+        },
+        "2391": {
+          "kill": [
+            55066
+          ]
+        }
+      },
+      "provenance": "guess",
+      "basis": "designed. Objectives, texts, counts and anchors are the client tables (derived, PublicEvent 159 / PublicEventObjective 410-4651). The order follows the guides (reference, https://wildstar.fandom.com/wiki/Genetic_Archives): Act 1 ends with the Fetid Miscreation (2433), the four Malfunctioning minibosses (2388-2391) are the Ohmna seal, then Dreadphage Ohmna (415); the other bosses, minibosses, event rooms and challenges are bonus objectives (any order). Challenges are held by the map script (GeneticArchives) and advanced when their boss dies unless failed. Counts of count-less objectives: one kill, or the units the room spawns (designed). The four power-core meters (2157-2160) are set by Ohmna's script. No medal: raids had none."
     }
   ]
 }

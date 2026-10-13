@@ -23,6 +23,11 @@ defmodule BezgelorWorld.EncounterSim.Strategy do
   @callback interrupt_target(map(), map()) :: map() | nil
   @callback dodge?(map(), map(), map()) :: boolean()
   @callback must_position?(map(), map()) :: boolean()
+  # Optional (a raid's lethal mechanics, a floor that breaks): the chance to step out of a
+  # telegraph (nil: the run's `dodge`), and where a bot may step when it does.
+  @callback dodge_chance(map(), map(), map()) :: float() | nil
+  @callback safe_spot?(map(), {float(), float(), float()}, map()) :: boolean()
+  @optional_callbacks dodge_chance: 3, safe_spot?: 3
 
   defmacro __using__(_opts) do
     quote do

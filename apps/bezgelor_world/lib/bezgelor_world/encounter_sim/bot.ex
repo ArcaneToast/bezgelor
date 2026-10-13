@@ -79,11 +79,21 @@ defmodule BezgelorWorld.EncounterSim.Bot do
           Map.get(t, :cast_time, 1_000) >= @react_ms,
           Telegraph.inside?(t.telegraph, me.position, 0.5),
           strategy.dodge?(bot, t, snap),
-          roll(opts, bot.guid, t.cast_id) < Map.get(opts, :dodge, 0.7),
+          roll(opts, bot.guid, t.cast_id) < dodge_chance(strategy, bot, t, snap, opts),
           do: t
 
-    if threats != [], do: escape_point(me.position, snap.telegraphs), else: nil
+    if threats != [], do: escape_point(me.position, snap.telegraphs, &safe_spot?(strategy, bot, &1, snap)), else: nil
   end
+
+  # Optional strategy callbacks (a raid's lethal mechanics): `dodge_chance/3`
+  # (nil: the run's `dodge`) and `safe_spot?/3` (where a bot may step: a floor).
+  defp dodge_chance(strategy, bot, t, snap, opts) do
+    chance = if function_exported?(strategy, :dodge_chance, 3), do: strategy.dodge_chance(bot, t, snap)
+    chance || Map.get(opts, :dodge, 0.7)
+  end
+
+  defp safe_spot?(strategy, bot, position, snap),
+    do: not function_exported?(strategy, :safe_spot?, 3) or strategy.safe_spot?(bot, position, snap)
 
   defp roll(opts, guid, cast_id) do
     seed = Map.get(opts, :seed, 1)
@@ -91,7 +101,7 @@ defmodule BezgelorWorld.EncounterSim.Bot do
   end
 
   # The nearest spot (4-16 m away, 8 directions) outside every pending telegraph.
-  defp escape_point({x, y, z}, telegraphs) do
+  defp escape_point({x, y, z}, telegraphs, safe?) do
     candidates =
       for d <- [4.0, 7.0, 10.0, 13.0, 16.0], k <- 0..7 do
         a = k * :math.pi() / 4
@@ -99,7 +109,7 @@ defmodule BezgelorWorld.EncounterSim.Bot do
       end
 
     # (None: nowhere to go, e.g. a ring that will cover the room: interrupt it instead.)
-    Enum.find(candidates, fn p -> not Enum.any?(telegraphs, &Telegraph.inside?(&1.telegraph, p, 0.5)) end)
+    Enum.find(candidates, fn p -> safe?.(p) and not Enum.any?(telegraphs, &Telegraph.inside?(&1.telegraph, p, 0.5)) end)
   end
 
   # -- interrupt ----------------------------------------------------------------------
