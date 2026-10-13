@@ -1,0 +1,425 @@
+defmodule BezgelorWorld.BugReport.Context do
+  @moduledoc """
+  What a bug report carries without the player typing it (docs/design/bug-reports.md).
+
+  `capture/2` runs in the reporting player's connection process, once, when a report is filed,
+  and returns one JSON-safe map:
+
+  | key | content |
+  |---|---|
+  | `character` | id, name, class, level, race, faction |
+  | `world` | world id and name, zone id, instance id |
+  | `position` | x, y, z |
+  | `server` | client build, server version, git commit when known |
+  | `quest` | the chosen quest: id, title, state, objectives with progress (nil if none chosen) |
+  | `target` | the current target: GUID, kind, creature id, name, level, health |
+  | `recent_casts` | the last casts: seconds ago, ability id and name, target GUID |
+  | `events` | game events of this character from the 60 seconds before (`Bezgelor.Events`) |
+  | `log` | server log lines of this character, and server warnings, from the 60 seconds before |
+  | `unhandled` | "Unhandled message" warnings and `packet.unhandled` events from the last 5 minutes |
+
+  Not captured, on purpose: chat contents (the report text itself is the only text), whispers,
+  e-mail and IP addresses (`LogBuffer.redact/1`; event attributes with ip, email, token or key in
+  their name are dropped), anything about other players beyond what the log line of this
+  character's own action says.
+
+  The collaborators are replaceable through `opts` so tests need no running zone:
+  `:entity_lookup` (`fn guid -> {:ok, entity} | :error end`), `:now` (a `DateTime`).
+  """
+
+  alias BezgelorCore.Entity
+  alias BezgelorData.Store
+  alias BezgelorWorld.BugReport.{Activity, LogBuffer}
+  alias BezgelorWorld.Quest.{Info, QuestLog}
+  alias BezgelorWorld.Quest.Store, as: QuestStore
+  alias BezgelorWorld.Zone.Instance
+
+  require Logger
+
+  @schema 1
+  @window_s 60
+  @unhandled_window_s 300
+  @max_events 40
+  @max_log 60
+
+  @classes %{1 => "Warrior", 2 => "Engineer", 3 => "Esper", 4 => "Medic", 5 => "Stalker", 7 => "Spellslinger"}
+  @states %{1 => "accepted", 2 => "achieved", 3 => "completed", 4 => "botched", 5 => "mentioned", 6 => "abandoned", 7 => "ignored"}
+  @dropped_event_prefixes ["chat.", "login.", "session.login", "session.connected"]
+  @dropped_key ~r/ip|email|token|key|pass/i
+
+  @doc """
+  Capture the context of the player whose connection session is `session` (the connection's
+  `session_data`). `opts`: `:quest_id` (the quest the report is about), `:ability_id`.
+  """
+  @spec capture(map(), keyword()) :: map()
+  def capture(session, opts \\ []) do
+    now = Keyword.get_lazy(opts, :now, &DateTime.utc_now/0)
+    character_id = session[:character_id]
+    character = session[:character] || %{}
+    lookup = Keyword.get(opts, :entity_lookup, entity_lookup(session))
+    player = with {:ok, e} <- lookup.(session[:entity_guid]), do: e, else: (_ -> nil)
+    activity = Activity.get(character_id)
+    zone = with w when not is_nil(w) <- session[:world_id], do: {w, session[:instance_id] || 1}
+
+    %{
+      "schema" => @schema,
+      "captured_at" => DateTime.to_iso8601(now),
+      "character" => character_info(session, character, player),
+      "world" => world_info(session, player),
+      "position" => position(session, player),
+      "server" => server_info(),
+      "quest" => quest_info(character_id, Keyword.get(opts, :quest_id)),
+      "target" => target_info(activity, player, lookup),
+      "recent_casts" => casts(activity, now),
+      "events" => events(character_id, now),
+      "log" => log_lines(character_id, zone, now),
+      "unhandled" => unhandled(character_id, zone, now)
+    }
+    |> json_safe()
+  end
+
+  # -- pieces -----------------------------------------------------------------------------
+
+  defp character_info(session, character, player) do
+    class = Map.get(character, :class)
+
+    %{
+      id: session[:character_id],
+      name: session[:character_name] || Map.get(character, :name),
+      class: class,
+      class_name: Map.get(@classes, class),
+      level: (player && player.level) || Map.get(character, :level),
+      race: Map.get(character, :race),
+      faction_id: Map.get(character, :faction_id)
+    }
+  end
+
+  defp world_info(session, player) do
+    world_id = session[:world_id]
+
+    name =
+      case world_id && BezgelorData.get_zone_with_name(world_id) do
+        {:ok, %{name: name}} when name != "" -> name
+        _ -> nil
+      end
+
+    %{
+      world_id: world_id,
+      world_name: name,
+      zone_id: (player && player.zone_id) || session[:zone_id],
+      instance_id: session[:instance_id]
+    }
+  end
+
+  defp position(_session, %Entity{position: {x, y, z}}), do: [round1(x), round1(y), round1(z)]
+
+  defp position(session, _player) do
+    case session[:entity] do
+      %{position: {x, y, z}} -> [round1(x), round1(y), round1(z)]
+      _ -> nil
+    end
+  end
+
+  defp round1(v) when is_number(v), do: Float.round(v * 1.0, 1)
+  defp round1(_), do: nil
+
+  defp server_info do
+    %{
+      client_build: Application.get_env(:bezgelor_crypto, :client_build, 16_042),
+      version: app_version(),
+      commit: commit()
+    }
+  end
+
+  defp app_version do
+    case Application.spec(:bezgelor_world, :vsn) do
+      nil -> nil
+      vsn -> to_string(vsn)
+    end
+  end
+
+  # The git commit the server runs from, read once (nil in a release without git).
+  defp commit do
+    key = {__MODULE__, :commit}
+
+    case :persistent_term.get(key, :unset) do
+      :unset ->
+        value =
+          try do
+            case System.cmd("git", ["rev-parse", "--short", "HEAD"], stderr_to_stdout: true) do
+              {out, 0} -> String.trim(out)
+              _ -> nil
+            end
+          rescue
+            _ -> nil
+          end
+
+        :persistent_term.put(key, value)
+        value
+
+      value ->
+        value
+    end
+  end
+
+  @doc "A quest's state and objectives for a character, or nil when the character has no row for it."
+  @spec quest_info(integer() | nil, integer() | nil) :: map() | nil
+  def quest_info(_character_id, nil), do: nil
+  def quest_info(nil, _quest_id), do: nil
+
+  def quest_info(character_id, quest_id) do
+    log = QuestLog.new(QuestStore.impl().load(character_id))
+    quest = Map.get(log.quests, quest_id)
+    title = quest_title(quest_id)
+
+    case {quest, Info.get(quest_id)} do
+      {nil, _} ->
+        %{id: quest_id, title: title, state: "not in the quest log"}
+
+      {quest, {:ok, info}} ->
+        objectives =
+          info.objectives
+          |> Enum.with_index()
+          |> Enum.map(fn {o, i} ->
+            progress = Enum.at(quest.objectives, i, 0)
+            max = Info.max_progress(o)
+
+            %{
+              id: o.id,
+              type: o.type,
+              text: objective_text(o.id),
+              progress: progress,
+              max: max,
+              done: progress >= max
+            }
+          end)
+
+        %{
+          id: quest_id,
+          title: title,
+          state: Map.get(@states, quest.state, to_string(quest.state)),
+          flags: quest.flags,
+          objectives: objectives
+        }
+
+      {quest, :error} ->
+        %{id: quest_id, title: title, state: Map.get(@states, quest.state), objectives: []}
+    end
+  end
+
+  defp objective_text(id) do
+    with {:ok, o} <- Store.get_quest_objective(id),
+         text_id when is_integer(text_id) and text_id > 0 <- Map.get(o, :localizedTextIdFull),
+         {:ok, text} <- BezgelorData.get_text(text_id) do
+      text
+    else
+      _ -> nil
+    end
+  end
+
+  @doc "A quest's title, or nil."
+  @spec quest_title(integer()) :: String.t() | nil
+  def quest_title(quest_id) do
+    case BezgelorData.get_quest_with_title(quest_id) do
+      {:ok, %{title: title}} when title != "" -> title
+      _ -> nil
+    end
+  end
+
+  @doc """
+  The player's current quests for the `!bug` quest list: `[%{id, title}]`, active quests
+  (accepted or achieved) in quest id order, those without a title left out.
+  """
+  @spec current_quests(integer() | nil) :: [%{id: integer(), title: String.t()}]
+  def current_quests(nil), do: []
+
+  def current_quests(character_id) do
+    character_id
+    |> QuestStore.impl().load()
+    |> QuestLog.new()
+    |> QuestLog.active()
+    |> Enum.sort_by(& &1.id)
+    |> Enum.flat_map(fn q ->
+      case quest_title(q.id) do
+        nil -> []
+        title -> [%{id: q.id, title: title}]
+      end
+    end)
+  end
+
+  @doc "The player's last distinct abilities for the `!bug` combat list: `[%{id, name}]`, newest first."
+  @spec recent_abilities(integer() | nil) :: [%{id: integer(), name: String.t()}]
+  def recent_abilities(character_id) do
+    character_id
+    |> Activity.get()
+    |> Map.fetch!(:casts)
+    |> Enum.map(& &1.ability_id)
+    |> Enum.uniq()
+    |> Enum.take(8)
+    |> Enum.map(fn id -> %{id: id, name: ability_name(id) || "Ability #{id}"} end)
+  end
+
+  @doc "The player's current target: `%{guid, name, ...}` or nil."
+  @spec current_target(map(), keyword()) :: map() | nil
+  def current_target(session, opts \\ []) do
+    lookup = Keyword.get(opts, :entity_lookup, entity_lookup(session))
+    activity = Activity.get(session[:character_id])
+    player = with {:ok, e} <- lookup.(session[:entity_guid]), do: e, else: (_ -> nil)
+    target_info(activity, player, lookup)
+  end
+
+  defp target_info(activity, player, lookup) do
+    guid = (player && player.target_guid) || activity.target_guid
+
+    with guid when is_integer(guid) and guid > 0 <- guid,
+         {:ok, entity} <- lookup.(guid) do
+      %{
+        guid: guid,
+        kind: entity.type,
+        creature_id: entity.creature_id,
+        name: entity.name || creature_name(entity.creature_id),
+        level: entity.level,
+        health: entity.health,
+        max_health: entity.max_health,
+        dead: entity.is_dead
+      }
+    else
+      _ ->
+        case activity.target_guid do
+          guid when is_integer(guid) and guid > 0 -> %{guid: guid, name: nil, gone: true}
+          _ -> nil
+        end
+    end
+  end
+
+  defp creature_name(nil), do: nil
+
+  defp creature_name(creature_id) do
+    with {:ok, creature} <- BezgelorData.get_creature(creature_id),
+         id when is_integer(id) and id > 0 <- Map.get(creature, :localizedTextIdName) || Map.get(creature, :name_text_id),
+         {:ok, name} <- BezgelorData.get_text(id) do
+      name
+    else
+      _ -> nil
+    end
+  end
+
+  defp casts(activity, now) do
+    now_ms = DateTime.to_unix(now, :millisecond)
+
+    for cast <- activity.casts do
+      %{
+        ago_s: max(div(now_ms - cast.at, 1000), 0),
+        ability_id: cast.ability_id,
+        ability: ability_name(cast.ability_id),
+        target_guid: cast.target_guid
+      }
+    end
+  end
+
+  @doc "An ability's name from the Spell4Base table, or nil."
+  @spec ability_name(integer()) :: String.t() | nil
+  def ability_name(spell4_base_id) do
+    with {:ok, base} <- Store.get_spell4_base(spell4_base_id),
+         id when is_integer(id) and id > 0 <- Map.get(base, :localizedTextIdName),
+         {:ok, name} <- BezgelorData.get_text(id) do
+      name
+    else
+      _ -> nil
+    end
+  end
+
+  defp events(nil, _now), do: []
+
+  defp events(character_id, now) do
+    since = DateTime.add(now, -@window_s, :second)
+
+    character_id
+    |> event_rows(since)
+    |> Enum.reject(&dropped_event?/1)
+    |> Enum.take(@max_events)
+    |> Enum.reverse()
+    |> Enum.map(&event_map/1)
+  end
+
+  defp event_rows(character_id, since) do
+    # Events are batch-written; write what is waiting so the last minute is complete.
+    try do
+      Bezgelor.Events.flush()
+    catch
+      :exit, _ -> :ok
+    end
+
+    Bezgelor.Events.Query.list(%{involving: character_id, from: since}, limit: 100)
+  rescue
+    error ->
+      Logger.warning("[BugReport] events for the report could not be read: #{Exception.message(error)}")
+      []
+  end
+
+  defp dropped_event?(row), do: Enum.any?(@dropped_event_prefixes, &String.starts_with?(row.type, &1))
+
+  defp event_map(row) do
+    %{
+      at: DateTime.to_iso8601(row.occurred_at),
+      type: row.type,
+      subject: if(row.subject_type, do: "#{row.subject_type}:#{row.subject_id}"),
+      amount: row.amount,
+      data: scrub(row.data)
+    }
+  end
+
+  defp scrub(data) when is_map(data) do
+    data
+    |> Enum.reject(fn {k, _} -> Regex.match?(@dropped_key, to_string(k)) end)
+    |> Map.new()
+  end
+
+  defp scrub(other), do: other
+
+  defp log_lines(character_id, zone, now) do
+    since = (DateTime.to_unix(now, :microsecond)) - @window_s * 1_000_000
+
+    character_id
+    |> LogBuffer.lines(since_us: since, zone: zone, limit: @max_log)
+    |> Enum.map(&%{at: DateTime.to_iso8601(&1.at), level: &1.level, text: &1.text})
+  end
+
+  defp unhandled(character_id, zone, now) do
+    since = DateTime.to_unix(now, :microsecond) - @unhandled_window_s * 1_000_000
+
+    from_log =
+      character_id
+      |> LogBuffer.lines(since_us: since, zone: zone, limit: 200)
+      |> Enum.filter(&String.contains?(&1.text, "Unhandled"))
+      |> Enum.take(-5)
+      |> Enum.map(&%{at: DateTime.to_iso8601(&1.at), text: &1.text})
+
+    from_log
+  end
+
+  defp entity_lookup(session) do
+    case {session[:world_id], session[:instance_id]} do
+      {nil, _} ->
+        fn _guid -> :error end
+
+      {world_id, instance_id} ->
+        zone = {world_id, instance_id || 1}
+
+        fn
+          guid when is_integer(guid) ->
+            try do
+              Instance.get_entity(zone, guid)
+            catch
+              :exit, _ -> :error
+            end
+
+          _ ->
+            :error
+        end
+    end
+  end
+
+  # Tuples and atoms to JSON-safe terms, string keys, so the map is the same in memory and as stored.
+  defp json_safe(map), do: map |> Jason.encode!() |> Jason.decode!()
+end

@@ -1,0 +1,189 @@
+defmodule BezgelorWorld.BugReport.ContextTest do
+  @moduledoc """
+  What a report captures automatically: the character, world and position, the chosen quest with
+  its objectives, the target, the recent casts, the client build, game events and server log
+  lines from the minute before, and nothing private (docs/design/bug-reports.md).
+  """
+  use BezgelorDb.DataCase, async: false
+
+  import BezgelorWorld.BugReportFixtures
+
+  alias Bezgelor.Events.Sink.Postgres
+  alias Bezgelor.Events.{Event, Taxonomy}
+  alias BezgelorCore.Entity
+  alias BezgelorWorld.BugReport.{Activity, Context, LogBuffer}
+
+  require Logger
+
+  setup do
+    {account, character} = account_with_character()
+    # The test config logs warnings and up; the buffer keeps info lines of a character.
+    previous = Logger.level()
+    Logger.configure(level: :info)
+
+    on_exit(fn ->
+      Logger.configure(level: previous)
+      Activity.forget(character.id)
+    end)
+
+    {:ok, account: account, character: character, session: session(account, character)}
+  end
+
+  defp lookup(entities), do: fn guid -> Map.fetch(entities, guid) end
+
+  defp player_entity(character, target_guid \\ nil) do
+    %Entity{
+      guid: 1000,
+      type: :player,
+      name: character.name,
+      level: 7,
+      zone_id: 647,
+      world_id: 426,
+      position: {10.04, 20.0, 30.0},
+      target_guid: target_guid
+    }
+  end
+
+  test "character, world, position and the client build", %{session: session, character: character} do
+    ctx =
+      Context.capture(Map.put(session, :entity_guid, 1000), entity_lookup: lookup(%{1000 => player_entity(character)}))
+
+    assert ctx["schema"] == 1
+    assert ctx["character"]["id"] == character.id
+    assert ctx["character"]["name"] == character.name
+    assert ctx["character"]["level"] == 7
+    assert ctx["character"]["class"] == character.class
+    assert ctx["world"]["world_id"] == 426
+    assert ctx["world"]["zone_id"] == 647
+    assert ctx["position"] == [10.0, 20.0, 30.0]
+    assert ctx["server"]["client_build"] == 16_042
+    assert is_binary(ctx["captured_at"])
+  end
+
+  test "the chosen quest: state and every objective with its progress", %{session: session, character: character} do
+    {quest_id, title, info} = accept_quest(character.id, 3)
+
+    ctx = Context.capture(session, quest_id: quest_id, entity_lookup: lookup(%{}))
+    quest = ctx["quest"]
+    assert quest["id"] == quest_id
+    assert quest["title"] == title
+    assert quest["state"] == "accepted"
+    assert length(quest["objectives"]) == length(info.objectives)
+    first = hd(quest["objectives"])
+    assert first["progress"] == 3
+    assert first["id"] == hd(info.objectives).id
+  end
+
+  test "a quest the character does not have is reported as such, with its title", %{session: session} do
+    {quest_id, title, _} = quest()
+    ctx = Context.capture(session, quest_id: quest_id, entity_lookup: lookup(%{}))
+    assert ctx["quest"] == %{"id" => quest_id, "title" => title, "state" => "not in the quest log"}
+  end
+
+  test "no quest chosen means no quest section", %{session: session} do
+    assert Context.capture(session, entity_lookup: lookup(%{}))["quest"] == nil
+  end
+
+  test "the target comes from the player's entity, and recent casts from the cast handler", %{session: session, character: character} do
+    creature = %Entity{guid: 2000, type: :creature, name: "Pump-Action Rolf", level: 5, creature_id: 1234, health: 80, max_health: 100}
+    Activity.cast(character.id, 111, 2000)
+    Activity.cast(character.id, 222, 2000)
+
+    ctx =
+      Context.capture(Map.put(session, :entity_guid, 1000),
+        entity_lookup: lookup(%{1000 => player_entity(character, 2000), 2000 => creature})
+      )
+
+    assert ctx["target"]["name"] == "Pump-Action Rolf"
+    assert ctx["target"]["creature_id"] == 1234
+    assert ctx["target"]["health"] == 80
+    assert [%{"ability_id" => 222}, %{"ability_id" => 111}] = ctx["recent_casts"]
+    assert Enum.all?(ctx["recent_casts"], &(&1["target_guid"] == 2000 and &1["ago_s"] >= 0))
+  end
+
+  test "a target that has gone is still named by its guid", %{session: session, character: character} do
+    Activity.target(character.id, 4242)
+    ctx = Context.capture(session, entity_lookup: lookup(%{}))
+    assert ctx["target"] == %{"guid" => 4242, "name" => nil, "gone" => true}
+  end
+
+  test "Activity keeps ten casts and clears a target with 0", %{character: character} do
+    for i <- 1..15, do: Activity.cast(character.id, i, 0)
+    assert length(Activity.get(character.id).casts) == 10
+    assert hd(Activity.get(character.id).casts).ability_id == 15
+    Activity.target(character.id, 5)
+    assert Activity.get(character.id).target_guid == 5
+    Activity.target(character.id, 0)
+    assert Activity.get(character.id).target_guid == nil
+  end
+
+  test "game events of this character from the 60 s before; older ones, chat and logins are left out",
+       %{session: session, character: character} do
+    write = fn name, attrs, ago_s ->
+      at = System.os_time(:microsecond) - ago_s * 1_000_000
+      :ok = Postgres.write_events([Event.to_row(Taxonomy.fetch(name), attrs, at)])
+    end
+
+    write.(:quest_completed, %{character_id: character.id, quest_id: 5, xp: 10}, 20)
+    write.(:quest_completed, %{character_id: character.id, quest_id: 6, xp: 10}, 300)
+    write.(:chat_message, %{character_id: character.id, channel: 4, length: 3}, 10)
+    write.(:session_login, %{account_id: session.account_id, ip: "10.1.2.3", server: :auth}, 10)
+
+    ctx = Context.capture(session, entity_lookup: lookup(%{}))
+    types = Enum.map(ctx["events"], & &1["type"])
+    assert types == ["quest.completed"]
+    assert [%{"subject" => "quest:5"}] = ctx["events"]
+  end
+
+  test "the character's own log lines and server warnings, never another player's, with addresses redacted",
+       %{session: session, character: character} do
+    Logger.metadata(character_id: character.id)
+    Logger.info("[Quest] mine #{character.id} from player@example.com at 192.168.1.20")
+    Logger.metadata(character_id: character.id + 999_999)
+    Logger.info("[Quest] someone else's line")
+    Logger.metadata(character_id: nil)
+    Logger.warning("[Zone] a server-side warning")
+    Logger.metadata(character_id: character.id)
+    Logger.info("[Chat] never kept")
+    Logger.metadata(character_id: nil)
+    Process.sleep(50)
+
+    ctx = Context.capture(session, entity_lookup: lookup(%{}))
+    texts = Enum.map(ctx["log"], & &1["text"])
+
+    assert Enum.any?(texts, &String.contains?(&1, "mine #{character.id} from <email> at <ip>"))
+    assert Enum.any?(texts, &String.contains?(&1, "a server-side warning"))
+    refute Enum.any?(texts, &String.contains?(&1, "someone else"))
+    refute Enum.any?(texts, &String.contains?(&1, "never kept"))
+    refute Enum.any?(texts, &String.contains?(&1, "example.com"))
+  end
+
+  test "Unhandled message warnings of the last minutes are listed apart", %{session: session} do
+    Logger.warning("[World] Unhandled message: {:client_unknown, 1}")
+    Process.sleep(50)
+    ctx = Context.capture(session, entity_lookup: lookup(%{}))
+    assert [%{"text" => text}] = ctx["unhandled"]
+    assert text =~ "Unhandled message"
+  end
+
+  test "the whole context is JSON-safe (it is stored as jsonb)", %{session: session} do
+    ctx = Context.capture(session, entity_lookup: lookup(%{}))
+    assert ctx == ctx |> Jason.encode!() |> Jason.decode!()
+  end
+
+  test "current_quests lists active quests by name; recent_abilities the distinct last abilities",
+       %{character: character} do
+    {quest_id, title, _} = accept_quest(character.id)
+    assert %{id: ^quest_id, title: ^title} = Enum.find(Context.current_quests(character.id), &(&1.id == quest_id))
+    assert Context.current_quests(nil) == []
+
+    Activity.cast(character.id, 5, 0)
+    Activity.cast(character.id, 6, 0)
+    Activity.cast(character.id, 5, 0)
+    assert [%{id: 5}, %{id: 6}] = Context.recent_abilities(character.id)
+  end
+
+  test "LogBuffer.redact removes e-mail and IPv4 addresses" do
+    assert LogBuffer.redact("mail a.b+c@x-y.example.org and 10.0.0.255 ok") == "mail <email> and <ip> ok"
+  end
+end

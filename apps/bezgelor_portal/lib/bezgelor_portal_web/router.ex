@@ -177,6 +177,17 @@ defmodule BezgelorPortalWeb.Router do
     end
   end
 
+  # Player bug reports with their captured context and bead ids (docs/design/bug-reports.md).
+  live_session :admin_bugs,
+    on_mount: [{BezgelorPortalWeb.Live.Hooks, {:require_permission, "bugs.view"}}] do
+    scope "/admin", BezgelorPortalWeb.Admin do
+      pipe_through :browser
+
+      live "/bug-reports", BugReportsLive, :index
+      live "/bug-reports/:id", BugReportsLive, :show
+    end
+  end
+
   # The player-to-player trade log (docs/research/2026-10-11-trade.md).
   live_session :admin_trades,
     on_mount: [{BezgelorPortalWeb.Live.Hooks, {:require_permission, "trades.view"}}] do

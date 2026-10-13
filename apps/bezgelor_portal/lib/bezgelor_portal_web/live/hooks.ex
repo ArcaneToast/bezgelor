@@ -156,7 +156,8 @@ defmodule BezgelorPortalWeb.Live.Hooks do
     "market.view",
     "stream.view",
     "trades.view",
-    "store.view"
+    "store.view",
+    "bugs.view"
   ]
 
   defp has_admin_access?(account) do

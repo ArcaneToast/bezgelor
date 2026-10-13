@@ -120,3 +120,10 @@ config :bezgelor_db, BezgelorDb.Repo,
 # GM chat commands (!teleport ...) for every account in development; otherwise
 # the account needs the characters.teleport permission (BezgelorWorld.Handler.ClientChatHandler).
 config :bezgelor_world, gm_commands_for_all: true
+
+# Player bug reports: file new reports as beads in the repository's `.beads` tracker and mirror
+# their status back every 5 minutes (docs/design/bug-reports.md). Needs `br` on the PATH; without
+# it the server logs one warning and the reports wait in the database.
+config :bezgelor_world, :bug_reports,
+  sync_enabled: true,
+  sync_interval_ms: 300_000

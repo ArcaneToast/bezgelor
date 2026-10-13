@@ -95,6 +95,10 @@ permissions = [
   # Player-to-player trade (docs/research/2026-10-11-trade.md)
   %{key: "trades.view", category: "trades", description: "View the trade log (completed, cancelled and refused trades) and the trades in progress"},
 
+  # Player bug reports (docs/design/bug-reports.md)
+  %{key: "bugs.view", category: "bugs", description: "View player bug reports with the context the game captured (opening one is audited)"},
+  %{key: "bugs.manage", category: "bugs", description: "Run the bug report sync with the issue tracker now (audited)"},
+
   # The storefront (docs/research/2026-10-12-storefront.md)
   %{key: "store.view", category: "store", description: "View the store catalog, the purchase log and the reward state of an account"},
   %{key: "store.manage", category: "store", description: "Switch store offers on or off and change their prices and flags (audited)"},

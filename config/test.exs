@@ -86,3 +86,9 @@ config :bezgelor_events,
 # (BezgelorWorld.Progress.Achievements.client_visible?/1).
 config :bezgelor_world, send_achievement_progress: true
 config :bezgelor_world, send_archive_updates: true
+
+# Player bug reports: tests never touch the repository's own `.beads` tracker. The sync job is off
+# and the workspace does not exist; the tests that sync use a temporary `br` workspace of their own.
+config :bezgelor_world, :bug_reports,
+  sync_enabled: false,
+  workspace: "/nonexistent/bezgelor-test-no-beads"

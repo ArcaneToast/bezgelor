@@ -1,0 +1,155 @@
+defmodule BezgelorWorld.BugReport.Chat do
+  @moduledoc """
+  The `!bug` chat command: glue between the chat handler, the pure conversation
+  (`BezgelorWorld.BugReport.Conversation`) and filing (`BezgelorWorld.BugReport.Reports`).
+
+  Everyone can use it (it is not a GM command). The conversation lives in the connection's
+  session data under `:bug_conversation`, so it is per player and ends with the connection.
+
+      !bug                 start (asks which part of the game)
+      !bug 2               answer with a number from the list shown
+      !bug <words>         answer with your own words
+      !bug yes             send the report once it is shown
+      !bug cancel          stop
+      !bug status          your recent reports and what became of them
+      !bug help            how it works
+
+  `run/3` returns `{lines, session}`: the lines to show as system chat and the updated session.
+  """
+
+  alias BezgelorDb.BugReports
+  alias BezgelorWorld.BugReport.{Categories, Context, Conversation, Reports}
+
+  require Logger
+
+  @key :bug_conversation
+
+  @help [
+    "Found a problem? Type !bug and I will ask a few short questions.",
+    "Answer with !bug 2 (a number from the list) or !bug <your words>.",
+    "!bug cancel stops. !bug status shows your earlier reports.",
+    "The developers read what you send. You can also use the Report a Bug window in the Interface menu."
+  ]
+
+  @doc """
+  Run `!bug <text>` for the player with connection `session`. `opts` (tests): `:clock` (a
+  millisecond clock), `:offers` (replaces the quests/abilities/target functions the conversation
+  offers), `:report` (options for `Reports.file/3`).
+  """
+  @spec run(String.t(), map(), keyword()) :: {[String.t()], map()}
+  def run(text, session, opts \\ []) do
+    text = String.trim(text)
+
+    case String.downcase(text) do
+      "help" -> {@help, session}
+      "?" -> {@help, session}
+      status when status in ["status", "list", "mine"] -> {status_lines(session), session}
+      _ -> converse(text, session, opts)
+    end
+  end
+
+  defp converse(text, session, opts) do
+    now = Keyword.get_lazy(opts, :clock, fn -> System.monotonic_time(:millisecond) end)
+    conv = session[@key]
+
+    {conv, lines, events} = Conversation.handle(conv, text, ctx(session, opts), now)
+    session = put_conversation(session, conv)
+
+    Enum.reduce(events, {lines, session}, fn event, {lines, session} ->
+      {more, session} = event(event, session, opts)
+      {lines ++ more, session}
+    end)
+  end
+
+  defp event({:submit, draft}, session, opts) do
+    attrs = Map.merge(draft, %{source: "chat"})
+
+    case Reports.file(session, attrs, Keyword.get(opts, :report, [])) do
+      {:ok, report} ->
+        {["Thank you! Your report (number #{report.id}) was sent to the developers.",
+          "We will send you a mail when we have looked at it. !bug status shows where it stands."], session}
+
+      {:error, reason} ->
+        {[refusal(reason)], session}
+    end
+  end
+
+  defp event({:cancelled, reason, step}, session, _opts) do
+    Bezgelor.Events.emit(:bug_cancelled, %{
+      character_id: session[:character_id],
+      account_id: session[:account_id],
+      reason: reason,
+      step: step
+    })
+
+    {[], session}
+  end
+
+  @doc "The plain-language line for a refused report."
+  @spec refusal(atom()) :: String.t()
+  def refusal(:too_soon), do: "Please wait a little before sending another report."
+
+  def refusal(:rate_limited) do
+    "You have sent a few reports already. Please try again later (up to #{Reports.limits().max_per_hour} an hour)."
+  end
+
+  def refusal(:empty), do: "Please write a few words about what happened, then send it again."
+  def refusal(:too_long), do: "That is too long. Please keep it under #{Conversation.max_description()} letters."
+  def refusal(_), do: "Sorry, your report could not be saved. Please try again in a moment."
+
+  @doc "System chat packets (`{:server_chat, binary}`) for lines of text."
+  @spec packets([String.t()]) :: [{atom(), binary()}]
+  def packets(lines) do
+    for line <- lines do
+      {:ok, writer} = BezgelorProtocol.Packets.World.Chat.ServerChat.write(BezgelorProtocol.Packets.World.Chat.ServerChat.system(line), BezgelorProtocol.PacketWriter.new())
+      {:server_chat, BezgelorProtocol.PacketWriter.to_binary(writer)}
+    end
+  end
+
+  # What the conversation may offer, read only when a step needs it.
+  defp ctx(session, opts) do
+    case Keyword.get(opts, :offers) do
+      nil ->
+        %{
+          quests: fn -> Context.current_quests(session[:character_id]) end,
+          abilities: fn -> Context.recent_abilities(session[:character_id]) end,
+          target: fn -> Context.current_target(session) end
+        }
+
+      ctx ->
+        ctx
+    end
+  end
+
+  defp put_conversation(session, nil), do: Map.delete(session, @key)
+  defp put_conversation(session, conv), do: Map.put(session, @key, conv)
+
+  # -- status -----------------------------------------------------------------------------
+
+  @doc "The lines `!bug status` shows: the player's latest reports and their state."
+  @spec status_lines(map()) :: [String.t()]
+  def status_lines(session) do
+    case session[:account_id] do
+      id when is_integer(id) ->
+        case BugReports.list_for_account(id, 5) do
+          [] ->
+            ["You have not sent any reports yet. Type !bug to send one."]
+
+          reports ->
+            ["Your latest reports:"] ++
+              for r <- reports, do: "#{r.id}. #{summary(r)}: #{status_text(r.status)}"
+        end
+
+      _ ->
+        ["You have not sent any reports yet."]
+    end
+  end
+
+  defp summary(report) do
+    title = report.context |> get_in(["quest", "title"])
+    if title, do: "Quest #{title}", else: Categories.area_label(report.area)
+  end
+
+  @doc "A status in plain words."
+  defdelegate status_text(status), to: BezgelorDb.Schema.BugReport
+end

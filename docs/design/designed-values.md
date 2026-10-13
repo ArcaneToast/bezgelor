@@ -3000,6 +3000,78 @@ that are the account's reward properties (RewardPropertyPremiumModifier).
   shows "n/a"). What each becomes is in
   `docs/research/2026-10-10-portal-audit.md`. Status: dropped (F1).
 
+## Player bug reports (`!bug`, the client windows, the br tracker)
+
+Design: `docs/design/bug-reports.md`. Retail's Report a Bug window is a client table
+(BugCategory, BugSubcategory) and one message; everything after the message (what is
+stored, the conversation, the tracker, the replies) is our design.
+
+- **Rate limit per account:** at least 30 s between two reports and at most 5 in any
+  hour, counted from the stored reports (so it holds across restarts and across the
+  account's characters). Why: a player may want to report two or three related things in a
+  sitting, but a script or a grudge must not flood the tracker; the numbers are a guess at
+  a polite human. Where: `config :bezgelor_world, :bug_reports, min_gap_s:, max_per_hour:`
+  (defaults in `BezgelorWorld.BugReport.Reports`). Status: designed, to tune.
+- **Description limit 500 characters.** The client's own window disables its button above
+  500 (`ErrorDialog.lua`), so `!bug` and the DB column use the same. Where:
+  `BezgelorDb.Schema.BugReport.max_description/0`. Status: taken from the client.
+- **The `!bug` areas:** quest, combat or ability, item or vendor, NPC or creature,
+  housing, crafting, PvP or instance, other, in that order, with plain-language labels.
+  Why: the project owner's list; the client's ten categories are about art, audio and UI
+  too, which a player in a hurry does not need. Where: `BezgelorWorld.BugReport.Categories`.
+  Status: user decision.
+- **Client subcategory to area:** each of the 38 BugSubcategory rows maps to one of our
+  areas (Quest/* to quest, Creature/NPC to npc, Economy/Vendors to item, Economy/Tradeskills
+  to crafting, UI/Quest Tracker to quest, UI/Action Bar to combat, everything about art,
+  audio, technical issues and the other UI panels to other). Why: so both doors give the
+  same labels. Where: `Categories` (`@client`). Status: designed.
+- **Conversation idle time: 10 minutes**, then the half-made report is dropped with a
+  note. Why: the state is only in the connection; a quest log lookup an hour later would
+  describe a different moment. Where: `BezgelorWorld.BugReport.Conversation` (`@ttl_ms`).
+  Status: designed.
+- **What the conversation offers:** at most 15 current quests, 8 recent distinct abilities,
+  the current target. Why: a chat window shows few lines; a list longer than a screen is
+  not read. Where: `Conversation`, `Context.recent_abilities/1`. Status: designed.
+- **Context window: the 60 s before the report** for game events and log lines (the
+  project owner's figure); 5 minutes for "Unhandled message" warnings, which are rare and
+  tell more when older; at most 40 events, 60 log lines, 10 casts. Where:
+  `BezgelorWorld.BugReport.Context`, `Activity`. Status: user decision (60 s), designed
+  (the rest).
+- **Log buffer:** the lines of a character at info and up, all warnings, 5 minutes, 4000
+  lines, 300 characters per line, lines tagged `[Chat]` or `[Moderation]` never, e-mail
+  and IPv4 addresses replaced. Why: enough to cover the window cheaply (one ETS insert per
+  kept line) and nothing private. Where: `BezgelorWorld.BugReport.LogBuffer`. Status:
+  designed.
+- **Beads carry no names.** The tracker file is committed with the code, which may be
+  public, so a bead says "a Warrior, level 3", the report number and the player's own
+  words; the character's name is replaced by `<player>` in the text and log lines. Where:
+  `BezgelorWorld.BugReport.Bead`. Status: designed (privacy).
+- **Bead conventions:** type bug, priority 2, labels `player-report`, `area-*`, `source-*`,
+  `quest-<id>`, external reference `bugreport:<id>`. Status mapping: `confirmed` label or
+  in progress is confirmed; closed with label `fixed` or a reason starting Fixed/Completed
+  is fixed; `wontfix` or "Won't fix" is won't fix; `duplicate` or "Duplicate" is
+  duplicate; any other close is closed. A bead comment starting `Reply to player:` is
+  appended to the mail. Where: `BezgelorWorld.BugReport.Status`, `Bead`. Status: designed.
+- **Sync: every 5 minutes** (first run 15 s after start), a 30 s limit per `br` call,
+  off unless `sync_enabled` (on in dev). Why: reports are not urgent; the tracker is a
+  local tool. Where: `config :bezgelor_world, :bug_reports, sync_interval_ms:`,
+  `BezgelorWorld.BugReport.Syncer`, `Br`. Status: designed.
+- **Reply mail:** from "Game Master", no attachments or credits, one mail per decision
+  (confirmed, fixed, won't fix, duplicate, closed) and never twice for the same status.
+  Why: players should hear back, but a reward per report invites farming. Where:
+  `BezgelorWorld.BugReport.Replies`. Status: designed.
+- **ClientReportBug field order:** the two 32-bit fields are read as unit first, quest
+  second (the Lua call's argument order and the struct offsets); if the quest field is no
+  Quest2 id but the unit field is, they are swapped. Why: not yet seen on the wire. Where:
+  `BezgelorWorld.Handler.BugReportHandler`. Status: guess, check in the client test.
+- **ClientIncidentReport (Report Player):** reason and source numbers follow the order of
+  the Lua enum names; the report is logged and put on the event stream, the "ignore this
+  player" box is read but not acted on. Where: `BezgelorProtocol.Packets.World.ClientIncidentReport`,
+  `BugReportHandler.incident/2`. Status: guess (numbers), designed (no action yet).
+- **Staff permissions:** `bugs.view` (list and open reports; opening one is audited,
+  `bugs.view_report`) and `bugs.manage` (run the sync, audited, `bugs.sync`). Super Admin
+  and Admin hold both. Where: `seeds/permissions.exs`, `seeds/roles.exs`. Status: designed.
+
 ## Codebase scope (F1 cleanup)
 
 - **Handler registrations must use an opcode the client has.** An unknown

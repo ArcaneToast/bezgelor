@@ -6,8 +6,17 @@ defmodule BezgelorPortalWeb.DashboardLive do
   """
   use BezgelorPortalWeb, :live_view
 
+  alias BezgelorDb.BugReports
+  alias BezgelorDb.Schema.BugReport
+
   def mount(_params, _session, socket) do
-    {:ok, assign(socket, page_title: "Dashboard")}
+    reports =
+      case socket.assigns[:current_account] do
+        %{id: id} -> BugReports.list_for_account(id, 10)
+        _ -> []
+      end
+
+    {:ok, assign(socket, page_title: "Dashboard", bug_reports: reports)}
   end
 
   def render(assigns) do
@@ -44,8 +53,42 @@ defmodule BezgelorPortalWeb.DashboardLive do
           accent
         />
       </div>
+
+      <section class="mt-8" id="my-bug-reports">
+        <h2 class="text-xl font-semibold mb-1">My bug reports</h2>
+        <p class="text-base-content/70 text-sm mb-3">
+          Problems you reported in the game with <code>!bug</code> or the Report a Bug window, and what became of them.
+        </p>
+        <p :if={@bug_reports == []} class="text-base-content/50">
+          You have not sent any reports. In the game, type <code>!bug</code> in the chat window to start.
+        </p>
+        <div :if={@bug_reports != []} class="overflow-x-auto">
+          <table class="table table-sm bg-base-100">
+            <thead>
+              <tr><th>#</th><th>Sent</th><th>About</th><th>What you wrote</th><th>Where it stands</th></tr>
+            </thead>
+            <tbody>
+              <tr :for={r <- @bug_reports} id={"my-report-#{r.id}"}>
+                <td>{r.id}</td>
+                <td class="whitespace-nowrap">{Calendar.strftime(r.inserted_at, "%Y-%m-%d")}</td>
+                <td>{about(r)}</td>
+                <td class="max-w-sm truncate">{r.description}</td>
+                <td>
+                  {BugReport.status_text(r.status)}
+                  <span :if={r.reply_note} class="block text-xs text-base-content/70">{r.reply_note}</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
     </div>
     """
+  end
+
+  defp about(r) do
+    get_in(r.context, ["quest", "title"]) ||
+      r.area |> to_string() |> String.replace("_", " ") |> String.capitalize()
   end
 
   attr :title, :string, required: true

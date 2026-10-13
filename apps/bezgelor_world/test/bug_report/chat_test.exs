@@ -1,0 +1,178 @@
+defmodule BezgelorWorld.BugReport.ChatTest do
+  @moduledoc """
+  `!bug` end to end below the network: the conversation in a session, the stored report, the
+  rate limit, `!bug status`, and the client window's reports (docs/design/bug-reports.md).
+  """
+  use BezgelorDb.DataCase, async: false
+
+  import BezgelorWorld.BugReportFixtures
+
+  alias BezgelorDb.BugReports
+  alias BezgelorWorld.BugReport.{Chat, Reports}
+  alias BezgelorWorld.Handler.BugReportHandler
+  alias BezgelorProtocol.{PacketWriter}
+
+  setup do
+    {account, character} = account_with_character()
+    {quest_id, title, _} = accept_quest(character.id, 2)
+
+    offers = %{
+      quests: fn -> [%{id: quest_id, title: title}] end,
+      abilities: fn -> [%{id: 10, name: "Rapid Strike"}] end,
+      target: fn -> nil end
+    }
+
+    {:ok, account: account, character: character, session: session(account, character), quest_id: quest_id, title: title, offers: offers}
+  end
+
+  # Run several answers in a row, as the chat handler would, threading the session.
+  defp say(session, offers, answers, clock \\ 1_000) do
+    Enum.reduce(answers, {[], session}, fn answer, {_lines, session} ->
+      Chat.run(answer, session, offers: offers, clock: clock)
+    end)
+  end
+
+  test "a player files a quest bug through a few short answers", ctx do
+    {lines, session} = say(ctx.session, ctx.offers, ["", "1", "1", "1", "Killed Nex, still 2 of 10", "yes"])
+
+    assert Enum.join(lines, " ") =~ "Your report (number"
+    refute Map.has_key?(session, :bug_conversation)
+
+    [report] = BugReports.list_for_account(ctx.account.id)
+    assert report.source == "chat"
+    assert report.area == "quest"
+    assert report.issue == "didnt_count"
+    assert report.quest_id == ctx.quest_id
+    assert report.description == "Killed Nex, still 2 of 10"
+    assert report.character_id == ctx.character.id
+    assert report.status == "received"
+    assert report.context["quest"]["title"] == ctx.title
+    assert hd(report.context["quest"]["objectives"])["progress"] == 2
+  end
+
+  test "the conversation is per player: it lives in that player's session only", ctx do
+    {_, other_session} = say(session(ctx.account, ctx.character), ctx.offers, [""])
+    {_lines, mine} = say(ctx.session, ctx.offers, ["", "1"])
+    assert mine.bug_conversation.step == :quest_pick
+    assert other_session.bug_conversation.step == :area
+  end
+
+  test "cancel files nothing and leaves nothing in the session", ctx do
+    {lines, session} = say(ctx.session, ctx.offers, ["", "1", "cancel"])
+    assert Enum.join(lines, " ") =~ "Nothing was sent"
+    refute Map.has_key?(session, :bug_conversation)
+    assert BugReports.list_for_account(ctx.account.id) == []
+  end
+
+  test "the rate limit: a second report within the gap is refused, politely", ctx do
+    {_, session} = say(ctx.session, ctx.offers, ["", "8", "first", "yes"])
+    {lines, _} = say(session, ctx.offers, ["", "8", "second", "yes"])
+    assert Enum.join(lines, " ") =~ "wait a little"
+    assert length(BugReports.list_for_account(ctx.account.id)) == 1
+  end
+
+  test "the rate limit: at most max_per_hour reports an hour", ctx do
+    previous = Application.get_env(:bezgelor_world, :bug_reports)
+    Application.put_env(:bezgelor_world, :bug_reports, min_gap_s: 0, max_per_hour: 2)
+    on_exit(fn -> Application.put_env(:bezgelor_world, :bug_reports, previous || []) end)
+
+    for i <- 1..2, do: assert({:ok, _} = Reports.file(ctx.session, %{area: :other, description: "report #{i}"}, context: %{}))
+    assert {:error, :rate_limited} = Reports.file(ctx.session, %{area: :other, description: "three"}, context: %{})
+
+    {lines, _} = say(ctx.session, ctx.offers, ["", "8", "again", "yes"])
+    assert Enum.join(lines, " ") =~ "up to 2 an hour"
+  end
+
+  test "an empty report and a too-long one are refused", ctx do
+    assert {:error, :empty} = Reports.file(ctx.session, %{area: :other, description: "   "}, context: %{})
+    assert {:error, :too_long} = Reports.file(ctx.session, %{area: :other, description: String.duplicate("x", 501)}, context: %{})
+    assert {:error, :no_account} = Reports.file(%{}, %{area: :other, description: "x"}, context: %{})
+  end
+
+  test "bug.* events are emitted without the player's text", ctx do
+    test_pid = self()
+    handler = "bug-events-#{System.unique_integer([:positive])}"
+
+    :telemetry.attach_many(
+      handler,
+      [[:bezgelor, :bug, :reported], [:bezgelor, :bug, :refused]],
+      fn event, measurements, metadata, _ -> send(test_pid, {:event, event, measurements, metadata}) end,
+      nil
+    )
+
+    on_exit(fn -> :telemetry.detach(handler) end)
+
+    {:ok, report} = Reports.file(ctx.session, %{area: :quest, quest_id: ctx.quest_id, description: "secret words"}, context: %{})
+    assert_receive {:event, [:bezgelor, :bug, :reported], %{length: 12}, meta}
+    assert meta.bug_report_id == report.id
+    assert meta.source == "chat"
+    assert meta.area == "quest"
+    refute inspect(meta) =~ "secret words"
+
+    {:error, :too_soon} = Reports.file(ctx.session, %{area: :other, description: "again"}, context: %{})
+    assert_receive {:event, [:bezgelor, :bug, :refused], _, %{reason: :too_soon}}
+  end
+
+  test "!bug status lists the player's reports in plain words; help explains the commands", ctx do
+    assert {["You have not sent any reports yet. Type !bug to send one."], _} = Chat.run("status", ctx.session)
+    {_, session} = say(ctx.session, ctx.offers, ["", "1", "1", "1", "text", "yes"])
+    {lines, _} = Chat.run("status", session)
+    assert Enum.join(lines, "\n") =~ "Quest #{ctx.title}: received"
+
+    {help, _} = Chat.run("help", session)
+    assert Enum.join(help, " ") =~ "!bug cancel"
+  end
+
+  describe "the client's Report a Bug window" do
+    defp window_payload(subcategory, unit, quest, text) do
+      PacketWriter.new()
+      |> PacketWriter.write_bits(subcategory, 16)
+      |> PacketWriter.write_bits(unit, 32)
+      |> PacketWriter.write_bits(quest, 32)
+      |> PacketWriter.write_wide_string(text)
+      |> PacketWriter.to_binary()
+    end
+
+    test "a Quest / Cannot complete report becomes a quest report with the same context", ctx do
+      state = %{session_data: ctx.session}
+      payload = window_payload(19, 0, ctx.quest_id, "Cannot hand it in")
+
+      assert {:reply_multi_world_encrypted, [{:server_chat, _}, {:server_chat, _}], _} =
+               BugReportHandler.window(payload, state)
+
+      [report] = BugReports.list_for_account(ctx.account.id)
+      assert report.source == "client_window"
+      assert report.area == "quest"
+      assert report.subcategory_id == 19
+      assert report.quest_id == ctx.quest_id
+      assert report.description == "Cannot hand it in"
+      assert report.context["quest"]["title"] == ctx.title
+    end
+
+    test "an unknown subcategory still files, under 'other'; a second report within the gap is refused", ctx do
+      state = %{session_data: ctx.session}
+      assert {:reply_multi_world_encrypted, [_, _], _} = BugReportHandler.window(window_payload(999, 0, 0, "odd"), state)
+      assert [%{area: "other", subcategory_id: 999}] = BugReports.list_for_account(ctx.account.id)
+
+      assert {:reply_multi_world_encrypted, [{:server_chat, _}], _} = BugReportHandler.window(window_payload(1, 0, 0, "again"), state)
+      assert length(BugReports.list_for_account(ctx.account.id)) == 1
+    end
+
+    test "the player report window is logged and put on the stream, not stored as a bug", ctx do
+      payload =
+        PacketWriter.new()
+        |> PacketWriter.write_bits(1, 14)
+        |> PacketWriter.write_bits(ctx.character.id, 64)
+        |> PacketWriter.write_bits(1, 3)
+        |> PacketWriter.write_bits(4, 4)
+        |> PacketWriter.write_wide_string("Somebody")
+        |> PacketWriter.write_bits(0, 64)
+        |> PacketWriter.write_bits(0, 32)
+        |> PacketWriter.write_bits(1, 1)
+        |> PacketWriter.to_binary()
+
+      assert {:ok, _} = BugReportHandler.incident(payload, %{session_data: ctx.session})
+      assert BugReports.list_for_account(ctx.account.id) == []
+    end
+  end
+end

@@ -53,13 +53,18 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
         unit_id: state.session_data[:entity_guid] || 0
       })
 
-    # gm.command on the event stream: the verb only, never the arguments' text.
-    Bezgelor.Events.emit(:gm_command, %{
-      character_id: state.session_data[:character_id],
-      account_id: state.session_data[:account_id],
-      command: command |> String.split() |> List.first(),
-      allowed: allowed?(state)
-    })
+    # gm.command on the event stream: the verb only, never the arguments' text. (`!bug` is for
+    # every player and has its own bug.* events.)
+    verb = command |> String.split() |> List.first()
+
+    if verb != "bug" do
+      Bezgelor.Events.emit(:gm_command, %{
+        character_id: state.session_data[:character_id],
+        account_id: state.session_data[:account_id],
+        command: verb,
+        allowed: allowed?(state)
+      })
+    end
 
     {packets, state} = command(command, state)
     {:reply_multi_world_encrypted, [{:server_chat_accept, accept} | packets], state}
@@ -240,6 +245,10 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
   @spec command(String.t(), map()) :: {[{atom(), binary()}], map()}
   def command(line, state) do
     case String.split(line) do
+      # Player bug reports (everyone; BezgelorWorld.BugReport.Chat): a guided conversation.
+      ["bug" | args] ->
+        bug_report(Enum.join(args, " "), state)
+
       [category | args] when category in ["teleport", "port", "tele"] ->
         if allowed?(state), do: teleport(args, state), else: denied(state)
 
@@ -643,6 +652,11 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
     end)
 
     {Enum.map(packets, &BezgelorWorld.Account.Delivery.encode/1) ++ system(text), state}
+  end
+
+  defp bug_report(text, state) do
+    {lines, session} = BezgelorWorld.BugReport.Chat.run(text, state.session_data)
+    {Enum.flat_map(lines, &system/1), %{state | session_data: session}}
   end
 
   defp denied(state), do: reply(state, "You don't have permission to use this command.")
