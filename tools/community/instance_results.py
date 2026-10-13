@@ -366,7 +366,7 @@ def research_only(w):
     for n, k, c in names:
         w('| %s | %s | %d |' % (md_escape(n), k, c))
     w('')
-    w('World bosses with the same status: %s.' % ', '.join(bosses))
+    w('World bosses with the same status: %s.' % ', '.join(bosses) if bosses else 'Every world boss with an encounter in the data has a script (Level 2 or 3).')
     w('')
 
 

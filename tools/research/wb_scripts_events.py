@@ -9,15 +9,20 @@ import re
 WHERE = {'metal-maw': 'Deradune, Bloodfire Savannah', 'metal-maw-prime': 'Whitevale, Deepfreeze Containment',
          'scorchwing': "Blighthaven, Scorchwing's Landing", 'dreamspore': 'Ellevar, Glintrock Dale',
          'gargantua': 'The Defile, Promenade of Ruin', 'grendelus': 'Celestion, Grove of the Guardian',
-         'king-honeygrave': 'Auroria, Protostar Honeyworks', 'mechathorn': 'Farside, Fatalis Fields'}
+         'king-honeygrave': 'Auroria, Protostar Honeyworks', 'mechathorn': 'Farside, Fatalis Fields',
+         'king-plush': "Galeras, King Plush's Kingdom", 'zoetic': 'Wilderrun, The Silent Clearing',
+         'tower-engineer-renhakul': 'Arcterra, Winterbone Woods', 'sulak': "Halon Ring, Empyreal's Last Voyage"}
 
 
 def definition(inst):
     """How the server runs the event: started by the world boss script, its area round the boss (guess), the kill
     objective's unit, the arrival countdown allowed to fail (objective types 0 and 13 of the client table)."""
     e = inst['encounters'][0]
-    kill = [o for o in inst['objectives'] if o['type'] == 0][0]
-    countdowns = [o for o in inst['objectives'] if o['type'] == 13 and o.get('timer_ms') == 120000]
+    # The kill objective is type 0 ("Defeat ..."); Renhakul's is type 1 ("Kill ...", 5120). The arrival countdown is the timer
+    # objective that is not the Data Cache's hour (Renhakul's is five minutes).
+    kills = [o for o in inst['objectives'] if o['type'] == 0] or [o for o in inst['objectives'] if o['type'] == 1]
+    kill = kills[0]
+    countdowns = [o for o in inst['objectives'] if o['type'] == 13 and isinstance(o.get('timer_ms'), int) and o['timer_ms'] < 3600000]
     countdown = countdowns[0] if countdowns else None
     # Mechathorn's arrival is not a countdown: the script objective 2654 (the six pressure plates), which may fail too.
     plates = (e.get('script') or {}).get('world_boss', {}).get('plates')

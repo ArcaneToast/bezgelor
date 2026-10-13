@@ -8730,6 +8730,107 @@
        1.0
       ],
       "provenance": "derived"
+     },
+     "script": {
+      "module": "Zoetic",
+      "provenance": "guess",
+      "basis": "Level 2 (docs/research/2026-10-13-world-bosses-level-2c.md). Reference: http://dulfy.net/2014/07/24/wildstar-world-boss-raid-attunement-guide/ (archive 20140727195600); https://wildstar.fandom.com/wiki/Patch_09/29/2015 (the Reloaded patch: \"Primal Sacrifices are no longer required to spawn him. Encounter has been updated and he is now always level 50\"); https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html (the hardest world boss, often skipped). The launch-era kit of Jabbithole (archived Jabbithole NPC page zoetic-26 (Drop 5, before Reloaded: level 40, 5,760,045 health; abilities Lightning Strike, Raging Storms, Flash Flood (six rows), Noxious Ground, Rusting Grasp, Swat, Pound, Shocking Explosion, Shocking Strike, Conductive Water) and primal-sacrifice-26 (12 stone Primal Sacrifices around the arena)) is older: the final tables replaced it with the Reloaded rows (Overgrowth, Flash Flood, Raging Storms, Thunderclap, Nature's Fury with Conduction and Rampant Growth, Tornado, Natural Might). Derived: his Spell4 rows (Wilderrun - Zoetic), Mossy Guardian (59029), Tornado (59000), Flash Flood (50090). Guess: every cadence, how Nature's Fury alternates, what the Mossy Guardians' Natural Might is worth.",
+      "world_boss": {
+       "natural_respawn_hours": [
+        24,
+        48
+       ],
+       "arrival_countdown_ms": 120000,
+       "provenance": "reference",
+       "basis": "reference (official post 2015-11-12: bosses return after a day or two; patch 12/09/2015: a two minute delay before a world boss spawns) / derived (the countdown objective is 120000 ms)"
+      },
+      "encounter": {
+       "creature_id": 43506,
+       "name": "Zoetic",
+       "leash_range": 100.0,
+       "despawn_on_reset": true,
+       "auto_attack": [
+        69613
+       ],
+       "on_reset": [
+        {
+         "signal": "map",
+         "name": "boss_reset",
+         "data": {
+          "boss": "zoetic"
+         }
+        }
+       ],
+       "phases": [
+        {
+         "id": 1,
+         "health_below": 100,
+         "provenance": "guess",
+         "basis": "no phase or enrage is documented for Zoetic"
+        }
+       ],
+       "abilities": [
+        {
+         "name": "Flash Flood",
+         "spell4_id": 48128,
+         "first_ms": 20000,
+         "target": "self",
+         "provenance": "guess",
+         "basis": "a 3 s cast: a 12 m circle at the centre and a ring from 50 to 65 m push players between them, twelve wave cones (75 degrees, 12 m, 30 degrees apart) run for 10 s with a knockback and technology damage every 1.5 s, and Shock Wave (82567) follows; spell, cast time and telegraphs derived (Spell4 48128); the cadence is a guess (no guide gives one)",
+         "every_ms": 55000,
+         "jitter_ms": 4000
+        },
+        {
+         "name": "Raging Storms",
+         "spell4_id": 69713,
+         "first_ms": 45000,
+         "target": "self",
+         "provenance": "guess",
+         "basis": "a 3 s cast, then a 30 s channel over a 100 m circle (physical damage every second); the module sets a Tornado (59000) down near a player every 5 s while it lasts; spell, cast time and telegraphs derived (Spell4 69713); the cadence is a guess (no guide gives one)",
+         "every_ms": 100000,
+         "jitter_ms": 5000
+        },
+        {
+         "name": "Thunderclap",
+         "spell4_id": 82518,
+         "first_ms": 25000,
+         "target": "self",
+         "provenance": "guess",
+         "basis": "a 3.5 s cast of magic damage (a Damage row with no telegraph: the whole group, applied by the module when the cast ends); spell, cast time and telegraphs derived (Spell4 82518); the cadence is a guess (no guide gives one)",
+         "every_ms": 40000,
+         "jitter_ms": 3000
+        },
+        {
+         "name": "Conduction",
+         "spell4_id": 82551,
+         "first_ms": 12000,
+         "target": "random_player",
+         "provenance": "guess",
+         "basis": "Nature's Fury, first form: a 4 m circle under a player (4 s cast), damage, then a Conductive Basin (82700) for 10 s that stuns (cc 0, 4 s) and burns every second; spell, cast time and telegraphs derived (Spell4 82551); the cadence is a guess (no guide gives one)",
+         "every_ms": 30000,
+         "jitter_ms": 3000
+        },
+        {
+         "name": "Rampant Growth",
+         "spell4_id": 82684,
+         "first_ms": 27000,
+         "target": "random_player",
+         "provenance": "guess",
+         "basis": "Nature's Fury, second form: three 5.5 x 15 m strips 120 degrees apart round a player (4 s cast), then Hungering Roots (82698) for 10 s: magic damage every 2 s and Hungering Seeds (82697); spell, cast time and telegraphs derived (Spell4 82684); the cadence is a guess (no guide gives one)",
+         "every_ms": 30000,
+         "jitter_ms": 3000
+        }
+       ],
+       "tuning": {
+        "normal": {
+         "damage_scale": 0.4,
+         "provenance": "guess",
+         "basis": "Kraggar is the same creature class (Raid Prime, tier 6, level 50) and the encounter simulator tuned him at 0.4 for a group of about 20 (docs/community/test-reports/kraggar-sim-2026-10-12.md: killed in 6:32 with 6 deaths); the official 2015 post says world bosses are balanced for 20. Health is the client formula's, untouched. Not simulated for this boss"
+        }
+       },
+       "provenance": "guess",
+       "basis": "derived kit (client tables), guessed cadences; leash 100 as for Kraggar"
+      }
      }
     }
    ],
@@ -10064,6 +10165,107 @@
        0.9264
       ],
       "provenance": "derived"
+     },
+     "script": {
+      "module": "KingPlush",
+      "provenance": "guess",
+      "basis": "Level 2 (docs/research/2026-10-13-world-bosses-level-2c.md). Reference: https://wildstar.fandom.com/wiki/Patch_09/29/2015 (a \"deadly plushie-obsessed Murgh\", the dust devil in Galeras; he replaced Doomthorn); https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html. Derived: his Spell4 rows (Galeras - King Plush), the cast chain Windbreak (16 s cast) -> Blocking (a 60 m, 300 degree cone for 15 s) -> Moment of Opportunity (Vulnerable 7 s) -> A Foul Wind Blows (a cone behind him), Foul Weather (Lightning Base ticks every 5 s), King Crusher (Ground Slam, 14 s cast), his yells (Creature2ActionText 1135). Guess: every cadence; reading King Crusher as the \"air attack\".",
+      "world_boss": {
+       "natural_respawn_hours": [
+        24,
+        48
+       ],
+       "arrival_countdown_ms": 120000,
+       "provenance": "reference",
+       "basis": "reference (official post 2015-11-12: bosses return after a day or two; patch 12/09/2015: a two minute delay before a world boss spawns) / derived (the countdown objective is 120000 ms)"
+      },
+      "encounter": {
+       "creature_id": 71731,
+       "name": "King Plush",
+       "leash_range": 100.0,
+       "despawn_on_reset": true,
+       "auto_attack": [
+        82445,
+        82446
+       ],
+       "on_reset": [
+        {
+         "signal": "map",
+         "name": "boss_reset",
+         "data": {
+          "boss": "king-plush"
+         }
+        }
+       ],
+       "phases": [
+        {
+         "id": 1,
+         "health_below": 100,
+         "provenance": "guess",
+         "basis": "no phase or enrage is documented for King Plush"
+        }
+       ],
+       "abilities": [
+        {
+         "name": "Whirlwind Uppercut",
+         "spell4_id": 82467,
+         "first_ms": 10000,
+         "target": "target",
+         "provenance": "guess",
+         "basis": "a 0.7 s cast, a 7 m circle round the target: damage, a knock up and a threat change (the tank buster); spell, cast time and telegraphs derived (Spell4 82467); the cadence is a guess (no guide gives one)",
+         "every_ms": 20000,
+         "jitter_ms": 2000
+        },
+        {
+         "name": "Foul Weather",
+         "spell4_id": 82456,
+         "first_ms": 15000,
+         "target": "random_player",
+         "provenance": "guess",
+         "basis": "Lightning Base (82462) ticks every 5 s and a Target Selector (82461) proxies the Lightning GTAE (82456): a 7 m circle under a player, 2.5 s of warning, magic damage and a push; three strikes five seconds apart (the burst is a guess); spell, cast time and telegraphs derived (Spell4 82456); the cadence is a guess (no guide gives one)",
+         "every_ms": 40000,
+         "jitter_ms": 3000,
+         "hazard": {
+          "creature": 26762,
+          "linger_ms": 3000,
+          "faction": 225
+         },
+         "burst": {
+          "count": 3,
+          "every_ms": 5000
+         }
+        },
+        {
+         "name": "Windbreak",
+         "spell4_id": 82568,
+         "first_ms": 30000,
+         "target": "self",
+         "provenance": "guess",
+         "basis": "the Cast Base: a 16 s cast; when it ends the Blocking row (82453) blows a 60 m, 300 degree cone for 15 s (damage every 0.5 s, so the 60 degrees behind him are out of it), then Moment of Opportunity (82488: Vulnerable for 7 s) and A Foul Wind Blows (82475, a 50 m, 75 degree cone behind him, a damage-over-time and a disorient); spell, cast time and telegraphs derived (Spell4 82568); the cadence is a guess (no guide gives one)",
+         "every_ms": 75000,
+         "jitter_ms": 4000
+        },
+        {
+         "name": "King Crusher",
+         "spell4_id": 82499,
+         "first_ms": 50000,
+         "target": "self",
+         "provenance": "guess",
+         "basis": "Ground Slam: a 14 s cast, damage and a push; read as the \"air attack\" the players jump (Gaiscioch); the jump is #274; spell, cast time and telegraphs derived (Spell4 82499); the cadence is a guess (no guide gives one)",
+         "every_ms": 90000,
+         "jitter_ms": 5000
+        }
+       ],
+       "tuning": {
+        "normal": {
+         "damage_scale": 0.4,
+         "provenance": "guess",
+         "basis": "Kraggar is the same creature class (Raid Prime, tier 6, level 50) and the encounter simulator tuned him at 0.4 for a group of about 20 (docs/community/test-reports/kraggar-sim-2026-10-12.md: killed in 6:32 with 6 deaths); the official 2015 post says world bosses are balanced for 20. Health is the client formula's, untouched. Not simulated for this boss"
+        }
+       },
+       "provenance": "guess",
+       "basis": "derived kit (client tables), guessed cadences; leash 100 as for Kraggar"
+      }
      }
     }
    ],
@@ -12236,8 +12438,592 @@
        "provenance": "derived"
       }
      ],
-     "adds": [],
-     "abilities": [],
+     "adds": [
+      {
+       "creature_id": 70582,
+       "name": "Engineered Elemental",
+       "internal": "(Zone Boss) Tower-Engineer- Engineered Elemental (Level 1 Add)",
+       "level": [
+        45,
+        45
+       ],
+       "faction_id": 1416,
+       "difficulty_id": 13,
+       "difficulty": "Raid Fodder (20 Man)",
+       "tier_id": 6,
+       "archetype_id": 10,
+       "provenance": "derived"
+      },
+      {
+       "creature_id": 70584,
+       "name": "Amplified Elemental",
+       "internal": "(Zone Boss) Tower-Engineer - Amplified Elemental (Level 2 Add)",
+       "level": [
+        45,
+        45
+       ],
+       "faction_id": 1416,
+       "difficulty_id": 14,
+       "difficulty": "Raid Minion (20 Man)",
+       "tier_id": 6,
+       "archetype_id": 10,
+       "provenance": "derived"
+      },
+      {
+       "creature_id": 71814,
+       "name": "Engineered Harmonic Stabilizer",
+       "internal": "(Zone Boss) Tower-Engineer - Power Crystal",
+       "level": [
+        50,
+        50
+       ],
+       "faction_id": 1416,
+       "difficulty_id": 15,
+       "difficulty": "Raid Grunt (20 Man)",
+       "tier_id": 6,
+       "archetype_id": 20,
+       "est_max_health": 1327171,
+       "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "spell4_id": 80234,
+       "spell4_base_id": 55782,
+       "name": "Icy Headwinds",
+       "internal": "[TELEGRAPH](ct) (Zone Boss) Tower-Engineer - Icy Headwinds - Complex",
+       "range": 30.0,
+       "telegraphs": [
+        {
+         "telegraph_damage_id": 15145,
+         "shape": "rect",
+         "params": [
+          8.0,
+          17.0,
+          30.0
+         ],
+         "time_ms": [
+          0,
+          3000
+         ],
+         "offset": [
+          0.0,
+          10.0
+         ]
+        },
+        {
+         "telegraph_damage_id": 15146,
+         "shape": "rect",
+         "params": [
+          8.0,
+          17.0,
+          30.0
+         ],
+         "time_ms": [
+          0,
+          3000
+         ],
+         "offset": [
+          0.0,
+          10.0
+         ],
+         "rotation_deg": 30.0
+        },
+        {
+         "telegraph_damage_id": 15147,
+         "shape": "rect",
+         "params": [
+          8.0,
+          17.0,
+          30.0
+         ],
+         "time_ms": [
+          0,
+          3000
+         ],
+         "offset": [
+          0.0,
+          10.0
+         ],
+         "rotation_deg": -30.0
+        },
+        {
+         "telegraph_damage_id": 15150,
+         "shape": "circle",
+         "params": [
+          30.0,
+          17.0,
+          40.0
+         ],
+         "time_ms": [
+          0,
+          4250
+         ]
+        }
+       ],
+       "effects": [
+        "Damage",
+        "ForcedMove",
+        "NpcExecutionDelay",
+        "Proxy"
+       ],
+       "proxies": [
+        82210
+       ],
+       "damage_type": [
+        "magic"
+       ],
+       "provenance": "derived"
+      },
+      {
+       "spell4_id": 80265,
+       "spell4_base_id": 55807,
+       "name": "Ice Sheet",
+       "internal": "[PROXY](ct) (Zone Boss) Tower-Engineer - Flash Freeze",
+       "duration_ms": 60000,
+       "telegraphs": [
+        {
+         "telegraph_damage_id": 15177,
+         "shape": "circle",
+         "params": [
+          7.0
+         ]
+        }
+       ],
+       "effects": [
+        "Fluff",
+        "UnitPropertyModifier"
+       ],
+       "provenance": "derived"
+      },
+      {
+       "spell4_id": 80268,
+       "spell4_base_id": 55810,
+       "name": "Flash Freeze",
+       "internal": "[TELEGRAPH](ct) (Zone Boss) Tower-Engineer - Flash Freeze - GTAE",
+       "range": 40.0,
+       "telegraphs": [
+        {
+         "telegraph_damage_id": 15179,
+         "shape": "circle",
+         "params": [
+          7.0
+         ],
+         "offset": [
+          0.0,
+          -1.75
+         ]
+        }
+       ],
+       "effects": [
+        "Fluff",
+        "NpcExecutionDelay",
+        "Proxy"
+       ],
+       "proxies": [
+        80265
+       ],
+       "provenance": "derived"
+      },
+      {
+       "spell4_id": 80322,
+       "spell4_base_id": 55862,
+       "name": "Coalescing Evocation",
+       "internal": "[TELEGRAPH](ct) (Zone Boss) Tower-Engineer - Coalescing Evocation - Summon",
+       "telegraphs": [
+        {
+         "telegraph_damage_id": 15201,
+         "shape": "circle",
+         "params": [
+          5.0
+         ],
+         "time_ms": [
+          0,
+          96250
+         ]
+        }
+       ],
+       "effects": [
+        "ForceFacing",
+        "NpcExecutionDelay",
+        "Proxy",
+        "RavelSignal",
+        "SummonCreature"
+       ],
+       "summons": [
+        70582
+       ],
+       "proxies": [
+        80341
+       ],
+       "provenance": "derived"
+      },
+      {
+       "spell4_id": 80324,
+       "spell4_base_id": 55864,
+       "name": "Charging Condenser Coils",
+       "internal": "[SPELL](ct) (Zone Boss) Tower-Engineer - Charging Condenser Coils",
+       "cast_ms": 60000,
+       "range": 300.0,
+       "telegraphs": [
+        {
+         "telegraph_damage_id": 15219,
+         "shape": "circle",
+         "params": [
+          5.0
+         ]
+        },
+        {
+         "telegraph_damage_id": 15221,
+         "shape": "circle",
+         "params": [
+          500.0
+         ]
+        }
+       ],
+       "effects": [
+        "Fluff",
+        "RavelSignal"
+       ],
+       "provenance": "derived"
+      },
+      {
+       "spell4_id": 80327,
+       "spell4_base_id": 55867,
+       "name": "Activate Machines",
+       "internal": "[SPELL](ct) (Zone Boss) Tower-Engineer - Activate Machines",
+       "range": 100.0,
+       "telegraphs": [
+        {
+         "telegraph_damage_id": 15221,
+         "shape": "circle",
+         "params": [
+          500.0
+         ]
+        }
+       ],
+       "effects": [
+        "Fluff",
+        "RavelSignal"
+       ],
+       "provenance": "derived"
+      },
+      {
+       "spell4_id": 80341,
+       "spell4_base_id": 55879,
+       "name": "Glacial Wall",
+       "internal": "[PROXY](ct) (Zone Boss) Tower-Engineer - Coalescing Evocation",
+       "effects": [
+        "SpellEffectImmunity"
+       ],
+       "provenance": "derived"
+      },
+      {
+       "spell4_id": 80362,
+       "spell4_base_id": 55900,
+       "name": "Remove Glacial Wall",
+       "internal": "[PROXY](ct) (Zone Boss) Tower-Engineer - Coalescing Evocation",
+       "effects": [
+        "SpellForceRemove"
+       ],
+       "provenance": "derived"
+      },
+      {
+       "spell4_id": 80365,
+       "spell4_base_id": 55903,
+       "name": "Moment of Opportunity",
+       "internal": "[SPELL](ct) (Zone Boss) Tower-Engineer - MoO - 15 sec",
+       "cooldown_ms": 3000,
+       "range": 5.0,
+       "effects": [
+        "CCStateSet",
+        "Proc",
+        "SpellForceRemove"
+       ],
+       "cc": [
+        "Vulnerability"
+       ],
+       "provenance": "derived"
+      },
+      {
+       "spell4_id": 80379,
+       "spell4_base_id": 55915,
+       "name": "Compressing Nucleation Primers",
+       "internal": "[SPELL](ct) (Zone Boss) Tower-Engineer - Compressing Nucleation Primers",
+       "range": 500.0,
+       "telegraphs": [
+        {
+         "telegraph_damage_id": 15219,
+         "shape": "circle",
+         "params": [
+          5.0
+         ]
+        },
+        {
+         "telegraph_damage_id": 15221,
+         "shape": "circle",
+         "params": [
+          500.0
+         ]
+        }
+       ],
+       "effects": [
+        "RavelSignal"
+       ],
+       "provenance": "derived"
+      },
+      {
+       "spell4_id": 80381,
+       "spell4_base_id": 55917,
+       "name": "Chilling Amplification",
+       "internal": "[TELEGRAPH](ct) (Zone Boss) Tower-Engineer - Chilling Amplification",
+       "range": 500.0,
+       "telegraphs": [
+        {
+         "telegraph_damage_id": 15242,
+         "shape": "circle",
+         "params": [
+          3.0
+         ]
+        }
+       ],
+       "effects": [
+        "CCStateSet",
+        "DespawnUnit",
+        "SummonCreature"
+       ],
+       "cc": [
+        "Stun"
+       ],
+       "summons": [
+        70584
+       ],
+       "provenance": "derived"
+      },
+      {
+       "spell4_id": 80420,
+       "spell4_base_id": 55952,
+       "name": "Cantrip of Ice",
+       "internal": "[SPELL](ct) (Zone Boss) Tower-Engineer - Cantrip of Ice",
+       "cast_ms": 1000,
+       "telegraphs": [
+        {
+         "telegraph_damage_id": 15484,
+         "shape": "circle",
+         "params": [
+          5.0
+         ],
+         "time_ms": [
+          0,
+          1000
+         ]
+        }
+       ],
+       "effects": [
+        "RavelSignal",
+        "SummonCreature"
+       ],
+       "summons": [
+        70584
+       ],
+       "provenance": "derived"
+      },
+      {
+       "spell4_id": 81697,
+       "spell4_base_id": 57195,
+       "name": "Icy Veins",
+       "internal": "[TELEGRAPH](ct) (Zone Boss) Tower-Engineer - Icy Veins - PBAE",
+       "cast_ms": 8500,
+       "cooldown_ms": 30000,
+       "range": 1000.0,
+       "telegraphs": [
+        {
+         "telegraph_damage_id": 15323,
+         "shape": "circle",
+         "params": [
+          3.0
+         ]
+        }
+       ],
+       "effects": [
+        "Fluff",
+        "Transference"
+       ],
+       "provenance": "derived"
+      },
+      {
+       "spell4_id": 81781,
+       "spell4_base_id": 57274,
+       "name": "Clear/Reset",
+       "internal": "[SPELL](ct) (Zone Boss) Tower-Engineer - Clear/Reset - Death",
+       "effects": [
+        "DespawnUnit"
+       ],
+       "provenance": "derived"
+      },
+      {
+       "spell4_id": 82115,
+       "spell4_base_id": 57568,
+       "name": "Message - Charging",
+       "internal": "[SPELL](ct) (Zone Boss) Tower-Engineer - Message - Charging",
+       "effects": [
+        "Fluff"
+       ],
+       "provenance": "derived"
+      },
+      {
+       "spell4_id": 82116,
+       "spell4_base_id": 57569,
+       "name": "Message - Machine A",
+       "internal": "[SPELL](ct) (Zone Boss) Tower-Engineer - Message - Machine A",
+       "effects": [
+        "Fluff"
+       ],
+       "provenance": "derived"
+      },
+      {
+       "spell4_id": 82117,
+       "spell4_base_id": 57570,
+       "name": "Message - Machine B",
+       "internal": "[SPELL](ct) (Zone Boss) Tower-Engineer - Message - Machine B",
+       "effects": [
+        "Fluff"
+       ],
+       "provenance": "derived"
+      },
+      {
+       "spell4_id": 82210,
+       "spell4_base_id": 57659,
+       "name": "Ice Encrusted",
+       "internal": "[SPELL](ct) (Zone Boss) Tower-Engineer - Ice Encrusted",
+       "duration_ms": 60000,
+       "range": 100.0,
+       "telegraphs": [
+        {
+         "telegraph_damage_id": 15177,
+         "shape": "circle",
+         "params": [
+          7.0
+         ]
+        }
+       ],
+       "effects": [
+        "UnitPropertyModifier"
+       ],
+       "provenance": "derived"
+      },
+      {
+       "spell4_id": 82229,
+       "spell4_base_id": 57675,
+       "name": "Message - Healing",
+       "internal": "[SPELL](ct) (Zone Boss) Tower-Engineer - Message - Healing",
+       "effects": [
+        "Fluff"
+       ],
+       "provenance": "derived"
+      },
+      {
+       "spell4_id": 82355,
+       "spell4_base_id": 57787,
+       "name": "Multiple Flash Freeze",
+       "internal": "[SPELL](ct) (Zone Boss) Tower-Engineer - Multiple Flash Freeze",
+       "cooldown_ms": 45000,
+       "range": 40.0,
+       "effects": [
+        "NpcExecutionDelay",
+        "Proxy"
+       ],
+       "proxies": [
+        80268
+       ],
+       "provenance": "derived"
+      },
+      {
+       "spell4_id": 82491,
+       "spell4_base_id": 57907,
+       "name": "Coalescing Elemental",
+       "internal": "[TELEGRAPH](ct) (Zone Boss) Tower-Engineer - Coalescing Evocation",
+       "cast_ms": 500,
+       "cooldown_ms": 9000,
+       "range": 500.0,
+       "telegraphs": [
+        {
+         "telegraph_damage_id": 15242,
+         "shape": "circle",
+         "params": [
+          3.0
+         ]
+        }
+       ],
+       "effects": [
+        "SummonCreature"
+       ],
+       "summons": [
+        70582
+       ],
+       "provenance": "derived"
+      },
+      {
+       "spell4_id": 82756,
+       "spell4_base_id": 58131,
+       "name": "Engineer Harmonic Stabilizer",
+       "internal": "[SPELL](ct) (Zone Boss) Tower-Engineer - Engineer Harmonic Stabilizer",
+       "cast_ms": 60000,
+       "telegraphs": [
+        {
+         "telegraph_damage_id": 15450,
+         "shape": "circle",
+         "params": [
+          3.0
+         ]
+        }
+       ],
+       "effects": [
+        "SummonCreature"
+       ],
+       "summons": [
+        71814
+       ],
+       "provenance": "derived"
+      },
+      {
+       "spell4_id": 82768,
+       "spell4_base_id": 58143,
+       "name": "Crystal Destroyed",
+       "internal": "[SPELL](ct) (Zone Boss) Tower-Engineer - Crystal Destroyed - Death",
+       "effects": [
+        "Damage"
+       ],
+       "damage_type": [
+        "physical"
+       ],
+       "provenance": "derived"
+      },
+      {
+       "spell4_id": 82769,
+       "spell4_base_id": 58144,
+       "name": "Message - Crystal Destroyed",
+       "internal": "[SPELL](ct) (Zone Boss) Tower-Engineer - Message - Crystal Destroyed",
+       "effects": [
+        "Fluff"
+       ],
+       "provenance": "derived"
+      },
+      {
+       "spell4_id": 82837,
+       "spell4_base_id": 58212,
+       "name": "Engineer Harmonic Stabilizer (Instant)",
+       "internal": "[SPELL](ct) (Zone Boss) Tower-Engineer - Engineer Harmonic Stabilizer",
+       "effects": [
+        "SummonCreature"
+       ],
+       "summons": [
+        71814
+       ],
+       "provenance": "derived"
+      }
+     ],
      "location": {
       "world_location2_id": 51106,
       "world_id": 3335,
@@ -12256,6 +13042,83 @@
        1.0
       ],
       "provenance": "derived"
+     },
+     "script": {
+      "module": "Renhakul",
+      "provenance": "guess",
+      "basis": "Level 2 (docs/research/2026-10-13-world-bosses-level-2c.md). Reference: https://wildstar.fandom.com/wiki/Patch_05/04/2016 and https://wildstar.fandom.com/wiki/Patch_06/07/2016 (the \"master architect of Shiverskull Tower\", a world boss force-spawned with Progenitor Access Particles, a \"World Boss Cache\" on his kill, 40 free particles in the Boss Hunter event). Derived: his Spell4 rows (\"(Zone Boss) Tower-Engineer - ...\", 25 of them, whose tooltips and message rows tell the machines, the elementals and the Power Crystal), their cooldowns (Icy Veins 30 s, Multiple Flash Freeze 45 s, Coalescing Elemental 9 s), the localized texts \"The Engineered Harmonic Stabilizer begins feeding power to the Tower-Engineer's machines!\" and \"The Tower-Engineer is healing by draining the life from an elemental!\". Guess: how the pieces fit (the machine cycle), every first cast, the heal Icy Veins gives.",
+      "world_boss": {
+       "natural_respawn_hours": [
+        24,
+        48
+       ],
+       "arrival_countdown_ms": 300000,
+       "provenance": "reference",
+       "basis": "reference (official post 2015-11-12: bosses return after a day or two; patch 12/09/2015: a two minute delay before a world boss spawns) / derived (the countdown objective is 300000 ms) (Renhakul came in 2016, after the 12/09/2015 normalisation: his objective keeps its own five minutes)"
+      },
+      "encounter": {
+       "creature_id": 70445,
+       "name": "Tower-Engineer Renhakul",
+       "leash_range": 100.0,
+       "despawn_on_reset": true,
+       "auto_attack": true,
+       "on_reset": [
+        {
+         "signal": "map",
+         "name": "boss_reset",
+         "data": {
+          "boss": "tower-engineer-renhakul"
+         }
+        }
+       ],
+       "phases": [
+        {
+         "id": 1,
+         "health_below": 100,
+         "provenance": "guess",
+         "basis": "his machine cycle is the module's timed one, not a health threshold (none is documented)"
+        }
+       ],
+       "abilities": [
+        {
+         "name": "Icy Headwinds",
+         "spell4_id": 80234,
+         "first_ms": 15000,
+         "target": "target",
+         "provenance": "guess",
+         "basis": "three 8 x 30 m strips (0 and +-30 degrees) and a ring: magic damage, a push and Ice Encrusted (82210, 10 s: no footing); 3 s of warning; spell, cast time and telegraphs derived (Spell4 80234); the cadence is a guess (no guide gives one)",
+         "every_ms": 35000,
+         "jitter_ms": 3000
+        },
+        {
+         "name": "Multiple Flash Freeze",
+         "spell4_id": 82355,
+         "first_ms": 25000,
+         "target": "self",
+         "provenance": "derived",
+         "basis": "proxies Flash Freeze (80268): 7 m circles that freeze into Ice Sheets (80265, 60 s); spell, cast time and telegraphs derived (Spell4 82355); the repeat is its cooldown of 45 s (Spell4.spellCoolDown, derived); the first cast is a guess",
+         "every_ms": 45000
+        },
+        {
+         "name": "Icy Veins",
+         "spell4_id": 81697,
+         "first_ms": 3600000,
+         "target": "self",
+         "provenance": "guess",
+         "basis": "an 8.5 s cast that heals him from an elemental (\"The Tower-Engineer is healing by draining the life from an elemental!\"); the module asks for it every 30 s (the spell's cooldown, derived) while an elemental lives; spell, cast time and telegraphs derived (Spell4 81697); it is cast as part of the machine cycle (the order and the gaps are a guess)",
+         "triggered_by": "the machine cycle"
+        }
+       ],
+       "tuning": {
+        "normal": {
+         "damage_scale": 0.4,
+         "provenance": "guess",
+         "basis": "Kraggar is the same creature class (Raid Prime, tier 6, level 50) and the encounter simulator tuned him at 0.4 for a group of about 20 (docs/community/test-reports/kraggar-sim-2026-10-12.md: killed in 6:32 with 6 deaths); the official 2015 post says world bosses are balanced for 20. Health is the client formula's, untouched. Not simulated for this boss"
+        }
+       },
+       "provenance": "guess",
+       "basis": "derived kit (client tables), derived cooldowns where the spells have them, guessed first casts; leash 100 as for Kraggar"
+      }
      }
     }
    ],
@@ -12501,7 +13364,89 @@
        "provenance": "derived"
       }
      ],
-     "adds": [],
+     "adds": [
+      {
+       "creature_id": 73216,
+       "name": "Xenophage Burster",
+       "internal": "Xenophage Burster Mutated Crew - Sulak - Halon Ring",
+       "level": [
+        50,
+        50
+       ],
+       "faction_id": 1233,
+       "difficulty_id": 4,
+       "difficulty": "Challenger",
+       "tier_id": 1,
+       "archetype_id": 1,
+       "est_max_health": 36047,
+       "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
+       "provenance": "derived"
+      },
+      {
+       "creature_id": 73227,
+       "name": "Xenophage Binder",
+       "internal": "Xenophage Binder Mutated Crew - Sulak - Halon Ring",
+       "level": [
+        50,
+        50
+       ],
+       "faction_id": 1233,
+       "difficulty_id": 1,
+       "difficulty": "Fodder",
+       "tier_id": 1,
+       "archetype_id": 1,
+       "est_max_health": 18077,
+       "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
+       "provenance": "derived"
+      },
+      {
+       "creature_id": 73249,
+       "name": "Mutated Ship Captain",
+       "internal": "Mutated Ship Captain  - Sulak - Halon Ring",
+       "level": [
+        50,
+        50
+       ],
+       "faction_id": 1233,
+       "difficulty_id": 10,
+       "difficulty": "Group Challenger",
+       "tier_id": 1,
+       "archetype_id": 20,
+       "est_max_health": 342445,
+       "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
+       "provenance": "derived"
+      },
+      {
+       "creature_id": 73380,
+       "name": "Corrupting Wave",
+       "internal": "(ct) Triple Leap Stomp - Corrupting Wave - Sulak ",
+       "level": [
+        1,
+        99
+       ],
+       "faction_id": 218,
+       "difficulty_id": 1,
+       "difficulty": "Fodder",
+       "tier_id": 1,
+       "archetype_id": 29,
+       "provenance": "derived"
+      },
+      {
+       "creature_id": 65461,
+       "name": "Noxious Wave",
+       "internal": "(ct) Noxious Breeze - Noxious Wave - Ionis",
+       "level": [
+        1,
+        99
+       ],
+       "faction_id": 218,
+       "difficulty_id": 1,
+       "difficulty": "Fodder",
+       "tier_id": 1,
+       "archetype_id": 29,
+       "provenance": "derived"
+      }
+     ],
      "abilities": [
       {
        "spell4_id": 84090,
@@ -12946,6 +13891,111 @@
        1.0
       ],
       "provenance": "derived"
+     },
+     "script": {
+      "module": "Sulak",
+      "provenance": "guess",
+      "basis": "Level 2 (docs/research/2026-10-13-world-bosses-level-2c.md). Reference: none for the fight: Sulak is not in the official list of November 2015, the Dulfy world boss guide of 2014-07-24 and the Reloaded patch notes do not name him, no archived Jabbithole page survives, and the fact store has nothing. Derived: his Spell4 rows (\"Sulak - Strain Mauler (BOSS - Tank)\", the final build's 84xxx ids), the Xenophage Burster (73216), Binder (73227) and Mutated Ship Captain (73249) creatures, the text \"The Mutated Ship Captain has emerged! All nearby Mutated Crew attacks inflict more damage!\", the quest text \"Looks like that Sulak thing done came outa its cave again\" and the Plague Prevention Team quest. Guess: every cadence, the crew's numbers and when the captain comes.",
+      "world_boss": {
+       "natural_respawn_hours": [
+        24,
+        48
+       ],
+       "arrival_countdown_ms": 120000,
+       "provenance": "reference",
+       "basis": "reference (official post 2015-11-12: bosses return after a day or two; patch 12/09/2015: a two minute delay before a world boss spawns) / derived (the countdown objective is 120000 ms)"
+      },
+      "encounter": {
+       "creature_id": 44661,
+       "name": "Sulak the Xenophage",
+       "leash_range": 100.0,
+       "despawn_on_reset": true,
+       "auto_attack": [
+        84073,
+        84074
+       ],
+       "on_reset": [
+        {
+         "signal": "map",
+         "name": "boss_reset",
+         "data": {
+          "boss": "sulak"
+         }
+        }
+       ],
+       "phases": [
+        {
+         "id": 1,
+         "health_below": 100,
+         "provenance": "guess",
+         "basis": "the Mutated Ship Captain comes at 50% of his health (module): the text says it \"has emerged\", no source says when"
+        }
+       ],
+       "abilities": [
+        {
+         "name": "Triple Leap Stomp",
+         "spell4_id": 84334,
+         "first_ms": 15000,
+         "target": "random_player",
+         "provenance": "guess",
+         "basis": "a 2.3 s cast: a 10 m circle under a player (knockdown, damage), then a Corrupting Wave (a 14 m, 60 degree cone) and three Noxious Waves; spell, cast time and telegraphs derived (Spell4 84334); the cadence is a guess (no guide gives one)",
+         "every_ms": 40000,
+         "jitter_ms": 3000
+        },
+        {
+         "name": "Corruption Eruption",
+         "spell4_id": 84155,
+         "first_ms": 25000,
+         "target": "self",
+         "provenance": "guess",
+         "basis": "a 15 m circle under him (magic damage, 1.2 s delay) and a 40 m ring of 5 m blasts on players (technology damage); spell, cast time and telegraphs derived (Spell4 84155); the cadence is a guess (no guide gives one)",
+         "every_ms": 50000,
+         "jitter_ms": 3000
+        },
+        {
+         "name": "Sustained Life Drain",
+         "spell4_id": 84164,
+         "first_ms": 40000,
+         "target": "random_player",
+         "provenance": "guess",
+         "basis": "a Transference channel of 12 s on a player (stun 2 s): what it takes heals him; spell, cast time and telegraphs derived (Spell4 84164); the cadence is a guess (no guide gives one)",
+         "every_ms": 70000,
+         "jitter_ms": 5000
+        },
+        {
+         "name": "Corruption Eruption blasts",
+         "spell4_id": 84157,
+         "first_ms": 3600000,
+         "target": "all_players",
+         "provenance": "guess",
+         "basis": "the 40 m circle of the eruption (84156) proxies a 5 m blast of technology damage under every player; a hazard unit stands on each player 1.5 s after the eruption; spell, cast time and telegraphs derived (Spell4 84157); it is cast as part of Corruption Eruption (the order and the gaps are a guess)",
+         "hazard": {
+          "creature": 26762,
+          "linger_ms": 2500,
+          "faction": 978
+         },
+         "triggered_by": "Corruption Eruption"
+        },
+        {
+         "name": "Call of the Mutated",
+         "spell4_id": 84172,
+         "first_ms": 20000,
+         "target": "self",
+         "provenance": "guess",
+         "basis": "the nearby Mutated Crew change faction and aggro (Proxies 84184, 84173, 84190); the module brings the crew: Bursters and Binders; spell, cast time and telegraphs derived (Spell4 84172); the cadence is a guess (no guide gives one)",
+         "every_ms": 60000
+        }
+       ],
+       "tuning": {
+        "normal": {
+         "damage_scale": 0.4,
+         "provenance": "guess",
+         "basis": "Kraggar is the same creature class (Raid Prime, tier 6, level 50) and the encounter simulator tuned him at 0.4 for a group of about 20 (docs/community/test-reports/kraggar-sim-2026-10-12.md: killed in 6:32 with 6 deaths); the official 2015 post says world bosses are balanced for 20. Health is the client formula's, untouched. Not simulated for this boss"
+        }
+       },
+       "provenance": "guess",
+       "basis": "derived kit (client tables), guessed cadences; leash 100 as for Kraggar"
+      }
      }
     }
    ],

@@ -105,6 +105,8 @@ defmodule BezgelorWorld.Spell.Unit do
       vitals: %{},
       # Spell4 ids of the lasting effects on it (UnderSpell prerequisites).
       auras: creature_state |> Map.get(:auras, %{}) |> Map.values() |> Enum.map(& &1.spell4_id),
+      # A creature script's opt-in: its spells' delayed Proxy effects land after their delay (Spell.Caster).
+      delay_proxies: get_in(creature_state, [Access.key(:script_flags, %{}), :delay_proxies]) == true,
       # Crowd-control states it is under (Vulnerability: DamageCalculator).
       cc_states: creature_state |> Map.get(:auras, %{}) |> BezgelorWorld.Spell.Auras.cc_states(),
       # A class pet's owner (Zone.Pets; Zone.Duels counts pets for their owners).

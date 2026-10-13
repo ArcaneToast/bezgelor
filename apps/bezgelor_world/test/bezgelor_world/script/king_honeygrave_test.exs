@@ -39,22 +39,23 @@ defmodule BezgelorWorld.Script.KingHoneygraveTest do
     honeygrave = Map.fetch!(Registry.world_bosses(), @slug)
     dreamspore = Map.fetch!(Registry.world_bosses(), "dreamspore")
     maw = Map.fetch!(Registry.world_bosses(), "metal-maw")
+    zoetic = Map.fetch!(Registry.world_bosses(), "zoetic")
     assert dreamspore.default
-    zone = start_zone(scripts: for(b <- [honeygrave, dreamspore, maw], do: {:map, :all, WorldBoss, b}))
-    names = ["WorldBoss(king-honeygrave)", "WorldBoss(dreamspore)", "WorldBoss(metal-maw)"]
+    zone = start_zone(scripts: for(b <- [honeygrave, dreamspore, maw, zoetic], do: {:map, :all, WorldBoss, b}))
+    names = ["WorldBoss(king-honeygrave)", "WorldBoss(dreamspore)", "WorldBoss(metal-maw)", "WorldBoss(zoetic)"]
     phases = fn -> for(n <- names, do: script_state(zone, n).phase) end
     send_all = fn data -> for n <- names, do: :ok = trigger(zone, n, :on_signal, [:summon, data]) end
 
     send_all.(%{boss: @slug})
-    assert phases.() == [:arriving, :idle, :idle]
+    assert phases.() == [:arriving, :idle, :idle, :idle]
     :ok = trigger(zone, @script, :on_signal, [:despawn, %{boss: @slug}])
 
     send_all.(%{position: honeygrave.position})
-    assert phases.() == [:arriving, :idle, :idle]
+    assert phases.() == [:arriving, :idle, :idle, :idle]
     :ok = trigger(zone, @script, :on_signal, [:despawn, %{boss: @slug}])
 
     send_all.(nil)
-    assert phases.() == [:idle, :arriving, :idle]
+    assert phases.() == [:idle, :arriving, :idle, :idle]
   end
 
   defp tough(player, zone) do
