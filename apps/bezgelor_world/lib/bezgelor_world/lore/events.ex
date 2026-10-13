@@ -61,16 +61,23 @@ defmodule BezgelorWorld.Lore.Events do
     case Datacubes.pickup(state.lore.datacubes, creature_id, checklist_idx, mode) do
       {:ok, datacubes, changes} ->
         state = put_in(state.lore.datacubes, datacubes)
-        {state, Enum.flat_map(changes, &pickup_effects(state, &1, creature_id)), for(c <- changes, do: {:datacube_unlocked, c})}
+
+        {state, Enum.flat_map(changes, &pickup_effects(state, &1, creature_id)),
+         for(c <- changes, do: {:datacube_unlocked, c})}
 
       :unchanged ->
-        {state, [{:log, :debug, "[Lore] #{state.name}: creature #{creature_id} adds nothing new"}], []}
+        {state,
+         [{:log, :debug, "[Lore] #{state.name}: creature #{creature_id} adds nothing new"}], []}
 
       {:error, :not_a_datacube} ->
         {state, [], []}
 
       {:error, :unknown_datacube} ->
-        {state, [{:log, :warning, "[Lore] #{state.name}: creature #{creature_id} names a datacube that is not in the Datacube table; ignored"}], []}
+        {state,
+         [
+           {:log, :warning,
+            "[Lore] #{state.name}: creature #{creature_id} names a datacube that is not in the Datacube table; ignored"}
+         ], []}
     end
   end
 
@@ -121,14 +128,19 @@ defmodule BezgelorWorld.Lore.Events do
     effects =
       Enum.flat_map(changes, fn c ->
         [
-          {:save_archive, c.article_id, c.unlocked, c.viewed},
-          {:send, Archive.update_packet(c.article_id, c)},
-          {:log, :info,
-           "[Lore] #{state.name}: Galactic Archive article #{c.article_id} entries #{inspect(c.new_entries)} unlocked (#{inspect(cause)})" <>
-             if(c.article_complete?, do: ", article complete", else: "")},
-          {:telemetry, [:bezgelor, :lore, :archive_entry], %{count: length(c.new_entries)},
-           %{character_id: state.character_id, article_id: c.article_id}}
-        ]
+          {:save_archive, c.article_id, c.unlocked, c.viewed}
+        ] ++
+          if(Archive.send_to_client?(),
+            do: [{:send, Archive.update_packet(c.article_id, c)}],
+            else: []
+          ) ++
+          [
+            {:log, :info,
+             "[Lore] #{state.name}: Galactic Archive article #{c.article_id} entries #{inspect(c.new_entries)} unlocked (#{inspect(cause)})" <>
+               if(c.article_complete?, do: ", article complete", else: "")},
+            {:telemetry, [:bezgelor, :lore, :archive_entry], %{count: length(c.new_entries)},
+             %{character_id: state.character_id, article_id: c.article_id}}
+          ]
       end)
 
     {state, effects, for(c <- changes, t <- c.titles, do: {:title_grant, t})}
@@ -143,7 +155,12 @@ defmodule BezgelorWorld.Lore.Events do
       {:log, :info,
        "[Lore] #{state.name} found #{what} #{change.id} (progress #{change.progress}#{if change.complete?, do: ", complete", else: ""}) from creature #{creature_id}"},
       {:telemetry, [:bezgelor, :lore, :datacube], %{count: 1},
-       %{character_id: state.character_id, kind: change.kind, datacube_id: change.id, complete: change.complete?}}
+       %{
+         character_id: state.character_id,
+         kind: change.kind,
+         datacube_id: change.id,
+         complete: change.complete?
+       }}
     ]
   end
 
@@ -153,7 +170,8 @@ defmodule BezgelorWorld.Lore.Events do
     effects = [
       {:save_hex_groups, map_zone, fresh},
       {:send, ZoneMap.packet(state.lore.zone_map, map_zone)},
-      {:log, :debug, "[Lore] #{state.name} revealed hex groups #{inspect(fresh)} of zone map #{map_zone} (#{ZoneMap.percent(state.lore.zone_map, map_zone)}%)"},
+      {:log, :debug,
+       "[Lore] #{state.name} revealed hex groups #{inspect(fresh)} of zone map #{map_zone} (#{ZoneMap.percent(state.lore.zone_map, map_zone)}%)"},
       {:telemetry, [:bezgelor, :lore, :map_revealed], %{groups: length(fresh)},
        %{character_id: state.character_id, map_zone_id: map_zone}}
     ]
@@ -163,7 +181,8 @@ defmodule BezgelorWorld.Lore.Events do
        effects ++
          [
            {:log, :info, "[Lore] #{state.name} revealed the whole map of zone #{map_zone}"},
-           {:telemetry, [:bezgelor, :zone, :map_completed], %{count: 1}, %{character_id: state.character_id, map_zone_id: map_zone}}
+           {:telemetry, [:bezgelor, :zone, :map_completed], %{count: 1},
+            %{character_id: state.character_id, map_zone_id: map_zone}}
          ], [{:map_complete, map_zone}]}
     else
       {state, effects, []}
@@ -175,7 +194,8 @@ defmodule BezgelorWorld.Lore.Events do
       {:send, Tutorials.packet(id)},
       {:save_tutorial, id},
       {:log, :info, "[Tutorial] #{state.name}: sent tutorial #{id} (#{why})"},
-      {:telemetry, [:bezgelor, :tutorial, :sent], %{count: 1}, %{character_id: state.character_id, tutorial_id: id, why: why}}
+      {:telemetry, [:bezgelor, :tutorial, :sent], %{count: 1},
+       %{character_id: state.character_id, tutorial_id: id, why: why}}
     ]
   end
 
@@ -200,7 +220,8 @@ defmodule BezgelorWorld.Lore.Events do
   def command?(command), do: elem(command, 0) in @commands
 
   @doc "Run a lore command: `{state, result, effects, follow_ups}`."
-  @spec command(map(), tuple(), DateTime.t()) :: {map(), :ok | {:error, term()}, [tuple()], [tuple()]}
+  @spec command(map(), tuple(), DateTime.t()) ::
+          {map(), :ok | {:error, term()}, [tuple()], [tuple()]}
   def command(state, {:grant_datacube, kind, id}, _now) do
     case Datacubes.grant(state.lore.datacubes, kind, id) do
       {:ok, datacubes, change} ->
@@ -307,7 +328,10 @@ defmodule BezgelorWorld.Lore.Events do
     state = put_in(state.lore.zone_map, zone_map)
 
     effects =
-      [{:delete_hex_groups, which}, {:log, :info, "[Lore] #{state.name}: zone map #{inspect(which)} hidden"}] ++
+      [
+        {:delete_hex_groups, which},
+        {:log, :info, "[Lore] #{state.name}: zone map #{inspect(which)} hidden"}
+      ] ++
         for(zone <- hidden, do: {:send, ZoneMap.packet(%{zone => MapSet.new()}, zone)})
 
     {state, :ok, effects, []}
@@ -323,8 +347,15 @@ defmodule BezgelorWorld.Lore.Events do
   end
 
   def command(state, {:reset_tutorials, which}, _now) do
-    tutorials = if which == :all, do: MapSet.new(), else: MapSet.delete(state.lore.tutorials, which)
+    tutorials =
+      if which == :all, do: MapSet.new(), else: MapSet.delete(state.lore.tutorials, which)
+
     state = put_in(state.lore.tutorials, tutorials)
-    {state, :ok, [{:delete_tutorials, which}, {:log, :info, "[Tutorial] #{state.name}: sent tutorials reset (#{inspect(which)})"}], []}
+
+    {state, :ok,
+     [
+       {:delete_tutorials, which},
+       {:log, :info, "[Tutorial] #{state.name}: sent tutorials reset (#{inspect(which)})"}
+     ], []}
   end
 end

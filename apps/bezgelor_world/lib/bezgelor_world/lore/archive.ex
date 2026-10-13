@@ -48,12 +48,14 @@ defmodule BezgelorWorld.Lore.Archive do
 
   @doc "A state from stored rows (`%{article_id, unlocked_flags, viewed_flags}`)."
   @spec new([map()]) :: t()
-  def new(rows), do: Map.new(rows, &{&1.article_id, %{unlocked: &1.unlocked_flags, viewed: &1.viewed_flags}})
+  def new(rows),
+    do: Map.new(rows, &{&1.article_id, %{unlocked: &1.unlocked_flags, viewed: &1.viewed_flags}})
 
   @doc "Rows for the database."
   @spec rows(t()) :: [map()]
   def rows(state) do
-    for {id, %{unlocked: u, viewed: v}} <- Enum.sort(state), do: %{article_id: id, unlocked_flags: u, viewed_flags: v}
+    for {id, %{unlocked: u, viewed: v}} <- Enum.sort(state),
+        do: %{article_id: id, unlocked_flags: u, viewed_flags: v}
   end
 
   @doc "The flags of an article (zero words when none are unlocked)."
@@ -87,7 +89,8 @@ defmodule BezgelorWorld.Lore.Archive do
   Something the rules test happened (`kind`: `:achievement`, `:path_mission` or
   `:quest`, with its id): unlock the entries that name it. `{state, [change]}`.
   """
-  @spec on_event(t(), :achievement | :path_mission | :quest, non_neg_integer()) :: {t(), [change()]}
+  @spec on_event(t(), :achievement | :path_mission | :quest, non_neg_integer()) ::
+          {t(), [change()]}
   def on_event(state, kind, id), do: unlock(state, Lore.entries_unlocked_by(kind, id))
 
   @doc "Unlock archive entries (the ones already unlocked are skipped). `{state, [change]}`, one change per article."
@@ -108,7 +111,9 @@ defmodule BezgelorWorld.Lore.Archive do
 
       {unlocked, fresh} =
         Enum.reduce(items, {before.unlocked, []}, fn {_a, bit, entry}, {u, fresh} ->
-          if (u &&& 1 <<< bit) != 0, do: {u, fresh}, else: {u ||| 1 <<< bit ||| @article_bit, [entry | fresh]}
+          if (u &&& 1 <<< bit) != 0,
+            do: {u, fresh},
+            else: {u ||| 1 <<< bit ||| @article_bit, [entry | fresh]}
         end)
 
       if fresh == [] do
@@ -129,7 +134,9 @@ defmodule BezgelorWorld.Lore.Archive do
       for entry <- new_entries, %{characterTitleIdReward: t} <- [Lore.entry(entry)], t > 0, do: t
 
     article_titles =
-      if complete? and article && article.characterTitleIdReward > 0, do: [article.characterTitleIdReward], else: []
+      if (complete? and article) && article.characterTitleIdReward > 0,
+        do: [article.characterTitleIdReward],
+        else: []
 
     %{
       article_id: article_id,
@@ -149,7 +156,8 @@ defmodule BezgelorWorld.Lore.Archive do
   end
 
   @doc "The player read an article (`ClientGalacticArchiveViewed`): viewed becomes unlocked. `{:ok, state, change}` or `:unchanged` / `{:error, :not_unlocked}`."
-  @spec view(t(), non_neg_integer()) :: {:ok, t(), change()} | :unchanged | {:error, :not_unlocked}
+  @spec view(t(), non_neg_integer()) ::
+          {:ok, t(), change()} | :unchanged | {:error, :not_unlocked}
   def view(state, article_id) do
     case Map.get(state, article_id) do
       nil ->
@@ -160,14 +168,25 @@ defmodule BezgelorWorld.Lore.Archive do
 
       %{unlocked: u} = f ->
         state = Map.put(state, article_id, %{f | viewed: u})
-        {:ok, state, %{article_id: article_id, unlocked: u, viewed: u, new_entries: [], article_complete?: false, titles: []}}
+
+        {:ok, state,
+         %{
+           article_id: article_id,
+           unlocked: u,
+           viewed: u,
+           new_entries: [],
+           article_complete?: false,
+           titles: []
+         }}
     end
   end
 
   @doc "Forget an article (admin): `{:ok, state}` or `{:error, :not_found}`."
   @spec revoke(t(), non_neg_integer()) :: {:ok, t()} | {:error, :not_found}
   def revoke(state, article_id) do
-    if Map.has_key?(state, article_id), do: {:ok, Map.delete(state, article_id)}, else: {:error, :not_found}
+    if Map.has_key?(state, article_id),
+      do: {:ok, Map.delete(state, article_id)},
+      else: {:error, :not_found}
   end
 
   # ---------------------------------------------------------------------------
@@ -175,13 +194,32 @@ defmodule BezgelorWorld.Lore.Archive do
   # ---------------------------------------------------------------------------
 
   @doc "ServerGalacticArchiveUpdate for an article's flags."
-  @spec update_packet(non_neg_integer(), %{unlocked: non_neg_integer(), viewed: non_neg_integer()}) :: struct()
+  @spec update_packet(non_neg_integer(), %{unlocked: non_neg_integer(), viewed: non_neg_integer()}) ::
+          struct()
   def update_packet(article_id, %{unlocked: u, viewed: v}),
-    do: %BezgelorProtocol.Packets.World.Lore.ArchiveUpdate{article_id: article_id, unlocked_flags: u, viewed_flags: v}
+    do: %BezgelorProtocol.Packets.World.Lore.ArchiveUpdate{
+      article_id: article_id,
+      unlocked_flags: u,
+      viewed_flags: v
+    }
 
   @doc "One update per article (login)."
   @spec list_packets(t()) :: [struct()]
-  def list_packets(state), do: for({id, f} <- Enum.sort(state), do: update_packet(id, f))
+  def list_packets(state),
+    do:
+      if(send_to_client?(),
+        do: for({id, f} <- Enum.sort(state), do: update_packet(id, f)),
+        else: []
+      )
+
+  @doc """
+  Whether Galactic Archive updates are sent to the client (default true). A switch
+  kept ready while a client crash around achievement-driven archive unlocks
+  (articles 48 and 104, 2026-10-12) is investigated: `config :bezgelor_world,
+  :send_archive_updates, false` holds them back; unlocks are still saved.
+  """
+  @spec send_to_client?() :: boolean()
+  def send_to_client?, do: Application.get_env(:bezgelor_world, :send_archive_updates, true)
 
   @doc "Counts for the portal: `%{articles: n, entries: n}`."
   @spec totals(t()) :: %{articles: non_neg_integer(), entries: non_neg_integer()}

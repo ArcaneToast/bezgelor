@@ -85,3 +85,4 @@ config :bezgelor_events,
 # until the progress encoding that crashed the client is fixed
 # (BezgelorWorld.Progress.Achievements.client_visible?/1).
 config :bezgelor_world, send_achievement_progress: true
+config :bezgelor_world, send_archive_updates: true
