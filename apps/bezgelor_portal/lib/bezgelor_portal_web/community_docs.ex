@@ -25,7 +25,9 @@ defmodule BezgelorPortalWeb.CommunityDocs do
     {"on-fidelity", "on-fidelity.md",
      "Our view of a community essay on AI and MMO emulation, where it applies to us, and what we are doing about fidelity."},
     {"ground-truth", "ground-truth.md",
-     "What still exists of how retail WildStar behaved, what each source can settle, and how to help with footage, memory or a citation."}
+     "What still exists of how retail WildStar behaved, what each source can settle, and how to help with footage, memory or a citation."},
+    {"semantic-registry", "semantic-registry.md",
+     "What each quest objective type and prerequisite field means, how sure we are, and how much of the real data our code handles without special cases."}
   ]
 
   @report_files @root

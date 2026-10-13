@@ -30,6 +30,16 @@ defmodule BezgelorPortalWeb.DocsControllerTest do
     assert html =~ "Blade-Wind the Invoker"
   end
 
+  test "the semantic registry page has its tables, and on-fidelity links to it", %{conn: conn} do
+    html = conn |> get("/community/docs/semantic-registry") |> html_response(200)
+    assert html =~ "<table"
+    assert html =~ "Quest objective types"
+    assert html =~ "QuestState"
+
+    assert conn |> get("/community/docs/on-fidelity") |> html_response(200) =~
+             ~s(href="/community/docs/semantic-registry")
+  end
+
   test "the report index and every report render", %{conn: conn} do
     html = conn |> get("/community/docs/test-reports") |> html_response(200)
     assert html =~ "Encounter simulator"
