@@ -205,6 +205,7 @@ def adventure():
                 'provenance': 'guess', 'basis': 'Chain, units and credit: tools/research/malgrave_events.py (' + e['notes'] + ')'}
         if e['relative']:
             spec['relative'] = True
+            spec['timeout_ms'] = 600_000
         if e['gain']:
             spec['gain'] = e['gain']
         if e['ok']:
@@ -214,6 +215,7 @@ def adventure():
         evs[str(eid)] = spec
     nodes = MN.nodes()
     return {
+        'event_timeout_ms': 1_500_000,
         'main_event': 53, 'intro_event': 56, 'start_node': 'thirsty_creek', 'start_vote': 2, 'fort': 'fort', 'main_objective': 66,
         'medal_objectives': {'bronze': 5222, 'silver': 5223, 'gold': 5224},
         'faction_vote': {'vote': 23, 'provenance': 'derived', 'basis': 'PublicEventVote 23 "Which Faction Will You Aid?": Clan Sunstorm / Clan Bonebreaker; Sunstorm Village objectives 50 and 65 (derived)'},
@@ -230,6 +232,18 @@ def adventure():
     }
 
 
+EXIT_BASIS = ('Creature2 36869 "Exit Simulation - Adventure - Exits Instance" (derived: the exit that every adventure shares; the Hycrest Insurrection places it the same way): '
+              'one beside the start in Thirsty Creek and one in Fort Westwatch where the caravan ends (guess)')
+
+
+def exits():
+    here = A(15846)
+    fort = A(15826)
+    return [(ENTRANCES_EXIT_ID % 'start', off(here, 6.0, 4.0), 'start'), (ENTRANCES_EXIT_ID % 'fort', off(fort, 5.0, 4.0), 'Fort Westwatch')]
+
+
+ENTRANCES_EXIT_ID = 'mg-exit-%s'
+
 ENTRANCES = [
     {'kind': 'start', 'position': A(15846), 'yaw': 0.0, 'world_location_id': 15846, 'world_id': 1181, 'provenance': 'guess',
      'basis': 'Thirsty Creek, where Caravan Master Braithwait tells his story (WorldLocation2 15846, objectives 70 and 72, derived): the adventure begins there; the retail start was a cinematic (GC226 "Malgrave Adventure Intro", Creature2 70710, derived)'},
@@ -244,10 +258,14 @@ def main():
     bosses = MB.all_bosses()
     doc['encounters'] = bosses
     doc['trash'] = kits(enemy_ids())
-    spawns = base_population(nodes) + event_spawns()
+    spawns = base_population(nodes) + event_spawns() + [
+        {'id': sid, 'creature_id': {N: 36869}, 'name': 'Exit Simulation', 'position': pos, 'yaw': 0.0, 'provenance': 'guess', 'basis': EXIT_BASIS, 'role': 'portal', 'phase': 0,
+         'entity_type': 14, 'display_info': 22237, 'faction1': 219, 'faction2': 219} for sid, pos, _ in exits()]
     doc['spawns'] = spawns
     doc['adventure'] = adventure()
-    doc['entrances'] = [e for e in doc['entrances'] if e.get('kind') != 'start'] + ENTRANCES
+    doc['entrances'] = [e for e in doc['entrances'] if e.get('kind') not in ('start', 'exit_portal')] + ENTRANCES + [
+        {'kind': 'exit_portal', 'label': 'Exit Simulation (%s)' % where, 'world_id': 1181, 'creature_id': 36869, 'position': pos, 'yaw': 0.0, 'provenance': 'guess', 'basis': EXIT_BASIS}
+        for _, pos, where in exits()]
     doc['medals'] = {'event_id': 53, 'source': 'guess', 'timer_minutes': 80,
                      'basis': 'Bronze: at least one caravan member survives; silver: 20; gold: all 30 (reference: ' + WF + '); implemented as the three bonus objectives 5222-5224 of event 53.'}
     doc['expected_completion_minutes'] = 55

@@ -8,17 +8,17 @@ This page compares what Bezgelor holds with the facts harvested from archived re
 
 | What | Count |
 |---|---:|
-| creatures in scope | 4,978 |
+| creatures in scope | 5,119 |
 | creatures with a fact | 362 |
 | creatures in scope with no name in our texts (cannot be matched) | 9 |
-| built-instance bosses and minibosses | 385 |
+| built-instance bosses and minibosses | 389 |
 | of those, with a fact | 187 |
-| built-instance creatures in scope | 1,463 |
+| built-instance creatures in scope | 1,604 |
 | built-instance creatures with a fact | 293 |
 | vendors in scope (vendor_inventories.json) | 80 |
 | vendors with retail stock | 66 |
 | all vendors in vendor_inventories.json | 881 |
-| items our data touches in scope | 2,245 |
+| items our data touches in scope | 2,257 |
 | of those, items with a retail fact | 544 |
 | items with a retail fact (any) | 4,672 |
 | quests in scope | 799 |
@@ -33,16 +33,16 @@ The ids in the facts are the client's: ability rows: 1,579; ability spell ids th
 
 | Area | confirmed | contradicted | filled | no source |
 |---|---:|---:|---:|---:|
-| creature level | 326 | 2 | 2 | 4648 |
-| creature health | 224 | 106 | 0 | 4648 |
-| creature abilities | 77 | 53 | 157 | 4691 |
-| creature health vs retail capture | 2242 | 15 | 0 | 2721 |
+| creature level | 326 | 2 | 2 | 4789 |
+| creature health | 224 | 106 | 0 | 4789 |
+| creature abilities | 77 | 51 | 159 | 4832 |
+| creature health vs retail capture | 2242 | 15 | 0 | 2862 |
 | guide numbers (Dulfy, patch notes) | 12 | 12 | 30 | 0 |
-| instance creature level | 260 | 0 | 2 | 1201 |
-| instance creature health | 160 | 102 | 0 | 1201 |
-| instance creature abilities | 77 | 53 | 151 | 1182 |
+| instance creature level | 260 | 0 | 2 | 1342 |
+| instance creature health | 160 | 102 | 0 | 1342 |
+| instance creature abilities | 77 | 51 | 153 | 1323 |
 | vendor stock | 9 | 56 | 1 | 14 |
-| drop pools | 2 | 102 | 103 | 4771 |
+| drop pools | 2 | 102 | 103 | 4912 |
 | quest level | 652 | 2 | 0 | 145 |
 | quest minimum level | 652 | 2 | 0 | 145 |
 | quest giver | 537 | 2 | 50 | 210 |
@@ -180,12 +180,10 @@ Tracked in [#230](https://github.com/jrimmer/bezgelor/issues/230) (health) and [
 
 ### Abilities in the source that our encounter data lacks
 
-53 contradicted.
+51 contradicted.
 
 | Creature | Instance | Retail abilities not in ours |
 |---|---:|---:|
-| Blisterbone Dreglord (19818) | malgrave-trail | Bleed, Burning Flames, Longshot, Mortar, Plasma Shot, Shell Storm |
-| Gurk (20828) | malgrave-trail | Clobber, Directed Rage, Smash, Sweeping Strike |
 | Corporal Vizrek (22168) | siege-of-tempest-refuge | Skull Splitter |
 | Quartermaster Gruh'ar (24490) | skullcano | Dead Eye |
 | Quartermaster Gruh'ar (24896) | skullcano | Dead Eye, Debilitating Fusillade |

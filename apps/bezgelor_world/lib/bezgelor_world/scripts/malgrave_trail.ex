@@ -453,6 +453,18 @@ defmodule BezgelorWorld.Scripts.MalgraveTrail do
     if s.step == :travel, do: road(pick_road(s), s, ctx), else: :ok
   end
 
+  def on_timer({:event_timeout, event_id}, _data, ctx) do
+    s = state(ctx)
+
+    if s.current == event_id and not s.complete do
+      Logger.info("[Dungeon] Malgrave Trail: event #{event_id} took too long; it is lost", zone_id: @world)
+      mechanic("event #{event_id}", "timeout")
+      [{:public_event, :complete, event_id, :failure}]
+    else
+      :ok
+    end
+  end
+
   def on_timer(:break_offer, _data, ctx) do
     s = state(ctx)
     camp = adventure()["camp"]
@@ -649,7 +661,11 @@ defmodule BezgelorWorld.Scripts.MalgraveTrail do
     Logger.info("[Dungeon] Malgrave Trail: event #{event_id} (variant #{variant})", zone_id: @world)
     Bezgelor.Events.emit(:encounter_mechanic, %{character_id: nil, name: "Malgrave Trail", mechanic: "event #{event_id}", outcome: "started"})
     data = if at, do: %{variant: variant, at: at}, else: %{variant: variant}
-    [{:public_event, :start, event_id}, {:signal, {:public_event, event_id}, :begin, data}]
+    adv = adventure()
+    # an event nobody can finish (the group gone, a creature stuck) is lost after a while so that the caravan goes on
+    timeout = get_in(adv, ["events", to_string(event_id), "timeout_ms"]) || adv["event_timeout_ms"]
+    timer = if is_integer(timeout), do: [{:timer, {:event_timeout, event_id}, timeout}], else: []
+    [{:public_event, :start, event_id}, {:signal, {:public_event, event_id}, :begin, data}] ++ timer
   end
 
   # Variants of an event are alternatives (district, faction, the clan the group aids): any one.

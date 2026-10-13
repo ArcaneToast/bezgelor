@@ -386,6 +386,20 @@ defmodule BezgelorWorld.Script.MalgraveZoneTest do
     end
   end
 
+  describe "an event nobody can finish" do
+    test "is lost after a while (25 minutes; 10 for a road event) so that the caravan goes on, and costs what a lost event costs" do
+      zone = adventure_zone()
+      _player = join(zone, position: {2468.0, -821.0, 3119.0})
+      play_intro(zone)
+      reach(zone, "braithwait_ranch")
+      members = caravan(zone).members
+      trigger(zone, "MalgraveTrail", :on_timer, [{:event_timeout, 101}, nil])
+      step_until(zone, fn -> map_state(zone).step == :vote and map_state(zone).vote == 7 end, "the road goes on")
+      assert caravan(zone).members == members, "Braithwait Ranch's loss is feed, not members"
+      assert adv()["event_timeout_ms"] == 1_500_000 and adv()["events"]["513"]["timeout_ms"] == 600_000
+    end
+  end
+
   defp event_script(zone, id), do: Enum.find(script_list(zone), &(&1.owner == id and &1.name == "Event"))
 
   describe "the votes between destinations" do

@@ -3869,312 +3869,25 @@
       ]
     },
     {
-      "id": 513,
-      "name": "Ambushed! (Malgrave Trail)",
+      "id": 418,
+      "name": "Intro (Hycrest Insurrection)",
       "start": {
         "kind": "script"
       },
       "scope": "instance",
-      "cooldown_ms": 0,
-      "idle_reset_ms": 3600000,
-      "provenance": "guess",
-      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the setpiece of the trail (derived: \"<name> - Malgrave Adventure - Settler 1\" and so on) and the archived Jabbithole pages (reference). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Malgrave_Trail (reference). Places: offsets from the place where the caravan stopped on the road (guess). The order and the creatures that credit each objective are designed: see the adventure block of malgrave-trail.json and docs/research/2026-10-13-malgrave-trail.md. Kill eight Dreg ambushers attacking the caravan members; they pick off three members in 150 s.",
-      "credit": {
-        "2248": {
-          "kill": [
-            19513,
-            19515,
-            19516,
-            19517,
-            19518,
-            19519,
-            19520
-          ]
-        }
-      },
-      "counts": {
-        "2248": 8
-      }
-    },
-    {
-      "id": 514,
-      "name": "Chompacabra Attack! (Malgrave Trail)",
-      "start": {
-        "kind": "script"
-      },
-      "scope": "instance",
-      "cooldown_ms": 0,
-      "idle_reset_ms": 3600000,
-      "provenance": "guess",
-      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the setpiece of the trail (derived: \"<name> - Malgrave Adventure - Settler 1\" and so on) and the archived Jabbithole pages (reference). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Malgrave_Trail (reference). Places: offsets from the place where the caravan stopped on the road (guess). The order and the creatures that credit each objective are designed: see the adventure block of malgrave-trail.json and docs/research/2026-10-13-malgrave-trail.md. Three waves of chompacabras go for the caravan's supplies: nine of them; left alone they eat 15 food and 15 kurg feed.",
-      "credit": {
-        "2249": {
-          "kill": [
-            32445,
-            32486,
-            33675,
-            33676,
-            33677,
-            33402,
-            33403
-          ]
-        }
-      },
-      "counts": {
-        "2249": 9
-      }
-    },
-    {
-      "id": 515,
-      "name": "Supply Thief! (Malgrave Trail)",
-      "start": {
-        "kind": "script"
-      },
-      "scope": "instance",
-      "cooldown_ms": 0,
-      "idle_reset_ms": 3600000,
-      "provenance": "guess",
-      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the setpiece of the trail (derived: \"<name> - Malgrave Adventure - Settler 1\" and so on) and the archived Jabbithole pages (reference). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Malgrave_Trail (reference). Places: offsets from the place where the caravan stopped on the road (guess). The order and the creatures that credit each objective are designed: see the adventure block of malgrave-trail.json and docs/research/2026-10-13-malgrave-trail.md. Catch the Supply Thief in 45 s (objective 2250) or lose 10 of each resource.",
-      "credit": {
-        "2250": {
-          "kill": [
-            53153
-          ]
-        }
-      },
-      "counts": {
-        "2250": 1
-      }
-    },
-    {
-      "id": 594,
-      "name": "Ultimate Protogames (world 2980)",
-      "start": {
-        "kind": "script"
-      },
-      "scope": "instance",
-      "medal": "points",
-      "thresholds": [
-        6500,
-        10000,
-        14000
-      ],
-      "points": {
-        "2680": 1500,
-        "3205": 250,
-        "3206": 500,
-        "3207": 500,
-        "3210": 250,
-        "2671": 1500,
-        "3148": 250,
-        "3149": 250,
-        "3150": 250,
-        "3151": 500,
-        "3152": 500,
-        "2675": 1500,
-        "2878": 250,
-        "2882": 500,
-        "2884": 500,
-        "2674": 1000,
-        "2885": 250,
-        "2888": 250,
-        "2890": 500,
-        "2678": 1000,
-        "2853": 250,
-        "2855": 500,
-        "2857": 500,
-        "2863": 500,
-        "2673": 1000,
-        "2920": 250,
-        "2921": 500,
-        "2924": 250,
-        "2926": 250,
-        "2941": 250,
-        "2670": 1000,
-        "2951": 250,
-        "2947": 500,
-        "3198": 250,
-        "3199": 500,
-        "2676": 1000,
-        "2868": 250,
-        "2869": 250,
-        "2872": 500,
-        "2873": 500,
-        "2871": 500,
-        "2672": 1000,
-        "2898": 250,
-        "2899": 250,
-        "2925": 250,
-        "2927": 250,
-        "4561": 250,
-        "4524": 500,
-        "2677": 1000,
-        "2923": 250,
-        "2954": 250,
-        "2955": 250,
-        "2956": 250,
-        "2922": 250
-      },
-      "counts": {
-        "2680": 1,
-        "3206": 1,
-        "3210": 1,
-        "3209": 1,
-        "4669": 1,
-        "2671": 1,
-        "3148": 1,
-        "3150": 1,
-        "3151": 1,
-        "3152": 1,
-        "2675": 1,
-        "2878": 1,
-        "2882": 1,
-        "2884": 1,
-        "2879": 1,
-        "2880": 1,
-        "4541": 1,
-        "2885": 1,
-        "2888": 1,
-        "2890": 1,
-        "2886": 1,
-        "2887": 1,
-        "2891": 1,
-        "2892": 1,
-        "2678": 1,
-        "2853": 1,
-        "2855": 1,
-        "2857": 1,
-        "2863": 1,
-        "2852": 1,
-        "2856": 1,
-        "2858": 1,
-        "2859": 1,
-        "4648": 1,
-        "2847": 1,
-        "2920": 1,
-        "2921": 1,
-        "2928": 1,
-        "2929": 1,
-        "4649": 1,
-        "4737": 1,
-        "2947": 1,
-        "3199": 1,
-        "2676": 1,
-        "2872": 1,
-        "2873": 1,
-        "2871": 1,
-        "2867": 1,
-        "2672": 1,
-        "4524": 1,
-        "2677": 1,
-        "2952": 1,
-        "2957": 1,
-        "3250": 1
-      },
-      "may_fail": [
-        2670,
-        2671,
-        2672,
-        2673,
-        2674,
-        2675,
-        2676,
-        2677,
-        2678,
-        2680,
-        2700,
-        2847,
-        2864,
-        4669
-      ],
-      "provenance": "guess",
-      "basis": "designed. Objectives, texts, counts and failure times are the client tables (derived); every medalPointValue in the table is 0, so the points are ours (guess): a room 1000 points (a boss room 1500), an optional objective 500, a challenge 250 (https://web.archive.org/web/20150316193131/https://forums.wildstar-online.com/forums/index.php?/topic/121661-game-update-03-feb-2015-the-protogames-initiative/: \"optional objectives earn bonus points and challenges point multipliers\"; the multiplier is written as a flat bonus because no source gives it). Thresholds (guess): bronze 6500 (the six rooms, one may fail), silver 10000, gold 14000. Which rooms are played is drawn per run (routes.rooms of the instance data)."
-    },
-    {
-      "id": 667,
-      "name": "Protogames Academy (world 3173)",
-      "start": {
-        "kind": "script"
-      },
-      "scope": "instance",
-      "medal": "points",
-      "thresholds": [
-        4000,
-        6500,
-        10000
-      ],
       "sequence": [
         [
-          4341
+          2113
         ],
         [
-          4342
+          2155
         ],
         [
-          4496
-        ],
-        [
-          4495
-        ],
-        [
-          4497
-        ],
-        [
-          4498
-        ],
-        [
-          4499
-        ],
-        [
-          4346
+          189
         ]
       ],
-      "bonus": [
-        4436,
-        4437,
-        4438,
-        4439,
-        4487,
-        4517,
-        4518,
-        4519,
-        4930,
-        4931,
-        4932,
-        4933,
-        4934,
-        4935,
-        4936,
-        4960,
-        5156
-      ],
-      "hold_unless_failed": [
-        4436,
-        4437,
-        4438,
-        4439,
-        4487,
-        4517,
-        4518,
-        4519,
-        4930,
-        4931,
-        4933,
-        4934,
-        5156
-      ],
-      "counts": {
-        "4960": 1,
-        "4341": 1,
-        "4342": 1,
-        "4496": 1,
-        "4495": 1,
-        "4497": 1,
-        "4498": 1,
-        "4499": 1
-      },
       "provenance": "guess",
-      "basis": "designed. Objectives, texts, counts, medal points and target groups are the client tables (derived); the order (Invulnotron, Gromka, Iruki, then Seek-N-Slaughter, Icebox Mk. 2 and Super-Invulnotron in the Seminar, Wrathbone) is the order of the objectives and anchors (https://wildstar.fandom.com/wiki/Protogames_Academy, https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/). Medal points: bosses 500 + 500 + 750 + 500 + 500 + 750 + 500 = 4000; Immortal (4436) 3500; the timer bonus 4960 2500 (23 minutes); the seven veteran-only challenges 4930-4936 500 each. Thresholds (guess: no source gives them; the launch rule of Skullcano: bronze = all objectives, silver = within the time limit, gold = silver plus the challenges): bronze 4000 (every boss), silver 6500 (+ the 23-minute bonus), gold 10000 (+ no deaths). On normal the veteran-only challenges are failed at the start, and on veteran the ones that need a mechanic we have not built (4930, 4931, 4932, 4933) are, so that no medal points are given for them."
+      "basis": "designed. Objectives 2113 (talk to Vice-Marshal Dawson), 2155 (a 20 s TimedWin: \"Listen to the briefing\"), 189 (meet Vesna Taranoft at WL13091; flag 0x10 completes the event) are in this order by their flags (2113 initial, 189 completes) (derived). The drop ship interior has no anchor: Dawson stands at the barn (guess)."
     },
     {
       "id": 419,
@@ -4211,27 +3924,6 @@
       ],
       "provenance": "guess",
       "basis": "designed. The objectives of event 419 are the client rows: 1708 \"Lead the Hycrest Rebels to victory\" (the adventure), 5183 the rookie challenge (not built) and 5237-5239, three hidden Main objectives with no text (flags 0x01 initial, 0x04 not required). Every medalPointValue is 0, so the medal is ours (guess): 1708 is 5000 points (bronze: the adventure is won), 5237 holds 2500 points unless the 30 minutes pass (silver) and 5238 holds 2500 more unless the 25 minutes pass or the group wipes (gold) (https://www.elijaa.org/gaming_subdomain/2014/05/wildstar-hycrect-insurrection-adventure-guide.html; https://web.archive.org/web/20260411085314/http://wildstar.mmorpg-life.com/guides/wildstar-hycrest-insurrection-adventure-guide/ gives 30 and 35: the sources disagree and the first is kept, and InstancePortal 96's expected completion time is 30 minutes, derived). 5239 holds unless a player dies (the achievements \"Hycrest Survivalist\" and \"Insurrection Master\"; no points: guess that the medal does not depend on deaths). Thresholds 5000 / 7500 / 10000."
-    },
-    {
-      "id": 418,
-      "name": "Intro (Hycrest Insurrection)",
-      "start": {
-        "kind": "script"
-      },
-      "scope": "instance",
-      "sequence": [
-        [
-          2113
-        ],
-        [
-          2155
-        ],
-        [
-          189
-        ]
-      ],
-      "provenance": "guess",
-      "basis": "designed. Objectives 2113 (talk to Vice-Marshal Dawson), 2155 (a 20 s TimedWin: \"Listen to the briefing\"), 189 (meet Vesna Taranoft at WL13091; flag 0x10 completes the event) are in this order by their flags (2113 initial, 189 completes) (derived). The drop ship interior has no anchor: Dawson stands at the barn (guess)."
     },
     {
       "id": 420,
@@ -4748,6 +4440,314 @@
       "sequence": [],
       "provenance": "guess",
       "basis": "designed. Five gather objectives (1772 the abandoned barn WL24803, 1773 Ayita's Tavern WL24804, 1774 the Bell Farmhouse WL24806, 1775 Sinnatus's Barn WL24808, 1776 Arcwulff Farm WL24811), each flag 0x10 (derived). (https://web.archive.org/web/20260411085314/http://wildstar.mmorpg-life.com/guides/wildstar-hycrest-insurrection-adventure-guide/). After a stage the director activates the rally point of that stage (the stage's own last objective names it where there is one; the others are the nearest, guess) and the vote follows when the group is there."
+    },
+    {
+      "id": 513,
+      "name": "Ambushed! (Malgrave Trail)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the setpiece of the trail (derived: \"<name> - Malgrave Adventure - Settler 1\" and so on) and the archived Jabbithole pages (reference). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Malgrave_Trail (reference). Places: offsets from the place where the caravan stopped on the road (guess). The order and the creatures that credit each objective are designed: see the adventure block of malgrave-trail.json and docs/research/2026-10-13-malgrave-trail.md. Kill eight Dreg ambushers attacking the caravan members; they pick off three members in 150 s.",
+      "credit": {
+        "2248": {
+          "kill": [
+            19513,
+            19515,
+            19516,
+            19517,
+            19518,
+            19519,
+            19520
+          ]
+        }
+      },
+      "counts": {
+        "2248": 8
+      }
+    },
+    {
+      "id": 514,
+      "name": "Chompacabra Attack! (Malgrave Trail)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the setpiece of the trail (derived: \"<name> - Malgrave Adventure - Settler 1\" and so on) and the archived Jabbithole pages (reference). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Malgrave_Trail (reference). Places: offsets from the place where the caravan stopped on the road (guess). The order and the creatures that credit each objective are designed: see the adventure block of malgrave-trail.json and docs/research/2026-10-13-malgrave-trail.md. Three waves of chompacabras go for the caravan's supplies: nine of them; left alone they eat 15 food and 15 kurg feed.",
+      "credit": {
+        "2249": {
+          "kill": [
+            32445,
+            32486,
+            33675,
+            33676,
+            33677,
+            33402,
+            33403
+          ]
+        }
+      },
+      "counts": {
+        "2249": 9
+      }
+    },
+    {
+      "id": 515,
+      "name": "Supply Thief! (Malgrave Trail)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the setpiece of the trail (derived: \"<name> - Malgrave Adventure - Settler 1\" and so on) and the archived Jabbithole pages (reference). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Malgrave_Trail (reference). Places: offsets from the place where the caravan stopped on the road (guess). The order and the creatures that credit each objective are designed: see the adventure block of malgrave-trail.json and docs/research/2026-10-13-malgrave-trail.md. Catch the Supply Thief in 45 s (objective 2250) or lose 10 of each resource.",
+      "credit": {
+        "2250": {
+          "kill": [
+            53153
+          ]
+        }
+      },
+      "counts": {
+        "2250": 1
+      }
+    },
+    {
+      "id": 594,
+      "name": "Ultimate Protogames (world 2980)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "medal": "points",
+      "thresholds": [
+        6500,
+        10000,
+        14000
+      ],
+      "points": {
+        "2680": 1500,
+        "3205": 250,
+        "3206": 500,
+        "3207": 500,
+        "3210": 250,
+        "2671": 1500,
+        "3148": 250,
+        "3149": 250,
+        "3150": 250,
+        "3151": 500,
+        "3152": 500,
+        "2675": 1500,
+        "2878": 250,
+        "2882": 500,
+        "2884": 500,
+        "2674": 1000,
+        "2885": 250,
+        "2888": 250,
+        "2890": 500,
+        "2678": 1000,
+        "2853": 250,
+        "2855": 500,
+        "2857": 500,
+        "2863": 500,
+        "2673": 1000,
+        "2920": 250,
+        "2921": 500,
+        "2924": 250,
+        "2926": 250,
+        "2941": 250,
+        "2670": 1000,
+        "2951": 250,
+        "2947": 500,
+        "3198": 250,
+        "3199": 500,
+        "2676": 1000,
+        "2868": 250,
+        "2869": 250,
+        "2872": 500,
+        "2873": 500,
+        "2871": 500,
+        "2672": 1000,
+        "2898": 250,
+        "2899": 250,
+        "2925": 250,
+        "2927": 250,
+        "4561": 250,
+        "4524": 500,
+        "2677": 1000,
+        "2923": 250,
+        "2954": 250,
+        "2955": 250,
+        "2956": 250,
+        "2922": 250
+      },
+      "counts": {
+        "2680": 1,
+        "3206": 1,
+        "3210": 1,
+        "3209": 1,
+        "4669": 1,
+        "2671": 1,
+        "3148": 1,
+        "3150": 1,
+        "3151": 1,
+        "3152": 1,
+        "2675": 1,
+        "2878": 1,
+        "2882": 1,
+        "2884": 1,
+        "2879": 1,
+        "2880": 1,
+        "4541": 1,
+        "2885": 1,
+        "2888": 1,
+        "2890": 1,
+        "2886": 1,
+        "2887": 1,
+        "2891": 1,
+        "2892": 1,
+        "2678": 1,
+        "2853": 1,
+        "2855": 1,
+        "2857": 1,
+        "2863": 1,
+        "2852": 1,
+        "2856": 1,
+        "2858": 1,
+        "2859": 1,
+        "4648": 1,
+        "2847": 1,
+        "2920": 1,
+        "2921": 1,
+        "2928": 1,
+        "2929": 1,
+        "4649": 1,
+        "4737": 1,
+        "2947": 1,
+        "3199": 1,
+        "2676": 1,
+        "2872": 1,
+        "2873": 1,
+        "2871": 1,
+        "2867": 1,
+        "2672": 1,
+        "4524": 1,
+        "2677": 1,
+        "2952": 1,
+        "2957": 1,
+        "3250": 1
+      },
+      "may_fail": [
+        2670,
+        2671,
+        2672,
+        2673,
+        2674,
+        2675,
+        2676,
+        2677,
+        2678,
+        2680,
+        2700,
+        2847,
+        2864,
+        4669
+      ],
+      "provenance": "guess",
+      "basis": "designed. Objectives, texts, counts and failure times are the client tables (derived); every medalPointValue in the table is 0, so the points are ours (guess): a room 1000 points (a boss room 1500), an optional objective 500, a challenge 250 (https://web.archive.org/web/20150316193131/https://forums.wildstar-online.com/forums/index.php?/topic/121661-game-update-03-feb-2015-the-protogames-initiative/: \"optional objectives earn bonus points and challenges point multipliers\"; the multiplier is written as a flat bonus because no source gives it). Thresholds (guess): bronze 6500 (the six rooms, one may fail), silver 10000, gold 14000. Which rooms are played is drawn per run (routes.rooms of the instance data)."
+    },
+    {
+      "id": 667,
+      "name": "Protogames Academy (world 3173)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "medal": "points",
+      "thresholds": [
+        4000,
+        6500,
+        10000
+      ],
+      "sequence": [
+        [
+          4341
+        ],
+        [
+          4342
+        ],
+        [
+          4496
+        ],
+        [
+          4495
+        ],
+        [
+          4497
+        ],
+        [
+          4498
+        ],
+        [
+          4499
+        ],
+        [
+          4346
+        ]
+      ],
+      "bonus": [
+        4436,
+        4437,
+        4438,
+        4439,
+        4487,
+        4517,
+        4518,
+        4519,
+        4930,
+        4931,
+        4932,
+        4933,
+        4934,
+        4935,
+        4936,
+        4960,
+        5156
+      ],
+      "hold_unless_failed": [
+        4436,
+        4437,
+        4438,
+        4439,
+        4487,
+        4517,
+        4518,
+        4519,
+        4930,
+        4931,
+        4933,
+        4934,
+        5156
+      ],
+      "counts": {
+        "4960": 1,
+        "4341": 1,
+        "4342": 1,
+        "4496": 1,
+        "4495": 1,
+        "4497": 1,
+        "4498": 1,
+        "4499": 1
+      },
+      "provenance": "guess",
+      "basis": "designed. Objectives, texts, counts, medal points and target groups are the client tables (derived); the order (Invulnotron, Gromka, Iruki, then Seek-N-Slaughter, Icebox Mk. 2 and Super-Invulnotron in the Seminar, Wrathbone) is the order of the objectives and anchors (https://wildstar.fandom.com/wiki/Protogames_Academy, https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/). Medal points: bosses 500 + 500 + 750 + 500 + 500 + 750 + 500 = 4000; Immortal (4436) 3500; the timer bonus 4960 2500 (23 minutes); the seven veteran-only challenges 4930-4936 500 each. Thresholds (guess: no source gives them; the launch rule of Skullcano: bronze = all objectives, silver = within the time limit, gold = silver plus the challenges): bronze 4000 (every boss), silver 6500 (+ the 23-minute bonus), gold 10000 (+ no deaths). On normal the veteran-only challenges are failed at the start, and on veteran the ones that need a mechanic we have not built (4930, 4931, 4932, 4933) are, so that no medal points are given for them."
     }
   ]
 }

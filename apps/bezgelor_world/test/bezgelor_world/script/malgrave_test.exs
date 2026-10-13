@@ -104,6 +104,9 @@ defmodule BezgelorWorld.Script.MalgraveTest do
       assert "start" in kinds and "open_world_portal" in kinds
       assert doc()["lockout"]["period"] == "none"
       assert {:ok, %{direction: :enter, world_id: 1181}} = BezgelorWorld.Instances.portal(53_083)
+      assert {:ok, %{direction: :exit}} = BezgelorWorld.Instances.portal(36_869)
+      assert Enum.count(doc()["entrances"], &(&1["kind"] == "exit_portal")) == 2
+      assert Enum.count(Instances.spawns(doc(), :normal), &(&1.creature_id == 36_869 and &1.phase == 0)) == 2
 
       for id <- [20_828, 20_814, 20_584, 19_818, 19_665] do
         assert %{tier: tier} = BezgelorWorld.Loot.Profile.for_creature(id, 45), "creature #{id}"

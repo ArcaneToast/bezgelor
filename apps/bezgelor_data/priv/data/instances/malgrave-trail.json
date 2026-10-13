@@ -145,6 +145,34 @@
    "world_id": 1181,
    "provenance": "guess",
    "basis": "Thirsty Creek, where Caravan Master Braithwait tells his story (WorldLocation2 15846, objectives 70 and 72, derived): the adventure begins there; the retail start was a cinematic (GC226 \"Malgrave Adventure Intro\", Creature2 70710, derived)"
+  },
+  {
+   "kind": "exit_portal",
+   "label": "Exit Simulation (start)",
+   "world_id": 1181,
+   "creature_id": 36869,
+   "position": [
+    3081.88,
+    -777.95,
+    2933.93
+   ],
+   "yaw": 0.0,
+   "provenance": "guess",
+   "basis": "Creature2 36869 \"Exit Simulation - Adventure - Exits Instance\" (derived: the exit that every adventure shares; the Hycrest Insurrection places it the same way): one beside the start in Thirsty Creek and one in Fort Westwatch where the caravan ends (guess)"
+  },
+  {
+   "kind": "exit_portal",
+   "label": "Exit Simulation (Fort Westwatch)",
+   "world_id": 1181,
+   "creature_id": 36869,
+   "position": [
+    642.92,
+    -973.83,
+    4102.22
+   ],
+   "yaw": 0.0,
+   "provenance": "guess",
+   "basis": "Creature2 36869 \"Exit Simulation - Adventure - Exits Instance\" (derived: the exit that every adventure shares; the Hycrest Insurrection places it the same way): one beside the start in Thirsty Creek and one in Fort Westwatch where the caravan ends (guess)"
   }
  ],
  "objectives": [
@@ -20890,6 +20918,48 @@
    "faction1": 218,
    "faction2": 218,
    "provenance": "guess"
+  },
+  {
+   "id": "mg-exit-start",
+   "creature_id": {
+    "normal": 36869
+   },
+   "name": "Exit Simulation",
+   "position": [
+    3081.88,
+    -777.95,
+    2933.93
+   ],
+   "yaw": 0.0,
+   "provenance": "guess",
+   "basis": "Creature2 36869 \"Exit Simulation - Adventure - Exits Instance\" (derived: the exit that every adventure shares; the Hycrest Insurrection places it the same way): one beside the start in Thirsty Creek and one in Fort Westwatch where the caravan ends (guess)",
+   "role": "portal",
+   "phase": 0,
+   "entity_type": 14,
+   "display_info": 22237,
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "mg-exit-fort",
+   "creature_id": {
+    "normal": 36869
+   },
+   "name": "Exit Simulation",
+   "position": [
+    642.92,
+    -973.83,
+    4102.22
+   ],
+   "yaw": 0.0,
+   "provenance": "guess",
+   "basis": "Creature2 36869 \"Exit Simulation - Adventure - Exits Instance\" (derived: the exit that every adventure shares; the Hycrest Insurrection places it the same way): one beside the start in Thirsty Creek and one in Fort Westwatch where the caravan ends (guess)",
+   "role": "portal",
+   "phase": 0,
+   "entity_type": 14,
+   "display_info": 22237,
+   "faction1": 219,
+   "faction2": 219
   }
  ],
  "encounters": [
@@ -25173,6 +25243,7 @@
   }
  ],
  "adventure": {
+  "event_timeout_ms": 1500000,
   "main_event": 53,
   "intro_event": 56,
   "start_node": "thirsty_creek",
@@ -25966,6 +26037,7 @@
     "provenance": "guess",
     "basis": "Chain, units and credit: tools/research/malgrave_events.py (Exterminate the bugs swarming the kurg (objective 35: Bug Bombs, 20155); left alone they foul 15 kurg feed.)",
     "relative": true,
+    "timeout_ms": 600000,
     "on_failure": [
      [
       "resource",
@@ -25997,6 +26069,7 @@
     "provenance": "guess",
     "basis": "Chain, units and credit: tools/research/malgrave_events.py (Cure four infected caravan members (objective 36) in 100 s or lose two.)",
     "relative": true,
+    "timeout_ms": 600000,
     "on_failure": [
      [
       "members",
@@ -27023,6 +27096,7 @@
     "provenance": "guess",
     "basis": "Chain, units and credit: tools/research/malgrave_events.py (Find the lost caravan member in 60 s (objective 795) or lose him.)",
     "relative": true,
+    "timeout_ms": 600000,
     "on_failure": [
      [
       "members",
@@ -27052,6 +27126,7 @@
     "provenance": "guess",
     "basis": "Chain, units and credit: tools/research/malgrave_events.py (Hunt the local fauna for food (objective 796, 150 s): 3 food for each of twelve animals. (Rotten meat on the ground is veteran only and not built.))",
     "relative": true,
+    "timeout_ms": 600000,
     "gain": [
      {
       "objective": 796,
@@ -27083,6 +27158,7 @@
     "provenance": "guess",
     "basis": "Chain, units and credit: tools/research/malgrave_events.py (Recover the dropped supplies in 60 s (objective 849): six, each 2 food, 2 water and 2 kurg feed.)",
     "relative": true,
+    "timeout_ms": 600000,
     "gain": [
      {
       "objective": 849,
@@ -27114,6 +27190,7 @@
     "provenance": "guess",
     "basis": "Chain, units and credit: tools/research/malgrave_events.py (Put out the fires and burning caravan members with the Fire Extinguisher (objective 950) in 75 s or lose a member and 10 food.)",
     "relative": true,
+    "timeout_ms": 600000,
     "on_failure": [
      [
       "members",
@@ -27150,6 +27227,7 @@
     "provenance": "guess",
     "basis": "Chain, units and credit: tools/research/malgrave_events.py (Kill eight Dreg ambushers attacking the caravan members; they pick off three members in 150 s.)",
     "relative": true,
+    "timeout_ms": 600000,
     "on_failure": [
      [
       "members",
@@ -27181,6 +27259,7 @@
     "provenance": "guess",
     "basis": "Chain, units and credit: tools/research/malgrave_events.py (Three waves of chompacabras go for the caravan's supplies: nine of them; left alone they eat 15 food and 15 kurg feed.)",
     "relative": true,
+    "timeout_ms": 600000,
     "on_failure": [
      [
       "resource",
@@ -27217,6 +27296,7 @@
     "provenance": "guess",
     "basis": "Chain, units and credit: tools/research/malgrave_events.py (Catch the Supply Thief in 45 s (objective 2250) or lose 10 of each resource.)",
     "relative": true,
+    "timeout_ms": 600000,
     "on_failure": [
      [
       "resource",

@@ -4898,6 +4898,11 @@ caravan survive (the guide page is not in the Wayback Machine, the research doc'
 - **Medals: the three unnamed initial objectives of event 53 (5222-5224) are bronze, silver and gold; they hold unless 0, fewer than 20, fewer than 30 members are
   left; 1000 points each against thresholds 1000, 2000, 3000.** Basis: reference ([WF]: bronze 1 settler, silver 20, gold all 30), derived (the objectives'
   flags), guess (that they are the medals; the points). Status: guess.
+- **An event nobody can finish is lost after 25 minutes (10 for a road event), and the caravan goes on; no boss has an enrage.** Basis: designed
+  (so that a group that has left or a creature that is stuck does not hold the run; no source gives an enrage for any boss of the trail). Where:
+  `adventure.event_timeout_ms`, `events.<id>.timeout_ms`. Status: designed.
+- **Two Exit Simulation portals (Creature2 36869), beside the start in Thirsty Creek and in Fort Westwatch.** Basis: derived (the exit every adventure
+  shares), guess (the places). Where: `entrances`, `spawns`. Status: guess.
 - **Caravan Master Braithwait says how the caravan stands at each stop and when a resource runs under 20.** Basis: designed (the client's resource bar, action
   bar 310, is not built; chat is the way the group learns). Status: designed.
 - **Not built (filed): Path-gated actions, carrying, virtual items (#282); mechanics beyond the ability lists (#283); the Abandoned Mine, stills,
