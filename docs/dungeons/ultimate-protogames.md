@@ -680,12 +680,50 @@ there is no conventional trash path.
   Gauntlets (reference, https://wildstar.fandom.com/wiki/Patch_03/08/2017).
   Achievement category 316 (derived).
 
+## Build status (2026-10-12): Level 2
+
+Built from this doc (`docs/research/2026-10-12-ultimate-protogames.md`): `Scripts.UltimateProtogames` (map 2980: the
+lobby and Start Button, the six-room run, waves, the rules of the optional and challenge objectives, the score, the end),
+the boss modules `UltimateProtogames.Boss` (casts with interrupt armor, the damage burst), `SlimyFeast`, `HutHut`, `Bubbles`
+and `Fuse`, the `script` blocks and `trash` kits of `ultimate-protogames.json` and `routes.rooms` (written by
+`tools/research/ultimate_protogames.py`); public event 594 in `public_event_dungeons.json` (with the new `points` field of a
+definition); tests `script/ultimate_protogames_test.exs` (49, zone tests with the client oracle on every packet) and
+`e2e/ultimate_protogames_session_test.exs`.
+
+**Evidence used and its era.** Jabbithole creature pages (Drop 4 and Drop 5 snapshots of 2015-2022, level 50) for the
+health and ability names of Hut-Hut, Bev-O-Rage, Slimy Feast, the Elemental Master, the Warden, Mondo's Monstrosity, Bubbles,
+the Incinerator and Ruffles (and the red tank, the light marauder); the Drop 4 patch notes (2015-02-03: dungeons use a point
+system for medals; "randomly selected event rooms"; optionals earn bonus points and challenges point multipliers); the
+patch notes of 2015-03-03 and 2015-09-29 (Bev-O-Rage's Reboot, the Squirg ink shield, "Players now respawn inside of the
+starter ring upon a wipe"). The target is the final game: where a boss has a later ("BEAX") spell row than the Drop 4 ability
+list (Ruffles: Pounce, Chomp, Rush, Lay Eggs, not Tear, Swipe, Crush), the later row is used. No Dulfy guide exists for this
+dungeon (Dulfy's WildStar coverage stops in August 2014) and no archived walkthrough was found; every cadence, threshold and
+fight order is therefore a guess, said so in each record.
+
+| Part | Level | Built | Not built (issues) |
+|---|---|---|---|
+| Lobby, entry, exit | 1 | `!instance enter 2980`, portal 68506 in, Start Button 65900 (activate or signal `start`), exit portal 67513 in the lobby and by the last room, no lockout | the teleporter creatures (#247) |
+| The run | 2 | six rooms: boss rooms 2, 4, 6, three event rooms drawn from seven, transfers after the loot time, turnstile objectives counted, wipe regroup | which rooms fill the slots is a guess (#250) |
+| Bev-O-Rage | 2 | Sparks and Beverage Barrage from hazard units, Tri Burst, Lazer Spark, Steam Blast, Carbonated Destruction (armor 0, MoO 79329, completes: half health), Reboot, burst of 20% | Anti-Theft shield (75 s cast), the gauntlet's obstacle course, coins (#249) |
+| Slimy Feast | 2 | food and bombs (eat or destroy), four buffs, Gastric Rupture (armor 0, MoO 72392), Acid Reflux, Heat Wave, Sputter, Splattered Parts, Devour; no soup, binge, purge, one of each | Hangry buffs (#249) |
+| Hut-Hut | 2 | Swipe, Tackle, linemen and special teams (fuse), Going All The Way as a shield to break (Fumble, Touchdown Vulnerability) or a score (Celebration Dance) | the football, Teamwork, Slick Moves, Extra Point (#247) |
+| Elemental Master | 2 | five waves of the four elements, then eight forms of 22 s (two rounds), every form below 20% | beacons, the escaping intern, toxic air (#249) |
+| Gatekeeper, Warden | 2 (kits guessed) | two bosses in sequence, Divide and Conquer, Lockdown, Smoke 'em Out, Shield Matrix, Control the Battlefield, Detain; Guillotine, Lunge, Radio Reinforcements, Tear | all the stealth (#248) |
+| Mondo's Monstrosity | 2 | 80 crates in four waves, the big crate, Earthquake, Pounce, Burrowed Pursuit (armor 1, MoO 72820), Entomb, Shield, Crush | crate contents, the edge, Thunderstorm (#249) |
+| Bubbles | 2 | six timed waves (zombies, bombers, belchers with interruptible Squirg Onslaught), Pulverize (15 s, armor 1, MoO 76675, 15 pounds), Squirg Toss, the Ink Shield at 66% and 33% | Call of the Squirg's channel, Jump Jump (#249) |
+| Incinerator, tanks | 2 | three tanks in 180 s, Incinerate, Heal, tank kits (Discharge, Missile Swarm, mines) | the line hurting the tanks (#249) |
+| Ruffles, Pest Control | 2 | 180 s of waves, Ruffles on the seventh (final-game kit), kill-count challenges | Another Jabbit, Damage Control (#249) |
+| H.M.S. Phineas | 1-2 | marauder waves, 100 kills in 300 s, kick-count challenges | the Cosmic Kick (#247) |
+| Proto-Plunge | 0 | not drawn | the whole room (#247) |
+| Medals | 2 | event 594 scored by points (the client's are all 0), 6500 / 10000 / 14000 | the numbers are ours (#250) |
+| Loot | 1 | group boss tier from the creature rank | pools (#250) |
+
 ## Open questions
 
-1. The room order rules (which rooms can be slots 1/3/5, and what fills 2/4/6).
-2. Score values per objective and medal thresholds.
-3. Teleporter positions between room islands.
-4. Most boss rotations: only ability names are documented.
+1. The room order rules (which rooms can be slots 1/3/5, and what fills 2/4/6): we run the three bosses as 2, 4, 6 (guess).
+2. Score values per objective and medal thresholds: designed (`docs/design/designed-values.md`, "Ultimate Protogames").
+3. Teleporter positions between room islands (the transfer is automatic).
+4. Most boss rotations: only ability names are documented; every order and cadence is a guess.
 
 ## Appendix: other derived abilities
 

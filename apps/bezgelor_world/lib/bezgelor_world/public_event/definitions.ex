@@ -49,6 +49,8 @@ defmodule BezgelorWorld.PublicEvent.Definitions do
       "succeeded:<objective>"}]`: phases that begin at those moments (the
       script of the event spawns that phase's creatures);
     * `thresholds` - bronze, silver, gold contribution (default 25, 50, 100).
+    * `points` - `%{objective_id => medal points}`: the points of objectives whose client row has none
+      (Ultimate Protogames scores every objective itself; designed, see `public_event_dungeons.json`).
     * `faction_teams` - `%{faction id => public event team}`: which team a
       member joins by its faction (a battleground's temporary team factions,
       391 Red -> team 6 and 392 Blue -> team 7);
@@ -161,6 +163,7 @@ defmodule BezgelorWorld.PublicEvent.Definitions do
       counts: int_map(e["counts"], & &1),
       phase_on: Enum.map(e["phase_on"] || [], &phase_on/1),
       thresholds: e["thresholds"] || [25, 50, 100],
+      points: int_map(e["points"], & &1),
       faction_teams: int_map(e["faction_teams"], & &1),
       no_reward: e["no_reward"] == true,
       cooldown_ms: e["cooldown_ms"] || 60_000,

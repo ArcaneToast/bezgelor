@@ -111,7 +111,7 @@ defmodule BezgelorWorld.PublicEvent do
         {o.id,
          %{
            id: o.id,
-           def: o,
+           def: with_points(o, definition),
            status: :inactive,
            count: 0,
            dynamic_max: 0,
@@ -148,6 +148,15 @@ defmodule BezgelorWorld.PublicEvent do
 
     # Phases that begin with the event (the expeditions' first rooms).
     event_phases(event, out, :start)
+  end
+
+  # A dungeon whose client objectives carry no medal points (Ultimate Protogames: every `medalPointValue` is 0)
+  # scores them from the definition's `points` map (`objective id => points`, designed).
+  defp with_points(o, definition) do
+    case definition && Map.get(definition, :points, %{}) do
+      %{} = points when map_size(points) > 0 -> if Map.has_key?(points, o.id), do: %{o | medal_points: points[o.id]}, else: o
+      _ -> o
+    end
   end
 
   # The definition's `phase_on` list: a phase begins when the event starts,
