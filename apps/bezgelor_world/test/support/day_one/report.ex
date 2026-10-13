@@ -21,7 +21,9 @@ defmodule BezgelorWorld.DayOne.Report do
             counters: %{},
             worlds: [],
             notes: [],
-            content: []
+            content: [],
+            fights: [],
+            damage: %{}
 
   @type t :: %__MODULE__{}
 
@@ -36,6 +38,19 @@ defmodule BezgelorWorld.DayOne.Report do
 
   @doc "Count something (kills, deaths, loot_items, ...)."
   def count(report, key, n \\ 1), do: update_in(report.counters, &Map.update(&1, key, n, fn v -> v + n end))
+
+  @doc "A fight record (see `Bot.fight_record`)."
+  def fight(report, record), do: %{report | fights: [record | report.fights]}
+
+  @doc "A combat log hit: `dir` is :dealt (by us) or :taken (by us), `kind` :damage or :heal."
+  def hit(report, dir, kind, spell4, amount, result) do
+    key = {dir, kind, spell4}
+    crit = if result == 1, do: 1, else: 0
+
+    update_in(report.damage, fn m ->
+      Map.update(m, key, {1, amount, crit}, fn {n, total, crits} -> {n + 1, total + amount, crits + crit} end)
+    end)
+  end
 
   @doc "A level reached."
   def level(report, level, elapsed_s),
@@ -117,6 +132,14 @@ defmodule BezgelorWorld.DayOne.Report do
     |> Map.from_struct()
     |> Map.update!(:quests, fn quests ->
       quests |> Map.values() |> Enum.sort_by(&(&1[:accepted_ms] || &1[:completed_ms] || 0)) |> Enum.map(&clean/1)
+    end)
+    |> Map.update!(:fights, &Enum.reverse/1)
+    |> Map.update!(:damage, fn m ->
+      m
+      |> Enum.map(fn {{dir, kind, spell4}, {n, total, crits}} ->
+        %{dir: dir, kind: kind, spell4: spell4, spell: spell_name(spell4), hits: n, total: total, crits: crits}
+      end)
+      |> Enum.sort_by(&{&1.dir, -&1.total})
     end)
     |> Map.update!(:blockers, fn blockers -> Enum.map(blockers, &(&1 |> Map.delete(:key) |> clean())) end)
     |> clean()
@@ -213,6 +236,13 @@ defmodule BezgelorWorld.DayOne.Report do
   defp fmt(v) when is_binary(v) or is_atom(v) or is_number(v), do: to_string(v)
   defp fmt({:path, id}), do: "path mission #{id}"
   defp fmt(v), do: inspect(v)
+
+  defp spell_name(id) do
+    case BezgelorData.Store.get(:spells, id) do
+      {:ok, s} -> s.description
+      _ -> nil
+    end
+  end
 
   defp round1(n) when is_number(n), do: Float.round(n * 1.0, 1)
 end
