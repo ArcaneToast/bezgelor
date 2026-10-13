@@ -5099,12 +5099,12 @@
       "unhandled": 19
     },
     "no_definition": {
-      "events": 447,
-      "handled": 766,
+      "events": 443,
+      "handled": 751,
       "no_event": 0,
-      "rows": 2612,
+      "rows": 2596,
       "scripted": 0,
-      "unhandled": 1846
+      "unhandled": 1845
     },
     "no_event_row": {
       "events": 16,
@@ -5115,12 +5115,12 @@
       "unhandled": 0
     },
     "open_world": {
-      "events": 14,
-      "handled": 52,
+      "events": 18,
+      "handled": 67,
       "no_event": 0,
-      "rows": 56,
+      "rows": 72,
       "scripted": 0,
-      "unhandled": 4
+      "unhandled": 5
     }
   },
   "public_event_objectives": {
