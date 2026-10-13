@@ -103,18 +103,17 @@ ForcedMove are the movement abilities the report is about.
 * Creatures: delayed Proxies still need the `delay_proxies` opt-in (#303); `on_cast_completed`
   (#287) and telegraph hit areas (#286) are untouched.
 * The server's ForcedMove kinds (`Spell.SupportEffects`) group the kinds a little differently from the
-  client's mover (11 forward, 6/7/14 along the velocity, 8 to a unit): filed as a separate issue.
+  client's mover (11 forward, 6/7/14 along the velocity, 8 to a unit): #322.
 * The other players see the jump as a SetPosition blend, not an arc. ServerEntityCommand
   SetPositionProjectile (command 7: position, rotation, flight time, gravity, offset, blend) would
-  draw the arc for them; NexusForever models the command but never sends it. Left for the ForcedMove
-  issue.
+  draw the arc for them; NexusForever models the command but never sends it. Left for #322.
 
 ## Logging and telemetry
 
 `[Cast] <guid> delayed proxy <spell4> (parent <spell4>)` at debug, and
 `[:bezgelor, :spell, :delayed_proxy]` with the spell and its parent.
 
-## Client test checklist
+## Client test checklist (#321)
 
 As Exile Warrior "Tester" (level 3; `!character level 4` for Leap), Northern Wilds:
 
