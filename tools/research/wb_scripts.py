@@ -275,6 +275,11 @@ def main(path):
     with open(path) as f:
         data = json.load(f)
     for inst in data['instances']:
+        # Kraggar's hand-written block: his wipe signal names him now that two bosses share his world.
+        if inst['slug'] == 'kraggar':
+            for sig in inst['encounters'][0]['script']['encounter'].get('on_reset', []):
+                if sig.get('signal') == 'map':
+                    sig.setdefault('data', {'boss': 'kraggar'})
         make = BLOCKS.get(inst['slug'])
         if make:
             enc = inst['encounters'][0]

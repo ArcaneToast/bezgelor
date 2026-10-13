@@ -26,6 +26,9 @@ defmodule BezgelorWorld.Scripts.Dreamspore do
       comes for him. The vegetable is fixated on him for 30 s, dashes (Veggie Dash 80088) 6 s in and swings Carrot
       Crush (80083, a 9.1 s cast) 12 s in, which hurts him and whoever stands within 6 m of him (5.0 x assault
       power: designed, the spell's telegraph shape is the client's own and unknown to the server).
+
+  Not built: the heal of the medicinal spores, the poison's disorient, a hallucination only its victim sees,
+  Carrot Crush's real shape (#276), a warning before the instant casts (#273), a simulator run (#278).
   """
   use BezgelorWorld.Script.Encounter
 

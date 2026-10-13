@@ -30,6 +30,9 @@ defmodule BezgelorWorld.Scripts.Scorchwing do
 
   Not built: the Disguise (she does not look like an egg: the pipeline has no Disguise effect), the
   Scorchwing's Egg unit (59716), the yetis and the Scorchlings of her plateau.
+
+  Open: the egg's Disguise and unit, the Scorchlings and the Feast yetis (#275), the Wind Buffet push (#274), a
+  warning before the instant casts (#273), a simulator run (#278).
   """
   use BezgelorWorld.Script.Encounter
 

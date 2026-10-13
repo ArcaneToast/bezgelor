@@ -209,7 +209,7 @@ defmodule BezgelorWorld.EncounterSim do
 
   defp summon(sim) do
     %{id: id} = Enum.find(Instance.scripts(sim.zone, :list), &(&1.module == BezgelorWorld.Scripts.WorldBoss))
-    Instance.scripts(sim.zone, {:trigger, id, :on_signal, [:summon, nil]})
+    Instance.scripts(sim.zone, {:trigger, id, :on_signal, [:summon, %{boss: sim.world_boss.slug}]})
     wait_boss(sim, 100)
   end
 

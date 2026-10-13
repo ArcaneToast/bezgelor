@@ -4006,7 +4006,10 @@
        "on_reset": [
         {
          "signal": "map",
-         "name": "boss_reset"
+         "name": "boss_reset",
+         "data": {
+          "boss": "kraggar"
+         }
         }
        ],
        "phases": [

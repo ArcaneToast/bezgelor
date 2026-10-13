@@ -32,6 +32,9 @@ defmodule BezgelorWorld.Scripts.MetalMawPrime do
       for each living drone, so that they are killed.
     * **System Upgrade** (83006): at 60% and 30% of his health (guess) he grows and hits 50% harder with tech
       damage (property 142), stacking.
+
+  Not built: the barrage's aura, the dome and cage that held him, what the Repair Drones really do (#277), a
+  warning before the instant missiles (#273), the Data Cache summon (#181), a simulator run (#278).
   """
   use BezgelorWorld.Script.Encounter
 

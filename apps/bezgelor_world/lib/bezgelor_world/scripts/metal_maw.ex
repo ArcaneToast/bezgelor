@@ -30,6 +30,9 @@ defmodule BezgelorWorld.Scripts.MetalMaw do
       63560 hides him; designed as invulnerable), fires missiles from both hands for 15 s
       (40911 / 40992: a 3 m circle under a random player each second) and crashes down
       (41024: a 16 m circle at a player and a ring 15 to 70 m).
+
+  Not built (GitHub enhancements): the jump that avoids the Shockwave (#274), a warning before the instant
+  missiles (#273: the pipeline ignores NpcExecutionDelay), the Data Cache summon (#181), a simulator run (#278).
   """
   use BezgelorWorld.Script.Encounter
 
