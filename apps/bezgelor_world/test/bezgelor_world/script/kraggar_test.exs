@@ -47,7 +47,7 @@ defmodule BezgelorWorld.Script.KraggarTest do
     assert [{:signal, :map, "boss_reset", %{}}] = boss.encounter.on_reset
 
     # The registry binds both scripts from the JSON.
-    assert {WorldBoss, %{slug: "kraggar"}} = Enum.find(Registry.lookup(:map, 51), &(elem(&1, 0) == WorldBoss))
+    assert {WorldBoss, %{slug: "kraggar"}} = Enum.find(Registry.lookup(:map, 51), fn {m, a} -> m == WorldBoss and a.slug == "kraggar" end)
     assert [{Kraggar, %{creature_id: @kraggar}}] = Registry.lookup(:creature, @kraggar)
   end
 
