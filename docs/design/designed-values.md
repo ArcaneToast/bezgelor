@@ -56,6 +56,21 @@ Within each area the most gameplay-relevant entries come first.
 - **Proxied casts are not blocked by the global cooldown**; only the cast the
   player started is. NF blocks them. Where: `spell/caster.ex`
   `check_global_cooldown/4`. Status: NF deviation.
+- **Telegraph rows of one geometry are one target: a unit inside several
+  Spell4Telegraph rows with the same shape, parameters, placement and facing
+  is hit once per effect, not once per row.** A spell often has a hidden
+  damage row and decal rows (display flags 7, 14, 15) of the same shape for
+  the caster, allies and enemies: Telekinetic Strike has three, Mind Burst
+  two, and a lone creature took three Telekinetic Strikes per cast, so the
+  Esper killed 2.7 times faster than the Warrior and Spellslinger, whose
+  builders have one row (day-one grind, docs/research/2026-10-12-day-one.md;
+  measured: one cast, three combat-log hits of 86, 123 and 87, now one).
+  Rows of different geometry still hit separately, as in NF (which adds one
+  target per row and unit). Basis: the data (row patterns by class) and the
+  classes' builders being tuned alike; no retail source states it. Where:
+  `spell/caster.ex` `select_targets/4`, `geometry_key/1`; test
+  `test/combat/telegraph_rows_test.exs`. Status: NF deviation, to confirm in
+  the client.
 - **Caster vital requirements and costs are checked** (Spell4
   `casterInnateRequirement`, innate costs) before the global cooldown, so an
   unaffordable cast is not queued. NF doesn't check them. Where:
