@@ -41,6 +41,21 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       ids 1-12 of Creature2Difficulty, and they gate creature auto-attack damage
       (e.g. "[AUTO-ATTACK](ct) Yeti": 0.55 scaling below difficulty 6, 0.8
       above 7). Players have no difficulty, so it never holds for them.
+    * 117 PublicEvent - the public event `objectId` is one the client knows (the
+      player is in it: `:public_events`, a set of event ids); NotEqual: it isn't.
+      The client's function (WildStar64.exe FUN_1404a0540) looks the event up and
+      reads no value; any other comparison is false.
+    * 118 PublicEventObjective - the status of the objective `objectId` equals
+      (NotEqual: differs from) `value` (0 Inactive, 1 Active, 2 Succeeded,
+      3 Failed: the client's PublicEventStatus constants). An objective the
+      client doesn't know, or of an event that isn't active, reads as 0
+      (FUN_1404a0590). `:public_event_objectives` maps objective id to status
+      for the active events the player is in (`Zone.PublicEvents.unit_view/2`);
+      a unit without the keys is in no event. The data: 2,392 of 2,422
+      conditions name an objective in `objectId`; `value` is 1 in 1,689 rows and
+      2 in 658.
+      119, 120 and 200 are decoded in the registry but stay unhandled: what the
+      client's event and objective objects return for them is not known.
     * 133 Item2Family, 134 Item2Category and 137 item level (the item's power level)
       on a unit that carries an `:item` - the achievements for salvaging items of
       some family, category and level hold such a prerequisite as their objective.
@@ -68,6 +83,8 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @type_unknown50 50
   @type_unknown64 64
   @type_stealth 116
+  @type_public_event 117
+  @type_public_event_objective 118
   @type_faction 243
   @type_vital 73
   @type_spell_base_id 214
@@ -95,6 +112,8 @@ defmodule BezgelorWorld.Spell.Prerequisite do
                    @type_vital,
                    @type_world,
                    @type_stealth,
+                   @type_public_event,
+                   @type_public_event_objective,
                    @type_item_family,
                    @type_item_category,
                    @type_item_level,
@@ -219,6 +238,32 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       @equal -> stealthed?
       @not_equal -> not stealthed?
       _ -> :unhandled
+    end
+  end
+
+  # PublicEvent (117): the event is one the client knows (FUN_1404a0540 looks it
+  # up and returns the result for Equal, its negation for NotEqual, 0 for any
+  # other comparison; the value isn't read).
+  defp condition_met?({@type_public_event, comparison, event_id, _value}, unit) do
+    known? = Enum.member?(Map.get(unit, :public_events, []), event_id)
+
+    case comparison do
+      @equal -> known?
+      @not_equal -> not known?
+      _ -> false
+    end
+  end
+
+  # PublicEventObjective (118): the objective's status (0 when its event isn't
+  # known and active) against the value (FUN_1404a0590; PublicEventStatus 0
+  # Inactive, 1 Active, 2 Succeeded, 3 Failed).
+  defp condition_met?({@type_public_event_objective, comparison, objective_id, status}, unit) do
+    actual = unit |> Map.get(:public_event_objectives, %{}) |> Map.get(objective_id, 0)
+
+    case comparison do
+      @equal -> actual == status
+      @not_equal -> actual != status
+      _ -> false
     end
   end
 

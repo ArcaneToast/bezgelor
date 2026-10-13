@@ -300,4 +300,51 @@ defmodule BezgelorWorld.PublicEventTest do
       assert {:finished, :success} in transitions(out)
     end
   end
+
+  # The client's GetCount (WildStar64.exe 1.7.8.16042, objective vtable +0x98 at 0x1405F76F0)
+  # returns the number of set bits of the status count for types 4 and 18 only. The registry
+  # (semantics/public_event_objectives.json, types 4 and 18) cites it.
+  describe "checklist objectives (types 4 and 18)" do
+    defp popcount(n), do: n |> Integer.digits(2) |> Enum.sum()
+
+    defp sent_counts(template_id, objective_id) do
+      {e, _} = PublicEvent.new(Data.template(template_id), definition(template_id), 0)
+      {e, _} = PublicEvent.activate(e, objective_id, 0)
+
+      {_e, counts} =
+        Enum.reduce(1..5, {e, []}, fn step, {e, acc} ->
+          {e, _} = PublicEvent.advance(e, objective_id, 1, step * 10)
+          {e, out} = PublicEvent.tick(e, step * 10 + 1)
+          [%{objective: %{status: %{count: count}}}] = packets(out, World.ServerPublicEventObjectiveUpdate)
+          {e, acc ++ [count]}
+        end)
+
+      counts
+    end
+
+    test "ActivateTargetGroupChecklist (461, Kel Voreth forges, 6 needed) sends a bitmask of the entries done" do
+      counts = sent_counts(161, 461)
+      assert Enum.map(counts, &popcount/1) == [1, 2, 3, 4, 5]
+      assert counts == [0b1, 0b11, 0b111, 0b1111, 0b11111]
+    end
+
+    test "TalkToChecklist (1968, 6 needed) does the same" do
+      assert Enum.map(sent_counts(447, 1968), &popcount/1) == [1, 2, 3, 4, 5]
+    end
+
+    test "other objective types send the plain count" do
+      # 5173: a CapturePoint objective; set_count sends the number itself
+      {e, _} = PublicEvent.new(Data.template(877), definition(877), 0)
+      {e, []} = PublicEvent.set_count(e, 5170, 400, 10)
+      {_e, out} = PublicEvent.tick(e, 1_000)
+      assert [%{objective: %{id: 5170, status: %{count: 400}}}] = packets(out, World.ServerPublicEventObjectiveUpdate)
+    end
+
+    test "the mask is the entries done, at most 32 bits" do
+      assert PublicEvent.checklist_mask(0) == 0
+      assert PublicEvent.checklist_mask(1) == 1
+      assert PublicEvent.checklist_mask(32) == 0xFFFF_FFFF
+      assert PublicEvent.checklist_mask(40) == 0xFFFF_FFFF
+    end
+  end
 end

@@ -1193,7 +1193,19 @@ defmodule BezgelorWorld.PublicEvent do
       team: Map.get(o, :owner) || 0
     }
 
+  # A checklist objective (types 4 and 18) carries a bitmask of the entries done: the
+  # client's GetCount counts its set bits (WildStar64.exe 1.7.8.16042, objective vtable
+  # +0x98 = 0x1405F76F0, for types 4 and 18 only). The engine counts the entries done, so
+  # send that many low bits; a plain count of 3 would read as 2 entries, 4 as 1.
+  defp status_view(%{def: %{type: type}} = o) when type in [:activate_target_group_checklist, :talk_to_checklist],
+    do: %{status: o.status, count: checklist_mask(o.count), dynamic_max: o.dynamic_max, ratio: o.ratio}
+
   defp status_view(o), do: %{status: o.status, count: o.count, dynamic_max: o.dynamic_max, ratio: o.ratio}
+
+  # `n` entries done as a bitmask (at most 32 bits: the status field is a u32).
+  @doc false
+  def checklist_mask(n) when n <= 0, do: 0
+  def checklist_mask(n), do: (1 <<< min(n, 32)) - 1
 
   @doc "A summary for the portal and tests."
   def summary(%__MODULE__{} = e, now) do

@@ -894,6 +894,30 @@ defmodule BezgelorWorld.Zone.PublicEvents do
     Map.merge(pe.last, running)
   end
 
+  @doc """
+  What prerequisite types 117 and 118 read about a player (`Spell.Prerequisite`):
+  `:public_events`, the ids of the running events the player is in, and
+  `:public_event_objectives`, objective id => PublicEventStatus code (0 Inactive,
+  1 Active, 2 Succeeded, 3 Failed) for the objectives of those events. The
+  client knows exactly the events it was told about (it reads a status of 0 for
+  an objective of any other event).
+  """
+  @spec unit_view(map(), non_neg_integer()) :: %{public_events: MapSet.t(), public_event_objectives: map()}
+  def unit_view(state, guid) do
+    mine = for {id, e} <- get(state).events, PublicEvent.member?(e, guid), do: {id, e}
+
+    %{
+      public_events: MapSet.new(mine, &elem(&1, 0)),
+      public_event_objectives:
+        for({_id, e} <- mine, {oid, o} <- e.objectives, into: %{}, do: {oid, status_code(o.status)})
+    }
+  end
+
+  defp status_code(:inactive), do: 0
+  defp status_code(:active), do: 1
+  defp status_code(:succeeded), do: 2
+  defp status_code(:failed), do: 3
+
   @doc "For the portal: running events with names, members and objectives, and recently finished ones."
   def list(state) do
     pe = get(state)

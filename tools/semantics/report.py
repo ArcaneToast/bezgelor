@@ -6,8 +6,9 @@
                                                    # malformed, or the special-case lint finds a
                                                    # per-id code path the registry doesn't list
     python3 -I tools/semantics/report.py --lint FILE   # the lint's findings for one file (JSON)
+    python3 -I tools/semantics/report.py --lint-objectives FILE   # the content-script lint (event objective ids) for one file
 
-Reads apps/bezgelor_data/priv/semantics/{quest_objectives,prerequisites,spell_effects}.json (hand-maintained)
+Reads apps/bezgelor_data/priv/semantics/{quest_objectives,prerequisites,spell_effects,public_event_objectives}.json (hand-maintained)
 and coverage.json (written by apps/bezgelor_world/test/semantics/generalisation_test.exs).
 Reproducible: no timestamps; the same inputs give the same bytes.
 """
@@ -20,7 +21,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SEM = os.path.join(ROOT, "apps/bezgelor_data/priv/semantics")
 OUT = os.path.join(ROOT, "docs/community/semantic-registry.md")
-SUBSYSTEMS = ["quest_objectives", "prerequisites", "spell_effects"]
+SUBSYSTEMS = ["quest_objectives", "prerequisites", "spell_effects", "public_event_objectives"]
 STATUSES = ["established", "probable", "hypothesis", "unknown"]
 EVIDENCE_KINDS = {"client-decompile", "client-lua", "client-table", "data-correlation", "nf", "retail-capture",
                   "guide", "patch-note", "observation"}
@@ -136,6 +137,45 @@ def lint_file(path):
     return findings
 
 
+EVENT_DECL = re.compile(r"(?:@\w*event\w*|@ritual|\bpublic_event:|\bevent:)\s+(\d{2,})")
+# Durations are not ids: `{:timer, :tick, 500}` (one nested tuple allowed) and `@poll_ms 500`.
+TIMER_CONTEXT = re.compile(r"\{:timer,(?:[^{}]|\{[^{}]*\})*\}|@\w*_ms\b[^,\n]*|\b\w+_ms:\s*[\d_]+")
+
+
+def lint_objective_file(path, event_of):
+    """Literals in a content script that name a PublicEventObjective of an event the script declares.
+
+    A script declares its events with `@event 148`, `@ritual 202`, `public_event: 781` and the like; a
+    literal that is the id of an objective of one of those events is a per-id reference (a module
+    attribute, an `on_objective_status(459, ...)` head, an inline `{:public_event, :advance, @event, 655, 1}`).
+    Durations (`{:timer, ...}` tuples, `@..._ms` attributes) are not ids."""
+    lines = list(code_lines(path))
+    events = set()
+    for _, s in lines:
+        events |= {int(m.group(1)) for m in EVENT_DECL.finditer(s)}
+    findings = []
+    if not events:
+        return findings
+    for n, s in lines:
+        if "0x" in s:
+            continue
+        s_ids = TIMER_CONTEXT.sub("", s)
+        hits = [x for x in (int(m.replace("_", "")) for m in re.findall(r"(?<![\w.])(\d[\d_]{2,})\b", s_ids))
+                if event_of.get(x) in events]
+        if hits:
+            findings.append((n, "event objective id in a content script", s.strip(), [str(h) for h in hits]))
+    return findings
+
+
+def objective_event_map(reg):
+    spec = reg.get("lint", {}).get("objective_ids")
+    if not spec:
+        return {}
+    with open(os.path.join(ROOT, spec["file"])) as f:
+        rows = json.load(f)[spec["key"]]
+    return {r["ID"]: r["publicEventId"] for r in rows}
+
+
 def lint(sub, reg):
     registered = [(sc["where"], sc["match"], sc["issue"], v)
                   for v, e in list(reg["values"].items()) + [(k, f) for k, f in reg["fields"].items()]
@@ -147,9 +187,12 @@ def lint(sub, reg):
     allowed = [(a["where"], a["match"]) for a in reg.get("lint", {}).get("allow", [])]
     files = sorted({p for g in reg.get("lint", {}).get("files", []) for p in glob.glob(os.path.join(ROOT, g))})
     out = []
-    for path in files:
+    event_of = objective_event_map(reg)
+    script_files = sorted({p for g in reg.get("lint", {}).get("objective_files", []) for p in glob.glob(os.path.join(ROOT, g), recursive=True)})
+    for path in files + script_files:
         rel = os.path.relpath(path, ROOT)
-        for n, kind, text, ids in lint_file(path):
+        found = lint_objective_file(path, event_of) if path in script_files else lint_file(path)
+        for n, kind, text, ids in found:
             if any(w == rel and m in text for w, m in allowed):
                 continue
             hit =next((r for r in registered if r[0] == rel and r[1] in text), None)
@@ -207,18 +250,30 @@ def subsystem_section(sub, reg, cov, findings):
                   registered_specials, len(specials), "" if len(specials) == 1 else "s", sum(1 for f in specials if not f["issue"])), "",
               "Handled means our code has a generic route that could complete the %s; whether that route is right is what the "
               "status says (a hypothesis can be handled by a reading the evidence contradicts)." % unit[:-1], ""]
+    groups = cov.get("public_event_objective_groups")
+    if sub == "public_event_objectives" and groups:
+        lines += ["Coverage by kind of event (an event belongs to the first definition file that names it; `no_definition` events have none and "
+                  "cannot be started on this server, `no_event_row` objectives name an event the client table lacks):", "",
+                  "| events | event rows | objectives | handled generically | scripted | no event row | not handled |", "|---|---:|---:|---:|---:|---:|---:|"]
+        for g, c in groups.items():
+            lines.append("| %s | %d | %d | %d | %d | %d | %d |" % (g, c["events"], c["rows"], c["handled"], c["scripted"], c.get("no_event", 0), c["unhandled"]))
+        lines += [""]
     # per value table
-    lines += ["| %s | name | status | %s | handled | consumers |" % (reg["values_field"], unit), "|---:|---|---|---:|---:|---|"]
+    scripted = sub == "public_event_objectives"
+    lines += ["| %s | name | status | %s | handled |%s consumers |" % (reg["values_field"], unit, " scripted |" if scripted else ""),
+              "|---:|---|---|---:|---:|%s---|" % ("---:|" if scripted else "")]
     for v in sorted(vals, key=int):
         e = vals[v]
         c = covs.get(v, {"rows": 0, "handled": 0})
         if sub != "quest_objectives" and c["rows"] == 0 and e["status"] in ("unknown", "hypothesis") and not e["consumers"]:
             continue  # unused types without a consumer: counted above, listed in the registry
         cons = ", ".join("`%s`" % x.split(" ")[0] for x in e["consumers"][:2]) + (" +%d" % (len(e["consumers"]) - 2) if len(e["consumers"]) > 2 else "")
-        lines.append("| %s | %s | %s | %d | %s | %s |" % (v, e["name"], e["status"], c["rows"], pct(c["handled"], c["rows"]) if c["rows"] else "", cons))
+        lines.append("| %s | %s | %s | %d | %s |%s %s |" % (v, e["name"], e["status"], c["rows"], pct(c["handled"], c["rows"]) if c["rows"] else "",
+                                                          " %d |" % c.get("scripted", 0) if scripted else "", cons))
     if sub != "quest_objectives":
         unused = [v for v in vals if covs.get(v, {"rows": 0})["rows"] == 0]
-        source = "PrerequisiteType.tbl" if sub == "prerequisites" else "the client's SpellEffectType enum"
+        source = {"prerequisites": "PrerequisiteType.tbl", "public_event_objectives": "the client's PublicEventObjectiveType enum"}.get(
+            sub, "the client's SpellEffectType enum")
         lines += ["", "Types in %s that no %s row uses (%d) are in the registry but not in this table." % (source, reg["table"], len(unused))]
     if any("static_handled" in c for c in covs.values()):
         static = sum(c.get("static_handled", 0) for c in covs.values())
@@ -270,6 +325,12 @@ def subsystem_section(sub, reg, cov, findings):
             intro = ("The client's own prerequisite evaluator runs under the Unicorn emulator on sampled real rows and character states "
                      "(`%s`); `%s` replays the recorded verdicts against our evaluator. Types modelled: %s. Known differences: %d." % (
                          d["tool"], d["test"], ", ".join(str(t) for t in d["covered_types"]), len(d["known"])))
+        elif sub == "public_event_objectives":
+            fns = ", ".join("%s (`%s`)" % (f["name"], f["address"]) for f in d.get("client_functions", []))
+            intro = ("The client's own display methods of `PublicEventObjective` (%s) run under the Unicorn emulator (`%s`, via `%s`) on a fake "
+                     "objective built from a row and a status; `%s` replays what the client answered for sampled real rows and a synthetic grid of "
+                     "every type, flag and status shape against `BezgelorWorld.ClientObjectiveDisplay`, our model of what the tracker shows. "
+                     "Known differences: %d." % (fns, d["oracle"], d["tool"], d["test"], len(d["known"])))
         else:
             fns = ", ".join("%s (`%s`)" % (f["name"], f["address"]) for f in d.get("client_functions", []))
             intro = ("The client's own effect value formula runs under the Unicorn emulator (`%s`, functions %s) on sampled real "
@@ -285,8 +346,9 @@ def subsystem_section(sub, reg, cov, findings):
         if os.path.exists(fx):
             with open(fx) as f:
                 doc = json.load(f)
-            lines += ["Recorded: %d cases over %d of the %d eligible rows (client %s, seed %d)." % (
-                len(doc["cases"]), doc["sampled_rows"], doc["eligible_rows"], doc["client_build"], doc["seed"]), ""]
+            lines += ["Recorded: %d cases over %d of the %d eligible rows%s (client %s, seed %d)." % (
+                len(doc["cases"]), doc["sampled_rows"], doc["eligible_rows"],
+                " and %d grid cases" % len(doc["grid"]) if "grid" in doc else "", doc["client_build"], doc["seed"]), ""]
     # unknowns
     unk = [v for v in sorted(vals, key=int) if vals[v]["status"] == "unknown" and covs.get(v, {}).get("rows", 0)]
     if unk:
@@ -308,7 +370,7 @@ def render(regs, cov, lints):
            "<!-- Generated by tools/semantics/report.py from apps/bezgelor_data/priv/semantics; do not edit by hand. -->", "",
            "An emulator has to reconstruct what every field of the game's data means. The risk is a model that reproduces the "
            "cases it was shown and grows special cases for the rest: increasingly coherent while increasingly wrong. This page "
-           "tracks what we know about the meaning of three generic subsystems, how sure we are, and how much of the real data our "
+           "tracks what we know about the meaning of four generic subsystems, how sure we are, and how much of the real data our "
            "implementation handles without per-id code. The format is defined in "
            "[docs/design/semantic-registry.md](../design/semantic-registry.md); data provenance (where values come from) is "
            "in [wildstar-delta.md](wildstar-delta.md).", "",
@@ -342,6 +404,11 @@ def main():
     if "--lint" in sys.argv:  # lint one file and print the findings (used by the data-app test)
         path = sys.argv[sys.argv.index("--lint") + 1]
         print(json.dumps([{"line": n, "kind": k, "text": t, "ids": i} for n, k, t, i in lint_file(path)]))
+        return
+    if "--lint-objectives" in sys.argv:  # the content-script lint on one file (used by the data-app test)
+        path = sys.argv[sys.argv.index("--lint-objectives") + 1]
+        event_of = objective_event_map(load("public_event_objectives.json"))
+        print(json.dumps([{"line": n, "kind": k, "text": t, "ids": i} for n, k, t, i in lint_objective_file(path, event_of)]))
         return
     check = "--check" in sys.argv
     regs = {sub: load(sub + ".json") for sub in SUBSYSTEMS}
