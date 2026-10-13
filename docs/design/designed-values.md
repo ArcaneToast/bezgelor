@@ -4337,6 +4337,100 @@ mechanic is built are ours.** Every phase, ability and spawn carries its own
   to Shallaos and rings in each objective's area.** Basis: guess; the counts are
   derived (each optional objective's count is reachable).
 
+## Protogames Academy (dungeon, Level 1 and 2)
+
+Data and scripts: `protogames-academy.json` (written by `tools/research/protogames_academy.py`),
+`public_event_dungeons.json` (event 667), `Scripts.ProtogamesAcademy` and
+`Scripts.ProtogamesAcademy.*`, `Script.Encounter`. Research:
+`docs/research/2026-10-12-protogames-academy.md`, `docs/dungeons/protogames-academy.md`. The rule
+is the one of the other dungeons: the client tables name a boss's spells ("e4342 - Invulnotron - ...",
+"e4496 - Gromka - ...", "e4495 - Iruki - ...", "e4497 - Seek-N-Slaughter - ...", "e4498 - Icebox Mk. 2 -
+...", "e4499 - Super-Invulnotron - ...", "e4346 - Room 3 - ..."), their casts, telegraphs and interrupt
+armor; the wsguides walkthrough ([WG], unfinished after boss 4) and the patch notes give the mechanics;
+archived Jabbithole creature pages give every boss's health; **the cadence, first casts, geometry and the
+way a mechanic is built are ours.** Every phase, ability and spawn carries its own label and basis. Sources: [WG] https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/; [P0303], [P0929], [P0330] the patch notes of 2015-03-03, 2015-09-29 and 2016-03-30 (`wildstar.fandom.com/wiki/Patch_MM/DD/YYYY`).
+
+- **Boss health (normal): 49,350 / 65,690 / 65,690 / 105,000 / 105,000 / 110,000 / 130,690.** Basis:
+  reference (archived Jabbithole creature pages, snapshot 2015-04-17, level 10 Group Prime; the walkthrough's
+  "110k" for Wrathbone is a copy of the Super-Invulnotron line). Where: `tuning` of each encounter. Status:
+  reference.
+- **Veteran health is 8 times normal.** Basis: guess (no veteran figure was found; the same ratio as Stormtalon's
+  Lair on the same archive, 135,345 at level 20 and 1,115,109 at level 50). Status: guess, to tune.
+- **Normal damage scale 0.08.** Basis: GitHub #169 (the client's CreatureLevel x Group Prime damage kills a
+  level-appropriate group within seconds); veteran untuned. Hazard units that stand for a boss's attack carry the
+  same scale (`hazard.damage_scale`). Status: designed.
+- **Kit health: Fire Totem 40,000 (invulnerable), Bomb-O-Tron 5,000, Frost Machine 40,000, Melee Mech 3,500,
+  Botherbot 6,000, Energized Generator 12,000, Flameling 2,500; veteran 8 to 12 times.** Basis: guess (no figure
+  found; sized so that a group kills the bomb inside its 20 s fuse). Where: `trash` of the data. Status: guess.
+- **Shield and Destroy (Invulnotron, Gromka, Iruki): the shield makes the boss untouchable, 3 / 3 / 2 points of
+  interrupt armor open for the cast, the interrupt that gets through cancels the cast (the Moment of
+  Opportunity of the data).** Basis: derived (Shielded 76103 / 76202 / 76301: interrupt armor 3 / 3 / 2 and
+  damage taken 0; MoO 76107 10 s, 76204 and 76303 5 s) and reference ([WG], [P0330]: 4 interrupts since 2016-03-30).
+  The shield is a script flag, not the table's aura (the script cannot take an aura off a creature). Where:
+  `Scripts.ProtogamesAcademy.Cycle`. Status: designed.
+- **A completed Shield and Destroy hurts every player by 60% (Invulnotron), 70% (Gromka, Iruki) of their health the first
+  time and kills the second time; the boss casts again 5 s (Iruki 6 s) later.** Basis: guess ([WG]: "wipes the
+  group"; [P0330]: Invulnotron "will give players more than one chance before eliminating them"). Where:
+  `extra.cycle.fail_share`. Status: guess.
+- **Invulnotron: the first cast 4 s after the pull and 4 s after a phase begins; a cycle per quarter of health
+  (100, 75, 50, 25%) with the knockdown, tether, subdue and basic variants in that order.** Basis: reference for the order
+  and effects ([WG]), guess for the thresholds. Status: guess.
+- **The tether (76110) is put on every player when the second cast begins and released 4 s later; the disarm
+  (76112) when the third begins, released after 5 s.** Basis: reference ([WG]: "at the beginning of the second
+  cast ... pushed back and tethered", then disarmed); the client's "destroy your tether" and "collect your weapon"
+  actions are not modelled, so the length is a guess. Where: `extra.cycle.variants`. Status: guess.
+- **Gromka: three stages at 100, 66 and 33% (totems; waves from the opposite end; both), each with a Shield and Destroy;
+  she dashes at 120 m/s between the two Teleport anchors (a creature cannot use the Teleport effect); the totems
+  are aimed at a random player every 6 s (14 s in the last stage, standing for "no longer rotate"), as a burst of
+  four Flamethrowers 0.8 s apart; the Flame Waves are two units that start 40 m to either side of the room's axis
+  and walk to the mirror point in 10 s, casting the field every 0.5 s.** Basis: reference for the stages ([WG],
+  [P0303], [P0929]), derived for the anchors and spells, guess for the rest (the width of the room is in no table).
+  Where: `Scripts.ProtogamesAcademy.Gromka`, `.FlameWave`. Status: guess.
+- **Iruki: a Shield and Destroy per phase (100, 75, 50, 25%), then 4 s after the interrupt Annihilate: a Donut Anchor
+  38 m away (a different direction each phase) casts the ring telegraph (19, 16, 13, 10 s: the four donut casts) around a
+  10 m bubble; whoever is outside it when the cast ends loses all health; Meteor Fire is held back meanwhile.**
+  Basis: derived (the donut spells, the ring 10-135 m, the generator 68957 / anchor 67690), reference ([WG]:
+  "wiping everyone outside the bubble", "just follow the line from boss to safe bubble"), guess (distance, directions, 25%
+  steps). Where: `Scripts.ProtogamesAcademy.Iruki`. Status: guess.
+- **Meteor Fire: a unit on every player casts the 6 m circle (5 s cast; the retail circle follows the player for the first
+  fill).** Basis: derived (76268-76278), guess (cadence 20 s; no following telegraph in the client). Status: guess.
+- **Seek-N-Slaughter: interrupt armor 2 only while Barrage is cast (8.2 s, veteran 5.4 s); Bomb-O-Tron explodes after its
+  own 20 s Explosion cast unless killed.** Basis: reference ([WG]: "interrupt armor 2", "only interruptable during
+  Barrage"), derived (Explosion 76342). Status: designed.
+- **Icebox Mk. 2: interrupt armor 2 throughout, a Frost Machine at the pull (a second below 50%), Melee Mech probes
+  (two per wave) that detonate after 25 s; the machine re-aims every 14 s instead of spinning.** Basis: derived (spells,
+  creatures), reference (the objective texts and challenges 4518, 4934), guess (everything else; [WG] has no text for him).
+  Status: guess.
+- **Super-Invulnotron: shielded from the first wave; each wave brings an Energized Generator and three Botherbots; destroying the
+  generator shatters the shield (the Moment of Opportunity 77002 for 10 s); the next wave 14 s later.** Basis: derived (the
+  spells 77001, 77002, 77139, 78985, the "3 Bots" waves), guess (how they fit together: no source describes the fight). Where:
+  `Scripts.ProtogamesAcademy.SuperInvulnotron`, `.Generator`. Status: guess.
+- **Wrathbone: transitions at 66% (Elemental Swarm, 33 s) and 33% (Meteor Storm, 30 s; veteran Elemental Storm), untouchable
+  while they last, he runs to where he spawned; the swarm (6 Flamelings, veteran 10) ends with the last Flameling and the
+  survivors detonate; the last phase at 12% is Inevitable Destruction (an 18 s cast, a bomb on every player, Growing Weary
+  after).** Basis: derived (the spells and creatures), reference ([P0929]: the leap to the middle after each transition),
+  guess (thresholds, counts, bombs). Where: `Scripts.ProtogamesAcademy.Wrathbone`, `.Flameling`. Status: guess.
+- **Ground and Pound: interrupt armor 2 (veteran 5) only during the channel (30 s, veteran 15 s).** Basis: derived (Spell4
+  81837 "Ground and Pound IA"). Status: designed.
+- **Magma Shards: eight units at 4 m/s outward for 6 s, a 2 m circle every 1.5 s (the retail units moved along eight angles
+  for 10 s).** Basis: derived (77004-77031), guess (speed, length). Where: `Scripts.ProtogamesAcademy.Shrapnel`. Status: guess.
+- **The gauntlet: seven bosses one at a time; 20 s after a boss falls the group is put at the next assessment's gather volume
+  (Gromka's room, the first room again for Iruki, the Seminar, the Review Zone) and the boss appears 6 s later; bosses 5 and
+  6 follow 20 s after the one before without a transfer.** Basis: derived (the gather volumes WL48843, 48842, 48846, 48850 of
+  objectives 4493, 4492, 4491, 4345), guess (the teleporters of objectives 4500 / 4501 are not captured, the times are ours).
+  Where: `Scripts.ProtogamesAcademy`, `routes.transfers`. Status: designed.
+- **Medals by points: bronze 4000 (every boss), silver 6500 (+ the 23-minute bonus 4960), gold 10000 (+ Immortal, no deaths).**
+  Basis: derived points (bosses 500 + 500 + 750 + 500 + 500 + 750 + 500, Immortal 3500, timer bonus 2500, the veteran-only
+  challenges 500 each); the thresholds are guess (the launch rule of Skullcano). Where: `public_event_dungeons.json`. Status:
+  designed (to tune with the medal window).
+- **The seven veteran-only challenges (4930-4936) are failed at the start on normal; on veteran the four whose mechanics are not
+  built (4930-4933) are, so that no points are given for them.** Basis: designed (the event holds a challenge unless a script
+  fails it). Status: designed.
+- **Challenge failures: a death (4436, 5156); a completed Shield and Destroy (4437); a player hit by Flamethrower or Flame Wave
+  (4438), Meteor Fire (4439), Magma Rock or Magma Shard (4487), a Bomb-O-Tron explosion (4517), the Frost Machine (4518), a
+  Botherbot (4519); more than six Melee Mechs at once (4934).** Basis: derived (the challenge texts name the spells); 4437 stands
+  for "incapacitated longer than 5 s" because the tether and the disarm are timed by the script. Status: designed.
+
 ## Battlegrounds (Walatiki Temple, Halls of the Bloodsworn)
 
 Rated and unrated battlegrounds in the group finder (`Matching.Pvp`,

@@ -12,6 +12,8 @@ Research doc, 2026-10-10. Labels: **derived** (client tables, with table and row
 | [JH] | https://web.archive.org/web/20150417173034/http://www.jabbithole.com/public-events/protogames-academy-667 | Objectives and zones per boss |
 | [WG] | https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/ | Partial player guide, unfinished after boss 4 |
 | [ACH] | https://wildstaronline-archive.fandom.com/wiki/Category:Protogames_achievements | Challenge achievements |
+| [JHN] | https://web.archive.org/web/20150417id_/http://www.jabbithole.com/npcs/ (invulnotron-471, gromka-the-flamewitch-471, iruki-boldbeard-471, seek-n-slaughter-472, borerbot-472, super-invulnotron-472, wrathbone-473), snapshots 2015-04-17, Drop 4/5 | Level, rank and health of every boss, ability names, drop lists (shares of recorded drops, not rates) |
+| [P0303] [P0929] [P0330] | https://wildstar.fandom.com/wiki/Patch_03/03/2015, Patch_09/29/2015, Patch_03/30/2016 (Wayback copies) | Gromka's totems stop rotating in the last phase and her waves come less often; Wrathbone jumps to the middle after each transition; Invulnotron needs 4 interrupts and gives more than one chance |
 
 Videos: SywoGG https://www.youtube.com/watch?v=hhahp97rHvw; veteran
 https://www.youtube.com/watch?v=cqLKfiXN2IM; casual guide
@@ -486,11 +488,52 @@ bonus 2500 (23 minutes) (derived). Achievements: Can't Hold Us Back, Dodge This,
 Stay Off Target, Defuse the Situation, Just Right, Fleet Footed, Shard Shirker,
 Immortal (reference, [ACH]); category 317 (derived).
 
+## Build status (2026-10-12): Level 2
+
+Built from this doc (`docs/research/2026-10-12-protogames-academy.md`): `Scripts.ProtogamesAcademy` (map 3173) and the
+encounter modules `ProtogamesAcademy.Invulnotron / Gromka / Iruki / SeekNSlaughter / SuperInvulnotron / Wrathbone` with the
+`script` blocks in `protogames-academy.json` (written by `tools/research/protogames_academy.py`); public event 667
+in `public_event_dungeons.json`; tests `script/protogames_academy_test.exs` (zone tests with the client oracle on every packet)
+and `e2e/protogames_session_test.exs`.
+
+| Encounter | Level | Built | Not built (issues) |
+|---|---|---|---|
+| Invulnotron | 2 | the Shield and Destroy cycle per quarter of health (4 interrupts, 3 points of armor), knockdown / tether / disarm / basic variants, Moment of Opportunity, failure hurts 60% then kills, veteran Disintegrate and Unstable Energy | the client's tether and weapon actions; veteran Security Grid, Build Up, Discharge, Corroded Armor (#224, #225) |
+| Gromka | 2 | three stages (totems; waves from the other end; both), the dash between the Teleport anchors, Flame Waves, Shield and Destroy 35 s | rotating cones (aimed bursts instead); veteran Hellfire, Inferno (#224) |
+| Iruki | 2 | Shield and Destroy 15 s (armor 2) per phase, Annihilate with the four donut casts and the safe bubble, Meteor Fire on every player | veteran Annihilate details, Anti-Matter Mines, Force Field (#224) |
+| Seek-N-Slaughter | 2 | Barrage with its armor, the Homing Missile circle, Bomb-O-Tron (explodes in 20 s) | veteran Short Fuse channel (#224) |
+| Icebox Mk. 2 | 2 (guess) | Frost Machine with Frost Blast, Melee Mech probes that detonate, Blast, veteran Ice Spikes | the machine's spin; the whole fight is guessed (#226) |
+| Super-Invulnotron | 2 (guess) | Super ProtoShield, generator waves with three Botherbots, the shatter and the Moment of Opportunity, Smash and Pound, Blast, veteran Kinetic Lance | no source covers it (#226) |
+| Wrathbone | 2 | Ground and Pound with its armor, Magma Rock and eight Magma Shards, Elemental Swarm and Meteor Storm transitions with the leap, Flamelings, Inevitable Destruction | veteran Elemental Storm's rocks (#224) |
+| Trash | n/a | none: the Academy is a boss gauntlet | |
+| Entry, exit, gauntlet | 2 | portal 67845 in, exits at the start and the last room, one boss at a time, the group put at each gather volume | the teleporter creatures and gather objectives (#225) |
+| Medals, challenges | 2 | bronze / silver / gold by points, timer bonus (23 min), Immortal, nine challenges tracked, 4934-4936 on veteran | 4930-4933 (#224) |
+
+**Chosen values** (labels as in the rest of this doc; all in `docs/design/designed-values.md`):
+
+| Value | Chosen | Label |
+|---|---|---|
+| Boss health (normal) | 49,350 / 65,690 / 65,690 / 105,000 / 105,000 / 110,000 / 130,690 | reference (archived Jabbithole creature pages, level 10) |
+| Veteran health | 8 times normal | guess |
+| Boss damage scale (normal) | 0.08 | designed (GitHub #169) |
+| Interrupt armor of the cycles | 3 / 3 / 2 (Shielded 76103 / 76202 / 76301) | derived; 4 interrupts for Invulnotron: reference ([P0330]) |
+| Failed cycle | 60% (Invulnotron) or 70% of health, then death | guess |
+| Phase thresholds | Invulnotron 100/75/50/25, Gromka 100/66/33, Iruki 100/75/50/25, Wrathbone 66/33/12 | guess |
+| Annihilate | anchor 38 m away, bubble 10 m, casts 19/16/13/10 s, everything outside dies | derived (spells) / reference ([WG]) / guess (distance) |
+| Gauntlet timing | 20 s after a kill the group moves, the boss appears 6 s later | guess |
+| Medal thresholds | bronze 4000, silver 6500, gold 10000 points | guess |
+
+**Timings**: no guide gives ability cooldowns; the walkthrough's "minimum time 20 minutes" and the portal's expected
+completion of 30 minutes (derived) are the only references. The timer bonus is 23 minutes (derived).
+
 ## Open questions
 
-1. Boss positions inside the shared Seminar arena; whether bosses 4-6 spawn in
-   sequence at WL50174 (guessed).
-2. Rotations for bosses 4-7 ([WG] is unfinished).
+1. Boss positions inside the shared Seminar arena. Bosses 4-6 spawn one at a time at WL50174 (guessed, built).
+2. Rotations for bosses 5-7 ([WG] is unfinished after boss 4; Jabbithole gives only ability names). The Icebox Mk. 2 and
+   Super-Invulnotron fights are guesses built from spell names (#226).
+3. How the groups moved between assessments (the teleporter creatures of objectives 4500 / 4501) and the gather objectives
+   (#225).
+4. The veteran mechanics behind challenges 4930-4933 (#224).
 
 ## Appendix: other derived abilities
 

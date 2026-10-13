@@ -193,6 +193,22 @@ Fidelity level 2. **Not simulated yet.**
 
 Issues: [#201](https://github.com/jrimmer/bezgelor/issues/201) (client test); #199 Level 3, #195 Shallaos, #198 unmodelled spells, #194 Rayna challenge.
 
+### Protogames Academy (dungeon, level 10)
+
+Fidelity level 2. **Not simulated yet.**
+
+| Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
+|---|---:|---:|---:|---|---|---|---|
+| Invulnotron | 2 | 49,350 | 0.08 | not simulated yet |  | none recorded | #223, #227, #224, #225, #226 |
+| Gromka the Flamewitch | 2 | 65,690 | 0.08 | not simulated yet |  | none recorded | #223, #227, #224, #225, #226 |
+| Iruki Boldbeard | 2 | 65,690 | 0.08 | not simulated yet |  | none recorded | #223, #227, #224, #225, #226 |
+| Seek-N-Slaughter | 2 | 105,000 | 0.08 | not simulated yet |  | none recorded | #223, #227, #224, #225, #226 |
+| Icebox Mk. 2 | 2 | 105,000 | 0.08 | not simulated yet |  | none recorded | #223, #227, #224, #225, #226 |
+| Super-Invulnotron | 2 | 110,000 | 0.08 | not simulated yet |  | none recorded | #223, #227, #224, #225, #226 |
+| Wrathbone | 2 | 130,690 | 0.08 | not simulated yet |  | none recorded | #223, #227, #224, #225, #226 |
+
+Issues: [#223](https://github.com/jrimmer/bezgelor/issues/223) (client test); #227 Level 3, #224 veteran, #225 interactions, #226 unguided fights.
+
 ## Expeditions
 
 ### Evil from the Ether (expedition, level 20 to 26)
@@ -250,7 +266,6 @@ These have client data and a research doc (labelled reference, derived or guess)
 | The Hycrest Insurrection | adventure | 4 |
 | Initialization Core Y-83 | raid | 1 |
 | The Malgrave Trail | adventure | 3 |
-| Protogames Academy | dungeon | 7 |
 | Redmoon Terror | raid | 7 |
 | The Siege of Tempest Refuge | adventure | 2 |
 | Ultimate Protogames | dungeon | 10 |
