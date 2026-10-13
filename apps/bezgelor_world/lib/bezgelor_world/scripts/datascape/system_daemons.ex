@@ -85,6 +85,8 @@ defmodule BezgelorWorld.Scripts.Datascape.SystemDaemons do
   @ic_health 400_000
   @ic_rise 3
   @surge_rise 10
+  # The cast is 3.0 s; the window is a safety net for a cast that never started (see :surge_over).
+  @surge_window_ms 5_000
   @sync_every 2_000
   @sync_distance 65.0
   @sync_pct 0.03
@@ -210,26 +212,18 @@ defmodule BezgelorWorld.Scripts.Datascape.SystemDaemons do
         {[
            {:set_interrupt_armor, :self, 0},
            {:cast, :self, @surge, :self},
-           {:timer, :surge_over, 3_400},
+           {:timer, :surge_over, @surge_window_ms},
            {:timer, :surge, @surge_every}
          ], %{s | surge: true}}
     end
   end
 
-  # The cast bar ran out without an interrupt: Power Surge completed and the Firewall rises.
-  # (Not on the spell's first hit: 43011 is a Multiphase spell, seven phases 0.5 s apart, and
-  # its first phase executes the moment the cast starts, so the hit hook fires before any
-  # interrupt could land.)
+  # Safety net only: the cast completed or was interrupted long before this (`on_cast_completed`,
+  # `on_interrupted` clear `surge`). It still runs when the cast never started (the Daemon was
+  # busy or crowd controlled), so the interrupt window does not stay open until the next surge.
   def on_timer(:surge_over, _data, ctx) do
     s = state(ctx)
-
-    if s.surge do
-      mechanic(ctx, "power_surge", "completed")
-      {acts, s} = bump_firewall_state(%{ctx | state: %{s | surge: false}}, @surge_rise, "Power Surge completed")
-      {[{:set_interrupt_armor, :self, -1} | acts], s}
-    else
-      :ok
-    end
+    if s.surge, do: {[{:set_interrupt_armor, :self, -1}], %{s | surge: false}}, else: :ok
   end
 
   def on_timer(:disconnect, _data, ctx) do
@@ -451,6 +445,24 @@ defmodule BezgelorWorld.Scripts.Datascape.SystemDaemons do
       :ok
     end
   end
+
+  # Power Surge completed (its cast ran to its end, last phase included): the Firewall rises. Not on
+  # `on_spell_hit`: 43011 is a Multiphase spell (seven phases 0.5 s apart, the first at 0 ms), so
+  # its first hit comes the moment the cast starts, long before the interrupt window has closed.
+  @impl true
+  def on_cast_completed(@surge, _hit, ctx) do
+    s = state(ctx)
+
+    if s.surge do
+      mechanic(ctx, "power_surge", "completed")
+      {acts, s} = bump_firewall_state(%{ctx | state: %{s | surge: false}}, @surge_rise, "Power Surge completed")
+      {[{:set_interrupt_armor, :self, -1} | acts], s}
+    else
+      :ok
+    end
+  end
+
+  def on_cast_completed(_spell, _hit, _ctx), do: :ok
 
   @impl true
   def on_evade(ctx) do

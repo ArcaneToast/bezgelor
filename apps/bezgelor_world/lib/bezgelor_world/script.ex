@@ -72,8 +72,14 @@ defmodule BezgelorWorld.Script do
   starts), `on_reset(ctx)` (back home at full health), `on_death(killer_guid, ctx)`,
   `on_enter_range(player, ctx)` / `on_exit_range(player, ctx)` (with `range:`),
   `on_spell_hit(spell4_id, hit_guids, ctx)` (one of its spells executed, with
-  the units it hit), `on_interrupted(spell4_ids, ctx)` (its cast was
-  interrupted through its interrupt armor).
+  the units it hit: every execution, so every pulse of a channel and every phase of
+  a Multiphase spell, the first of which runs the moment the cast starts),
+  `on_cast_completed(spell4_id, hit_guids, ctx)` (its cast ran to its end and nothing
+  interrupted it: the single execution of a normal cast, the last pulse of a channel,
+  the last phase of a Multiphase spell; `hit_guids` are the units that last execution
+  hit), `on_interrupted(spell4_ids, ctx)` (its cast was interrupted through its
+  interrupt armor). A mechanic that is "the cast bar ran out" (Power Surge, Rupture)
+  belongs on `on_cast_completed` / `on_interrupted`, not on `on_spell_hit`.
 
   Player (NF IPlayerScript): `on_login(player, ctx)`, `on_logout(player, ctx)`,
   `on_enter_zone(player, world_zone_id, ctx)`, `on_death(player, killer_guid, ctx)`.
@@ -132,6 +138,7 @@ defmodule BezgelorWorld.Script do
   @callback on_enter_range(entity(), Context.t()) :: result()
   @callback on_exit_range(entity(), Context.t()) :: result()
   @callback on_spell_hit(non_neg_integer(), [non_neg_integer()], Context.t()) :: result()
+  @callback on_cast_completed(non_neg_integer(), [non_neg_integer()], Context.t()) :: result()
   @callback on_interrupted([non_neg_integer()], Context.t()) :: result()
   @callback on_creature_spell(entity(), non_neg_integer(), [non_neg_integer()], Context.t()) :: result()
 
@@ -193,6 +200,7 @@ defmodule BezgelorWorld.Script do
                       on_enter_range: 2,
                       on_exit_range: 2,
                       on_spell_hit: 3,
+                      on_cast_completed: 3,
                       on_interrupted: 2,
                       on_creature_spell: 4,
                       on_login: 2,

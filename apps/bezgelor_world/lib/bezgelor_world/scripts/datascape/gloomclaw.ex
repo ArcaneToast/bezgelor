@@ -209,9 +209,9 @@ defmodule BezgelorWorld.Scripts.Datascape.Gloomclaw do
 
   # -- Rupture ----------------------------------------------------------------------------------
 
-  # Rupture completed (an interrupt would have stopped the cast).
+  # Rupture completed (its cast bar ran out; an interrupt would have stopped the cast: `on_interrupted`).
   @impl true
-  def on_spell_hit(@rupture, _hit, ctx) do
+  def on_cast_completed(@rupture, _hit, ctx) do
     s = state(ctx)
     clock = min(s.corruption + @rupture_clock, 99.0)
     Logger.info("[Script] Gloomclaw: Rupture completed, a section is recorrupted", zone_id: ctx.world_id)
@@ -222,7 +222,7 @@ defmodule BezgelorWorld.Scripts.Datascape.Gloomclaw do
     {raid ++ [{:signal, :map, :challenge_failed, %{objective: 2505, why: "Rupture recorrupted a section"}}], %{s | corruption: clock, ruptures: s.ruptures + 1}}
   end
 
-  def on_spell_hit(_spell, _hit, _ctx), do: :ok
+  def on_cast_completed(_spell, _hit, _ctx), do: :ok
 
   @impl true
   def on_interrupted(spell4_ids, ctx) do

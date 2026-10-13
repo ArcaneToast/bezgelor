@@ -9,6 +9,8 @@ defmodule BezgelorWorld.Script.DatascapeTest do
   """
   use BezgelorWorld.ScriptCase, async: false
 
+  import BezgelorWorld.CombatCase, only: [cast: 4]
+
   alias BezgelorData.Instances
   alias BezgelorWorld.PublicEvent.Definitions
   alias BezgelorWorld.Script.{Encounter, Registry}
@@ -26,6 +28,7 @@ defmodule BezgelorWorld.Script.DatascapeTest do
 
   @world 1333
   @sturdy 100_000_000
+  @kick 38_017
 
   @null 30_495
   @binary 30_496
@@ -249,6 +252,19 @@ defmodule BezgelorWorld.Script.DatascapeTest do
     s
   end
 
+  defp surge_zone do
+    zone = raid_zone()
+    {ax, ay, az} = @null_at
+    tank = join(zone, {ax, ay, az + 6.0})
+    null = unit(zone, @null, @null_at)
+    binary = unit(zone, @binary, @binary_at)
+    # (The rotation's own surges, Disconnects and the rest stay out of the way: this casts the surge by hand.)
+    hold_daemons(zone, [null, binary])
+    {:ok, :damaged, _} = damage(zone, null, tank, 10)
+    assert eventually(fn -> sstate(zone, SystemDaemons, null).phase == 1 end, 2_000)
+    {zone, tank, null}
+  end
+
   defp fire(zone, module, owner, hook, args), do: Instance.scripts(zone, {:trigger, script_id(zone, module, owner), hook, args})
 
   defp map_state(zone), do: sstate(zone, Raid, nil)
@@ -342,12 +358,11 @@ defmodule BezgelorWorld.Script.DatascapeTest do
       fire(zone, SystemDaemons, null, :on_timer, [:surge, nil])
       assert 43_011 in casts(zone)
       assert sstate(zone, SystemDaemons, null).surge
-      # Not completed by the cast's first phase (Power Surge is a Multiphase spell): only the cast bar running out completes it.
+      # Not completed by the cast's first phase (Power Surge is a Multiphase spell): only the end of the cast completes it.
       Process.sleep(200)
       assert sstate(zone, SystemDaemons, null).surge
       assert sstate(zone, SystemDaemons, null).firewall == 0
-      fire(zone, SystemDaemons, null, :on_timer, [:surge_over, nil])
-      refute sstate(zone, SystemDaemons, null).surge
+      fire(zone, SystemDaemons, null, :on_cast_completed, [43_011, []])
       assert sstate(zone, SystemDaemons, null).firewall == 10
       assert eventually(fn -> status_of(zone, 2503) == :failed end, 2_000), "Avatus's Wi-Fi Password is 1234 is lost"
 
@@ -380,6 +395,51 @@ defmodule BezgelorWorld.Script.DatascapeTest do
 
       fire(zone, SystemDaemons, null, :on_timer, [:wipe, nil])
       assert_action(zone, {:threat_reset, :self})
+      drain_packets()
+    end
+
+    # Power Surge (43011) is a Multiphase spell: seven phases 0.5 s apart, the first at 0 ms. Its first
+    # hit comes the moment the cast starts, so "completed" is the end of the cast, not that hit (#287).
+    test "Power Surge completes only when its cast ends, not at its first phase" do
+      {zone, tank, null} = surge_zone()
+
+      fire(zone, SystemDaemons, null, :on_timer, [:surge, nil])
+      assert eventually(fn -> Instance.get_creature(zone, null).interrupt_armor == 0 end, 1_000), "the window is open"
+
+      # More than two phases in, with the bar still running.
+      Process.sleep(1_200)
+      assert sstate(zone, SystemDaemons, null).surge, "still casting"
+      assert sstate(zone, SystemDaemons, null).firewall == 0
+      assert Instance.get_creature(zone, null).interrupt_armor == 0
+
+      # The last phase runs at 3.0 s: completed.
+      assert eventually(fn -> sstate(zone, SystemDaemons, null).firewall == 10 end, 4_000)
+      refute sstate(zone, SystemDaemons, null).surge
+      assert eventually(fn -> Instance.get_creature(zone, null).interrupt_armor == -1 end, 1_000)
+      assert eventually(fn -> status_of(zone, 2503) == :failed end, 2_000), "Avatus's Wi-Fi Password is 1234 is lost"
+      refute Enum.any?(actions(zone), &match?({_, {:apply_aura, ^tank, 43_012}}, &1)), "no Overload"
+    end
+
+    test "a Kick during the cast window interrupts Power Surge: Overload for the top threat, and the Firewall does not rise" do
+      {zone, tank, null} = surge_zone()
+
+      fire(zone, SystemDaemons, null, :on_timer, [:surge, nil])
+      assert eventually(fn -> Instance.get_creature(zone, null).interrupt_armor == 0 end, 1_000)
+      {bx, by, bz} = Instance.get_creature(zone, null).entity.position
+      # The tank two metres from it, facing it (yaw 0 looks along `ahead/3`).
+      {dx, _, dz} = BezgelorWorld.CombatCase.ahead({0.0, 0.0, 0.0}, 0.0, 2.0)
+      Instance.player_moved(zone, tank, {bx - dx, by, bz - dz}, {0.0, 0.0, 0.0})
+      Process.sleep(1_000)
+      assert sstate(zone, SystemDaemons, null).surge, "the first phase did not complete it"
+
+      cast(zone, tank, @kick, null)
+      assert_action(zone, {:apply_aura, ^tank, 43_012})
+      refute sstate(zone, SystemDaemons, null).surge
+
+      # Past the end of the 3.0 s bar: nothing completes.
+      Process.sleep(3_000)
+      assert sstate(zone, SystemDaemons, null).firewall == 0
+      assert status_of(zone, 2503) != :failed
       drain_packets()
     end
 
@@ -472,7 +532,7 @@ defmodule BezgelorWorld.Script.DatascapeTest do
 
       for _ <- 1..10 do
         fire(zone, SystemDaemons, null, :on_timer, [:surge, nil])
-        fire(zone, SystemDaemons, null, :on_timer, [:surge_over, nil])
+        fire(zone, SystemDaemons, null, :on_cast_completed, [43_011, []])
       end
 
       assert sstate(zone, SystemDaemons, null).firewall == 100
@@ -720,13 +780,48 @@ defmodule BezgelorWorld.Script.DatascapeTest do
 
       hp = fn -> Instance.get_entity(zone, tank) |> elem(1) |> Map.get(:health) end
       before = hp.()
-      fire(zone, Gloomclaw, boss, :on_spell_hit, [44_171, []])
+      fire(zone, Gloomclaw, boss, :on_cast_completed, [44_171, []])
       assert hp.() < before, "Rupture hurt the raid"
       assert eventually(fn -> status_of(zone, 2505) == :failed end, 2_000), "Defy Corruption is lost"
       assert sstate(zone, Gloomclaw, boss).corruption > 20.0
       fire(zone, Gloomclaw, boss, :on_interrupted, [[44_171]])
       assert_action(zone, {:set_interrupt_armor, :self, 8})
       drain_packets()
+    end
+
+    # Rupture (44171) is a normal 4 s cast; the hook for "the bar ran out" is on_cast_completed.
+    test "Rupture hurts the raid only when its 4 s cast ends; a Kick through the (emptied) armor stops it" do
+      for interrupt? <- [false, true] do
+        zone = raid_zone()
+        {ax, ay, az} = @gloomclaw_at
+        tank = join(zone, {ax + 4.0, ay, az})
+        boss = unit(zone, @gloomclaw, @gloomclaw_at)
+        {:ok, :damaged, _} = damage(zone, boss, tank, 10)
+        assert eventually(fn -> sstate(zone, Gloomclaw, boss).phase == "p1" end, 2_000)
+
+        fire(zone, Gloomclaw, boss, :on_timer, [{:ability, 0}, nil])
+        assert 44_171 in casts(zone)
+        Process.sleep(1_500)
+        assert sstate(zone, Gloomclaw, boss).ruptures == 0, "the bar is still running"
+
+        if interrupt? do
+          :ok = Instance.update_creature(zone, boss, &Map.put(&1, :interrupt_armor, 0))
+          {bx, by, bz} = Instance.get_creature(zone, boss).entity.position
+          {dx, _, dz} = BezgelorWorld.CombatCase.ahead({0.0, 0.0, 0.0}, 0.0, 2.0)
+          Instance.player_moved(zone, tank, {bx - dx, by, bz - dz}, {0.0, 0.0, 0.0})
+          Process.sleep(200)
+          cast(zone, tank, @kick, boss)
+          assert_action(zone, {:set_interrupt_armor, :self, 8})
+          Process.sleep(3_000)
+          assert sstate(zone, Gloomclaw, boss).ruptures == 0
+          assert status_of(zone, 2505) != :failed
+        else
+          assert eventually(fn -> sstate(zone, Gloomclaw, boss).ruptures == 1 end, 4_000)
+          assert eventually(fn -> status_of(zone, 2505) == :failed end, 2_000)
+        end
+
+        drain_packets()
+      end
     end
 
     test "the corruption clock at 100 % ends the raid" do

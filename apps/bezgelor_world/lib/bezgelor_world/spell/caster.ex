@@ -19,6 +19,11 @@ defmodule BezgelorWorld.Spell.Caster do
       property modifier, fluff) lands on a unit for `aura.duration` ms
     * `{:spell_success, spell4_id, target_guids}` - the spell executed, hitting
       those units (besides the caster): quest SpellSuccess objectives
+    * `{:spell_completed, spell4_id, target_guids}` - a creature's cast ran to its end
+      (its last execution just ran: a single cast, the last channel pulse, the last
+      multiphase phase) and was not interrupted; `target_guids` are the units that last
+      execution hit. Sent after the `:spell_success` of that execution, only for
+      creature casters (encounter scripts: `on_cast_completed`)
     * `{:quest_advance, target_guid, objective_id, amount}` - a QuestAdvanceObjective
       effect (0x2A) hit a unit: that player's QuestObjective advances
     * `{:summon_mount, player_guid, effect}` - a SummonMount effect: the zone
@@ -223,6 +228,7 @@ defmodule BezgelorWorld.Spell.Caster do
           | {:schedule_queued, non_neg_integer(), channel()}
           | {:schedule_threshold, non_neg_integer(), non_neg_integer()}
           | {:spell_success, non_neg_integer(), [non_neg_integer()]}
+          | {:spell_completed, non_neg_integer(), [non_neg_integer()]}
           | {:quest_advance, non_neg_integer(), non_neg_integer(), pos_integer()}
           | {:title_grant, non_neg_integer(), non_neg_integer()}
           | {:appearance_effect, non_neg_integer(), atom(), non_neg_integer()}
@@ -834,9 +840,16 @@ defmodule BezgelorWorld.Spell.Caster do
            modify_actions ++
            effect_actions ++
            [{:to_all, :server_spell_go, go}, {:spell_success, spell4.id, hit}] ++
-           teleports ++ proxy_actions ++ next}
+           completed_action(last?, unit, spell4, hit) ++ teleports ++ proxy_actions ++ next}
     end
   end
+
+  # A creature's cast ran to its end: its last execution (the one cast time, the last
+  # channel pulse or the last multiphase phase) has run and nothing is pending. Scripts
+  # hear it as `on_cast_completed`; a cast that was interrupted, cancelled or dropped
+  # (the caster died or evaded) never gets here. Players' casts have no such listener.
+  defp completed_action(true, %{type: :creature}, spell4, hit), do: [{:spell_completed, spell4.id, hit}]
+  defp completed_action(_last?, _unit, _spell4, _hit), do: []
 
   # What an execution costs: a single execution pays the spell's innate costs;
   # each channel pulse pays them again ("per tick", the client's channel cost
