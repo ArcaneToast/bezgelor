@@ -35,7 +35,7 @@ generator is `tools/research/hycrest_insurrection.py` (it patches `hycrest-insur
 * Archived Jabbithole creature pages (Drop 4 and 5, 2015-2017, before the final game; fetched once each, one request every few seconds, nothing
   stored): level 15, rank, health and ability list of Arsenax, Rhadman, Feraakh, Groo, Twilo Pim, the Field Intelligence Agent, the Suppressionbot Mk. II
   and of the trash (Ambusher, Guardbot, Scientist, Shocktrooper, Soldier, ICI Assassin and Agent Corkus, Intelligence Recovery Agent, Rapid Response
-  Commando, Responsebot, Vanguard, Watchman), and each page's map point. Three of them are in the fact store; the rest are read from the cache by the generator's author.
+  Commando, Responsebot, Vanguard, Watchman), and each page's map point. Eight bosses and minibosses are in the fact store (`python3 -I tools/ground_truth/query.py creature 17928`); the trash pages were fetched the same way into the cache outside the repository and their figures are cited by URL in the data.
 * Not found: a Dulfy guide for the adventure (Dulfy's coverage predates it), a video-based timing.
 
 ## What the tables gave, and what they did not
@@ -65,6 +65,8 @@ Telemetry and game events: `encounter.phase`, `encounter.defeated`, `encounter.r
 `regroup`), `expedition.phase` (the stage number), `instance.completed`.
 
 ## Tests
+
+40 zone and data tests (client oracle on every packet) and one headless end-to-end test; the full world suite was run once at the end.
 
 * `apps/bezgelor_world/test/bezgelor_world/script/hycrest_insurrection_test.exs`: the data (labels, spells, creatures, anchors, every stage trigger against the
   events' objectives and the client's TargetGroups, health against the archived figures), the branches (the vote options in the client's order, the four documented
