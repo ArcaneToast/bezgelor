@@ -59,6 +59,35 @@ Spell4 rows whose internal description names this boss. Telegraph params follow 
 - Spawn the boss at the boss location above and the Data Cache at its location. Open tagging and reward bags for all participants (https://wildstar.fandom.com/wiki/Patch_10/21/2015).
 - Ability cadences aren't published. Start with the cast times above and **guess** cooldowns of 15-30s for single-target abilities and 45-60s for raid-wide ones.
 
+## Level 2 (2026-10-13)
+
+`BezgelorWorld.Scripts.KingPlush` (an encounter module, `script.module` in `world-bosses.json`) on the generic encounter runner, the
+`WorldBoss` map script for the lifecycle and `Scripts.BossKit`. Full account, sources and the client test checklist: `docs/research/2026-10-13-world-bosses-level-2c.md`. Era: the target is the final live game (the Reloaded build of 2015-09-29 and later); older facts are marked with their era.
+
+**Still a fight in the final game?** Yes: ten `[WB] Galeras - King Plush` Spell4 rows, Creature2 71731 (Raid Prime, level 50), PublicEvent
+847 and the yells of Creature2ActionText 1135 ("No plushies? You die!", "Plush crush!", "Time for cuddles?"). Unlike Doomthorn, whom he
+replaced, nothing is retired. A data test holds the kit to it.
+
+**Level 1.** He spawns at his anchor (WorldLocation2 50698) when public event 847 starts (summon, natural respawn 24 to 48 hours); the
+countdown is objective 5029, the kill objective 4991. Level 50, health 16,781,287 (formula). His world, Eastern (51), holds four world
+bosses; a signal that names none goes to Kraggar.
+
+Reference: "a swank dust devil in Galeras potentially leading to a showdown with a deadly plushie-obsessed Murgh" (Reloaded patch notes,
+2015-09-29); "Jump before his air attack lands" (Gaiscioch thread). Nothing else about the fight survives (no archived Jabbithole page, the
+fact store has nothing for creature 71731).
+
+| Mechanic | Spell4 | How | Label |
+|---|---|---|---|
+| Whirlwind Uppercut | 82467 | 0.7 s cast, a 7 m circle round the target: damage, a knock up, a threat change (the tank buster); the pipeline's | derived |
+| Foul Weather | 82462 -> 82461 -> 82456 | Lightning Base ticks every 5 s; a Target Selector proxies the GTAE: a 7 m circle under a player, 2.5 s of warning, magic damage and a push; three strikes five seconds apart from a hazard unit | derived tick; the count is a guess |
+| Windbreak | 82568 -> 82453 -> 82488 -> 82475 -> 82485 | a 16 s cast; the Blocking row blows a 60 m, 300 degree cone for 15 s (damage every 0.5 s; the 60 degrees behind him are out of it); 15 s after the start Moment of Opportunity makes him Vulnerable (50% more damage taken) for 7 s and he breaks wind behind him (A Foul Wind Blows: a 50 m, 75 degree cone, a damage-over-time and a disorient). The tables delay the Proxy to the Moment of Opportunity by 15 s; the pipeline honours that delay for creatures that opt in (`delay_proxies`), he does | derived |
+| King Crusher | 82499 | Ground Slam, a 14 s cast; when the bar runs out the slam hits everyone its spell did not (5.0 x assault power, physical). Read as the "air attack" the players jump (#274) | reference reading; the coefficient is a guess |
+| Cadences | | Whirlwind Uppercut 20 s, Foul Weather 40 s, Windbreak 75 s, King Crusher 90 s | guess |
+| Damage scale 0.4, leash 100 | | Kraggar's, not simulated (#278) | guess |
+
+Leftovers: #299 (and #303 for the delayed Proxy opt-in). Not built: the jump over King Crusher and the pushes (#274), the Dust Devil transport (Spell4 82762-82764 and
+Prevailing Winds 82770 exist; no creature or spawn for them), a warning before instant casts (#273), the Data Cache summon (#181).
+
 ## Open questions
 
 - Ability cooldowns and phase thresholds.

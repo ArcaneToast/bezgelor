@@ -471,7 +471,7 @@ These have client data and a research doc (labelled reference, derived or guess)
 | Redmoon Terror | raid | 7 |
 | War of the Wilds | adventure | 5 |
 
-World bosses with the same status: Zoetic, King Plush, Tower-Engineer Renhakul, Sulak the Xenophage.
+Every world boss with an encounter in the data has a script (Level 2 or 3).
 
 <!-- results:end -->
 
