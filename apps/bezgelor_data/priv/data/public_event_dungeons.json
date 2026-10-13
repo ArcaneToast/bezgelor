@@ -2,6 +2,1011 @@
   "_comment": "How each dungeon's public event runs (BezgelorWorld.PublicEvent.Definitions). The objectives, their types, counts, failure timers, WorldLocation2 anchors and medal points are the client tables (derived, PublicEvent / PublicEventObjective). Their order, which objectives are active from the start, which ones a script holds or fails, the medal thresholds and the counts given to count-less script objectives are designs, labelled per event; see docs/dungeons/<slug>.md and docs/design/designed-values.md ('Dungeons').",
   "events": [
     {
+      "id": 28,
+      "name": "Gorgefly Swarm (Malgrave Trail)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the setpiece of the trail (derived: \"<name> - Malgrave Adventure - Settler 1\" and so on) and the archived Jabbithole pages (reference). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Malgrave_Trail (reference). Places: offsets from the place where the caravan stopped on the road (guess). The order and the creatures that credit each objective are designed: see the adventure block of malgrave-trail.json and docs/research/2026-10-13-malgrave-trail.md. Exterminate the bugs swarming the kurg (objective 35: Bug Bombs, 20155); left alone they foul 15 kurg feed.",
+      "credit": {
+        "35": {
+          "kill": [
+            19296
+          ]
+        }
+      },
+      "counts": {
+        "35": 8
+      }
+    },
+    {
+      "id": 29,
+      "name": "Flux Outbreak (Malgrave Trail)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the setpiece of the trail (derived: \"<name> - Malgrave Adventure - Settler 1\" and so on) and the archived Jabbithole pages (reference). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Malgrave_Trail (reference). Places: offsets from the place where the caravan stopped on the road (guess). The order and the creatures that credit each objective are designed: see the adventure block of malgrave-trail.json and docs/research/2026-10-13-malgrave-trail.md. Cure four infected caravan members (objective 36) in 100 s or lose two.",
+      "credit": {
+        "36": {
+          "interact": [
+            19388
+          ]
+        }
+      },
+      "counts": {
+        "36": 4
+      }
+    },
+    {
+      "id": 33,
+      "name": "Rusty's Scrapyard (Malgrave Trail)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the setpiece of the trail (derived: \"<name> - Malgrave Adventure - Settler 1\" and so on) and the archived Jabbithole pages (reference). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Malgrave_Trail (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of malgrave-trail.json and docs/research/2026-10-13-malgrave-trail.md. Repair up to four Moisture Collectors (objective 40, 240 s) with scrap, then wait for them to gather water (3262, 240 s): 8 water for each one repaired.",
+      "credit": {
+        "16": {
+          "interact": [
+            33173,
+            53379
+          ]
+        },
+        "40": {
+          "activate": [
+            19717
+          ]
+        }
+      },
+      "counts": {
+        "40": 4
+      }
+    },
+    {
+      "id": 34,
+      "name": "Brokenhorn Valley (Malgrave Trail)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the setpiece of the trail (derived: \"<name> - Malgrave Adventure - Settler 1\" and so on) and the archived Jabbithole pages (reference). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Malgrave_Trail (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of malgrave-trail.json and docs/research/2026-10-13-malgrave-trail.md. Two chains in the table (the transmitter for Leraak: objectives 41 and 46; the spirits of the battlefield: 2285, 2252, 2253, 2265). Either is played; the later ids (2252-2285) are the later revision.",
+      "credit": {
+        "17": {
+          "interact": [
+            33173,
+            53379
+          ]
+        },
+        "41": {
+          "interact": [
+            53934
+          ]
+        },
+        "46": {
+          "interact": [
+            20700,
+            53251
+          ]
+        },
+        "2252": {
+          "kill": [
+            53141,
+            53142,
+            53143,
+            53144,
+            53543,
+            53212,
+            53213,
+            53214
+          ]
+        },
+        "2253": {
+          "interact": [
+            32687,
+            53250
+          ]
+        },
+        "2265": {
+          "interact": [
+            32687,
+            53250
+          ]
+        },
+        "2285": {
+          "interact": [
+            53934
+          ]
+        }
+      },
+      "counts": {
+        "17": 1,
+        "2252": 4,
+        "2253": 1,
+        "2265": 1
+      }
+    },
+    {
+      "id": 35,
+      "name": "Area 77 (Malgrave Trail)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the setpiece of the trail (derived: \"<name> - Malgrave Adventure - Settler 1\" and so on) and the archived Jabbithole pages (reference). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Malgrave_Trail (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of malgrave-trail.json and docs/research/2026-10-13-malgrave-trail.md. Question five Protostar employees (objective 4383), accuse the thief (42, 240 s), report to the Site Manager (213). Finding the thief halves the price of the Protostar ship to Seaview Plateau (votes 9 and 22).",
+      "credit": {
+        "22": {
+          "interact": [
+            33173,
+            53379
+          ]
+        },
+        "42": {
+          "interact": [
+            19650
+          ]
+        },
+        "213": {
+          "interact": [
+            19652
+          ]
+        },
+        "4383": {
+          "interact": [
+            19643,
+            19644,
+            19645,
+            19646,
+            19647,
+            19648,
+            19649
+          ]
+        }
+      },
+      "counts": {
+        "42": 1,
+        "4383": 5
+      }
+    },
+    {
+      "id": 36,
+      "name": "Winged Fury Crest (Malgrave Trail)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the setpiece of the trail (derived: \"<name> - Malgrave Adventure - Settler 1\" and so on) and the archived Jabbithole pages (reference). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Malgrave_Trail (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of malgrave-trail.json and docs/research/2026-10-13-malgrave-trail.md. Search the scrap piles for three parts of the Teleporter Controls in 240 s (objective 43). Repaired in time the teleporter is good (vote 12: up to 20 members to Seaview Plateau); too late it is rough (vote 13: 25 to Rumbling Fields, 15 to Seaview).",
+      "credit": {
+        "26": {
+          "interact": [
+            33173,
+            53379
+          ]
+        },
+        "43": {
+          "activate": [
+            21161
+          ]
+        }
+      },
+      "counts": {
+        "43": 3
+      }
+    },
+    {
+      "id": 37,
+      "name": "Rumbling Fields (Malgrave Trail)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the setpiece of the trail (derived: \"<name> - Malgrave Adventure - Settler 1\" and so on) and the archived Jabbithole pages (reference). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Malgrave_Trail (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of malgrave-trail.json and docs/research/2026-10-13-malgrave-trail.md. Protect the kurg and the caravan from the chompacabras (objective 44): ten of them. If the caravan is eaten out of 12 food and 12 kurg feed there is nobody to blame.",
+      "credit": {
+        "27": {
+          "interact": [
+            33173,
+            53379
+          ]
+        },
+        "44": {
+          "kill": [
+            32445,
+            32486,
+            33675,
+            33676,
+            33677,
+            33402,
+            33403
+          ]
+        }
+      },
+      "counts": {
+        "44": 10
+      }
+    },
+    {
+      "id": 38,
+      "name": "Sunfeather Nesting Grounds (Malgrave Trail)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the setpiece of the trail (derived: \"<name> - Malgrave Adventure - Settler 1\" and so on) and the archived Jabbithole pages (reference). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Malgrave_Trail (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of malgrave-trail.json and docs/research/2026-10-13-malgrave-trail.md. Collect food and water from the ravenok eggs and the cactosponges in 280 s (objective 45): 3 food and 3 water for each of fourteen things taken, from under the Bloodbeaks' beaks.",
+      "credit": {
+        "21": {
+          "interact": [
+            33173,
+            53379
+          ]
+        },
+        "45": {
+          "activate": [
+            20566,
+            20571,
+            20570
+          ]
+        }
+      },
+      "counts": {
+        "45": 14
+      }
+    },
+    {
+      "id": 40,
+      "name": "Clunk's Scrap-O-Teria (Malgrave Trail)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the setpiece of the trail (derived: \"<name> - Malgrave Adventure - Settler 1\" and so on) and the archived Jabbithole pages (reference). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Malgrave_Trail (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of malgrave-trail.json and docs/research/2026-10-13-malgrave-trail.md. Station Freebots, turrets and mines (objective 47, 120 s), then defend Clunk and the Freebots from the waves of Dreg (858). The Scrap-O-Teria's stock, for the last leg: 15 of each. Last stage of the Scientist trail.",
+      "credit": {
+        "29": {
+          "interact": [
+            33173,
+            53379
+          ]
+        },
+        "47": {
+          "activate": [
+            33798,
+            19863,
+            19864
+          ]
+        },
+        "858": {
+          "kill": [
+            19774,
+            19775,
+            19776,
+            19777,
+            19778
+          ]
+        }
+      },
+      "counts": {
+        "47": 8,
+        "858": 16
+      }
+    },
+    {
+      "id": 41,
+      "name": "Sunstorm Village (Malgrave Trail)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the setpiece of the trail (derived: \"<name> - Malgrave Adventure - Settler 1\" and so on) and the archived Jabbithole pages (reference). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Malgrave_Trail (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of malgrave-trail.json and docs/research/2026-10-13-malgrave-trail.md. Vote 23 asks which clan the group aids; option 0 (Sunstorm) kills the Bonebreaker warmongers (65), option 1 the Sunstorm warmongers (50). The winners give 15 of each resource. Last stage of the Explorer trail.",
+      "credit": {
+        "19": {
+          "interact": [
+            33173,
+            53379
+          ]
+        },
+        "50": {
+          "kill": [
+            33294
+          ]
+        },
+        "51": {
+          "interact": [
+            33173,
+            53379
+          ]
+        },
+        "65": {
+          "kill": [
+            33293
+          ]
+        }
+      },
+      "counts": {
+        "50": 10,
+        "65": 10
+      }
+    },
+    {
+      "id": 45,
+      "name": "The Flight to Seaview Plateau (Malgrave Trail)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the setpiece of the trail (derived: \"<name> - Malgrave Adventure - Settler 1\" and so on) and the archived Jabbithole pages (reference). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Malgrave_Trail (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of malgrave-trail.json and docs/research/2026-10-13-malgrave-trail.md. Everyone gathers at the Protostar ship (objective 57); it leaves after 30 s and whoever is not on board walks (the Reloaded fix, [RL], reference).",
+      "enter": [
+        57
+      ]
+    },
+    {
+      "id": 46,
+      "name": "The Flight to Safety (Dusthaven) (Malgrave Trail)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the setpiece of the trail (derived: \"<name> - Malgrave Adventure - Settler 1\" and so on) and the archived Jabbithole pages (reference). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Malgrave_Trail (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of malgrave-trail.json and docs/research/2026-10-13-malgrave-trail.md. Gather at the abandoned ship (objective 56). The deadline is designed (guess): the retail event had none in the table.",
+      "enter": [
+        56
+      ]
+    },
+    {
+      "id": 47,
+      "name": "The Flight to Safety (Uboshwa) (Malgrave Trail)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the setpiece of the trail (derived: \"<name> - Malgrave Adventure - Settler 1\" and so on) and the archived Jabbithole pages (reference). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Malgrave_Trail (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of malgrave-trail.json and docs/research/2026-10-13-malgrave-trail.md. Gather at the Marauder ship (objective 55); the ship takes the caravan to Fort Westwatch (Reloaded: directly, [RL], reference). The deadline is designed (guess).",
+      "enter": [
+        55
+      ]
+    },
+    {
+      "id": 48,
+      "name": "Nelly's Fill-'Em-Up (Malgrave Trail)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the setpiece of the trail (derived: \"<name> - Malgrave Adventure - Settler 1\" and so on) and the archived Jabbithole pages (reference). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Malgrave_Trail (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of malgrave-trail.json and docs/research/2026-10-13-malgrave-trail.md. Free ten hostages from the Dreg before they are executed (objective 982, 240 s). Success brings reinforcements: armed riders (the caravan loses fewer members to attacks); failure none.",
+      "credit": {
+        "30": {
+          "interact": [
+            33173,
+            53379
+          ]
+        },
+        "58": {
+          "activate": [
+            19735,
+            19736
+          ]
+        }
+      },
+      "counts": {
+        "58": 10
+      }
+    },
+    {
+      "id": 50,
+      "name": "Bonebreaker Village (Malgrave Trail)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the setpiece of the trail (derived: \"<name> - Malgrave Adventure - Settler 1\" and so on) and the archived Jabbithole pages (reference). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Malgrave_Trail (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of malgrave-trail.json and docs/research/2026-10-13-malgrave-trail.md. Talk to Ikmeer, defend the village against eighteen Dreg and defeat Ob'mar. The Draken thank the caravan with 15 food and 15 water.",
+      "credit": {
+        "18": {
+          "interact": [
+            33173,
+            53379
+          ]
+        },
+        "38": {
+          "interact": [
+            20701
+          ]
+        },
+        "39": {
+          "interact": [
+            33173,
+            53379
+          ]
+        },
+        "63": {
+          "kill": [
+            20597,
+            20598,
+            20599,
+            20600,
+            20714
+          ]
+        },
+        "824": {
+          "kill": [
+            19665
+          ]
+        }
+      },
+      "counts": {
+        "63": 18,
+        "824": 1
+      },
+      "no_complete": [
+        39
+      ]
+    },
+    {
+      "id": 51,
+      "name": "Dusthaven (Malgrave Trail)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the setpiece of the trail (derived: \"<name> - Malgrave Adventure - Settler 1\" and so on) and the archived Jabbithole pages (reference). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Malgrave_Trail (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of malgrave-trail.json and docs/research/2026-10-13-malgrave-trail.md. Eliminate groups of Blacksun Marauders (objective 64; the stills, objective 861, are optional and not built). The survivors share 10 food and 10 water. The abandoned ship to Sandyhive and Rumbling Fields is event 46.",
+      "credit": {
+        "31": {
+          "interact": [
+            33173,
+            53379
+          ]
+        },
+        "64": {
+          "kill": [
+            19500,
+            19501,
+            19502,
+            19507,
+            19508,
+            19509,
+            19510,
+            19511
+          ]
+        }
+      },
+      "counts": {
+        "64": 13
+      }
+    },
+    {
+      "id": 53,
+      "name": "The Malgrave Trail (adventure)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "medal": "points",
+      "thresholds": [
+        1000,
+        2000,
+        3000
+      ],
+      "bonus": [
+        5222,
+        5223,
+        5224
+      ],
+      "hold_unless_failed": [
+        5222,
+        5223,
+        5224
+      ],
+      "may_fail": [
+        5222,
+        5223,
+        5224
+      ],
+      "points": {
+        "5222": 1000,
+        "5223": 1000,
+        "5224": 1000
+      },
+      "provenance": "guess",
+      "basis": "The adventure's own event: \"Lead the caravan to Fort Westwatch safely\" (derived: PublicEventObjective 66, completes the event) and three unnamed initial objectives 5222-5224 (derived: flags 0x2000205, no text, no target) that we take for the bronze, silver and gold medal (guess, as the Crimelords of Whitevale's 5225-5227): bronze holds unless no caravan member is left, silver unless fewer than 20 are, gold unless any is lost (reference: https://wildstar.fandom.com/wiki/The_Malgrave_Trail: bronze 1 settler survives, silver 20, gold all 30); each is worth 1000 points against the thresholds 1000 / 2000 / 3000 (designed). The retail medal may have combined more (the time, Path bonuses); the achievements (under 80 minutes, later 55; Pathfinder; no deaths) are not driven."
+    },
+    {
+      "id": 54,
+      "name": "Uboshwa (Malgrave Trail)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the setpiece of the trail (derived: \"<name> - Malgrave Adventure - Settler 1\" and so on) and the archived Jabbithole pages (reference). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Malgrave_Trail (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of malgrave-trail.json and docs/research/2026-10-13-malgrave-trail.md. Save the Lopp village from the Blacksun Marauders (objective 67): ten of them, then Gurk and Murk. The village lets the caravan rest and resupply before the last leg; the Marauder ship to Fort Westwatch is event 47. Last stage of the Soldier trail.",
+      "credit": {
+        "34": {
+          "interact": [
+            33173,
+            53379
+          ]
+        },
+        "67": {
+          "kill": [
+            19509,
+            19510,
+            19508,
+            19511,
+            20828,
+            20814
+          ]
+        }
+      },
+      "counts": {
+        "67": 12
+      }
+    },
+    {
+      "id": 55,
+      "name": "Sandyhive (Malgrave Trail)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the setpiece of the trail (derived: \"<name> - Malgrave Adventure - Settler 1\" and so on) and the archived Jabbithole pages (reference). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Malgrave_Trail (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of malgrave-trail.json and docs/research/2026-10-13-malgrave-trail.md. Shut off the hellfire flowers (not built) and kill six Dreg torchbearers (objective 68); exterminate the angry swarm (4530). Honey: 20 food.",
+      "credit": {
+        "32": {
+          "interact": [
+            33173,
+            53379
+          ]
+        },
+        "68": {
+          "kill": [
+            19513
+          ]
+        },
+        "4530": {
+          "kill": [
+            68168
+          ]
+        }
+      },
+      "counts": {
+        "68": 6,
+        "4530": 6
+      }
+    },
+    {
+      "id": 56,
+      "name": "Exodus (Malgrave Trail)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the setpiece of the trail (derived: \"<name> - Malgrave Adventure - Settler 1\" and so on) and the archived Jabbithole pages (reference). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Malgrave_Trail (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of malgrave-trail.json and docs/research/2026-10-13-malgrave-trail.md. The intro: hear Braithwait, rally eight survivors (at the town centre, the inn and the wrecked ship, where pirates attack), load fifteen supplies onto the kurg (each is 2 food, 2 water and 2 kurg feed for the road), and talk to him by the kurg.",
+      "credit": {
+        "69": {
+          "interact": [
+            19388,
+            19389,
+            19390,
+            19391,
+            19392,
+            19393,
+            19394,
+            19395,
+            19396,
+            19397,
+            19398,
+            19399,
+            19400,
+            19401,
+            19402,
+            19403,
+            19404,
+            19405,
+            19406,
+            19407
+          ]
+        },
+        "70": {
+          "interact": [
+            33173,
+            53379
+          ]
+        },
+        "71": {
+          "interact": [
+            33173,
+            53379
+          ]
+        },
+        "73": {
+          "interact": [
+            19388,
+            19389,
+            19390,
+            19391,
+            19392,
+            19393,
+            19394,
+            19395,
+            19396,
+            19397,
+            19398,
+            19399,
+            19400,
+            19401,
+            19402,
+            19403,
+            19404,
+            19405,
+            19406,
+            19407
+          ]
+        },
+        "74": {
+          "interact": [
+            19388,
+            19389,
+            19390,
+            19391,
+            19392,
+            19393,
+            19394,
+            19395,
+            19396,
+            19397,
+            19398,
+            19399,
+            19400,
+            19401,
+            19402,
+            19403,
+            19404,
+            19405,
+            19406,
+            19407
+          ]
+        },
+        "175": {
+          "interact": [
+            33173,
+            53379
+          ]
+        },
+        "186": {
+          "activate": [
+            19918,
+            19919,
+            19920
+          ]
+        }
+      },
+      "counts": {
+        "69": 8,
+        "73": 1,
+        "74": 1,
+        "186": 15
+      },
+      "no_complete": [
+        175
+      ]
+    },
+    {
+      "id": 77,
+      "name": "Seaview Plateau (Malgrave Trail)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the setpiece of the trail (derived: \"<name> - Malgrave Adventure - Settler 1\" and so on) and the archived Jabbithole pages (reference). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Malgrave_Trail (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of malgrave-trail.json and docs/research/2026-10-13-malgrave-trail.md. A Pell summoning on the plateau brings the Elemental Horror (objective 172); it splits into minor horrors (Elemental Split).",
+      "credit": {
+        "28": {
+          "interact": [
+            33173,
+            53379
+          ]
+        },
+        "172": {
+          "kill": [
+            20584
+          ]
+        }
+      },
+      "counts": {
+        "172": 1
+      }
+    },
+    {
+      "id": 79,
+      "name": "Skywing Village (Malgrave Trail)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the setpiece of the trail (derived: \"<name> - Malgrave Adventure - Settler 1\" and so on) and the archived Jabbithole pages (reference). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Malgrave_Trail (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of malgrave-trail.json and docs/research/2026-10-13-malgrave-trail.md. Talk to the Falkrin leader (954), survive the Skywing Murgh onslaught (174: eighteen). The village is rich in supplies: 20 food and 20 kurg feed. Last stage of the Settler trail.",
+      "credit": {
+        "24": {
+          "interact": [
+            33173,
+            53379
+          ]
+        },
+        "174": {
+          "kill": [
+            19522,
+            19523,
+            19524,
+            19525,
+            19526,
+            19527,
+            19528
+          ]
+        },
+        "954": {
+          "interact": [
+            34285
+          ]
+        }
+      },
+      "counts": {
+        "174": 18
+      }
+    },
+    {
+      "id": 82,
+      "name": "Blisterbone Staging Grounds (Malgrave Trail)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the setpiece of the trail (derived: \"<name> - Malgrave Adventure - Settler 1\" and so on) and the archived Jabbithole pages (reference). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Malgrave_Trail (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of malgrave-trail.json and docs/research/2026-10-13-malgrave-trail.md. Destroy six weapons caches, call out the Dreglord at the drum and kill him, then speak to Braithwait (997).",
+      "credit": {
+        "33": {
+          "interact": [
+            33173,
+            53379
+          ]
+        },
+        "180": {
+          "activate": [
+            21398
+          ]
+        },
+        "181": {
+          "kill": [
+            19818
+          ]
+        },
+        "880": {
+          "activate": [
+            33842
+          ]
+        },
+        "997": {
+          "interact": [
+            33173,
+            53379
+          ]
+        }
+      },
+      "counts": {
+        "180": 6,
+        "181": 1,
+        "880": 1
+      }
+    },
+    {
+      "id": 101,
+      "name": "Braithwait Ranch (Malgrave Trail)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the setpiece of the trail (derived: \"<name> - Malgrave Adventure - Settler 1\" and so on) and the archived Jabbithole pages (reference). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Malgrave_Trail (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of malgrave-trail.json and docs/research/2026-10-13-malgrave-trail.md. Defend the roan against six Bloodbeaks and douse seven burning hay bales, then gather what Braithwait salvaged: hay (kurg feed), water, roan meat (food), 25 each.",
+      "credit": {
+        "20": {
+          "interact": [
+            33173,
+            53379
+          ]
+        },
+        "243": {
+          "kill": [
+            20387
+          ]
+        },
+        "247": {
+          "activate": [
+            20389
+          ]
+        },
+        "2262": {
+          "activate": [
+            53427
+          ]
+        },
+        "2263": {
+          "activate": [
+            53425
+          ]
+        },
+        "2264": {
+          "activate": [
+            53430
+          ]
+        }
+      },
+      "counts": {
+        "20": 1,
+        "243": 6,
+        "247": 7,
+        "2262": 1,
+        "2263": 1,
+        "2264": 1
+      }
+    },
+    {
+      "id": 102,
+      "name": "Greenleaf Ridge (Malgrave Trail)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the setpiece of the trail (derived: \"<name> - Malgrave Adventure - Settler 1\" and so on) and the archived Jabbithole pages (reference). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Malgrave_Trail (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of malgrave-trail.json and docs/research/2026-10-13-malgrave-trail.md. Defend the well for 180 s (objective 246) while ten thumpers pump it (the table counts 25 units of water; here ten thumps of 2.5 units, 3.5 water each: 35 water) and the stemdragons come; then kill what is left.",
+      "credit": {
+        "25": {
+          "interact": [
+            33173,
+            53379
+          ]
+        },
+        "1528": {
+          "activate": [
+            20411
+          ]
+        },
+        "2279": {
+          "kill": [
+            20413,
+            19481,
+            19493
+          ]
+        }
+      },
+      "counts": {
+        "1528": 10,
+        "2279": 6
+      }
+    },
+    {
+      "id": 103,
+      "name": "Granite Lake (Malgrave Trail)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the setpiece of the trail (derived: \"<name> - Malgrave Adventure - Settler 1\" and so on) and the archived Jabbithole pages (reference). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Malgrave_Trail (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of malgrave-trail.json and docs/research/2026-10-13-malgrave-trail.md. Survive the Blisterbone ambush (objective 244): eighteen Dreg in three waves of distances. A lake with some water after a hard rain: 12 water.",
+      "credit": {
+        "15": {
+          "interact": [
+            33173,
+            53379
+          ]
+        },
+        "244": {
+          "kill": [
+            19513,
+            19515,
+            19516,
+            19517,
+            19518,
+            19519,
+            19520
+          ]
+        }
+      },
+      "counts": {
+        "244": 18
+      }
+    },
+    {
+      "id": 104,
+      "name": "Skywing Outpost (Malgrave Trail)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the setpiece of the trail (derived: \"<name> - Malgrave Adventure - Settler 1\" and so on) and the archived Jabbithole pages (reference). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Malgrave_Trail (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of malgrave-trail.json and docs/research/2026-10-13-malgrave-trail.md. Defeat the Skywing Stormmother before the lightning storm breaks (objective 4472, 346 s: the storm is the deadline). The 'Find and defeat Ob'mar' objective (245) is not played here: Ob'mar is at Bonebreaker Village (824).",
+      "credit": {
+        "23": {
+          "interact": [
+            33173,
+            53379
+          ]
+        },
+        "800": {
+          "kill": [
+            34427
+          ]
+        }
+      },
+      "counts": {
+        "800": 1
+      }
+    },
+    {
       "id": 109,
       "name": "No Place Like Home (Crimelords of Whitevale)",
       "start": {
@@ -1293,6 +2298,102 @@
         "489": 1
       },
       "no_reward": true
+    },
+    {
+      "id": 219,
+      "name": "Lost Caravan Member (Malgrave Trail)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the setpiece of the trail (derived: \"<name> - Malgrave Adventure - Settler 1\" and so on) and the archived Jabbithole pages (reference). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Malgrave_Trail (reference). Places: offsets from the place where the caravan stopped on the road (guess). The order and the creatures that credit each objective are designed: see the adventure block of malgrave-trail.json and docs/research/2026-10-13-malgrave-trail.md. Find the lost caravan member in 60 s (objective 795) or lose him.",
+      "credit": {
+        "795": {
+          "interact": [
+            53302,
+            53303,
+            53304
+          ]
+        }
+      },
+      "counts": {
+        "795": 1
+      }
+    },
+    {
+      "id": 220,
+      "name": "Hunting (Malgrave Trail)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the setpiece of the trail (derived: \"<name> - Malgrave Adventure - Settler 1\" and so on) and the archived Jabbithole pages (reference). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Malgrave_Trail (reference). Places: offsets from the place where the caravan stopped on the road (guess). The order and the creatures that credit each objective are designed: see the adventure block of malgrave-trail.json and docs/research/2026-10-13-malgrave-trail.md. Hunt the local fauna for food (objective 796, 150 s): 3 food for each of twelve animals. (Rotten meat on the ground is veteran only and not built.)",
+      "credit": {
+        "796": {
+          "kill": [
+            19295,
+            19616,
+            19298,
+            19687
+          ]
+        }
+      },
+      "counts": {
+        "796": 12
+      }
+    },
+    {
+      "id": 234,
+      "name": "Dropped Supplies (Malgrave Trail)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the setpiece of the trail (derived: \"<name> - Malgrave Adventure - Settler 1\" and so on) and the archived Jabbithole pages (reference). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Malgrave_Trail (reference). Places: offsets from the place where the caravan stopped on the road (guess). The order and the creatures that credit each objective are designed: see the adventure block of malgrave-trail.json and docs/research/2026-10-13-malgrave-trail.md. Recover the dropped supplies in 60 s (objective 849): six, each 2 food, 2 water and 2 kurg feed.",
+      "credit": {
+        "849": {
+          "activate": [
+            19918,
+            19919,
+            19920
+          ]
+        }
+      },
+      "counts": {
+        "849": 6
+      }
+    },
+    {
+      "id": 239,
+      "name": "Extinguish Fire in Your Camp (Malgrave Trail)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the setpiece of the trail (derived: \"<name> - Malgrave Adventure - Settler 1\" and so on) and the archived Jabbithole pages (reference). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Malgrave_Trail (reference). Places: offsets from the place where the caravan stopped on the road (guess). The order and the creatures that credit each objective are designed: see the adventure block of malgrave-trail.json and docs/research/2026-10-13-malgrave-trail.md. Put out the fires and burning caravan members with the Fire Extinguisher (objective 950) in 75 s or lose a member and 10 food.",
+      "credit": {
+        "950": {
+          "activate": [
+            35786,
+            20149
+          ]
+        }
+      },
+      "counts": {
+        "950": 6
+      }
     },
     {
       "id": 281,
@@ -2766,6 +3867,84 @@
         1411,
         1412
       ]
+    },
+    {
+      "id": 513,
+      "name": "Ambushed! (Malgrave Trail)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the setpiece of the trail (derived: \"<name> - Malgrave Adventure - Settler 1\" and so on) and the archived Jabbithole pages (reference). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Malgrave_Trail (reference). Places: offsets from the place where the caravan stopped on the road (guess). The order and the creatures that credit each objective are designed: see the adventure block of malgrave-trail.json and docs/research/2026-10-13-malgrave-trail.md. Kill eight Dreg ambushers attacking the caravan members; they pick off three members in 150 s.",
+      "credit": {
+        "2248": {
+          "kill": [
+            19513,
+            19515,
+            19516,
+            19517,
+            19518,
+            19519,
+            19520
+          ]
+        }
+      },
+      "counts": {
+        "2248": 8
+      }
+    },
+    {
+      "id": 514,
+      "name": "Chompacabra Attack! (Malgrave Trail)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the setpiece of the trail (derived: \"<name> - Malgrave Adventure - Settler 1\" and so on) and the archived Jabbithole pages (reference). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Malgrave_Trail (reference). Places: offsets from the place where the caravan stopped on the road (guess). The order and the creatures that credit each objective are designed: see the adventure block of malgrave-trail.json and docs/research/2026-10-13-malgrave-trail.md. Three waves of chompacabras go for the caravan's supplies: nine of them; left alone they eat 15 food and 15 kurg feed.",
+      "credit": {
+        "2249": {
+          "kill": [
+            32445,
+            32486,
+            33675,
+            33676,
+            33677,
+            33402,
+            33403
+          ]
+        }
+      },
+      "counts": {
+        "2249": 9
+      }
+    },
+    {
+      "id": 515,
+      "name": "Supply Thief! (Malgrave Trail)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the setpiece of the trail (derived: \"<name> - Malgrave Adventure - Settler 1\" and so on) and the archived Jabbithole pages (reference). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Malgrave_Trail (reference). Places: offsets from the place where the caravan stopped on the road (guess). The order and the creatures that credit each objective are designed: see the adventure block of malgrave-trail.json and docs/research/2026-10-13-malgrave-trail.md. Catch the Supply Thief in 45 s (objective 2250) or lose 10 of each resource.",
+      "credit": {
+        "2250": {
+          "kill": [
+            53153
+          ]
+        }
+      },
+      "counts": {
+        "2250": 1
+      }
     },
     {
       "id": 594,
