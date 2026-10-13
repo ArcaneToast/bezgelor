@@ -189,6 +189,9 @@ defmodule BezgelorWorld.Script.EncounterSpec do
       countdown_objective_id: countdown && countdown["objective_id"],
       arrival_ms: lifecycle["arrival_countdown_ms"] || boss["arrival_countdown_ms"] || 120_000,
       respawn_hours: {min_h, max_h},
+      # The boss of its world that answers a signal naming no boss (the world is shared by several).
+      default: lifecycle["default_in_world"] == true,
+      plates: plates(lifecycle["plates"]),
       data_cache: boss["data_cache"] && get_in(boss, ["data_cache", "creature_id"]),
       label: script["provenance"],
       encounter: spec
@@ -225,6 +228,17 @@ defmodule BezgelorWorld.Script.EncounterSpec do
       Logger.warning("[Script] instance encounter scripts not loaded: #{Exception.message(error)}")
       []
   end
+
+  # A script objective the arrival waits on, which players skip by standing on plates (Mechathorn).
+  defp plates(%{"objective_id" => objective, "positions" => positions} = plates) when is_list(positions) do
+    %{
+      objective_id: objective,
+      radius: (plates["radius"] || 2.5) / 1,
+      positions: for([x, y, z] <- positions, do: {x / 1, y / 1, z / 1})
+    }
+  end
+
+  defp plates(_plates), do: nil
 
   # The boss's level from its `creatures` row (`level: [min, max]`, derived).
   defp creature_level(encounter, creature_id) do

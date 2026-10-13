@@ -30,9 +30,9 @@ defmodule BezgelorWorld.Script.MetalMawPrimeTest do
     assert Enum.map(boss.encounter.abilities, & &1.spell4_id) ==
              [69_615, 66_458, 66_604, 82_983, 82_997, 68_529, 66_606, 66_608, 66_608, 66_611]
 
-    # Kraggar and Metal Maw Prime are both bound to world 51: each map script has its slug.
+    # Kraggar, Grendelus and Metal Maw Prime are bound to world 51: each map script has its slug.
     slugs = for {WorldBoss, %{slug: slug}} <- Registry.lookup(:map, 51), do: slug
-    assert Enum.sort(slugs) == ["kraggar", "metal-maw-prime"]
+    assert Enum.sort(slugs) == ["grendelus", "kraggar", "metal-maw-prime"]
     assert [{MetalMawPrime, %{creature_id: @boss}}] = Registry.lookup(:creature, @boss)
   end
 

@@ -28,7 +28,7 @@ defmodule BezgelorWorld.Script.ScorchwingTest do
     assert boss.encounter.auto_attack == [76_065, 76_066]
     assert Enum.map(boss.encounter.abilities, & &1.spell4_id) == [69_922, 69_980, 69_942, 69_880, 70_073]
     assert [%{health_below: 100.0}] = boss.encounter.phases
-    assert [{WorldBoss, %{slug: "scorchwing"}}] = Registry.lookup(:map, 1061)
+    assert Enum.sort(for {WorldBoss, %{slug: slug}} <- Registry.lookup(:map, 1061), do: slug) == ["gargantua", "scorchwing"]
     assert [{Scorchwing, %{creature_id: @boss}}] = Registry.lookup(:creature, @boss)
 
     adds = BezgelorData.Instances.world_bosses() |> Enum.find(&(&1["slug"] == @slug)) |> get_in(["encounters", Access.at(0), "adds"])

@@ -1,8 +1,9 @@
-"""Level 2 `script` blocks of the world bosses (Wave E): Metal Maw, Metal Maw Prime, Scorchwing, Dreamspore.
+"""Level 2 `script` blocks of the world bosses (Wave E): Metal Maw, Metal Maw Prime, Scorchwing, Dreamspore, Gargantua,
+Grendelus the Guardian, King Honeygrave and Mechathorn.
 
     python3 tools/research/wb_scripts.py [apps/bezgelor_data/priv/data/instances/world-bosses.json]
 
-Adds (or replaces) `encounters[0].script` of those four bosses in the world boss data and keeps the rest of
+Adds (or replaces) `encounters[0].script` of those eight bosses in the world boss data and keeps the rest of
 the file as it is. `gen_wb.py` regenerates the derived data and keeps `script` blocks, so run this after it.
 
 Labels as everywhere (docs/design/provenance.md): the spells, cast times, telegraphs, damage coefficients and
@@ -64,10 +65,18 @@ def tuning(extra=''):
                   'Not simulated for this boss' + extra)}}
 
 
-def lifecycle(slug):
-    return {'natural_respawn_hours': [24, 48], 'arrival_countdown_ms': 120000, 'provenance': 'reference',
-            'basis': 'reference (official post 2015-11-12: bosses return after a day or two; patch 12/09/2015: a two minute delay '
-                     'before a world boss spawns) / derived (the countdown objective is 120000 ms)'}
+def lifecycle(slug, default=False, plates=None):
+    """The lifecycle block read by the WorldBoss map script. `default`: the boss of its world that answers a signal that
+    names no boss (the portal's trigger; several share Western, Eastern and Blighthaven's world). `plates`: a script
+    objective the arrival waits on (Mechathorn)."""
+    b = {'natural_respawn_hours': [24, 48], 'arrival_countdown_ms': 120000, 'provenance': 'reference',
+         'basis': 'reference (official post 2015-11-12: bosses return after a day or two; patch 12/09/2015: a two minute delay '
+                  'before a world boss spawns) / derived (the countdown objective is 120000 ms)'}
+    if default:
+        b['default_in_world'] = True
+    if plates:
+        b['plates'] = plates
+    return b
 
 
 def reset(slug):
@@ -190,7 +199,7 @@ def scorchwing():
                   'Flame Arcs, Fiery Crash). Derived: the spell chain Hatching (60 s) -> Fixated (120 s) -> Molten (60 s) -> Interrupt -> '
                   'Hatching. Guess: reading the chain as Fixated 120 s, then the egg (Hatching and Molten together) 60 s, repeating; the '
                   'first egg at 120 s; every cadence.' % (DULFY_WB, PATCH_0911)),
-        'world_boss': lifecycle('scorchwing'),
+        'world_boss': lifecycle('scorchwing', default=True),
         'encounter': {
             'creature_id': 53918, 'name': 'Scorchwing', 'leash_range': 100.0, 'despawn_on_reset': True,
             'auto_attack': [76065, 76066],
@@ -227,7 +236,7 @@ def dreamspore():
                   'gave the encounter "a major update"; %s says to avoid the carrot-like hallucinations her spores cause. Derived: her '
                   'Spell4 rows (Ellevar - Dreamspore), the Spore Pod (57012) and Impossibly Large Vegetable (57055) creatures. Guess: the '
                   'cadences, the pods\' lifetime, what the hallucination does.' % (PATCH_0929, GAISCIOCH)),
-        'world_boss': lifecycle('dreamspore'),
+        'world_boss': lifecycle('dreamspore', default=True),
         'encounter': {
             'creature_id': 30921, 'name': 'Dreamspore', 'leash_range': 100.0, 'despawn_on_reset': True,
             'auto_attack': [80063, 80064],
@@ -251,13 +260,190 @@ def dreamspore():
     }
 
 
+# -- Gargantua ----------------------------------------------------------------------------------------------
+
+JH_GARG = ('archived Jabbithole NPC page gargantua-155 (Drop 5, level 50, 9,659,957 health; abilities Tainted Soul, Waves of Corruption, '
+           'Corporal Punishment, Swipe, Pound, Putrid Pugilance, Noxious Breath)')
+
+
+def gargantua():
+    return {
+        'module': 'Gargantua',
+        'provenance': 'guess',
+        'basis': ('Level 2 (docs/research/2026-10-13-world-bosses-level-2b.md). Reference: %s ("kill the centre of his bubble and dodge his slow '
+                  'effect"); the Reloaded patch (%s) fixed the Lethargic debuff; %s lists a launch-era kit that the final tables replaced '
+                  '(the final Spell4 rows are named Neutralize, Upheaval, Forlorn Rage, Languid Spores, Contaminated Containment, Blight, '
+                  'Lethargic, Isolation, Euthanize). Derived: the spells, their cast times and telegraphs, the Containment Vein (71976, '
+                  'Raid Prime) and the barriers. Guess: every cadence; what the Euthanize cast does when the Vein lives (the tables give it '
+                  'a 27 s cast, a signal and a despawn, no damage); where the bubble is.' % (GAISCIOCH, PATCH_0929, JH_GARG)),
+        'world_boss': lifecycle('gargantua'),
+        'encounter': {
+            'creature_id': 56829, 'name': 'Gargantua', 'leash_range': 100.0, 'despawn_on_reset': True,
+            'auto_attack': [82914, 82915],
+            'on_reset': reset('gargantua'),
+            'phases': [{'id': 1, 'health_below': 100, 'provenance': 'guess', 'basis': 'no phase or enrage is documented for Gargantua'}],
+            'abilities': [
+                ab('Neutralize', 82967, 12000, 20000, 2000, 'target',
+                   'a 270 degree, 6 m cone round him (cast 1.75 s), magic damage, and its Proxy Lethargic (82929: a snare and less damage dealt)'),
+                ab('Upheaval', 82950, 25000, 35000, 3000, 'self',
+                   'a 6 m circle and four rings (13-17, 23-27, 33-37, 43-47 m) out from him (cast 2.5 s); the jump that avoids the rings is #274'),
+                ab('Forlorn Rage', 82939, 30000, 45000, 4000, 'random_player',
+                   'a 6 m circle follows a player for 2 s (Isolation 82940), then an Isolation Barrier (71981) holds the area for 7.1 s '
+                   '(82941) and a knockdown follows (82944)'),
+                ab('Languid Spores', 82980, 20000, 50000, 3000, 'target',
+                   'a 10 m wide, 45 m long line of spores (cast 3.0 s) that burns for 30 s (82917: magic damage every second); the module keeps it as a zone'),
+                ab('Contaminated Containment', 82916, 45000, 120000, 0, 'self',
+                   'the 30 s cast (circle 80) of the bubble: a Containment Vein (71976) comes out 30 m away inside a 23 m bubble that hurts '
+                   'whoever stands in it every 2 s (82938) and slows them (Lethargic); the Vein casts Euthanize (82979, 27 s): kill it '
+                   'first (%s)' % GAISCIOCH),
+            ],
+            'tuning': tuning(),
+            'provenance': 'guess',
+            'basis': 'derived kit (client tables), guessed cadences; leash 100 as for Kraggar',
+        },
+    }
+
+
+# -- Grendelus the Guardian -----------------------------------------------------------------------------------
+
+DULFY_AREA = ('%s: "some of his mechanics that drop AoEs in large areas"' % DULFY_WB)
+
+
+def grendelus():
+    return {
+        'module': 'Grendelus',
+        'provenance': 'guess',
+        'basis': ('Level 2 (docs/research/2026-10-13-world-bosses-level-2b.md). Reference: %s; %s ("interrupt his bomb immediately"); '
+                  'archived Jabbithole (grendelus-the-guardian-5, Drop 5: level 11, 1,371,100 health; abilities Infuse Ground, Energy '
+                  'Boulder, Swipe, Pound; the final tables drop the boulder). Derived: his Spell4 rows (Celestion - Grendelus), the Bomb '
+                  '(57006), the Probes (56993) and the Empowered Eldan Tower (57042). Guess: every cadence, what the bomb does when it '
+                  'is not stopped, where the tower stands, and reading "interrupt" as killing the bomb.' % (DULFY_AREA, GAISCIOCH)),
+        'world_boss': lifecycle('grendelus'),
+        'encounter': {
+            'creature_id': 33734, 'name': 'Grendelus the Guardian', 'leash_range': 100.0, 'despawn_on_reset': True,
+            'auto_attack': [64877, 64878],
+            'on_reset': reset('grendelus'),
+            'phases': [{'id': 1, 'health_below': 100, 'provenance': 'guess', 'basis': 'no phase or enrage is documented for Grendelus'}],
+            'abilities': [
+                ab('Infuse Ground', 63215, 8000, 22000, 2000, 'target',
+                   'a 4 m circle under the tank that stays infused: 4 m, 1.0 x assault power a second (63220: its channel is 180 s)'),
+                ab('Augmentation Bomb', 63364, 20000, 45000, 3000, 'random_player',
+                   'a bomb (57006) is set down where a player stood; its Augmentation Explosion (63431) is a 15 s cast: stop it first (%s)' % GAISCIOCH),
+                ab('Summon Probe', 63484, 30000, 60000, 0, 'self',
+                   'four Grendelus Probes (56993) for 30 s, each lasering a player with Scorching Beam (63478: channel 30 s, 3 m)'),
+                ab('Empower Tower', 63556, 50000, 90000, 5000, 'self',
+                   'the Empowered Eldan Tower (57042) casts Energy Overload (63464): 5 s of warning, then 40 s of a circle and nine arcs of '
+                   'tech damage every second'),
+            ],
+            'tuning': tuning(),
+            'provenance': 'guess',
+            'basis': 'derived kit (client tables), guessed cadences; leash 100 as for Kraggar',
+        },
+    }
+
+
+# -- King Honeygrave ----------------------------------------------------------------------------------------
+
+def king_honeygrave():
+    return {
+        'module': 'KingHoneygrave',
+        'provenance': 'guess',
+        'basis': ('Level 2 (docs/research/2026-10-13-world-bosses-level-2b.md). Reference: %s ("he goes invulnerable to heal; kill the healing '
+                  'hives during those phases"); %s (at launch he reset mid-fight); the Reloaded patch (%s): "will no longer leave his '
+                  'encounter space"; archived Jabbithole (king-honeygrave-6, Drop 5: level 19, 2,544,921 health; abilities Sting, Stinger '
+                  'Flurry, Needle, Honey Blast, Stinger Charge, Lingering Venom, Mending Swarm). Derived: the spells and the Buzzbing Hive '
+                  '(29689 / 39458) and swarm creatures. Guess: the health thresholds of the heal phases (75, 50 and 25%%), the hives\' '
+                  'healing rate, the cadences.' % (GAISCIOCH, DULFY_WB, PATCH_0929)),
+        'world_boss': lifecycle('king-honeygrave'),
+        'encounter': {
+            'creature_id': 29688, 'name': 'King Honeygrave', 'leash_range': 100.0, 'despawn_on_reset': True,
+            'auto_attack': [64835, 64836],
+            'on_reset': reset('king-honeygrave'),
+            'phases': [{'id': 1, 'health_below': 100, 'provenance': 'guess',
+                        'basis': 'the heal phases are the module\'s (invulnerable at 75, 50 and 25% of his health, guess), not data phases'}],
+            'abilities': [
+                ab('Stinger Flurry', 64829, 10000, 22000, 2000, 'target',
+                   'a 50 degree, 15 m cone of three stings, then a 6 m knockdown (2 s); listed in the archived Jabbithole kit (reference)'),
+                ab('Honey Blast', 41430, 18000, 40000, 3000, 'random_player',
+                   'a 6.3 s cast, then five honey missiles (6 s channel) whose pools snare (60% for 2 s) and hurt every second (42305); '
+                   'listed in the archived Jabbithole kit (reference)'),
+                ab('Stir the Swarm', 41521, 25000, 30000, 3000, 'self',
+                   'a 3 s cast (circle 10), then Sting of the Swarm (41520) hurts the whole group with magic damage every 3 s for 9 s'),
+                ab('Wandering Swarms', 65454, 35000, 60000, 5000, 'self',
+                   'four Wandering Swarms (72182) for 15 s; each stings (Stingers 83186: 4 m, every 0.5 s) whoever is in reach'),
+                ab('Encircling Swarm', 83335, 60000, 75000, 0, 'self',
+                   'Storm of the Hivelord: an 8 s cast whose rings close in from the edge (80-100, 60-100, 40-100, 20-100 m, then all 100 m): '
+                   'physical damage to everyone at the end'),
+            ],
+            'tuning': tuning(),
+            'provenance': 'guess',
+            'basis': 'derived kit (client tables), guessed cadences and thresholds; leash 100 as for Kraggar',
+        },
+    }
+
+
+# -- Mechathorn ---------------------------------------------------------------------------------------------
+
+def plate_positions(center, radius=25.0, n=6):
+    """Where the six pressure plates stand: a ring round the boss's anchor (a guess: no capture of Farside survives)."""
+    import math
+    x, y, z = center
+    return [[round(x + radius * math.cos(2 * math.pi * i / n), 2), y, round(z + radius * math.sin(2 * math.pi * i / n), 2)] for i in range(n)]
+
+
+def mechathorn(center=(3755.64, -717.76, -5817.47)):
+    plates = {
+        'objective_id': 2654, 'radius': 2.5, 'positions': plate_positions(center), 'provenance': 'guess',
+        'basis': ('PublicEventObjective 2654 (type 5, count 6, derived): "The defense system is deteriorating. Stand on all 6 pressure plates to '
+                  'bypass"; its sibling 5015 reads "Place ... into the Data Cache or wait for the defense system to reactivate", so the plates '
+                  'are the way to skip the wait. Guess: that reading, a ring of radius 25 m round the anchor (no capture of Farside exists), '
+                  '2.5 m to count as standing on one.')}
+    return {
+        'module': 'Mechathorn',
+        'provenance': 'guess',
+        'basis': ('Level 2 (docs/research/2026-10-13-world-bosses-level-2b.md). Reference: %s ("an Augmented stemdragon"); the Dulfy world boss '
+                  'guide of 2014-07-24 lists the Defensive Protocol Unit as bugged, with the title The Defiant; the patch of 2014-09-11 stopped '
+                  'it despawning one minute after it spawned; the Reloaded patch (%s) opened a new Eldan facility near the unit; archived '
+                  'Jabbithole (defensive-protocol-unit-28, Drop 5: level 35, 4,749,947 health; abilities Lashing Jaw, Whipping Bite, '
+                  'Reverse Polarity). Derived: his Spell4 rows (Farside - Mechathorn), the Field Generator (54017) and the Protocol SubUnit '
+                  '(58574). Guess: every cadence, which field a generator makes, the probes\' behaviour, the plates.' % (GAISCIOCH, PATCH_0929)),
+        'world_boss': lifecycle('mechathorn', plates=plates),
+        'encounter': {
+            'creature_id': 44195, 'name': 'Mechathorn', 'leash_range': 100.0, 'despawn_on_reset': True,
+            'auto_attack': [82942, 82943],
+            'on_reset': reset('mechathorn'),
+            'phases': [{'id': 1, 'health_below': 100, 'provenance': 'guess', 'basis': 'no phase or enrage is documented for Mechathorn'}],
+            'abilities': [
+                ab('Seismic Disturbance', 82962, 20000, 50000, 4000, 'target',
+                   'an 11.2 s cast of a 100 m line (Raid Ground AE), physical damage and a push'),
+                ab('Asteroid Smash', 83112, 14000, 28000, 3000, 'random_player',
+                   'three 8 m squares turned 120 degrees apart under a player (cast 3.3 s), knockdown 2 s; Asteroids (66443) is its Proxy',
+                   hazard={'creature': HAZARD_UNIT, 'linger_ms': 4000, 'faction': 239}),
+                ab('Deploy Field Generator', 65457, 24000, 45000, 4000, 'random_player',
+                   'a 15 m impact (cast 1.0 s) and a Field Generator (54017); the module makes its field: Compression (68798) or Inversion (59225)'),
+                ab('Reverse Polarity', 66733, 40000, 100000, 0, 'self',
+                   'a 5 s cast of a 70 m pull and tech damage, then Singularity (66731): a 10 s cast over 100 m'),
+                triggered('Singularity', 66731, 'Reverse Polarity', 'the 10 s raid-wide cast, 5.5 s after Reverse Polarity starts', 'self'),
+                ab('Emergency Beacon', 66640, 55000, 90000, 0, 'self',
+                   'a 16 s cast that calls Protocol SubUnits (58574); each runs at a player and explodes (Explosion 66645: 7 m, 3 s)'),
+            ],
+            'tuning': tuning(),
+            'provenance': 'guess',
+            'basis': 'derived kit (client tables), guessed cadences; leash 100 as for Kraggar',
+        },
+    }
+
+
 # -- the others are added below ----------------------------------------------------------------------------
 
-BLOCKS = {'metal-maw': metal_maw, 'metal-maw-prime': metal_maw_prime, 'scorchwing': scorchwing, 'dreamspore': dreamspore}
+BLOCKS = {'metal-maw': metal_maw, 'metal-maw-prime': metal_maw_prime, 'scorchwing': scorchwing, 'dreamspore': dreamspore,
+          'gargantua': gargantua, 'grendelus': grendelus, 'king-honeygrave': king_honeygrave, 'mechathorn': mechathorn}
 
 
 # Helper creatures the fights use, which the generated `adds` lists (gen_wb.py) must hold.
-ADDS = {'scorchwing': [59738, 59744, 59746, 59716, 54666, 63534]}
+ADDS = {'scorchwing': [59738, 59744, 59746, 59716, 54666, 63534], 'gargantua': [71976, 71978, 71981],
+        'grendelus': [56982, 56993, 57006, 57042, 57144], 'king-honeygrave': [29689, 39458, 50313, 72182],
+        'mechathorn': [44176, 44412, 54017, 58574, 72018]}
 
 
 def with_adds(enc, ids):
@@ -280,6 +466,8 @@ def main(path):
             for sig in inst['encounters'][0]['script']['encounter'].get('on_reset', []):
                 if sig.get('signal') == 'map':
                     sig.setdefault('data', {'boss': 'kraggar'})
+            # Kraggar answers a signal that names no boss in the Eastern world he shares (Metal Maw Prime, Grendelus).
+            inst['encounters'][0]['script'].setdefault('world_boss', {})['default_in_world'] = True
         make = BLOCKS.get(inst['slug'])
         if make:
             enc = inst['encounters'][0]
