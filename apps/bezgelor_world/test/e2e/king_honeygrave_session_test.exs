@@ -308,8 +308,8 @@ defmodule BezgelorWorld.E2E.KingHoneygraveSessionTest do
     # -- experience for the player who took part, and his loot: pinatas for the group.
     {joiner, _} = TestClient.expect(joiner, :server_combat_reward, 30_000)
 
-    {leader, notify} = TestClient.expect(leader, :server_loot_notify, 30_000)
-    {owner, items} = loot_notify(notify)
+    # (the hives dropped loot of their own on the way: the notice for the king is the one that names him)
+    {leader, owner, items} = expect_loot(leader, guid)
     assert owner == guid
     assert [_ | _] = items
     cash = Enum.find(items, &(&1.type == 2))
@@ -322,6 +322,12 @@ defmodule BezgelorWorld.E2E.KingHoneygraveSessionTest do
     # Clean up the shared zone: the boss's lifecycle back to idle.
     Instance.scripts(@zone, {:trigger, map.id, :on_signal, [:despawn, nil]})
     Enum.each([leader, joiner | members], &TestClient.close/1)
+  end
+
+  defp expect_loot(client, guid, tries \\ 6) do
+    {client, notify} = TestClient.expect(client, :server_loot_notify, 30_000)
+    {owner, items} = loot_notify(notify)
+    if owner == guid or tries == 0, do: {client, owner, items}, else: expect_loot(client, guid, tries - 1)
   end
 
   defp script_phase(module) do
