@@ -192,6 +192,17 @@ Within each area the most gameplay-relevant entries come first.
   Nullifier's 6 s field, whose periodic proxy is flagged 0x2). Read
   literally, every field kept damaging forever (found by the level 15 e2e
   run). Where: `spell/aura_effects.ex` `bounded/2`. Status: designed.
+- **A player's Proxy waits out its delayTime** (beyond the earliest effect
+  delay its spell already waited): the proxied spell is cast that much later,
+  from wherever the player then stands; a player who died, left the zone or
+  logged out meanwhile casts nothing. Basis: Spell4Effects delayTime on Proxy
+  rows (Leap's ForcedMove 43051 proxies its landing hit 43046 at 700 ms, the
+  jump takes 500 ms, the landing camera shake VisualEffect 23920 has
+  startDelay 700); the tables give no cancel rule, so death, logout and zone
+  change dropping it is ours. Where: `spell/caster.ex` `delays_proxies?/1`,
+  `zone/instance.ex` `{:spell_delayed_cast, ...}`. Status: derived (timing),
+  designed (cancel rule). Creatures still need the `delay_proxies` opt-in
+  (#303).
 - **A periodic Proxy casts dataBits01 each tick** (dataBits00, when set, once
   on landing): Volatile Injection's gain (78061) and the Juggernaut stance's
   5 s proxy only fill dataBits01. Where: `spell/aura_effects.ex`. Status:
@@ -5549,7 +5560,7 @@ fight survives at all).
 - `Public event areas are 150 m circles round the boss's WorldLocation2, and the arrival wait (countdown 5036, 5029, 5144, 5257) may fail; Renhakul's countdown is his own five minutes` — the client tables give no area; objective 5144 is 300,000 ms — `public_event_definitions.json` (491, 847, 870, 641), `lifecycle` in `wb_scripts.py` — guess area, derived countdown
 - `Renhakul's kill objective (5120) is of type 1 ("Kill ...") rather than 0 ("Defeat ..."): the world boss loader takes either` — the table — `Script.EncounterSpec.world_boss/3` — derived
 - `Western holds four bosses (default Dreamspore) and Eastern four (default Kraggar)` — a signal that names no boss keeps going to the first one the earlier batches chose; `data.boss` or a GM's position name another — `world_boss.default_in_world`, `Scripts.WorldBoss.mine?/2` — designed
-- `A creature script can opt in to delayed Proxy effects (`delay_proxies` in its script flags); only King Plush does` — the tables give Windbreak's Proxy to Moment of Opportunity a delay of 15 s; the pipeline cast every Proxy at once, which made the Vulnerable window and the Foul Wind come at the start of the wind; other modules (Scorchwing's Fixated, 120 s) sequence such chains themselves and would be cast twice — `Spell.Caster` (`{:delayed_cast, ms, request}`), `Spell.Unit.from_creature/1`, `Zone.Instance` — designed
+- `A creature script can opt in to delayed Proxy effects (`delay_proxies` in its script flags); only King Plush does (players' casts always delay them, see "A player's Proxy waits out its delayTime")` — the tables give Windbreak's Proxy to Moment of Opportunity a delay of 15 s; the pipeline cast every Proxy at once, which made the Vulnerable window and the Foul Wind come at the start of the wind; other modules (Scorchwing's Fixated, 120 s) sequence such chains themselves and would be cast twice — `Spell.Caster` (`{:delayed_cast, ms, request}`), `Spell.Unit.from_creature/1`, `Zone.Instance` — designed
 - `King Crusher: when its 14 s bar runs out everyone its spell did not hit takes 5.0 x assault power (physical); nobody jumps over it` — "jump before his air attack lands" (Gaiscioch) read as King Crusher; the server cannot tell a jump (#274); the coefficient is ours (every Damage row of his kit reads 1.0) — `Scripts.KingPlush` — guess
 - `Windbreak's chain runs on the tables' timeline: the wind at once for 15 s, Vulnerable (82488) and A Foul Wind Blows 15 s later` — Spell4Effects delays 15,000 ms on the Proxy to Moment of Opportunity; cone 60 m, 300 degrees (the 60 degrees behind him are out of it), fart cone behind him — `Spell.Caster` with `delay_proxies` — derived
 - `Foul Weather: three strikes five seconds apart, each from a hazard unit under a random player` — Lightning Base ticks every 5000 ms; the count is ours — `world-bosses.json` — derived tick, guess count
