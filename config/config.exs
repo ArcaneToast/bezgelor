@@ -8,7 +8,10 @@
 import Config
 
 config :bezgelor_portal,
-  generators: [timestamp_type: :utc_datetime]
+  generators: [timestamp_type: :utc_datetime],
+  # The Discord invite shown on the website; set at runtime from DISCORD_INVITE_URL
+  # (config/runtime.exs). nil hides every Discord link.
+  discord_invite_url: nil
 
 # Swoosh mailer configuration
 config :bezgelor_portal, BezgelorPortal.Mailer,

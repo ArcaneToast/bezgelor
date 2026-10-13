@@ -15,60 +15,43 @@
   <section class="section-gaming" style="background: var(--gaming-bg-dark);">
     <div class="max-w-4xl mx-auto">
       <!-- Mission -->
-      <div class="card-gaming p-8 mb-8 animate-on-scroll">
+      <div id="mission" class="card-gaming p-8 mb-8 animate-on-scroll">
         <h2 class="text-2xl font-bold text-white mb-4">Our Mission</h2>
         <p class="text-white/70 mb-4">
-          Bezgelor is a fan-made WildStar server emulator project dedicated to preserving and reviving
-          one of the most unique MMORPGs ever created. When NCSOFT shut down WildStar in November 2018,
-          a vibrant community lost access to a game they loved.
+          Bezgelor is a fan-made server for WildStar's surviving data and the community's memories. We aim
+          to get close to the original, say plainly where we are guessing, improve as evidence turns up,
+          and have fun playing it together. It is called Bezgelor, not WildStar, because we do not claim to
+          reproduce it exactly.
         </p>
         <p class="text-white/70">
-          Our goal is to recreate the WildStar experience as faithfully as possible, allowing players
-          to once again explore Planet Nexus, battle alongside friends, and build incredible housing plots.
+          NCSOFT shut WildStar down in November 2018, and many people lost a game they loved. We would like
+          to give them somewhere to explore Planet Nexus again, and to be honest about what is still missing.
+          <a href="/community/docs/fidelity-map" class="text-[var(--gaming-cyan)] underline">Where we stand →</a>
         </p>
       </div>
 
       <!-- Team -->
       <div id="team" class="card-gaming p-8 mb-8 animate-on-scroll">
         <h2 class="text-2xl font-bold text-white mb-4">The Team</h2>
-        <p class="text-white/70 mb-4">
-          Bezgelor is developed by a small team of passionate WildStar fans and software engineers.
-          We're dedicated to creating a high-quality, stable server experience.
+        <p class="text-white/70">
+          Bezgelor is maintained by a small group, with help from community testers.
         </p>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="p-4 rounded bg-white/5">
-            <h4 class="font-bold text-[var(--gaming-cyan)]">Core Development</h4>
-            <p class="text-white/60 text-sm">Server architecture, game systems, networking</p>
-          </div>
-          <div class="p-4 rounded bg-white/5">
-            <h4 class="font-bold text-[var(--gaming-cyan)]">Data Engineering</h4>
-            <p class="text-white/60 text-sm">Game data extraction, database design</p>
-          </div>
-          <div class="p-4 rounded bg-white/5">
-            <h4 class="font-bold text-[var(--gaming-cyan)]">Web Development</h4>
-            <p class="text-white/60 text-sm">Portal, API, community tools</p>
-          </div>
-          <div class="p-4 rounded bg-white/5">
-            <h4 class="font-bold text-[var(--gaming-cyan)]">Community</h4>
-            <p class="text-white/60 text-sm">Support, moderation, events</p>
-          </div>
-        </div>
       </div>
 
       <!-- Open Source -->
       <div id="open-source" class="card-gaming p-8 mb-8 animate-on-scroll">
         <h2 class="text-2xl font-bold text-white mb-4">Open Source</h2>
         <p class="text-white/70 mb-4">
-          Bezgelor is built on open-source technology and we believe in transparency and community
-          collaboration. Our server is written in Elixir, leveraging the BEAM VM for exceptional
-          concurrency and fault tolerance.
+          Bezgelor is open source under the
+          <a href="https://github.com/jrimmer/bezgelor/blob/main/LICENSE" class="text-[var(--gaming-cyan)] underline" rel="noopener">GNU Affero General Public License v3.0</a>
+          (AGPL-3.0). The server is written in Elixir and runs on the BEAM VM.
         </p>
         <div class="flex flex-wrap gap-4">
-          <a href="https://github.com/bezgelor" target="_blank" rel="noopener"
+          <a href="https://github.com/jrimmer/bezgelor" target="_blank" rel="noopener"
              class="btn-gaming text-sm">
             View on GitHub
           </a>
-          <a href="https://github.com/bezgelor/bezgelor/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener"
+          <a href="https://github.com/jrimmer/bezgelor/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener"
              class="btn-gaming btn-gaming-magenta text-sm">
             Contribute
           </a>
@@ -80,20 +63,28 @@
         <h2 class="text-2xl font-bold text-white mb-4">Credits & Acknowledgments</h2>
         <ul class="space-y-3 text-white/70">
           <li class="flex items-start gap-2">
-            <span class="text-[var(--gaming-cyan)]">▸</span>
-            <span><strong class="text-white">Carbine Studios</strong> - For creating WildStar, one of the most innovative MMOs</span>
+            <span class="text-[var(--gaming-cyan)]" aria-hidden="true">▸</span>
+            <span>
+              <strong class="text-white">NexusForever</strong>
+              (<a href="https://github.com/NexusForever/NexusForever" class="text-[var(--gaming-cyan)] underline" rel="noopener">github.com/NexusForever/NexusForever</a>)
+              – the C# WildStar emulator this project grew from. Its message models, captured world data and
+              many of its systems are the foundation of ours, and we are grateful to everyone who built it.
+              Where our data differs from theirs, we say so on the
+              <a href="/community/docs/wildstar-delta" class="text-[var(--gaming-cyan)] underline">WildStar delta page</a>,
+              with thanks and no blame.
+            </span>
           </li>
           <li class="flex items-start gap-2">
-            <span class="text-[var(--gaming-cyan)]">▸</span>
-            <span><strong class="text-white">NexusForever</strong> - The original C# WildStar emulator that inspired this project</span>
+            <span class="text-[var(--gaming-cyan)]" aria-hidden="true">▸</span>
+            <span><strong class="text-white">Carbine Studios</strong> – for creating WildStar, one of the most inventive MMOs</span>
           </li>
           <li class="flex items-start gap-2">
-            <span class="text-[var(--gaming-cyan)]">▸</span>
-            <span><strong class="text-white">WildStar Community</strong> - For keeping the spirit alive</span>
+            <span class="text-[var(--gaming-cyan)]" aria-hidden="true">▸</span>
+            <span><strong class="text-white">The WildStar community</strong> – for keeping the game's memory alive</span>
           </li>
           <li class="flex items-start gap-2">
-            <span class="text-[var(--gaming-cyan)]">▸</span>
-            <span><strong class="text-white">Contributors</strong> - Everyone who has helped with code, testing, and feedback</span>
+            <span class="text-[var(--gaming-cyan)]" aria-hidden="true">▸</span>
+            <span><strong class="text-white">Contributors and testers</strong> – everyone who has helped with code, testing and feedback</span>
           </li>
         </ul>
       </div>
@@ -102,15 +93,22 @@
       <div id="contact" class="card-gaming p-8 animate-on-scroll">
         <h2 class="text-2xl font-bold text-white mb-4">Contact</h2>
         <p class="text-white/70 mb-4">
-          The best way to reach us is through our Discord server. For bug reports and feature
-          requests, please use our GitHub issues.
+          <%= if Community.discord?() do %>
+            The best way to reach us is our Discord server. For bug reports and feature requests, please use
+            GitHub issues, or type <code class="text-[var(--gaming-cyan)]">!bug</code> in the game
+            (<a href="/help/reporting-bugs" class="text-[var(--gaming-cyan)] underline">how it works</a>).
+          <% else %>
+            For bug reports and feature requests, please use GitHub issues, or type
+            <code class="text-[var(--gaming-cyan)]">!bug</code> in the game
+            (<a href="/help/reporting-bugs" class="text-[var(--gaming-cyan)] underline">how it works</a>).
+          <% end %>
         </p>
         <div class="flex flex-wrap gap-4">
-          <a href="https://discord.gg/bezgelor" target="_blank" rel="noopener"
+          <a :if={Community.discord?()} href={Community.discord_url()} target="_blank" rel="noopener"
              class="btn-gaming text-sm">
             Join Discord
           </a>
-          <a href="https://github.com/bezgelor/bezgelor/issues" target="_blank" rel="noopener"
+          <a href="https://github.com/jrimmer/bezgelor/issues" target="_blank" rel="noopener"
              class="btn-gaming text-sm">
             Report Issue
           </a>

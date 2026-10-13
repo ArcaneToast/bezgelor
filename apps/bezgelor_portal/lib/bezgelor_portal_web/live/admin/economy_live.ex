@@ -94,10 +94,11 @@ defmodule BezgelorPortalWeb.Admin.EconomyLive do
         icon="hero-arrow-trending-down"
       />
       <.stat_card
-        title="Active Auction House Listings"
-        value="--"
-        subtitle="Not yet implemented"
+        title="Auction House and Commodities"
+        value="See Marketplace"
+        subtitle="Listings, prices and volumes are on the Marketplace page"
         icon="hero-shopping-cart"
+        href="/admin/marketplace"
       />
     </div>
 
@@ -107,7 +108,7 @@ defmodule BezgelorPortalWeb.Admin.EconomyLive do
         <div class="alert alert-info">
           <.icon name="hero-information-circle" class="size-5" />
           <div>
-            <h3 class="font-bold">Coming Soon</h3>
+            <h3 class="font-bold">Not tracked yet</h3>
             <p class="text-sm">
               Economy tracking will provide real-time insights into gold flow,
               including charts for trends over time, top gold holders, and
@@ -306,6 +307,7 @@ defmodule BezgelorPortalWeb.Admin.EconomyLive do
   attr :value, :string, required: true
   attr :subtitle, :string, default: nil
   attr :icon, :string, required: true
+  attr :href, :string, default: nil, doc: "when given, the card links there"
 
   defp stat_card(assigns) do
     ~H"""
@@ -316,7 +318,10 @@ defmodule BezgelorPortalWeb.Admin.EconomyLive do
             <.icon name={@icon} class="size-6 text-primary" />
           </div>
           <div>
-            <div class="text-2xl font-bold">{@value}</div>
+            <div class="text-2xl font-bold">
+              <a :if={@href} href={@href} class="link link-primary">{@value}</a>
+              <span :if={!@href}>{@value}</span>
+            </div>
             <div class="text-sm text-base-content/70">{@title}</div>
             <div :if={@subtitle} class="text-xs text-base-content/50">{@subtitle}</div>
           </div>

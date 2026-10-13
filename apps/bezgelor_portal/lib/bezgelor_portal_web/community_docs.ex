@@ -98,6 +98,16 @@ defmodule BezgelorPortalWeb.CommunityDocs do
   @doc "A test report by slug, or nil."
   def report(slug), do: Enum.find(@reports_data, &(&1.slug == slug))
 
-  @doc "The HTML of test-reports/README.md."
-  def reports_intro, do: @index_html
+  @developer_marker ~s(<h2 id="for-developers">)
+
+  @doc "The public introduction of test-reports/README.md (everything before \"For developers\")."
+  def reports_intro, do: @index_html |> String.split(@developer_marker, parts: 2) |> hd()
+
+  @doc "The developer part of test-reports/README.md (formats and commands), or an empty string."
+  def reports_developer_notes do
+    case String.split(@index_html, @developer_marker, parts: 2) do
+      [_, rest] -> @developer_marker <> rest
+      _ -> ""
+    end
+  end
 end

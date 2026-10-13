@@ -36,6 +36,7 @@ defmodule BezgelorPortalWeb.RegisterLive do
 
       {:ok,
        assign(socket,
+         page_title: "Create account",
          form: form,
          password_strength: nil,
          check_errors: false,

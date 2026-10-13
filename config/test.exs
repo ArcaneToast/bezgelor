@@ -7,6 +7,9 @@ config :bezgelor_portal, BezgelorPortalWeb.Endpoint,
   secret_key_base: "jDrJpVd8YZ7YWnz7ItQqfszsv++I/eX/LNs4l39qGUvh2egs939PwhoG2PqJxM2z",
   server: false
 
+# The website tests run with a Discord invite set (the unset case is tested on its own).
+config :bezgelor_portal, :discord_invite_url, "https://discord.gg/test-invite"
+
 # Print only warnings and errors during test
 config :logger, level: :warning
 

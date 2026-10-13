@@ -21,6 +21,15 @@ PORT=4001
 CLOAK_KEY=<generate with: :crypto.strong_rand_bytes(32) |> Base.encode64()>
 ```
 
+### Discord invite link
+
+```bash
+# The community's Discord invite. Invites expire, so set it just before release and whenever it
+# changes. Unset or empty: the website hides every Discord link and points to GitHub issues and
+# the in-game !bug command for support.
+DISCORD_INVITE_URL=https://discord.gg/<invite code>
+```
+
 ### Optional - Discord OAuth (#24)
 
 ```bash

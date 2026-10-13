@@ -70,6 +70,12 @@ const initScrollAnimations = () => {
 
   if (animatedElements.length === 0) return
 
+  // Without IntersectionObserver there is no way to know when to reveal them: show everything.
+  if (!('IntersectionObserver' in window)) {
+    animatedElements.forEach(el => el.classList.add('visible'))
+    return
+  }
+
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
@@ -124,13 +130,13 @@ const initSmoothScroll = () => {
   document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     anchor.addEventListener('click', function(e) {
       const targetId = this.getAttribute('href')
-      if (targetId === '#') return
+      if (targetId === '#' || this.hasAttribute('data-menu-open')) return
 
       const target = document.querySelector(targetId)
       if (target) {
         e.preventDefault()
         target.scrollIntoView({
-          behavior: 'smooth',
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
           block: 'start'
         })
       }
@@ -185,6 +191,34 @@ const initGlitchEffect = () => {
   })
 }
 
+// Mobile menu: the links are plain anchors (`#mobile-menu` shows it through :target without
+// JavaScript); with JavaScript the menu keeps aria-expanded in step, moves focus, and Escape closes it.
+const initMobileMenu = () => {
+  const menu = document.getElementById('mobile-menu')
+  if (!menu) return
+  const openers = document.querySelectorAll('[data-menu-open]')
+
+  const setOpen = (open) => {
+    menu.classList.toggle('open', open)
+    openers.forEach(el => el.setAttribute('aria-expanded', String(open)))
+    if (open) {
+      const first = menu.querySelector('[data-menu-close]')
+      if (first) first.focus()
+    } else if (openers[0]) {
+      openers[0].focus()
+    }
+  }
+
+  openers.forEach(el => el.addEventListener('click', (e) => { e.preventDefault(); setOpen(true) }))
+  menu.querySelectorAll('[data-menu-close]').forEach(el =>
+    el.addEventListener('click', (e) => { e.preventDefault(); setOpen(false) }))
+  menu.querySelectorAll('a[href]:not([data-menu-close])').forEach(el =>
+    el.addEventListener('click', () => menu.classList.remove('open')))
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menu.classList.contains('open')) setOpen(false)
+  })
+}
+
 // Back to top button
 const initBackToTop = () => {
   const btn = document.getElementById('back-to-top')
@@ -199,7 +233,7 @@ const initBackToTop = () => {
   }, { passive: true })
 
   btn.addEventListener('click', () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   })
 }
 
@@ -222,6 +256,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initCounterAnimation()
   initGlitchEffect()
   initBackToTop()
+  initMobileMenu()
   initMagneticButtons()
   initCardTilt()
 })

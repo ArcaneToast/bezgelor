@@ -5,13 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="csrf-token" content={get_csrf_token()} />
     <link rel="icon" type="image/x-icon" href={~p"/favicon.ico"} />
-    <.live_title default="Bezgelor" suffix=" · Account Portal">
-      {assigns[:page_title]}
-    </.live_title>
+    <meta
+      name="description"
+      content={assigns[:meta_description] || "Bezgelor is a fan-made, community-run server for WildStar, built from the game's surviving data and labelled where it differs."}
+    />
+    <.live_title default="Bezgelor" suffix=" · Bezgelor">{assigns[:page_title]}</.live_title>
     <link phx-track-static rel="stylesheet" href={~p"/assets/css/app.css"} />
     <script defer phx-track-static type="text/javascript" src={~p"/assets/js/app.js"}>
     </script>
     <script>
+      document.documentElement.classList.add("js");
       (() => {
         const setTheme = (theme) => {
           if (theme === "system") {

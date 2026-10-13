@@ -1,0 +1,436 @@
+defmodule BezgelorPortalWeb.PublicPagesTest do
+  use BezgelorPortalWeb.ConnCase, async: true
+
+  import Phoenix.LiveViewTest, only: [render_component: 2]
+
+  alias BezgelorPortalWeb.{InstanceCatalog, News, Races, ServerStatus, SiteComponents}
+
+  # The public website: every page renders without login and says only what is true.
+
+  @pages ~w(/ /features /features/races /features/classes /features/combat /features/housing
+            /features/paths /features/dungeons /about /terms /privacy /download /community /news
+            /community/docs)
+
+  describe "every public page" do
+    test "returns 200 without login", %{conn: conn} do
+      for path <- @pages do
+        assert conn |> get(path) |> html_response(200), "#{path} did not render"
+      end
+    end
+
+    test "links to no Reddit, Twitter or YouTube, and to the right GitHub organisation", %{conn: conn} do
+      for path <- @pages do
+        html = conn |> get(path) |> html_response(200)
+        refute html =~ ~r/reddit\.com\/r\/bezgelor|twitter\.com|youtube\.com\/@bezgelor/i, path
+        refute html =~ "github.com/bezgelor", path
+        refute html =~ "github.com/jrimmer", path
+      end
+    end
+
+    test "never mentions how the work is produced", %{conn: conn} do
+      for path <- @pages ++ ["/community/docs/on-fidelity", "/community/docs/instance-testing",
+                             "/community/docs/ground-truth", "/community/docs/test-reports"] do
+        text =
+          conn
+          |> get(path)
+          |> html_response(200)
+          |> String.replace(~r/<[^>]+>/, " ")
+
+        # "AI" as the subject of the essay answered on /community/docs/on-fidelity is fine;
+        # creature "AI" is game vocabulary. What is not allowed is describing the work as AI's.
+        refute text =~ ~r/\bLLMs?\b|AI[- ]agents?|AI[- ]generated|done by AI|agents? (can't|cannot|on this project)|heavy use of/i,
+               "#{path} describes how the work is made"
+      end
+    end
+
+    test "the status box on the features, download and home pages says what has been tested", %{conn: conn} do
+      for path <- ~w(/ /features /download) do
+        html = conn |> get(path) |> html_response(200)
+        assert html =~ ~s(id="status-box"), path
+        assert html =~ "from level 3 to about 15", path
+        assert html =~ "Vendor stock and drops are designed", path
+        assert html =~ ~s(href="/community/docs/fidelity-map"), path
+      end
+    end
+
+    test "no placeholder screenshot boxes remain", %{conn: conn} do
+      for path <- @pages do
+        refute conn |> get(path) |> html_response(200) =~ "screenshot-placeholder", path
+      end
+    end
+  end
+
+  describe "home page" do
+    test "shows the live server status, not a fixed count", %{conn: conn} do
+      html = conn |> get("/") |> html_response(200)
+      assert html =~ ~s(id="server-status")
+      refute html =~ "Join thousands"
+      refute html =~ "Forever"
+      assert html =~ "Free. No subscription, no real-money shop."
+
+      case ServerStatus.fetch() do
+        {:ok, %{online_players: n}} ->
+          assert html =~ "Server online"
+          assert html =~ Integer.to_string(n)
+
+        :unavailable ->
+          assert html =~ "Server status unavailable"
+      end
+    end
+
+    test "its news cards are the newest three posts of the news page", %{conn: conn} do
+      home = conn |> get("/") |> html_response(200)
+      news = conn |> get("/news") |> html_response(200)
+      assert home =~ ~s(href="/news")
+
+      for post <- News.latest(3) do
+        assert home =~ post.title
+        assert news =~ post.title
+      end
+
+      for post <- News.all() do
+        assert news =~ post.title
+      end
+
+      refute home =~ "Server Launch Announcement"
+      refute home =~ "December 2024"
+      refute home =~ "News Image"
+    end
+  end
+
+  describe "server status component" do
+    test "shows the count the server reports" do
+      html =
+        render_component(&SiteComponents.server_status/1, status: {:ok, %{online_players: 12}}, class: "")
+
+      assert html =~ "Server online"
+      assert html =~ "12"
+      assert html =~ "players online"
+    end
+
+    test "says one player in the singular" do
+      html =
+        render_component(&SiteComponents.server_status/1, status: {:ok, %{online_players: 1}}, class: "")
+
+      assert html =~ "player online"
+      refute html =~ "players online"
+    end
+
+    test "says plainly when the status is unavailable, never zero players" do
+      html =
+        render_component(&SiteComponents.server_status/1, status: :unavailable, class: "")
+
+      assert html =~ "Server status unavailable"
+      refute html =~ "players online"
+      refute html =~ "Server online"
+    end
+
+    test "fetch turns a failing or silent world server into :unavailable" do
+      assert ServerStatus.fetch(fn -> raise "boom" end) == :unavailable
+      assert ServerStatus.fetch(fn -> exit(:noproc) end) == :unavailable
+      assert ServerStatus.fetch(fn -> :nonsense end) == :unavailable
+
+      assert {:ok, %{online_players: 3}} =
+               ServerStatus.fetch(fn -> %{online_players: 3, active_zones: 1, uptime_seconds: 5} end)
+    end
+  end
+
+  describe "races page" do
+    test "the class chips are exactly what the CharacterCreation table allows", %{conn: conn} do
+      html = conn |> get("/features/races") |> html_response(200)
+      doc = LazyHTML.from_document(html)
+
+      # Ground truth, straight from the data: {race_id, faction_id} => class ids
+      from_data =
+        for row <- BezgelorData.Store.get_all_character_creations(),
+            row[:enabled] == true or row["enabled"] == true,
+            (row[:classId] || row["classId"]) in [1, 2, 3, 4, 5, 7],
+            reduce: %{} do
+          acc ->
+            key = {row[:raceId] || row["raceId"], row[:factionId] || row["factionId"]}
+            Map.update(acc, key, MapSet.new([row[:classId] || row["classId"]]), &MapSet.put(&1, row[:classId] || row["classId"]))
+        end
+
+      names = %{1 => "Warrior", 2 => "Engineer", 3 => "Esper", 4 => "Medic", 5 => "Stalker", 7 => "Spellslinger"}
+
+      expected = %{
+        "Human" => {1, 167},
+        "Aurin" => {4, 167},
+        "Granok" => {3, 167},
+        "Mordesh" => {16, 167},
+        "Cassian" => {1, 166},
+        "Draken" => {5, 166},
+        "Mechari" => {12, 166},
+        "Chua" => {13, 166}
+      }
+
+      for {race, key} <- expected do
+        ids = Map.fetch!(from_data, key)
+
+        shown =
+          doc
+          |> LazyHTML.query("#race-#{String.downcase(race)} li.race-class")
+          |> Enum.map(&(&1 |> LazyHTML.text() |> String.trim()))
+          |> Enum.sort()
+
+        want =
+          if MapSet.size(ids) == 6,
+            do: ["All Classes"],
+            else: ids |> Enum.map(&names[&1]) |> Enum.sort()
+
+        assert shown == want, "#{race}: page shows #{inspect(shown)}, data allows #{inspect(want)}"
+      end
+    end
+
+    test "the corrected cases: Draken have no Medic, Chua add Warrior, Aurin add Engineer" do
+      by_name = Map.new(Races.all(), &{&1.name, &1.classes})
+      refute "Medic" in by_name["Draken"]
+      assert "Warrior" in by_name["Chua"]
+      assert "Engineer" in by_name["Aurin"]
+      assert by_name["Human"] == ["Warrior", "Engineer", "Esper", "Medic", "Stalker", "Spellslinger"]
+      assert by_name["Cassian"] == by_name["Human"]
+    end
+  end
+
+  describe "dungeons page" do
+    test "lists the built adventures, not the ones that are not built", %{conn: conn} do
+      html = conn |> get("/features/dungeons") |> html_response(200)
+
+      for name <- ["Crimelords of Whitevale", "Hycrest Insurrection", "Malgrave Trail", "Siege of Tempest Refuge"] do
+        assert html =~ name
+      end
+
+      # the ones that are not built appear only on the "Not built yet" line
+      assert html =~ "Not built yet"
+      [built, not_built] = String.split(html, ~s(id="not-built"), parts: 2)
+      for name <- ["Riot in the Void", "War of the Wilds", "Redmoon Terror", "Initialization Core Y-83"] do
+        refute built =~ name
+        assert not_built =~ name
+      end
+
+      refute html =~ "20-40 Players"
+      refute html =~ "40 Players"
+      refute html =~ "9 Bosses"
+      assert html =~ "/community/docs/instance-testing"
+    end
+
+    test "the levels it shows are the ones on the instance page of the Workshop" do
+      lines =
+        "../../../../../docs/community/instance-testing.md"
+        |> Path.expand(__DIR__)
+        |> File.read!()
+        |> String.split("\n")
+
+      for %{name: name, level: level} <- all_listed(), name != "Genetic Archives" do
+        needle = String.replace_prefix(name, "The ", "")
+        idx = Enum.find_index(lines, &(String.starts_with?(&1, "### ") and String.contains?(&1, needle)))
+        assert idx, "#{name} has no section on the instance page"
+
+        line = lines |> Enum.drop(idx + 1) |> Enum.find(&String.starts_with?(&1, "Fidelity level "))
+        [_, workshop] = Regex.run(~r/^Fidelity level ([^.]+)\./, line)
+        shown = level |> String.split(";") |> hd() |> String.replace(" throughout", "")
+        assert String.replace(workshop, "-", " to ") == shown, "#{name}: page says #{level}, Workshop says #{workshop}"
+      end
+    end
+
+    test "group sizes come from the data" do
+      for %{players: players} <- InstanceCatalog.raids(), do: assert(players == 20)
+      for %{players: players} <- InstanceCatalog.dungeons(), do: assert(players == 5)
+    end
+  end
+
+  describe "download page" do
+    test "does not offer a client, and says what the launcher does", %{conn: conn} do
+      html = conn |> get("/download") |> html_response(200)
+      refute html =~ "Download Client"
+      refute html =~ "Torrent"
+      refute html =~ "1.7.8"
+      refute html =~ "C:\\Games"
+      refute html =~ "server name should appear"
+      refute html =~ "legal gray area"
+      assert html =~ "build 16042"
+      assert html =~ "from a copy you own"
+      assert html =~ "-ExecutionPolicy Bypass"
+      assert html =~ "https://github.com/jrimmer/bezgelor/raw/main/tools/Wildstar%20-%20Bezgelor.bat"
+      assert html =~ "will be updated when the public realm opens"
+      assert html =~ "no real-money shop"
+      assert html =~ "!bug"
+      assert html =~ "fidelity-map"
+    end
+  end
+
+  describe "other content pages" do
+    test "about credits NexusForever and frames the project honestly", %{conn: conn} do
+      html = conn |> get("/about") |> html_response(200)
+      assert html =~ "github.com/NexusForever/NexusForever"
+      assert html =~ "we are grateful to everyone who built it"
+      assert html =~ "/community/docs/wildstar-delta"
+      assert html =~ "not WildStar"
+      assert html =~ "AGPL-3.0"
+      refute html =~ "preserving and reviving"
+      refute html =~ "Core Development"
+    end
+
+    test "community offers Discord and GitHub, not forums or other networks", %{conn: conn} do
+      html = conn |> get("/community") |> html_response(200)
+      assert html =~ "https://discord.gg/test-invite"
+      assert html =~ "https://github.com/jrimmer/bezgelor"
+      assert html =~ ~s(id="chat")
+      assert html =~ "help us get it right"
+    end
+
+    test "the footer says Discord chat, links the licence and carries Terms and Privacy", %{conn: conn} do
+      html = conn |> get("/") |> html_response(200)
+      assert html =~ "Discord chat"
+      refute html =~ ">Forums<"
+      assert html =~ "/blob/main/LICENSE"
+      assert html =~ ~s(href="/terms")
+      assert html =~ ~s(href="/privacy")
+    end
+  end
+
+  describe "legal pages" do
+    test "the privacy policy is a labelled draft covering what the server records", %{conn: conn} do
+      html = conn |> get("/privacy") |> html_response(200)
+      assert html =~ ~s(id="draft-banner")
+      assert html =~ "Draft, pending legal review"
+
+      for phrase <- ["event stream", "Bug reports", "7 days", "30 days", "14 days", "trusted", "SRP6",
+                     "Mail", "friends", "anonymised", "None has been published so far", "There is no opt-out",
+                     "local storage", "under 13"] do
+        assert html =~ phrase, "privacy policy does not mention #{phrase}"
+      end
+
+      # theme is local storage, not a cookie; DMCA has a real way to reach us
+      refute html =~ "Theme preferences"
+      assert html =~ ~s(id="dmca")
+      assert html =~ "https://github.com/jrimmer/bezgelor/issues"
+      assert html =~ ~s(id="cookies")
+      refute html =~ "December 2024"
+    end
+
+    test "the terms are a labelled draft covering resets, open data and age", %{conn: conn} do
+      html = conn |> get("/terms") |> html_response(200)
+      assert html =~ ~s(id="draft-banner")
+      assert html =~ "unfinished"
+      assert html =~ "reset"
+      assert html =~ ~s(id="open-data")
+      assert html =~ "at least 13 years old, or the age of digital consent"
+      refute html =~ "December 2024"
+    end
+  end
+
+  describe "titles and meta" do
+    @titles %{
+      "/" => "A community server for WildStar · Bezgelor",
+      "/features" => "Features · Bezgelor",
+      "/features/races" => "Playable races · Features · Bezgelor",
+      "/features/classes" => "Combat classes · Features · Bezgelor",
+      "/features/combat" => "Action combat · Features · Bezgelor",
+      "/features/housing" => "Player housing · Features · Bezgelor",
+      "/features/paths" => "Paths · Features · Bezgelor",
+      "/features/dungeons" => "Dungeons and raids · Features · Bezgelor",
+      "/about" => "About · Bezgelor",
+      "/terms" => "Terms of Service · Bezgelor",
+      "/privacy" => "Privacy Policy · Bezgelor",
+      "/download" => "Download · Bezgelor",
+      "/community" => "Community · Bezgelor",
+      "/news" => "News · Bezgelor",
+      "/community/docs" => "Workshop · Bezgelor",
+      "/community/docs/fidelity-map" => "Fidelity map: how close each part of Bezgelor is to WildStar · Workshop · Bezgelor",
+      "/community/docs/test-reports" => "Test reports · Workshop · Bezgelor",
+      "/login" => "Sign in · Bezgelor",
+      "/register" => "Create account · Bezgelor"
+    }
+
+    test "every public page has its own title, not the account portal's", %{conn: conn} do
+      for {path, title} <- @titles do
+        html = conn |> get(path) |> html_response(200)
+        [_, found] = Regex.run(~r/<title[^>]*>([^<]*)<\/title>/, html)
+        assert String.trim(found) |> Phoenix.HTML.html_escape() |> Phoenix.HTML.safe_to_string() ==
+                 title |> Phoenix.HTML.html_escape() |> Phoenix.HTML.safe_to_string(),
+               "#{path}: title is #{inspect(found)}"
+        refute html =~ "Account Portal", path
+      end
+    end
+
+    test "every public page has a meta description; pages with their own say something specific", %{conn: conn} do
+      descriptions =
+        for path <- ~w(/ /features /features/races /about /download /community /news /privacy /terms) do
+          html = conn |> get(path) |> html_response(200)
+          [_, d] = Regex.run(~r/<meta name="description" content="([^"]+)"/, html)
+          assert String.length(d) > 40, path
+          d
+        end
+
+      assert length(Enum.uniq(descriptions)) == length(descriptions)
+    end
+
+    test "robots.txt keeps search engines out of the account and admin pages", %{conn: conn} do
+      body = conn |> get("/robots.txt") |> response(200)
+
+      for path <- ~w(/admin /dashboard /settings /activity) do
+        assert body =~ "Disallow: #{path}"
+      end
+
+      refute body =~ ~r/^Disallow: \/$/m
+    end
+
+    test "the login page tells people who forgot their password what to do", %{conn: conn} do
+      html = conn |> get("/login") |> html_response(200)
+      assert html =~ "Forgot your password?"
+    end
+  end
+
+  describe "accessibility and no-JavaScript" do
+    test "the menu buttons are labelled and report their state; the navs have names", %{conn: conn} do
+      for path <- ~w(/ /features /download /community/docs) do
+        html = conn |> get(path) |> html_response(200)
+        assert html =~ ~s(aria-label="Open menu"), path
+        assert html =~ ~s(aria-label="Close menu"), path
+        assert html =~ ~s(aria-expanded="false"), path
+        assert html =~ ~s(aria-controls="mobile-menu"), path
+        assert html =~ ~s(aria-label="Main"), path
+        assert html =~ ~s(aria-label="Footer"), path
+        assert html =~ ~s(aria-label="Mobile"), path
+        # the mobile menu opens through :target without JavaScript
+        assert html =~ ~s(href="#mobile-menu"), path
+        # footer headings are real headings, in order after the page's own
+        assert html =~ "<h2>Legal</h2>", path
+        refute html =~ "<h4>", path
+        # contrast: nothing set in white at 40 per cent
+        refute html =~ "text-white/40", path
+      end
+    end
+
+    test "decorative emoji and icons are hidden from screen readers", %{conn: conn} do
+      html = conn |> get("/features") |> html_response(200)
+      refute html =~ ~r/<span class="[^"]*">\s*(⚔️|🔫|🛡️|🔧|✨|💚)\s*<\/span>/u
+      assert html =~ ~s(aria-hidden="true")
+    end
+
+    test "the page marks itself as JavaScript-enabled and the CSS hides animated content only then" do
+      layout =
+        Path.expand("../../../lib/bezgelor_portal_web/components/layouts/root.html.heex", __DIR__) |> File.read!()
+
+      assert layout =~ ~S|document.documentElement.classList.add("js")|
+
+      css = Path.expand("../../../assets/css/app.css", __DIR__) |> File.read!()
+      assert css =~ ".js .animate-on-scroll {"
+      assert css =~ ".js .stagger-children > * {"
+      refute css =~ ~r/^\.animate-on-scroll \{/m
+      refute css =~ ~r/^\.stagger-children > \* \{/m
+      assert css =~ "prefers-reduced-motion: reduce"
+    end
+
+    test "app.js closes the menu on Escape" do
+      js = Path.expand("../../../assets/js/app.js", __DIR__) |> File.read!()
+      assert js =~ "e.key === 'Escape'"
+      assert js =~ "aria-expanded"
+    end
+  end
+
+  defp all_listed do
+    InstanceCatalog.dungeons() ++ InstanceCatalog.adventures() ++ InstanceCatalog.expeditions() ++ InstanceCatalog.raids()
+  end
+end

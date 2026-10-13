@@ -187,11 +187,6 @@ defmodule BezgelorPortalWeb.Live.Hooks do
 
   defp handle_status_refresh(_msg, socket), do: {:cont, socket}
 
-  defp fetch_server_status do
-    try do
-      BezgelorWorld.Portal.server_status()
-    rescue
-      _ -> %{online_players: 0, active_zones: 0, uptime_seconds: 0}
-    end
-  end
+  # nil when the world server does not answer: the navbar then shows no status at all
+  defp fetch_server_status, do: BezgelorPortalWeb.ServerStatus.navbar()
 end

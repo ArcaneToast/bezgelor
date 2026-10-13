@@ -11,10 +11,11 @@
         <ul>
           <li :for={r <- reports}>
             <a href={~p"/community/docs/reports/#{r.slug}"}>{r.title}</a>
-            <span class="text-white/40 text-sm">({r.slug})</span>
+            <span class="text-white/60 text-sm">({r.slug})</span>
           </li>
         </ul>
       </div>
+      <article :if={@developer_notes != ""} class="doc-prose mt-12">{raw(@developer_notes)}</article>
     </div>
   </section>
 </Layouts.gaming>

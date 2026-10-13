@@ -11,6 +11,7 @@ defmodule BezgelorPortalWeb.Admin.AdminDashboardLive do
 
   alias BezgelorDb.{Accounts, Authorization}
   alias BezgelorPortalWeb.Admin.MetricsLive
+  alias BezgelorPortalWeb.ServerStatus
   alias BezgelorWorld.Telemetry.Alerts
 
   @impl true
@@ -39,14 +40,20 @@ defmodule BezgelorPortalWeb.Admin.AdminDashboardLive do
        permissions: permission_keys,
        stats: stats,
        recent_actions: recent_actions,
-       alerts: alerts_for(permission_keys)
+       alerts: alerts_for(permission_keys),
+       server_status: ServerStatus.fetch()
      ),
      layout: {BezgelorPortalWeb.Layouts, :admin}}
   end
 
   @impl true
-  def handle_info(:refresh_alerts, socket),
-    do: {:noreply, assign(socket, alerts: alerts_for(socket.assigns.permissions))}
+  def handle_info(:refresh_alerts, socket) do
+    {:noreply,
+     assign(socket,
+       alerts: alerts_for(socket.assigns.permissions),
+       server_status: ServerStatus.fetch()
+     )}
+  end
 
   defp alerts_for(permission_keys),
     do: if("server.view_metrics" in permission_keys, do: Alerts.active(), else: [])
@@ -87,8 +94,8 @@ defmodule BezgelorPortalWeb.Admin.AdminDashboardLive do
             <.icon name="hero-globe-alt" class="size-8" />
           </div>
           <div class="stat-title">Online Players</div>
-          <div class="stat-value text-info">--</div>
-          <div class="stat-desc">Real-time tracking coming soon</div>
+          <div id="online-players" class="stat-value text-info">{online_players(@server_status)}</div>
+          <div class="stat-desc">{online_desc(@server_status)}</div>
         </div>
 
         <div class="stat">
@@ -96,8 +103,8 @@ defmodule BezgelorPortalWeb.Admin.AdminDashboardLive do
             <.icon name="hero-server" class="size-8" />
           </div>
           <div class="stat-title">Server Status</div>
-          <div class="stat-value text-success">Online</div>
-          <div class="stat-desc">Portal operational</div>
+          <div id="server-status" class={["stat-value", status_class(@server_status)]}>{status_label(@server_status)}</div>
+          <div class="stat-desc">{status_desc(@server_status)}</div>
         </div>
       </div>
 
@@ -237,6 +244,23 @@ defmodule BezgelorPortalWeb.Admin.AdminDashboardLive do
       character_count: Accounts.count_characters()
     }
   end
+
+  defp online_players({:ok, %{online_players: n}}), do: n
+  defp online_players(:unavailable), do: "--"
+
+  defp online_desc({:ok, _}), do: "Connected to the world server"
+  defp online_desc(:unavailable), do: "The world server did not answer"
+
+  defp status_label({:ok, _}), do: "Online"
+  defp status_label(:unavailable), do: "Unavailable"
+
+  defp status_class({:ok, _}), do: "text-success"
+  defp status_class(:unavailable), do: "text-warning"
+
+  defp status_desc({:ok, %{active_zones: zones, uptime_seconds: seconds}}),
+    do: "#{zones} zone instances, up #{BezgelorPortal.GameData.format_play_time(seconds)}"
+
+  defp status_desc(:unavailable), do: "World server not reachable from the portal"
 
   # Format stat for display
   defp format_stat(nil), do: "--"

@@ -60,7 +60,7 @@ defmodule BezgelorPortalWeb.DashboardLive do
           Problems you reported in the game with <code>!bug</code> or the Report a Bug window, and what became of them.
         </p>
         <p :if={@bug_reports == []} class="text-base-content/50">
-          You have not sent any reports. In the game, type <code>!bug</code> in the chat window to start.
+          You have not sent any reports. In the game, type <code>!bug</code> in the chat window to start (<a href="/help/reporting-bugs" class="link">how it works</a>).
         </p>
         <div :if={@bug_reports != []} class="overflow-x-auto">
           <table class="table table-sm bg-base-100">
