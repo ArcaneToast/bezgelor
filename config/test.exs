@@ -91,3 +91,7 @@ config :bezgelor_world, send_archive_updates: true
 config :bezgelor_world, :bug_reports,
   sync_enabled: false,
   workspace: "/nonexistent/bezgelor-test-no-beads"
+
+# Login notices: no chat lines or windows after every test login. The tests that check them turn
+# them on (with a short delay) themselves.
+config :bezgelor_world, :notices, enabled: false

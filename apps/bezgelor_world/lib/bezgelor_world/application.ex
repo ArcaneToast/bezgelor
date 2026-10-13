@@ -58,6 +58,8 @@ defmodule BezgelorWorld.Application do
       BezgelorWorld.Mail.Service,
       # Player bug reports: recent casts and targets, the log buffer, the br sync job
       BezgelorWorld.BugReport.Supervisor,
+      # Login notices: sends the active notices a few seconds after a login (docs/design/login-notices.md)
+      BezgelorWorld.Notices,
       # Ends commodity orders and auctions whose time is up (everything it ends is in the database)
       BezgelorWorld.Marketplace.Sweeper,
       # Recent loot hand-outs for the portal (an ETS window the zones write to)

@@ -76,13 +76,41 @@ defmodule BezgelorRealm.Integration.RealmFlowTest do
     end
 
     test "a valid game token is accepted and gets the realm info", %{socket: socket} do
+      BezgelorDb.Repo.delete_all(BezgelorDb.Schema.Notice)
       {email, token} = account_with_token()
       send_auth(socket, email: email, game_token: token)
 
       assert {:server_auth_accepted, _} = recv_encrypted(socket)
+      # No login notices: an empty realm message list.
       assert {:server_realm_messages, <<0::little-32>>} = recv_encrypted(socket)
       assert {:server_realm_info, info} = recv_encrypted(socket)
       assert byte_size(info) > 0
+    end
+
+    test "the realm messages are the titles of the published login notices", %{socket: socket} do
+      alias BezgelorProtocol.Packets.Realm.ServerRealmMessages
+
+      BezgelorDb.Repo.delete_all(BezgelorDb.Schema.Notice)
+      {:ok, _} = BezgelorDb.Notices.create(%{title: "Found a bug? Type !bug in chat", status: "published", position: 1})
+      {:ok, _} = BezgelorDb.Notices.create(%{title: "Not yet", status: "draft"})
+      {:ok, _} = BezgelorDb.Notices.create(%{title: "Be excellent to each other", status: "published", position: 2})
+
+      {email, token} = account_with_token()
+      send_auth(socket, email: email, game_token: token)
+
+      assert {:server_auth_accepted, _} = recv_encrypted(socket)
+      assert {:server_realm_messages, payload} = recv_encrypted(socket)
+
+      expected = %ServerRealmMessages{
+        messages: [
+          %ServerRealmMessages.Message{index: 0, message: "Found a bug? Type !bug in chat"},
+          %ServerRealmMessages.Message{index: 1, message: "Be excellent to each other"}
+        ]
+      }
+
+      {:ok, w} = ServerRealmMessages.write(expected, BezgelorProtocol.PacketWriter.new())
+      assert payload == BezgelorProtocol.PacketWriter.to_binary(w)
+      assert {:server_realm_info, _} = recv_encrypted(socket)
     end
 
     test "a game token works once: presenting it again is denied (issue #105)", %{socket: socket, port: port} do
