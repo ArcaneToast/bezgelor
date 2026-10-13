@@ -1186,12 +1186,25 @@ defmodule BezgelorWorld.Spell.Caster do
         _ -> []
       end
 
+    # A spell often has several Spell4Telegraph rows of one shape: the hidden damage row and the
+    # decals the client draws for the caster, allies and enemies (Telekinetic Strike has three, Mind
+    # Burst two). A unit inside rows of the same geometry is one target, hit once per effect: an
+    # Esper's Telekinetic Strike hit a lone creature three times (one hit per row), three times the
+    # damage of the other classes' builders
+    # (docs/research/2026-10-12-day-one.md).
+    # Rows of different geometry stay separate (a spell with two shapes hits a unit in both twice,
+    # as NexusForever does).
     telegraphed =
       for t <- telegraphs,
           candidate <- units_near(world, t.position, Telegraph.search_radius(t) + @search_margin),
           candidate.guid != unit.guid,
           Telegraph.inside?(t, candidate.position, Map.get(candidate, :hit_radius, 1.0)),
-          do: target(@target_telegraph, candidate)
+          do: {geometry_key(t), candidate.guid, target(@target_telegraph, candidate)}
+
+    telegraphed =
+      telegraphed
+      |> Enum.uniq_by(fn {geometry, guid, _target} -> {geometry, guid} end)
+      |> Enum.map(fn {_geometry, _guid, target} -> target end)
 
     # A creature's spell with no telegraph at all whose effects aim at
     # "telegraph" targets (the Bruiser Bot's Crush: a channel proxying its hit,
@@ -1212,6 +1225,11 @@ defmodule BezgelorWorld.Spell.Caster do
          else: {@target_caster, primary}
 
     [target(caster_flags, unit) | primary] ++ telegraphed
+  end
+
+  # What makes two telegraph rows the same area: shape, its parameters, placement and facing.
+  defp geometry_key(%Telegraph{telegraph_damage: td, position: position, yaw: yaw}) do
+    {Map.get(td, :damageShapeEnum), for(i <- 0..5, do: Map.get(td, :"param0#{i}")), position, yaw}
   end
 
   @target_mechanic_self_or_ally 4

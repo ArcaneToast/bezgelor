@@ -107,21 +107,58 @@
         },
         "4": {
           "name": "Telegraph",
-          "meaning": "Units inside the cast's telegraphs.",
+          "meaning": "Units inside the cast's telegraphs. A unit inside several Spell4Telegraph rows of the same geometry (the hidden damage row and the decals drawn for caster, allies and enemies) is one target and is hit once per effect.",
           "status": "probable",
           "evidence": [
             {
               "kind": "nf",
               "source": "SpellEffectTargetFlags.Telegraph",
               "note": "0x04"
+            },
+            {
+              "kind": "data-correlation",
+              "source": "Spell4Telegraph rows of the levelling classes' abilities",
+              "note": "Telekinetic Strike has three rows of one shape (flags 64 display 0; 1568 display 15; 4640 display 14), Mind Burst two (64 display 0; 9760 display 7), Electrocute, Zap, Punish, Frenzy and Flash Freeze two each (a display-0 row plus a decal); the Warrior and Spellslinger builders one. Treating each row as a target hit a lone creature three times per Telekinetic Strike (86, 123, 87), three times the damage of the other classes' builders."
+            },
+            {
+              "kind": "observation",
+              "source": "docs/research/2026-10-12-day-one.md",
+              "note": "Day-one grind at level 7: Esper 264 damage per second against Warrior 99 and Spellslinger 94 with a hit per row; 121, 113 and 90 with one hit per distinct geometry."
             }
           ],
           "consumers": [
             "BezgelorWorld.Spell.Caster"
           ],
-          "tests": [],
-          "hypotheses": [],
-          "next_experiment": "",
+          "tests": [
+            "apps/bezgelor_world/test/combat/telegraph_rows_test.exs"
+          ],
+          "hypotheses": [
+            {
+              "statement": "A unit is hit once per effect however many telegraph rows contain it (the rows with display flags are decals of the damage row).",
+              "confidence": "medium",
+              "evidence": [
+                {
+                  "kind": "design",
+                  "source": "the classes' builders are tuned alike; the one-row builders (Relentless Strikes, Quick Draw) deal about a third of the old Esper figure"
+                }
+              ],
+              "counter_evidence": []
+            },
+            {
+              "statement": "Each row is a separate hit (NexusForever adds one target per row and unit).",
+              "confidence": "low",
+              "evidence": [
+                {
+                  "kind": "nf",
+                  "source": "NexusForever Spell.cs: one SpellTargetInfo per telegraph and unit"
+                }
+              ],
+              "counter_evidence": [
+                "Telekinetic Strike would deal three times the damage of the other classes' builders at level 1"
+              ]
+            }
+          ],
+          "next_experiment": "Cast Telekinetic Strike at a training dummy in the client and read the combat log: one damage line per cast (matches) or three.",
           "special_cases": []
         },
         "8": {

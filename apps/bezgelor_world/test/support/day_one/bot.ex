@@ -80,6 +80,17 @@ defmodule BezgelorWorld.DayOne.Bot do
             # Log mark at the start of the current step (blockers carry the
             # server's warnings since).
             step_mark: 0,
+            # When the equipment was last repaired (or the repair last failed).
+            repair_at: nil,
+            # Deaths by creature id (a person stops attacking what has killed them twice).
+            killed_by: %{},
+            # When the resurrection offer arrived and has not been taken (bot version 2 waits for the
+            # creatures that killed it to leave).
+            rez_since: nil,
+            # The last place nothing hostile was near (where to go after waking beside the pack that
+            # killed us), and whether we just woke.
+            safe_pos: nil,
+            woke: false,
             packets: 0
 
   @type t :: %__MODULE__{}
@@ -268,9 +279,12 @@ defmodule BezgelorWorld.DayOne.Bot do
   defp scenario_start(%{config: %{start_at: {world, {x, y, z}, level}}} = s) do
     s = chat(s, "character level #{level}")
     {s, _} = pump(s, 1_500)
+    # DAY_ONE_WEAR=<percent>: start with every worn item at that durability (exercises the repair trip).
+    s = if wear = Map.get(s.config, :wear), do: elem(pump(chat(chat(s, "currency character add credits 5000"), "durability set #{wear}"), 800), 0), else: s
     s = teleport(s, world, {x, y, z})
     s = %{s | level: current_level(s)}
     s = maybe_level_up(s)
+    s = if Map.has_key?(s.config, :grind), do: %{s | safe_pos: s.position, config: Map.put(s.config, :grind, Map.put(s.config.grind, :anchor, s.position))}, else: s
     note(s, "scenario: level #{level} at world #{world} #{inspect(round_pos({x, y, z}))}, quests #{inspect(Map.get(s.config, :only_quests))}")
   end
 
@@ -318,6 +332,7 @@ defmodule BezgelorWorld.DayOne.Bot do
     if now_ms() > s.deadline_ms + 60_000, do: throw({:day_one_budget, s})
 
     Clock.pumped(ms)
+    s = maybe_wake(s)
     {client, packets} = TestClient.collect(s.client, ms)
     client = TestClient.clear(client)
     {client, failures} = TestClient.take_failures(client)
@@ -328,10 +343,32 @@ defmodule BezgelorWorld.DayOne.Bot do
 
     s = %{s | recent: Enum.take(recent, 4000), pkt_seq: seq}
     s = Enum.reduce(failures, s, &oracle_failure(&2, &1))
+    s = if Map.get(s.config, :trace), do: Enum.reduce(packets, s, &trace_packet(&2, &1)), else: s
     s = Enum.reduce(packets, s, &handle_packet(&2, &1))
     Process.put(:day_one_last, s)
     {s, packets}
   end
+
+  # DAY_ONE_TRACE=1: our spell traffic with times, as notes (what a fight really does).
+  @traced [:server_spell_start, :server_spell_go, :server_spell_finish, :server_spell_interrupted1, :server_spell_cast_result, :server_spell_threshold_update, :server_spell_threshold_clear]
+
+  defp trace_packet(s, {op, data}) when op in @traced do
+    if length(s.report.notes) < 600 do
+      cast = case data do <<id::little-32, _::bits>> -> id; _ -> nil end
+      extra =
+        case op do
+          :server_spell_start -> with {:ok, sp, _} <- BezgelorProtocol.PacketReader.read_bits(BezgelorProtocol.PacketReader.new(binary_part(data, 4, byte_size(data) - 4)), 18), do: " spell4=#{sp}", else: (_ -> "")
+          :server_spell_cast_result -> with {:ok, _sp, r} <- BezgelorProtocol.PacketReader.read_bits(BezgelorProtocol.PacketReader.new(binary_part(data, 4, byte_size(data) - 4)), 18), {:ok, res, _} <- BezgelorProtocol.PacketReader.read_bits(r, 9), do: " result=0x#{Integer.to_string(res, 16)}", else: (_ -> "")
+          _ -> ""
+        end
+
+      note(s, "trace #{round(now_ms() - s.started_ms)} ms #{op} cast=#{cast}#{extra}")
+    else
+      s
+    end
+  end
+
+  defp trace_packet(s, _), do: s
 
   # Pump until a packet matches `pred` (also among the ones just taken).
   defp await(s, pred, timeout) do
@@ -464,11 +501,17 @@ defmodule BezgelorWorld.DayOne.Bot do
       _ -> s
     end
   end
-  defp handle_packet(s, {:server_combat_log, _}), do: %{s | report: Report.count(s.report, :combat_log_entries)}
+  defp handle_packet(s, {:server_combat_log, data}) do
+    s = %{s | report: Report.count(s.report, :combat_log_entries)}
+    log_entry(s, data)
+  end
 
   defp handle_packet(s, {:server_resurrection_show, _}) do
     s = %{s | deaths: s.deaths + 1, report: Report.count(s.report, :deaths)}
-    send_msg(s, :client_resurrect_accept, Wire.resurrect_accept(s.guid, 1))
+
+    if v2?(s),
+      do: %{s | rez_since: now_ms()},
+      else: send_msg(s, :client_resurrect_accept, Wire.resurrect_accept(s.guid, 1))
   end
 
   defp handle_packet(s, {:server_change_world, _}) do
@@ -498,6 +541,63 @@ defmodule BezgelorWorld.DayOne.Bot do
   end
 
   defp handle_packet(s, _), do: s
+
+  # Damage and heal entries of the combat log (CombatLogDamage 3, CombatLogHeal 12) by spell,
+  # for what we dealt and what we took: where a class's damage and a creature's come from.
+  defp log_entry(s, data) do
+    alias BezgelorProtocol.PacketReader, as: R
+    r = R.new(data)
+    {:ok, type, r} = R.read_bits(r, 6)
+
+    parsed =
+      case type do
+        3 ->
+          with {:ok, mitigated, r} <- R.read_uint32(r),
+               {:ok, _raw, r} <- R.read_uint32(r),
+               {:ok, shield, r} <- R.read_uint32(r),
+               {:ok, absorbed, r} <- R.read_uint32(r),
+               {:ok, _overkill, r} <- R.read_uint32(r),
+               {:ok, _glance, r} <- R.read_uint32(r),
+               {:ok, _, r} <- R.read_bits(r, 3),
+               {:ok, _, r} <- R.read_bits(r, 3),
+               {:ok, _, r} <- R.read_bits(r, 8),
+               {:ok, caster, r} <- R.read_uint32(r),
+               {:ok, target, r} <- R.read_uint32(r),
+               {:ok, spell4, r} <- R.read_bits(r, 18),
+               {:ok, result, _} <- R.read_bits(r, 4),
+               do: {:damage, caster, target, spell4, mitigated + shield + absorbed, result},
+               else: (_ -> nil)
+
+        12 ->
+          with {:ok, amount, r} <- R.read_uint32(r),
+               {:ok, _overheal, r} <- R.read_uint32(r),
+               {:ok, _absorption, r} <- R.read_uint32(r),
+               {:ok, _, r} <- R.read_bits(r, 8),
+               {:ok, caster, r} <- R.read_uint32(r),
+               {:ok, target, r} <- R.read_uint32(r),
+               {:ok, spell4, r} <- R.read_bits(r, 18),
+               {:ok, result, _} <- R.read_bits(r, 4),
+               do: {:heal, caster, target, spell4, amount, result},
+               else: (_ -> nil)
+
+        _ ->
+          nil
+      end
+
+    case parsed do
+      {kind, caster, target, spell4, amount, result} ->
+        cond do
+          caster == s.guid -> %{s | report: Report.hit(s.report, :dealt, kind, spell4, amount, result)}
+          target == s.guid -> %{s | report: Report.hit(s.report, :taken, kind, spell4, amount, result)}
+          true -> s
+        end
+
+      nil ->
+        s
+    end
+  rescue
+    _ -> s
+  end
 
   # A world change the bot didn't ask for (a spell's teleport): finish loading.
   defp settle_world_change(s) do
@@ -699,11 +799,14 @@ defmodule BezgelorWorld.DayOne.Bot do
   end
 
   # One thing to do: turn in, work on a quest, pick up quests, move on.
+  defp next_step(%{config: %{grind: _}} = s), do: {:ok, grind_step(s)}
+
   defp next_step(s) do
     s = %{s | step_mark: LogCapture.mark()}
     log = quest_log(s)
     s = %{s | level: current_level(s)}
     s = recover(s)
+    s = maybe_repair(s)
 
     s = if s.config.mode == :fast, do: fast_catch_up(s, log), else: s
 
@@ -712,6 +815,50 @@ defmodule BezgelorWorld.DayOne.Bot do
       (q = work_candidate(s, log)) != nil -> {:ok, work_on(s, q, log)}
       (offer = accept_candidate(s, log)) != nil -> {:ok, accept(s, offer)}
       true -> move_on(s, log)
+    end
+  end
+
+  # The grind scenario (`DAY_ONE_GRIND`): fight the nearest creatures of about the
+  # character's level around the start point, nothing else, for the whole budget.
+  # Class against class on equal ground: the fight records (time to kill, damage
+  # taken) are the measurement, not the quests.
+  defp grind_step(s) do
+    s = s |> settle_world_change() |> maybe_level_up()
+    s = recover(s)
+
+    anchor = s.config.grind.anchor
+    s = if Knowledge.distance(s.position, anchor) > 150, do: travel(s, s.world, anchor), else: s
+
+    all = creatures_near(s, s.position, 90)
+
+    candidates =
+      all
+      |> Enum.filter(fn c ->
+        alive?(c) and abs(c.entity.level - s.level) <= s.config.grind.spread and
+          not MapSet.member?(s.futile, c.entity.creature_id) and attackable_by_me?(s, c) and
+          not Enum.any?(BezgelorWorld.Scripts.CombatTrainingRoom.dummies(), &(&1 == c.entity.creature_id))
+      end)
+
+    # Not the elites and bosses among them: more than 1.8 times the middle creature's health.
+    candidates =
+      case candidates |> Enum.map(& &1.entity.max_health) |> Enum.sort() do
+        [] -> candidates
+        healths -> Enum.filter(candidates, &(&1.entity.max_health <= 1.8 * Enum.at(healths, div(length(healths), 2))))
+      end
+
+    candidates =
+      if v2?(s),
+        do: pull_order(s, all, candidates),
+        else: Enum.sort_by(candidates, &Knowledge.distance(&1.entity.position, s.position))
+
+    case candidates do
+      [] ->
+        {s, _} = Clock.within(:combat, fn -> pump(s, 3_000) end)
+        s
+
+      [c | _] ->
+        s = fight(s, c)
+        s |> vacuum() |> equip_upgrades() |> manage_bags() |> maybe_repair()
     end
   end
 
@@ -1153,7 +1300,7 @@ defmodule BezgelorWorld.DayOne.Bot do
 
           {:ok, s, target} ->
             s = fight(s, target)
-            s = s |> vacuum() |> equip_upgrades() |> manage_bags()
+            s = s |> vacuum() |> equip_upgrades() |> manage_bags() |> maybe_repair()
             kill_loop(s, quest, objective, index, ids, needed, budget, kills + 1)
         end
     end
@@ -1233,11 +1380,12 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   defp nearest_live(s, ids, range) do
     set = MapSet.new(ids)
+    all = creatures_near(s, s.position, range)
+    live = Enum.filter(all, &(MapSet.member?(set, &1.entity.creature_id) and alive?(&1)))
 
-    s
-    |> creatures_near(s.position, range)
-    |> Enum.filter(&(MapSet.member?(set, &1.entity.creature_id) and alive?(&1)))
-    |> Enum.min_by(&Knowledge.distance(&1.entity.position, s.position), fn -> nil end)
+    if v2?(s),
+      do: s |> pull_order(all, live) |> List.first(),
+      else: Enum.min_by(live, &Knowledge.distance(&1.entity.position, s.position), fn -> nil end)
   end
 
   defp find_unit(s, creature_id, position, range) do
@@ -1505,18 +1653,21 @@ defmodule BezgelorWorld.DayOne.Bot do
   defp fight(s, c, until \\ nil), do: Clock.within(:combat, fn -> fight_untimed(s, c, until) end)
 
   defp fight_untimed(s, c, until) do
-    guid = c.entity.guid
     s = await_alive(s)
+    {s, c} = if v2?(s), do: prepare_fight(s, c), else: {s, c}
+    guid = c.entity.guid
     s = approach(s, c)
     s = send_msg(s, :client_entity_select, Wire.entity_select(guid))
     started = now_ms()
     c0 = creature(s, guid)
+    pre = fight_pre(s, c0)
     casts0 = Map.get(s.report.counters, :casts, 0)
     Process.put(:day_one_fight_hp, {c0 && c0.entity.health, now_ms()})
     s = fight_loop(s, guid, started + fight_budget(s), 0, until)
     secs = div(now_ms() - started, 1000)
     s = %{s | report: Report.count(s.report, :fight_seconds, secs)}
     s = fight_diagnosis(s, c0, creature(s, guid), secs, Map.get(s.report.counters, :casts, 0) - casts0, until)
+    s = fight_record(s, pre, c0, creature(s, guid), secs, Map.get(s.report.counters, :casts, 0) - casts0, until)
 
     if alive?(creature(s, guid)) do
       %{s | report: Report.count(s.report, :fights_unfinished)}
@@ -1550,6 +1701,98 @@ defmodule BezgelorWorld.DayOne.Bot do
         false
     end
   end
+
+  # The state a fight starts in: ours (health, how worn the equipment is) and the
+  # creatures already fighting around the target (its pack).
+  defp fight_pre(s, c0) do
+    me = me(s)
+
+    items =
+      safe(fn -> BezgelorDb.Inventory.get_items(s.character_id, :equipped) end) || []
+
+    durable = for i <- items, is_number(Map.get(i, :durability)), do: i.durability
+
+    others =
+      if c0 do
+        s |> creatures_near(c0.entity.position, 15) |> Enum.count(fn c -> c.entity.guid != c0.entity.guid and alive?(c) and BezgelorCore.AI.in_combat?(c.ai) end)
+      else
+        0
+      end
+
+    %{
+      hp: me && me.health,
+      max_hp: me && me.max_health,
+      broken: Enum.count(durable, &(&1 <= 0)),
+      pieces: length(durable),
+      durability: if(durable == [], do: nil, else: round(Enum.sum(durable) / length(durable))),
+      pack: others
+    }
+  end
+
+  # One record per fight (the cause analysis of #129's follow-up: time to kill,
+  # damage taken and what the fight started with, per class and creature level).
+  defp fight_record(s, pre, c0, c1, secs, casts, until) do
+    if c0 == nil do
+      s
+    else
+      outcome =
+        cond do
+          not alive?(c1) -> :killed
+          dead?(s) -> :died
+          is_function(until, 1) and until.(s) -> :goal
+          futile?(c1) -> :futile
+          true -> :timeout
+        end
+
+      me = me(s)
+      hp0 = c0.entity.health
+      hp1 = if c1, do: c1.entity.health, else: 0
+
+      record = %{
+        at_s: round((now_ms() - s.started_ms) / 1000),
+        player_level: s.level,
+        creature: c0.entity.creature_id,
+        creature_level: c0.entity.level,
+        creature_hp: c0.entity.max_health,
+        outcome: outcome,
+        secs: secs,
+        casts: casts,
+        dealt: max(hp0 - max(hp1, 0), 0),
+        hp_before: pre.hp,
+        max_hp: pre.max_hp,
+        hp_after: me && me.health,
+        broken: pre.broken,
+        pieces: pre.pieces,
+        durability: pre.durability,
+        pack: pre.pack
+      }
+
+      s = %{s | report: Report.fight(s.report, record)}
+      avoid_killer(s, c0, outcome)
+    end
+  end
+
+  # Version 2: what has killed us twice (the [GROUP 2+] elites of the WANTED quests, alone) is left
+  # alone, as the futile targets are: the objective is given up for the time being, not fought to
+  # a sixth death.
+  defp avoid_killer(s, c0, :died) do
+    if v2?(s) do
+      id = c0.entity.creature_id
+      n = Map.get(s.killed_by, id, 0) + 1
+      s = %{s | killed_by: Map.put(s.killed_by, id, n)}
+
+      if n >= 2 do
+        s = %{s | futile: MapSet.put(s.futile, id), report: Report.count(s.report, :creatures_avoided)}
+        note(s, "avoiding creature #{id} #{inspect(Knowledge.creature_name(id))} (L#{c0.entity.level}, #{c0.entity.max_health} health): it has killed us twice")
+      else
+        s
+      end
+    else
+      s
+    end
+  end
+
+  defp avoid_killer(s, _c0, _outcome), do: s
 
   # Why fights end as they do (#129): counted by outcome with their seconds, and the
   # first unfinished ones described (creature, its health, ours, casts, seconds).
@@ -1610,6 +1853,7 @@ defmodule BezgelorWorld.DayOne.Bot do
         target = c.entity.position
         # Only move when the target got away (moving cancels a cast).
         s = if Knowledge.distance(s.position, target) > 4.5, do: move_to(s, near(target, s.position, 2.5), target), else: s
+        s = if v2?(s), do: face_target(s, target), else: s
         s = rotation_cast(s, guid, n)
         {s, _} = pump(s, 250)
         fight_loop(s, guid, deadline, n + 1, until)
@@ -1638,6 +1882,10 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   # Press the next ability of the action set (round robin); the default attack in between.
   defp rotation_cast(s, guid, n) do
+    if v2?(s), do: rotation_cast_v2(s, guid, n), else: rotation_cast_basic(s, guid, n)
+  end
+
+  defp rotation_cast_basic(s, guid, n) do
     slotted =
       for base <- s.las, i = Enum.find_index(s.abilities, &(&1 == base)), i != nil, do: i
 
@@ -1655,6 +1903,310 @@ defmodule BezgelorWorld.DayOne.Bot do
 
       _ ->
         cast(s, Enum.at(ready, rem(n, length(ready))), guid)
+    end
+  end
+
+  # -- the player's habits (bot version 2) ------------------------------------------------------
+  #
+  # The first strict runs (#129) pressed every slotted ability in turn, heals and shields
+  # included, fought on at half health after each death and never rested between kills of
+  # one objective or repaired the equipment that every death wears down (Durability: 10% a
+  # death, a broken item gives no stats). Version 2 plays as a person does: damage
+  # abilities in turn, a heal below half health and a shield below three quarters, rest
+  # to nearly full health before the next fight (and fight whatever attacks meanwhile),
+  # repair at a vendor when the equipment is worn. `DAY_ONE_BOT=basic` runs version 1.
+
+  defp v2?(s), do: Map.get(s.config, :bot, :v2) == :v2
+
+  # Face the target before casting: the narrow telegraphs (Telekinetic Strike's rectangle, Quick
+  # Draw's long cone) are placed along the caster's facing, so a creature that circles us is
+  # missed. A turn on the spot doesn't interrupt a cast (Caster.moved).
+  defp face_target(s, target), do: move_to(s, s.position, target)
+
+  # What an ability does, from its Spell4Effects (proxies followed): :heal (Heal 10),
+  # :shield (Absorption 29), else :damage (attacks and everything else).
+  defp ability_kind(base) do
+    key = {:day_one_kind, base}
+
+    case Process.get(key) do
+      nil ->
+        kind = compute_kind(base)
+        Process.put(key, kind)
+        kind
+
+      kind ->
+        kind
+    end
+  end
+
+  defp compute_kind(base) do
+    case BezgelorData.Store.get_spell4_for_tier(base, 1) do
+      {:ok, spell4} ->
+        types = effect_types(spell4.id, 0)
+
+        cond do
+          Enum.any?(types, &(&1 in [8, 12, 33])) -> :damage
+          10 in types -> :heal
+          29 in types -> :shield
+          true -> :damage
+        end
+
+      _ ->
+        :damage
+    end
+  end
+
+  defp effect_types(spell4_id, depth) do
+    # A charged ability's stages are other spells (Spell4Thresholds: Vitality Burst heals in its C1).
+    staged =
+      if depth < 3,
+        do: Enum.flat_map(BezgelorData.Store.get_spell4_thresholds(spell4_id), &effect_types(&1.spell4IdToCast, depth + 1)),
+        else: []
+
+    staged ++ own_effect_types(spell4_id, depth)
+  end
+
+  defp own_effect_types(spell4_id, depth) do
+    for ef <- BezgelorData.Store.get_spell4_effects(spell4_id), reduce: [] do
+      acc ->
+        case Map.get(ef, :effectType) do
+          26 when depth < 3 ->
+            sub =
+              case Map.get(ef, :dataBits08, 0) do
+                1 ->
+                  case BezgelorData.Store.get_spell4_for_tier(Map.get(ef, :dataBits00, 0), 1) do
+                    {:ok, sp} -> sp.id
+                    _ -> nil
+                  end
+
+                _ ->
+                  Map.get(ef, :dataBits00, 0)
+              end
+
+            acc ++ if(sub, do: effect_types(sub, depth + 1), else: [])
+
+          type ->
+            acc ++ [type]
+        end
+    end
+  end
+
+  defp hp_fraction(s) do
+    case me(s) do
+      %{health: h, max_health: m} when is_integer(m) and m > 0 -> h / m
+      _ -> 1.0
+    end
+  end
+
+  defp rotation_cast_v2(s, guid, n) do
+    slotted = for base <- s.las, i = Enum.find_index(s.abilities, &(&1 == base)), i != nil, do: {i, ability_kind(base)}
+    now = now_ms()
+    ready = Enum.filter(slotted, fn {i, _} -> Map.get(s.ready_at, i, now) <= now end)
+    busy? = is_integer(s.busy_until) and now < s.busy_until
+    hp = hp_fraction(s)
+    of_kind = fn kind -> for {i, ^kind} <- ready, do: i end
+
+    cond do
+      slotted == [] ->
+        send_msg(s, :client_cast_default_attack, Wire.default_attack())
+
+      busy? ->
+        s
+
+      hp < 0.5 and of_kind.(:heal) != [] ->
+        s = cast(s, hd(of_kind.(:heal)), s.guid)
+        %{s | report: Report.count(s.report, :heals_cast)}
+
+      hp < 0.75 and of_kind.(:shield) != [] ->
+        s = cast(s, hd(of_kind.(:shield)), s.guid)
+        %{s | report: Report.count(s.report, :shields_cast)}
+
+      of_kind.(:damage) != [] ->
+        damage = of_kind.(:damage)
+        cast(s, Enum.at(damage, rem(n, length(damage))), guid)
+
+      true ->
+        s
+    end
+  end
+
+  # Before a fight: rest to nearly full health (the fight starts anyway when something
+  # attacks meanwhile), then the target is the nearest creature already fighting us.
+  defp prepare_fight(s, c) do
+    s = s |> retreat_after_wake() |> rest_up() |> note_safe_place()
+
+    case attacker_of_mine(s) do
+      nil -> {s, c}
+      other -> {s, other}
+    end
+  end
+
+  # Woke beside the pack: leave at once for the last place that was quiet (a person runs).
+  defp retreat_after_wake(%{woke: true, safe_pos: {_, _, _} = safe} = s) do
+    s = %{s | woke: false, report: Report.count(s.report, :retreats)}
+    if Knowledge.distance(s.position, safe) > 20, do: Clock.within(:recover, fn -> travel(s, s.world, safe) end), else: s
+  end
+
+  defp retreat_after_wake(s), do: %{s | woke: false}
+
+  # Remember where we stand when no hostile creature is within 30 of us.
+  defp note_safe_place(s) do
+    if hostile_near?(s, s.position, 30), do: s, else: %{s | safe_pos: s.position}
+  end
+
+  defp hostile_near?(s, position, range) do
+    s
+    |> creatures_near(position, range)
+    |> Enum.any?(fn c -> alive?(c) and attackable_by_me?(s, c) end)
+  end
+
+  defp attackable_by_me?(s, c), do: BezgelorWorld.Faction.can_attack?(s.config.faction, c.entity.faction)
+
+  # How many other live hostile creatures stand within 18 of `c` (its pack: walking up to it
+  # wakes them too). `all` is the creatures around.
+  defp pack_size(s, all, c) do
+    Enum.count(all, fn o ->
+      o.entity.guid != c.entity.guid and alive?(o) and attackable_by_me?(s, o) and
+        Knowledge.distance(o.entity.position, c.entity.position) <= 18
+    end)
+  end
+
+  # Targets by pack size (a lone creature first, a pack of 1 next, bigger packs last), then distance.
+  defp pull_order(s, all, candidates) do
+    Enum.sort_by(candidates, fn c ->
+      bucket = case pack_size(s, all, c) do 0 -> 0; 1 -> 1; n when n <= 3 -> 2; _ -> 3 end
+      {bucket, Knowledge.distance(c.entity.position, s.position)}
+    end)
+  end
+
+  # Wake Here (the only resurrection the server offers, at the body with half the health) once the
+  # creatures that killed us have gone home - they drop the threat on their next tick - or after
+  # 40 s whatever is there. Waking at once beside the pack that just won was most of the first
+  # strict runs' deaths (a death every few seconds, each wearing the equipment down).
+  @wake_wait_ms 40_000
+
+  defp maybe_wake(%{rez_since: nil} = s), do: s
+
+  defp maybe_wake(s) do
+    waited = now_ms() - s.rez_since
+
+    if waited >= @wake_wait_ms or not hostile_near_body?(s) do
+      s = %{s | rez_since: nil, woke: true}
+      send_msg(s, :client_resurrect_accept, Wire.resurrect_accept(s.guid, 1))
+    else
+      s
+    end
+  end
+
+  defp hostile_near_body?(s) do
+    s
+    |> creatures_near(s.position, 30)
+    |> Enum.any?(fn c -> alive?(c) and BezgelorCore.AI.in_combat?(c.ai) end)
+  end
+
+  @rest_below 0.7
+  @rest_until 0.92
+
+  defp rest_up(s) do
+    if hp_fraction(s) < @rest_below and not dead?(s), do: Clock.within(:recover, fn -> rest_loop(s, hp_fraction(s), 0) end), else: s
+  end
+
+  defp rest_loop(s, last, n) do
+    hp = hp_fraction(s)
+
+    cond do
+      hp >= @rest_until -> s
+      n >= 90 -> s
+      dead?(s) -> s
+      n > 0 and hp < last - 0.01 -> s
+      attacker_of_mine(s) != nil -> s
+      true ->
+        s = rest_heal(s)
+        {s, _} = pump(s, 1_000)
+        rest_loop(s, hp, n + 1)
+    end
+  end
+
+  # Resting with a heal at hand: the classes that have one cast it (a Focus cost) rather than wait
+  # for the 2% a second the body regenerates.
+  defp rest_heal(s) do
+    now = now_ms()
+    busy? = is_integer(s.busy_until) and now < s.busy_until
+
+    ready =
+      for base <- s.las,
+          i = Enum.find_index(s.abilities, &(&1 == base)),
+          i != nil,
+          ability_kind(base) == :heal,
+          Map.get(s.ready_at, i, now) <= now,
+          do: i
+
+    if busy? or ready == [] do
+      s
+    else
+      s = cast(s, hd(ready), s.guid)
+      %{s | report: Report.count(s.report, :rest_heals)}
+    end
+  end
+
+  # A live creature in combat with us, within reach.
+  defp attacker_of_mine(s) do
+    s
+    |> creatures_near(s.position, 30)
+    |> Enum.filter(fn c -> alive?(c) and BezgelorCore.AI.in_combat?(c.ai) and c.ai.target_guid == s.guid end)
+    |> Enum.min_by(&Knowledge.distance(&1.entity.position, s.position), fn -> nil end)
+  end
+
+  # Equipment worn down by deaths: repair at the nearest vendor of the world, then back.
+  @repair_every_ms 120_000
+
+  defp maybe_repair(s) do
+    if v2?(s) and (s.repair_at == nil or now_ms() - s.repair_at > @repair_every_ms) and worn?(s), do: repair_trip(s), else: s
+  end
+
+  defp worn?(s) do
+    items = safe(fn -> BezgelorDb.Inventory.get_items(s.character_id, :equipped) end) || []
+    durable = for i <- items, is_number(Map.get(i, :durability)), do: i.durability
+    durable != [] and (Enum.any?(durable, &(&1 <= 0)) or Enum.sum(durable) / length(durable) < 60)
+  end
+
+  # Any creature repairs on this server (an empty shop, designed); a person looks for the armorer or a merchant.
+  defp repair_vendor?(cid) do
+    match?({:ok, _}, BezgelorData.Store.get_entity_vendor(cid)) or
+      Regex.match?(~r/armorer|vendor|merchant|trader|quartermaster|weaponsmith|supplier/i, to_string(Knowledge.creature_name(cid)))
+  end
+
+  defp repair_trip(s), do: Clock.within(:housekeeping, fn -> repair_trip_untimed(s) end)
+
+  defp repair_trip_untimed(s) do
+    s = %{s | repair_at: now_ms()}
+    {world, home} = {s.world, s.position}
+    spawns = Knowledge.spawns(world)
+
+    candidates =
+      for {cid, list} <- spawns, repair_vendor?(cid), sp <- list, sp.live, do: {cid, sp.position}
+
+    case Enum.min_by(candidates, fn {_, pos} -> Knowledge.distance(pos, home) end, fn -> nil end) do
+      nil ->
+        note(s, "repair: no vendor in world #{world}")
+
+      {cid, pos} ->
+        s = travel(s, world, pos)
+
+        case find_unit(s, cid, pos, 40) do
+          nil ->
+            note(s, "repair: vendor #{cid} not found at #{inspect(round_pos(pos))}")
+
+          unit ->
+            s = send_msg(s, :client_entity_interact, Wire.interact(unit.entity.guid, 0x31))
+            {s, _} = await(s, &match?({:server_vendor_items_updated, _}, &1), 3_000)
+            s = send_msg(s, :client_repair_items, <<0::little-64, 0::little-64, 0::little-64>>)
+
+            {s, done} = await(s, &(elem(&1, 0) in [:server_repair_completed, :server_generic_error, :server_item_error]), 3_000)
+            s = %{s | report: Report.count(s.report, if(match?({:server_repair_completed, _}, done), do: :repairs, else: :repairs_refused))}
+            s = note(s, "repair at #{inspect(Knowledge.creature_name(cid))}: #{inspect(done && elem(done, 0))} #{done && Base.encode16(elem(done, 1))}")
+            travel(s, world, home)
+        end
     end
   end
 

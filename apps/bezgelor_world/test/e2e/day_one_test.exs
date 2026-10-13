@@ -32,6 +32,13 @@ defmodule BezgelorWorld.E2E.DayOneTest do
       `DAY_ONE_STOP_AFTER` (comma list; the run ends when these are completed),
       e.g. Support Training: Tanking at Tremor Ridge:
       `DAY_ONE_START_AT=51:3722,-1022,-4636:8 DAY_ONE_ONLY_QUESTS=10070 DAY_ONE_STOP_AFTER=10070`
+    * `DAY_ONE_GRIND` - with `DAY_ONE_START_AT` and a time budget: no quests; fight
+      the creatures within this many levels of the character around the start point
+      (class against class on equal ground; the report's `fights` list is the measurement)
+    * `DAY_ONE_TRACE` - `1` to note our spell traffic (start, go, finish, interrupts, refusals) with times
+    * `DAY_ONE_WEAR` - a scenario starts with every worn item at this durability percent (the repair trip)
+    * `DAY_ONE_BOT` - `basic` for the first bot (every slotted ability in turn, no
+      resting between fights, no repairs); default: the bot that rests, heals and repairs
     * `DAY_ONE_REPORT_DIR` (default `tmp/day_one` under the umbrella root)
     * `DAY_ONE_ORACLE` - `0` to skip the client parser (faster; default on
       when the client is installed)
@@ -155,7 +162,11 @@ defmodule BezgelorWorld.E2E.DayOneTest do
           oracle: oracle
         }
 
+        # DAY_ONE_BOT=basic: the first bot (every ability in turn, no resting or repairs).
+        config = Map.put(config, :bot, if(System.get_env("DAY_ONE_BOT") == "basic", do: :basic, else: :v2))
         config = Map.merge(config, scenario())
+        config = if System.get_env("DAY_ONE_TRACE"), do: Map.put(config, :trace, true), else: config
+        config = if wear = System.get_env("DAY_ONE_WEAR"), do: Map.put(config, :wear, String.to_integer(wear)), else: config
 
         report =
           try do
@@ -192,7 +203,15 @@ defmodule BezgelorWorld.E2E.DayOneTest do
 
     only = if ids.("DAY_ONE_ONLY_QUESTS") == [], do: %{}, else: %{only_quests: ids.("DAY_ONE_ONLY_QUESTS")}
     stop = if ids.("DAY_ONE_STOP_AFTER") == [], do: %{}, else: %{stop_after: ids.("DAY_ONE_STOP_AFTER")}
-    start_at |> Map.merge(only) |> Map.merge(stop)
+    # DAY_ONE_GRIND=<level spread> (with DAY_ONE_START_AT and DAY_ONE_TIME_BUDGET): no quests,
+    # fight creatures within that many levels of the character around the start point.
+    grind =
+      case System.get_env("DAY_ONE_GRIND") do
+        nil -> %{}
+        spread -> %{grind: %{spread: String.to_integer(spread), anchor: nil}}
+      end
+
+    start_at |> Map.merge(only) |> Map.merge(stop) |> Map.merge(grind)
   end
 
   defp env_list(name, default), do: name |> System.get_env(default) |> String.split(",", trim: true) |> Enum.map(&String.trim/1)
