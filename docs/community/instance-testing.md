@@ -267,6 +267,23 @@ Fidelity level 2. **Not simulated yet.**
 
 Issues: [#262](https://github.com/jrimmer/bezgelor/issues/262) (client test); #267 Level 3, #263 bikes and carrying, #264 CSI and escorts, #265 boss mechanics, #266 notoriety.
 
+### The Hycrest Insurrection (adventure, level 15, Exile)
+
+Fidelity level 2. **Not simulated yet.**
+
+| Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
+|---|---:|---:|---:|---|---|---|---|
+| Arsenax Severus (Priority Target) | 2 | 58,900 (formula) | 0.08 | not simulated yet |  | none recorded | #268, #269, #270, #271, #272 |
+| Arsenax Severus (Breach of Protocol) | 2 | 58,900 (formula) | 0.08 | not simulated yet |  | none recorded | #268, #269, #270, #271, #272 |
+| Major Rhadman | 2 | 108,900 (formula) | 0.08 | not simulated yet |  | none recorded | #268, #269, #270, #271, #272 |
+| Lieutenant Feraakh | 2 | 61,020 (formula) | 0.08 | not simulated yet |  | none recorded | #268, #269, #270, #271, #272 |
+| "Twitchy" Groo | 2 | 60,383 (formula) | 0.08 | not simulated yet |  | none recorded | #268, #269, #270, #271, #272 |
+| Twilo Pim | 2 | 60,383 (formula) | 0.08 | not simulated yet |  | none recorded | #268, #269, #270, #271, #272 |
+| Field Intelligence Agent | 2 | 28,076 (formula) | 0.08 | not simulated yet |  | none recorded | #268, #269, #270, #271, #272 |
+| Suppressionbot Mk. II | 2 | 63,569 (formula) | 0.08 | not simulated yet |  | none recorded | #268, #269, #270, #271, #272 |
+
+Issues: [#268](https://github.com/jrimmer/bezgelor/issues/268) (client test); #269 Level 3, #270 achievements, #271 stand-in mechanics, #272 open questions.
+
 ## Expeditions
 
 ### Evil from the Ether (expedition, level 20 to 26)
@@ -351,7 +368,6 @@ These have client data and a research doc (labelled reference, derived or guess)
 | Instance | Kind | Bosses in the data |
 |---|---|---:|
 | Bay of Betrayal | adventure | 4 |
-| The Hycrest Insurrection | adventure | 4 |
 | Initialization Core Y-83 | raid | 1 |
 | The Malgrave Trail | adventure | 3 |
 | Redmoon Terror | raid | 7 |

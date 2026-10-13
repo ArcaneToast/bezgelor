@@ -5083,12 +5083,12 @@
       "unhandled": 5
     },
     "dungeon": {
-      "events": 51,
-      "handled": 253,
+      "events": 69,
+      "handled": 301,
       "no_event": 0,
-      "rows": 689,
+      "rows": 764,
       "scripted": 139,
-      "unhandled": 297
+      "unhandled": 324
     },
     "expedition": {
       "events": 2,
@@ -5099,12 +5099,12 @@
       "unhandled": 19
     },
     "no_definition": {
-      "events": 503,
-      "handled": 885,
+      "events": 485,
+      "handled": 837,
       "no_event": 0,
-      "rows": 2804,
+      "rows": 2729,
       "scripted": 0,
-      "unhandled": 1919
+      "unhandled": 1892
     },
     "no_event_row": {
       "events": 16,
