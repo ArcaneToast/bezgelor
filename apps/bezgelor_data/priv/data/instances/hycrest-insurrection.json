@@ -1,12 +1,13 @@
 {
  "schema": "bezgelor.instance.v2",
- "generated_by": "docs/dungeons research pass 2026-10-10 (not wired into code)",
+ "generated_by": "tools/research/hycrest_insurrection.py (Level 2, 2026-10-13) over the research pass of docs/dungeons/hycrest-insurrection.md (2026-10-10)",
  "slug": "hycrest-insurrection",
  "name": "The Hycrest Insurrection",
  "kind": "adventure",
  "level": {
   "creature_level": 15,
-  "queue_min": 15
+  "queue_min": 15,
+  "normal_creature_level": 15
  },
  "difficulties": {
   "normal": {
@@ -113,6 +114,20 @@
    "kind": "start",
    "world_id": 1149,
    "provenance": "guess"
+  },
+  {
+   "kind": "exit_portal",
+   "label": "Exit Simulation (portal)",
+   "world_id": 1149,
+   "creature_id": 36869,
+   "position": [
+    -2519.8,
+    -925.82,
+    -1187.93
+   ],
+   "yaw": 0.0,
+   "provenance": "guess",
+   "basis": "Creature2 36869 \"Exit Simulation - Adventure - Exits Instance\" (derived: the exit the adventures share); beside the start, the abandoned barn WL13091 (guess). The last stage puts one beside the finale's rally"
   }
  ],
  "objectives": [
@@ -5024,6 +5039,107 @@
  "doors": [],
  "spawns": [
   {
+   "id": "hyc-exit-start",
+   "creature_id": {
+    "normal": 36869
+   },
+   "name": "Exit Simulation",
+   "position": [
+    -2519.8,
+    -925.82,
+    -1187.93
+   ],
+   "yaw": 0.0,
+   "provenance": "guess",
+   "basis": "Creature2 36869 (the exit the adventures share): an exit beside the start so that a group can leave before the first stage (guess). Entity type 14 (portal) with the display of the entrance portal of the Ruins of Kel Voreth (guess).",
+   "role": "portal",
+   "phase": 0,
+   "entity_type": 14,
+   "display_info": 22237,
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "hyc-arsenax-ambush",
+   "creature_id": {
+    "normal": 48373
+   },
+   "name": "Arsenax Severus",
+   "position": [
+    -2399.26,
+    -904.26,
+    -1779.57
+   ],
+   "yaw": 0.0,
+   "provenance": "guess",
+   "basis": "Breach of Protocol: the ambush at WL13109 (derived anchor); the stage script spawns him. Phase 3: the stage script spawns it when its objective comes (guess)",
+   "role": "boss",
+   "encounter": "arsenax_ambush",
+   "phase": 3,
+   "faction1": 1452,
+   "faction2": 1452
+  },
+  {
+   "id": "hyc-groo",
+   "creature_id": {
+    "normal": 23503
+   },
+   "name": "\"Twitchy\" Groo",
+   "position": [
+    -2380.87,
+    -923.84,
+    -1465.5
+   ],
+   "yaw": 0.0,
+   "provenance": "guess",
+   "basis": "The Science of Revenge: WL40368 (objective 1947, derived). Phase 1: the stage script spawns it when its objective comes (guess)",
+   "role": "boss",
+   "encounter": "groo",
+   "phase": 1,
+   "faction1": 1452,
+   "faction2": 1452
+  },
+  {
+   "id": "hyc-fia",
+   "creature_id": {
+    "normal": 18445
+   },
+   "name": "Field Intelligence Agent",
+   "position": [
+    -2400.72,
+    -868.02,
+    -1991.02
+   ],
+   "yaw": 0.0,
+   "provenance": "guess",
+   "basis": "The Keymaster: WL13106 (objective 209 and the archived map point, derived / reference). Phase 2: the stage script spawns it when its objective comes (guess)",
+   "role": "boss",
+   "encounter": "field_intelligence_agent",
+   "phase": 2,
+   "faction1": 1452,
+   "faction2": 1452
+  },
+  {
+   "id": "hyc-mkii",
+   "creature_id": {
+    "normal": 50758
+   },
+   "name": "Suppressionbot Mk. II",
+   "position": [
+    -2315.42,
+    -926.04,
+    -1452.89
+   ],
+   "yaw": 0.0,
+   "provenance": "guess",
+   "basis": "All Aboard: the checkpoint WL13143 (derived). Phase 5: the stage script spawns it when its objective comes (guess)",
+   "role": "boss",
+   "encounter": "suppressionbot_mk_ii",
+   "phase": 5,
+   "faction1": 1452,
+   "faction2": 1452
+  },
+  {
    "id": "hyc-arsenax",
    "creature_id": {
     "normal": 17928
@@ -5035,10 +5151,13 @@
     -1867.36
    ],
    "yaw": 0.0,
-   "encounter": "arsenax",
+   "provenance": "guess",
+   "basis": "Priority Target: the church, WL45046 (objectives 195 / 196, derived). Phase 5: the stage script spawns it when its objective comes (guess)",
    "role": "boss",
-   "basis": "Objectives 195/196 anchored at WorldLocation2 45046 (derived).; Arsenax Severus (Priority Target final boss)",
-   "provenance": "guess"
+   "encounter": "arsenax",
+   "phase": 5,
+   "faction1": 219,
+   "faction2": 219
   },
   {
    "id": "hyc-rhadman",
@@ -5052,10 +5171,13 @@
     -1838.1
    ],
    "yaw": 0.0,
-   "encounter": "coup_de_grace",
+   "provenance": "guess",
+   "basis": "Coup de Grace: the Town Square, WL38946 (objectives 1826 / 1827, derived). Phase 5: the stage script spawns it when its objective comes (guess)",
    "role": "boss",
-   "basis": "Objectives 1826/1827 anchored at WorldLocation2 38946 (derived).; Major Rhadman (Coup de Grace)",
-   "provenance": "guess"
+   "encounter": "rhadman",
+   "phase": 5,
+   "faction1": 1452,
+   "faction2": 1452
   },
   {
    "id": "hyc-feraakh",
@@ -5069,466 +5191,502 @@
     -1950.51
    ],
    "yaw": 0.0,
-   "encounter": "coup_de_grace",
+   "provenance": "guess",
+   "basis": "Coup de Grace: WL39437 (objective 1829, derived). Phase 5: the stage script spawns it when its objective comes (guess)",
    "role": "boss",
-   "basis": "Objective 1829 anchored at WorldLocation2 39437 (derived).; Lieutenant Feraakh (Coup de Grace final boss)",
-   "provenance": "guess"
+   "encounter": "feraakh",
+   "phase": 5,
+   "faction1": 1452,
+   "faction2": 1452
   },
   {
-   "id": "hyc-groo",
+   "id": "hyc-twilo",
    "creature_id": {
-    "normal": 23503
+    "normal": 48778
    },
-   "name": "\"Twitchy\" Groo",
+   "name": "Twilo Pim",
    "position": [
-    -2380.87,
-    -923.84,
-    -1465.5
-   ],
-   "yaw": 181.3,
-   "encounter": "groo",
-   "role": "miniboss",
-   "basis": "Objective 1947 anchored at WorldLocation2 40368 (derived).; \"Twitchy\" Groo",
-   "provenance": "guess"
-  },
-  {
-   "id": "hyc-suppressionbot",
-   "creature_id": {
-    "normal": 50758
-   },
-   "name": "Suppressionbot Mk. II",
-   "position": [
-    -2315.42,
-    -926.04,
-    -1452.89
-   ],
-   "yaw": 49.7,
-   "encounter": "all_aboard",
-   "role": "boss",
-   "basis": "All Aboard objectives 1887 (checkpoint, WorldLocation2 13143); the bot is the last of three waves (reference https://web.archive.org/web/20260411085314/http://wildstar.mmorpg-life.com/guides/wildstar-hycrest-insurrection-adventure-guide/).; Suppressionbot Mk. II (All Aboard final boss)",
-   "provenance": "guess"
-  },
-  {
-   "id": "hycrest-insurrection-o1737",
-   "creature_id": {
-    "normal": 18214
-   },
-   "name": "Chua Warblimp",
-   "position": [
-    -2639.12,
-    -852.28,
-    -1744.27
+    -2615.92,
+    -879.56,
+    -1767.61
    ],
    "yaw": 0.0,
-   "basis": "First creature of objective 1737's target group, placed on the objective anchor WorldLocation2 49634 (derived anchor; placement guess).; Destroy the Chua War Blimp",
-   "provenance": "guess"
+   "provenance": "guess",
+   "basis": "Coup de Grace: the third wave at the controls, WL38945 (derived anchor, guess offset). Phase 5: the stage script spawns it when its objective comes (guess)",
+   "role": "boss",
+   "encounter": "twilo_pim",
+   "phase": 5,
+   "faction1": 1452,
+   "faction2": 1452
   }
  ],
  "encounters": [
   {
    "id": "arsenax",
-   "name": "Arsenax Severus",
+   "name": "Arsenax Severus (Priority Target)",
    "creature_id": {
     "normal": 17928
    },
-   "notes": "Prime, 58,900 HP; Slash, Onslaught, Slice (reference https://web.archive.org/web/20170902050855/https://www.jabbithole.com/npcs/arsenax-severus-33); ambusher adds, dispel his buffs (reference https://web.archive.org/web/20260411085314/http://wildstar.mmorpg-life.com/guides/wildstar-hycrest-insurrection-adventure-guide/). Client: The Severus Special, Severus Mine Explosion (derived).",
-   "abilities": [
-    {
-     "name": "The Severus Special",
-     "spell4_id": 26839,
-     "spell4_base_id": 13330,
-     "client_description": "The Severus Special - Arsenax - Hycrest Adventure - Tier 1",
-     "cast_ms": 1500,
-     "channel_max_ms": 0,
-     "cooldown_ms": 0,
-     "range": [
-      0.0,
-      100.0
+   "notes": "Arsenax Severus, Prime, 58,900 health (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/arsenax-severus-33; Jabbithole is the Drop 4 and 5 era (2015-2017), before the final game; the final-game health agrees (docs/research/2026-10-13-creature-health.md)). End boss \"End Boss - Hycrest Adventure\"",
+   "role": "boss",
+   "script": {
+    "provenance": "guess",
+    "basis": "derived (spells, mines) / reference (health, abilities, mines, adds) / guess (cadence, the flight, the enrage). Health: max health is the corrected creature formula (BaseHealth' + 14 x Stamina') and equals the archived Jabbithole figure (58900): no tuning. Spell4 26839 \"The Severus Special\" (summons the Shatterforce Mine 17964) and 26842 \"Severus Mine Explosion\" (a 4 m circle, 2.5 s cast, knockdown 2.5 s) are \"Arsenax - Hycrest Adventure\" rows (derived); Slash, Onslaught and Slice are on his archived page (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/arsenax-severus-33, Drop 5). (https://web.archive.org/web/20260411085314/http://wildstar.mmorpg-life.com/guides/wildstar-hycrest-insurrection-adventure-guide/). Damage scale 0.08 as the other dungeons (GitHub #169). Soft enrage after eight minutes (guess: no source gives one)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.08
+      }
+     },
+     "leash_range": 90.0,
+     "auto_attack": [
+      65950,
+      65951
      ],
-     "summons_creature_ids": [
-      17964
-     ],
-     "provenance": "derived"
-    },
-    {
-     "name": "Severus Mine Explosion",
-     "spell4_id": 26842,
-     "spell4_base_id": 13333,
-     "client_description": "Severus Mine Explosion - Arsenax - Hycrest Adventure [O] - Tier 1",
-     "cast_ms": 2500,
-     "channel_max_ms": 5000,
-     "cooldown_ms": 0,
-     "range": [
-      0.0,
-      100.0
-     ],
-     "telegraphs": [
+     "abilities": [
       {
-       "telegraph_damage_id": 1713,
-       "shape": "circle",
-       "params": [
-        4.0,
-        0.0,
-        0.0,
-        0.0
+       "name": "Onslaught",
+       "spell4_id": 66105,
+       "first_ms": 7000,
+       "every_ms": 12000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "derived (spell: a 6 m cone and circle, 2.4 s telegraph) / guess (cadence). Spell4 26839 \"The Severus Special\" (summons the Shatterforce Mine 17964) and 26842 \"Severus Mine Explosion\" (a 4 m circle, 2.5 s cast, knockdown 2.5 s) are \"Arsenax - Hycrest Adventure\" rows (derived); Slash, Onslaught and Slice are on his archived page (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/arsenax-severus-33, Drop 5)"
+      },
+      {
+       "name": "The Severus Special",
+       "spell4_id": 26839,
+       "first_ms": 12000,
+       "every_ms": 20000,
+       "jitter_ms": 1000,
+       "target": "random_player",
+       "actions": [
+        {
+         "spawn": 17964,
+         "count": 2,
+         "radius": 7.0,
+         "tag": "mines",
+         "attack": false,
+         "level": 15
+        }
        ],
-       "start_ms": 0,
-       "end_ms": 0,
-       "offset_xz": [
-        0.0,
-        0.0
-       ],
-       "rotation": 0.0
+       "provenance": "guess",
+       "basis": "derived (spell: 1.5 s cast, summons a Shatterforce Mine) / guess (cadence). Spell4 26839 \"The Severus Special\" (summons the Shatterforce Mine 17964) and 26842 \"Severus Mine Explosion\" (a 4 m circle, 2.5 s cast, knockdown 2.5 s) are \"Arsenax - Hycrest Adventure\" rows (derived); Slash, Onslaught and Slice are on his archived page (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/arsenax-severus-33, Drop 5)"
       }
      ],
-     "provenance": "derived"
-    },
-    {
-     "name": "Severus Special",
-     "spell4_id": 65789,
-     "spell4_base_id": 43687,
-     "client_description": "The Severus Special (at) - Arsenax - Hycrest Adventure - Tier 1",
-     "cast_ms": 1500,
-     "channel_max_ms": 0,
-     "cooldown_ms": 0,
-     "range": [
-      0.0,
-      100.0
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "reference",
+       "basis": "reference. one phase: his abilities from the page, the mines and (in Priority Target) the Vanguards it comes with (https://web.archive.org/web/20260411085314/http://wildstar.mmorpg-life.com/guides/wildstar-hycrest-insurrection-adventure-guide/; https://web.archive.org/web/20260308110901/https://www.gameskinny.com/tips/wildstar-adventure-guide-hycrest-insurrection-exiles/)"
+      }
      ],
-     "summons_creature_ids": [
-      17964
+     "on_aggro": [],
+     "on_reset": [
+      {
+       "despawn": "mines"
+      }
      ],
-     "provenance": "derived"
+     "on_death": [
+      {
+       "signal": "map",
+       "name": "arsenax_down"
+      },
+      {
+       "despawn": "mines"
+      }
+     ],
+     "enrage": {
+      "after_ms": 480000,
+      "actions": [
+       {
+        "damage_scale": 0.24
+       }
+      ]
+     }
     }
+   },
+   "sources": [
+    "https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/arsenax-severus-33",
+    "https://web.archive.org/web/20260411085314/http://wildstar.mmorpg-life.com/guides/wildstar-hycrest-insurrection-adventure-guide/",
+    "https://web.archive.org/web/20260308110901/https://www.gameskinny.com/tips/wildstar-adventure-guide-hycrest-insurrection-exiles/"
    ],
-   "sources": []
+   "provenance": "reference",
+   "basis": "Arsenax Severus, Prime, 58,900 health (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/arsenax-severus-33; Jabbithole is the Drop 4 and 5 era (2015-2017), before the final game; the final-game health agrees (docs/research/2026-10-13-creature-health.md)). End boss \"End Boss - Hycrest Adventure\""
   },
   {
-   "id": "coup_de_grace",
-   "name": "Major Rhadman and Lieutenant Feraakh",
+   "id": "arsenax_ambush",
+   "name": "Arsenax Severus (Breach of Protocol)",
+   "creature_id": {
+    "normal": 48373
+   },
+   "notes": "Arsenax Severus, Prime, 58,900 health (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/arsenax-severus-33; Jabbithole is the Drop 4 and 5 era (2015-2017), before the final game; the final-game health agrees (docs/research/2026-10-13-creature-health.md)). Ambush variant \"T3 Ambush\": he leaves at 20%",
+   "role": "boss",
+   "script": {
+    "provenance": "guess",
+    "basis": "derived (spells, mines) / reference (health, abilities, mines, adds) / guess (cadence, the flight, the enrage). Health: max health is the corrected creature formula (BaseHealth' + 14 x Stamina') and equals the archived Jabbithole figure (58900): no tuning. Spell4 26839 \"The Severus Special\" (summons the Shatterforce Mine 17964) and 26842 \"Severus Mine Explosion\" (a 4 m circle, 2.5 s cast, knockdown 2.5 s) are \"Arsenax - Hycrest Adventure\" rows (derived); Slash, Onslaught and Slice are on his archived page (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/arsenax-severus-33, Drop 5). (https://web.archive.org/web/20260411085314/http://wildstar.mmorpg-life.com/guides/wildstar-hycrest-insurrection-adventure-guide/). Damage scale 0.08 as the other dungeons (GitHub #169). Soft enrage after eight minutes (guess: no source gives one)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.08
+      }
+     },
+     "leash_range": 90.0,
+     "auto_attack": [
+      65950,
+      65951
+     ],
+     "abilities": [
+      {
+       "name": "Onslaught",
+       "spell4_id": 66105,
+       "first_ms": 7000,
+       "every_ms": 12000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "derived (spell: a 6 m cone and circle, 2.4 s telegraph) / guess (cadence). Spell4 26839 \"The Severus Special\" (summons the Shatterforce Mine 17964) and 26842 \"Severus Mine Explosion\" (a 4 m circle, 2.5 s cast, knockdown 2.5 s) are \"Arsenax - Hycrest Adventure\" rows (derived); Slash, Onslaught and Slice are on his archived page (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/arsenax-severus-33, Drop 5)"
+      },
+      {
+       "name": "The Severus Special",
+       "spell4_id": 26839,
+       "first_ms": 12000,
+       "every_ms": 20000,
+       "jitter_ms": 1000,
+       "target": "random_player",
+       "actions": [
+        {
+         "spawn": 17964,
+         "count": 2,
+         "radius": 7.0,
+         "tag": "mines",
+         "attack": false,
+         "level": 15
+        }
+       ],
+       "provenance": "guess",
+       "basis": "derived (spell: 1.5 s cast, summons a Shatterforce Mine) / guess (cadence). Spell4 26839 \"The Severus Special\" (summons the Shatterforce Mine 17964) and 26842 \"Severus Mine Explosion\" (a 4 m circle, 2.5 s cast, knockdown 2.5 s) are \"Arsenax - Hycrest Adventure\" rows (derived); Slash, Onslaught and Slice are on his archived page (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/arsenax-severus-33, Drop 5)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "reference",
+       "basis": "reference. one phase: his abilities from the page, the mines and (in Priority Target) the Vanguards it comes with (https://web.archive.org/web/20260411085314/http://wildstar.mmorpg-life.com/guides/wildstar-hycrest-insurrection-adventure-guide/; https://web.archive.org/web/20260308110901/https://www.gameskinny.com/tips/wildstar-adventure-guide-hycrest-insurrection-exiles/)"
+      },
+      {
+       "id": 2,
+       "health_below": 20,
+       "provenance": "guess",
+       "basis": "guess (GameSkinny; Wildstar Life: kill him). at 20% he yells and leaves: untouchable, the map script is told; the objective counts him gone",
+       "on_enter": [
+        {
+         "flags": {
+          "invulnerable": true,
+          "passive": true
+         }
+        },
+        {
+         "signal": "map",
+         "name": "arsenax_left"
+        },
+        {
+         "despawn": "mines"
+        },
+        {
+         "set_phase_after": 2500,
+         "phase": 3
+        }
+       ]
+      },
+      {
+       "id": 3,
+       "health_below": 0,
+       "provenance": "guess",
+       "basis": "guess. gone",
+       "on_enter": [
+        {
+         "despawn": "self"
+        }
+       ]
+      }
+     ],
+     "on_aggro": [],
+     "on_reset": [
+      {
+       "despawn": "mines"
+      }
+     ],
+     "on_death": [
+      {
+       "signal": "map",
+       "name": "arsenax_down"
+      },
+      {
+       "despawn": "mines"
+      }
+     ],
+     "enrage": {
+      "after_ms": 480000,
+      "actions": [
+       {
+        "damage_scale": 0.24
+       }
+      ]
+     }
+    }
+   },
+   "sources": [
+    "https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/arsenax-severus-33",
+    "https://web.archive.org/web/20260411085314/http://wildstar.mmorpg-life.com/guides/wildstar-hycrest-insurrection-adventure-guide/",
+    "https://web.archive.org/web/20260308110901/https://www.gameskinny.com/tips/wildstar-adventure-guide-hycrest-insurrection-exiles/"
+   ],
+   "provenance": "reference",
+   "basis": "Arsenax Severus, Prime, 58,900 health (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/arsenax-severus-33; Jabbithole is the Drop 4 and 5 era (2015-2017), before the final game; the final-game health agrees (docs/research/2026-10-13-creature-health.md)). Ambush variant \"T3 Ambush\": he leaves at 20%"
+  },
+  {
+   "id": "rhadman",
+   "name": "Major Rhadman",
    "creature_id": {
     "normal": 48613
    },
-   "notes": "Rhadman Prime 108,900 HP (Shot, Precision Blast, Wild Barrage, Blast); Feraakh Superior 61,020 HP (Dice, Slicing Arcs, Wallop, Feet of Fury); a blinding AoE (reference Jabbithole npcs pages, https://web.archive.org/web/20260411085314/http://wildstar.mmorpg-life.com/guides/wildstar-hycrest-insurrection-adventure-guide/).",
-   "abilities": [
-    {
-     "name": "Incite Riots",
-     "spell4_id": 47001,
-     "spell4_base_id": 30960,
-     "client_description": "Incite Riots - T5 Riot - Hycrest Adventure - Tier 1",
-     "cast_ms": 0,
-     "channel_max_ms": 0,
-     "cooldown_ms": 3000,
-     "range": [
-      0.0,
-      0.0
+   "notes": "Major Rhadman, Prime, 108,900 health (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/major-rhadman-33; Jabbithole is the Drop 4 and 5 era (2015-2017), before the final game; the final-game health agrees (docs/research/2026-10-13-creature-health.md)). \"A pretty fast boss that moves among players; the citizens you incite help you\"",
+   "role": "boss",
+   "script": {
+    "provenance": "guess",
+    "basis": "derived (spells, seals) / reference (health, abilities) / guess (cadence). Health: max health is the corrected creature formula (BaseHealth' + 14 x Stamina') and equals the archived Jabbithole figure (108900): no tuning. Rhadman: Blast, Shot, three Precision Blasts and Wild Barrage on his archived page (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/major-rhadman-33, Drop 5); Seal of Blindness 48823, Disorientation 48844 and Knockdown 48846 are \"Major Rhadmina - T5\" rows (a 4 m circle, 1.5 s cast: blind, disorient or knockdown 3 s, and the seal is gone) (derived); the Seal creatures are 50571 / 50574 / 50575. Damage scale 0.08 (GitHub #169). Soft enrage after eight minutes (guess)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.08
+      }
+     },
+     "leash_range": 90.0,
+     "auto_attack": [
+      65794,
+      65795
      ],
-     "provenance": "derived"
+     "abilities": [
+      {
+       "name": "Precision Blast",
+       "spell4_id": 78165,
+       "first_ms": 5000,
+       "every_ms": 9000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "derived (spell: a 26 m cone, 1.5 s telegraph) / guess (cadence). Rhadman: Blast, Shot, three Precision Blasts and Wild Barrage on his archived page (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/major-rhadman-33, Drop 5); Seal of Blindness 48823, Disorientation 48844 and Knockdown 48846 are \"Major Rhadmina - T5\" rows (a 4 m circle, 1.5 s cast: blind, disorient or knockdown 3 s, and the seal is gone) (derived); the Seal creatures are 50571 / 50574 / 50575"
+      },
+      {
+       "name": "Wild Barrage",
+       "spell4_id": 66359,
+       "first_ms": 9000,
+       "every_ms": 14000,
+       "jitter_ms": 1000,
+       "target": "random_player",
+       "hazard": {
+        "creature": 56572,
+        "linger_ms": 3500,
+        "level": 15,
+        "faction": 691,
+        "damage_scale": 0.08
+       },
+       "provenance": "guess",
+       "basis": "derived (spell: a 3 m circle, 25 m range, cooldown 5 s) / guess (cadence). Rhadman: Blast, Shot, three Precision Blasts and Wild Barrage on his archived page (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/major-rhadman-33, Drop 5); Seal of Blindness 48823, Disorientation 48844 and Knockdown 48846 are \"Major Rhadmina - T5\" rows (a 4 m circle, 1.5 s cast: blind, disorient or knockdown 3 s, and the seal is gone) (derived); the Seal creatures are 50571 / 50574 / 50575"
+      },
+      {
+       "name": "Seal of Blindness",
+       "spell4_id": 48823,
+       "first_ms": 10000,
+       "every_ms": 21000,
+       "jitter_ms": 1000,
+       "target": "random_player",
+       "hazard": {
+        "creature": 50571,
+        "linger_ms": 2000,
+        "level": 15,
+        "faction": 691,
+        "damage_scale": 0.08
+       },
+       "provenance": "guess",
+       "basis": "derived (spell) / reference (the seals fall where the players stand) / guess (cadence, that the boss lays them). Rhadman: Blast, Shot, three Precision Blasts and Wild Barrage on his archived page (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/major-rhadman-33, Drop 5); Seal of Blindness 48823, Disorientation 48844 and Knockdown 48846 are \"Major Rhadmina - T5\" rows (a 4 m circle, 1.5 s cast: blind, disorient or knockdown 3 s, and the seal is gone) (derived); the Seal creatures are 50571 / 50574 / 50575"
+      },
+      {
+       "name": "Seal of Disorientation",
+       "spell4_id": 48844,
+       "first_ms": 16000,
+       "every_ms": 21000,
+       "jitter_ms": 1000,
+       "target": "random_player",
+       "hazard": {
+        "creature": 50574,
+        "linger_ms": 2000,
+        "level": 15,
+        "faction": 691,
+        "damage_scale": 0.08
+       },
+       "provenance": "guess",
+       "basis": "derived (spell) / guess (cadence). Rhadman: Blast, Shot, three Precision Blasts and Wild Barrage on his archived page (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/major-rhadman-33, Drop 5); Seal of Blindness 48823, Disorientation 48844 and Knockdown 48846 are \"Major Rhadmina - T5\" rows (a 4 m circle, 1.5 s cast: blind, disorient or knockdown 3 s, and the seal is gone) (derived); the Seal creatures are 50571 / 50574 / 50575"
+      },
+      {
+       "name": "Seal of Knockdown",
+       "spell4_id": 48846,
+       "first_ms": 22000,
+       "every_ms": 21000,
+       "jitter_ms": 1000,
+       "target": "random_player",
+       "hazard": {
+        "creature": 50575,
+        "linger_ms": 2000,
+        "level": 15,
+        "faction": 691,
+        "damage_scale": 0.08
+       },
+       "provenance": "guess",
+       "basis": "derived (spell) / guess (cadence). Rhadman: Blast, Shot, three Precision Blasts and Wild Barrage on his archived page (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/major-rhadman-33, Drop 5); Seal of Blindness 48823, Disorientation 48844 and Knockdown 48846 are \"Major Rhadmina - T5\" rows (a 4 m circle, 1.5 s cast: blind, disorient or knockdown 3 s, and the seal is gone) (derived); the Seal creatures are 50571 / 50574 / 50575"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "reference",
+       "basis": "reference. one phase: ranged shots and the seals (https://web.archive.org/web/20260411085314/http://wildstar.mmorpg-life.com/guides/wildstar-hycrest-insurrection-adventure-guide/)"
+      }
+     ],
+     "on_aggro": [],
+     "on_reset": [],
+     "on_death": [
+      {
+       "signal": "map",
+       "name": "rhadman_down"
+      }
+     ],
+     "enrage": {
+      "after_ms": 480000,
+      "actions": [
+       {
+        "damage_scale": 0.24
+       }
+      ]
+     }
     }
+   },
+   "sources": [
+    "https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/major-rhadman-33",
+    "https://web.archive.org/web/20260411085314/http://wildstar.mmorpg-life.com/guides/wildstar-hycrest-insurrection-adventure-guide/"
    ],
-   "sources": []
+   "provenance": "reference",
+   "basis": "Major Rhadman, Prime, 108,900 health (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/major-rhadman-33; Jabbithole is the Drop 4 and 5 era (2015-2017), before the final game; the final-game health agrees (docs/research/2026-10-13-creature-health.md)). \"A pretty fast boss that moves among players; the citizens you incite help you\""
   },
   {
-   "id": "all_aboard",
-   "name": "Suppressionbot Mk. II",
+   "id": "feraakh",
+   "name": "Lieutenant Feraakh",
    "creature_id": {
-    "normal": 50758
+    "normal": 48617
    },
-   "notes": "64k HP, last of three waves of 7k Guardbots; many telegraphs (reference https://web.archive.org/web/20260411085314/http://wildstar.mmorpg-life.com/guides/wildstar-hycrest-insurrection-adventure-guide/, https://web.archive.org/web/20260308110901/https://www.gameskinny.com/tips/wildstar-adventure-guide-hycrest-insurrection-exiles/).",
-   "abilities": [
-    {
-     "name": "Anti-Personnel Blast",
-     "spell4_id": 27539,
-     "spell4_base_id": 14024,
-     "client_description": "Anti-Personnel Blast - T5 Mercy - Hycrest Adventure [M] - Tier 1",
-     "cast_ms": 750,
-     "channel_max_ms": 3000,
-     "cooldown_ms": 4000,
-     "range": [
-      0.0,
-      40.0
+   "notes": "Lieutenant Feraakh, Superior, 61,020 health (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/lieutenant-feraakh-33; Jabbithole is the Drop 4 and 5 era (2015-2017), before the final game; the final-game health agrees (docs/research/2026-10-13-creature-health.md)). \"Can be easily defeated\"",
+   "role": "boss",
+   "script": {
+    "provenance": "guess",
+    "basis": "derived (spells) / reference (health, abilities, the blind) / guess (cadence). Health: max health is the corrected creature formula (BaseHealth' + 14 x Stamina') and equals the archived Jabbithole figure (61020): no tuning. Feraakh: Slice, Dice, Wallop, Feet of Fury, Slicing Arcs and Slashing Strikes on his archived page (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/lieutenant-feraakh-33, Drop 5); the blinding AoE is the Unstable Razordisk Volley 49245 / Explosion 49293 (\"Shadow Dart Volley - Hycrest Adventure - T5\": a 2 m circle, blind 3 s) (derived; that it is his, guess). Damage scale 0.08 (GitHub #169)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.08
+      }
+     },
+     "leash_range": 90.0,
+     "auto_attack": [
+      65715,
+      65716
      ],
-     "telegraphs": [
+     "abilities": [
       {
-       "telegraph_damage_id": 5887,
-       "shape": "circle",
-       "params": [
-        3.0,
-        0.0,
-        0.0,
-        0.0
-       ],
-       "start_ms": 0,
-       "end_ms": 2000,
-       "offset_xz": [
-        -10.0,
-        -3.0
-       ],
-       "rotation": 0.0
+       "name": "Wallop",
+       "spell4_id": 66358,
+       "first_ms": 6000,
+       "every_ms": 15000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "derived (spell: stun 1.5 s) / guess (cadence). Feraakh: Slice, Dice, Wallop, Feet of Fury, Slicing Arcs and Slashing Strikes on his archived page (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/lieutenant-feraakh-33, Drop 5); the blinding AoE is the Unstable Razordisk Volley 49245 / Explosion 49293 (\"Shadow Dart Volley - Hycrest Adventure - T5\": a 2 m circle, blind 3 s) (derived; that it is his, guess)"
       },
       {
-       "telegraph_damage_id": 5888,
-       "shape": "circle",
-       "params": [
-        4.0,
-        0.0,
-        0.0,
-        0.0
-       ],
-       "start_ms": 0,
-       "end_ms": 2000,
-       "offset_xz": [
-        0.0,
-        0.0
-       ],
-       "rotation": 0.0
+       "name": "Feet of Fury",
+       "spell4_id": 66354,
+       "first_ms": 9000,
+       "every_ms": 11000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "derived (spell: two 17 m lines, 1 s cast, cooldown 5 s) / guess (cadence). Feraakh: Slice, Dice, Wallop, Feet of Fury, Slicing Arcs and Slashing Strikes on his archived page (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/lieutenant-feraakh-33, Drop 5); the blinding AoE is the Unstable Razordisk Volley 49245 / Explosion 49293 (\"Shadow Dart Volley - Hycrest Adventure - T5\": a 2 m circle, blind 3 s) (derived; that it is his, guess)"
       },
       {
-       "telegraph_damage_id": 5889,
-       "shape": "circle",
-       "params": [
-        3.0,
-        0.0,
-        0.0,
-        0.0
-       ],
-       "start_ms": 0,
-       "end_ms": 2000,
-       "offset_xz": [
-        10.0,
-        -3.0
-       ],
-       "rotation": 0.0
-      }
-     ],
-     "provenance": "derived"
-    },
-    {
-     "name": "Suppressing Flames",
-     "spell4_id": 32258,
-     "spell4_base_id": 18489,
-     "client_description": "Suppressing Flames - T5 Mercy - Hycrest Adventure - PE432 Merciful 5 [W] - Tier 1",
-     "cast_ms": 0,
-     "channel_max_ms": 3000,
-     "cooldown_ms": 0,
-     "range": [
-      0.0,
-      15.0
-     ],
-     "telegraphs": [
+       "name": "Slicing Arcs",
+       "spell4_id": 66355,
+       "first_ms": 13000,
+       "every_ms": 17000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "derived (spell: a cone and four arcs, 1.5 s cast) / guess (cadence). Feraakh: Slice, Dice, Wallop, Feet of Fury, Slicing Arcs and Slashing Strikes on his archived page (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/lieutenant-feraakh-33, Drop 5); the blinding AoE is the Unstable Razordisk Volley 49245 / Explosion 49293 (\"Shadow Dart Volley - Hycrest Adventure - T5\": a 2 m circle, blind 3 s) (derived; that it is his, guess)"
+      },
       {
-       "telegraph_damage_id": 2454,
-       "shape": "cone",
-       "params": [
-        0.0,
-        10.0,
-        45.0,
-        0.0
-       ],
-       "start_ms": 0,
-       "end_ms": 0,
-       "offset_xz": [
-        0.0,
-        0.0
-       ],
-       "rotation": 0.0
-      }
-     ],
-     "provenance": "derived"
-    },
-    {
-     "name": "Interrupt Suppression Flames",
-     "spell4_id": 50112,
-     "spell4_base_id": 32893,
-     "client_description": "Interrupt Suppression Flames - T5 Mercy - Hycrest Adventure - Tier 1",
-     "cast_ms": 0,
-     "channel_max_ms": 0,
-     "cooldown_ms": 0,
-     "range": [
-      0.0,
-      0.0
-     ],
-     "provenance": "derived"
-    },
-    {
-     "name": "Punch",
-     "spell4_id": 50115,
-     "spell4_base_id": 32896,
-     "client_description": "Punch - T5 Mercy - Hycrest Adventure [AA] - Tier 1",
-     "cast_ms": 0,
-     "channel_max_ms": 0,
-     "cooldown_ms": 0,
-     "range": [
-      0.0,
-      7.0
-     ],
-     "telegraphs": [
+       "name": "Slashing Strikes",
+       "spell4_id": 66353,
+       "first_ms": 19000,
+       "every_ms": 17000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "derived (spell: two 60 degree cones, 3.6 s channel) / guess (cadence). Feraakh: Slice, Dice, Wallop, Feet of Fury, Slicing Arcs and Slashing Strikes on his archived page (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/lieutenant-feraakh-33, Drop 5); the blinding AoE is the Unstable Razordisk Volley 49245 / Explosion 49293 (\"Shadow Dart Volley - Hycrest Adventure - T5\": a 2 m circle, blind 3 s) (derived; that it is his, guess)"
+      },
       {
-       "telegraph_damage_id": 2310,
-       "shape": "cone",
-       "params": [
-        0.0,
-        6.0,
-        45.0,
-        0.0
-       ],
-       "start_ms": 0,
-       "end_ms": 2000,
-       "offset_xz": [
-        0.0,
-        0.0
-       ],
-       "rotation": 0.0
+       "name": "Unstable Razordisk Volley",
+       "spell4_id": 49293,
+       "first_ms": 8000,
+       "every_ms": 16000,
+       "jitter_ms": 1000,
+       "target": "random_player",
+       "hazard": {
+        "creature": 51200,
+        "linger_ms": 1500,
+        "level": 15,
+        "faction": 691,
+        "damage_scale": 0.08
+       },
+       "provenance": "guess",
+       "basis": "derived (spell: a 2 m circle, 1 s cast, blind 3 s) / reference / guess (cadence). Feraakh: Slice, Dice, Wallop, Feet of Fury, Slicing Arcs and Slashing Strikes on his archived page (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/lieutenant-feraakh-33, Drop 5); the blinding AoE is the Unstable Razordisk Volley 49245 / Explosion 49293 (\"Shadow Dart Volley - Hycrest Adventure - T5\": a 2 m circle, blind 3 s) (derived; that it is his, guess)"
       }
      ],
-     "provenance": "derived"
-    },
-    {
-     "name": "Punch",
-     "spell4_id": 50116,
-     "spell4_base_id": 32897,
-     "client_description": "Punch - T5 Mercy - Hycrest Adventure [AA] - Tier 1",
-     "cast_ms": 0,
-     "channel_max_ms": 0,
-     "cooldown_ms": 0,
-     "range": [
-      0.0,
-      7.0
-     ],
-     "telegraphs": [
+     "phases": [
       {
-       "telegraph_damage_id": 2310,
-       "shape": "cone",
-       "params": [
-        0.0,
-        6.0,
-        45.0,
-        0.0
-       ],
-       "start_ms": 0,
-       "end_ms": 2000,
-       "offset_xz": [
-        0.0,
-        0.0
-       ],
-       "rotation": 0.0
+       "id": 1,
+       "health_below": 100,
+       "provenance": "reference",
+       "basis": "reference. one phase: claws and the blinding AoE (https://web.archive.org/web/20260411085314/http://wildstar.mmorpg-life.com/guides/wildstar-hycrest-insurrection-adventure-guide/)"
       }
      ],
-     "provenance": "derived"
-    },
-    {
-     "name": "Drop-Off",
-     "spell4_id": 50198,
-     "spell4_base_id": 32926,
-     "client_description": "Drop-Off - T5 Mercy - Hycrest Adventure [O] - Tier 1",
-     "cast_ms": 2300,
-     "channel_max_ms": 0,
-     "cooldown_ms": 0,
-     "range": [
-      0.0,
-      100.0
-     ],
-     "telegraphs": [
+     "on_aggro": [],
+     "on_reset": [],
+     "on_death": [
       {
-       "telegraph_damage_id": 5901,
-       "shape": "circle",
-       "params": [
-        15.0,
-        0.0,
-        0.0,
-        0.0
-       ],
-       "start_ms": 0,
-       "end_ms": 3000,
-       "offset_xz": [
-        0.0,
-        0.0
-       ],
-       "rotation": 0.0
+       "signal": "map",
+       "name": "feraakh_down"
       }
-     ],
-     "provenance": "derived"
-    },
-    {
-     "name": "Pulling Lever",
-     "spell4_id": 58497,
-     "spell4_base_id": 37957,
-     "client_description": "Pulling Lever (Base) - T5 Mercy - Hycrest Adventure - PE432 Merciful 5 - Tier 1",
-     "cast_ms": 0,
-     "channel_max_ms": 0,
-     "cooldown_ms": 0,
-     "range": [
-      0.0,
-      2.0
-     ],
-     "proxies_spell4_ids": [
-      58498
-     ],
-     "provenance": "derived"
-    },
-    {
-     "name": "Pulling Lever",
-     "spell4_id": 58498,
-     "spell4_base_id": 37958,
-     "client_description": "Pulling Lever (CSI) - T5 Mercy - Hycrest Adventure - PE432 Merciful 5 - Tier 1",
-     "cast_ms": 0,
-     "channel_max_ms": 0,
-     "cooldown_ms": 0,
-     "range": [
-      0.0,
-      3.0
-     ],
-     "provenance": "derived"
-    },
-    {
-     "name": "Pulling Lever",
-     "spell4_id": 58499,
-     "spell4_base_id": 37959,
-     "client_description": "Pulling Lever (Lockout) - T5 Mercy - Hycrest Adventure - PE432 Merciful 5 - Tier 1",
-     "cast_ms": 0,
-     "channel_max_ms": 0,
-     "cooldown_ms": 0,
-     "range": [
-      0.0,
-      4096.0
-     ],
-     "provenance": "derived"
-    },
-    {
-     "name": "Drop-Off",
-     "spell4_id": 58826,
-     "spell4_base_id": 38195,
-     "client_description": "Drop-Off - T5 Mercy - Hycrest Adventure - PE432 [O] - Tier 1",
-     "cast_ms": 1150,
-     "channel_max_ms": 0,
-     "cooldown_ms": 0,
-     "range": [
-      0.0,
-      0.0
-     ],
-     "telegraphs": [
-      {
-       "telegraph_damage_id": 8818,
-       "shape": "circle",
-       "params": [
-        15.0,
-        0.0,
-        0.0,
-        0.0
-       ],
-       "start_ms": 0,
-       "end_ms": 0,
-       "offset_xz": [
-        0.0,
-        0.0
-       ],
-       "rotation": 0.0
-      }
-     ],
-     "provenance": "derived"
+     ]
     }
+   },
+   "sources": [
+    "https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/lieutenant-feraakh-33",
+    "https://web.archive.org/web/20260411085314/http://wildstar.mmorpg-life.com/guides/wildstar-hycrest-insurrection-adventure-guide/"
    ],
-   "sources": []
+   "provenance": "reference",
+   "basis": "Lieutenant Feraakh, Superior, 61,020 health (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/lieutenant-feraakh-33; Jabbithole is the Drop 4 and 5 era (2015-2017), before the final game; the final-game health agrees (docs/research/2026-10-13-creature-health.md)). \"Can be easily defeated\""
   },
   {
    "id": "groo",
@@ -5536,18 +5694,494 @@
    "creature_id": {
     "normal": 23503
    },
-   "notes": "Superior 60,383 HP: Mortar Barrage, Plasma Shot, Shell Storm, Electric Flechettes, Longshot (reference https://web.archive.org/web/20170901194626/http://www.jabbithole.com/npcs/twitchy-groo-33).",
-   "abilities": [],
-   "sources": [],
+   "notes": "Twitchy Groo, Superior, 60,383 health (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/twitchy-groo-33; Jabbithole is the Drop 4 and 5 era (2015-2017), before the final game; the final-game health agrees (docs/research/2026-10-13-creature-health.md))",
+   "role": "boss",
+   "script": {
+    "provenance": "guess",
+    "basis": "derived (spells) / reference (health, abilities) / guess (cadence). Health: max health is the corrected creature formula (BaseHealth' + 14 x Stamina') and equals the archived Jabbithole figure (60383): no tuning. Groo: Mortar Barrage, Plasma Shot, Shell Storm, Electric Flechettes and Longshot on his archived page (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/twitchy-groo-33, Drop 5); Electric Flechettes 30216 (a 20 m cone, 1.5 s cast) and its shocking DoT 30219 (50% move speed) are \"Chua Side Mission Boss\" rows (derived). Damage scale 0.08 (GitHub #169)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.08
+      }
+     },
+     "leash_range": 90.0,
+     "auto_attack": [
+      65717
+     ],
+     "abilities": [
+      {
+       "name": "Shell Storm",
+       "spell4_id": 66281,
+       "first_ms": 6000,
+       "every_ms": 11000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "derived (spell: a 17 m cone and a 15 m circle) / guess (cadence). Groo: Mortar Barrage, Plasma Shot, Shell Storm, Electric Flechettes and Longshot on his archived page (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/twitchy-groo-33, Drop 5); Electric Flechettes 30216 (a 20 m cone, 1.5 s cast) and its shocking DoT 30219 (50% move speed) are \"Chua Side Mission Boss\" rows (derived)"
+      },
+      {
+       "name": "Electric Flechettes",
+       "spell4_id": 30216,
+       "first_ms": 10000,
+       "every_ms": 16000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "derived (spell: a 20 m 60 degree cone, 1.5 s cast) / guess (cadence). Groo: Mortar Barrage, Plasma Shot, Shell Storm, Electric Flechettes and Longshot on his archived page (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/twitchy-groo-33, Drop 5); Electric Flechettes 30216 (a 20 m cone, 1.5 s cast) and its shocking DoT 30219 (50% move speed) are \"Chua Side Mission Boss\" rows (derived)"
+      },
+      {
+       "name": "Longshot",
+       "spell4_id": 66282,
+       "first_ms": 14000,
+       "every_ms": 17000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "derived (spell: a 20 m line) / guess (cadence). Groo: Mortar Barrage, Plasma Shot, Shell Storm, Electric Flechettes and Longshot on his archived page (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/twitchy-groo-33, Drop 5); Electric Flechettes 30216 (a 20 m cone, 1.5 s cast) and its shocking DoT 30219 (50% move speed) are \"Chua Side Mission Boss\" rows (derived)"
+      },
+      {
+       "name": "Mortar Barrage",
+       "spell4_id": 69344,
+       "first_ms": 8000,
+       "every_ms": 10000,
+       "jitter_ms": 1000,
+       "target": "random_player",
+       "hazard": {
+        "creature": 56572,
+        "linger_ms": 3000,
+        "level": 15,
+        "faction": 691,
+        "damage_scale": 0.08
+       },
+       "provenance": "guess",
+       "basis": "derived (spell: a 2.5 m circle, range 60) / reference / guess (cadence). Groo: Mortar Barrage, Plasma Shot, Shell Storm, Electric Flechettes and Longshot on his archived page (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/twitchy-groo-33, Drop 5); Electric Flechettes 30216 (a 20 m cone, 1.5 s cast) and its shocking DoT 30219 (50% move speed) are \"Chua Side Mission Boss\" rows (derived)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "reference",
+       "basis": "reference. one phase: strong damage output and circle telegraphs (https://web.archive.org/web/20260411085314/http://wildstar.mmorpg-life.com/guides/wildstar-hycrest-insurrection-adventure-guide/)"
+      }
+     ],
+     "on_aggro": [],
+     "on_reset": [],
+     "on_death": [
+      {
+       "signal": "map",
+       "name": "groo_down"
+      }
+     ]
+    }
+   },
+   "sources": [
+    "https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/twitchy-groo-33",
+    "https://web.archive.org/web/20260411085314/http://wildstar.mmorpg-life.com/guides/wildstar-hycrest-insurrection-adventure-guide/"
+   ],
    "provenance": "reference",
-   "basis": "Superior 60,383 HP: Mortar Barrage, Plasma Shot, Shell Storm, Electric Flechettes, Longshot (reference https://web.archive.org/web/20170901194626/http://www.jabbithole.com/npcs/twitchy-groo-33)."
+   "basis": "Twitchy Groo, Superior, 60,383 health (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/twitchy-groo-33; Jabbithole is the Drop 4 and 5 era (2015-2017), before the final game; the final-game health agrees (docs/research/2026-10-13-creature-health.md))"
+  },
+  {
+   "id": "twilo_pim",
+   "name": "Twilo Pim",
+   "creature_id": {
+    "normal": 48778
+   },
+   "notes": "Twilo Pim, Superior, 60,383 health (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/twilo-pim-33; Jabbithole is the Drop 4 and 5 era (2015-2017), before the final game; the final-game health agrees (docs/research/2026-10-13-creature-health.md)). \"A 61k boss that likes to drop landmines\"",
+   "role": "boss",
+   "script": {
+    "provenance": "guess",
+    "basis": "derived (spells) / reference (health, abilities, mines) / guess (cadence). Health: max health is the corrected creature formula (BaseHealth' + 14 x Stamina') and equals the archived Jabbithole figure (60383): no tuning. Twilo Pim: Suppressing Fire (two), Plasma Shot, Sticky Bomb (two), Chain Lightning and Chain Lightning Shot on his archived page (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/twilo-pim-33, Drop 5); the Land Mine 21913 and its Detonate 29061 (a 10 m circle, 1.2 s cast, knockdown) are \"Hycrest Adventure\" rows (derived). Damage scale 0.08 (GitHub #169)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.08
+      }
+     },
+     "leash_range": 90.0,
+     "auto_attack": [
+      65717
+     ],
+     "abilities": [
+      {
+       "name": "Chain Lightning Shot",
+       "spell4_id": 66288,
+       "first_ms": 6000,
+       "every_ms": 9000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "derived (spell: a 23 m cone, 5 s cooldown) / guess (cadence). Twilo Pim: Suppressing Fire (two), Plasma Shot, Sticky Bomb (two), Chain Lightning and Chain Lightning Shot on his archived page (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/twilo-pim-33, Drop 5); the Land Mine 21913 and its Detonate 29061 (a 10 m circle, 1.2 s cast, knockdown) are \"Hycrest Adventure\" rows (derived)"
+      },
+      {
+       "name": "Suppressing Fire",
+       "spell4_id": 69307,
+       "first_ms": 11000,
+       "every_ms": 15000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "derived (spell: a 20 m cone, 2 s channel) / guess (cadence). Twilo Pim: Suppressing Fire (two), Plasma Shot, Sticky Bomb (two), Chain Lightning and Chain Lightning Shot on his archived page (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/twilo-pim-33, Drop 5); the Land Mine 21913 and its Detonate 29061 (a 10 m circle, 1.2 s cast, knockdown) are \"Hycrest Adventure\" rows (derived)"
+      },
+      {
+       "name": "Sticky Bomb",
+       "spell4_id": 69310,
+       "first_ms": 14000,
+       "every_ms": 18000,
+       "jitter_ms": 1000,
+       "target": "random_player",
+       "hazard": {
+        "creature": 56572,
+        "linger_ms": 4200,
+        "level": 15,
+        "faction": 691,
+        "damage_scale": 0.08
+       },
+       "provenance": "guess",
+       "basis": "derived (spell: four 1 m circles, 4 s) / guess (cadence). Twilo Pim: Suppressing Fire (two), Plasma Shot, Sticky Bomb (two), Chain Lightning and Chain Lightning Shot on his archived page (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/twilo-pim-33, Drop 5); the Land Mine 21913 and its Detonate 29061 (a 10 m circle, 1.2 s cast, knockdown) are \"Hycrest Adventure\" rows (derived)"
+      },
+      {
+       "name": "Land Mines",
+       "spell4_id": null,
+       "first_ms": 9000,
+       "every_ms": 14000,
+       "jitter_ms": 1000,
+       "target": "self",
+       "actions": [
+        {
+         "spawn": 21913,
+         "count": 3,
+         "radius": 9.0,
+         "tag": "mines",
+         "attack": false,
+         "level": 15
+        }
+       ],
+       "provenance": "guess",
+       "basis": "reference / guess (cadence, count). Twilo Pim: Suppressing Fire (two), Plasma Shot, Sticky Bomb (two), Chain Lightning and Chain Lightning Shot on his archived page (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/twilo-pim-33, Drop 5); the Land Mine 21913 and its Detonate 29061 (a 10 m circle, 1.2 s cast, knockdown) are \"Hycrest Adventure\" rows (derived)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "reference",
+       "basis": "reference. one phase: shots, bombs and the mines (https://web.archive.org/web/20260411085314/http://wildstar.mmorpg-life.com/guides/wildstar-hycrest-insurrection-adventure-guide/)"
+      }
+     ],
+     "on_aggro": [],
+     "on_reset": [
+      {
+       "despawn": "mines"
+      }
+     ],
+     "on_death": [
+      {
+       "signal": "map",
+       "name": "twilo_down"
+      },
+      {
+       "despawn": "mines"
+      }
+     ]
+    }
+   },
+   "sources": [
+    "https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/twilo-pim-33",
+    "https://web.archive.org/web/20260411085314/http://wildstar.mmorpg-life.com/guides/wildstar-hycrest-insurrection-adventure-guide/"
+   ],
+   "provenance": "reference",
+   "basis": "Twilo Pim, Superior, 60,383 health (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/twilo-pim-33; Jabbithole is the Drop 4 and 5 era (2015-2017), before the final game; the final-game health agrees (docs/research/2026-10-13-creature-health.md)). \"A 61k boss that likes to drop landmines\""
+  },
+  {
+   "id": "field_intelligence_agent",
+   "name": "Field Intelligence Agent",
+   "creature_id": {
+    "normal": 18445
+   },
+   "notes": "Field Intelligence Agent, Superior, 28,076 health (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/field-intelligence-agent-33; Jabbithole is the Drop 4 and 5 era (2015-2017), before the final game; the final-game health agrees (docs/research/2026-10-13-creature-health.md))",
+   "role": "boss",
+   "script": {
+    "provenance": "guess",
+    "basis": "derived (spells) / reference (health, abilities) / guess (cadence). Health: max health is the corrected creature formula (BaseHealth' + 14 x Stamina') and equals the archived Jabbithole figure (28076): no tuning. Field Intelligence Agent: Slice, Slash, Demolition Shout and Triple Threat on his archived page (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/field-intelligence-agent-33, Drop 5). Damage scale 0.08 (GitHub #169)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.08
+      }
+     },
+     "leash_range": 70.0,
+     "auto_attack": [
+      65950,
+      65951
+     ],
+     "abilities": [
+      {
+       "name": "Triple Threat",
+       "spell4_id": 66275,
+       "first_ms": 6000,
+       "every_ms": 10000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "derived (spell: two 130 degree cones and a 17 m line, progressive) / guess (cadence). Field Intelligence Agent: Slice, Slash, Demolition Shout and Triple Threat on his archived page (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/field-intelligence-agent-33, Drop 5)"
+      },
+      {
+       "name": "Demolition Shout",
+       "spell4_id": 66279,
+       "first_ms": 12000,
+       "every_ms": 18000,
+       "jitter_ms": 1000,
+       "target": "self",
+       "provenance": "guess",
+       "basis": "derived (spell: a point-blank AoE, damage taken +, 15 s) / guess (cadence). Field Intelligence Agent: Slice, Slash, Demolition Shout and Triple Threat on his archived page (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/field-intelligence-agent-33, Drop 5)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "reference",
+       "basis": "reference. one phase: a tank with a point-blank shout"
+      }
+     ],
+     "on_aggro": [],
+     "on_reset": [],
+     "on_death": [
+      {
+       "signal": "map",
+       "name": "fia_down"
+      }
+     ]
+    }
+   },
+   "sources": [
+    "https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/field-intelligence-agent-33"
+   ],
+   "provenance": "reference",
+   "basis": "Field Intelligence Agent, Superior, 28,076 health (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/field-intelligence-agent-33; Jabbithole is the Drop 4 and 5 era (2015-2017), before the final game; the final-game health agrees (docs/research/2026-10-13-creature-health.md))"
+  },
+  {
+   "id": "suppressionbot_mk_ii",
+   "name": "Suppressionbot Mk. II",
+   "creature_id": {
+    "normal": 50758
+   },
+   "notes": "Suppressionbot Mk. II, Superior, 63,569 health after three waves of Guardbots (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/suppressionbot-mk-ii-33; Jabbithole is the Drop 4 and 5 era (2015-2017), before the final game; the final-game health agrees (docs/research/2026-10-13-creature-health.md)). \"The hardest\": telegraphs all over",
+   "role": "boss",
+   "script": {
+    "provenance": "guess",
+    "basis": "derived (spells) / reference (health, abilities, the mobs) / guess (cadence, thresholds, the lever). Health: max health is the corrected creature formula (BaseHealth' + 14 x Stamina') and equals the archived Jabbithole figure (63569): no tuning. Suppressionbot Mk. II: Smash, Swipe, Rock 'Em, Carpet Bombing, Exterminate and Eradicate on its archived page (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/suppressionbot-mk-ii-33, Drop 5); the \"T5 Mercy - PE432 Merciful 5\" rows: Anti-Personnel Blast 27539, Suppressing Flames 32258, Punch 50115, Drop-Off 50198, Orbital Strike Cannon 49944 and the Pulling Lever 58497 (derived). Damage scale 0.08 (GitHub #169). Soft enrage after eight minutes (guess)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.08
+      }
+     },
+     "leash_range": 100.0,
+     "auto_attack": [
+      65779,
+      65780
+     ],
+     "abilities": [
+      {
+       "name": "Anti-Personnel Blast",
+       "spell4_id": 27539,
+       "first_ms": 8000,
+       "every_ms": 14000,
+       "jitter_ms": 1000,
+       "target": "random_player",
+       "hazard": {
+        "creature": 56572,
+        "linger_ms": 4200,
+        "level": 15,
+        "faction": 691,
+        "damage_scale": 0.08
+       },
+       "provenance": "guess",
+       "basis": "derived (spell: three circles, 3 s channel, cooldown 4 s) / guess (cadence). Suppressionbot Mk. II: Smash, Swipe, Rock 'Em, Carpet Bombing, Exterminate and Eradicate on its archived page (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/suppressionbot-mk-ii-33, Drop 5); the \"T5 Mercy - PE432 Merciful 5\" rows: Anti-Personnel Blast 27539, Suppressing Flames 32258, Punch 50115, Drop-Off 50198, Orbital Strike Cannon 49944 and the Pulling Lever 58497 (derived)"
+      },
+      {
+       "name": "Suppressing Flames",
+       "spell4_id": 32258,
+       "first_ms": 12000,
+       "every_ms": 17000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "derived (spell: a 10 m 45 degree cone, 3 s channel, slows) / guess (cadence). Suppressionbot Mk. II: Smash, Swipe, Rock 'Em, Carpet Bombing, Exterminate and Eradicate on its archived page (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/suppressionbot-mk-ii-33, Drop 5); the \"T5 Mercy - PE432 Merciful 5\" rows: Anti-Personnel Blast 27539, Suppressing Flames 32258, Punch 50115, Drop-Off 50198, Orbital Strike Cannon 49944 and the Pulling Lever 58497 (derived)"
+      },
+      {
+       "name": "Eradicate",
+       "spell4_id": 66395,
+       "first_ms": 16000,
+       "every_ms": 20000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "derived (spell: a 15 m 120 degree cone, 4.2 s telegraph) / guess (cadence). Suppressionbot Mk. II: Smash, Swipe, Rock 'Em, Carpet Bombing, Exterminate and Eradicate on its archived page (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/suppressionbot-mk-ii-33, Drop 5); the \"T5 Mercy - PE432 Merciful 5\" rows: Anti-Personnel Blast 27539, Suppressing Flames 32258, Punch 50115, Drop-Off 50198, Orbital Strike Cannon 49944 and the Pulling Lever 58497 (derived)"
+      },
+      {
+       "name": "Exterminate",
+       "spell4_id": 66397,
+       "first_ms": 20000,
+       "every_ms": 22000,
+       "jitter_ms": 1000,
+       "target": "random_player",
+       "provenance": "guess",
+       "basis": "derived (spell: a 4 m circle, 4.65 s cast, five more circles) / guess (cadence). Suppressionbot Mk. II: Smash, Swipe, Rock 'Em, Carpet Bombing, Exterminate and Eradicate on its archived page (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/suppressionbot-mk-ii-33, Drop 5); the \"T5 Mercy - PE432 Merciful 5\" rows: Anti-Personnel Blast 27539, Suppressing Flames 32258, Punch 50115, Drop-Off 50198, Orbital Strike Cannon 49944 and the Pulling Lever 58497 (derived)"
+      },
+      {
+       "name": "Drop-Off",
+       "spell4_id": 50198,
+       "first_ms": 30000,
+       "every_ms": 36000,
+       "jitter_ms": 1000,
+       "target": "self",
+       "provenance": "guess",
+       "basis": "derived (spell: a 15 m circle, 2.3 s cast, damage 2, forced move) / guess (cadence). Suppressionbot Mk. II: Smash, Swipe, Rock 'Em, Carpet Bombing, Exterminate and Eradicate on its archived page (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/suppressionbot-mk-ii-33, Drop 5); the \"T5 Mercy - PE432 Merciful 5\" rows: Anti-Personnel Blast 27539, Suppressing Flames 32258, Punch 50115, Drop-Off 50198, Orbital Strike Cannon 49944 and the Pulling Lever 58497 (derived)"
+      },
+      {
+       "name": "Carpet Bombing",
+       "spell4_id": 69333,
+       "first_ms": 25000,
+       "every_ms": 30000,
+       "jitter_ms": 1000,
+       "target": "random_player",
+       "hazard": {
+        "creature": 56572,
+        "linger_ms": 2600,
+        "level": 15,
+        "faction": 691,
+        "damage_scale": 0.08
+       },
+       "provenance": "guess",
+       "basis": "derived (spell: six 3.5 m circles in two lines) / guess (cadence). Suppressionbot Mk. II: Smash, Swipe, Rock 'Em, Carpet Bombing, Exterminate and Eradicate on its archived page (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/suppressionbot-mk-ii-33, Drop 5); the \"T5 Mercy - PE432 Merciful 5\" rows: Anti-Personnel Blast 27539, Suppressing Flames 32258, Punch 50115, Drop-Off 50198, Orbital Strike Cannon 49944 and the Pulling Lever 58497 (derived)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "reference",
+       "basis": "reference. telegraphs all over the field (https://web.archive.org/web/20260308110901/https://www.gameskinny.com/tips/wildstar-adventure-guide-hycrest-insurrection-exiles/; https://web.archive.org/web/20260411085314/http://wildstar.mmorpg-life.com/guides/wildstar-hycrest-insurrection-adventure-guide/)"
+      },
+      {
+       "id": 2,
+       "health_below": 66,
+       "provenance": "guess",
+       "basis": "guess (the thresholds are ours; \"defeat mobs that appear during the fight\"). Suppressionbots join and a Forcefield Lever stands in the field: pulling it calls an orbital strike",
+       "on_enter": [
+        {
+         "spawn": 53908,
+         "count": 3,
+         "radius": 12.0,
+         "tag": "adds",
+         "attack": true,
+         "level": 15
+        },
+        {
+         "spawn": 50775,
+         "count": 1,
+         "radius": 6.0,
+         "tag": "lever",
+         "level": 15,
+         "faction": 219
+        }
+       ]
+      },
+      {
+       "id": 3,
+       "health_below": 33,
+       "provenance": "guess",
+       "basis": "guess. a second wave of Suppressionbots and the lever again",
+       "on_enter": [
+        {
+         "spawn": 53908,
+         "count": 3,
+         "radius": 12.0,
+         "tag": "adds",
+         "attack": true,
+         "level": 15
+        },
+        {
+         "spawn": 50775,
+         "count": 1,
+         "radius": 6.0,
+         "tag": "lever",
+         "level": 15,
+         "faction": 219
+        }
+       ]
+      }
+     ],
+     "on_aggro": [],
+     "on_reset": [
+      {
+       "despawn": "adds"
+      },
+      {
+       "despawn": "lever"
+      }
+     ],
+     "on_death": [
+      {
+       "signal": "map",
+       "name": "mkii_down"
+      },
+      {
+       "despawn": "adds"
+      },
+      {
+       "despawn": "lever"
+      }
+     ],
+     "enrage": {
+      "after_ms": 480000,
+      "actions": [
+       {
+        "damage_scale": 0.24
+       }
+      ]
+     }
+    }
+   },
+   "sources": [
+    "https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/suppressionbot-mk-ii-33",
+    "https://web.archive.org/web/20260308110901/https://www.gameskinny.com/tips/wildstar-adventure-guide-hycrest-insurrection-exiles/",
+    "https://web.archive.org/web/20260411085314/http://wildstar.mmorpg-life.com/guides/wildstar-hycrest-insurrection-adventure-guide/"
+   ],
+   "provenance": "reference",
+   "basis": "Suppressionbot Mk. II, Superior, 63,569 health after three waves of Guardbots (reference, https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/suppressionbot-mk-ii-33; Jabbithole is the Drop 4 and 5 era (2015-2017), before the final game; the final-game health agrees (docs/research/2026-10-13-creature-health.md)). \"The hardest\": telegraphs all over"
   }
  ],
  "sources": [
   "https://www.elijaa.org/gaming_subdomain/2014/05/wildstar-hycrect-insurrection-adventure-guide.html",
   "https://web.archive.org/web/20260308110901/https://www.gameskinny.com/tips/wildstar-adventure-guide-hycrest-insurrection-exiles/",
   "https://web.archive.org/web/20260411085314/http://wildstar.mmorpg-life.com/guides/wildstar-hycrest-insurrection-adventure-guide/",
-  "https://web.archive.org/web/20251011222445/http://www.jabbithole.com/public-events/the-hycrest-insurrection-419"
+  "https://web.archive.org/web/20251011222445/http://www.jabbithole.com/public-events/the-hycrest-insurrection-419",
+  "https://web.archive.org/web/20150316193131/https://forums.wildstar-online.com/forums/index.php?/topic/121661-game-update-03-feb-2015-the-protogames-initiative/",
+  "https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/arsenax-severus-33",
+  "https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/major-rhadman-33",
+  "https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/lieutenant-feraakh-33",
+  "https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/suppressionbot-mk-ii-33",
+  "https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/twitchy-groo-33",
+  "https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/twilo-pim-33",
+  "https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/field-intelligence-agent-33",
+  "https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/dominion-ambusher-33",
+  "https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/dominion-guardbot-33",
+  "https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/dominion-scientist-33",
+  "https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/dominion-shocktrooper-33",
+  "https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/dominion-soldier-33",
+  "https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/ici-assassin-33",
+  "https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/ici-agent-corkus-33",
+  "https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/intelligence-recovery-agent-33",
+  "https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/rapid-response-commando-33",
+  "https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/shatterforce-responsebot-33",
+  "https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/shatterforce-vanguard-33",
+  "https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/hycrest-watchman-33"
  ],
  "group_size": {
   "max": 5,
@@ -5556,7 +6190,3690 @@
  },
  "lockout": {
   "period": "none",
-  "basis": "Adventures had no lockout.",
-  "provenance": "reference"
- }
+  "provenance": "reference",
+  "basis": "Adventures had no lockout (reference: they were repeatable; https://www.elijaa.org/gaming_subdomain/2014/05/wildstar-hycrect-insurrection-adventure-guide.html)"
+ },
+ "trash": [
+  {
+   "id": "dominion-soldier",
+   "name": "Dominion Soldier",
+   "role": "trash",
+   "creature_id": {
+    "normal": 17857
+   },
+   "provenance": "derived",
+   "basis": "Creature2 17857 (derived, with the abilities of its archived page)",
+   "script": {
+    "provenance": "guess",
+    "basis": "Cadences are guesses; casts, telegraphs and cooldowns are the spells' own (derived); the ability list is archived Jabbithole (reference)",
+    "encounter": {
+     "leash_range": 60.0,
+     "auto_attack": [
+      65717
+     ],
+     "events": false,
+     "abilities": [
+      {
+       "name": "Shell Storm",
+       "spell4_id": 66281,
+       "first_ms": 5000,
+       "every_ms": 12000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "derived (spell) / reference (the ability is on the archived page) / guess (cadence). Spell4 66281; the page lists the ability (https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/dominion-soldier-33), the cadence is ours"
+      },
+      {
+       "name": "Mortar Barrage",
+       "spell4_id": 69344,
+       "first_ms": 9000,
+       "every_ms": 14000,
+       "jitter_ms": 1000,
+       "target": "random_player",
+       "hazard": {
+        "creature": 56572,
+        "linger_ms": 3000,
+        "level": 15,
+        "faction": 691,
+        "damage_scale": 1.0
+       },
+       "provenance": "guess",
+       "basis": "derived (spell) / reference (the ability is on the archived page) / guess (cadence). Spell4 69344; the page lists the ability (https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/dominion-soldier-33), the cadence is ours"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "reference",
+       "basis": "derived. one phase: adds have no thresholds"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "dominion-ambusher",
+   "name": "Dominion Ambusher",
+   "role": "trash",
+   "creature_id": {
+    "normal": 17954
+   },
+   "provenance": "derived",
+   "basis": "Creature2 17954 (derived, with the abilities of its archived page)",
+   "script": {
+    "provenance": "guess",
+    "basis": "Cadences are guesses; casts, telegraphs and cooldowns are the spells' own (derived); the ability list is archived Jabbithole (reference)",
+    "encounter": {
+     "leash_range": 60.0,
+     "auto_attack": [
+      65717
+     ],
+     "events": false,
+     "abilities": [
+      {
+       "name": "Shell Storm",
+       "spell4_id": 66281,
+       "first_ms": 5000,
+       "every_ms": 12000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "derived (spell) / reference (the ability is on the archived page) / guess (cadence). Spell4 66281; the page lists the ability (https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/dominion-ambusher-33), the cadence is ours"
+      },
+      {
+       "name": "Mortar Barrage",
+       "spell4_id": 69344,
+       "first_ms": 9000,
+       "every_ms": 14000,
+       "jitter_ms": 1000,
+       "target": "random_player",
+       "hazard": {
+        "creature": 56572,
+        "linger_ms": 3000,
+        "level": 15,
+        "faction": 691,
+        "damage_scale": 1.0
+       },
+       "provenance": "guess",
+       "basis": "derived (spell) / reference (the ability is on the archived page) / guess (cadence). Spell4 69344; the page lists the ability (https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/dominion-ambusher-33), the cadence is ours"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "reference",
+       "basis": "derived. one phase: adds have no thresholds"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "dominion-shocktrooper",
+   "name": "Dominion Shocktrooper",
+   "role": "trash",
+   "creature_id": {
+    "normal": 17858
+   },
+   "provenance": "derived",
+   "basis": "Creature2 17858 (derived, with the abilities of its archived page)",
+   "script": {
+    "provenance": "guess",
+    "basis": "Cadences are guesses; casts, telegraphs and cooldowns are the spells' own (derived); the ability list is archived Jabbithole (reference)",
+    "encounter": {
+     "leash_range": 60.0,
+     "auto_attack": [
+      65715,
+      65716
+     ],
+     "events": false,
+     "abilities": [
+      {
+       "name": "Slashing Strikes",
+       "spell4_id": 66353,
+       "first_ms": 6000,
+       "every_ms": 14000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "derived (spell) / reference (the ability is on the archived page) / guess (cadence). Spell4 66353; the page lists the ability (https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/dominion-shocktrooper-33), the cadence is ours"
+      },
+      {
+       "name": "Feet of Fury",
+       "spell4_id": 66354,
+       "first_ms": 10000,
+       "every_ms": 12000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "derived (spell) / reference (the ability is on the archived page) / guess (cadence). Spell4 66354; the page lists the ability (https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/dominion-shocktrooper-33), the cadence is ours"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "reference",
+       "basis": "derived. one phase: adds have no thresholds"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "dominion-guardbot",
+   "name": "Dominion Guardbot",
+   "role": "trash",
+   "creature_id": {
+    "normal": 49118
+   },
+   "provenance": "derived",
+   "basis": "Creature2 49118 (derived, with the abilities of its archived page)",
+   "script": {
+    "provenance": "guess",
+    "basis": "Cadences are guesses; casts, telegraphs and cooldowns are the spells' own (derived); the ability list is archived Jabbithole (reference)",
+    "encounter": {
+     "leash_range": 60.0,
+     "auto_attack": [
+      65735
+     ],
+     "events": false,
+     "abilities": [
+      {
+       "name": "Chain Gun",
+       "spell4_id": 66148,
+       "first_ms": 5000,
+       "every_ms": 11000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "derived (spell) / reference (the ability is on the archived page) / guess (cadence). Spell4 66148; the page lists the ability (https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/dominion-guardbot-33), the cadence is ours"
+      },
+      {
+       "name": "Default Attack Sequence",
+       "spell4_id": 66352,
+       "first_ms": 9000,
+       "every_ms": 15000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "derived (spell) / reference (the ability is on the archived page) / guess (cadence). Spell4 66352; the page lists the ability (https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/dominion-guardbot-33), the cadence is ours"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "reference",
+       "basis": "derived. one phase: adds have no thresholds"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "dominion-scientist-50465",
+   "name": "Dominion Scientist",
+   "role": "trash",
+   "creature_id": {
+    "normal": 50465
+   },
+   "provenance": "derived",
+   "basis": "Creature2 50465 (derived, with the abilities of its archived page)",
+   "script": {
+    "provenance": "guess",
+    "basis": "Cadences are guesses; casts, telegraphs and cooldowns are the spells' own (derived); the ability list is archived Jabbithole (reference)",
+    "encounter": {
+     "leash_range": 60.0,
+     "auto_attack": [
+      65717
+     ],
+     "events": false,
+     "abilities": [
+      {
+       "name": "Flametorch",
+       "spell4_id": 66020,
+       "first_ms": 6000,
+       "every_ms": 12000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "derived (spell) / reference (the ability is on the archived page) / guess (cadence). Spell4 66020; the page lists the ability (https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/dominion-scientist-33), the cadence is ours"
+      },
+      {
+       "name": "Napalm Grenade",
+       "spell4_id": 66273,
+       "first_ms": 10000,
+       "every_ms": 18000,
+       "jitter_ms": 1000,
+       "target": "random_player",
+       "hazard": {
+        "creature": 56572,
+        "linger_ms": 5200,
+        "level": 15,
+        "faction": 691,
+        "damage_scale": 1.0
+       },
+       "provenance": "guess",
+       "basis": "derived (spell) / reference (the ability is on the archived page) / guess (cadence). Spell4 66273; the page lists the ability (https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/dominion-scientist-33), the cadence is ours"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "reference",
+       "basis": "derived. one phase: adds have no thresholds"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "dominion-scientist-50466",
+   "name": "Dominion Scientist",
+   "role": "trash",
+   "creature_id": {
+    "normal": 50466
+   },
+   "provenance": "derived",
+   "basis": "Creature2 50466 (derived, with the abilities of its archived page)",
+   "script": {
+    "provenance": "guess",
+    "basis": "Cadences are guesses; casts, telegraphs and cooldowns are the spells' own (derived); the ability list is archived Jabbithole (reference)",
+    "encounter": {
+     "leash_range": 60.0,
+     "auto_attack": [
+      65717
+     ],
+     "events": false,
+     "abilities": [
+      {
+       "name": "Flametorch",
+       "spell4_id": 66020,
+       "first_ms": 6000,
+       "every_ms": 12000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "derived (spell) / reference (the ability is on the archived page) / guess (cadence). Spell4 66020; the page lists the ability (https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/dominion-scientist-33), the cadence is ours"
+      },
+      {
+       "name": "Napalm Grenade",
+       "spell4_id": 66273,
+       "first_ms": 10000,
+       "every_ms": 18000,
+       "jitter_ms": 1000,
+       "target": "random_player",
+       "hazard": {
+        "creature": 56572,
+        "linger_ms": 5200,
+        "level": 15,
+        "faction": 691,
+        "damage_scale": 1.0
+       },
+       "provenance": "guess",
+       "basis": "derived (spell) / reference (the ability is on the archived page) / guess (cadence). Spell4 66273; the page lists the ability (https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/dominion-scientist-33), the cadence is ours"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "reference",
+       "basis": "derived. one phase: adds have no thresholds"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "dominion-scientist-17824",
+   "name": "Dominion Scientist",
+   "role": "trash",
+   "creature_id": {
+    "normal": 17824
+   },
+   "provenance": "derived",
+   "basis": "Creature2 17824 (derived, with the abilities of its archived page)",
+   "script": {
+    "provenance": "guess",
+    "basis": "Cadences are guesses; casts, telegraphs and cooldowns are the spells' own (derived); the ability list is archived Jabbithole (reference)",
+    "encounter": {
+     "leash_range": 60.0,
+     "auto_attack": [
+      65717
+     ],
+     "events": false,
+     "abilities": [
+      {
+       "name": "Flametorch",
+       "spell4_id": 66020,
+       "first_ms": 6000,
+       "every_ms": 12000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "derived (spell) / reference (the ability is on the archived page) / guess (cadence). Spell4 66020; the page lists the ability (https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/dominion-scientist-33), the cadence is ours"
+      },
+      {
+       "name": "Napalm Grenade",
+       "spell4_id": 66273,
+       "first_ms": 10000,
+       "every_ms": 18000,
+       "jitter_ms": 1000,
+       "target": "random_player",
+       "hazard": {
+        "creature": 56572,
+        "linger_ms": 5200,
+        "level": 15,
+        "faction": 691,
+        "damage_scale": 1.0
+       },
+       "provenance": "guess",
+       "basis": "derived (spell) / reference (the ability is on the archived page) / guess (cadence). Spell4 66273; the page lists the ability (https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/dominion-scientist-33), the cadence is ours"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "reference",
+       "basis": "derived. one phase: adds have no thresholds"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "rapid-response-commando",
+   "name": "Rapid Response Commando",
+   "role": "trash",
+   "creature_id": {
+    "normal": 50378
+   },
+   "provenance": "derived",
+   "basis": "Creature2 50378 (derived, with the abilities of its archived page)",
+   "script": {
+    "provenance": "guess",
+    "basis": "Cadences are guesses; casts, telegraphs and cooldowns are the spells' own (derived); the ability list is archived Jabbithole (reference)",
+    "encounter": {
+     "leash_range": 60.0,
+     "auto_attack": [
+      65717
+     ],
+     "events": false,
+     "abilities": [
+      {
+       "name": "Flametorch",
+       "spell4_id": 66020,
+       "first_ms": 6000,
+       "every_ms": 12000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "derived (spell) / reference (the ability is on the archived page) / guess (cadence). Spell4 66020; the page lists the ability (https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/rapid-response-commando-33), the cadence is ours"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "reference",
+       "basis": "derived. one phase: adds have no thresholds"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "ici-assassin",
+   "name": "ICI Assassin",
+   "role": "trash",
+   "creature_id": {
+    "normal": 27148
+   },
+   "provenance": "derived",
+   "basis": "Creature2 27148 (derived, with the abilities of its archived page)",
+   "script": {
+    "provenance": "guess",
+    "basis": "Cadences are guesses; casts, telegraphs and cooldowns are the spells' own (derived); the ability list is archived Jabbithole (reference)",
+    "encounter": {
+     "leash_range": 60.0,
+     "auto_attack": [
+      65794,
+      65795
+     ],
+     "events": false,
+     "abilities": [],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "reference",
+       "basis": "derived. one phase: adds have no thresholds"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "ici-agent-corkus",
+   "name": "ICI Agent Corkus",
+   "role": "trash",
+   "creature_id": {
+    "normal": 27150
+   },
+   "provenance": "derived",
+   "basis": "Creature2 27150 (derived, with the abilities of its archived page)",
+   "script": {
+    "provenance": "guess",
+    "basis": "Cadences are guesses; casts, telegraphs and cooldowns are the spells' own (derived); the ability list is archived Jabbithole (reference)",
+    "encounter": {
+     "leash_range": 60.0,
+     "auto_attack": [
+      65950,
+      65951
+     ],
+     "events": false,
+     "abilities": [
+      {
+       "name": "Plasma Whip",
+       "spell4_id": 31401,
+       "first_ms": 7000,
+       "every_ms": 16000,
+       "jitter_ms": 1000,
+       "target": "random_player",
+       "provenance": "guess",
+       "basis": "derived (spell) / reference (the ability is on the archived page) / guess (cadence). Spell4 31401; the page lists the ability (https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/ici-agent-corkus-33), the cadence is ours"
+      },
+      {
+       "name": "Whirlwind",
+       "spell4_id": 31399,
+       "first_ms": 12000,
+       "every_ms": 15000,
+       "jitter_ms": 1000,
+       "target": "self",
+       "provenance": "guess",
+       "basis": "derived (spell) / reference (the ability is on the archived page) / guess (cadence). Spell4 31399; the page lists the ability (https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/ici-agent-corkus-33), the cadence is ours"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "reference",
+       "basis": "derived. one phase: adds have no thresholds"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "intelligence-recovery-agent-19115",
+   "name": "Intelligence Recovery Agent",
+   "role": "trash",
+   "creature_id": {
+    "normal": 19115
+   },
+   "provenance": "derived",
+   "basis": "Creature2 19115 (derived, with the abilities of its archived page)",
+   "script": {
+    "provenance": "guess",
+    "basis": "Cadences are guesses; casts, telegraphs and cooldowns are the spells' own (derived); the ability list is archived Jabbithole (reference)",
+    "encounter": {
+     "leash_range": 60.0,
+     "auto_attack": [
+      65794,
+      65795
+     ],
+     "events": false,
+     "abilities": [
+      {
+       "name": "Precision Blast",
+       "spell4_id": 78165,
+       "first_ms": 5000,
+       "every_ms": 10000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "derived (spell) / reference (the ability is on the archived page) / guess (cadence). Spell4 78165; the page lists the ability (https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/intelligence-recovery-agent-33), the cadence is ours"
+      },
+      {
+       "name": "Wild Barrage",
+       "spell4_id": 66359,
+       "first_ms": 9000,
+       "every_ms": 14000,
+       "jitter_ms": 1000,
+       "target": "random_player",
+       "hazard": {
+        "creature": 56572,
+        "linger_ms": 3500,
+        "level": 15,
+        "faction": 691,
+        "damage_scale": 1.0
+       },
+       "provenance": "guess",
+       "basis": "derived (spell) / reference (the ability is on the archived page) / guess (cadence). Spell4 66359; the page lists the ability (https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/intelligence-recovery-agent-33), the cadence is ours"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "reference",
+       "basis": "derived. one phase: adds have no thresholds"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "intelligence-recovery-agent-50676",
+   "name": "Intelligence Recovery Agent",
+   "role": "trash",
+   "creature_id": {
+    "normal": 50676
+   },
+   "provenance": "derived",
+   "basis": "Creature2 50676 (derived, with the abilities of its archived page)",
+   "script": {
+    "provenance": "guess",
+    "basis": "Cadences are guesses; casts, telegraphs and cooldowns are the spells' own (derived); the ability list is archived Jabbithole (reference)",
+    "encounter": {
+     "leash_range": 60.0,
+     "auto_attack": [
+      65794,
+      65795
+     ],
+     "events": false,
+     "abilities": [
+      {
+       "name": "Precision Blast",
+       "spell4_id": 78165,
+       "first_ms": 5000,
+       "every_ms": 10000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "derived (spell) / reference (the ability is on the archived page) / guess (cadence). Spell4 78165; the page lists the ability (https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/intelligence-recovery-agent-33), the cadence is ours"
+      },
+      {
+       "name": "Wild Barrage",
+       "spell4_id": 66359,
+       "first_ms": 9000,
+       "every_ms": 14000,
+       "jitter_ms": 1000,
+       "target": "random_player",
+       "hazard": {
+        "creature": 56572,
+        "linger_ms": 3500,
+        "level": 15,
+        "faction": 691,
+        "damage_scale": 1.0
+       },
+       "provenance": "guess",
+       "basis": "derived (spell) / reference (the ability is on the archived page) / guess (cadence). Spell4 66359; the page lists the ability (https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/intelligence-recovery-agent-33), the cadence is ours"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "reference",
+       "basis": "derived. one phase: adds have no thresholds"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "intelligence-recovery-agent-19130",
+   "name": "Intelligence Recovery Agent (leader)",
+   "role": "trash",
+   "creature_id": {
+    "normal": 19130
+   },
+   "provenance": "derived",
+   "basis": "Creature2 19130 (derived, with the abilities of its archived page)",
+   "script": {
+    "provenance": "guess",
+    "basis": "Cadences are guesses; casts, telegraphs and cooldowns are the spells' own (derived); the ability list is archived Jabbithole (reference)",
+    "encounter": {
+     "leash_range": 60.0,
+     "auto_attack": [
+      65950,
+      65951
+     ],
+     "events": false,
+     "abilities": [
+      {
+       "name": "Triple Threat",
+       "spell4_id": 66275,
+       "first_ms": 6000,
+       "every_ms": 10000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "derived (spell) / reference (the ability is on the archived page) / guess (cadence). Spell4 66275; the page lists the ability (https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/intelligence-recovery-agent-33), the cadence is ours"
+      },
+      {
+       "name": "Demolition Shout",
+       "spell4_id": 66279,
+       "first_ms": 12000,
+       "every_ms": 18000,
+       "jitter_ms": 1000,
+       "target": "self",
+       "provenance": "guess",
+       "basis": "derived (spell) / reference (the ability is on the archived page) / guess (cadence). Spell4 66279; the page lists the ability (https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/intelligence-recovery-agent-33), the cadence is ours"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "reference",
+       "basis": "derived. one phase: adds have no thresholds"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "intelligence-recovery-agent-50677",
+   "name": "Intelligence Recovery Agent (leader)",
+   "role": "trash",
+   "creature_id": {
+    "normal": 50677
+   },
+   "provenance": "derived",
+   "basis": "Creature2 50677 (derived, with the abilities of its archived page)",
+   "script": {
+    "provenance": "guess",
+    "basis": "Cadences are guesses; casts, telegraphs and cooldowns are the spells' own (derived); the ability list is archived Jabbithole (reference)",
+    "encounter": {
+     "leash_range": 60.0,
+     "auto_attack": [
+      65950,
+      65951
+     ],
+     "events": false,
+     "abilities": [
+      {
+       "name": "Triple Threat",
+       "spell4_id": 66275,
+       "first_ms": 6000,
+       "every_ms": 10000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "derived (spell) / reference (the ability is on the archived page) / guess (cadence). Spell4 66275; the page lists the ability (https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/intelligence-recovery-agent-33), the cadence is ours"
+      },
+      {
+       "name": "Demolition Shout",
+       "spell4_id": 66279,
+       "first_ms": 12000,
+       "every_ms": 18000,
+       "jitter_ms": 1000,
+       "target": "self",
+       "provenance": "guess",
+       "basis": "derived (spell) / reference (the ability is on the archived page) / guess (cadence). Spell4 66279; the page lists the ability (https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/intelligence-recovery-agent-33), the cadence is ours"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "reference",
+       "basis": "derived. one phase: adds have no thresholds"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "shatterforce-vanguard-17932",
+   "name": "Shatterforce Vanguard",
+   "role": "trash",
+   "creature_id": {
+    "normal": 17932
+   },
+   "provenance": "derived",
+   "basis": "Creature2 17932 (derived, with the abilities of its archived page)",
+   "script": {
+    "provenance": "guess",
+    "basis": "Cadences are guesses; casts, telegraphs and cooldowns are the spells' own (derived); the ability list is archived Jabbithole (reference)",
+    "encounter": {
+     "leash_range": 60.0,
+     "auto_attack": [
+      65794,
+      65795
+     ],
+     "events": false,
+     "abilities": [],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "reference",
+       "basis": "derived. one phase: adds have no thresholds"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "shatterforce-vanguard-52719",
+   "name": "Shatterforce Vanguard",
+   "role": "trash",
+   "creature_id": {
+    "normal": 52719
+   },
+   "provenance": "derived",
+   "basis": "Creature2 52719 (derived, with the abilities of its archived page)",
+   "script": {
+    "provenance": "guess",
+    "basis": "Cadences are guesses; casts, telegraphs and cooldowns are the spells' own (derived); the ability list is archived Jabbithole (reference)",
+    "encounter": {
+     "leash_range": 60.0,
+     "auto_attack": [
+      65794,
+      65795
+     ],
+     "events": false,
+     "abilities": [],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "reference",
+       "basis": "derived. one phase: adds have no thresholds"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "hycrest-watchman",
+   "name": "Hycrest Watchman",
+   "role": "trash",
+   "creature_id": {
+    "normal": 17929
+   },
+   "provenance": "derived",
+   "basis": "Creature2 17929 (derived, with the abilities of its archived page)",
+   "script": {
+    "provenance": "guess",
+    "basis": "Cadences are guesses; casts, telegraphs and cooldowns are the spells' own (derived); the ability list is archived Jabbithole (reference)",
+    "encounter": {
+     "leash_range": 60.0,
+     "auto_attack": [
+      65794,
+      65795
+     ],
+     "events": false,
+     "abilities": [
+      {
+       "name": "Precision Blast",
+       "spell4_id": 78165,
+       "first_ms": 5000,
+       "every_ms": 11000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "derived (spell) / reference (the ability is on the archived page) / guess (cadence). Spell4 78165; the page lists the ability (https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/hycrest-watchman-33), the cadence is ours"
+      },
+      {
+       "name": "Wild Barrage",
+       "spell4_id": 66359,
+       "first_ms": 9000,
+       "every_ms": 15000,
+       "jitter_ms": 1000,
+       "target": "random_player",
+       "hazard": {
+        "creature": 56572,
+        "linger_ms": 3500,
+        "level": 15,
+        "faction": 691,
+        "damage_scale": 1.0
+       },
+       "provenance": "guess",
+       "basis": "derived (spell) / reference (the ability is on the archived page) / guess (cadence). Spell4 66359; the page lists the ability (https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/hycrest-watchman-33), the cadence is ours"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "reference",
+       "basis": "derived. one phase: adds have no thresholds"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "shatterforce-responsebot",
+   "name": "Shatterforce Responsebot",
+   "role": "trash",
+   "creature_id": {
+    "normal": 18509
+   },
+   "provenance": "derived",
+   "basis": "Creature2 18509 (derived, with the abilities of its archived page)",
+   "script": {
+    "provenance": "guess",
+    "basis": "Cadences are guesses; casts, telegraphs and cooldowns are the spells' own (derived); the ability list is archived Jabbithole (reference)",
+    "encounter": {
+     "leash_range": 60.0,
+     "auto_attack": [
+      65779,
+      65780
+     ],
+     "events": false,
+     "abilities": [
+      {
+       "name": "Rock 'Em",
+       "spell4_id": 66398,
+       "first_ms": 5000,
+       "every_ms": 14000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "derived (spell) / reference (the ability is on the archived page) / guess (cadence). Spell4 66398; the page lists the ability (https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/shatterforce-responsebot-33), the cadence is ours"
+      },
+      {
+       "name": "Eradicate",
+       "spell4_id": 66395,
+       "first_ms": 9000,
+       "every_ms": 17000,
+       "jitter_ms": 1000,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "derived (spell) / reference (the ability is on the archived page) / guess (cadence). Spell4 66395; the page lists the ability (https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/shatterforce-responsebot-33), the cadence is ours"
+      },
+      {
+       "name": "Exterminate",
+       "spell4_id": 66397,
+       "first_ms": 15000,
+       "every_ms": 21000,
+       "jitter_ms": 1000,
+       "target": "random_player",
+       "provenance": "guess",
+       "basis": "derived (spell) / reference (the ability is on the archived page) / guess (cadence). Spell4 66397; the page lists the ability (https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/shatterforce-responsebot-33), the cadence is ours"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "reference",
+       "basis": "derived. one phase: adds have no thresholds"
+      }
+     ],
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.08
+      }
+     }
+    }
+   }
+  },
+  {
+   "id": "chua-warblimp",
+   "name": "Chua Warblimp",
+   "role": "trash",
+   "creature_id": {
+    "normal": 17991
+   },
+   "provenance": "derived",
+   "basis": "Creature2 17991 (the Gatling Blast (48587: two 8 m squares, 4 s cast and 4 s channel) is on the archived page (reference))",
+   "script": {
+    "provenance": "guess",
+    "basis": "the Gatling Blast (48587: two 8 m squares, 4 s cast and 4 s channel) is on the archived page (reference)",
+    "encounter": {
+     "leash_range": 60.0,
+     "auto_attack": false,
+     "events": false,
+     "abilities": [
+      {
+       "name": "Gatling Blast",
+       "spell4_id": 48587,
+       "first_ms": 4000,
+       "every_ms": 12000,
+       "jitter_ms": 1000,
+       "target": "random_player",
+       "provenance": "guess",
+       "basis": "derived (spell) / reference (the ability is on the archived page) / guess (cadence). Spell4 48587; the page lists the ability (https://web.archive.org/web/2017/http://www.jabbithole.com/npcs/chua-warblimp-33), the cadence is ours"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "reference",
+       "basis": "derived. one phase: adds have no thresholds"
+      }
+     ],
+     "stationary": true
+    }
+   }
+  },
+  {
+   "id": "shatterforce-mine",
+   "name": "Shatterforce Mine",
+   "role": "trash",
+   "creature_id": {
+    "normal": 17964
+   },
+   "provenance": "derived",
+   "basis": "Creature2 17964 (the mine Arsenax Severus' Severus Special summons; Severus Mine Explosion 26842 (derived))",
+   "script": {
+    "provenance": "guess",
+    "basis": "the mine Arsenax Severus' Severus Special summons; Severus Mine Explosion 26842 (derived)",
+    "encounter": {
+     "leash_range": 60.0,
+     "auto_attack": false,
+     "events": false,
+     "abilities": [],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "reference",
+       "basis": "derived. one phase: adds have no thresholds"
+      }
+     ],
+     "stationary": true,
+     "extra": {
+      "mine": {
+       "mode": "fuse",
+       "spell": 26842,
+       "after_ms": 2000,
+       "gone_ms": 3200
+      },
+      "basis": "a mine casts one spell on itself and is gone (guess: the fuse and the trigger range are ours)"
+     }
+    },
+    "module": "HycrestInsurrection.Mine"
+   }
+  },
+  {
+   "id": "land-mine",
+   "name": "Land Mine",
+   "role": "trash",
+   "creature_id": {
+    "normal": 21913
+   },
+   "provenance": "derived",
+   "basis": "Creature2 21913 (Landmine - Hycrest Adventure; Detonate 29061 (derived))",
+   "script": {
+    "provenance": "guess",
+    "basis": "Landmine - Hycrest Adventure; Detonate 29061 (derived)",
+    "encounter": {
+     "leash_range": 60.0,
+     "auto_attack": false,
+     "events": false,
+     "abilities": [],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "reference",
+       "basis": "derived. one phase: adds have no thresholds"
+      }
+     ],
+     "stationary": true,
+     "extra": {
+      "mine": {
+       "mode": "proximity",
+       "spell": 29061,
+       "range": 5.0,
+       "poll_ms": 500,
+       "gone_ms": 1800
+      },
+      "basis": "a mine casts one spell on itself and is gone (guess: the fuse and the trigger range are ours)"
+     }
+    },
+    "module": "HycrestInsurrection.Mine"
+   }
+  }
+ ],
+ "routes": {
+  "votes": {
+   "45": {
+    "event": 419,
+    "options": [
+     420,
+     421,
+     422
+    ],
+    "provenance": "derived",
+    "basis": "PublicEventVote 45 \"The Hycrest Insurrection\": the three missions, in the order of its option texts (432875-432877)"
+   },
+   "46": {
+    "event": 419,
+    "options": [
+     423,
+     424,
+     425
+    ],
+    "provenance": "derived",
+    "basis": "PublicEventVote 46 (option texts 432884-432886)"
+   },
+   "47": {
+    "event": 419,
+    "options": [
+     429,
+     430,
+     431
+    ],
+    "provenance": "derived",
+    "basis": "PublicEventVote 47 (option texts 432893-432895)"
+   },
+   "48": {
+    "event": 419,
+    "options": [
+     429,
+     430
+    ],
+    "provenance": "derived",
+    "basis": "PublicEventVote 48 (option texts 432901-432902)"
+   },
+   "49": {
+    "event": 419,
+    "options": [
+     431,
+     430
+    ],
+    "provenance": "derived",
+    "basis": "PublicEventVote 49 (option texts 432907-432908: The Underground, Raid Warning)"
+   },
+   "54": {
+    "event": 418,
+    "options": [
+     "skip",
+     "stay"
+    ],
+    "provenance": "guess",
+    "basis": "PublicEventVote 54 \"Bypass Intro\" (Skip Ahead / Stay Put) is tied to no event in the tables; that it is the Hycrest intro (418) is a guess (it follows the Hycrest votes)"
+   }
+  },
+  "branches": {
+   "third": {
+    "table": {
+     "420,424": 426,
+     "421,424": 427,
+     "420,425": 427,
+     "421,425": 428
+    },
+    "pool": [
+     426,
+     427,
+     428
+    ],
+    "provenance": "reference",
+    "basis": "GameSkinny (2014) (https://web.archive.org/web/20260308110901/https://www.gameskinny.com/tips/wildstar-adventure-guide-hycrest-insurrection-exiles/). Elijaa and Wildstar Life call the third task random. The four documented pairs are the table; the other five (any pair with Leveling the Field, and The Great Escape with the first two) draw one of the three (guess)"
+   },
+   "fourth": {
+    "426": 48,
+    "427": 47,
+    "428": 49
+   },
+   "finale": {
+    "429": 432,
+    "430": 433,
+    "431": 434
+   },
+   "finale_basis": "GameSkinny (https://web.archive.org/web/20260308110901/https://www.gameskinny.com/tips/wildstar-adventure-guide-hycrest-insurrection-exiles/); the third stage decides the vote that follows: Thresher offers all three, Breach Clearance or Raid Warning, Midnight The Underground or Raid Warning (PublicEventVote 47 / 48 / 49, derived)"
+  },
+  "medals": {
+   "main_obj": 1708,
+   "silver_obj": 5237,
+   "gold_obj": 5238,
+   "deathless_obj": 5239,
+   "silver_ms": 1800000,
+   "gold_ms": 1500000,
+   "provenance": "guess",
+   "basis": "Gold under 25 minutes without a wipe, silver under 30 (https://www.elijaa.org/gaming_subdomain/2014/05/wildstar-hycrect-insurrection-adventure-guide.html); the clocks start when the intro is over (guess); the carriers are the three hidden Main objectives of event 419 (guess)"
+  },
+  "exit": {
+   "creature_id": 36869,
+   "entity_type": 14,
+   "display_info": 22237,
+   "wl": 24811,
+   "dx": 6,
+   "dz": 4,
+   "provenance": "guess",
+   "basis": "Creature2 36869 (the shared adventure exit); after the finale one stands at Arcwulff Farm (WL24811, guess); display of the entrance portal of the Ruins of Kel Voreth (guess)"
+  },
+  "crowd": {
+   "guards": [
+    17929,
+    17932,
+    52719,
+    17745,
+    18465
+   ],
+   "provenance": "guess",
+   "basis": "The Hycrest Citizens (17733-17738, 18131-18135) are tagged \"Hide in Crowds\" and the spell Hide Players - Hycrest Citizen (27231) says; the guards tagged the same way are the Watchman 17929, the Vanguards 17932 / 52719, the Shatterforce Trooper 17745 and Enforcer 18465 (derived). (https://web.archive.org/web/20260411085314/http://wildstar.mmorpg-life.com/guides/wildstar-hycrest-insurrection-adventure-guide/). The disguise itself is not modelled: while every living player is within 10 m of a crowd, those guards ignore the group (guess)"
+  },
+  "stages": {
+   "418": {
+    "name": "Intro",
+    "triggers": [
+     {
+      "id": "dawson",
+      "on": "start",
+      "do": [
+       {
+        "spawn": 18365,
+        "group": "i_dawson",
+        "wl": 13091,
+        "no_attack": true,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "dx": -3,
+        "dz": 4
+       },
+       {
+        "spawn": 17778,
+        "group": "i_vesna",
+        "wl": 13091,
+        "no_attack": true,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "dx": 3,
+        "dz": 4
+       }
+      ]
+     },
+     {
+      "id": "exit",
+      "on": "done:189",
+      "do": [
+       {
+        "log": "the intro is over"
+       }
+      ]
+     }
+    ]
+   },
+   "420": {
+    "name": "The Farmer's Daughter",
+    "rally": 1776,
+    "triggers": [
+     {
+      "id": "farmer",
+      "on": "start",
+      "do": [
+       {
+        "spawn": 17773,
+        "group": "s420_farmer",
+        "wl": 24811,
+        "no_attack": true,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "dx": -5,
+        "dz": 5
+       }
+      ]
+     },
+     {
+      "id": "sites",
+      "on": "done:1731",
+      "do": [
+       {
+        "spawn": [
+         17857,
+         17858
+        ],
+        "group": "s420_a_guards",
+        "wl": 13111,
+        "dx": 6,
+        "dz": -8,
+        "n": 2,
+        "ring": 5,
+        "aggro": false
+       },
+       {
+        "spawn": 51026,
+        "group": "s420_b_guards",
+        "wl": 13130,
+        "dx": -8,
+        "dz": 8,
+        "n": 2,
+        "ring": 5
+       },
+       {
+        "spawn": 18509,
+        "group": "s420_b_guards",
+        "wl": 13130,
+        "dx": 0,
+        "dz": 0
+       }
+      ]
+     },
+     {
+      "id": "prema",
+      "on": "cleared:s420_a_guards",
+      "do": [
+       {
+        "spawn": 17772,
+        "group": "s420_prema",
+        "wl": 13111,
+        "no_attack": true,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "dx": 0,
+        "dz": 0
+       }
+      ]
+     },
+     {
+      "id": "millithea",
+      "on": "cleared:s420_b_guards",
+      "do": [
+       {
+        "spawn": 49490,
+        "group": "s420_millithea",
+        "wl": 13130,
+        "no_attack": true,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "dx": 0,
+        "dz": -3
+       }
+      ]
+     }
+    ]
+   },
+   "421": {
+    "name": "The Science of Revenge",
+    "rally": 1775,
+    "triggers": [
+     {
+      "id": "lab",
+      "on": "start",
+      "do": [
+       {
+        "spawn": [
+         50465,
+         50466,
+         17824
+        ],
+        "group": "s421_scientists",
+        "wl": 40368,
+        "dx": 0,
+        "dz": 0,
+        "n": 1,
+        "ring": 12,
+        "aggro": false
+       },
+       {
+        "spawn": [
+         50473,
+         50476
+        ],
+        "group": "s421_farmers",
+        "wl": 40368,
+        "dx": -14,
+        "dz": 10,
+        "n": 1,
+        "ring": 4,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "no_attack": true
+       },
+       {
+        "spawn": 18575,
+        "group": "s421_field",
+        "wl": 40368,
+        "dx": 0,
+        "dz": 0,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "no_attack": true
+       }
+      ]
+     },
+     {
+      "id": "groo",
+      "on": "done:202",
+      "do": [
+       {
+        "spawn": 23503,
+        "group": "s421_groo",
+        "wl": 40368,
+        "dx": 0,
+        "dz": -6,
+        "aggro": true
+       }
+      ]
+     }
+    ]
+   },
+   "422": {
+    "name": "Leveling the Field",
+    "rally": 1774,
+    "triggers": [
+     {
+      "id": "parts",
+      "on": "start",
+      "do": [
+       {
+        "spawn": 48056,
+        "group": "s422_parts",
+        "wl": 13115,
+        "dx": 0,
+        "dz": 0,
+        "n": 12,
+        "ring": 55,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "no_attack": true
+       },
+       {
+        "spawn": 50713,
+        "group": "s422_rebels",
+        "wl": 13111,
+        "dx": 0,
+        "dz": 4,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "no_attack": true
+       },
+       {
+        "spawn": 50713,
+        "group": "s422_rebels",
+        "wl": 13130,
+        "dx": 0,
+        "dz": 4,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "no_attack": true
+       },
+       {
+        "spawn": 50713,
+        "group": "s422_rebels",
+        "wl": 38895,
+        "dx": 0,
+        "dz": 4,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "no_attack": true
+       },
+       {
+        "spawn": [
+         17857,
+         17858
+        ],
+        "group": "s422_patrol_a",
+        "wl": 13115,
+        "dx": 40,
+        "dz": -30,
+        "n": 2,
+        "ring": 4
+       },
+       {
+        "spawn": [
+         17857,
+         17859
+        ],
+        "group": "s422_patrol_b",
+        "wl": 13115,
+        "dx": -45,
+        "dz": 35,
+        "n": 2,
+        "ring": 4
+       },
+       {
+        "spawn": [
+         17858,
+         17857
+        ],
+        "group": "s422_patrol_c",
+        "wl": 13115,
+        "dx": -10,
+        "dz": -60,
+        "n": 2,
+        "ring": 4
+       }
+      ]
+     },
+     {
+      "id": "steal",
+      "on": "activated:48056",
+      "do": [
+       {
+        "advance": 191
+       },
+       {
+        "aura": "actor",
+        "spell": 57748
+       }
+      ],
+      "repeat": true,
+      "needs": "not_carrying",
+      "sets": "carrying",
+      "despawn": true
+     },
+     {
+      "id": "give",
+      "on": "activated:50713",
+      "do": [
+       {
+        "advance": 1732
+       },
+       {
+        "unaura": "actor",
+        "spell": 57748
+       }
+      ],
+      "repeat": true,
+      "needs": "carrying",
+      "clears": "carrying"
+     }
+    ]
+   },
+   "423": {
+    "name": "The Great Escape",
+    "rally": 1772,
+    "triggers": [
+     {
+      "id": "start",
+      "on": "start",
+      "do": [
+       {
+        "spawn": [
+         17884,
+         17885,
+         17886,
+         17887
+        ],
+        "group": "s423_thatcher",
+        "wl": 24808,
+        "no_attack": true,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "n": 1,
+        "ring": 3
+       },
+       {
+        "spawn": [
+         50931,
+         50932,
+         50933,
+         50934
+        ],
+        "group": "s423_bell",
+        "wl": 24806,
+        "no_attack": true,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "n": 1,
+        "ring": 3
+       },
+       {
+        "spawn": [
+         50935,
+         50936,
+         50937,
+         50938
+        ],
+        "group": "s423_miller",
+        "wl": 40202,
+        "no_attack": true,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "n": 1,
+        "ring": 3
+       }
+      ]
+     },
+     {
+      "id": "thatcher_go",
+      "on": "activated:17884",
+      "do": [
+       {
+        "walk": "s423_thatcher",
+        "id": "s423_thatcher",
+        "path": [
+         {
+          "wl": 13091,
+          "dx": 2,
+          "dz": 6
+         }
+        ],
+        "speed": 3.4,
+        "wait": 30
+       },
+       {
+        "flags": "s423_thatcher",
+        "set": {
+         "stationary": false
+        }
+       },
+       {
+        "spawn": [
+         17857,
+         17858
+        ],
+        "group": "s423_thatcher_road",
+        "at": [
+         -2462.77,
+         -925.99,
+         -1341.75
+        ],
+        "n": 1,
+        "ring": 3,
+        "aggro": true
+       }
+      ]
+     },
+     {
+      "id": "thatcher_home",
+      "on": "walked:s423_thatcher",
+      "do": [
+       {
+        "spawn": [
+         17857,
+         17857,
+         17858
+        ],
+        "group": "s423_thatcher_end",
+        "wl": 13091,
+        "dx": -8,
+        "dz": -14,
+        "n": 1,
+        "ring": 4,
+        "aggro": true
+       }
+      ]
+     },
+     {
+      "id": "thatcher_safe",
+      "on": "cleared:s423_thatcher_end",
+      "do": [
+       {
+        "advance": 203
+       },
+       {
+        "despawn": "s423_thatcher"
+       }
+      ]
+     },
+     {
+      "id": "bell_go",
+      "on": "activated:50931",
+      "do": [
+       {
+        "walk": "s423_bell",
+        "id": "s423_bell",
+        "path": [
+         {
+          "wl": 13091,
+          "dx": 2,
+          "dz": 6
+         }
+        ],
+        "speed": 3.4,
+        "wait": 30
+       },
+       {
+        "flags": "s423_bell",
+        "set": {
+         "stationary": false
+        }
+       },
+       {
+        "spawn": [
+         17857,
+         17858
+        ],
+        "group": "s423_bell_road",
+        "at": [
+         -2408.3,
+         -925.38,
+         -1254.65
+        ],
+        "n": 1,
+        "ring": 3,
+        "aggro": true
+       }
+      ]
+     },
+     {
+      "id": "bell_home",
+      "on": "walked:s423_bell",
+      "do": [
+       {
+        "spawn": [
+         17857,
+         17857,
+         17858
+        ],
+        "group": "s423_bell_end",
+        "wl": 13091,
+        "dx": -8,
+        "dz": -14,
+        "n": 1,
+        "ring": 4,
+        "aggro": true
+       }
+      ]
+     },
+     {
+      "id": "bell_safe",
+      "on": "cleared:s423_bell_end",
+      "do": [
+       {
+        "advance": 203
+       },
+       {
+        "despawn": "s423_bell"
+       }
+      ]
+     },
+     {
+      "id": "miller_go",
+      "on": "activated:50935",
+      "do": [
+       {
+        "walk": "s423_miller",
+        "id": "s423_miller",
+        "path": [
+         {
+          "wl": 13091,
+          "dx": 2,
+          "dz": 6
+         }
+        ],
+        "speed": 3.4,
+        "wait": 30
+       },
+       {
+        "flags": "s423_miller",
+        "set": {
+         "stationary": false
+        }
+       },
+       {
+        "spawn": [
+         17857,
+         17858
+        ],
+        "group": "s423_miller_road",
+        "at": [
+         -2512.85,
+         -927.29,
+         -1221.31
+        ],
+        "n": 1,
+        "ring": 3,
+        "aggro": true
+       }
+      ]
+     },
+     {
+      "id": "miller_home",
+      "on": "walked:s423_miller",
+      "do": [
+       {
+        "spawn": [
+         17857,
+         17857,
+         17858
+        ],
+        "group": "s423_miller_end",
+        "wl": 13091,
+        "dx": -8,
+        "dz": -14,
+        "n": 1,
+        "ring": 4,
+        "aggro": true
+       }
+      ]
+     },
+     {
+      "id": "miller_safe",
+      "on": "cleared:s423_miller_end",
+      "do": [
+       {
+        "advance": 203
+       },
+       {
+        "despawn": "s423_miller"
+       }
+      ]
+     }
+    ]
+   },
+   "424": {
+    "name": "The Keymaster",
+    "rally": 1773,
+    "triggers": [
+     {
+      "id": "agent",
+      "on": "start",
+      "do": [
+       {
+        "spawn": 18445,
+        "group": "s424_fia",
+        "wl": 13106,
+        "dx": 0,
+        "dz": 0,
+        "aggro": false
+       }
+      ]
+     },
+     {
+      "id": "w1",
+      "on": "killed:18445",
+      "do": [
+       {
+        "spawn": [
+         19130,
+         19115
+        ],
+        "group": "s424_w1",
+        "wl": 13106,
+        "dx": 0,
+        "dz": -6,
+        "n": 3,
+        "ring": 7,
+        "aggro": true
+       }
+      ]
+     },
+     {
+      "id": "w2",
+      "on": "cleared:s424_w1",
+      "do": [
+       {
+        "spawn": [
+         50677,
+         50676
+        ],
+        "group": "s424_w2",
+        "wl": 13106,
+        "dx": 0,
+        "dz": -6,
+        "n": 3,
+        "ring": 7,
+        "aggro": true
+       }
+      ]
+     },
+     {
+      "id": "codes",
+      "on": "cleared:s424_w2",
+      "do": [
+       {
+        "spawn": 48129,
+        "group": "s424_codes",
+        "wl": 13106,
+        "no_attack": true,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "dx": 0,
+        "dz": 3
+       }
+      ]
+     }
+    ]
+   },
+   "425": {
+    "name": "Jailbreak",
+    "rally": 1776,
+    "hazards": {},
+    "triggers": [
+     {
+      "id": "cells",
+      "on": "start",
+      "do": [
+       {
+        "spawn": [
+         17992,
+         17993,
+         17994,
+         17995
+        ],
+        "group": "s425_farmers",
+        "wl": 13108,
+        "no_attack": true,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "n": 1,
+        "ring": 3
+       },
+       {
+        "spawn": 48141,
+        "group": "s425_panels",
+        "wl": 13108,
+        "dx": 4,
+        "dz": -6,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "no_attack": true
+       },
+       {
+        "spawn": 48141,
+        "group": "s425_panels",
+        "wl": 49629,
+        "dx": -12,
+        "dz": -4,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "no_attack": true
+       },
+       {
+        "spawn": 48141,
+        "group": "s425_panels",
+        "wl": 49629,
+        "dx": 14,
+        "dz": 10,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "no_attack": true
+       },
+       {
+        "spawn": 48141,
+        "group": "s425_panels",
+        "wl": 49629,
+        "dx": 30,
+        "dz": -8,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "no_attack": true
+       },
+       {
+        "spawn": [
+         17858,
+         17857
+        ],
+        "group": "s425_guards0",
+        "wl": 13108,
+        "dx": -10,
+        "dz": 10,
+        "n": 2,
+        "ring": 4
+       }
+      ]
+     },
+     {
+      "id": "freed",
+      "on": "done:208",
+      "do": [
+       {
+        "despawn": "s425_farmers"
+       },
+       {
+        "spawn": [
+         18236,
+         18237,
+         18238,
+         18239,
+         18240
+        ],
+        "group": "s425_rebels",
+        "wl": 13108,
+        "no_attack": true,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "n": 1,
+        "ring": 3
+       },
+       {
+        "walk": "s425_rebels",
+        "id": "s425_march",
+        "path": [
+         {
+          "wl": 49629,
+          "dx": -6,
+          "dz": -2
+         }
+        ],
+        "speed": 3.2,
+        "wait": 40
+       },
+       {
+        "spawn": [
+         17858,
+         17858,
+         17857
+        ],
+        "group": "s425_guards1",
+        "wl": 49629,
+        "dx": -14,
+        "dz": -12,
+        "n": 2,
+        "ring": 5,
+        "aggro": true
+       }
+      ]
+     },
+     {
+      "id": "p2",
+      "on": "count:1736:1",
+      "do": [
+       {
+        "walk": "s425_rebels",
+        "id": "s425_march2",
+        "path": [
+         {
+          "wl": 49629,
+          "dx": 12,
+          "dz": 8
+         }
+        ],
+        "speed": 3.2,
+        "wait": 40
+       },
+       {
+        "spawn": [
+         17858,
+         17857,
+         17858
+        ],
+        "group": "s425_guards2",
+        "wl": 49629,
+        "dx": 16,
+        "dz": 14,
+        "n": 2,
+        "ring": 5,
+        "aggro": true
+       }
+      ]
+     },
+     {
+      "id": "p3",
+      "on": "count:1736:2",
+      "do": [
+       {
+        "walk": "s425_rebels",
+        "id": "s425_march3",
+        "path": [
+         {
+          "wl": 49629,
+          "dx": 28,
+          "dz": -6
+         }
+        ],
+        "speed": 3.2,
+        "wait": 40
+       },
+       {
+        "spawn": [
+         17858,
+         17858,
+         17857
+        ],
+        "group": "s425_guards3",
+        "wl": 49629,
+        "dx": 32,
+        "dz": -10,
+        "n": 2,
+        "ring": 5,
+        "aggro": true
+       }
+      ]
+     },
+     {
+      "id": "blimp",
+      "on": "done:1736",
+      "do": [
+       {
+        "despawn": "s425_rebels"
+       },
+       {
+        "spawn": 17991,
+        "group": "s425_blimp",
+        "wl": 49634,
+        "dx": 0,
+        "dz": 0,
+        "dy": 25,
+        "aggro": false,
+        "stationary": true,
+        "no_attack": false
+       },
+       {
+        "spawn": 18214,
+        "group": "s425_blimp",
+        "wl": 49634,
+        "dx": 0,
+        "dz": 0,
+        "dy": 22,
+        "aggro": false,
+        "stationary": true
+       },
+       {
+        "spawn": 18235,
+        "group": "s425_stabilizers",
+        "wl": 49634,
+        "dx": 0,
+        "dz": 0,
+        "dy": 22,
+        "n": 1,
+        "ring": 6,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "no_attack": true
+       },
+       {
+        "spawn": 48254,
+        "group": "s425_jetpacks",
+        "wl": 49629,
+        "dx": 2,
+        "dz": -3,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "no_attack": true
+       },
+       {
+        "spawn": 48254,
+        "group": "s425_jetpacks",
+        "wl": 49629,
+        "dx": -3,
+        "dz": 3,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "no_attack": true
+       },
+       {
+        "spawn": 48255,
+        "group": "s425_rocketeers",
+        "wl": 49634,
+        "dx": -10,
+        "dz": 14,
+        "n": 2,
+        "ring": 5,
+        "aggro": true
+       }
+      ]
+     },
+     {
+      "id": "rocket",
+      "on": "activated:48254",
+      "do": [
+       {
+        "push": "actor",
+        "wl": 49634,
+        "dy": 24
+       }
+      ],
+      "repeat": true
+     },
+     {
+      "id": "overload",
+      "on": "activated:18235",
+      "do": [
+       {
+        "advance": 1758,
+        "n": 4
+       },
+       {
+        "kill": "s425_blimp"
+       },
+       {
+        "despawn": "s425_stabilizers"
+       }
+      ],
+      "window": {
+       "need": 4,
+       "ms": 11000
+      }
+     }
+    ]
+   },
+   "426": {
+    "name": "Breach of Protocol",
+    "rally": 1776,
+    "triggers": [
+     {
+      "id": "ayita",
+      "on": "start",
+      "do": [
+       {
+        "spawn": 56411,
+        "group": "s426_ayita",
+        "wl": 13109,
+        "no_attack": true,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "dx": 4,
+        "dz": -4
+       }
+      ]
+     },
+     {
+      "id": "ambush",
+      "on": "done:207",
+      "do": [
+       {
+        "spawn": 48373,
+        "group": "s426_boss",
+        "wl": 13109,
+        "dx": -14,
+        "dz": -14,
+        "aggro": true
+       },
+       {
+        "spawn": 17954,
+        "group": "s426_ambush",
+        "wl": 13109,
+        "dx": -12,
+        "dz": -12,
+        "n": 2,
+        "ring": 10,
+        "aggro": true
+       }
+      ]
+     },
+     {
+      "id": "boss_down",
+      "on": "cleared:s426_boss",
+      "do": [
+       {
+        "advance": 1767
+       }
+      ]
+     },
+     {
+      "id": "boss_left",
+      "on": "signal:arsenax_left",
+      "do": [
+       {
+        "advance": 1767
+       }
+      ]
+     },
+     {
+      "id": "adds_down",
+      "on": "cleared:s426_ambush",
+      "do": [
+       {
+        "advance": 1767
+       }
+      ]
+     }
+    ]
+   },
+   "427": {
+    "name": "The Thresher Initiative",
+    "rally": 1776,
+    "triggers": [
+     {
+      "id": "daggers",
+      "on": "start",
+      "do": [
+       {
+        "spawn": 48397,
+        "group": "s427_daggers",
+        "wl": 13109,
+        "dx": -26,
+        "dz": 34,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "no_attack": true
+       },
+       {
+        "spawn": 48397,
+        "group": "s427_daggers",
+        "wl": 38797,
+        "dx": -26,
+        "dz": 0,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "no_attack": true
+       }
+      ]
+     },
+     {
+      "id": "door",
+      "on": "done:1771",
+      "do": [
+       {
+        "spawn": 48383,
+        "group": "s427_door",
+        "wl": 38797,
+        "no_attack": true,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "dx": 22,
+        "dz": -14
+       }
+      ]
+     },
+     {
+      "id": "descend",
+      "on": "activated:48383",
+      "do": [
+       {
+        "push": "players",
+        "wl": 38797,
+        "dx": -3,
+        "dz": 3
+       }
+      ]
+     },
+     {
+      "id": "farmer",
+      "on": "done:1962",
+      "do": [
+       {
+        "spawn": 48399,
+        "group": "s427_farmer",
+        "wl": 38797,
+        "no_attack": true,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "dx": 0,
+        "dz": 0
+       }
+      ]
+     },
+     {
+      "id": "perpetrators",
+      "on": "done:2173",
+      "do": [
+       {
+        "spawn": 27148,
+        "group": "s427_ici",
+        "wl": 38797,
+        "dx": -6,
+        "dz": -6,
+        "n": 3,
+        "ring": 8,
+        "aggro": true
+       },
+       {
+        "spawn": 27150,
+        "group": "s427_ici",
+        "wl": 38797,
+        "dx": -6,
+        "dz": -6,
+        "aggro": true
+       }
+      ]
+     },
+     {
+      "id": "done",
+      "on": "cleared:s427_ici",
+      "do": [
+       {
+        "advance": 563
+       }
+      ]
+     }
+    ]
+   },
+   "428": {
+    "name": "Midnight Counterstrike",
+    "rally": 1772,
+    "triggers": [
+     {
+      "id": "parts",
+      "on": "start",
+      "do": [
+       {
+        "spawn": 17955,
+        "group": "s428_parts",
+        "wl": 13186,
+        "dx": 0,
+        "dz": 0,
+        "n": 7,
+        "ring": 45,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "no_attack": true
+       },
+       {
+        "spawn": 21647,
+        "group": "s428_lysion",
+        "wl": 40202,
+        "no_attack": true,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true
+       },
+       {
+        "spawn": [
+         17857,
+         17858
+        ],
+        "group": "s428_patrol",
+        "wl": 13186,
+        "dx": 30,
+        "dz": -30,
+        "n": 2,
+        "ring": 4
+       }
+      ]
+     },
+     {
+      "id": "ammo",
+      "on": "done:1950",
+      "do": [
+       {
+        "spawn": 49285,
+        "group": "s428_turrets",
+        "wl": 40202,
+        "no_attack": true,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "dx": 8,
+        "dz": -8
+       },
+       {
+        "spawn": 17991,
+        "group": "s428_blimps",
+        "wl": 40202,
+        "dx": -30,
+        "dz": -30,
+        "dy": 26,
+        "n": 2,
+        "ring": 18,
+        "aggro": true,
+        "stationary": true
+       },
+       {
+        "timer": "flak",
+        "ms": 45000
+       }
+      ]
+     },
+     {
+      "id": "flak",
+      "on": "timer:flak",
+      "do": [
+       {
+        "kill": "s428_blimps"
+       }
+      ]
+     },
+     {
+      "id": "run",
+      "on": "active:1956",
+      "do": [
+       {
+        "spawn": 21913,
+        "group": "s428_mines",
+        "at": [
+         -2501.99,
+         -928.43,
+         -1244.94
+        ],
+        "n": 1,
+        "ring": 9,
+        "passive": true
+       },
+       {
+        "spawn": 21913,
+        "group": "s428_mines",
+        "at": [
+         -2511.3,
+         -927.45,
+         -1224.68
+        ],
+        "n": 1,
+        "ring": 9,
+        "passive": true
+       },
+       {
+        "spawn": 21913,
+        "group": "s428_mines",
+        "at": [
+         -2520.6,
+         -926.47,
+         -1204.43
+        ],
+        "n": 1,
+        "ring": 9,
+        "passive": true
+       }
+      ]
+     },
+     {
+      "id": "home",
+      "on": "done:1956",
+      "do": [
+       {
+        "kill": "s428_blimps"
+       },
+       {
+        "despawn": "s428_mines"
+       },
+       {
+        "advance": 193
+       }
+      ]
+     }
+    ]
+   },
+   "429": {
+    "name": "Clearance",
+    "rally": 1774,
+    "triggers": [
+     {
+      "id": "bots",
+      "on": "start",
+      "do": [
+       {
+        "spawn": 48438,
+        "group": "s429_bots",
+        "wl": 24880,
+        "dx": 0,
+        "dz": 0,
+        "n": 1,
+        "ring": 14,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "no_attack": true
+       },
+       {
+        "spawn": [
+         49118,
+         50378
+        ],
+        "group": "s429_guards",
+        "wl": 24880,
+        "dx": 10,
+        "dz": -20,
+        "n": 2,
+        "ring": 5
+       }
+      ]
+     },
+     {
+      "id": "hack",
+      "on": "activated:48438",
+      "do": [
+       {
+        "advance": 541
+       },
+       {
+        "aura": "actor",
+        "spell": 49814
+       }
+      ]
+     },
+     {
+      "id": "farmers",
+      "on": "done:541",
+      "do": [
+       {
+        "spawn": [
+         48434,
+         50805
+        ],
+        "group": "s429_farmers",
+        "wl": 39184,
+        "dx": 0,
+        "dz": 0,
+        "n": 4,
+        "ring": 12,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "no_attack": true
+       },
+       {
+        "spawn": [
+         50378,
+         50834
+        ],
+        "group": "s429_reinforcements",
+        "wl": 39184,
+        "dx": 20,
+        "dz": -14,
+        "n": 2,
+        "ring": 5,
+        "aggro": true
+       }
+      ]
+     },
+     {
+      "id": "scan",
+      "on": "activated:48434",
+      "do": [
+       {
+        "advance": 1923
+       }
+      ],
+      "repeat": true,
+      "despawn": true
+     },
+     {
+      "id": "scan2",
+      "on": "activated:50805",
+      "do": [
+       {
+        "advance": 1923
+       }
+      ],
+      "repeat": true,
+      "despawn": true
+     }
+    ]
+   },
+   "430": {
+    "name": "Raid Warning",
+    "rally": 1776,
+    "triggers": [
+     {
+      "id": "vesna",
+      "on": "start",
+      "do": [
+       {
+        "spawn": 17778,
+        "group": "s430_vesna",
+        "wl": 38898,
+        "no_attack": true,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "dx": 3,
+        "dz": 3
+       },
+       {
+        "spawn": 48534,
+        "group": "s430_skiff",
+        "wl": 38898,
+        "no_attack": true,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "dx": -4,
+        "dz": 4
+       }
+      ]
+     },
+     {
+      "id": "skiff_1814",
+      "on": "active:1814",
+      "do": [
+       {
+        "spawn": 50448,
+        "group": "s430_skiff_1814",
+        "wl": 13130,
+        "no_attack": true,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "dx": 0,
+        "dz": 0
+       }
+      ]
+     },
+     {
+      "id": "attack_2161",
+      "on": "active:2161",
+      "do": [
+       {
+        "spawn": [
+         49118,
+         49118,
+         50378
+        ],
+        "group": "s430_attack_2161",
+        "wl": 13130,
+        "dx": 14,
+        "dz": -14,
+        "n": 1,
+        "ring": 8,
+        "aggro": true
+       }
+      ]
+     },
+     {
+      "id": "left_1814",
+      "on": "done:1814",
+      "do": [
+       {
+        "despawn": "s430_skiff_1814"
+       }
+      ]
+     },
+     {
+      "id": "skiff_1815",
+      "on": "active:1815",
+      "do": [
+       {
+        "spawn": 50449,
+        "group": "s430_skiff_1815",
+        "wl": 13111,
+        "no_attack": true,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "dx": 0,
+        "dz": 0
+       }
+      ]
+     },
+     {
+      "id": "attack_2162",
+      "on": "active:2162",
+      "do": [
+       {
+        "spawn": [
+         49118,
+         49118,
+         50378
+        ],
+        "group": "s430_attack_2162",
+        "wl": 13111,
+        "dx": 14,
+        "dz": -14,
+        "n": 1,
+        "ring": 8,
+        "aggro": true
+       }
+      ]
+     },
+     {
+      "id": "left_1815",
+      "on": "done:1815",
+      "do": [
+       {
+        "despawn": "s430_skiff_1815"
+       }
+      ]
+     },
+     {
+      "id": "skiff_1816",
+      "on": "active:1816",
+      "do": [
+       {
+        "spawn": 50450,
+        "group": "s430_skiff_1816",
+        "wl": 38895,
+        "no_attack": true,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "dx": 0,
+        "dz": 0
+       }
+      ]
+     },
+     {
+      "id": "attack_2163",
+      "on": "active:2163",
+      "do": [
+       {
+        "spawn": [
+         49118,
+         49118,
+         50378
+        ],
+        "group": "s430_attack_2163",
+        "wl": 38895,
+        "dx": 14,
+        "dz": -14,
+        "n": 1,
+        "ring": 8,
+        "aggro": true
+       }
+      ]
+     },
+     {
+      "id": "left_1816",
+      "on": "done:1816",
+      "do": [
+       {
+        "despawn": "s430_skiff_1816"
+       }
+      ]
+     }
+    ]
+   },
+   "431": {
+    "name": "The Underground",
+    "rally": 1776,
+    "hazards": {
+     "rocks": {
+      "spell": 46833,
+      "wl": 13112,
+      "radius": 160.0,
+      "count": 2,
+      "every_ms": 6000,
+      "first_ms": 5000,
+      "jitter_ms": 1500,
+      "linger_ms": 2800
+     }
+    },
+    "triggers": [
+     {
+      "id": "cellar",
+      "on": "start",
+      "do": [
+       {
+        "spawn": 48462,
+        "group": "s431_cellar",
+        "wl": 38816,
+        "no_attack": true,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "dx": 5,
+        "dz": 0
+       },
+       {
+        "spawn": 21647,
+        "group": "s431_lysion",
+        "wl": 39000,
+        "no_attack": true,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "dx": -4,
+        "dz": 5
+       }
+      ]
+     },
+     {
+      "id": "down",
+      "on": "activated:48462",
+      "do": [
+       {
+        "push": "players",
+        "wl": 13112
+       },
+       {
+        "hazard": "rocks",
+        "on": true
+       },
+       {
+        "spawn": 49464,
+        "group": "s431_mines",
+        "at": [
+         -1828.79,
+         -1052.37,
+         -2010.58
+        ],
+        "n": 1,
+        "ring": 6,
+        "passive": true,
+        "stationary": true
+       },
+       {
+        "spawn": 49464,
+        "group": "s431_mines",
+        "at": [
+         -1783.39,
+         -1056.01,
+         -2064.75
+        ],
+        "n": 1,
+        "ring": 6,
+        "passive": true,
+        "stationary": true
+       },
+       {
+        "spawn": 50577,
+        "group": "s431_bunker",
+        "wl": 13112,
+        "no_attack": true,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "dx": 6,
+        "dz": 0
+       },
+       {
+        "spawn": 48457,
+        "group": "s431_disk",
+        "wl": 38835,
+        "no_attack": true,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "dx": -3,
+        "dz": 3
+       }
+      ],
+      "repeat": false
+     },
+     {
+      "id": "agents",
+      "on": "done:204",
+      "do": [
+       {
+        "spawn": [
+         27148,
+         27148,
+         27150
+        ],
+        "group": "s431_ici",
+        "at": [
+         -1794.74,
+         -1055.1,
+         -2051.21
+        ],
+        "n": 1,
+        "ring": 6,
+        "aggro": true
+       },
+       {
+        "spawn": [
+         27148,
+         27148
+        ],
+        "group": "s431_ici2",
+        "at": [
+         -1834.46,
+         -1051.91,
+         -2003.81
+        ],
+        "n": 1,
+        "ring": 5,
+        "aggro": true
+       }
+      ]
+     },
+     {
+      "id": "out",
+      "on": "cleared:s431_ici2",
+      "do": [
+       {
+        "advance": 1960
+       }
+      ]
+     },
+     {
+      "id": "safe",
+      "on": "done:1960",
+      "do": [
+       {
+        "hazard": "rocks",
+        "on": false
+       },
+       {
+        "spawn": 50577,
+        "group": "s431_exit",
+        "at": [
+         -1749.35,
+         -1058.74,
+         -2105.38
+        ],
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "no_attack": true
+       }
+      ]
+     },
+     {
+      "id": "up",
+      "on": "activated:50577",
+      "do": [
+       {
+        "push": "players",
+        "wl": 38816,
+        "dx": 6,
+        "dz": 5
+       },
+       {
+        "hazard": "rocks",
+        "on": false
+       }
+      ],
+      "repeat": true
+     }
+    ]
+   },
+   "432": {
+    "name": "All Aboard",
+    "rally": null,
+    "triggers": [
+     {
+      "id": "ayita",
+      "on": "start",
+      "do": [
+       {
+        "spawn": 48032,
+        "group": "s432_ayita",
+        "wl": 39450,
+        "no_attack": true,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "dx": 2,
+        "dz": 2
+       }
+      ]
+     },
+     {
+      "id": "warbot",
+      "on": "done:1975",
+      "do": [
+       {
+        "spawn": 25992,
+        "group": "s432_warbot",
+        "wl": 13142,
+        "no_attack": true,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "dx": 3,
+        "dz": 0
+       },
+       {
+        "spawn": [
+         50931,
+         50932
+        ],
+        "group": "s432_farmers",
+        "wl": 13142,
+        "no_attack": true,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "n": 1,
+        "ring": 3
+       }
+      ]
+     },
+     {
+      "id": "trap",
+      "on": "active:190",
+      "do": [
+       {
+        "spawn": [
+         48622
+        ],
+        "group": "s432_transport",
+        "wl": 13143,
+        "dx": 0,
+        "dz": 8,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "no_attack": true
+       },
+       {
+        "spawn": [
+         17857,
+         17858,
+         17859
+        ],
+        "group": "s432_guards",
+        "wl": 13143,
+        "dx": 0,
+        "dz": 0,
+        "n": 2,
+        "ring": 9,
+        "aggro": false
+       }
+      ]
+     },
+     {
+      "id": "guards",
+      "on": "cleared:s432_guards",
+      "do": [
+       {
+        "advance": 2301
+       },
+       {
+        "spawn": 17939,
+        "group": "s432_drive",
+        "wl": 13143,
+        "no_attack": true,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "dx": 0,
+        "dz": 10
+       }
+      ]
+     },
+     {
+      "id": "wave1",
+      "on": "active:2165",
+      "do": [
+       {
+        "spawn": 49118,
+        "group": "s432_w1",
+        "wl": 13143,
+        "dx": -10,
+        "dz": -6,
+        "n": 4,
+        "ring": 9,
+        "aggro": true
+       }
+      ]
+     },
+     {
+      "id": "wave2",
+      "on": "cleared:s432_w1",
+      "do": [
+       {
+        "advance": 1868
+       },
+       {
+        "spawn": [
+         49118,
+         17859
+        ],
+        "group": "s432_w2",
+        "wl": 13143,
+        "dx": -10,
+        "dz": -6,
+        "n": 3,
+        "ring": 10,
+        "aggro": true
+       }
+      ]
+     },
+     {
+      "id": "wave3",
+      "on": "cleared:s432_w2",
+      "do": [
+       {
+        "advance": 1868
+       },
+       {
+        "spawn": [
+         49118,
+         49118,
+         17858
+        ],
+        "group": "s432_w3",
+        "wl": 13143,
+        "dx": -10,
+        "dz": -6,
+        "n": 3,
+        "ring": 11,
+        "aggro": true
+       }
+      ]
+     },
+     {
+      "id": "boss",
+      "on": "cleared:s432_w3",
+      "do": [
+       {
+        "advance": 1868
+       },
+       {
+        "spawn": 50758,
+        "group": "s432_boss",
+        "wl": 13143,
+        "dx": -14,
+        "dz": -10,
+        "aggro": true
+       }
+      ]
+     },
+     {
+      "id": "mkii",
+      "on": "killed:50758",
+      "do": [
+       {
+        "advance": 2165
+       },
+       {
+        "despawn_creature": 53908
+       },
+       {
+        "despawn_creature": 50775
+       }
+      ]
+     },
+     {
+      "id": "lever",
+      "on": "activated:50775",
+      "do": [
+       {
+        "hurt_pct": 50758,
+        "pct": 4.0
+       },
+       {
+        "kill_creature": 53908
+       },
+       {
+        "despawn_creature": 50775
+       }
+      ],
+      "repeat": true
+     }
+    ]
+   },
+   "433": {
+    "name": "Priority Target",
+    "rally": null,
+    "triggers": [
+     {
+      "id": "systems",
+      "on": "start",
+      "do": [
+       {
+        "spawn": 49485,
+        "group": "s433_systems",
+        "wl": 45894,
+        "dx": -46,
+        "dz": 30,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "no_attack": true
+       },
+       {
+        "spawn": 49485,
+        "group": "s433_systems",
+        "wl": 45894,
+        "dx": 38,
+        "dz": 44,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "no_attack": true
+       },
+       {
+        "spawn": 49485,
+        "group": "s433_systems",
+        "wl": 45894,
+        "dx": -10,
+        "dz": -56,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "no_attack": true
+       },
+       {
+        "spawn": [
+         17932,
+         52719
+        ],
+        "group": "s433_watch",
+        "wl": 45894,
+        "dx": -46,
+        "dz": 30,
+        "n": 1,
+        "ring": 4
+       },
+       {
+        "spawn": [
+         17932,
+         52719
+        ],
+        "group": "s433_watch",
+        "wl": 45894,
+        "dx": 38,
+        "dz": 44,
+        "n": 1,
+        "ring": 4
+       },
+       {
+        "spawn": [
+         17932,
+         52719
+        ],
+        "group": "s433_watch",
+        "wl": 45894,
+        "dx": -10,
+        "dz": -56,
+        "n": 1,
+        "ring": 4
+       },
+       {
+        "spawn": [
+         17733,
+         17734,
+         17735,
+         17736,
+         17737,
+         17738
+        ],
+        "group": "s433_crowd",
+        "wl": 45894,
+        "dx": -20,
+        "dz": 20,
+        "n": 2,
+        "ring": 9,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "no_attack": true
+       }
+      ]
+     },
+     {
+      "id": "arsenax",
+      "on": "done:780",
+      "do": [
+       {
+        "spawn": 17928,
+        "group": "s433_boss",
+        "wl": 45046,
+        "dx": 0,
+        "dz": 0,
+        "faction": 219,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true
+       },
+       {
+        "spawn": 27205,
+        "group": "s433_door",
+        "wl": 45046,
+        "no_attack": true,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "dx": 0,
+        "dz": -12
+       }
+      ]
+     },
+     {
+      "id": "hostile",
+      "on": "done:2177",
+      "do": [
+       {
+        "faction": "s433_boss",
+        "to": 1452
+       },
+       {
+        "flags": "s433_boss",
+        "set": {
+         "passive": false,
+         "stationary": false,
+         "invulnerable": false
+        }
+       },
+       {
+        "spawn": [
+         17932,
+         52719
+        ],
+        "group": "s433_guard",
+        "wl": 45046,
+        "dx": 0,
+        "dz": -14,
+        "n": 2,
+        "ring": 6,
+        "aggro": true
+       }
+      ]
+     }
+    ]
+   },
+   "434": {
+    "name": "Coup de Grace",
+    "rally": null,
+    "triggers": [
+     {
+      "id": "lysion",
+      "on": "start",
+      "do": [
+       {
+        "spawn": 17777,
+        "group": "s434_lysion",
+        "wl": 39000,
+        "no_attack": true,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "dx": -4,
+        "dz": 5
+       }
+      ]
+     },
+     {
+      "id": "escort",
+      "on": "done:1841",
+      "do": [
+       {
+        "walk": "s434_lysion",
+        "id": "s434_lysion",
+        "path": [
+         {
+          "wl": 49629,
+          "dx": -30,
+          "dz": -10
+         },
+         {
+          "wl": 38945,
+          "dx": 4,
+          "dz": 4
+         }
+        ],
+        "speed": 3.6,
+        "wait": 30
+       },
+       {
+        "flags": "s434_lysion",
+        "set": {
+         "stationary": false
+        }
+       },
+       {
+        "spawn": [
+         17857,
+         17858,
+         17859
+        ],
+        "group": "s434_road1",
+        "wl": 49629,
+        "dx": -40,
+        "dz": -30,
+        "n": 2,
+        "ring": 6,
+        "aggro": true
+       },
+       {
+        "spawn": [
+         17858,
+         17857
+        ],
+        "group": "s434_road2",
+        "wl": 38945,
+        "dx": 14,
+        "dz": -10,
+        "n": 2,
+        "ring": 6,
+        "aggro": true
+       }
+      ]
+     },
+     {
+      "id": "panels",
+      "on": "walked:s434_lysion",
+      "do": [
+       {
+        "spawn": 48597,
+        "group": "s434_panels",
+        "wl": 38945,
+        "no_attack": true,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "dx": 0,
+        "dz": 0
+       }
+      ]
+     },
+     {
+      "id": "hack",
+      "on": "active:1824",
+      "do": [
+       {
+        "spawn": [
+         17857,
+         17858,
+         17859
+        ],
+        "group": "s434_w1",
+        "wl": 38945,
+        "dx": -14,
+        "dz": 14,
+        "n": 3,
+        "ring": 10,
+        "aggro": true
+       }
+      ]
+     },
+     {
+      "id": "w2",
+      "on": "cleared:s434_w1",
+      "do": [
+       {
+        "advance": 1824
+       },
+       {
+        "spawn": [
+         17857,
+         17858,
+         18509
+        ],
+        "group": "s434_w2",
+        "wl": 38945,
+        "dx": -14,
+        "dz": 14,
+        "n": 2,
+        "ring": 10,
+        "aggro": true
+       }
+      ]
+     },
+     {
+      "id": "w3",
+      "on": "cleared:s434_w2",
+      "do": [
+       {
+        "advance": 1824
+       },
+       {
+        "spawn": 48778,
+        "group": "s434_twilo",
+        "wl": 38945,
+        "dx": -16,
+        "dz": 16,
+        "aggro": true
+       },
+       {
+        "spawn": [
+         17857,
+         17858
+        ],
+        "group": "s434_w3",
+        "wl": 38945,
+        "dx": -14,
+        "dz": 14,
+        "n": 2,
+        "ring": 10,
+        "aggro": true
+       }
+      ]
+     },
+     {
+      "id": "square",
+      "on": "killed:48778",
+      "do": [
+       {
+        "advance": 1824
+       },
+       {
+        "despawn": "s434_panels"
+       }
+      ]
+     },
+     {
+      "id": "rhadman",
+      "on": "done:1824",
+      "do": [
+       {
+        "spawn": 48613,
+        "group": "s434_rhadman",
+        "wl": 38946,
+        "dx": 0,
+        "dz": 0,
+        "aggro": false
+       },
+       {
+        "spawn": [
+         17733,
+         17734,
+         17735,
+         17736,
+         17737,
+         17738,
+         18131,
+         18132,
+         18133
+        ],
+        "group": "s434_citizens",
+        "wl": 38946,
+        "dx": 0,
+        "dz": 0,
+        "n": 1,
+        "ring": 16,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "no_attack": true
+       }
+      ]
+     },
+     {
+      "id": "incite",
+      "on": "activated:17733",
+      "do": [
+       {
+        "timer": "rebels",
+        "ms": 1500
+       }
+      ],
+      "repeat": true,
+      "despawn": true
+     },
+     {
+      "id": "incite2",
+      "on": "activated:17734",
+      "do": [
+       {
+        "timer": "rebels",
+        "ms": 1500
+       }
+      ],
+      "repeat": true,
+      "despawn": true
+     },
+     {
+      "id": "incite3",
+      "on": "activated:17735",
+      "do": [
+       {
+        "timer": "rebels",
+        "ms": 1500
+       }
+      ],
+      "repeat": true,
+      "despawn": true
+     },
+     {
+      "id": "incite4",
+      "on": "activated:17736",
+      "do": [
+       {
+        "timer": "rebels",
+        "ms": 1500
+       }
+      ],
+      "repeat": true,
+      "despawn": true
+     },
+     {
+      "id": "incite5",
+      "on": "activated:17737",
+      "do": [
+       {
+        "timer": "rebels",
+        "ms": 1500
+       }
+      ],
+      "repeat": true,
+      "despawn": true
+     },
+     {
+      "id": "incite6",
+      "on": "activated:17738",
+      "do": [
+       {
+        "timer": "rebels",
+        "ms": 1500
+       }
+      ],
+      "repeat": true,
+      "despawn": true
+     },
+     {
+      "id": "fire",
+      "on": "timer:rebels",
+      "do": [
+       {
+        "hurt_pct": 48613,
+        "pct": 1.5
+       }
+      ],
+      "repeat": true
+     },
+     {
+      "id": "find",
+      "on": "done:1827",
+      "do": [
+       {
+        "spawn": 48617,
+        "group": "s434_feraakh",
+        "wl": 39437,
+        "dx": 0,
+        "dz": 0,
+        "aggro": false
+       },
+       {
+        "spawn": 51122,
+        "group": "s434_guard",
+        "wl": 38947,
+        "no_attack": true,
+        "passive": true,
+        "stationary": true,
+        "invulnerable": true,
+        "dx": 0,
+        "dz": 0
+       }
+      ]
+     }
+    ]
+   },
+   "445": {
+    "name": "Regroup",
+    "triggers": []
+   }
+  }
+ },
+ "medals": {
+  "event_id": 419,
+  "provenance": "guess",
+  "basis": "See public_event_dungeons.json event 419: bronze 5000, silver 7500 (under 30 minutes), gold 10000 (under 25 minutes, no wipe)."
+ },
+ "notes": [
+  "Level 2 (docs/research/2026-10-13-hycrest-insurrection.md): stages, branches, bosses, kits and the event definitions: tools/research/hycrest_insurrection.py"
+ ]
 }

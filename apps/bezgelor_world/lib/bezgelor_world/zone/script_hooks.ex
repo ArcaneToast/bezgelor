@@ -1682,9 +1682,11 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
   @doc """
   A public event changed (`BezgelorWorld.Zone.PublicEvents`): the event's
   scripts load when it starts and hear `on_public_event_status`,
-  `on_objective_status`, `on_public_event_phase` and `on_vote_finished`; when
-  it finishes, map scripts hear `on_public_event_finish(event_id, result)` and
-  the event's scripts unload.
+  `on_objective_status`, `on_public_event_phase` and `on_vote_finished`; map
+  scripts hear `on_public_event_objective(event_id, objective_id, status, count)`
+  and `on_public_event_vote(event_id, vote_id, winner)`; when it finishes, map
+  scripts hear `on_public_event_finish(event_id, result)` and the event's
+  scripts unload.
   """
   def public_event_transitions(state, _event_id, [], _effect), do: state
 
@@ -1699,13 +1701,15 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
 
           fire_event_scripts(state, event_id, :on_public_event_status, [:active], effect)
 
-        {:objective, objective_id, _status, count} ->
+        {:objective, objective_id, status, count} ->
+          state = fire_type(state, :map, :on_public_event_objective, [event_id, objective_id, status, count], effect)
           fire_event_scripts(state, event_id, :on_objective_status, [objective_id, count], effect)
 
         {:phase, phase} ->
           fire_event_scripts(state, event_id, :on_public_event_phase, [phase], effect)
 
         {:vote, vote_id, winner} ->
+          state = fire_type(state, :map, :on_public_event_vote, [event_id, vote_id, winner], effect)
           fire_event_scripts(state, event_id, :on_vote_finished, [vote_id, winner], effect)
 
         {:finished, result} ->

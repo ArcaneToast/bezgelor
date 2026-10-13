@@ -1,0 +1,156 @@
+defmodule BezgelorWorld.Scripts.HycrestInsurrection.Stage do
+  @moduledoc """
+  The stages of the Hycrest Insurrection as data: `routes.stages` of `hycrest-insurrection.json` (written by
+  `tools/research/hycrest_insurrection.py`), one entry per sub-event (418 intro, 420-434, 445 regroup). The director
+  (`Scripts.HycrestInsurrection`) hears what happens in the event and asks this module which triggers fire and what
+  they do. Pure: nothing here touches the zone.
+
+  A stage is
+
+      {"name": "...", "triggers": [trigger], "hazards": {id => hazard}}
+
+  A **trigger** is `{"id": "t1", "on": "<condition>", "do": [verb], ...}`. It fires once (`"repeat": true` lets it fire
+  every time). Conditions (`on`):
+
+    * `"start"` - the sub-event began
+    * `"active:1731"`, `"done:1731"`, `"failed:1731"`, `"count:1768:3"` - an objective became active, succeeded,
+      failed, or reached that count
+    * `"cleared:guards"` - every creature spawned into the group `guards` is down
+    * `"killed:23503"` - a creature of that Creature2 id died (with `"times": 3`: the third)
+    * `"activated:48056"` - a player activated a creature of that id (`"needs": "carrying"` only while that player
+      carries something, `"sets": "carrying"` / `"clears": "carrying"` change it, `"despawn": true` removes the unit,
+      `"window": {"need": 4, "ms": 11000}` fires only when `need` different units were activated within `ms`)
+    * `"timer:name"` - a timer the stage set
+    * `"walked:id"` - a walker reached the end of its path
+    * `"signal:name"` - the director or a boss reported something
+
+  **Verbs** (`do`), each a map with one verb key:
+
+    * `{"spawn": id | [ids], "wl": 13106, "dx": 0, "dz": 0, "ring": 6, "n": 2, "at": [x, y, z], "group": "guards",
+       "aggro": true, "faction": 1452, "yaw": 90, "hp": 12000, "scale": 0.08, "passive": true, "stationary": true,
+       "invulnerable": true}` - creatures at a WorldLocation2 anchor (plus offsets, on a ring of `n`) or a position
+    * `{"despawn": "guards"}`, `{"kill": "guards"}`, `{"flags": "guards", "set": {...}}`, `{"faction": "guards", "to": 1452}`
+    * `{"advance": 1768, "n": 1, "event": 419}`, `{"activate": 1768}`, `{"fail": 1768}`, `{"finish": "success"}`
+    * `{"timer": "name", "ms": 5000}`, `{"cancel": "name"}`
+    * `{"say": "text", "by": 17778}`, `{"yell": "text", "by": 17778}`
+    * `{"walk": "family", "path": [{"wl": 24803, "dx": 4} | [x, y, z]], "speed": 4.0, "wait": 30, "id": "escort"}`
+    * `{"cast": "guards", "spell": 1234, "target": "players" | "self" | "random"}`
+    * `{"hazard": "rocks", "on": true}` - a ground telegraph that falls on random players while it is on
+    * `{"hurt": "players", "amount": 100}`, `{"push": "players", "wl": 38945}`, `{"push": "actor", "wl": 49634}`
+      (the player that triggered it), `{"signal": "name"}` (to this stage's triggers)
+    * `{"aura": "players" | "actor", "spell": 1234}`, `{"unaura": "players", "spell": 1234}`
+    * `{"log": "text"}`
+
+  Group names are global to the stage; their tag is the name as an atom.
+  """
+
+  alias BezgelorData.Instances
+
+  @world 1149
+
+  @doc "The routes of the instance data."
+  def routes, do: (Instances.for_world(@world) || %{})["routes"] || %{}
+
+  @doc "A stage's data (the event id as an integer), or nil."
+  def stage(event), do: get_in(routes(), ["stages", to_string(event)])
+
+  @doc "A WorldLocation2 anchor of the instance data as a position."
+  def anchor(wl) do
+    case anchors()[wl] do
+      nil -> nil
+      [x, y, z] -> {x / 1, y / 1, z / 1}
+    end
+  end
+
+  defp anchors do
+    case Instances.for_world(@world) do
+      %{"anchors" => list} -> Map.new(list, &{&1["world_location_id"], &1["position"]})
+      _ -> %{}
+    end
+  end
+
+  @doc "The tag of a group name."
+  def tag(group), do: String.to_atom("hy_" <> to_string(group))
+
+  @doc "A position written as coordinates (`[x, y, z]`), an anchor with offsets (`%{\"wl\" => id, \"dx\" => 1, \"dz\" => 2}`) or an anchor (its id)."
+  def position([x, y, z]) when is_number(x) and is_number(y) and is_number(z), do: {x / 1, y / 1, z / 1}
+
+  def position(%{"wl" => wl} = p) do
+    {ax, ay, az} = anchor(wl) || raise ArgumentError, "no anchor #{wl}"
+    {ax + Map.get(p, "dx", 0), ay + Map.get(p, "dy", 0), az + Map.get(p, "dz", 0)}
+  end
+
+  def position(wl) when is_integer(wl), do: anchor(wl) || raise(ArgumentError, "no anchor #{wl}")
+
+  @doc "Where a spawn verb puts its creatures: a list of positions (one per creature)."
+  def positions(%{} = v) do
+    ids = v |> ids() |> length()
+    n = Map.get(v, "n", 1) * ids
+    {cx, cy, cz} = center(v)
+    ring = Map.get(v, "ring")
+
+    for i <- 0..(n - 1) do
+      if ring && n > 1 do
+        a = 2 * :math.pi() * i / n + :math.pi() * Map.get(v, "yaw", 0) / 180
+        {Float.round(cx + ring * :math.cos(a), 2), cy, Float.round(cz + ring * :math.sin(a), 2)}
+      else
+        {cx, cy, cz}
+      end
+    end
+  end
+
+  defp center(%{"at" => [x, y, z]}), do: {x / 1, y / 1, z / 1}
+
+  defp center(%{"wl" => wl} = v) do
+    {x, y, z} = anchor(wl) || raise ArgumentError, "no anchor #{wl}"
+    {x + Map.get(v, "dx", 0), y + Map.get(v, "dy", 0), z + Map.get(v, "dz", 0)}
+  end
+
+  @doc "The Creature2 ids of a spawn verb."
+  def ids(%{"spawn" => ids}) when is_list(ids), do: ids
+  def ids(%{"spawn" => id}), do: [id]
+
+  @doc "The triggers of a stage that a condition fires (`cond` is the condition as a string)."
+  def matching(event, cond) do
+    case stage(event) do
+      %{"triggers" => triggers} -> Enum.filter(triggers, &(&1["on"] == cond))
+      _ -> []
+    end
+  end
+
+  @doc "Every group name a stage spawns into."
+  def groups(event) do
+    case stage(event) do
+      %{"triggers" => triggers} ->
+        for t <- triggers, v <- t["do"] || [], g = v["group"], v["spawn"] != nil, uniq: true, do: g
+
+      _ ->
+        []
+    end
+  end
+
+  @doc "The `kill` condition ids of a stage (Creature2 ids whose death can fire a trigger)."
+  def kill_ids(event) do
+    case stage(event) do
+      %{"triggers" => triggers} ->
+        for t <- triggers, "killed:" <> id <- [t["on"]], uniq: true, do: String.to_integer(id)
+
+      _ ->
+        []
+    end
+  end
+
+  @doc "The hazard definitions of a stage."
+  def hazards(event), do: (stage(event) || %{})["hazards"] || %{}
+
+  @doc "The Creature2 ids of every `activated:` trigger of a stage."
+  def activation_ids(event) do
+    case stage(event) do
+      %{"triggers" => triggers} -> for t <- triggers, "activated:" <> id <- [t["on"]], uniq: true, do: String.to_integer(id)
+      _ -> []
+    end
+  end
+
+  @doc "The seconds a walker needs for `distance` at `speed` (a little more, so that it has arrived)."
+  def walk_ms(distance, speed), do: trunc(distance / max(speed, 0.5) * 1000) + 400
+end

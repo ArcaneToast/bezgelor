@@ -4734,6 +4734,82 @@ cadences, the thresholds and the rule that picks the next event are ours.** [WOA
 - **The city's base population: three packs of three of each gang near its scouting anchor, eight citizens at the Null Point.**
   Basis: guess. Status: guess.
 
+## The Hycrest Insurrection (adventure, Level 1 and 2)
+
+Data and scripts: `hycrest-insurrection.json` (written by `tools/research/hycrest_insurrection.py`; `routes.stages`, `routes.votes`,
+`routes.branches`, `routes.medals`, `script` blocks, `trash` kits), `public_event_dungeons.json` (events 418-434 and 445),
+`Scripts.HycrestInsurrection` (the director), `...Stage` (the stage triggers as data), `...Mine`, `...Crowd`, `Script.Encounter`.
+Research: `docs/research/2026-10-13-hycrest-insurrection.md`, `docs/dungeons/hycrest-insurrection.md`. The client tables give every
+event, objective (text, count, failure time, anchor, flags: initial and "completes the event", which fix the order of each stage), the five
+votes, the creatures tagged with their stage and the encounter spells. The 2014 guides (GameSkinny, Wildstar Life, elijaa.org) give the
+branches, the stage contents and the medal times; archived Jabbithole pages give health and abilities. **Which stage 3 follows which
+choices outside four pairs, every position, every cadence, the escort and march speeds and the medal rule are ours.**
+
+- **Creature health: the corrected formula, no tuning.** Basis: it equals the archived Jabbithole figure for every creature checked
+  (Arsenax 58,900; Rhadman 108,900; Feraakh 61,020; Groo and Twilo Pim 60,383; Field Intelligence Agent 28,076; Suppressionbot Mk. II
+  63,569; Ambusher 18,780; Guardbot 17,030; Responsebot 42,883) (reference + derived). The props the stages use have at most 31,380
+  health at level 15 (no override of billions). Where: `CreatureProperties`. Status: reference.
+- **Damage scale 0.08 on the bosses and the Responsebot (Group Prime and Superior at level 15).** Basis: #169, the same finding as the
+  dungeons. Where: `tuning`. Status: designed (untuned: Level 3).
+- **Soft enrage after eight minutes (damage scale 0.24, three times the normal) on Arsenax, Rhadman and the Suppressionbot.** Basis:
+  guess, no source gives one. Where: `enrage`. Status: guess.
+- **Ability cadences of every boss and kit** (first cast and interval in seconds, jitter 1 s; ground telegraphs on random players are
+  cast by an invisible caster, `hazard`). Basis: the spell rows give casts, telegraphs and cooldowns (derived); the ability lists are
+  archived Jabbithole (reference); cadences are guesses. Where: `script.encounter.abilities`. Status: guess.
+- **The branch: stage 3 for the pairs (Farmer's Daughter, Keymaster) = Breach of Protocol, (Science of Revenge, Keymaster) and (Farmer's
+  Daughter, Jailbreak) = The Thresher Initiative, (Science of Revenge, Jailbreak) = Midnight Counterstrike; the other five pairs draw one of the
+  three.** Basis: reference for the four pairs (GameSkinny, 2014: "some outcomes may be missing"), Elijaa and Wildstar Life call the third task random.
+  The vote after stage 3 and the finale after stage 4 follow PublicEventVote 47/48/49 (derived) and GameSkinny. Where:
+  `routes.branches`; `Application` env `:hycrest_third` fixes the draw. Status: reference / guess.
+- **Nobody votes: the first option wins (the first mission); the intro vote (54) defaults to "Stay Put"; the vote lasts the table's 45 s.**
+  Basis: the engine's rule for votes; the default is ours. Where: `ask/3`, `on_add_to_map/2`. Status: guess.
+- **Vote 54 "Bypass Intro" belongs to the Hycrest intro (event 418), and is asked of the first player to arrive.** Basis: the tables tie it to no
+  event; it follows the Hycrest votes. Where: `Scripts.HycrestInsurrection`. Status: guess.
+- **The medal: 5000 points for winning, +2500 if within 30 minutes (silver), +2500 more if within 25 minutes and no wipe (gold); a death costs no points.**
+  Basis: reference for the times and the wipe rule (elijaa.org; Wildstar Life gives 30 and 35 minutes; InstancePortal 96's expected time is 30 minutes);
+  the carriers are the three hidden Main objectives (5237-5239) of event 419 and the points are ours (every medalPointValue is 0). The clocks start
+  when the intro is over. Where: `public_event_dungeons.json` event 419, `routes.medals`. Status: guess.
+- **Every stage and regroup event pays the top reward tier to any contribution (thresholds 1 / 1 / 1).** Basis: Wildstar Life, "blue gear at each
+  regroup"; our reward tier 3 is the open-world gear roll, not a fixed blue. Where: events 420-434. Status: guess.
+- **The rally point after each stage**: where the stage's own last objective names one (Great Escape and Midnight Counterstrike: the barn, Keymaster:
+  the tavern, Jailbreak, Raid Warning, The Underground: Arcwulff Farm, Clearance: the Bell Farmhouse) or the nearest (Farmer's Daughter: Arcwulff,
+  Science of Revenge: Sinnatus's Barn, Leveling the Field: Bell, Breach and Thresher: Arcwulff). Basis: derived anchors, guess for the assignment.
+  Where: `routes.stages[].rally`. Status: guess.
+- **Pauses: the first vote 4 s after the adventure begins, the next step 3 s after a regroup, a failed stage starts again after 8 s.** Basis: guess.
+  Where: `Scripts.HycrestInsurrection`. Status: guess.
+- **A failed stage event (All Aboard's explosives not planted within 180 s) starts again from its beginning.** Basis: guess (retail unknown).
+- **Positions: an anchor of the client (WorldLocation2) plus an offset or ring, or the middle of two anchors.** Basis: derived anchors, guess offsets.
+  Where: `routes.stages[].triggers[].do[]`. The captured positions of the archived Jabbithole pages (a single map point each) agree with the
+  anchors they sit by (the Field Intelligence Agent at WL13106, the ICI agents at the basement, the Vanguards by the church).
+- **Counts and sizes: twelve Shield Parts on a ring of 55 m round WL13115 (ten are needed, one carried at a time); six fleeing farmers scanned;
+  three wave members per Intelligence Recovery Agent leader; four Guardbots then five then six in All Aboard's waves; three ambushers per family
+  on the road and at the barn; seven weapon parts for five; three land mines along the run home.** Basis: guess. Where: stage data.
+- **Walkers: the families 3.4 m/s, the freed farmers 3.2 m/s, Lysion 3.6 m/s; each waits while no player is within 30-40 m.** Basis: guess (a
+  running player is about 7 m/s). Where: `walk` verbs.
+- **The stabilizers: four activations of different units within the objective's own 11 s failure time kill the blimp; the client's rapid-tap minigame is
+  not required.** Basis: derived (1758: count 4, failure 11,000 ms), guess for counting it in the script. The jetpack puts the player 24 m above the
+  platform's anchor (a push). Status: guess.
+- **The Underground: the cellar door sends the group to the tunnel anchor WL13112, the datadisk lies at the end (WL38835), the bunker door brings them back; two
+  Falling Rocks (46833) fall on random players every 6 s (+0-1.5 s) within 160 m while they are below; two collapsing mines.** Basis: derived
+  anchors (WorldZone 2605-2607 "Sinnatus's Armory"); the rest guess.
+- **Leveling the Field's granaries are the silos and the farmhouse of the Raid Warning skiffs.** Basis: the objective text "in the nearby granaries"
+  and the zone names; guess.
+- **Arsenax Severus (ambush) leaves at 20% health and also dies if killed; his objective counts him gone or down; the end boss does not leave and
+  turns hostile after the 21 s speech.** Basis: GameSkinny says "until he leaves" and Wildstar Life "kill"; the table's TimedWin 2177 is 21 s. Status: guess.
+- **Major Rhadman's seals (48823, 48844, 48846) are laid by him on random players every 21 s.** Basis: the spells are "Major Rhadmina - T5" rows and the Seal
+  creatures exist (derived); that the boss lays them is guess. The citizens' help is 1.5% of his health per citizen incited (guess).
+- **The Suppressionbot Mk. II: Suppressionbots and the Forcefield Lever at 66% and 33%; pulling the lever hurts it by 4% and destroys the Suppressionbots.**
+  Basis: the spells and units exist (T5 Mercy, derived); their use is guess ("defeat mobs that appear during the fight").
+- **Hide in Crowds: within 10 m of a Hycrest Citizen a player has "Hide Players - Hycrest Citizen"; while every living player does, the Watchman, Vanguards,
+  Trooper and Enforcer do not notice the group.** Basis: derived (the tooltip, the "Hide in Crowds" tags) and reference (Wildstar Life's tip); the rule
+  is guess. Where: `Scripts.HycrestInsurrection.Crowd`.
+- **The exit: Creature2 36869 "Exit Simulation" (entity type 14, the Kel Voreth portal display 22237) beside the start and, after the finale, 6 m east of Arcwulff Farm.**
+  Basis: derived creature, guess positions and display (as the other dungeons).
+- **The medal clocks, deaths and wipes: a wipe is the last living player dying; a death fails the deathless carrier (5239), a wipe the gold carrier (5238).**
+  Basis: guess. Where: `on_unit_death/3`.
+- **Public event definitions may give an objective a WorldLocation2 (`locations`).** Basis: objective 1962 ("Go into the Basement") has no anchor in the table
+  but is a gather objective; the basement (WL38797) is its area (guess). Where: `PublicEvent.new/3`.
+
 ## Battlegrounds (Walatiki Temple, Halls of the Bloodsworn)
 
 Rated and unrated battlegrounds in the group finder (`Matching.Pvp`,
