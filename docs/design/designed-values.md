@@ -1952,6 +1952,7 @@ The scripting layer's own choices (`BezgelorWorld.Script`, `Zone.Scripts`,
 `Zone.ScriptHooks`, `Script.Encounter`, `Scripts.WorldBoss`); research doc
 `docs/research/2026-10-11-scripting.md`.
 
+- `A creature without a captured spawn display (script spawns: holdout waves, adds, event units) shows one Creature2DisplayInfo of its Creature2 display group, picked by weight per spawn; its outfit likewise from its outfit group` — Creature2 names groups (Creature2DisplayGroupEntry, Creature2OutfitGroupEntry), the entity packet carries an info id; NF's PetEntity resolves the group the same way (first entry). Sending the group id drew these creatures as the client's placeholder symbol — `BezgelorData.Store.display_info_for_group/2`, `Zone.Creatures` template — designed (the weighted pick; 11,726 of 12,164 groups have one entry)
 - `A script that fails 5 times within 60 s is disabled (timers cancelled) until the scripts are reloaded` — keeps a broken script from flooding the log or retrying every tick; NF only logs each exception — `Zone.Scripts:@quarantine_errors, @quarantine_window_ms` — designed (NF deviation)
 - `Actions that cause hooks nest at most 8 deep; deeper hooks are skipped with a warning` — guards against two scripts signalling each other forever — `Zone.ScriptHooks:@max_depth` — designed
 - `25 recent errors and 100 recent actions kept per zone instance` — enough for the portal and tests, bounded memory — `Zone.Scripts:@max_errors, @max_log` — designed

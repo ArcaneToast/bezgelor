@@ -1334,7 +1334,10 @@ defmodule BezgelorWorld.Zone.Creatures do
       level: level,
       max_health: calculate_max_health(tier_id, difficulty_id, level),
       faction: :hostile,
-      display_info: Map.get(creature_data, :display_group_id, 0),
+      # Creature2 names a display *group*; the entity packet carries one of its
+      # Creature2DisplayInfo ids (by weight). Sending the group id drew script
+      # spawns as the client's placeholder symbol (2026-10-12).
+      display_info: BezgelorData.Store.display_info_for_group(Map.get(creature_data, :display_group_id, 0), :rand.uniform()),
       ai_type: ai_type,
       aggro_range: if(ai_type == :aggressive, do: 15.0, else: 0.0),
       leash_range: 40.0,
@@ -1351,11 +1354,12 @@ defmodule BezgelorWorld.Zone.Creatures do
         do: spawn_def.display_info,
         else: template.display_info
 
-    # outfit_group_id controls the creature's clothing/appearance
+    # outfit_group_id names the creature's clothing group; the packet carries
+    # one of its Creature2OutfitInfo ids
     outfit_info =
       if spawn_def[:outfit_info] && spawn_def.outfit_info > 0,
         do: spawn_def.outfit_info,
-        else: Map.get(creature_data, :outfit_group_id, 0)
+        else: BezgelorData.Store.outfit_info_for_group(Map.get(creature_data, :outfit_group_id, 0), :rand.uniform())
 
     {:ok, template, display_info, outfit_info}
   end

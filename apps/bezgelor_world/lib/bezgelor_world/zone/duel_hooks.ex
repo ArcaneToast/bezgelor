@@ -542,7 +542,7 @@ defmodule BezgelorWorld.Zone.DuelHooks do
   defp flag_create(guid, position, creature_id) do
     display_info =
       case BezgelorData.get_creature(creature_id) do
-        {:ok, c} -> Map.get(c, :display_group_id, 0)
+        {:ok, c} -> BezgelorData.Store.display_info_for_group(Map.get(c, :display_group_id, 0))
         _ -> 0
       end
 
