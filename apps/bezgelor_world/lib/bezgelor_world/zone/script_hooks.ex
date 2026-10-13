@@ -658,6 +658,34 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
   end
 
   @doc """
+  A creature's cast ran to its end (`{:spell_completed, spell4_id, hit}` from its
+  caster: the last execution of a single cast, a channel or a multiphase cast ran,
+  nothing interrupted it): telemetry `[:bezgelor, :script, :creature_cast_completed]`,
+  then the creature's scripts' `on_cast_completed(spell4_id, hit, ctx)`.
+
+  This, not `on_spell_hit`, is the hook for "the cast bar ran out": a multiphase
+  spell executes its first phase when the cast starts, a channel on every pulse, and
+  both can still be interrupted after that.
+  """
+  def creature_cast_completed(state, guid, spell4_id, hit, effect) do
+    creature = state.zone_creatures.creatures[guid]
+
+    :telemetry.execute([:bezgelor, :script, :creature_cast_completed], %{hits: length(hit)}, %{
+      zone_id: state.zone_id,
+      instance_id: Map.get(state, :instance_id),
+      caster: guid,
+      creature_id: creature && creature.entity.creature_id,
+      spell4_id: spell4_id,
+      hit: hit
+    })
+
+    case Scripts.creature_keys(scripts(state), guid) do
+      [] -> state
+      keys -> Enum.reduce(keys, state, &fire(&2, &1, :on_cast_completed, [spell4_id, hit], effect))
+    end
+  end
+
+  @doc """
   A creature's cast was interrupted (crowd control got through its interrupt
   armor): its scripts' `on_interrupted(spell4_ids, ctx)` with the Spell4 ids of
   the casts that stopped (a Static Wave or a Tempest that will not complete).

@@ -2348,6 +2348,10 @@ defmodule BezgelorWorld.Zone.Instance do
           {:spell_success, spell4_id, hit}, state ->
             ScriptHooks.creature_spell(state, guid, spell4_id, hit, &script_effect/2)
 
+          # The cast ran to its end, not interrupted: the creature's scripts' on_cast_completed.
+          {:spell_completed, spell4_id, hit}, state ->
+            ScriptHooks.creature_cast_completed(state, guid, spell4_id, hit, &script_effect/2)
+
           action, state when elem(action, 0) in @aura_actions ->
             apply_state_action(state, guid, action)
 
