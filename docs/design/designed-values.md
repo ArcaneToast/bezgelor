@@ -617,6 +617,15 @@ table or NF data has drop rates) and **to tune**.
   180 s, then ServerEntityDestroy and ServerLootRemove. Where: `Loot.Config`
   `pinata_scatter`, `pinata_lifetime_ms`; `Zone.Loot`. Status: designed
   (lifetime and scatter; the pinata model and flow are the client's).
+- **Pinata switch (diagnostic, 2026-10-12):** `!loot pinatas off` hands each
+  drop straight to a party member instead of spawning pinatas (drop *i* to
+  member *i* mod party size; credits still split between the members near the
+  corpse), with no PinataLoot unit and no ServerLootNotify. Added because the
+  real client crashed whenever a pinata appeared (every kill, and any login
+  while one was still on the ground). Stored as `loot_settings` key
+  `pinatas` (1.0 / 0.0), default on (`config :bezgelor_world, :loot,
+  pinatas:`). Where: `Loot.Settings.pinatas?/0`, `Zone.Loot.hand_over/2`.
+  Status: temporary, until the crash is fixed.
 - **Pickup reach 30 units** for clicks and vacuum (the client's vacuum radius,
   GameFormula 326); dead players can't loot. Where: `Loot.Config` `loot_range`.
   Status: client value, applied server-side.

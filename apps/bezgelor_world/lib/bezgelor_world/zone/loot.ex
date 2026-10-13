@@ -312,6 +312,8 @@ defmodule BezgelorWorld.Zone.Loot do
             members: party.members,
             group_id: party.group_id,
             pinata_creature: pinata_creature(drop),
+            pinata_faction: Map.get(config, :gm_faction, 0),
+            pinata_display: if(Map.get(config, :gm_display, false), do: pinata_display(pinata_creature(drop)), else: 0),
             created_at: now,
             expires_at: now + config.pinata_lifetime_ms
           })
@@ -320,15 +322,16 @@ defmodule BezgelorWorld.Zone.Loot do
       end)
 
     l = loot(state)
+    l = %{l | round_robin: if(party.group_id, do: Map.put(l.round_robin, party.group_id, rr), else: l.round_robin)}
 
-    l = %{
-      l
-      | drops: Enum.reduce(entries, l.drops, &Map.put(&2, &1.id, &1)),
-        round_robin: if(party.group_id, do: Map.put(l.round_robin, party.group_id, rr), else: l.round_robin)
-    }
-
-    state = put_loot(state, l)
-    show(state, entries, party.members)
+    state =
+      if Map.get(config, :pinatas, true) do
+        state = put_loot(state, %{l | drops: Enum.reduce(entries, l.drops, &Map.put(&2, &1.id, &1))})
+        show(state, entries, party.members, Map.get(config, :gm_show, :full))
+        state
+      else
+        hand_over(put_loot(state, l), entries)
+      end
 
     for e <- entries do
       :telemetry.execute([:bezgelor, :loot, :drop], %{count: e.drop.count}, %{
@@ -351,21 +354,98 @@ defmodule BezgelorWorld.Zone.Loot do
     state
   end
 
+  # Pinatas off (`BezgelorWorld.Loot.Settings.pinatas?/0`): no pinata unit and
+  # no loot notify; each drop goes straight to a party member, in turn by drop
+  # (credits are still split between the members near the corpse).
+  defp hand_over(state, entries) do
+    entries
+    |> Enum.with_index()
+    |> Enum.reduce(state, fn {entry, i}, state ->
+      recipient = Enum.at(entry.members, rem(i, length(entry.members)))
+
+      case deliver(state, entry, recipient, :direct) do
+        {:ok, state} ->
+          :telemetry.execute([:bezgelor, :loot, :pickup], %{count: entry.drop.count}, %{
+            how: :direct,
+            quality: entry.drop.quality,
+            kind: entry.drop.kind,
+            zone_id: state.zone_id
+          })
+
+          state
+
+        {:error, reason} ->
+          refuse(state, recipient, :direct, reason)
+      end
+    end)
+  end
+
+  @doc """
+  GM test aid (`!loot pinata`): a cash pinata of `amount` copper at the
+  player's feet, for the player alone, shown exactly as a kill's drop (the
+  same ServerEntityCreate and ServerLootNotify) with the player as the
+  notify's owner unit. `mode` narrows it down for a crash hunt: `:full`,
+  `:unit` (only the PinataLoot unit), `:notify` (only the ServerLootNotify),
+  `:faction` (both, the unit carrying the player's faction instead of 0) or
+  `:display` (both, the unit carrying its creature's Creature2DisplayInfo
+  instead of 0).
+  `{reply, state}`.
+  """
+  @spec gm_pinata(map(), non_neg_integer(), pos_integer(), :full | :unit | :notify | :faction | :display) ::
+          {String.t(), map()}
+  def gm_pinata(state, guid, amount, mode \\ :full) do
+    case state.entities[guid] do
+      %Entity{position: position} = player ->
+        config =
+          Config.get()
+          |> Map.put(:pinatas, true)
+          |> Map.put(:gm_show, if(mode in [:faction, :display], do: :full, else: mode))
+          |> Map.put(:gm_display, mode == :display)
+          |> Map.put(:gm_faction, if(mode == :faction, do: player_faction(state, player), else: 0))
+
+        party = %{key: {:solo, guid}, group_id: nil, members: [guid], settings: nil}
+        source = %{guid: guid, creature_id: 0, position: position}
+        profile = %{tier: :gm, creature_id: 0, name: "GM pinata", level: 1}
+        drop = %{kind: :cash, item_id: @currency_credits, count: amount, quality: 0, source: :gm}
+        {"Dropped a #{amount} copper pinata at your feet (#{mode}).", place_drops(state, party, [drop], source, config, profile)}
+
+      _ ->
+        {"You are not in this zone.", state}
+    end
+  end
+
+  # The Creature2DisplayInfo of a pinata creature (its display group's entry).
+  defp pinata_display(creature_id) do
+    case BezgelorData.get_creature(creature_id) do
+      {:ok, c} -> BezgelorData.Store.display_info_for_group(Map.get(c, :display_group_id, 0))
+      _ -> 0
+    end
+  end
+
+  defp player_faction(state, %Entity{guid: guid} = player) do
+    case player.faction do
+      f when is_integer(f) and f > 0 -> f
+      _ -> char_field(state, guid, :faction_id) || 0
+    end
+  end
+
   defp leader_guid(%{settings: %{leader: leader}}) when is_integer(leader), do: EntityId.player(leader)
   defp leader_guid(_party), do: nil
 
   # The pinatas appear for `viewers`: one EntityCreate per drop (the same for
   # everyone, encoded once) and one ServerLootNotify per viewer (who may loot
   # what differs).
-  defp show(_state, [], _viewers), do: :ok
+  # `mode` (GM test aids only): :full, :unit (the units without the notify) or
+  # :notify (the notify without the units).
+  defp show(_state, [], _viewers, _mode), do: :ok
 
-  defp show(state, entries, viewers) do
-    creates = Enum.map(entries, &{:server_entity_create, encode(pinata_create(&1))})
+  defp show(state, entries, viewers, mode) do
+    creates = if mode == :notify, do: [], else: Enum.map(entries, &{:server_entity_create, encode(pinata_create(&1))})
 
     for guid <- viewers, %{connection: c} <- [state.player_info[guid]] do
       Enum.each(creates, fn {op, data} -> Connection.send_packet(c, op, data) end)
 
-      entries
+      if(mode == :unit, do: [], else: entries)
       |> Enum.group_by(& &1.owner)
       |> Enum.each(fn {owner, es} ->
         send_packet(c, %ServerLootNotify{
@@ -389,6 +469,8 @@ defmodule BezgelorWorld.Zone.Loot do
 
     ServerEntityCreate.pinata_loot(entry.id, %{
       creature_id: entry.pinata_creature,
+      faction: Map.get(entry, :pinata_faction, 0),
+      display_info: Map.get(entry, :pinata_display, 0),
       item_id: item_id,
       item_count: count,
       loot_type: type,

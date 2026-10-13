@@ -234,6 +234,9 @@ defmodule BezgelorData.Store do
     :faction_relationships,
     :creature_model_infos,
     :creature_auto_attacks,
+    # Creature2DisplayGroupEntry / Creature2OutfitGroupEntry, one record per group
+    :creature_display_groups,
+    :creature_outfit_groups,
     # Creatures summoned by mount spells (display info, UnitVehicle)
     :mount_creatures,
     # Creature default properties (CreatureLevel x archetype/difficulty/tier multipliers)
@@ -1817,6 +1820,40 @@ defmodule BezgelorData.Store do
     |> Enum.sort_by(& &1.id)
   end
 
+  @doc """
+  A Creature2DisplayInfo id of a Creature2 display group (Creature2.creature2DisplayGroupId),
+  what ServerEntityCreate's DisplayInfo carries; 0 for group 0 or an unknown group. With
+  several entries one is picked by weight using `pick` (a float in [0, 1); 0.0, the
+  default, takes the first entry). NexusForever's PetEntity does the same lookup.
+  """
+  @spec display_info_for_group(non_neg_integer(), float()) :: non_neg_integer()
+  def display_info_for_group(group_id, pick \\ 0.0), do: pick_group_entry(:creature_display_groups, group_id, pick)
+
+  @doc "A Creature2OutfitInfo id of a Creature2 outfit group (like `display_info_for_group/2`)."
+  @spec outfit_info_for_group(non_neg_integer(), float()) :: non_neg_integer()
+  def outfit_info_for_group(group_id, pick \\ 0.0), do: pick_group_entry(:creature_outfit_groups, group_id, pick)
+
+  defp pick_group_entry(_table, group_id, _pick) when not is_integer(group_id) or group_id <= 0, do: 0
+
+  defp pick_group_entry(table, group_id, pick) do
+    case get(table, group_id) do
+      {:ok, %{entries: [_ | _] = entries}} ->
+        total = entries |> Enum.map(fn [_, w] -> max(w, 0) end) |> Enum.sum()
+        target = pick * total
+
+        Enum.reduce_while(entries, 0, fn [info, w], acc ->
+          if acc + max(w, 0) > target, do: {:halt, {:found, info}}, else: {:cont, acc + max(w, 0)}
+        end)
+        |> case do
+          {:found, info} -> info
+          _ -> entries |> List.first() |> hd()
+        end
+
+      _ ->
+        0
+    end
+  end
+
   @doc "Creature2ModelInfo hit radius (nil when the model is unknown)."
   @spec get_model_hit_radius(non_neg_integer()) :: float() | nil
   def get_model_hit_radius(model_info_id) do
@@ -2362,6 +2399,12 @@ defmodule BezgelorData.Store do
         load_client_table(:faction_relationships, "Faction2Relationship.json", "faction2relationship")
       end,
       fn -> load_client_table(:creature_model_infos, "Creature2ModelInfo.json", "creature2modelinfo") end,
+      fn ->
+        load_client_table(:creature_display_groups, "Creature2DisplayGroupEntry.json", "creature2displaygroupentry")
+      end,
+      fn ->
+        load_client_table(:creature_outfit_groups, "Creature2OutfitGroupEntry.json", "creature2outfitgroupentry")
+      end,
       fn ->
         load_client_table(:creature_auto_attacks, "creature_auto_attacks.json", "creature_auto_attacks")
       end,

@@ -28,11 +28,11 @@ Data records: **reference 374, derived 10105, guess 1994** (12473 records).
 | PvP | 4 | 23 | 30 | 24 / 63 |
 | Housing | 0 | 1 | 0 | 1 / 27 |
 | Crafting | 0 | 0 | 0 | 12 / 70 |
-| Economy and items | 1 | 2 | 5 | 18 / 157 |
+| Economy and items | 1 | 2 | 5 | 18 / 158 |
 | Combat and classes | 0 | 0 | 0 | 17 / 117 |
 | Social | 0 | 0 | 0 | 12 / 93 |
 | Server and tooling | 0 | 0 | 0 | 60 / 206 |
-| **All** | 374 | 10105 | 1994 | 191 / 1094 |
+| **All** | 374 | 10105 | 1994 | 191 / 1095 |
 
 ## Instances and bosses
 
@@ -2425,7 +2425,7 @@ Guesses (2 of 3 records; reference 1, derived 0, guess 2):
 
 ### Chosen in code
 
-157 entries in the designed-values register: 18 guess or to tune, 109 designed with a stated basis, 17 deviations from NexusForever, 13 taken from the client.
+158 entries in the designed-values register: 18 guess or to tune, 110 designed with a stated basis, 17 deviations from NexusForever, 13 taken from the client.
 
 **Account layer, costumes, dyes and pets**: 26 entries, 2 guess or to tune.
 
@@ -2442,7 +2442,7 @@ Guesses (2 of 3 records; reference 1, derived 0, guess 2):
 
 **Inventory and vendors**: 14 entries, 0 guess or to tune.
 
-**Loot**: 19 entries, 4 guess or to tune.
+**Loot**: 20 entries, 4 guess or to tune.
 
 * A ranked creature whose Creature2 row names no model (model_info_id 0) is a "humanoid" for loot; unranked objects still drop nothing. (guess)
 * Credits per kill (designed, to tune (replaces KillLoot's 2 + level^1.6 x 2 x weight))

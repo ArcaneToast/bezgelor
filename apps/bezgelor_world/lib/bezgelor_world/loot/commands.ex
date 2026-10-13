@@ -1,0 +1,86 @@
+defmodule BezgelorWorld.Loot.Commands do
+  @moduledoc """
+  The `!loot` GM commands, test aids for loot pinatas (added 2026-10-12 while
+  the real client crashed when a pinata appeared):
+
+    * `!loot pinata [copper]` - a cash pinata (10 copper by default) at your
+      feet, for you alone, sent exactly as a kill's drop
+      (`BezgelorWorld.Zone.Loot.gm_pinata/4`); no kill, no achievement, no lore
+    * `!loot pinata unit|notify|faction|display [copper]` - the same, narrowed
+      for a crash hunt: only the PinataLoot unit, only the ServerLootNotify, or
+      both with the pinata unit carrying your faction (or its creature's
+      display info) instead of 0
+    * `!loot pinata kill` - kill your target with GM damage, so its normal
+      kill path drops its loot (`!script damage 100`)
+    * `!loot pinatas` - whether drops appear as pinatas
+    * `!loot pinatas off|on` - hand drops straight to the looters instead of
+      spawning pinatas, or go back to pinatas (realm-wide, kept across
+      restarts; `BezgelorWorld.Loot.Settings.set_pinatas/2`)
+
+  Each returns the reply text. Logged `[Loot] GM ...`.
+  """
+
+  require Logger
+
+  alias BezgelorWorld.Loot.Settings
+  alias BezgelorWorld.Zone.Instance
+
+  @usage "Usage: !loot pinata [unit|notify|faction|display] [copper] | pinata kill | pinatas [on|off]"
+  @mode_atoms %{"full" => :full, "unit" => :unit, "notify" => :notify, "faction" => :faction, "display" => :display}
+  @modes Map.keys(@mode_atoms)
+  @max_copper 10_000_000
+
+  @doc "Run a `!loot` command for the player `guid` (account `account_id`) in zone `zone`."
+  @spec run([String.t()], {non_neg_integer(), non_neg_integer()} | nil, non_neg_integer() | nil, integer() | nil) ::
+          String.t()
+  def run(args, zone, guid, account_id)
+
+  def run(["pinatas"], _zone, _guid, _account_id) do
+    if Settings.pinatas?(),
+      do: "Loot pinatas are on (drops appear on the ground).",
+      else: "Loot pinatas are off (drops go straight to your bags)."
+  end
+
+  def run(["pinatas", switch], _zone, _guid, account_id) when switch in ["on", "off"] do
+    Logger.info("[Loot] GM pinatas #{switch}", account_id: account_id)
+
+    case Settings.set_pinatas(switch == "on", account_id) do
+      {:ok, true} -> "Loot pinatas on: drops appear on the ground again."
+      {:ok, false} -> "Loot pinatas off: drops now go straight to your bags."
+      {:error, reason} -> "Could not change the setting: #{inspect(reason)}"
+    end
+  end
+
+  def run(_args, nil, _guid, _account_id), do: "You are not in a zone."
+  def run(_args, _zone, nil, _account_id), do: "You are not in a zone."
+
+  def run(["pinata", "kill"], zone, guid, account_id) do
+    Logger.info("[Loot] GM pinata kill by #{guid}", account_id: account_id)
+
+    case Instance.scripts(zone, {:damage_target, guid, 100.0}) do
+      {:ok, _health} -> "Your target was killed; its loot drops as on any kill."
+      {:error, :no_target} -> "Target a creature first, then type !loot pinata kill."
+      other -> "Could not kill the target: #{inspect(other)}"
+    end
+  end
+
+  def run(["pinata"], zone, guid, account_id), do: run(["pinata", "full", "10"], zone, guid, account_id)
+
+  def run(["pinata", mode], zone, guid, account_id) when mode in @modes,
+    do: run(["pinata", mode, "10"], zone, guid, account_id)
+
+  def run(["pinata", copper], zone, guid, account_id), do: run(["pinata", "full", copper], zone, guid, account_id)
+
+  def run(["pinata", mode, copper], zone, guid, account_id) when mode in @modes do
+    case Integer.parse(copper) do
+      {n, ""} when n > 0 and n <= @max_copper ->
+        Logger.info("[Loot] GM pinata (#{mode}) of #{n} copper for #{guid}", account_id: account_id)
+        Instance.loot_gm(zone, guid, {:pinata, n, Map.fetch!(@mode_atoms, mode)})
+
+      _ ->
+        @usage
+    end
+  end
+
+  def run(_args, _zone, _guid, _account_id), do: @usage
+end
