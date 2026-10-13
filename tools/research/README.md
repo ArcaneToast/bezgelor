@@ -14,7 +14,10 @@ research docs in `docs/raids/` and `docs/world-bosses/` explain the joins.
    Then `python3 overlay.py <raid-key> <out.json>` merges in the reference and
    guess facts, which are kept inline in `overlay.py` with their sources.
    Generating and overlaying reproduces the committed files exactly (checked
-   for initialization-core-y83).
+   for initialization-core-y83). Then `python3 -I ../ground_truth/apply_facts.py`
+   re-applies the retail health figures that archived Jabbithole pages settle
+   (`est_max_health` becomes `reference`, the formula's value is kept as
+   `computed_max_health`); regenerating a raid without that step reverts them.
 3. `python3 gen_wb.py`, then `wb_ref.py` (reference facts) and `gen_wb_md.py`
    (docs), produce the world boss data.
 

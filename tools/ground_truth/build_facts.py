@@ -1,0 +1,300 @@
+#!/usr/bin/env python3
+"""Turn the cached archive pages into the fact store, apps/bezgelor_data/priv/data/ground_truth/*.json.
+
+    python3 -I tools/ground_truth/build_facts.py            # (re)write the fact files
+    python3 -I tools/ground_truth/build_facts.py --check    # exit 1 if the committed files would change
+
+Facts only: a level, a health range, an ability list, a stock list, with the page URL and snapshot time, the
+game version the source records, and provenance "reference". No page text. Reproducible: the same cache gives the
+same bytes. Run `harvest.py fetch` first (pages are cached outside the repository).
+"""
+import argparse
+import collections
+import datetime
+import json
+import os
+import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gt_common as g  # noqa: E402
+import guide_facts  # noqa: E402
+import harvest  # noqa: E402
+import inst  # noqa: E402
+import jabbithole as jh  # noqa: E402
+import plan_scope  # noqa: E402
+import scope  # noqa: E402
+
+SOURCE_NAME = 'Jabbithole, crowd-sourced WildStar database (2014-2017), as archived by the Internet Archive Wayback Machine'
+
+
+def iso(ts):
+    return datetime.datetime.strptime(ts, '%Y%m%d%H%M%S').strftime('%Y-%m-%dT%H:%M:%SZ')
+
+
+def wb_url(ts, kind, slug):
+    return 'https://web.archive.org/web/%s/http://www.jabbithole.com/%s/%s' % (ts, kind, slug)
+
+
+def fact(value, page):
+    """One fact, with its citation. `page` = {'url','snapshot','game_version'}."""
+    return {'value': value, 'source': page['url'], 'snapshot': page['snapshot'], 'game_version': page['game_version'],
+            'provenance': 'reference'}
+
+
+def load_pages(kind):
+    """slug -> parsed page dict (with 'page': citation) for every cached page's latest snapshot."""
+    out = {}
+    d = os.path.join(g.CACHE, 'jabbithole', kind)
+    if not os.path.isdir(d):
+        return out
+    latest = {}
+    for f in os.listdir(d):
+        if not f.endswith('.html') or '@' not in f:
+            continue
+        slug, ts = f[:-5].rsplit('@', 1)
+        if slug not in latest or ts > latest[slug]:
+            latest[slug] = ts
+    for slug, ts in sorted(latest.items()):
+        t = open(os.path.join(d, '%s@%s.html' % (slug, ts)), encoding='utf8', errors='replace').read()
+        p = jh.parse_npc(t) if kind == 'npcs' else jh.parse_quest(t)
+        if not p:
+            continue
+        p['slug'] = slug
+        gv = p.get('last_seen') or 'unknown'
+        p['page'] = {'url': wb_url(ts, kind, slug), 'snapshot': iso(ts),
+                     'game_version': 'Jabbithole last seen in: %s' % gv}
+        out[slug] = p
+    return out
+
+
+# ---------------------------------------------------------------------------------------------
+# matching our creature rows to archived NPC pages
+# ---------------------------------------------------------------------------------------------
+
+def norm_zone(s):
+    return re.sub(r'[^a-z0-9]+', '', (s or '').lower())
+
+
+# Jabbithole zone names (normalised) of instances whose map zones carry other names than ours.
+INSTANCE_ALIASES = {
+    'datascape': ['theoculus', 'hallsoftheinfinitemind', 'upperinfinitegeneratorcore', 'lowerinfinitegeneratorcore',
+                  'earthenbiomes', 'obsidianwastes', 'glacialfortress', 'quantumvortex', 'contemplationsonperspective',
+                  'limboinfomatrix', 'corruptedassemblycorridor', 'volatilitylattice', 'elementalvortex',
+                  'thedatamatrix', 'omnicore1', 'datascapelogicgate', 'datascapesynapticscore'],
+    'genetic-archives': ['geneticarchives'],
+    'ruins-of-kel-voreth': ['kelvoreth'],
+    'hycrest-insurrection': ['hycrest'],
+    'protogames-academy': ['protogames'],
+    'ultimate-protogames': ['ultimateprotogames'],
+    'bay-of-betrayal': ['nursery'],
+    'initialization-core-y83': ['initializationcorey'],
+    'stormtalons-lair': ['stormtalon'],
+    'outpost-m-13': ['outpostm13', 'asteroidm13', 'shiphandoutpostm13'],
+    'redmoon-terror': ['redmoon'],
+}
+
+
+def instance_zone_names():
+    """instance slug -> set of normalised zone/instance names (the instance's own zone_ids, its name, aliases)."""
+    ours = scope.Ours()
+    res = {}
+    d = os.path.join(g.DATA, 'instances')
+    for f in sorted(os.listdir(d)):
+        data = json.load(open(os.path.join(d, f)))
+        slug = data.get('slug') or f[:-5]
+        names = {norm_zone(data.get('name'))} | set(INSTANCE_ALIASES.get(slug, []))
+        zids = data.get('zone_ids')
+        for zid in (zids if isinstance(zids, list) else [zids] if zids else []):
+            z = ours.zones.get(zid)
+            if z:
+                names.add(norm_zone(ours.text(z['name_text_id'])))
+        res[slug] = {n for n in names if n}
+    return res
+
+
+def zone_matches_instance(zone, names):
+    z = norm_zone(zone)
+    return any(z == n or (len(n) > 6 and (z.startswith(n) or n.startswith(z))) for n in names)
+
+
+def match_creatures(npc_pages, ours, sc):
+    """creature_id -> (page, how). Only unambiguous matches."""
+    by_stem = collections.defaultdict(list)
+    for slug, p in npc_pages.items():
+        by_stem[plan_scope.split_slug(slug)[0]].append(p)
+    inst_creatures = scope.instance_creatures()
+    inst_names = instance_zone_names()
+    ifacts = inst.instance_facts()
+    sp = ours.spawns()
+    res, stats = {}, collections.Counter()
+    for cid, why in sorted(sc.items()):
+        name = ours.creature_name(cid)
+        cands = by_stem.get(g.slugify(name or ''), [])
+        if not cands:
+            stats['no_page'] += 1
+            continue
+        picks, how = [], None
+        if why['zones']:
+            zset = {norm_zone(z) for z in why['zones']}
+            picks = [p for p in cands if norm_zone(p.get('zone')) in zset]
+            how = 'name+zone'
+        if not picks and why['instances']:
+            znames = set()
+            for s in why['instances']:
+                znames |= inst_names.get(s, set())
+            picks = [p for p in cands if zone_matches_instance(p.get('zone'), znames)]
+            how = 'name+instance'
+        if not picks and why['instances']:
+            # a name alone is weak evidence: keep only pages whose level range holds a level we place the creature at
+            lv_any = set(sp.get(cid, {}).get('levels', {})) | set(inst.mode_levels(ifacts, cid))
+            picks = [p for p in cands if not p.get('level') or any(p['level'][0] <= x <= p['level'][1] for x in lv_any)]
+            how = 'name-only'
+        if len(picks) > 1:
+            # level plausibility: our level for the creature (sniffed spawn level) must lie in the page range
+            lv = set(sp.get(cid, {}).get('levels', {}))
+            fit = [p for p in picks if p.get('level') and (not lv or any(p['level'][0] <= x <= p['level'][1] for x in lv))]
+            if len(fit) >= 1:
+                picks = fit
+        if len(picks) > 1:
+            # veteran flavour: a Creature2 row of tier 5+ in an instance matches the "-veteran" page, others the plain one
+            c = ours.creatures.get(cid, {})
+            vet = c.get('tier_id', 0) >= 5 and bool(why['instances'])
+            sel = [p for p in picks if bool(plan_scope.split_slug(p['slug'])[2] == 'veteran') == vet]
+            if len(sel) >= 1:
+                picks = sel
+        if len(picks) > 1 and len({(tuple(p.get('level') or ()), tuple(p.get('health') or ())) for p in picks}) == 1:
+            picks = sorted(picks, key=lambda p: p['slug'])[:1]  # several pages of the same creature that agree
+            how += ' (pages agree)'
+        if len(picks) == 1:
+            res[cid] = (picks[0], how)
+            stats[how] += 1
+        elif len(picks) > 1:
+            stats['ambiguous'] += 1
+        else:
+            stats['no_match'] += 1
+    return res, stats
+
+
+def build_creature_files(ours):
+    sc = scope.scope_creatures(ours)
+    npc_pages = load_pages('npcs')
+    matches, stats = match_creatures(npc_pages, ours, sc)
+    creatures, drops, vendors = {}, {}, {}
+    for cid, (p, how) in sorted(matches.items()):
+        pg = p['page']
+        rec = {'name': ours.creature_name(cid),
+               'match': {'how': how, 'page': p['slug'], 'jabbithole_zone': p.get('zone')}}
+        for key in ('level', 'health', 'rank', 'eliteness'):
+            if p.get(key) is not None:
+                rec[key] = fact(p[key], pg)
+        if p.get('reaction'):
+            rec['reaction'] = fact(p['reaction'], pg)
+        rec['abilities'] = fact([{'spell4_id': a['spell_id'], 'name': a['name']} for a in p['abilities']], pg)
+        rec['quests'] = fact(p['quests'], pg) if p.get('quests') else None
+        if rec['quests'] is None:
+            del rec['quests']
+        creatures[str(cid)] = rec
+        if p['drops']:
+            drops[str(cid)] = {'name': rec['name'], 'drops': fact(
+                [{'item_id': d['item_id'], 'recorded': d['recorded'], 'of': d['of']} for d in p['drops']], pg),
+                'note': 'recorded = how many of the `of` recorded drops of this page were this item (a share of recorded drops, not a per-kill rate)'}
+        if p['sells']:
+            vendors[str(cid)] = {'name': rec['name'], 'stock': fact(
+                [{'item_id': s['item_id'], 'price_copper': s['price_copper']} for s in p['sells']], pg)}
+    return creatures, drops, vendors, stats, len(npc_pages)
+
+
+def build_guide_file(ours):
+    ifacts = inst.instance_facts()
+
+    def lookup(slug, name, veteran):
+        ids = [cid for cid, e in ifacts.items() if slug in e['instances'] and name in e['names']]
+        vet = [c for c in ids if ours.creatures.get(c, {}).get('tier_id', 0) >= 5]
+        return sorted(vet if veteran and vet else ids)
+
+    return guide_facts.build(lookup)
+
+
+def build_quest_file(ours):
+    pages = load_pages('quests')
+    quests = {}
+    # key: Quest2 id from the page (chat link), only quests that exist in our table
+    for slug, p in sorted(pages.items()):
+        qid = p.get('quest_id') or plan_scope.split_slug(slug)[1]
+        if qid not in ours.quests:
+            continue
+        pg = p['page']
+        rec = {'title': p['title']}
+        for key in ('level', 'min_level', 'xp', 'category', 'episode'):
+            if p.get(key) is not None:
+                rec[key] = fact(p[key], pg)
+        rec['started_by'] = fact(p['started_by'], pg)
+        rec['completed_by'] = fact(p['completed_by'], pg)
+        rec['rewards'] = fact(p['rewards'], pg)
+        quests[str(qid)] = rec
+    return quests, len(pages)
+
+
+HEADER = {
+    'schema': 'bezgelor.ground_truth.v1',
+    'source': SOURCE_NAME,
+    'generated_by': 'tools/ground_truth/build_facts.py',
+    'provenance': 'reference',
+    'how_to_read': ('Each fact has `value`, `source` (the archived page: Wayback URL, which contains the snapshot '
+                    'timestamp), `snapshot` (ISO time), `game_version` (what Jabbithole records as the last game '
+                    'version the data was seen in: "Drop 4", "Drop 5", "live") and `provenance`. A Jabbithole NPC page '
+                    'is per (name, zone) and pools every level variant: a level or health range spans the variants. '
+                    'Drop `recorded`/`of` are shares of the drops players recorded, NOT per-kill rates.'),
+}
+
+
+def write(path, obj):
+    s = json.dumps(obj, indent=1, sort_keys=True, ensure_ascii=False) + '\n'
+    return path, s
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--check', action='store_true')
+    a = ap.parse_args()
+    ours = scope.Ours()
+    creatures, drops, vendors, stats, npages = build_creature_files(ours)
+    quests, qpages = build_quest_file(ours)
+    guides, dropped = build_guide_file(ours)
+    for d in dropped:
+        print('guide fact dropped (anchor not found on the cached page): %s' % (d,))
+    files = {
+        'jabbithole_creatures.json': dict(HEADER, kind='creatures', keyed_by='Creature2 id', creatures=creatures),
+        'jabbithole_drops.json': dict(HEADER, kind='drops', keyed_by='Creature2 id', creatures=drops),
+        'jabbithole_vendors.json': dict(HEADER, kind='vendor stock', keyed_by='Creature2 id', creatures=vendors),
+        'jabbithole_quests.json': dict(HEADER, kind='quests', keyed_by='Quest2 id', quests=quests),
+        'guide_facts.json': {
+            'schema': 'bezgelor.ground_truth.v1', 'generated_by': 'tools/ground_truth/build_facts.py',
+            'provenance': 'reference', 'kind': 'guides and patch notes',
+            'how_to_read': ('Numbers read from Dulfy\'s WildStar guides and patch notes (July 2014, archived by the Internet Archive). '
+                            'Each fact carries `source` (Wayback URL with the snapshot time), `snapshot`, `game_version`, `provenance`. '
+                            'Boss numbers are for level-50 veteran mode and are rounded as the guide rounds them. '
+                            'Facts are kept only when the cited page contains the stated number (tools/ground_truth/guide_facts.py).'),
+            'facts': guides},
+    }
+    extra = os.path.join(g.CACHE, 'extra_facts')  # Dulfy and patch notes (build_guides.py writes these into the same dir)
+    out = [write(os.path.join(g.FACTS, n), o) for n, o in files.items()]
+    for path, s in out:
+        if a.check:
+            cur = open(path, encoding='utf8').read() if os.path.exists(path) else ''
+            if cur != s:
+                print('stale: %s' % os.path.relpath(path, g.ROOT))
+                return 1
+        else:
+            os.makedirs(g.FACTS, exist_ok=True)
+            open(path, 'w', encoding='utf8').write(s)
+    print('pages parsed: %d npcs, %d quests' % (npages, qpages))
+    print('creature matches: %s' % dict(stats))
+    print('guide facts: %d' % len(guides))
+    print('facts: %d creatures, %d with drops, %d vendors with stock, %d quests' % (len(creatures), len(drops), len(vendors), len(quests)))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

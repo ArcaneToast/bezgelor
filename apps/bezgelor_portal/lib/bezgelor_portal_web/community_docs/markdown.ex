@@ -33,6 +33,9 @@ defmodule BezgelorPortalWeb.CommunityDocs.Markdown do
         rel == "semantic-registry.md" ->
           "/community/docs/semantic-registry" <> frag
 
+        rel == "ground-truth-reconciliation.md" ->
+          "/community/docs/ground-truth-reconciliation" <> frag
+
         rel in ["test-reports", "test-reports/README.md"] ->
           "/community/docs/test-reports" <> frag
 

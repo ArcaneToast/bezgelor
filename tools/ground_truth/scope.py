@@ -1,0 +1,149 @@
+"""What our data contains that the ground-truth pass cares about.
+
+Scope (this pass): every creature spawned in the levelling zones Bezgelor uses (Northern Wilds, Algoroc,
+Celestion, Everstar Grove, Crimson Isle, Levian Bay, Whitevale), every creature of a built instance
+(`instances/*.json`, all ids found under any `creature_id` / `creature_ids` key), the vendors among them, and
+the quests of those zones.
+"""
+import collections
+import json
+import os
+
+import gt_common as g
+
+SCOPE_ZONES = ['Northern Wilds', 'Algoroc', 'Celestion', 'Everstar Grove', 'Crimson Isle', 'Levian Bay', 'Whitevale']
+
+
+class Ours:
+    def __init__(self):
+        self.texts = g.jload('texts.json')['texts']
+        self.zones = {z['id']: z for z in g.jload('zones.json')['zones']}
+        self.creatures = {c['id']: c for c in g.jload('creatures.json')['creatures']}
+        self.items = {i['id']: i for i in g.jload('items.json')['items']}
+        self.quests = {q['ID']: q for q in g.jload('quests.json')['quest2']}
+        self._spawns = None
+        self._tables = {}
+
+    def table(self, fname, key):
+        if fname not in self._tables:
+            self._tables[fname] = {r['ID']: r for r in g.jload(fname)[key]}
+        return self._tables[fname]
+
+    def max_health(self, cid, level):
+        """BaseHealth (UnitProperty2 7) of a Creature2 row at a level, as BezgelorWorld.CreatureProperties computes it:
+        CreatureLevel[level] x Creature2ArcheType x Creature2Difficulty x Creature2Tier."""
+        c = self.creatures.get(cid)
+        row = self.table('CreatureLevel.json', 'creaturelevel').get(level)
+        if not c or not row:
+            return None
+        v = row['values'][7]
+        for fname, key, idf in (('Creature2ArcheType.json', 'creature2archetype', 'archetype_id'),
+                                ('Creature2Difficulty.json', 'creature2difficulty', 'difficulty_id'),
+                                ('Creature2Tier.json', 'creature2tier', 'tier_id')):
+            m = self.table(fname, key).get(c.get(idf))
+            if m:
+                v *= m['multipliers'][7]
+        return int(v)
+
+    def text(self, tid):
+        return g.clean_text(self.texts.get(str(tid))) if tid else None
+
+    def creature_name(self, cid):
+        c = self.creatures.get(cid)
+        return self.text(c['name_text_id']) if c else None
+
+    def item_name(self, iid):
+        i = self.items.get(iid)
+        return self.text(i['name_text_id']) if i else None
+
+    def top_zone(self, zone_id):
+        seen = 0
+        while zone_id in self.zones and self.zones[zone_id].get('parent_zone_id') and seen < 8:
+            zone_id = self.zones[zone_id]['parent_zone_id']
+            seen += 1
+        return zone_id
+
+    def top_zone_name(self, zone_id):
+        z = self.zones.get(self.top_zone(zone_id))
+        return self.text(z['name_text_id']) if z else None
+
+    def spawns(self):
+        """creature_id -> {'zones': Counter(top zone name), 'levels': Counter(level), 'healths': Counter, 'count': n}
+        from creature_spawns.json (NexusForever's retail-sniff import: stat 0 = health, stat 10 = level)."""
+        if self._spawns is not None:
+            return self._spawns
+        out = collections.defaultdict(lambda: {'zones': collections.Counter(), 'levels': collections.Counter(),
+                                               'healths': collections.Counter(), 'count': 0, 'areas': collections.Counter(),
+                                               'pairs': collections.Counter()})
+        for zs in g.jload('creature_spawns.json')['zone_spawns']:
+            for sp in zs['creature_spawns']:
+                e = out[sp['creature_id']]
+                e['count'] += 1
+                e['zones'][self.top_zone_name(sp['area_id']) or zs['zone_name']] += 1
+                lvl = hp = None
+                for st in sp.get('stat_overrides', []):
+                    if st['stat_id'] == 10 and st['value'] > 0:
+                        lvl = int(st['value'])
+                        e['levels'][lvl] += 1
+                    if st['stat_id'] == 0 and st['value'] > 0:
+                        hp = int(st['value'])
+                        e['healths'][hp] += 1
+                if lvl and hp:
+                    e['pairs'][(lvl, hp)] += 1
+        self._spawns = dict(out)
+        return self._spawns
+
+
+def instance_creatures():
+    """creature_id -> list of (instance slug, role) for every creature id found in instances/*.json."""
+    out = collections.defaultdict(list)
+    d = os.path.join(g.DATA, 'instances')
+    for f in sorted(os.listdir(d)):
+        data = json.load(open(os.path.join(d, f)))
+        slug = data.get('slug') or f[:-5]
+
+        def walk(o, role=None):
+            if isinstance(o, dict):
+                r = o.get('role') or role
+                for k, v in o.items():
+                    if k in ('creature_id', 'boss_creature_id') and isinstance(v, int) and v > 0:
+                        out[v].append((slug, r))
+                    elif k in ('creature_id',) and isinstance(v, dict):
+                        for vv in v.values():
+                            if isinstance(vv, int) and vv > 0:
+                                out[vv].append((slug, r))
+                    elif k == 'creature_ids' and isinstance(v, list):
+                        for vv in v:
+                            if isinstance(vv, int) and vv > 0:
+                                out[vv].append((slug, r))
+                    else:
+                        walk(v, r)
+            elif isinstance(o, list):
+                for v in o:
+                    walk(v, role)
+
+        walk(data)
+    return dict(out)
+
+
+def scope_creatures(ours):
+    """creature_id -> why it is in scope: {'zones': [...], 'instances': [...]}."""
+    sp = ours.spawns()
+    res = {}
+    for cid, e in sp.items():
+        zs = [z for z in e['zones'] if z in SCOPE_ZONES]
+        if zs:
+            res[cid] = {'zones': zs, 'instances': []}
+    for cid, lst in instance_creatures().items():
+        r = res.setdefault(cid, {'zones': [], 'instances': []})
+        r['instances'] = sorted({s for s, _ in lst})
+    return res
+
+
+def scope_quests(ours):
+    out = {}
+    for qid, q in ours.quests.items():
+        zn = ours.top_zone_name(q.get('worldZoneId') or 0)
+        if zn in SCOPE_ZONES:
+            out[qid] = zn
+    return out

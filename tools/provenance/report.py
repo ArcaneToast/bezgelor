@@ -236,7 +236,9 @@ def render():
       'Where that is missing we fill the gap, and this document says where and how sure we are. '
       'It is for players who want to know what to expect, for contributors who want to improve a gap, '
       'and for testers who want to check the weakest parts first. '
-      'How instances and bosses are tested and tuned, with results, is in [instance-testing.md](instance-testing.md).')
+      'How instances and bosses are tested and tuned, with results, is in [instance-testing.md](instance-testing.md). '
+      'How our data compares with the facts harvested from archived retail sources is in '
+      '[ground-truth-reconciliation.md](ground-truth-reconciliation.md).')
     w('')
     w('## How to read it')
     w('')

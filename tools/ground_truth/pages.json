@@ -1,0 +1,101 @@
+{
+ "_comment": "Hand-kept list of non-Jabbithole pages to harvest through the Wayback Machine (tools/ground_truth/harvest.py pages). Dulfy's WildStar coverage in the archive ends in August 2014. Cache: $XDG_DATA_HOME/bezgelor/re/ground-truth-cache/<source>/.",
+ "pages": [
+  {
+   "source": "dulfy",
+   "id": "stormtalons-lair-veteran",
+   "url": "http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/",
+   "near": "2015"
+  },
+  {
+   "source": "dulfy",
+   "id": "kel-voreth-veteran",
+   "url": "http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/",
+   "near": "2015"
+  },
+  {
+   "source": "dulfy",
+   "id": "world-boss-attunement",
+   "url": "http://dulfy.net/2014/07/24/wildstar-world-boss-raid-attunement-guide/",
+   "near": "2014"
+  },
+  {
+   "source": "dulfy",
+   "id": "patch-2014-06-20-build-6745",
+   "url": "http://dulfy.net/2014/06/20/wildstar-build-6745-june-20-patch-notes",
+   "near": "2014"
+  },
+  {
+   "source": "dulfy",
+   "id": "patch-2014-07-01-strain",
+   "url": "http://dulfy.net/2014/07/01/wildstar-patch-1-0-9-strain-update-notes",
+   "near": "2014"
+  },
+  {
+   "source": "dulfy",
+   "id": "patch-2014-07-04-hotfix",
+   "url": "http://dulfy.net/2014/07/04/wildstar-july-3-and-4-hotfix-patch-notes",
+   "near": "2014"
+  },
+  {
+   "source": "dulfy",
+   "id": "patch-2014-07-15",
+   "url": "http://dulfy.net/2014/07/15/wildstar-patch-notes-july-15",
+   "near": "2014"
+  },
+  {
+   "source": "dulfy",
+   "id": "patch-2014-07-16",
+   "url": "http://dulfy.net/2014/07/16/wildstar-july-16-patch-notes",
+   "near": "2014"
+  },
+  {
+   "source": "dulfy",
+   "id": "patch-2014-07-31-sabotage",
+   "url": "http://dulfy.net/2014/07/31/wildstar-drop-2-sabotage-patch-notes",
+   "near": "2014"
+  },
+  {
+   "source": "dulfy",
+   "id": "patch-2014-08-07",
+   "url": "http://dulfy.net/2014/08/07/wildstar-august-7-patch-notes",
+   "near": "2014"
+  },
+  {
+   "source": "dulfy",
+   "id": "loot-changes-group-content",
+   "url": "http://dulfy.net/2014/07/19/wildstar-carbine-explains-recent-loot-changes-to-group-content",
+   "near": "2014"
+  },
+  {
+   "source": "fandom",
+   "id": "patch-2015-09-29-reloaded",
+   "url": "https://wildstar.fandom.com/wiki/Patch_09/29/2015",
+   "near": "2022"
+  },
+  {
+   "source": "fandom",
+   "id": "patch-2015-10-21",
+   "url": "https://wildstar.fandom.com/wiki/Patch_10/21/2015",
+   "near": "2022"
+  },
+  {
+   "source": "fandom",
+   "id": "patch-2015-12-09",
+   "url": "https://wildstar.fandom.com/wiki/Patch_12/09/2015",
+   "near": "2022"
+  },
+  {
+   "source": "fandom",
+   "id": "patch-2015-03-03",
+   "url": "https://wildstar.fandom.com/wiki/Patch_03/03/2015",
+   "near": "2022"
+  },
+  {
+   "source": "fandom",
+   "id": "patch-2014-09-11",
+   "url": "https://wildstar.fandom.com/wiki/Patch_09/11/2014",
+   "near": "2022"
+  }
+ ]
+}

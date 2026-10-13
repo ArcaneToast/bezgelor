@@ -1,0 +1,168 @@
+"""Parsers for archived Jabbithole pages (NPCs, quests). Facts only: names, numbers, ids; no page text kept.
+
+Jabbithole URL ids: items end in the Item2 id, spells in the Spell4 id, quests in the Quest2 id; an NPC
+slug ends in Jabbithole's zone id (see plan_scope.py), so an NPC is identified by (name, zone).
+"""
+import html
+import re
+
+TAG = re.compile(r'<[^>]+>')
+
+
+def _text(s):
+    return html.unescape(TAG.sub('', s)).replace('\xa0', ' ').strip()
+
+
+def _num(s):
+    s = s.replace(',', '').strip()
+    return int(s) if re.fullmatch(r'\d+', s) else None
+
+
+def _range(s):
+    """'12 - 14' -> [12, 14]; '8' -> [8, 8]"""
+    m = re.fullmatch(r'\s*([\d,]+)(?:\s*-\s*([\d,]+))?\s*', s or '')
+    if not m:
+        return None
+    lo = int(m.group(1).replace(',', ''))
+    hi = int(m.group(2).replace(',', '')) if m.group(2) else lo
+    return [lo, hi]
+
+
+def _tab(t, tab_id):
+    i = t.find('id="%s"' % tab_id)
+    if i < 0:
+        return ''
+    j = t.find('<div id="tab-', i + 10)
+    return t[i:j if j > 0 else len(t)]
+
+
+def _rows(seg):
+    return re.findall(r'<tr>(.*?)</tr>', seg, re.S)
+
+
+def _id_from_href(href):
+    m = re.search(r'-(\d+)$', href)
+    return int(m.group(1)) if m else None
+
+
+def _price(cell):
+    """'34s 83c' -> copper (1 silver = 100 copper, 1 gold = 100 silver, platinum 100 gold)."""
+    s = _text(cell)
+    total, seen = 0, False
+    for n, unit in re.findall(r'(\d+)\s*([pgsc])', s):
+        seen = True
+        total += int(n) * {'c': 1, 's': 100, 'g': 10000, 'p': 1000000}[unit]
+    return total if seen else None
+
+
+def tab_labels(t):
+    out = {}
+    for tid, label in re.findall(r'<li><a href="#(tab-[a-z-]+)">(.*?)</a></li>', t, re.S):
+        out[tid] = re.sub(r'\s+', ' ', _text(label))
+    return out
+
+
+def parse_npc(t):
+    """Fact fields of one NPC page (None when the page has no creature block)."""
+    m = re.search(r'<h1>(.*?)<span>', t, re.S)
+    if not m:
+        return None
+    out = {'name': _text(m.group(1))}
+    a = re.search(r'<aside class="side-info">(.*?)</aside>', t, re.S)
+    if not a:
+        return None
+    side = a.group(1)
+    zm = re.search(r'Found in:\s*<strong><a href="/zones/([^"]+)">(.*?)</a>', side, re.S)
+    if zm:
+        out['zone'] = _text(zm.group(2))
+        out['zone_id'] = _id_from_href(zm.group(1))
+    for key, label in (('level', 'Level'), ('rank', 'Rank'), ('eliteness', 'Eliteness'), ('health', 'Health'),
+                       ('last_seen', 'Last seen in')):
+        mm = re.search(label + r':\s*([^<]*)<br>', side)
+        if mm:
+            v = mm.group(1).strip()
+            out[key] = _range(v) if key in ('level', 'health') else v
+    reac = re.findall(r'<span class="disp\d">(.)</span>', side)
+    if reac:
+        out['reaction'] = ''.join(reac)
+    loc = re.search(r'class="location_small"[^>]*title="(-?\d+),(-?\d+)"', t, re.S)
+    if loc:
+        out['map_point'] = [int(loc.group(1)), int(loc.group(2))]
+    labels = tab_labels(t)
+    out['tabs'] = {k: v for k, v in labels.items() if not k.startswith('tab-common')}
+    # drops: item id, name, recorded count / recorded total
+    drops = []
+    for r in _rows(_tab(t, 'tab-vdrop')) + _rows(_tab(t, 'tab-odrop')):
+        im = re.search(r'<a class="q\d" href="/items/([^"]+)">(.*?)</a>', r, re.S)
+        cm = re.search(r'\((\d+)/(\d+)\)', r)
+        if im and cm:
+            drops.append({'item_id': _id_from_href(im.group(1)), 'name': _text(im.group(2)),
+                          'recorded': int(cm.group(1)), 'of': int(cm.group(2))})
+    out['drops'] = drops
+    # vendor stock
+    sells = []
+    for r in _rows(_tab(t, 'tab-sell')):
+        im = re.search(r'<a class="q\d" href="/items/([^"]+)">(.*?)</a>', r, re.S)
+        if not im:
+            continue
+        cells = re.findall(r'<td[^>]*>(.*?)</td>', r, re.S)
+        sells.append({'item_id': _id_from_href(im.group(1)), 'name': _text(im.group(2)),
+                      'level': _num(_text(cells[4])) if len(cells) > 4 else None,
+                      'price_copper': _price(cells[-1]) if cells else None})
+    out['sells'] = sells
+    # abilities (Spell4 ids)
+    abis = []
+    for r in _rows(_tab(t, 'tab-abi')):
+        sm = re.search(r'<a href="/spells/([^"]+)">(.*?)</a>', r, re.S)
+        if sm:
+            abis.append({'spell_id': _id_from_href(sm.group(1)), 'name': _text(sm.group(2))})
+    out['abilities'] = abis
+    # quests the creature takes part in
+    quests = {}
+    for tid, label in labels.items():
+        if tid in ('tab-oq', 'tab-sq', 'tab-eq', 'tab-q', 'tab-start', 'tab-end') or 'quests' in label.lower():
+            ids = [_id_from_href(h) for h in re.findall(r'href="/quests/([^"]+)"', _tab(t, tid))]
+            quests[tid] = sorted({i for i in ids if i})
+    out['quests'] = quests
+    return out
+
+
+def parse_quest(t):
+    """Quest page facts. The quest id is the slug suffix (Quest2 id); the chat link `<Q0e43>` is the same id in hex."""
+    m = re.search(r'<h1>(.*?)<span>', t, re.S)
+    a = re.search(r'<aside class="side-info">(.*?)</aside>', t, re.S)
+    if not m or not a:
+        return None
+    side = a.group(1)
+    out = {'title': _text(m.group(1))}
+    ch = re.search(r'&lt;Q([0-9a-f]+)&gt;', side)
+    if ch:
+        out['quest_id'] = int(ch.group(1), 16)
+    for key, label in (('level', 'Level'), ('min_level', 'Minimum level'), ('xp', 'XP reward'), ('difficulty', 'Difficulty')):
+        mm = re.search(r'(?<![A-Za-z])' + label + r':\s*([\d,]+)\s*<br>', side)
+        if mm:
+            out[key] = _num(mm.group(1))
+    for key, label in (('category', 'Category'), ('episode', 'Episode'), ('last_seen', 'Last seen in')):
+        mm = re.search(label + r':\s*([^<]*)<br>', side)
+        if mm:
+            out[key] = mm.group(1).strip()
+
+    def people(label):
+        mm = re.search(label + r':\s*<ul>(.*?)</ul>', side, re.S)
+        return sorted({h for h in re.findall(r'href="/npcs/([^"]+)"', mm.group(1))}) if mm else []
+
+    out['started_by'] = people('Started by')
+    out['completed_by'] = people('Completed by')
+    rw = re.search(r'<h4 class="white">Rewards:</h4>(.*?)<div class="clear">', t, re.S)
+    rewards = {'items': [], 'cash_copper': None, 'reputation': []}
+    if rw:
+        seg = rw.group(1)
+        cm = re.search(r'Cash:\s*([^<]*)<', seg)
+        if cm:
+            rewards['cash_copper'] = _price(cm.group(1))
+        for h, name, tail in re.findall(r'<a class="q\d" href="/items/([^"]+)">(.*?)</a>([^<]*)', seg, re.S):
+            rewards['items'].append({'item_id': _id_from_href(h), 'name': _text(name), 'choice': 'choice' in tail})
+        for fac, amt in re.findall(r'<a href="/factions/([^"]+)">.*?</a>:\s*([+-]?\d+)', seg, re.S):
+            rewards['reputation'].append({'faction': fac, 'amount': int(amt)})
+    out['rewards'] = rewards
+    return out

@@ -27,7 +27,9 @@ defmodule BezgelorPortalWeb.CommunityDocs do
     {"ground-truth", "ground-truth.md",
      "What still exists of how retail WildStar behaved, what each source can settle, and how to help with footage, memory or a citation."},
     {"semantic-registry", "semantic-registry.md",
-     "What each quest objective type and prerequisite field means, how sure we are, and how much of the real data our code handles without special cases."}
+     "What each quest objective type and prerequisite field means, how sure we are, and how much of the real data our code handles without special cases."},
+    {"ground-truth-reconciliation", "ground-truth-reconciliation.md",
+     "Our creature, vendor, drop and quest data compared with the facts harvested from archived retail sources: confirmed, contradicted, filled."}
   ]
 
   @report_files @root

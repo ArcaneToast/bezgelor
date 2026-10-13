@@ -78,6 +78,12 @@ defmodule BezgelorPortalWeb.DocsControllerTest do
 
     assert BezgelorPortalWeb.CommunityDocs.Markdown.rewrite_href("test-reports/", "", []) ==
              "/community/docs/test-reports"
+
+    assert BezgelorPortalWeb.CommunityDocs.Markdown.rewrite_href(
+             "ground-truth-reconciliation.md#coverage",
+             "",
+             []
+           ) == "/community/docs/ground-truth-reconciliation#coverage"
   end
 
   test "an unknown slug or report gives 404", %{conn: conn} do
