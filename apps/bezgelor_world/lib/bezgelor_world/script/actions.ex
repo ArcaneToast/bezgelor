@@ -15,6 +15,8 @@ defmodule BezgelorWorld.Script.Actions do
     * `:target` - the owner's current target
     * `{:spawned, tag}` - every creature this script spawned with that tag
     * `{:creature_id, id}` - every live creature of a Creature2 id in the zone
+    * `{:alive, ref}` - the units of `ref` that are not dead (a corpse is left to decay: a creature killed by the hit that ended the
+      script's work has not run its death hooks yet, and a `:despawn` would lose them)
     * `:players` - every player in the zone; `{:players_in_range, r}` - live
       players within `r` of the owner
 

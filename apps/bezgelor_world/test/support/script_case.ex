@@ -103,7 +103,10 @@ defmodule BezgelorWorld.ScriptCase do
 
   @doc """
   A player enters: `position:`, `id:` (character id), `character:` (overrides:
-  `faction_id` 167 Exile by default, `level`, `race`, ...), `health:`, `login:`.
+  `faction_id` 167 Exile by default, `level`, `race`, ...), `health:`, `login:`,
+  `luck:` (`false`: the player cannot deflect, so a hit that lands always lands; a
+  player deflects 5% of hits by default, which makes a test that waits for one hit
+  to hurt fail one run in twenty).
   """
   def enter(zone, conn, opts \\ []) do
     id = Keyword.get(opts, :id, @player_id)
@@ -120,6 +123,9 @@ defmodule BezgelorWorld.ScriptCase do
       health: Keyword.get(opts, :health, 1000),
       max_health: Keyword.get(opts, :health, 1000)
     }
+
+    # (the avoid rating and base avoid chance; `Spell.DamageCalculator` rolls a deflect first)
+    player = if Keyword.get(opts, :luck, true), do: player, else: Map.put(player, :properties, %{33 => 0.0, 101 => 0.0})
 
     character =
       Map.merge(

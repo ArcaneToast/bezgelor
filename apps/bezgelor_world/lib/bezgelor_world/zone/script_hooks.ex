@@ -1904,6 +1904,12 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
             c.ai.state != :dead,
             do: c.entity.guid
 
+      {:alive, inner} ->
+        # Not the corpses: a creature killed by this very hit is dead before its own death hooks have run.
+        for guid <- units(state, key, inner),
+            match?(%{ai: %{state: ai}} when ai != :dead, state.zone_creatures.creatures[guid]),
+            do: guid
+
       :players ->
         Map.keys(state.player_info)
 

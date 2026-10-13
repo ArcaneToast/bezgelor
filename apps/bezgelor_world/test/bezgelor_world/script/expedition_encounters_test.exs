@@ -233,9 +233,11 @@ defmodule BezgelorWorld.Script.ExpeditionEncountersTest do
   defp stretch_hazard(%{hazard: %{} = hazard} = ability, ms) when is_integer(ms), do: %{ability | hazard: %{hazard | linger_ms: ms}}
   defp stretch_hazard(ability, _ms), do: ability
 
-  # A player with enough health to see the fight through (`enter`'s health is the character's own).
+  # A player with enough health to see the fight through (`enter`'s health is the character's own),
+  # who cannot deflect: the burst rolls a 5% deflect against a player, and a test that waits for the
+  # hit would fail one run in twenty (#305).
   defp join(zone, opts) do
-    guid = enter(zone, connection(), opts)
+    guid = enter(zone, connection(), Keyword.put_new(opts, :luck, false))
     health = Keyword.get(opts, :health, @sturdy)
     :ok = Instance.update_entity(zone, guid, &%{&1 | health: health, max_health: health})
     guid
