@@ -105,6 +105,8 @@ RULES = [
      'Reloaded'),
     ('patch-2015-09-29-reloaded', '2015-09-29', 'world_boss:respawn_after_defeat_days', [1, 2], r"bosses won't reappear for a day or two",
      'Reloaded: "Once defeated, the bosses won\'t reappear for a day or two, but you can force..." (the natural respawn; also the official post of 2015-11-12)'),
+    ('patch-2015-09-29-reloaded', '2015-09-29', 'quests:reward_item_levels_adjusted', 'quest reward item levels adjusted to the challenge level of their quests', r'Quest rewards have been adjusted so that their item levels more closely represent the challenge level',
+     'Reloaded: why archived quest reward lists (older) can differ from the client tables of the final build'),
     ('patch-2015-09-29-reloaded', '2015-09-29', 'world_boss:level', 50, r"world bosses have been brought up to max-level",
      'Reloaded: all world bosses brought up to max level'),
 ]

@@ -99,3 +99,23 @@ def mode_levels(ifacts, cid):
                 if il.get(k):
                     out.add(il[k])
     return sorted(out)
+
+
+def boss_ids(ifacts=None):
+    """Creature ids of the bosses and minibosses of the built instances: every encounter's creatures, every `minibosses`
+    section creature (raids), and every spawn whose role is boss or miniboss."""
+    ifacts = ifacts or instance_facts()
+    out = set(encounters_by_creature())
+    for cid, e in ifacts.items():
+        if any({'boss', 'miniboss'} & ent['roles'] for ent in e['instances'].values()):
+            out.add(cid)
+    d = os.path.join(g.DATA, 'instances')
+    for f in sorted(os.listdir(d)):
+        data = json.load(open(os.path.join(d, f)))
+        for m in data.get('minibosses') or []:
+            if isinstance(m, dict):
+                for c in m.get('creatures') or []:
+                    if isinstance(c, dict):
+                        out |= set(_cids(c.get('creature_id')))
+                out |= set(_cids(m.get('creature_id')))
+    return out

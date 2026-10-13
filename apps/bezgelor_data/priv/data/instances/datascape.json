@@ -33004,9 +33004,11 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 13,
      "archetype_id": 17,
-     "est_max_health": 20542713,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-     "provenance": "derived"
+     "est_max_health": 21330000,
+     "est_max_health_label": "reference: Jabbithole (archived) health 21,330,000 at level 50: https://web.archive.org/web/20200116235852/http://www.jabbithole.com/npcs/hyper-accelerated-skeledroid-111 (snapshot 2020-01-16T23:58:52Z, Jabbithole last seen in: Drop 5); the client-table formula gives 20,542,713",
+     "provenance": "reference",
+     "computed_max_health": 20542713,
+     "basis": "Jabbithole (archived) health 21,330,000 at level 50: https://web.archive.org/web/20200116235852/http://www.jabbithole.com/npcs/hyper-accelerated-skeledroid-111 (snapshot 2020-01-16T23:58:52Z, Jabbithole last seen in: Drop 5); the client-table formula gives 20,542,713"
     }
    ],
    "abilities": [
@@ -34191,9 +34193,11 @@
      "difficulty": "Raid Minion (20 Man)",
      "tier_id": 11,
      "archetype_id": 13,
-     "est_max_health": 1665301,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-     "provenance": "derived"
+     "est_max_health": 2021004,
+     "est_max_health_label": "reference: Jabbithole (archived) health 2,021,004 at level 50: https://web.archive.org/web/20150417163908/http://www.jabbithole.com/npcs/augmented-servitor-of-avatus-112 (snapshot 2015-04-17T16:39:08Z, Jabbithole last seen in: Drop 4); the client-table formula gives 1,665,301",
+     "provenance": "reference",
+     "computed_max_health": 1665301,
+     "basis": "Jabbithole (archived) health 2,021,004 at level 50: https://web.archive.org/web/20150417163908/http://www.jabbithole.com/npcs/augmented-servitor-of-avatus-112 (snapshot 2015-04-17T16:39:08Z, Jabbithole last seen in: Drop 4); the client-table formula gives 1,665,301"
     }
    ],
    "abilities": [

@@ -40,10 +40,7 @@ def build():
     unnamed = 0
     vendor_ids = {v['creature_id'] for v in g.jload('npc_vendors.json')['npc_vendors']}
     spawn_counts = ours.spawns()
-    bosses = set(inst.encounters_by_creature())
-    for cid, e in inst.instance_facts().items():
-        if any({'boss', 'miniboss'} & ent['roles'] for ent in e['instances'].values()):
-            bosses.add(cid)
+    bosses = inst.boss_ids()
     for cid, why in sc.items():
         name = ours.creature_name(cid)
         if not name:

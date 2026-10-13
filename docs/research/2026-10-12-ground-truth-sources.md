@@ -281,3 +281,42 @@ One `enhancement` issue per source worth a deeper harvest:
 * #217 the Catalog addon's boss loot tables (GPLv3)
 * #218 developer statements on aggro, leash and threat (forums, r/WildStar)
 * #219 boss timing questions for people who can read video
+
+## The harvest
+
+Follow-up of 2026-10-12: the inventory above became a tool chain and a fact base. [community/ground-truth-reconciliation.md](../community/ground-truth-reconciliation.md)
+has the results; this section records how it was done and what the archive turned out to hold.
+
+**Tools** (`tools/ground_truth/`, run with `python3 -I`; see its README): `harvest.py` (CDX index, plan, fetch, pages), `build_facts.py`
+(cache to facts), `reconcile.py` (facts against our data), `apply_facts.py` (the facts that settle a field labelled guess), `query.py`
+(ask the facts). Pages are cached in `$XDG_DATA_HOME/bezgelor/re/ground-truth-cache/` and never committed. The facts are
+`apps/bezgelor_data/priv/data/ground_truth/*.json`, registered in `priv/provenance.json` as reference.
+
+**Politeness.** One request at a time, at least 2 s apart (plus jitter), a descriptive User-Agent, the archive's robots file read (404:
+no rules) and the archived site's own, back-off on 429 and 5xx, short back-off on the "connection refused" the archive's balancer
+returns about once in twenty requests, every page cached so a second run fetches only what is missing. The CDX index took 25 requests;
+the harvest fetched 630 NPC pages and 703 quest pages at about 15 a minute, newest snapshot first.
+
+**What the archive holds** (learned while parsing; none of it was documented):
+
+* A Jabbithole **item** URL ends in the Item2 id, a **spell** URL in the Spell4 id, a **quest** URL in the Quest2 id (the chat link
+  `<Q0e43>` is the same id in hex). All 4,672 item ids found in drops, stock and rewards exist in our Item2 table; every ability's Spell4 id exists
+  in ours and 1,564 of 1,579 ability names equal the Spell4Base name. The pages and the client tables describe the same game.
+* An **NPC** URL ends in Jabbithole's *zone* id (the zone page `/zones/algoroc-17` carries the same number), so a page is one (name, zone)
+  pair that pools every level variant, mode and tier of the creature. Level and health come as ranges; the veteran variant of an
+  instance boss has its own page (`-veteran`). "Eliteness" (Solo, Group, Small raid, Large raid) is the group size of the Creature2Difficulty row,
+  which separates the 20- and 40-player rows of a raid boss.
+* The **drops** tab holds three nested samples (since launch, since Drop 4, since Drop 5) and the percentage is the item's share of
+  the recorded drops of that sample. We keep the largest. They are not per-kill rates (see D above).
+* The footer's game version is the last version a creature was seen in. For the pages used here the newest is Drop 5, before Reloaded.
+* Dulfy's WildStar coverage in the archive ends in August 2014: three dungeon and world-boss guides and about a dozen patch-note posts, from
+  which 54 facts were kept, each only if the cited page contains the number.
+* The Fandom patch-note pages (Wayback copies of 2021-2022) are the source for Reloaded: level changes, wildlife made neutral, world
+  bosses at level 50, the aggro radius of Rayna Darkspeaker (20 m, the one developer-stated aggro radius found).
+
+**Spot checks revisited.** C: Amylee Silverstand's retail stock (16 items) is now a fact; none of the 100 items we generate for her is one of them. G:
+the latest snapshots settle Stormtalon: 225,000 health on normal at level 20 and 1,115,109 on veteran at level 50 (Blade-Wind 1,000,014 and Aethros 1,089,659
+on veteran; Dulfy says "1 million" for both and "1.1 million" for Stormtalon).
+
+**Still open.** Why creature health on the retail servers (captures and archive agree) differs from the client-table formula. Whether the
+captures predate Reloaded is not recorded. Cadence of abilities, aggro and leash, and per-kill drop rates are not in any of these sources.

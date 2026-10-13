@@ -11054,9 +11054,11 @@
      "difficulty": "Raid Prime (20 Man)",
      "tier_id": 7,
      "archetype_id": 17,
-     "est_max_health": 15257654,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-     "provenance": "derived"
+     "est_max_health": 14001722,
+     "est_max_health_label": "reference: Jabbithole (archived) health 14,001,722 at level 50: https://web.archive.org/web/20220519183627/http://www.jabbithole.com/npcs/malfunctioning-battery-149 (snapshot 2022-05-19T18:36:27Z, Jabbithole last seen in: Drop 5); the client-table formula gives 15,257,654",
+     "provenance": "reference",
+     "computed_max_health": 15257654,
+     "basis": "Jabbithole (archived) health 14,001,722 at level 50: https://web.archive.org/web/20220519183627/http://www.jabbithole.com/npcs/malfunctioning-battery-149 (snapshot 2022-05-19T18:36:27Z, Jabbithole last seen in: Drop 5); the client-table formula gives 15,257,654"
     },
     {
      "creature_id": 56210,
@@ -12058,9 +12060,11 @@
      "difficulty": "Raid Superior (20 Man)",
      "tier_id": 7,
      "archetype_id": 17,
-     "est_max_health": 7514395,
-     "est_max_health_label": "guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)",
-     "provenance": "derived"
+     "est_max_health": 10439404,
+     "est_max_health_label": "reference: Jabbithole (archived) health 10,439,404 at level 50: https://web.archive.org/web/20180309222059/http://www.jabbithole.com/npcs/electromagnetic-spark-149 (snapshot 2018-03-09T22:20:59Z, Jabbithole last seen in: launch); the client-table formula gives 7,514,395",
+     "provenance": "reference",
+     "computed_max_health": 7514395,
+     "basis": "Jabbithole (archived) health 10,439,404 at level 50: https://web.archive.org/web/20180309222059/http://www.jabbithole.com/npcs/electromagnetic-spark-149 (snapshot 2018-03-09T22:20:59Z, Jabbithole last seen in: launch); the client-table formula gives 7,514,395"
     }
    ],
    "abilities": [
