@@ -34,6 +34,8 @@ defmodule BezgelorWorld.PublicEvent.Definitions do
     * `may_fail` - Main objectives whose failure doesn't fail the event.
     * `scope` - `"instance"`: every player in the zone instance is a member
       (an expedition's event), not only those near the anchor;
+    * `no_complete` - objectives with the completes-the-event flag (0x10) whose success does not end the event (a map or event
+      script plays the event as a chain of steps and ends it itself: the Crimelords of Whitevale sub-events);
     * `bonus` - objectives active from the start whatever the sequence (medal
       objectives: the timer, the crew logs);
     * `medal` - `"bonus"`: the medal is earned from the bonus objectives;
@@ -155,6 +157,7 @@ defmodule BezgelorWorld.PublicEvent.Definitions do
           }
         end),
       may_fail: e["may_fail"] || [],
+      no_complete: e["no_complete"] || [],
       scope: if(e["scope"] == "instance", do: :instance, else: :area),
       medal: Map.get(%{"bonus" => :bonus, "points" => :points}, e["medal"], :contribution),
       bonus: e["bonus"] || [],
