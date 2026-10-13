@@ -118,6 +118,18 @@ def zone_matches_instance(zone, names):
     return any(z == n or (len(n) > 6 and (z.startswith(n) or n.startswith(z))) for n in names)
 
 
+# Jabbithole's "Eliteness" and the group size of a Creature2Difficulty row (rank = (id - 1) % 6, group = (id - 1) // 6)
+ELITENESS_GROUP = {'Solo': 'solo', 'Group': 'group', 'Small raid': 'raid20', 'Large raid': 'raid40'}
+GROUPS = ['solo', 'group', 'raid20', 'raid40']
+
+
+def mode_ok(page, creature):
+    """False when the page says a group size that differs from the creature row's (a 20-player row against a 40-player page)."""
+    want = ELITENESS_GROUP.get(page.get('eliteness'))
+    d = creature.get('difficulty_id') or 0
+    return want is None or d < 1 or GROUPS[(d - 1) // 6] == want
+
+
 def match_creatures(npc_pages, ours, sc):
     """creature_id -> (page, how). Only unambiguous matches."""
     by_stem = collections.defaultdict(list)
@@ -166,6 +178,7 @@ def match_creatures(npc_pages, ours, sc):
         if len(picks) > 1 and len({(tuple(p.get('level') or ()), tuple(p.get('health') or ())) for p in picks}) == 1:
             picks = sorted(picks, key=lambda p: p['slug'])[:1]  # several pages of the same creature that agree
             how += ' (pages agree)'
+        picks = [p for p in picks if mode_ok(p, ours.creatures.get(cid, {}))]
         if len(picks) == 1:
             res[cid] = (picks[0], how)
             stats[how] += 1
@@ -191,17 +204,18 @@ def build_creature_files(ours):
         if p.get('reaction'):
             rec['reaction'] = fact(p['reaction'], pg)
         rec['abilities'] = fact([{'spell4_id': a['spell_id'], 'name': a['name']} for a in p['abilities']], pg)
-        rec['quests'] = fact(p['quests'], pg) if p.get('quests') else None
-        if rec['quests'] is None:
-            del rec['quests']
         creatures[str(cid)] = rec
         if p['drops']:
-            drops[str(cid)] = {'name': rec['name'], 'drops': fact(
-                [{'item_id': d['item_id'], 'recorded': d['recorded'], 'of': d['of']} for d in p['drops']], pg),
-                'note': 'recorded = how many of the `of` recorded drops of this page were this item (a share of recorded drops, not a per-kill rate)'}
+            ofs = {d['of'] for d in p['drops']}
+            if len(ofs) == 1:
+                value = {'of': ofs.pop(), 'items': [[d['item_id'], d['recorded']] for d in p['drops']]}
+            else:
+                value = {'of': None, 'items': [[d['item_id'], d['recorded'], d['of']] for d in p['drops']]}
+            value['since'] = p.get('drops_since')
+            drops[str(cid)] = {'name': rec['name'], 'drops': fact(value, pg)}
         if p['sells']:
             vendors[str(cid)] = {'name': rec['name'], 'stock': fact(
-                [{'item_id': s['item_id'], 'price_copper': s['price_copper']} for s in p['sells']], pg)}
+                [[s['item_id'], s['price_copper']] for s in p['sells']], pg)}
     return creatures, drops, vendors, stats, len(npc_pages)
 
 
@@ -245,19 +259,36 @@ HEADER = {
                     'timestamp), `snapshot` (ISO time), `game_version` (what Jabbithole records as the last game '
                     'version the data was seen in: "Drop 4", "Drop 5", "live") and `provenance`. A Jabbithole NPC page '
                     'is per (name, zone) and pools every level variant: a level or health range spans the variants. '
-                    'Drop `recorded`/`of` are shares of the drops players recorded, NOT per-kill rates.'),
+                    'Drop rows are [item id, recorded count] with `of`, the total recorded, once per page (the largest of the nested samples the page offers; `since` names it, usually \"launch\", i.e. all game versions): shares of the drops players recorded, NOT per-kill rates. Vendor rows are [item id, price in copper].'),
 }
 
 
 def write(path, obj):
-    s = json.dumps(obj, indent=1, sort_keys=True, ensure_ascii=False) + '\n'
-    return path, s
+    """JSON with one record per line (the big maps `creatures` and `quests`), everything else indented."""
+    big = [k for k in ('creatures', 'quests') if isinstance(obj.get(k), dict)]
+    if not big:
+        return path, json.dumps(obj, indent=1, sort_keys=True, ensure_ascii=False) + '\n'
+    key = big[0]
+    out = ['{']
+    for k in sorted(k for k in obj if k != key):
+        out.append(' %s: %s,' % (json.dumps(k), json.dumps(obj[k], sort_keys=True, ensure_ascii=False)))
+    out.append(' %s: {' % json.dumps(key))
+    ids = sorted(obj[key], key=int)
+    for i, rid in enumerate(ids):
+        out.append('  %s: %s%s' % (json.dumps(rid), json.dumps(obj[key][rid], sort_keys=True, ensure_ascii=False, separators=(',', ':')),
+                                   ',' if i < len(ids) - 1 else ''))
+    out.append(' }')
+    out.append('}')
+    return path, '\n'.join(out) + '\n'
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--check', action='store_true')
     a = ap.parse_args()
+    if a.check and not os.path.isdir(os.path.join(g.CACHE, 'jabbithole', 'npcs')):
+        print('no page cache at %s: nothing to rebuild the facts from, so nothing to check' % g.CACHE)
+        return 0
     ours = scope.Ours()
     creatures, drops, vendors, stats, npages = build_creature_files(ours)
     quests, qpages = build_quest_file(ours)

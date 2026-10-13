@@ -82,23 +82,41 @@ def parse_npc(t):
         if mm:
             v = mm.group(1).strip()
             out[key] = _range(v) if key in ('level', 'health') else v
-    reac = re.findall(r'<span class="disp\d">(.)</span>', side)
+    # Reaction: one coloured letter per faction (E Exile, D Dominion); the class digit is the site's colour code
+    # (2 on friendly vendors, 0 on hostile bosses; the site does not name the codes)
+    reac = re.findall(r'<span class="disp(\d)">(.)</span>', side)
     if reac:
-        out['reaction'] = ''.join(reac)
+        out['reaction'] = {letter: int(code) for code, letter in reac}
     loc = re.search(r'class="location_small"[^>]*title="(-?\d+),(-?\d+)"', t, re.S)
     if loc:
         out['map_point'] = [int(loc.group(1)), int(loc.group(2))]
     labels = tab_labels(t)
     out['tabs'] = {k: v for k, v in labels.items() if not k.startswith('tab-common')}
-    # drops: item id, name, recorded count / recorded total
-    drops = []
-    for r in _rows(_tab(t, 'tab-vdrop')) + _rows(_tab(t, 'tab-odrop')):
-        im = re.search(r'<a class="q\d" href="/items/([^"]+)">(.*?)</a>', r, re.S)
-        cm = re.search(r'\((\d+)/(\d+)\)', r)
-        if im and cm:
-            drops.append({'item_id': _id_from_href(im.group(1)), 'name': _text(im.group(2)),
-                          'recorded': int(cm.group(1)), 'of': int(cm.group(2))})
+    # drops: item id, name, recorded count / recorded total. The tab holds one table per "Show drops since" option
+    # (Drop 5, Drop 4, launch: nested samples, newest first); we keep the largest sample.
+    drops, since = [], None
+    for tab in ('tab-vdrop', 'tab-odrop'):
+        seg = _tab(t, tab)
+        if not seg:
+            continue
+        opts = [_text(o) for o in re.findall(r'<option>(.*?)</option>', seg, re.S)]
+        tables = re.findall(r'<table.*?</table>', seg, re.S)
+        parsed = []
+        for k, tb in enumerate(tables):
+            rows = []
+            for r in _rows(tb):
+                im = re.search(r'<a class="q\d" href="/items/([^"]+)">(.*?)</a>', r, re.S)
+                cm = re.search(r'\((\d+)/(\d+)\)', r)
+                if im and cm:
+                    rows.append({'item_id': _id_from_href(im.group(1)), 'name': _text(im.group(2)),
+                                 'recorded': int(cm.group(1)), 'of': int(cm.group(2))})
+            if rows:
+                parsed.append((max(x['of'] for x in rows), opts[k] if len(opts) == len(tables) else None, rows))
+        if parsed:
+            best = max(parsed, key=lambda x: x[0])
+            drops, since = best[2], best[1]
     out['drops'] = drops
+    out['drops_since'] = since
     # vendor stock
     sells = []
     for r in _rows(_tab(t, 'tab-sell')):

@@ -38,6 +38,11 @@ def instance_facts():
             if isinstance(o, dict):
                 r = o.get('role') or role
                 ids = _cids(o.get('creature_id')) + _cids(o.get('boss_creature_id')) + _cids(o.get('creature_ids'))
+                # a raid encounter lists its abilities beside `creatures` (the boss rows), not beside a creature_id
+                if o.get('abilities') and isinstance(o.get('creatures'), list):
+                    for c in o['creatures']:
+                        if isinstance(c, dict):
+                            ids += _cids(c.get('creature_id'))
                 for cid in ids:
                     e = entry(cid)
                     if r:

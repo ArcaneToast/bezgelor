@@ -7,12 +7,12 @@
 Today that is one field: the estimated maximum health of a creature in a built raid
 (`est_max_health`, written by tools/research/gen_common.py from the client-table formula and labelled
 guess). Where an archived Jabbithole page gives the creature's health at one level, the creature is in
-the same instance and at the same level, and the figure is within a factor of 1.7 of the formula's, the
+the same instance and at the same level, and the figure is within a factor of 2 of the formula's, the
 archive's health replaces the estimate, with provenance `reference` and the citation in `basis`. The
 formula's value is kept as `computed_max_health` (it is what the server uses today).
 
 Not applied, on purpose: pages that pool several levels or modes, matches by name only, figures more
-than a factor 1.7 from the formula (those are listed in docs/community/ground-truth-reconciliation.md
+than a factor 2 from the formula (those are listed in docs/community/ground-truth-reconciliation.md
 for a person to look at). Idempotent. Run it after `tools/research/overlay.py` regenerates a raid.
 """
 import argparse
@@ -23,7 +23,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gt_common as g  # noqa: E402
 
-RATIO = (1 / 1.7, 1.7)
+RATIO = (0.5, 2.0)
 
 
 def facts():

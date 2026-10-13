@@ -44,6 +44,24 @@ We found no combat-log parsing site for WildStar.
 | Boss ability cadences (Stormtalon, Blade-Wind, Kraggar) | No archived text gives them. They stay guesses |
 | Creature aggro radius and leash | We found no archived statement. They stay guesses |
 
+## What we have harvested
+
+The first harvest turned the archived pages into a fact base the whole project can use: every fact is a number or a list with its
+source (an archived page, with the snapshot time), the game version the source records, and the label *reference*. Nothing is copied
+from the pages themselves. The facts are in `apps/bezgelor_data/priv/data/ground_truth/` and the tools that make and check them are in
+`tools/ground_truth/` (a polite, resumable Wayback harvester, a parser, a reconciler). The pages are kept outside the repository.
+
+[The reconciliation](ground-truth-reconciliation.md) compares our data with those facts, creature by creature, vendor by vendor and
+quest by quest, and says for each whether we agree (*confirmed*), disagree (*contradicted*, both values shown), had nothing
+(*filled*) or whether the sources are silent (*no source*). Three things it already shows:
+
+* Two independent retail sources agree with each other and not with our health formula. The retail spawn captures in the NexusForever
+  world database and the archived Jabbithole pages give the same health for the same creature at the same level, and the figure is
+  higher than what the client tables give us for most open-world creatures below level 50.
+* The archive keeps what each creature could cast. Ability lists (with spell ids) for creatures that have none in our data are now
+  facts we can build on.
+* Our vendor stock does not reproduce retail, and Jabbithole holds the real lists.
+
 ## How you can help
 
 You do not need to code. A source and a number are enough.

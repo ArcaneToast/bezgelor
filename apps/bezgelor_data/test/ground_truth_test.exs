@@ -18,12 +18,17 @@ defmodule BezgelorData.GroundTruthTest do
     end
 
     assert fact["provenance"] == "reference", "#{where}: provenance"
-    assert fact["source"] =~ ~r"^https://web\.archive\.org/web/\d{14}/", "#{where}: source is a Wayback URL"
+
+    assert fact["source"] =~ ~r"^https://web\.archive\.org/web/\d{14}/",
+           "#{where}: source is a Wayback URL"
+
     assert fact["game_version"] != "", "#{where}: game version"
 
     [_, ts] = Regex.run(~r"/web/(\d{14})/", fact["source"])
     <<y::binary-4, mo::binary-2, d::binary-2, h::binary-2, mi::binary-2, s::binary-2>> = ts
-    assert fact["snapshot"] == "#{y}-#{mo}-#{d}T#{h}:#{mi}:#{s}Z", "#{where}: snapshot matches the URL"
+
+    assert fact["snapshot"] == "#{y}-#{mo}-#{d}T#{h}:#{mi}:#{s}Z",
+           "#{where}: snapshot matches the URL"
   end
 
   defp facts_of(record) when is_map(record) do
@@ -31,7 +36,8 @@ defmodule BezgelorData.GroundTruthTest do
   end
 
   test "the files exist and say what they are" do
-    for f <- ~w(jabbithole_creatures jabbithole_drops jabbithole_vendors jabbithole_quests guide_facts) do
+    for f <-
+          ~w(jabbithole_creatures jabbithole_drops jabbithole_vendors jabbithole_quests guide_facts) do
       doc = load(f <> ".json")
       assert doc["schema"] == "bezgelor.ground_truth.v1"
       assert doc["provenance"] == "reference"
@@ -49,20 +55,29 @@ defmodule BezgelorData.GroundTruthTest do
   end
 
   test "drops and vendor stock are cited and name real items" do
-    for {file, field} <- [{"jabbithole_drops.json", "drops"}, {"jabbithole_vendors.json", "stock"}],
+    for {file, field} <- [
+          {"jabbithole_drops.json", "drops"},
+          {"jabbithole_vendors.json", "stock"}
+        ],
         {id, rec} <- load(file)["creatures"] do
       assert {:ok, _} = Store.get(:creatures, String.to_integer(id))
       assert_fact(rec[field], "#{file} #{id}")
+      rows = if field == "drops", do: rec[field]["value"]["items"], else: rec[field]["value"]
 
-      for row <- rec[field]["value"] do
-        assert is_integer(row["item_id"]), "#{file} #{id}: item id"
+      for [item_id | _] <- rows do
+        assert is_integer(item_id), "#{file} #{id}: item id"
       end
     end
   end
 
   test "drop rows are shares of recorded drops" do
-    for {id, rec} <- load("jabbithole_drops.json")["creatures"], row <- rec["drops"]["value"] do
-      assert row["recorded"] >= 1 and row["recorded"] <= row["of"], "creature #{id}: #{inspect(row)}"
+    for {id, rec} <- load("jabbithole_drops.json")["creatures"] do
+      total = rec["drops"]["value"]["of"]
+
+      for [_item, recorded | rest] <- rec["drops"]["value"]["items"] do
+        total = List.first(rest) || total
+        assert recorded >= 1 and recorded <= total, "creature #{id}: #{recorded}/#{total}"
+      end
     end
   end
 

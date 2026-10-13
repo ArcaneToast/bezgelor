@@ -70,6 +70,9 @@ GUIDE = [
     ('kel-voreth-veteran', 'ruins-of-kel-voreth', 'Enslaved Augmentor', 'interrupt_armor', 2, 'count', r'Enslaved Augmentor have 2 interrupt armor', ''),
     # --- patch note facts about one creature ----------------------------------------------------------
     ('patch-2015-09-29-reloaded', 'sanctuary-of-the-swordmaiden', 'Rayna Darkspeaker', 'aggro_radius_m', 20, 'metres', r'Rayna Darkspeaker.{0,400}Reduced aggro radius to 20m', 'a developer-stated aggro radius for a dungeon boss ("Reduced aggro radius to 20m"); the value before is not given'),
+    ('patch-2015-09-29-reloaded', 'ruins-of-kel-voreth', 'The Ruins of Kel Voreth', 'dungeon_level', 25, 'level', r'Voreth Darkwitch casts Impending Doom.{0,200}Is now a level 25 dungeon', 'Reloaded re-levelled the dungeon (it was level 20 before, the level archived Jabbithole pages show)'),
+    ('patch-2015-09-29-reloaded', 'sanctuary-of-the-swordmaiden', 'Sanctuary of the Swordmaiden', 'dungeon_level', 40, 'level', r'Moldwood Crawlers and Moldwood Skurge Slashers.{0,800}\(Normal\) Is now a level 40 dungeon', 'Reloaded, normal mode'),
+    ('patch-2015-09-29-reloaded', None, 'Metal Maw', 'world_boss_level', 50, 'level', r'Metal Maw is now a level 50 encounter', 'Reloaded brought the world bosses to level 50'),
     # --- world bosses ----------------------------------------------------------------------------------
     ('world-boss-attunement', None, 'Metal Maw Prime', 'health', 4100000, 'hp', r'He has around 4\.1 million health', '"around"; Whitevale, Augment Facility X420'),
     ('world-boss-attunement', None, 'Doomthorn', 'health', 2900000, 'hp', r'He has around 2\.9 million HP', '"around"; Galeras'),

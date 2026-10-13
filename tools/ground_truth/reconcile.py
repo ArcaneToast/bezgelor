@@ -39,6 +39,16 @@ def facts(name):
     return json.load(open(p, encoding='utf8')) if os.path.exists(p) else {}
 
 
+def drop_rows(rec):
+    """[{'item_id', 'recorded', 'of'}] from a drops fact ({'of', 'items': [[id, n] | [id, n, of]]})."""
+    v = rec['drops']['value']
+    return [{'item_id': r[0], 'recorded': r[1], 'of': r[2] if len(r) > 2 else v['of']} for r in v['items']]
+
+
+def stock_rows(rec):
+    return [{'item_id': r[0], 'price_copper': r[1]} for r in rec['stock']['value']]
+
+
 def norm(s):
     return ''.join(ch for ch in (s or '').lower() if ch.isalnum())
 
@@ -52,6 +62,10 @@ class Ctx:
         self.fd = facts('jabbithole_drops.json').get('creatures', {})
         self.fv = facts('jabbithole_vendors.json').get('creatures', {})
         self.fq = facts('jabbithole_quests.json').get('quests', {})
+        self.guide = facts('guide_facts.json').get('facts', [])
+        self.q2diff = {r['ID']: r for r in g.jload('Quest2Difficulty.json')['quest2difficulty']}
+        self.xppl = {r['ID']: r for r in g.jload('XpPerLevel.json')['xpperlevel']}
+        self.cash_exp = next(r['datafloat0'] for r in g.jload('GameFormula.json')['gameformula'] if r['ID'] == 530)
         sp = {s['id']: s for s in g.jload('spells.json')['spells']}
         base = {b['ID']: b for b in g.jload('Spell4Base.json')['spell4base']}
         self.spell_name = lambda i: (lambda s: self.ours.text(base[s['base_spell_id']]['localizedTextIdName'])
@@ -86,10 +100,23 @@ def classify_level(ours_levels, jh, rule):
 
 
 def health_check(ctx, cid, jh_level, jh_health):
-    """Compare the formula (CreatureLevel x archetype x difficulty x tier) with the source at the source's levels."""
-    pairs = [(jh_level[0], jh_health[0])]
-    if jh_level[1] != jh_level[0] or jh_health[1] != jh_health[0]:
-        pairs.append((jh_level[1], jh_health[1]))
+    """Compare the formula (CreatureLevel x archetype x difficulty x tier) with the source at the source's levels.
+
+    A page at one level whose health is a range pools several rows of that name (modes, tiers): the formula is
+    confirmed when it falls inside the range (within the tolerance). A page with a level range is compared at both ends."""
+    if jh_level[0] == jh_level[1]:
+        lvl = jh_level[0]
+        mine = ctx.ours.max_health(cid, lvl)
+        if mine is None:
+            return 'no source', []
+        lo, hi = jh_health
+        near = lo if mine <= lo else hi if mine >= hi else mine
+        d = {'level': lvl, 'ours': mine, 'retail': near, 'ratio': round(mine / near, 4) if near else None}
+        if lo != hi:
+            d['retail_range'] = [lo, hi]
+        ok = bool(near) and lo * (1 - HEALTH_TOL) <= mine <= hi * (1 + HEALTH_TOL)
+        return ('confirmed' if ok else 'contradicted'), [d]
+    pairs = [(jh_level[0], jh_health[0]), (jh_level[1], jh_health[1])]
     res, ok = [], True
     for lvl, hp in pairs:
         mine = ctx.ours.max_health(cid, lvl)
@@ -122,6 +149,12 @@ def reconcile_creatures(ctx):
             jl = rec['level']['value']
             row['retail_level'] = jl
             row['level'] = classify_level(levels, jl, rule)
+            if row['level'] == 'contradicted':
+                for gf in ctx.guide:
+                    if gf.get('kind') == 'dungeon_level' and gf['instance'] in why['instances'] and gf['value'] in levels:
+                        row['level'] = 'confirmed'
+                        row['level_note'] = ('the archived page (%s) predates the %s patch, which made %s a level %s dungeon'
+                                             % (rec['level']['game_version'].replace('Jabbithole last seen in: ', ''), gf['game_version'], gf['subject'], gf['value']))
         else:
             row['level'] = 'no source'
         if 'health' in rec and 'level' in rec:
@@ -208,7 +241,7 @@ def reconcile_guides(ctx):
             ours = ia.get('veteran', ia.get('normal'))
             if ours is not None:
                 # some entries are prose ("4 on Volcanic Strike"): any number in it counts
-                nums = [ours] if isinstance(ours, int) else [int(x) for x in re.findall(r'\d+', str(ours))]
+                nums = [ours] if isinstance(ours, int) else [int(x) for x in re.findall(r'(?<![A-Za-z0-9])\d+', str(ours))]
                 status = 'confirmed' if f['value'] in nums else 'contradicted'
         elif kind in ('phase_boundary_pct', 'phase_boundaries_pct', 'ability_at_pct') and e:
             want = f['value'] if isinstance(f['value'], list) else [f['value']]
@@ -228,6 +261,11 @@ def reconcile_guides(ctx):
             ours = have
             if have:
                 status = 'confirmed' if all(w in have for w in want) else 'contradicted'
+        elif kind == 'dungeon_level':
+            data = json.load(open(os.path.join(g.DATA, 'instances', f['instance'] + '.json')))
+            ours = (data.get('level') or {}).get('normal_creature_level')
+            if ours is not None:
+                status = 'confirmed' if ours == f['value'] else 'contradicted'
         elif kind.startswith('cast_ms:') and e:
             ab = kind.split(':', 1)[1]
             casts = sorted({a['cast_ms'] for a in e.get('abilities', []) if a.get('name') == ab and a.get('cast_ms')})
@@ -238,6 +276,63 @@ def reconcile_guides(ctx):
         row['status'] = status
         rows.append(row)
     return rows
+
+
+def implied_curve(ctx):
+    """The base-health curve the captures imply: captured health / (archetype x difficulty x tier multiplier), the
+    median per level, beside CreatureLevel's BaseHealth. Levels with at least 20 captured creatures."""
+    cl = ctx.ours.table('CreatureLevel.json', 'creaturelevel')
+    per = collections.defaultdict(list)
+    for cid in ctx.sc:
+        c = ctx.ours.creatures.get(cid)
+        pairs = ctx.ours.spawns().get(cid, {}).get('pairs')
+        if not c or not pairs:
+            continue
+        m = 1.0
+        for fname, key, idf in (('Creature2ArcheType.json', 'creature2archetype', 'archetype_id'),
+                                ('Creature2Difficulty.json', 'creature2difficulty', 'difficulty_id'),
+                                ('Creature2Tier.json', 'creature2tier', 'tier_id')):
+            row = ctx.ours.table(fname, key).get(c.get(idf))
+            if row:
+                m *= row['multipliers'][7]
+        if m <= 0:
+            continue
+        (lvl, hp), _ = sorted(pairs.items(), key=lambda kv: (-kv[1], kv[0]))[0]
+        per[lvl].append(hp / m)
+    rows = []
+    for lvl in sorted(per):
+        if len(per[lvl]) >= 20 and lvl in cl:
+            med = statistics.median(per[lvl])
+            base = cl[lvl]['values'][7]
+            rows.append({'level': lvl, 'creatures': len(per[lvl]), 'implied_base_health': round(med),
+                         'client_base_health': round(base), 'ratio': round(med / base, 3)})
+    return rows
+
+
+def fact_checks(ctx):
+    """Do the facts' keys exist in the client tables? (a check on the harvest and the id conventions, not on our data)"""
+    sp = {x['id']: x for x in g.jload('spells.json')['spells']}
+    base = {b['ID']: b for b in g.jload('Spell4Base.json')['spell4base']}
+    ab = ab_exist = ab_name = 0
+    for rec in ctx.fc.values():
+        for a in rec.get('abilities', {}).get('value', []):
+            ab += 1
+            x = sp.get(a['spell4_id'])
+            if x:
+                ab_exist += 1
+                b = base.get(x['base_spell_id'])
+                if b and (ctx.ours.text(b['localizedTextIdName']) or '').strip() == a['name'].strip():
+                    ab_name += 1
+    items = set()
+    for rec in ctx.fd.values():
+        items |= {r['item_id'] for r in drop_rows(rec)}
+    for rec in ctx.fv.values():
+        items |= {r['item_id'] for r in stock_rows(rec)}
+    for rec in ctx.fq.values():
+        items |= {i['item_id'] for i in rec['rewards']['value']['items']}
+    return {'ability rows': ab, 'ability spell ids that exist in Spell4': ab_exist, 'ability names equal to the Spell4Base name': ab_name,
+            'distinct item ids in drops, stock and rewards': len(items),
+            'of those, ids that exist in Item2': sum(1 for i in items if i in ctx.ours.items)}
 
 
 def reconcile_vendors(ctx):
@@ -252,7 +347,7 @@ def reconcile_vendors(ctx):
             row['status'] = 'no source'
             rows.append(row)
             continue
-        stock = rec['stock']['value']
+        stock = stock_rows(rec)
         theirs = {s['item_id'] for s in stock}
         mine = {i['item_id'] for i in v['items']}
         row.update(status='confirmed' if theirs <= mine else 'contradicted', retail_count=len(theirs),
@@ -301,7 +396,7 @@ def reconcile_drops(ctx):
             row['status'] = 'no source'
             rows.append(row)
             continue
-        drops = rec['drops']['value']
+        drops = drop_rows(rec)
         pool, fam = our_pool(ctx, cid)
         ids = [d['item_id'] for d in drops]
         total = sum(d['recorded'] for d in drops) or 1
@@ -318,6 +413,77 @@ def reconcile_drops(ctx):
         else:
             row['status'] = 'confirmed' if not other else 'contradicted'
         rows.append(row)
+    return rows
+
+
+RANKS = ['fodder', 'minion', 'grunt', 'challenger', 'superior', 'prime']
+GROUPS = ['solo', 'group', 'raid20', 'raid40']
+
+
+def loot_tier(difficulty_id):
+    """BezgelorWorld.Loot.Profile.tier/2: Creature2Difficulty id -> rank tier."""
+    if not difficulty_id:
+        return None
+    rank, group = RANKS[(difficulty_id - 1) % 6], GROUPS[(difficulty_id - 1) // 6]
+    if group == 'solo':
+        return {'fodder': 'minor', 'minion': 'minor', 'grunt': 'standard', 'challenger': 'standard',
+                'superior': 'elite', 'prime': 'prime'}[rank]
+    if group == 'group':
+        return 'group_boss' if rank == 'prime' else 'group_elite' if rank == 'superior' else 'group_trash'
+    return 'raid_boss' if rank == 'prime' else 'raid_trash'
+
+
+def our_tier_rates():
+    """tier -> expected items per kill by class, read from the source of BezgelorWorld.Loot.Config (designed values)."""
+    src = open(os.path.join(g.ROOT, 'apps', 'bezgelor_world', 'lib', 'bezgelor_world', 'loot', 'config.ex'), encoding='utf8').read()
+    out = {}
+    for m in re.finditer(r'^    (\w+): %\{\n(.*?)\n    \}', src, re.S | re.M):
+        name, body = m.group(1), m.group(2)
+
+        def num(key, default=0.0):
+            mm = re.search(r'\b' + key + r': ([0-9.]+)', body)
+            return float(mm.group(1)) if mm else default
+
+        gear = sum(float(x) for x in re.findall(r'\{\d, ([0-9.]+)\}', re.search(r'gear: \[(.*?)\]', body).group(1))) if re.search(r'gear: \[(.*?)\]', body) else 0.0
+        rolls = max(num('gear_rolls', 1.0), 1.0) if gear else 0.0
+        out[name] = {'junk': num('junk') * (1 + num('junk_max', 1.0)) / 2, 'material': num('material') * (1 + num('material_max', 1.0)) / 2,
+                     'sign': num('sign'), 'gear': gear * rolls + num('gear_guaranteed')}
+    return {k: v for k, v in out.items() if 'junk' in v and k in ('minor', 'standard', 'elite', 'prime', 'group_trash', 'group_elite', 'group_boss', 'raid_trash', 'raid_boss')}
+
+
+def drop_composition(ctx):
+    """Retail share of recorded drops by item class, per loot tier, beside the share our tier rates imply."""
+    our_pool(ctx, next(iter(ctx.sc)))  # loads the loot tables
+    L = ctx._loot
+    junk = {i['id'] for f in L['families']['families'].values() for i in f['junk']}
+    junk |= {i['id'] for v in L['families']['generic_junk'].values() for i in v}
+    mats = {i['id'] for v in L['materials']['tiers'].values() for i in v}
+    mats |= {i['id'] for v in L['materials']['family_meat'].values() for i in v}
+    signs = {i['id'] for i in L['materials']['signs']}
+    acc = collections.defaultdict(lambda: collections.Counter())
+    n = collections.Counter()
+    for cid, rec in ctx.fd.items():
+        c = ctx.ours.creatures.get(int(cid), {})
+        tier = loot_tier(c.get('difficulty_id'))
+        if not tier:
+            continue
+        n[tier] += 1
+        for d in drop_rows(rec):
+            i = d['item_id']
+            cls = ('junk' if i in junk else 'material' if i in mats else 'sign' if i in signs
+                   else 'gear' if i in ctx._gear_ids else 'other')
+            acc[tier][cls] += d['recorded']
+    rates = our_tier_rates()
+    rows = []
+    for tier in ('minor', 'standard', 'elite', 'prime', 'group_trash', 'group_elite', 'group_boss', 'raid_trash', 'raid_boss'):
+        tot = sum(acc[tier].values())
+        if not tot:
+            continue
+        r = rates.get(tier, {})
+        rt = sum(r.values()) or 1.0
+        rows.append({'tier': tier, 'creatures': n[tier], 'recorded_drops': tot,
+                     'retail': {k: round(acc[tier][k] / tot, 3) for k in ('junk', 'material', 'sign', 'gear', 'other')},
+                     'ours': {k: round(r.get(k, 0.0) / rt, 3) for k in ('junk', 'material', 'sign', 'gear')}})
     return rows
 
 
@@ -342,7 +508,7 @@ def reconcile_quests(ctx):
         rec = ctx.fq.get(str(qid))
         row = {'quest_id': qid, 'title': ctx.ours.text(q['localizedTextIdTitle']), 'zone': zn}
         if not rec:
-            row.update(level='no source', min_level='no source', giver='no source', rewards='no source')
+            row.update(level='no source', min_level='no source', giver='no source', rewards='no source', xp='no source', credits='no source')
             rows.append(row)
             continue
         row['source'] = rec['rewards']['source']
@@ -356,6 +522,24 @@ def reconcile_quests(ctx):
             row['ours_min_level'], row['retail_min_level'] = q['preq_level'], rec['min_level']['value']
         else:
             row['min_level'] = 'no source'
+        # experience and credits: the formulas of BezgelorWorld.Quest.Info (NexusForever GetRewardExperience / GetRewardMoney)
+        diff = ctx.q2diff.get(q.get('quest2DifficultyId'))
+        xppl = ctx.xppl.get(q['conLevel'])
+        if q['reward_xpOverride']:
+            ours_xp = q['reward_xpOverride']
+        else:
+            ours_xp = int(diff['xpMultiplier'] * xppl['baseQuestXpPerLevel']) if diff and xppl else None
+        if q['reward_cashOverride']:
+            ours_cash = q['reward_cashOverride']
+        else:
+            ours_cash = int((q['conLevel'] ** ctx.cash_exp) * diff['cashRewardMultiplier']) if diff else None
+        for key, ours_v, retail_v in (('xp', ours_xp, rec['xp']['value'] if 'xp' in rec else None),
+                                      ('credits', ours_cash, rec['rewards']['value']['cash_copper'])):
+            if retail_v is None or ours_v is None:
+                row[key] = 'no source'
+            else:
+                row[key] = 'confirmed' if abs(ours_v - retail_v) <= max(1, 0.01 * retail_v) else 'contradicted'
+                row['ours_' + key], row['retail_' + key] = ours_v, retail_v
         # giver: names of the retail givers (slug stems) vs names of our creatures that give the quest
         retail_g = {s.rsplit('-', 1)[0] for s in rec['started_by']['value']}
         ours_g = {g.slugify(ctx.ours.creature_name(c) or '') for c in givers.get(qid, [])}
@@ -374,8 +558,14 @@ def reconcile_quests(ctx):
             row['rewards'] = 'no source'
         elif not o_items:
             row['rewards'] = 'filled'
+        elif not r_items:
+            row['rewards'] = 'no source'
         else:
-            row['rewards'] = 'confirmed' if r_items == o_items else 'contradicted'
+            # the archive is older than our client build: items we add on top (Reloaded rewards) do not contradict it,
+            # an archived reward we lack does
+            row['rewards'] = 'confirmed' if r_items <= o_items else 'contradicted'
+            if r_items < o_items:
+                row['rewards_note'] = '%d reward items on top of the archived list' % len(o_items - r_items)
             row['retail_reward_items'], row['our_reward_items'] = sorted(r_items), sorted(o_items)
         rows.append(row)
     return rows
@@ -392,7 +582,7 @@ def tally(rows, key):
 
 def table(header, rows):
     out = ['| ' + ' | '.join(header) + ' |', '|' + '|'.join('---' if i == 0 else '---:' for i in range(len(header))) + '|']
-    out += ['| ' + ' | '.join(str(x) for x in r) + ' |' for r in rows]
+    out += ['| ' + ' | '.join(str(x).replace('|', '/') for x in r) + ' |' for r in rows]
     return '\n'.join(out)
 
 
@@ -403,6 +593,9 @@ def build(ctx):
     qst = reconcile_quests(ctx)
     cap = reconcile_capture_health(ctx)
     gui = reconcile_guides(ctx)
+    comp = drop_composition(ctx)
+    curve = implied_curve(ctx)
+    checks = fact_checks(ctx)
     inst_rows = [r for r in cre if r['instances']]
     summary = {
         'creature level': tally(cre, 'level'), 'creature health': tally(cre, 'health'),
@@ -414,13 +607,14 @@ def build(ctx):
         'vendor stock': tally([{'s': r['status']} for r in ven], 's'),
         'drop pools': tally([{'s': r['status']} for r in drp], 's'),
         'quest level': tally(qst, 'level'), 'quest minimum level': tally(qst, 'min_level'),
-        'quest giver': tally(qst, 'giver'), 'quest rewards': tally(qst, 'rewards'),
+        'quest giver': tally(qst, 'giver'), 'quest reward items': tally(qst, 'rewards'),
+        'quest experience': tally(qst, 'xp'), 'quest credits': tally(qst, 'credits'),
     }
     covered_items = set()
     for rec in ctx.fv.values():
-        covered_items |= {s['item_id'] for s in rec['stock']['value']}
+        covered_items |= {s['item_id'] for s in stock_rows(rec)}
     for rec in ctx.fd.values():
-        covered_items |= {d['item_id'] for d in rec['drops']['value']}
+        covered_items |= {d['item_id'] for d in drop_rows(rec)}
     for rec in ctx.fq.values():
         covered_items |= {i['item_id'] for i in rec['rewards']['value']['items']}
     touched = set()
@@ -486,8 +680,13 @@ def build(ctx):
     capture_stats['two_sources_agree'] = agree
     capture_stats['two_sources_disagree'] = disagree
     coverage['creatures with a retail capture (Health and Level)'] = sum(1 for r in cap if r['status'] != 'no source')
+    # the rows with nothing to say are counted (summary, coverage) but not listed
+    cre = [r for r in cre if not (r['level'] == 'no source' and r['health'] == 'no source' and r['abilities'] == 'no source')]
+    cap = [r for r in cap if r['status'] != 'no source']
+    drp = [r for r in drp if r['status'] != 'no source']
+    qst = [r for r in qst if any(r.get(k) not in (None, 'no source') for k in ('level', 'min_level', 'giver', 'rewards', 'xp', 'credits'))]
     return {'summary': summary, 'coverage': coverage, 'health_stats': health_stats, 'capture_stats': capture_stats,
-            'tolerance': HEALTH_TOL, 'creatures': cre, 'capture_health': cap, 'guides': gui, 'vendors': ven, 'drops': drp, 'quests': qst}
+            'tolerance': HEALTH_TOL, 'creatures': cre, 'capture_health': cap, 'implied_base_health': curve, 'fact_checks': checks, 'drop_composition': comp, 'guides': gui, 'vendors': ven, 'drops': drp, 'quests': qst}
 
 
 def md(data):
@@ -503,6 +702,7 @@ def md(data):
          'every creature of a built instance, the vendors among them, and the quests of those zones. '
          '"Items our data touches" are the items in the stock of those vendors, the junk, material and meat pools of those creatures, and the reward items of those quests. '
          'Pages not yet fetched count as **no source**; the harvest is resumable (`tools/ground_truth/harvest.py`).', '',
+         'The ids in the facts are the client\'s: %s.' % '; '.join('%s: %s' % (k, '{:,}'.format(v)) for k, v in data['fact_checks'].items()), '',
          '## Summary by area', '',
          table(['Area', 'confirmed', 'contradicted', 'filled', 'no source'],
                [(k, v['confirmed'], v['contradicted'], v['filled'], v['no source']) for k, v in s.items()]), '']
@@ -512,6 +712,7 @@ def md(data):
           '* **Health**: the server computes max health from the client tables (CreatureLevel x archetype x difficulty x tier). We evaluate that formula at the source\'s own levels and compare with the source\'s health (tolerance %.1f%%). '
           'For a page with a level range the two ends are compared.' % (data['tolerance'] * 100),
           '* **Abilities**: compared by name with the ability lists of our encounter data (only built instances have one). For every other creature the source fills a list we do not have.',
+          '* **Versions**: a Jabbithole page records the last game version it was seen in (open beta, launch, Drop 3, 4 or 5, "live"); for the pages used here the newest is Drop 5, which is before WildStar: Reloaded (Drop 6, 2015-09-29), which re-levelled dungeons and changed some creature health (for example Kel Voreth, now level 25, normal-mode trash health lowered by 10-15%). Our client is the final build. A disagreement can therefore be a version difference rather than an error; where a dated patch note settles it the row says so.',
           '* **Drops**: the source\'s percentages are shares of recorded drops, never per-kill rates. We compare membership only: is each retail item one our pool for that creature can produce (family junk, body materials, family meat; gear is a level-based pool)?',
           '']
     if h['comparisons']:
@@ -532,9 +733,19 @@ def md(data):
               table(['Level band', 'creatures', 'median ours/retail', 'within %.1f%%' % (data['tolerance'] * 100)],
                     [(k, v['n'], v['median_ratio'], v['within_tolerance']) for k, v in cs['by_level_band'].items()]), '',
               'The server gives a creature `CreatureProperties.max_health(creature, level)` (the client-table formula) and does not use the captured Health. '
-              'In every level band the median ratio is below 1: the formula gives less health than the retail servers sent. '
+              + ('In every level band the median ratio is below 1: the formula gives less health than the retail servers sent. '
+                 if all(v['median_ratio'] < 1 for v in cs['by_level_band'].values()) else 'The median ratio is below 1 in most level bands. ') +
               'Why is not settled by data alone: the client tables of the final build may differ from the build the captures were taken on, or the retail server added a scaling the tables do not hold. '
-              'See the issue linked from the reconciliation summary.', '']
+              'Tracked in [#229](https://github.com/jrimmer/bezgelor/issues/229).', '']
+
+    if data['implied_base_health']:
+        L += ['Dividing each captured health by the creature\'s archetype, difficulty and tier multipliers gives the base health the retail servers used at that level. '
+              'Its median per level (levels with 20 or more captured creatures), beside `CreatureLevel` BaseHealth:', '',
+              table(['Level', 'creatures', 'implied base health', 'client BaseHealth', 'implied / client'],
+                    [(r['level'], r['creatures'], '{:,}'.format(r['implied_base_health']), '{:,}'.format(r['client_base_health']), r['ratio'])
+                     for r in data['implied_base_health']]), '',
+              'The ratio is not one number (from %.2f to %.2f over these levels, highest at the lowest levels), so a single scale factor would not reproduce the captures. '
+              'The captured figures are a table of their own.' % (min(r['ratio'] for r in data['implied_base_health']), max(r['ratio'] for r in data['implied_base_health'])), '']
 
     def listing(title, rows, key, fields, limit=25, only=None):
         sel = [r for r in rows if r.get(key) == 'contradicted' and (only is None or only(r))]
@@ -545,7 +756,8 @@ def md(data):
                 out += ['... %d more in the JSON.' % (len(sel) - limit), '']
         return out
 
-    L += ['## Built-instance bosses and creatures', '']
+    L += ['## Built-instance bosses and creatures', '',
+          'Tracked in [#230](https://github.com/jrimmer/bezgelor/issues/230) (health) and [#231](https://github.com/jrimmer/bezgelor/issues/231) (encounter numbers and ability lists).', '']
     inst_rows = [r for r in data['creatures'] if r['instances']]
     L += listing('Health contradicted', inst_rows, 'health',
                  (['Creature', 'Instance', 'Level (retail)', 'Ours at that level', 'Retail health'],
@@ -602,10 +814,22 @@ def md(data):
             len(dr), '{:,}'.format(tot),
             100 * statistics.mean(r['share_in_pool'] for r in dr), 100 * statistics.mean(r['share_in_gear'] for r in dr),
             100 * statistics.mean(r['share_outside'] for r in dr)), '']
+    if data['drop_composition']:
+        L += ['### Relative weights: what the recorded drops were made of', '',
+              'Per loot tier (Creature2Difficulty rank and group size, as `BezgelorWorld.Loot.Profile` maps them), the share of recorded drops that were junk, survivalist material or meat, runecrafting signs, gear, or something else '
+              '(quest, path and tradeskill items, consumables, schematics). "Ours" is the share the tier\'s configured rates imply (expected items per kill by class, normalised; the rates are designed values). '
+              'Both columns are shares of items, so they say nothing about how many items a kill yields.', '',
+              table(['Tier', 'creatures', 'recorded drops', 'junk (retail / ours)', 'material', 'sign', 'gear', 'other (retail)'],
+                    [(r['tier'], r['creatures'], r['recorded_drops'],
+                      '%.0f%% / %.0f%%' % (100 * r['retail']['junk'], 100 * r['ours']['junk']),
+                      '%.0f%% / %.0f%%' % (100 * r['retail']['material'], 100 * r['ours']['material']),
+                      '%.0f%% / %.0f%%' % (100 * r['retail']['sign'], 100 * r['ours']['sign']),
+                      '%.0f%% / %.0f%%' % (100 * r['retail']['gear'], 100 * r['ours']['gear']),
+                      '%.0f%%' % (100 * r['retail']['other'])) for r in data['drop_composition']]), '']
     L += ['## Quests', '']
     q = [r for r in data['quests'] if r['level'] != 'no source']
     L += ['%d quests have a retail page.' % len(q), '']
-    for fld, title in (('level', 'Level'), ('min_level', 'Minimum level'), ('giver', 'Giver'), ('rewards', 'Reward items')):
+    for fld, title in (('level', 'Level'), ('min_level', 'Minimum level'), ('giver', 'Giver'), ('rewards', 'Reward items'), ('xp', 'Experience'), ('credits', 'Credits')):
         sel = [r for r in q if r.get(fld) == 'contradicted']
         L += ['### %s contradicted: %d' % (title, len(sel)), '']
         if sel:
@@ -618,10 +842,20 @@ def md(data):
             elif fld == 'giver':
                 rows = [(r['title'], r['quest_id'], ', '.join(r['our_givers']), ', '.join(r['retail_givers'])) for r in sel[:15]]
                 L += [table(['Quest', 'Quest2', 'Ours', 'Retail'], rows), '']
+            elif fld in ('xp', 'credits'):
+                rows = [(r['title'], r['quest_id'], r['ours_' + fld], r['retail_' + fld]) for r in sel[:15]]
+                L += [table(['Quest', 'Quest2', 'Ours (formula)', 'Retail'], rows), '']
             else:
                 rows = [(r['title'], r['quest_id'], len(r['our_reward_items']), len(r['retail_reward_items']),
                          len(set(r['our_reward_items']) & set(r['retail_reward_items']))) for r in sel[:15]]
                 L += [table(['Quest', 'Quest2', 'Our reward items', 'Retail', 'In both'], rows), '']
+    L += ['## Proposed follow-ups (not done in this pass)', '',
+          '1. **Health** ([#229](https://github.com/jrimmer/bezgelor/issues/229), [#230](https://github.com/jrimmer/bezgelor/issues/230)): decide which retail era the server emulates, then either take max health from the captured spawn Health where there is one, or correct the formula with the implied base-health table above. Today the formula is the client-table one.',
+          '2. **Vendor stock**: replace the generated stock of every vendor that has a retail list with that list (item ids and prices are in `jabbithole_vendors.json`), and fetch the rest of the vendors ([#213](https://github.com/jrimmer/bezgelor/issues/213)). Nothing was rewritten here.',
+          '3. **Abilities**: give open-world creatures the ability lists of `jabbithole_creatures.json` (Spell4 ids, checked against our Spell4 table in the coverage section; [#232](https://github.com/jrimmer/bezgelor/issues/232)).',
+          '4. **Loot pools**: add the retail items (quest, path, tradeskill and dungeon gear) to the pools of the creatures that drop them, keeping our rates, which stay designed values. The shares in `jabbithole_drops.json` give the relative frequency of items within one creature only ([#233](https://github.com/jrimmer/bezgelor/issues/233)).',
+          '5. **Quests**: the level, minimum level, giver, experience and credit checks above are a regression test for the quest formulas; extend the harvest to the remaining quests and the reward items that differ.',
+          '6. **Re-run**: `harvest.py fetch` is resumable; after more pages arrive, `build_facts.py`, `apply_facts.py` and `reconcile.py` refresh everything.', '']
     return '\n'.join(L).rstrip() + '\n'
 
 

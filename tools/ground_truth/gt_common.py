@@ -32,7 +32,8 @@ def clean_text(s):
     """Strip the client's {p:...} / {s:...} markup from a localized string."""
     if s is None:
         return None
-    s = re.sub(r'\{[a-z]:([^}]*)\}', r'\1', s)
+    # {p:Plural form} and similar are grammar hints for other forms of the word, not part of the name
+    s = re.sub(r'\{[a-z]:[^}]*\}', '', s)
     return s.strip()
 
 
