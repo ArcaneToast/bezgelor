@@ -200,4 +200,16 @@ defmodule BezgelorWorld.Script.DreamsporeTest do
     assert eventually(fn -> Instance.get_creature(zone, guid) == nil end, 3_000)
     assert eventually(fn -> creatures_of(zone, @pod, boss.position, 300.0) == [] end, 3_000)
   end
+
+  test "the packets of his casts, spawns and hazards are accepted by the client's parser (the oracle, when it is available)" do
+    {zone, boss, guid, _players} = fight([{0.0, -8.0}, {-6.0, -10.0}])
+
+    for spell <- [80_065, 63_554, 64_815, 63_652], do: fire(zone, guid, {:ability, index_of(boss, spell)})
+    Process.sleep(14000)
+
+    packets = collect_packets(300)
+    starts = for {:server_spell_start, _} <- packets, do: :start
+    assert length(starts) >= 4
+    assert Enum.any?(packets, &match?({:server_spell_go, _}, &1))
+  end
 end

@@ -82,6 +82,43 @@ Spell4 rows whose internal description names this boss. Telegraph params follow 
 - Spawn the boss at the boss location above and the Data Cache at its location. Open tagging and reward bags for all participants (https://wildstar.fandom.com/wiki/Patch_10/21/2015).
 - Ability cadences aren't published. Start with the cast times above and **guess** cooldowns of 15-30s for single-target abilities and 45-60s for raid-wide ones.
 
+## Level 2 (2026-10-13)
+
+`BezgelorWorld.Scripts.MetalMaw` (an encounter module, `script.module` in `world-bosses.json`) on the
+generic encounter runner, the `WorldBoss` map script for the lifecycle, and `Scripts.BossKit` for the
+timed ground zones the modules share. Full account, sources and the client test checklist:
+`docs/research/2026-10-13-world-bosses-level-2.md`. Era: the target is the final live game (the
+Reloaded build of 2015-09-29 and later); older facts are marked with their era.
+
+**Level 1.** He spawns at his anchor (WorldLocation2 18104) when the public event 150 starts: on a GM or portal summon, when
+the natural timer (24 to 48 hours after the last kill, the official "a day or two", reference) runs out, or
+(not built, #181) when 75 Progenitor Access Particles go into the Data Cache. The event's countdown objective
+(326, 120 s; the two minutes were normalised on 12/09/2015, reference) runs while "Metal Maw is coming!"; he is
+level 50 with the creature formula's 16,781,287 health; the kill advances objective 327 and ends the event in
+success, with the tracker, the history rows and the reward bags for everybody who took part (open tagging since
+10/21/2015). Loot is the generic Raid Prime table (the client has no boss loot tables). Real abilities and no
+phases or enrage: none is documented for him.
+
+Retail references: the Reloaded notes (reference) say what he does in the final game; the older Jabbithole
+pages (last seen Drop 5, level 10, 1,270,800 health, abilities Caustic Belch, Thrust Blitz, Afterburner, Plasma
+Beam, Reckless Bombardment, Release Drones, Burning, Chomp) are the pre-Reloaded kit (reference, older era).
+The Reloaded kit removed Afterburner and the breath attacks, so neither is cast.
+
+| Mechanic | Spell4 | How | Label |
+|---|---|---|---|
+| Thrust Blitz and Shockwave | 40797, proxy 80142 | circle 12 m with knockback (cast 3.5 s), then the ring 10 to 40 m; the pipeline's | derived; the jump that avoids the ring is not built (#274) |
+| Foot Stomp, both hands | 80143 then 80144 | the left hand follows the right (2.0 s cast, 3.8 s channel) | derived spells, guess order |
+| Drone Missile on up to five players | 80146 (proxy 80156) | a hazard unit under each player casts the 3 s tracking circle; the script spawns a Defender Drone (56918) where it lands | derived; designed delivery |
+| Plasma Beam, twice in a row | 41304 | the pipeline draws the line; the script keeps it as a zone for 12 s (Laser Move's Fluff) and burns whoever stands in it with Plasma Burns (40793: tech DoT 1.5 x assault power per 2 s); the second beam follows 3.2 s later | derived values, designed delivery |
+| Release Drones | 63374 | three Defender Drones left (1.0 s into the cast), three right (4.8 s), 10 s | derived |
+| Reckless Bombardment | 40907 -> 40911 / 40992 -> 41024 | he is untargetable while he flies (the nameplate spell 63560 hides him), 15 s of missiles from each hand (3 m circle under a random player each second), the Crash (16 m circle and a ring) | derived; untargetable is designed from 63560 |
+| Cadences | | Thrust Blitz 45 s, Foot Stomp 40 s, Plasma Beam 55 s, Release Drones 75 s, Reckless Bombardment 100 s | guess |
+| Damage scale 0.4, leash 100 | | Kraggar's, for about 20 players; not simulated (#278) | guess |
+
+Not built: the jump that avoids the Shockwave (#274), a warning before the missiles (#273: the pipeline
+executes an instant cast at once), the Data Cache summon and a respawn that survives a restart (#181).
+
+
 ## Open questions
 
 - Ability cooldowns and phase thresholds.

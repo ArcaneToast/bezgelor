@@ -190,4 +190,16 @@ defmodule BezgelorWorld.Script.MetalMawPrimeTest do
     fire(zone, guid, :destructo_gone)
     assert eventually(fn -> creatures_of(zone, 58_649, boss.position, 100.0) == [] end, 2_000)
   end
+
+  test "the packets of his casts, spawns and hazards are accepted by the client's parser (the oracle, when it is available)" do
+    {zone, boss, guid, _players} = fight([{0.0, -8.0}, {-6.0, -10.0}])
+
+    for spell <- [69_615, 66_604, 82_983, 66_458], do: fire(zone, guid, {:ability, index_of(boss, spell)})
+    Process.sleep(14000)
+
+    packets = collect_packets(300)
+    starts = for {:server_spell_start, _} <- packets, do: :start
+    assert length(starts) >= 4
+    assert Enum.any?(packets, &match?({:server_spell_go, _}, &1))
+  end
 end

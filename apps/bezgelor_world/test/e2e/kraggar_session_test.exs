@@ -26,7 +26,6 @@ defmodule BezgelorWorld.E2E.KraggarSessionTest do
   alias BezgelorDb.{Accounts, Characters, PublicEvents, Realms}
   alias BezgelorProtocol.{PacketReader, PacketWriter, TcpListener}
   alias BezgelorWorld.{CreatureManager, TestClient}
-  alias BezgelorWorld.Scripts.WorldBoss
   alias BezgelorWorld.Zone.Instance
 
   @moduletag timeout: 900_000
@@ -162,7 +161,7 @@ defmodule BezgelorWorld.E2E.KraggarSessionTest do
     |> Enum.find(&(&1.entity.creature_id == @kraggar and &1.ai.state != :dead))
   end
 
-  defp script(module), do: Enum.find(Instance.scripts(@zone, :list), &(&1.module == module))
+  defp script(name), do: Enum.find(Instance.scripts(@zone, :list), &(&1.name == name))
 
   defp encounter_phase(guid) do
     case Enum.find(Instance.scripts(@zone, :list), &(&1.owner == guid and &1.module == BezgelorWorld.Scripts.Kraggar)) do
@@ -224,7 +223,7 @@ defmodule BezgelorWorld.E2E.KraggarSessionTest do
       end
 
     assert match?(%{@event => %{status: :active}}, Instance.scripts(@zone, :public_events))
-    map = script(WorldBoss)
+    map = script("WorldBoss(kraggar)")
     Instance.scripts(@zone, {:trigger, map.id, :on_timer, [:arrive, nil]})
     kraggar = until(&boss/0, "Kraggar's arrival")
     guid = kraggar.entity.guid
@@ -273,7 +272,7 @@ defmodule BezgelorWorld.E2E.KraggarSessionTest do
       end
 
     assert until(fn -> match?(%{status: :success, objectives: %{506 => 1}}, Instance.scripts(@zone, :public_events)[@event]) end, "event 169 succeeded")
-    assert until(fn -> script_phase(WorldBoss) == :defeated end, "Kraggar's lifecycle: defeated")
+    assert until(fn -> script_phase("WorldBoss(kraggar)") == :defeated end, "Kraggar's lifecycle: defeated")
 
     ids = Enum.map(ctx.players, & &1.character.id)
 

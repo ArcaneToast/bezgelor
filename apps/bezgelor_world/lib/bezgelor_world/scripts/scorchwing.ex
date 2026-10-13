@@ -22,7 +22,7 @@ defmodule BezgelorWorld.Scripts.Scorchwing do
 
   In the Fixated phase the pipeline casts her kit: Flame and Ash (a cone), Flame Paths (a 50 m line
   that burns on for 20 s: a zone), Fiery Crash, Flame Arcs, and Wind Buffet (a 20 s cast, then a
-  ring of fire from 50 to 75 m for 20 s: a zone; the knockback of its channel is not built, #280).
+  ring of fire from 50 to 75 m for 20 s: a zone; the knockback of its channel is not built, #274).
   In the egg: two guardians (a Vulcarrion Shaman 59738, whose Regenerating Presence heals her while it
   lives: designed as 0.5% of her health every 2 s, and a Vulcarrion Blazer 59744), four Burning Cinders
   fields for the 60 s (6 m, 3.0 x assault power every 0.75 s) and, after 25 s, four Flickering Flames

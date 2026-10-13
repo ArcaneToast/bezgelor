@@ -15,7 +15,7 @@ defmodule BezgelorWorld.Scripts.MetalMaw do
 
     * **Thrust Blitz** (40797): a 12 m circle round him with a knockback, and its proxy
       Shockwave (80142), a ring 10 to 40 m that the retail game lets a jump avoid. Both are
-      the spell pipeline's; the jump is not modelled (a player has no airborne state, #279).
+      the spell pipeline's; the jump is not modelled (a player has no airborne state, #274).
     * **Foot Stomp** (80143 right hand, then 80144 left hand) and **Drone Missile**
       (80146): five players each get a 5 m circle that follows them for 3 s; where it lands
       it hurts (the pipeline: Proxy 80156) and an add comes out. The script spawns the add
@@ -56,6 +56,8 @@ defmodule BezgelorWorld.Scripts.MetalMaw do
   @crash 41_024
   @defender_drone 56_918
   @drone_ms 10_000
+  # The adds hit as hard as the boss's tuning (designed: the encounter's damage scale).
+  @add_scale 0.4
   # The 2.3 s cast, then the channel's 15 s.
   @bomb_start_ms 2_400
   @bomb_ms 15_500
@@ -113,7 +115,7 @@ defmodule BezgelorWorld.Scripts.MetalMaw do
       offsets = if group == :left, do: @left_drones, else: @right_drones
 
       for({x, z} <- offsets, do: {:spawn, @defender_drone, BossKit.offset(position, yaw, x, z), tag: :drones, count: 1, aggro: true, level: 50}) ++
-        [{:timer, :drones_gone, @drone_ms}]
+        [{:set_damage_scale, {:spawned, :drones}, @add_scale}, {:timer, :drones_gone, @drone_ms}]
     else
       _ -> :ok
     end
@@ -122,7 +124,11 @@ defmodule BezgelorWorld.Scripts.MetalMaw do
   # A grenade has landed where `position` is: an add comes out of it.
   def on_timer({:drone_here, _n}, position, ctx) do
     if state(ctx).phase != nil,
-      do: [{:spawn, @defender_drone, position, tag: :drones, count: 1, aggro: true, level: 50}, {:timer, :drones_gone, @drone_ms}],
+      do: [
+        {:spawn, @defender_drone, position, tag: :drones, count: 1, aggro: true, level: 50},
+        {:set_damage_scale, {:spawned, :drones}, @add_scale},
+        {:timer, :drones_gone, @drone_ms}
+      ],
       else: :ok
   end
 

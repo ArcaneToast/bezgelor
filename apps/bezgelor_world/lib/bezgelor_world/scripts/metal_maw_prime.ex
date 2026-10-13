@@ -67,6 +67,8 @@ defmodule BezgelorWorld.Scripts.MetalMawPrime do
   @bomb_start_ms 2_400
   @bomb_ms 15_500
   @crash_ms 3_100
+  # The adds hit as hard as the boss's tuning (designed: the encounter's damage scale).
+  @add_scale 0.4
 
   @flight_spells [@missile, @astro_drop]
 
@@ -100,7 +102,11 @@ defmodule BezgelorWorld.Scripts.MetalMawPrime do
 
   def on_timer(:destructo, _data, ctx) do
     if state(ctx).phase != nil,
-      do: [{:spawn, @destructo_drone, {:around, :self, 6.0}, tag: :destructo, count: 2, aggro: true, level: 50}, {:timer, :destructo_gone, 3_000}],
+      do: [
+        {:spawn, @destructo_drone, {:around, :self, 6.0}, tag: :destructo, count: 2, aggro: true, level: 50},
+        {:set_damage_scale, {:spawned, :destructo}, @add_scale},
+        {:timer, :destructo_gone, 3_000}
+      ],
       else: :ok
   end
 

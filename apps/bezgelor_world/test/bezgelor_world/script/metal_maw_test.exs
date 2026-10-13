@@ -154,7 +154,9 @@ defmodule BezgelorWorld.Script.MetalMawTest do
     # The cast draws it (1.5 s); then every 1.9 s the players inside are burned: Plasma Burns is a DoT (2 s ticks).
     assert_action(zone, {:apply_aura, ^in_line, 40_793, _}, 9_000)
     assert eventually(fn -> health(zone, in_line) < elem(before, 0) - 1_000 end, 9_000)
-    assert health(zone, aside) == elem(before, 1)
+    # (the second beam is aimed at a random player: the one aside is only burned when it was aimed at him)
+    aims = for {_, {:cast, :self, 41_304, t}} <- actions(zone), do: t
+    if aside not in aims, do: assert(health(zone, aside) == elem(before, 1))
 
     # The second beam, 3.2 s after the first: a second zone.
     assert eventually(fn -> map_size(encounter_state(zone, guid).zones) == 2 or encounter_state(zone, guid).second_beam == false end, 4_000)
@@ -198,5 +200,17 @@ defmodule BezgelorWorld.Script.MetalMawTest do
     :ok = trigger(zone, @script, :on_signal, [:despawn, %{boss: @slug}])
     assert Instance.get_creature(zone, guid) == nil
     assert script_state(zone, @script).phase == :idle
+  end
+
+  test "the packets of his casts, spawns and hazards are accepted by the client's parser (the oracle, when it is available)" do
+    {zone, boss, guid, _players} = fight([{0.0, -8.0}, {-6.0, -10.0}])
+
+    for spell <- [40_797, 41_304, 63_374, 80_143], do: fire(zone, guid, {:ability, index_of(boss, spell)})
+    Process.sleep(14000)
+
+    packets = collect_packets(300)
+    starts = for {:server_spell_start, _} <- packets, do: :start
+    assert length(starts) >= 4
+    assert Enum.any?(packets, &match?({:server_spell_go, _}, &1))
   end
 end
