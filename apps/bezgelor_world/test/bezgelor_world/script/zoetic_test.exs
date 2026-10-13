@@ -39,7 +39,7 @@ defmodule BezgelorWorld.Script.ZoeticTest do
     # He still has a fight in the final game's tables: the Reloaded kit is in the data.
     kit = BezgelorData.Instances.world_bosses() |> Enum.find(&(&1["slug"] == @slug)) |> get_in(["encounters", Access.at(0), "abilities"])
     assert length(kit) >= 40
-    assert Enum.all?([48_128, 69_613, 69_713, 82_518, 82_551, 82_684, 82_700], &(&1 in Enum.map(kit, fn a -> a["spell4_id"] end)))
+    assert Enum.all?([48_128, 69_713, 82_518, 82_551, 82_684, 82_700], &(&1 in Enum.map(kit, fn a -> a["spell4_id"] end)))
   end
 
   test "Western's world has four bosses: a signal goes to the one named, the nearest to the GM, else Dreamspore" do

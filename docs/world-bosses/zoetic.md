@@ -111,7 +111,7 @@ Spell4 rows whose internal description names this boss. Telegraph params follow 
 
 `BezgelorWorld.Scripts.Zoetic` on the generic encounter runner, the `WorldBoss` map script and `Scripts.BossKit`. Full account, sources and the client test checklist: `docs/research/2026-10-13-world-bosses-level-2c.md`. Era: the target is the final live game (the Reloaded build of 2015-09-29 and later); older facts are marked with their era.
 
-**Still a fight in the final game?** Yes: 46 `[WB] Wilderrun - Zoetic` Spell4 rows (the Reloaded kit), Creature2 43506 (Raid Prime, level 50),
+**Still a fight in the final game?** Yes: 46 `[WB] Wilderrun - Zoetic` Spell4 rows (the Reloaded kit; the auto-attack row 69613 is not in the data list), Creature2 43506 (Raid Prime, level 50),
 PublicEvent 491, the Mossy Guardian, Tornado and Flash Flood creatures. Nothing is retired. A data test holds the kit to it.
 
 **Level 1.** He spawns at his anchor (WorldLocation2 40639) when public event 491 starts (summon, natural respawn 24 to 48 hours; "reforming",
