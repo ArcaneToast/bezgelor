@@ -87,6 +87,22 @@ defmodule BezgelorWorld.Quest.EventAndReputationTest do
       assert Enum.any?(out, &match?({:player, :server_quest_state_change, _}, &1))
     end
 
+    test "an instanced event pairs with the step before unless the quest is done in its world" do
+      # Primal Extraction (Algoroc): 338 is a Crimelords of Whitevale step (world 1323), 336 and 337 have no row.
+      {:ok, q} = Info.get(6995)
+      events = Enum.filter(q.objectives, &(&1.type == 25))
+      assert Enum.map(events, & &1.data) == [336, 337, 338]
+      assert Enum.all?(events, &(&1.quest_worlds == [51]))
+      assert Enum.all?(events, &ObjectiveRules.paired_event?/1)
+
+      # Event 157 is the Datascape run (world 1333): a quest done in that world is credited by the event,
+      # one done elsewhere (or one that names no world) is not told apart from the run by the world.
+      o = %{type: 25, data: 157, count: 1, locations: [], quest_worlds: [1333]}
+      refute ObjectiveRules.paired_event?(o)
+      assert ObjectiveRules.paired_event?(%{o | quest_worlds: [51]})
+      refute ObjectiveRules.paired_event?(Map.delete(o, :quest_worlds))
+    end
+
     test "an event with a definition credits through the event, not the marker" do
       {:ok, q} = Info.get(5655)
       o = Enum.find(q.objectives, &(&1.data == 163))

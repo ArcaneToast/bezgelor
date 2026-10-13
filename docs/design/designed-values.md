@@ -886,8 +886,16 @@ table or NF data has drop rates) and **to tune**.
 - **A CompleteEvent objective with no event to run and no map marker completes
   with the objective before it** ("Primal Extraction" 6995: each "Defend the
   Primal Siphon against Torine" follows its "signal the extraction crew"
-  beacon). Basis: events 336-338 are housing-dungeon events; the defence starts
-  where the beacon is signalled. Where: `quest/quest_log.ex`
+  beacon). Basis: events 336 and 337 are missing from PublicEvent.tbl and 338 is a
+  Crimelords step; the defence starts where the beacon is signalled. Whether the server "has an event to run" is a
+  rule, not a list: the event has a definition and is open-world, or is
+  instanced in a world the quest is done in (the worlds of the quest's markers and
+  receiver, `quest_worlds`). Event 338 has a definition since the Crimelords of
+  Whitevale ("Data Distribution", world 1323, started only by the adventure), the
+  quest is done in Algoroc (51), so 338 pairs; of the 151 CompleteEvent objectives
+  19 paired before and 20 pair now. Objectives with a marker keep the plain
+  "has a definition" test (20 of the 23 would otherwise become walk-to-the-entrance
+  stand-ins). Where: `quest/quest_log.ex`
   `complete_paired_events/3`, `quest/objective_rules.ex` `paired_event?/1`.
   Status: designed stand-in (#95), the real defences are not built.
 

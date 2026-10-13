@@ -181,14 +181,21 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   end
 
   @doc """
-  CompleteEvent (25) objective that has neither an event to run nor a map
-  marker: "Primal Extraction" (6995)'s three defences (events 336-338 live in
-  housing dungeons). It completes with the objective before it
-  (`BezgelorWorld.Quest.QuestLog`), which is where the defence would begin.
+  CompleteEvent (25) objective that has neither an event the server runs for
+  this quest nor a map marker: "Primal Extraction" (6995)'s three defences
+  (336 and 337 are missing from PublicEvent.tbl; 338 is a Crimelords of
+  Whitevale step). An event is run for a quest when it has a definition and
+  is open-world, or instanced in one of the quest's worlds (`quest_worlds`,
+  set by `BezgelorWorld.Quest.Info`). The objective completes with the one
+  before it (`BezgelorWorld.Quest.QuestLog`), which is where the defence
+  would begin. Objectives with a marker keep `event_stand_in?/1`, which asks
+  only for a definition: a quest outside a dungeon that names the dungeon's
+  event (20 of the 24 defined ones) is completed by the run, not by walking
+  to its entrance.
   """
   def paired_event?(objective) do
     objective.type == @complete_event and Map.get(objective, :locations, []) == [] and
-      not event_defined?(objective.data)
+      not event_runs_for_quest?(objective)
   end
 
   @doc """
@@ -199,6 +206,30 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   def reputation_objective?(objective), do: Map.get(objective, :reputation_faction, 0) not in [nil, 0]
 
   defp event_defined?(event_id), do: Map.has_key?(BezgelorWorld.PublicEvent.Definitions.all(), event_id)
+
+  # Whether the server runs the objective's event where the quest is done: it has a definition and either is
+  # an open-world event or an instanced one whose world (PublicEvent.tbl worldId) is one of the quest's worlds
+  # (`quest_worlds`, see `BezgelorWorld.Quest.Info`). An instanced event of another world is started by a
+  # run of that dungeon or adventure, which this quest's players never enter: PublicEvent 338 "Data
+  # Distribution" is a Crimelords of Whitevale step (world 1323), but the third defence of "Primal Extraction"
+  # (Algoroc, world 51) names it. A quest that names no world can't be told apart: a definition counts.
+  defp event_runs_for_quest?(objective) do
+    case Map.get(BezgelorWorld.PublicEvent.Definitions.all(), objective.data) do
+      nil ->
+        false
+
+      %{scope: :instance} ->
+        worlds = Map.get(objective, :quest_worlds, [])
+
+        case BezgelorData.PublicEvents.template(objective.data) do
+          %{world_id: world} when worlds != [] -> world in worlds
+          _ -> true
+        end
+
+      _open_world ->
+        true
+    end
+  end
 
   @doc """
   Whether `position` in world `world_id` is inside one of the objective's map
