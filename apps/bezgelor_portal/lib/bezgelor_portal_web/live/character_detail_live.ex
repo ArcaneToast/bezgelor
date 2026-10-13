@@ -57,6 +57,7 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
            market: %{orders: [], auctions: [], trades: []},
            social: %{friends: [], rivals: [], ignores: [], invites: []},
            guilds: [],
+           currencies: [],
            show_delete_modal: false
          )
          |> load_tab_data(:overview)}
@@ -619,14 +620,17 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
           <.icon name="hero-currency-dollar" class="size-5" />
           Currencies
         </h2>
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
-          <.currency_card name="Gold" value={0} icon="hero-banknotes" color="warning" />
-          <.currency_card name="Elder Gems" value={0} icon="hero-sparkles" color="secondary" />
-          <.currency_card name="Renown" value={0} icon="hero-star" color="primary" />
-          <.currency_card name="Prestige" value={0} icon="hero-trophy" color="accent" />
+        <div id="currency-cards" class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
+          <.currency_card
+            :for={c <- @currencies}
+            name={c.name}
+            value={c.value}
+            icon={c.icon}
+            color={c.color}
+          />
         </div>
         <p class="text-sm text-base-content/50 mt-4">
-          Currency tracking coming soon. Data will be available when character logs in.
+          What this character holds now, as last saved by the game. Credits are shown in gold, silver and copper.
         </p>
       </div>
     </div>
@@ -887,6 +891,29 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
   end
 
   # Helper functions
+  # The character's money by CurrencyType id (1 credits ... 7 glory), as cards; credits in g/s/c.
+  @currency_cards [
+    {1, "Credits", "hero-banknotes", "warning"},
+    {3, "Elder Gems", "hero-sparkles", "secondary"},
+    {2, "Renown", "hero-star", "primary"},
+    {5, "Prestige", "hero-trophy", "accent"},
+    {7, "Glory", "hero-fire", "info"},
+    {4, "Crafting Vouchers", "hero-wrench", "neutral"},
+    {6, "Shade Silver", "hero-moon", "neutral"}
+  ]
+
+  @doc false
+  def currency_cards(money) do
+    for {id, name, icon, color} <- @currency_cards do
+      amount = Map.get(money, id, 0)
+      value = if id == 1, do: credits_label(amount), else: amount
+      %{id: id, name: name, icon: icon, color: color, value: value}
+    end
+  end
+
+  defp credits_label(0), do: "0c"
+  defp credits_label(n), do: MailView.format_credits(n)
+
   defp title_display(0), do: "None"
   defp title_display(title_id), do: "Title ##{title_id}"
 
@@ -930,7 +957,10 @@ defmodule BezgelorPortalWeb.CharacterDetailLive do
     assign(socket, equipped_items: equipped, inventory_items: bag_items)
   end
 
-  defp load_tab_data(socket, :currencies), do: socket
+  defp load_tab_data(socket, :currencies) do
+    assign(socket, currencies: currency_cards(Inventory.money(socket.assigns.character.id)))
+  end
+
   defp load_tab_data(socket, tab)
        when tab in [:achievements, :titles, :reputation, :lore, :zones, :npe, :services, :instances, :housing, :tradeskills, :abilities, :paths, :wardrobe, :pets, :account],
        do: socket

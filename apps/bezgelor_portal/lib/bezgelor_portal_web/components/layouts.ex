@@ -51,7 +51,12 @@ defmodule BezgelorPortalWeb.Layouts do
 
       <footer class="footer footer-center p-4 bg-base-100 text-base-content">
         <aside>
-          <p>Bezgelor WildStar Server Emulator</p>
+          <p>Bezgelor, a fan-made WildStar server</p>
+          <nav class="flex gap-4 text-sm" aria-label="Legal">
+            <a href="/terms" class="link link-hover">Terms</a>
+            <a href="/privacy" class="link link-hover">Privacy</a>
+            <a href="/help" class="link link-hover">Help</a>
+          </nav>
         </aside>
       </footer>
     </div>
