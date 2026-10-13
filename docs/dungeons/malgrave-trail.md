@@ -379,9 +379,7 @@ Public event 515 "Supply Thief!" (type 11, zone 377, parent event 53):
 | Elemental Strike | 65804 |   |  | dmg magic 0.5, dmg phys 0.5 | `Elemental Strike - Var 2 (at) Big Tar Monster - Malgrave Adventure [AA]` | derived |
 | Elemental Leech | 65805 |   |  | dmg magic 0.5, MoveSpeed=0.5 | `Elemental Leech - Var 2 (at) Little Tar Monster - Malgrave Adventure [AA]` | derived |
 
-**Implementation (F3, guess).** A caravan entity (escort path between destination
-anchors), resource counters with fatigue ticks, a vote state machine keyed by the
-current destination (the vote ids above), and destination sub-events.
+See "Implementation status" below.
 
 ## Trash
 
@@ -1022,12 +1020,50 @@ Ambush packs: Blisterbone Pariah, Meatfiend, Junker, Runt, Raider, Skinner, Frea
   Reloaded: caravan 10% faster, armed members stronger, Settler bonus doubled
   (reference, [RL]). Achievement category 79 (derived).
 
+## Implementation status (2026-10-13)
+
+Built to **Level 2** (`docs/research/2026-10-13-malgrave-trail.md`; client test #281, leftovers #282-#285; data and generator: `malgrave-trail.json`,
+`tools/research/malgrave.py`; the choices: `docs/design/designed-values.md`, "The Malgrave Trail").
+
+**What the tables settled that this document had as open questions (derived).** The creature rows' descriptions name the setpiece of each creature
+("... - Malgrave Adventure - Settler 1", "Water Hole Trail - ... Explorer 1 to Explorer 2", the taxis "Settler 3 to Scientist 4", "Soldier 2 to
+Scientist 3", "Soldier 5 to End"): every Path has a **trail of five stages** and the votes join them.
+
+| Stage | Explorer | Settler | Scientist | Soldier |
+|---|---|---|---|---|
+| 1 | Granite Lake (103) | Braithwait Ranch (101) | Greenleaf Ridge (102) | Nelly's Fill'em Up (48) |
+| 2 | Rusty's Scrapyard (33) | Sunfeather Nesting Grounds (38) | Winged Fury Crest (36) | Dusthaven (51) |
+| 3 | Brokenhorn Valley (34) | Area 77 (35) | Sandyhive (55) | Rumbling Fields (37) |
+| 4 | Bonebreaker Village (50) | Skywing Outpost (104) | Seaview Plateau (77) | Blisterbone Staging Grounds (82) |
+| 5 | Sunstorm Village (41) | Skywing Village (79) | Clunk's Scrap-O-Teria (40) | Uboshwa (54) |
+
+The vote after each destination (guess, built so that its options are the destination's successors): Granite Lake 3, Braithwait Ranch 7,
+Greenleaf Ridge 11, Nelly's 16; Rusty's 4, Sunfeather 8, Winged Fury Crest 12 or 13 (the teleporter), Dusthaven 17; Brokenhorn 5, Area 77 9 / 22 / 55
+(the Protostar price), Sandyhive 18, Rumbling Fields 14; Bonebreaker 6, Skywing Outpost 10, Seaview 15, Blisterbone 19; stage 5 goes on to Fort Westwatch.
+The easy route of the guide is a path of this graph.
+
+| Part | Level | What stops it there |
+|---|---|---|
+| Entry (`!instance enter 1181`, Sim Core 53083 in Southern Grimvault), start at Thirsty Creek, no lockout | 1 | the start is the anchor of Braithwait's story (derived anchor, guess) |
+| The adventure (Exodus, 19 votes, 20 destinations with their events, the road, the camp, the ships and the teleporter, Fort Westwatch, medals) | 2 | the graph between destinations and every rate are ours (guess) |
+| The caravan (members, food, water, kurg feed, fatigue, the Paths' buffs, the Reloaded tuning) | 2 | the numbers are guesses; no resource bar (#284) |
+| The 33 events (chains, creatures, credit, deadlines, gains and costs; road events at the place where the caravan stops) | 2 | places are anchors or rings (guess); Path-gated actions and carrying stand in (#282) |
+| Gurk and Murk, Elemental Horror, Blisterbone Dreglord, Ob'mar, Skywing Stormmother, Sunfeather Eviscerator | 2 | cadences and thresholds are guesses; the Horror's shared health and spin attack are not built (#283) |
+| Trash (62 kits from the archived ability lists; 20 packs of ambient fauna) | 2 | cadences are guesses |
+| Medals | 2 | bronze 1 member, silver 20, gold all 30 as three held objectives (guess that 5222-5224 are the medals) |
+| Loot (group boss tier) | 1 | no dungeon tables exist in the client; Catalog data is #217 |
+| Veteran | 2 | health from the archived veteran pages; one Creature2 row serves both difficulties (#283) |
+
+Not built (labelled in the data, filed): the Abandoned Mine, the Dusthaven stills, the Sandyhive hellfire flowers, veteran food poisoning, the
+Caravan Event Action Bar, the rookie challenge (5187), achievements, the caravan walking with the group (#284); Path actions, carried items, the
+virtual items Bug Bomb and Medical Grenade, the hub vendors (#282).
+
 ## Open questions
 
-1. The destination graph (which vote follows which destination); the vote ids
-   give the options but not the transitions.
-2. Resource consumption rates and fatigue formula.
-3. Caravan route positions (504 WorldLocation2 rows; most unreferenced).
+1. The destination graph (which vote follows which destination): the vote texts and the trails fit the one built; retail may differ (#285).
+2. Resource consumption rates and the fatigue formula: designed (see designed values), not published.
+3. Whether the completes-the-event flag on Bonebreaker's 39 and Exodus's 175 ended those events in retail (built as: no, the chain does).
+4. Ob'mar is on two events (Bonebreaker Village 824, Skywing Outpost 245); built at Bonebreaker Village.
 
 ## Appendix: other derived abilities
 

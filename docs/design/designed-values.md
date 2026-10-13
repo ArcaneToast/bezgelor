@@ -4810,6 +4810,99 @@ choices outside four pairs, every position, every cadence, the escort and march 
 - **Public event definitions may give an objective a WorldLocation2 (`locations`).** Basis: objective 1962 ("Go into the Basement") has no anchor in the table
   but is a gather objective; the basement (WL38797) is its area (guess). Where: `PublicEvent.new/3`.
 
+## The Malgrave Trail (adventure, Level 1 and 2)
+
+Data and scripts: `malgrave-trail.json` (written by `tools/research/malgrave.py` and its modules; `encounters`, `trash`, `spawns`, `adventure`),
+`public_event_dungeons.json` (events 53 and the 33 sub-events), `Scripts.MalgraveTrail` (map script), `.Event` (one script per running event),
+`.Caravan` and `.Route` (pure functions), `Scripts.AdventureChain` (the chain of a sub-event, shared with the Crimelords of Whitevale),
+`Script.Encounter`. Research: `docs/research/2026-10-13-malgrave-trail.md`, `docs/dungeons/malgrave-trail.md`. The client tables give the 34
+events, their 100 objectives, the votes 2 to 23 and 55, every spell ("... - Malgrave Adventure"), and in the creature rows' descriptions the
+**setpiece of each creature** ("Water Hole Trail - Explorer 1 to Explorer 2", "Settler 3 to Scientist 4" for the taxis): the Paths' trails of
+five stages. Archived Jabbithole pages give the level 45 and 50 health and the ability lists of the bosses and 62 creatures. No numbers for the
+caravan survive (the guide page is not in the Wayback Machine, the research doc's summary of it is all there is), so **the destination graph
+(which vote follows which destination), every rate of the caravan, the road events' timing and every reward are ours.**
+[WOA] is the research doc's wiki page, [WF] the medals page, [RL] the Reloaded patch notes (cached), [JH] Jabbithole.
+
+- **Boss health: the archived pages (Gurk and Murk 1,137,139 / 1,663,332; Elemental Horror 464,517 / 616,528; Blisterbone Dreglord 521,809 /
+  764,752; Ob'mar 1,336,090 / 1,663,332; Skywing Stormmother 352,010 / 515,898; Sunfeather Eviscerator 531,161 / 661,240).** Basis: reference
+  (Jabbithole, Drop 5, snapshots 2016-2017; where a page pools two rows the higher figure is used: Ob'mar's 1,137,139 to 1,336,090, the Horror's
+  veteran 505,314 to 616,528). Where: `tuning`. Status: reference (untuned: Level 3). The fact store agrees for Gurk, the Horror and the Dreglord.
+- **One Creature2 row for both difficulties.** Basis: derived (no veteran rows exist for the adventure's bosses and kits; the veteran pages
+  are the same creature at level 50). So an encounter binds once and the veteran difference is its `tuning`; veteran-only abilities that
+  the veteran page adds are not played. Where: `creature_id: {normal}`. Status: designed (#283).
+- **Damage scale 0.08 on normal, veteran untouched.** Basis: #169 (the other dungeons). Status: designed.
+- **Cadences: the first cast of an ability 5 to 12 s after the pull, repeating every 14 to 30 s, in the order of the archived list.** Basis:
+  guess (no source gives a cooldown; the spells' own cast, channel and cooldown are respected). Where: `abilities[]`. Status: guess.
+- **Gurk and Murk: Grund Smash (Gurk) and Reckless Charge (Murk) are cast though the archived page does not list them; when one dies the other
+  mourns (Spell4 39529) and is Confused with Rage (39382, vulnerable for 10 s), cast by the map script.** Basis: derived (the spells carry
+  "Murk & Gurk - Malgrave Adventures" and "Mourning"), reference ([WOA]: "no special skills other than telegraphs"), guess (which brother
+  casts which). Where: `encounters[]`, `adventure.boss_links`. Status: guess.
+- **The Elemental Horror splits at 50 percent into itself and three Minor Horrors that fight on their own; Stormcallers answer the
+  Stormmother at 60 and 30 percent; the Dreglord's and Ob'mar's second rotations come below half.** Basis: reference ([WOA]: four
+  taunt-immune copies whose damage carries over; the carrying over is not built), guess (thresholds and counts). Where: `phases`. Status: guess (#283).
+- **Interrupt armor: Gurk, Murk, Ob'mar, the Horror 2; the Dreglord, Stormmother, Eviscerator 1.** Basis: guess (no armor count is published). Status: guess.
+- **A sub-event is a chain of steps (the Crimelords of Whitevale's rule, `Scripts.AdventureChain`): the objectives of a step are active
+  together, the next step's creatures arrive when it is done, the last step won ends the event, a deadline loses it.** Basis: designed (the
+  tables give objectives, not their order; the order is the texts' and [WOA]'s). An objective with the completes-the-event flag that is not
+  in the last step does not end the event (`no_complete`: Bonebreaker Village 39, Exodus 175). Status: designed.
+- **A TimedWin objective that must be waited for is kept as in the table (Rusty's 240 s twice, Greenleaf's 180 s, Skywing Outpost's 346 s);
+  where its timer is the pressure rather than the win (Nelly's executions, 240 s; Skywing Outpost's storm, 346 s) the event's deadline loses
+  the event at that time.** Basis: designed (the engine wins a TimedWin at its time). Where: `deadline_ms`. Status: designed.
+- **Which units credit which objective: Caravan Members and Braithwait (both rows) for the talk-to steps; the Caravan Members for the survivors;
+  the creatures of the setpiece named in the objective text for kills and activations.** Basis: derived (Creature2 descriptions and the
+  texts), guess where a row is missing (the Blisterbone Torchers of Sandyhive are Raiders, the Gorgeflies are Desert Drones, the pirates of
+  the wrecked ship are the Intro Sequence Runts). Where: `credit`, `counts`. Status: guess.
+- **The graph between the destinations.** Each Path has a trail of five stages: Explorer (Granite Lake, Rusty's Scrapyard, Brokenhorn Valley,
+  Bonebreaker Village, Sunstorm Village), Settler (Braithwait Ranch, Sunfeather Nesting Grounds, Area 77, Skywing Outpost, Skywing Village),
+  Scientist (Greenleaf Ridge, Winged Fury Crest, Sandyhive, Seaview Plateau, Clunk's Scrap-O-Teria), Soldier (Nelly's, Dusthaven, Rumbling
+  Fields, Blisterbone Staging Grounds, Uboshwa). The options of the 19 "Choose Your Path" votes join stage n to stage n+1 (or n+2 by the
+  teleporter, n+1 by the taxis); the vote that follows each destination is the one whose options are its successors and whose order the
+  water hole trails and the texts agree with. The documented easy route is a path (Greenleaf Ridge, Winged Fury Crest, Sandyhive, Seaview
+  Plateau, Uboshwa). Basis: derived (votes, setpiece names, taxis), guess (the assignment of vote to destination, hence every edge). Where:
+  `adventure.nodes`, `adventure.votes`. Status: guess (#285).
+- **A vote nobody casts takes the unvisited option nearest the end; a vote for a destination already visited takes another.** Basis:
+  designed (the client's vote default is a choice index; the nearest-to-the-end is the one that keeps the caravan moving). Where:
+  `Route.default_choice/3`. Status: designed.
+- **Resources: 30 members and 3 kurg; food, water and kurg feed capped at 100 (Settlers raise the cap by 5 each, doubled by Reloaded to 10), 20 of
+  each at the start and 2 of each for every one of the 15 supplies loaded in the intro (50 of each); eaten at 2 food, 3 water and 1.5 feed a
+  minute for 30 members (half at a camp, in proportion to the members left).** Basis: reference (resources, caps, Settler bonus doubled:
+  [WOA], [RL]), guess (every number). Where: `adventure.caravan`. Status: guess (#285).
+- **Fatigue 0 to 100: +4 a minute on the road (half while the caravan is halted at an event), twice that while a resource is out, -10 a minute at a camp
+  times 1.5 (Reloaded); a member dies every 45 s while food or water is out or fatigue is 100; no kurg feed slows the caravan to 75 percent.**
+  Basis: reference ([WOA]: "when they run out fatigue rises and members die"; [RL]: fatigue sped up while camping), derived (Spell4 27679
+  Out of Kurg Feed Move Speed Decrease: MoveSpeed 0.75), guess (every rate). Where: `caravan.fatigue`, `death_every_s`. Status: guess.
+- **The Paths of the group: each Soldier cuts attack losses by 8 percent (times the Reloaded 1.15), each Scientist every loss by 6 percent, each
+  Settler adds 5 (10) to the cap, each Explorer cuts fatigue by 12 percent and adds 3 percent to the speed; never below a quarter of a loss.**
+  Basis: reference ([WOA]: the four buffs), guess (sizes). Where: `caravan.paths`. Status: guess (#282).
+- **The caravan walks at 5 units a second times 1.1 (Reloaded +10 percent); a leg takes distance over speed.** Basis: reference ([RL]), guess
+  (the base speed). Where: `speed_units_per_s`. Status: guess.
+- **Camps: offered after a destination's event when fatigue is 40 or more ("Camp Here?" vote 20), at least 60 s, "Break Camp?" (vote 21) offered
+  after that and every 90 s; half the camps have a fire (event 239).** Basis: derived (the votes, 50 s), reference ("camp once" on the easy route,
+  [WOA]), guess (the numbers). Where: `adventure.camp`. Status: guess.
+- **Road events: up to two on a leg, each 45 percent, between a fifth and four fifths of the way; weights 4, 3, 2, 2, 2, 2, 2, 2 for Ambushed!, Chompacabra
+  Attack!, Supply Thief!, Lost Caravan Member, Gorgefly Swarm, Flux Outbreak, Hunting and Dropped Supplies; Hunting is three times as likely when food
+  is under 30, Dropped Supplies when water is.** Basis: reference (the event page lists them), guess (the rest). Where: `adventure.road`. Status: guess.
+- **What an event gives or costs: gathered resources (Braithwait Ranch 25 of hay, water and meat; Greenleaf Ridge 3.5 water a thump; Sunfeather 3 food and 3
+  water a take; Rusty's 8 water a collector; the Exodus supplies 2 of each), success rewards (10 to 20 of a resource) and failure costs (a member to three,
+  or 10 to 15 of a resource).** Basis: guess (the objective texts say what is gathered, no number is published). Where: `events.<id>.gain / on_success /
+  on_failure`. Status: guess (#285).
+- **Area 77: finding the thief halves the Protostar ship's price (10 of each, vote 9) against 25 (vote 22); a caravan that cannot pay is offered no ship
+  (vote 55). The teleporter at Winged Fury Crest repaired in time is good (vote 12: 20 members to Seaview Plateau), too late rough (vote 13: 25 to Rumbling
+  Fields, 15 to Seaview Plateau); members above the cap are left behind.** Basis: derived (the vote texts), guess (what decides which of the votes).
+  Where: `Route.vote_after/3`, `votes.<id>.cost / caps`. Status: guess.
+- **Ships: the Protostar ship leaves 30 s after the event begins (Reloaded; derived: failure time 30 s); the abandoned ship and the Marauder ship wait
+  90 s; everyone near the ship's volume (45 units) goes with the caravan, the rest walk. The teleporter takes 20 s.** Basis: reference ([RL]), derived (the
+  volumes), guess (the 90 s, the 45 units, the 20 s). Where: `legs`. Status: guess.
+- **The last stops: Uboshwa's Marauder ship takes the caravan to Fort Westwatch; Sunstorm Village, Skywing Village and Clunk's walk there.** Basis: reference
+  ([RL]: "directly from Uboshwa to Fort Westwatch"), guess (the walk). Status: guess.
+- **Medals: the three unnamed initial objectives of event 53 (5222-5224) are bronze, silver and gold; they hold unless 0, fewer than 20, fewer than 30 members are
+  left; 1000 points each against thresholds 1000, 2000, 3000.** Basis: reference ([WF]: bronze 1 settler, silver 20, gold all 30), derived (the objectives'
+  flags), guess (that they are the medals; the points). Status: guess.
+- **Caravan Master Braithwait says how the caravan stands at each stop and when a resource runs under 20.** Basis: designed (the client's resource bar, action
+  bar 310, is not built; chat is the way the group learns). Status: designed.
+- **Not built (filed): Path-gated actions, carrying, virtual items (#282); mechanics beyond the ability lists (#283); the Abandoned Mine, stills,
+  hellfire flowers, veteran food, the resource bar, the rookie challenge (5187), achievements, a walking caravan (#284).** Status: open.
+
 ## Battlegrounds (Walatiki Temple, Halls of the Bloodsworn)
 
 Rated and unrated battlegrounds in the group finder (`Matching.Pvp`,
