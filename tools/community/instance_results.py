@@ -91,6 +91,20 @@ LEVELS = [
     dict(slug='outpost-m-13', title='Outpost M-13 (expedition, level 12 and up)', group='Expeditions',
          doc='docs/research/2026-10-11-matching.md', phrase='Boss encounters', level='1-2', sim=None,
          client_test=167, issues=[(146, 'kits are guesses')]),
+    # World bosses (the entries of world-bosses.json; Kraggar, which has a simulator report, is WORLD_BOSS below).
+    dict(slug='metal-maw', file='world-bosses', title='Metal Maw (world boss, level 50)', group='World bosses',
+         doc='docs/world-bosses/metal-maw.md', phrase='Level 2', level=2, sim=None,
+         client_test=279, issues=[(273, 'instant casts'), (274, 'jump-aware Shockwave'), (278, 'simulator'), (181, 'Data Cache, respawn')]),
+    dict(slug='metal-maw-prime', file='world-bosses', title='Metal Maw Prime (world boss, level 50)', group='World bosses',
+         doc='docs/world-bosses/metal-maw-prime.md', phrase='Level 2', level=2, sim=None,
+         client_test=279, issues=[(273, 'instant casts'), (277, 'aura, dome, drones'), (278, 'simulator'), (181, 'Data Cache, respawn')]),
+    dict(slug='scorchwing', file='world-bosses', title='Scorchwing (world boss, level 50)', group='World bosses',
+         doc='docs/world-bosses/scorchwing.md', phrase='Level 2', level=2, sim=None,
+         client_test=279, issues=[(273, 'instant casts'), (274, 'Wind Buffet push'), (275, 'egg, Scorchlings, yetis'), (278, 'simulator'),
+                                  (181, 'Data Cache, respawn')]),
+    dict(slug='dreamspore', file='world-bosses', title='Dreamspore (world boss, level 50)', group='World bosses',
+         doc='docs/world-bosses/dreamspore.md', phrase='Level 2', level=2, sim=None,
+         client_test=279, issues=[(273, 'instant casts'), (276, 'spore heal, hallucination'), (278, 'simulator'), (181, 'Data Cache, respawn')]),
 ]
 
 WORLD_BOSS = dict(slug='kraggar', title='Kraggar the Earth-Render (world boss, level 50)',
@@ -106,6 +120,18 @@ REFERENCE_NOTES = {
         "minute run. Those are read from the videos' lengths and descriptions, not from timed footage. The "
         "per-boss figures in the table are the simulator test's own estimates inside that span; none is "
         "cited individually."),
+    'metal-maw': (
+        "No retail kill time is published for him and he has not been simulated: the damage scale (0.4) is Kraggar's, "
+        "the same creature class tuned for a group of about 20."),
+    'metal-maw-prime': (
+        "No retail kill time is published for him and he has not been simulated: the damage scale (0.4) is Kraggar's, "
+        "the same creature class tuned for a group of about 20."),
+    'scorchwing': (
+        "No retail kill time is published for her and she has not been simulated: the damage scale (0.4) is Kraggar's "
+        "(tier 5 instead of 6), tuned for a group of about 20."),
+    'dreamspore': (
+        "No retail kill time is published for her and she has not been simulated: the damage scale (0.4) is Kraggar's, "
+        "the same creature class tuned for a group of about 20."),
     'kraggar': (
         "No retail kill time is published. The 5 to 15 minute range is a guess for a world boss that "
         "an official 2015 post says was balanced for 20 players (1 to 2 tanks, 2 to 3 healers, the rest "
@@ -210,7 +236,10 @@ def issue_cell(entry):
 
 def instance_section(entry, sims, w):
     check_level(entry)
-    d = load(os.path.join(INSTANCES, entry['slug'] + '.json'))
+    if entry.get('file') == 'world-bosses':
+        d = [i for i in load(os.path.join(INSTANCES, 'world-bosses.json'))['instances'] if i['slug'] == entry['slug']][0]
+    else:
+        d = load(os.path.join(INSTANCES, entry['slug'] + '.json'))
     w('### %s' % entry['title'])
     w('')
     sim_entry = None
@@ -233,7 +262,12 @@ def instance_section(entry, sims, w):
         role = role_of(e)
         t = tuning_of(e)
         lvl = entry.get('level_override', {}).get(eid, entry['level'])
-        health = '{:,}'.format(t['health']) if t.get('health') else formula_health(d, e)
+        if t.get('health'):
+            health = '{:,}'.format(t['health'])
+        elif entry.get('file') == 'world-bosses':
+            health = '{:,} (formula)'.format(e['creatures'][0]['est_max_health'])
+        else:
+            health = formula_health(d, e)
         scale = str(t['damage_scale']) if t.get('damage_scale') is not None else '1.0 (default)'
         row = rows.get(eid)
         if row and t.get('health') and row.get('boss_max_health') not in (None, t['health']):
@@ -363,6 +397,9 @@ def render_section():
     w('## World bosses')
     w('')
     world_boss_section(WORLD_BOSS, sims, w)
+    for e in LEVELS:
+        if e['group'] == 'World bosses':
+            instance_section(e, sims, w)
     w('## Everything else')
     w('')
     research_only(w)

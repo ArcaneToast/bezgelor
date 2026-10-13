@@ -70,6 +70,41 @@ Spell4 rows whose internal description names this boss. Telegraph params follow 
 - Spawn the boss at the boss location above and the Data Cache at its location. Open tagging and reward bags for all participants (https://wildstar.fandom.com/wiki/Patch_10/21/2015).
 - Ability cadences aren't published. Start with the cast times above and **guess** cooldowns of 15-30s for single-target abilities and 45-60s for raid-wide ones.
 
+## Level 2 (2026-10-13)
+
+`BezgelorWorld.Scripts.Scorchwing` (an encounter module, `script.module` in `world-bosses.json`) on the
+generic encounter runner, the `WorldBoss` map script for the lifecycle, and `Scripts.BossKit` for the
+timed ground zones the modules share. Full account, sources and the client test checklist:
+`docs/research/2026-10-13-world-bosses-level-2.md`. Era: the target is the final live game (the
+Reloaded build of 2015-09-29 and later); older facts are marked with their era.
+
+**Level 1.** She spawns at her anchor (WorldLocation2 43606) when public event 855 starts (summon, natural respawn 24 to 48
+hours; before the Reloaded patch about every 90 minutes, reference: Dulfy 2014-07-24, older era); the countdown is
+objective 5052, the kill objective 5053. Level 50, health 15,633,211 (formula; 12,500,000 at launch, Jabbithole,
+older era). The kill ends the event with rewards for everyone; loot is generic. Abilities as the archived Jabbithole
+list has them (Wind Buffet, Wind Buffet (Flames), Peck, Tear, Flame and Ash, Flame Paths, Flame Arcs, Fiery Crash)
+and a timed Fixated / egg cycle in place of health phases; no enrage.
+
+Reference: the 11 September 2014 patch notes (damageable "during the Molten Phase", no regeneration "during the
+Hatching Phase"); the Reloaded notes (Scorchlings become five-player creatures).
+
+| Mechanic | Spell4 | How | Label |
+|---|---|---|---|
+| The cycle | 70074 Hatching (60 s cast, Disguise 58 s) -> 70116 Fixated (120 s) -> 70126 Molten (60 s) -> 76671 Interrupt -> Hatching | Fixated 120 s, then the egg (Hatching and Molten together) 60 s, repeating; first egg at 120 s | derived durations; the reading and the order are guesses |
+| Fixated: her kit | 69922, 69980, 69942, 69880, 70073 | Flame and Ash (cone), Flame Paths (50 m line), Fiery Crash, Flame Arcs, Wind Buffet; the pipeline's | derived; the Jabbithole list is reference |
+| Flaming Path | 69993 | the line Flame Paths draws burns on for 20 s, 3.75 x assault power every 0.5 s: a zone | derived values, designed delivery |
+| Wind Buffet's ring of fire | 70067 | 20 s cast, then a ring from 50 to 75 m burns for 20 s (1.8 x assault power every 0.5 s); the push of its channel is not built | derived values; designed delivery |
+| The egg: guardians | 70096 | a Vulcarrion Shaman (59738) and a Blazer (59744), 58 s; the Shaman's Regenerating Presence (70097) tends her: 0.5% of her health every 2 s | derived creatures; the tending is a guess |
+| The egg: Burning Cinders | 70098 | four fields of 6 m for the 60 s, 3.0 x assault power every 0.75 s | derived values, designed placement |
+| The egg: Flickering Flames | 70110 / 70113 | four fields of 4 m for 30 s, from 25 s into the egg, 1.8 x assault power every 0.75 s | derived values, designed timing |
+| Damageable in the egg, no regeneration | | she is not invulnerable in the egg and the Regeneration spell (76059) is not cast | reference (09/11/2014) |
+| Damage scale 0.4, leash 100 | | Kraggar's, not simulated (#278) | guess |
+
+Not built: the Disguise (she does not look like an egg), the egg unit 59716, the Scorchlings and the Feast yetis
+of her plateau, the guardians' real kit (#275); the knockback of Wind Buffet (#274); a warning before the
+instant casts (#273).
+
+
 ## Open questions
 
 - Ability cooldowns and phase thresholds.

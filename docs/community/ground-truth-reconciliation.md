@@ -8,12 +8,12 @@ This page compares what Bezgelor holds with the facts harvested from archived re
 
 | What | Count |
 |---|---:|
-| creatures in scope | 4,948 |
+| creatures in scope | 4,954 |
 | creatures with a fact | 362 |
 | creatures in scope with no name in our texts (cannot be matched) | 9 |
 | built-instance bosses and minibosses | 382 |
 | of those, with a fact | 187 |
-| built-instance creatures in scope | 1,433 |
+| built-instance creatures in scope | 1,439 |
 | built-instance creatures with a fact | 293 |
 | vendors in scope (vendor_inventories.json) | 80 |
 | vendors with retail stock | 66 |
@@ -23,7 +23,7 @@ This page compares what Bezgelor holds with the facts harvested from archived re
 | items with a retail fact (any) | 4,672 |
 | quests in scope | 799 |
 | quests with a fact | 654 |
-| creatures with a retail capture (Health and Level) | 2,255 |
+| creatures with a retail capture (Health and Level) | 2,257 |
 
 Scope of this pass: every creature spawned in Northern Wilds, Algoroc, Celestion, Everstar Grove, Crimson Isle, Levian Bay and Whitevale, every creature of a built instance, the vendors among them, and the quests of those zones. "Items our data touches" are the items in the stock of those vendors, the junk, material and meat pools of those creatures, and the reward items of those quests. Pages not yet fetched count as **no source**; the harvest is resumable (`tools/ground_truth/harvest.py`).
 
@@ -33,16 +33,16 @@ The ids in the facts are the client's: ability rows: 1,579; ability spell ids th
 
 | Area | confirmed | contradicted | filled | no source |
 |---|---:|---:|---:|---:|
-| creature level | 326 | 2 | 2 | 4618 |
-| creature health | 224 | 106 | 0 | 4618 |
-| creature abilities | 77 | 56 | 154 | 4661 |
-| creature health vs retail capture | 2240 | 15 | 0 | 2693 |
+| creature level | 326 | 2 | 2 | 4624 |
+| creature health | 224 | 106 | 0 | 4624 |
+| creature abilities | 77 | 56 | 154 | 4667 |
+| creature health vs retail capture | 2242 | 15 | 0 | 2697 |
 | guide numbers (Dulfy, patch notes) | 12 | 12 | 30 | 0 |
-| instance creature level | 260 | 0 | 2 | 1171 |
-| instance creature health | 160 | 102 | 0 | 1171 |
-| instance creature abilities | 77 | 56 | 148 | 1152 |
+| instance creature level | 260 | 0 | 2 | 1177 |
+| instance creature health | 160 | 102 | 0 | 1177 |
+| instance creature abilities | 77 | 56 | 148 | 1158 |
 | vendor stock | 9 | 56 | 1 | 14 |
-| drop pools | 2 | 102 | 103 | 4741 |
+| drop pools | 2 | 102 | 103 | 4747 |
 | quest level | 652 | 2 | 0 | 145 |
 | quest minimum level | 652 | 2 | 0 | 145 |
 | quest giver | 537 | 2 | 50 | 210 |
@@ -60,7 +60,7 @@ The ids in the facts are the client's: ability rows: 1,579; ability spell ids th
 
 ## Health: the formula against the retail captures (final era)
 
-The NexusForever world database holds, for each captured spawn, the Health and Level the retail server sent; the captures are from the final live era (see Versions above). For the 2,255 scope creatures that have both, the server's formula gives the captured health (within 1.5%) for **2,240**; median ratio ours/retail 1.000. Before the correction of 2026-10-12 (the table default alone: no Stamina term, no Creature2OverrideProperties) it was 25, median 0.797. Where Jabbithole also has a page for the same creature, the captured health equals the archive's health at the same level in 114 of 120 comparisons, so the two sources corroborate each other.
+The NexusForever world database holds, for each captured spawn, the Health and Level the retail server sent; the captures are from the final live era (see Versions above). For the 2,257 scope creatures that have both, the server's formula gives the captured health (within 1.5%) for **2,242**; median ratio ours/retail 1.000. Before the correction of 2026-10-12 (the table default alone: no Stamina term, no Creature2OverrideProperties) it was 25, median 0.797. Where Jabbithole also has a page for the same creature, the captured health equals the archive's health at the same level in 114 of 120 comparisons, so the two sources corroborate each other.
 
 | Level band | creatures | median ours/retail | within 1.5% | before: median | before: within |
 |---|---:|---:|---:|---:|---:|
@@ -68,7 +68,7 @@ The NexusForever world database holds, for each captured spawn, the Health and L
 | 11-20 | 349 | 1.0 | 348 | 0.801 | 1 |
 | 21-30 | 586 | 1.0 | 584 | 0.847 | 0 |
 | 31-40 | 18 | 1.0 | 18 | 0.885 | 0 |
-| 41-50 | 115 | 1.0 | 115 | 0.888 | 0 |
+| 41-50 | 117 | 1.0 | 117 | 0.888 | 0 |
 | 51-60 | 45 | 1.0 | 45 | 0.888 | 0 |
 | 61-70 | 2 | 1.0 | 2 | 0.888 | 0 |
 

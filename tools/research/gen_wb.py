@@ -13,7 +13,7 @@ BOSSES = [
     dict(slug='mechathorn', boss=44195, controller=None, pe=586, spells=r'Farside - Mechathorn', adds=[44176, 44412, 54017, 58574, 72018]),
     dict(slug='king-plush', boss=71731, controller=71834, pe=847, spells=r'Galeras - King Plush', adds=[]),
     dict(slug='gargantua', boss=56829, controller=None, pe=852, spells=r'Defile - Gargantua', adds=[71976, 71978, 71981]),
-    dict(slug='scorchwing', boss=53918, controller=72034, pe=855, spells=r'Zone Boss.{0,4}Scorchwing', adds=[]),
+    dict(slug='scorchwing', boss=53918, controller=72034, pe=855, spells=r'Zone Boss.{0,4}Scorchwing', adds=[59738, 59744, 59746, 59716, 54666, 63534]),
     dict(slug='tower-engineer-renhakul', boss=70445, controller=72905, pe=870, spells=r'Renhakul', adds=[]),
     dict(slug='sulak', boss=44661, controller=73476, pe=641, spells=r'\(ct\) Sulak|Sulak - Mutated', adds=[]),
 ]

@@ -69,6 +69,37 @@ Spell4 rows whose internal description names this boss. Telegraph params follow 
 - Spawn the boss at the boss location above and the Data Cache at its location. Open tagging and reward bags for all participants (https://wildstar.fandom.com/wiki/Patch_10/21/2015).
 - Ability cadences aren't published. Start with the cast times above and **guess** cooldowns of 15-30s for single-target abilities and 45-60s for raid-wide ones.
 
+## Level 2 (2026-10-13)
+
+`BezgelorWorld.Scripts.Dreamspore` (an encounter module, `script.module` in `world-bosses.json`) on the
+generic encounter runner, the `WorldBoss` map script for the lifecycle, and `Scripts.BossKit` for the
+timed ground zones the modules share. Full account, sources and the client test checklist:
+`docs/research/2026-10-13-world-bosses-level-2.md`. Era: the target is the final live game (the
+Reloaded build of 2015-09-29 and later); older facts are marked with their era.
+
+**Level 1.** She spawns at her anchor (WorldLocation2 23850) when public event 590 starts (summon, natural respawn 24 to 48
+hours); the countdown is objective 5022, the kill objective 2658. Level 50, health 16,781,287 (formula); before the
+Reloaded patch she was the Hoarding Stemdragon, level 10, about 1.27 million (reference, older era). The kill ends
+the event with rewards for everyone; loot is generic. Real abilities, no phases or enrage (none is documented).
+
+Reference: "Hoarding Stemdragon has been renamed to Dreamspore ... the encounter has received a major update"
+(Reloaded notes); "avoid the carrot-like hallucinations caused by its spores" (Gaiscioch world boss thread).
+
+| Mechanic | Spell4 | How | Label |
+|---|---|---|---|
+| Pollinate | 80065 | three 100 degree cones in turn, a knockback each; the pipeline's | derived |
+| Net of Thorns | 63705 | twelve spokes in turn over 6.5 s, a 5 s root, 8.0 x assault power; the pipeline's | derived |
+| Pollen Cloud | 64815 -> 64814, 63816 | an 8 m impact under two players (a hazard unit casts it), then a 5 m cloud for 30 s whose Allergic Reaction is 10% more damage taken | derived; the zone is designed delivery |
+| Spore Pods | 63554 -> 63401 | six pods (57012) fall in the offsets of the spell's six circles | derived |
+| Release Spores | 63400 -> 63398 / 63399 | a pod that is killed (or has lived 20 s) releases spores where it stood: poisonous (a 10 m circle, a 4 s build-up, then 4.5 x support power every 0.5 s for 11 s) or medicinal (+20% damage dealt, -20% damage taken) | derived values; the pod's behaviour is a guess |
+| Psychotropic Spores | 63652 -> 63653 -> 63326 | a 3 m circle on a player (3 s) and 30 s of magic damage; 5 s on the Impossibly Large Vegetable (57055) comes for him, dashes at 6 s and swings Carrot Crush (9.1 s) at 12 s, which hurts him and whoever is within 6 m (5.0 x assault power) | derived spells; the hallucination's script is a guess |
+| Cadences | | Pollinate 24 s, Spore Pods 45 s, Pollen Cloud 40 s, Psychotropic Spores 60 s, Net of Thorns 55 s | guess |
+| Damage scale 0.4, leash 100 | | Kraggar's, not simulated (#278) | guess |
+
+Not built: the heal of the medicinal spores, the disorient of the poison, a hallucination only its victim sees,
+Carrot Crush's real shape (#276); a warning before the instant casts (#273); the Data Cache summon (#181).
+
+
 ## Open questions
 
 - Ability cooldowns and phase thresholds.

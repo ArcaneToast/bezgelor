@@ -45,7 +45,7 @@ defmodule BezgelorWorld.Scripts.Kraggar do
   require Logger
 
   alias BezgelorWorld.Script.{Context, Encounter}
-  alias BezgelorWorld.Spell.DamageCalculator
+  alias BezgelorWorld.Scripts.BossKit
 
   @quakes [66_694, 83_056, 83_057, 83_058]
   # Channel length of each quake (Spell4 channelMaxTime): 7, 8, 9 and 10 s, one pulse a second.
@@ -246,46 +246,9 @@ defmodule BezgelorWorld.Scripts.Kraggar do
 
   # -- damage -----------------------------------------------------------------------
 
-  # Every live player within `range` of the boss takes `power` x his assault power.
-  defp hurt_players(ctx, range, power) do
-    case Context.owner(ctx) do
-      %{position: position} -> hurt_at(ctx, position, range, power)
-      _ -> []
-    end
-  end
-
-  defp hurt_at(ctx, position, range, power) do
-    raw = raw_damage(ctx, power)
-    for p <- Context.players_in_range(ctx, position, range), do: {:hurt, p.guid, mitigated(ctx, p, raw), :self}
-  end
-
-  # `power` x the boss's assault power (rating x GameFormula 1266's scale) x his physical damage-dealt
-  # multiplier (the encounter's `damage_scale` tuning): the spell's Damage row, before variance and armor.
-  defp raw_damage(ctx, power) do
-    with %{entity: entity} <- ctx.owner && ctx.z.zone_creatures.creatures[ctx.owner] do
-      props =
-        BezgelorWorld.CreatureProperties.properties(entity.creature_id, entity.level || 50)
-        |> Map.merge(Map.get(entity, :properties) || %{})
-
-      scale =
-        case BezgelorData.Store.get_game_formula(1266) do
-          {:ok, f} -> f.datafloat0
-          _ -> 0.25
-        end
-
-      trunc(power * props[35] * scale * (props[141] || 1.0))
-    else
-      _ -> 0
-    end
-  end
-
-  # Physical armor mitigation of the player's own properties (the damage formula's).
-  defp mitigated(ctx, player, raw) do
-    case get_in(ctx.z.player_info, [player.guid, :properties]) do
-      %{} = properties -> round(raw * (1 - DamageCalculator.mitigation(%{level: player.level || 50, properties: properties}, 1)))
-      _ -> raw
-    end
-  end
+  # (the shared rule is BossKit's: `power` x his assault power x his damage scale, after the player's armor)
+  defp hurt_players(ctx, range, power), do: BossKit.hurt_around_owner(ctx, range, power, BossKit.physical())
+  defp hurt_at(ctx, position, range, power), do: BossKit.hurt_at(ctx, position, range, power, BossKit.physical())
 
   defp result_actions({actions, _state}) when is_list(actions), do: actions
   defp result_actions(actions) when is_list(actions), do: actions

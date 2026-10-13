@@ -7,8 +7,9 @@ defmodule BezgelorWorld.Script.Commands do
     * `!script errors` - its recent script errors
     * `!script reload` - reload changed script modules and the encounter data
       (`BezgelorWorld.Script.Registry.reload/0`)
-    * `!script signal <name>` - send `on_signal(name)` to your zone's map
-      scripts (world bosses: `summon`, `spawn_now`, `despawn`)
+    * `!script signal <name> [boss]` - send `on_signal(name)` to your zone's map
+      scripts (world bosses: `summon`, `spawn_now`, `despawn`; where a world has
+      several, `[boss]` is the slug of one, otherwise the nearest hears it)
     * `!script cinematic <name>` - play a cinematic to yourself
       (#{Enum.join(~w(northern_wilds everstar crimson levian tutorial), ", ")})
     * `!script damage <percent>` - your target loses that share of its
@@ -30,7 +31,7 @@ defmodule BezgelorWorld.Script.Commands do
     "tutorial" => BezgelorWorld.Cinematic.NoviceTutorialOnEnter
   }
 
-  @usage "Usage: !script list | errors | reload | signal <name> | cinematic <" <>
+  @usage "Usage: !script list | errors | reload | signal <name> [boss] | cinematic <" <>
            Enum.join(Map.keys(@cinematics) |> Enum.sort(), "|") <> "> | damage <percent>"
 
   @doc "Cinematic names for `!script cinematic` (and the portal)."
@@ -77,11 +78,8 @@ defmodule BezgelorWorld.Script.Commands do
     end
   end
 
-  def run(["signal", name], zone, guid) do
-    Logger.info("[Script] GM #{guid} signals #{name} in zone #{inspect(zone)}")
-    :ok = Instance.scripts(zone, {:signal_maps, name, %{gm: guid}})
-    "Signal #{name} sent to this zone's map scripts."
-  end
+  def run(["signal", name], zone, guid), do: signal(name, nil, zone, guid)
+  def run(["signal", name, boss], zone, guid), do: signal(name, boss, zone, guid)
 
   def run(["cinematic", name], zone, guid) do
     case Map.fetch(@cinematics, name) do
@@ -108,4 +106,20 @@ defmodule BezgelorWorld.Script.Commands do
   end
 
   def run(_args, _zone, _guid), do: @usage
+
+  # A world with several world bosses: `!script signal summon metal-maw` names one; without a name the boss
+  # whose anchor is nearest the GM hears it (BezgelorWorld.Scripts.WorldBoss.mine?/2).
+  defp signal(name, boss, zone, guid) do
+    Logger.info("[Script] GM #{guid} signals #{name}#{boss && " (#{boss})"} in zone #{inspect(zone)}")
+
+    position =
+      case Instance.get_entity(zone, guid) do
+        {:ok, %{position: position}} -> position
+        _ -> nil
+      end
+
+    data = %{gm: guid, position: position} |> then(&if(boss, do: Map.put(&1, :boss, boss), else: &1))
+    :ok = Instance.scripts(zone, {:signal_maps, name, data})
+    "Signal #{name} sent to this zone's map scripts#{boss && " (boss #{boss})"}."
+  end
 end

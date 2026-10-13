@@ -90,6 +90,39 @@ Spell4 rows whose internal description names this boss. Telegraph params follow 
 - Spawn the boss at the boss location above and the Data Cache at its location. Open tagging and reward bags for all participants (https://wildstar.fandom.com/wiki/Patch_10/21/2015).
 - Ability cadences aren't published. Start with the cast times above and **guess** cooldowns of 15-30s for single-target abilities and 45-60s for raid-wide ones.
 
+## Level 2 (2026-10-13)
+
+`BezgelorWorld.Scripts.MetalMawPrime` (an encounter module, `script.module` in `world-bosses.json`) on the
+generic encounter runner, the `WorldBoss` map script for the lifecycle, and `Scripts.BossKit` for the
+timed ground zones the modules share. Full account, sources and the client test checklist:
+`docs/research/2026-10-13-world-bosses-level-2.md`. Era: the target is the final live game (the
+Reloaded build of 2015-09-29 and later); older facts are marked with their era.
+
+**Level 1.** He spawns at his anchor (WorldLocation2 19382) when the public event 177 starts, summoned like Metal Maw; the
+arrival countdown is objective 2685 ("his shield is failing", 120 s), the kill objective 578. Level 50, health
+16,781,287 (formula). Before the Reloaded patch he sat in a dome that a console released (reference: Jabbithole
+"Activate the console to release Metal Maw"; level 30, 4,158,051 and Dulfy's 4.1 million, older era); the dome, its
+console and the cage are not spawned. Loot as for Metal Maw. Phases: System Upgrade at 60% and 30% of his health
+(guess), no enrage.
+
+Reference: "he becomes untargetable when he flies up to fire lasers" (the Gaiscioch world boss thread).
+
+| Mechanic | Spell4 | How | Label |
+|---|---|---|---|
+| Thrust Blitz, Point Blank Plasma Beam, Astro Drop | 69615, 66604, 66611 | the pipeline's (circle 12 m; a 270 degree cone and a ring with a knockdown; a 16 m circle at a player); two Destructo Drones (58649) come out of the Point Blank beam and go after 3 s | derived |
+| Tri-Plasma Beam | 66458 -> 66459 | three parallel lines for 30 s, 4.0 x assault power a second to whoever stands in one, turning 90 degrees every 10 s | derived values; the turning is designed (guess) |
+| Genetic Transfiguration | 82983, rows 82984 / 82985 | a 70 m line; those it hits are "deconstructed" (less damage dealt, more taken, 10 s), he is "reconstructed" (the reverse, 15 s) | derived rows; who gets which is a guess |
+| Discombobulate | 82997, 82998, 83002 | the pull of everyone 15 to 70 m away to 8 m from him at the start, 6.0 x assault power of tech damage within 15 m when the 4 s cast has run | derived values; designed delivery |
+| Reckless Plasma Barrage | 66606 -> 66608 / 66610 -> 66611 | untargetable while he flies (reference), 15 s of missiles from both hands (4 m circle under a random player every 1.5 s each, 1.0 x assault power: a guess), then the Astro Drop | reference (untargetable), derived spells |
+| Deploy Repair Drones | 68529 | three Repair Drones (58695) for 120 s that repair him 1% of his health every 5 s each | derived summon; the repair is a guess |
+| System Upgrade | 83006 | cast as the phase change at 60% and 30%: +50% to tech damage (property 142), stacking | derived spell; thresholds a guess |
+| Cadences | | Thrust Blitz 45 s, Point Blank 40 s, Genetic Transfiguration 55 s, Tri-Plasma 80 s, Discombobulate 90 s, Repair Drones 100 s, Barrage 120 s | guess |
+| Damage scale 0.4, leash 100 | | Kraggar's, not simulated (#278) | guess |
+
+Not built: the barrage's aura, the dome and cage, the leap of Thrust Blitz, what the Repair Drones really do
+(#277), a warning before the missiles (#273), the Data Cache summon (#181).
+
+
 ## Open questions
 
 - Ability cooldowns and phase thresholds.

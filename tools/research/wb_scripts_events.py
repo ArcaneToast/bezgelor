@@ -1,0 +1,44 @@
+"""The public event definitions of the Level 2 world bosses (appended to public_event_definitions.json as text, because
+that file is hand-formatted and its layout is kept).
+
+Called by wb_scripts.py. An event whose id is already in the file is left as it is.
+"""
+import json
+import re
+
+WHERE = {'metal-maw': 'Deradune, Bloodfire Savannah', 'metal-maw-prime': 'Whitevale, Deepfreeze Containment',
+         'scorchwing': "Blighthaven, Scorchwing's Landing", 'dreamspore': 'Ellevar, Glintrock Dale'}
+
+
+def definition(inst):
+    """How the server runs the event: started by the world boss script, its area round the boss (guess), the kill
+    objective's unit, the arrival countdown allowed to fail (objective types 0 and 13 of the client table)."""
+    e = inst['encounters'][0]
+    kill = [o for o in inst['objectives'] if o['type'] == 0][0]
+    countdown = [o for o in inst['objectives'] if o['type'] == 13 and o.get('timer_ms') == 120000][0]
+    x, y, z = e['location']['position']
+    basis = ("started by the WorldBoss script (docs/world-bosses/%s.md); the area is a 150 m circle round the boss's WorldLocation2 %d "
+             "(radius %.0f), widened for the fight and to take in its Progenitor Data Cache (guess); the kill objective %d is the "
+             "boss's, the arrival countdown %d may fail without failing the event (derived from the objective types)"
+             % (inst['slug'], e['location']['world_location2_id'], e['location']['radius'], kill['objective_id'], countdown['objective_id']))
+    return ('    {\n'
+            '      "id": %d,\n'
+            '      "name": %s,\n'
+            '      "provenance": "guess", "basis": %s,\n'
+            '      "start": {"kind": "script"},\n'
+            '      "anchor": [%.1f, %.1f, %.1f],\n'
+            '      "radius": 150,\n'
+            '      "units": [{"objective": %d, "creature_ids": [%d]}],\n'
+            '      "may_fail": [%d]\n'
+            '    }' % (inst['public_event_ids'][0], json.dumps('%s (%s)' % (inst['name'], WHERE[inst['slug']])), json.dumps(basis),
+                       x, y, z, kill['objective_id'], e['creature_id']['normal'], countdown['objective_id']))
+
+
+def append_events(path, boss_data, slugs):
+    text = open(path).read()
+    ids = {int(i) for i in re.findall(r'"id":\s*(\d+),\s*\n\s*"name"', text)}
+    new = [definition(i) for i in boss_data['instances'] if i['slug'] in slugs and i['public_event_ids'][0] not in ids]
+    if not new:
+        return
+    end = text.rindex('\n  ]')
+    open(path, 'w').write(text[:end] + ',\n' + ',\n'.join(new) + text[end:])

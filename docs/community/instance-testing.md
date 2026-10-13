@@ -342,6 +342,54 @@ Deaths are totals over the runs; nobody is resurrected during a pull. Issues: [#
 
 What the retail reference rests on: No retail kill time is published. The 5 to 15 minute range is a guess for a world boss that an official 2015 post says was balanced for 20 players (1 to 2 tanks, 2 to 3 healers, the rest damage).
 
+### Metal Maw (world boss, level 50)
+
+Fidelity level 2. **Not simulated yet.**
+
+| Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
+|---|---:|---:|---:|---|---|---|---|
+| Metal Maw | 2 | 16,781,287 (formula) | 0.4 | not simulated yet |  | none recorded | #279, #273, #274, #278, #181 |
+
+Issues: [#279](https://github.com/jrimmer/bezgelor/issues/279) (client test); #273 instant casts, #274 jump-aware Shockwave, #278 simulator, #181 Data Cache, respawn.
+
+What the retail reference rests on: No retail kill time is published for him and he has not been simulated: the damage scale (0.4) is Kraggar's, the same creature class tuned for a group of about 20.
+
+### Metal Maw Prime (world boss, level 50)
+
+Fidelity level 2. **Not simulated yet.**
+
+| Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
+|---|---:|---:|---:|---|---|---|---|
+| Metal Maw Prime | 2 | 16,781,287 (formula) | 0.4 | not simulated yet |  | none recorded | #279, #273, #277, #278, #181 |
+
+Issues: [#279](https://github.com/jrimmer/bezgelor/issues/279) (client test); #273 instant casts, #277 aura, dome, drones, #278 simulator, #181 Data Cache, respawn.
+
+What the retail reference rests on: No retail kill time is published for him and he has not been simulated: the damage scale (0.4) is Kraggar's, the same creature class tuned for a group of about 20.
+
+### Scorchwing (world boss, level 50)
+
+Fidelity level 2. **Not simulated yet.**
+
+| Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
+|---|---:|---:|---:|---|---|---|---|
+| Scorchwing | 2 | 15,633,211 (formula) | 0.4 | not simulated yet |  | none recorded | #279, #273, #274, #275, #278, #181 |
+
+Issues: [#279](https://github.com/jrimmer/bezgelor/issues/279) (client test); #273 instant casts, #274 Wind Buffet push, #275 egg, Scorchlings, yetis, #278 simulator, #181 Data Cache, respawn.
+
+What the retail reference rests on: No retail kill time is published for her and she has not been simulated: the damage scale (0.4) is Kraggar's (tier 5 instead of 6), tuned for a group of about 20.
+
+### Dreamspore (world boss, level 50)
+
+Fidelity level 2. **Not simulated yet.**
+
+| Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
+|---|---:|---:|---:|---|---|---|---|
+| Dreamspore | 2 | 16,781,287 (formula) | 0.4 | not simulated yet |  | none recorded | #279, #273, #276, #278, #181 |
+
+Issues: [#279](https://github.com/jrimmer/bezgelor/issues/279) (client test); #273 instant casts, #276 spore heal, hallucination, #278 simulator, #181 Data Cache, respawn.
+
+What the retail reference rests on: No retail kill time is published for her and she has not been simulated: the damage scale (0.4) is Kraggar's, the same creature class tuned for a group of about 20.
+
 ## Everything else
 
 ### Researched, not built to Level 2
@@ -358,7 +406,7 @@ These have client data and a research doc (labelled reference, derived or guess)
 | The Siege of Tempest Refuge | adventure | 2 |
 | War of the Wilds | adventure | 5 |
 
-World bosses with the same status: Metal Maw, Metal Maw Prime, King Honeygrave, Dreamspore, Grendelus the Guardian, Zoetic, Mechathorn, King Plush, Gargantua, Scorchwing, Tower-Engineer Renhakul, Sulak the Xenophage.
+World bosses with the same status: King Honeygrave, Grendelus the Guardian, Zoetic, Mechathorn, King Plush, Gargantua, Tower-Engineer Renhakul, Sulak the Xenophage.
 
 <!-- results:end -->
 

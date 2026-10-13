@@ -961,6 +961,177 @@
        0.7071
       ],
       "provenance": "derived"
+     },
+     "script": {
+      "module": "MetalMaw",
+      "provenance": "guess",
+      "basis": "Level 2 (docs/research/2026-10-13-world-bosses-level-2.md): the kit is the Reloaded one (https://wildstar.fandom.com/wiki/Patch_09/29/2015). The final-game spells are the ones with the Reloaded ids (80137 and up) and the rows without Afterburner/Caustic Belch. No guide gives a cadence, a phase or an enrage for him; the fight is one phase.",
+      "world_boss": {
+       "natural_respawn_hours": [
+        24,
+        48
+       ],
+       "arrival_countdown_ms": 120000,
+       "provenance": "reference",
+       "basis": "reference (official post 2015-11-12: bosses return after a day or two; patch 12/09/2015: a two minute delay before a world boss spawns) / derived (the countdown objective is 120000 ms)"
+      },
+      "encounter": {
+       "creature_id": 24740,
+       "name": "Metal Maw",
+       "leash_range": 100.0,
+       "despawn_on_reset": true,
+       "auto_attack": [
+        63334
+       ],
+       "on_reset": [
+        {
+         "signal": "map",
+         "name": "boss_reset",
+         "data": {
+          "boss": "metal-maw"
+         }
+        }
+       ],
+       "phases": [
+        {
+         "id": 1,
+         "health_below": 100,
+         "provenance": "guess",
+         "basis": "no phase or enrage is documented for Metal Maw; the Reloaded notes list only attacks"
+        }
+       ],
+       "abilities": [
+        {
+         "name": "Thrust Blitz",
+         "spell4_id": 40797,
+         "first_ms": 25000,
+         "target": "random_player",
+         "provenance": "guess",
+         "basis": "the leap with its extra jumpable AE (Shockwave 80142, its proxy): reference: the Reloaded patch (https://wildstar.fandom.com/wiki/Patch_09/29/2015) removed Afterburner and the breath attacks, made the laser field last longer, cast twice in a row and come more often, gave the leap an extra jumpable AE and made Foot Stomps target 5 players with a grenade that spawns an add; spell, cast time and telegraphs derived (Spell4 40797); the cadence is a guess (no guide gives one)",
+         "every_ms": 45000,
+         "jitter_ms": 5000
+        },
+        {
+         "name": "Foot Stomp",
+         "spell4_id": 80143,
+         "first_ms": 15000,
+         "target": "target",
+         "provenance": "guess",
+         "basis": "right hand; reference: the Reloaded patch (https://wildstar.fandom.com/wiki/Patch_09/29/2015) removed Afterburner and the breath attacks, made the laser field last longer, cast twice in a row and come more often, gave the leap an extra jumpable AE and made Foot Stomps target 5 players with a grenade that spawns an add; spell, cast time and telegraphs derived (Spell4 80143); the cadence is a guess (no guide gives one)",
+         "every_ms": 40000,
+         "jitter_ms": 2000
+        },
+        {
+         "name": "Foot Stomp (left hand)",
+         "spell4_id": 80144,
+         "first_ms": 3600000,
+         "target": "target",
+         "provenance": "guess",
+         "basis": "left hand, 2.6 s after the right (the right's cast is 2.0 s); spell, cast time and telegraphs derived (Spell4 80144); it is cast as part of Foot Stomp (the order and the gaps are a guess)",
+         "triggered_by": "Foot Stomp"
+        },
+        {
+         "name": "Drone Missile",
+         "spell4_id": 80146,
+         "first_ms": 3600000,
+         "target": "random_other",
+         "provenance": "guess",
+         "basis": "5 players get a grenade (tracking 5 m circle, 3 s) that spawns an add where it lands: reference: the Reloaded patch (https://wildstar.fandom.com/wiki/Patch_09/29/2015) removed Afterburner and the breath attacks, made the laser field last longer, cast twice in a row and come more often, gave the leap an extra jumpable AE and made Foot Stomps target 5 players with a grenade that spawns an add; spell, cast time and telegraphs derived (Spell4 80146); it is cast as part of Foot Stomp (the order and the gaps are a guess)",
+         "hazard": {
+          "creature": 26762,
+          "linger_ms": 3500,
+          "faction": 881
+         },
+         "burst": {
+          "count": 5,
+          "every_ms": 300
+         },
+         "triggered_by": "Foot Stomp"
+        },
+        {
+         "name": "Plasma Beam",
+         "spell4_id": 41304,
+         "first_ms": 30000,
+         "target": "random_player",
+         "provenance": "guess",
+         "basis": "the laser field; the module draws a 12 s burning line and casts it twice in a row: reference: the Reloaded patch (https://wildstar.fandom.com/wiki/Patch_09/29/2015) removed Afterburner and the breath attacks, made the laser field last longer, cast twice in a row and come more often, gave the leap an extra jumpable AE and made Foot Stomps target 5 players with a grenade that spawns an add; spell, cast time and telegraphs derived (Spell4 41304); the cadence is a guess (no guide gives one)",
+         "every_ms": 55000,
+         "jitter_ms": 5000
+        },
+        {
+         "name": "Release Drones",
+         "spell4_id": 63374,
+         "first_ms": 45000,
+         "target": "self",
+         "provenance": "guess",
+         "basis": "two groups of three Defender Drones (56918), 10 s each; spell, cast time and telegraphs derived (Spell4 63374); the cadence is a guess (no guide gives one)",
+         "every_ms": 75000
+        },
+        {
+         "name": "Reckless Bombardment",
+         "spell4_id": 40907,
+         "first_ms": 70000,
+         "target": "self",
+         "provenance": "guess",
+         "basis": "he takes off, fires from both hands for 15 s and crashes (Proxies 40910 / 40991 / 41024); spell, cast time and telegraphs derived (Spell4 40907); the cadence is a guess (no guide gives one)",
+         "every_ms": 100000
+        },
+        {
+         "name": "Reckless Bombardment (left hand)",
+         "spell4_id": 40911,
+         "first_ms": 3600000,
+         "target": "random_player",
+         "provenance": "guess",
+         "basis": "a 3 m circle under a random player each second for the channel's 15 s (40910: channel 15000, pulse 1000); spell, cast time and telegraphs derived (Spell4 40911); it is cast as part of Reckless Bombardment (the order and the gaps are a guess)",
+         "hazard": {
+          "creature": 26762,
+          "linger_ms": 1500,
+          "faction": 881
+         },
+         "burst": {
+          "count": 15,
+          "every_ms": 1000
+         },
+         "triggered_by": "Reckless Bombardment"
+        },
+        {
+         "name": "Reckless Bombardment (right hand)",
+         "spell4_id": 40992,
+         "first_ms": 3600000,
+         "target": "random_player",
+         "provenance": "guess",
+         "basis": "the same from the right hand (40991: channel 15000, pulse 1000); spell, cast time and telegraphs derived (Spell4 40992); it is cast as part of Reckless Bombardment (the order and the gaps are a guess)",
+         "hazard": {
+          "creature": 26762,
+          "linger_ms": 1500,
+          "faction": 881
+         },
+         "burst": {
+          "count": 15,
+          "every_ms": 1000
+         },
+         "triggered_by": "Reckless Bombardment"
+        },
+        {
+         "name": "Crash",
+         "spell4_id": 41024,
+         "first_ms": 3600000,
+         "target": "random_player",
+         "provenance": "guess",
+         "basis": "he lands on a player: a 16 m circle and a 15 to 70 m ring (cast 3.0 s); spell, cast time and telegraphs derived (Spell4 41024); it is cast as part of Reckless Bombardment (the order and the gaps are a guess)",
+         "triggered_by": "Reckless Bombardment"
+        }
+       ],
+       "tuning": {
+        "normal": {
+         "damage_scale": 0.4,
+         "provenance": "guess",
+         "basis": "Kraggar is the same creature class (Raid Prime, tier 6, level 50) and the encounter simulator tuned him at 0.4 for a group of about 20 (docs/community/test-reports/kraggar-sim-2026-10-12.md: killed in 6:32 with 6 deaths); the official 2015 post says world bosses are balanced for 20. Health is the client formula's, untouched. Not simulated for this boss"
+        }
+       },
+       "provenance": "guess",
+       "basis": "derived kit (client tables), guessed cadences; leash 100 as for Kraggar (a group dodging fields and lines draws him far)"
+      }
      }
     }
    ],
@@ -2554,6 +2725,193 @@
        -0.3617
       ],
       "provenance": "derived"
+     },
+     "script": {
+      "module": "MetalMawPrime",
+      "provenance": "guess",
+      "basis": "Level 2 (docs/research/2026-10-13-world-bosses-level-2.md): his Spell4 kit (Whitevale - Metal Maw Prime, including the post-Reloaded Genetic Transfiguration, Discombobulate and System Upgrade, ids 82983 to 83009). The public record says only that he is untargetable when he flies up to fire lasers (https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html); no guide gives a cadence or a phase.",
+      "world_boss": {
+       "natural_respawn_hours": [
+        24,
+        48
+       ],
+       "arrival_countdown_ms": 120000,
+       "provenance": "reference",
+       "basis": "reference (official post 2015-11-12: bosses return after a day or two; patch 12/09/2015: a two minute delay before a world boss spawns) / derived (the countdown objective is 120000 ms)"
+      },
+      "encounter": {
+       "creature_id": 26190,
+       "name": "Metal Maw Prime",
+       "leash_range": 100.0,
+       "despawn_on_reset": true,
+       "auto_attack": [
+        83009
+       ],
+       "on_reset": [
+        {
+         "signal": "map",
+         "name": "boss_reset",
+         "data": {
+          "boss": "metal-maw-prime"
+         }
+        }
+       ],
+       "phases": [
+        {
+         "id": 1,
+         "health_below": 100,
+         "provenance": "guess",
+         "basis": "no phase is documented"
+        },
+        {
+         "id": 2,
+         "health_below": 60,
+         "on_enter": [
+          {
+           "cast": 83006,
+           "target": "self"
+          }
+         ],
+         "provenance": "guess",
+         "basis": "System Upgrade (Spell4 83006: Scale and +50% to property 142, cast 2.0 s) is cast as a phase change; where, and how often, is a guess"
+        },
+        {
+         "id": 3,
+         "health_below": 30,
+         "on_enter": [
+          {
+           "cast": 83006,
+           "target": "self"
+          }
+         ],
+         "provenance": "guess",
+         "basis": "the second System Upgrade (guess, as above)"
+        }
+       ],
+       "abilities": [
+        {
+         "name": "Thrust Blitz",
+         "spell4_id": 69615,
+         "first_ms": 25000,
+         "target": "random_player",
+         "provenance": "guess",
+         "basis": "a 12 m circle round him with a knockback, cast 3.5 s; spell, cast time and telegraphs derived (Spell4 69615); the cadence is a guess (no guide gives one)",
+         "every_ms": 45000,
+         "jitter_ms": 5000
+        },
+        {
+         "name": "Tri-Plasma Beam",
+         "spell4_id": 66458,
+         "first_ms": 40000,
+         "target": "random_player",
+         "provenance": "guess",
+         "basis": "three parallel lines for 30 s (Proxy 66459, Damage 4.0 x assault power a second); the module keeps them as a zone and turns them; spell, cast time and telegraphs derived (Spell4 66458); the cadence is a guess (no guide gives one)",
+         "every_ms": 80000,
+         "jitter_ms": 5000
+        },
+        {
+         "name": "Point Blank Plasma Beam",
+         "spell4_id": 66604,
+         "first_ms": 18000,
+         "target": "self",
+         "provenance": "guess",
+         "basis": "a 270 degree cone round him and a ring, knockdown, and a Destructo Drone (SummonCreature 58649, 3 s); spell, cast time and telegraphs derived (Spell4 66604); the cadence is a guess (no guide gives one)",
+         "every_ms": 40000,
+         "jitter_ms": 3000
+        },
+        {
+         "name": "Genetic Transfiguration",
+         "spell4_id": 82983,
+         "first_ms": 32000,
+         "target": "random_player",
+         "provenance": "guess",
+         "basis": "a 70 m line (cast 4.0 s) whose hits are deconstructed, and he is reconstructed (82984 / 82985); spell, cast time and telegraphs derived (Spell4 82983); the cadence is a guess (no guide gives one)",
+         "every_ms": 55000,
+         "jitter_ms": 3000
+        },
+        {
+         "name": "Discombobulate",
+         "spell4_id": 82997,
+         "first_ms": 55000,
+         "target": "self",
+         "provenance": "guess",
+         "basis": "the pull (83002) and the damage (82998) when the 4.0 s cast has run; spell, cast time and telegraphs derived (Spell4 82997); the cadence is a guess (no guide gives one)",
+         "every_ms": 90000
+        },
+        {
+         "name": "Deploy Repair Drones",
+         "spell4_id": 68529,
+         "first_ms": 45000,
+         "target": "self",
+         "provenance": "guess",
+         "basis": "three Repair Drones (58695) for 120 s; spell, cast time and telegraphs derived (Spell4 68529); the cadence is a guess (no guide gives one)",
+         "every_ms": 100000
+        },
+        {
+         "name": "Reckless Plasma Barrage",
+         "spell4_id": 66606,
+         "first_ms": 75000,
+         "target": "self",
+         "provenance": "guess",
+         "basis": "he flies up, fires from both hands for 15 s and crashes (Proxies 66607 / 66609 / 66611); reference: untargetable while he flies up to fire lasers (https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html); spell, cast time and telegraphs derived (Spell4 66606); the cadence is a guess (no guide gives one)",
+         "every_ms": 120000
+        },
+        {
+         "name": "Reckless Plasma Barrage (left hand)",
+         "spell4_id": 66608,
+         "first_ms": 3600000,
+         "target": "random_player",
+         "provenance": "guess",
+         "basis": "a 4 m circle under a random player every 1.5 s for the channel's 15 s (66607: channel 15000, pulse 1500); spell, cast time and telegraphs derived (Spell4 66608); it is cast as part of Reckless Plasma Barrage (the order and the gaps are a guess)",
+         "hazard": {
+          "creature": 26762,
+          "linger_ms": 800,
+          "faction": 881
+         },
+         "burst": {
+          "count": 10,
+          "every_ms": 1500
+         },
+         "triggered_by": "Reckless Plasma Barrage"
+        },
+        {
+         "name": "Reckless Plasma Barrage (right hand)",
+         "spell4_id": 66608,
+         "first_ms": 3600000,
+         "target": "random_player",
+         "provenance": "guess",
+         "basis": "the same from the right hand (66609); the right-hand missile row 66610 has no telegraph, so the left's circle is drawn; spell, cast time and telegraphs derived (Spell4 66608); it is cast as part of Reckless Plasma Barrage (the order and the gaps are a guess)",
+         "hazard": {
+          "creature": 26762,
+          "linger_ms": 800,
+          "faction": 881
+         },
+         "burst": {
+          "count": 10,
+          "every_ms": 1500
+         },
+         "triggered_by": "Reckless Plasma Barrage"
+        },
+        {
+         "name": "Astro Drop",
+         "spell4_id": 66611,
+         "first_ms": 3600000,
+         "target": "random_player",
+         "provenance": "guess",
+         "basis": "he lands on a player: a 16 m circle, 8.25 x assault power (cast 3.0 s); spell, cast time and telegraphs derived (Spell4 66611); it is cast as part of Reckless Plasma Barrage (the order and the gaps are a guess)",
+         "triggered_by": "Reckless Plasma Barrage"
+        }
+       ],
+       "tuning": {
+        "normal": {
+         "damage_scale": 0.4,
+         "provenance": "guess",
+         "basis": "Kraggar is the same creature class (Raid Prime, tier 6, level 50) and the encounter simulator tuned him at 0.4 for a group of about 20 (docs/community/test-reports/kraggar-sim-2026-10-12.md: killed in 6:32 with 6 deaths); the official 2015 post says world bosses are balanced for 20. Health is the client formula's, untouched. Not simulated for this boss"
+        }
+       },
+       "provenance": "guess",
+       "basis": "derived kit (client tables), guessed cadences and phases; leash 100 as for Kraggar"
+      }
      }
     }
    ],
@@ -3648,7 +4006,10 @@
        "on_reset": [
         {
          "signal": "map",
-         "name": "boss_reset"
+         "name": "boss_reset",
+         "data": {
+          "boss": "kraggar"
+         }
         }
        ],
        "phases": [
@@ -5683,6 +6044,116 @@
        -0.298
       ],
       "provenance": "derived"
+     },
+     "script": {
+      "module": "Dreamspore",
+      "provenance": "guess",
+      "basis": "Level 2 (docs/research/2026-10-13-world-bosses-level-2.md). Reference: https://wildstar.fandom.com/wiki/Patch_09/29/2015 renamed her from the Hoarding Stemdragon and gave the encounter \"a major update\"; https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html says to avoid the carrot-like hallucinations her spores cause. Derived: her Spell4 rows (Ellevar - Dreamspore), the Spore Pod (57012) and Impossibly Large Vegetable (57055) creatures. Guess: the cadences, the pods' lifetime, what the hallucination does.",
+      "world_boss": {
+       "natural_respawn_hours": [
+        24,
+        48
+       ],
+       "arrival_countdown_ms": 120000,
+       "provenance": "reference",
+       "basis": "reference (official post 2015-11-12: bosses return after a day or two; patch 12/09/2015: a two minute delay before a world boss spawns) / derived (the countdown objective is 120000 ms)"
+      },
+      "encounter": {
+       "creature_id": 30921,
+       "name": "Dreamspore",
+       "leash_range": 100.0,
+       "despawn_on_reset": true,
+       "auto_attack": [
+        80063,
+        80064
+       ],
+       "on_reset": [
+        {
+         "signal": "map",
+         "name": "boss_reset",
+         "data": {
+          "boss": "dreamspore"
+         }
+        }
+       ],
+       "phases": [
+        {
+         "id": 1,
+         "health_below": 100,
+         "provenance": "guess",
+         "basis": "no phase or enrage is documented"
+        }
+       ],
+       "abilities": [
+        {
+         "name": "Pollinate",
+         "spell4_id": 80065,
+         "first_ms": 10000,
+         "target": "target",
+         "provenance": "guess",
+         "basis": "three cones one after the other (100 degrees, 40 m), a knockback each; spell, cast time and telegraphs derived (Spell4 80065); the cadence is a guess (no guide gives one)",
+         "every_ms": 24000,
+         "jitter_ms": 3000
+        },
+        {
+         "name": "Spore Pods",
+         "spell4_id": 63554,
+         "first_ms": 20000,
+         "target": "random_player",
+         "provenance": "guess",
+         "basis": "six pods fall round a player; a pod that is killed (or lives 20 s: a guess) releases spores, poisonous or medicinal; spell, cast time and telegraphs derived (Spell4 63554); the cadence is a guess (no guide gives one)",
+         "every_ms": 45000,
+         "jitter_ms": 3000
+        },
+        {
+         "name": "Pollen Cloud",
+         "spell4_id": 64815,
+         "first_ms": 32000,
+         "target": "random_player",
+         "provenance": "guess",
+         "basis": "an 8 m impact under a player and a 5 m cloud for 30 s whose Allergic Reaction (63816) is 10% more damage taken; spell, cast time and telegraphs derived (Spell4 64815); the cadence is a guess (no guide gives one)",
+         "every_ms": 40000,
+         "jitter_ms": 3000,
+         "hazard": {
+          "creature": 26762,
+          "linger_ms": 31000,
+          "faction": 239
+         },
+         "burst": {
+          "count": 2,
+          "every_ms": 3000
+         }
+        },
+        {
+         "name": "Psychotropic Spores",
+         "spell4_id": 63652,
+         "first_ms": 40000,
+         "target": "random_player",
+         "provenance": "guess",
+         "basis": "a 3 m circle on a player (63653, 3 s), 30 s of magic damage (63326) and a hallucination: the carrot; spell, cast time and telegraphs derived (Spell4 63652); the cadence is a guess (no guide gives one)",
+         "every_ms": 60000,
+         "jitter_ms": 5000
+        },
+        {
+         "name": "Net of Thorns",
+         "spell4_id": 63705,
+         "first_ms": 28000,
+         "target": "self",
+         "provenance": "guess",
+         "basis": "twelve spokes in turn over 6.5 s, a 5 s root (cc 2) and damage; spell, cast time and telegraphs derived (Spell4 63705); the cadence is a guess (no guide gives one)",
+         "every_ms": 55000
+        }
+       ],
+       "tuning": {
+        "normal": {
+         "damage_scale": 0.4,
+         "provenance": "guess",
+         "basis": "Kraggar is the same creature class (Raid Prime, tier 6, level 50) and the encounter simulator tuned him at 0.4 for a group of about 20 (docs/community/test-reports/kraggar-sim-2026-10-12.md: killed in 6:32 with 6 deaths); the official 2015 post says world bosses are balanced for 20. Health is the client formula's, untouched. Not simulated for this boss"
+        }
+       },
+       "provenance": "guess",
+       "basis": "derived kit (client tables), guessed cadences; leash 100 as for Kraggar"
+      }
      }
     }
    ],
@@ -10286,7 +10757,110 @@
        "provenance": "derived"
       }
      ],
-     "adds": [],
+     "adds": [
+      {
+       "creature_id": 59738,
+       "name": "Vulcarrion Shaman",
+       "internal": "(ct) Zone Boss - Scorchwing - Add Healer",
+       "level": [
+        50,
+        50
+       ],
+       "faction_id": 198,
+       "difficulty_id": 18,
+       "difficulty": "Raid Prime (20 Man)",
+       "tier_id": 1,
+       "archetype_id": 20,
+       "est_max_health": 9659956,
+       "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
+       "provenance": "derived"
+      },
+      {
+       "creature_id": 59744,
+       "name": "Vulcarrion Blazer",
+       "internal": "(ct) Zone Boss - Scorchwing - Add DPS",
+       "level": [
+        50,
+        50
+       ],
+       "faction_id": 198,
+       "difficulty_id": 18,
+       "difficulty": "Raid Prime (20 Man)",
+       "tier_id": 1,
+       "archetype_id": 20,
+       "est_max_health": 9659956,
+       "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
+       "provenance": "derived"
+      },
+      {
+       "creature_id": 59746,
+       "name": "Flickering Flame",
+       "internal": "Zone Boss - Scorchwing - Invisible Unit - Flickering Flame",
+       "level": [
+        50,
+        50
+       ],
+       "faction_id": 198,
+       "difficulty_id": 18,
+       "difficulty": "Raid Prime (20 Man)",
+       "tier_id": 1,
+       "archetype_id": 10,
+       "est_max_health": 9024657,
+       "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
+       "provenance": "derived"
+      },
+      {
+       "creature_id": 59716,
+       "name": "Scorchwing's Egg",
+       "internal": "Zone Boss - Scorchwing - Egg",
+       "level": [
+        40,
+        50
+       ],
+       "faction_id": 218,
+       "difficulty_id": 24,
+       "difficulty": "Raid Prime (40 Man)",
+       "tier_id": 1,
+       "archetype_id": 17,
+       "est_max_health": 38537017,
+       "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
+       "provenance": "derived"
+      },
+      {
+       "creature_id": 54666,
+       "name": "Scorchwing Scorchling",
+       "internal": "Grimvault - T3 - E3 - [GV3-CBC] [WBT]",
+       "level": [
+        50,
+        50
+       ],
+       "faction_id": 198,
+       "difficulty_id": 7,
+       "difficulty": "Group Fodder",
+       "tier_id": 1,
+       "archetype_id": 10,
+       "est_max_health": 112808,
+       "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
+       "provenance": "derived"
+      },
+      {
+       "creature_id": 63534,
+       "name": "Scorchwing Feast",
+       "internal": "Grimvault - T3 - E3 - [GV3-CBC] [WBT]",
+       "level": [
+        50,
+        50
+       ],
+       "faction_id": 195,
+       "difficulty_id": 11,
+       "difficulty": "Group Superior",
+       "tier_id": 1,
+       "archetype_id": 10,
+       "est_max_health": 474245,
+       "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
+       "provenance": "derived"
+      }
+     ],
      "abilities": [
       {
        "spell4_id": 69871,
@@ -10866,6 +11440,105 @@
        1.0
       ],
       "provenance": "derived"
+     },
+     "script": {
+      "module": "Scorchwing",
+      "provenance": "guess",
+      "basis": "Level 2 (docs/research/2026-10-13-world-bosses-level-2.md). Reference: http://dulfy.net/2014/07/24/wildstar-world-boss-raid-attunement-guide/ (archive 20140727195600) (added in Drop 1 with 12,500,000 health, respawned about every 90 minutes then); https://wildstar.fandom.com/wiki/Patch_09/11/2014 (damageable \"during the Molten Phase\", no regeneration \"during the Hatching Phase\"); the archived Jabbithole ability list (Wind Buffet, Wind Buffet (Flames), Peck, Tear, Flame and Ash, Flame Paths, Flame Arcs, Fiery Crash). Derived: the spell chain Hatching (60 s) -> Fixated (120 s) -> Molten (60 s) -> Interrupt -> Hatching. Guess: reading the chain as Fixated 120 s, then the egg (Hatching and Molten together) 60 s, repeating; the first egg at 120 s; every cadence.",
+      "world_boss": {
+       "natural_respawn_hours": [
+        24,
+        48
+       ],
+       "arrival_countdown_ms": 120000,
+       "provenance": "reference",
+       "basis": "reference (official post 2015-11-12: bosses return after a day or two; patch 12/09/2015: a two minute delay before a world boss spawns) / derived (the countdown objective is 120000 ms)"
+      },
+      "encounter": {
+       "creature_id": 53918,
+       "name": "Scorchwing",
+       "leash_range": 100.0,
+       "despawn_on_reset": true,
+       "auto_attack": [
+        76065,
+        76066
+       ],
+       "on_reset": [
+        {
+         "signal": "map",
+         "name": "boss_reset",
+         "data": {
+          "boss": "scorchwing"
+         }
+        }
+       ],
+       "phases": [
+        {
+         "id": 1,
+         "health_below": 100,
+         "provenance": "guess",
+         "basis": "her phases are the timed Fixated / egg cycle of the module, not health thresholds (none is documented)"
+        }
+       ],
+       "abilities": [
+        {
+         "name": "Flame and Ash",
+         "spell4_id": 69922,
+         "first_ms": 8000,
+         "target": "target",
+         "provenance": "guess",
+         "basis": "a 60 degree, 35 m cone (cast 1.5 s); the archived Jabbithole list has it (reference); spell, cast time and telegraphs derived (Spell4 69922); the cadence is a guess (no guide gives one)",
+         "every_ms": 18000,
+         "jitter_ms": 2000
+        },
+        {
+         "name": "Flame Paths",
+         "spell4_id": 69980,
+         "first_ms": 14000,
+         "target": "random_player",
+         "provenance": "guess",
+         "basis": "a 50 m line (cast 2.5 s) that burns on for 20 s (Proxy 69993); the archived Jabbithole list has it (reference); spell, cast time and telegraphs derived (Spell4 69980); the cadence is a guess (no guide gives one)",
+         "every_ms": 35000,
+         "jitter_ms": 3000
+        },
+        {
+         "name": "Fiery Crash",
+         "spell4_id": 69942,
+         "first_ms": 24000,
+         "target": "random_player",
+         "provenance": "guess",
+         "basis": "a crash onto a player: circles of 5 m growing to 18 m (Proxy 69956); the archived Jabbithole list has it (reference); spell, cast time and telegraphs derived (Spell4 69942); the cadence is a guess (no guide gives one)",
+         "every_ms": 50000
+        },
+        {
+         "name": "Flame Arcs",
+         "spell4_id": 69880,
+         "first_ms": 38000,
+         "target": "self",
+         "provenance": "guess",
+         "basis": "4 m arcs of fire under every player for 4 s (Proxy 69871 -> 69875); the archived Jabbithole list has it (reference); spell, cast time and telegraphs derived (Spell4 69880); the cadence is a guess (no guide gives one)",
+         "every_ms": 60000
+        },
+        {
+         "name": "Wind Buffet",
+         "spell4_id": 70073,
+         "first_ms": 55000,
+         "target": "self",
+         "provenance": "guess",
+         "basis": "a 20 s cast, then a 4 s channel that pushes players out, and a ring of fire from 50 to 75 m for 20 s (Wind Buffet (Flames) 70067); the archived Jabbithole list has both (reference); the push is not built; spell, cast time and telegraphs derived (Spell4 70073); the cadence is a guess (no guide gives one)",
+         "every_ms": 100000
+        }
+       ],
+       "tuning": {
+        "normal": {
+         "damage_scale": 0.4,
+         "provenance": "guess",
+         "basis": "Kraggar is the same creature class (Raid Prime, tier 6, level 50) and the encounter simulator tuned him at 0.4 for a group of about 20 (docs/community/test-reports/kraggar-sim-2026-10-12.md: killed in 6:32 with 6 deaths); the official 2015 post says world bosses are balanced for 20. Health is the client formula's, untouched. Not simulated for this boss"
+        }
+       },
+       "provenance": "guess",
+       "basis": "derived kit (client tables), guessed cadences; leash 100 as for Kraggar"
+      }
      }
     }
    ],

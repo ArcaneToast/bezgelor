@@ -22,7 +22,7 @@ defmodule BezgelorWorld.Scripts.WorldBoss do
 
   Signals (the portal's "trigger hook" and the `!script` GM command):
   `:summon` (start the arrival now), `:spawn_now` (skip the countdown),
-  `:despawn` (remove the boss, back to idle). The Data Cache summon (75
+  `:despawn` (remove the boss, back to idle), each for one boss of the world (`mine?/2`). The Data Cache summon (75
   Progenitor Access Particles, derived) needs item use on the cache and comes
   with the public events feature.
   """
@@ -40,23 +40,29 @@ defmodule BezgelorWorld.Scripts.WorldBoss do
     {[natural_respawn(boss)], %{phase: :idle, since: now(ctx)}}
   end
 
+  # Several bosses can share a world (Kraggar and Metal Maw Prime in Eastern, Metal Maw and
+  # Dreamspore in Western): a signal is for one of them. `data.boss` names it (a slug); a GM's
+  # command carries his `position` and goes to the boss whose anchor is nearest; a signal with
+  # neither (the portal's trigger) goes to the first boss of the world by slug.
   @impl true
-  def on_signal(name, _data, ctx) when name in [:summon, "summon"] do
-    case state(ctx).phase do
-      phase when phase in [:idle, :defeated] -> arrive(ctx)
-      _ -> :ok
+  def on_signal(name, data, ctx) when name in [:summon, "summon"] do
+    cond do
+      not mine?(data, ctx) -> :ok
+      state(ctx).phase in [:idle, :defeated] -> arrive(ctx)
+      true -> :ok
     end
   end
 
-  def on_signal(name, _data, ctx) when name in [:spawn_now, "spawn_now"] do
-    case state(ctx).phase do
-      :active -> :ok
-      _ -> spawn_boss(ctx, [{:public_event, :start, args(ctx).public_event_id}, {:cancel_timer, :arrive}])
+  def on_signal(name, data, ctx) when name in [:spawn_now, "spawn_now"] do
+    cond do
+      not mine?(data, ctx) -> :ok
+      state(ctx).phase == :active -> :ok
+      true -> spawn_boss(ctx, [{:public_event, :start, args(ctx).public_event_id}, {:cancel_timer, :arrive}])
     end
   end
 
-  def on_signal(name, _data, ctx) when name in [:boss_reset, "boss_reset"] do
-    if state(ctx).phase == :active do
+  def on_signal(name, data, ctx) when name in [:boss_reset, "boss_reset"] do
+    if mine?(data, ctx) and state(ctx).phase == :active do
       Logger.info("[Script] #{args(ctx).name} is reforming after a wipe", zone_id: ctx.world_id)
       arrive(ctx, "#{args(ctx).name} is reforming!")
     else
@@ -64,12 +70,42 @@ defmodule BezgelorWorld.Scripts.WorldBoss do
     end
   end
 
-  def on_signal(name, _data, ctx) when name in [:despawn, "despawn"] do
-    {[{:despawn, {:spawned, :boss}}, {:cancel_timer, :arrive}, natural_respawn(args(ctx))],
-     %{state(ctx) | phase: :idle, since: now(ctx)}}
+  def on_signal(name, data, ctx) when name in [:despawn, "despawn"] do
+    if mine?(data, ctx) do
+      {[{:despawn, {:spawned, :boss}}, {:cancel_timer, :arrive}, natural_respawn(args(ctx))],
+       %{state(ctx) | phase: :idle, since: now(ctx)}}
+    else
+      :ok
+    end
   end
 
   def on_signal(_name, _data, _ctx), do: :ok
+
+  @doc """
+  Is a signal for this boss? (see above). With one boss in the world every signal is.
+  """
+  def mine?(data, ctx) do
+    boss = args(ctx)
+
+    siblings =
+      BezgelorWorld.Script.Registry.world_bosses()
+      |> Map.values()
+      |> Enum.filter(&(&1.world_id == boss.world_id))
+      |> Enum.sort_by(& &1.slug)
+
+    case {field(data, :boss), field(data, :position), siblings} do
+      {_, _, [_]} -> true
+      {slug, _, _} when is_binary(slug) -> slug == boss.slug
+      {_, {_, _, _} = position, _} -> nearest(siblings, position).slug == boss.slug
+      _ -> hd(siblings).slug == boss.slug
+    end
+  end
+
+  defp field(%{} = data, key), do: Map.get(data, key) || Map.get(data, Atom.to_string(key))
+  defp field(_data, _key), do: nil
+
+  defp nearest(bosses, position),
+    do: Enum.min_by(bosses, &BezgelorWorld.Script.Context.distance(&1.position, position))
 
   @impl true
   def on_timer(:natural_spawn, _data, ctx) do
@@ -112,7 +148,7 @@ defmodule BezgelorWorld.Scripts.WorldBoss do
 
     countdown =
       if boss.countdown_objective_id,
-        do: [{:public_event, :activate, boss.public_event_id, boss.countdown_objective_id}],
+        do: [{:public_event, :activate, boss.public_event_id, {boss.countdown_objective_id, 1}}],
         else: []
 
     {[
