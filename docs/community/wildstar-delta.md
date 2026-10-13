@@ -31,8 +31,8 @@ Data records: **reference 454, derived 10216, guess 2327** (12997 records).
 | Economy and items | 1 | 2 | 5 | 18 / 159 |
 | Combat and classes | 0 | 0 | 0 | 17 / 119 |
 | Social | 0 | 0 | 0 | 12 / 93 |
-| Server and tooling | 0 | 0 | 0 | 75 / 231 |
-| **All** | 454 | 10216 | 2327 | 206 / 1124 |
+| Server and tooling | 0 | 0 | 0 | 93 / 258 |
+| **All** | 454 | 10216 | 2327 | 224 / 1151 |
 
 ## Instances and bosses
 
@@ -2877,7 +2877,7 @@ Guesses (2 of 3 records; reference 1, derived 0, guess 2):
 
 ### Chosen in code
 
-231 entries in the designed-values register: 75 guess or to tune, 151 designed with a stated basis, 1 deviations from NexusForever, 4 taken from the client.
+258 entries in the designed-values register: 93 guess or to tune, 156 designed with a stated basis, 1 deviations from NexusForever, 8 taken from the client.
 
 **Account security: 2-Step Verification (#21)**: 12 entries, 1 guess or to tune.
 
@@ -2999,3 +2999,24 @@ Guesses (2 of 3 records; reference 1, derived 0, guess 2):
 * Health: the creature formula's 16,781,287 (14,264,587 before the Stamina term of 2026-10-12), no tuning (derived, guess for the target)
 * Leash 100 (the generic encounter default is 60) (guess)
 * Interrupt armor: infinite normally, 3 while an earthquake is cast, 5 while Boulder Collapse is cast (guess)
+
+**World bosses: Level 2 (Metal Maw, Metal Maw Prime, Scorchwing, Dreamspore)**: 27 entries, 18 guess or to tune.
+
+* Damage scale 0.4 for all four, health untouched (16,781,287; Scorchwing 15,633,211) (guess, to tune in the client)
+* Their adds hit at 0.4 too (drones, pods, guardians, the vegetable) (guess)
+* Leash 100 for all four (guess)
+* Every ability's first cast and repeat (Metal Maw: Thrust Blitz 25/45 s, Foot Stomp 15/40 s, Plasma Beam 30/55 s, Release Drones 45/75 s, Reckless Bombardment... (guess)
+* Metal Maw has one phase and no enrage; Dreamspore and Scorchwing no health phases; Metal Maw Prime has System Upgrade at 60% and 30% (guess)
+* Public event areas are 150 m circles round the boss's WorldLocation2 (radius 1 to 50), and the countdown objective may fail (guess)
+* Metal Maw's burning line lasts 12 s from the end of the 1.5 s cast, ticks every 1.9 s and is cast a second time 3.2 s after the first at a random player (derived durations, guess gaps)
+* Foot Stomp's left hand follows the right (the boss is busy for its 2.0 s cast and 3.8 s channel); the grenades come 5.6 s after the right stomp (after the left) (guess)
+* A barrage missile hurts 1.0 x assault power in 4 m, half a second after its circle (guess)
+* Tri-Plasma Beam: three lines for 27 s after the casts, 4.0 x assault power a second, a quarter turn every 10 s (derived values, guess (turning))
+* Genetic Transfiguration: the players it hits get Deconstruction (82984), he gets Reconstruction (82985) (guess)
+* Repair Drones repair him 1% of his health every 5 s each, for 120 s; two Destructo Drones for 3 s from the Point Blank beam (guess)
+* System Upgrade is cast at 60% and 30% of Metal Maw Prime's health (guess)
+* Scorchwing: Fixated 120 s, then the egg (Hatching and Molten together) 60 s, repeating; the first egg at 120 s (derived durations, guess reading)
+* The egg: she holds still and casts nothing, stays damageable; one Vulcarrion Shaman and one Blazer; the Shaman tends her 0.5% of her health per 2 s while it ... (guess)
+* Dreamspore: a pod that is killed, or has lived 20 s, releases spores where it stood; half poisonous, half medicinal; six pods in the offsets of the spell's s... (guess)
+* Pollen Cloud: two clouds (a burst of two, 3 s apart), 5 m for 30 s, Allergic Reaction refreshed every 25 s (guess)
+* Psychotropic Spores: the vegetable arrives 5 s after the cast, is fixated on the victim for 30 s, dashes at 6 s, swings Carrot Crush at 12 s, which hurts the... (guess)
