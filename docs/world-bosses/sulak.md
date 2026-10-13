@@ -60,12 +60,54 @@ Spell4 rows whose internal description names this boss. Telegraph params follow 
 |---|---|---|---|
 | Mutant crew | 84102 Binding, 84090 Mutant Bloom, 84291 Pheromones, 84393 Mutagenic Resurrection (Mutated Ship Captain) | crew adds | derived |
 
+## Adds and helpers (derived)
+
+- 73216 "Xenophage Burster": Xenophage Burster Mutated Crew - Sulak - Halon Ring (Challenger, level 50)
+- 73227 "Xenophage Binder": Xenophage Binder Mutated Crew - Sulak - Halon Ring (Fodder, level 50)
+- 73249 "Mutated Ship Captain": Mutated Ship Captain  - Sulak - Halon Ring (Group Challenger, level 50)
+- 73380 "Corrupting Wave": (ct) Triple Leap Stomp - Corrupting Wave - Sulak  (Fodder, level 1)
+- 65461 "Noxious Wave": (ct) Noxious Breeze - Noxious Wave - Ionis (Fodder, level 1)
+
 ## Implementation notes
 
 - Drive it with public event 641. Objectives: 3191 type 0 "Gather your friends and defeat $creature=44661 at the Empyre"; 5255 type 13 "The $(creature=71753) is resetting. Once this timer is compl" 3600000ms; 5256 type 7 "Place $m(item=81325) into the $creature=71753 or wait for Su"; 5257 type 13 "$creature=44661 is coming..." 120000ms.
 - State machine (**guess**, built from the objective types): `idle (respawn timer 24-48h)` or `cache filled (75 PAP)` → `arrival countdown` → `active (kill objective)` → `defeated` → `cache reset 1h` → idle. Pick the natural respawn uniformly in 24-48h, from the official "1-2 days".
 - Spawn the boss at the boss location above and the Data Cache at its location. Open tagging and reward bags for all participants (https://wildstar.fandom.com/wiki/Patch_10/21/2015).
 - Ability cadences aren't published. Start with the cast times above and **guess** cooldowns of 15-30s for single-target abilities and 45-60s for raid-wide ones.
+
+## Level 2 (2026-10-13)
+
+`BezgelorWorld.Scripts.Sulak` on the generic encounter runner, the `WorldBoss` map script and `Scripts.BossKit`. Full account, sources and the client test checklist: `docs/research/2026-10-13-world-bosses-level-2c.md`. Era: the target is the final live game (the Reloaded build of 2015-09-29 and later); older facts are marked with their era.
+
+**Still a fight in the final game?** Yes: 19 `Sulak - Strain Mauler (BOSS - Tank)` Spell4 rows (ids 84090 to 84393 in the data, and the autos 84073 and 84074, the final build's, the
+newest of the world boss kits), Creature2 44661 (level 50), the crew (Xenophage Burster 73216, Binder 73227, Mutated Ship Captain 73249),
+PublicEvent 641 and the achievement "World Boss: Sulak the Xenophage". Nothing is retired. A data test holds the kit to it.
+
+**Level 1.** He spawns at his anchor (WorldLocation2 47442) when public event 641 starts (summon, natural respawn 24 to 48 hours); the
+countdown is objective 5257, the kill objective 3191. Level 50, health 9,659,956 (formula).
+
+Reference: **none for the fight.** He is not in the official list of November 2015, the Dulfy guide of 2014-07-24 and the Reloaded patch
+notes do not name him, no Jabbithole page for him survives in the archive and the fact store has nothing. The client's texts say: "Looks like
+that Sulak thing done came outa its cave again. Word has it that if ya kill it you can get in its cave" (a quest line), "The Plague Prevention
+Team has requested a biological sample from Sulak the Xenophage" and "The Mutated Ship Captain has emerged! All nearby Mutated Crew attacks
+inflict more damage!". The rest is read from the kit.
+
+| Mechanic | Spell4 | How | Label |
+|---|---|---|---|
+| Maw Gouge, Strain Stomp | 84073, 84074 | the autos: a 23 m, 50 degree cone; three 10 m squares; the pipeline's | derived |
+| Triple Leap Stomp | 84334 -> 84335, 84347, 84348 | a 2.3 s cast: a 10 m circle under a player (knockdown, damage), then a Corrupting Wave (a 14 m, 60 degree cone) and three Noxious Waves; the pipeline's | derived |
+| Corruption Eruption | 84155 -> 84156 -> 84157 | a 15 m circle under him (magic damage), and a 5 m blast of technology damage under every player 1.5 s later (hazard units) | derived; the timing is a guess |
+| Sustained Life Drain | 84164, 84333 | a Transference channel on a player (stun 2 s): what it takes heals him; the pipeline's | derived |
+| Call of the Mutated | 84172 -> 84184 -> 84173, 84190 | the crew changes faction and aggro; the module brings two Bursters and two Binders at each call, at most eight | derived spells; the crew's numbers are guesses |
+| Mutant Bloom, Binding | 84090, 84102 | a Burster's 8 s channel of 8 m circles; a Binder's root and 12 s of damage; at a player every 16 s and 24 s | derived; the cadences are guesses |
+| Mutated Ship Captain | 73249, 84368, 84349, 84291 | emerges at 50% of his health with the text above; Captain's Orders: the crew hits 50% harder while he lives; Pheromones (7.5 s cast, 60 s channel over 45 m) | text derived; threshold and 50% are guesses |
+| Mutagenic Resurrection | 84393 | killed, he rises once, 6 s later, with half his health | derived cast; the rest is a guess |
+| Cadences | | Triple Leap Stomp 40 s, Corruption Eruption 50 s, Sustained Life Drain 70 s, Call of the Mutated 60 s | guess |
+| Damage scale 0.4, leash 100 | | Kraggar's, not simulated (#278) | guess |
+
+Leftovers: #302. Not built: Binding's FactionSet (the bound player turned), the Pheromones debuff (84193) that draws the crew, the
+waves' own behaviour (the summons are the pipeline's), the cave that opens to the side that kills him (a quest line; no spawn for it), a
+warning before instant casts (#273), the Data Cache summon (#181).
 
 ## Open questions
 

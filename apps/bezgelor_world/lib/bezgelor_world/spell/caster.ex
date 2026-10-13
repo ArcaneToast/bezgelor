@@ -797,9 +797,11 @@ defmodule BezgelorWorld.Spell.Caster do
         # user-initiated, parented to this spell).
         {caster, proxy_actions} =
           Enum.reduce(proxies ++ designed, {caster, []}, fn proxied, {caster, acc} ->
+            delay = Map.get(proxied, :proxy_delay_ms, 0)
+
             request =
               proxied
-              |> Map.delete(:proxy_effect_id)
+              |> Map.drop([:proxy_effect_id, :proxy_delay_ms])
               |> Map.merge(%{
                 user_initiated: false,
                 parent_spell4_id: spell4.id,
@@ -807,8 +809,12 @@ defmodule BezgelorWorld.Spell.Caster do
               })
               |> with_target_position(unit, world)
 
-            {caster, actions} = cast(caster, request, unit, now)
-            {caster, acc ++ actions}
+            if delay > 0 and Map.get(unit, :delay_proxies, false) do
+              {caster, acc ++ [{:delayed_cast, delay, request}]}
+            else
+              {caster, actions} = cast(caster, request, unit, now)
+              {caster, acc ++ actions}
+            end
           end)
 
         go =
@@ -1559,7 +1565,7 @@ defmodule BezgelorWorld.Spell.Caster do
   # dataBits04 caps the proxied casts per execution (1, or 0xFFFFFFFF for one
   # per target) and dataBits06 is a caster prerequisite (all 470 non-zero
   # values are Prerequisite ids).
-  defp apply_effect(@effect_proxy, effect, effect_id, t, index, _spell4, caster_unit, _opts, acc) do
+  defp apply_effect(@effect_proxy, effect, effect_id, t, index, spell4, caster_unit, _opts, acc) do
     {targets, actions, proxies} = acc
     info = %{entry: effect, effect_unique_id: effect_id, proxy: true}
     targets = List.replace_at(targets, index, %{t | effects: t.effects ++ [info]})
@@ -1572,7 +1578,13 @@ defmodule BezgelorWorld.Spell.Caster do
         target = if t.unit.guid == caster_unit.guid, do: %{}, else: %{target_id: t.unit.guid}
 
         proxies ++
-          [effect |> proxied_spell() |> Map.merge(target) |> Map.put(:proxy_effect_id, effect_id)]
+          [
+            effect
+            |> proxied_spell()
+            |> Map.merge(target)
+            |> Map.put(:proxy_effect_id, effect_id)
+            |> Map.put(:proxy_delay_ms, proxy_delay(effect, spell4))
+          ]
       else
         proxies
       end
@@ -1687,6 +1699,11 @@ defmodule BezgelorWorld.Spell.Caster do
   # dataBits00 is the Spell4 to cast, or with dataBits08 = 1 a Spell4Base cast at
   # the caster's tier (the Warrior auto-attack proxies Relentless Strikes, base
   # 18309, this way; read as a Spell4 id, 18309 is an unrelated Brawler stun).
+  # The proxy effect's own delayTime beyond the delay the whole execution already waited
+  # (`effect_delay/1`): a creature that opts in (`delay_proxies` in its script flags) casts the
+  # proxied spell that much later (`{:delayed_cast, ms, request}`); every other caster casts it at once.
+  defp proxy_delay(effect, spell4), do: max((Map.get(effect, :delayTime) || 0) - effect_delay(spell4), 0)
+
   defp proxy_limit(effect) do
     case Map.get(effect, :dataBits04, 0) do
       n when is_integer(n) and n > 0 and n < 0xFFFF_FFFF -> n

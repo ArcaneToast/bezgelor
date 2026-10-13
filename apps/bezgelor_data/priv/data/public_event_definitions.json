@@ -211,6 +211,46 @@
       "radius": 150,
       "units": [{"objective": 5040, "creature_ids": [56829]}],
       "may_fail": [5039]
+    },
+    {
+      "id": 491,
+      "name": "Zoetic (Wilderrun, The Silent Clearing)",
+      "provenance": "guess", "basis": "started by the WorldBoss script (docs/world-bosses/zoetic.md); the area is a 150 m circle round the boss's WorldLocation2 40639 (radius 130), widened for the fight and to take in its Progenitor Data Cache (guess); the kill objective 2176 is the boss's, the arrival countdown 5036 may fail without failing the event (derived from the objective types)",
+      "start": {"kind": "script"},
+      "anchor": [1092.6, -699.0, -3605.4],
+      "radius": 150,
+      "units": [{"objective": 2176, "creature_ids": [43506]}],
+      "may_fail": [5036]
+    },
+    {
+      "id": 847,
+      "name": "King Plush (Galeras, King Plush's Kingdom)",
+      "provenance": "guess", "basis": "started by the WorldBoss script (docs/world-bosses/king-plush.md); the area is a 150 m circle round the boss's WorldLocation2 50698 (radius 1), widened for the fight and to take in its Progenitor Data Cache (guess); the kill objective 4991 is the boss's, the arrival countdown 5029 may fail without failing the event (derived from the objective types)",
+      "start": {"kind": "script"},
+      "anchor": [6886.0, -552.2, -2415.7],
+      "radius": 150,
+      "units": [{"objective": 4991, "creature_ids": [71731]}],
+      "may_fail": [5029]
+    },
+    {
+      "id": 870,
+      "name": "Tower-Engineer Renhakul (Arcterra, Winterbone Woods)",
+      "provenance": "guess", "basis": "started by the WorldBoss script (docs/world-bosses/tower-engineer-renhakul.md); the area is a 150 m circle round the boss's WorldLocation2 51106 (radius 30), widened for the fight and to take in its Progenitor Data Cache (guess); the kill objective 5120 is the boss's, the arrival countdown 5144 may fail without failing the event (derived from the objective types)",
+      "start": {"kind": "script"},
+      "anchor": [-914.6, -844.6, 169.2],
+      "radius": 150,
+      "units": [{"objective": 5120, "creature_ids": [70445]}],
+      "may_fail": [5144]
+    },
+    {
+      "id": 641,
+      "name": "Sulak the Xenophage (Halon Ring, Empyreal's Last Voyage)",
+      "provenance": "guess", "basis": "started by the WorldBoss script (docs/world-bosses/sulak.md); the area is a 150 m circle round the boss's WorldLocation2 47442 (radius 58), widened for the fight and to take in its Progenitor Data Cache (guess); the kill objective 3191 is the boss's, the arrival countdown 5257 may fail without failing the event (derived from the objective types)",
+      "start": {"kind": "script"},
+      "anchor": [-13027.4, -40.7, -5096.2],
+      "radius": 150,
+      "units": [{"objective": 3191, "creature_ids": [44661]}],
+      "may_fail": [5257]
     }
   ]
 }

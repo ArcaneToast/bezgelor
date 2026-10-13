@@ -29,7 +29,7 @@ defmodule BezgelorWorld.Script.DreamsporeTest do
     assert Enum.map(boss.encounter.abilities, & &1.spell4_id) == [80_065, 63_554, 64_815, 63_652, 63_705]
     assert [%{hazard: %{linger_ms: 31_000}}] = Enum.filter(boss.encounter.abilities, & &1.hazard)
     slugs = for {WorldBoss, %{slug: slug}} <- Registry.lookup(:map, 22), do: slug
-    assert Enum.sort(slugs) == ["dreamspore", "king-honeygrave", "metal-maw"]
+    assert Enum.sort(slugs) == ["dreamspore", "king-honeygrave", "metal-maw", "zoetic"]
     assert [{Dreamspore, %{creature_id: @boss}}] = Registry.lookup(:creature, @boss)
   end
 

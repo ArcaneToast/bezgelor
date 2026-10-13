@@ -1848,6 +1848,12 @@ defmodule BezgelorWorld.Zone.Instance do
      update_creature_caster(state, guid, &Caster.execute(&1, cast_id, &2, now, spell_world(state)))}
   end
 
+  # ... and its delay elapsed: the proxied spell is cast (if the creature is still there).
+  def handle_info({:creature_delayed_cast, guid, request}, state) do
+    now = now()
+    {:noreply, update_creature_caster(state, guid, &Caster.cast(&1, request, &2, now))}
+  end
+
   def handle_info({:respawn_creature, guid}, state) do
     state = %{state | zone_creatures: Creatures.respawn(state.zone_creatures, guid)}
     introduce_creature(state, guid)
@@ -2332,6 +2338,11 @@ defmodule BezgelorWorld.Zone.Instance do
 
           {:schedule, delay_ms, cast_id}, state ->
             Process.send_after(self(), {:creature_spell_execute, guid, cast_id}, max(delay_ms, 0))
+            state
+
+          # A proxied spell with its own delay (a creature that opted in, `delay_proxies`).
+          {:delayed_cast, delay_ms, request}, state ->
+            Process.send_after(self(), {:creature_delayed_cast, guid, request}, max(delay_ms, 0))
             state
 
           {:damage, _target, _amount} = action, state ->

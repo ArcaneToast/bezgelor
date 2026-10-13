@@ -1,9 +1,9 @@
 """Level 2 `script` blocks of the world bosses (Wave E): Metal Maw, Metal Maw Prime, Scorchwing, Dreamspore, Gargantua,
-Grendelus the Guardian, King Honeygrave and Mechathorn.
+Grendelus the Guardian, King Honeygrave, Mechathorn, King Plush, Zoetic, Tower-Engineer Renhakul and Sulak the Xenophage.
 
     python3 tools/research/wb_scripts.py [apps/bezgelor_data/priv/data/instances/world-bosses.json]
 
-Adds (or replaces) `encounters[0].script` of those eight bosses in the world boss data and keeps the rest of
+Adds (or replaces) `encounters[0].script` of those twelve bosses in the world boss data and keeps the rest of
 the file as it is. `gen_wb.py` regenerates the derived data and keeps `script` blocks, so run this after it.
 
 Labels as everywhere (docs/design/provenance.md): the spells, cast times, telegraphs, damage coefficients and
@@ -65,13 +65,15 @@ def tuning(extra=''):
                   'Not simulated for this boss' + extra)}}
 
 
-def lifecycle(slug, default=False, plates=None):
+def lifecycle(slug, default=False, plates=None, countdown_ms=120000):
     """The lifecycle block read by the WorldBoss map script. `default`: the boss of its world that answers a signal that
     names no boss (the portal's trigger; several share Western, Eastern and Blighthaven's world). `plates`: a script
     objective the arrival waits on (Mechathorn)."""
-    b = {'natural_respawn_hours': [24, 48], 'arrival_countdown_ms': 120000, 'provenance': 'reference',
+    b = {'natural_respawn_hours': [24, 48], 'arrival_countdown_ms': countdown_ms, 'provenance': 'reference',
          'basis': 'reference (official post 2015-11-12: bosses return after a day or two; patch 12/09/2015: a two minute delay '
-                  'before a world boss spawns) / derived (the countdown objective is 120000 ms)'}
+                  'before a world boss spawns) / derived (the countdown objective is %d ms)' % countdown_ms}
+    if countdown_ms != 120000:
+        b['basis'] += (' (Renhakul came in 2016, after the 12/09/2015 normalisation: his objective keeps its own five minutes)')
     if default:
         b['default_in_world'] = True
     if plates:
@@ -434,16 +436,190 @@ def mechathorn(center=(3755.64, -717.76, -5817.47)):
     }
 
 
+# -- the last four: King Plush, Zoetic, Tower-Engineer Renhakul, Sulak the Xenophage ----------------------------
+# (docs/research/2026-10-13-world-bosses-level-2c.md)
+
+JH_ZOETIC = ('archived Jabbithole NPC page zoetic-26 (Drop 5, before Reloaded: level 40, 5,760,045 health; abilities Lightning Strike, '
+             'Raging Storms, Flash Flood (six rows), Noxious Ground, Rusting Grasp, Swat, Pound, Shocking Explosion, Shocking Strike, '
+             'Conductive Water) and primal-sacrifice-26 (12 stone Primal Sacrifices around the arena)')
+PATCH_0504 = 'https://wildstar.fandom.com/wiki/Patch_05/04/2016'
+PATCH_0607 = 'https://wildstar.fandom.com/wiki/Patch_06/07/2016'
+
+
+def abd(name, spell, first, every, cooldown, target='target', basis='', **extra):
+    """An ability whose repeat is the spell's own cooldown (Spell4.spellCoolDown, derived); the first cast is a guess."""
+    a = ab(name, spell, first, every, 0, target, basis, **extra)
+    a['provenance'] = 'derived'
+    a['basis'] = (basis + '; ' if basis else '') + ('spell, cast time and telegraphs derived (Spell4 %d); the repeat is its cooldown of %d s '
+                                                    '(Spell4.spellCoolDown, derived); the first cast is a guess' % (spell, cooldown // 1000))
+    return a
+
+
+def king_plush():
+    return {
+        'module': 'KingPlush',
+        'provenance': 'guess',
+        'basis': ('Level 2 (docs/research/2026-10-13-world-bosses-level-2c.md). Reference: %s (a "deadly plushie-obsessed Murgh", the dust '
+                  'devil in Galeras; he replaced Doomthorn); %s ("Jump before his air attack lands"). Derived: his Spell4 rows (Galeras - King '
+                  'Plush), the cast chain Windbreak (16 s cast) -> Blocking (a 60 m, 300 degree cone for 15 s) -> Moment of Opportunity '
+                  '(Vulnerable 7 s) -> A Foul Wind Blows (a cone behind him), Foul Weather (Lightning Base ticks every 5 s), King Crusher '
+                  '(Ground Slam, 14 s cast), his yells (Creature2ActionText 1135). Guess: every cadence; reading King Crusher as the "air '
+                  'attack".' % (PATCH_0929, GAISCIOCH)),
+        'world_boss': lifecycle('king-plush', default=False),
+        'encounter': {
+            'creature_id': 71731, 'name': 'King Plush', 'leash_range': 100.0, 'despawn_on_reset': True,
+            'auto_attack': [82445, 82446],
+            'on_reset': reset('king-plush'),
+            'phases': [{'id': 1, 'health_below': 100, 'provenance': 'guess', 'basis': 'no phase or enrage is documented for King Plush'}],
+            'abilities': [
+                ab('Whirlwind Uppercut', 82467, 10000, 20000, 2000, 'target',
+                   'a 0.7 s cast, a 7 m circle round the target: damage, a knock up and a threat change (the tank buster)'),
+                ab('Foul Weather', 82456, 15000, 40000, 3000, 'random_player',
+                   'Lightning Base (82462) ticks every 5 s and a Target Selector (82461) proxies the Lightning GTAE (82456): a 7 m circle under a '
+                   'player, 2.5 s of warning, magic damage and a push; three strikes five seconds apart (the burst is a guess)',
+                   hazard={'creature': HAZARD_UNIT, 'linger_ms': 3000, 'faction': 225}, burst={'count': 3, 'every_ms': 5000}),
+                ab('Windbreak', 82568, 30000, 75000, 4000, 'self',
+                   'the Cast Base: a 16 s cast; when it ends the Blocking row (82453) blows a 60 m, 300 degree cone for 15 s (damage every 0.5 s, '
+                   'so the 60 degrees behind him are out of it), then Moment of Opportunity (82488: Vulnerable for 7 s) and A Foul Wind Blows '
+                   '(82475, a 50 m, 75 degree cone behind him, a damage-over-time and a disorient)'),
+                ab('King Crusher', 82499, 50000, 90000, 5000, 'self',
+                   'Ground Slam: a 14 s cast, damage and a push; read as the "air attack" the players jump (Gaiscioch); the jump is #274'),
+            ],
+            'tuning': tuning(),
+            'provenance': 'guess',
+            'basis': 'derived kit (client tables), guessed cadences; leash 100 as for Kraggar',
+        },
+    }
+
+
+def zoetic():
+    return {
+        'module': 'Zoetic',
+        'provenance': 'guess',
+        'basis': ('Level 2 (docs/research/2026-10-13-world-bosses-level-2c.md). Reference: %s; %s (the Reloaded patch: "Primal Sacrifices are no '
+                  'longer required to spawn him. Encounter has been updated and he is now always level 50"); %s (the hardest world boss, often '
+                  'skipped). The launch-era kit of Jabbithole (%s) is older: the final tables replaced it with the Reloaded rows (Overgrowth, '
+                  'Flash Flood, Raging Storms, Thunderclap, Nature\'s Fury with Conduction and Rampant Growth, Tornado, Natural Might). '
+                  'Derived: his Spell4 rows (Wilderrun - Zoetic), Mossy Guardian (59029), Tornado (59000), Flash Flood (50090). Guess: every '
+                  'cadence, how Nature\'s Fury alternates, what the Mossy Guardians\' Natural Might is worth.'
+                  % (DULFY_WB, PATCH_0929, GAISCIOCH, JH_ZOETIC)),
+        'world_boss': lifecycle('zoetic', default=False),
+        'encounter': {
+            'creature_id': 43506, 'name': 'Zoetic', 'leash_range': 100.0, 'despawn_on_reset': True,
+            'auto_attack': [69613],
+            'on_reset': reset('zoetic'),
+            'phases': [{'id': 1, 'health_below': 100, 'provenance': 'guess', 'basis': 'no phase or enrage is documented for Zoetic'}],
+            'abilities': [
+                ab('Flash Flood', 48128, 20000, 55000, 4000, 'self',
+                   'a 3 s cast: a 12 m circle at the centre and a ring from 50 to 65 m push players between them, twelve wave cones (75 degrees, 12 m, '
+                   '30 degrees apart) run for 10 s with a knockback and technology damage every 1.5 s, and Shock Wave (82567) follows'),
+                ab('Raging Storms', 69713, 45000, 100000, 5000, 'self',
+                   'a 3 s cast, then a 30 s channel over a 100 m circle (physical damage every second); the module sets a Tornado (59000) down '
+                   'near a player every 5 s while it lasts'),
+                ab('Thunderclap', 82518, 25000, 40000, 3000, 'self',
+                   'a 3.5 s cast of magic damage (a Damage row with no telegraph: the whole group, applied by the module when the cast ends)'),
+                ab('Conduction', 82551, 12000, 30000, 3000, 'random_player',
+                   'Nature\'s Fury, first form: a 4 m circle under a player (4 s cast), damage, then a Conductive Basin (82700) for 10 s that '
+                   'stuns (cc 0, 4 s) and burns every second'),
+                ab('Rampant Growth', 82684, 27000, 30000, 3000, 'random_player',
+                   'Nature\'s Fury, second form: three 5.5 x 15 m strips 120 degrees apart round a player (4 s cast), then Hungering Roots (82698) '
+                   'for 10 s: magic damage every 2 s and Hungering Seeds (82697)'),
+            ],
+            'tuning': tuning(),
+            'provenance': 'guess',
+            'basis': 'derived kit (client tables), guessed cadences; leash 100 as for Kraggar',
+        },
+    }
+
+
+def renhakul():
+    icy_veins = triggered('Icy Veins', 81697, 'the machine cycle',
+                          'an 8.5 s cast that heals him from an elemental ("The Tower-Engineer is healing by draining the life from an elemental!"); '
+                          'the module asks for it every 30 s (the spell\'s cooldown, derived) while an elemental lives', 'self')
+    return {
+        'module': 'Renhakul',
+        'provenance': 'guess',
+        'basis': ('Level 2 (docs/research/2026-10-13-world-bosses-level-2c.md). Reference: %s and %s (the "master architect of Shiverskull Tower", '
+                  'a world boss force-spawned with Progenitor Access Particles, a "World Boss Cache" on his kill, 40 free particles in the Boss '
+                  'Hunter event). Derived: his Spell4 rows ("(Zone Boss) Tower-Engineer - ...", 25 of them, whose tooltips and message rows tell '
+                  'the machines, the elementals and the Power Crystal), their cooldowns (Icy Veins 30 s, Multiple Flash Freeze 45 s, Coalescing '
+                  'Elemental 9 s), the localized texts "The Engineered Harmonic Stabilizer begins feeding power to the Tower-Engineer\'s machines!" '
+                  'and "The Tower-Engineer is healing by draining the life from an elemental!". Guess: how the pieces fit (the machine cycle), '
+                  'every first cast, the heal Icy Veins gives.' % (PATCH_0504, PATCH_0607)),
+        'world_boss': lifecycle('tower-engineer-renhakul', default=False, countdown_ms=300000),
+        'encounter': {
+            'creature_id': 70445, 'name': 'Tower-Engineer Renhakul', 'leash_range': 100.0, 'despawn_on_reset': True,
+            'auto_attack': True,
+            'on_reset': reset('tower-engineer-renhakul'),
+            'phases': [{'id': 1, 'health_below': 100, 'provenance': 'guess',
+                        'basis': 'his machine cycle is the module\'s timed one, not a health threshold (none is documented)'}],
+            'abilities': [
+                ab('Icy Headwinds', 80234, 15000, 35000, 3000, 'target',
+                   'three 8 x 30 m strips (0 and +-30 degrees) and a ring: magic damage, a push and Ice Encrusted (82210, 10 s: no footing); '
+                   '3 s of warning'),
+                abd('Multiple Flash Freeze', 82355, 25000, 45000, 45000, 'self',
+                    'proxies Flash Freeze (80268): 7 m circles that freeze into Ice Sheets (80265, 60 s)'),
+                icy_veins,
+            ],
+            'tuning': tuning(),
+            'provenance': 'guess',
+            'basis': 'derived kit (client tables), derived cooldowns where the spells have them, guessed first casts; leash 100 as for Kraggar',
+        },
+    }
+
+
+def sulak():
+    return {
+        'module': 'Sulak',
+        'provenance': 'guess',
+        'basis': ('Level 2 (docs/research/2026-10-13-world-bosses-level-2c.md). Reference: none for the fight: Sulak is not in the official '
+                  'list of November 2015, the Dulfy world boss guide of 2014-07-24 and the Reloaded patch notes do not name him, no archived '
+                  'Jabbithole page survives, and the fact store has nothing. Derived: his Spell4 rows ("Sulak - Strain Mauler (BOSS - Tank)", '
+                  'the final build\'s 84xxx ids), the Xenophage Burster (73216), Binder (73227) and Mutated Ship Captain (73249) creatures, the '
+                  'text "The Mutated Ship Captain has emerged! All nearby Mutated Crew attacks inflict more damage!", the quest text "Looks '
+                  'like that Sulak thing done came outa its cave again" and the Plague Prevention Team quest. Guess: every cadence, the '
+                  'crew\'s numbers and when the captain comes.'),
+        'world_boss': lifecycle('sulak', default=False),
+        'encounter': {
+            'creature_id': 44661, 'name': 'Sulak the Xenophage', 'leash_range': 100.0, 'despawn_on_reset': True,
+            'auto_attack': [84073, 84074],
+            'on_reset': reset('sulak'),
+            'phases': [{'id': 1, 'health_below': 100, 'provenance': 'guess',
+                        'basis': 'the Mutated Ship Captain comes at 50% of his health (module): the text says it "has emerged", no source says when'}],
+            'abilities': [
+                ab('Triple Leap Stomp', 84334, 15000, 40000, 3000, 'random_player',
+                   'a 2.3 s cast: a 10 m circle under a player (knockdown, damage), then a Corrupting Wave (a 14 m, 60 degree cone) and three '
+                   'Noxious Waves'),
+                ab('Corruption Eruption', 84155, 25000, 50000, 3000, 'self',
+                   'a 15 m circle under him (magic damage, 1.2 s delay) and a 40 m ring of 5 m blasts on players (technology damage)'),
+                ab('Sustained Life Drain', 84164, 40000, 70000, 5000, 'random_player',
+                   'a Transference channel of 12 s on a player (stun 2 s): what it takes heals him'),
+                triggered('Corruption Eruption blasts', 84157, 'Corruption Eruption',
+                          'the 40 m circle of the eruption (84156) proxies a 5 m blast of technology damage under every player; a hazard '
+                          'unit stands on each player 1.5 s after the eruption', 'all_players',
+                          hazard={'creature': HAZARD_UNIT, 'linger_ms': 2500, 'faction': 978}),
+                ab('Call of the Mutated', 84172, 20000, 60000, 0, 'self',
+                   'the nearby Mutated Crew change faction and aggro (Proxies 84184, 84173, 84190); the module brings the crew: Bursters and Binders'),
+            ],
+            'tuning': tuning(),
+            'provenance': 'guess',
+            'basis': 'derived kit (client tables), guessed cadences; leash 100 as for Kraggar',
+        },
+    }
+
+
 # -- the others are added below ----------------------------------------------------------------------------
 
 BLOCKS = {'metal-maw': metal_maw, 'metal-maw-prime': metal_maw_prime, 'scorchwing': scorchwing, 'dreamspore': dreamspore,
-          'gargantua': gargantua, 'grendelus': grendelus, 'king-honeygrave': king_honeygrave, 'mechathorn': mechathorn}
+          'gargantua': gargantua, 'grendelus': grendelus, 'king-honeygrave': king_honeygrave, 'mechathorn': mechathorn,
+          'king-plush': king_plush, 'zoetic': zoetic, 'tower-engineer-renhakul': renhakul, 'sulak': sulak}
 
 
 # Helper creatures the fights use, which the generated `adds` lists (gen_wb.py) must hold.
 ADDS = {'scorchwing': [59738, 59744, 59746, 59716, 54666, 63534], 'gargantua': [71976, 71978, 71981],
         'grendelus': [56982, 56993, 57006, 57042, 57144], 'king-honeygrave': [29689, 39458, 50313, 72182],
-        'mechathorn': [44176, 44412, 54017, 58574, 72018]}
+        'mechathorn': [44176, 44412, 54017, 58574, 72018],
+        'tower-engineer-renhakul': [70582, 70584, 71814], 'sulak': [73216, 73227, 73249, 73380, 65461]}
 
 
 def with_adds(enc, ids):

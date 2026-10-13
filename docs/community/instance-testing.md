@@ -393,6 +393,31 @@ Fidelity level 2. **Not simulated yet.**
 
 Issues: [#261](https://github.com/jrimmer/bezgelor/issues/261) (client test); #256 pairs, #257 minibosses and trash, #258 geometry and menu, #259 unbuilt mechanics, #260 Level 3.
 
+### Genetic Archives (raid, level 50, 20 players)
+
+Fidelity level 2. Simulated with report [genetic-archives-sim-2026-10-12.md](test-reports/genetic-archives-sim-2026-10-12.md) (commit `cb28f428`), 2026-10-13.
+
+| Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
+|---|---:|---:|---:|---|---|---|---|
+| Experiment X-89 | 3 | 5,792,504 | 0.06 | 3:18 (3:18 to 3:18), 1 of 1 killed | 0 / 11 | no enrage (running out of floor); no published kill time; label: guess | #241, #208, #209, #210, #211, #212 |
+| Kuralak the Defiler | 3 | 10,150,603 | 0.1 | 6:21 (6:21 to 6:21), 1 of 1 killed | 0 / 1 | 16-egg enrage: the fifth Cultivate, 73 + 4 x 66 = 337 s into phase 2 (RaidCore); label: guess | #241, #208, #209, #210, #211, #212 |
+| Phagetech Prototypes | 3 | 3,825,775 | 0.1 | 6:02 (6:02 to 6:02), 1 of 1 killed | 0 / 0 | berserk at 585 s (RaidCore); label: guess | #241, #208, #209, #210, #211, #212 |
+| Phage Maw | 3 | 8,258,275 | 0.1 | 6:02 (6:02 to 6:02), 1 of 1 killed | 0 / 0 | bomb waves 20/49/78 s, timeout 104 s, air phase 45 s (RaidCore); label: guess | #241, #208, #209, #210, #211, #212 |
+| Phageborn Convergence | 2 | 12,671,577 (formula) | 1.0 (default) | no kill in 1 run | 0 / 16 | midphase at 87 s then every 60 s, 29.5 s each; Equalize 31.5 s then 37 s (RaidCore); label: guess | #241, #208, #209, #210, #211, #212 |
+| Dreadphage Ohmna | 2 | 11,025,000 | 0.1 | no kill in 1 run | 0 / 11 | Torrent every 60 s (40 s with the Maws); leech every ~25 s (RaidCore); label: guess | #241, #208, #209, #210, #211, #212 |
+| Hideously Malformed Mutant (miniboss) | 1 | 3,000,000 | 0.1 | not simulated yet |  | none recorded | #241, #208, #209, #210, #211, #212 |
+| Gravitron Operator (miniboss) | 1 | 3,000,000 | 0.1 | not simulated yet |  | none recorded | #241, #208, #209, #210, #211, #212 |
+| Fetid Miscreation (miniboss) | 1 | 3,000,000 | 0.1 | not simulated yet |  | none recorded | #241, #208, #209, #210, #211, #212 |
+| Genetic Monstrosity (miniboss) | 1 | 3,000,000 | 0.1 | not simulated yet |  | none recorded | #241, #208, #209, #210, #211, #212 |
+| Phagetech Guardian C-148 (miniboss) | 1 | 3,000,000 | 0.1 | not simulated yet |  | none recorded | #241, #208, #209, #210, #211, #212 |
+| Phagetech Guardian C-432 (miniboss) | 1 | 3,000,000 | 0.1 | not simulated yet |  | none recorded | #241, #208, #209, #210, #211, #212 |
+| Malfunctioning Battery{p:Malfunctioning Batteries} (miniboss) | 1 | 3,000,000 | 0.1 | not simulated yet |  | none recorded | #241, #208, #209, #210, #211, #212 |
+| Malfunctioning Piston (miniboss) | 1 | 3,000,000 | 0.1 | not simulated yet |  | none recorded | #241, #208, #209, #210, #211, #212 |
+| Malfunctioning Dynamo (miniboss) | 1 | 3,000,000 | 0.1 | not simulated yet |  | none recorded | #241, #208, #209, #210, #211, #212 |
+| Malfunctioning Gear (miniboss) | 1 | 3,000,000 | 0.1 | not simulated yet |  | none recorded | #241, #208, #209, #210, #211, #212 |
+
+Issues: [#241](https://github.com/jrimmer/bezgelor/issues/241) (client test); #208 platforms and tiles, #209 phase realm, throw, #210 minibosses and trash, #211 Kuralak, Convergence, timings, #212 simulator.
+
 ## World bosses
 
 ### Kraggar the Earth-Render (world boss, level 50)
@@ -458,6 +483,104 @@ Issues: [#279](https://github.com/jrimmer/bezgelor/issues/279) (client test); #2
 
 What the retail reference rests on: No retail kill time is published for her and she has not been simulated: the damage scale (0.4) is Kraggar's, the same creature class tuned for a group of about 20.
 
+### Gargantua (world boss, level 50)
+
+Fidelity level 2. **Not simulated yet.**
+
+| Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
+|---|---:|---:|---:|---|---|---|---|
+| Gargantua | 2 | 16,781,287 (formula) | 0.4 | not simulated yet |  | none recorded | #288, #273, #274, #278, #289, #181 |
+
+Issues: [#288](https://github.com/jrimmer/bezgelor/issues/288) (client test); #273 instant casts, #274 jump, pulls, #278 simulator, #289 bubble, Lethargic, Euthanize, #181 Data Cache, respawn.
+
+What the retail reference rests on: No retail kill time is published and he has not been simulated: the damage scale (0.4) is Kraggar's, the same creature class tuned for a group of about 20 (#278).
+
+### Grendelus the Guardian (world boss, level 50)
+
+Fidelity level 2. **Not simulated yet.**
+
+| Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
+|---|---:|---:|---:|---|---|---|---|
+| Grendelus the Guardian | 2 | 16,781,287 (formula) | 0.4 | not simulated yet |  | none recorded | #288, #273, #278, #290, #181 |
+
+Issues: [#288](https://github.com/jrimmer/bezgelor/issues/288) (client test); #273 instant casts, #278 simulator, #290 bomb, tower, #181 Data Cache, respawn.
+
+What the retail reference rests on: No retail kill time is published and he has not been simulated: the damage scale (0.4) is Kraggar's, the same creature class tuned for a group of about 20 (#278).
+
+### King Honeygrave (world boss, level 50)
+
+Fidelity level 2. **Not simulated yet.**
+
+| Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
+|---|---:|---:|---:|---|---|---|---|
+| King Honeygrave | 2 | 14,264,586 (formula) | 0.4 | not simulated yet |  | none recorded | #288, #273, #278, #291, #181 |
+
+Issues: [#288](https://github.com/jrimmer/bezgelor/issues/288) (client test); #273 instant casts, #278 simulator, #291 heal phase numbers, #181 Data Cache, respawn.
+
+What the retail reference rests on: No retail kill time is published and he has not been simulated: the damage scale (0.4) is Kraggar's, the same creature class tuned for a group of about 20 (#278).
+
+### Mechathorn (world boss, level 50)
+
+Fidelity level 2. **Not simulated yet.**
+
+| Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
+|---|---:|---:|---:|---|---|---|---|
+| Mechathorn | 2 | 16,781,287 (formula) | 0.4 | not simulated yet |  | none recorded | #288, #273, #274, #278, #292, #181 |
+
+Issues: [#288](https://github.com/jrimmer/bezgelor/issues/288) (client test); #273 instant casts, #274 pull, float, #278 simulator, #292 plates, Accelerite Dust, #181 Data Cache, respawn.
+
+What the retail reference rests on: No retail kill time is published and he has not been simulated: the damage scale (0.4) is Kraggar's, the same creature class tuned for a group of about 20 (#278).
+
+### King Plush (world boss, level 50)
+
+Fidelity level 2. **Not simulated yet.**
+
+| Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
+|---|---:|---:|---:|---|---|---|---|
+| King Plush | 2 | 16,781,287 (formula) | 0.4 | not simulated yet |  | none recorded | #304, #273, #274, #278, #299, #303, #181 |
+
+Issues: [#304](https://github.com/jrimmer/bezgelor/issues/304) (client test); #273 instant casts, #274 jump, #278 simulator, #299 jump, Dust Devil, #303 delayed Proxy effects, #181 Data Cache, respawn.
+
+What the retail reference rests on: No retail kill time is published and he has not been simulated: the damage scale (0.4) is Kraggar's, the same creature class tuned for a group of about 20 (#278).
+
+### Zoetic (world boss, level 50)
+
+Fidelity level 2. **Not simulated yet.**
+
+| Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
+|---|---:|---:|---:|---|---|---|---|
+| Zoetic | 2 | 16,781,287 (formula) | 0.4 | not simulated yet |  | none recorded | #304, #273, #278, #300, #181 |
+
+Issues: [#304](https://github.com/jrimmer/bezgelor/issues/304) (client test); #273 instant casts, #278 simulator, #300 Storm Shield, tornado, armor, #181 Data Cache, respawn.
+
+What the retail reference rests on: No retail kill time is published and he has not been simulated: the damage scale (0.4) is Kraggar's, the same creature class tuned for a group of about 20 (#278).
+
+### Tower-Engineer Renhakul (world boss, level 50)
+
+Fidelity level 2. **Not simulated yet.**
+
+| Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
+|---|---:|---:|---:|---|---|---|---|
+| Tower-Engineer Renhakul | 2 | 13,215,140 (formula) | 0.4 | not simulated yet |  | none recorded | #304, #273, #278, #301, #181 |
+
+Issues: [#304](https://github.com/jrimmer/bezgelor/issues/304) (client test); #273 instant casts, #278 simulator, #301 machines, armor, the cycle, #181 Data Cache, respawn.
+
+What the retail reference rests on: No retail kill time is published and he has not been simulated: the damage scale (0.4) is Kraggar's, the same creature class tuned for a group of about 20 (#278).
+
+### Sulak the Xenophage (world boss, level 50)
+
+Fidelity level 2. **Not simulated yet.**
+
+| Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
+|---|---:|---:|---:|---|---|---|---|
+| Sulak the Xenophage | 2 | 9,659,956 (formula) | 0.4 | not simulated yet |  | none recorded | #304, #273, #278, #302, #181 |
+
+Issues: [#304](https://github.com/jrimmer/bezgelor/issues/304) (client test); #273 instant casts, #278 simulator, #302 Binding, Pheromones, the cave, #181 Data Cache, respawn.
+
+What the retail reference rests on: No retail kill time is published and he has not been simulated: the damage scale (0.4) is Kraggar's, the same creature class tuned for a group of about 20 (#278).
+
+Doomthorn the Ancient is retired in the final game: the client keeps his corpse and no fight, so there is nothing to build and he has no row (Level 1 is Level 2 for him; [#288](https://github.com/jrimmer/bezgelor/issues/288), `docs/world-bosses/doomthorn-the-ancient.md`).
+
 ## Everything else
 
 ### Researched, not built to Level 2
@@ -471,7 +594,7 @@ These have client data and a research doc (labelled reference, derived or guess)
 | Redmoon Terror | raid | 7 |
 | War of the Wilds | adventure | 5 |
 
-World bosses with the same status: Zoetic, King Plush, Tower-Engineer Renhakul, Sulak the Xenophage.
+Every world boss with an encounter in the data has a script (Level 2 or 3).
 
 <!-- results:end -->
 

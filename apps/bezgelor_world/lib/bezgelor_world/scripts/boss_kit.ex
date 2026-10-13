@@ -95,6 +95,26 @@ defmodule BezgelorWorld.Scripts.BossKit do
     for p <- players, raw > 0, do: {:hurt, p.guid, max(mitigated(ctx, p, raw, school), 1), :self}
   end
 
+  @doc """
+Every live player takes the hit, except those in `except` (unit ids): a raid-wide cast whose own spell already
+hit some of them (`on_cast_completed`'s `hit` list).
+"""
+  def hurt_all(ctx, power, school \\ @physical, except \\ []) do
+    players = for p <- Context.players(ctx), p.alive?, p.guid not in except, do: p
+    hurt_list(ctx, players, power, school)
+  end
+
+  @doc """
+  The player a result aimed `spell` at (an entity view), or nil. A cast aimed at the boss's `:target` is the player
+  he is fighting.
+  """
+  def aimed(result, spell, ctx) do
+    target = result |> actions_of() |> Enum.find_value(fn {:cast, _, ^spell, t} -> t; _ -> nil end)
+    guid = if is_list(target), do: List.first(target), else: target
+    guid = if guid == :target, do: (Context.owner(ctx) || %{})[:target], else: guid
+    if is_integer(guid), do: Context.player(ctx, guid)
+  end
+
   @doc "Every live player within `range` of `position` takes the hit."
   def hurt_at(ctx, position, range, power, school \\ @physical),
     do: hurt_list(ctx, Context.players_in_range(ctx, position, range), power, school)

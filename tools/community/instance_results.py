@@ -97,6 +97,15 @@ LEVELS = [
                          'hyper_accelerated_skeledroid': 1, 'augmented_herald_of_avatus': 1},
          client_test=261, issues=[(256, 'pairs'), (257, 'minibosses and trash'), (258, 'geometry and menu'),
                                   (259, 'unbuilt mechanics'), (260, 'Level 3')]),
+    dict(slug='genetic-archives', title='Genetic Archives (raid, level 50, 20 players)', group='Raids',
+         doc='docs/raids/genetic-archives.md', phrase='Levels 1-3', level=2, sim='Genetic Archives',
+         level_override={'experiment_x89': 3, 'kuralak': 3, 'phagetech_prototypes': 3, 'phage_maw': 3,
+                         'hideously_malformed_mutant': 1, 'gravitron_operator': 1, 'fetid_miscreation': 1,
+                         'genetic_monstrosity': 1, 'phagetech_guardian_c148': 1, 'phagetech_guardian_c432': 1,
+                         'malfunctioning_battery': 1, 'malfunctioning_piston': 1, 'malfunctioning_dynamo': 1,
+                         'malfunctioning_gear': 1},
+         client_test=241, issues=[(208, 'platforms and tiles'), (209, 'phase realm, throw'), (210, 'minibosses and trash'),
+                                  (211, 'Kuralak, Convergence, timings'), (212, 'simulator')]),
     dict(slug='outpost-m-13', title='Outpost M-13 (expedition, level 12 and up)', group='Expeditions',
          doc='docs/research/2026-10-11-matching.md', phrase='Boss encounters', level='1-2', sim=None,
          client_test=167, issues=[(146, 'kits are guesses')]),
@@ -114,6 +123,36 @@ LEVELS = [
     dict(slug='dreamspore', file='world-bosses', title='Dreamspore (world boss, level 50)', group='World bosses',
          doc='docs/world-bosses/dreamspore.md', phrase='Level 2', level=2, sim=None,
          client_test=279, issues=[(273, 'instant casts'), (276, 'spore heal, hallucination'), (278, 'simulator'), (181, 'Data Cache, respawn')]),
+    dict(slug='gargantua', file='world-bosses', title='Gargantua (world boss, level 50)', group='World bosses',
+         doc='docs/world-bosses/gargantua.md', phrase='Level 2', level=2, sim=None,
+         client_test=288, issues=[(273, 'instant casts'), (274, 'jump, pulls'), (278, 'simulator'), (289, 'bubble, Lethargic, Euthanize'),
+                                  (181, 'Data Cache, respawn')]),
+    dict(slug='grendelus', file='world-bosses', title='Grendelus the Guardian (world boss, level 50)', group='World bosses',
+         doc='docs/world-bosses/grendelus.md', phrase='Level 2', level=2, sim=None,
+         client_test=288, issues=[(273, 'instant casts'), (278, 'simulator'), (290, 'bomb, tower'), (181, 'Data Cache, respawn')]),
+    dict(slug='king-honeygrave', file='world-bosses', title='King Honeygrave (world boss, level 50)', group='World bosses',
+         doc='docs/world-bosses/king-honeygrave.md', phrase='Level 2', level=2, sim=None,
+         client_test=288, issues=[(273, 'instant casts'), (278, 'simulator'), (291, 'heal phase numbers'), (181, 'Data Cache, respawn')]),
+    dict(slug='mechathorn', file='world-bosses', title='Mechathorn (world boss, level 50)', group='World bosses',
+         doc='docs/world-bosses/mechathorn.md', phrase='Level 2', level=2, sim=None,
+         client_test=288, issues=[(273, 'instant casts'), (274, 'pull, float'), (278, 'simulator'), (292, 'plates, Accelerite Dust'),
+                                  (181, 'Data Cache, respawn')]),
+    dict(slug='king-plush', file='world-bosses', title='King Plush (world boss, level 50)', group='World bosses',
+         doc='docs/world-bosses/king-plush.md', phrase='Level 2', level=2, sim=None,
+         client_test=304, issues=[(273, 'instant casts'), (274, 'jump'), (278, 'simulator'), (299, 'jump, Dust Devil'),
+                                  (303, 'delayed Proxy effects'), (181, 'Data Cache, respawn')]),
+    dict(slug='zoetic', file='world-bosses', title='Zoetic (world boss, level 50)', group='World bosses',
+         doc='docs/world-bosses/zoetic.md', phrase='Level 2', level=2, sim=None,
+         client_test=304, issues=[(273, 'instant casts'), (278, 'simulator'), (300, 'Storm Shield, tornado, armor'),
+                                  (181, 'Data Cache, respawn')]),
+    dict(slug='tower-engineer-renhakul', file='world-bosses', title='Tower-Engineer Renhakul (world boss, level 50)',
+         group='World bosses', doc='docs/world-bosses/tower-engineer-renhakul.md', phrase='Level 2', level=2, sim=None,
+         client_test=304, issues=[(273, 'instant casts'), (278, 'simulator'), (301, 'machines, armor, the cycle'),
+                                  (181, 'Data Cache, respawn')]),
+    dict(slug='sulak', file='world-bosses', title='Sulak the Xenophage (world boss, level 50)', group='World bosses',
+         doc='docs/world-bosses/sulak.md', phrase='Level 2', level=2, sim=None,
+         client_test=304, issues=[(273, 'instant casts'), (278, 'simulator'), (302, 'Binding, Pheromones, the cave'),
+                                  (181, 'Data Cache, respawn')]),
 ]
 
 WORLD_BOSS = dict(slug='kraggar', title='Kraggar the Earth-Render (world boss, level 50)',
@@ -146,6 +185,14 @@ REFERENCE_NOTES = {
         "an official 2015 post says was balanced for 20 players (1 to 2 tanks, 2 to 3 healers, the rest "
         "damage)."),
 }
+
+
+# The later world bosses share one note: no kill time is published and none has been simulated.
+for _slug in ('gargantua', 'grendelus', 'king-honeygrave', 'mechathorn', 'king-plush', 'zoetic',
+              'tower-engineer-renhakul', 'sulak'):
+    REFERENCE_NOTES.setdefault(_slug, (
+        "No retail kill time is published and he has not been simulated: the damage scale (0.4) is Kraggar's, "
+        "the same creature class tuned for a group of about 20 (#278)."))
 
 
 def load(path):
@@ -366,7 +413,7 @@ def research_only(w):
     for n, k, c in names:
         w('| %s | %s | %d |' % (md_escape(n), k, c))
     w('')
-    w('World bosses with the same status: %s.' % ', '.join(bosses))
+    w('World bosses with the same status: %s.' % ', '.join(bosses) if bosses else 'Every world boss with an encounter in the data has a script (Level 2 or 3).')
     w('')
 
 
@@ -409,6 +456,10 @@ def render_section():
     for e in LEVELS:
         if e['group'] == 'World bosses':
             instance_section(e, sims, w)
+    w('Doomthorn the Ancient is retired in the final game: the client keeps his corpse and no fight, so there is nothing to '
+      'build and he has no row (Level 1 is Level 2 for him; [#288](https://github.com/jrimmer/bezgelor/issues/288), '
+      '`docs/world-bosses/doomthorn-the-ancient.md`).')
+    w('')
     w('## Everything else')
     w('')
     research_only(w)

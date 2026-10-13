@@ -107,6 +107,41 @@ Spell4 rows whose internal description names this boss. Telegraph params follow 
 - Spawn the boss at the boss location above and the Data Cache at its location. Open tagging and reward bags for all participants (https://wildstar.fandom.com/wiki/Patch_10/21/2015).
 - Ability cadences aren't published. Start with the cast times above and **guess** cooldowns of 15-30s for single-target abilities and 45-60s for raid-wide ones.
 
+## Level 2 (2026-10-13)
+
+`BezgelorWorld.Scripts.Zoetic` on the generic encounter runner, the `WorldBoss` map script and `Scripts.BossKit`. Full account, sources and the client test checklist: `docs/research/2026-10-13-world-bosses-level-2c.md`. Era: the target is the final live game (the Reloaded build of 2015-09-29 and later); older facts are marked with their era.
+
+**Still a fight in the final game?** Yes: 46 `[WB] Wilderrun - Zoetic` Spell4 rows (the Reloaded kit; the auto-attack row 69613 is not in the data list), Creature2 43506 (Raid Prime, level 50),
+PublicEvent 491, the Mossy Guardian, Tornado and Flash Flood creatures. Nothing is retired. A data test holds the kit to it.
+
+**Level 1.** He spawns at his anchor (WorldLocation2 40639) when public event 491 starts (summon, natural respawn 24 to 48 hours; "reforming",
+objective 5036, 120 s); the kill objective is 2176. Level 50, health 16,781,287 (formula); before the Reloaded patch he was level 40 with 5,760,045
+health and needed twelve Primal Sacrifices (Jabbithole, Drop 5, archived: older era). His world, Western (22), holds four world bosses; a
+signal that names none goes to Dreamspore.
+
+Reference: the Reloaded patch notes (2015-09-29): "The wildlife around the entrance to Sanctuary of the Sword Maiden is now five-man group
+content. Zoetic's Primal Sacrifices are no longer required to spawn him. Encounter has been updated and he is now always level 50."; the
+Dulfy guide (2014-07-24, archived): no map icon, kill the stone mobs in a circle to spawn him (launch era); the Gaiscioch thread: the
+hardest world boss, often skipped. The launch kit of the Jabbithole page (older era: Lightning Strike, Raging Storms, Flash Flood, Noxious
+Ground, Rusting Grasp, Swat, Pound, Shocking Explosion, Shocking Strike, Conductive Water) is replaced by the Reloaded rows below; Raging
+Storms, Flash Flood and the Conductive Water of Conduction survive in it.
+
+| Mechanic | Spell4 | How | Label |
+|---|---|---|---|
+| Overgrowth | 69613 | the auto: an 8 x 20 m strip, a 2 s cast, magic damage; the pipeline's | derived |
+| Flash Flood | 48128 -> 12 wave proxies, 82496, 82497, 82555, 82567 | a 3 s cast: a 12 m circle at the centre and a 50 to 65 m ring move players, twelve wave cones (75 degrees, 12 m, 30 degrees apart) run for 10 s with a knockback and technology damage every 1.5 s, then Shock Wave (damage, disorient 15 s); the pipeline's | derived |
+| Raging Storms | 69713 | a 3 s cast, a 30 s channel over 100 m (physical damage every second); the pipeline's. Tornados (59000) are set down near a player every 5 s: a 4 m circle, 1.0 x support power a second for 10 s | derived; every 5 s is a guess |
+| Thunderclap | 82518 | a 3.5 s cast; when the bar runs out the whole group takes 2.0 x support power (magic) | derived cast; the coefficient is a guess |
+| Nature's Fury: Conduction | 82429 -> 82551, 82700 | a 4 m circle under a player after a 4 s cast, then a Conductive Basin for 10 s: it stuns (4 s) and burns every second | derived |
+| Nature's Fury: Rampant Growth | 82430 -> 82684, 82583, 82698, 82697 | three 5.5 x 15 m strips 120 degrees apart after a 4 s cast, then Hungering Roots for 10 s: magic damage every 2 s | derived |
+| Mossy Guardians | 59029; Natural Might 69490 | two at 40 s and two more every 120 s, at most four; each casts Natural Might on him (a 6.5 s cast, a channel of up to 120 s) | creature and spell derived; the numbers are guesses |
+| Cadences | | Flash Flood 55 s, Raging Storms 100 s, Thunderclap 40 s, Conduction 30 s, Rampant Growth 30 s (27 s first, so the two alternate) | guess |
+| Damage scale 0.4, leash 100 | | Kraggar's, not simulated (#278) | guess |
+
+Leftovers: #300. Not built: Storm Shield (82555), the Tornado that finds a Mossy Guardian (82741, 82742, 82749), the Infested Root,
+Infused Rootbrute, Swarm and Defiled Ground units (no spell of the kit uses them), his interrupt armor and Moment of Opportunity (82753:
+no armor value in the data), the Primal Sacrifices that give Progenitor Access Particles (#181), a warning before instant casts (#273).
+
 ## Open questions
 
 - Ability cooldowns and phase thresholds.
