@@ -22,6 +22,9 @@ defmodule BezgelorPortalWeb.ContentController do
   end
 
   def news(conn, _params) do
-    render(conn, :news, current_account: conn.assigns[:current_account])
+    render(conn, :news,
+      current_account: conn.assigns[:current_account],
+      posts: BezgelorPortalWeb.News.all()
+    )
   end
 end

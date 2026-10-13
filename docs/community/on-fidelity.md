@@ -7,7 +7,7 @@ In 2026, u/der_dotte, who spent several years working on NexusForever, posted a 
 It is one of the clearest explanations we have read of why reviving a lost online game is hard. We recommend reading it in full, comments included.
 
 This page gives our view of the piece, says where it applies to Bezgelor (much of it does), and lists what we are doing about it.
-Bezgelor is built with heavy use of AI agents, so the essay is about projects like ours. We think it is right on the important points.
+Much of it applies to projects like ours, and we think it is right on the important points.
 
 ## What the essay says, briefly
 
@@ -34,7 +34,7 @@ We'd rather say this plainly than defend ourselves against it.
 - **We have written special cases.** Some of our fixes recovered a generic mechanism: target groups, objective types, exclusive quests, kill experience by creature rank. Others patch individual quests or stand in for missing events, which is the pattern the essay warns about. We track them, and the aim is to replace them.
 - **Most of our tests check our model, not the original.** Our headless "day one" levelling runs show that the content can be completed with our interpretation, not that our interpretation is right.
 - **We generate a lot of content because the data is incomplete:** spawn placements, boss ability timings, and values chosen in code. Each piece is labelled, but labelling a guess doesn't make it right.
-- **We move fast with agents**, which is exactly the setting in which a guess can harden into architecture.
+- **We move fast**, which is exactly the setting in which a guess can harden into architecture.
 
 ## What gives us some ground truth
 
@@ -52,7 +52,7 @@ Some evidence is stronger than inference, and we lean on it.
 4. **Check against the client's own code** wherever the client implements the logic, by running its functions as a reference. *First result (2026-10-12): running the client's own prerequisite evaluator against ours over 6,000 real cases found six places we read prerequisites differently from the client. Two came from a reading we had inherited, with comparison operators swapped. They changed which quests players can take. All six are fixed, and both evaluators now agree on every recorded case.*
 5. **Inventory surviving ground truth.** We've catalogued what still exists about live behaviour, such as captures, archived community databases, guides and patch notes, and what each source can settle, in [Ground truth: what survives of retail](ground-truth.md). Facts only memory or footage can settle become specific questions for people who played.
 6. **Make human review count.** Each feature ships with a client-test checklist: exact commands, expected results, and specific "report whether…" questions. They're precise because, as the comments point out, testers need to know exactly what to look for.
-7. **Say how we test, exactly.** [How we test instances](instance-testing.md) describes the encounter simulator and states plainly that our retail timing references are estimates (agents can't watch video), not measurements.
+7. **Say how we test, exactly.** [How we test instances](instance-testing.md) describes the encounter simulator and states plainly that our retail timing references are estimates (nobody on the project has timed footage), not measurements.
 8. **Rate every part of the game on one scale, with evidence.** The [fidelity map](fidelity-map.md) rates each system and zone as playable, faithful or checked against retail, links the evidence for each rating and says what would raise it. Its zone ratings are checked by a script that refuses a rating its numbers don't support.
 9. **Publish the knowledge, not just the code.** The protocol reference, the Lua API reference, the oracle, the test reports, the delta and the [semantic registry](semantic-registry.md) are all here, so a discovery made once doesn't have to be made again.
 

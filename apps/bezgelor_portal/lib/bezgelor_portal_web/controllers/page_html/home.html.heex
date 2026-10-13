@@ -20,8 +20,8 @@
         <span class="text-gradient-cyan text-glow-pulse">Planet Nexus</span>
       </h1>
       <p class="hero-gaming-subtitle">
-        Experience the legendary MMORPG adventure once more.
-        Fast-paced combat, player housing, and endless exploration await.
+        A community server growing out of WildStar's surviving data: as close as the evidence allows,
+        labelled where it differs, and built to be played together.
       </p>
       <div class="hero-gaming-cta">
         <a href="/register" class="btn-gaming btn-gaming-primary btn-shimmer text-lg px-8 py-4">
@@ -32,17 +32,8 @@
         </a>
       </div>
 
-      <!-- Server status indicator -->
-      <div class="mt-12 flex items-center justify-center gap-4 text-sm">
-        <div class="flex items-center gap-2">
-          <span class="w-3 h-3 rounded-full bg-[var(--gaming-green)] animate-pulse"></span>
-          <span class="text-white/70">Server Online</span>
-        </div>
-        <span class="text-white/30">|</span>
-        <span class="text-white/70">
-          <span class="text-[var(--gaming-cyan)] font-bold">0</span> Players Online
-        </span>
-      </div>
+      <!-- Server status: what the world server reports -->
+      <SiteComponents.server_status status={@server_status} />
     </div>
 
     <!-- Scroll indicator -->
@@ -60,6 +51,8 @@
        ============================================ -->
   <section id="features" class="section-gaming" style="background: var(--gaming-bg-dark);">
     <div class="max-w-7xl mx-auto">
+      <SiteComponents.status_box class="max-w-4xl mx-auto mb-12" />
+
       <div class="section-header animate-on-scroll">
         <h2 class="section-title text-white">
           Discover <span class="text-glow-cyan">Nexus</span>
@@ -126,7 +119,7 @@
               Player Housing
             </h3>
             <p class="text-white/60 text-sm">
-              Build your dream home on your own sky plot with thousands of customization options.
+              Build your own home on a sky plot, with thousands of decor items to place.
             </p>
           </div>
         </a>
@@ -156,7 +149,7 @@
               Dungeons & Raids
             </h3>
             <p class="text-white/60 text-sm">
-              Challenge yourself in legendary dungeons and epic 20/40-player raids.
+              Dungeons, adventures, 20-player raids and world bosses, each marked with how complete it is.
             </p>
           </div>
         </a>
@@ -181,68 +174,21 @@
         </h2>
         <div class="section-divider" style="background: var(--gaming-gradient-magenta);"></div>
         <p class="section-subtitle">
-          Stay updated with the latest announcements, patches, and community events.
+          What has been built, what has been tested, and what we are still guessing.
         </p>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-8 stagger-children">
-        <!-- News Card 1 -->
-        <article class="card-gaming overflow-hidden group">
-          <div class="screenshot-placeholder">
-            <span class="screenshot-placeholder-icon">📰</span>
-            <span>News Image</span>
-          </div>
+        <article :for={post <- @news} class="card-gaming overflow-hidden group">
           <div class="p-6">
             <div class="flex items-center gap-2 text-xs text-white/50 mb-3">
-              <span class="px-2 py-1 rounded bg-[var(--gaming-cyan)]/20 text-[var(--gaming-cyan)]">Announcement</span>
-              <span>December 2024</span>
+              <SiteComponents.news_badge post={post} />
+              <SiteComponents.news_date post={post} />
             </div>
             <h3 class="text-lg font-bold text-white mb-2 group-hover:text-[var(--gaming-cyan)] transition-colors">
-              Server Launch Announcement
+              <a href={"/news#post-#{post.id}"}>{post.title}</a>
             </h3>
-            <p class="text-white/60 text-sm">
-              The Bezgelor server is now live! Join us as we return to the world of Nexus.
-            </p>
-          </div>
-        </article>
-
-        <!-- News Card 2 -->
-        <article class="card-gaming overflow-hidden group">
-          <div class="screenshot-placeholder">
-            <span class="screenshot-placeholder-icon">🔧</span>
-            <span>News Image</span>
-          </div>
-          <div class="p-6">
-            <div class="flex items-center gap-2 text-xs text-white/50 mb-3">
-              <span class="px-2 py-1 rounded bg-[var(--gaming-orange)]/20 text-[var(--gaming-orange)]">Patch Notes</span>
-              <span>December 2024</span>
-            </div>
-            <h3 class="text-lg font-bold text-white mb-2 group-hover:text-[var(--gaming-cyan)] transition-colors">
-              System Implementation Update
-            </h3>
-            <p class="text-white/60 text-sm">
-              Major progress on quests, achievements, and combat systems. Check out what's new!
-            </p>
-          </div>
-        </article>
-
-        <!-- News Card 3 -->
-        <article class="card-gaming overflow-hidden group">
-          <div class="screenshot-placeholder">
-            <span class="screenshot-placeholder-icon">🎮</span>
-            <span>News Image</span>
-          </div>
-          <div class="p-6">
-            <div class="flex items-center gap-2 text-xs text-white/50 mb-3">
-              <span class="px-2 py-1 rounded bg-[var(--gaming-purple)]/20 text-[var(--gaming-purple)]">Community</span>
-              <span>Coming Soon</span>
-            </div>
-            <h3 class="text-lg font-bold text-white mb-2 group-hover:text-[var(--gaming-cyan)] transition-colors">
-              Community Events Coming Soon
-            </h3>
-            <p class="text-white/60 text-sm">
-              Stay tuned for exciting community events and activities on Nexus!
-            </p>
+            <SiteComponents.news_body post={%{post | paragraphs: Enum.take(post.paragraphs, 1)}} class="text-white/60 text-sm" />
           </div>
         </article>
       </div>
@@ -266,11 +212,11 @@
         </h2>
         <div class="section-divider" style="background: var(--gaming-gradient-magenta);"></div>
         <p class="section-subtitle">
-          Connect with fellow adventurers, share your experiences, and be part of the revival.
+          Talk with other players and testers, and help us get it right.
         </p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 stagger-children">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 stagger-children">
         <!-- Discord -->
         <a href="https://discord.gg/bezgelor" target="_blank" rel="noopener"
            class="card-gaming p-8 text-center group hover:border-[#5865F2]">
@@ -280,11 +226,11 @@
             </svg>
           </div>
           <h3 class="text-lg font-bold text-white mb-2">Discord</h3>
-          <p class="text-white/60 text-sm">Join our Discord server for real-time chat and support.</p>
+          <p class="text-white/60 text-sm">Chat with players and testers, and ask for help.</p>
         </a>
 
         <!-- GitHub -->
-        <a href="https://github.com/bezgelor" target="_blank" rel="noopener"
+        <a href="https://github.com/jrimmer/bezgelor" target="_blank" rel="noopener"
            class="card-gaming p-8 text-center group hover:border-white/50">
           <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-white/10 flex items-center justify-center group-hover:bg-white/20 transition-colors">
             <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24">
@@ -292,31 +238,19 @@
             </svg>
           </div>
           <h3 class="text-lg font-bold text-white mb-2">GitHub</h3>
-          <p class="text-white/60 text-sm">Contribute to the project and track development progress.</p>
+          <p class="text-white/60 text-sm">Read the code, report bugs and follow development.</p>
         </a>
 
-        <!-- Forums -->
-        <a href="/community#forums"
+        <!-- Workshop -->
+        <a href="/community/docs"
            class="card-gaming p-8 text-center group hover:border-[var(--gaming-cyan)]">
           <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-[var(--gaming-cyan)]/20 flex items-center justify-center group-hover:bg-[var(--gaming-cyan)]/30 transition-colors">
-            <svg class="w-8 h-8 text-[var(--gaming-cyan)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z"/>
+            <svg class="w-8 h-8 text-[var(--gaming-cyan)]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
             </svg>
           </div>
-          <h3 class="text-lg font-bold text-white mb-2">Forums</h3>
-          <p class="text-white/60 text-sm">Discuss strategies, share guides, and connect with players.</p>
-        </a>
-
-        <!-- Reddit -->
-        <a href="https://reddit.com/r/bezgelor" target="_blank" rel="noopener"
-           class="card-gaming p-8 text-center group hover:border-[#FF4500]">
-          <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-[#FF4500]/20 flex items-center justify-center group-hover:bg-[#FF4500]/30 transition-colors">
-            <svg class="w-8 h-8 text-[#FF4500]" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5.01 4.744c.688 0 1.25.561 1.25 1.249a1.25 1.25 0 0 1-2.498.056l-2.597-.547-.8 3.747c1.824.07 3.48.632 4.674 1.488.308-.309.73-.491 1.207-.491.968 0 1.754.786 1.754 1.754 0 .716-.435 1.333-1.01 1.614a3.111 3.111 0 0 1 .042.52c0 2.694-3.13 4.87-7.004 4.87-3.874 0-7.004-2.176-7.004-4.87 0-.183.015-.366.043-.534A1.748 1.748 0 0 1 4.028 12c0-.968.786-1.754 1.754-1.754.463 0 .898.196 1.207.49 1.207-.883 2.878-1.43 4.744-1.487l.885-4.182a.342.342 0 0 1 .14-.197.35.35 0 0 1 .238-.042l2.906.617a1.214 1.214 0 0 1 1.108-.701zM9.25 12C8.561 12 8 12.562 8 13.25c0 .687.561 1.248 1.25 1.248.687 0 1.248-.561 1.248-1.249 0-.688-.561-1.249-1.249-1.249zm5.5 0c-.687 0-1.248.561-1.248 1.25 0 .687.561 1.248 1.249 1.248.688 0 1.249-.561 1.249-1.249 0-.687-.562-1.249-1.25-1.249zm-5.466 3.99a.327.327 0 0 0-.231.094.33.33 0 0 0 0 .463c.842.842 2.484.913 2.961.913.477 0 2.105-.056 2.961-.913a.361.361 0 0 0 .029-.463.33.33 0 0 0-.464 0c-.547.533-1.684.73-2.512.73-.828 0-1.979-.196-2.512-.73a.326.326 0 0 0-.232-.095z"/>
-            </svg>
-          </div>
-          <h3 class="text-lg font-bold text-white mb-2">Reddit</h3>
-          <p class="text-white/60 text-sm">Join discussions and stay updated on the subreddit.</p>
+          <h3 class="text-lg font-bold text-white mb-2">Workshop</h3>
+          <p class="text-white/60 text-sm">How Bezgelor is built and tested, and where we differ from WildStar.</p>
         </a>
       </div>
     </div>
@@ -333,7 +267,7 @@
         </h2>
         <div class="section-divider" style="background: linear-gradient(135deg, var(--gaming-orange), var(--gaming-magenta));"></div>
         <p class="section-subtitle mb-8">
-          Getting started is easy. Download the client, create an account, and jump into the action.
+          You need your own copy of the WildStar client. Then create an account and launch the game with the Bezgelor launcher.
         </p>
       </div>
 
@@ -343,9 +277,9 @@
           <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-[var(--gaming-cyan)]/20 flex items-center justify-center text-3xl font-bold text-[var(--gaming-cyan)]">
             1
           </div>
-          <h3 class="text-lg font-bold text-white mb-2">Download Client</h3>
+          <h3 class="text-lg font-bold text-white mb-2">Install the Client</h3>
           <p class="text-white/60 text-sm">
-            Get the game client from our downloads page. ~30GB install size.
+            Install your own copy of the client (about 30 GB).
           </p>
         </div>
 
@@ -356,7 +290,7 @@
           </div>
           <h3 class="text-lg font-bold text-white mb-2">Create Account</h3>
           <p class="text-white/60 text-sm">
-            Register for free on our website to get your game credentials.
+            Register on this website to get your game login.
           </p>
         </div>
 
@@ -367,14 +301,14 @@
           </div>
           <h3 class="text-lg font-bold text-white mb-2">Launch & Play</h3>
           <p class="text-white/60 text-sm">
-            Configure the launcher, log in, and explore Nexus!
+            Start the game with the launcher, log in, and explore Nexus.
           </p>
         </div>
       </div>
 
       <div class="flex flex-col sm:flex-row gap-4 justify-center animate-on-scroll">
         <a href="/download" class="btn-gaming btn-gaming-primary btn-shimmer text-lg px-10 py-4">
-          Download Now
+          How to Connect
         </a>
         <a href="/download#setup" class="btn-gaming text-lg px-10 py-4">
           Setup Guide
@@ -384,7 +318,7 @@
       <!-- System Requirements Preview -->
       <div class="mt-12 text-sm text-white/50 animate-on-scroll">
         <p>
-          <strong class="text-white/70">Minimum:</strong> Windows 7+, 4GB RAM, DirectX 9.0c compatible GPU
+          <strong class="text-white/70">Requirements:</strong> those of the original Windows client.
         </p>
       </div>
     </div>
@@ -403,13 +337,13 @@
           <span class="text-gradient-fire">Awaits</span>
         </h2>
         <p class="text-xl text-white/80 mb-10">
-          Join thousands of players returning to Nexus. Create your character and start your journey today.
+          Create an account, make a character and start on Nexus.
         </p>
         <a href="/register" class="btn-gaming btn-gaming-primary btn-shimmer text-xl px-12 py-5 inline-block">
           Start Playing Free
         </a>
         <p class="mt-6 text-white/50 text-sm">
-          Free to play. No subscription required. Forever.
+          Free. No subscription, no real-money shop.
         </p>
       </div>
     </div>

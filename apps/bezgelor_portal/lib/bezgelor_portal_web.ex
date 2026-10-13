@@ -89,7 +89,7 @@ defmodule BezgelorPortalWeb do
 
       # Common modules used in templates
       alias Phoenix.LiveView.JS
-      alias BezgelorPortalWeb.Layouts
+      alias BezgelorPortalWeb.{Layouts, SiteComponents}
 
       # Routes generation with the ~p sigil
       unquote(verified_routes())

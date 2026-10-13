@@ -105,8 +105,8 @@ You do not need to code. A source and a number are enough.
 
 How to cite: give the source (URL or video id with a time), what it says, and the date if
 you know it. We record it in the `basis` of the affected data and, where it clearly settles
-the value, move that piece from *guess* to *reference*. Agents on this project cannot watch
-video, so a person's reading of a timer is something we cannot get any other way.
+the value, move that piece from *guess* to *reference*. Nobody on the project has timed
+footage, so a person's reading of a timer is something we cannot get any other way.
 
 ## What we will do with it
 

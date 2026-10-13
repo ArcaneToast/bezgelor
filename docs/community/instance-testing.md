@@ -12,7 +12,7 @@ Every instance and world boss is built in three levels (master plan, section 11)
 2. **Level 2, faithful.** Every documented mechanic: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides.
 3. **Level 3, tuned.** Timings checked against video, positions refined, health and damage balanced by simulating a group, and headless-group tests end to end.
 
-Every instance and world boss is aimed at Level 2. Level 3 is only for the flagships (Stormtalon's Lair, Genetic Archives and one world boss), because they build the tooling the rest reuse. The **stopping rule** keeps this honest: we stop on a detail when the only evidence left is guesswork, or when it needs a check in the real client. That detail stays labelled **guess**. There is also a time box of about two hours of agent time per instance beyond Level 1, so Level 2 means "everything we could document", not "everything".
+Every instance and world boss is aimed at Level 2. Level 3 is only for the flagships (Stormtalon's Lair, Genetic Archives and one world boss), because they build the tooling the rest reuse. The **stopping rule** keeps this honest: we stop on a detail when the only evidence left is guesswork, or when it needs a check in the real client. That detail stays labelled **guess**. There is also a time box of about two hours per instance beyond Level 1, so Level 2 means "everything we could document", not "everything".
 
 ### Where the data comes from
 
@@ -96,7 +96,7 @@ Each encounter in an instance's data file has a `tuning` block, per difficulty:
 
 This is the part to read carefully, because it is easy to overstate.
 
-**Agents cannot watch video.** The work is done by AI agents. They can read a video's title, length and description, and the text of guides, but they cannot see or time footage. So:
+**Nobody on the project has timed footage.** The "retail" kill times below are estimates made from video lengths, descriptions and guide text, not measured from footage. So:
 
 * The "retail" kill times in our reports are **estimates**, made from the lengths and descriptions of normal-mode videos and from guide text. They are not measured from footage and not timed against any particular run.
 * Every one is a **guess** in our labelling. The only exception would be a source that states a kill time outright, and for these encounters we have found none.

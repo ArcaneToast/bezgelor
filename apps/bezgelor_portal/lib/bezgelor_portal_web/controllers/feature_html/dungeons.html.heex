@@ -8,7 +8,7 @@
         <span class="text-glow-cyan text-glow-pulse">Dungeons & Raids</span>
       </h1>
       <p class="hero-gaming-subtitle">
-        Challenge yourself with WildStar's legendary PvE content.
+        The group content that is built so far, and how complete each part is.
       </p>
     </div>
   </section>
@@ -16,6 +16,22 @@
   <!-- Content -->
   <section class="section-gaming" style="background: var(--gaming-bg-dark);">
     <div class="max-w-5xl mx-auto">
+      <SiteComponents.status_box class="mb-8" />
+
+      <div class="card-gaming p-6 mb-12">
+        <h2 class="text-lg font-bold text-white mb-2">How to read the levels</h2>
+        <p class="text-white/70 text-sm">
+          <strong class="text-white">Level 1</strong> is playable from start to finish,
+          <strong class="text-white">Level 2</strong> has every documented mechanic, and
+          <strong class="text-white">Level 3</strong> has also been tuned by simulating a group.
+          Normal difficulty is what has been built and tuned; Veteran is partial. Timings and numbers
+          that no source states are our estimates and are labelled as such.
+          <a href="/community/docs/instance-testing" class="text-[var(--gaming-cyan)] underline">
+            Every instance and boss, with results →
+          </a>
+        </p>
+      </div>
+
       <!-- Adventures -->
       <div class="mb-16 animate-on-scroll">
         <h2 class="text-3xl font-bold text-white mb-6 text-center">
@@ -24,46 +40,11 @@
         </h2>
         <div class="card-gaming p-8">
           <p class="text-white/70 mb-6 text-center">
-            Story-driven instances with branching paths. Your choices affect the encounters and outcomes!
+            Story-driven instances with votes and branches. Your choices change the encounters.
           </p>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="p-4 rounded bg-white/5 flex items-center gap-3">
-              <span class="text-2xl">🌲</span>
-              <div>
-                <h4 class="font-bold text-white">Hycrest Insurrection</h4>
-                <p class="text-white/50 text-sm">Defend Hycrest from Dominion attack</p>
-              </div>
-            </div>
-            <div class="p-4 rounded bg-white/5 flex items-center gap-3">
-              <span class="text-2xl">🔧</span>
-              <div>
-                <h4 class="font-bold text-white">Riot in the Void</h4>
-                <p class="text-white/50 text-sm">Prison break on a space station</p>
-              </div>
-            </div>
-            <div class="p-4 rounded bg-white/5 flex items-center gap-3">
-              <span class="text-2xl">⚔️</span>
-              <div>
-                <h4 class="font-bold text-white">War of the Wilds</h4>
-                <p class="text-white/50 text-sm">Moba-style faction warfare</p>
-              </div>
-            </div>
-            <div class="p-4 rounded bg-white/5 flex items-center gap-3">
-              <span class="text-2xl">🏰</span>
-              <div>
-                <h4 class="font-bold text-white">The Malgrave Trail</h4>
-                <p class="text-white/50 text-sm">Escort caravans across the desert</p>
-              </div>
-            </div>
-          </div>
+          <.instance_grid instances={@adventures} />
         </div>
       </div>
-
-      <p class="text-center mb-12">
-        <a href="/community/docs/instance-testing" class="text-[var(--gaming-cyan)] underline">
-          How dungeons and bosses are tested and tuned, with results for every boss
-        </a>
-      </p>
 
       <!-- Dungeons -->
       <div class="mb-16 animate-on-scroll">
@@ -73,120 +54,73 @@
         </h2>
         <div class="card-gaming p-8">
           <p class="text-white/70 mb-6 text-center">
-            Traditional 5-player dungeons with challenging boss fights. Available in Normal and Veteran modes.
+            Traditional 5-player dungeons with boss fights.
           </p>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="p-4 rounded bg-white/5">
-              <h4 class="font-bold text-[var(--gaming-cyan)] mb-1">Stormtalon's Lair</h4>
-              <p class="text-white/50 text-sm">Face the thunder bird Stormtalon in his mountain lair</p>
+          <.instance_grid instances={@dungeons} />
+        </div>
+      </div>
+
+      <!-- Expeditions -->
+      <div class="mb-16 animate-on-scroll">
+        <h2 class="text-3xl font-bold text-white mb-6 text-center">
+          <span class="text-glow-orange">Expeditions</span>
+          <span class="text-lg text-white/50 ml-2">5 Players</span>
+        </h2>
+        <div class="card-gaming p-8">
+          <.instance_grid instances={@expeditions} />
+        </div>
+      </div>
+
+      <!-- Raids -->
+      <div class="mb-16 animate-on-scroll">
+        <h2 class="text-3xl font-bold text-white mb-6 text-center">
+          <span class="text-gradient-fire">Raids</span>
+          <span class="text-lg text-white/50 ml-2">20 Players</span>
+        </h2>
+        <div class="space-y-6">
+          <div :for={raid <- @raids} id={"instance-#{raid.slug}"} class="card-gaming overflow-hidden">
+            <div class="p-6 border-b border-white/10" style="background: linear-gradient(135deg, rgba(255, 107, 0, 0.2), transparent);">
+              <h3 class="text-2xl font-bold text-[var(--gaming-orange)]">{raid.name}</h3>
+              <p class="text-white/60">
+                {raid.players} Players •
+                <a href="/community/docs/instance-testing" class="underline">Level {raid.level}</a>
+              </p>
             </div>
-            <div class="p-4 rounded bg-white/5">
-              <h4 class="font-bold text-[var(--gaming-cyan)] mb-1">Kel Voreth</h4>
-              <p class="text-white/50 text-sm">Explore ancient Eldan ruins and their deadly guardians</p>
-            </div>
-            <div class="p-4 rounded bg-white/5">
-              <h4 class="font-bold text-[var(--gaming-cyan)] mb-1">Skullcano</h4>
-              <p class="text-white/50 text-sm">Battle through a volcanic Marauder stronghold</p>
-            </div>
-            <div class="p-4 rounded bg-white/5">
-              <h4 class="font-bold text-[var(--gaming-cyan)] mb-1">Sanctuary of the Swordmaiden</h4>
-              <p class="text-white/50 text-sm">Prove your worth in Vitara's deadly trials</p>
-            </div>
-            <div class="p-4 rounded bg-white/5">
-              <h4 class="font-bold text-[var(--gaming-cyan)] mb-1">Ultimate Protogames</h4>
-              <p class="text-white/50 text-sm">Survive the ultimate game show of death</p>
-            </div>
-            <div class="p-4 rounded bg-white/5">
-              <h4 class="font-bold text-[var(--gaming-cyan)] mb-1">Protogames Academy</h4>
-              <p class="text-white/50 text-sm">Training grounds for aspiring contestants</p>
+            <div class="p-6">
+              <p class="text-white/70">{raid.notes}</p>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Raids -->
-      <div class="animate-on-scroll">
+      <!-- World bosses -->
+      <div class="mb-16 animate-on-scroll">
         <h2 class="text-3xl font-bold text-white mb-6 text-center">
-          <span class="text-gradient-fire">Raids</span>
-          <span class="text-lg text-white/50 ml-2">20-40 Players</span>
+          <span class="text-glow-purple">World bosses</span>
         </h2>
-        <div class="space-y-6">
-          <!-- GA -->
-          <div class="card-gaming overflow-hidden">
-            <div class="p-6 border-b border-white/10" style="background: linear-gradient(135deg, rgba(255, 107, 0, 0.2), transparent);">
-              <div class="flex items-center justify-between">
-                <div>
-                  <h3 class="text-2xl font-bold text-[var(--gaming-orange)]">Genetic Archives</h3>
-                  <p class="text-white/60">20 Players • 6 Bosses</p>
-                </div>
-                <span class="text-4xl">🧬</span>
-              </div>
-            </div>
-            <div class="p-6">
-              <p class="text-white/70">
-                The entry-level raid where you'll face genetic experiments gone wrong. Features some of
-                the most memorable encounters including the notorious X-89 and Phageborn Convergence.
-              </p>
-            </div>
-          </div>
-
-          <!-- DS -->
-          <div class="card-gaming overflow-hidden">
-            <div class="p-6 border-b border-white/10" style="background: linear-gradient(135deg, rgba(255, 0, 170, 0.2), transparent);">
-              <div class="flex items-center justify-between">
-                <div>
-                  <h3 class="text-2xl font-bold text-[var(--gaming-magenta)]">Datascape</h3>
-                  <p class="text-white/60">20 Players • 9 Bosses</p>
-                </div>
-                <span class="text-4xl">💾</span>
-              </div>
-            </div>
-            <div class="p-6">
-              <p class="text-white/70">
-                Enter the virtual reality of the Eldan Datascape. Features some of the most mechanically
-                demanding encounters ever created, including the legendary Avatus fight.
-              </p>
-            </div>
-          </div>
-
-          <!-- RMT -->
-          <div class="card-gaming overflow-hidden">
-            <div class="p-6 border-b border-white/10" style="background: linear-gradient(135deg, rgba(157, 0, 255, 0.2), transparent);">
-              <div class="flex items-center justify-between">
-                <div>
-                  <h3 class="text-2xl font-bold text-[var(--gaming-purple)]">Redmoon Terror</h3>
-                  <p class="text-white/60">20 Players • 5 Bosses</p>
-                </div>
-                <span class="text-4xl">🌙</span>
-              </div>
-            </div>
-            <div class="p-6">
-              <p class="text-white/70">
-                Board the pirate ship Redmoon Terror and battle Laveka the Dark-Hearted. A challenging
-                raid with unique ship-based mechanics.
-              </p>
-            </div>
-          </div>
-
-          <!-- Initialization Core Y-83 -->
-          <div class="card-gaming overflow-hidden">
-            <div class="p-6 border-b border-white/10" style="background: linear-gradient(135deg, rgba(0, 240, 255, 0.2), transparent);">
-              <div class="flex items-center justify-between">
-                <div>
-                  <h3 class="text-2xl font-bold text-[var(--gaming-cyan)]">Initialization Core Y-83</h3>
-                  <p class="text-white/60">40 Players • 1 Boss</p>
-                </div>
-                <span class="text-4xl">⚡</span>
-              </div>
-            </div>
-            <div class="p-6">
-              <p class="text-white/70">
-                The ultimate challenge: a 40-player world boss requiring massive coordination.
-                Only the most dedicated guilds will conquer this legendary encounter.
-              </p>
-            </div>
-          </div>
+        <div class="card-gaming p-8">
+          <ul class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <li :for={boss <- @world_bosses} class="p-3 rounded bg-white/5 flex items-center justify-between gap-2">
+              <span class="font-bold text-white">{boss.name}</span>
+              <a href="/community/docs/instance-testing" class="text-sm text-[var(--gaming-cyan)] underline">
+                Level {boss.level}
+              </a>
+            </li>
+          </ul>
+          <p class="text-white/60 text-sm mt-4">
+            The cadence of most world-boss abilities is our guess; only Kraggar has been tuned by simulation.
+          </p>
         </div>
+      </div>
+
+      <!-- Not built -->
+      <div id="not-built" class="card-gaming p-6 mb-12">
+        <h2 class="text-lg font-bold text-white mb-2">Not built yet</h2>
+        <p class="text-white/70 text-sm">
+          {Enum.join(@not_built, ", ")}. Some have data and research but no encounter scripts.
+          World bosses with research only: {Enum.join(@researched_world_bosses, ", ")}.
+          Anything not named on this page is not built.
+        </p>
       </div>
     </div>
   </section>

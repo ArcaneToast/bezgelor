@@ -24,7 +24,7 @@ Reads, with no network and no timestamps (the same inputs give the same bytes):
     the level it is given).
 
 Retail references: the sim reports carry a `reference` string per encounter. No source we
-have states a retail kill time for these encounters, and agents cannot watch video, so
+have states a retail kill time for these encounters, and nobody on the project has timed footage, so
 every reference is shown as a guess whatever the report calls it; REFERENCE_NOTES says
 what each instance's estimate was actually made from.
 """

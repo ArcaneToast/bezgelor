@@ -12,7 +12,11 @@ defmodule BezgelorPortalWeb.FeatureController do
   Renders the races feature page.
   """
   def races(conn, _params) do
-    render(conn, :races, current_account: conn.assigns[:current_account])
+    render(conn, :races,
+      current_account: conn.assigns[:current_account],
+      exiles: BezgelorPortalWeb.Races.exiles(),
+      dominion: BezgelorPortalWeb.Races.dominion()
+    )
   end
 
   @doc """
@@ -47,6 +51,17 @@ defmodule BezgelorPortalWeb.FeatureController do
   Renders the dungeons feature page.
   """
   def dungeons(conn, _params) do
-    render(conn, :dungeons, current_account: conn.assigns[:current_account])
+    alias BezgelorPortalWeb.InstanceCatalog
+
+    render(conn, :dungeons,
+      current_account: conn.assigns[:current_account],
+      dungeons: InstanceCatalog.dungeons(),
+      adventures: InstanceCatalog.adventures(),
+      expeditions: InstanceCatalog.expeditions(),
+      raids: InstanceCatalog.raids(),
+      world_bosses: InstanceCatalog.world_bosses(),
+      not_built: InstanceCatalog.not_built(),
+      researched_world_bosses: InstanceCatalog.researched_world_bosses()
+    )
   end
 end

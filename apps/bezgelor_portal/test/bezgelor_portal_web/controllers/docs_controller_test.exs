@@ -26,7 +26,7 @@ defmodule BezgelorPortalWeb.DocsControllerTest do
   } do
     html = conn |> get("/community/docs/instance-testing") |> html_response(200)
     assert html =~ "<table"
-    assert html =~ "Agents cannot watch video"
+    assert html =~ "Nobody on the project has timed footage"
     assert html =~ "Blade-Wind the Invoker"
   end
 

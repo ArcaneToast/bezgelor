@@ -1,0 +1,64 @@
+# Contributing to Bezgelor
+
+Thank you for helping. Bezgelor is a fan-made WildStar server, built on the work of the
+[NexusForever](https://github.com/NexusForever/NexusForever) project. Bug reports, test results, memories of how
+the original game behaved and code are all welcome.
+
+## Report a bug
+
+* **In the game:** type `!bug` in chat and answer the questions, or use the client's own "Report a Bug"
+  window. The report reaches the developers with some context about your character and what you were doing.
+* **On GitHub:** open an [issue](https://github.com/jrimmer/bezgelor/issues) with what you did, what you
+  expected and what happened. Say which character, zone or quest if you can.
+* **On Discord:** the link is on the [website](https://discord.gg/bezgelor); the community talks there.
+
+## If you played WildStar
+
+The most useful thing you can give us is what you remember or recorded: how a fight went, what a vendor sold,
+how long a boss's ground circle lasted. A screenshot, a video timestamp or a patch note is enough to turn a
+guess into something we can cite. [docs/community/ground-truth.md](docs/community/ground-truth.md) says what
+we can use and how. [docs/community/wildstar-delta.md](docs/community/wildstar-delta.md) lists every place
+where we are guessing.
+
+## Set up and run the tests
+
+The README's *Quick Start* and *Running the Server* sections explain how to run the servers. For the tests:
+
+* The Elixir and Erlang versions are pinned in `mise.toml`; `mise install` and `eval "$(mise env -s bash)"`
+  put them on your path. Then `mix deps.get`.
+* PostgreSQL must be running on port 5433 for the tests that use the database (settings in the
+  `POSTGRES_*` environment variables, see the README). Tests use their own database
+  (`bezgelor_test`), never the development one. `mix test` creates and migrates it.
+* Run one app with `cd apps/bezgelor_world && mix test`, one file with
+  `mix test apps/bezgelor_core/test/spell_test.exs` from the repository root, or everything with
+  `scripts/test_all.sh`. It prints a table per app and says which optional groups ran.
+* Tests that use the database run whenever PostgreSQL answers; `REQUIRE_DATABASE=1 mix test` turns a missing
+  database into an error, which is what CI should use.
+* The client-oracle tests run the real WildStar client's own packet parser on our bytes. They need your own
+  copy of the client and a reverse-engineering workspace, so they are skipped when those are not found
+  (`scripts/test_all.sh --no-oracle` skips them on purpose). A change to a server packet should still be
+  checked with them by someone who has the client.
+* Tests that start a server listen on port `0` and read the port back; do not hard-code a port.
+
+## Conventions
+
+* **Say how sure you are.** Generated data carries a `provenance` of `reference` (taken from a retail source),
+  `derived` (computed from client data by a rule we wrote) or `guess`, and a `basis` that says why. The
+  convention is in [docs/design/provenance.md](docs/design/provenance.md). Do not present a guess as fact.
+* **Record chosen values.** A rate, range, timer, formula or default that is our choice rather than the
+  client's or retail's goes in [docs/design/designed-values.md](docs/design/designed-values.md), with its basis
+  and status.
+* **Generated documents.** The pages under [docs/community](docs/community/README.md) are partly generated.
+  Change the generator in `tools/` and regenerate (for example `python3 -I tools/provenance/report.py`); each
+  generator has a `--check` mode that fails when its output is stale; run it before you commit.
+* **Test reports are published.** Runs of the headless clients and the encounter simulator are synthetic (test
+  characters on a test server). They go in [docs/community/test-reports](docs/community/test-reports/README.md)
+  as JSON plus Markdown, with the command that reproduces them.
+* **Be kind to the work we build on.** Describe differences from NexusForever neutrally and gratefully: "the
+  client reads this as 6 bits, the model writes 32", not "this is wrong".
+
+## Licence
+
+The code is licensed under the [GNU Affero General Public License v3.0](LICENSE), and contributions are
+accepted under the same licence. If you run a modified version of the server for other people, the licence
+requires you to make your source available to them.

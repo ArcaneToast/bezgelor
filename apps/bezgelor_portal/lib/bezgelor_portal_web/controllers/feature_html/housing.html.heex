@@ -16,21 +16,25 @@
   <!-- Content -->
   <section class="section-gaming" style="background: var(--gaming-bg-dark);">
     <div class="max-w-5xl mx-auto">
+      <SiteComponents.status_box class="mb-8" />
+      <SiteComponents.feature_status level="1" class="mb-10 text-center">
+        A house can be placed, decor moved, a neighbour invited who visits, a harvest plug gathered and decor buffs applied, all tested over the wire. Not everything the original had is built.
+      </SiteComponents.feature_status>
+
       <!-- Sky Plots -->
       <div class="mb-16 animate-on-scroll">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+        <div class="max-w-3xl mx-auto">
           <div>
             <h2 class="text-3xl font-bold text-white mb-4">
               Your Personal <span class="text-glow-cyan">Sky Plot</span>
             </h2>
             <p class="text-white/70 mb-4">
-              Every character gets their own floating island in the sky - a blank canvas for your creativity.
-              WildStar's housing system is widely regarded as one of the best in any MMO.
+              Every character can have their own floating island in the sky, a blank canvas for decorating.
             </p>
             <ul class="space-y-2 text-white/70">
               <li class="flex items-center gap-2">
                 <span class="text-[var(--gaming-purple)]">▸</span>
-                Massive customizable plot
+                A plot you can decorate
               </li>
               <li class="flex items-center gap-2">
                 <span class="text-[var(--gaming-purple)]">▸</span>
@@ -38,7 +42,7 @@
               </li>
               <li class="flex items-center gap-2">
                 <span class="text-[var(--gaming-purple)]">▸</span>
-                Multiple house styles to choose from
+                House and wallpaper options from the client's tables
               </li>
               <li class="flex items-center gap-2">
                 <span class="text-[var(--gaming-purple)]">▸</span>
@@ -46,83 +50,34 @@
               </li>
             </ul>
           </div>
-          <div class="screenshot-placeholder rounded-lg">
-            <span class="screenshot-placeholder-icon">🏠</span>
-            <span>Sky Plot Screenshot</span>
-          </div>
         </div>
       </div>
 
       <!-- Decor Items -->
       <div class="mb-16 animate-on-scroll">
         <h2 class="text-3xl font-bold text-white mb-6 text-center">
-          <span class="text-glow-magenta">Thousands of Decor Items</span>
+          <span class="text-glow-magenta">Decor</span>
         </h2>
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-          <div class="card-gaming p-4 text-center">
-            <div class="text-3xl mb-2">🛋️</div>
-            <span class="text-white/70 text-sm">Furniture</span>
-          </div>
-          <div class="card-gaming p-4 text-center">
-            <div class="text-3xl mb-2">🌳</div>
-            <span class="text-white/70 text-sm">Plants & Trees</span>
-          </div>
-          <div class="card-gaming p-4 text-center">
-            <div class="text-3xl mb-2">💡</div>
-            <span class="text-white/70 text-sm">Lighting</span>
-          </div>
-          <div class="card-gaming p-4 text-center">
-            <div class="text-3xl mb-2">🖼️</div>
-            <span class="text-white/70 text-sm">Wall Art</span>
-          </div>
-          <div class="card-gaming p-4 text-center">
-            <div class="text-3xl mb-2">🏆</div>
-            <span class="text-white/70 text-sm">Trophies</span>
-          </div>
-          <div class="card-gaming p-4 text-center">
-            <div class="text-3xl mb-2">🎮</div>
-            <span class="text-white/70 text-sm">Interactive</span>
-          </div>
-          <div class="card-gaming p-4 text-center">
-            <div class="text-3xl mb-2">🔊</div>
-            <span class="text-white/70 text-sm">Music Boxes</span>
-          </div>
-          <div class="card-gaming p-4 text-center">
-            <div class="text-3xl mb-2">⭐</div>
-            <span class="text-white/70 text-sm">Special Effects</span>
-          </div>
-        </div>
         <p class="text-center text-white/60">
-          Resize, rotate, and position items with incredible precision. Build literally anything!
+          The client's tables hold over 3,000 decor items. Items can be moved, rotated and scaled.
         </p>
       </div>
 
-      <!-- FABkits -->
+      <!-- Plugs -->
       <div class="mb-16 animate-on-scroll">
         <h2 class="text-3xl font-bold text-white mb-6 text-center">
-          <span class="text-gradient-fire">Functional FABkits</span>
+          <span class="text-gradient-fire">Functional plugs</span>
         </h2>
         <div class="card-gaming p-8">
           <p class="text-white/70 mb-6 text-center">
-            FABkits are special items that add functional elements to your plot.
+            Plugs are special items that add working elements to your plot.
           </p>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div class="p-4 rounded bg-white/5">
-              <h4 class="font-bold text-[var(--gaming-cyan)] mb-2">Resource Nodes</h4>
+            <div class="p-4 rounded bg-white/5 md:col-span-3">
+              <h4 class="font-bold text-[var(--gaming-cyan)] mb-2">Harvest plugs</h4>
               <p class="text-white/60 text-sm">
-                Mining, Relic, Thicket, and other gathering nodes that provide daily resources.
-              </p>
-            </div>
-            <div class="p-4 rounded bg-white/5">
-              <h4 class="font-bold text-[var(--gaming-orange)] mb-2">Challenge Portals</h4>
-              <p class="text-white/60 text-sm">
-                Mini-dungeons and challenges you can run from the comfort of home.
-              </p>
-            </div>
-            <div class="p-4 rounded bg-white/5">
-              <h4 class="font-bold text-[var(--gaming-magenta)] mb-2">Crafting Stations</h4>
-              <p class="text-white/60 text-sm">
-                Workbenches, gardens, and other stations for your crafting needs.
+                Plugs that provide gathering resources, shared with neighbours. Other plug kinds, such as
+                challenge portals, are not built.
               </p>
             </div>
           </div>
@@ -138,15 +93,14 @@
           <div class="card-gaming p-6">
             <h3 class="text-xl font-bold text-white mb-3">🏘️ Neighbors</h3>
             <p class="text-white/70">
-              Add friends as neighbors and visit each other's plots. Use their FABkits and enjoy
-              their creations together.
+              Add friends as neighbors and visit each other's plots. Visit their plots and harvest
+              from their plugs.
             </p>
           </div>
           <div class="card-gaming p-6">
             <h3 class="text-xl font-bold text-white mb-3">🔓 Privacy Controls</h3>
             <p class="text-white/70">
-              Set your plot to public, neighbors-only, or private. Control who can visit and
-              what they can interact with.
+              Set your plot to public, neighbours only, roommates only or private to control who can visit.
             </p>
           </div>
         </div>

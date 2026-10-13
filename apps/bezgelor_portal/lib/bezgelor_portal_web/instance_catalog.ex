@@ -1,0 +1,121 @@
+defmodule BezgelorPortalWeb.InstanceCatalog do
+  @moduledoc """
+  The instances and world bosses the `/features/dungeons` page lists: only the
+  ones that are built, each with the fidelity level the Workshop's
+  [instance page](/community/docs/instance-testing) gives it.
+
+  Group sizes, levels and encounter counts come from the instance data files
+  (`BezgelorData.Instances`, `priv/data/instances/*.json`). The level labels are
+  kept here by hand, because they are findings (they follow the generated
+  results in `docs/community/instance-testing.md`; a test checks that every
+  entry's level still appears there), and so is the short list of what is not
+  built.
+  """
+
+  alias BezgelorData.Instances
+
+  # slug, level label (the fidelity scale of the instance page), notes
+  @dungeons [
+    {"stormtalons-lair", "3", "Blade-Wind the Invoker, Aethros and Stormtalon, with minibosses."},
+    {"ruins-of-kel-voreth", "2", "Grond, Gurka, Drokk and Trogun."},
+    {"skullcano", "2", "Tugga, Thunderfoot, Bosun Octog, Gruh'ar and Mordechai, with two gauntlets."},
+    {"sanctuary-of-the-swordmaiden", "2", "Shallaos, Ondu, Skash, Rayna and Selene, with minibosses and relics."},
+    {"protogames-academy", "2", "A gauntlet, medals and challenges."},
+    {"ultimate-protogames", "2", "A six-room run, with medals and challenge rules."}
+  ]
+
+  @adventures [
+    {"hycrest-insurrection", "2", "An Exile adventure with an intro vote, branch votes and a stage restart."},
+    {"siege-of-tempest-refuge", "2", "Troop placement, divisions, turrets and bombs, with a version for each faction."},
+    {"crimelords-of-whitevale", "2", "Six rounds against the gangs of Whitevale, with votes and a finale."},
+    {"malgrave-trail", "2", "A caravan with water, feed and crew, and route votes."}
+  ]
+
+  @expeditions [
+    {"evil-from-the-ether", "1 to 2", "Phases and medals."},
+    {"outpost-m-13", "1 to 2", "Two bosses."}
+  ]
+
+  # Raids carry a longer note: the level is not one number.
+  @raids [
+    {"genetic-archives", "1 throughout; its six bosses are 2, and four of them 3",
+     "Among the six bosses are X-89, Kuralak, the Prototypes and Phage Maw. Phageborn Convergence and Dreadphage Ohmna have not yet been killed in a simulated raid."},
+    {"datascape", "2; the three elemental pair rooms 1+",
+     "Six main bosses (System Daemons, Maelstrom Authority, Gloomclaw, Volatility Lattice, Limbo Infomatrix and Avatus) and three elemental pair rooms."}
+  ]
+
+  @world_bosses [
+    {"kraggar", "3"},
+    {"metal-maw", "2"},
+    {"metal-maw-prime", "2"},
+    {"scorchwing", "2"},
+    {"dreamspore", "2"},
+    {"gargantua", "2"},
+    {"grendelus", "2"},
+    {"king-honeygrave", "2"},
+    {"mechathorn", "2"}
+  ]
+
+  @not_built [
+    "Riot in the Void",
+    "War of the Wilds",
+    "Bay of Betrayal",
+    "Redmoon Terror",
+    "Initialization Core Y-83"
+  ]
+
+  @researched_world_bosses ["King Plush", "Zoetic", "Tower-Engineer Renhakul", "Sulak the Xenophage"]
+
+  def dungeons, do: build(@dungeons)
+  def adventures, do: build(@adventures)
+  def expeditions, do: build(@expeditions)
+  def raids, do: build(@raids)
+
+  @doc "The built world bosses (name, level)."
+  def world_bosses do
+    for {slug, level} <- @world_bosses do
+      %{slug: slug, name: instance(slug)["name"], level: level}
+    end
+  end
+
+  @doc "Instances in the data that are not built yet, by name."
+  def not_built, do: @not_built
+
+  @doc "World bosses with research and data only."
+  def researched_world_bosses, do: @researched_world_bosses
+
+  @doc "Every `{slug, level}` listed, for the test that checks them against the instance page."
+  def all_levels do
+    for {slug, level, _} <- @dungeons ++ @adventures ++ @expeditions ++ @raids, do: {slug, level}
+  end
+
+  defp build(entries) do
+    for {slug, level, notes} <- entries do
+      inst = instance(slug)
+
+      %{
+        slug: slug,
+        name: inst["name"],
+        level: level,
+        notes: notes,
+        players: Instances.max_players(inst),
+        entry_level: entry_level(inst),
+        encounters: encounter_count(inst)
+      }
+    end
+  end
+
+  defp instance(slug) do
+    Instances.get(slug) || raise ArgumentError, "no instance #{slug} in the data"
+  end
+
+  defp entry_level(%{"level" => level}) when is_map(level) do
+    level["queue_min"] || level["normal_creature_level"] || level["creature_level"]
+  end
+
+  defp entry_level(_), do: nil
+
+  # Boss and miniboss encounters in the data file.
+  defp encounter_count(%{"encounters" => encounters}) when is_list(encounters), do: length(encounters)
+  defp encounter_count(_), do: nil
+end

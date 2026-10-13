@@ -10,7 +10,7 @@
         <span class="text-gradient-cyan text-glow-pulse">Features</span>
       </h1>
       <p class="hero-gaming-subtitle">
-        Discover everything that makes WildStar a unique MMORPG experience.
+        What WildStar was known for, and how much of it Bezgelor has built so far.
       </p>
     </div>
   </section>
@@ -18,12 +18,10 @@
   <!-- Features Grid -->
   <section class="section-gaming" style="background: var(--gaming-bg-dark);">
     <div class="max-w-7xl mx-auto">
+      <SiteComponents.status_box class="max-w-4xl mx-auto mb-16" />
+
       <!-- Races -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-20 items-center animate-on-scroll">
-        <div class="screenshot-placeholder rounded-lg" style="aspect-ratio: 16/9;">
-          <span class="screenshot-placeholder-icon">👽</span>
-          <span>Races Screenshot</span>
-        </div>
+      <div class="max-w-3xl mx-auto mb-20 animate-on-scroll">
         <div>
           <h2 class="text-3xl font-bold text-white mb-4">
             <span class="text-glow-cyan">Playable Races</span>
@@ -32,24 +30,21 @@
             Choose your allegiance between two warring factions on Nexus. The Exiles are scrappy
             survivors fighting for a new home, while the Dominion seeks to claim the planet for
             their galactic empire.
+            <span class="text-white/60">Only Exile starts have been played through in tests.</span>
           </p>
           <div class="flex flex-wrap gap-2 mb-6">
-            <span class="px-3 py-1 rounded-full bg-blue-500/20 text-blue-400 text-sm">Human</span>
-            <span class="px-3 py-1 rounded-full bg-green-500/20 text-green-400 text-sm">Aurin</span>
-            <span class="px-3 py-1 rounded-full bg-orange-500/20 text-orange-400 text-sm">Granok</span>
-            <span class="px-3 py-1 rounded-full bg-purple-500/20 text-purple-400 text-sm">Mordesh</span>
-            <span class="px-3 py-1 rounded-full bg-red-500/20 text-red-400 text-sm">Cassian</span>
-            <span class="px-3 py-1 rounded-full bg-yellow-500/20 text-yellow-400 text-sm">Draken</span>
-            <span class="px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-400 text-sm">Mechari</span>
-            <span class="px-3 py-1 rounded-full bg-pink-500/20 text-pink-400 text-sm">Chua</span>
+            <span :for={race <- BezgelorPortalWeb.Races.all()} class={["px-3 py-1 rounded-full text-sm", race.box_class, race.text_class]}>{race.name}</span>
           </div>
+          <SiteComponents.feature_status level="1 (Exile)" class="mb-6 -mt-2">
+            Exile starts play through to about level 15. Dominion and Aurin starts have not been played through.
+          </SiteComponents.feature_status>
           <a href="/features/races" class="btn-gaming">Learn More</a>
         </div>
       </div>
 
       <!-- Classes -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-20 items-center animate-on-scroll">
-        <div class="order-2 lg:order-1">
+      <div class="max-w-3xl mx-auto mb-20 animate-on-scroll">
+        <div>
           <h2 class="text-3xl font-bold text-white mb-4">
             <span class="text-glow-magenta">Combat Classes</span>
           </h2>
@@ -77,27 +72,22 @@
               <span class="text-2xl">💚</span> Medic
             </div>
           </div>
+          <SiteComponents.feature_status level="1" class="mb-6 -mt-2">
+            The kit of every class is built and cast in tests up to level 15.
+          </SiteComponents.feature_status>
           <a href="/features/classes" class="btn-gaming btn-gaming-magenta">Learn More</a>
-        </div>
-        <div class="screenshot-placeholder rounded-lg order-1 lg:order-2" style="aspect-ratio: 16/9;">
-          <span class="screenshot-placeholder-icon">⚔️</span>
-          <span>Classes Screenshot</span>
         </div>
       </div>
 
       <!-- Combat -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-20 items-center animate-on-scroll">
-        <div class="screenshot-placeholder rounded-lg" style="aspect-ratio: 16/9;">
-          <span class="screenshot-placeholder-icon">💥</span>
-          <span>Combat Screenshot</span>
-        </div>
+      <div class="max-w-3xl mx-auto mb-20 animate-on-scroll">
         <div>
           <h2 class="text-3xl font-bold text-white mb-4">
             <span class="text-glow-orange">Action Combat</span>
           </h2>
           <p class="text-white/70 mb-6 text-lg">
-            WildStar's telegraph system revolutionized MMO combat. Every ability is skill-shot based,
-            requiring you to aim, dodge, and position yourself strategically. No tab-targeting here!
+            WildStar's combat is built on telegraphs: you aim, dodge and position yourself instead of
+            tab-targeting.
           </p>
           <ul class="space-y-2 mb-6 text-white/70">
             <li class="flex items-center gap-2">
@@ -113,55 +103,52 @@
               <span class="text-[var(--gaming-cyan)]">▸</span> Limited Action Set system
             </li>
           </ul>
+          <SiteComponents.feature_status level="1+" class="mb-6 -mt-2">
+            Telegraph hits, interrupt armor and action sets work; some rules still have no retail evidence.
+          </SiteComponents.feature_status>
           <a href="/features/combat" class="btn-gaming" style="border-color: var(--gaming-orange); color: var(--gaming-orange);">Learn More</a>
         </div>
       </div>
 
       <!-- Housing -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-20 items-center animate-on-scroll">
-        <div class="order-2 lg:order-1">
+      <div class="max-w-3xl mx-auto mb-20 animate-on-scroll">
+        <div>
           <h2 class="text-3xl font-bold text-white mb-4">
             <span class="text-glow-purple">Player Housing</span>
           </h2>
           <p class="text-white/70 mb-6 text-lg">
-            Build your dream home on your personal sky plot. WildStar's housing system is widely
-            considered one of the best in any MMO, with incredible customization depth.
+            Build a home on a personal sky plot and fill it with decor from the client's tables.
           </p>
           <ul class="space-y-2 mb-6 text-white/70">
             <li class="flex items-center gap-2">
               <span class="text-[var(--gaming-purple)]">▸</span> Personal sky plot
             </li>
             <li class="flex items-center gap-2">
-              <span class="text-[var(--gaming-purple)]">▸</span> Thousands of decor items
+              <span class="text-[var(--gaming-purple)]">▸</span> Over 3,000 decor items in the data
             </li>
             <li class="flex items-center gap-2">
-              <span class="text-[var(--gaming-purple)]">▸</span> Functional FABkits
+              <span class="text-[var(--gaming-purple)]">▸</span> Harvest plugs
             </li>
             <li class="flex items-center gap-2">
-              <span class="text-[var(--gaming-purple)]">▸</span> Neighbor visits
+              <span class="text-[var(--gaming-purple)]">▸</span> Neighbour visits
             </li>
           </ul>
+          <SiteComponents.feature_status level="1" class="mb-6 -mt-2">
+            Place a house, move decor, invite a neighbour, gather from harvest plugs.
+          </SiteComponents.feature_status>
           <a href="/features/housing" class="btn-gaming" style="border-color: var(--gaming-purple); color: var(--gaming-purple);">Learn More</a>
-        </div>
-        <div class="screenshot-placeholder rounded-lg order-1 lg:order-2" style="aspect-ratio: 16/9;">
-          <span class="screenshot-placeholder-icon">🏠</span>
-          <span>Housing Screenshot</span>
         </div>
       </div>
 
       <!-- Paths -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-20 items-center animate-on-scroll">
-        <div class="screenshot-placeholder rounded-lg" style="aspect-ratio: 16/9;">
-          <span class="screenshot-placeholder-icon">🧭</span>
-          <span>Paths Screenshot</span>
-        </div>
+      <div class="max-w-3xl mx-auto mb-20 animate-on-scroll">
         <div>
           <h2 class="text-3xl font-bold text-white mb-4">
             <span class="text-gradient-fire">Path System</span>
           </h2>
           <p class="text-white/70 mb-6 text-lg">
             Choose a Path that matches your playstyle for bonus content throughout the game.
-            Each Path offers unique missions, abilities, and rewards.
+            Each Path offers its own missions and rewards.
           </p>
           <div class="grid grid-cols-2 gap-4 mb-6">
             <div class="card-gaming p-4">
@@ -181,19 +168,22 @@
               <p class="text-sm text-white/60">Build infrastructure and buffs</p>
             </div>
           </div>
+          <SiteComponents.feature_status level="1" class="mb-6 -mt-2">
+            Each path's mission kinds play over the wire; many holdout waves are guesses.
+          </SiteComponents.feature_status>
           <a href="/features/paths" class="btn-gaming btn-gaming-magenta">Learn More</a>
         </div>
       </div>
 
       <!-- Dungeons -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center animate-on-scroll">
-        <div class="order-2 lg:order-1">
+      <div class="max-w-3xl mx-auto animate-on-scroll">
+        <div>
           <h2 class="text-3xl font-bold text-white mb-4">
             <span class="text-glow-cyan">Dungeons & Raids</span>
           </h2>
           <p class="text-white/70 mb-6 text-lg">
-            Challenge yourself with WildStar's legendary PvE content. From 5-player dungeons
-            to epic 20 and 40-player raids, the difficulty and rewards are unmatched.
+            WildStar's group PvE content. From 5-player dungeons
+            to 20-player raids, with a label on every one saying how complete it is.
           </p>
           <div class="space-y-3 mb-6">
             <div class="flex items-center justify-between text-white/70 p-3 rounded bg-white/5">
@@ -206,14 +196,13 @@
             </div>
             <div class="flex items-center justify-between text-white/70 p-3 rounded bg-white/5">
               <span>Raids</span>
-              <span class="text-[var(--gaming-magenta)]">20-40 Players</span>
+              <span class="text-[var(--gaming-magenta)]">20 Players</span>
             </div>
           </div>
+          <SiteComponents.feature_status level="1 to 3" class="mb-6 -mt-2">
+            Each instance is labelled with its own level.
+          </SiteComponents.feature_status>
           <a href="/features/dungeons" class="btn-gaming">Learn More</a>
-        </div>
-        <div class="screenshot-placeholder rounded-lg order-1 lg:order-2" style="aspect-ratio: 16/9;">
-          <span class="screenshot-placeholder-icon">🐉</span>
-          <span>Dungeons Screenshot</span>
         </div>
       </div>
     </div>
