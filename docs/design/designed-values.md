@@ -354,6 +354,25 @@ Within each area the most gameplay-relevant entries come first.
 
 ## Combat: creatures
 
+- **Creature max health = BaseHealth' + 14 x Stamina'** (#229). `X'` is the
+  creature's Creature2OverrideProperties value when it has one (replacing the
+  default as it stands, no multipliers), else CreatureLevel[level] x
+  Creature2ArcheType x Creature2Difficulty x Creature2Tier. NexusForever's
+  default property is BaseHealth' alone. Basis: the Health stat of the retail
+  spawn captures (NexusForever world database, final live era: they include
+  F2P and Arcterra-era NPCs) matches this for 8,616 of 8,734 captured
+  (creature, level) pairs, 8,598 exactly; the old formula matched 60. The
+  fitted per-point factor is 14.00 at every level from 1 to 60. It also gives
+  the archived Jabbithole (Drop 5) normal health of Stormtalon, Blade-Wind and
+  Aethros exactly. No client table holds the 14, so it is a constant. Where:
+  `BezgelorWorld.CreatureProperties` (`@health_per_stamina`,
+  `@verified_overrides`). Status: reference (fitted from retail captures;
+  docs/design/semantic-registry.md, "Creature max health").
+- **Only BaseHealth (7) and Stamina (40) take their Creature2OverrideProperties
+  value**; the other overridden properties (interrupt armor, move speed,
+  recharge times, regen, armor) keep the CreatureLevel x multiplier default
+  until each is checked against retail (#240). Where:
+  `CreatureProperties` `@verified_overrides`. Status: designed.
 - **Chase leads a moving target by 500 ms** (velocity measured between
   position changes, considered still after 400 ms without one). The path is
   renewed when it would be off by 0.5 units, or by 1.5 for a still target.

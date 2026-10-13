@@ -12,7 +12,24 @@ defmodule BezgelorWorld.CreatureProperties do
     * The result is multiplied by the creature's Creature2ArcheType,
       Creature2Difficulty and Creature2Tier multipliers.
 
-  Max health is property 7 (BaseHealth).
+  Max health is property 7 (BaseHealth), and here Bezgelor goes beyond NexusForever:
+  the retail servers sent
+
+      BaseHealth = BaseHealth' + 14 x Stamina'
+
+  where `X'` is the creature's Creature2OverrideProperties value for property X
+  when it has one (the value as it stands, no multipliers) and the
+  CreatureLevel x multiplier default otherwise. This reproduces the Health stat
+  of the retail spawn captures (NexusForever world database, taken in the final
+  live era) for 8,616 of 8,734 captured (creature, level) pairs, against 60 for
+  the table default alone; the rest are creatures captured hurt. It also gives
+  the archived Jabbithole health of Stormtalon (225,000), Blade-Wind (117,590)
+  and Aethros (137,250) exactly. The 14 is in no client table; it is fitted from
+  the captures (docs/design/semantic-registry.md, "Creature max health").
+
+  Only BaseHealth and Stamina take their override: the other override
+  properties (interrupt armor, move speed, recharge times, ...) are not yet
+  checked against retail and keep the default (#240).
   """
 
   alias BezgelorData.Store
@@ -20,25 +37,63 @@ defmodule BezgelorWorld.CreatureProperties do
   @property_count 200
   @move_speed_multiplier 100
   @base_health 7
+  @stamina 40
   @static 0x01
+
+  # Retail max health adds this much per point of (multiplied or overridden)
+  # Stamina; fitted from the retail spawn captures, see the moduledoc.
+  @health_per_stamina 14
+
+  # Creature2OverrideProperties columns honoured so far (see the moduledoc).
+  @verified_overrides [@base_health, @stamina]
 
   @doc "Every default property (`%{property_id => value}`) for a Creature2 id at a level."
   @spec properties(non_neg_integer(), non_neg_integer()) :: %{non_neg_integer() => float()}
   def properties(creature_id, level) do
     {row, multipliers} = sources(creature_id, level)
     last_row = level_row(last_level())
+    overrides = overrides(creature_id)
 
-    Map.new(0..(@property_count - 1), fn property ->
-      {property, value(property, row, last_row, multipliers)}
-    end)
+    props =
+      Map.new(0..(@property_count - 1), fn property ->
+        {property, own(property, overrides) || value(property, row, last_row, multipliers)}
+      end)
+
+    Map.put(props, @base_health, with_stamina(props[@base_health], props[@stamina]))
   end
 
   @doc "One default property of a Creature2 id at a level."
   @spec property(non_neg_integer(), non_neg_integer(), non_neg_integer()) :: float()
-  def property(creature_id, level, property) do
-    row_level = if property >= @move_speed_multiplier, do: last_level(), else: level
-    {row, multipliers} = sources(creature_id, row_level)
-    value(property, row, row, multipliers)
+  def property(creature_id, level, @base_health) do
+    with_stamina(raw_property(creature_id, level, @base_health), raw_property(creature_id, level, @stamina))
+  end
+
+  def property(creature_id, level, property), do: raw_property(creature_id, level, property)
+
+  defp raw_property(creature_id, level, property) do
+    case own(property, overrides(creature_id)) do
+      nil ->
+        row_level = if property >= @move_speed_multiplier, do: last_level(), else: level
+        {row, multipliers} = sources(creature_id, row_level)
+        value(property, row, row, multipliers)
+
+      v ->
+        v
+    end
+  end
+
+  defp with_stamina(base_health, stamina), do: base_health + @health_per_stamina * stamina
+
+  # The creature's own value for a property (Creature2OverrideProperties), nil
+  # when it has none or the property's override is not honoured yet.
+  defp own(property, overrides) when property in @verified_overrides, do: Map.get(overrides, property)
+  defp own(_property, _overrides), do: nil
+
+  defp overrides(creature_id) do
+    case Store.get(:creature_overrides, creature_id) do
+      {:ok, %{properties: list}} -> Map.new(list, fn [p, v] -> {p, v / 1} end)
+      _ -> %{}
+    end
   end
 
   @doc "A Creature2's factionId (nil when unknown or 0)."

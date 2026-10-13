@@ -163,6 +163,15 @@ TABLE_CONFIG = {
         'transform': lambda records: [columns(r, 'unitPropertyMultiplier', 'multipliers') for r in records],
         'compact': True
     },
+    # Per-creature property values that replace the CreatureLevel x multiplier
+    # default (BezgelorWorld.CreatureProperties); one record per Creature2 id,
+    # `properties` = [[UnitProperty2 id, value], ...].
+    'Creature2OverrideProperties.tbl': {
+        'output': 'Creature2OverrideProperties.json',
+        'key': 'creature2overrideproperties',
+        'transform': lambda records: transform_creature_overrides(records),
+        'compact': True
+    },
     # Item property calculation (NexusForever ItemInfo.CalculateProperties).
     # items.json carries family/category/type/budget/stat ids and power level;
     # Item2SupportPower adds the support power split for items that have one.
@@ -1145,6 +1154,15 @@ def group_entries(records: list, group_field: str, info_field: str) -> list:
         if r.get(info_field):
             groups.setdefault(r[group_field], []).append([r[info_field], r.get('weight', 1)])
     return [{'ID': g, 'entries': e} for g, e in sorted(groups.items())]
+
+
+def transform_creature_overrides(records: list) -> list:
+    """Creature2OverrideProperties rows grouped by creature: [{'ID': creature2Id, 'properties': [[id, value], ...]}]."""
+    by_creature = {}
+    for r in records:
+        by_creature.setdefault(r['creature2Id'], {})[r['unitPropertyIndex']] = r['unitPropertyValue']
+    return [{'ID': cid, 'properties': [[p, v] for p, v in sorted(props.items())]}
+            for cid, props in sorted(by_creature.items())]
 
 
 def select_fields(record: dict, fields: list) -> dict:
