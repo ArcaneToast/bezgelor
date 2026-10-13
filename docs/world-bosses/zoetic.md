@@ -12,7 +12,7 @@ World boss. Labels: **derived** = client tables, **reference** = public record (
 | Boss location | WorldLocation2 40639 (1092.6, -699.0, -3605.4), radius 130.3 | derived |
 | Location (public record) | Northern Wilderrun, The Silent Clearing, next to the Sanctuary of the Swordmaiden entrance. | reference: http://dulfy.net/2014/07/24/wildstar-world-boss-raid-attunement-guide/ (archive 20140727195600); https://wildstar.fandom.com/wiki/Patch_09/29/2015 |
 | Boss creature | 43506 "Zoetic" (Raid Prime (20 Man), tier 6, level 50) | derived (Creature2) |
-| Est. health | 14,264,587 | guess (level 50 base x difficulty x tier x archetype) |
+| Est. health | 16,781,287 | derived (the creature formula: BaseHealth' + 14 x Stamina', level 50, Creature2 43506) |
 | Respawn controller | 71843 "Zoetic's Presence" ([WB] Wilderrun - Zoetic - Zoetic's Presence - Invisible Respawn Unit) | derived |
 | Progenitor Data Cache | creature 71753 at (1171.6, -700.0, -3538.2); **75 Progenitor Access Particles** (item 81325) force-spawn the boss; resets for **3600000 ms** (1 h) after a kill | derived (PublicEventObjective type 7/13) |
 | Arrival countdown | 120000 ms ("Zoetic is coming…") | derived; the 2-minute value was normalized on 12/09/2015, reference: https://wildstar.fandom.com/wiki/Patch_12/09/2015 |

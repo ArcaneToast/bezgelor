@@ -12,7 +12,7 @@ World boss. Labels: **derived** = client tables, **reference** = public record (
 | Boss location | WorldLocation2 18104 (-5148.4, -974.6, -839.9), radius 1.0 | derived |
 | Location (public record) | Metal Maw's Cage, The Bloodfire Savannah, Deradune. Exiles reach it from the leftmost Wilderrun teleporter. | reference: jabbithole.com (archived 2014-15 NPC pages); https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html |
 | Boss creature | 24740 "Metal Maw" (Raid Prime (20 Man), tier 6, level 50) | derived (Creature2) |
-| Est. health | 14,264,587 | guess (level 50 base x difficulty x tier x archetype) |
+| Est. health | 16,781,287 | derived (the creature formula: BaseHealth' + 14 x Stamina', level 50, Creature2 24740) |
 | Respawn controller | 71763 "Metal Maw" ([WB] Deradune - Metal Maw - Invisible Respawning Unit - Spawn Group Control) | derived |
 | Progenitor Data Cache | creature 71753 at (-5077.2, -970.1, -887.2); **75 Progenitor Access Particles** (item 81325) force-spawn the boss; resets for **3600000 ms** (1 h) after a kill | derived (PublicEventObjective type 7/13) |
 | Arrival countdown | 120000 ms ("Metal Maw is coming…") | derived; the 2-minute value was normalized on 12/09/2015, reference: https://wildstar.fandom.com/wiki/Patch_12/09/2015 |

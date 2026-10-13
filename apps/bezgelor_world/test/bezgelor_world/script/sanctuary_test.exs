@@ -144,12 +144,14 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       assert [{:set_damage_scale, :self, 1.5}] = Enum.filter(spec_for(@shallaos_vet).enrage.actions, &match?({:set_damage_scale, _, _}, &1))
     end
 
-    test "tuning: guessed veteran health, 15% and a 0.08 damage scale on normal (the same finding as #169)" do
-      for {normal, veteran, vet_health} <- [{@shallaos, @shallaos_vet, 1_400_000}, {@ondu, @ondu_vet, 1_400_000}, {@rayna, @rayna_vet, 1_400_000},
-                                            {@selene, @selene_vet, 1_600_000}, {29_198, 29_199, 916_000}] do
-        n_health = trunc(vet_health * 0.15)
-        assert %{"normal" => %{health: ^n_health, damage_scale: 0.08}, "veteran" => %{health: ^vet_health}} = spec_for(normal).tuning
+    test "tuning: health from the creature formula (final build), a 0.08 damage scale on normal (the same finding as #169)" do
+      for {normal, veteran, n_health, vet_health} <- [{@shallaos, @shallaos_vet, 527_747, 771_519}, {@ondu, @ondu_vet, 1_097_747, 2_776_409},
+                                                      {@rayna, @rayna_vet, 536_907, 1_516_409}, {@selene, @selene_vet, 468_037, 999_659},
+                                                      {29_198, 29_199, 407_113, 1_043_204}] do
+        assert %{"normal" => %{health: nil, damage_scale: 0.08}} = spec_for(normal).tuning
         assert spec_for(veteran).tuning == spec_for(normal).tuning
+        assert BezgelorWorld.CreatureProperties.max_health(normal, 40) == n_health
+        assert BezgelorWorld.CreatureProperties.max_health(veteran, 50) == vet_health
       end
 
       # trash: no health override, a damage scale on normal

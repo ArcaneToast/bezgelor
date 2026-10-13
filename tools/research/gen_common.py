@@ -4,7 +4,6 @@ from sp import *
 from cond import SKIP
 
 CC_NAMES = {r['ID']: tx(r['localizedTextIdName']) for r in T['CCStates']}
-BASE_HP_L50 = 39706.175781  # CreatureLevel row 50, property 7 (BaseHealth)
 
 
 def telegraph_obj(tid):
@@ -72,10 +71,25 @@ def creature_obj(cid):
          'difficulty_id': c['creature2DifficultyId'], 'difficulty': tx(diff['localizedTextIdTitle']).replace('Rank: ', '') if diff else None,
          'tier_id': c['creature2TierId'], 'archetype_id': c['creature2ArcheTypeId']}
     if diff and tier and arch and c['maxLevel'] == 50:
-        hp = BASE_HP_L50 * diff['unitPropertyMultiplier007'] * tier['unitPropertyMultiplier007'] * arch['unitPropertyMultiplier007']
-        o['est_max_health'] = int(round(hp))
-        o['est_max_health_label'] = 'guess (CreatureLevel[50].BaseHealth x Difficulty x Tier x ArcheType multipliers, as creature_properties.ex computes it)'
+        # the server's creature formula (BezgelorWorld.CreatureProperties), shared with the ground-truth tools
+        hp = _ours().max_health(cid, 50)
+        if hp:
+            o['est_max_health'] = hp
+            o['est_max_health_label'] = ("derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; "
+                                         "docs/design/semantic-registry.md) at level 50")
     return o
+
+
+_OURS = []
+
+
+def _ours():
+    if not _OURS:
+        gt = __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), '..', 'ground_truth')
+        sys.path.insert(0, gt)
+        import scope  # noqa: E402  (tools/ground_truth/scope.py)
+        _OURS.append(scope.Ours())
+    return _OURS[0]
 
 
 def loc_obj(lid):

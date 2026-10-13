@@ -144,12 +144,15 @@ defmodule BezgelorWorld.Script.SkullcanoTest do
       assert squirgs(spec_for(@octog)) == 3 and squirgs(spec_for(@octog_vet)) == 4
     end
 
-    test "tuning: reference health, three times on veteran, and a 0.08 damage scale on normal (the same finding as #169)" do
-      for {normal, vet, n_health} <- [{@tugga, @tugga_vet, 349_600}, {@thunderfoot, @thunderfoot_vet, 355_700}, {@octog, @octog_vet, 327_000},
-                                      {@mordechai, @mordechai_vet, 354_700}, {@gruhar, @gruhar_vet, 120_000}] do
-        v_health = n_health * 3
-        assert %{"normal" => %{health: ^n_health, damage_scale: 0.08}, "veteran" => %{health: ^v_health}} = spec_for(normal).tuning
+    test "tuning: health from the creature formula (the wiki's launch numbers), a 0.08 damage scale on normal (the same finding as #169)" do
+      # The wiki gives 355,700 / 327,000 / 354,700 for Thunderfoot, Octog and Mordechai on normal.
+      for {normal, vet, n_health, v_health} <- [{@tugga, @tugga_vet, 376_569, 1_109_099}, {@thunderfoot, @thunderfoot_vet, 355_709, 1_776_409},
+                                                {@octog, @octog_vet, 327_049, 1_234_259}, {@mordechai, @mordechai_vet, 354_679, 1_218_409},
+                                                {@gruhar, @gruhar_vet, 244_019, 593_754}] do
+        assert %{"normal" => %{health: nil, damage_scale: 0.08}} = spec_for(normal).tuning
         assert spec_for(vet).tuning == spec_for(normal).tuning
+        assert BezgelorWorld.CreatureProperties.max_health(normal, 35) == n_health
+        assert BezgelorWorld.CreatureProperties.max_health(vet, 50) == v_health
       end
 
       # the hazards that stand for a boss's attack are tuned like the boss; the kits' own hazards are not

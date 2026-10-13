@@ -2951,7 +2951,7 @@
     -550.41
    ],
    "yaw": 0,
-   "basis": "Objective 339 (Script, TG2616 \"e340 Path Selector\" -> Creature2 24695 Chasm Branch Door) anchored at WorldLocation2 18143. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path.",
+   "basis": "Objective 339 (Script, TG2616 \"e340 Path Selector\" -> Creature2 24695 Chasm Branch Door) anchored at WorldLocation2 18143. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path.",
    "provenance": "derived"
   },
   {
@@ -2964,7 +2964,7 @@
     -533.77
    ],
    "yaw": 0,
-   "basis": "Objective 340 (TG2617 -> Creature2 24694 Cave Branch Door) anchored at WorldLocation2 18153. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path.",
+   "basis": "Objective 340 (TG2617 -> Creature2 24694 Cave Branch Door) anchored at WorldLocation2 18153. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path. Closed until Thunderfoot is down; the script opens the door of the chosen path.",
    "provenance": "derived"
   },
   {
@@ -2997,7 +2997,7 @@
    "yaw": 0.0,
    "encounter": "tugga",
    "role": "boss",
-   "basis": "Objective 321 anchor (derived).; Stew-Shaman Tugga (optional boss) Tugga always spawns (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Tugga always spawns (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Tugga always spawns (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Tugga always spawns (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Tugga always spawns (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Tugga always spawns (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano).",
+   "basis": "Objective 321 anchor (derived).; Stew-Shaman Tugga (optional boss) Tugga always spawns (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Tugga always spawns (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Tugga always spawns (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Tugga always spawns (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Tugga always spawns (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Tugga always spawns (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano). Tugga always spawns (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano).",
    "provenance": "guess",
    "faction1": 868,
    "faction2": 868
@@ -7107,15 +7107,11 @@
    "sources": [],
    "script": {
     "module": "Skullcano.Tugga",
-    "basis": "derived (spells, telegraphs, interrupt armor spells, texts) / reference (phases, Into the Stew, meat) / guess (cadence, health, how the quick-time break ends); Optional boss, always spawns. Spell4 \"e321 - Tugga - ...\" rows are his kit (derived); how they combine is https://wildstaronline-archive.fandom.com/wiki/Skullcano and https://wildstar.fandom.com/wiki/Stew-Shaman_Tugga. Feeding Frenzy at 75% (\"Stew-Shaman Tugga enters a feeding frenzy!\", client text 291636). health: normal https://wildstar.fandom.com/wiki/ boss page (reference) except Gruh'ar (guess, a third of a boss: no figure exists); veteran three times normal (guess: no veteran figure found); damage scale 0.08 on normal (GitHub #169), veteran untuned",
+    "basis": "derived (spells, telegraphs, interrupt armor spells, texts) / reference (phases, Into the Stew, meat) / guess (cadence, health, how the quick-time break ends); Optional boss, always spawns. Spell4 \"e321 - Tugga - ...\" rows are his kit (derived); how they combine is https://wildstaronline-archive.fandom.com/wiki/Skullcano and https://wildstar.fandom.com/wiki/Stew-Shaman_Tugga. Feeding Frenzy at 75% (\"Stew-Shaman Tugga enters a feeding frenzy!\", client text 291636). health: the server's creature formula on both difficulties (the final build's tables, BaseHealth' + 14 x Stamina'; it gives the https://wildstar.fandom.com/wiki/ boss pages' launch numbers for Thunderfoot, Octog and Mordechai; Jabbithole's veteran pages (Drop 5) are an older era); damage scale 0.08 on normal (GitHub #169), veteran untuned",
     "encounter": {
      "tuning": {
       "normal": {
-       "health": 349600,
        "damage_scale": 0.08
-      },
-      "veteran": {
-       "health": 1048800
       }
      },
      "leash_range": 90.0,
@@ -7961,15 +7957,11 @@
    "sources": [],
    "script": {
     "module": "Skullcano.Thunderfoot",
-    "basis": "derived (spells, telegraphs, Moment of Opportunity) / reference (mushrooms, tremors, Enraging Fury) / guess (cadence, health, how a jump is read); Spell4 \"e322 - Thunderfoot - ...\" rows. https://wildstaronline-archive.fandom.com/wiki/Skullcano: he cannot be interrupted; a Thunder Pound or Pulverize that destroys a Colossal Mushroom stuns him into a Moment of Opportunity (31147, 5 s); both are followed by Seismic Tremor (a 100 m circle) that is dodged by jumping; Enraging Fury stacks. Veteran: no new mushrooms after the first, Moodies join. health: normal https://wildstar.fandom.com/wiki/ boss page (reference) except Gruh'ar (guess, a third of a boss: no figure exists); veteran three times normal (guess: no veteran figure found); damage scale 0.08 on normal (GitHub #169), veteran untuned",
+    "basis": "derived (spells, telegraphs, Moment of Opportunity) / reference (mushrooms, tremors, Enraging Fury) / guess (cadence, health, how a jump is read); Spell4 \"e322 - Thunderfoot - ...\" rows. https://wildstaronline-archive.fandom.com/wiki/Skullcano: he cannot be interrupted; a Thunder Pound or Pulverize that destroys a Colossal Mushroom stuns him into a Moment of Opportunity (31147, 5 s); both are followed by Seismic Tremor (a 100 m circle) that is dodged by jumping; Enraging Fury stacks. Veteran: no new mushrooms after the first, Moodies join. health: the server's creature formula on both difficulties (the final build's tables, BaseHealth' + 14 x Stamina'; it gives the https://wildstar.fandom.com/wiki/ boss pages' launch numbers for Thunderfoot, Octog and Mordechai; Jabbithole's veteran pages (Drop 5) are an older era); damage scale 0.08 on normal (GitHub #169), veteran untuned",
     "encounter": {
      "tuning": {
       "normal": {
-       "health": 355700,
        "damage_scale": 0.08
-      },
-      "veteran": {
-       "health": 1067100
       }
      },
      "leash_range": 110.0,
@@ -9266,15 +9258,11 @@
    "sources": [],
    "script": {
     "module": "Skullcano.Octog",
-    "basis": "derived (spells, telegraphs, Moment of Opportunity, Broken Armor) / reference (phases, Hookshot then Shred, mines, challenge) / guess (cadence, health, ink shield timing); Spell4 \"e323 - Bosun Octog - ...\" rows. https://wildstaronline-archive.fandom.com/wiki/Skullcano: phase 1 Hookshot (always followed by an interruptible Shred), Scab Stab lines, Razooki dropping in a pod; below 70% the Ink Shield with Squirgs and ink trails; Monkey Mines give Octog Broken Armor, and https://wildstar.fandom.com/wiki/Bury_the_Bosun (challenge 943) wants ten stacks at his death. health: normal https://wildstar.fandom.com/wiki/ boss page (reference) except Gruh'ar (guess, a third of a boss: no figure exists); veteran three times normal (guess: no veteran figure found); damage scale 0.08 on normal (GitHub #169), veteran untuned",
+    "basis": "derived (spells, telegraphs, Moment of Opportunity, Broken Armor) / reference (phases, Hookshot then Shred, mines, challenge) / guess (cadence, health, ink shield timing); Spell4 \"e323 - Bosun Octog - ...\" rows. https://wildstaronline-archive.fandom.com/wiki/Skullcano: phase 1 Hookshot (always followed by an interruptible Shred), Scab Stab lines, Razooki dropping in a pod; below 70% the Ink Shield with Squirgs and ink trails; Monkey Mines give Octog Broken Armor, and https://wildstar.fandom.com/wiki/Bury_the_Bosun (challenge 943) wants ten stacks at his death. health: the server's creature formula on both difficulties (the final build's tables, BaseHealth' + 14 x Stamina'; it gives the https://wildstar.fandom.com/wiki/ boss pages' launch numbers for Thunderfoot, Octog and Mordechai; Jabbithole's veteran pages (Drop 5) are an older era); damage scale 0.08 on normal (GitHub #169), veteran untuned",
     "encounter": {
      "tuning": {
       "normal": {
-       "health": 327000,
        "damage_scale": 0.08
-      },
-      "veteran": {
-       "health": 981000
       }
      },
      "leash_range": 100.0,
@@ -9700,15 +9688,11 @@
    "sources": [],
    "script": {
     "module": "Skullcano.Gruhar",
-    "basis": "derived (spells, telegraphs) / reference (Kneecap then Dead Eye, Fatal Shot on veteran, 3 interrupt armor) / guess (cadence, health); Optional miniboss, objective 440. Spell4 \"Miniboss - Quartermaster Gruh - ...\" rows (derived); https://wildstaronline-archive.fandom.com/wiki/Skullcano: Kneecap (7 s snare) then Dead Eye; veteran Fatal Shot disarms everyone and kills its target unless interrupted. health: normal https://wildstar.fandom.com/wiki/ boss page (reference) except Gruh'ar (guess, a third of a boss: no figure exists); veteran three times normal (guess: no veteran figure found); damage scale 0.08 on normal (GitHub #169), veteran untuned",
+    "basis": "derived (spells, telegraphs) / reference (Kneecap then Dead Eye, Fatal Shot on veteran, 3 interrupt armor) / guess (cadence, health); Optional miniboss, objective 440. Spell4 \"Miniboss - Quartermaster Gruh - ...\" rows (derived); https://wildstaronline-archive.fandom.com/wiki/Skullcano: Kneecap (7 s snare) then Dead Eye; veteran Fatal Shot disarms everyone and kills its target unless interrupted. health: the server's creature formula on both difficulties (the final build's tables, BaseHealth' + 14 x Stamina'; it gives the https://wildstar.fandom.com/wiki/ boss pages' launch numbers for Thunderfoot, Octog and Mordechai; Jabbithole's veteran pages (Drop 5) are an older era); damage scale 0.08 on normal (GitHub #169), veteran untuned",
     "encounter": {
      "tuning": {
       "normal": {
-       "health": 120000,
        "damage_scale": 0.08
-      },
-      "veteran": {
-       "health": 360000
       }
      },
      "leash_range": 70.0,
@@ -10768,15 +10752,11 @@
    "sources": [],
    "script": {
     "module": "Skullcano.Mordechai",
-    "basis": "derived (spells, telegraphs, Moment of Opportunity, texts) / reference (phases, lasers, overcharge, Big Bang, Vicious Barrage) / guess (cadence, laser geometry as crosses in turn, health, phase thresholds); Spell4 \"e324 - Mordechai - ...\" rows. https://wildstaronline-archive.fandom.com/wiki/Skullcano: a laser phase (the X of four beams rotating from the central Terraformer, a lava pit in the middle that kills, Gold Swells), then the boss phase; the Terraformer overcharges and blinds whoever faces it, and Mordechai too if he faces it (a Moment of Opportunity); after the second laser phase Vicious Barrage. The client has no rotating telegraph, so each beam is a Molten Torrent cross cast in turn by an invisible unit at the Terraformer. health: normal https://wildstar.fandom.com/wiki/ boss page (reference) except Gruh'ar (guess, a third of a boss: no figure exists); veteran three times normal (guess: no veteran figure found); damage scale 0.08 on normal (GitHub #169), veteran untuned",
+    "basis": "derived (spells, telegraphs, Moment of Opportunity, texts) / reference (phases, lasers, overcharge, Big Bang, Vicious Barrage) / guess (cadence, laser geometry as crosses in turn, health, phase thresholds); Spell4 \"e324 - Mordechai - ...\" rows. https://wildstaronline-archive.fandom.com/wiki/Skullcano: a laser phase (the X of four beams rotating from the central Terraformer, a lava pit in the middle that kills, Gold Swells), then the boss phase; the Terraformer overcharges and blinds whoever faces it, and Mordechai too if he faces it (a Moment of Opportunity); after the second laser phase Vicious Barrage. The client has no rotating telegraph, so each beam is a Molten Torrent cross cast in turn by an invisible unit at the Terraformer. health: the server's creature formula on both difficulties (the final build's tables, BaseHealth' + 14 x Stamina'; it gives the https://wildstar.fandom.com/wiki/ boss pages' launch numbers for Thunderfoot, Octog and Mordechai; Jabbithole's veteran pages (Drop 5) are an older era); damage scale 0.08 on normal (GitHub #169), veteran untuned",
     "encounter": {
      "tuning": {
       "normal": {
-       "health": 354700,
        "damage_scale": 0.08
-      },
-      "veteran": {
-       "health": 1064100
       }
      },
      "leash_range": 150.0,
@@ -11129,7 +11109,7 @@
     "normal": 32664,
     "veteran": 38592
    },
-   "basis": "Creature2 32664 / 38592 \"e321 - Tugga - Magma Totem\"; 25,000 health on normal (reference https://wildstaronline-archive.fandom.com/wiki/Skullcano), veteran a guess",
+   "basis": "Creature2 32664 / 38592 \"e321 - Tugga - Magma Totem\"; health from the creature formula: 31,000 on normal and 48,900 on veteran (the final build's BaseHealth overrides; https://wildstaronline-archive.fandom.com/wiki/Skullcano gives 25,000, an older era)",
    "script": {
     "basis": "derived (spells) / reference (kit, interrupt armor) / guess (cadence); Cadences are guesses; casts, telegraphs and cooldowns are the spells' own",
     "encounter": {
@@ -11147,7 +11127,7 @@
        "every_ms": 7000,
        "jitter_ms": 1500,
        "target": "self",
-       "basis": "derived (spell: an X-shaped cross, 2.3 s cast, knockdown) / reference (25,000 health) / guess (cadence); Spell4 {\"normal\":36005,\"veteran\":63345}; the kit is the guides' (https://wildstaronline-archive.fandom.com/wiki/Skullcano), the cadence is ours",
+       "basis": "derived (spell: an X-shaped cross, 2.3 s cast, knockdown) / guess (cadence); Spell4 {\"normal\":36005,\"veteran\":63345}; the kit is the guides' (https://wildstaronline-archive.fandom.com/wiki/Skullcano), the cadence is ours",
        "provenance": "guess"
       }
      ],
@@ -11162,11 +11142,7 @@
      "stationary": true,
      "tuning": {
       "normal": {
-       "health": 25000,
        "damage_scale": 0.08
-      },
-      "veteran": {
-       "health": 60000
       }
      }
     },

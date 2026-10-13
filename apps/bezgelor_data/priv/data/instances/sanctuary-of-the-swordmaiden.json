@@ -5871,15 +5871,11 @@
    "sources": [],
    "script": {
     "provenance": "guess",
-    "basis": "Spell4 \"Shallaos - ...\" rows (derived); the phases (75/50/25 retreats, a final phase of everything) and Echo, chimes and Resonance are https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden and https://wildstar.fandom.com/wiki/Patch_09/29/2015 (reference); cadence, health and the enrage are guesses",
+    "basis": "Spell4 \"Shallaos - ...\" rows (derived); the phases (75/50/25 retreats, a final phase of everything) and Echo, chimes and Resonance are https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden and https://wildstar.fandom.com/wiki/Patch_09/29/2015 (reference); cadence and the enrage are guesses; health comes from the creature formula (final build)",
     "encounter": {
      "tuning": {
       "normal": {
-       "health": 210000,
        "damage_scale": 0.08
-      },
-      "veteran": {
-       "health": 1400000
       }
      },
      "leash_range": 110.0,
@@ -7071,15 +7067,11 @@
    "sources": [],
    "script": {
     "provenance": "guess",
-    "basis": "Spell4 \"e480 - Ondu - ...\" rows (derived); the Blight Totem phase, the Radiating player, Plague Smash/Splatter and the veteran totems are https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden and https://wildstar.fandom.com/wiki/Patch_09/29/2015 (reference); cadence, bomb behaviour and health are guesses",
+    "basis": "Spell4 \"e480 - Ondu - ...\" rows (derived); the Blight Totem phase, the Radiating player, Plague Smash/Splatter and the veteran totems are https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden and https://wildstar.fandom.com/wiki/Patch_09/29/2015 (reference); cadence and bomb behaviour are guesses; health comes from the creature formula (final build)",
     "encounter": {
      "tuning": {
       "normal": {
-       "health": 210000,
        "damage_scale": 0.08
-      },
-      "veteran": {
-       "health": 1400000
       }
      },
      "leash_range": 90.0,
@@ -8604,15 +8596,11 @@
    "sources": [],
    "script": {
     "provenance": "guess",
-    "basis": "Spell4 \"e483 - Skash - ...\" rows (derived); the rotation Wrath, Heartseeker, Swarm, Siphon is https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); the veteran Revolver is a guess; cadence and health are guesses",
+    "basis": "Spell4 \"e483 - Skash - ...\" rows (derived); the rotation Wrath, Heartseeker, Swarm, Siphon is https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); the veteran Revolver is a guess; cadence is a guess; health comes from the creature formula (final build)",
     "encounter": {
      "tuning": {
       "normal": {
-       "health": 210000,
        "damage_scale": 0.08
-      },
-      "veteran": {
-       "health": 1400000
       }
      },
      "leash_range": 110.0,
@@ -9930,15 +9918,11 @@
    "sources": [],
    "script": {
     "provenance": "guess",
-    "basis": "Spell4 \"e486 - Rayna - ...\" rows (derived); P1 pools/leash/lava, the two Molten Waves, the immune wall phases and the veteran four-sided finale are https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); cadence, health and the safe-spot markers (80442..80446, not modelled) are guesses",
+    "basis": "Spell4 \"e486 - Rayna - ...\" rows (derived); P1 pools/leash/lava, the two Molten Waves, the immune wall phases and the veteran four-sided finale are https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); cadence and the safe-spot markers (80442..80446, not modelled) are guesses; health comes from the creature formula (final build)",
     "encounter": {
      "tuning": {
       "normal": {
-       "health": 210000,
        "damage_scale": 0.08
-      },
-      "veteran": {
-       "health": 1400000
       }
      },
      "leash_range": 100.0,
@@ -11434,15 +11418,11 @@
    "sources": [],
    "script": {
     "provenance": "guess",
-    "basis": "Spell4 \"e492 - Selene - ...\" rows (derived); the five phases (Ripple; Shadow Meld with light zones; Effigies; Shade Prison; Blackout) are https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden and https://wildstar.fandom.com/wiki/Patch_09/29/2015 (reference); thresholds, cadence, health and interrupt armor are guesses",
+    "basis": "Spell4 \"e492 - Selene - ...\" rows (derived); the five phases (Ripple; Shadow Meld with light zones; Effigies; Shade Prison; Blackout) are https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden and https://wildstar.fandom.com/wiki/Patch_09/29/2015 (reference); thresholds, cadence and interrupt armor are guesses; health comes from the creature formula (final build)",
     "encounter": {
      "tuning": {
       "normal": {
-       "health": 240000,
        "damage_scale": 0.08
-      },
-      "veteran": {
-       "health": 1600000
       }
      },
      "leash_range": 100.0,
@@ -11965,15 +11945,11 @@
    "basis": "Creature2 {\"normal\": 28985, \"veteran\": 28986} (derived); kit from the Spell4 rows named for it; Torian: objective 493 (https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)",
    "script": {
     "provenance": "guess",
-    "basis": "Spell4 \"Miniboss - ...\" rows (derived); the kit is https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); cadence and health are guesses",
+    "basis": "Spell4 \"Miniboss - ...\" rows (derived); the kit is https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); cadence is a guess; health comes from the creature formula (final build)",
     "encounter": {
      "tuning": {
       "normal": {
-       "health": 105000,
        "damage_scale": 0.08
-      },
-      "veteran": {
-       "health": 700000
       }
      },
      "leash_range": 60.0,
@@ -12078,15 +12054,11 @@
    "basis": "Creature2 {\"normal\": 28992, \"veteran\": 28993} (derived); kit from the Spell4 rows named for it; Khalee: objective 494 (https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)",
    "script": {
     "provenance": "guess",
-    "basis": "Spell4 \"Miniboss - ...\" rows (derived); the kit is https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); cadence and health are guesses",
+    "basis": "Spell4 \"Miniboss - ...\" rows (derived); the kit is https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); cadence is a guess; health comes from the creature formula (final build)",
     "encounter": {
      "tuning": {
       "normal": {
-       "health": 90000,
        "damage_scale": 0.08
-      },
-      "veteran": {
-       "health": 600000
       }
      },
      "leash_range": 60.0,
@@ -12235,15 +12207,11 @@
    "basis": "Creature2 {\"normal\": 28995, \"veteran\": 28996} (derived); kit from the Spell4 rows named for it; Dareia: objective 500; her client text calls the normal creature \"Koroll\" (https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)",
    "script": {
     "provenance": "guess",
-    "basis": "Spell4 \"Miniboss - ...\" rows (derived); the kit is https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); cadence and health are guesses",
+    "basis": "Spell4 \"Miniboss - ...\" rows (derived); the kit is https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); cadence is a guess; health comes from the creature formula (final build)",
     "encounter": {
      "tuning": {
       "normal": {
-       "health": 90000,
        "damage_scale": 0.08
-      },
-      "veteran": {
-       "health": 600000
       }
      },
      "leash_range": 60.0,
@@ -12335,15 +12303,11 @@
    "basis": "Creature2 {\"normal\": 41219, \"veteran\": 41220} (derived); kit from the Spell4 rows named for it; Moldjaw: objective 1366 (https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden); his Moment of Opportunity is Splorged! (54408: Vulnerability 10 s, \"Strain Mauler MoO - 8s\", derived)",
    "script": {
     "provenance": "guess",
-    "basis": "Spell4 \"Miniboss - ...\" rows (derived); the kit is https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); cadence and health are guesses",
+    "basis": "Spell4 \"Miniboss - ...\" rows (derived); the kit is https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); cadence is a guess; health comes from the creature formula (final build)",
     "encounter": {
      "tuning": {
       "normal": {
-       "health": 97500,
        "damage_scale": 0.08
-      },
-      "veteran": {
-       "health": 650000
       }
      },
      "leash_range": 60.0,
@@ -12437,15 +12401,11 @@
    "basis": "Creature2 {\"normal\": 28774, \"veteran\": 28775} (derived); kit from the Spell4 rows named for it; Lifeweaver Guardian: objective 629 (https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)",
    "script": {
     "provenance": "guess",
-    "basis": "Spell4 \"Miniboss - ...\" rows (derived); the kit is https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); cadence and health are guesses",
+    "basis": "Spell4 \"Miniboss - ...\" rows (derived); the kit is https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); cadence is a guess; health comes from the creature formula (final build)",
     "encounter": {
      "tuning": {
       "normal": {
-       "health": 97500,
        "damage_scale": 0.08
-      },
-      "veteran": {
-       "health": 650000
       }
      },
      "leash_range": 60.0,
@@ -12537,15 +12497,11 @@
    "basis": "Creature2 {\"normal\": 29254, \"veteran\": 29255} (derived); kit from the Spell4 rows named for it; Flame-Crazed Demon: objective 504, infinite interrupt armor (https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden)",
    "script": {
     "provenance": "guess",
-    "basis": "Spell4 \"Miniboss - ...\" rows (derived); the kit is https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); cadence and health are guesses",
+    "basis": "Spell4 \"Miniboss - ...\" rows (derived); the kit is https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); cadence is a guess; health comes from the creature formula (final build)",
     "encounter": {
      "tuning": {
       "normal": {
-       "health": 97500,
        "damage_scale": 0.08
-      },
-      "veteran": {
-       "health": 650000
       }
      },
      "leash_range": 60.0,
@@ -12644,18 +12600,14 @@
    },
    "objective_id": 639,
    "provenance": "derived",
-   "basis": "Creature2 {\"normal\": 29198, \"veteran\": 29199} (derived); kit from the Spell4 rows named for it; Elder Moldwood Ravager: objective 639; 916k health on veteran (https://web.archive.org/web/20140619170338/http://www.jabbithole.com:80/npcs/deadringer-shallaos-85-veteran)",
+   "basis": "Creature2 {\"normal\": 29198, \"veteran\": 29199} (derived); kit from the Spell4 rows named for it; Elder Moldwood Ravager: objective 639; 916k health on veteran in Drop 5 (https://web.archive.org/web/20140619170338/http://www.jabbithole.com:80/npcs/deadringer-shallaos-85-veteran), 1,043,204 in the final build",
    "script": {
     "provenance": "guess",
-    "basis": "Spell4 \"Miniboss - ...\" rows (derived); the kit is https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); cadence and health are guesses",
+    "basis": "Spell4 \"Miniboss - ...\" rows (derived); the kit is https://wildstaronline-archive.fandom.com/wiki/Sanctuary_of_the_Swordmaiden (reference); cadence is a guess; health comes from the creature formula (final build)",
     "encounter": {
      "tuning": {
       "normal": {
-       "health": 137400,
        "damage_scale": 0.08
-      },
-      "veteran": {
-       "health": 916000
       }
      },
      "leash_range": 60.0,

@@ -12,7 +12,7 @@ World boss. Labels: **derived** = client tables, **reference** = public record (
 | Boss location | WorldLocation2 45734 (3755.6, -717.8, -5817.5), radius 63.7 | derived |
 | Location (public record) | Fatalis Fields, Farside, near Touchdown Site Bravo and the crashed meteoroid in the centre of the map. | reference: https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html; jabbithole.com (archived 2014-15 NPC pages) |
 | Boss creature | 44195 "Mechathorn" (Raid Prime (20 Man), tier 6, level 50) | derived (Creature2) |
-| Est. health | 14,264,587 | guess (level 50 base x difficulty x tier x archetype) |
+| Est. health | 16,781,287 | derived (the creature formula: BaseHealth' + 14 x Stamina', level 50, Creature2 44195) |
 | Progenitor Data Cache | creature 71753 at (3770.9, -718.0, -5806.5); **75 Progenitor Access Particles** (item 81325) force-spawn the boss; resets for **3600000 ms** (1 h) after a kill | derived (PublicEventObjective type 7/13) |
 | Arrival countdown | None ms ("Mechathorn is coming…") | derived; the 2-minute value was normalized on 12/09/2015, reference: https://wildstar.fandom.com/wiki/Patch_12/09/2015 |
 | Natural respawn | 1-2 days after a kill (post-Reloaded) | reference: http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org) |

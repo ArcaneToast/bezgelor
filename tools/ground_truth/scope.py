@@ -11,6 +11,11 @@ import os
 
 import gt_common as g
 
+# Creature max health (BezgelorWorld.CreatureProperties): BaseHealth' + 14 x Stamina'
+BASE_HEALTH, STAMINA = 7, 40
+HEALTH_PER_STAMINA = 14
+OVERRIDDEN = (BASE_HEALTH, STAMINA)
+
 SCOPE_ZONES = ['Northern Wilds', 'Algoroc', 'Celestion', 'Everstar Grove', 'Crimson Isle', 'Levian Bay', 'Whitevale']
 
 
@@ -23,27 +28,62 @@ class Ours:
         self.quests = {q['ID']: q for q in g.jload('quests.json')['quest2']}
         self._spawns = None
         self._tables = {}
+        self._overrides = None
 
     def table(self, fname, key):
         if fname not in self._tables:
             self._tables[fname] = {r['ID']: r for r in g.jload(fname)[key]}
         return self._tables[fname]
 
-    def max_health(self, cid, level):
-        """BaseHealth (UnitProperty2 7) of a Creature2 row at a level, as BezgelorWorld.CreatureProperties computes it:
-        CreatureLevel[level] x Creature2ArcheType x Creature2Difficulty x Creature2Tier."""
+    def default_property(self, cid, level, prop):
+        """A creature property as BezgelorWorld.CreatureProperties computes it: the Creature2OverrideProperties value
+        when the creature has one (BaseHealth and Stamina only), else CreatureLevel[level] x Creature2ArcheType x
+        Creature2Difficulty x Creature2Tier."""
         c = self.creatures.get(cid)
         row = self.table('CreatureLevel.json', 'creaturelevel').get(level)
         if not c or not row:
             return None
-        v = row['values'][7]
+        own = self.overrides().get(cid, {})
+        if prop in OVERRIDDEN and prop in own:
+            return own[prop]
+        v = row['values'][prop]
         for fname, key, idf in (('Creature2ArcheType.json', 'creature2archetype', 'archetype_id'),
                                 ('Creature2Difficulty.json', 'creature2difficulty', 'difficulty_id'),
                                 ('Creature2Tier.json', 'creature2tier', 'tier_id')):
             m = self.table(fname, key).get(c.get(idf))
             if m:
-                v *= m['multipliers'][7]
+                v *= m['multipliers'][prop]
+        return v
+
+    def max_health(self, cid, level):
+        """Max health (UnitProperty2 7, BaseHealth) of a Creature2 row at a level, as BezgelorWorld.CreatureProperties
+        computes it: BaseHealth' + 14 x Stamina' (docs/design/semantic-registry.md, "Creature max health")."""
+        b = self.default_property(cid, level, BASE_HEALTH)
+        if b is None:
+            return None
+        return int(b + HEALTH_PER_STAMINA * self.default_property(cid, level, STAMINA))
+
+    def table_max_health(self, cid, level):
+        """The formula before the 2026-10-12 correction (CreatureLevel x multipliers, no Stamina, no overrides), for
+        the before/after comparison."""
+        c = self.creatures.get(cid)
+        row = self.table('CreatureLevel.json', 'creaturelevel').get(level)
+        if not c or not row:
+            return None
+        v = row['values'][BASE_HEALTH]
+        for fname, key, idf in (('Creature2ArcheType.json', 'creature2archetype', 'archetype_id'),
+                                ('Creature2Difficulty.json', 'creature2difficulty', 'difficulty_id'),
+                                ('Creature2Tier.json', 'creature2tier', 'tier_id')):
+            m = self.table(fname, key).get(c.get(idf))
+            if m:
+                v *= m['multipliers'][BASE_HEALTH]
         return int(v)
+
+    def overrides(self):
+        if self._overrides is None:
+            self._overrides = {r['ID']: {p: v for p, v in r['properties']}
+                               for r in g.jload('Creature2OverrideProperties.json')['creature2overrideproperties']}
+        return self._overrides
 
     def text(self, tid):
         return g.clean_text(self.texts.get(str(tid))) if tid else None

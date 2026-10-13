@@ -104,18 +104,19 @@ HAZARD = 56572         # "Suppression Field" invisible unit: a caster that stand
 # Damage scale on normal 0.08: the same finding as Stormtalon's Lair and Kel Voreth (GitHub #169: the
 # client's CreatureLevel x Group Prime damage kills a level-appropriate group within seconds), veteran untuned.
 DAMAGE_SCALE_NORMAL = 0.08
-# Normal health: the wiki's launch numbers ([WF] boss pages); veteran: three times (guess: no veteran
-# figure was found; Kel Voreth's veteran bosses have 1.0-1.2 M, these come to about 1.0 M).
-HP = {'tugga': 349600, 'thunderfoot': 355700, 'octog': 327000, 'mordechai': 354700, 'gruhar': 120000}
+# Health: no tuning, so the server's creature formula applies (BezgelorWorld.CreatureProperties: BaseHealth' +
+# 14 x Stamina', the final build's tables; docs/design/semantic-registry.md). At level 35 it gives the wiki's
+# launch numbers ([WF] boss pages) for Thunderfoot (355,709 / 355,700), Octog (327,049 / 327,000) and Mordechai
+# (354,679 / 354,700); Tugga 376,569 (wiki 349,600, an older row).
 
 
-def tuning(key, health=None):
-    h = health or HP[key]
-    return {'normal': {'health': h, 'damage_scale': DAMAGE_SCALE_NORMAL}, 'veteran': {'health': h * 3}}
+def tuning(key=None, health=None):
+    return {'normal': {'damage_scale': DAMAGE_SCALE_NORMAL}}
 
 
-TUNING_BASIS = ('health: normal ' + WF + ' boss page (reference) except Gruh\'ar (guess, a third of a boss: no figure exists); '
-                'veteran three times normal (guess: no veteran figure found); damage scale 0.08 on normal (GitHub #169), veteran untuned')
+TUNING_BASIS = ('health: the server\'s creature formula on both difficulties (the final build\'s tables, BaseHealth\' + 14 x Stamina\'; '
+                'it gives the ' + WF + ' boss pages\' launch numbers for Thunderfoot, Octog and Mordechai; Jabbithole\'s veteran pages (Drop 5) '
+                'are an older era); damage scale 0.08 on normal (GitHub #169), veteran untuned')
 
 
 # --------------------------------------------------------------------------------------
@@ -230,9 +231,10 @@ def tugga_script():
 def tugga_totem_kit():
     return kit('tugga-totem', 'Magma Totem (Tugga)', nv(32664, 38592),
                [('Magma Plume', nv(36005, 63345), 3000, 7000, 'self',
-                 'derived (spell: an X-shaped cross, 2.3 s cast, knockdown) / reference (25,000 health) / guess (cadence)')],
-               tuning={'normal': {'health': 25000, 'damage_scale': DAMAGE_SCALE_NORMAL}, 'veteran': {'health': 60000}},
-               stationary=True, auto=False, note='Creature2 32664 / 38592 "e321 - Tugga - Magma Totem"; 25,000 health on normal (reference ' + SCW + '), veteran a guess')
+                 'derived (spell: an X-shaped cross, 2.3 s cast, knockdown) / guess (cadence)')],
+               tuning={'normal': {'damage_scale': DAMAGE_SCALE_NORMAL}},
+               stationary=True, auto=False, note='Creature2 32664 / 38592 "e321 - Tugga - Magma Totem"; health from the creature formula: '
+               '31,000 on normal and 48,900 on veteran (the final build\'s BaseHealth overrides; ' + SCW + ' gives 25,000, an older era)')
 
 
 def thunderfoot_script():
