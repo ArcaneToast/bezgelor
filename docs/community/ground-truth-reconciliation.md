@@ -8,12 +8,12 @@ This page compares what Bezgelor holds with the facts harvested from archived re
 
 | What | Count |
 |---|---:|
-| creatures in scope | 4,703 |
+| creatures in scope | 4,730 |
 | creatures with a fact | 362 |
 | creatures in scope with no name in our texts (cannot be matched) | 9 |
 | built-instance bosses and minibosses | 285 |
 | of those, with a fact | 186 |
-| built-instance creatures in scope | 1,188 |
+| built-instance creatures in scope | 1,215 |
 | built-instance creatures with a fact | 293 |
 | vendors in scope (vendor_inventories.json) | 80 |
 | vendors with retail stock | 66 |
@@ -33,16 +33,16 @@ The ids in the facts are the client's: ability rows: 1,579; ability spell ids th
 
 | Area | confirmed | contradicted | filled | no source |
 |---|---:|---:|---:|---:|
-| creature level | 326 | 2 | 2 | 4373 |
-| creature health | 224 | 106 | 0 | 4373 |
-| creature abilities | 79 | 58 | 150 | 4416 |
-| creature health vs retail capture | 2240 | 15 | 0 | 2448 |
+| creature level | 326 | 2 | 2 | 4400 |
+| creature health | 224 | 106 | 0 | 4400 |
+| creature abilities | 79 | 58 | 150 | 4443 |
+| creature health vs retail capture | 2240 | 15 | 0 | 2475 |
 | guide numbers (Dulfy, patch notes) | 12 | 12 | 30 | 0 |
-| instance creature level | 260 | 0 | 2 | 926 |
-| instance creature health | 160 | 102 | 0 | 926 |
-| instance creature abilities | 79 | 58 | 144 | 907 |
+| instance creature level | 260 | 0 | 2 | 953 |
+| instance creature health | 160 | 102 | 0 | 953 |
+| instance creature abilities | 79 | 58 | 144 | 934 |
 | vendor stock | 9 | 56 | 1 | 14 |
-| drop pools | 2 | 102 | 103 | 4496 |
+| drop pools | 2 | 102 | 103 | 4523 |
 | quest level | 652 | 2 | 0 | 145 |
 | quest minimum level | 652 | 2 | 0 | 145 |
 | quest giver | 537 | 2 | 50 | 210 |
