@@ -165,6 +165,21 @@ defmodule BezgelorProtocol.ClientOracle.HousingPacketsTest do
       check(%P.ServerHousingCrateAllDecorOnPlot{residence_id: 42, plot_index: 3})
     end
 
+    test "a house build on plot 0: Starting (3) in the plots and the build message, then 4 (the client's finished state)" do
+      plot = fn state ->
+        %{index: 0, plug_item_id: 293, plug_facing: 2, plot_info_id: 165, build_state: state, build_stage: 0, build_start_time: 0.0}
+      end
+
+      plots = for state <- [3, 4], do: check(%P.ServerHousingPlots{residence_id: 42, plots: [plot.(state)]})
+      builds = for state <- [3, 4], do: check(%P.ServerHousingBuildState{residence_id: 42, plot_index: 0, build_stage: 0, state: state})
+
+      # Same length, only the 3-bit state differs.
+      assert [a, b] = plots
+      assert byte_size(a) == byte_size(b) and a != b
+      assert [c, d] = builds
+      assert byte_size(c) == byte_size(d) and c != d
+    end
+
     test "ServerHousingHarvestItemsSentToOwner (0x04FE): count, item ids, counts" do
       payload = check(%P.ServerHousingHarvestItemsSentToOwner{items: [{81_821, 2}, {81_822, 1}]})
       # u32 count, two u32 item ids, two u32 counts
@@ -178,8 +193,8 @@ defmodule BezgelorProtocol.ClientOracle.HousingPacketsTest do
 
     test "ServerHousingPlots (0x04E1) with upkeep: a plug that ran out and one with time left" do
       plots = [
-        %{index: 0, plug_item_id: 25, plug_facing: 2, plot_info_id: 165, build_state: 1, upkeep_time: 0.0},
-        %{index: 1, plug_item_id: 28, plug_facing: 0, plot_info_id: 166, build_state: 1, upkeep_time: 2_592_000.0}
+        %{index: 0, plug_item_id: 25, plug_facing: 2, plot_info_id: 165, build_state: 4, upkeep_time: 0.0},
+        %{index: 1, plug_item_id: 28, plug_facing: 0, plot_info_id: 166, build_state: 4, upkeep_time: 2_592_000.0}
       ]
 
       check(%P.ServerHousingPlots{residence_id: 42, plots: plots})

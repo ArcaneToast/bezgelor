@@ -36,7 +36,8 @@ defmodule BezgelorWorld.Zone.HousingPlugs do
 
   require Logger
 
-  @build_complete 1
+  # BuildState of a finished plug (4; see Housing.Rules).
+  @build_complete BezgelorWorld.Housing.Rules.build_complete()
   # Process.send_after takes at most 2^32 ms (49 days); longer waits re-check daily.
   @max_wait_ms 86_400_000
 

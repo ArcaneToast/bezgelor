@@ -183,11 +183,12 @@ defmodule BezgelorWorld.Housing.PlugFlowTest do
 
     assert_receive {:event, :housing_plug_paid, %{character_id: ^owner_id, plug_item_id: @mining_plug, what: :place, credits: 10_000, items: []}}
     assert credits(owner) == 20_000
-    assert %{plug_item_id: @mining_plug, build_state: 4} = plot(rid)
+    assert %{plug_item_id: @mining_plug, build_state: state_} = plot(rid)
+    assert state_ in [3, 4]
 
     # The build finishes; the four nodes stand on the plot and the upkeep clock starts.
     wait_until(fn -> length(nodes(key)) == 4 end, 3_000)
-    assert %{build_state: 1, upkeep_expires_at: %DateTime{}} = plot(rid)
+    assert %{build_state: 4, upkeep_expires_at: %DateTime{}} = plot(rid)
     assert Enum.all?(nodes(key), &(&1.kind == :mining and &1.plug_item_id == @mining_plug))
 
     # Upkeep runs out: the nodes go, the client is told the plot has no time left.

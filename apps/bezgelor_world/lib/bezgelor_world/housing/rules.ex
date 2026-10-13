@@ -35,9 +35,18 @@ defmodule BezgelorWorld.Housing.Rules do
   # HousingPlugFacing (NexusForever): North, South, East, West, Default.
   @facing_east 2
 
-  # BuildState (NexusForever).
-  @build_complete 1
-  @build_in_progress 4
+  # BuildState. NexusForever's enum names the values Initialising 0, Complete 1,
+  # ClearingPlot 2, Starting 3, InProgress 4, Finishing 5. The client's own
+  # handlers (`0x1404baf60`, `0x1404bb2f0` -> `0x1405a9a00`) treat **4 as the
+  # finished plug** and every other non-zero value as a build under way, so 4 is
+  # what a built plug (the yard, a house, a side plug) is stored and sent as, and
+  # 3 (Starting) is what a build in progress is sent as. A plot left at 1 stays
+  # "building" in the client forever and holds the loading screen (the plot
+  # state gate, `0x1405b19b0`, accepts only 0, 4 and 5).
+  @build_complete 4
+  @build_starting 3
+  # NexusForever's Complete: rows written before this was found carry it.
+  @legacy_complete 1
 
   # The plot every house plug goes on is HousingPlotType 42; house plugs are
   # HousingPlotType 43 (Cozy, 300 decor), 44 (Spacious, 400) and 45 (Large, 500).
@@ -72,9 +81,24 @@ defmodule BezgelorWorld.Housing.Rules do
   @doc "The Construction Yard plug (531) every new residence's plot 0 has."
   def construction_yard, do: @construction_yard
 
-  @doc "BuildState.Complete / InProgress."
+  @doc "The BuildState of a finished plug (4, what the client calls built)."
   def build_complete, do: @build_complete
-  def build_in_progress, do: @build_in_progress
+
+  @doc "The BuildState of a plug being built (3, Starting)."
+  def build_starting, do: @build_starting
+
+  @doc """
+  A stored BuildState as the client should see it at rest: a plug that was
+  recorded as NexusForever's Complete (1) or left mid-build is finished (4);
+  plots without a plug stay 0.
+  """
+  @spec settled_build_state(integer(), integer()) :: integer()
+  def settled_build_state(_state, plug) when plug in [0, nil], do: 0
+  def settled_build_state(_state, _plug), do: @build_complete
+
+  @doc "Is this stored BuildState a finished plug (4, or NexusForever's 1)?"
+  @spec built?(integer()) :: boolean()
+  def built?(state), do: state in [@build_complete, @legacy_complete]
 
   @doc """
   ServerHousingBasics' privacy flags for a privacy level (NexusForever
@@ -151,8 +175,8 @@ defmodule BezgelorWorld.Housing.Rules do
 
   @doc """
   The plots of a new residence on `property_id` (HousingPlotInfo): plot 0 with
-  the Construction Yard in BuildState InProgress (NexusForever hardcodes both,
-  `Residence.Initialise` / `Plot.SetPlug`; what its client loads), the others
+  the Construction Yard in the finished BuildState (4; NexusForever hardcodes
+  the yard and sends 4, `Residence.Initialise` / `Plot.SetPlug`), the others
   empty facing east (NexusForever `Plot.Initialise`).
   """
   @spec default_plots(non_neg_integer()) :: [map()]
@@ -172,7 +196,7 @@ defmodule BezgelorWorld.Housing.Rules do
         plot_info_id: plot.id,
         plug_item_id: plug,
         plug_facing: @facing_east,
-        build_state: if(plug > 0, do: @build_in_progress, else: 0)
+        build_state: if(plug > 0, do: @build_complete, else: 0)
       }
     end
   end

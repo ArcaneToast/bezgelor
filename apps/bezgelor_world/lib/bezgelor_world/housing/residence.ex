@@ -168,8 +168,15 @@ defmodule BezgelorWorld.Housing.Residence do
     }
   end
 
-  @doc "ServerHousingPlots' entries."
-  def packet_plots(r, now \\ DateTime.utc_now()) do
+  @doc """
+  ServerHousingPlots' entries. `settled: true` (a player's map entry) reports
+  every plug as finished: the client holds the loading screen until no plot is
+  mid-build (`0x1405b19b0`), so a plug still under construction is shown built
+  to someone who arrives meanwhile.
+  """
+  def packet_plots(r, now \\ DateTime.utc_now(), opts \\ []) do
+    settled? = Keyword.get(opts, :settled, false)
+
     r.plots
     |> Map.values()
     |> Enum.sort_by(& &1.index)
@@ -177,8 +184,14 @@ defmodule BezgelorWorld.Housing.Residence do
       plot
       |> Map.take([:index, :plug_item_id, :plug_facing, :plot_info_id, :build_state])
       |> Map.put(:upkeep_time, upkeep_seconds(plot, now))
+      |> settle(settled?)
     end)
   end
+
+  defp settle(plot, true),
+    do: %{plot | build_state: Rules.settled_build_state(plot.build_state, plot.plug_item_id)}
+
+  defp settle(plot, false), do: plot
 
   @doc """
   Seconds until a plot's plug decays (the Lua's `GetTimeRemaining`; 0.0 once it

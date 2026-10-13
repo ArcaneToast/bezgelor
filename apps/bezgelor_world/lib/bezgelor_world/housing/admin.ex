@@ -196,7 +196,7 @@ defmodule BezgelorWorld.Housing.Admin do
   def upkeep(%{plug_item_id: plug} = plot) when plug > 0 do
     cond do
       Plugs.upkeep(Data.plug(plug)) == nil -> :none
-      plot.build_state != 1 -> :none
+      not Rules.built?(plot.build_state) -> :none
       match?(%DateTime{}, Map.get(plot, :upkeep_expires_at)) ->
         left = DateTime.diff(plot.upkeep_expires_at, DateTime.utc_now())
         if left > 0, do: {:running, left}, else: :decayed

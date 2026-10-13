@@ -128,8 +128,8 @@ defmodule BezgelorWorld.E2E.HousingPlugsSessionTest do
 
   # ClientHousingPlugUpdate (0x0510): identity, plot info, plug, facing, plot flags, operation (3 bits),
   # then five slots of five u32 tier counts.
-  defp plug_update(rid, plug, operation) do
-    w = PacketWriter.new() |> bits(1, 14) |> bits(rid, 64) |> bits(@mining_plot_info, 32) |> bits(plug, 32) |> bits(2, 32) |> bits(0, 32) |> bits(operation, 3)
+  defp plug_update(rid, plug, operation, plot_info \\ @mining_plot_info) do
+    w = PacketWriter.new() |> bits(1, 14) |> bits(rid, 64) |> bits(plot_info, 32) |> bits(plug, 32) |> bits(2, 32) |> bits(0, 32) |> bits(operation, 3)
     Enum.reduce(1..25, w, fn _, w -> bits(w, 0, 32) end) |> PacketWriter.to_binary()
   end
 
@@ -242,6 +242,53 @@ defmodule BezgelorWorld.E2E.HousingPlugsSessionTest do
     :ok = Instance.player_moved(key, player, {-30_465.0, -1221.0, -30_464.0}, {0.0, 0.0, 0.0})
     assert poll(fn -> match?({:ok, %{^player => %{spells: [^buff_spell]}}}, Housing.call_zone(rid, :interior)) end, 10_000)
     {client, _} = TestClient.collect(client, 500)
+
+    TestClient.close(client)
+  end
+
+  test "place the main house on plot 0: Starting (3), then the client's finished state (4), never 1; coming back loads" do
+    port = TcpListener.get_port(:e2e_housing_plugs_listener)
+    who = new_character()
+    cid = who.character.id
+
+    {:ok, _} = BezgelorDb.Inventory.modify_currency(cid, :gold, 50_000_000)
+
+    {client, rid} = enter(port, who)
+    client = chat(client, "!house")
+    {client, _} = TestClient.expect(client, :server_change_world, 30_000)
+    {client, plots} = TestClient.expect(client, :server_housing_plots)
+
+    # The map entry: the Construction Yard at rest (4) on plot 0, the loading gate opens.
+    plots = BezgelorWorld.HousingDecode.plots(plots)
+    assert %{plug: 531, state: 4} = Enum.find(plots, &(&1.index == 0))
+    assert BezgelorWorld.HousingDecode.loadable?(plots)
+    client = loaded(client)
+
+    # Cozy Granok House (plug 293) on plot 0 (HousingPlotInfo 165).
+    client = TestClient.send_packet(client, :client_housing_plug_update, plug_update(rid, 293, 1, 165))
+    {client, started} = TestClient.expect(client, :server_housing_plots)
+    assert %{plug: 293, state: 3} = started |> BezgelorWorld.HousingDecode.plots() |> Enum.find(&(&1.index == 0))
+    {client, build} = TestClient.expect(client, :server_housing_build_state)
+    assert %{plot_index: 0, state: 3} = BezgelorWorld.HousingDecode.build_state(build)
+
+    # The build finishes.
+    {client, done} = TestClient.expect(client, :server_housing_plots)
+    assert %{plug: 293, state: 4} = done |> BezgelorWorld.HousingDecode.plots() |> Enum.find(&(&1.index == 0))
+    {client, build} = TestClient.expect(client, :server_housing_build_state)
+    assert %{plot_index: 0, state: 4} = BezgelorWorld.HousingDecode.build_state(build)
+    assert %{build_state: 4} = Enum.find(Db.load(rid).plots, &(&1.index == 0))
+
+    TestClient.close(client)
+
+    # Coming back: the house is at rest, the plots pass the client's loading gate.
+    {client, rid2} = enter(port, who)
+    assert rid2 == rid
+    client = chat(client, "!house")
+    {client, _} = TestClient.expect(client, :server_change_world, 30_000)
+    {client, plots} = TestClient.expect(client, :server_housing_plots)
+    plots = BezgelorWorld.HousingDecode.plots(plots)
+    assert %{plug: 293, state: 4} = Enum.find(plots, &(&1.index == 0))
+    assert BezgelorWorld.HousingDecode.loadable?(plots)
 
     TestClient.close(client)
   end
