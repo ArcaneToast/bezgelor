@@ -236,7 +236,7 @@ defmodule BezgelorWorld.E2E.DatascapeSessionTest do
     until(fn -> state_of(zone, null, SystemDaemons).phase == 1 end, "the Null Daemon engaged")
     until(fn -> state_of(zone, binary, SystemDaemons).phase != nil end, "the Binary Daemon joined")
     trigger(zone, null, SystemDaemons, :on_timer, [:surge, nil])
-    trigger(zone, null, SystemDaemons, :on_spell_hit, [43_011, []])
+    trigger(zone, null, SystemDaemons, :on_timer, [:surge_over, nil])
     assert state_of(zone, null, SystemDaemons).firewall == 10
 
     # -- the Disconnect: the top threat goes down, the wave comes, the return resets threat

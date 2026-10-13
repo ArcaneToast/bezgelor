@@ -31,7 +31,8 @@ defmodule BezgelorWorld.ScriptCase do
     `script_state/2`, `public_events/1` - the zone's script runtime;
     `activity/2` - its public events and challenges (`public_events:` on
     `start_zone/1` replaces the world's event definitions).
-  * `trigger/4` - call a hook as if its event happened (by script name).
+  * `trigger/4` - call a hook as if its event happened (by script name);
+    `hold_timers/2` keeps a script's real timers from racing it.
   * `eventually/2` - poll a condition.
   """
 
@@ -216,6 +217,19 @@ defmodule BezgelorWorld.ScriptCase do
       %{id: id} -> with {:ok, state} <- Instance.scripts(zone, {:state, id}), do: state
     end
   end
+
+  @doc """
+  Hold the timers of the script instance with id `id` (`script_list/1`): the
+  running ones of `min_ms` or more are cancelled and the script starts no such
+  timers, so a test that fires its timers by hand (`trigger/4`) does not race
+  the real ones on a slow machine. Shorter timers (a script's sequencing steps,
+  such as flags set 300 ms after a spawn) keep running; `min_ms` defaults to
+  1 000. `release_timers/2` undoes it.
+  """
+  def hold_timers(zone, id, min_ms \\ 1_000), do: :ok = Instance.scripts(zone, {:hold_timers, id, min_ms})
+
+  @doc "Let the script instance with id `id` start timers again."
+  def release_timers(zone, id), do: :ok = Instance.scripts(zone, {:release_timers, id})
 
   @doc "Call `hook(args..., ctx)` on the script named `name`."
   def trigger(zone, name, hook, args) do

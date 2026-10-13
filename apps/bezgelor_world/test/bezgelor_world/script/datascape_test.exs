@@ -253,6 +253,14 @@ defmodule BezgelorWorld.Script.DatascapeTest do
 
   defp map_state(zone), do: sstate(zone, Raid, nil)
 
+  # The tests fire the Daemons' timers by hand: the real rotation timers (a second or more: the
+  # first Power Surge at 20 s, the Synchronization every 2 s, the Disconnect, the Black ICs, the
+  # pillars' stacks and lasers) are held so they cannot run in between on a slow machine. The
+  # short sequencing steps (flags set 300 ms after a spawn) keep running.
+  defp hold_daemons(zone, owners) do
+    for owner <- owners, do: hold_timers(zone, script_id(zone, SystemDaemons, owner))
+  end
+
   defp health_pct(zone, guid, player, pct) do
     c = Instance.get_creature(zone, guid)
     target = trunc(c.entity.max_health * pct / 100)
@@ -326,6 +334,7 @@ defmodule BezgelorWorld.Script.DatascapeTest do
       tank = join(zone, {ax, ay, az + 6.0})
       null = unit(zone, @null, @null_at)
       binary = unit(zone, @binary, @binary_at)
+      hold_daemons(zone, [null, binary])
       {:ok, :damaged, _} = damage(zone, null, tank, 10)
       assert eventually(fn -> sstate(zone, SystemDaemons, null).phase == 1 end, 2_000)
       assert_action(zone, {:fixate, :self, ^tank, _})
@@ -333,7 +342,12 @@ defmodule BezgelorWorld.Script.DatascapeTest do
       fire(zone, SystemDaemons, null, :on_timer, [:surge, nil])
       assert 43_011 in casts(zone)
       assert sstate(zone, SystemDaemons, null).surge
-      fire(zone, SystemDaemons, null, :on_spell_hit, [43_011, []])
+      # Not completed by the cast's first phase (Power Surge is a Multiphase spell): only the cast bar running out completes it.
+      Process.sleep(200)
+      assert sstate(zone, SystemDaemons, null).surge
+      assert sstate(zone, SystemDaemons, null).firewall == 0
+      fire(zone, SystemDaemons, null, :on_timer, [:surge_over, nil])
+      refute sstate(zone, SystemDaemons, null).surge
       assert sstate(zone, SystemDaemons, null).firewall == 10
       assert eventually(fn -> status_of(zone, 2503) == :failed end, 2_000), "Avatus's Wi-Fi Password is 1234 is lost"
 
@@ -375,6 +389,7 @@ defmodule BezgelorWorld.Script.DatascapeTest do
       tank = join(zone, {ax, ay, az + 6.0})
       null = unit(zone, @null, @null_at)
       binary = unit(zone, @binary, @binary_at)
+      hold_daemons(zone, [null, binary])
       {:ok, :damaged, _} = damage(zone, null, tank, 10)
       assert eventually(fn -> sstate(zone, SystemDaemons, null).phase == 1 end, 2_000)
 
@@ -404,6 +419,7 @@ defmodule BezgelorWorld.Script.DatascapeTest do
       tank = join(zone, {ax, ay, az + 6.0})
       null = unit(zone, @null, @null_at)
       binary = unit(zone, @binary, @binary_at)
+      hold_daemons(zone, [null, binary])
       {:ok, :damaged, _} = damage(zone, null, tank, 10)
       assert eventually(fn -> sstate(zone, SystemDaemons, null).phase == 1 end, 2_000)
 
@@ -449,12 +465,14 @@ defmodule BezgelorWorld.Script.DatascapeTest do
       {ax, ay, az} = @null_at
       tank = join(zone, {ax, ay, az + 6.0})
       null = unit(zone, @null, @null_at)
+      binary = unit(zone, @binary, @binary_at)
+      hold_daemons(zone, [null, binary])
       {:ok, :damaged, _} = damage(zone, null, tank, 10)
       assert eventually(fn -> sstate(zone, SystemDaemons, null).phase == 1 end, 2_000)
 
       for _ <- 1..10 do
         fire(zone, SystemDaemons, null, :on_timer, [:surge, nil])
-        fire(zone, SystemDaemons, null, :on_spell_hit, [43_011, []])
+        fire(zone, SystemDaemons, null, :on_timer, [:surge_over, nil])
       end
 
       assert sstate(zone, SystemDaemons, null).firewall == 100

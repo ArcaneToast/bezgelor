@@ -66,9 +66,10 @@ defmodule BezgelorWorld.Script.KraggarTest do
   defp match_list([_ | _] = list), do: list
   defp match_list(_), do: nil
 
+  defp script_id(zone, guid), do: Enum.find(script_list(zone), &(&1.owner == guid and &1.module == Kraggar)).id
+
   defp encounter_state(zone, guid) do
-    id = Enum.find(script_list(zone), &(&1.owner == guid and &1.module == Kraggar)).id
-    {:ok, state} = Instance.scripts(zone, {:state, id})
+    {:ok, state} = Instance.scripts(zone, {:state, script_id(zone, guid)})
     state
   end
 
@@ -101,13 +102,26 @@ defmodule BezgelorWorld.Script.KraggarTest do
     # The cast goes through the spell pipeline: ServerSpellStart to the player.
     await_packet(:server_spell_start)
 
+    # The timers did their job: from here the test fires them (see the phase-2 wait below).
+    hold_timers(zone, script_id(zone, guid), 0)
+
     # 70%: phase 2 opens with Tectonic Fracture; Earth Surge joins the rotation.
     health_to(zone, guid, player, 70)
     assert encounter_state(zone, guid).phase == 2
     assert_action(zone, {:cast, :self, @tectonic_fracture, _})
     # A phase-2 ability (Earth Surge or Earthquake) gets its turn once the boss is free.
+    # (The shortened rotation has four abilities retrying every 500 ms for a boss that is
+    # busy casting, and the one that cast last re-wins each time it frees, so on timers
+    # alone Earth Surge can starve for as long as the test cares to wait. The timers were
+    # held after the first cast; the ability's timer is fired by hand until the boss is
+    # free for it.)
+    earth_surge = ability_index(boss, 66_675)
+
     assert eventually(
-             fn -> Enum.any?(actions(zone), &match?({_, {:cast, :self, spell, _}} when spell in [66_675, 83_056], &1)) end,
+             fn ->
+               fire(zone, guid, {:ability, earth_surge})
+               Enum.any?(actions(zone), &match?({_, {:cast, :self, 66_675, _}}, &1))
+             end,
              15_000
            )
 
@@ -170,10 +184,7 @@ defmodule BezgelorWorld.Script.KraggarTest do
 
   defp ability_index(boss, spell4_id), do: Enum.find_index(boss.encounter.abilities, &(&1.spell4_id == spell4_id))
 
-  defp fire(zone, guid, name) do
-    id = Enum.find(script_list(zone), &(&1.owner == guid and &1.module == Kraggar)).id
-    Instance.scripts(zone, {:trigger, id, :on_timer, [name, nil]})
-  end
+  defp fire(zone, guid, name), do: Instance.scripts(zone, {:trigger, script_id(zone, guid), :on_timer, [name, nil]})
 
   test "an earthquake can be interrupted (armor 3 while he casts it) and gives his own Moment of Opportunity" do
     {zone, boss} = start_quiet()

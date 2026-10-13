@@ -33,7 +33,8 @@ defmodule BezgelorWorld.Zone.Scripts do
             seen: %{},
             override: nil,
             depth: 0,
-            timer_seq: 0
+            timer_seq: 0,
+            held: %{}
 
   @type t :: %__MODULE__{}
 
@@ -320,6 +321,11 @@ defmodule BezgelorWorld.Zone.Scripts do
       nil ->
         s
 
+      # Held (`hold_timers/3`): a timer of `min_ms` or more is not started (it replaces, and so
+      # cancels, a running one of the same name); the test fires its hook by hand.
+      _instance when is_map_key(s.held, key) and ms >= :erlang.map_get(key, s.held) ->
+        cancel_timer(s, key, name)
+
       instance ->
         cancel_timer_ref(Map.get(instance.timers, name))
         token = s.timer_seq + 1
@@ -331,6 +337,32 @@ defmodule BezgelorWorld.Zone.Scripts do
         %{s | timer_seq: token, instances: Map.put(s.instances, key, instance)}
     end
   end
+
+  @doc """
+  Hold instance `key`'s timers of `min_ms` or more (all of them by default): the
+  running ones with that much time left are cancelled and no such timer starts
+  until `release_timers/2`. For tests and GM aids that drive a script's hooks by
+  hand (`{:trigger, ...}`) and must not race its rotation timers; shorter timers
+  (a script's sequencing steps, such as a spawn's flags 300 ms later) keep running.
+  """
+  def hold_timers(%__MODULE__{} = s, key, min_ms \\ 0) do
+    s =
+      update(s, key, fn i ->
+        {cancel, keep} =
+          Enum.split_with(i.timers, fn {_name, {ref, _token}} ->
+            left = Process.read_timer(ref)
+            is_integer(left) and left >= min_ms
+          end)
+
+        Enum.each(cancel, fn {_name, t} -> cancel_timer_ref(t) end)
+        %{i | timers: Map.new(keep)}
+      end)
+
+    %{s | held: Map.put(s.held, key, min_ms)}
+  end
+
+  @doc "Let instance `key` start timers again (`hold_timers/3`)."
+  def release_timers(%__MODULE__{} = s, key), do: %{s | held: Map.delete(s.held, key)}
 
   @doc "Cancel one timer."
   def cancel_timer(%__MODULE__{} = s, key, name) do
