@@ -407,3 +407,193 @@ tooltip quotes, which are the material for the next pass.
   side-effect-free and take data rows directly. The value formula's
   differential found five errors in an afternoon. The remaining `actual`
   values (heals, shields) come from the same function.
+
+# Public event objectives (2026-10-12, third subsystem pass)
+
+The recommendation from the first two passes: PublicEventObjective is a smaller
+system with about 30 type names in the client's Lua. The registry now covers
+its 3,703 rows (33 types in use, the flag bits, the category, the timers and
+each type's data columns), compares them with the event engine, lists the
+per-id references of the content scripts and reads the client's own display
+functions.
+
+## What was built
+
+* **Registry**: `apps/bezgelor_data/priv/semantics/public_event_objectives.json`.
+  * 33 type entries (the 32 names of the client's enum plus the unnamed type 28
+    the data uses), each with its evidence, consumers and tests.
+  * 126 per-type column entries (`objectId`, `count`, `failureTimeMs`,
+    `worldLocation2Id`, the type specific flags), each starting with the data's
+    statistics and what the ids resolve to.
+  * 20 field entries, the 21 flag bits of `publicEventObjectiveFlags`, the type
+    specific bits and the four categories.
+  * Counts: the 33 types are 11 established, 16 probable, 6 hypothesis and 0
+    unknown; fields and bits are 15 established, 9 probable, 11 hypothesis and
+    21 unknown (flag bits and columns nobody reads).
+* **Generalisation**: `generalisation_test.exs` builds, for every row, the
+  event from its real template and definition (reduced to that objective),
+  applies the stimulus its type calls for and checks that the objective moves.
+  It writes the per-type coverage and a split by kind of event to
+  `coverage.json`.
+* **Special cases**: `tools/semantics/report.py` gained a lint for content
+  scripts (`lint.objective_files`): a literal that is the id of an objective of
+  an event the script declares is a per-id reference. It finds 111; all are
+  registered under the objective's type with #242 (dungeons and expeditions) or
+  #243 (battlegrounds and arenas). A script added later without registering its
+  ids fails the data-app test: after the rebase it found Genetic Archives,
+  Dreadphage Ohmna and Protogames Academy.
+* **Prerequisites 117 and 118** are evaluated (below).
+* **Client differential**: `objective_oracle.py` runs the client's display
+  methods for an objective under Unicorn; `objective_differential.py` records
+  2,400 statuses of 600 real rows and a 2,340-case grid of all 35 types;
+  `objective_differential_test.exs` replays them against
+  `BezgelorWorld.ClientObjectiveDisplay` and asks what the tracker shows for
+  what the engine sends.
+
+## Findings
+
+### Client sources
+
+| Function (WildStar64.exe 1.7.8.16042) | What it gave |
+|---|---|
+| Lua constant registration FUN_14068c2c0 | The 32 type names with their values (the Lua order is not the value order: ScriptWithoutMax is 25 and State 24), the categories and PublicEventStatus (Inactive 0, Active 1, Succeeded 2, Failed 3). Type 28 has no name. |
+| `PublicEventObjective` binding functions 0x14068e020-0x140690e80 | GetCount, GetRequiredCount, ShowPercent, ShowHealthBar, ShouldShowRequiredCount, IsHidden, GetTotalTime, GetMedalPoints, ShouldShowOnMinimap and its edge |
+| Objective class vtable 0x140b6e670 | The row layout (+8 flags, +0xC type flags, +0x28 type, +0x2C count, +0x34 failure time, +0x40 live event counter), the status layout (+0x10 status, +0x18 count, +0x1C dynamic max, +0x24 ratio) and the display rules (below) |
+| Prerequisite functions FUN_1404a0540, 0590, 0650, 0760, 0bf0 | Types 117, 118, 119, 120 and 200 |
+| PublicEventTracker.lua, RewardIcons.lua | How each type's progress is printed |
+
+Rules the oracle verified over the full grid:
+
+* **Checklist types (4 and 18)**: GetCount is the number of set bits of the
+  status count. No other type reads a bitmask.
+* **Percent bar**: flag 0x4000 always; flag 0x80 for 18 of the types (not
+  4, 6, 9, 12, 18-21, 24-26, 30 or 31, and not a unit type that draws a health
+  bar); types 11, 23, 27 and 32 always. A percent bar or health bar reads 100
+  as its required count.
+* **Hidden**: flag 0x200, or flag 0x800 while the objective is busy. **Minimap**:
+  0x400, edge 0x10000. **Health bar**: type flag 0x2 on types 1, 8, 12, 15, 16
+  and 20.
+* **Required count**: 0 for types 24, 25 and 30; scaled by 0.001 (as is the
+  count) for 27 and 32; the failure time in seconds for TimedWin; otherwise the
+  live event's counter when the row has one, else the status' dynamic max
+  (except types 9, 25 and 31, and always for a health bar), else the team's size
+  times `count` for a Turnstile with flag 0x80, else `count`. The client reads
+  `count` as a signed 32-bit number: eight rows hold 4294967295 (-1).
+* **TimedWin**: the count the tracker prints is the elapsed time in seconds,
+  computed by the client; the server's count does not matter.
+
+### Difference from the client, fixed (`public_event.ex`, tests in `public_event_test.exs`)
+
+* **Checklist objectives** (types 4 and 18; 113 rows) were sent as a plain
+  count. The client counts its set bits, so the tracker of a six-forge
+  objective read 1, 1, 2, 1, 2, 2 for one to six forges. The status now carries
+  a bitmask with that many low bits set. The differential test feeds the
+  engine's output through the client's rules for seven generic types.
+* **Prerequisites 117 and 118** were unhandled (2,880 conditions, 6% of all).
+  The client's functions are decoded: 117 asks whether the client knows the
+  event (Equal) or not (NotEqual), without reading the value; 118 compares the
+  objective's status with `value` (0 for an objective of an unknown event).
+  `Zone.PublicEvents.unit_view/2` supplies the player's events and objective
+  statuses, and `Instance.quest_ctx/3` passes them to quest checks. Spell and
+  aura units carry no events, so they read as in no event (117 Equal fails, 118
+  reads 0). 119, 120 and 200 are decoded in the registry (they ask the event or
+  objective object, whose answers are unknown) and stay unhandled.
+
+### Coverage
+
+* **All rows**: 1,208 of 3,703 (33%) are handled generically, 105 are scripted
+  (a content script names them), 93 name an event the PublicEvent table lacks
+  and 2,297 are not handled.
+* **By kind of event**:
+
+  | events | objectives | generic | scripted | not handled |
+  |---|---:|---:|---:|---:|
+  | open world (10 events) | 40 | 36 | 0 | 4 |
+  | expeditions (2) | 51 | 31 | 1 | 19 |
+  | dungeons (7) | 223 | 103 | 86 | 34 |
+  | battlegrounds and arenas (7) | 26 | 3 | 18 | 5 |
+  | no definition (547) | 3,270 | 1,035 | 0 | 2,235 |
+  | no event row (16 ids) | 93 | 0 | 0 | 0 |
+
+  "No definition" events cannot start on this server: of 642 events only 26
+  have a definition. Their rows are counted by what the type rule would do.
+* **By type**: the kill, activate, talk and depot types are 85 to 99% generic;
+  TimedWin 95%; ParticipantsInTriggerVolume 67% (the rest have no
+  WorldLocation2: the area must come from `objectId`, probably a TargetGroup of
+  trigger-volume creatures); the unit types (1, 8, 15, 20) 2 to 6% because a
+  definition has to say which creatures are the units; Script (type 5, 1,068
+  rows) 0.3% generic, 7% scripted. 19 types have no rule at all (#245).
+* **33 scripted rows also have a generic route.** The scripts "ensure" an
+  objective (activate it if it is inactive, then advance it) so that a group
+  taking the route in another order still gets credit. A definition option for
+  that would move them (#242).
+
+### Found, filed, not fixed
+
+* **#242 / #243 (enhancement)**: the 111 per-id references in the dungeon,
+  expedition, battleground and arena scripts. #243 also records that the client
+  scales victory pool and capture-defend counts by 0.001 while Halls of the
+  Bloodsworn sends 0 to 1000.
+* **#244 (enhancement)**: nothing counts a pickup for CollectItem (2),
+  VirtualCollect (22) and the unnamed type 28 (virtual item deposit:
+  `objectId` is a PublicEventVirtualItemDepot row, confirmed by the depot
+  creature names in the objective texts). The engine's CollectItem rule also
+  reads `objectId` as an item, but none of its three ids is one.
+* **#245 (enhancement)**: types with no engine rule; 93 objective rows belong to
+  events that PublicEvent.tbl does not have.
+* Not filed: Exterminate objectives with `count` 0 print "n of m" instead of
+  the client's "Remaining N" (designed, in the registry's known differences).
+  TimedWin rows without a failure time (three) keep their duration in `count`
+  (hypothesis).
+
+## Design decisions
+
+* **Handled means the engine moves the objective on the row's own data**, not
+  that an event runs: most events have no definition. Both numbers are shown.
+* **Each objective is tried alone** in a copy of its event's template, so a
+  sibling's timer cannot end the event first.
+* **Scripted comes from the registry**, not from a second scan: the lint keeps
+  the special-case list complete and the test reads the ids from it.
+* **`ClientObjectiveDisplay` lives in test support**: it is a checked statement
+  of the client's rules, not server code.
+
+## Open questions
+
+* What objective vtable +0x90 (prerequisite 119), the event's +0x170 (120; the
+  phase?) and the objective's +0xA0 (200; a checklist bitmask?) return.
+* Whether the client shows Halls of the Bloodsworn's point bars: types 27 and 32
+  scale count and requirement by 0.001 (#243).
+* What `liveEventIdCounter` (six rows) points at: the client uses the live
+  event's counter as the requirement.
+* What the flag bits other than 0x1, 0x80, 0x200, 0x400, 0x800, 0x4000 and
+  0x10000 do (0x4, 0x8, 0x10, 0x20 and 0x2000000 are the large unknown ones).
+
+## Client test checklist (Exile Warrior "Tester")
+
+1. **Checklist objective count.** Queue Ruins of Kel Voreth in the group finder
+   (the optional "Destroy the forges of Kel Voreth", six forges) or any run
+   with a "place explosives" objective. Destroy them one by one and report the
+   tracker's number after each: it should read 1/6, 2/6, 3/6 ... . Before this
+   change it read 1, 1, 2, 1, 2, 2.
+2. **Quest availability gated on an event.** 61 quests carry prerequisites of
+   type 117 or 118. Report any quest that is offered (or refused) during a
+   public event; no GM command sets an event's state, so this is a watch-for
+   item. `Zone.PublicEvents.unit_view/2` is covered by tests only.
+3. **Halls of the Bloodsworn point bars** (#155, #243): watch the two bars while
+   a pool fills; report whether they fill from empty to full or stay near empty.
+
+## Client differential: what is and is not covered
+
+Done: the display methods above, over every type. Not done: the status the
+client holds after each server message (the apply function, vtable +0x1b0, is
+read only for its field layout), and the prerequisite functions 119, 120 and 200
+(they need the event and objective objects' other methods). Both are the same
+technique: build the fake object, run the real methods.
+
+## Recommendation: what to register next
+
+* **Spell4 and the casting columns** (the second pass's recommendation), now
+  with the technique of running a client object's real methods under the
+  emulator.
+* **Quest objective types 39 to 48**: quest objectives have an equivalent client
+  class with the same kind of display methods.

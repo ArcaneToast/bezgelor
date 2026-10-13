@@ -4799,16 +4799,18 @@
   },
   "117": {
    "name": "PublicEvent117",
-   "meaning": "Probably what the client's failure text says: 'Public event requirement not met'.",
-   "status": "hypothesis",
+   "meaning": "The public event `objectId` is one the client knows (the player is in it): Equal holds then, NotEqual when it is not. The value is not read (it is 0 in 408 of 458 conditions, but 1, 2, 3, 100, 181 and 317 elsewhere); any other comparison is false.",
+   "status": "probable",
    "hypotheses": [
     {
-     "statement": "The condition tests what the failure text names ('Public event requirement not met'); which field (objectId or value) it compares, and how, is not known",
-     "confidence": "low",
+     "statement": "The client \"knows\" exactly the events it was sent (ServerPublicEventStart), so the server evaluates it as \"the player is a member of the event\" (designed)",
+     "confidence": "medium",
      "evidence": [
-      "PrerequisiteType.tbl 117"
+      "the lookup is in the client's PublicEventManager map, filled by the event messages"
      ],
-     "counter_evidence": []
+     "counter_evidence": [
+      "the lookup does not check that the event is active (118 and 120 do)"
+     ]
     }
    ],
    "evidence": [
@@ -4831,25 +4833,43 @@
      "kind": "data-correlation",
      "source": "Prerequisite.tbl",
      "note": "458 conditions; comparisons {1: 296, 2: 162}"
+    },
+    {
+     "kind": "client-decompile",
+     "source": "WildStar64.exe 1.7.8.16042 FUN_1404a0540 (type 117)",
+     "note": "looks the event up by `objectId` in the PublicEventManager (DAT_140c65980, lookup FUN_140498a40) and returns the pointer for Equal, its negation for NotEqual, 0 otherwise; `value` is not read",
+     "address": "0x1404a0540"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "Prerequisite.tbl",
+     "note": "457 of 458 objectIds are PublicEvent ids"
     }
    ],
-   "consumers": [],
-   "tests": [],
+   "consumers": [
+    "BezgelorWorld.Spell.Prerequisite",
+    "BezgelorWorld.Zone.PublicEvents.unit_view/2"
+   ],
+   "tests": [
+    "apps/bezgelor_world/test/spell/prerequisite_test.exs"
+   ],
    "special_cases": [],
-   "next_experiment": "Decompile the client's per-type function named in the evidence to read what it compares."
+   "next_experiment": "Run the client function under the prerequisite oracle with a faked event map to confirm the comparison semantics; decide what the value (a team or a tier?) was for."
   },
   "118": {
    "name": "PublicEventObjective188",
-   "meaning": "Probably what the client's failure text says: 'Public event objective requirement not met'.",
-   "status": "hypothesis",
+   "meaning": "The status of the public event objective `objectId` equals `value` (Equal) or differs from it (NotEqual): 0 Inactive, 1 Active, 2 Succeeded, 3 Failed. An objective of an event the client does not know or that is not active reads as 0; any other comparison is false.",
+   "status": "probable",
    "hypotheses": [
     {
-     "statement": "The condition tests what the failure text names ('Public event objective requirement not met'); which field (objectId or value) it compares, and how, is not known",
-     "confidence": "low",
+     "statement": "The objective's event is the player's (the client only holds the events it was sent) (designed)",
+     "confidence": "medium",
      "evidence": [
-      "PrerequisiteType.tbl 118"
+      "the data: 2,392 of 2,422 objectIds are PublicEventObjective ids and `value` is 1 in 1,689 rows, 2 in 658, 0 in 43 and 3 in 32"
      ],
-     "counter_evidence": []
+     "counter_evidence": [
+      "30 conditions name something else in objectId (20 are PublicEventDepot ids); the client function does not tell what it would read"
+     ]
     }
    ],
    "evidence": [
@@ -4872,25 +4892,50 @@
      "kind": "data-correlation",
      "source": "Prerequisite.tbl",
      "note": "2422 conditions; comparisons {1: 2139, 2: 283}"
+    },
+    {
+     "kind": "client-decompile",
+     "source": "WildStar64.exe 1.7.8.16042 FUN_1404a0590 (type 118)",
+     "note": "finds the event of objective `objectId` (manager vtable +0x40), checks it is active (vtable +0x68), looks the objective up (vtable +0x30) and reads its status (vtable +0x38), else 0; Equal compares with `value`, NotEqual negates, other comparisons give 0",
+     "address": "0x1404a0590"
+    },
+    {
+     "kind": "client-decompile",
+     "source": "WildStar64.exe 1.7.8.16042 Lua constant registration (FUN_14068c2c0)",
+     "note": "PublicEventStatus_Inactive = 0, Active = 1, Succeeded = 2, Failed = 3",
+     "address": "0x14068c2c0"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "Prerequisite.tbl",
+     "note": "2,392 of 2,422 objectIds are PublicEventObjective ids; value: 1 (1,689), 2 (658), 0 (43), 3 (32)"
     }
    ],
-   "consumers": [],
-   "tests": [],
+   "consumers": [
+    "BezgelorWorld.Spell.Prerequisite",
+    "BezgelorWorld.Zone.PublicEvents.unit_view/2"
+   ],
+   "tests": [
+    "apps/bezgelor_world/test/spell/prerequisite_test.exs"
+   ],
    "special_cases": [],
-   "next_experiment": "Decompile the client's per-type function named in the evidence to read what it compares."
+   "next_experiment": "Run FUN_1404a0590 under the oracle with faked event and objective objects; list the 30 conditions whose objectId is not an objective."
   },
   "119": {
    "name": "PublicEventObjectiveObject",
-   "meaning": "Probably what the client's failure text says: 'Public event objective object requirement not met'.",
+   "meaning": "Decoded, not evaluated: the unit under test (a creature, or for a player the other unit of the check) is (Equal) or is not (NotEqual) one of the units that public event objective `objectId` tracks.",
    "status": "hypothesis",
    "hypotheses": [
     {
-     "statement": "The condition tests what the failure text names ('Public event objective object requirement not met'); which field (objectId or value) it compares, and how, is not known",
-     "confidence": "low",
+     "statement": "The client asks the objective whether the unit is one of its tracked units (the unit's event-unit index at +0x35F8 is passed to objective vtable +0x90); `value` is not read",
+     "confidence": "medium",
      "evidence": [
-      "PrerequisiteType.tbl 119"
+      "FUN_1404a0650 reads unit +0x80 (the entity type: 0x14 is the player type, 0x17 another unit type; both make it use the second unit), unit +0x35F8, objective vtable +0x90",
+      "122 conditions: 102 NotEqual, 20 Equal; 115 of 122 objectIds are PublicEventObjective ids"
      ],
-     "counter_evidence": []
+     "counter_evidence": [
+      "what vtable +0x90 returns is not known; 31 objectIds are also PublicEvent ids"
+     ]
     }
    ],
    "evidence": [
@@ -4913,25 +4958,34 @@
      "kind": "data-correlation",
      "source": "Prerequisite.tbl",
      "note": "122 conditions; comparisons {1: 20, 2: 102}"
+    },
+    {
+     "kind": "client-decompile",
+     "source": "WildStar64.exe 1.7.8.16042 FUN_1404a0650 (type 119)",
+     "note": "unit +0x80 entity type test, unit +0x35F8, objective vtable +0x90; Equal returns the result, NotEqual its negation, and 0 / 1 when the unit is a player with no usable second unit",
+     "address": "0x1404a0650"
     }
    ],
    "consumers": [],
    "tests": [],
    "special_cases": [],
-   "next_experiment": "Decompile the client's per-type function named in the evidence to read what it compares."
+   "next_experiment": "Identify the objective object's vtable +0x90 (is this unit tracked?); then the server needs the unit-to-objective registry (Zone.PublicEvents units) on the evaluated unit."
   },
   "120": {
    "name": "PublicEvent120",
-   "meaning": "Probably what the client's failure text says: 'Public event requirement not met'.",
+   "meaning": "Decoded, not evaluated: the public event `objectId` is active and, when `value` is not 0, a field of the event object (vtable +0x170) equals `value`; NotEqual negates.",
    "status": "hypothesis",
    "hypotheses": [
     {
-     "statement": "The condition tests what the failure text names ('Public event requirement not met'); which field (objectId or value) it compares, and how, is not known",
+     "statement": "The event field is the event's phase (NexusForever SetPhase); `value` is 1-9 in the data",
      "confidence": "low",
      "evidence": [
-      "PrerequisiteType.tbl 120"
+      "42 conditions, all Equal; values 1 (19), 3 (8), 2 (7), 8 (5), 4, 5, 9",
+      "41 of 42 objectIds are PublicEvent ids"
      ],
-     "counter_evidence": []
+     "counter_evidence": [
+      "nothing ties vtable +0x170 to the phase; it could be the team or the reward tier"
+     ]
     }
    ],
    "evidence": [
@@ -4954,12 +5008,18 @@
      "kind": "data-correlation",
      "source": "Prerequisite.tbl",
      "note": "42 conditions; comparisons {1: 42}"
+    },
+    {
+     "kind": "client-decompile",
+     "source": "WildStar64.exe 1.7.8.16042 FUN_1404a0760 (type 120)",
+     "note": "finds the event (FUN_140498a40), requires vtable +0x68 non-zero, then value == 0 or event vtable +0x170 == value; Equal returns it, NotEqual negates",
+     "address": "0x1404a0760"
     }
    ],
    "consumers": [],
    "tests": [],
    "special_cases": [],
-   "next_experiment": "Decompile the client's per-type function named in the evidence to read what it compares."
+   "next_experiment": "Identify the event object's vtable +0x170; the active-only half (value 0) is already understood."
   },
   "121": {
    "name": "PublicEvent121",
@@ -7874,16 +7934,18 @@
   },
   "200": {
    "name": "PublicEventObjective200",
-   "meaning": "Probably what the client's failure text says: 'Public event objective requirement not met'.",
+   "meaning": "Decoded, not evaluated: a field (vtable +0xA0) of public event objective `objectId` ANDed with `value` is non-zero (Equal) or zero (NotEqual).",
    "status": "hypothesis",
    "hypotheses": [
     {
-     "statement": "The condition tests what the failure text names ('Public event objective requirement not met'); which field (objectId or value) it compares, and how, is not known",
+     "statement": "The field is the checklist bitmask of a Checklist objective (types 4 and 18) and `value` selects entries",
      "confidence": "low",
      "evidence": [
-      "PrerequisiteType.tbl 200"
+      "11 conditions, all Equal; objectIds are 11 PublicEventObjective ids (3019-3025 ...); value 0 in 9 of them"
      ],
-     "counter_evidence": []
+     "counter_evidence": [
+      "with value 0 the AND is always 0, so those conditions could never hold; `value` may be a bit index, not a mask"
+     ]
     }
    ],
    "evidence": [
@@ -7906,12 +7968,18 @@
      "kind": "data-correlation",
      "source": "Prerequisite.tbl",
      "note": "11 conditions; comparisons {1: 11}"
+    },
+    {
+     "kind": "client-decompile",
+     "source": "WildStar64.exe 1.7.8.16042 FUN_1404a0bf0 (type 200)",
+     "note": "finds the event of objective `objectId`, requires it active, reads objective vtable +0xA0 and ANDs it with `value`; Equal returns the result, NotEqual tests it is zero",
+     "address": "0x1404a0bf0"
     }
    ],
    "consumers": [],
    "tests": [],
    "special_cases": [],
-   "next_experiment": "Decompile the client's per-type function named in the evidence to read what it compares."
+   "next_experiment": "Identify the objective object's vtable +0xA0; check what types objectIds 3019-3025 are."
   },
   "201": {
    "name": "AchievementObject",

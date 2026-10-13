@@ -2,7 +2,7 @@ defmodule BezgelorData.SemanticsTest do
   @moduledoc """
   The semantic registry (docs/design/semantic-registry.md,
   `priv/semantics/*.json`): every entry is well formed, every special case in
-  the quest-objective, prerequisite and spell-effect code is registered with an issue, and
+  the quest-objective, prerequisite, spell-effect and public-event code (and the content scripts' references to event objectives) is registered with an issue, and
   `docs/community/semantic-registry.md` is current. The checks live in
   `tools/semantics/report.py --check` (one implementation for the report and
   the test); this runs it.
@@ -22,7 +22,8 @@ defmodule BezgelorData.SemanticsTest do
           {"quest_objectives.json", "quest_objectives.json", "questobjective", ["type"]},
           {"prerequisites.json", "prerequisites.json", "prerequisite",
            ["prerequisiteTypeId0", "prerequisiteTypeId1", "prerequisiteTypeId2"]},
-          {"spell_effects.json", "Spell4Effects.json", "spell4effects", ["effectType"]}
+          {"spell_effects.json", "Spell4Effects.json", "spell4effects", ["effectType"]},
+          {"public_event_objectives.json", "public_event_objectives.json", "publiceventobjective", ["publicEventObjectiveTypeEnum"]}
         ] do
       registry = @semantics |> Path.join(file) |> File.read!() |> Jason.decode!()
       rows = Path.expand("../priv/data/#{data}", __DIR__) |> File.read!() |> Jason.decode!() |> Map.fetch!(key)
@@ -67,6 +68,32 @@ defmodule BezgelorData.SemanticsTest do
                  "map keyed by ids",
                  "membership in literal ids"
                ])
+    end
+  end
+
+  @tag :tmp_dir
+  test "the content-script lint finds event objective ids and ignores timers", %{tmp_dir: dir} do
+    if python() do
+      sample = Path.join(dir, "script.ex")
+
+      File.write!(sample, """
+      defmodule Script do
+        use BezgelorWorld.Script, public_event: 148
+        @event 148
+        @obj_thunderfoot 322
+        @tick_ms 500
+        # @obj_comment 323 in a comment is fine
+        def f, do: [{:public_event, :advance, @event, 329, 1}, {:timer, :tick, 500}]
+        def on_objective_status(459, _n, _ctx), do: :ok
+        def other(map: 426), do: 1
+      end
+      """)
+
+      {out, 0} = run(["--lint-objectives", sample])
+      ids = out |> Jason.decode!() |> Enum.flat_map(& &1["ids"]) |> Enum.sort()
+
+      # 322 and 329 are objectives of event 148; 459 belongs to event 161, which this script does not declare.
+      assert ids == ["322", "329"]
     end
   end
 

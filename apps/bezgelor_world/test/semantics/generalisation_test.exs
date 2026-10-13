@@ -15,7 +15,16 @@ defmodule BezgelorWorld.Semantics.GeneralisationTest do
       undriven-hidden rule;
     * a prerequisite condition is handled when
       `BezgelorWorld.Spell.Prerequisite.trace/2` evaluates it to true or false
-      for a unit that carries every key the evaluator reads (not `:unhandled`).
+      for a unit that carries every key the evaluator reads (not `:unhandled`);
+    * a spell effect is handled when `BezgelorWorld.Spell.Caster.run_effect/6`
+      does something with it (see `spell_effect_route/3`);
+    * a public event objective is handled generically when the pure event engine
+      (`BezgelorWorld.PublicEvent`, on the real template and definition of its
+      event) progresses it from a game event or the clock using only the row's
+      own data: a creature of its TargetGroup killed, activated or talked to, a
+      depot used, members in its area, its timer running out, an event unit its
+      definition spawns killed. An objective that only a content script names (a
+      registered special case) is *scripted*; the rest is not handled.
 
   The counts are the registry's coverage (`apps/bezgelor_data/priv/semantics/coverage.json`).
   The test fails when the computed numbers differ from the committed file
@@ -25,7 +34,10 @@ defmodule BezgelorWorld.Semantics.GeneralisationTest do
   """
   use ExUnit.Case, async: false
 
+  alias BezgelorData.PublicEvents, as: EventData
   alias BezgelorData.Store
+  alias BezgelorWorld.PublicEvent
+  alias BezgelorWorld.PublicEvent.Definitions
   alias BezgelorWorld.Quest.{Info, ObjectiveRules, QuestLog, Relations}
   alias BezgelorWorld.Spell.{Caster, EffectCoverage, Prerequisite}
 
@@ -216,6 +228,8 @@ defmodule BezgelorWorld.Semantics.GeneralisationTest do
       in_combat?: false,
       stealthed?: false,
       creature_difficulty: nil,
+      public_events: MapSet.new(),
+      public_event_objectives: %{},
       item: %{family_id: 0, category_id: 0, power_level: 0}
     }
   end
@@ -340,6 +354,246 @@ defmodule BezgelorWorld.Semantics.GeneralisationTest do
     end)
   end
 
+  # -- public event objectives -----------------------------------------------------
+
+  @event_now 10_000
+  @unit_guid 0x1000_0001
+  @player %{guid: 0x2000_0001, character_id: 1, name: "Tester", class: 1, path: 0, level: 3}
+
+  @kill_group_types [:kill_target_group, :kill_cluster_target_group]
+  @unit_types [
+    :kill_event_unit,
+    :kill_event_objective_unit,
+    :kill_cluster_event_unit,
+    :kill_cluster_event_objective_unit,
+    :exterminate,
+    :defend_objective_unit
+  ]
+  @event_level_unit_types [:kill_event_unit, :kill_cluster_event_unit, :exterminate]
+  @activate_types [:activate_target_group, :activate_target_group_checklist]
+  @talk_types [:talk_to, :talk_to_checklist]
+  @script_types [:script, :script_without_count, :script_without_max]
+
+  # The definition files in the order a group is decided (Definitions loads them all).
+  @definition_files [
+    {"open_world", "public_event_definitions.json"},
+    {"expedition", "public_event_expeditions.json"},
+    {"dungeon", "public_event_dungeons.json"},
+    {"battleground_arena", "public_event_pvp.json"}
+  ]
+
+  defp event_groups do
+    for {group, file} <- @definition_files,
+        {:ok, body} <- [File.read(Path.join(:code.priv_dir(:bezgelor_data), "data/" <> file))],
+        %{"events" => events} <- [Jason.decode!(body)],
+        %{"id" => id} <- events,
+        reduce: %{} do
+      acc -> Map.put_new(acc, id, group)
+    end
+  end
+
+  # Objective ids a content script names: the special cases of the registry (the lint
+  # in tools/semantics/report.py keeps the list complete).
+  defp scripted_ids do
+    for {_type, entry} <- registry("public_event_objectives.json")["values"],
+        special <- entry["special_cases"],
+        id <- special["ids"] || [],
+        into: MapSet.new(),
+        do: id
+  end
+
+  defp creature_ids do
+    for creature <- Store.list(:creatures_full),
+        id = Map.get(creature, :ID) || Map.get(creature, :id),
+        into: MapSet.new(),
+        do: id
+  end
+
+  defp credit_ids(event, objective_id, kind),
+    do: event.definition |> Map.get(:credit, %{}) |> Map.get(objective_id, %{}) |> Map.get(kind, [])
+
+  # Did the objective react (its count moved, or it left :active)?
+  defp reacted?({event, _out}, id) do
+    case event.objectives[id] do
+      %{count: count, status: status} -> count > 0 or status != :active
+      _ -> false
+    end
+  end
+
+  defp killed?(event, creature, id) do
+    event
+    |> PublicEvent.unit_killed(@unit_guid, creature, Relations.target_groups(creature), @player.guid, @event_now)
+    |> reacted?(id)
+  end
+
+  defp credited?(event, what, id),
+    do: event |> PublicEvent.credit(@player.guid, what, @event_now) |> reacted?(id)
+
+  # Creatures of the objective's TargetGroup, then the creatures its definition lists for `kind`.
+  defp candidates(event, d, kind, ctx),
+    do: Enum.uniq(Map.get(ctx.members, d.object_id, []) ++ credit_ids(event, d.id, kind))
+
+  # The units the definition makes event units of, for this objective (or for the event).
+  defp unit_sources(event, d) do
+    definition = event.definition
+    objective = d.id
+
+    own = for %{objective: ^objective, creature_ids: ids} <- Map.get(definition, :units, []), id <- ids, do: {objective, id}
+
+    spawned =
+      for spec <- Map.get(Map.get(definition, :objective_spawns, %{}), objective, []), spec.creature_id, do: {objective, spec.creature_id}
+
+    event_level =
+      if d.type in @event_level_unit_types do
+        for(%{objective: nil, creature_ids: ids} <- Map.get(definition, :units, []), id <- ids, do: {nil, id}) ++
+          for spec <- Map.get(definition, :spawns, []), spec.creature_id, do: {nil, spec.creature_id}
+      else
+        []
+      end
+
+    own ++ spawned ++ event_level
+  end
+
+  defp stimulus(type, d, event, ctx) when type in @kill_group_types do
+    if Enum.any?(candidates(event, d, :kill, ctx), &killed?(event, &1, d.id)), do: :kill_group
+  end
+
+  defp stimulus(type, d, event, _ctx) when type in @unit_types do
+    reacts? = fn {objective, creature} ->
+      {event, _} = PublicEvent.add_unit(event, @unit_guid, objective, %{creature_id: creature})
+      killed?(event, creature, d.id)
+    end
+
+    if Enum.any?(unit_sources(event, d), reacts?), do: :event_unit
+  end
+
+  defp stimulus(type, d, event, ctx) when type in @activate_types do
+    reacts? = &credited?(event, {:activate, &1, Relations.target_groups(&1)}, d.id)
+    if Enum.any?(candidates(event, d, :activate, ctx), reacts?), do: :activate
+  end
+
+  defp stimulus(type, d, event, ctx) when type in @talk_types do
+    named = Enum.filter([d.object_id], &MapSet.member?(ctx.creatures, &1))
+    reacts? = &credited?(event, {:interact, &1, Relations.target_groups(&1)}, d.id)
+    if Enum.any?(Enum.uniq(named ++ candidates(event, d, :interact, ctx)), reacts?), do: :interact
+  end
+
+  defp stimulus(:interact_depot, d, event, ctx) do
+    depot_creature = Map.get(ctx.depots, d.object_id)
+
+    if depot_creature && MapSet.member?(ctx.creatures, depot_creature) and credited?(event, {:depot, d.object_id}, d.id),
+      do: :depot
+  end
+
+  # Members in the objective's WorldLocation2 area (Zone.PublicEvents.presence/2 needs the row).
+  defp stimulus(:participants_in_trigger_volume, d, event, _ctx) do
+    if exists?(:world_locations, d.location) do
+      {event, _} = PublicEvent.join(event, @player, 0)
+      if event |> PublicEvent.tick(1_000, %{d.id => max(d.count, 1)}) |> reacted?(d.id), do: :presence
+    end
+  end
+
+  defp stimulus(:timed_win, %{failure_ms: ms} = d, event, _ctx) when ms > 0 do
+    {event, _} = PublicEvent.tick(event, ms + 1, %{})
+    if event.objectives[d.id].status == :succeeded, do: :timer
+  end
+
+  # A script objective a definition completes by standing in its area (`enter`).
+  defp stimulus(type, d, event, _ctx) when type in @script_types do
+    if d.id in Map.get(event.definition, :enter, []) and exists?(:world_locations, d.location) do
+      {event, _} = PublicEvent.join(event, @player, 0)
+      {event, _} = PublicEvent.tick(event, 1_000, %{d.id => 1})
+      if event.objectives[d.id].status == :succeeded, do: :enter
+    end
+  end
+
+  defp stimulus(_type, _d, _event, _ctx), do: nil
+
+  # The route a generic rule moves the objective by, nil when none does, and :no_event when the
+  # row's event is not in the client table (the row cannot run). The objective is tried on its
+  # own (one objective in the template), so a sibling's timer or failure cannot end the event first.
+  defp event_objective_route(row, ctx) do
+    case EventData.template(row.publicEventId) do
+      nil ->
+        :no_event
+
+      template ->
+        definition = Map.get(ctx.defs, template.id, %{id: template.id})
+        d = Enum.find(template.objectives, &(&1.id == row.id))
+        {event, _} = PublicEvent.new(%{template | objectives: [d]}, definition, 0)
+        {event, _} = PublicEvent.activate(event, row.id, 0)
+        stimulus(d.type, d, event, ctx)
+    end
+  end
+
+  defp summarise_events(results, scripted) do
+    handled = for {id, route} <- results, is_atom(route), route not in [nil, :no_event], do: {id, route}
+    errors = for {id, {:error, msg}} <- results, do: %{"id" => id, "error" => msg}
+    scripted_only = for {id, nil} <- results, MapSet.member?(scripted, id), do: id
+    unhandled = for({id, nil} <- results, not MapSet.member?(scripted, id), do: id) |> Enum.sort()
+
+    %{
+      "rows" => length(results),
+      "handled" => length(handled),
+      "routes" => handled |> Enum.map(&Atom.to_string(elem(&1, 1))) |> Enum.frequencies(),
+      "scripted" => length(scripted_only),
+      "also_scripted" => Enum.count(handled, fn {id, _} -> MapSet.member?(scripted, id) end),
+      "no_event" => Enum.count(results, &match?({_, :no_event}, &1)),
+      "unhandled_count" => length(unhandled),
+      "unhandled_sample" => Enum.take(unhandled, @sample),
+      "errors" => errors
+    }
+  end
+
+  defp public_event_coverage do
+    ctx = %{
+      members: group_members(),
+      creatures: creature_ids(),
+      defs: Definitions.all(),
+      depots: Map.new(Store.list(:public_event_depots), &{&1.id, &1.creature2Id})
+    }
+
+    scripted = scripted_ids()
+    groups = event_groups()
+
+    results =
+      for row <- Store.list(:public_event_objectives) do
+        route =
+          try do
+            event_objective_route(row, ctx)
+          rescue
+            e -> {:error, Exception.message(e)}
+          end
+
+        group = if EventData.template(row.publicEventId) == nil, do: "no_event_row", else: Map.get(groups, row.publicEventId, "no_definition")
+        {row.id, Map.get(row, :publicEventObjectiveTypeEnum, 0), group, row.publicEventId, route}
+      end
+
+    by_type =
+      results
+      |> Enum.group_by(&elem(&1, 1), fn {id, _type, _group, _event, route} -> {id, route} end)
+      |> Map.new(fn {type, rs} -> {Integer.to_string(type), summarise_events(rs, scripted)} end)
+
+    by_group =
+      results
+      |> Enum.group_by(&elem(&1, 2))
+      |> Map.new(fn {group, rs} ->
+        s = summarise_events(Enum.map(rs, fn {id, _type, _group, _event, route} -> {id, route} end), scripted)
+
+        {group,
+         %{
+           "events" => rs |> Enum.map(&elem(&1, 3)) |> Enum.uniq() |> length(),
+           "rows" => s["rows"],
+           "handled" => s["handled"],
+           "scripted" => s["scripted"],
+           "no_event" => s["no_event"],
+           "unhandled" => s["unhandled_count"]
+         }}
+      end)
+
+    {by_type, by_group}
+  end
+
   # -- the test -------------------------------------------------------------------------
 
   defp ordered(%{} = map),
@@ -349,19 +603,24 @@ defmodule BezgelorWorld.Semantics.GeneralisationTest do
   defp ordered(other), do: other
 
   test "every data row runs through our implementation; coverage.json is current" do
+    {event_objectives, event_groups} = public_event_coverage()
+
     computed = %{
       "_comment" =>
         "Generated by apps/bezgelor_world/test/semantics/generalisation_test.exs (SEMANTICS_WRITE=1); read by tools/semantics/report.py. Do not edit.",
       "quest_objectives" => objective_coverage(),
       "prerequisites" => prerequisite_coverage(),
-      "spell_effects" => spell_effect_coverage()
+      "spell_effects" => spell_effect_coverage(),
+      "public_event_objectives" => event_objectives,
+      "public_event_objective_groups" => event_groups
     }
 
     # No row of a type the registry calls established or probable may raise.
     for {subsystem, file} <- [
           {"quest_objectives", "quest_objectives.json"},
           {"prerequisites", "prerequisites.json"},
-          {"spell_effects", "spell_effects.json"}
+          {"spell_effects", "spell_effects.json"},
+          {"public_event_objectives", "public_event_objectives.json"}
         ],
         {type, entry} <- registry(file)["values"],
         entry["status"] in ["established", "probable"],

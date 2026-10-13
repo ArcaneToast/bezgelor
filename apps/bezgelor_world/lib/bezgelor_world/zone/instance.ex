@@ -3330,7 +3330,9 @@ defmodule BezgelorWorld.Zone.Instance do
       |> Enum.map(&creature_id_of/1)
       |> Enum.reject(&is_nil/1)
 
-    %{visible_creatures: visible, unit: player_unit(entity, info)}
+    # (Prerequisite types 117/118 read the public events the player is in.)
+    unit = Map.merge(player_unit(entity, info), BezgelorWorld.Zone.PublicEvents.unit_view(state, entity.guid))
+    %{visible_creatures: visible, unit: unit}
   end
 
   # The activation of a unit counts (ClientActivateUnitCast, or a

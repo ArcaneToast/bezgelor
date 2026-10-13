@@ -125,4 +125,65 @@ defmodule BezgelorWorld.Spell.PrerequisiteTest do
                )
     end
   end
+
+  # Types 117 and 118, decoded from the client's evaluator (FUN_1404a0540 and
+  # FUN_1404a0590): an event the client knows, and an objective's status.
+  describe "public event prerequisites" do
+    test "117 is an event the player is in: Equal (7049: event 87), NotEqual (6967: event 81)" do
+      assert Prerequisite.met?(7049, %{public_events: MapSet.new([87])})
+      refute Prerequisite.met?(7049, %{public_events: MapSet.new([88])})
+      refute Prerequisite.met?(6967, %{public_events: MapSet.new([81])})
+      assert Prerequisite.met?(6967, %{public_events: MapSet.new([87])})
+    end
+
+    test "117 reads no value (7750: event 95 with a value of 1)" do
+      assert Prerequisite.met?(7750, %{public_events: MapSet.new([95])})
+      refute Prerequisite.met?(7750, %{public_events: MapSet.new()})
+    end
+
+    test "a unit that is in no event: 117 Equal fails, NotEqual holds, 118 reads status 0" do
+      refute Prerequisite.met?(7049, %{})
+      assert Prerequisite.met?(6967, %{})
+      # 11834: objective 799 Equal 0 (Inactive); 11789: objective 399 NotEqual 0.
+      assert Prerequisite.met?(11834, %{})
+      refute Prerequisite.met?(11789, %{})
+      # 7051: objective 212 Equal 1 (Active).
+      refute Prerequisite.met?(7051, %{})
+    end
+
+    test "118 compares the objective's status: 0 Inactive, 1 Active, 2 Succeeded, 3 Failed" do
+      active = %{public_event_objectives: %{212 => 1}}
+      done = %{public_event_objectives: %{212 => 2}}
+
+      assert Prerequisite.met?(7051, active)
+      refute Prerequisite.met?(7051, done)
+
+      # 7765: objective 248 Equal 2; 8263: objective 339 NotEqual 2; 9648: objective 605 Equal 3.
+      assert Prerequisite.met?(7765, %{public_event_objectives: %{248 => 2}})
+      refute Prerequisite.met?(7765, %{public_event_objectives: %{248 => 1}})
+      refute Prerequisite.met?(8263, %{public_event_objectives: %{339 => 2}})
+      assert Prerequisite.met?(8263, %{public_event_objectives: %{339 => 1}})
+      assert Prerequisite.met?(9648, %{public_event_objectives: %{605 => 3}})
+    end
+
+    test "118 in an OR over objectives (7365: 78, 100 or 108 Active) and an AND (7111: not under 29067 and 60 Active)" do
+      refute Prerequisite.met?(7365, %{})
+      assert Prerequisite.met?(7365, %{public_event_objectives: %{100 => 1}})
+      refute Prerequisite.met?(7365, %{public_event_objectives: %{100 => 2, 78 => 3}})
+      assert Prerequisite.met?(7111, %{auras: [], public_event_objectives: %{60 => 1}})
+      refute Prerequisite.met?(7111, %{auras: [29067], public_event_objectives: %{60 => 1}})
+    end
+
+    test "both types are evaluated, not unhandled, for a unit with or without events" do
+      for id <- [7049, 6967, 7051, 8263], unit <- [%{}, %{public_events: MapSet.new([87]), public_event_objectives: %{212 => 1}}] do
+        assert {:ok, _, [{_condition, result}]} = Prerequisite.trace(id, unit)
+        assert is_boolean(result)
+      end
+
+      assert 117 in Prerequisite.handled_types()
+      assert 118 in Prerequisite.handled_types()
+      # 119, 120 and 200 stay unhandled (registry: decoded, but the client objects' answers are unknown).
+      for type <- [119, 120, 200], do: refute(type in Prerequisite.handled_types())
+    end
+  end
 end
