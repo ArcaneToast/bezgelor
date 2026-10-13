@@ -82,6 +82,8 @@ defmodule BezgelorWorld.DayOne.Bot do
             step_mark: 0,
             # When the equipment was last repaired (or the repair last failed).
             repair_at: nil,
+            # Deaths by creature id (a person stops attacking what has killed them twice).
+            killed_by: %{},
             # When the resurrection offer arrived and has not been taken (bot version 2 waits for the
             # creatures that killed it to leave).
             rez_since: nil,
@@ -1763,9 +1765,32 @@ defmodule BezgelorWorld.DayOne.Bot do
         pack: pre.pack
       }
 
-      %{s | report: Report.fight(s.report, record)}
+      s = %{s | report: Report.fight(s.report, record)}
+      avoid_killer(s, c0, outcome)
     end
   end
+
+  # Version 2: what has killed us twice (the [GROUP 2+] elites of the WANTED quests, alone) is left
+  # alone, as the futile targets are: the objective is given up for the time being, not fought to
+  # a sixth death.
+  defp avoid_killer(s, c0, :died) do
+    if v2?(s) do
+      id = c0.entity.creature_id
+      n = Map.get(s.killed_by, id, 0) + 1
+      s = %{s | killed_by: Map.put(s.killed_by, id, n)}
+
+      if n >= 2 do
+        s = %{s | futile: MapSet.put(s.futile, id), report: Report.count(s.report, :creatures_avoided)}
+        note(s, "avoiding creature #{id} #{inspect(Knowledge.creature_name(id))} (L#{c0.entity.level}, #{c0.entity.max_health} health): it has killed us twice")
+      else
+        s
+      end
+    else
+      s
+    end
+  end
+
+  defp avoid_killer(s, _c0, _outcome), do: s
 
   # Why fights end as they do (#129): counted by outcome with their seconds, and the
   # first unfinished ones described (creature, its health, ours, casts, seconds).
