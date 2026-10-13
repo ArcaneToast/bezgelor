@@ -248,6 +248,9 @@ Spell Power stat updates, heals as health updates and combat logs.
    by itself at 8.2 s?
 4. Gate: does the client move itself (from the ForcedMove effect in
    ServerSpellGo) or follow the SetPosition entity command? Any rubber-banding?
+   (Answered from the client code: it moves itself from the ForcedMove effect and
+   ignores ServerEntityCommand for the unit it controls; see
+   docs/research/2026-10-13-leap-landing.md.)
 5. Focus: does the Focus bar show 1000 (property 5) and refill? Spell Power
    and Suit Power bars: full on login, refilling after use?
 6. Movement: can you move while casting Quick Draw / Runic Healing / Pulse
