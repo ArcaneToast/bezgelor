@@ -29,10 +29,10 @@ Data records: **reference 489, derived 10301, guess 3550** (14340 records).
 | Housing | 0 | 1 | 0 | 1 / 27 |
 | Crafting | 0 | 0 | 0 | 12 / 70 |
 | Economy and items | 1 | 2 | 5 | 18 / 159 |
-| Combat and classes | 0 | 0 | 0 | 17 / 119 |
+| Combat and classes | 0 | 0 | 0 | 17 / 120 |
 | Social | 0 | 0 | 0 | 12 / 93 |
 | Server and tooling | 0 | 0 | 0 | 118 / 308 |
-| **All** | 489 | 10301 | 3550 | 249 / 1201 |
+| **All** | 489 | 10301 | 3550 | 249 / 1202 |
 
 ## Instances and bosses
 
@@ -4027,7 +4027,7 @@ Guesses (2 of 3 records; reference 1, derived 0, guess 2):
 
 ### Chosen in code
 
-119 entries in the designed-values register: 17 guess or to tune, 81 designed with a stated basis, 13 deviations from NexusForever, 8 taken from the client.
+120 entries in the designed-values register: 17 guess or to tune, 81 designed with a stated basis, 14 deviations from NexusForever, 8 taken from the client.
 
 **Abilities: action sets, tiers, AMPs, stance**: 17 entries, 3 guess or to tune.
 
@@ -4047,7 +4047,7 @@ Guesses (2 of 3 records; reference 1, derived 0, guess 2):
 * Leash: 40 units (to tune)
 * Idle behaviour (designed, to tune)
 
-**Combat: player**: 24 entries, 1 guess or to tune.
+**Combat: player**: 25 entries, 1 guess or to tune.
 
 * Spell search margin: 20 units (designed, to tune)
 
