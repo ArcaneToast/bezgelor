@@ -216,9 +216,20 @@ defmodule BezgelorWorld.Scripts.Datascape.SystemDaemons do
     end
   end
 
+  # The cast bar ran out without an interrupt: Power Surge completed and the Firewall rises.
+  # (Not on the spell's first hit: 43011 is a Multiphase spell, seven phases 0.5 s apart, and
+  # its first phase executes the moment the cast starts, so the hit hook fires before any
+  # interrupt could land.)
   def on_timer(:surge_over, _data, ctx) do
     s = state(ctx)
-    if s.surge, do: {[{:set_interrupt_armor, :self, -1}], %{s | surge: false}}, else: :ok
+
+    if s.surge do
+      mechanic(ctx, "power_surge", "completed")
+      {acts, s} = bump_firewall_state(%{ctx | state: %{s | surge: false}}, @surge_rise, "Power Surge completed")
+      {[{:set_interrupt_armor, :self, -1} | acts], s}
+    else
+      :ok
+    end
   end
 
   def on_timer(:disconnect, _data, ctx) do
@@ -440,22 +451,6 @@ defmodule BezgelorWorld.Scripts.Datascape.SystemDaemons do
       :ok
     end
   end
-
-  # Power Surge completed: the Firewall rises.
-  @impl true
-  def on_spell_hit(@surge, _hit, ctx) do
-    s = state(ctx)
-
-    if s.surge do
-      mechanic(ctx, "power_surge", "completed")
-      {acts, s} = bump_firewall_state(%{ctx | state: %{s | surge: false}}, @surge_rise, "Power Surge completed")
-      {[{:set_interrupt_armor, :self, -1} | acts], s}
-    else
-      :ok
-    end
-  end
-
-  def on_spell_hit(_spell, _hit, _ctx), do: :ok
 
   @impl true
   def on_evade(ctx) do

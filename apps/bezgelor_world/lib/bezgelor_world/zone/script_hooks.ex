@@ -725,7 +725,9 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
   Portal and test requests: `:list` (loaded instances), `:errors`, `:log`
   (recent actions), `{:state, key_id}`, `:public_events`, `{:trigger, key_id,
   hook, args}` (call a hook as if the event happened; `args` without the
-  context). Returns `{reply, state}`.
+  context), `{:hold_timers, key_id, min_ms}` / `{:release_timers, key_id}`
+  (cancel an instance's timers of `min_ms` or more and keep it from starting
+  such timers, so a test can drive its hooks by hand). Returns `{reply, state}`.
   """
   def call(state, request, effect) do
     s = scripts(state)
@@ -768,6 +770,19 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
             })
 
             {:ok, fire(state, key, hook, args, effect)}
+        end
+
+      # Hold or release a script instance's timers (tests that fire hooks by hand).
+      {:hold_timers, id, min_ms} when is_integer(min_ms) ->
+        case Scripts.key_from_id(s, id) do
+          nil -> {{:error, :not_found}, state}
+          key -> {:ok, put(state, Scripts.hold_timers(s, key, min_ms))}
+        end
+
+      {:release_timers, id} ->
+        case Scripts.key_from_id(s, id) do
+          nil -> {{:error, :not_found}, state}
+          key -> {:ok, put(state, Scripts.release_timers(s, key))}
         end
 
       # GM and portal aids (BezgelorWorld.Script.Commands).
