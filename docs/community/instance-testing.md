@@ -284,6 +284,22 @@ Fidelity level 2. **Not simulated yet.**
 
 Issues: [#268](https://github.com/jrimmer/bezgelor/issues/268) (client test); #269 Level 3, #270 achievements, #271 stand-in mechanics, #272 open questions.
 
+### The Malgrave Trail (adventure, level 45)
+
+Fidelity level 2. **Not simulated yet.**
+
+| Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
+|---|---:|---:|---:|---|---|---|---|
+| Gurk (the Blacksun Bash Brothers) | 2 | 1,137,139 | 0.08 | not simulated yet |  | none recorded | #281, #285, #282, #283, #284 |
+| Murk (the Blacksun Bash Brothers) | 2 | 1,137,139 | 0.08 | not simulated yet |  | none recorded | #281, #285, #282, #283, #284 |
+| Elemental Horror (Seaview Plateau) | 2 | 464,517 | 0.08 | not simulated yet |  | none recorded | #281, #285, #282, #283, #284 |
+| Blisterbone Dreglord (Blisterbone Staging Grounds) | 2 | 521,809 | 0.08 | not simulated yet |  | none recorded | #281, #285, #282, #283, #284 |
+| Ob'mar (Bonebreaker Village) | 2 | 1,336,090 | 0.08 | not simulated yet |  | none recorded | #281, #285, #282, #283, #284 |
+| Skywing Stormmother (Skywing Outpost) | 2 | 352,010 | 0.08 | not simulated yet |  | none recorded | #281, #285, #282, #283, #284 |
+| Sunfeather Eviscerator (Sunfeather Nesting Grounds) (miniboss) | 2 | 531,161 | 0.08 | not simulated yet |  | none recorded | #281, #285, #282, #283, #284 |
+
+Issues: [#281](https://github.com/jrimmer/bezgelor/issues/281) (client test); #285 Level 3, #282 Path actions and carrying, #283 boss mechanics, #284 mine, resource bar, achievements.
+
 ## Expeditions
 
 ### Evil from the Ether (expedition, level 20 to 26)
@@ -417,7 +433,6 @@ These have client data and a research doc (labelled reference, derived or guess)
 |---|---|---:|
 | Bay of Betrayal | adventure | 4 |
 | Initialization Core Y-83 | raid | 1 |
-| The Malgrave Trail | adventure | 3 |
 | Redmoon Terror | raid | 7 |
 | The Siege of Tempest Refuge | adventure | 2 |
 | War of the Wilds | adventure | 5 |

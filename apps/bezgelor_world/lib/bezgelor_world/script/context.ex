@@ -166,6 +166,7 @@ defmodule BezgelorWorld.Script.Context do
       team: Map.get(info, :pvp_team),
       race: Map.get(character, :race),
       class: Map.get(character, :class),
+      path: Map.get(character, :active_path),
       health: e.health,
       max_health: e.max_health,
       health_pct: pct(e.health, e.max_health),
