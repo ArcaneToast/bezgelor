@@ -113,13 +113,15 @@ defmodule BezgelorWorld.Scripts.Datascape do
     "maelstrom_authority" => {390, [2504], 2580},
     "gloomclaw" => {393, [2505], 2581},
     "volatility_lattice" => {394, [2522], 2588},
-    "limbo_infomatrix" => {392, [2521], 2589},
+    "limbo_infomatrix" => {392, [], 2589},
     "avatus" => {399, [2512], 2583}
   }
   @probe_anchors [{{618.86, -204.5, -508.14}, 648}, {{952.0, -205.0, -174.0}, 649}, {{619.0, -205.0, 159.0}, 650}]
 
   @avalanche_key "frost_boulder_avalanche"
   @escher_keys ~w(abstract_augmentation_algorithm hyper_accelerated_skeledroid augmented_herald_of_avatus)
+  @havok_objective 2521
+  @havok 9
   @cool_running 2518
   @cool_running_ms 120_000
   @defy_perspective 2526
@@ -195,6 +197,7 @@ defmodule BezgelorWorld.Scripts.Datascape do
        returns: MapSet.new(),
        probes: MapSet.new(),
        escher: MapSet.new(),
+       antlions: 0,
        deaths: 0,
        complete: false,
        seal_open: MapSet.size(pairs_done) == 3
@@ -276,6 +279,13 @@ defmodule BezgelorWorld.Scripts.Datascape do
   # A room is cleared by its own script (Limbo: the last Keeper; saved here, no creature of it saves).
   defp signal("room_cleared", %{room: "limbo_infomatrix"}, ctx), do: room_down(ctx, "limbo_infomatrix")
   defp signal("room_cleared", %{room: room}, ctx), do: room_down(ctx, room)
+
+  # An Infomatrix Antlion died (counted for Havok in Limbo, 2521: nine, then escape).
+  defp signal("antlion_down", _data, ctx) do
+    s = state(ctx)
+    held = if s.antlions < @havok and not MapSet.member?(s.failed, @havok_objective), do: [{:public_event, :advance, @event, @havok_objective, 1}], else: []
+    {held, %{s | antlions: s.antlions + 1}}
+  end
 
   defp signal("teleporter_used", player, _ctx) do
     Logger.info("[Raid] #{inspect(player)} takes the teleporter to the Oculus", zone_id: @world)

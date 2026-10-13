@@ -145,7 +145,7 @@ defmodule BezgelorWorld.Scripts.Datascape.MaelstromAuthority do
       mechanic(ctx, "weather", Atom.to_string(weather))
 
       {[
-         {:signal, :self, :phase, weather},
+         {:signal, :self, :phase, Atom.to_string(weather)},
          {:public_event, :set, @event, {@meter_objective, 0}},
          {:timer, :meter, @meter_step},
          {:timer, :station, @station_after_cycle}

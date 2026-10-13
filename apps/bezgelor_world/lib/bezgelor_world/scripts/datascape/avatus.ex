@@ -43,6 +43,8 @@ defmodule BezgelorWorld.Scripts.Datascape.Avatus do
   @rooms_75 [{:yellow, 46_267, 2513}, {:green, 32_272, 2516}]
   @rooms_50 [{:red, 46_268, 2515}, {:blue, 46_266, 2514}]
   @room_health 1_200_000
+  # The Best Defense (2516) is a pool of 18 towers (type 21): held, it is filled at the end
+  @room_amount %{2516 => 18}
   @tactical_strike 2515
   @tactical_ms 135_000
 
@@ -242,7 +244,7 @@ defmodule BezgelorWorld.Scripts.Datascape.Avatus do
     if color != nil and Enum.any?(s.room_bosses, fn {c, _} -> c == color end) do
       {_, obj} = s.rooms[color]
       room_bosses = Enum.reject(s.room_bosses, fn {c, _} -> c == color end)
-      held = if obj in s.failed_rooms, do: [], else: [{:public_event, :advance, @event, obj, 1}]
+      held = if obj in s.failed_rooms, do: [], else: [{:public_event, :advance, @event, obj, Map.get(@room_amount, obj, 1)}]
       mechanic(ctx, "room", "#{color}_down")
 
       if room_bosses == [] do

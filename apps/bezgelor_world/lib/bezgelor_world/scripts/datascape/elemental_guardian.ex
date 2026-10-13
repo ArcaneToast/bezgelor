@@ -135,7 +135,7 @@ defmodule BezgelorWorld.Scripts.Datascape.ElementalGuardian do
           end
 
         pool =
-          if :life in [s.element, s.partner],
+          if :life in [s.element, s.partner] and me.alive? and me.health_pct > 0,
             do: [{:set_health, s.partner_id, {:pct, me.health_pct}}],
             else: []
 

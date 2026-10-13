@@ -158,7 +158,7 @@ defmodule BezgelorWorld.Scripts.Datascape.SystemDaemons do
   def on_signal(:pillars_begin, wave, ctx), do: local_pillars(ctx, wave)
   def on_signal(:pillars_end, next, ctx), do: end_local(ctx, next)
 
-  def on_signal(:pillar_down, position, ctx) do
+  def on_signal(:pillar_down, %{guid: guid, position: position}, ctx) do
     s = state(ctx)
 
     if primary?(ctx) and s.in_pillars do
@@ -166,7 +166,7 @@ defmodule BezgelorWorld.Scripts.Datascape.SystemDaemons do
       n = map_size(s.pillars)
       tag = {:meltdown, n}
       pos = position || {@pillar_x, @pillar_y, @north_z}
-      left = max(pillars_left(ctx) - 1, 0)
+      left = pillars_left(ctx, guid)
 
       Logger.info("[Script] System Daemons: a pillar is down (#{left} left), Meltdown", zone_id: ctx.world_id)
       mechanic(ctx, "pillar", "meltdown")
@@ -182,7 +182,7 @@ defmodule BezgelorWorld.Scripts.Datascape.SystemDaemons do
       s = %{s | stacks: stacks, pillars: Map.put(s.pillars, n, true)}
 
       if left == 0,
-        do: {acts ++ end_actions(ctx, s), s},
+        do: {acts ++ end_actions(ctx, s), %{s | in_pillars: false}},
         else: {acts ++ scale_actions(ctx, stacks), s}
     else
       :ok
@@ -415,7 +415,7 @@ defmodule BezgelorWorld.Scripts.Datascape.SystemDaemons do
       Logger.info("[Script] System Daemons: the pillars overload (timeout)", zone_id: ctx.world_id)
       mechanic(ctx, "pillars", "timeout")
       raid = for p <- Context.players(ctx), p.alive?, do: {:hurt, p.guid, round((p.max_health || 1) * 0.3), nil}
-      {raid ++ end_actions(ctx, s), s}
+      {raid ++ end_actions(ctx, s), %{s | in_pillars: false}}
     else
       :ok
     end
@@ -538,8 +538,9 @@ defmodule BezgelorWorld.Scripts.Datascape.SystemDaemons do
     [{:set_damage_scale, :self, s.base_scale * (1.0 + @stack_scale * stacks)}]
   end
 
-  defp pillars_left(ctx) do
-    Context.spawned(ctx, :pillar) |> Enum.count(&match?(%{alive?: true}, Context.creature(ctx, &1)))
+  # The pillars still standing, not counting the one that just fell.
+  defp pillars_left(ctx, fallen) do
+    Context.spawned(ctx, :pillar) |> Enum.count(&(&1 != fallen and match?(%{alive?: true}, Context.creature(ctx, &1))))
   end
 
   # -- the Firewall ----------------------------------------------------------------------------------
@@ -640,6 +641,6 @@ defmodule BezgelorWorld.Scripts.Datascape.EnhancementModule do
         _ -> nil
       end
 
-    [{:signal, {:creature_id, 30_495}, :pillar_down, position}]
+    [{:signal, {:creature_id, 30_495}, :pillar_down, %{guid: ctx.owner, position: position}}]
   end
 end

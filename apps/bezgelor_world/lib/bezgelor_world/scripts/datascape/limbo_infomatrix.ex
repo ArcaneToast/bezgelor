@@ -332,7 +332,7 @@ defmodule BezgelorWorld.Scripts.Datascape.LimboInfomatrix do
       if live == [] and not s.cleared do
         Logger.info("[Script] Limbo Infomatrix: the last Keeper of Sands is dead, the mirages are dispelled", zone_id: ctx.world_id)
         mechanic(ctx, "room", "cleared")
-        {x, y, z} = anchor(ctx, s)
+        {x, y, z} = s.anchor || room_centre(ctx, anchor(ctx, s))
 
         cleanup =
           (for n <- 1..max(s.waves, 1), do: {:despawn, {:spawned, {:wave, n}}}) ++
