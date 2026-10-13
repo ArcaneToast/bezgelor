@@ -5099,10 +5099,10 @@
       "unhandled": 19
     },
     "no_definition": {
-      "events": 503,
-      "handled": 885,
+      "events": 499,
+      "handled": 869,
       "no_event": 0,
-      "rows": 2804,
+      "rows": 2788,
       "scripted": 0,
       "unhandled": 1919
     },
@@ -5115,10 +5115,10 @@
       "unhandled": 0
     },
     "open_world": {
-      "events": 10,
-      "handled": 36,
+      "events": 14,
+      "handled": 52,
       "no_event": 0,
-      "rows": 40,
+      "rows": 56,
       "scripted": 0,
       "unhandled": 4
     }

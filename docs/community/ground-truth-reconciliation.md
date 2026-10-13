@@ -8,17 +8,17 @@ This page compares what Bezgelor holds with the facts harvested from archived re
 
 | What | Count |
 |---|---:|
-| creatures in scope | 4,736 |
+| creatures in scope | 4,954 |
 | creatures with a fact | 362 |
 | creatures in scope with no name in our texts (cannot be matched) | 9 |
-| built-instance bosses and minibosses | 328 |
+| built-instance bosses and minibosses | 382 |
 | of those, with a fact | 187 |
-| built-instance creatures in scope | 1,221 |
+| built-instance creatures in scope | 1,439 |
 | built-instance creatures with a fact | 293 |
 | vendors in scope (vendor_inventories.json) | 80 |
 | vendors with retail stock | 66 |
 | all vendors in vendor_inventories.json | 881 |
-| items our data touches in scope | 2,240 |
+| items our data touches in scope | 2,245 |
 | of those, items with a retail fact | 544 |
 | items with a retail fact (any) | 4,672 |
 | quests in scope | 799 |
@@ -33,16 +33,16 @@ The ids in the facts are the client's: ability rows: 1,579; ability spell ids th
 
 | Area | confirmed | contradicted | filled | no source |
 |---|---:|---:|---:|---:|
-| creature level | 326 | 2 | 2 | 4406 |
-| creature health | 224 | 106 | 0 | 4406 |
-| creature abilities | 79 | 58 | 150 | 4449 |
-| creature health vs retail capture | 2242 | 15 | 0 | 2479 |
+| creature level | 326 | 2 | 2 | 4624 |
+| creature health | 224 | 106 | 0 | 4624 |
+| creature abilities | 77 | 56 | 154 | 4667 |
+| creature health vs retail capture | 2242 | 15 | 0 | 2697 |
 | guide numbers (Dulfy, patch notes) | 12 | 12 | 30 | 0 |
-| instance creature level | 260 | 0 | 2 | 959 |
-| instance creature health | 160 | 102 | 0 | 959 |
-| instance creature abilities | 79 | 58 | 144 | 940 |
+| instance creature level | 260 | 0 | 2 | 1177 |
+| instance creature health | 160 | 102 | 0 | 1177 |
+| instance creature abilities | 77 | 56 | 148 | 1158 |
 | vendor stock | 9 | 56 | 1 | 14 |
-| drop pools | 2 | 102 | 103 | 4529 |
+| drop pools | 2 | 102 | 103 | 4747 |
 | quest level | 652 | 2 | 0 | 145 |
 | quest minimum level | 652 | 2 | 0 | 145 |
 | quest giver | 537 | 2 | 50 | 210 |
@@ -180,7 +180,7 @@ Tracked in [#230](https://github.com/jrimmer/bezgelor/issues/230) (health) and [
 
 ### Abilities in the source that our encounter data lacks
 
-58 contradicted.
+56 contradicted.
 
 | Creature | Instance | Retail abilities not in ours |
 |---|---:|---:|
@@ -201,7 +201,6 @@ Tracked in [#230](https://github.com/jrimmer/bezgelor/issues/230) (health) and [
 | Bio-Enhanced Broodmother (31885) | datascape | Pincer Slash |
 | Overseer Drift-Catcher (33361) | stormtalons-lair | Gust Convergence, Static Paroxysm |
 | Overseer Drift-Catcher (33362) | stormtalons-lair | Gust Convergence, Static Paroxysm |
-| Cap'n Barugh (40311) | crimelords-of-whitevale | Burning, Slash, Slice, Wildfire |
 | Datascape (46320) | datascape | Spell Name Missing |
 | Keeper of Sands (48041) | datascape | Arcane Bolt |
 | Hyper-Accelerated Skeledroid (48065) | datascape | Crush |
@@ -218,7 +217,6 @@ Tracked in [#230](https://github.com/jrimmer/bezgelor/issues/230) (health) and [
 | Experiment X-89 (49198) | genetic-archives | Deadly Bite, Forceful Smash |
 | Abstract Augmentation Algorithm (49985) | datascape | Data Deconstruction |
 | Suppressionbot Mk. II (50758) | hycrest-insurrection | Carpet Bombing, Eradicate, Exterminate, Rock 'Em, Smash, Swipe |
-| Cap'n Barugh (52186) | crimelords-of-whitevale | Burning, Slash, Slice, Wildfire |
 | Panzera (52436) | war-of-the-wilds | Leap, Plasma Whip, Whirlwind |
 | Lord Hoarfrost (52497) | war-of-the-wilds | Pound, Rock Throw, Swipe |
 | Fleshmonger Vratorg (52964) | genetic-archives | Bite |
