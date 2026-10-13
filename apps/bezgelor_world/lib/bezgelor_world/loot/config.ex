@@ -169,6 +169,7 @@ defmodule BezgelorWorld.Loot.Config do
     |> Map.merge(Map.delete(config, :tiers))
     |> Map.put(:tiers, tiers)
     |> Map.put(:multipliers, BezgelorWorld.Loot.Settings.multipliers())
+    |> Map.put(:pinatas, BezgelorWorld.Loot.Settings.pinatas?())
   end
 
   @doc "A tier's rates."

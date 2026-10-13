@@ -292,6 +292,21 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
       ["tradeskill" | args] ->
         if allowed?(state), do: BezgelorWorld.Tradeskills.Commands.run(args, state), else: denied(state)
 
+      # Loot pinata test aids and the pinata switch (BezgelorWorld.Loot.Commands).
+      ["loot" | args] ->
+        if allowed?(state),
+          do:
+            reply(
+              state,
+              BezgelorWorld.Loot.Commands.run(
+                args,
+                zone(state),
+                state.session_data[:entity_guid],
+                state.session_data[:account_id]
+              )
+            ),
+          else: denied(state)
+
       ["creature", "attack", id] ->
         if allowed?(state), do: creature_attack(id, state), else: denied(state)
 
@@ -366,6 +381,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
             "!store mode|list|info|on|off|price|reset|buy ... | !rewardtrack list|points|reset | !dailylogin [set|claim|reset] | " <>
             "!costume unlock|forget|list|wear|clear | !dye unlock|list | !pet flair|vanity|summon|dismiss|list | " <>
             "!script list|errors|reload|signal <name>|cinematic <name>|damage <percent> | " <>
+            "!loot pinata [unit|notify|faction|display] [copper]|pinata kill|pinatas [on|off] | " <>
             "!event list|start <id>|stop <id>|advance <id> <obj> [n]|activate <id> <obj> | " <>
             "!challenge list|unlock|start|abandon|cooldown <id>|advance <id> [n] | " <>
             "!guild [create <name>|circle <name>|influence <n>|money <n>|give <tab> <item> [n]|perk <id>|disband|leader <name>] | " <>

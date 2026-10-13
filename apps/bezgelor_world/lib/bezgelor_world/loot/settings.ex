@@ -67,8 +67,63 @@ defmodule BezgelorWorld.Loot.Settings do
 
   def set(_name, _value, _account_id), do: {:error, :invalid_multiplier}
 
+  @pinatas_key {__MODULE__, :pinatas}
+
+  @doc """
+  Whether drops appear as loot pinatas (the default) or are handed straight
+  to the looters (`false`). A diagnostic switch (`!loot pinatas on|off`),
+  added 2026-10-12 because the real client crashed when a pinata appeared.
+  Stored as setting `"pinatas"` (1.0 / 0.0); without a stored value,
+  `config :bezgelor_world, :loot, pinatas: false` turns them off.
+  """
+  @spec pinatas?() :: boolean()
+  def pinatas? do
+    case :persistent_term.get(@pinatas_key, nil) do
+      nil ->
+        value = load_pinatas()
+        :persistent_term.put(@pinatas_key, value)
+        value
+
+      value ->
+        value
+    end
+  end
+
+  @doc "Turn loot pinatas on or off (`account_id` is the GM or admin). `{:ok, boolean}` or `{:error, reason}`."
+  @spec set_pinatas(boolean(), integer() | nil) :: {:ok, boolean()} | {:error, term()}
+  def set_pinatas(on?, account_id \\ nil) when is_boolean(on?) do
+    case BezgelorDb.LootSettings.put("pinatas", if(on?, do: 1.0, else: 0.0), account_id) do
+      {:ok, _} ->
+        :persistent_term.put(@pinatas_key, on?)
+        Logger.info("[Loot] Loot pinatas #{if on?, do: "on", else: "off (drops go straight to the looters)"}", account_id: account_id)
+        :telemetry.execute([:bezgelor, :loot, :pinatas], %{on: if(on?, do: 1, else: 0)}, %{account_id: account_id})
+        {:ok, on?}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
+  defp load_pinatas do
+    default = Application.get_env(:bezgelor_world, :loot, []) |> Map.new() |> Map.get(:pinatas, true)
+
+    try do
+      case BezgelorDb.LootSettings.all() do
+        %{"pinatas" => v} -> v > 0
+        _ -> default
+      end
+    rescue
+      _ -> default
+    catch
+      :exit, _ -> default
+    end
+  end
+
   @doc "Forget the cache (tests, or after editing the table by hand)."
-  def reset, do: :persistent_term.erase(@key)
+  def reset do
+    :persistent_term.erase(@pinatas_key)
+    :persistent_term.erase(@key)
+  end
 
   defp load do
     defaults = Map.new(@names, &{String.to_atom(&1), 1.0})

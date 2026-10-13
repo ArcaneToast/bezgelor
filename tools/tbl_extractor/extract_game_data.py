@@ -642,6 +642,22 @@ TABLE_CONFIG = {
         'transform': lambda records: [select_fields(r, ['ID', 'hitRadius', 'walkLand', 'runLand']) for r in records],
         'compact': True
     },
+    # A creature's model and clothes: Creature2.creature2DisplayGroupId and
+    # creature2OutfitGroupId name groups; the entity packet carries one
+    # Creature2DisplayInfo / Creature2OutfitInfo id of the group (by weight).
+    # One record per group: ID = the group id, entries = [[info id, weight]].
+    'Creature2DisplayGroupEntry.tbl': {
+        'output': 'Creature2DisplayGroupEntry.json',
+        'key': 'creature2displaygroupentry',
+        'transform': lambda records: group_entries(records, 'creature2DisplayGroupId', 'creature2DisplayInfoId'),
+        'compact': True
+    },
+    'Creature2OutfitGroupEntry.tbl': {
+        'output': 'Creature2OutfitGroupEntry.json',
+        'key': 'creature2outfitgroupentry',
+        'transform': lambda records: group_entries(records, 'creature2OutfitGroupId', 'creature2OutfitInfoId'),
+        'compact': True
+    },
     # Each creature model's auto-attack spell (see transform_creature_auto_attacks)
     'CreatureAutoAttacks': {
         'source': 'Creature2ModelInfo.tbl',
@@ -1119,6 +1135,16 @@ def columns(record: dict, prefix: str, name: str) -> dict:
     """Collapse numbered columns (prefix00, prefix01, ...) into one list, in order."""
     keys = sorted((k for k in record if k.startswith(prefix)), key=lambda k: int(k[len(prefix):]))
     return {'ID': record['ID'], name: [record[k] for k in keys]}
+
+
+def group_entries(records: list, group_field: str, info_field: str) -> list:
+    """Group rows of a Creature2*GroupEntry table: one record per group id,
+    `entries` = [[info id, weight], ...] in row order (rows with info 0 skipped)."""
+    groups = {}
+    for r in sorted(records, key=lambda r: r.get('ID', r.get('id', 0))):
+        if r.get(info_field):
+            groups.setdefault(r[group_field], []).append([r[info_field], r.get('weight', 1)])
+    return [{'ID': g, 'entries': e} for g, e in sorted(groups.items())]
 
 
 def select_fields(record: dict, fields: list) -> dict:

@@ -433,4 +433,80 @@ defmodule BezgelorWorld.Loot.ZoneLootTest do
     for _ <- 1..3, do: packet(:again, :server_entity_create)
     packet(:again, :server_loot_notify)
   end
+
+  # -- pinata test aids and the pinata switch (2026-10-12 client crash) ----------
+
+  test "!loot pinatas off: a kill hands the drops straight over, with no pinata unit or loot notify", ctx do
+    p = player("Direct", level: 10)
+    a = join(ctx.zone, p, :a)
+    assert BezgelorWorld.Loot.Commands.run(["pinatas", "off"], ctx.zone, a.guid, nil) =~ "off"
+    refute Settings.pinatas?()
+
+    creature = spawn_creature(ctx.world_id, @snowstalker)
+    flush(:a)
+    credits_before = DbInventory.get_currency(p.character.id, :gold)
+    kill(ctx.world_id, creature, a)
+
+    # credits, junk and a green arrive at once
+    packet(:a, :server_channel_update_loot)
+    packet(:a, :server_item_add)
+    refute_packet(:a, :server_entity_create)
+    refute_packet(:a, :server_loot_notify)
+    assert drops(ctx.pid) == []
+    assert DbInventory.get_currency(p.character.id, :gold) > credits_before
+    assert length(bag(p.character.id)) >= 2
+    assert Enum.any?(DropLog.recent(10), &(&1.how == :direct))
+
+    # Kept in the database: a fresh cache reads it back.
+    Settings.reset()
+    refute Settings.pinatas?()
+    assert BezgelorWorld.Loot.Commands.run(["pinatas"], ctx.zone, a.guid, nil) =~ "off"
+    assert BezgelorWorld.Loot.Commands.run(["pinatas", "on"], ctx.zone, a.guid, nil) =~ "on"
+    assert Settings.pinatas?()
+  end
+
+  test "!loot pinata drops a cash pinata at the player's feet, owned by the player, as a kill does", ctx do
+    p = player("Pinata", level: 10)
+    a = join(ctx.zone, p, :a)
+    flush(:a)
+
+    assert BezgelorWorld.Loot.Commands.run(["pinata", "25"], ctx.zone, a.guid, nil) =~ "25 copper"
+    packet(:a, :server_entity_create)
+    packet(:a, :server_loot_notify)
+
+    assert [d] = drops(ctx.pid)
+    assert d.owner == a.guid and d.members == [a.guid] and d.drop == %{kind: :cash, item_id: 1, count: 25, quality: 0, source: :gm}
+
+    credits_before = DbInventory.get_currency(p.character.id, :gold)
+    Instance.loot(ctx.zone, a.guid, {:loot_item, d.id})
+    packet(:a, :server_loot_grant)
+    assert DbInventory.get_currency(p.character.id, :gold) == credits_before + 25
+
+    # Still a pinata while the switch is off: it is the thing under test.
+    {:ok, false} = Settings.set_pinatas(false)
+    BezgelorWorld.Loot.Commands.run(["pinata"], ctx.zone, a.guid, nil)
+    packet(:a, :server_entity_create)
+    packet(:a, :server_loot_notify)
+    assert [%{drop: %{count: 10}}] = drops(ctx.pid)
+
+    # The crash-hunt variants: only the unit, only the notify, the player's faction.
+    assert BezgelorWorld.Loot.Commands.run(["pinata", "unit", "5"], ctx.zone, a.guid, nil) =~ "(unit)"
+    packet(:a, :server_entity_create)
+    refute_packet(:a, :server_loot_notify)
+    assert BezgelorWorld.Loot.Commands.run(["pinata", "notify"], ctx.zone, a.guid, nil) =~ "(notify)"
+    packet(:a, :server_loot_notify)
+    refute_packet(:a, :server_entity_create)
+    assert BezgelorWorld.Loot.Commands.run(["pinata", "faction"], ctx.zone, a.guid, nil) =~ "(faction)"
+    packet(:a, :server_entity_create)
+    packet(:a, :server_loot_notify)
+    assert Enum.any?(drops(ctx.pid), &(&1.pinata_faction != 0))
+    assert BezgelorWorld.Loot.Commands.run(["pinata", "display"], ctx.zone, a.guid, nil) =~ "(display)"
+    packet(:a, :server_entity_create)
+    packet(:a, :server_loot_notify)
+    # the copper pinata (Creature2 19830, display group 28680) is Creature2DisplayInfo 26461
+    assert Enum.any?(drops(ctx.pid), &(&1.pinata_display == 26_461))
+
+    assert BezgelorWorld.Loot.Commands.run(["pinata", "x"], ctx.zone, a.guid, nil) =~ "Usage"
+    assert BezgelorWorld.Loot.Commands.run(["pinata", "kill"], ctx.zone, a.guid, nil) =~ "Target a creature"
+  end
 end

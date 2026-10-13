@@ -709,6 +709,10 @@ defmodule BezgelorWorld.Zone.Instance do
   def loot({zone_id, instance_id}, guid, request),
     do: GenServer.cast(via_tuple(zone_id, instance_id), {:loot, guid, request})
 
+  @doc "GM loot test aids (`BezgelorWorld.Loot.Commands`): `{:pinata, copper, mode}`. Returns the reply text."
+  def loot_gm({zone_id, instance_id}, guid, request),
+    do: GenServer.call(via_tuple(zone_id, instance_id), {:loot_gm, guid, request}, @call_timeout)
+
   @doc "The instance's loot pinatas and corpse tags, for the portal (`BezgelorWorld.Zone.Loot.list/1`)."
   def loot_list(instance) when is_pid(instance), do: GenServer.call(instance, :loot_list, @call_timeout)
 
@@ -1688,6 +1692,11 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   def handle_call(:loot_list, _from, state), do: {:reply, Loot.list(state), state}
+
+  def handle_call({:loot_gm, guid, {:pinata, amount, mode}}, _from, state) do
+    {reply, state} = Loot.gm_pinata(state, guid, amount, mode)
+    {:reply, reply, state}
+  end
 
   def handle_call({:housing, request}, _from, state) do
     {reply, state} = BezgelorWorld.Zone.HousingHooks.call(state, request)
