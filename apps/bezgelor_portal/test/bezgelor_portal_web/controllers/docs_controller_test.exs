@@ -113,4 +113,47 @@ defmodule BezgelorPortalWeb.DocsControllerTest do
     assert conn |> get("/features/dungeons") |> html_response(200) =~
              "/community/docs/instance-testing"
   end
+
+  test "every #anchor link between community pages lands on a heading", %{conn: conn} do
+    pages = CommunityDocs.pages() ++ Enum.map(CommunityDocs.reports(), &CommunityDocs.report(&1.slug))
+
+    for page <- pages do
+      own_ids = ids_in(page.html)
+
+      for [_, frag] <- Regex.scan(~r/href="#([^"]+)"/, page.html) do
+        assert frag in own_ids, "#{page.slug} links to #" <> frag <> " but has no such heading"
+      end
+
+      for [_, path, frag] <- Regex.scan(~r/href="(\/community\/docs[^"#]*)#([^"]+)"/, page.html) do
+        target = conn |> get(path) |> html_response(200)
+        assert frag in ids_in(target), "#{page.slug} links to #{path}##{frag}, which has no such heading"
+      end
+    end
+  end
+
+  test "headings carry ids and client strings with brackets render as text", %{conn: conn} do
+    html = conn |> get("/community/docs/instance-testing") |> html_response(200)
+    assert html =~ ~s(<h2 id="how-we-compare-with-retail">)
+
+    delta = conn |> get("/community/docs/wildstar-delta") |> html_response(200)
+    assert delta =~ "[M][TELEGRAPH]"
+    refute delta =~ ~s(href="at")
+  end
+
+  test "the test reports page opens with a public introduction and keeps the developer notes below", %{
+    conn: conn
+  } do
+    html = conn |> get("/community/docs/test-reports") |> html_response(200)
+    assert html =~ "Bezgelor is tested by machines before it is tested by people"
+    assert html =~ ~s(<h2 id="for-developers">)
+
+    # the group list comes before the developer commands
+    [before_dev, _] = :binary.split(html, ~s(<h2 id="for-developers">))
+    assert before_dev =~ "Day one (levelling)"
+    refute before_dev =~ "bezgelor.day_one.v1"
+  end
+
+  defp ids_in(html) do
+    for [_, id] <- Regex.scan(~r/\bid="([^"]+)"/, html), do: id
+  end
 end

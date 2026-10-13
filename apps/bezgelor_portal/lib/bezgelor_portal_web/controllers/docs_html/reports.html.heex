@@ -15,6 +15,7 @@
           </li>
         </ul>
       </div>
+      <article :if={@developer_notes != ""} class="doc-prose mt-12">{raw(@developer_notes)}</article>
     </div>
   </section>
 </Layouts.gaming>

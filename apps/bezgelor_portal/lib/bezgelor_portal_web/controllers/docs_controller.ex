@@ -25,6 +25,7 @@ defmodule BezgelorPortalWeb.DocsController do
     render(conn, :reports,
       current_account: conn.assigns[:current_account],
       intro: CommunityDocs.reports_intro(),
+      developer_notes: CommunityDocs.reports_developer_notes(),
       groups: groups
     )
   end

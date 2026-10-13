@@ -66,7 +66,47 @@ defmodule BezgelorPortalWeb.CommunityDocs.Markdown do
   @doc false
   def render(file, base, slugs) do
     {_status, ast, _messages} = file |> File.read!() |> Earmark.Parser.as_ast(gfm: true)
-    ast |> walk(base, slugs) |> List.flatten() |> Earmark.Transform.transform()
+    ast
+    |> walk(base, slugs)
+    |> List.flatten()
+    |> add_heading_ids()
+    |> Earmark.Transform.transform()
+  end
+
+  # Headings h1 to h4 get an id, made the way GitHub makes it, so that the
+  # `#anchor` links written for the GitHub view of these files work here too.
+  # A repeated heading gets `-1`, `-2`, ... as on GitHub.
+  defp add_heading_ids(nodes) do
+    {nodes, _seen} =
+      Enum.map_reduce(nodes, %{}, fn
+        {tag, attrs, children, meta}, seen when tag in ~w(h1 h2 h3 h4) ->
+          base = children |> node_text() |> heading_slug()
+          n = Map.get(seen, base, 0)
+          id = if n == 0, do: base, else: "#{base}-#{n}"
+          {{tag, [{"id", id} | attrs], children, meta}, Map.put(seen, base, n + 1)}
+
+        node, seen ->
+          {node, seen}
+      end)
+
+    nodes
+  end
+
+  defp node_text(nodes) when is_list(nodes), do: nodes |> Enum.map(&node_text/1) |> Enum.join()
+  defp node_text({_tag, _attrs, children, _meta}), do: node_text(children)
+  defp node_text(text) when is_binary(text), do: text
+  defp node_text(_), do: ""
+
+  @doc """
+  GitHub's heading anchor: lower case, everything but letters, digits, spaces,
+  hyphens and underscores removed, spaces turned into hyphens.
+  """
+  @spec heading_slug(String.t()) :: String.t()
+  def heading_slug(text) do
+    text
+    |> String.downcase()
+    |> String.replace(~r/[^\p{L}\p{N}\p{M}_\- ]/u, "")
+    |> String.replace(" ", "-")
   end
 
   defp walk(nodes, base, slugs) when is_list(nodes), do: Enum.map(nodes, &walk(&1, base, slugs))

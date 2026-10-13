@@ -195,6 +195,18 @@ def entry_title(t):
 
 # -- output ---------------------------------------------------------------------------
 
+def md_escape(s):
+    """Escape square brackets outside code spans.
+
+    Names and bases come from client strings such as `[M][TELEGRAPH](at) Humanoid ...`; left as they
+    are, Markdown reads `[TELEGRAPH](at)` as a link and drops the brackets. Code spans (between
+    backticks) show a backslash literally, so they are left alone.
+    """
+    parts = re.split(r'(`[^`\n]*`)', s)
+    return ''.join(p if p.startswith('`') and p.endswith('`') and len(p) > 1
+                   else p.replace('[', '\\[').replace(']', '\\]') for p in parts)
+
+
 def clip(s, n=MAX_BASIS):
     s = re.sub(r'\s+', ' ', s or '').strip()
     return s if len(s) <= n else s[:n - 3].rstrip() + '...'
@@ -304,13 +316,13 @@ def render():
                     by_file[r['file']].append(r)
                 for f in sorted(by_file):
                     label = names.get(f) or f
-                    w('**%s** (`%s`):' % (label, f))
+                    w('**%s** (`%s`):' % (md_escape(label), f))
                     w('')
                     for r in by_file[f]:
                         rec = '`%s`' % r['path']
                         if r['name']:
-                            rec += ' %s' % r['name'].replace('\n', ' ')
-                        w('* %s: %s' % (rec, clip(r['basis']) or 'no basis recorded'))
+                            rec += ' %s' % md_escape(r['name'].replace('\n', ' '))
+                        w('* %s: %s' % (rec, md_escape(clip(r['basis'])) or 'no basis recorded'))
                     w('')
         if dvs:
             es = [e for ee in dvs.values() for e in ee]
@@ -326,7 +338,7 @@ def render():
                 w('**%s**: %d entries, %d guess or to tune.' % (area, len(dvs[area]), len(gs)))
                 w('')
                 for e in gs:
-                    w('* %s (%s)' % (e['title'], clip(e['status'], 80)))
+                    w('* %s (%s)' % (md_escape(e['title']), md_escape(clip(e['status'], 80))))
                 if gs:
                     w('')
     return '\n'.join(L).rstrip('\n') + '\n'
