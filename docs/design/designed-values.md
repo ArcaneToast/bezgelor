@@ -4150,13 +4150,18 @@ its own label and basis.
   Basis: derived (objective 3202 text, "within 40 minutes"); the clock starts at
   the load of the instance, not at the first pull (designed, as in Stormtalon's
   Lair). The map script emits `instance.completed` per player.
-- **Tuning (`tuning` of each boss): veteran health the guide's numbers (Grond 1M,
-  Gurka 626k, Drokk 1.2M, Trogun 1.2M), normal 15% of it (150k, 94k, 180k,
-  180k); damage scale 0.08 on normal, veteran untuned.** Basis: reference
-  (health, [DU]); guess (the 15%: the normal run of Stormtalon's Lair has 12-17%
-  of its veteran health); the 0.08 is the same finding as Stormtalon's Lair (GitHub
-  #169: creature damage at group bosses is far too high). Where: JSON `tuning`.
-  Status: designed (Level 3 would tune it with the simulator).
+- **Tuning (`tuning` of each boss): no health override, so the creature formula
+  gives the final build's health (normal at level 25: Grond 341,284, Gurka 170,642,
+  Drokk 213,178, Trogun 248,048; veteran: 1,149,409, 925,904, 1,396,409,
+  1,346,409); damage scale 0.08 on normal, veteran untuned.** Basis: health
+  derived from the final build's tables (the corrected formula, #229/#230); the
+  guide's veteran numbers ([DU], July 2014: 1M, 626k, 1.2M, 1.2M) and Jabbithole's
+  Drop 5 pages are an older era (Drokk's and Trogun's level-20 override rows are
+  50,000 above those pages). Until 2026-10-12 the tuning held the guide's numbers
+  and 15% of them on normal (guess). The 0.08 is the same finding as Stormtalon's
+  Lair (GitHub #169: creature damage at group bosses is far too high). Where: JSON
+  `tuning`; `tools/research/kel_voreth.py`. Status: derived (health), designed
+  (damage scale; Level 3 would tune it with the simulator).
 - **Optional kill objectives can reach their counts: the research's packs were
   fewer than the objective counts (447: 5, 448: 11, 450: 18), so the instance
   has more of them (ring points in each objective's area).** Basis: derived
@@ -4283,11 +4288,16 @@ spawn carries its own label and basis.
   designed (the table's target group is a Soulfrost Canister of a later live event,
   as in Stormtalon's Lair). A Redmoon Jailor's death frees its three prisoners:
   three credits of 336 (13 wanted; five Jailor packs stand). Where: map script.
-- **Tuning (`tuning` of each boss): normal health the wiki's launch figures
-  (Tugga 349,600, Thunderfoot 355,700, Octog 327,000, Mordechai 354,700),
-  Gruh'ar 120,000 (guess: a third of a boss), veteran three times normal (guess:
-  no veteran figure was found); damage scale 0.08 on normal, veteran untuned.**
-  Basis: reference (health, [WF]); the 0.08 is the same finding as Stormtalon's
+- **Tuning (`tuning` of each boss): no health override, so the creature formula
+  gives the final build's health (normal at level 35: Tugga 376,569, Thunderfoot
+  355,709, Octog 327,049, Mordechai 354,679, Gruh'ar 244,019; veteran 1,109,099,
+  1,776,409, 1,234,259, 1,218,409, 593,754; the Magma Totem 31,000 / 48,900);
+  damage scale 0.08 on normal, veteran untuned.** Basis: health derived from the
+  final build's tables (the corrected formula, #229/#230), which gives the wiki's
+  launch figures for Thunderfoot, Octog and Mordechai ([WF]: 355,700, 327,000,
+  354,700); Tugga's 349,600 and Jabbithole's Drop 5 veteran pages are an older era.
+  Until 2026-10-12 normal held the wiki's figures and veteran three times them
+  (guess). The 0.08 is the same finding as Stormtalon's
   Lair and Kel Voreth (GitHub #169; not re-measured at level 35: the simulator
   has no Skullcano strategy yet). Hazard units that stand for a boss's attack (Octog's pod and ink, Mordechai's
   Molten Gold, grenades and beams) carry the boss's scale (`hazard.damage_scale`, opt-in).
@@ -4374,12 +4384,15 @@ the rotation and phases; **the cadence, first casts, health, geometry and the wa
 mechanic is built are ours.** Every phase, ability and spawn carries its own
 `provenance` and `basis`.
 
-- **Boss health: veteran 1.4 M (Shallaos, Ondu, Skash, Rayna), 1.6 M (Selene),
-  minibosses 600-700 k, the Ravager 916 k; normal is 15% of it.** Basis: guess.
-  Only the Ravager's 916 k is a figure from the guides ([JH]); Rayna's two Molten
-  Waves at "about 900k and 520k" [W] say the pool is more than 1 M; Kel Voreth's
-  guide numbers are 1.0-1.2 M. The 15% is the ratio of Stormtalon's Lair and Kel
-  Voreth. Where: the `tuning` of each encounter. Status: guess, to tune (Level 3).
+- **Boss health: the creature formula, no health override** (normal at level 40:
+  Shallaos 527,747, Ondu 1,097,747, Skash 582,747, Rayna 536,907, Selene 468,037,
+  minibosses 248,873-458,083; veteran 771,519, 2,776,409, 1,836,409, 1,516,409,
+  999,659, minibosses 517,704-1,043,204). Basis: derived from the final build's
+  tables (the corrected formula, #229/#230). Jabbithole's Drop 5 veteran pages
+  (Ravager 916 k, Ondu 2.43 M, Rayna 1.33 M) are an older era; Rayna's two Molten
+  Waves at "about 900k and 520k" [W] fit her final-build 1.52 M. Until 2026-10-12
+  the tuning held guesses (veteran 0.6-1.6 M, normal 15% of it). Where: the
+  `tuning` of each encounter; `tools/research/sanctuary.py`. Status: derived.
 - **Normal damage scale 0.08 on bosses, minibosses and trash.** Basis: GitHub #169,
   as in Stormtalon's Lair and Kel Voreth (the client's CreatureLevel x Group Prime
   damage kills a level-appropriate group in seconds); trash gets it too (Kel Voreth

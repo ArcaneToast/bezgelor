@@ -19,16 +19,20 @@ is a guess is in the [WildStar delta](wildstar-delta.md)).
 
 ## The sources, from most to least useful to us
 
-| Source | What it can settle | How far to trust it |
-|---|---|---|
-| **Jabbithole**, the crowd-sourced database (2014-2017); the site is down, Wayback Machine copies remain | Levels, health, ability lists, **vendor stock**, drop lists, quest and event objectives | Good for lists and numbers an addon could read. Its drop percentages are each item's share of recorded drops, **not** a per-kill rate |
-| **The NexusForever world database** (retail captures, later edited) | Where creatures stood and faced, their stats, patrol routes | Strong for placement; says nothing about behaviour |
-| **Dulfy's guides** (Wayback copies) | Boss health, interrupt counts, phase thresholds | Good for what it states; rarely gives cooldowns |
-| **Official news and patch notes** | Intended rules, changes, "1-2 day" respawns | Authoritative on intent, thin on numbers |
-| **The WildStar wikis** (Fandom) | Walkthroughs, ability descriptions | Mixed, written by players |
-| **Addons** such as Catalog (boss loot lists, built from Jabbithole and WildHeap) | Which items a boss could drop | A derivative of the above |
-| **Developer posts** (forums, Reddit) | Aggro, leash, threat, drop rules, if a developer said them | High if found; we have found none yet |
-| **Video** | Cadence, kill times, telegraph durations | The best of all, **if a person reads it** |
+Bezgelor targets the **final live game** (after WildStar: Reloaded and free-to-play), the build of the client we run. Each
+source has an era. When an older source agrees with the final era, our value is checked twice; when it disagrees, we keep the
+final build's value and label the older figure as a different era.
+
+| Source | Era | What it can settle | How far to trust it |
+|---|---|---|---|
+| **Jabbithole**, the crowd-sourced database (2014-2017); the site is down, Wayback Machine copies remain | Before Reloaded: each page records the last version it saw (mostly Drop 5; some Drop 4, Drop 3, launch, open beta) | Levels, health, ability lists, **vendor stock**, drop lists, quest and event objectives | Good for lists and numbers an addon could read. Its drop percentages are each item's share of recorded drops, **not** a per-kill rate |
+| **The NexusForever world database** (retail captures, later edited) | Final live era: the captured zones hold free-to-play NPCs (the Protostar Store Consultant, zone envoys) and an Arcterra Emissary | Where creatures stood and faced, their health and level, patrol routes | Strong for placement and stats; says nothing about behaviour; no dungeons or raids |
+| **Dulfy's guides** (Wayback copies) | July 2014 (launch) | Boss health, interrupt counts, phase thresholds | Good for what it states; rarely gives cooldowns |
+| **Official news and patch notes** | Dated | Intended rules, changes, "1-2 day" respawns | Authoritative on intent, thin on numbers |
+| **The WildStar wikis** (Fandom) | Mostly launch (2014) | Walkthroughs, ability descriptions | Mixed, written by players |
+| **Addons** such as Catalog (boss loot lists, built from Jabbithole and WildHeap) | As their sources | Which items a boss could drop | A derivative of the above |
+| **Developer posts** (forums, Reddit) | Dated | Aggro, leash, threat, drop rules, if a developer said them | High if found; we have found none yet |
+| **Video** | Dated | Cadence, kill times, telegraph durations | The best of all, **if a person reads it** |
 
 We found no combat-log parsing site for WildStar.
 
@@ -63,13 +67,16 @@ shown), had nothing (*filled*) or the sources are silent (*no source*). What it 
   names an item we lack; Reloaded revised quest rewards, so most of those are version differences.
 * **Vendor stock does not.** Of the 66 vendors with a retail list, 56 differ from ours and 33 share no item with ours. The retail lists are now
   facts, ready to replace the generated stock ([#213](https://github.com/jrimmer/bezgelor/issues/213)).
-* **Creature health needs a decision.** Two retail sources, the spawn captures in the NexusForever world database and the archived
-  Jabbithole pages, give the same health for the same creature at the same level (112 of 120 comparisons). It is higher than our
-  client-table formula gives for most open-world creatures (median ours/retail 0.80). Why is open: the archive pages predate WildStar:
-  Reloaded (2015), our client tables are from the final build.
+* **Creature health is settled.** Two retail sources, the spawn captures in the NexusForever world database (final era) and the
+  archived Jabbithole pages (Drop 5), gave the same health for the same creature at the same level, about 20% more than our formula.
+  The formula missed a term: retail max health is BaseHealth' + 14 x Stamina', with the creature's own Creature2OverrideProperties
+  values replacing the default. It now reproduces 2,240 of 2,255 captured creatures (25 before), the open-world archive pages, 45 of 53
+  archived raid figures and the wiki's launch figures for Skullcano. Older instance pages that still differ are an earlier era: the
+  final build's override rows are higher, and we follow the final build. See the
+  [semantic registry](semantic-registry.md) ("Creature default properties").
 * **Bosses.** Dulfy's veteran guides give the same interrupt armor as our encounter data for 7 of 8 bosses checked, and different
-  numbers for a few mechanics (for example Aethros's Tempest is a 15-second cast in the guide). The retail health of 53 raid creatures
-  replaced our formula estimates.
+  numbers for a few mechanics (for example Aethros's Tempest is a 15-second cast in the guide). Of the 53 raid creatures with an archived
+  health, 45 equal the corrected formula exactly; the others keep the final build's value with the archived figure noted as an older era.
 * **Rules from patch notes.** A Carbine post of July 2014 states the dungeon loot rule (20% for the final boss to roll the superb
   table, 10% per bonus medal roll); Reloaded made wildlife neutral in Northern Wilds, Algoroc, Celestion, Crimson Isle and Everstar Grove;
   and it put Kel Voreth at level 25 (an older archive page says 20).

@@ -318,5 +318,21 @@ the harvest fetched 630 NPC pages and 703 quest pages at about 15 a minute, newe
 the latest snapshots settle Stormtalon: 225,000 health on normal at level 20 and 1,115,109 on veteran at level 50 (Blade-Wind 1,000,014 and Aethros 1,089,659
 on veteran; Dulfy says "1 million" for both and "1.1 million" for Stormtalon).
 
-**Still open.** Why creature health on the retail servers (captures and archive agree) differs from the client-table formula. Whether the
-captures predate Reloaded is not recorded. Cadence of abilities, aggro and leash, and per-kill drop rates are not in any of these sources.
+**Eras (2026-10-12).** Bezgelor targets the final live game (after Reloaded and free-to-play), the build of our client. The era of each source:
+
+| Source | Era | How we know |
+|---|---|---|
+| NexusForever world database (retail captures) | Final live era (after free-to-play, 2016 or later) | Every starting zone holds a Protostar Store Consultant (Creature2 73334, the free-to-play store), every levelling zone a zone envoy (75298-75314), Algoroc and Deradune a Redmoon Recruiter, Thayd an Arcterra Emissary (75993; Arcterra came after free-to-play); the highest captured ids sit at the top of the final Creature2 range (75999). No dungeon or raid is captured |
+| Jabbithole NPC pages | Mostly Drop 5 (1,972 facts), some Drop 4 (110), launch (26), Drop 3 (14), open beta (6), "live" (8): all before Reloaded | The footer's version tag, kept on every fact as `game_version` |
+| Dulfy's guides | July 2014 (launch) | Publication dates |
+| Fandom wiki boss pages | Mostly launch (2014) | Page text; patch-note pages cover Reloaded |
+| Patch notes | Dated | Their own dates |
+
+**Creature health, settled.** The captures and the archive agreed with each other and not with our formula because the formula missed a
+term: retail max health is BaseHealth' + 14 x Stamina', with Creature2OverrideProperties values replacing the default as they stand. It
+reproduces the final-era captures (8,616 of 8,734 captured creature-level pairs), the Drop 5 open-world pages, 45 of 53 Drop 5 raid figures and
+the wiki's launch figures for Skullcano. Where Drop 5 instance pages differ, the final build's override rows are higher (Blade-Wind's veteran
+page reads 1,000,014 = the old 1,000,000 override + 14; the final row is 1,150,000), so those pages are an older era and Bezgelor keeps the final
+build's value. Details: [the semantic registry](../community/semantic-registry.md), "Creature default properties".
+
+**Still open.** Cadence of abilities, aggro and leash, and per-kill drop rates are not in any of these sources.

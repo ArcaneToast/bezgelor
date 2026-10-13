@@ -31,8 +31,8 @@ Data records: **reference 376, derived 10103, guess 1994** (12473 records).
 | Economy and items | 1 | 2 | 5 | 18 / 158 |
 | Combat and classes | 0 | 0 | 0 | 17 / 119 |
 | Social | 0 | 0 | 0 | 12 / 93 |
-| Server and tooling | 0 | 0 | 0 | 60 / 206 |
-| **All** | 376 | 10103 | 1994 | 191 / 1097 |
+| Server and tooling | 0 | 0 | 0 | 59 / 206 |
+| **All** | 376 | 10103 | 1994 | 190 / 1097 |
 
 ## Instances and bosses
 
@@ -1741,7 +1741,7 @@ Guesses (18 of 549 records; reference 62, derived 469, guess 18):
 
 ### Chosen in code
 
-178 entries in the designed-values register: 30 guess or to tune, 123 designed with a stated basis, 13 deviations from NexusForever, 12 taken from the client.
+178 entries in the designed-values register: 30 guess or to tune, 122 designed with a stated basis, 13 deviations from NexusForever, 13 taken from the client.
 
 **Combat Training Room (#103)**: 9 entries, 1 guess or to tune.
 
@@ -2544,7 +2544,7 @@ Guesses (2 of 3 records; reference 1, derived 0, guess 2):
 
 ### Chosen in code
 
-206 entries in the designed-values register: 60 guess or to tune, 142 designed with a stated basis, 1 deviations from NexusForever, 3 taken from the client.
+206 entries in the designed-values register: 59 guess or to tune, 142 designed with a stated basis, 1 deviations from NexusForever, 4 taken from the client.
 
 **Account security: 2-Step Verification (#21)**: 12 entries, 1 guess or to tune.
 
@@ -2614,9 +2614,8 @@ Guesses (2 of 3 records; reference 1, derived 0, guess 2):
 
 **Provenance and the WildStar delta**: 4 entries, 0 guess or to tune.
 
-**Sanctuary of the Swordmaiden (dungeon, Level 1 and 2)**: 17 entries, 3 guess or to tune.
+**Sanctuary of the Swordmaiden (dungeon, Level 1 and 2)**: 17 entries, 2 guess or to tune.
 
-* Boss health: veteran 1.4 M (Shallaos, Ondu, Skash, Rayna), 1.6 M (Selene), minibosses 600-700 k, the Ravager 916 k; normal is 15% of it. (guess, to tune (Level 3))
 * Normal damage scale 0.08 on bosses, minibosses and trash. (guess, until #169 has a root fix)
 * Soft enrage after 15 minutes (normal) / 10 (veteran): +50% over the tuned damage (0.12 / 1.5 as an absolute scale). (guess)
 

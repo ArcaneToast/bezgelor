@@ -8,8 +8,10 @@
     python3 -I tools/semantics/report.py --lint FILE   # the lint's findings for one file (JSON)
     python3 -I tools/semantics/report.py --lint-objectives FILE   # the content-script lint (event objective ids) for one file
 
-Reads apps/bezgelor_data/priv/semantics/{quest_objectives,prerequisites,spell_effects,public_event_objectives}.json (hand-maintained)
-and coverage.json (written by apps/bezgelor_world/test/semantics/generalisation_test.exs).
+Reads apps/bezgelor_data/priv/semantics/{quest_objectives,prerequisites,spell_effects,public_event_objectives,
+creature_properties}.json (hand-maintained) and coverage.json (written by
+apps/bezgelor_world/test/semantics/generalisation_test.exs). A registry with `static_coverage` (creature
+properties: a comparison with retail captures) takes its coverage from there instead.
 Reproducible: no timestamps; the same inputs give the same bytes.
 """
 import glob
@@ -21,7 +23,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SEM = os.path.join(ROOT, "apps/bezgelor_data/priv/semantics")
 OUT = os.path.join(ROOT, "docs/community/semantic-registry.md")
-SUBSYSTEMS = ["quest_objectives", "prerequisites", "spell_effects", "public_event_objectives"]
+SUBSYSTEMS = ["quest_objectives", "prerequisites", "spell_effects", "public_event_objectives", "creature_properties"]
 STATUSES = ["established", "probable", "hypothesis", "unknown"]
 EVIDENCE_KINDS = {"client-decompile", "client-lua", "client-table", "data-correlation", "nf", "retail-capture",
                   "guide", "patch-note", "observation"}
@@ -212,9 +214,16 @@ def pct(a, b):
     return "%d%%" % round(100.0 * a / b) if b else "n/a"
 
 
+def coverage_of(sub, reg, cov):
+    """The generalisation test's coverage, or the registry's own `static_coverage` (a retail comparison)."""
+    if sub in cov:
+        return cov[sub]
+    return {k: v for k, v in reg.get("static_coverage", {}).items() if not k.startswith("_")}
+
+
 def subsystem_section(sub, reg, cov, findings):
     vals = reg["values"]
-    covs = cov.get(sub, {})
+    covs = coverage_of(sub, reg, cov)
     lines = ["## %s" % reg["title"], "", reg["summary"], "",
              "Registry: [`apps/bezgelor_data/priv/semantics/%s.json`](../../apps/bezgelor_data/priv/semantics/%s.json); table `%s`." % (sub, sub, reg["table"]), ""]
     # status counts
@@ -240,10 +249,11 @@ def subsystem_section(sub, reg, cov, findings):
     strong = [v for v, e in vals.items() if e["status"] in ("established", "probable")]
     srows = sum(covs.get(v, {}).get("rows", 0) for v in strong)
     shandled = sum(covs.get(v, {}).get("handled", 0) for v in strong)
-    unit = "conditions" if sub == "prerequisites" else "rows"
+    unit = {"prerequisites": "conditions", "creature_properties": "captures"}.get(sub, "rows")
     specials = [f for f in findings]
     registered_specials = sum(len(e.get("special_cases", [])) for e in list(vals.values()) + list(reg["fields"].values()))
-    lines += ["Coverage (data %s our implementation handles generically, from the generalisation test):" % unit, "",
+    source = reg.get("static_coverage", {}).get("_source") if sub not in cov else None
+    lines += [("Coverage (%s): " % source if source else "Coverage (data %s our implementation handles generically, from the generalisation test):" % unit), "",
               "* all %s: **%d of %d** (%s);" % (unit, handled, rows, pct(handled, rows)),
               "* %s of established or probable values: **%d of %d** (%s);" % (unit, shandled, srows, pct(shandled, srows)),
               "* special cases: **%d** registered; the lint finds %d per-id code path%s in the implementation (%d unlisted)." % (
@@ -265,12 +275,12 @@ def subsystem_section(sub, reg, cov, findings):
     for v in sorted(vals, key=int):
         e = vals[v]
         c = covs.get(v, {"rows": 0, "handled": 0})
-        if sub != "quest_objectives" and c["rows"] == 0 and e["status"] in ("unknown", "hypothesis") and not e["consumers"]:
+        if sub not in ("quest_objectives", "creature_properties") and c["rows"] == 0 and e["status"] in ("unknown", "hypothesis") and not e["consumers"]:
             continue  # unused types without a consumer: counted above, listed in the registry
         cons = ", ".join("`%s`" % x.split(" ")[0] for x in e["consumers"][:2]) + (" +%d" % (len(e["consumers"]) - 2) if len(e["consumers"]) > 2 else "")
         lines.append("| %s | %s | %s | %d | %s |%s %s |" % (v, e["name"], e["status"], c["rows"], pct(c["handled"], c["rows"]) if c["rows"] else "",
                                                           " %d |" % c.get("scripted", 0) if scripted else "", cons))
-    if sub != "quest_objectives":
+    if sub not in ("quest_objectives", "creature_properties"):
         unused = [v for v in vals if covs.get(v, {"rows": 0})["rows"] == 0]
         source = {"prerequisites": "PrerequisiteType.tbl", "public_event_objectives": "the client's PublicEventObjectiveType enum"}.get(
             sub, "the client's SpellEffectType enum")
@@ -281,6 +291,12 @@ def subsystem_section(sub, reg, cov, findings):
                   "visual; the dispatch handles %d. Where they differ the row's conditions stop it (self-targeted crowd control, "
                   "damage to oneself, unmodelled ForcedMove kinds) or the classification is broader than the handler." % (static, rows, handled)]
     lines.append("")
+    # a subsystem whose meaning lives in its fields (creature properties): list them
+    if reg.get("static_coverage"):
+        lines += ["### Fields", "", "| field | meaning | status |", "|---|---|---|"]
+        for fname, e in reg["fields"].items():
+            lines.append("| %s | %s | %s |" % (fname, e["meaning"].replace("|", "\\|"), e["status"]))
+        lines.append("")
     # per-type data columns that are established or probable
     strong_cols = [(v, c, ce) for v in sorted(vals, key=int) for c, ce in sorted(vals[v].get("columns", {}).items())
                    if ce["status"] in ("established", "probable")]
@@ -370,7 +386,7 @@ def render(regs, cov, lints):
            "<!-- Generated by tools/semantics/report.py from apps/bezgelor_data/priv/semantics; do not edit by hand. -->", "",
            "An emulator has to reconstruct what every field of the game's data means. The risk is a model that reproduces the "
            "cases it was shown and grows special cases for the rest: increasingly coherent while increasingly wrong. This page "
-           "tracks what we know about the meaning of four generic subsystems, how sure we are, and how much of the real data our "
+           "tracks what we know about the meaning of five generic subsystems, how sure we are, and how much of the real data our "
            "implementation handles without per-id code. The format is defined in "
            "[docs/design/semantic-registry.md](../design/semantic-registry.md); data provenance (where values come from) is "
            "in [wildstar-delta.md](wildstar-delta.md).", "",
@@ -382,7 +398,7 @@ def render(regs, cov, lints):
     for sub in SUBSYSTEMS:
         reg = regs[sub]
         c = {s: sum(1 for e in reg["values"].values() if e["status"] == s) for s in STATUSES}
-        covs = cov.get(sub, {})
+        covs = coverage_of(sub, reg, cov)
         rows = sum(x["rows"] for x in covs.values())
         h = sum(x["handled"] for x in covs.values())
         out.append("| %s | %d | %s | %d of %d (%s) | %d |" % (reg["title"], len(reg["values"]), " | ".join(str(c[s]) for s in STATUSES),
