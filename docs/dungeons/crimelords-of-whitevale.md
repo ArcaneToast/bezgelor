@@ -1148,12 +1148,34 @@ Pounder), Protostar (Hackerbot, Hammerbots), Thermock police and citizens
   each minor gang; titles "Don" (veteran gold), "The Street Rat" (reference, [ACH]).
   Achievement category 82 (derived).
 
+## Implementation status (2026-10-13)
+
+Built to **Level 2** (`docs/research/2026-10-13-crimelords-of-whitevale.md`; client test #262, leftovers #263-#267; data and generator: `crimelords-of-whitevale.json`,
+`tools/research/crimelords.py`; the choices: `docs/design/designed-values.md`, "Crimelords of Whitevale").
+
+| Part | Built as |
+|---|---|
+| Entry and exit | `!instance enter 1323 [veteran]`, the Sim Core 51915 (InstancePortal 92) in Wilderrun; the start is the Blood Scions Clubhouse; no lockout (reference) |
+| The adventure | map script `Scripts.CrimelordsOfWhitevale` + `.Event` + `.Flow`: the intro, the Retaliation vote (24), six rounds of "What's Next?" votes (28-33) and "Which Gang?" votes (34-37), interludes, the Null Point attack (151), the finale of the chosen gang (367-369), medals |
+| The 42 events | `public_event_dungeons.json`: each sub-event is a chain of steps (objectives, creatures, credit by kill / activation / conversation / presence, counts, deadlines); variants for districts, gangs and prisons |
+| Goonbot, Onghr, Cap'n Barugh, Tragg, Overbot, Haggar, Bad Cop Skarn, Kozrek, Ma and Pa Thrasher, the three deserters, the three contractors, the four Krogg lieutenants (twice: Galixio's list and the Meatlocker), the Hackerbot | encounter scripts from the archived ability lists and health (reference), phases where a source names them, waves, mines and hounds |
+| Trash | 32 kits (`trash[]`) for the gang creatures of the events: the archived ability lists; nine base-population packs and eight citizens |
+| Medals | bronze / silver / gold = the objectives 5225-5227 held unless the adventure is lost, an hour passes, someone dies (1000 points each) |
+
+Not built (labelled in the data, filed as enhancement issues): the Hoverbikes (mounting, the ride, the theft), carrying (crates, parts,
+loot), the CSI minigames (hacking, disabling, reviving), the escort of the hostages and of First Mate Barugh, the finding objectives
+(Deserters, Assassination, hostages), the poison gas and the blizzard's cold, the gates between the contractors' rooms, Cap'n Barugh's
+Blazing Sword chase and veteran laser, Overbot's Power Surge shield, Kozrek's antidote, notoriety, the rookie challenge (5186), the
+Octagon rematch (vote 38) and the vendors and upgrade depots of the hub, and every position that is not an anchor of the tables.
+
 ## Open questions
 
-1. The scoring formula (notoriety) and medal thresholds.
+1. The scoring formula (notoriety) and medal thresholds (built: three held objectives, 1000 points each).
 2. Which "What's Next?" vote is offered when (28-33 are the six pairs; the rule that
-   picks the pair is not documented).
+   picks the pair is not documented; built as six rounds, see "Implementation status").
 3. Positions: the city is large (475 WorldLocation2 rows); most are unreferenced.
+4. Whether the completes-the-event flag (0x10) on every objective of the five War in the Streets events means "any one of these"
+   (built as: a chain, the event ends with its last step).
 
 ## Appendix: other derived abilities
 

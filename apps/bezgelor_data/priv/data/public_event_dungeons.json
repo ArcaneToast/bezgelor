@@ -2,6 +2,247 @@
   "_comment": "How each dungeon's public event runs (BezgelorWorld.PublicEvent.Definitions). The objectives, their types, counts, failure timers, WorldLocation2 anchors and medal points are the client tables (derived, PublicEvent / PublicEventObjective). Their order, which objectives are active from the start, which ones a script holds or fails, the medal thresholds and the counts given to count-less script objectives are designs, labelled per event; see docs/dungeons/<slug>.md and docs/design/designed-values.md ('Dungeons').",
   "events": [
     {
+      "id": 109,
+      "name": "No Place Like Home (Crimelords of Whitevale)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the event (derived). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Crimelords_of_Whitevale (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of crimelords-of-whitevale.json and docs/research/2026-10-13-crimelords-of-whitevale.md. The intro: reach Thermock on the Hoverbikes (a turnstile, built as presence), meet Ric, defeat Goonbot, check ten survivors, scout the three gangs, return to Ric ([WOA], [JH]).",
+      "credit": {
+        "270": {
+          "interact": [
+            23782
+          ]
+        },
+        "274": {
+          "kill": [
+            23843,
+            52112
+          ]
+        },
+        "1396": {
+          "activate": [
+            40297,
+            40514
+          ]
+        },
+        "1404": {
+          "activate": [
+            40363
+          ]
+        },
+        "1405": {
+          "activate": [
+            40372
+          ]
+        },
+        "1406": {
+          "activate": [
+            40369
+          ]
+        },
+        "1485": {
+          "interact": [
+            39707
+          ]
+        }
+      },
+      "counts": {
+        "269": 1,
+        "1396": 10
+      },
+      "enter": [
+        269,
+        307,
+        1407
+      ]
+    },
+    {
+      "id": 111,
+      "name": "Criminal Enterprise: Overclock (Crimelords of Whitevale)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the event (derived). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Crimelords_of_Whitevale (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of crimelords-of-whitevale.json and docs/research/2026-10-13-crimelords-of-whitevale.md. Pick up Overclock from a Shady Character and sell it to six Clockhead Freebots in one of three districts.",
+      "credit": {
+        "275": {
+          "interact": [
+            23695
+          ]
+        },
+        "1112": {
+          "interact": [
+            23695
+          ]
+        },
+        "1113": {
+          "interact": [
+            23695
+          ]
+        },
+        "1688": {
+          "activate": [
+            23698
+          ]
+        },
+        "1689": {
+          "activate": [
+            23698
+          ]
+        },
+        "1690": {
+          "activate": [
+            23698
+          ]
+        }
+      },
+      "counts": {
+        "275": 1,
+        "1112": 1,
+        "1113": 1,
+        "1688": 6,
+        "1689": 6,
+        "1690": 6
+      }
+    },
+    {
+      "id": 112,
+      "name": "Criminal Enterprise: Extortion (Crimelords of Whitevale)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the event (derived). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Crimelords_of_Whitevale (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of crimelords-of-whitevale.json and docs/research/2026-10-13-crimelords-of-whitevale.md. Shake down a merchant, then break 25 goods in 150 s.",
+      "credit": {
+        "276": {
+          "kill": [
+            24189,
+            24190,
+            24191
+          ]
+        },
+        "306": {
+          "interact": [
+            24192
+          ]
+        },
+        "1117": {
+          "interact": [
+            24193
+          ]
+        },
+        "1118": {
+          "interact": [
+            24194
+          ]
+        },
+        "1119": {
+          "kill": [
+            24189,
+            24190,
+            24191
+          ]
+        },
+        "1120": {
+          "kill": [
+            24189,
+            24190,
+            24191
+          ]
+        }
+      },
+      "counts": {
+        "276": 25,
+        "1119": 25,
+        "1120": 25
+      }
+    },
+    {
+      "id": 113,
+      "name": "Criminal Enterprise: Robbery (Crimelords of Whitevale)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the event (derived). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Crimelords_of_Whitevale (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of crimelords-of-whitevale.json and docs/research/2026-10-13-crimelords-of-whitevale.md. Steal twelve Crates of Valuables for Rollo the Fence. Carrying a crate is not built: activating one counts as delivering it (leftover).",
+      "credit": {
+        "277": {
+          "activate": [
+            24302
+          ]
+        },
+        "1051": {
+          "activate": [
+            24302
+          ]
+        },
+        "1052": {
+          "activate": [
+            24302
+          ]
+        },
+        "1095": {
+          "activate": [
+            24302
+          ]
+        }
+      },
+      "counts": {
+        "277": 12,
+        "1051": 12,
+        "1052": 12,
+        "1095": 12
+      }
+    },
+    {
+      "id": 114,
+      "name": "Criminal Enterprise: Hoverbike Theft (Crimelords of Whitevale)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the event (derived). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Crimelords_of_Whitevale (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of crimelords-of-whitevale.json and docs/research/2026-10-13-crimelords-of-whitevale.md. Steal six Darkspur Hoverbikes in 240 s. Driving them to the shipping containers is not built: activating a bike counts as delivering it (leftover).",
+      "credit": {
+        "278": {
+          "activate": [
+            24365
+          ]
+        },
+        "1121": {
+          "activate": [
+            24365
+          ]
+        },
+        "1122": {
+          "activate": [
+            24365
+          ]
+        }
+      },
+      "counts": {
+        "278": 6,
+        "1121": 6,
+        "1122": 6
+      }
+    },
+    {
       "id": 145,
       "name": "The Birth of a Corrupted God (Stormtalon's Lair, world 382)",
       "start": {
@@ -75,6 +316,601 @@
       },
       "provenance": "guess",
       "basis": "designed. Objectives, counts, failure timers (843: 900 s, 2487: 15 s) and medal points are PublicEventObjective rows (derived). The boss order is the dungeon's linear layout (reference, wildstaronline-archive Stormtalon's Lair walkthrough). Active from the start: the timer bonus 3201, the base-population kills 5343, the Pell kill objectives 557/843, the prisoner cages 464, the launch pads 559 and the five challenges (guess: the walkthrough says optionals were revealed progressively; the order is not recorded). Challenges hold unless the map script fails them. Medal thresholds (guess): bronze 1500 = every boss; silver 6000 = bosses + timer bonus (40 min) + base kills; gold 7600 = silver + 1600 points of optionals and challenges (the 2014 rule was bronze = optionals, silver = under 30 min, gold = all challenges and no deaths; the later points rule's thresholds are not in the client)."
+    },
+    {
+      "id": 146,
+      "name": "Crimelords of Whitevale (adventure)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "medal": "points",
+      "thresholds": [
+        1000,
+        2000,
+        3000
+      ],
+      "bonus": [
+        5225,
+        5226,
+        5227
+      ],
+      "hold_unless_failed": [
+        5225,
+        5226,
+        5227
+      ],
+      "may_fail": [
+        5225,
+        5226,
+        5227
+      ],
+      "points": {
+        "5225": 1000,
+        "5226": 1000,
+        "5227": 1000
+      },
+      "counts": {
+        "309": 1
+      },
+      "provenance": "guess",
+      "basis": "The adventure's own event: six main objectives (derived: PublicEventObjective 309, 315, 318, 1482, 1483, 1484) driven by the map script, and three unnamed initial objectives 5225-5227 (derived: flags 0x2000505, no text, no target) that we take for the bronze, silver and gold medal (guess): bronze holds unless the adventure is lost, silver unless an hour passes, gold unless somebody dies (reference: the achievements \"under 60 minutes\" and \"no team deaths\", https://wildstaronline-archive.fandom.com/wiki/Crimelords_of_Whitevale and the achievement category 82); each is worth 1000 points against the thresholds 1000 / 2000 / 3000 (designed). The retail medal combined deaths, time and notoriety ([WOA]); notoriety is not built."
+    },
+    {
+      "id": 148,
+      "name": "No Merrier Place Than Hell (Skullcano, world 1263)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "medal": "points",
+      "thresholds": [
+        6300,
+        8800,
+        10600
+      ],
+      "sequence": [
+        [
+          322
+        ],
+        [
+          323
+        ],
+        [
+          324
+        ]
+      ],
+      "bonus": [
+        321,
+        333,
+        334,
+        335,
+        336,
+        365,
+        440,
+        3203,
+        5345,
+        840,
+        941,
+        942,
+        943,
+        944
+      ],
+      "hold_unless_failed": [
+        838,
+        839,
+        840,
+        941,
+        942,
+        943,
+        944
+      ],
+      "counts": {
+        "3203": 1,
+        "339": 1,
+        "340": 1,
+        "5345": 19
+      },
+      "credit": {
+        "334": {
+          "kill": [
+            37751,
+            24578,
+            24579,
+            24580,
+            24581,
+            24618,
+            37752,
+            24913,
+            24914,
+            24916,
+            24919,
+            24920,
+            24512,
+            24510,
+            24514,
+            25561,
+            24910,
+            24908,
+            24911,
+            25562,
+            24486,
+            24894,
+            24490,
+            24896
+          ]
+        },
+        "335": {
+          "activate": [
+            24679
+          ]
+        },
+        "333": {
+          "activate": [
+            24675
+          ]
+        },
+        "365": {
+          "activate": [
+            25230
+          ]
+        },
+        "338": {
+          "kill": [
+            24680,
+            24921
+          ]
+        }
+      },
+      "phase_on": [
+        {
+          "phase": 1,
+          "on": "succeeded:339"
+        },
+        {
+          "phase": 2,
+          "on": "succeeded:340"
+        }
+      ],
+      "provenance": "guess",
+      "basis": "designed. Objectives, their texts, categories, counts, medal points and target groups are the client tables (derived); the order (Thunderfoot, a branch, Octog, Mordechai) follows https://wildstaronline-archive.fandom.com/wiki/Skullcano and the anchors. Medals by points like the other dungeons: bosses 3 x 500 = 1500; optionals 321 Tugga 500, 440 Gruh'ar 500, six of 300 (333, 334, 335, 336, 365 and the path's own 337 or 338) and Kill Enemies 5345 2000 = 4800; the timer bonus 3203 2500; challenges 300 each: 841, 941-944 and the path's 838 or 839 = 1800 (840 has no points in the table). The two paths are worth the same, so the thresholds do not depend on the branch (guess: bronze = every boss and optional, the launch rule of https://wildstaronline-archive.fandom.com/wiki/Skullcano): bronze 6300; silver 8800 = bronze + the 45-minute bonus; gold 10600 = silver + the challenges. The branch (339 Chasm / 340 Cavern) is chosen at random when Thunderfoot dies (the research does not know how retail chose; guess) and its objectives, the other path's challenge failing, follow."
+    },
+    {
+      "id": 151,
+      "name": "Defend the Null Point! (Crimelords of Whitevale)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the event (derived). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Crimelords_of_Whitevale (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of crimelords-of-whitevale.json and docs/research/2026-10-13-crimelords-of-whitevale.md. The Null Point is attacked: stop the arsonists, put out the fires and kill the Protostar Hackerbot. (Disrupt the Darkspur robbery, 330, is a second way to end the event in the tables; it is not built.)",
+      "credit": {
+        "331": {
+          "kill": [
+            24774,
+            52127
+          ]
+        },
+        "332": {
+          "kill": [
+            24737,
+            52256
+          ]
+        },
+        "361": {
+          "activate": [
+            24773
+          ]
+        }
+      },
+      "counts": {
+        "331": 4,
+        "361": 3
+      }
+    },
+    {
+      "id": 157,
+      "name": "Reconstructive Memory Dive (Datascape, world 1333)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "sequence": [
+        [
+          385
+        ],
+        [
+          395,
+          396,
+          397
+        ],
+        [
+          398
+        ],
+        [
+          399
+        ]
+      ],
+      "bonus": [
+        386,
+        2048,
+        2049,
+        387,
+        388,
+        389,
+        390,
+        392,
+        393,
+        394,
+        648,
+        649,
+        650,
+        1876,
+        1877,
+        1878,
+        1879,
+        1880,
+        1881,
+        1882,
+        1888,
+        1889,
+        1890,
+        2503,
+        2504,
+        2505,
+        2506,
+        2507,
+        2508,
+        2509,
+        2510,
+        2511,
+        2512,
+        2513,
+        2514,
+        2515,
+        2516,
+        2517,
+        2518,
+        2519,
+        2520,
+        2521,
+        2522,
+        2523,
+        2524,
+        2525,
+        2526,
+        2579,
+        2580,
+        2581,
+        2583,
+        2584,
+        2585,
+        2586,
+        2587,
+        2588,
+        2589,
+        2651,
+        2652
+      ],
+      "counts": {
+        "395": 1,
+        "396": 1,
+        "397": 1,
+        "392": 1,
+        "394": 1,
+        "648": 1,
+        "649": 1,
+        "650": 1,
+        "2503": 1,
+        "2505": 1,
+        "2506": 1,
+        "2507": 1,
+        "2508": 1,
+        "2509": 1,
+        "2510": 1,
+        "2511": 1,
+        "2512": 1,
+        "2513": 1,
+        "2514": 1,
+        "2515": 1,
+        "2518": 1,
+        "2519": 1,
+        "2520": 1,
+        "2523": 1,
+        "2524": 1,
+        "2525": 1,
+        "2521": 9,
+        "2517": 3,
+        "2516": 18,
+        "2526": 3
+      },
+      "credit": {
+        "385": {
+          "kill": [
+            30495
+          ]
+        },
+        "390": {
+          "kill": [
+            30497
+          ]
+        },
+        "393": {
+          "kill": [
+            30498
+          ]
+        },
+        "399": {
+          "kill": [
+            30505
+          ]
+        },
+        "387": {
+          "kill": [
+            31885
+          ]
+        },
+        "1876": {
+          "kill": [
+            48168
+          ]
+        },
+        "1877": {
+          "kill": [
+            48171
+          ]
+        },
+        "388": {
+          "kill": [
+            31677
+          ]
+        },
+        "1882": {
+          "kill": [
+            31674
+          ]
+        },
+        "389": {
+          "kill": [
+            48295
+          ]
+        },
+        "1878": {
+          "kill": [
+            48916
+          ]
+        },
+        "1879": {
+          "kill": [
+            48917
+          ]
+        },
+        "1880": {
+          "kill": [
+            48177
+          ]
+        },
+        "1888": {
+          "kill": [
+            49985
+          ]
+        },
+        "1889": {
+          "kill": [
+            48065
+          ]
+        },
+        "1890": {
+          "kill": [
+            48374
+          ]
+        },
+        "1881": {
+          "kill": [
+            56200
+          ]
+        }
+      },
+      "provenance": "guess",
+      "basis": "designed. Objectives, texts, counts and anchors are the client tables (derived, PublicEvent 157 / PublicEventObjective 377-4663). The order follows the guides (reference, https://wildstar.fandom.com/wiki/Datascape): the System Daemons guard the way into the Oculus (385), then the three elemental pairs (395-397: Megalith, Hydroflux and Visceralus with their weekly partners), then Avatus (399); the three branch bosses, the wings' minibosses, the Oculus probes and the challenges are bonus objectives (any order). Challenges are held by the map script (Datascape) and advanced when their boss dies unless failed. The meters (Firewall Power 1465, Weather Cycle 1619, Corruption Shield 1557, Exit Power 1817, Dehydration 2609 and the essences) are set by the bosses' scripts. No medal: raids had none."
+    },
+    {
+      "id": 159,
+      "name": "From Archives into Armies (Genetic Archives, world 1462)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "sequence": [
+        [
+          2433
+        ],
+        [
+          2388,
+          2389,
+          2390,
+          2391
+        ],
+        [
+          415
+        ]
+      ],
+      "bonus": [
+        410,
+        412,
+        411,
+        413,
+        416,
+        2393,
+        2394,
+        2395,
+        2396,
+        2397,
+        2450,
+        2452,
+        2453,
+        2454,
+        2455,
+        2498,
+        2499,
+        2500,
+        2501,
+        2502,
+        2572,
+        2573,
+        2574,
+        2575,
+        2576,
+        2577,
+        2602,
+        2603,
+        2604,
+        2605,
+        2615,
+        2702
+      ],
+      "counts": {
+        "2498": 1,
+        "2499": 1,
+        "2500": 1,
+        "2501": 1,
+        "2502": 1,
+        "2572": 1,
+        "2573": 1,
+        "2574": 1,
+        "2575": 1,
+        "2576": 1,
+        "2577": 1,
+        "2602": 1,
+        "2603": 1,
+        "2604": 1,
+        "2605": 1,
+        "2615": 1,
+        "2702": 1,
+        "415": 1,
+        "416": 1,
+        "2393": 1,
+        "2394": 1,
+        "2452": 6,
+        "2453": 1,
+        "2450": 7,
+        "2454": 4,
+        "2455": 6
+      },
+      "credit": {
+        "410": {
+          "kill": [
+            49198
+          ]
+        },
+        "412": {
+          "kill": [
+            52969
+          ]
+        },
+        "411": {
+          "kill": [
+            52974
+          ]
+        },
+        "413": {
+          "kill": [
+            54032
+          ]
+        },
+        "416": {
+          "kill": [
+            53608
+          ]
+        },
+        "415": {
+          "kill": [
+            49395
+          ]
+        },
+        "2450": {
+          "kill": [
+            56125
+          ]
+        },
+        "2452": {
+          "kill": [
+            56095
+          ]
+        },
+        "2453": {
+          "kill": [
+            56185
+          ]
+        },
+        "2454": {
+          "kill": [
+            56169,
+            56170
+          ]
+        },
+        "2455": {
+          "kill": [
+            56225
+          ]
+        },
+        "2397": {
+          "kill": [
+            56178
+          ]
+        },
+        "2396": {
+          "kill": [
+            56184
+          ]
+        },
+        "2433": {
+          "kill": [
+            56377
+          ]
+        },
+        "2395": {
+          "kill": [
+            54968
+          ]
+        },
+        "2393": {
+          "kill": [
+            54785
+          ]
+        },
+        "2394": {
+          "kill": [
+            54787
+          ]
+        },
+        "2388": {
+          "kill": [
+            56174
+          ]
+        },
+        "2389": {
+          "kill": [
+            56106
+          ]
+        },
+        "2390": {
+          "kill": [
+            54935
+          ]
+        },
+        "2391": {
+          "kill": [
+            55066
+          ]
+        }
+      },
+      "provenance": "guess",
+      "basis": "designed. Objectives, texts, counts and anchors are the client tables (derived, PublicEvent 159 / PublicEventObjective 410-4651). The order follows the guides (reference, https://wildstar.fandom.com/wiki/Genetic_Archives): Act 1 ends with the Fetid Miscreation (2433), the four Malfunctioning minibosses (2388-2391) are the Ohmna seal, then Dreadphage Ohmna (415); the other bosses, minibosses, event rooms and challenges are bonus objectives (any order). Challenges are held by the map script (GeneticArchives) and advanced when their boss dies unless failed. Counts of count-less objectives: one kill, or the units the room spawns (designed). The four power-core meters (2157-2160) are set by Ohmna's script. No medal: raids had none."
     },
     {
       "id": 161,
@@ -226,125 +1062,6 @@
       ],
       "provenance": "guess",
       "basis": "designed. Objectives, their texts, categories, counts, medal points and target groups are the client tables (derived); the order (Blood Pit, Grond, Drokk, Trogun) follows https://wildstaronline-archive.fandom.com/wiki/Ruins_of_Kel_Voreth and the anchors; which creature credits which objective comes from the target groups (derived). Medals by points like the other dungeons (medal \"points\"): the bosses are 3 x 500 = 1500, the optional objectives 6 x 375 + Gurka 500 = 2750, the timer bonus 2500, the four challenges that can be built 4 x 400 = 1600 (845 has no points in the table; 846 and 5344, 400 and 2000, are not built). Thresholds (guess, from the launch rule of https://web.archive.org/web/2015/http://dulfy.net/2014/07/13/wildstar-veteran-kel-voreth-dungeon-guide/: bronze = optionals, silver = in time, gold = challenges): bronze 4250 = every boss and every optional; silver 6750 = bronze + the timer bonus (40 min); gold 8350 = silver + the four challenges. The briefing (1695) completes on entry (guess: the hologram NPCs are not spawned)."
-    },
-    {
-      "id": 148,
-      "name": "No Merrier Place Than Hell (Skullcano, world 1263)",
-      "start": {
-        "kind": "script"
-      },
-      "scope": "instance",
-      "medal": "points",
-      "thresholds": [
-        6300,
-        8800,
-        10600
-      ],
-      "sequence": [
-        [
-          322
-        ],
-        [
-          323
-        ],
-        [
-          324
-        ]
-      ],
-      "bonus": [
-        321,
-        333,
-        334,
-        335,
-        336,
-        365,
-        440,
-        3203,
-        5345,
-        840,
-        941,
-        942,
-        943,
-        944
-      ],
-      "hold_unless_failed": [
-        838,
-        839,
-        840,
-        941,
-        942,
-        943,
-        944
-      ],
-      "counts": {
-        "3203": 1,
-        "339": 1,
-        "340": 1,
-        "5345": 19
-      },
-      "credit": {
-        "334": {
-          "kill": [
-            37751,
-            24578,
-            24579,
-            24580,
-            24581,
-            24618,
-            37752,
-            24913,
-            24914,
-            24916,
-            24919,
-            24920,
-            24512,
-            24510,
-            24514,
-            25561,
-            24910,
-            24908,
-            24911,
-            25562,
-            24486,
-            24894,
-            24490,
-            24896
-          ]
-        },
-        "335": {
-          "activate": [
-            24679
-          ]
-        },
-        "333": {
-          "activate": [
-            24675
-          ]
-        },
-        "365": {
-          "activate": [
-            25230
-          ]
-        },
-        "338": {
-          "kill": [
-            24680,
-            24921
-          ]
-        }
-      },
-      "phase_on": [
-        {
-          "phase": 1,
-          "on": "succeeded:339"
-        },
-        {
-          "phase": 2,
-          "on": "succeeded:340"
-        }
-      ],
-      "provenance": "guess",
-      "basis": "designed. Objectives, their texts, categories, counts, medal points and target groups are the client tables (derived); the order (Thunderfoot, a branch, Octog, Mordechai) follows https://wildstaronline-archive.fandom.com/wiki/Skullcano and the anchors. Medals by points like the other dungeons: bosses 3 x 500 = 1500; optionals 321 Tugga 500, 440 Gruh'ar 500, six of 300 (333, 334, 335, 336, 365 and the path's own 337 or 338) and Kill Enemies 5345 2000 = 4800; the timer bonus 3203 2500; challenges 300 each: 841, 941-944 and the path's 838 or 839 = 1800 (840 has no points in the table). The two paths are worth the same, so the thresholds do not depend on the branch (guess: bronze = every boss and optional, the launch rule of https://wildstaronline-archive.fandom.com/wiki/Skullcano): bronze 6300; silver 8800 = bronze + the 45-minute bonus; gold 10600 = silver + the challenges. The branch (339 Chasm / 340 Cavern) is chosen at random when Thunderfoot dies (the research does not know how retail chose; guess) and its objectives, the other path's challenge failing, follow."
     },
     {
       "id": 166,
@@ -578,284 +1295,1477 @@
       "no_reward": true
     },
     {
-      "id": 159,
-      "name": "From Archives into Armies (Genetic Archives, world 1462)",
+      "id": 281,
+      "name": "War in the Streets: Assassination (Crimelords of Whitevale)",
       "start": {
         "kind": "script"
       },
       "scope": "instance",
-      "sequence": [
-        [
-          2433
-        ],
-        [
-          2388,
-          2389,
-          2390,
-          2391
-        ],
-        [
-          415
-        ]
-      ],
-      "bonus": [
-        410,
-        412,
-        411,
-        413,
-        416,
-        2393,
-        2394,
-        2395,
-        2396,
-        2397,
-        2450,
-        2452,
-        2453,
-        2454,
-        2455,
-        2498,
-        2499,
-        2500,
-        2501,
-        2502,
-        2572,
-        2573,
-        2574,
-        2575,
-        2576,
-        2577,
-        2602,
-        2603,
-        2604,
-        2605,
-        2615,
-        2702
-      ],
-      "counts": {
-        "2498": 1,
-        "2499": 1,
-        "2500": 1,
-        "2501": 1,
-        "2502": 1,
-        "2572": 1,
-        "2573": 1,
-        "2574": 1,
-        "2575": 1,
-        "2576": 1,
-        "2577": 1,
-        "2602": 1,
-        "2603": 1,
-        "2604": 1,
-        "2605": 1,
-        "2615": 1,
-        "2702": 1,
-        "415": 1,
-        "416": 1,
-        "2393": 1,
-        "2394": 1,
-        "2452": 6,
-        "2453": 1,
-        "2450": 7,
-        "2454": 4,
-        "2455": 6
-      },
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the event (derived). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Crimelords_of_Whitevale (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of crimelords-of-whitevale.json and docs/research/2026-10-13-crimelords-of-whitevale.md. Kill the negotiator and three couriers of the chosen gang, then its assassin. (Find the assassin, 120 s, is not built.)",
       "credit": {
-        "410": {
+        "1053": {
           "kill": [
-            49198
+            38330,
+            52133
           ]
         },
-        "412": {
+        "1054": {
           "kill": [
-            52969
+            23805,
+            52093
           ]
         },
-        "411": {
+        "1055": {
           "kill": [
-            52974
+            24705,
+            52123
           ]
         },
-        "413": {
+        "1056": {
           "kill": [
-            54032
+            38415,
+            52136,
+            43608
           ]
         },
-        "416": {
+        "1057": {
           "kill": [
-            53608
+            23842,
+            52110
           ]
         },
-        "415": {
+        "1058": {
           "kill": [
-            49395
+            24756,
+            52125
           ]
         },
-        "2450": {
+        "1059": {
           "kill": [
-            56125
+            38416,
+            52137
           ]
         },
-        "2452": {
+        "1060": {
           "kill": [
-            56095
+            23818,
+            52100
           ]
         },
-        "2453": {
+        "1061": {
           "kill": [
-            56185
-          ]
-        },
-        "2454": {
-          "kill": [
-            56169,
-            56170
-          ]
-        },
-        "2455": {
-          "kill": [
-            56225
-          ]
-        },
-        "2397": {
-          "kill": [
-            56178
-          ]
-        },
-        "2396": {
-          "kill": [
-            56184
-          ]
-        },
-        "2433": {
-          "kill": [
-            56377
-          ]
-        },
-        "2395": {
-          "kill": [
-            54968
-          ]
-        },
-        "2393": {
-          "kill": [
-            54785
-          ]
-        },
-        "2394": {
-          "kill": [
-            54787
-          ]
-        },
-        "2388": {
-          "kill": [
-            56174
-          ]
-        },
-        "2389": {
-          "kill": [
-            56106
-          ]
-        },
-        "2390": {
-          "kill": [
-            54935
-          ]
-        },
-        "2391": {
-          "kill": [
-            55066
+            24757,
+            52126
           ]
         }
       },
-      "provenance": "guess",
-      "basis": "designed. Objectives, texts, counts and anchors are the client tables (derived, PublicEvent 159 / PublicEventObjective 410-4651). The order follows the guides (reference, https://wildstar.fandom.com/wiki/Genetic_Archives): Act 1 ends with the Fetid Miscreation (2433), the four Malfunctioning minibosses (2388-2391) are the Ohmna seal, then Dreadphage Ohmna (415); the other bosses, minibosses, event rooms and challenges are bonus objectives (any order). Challenges are held by the map script (GeneticArchives) and advanced when their boss dies unless failed. Counts of count-less objectives: one kill, or the units the room spawns (designed). The four power-core meters (2157-2160) are set by Ohmna's script. No medal: raids had none."
+      "counts": {
+        "1054": 3,
+        "1055": 1,
+        "1057": 3,
+        "1058": 1,
+        "1060": 3,
+        "1061": 1
+      },
+      "no_complete": [
+        1053,
+        1054,
+        1056,
+        1057,
+        1059,
+        1060
+      ]
     },
     {
-      "id": 667,
-      "name": "Protogames Academy (world 3173)",
+      "id": 282,
+      "name": "War in the Streets: Ambush (Crimelords of Whitevale)",
       "start": {
         "kind": "script"
       },
       "scope": "instance",
-      "medal": "points",
-      "thresholds": [
-        4000,
-        6500,
-        10000
-      ],
-      "sequence": [
-        [
-          4341
-        ],
-        [
-          4342
-        ],
-        [
-          4496
-        ],
-        [
-          4495
-        ],
-        [
-          4497
-        ],
-        [
-          4498
-        ],
-        [
-          4499
-        ],
-        [
-          4346
-        ]
-      ],
-      "bonus": [
-        4436,
-        4437,
-        4438,
-        4439,
-        4487,
-        4517,
-        4518,
-        4519,
-        4930,
-        4931,
-        4932,
-        4933,
-        4934,
-        4935,
-        4936,
-        4960,
-        5156
-      ],
-      "hold_unless_failed": [
-        4436,
-        4437,
-        4438,
-        4439,
-        4487,
-        4517,
-        4518,
-        4519,
-        4930,
-        4931,
-        4933,
-        4934,
-        5156
-      ],
-      "counts": {
-        "4960": 1,
-        "4341": 1,
-        "4342": 1,
-        "4496": 1,
-        "4495": 1,
-        "4497": 1,
-        "4498": 1,
-        "4499": 1
-      },
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
       "provenance": "guess",
-      "basis": "designed. Objectives, texts, counts, medal points and target groups are the client tables (derived); the order (Invulnotron, Gromka, Iruki, then Seek-N-Slaughter, Icebox Mk. 2 and Super-Invulnotron in the Seminar, Wrathbone) is the order of the objectives and anchors (https://wildstar.fandom.com/wiki/Protogames_Academy, https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/). Medal points: bosses 500 + 500 + 750 + 500 + 500 + 750 + 500 = 4000; Immortal (4436) 3500; the timer bonus 4960 2500 (23 minutes); the seven veteran-only challenges 4930-4936 500 each. Thresholds (guess: no source gives them; the launch rule of Skullcano: bronze = all objectives, silver = within the time limit, gold = silver plus the challenges): bronze 4000 (every boss), silver 6500 (+ the 23-minute bonus), gold 10000 (+ no deaths). On normal the veteran-only challenges are failed at the start, and on veteran the ones that need a mechanic we have not built (4930, 4931, 4932, 4933) are, so that no medal points are given for them."
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the event (derived). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Crimelords_of_Whitevale (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of crimelords-of-whitevale.json and docs/research/2026-10-13-crimelords-of-whitevale.md. Ambush a convoy (its guards), then its VIP.",
+      "credit": {
+        "1062": {
+          "kill": [
+            52063,
+            52205,
+            52064,
+            52206,
+            52066,
+            52207,
+            52067,
+            52208
+          ]
+        },
+        "1064": {
+          "kill": [
+            52075,
+            52215
+          ]
+        },
+        "1065": {
+          "kill": [
+            52068,
+            52209,
+            52069,
+            52210,
+            52070,
+            52212,
+            52073
+          ]
+        },
+        "1067": {
+          "kill": [
+            52076,
+            52216
+          ]
+        },
+        "1068": {
+          "kill": [
+            52074,
+            52214,
+            52082,
+            52218,
+            52083,
+            24427
+          ]
+        },
+        "1070": {
+          "kill": [
+            52077,
+            52217
+          ]
+        }
+      },
+      "counts": {
+        "1062": 6,
+        "1064": 1,
+        "1065": 6,
+        "1067": 1,
+        "1068": 6,
+        "1070": 1
+      },
+      "no_complete": [
+        1062,
+        1065,
+        1068
+      ]
+    },
+    {
+      "id": 283,
+      "name": "War in the Streets: Pilfer (Crimelords of Whitevale)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the event (derived). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Crimelords_of_Whitevale (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of crimelords-of-whitevale.json and docs/research/2026-10-13-crimelords-of-whitevale.md. Steal fifteen crates of contraband from a gang in 210 s, retrieve its hidden stash in 180 s and deliver it to Rollo (first of the three loot sites).",
+      "credit": {
+        "1071": {
+          "activate": [
+            37967
+          ]
+        },
+        "1074": {
+          "activate": [
+            23803
+          ]
+        },
+        "1075": {
+          "activate": [
+            37967
+          ]
+        },
+        "1078": {
+          "activate": [
+            23803
+          ]
+        },
+        "1079": {
+          "activate": [
+            37967
+          ]
+        },
+        "1082": {
+          "activate": [
+            23803
+          ]
+        },
+        "1472": {
+          "interact": [
+            24306
+          ]
+        }
+      },
+      "counts": {
+        "1071": 15,
+        "1075": 15,
+        "1079": 15
+      },
+      "no_complete": [
+        1071,
+        1074,
+        1075,
+        1078,
+        1079,
+        1082
+      ]
+    },
+    {
+      "id": 284,
+      "name": "War in the Streets: Claim Turf (Crimelords of Whitevale)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the event (derived). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Crimelords_of_Whitevale (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of crimelords-of-whitevale.json and docs/research/2026-10-13-crimelords-of-whitevale.md. Clear a gang's corner of its members, then claim it by standing there.",
+      "credit": {
+        "1098": {
+          "kill": [
+            23805,
+            52093,
+            23807,
+            52095,
+            23806,
+            52094
+          ]
+        },
+        "1101": {
+          "kill": [
+            23842,
+            52110,
+            23840,
+            52107,
+            23838,
+            52103
+          ]
+        },
+        "1104": {
+          "kill": [
+            23818,
+            52100,
+            23823,
+            52101,
+            23812,
+            52098
+          ]
+        }
+      },
+      "counts": {
+        "1098": 8,
+        "1099": 1,
+        "1101": 8,
+        "1102": 1,
+        "1104": 8,
+        "1105": 1
+      },
+      "enter": [
+        1099,
+        1102,
+        1105
+      ],
+      "no_complete": [
+        1098,
+        1101,
+        1104
+      ]
+    },
+    {
+      "id": 285,
+      "name": "War in the Streets: Gather Intelligence (Crimelords of Whitevale)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the event (derived). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Crimelords_of_Whitevale (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of crimelords-of-whitevale.json and docs/research/2026-10-13-crimelords-of-whitevale.md. Talk to Tony Two-Tongues, then gather intelligence on a gang. Hacking the datachron and the other hidden pieces are not built.",
+      "credit": {
+        "1106": {
+          "activate": [
+            43051
+          ]
+        },
+        "1107": {
+          "activate": [
+            43051
+          ]
+        },
+        "1108": {
+          "kill": [
+            44966,
+            52196,
+            44967,
+            52197
+          ]
+        },
+        "1109": {
+          "kill": [
+            44966,
+            52196,
+            44967,
+            52197
+          ]
+        },
+        "1110": {
+          "kill": [
+            41768
+          ]
+        },
+        "1111": {
+          "kill": [
+            41768
+          ]
+        },
+        "1453": {
+          "interact": [
+            38394
+          ]
+        },
+        "1481": {
+          "interact": [
+            23841,
+            52109
+          ]
+        },
+        "1487": {
+          "kill": [
+            23805,
+            52093
+          ]
+        }
+      },
+      "counts": {
+        "1108": 2,
+        "1109": 2,
+        "1110": 3,
+        "1111": 3,
+        "1487": 2
+      },
+      "no_complete": [
+        1106,
+        1107,
+        1108,
+        1109
+      ]
+    },
+    {
+      "id": 286,
+      "name": "War in the Streets: Sabotage (Crimelords of Whitevale)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the event (derived). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Crimelords_of_Whitevale (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of crimelords-of-whitevale.json and docs/research/2026-10-13-crimelords-of-whitevale.md. One of nine sabotage jobs (three per gang). The CSI minigames (hacking, disabling) are not built: activating the target counts.",
+      "credit": {
+        "1083": {
+          "kill": [
+            38209
+          ]
+        },
+        "1084": {
+          "activate": [
+            38364,
+            52134,
+            52134
+          ]
+        },
+        "1085": {
+          "activate": [
+            38531
+          ]
+        },
+        "1087": {
+          "activate": [
+            38298
+          ]
+        },
+        "1088": {
+          "kill": [
+            38451,
+            52138,
+            38452,
+            52140,
+            38453,
+            52141,
+            38454,
+            52142
+          ]
+        },
+        "1089": {
+          "activate": [
+            38471
+          ]
+        },
+        "1091": {
+          "activate": [
+            38574
+          ]
+        },
+        "1092": {
+          "activate": [
+            39160
+          ]
+        },
+        "1093": {
+          "activate": [
+            39196
+          ]
+        }
+      },
+      "counts": {
+        "1083": 8,
+        "1084": 8,
+        "1085": 8,
+        "1087": 8,
+        "1088": 6,
+        "1089": 6,
+        "1091": 5,
+        "1092": 8,
+        "1093": 6
+      }
+    },
+    {
+      "id": 288,
+      "name": "Sinking Suspicion (Crimelords of Whitevale)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the event (derived). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Crimelords_of_Whitevale (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of crimelords-of-whitevale.json and docs/research/2026-10-13-crimelords-of-whitevale.md. Stop the Darkspur at the dock, untie Galixio's anchor and revive him three times (Reviving CSI, Spell4 41835/44197).",
+      "credit": {
+        "1129": {
+          "activate": [
+            40069,
+            52185
+          ]
+        },
+        "1384": {
+          "kill": [
+            23808,
+            52096,
+            23805,
+            52093,
+            23807,
+            52095
+          ]
+        },
+        "1385": {
+          "activate": [
+            40069,
+            52185
+          ]
+        }
+      },
+      "counts": {
+        "1384": 8,
+        "1385": 3
+      }
+    },
+    {
+      "id": 289,
+      "name": "Galixio's List (Crimelords of Whitevale)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the event (derived). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Crimelords_of_Whitevale (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of crimelords-of-whitevale.json and docs/research/2026-10-13-crimelords-of-whitevale.md. Talk to Galixio, then kill the four Krogg lieutenants in 360 s.",
+      "credit": {
+        "1130": {
+          "interact": [
+            40069,
+            52185,
+            40237,
+            52185
+          ]
+        },
+        "1376": {
+          "kill": [
+            40047,
+            52180
+          ]
+        },
+        "1377": {
+          "kill": [
+            40051,
+            52181
+          ]
+        },
+        "1378": {
+          "kill": [
+            40052,
+            52182
+          ]
+        },
+        "1379": {
+          "kill": [
+            40054,
+            52184
+          ]
+        }
+      }
+    },
+    {
+      "id": 290,
+      "name": "The Meatlocker (Crimelords of Whitevale)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the event (derived). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Crimelords_of_Whitevale (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of crimelords-of-whitevale.json and docs/research/2026-10-13-crimelords-of-whitevale.md. Get inside the Meatlocker, kill the four Darkspur leaders and Tragg.",
+      "credit": {
+        "1372": {
+          "kill": [
+            23801,
+            52091,
+            45227,
+            52198,
+            45228,
+            52199,
+            45229,
+            52200,
+            45230,
+            52201
+          ]
+        },
+        "1489": {
+          "kill": [
+            23801,
+            52091
+          ]
+        }
+      },
+      "counts": {
+        "1131": 1,
+        "1372": 5
+      },
+      "enter": [
+        1131
+      ]
+    },
+    {
+      "id": 291,
+      "name": "Liquid Leverage (Crimelords of Whitevale)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the event (derived). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Crimelords_of_Whitevale (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of crimelords-of-whitevale.json and docs/research/2026-10-13-crimelords-of-whitevale.md. Steal Mama Barugh's Moonshine, talk to First Mate Barugh and blackmail him with it.",
+      "credit": {
+        "1132": {
+          "kill": [
+            39785
+          ]
+        },
+        "1365": {
+          "interact": [
+            39793,
+            52174,
+            52174
+          ]
+        },
+        "1425": {
+          "activate": [
+            39793,
+            52174,
+            52174
+          ]
+        }
+      }
+    },
+    {
+      "id": 292,
+      "name": "Redmoon Rescue (Crimelords of Whitevale)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the event (derived). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Crimelords_of_Whitevale (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of crimelords-of-whitevale.json and docs/research/2026-10-13-crimelords-of-whitevale.md. Get into the Holding Cells, deactivate the gate controls, fight out past Bad Cop Skarn and talk to First Mate Barugh. (Protect First Mate Barugh, 1368, is not built.)",
+      "credit": {
+        "1367": {
+          "activate": [
+            39877
+          ]
+        },
+        "1369": {
+          "kill": [
+            68151,
+            68152,
+            68152
+          ]
+        },
+        "1370": {
+          "interact": [
+            39853,
+            52177,
+            52177
+          ]
+        }
+      },
+      "enter": [
+        1133
+      ]
+    },
+    {
+      "id": 293,
+      "name": "I, Captain (Crimelords of Whitevale)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the event (derived). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Crimelords_of_Whitevale (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of crimelords-of-whitevale.json and docs/research/2026-10-13-crimelords-of-whitevale.md. Meet First Mate Barugh, board the Void's Fury and kill Captain Onghr.",
+      "credit": {
+        "1134": {
+          "interact": [
+            43478,
+            52194,
+            52194
+          ]
+        },
+        "1371": {
+          "kill": [
+            23832,
+            52102
+          ]
+        }
+      },
+      "counts": {
+        "1431": 1
+      },
+      "enter": [
+        1431
+      ]
+    },
+    {
+      "id": 294,
+      "name": "Cornering the Market (Crimelords of Whitevale)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the event (derived). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Crimelords_of_Whitevale (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of crimelords-of-whitevale.json and docs/research/2026-10-13-crimelords-of-whitevale.md. Speak with the Accruals Agent, take the Dropped Ledger and talk to three business owners.",
+      "credit": {
+        "1135": {
+          "interact": [
+            39531,
+            39539,
+            39540
+          ]
+        },
+        "1374": {
+          "interact": [
+            39524
+          ]
+        },
+        "1375": {
+          "activate": [
+            42081
+          ]
+        }
+      },
+      "counts": {
+        "1135": 3
+      }
+    },
+    {
+      "id": 295,
+      "name": "The Contractors (Crimelords of Whitevale)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the event (derived). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Crimelords_of_Whitevale (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of crimelords-of-whitevale.json and docs/research/2026-10-13-crimelords-of-whitevale.md. Three rooms: find the dead recruits, then kill the assassin who killed them (Wric, Jensen, Alcina). The gates between the rooms are not built.",
+      "credit": {
+        "1136": {
+          "activate": [
+            39498,
+            39499
+          ]
+        },
+        "1343": {
+          "kill": [
+            39543,
+            52168
+          ]
+        },
+        "1344": {
+          "activate": [
+            39500,
+            39501
+          ]
+        },
+        "1345": {
+          "kill": [
+            39545,
+            52169
+          ]
+        },
+        "1346": {
+          "activate": [
+            39502,
+            39503
+          ]
+        },
+        "1347": {
+          "kill": [
+            39546,
+            52170
+          ]
+        }
+      },
+      "counts": {
+        "1136": 1,
+        "1343": 1,
+        "1344": 1,
+        "1345": 1,
+        "1346": 1,
+        "1347": 1
+      }
+    },
+    {
+      "id": 296,
+      "name": "Consumer Conference (Crimelords of Whitevale)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the event (derived). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Crimelords_of_Whitevale (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of crimelords-of-whitevale.json and docs/research/2026-10-13-crimelords-of-whitevale.md. Attend the conference, survive the ambush, vent the gas and confront the VP.",
+      "credit": {
+        "1137": {
+          "interact": [
+            39641
+          ]
+        },
+        "1355": {
+          "kill": [
+            23818,
+            52100,
+            23816,
+            52099,
+            23823,
+            52101
+          ]
+        },
+        "1356": {
+          "interact": [
+            23859
+          ]
+        },
+        "1426": {
+          "activate": [
+            40801
+          ]
+        }
+      },
+      "counts": {
+        "1355": 10
+      }
+    },
+    {
+      "id": 298,
+      "name": "The Battle of Rocktown (Crimelords of Whitevale)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the event (derived). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Crimelords_of_Whitevale (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of crimelords-of-whitevale.json and docs/research/2026-10-13-crimelords-of-whitevale.md. Kill the Thrasher Thugs with the Rollers.",
+      "credit": {
+        "1335": {
+          "kill": [
+            23847,
+            52117
+          ]
+        }
+      },
+      "counts": {
+        "1335": 8
+      }
+    },
+    {
+      "id": 299,
+      "name": "Blood Feud (Crimelords of Whitevale)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the event (derived). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Crimelords_of_Whitevale (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of crimelords-of-whitevale.json and docs/research/2026-10-13-crimelords-of-whitevale.md. Defeat \"Ma\" Thrasher.",
+      "credit": {
+        "1140": {
+          "kill": [
+            39373,
+            52167
+          ]
+        }
+      }
+    },
+    {
+      "id": 300,
+      "name": "Death Before Dishonor (Crimelords of Whitevale)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the event (derived). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Crimelords_of_Whitevale (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of crimelords-of-whitevale.json and docs/research/2026-10-13-crimelords-of-whitevale.md. Talk to Zok the Butcher and kill the three deserters. (Finding them, 1303/1306/1309, is not built.)",
+      "credit": {
+        "1141": {
+          "interact": [
+            39987
+          ]
+        },
+        "1304": {
+          "kill": [
+            39011,
+            52149
+          ]
+        },
+        "1307": {
+          "kill": [
+            39012,
+            52150
+          ]
+        },
+        "1310": {
+          "kill": [
+            39013,
+            52151
+          ]
+        }
+      }
+    },
+    {
+      "id": 301,
+      "name": "Big Trouble in Little Mikros (Crimelords of Whitevale)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the event (derived). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Crimelords_of_Whitevale (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of crimelords-of-whitevale.json and docs/research/2026-10-13-crimelords-of-whitevale.md. Find and kill Assassin Kozrek.",
+      "credit": {
+        "1142": {
+          "kill": [
+            39096,
+            52153
+          ]
+        }
+      }
+    },
+    {
+      "id": 302,
+      "name": "Training Day (Crimelords of Whitevale)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the event (derived). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Crimelords_of_Whitevale (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of crimelords-of-whitevale.json and docs/research/2026-10-13-crimelords-of-whitevale.md. Lure Thrasher Thugs and Blademasters into the kill zone (here: kill them), then Pa Thrasher.",
+      "credit": {
+        "1143": {
+          "kill": [
+            23847,
+            52117
+          ]
+        },
+        "1324": {
+          "kill": [
+            39358,
+            52162,
+            39359,
+            52163
+          ]
+        },
+        "1452": {
+          "kill": [
+            39362,
+            52166
+          ]
+        }
+      },
+      "counts": {
+        "1143": 10,
+        "1324": 5,
+        "1452": 1
+      }
+    },
+    {
+      "id": 308,
+      "name": "Hostage Rescue (Mercenary Krugar) (Crimelords of Whitevale)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the event (derived). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Crimelords_of_Whitevale (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of crimelords-of-whitevale.json and docs/research/2026-10-13-crimelords-of-whitevale.md. Get to a prison (the Meatlocker, the Void's Fury or Sub-Basement 101), free the hostage and talk to him. Finding him (timed) and the escort out are not built.",
+      "credit": {
+        "1176": {
+          "activate": [
+            38621
+          ]
+        },
+        "1178": {
+          "interact": [
+            42897
+          ]
+        },
+        "1181": {
+          "activate": [
+            38621
+          ]
+        },
+        "1183": {
+          "interact": [
+            42897
+          ]
+        },
+        "1186": {
+          "activate": [
+            38621
+          ]
+        },
+        "1188": {
+          "interact": [
+            42897
+          ]
+        }
+      },
+      "enter": [
+        1147,
+        1179,
+        1184
+      ]
+    },
+    {
+      "id": 309,
+      "name": "Protect Your Reputation (Crimelords of Whitevale)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the event (derived). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Crimelords_of_Whitevale (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of crimelords-of-whitevale.json and docs/research/2026-10-13-crimelords-of-whitevale.md. Beat up six Thermock Haters in 210 s.",
+      "credit": {
+        "1174": {
+          "kill": [
+            38583,
+            52144,
+            38584,
+            52145,
+            38585,
+            52146,
+            38586,
+            52147,
+            38587,
+            52148,
+            38588,
+            52255
+          ]
+        }
+      },
+      "counts": {
+        "1174": 6
+      }
+    },
+    {
+      "id": 310,
+      "name": "Criminal Enterprise: Arson (Crimelords of Whitevale)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the event (derived). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Crimelords_of_Whitevale (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of crimelords-of-whitevale.json and docs/research/2026-10-13-crimelords-of-whitevale.md. Burn down a building in 240 s: each crate or barrel set alight is a ninth of it (Molotov Cocktail and Burning are the client's; the objective counts 90 percent, here nine things).",
+      "credit": {
+        "1149": {
+          "activate": [
+            42212,
+            42213
+          ]
+        },
+        "1150": {
+          "activate": [
+            42212,
+            42213
+          ]
+        },
+        "1151": {
+          "activate": [
+            42212,
+            42213
+          ]
+        }
+      },
+      "counts": {
+        "1149": 9,
+        "1150": 9,
+        "1151": 9
+      }
+    },
+    {
+      "id": 313,
+      "name": "Return to the Null Point (Crimelords of Whitevale)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the event (derived). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Crimelords_of_Whitevale (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of crimelords-of-whitevale.json and docs/research/2026-10-13-crimelords-of-whitevale.md. Back to the Null Point through a blizzard (stand near a fire or indoors) and the police (pickpocketing is not built).",
+      "enter": [
+        1156
+      ]
+    },
+    {
+      "id": 315,
+      "name": "Criminal Enterprise: Intimidation (Crimelords of Whitevale)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the event (derived). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Crimelords_of_Whitevale (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of crimelords-of-whitevale.json and docs/research/2026-10-13-crimelords-of-whitevale.md. Kill ten rival gang members in 210 s.",
+      "credit": {
+        "1157": {
+          "kill": [
+            25379,
+            52130,
+            23847,
+            52117
+          ]
+        },
+        "1158": {
+          "kill": [
+            25379,
+            52130,
+            23847,
+            52117
+          ]
+        },
+        "1159": {
+          "kill": [
+            25379,
+            52130,
+            23847,
+            52117
+          ]
+        }
+      },
+      "counts": {
+        "1157": 10,
+        "1158": 10,
+        "1159": 10
+      }
+    },
+    {
+      "id": 317,
+      "name": "Criminal Enterprise: Marking Territory (Crimelords of Whitevale)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the event (derived). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Crimelords_of_Whitevale (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of crimelords-of-whitevale.json and docs/research/2026-10-13-crimelords-of-whitevale.md. Paint three Blank Canvases in 210 s.",
+      "credit": {
+        "1165": {
+          "activate": [
+            41426
+          ]
+        },
+        "1166": {
+          "activate": [
+            41426
+          ]
+        },
+        "1167": {
+          "activate": [
+            41426
+          ]
+        }
+      },
+      "counts": {
+        "1165": 3,
+        "1166": 3,
+        "1167": 3
+      }
+    },
+    {
+      "id": 320,
+      "name": "Hostage Rescue (Bloody Zena) (Crimelords of Whitevale)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the event (derived). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Crimelords_of_Whitevale (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of crimelords-of-whitevale.json and docs/research/2026-10-13-crimelords-of-whitevale.md. Get to a prison (the Meatlocker, the Void's Fury or Sub-Basement 101), free the hostage and talk to him. Finding him (timed) and the escort out are not built.",
+      "credit": {
+        "1191": {
+          "activate": [
+            38619
+          ]
+        },
+        "1193": {
+          "interact": [
+            42896
+          ]
+        },
+        "1196": {
+          "activate": [
+            38619
+          ]
+        },
+        "1198": {
+          "interact": [
+            42896
+          ]
+        },
+        "1201": {
+          "activate": [
+            38619
+          ]
+        },
+        "1203": {
+          "interact": [
+            42896
+          ]
+        }
+      },
+      "enter": [
+        1189,
+        1194,
+        1199
+      ]
+    },
+    {
+      "id": 321,
+      "name": "Hostage Rescue (Cogs) (Crimelords of Whitevale)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the event (derived). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Crimelords_of_Whitevale (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of crimelords-of-whitevale.json and docs/research/2026-10-13-crimelords-of-whitevale.md. Get to a prison (the Meatlocker, the Void's Fury or Sub-Basement 101), free the hostage and talk to him. Finding him (timed) and the escort out are not built.",
+      "credit": {
+        "1206": {
+          "activate": [
+            38618
+          ]
+        },
+        "1208": {
+          "interact": [
+            42895
+          ]
+        },
+        "1211": {
+          "activate": [
+            38618
+          ]
+        },
+        "1213": {
+          "interact": [
+            42895
+          ]
+        },
+        "1216": {
+          "activate": [
+            38618
+          ]
+        },
+        "1218": {
+          "interact": [
+            42895
+          ]
+        }
+      },
+      "enter": [
+        1204,
+        1209,
+        1214
+      ]
+    },
+    {
+      "id": 338,
+      "name": "Data Distribution (Crimelords of Whitevale)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the event (derived). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Crimelords_of_Whitevale (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of crimelords-of-whitevale.json and docs/research/2026-10-13-crimelords-of-whitevale.md. Talk to Mister Fuzion and protect him while his data goes out.",
+      "credit": {
+        "1292": {
+          "kill": [
+            23844,
+            23845,
+            52114
+          ]
+        },
+        "1428": {
+          "interact": [
+            38928
+          ]
+        }
+      },
+      "counts": {
+        "1292": 8
+      }
+    },
+    {
+      "id": 339,
+      "name": "The Great Bot Robbery (Crimelords of Whitevale)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the event (derived). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Crimelords_of_Whitevale (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of crimelords-of-whitevale.json and docs/research/2026-10-13-crimelords-of-whitevale.md. Collect bot parts and deposit them (carrying is not built: taking a part counts as depositing it).",
+      "credit": {
+        "1302": {
+          "activate": [
+            39004
+          ]
+        },
+        "1429": {
+          "interact": [
+            38928
+          ]
+        },
+        "1488": {
+          "activate": [
+            39004
+          ]
+        }
+      },
+      "counts": {
+        "1302": 8,
+        "1488": 1
+      }
+    },
+    {
+      "id": 340,
+      "name": "The Salvagers (Crimelords of Whitevale)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the event (derived). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Crimelords_of_Whitevale (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of crimelords-of-whitevale.json and docs/research/2026-10-13-crimelords-of-whitevale.md. Wrangle the Haywire Bots (here: defeat them).",
+      "credit": {
+        "1317": {
+          "kill": [
+            39074,
+            52152
+          ]
+        },
+        "1433": {
+          "interact": [
+            38928
+          ]
+        }
+      },
+      "counts": {
+        "1317": 6
+      }
+    },
+    {
+      "id": 350,
+      "name": "The Rocktown Rollers (Crimelords of Whitevale)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the event (derived). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Crimelords_of_Whitevale (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of crimelords-of-whitevale.json and docs/research/2026-10-13-crimelords-of-whitevale.md. Go to the bar in Brewer's Row and quell seven bar fights.",
+      "credit": {
+        "1327": {
+          "kill": [
+            52078,
+            52079
+          ]
+        }
+      },
+      "counts": {
+        "1327": 7
+      },
+      "enter": [
+        1364
+      ]
+    },
+    {
+      "id": 367,
+      "name": "Loose Ends (Protostar) (Crimelords of Whitevale)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the event (derived). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Crimelords_of_Whitevale (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of crimelords-of-whitevale.json and docs/research/2026-10-13-crimelords-of-whitevale.md. Get to the clubhouse, investigate the special delivery and defeat Overbot.",
+      "credit": {
+        "1399": {
+          "activate": [
+            40256
+          ]
+        },
+        "1400": {
+          "kill": [
+            23809,
+            52097
+          ]
+        }
+      },
+      "enter": [
+        1398
+      ]
+    },
+    {
+      "id": 368,
+      "name": "Loose Ends (Redmoon) (Crimelords of Whitevale)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the event (derived). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Crimelords_of_Whitevale (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of crimelords-of-whitevale.json and docs/research/2026-10-13-crimelords-of-whitevale.md. Get to the clubhouse and defeat the Redmoon Marauders and Cap'n Barugh.",
+      "credit": {
+        "1397": {
+          "kill": [
+            23839,
+            52106,
+            23840,
+            52107,
+            23842,
+            52110,
+            40311,
+            52186
+          ]
+        }
+      },
+      "counts": {
+        "1397": 13
+      },
+      "enter": [
+        1394,
+        1395
+      ]
+    },
+    {
+      "id": 369,
+      "name": "Loose Ends (Darkspur) (Crimelords of Whitevale)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts and failure times: PublicEventObjective rows (derived). Creatures: Creature2 rows named for the event (derived). Order of the steps: the objective texts and https://wildstaronline-archive.fandom.com/wiki/Crimelords_of_Whitevale (reference). Places: the objectives' WorldLocation2 anchors or points near them (guess). The order and the creatures that credit each objective are designed: see the adventure block of crimelords-of-whitevale.json and docs/research/2026-10-13-crimelords-of-whitevale.md. Get to the clubhouse, survive the Darkspur attack and kill Haggar the Hammer.",
+      "credit": {
+        "1413": {
+          "kill": [
+            40440,
+            52188,
+            40441,
+            52189,
+            40442,
+            52190,
+            40443,
+            52191
+          ]
+        },
+        "1414": {
+          "kill": [
+            40406,
+            52187
+          ]
+        }
+      },
+      "counts": {
+        "1413": 11
+      },
+      "enter": [
+        1411,
+        1412
+      ]
     },
     {
       "id": 594,
@@ -1002,210 +2912,90 @@
       "basis": "designed. Objectives, texts, counts and failure times are the client tables (derived); every medalPointValue in the table is 0, so the points are ours (guess): a room 1000 points (a boss room 1500), an optional objective 500, a challenge 250 (https://web.archive.org/web/20150316193131/https://forums.wildstar-online.com/forums/index.php?/topic/121661-game-update-03-feb-2015-the-protogames-initiative/: \"optional objectives earn bonus points and challenges point multipliers\"; the multiplier is written as a flat bonus because no source gives it). Thresholds (guess): bronze 6500 (the six rooms, one may fail), silver 10000, gold 14000. Which rooms are played is drawn per run (routes.rooms of the instance data)."
     },
     {
-      "id": 157,
-      "name": "Reconstructive Memory Dive (Datascape, world 1333)",
+      "id": 667,
+      "name": "Protogames Academy (world 3173)",
       "start": {
         "kind": "script"
       },
       "scope": "instance",
+      "medal": "points",
+      "thresholds": [
+        4000,
+        6500,
+        10000
+      ],
       "sequence": [
         [
-          385
+          4341
         ],
         [
-          395,
-          396,
-          397
+          4342
         ],
         [
-          398
+          4496
         ],
         [
-          399
+          4495
+        ],
+        [
+          4497
+        ],
+        [
+          4498
+        ],
+        [
+          4499
+        ],
+        [
+          4346
         ]
       ],
       "bonus": [
-        386,
-        2048,
-        2049,
-        387,
-        388,
-        389,
-        390,
-        392,
-        393,
-        394,
-        648,
-        649,
-        650,
-        1876,
-        1877,
-        1878,
-        1879,
-        1880,
-        1881,
-        1882,
-        1888,
-        1889,
-        1890,
-        2503,
-        2504,
-        2505,
-        2506,
-        2507,
-        2508,
-        2509,
-        2510,
-        2511,
-        2512,
-        2513,
-        2514,
-        2515,
-        2516,
-        2517,
-        2518,
-        2519,
-        2520,
-        2521,
-        2522,
-        2523,
-        2524,
-        2525,
-        2526,
-        2579,
-        2580,
-        2581,
-        2583,
-        2584,
-        2585,
-        2586,
-        2587,
-        2588,
-        2589,
-        2651,
-        2652
+        4436,
+        4437,
+        4438,
+        4439,
+        4487,
+        4517,
+        4518,
+        4519,
+        4930,
+        4931,
+        4932,
+        4933,
+        4934,
+        4935,
+        4936,
+        4960,
+        5156
+      ],
+      "hold_unless_failed": [
+        4436,
+        4437,
+        4438,
+        4439,
+        4487,
+        4517,
+        4518,
+        4519,
+        4930,
+        4931,
+        4933,
+        4934,
+        5156
       ],
       "counts": {
-        "395": 1,
-        "396": 1,
-        "397": 1,
-        "392": 1,
-        "394": 1,
-        "648": 1,
-        "649": 1,
-        "650": 1,
-        "2503": 1,
-        "2505": 1,
-        "2506": 1,
-        "2507": 1,
-        "2508": 1,
-        "2509": 1,
-        "2510": 1,
-        "2511": 1,
-        "2512": 1,
-        "2513": 1,
-        "2514": 1,
-        "2515": 1,
-        "2518": 1,
-        "2519": 1,
-        "2520": 1,
-        "2523": 1,
-        "2524": 1,
-        "2525": 1,
-        "2521": 9,
-        "2517": 3,
-        "2516": 18,
-        "2526": 3
-      },
-      "credit": {
-        "385": {
-          "kill": [
-            30495
-          ]
-        },
-        "390": {
-          "kill": [
-            30497
-          ]
-        },
-        "393": {
-          "kill": [
-            30498
-          ]
-        },
-        "399": {
-          "kill": [
-            30505
-          ]
-        },
-        "387": {
-          "kill": [
-            31885
-          ]
-        },
-        "1876": {
-          "kill": [
-            48168
-          ]
-        },
-        "1877": {
-          "kill": [
-            48171
-          ]
-        },
-        "388": {
-          "kill": [
-            31677
-          ]
-        },
-        "1882": {
-          "kill": [
-            31674
-          ]
-        },
-        "389": {
-          "kill": [
-            48295
-          ]
-        },
-        "1878": {
-          "kill": [
-            48916
-          ]
-        },
-        "1879": {
-          "kill": [
-            48917
-          ]
-        },
-        "1880": {
-          "kill": [
-            48177
-          ]
-        },
-        "1888": {
-          "kill": [
-            49985
-          ]
-        },
-        "1889": {
-          "kill": [
-            48065
-          ]
-        },
-        "1890": {
-          "kill": [
-            48374
-          ]
-        },
-        "1881": {
-          "kill": [
-            56200
-          ]
-        }
+        "4960": 1,
+        "4341": 1,
+        "4342": 1,
+        "4496": 1,
+        "4495": 1,
+        "4497": 1,
+        "4498": 1,
+        "4499": 1
       },
       "provenance": "guess",
-      "basis": "designed. Objectives, texts, counts and anchors are the client tables (derived, PublicEvent 157 / PublicEventObjective 377-4663). The order follows the guides (reference, https://wildstar.fandom.com/wiki/Datascape): the System Daemons guard the way into the Oculus (385), then the three elemental pairs (395-397: Megalith, Hydroflux and Visceralus with their weekly partners), then Avatus (399); the three branch bosses, the wings' minibosses, the Oculus probes and the challenges are bonus objectives (any order). Challenges are held by the map script (Datascape) and advanced when their boss dies unless failed. The meters (Firewall Power 1465, Weather Cycle 1619, Corruption Shield 1557, Exit Power 1817, Dehydration 2609 and the essences) are set by the bosses' scripts. No medal: raids had none."
+      "basis": "designed. Objectives, texts, counts, medal points and target groups are the client tables (derived); the order (Invulnotron, Gromka, Iruki, then Seek-N-Slaughter, Icebox Mk. 2 and Super-Invulnotron in the Seminar, Wrathbone) is the order of the objectives and anchors (https://wildstar.fandom.com/wiki/Protogames_Academy, https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/). Medal points: bosses 500 + 500 + 750 + 500 + 500 + 750 + 500 = 4000; Immortal (4436) 3500; the timer bonus 4960 2500 (23 minutes); the seven veteran-only challenges 4930-4936 500 each. Thresholds (guess: no source gives them; the launch rule of Skullcano: bronze = all objectives, silver = within the time limit, gold = silver plus the challenges): bronze 4000 (every boss), silver 6500 (+ the 23-minute bonus), gold 10000 (+ no deaths). On normal the veteran-only challenges are failed at the start, and on veteran the ones that need a mechanic we have not built (4930, 4931, 4932, 4933) are, so that no medal points are given for them."
     }
   ]
 }

@@ -72,6 +72,9 @@ LEVELS = [
     dict(slug='ultimate-protogames', title='Ultimate Protogames (dungeon, level 50)', group='Dungeons',
          doc='docs/dungeons/ultimate-protogames.md', phrase='Level 2', level=2, sim=None,
          client_test=246, issues=[(250, 'Level 3'), (247, 'player-action rooms'), (248, 'stealth'), (249, 'unbuilt challenges')]),
+    dict(slug='crimelords-of-whitevale', title='Crimelords of Whitevale (adventure, level 40)', group='Adventures',
+         doc='docs/dungeons/crimelords-of-whitevale.md', phrase='Level 2', level=2, sim=None,
+         client_test=262, issues=[(267, 'Level 3'), (263, 'bikes and carrying'), (264, 'CSI and escorts'), (265, 'boss mechanics'), (266, 'notoriety')]),
     dict(slug='evil-from-the-ether', title='Evil from the Ether (expedition, level 20 to 26)', group='Expeditions',
          doc='docs/research/2026-10-11-matching.md', phrase='Boss encounters', level='1-2', sim=None,
          client_test=167, issues=[(146, 'kits are guesses')]),
@@ -351,7 +354,7 @@ def render_section():
     w('* **Retail reference (label)**: what the report compares against. Always **guess**: see '
       '"How we compare with retail".')
     w('')
-    for group in ('Dungeons', 'Expeditions', 'Raids'):
+    for group in ('Dungeons', 'Adventures', 'Expeditions', 'Raids'):
         w('## %s' % group)
         w('')
         for e in LEVELS:

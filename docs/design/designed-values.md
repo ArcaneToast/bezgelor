@@ -4649,6 +4649,91 @@ Sources: [D4] the Drop 4 patch notes (2015-02-03, the Wayback copy of the forum 
   Basis: derived for the counts and times in the objective rows, guess for the rest. Where: `routes.rooms[].waves`. Status: guess.
 - **Fuse creatures (Squirg Bomber 4 s, Explosive Splorg 5 s, special teams 24 s).** Basis: guess. Where: `extra.fuse`. Status: guess.
 
+## Crimelords of Whitevale (adventure, Level 1 and 2)
+
+Data and scripts: `crimelords-of-whitevale.json` (written by `tools/research/crimelords.py` and its modules; `encounters`, `trash`,
+`spawns`, `adventure`), `public_event_dungeons.json` (events 146 and the 41 sub-events), `Scripts.CrimelordsOfWhitevale`
+(map script), `.Event` (one script per running event), `.Flow` (the rounds as pure functions), `Script.Encounter`. Research:
+`docs/research/2026-10-13-crimelords-of-whitevale.md`, `docs/dungeons/crimelords-of-whitevale.md`. The client tables give the 43 events,
+their 244 objectives (text, count, failure time, flags), the votes 24, 28-38 and every spell ("... - Whitevale Adventure", "PE<n> - ...");
+archived Jabbithole pages give the level 40 and 50 health and the ability lists of every boss and gang creature. No walkthrough with
+numbers survives (the one wiki page the research doc cites is not in the Wayback Machine), so **the order inside a fight, the
+cadences, the thresholds and the rule that picks the next event are ours.** [WOA] is the research doc's wiki page, [JH] Jabbithole.
+
+- **Boss health: the archived pages (Goonbot 202,720 / 398,260; Cap'n Barugh 257,920 / 422,760; Captain Onghr 339,080 / 507,260;
+  Overbot 471,010 / 1,013,314; Haggar 217,000 / 430,500; Bad Cop Skarn 252,462 / 544,869; the Krogg lieutenants 205,600-245,600 /
+  403,260-498,680; the contractors 203,500-223,500 / 403,400-419,000; Kozrek 208,500 / 423,000; "Ma" Thrasher 433,800; "Pa" Thrasher
+  135,840 / 284,252; the deserters 134,670-140,560 / 284,252-331,852; the Hackerbot 109,620 / 205,000).** Basis: reference (Jabbithole,
+  Drop 4 and 5, snapshots 2015-2022, in the basis of every boss; where a page pools several rows the highest figure is the boss's
+  own). Tragg has no veteran page: 1.9 times the normal 266,270 (guess; the ratio of the bosses whose both pages exist). Where:
+  `tuning`. Status: reference / guess (untuned: Level 3). Issue #230 compares these with the formula.
+- **Damage scale 0.08 on normal, veteran untouched.** Basis: #169 (the other dungeons). Status: designed.
+- **Cadences: the first cast of an ability 5-14 s after the pull, repeating every 14-30 s, in the order of the archived list.** Basis:
+  guess (no source gives a cooldown; the spells' own cast, channel and cooldown are respected: the repeat is never shorter than the
+  cast plus 6 s or the spell's cooldown plus 4 s). Where: `abilities[]`. Status: guess.
+- **Interrupt armor: Onghr, Barugh, Tragg, Haggar, Skarn 1; Overbot 2; the rest 0.** Basis: guess (Overbot's Short Circuit is a
+  Moment of Opportunity spell; no armor count is published). Where: `interrupt_armor`. Status: guess.
+- **Phases: Barugh's trooper waves at 75 / 50 / 25% (three troopers, four on veteran); Skarn's K-9 hound at 70 and 35%; Tragg faster
+  grenades below 50%; Onghr's mines and (veteran) Ion Blaster below 50%.** Basis: reference for the existence of the waves and of the
+  hound ([WOA] "waves of troopers"; Creature2 68153 is part of PE292), guess for the numbers. Where: `phases`. Status: guess.
+- **Flash Bang (Spell4 77207) is cast with the rest of Skarn's kit running: the spell row says a 60 s channel, which cannot be how it
+  played.** Basis: derived (the row), guess (the reading); Electrocute and Pulse Blast are `while_casting`. Status: guess.
+- **Captain Onghr's mine is a unit on a player that casts Detonate (Spell4 41716, 10 s cast, 5 m) and the veteran boarding party is
+  two pirates every 45 s.** Basis: reference ("tether mines", "veteran add waves", [WOA]), derived (the spell), guess (cadence,
+  count). Status: guess.
+- **The Blazing Sword chase and the veteran laser of Cap'n Barugh, the Power Surge shield-break of Overbot, Kozrek's antidote and
+  stealth, the gates between the contractors' rooms are not built.** Basis: reference / derived for what they are; filed as
+  enhancements. Status: open.
+- **A sub-event is a chain of steps: the objectives of a step are active together; when all have succeeded the next step's are
+  activated and its creatures arrive. The last step won ends the event.** Basis: designed (the tables give objectives, not their
+  order; the order is the texts' and [WOA]'s). Where: `adventure.events`, `Scripts.CrimelordsOfWhitevale.Event`. Status: designed.
+- **An objective with the completes-the-event flag (0x10) that is not the last step of its chain does not end the event: the
+  definition lists it under `no_complete`.** Basis: designed (the five War in the Streets events 281-285 flag every objective this way, which read literally
+  ends them at the first kill; whether retail meant "any one of these" or something else cannot be told from the tables). Where:
+  `PublicEvent.completes?/2`, `Definitions` field `no_complete`. Status: designed; the open question is in the client-test issue.
+- **Objectives with a count of 0 that are not gathers (type 6) need one credit (`counts` 1).** Basis: designed (the engine
+  never succeeds a count-less objective by counting). Status: designed.
+- **Which creature credits which objective, and how many are spawned: the objective texts and the creature table's `PE<n>`
+  descriptions; the places are the objectives' WorldLocation2 anchors or points on rings around one (districts: three points
+  90-110 m from the Null Point).** Basis: derived for the creatures and anchors, guess for the places. Where: `crimelords_events.py`,
+  `spawns[]`. Status: guess.
+- **Carrying (crates, bikes, bot parts, loot) is not built: activating the thing counts as delivering it.** Basis: designed
+  (the carry states are client Spell4 rows with no server rule). Status: designed.
+- **Percent objectives (Arson 90) count nine things (a crate or a barrel alight is a ninth).** Basis: designed. Status: designed.
+- **Galixio's four lieutenants must die within 360 s of the talk.** Basis: reference (objective 1386's failure time 360000, the
+  text "Kill all four Lieutenants"); the timer runs from the step that brings them. Where: `adventure.events.289.deadline_ms`. Status: reference.
+- **A sub-event of the same id never repeats (an interlude or a pool event comes once).** Basis: designed. Status: designed.
+- **The flow: Retaliation (vote 24, nobody voting: the Redmoon line); six rounds, three of them the chosen gang's vengeance steps and
+  three of the other categories, a category at most twice; the vengeance step is forced when the rounds left equal the steps left;
+  each round is a "What's Next?" vote (28-33) of a random pair of the categories that are still possible; an alliance asks which gang
+  (34-37) and plays that gang's next of three events; Criminal Enterprise and War in the Streets draw an unplayed event; the war variant
+  is the chosen gang's.** Basis: reference for the gold route (Redmoon blackmail, Rollers alliance and curfew, a random Criminal
+  Enterprise, Rollers gang war, jailbreak, the Void's Fury, clubhouse; [WOA]), derived for the votes and their options
+  (PublicEventVote), guess for the rule. Where: `adventure` (`rounds`, `next_votes`, `alliance_votes`), `Flow`. Status: guess.
+- **Alliances: Rocktown Rollers 350 -> 298 -> 299, Sons of Ravok 300 -> 301 -> 302, Geargrinders 338 -> 339 -> 340.** Basis: derived from the
+  spell names ("Rocktown 2", "Rocktown 3", "Ravok 3", "Geargrinders Loyalty 1-3") and the creatures of each event; the order inside
+  a gang follows the loyalty numbers where they exist, guess otherwise. Status: guess.
+- **Interludes: Protect Your Reputation (309) after a Criminal Enterprise, Return to the Null Point (313, the curfew) after a Rollers
+  alliance, a Hostage Rescue (308, 320 or 321, one location of three) after the fourth round, Defend the Null Point! (151) before the
+  finale.** Basis: reference for the curfew after the Rollers ([WOA]; Spell4 53532 "Breaking Curfew" belongs to PE313), guess for the
+  others. Where: `adventure.interludes`. Status: guess.
+- **A sub-event that fails (a deadline, a failure time) still counts as the round; the group is not asked again.** Basis: designed
+  (so that the adventure cannot stall). The finale, if it fails, starts again. Status: designed.
+- **Mounting the Hoverbikes (309) is counted at the start; reaching Thermock (269) is being at the anchor.** Basis: designed (no bike
+  server rule). Status: designed.
+- **The finale of the chosen gang (367 Protostar, 368 Redmoon, 369 Darkspur) after "Return to the Clubhouse"; its onslaught is 1483, its
+  boss 1484.** Basis: derived (PE367-369 are "Loose Ends"; Overbot, Cap'n Barugh and Haggar are their bosses), guess for which
+  objective is the onslaught. Status: guess.
+- **Medals: the three unnamed initial objectives 5225-5227 are bronze (holds unless the adventure is lost), silver (unless an hour
+  passes) and gold (unless somebody dies), 1000 points each, thresholds 1000 / 2000 / 3000.** Basis: reference for the criteria (the
+  achievements "under 60 minutes" and "no team deaths", category 82; [WOA] "medals combine deaths, completion time and notoriety"),
+  guess that these objectives are the medals; notoriety is not built. Where: event 146's `points`, `hold_unless_failed`, `thresholds`.
+  Status: guess.
+- **The start is the Blood Scions Clubhouse (WorldLocation2 32286); the instance is entered with `!instance enter 1323` or the Sim Core
+  51915 in Wilderrun.** Basis: derived (anchor, portal), guess (that the retail run began there). Status: guess.
+- **The city's base population: three packs of three of each gang near its scouting anchor, eight citizens at the Null Point.**
+  Basis: guess. Status: guess.
+
 ## Battlegrounds (Walatiki Temple, Halls of the Bloodsworn)
 
 Rated and unrated battlegrounds in the group finder (`Matching.Pvp`,

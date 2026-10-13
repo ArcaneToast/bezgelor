@@ -881,7 +881,7 @@ defmodule BezgelorWorld.PublicEvent do
       e.status != :active ->
         {e, out}
 
-      (o.def.flags &&& @flag_completes) != 0 and o.def.category == :main ->
+      completes?(e, o) ->
         finish_out({e, out}, :success, now)
 
       true ->
@@ -920,7 +920,7 @@ defmodule BezgelorWorld.PublicEvent do
   defp all_required_done?(e) do
     objectives = Map.values(e.objectives)
 
-    if Enum.any?(objectives, &((&1.def.flags &&& @flag_completes) != 0 and &1.def.category == :main)) do
+    if Enum.any?(objectives, &completes?(e, &1)) do
       false
     else
       required =
@@ -929,6 +929,11 @@ defmodule BezgelorWorld.PublicEvent do
       required != [] and Enum.all?(required, &(&1.status == :succeeded))
     end
   end
+
+  # An objective with the flag 0x10 wins the event when it succeeds, unless the definition's `no_complete` lists it (a script that
+  # plays the event as a chain of steps ends it when the chain does: the Crimelords of Whitevale sub-events).
+  defp completes?(e, o),
+    do: (o.def.flags &&& @flag_completes) != 0 and o.def.category == :main and o.id not in Map.get(e.definition, :no_complete, [])
 
   defp defend_lost(e, out, id, now) do
     o = e.objectives[id]
