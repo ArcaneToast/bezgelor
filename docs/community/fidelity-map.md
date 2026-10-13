@@ -184,6 +184,7 @@ These are the levels of [the instance page](instance-testing.md), copied by `too
 | The Hycrest Insurrection (adventure, level 15, Exile) | 2 | [#268](https://github.com/jrimmer/bezgelor/issues/268) |
 | The Malgrave Trail (adventure, level 45) | 2 | [#281](https://github.com/jrimmer/bezgelor/issues/281) |
 | The Siege of Tempest Refuge (adventure, level 30) | 2 | [#295](https://github.com/jrimmer/bezgelor/issues/295) |
+| War of the Wilds (adventure, level 25) | 2 | [#319](https://github.com/jrimmer/bezgelor/issues/319) |
 | Evil from the Ether (expedition, level 20 to 26) | 1 to 2 | [#167](https://github.com/jrimmer/bezgelor/issues/167) |
 | Outpost M-13 (expedition, level 12 and up) | 1 to 2 | [#167](https://github.com/jrimmer/bezgelor/issues/167) |
 | Datascape (raid, level 50, 20 players) | 2 | [#261](https://github.com/jrimmer/bezgelor/issues/261) |
