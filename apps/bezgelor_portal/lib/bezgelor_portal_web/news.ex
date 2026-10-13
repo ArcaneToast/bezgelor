@@ -4,7 +4,7 @@ defmodule BezgelorPortalWeb.News do
 
   One list, so the two pages cannot disagree. Add a post at the top (newest
   first); a paragraph is a list of text parts, with `{:code, text}` for
-  inline code.
+  inline code and `{:link, path, text}` for a link.
   """
 
   @posts [
@@ -50,7 +50,9 @@ defmodule BezgelorPortalWeb.News do
         [
           "Not yet tested: the Dominion starting areas, zones beyond level 15, and class abilities from level 16 to 50. Vendor stock and drop tables are still largely our own design. Found something wrong in game? Type ",
           {:code, "!bug"},
-          " in chat to report it."
+          " in chat to report it (",
+          {:link, "/help/reporting-bugs", "how it works"},
+          ")."
         ]
       ],
       link: {"/community/docs", "Visit the Workshop →"}

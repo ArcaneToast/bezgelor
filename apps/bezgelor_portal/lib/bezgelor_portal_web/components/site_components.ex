@@ -95,6 +95,8 @@ defmodule BezgelorPortalWeb.SiteComponents do
         <%= case part do %>
           <% {:code, text} -> %>
             <code>{text}</code>
+          <% {:link, href, text} -> %>
+            <a href={href} class="text-[var(--gaming-cyan)] underline">{text}</a>
           <% text -> %>
             {text}
         <% end %>

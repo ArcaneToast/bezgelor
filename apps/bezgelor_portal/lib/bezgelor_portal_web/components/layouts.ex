@@ -660,10 +660,11 @@ defmodule BezgelorPortalWeb.Layouts do
         <!-- Support Section -->
         <div class="footer-gaming-section">
           <h2>Support</h2>
+          <a href="/help">Help</a>
           <a href="/download#faq">FAQ</a>
           <a href="/download#setup">Setup Guide</a>
           <a href="/about#contact">Contact</a>
-          <span class="footer-gaming-note">In the game, type <code>!bug</code></span>
+          <a href="/help/reporting-bugs">In the game, type <code>!bug</code></a>
           <a href="https://github.com/jrimmer/bezgelor/issues" target="_blank" rel="noopener">
             <span class="flex items-center gap-2">
               Bug Reports
