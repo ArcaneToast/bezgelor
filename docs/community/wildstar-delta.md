@@ -2644,6 +2644,6 @@ Guesses (2 of 3 records; reference 1, derived 0, guess 2):
 **World bosses: Kraggar (Level 3)**: 10 entries, 4 guess or to tune.
 
 * Damage scale 0.4 on every hit (properties 141-143 times 0.4, and the raid-wide pulses the script deals) (guess, to tune in the client)
-* Health: the client formula's 14,264,587, no tuning (derived, guess for the target)
+* Health: the creature formula's 16,781,287 (14,264,587 before the Stamina term of 2026-10-12), no tuning (derived, guess for the target)
 * Leash 100 (the generic encounter default is 60) (guess)
 * Interrupt armor: infinite normally, 3 while an earthquake is cast, 5 while Boulder Collapse is cast (guess)

@@ -131,6 +131,26 @@ def newest_sim_reports():
     return {fam: (k[0], k[1], d) for fam, (k, d) in best.items()}
 
 
+_OURS = []
+
+
+def formula_health(data, enc):
+    """The creature formula's health (BezgelorWorld.CreatureProperties) for the encounter's normal creature at the
+    instance's normal level, as "N (formula)"; "client formula" when it cannot be evaluated."""
+    cid = enc.get('creature_id')
+    cid = cid.get('normal') if isinstance(cid, dict) else cid
+    lvl = (data.get('level') or {}).get('normal_creature_level') if isinstance(data.get('level'), dict) else None
+    if isinstance(cid, int) and isinstance(lvl, int):
+        if not _OURS:
+            sys.path.insert(0, os.path.join(ROOT, 'tools', 'ground_truth'))
+            import scope  # noqa: E402  (tools/ground_truth/scope.py: the same formula as the server)
+            _OURS.append(scope.Ours())
+        hp = _OURS[0].max_health(cid, lvl)
+        if hp:
+            return '{:,} (formula)'.format(hp)
+    return 'client formula'
+
+
 def tuning_of(enc):
     t = ((enc.get('script') or {}).get('encounter') or {}).get('tuning') or {}
     return t.get('normal') or {}
@@ -200,7 +220,7 @@ def instance_section(entry, sims, w):
         role = role_of(e)
         t = tuning_of(e)
         lvl = entry.get('level_override', {}).get(eid, entry['level'])
-        health = '{:,}'.format(t['health']) if t.get('health') else 'client formula'
+        health = '{:,}'.format(t['health']) if t.get('health') else formula_health(d, e)
         scale = str(t['damage_scale']) if t.get('damage_scale') is not None else '1.0 (default)'
         row = rows.get(eid)
         if row and t.get('health') and row.get('boss_max_health') not in (None, t['health']):
@@ -308,7 +328,8 @@ def render_section():
     w('')
     w('* **Level**: the fidelity level reached (1 playable, 2 faithful, 3 tuned; see above).')
     w('* **Health (data)** and **Damage scale**: the `tuning` of the encounter in the data file, normal '
-      'difficulty. "client formula" means the health the client\'s creature tables give, with no override. '
+      'difficulty. "(formula)" means no override: the server\'s creature formula (the final build\'s tables, '
+      'BaseHealth\' + 14 x Stamina\'; [semantic registry](semantic-registry.md)) at the instance\'s normal level. '
       'A damage scale of 0.08 means a boss deals 8% of the damage the client formula gives (see how tuning is done).')
     w('* **Simulated kill**: median and range over the simulator runs of the newest report, and how many '
       'of the runs killed the boss. The bots are not players: read it as a relative measure, '

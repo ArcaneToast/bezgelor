@@ -123,7 +123,7 @@ This section is generated. The rows come from the instance data files and from t
 How to read the columns:
 
 * **Level**: the fidelity level reached (1 playable, 2 faithful, 3 tuned; see above).
-* **Health (data)** and **Damage scale**: the `tuning` of the encounter in the data file, normal difficulty. "client formula" means the health the client's creature tables give, with no override. A damage scale of 0.08 means a boss deals 8% of the damage the client formula gives (see how tuning is done).
+* **Health (data)** and **Damage scale**: the `tuning` of the encounter in the data file, normal difficulty. "(formula)" means no override: the server's creature formula (the final build's tables, BaseHealth' + 14 x Stamina'; [semantic registry](semantic-registry.md)) at the instance's normal level. A damage scale of 0.08 means a boss deals 8% of the damage the client formula gives (see how tuning is done).
 * **Simulated kill**: median and range over the simulator runs of the newest report, and how many of the runs killed the boss. The bots are not players: read it as a relative measure, not a prediction.
 * **Wipes / deaths**: totals over all runs.
 * At Level 2 (not simulated), health is the published figure where a guide gives one and an estimate otherwise (Sanctuary of the Swordmaiden: only the Ravager's veteran health is published), and the damage scale is the 0.08 of Stormtalon's Lair; no simulation has tuned either for these dungeons.
@@ -153,10 +153,10 @@ Fidelity level 2. **Not simulated yet.**
 
 | Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
 |---|---:|---:|---:|---|---|---|---|
-| Grond the Corpsemaker | 2 | client formula | 0.08 | not simulated yet |  | none recorded | #177, #176, #172, #173, #174, #175 |
-| Darkwitch Gurka (optional) | 2 | client formula | 0.08 | not simulated yet |  | none recorded | #177, #176, #172, #173, #174, #175 |
-| Slavemaster Drokk | 2 | client formula | 0.08 | not simulated yet |  | none recorded | #177, #176, #172, #173, #174, #175 |
-| Forgemaster Trogun | 2 | client formula | 0.08 | not simulated yet |  | none recorded | #177, #176, #172, #173, #174, #175 |
+| Grond the Corpsemaker | 2 | 341,284 (formula) | 0.08 | not simulated yet |  | none recorded | #177, #176, #172, #173, #174, #175 |
+| Darkwitch Gurka (optional) | 2 | 170,642 (formula) | 0.08 | not simulated yet |  | none recorded | #177, #176, #172, #173, #174, #175 |
+| Slavemaster Drokk | 2 | 213,178 (formula) | 0.08 | not simulated yet |  | none recorded | #177, #176, #172, #173, #174, #175 |
+| Forgemaster Trogun | 2 | 248,048 (formula) | 0.08 | not simulated yet |  | none recorded | #177, #176, #172, #173, #174, #175 |
 
 Issues: [#177](https://github.com/jrimmer/bezgelor/issues/177) (client test); #176 Level 3, #172 veteran, #173 veteran, #174 Gurka, #175 challenge 846.
 
@@ -166,11 +166,11 @@ Fidelity level 2. **Not simulated yet.**
 
 | Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
 |---|---:|---:|---:|---|---|---|---|
-| Stew-Shaman Tugga (optional) | 2 | client formula | 0.08 | not simulated yet |  | none recorded | #202, #207, #203, #204, #205, #206 |
-| Thunderfoot | 2 | client formula | 0.08 | not simulated yet |  | none recorded | #202, #207, #203, #204, #205, #206 |
-| Bosun Octog | 2 | client formula | 0.08 | not simulated yet |  | none recorded | #202, #207, #203, #204, #205, #206 |
-| Quartermaster Gruh'ar (optional) | 2 | client formula | 0.08 | not simulated yet |  | none recorded | #202, #207, #203, #204, #205, #206 |
-| Mordechai Redmoon | 2 | client formula | 0.08 | not simulated yet |  | none recorded | #202, #207, #203, #204, #205, #206 |
+| Stew-Shaman Tugga (optional) | 2 | 376,569 (formula) | 0.08 | not simulated yet |  | none recorded | #202, #207, #203, #204, #205, #206 |
+| Thunderfoot | 2 | 355,709 (formula) | 0.08 | not simulated yet |  | none recorded | #202, #207, #203, #204, #205, #206 |
+| Bosun Octog | 2 | 327,049 (formula) | 0.08 | not simulated yet |  | none recorded | #202, #207, #203, #204, #205, #206 |
+| Quartermaster Gruh'ar (optional) | 2 | 244,019 (formula) | 0.08 | not simulated yet |  | none recorded | #202, #207, #203, #204, #205, #206 |
+| Mordechai Redmoon | 2 | 354,679 (formula) | 0.08 | not simulated yet |  | none recorded | #202, #207, #203, #204, #205, #206 |
 
 Issues: [#202](https://github.com/jrimmer/bezgelor/issues/202) (client test); #207 Level 3, #203 jump-aware tremor, #204 Mordechai, #205 veteran, #206 environment.
 
@@ -180,18 +180,18 @@ Fidelity level 2. **Not simulated yet.**
 
 | Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
 |---|---:|---:|---:|---|---|---|---|
-| Deadringer Shallaos | 2 | client formula | 0.08 | not simulated yet |  | none recorded | #201, #199, #195, #198, #194 |
-| Ondu Lifeweaver | 2 | client formula | 0.08 | not simulated yet |  | none recorded | #201, #199, #195, #198, #194 |
-| Moldwood Overlord Skash | 2 | client formula | 0.08 | not simulated yet |  | none recorded | #201, #199, #195, #198, #194 |
-| Rayna Darkspeaker | 2 | client formula | 0.08 | not simulated yet |  | none recorded | #201, #199, #195, #198, #194 |
-| Spiritmother Selene the Corrupted | 2 | client formula | 0.08 | not simulated yet |  | none recorded | #201, #199, #195, #198, #194 |
-| Corrupted Edgesmith Torian (miniboss) | 2 | client formula | 0.08 | not simulated yet |  | none recorded | #201, #199, #195, #198, #194 |
-| Corrupted Lifecaller Khalee (miniboss) | 2 | client formula | 0.08 | not simulated yet |  | none recorded | #201, #199, #195, #198, #194 |
-| Corrupted Deathbringer Dareia (miniboss) | 2 | client formula | 0.08 | not simulated yet |  | none recorded | #201, #199, #195, #198, #194 |
-| Hammerfist Moldjaw (miniboss) | 2 | client formula | 0.08 | not simulated yet |  | none recorded | #201, #199, #195, #198, #194 |
-| Lifeweaver Guardian (miniboss) | 2 | client formula | 0.08 | not simulated yet |  | none recorded | #201, #199, #195, #198, #194 |
-| Flame-Crazed Demon (miniboss) | 2 | client formula | 0.08 | not simulated yet |  | none recorded | #201, #199, #195, #198, #194 |
-| Elder Moldwood Ravager (miniboss) | 2 | client formula | 0.08 | not simulated yet |  | none recorded | #201, #199, #195, #198, #194 |
+| Deadringer Shallaos | 2 | 527,747 (formula) | 0.08 | not simulated yet |  | none recorded | #201, #199, #195, #198, #194 |
+| Ondu Lifeweaver | 2 | 1,097,747 (formula) | 0.08 | not simulated yet |  | none recorded | #201, #199, #195, #198, #194 |
+| Moldwood Overlord Skash | 2 | 582,747 (formula) | 0.08 | not simulated yet |  | none recorded | #201, #199, #195, #198, #194 |
+| Rayna Darkspeaker | 2 | 536,907 (formula) | 0.08 | not simulated yet |  | none recorded | #201, #199, #195, #198, #194 |
+| Spiritmother Selene the Corrupted | 2 | 468,037 (formula) | 0.08 | not simulated yet |  | none recorded | #201, #199, #195, #198, #194 |
+| Corrupted Edgesmith Torian (miniboss) | 2 | 394,873 (formula) | 0.08 | not simulated yet |  | none recorded | #201, #199, #195, #198, #194 |
+| Corrupted Lifecaller Khalee (miniboss) | 2 | 458,083 (formula) | 0.08 | not simulated yet |  | none recorded | #201, #199, #195, #198, #194 |
+| Corrupted Deathbringer Dareia (miniboss) | 2 | 407,113 (formula) | 0.08 | not simulated yet |  | none recorded | #201, #199, #195, #198, #194 |
+| Hammerfist Moldjaw (miniboss) | 2 | 401,033 (formula) | 0.08 | not simulated yet |  | none recorded | #201, #199, #195, #198, #194 |
+| Lifeweaver Guardian (miniboss) | 2 | 407,113 (formula) | 0.08 | not simulated yet |  | none recorded | #201, #199, #195, #198, #194 |
+| Flame-Crazed Demon (miniboss) | 2 | 248,873 (formula) | 0.08 | not simulated yet |  | none recorded | #201, #199, #195, #198, #194 |
+| Elder Moldwood Ravager (miniboss) | 2 | 407,113 (formula) | 0.08 | not simulated yet |  | none recorded | #201, #199, #195, #198, #194 |
 
 Issues: [#201](https://github.com/jrimmer/bezgelor/issues/201) (client test); #199 Level 3, #195 Shallaos, #198 unmodelled spells, #194 Rayna challenge.
 
@@ -239,9 +239,9 @@ Fidelity level 1-2. **Not simulated yet.**
 
 | Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
 |---|---:|---:|---:|---|---|---|---|
-| Security Chief Kondovich | 1-2 | client formula | 1.0 (default) | not simulated yet |  | none recorded | #167, #146 |
-| Insane Crew Chief (miniboss) | 1-2 | client formula | 1.0 (default) | not simulated yet |  | none recorded | #167, #146 |
-| Katja Zarkhov | 1-2 | client formula | 1.0 (default) | not simulated yet |  | none recorded | #167, #146 |
+| Security Chief Kondovich | 1-2 | 28,300 (formula) | 1.0 (default) | not simulated yet |  | none recorded | #167, #146 |
+| Insane Crew Chief (miniboss) | 1-2 | 11,279 (formula) | 1.0 (default) | not simulated yet |  | none recorded | #167, #146 |
+| Katja Zarkhov | 1-2 | 28,300 (formula) | 1.0 (default) | not simulated yet |  | none recorded | #167, #146 |
 
 Issues: [#167](https://github.com/jrimmer/bezgelor/issues/167) (client test); #146 kits are guesses.
 
@@ -251,8 +251,8 @@ Fidelity level 1-2. **Not simulated yet.**
 
 | Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
 |---|---:|---:|---:|---|---|---|---|
-| "Ransacker" Rorgh | 1-2 | client formula | 1.0 (default) | not simulated yet |  | none recorded | #167, #146 |
-| Hive Queen | 1-2 | client formula | 1.0 (default) | not simulated yet |  | none recorded | #167, #146 |
+| "Ransacker" Rorgh | 1-2 | 4,813 (formula) | 1.0 (default) | not simulated yet |  | none recorded | #167, #146 |
+| Hive Queen | 1-2 | 15,528 (formula) | 1.0 (default) | not simulated yet |  | none recorded | #167, #146 |
 
 Issues: [#167](https://github.com/jrimmer/bezgelor/issues/167) (client test); #146 kits are guesses.
 

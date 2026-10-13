@@ -100,7 +100,7 @@ for 20. Full account: `docs/research/2026-10-12-kraggar.md`; the run:
 | Earthquake pulses | the quakes: 1.2 x assault power, range 30, channel 7-10 s | dealt by the script, armor applied (#182) | derived values, designed delivery |
 | Rending Tremor | 83030: 3.5 x assault power, range 200 | on a completed Collapse | derived values, designed delivery |
 | Seized Earth | 83070: circle 4 m, 45 s, 2.0 x assault power per 0.5 s, snare | under each Rock Toss; invisible cloud 26762 casts it, the script ticks | derived values, designed delivery |
-| Level 50 on spawn, health 14,264,587 | Creature2 26732, CreatureLevel 50 x Raid Prime x tier 6 | scripted spawns had a random level (he was level 11) | derived |
+| Level 50 on spawn, health 16,781,287 | Creature2 26732, the creature formula: (CreatureLevel 50 BaseHealth + 14 x Stamina) x Raid Prime x tier 6 (14,264,587 before 2026-10-12) | scripted spawns had a random level (he was level 11) | derived |
 | Damage scale 0.4, leash 100 | | simulator (20 bots: 6:32 kill, 6 deaths) | guess |
 
 Not built: Seismic Wave (66691, 83033), Landslide adds (72079), the Seized Earth

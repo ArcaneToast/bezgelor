@@ -3810,7 +3810,7 @@
         "normal": {
          "damage_scale": 0.4,
          "provenance": "guess",
-         "basis": "Encounter simulator, 2026-10-12 (docs/community/test-reports/kraggar-sim-2026-10-12.md): 20 level-50 bots in purple dungeon gear kill him in 6:32 with 6 deaths at 0.4 (5:38 with 7 joining mid-fight, 3:21 with 30; 10 bots do not kill him in 10 minutes). At 1.0 the 20 die in under 3 minutes, at 0.25 nobody dies. The bots lack shields, tiered abilities and defensive cooldowns, so 0.4 stands in for them; no retail kill time or death count is published. Health is not tuned: the client formula's 14,264,587 (CreatureLevel 50 x Raid Prime x tier 6, derived) gives the 5-7 minute kill."
+         "basis": "Encounter simulator, 2026-10-12 (docs/community/test-reports/kraggar-sim-2026-10-12.md): 20 level-50 bots in purple dungeon gear kill him in 6:32 with 6 deaths at 0.4 (5:38 with 7 joining mid-fight, 3:21 with 30; 10 bots do not kill him in 10 minutes). At 1.0 the 20 die in under 3 minutes, at 0.25 nobody dies. The bots lack shields, tiered abilities and defensive cooldowns, so 0.4 stands in for them; no retail kill time or death count is published. Health is not tuned: the client formula's 14,264,587 (CreatureLevel 50 x Raid Prime x tier 6, derived) gave the 5-7 minute kill; since 2026-10-12 the formula adds 14 x Stamina and gives 16,781,287, about 18% more (not yet re-simulated, GitHub #254)."
         }
        },
        "provenance": "guess",
