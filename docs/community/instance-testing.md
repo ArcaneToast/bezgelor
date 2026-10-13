@@ -133,15 +133,15 @@ How to read the columns:
 
 ### Stormtalon's Lair (dungeon, level 20)
 
-Fidelity level 3. Simulated with report [stormtalons-lair-sim-2026-10-12.md](test-reports/stormtalons-lair-sim-2026-10-12.md) (commit `09616f24`), 2026-10-12.
+Fidelity level 3. Simulated with report [stormtalons-lair-sim-2026-10-13.md](test-reports/stormtalons-lair-sim-2026-10-13.md) (commit `64505404`), 2026-10-13.
 
 | Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
 |---|---:|---:|---:|---|---|---|---|
-| Blade-Wind the Invoker | 3 | 117,600 | 0.08 | 2:47 (2:16 to 3:18), 2 of 2 killed | 0 / 0 | 2-3 min (normal-mode videos, guess from their length); label: guess | #179, #169, #170, #171, #168 |
-| Aethros | 3 | 137,300 | 0.08 | 1:58 (1:57 to 2:00), 2 of 2 killed | 0 / 2 | 2.5-3.5 min, two Tempests; label: guess | #179, #169, #170, #171, #168 |
-| Stormtalon | 3 | 170,500 | 0.08 | 0:51 (0:43 to 0:59), 2 of 2 killed | 0 / 0 | 3-4 min, two Static Waves; label: guess | #179, #169, #170, #171, #168 |
-| Arcanist Breeze-Binder (optional, random) | 2 | 128,375 | 0.08 | 0:42 (0:39 to 0:46), 2 of 2 killed | 0 / 0 | about 1.5 min; label: guess | #179, #169, #170, #171, #168 |
-| Overseer Drift-Catcher (optional, random) | 2 | 128,375 | 0.08 | 0:35 (0:34 to 0:36), 2 of 2 killed | 0 / 0 | about 1.5 min; label: guess | #179, #169, #170, #171, #168 |
+| Blade-Wind the Invoker | 3 | 117,600 | 0.08 | 2:30 (2:29 to 2:30), 2 of 2 killed | 0 / 0 | 2-3 min (guess: estimate from normal-mode video lengths and descriptions); label: guess | #179, #169, #170, #171, #168 |
+| Aethros | 3 | 220,000 | 0.05 | 3:11 (3:08 to 3:13), 2 of 2 killed | 0 / 5 | 2.5-3.5 min, two Tempests (guess: estimate from normal-mode video lengths and descriptions); label: guess | #179, #169, #170, #171, #168 |
+| Stormtalon | 3 | 650,000 | 0.08 | 3:37 (3:19 to 3:55), 2 of 2 killed | 0 / 0 | 3-4 min, two Static Waves (guess: estimate from normal-mode video lengths and descriptions); label: guess | #179, #169, #170, #171, #168 |
+| Arcanist Breeze-Binder (optional, random) | 2 | 260,000 | 0.08 | 1:25 (1:24 to 1:27), 2 of 2 killed | 0 / 0 | about 1.5 min (guess: estimate from normal-mode video lengths and descriptions); label: guess | #179, #169, #170, #171, #168 |
+| Overseer Drift-Catcher (optional, random) | 2 | 260,000 | 0.08 | 1:09 (1:08 to 1:10), 2 of 2 killed | 0 / 0 | about 1.5 min (guess: estimate from normal-mode video lengths and descriptions); label: guess | #179, #169, #170, #171, #168 |
 
 Issues: [#179](https://github.com/jrimmer/bezgelor/issues/179) (client test); #169 damage scale, #170 telegraph sizes, #171 simulator limits, #168 leftovers.
 
