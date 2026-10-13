@@ -32,6 +32,10 @@
 #                  orphaned run (its agent gone) can't hold a slot forever
 #
 #   scripts/limited.sh --status   shows who holds each slot and who is waiting
+# The whole script is one function, read in full before it runs: editing this file
+# while a job is waiting inside it (bash reads scripts as it goes) can no longer
+# make that job read the new text at the wrong place.
+main() {
 set -euo pipefail
 
 slot_file() { if [ "$1" = 1 ]; then echo "${HOME}/.heavy.lock"; else echo "${HOME}/.heavy.lock.$1"; fi; }
@@ -150,3 +154,6 @@ if command -v systemd-run >/dev/null 2>&1 && systemctl --user is-system-running 
 else
   exec nice -n 10 ionice -c 3 "$@"
 fi
+}
+
+main "$@"
