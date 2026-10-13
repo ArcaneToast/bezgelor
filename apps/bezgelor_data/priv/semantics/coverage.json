@@ -5083,12 +5083,12 @@
       "unhandled": 5
     },
     "dungeon": {
-      "events": 5,
-      "handled": 74,
+      "events": 7,
+      "handled": 103,
       "no_event": 0,
-      "rows": 136,
-      "scripted": 44,
-      "unhandled": 18
+      "rows": 223,
+      "scripted": 86,
+      "unhandled": 34
     },
     "expedition": {
       "events": 2,
@@ -5099,12 +5099,12 @@
       "unhandled": 19
     },
     "no_definition": {
-      "events": 549,
-      "handled": 1064,
+      "events": 547,
+      "handled": 1035,
       "no_event": 0,
-      "rows": 3357,
+      "rows": 3270,
       "scripted": 0,
-      "unhandled": 2293
+      "unhandled": 2235
     },
     "no_event_row": {
       "events": 16,
@@ -5125,7 +5125,7 @@
   },
   "public_event_objectives": {
     "0": {
-      "also_scripted": 9,
+      "also_scripted": 23,
       "errors": [],
       "handled": 228,
       "no_event": 16,
@@ -5485,8 +5485,8 @@
       "no_event": 2,
       "routes": {},
       "rows": 73,
-      "scripted": 0,
-      "unhandled_count": 71,
+      "scripted": 4,
+      "unhandled_count": 67,
       "unhandled_sample": [
         311,
         408,
@@ -5583,8 +5583,8 @@
       "no_event": 2,
       "routes": {},
       "rows": 136,
-      "scripted": 9,
-      "unhandled_count": 125,
+      "scripted": 10,
+      "unhandled_count": 124,
       "unhandled_sample": [
         877,
         972,
@@ -5804,8 +5804,8 @@
         "enter": 3
       },
       "rows": 1068,
-      "scripted": 42,
-      "unhandled_count": 1005,
+      "scripted": 78,
+      "unhandled_count": 969,
       "unhandled_sample": [
         35,
         36,
@@ -5932,8 +5932,8 @@
       "no_event": 2,
       "routes": {},
       "rows": 132,
-      "scripted": 3,
-      "unhandled_count": 127,
+      "scripted": 4,
+      "unhandled_count": 126,
       "unhandled_sample": [
         275,
         309,
@@ -5941,7 +5941,6 @@
         395,
         396,
         397,
-        416,
         489,
         814,
         878,
@@ -5959,7 +5958,8 @@
         893,
         894,
         895,
-        896
+        896,
+        897
       ]
     }
   },

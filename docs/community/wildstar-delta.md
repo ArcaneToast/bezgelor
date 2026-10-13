@@ -22,7 +22,7 @@ Data records: **reference 374, derived 10030, guess 1723** (12127 records).
 | Game area | reference | derived | guess | chosen in code (guess / all) |
 |---|---:|---:|---:|---:|
 | Instances and bosses | 362 | 9729 | 1334 | 30 / 178 |
-| Open world and spawns | 7 | 125 | 25 | 2 / 49 |
+| Open world and spawns | 7 | 125 | 25 | 2 / 52 |
 | Quests, paths and progression | 0 | 107 | 235 | 10 / 108 |
 | New player experience | 0 | 43 | 94 | 5 / 23 |
 | PvP | 4 | 23 | 30 | 24 / 63 |
@@ -32,7 +32,7 @@ Data records: **reference 374, derived 10030, guess 1723** (12127 records).
 | Combat and classes | 0 | 0 | 0 | 17 / 117 |
 | Social | 0 | 0 | 0 | 12 / 93 |
 | Server and tooling | 0 | 0 | 0 | 42 / 173 |
-| **All** | 374 | 10030 | 1723 | 173 / 1058 |
+| **All** | 374 | 10030 | 1723 | 173 / 1061 |
 
 ## Instances and bosses
 
@@ -1581,13 +1581,13 @@ None.
 
 ### Chosen in code
 
-49 entries in the designed-values register: 2 guess or to tune, 38 designed with a stated basis, 7 deviations from NexusForever, 2 taken from the client.
+52 entries in the designed-values register: 2 guess or to tune, 40 designed with a stated basis, 7 deviations from NexusForever, 3 taken from the client.
 
 **Designed spawns (#102)**: 8 entries, 0 guess or to tune.
 
 **Mounts**: 6 entries, 0 guess or to tune.
 
-**Public events**: 25 entries, 2 guess or to tune.
+**Public events**: 28 entries, 2 guess or to tune.
 
 * Spawned event units for events without spawn data: Megatech Contractors x5 and Mercs x8 (142), Redmoon Marauders x8 (147), Bloodfire Arena waves of Stonetusk... (guess)
 * A Rockgnasher Canimid kill counts 5 towards Pikefall's 60 (50 drills or kills) (guess)
