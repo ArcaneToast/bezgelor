@@ -219,6 +219,11 @@
        "kind": "observation",
        "source": "apps/bezgelor_data/lib/bezgelor_data/abilities.ex (slot_unlock/1) and docs/design/designed-values.md",
        "note": "independently, the client's level-up notices list the 4th LAS slot at level 4 where its prerequisite says (177, 4, 4): 'at least'"
+      },
+      {
+       "kind": "data-correlation",
+       "source": "Quest2.prerequisiteId with Quest2.preq_level",
+       "note": "36 quests gate on (1, 4, value) with value equal to their own preq_level ('Venture into Algoroc!' 9452: preq_level 6, (1, 4, 0, 6)); read as > they could not be taken at their own level"
       }
      ],
      "consumers": [
@@ -242,6 +247,11 @@
        "source": "WildStar64.exe 1.7.8.16042 FUN_1404a2090 (integer compare(comparison, actual, value))",
        "address": "0x1404a20d1",
        "note": "setb"
+      },
+      {
+       "kind": "data-correlation",
+       "source": "Prerequisite 4106 and 6232 on Quest2.prerequisiteId",
+       "note": "(1, 5, *, 1), 'level < 1', is held only by prerequisites 4106 and 6232, which gate 52 quests of preq_level 1 to 50, many without a title: a 'never' switch for retired quests ('From the Wreckage' 3479, the old Everstar Grove and Graylight quests). Read as <= 1 the level-1 ones would be offered at level 1"
       }
      ],
      "consumers": [
