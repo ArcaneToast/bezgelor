@@ -42,7 +42,7 @@ defmodule BezgelorWorld.Script.SulakTest do
     # He still has a fight in the final game's tables: the 84xxx kit is in the data.
     kit = BezgelorData.Instances.world_bosses() |> Enum.find(&(&1["slug"] == @slug)) |> get_in(["encounters", Access.at(0), "abilities"])
     assert length(kit) >= 19
-    assert Enum.all?([84_073, 84_155, 84_164, 84_172, 84_291, 84_334, 84_393], &(&1 in Enum.map(kit, fn a -> a["spell4_id"] end)))
+    assert Enum.all?([84_090, 84_155, 84_164, 84_172, 84_291, 84_334, 84_393], &(&1 in Enum.map(kit, fn a -> a["spell4_id"] end)))
   end
 
   defp tough(player, zone) do

@@ -79,7 +79,7 @@ Spell4 rows whose internal description names this boss. Telegraph params follow 
 
 `BezgelorWorld.Scripts.Sulak` on the generic encounter runner, the `WorldBoss` map script and `Scripts.BossKit`. Full account, sources and the client test checklist: `docs/research/2026-10-13-world-bosses-level-2c.md`. Era: the target is the final live game (the Reloaded build of 2015-09-29 and later); older facts are marked with their era.
 
-**Still a fight in the final game?** Yes: 19 `Sulak - Strain Mauler (BOSS - Tank)` Spell4 rows (ids 84073 to 84393, the final build's, the
+**Still a fight in the final game?** Yes: 19 `Sulak - Strain Mauler (BOSS - Tank)` Spell4 rows (ids 84090 to 84393 in the data, and the autos 84073 and 84074, the final build's, the
 newest of the world boss kits), Creature2 44661 (level 50), the crew (Xenophage Burster 73216, Binder 73227, Mutated Ship Captain 73249),
 PublicEvent 641 and the achievement "World Boss: Sulak the Xenophage". Nothing is retired. A data test holds the kit to it.
 

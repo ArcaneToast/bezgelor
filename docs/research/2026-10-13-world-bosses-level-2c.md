@@ -27,7 +27,7 @@ Labels as everywhere (docs/design/provenance.md): **derived** (the client's tabl
 King Plush has ten `[WB] Galeras - King Plush` Spell4 rows, Creature2 71731 (Raid Prime, level 50) and PublicEvent 847;
 Zoetic 46 `[WB] Wilderrun - Zoetic` rows, Creature2 43506 and PublicEvent 491; Renhakul 25 `(Zone Boss) Tower-Engineer` rows
 (the earlier search for "Renhakul" found none because the rows do not carry his name), Creature2 70445 and PublicEvent 870;
-Sulak 19 `Sulak - Strain Mauler` rows (ids 84073 to 84393, the newest kit of the world bosses), Creature2 44661 and PublicEvent
+Sulak 19 `Sulak - Strain Mauler` rows (ids 84090 to 84393 in the data, and the autos 84073 and 84074, the newest kit of the world bosses), Creature2 44661 and PublicEvent
 641. **None is retired**; no retired-style corpse row (description "Retired ...") exists for any of them. A data test per
 boss holds the kit to it (`king_plush_test.exs`, `zoetic_test.exs`, `renhakul_test.exs`, `sulak_test.exs`: "the data").
 
