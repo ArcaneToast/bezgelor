@@ -194,15 +194,25 @@ defmodule BezgelorWorld.DayOne.Report do
 
   defp blocker_md(b) do
     where =
-      [b[:quest] && "quest #{b[:quest]}#{if b[:quest_title], do: " (#{b[:quest_title]})"}", b[:objective] && "objective #{b[:objective]}"]
+      [
+        b[:quest] && "quest #{fmt(b[:quest])}#{if b[:quest_title], do: " (#{fmt(b[:quest_title])})"}",
+        b[:objective] && "objective #{fmt(b[:objective])}"
+      ]
       |> Enum.reject(&is_nil/1)
       |> Enum.join(", ")
 
-    logs = Enum.map_join(b[:logs] || [], "\n", &"    > #{String.replace(&1, "\n", " ")}")
+    logs = Enum.map_join(b[:logs] || [], "\n", &"    > #{String.replace(fmt(&1), "\n", " ")}")
 
-    "- **#{b.kind}** ×#{b.count}#{if where != "", do: " (#{where})"}: #{b[:detail]}" <>
+    "- **#{fmt(b.kind)}** ×#{b.count}#{if where != "", do: " (#{where})"}: #{fmt(b[:detail])}" <>
       if(logs != "", do: "\n" <> logs, else: "")
   end
+
+  # Blockers carry ids, strings and sometimes tuples (a path mission is `{:path, id}`):
+  # a report must never crash a run, so anything that isn't text is inspected.
+  defp fmt(nil), do: ""
+  defp fmt(v) when is_binary(v) or is_atom(v) or is_number(v), do: to_string(v)
+  defp fmt({:path, id}), do: "path mission #{id}"
+  defp fmt(v), do: inspect(v)
 
   defp round1(n) when is_number(n), do: Float.round(n * 1.0, 1)
 end
