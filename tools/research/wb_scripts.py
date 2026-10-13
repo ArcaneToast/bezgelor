@@ -217,9 +217,43 @@ def scorchwing():
     }
 
 
+# -- Dreamspore ---------------------------------------------------------------------------------------------
+
+def dreamspore():
+    return {
+        'module': 'Dreamspore',
+        'provenance': 'guess',
+        'basis': ('Level 2 (docs/research/2026-10-13-world-bosses-level-2.md). Reference: %s renamed her from the Hoarding Stemdragon and '
+                  'gave the encounter "a major update"; %s says to avoid the carrot-like hallucinations her spores cause. Derived: her '
+                  'Spell4 rows (Ellevar - Dreamspore), the Spore Pod (57012) and Impossibly Large Vegetable (57055) creatures. Guess: the '
+                  'cadences, the pods\' lifetime, what the hallucination does.' % (PATCH_0929, GAISCIOCH)),
+        'world_boss': lifecycle('dreamspore'),
+        'encounter': {
+            'creature_id': 30921, 'name': 'Dreamspore', 'leash_range': 100.0, 'despawn_on_reset': True,
+            'auto_attack': [80063, 80064],
+            'on_reset': reset('dreamspore'),
+            'phases': [{'id': 1, 'health_below': 100, 'provenance': 'guess', 'basis': 'no phase or enrage is documented'}],
+            'abilities': [
+                ab('Pollinate', 80065, 10000, 24000, 3000, 'target', 'three cones one after the other (100 degrees, 40 m), a knockback each'),
+                ab('Spore Pods', 63554, 20000, 45000, 3000, 'random_player',
+                   'six pods fall round a player; a pod that is killed (or lives 20 s: a guess) releases spores, poisonous or medicinal'),
+                ab('Pollen Cloud', 64815, 32000, 40000, 3000, 'random_player',
+                   'an 8 m impact under a player and a 5 m cloud for 30 s whose Allergic Reaction (63816) is 10% more damage taken',
+                   hazard={'creature': HAZARD_UNIT, 'linger_ms': 31000, 'faction': 239}, burst={'count': 2, 'every_ms': 3000}),
+                ab('Psychotropic Spores', 63652, 40000, 60000, 5000, 'random_player',
+                   'a 3 m circle on a player (63653, 3 s), 30 s of magic damage (63326) and a hallucination: the carrot'),
+                ab('Net of Thorns', 63705, 28000, 55000, 0, 'self', 'twelve spokes in turn over 6.5 s, a 5 s root (cc 2) and damage'),
+            ],
+            'tuning': tuning(),
+            'provenance': 'guess',
+            'basis': 'derived kit (client tables), guessed cadences; leash 100 as for Kraggar',
+        },
+    }
+
+
 # -- the others are added below ----------------------------------------------------------------------------
 
-BLOCKS = {'metal-maw': metal_maw, 'metal-maw-prime': metal_maw_prime, 'scorchwing': scorchwing}
+BLOCKS = {'metal-maw': metal_maw, 'metal-maw-prime': metal_maw_prime, 'scorchwing': scorchwing, 'dreamspore': dreamspore}
 
 
 # Helper creatures the fights use, which the generated `adds` lists (gen_wb.py) must hold.

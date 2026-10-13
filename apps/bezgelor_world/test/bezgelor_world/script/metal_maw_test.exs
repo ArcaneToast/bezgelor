@@ -152,6 +152,7 @@ defmodule BezgelorWorld.Script.MetalMawTest do
     assert :beam_again in encounter_timers(zone, guid)
 
     # The cast draws it (1.5 s); then every 1.9 s the players inside are burned: Plasma Burns is a DoT (2 s ticks).
+    assert_action(zone, {:apply_aura, ^in_line, 40_793, _}, 9_000)
     assert eventually(fn -> health(zone, in_line) < elem(before, 0) - 1_000 end, 9_000)
     assert health(zone, aside) == elem(before, 1)
 

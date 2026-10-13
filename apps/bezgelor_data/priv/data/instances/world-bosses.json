@@ -6041,6 +6041,116 @@
        -0.298
       ],
       "provenance": "derived"
+     },
+     "script": {
+      "module": "Dreamspore",
+      "provenance": "guess",
+      "basis": "Level 2 (docs/research/2026-10-13-world-bosses-level-2.md). Reference: https://wildstar.fandom.com/wiki/Patch_09/29/2015 renamed her from the Hoarding Stemdragon and gave the encounter \"a major update\"; https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html says to avoid the carrot-like hallucinations her spores cause. Derived: her Spell4 rows (Ellevar - Dreamspore), the Spore Pod (57012) and Impossibly Large Vegetable (57055) creatures. Guess: the cadences, the pods' lifetime, what the hallucination does.",
+      "world_boss": {
+       "natural_respawn_hours": [
+        24,
+        48
+       ],
+       "arrival_countdown_ms": 120000,
+       "provenance": "reference",
+       "basis": "reference (official post 2015-11-12: bosses return after a day or two; patch 12/09/2015: a two minute delay before a world boss spawns) / derived (the countdown objective is 120000 ms)"
+      },
+      "encounter": {
+       "creature_id": 30921,
+       "name": "Dreamspore",
+       "leash_range": 100.0,
+       "despawn_on_reset": true,
+       "auto_attack": [
+        80063,
+        80064
+       ],
+       "on_reset": [
+        {
+         "signal": "map",
+         "name": "boss_reset",
+         "data": {
+          "boss": "dreamspore"
+         }
+        }
+       ],
+       "phases": [
+        {
+         "id": 1,
+         "health_below": 100,
+         "provenance": "guess",
+         "basis": "no phase or enrage is documented"
+        }
+       ],
+       "abilities": [
+        {
+         "name": "Pollinate",
+         "spell4_id": 80065,
+         "first_ms": 10000,
+         "target": "target",
+         "provenance": "guess",
+         "basis": "three cones one after the other (100 degrees, 40 m), a knockback each; spell, cast time and telegraphs derived (Spell4 80065); the cadence is a guess (no guide gives one)",
+         "every_ms": 24000,
+         "jitter_ms": 3000
+        },
+        {
+         "name": "Spore Pods",
+         "spell4_id": 63554,
+         "first_ms": 20000,
+         "target": "random_player",
+         "provenance": "guess",
+         "basis": "six pods fall round a player; a pod that is killed (or lives 20 s: a guess) releases spores, poisonous or medicinal; spell, cast time and telegraphs derived (Spell4 63554); the cadence is a guess (no guide gives one)",
+         "every_ms": 45000,
+         "jitter_ms": 3000
+        },
+        {
+         "name": "Pollen Cloud",
+         "spell4_id": 64815,
+         "first_ms": 32000,
+         "target": "random_player",
+         "provenance": "guess",
+         "basis": "an 8 m impact under a player and a 5 m cloud for 30 s whose Allergic Reaction (63816) is 10% more damage taken; spell, cast time and telegraphs derived (Spell4 64815); the cadence is a guess (no guide gives one)",
+         "every_ms": 40000,
+         "jitter_ms": 3000,
+         "hazard": {
+          "creature": 26762,
+          "linger_ms": 31000,
+          "faction": 239
+         },
+         "burst": {
+          "count": 2,
+          "every_ms": 3000
+         }
+        },
+        {
+         "name": "Psychotropic Spores",
+         "spell4_id": 63652,
+         "first_ms": 40000,
+         "target": "random_player",
+         "provenance": "guess",
+         "basis": "a 3 m circle on a player (63653, 3 s), 30 s of magic damage (63326) and a hallucination: the carrot; spell, cast time and telegraphs derived (Spell4 63652); the cadence is a guess (no guide gives one)",
+         "every_ms": 60000,
+         "jitter_ms": 5000
+        },
+        {
+         "name": "Net of Thorns",
+         "spell4_id": 63705,
+         "first_ms": 28000,
+         "target": "self",
+         "provenance": "guess",
+         "basis": "twelve spokes in turn over 6.5 s, a 5 s root (cc 2) and damage; spell, cast time and telegraphs derived (Spell4 63705); the cadence is a guess (no guide gives one)",
+         "every_ms": 55000
+        }
+       ],
+       "tuning": {
+        "normal": {
+         "damage_scale": 0.4,
+         "provenance": "guess",
+         "basis": "Kraggar is the same creature class (Raid Prime, tier 6, level 50) and the encounter simulator tuned him at 0.4 for a group of about 20 (docs/community/test-reports/kraggar-sim-2026-10-12.md: killed in 6:32 with 6 deaths); the official 2015 post says world bosses are balanced for 20. Health is the client formula's, untouched. Not simulated for this boss"
+        }
+       },
+       "provenance": "guess",
+       "basis": "derived kit (client tables), guessed cadences; leash 100 as for Kraggar"
+      }
      }
     }
    ],

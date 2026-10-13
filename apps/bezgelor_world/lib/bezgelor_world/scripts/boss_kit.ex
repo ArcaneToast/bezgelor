@@ -241,7 +241,11 @@ defmodule BezgelorWorld.Scripts.BossKit do
 
           # An aura (a DoT, a debuff) is cast on a player again once `aura_every_ms` has passed
           # since the last one, so that standing in the zone does not stack it.
-          fresh = if zone.aura, do: Enum.filter(inside, &(now - Map.get(zone.applied, &1.guid, -zone.aura_every_ms - 1) >= zone.aura_every_ms)), else: []
+          fresh =
+            if zone.aura,
+              do: Enum.filter(inside, fn p -> (last = Map.get(zone.applied, p.guid)) == nil or now - last >= zone.aura_every_ms end),
+              else: []
+
           auras = for p <- fresh, do: {:apply_aura, p.guid, zone.aura, :self}
           applied = Enum.reduce(fresh, zone.applied, &Map.put(&2, &1.guid, now))
           state = put_in(state, [:zones, id], %{zone | applied: applied})

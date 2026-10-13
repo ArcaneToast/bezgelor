@@ -161,6 +161,16 @@
       "radius": 150,
       "units": [{"objective": 5053, "creature_ids": [53918]}],
       "may_fail": [5052]
+    },
+    {
+      "id": 590,
+      "name": "Dreamspore (Ellevar, Glintrock Dale)",
+      "provenance": "guess", "basis": "started by the WorldBoss script (docs/world-bosses/dreamspore.md); the area is a 150 m circle round the boss's WorldLocation2 23850 (radius 1), widened for the fight and to take in its Progenitor Data Cache (guess); the kill objective 2658 is the boss's, the arrival countdown 5022 may fail without failing the event (derived from the objective types)",
+      "start": {"kind": "script"},
+      "anchor": [-2650.9, -819.3, -4537.4],
+      "radius": 150,
+      "units": [{"objective": 2658, "creature_ids": [30921]}],
+      "may_fail": [5022]
     }
   ]
 }
