@@ -238,7 +238,11 @@ Within each area the most gameplay-relevant entries come first.
   AMP", Unknown64 as "resource slot objectId compared with the value" (Spell
   Surge persists above 25 Spell Power), Faction243 / BaseFaction250 as the
   unit's faction, Stealth116 as stealthed. Where: `spell/prerequisite.ex`.
-  Status: designed.
+  Status: designed. The client's evaluator (semantic registry,
+  `priv/semantics/prerequisites.json`) reads Stealth116 the same way, never
+  evaluates Faction243 (always false: a server-side type) and matches
+  Unknown50 against the spell being evaluated as well as the aura, so the
+  Unknown50 reading stays a hypothesis.
 - **Persistence prerequisites are checked every zone tick** (250 ms) for
   auras that have one; failing removes the aura. Where:
   `zone/player_auras.ex` `check_persistence/3`. Status: designed.
@@ -3121,8 +3125,10 @@ and are *not* listed here.
   least N"** (NexusForever's enum would make 4 "greater than"; the client's
   level-up notices list the 4th slot at level 4 and the prerequisite says 4).
   Slots 8 (gadget) and 9 (path) are treated as open; 10 and 11 (level 100)
-  never. Where: `BezgelorData.Abilities.slot_unlocks/0`. Status: client data,
-  interpretation designed.
+  never. Where: `BezgelorData.Abilities.slot_unlocks/0`. Status: client data;
+  the reading of comparison 4 is now confirmed by the client's comparison
+  helper (FUN_1404a2090: 4 is "at least"; semantic registry). Reading type 177
+  outside the evaluator is a registered special case (#221).
 - **Stances open by `Class.prerequisiteIdInnateAbility0N`** evaluated by the
   existing prerequisite code (Warrior, Engineer, Stalker: level above 6 for the
   second stance, above 10 for the Stalker's third). The client's level-up

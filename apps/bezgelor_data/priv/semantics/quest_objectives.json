@@ -1,0 +1,1793 @@
+{
+ "_comment": "Semantic registry: quest objective types (docs/design/semantic-registry.md). Hand-maintained; coverage numbers are generated in coverage.json.",
+ "subsystem": "quest_objectives",
+ "title": "Quest objective types",
+ "table": "QuestObjective",
+ "data_file": "quest_objectives.json",
+ "summary": "What each QuestObjective column and objective type means, how sure we are, and which of our modules implement it.",
+ "fields": {
+  "type": {
+   "name": "QuestObjectiveType",
+   "meaning": "Which kind of objective; the values are listed under `values`.",
+   "status": "probable",
+   "hypotheses": [],
+   "evidence": [
+    {
+     "kind": "nf",
+     "source": "NexusForever NexusForever.Game.Static/Quest/QuestObjectiveType.cs"
+    },
+    {
+     "kind": "client-decompile",
+     "source": "WildStar64.exe 1.7.8.16042 FUN_140550c50 (quest-target marker matcher: is this unit a target of objective N?)",
+     "address": "0x140550c50",
+     "note": "the client switches on it to match targets"
+    }
+   ],
+   "consumers": [
+    "BezgelorWorld.Quest.ObjectiveRules.matches?/3",
+    "BezgelorWorld.Zone.PlayerQuests"
+   ],
+   "tests": [],
+   "special_cases": [],
+   "next_experiment": ""
+  },
+  "data": {
+   "name": "data",
+   "meaning": "The objective's subject; its table depends on the type (creature, TargetGroup, item, spell, quest, zone, event, virtual item, schematic, currency, rank).",
+   "status": "probable",
+   "hypotheses": [],
+   "evidence": [
+    {
+     "kind": "nf",
+     "source": "NexusForever NexusForever.Game.Static/Quest/QuestObjectiveType.cs"
+    }
+   ],
+   "consumers": [
+    "BezgelorWorld.Quest.ObjectiveRules.matches?/3"
+   ],
+   "tests": [],
+   "special_cases": [],
+   "next_experiment": ""
+  },
+  "count": {
+   "name": "count",
+   "meaning": "How many times; kill types with count > 1 and no 0x200 progress in per mille.",
+   "status": "probable",
+   "hypotheses": [],
+   "evidence": [
+    {
+     "kind": "nf",
+     "source": "NexusForever QuestObjective.IsDynamic"
+    }
+   ],
+   "consumers": [
+    "BezgelorWorld.Quest.Info.max_progress/1"
+   ],
+   "tests": [],
+   "special_cases": [],
+   "next_experiment": ""
+  },
+  "flags": {
+   "name": "QuestObjectiveFlags",
+   "meaning": "Bit flags; each bit has its own entry under `values`.",
+   "status": "hypothesis",
+   "hypotheses": [],
+   "evidence": [
+    {
+     "kind": "nf",
+     "source": "NexusForever QuestObjectiveFlags"
+    }
+   ],
+   "consumers": [
+    "BezgelorWorld.Quest.Info"
+   ],
+   "tests": [],
+   "special_cases": [],
+   "next_experiment": "",
+   "values": {
+    "0x1": {
+     "name": "Unknown0001",
+     "meaning": "Unknown; set on 2156 rows of many types. NexusForever notes the client checks flags 1 and 8 with the sequential test.",
+     "status": "unknown",
+     "hypotheses": [],
+     "evidence": [
+      {
+       "kind": "nf",
+       "source": "NexusForever Quest.cs (sequential objective comment)"
+      }
+     ],
+     "consumers": [],
+     "tests": [],
+     "special_cases": [],
+     "next_experiment": "Decompile the client's objective-update gate that tests 0x2 and see what 0x1 does there."
+    },
+    "0x2": {
+     "name": "Sequential",
+     "meaning": "The objective waits until the earlier objectives are complete.",
+     "status": "probable",
+     "hypotheses": [
+      {
+       "statement": "Unfinished optional objectives don't block later sequential ones (designed)",
+       "confidence": "medium",
+       "evidence": [
+        "docs/research/2026-10-12-quest-audit.md B14"
+       ],
+       "counter_evidence": []
+      }
+     ],
+     "evidence": [
+      {
+       "kind": "nf",
+       "source": "NexusForever QuestObjectiveFlags.Sequential"
+      }
+     ],
+     "consumers": [
+      "BezgelorWorld.Quest.QuestLog (can_update?/4)"
+     ],
+     "tests": [
+      "apps/bezgelor_world/test/quest/audit_fixes_test.exs"
+     ],
+     "special_cases": [],
+     "next_experiment": ""
+    },
+    "0x4": {
+     "name": "Unknown0004",
+     "meaning": "Unknown; set on 1687 rows.",
+     "status": "unknown",
+     "hypotheses": [],
+     "evidence": [],
+     "consumers": [],
+     "tests": [],
+     "special_cases": [],
+     "next_experiment": ""
+    },
+    "0x8": {
+     "name": "Hidden",
+     "meaning": "The objective is not shown.",
+     "status": "probable",
+     "hypotheses": [],
+     "evidence": [
+      {
+       "kind": "nf",
+       "source": "NexusForever QuestObjectiveFlags.Hidden"
+      }
+     ],
+     "consumers": [
+      "BezgelorWorld.Quest.Info.hidden?/1",
+      "BezgelorWorld.Quest.Info.undriven?/1"
+     ],
+     "tests": [],
+     "special_cases": [],
+     "next_experiment": ""
+    },
+    "0x10": {
+     "name": "Unknown0010",
+     "meaning": "Unknown; set on 441 rows.",
+     "status": "unknown",
+     "hypotheses": [],
+     "evidence": [],
+     "consumers": [],
+     "tests": [],
+     "special_cases": [],
+     "next_experiment": ""
+    },
+    "0x20": {
+     "name": "Optional",
+     "meaning": "The objective is optional.",
+     "status": "probable",
+     "hypotheses": [],
+     "evidence": [
+      {
+       "kind": "nf",
+       "source": "NexusForever QuestObjectiveFlags.Optional"
+      }
+     ],
+     "consumers": [
+      "BezgelorWorld.Quest.Info.optional?/1"
+     ],
+     "tests": [
+      "apps/bezgelor_world/test/quest/audit_fixes_test.exs"
+     ],
+     "special_cases": [],
+     "next_experiment": ""
+    },
+    "0x40": {
+     "name": "Unknown0040",
+     "meaning": "Unknown; 19 rows.",
+     "status": "unknown",
+     "hypotheses": [],
+     "evidence": [],
+     "consumers": [],
+     "tests": [],
+     "special_cases": [],
+     "next_experiment": ""
+    },
+    "0x80": {
+     "name": "ShowTargetMarkers",
+     "meaning": "The client shows objective target markers for this objective.",
+     "status": "probable",
+     "hypotheses": [],
+     "evidence": [
+      {
+       "kind": "client-decompile",
+       "source": "WildStar64.exe 1.7.8.16042 FUN_1405a92c0 (objective target markers)",
+       "address": "0x1405a92c0",
+       "note": "markers only for objectives with flags & 0x80"
+      },
+      {
+       "kind": "observation",
+       "source": "docs/research/2026-10-10-quest-objectives.md"
+      }
+     ],
+     "consumers": [],
+     "tests": [],
+     "special_cases": [],
+     "next_experiment": ""
+    },
+    "0x100": {
+     "name": "Unknown0100",
+     "meaning": "Unknown; 39 rows, all VirtualCollect.",
+     "status": "unknown",
+     "hypotheses": [],
+     "evidence": [],
+     "consumers": [],
+     "tests": [],
+     "special_cases": [],
+     "next_experiment": ""
+    },
+    "0x200": {
+     "name": "NotDynamic",
+     "meaning": "Kill progress is a plain count, not per mille.",
+     "status": "probable",
+     "hypotheses": [],
+     "evidence": [
+      {
+       "kind": "nf",
+       "source": "NexusForever QuestObjective.IsDynamic (Unknown0200)"
+      }
+     ],
+     "consumers": [
+      "BezgelorWorld.Quest.Info.dynamic?/1"
+     ],
+     "tests": [],
+     "special_cases": [],
+     "next_experiment": ""
+    },
+    "0x400": {
+     "name": "Unknown0400",
+     "meaning": "Unknown; on all 2520 ObtainSchematic rows and the reputation-threshold rows.",
+     "status": "hypothesis",
+     "hypotheses": [
+      {
+       "statement": "Progress shown as a total (a bar) rather than a checklist",
+       "confidence": "low",
+       "evidence": [
+        "it marks large-count objectives: reputation 1000+, currencies, kills 20"
+       ],
+       "counter_evidence": []
+      }
+     ],
+     "evidence": [
+      {
+       "kind": "data-correlation",
+       "source": "QuestObjective.tbl (quest_objectives.json), 2520 rows of this type",
+       "note": "every ObtainSchematic row has it"
+      }
+     ],
+     "consumers": [
+      "BezgelorWorld.Quest.Info (put_reputation_faction/2)"
+     ],
+     "tests": [],
+     "special_cases": [],
+     "next_experiment": "Find the tracker code that reads objective flags."
+    },
+    "0x800": {
+     "name": "Unknown0800",
+     "meaning": "Unknown; 12 rows.",
+     "status": "unknown",
+     "hypotheses": [],
+     "evidence": [],
+     "consumers": [],
+     "tests": [],
+     "special_cases": [],
+     "next_experiment": ""
+    }
+   }
+  },
+  "targetGroupIdRewardPane": {
+   "name": "targetGroupIdRewardPane",
+   "meaning": "The TargetGroup of the units the objective is about, used when `data` doesn't name them (and for the reward pane).",
+   "status": "probable",
+   "hypotheses": [],
+   "evidence": [
+    {
+     "kind": "client-decompile",
+     "source": "WildStar64.exe 1.7.8.16042 FUN_140550c50 (quest-target marker matcher: is this unit a target of objective N?)",
+     "address": "0x140550c50",
+     "note": "any objective matches a unit in this TargetGroup"
+    },
+    {
+     "kind": "observation",
+     "source": "docs/research/2026-10-10-quest-objectives.md"
+    }
+   ],
+   "consumers": [
+    "BezgelorWorld.Quest.ObjectiveRules.matches?/3"
+   ],
+   "tests": [],
+   "special_cases": [],
+   "next_experiment": ""
+  },
+  "worldLocationsIdIndicator00-03": {
+   "name": "worldLocationsIdIndicator",
+   "meaning": "WorldLocation2 map markers for the objective.",
+   "status": "established",
+   "hypotheses": [],
+   "evidence": [
+    {
+     "kind": "data-correlation",
+     "source": "WorldLocation2",
+     "note": "the ids resolve to WorldLocation2 rows"
+    }
+   ],
+   "consumers": [
+    "BezgelorWorld.Quest.ObjectiveRules.at_location?/3"
+   ],
+   "tests": [],
+   "special_cases": [],
+   "next_experiment": ""
+  },
+  "maxTimeAllowedMS": {
+   "name": "maxTimeAllowedMS",
+   "meaning": "A time limit for the objective (15 rows).",
+   "status": "probable",
+   "hypotheses": [],
+   "evidence": [
+    {
+     "kind": "data-correlation",
+     "source": "QuestObjective.tbl",
+     "note": "15 rows"
+    }
+   ],
+   "consumers": [],
+   "tests": [],
+   "special_cases": [],
+   "next_experiment": "Quest timers are not ported (#156)."
+  },
+  "localizedTextIdFull / localizedTextIdShort": {
+   "name": "text",
+   "meaning": "The objective's tracker text, full and short.",
+   "status": "established",
+   "hypotheses": [],
+   "evidence": [
+    {
+     "kind": "client-lua",
+     "source": "QuestTracker addon"
+    }
+   ],
+   "consumers": [],
+   "tests": [],
+   "special_cases": [],
+   "next_experiment": ""
+  },
+  "questDirectionId": {
+   "name": "questDirectionId",
+   "meaning": "Unknown: a QuestDirection row (navigation hint?).",
+   "status": "unknown",
+   "hypotheses": [],
+   "evidence": [],
+   "consumers": [],
+   "tests": [],
+   "special_cases": [],
+   "next_experiment": ""
+  }
+ },
+ "values_field": "type",
+ "values": {
+  "2": {
+   "name": "KillCreature",
+   "meaning": "Kill creatures whose Creature2 id is `data`, `count` times.",
+   "status": "established",
+   "hypotheses": [],
+   "evidence": [
+    {
+     "kind": "client-decompile",
+     "source": "WildStar64.exe 1.7.8.16042 FUN_140550c50 (quest-target marker matcher: is this unit a target of objective N?)",
+     "address": "0x140550c50",
+     "note": "type 2 matches a unit whose creature id equals data"
+    },
+    {
+     "kind": "nf",
+     "source": "NexusForever NexusForever.Game.Static/Quest/QuestObjectiveType.cs",
+     "note": "data = CreatureId"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "QuestObjective.tbl (quest_objectives.json), 598 rows of this type",
+     "note": "data names a Creature2 row in 540 of 572 rows with non-zero data; ids collide across tables, so this only says data is a plausible creature id"
+    }
+   ],
+   "consumers": [
+    "BezgelorWorld.Quest.ObjectiveRules.matches?/3",
+    "BezgelorWorld.Zone.PlayerQuests.creature_killed/4",
+    "BezgelorWorld.Quest.Info.dynamic?/1"
+   ],
+   "tests": [
+    "apps/bezgelor_world/test/quest/quest_log_test.exs",
+    "apps/bezgelor_world/test/semantics/generalisation_test.exs"
+   ],
+   "special_cases": [],
+   "next_experiment": "None needed for the meaning; group credit (#157) is about who gets the kill.",
+   "coverage": "a :kill event of creature `data` matches"
+  },
+  "3": {
+   "name": "TalkTo",
+   "meaning": "Talk to (interact with) the creature `data`; the objective's TargetGroup can name it instead.",
+   "status": "established",
+   "hypotheses": [],
+   "evidence": [
+    {
+     "kind": "client-decompile",
+     "source": "WildStar64.exe 1.7.8.16042 FUN_140550c50 (quest-target marker matcher: is this unit a target of objective N?)",
+     "address": "0x140550c50",
+     "note": "types 3, 9 and 21 match a unit whose creature id equals data (bitmask 0x200208)"
+    },
+    {
+     "kind": "nf",
+     "source": "NexusForever NexusForever.Game.Static/Quest/QuestObjectiveType.cs; ClientEntityInteractionHandler",
+     "note": "data = CreatureId, credited on ClientEntityInteract"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "QuestObjective.tbl (quest_objectives.json), 350 rows of this type",
+     "note": "data names a Creature2 row in 335 of 340 rows with non-zero data"
+    }
+   ],
+   "consumers": [
+    "BezgelorWorld.Quest.ObjectiveRules.matches?/3",
+    "BezgelorWorld.Zone.PlayerQuests.interacted/3"
+   ],
+   "tests": [
+    "apps/bezgelor_world/test/quest/zone_quest_test.exs",
+    "apps/bezgelor_world/test/semantics/generalisation_test.exs"
+   ],
+   "special_cases": [],
+   "next_experiment": "",
+   "coverage": "an :interact event of creature `data` (or of a TargetGroup member when data is 0) matches"
+  },
+  "4": {
+   "name": "CollectItem",
+   "meaning": "Hold `count` of item `data` (Item2) in the bags; progress follows the bag count.",
+   "status": "probable",
+   "hypotheses": [
+    {
+     "statement": "Progress is the bag count and can go down while the quest is Accepted",
+     "confidence": "medium",
+     "evidence": [
+      "docs/research/2026-10-10-quest-objectives.md"
+     ],
+     "counter_evidence": []
+    },
+    {
+     "statement": "Quest items drop one per kill of the objective's TargetGroup (designed)",
+     "confidence": "low",
+     "evidence": [
+      "docs/research/2026-10-10-quest-objectives.md"
+     ],
+     "counter_evidence": [
+      "No drop table in the client data"
+     ]
+    }
+   ],
+   "evidence": [
+    {
+     "kind": "nf",
+     "source": "NexusForever NexusForever.Game.Static/Quest/QuestObjectiveType.cs",
+     "note": "data = Item2Id"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "QuestObjective.tbl (quest_objectives.json), 327 rows of this type",
+     "note": "data names a Item2 row in 237 of 317 rows with non-zero data; 80 rows name no current item (deleted items, or another table)"
+    },
+    {
+     "kind": "observation",
+     "source": "docs/research/2026-10-10-quest-objectives.md",
+     "note": "only 2 of 22 starting-zone rows are real drops; their TargetGroup names the source"
+    }
+   ],
+   "consumers": [
+    "BezgelorWorld.Quest.Info.collect_item/1",
+    "BezgelorWorld.Zone.PlayerQuests.items_changed/2",
+    "BezgelorWorld.Zone.PlayerQuests.quest_drops/2"
+   ],
+   "tests": [
+    "apps/bezgelor_world/test/quest/collect_item_test.exs",
+    "apps/bezgelor_world/test/tradeskills/work_order_test.exs",
+    "apps/bezgelor_world/test/semantics/generalisation_test.exs"
+   ],
+   "special_cases": [],
+   "next_experiment": "Which of the 80 rows whose data names no Item2 row resolve elsewhere (rename, deleted items)?",
+   "coverage": "Info.collect_item/1 names an item that exists"
+  },
+  "5": {
+   "name": "ActivateEntity",
+   "meaning": "Use (activate) something: data = a Creature2, or 0 with the TargetGroup naming the units, or 0 with neither and a map marker (go there), or a reputation threshold.",
+   "status": "probable",
+   "hypotheses": [
+    {
+     "statement": "data 0 + TargetGroup: activation, kill or interaction with a member counts",
+     "confidence": "medium",
+     "evidence": [
+      "docs/research/2026-10-10-quest-objectives.md"
+     ],
+     "counter_evidence": [
+      "The client's own trigger is not in the tables"
+     ]
+    },
+    {
+     "statement": "data 0, no TargetGroup, a marker: arriving at the marker completes it (designed)",
+     "confidence": "low",
+     "evidence": [
+      "docs/research/2026-10-10-quest-objectives.md"
+     ],
+     "counter_evidence": [
+      "Real trigger volumes are in map files we don't have"
+     ]
+    },
+    {
+     "statement": "count >= 1000 with flag 0x400 and no data/TargetGroup: the quest's reputation faction standing (designed)",
+     "confidence": "low",
+     "evidence": [
+      "docs/research/2026-10-12-quest-audit.md"
+     ],
+     "counter_evidence": [
+      "0x400 is also set on every ObtainSchematic row, so it is not a reputation flag"
+     ]
+    }
+   ],
+   "evidence": [
+    {
+     "kind": "client-decompile",
+     "source": "WildStar64.exe 1.7.8.16042 FUN_140550c50 (quest-target marker matcher: is this unit a target of objective N?)",
+     "address": "0x140550c50",
+     "note": "ActivateEntity is not matched by data; only the targetGroupIdRewardPane test applies"
+    },
+    {
+     "kind": "nf",
+     "source": "NexusForever NexusForever.Game.Static/Quest/QuestObjectiveType.cs",
+     "note": "data = CreatureId"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "QuestObjective.tbl (quest_objectives.json), 1556 rows of this type",
+     "note": "1267 of 1556 rows have data 0; 503 have a TargetGroup, 847 a map marker"
+    },
+    {
+     "kind": "observation",
+     "source": "docs/research/2026-10-10-quest-objectives.md",
+     "note": "of 89 data-0 rows with a TargetGroup in the starting zones, 27 groups are objects, 62 creatures"
+    }
+   ],
+   "consumers": [
+    "BezgelorWorld.Quest.ObjectiveRules.matches?/3",
+    "BezgelorWorld.Quest.Info (put_reputation_faction/2)",
+    "BezgelorWorld.Quest.ObjectiveRules.location_objective?/1",
+    "BezgelorWorld.Zone.PlayerQuests.moved/3"
+   ],
+   "tests": [
+    "apps/bezgelor_world/test/quest/objective_types_test.exs",
+    "apps/bezgelor_world/test/quest/event_and_reputation_test.exs",
+    "apps/bezgelor_world/test/quest/audit_fixes_test.exs",
+    "apps/bezgelor_world/test/semantics/generalisation_test.exs"
+   ],
+   "special_cases": [
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex",
+     "match": "@scripted_dummies",
+     "ids": [
+      70966,
+      70967,
+      70968,
+      70975,
+      71382,
+      71386
+     ],
+     "issue": "#220",
+     "reason": "Combat Training Room dummies: pressing F or talking must not credit their ActivateEntity objectives; the room script does. A data-driven rule (the room's script owns its TargetGroups) would remove the list."
+    }
+   ],
+   "next_experiment": "Client test Q1 (does 'Investigate ship wreckage' complete where the client shows it?) and find the client's activation trigger for data-0 rows.",
+   "coverage": "a :kill/:activate/:interact of data or of a TargetGroup member matches, or a map marker exists, or it is a reputation objective"
+  },
+  "8": {
+   "name": "KillTargetGroups",
+   "meaning": "Kill `count` creatures of TargetGroup `data` (groups of groups are expanded).",
+   "status": "established",
+   "hypotheses": [],
+   "evidence": [
+    {
+     "kind": "client-decompile",
+     "source": "WildStar64.exe 1.7.8.16042 FUN_140550c50 (quest-target marker matcher: is this unit a target of objective N?)",
+     "address": "0x140550c50",
+     "note": "types 8 and 16 match a unit that is in TargetGroup data"
+    },
+    {
+     "kind": "nf",
+     "source": "NexusForever NexusForever.Game.Static/Quest/QuestObjectiveType.cs",
+     "note": "data = TargetGroupId"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "QuestObjective.tbl (quest_objectives.json), 498 rows of this type",
+     "note": "data names a TargetGroup row in 496 of 496 rows with non-zero data"
+    }
+   ],
+   "consumers": [
+    "BezgelorWorld.Quest.ObjectiveRules.matches?/3",
+    "BezgelorWorld.Quest.Info.dynamic?/1"
+   ],
+   "tests": [
+    "apps/bezgelor_world/test/quest/quest_log_test.exs",
+    "apps/bezgelor_world/test/quest/zone_quest_test.exs",
+    "apps/bezgelor_world/test/quest/objective_types_test.exs",
+    "apps/bezgelor_world/test/semantics/generalisation_test.exs"
+   ],
+   "special_cases": [],
+   "next_experiment": "",
+   "coverage": "a :kill of a member of TargetGroup `data` matches"
+  },
+  "9": {
+   "name": "ActivateEntity2",
+   "meaning": "Activate the creature `data`.",
+   "status": "probable",
+   "hypotheses": [],
+   "evidence": [
+    {
+     "kind": "client-decompile",
+     "source": "WildStar64.exe 1.7.8.16042 FUN_140550c50 (quest-target marker matcher: is this unit a target of objective N?)",
+     "address": "0x140550c50",
+     "note": "data compared with the unit's creature id, as for 3 and 21"
+    },
+    {
+     "kind": "nf",
+     "source": "NexusForever NexusForever.Game.Static/Quest/QuestObjectiveType.cs"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "QuestObjective.tbl (quest_objectives.json), 18 rows of this type",
+     "note": "data names a Creature2 row in 14 of 17 rows with non-zero data"
+    }
+   ],
+   "consumers": [
+    "BezgelorWorld.Quest.ObjectiveRules.matches?/3"
+   ],
+   "tests": [
+    "apps/bezgelor_world/test/semantics/generalisation_test.exs"
+   ],
+   "special_cases": [],
+   "next_experiment": "How does it differ from ActivateEntity (5)? Compare the 18 rows' creatures' activate spells.",
+   "coverage": "an :activate of creature `data` (or of the TargetGroup member) matches"
+  },
+  "10": {
+   "name": "Unknown10",
+   "meaning": "Unknown. Some rows name a TargetGroup of activatable objects ('Overload the Dominion Cannons'); others recruit NPCs or have no text.",
+   "status": "hypothesis",
+   "hypotheses": [
+    {
+     "statement": "data is a TargetGroup of objects to activate",
+     "confidence": "medium",
+     "evidence": [
+      "docs/research/2026-10-10-quest-objectives.md (Camp Icefury cannons, TargetGroup 1322)"
+     ],
+     "counter_evidence": [
+      "37 rows have data 0: scripted"
+     ]
+    },
+    {
+     "statement": "A script-driven counter",
+     "confidence": "medium",
+     "evidence": [
+      "37 of 52 rows have data 0"
+     ],
+     "counter_evidence": []
+    }
+   ],
+   "evidence": [
+    {
+     "kind": "nf",
+     "source": "NexusForever NexusForever.Game.Static/Quest/QuestObjectiveType.cs",
+     "note": "'maybe scripted updates'"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "QuestObjective.tbl (quest_objectives.json), 52 rows of this type",
+     "note": "only 15 of 52 rows have non-zero data; data names a TargetGroup row in 10 of 15 rows with non-zero data"
+    }
+   ],
+   "consumers": [
+    "BezgelorWorld.Quest.ObjectiveRules.matches?/3"
+   ],
+   "tests": [
+    "apps/bezgelor_world/test/semantics/generalisation_test.exs"
+   ],
+   "special_cases": [],
+   "next_experiment": "Find the client's text for the data-0 rows and whether a spell effect advances them.",
+   "coverage": "an :activate of creature `data` or of a member of TargetGroup `data` matches"
+  },
+  "11": {
+   "name": "SpellSuccess",
+   "meaning": "Cast Spell4 `data` successfully (on a member of the TargetGroup when there is one).",
+   "status": "probable",
+   "hypotheses": [],
+   "evidence": [
+    {
+     "kind": "nf",
+     "source": "NexusForever NexusForever.Game.Static/Quest/QuestObjectiveType.cs",
+     "note": "data = Spell4Id"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "QuestObjective.tbl (quest_objectives.json), 128 rows of this type",
+     "note": "data names a Spell4 row in 122 of 123 rows with non-zero data"
+    }
+   ],
+   "consumers": [
+    "BezgelorWorld.Zone.PlayerQuests.spell_succeeded/4",
+    "BezgelorWorld.Quest.Abilities"
+   ],
+   "tests": [
+    "apps/bezgelor_world/test/quest/objective_types_test.exs",
+    "apps/bezgelor_world/test/quest/quest_abilities_test.exs",
+    "apps/bezgelor_world/test/semantics/generalisation_test.exs"
+   ],
+   "special_cases": [],
+   "next_experiment": "What distinguishes 11/13/35/36 on the client? Look for the objective type in the quest-ability shortcut code (ServerQuestSpellShortcut 0x0176).",
+   "coverage": "data names an existing Spell4"
+  },
+  "12": {
+   "name": "SucceedCSI",
+   "meaning": "Activate the creature `data` (the client runs a ClientSideInteraction first).",
+   "status": "established",
+   "hypotheses": [],
+   "evidence": [
+    {
+     "kind": "client-decompile",
+     "source": "WildStar64.exe 1.7.8.16042 FUN_140550c50 (quest-target marker matcher: is this unit a target of objective N?)",
+     "address": "0x140550c50",
+     "note": "type 12 matches a unit whose creature id equals data"
+    },
+    {
+     "kind": "nf",
+     "source": "NexusForever NexusForever.Game.Static/Quest/QuestObjectiveType.cs"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "QuestObjective.tbl (quest_objectives.json), 1187 rows of this type",
+     "note": "data names a Creature2 row in 1115 of 1139 rows with non-zero data"
+    }
+   ],
+   "consumers": [
+    "BezgelorWorld.Quest.ObjectiveRules.matches?/3",
+    "BezgelorWorld.Tutorial"
+   ],
+   "tests": [
+    "apps/bezgelor_world/test/quest/quest_log_test.exs",
+    "apps/bezgelor_world/test/quest/zone_quest_test.exs",
+    "apps/bezgelor_world/test/bezgelor_world/tutorial/tutorial_test.exs",
+    "apps/bezgelor_world/test/semantics/generalisation_test.exs"
+   ],
+   "special_cases": [],
+   "next_experiment": "",
+   "coverage": "an :activate of creature `data` matches"
+  },
+  "13": {
+   "name": "SpellSuccess2",
+   "meaning": "Cast Spell4 `data` successfully (on a member of the TargetGroup when there is one).",
+   "status": "hypothesis",
+   "hypotheses": [
+    {
+     "statement": "Same as SpellSuccess (11) with a different client-side presentation (item use, destroy)",
+     "confidence": "medium",
+     "evidence": [
+      "NexusForever NexusForever.Game.Static/Quest/QuestObjectiveType.cs"
+     ],
+     "counter_evidence": []
+    }
+   ],
+   "evidence": [
+    {
+     "kind": "nf",
+     "source": "NexusForever NexusForever.Game.Static/Quest/QuestObjectiveType.cs",
+     "note": "data = Spell4Id"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "QuestObjective.tbl (quest_objectives.json), 3 rows of this type",
+     "note": "data names a Spell4 row in 3 of 3 rows with non-zero data"
+    }
+   ],
+   "consumers": [
+    "BezgelorWorld.Zone.PlayerQuests.spell_succeeded/4",
+    "BezgelorWorld.Quest.Abilities"
+   ],
+   "tests": [
+    "apps/bezgelor_world/test/semantics/generalisation_test.exs"
+   ],
+   "special_cases": [],
+   "next_experiment": "What distinguishes 11/13/35/36 on the client? Look for the objective type in the quest-ability shortcut code (ServerQuestSpellShortcut 0x0176).",
+   "coverage": "data names an existing Spell4"
+  },
+  "14": {
+   "name": "ActivateTargetGroupChecklist",
+   "meaning": "Activate `count` distinct units of TargetGroup `data` (a checklist).",
+   "status": "probable",
+   "hypotheses": [
+    {
+     "statement": "Progress is a bitmask of the spawns' checklist index rather than a count",
+     "confidence": "low",
+     "evidence": [
+      "docs/research/2026-10-10-quest-objectives.md open question 3"
+     ],
+     "counter_evidence": []
+    }
+   ],
+   "evidence": [
+    {
+     "kind": "nf",
+     "source": "NexusForever NexusForever.Game.Static/Quest/QuestObjectiveType.cs",
+     "note": "creature casts an Activate effect; creatures in the TargetGroup"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "QuestObjective.tbl (quest_objectives.json), 426 rows of this type",
+     "note": "data names a TargetGroup row in 413 of 415 rows with non-zero data"
+    }
+   ],
+   "consumers": [
+    "BezgelorWorld.Quest.ObjectiveRules.matches?/3"
+   ],
+   "tests": [
+    "apps/bezgelor_world/test/quest/objective_types_test.exs",
+    "apps/bezgelor_world/test/semantics/generalisation_test.exs"
+   ],
+   "special_cases": [],
+   "next_experiment": "Client test: watch the tracker of 'Burn Skeech' while activating (count or checklist?).",
+   "coverage": "an :activate of a member of TargetGroup `data` matches"
+  },
+  "15": {
+   "name": "Unknown15",
+   "meaning": "Kill a named creature (NexusForever's reading). The client's marker matcher compares `data` with a unit field at +0x138, not with the creature id.",
+   "status": "hypothesis",
+   "hypotheses": [
+    {
+     "statement": "data is a creature id",
+     "confidence": "low",
+     "evidence": [
+      "NexusForever NexusForever.Game.Static/Quest/QuestObjectiveType.cs"
+     ],
+     "counter_evidence": [
+      "The client matcher reads a different unit field (+0x138)"
+     ]
+    },
+    {
+     "statement": "data is a spawn or unit-name id the unit carries at +0x138",
+     "confidence": "medium",
+     "evidence": [
+      "client matcher"
+     ],
+     "counter_evidence": []
+    }
+   ],
+   "evidence": [
+    {
+     "kind": "client-decompile",
+     "source": "WildStar64.exe 1.7.8.16042 FUN_140550c50 (quest-target marker matcher: is this unit a target of objective N?)",
+     "address": "0x140550c50",
+     "note": "type 15: unit field +0x138 (param_2[0x27]) == data"
+    },
+    {
+     "kind": "nf",
+     "source": "NexusForever NexusForever.Game.Static/Quest/QuestObjectiveType.cs",
+     "note": "'killing a single or number of named creatures'"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "QuestObjective.tbl (quest_objectives.json), 26 rows of this type",
+     "note": "data names a Creature2 row in 18 of 26 rows with non-zero data; most rows have no text"
+    }
+   ],
+   "consumers": [
+    "BezgelorWorld.Quest.ObjectiveRules.matches?/3",
+    "BezgelorWorld.Quest.Info.dynamic?/1"
+   ],
+   "tests": [
+    "apps/bezgelor_world/test/semantics/generalisation_test.exs"
+   ],
+   "special_cases": [],
+   "next_experiment": "Find what the client stores at unit +0x138 (the entity-create packet field written there).",
+   "coverage": "a :kill of creature `data` or of a member of TargetGroup `data` matches"
+  },
+  "16": {
+   "name": "KillTargetGroup",
+   "meaning": "Kill `count` creatures of TargetGroup `data`.",
+   "status": "established",
+   "hypotheses": [],
+   "evidence": [
+    {
+     "kind": "client-decompile",
+     "source": "WildStar64.exe 1.7.8.16042 FUN_140550c50 (quest-target marker matcher: is this unit a target of objective N?)",
+     "address": "0x140550c50",
+     "note": "types 8 and 16 match a unit in TargetGroup data"
+    },
+    {
+     "kind": "nf",
+     "source": "NexusForever NexusForever.Game.Static/Quest/QuestObjectiveType.cs"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "QuestObjective.tbl (quest_objectives.json), 55 rows of this type",
+     "note": "data names a TargetGroup row in 50 of 50 rows with non-zero data"
+    }
+   ],
+   "consumers": [
+    "BezgelorWorld.Quest.ObjectiveRules.matches?/3",
+    "BezgelorWorld.Quest.Info.dynamic?/1"
+   ],
+   "tests": [
+    "apps/bezgelor_world/test/semantics/generalisation_test.exs"
+   ],
+   "special_cases": [],
+   "next_experiment": "",
+   "coverage": "a :kill of a member of TargetGroup `data` matches"
+  },
+  "17": {
+   "name": "EnterZone",
+   "meaning": "Enter WorldZone `data` (or one of its sub-zones).",
+   "status": "established",
+   "hypotheses": [
+    {
+     "statement": "A sub-zone counts as its parent",
+     "confidence": "medium",
+     "evidence": [
+      "docs/research/2026-10-10-quest-objectives.md"
+     ],
+     "counter_evidence": []
+    }
+   ],
+   "evidence": [
+    {
+     "kind": "nf",
+     "source": "NexusForever NexusForever.Game.Static/Quest/QuestObjectiveType.cs",
+     "note": "data = ZoneId"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "QuestObjective.tbl (quest_objectives.json), 199 rows of this type",
+     "note": "data names a WorldZone row in 197 of 198 rows with non-zero data"
+    }
+   ],
+   "consumers": [
+    "BezgelorWorld.Zone.PlayerQuests.zone_entered/3",
+    "BezgelorWorld.Tutorial"
+   ],
+   "tests": [
+    "apps/bezgelor_world/test/quest/objective_types_test.exs",
+    "apps/bezgelor_world/test/bezgelor_world/tutorial/tutorial_test.exs",
+    "apps/bezgelor_world/test/semantics/generalisation_test.exs"
+   ],
+   "special_cases": [],
+   "next_experiment": "",
+   "coverage": "data names an existing WorldZone"
+  },
+  "18": {
+   "name": "TalkToTargetGroup",
+   "meaning": "Talk to `count` creatures of TargetGroup `data`.",
+   "status": "probable",
+   "hypotheses": [],
+   "evidence": [
+    {
+     "kind": "nf",
+     "source": "NexusForever NexusForever.Game.Static/Quest/QuestObjectiveType.cs"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "QuestObjective.tbl (quest_objectives.json), 35 rows of this type",
+     "note": "data names a TargetGroup row in 33 of 33 rows with non-zero data"
+    }
+   ],
+   "consumers": [
+    "BezgelorWorld.Quest.ObjectiveRules.matches?/3"
+   ],
+   "tests": [
+    "apps/bezgelor_world/test/quest/objective_types_test.exs",
+    "apps/bezgelor_world/test/semantics/generalisation_test.exs"
+   ],
+   "special_cases": [],
+   "next_experiment": "",
+   "coverage": "an :interact with a member of TargetGroup `data` matches"
+  },
+  "19": {
+   "name": "UNUSED19",
+   "meaning": "Unknown; two rows with data 0 and test texts ('First Checklist Extended 1').",
+   "status": "unknown",
+   "hypotheses": [],
+   "evidence": [
+    {
+     "kind": "data-correlation",
+     "source": "QuestObjective.tbl (quest_objectives.json), 2 rows of this type",
+     "note": "2 rows, data 0, count 0; texts look like test data"
+    }
+   ],
+   "consumers": [],
+   "tests": [],
+   "special_cases": [],
+   "next_experiment": "None: test rows."
+  },
+  "20": {
+   "name": "Unknown20",
+   "meaning": "Cook with a recipe ('Fry ribs using the Bland Seared Rib recipe'); data is small (107-111).",
+   "status": "hypothesis",
+   "hypotheses": [
+    {
+     "statement": "data is a cooking recipe id (a TradeskillSchematic of the cooking tradeskill or a separate recipe table)",
+     "confidence": "medium",
+     "evidence": [
+      "objective texts"
+     ],
+     "counter_evidence": []
+    }
+   ],
+   "evidence": [
+    {
+     "kind": "nf",
+     "source": "NexusForever NexusForever.Game.Static/Quest/QuestObjectiveType.cs",
+     "note": "'completing a cooking recipe'"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "QuestObjective.tbl (quest_objectives.json), 11 rows of this type",
+     "note": "11 rows; data 107..; no TargetGroup or marker"
+    }
+   ],
+   "consumers": [],
+   "tests": [
+    "apps/bezgelor_world/test/semantics/generalisation_test.exs"
+   ],
+   "special_cases": [],
+   "next_experiment": "Match data against TradeskillSchematic2 rows of the cooking tradeskill and the recipe names in the text."
+  },
+  "21": {
+   "name": "GatheResource",
+   "meaning": "Harvest or destroy the creature `data`.",
+   "status": "probable",
+   "hypotheses": [],
+   "evidence": [
+    {
+     "kind": "client-decompile",
+     "source": "WildStar64.exe 1.7.8.16042 FUN_140550c50 (quest-target marker matcher: is this unit a target of objective N?)",
+     "address": "0x140550c50",
+     "note": "matched by data == creature id (with 3 and 9)"
+    },
+    {
+     "kind": "nf",
+     "source": "NexusForever NexusForever.Game.Static/Quest/QuestObjectiveType.cs"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "QuestObjective.tbl (quest_objectives.json), 10 rows of this type",
+     "note": "data names a Creature2 row in 7 of 9 rows with non-zero data"
+    }
+   ],
+   "consumers": [
+    "BezgelorWorld.Quest.ObjectiveRules.matches?/3"
+   ],
+   "tests": [
+    "apps/bezgelor_world/test/quest/zone_quest_test.exs",
+    "apps/bezgelor_world/test/semantics/generalisation_test.exs"
+   ],
+   "special_cases": [],
+   "next_experiment": "",
+   "coverage": "a :kill or :activate of creature `data` matches"
+  },
+  "22": {
+   "name": "EnterArea",
+   "meaning": "Enter a trigger volume (`data`), which lives in the map files.",
+   "status": "probable",
+   "hypotheses": [
+    {
+     "statement": "Being inside the objective's marker (radius at least 15) stands in for the trigger volume (designed)",
+     "confidence": "low",
+     "evidence": [
+      "docs/research/2026-10-10-quest-objectives.md"
+     ],
+     "counter_evidence": [
+      "Marker radii are mostly 1: points, not areas"
+     ]
+    }
+   ],
+   "evidence": [
+    {
+     "kind": "nf",
+     "source": "NexusForever NexusForever.Game.Static/Quest/QuestObjectiveType.cs",
+     "note": "'finding creatures or areas in locations'"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "QuestObjective 6652 text",
+     "note": "'TEST Trigger Volume Obj Type'"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "QuestObjective.tbl (quest_objectives.json), 511 rows of this type",
+     "note": "468 of 511 rows have a WorldLocation2 marker"
+    }
+   ],
+   "consumers": [
+    "BezgelorWorld.Quest.ObjectiveRules.location_objective?/1",
+    "BezgelorWorld.Zone.PlayerQuests.moved/3"
+   ],
+   "tests": [
+    "apps/bezgelor_world/test/semantics/generalisation_test.exs"
+   ],
+   "special_cases": [],
+   "next_experiment": "Client test Q1 in the quest audit; read trigger volumes from the map files if they become available.",
+   "coverage": "the objective has a map marker that exists (the designed stand-in)"
+  },
+  "23": {
+   "name": "ActivateTargetGroup",
+   "meaning": "Activate `count` units of TargetGroup `data`.",
+   "status": "established",
+   "hypotheses": [],
+   "evidence": [
+    {
+     "kind": "client-decompile",
+     "source": "WildStar64.exe 1.7.8.16042 FUN_140550c50 (quest-target marker matcher: is this unit a target of objective N?)",
+     "address": "0x140550c50",
+     "note": "type 23 matches a unit in TargetGroup data"
+    },
+    {
+     "kind": "nf",
+     "source": "NexusForever NexusForever.Game.Static/Quest/QuestObjectiveType.cs"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "QuestObjective.tbl (quest_objectives.json), 96 rows of this type",
+     "note": "data names a TargetGroup row in 94 of 94 rows with non-zero data"
+    }
+   ],
+   "consumers": [
+    "BezgelorWorld.Quest.ObjectiveRules.matches?/3"
+   ],
+   "tests": [
+    "apps/bezgelor_world/test/quest/quest_abilities_test.exs",
+    "apps/bezgelor_world/test/semantics/generalisation_test.exs"
+   ],
+   "special_cases": [],
+   "next_experiment": "",
+   "coverage": "an :activate of a member of TargetGroup `data` matches"
+  },
+  "24": {
+   "name": "CompleteQuest",
+   "meaning": "Complete the quest `data`.",
+   "status": "established",
+   "hypotheses": [],
+   "evidence": [
+    {
+     "kind": "nf",
+     "source": "NexusForever NexusForever.Game.Static/Quest/QuestObjectiveType.cs"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "QuestObjective.tbl (quest_objectives.json), 39 rows of this type",
+     "note": "data names a Quest2 row in 39 of 39 rows with non-zero data"
+    }
+   ],
+   "consumers": [
+    "BezgelorWorld.Zone.PlayerQuests (state_changed, quest_accepted)"
+   ],
+   "tests": [
+    "apps/bezgelor_world/test/quest/objective_types_test.exs",
+    "apps/bezgelor_world/test/semantics/generalisation_test.exs"
+   ],
+   "special_cases": [],
+   "next_experiment": "",
+   "coverage": "data names an existing Quest2"
+  },
+  "25": {
+   "name": "CompleteEvent",
+   "meaning": "Complete the public event `data`.",
+   "status": "probable",
+   "hypotheses": [
+    {
+     "statement": "With no event to run, the marker or the previous step stands in (designed)",
+     "confidence": "low",
+     "evidence": [
+      "docs/research/2026-10-12-quest-audit.md B22"
+     ],
+     "counter_evidence": []
+    }
+   ],
+   "evidence": [
+    {
+     "kind": "nf",
+     "source": "NexusForever NexusForever.Game.Static/Quest/QuestObjectiveType.cs"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "QuestObjective.tbl (quest_objectives.json), 152 rows of this type",
+     "note": "data names a PublicEvent row in 104 of 150 rows with non-zero data; the others name events missing from PublicEvent.tbl"
+    }
+   ],
+   "consumers": [
+    "BezgelorWorld.Zone.PublicEvents",
+    "BezgelorWorld.Quest.ObjectiveRules.event_stand_in?/1",
+    "BezgelorWorld.Quest.ObjectiveRules.paired_event?/1",
+    "BezgelorWorld.Quest.QuestLog"
+   ],
+   "tests": [
+    "apps/bezgelor_world/test/quest/event_and_reputation_test.exs",
+    "apps/bezgelor_world/test/quest/audit_fixes_test.exs",
+    "apps/bezgelor_world/test/bezgelor_world/public_event/public_event_zone_test.exs",
+    "apps/bezgelor_world/test/semantics/generalisation_test.exs"
+   ],
+   "special_cases": [],
+   "next_experiment": "",
+   "coverage": "the event has a definition, or a marker stand-in, or it pairs with the step before"
+  },
+  "27": {
+   "name": "Unknown27",
+   "meaning": "Unknown; one row, no text (data 16, count 3).",
+   "status": "unknown",
+   "hypotheses": [],
+   "evidence": [
+    {
+     "kind": "data-correlation",
+     "source": "QuestObjective.tbl (quest_objectives.json), 1 rows of this type",
+     "note": "1 row"
+    }
+   ],
+   "consumers": [],
+   "tests": [],
+   "special_cases": [],
+   "next_experiment": "Find the quest that holds it and its text."
+  },
+  "28": {
+   "name": "Unknown28",
+   "meaning": "A ClientSideInteraction (`data`) done to units of the TargetGroup ('Rescue Kidnapped Rustics from the cages').",
+   "status": "hypothesis",
+   "hypotheses": [
+    {
+     "statement": "data is a ClientSideInteraction id; activating a TargetGroup unit counts (designed)",
+     "confidence": "medium",
+     "evidence": [
+      "docs/research/2026-10-12-quest-audit.md B10"
+     ],
+     "counter_evidence": []
+    }
+   ],
+   "evidence": [
+    {
+     "kind": "nf",
+     "source": "NexusForever NexusForever.Game.Static/Quest/QuestObjectiveType.cs",
+     "note": "'rescuing creatures'"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "QuestObjective.tbl (quest_objectives.json), 5 rows of this type",
+     "note": "5 rows; 3 with a TargetGroup"
+    }
+   ],
+   "consumers": [
+    "BezgelorWorld.Quest.ObjectiveRules.matches?/3"
+   ],
+   "tests": [
+    "apps/bezgelor_world/test/quest/event_and_reputation_test.exs",
+    "apps/bezgelor_world/test/semantics/generalisation_test.exs"
+   ],
+   "special_cases": [],
+   "next_experiment": "Find what starts the CSI on the client for these units.",
+   "coverage": "an :activate of a member of the objective's TargetGroup matches"
+  },
+  "29": {
+   "name": "Unknown29",
+   "meaning": "Unknown; two rows, no text (data 7818, 7834).",
+   "status": "unknown",
+   "hypotheses": [],
+   "evidence": [
+    {
+     "kind": "data-correlation",
+     "source": "QuestObjective.tbl (quest_objectives.json), 2 rows of this type",
+     "note": "2 rows"
+    }
+   ],
+   "consumers": [],
+   "tests": [],
+   "special_cases": [],
+   "next_experiment": "Find the quests that hold them."
+  },
+  "31": {
+   "name": "Unknown31",
+   "meaning": "Unknown; texts empty, count mostly 1. Work-order (tradeskill) quests hold most of them.",
+   "status": "unknown",
+   "hypotheses": [],
+   "evidence": [
+    {
+     "kind": "nf",
+     "source": "NexusForever NexusForever.Game.Static/Quest/QuestObjectiveType.cs",
+     "note": "'ObjectiveText are all empty'"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "QuestObjective.tbl (quest_objectives.json), 260 rows of this type",
+     "note": "260 rows, none with a TargetGroup; data values overlap many tables"
+    },
+    {
+     "kind": "observation",
+     "source": "apps/bezgelor_world/lib/bezgelor_world/tradeskills/quest_hooks.ex",
+     "note": "documented as not driven (#163)"
+    }
+   ],
+   "consumers": [],
+   "tests": [
+    "apps/bezgelor_world/test/semantics/generalisation_test.exs"
+   ],
+   "special_cases": [],
+   "next_experiment": "Issue #163: correlate data with the work-order quests' tradeskill and tier."
+  },
+  "32": {
+   "name": "VirtualCollect",
+   "meaning": "Collect `count` virtual items `data` (VirtualItem: a name and an icon, nothing in the bags).",
+   "status": "probable",
+   "hypotheses": [
+    {
+     "statement": "Activating or killing a member of the objective's TargetGroup gives one (designed)",
+     "confidence": "medium",
+     "evidence": [
+      "docs/research/2026-10-10-quest-objectives.md"
+     ],
+     "counter_evidence": [
+      "How the retail server credited it is not in the client"
+     ]
+    }
+   ],
+   "evidence": [
+    {
+     "kind": "nf",
+     "source": "NexusForever NexusForever.Game.Static/Quest/QuestObjectiveType.cs",
+     "note": "data = VirtualItemId"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "QuestObjective.tbl (quest_objectives.json), 709 rows of this type",
+     "note": "data names a VirtualItem row in 701 of 701 rows with non-zero data; 598 rows have a TargetGroup"
+    }
+   ],
+   "consumers": [
+    "BezgelorWorld.Quest.ObjectiveRules.matches?/3"
+   ],
+   "tests": [
+    "apps/bezgelor_world/test/quest/objective_types_test.exs",
+    "apps/bezgelor_world/test/quest/audit_fixes_test.exs",
+    "apps/bezgelor_world/test/e2e/client_session_test.exs",
+    "apps/bezgelor_world/test/semantics/generalisation_test.exs"
+   ],
+   "special_cases": [],
+   "next_experiment": "",
+   "coverage": "a :kill or :activate of a member of the objective's TargetGroup matches"
+  },
+  "33": {
+   "name": "CraftSchematic",
+   "meaning": "Craft `count` items with schematic `data`.",
+   "status": "probable",
+   "hypotheses": [
+    {
+     "statement": "data is a TradeskillSchematic2 id",
+     "confidence": "medium",
+     "evidence": [
+      "NexusForever NexusForever.Game.Static/Quest/QuestObjectiveType.cs"
+     ],
+     "counter_evidence": [
+      "only 74 of 215 rows resolve"
+     ]
+    },
+    {
+     "statement": "data is a work-order or item-type id",
+     "confidence": "low",
+     "evidence": [
+      "texts name an item ('Craft $item=12586')"
+     ],
+     "counter_evidence": []
+    }
+   ],
+   "evidence": [
+    {
+     "kind": "nf",
+     "source": "NexusForever NexusForever.Game.Static/Quest/QuestObjectiveType.cs",
+     "note": "data = TradeskillSchematicId"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "QuestObjective.tbl (quest_objectives.json), 215 rows of this type",
+     "note": "data names a Schematic row in 74 of 215 rows with non-zero data: most rows name no TradeskillSchematic2 row, so data may be another id"
+    }
+   ],
+   "consumers": [
+    "BezgelorWorld.Tradeskills.QuestHooks"
+   ],
+   "tests": [
+    "apps/bezgelor_world/test/tradeskills/work_order_test.exs",
+    "apps/bezgelor_world/test/semantics/generalisation_test.exs"
+   ],
+   "special_cases": [],
+   "next_experiment": "Compare data with the item the text names ($item=...) and TradeskillSchematic2.item2IdOutput.",
+   "coverage": "data names an existing TradeskillSchematic2 row"
+  },
+  "35": {
+   "name": "SpellSuccess3",
+   "meaning": "Cast Spell4 `data` successfully (on a member of the TargetGroup when there is one).",
+   "status": "hypothesis",
+   "hypotheses": [
+    {
+     "statement": "Same as SpellSuccess (11) with a different client-side presentation (item use, destroy)",
+     "confidence": "medium",
+     "evidence": [
+      "NexusForever NexusForever.Game.Static/Quest/QuestObjectiveType.cs"
+     ],
+     "counter_evidence": []
+    }
+   ],
+   "evidence": [
+    {
+     "kind": "nf",
+     "source": "NexusForever NexusForever.Game.Static/Quest/QuestObjectiveType.cs",
+     "note": "data = Spell4Id"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "QuestObjective.tbl (quest_objectives.json), 10 rows of this type",
+     "note": "data names a Spell4 row in 10 of 10 rows with non-zero data"
+    }
+   ],
+   "consumers": [
+    "BezgelorWorld.Zone.PlayerQuests.spell_succeeded/4",
+    "BezgelorWorld.Quest.Abilities"
+   ],
+   "tests": [
+    "apps/bezgelor_world/test/semantics/generalisation_test.exs"
+   ],
+   "special_cases": [],
+   "next_experiment": "What distinguishes 11/13/35/36 on the client? Look for the objective type in the quest-ability shortcut code (ServerQuestSpellShortcut 0x0176).",
+   "coverage": "data names an existing Spell4"
+  },
+  "36": {
+   "name": "SpellSuccess4",
+   "meaning": "Cast Spell4 `data` successfully (on a member of the TargetGroup when there is one).",
+   "status": "hypothesis",
+   "hypotheses": [
+    {
+     "statement": "Same as SpellSuccess (11) with a different client-side presentation (item use, destroy)",
+     "confidence": "medium",
+     "evidence": [
+      "NexusForever NexusForever.Game.Static/Quest/QuestObjectiveType.cs"
+     ],
+     "counter_evidence": []
+    }
+   ],
+   "evidence": [
+    {
+     "kind": "nf",
+     "source": "NexusForever NexusForever.Game.Static/Quest/QuestObjectiveType.cs",
+     "note": "data = Spell4Id"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "QuestObjective.tbl (quest_objectives.json), 6 rows of this type",
+     "note": "data names a Spell4 row in 6 of 6 rows with non-zero data"
+    }
+   ],
+   "consumers": [
+    "BezgelorWorld.Zone.PlayerQuests.spell_succeeded/4",
+    "BezgelorWorld.Quest.Abilities"
+   ],
+   "tests": [
+    "apps/bezgelor_world/test/semantics/generalisation_test.exs"
+   ],
+   "special_cases": [],
+   "next_experiment": "What distinguishes 11/13/35/36 on the client? Look for the objective type in the quest-ability shortcut code (ServerQuestSpellShortcut 0x0176).",
+   "coverage": "data names an existing Spell4"
+  },
+  "37": {
+   "name": "LearnTradeskill",
+   "meaning": "Learn `count` tradeskills from the trainer in the TargetGroup.",
+   "status": "probable",
+   "hypotheses": [],
+   "evidence": [
+    {
+     "kind": "nf",
+     "source": "NexusForever NexusForever.Game.Static/Quest/QuestObjectiveType.cs"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "QuestObjective.tbl (quest_objectives.json), 4 rows of this type",
+     "note": "4 rows, data 0, each with a TargetGroup (the trainer)"
+    }
+   ],
+   "consumers": [
+    "BezgelorWorld.Tradeskills.QuestHooks"
+   ],
+   "tests": [
+    "apps/bezgelor_world/test/tradeskills/work_order_test.exs",
+    "apps/bezgelor_world/test/semantics/generalisation_test.exs"
+   ],
+   "special_cases": [],
+   "next_experiment": "",
+   "coverage": "the tradeskill-learn hook handles every row (data is 0)"
+  },
+  "38": {
+   "name": "ObtainSchematic",
+   "meaning": "Hold `count` of what schematic `data` makes (work orders).",
+   "status": "probable",
+   "hypotheses": [
+    {
+     "statement": "data is a TradeskillSchematic2 id and the item is its output",
+     "confidence": "medium",
+     "evidence": [
+      "NexusForever NexusForever.Game.Static/Quest/QuestObjectiveType.cs"
+     ],
+     "counter_evidence": [
+      "972 of 2520 rows name no schematic in our extract"
+     ]
+    }
+   ],
+   "evidence": [
+    {
+     "kind": "nf",
+     "source": "NexusForever NexusForever.Game.Static/Quest/QuestObjectiveType.cs",
+     "note": "'obtaining schematic result'"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "QuestObjective.tbl (quest_objectives.json), 2520 rows of this type",
+     "note": "data names a Schematic row in 1548 of 2520 rows with non-zero data; every row has flag 0x400"
+    }
+   ],
+   "consumers": [
+    "BezgelorWorld.Quest.Info.collect_item/1",
+    "BezgelorWorld.Tradeskills.QuestHooks"
+   ],
+   "tests": [
+    "apps/bezgelor_world/test/tradeskills/work_order_test.exs",
+    "apps/bezgelor_world/test/semantics/generalisation_test.exs"
+   ],
+   "special_cases": [],
+   "next_experiment": "Check the 972 unresolved rows against TradeskillSchematic2 ids in the raw table (extract gaps?).",
+   "coverage": "Info.collect_item/1 names an item that exists"
+  },
+  "39": {
+   "name": "Unknown39",
+   "meaning": "Complete `count` quests of a kind ('Complete 5 level 50 quests').",
+   "status": "hypothesis",
+   "hypotheses": [],
+   "evidence": [
+    {
+     "kind": "nf",
+     "source": "NexusForever NexusForever.Game.Static/Quest/QuestObjectiveType.cs",
+     "note": "'completing quests'"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "QuestObjective.tbl (quest_objectives.json), 2 rows of this type",
+     "note": "2 rows, data 0"
+    }
+   ],
+   "consumers": [],
+   "tests": [
+    "apps/bezgelor_world/test/semantics/generalisation_test.exs"
+   ],
+   "special_cases": [],
+   "next_experiment": "Which quests count (level, episode)? Look at the rewards these objectives belong to."
+  },
+  "40": {
+   "name": "Unknown40",
+   "meaning": "Participate in group content: data 1 battlegrounds and arenas, data 2 prime dungeons and veteran adventures; count 1000.",
+   "status": "hypothesis",
+   "hypotheses": [],
+   "evidence": [
+    {
+     "kind": "nf",
+     "source": "NexusForever NexusForever.Game.Static/Quest/QuestObjectiveType.cs",
+     "note": "'participating in group content'"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "QuestObjective.tbl (quest_objectives.json), 2 rows of this type",
+     "note": "2 rows; count 1000 (per mille?)"
+    }
+   ],
+   "consumers": [],
+   "tests": [
+    "apps/bezgelor_world/test/semantics/generalisation_test.exs"
+   ],
+   "special_cases": [],
+   "next_experiment": "Find how progress accrues (per match? per mille?) in the client's tracker strings."
+  },
+  "41": {
+   "name": "PvPKills",
+   "meaning": "Get `count` player kills or assists in PvP content.",
+   "status": "probable",
+   "hypotheses": [],
+   "evidence": [
+    {
+     "kind": "nf",
+     "source": "NexusForever NexusForever.Game.Static/Quest/QuestObjectiveType.cs"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "QuestObjective.tbl (quest_objectives.json), 2 rows of this type",
+     "note": "2 rows; texts 'Get 20 player kills or assists'"
+    }
+   ],
+   "consumers": [],
+   "tests": [
+    "apps/bezgelor_world/test/semantics/generalisation_test.exs"
+   ],
+   "special_cases": [],
+   "next_experiment": "Implement with PvP kill events (no consumer yet)."
+  },
+  "42": {
+   "name": "EarnCurrency",
+   "meaning": "Earn `count` of currency `data` (5 Prestige, 2 Renown).",
+   "status": "probable",
+   "hypotheses": [],
+   "evidence": [
+    {
+     "kind": "nf",
+     "source": "NexusForever NexusForever.Game.Static/Quest/QuestObjectiveType.cs",
+     "note": "data = CurrencyId"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "QuestObjective.tbl (quest_objectives.json), 2 rows of this type",
+     "note": "2 rows: 'Earn 500 Prestige' (data 5), 'Earn 1500 Renown' (data 2)"
+    }
+   ],
+   "consumers": [],
+   "tests": [
+    "apps/bezgelor_world/test/semantics/generalisation_test.exs"
+   ],
+   "special_cases": [],
+   "next_experiment": ""
+  },
+  "44": {
+   "name": "CombatMomentum",
+   "meaning": "Complete `count` combat momentum actions of kind `data`.",
+   "status": "probable",
+   "hypotheses": [],
+   "evidence": [
+    {
+     "kind": "nf",
+     "source": "NexusForever NexusForever.Game.Static/Quest/QuestObjectiveType.cs",
+     "note": "data = CombatMomentumId"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "QuestObjective.tbl (quest_objectives.json), 7 rows of this type",
+     "note": "7 rows, no text"
+    }
+   ],
+   "consumers": [],
+   "tests": [
+    "apps/bezgelor_world/test/semantics/generalisation_test.exs"
+   ],
+   "special_cases": [],
+   "next_experiment": ""
+  },
+  "46": {
+   "name": "KillCreature2",
+   "meaning": "Kill `count` hostile creatures of rank `data` or higher ('Kill 20 enemies of Prime difficulty or higher', data 6).",
+   "status": "hypothesis",
+   "hypotheses": [
+    {
+     "statement": "data is a Creature2Difficulty (or Creature2Tier) threshold, compared >=",
+     "confidence": "high",
+     "evidence": [
+      "client matcher",
+      "objective text"
+     ],
+     "counter_evidence": []
+    },
+    {
+     "statement": "data is a creature id (our current reading, from NexusForever's grouping with KillCreature)",
+     "confidence": "low",
+     "evidence": [],
+     "counter_evidence": [
+      "client matcher",
+      "text"
+     ]
+    }
+   ],
+   "evidence": [
+    {
+     "kind": "client-decompile",
+     "source": "WildStar64.exe 1.7.8.16042 FUN_140550c50 (quest-target marker matcher: is this unit a target of objective N?)",
+     "address": "0x140550c50",
+     "note": "type 46: a hostile unit whose rank getter (unit vtable +0x10) >= data"
+    },
+    {
+     "kind": "nf",
+     "source": "NexusForever NexusForever.Game.Static/Quest/QuestObjectiveType.cs",
+     "note": "'CreatureDifficulty (maybe)'"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "QuestObjective.tbl (quest_objectives.json), 1 rows of this type",
+     "note": "1 row: data 6, count 20, text 'Kill 20 enemies of Prime difficulty or higher'"
+    }
+   ],
+   "consumers": [
+    "BezgelorWorld.Quest.ObjectiveRules.matches?/3",
+    "BezgelorWorld.Quest.Info.dynamic?/1"
+   ],
+   "tests": [
+    "apps/bezgelor_world/test/semantics/generalisation_test.exs"
+   ],
+   "special_cases": [],
+   "next_experiment": "Issue #222: identify what unit vtable +0x10 returns (difficulty or tier), then credit kills by rank; our reading as a creature id never completes the row.",
+   "coverage": "a :kill event matches (currently: of creature `data`)"
+  },
+  "47": {
+   "name": "CompleteChallenge",
+   "meaning": "Complete `count` challenges anywhere.",
+   "status": "probable",
+   "hypotheses": [],
+   "evidence": [
+    {
+     "kind": "nf",
+     "source": "NexusForever NexusForever.Game.Static/Quest/QuestObjectiveType.cs"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "QuestObjective.tbl (quest_objectives.json), 2 rows of this type",
+     "note": "2 rows, data 0"
+    }
+   ],
+   "consumers": [],
+   "tests": [
+    "apps/bezgelor_world/test/semantics/generalisation_test.exs"
+   ],
+   "special_cases": [],
+   "next_experiment": ""
+  },
+  "48": {
+   "name": "BeginMatrix",
+   "meaning": "Open the Primal Matrix and allocate essence to the starter node.",
+   "status": "probable",
+   "hypotheses": [],
+   "evidence": [
+    {
+     "kind": "nf",
+     "source": "NexusForever NexusForever.Game.Static/Quest/QuestObjectiveType.cs"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "QuestObjective.tbl (quest_objectives.json), 2 rows of this type",
+     "note": "2 rows, data 0"
+    }
+   ],
+   "consumers": [],
+   "tests": [
+    "apps/bezgelor_world/test/semantics/generalisation_test.exs"
+   ],
+   "special_cases": [],
+   "next_experiment": ""
+  }
+ },
+ "lint": {
+  "files": [
+   "apps/bezgelor_world/lib/bezgelor_world/quest/*.ex",
+   "apps/bezgelor_world/lib/bezgelor_world/zone/player_quests.ex",
+   "apps/bezgelor_world/lib/bezgelor_world/tradeskills/quest_hooks.ex"
+  ]
+ }
+}

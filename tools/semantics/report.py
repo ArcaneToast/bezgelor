@@ -1,0 +1,317 @@
+#!/usr/bin/env python3
+"""Semantic registry report and checks (docs/design/semantic-registry.md).
+
+    python3 -I tools/semantics/report.py           # write docs/community/semantic-registry.md
+    python3 -I tools/semantics/report.py --check   # exit 1 if the page is stale, an entry is
+                                                   # malformed, or the special-case lint finds a
+                                                   # per-id code path the registry doesn't list
+    python3 -I tools/semantics/report.py --lint FILE   # the lint's findings for one file (JSON)
+
+Reads apps/bezgelor_data/priv/semantics/{quest_objectives,prerequisites}.json (hand-maintained)
+and coverage.json (written by apps/bezgelor_world/test/semantics/generalisation_test.exs).
+Reproducible: no timestamps; the same inputs give the same bytes.
+"""
+import glob
+import json
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+SEM = os.path.join(ROOT, "apps/bezgelor_data/priv/semantics")
+OUT = os.path.join(ROOT, "docs/community/semantic-registry.md")
+SUBSYSTEMS = ["quest_objectives", "prerequisites"]
+STATUSES = ["established", "probable", "hypothesis", "unknown"]
+EVIDENCE_KINDS = {"client-decompile", "client-lua", "client-table", "data-correlation", "nf", "retail-capture",
+                  "guide", "patch-note", "observation"}
+CONFIDENCE = {"high", "medium", "low"}
+ENTRY_KEYS = ["name", "meaning", "status", "hypotheses", "evidence", "consumers", "tests", "special_cases", "next_experiment"]
+
+
+def load(name):
+    with open(os.path.join(SEM, name)) as f:
+        return json.load(f)
+
+
+# -- validation ---------------------------------------------------------------------------------
+
+def entries(reg):
+    """(path, entry) for every field, field value and enum value."""
+    for fname, e in reg["fields"].items():
+        yield "fields.%s" % fname, e
+        for v, ve in e.get("values", {}).items():
+            yield "fields.%s.values.%s" % (fname, v), ve
+    for v, e in reg["values"].items():
+        yield "values.%s" % v, e
+
+
+def validate(sub, reg):
+    problems = []
+    for path, e in entries(reg):
+        where = "%s %s" % (sub, path)
+        for k in ENTRY_KEYS:
+            if k not in e:
+                problems.append("%s: missing `%s`" % (where, k))
+        if e.get("status") not in STATUSES:
+            problems.append("%s: status %r is not one of %s" % (where, e.get("status"), STATUSES))
+        for item in e.get("evidence", []):
+            if item.get("kind") not in EVIDENCE_KINDS:
+                problems.append("%s: evidence kind %r" % (where, item.get("kind")))
+            if not item.get("source"):
+                problems.append("%s: evidence without a source" % where)
+        for h in e.get("hypotheses", []):
+            if h.get("confidence") not in CONFIDENCE or not h.get("statement"):
+                problems.append("%s: hypothesis needs a statement and a confidence (high/medium/low)" % where)
+        if e.get("status") in ("established", "probable") and not e.get("evidence"):
+            problems.append("%s: %s without evidence" % (where, e.get("status")))
+        for sc in e.get("special_cases", []):
+            if not re.match(r"^#\d+$", str(sc.get("issue", ""))):
+                problems.append("%s: special case in %s without an issue (#N)" % (where, sc.get("where")))
+            if not sc.get("where") or not sc.get("match"):
+                problems.append("%s: special case needs `where` (file) and `match` (text)" % where)
+    return problems
+
+
+# -- special-case lint -------------------------------------------------------------------------
+
+ID = r"\d[\d_]{2,}"  # three or more digits: ids, not enum values or small counts
+
+
+def code_lines(path):
+    """(line_no, code) with comments and heredoc documentation removed."""
+    in_doc = False
+    with open(path) as f:
+        for n, line in enumerate(f, 1):
+            s = line.rstrip("\n")
+            if s.count('"""') % 2 == 1:
+                in_doc = not in_doc
+                continue
+            if in_doc or s.strip().startswith("#"):
+                continue
+            s = re.sub(r'"(?:[^"\\]|\\.)*"', '""', s)  # string literals
+            s = re.sub(r"\s#\s.*$", "", s)                # trailing comments
+            yield n, s
+
+
+def big(literals):
+    return [x for x in literals if int(x.replace("_", "")) >= 100]
+
+
+def lint_file(path):
+    findings = []
+    lines = list(code_lines(path))
+    i = 0
+    while i < len(lines):
+        n, s = lines[i]
+        # a module attribute holding a list or map of ids (may span lines)
+        m = re.match(r"^\s*@(\w+)\s+(\[|%\{)", s)
+        if m:
+            text, j = s, i
+            closer = "]" if m.group(2) == "[" else "}"
+            while closer not in text and j + 1 < len(lines):
+                j += 1
+                text += " " + lines[j][1].strip()
+            ids = big(re.findall(r"\b(%s)\b" % ID, text))
+            if ids:
+                findings.append((n, "id list attribute", "@" + m.group(1), ids))
+            i = j + 1
+            continue
+        for pat, kind in ((r"\b(\w+)\s*(?:===|==|!==|!=)\s*(%s)\b" % ID, "comparison with an id"),
+                          (r"\b(%s)\s*(?:===|==|!==|!=)\s*(\w+)" % ID, "comparison with an id"),
+                          (r"\bin\s+\[([^\]]*)\]", "membership in literal ids"),
+                          (r"%%\{\s*(%s)\s*=>" % ID, "map keyed by ids"),
+                          (r"\bdefp?\s+\w+[?!]?\(([^)]*)\)", "function head with a literal id")):
+            for mm in re.finditer(pat, s):
+                ids = big(re.findall(r"\b(%s)\b" % ID, mm.group(0)))
+                if ids and not re.search(r"0x", mm.group(0)):
+                    findings.append((n, kind, mm.group(0).strip(), ids))
+        i += 1
+    return findings
+
+
+def lint(sub, reg):
+    registered = [(sc["where"], sc["match"], sc["issue"], v)
+                  for v, e in list(reg["values"].items()) + [(k, f) for k, f in reg["fields"].items()]
+                  for sc in e.get("special_cases", [])]
+    files = sorted({p for g in reg.get("lint", {}).get("files", []) for p in glob.glob(os.path.join(ROOT, g))})
+    out = []
+    for path in files:
+        rel = os.path.relpath(path, ROOT)
+        for n, kind, text, ids in lint_file(path):
+            hit = next((r for r in registered if r[0] == rel and r[1] in text), None)
+            out.append({"file": rel, "line": n, "kind": kind, "text": text, "ids": ids,
+                        "issue": hit[2] if hit else None, "value": hit[3] if hit else None})
+    stale = []
+    for where, match, issue, v in registered:
+        p = os.path.join(ROOT, where)
+        if not os.path.exists(p) or match not in open(p).read():
+            stale.append("%s value %s: registered special case `%s` (%s) no longer in %s" % (sub, v, match, issue, where))
+    return out, stale
+
+
+# -- the page ---------------------------------------------------------------------------------
+
+def pct(a, b):
+    return "%d%%" % round(100.0 * a / b) if b else "n/a"
+
+
+def subsystem_section(sub, reg, cov, findings):
+    vals = reg["values"]
+    covs = cov.get(sub, {})
+    lines = ["## %s" % reg["title"], "", reg["summary"], "",
+             "Registry: [`apps/bezgelor_data/priv/semantics/%s.json`](../../apps/bezgelor_data/priv/semantics/%s.json); table `%s`." % (sub, sub, reg["table"]), ""]
+    # status counts
+    counts = {s: 0 for s in STATUSES}
+    for e in vals.values():
+        counts[e["status"]] += 1
+    fcounts = {s: 0 for s in STATUSES}
+    for path, e in entries(reg):
+        if path.startswith("fields."):
+            fcounts[e["status"]] += 1
+    lines += ["| | established | probable | hypothesis | unknown | total |", "|---|---:|---:|---:|---:|---:|",
+              "| %s values | %s | %d |" % (reg["values_field"], " | ".join(str(counts[s]) for s in STATUSES), len(vals)),
+              "| fields and flag values | %s | %d |" % (" | ".join(str(fcounts[s]) for s in STATUSES), sum(fcounts.values())), ""]
+    # coverage
+    rows = sum(c["rows"] for c in covs.values())
+    handled = sum(c["handled"] for c in covs.values())
+    strong = [v for v, e in vals.items() if e["status"] in ("established", "probable")]
+    srows = sum(covs.get(v, {}).get("rows", 0) for v in strong)
+    shandled = sum(covs.get(v, {}).get("handled", 0) for v in strong)
+    unit = "conditions" if sub == "prerequisites" else "rows"
+    specials = [f for f in findings]
+    registered_specials = sum(len(e.get("special_cases", [])) for e in list(vals.values()) + list(reg["fields"].values()))
+    lines += ["Coverage (data %s our implementation handles generically, from the generalisation test):" % unit, "",
+              "* all %s: **%d of %d** (%s);" % (unit, handled, rows, pct(handled, rows)),
+              "* %s of established or probable values: **%d of %d** (%s);" % (unit, shandled, srows, pct(shandled, srows)),
+              "* special cases: **%d** registered; the lint finds %d per-id code path%s in the implementation (%d unlisted)." % (
+                  registered_specials, len(specials), "" if len(specials) == 1 else "s", sum(1 for f in specials if not f["issue"])), "",
+              "Handled means our code has a generic route that could complete the %s; whether that route is right is what the "
+              "status says (a hypothesis can be handled by a reading the evidence contradicts)." % unit[:-1], ""]
+    # per value table
+    lines += ["| %s | name | status | %s | handled | consumers |" % (reg["values_field"], unit), "|---:|---|---|---:|---:|---|"]
+    for v in sorted(vals, key=int):
+        e = vals[v]
+        c = covs.get(v, {"rows": 0, "handled": 0})
+        if sub == "prerequisites" and c["rows"] == 0 and e["status"] in ("unknown", "hypothesis") and not e["consumers"]:
+            continue  # unused types without a consumer: counted above, listed in the registry
+        cons = ", ".join("`%s`" % x.split(" ")[0] for x in e["consumers"][:2]) + (" +%d" % (len(e["consumers"]) - 2) if len(e["consumers"]) > 2 else "")
+        lines.append("| %s | %s | %s | %d | %s | %s |" % (v, e["name"], e["status"], c["rows"], pct(c["handled"], c["rows"]) if c["rows"] else "", cons))
+    if sub == "prerequisites":
+        unused = [v for v in vals if covs.get(v, {"rows": 0})["rows"] == 0]
+        lines += ["", "Types in PrerequisiteType.tbl that no Prerequisite row uses (%d) are in the registry but not in this table." % len(unused)]
+    lines.append("")
+    # generalisation failures for established / probable values
+    fails = [(v, covs[v]) for v in sorted(strong, key=int) if v in covs and (covs[v]["unhandled_count"] or covs[v]["errors"])]
+    lines += ["### Generalisation test: established or probable values with %s we don't handle" % unit, ""]
+    if fails:
+        lines += ["| %s | name | unhandled | errors | sample ids |" % reg["values_field"], "|---:|---|---:|---:|---|"]
+        for v, c in fails:
+            lines.append("| %s | %s | %d of %d | %d | %s |" % (v, vals[v]["name"], c["unhandled_count"], c["rows"], len(c["errors"]),
+                                                          ", ".join(str(x) for x in c["unhandled_sample"][:8])))
+    else:
+        lines.append("None.")
+    lines.append("")
+    # special cases
+    lines += ["### Special cases (per-id code paths)", ""]
+    if specials:
+        lines += ["| where | kind | ids | issue |", "|---|---|---|---|"]
+        for f in specials:
+            lines.append("| `%s:%d` | %s `%s` | %s | %s |" % (f["file"], f["line"], f["kind"], f["text"].replace("|", "\\|"),
+                                                       ", ".join(f["ids"][:8]) + (" ..." if len(f["ids"]) > 8 else ""), f["issue"] or "**unlisted**"))
+    else:
+        lines.append("The lint finds none in %s." % ", ".join("`%s`" % g for g in reg.get("lint", {}).get("files", [])))
+    outside = [(v, sc) for v, e in vals.items() for sc in e.get("special_cases", []) if not any(f["file"] == sc["where"] and f["issue"] == sc["issue"] for f in specials)]
+    if outside:
+        lines += ["", "Registered outside the linted files:", ""]
+        for v, sc in outside:
+            lines.append("* `%s` (`%s`), value %s: %s (%s)" % (sc["where"], sc["match"], v, sc["reason"], sc["issue"]))
+    lines.append("")
+    # differential
+    if "differential" in reg:
+        d = reg["differential"]
+        lines += ["### Client differential", "",
+                  "The client's own prerequisite evaluator runs under the Unicorn emulator on sampled real rows and character states "
+                  "(`%s`); `%s` replays the recorded verdicts against our evaluator. Types modelled: %s. Known differences: %d." % (
+                      d["tool"], d["test"], ", ".join(str(t) for t in d["covered_types"]), len(d["known"])), ""]
+        fx = os.path.join(ROOT, d["fixture"])
+        if os.path.exists(fx):
+            with open(fx) as f:
+                doc = json.load(f)
+            lines += ["Recorded: %d cases over %d of the %d eligible rows (client %s, seed %d)." % (
+                len(doc["cases"]), doc["sampled_rows"], doc["eligible_rows"], doc["client_build"], doc["seed"]), ""]
+    # unknowns
+    unk = [v for v in sorted(vals, key=int) if vals[v]["status"] == "unknown" and covs.get(v, {}).get("rows", 0)]
+    if unk:
+        lines += ["### Open questions: values the data uses whose meaning is unknown", ""]
+        for v in unk:
+            lines.append("* **%s %s** (%d %s): %s" % (v, vals[v]["name"], covs[v]["rows"], unit, vals[v]["next_experiment"] or vals[v]["meaning"]))
+        lines.append("")
+    return lines
+
+
+def render(regs, cov, lints):
+    out = ["# Semantic registry", "",
+           "<!-- Generated by tools/semantics/report.py from apps/bezgelor_data/priv/semantics; do not edit by hand. -->", "",
+           "An emulator has to reconstruct what every field of the game's data means. The risk is a model that reproduces the "
+           "cases it was shown and grows special cases for the rest: increasingly coherent while increasingly wrong. This page "
+           "tracks what we know about the meaning of two generic subsystems, how sure we are, and how much of the real data our "
+           "implementation handles without per-id code. The format is defined in "
+           "[docs/design/semantic-registry.md](../design/semantic-registry.md); data provenance (where values come from) is "
+           "in [wildstar-delta.md](wildstar-delta.md).", "",
+           "Statuses: **established** (the client's code or several independent sources agree), **probable** (one strong source, "
+           "nothing against), **hypothesis** (a candidate meaning with some evidence), **unknown**.", "",
+           "## Summary", "",
+           "| subsystem | values | established | probable | hypothesis | unknown | handled generically | special cases |",
+           "|---|---:|---:|---:|---:|---:|---:|---:|"]
+    for sub in SUBSYSTEMS:
+        reg = regs[sub]
+        c = {s: sum(1 for e in reg["values"].values() if e["status"] == s) for s in STATUSES}
+        covs = cov.get(sub, {})
+        rows = sum(x["rows"] for x in covs.values())
+        h = sum(x["handled"] for x in covs.values())
+        out.append("| %s | %d | %s | %d of %d (%s) | %d |" % (reg["title"], len(reg["values"]), " | ".join(str(c[s]) for s in STATUSES),
+                                                         h, rows, pct(h, rows), len(lints[sub])))
+    out.append("")
+    for sub in SUBSYSTEMS:
+        out += subsystem_section(sub, regs[sub], cov, lints[sub])
+    out += ["## Reproduce", "", "```",
+            "cd apps/bezgelor_world && SEMANTICS_WRITE=1 mix test test/semantics/generalisation_test.exs   # coverage.json",
+            "python3 -I tools/semantics/report.py                                                          # this page",
+            "python3 -I tools/semantics/report.py --check                                                  # stale page, bad entries, unlisted special cases",
+            "$XDG_DATA_HOME/bezgelor/re/ghidra/venv/bin/python -I tools/semantics/prereq_differential.py <WildStar64.exe>   # client verdicts (needs the client)",
+            "```", ""]
+    return "\n".join(out)
+
+
+def main():
+    if "--lint" in sys.argv:  # lint one file and print the findings (used by the data-app test)
+        path = sys.argv[sys.argv.index("--lint") + 1]
+        print(json.dumps([{"line": n, "kind": k, "text": t, "ids": i} for n, k, t, i in lint_file(path)]))
+        return
+    check = "--check" in sys.argv
+    regs = {sub: load(sub + ".json") for sub in SUBSYSTEMS}
+    cov = load("coverage.json") if os.path.exists(os.path.join(SEM, "coverage.json")) else {}
+    problems, lints = [], {}
+    for sub in SUBSYSTEMS:
+        problems += validate(sub, regs[sub])
+        findings, stale = lint(sub, regs[sub])
+        lints[sub] = findings
+        problems += stale
+        problems += ["%s: per-id code path not in the registry: %s:%d %s `%s` (add it to the value's special_cases with an issue)" % (
+            sub, f["file"], f["line"], f["kind"], f["text"]) for f in findings if not f["issue"]]
+    page = render(regs, cov, lints)
+    if check:
+        if not os.path.exists(OUT) or open(OUT).read() != page:
+            problems.append("docs/community/semantic-registry.md is stale: run `python3 -I tools/semantics/report.py`")
+        for p in problems:
+            print(p)
+        sys.exit(1 if problems else 0)
+    with open(OUT, "w") as f:
+        f.write(page)
+    for p in problems:
+        print("warning:", p)
+    print("wrote %s" % os.path.relpath(OUT, ROOT))
+
+
+if __name__ == "__main__":
+    main()
