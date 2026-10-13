@@ -33,10 +33,13 @@ DATA = os.path.join(ROOT, 'apps/bezgelor_data/priv/data/')
 sys.path.insert(0, os.path.join(ROOT, 'tools/tbl_extractor'))
 
 # The quests that matter for levelling a new character (the day-one test): the
-# starting continent's worlds, up to this level, Exile or both factions.
-WORLDS = [426, 51]
+# worlds of every faction's start and first levelling zones, up to this level,
+# and the quests of the world's own faction or both: Exile Northern Wilds (426),
+# Everstar Grove (990) and Alizar (51); Dominion Levian Bay (1387), Crimson Isle
+# (870) and the Eastern continent (22).
+FACTION_ENUM_OF_WORLD = {426: (0, 2), 990: (0, 2), 51: (0, 2), 1387: (1, 2), 870: (1, 2), 22: (1, 2)}
+WORLDS = list(FACTION_ENUM_OF_WORLD)
 MAX_LEVEL = 15
-FACTION_ENUM = (0, 2)  # Exile, both
 
 # Designed values (docs/design/designed-values.md "Designed spawns").
 RING_MIN, RING_MAX = 3.0, 12.0   # units from the marker for several spawns on one marker
@@ -228,7 +231,7 @@ def main():
                     offered.setdefault(q, []).append((cid, ps[0]))
             for qid in sorted(offered):
                 q = quests.get(qid)
-                if not q or q['conLevel'] > MAX_LEVEL or q.get('questPlayerFactionEnum') not in FACTION_ENUM:
+                if not q or q['conLevel'] > MAX_LEVEL or q.get('questPlayerFactionEnum') not in FACTION_ENUM_OF_WORLD[world]:
                     continue
                 if q['type'] == 5 or q.get('questRepeatPeriodEnum', 0) != 0 or (q.get('flags', 0) & 0x80000):
                     continue

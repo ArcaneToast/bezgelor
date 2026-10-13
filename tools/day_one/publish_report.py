@@ -159,6 +159,8 @@ def convert(run, date, command, commit):
         "commit": commit,
         "class": config.get("class_name"),
         "faction": config.get("faction_name"),
+        "race": config.get("race_name") or "human",
+        "start_world": (run.get("worlds") or [{}])[0].get("world_id"),
         "mode": config.get("mode"),
         "start": {3: "veteran", 4: "novice"}.get(config.get("start"), config.get("start")),
         "target_level": config.get("target_level"),
@@ -186,7 +188,9 @@ def fmt(v):
 
 def markdown(r):
     lines = []
-    lines.append(f"# Day one: {r['class']} ({r['faction']}), {r['mode']} mode, {r['date']}")
+    race = r.get("race")
+    who = f"{r['faction']}" + (f", {race}" if race and race != "human" else "")
+    lines.append(f"# Day one: {r['class']} ({who}), {r['mode']} mode, {r['date']}")
     lines.append("")
     lines.append(
         "A headless client created a new character through the real protocol and played it from its "
@@ -263,6 +267,7 @@ def main():
         config = run.get("config", {})
         command = args.command or (
             f"cd apps/bezgelor_world && DAY_ONE_CLASSES={config.get('class_name')} DAY_ONE_MODES={config.get('mode')} "
+            + (f"DAY_ONE_FACTION={config['faction_name'].lower()} DAY_ONE_RACE={config['race_name']} " if config.get("faction_name") == "Dominion" or config.get("race_name", "human") != "human" else "") +
             f"DAY_ONE_TIME_BUDGET={config.get('time_budget_s')} LIMIT_HEAVY=1 ../../scripts/limited.sh "
             "mix test test/e2e/day_one_test.exs --include day_one"
         )
@@ -270,14 +275,14 @@ def main():
         base = os.path.join(args.out, f"day-one-{r['class']}-{r['mode']}-{args.date}" + (f"-{args.label}" if args.label else ""))
         json.dump(r, open(base + ".json", "w"), indent=2, ensure_ascii=False)
         open(base + ".md", "w").write(markdown(r))
-        summary = {k: r[k] for k in ("date", "commit", "class", "faction", "mode", "start", "target_level", "time_budget_s",
+        summary = {k: r[k] for k in ("date", "commit", "class", "faction", "race", "mode", "start", "target_level", "time_budget_s",
                                      "runtime_s", "result", "final_level", "deaths", "quests_completed", "quests_attempted")}
         summary["blockers"] = len(r["blockers"])
         summary["issues"] = sorted({b["issue"] for b in r["blockers"] if b["issue"]})
         summary["report"] = os.path.basename(base) + ".json"
-        key = (summary["date"], summary["class"], summary["mode"], summary["commit"], summary["time_budget_s"])
+        key = (summary["date"], summary["class"], summary["mode"], summary["commit"], summary["time_budget_s"], summary["faction"], summary.get("race"))
         history["runs"] = [
-            h for h in history["runs"] if (h["date"], h["class"], h["mode"], h["commit"], h.get("time_budget_s")) != key
+            h for h in history["runs"] if (h["date"], h["class"], h["mode"], h["commit"], h.get("time_budget_s"), h.get("faction"), h.get("race")) != key
         ] + [summary]
         print(base + ".json", base + ".md")
 

@@ -17,7 +17,7 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
 
   test "every designed spawn says where its position comes from and names a real creature" do
     for {world, spawns} <- DesignedSpawns.all(), s <- spawns do
-      assert world in [426, 51]
+      assert world in [426, 51, 990, 1387, 22]
       assert is_binary(s.label) and s.label != ""
       assert {:ok, _} = BezgelorData.Store.get_creature_full(s.creature_id)
       assert [_, _, _] = s.position
@@ -49,6 +49,15 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
     placed = DesignedSpawns.creature_ids(426)
     assert Enum.any?(receivers, &(&1 in placed))
     assert Enum.any?(info.objectives, &(&1.data in placed))
+  end
+
+  test "the Dominion start and levelling worlds get their quest creatures too (day one as a Mechari, #308)" do
+    # Huntress Kezzia (Blood for Blood), the Captured Shadeleaf Weaver (Enhanced Interrogation),
+    # Watti Mozz (No Refunds) and the Eldan Artifact (Mysteries from the Lake) had no spawn in world 22.
+    ids = DesignedSpawns.creature_ids(22)
+    for id <- [10_334, 10_137, 31_269, 30_843], do: assert(id in ids, "creature #{id}")
+    {_count, cs} = Creatures.load_spawns(Creatures.new(22), [])
+    assert Enum.any?(cs.creatures, fn {_g, c} -> c.entity.creature_id == 10_334 and c.spawn_def.designed end)
   end
 
   test "the Combat Training Room's creatures are not in the open world (#103)" do

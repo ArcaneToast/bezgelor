@@ -485,11 +485,13 @@ defmodule BezgelorWorld.DayOne.Bot do
   defp handle_packet(s, {:server_spell_start, data}) do
     s = %{s | report: Report.count(s.report, :spells_started)}
     r = BezgelorProtocol.PacketReader.new(data)
-    {:ok, _cast, r} = BezgelorProtocol.PacketReader.read_uint32(r)
+    {:ok, cast, r} = BezgelorProtocol.PacketReader.read_uint32(r)
     {:ok, spell4, r} = BezgelorProtocol.PacketReader.read_bits(r, 18)
     {:ok, root, r} = BezgelorProtocol.PacketReader.read_bits(r, 18)
     {:ok, _parent, r} = BezgelorProtocol.PacketReader.read_bits(r, 18)
     {:ok, caster, _} = BezgelorProtocol.PacketReader.read_uint32(r)
+
+    s = if caster == s.guid and root in [0, spell4], do: answer_csi(s, cast, spell4), else: s
 
     # Only our own top-level casts (not procs, passives' pulses or others' spells).
     with true <- caster == s.guid and root in [0, spell4],
@@ -501,6 +503,23 @@ defmodule BezgelorWorld.DayOne.Bot do
       _ -> s
     end
   end
+  # A ClientSideInteraction window (castMethod 5: the activate spell of a rescue, a
+  # keypad, a yes/no prompt) opened by our activation: a player answers it, and the
+  # activation counts only then (Zone.ClientSideInteractions). The bot answers success
+  # (response 2) at once; the minigames' skill is not played. `DAY_ONE_CSI=0` leaves
+  # the windows open, as the first bots did.
+  defp answer_csi(s, cast, spell4) do
+    with true <- Map.get(s.config, :csi, true),
+         {:ok, spell} <- BezgelorData.Store.get(:spells, spell4),
+         5 <- BezgelorWorld.Spell.CastMethod.of(spell) do
+      base = Map.get(spell, :base_spell_id) || 0
+      s = send_msg(s, :client_spell_client_side_interaction, Wire.csi_response(cast, 2, base + 1))
+      %{s | report: Report.count(s.report, :csi_answered)}
+    else
+      _ -> s
+    end
+  end
+
   defp handle_packet(s, {:server_combat_log, data}) do
     s = %{s | report: Report.count(s.report, :combat_log_entries)}
     log_entry(s, data)

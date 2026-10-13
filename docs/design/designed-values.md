@@ -1055,7 +1055,10 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
 ## Designed spawns (#102)
 
 Quest creatures that the NexusForever world data (retail captures) doesn't
-have: 64 quests of Northern Wilds (426) and Algoroc (51), levels up to 15, name
+have: 135 quests of the Exile start and levelling worlds (Northern Wilds 426,
+Everstar Grove 990, Alizar 51) and the Dominion ones (Levian Bay 1387, Crimson
+Isle 870, the Eastern continent 22; each world takes the quests of its own
+faction and of both), levels up to 15, name
 creatures with no spawn (quest NPCs, objects to use, monsters to kill,
 receivers). `tools/designed_spawns/generate.py` places them from the client
 tables into `apps/bezgelor_data/priv/data/designed_spawns.json` (checked in so

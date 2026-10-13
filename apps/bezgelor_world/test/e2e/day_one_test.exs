@@ -19,6 +19,11 @@ defmodule BezgelorWorld.E2E.DayOneTest do
     * `DAY_ONE_MODES` - comma list of `strict` (no GM shortcuts but
       `!teleport`) and `fast` (GM experience when content runs out); default `fast`
     * `DAY_ONE_FACTION` - `exile` (default) or `dominion`
+    * `DAY_ONE_RACE` - `human` (default: Human/Cassian), `granok`, `aurin`, `mordesh`,
+      `draken`, `mechari` or `chua`; the race decides the Veteran starting zone
+      (Exile Human/Granok Northern Wilds, Aurin/Mordesh Everstar Grove; Dominion Cassian/Mechari
+      Levian Bay, Draken/Chua Crimson Isle)
+    * `DAY_ONE_WORLDS` - comma list of world ids to play through instead of the defaults
     * `DAY_ONE_START` - `veteran` (default: the faction's level 3 start on
       Nexus; the New Player Experience is being built separately) or `novice`
       (the New Player Experience, world 3460, recorded as a blocker when it
@@ -35,6 +40,9 @@ defmodule BezgelorWorld.E2E.DayOneTest do
     * `DAY_ONE_GRIND` - with `DAY_ONE_START_AT` and a time budget: no quests; fight
       the creatures within this many levels of the character around the start point
       (class against class on equal ground; the report's `fights` list is the measurement)
+    * `DAY_ONE_CSI` - `0` to leave ClientSideInteraction windows (rescues, keypads, yes/no
+      prompts opened by using a unit) unanswered, as the bots before 2026-10-14 did; default:
+      the bot answers success
     * `DAY_ONE_TRACE` - `1` to note our spell traffic (start, go, finish, interrupts, refusals) with times
     * `DAY_ONE_WEAR` - a scenario starts with every worn item at this durability percent (the repair trip)
     * `DAY_ONE_BOT` - `basic` for the first bot (every slotted ability in turn, no
@@ -58,10 +66,12 @@ defmodule BezgelorWorld.E2E.DayOneTest do
   @factions %{"exile" => 167, "dominion" => 166}
   # CharacterCreationStart: Novice (PreTutorial) and Nexus (Veteran).
   @starts %{"novice" => 4, "veteran" => 3}
-  # The open worlds each faction levels through after its start: Exile
-  # Northern Wilds (426) then Alizar (51: Algoroc, Thayd, Galeras); Dominion
-  # Levian Bay (1387) then Alizar (Celestion).
-  @worlds %{167 => [426, 51], 166 => [1387, 51]}
+  @races %{"human" => 1, "granok" => 3, "aurin" => 4, "draken" => 5, "mechari" => 12, "chua" => 13, "mordesh" => 16}
+  # The world a faction levels through after its start zone: Exile Alizar
+  # (51: Algoroc, Celestion, Thayd, Galeras); Dominion the Eastern continent
+  # (22: Deradune, Ellevar, Auroria, Illium). The start zone's world comes
+  # first, from the race (BezgelorCore.Zone.veteran_start/2).
+  @levelling_worlds %{167 => 51, 166 => 22}
 
   setup_all do
     {:ok, _} =
@@ -126,6 +136,8 @@ defmodule BezgelorWorld.E2E.DayOneTest do
     classes = env_list("DAY_ONE_CLASSES", "warrior")
     modes = env_list("DAY_ONE_MODES", "fast")
     faction = Map.fetch!(@factions, System.get_env("DAY_ONE_FACTION", "exile"))
+    race_name = System.get_env("DAY_ONE_RACE", "human")
+    wanted_race = Map.fetch!(@races, race_name)
     start = Map.fetch!(@starts, System.get_env("DAY_ONE_START", "veteran"))
     target = String.to_integer(System.get_env("DAY_ONE_TARGET_LEVEL", "15"))
     budget = String.to_integer(System.get_env("DAY_ONE_TIME_BUDGET", "2400"))
@@ -135,7 +147,14 @@ defmodule BezgelorWorld.E2E.DayOneTest do
     reports =
       for class_name <- classes, mode <- modes do
         class = Map.fetch!(@classes, class_name)
-        {creation_id, race} = creation(class, faction, start)
+        {creation_id, race} = creation(class, faction, start, wanted_race)
+
+        worlds =
+          case System.get_env("DAY_ONE_WORLDS") do
+            nil -> Enum.uniq([BezgelorCore.Zone.veteran_start(faction, race).world_id, Map.fetch!(@levelling_worlds, faction)])
+            text -> text |> String.split(",", trim: true) |> Enum.map(&(&1 |> String.trim() |> String.to_integer()))
+          end
+
         email = "dayone#{System.unique_integer([:positive])}@test.com"
         {:ok, account} = Accounts.create_account(email, "password123")
         session_key = :crypto.strong_rand_bytes(16)
@@ -151,6 +170,7 @@ defmodule BezgelorWorld.E2E.DayOneTest do
           class: class,
           class_name: class_name,
           race: race,
+          race_name: race_name,
           faction: faction,
           faction_name: if(faction == 167, do: "Exile", else: "Dominion"),
           start: start,
@@ -158,13 +178,15 @@ defmodule BezgelorWorld.E2E.DayOneTest do
           mode: Map.fetch!(%{"strict" => :strict, "fast" => :fast}, mode),
           target_level: target,
           time_budget_s: budget,
-          worlds: Map.fetch!(@worlds, faction),
+          worlds: worlds,
           oracle: oracle
         }
 
         # DAY_ONE_BOT=basic: the first bot (every ability in turn, no resting or repairs).
         config = Map.put(config, :bot, if(System.get_env("DAY_ONE_BOT") == "basic", do: :basic, else: :v2))
         config = Map.merge(config, scenario())
+        # DAY_ONE_CSI=0: leave ClientSideInteraction windows unanswered (the first bots did).
+        config = if System.get_env("DAY_ONE_CSI") == "0", do: Map.put(config, :csi, false), else: config
         config = if System.get_env("DAY_ONE_TRACE"), do: Map.put(config, :trace, true), else: config
         config = if wear = System.get_env("DAY_ONE_WEAR"), do: Map.put(config, :wear, String.to_integer(wear)), else: config
 
@@ -218,17 +240,20 @@ defmodule BezgelorWorld.E2E.DayOneTest do
 
   # A CharacterCreation row for the class, faction and start (sex 0, a Human
   # where the faction has one).
-  defp creation(class, faction, start) do
+  defp creation(class, faction, start, wanted_race) do
     rows =
       BezgelorData.Store.list(:character_creations)
       |> Enum.filter(fn r ->
         g = &(Map.get(r, &1) || Map.get(r, String.to_atom(to_string(&1))))
         g.(:classId) == class and g.(:factionId) == faction and g.(:characterCreationStartEnum) == start and g.(:sex) == 0 and g.(:enabled) != false
       end)
-      |> Enum.sort_by(&{Map.get(&1, :raceId) != 1, Map.get(&1, :id) || Map.get(&1, :ID)})
+      |> Enum.sort_by(&{Map.get(&1, :raceId) != wanted_race, Map.get(&1, :id) || Map.get(&1, :ID)})
 
     case rows do
-      [r | _] -> {Map.get(r, :id) || Map.get(r, :ID), Map.get(r, :raceId)}
+      [r | _] ->
+        assert Map.get(r, :raceId) == wanted_race, "no CharacterCreation row of race #{wanted_race} for class #{class}, faction #{faction}, start #{start}"
+        {Map.get(r, :id) || Map.get(r, :ID), Map.get(r, :raceId)}
+
       [] -> flunk("no CharacterCreation row for class #{class}, faction #{faction}, start #{start}")
     end
   end
