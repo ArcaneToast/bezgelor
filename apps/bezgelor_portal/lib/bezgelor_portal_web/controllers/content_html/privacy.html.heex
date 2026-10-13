@@ -12,92 +12,196 @@
   <!-- Content -->
   <section class="section-gaming" style="background: var(--gaming-bg-dark);">
     <div class="max-w-3xl mx-auto">
+      <SiteComponents.draft_banner />
       <div class="card-gaming p-8 prose prose-invert max-w-none">
-        <p class="text-white/70 text-sm mb-6">Last updated: December 2024</p>
+        <p class="text-white/70 text-sm mb-6">Draft of October 13, 2026.</p>
 
-        <h2 class="text-xl font-bold text-white mt-8 mb-4">1. Information We Collect</h2>
-        <p class="text-white/70 mb-4">We collect the following information:</p>
-        <ul class="list-disc list-inside text-white/70 mb-4 space-y-2">
-          <li><strong class="text-white">Account Information:</strong> Email address and username</li>
-          <li><strong class="text-white">Game Data:</strong> Characters, progress, and gameplay activity</li>
-          <li><strong class="text-white">Technical Data:</strong> IP address, connection logs for security</li>
-        </ul>
-
-        <h2 class="text-xl font-bold text-white mt-8 mb-4">2. How We Use Your Information</h2>
-        <p class="text-white/70 mb-4">Your information is used to:</p>
-        <ul class="list-disc list-inside text-white/70 mb-4 space-y-2">
-          <li>Provide and maintain the game service</li>
-          <li>Authenticate your account</li>
-          <li>Detect and prevent cheating or abuse</li>
-          <li>Communicate service updates</li>
-          <li>Improve the service</li>
-        </ul>
-
-        <h2 class="text-xl font-bold text-white mt-8 mb-4">3. Data Storage and Security</h2>
         <p class="text-white/70 mb-4">
-          We implement reasonable security measures to protect your data. Passwords are securely
-          hashed and never stored in plain text. However, no internet transmission is 100% secure.
+          Bezgelor is a fan project. This page says what the server and this website record about you, what
+          happens to it and what is published. Where something is planned but not running yet, it says so.
         </p>
 
-        <h2 class="text-xl font-bold text-white mt-8 mb-4">4. Data Sharing</h2>
-        <p class="text-white/70 mb-4">
-          We do not sell, trade, or rent your personal information to third parties. We may share
-          data only:
-        </p>
+        <h2 id="collect" class="text-xl font-bold text-white mt-8 mb-4">1. What we collect</h2>
+        <h3 class="text-lg font-bold text-white mt-4 mb-2">Your account</h3>
         <ul class="list-disc list-inside text-white/70 mb-4 space-y-2">
-          <li>With your consent</li>
-          <li>To comply with legal obligations</li>
-          <li>To protect our rights or safety</li>
+          <li><strong class="text-white">Email address</strong>, and when you verified it.</li>
+          <li>
+            <strong class="text-white">Your login proof, not your password.</strong> The game uses SRP6: we store a
+            salt and a verifier derived from your email and password. The password itself is never stored or sent.
+          </li>
+          <li>
+            Short-lived <strong class="text-white">game session values</strong> (a login token and a session key) while
+            you log in to the game.
+          </li>
+          <li>
+            <strong class="text-white">2-Step Verification</strong>, if you turn it on: your authenticator secret
+            (stored encrypted), hashed backup codes, a counter of failed attempts, and the
+            <strong class="text-white">IP addresses you chose to trust</strong> for 7 days (up to 20 per account).
+          </li>
+          <li>
+            The record also has optional fields for a linked Discord name. The site does not offer linking yet, so
+            they are empty.
+          </li>
+          <li>Roles, suspensions and whether the account is closed.</li>
         </ul>
 
-        <h2 class="text-xl font-bold text-white mt-8 mb-4">5. Your Rights</h2>
-        <p class="text-white/70 mb-4">You have the right to:</p>
+        <h3 class="text-lg font-bold text-white mt-4 mb-2">Your characters and play</h3>
         <ul class="list-disc list-inside text-white/70 mb-4 space-y-2">
-          <li>Access your personal data</li>
-          <li>Request correction of inaccurate data</li>
-          <li>Request deletion of your account</li>
-          <li>Export your character data</li>
+          <li>
+            Characters, their appearance, progress, items, currency, quests, achievements, reputation, paths and
+            tradeskills, housing, guild membership and the game's other character state.
+          </li>
+          <li>
+            <strong class="text-white">Mail</strong> you send and receive (text, attachments, money), your
+            <strong class="text-white">friends, rivals and ignore lists</strong>, and trades and marketplace orders.
+          </li>
+          <li>
+            <strong class="text-white">Chat</strong> lines in the channels the server logs are kept for
+            <strong class="text-white">7 days</strong> (a server setting) so moderators can act on reports, then deleted.
+          </li>
         </ul>
 
-        <h2 id="dmca" class="text-xl font-bold text-white mt-8 mb-4">6. DMCA Notice</h2>
+        <h3 class="text-lg font-bold text-white mt-4 mb-2">The event stream</h3>
         <p class="text-white/70 mb-4">
-          Bezgelor respects intellectual property rights. If you believe your copyrighted work
-          has been infringed, please contact us with:
+          The server records a stream of game events: logins and connections, entering zones, kills, deaths,
+          quests, items and currency gained or spent, trades, group and guild actions, and what the abuse checks
+          see. Each event carries your account and character ids and a precise time. It is used for debugging,
+          balance, finding cheating and abuse, and measuring how the game is played. It is never published as it is.
+          Chat text is not in it. Raw IP addresses are kept for 30 days and then removed, keeping only a salted
+          hash. Detailed debug records are kept for 14 days. Other events and per-minute counters are kept.
+        </p>
+
+        <h3 class="text-lg font-bold text-white mt-4 mb-2">Bug reports</h3>
+        <p class="text-white/70 mb-4">
+          If you report a bug with <code>!bug</code> or the game's Report a Bug window, we store your words and the
+          context the server knows: your character's summary, position and target, your last ten casts, the state of the
+          quest you chose, your character's game events and server log lines from the 60 seconds before, and the build.
+          Chat, whispers, email addresses and IP addresses are not captured. Developers read reports. Entries in the
+          public issue tracker hold no character names or accounts.
+        </p>
+
+        <h3 class="text-lg font-bold text-white mt-4 mb-2">Staff actions</h3>
+        <p class="text-white/70 mb-4">
+          Actions by staff in the admin area (who did what, to whom, and the staff member's IP address) are written
+          to an audit log.
+        </p>
+
+        <h2 id="use" class="text-xl font-bold text-white mt-8 mb-4">2. How we use it</h2>
+        <ul class="list-disc list-inside text-white/70 mb-4 space-y-2">
+          <li>To run the game and this website, and to let you log in.</li>
+          <li>To protect accounts (2-Step Verification, lockouts) and to find cheating and abuse.</li>
+          <li>To fix bugs, balance the game and check our work against how WildStar behaved.</li>
+          <li>To publish anonymised data and test reports (next section).</li>
+          <li>To send mail about your account, such as verification.</li>
+        </ul>
+
+        <h2 id="open-data" class="text-xl font-bold text-white mt-8 mb-4">3. Open data</h2>
+        <p class="text-white/70 mb-4">
+          Bezgelor wants to share what it learns. Two kinds of data are involved, and they are kept apart.
         </p>
         <ul class="list-disc list-inside text-white/70 mb-4 space-y-2">
-          <li>Description of the copyrighted work</li>
-          <li>Location of the infringing material</li>
+          <li>
+            <strong class="text-white">Test reports</strong> are published today. They come from automated test
+            characters on a test server, not from players.
+          </li>
+          <li>
+            <strong class="text-white">Play data from the public realm</strong> will be published in anonymised form
+            once that realm is open. <strong class="text-white">None has been published so far, and the tool that
+            produces it is not running yet.</strong> The plan: daily totals, and daily event logs released 7 days
+            late, with pseudonyms that change every day (the key destroyed) so days cannot be chained into a profile,
+            times rounded to the hour for session and social events, any pattern seen in fewer than 5 players folded
+            into a total, and never any names, free text, IP addresses, chat or the pairs of players in social
+            events. The tool will be open source so the method can be audited, and each release will state its
+            remaining risk.
+          </li>
+        </ul>
+        <p class="text-white/70 mb-4">
+          Playing on the public realm means taking part in this. There is no opt-out. If you want privacy, run your
+          own Bezgelor server; the source is public.
+        </p>
+
+        <h2 id="storage" class="text-xl font-bold text-white mt-8 mb-4">4. Storage and security</h2>
+        <p class="text-white/70 mb-4">
+          Data is stored in a PostgreSQL database. Passwords are never stored (see above), and the 2-Step secret is
+          stored encrypted. We take reasonable care, but no system is perfectly secure, and this is a small volunteer
+          project.
+        </p>
+
+        <h2 id="sharing" class="text-xl font-bold text-white mt-8 mb-4">5. Who sees it</h2>
+        <p class="text-white/70 mb-4">
+          We do not sell your data. Staff can see account and character data in the admin area according to their
+          role, and their actions are logged. We may share data if the law requires it or to protect people or the
+          project. The anonymised data above is public.
+        </p>
+
+        <h2 id="retention" class="text-xl font-bold text-white mt-8 mb-4">6. How long we keep it</h2>
+        <ul class="list-disc list-inside text-white/70 mb-4 space-y-2">
+          <li>Chat lines: 7 days.</li>
+          <li>Raw IP addresses in the event stream: 30 days (the salted hash stays).</li>
+          <li>Detailed debug records: 14 days.</li>
+          <li>Trusted IPs for 2-Step Verification: 7 days each.</li>
+          <li>
+            Account, character and event data: while the account exists. When you close your account it can no
+            longer log in, and the records of your play linked to it are kept for balance and abuse work, then
+            anonymised. That anonymisation step is not automated yet; if you want something removed sooner, ask us.
+          </li>
+        </ul>
+
+        <h2 id="rights" class="text-xl font-bold text-white mt-8 mb-4">7. Your choices</h2>
+        <ul class="list-disc list-inside text-white/70 mb-4 space-y-2">
+          <li>
+            <strong class="text-white">See your own data:</strong> the My Activity page shows your own event stream
+            and exports it as CSV or JSON. Your characters, mail and settings are in the portal.
+          </li>
+          <li>
+            <strong class="text-white">Correct or remove something:</strong> change what you can in Account Settings;
+            for the rest, ask us (see Contact).
+          </li>
+          <li>
+            <strong class="text-white">Close your account:</strong> Account Settings, Danger Zone.
+          </li>
+          <li><strong class="text-white">2-Step Verification and trusted IPs:</strong> you can turn it off and forget trusted IPs.</li>
+        </ul>
+
+        <h2 id="dmca" class="text-xl font-bold text-white mt-8 mb-4">8. Copyright notices (DMCA)</h2>
+        <p class="text-white/70 mb-4">
+          Bezgelor respects intellectual property rights. If you believe your copyrighted work has been infringed,
+          tell us by opening a
+          <a href="https://github.com/jrimmer/bezgelor/issues" class="underline" rel="noopener">GitHub issue</a>
+          or writing on <a href="https://discord.gg/bezgelor" class="underline" rel="noopener">Discord</a>
+          (draft: a formal contact address will be added). Please include:
+        </p>
+        <ul class="list-disc list-inside text-white/70 mb-4 space-y-2">
+          <li>A description of the copyrighted work</li>
+          <li>Where the infringing material is</li>
           <li>Your contact information</li>
-          <li>A statement of good faith belief</li>
+          <li>A statement of your good-faith belief</li>
         </ul>
 
-        <h2 id="cookies" class="text-xl font-bold text-white mt-8 mb-4">7. Cookies</h2>
+        <h2 id="cookies" class="text-xl font-bold text-white mt-8 mb-4">9. Cookies and browser storage</h2>
         <p class="text-white/70 mb-4">
-          We use essential cookies for:
-        </p>
-        <ul class="list-disc list-inside text-white/70 mb-4 space-y-2">
-          <li>Session management (keeping you logged in)</li>
-          <li>Security (CSRF protection)</li>
-          <li>Theme preferences</li>
-        </ul>
-        <p class="text-white/70 mb-4">
-          We do not use tracking cookies or third-party analytics.
+          This website sets one cookie, a signed session cookie (<code>_bezgelor_portal_key</code>), which keeps you
+          logged in and protects forms against forgery. Your theme choice (light, dark or system) is saved in your
+          browser's local storage, not in a cookie. We use no tracking cookies and no third-party analytics.
         </p>
 
-        <h2 class="text-xl font-bold text-white mt-8 mb-4">8. Children's Privacy</h2>
+        <h2 id="children" class="text-xl font-bold text-white mt-8 mb-4">10. Children</h2>
         <p class="text-white/70 mb-4">
-          Our service is not directed to children under 13. We do not knowingly collect information
-          from children under 13.
+          Bezgelor is not for children under 13, or under the age of digital consent where you live if that is
+          higher. We do not knowingly collect data from them; tell us if you think we have.
         </p>
 
-        <h2 class="text-xl font-bold text-white mt-8 mb-4">9. Changes to This Policy</h2>
+        <h2 id="changes" class="text-xl font-bold text-white mt-8 mb-4">11. Changes</h2>
         <p class="text-white/70 mb-4">
-          We may update this policy periodically. We will notify users of significant changes.
+          This is a draft and will change, at the latest when the public realm opens. We will say so in the news and
+          change the date above.
         </p>
 
-        <h2 class="text-xl font-bold text-white mt-8 mb-4">10. Contact</h2>
+        <h2 id="contact" class="text-xl font-bold text-white mt-8 mb-4">12. Contact</h2>
         <p class="text-white/70">
-          For privacy-related inquiries, contact us through Discord or GitHub.
+          For privacy questions, use <a href="https://discord.gg/bezgelor" class="underline" rel="noopener">Discord</a>
+          or a <a href="https://github.com/jrimmer/bezgelor/issues" class="underline" rel="noopener">GitHub issue</a>
+          (do not post private data in an issue; ask on Discord for a private message).
         </p>
       </div>
     </div>

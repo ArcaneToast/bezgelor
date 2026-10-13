@@ -408,9 +408,10 @@ defmodule BezgelorPortalWeb.SettingsLive do
         <div class="border border-error rounded-lg p-4">
           <div class="flex items-center justify-between">
             <div>
-              <h3 class="font-semibold text-error">Delete Account</h3>
+              <h3 class="font-semibold text-error">Close Account</h3>
               <p class="text-sm text-base-content/60">
-                Permanently delete your account and all associated data.
+                Your account is closed and can no longer log in. Gameplay records linked to it are kept,
+                then anonymised, as described in the <a href="/privacy#retention" class="link">Privacy Policy</a>.
               </p>
             </div>
             <button
@@ -418,7 +419,7 @@ defmodule BezgelorPortalWeb.SettingsLive do
               phx-click="show_delete_modal"
             >
               <.icon name="hero-trash" class="size-4 mr-2" />
-              Delete Account
+              Close Account
             </button>
           </div>
         </div>
@@ -443,10 +444,11 @@ defmodule BezgelorPortalWeb.SettingsLive do
     ~H"""
     <div class="modal modal-open">
       <div class="modal-box">
-        <h3 class="font-bold text-lg text-error">Delete Account</h3>
+        <h3 class="font-bold text-lg text-error">Close Account</h3>
         <p class="py-4">
-          This action is <strong>irreversible</strong>. All your data, including
-          characters, will be permanently deleted.
+          Your account will be closed and can no longer log in; ask staff if you change your mind.
+          Gameplay records linked to it are kept, then anonymised, as described in the
+          <a href="/privacy#retention" class="link">Privacy Policy</a>.
         </p>
 
         <.form for={@form} phx-submit="delete_account">
@@ -471,7 +473,7 @@ defmodule BezgelorPortalWeb.SettingsLive do
             </button>
             <button type="submit" class="btn btn-error">
               <.icon name="hero-trash" class="size-4 mr-2" />
-              Delete My Account
+              Close My Account
             </button>
           </div>
         </.form>
@@ -671,11 +673,11 @@ defmodule BezgelorPortalWeb.SettingsLive do
         {:ok, _account} ->
           {:noreply,
            socket
-           |> put_flash(:info, "Your account has been scheduled for deletion.")
+           |> put_flash(:info, "Your account has been closed.")
            |> redirect(to: ~p"/logout")}
 
         {:error, _changeset} ->
-          {:noreply, assign(socket, delete_error: "Failed to delete account. Please try again.")}
+          {:noreply, assign(socket, delete_error: "Failed to close the account. Please try again.")}
       end
     else
       {:noreply, assign(socket, delete_error: "Email does not match. Please type your email exactly.")}

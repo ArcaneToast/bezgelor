@@ -289,6 +289,37 @@ defmodule BezgelorPortalWeb.PublicPagesTest do
     end
   end
 
+  describe "legal pages" do
+    test "the privacy policy is a labelled draft covering what the server records", %{conn: conn} do
+      html = conn |> get("/privacy") |> html_response(200)
+      assert html =~ ~s(id="draft-banner")
+      assert html =~ "Draft, pending legal review"
+
+      for phrase <- ["event stream", "Bug reports", "7 days", "30 days", "14 days", "trusted", "SRP6",
+                     "Mail", "friends", "anonymised", "None has been published so far", "There is no opt-out",
+                     "local storage", "under 13"] do
+        assert html =~ phrase, "privacy policy does not mention #{phrase}"
+      end
+
+      # theme is local storage, not a cookie; DMCA has a real way to reach us
+      refute html =~ "Theme preferences"
+      assert html =~ ~s(id="dmca")
+      assert html =~ "https://github.com/jrimmer/bezgelor/issues"
+      assert html =~ ~s(id="cookies")
+      refute html =~ "December 2024"
+    end
+
+    test "the terms are a labelled draft covering resets, open data and age", %{conn: conn} do
+      html = conn |> get("/terms") |> html_response(200)
+      assert html =~ ~s(id="draft-banner")
+      assert html =~ "unfinished"
+      assert html =~ "reset"
+      assert html =~ ~s(id="open-data")
+      assert html =~ "at least 13 years old, or the age of digital consent"
+      refute html =~ "December 2024"
+    end
+  end
+
   defp all_listed do
     InstanceCatalog.dungeons() ++ InstanceCatalog.adventures() ++ InstanceCatalog.expeditions() ++ InstanceCatalog.raids()
   end
