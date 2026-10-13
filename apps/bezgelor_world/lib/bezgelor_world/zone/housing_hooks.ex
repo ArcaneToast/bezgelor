@@ -97,11 +97,13 @@ defmodule BezgelorWorld.Zone.HousingHooks do
     end
   end
 
-  # A plug still building when the residence was saved is done by now.
+  # A plug still building when the residence was saved is done by now, and a
+  # finished plug stored as NexusForever's Complete (1, which the client reads as
+  # a build under way) becomes the client's finished state (4).
   defp finish_builds(residence) do
     done =
       for {index, %{build_state: s, plug_item_id: plug}} <- residence.plots,
-          s not in [0, 1] and plug != Rules.construction_yard(),
+          plug > 0 and s != Rules.build_complete(),
           do: index
 
     residence =
@@ -131,7 +133,10 @@ defmodule BezgelorWorld.Zone.HousingHooks do
       r ->
         [
           %P.ServerHousingResidences{residences: [Residence.packet_residence(r)]},
-          %P.ServerHousingPlots{residence_id: r.id, plots: Residence.packet_plots(r)}
+          %P.ServerHousingPlots{
+            residence_id: r.id,
+            plots: Residence.packet_plots(r, DateTime.utc_now(), settled: true)
+          }
         ] ++ P.decor_messages(Residence.packet_decor_list(r))
     end
   end
@@ -758,7 +763,7 @@ defmodule BezgelorWorld.Zone.HousingHooks do
          :ok <- Rules.plug_fits?(plot, plug),
          {:ok, charges} <- plug_charges(request, Plugs.cost(plug)) do
       build_ms = Rules.build_ms(plug)
-      build_state = if build_ms > 0, do: Rules.build_in_progress(), else: Rules.build_complete()
+      build_state = if build_ms > 0, do: Rules.build_starting(), else: Rules.build_complete()
 
       attrs = %{
         plug_item_id: plug.id,
@@ -794,7 +799,7 @@ defmodule BezgelorWorld.Zone.HousingHooks do
       %P.ServerHousingCrateAllDecorOnPlot{residence_id: r.id, plot_index: plot.index}
     ])
 
-    build_state = if plug > 0, do: Rules.build_in_progress(), else: 0
+    build_state = if plug > 0, do: Rules.build_complete(), else: 0
 
     set_plot(
       state,
@@ -973,7 +978,7 @@ defmodule BezgelorWorld.Zone.HousingHooks do
   @spec info(map(), term()) :: map()
   def info(state, {:build_done, index}) do
     with %{} = r <- residence(state),
-         %{build_state: s} when s != 1 <- r.plots[index] do
+         %{build_state: s} when s == 3 <- r.plots[index] do
       state = %{
         state
         | housing: %{state.housing | builds: Map.delete(state.housing.builds, index)}

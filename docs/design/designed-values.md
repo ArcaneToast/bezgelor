@@ -2427,10 +2427,19 @@ are not listed.
   HousingTeleport (0x16) to its residence's entrance.** NF handles neither.
   Where: `Spell.Caster`, `Zone.HousingHooks.escape/2`, `recall/2`.
   Status: designed.
-- **New plots: the Construction Yard's BuildState is InProgress (NF's value);
-  placed plugs end Complete.** The client keeps a housing world's loading
-  screen until each plot's internal state allows it; NF's values are known to
-  load. Status: designed; client check (loading screen).
+- **BuildState: 4 is a finished plug (the yard, a house, a side plug), 3
+  (Starting) is a build under way, 0 an empty plot; NF's `Complete` (1) is never
+  sent.** The client's handlers treat 4 as finished and everything else non-zero as
+  building (`0x1405a9a00`), and its loading gate (`0x1405b19b0`) accepts only 0, 4
+  and 5; a plug left at 1 stayed "building" forever (the main house) and would hold
+  the loading screen on the next visit. Rows stored as 1, or mid-build at a
+  restart, are rewritten to 4 when the zone loads; a player who arrives mid-build
+  is shown the plug at rest. Where: `Housing.Rules` (`build_complete/0`,
+  `build_starting/0`, `settled_build_state/2`), `Zone.HousingHooks`,
+  `Housing.Residence.packet_plots/3`. Status: reference (decompiled client);
+  client check (the house finishes). The build start time is sent as 0.0
+  (relative to arrival, in days), the stage as 0: the build countdown restarts
+  for anyone who is told; designed.
 
 - **Plug prices are the plug's HousingContributionInfo rows, paid in full at
   placement** (the client shows `tCostRequirements` from the same rows and
