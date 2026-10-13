@@ -20,7 +20,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       else a plain strike. Every Warrior knows Relentless Strikes from level 1, so
       a "known" check (that's type 214) would make the other two unreachable.
     * 73 Vital - the unit's Vital `objectId` compared with `value` (Rampage:
-      Kinetic Energy >= 250). NexusForever has the check but disabled until it
+      Kinetic Energy > 250). NexusForever has the check but disabled until it
       has vitals; this enables it (`BezgelorWorld.Spell.Vital`).
     * 15 UnderSpell - the unit is under (has an active) Spell4 `value`.
       NexusForever doesn't handle it. Units have no auras yet, so it's never
@@ -32,10 +32,10 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       builders: Flak Cannon's and Pulse Blast's Volatility (903), Mind Over
       Body's Psi Point (5060), so they build only in combat as in WildStar.
     * 19 TradeSkillProfession ("You must have the correct tradeskill tier") -
-      `objectId` is a TradeskillTier row; the condition's value is 1 when the
-      unit's tier in that row's tradeskill (`:tradeskills`, `%{tradeskill_id =>
-      tier}`) is at least the row's tier, else 0, compared with `value` (the
-      harvest nodes use "> 0"). NexusForever names the type but has no check.
+      `objectId` is a TradeskillTier row; the unit's tier in that row's
+      tradeskill (`:tradeskills`, `%{tradeskill_id => tier}`, 0 without it) is
+      compared with the row's tier, as the client does; `value` isn't read (the
+      harvest nodes use ">= tier"). NexusForever names the type but has no check.
     * 179 - the unit's Creature2Difficulty id compared with `objectId`
       (NexusForever "Unknown179"). Prerequisites of this type test exactly the
       ids 1-12 of Creature2Difficulty, and they gate creature auto-attack damage
@@ -69,7 +69,6 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @type_unknown64 64
   @type_stealth 116
   @type_faction 243
-  @type_base_faction 250
   @type_vital 73
   @type_spell_base_id 214
   @type_action_set_spell_base 221
@@ -78,12 +77,48 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @type_item_category 134
   @type_item_level 137
 
+  # Every type with a rule below (the semantic registry's consumers list,
+  # apps/bezgelor_data/priv/semantics/prerequisites.json, names this module for them).
+  @handled_types Enum.sort([
+                   @type_level,
+                   @type_race,
+                   @type_class,
+                   @type_quest_state,
+                   @type_achievement_state,
+                   @type_other_prerequisite,
+                   @type_under_spell,
+                   @type_tradeskill_profession,
+                   @type_in_combat,
+                   @type_unknown50,
+                   @type_path,
+                   @type_unknown64,
+                   @type_vital,
+                   @type_world,
+                   @type_stealth,
+                   @type_item_family,
+                   @type_item_category,
+                   @type_item_level,
+                   @type_creature_difficulty,
+                   @type_spell_base_id,
+                   @type_action_set_spell_base,
+                   @type_faction,
+                   @type_base_faction,
+                   @type_purchased_title
+                 ])
+
+  # PrerequisiteComparison as the client's evaluator reads it (WildStar64.exe
+  # 1.7.8.16042, FUN_1404a2090 and its float twin FUN_1404a2010, called as
+  # compare(comparison, actual, value)): 3 is "greater than" and 4 "greater than
+  # or equal", 5 "less than" and 6 "less than or equal". NexusForever's enum
+  # names 3 and 4 the other way round, and 5 and 6 likewise; the data agrees
+  # with the client (116 level conditions "4, 50" would be unreachable at the
+  # level cap read as "> 50"). See apps/bezgelor_data/priv/semantics/prerequisites.json.
   @equal 1
   @not_equal 2
-  @greater_or_equal 3
-  @greater 4
-  @less_or_equal 5
-  @less 6
+  @greater 3
+  @greater_or_equal 4
+  @less 5
+  @less_or_equal 6
 
   @eval_and 0
   @eval_or 1
@@ -103,16 +138,48 @@ defmodule BezgelorWorld.Spell.Prerequisite do
                 {type, Map.get(entry, :"prerequisiteComparisonId#{i}", 0),
                  Map.get(entry, :"objectId#{i}", 0), Map.get(entry, :"value#{i}", 0)}
 
-        case Map.get(entry, :flags, 0) do
-          @eval_and -> Enum.all?(conditions, &condition_met?(&1, unit))
-          @eval_or -> Enum.any?(conditions, &condition_met?(&1, unit))
-          _ -> false
+        # The client reads only bit 0 of flags (FUN_1404a1ca0): clear AND, set OR.
+        case Bitwise.band(Map.get(entry, :flags, 0), 1) do
+          @eval_and -> Enum.all?(conditions, &(condition_met?(&1, unit) == true))
+          @eval_or -> Enum.any?(conditions, &(condition_met?(&1, unit) == true))
         end
 
       :error ->
         false
     end
   end
+
+  @doc """
+  The conditions of entry `id` with what each evaluates to for `unit`: `true`,
+  `false`, or `:unhandled` (a type or comparison this module has no rule for,
+  or a handled type whose data the unit doesn't carry). `met?/2` reads
+  `:unhandled` as false. Used by the semantic registry's generalisation test
+  (docs/design/semantic-registry.md) to find rows the evaluator falls through on.
+  Returns `:error` for an unknown id.
+  """
+  @spec trace(non_neg_integer(), map()) ::
+          {:ok, non_neg_integer(), [{tuple(), boolean() | :unhandled}]} | :error
+  def trace(id, unit) do
+    case Store.get_prerequisite(id) do
+      {:ok, entry} ->
+        conditions =
+          for i <- 0..2,
+              type = Map.get(entry, :"prerequisiteTypeId#{i}", 0),
+              type != 0,
+              do:
+                {type, Map.get(entry, :"prerequisiteComparisonId#{i}", 0),
+                 Map.get(entry, :"objectId#{i}", 0), Map.get(entry, :"value#{i}", 0)}
+
+        {:ok, Map.get(entry, :flags, 0), Enum.map(conditions, &{&1, condition_met?(&1, unit)})}
+
+      :error ->
+        :error
+    end
+  end
+
+  @doc "The prerequisite types this module has a rule for."
+  @spec handled_types() :: [pos_integer()]
+  def handled_types, do: @handled_types
 
   defp condition_met?({@type_spell_base_id, comparison, object_id, _value}, unit),
     do: compare_membership(comparison, object_id, Map.get(unit, :abilities, []))
@@ -139,7 +206,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
     do: compare_value(comparison, Vital.value(unit, 5 + slot), value)
 
   # Faction243 / BaseFaction250 (NexusForever names): the unit's faction
-  # (Exile 166, Dominion 167) equal to the value. The Engineer's bots pick
+  # (Dominion 166, Exile 167) compared with the value. The Engineer's bots pick
   # their faction's model this way (30100 Dominion, 30101 Exile).
   defp condition_met?({type, comparison, _object_id, value}, unit) when type in [@type_faction, @type_base_faction],
     do: compare_value(comparison, Map.get(unit, :faction), value)
@@ -151,7 +218,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
     case comparison do
       @equal -> stealthed?
       @not_equal -> not stealthed?
-      _ -> false
+      _ -> :unhandled
     end
   end
 
@@ -161,7 +228,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
     case comparison do
       @equal -> in_combat?
       @not_equal -> not in_combat?
-      _ -> false
+      _ -> :unhandled
     end
   end
 
@@ -183,16 +250,16 @@ defmodule BezgelorWorld.Spell.Prerequisite do
     end
   end
 
-  defp condition_met?({@type_tradeskill_profession, comparison, tier_id, value}, unit) do
+  # The client (FUN_14049f0f0) compares the player's tier in the row's
+  # tradeskill (0 without it) with the TradeskillTier row's own tier; the
+  # condition's `value` isn't read. A missing row fails.
+  defp condition_met?({@type_tradeskill_profession, comparison, tier_id, _value}, unit) do
     known = Map.get(unit, :tradeskills, %{})
 
-    actual =
-      case BezgelorData.Tradeskills.tier_row(tier_id) do
-        %{tradeSkillId: ts, tier: tier} -> if Map.get(known, ts, 0) >= tier, do: 1, else: 0
-        nil -> 0
-      end
-
-    compare_value(comparison, actual, value)
+    case BezgelorData.Tradeskills.tier_row(tier_id) do
+      %{tradeSkillId: ts, tier: tier} -> compare_value(comparison, Map.get(known, ts, 0), tier)
+      nil -> false
+    end
   end
 
   # NexusForever PrerequisiteCheckLevel / Race / Class (race and class are on
@@ -209,30 +276,36 @@ defmodule BezgelorWorld.Spell.Prerequisite do
        when comparison in [@equal, @not_equal] and is_integer(class),
        do: compare_value(comparison, class, value)
 
-  # NexusForever PrerequisiteCheckOtherPrerequisite: another entry (not) met.
-  defp condition_met?({@type_other_prerequisite, @equal, id, _value}, unit), do: met?(id, unit)
-  defp condition_met?({@type_other_prerequisite, @not_equal, id, _value}, unit), do: not met?(id, unit)
+  # OtherPrerequisite: another entry met, or not met with NotEqual. The client
+  # (FUN_1404a2100, case 11) negates only for comparison 2 and reads every other
+  # comparison, 0 included (22 rows), as Equal; NexusForever fails those.
+  # A nested id that names no row (0 in 2457, 2461, ...) is not met: the client
+  # looks it up and fails, where met?/2 treats 0 as "no prerequisite".
+  defp condition_met?({@type_other_prerequisite, @not_equal, id, _value}, unit), do: not nested_met?(id, unit)
+  defp condition_met?({@type_other_prerequisite, _comparison, id, _value}, unit), do: nested_met?(id, unit)
 
-  # NexusForever PrerequisiteCheckQuestState: the quest's state (nil when the
-  # player doesn't have it) equal / not equal to the value. Needs the player's
-  # quest log on the unit (`:quests`, a `BezgelorWorld.Quest.QuestLog`).
+  # QuestState: the quest's state equal / not equal to the value. Needs the
+  # player's quest log on the unit (`:quests`, a `BezgelorWorld.Quest.QuestLog`).
+  # As the client reads it (FUN_14049f690 with FUN_1405fbc40): a quest the
+  # player doesn't have is state 0, and Botched, Mentioned, Abandoned and
+  # Ignored (4-7) count as 0 too, so "Equal 0" means "not taken" (103 quests use
+  # it, e.g. the pair 4830/4834 that exclude each other). NexusForever compares
+  # the raw state, where a missing quest never equals 0.
   defp condition_met?({@type_quest_state, comparison, quest_id, value}, %{quests: log})
        when comparison in [@equal, @not_equal] do
-    state = BezgelorWorld.Quest.QuestLog.quest_state(log, quest_id)
+    state = client_quest_state(BezgelorWorld.Quest.QuestLog.quest_state(log, quest_id))
     if comparison == @equal, do: state == value, else: state != value
   end
 
   # The checks achievements read (the unit is `BezgelorWorld.Progress.Engine`'s):
 
-  # NexusForever PrerequisiteCheckBaseFaction: the player's base faction
-  # (Dominion 166, Exile 167) equal / not equal to `value`.
-  defp condition_met?({@type_base_faction, comparison, _object_id, value}, %{faction: faction})
-       when comparison in [@equal, @not_equal] and is_integer(faction),
-       do: compare_value(comparison, faction, value)
+  # (BaseFaction 250 is handled with Faction 243 above.)
 
-  # NexusForever PrerequisiteCheckPath: the active path (`value`) equals the unit's.
-  defp condition_met?({@type_path, @equal, _object_id, value}, %{path: path}) when is_integer(path),
-    do: path == value
+  # NexusForever PrerequisiteCheckPath: the active path (`value`) equals the
+  # unit's; NotEqual (14 rows) as the client reads it (FUN_14049fd50).
+  defp condition_met?({@type_path, comparison, _object_id, value}, %{path: path})
+       when comparison in [@equal, @not_equal] and is_integer(path),
+       do: compare_value(comparison, path, value)
 
   # NexusForever PrerequisiteCheckAchievementState: the achievement `objectId`
   # is (not) completed.
@@ -254,12 +327,18 @@ defmodule BezgelorWorld.Spell.Prerequisite do
 
   defp condition_met?({type, _comparison, _object_id, _value}, _unit) do
     Logger.debug("Unhandled prerequisite type #{type}")
-    false
+    :unhandled
   end
+
+  defp nested_met?(id, _unit) when id in [0, nil], do: false
+  defp nested_met?(id, unit), do: met?(id, unit)
+
+  defp client_quest_state(state) when state in [1, 2, 3], do: state
+  defp client_quest_state(_state), do: 0
 
   defp compare_membership(@equal, object_id, set), do: object_id in set
   defp compare_membership(@not_equal, object_id, set), do: object_id not in set
-  defp compare_membership(_comparison, _object_id, _set), do: false
+  defp compare_membership(_comparison, _object_id, _set), do: :unhandled
 
   defp compare_value(@equal, actual, value), do: actual == value
   defp compare_value(@not_equal, actual, value), do: actual != value
@@ -267,5 +346,5 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   defp compare_value(@greater, actual, value), do: actual > value
   defp compare_value(@less_or_equal, actual, value), do: actual <= value
   defp compare_value(@less, actual, value), do: actual < value
-  defp compare_value(_comparison, _actual, _value), do: false
+  defp compare_value(_comparison, _actual, _value), do: :unhandled
 end
