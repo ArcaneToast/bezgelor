@@ -256,6 +256,39 @@ Fidelity level 1-2. **Not simulated yet.**
 
 Issues: [#167](https://github.com/jrimmer/bezgelor/issues/167) (client test); #146 kits are guesses.
 
+## Raids
+
+### Datascape (raid, level 50, 20 players)
+
+Fidelity level 2. **Not simulated yet.**
+
+| Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
+|---|---:|---:|---:|---|---|---|---|
+| System Daemons | 2 | 8,746,328 | 0.1 | not simulated yet |  | none recorded | #261, #256, #257, #258, #259, #260 |
+| Maelstrom Authority | 2 | 12,757,500 | 0.1 | not simulated yet |  | none recorded | #261, #256, #257, #258, #259, #260 |
+| Gloomclaw | 2 | 9,450,006 | 0.1 | not simulated yet |  | none recorded | #261, #256, #257, #258, #259, #260 |
+| Volatility Lattice | 2 | 8,396,475 | 1.0 (default) | not simulated yet |  | none recorded | #261, #256, #257, #258, #259, #260 |
+| Avatus | 2 | 32,400,007 | 0.1 | not simulated yet |  | none recorded | #261, #256, #257, #258, #259, #260 |
+| Limbo Infomatrix | 2 | client formula | 1.0 (default) | not simulated yet |  | none recorded | #261, #256, #257, #258, #259, #260 |
+| Elemental Pair, Vortex Alpha (Megalith and its weekly partner) | 1+ | client formula | 1.0 (default) | not simulated yet |  | none recorded | #261, #256, #257, #258, #259, #260 |
+| Elemental Pair, Vortex Beta (Hydroflux and its weekly partner) | 1+ | client formula | 1.0 (default) | not simulated yet |  | none recorded | #261, #256, #257, #258, #259, #260 |
+| Elemental Pair, Vortex Delta (Visceralus and its weekly partner) | 1+ | client formula | 1.0 (default) | not simulated yet |  | none recorded | #261, #256, #257, #258, #259, #260 |
+| Optimized Memory Probe P2-Z (miniboss) | 1 | 7,177,506 | 0.1 | not simulated yet |  | none recorded | #261, #256, #257, #258, #259, #260 |
+| Bio-Enhanced Broodmother (miniboss) | 1 | 8,100,000 | 0.1 | not simulated yet |  | none recorded | #261, #256, #257, #258, #259, #260 |
+| Fully-Optimized Canimid (miniboss) | 1 | 10,026,006 | 0.1 | not simulated yet |  | none recorded | #261, #256, #257, #258, #259, #260 |
+| Logic Guided Rockslide (miniboss) | 1 | 5,557,506 | 0.1 | not simulated yet |  | none recorded | #261, #256, #257, #258, #259, #260 |
+| Frost-Boulder Avalanche (miniboss) | 1 | 6,525,006 | 0.1 | not simulated yet |  | none recorded | #261, #256, #257, #258, #259, #260 |
+| Frostbringer Warlock (miniboss) | 1 | 7,155,000 | 0.1 | not simulated yet |  | none recorded | #261, #256, #257, #258, #259, #260 |
+| Warmonger Agratha (miniboss) | 1 | 5,625,000 | 0.1 | not simulated yet |  | none recorded | #261, #256, #257, #258, #259, #260 |
+| Warmonger Chuna (miniboss) | 1 | 5,625,000 | 0.1 | not simulated yet |  | none recorded | #261, #256, #257, #258, #259, #260 |
+| Warmonger Talarii (miniboss) | 1 | 5,625,000 | 0.1 | not simulated yet |  | none recorded | #261, #256, #257, #258, #259, #260 |
+| Grand Warmonger Tar'gresh (miniboss) | 1 | 6,525,000 | 0.1 | not simulated yet |  | none recorded | #261, #256, #257, #258, #259, #260 |
+| Abstract Augmentation Algorithm (miniboss) | 1 | 4,941,000 | 0.1 | not simulated yet |  | none recorded | #261, #256, #257, #258, #259, #260 |
+| Hyper-Accelerated Skeledroid (miniboss) | 1 | 9,598,500 | 0.1 | not simulated yet |  | none recorded | #261, #256, #257, #258, #259, #260 |
+| Augmented Herald of Avatus (miniboss) | 1 | 6,559,746 | 0.1 | not simulated yet |  | none recorded | #261, #256, #257, #258, #259, #260 |
+
+Issues: [#261](https://github.com/jrimmer/bezgelor/issues/261) (client test); #256 pairs, #257 minibosses and trash, #258 geometry and menu, #259 unbuilt mechanics, #260 Level 3.
+
 ## World bosses
 
 ### Kraggar the Earth-Render (world boss, level 50)
@@ -283,7 +316,6 @@ These have client data and a research doc (labelled reference, derived or guess)
 |---|---|---:|
 | Bay of Betrayal | adventure | 4 |
 | Crimelords of Whitevale | adventure | 4 |
-| Datascape | raid | 7 |
 | The Hycrest Insurrection | adventure | 4 |
 | Initialization Core Y-83 | raid | 1 |
 | The Malgrave Trail | adventure | 3 |

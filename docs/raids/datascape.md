@@ -329,10 +329,37 @@ Core Protectors" faster cleaves and an Anti-Virus Protocol snare. **reference**
 
 All **reference** (patch notes). There are no loot tables in client data.
 
+## Build status (2026-10-13)
+
+Built from this doc (`docs/research/2026-10-13-datascape.md`): `Scripts.Datascape`
+(map 1333) and the encounter modules `Datascape.SystemDaemons / MaelstromAuthority /
+LimboInfomatrix / Gloomclaw / VolatilityLattice / ElementalGuardian / Avatus` with the
+`script` blocks of `datascape.json` (written by `tools/research/datascape.py`). Not
+simulated (no Level 3).
+
+| Encounter | Level | Built | Not built |
+|---|---|---|---|
+| Entry, lockout, event | 1 | portal 59189 (Western Grimvault), start WL 47472 (the Halls teleporter's destination), event 157 (Daemons, the three pairs, the datacores, Avatus), weekly lockout of every boss and miniboss (Limbo and the pairs by the script), the Teleporter and Console, the weekly roster, the Avatus seal, exit portal 65316, challenges | the client's action-bar menu, the Caretaker attunement, the wings' randomisation beyond the pairs |
+| System Daemons | 2 | pull together, Synchronized and System Restore, Disconnect with the generator room, Power Surge and the Firewall, Black ICs, the enhancement sequences at 70 and 30 % with pillars, Meltdown, Laser, Upload/Download | the generator room's holdout minibosses and adds |
+| Maelstrom Authority | 2 | platforms and Shatter, the weather cycle with its stations, Accelerate Weather, Typhoon at 30/60/90 % | Sky Hook, Grapply Hook, the Ice and Lightning mechanics beyond their spells |
+| Limbo Infomatrix | 2 | three Keepers, Exhaust and Desiccate, antlion waves, the worm and the wall, Dehydration, the clear | Wormquake! eruptions, water nodes, the boundary shield |
+| Gloomclaw | 2 | shield thresholds as burrows with waves, the sections, Rupture and armor 8, the corruption clock, essences | Manifest Corruption's eggs, Concentrated Essence pools |
+| Volatility Lattice | 2 | Exit Power, Null and Void, Data Devourers, Format C:\ and Obliterate, Omega Laser, the 576 s enrage | Mark of Enmity's moving circle, the jump-pad lasers, line of sight |
+| Elemental Pairs | 1+ | pairing, the pairing's kit with its published timers, proximity, shared Life pool, Avatus incoming and the wipe | the nine pairings' own mechanics |
+| Avatus | 2 | grids, Hands or Cannons, portals at 75 and 50 % with the color-room bosses, the Final Showdown at 25 % | the maze, the color rooms as arenas, the data chunks |
+| Minibosses (13), trash (31 kits, 13 packs) | 1 | kits on timers, phases of the probes and the Avalanche, tuning, kill credit | the bespoke mechanics, places from a capture |
+
+**Chosen values** are in `docs/design/designed-values.md` ("Datascape (raid,
+Levels 1-2)"). **Retail evidence for timings** is RaidCore's (the Daemons'
+Disconnect 41/60/85 s and pillar sequences at 70/30 %, Gloomclaw's Rupture and
+shield thresholds, the Lattice's 576 s, Avatus's beam and grid timers, the pairs'
+Avatus-incoming times) and the Jabbithole health; no guide gives the other
+cooldowns or a kill time.
+
 ## Open questions
 
 - Was the branch layout fixed or random in the final build? This matters for the instance generator.
 - 40-player mechanics (the client only has 20-player tuning).
 - Ability cadences other than the addon timers above. Enrage for Daemons, Maelstrom, Gloomclaw and Avatus.
 - Spawn positions for Limbo and Lattice adds, Maelstrom platform layouts (105 anchors in zone 1607 to classify), and Avatus's colour-room arenas (zones 2371-2373 and Avatus helper units).
-- Avatus HP: the formula gives 21.7M against the wiki's 72M. Check whether a Creature2OverrideProperties or Prime multiplier applies.
+- Avatus HP: the formula gives 21.7M against the wiki's 72M; the archived Jabbithole page agrees with the wiki, so the data uses 72,000,016 (applied by hand, #230). Why the formula is 3.3 times lower (a Prime multiplier?) is open.
