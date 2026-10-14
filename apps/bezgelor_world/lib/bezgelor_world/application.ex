@@ -58,6 +58,8 @@ defmodule BezgelorWorld.Application do
       BezgelorWorld.Mail.Service,
       # Player bug reports: recent casts and targets, the log buffer, the br sync job
       BezgelorWorld.BugReport.Supervisor,
+      # When each character may use !stuck again (an ETS table that outlives zone changes)
+      BezgelorWorld.Stuck.Cooldowns,
       # Ends commodity orders and auctions whose time is up (everything it ends is in the database)
       BezgelorWorld.Marketplace.Sweeper,
       # Recent loot hand-outs for the portal (an ETS window the zones write to)

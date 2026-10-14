@@ -110,6 +110,15 @@ defmodule BezgelorCore.Zone do
   def veteran_start(_exile, race) when race in [@race_aurin, @race_mordesh], do: @everstar_grove
   def veteran_start(_exile, _race), do: @northern_wilds
 
+  @doc """
+  Every start location of the game (the Veteran starts on Nexus, the capitals, the New Player
+  Experience): the places a new character appears, and so the "entry" of the world they lie in.
+  """
+  @spec starts() :: [spawn_location()]
+  def starts do
+    [@northern_wilds, @everstar_grove, @levian_bay, @crimson_isle, @exile_level50_start, @dominion_level50_start, @novice_start]
+  end
+
   @doc "The New Player Experience start (Novice)."
   @spec novice_start() :: spawn_location()
   def novice_start, do: @novice_start

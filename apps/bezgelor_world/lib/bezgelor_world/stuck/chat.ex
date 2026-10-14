@@ -1,0 +1,110 @@
+defmodule BezgelorWorld.Stuck.Chat do
+  @moduledoc """
+  The `!stuck` chat command (docs/design/player-commands.md): glue between the chat handler and
+  the zone (`BezgelorWorld.Zone.Instance.stuck_start/3`). Everyone can use it.
+
+      !stuck           ask to be moved to a safe place; stand still while the game counts down
+      !stuck cancel    change your mind
+      !stuck help      how it works
+
+  The rules are `BezgelorWorld.Stuck`; the wait, the cancelling and the move are the zone's
+  (`BezgelorWorld.Zone.CommandHooks`). The replies here are what a player reads; the zone says
+  the rest (cancelled, moving) as system chat.
+  """
+
+  alias BezgelorWorld.Recall
+  alias BezgelorWorld.Stuck
+  alias BezgelorWorld.Zone.Instance, as: ZoneInstance
+
+  @doc "The lines `!stuck help` shows."
+  @spec help() :: [String.t()]
+  def help do
+    [
+      "Stuck in the scenery? Type !stuck and stand still for #{div(Stuck.wait_ms(), 1000)} seconds.",
+      "You are then moved to a safe place nearby. Moving or being hit cancels it; !stuck cancel does too.",
+      "It does not work in combat, or in an instance while anyone is fighting. You can use it once every #{div(Stuck.cooldown_ms(), 60_000)} minutes.",
+      "Tell us where it happened with !bug: a place that traps players is a bug we want to fix."
+    ]
+  end
+
+  @doc """
+  Run `!stuck <args>` for the player whose connection has `session` (its `session_data`).
+  Returns the lines to show. `opts` (tests): `:zone` (the module with `stuck_start/3` and
+  `stuck_cancel/2`), `:bind` (replaces the bind point lookup).
+  """
+  @spec run(String.t(), map(), keyword()) :: [String.t()]
+  def run(text, session, opts \\ []) do
+    case String.downcase(String.trim(text)) do
+      word when word in ["help", "?"] -> help()
+      "cancel" -> cancel(session, opts)
+      _ -> start(session, opts)
+    end
+  end
+
+  defp start(session, opts) do
+    cond do
+      not Map.get(session, :in_world, false) or session[:entity_guid] == nil ->
+        ["You can only use !stuck in the world."]
+
+      Map.has_key?(session, :taxi_flight) ->
+        ["You cannot use !stuck on a taxi. Wait until you land."]
+
+      session[:pending_teleport] ->
+        ["You are already being moved. Wait a moment."]
+
+      true ->
+        bind = Keyword.get_lazy(opts, :bind, fn -> bind(session) end)
+
+        case zone(opts).stuck_start(zone_key(session), session.entity_guid, %{bind: bind}) do
+          {:ok, %{wait_ms: ms}} ->
+            [
+              "Hold still for #{div(ms, 1000)} seconds and you will be moved to a safe place.",
+              "Moving or being hit cancels it. !stuck cancel stops it."
+            ]
+
+          {:error, reason} ->
+            [refusal(reason)]
+        end
+    end
+  end
+
+  defp cancel(session, opts) do
+    if session[:entity_guid] && session[:world_id] do
+      case zone(opts).stuck_cancel(zone_key(session), session.entity_guid) do
+        # (the zone says "!stuck cancelled." itself)
+        :cancelled -> []
+        :none -> ["There is nothing to cancel. Type !stuck if you are stuck."]
+      end
+    else
+      ["There is nothing to cancel."]
+    end
+  end
+
+  @doc "The plain-language line for a refused `!stuck`."
+  @spec refusal(term()) :: String.t()
+  def refusal(:dead), do: "You cannot use !stuck while dead. Wake up first."
+  def refusal(:already_waiting), do: "You are already waiting. Stand still, or type !stuck cancel."
+  def refusal(:combat), do: "You cannot use !stuck in combat."
+  def refusal(:encounter), do: "You cannot use !stuck while anyone in this instance is fighting."
+  def refusal(:pvp), do: "You cannot use !stuck in a battleground."
+
+  def refusal({:cooldown, ms}) do
+    minutes = div(ms + 59_999, 60_000)
+    "!stuck is not ready yet. You can use it again in #{minutes} minute#{if minutes == 1, do: "", else: "s"}."
+  end
+
+  def refusal(_), do: "You cannot use !stuck right now."
+
+  defp zone(opts), do: Keyword.get(opts, :zone, ZoneInstance)
+  defp zone_key(session), do: {session.world_id, session[:instance_id] || 1}
+
+  # Where the bind point would take the player (the database is the connection's to read, not the zone's).
+  defp bind(session) do
+    case Recall.destination(session[:character_id]) do
+      {:ok, location} -> location
+      _ -> nil
+    end
+  rescue
+    _ -> nil
+  end
+end

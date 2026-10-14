@@ -67,6 +67,7 @@ defmodule BezgelorWorld.Zone.Instance do
   alias BezgelorWorld.Zone.PvpHooks
   alias BezgelorWorld.Zone.ScriptHooks
   alias BezgelorWorld.Zone.ActivityHooks
+  alias BezgelorWorld.Zone.CommandHooks
   alias BezgelorWorld.Zone.ServiceHooks
   alias BezgelorWorld.Zone.SpecHooks
   alias BezgelorWorld.Zone.AppearanceHooks
@@ -332,6 +333,37 @@ defmodule BezgelorWorld.Zone.Instance do
           :ok
   def player_moved({zone_id, instance_id}, guid, position, rotation) do
     GenServer.cast(via_tuple(zone_id, instance_id), {:player_moved, guid, position, rotation})
+  end
+
+  @doc """
+  The player asked `!stuck` (`BezgelorWorld.Zone.CommandHooks`): `{:ok, %{wait_ms: ms}}` when the
+  wait began, `{:error, reason}` when the rules refuse it. `req`: `bind` (the bind point's arrival).
+  """
+  @spec stuck_start({non_neg_integer(), instance_id()}, non_neg_integer(), map()) :: {:ok, map()} | {:error, term()}
+  def stuck_start({zone_id, instance_id}, guid, req) do
+    GenServer.call(via_tuple(zone_id, instance_id), {:stuck_start, guid, req}, @call_timeout)
+  catch
+    :exit, _ -> {:error, :not_in_world}
+  end
+
+  @doc "End a `!stuck` wait: `:cancelled`, or `:none` when none was running."
+  @spec stuck_cancel({non_neg_integer(), instance_id()}, non_neg_integer()) :: :cancelled | :none
+  def stuck_cancel({zone_id, instance_id}, guid) do
+    GenServer.call(via_tuple(zone_id, instance_id), {:stuck_cancel, guid}, @call_timeout)
+  catch
+    :exit, _ -> :none
+  end
+
+  @doc """
+  What `!why`, `!guess` and `!remember` need about a player (`BezgelorWorld.Zone.CommandHooks.snapshot/3`).
+  `target_guid`: the target as the connection knows it.
+  """
+  @spec command_snapshot({non_neg_integer(), instance_id()}, non_neg_integer(), non_neg_integer() | nil) ::
+          {:ok, map()} | {:error, :not_in_world}
+  def command_snapshot({zone_id, instance_id}, guid, target_guid \\ nil) do
+    GenServer.call(via_tuple(zone_id, instance_id), {:command_snapshot, guid, target_guid}, @call_timeout)
+  catch
+    :exit, _ -> {:error, :not_in_world}
   end
 
   # Quests (NexusForever QuestManager, see BezgelorWorld.Zone.PlayerQuests).
@@ -1137,7 +1169,8 @@ defmodule BezgelorWorld.Zone.Instance do
               |> quest_event(guid, {:moved, position})
               |> duel_hook(&DuelHooks.moved(&1, guid, position))
               |> PathHooks.moved(guid, position, &script_effect/2)
-              |> LoreHooks.moved(guid, position),
+              |> LoreHooks.moved(guid, position)
+              |> CommandHooks.moved(guid, position),
             else: state
 
         {:noreply, state}
@@ -1679,6 +1712,21 @@ defmodule BezgelorWorld.Zone.Instance do
   def handle_call({:duels, :list}, _from, state), do: {:reply, DuelHooks.list(state), state}
   def handle_call({:pvp, :info}, _from, state), do: {:reply, PvpHooks.info(state), state}
 
+  # The chat commands every player can use (BezgelorWorld.Zone.CommandHooks).
+  def handle_call({:stuck_start, guid, req}, _from, state) do
+    {reply, state} = CommandHooks.stuck_start(state, guid, req)
+    {:reply, reply, state}
+  end
+
+  def handle_call({:stuck_cancel, guid}, _from, state) do
+    if CommandHooks.waiting?(state, guid),
+      do: {:reply, :cancelled, CommandHooks.cancel(state, guid, :cancelled)},
+      else: {:reply, :none, state}
+  end
+
+  def handle_call({:command_snapshot, guid, target_guid}, _from, state),
+    do: {:reply, CommandHooks.snapshot(state, guid, target_guid: target_guid, quest_ctx: &quest_ctx/3), state}
+
   def handle_call({:trade_probe, guids}, _from, state), do: {:reply, TradeHooks.probe(state, guids), state}
 
   def handle_call({:activity, request}, _from, state) do
@@ -1890,6 +1938,7 @@ defmodule BezgelorWorld.Zone.Instance do
 
   # Public events and challenges (BezgelorWorld.Zone.ActivityHooks).
   def handle_info(:activity_tick, state), do: {:noreply, ActivityHooks.tick(state, &script_effect/2)}
+  def handle_info({:stuck_fire, guid, token}, state), do: {:noreply, CommandHooks.stuck_fire(state, guid, token)}
   def handle_info({:housing, msg}, state), do: {:noreply, BezgelorWorld.Zone.HousingHooks.info(state, msg)}
   def handle_info({:harvest_respawn, spawn_def}, state), do: {:noreply, BezgelorWorld.Zone.Harvest.respawn(state, spawn_def)}
 
@@ -1903,6 +1952,7 @@ defmodule BezgelorWorld.Zone.Instance do
     state = ScriptHooks.player_removed(state, guid, &script_effect/2)
     state = ActivityHooks.removed(state, guid, reason, &script_effect/2)
     state = ServiceHooks.left(state, guid)
+    state = CommandHooks.left(state, guid)
     state = BezgelorWorld.Zone.HousingHooks.left(state, guid)
     state = PathHooks.left(state, guid)
     state = Loot.left(state, guid)
@@ -2855,6 +2905,7 @@ defmodule BezgelorWorld.Zone.Instance do
             state = dismount_player(state, guid, dismounted_by_damage: true)
             state = put_in(state.entities[guid], %{entity | health: health})
             state = ServiceHooks.took_hit(state, guid)
+            state = if health < entity.health, do: CommandHooks.damaged(state, guid), else: state
             BezgelorWorld.Zone.EventHooks.player_damaged(state, guid, attacker, entity.health - health)
             state = PvpHooks.damaged(state, guid, attacker, entity.health - health)
             send_packet_to_player(state, guid, %ServerPlayerHealthUpdate{unit_id: guid, health: health})
@@ -2888,6 +2939,7 @@ defmodule BezgelorWorld.Zone.Instance do
     state = ActivityHooks.died(state, guid)
     # Equipment durability loss (BezgelorWorld.Zone.ServiceHooks).
     state = ServiceHooks.died(state, guid)
+    state = CommandHooks.cancel(state, guid, :died)
     # NexusForever Player.OnDeath: Dismount first.
     state = dismount_player(state, guid)
     # A cast in progress dies with its caster (CastResult CasterCannotBeDead).
