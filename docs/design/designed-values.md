@@ -3049,24 +3049,24 @@ are not listed.
   without a socket row still gets that arc. Where: `Housing.Plugs.anchor/3`,
   `housing_plot_sockets.json` (`tools/housing/generate_plot_sockets.py`).
   Status: derived; client check.
-- **The house door is a unit the zone spawns from the client's report.** The
-  client sends ClientHousingPlaceDecor for the door decor it attached (outside
-  and inside); the zone spawns the decor's active prop (Creature2 72338, an
-  invisible character) at the reported place, passive, sends
-  (no ServerHousingAttachUnitToDecorItem by default: the client flags an attached unit
-  as a decor's prop and drops its activations, `0x1405aea60` / `0x140479560`;
-  `config :bezgelor_world, :housing_door_attach, true` sends it with the decor id the
-  client gave), and ClientHousingDoorInteraction (or a plain activation of the unit) moves the player to the other door (same
-  instance, the map entry repeats). Only the residence's current door decor
-  within 250 m of the plot origin counts; at most two places. The lower door is
-  the inside (the table's Inside and Outside columns are swapped in some
-  rows); arriving inside faces as the door, arriving outside turns half a circle
-  (HousingResidenceInfo 22's rows). Basis: the client function that sends the
-  report (`0x1405ae1c0`), the attach handler (`0x1405ae900`), the overhead
-  table entry "HousingDoor" whose click sends 0x052F (`0x14039d730`), a real
-  session's report. Where: `Housing.Doors`, `Zone.HousingDoors`. Status:
-  designed; the F prompt at the door is a client check (the marker is chosen by
-  client code not yet traced).
+- **The house door is a pair of Activate units the zone spawns from the client's report.**
+  The client sends ClientHousingPlaceDecor for the door decor it attached (outside and
+  inside, 100 m apart). The zone spawns, at each reported place, Creature2 47115
+  "Concealed Door" (Opening) for the outside door and 47118 (Exiting) for the inside one (the
+  lower place), each with the generic Activate spell 1817 (2 s, 3 m) and the invisible model
+  (21780), passive; using one (ClientActivateUnitCast) moves the player to the other door
+  (same instance, the map entry repeats). ClientHousingDoorInteraction (0x052F) does the
+  same if a client sends it. Only the residence's current door decor within 250 m of the plot
+  origin counts, at most two places; a remodelled door replaces the units. Arriving inside
+  faces as the door, arriving outside turns half a circle (HousingResidenceInfo 22's rows).
+  **Deviation:** retail's door unit is the decor's active prop, Creature2 72338, attached to
+  the decor, with the client's own HousingDoor marker; that did not give the player an F in
+  our client (attaching drops the unit's activations; unattached, its click handler found
+  no residence), so the door borrows the exit pad's mechanism with a creature whose name fits
+  ("Concealed Door"). Basis: the client's report function (`0x1405ae1c0`), the activation table
+  (`0x140c48150`, entry 6 HousingDoor, handler `0x14039d730`), the exit pad's F. Where:
+  `Housing.Doors`, `Zone.HousingDoors`. Status: designed; client check. The retail marker
+  stays an open question (research doc).
 - **Leaving housing with no stored place** (the server restarted and the row is
   gone; a character created inside housing): the bind point, else the capital
   of the faction (Thayd, bind point 21, for the Exile; Illium, 56, for the

@@ -83,6 +83,18 @@ defmodule BezgelorWorld.Housing.Doors do
 
   def validate(_r, _req), do: {:error, :malformed}
 
+  # Creature2 "Concealed Door": 47115 ("Opening") for the door outside, 47118 ("Exiting") for the
+  # door inside; both with the generic Activate spell (Spell4 1817, 2 s, 3 m).
+  @unit_outside 47_115
+  @unit_inside 47_118
+  # The interior is a hundred metres below the house; below this much under the plot's ground a
+  # place is inside.
+  @inside_depth 50.0
+
+  @doc "The door unit's creature for a place at height `y` on a plot whose ground is at `ground`."
+  @spec unit_creature(number(), number()) :: non_neg_integer()
+  def unit_creature(y, ground), do: if(y < ground - @inside_depth, do: @unit_inside, else: @unit_outside)
+
   @doc "The active prop creature of a decor, or nil."
   @spec active_prop(non_neg_integer()) :: non_neg_integer() | nil
   def active_prop(decor_info_id) do
