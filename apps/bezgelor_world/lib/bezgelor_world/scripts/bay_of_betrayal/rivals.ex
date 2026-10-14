@@ -27,7 +27,7 @@ defmodule BezgelorWorld.Scripts.BayOfBetrayal.Rivals do
 
   @doc "A rival's tuned health at a tier."
   @spec health(map(), integer(), 1..3) :: integer()
-  def health(rivals, base, tier), do: trunc(base * rivals["tailoring"]["health"][to_string(tier)])
+  def health(rivals, base, tier), do: round(base * rivals["tailoring"]["health"][to_string(tier)])
 
   @doc """
   The medals a run can no longer earn, from what happened: `%{killed: n teams killed, escaped: n teams that moved on unengaged, wipes: n}`.
