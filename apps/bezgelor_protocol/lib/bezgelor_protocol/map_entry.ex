@@ -201,16 +201,25 @@ defmodule BezgelorProtocol.MapEntry do
   """
   @spec entity_spawn(map(), spawn(), [map()]) :: map()
   def entity_spawn(character, spawn, equipped) do
-    case max_health(character, equipped) do
-      nil -> spawn
-      max_health -> Map.merge(spawn, %{max_health: max_health, health: max_health})
+    case properties(character, equipped) do
+      nil ->
+        spawn
+
+      properties ->
+        max_health = BezgelorWorld.Spell.PlayerProperties.max_health(properties)
+
+        # Endurance and Dash start full: ResourceMax_0 (9) and ResourceMax_7 (38).
+        Map.merge(spawn, %{
+          max_health: max_health,
+          health: max_health,
+          endurance: Map.get(properties, 9),
+          dash: Map.get(properties, 38)
+        })
     end
   end
 
-  defp max_health(character, equipped) do
-    character
-    |> BezgelorWorld.Spell.PlayerProperties.for_character(equipped)
-    |> BezgelorWorld.Spell.PlayerProperties.max_health()
+  defp properties(character, equipped) do
+    BezgelorWorld.Spell.PlayerProperties.for_character(character, equipped)
   rescue
     _ -> nil
   end

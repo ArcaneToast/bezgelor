@@ -6,11 +6,17 @@ defmodule BezgelorWorld.Zone.PlayerResources do
   player in the zone) or `{:to_player, opcode, binary}`.
 
     * Entry (`enter/2`): the resources that start full (Focus, Suit Power,
-      Spell Power; `BezgelorWorld.Spell.Vital.initial/1`) and the abilities
-      with charges (ServerSpellAbilityCharges at their maximum, as NexusForever
-      `CharacterSpell.InitialiseAbilityCharges` sends when the ability is set up).
-    * `modify_vital/5`: a VitalModifier or a cost; the Stat update goes to everyone.
-    * `regen/4`: Focus, Suit Power and Spell Power refilling over time.
+      Spell Power, Endurance, Dash; `BezgelorWorld.Spell.Vital.initial/1`) and
+      the abilities with charges (ServerSpellAbilityCharges at their maximum, as
+      NexusForever `CharacterSpell.InitialiseAbilityCharges` sends when the
+      ability is set up).
+    * `modify_vital/5`: a VitalModifier or a cost; the Stat update goes to
+      everyone, except Endurance and Dash (Stats 2 and 9), which only the
+      player's own sprint meter shows (the SprintMeter addon): to the player.
+    * `regen/4`: Focus, Suit Power, Spell Power, Endurance and Dash refilling
+      over time. Maximums and rates are the player's properties with its
+      aura modifiers (`effective_properties/1`: a Walatiki carrier's -200 Dash
+      maximum), and `clamp/2` lowers a resource whose maximum dropped.
     * Absorb shields (`add_absorb/4`, `consume_absorb/3`, `absorb_left/2`):
       one pool per player, the largest unexpired grant (refreshing Phantasmal
       Armor replaces rather than stacks; WildStar absorbs from one spell don't
@@ -46,11 +52,49 @@ defmodule BezgelorWorld.Zone.PlayerResources do
   @doc "Change a vital (class-specific vitals resolve through the player's class)."
   @spec modify_vital(map(), non_neg_integer(), non_neg_integer(), number(), non_neg_integer() | nil) ::
           {map(), outbound()}
-  def modify_vital(info, guid, vital, delta, class_id) do
-    case Vital.modify(info.vitals, info.properties, vital, delta, class_id) do
+  def modify_vital(info, guid, vital, delta, class_id),
+    do: modify_vital(info, guid, vital, delta, class_id, effective_properties(info))
+
+  defp modify_vital(info, guid, vital, delta, class_id, properties) do
+    case Vital.modify(info.vitals, properties, vital, delta, class_id) do
       {:changed, vitals, stat, value} -> {%{info | vitals: vitals}, [stat_update(guid, stat, value)]}
       :unchanged -> {info, []}
     end
+  end
+
+  @doc """
+  The player's properties with its auras' UnitPropertyModifiers applied (the
+  base properties when it has no modifier aura).
+  """
+  @spec effective_properties(map()) :: map()
+  def effective_properties(info) do
+    modifiers = info |> Map.get(:auras, %{}) |> Map.values() |> Enum.filter(&match?(%{modifier: %{}}, &1))
+
+    if modifiers == [] do
+      info.properties
+    else
+      level = get_in(info, [:character, :level]) || 1
+      BezgelorWorld.Spell.PropertyModifiers.apply(info.properties, modifiers, level, &Store.unit_property_default/1)
+    end
+  end
+
+  @doc """
+  Lower each resource above its (effective) maximum to it, as after an aura
+  cut the maximum (a Walatiki carrier's Dash maximum goes to 0).
+  """
+  @spec clamp(map(), non_neg_integer()) :: {map(), outbound()}
+  def clamp(info, guid) do
+    properties = effective_properties(info)
+
+    Enum.reduce(Map.get(info, :vitals, %{}), {info, []}, fn {vital, value}, {info, out} ->
+      with {:ok, _v, _stat, max_property} <- Vital.resource(vital),
+           max when value > max <- (Map.get(properties, max_property) || 0.0) / 1 do
+        {info, more} = modify_vital(info, guid, vital, max - value, nil, properties)
+        {info, out ++ more}
+      else
+        _ -> {info, out}
+      end
+    end)
   end
 
   @doc """
@@ -59,17 +103,19 @@ defmodule BezgelorWorld.Zone.PlayerResources do
   """
   @spec regen(map(), non_neg_integer(), boolean(), non_neg_integer(), non_neg_integer()) :: {map(), outbound()}
   def regen(info, guid, in_combat?, ms, out_of_combat_ms \\ 0) do
+    properties = effective_properties(info)
+
     decay =
       if in_combat?,
         do: [],
         else:
-          Vital.decay(info.vitals, info.properties, info |> Map.get(:character, %{}) |> Map.get(:class), out_of_combat_ms, ms)
+          Vital.decay(info.vitals, properties, info |> Map.get(:character, %{}) |> Map.get(:class), out_of_combat_ms, ms)
 
     info.vitals
-    |> Vital.regen(info.properties, in_combat?, ms)
+    |> Vital.regen(properties, in_combat?, ms, BezgelorWorld.Zone.Mobility.regen_blocked(info))
     |> Kernel.++(decay)
     |> Enum.reduce({info, []}, fn {vital, delta}, {info, out} ->
-      {info, more} = modify_vital(info, guid, vital, delta, nil)
+      {info, more} = modify_vital(info, guid, vital, delta, nil, properties)
       {info, out ++ more}
     end)
   end
@@ -178,6 +224,12 @@ defmodule BezgelorWorld.Zone.PlayerResources do
     {:to_all, :server_entity_stat_update_integer, PacketWriter.to_binary(writer)}
   end
 
+  # Stats Resource0 (Endurance) and Dash: only the player's own sprint meter
+  # shows them (the client raises SprintEnergyUpdated / DashEnergyUpdated for
+  # them, WildStar64.exe 0x140429cb0), and they change every 250 ms while
+  # sprinting, so they go to the player alone.
+  @own_stats [2, 9]
+
   defp stat_update(guid, stat, value) do
     {:ok, writer} =
       ServerEntityStatUpdateFloat.write(
@@ -185,6 +237,7 @@ defmodule BezgelorWorld.Zone.PlayerResources do
         PacketWriter.new()
       )
 
-    {:to_all, :server_entity_stat_update_float, PacketWriter.to_binary(writer)}
+    to = if stat in @own_stats, do: :to_player, else: :to_all
+    {to, :server_entity_stat_update_float, PacketWriter.to_binary(writer)}
   end
 end

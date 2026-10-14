@@ -222,15 +222,35 @@ defmodule BezgelorWorld.Spell.Vital do
   # Resources that start full and refill over time, with the property giving
   # the share of the maximum regained per second: Focus (BaseFocusRecovery In /
   # Out of Combat, 107 / 108), Suit Power (Resource3, ResourceRegenMultiplier_3,
-  # 19: NexusForever's "Stalker - Base Suit Power Regeneration Rate" 0.035) and
-  # Spell Power (Resource4, ResourceRegenMultiplier_4, 20). Kinetic Energy's
-  # NexusForever "regen" seed (17 = 1.0) isn't used: Kinetic Energy only drains.
-  @regenerating [{@focus, {107, 108}}, {8, {19, 19}}, {9, {20, 20}}]
+  # 19: NexusForever's "Stalker - Base Suit Power Regeneration Rate" 0.035),
+  # Spell Power (Resource4, ResourceRegenMultiplier_4, 20), Endurance (Resource0,
+  # the sprint meter: ResourceRegenMultiplier_0, 16, NexusForever's "Player -
+  # Base Endurance Regen" 0.0225) and Dash (Resource7: ResourceRegenMultiplier_7,
+  # 39, NexusForever's "Player - Base Dash Energy Regen" 0.045). Kinetic
+  # Energy's NexusForever "regen" seed (17 = 1.0) isn't used: Kinetic Energy
+  # only drains. See docs/research/2026-10-13-sprint-and-dash.md.
+  @endurance 5
+  @regenerating [{@focus, {107, 108}}, {8, {19, 19}}, {9, {20, 20}}, {@endurance, {16, 16}}, {@dash, {39, 39}}]
+
+  @doc "Vital Resource0: Endurance, the sprint meter (Stat 2, max property 9)."
+  def endurance, do: @endurance
+
+  @doc "Vital Dash: dash energy, 100 per dash (Stat 9, max property 38)."
+  def dash, do: @dash
+
+  @doc "The regeneration property of a regenerating vital (nil for the others)."
+  @spec regen_property(non_neg_integer()) :: non_neg_integer() | nil
+  def regen_property(vital) do
+    case List.keyfind(@regenerating, vital, 0) do
+      {_vital, {_in_combat, out_of_combat}} -> out_of_combat
+      nil -> nil
+    end
+  end
 
   @doc """
   Starting vitals for a player: regenerating resources (Focus, Suit Power,
-  Spell Power) full, the rest 0. Returns `%{vital => value}` with only the
-  resources the player has (a positive maximum).
+  Spell Power, Endurance, Dash) full, the rest 0. Returns `%{vital => value}`
+  with only the resources the player has (a positive maximum).
   """
   @spec initial(map()) :: %{non_neg_integer() => float()}
   def initial(properties) do
@@ -244,11 +264,13 @@ defmodule BezgelorWorld.Spell.Vital do
 
   @doc """
   Regenerate over `ms` milliseconds: `[{vital, delta}]` for the regenerating
-  resources that aren't full.
+  resources that aren't full, except the `blocked` ones (Endurance while
+  sprinting, `BezgelorWorld.Zone.Mobility.regen_blocked/1`).
   """
-  @spec regen(map(), map(), boolean(), non_neg_integer()) :: [{non_neg_integer(), float()}]
-  def regen(vitals, properties, in_combat?, ms) do
+  @spec regen(map(), map(), boolean(), non_neg_integer(), [non_neg_integer()]) :: [{non_neg_integer(), float()}]
+  def regen(vitals, properties, in_combat?, ms, blocked \\ []) do
     for {vital, {in_combat, out_of_combat}} <- @regenerating,
+        vital not in blocked,
         {:ok, _v, _stat, max_property} = resource(vital),
         max = Map.get(properties, max_property, 0.0),
         max > 0,

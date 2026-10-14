@@ -1,0 +1,239 @@
+defmodule BezgelorWorld.Zone.MobilityZoneTest do
+  @moduledoc """
+  Sprint and dash in a zone instance (`BezgelorWorld.Zone.Mobility`): the
+  Endurance and Dash a player enters with, a dash spending a charge that
+  refills, the combat sprint draining Endurance, the free sprint out of
+  combat. Every packet sent to the player is checked against the client's
+  parser (when the oracle is available).
+  """
+  use BezgelorDb.DataCase
+
+  import Bitwise
+
+  alias BezgelorCore.{AI, Entity, EntityId}
+  alias BezgelorProtocol.{ClientOracle, MapEntry, PacketWriter}
+  alias BezgelorProtocol.Packets.World.{ServerEntityCreate, ServerEntityPropertiesUpdate}
+  alias BezgelorWorld.{CreatureManager, CreatureViewers}
+  alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
+
+  @guid EntityId.player(91)
+  @pos {1000.0, 10.0, 1000.0}
+  @character %{id: 91, name: "Tester", race: 1, sex: 0, class: 1, level: 14, faction_id: 167}
+  @snowstalker 11_441
+
+  @stat_endurance 2
+  @stat_dash 9
+  @move_speed 100
+
+  setup do
+    world_id = 960_000 + System.unique_integer([:positive])
+    {:ok, _pid} = InstanceSupervisor.start_instance(world_id, 1, %{id: world_id, name: "Test"})
+    on_exit(fn -> InstanceSupervisor.stop_instance(world_id, 1) end)
+    {:ok, zone: {world_id, 1}, world_id: world_id}
+  end
+
+  defp connection do
+    test = self()
+
+    spawn_link(fn ->
+      loop = fn loop ->
+        receive do
+          {:"$gen_cast", {:send_packet, opcode, data}} ->
+            verdict = if ClientOracle.available?(), do: ClientOracle.accepts?(opcode, data), else: :ok
+            send(test, {:sent, opcode, data, verdict})
+
+          _ ->
+            :ok
+        end
+
+        loop.(loop)
+      end
+
+      loop.(loop)
+    end)
+  end
+
+  defp enter(zone, conn, character \\ @character) do
+    player = %Entity{
+      guid: @guid,
+      type: :player,
+      name: "Tester",
+      level: 14,
+      position: @pos,
+      rotation: {0.5, 0.0, 0.0},
+      health: 100,
+      max_health: 100
+    }
+
+    :ok = Instance.enter(zone, player, character, conn)
+  end
+
+  # Packets until (and including) the first one `match?` accepts, each checked by the client.
+  defp collect_until(match?, timeout \\ 8_000) do
+    receive do
+      {:sent, op, data, verdict} ->
+        assert verdict == :ok, "#{op} rejected by the client: #{inspect(verdict)}"
+        if match?.({op, data}), do: [{op, data}], else: [{op, data} | collect_until(match?, timeout)]
+    after
+      timeout -> flunk("the expected packet didn't come within #{timeout} ms")
+    end
+  end
+
+  defp collect_for(ms) do
+    receive do
+      {:sent, op, data, verdict} ->
+        assert verdict == :ok, "#{op} rejected by the client: #{inspect(verdict)}"
+        [{op, data} | collect_for(ms)]
+    after
+      ms -> []
+    end
+  end
+
+  # ServerEntityStatUpdateFloat: unit 32 bits, stat 5 bits, value float32.
+  defp stat({:server_entity_stat_update_float, <<unit::little-32, rest::binary>>}) do
+    bits = :binary.decode_unsigned(rest, :little)
+    <<value::float-32>> = <<bits >>> 5 &&& 0xFFFF_FFFF::32>>
+    {unit, bits &&& 31, value}
+  end
+
+  defp stat(_packet), do: nil
+
+  defp stat_is?(packet, stat, test) do
+    case stat(packet) do
+      {@guid, ^stat, value} -> test.(value)
+      _ -> false
+    end
+  end
+
+  # The player's MoveSpeedMultiplier (ServerEntityPropertiesUpdate with only property 100).
+  defp move_speed({:server_entity_properties_update, <<@guid::little-32, 1, @move_speed, _base::little-float-32, value::little-float-32>>}),
+    do: value
+
+  defp move_speed(_packet), do: nil
+
+  # ServerUnitEnteredCombat for the player: unit 32 bits, then the in-combat bit.
+  defp entered_combat?({:server_unit_entered_combat, <<@guid::little-32, flag, _::binary>>}), do: (flag &&& 1) == 1
+  defp entered_combat?(_packet), do: false
+
+  defp state(zone, key), do: get_in(Instance.spell_state(zone, @guid), [key])
+
+  defp has_aura?(zone, spell4_id), do: Enum.any?(state(zone, :auras), &(&1.spell4_id == spell4_id))
+
+  defp vital(zone, vital), do: state(zone, :vitals)[vital]
+
+  test "the player enters with full Endurance (500) and Dash (200)", %{zone: zone} do
+    # Its own ServerEntityCreate carries them (MapEntry.entity_spawn).
+    spawn = MapEntry.entity_spawn(@character, %{position: @pos, rotation: {0.0, 0.0, 0.0}}, [])
+    assert %{endurance: 500.0, dash: 200.0} = spawn
+    create = ServerEntityCreate.from_character(@character, spawn)
+    assert {@stat_endurance, 1, 500.0} in create.stats
+    assert {@stat_dash, 1, 200.0} in create.stats
+    {:ok, writer} = ServerEntityCreate.write(create, PacketWriter.new())
+    if ClientOracle.available?(), do: assert(ClientOracle.accepts?(:server_entity_create, PacketWriter.to_binary(writer)) == :ok)
+
+    # And the zone's stat updates.
+    enter(zone, connection())
+    sent = collect_until(&stat_is?(&1, @stat_dash, fn v -> v == 200.0 end))
+    assert Enum.any?(sent, &stat_is?(&1, @stat_endurance, fn v -> v == 500.0 end))
+    assert vital(zone, 5) == 500.0 and vital(zone, 16) == 200.0
+  end
+
+  test "a dash spends 100 Dash: two dashes, then refused, then it refills", %{zone: zone} do
+    enter(zone, connection())
+    collect_until(&stat_is?(&1, @stat_dash, fn v -> v == 200.0 end))
+
+    Instance.mobility(zone, @guid, {:dash, 1})
+    sent = collect_until(&stat_is?(&1, @stat_dash, fn v -> v == 100.0 end))
+    assert :server_spell_start in Enum.map(sent, &elem(&1, 0))
+
+    Instance.mobility(zone, @guid, {:dash, 3})
+    collect_until(&stat_is?(&1, @stat_dash, fn v -> v == 0.0 end))
+
+    # No charge left: the cast is refused (CastResult CasterVitalCostResource7).
+    Instance.mobility(zone, @guid, {:dash, 2})
+    collect_until(&match?({:server_spell_cast_result, _}, &1))
+
+    # 4.5% of 200 per second: the meter climbs again.
+    collect_until(&stat_is?(&1, @stat_dash, fn v -> v > 0.0 end), 4_000)
+    assert vital(zone, 16) > 0.0
+  end
+
+  test "out of combat: Sprint mode sprints for free; the sprint key in Run mode too", %{zone: zone} do
+    enter(zone, connection())
+    collect_until(&stat_is?(&1, @stat_dash, fn v -> v == 200.0 end))
+
+    # Sprint mode: Sprint - Tier 2, +50% move speed, no cost.
+    Instance.mobility(zone, @guid, {:move_speed, 2})
+    collect_until(&(move_speed(&1) == 1.5))
+    assert has_aura?(zone, 80_529)
+
+    # Run mode: back to running.
+    Instance.mobility(zone, @guid, {:move_speed, 1})
+    collect_until(&(move_speed(&1) == 1.0))
+    refute has_aura?(zone, 80_529)
+
+    # The sprint key, then letting go of it (the client cancels the sprint cast).
+    Instance.mobility(zone, @guid, {:sprint, true})
+    collect_until(&(move_speed(&1) == 1.5))
+    [%{cast_id: cast_id}] = Enum.filter(state(zone, :auras), &(&1.spell4_id == 80_529)) |> Enum.take(1)
+    Instance.stop_cast(zone, @guid, cast_id)
+    collect_until(&(move_speed(&1) == 1.0))
+    refute has_aura?(zone, 80_529)
+    assert vital(zone, 5) == 500.0
+  end
+
+  test "in combat the sprint key costs 25 Endurance every 250 ms and stops its regeneration",
+       %{zone: zone, world_id: world_id} do
+    conn = connection()
+    # A creature that attacks the player puts it in combat.
+    {:ok, creature} = CreatureManager.spawn_creature(1, {1008.0, 10.0, 1000.0}, world_id)
+
+    :ok =
+      Instance.update_creature(zone, creature, fn c ->
+        # Its level is the player's: a much lower creature wouldn't attack.
+        %{c | entity: %{c.entity | creature_id: @snowstalker, level: 14}, ai: AI.new({1008.0, 10.0, 1000.0}, wander_enabled: false)}
+        |> Map.put(:spawn_def, %{faction1: 171, faction2: 171, entity_type: 0})
+      end)
+
+    CreatureViewers.add(creature, conn)
+    # A Dominion player: faction 171 is hostile to it (as in CreatureCombatTest).
+    enter(zone, conn, %{@character | faction_id: 166})
+    collect_until(&entered_combat?/1, 10_000)
+
+    Instance.mobility(zone, @guid, {:sprint, true})
+    collect_until(&(move_speed(&1) == 1.5))
+    assert has_aura?(zone, 1316)
+
+    # 25 at the cast and 25 every 250 ms.
+    collect_until(&stat_is?(&1, @stat_endurance, fn v -> v <= 400.0 end), 4_000)
+
+    Instance.mobility(zone, @guid, {:sprint, false})
+    collect_until(&(move_speed(&1) == 1.0))
+    refute has_aura?(zone, 1316)
+    low = vital(zone, 5)
+    assert low < 500.0
+
+    # Regeneration resumes (2.25% of 500 per second).
+    collect_until(&stat_is?(&1, @stat_endurance, fn v -> v > low end), 4_000)
+    CreatureViewers.remove(creature, conn)
+  end
+
+  test "sprint and dash are refused while dead", %{zone: zone} do
+    enter(zone, connection())
+    collect_until(&stat_is?(&1, @stat_dash, fn v -> v == 200.0 end))
+    :sys.replace_state(Instance.via_tuple(elem(zone, 0), 1), fn s ->
+      put_in(s.entities[@guid].health, 0)
+    end)
+
+    Instance.mobility(zone, @guid, {:dash, 1})
+    Instance.mobility(zone, @guid, {:sprint, true})
+    refute Enum.any?(collect_for(600), &(elem(&1, 0) == :server_spell_start))
+    assert vital(zone, 16) == 200.0
+  end
+
+  test "ServerEntityPropertiesUpdate for the move speed reaches the client intact" do
+    packet = %ServerEntityPropertiesUpdate{unit_id: @guid, properties: [{@move_speed, 1.0, 1.5}]}
+    {:ok, writer} = ServerEntityPropertiesUpdate.write(packet, PacketWriter.new())
+    assert move_speed({:server_entity_properties_update, PacketWriter.to_binary(writer)}) == 1.5
+  end
+end

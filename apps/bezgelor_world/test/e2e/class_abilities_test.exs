@@ -337,6 +337,23 @@ defmodule BezgelorWorld.E2E.ClassAbilitiesTest do
     end
   end
 
+  # ServerEntityStatUpdateFloat: unit 32 bits, stat 5 bits, value float32.
+  defp stat_float(<<unit::little-32, rest::binary>>) do
+    bits = :binary.decode_unsigned(rest, :little)
+    <<value::float-32>> = <<Bitwise.band(Bitwise.bsr(bits, 5), 0xFFFF_FFFF)::32>>
+    {unit, Bitwise.band(bits, 31), value}
+  end
+
+  # The next update of the player's float `stat`: {client, value}.
+  defp await_stat(client, player, stat) do
+    {client, payload} = TestClient.expect(client, :server_entity_stat_update_float)
+
+    case stat_float(payload) do
+      {^player, ^stat, value} -> {client, value}
+      _ -> await_stat(client, player, stat)
+    end
+  end
+
   defp run_class(ctx, class, name) do
     character = create(ctx, class)
     client = log_in(ctx, character)
@@ -344,9 +361,21 @@ defmodule BezgelorWorld.E2E.ClassAbilitiesTest do
     initial = Enum.map(packets, &elem(&1, 0))
     client = TestClient.clear(client)
 
+    # Sprint and dash (Zone.Mobility): every class enters with full Endurance
+    # (Stat 2) and Dash (Stat 9), the resources the client checks itself.
+    player = BezgelorCore.EntityId.player(character.id)
+    entry = for {:server_entity_stat_update_float, payload} <- packets, do: stat_float(payload)
+    assert {player, 2, 500.0} in entry
+    assert {player, 9, 200.0} in entry
+
     target = yeti_in_front(character)
     {outcomes, client} = cast_all(client, character, target)
     report(name, outcomes)
+
+    # A dash (ClientDash, forward) spends 100 Dash.
+    dash = PacketWriter.new() |> PacketWriter.write_bits(1, 3) |> PacketWriter.to_binary()
+    client = client |> TestClient.clear() |> TestClient.send_packet(:client_dash, dash)
+    assert {_client, 100.0} = await_stat(client, player, 9)
     TestClient.close(client)
 
     for {_base, _id, description, outcome, _ops, _hits} <- outcomes,

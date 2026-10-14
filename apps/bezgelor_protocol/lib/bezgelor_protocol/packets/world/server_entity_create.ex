@@ -166,6 +166,9 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
 
   # Stat enum values (from NexusForever)
   @stat_health 0
+  # Float stats: Resource0 (Endurance, the sprint meter) and Dash.
+  @stat_resource0 2
+  @stat_dash 9
   @stat_level 10
   @stat_sheathed 15
   @stat_stand_state 12
@@ -740,11 +743,22 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
     max_health = vital(spawn[:max_health]) || 200 + level * 50
     health = min(vital(spawn[:health]) || max_health, max_health)
 
-    stats = [
-      {@stat_health, @stat_type_integer, health},
-      {@stat_level, @stat_type_integer, level},
-      {@stat_sheathed, @stat_type_integer, 1}
-    ]
+    # Endurance (Stat Resource0) and Dash start full (NexusForever
+    # Player.Initialise sets Dash 200 and Resource0 500): the sprint meter
+    # and the client's own dash check read them. `spawn` gives their maximums
+    # (properties ResourceMax_0 / ResourceMax_7).
+    resources =
+      for {stat, key} <- [{@stat_resource0, :endurance}, {@stat_dash, :dash}],
+          value = spawn[key],
+          is_number(value) and value > 0,
+          do: {stat, @stat_type_float, value / 1}
+
+    stats =
+      [
+        {@stat_health, @stat_type_integer, health},
+        {@stat_level, @stat_type_integer, level},
+        {@stat_sheathed, @stat_type_integer, 1}
+      ] ++ resources
 
     # Build properties - BaseHealth (Property 7) is required for max health display
     # Property format: {property_id, base_value, value} - both floats

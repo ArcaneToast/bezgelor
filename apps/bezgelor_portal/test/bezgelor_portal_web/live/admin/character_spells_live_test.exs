@@ -89,6 +89,24 @@ defmodule BezgelorPortalWeb.Admin.CharacterSpellsLiveTest do
     assert Enum.any?(BezgelorDb.Authorization.get_account_audit_history(admin), &(&1.action == "character.clear_auras"))
   end
 
+  test "an online character's Endurance, Dash and movement mode show", %{conn: conn, character: character} do
+    go_online(character)
+
+    # Sprint mode out of combat: Sprint - Tier 2 (Zone.Mobility).
+    Instance.mobility({@world_id, 1}, @guid, {:move_speed, 2})
+
+    assert eventually(fn ->
+             match?({:ok, %{mobility: %{mode: 2}, auras: [_ | _]}}, BezgelorWorld.Portal.character_spell_state(character.id))
+           end)
+
+    {:ok, view, _html} = live(conn, ~p"/admin/characters/#{character.id}")
+    html = view |> element("button[phx-value-tab='spells']") |> render_click()
+    assert html =~ "Endurance"
+    assert html =~ "Dash"
+    assert html =~ "Movement mode"
+    assert html =~ "Sprint  - Tier 2"
+  end
+
   defp eventually(fun, tries \\ 40) do
     cond do
       fun.() -> true

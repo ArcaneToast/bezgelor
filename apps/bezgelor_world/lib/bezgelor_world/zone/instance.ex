@@ -60,6 +60,7 @@ defmodule BezgelorWorld.Zone.Instance do
   alias BezgelorWorld.Group.ZoneHooks, as: GroupHooks
   alias BezgelorWorld.Social.ZoneHooks, as: SocialHooks
   alias BezgelorWorld.Zone.{Mounts, Pets, PlayerAuras, PlayerQuests, PlayerResources}
+  alias BezgelorWorld.Zone.Mobility
   alias BezgelorWorld.Zone.PlayerPaths
   alias BezgelorWorld.Zone.PathHooks
   alias BezgelorWorld.Zone.DuelHooks
@@ -296,6 +297,15 @@ defmodule BezgelorWorld.Zone.Instance do
   @spec stop_cast({non_neg_integer(), instance_id()}, non_neg_integer(), non_neg_integer()) :: :ok
   def stop_cast({zone_id, instance_id}, guid, cast_id) do
     GenServer.cast(via_tuple(zone_id, instance_id), {:stop_cast, guid, cast_id})
+  end
+
+  @doc """
+  Sprint and dash (`BezgelorWorld.Zone.Mobility`): `{:dash, direction}`,
+  `{:sprint, pressed?}` or `{:move_speed, mode}`.
+  """
+  @spec mobility({non_neg_integer(), instance_id()}, non_neg_integer(), term()) :: :ok
+  def mobility({zone_id, instance_id}, guid, request) do
+    GenServer.cast(via_tuple(zone_id, instance_id), {:mobility, guid, request})
   end
 
   @doc "The player cancelled one of its buffs (ClientCancelEffect). Non-blocking."
@@ -1132,8 +1142,12 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   @impl true
-  def handle_cast({:stop_cast, guid, cast_id}, state),
-    do: {:noreply, update_caster(state, guid, fn caster -> Caster.stop(caster, cast_id) end)}
+  def handle_cast({:stop_cast, guid, cast_id}, state) do
+    state = run_mobility(state, guid, {:stop_cast, cast_id})
+    {:noreply, update_caster(state, guid, fn caster -> Caster.stop(caster, cast_id) end)}
+  end
+
+  def handle_cast({:mobility, guid, request}, state), do: {:noreply, run_mobility(state, guid, request)}
 
   @impl true
   def handle_cast({:player_moved, guid, position, rotation}, state) do
@@ -1573,6 +1587,7 @@ defmodule BezgelorWorld.Zone.Instance do
               |> Map.put(:proc_trigger, if(a[:proc], do: a.proc.trigger))
             end),
           vitals: Map.get(info, :vitals, %{}),
+          mobility: Mobility.mobility(info),
           cooldowns: Caster.remaining_cooldowns(info.caster, now),
           interrupt_armor: PlayerAuras.interrupt_armor(info),
           absorb: PlayerResources.absorb_left(info, now),
@@ -2593,6 +2608,12 @@ defmodule BezgelorWorld.Zone.Instance do
   defp player_aura_changes(state, guid, changes) do
     Enum.each(Map.get(changes, :properties, []), &send_modified_property(state, guid, &1))
 
+    # A resource maximum may have dropped (a carrier's Dash maximum).
+    state =
+      if Map.get(changes, :properties, []) != [],
+        do: change_player_resources(state, guid, &PlayerResources.clamp(&1, guid)),
+        else: state
+
     for {:added, aura} <- Map.get(changes, :events, []) do
       :telemetry.execute([:bezgelor, :spell, :aura], %{count: 1}, %{spell4_id: aura.spell4_id, type: aura.type})
     end
@@ -2887,14 +2908,46 @@ defmodule BezgelorWorld.Zone.Instance do
     end
 
     left = MapSet.difference(state.players_in_combat, engaged)
+    entered = MapSet.difference(engaged, state.players_in_combat)
     state = %{state | players_in_combat: engaged}
 
-    # Leaving combat: procs 44 (Spell.Procs) and the resource decay clock.
+    # Entering combat stops an out-of-combat sprint (Zone.Mobility).
+    state = Enum.reduce(entered, state, &run_mobility(&2, &1, {:combat, true}))
+
+    # Leaving combat: procs 44 (Spell.Procs), the resource decay clock and
+    # Sprint mode's sprint.
     Enum.reduce(left, state, fn guid, state ->
       state
       |> update_player_info(guid, &Map.put(&1, :left_combat_at, now()))
       |> fire_player_procs(guid, :left_combat, nil)
+      |> run_mobility(guid, {:combat, false})
     end)
+  end
+
+  # Sprint and dash: Zone.Mobility decides, the player casts or loses the spells.
+  defp run_mobility(state, guid, request) do
+    case state.player_info[guid] do
+      nil ->
+        state
+
+      info ->
+        ctx = %{
+          in_combat?: MapSet.member?(state.players_in_combat, guid),
+          mounted?: info[:mount] != nil,
+          dead?: info.ghost != nil or match?(%Entity{health: 0}, state.entities[guid])
+        }
+
+        {info, actions} = Mobility.request(info, ctx, request)
+        state = put_in(state.player_info[guid], info)
+
+        Enum.reduce(actions, state, fn
+          {:cast, spell4_id}, state ->
+            cast_for(state, guid, %{spell4_id: spell4_id}, now())
+
+          {:remove, spells}, state ->
+            change_player_auras(state, guid, &PlayerAuras.remove(&1, guid, fn a -> a.spell4_id in spells end, :cancelled))
+        end)
+    end
   end
 
   defp send_packet_to_players(state, %module{} = packet, exclude_guid \\ nil) do

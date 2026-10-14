@@ -757,6 +757,67 @@ table or NF data has drop rates) and **to tune**.
 - **`!character resource <vital> <amount>`** (GM) edits a class resource. Not
   in NF. Where: `handler/client_chat_handler.ex`. Status: designed.
 
+## Movement: sprint and dash
+
+Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
+
+- **Endurance (500) and Dash (200) start full** on every zone entry, in the
+  player's ServerEntityCreate (Stats 2 and 9) and the zone's stat updates.
+  Maximums are NF's property seeds (ResourceMax_0 9 = 500, ResourceMax_7 38 =
+  200); NF also sets the stats to 500 / 200 in `Player.Initialise`. Where:
+  `spell/vital.ex` `@regenerating`, `protocol/map_entry.ex` `entity_spawn/3`.
+  Status: NF-default.
+- **Regeneration rates read as a share of the maximum per second:** Endurance
+  0.0225 (11.25 per second, 44 s from empty), Dash 0.045 (9 per second, one
+  dash back in about 11 s). The numbers are NF's seeds (properties 16 and 39);
+  reading them as "per second of the maximum" is ours, as for Suit Power.
+  Applied on the zone's 1 s resource tick, in and out of combat. Where:
+  `spell/vital.ex` `regen/5`, `zone/instance.ex` `regenerate_resources/1`.
+  Status: NF-default (rates), designed (reading), to tune against retail
+  memory (a dash every 5-10 s?).
+- **Endurance and Dash stat updates go to the player only** (not the zone):
+  only the player's sprint meter shows them, and they change every 250 ms while
+  sprinting. Where: `zone/player_resources.ex` `@own_stats`. Status: designed.
+- **Out of combat in Sprint mode the server keeps Sprint - Tier 2 (80529,
+  +50% move speed, no cost) on the player.** Basis: the client sends no sprint
+  request in Sprint mode out of combat (0x1403980a0), raises SprintStateUpdated
+  for 80529 only in Run mode (its indicator already shows the sprint in Sprint
+  mode), and text 410773 says "Outside of combat, you'll constantly sprint,
+  without tiring". Which side applied the speed in retail isn't recorded.
+  Where: `zone/mobility.ex` `mode_actions/3`. Status: designed (inference;
+  client test).
+- **Entering combat removes the free sprint; leaving combat in Sprint mode
+  casts it again.** Basis: text 687255 ("In combat, however, you will stop
+  sprinting"). A held combat sprint (1316) carries on. Where: `zone/mobility.ex`
+  `{:combat, _}`. Status: designed.
+- **Sprint and dash are refused while dead or mounted** (riding already
+  gives Mount Sprint 80530). Where: `zone/mobility.ex` `decide/4`. Status:
+  designed.
+- **The server picks the sprint spell by combat state only.** The client also
+  uses the combat sprint (1316) out of combat in two match types (a field of
+  its match state equal to 3 or 8, 0x1403980d6); those aren't identified, so
+  out of combat is always the free sprint. Where: `zone/mobility.ex`. Status:
+  designed (open question).
+- **Dash and sprint casts are not user-initiated** for the caster: no global
+  cooldown (the spells' GlobalCooldownEnum 1 would otherwise start the
+  abilities' channel), no dismount. The client enforces the dash's own 250 ms
+  cooldown (SpellCoolDown 114). Where: `zone/instance.ex` `run_mobility/3`
+  (`cast_for/4`). Status: designed.
+- **A UnitPropertyModifier with no value on a ResourceRegenMultiplier stops
+  that resource regenerating** (Sprint 1316's effect 1923 on property 16 has
+  dataBits02 and 03 zero; the tooltip says "Sprinting disables Endurance
+  regeneration"). Where: `zone/mobility.ex` `regen_blocked/1`. Status:
+  designed (reading).
+- **A resource above a lowered maximum drops to it** when a modifier aura
+  lands (a Walatiki carrier's -200 Dash maximum leaves 0 Dash). Resource
+  maximums and regeneration use the aura-modified properties. Where:
+  `zone/player_resources.ex` `clamp/2`, `effective_properties/1`. Status:
+  designed.
+- **The movement mode is kept in the session** and given to each zone the
+  player enters: the client reports it once, with ClientCombatOptions.
+  Where: `handler/movement_speed_update_handler.ex`,
+  `handler/world_entry_handler.ex`. Status: designed.
+
 ## Quests
 
 - **Area objectives** (EnterArea, marker-only ActivateEntity) complete when the

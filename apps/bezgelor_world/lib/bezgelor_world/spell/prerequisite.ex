@@ -26,6 +26,10 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       NexusForever doesn't handle it. Units have no auras yet, so it's never
       Equal and always NotEqual: Relentless Strikes' Kinetic Energy grant is
       gated on "not under 42908".
+    * 129 SpellObj - the unit has an active spell (aura) of Spell4Group
+      `objectId` (Equal) or none (NotEqual), as the client's check walks the
+      unit's spells. NexusForever names the type but has no check. Sprint's
+      speed modifiers depend on it (group 539, the Sprinter item special).
     * 28 InCombat - the unit is in combat (Equal) or not (NotEqual), from its
       `:in_combat?` (the zone sets it for players: on a creature's threat
       list). NexusForever has the type but no handler. It gates resource
@@ -79,6 +83,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @type_base_faction 250
   @type_purchased_title 288
   @type_under_spell 15
+  @type_spell_obj 129
   @type_in_combat 28
   @type_unknown50 50
   @type_unknown64 64
@@ -104,6 +109,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
                    @type_achievement_state,
                    @type_other_prerequisite,
                    @type_under_spell,
+                   @type_spell_obj,
                    @type_tradeskill_profession,
                    @type_in_combat,
                    @type_unknown50,
@@ -211,6 +217,23 @@ defmodule BezgelorWorld.Spell.Prerequisite do
 
   defp condition_met?({@type_under_spell, comparison, _object_id, spell4_id}, unit),
     do: compare_membership(comparison, spell4_id, Map.get(unit, :auras, []))
+
+  # SpellObj (129): the unit has an active spell in Spell4Group `objectId`.
+  # The client (WildStar64.exe 0x1404a2b5a, case 129 of the switch at
+  # 0x1404a2100) walks the unit's spell list (+0x15c8) and asks the spell
+  # table (vtable +0x38) whether each spell is in group `objectId`; Equal is
+  # "one is", NotEqual "none is"; `value` isn't read. Sprint's speed rows
+  # 22421 / 22422 test group 539, which holds only "Item Special - Sprinter"
+  # 52950 (list 1317): +50% without it, +65% with it.
+  defp condition_met?({@type_spell_obj, comparison, group, _value}, unit) do
+    in_group? = Enum.any?(Map.get(unit, :auras, []), &(group in Store.get_spell4_groups(&1)))
+
+    case comparison do
+      @equal -> in_group?
+      @not_equal -> not in_group?
+      _ -> :unhandled
+    end
+  end
 
   # Unknown50 (NexusForever's name): every use names a Spell4 (Spell Surge's
   # 20118 "not 47439", Stealth's 16152/16153 the AMP 59389); read as
