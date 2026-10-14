@@ -7650,6 +7650,8 @@
   },
   "watch_provenance": "derived",
   "watch_basis": "PublicEventObjective rows (derived): the objectives the map script reacts to or drives, by the name it uses",
+  "objectives_provenance": "derived",
+  "objectives_basis": "PublicEventObjective rows of event 673 (derived): the trials, the confrontation and the kill, the meeting and the rookie challenge",
   "objectives": {
    "survive": 4358,
    "will": 4713,
@@ -7926,8 +7928,11 @@
     -1042.22,
     -5827.36
    ],
+   "provenance": "guess",
    "basis": "The tunnel's activation is Spell4 76680 (Teleport to WorldLocation2 48412, derived); the pads of Theta and the Elder Vault (Creature2 67904-67906) and the Teleporter Control Panel (77386) are the other two: their targets are the next stage's first anchor (guess)"
   },
+  "volumes_provenance": "derived",
+  "volumes_basis": "The WorldLocation2 anchors the objectives and quest directions name: the cave (49582, objective 4362), the hall (49584, 4365), the tunnel (48411, 4368), the breach (49575, direction 2379), the race (49578, 4367) and the confrontation (49579, 4652)",
   "volumes": {
    "cave": 49582,
    "hall": 49584,
@@ -8018,29 +8023,29 @@
     "kind": "source",
     "name": "Eldan Pylon",
     "spell": 79088,
-    "provenance": "guess",
-    "basis": "no published value, extrapolated (kind=source, name=Eldan Pylon, spell=79088)"
+    "basis": "Draining Energies (Spell4 76096) and Charge Target (79088 pylon, 79089 battery): a 5 s channel within 15 m fills the player ([DD], [QT]); the pylon is Creature2 67481 \"Eldan Pylon - Charger\"",
+    "provenance": "guess"
    },
    "67482": {
     "kind": "source",
     "name": "Eldan Battery",
     "spell": 79089,
-    "provenance": "guess",
-    "basis": "no published value, extrapolated (kind=source, name=Eldan Battery, spell=79089)"
+    "basis": "Draining Energies (Spell4 76096) and Charge Target (79088 pylon, 79089 battery): a 5 s channel within 15 m fills the player ([DD], [QT]); the battery is Creature2 67482 \"Eldan Battery - Charger\"",
+    "provenance": "guess"
    },
    "68600": {
     "kind": "room_battery",
     "name": "Overcharged Battery",
     "spell": 79089,
-    "provenance": "guess",
-    "basis": "no published value, extrapolated (kind=room_battery, name=Overcharged Battery, spell=79089)"
+    "basis": "Draining Energies (Spell4 76096) and Charge Target (79088 pylon, 79089 battery): a 5 s channel within 15 m fills the player ([DD], [QT]); the room's battery is Creature2 68600 (Setpiece 2); [QT] two drainers because it regains slowly",
+    "provenance": "guess"
    },
    "68997": {
     "kind": "siphon_battery",
     "name": "Overcharged Battery",
     "spell": 79089,
-    "provenance": "guess",
-    "basis": "no published value, extrapolated (kind=siphon_battery, name=Overcharged Battery, spell=79089)"
+    "basis": "Draining Energies (Spell4 76096) and Charge Target (79088 pylon, 79089 battery): a 5 s channel within 15 m fills the player ([DD], [QT]); Calidor's four batteries are Creature2 68997; [QT]",
+    "provenance": "guess"
    },
    "67602": {
     "kind": "bomb",
@@ -8848,6 +8853,8 @@
    "rewards_basis": "Orbiter toys \"Bronze Cargo Ship / Silver Warblimp / Gold Avenger\" (Spell4 79610 / 79609 / 79608, \"Levian Bay PCP - Toys\"): the medals' vanity rewards? (guess: the rows are named for the three metals; nothing says they are the medal rewards)"
   },
   "exit": {
+   "provenance": "guess",
+   "basis": "Creature2 36869 \"Exit Simulation - Adventure - Exits Instance\" (derived: the exit every adventure shares), beside Calidor's arena (guess)",
    "creature_id": 36869,
    "entity_type": 14,
    "display_info": 22237,
@@ -8861,9 +8868,10 @@
   "hazard": {
    "creature": 56572,
    "faction": 691,
-   "level": 50
+   "level": 50,
+   "provenance": "derived",
+   "basis": "Creature2 56572 \"Suppression Field\", the invisible unit the other dungeons put where a telegraph must stand; faction 691 is hostile to players (derived)"
   },
-  "timeout_ms": 5400000,
   "hostile": [
    67574,
    67575,

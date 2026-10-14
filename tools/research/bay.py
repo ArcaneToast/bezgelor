@@ -50,8 +50,11 @@ AUGMENTED = [68325, 68326, 68337, 67700, 69994, 67747, 67750, 67751, 68471, 6847
 
 
 def interactables():
-    src = {'67481': {'kind': 'source', 'name': 'Eldan Pylon', 'spell': 79088}, '67482': {'kind': 'source', 'name': 'Eldan Battery', 'spell': 79089},
-           '68600': {'kind': 'room_battery', 'name': 'Overcharged Battery', 'spell': 79089}, '68997': {'kind': 'siphon_battery', 'name': 'Overcharged Battery', 'spell': 79089}}
+    drain = 'Draining Energies (Spell4 76096) and Charge Target (79088 pylon, 79089 battery): a 5 s channel within 15 m fills the player ([DD], [QT]); '
+    src = {'67481': {'kind': 'source', 'name': 'Eldan Pylon', 'spell': 79088, 'basis': drain + 'the pylon is Creature2 67481 "Eldan Pylon - Charger"'},
+           '67482': {'kind': 'source', 'name': 'Eldan Battery', 'spell': 79089, 'basis': drain + 'the battery is Creature2 67482 "Eldan Battery - Charger"'},
+           '68600': {'kind': 'room_battery', 'name': 'Overcharged Battery', 'spell': 79089, 'basis': drain + 'the room\'s battery is Creature2 68600 (Setpiece 2); [QT] two drainers because it regains slowly'},
+           '68997': {'kind': 'siphon_battery', 'name': 'Overcharged Battery', 'spell': 79089, 'basis': drain + 'Calidor\'s four batteries are Creature2 68997; [QT] "drain them for the phase when he drains them to heal himself"'}}
     use = {
         '67602': {'kind': 'bomb', 'name': 'Unstable Node', 'spell': 76218, 'expend': 79092, 'delay_ms': 3000, 'radius': 10.0, 'creature_pct': 100.0, 'boss_pct': 4.0, 'player_pct': 100.0,
                   'basis': 'Unstable Explosion (Spell4 76218: 3 s cast, circle r10, knockdown) and [QT] "they will one-shot anybody, including a tank (unless a defensive cooldown is running); the most effective way to kill mobs"; the numbers are ours'},
@@ -177,6 +180,7 @@ def adventure():
                   'charge': {'event': 695, 'objective': 4440}, 'race': {'event': 673, 'objective': 4638}, 'confront': {'event': 673, 'objective': 4652},
                   'meet': {'event': 673, 'objective': 4689}},
         'watch_provenance': 'derived', 'watch_basis': 'PublicEventObjective rows (derived): the objectives the map script reacts to or drives, by the name it uses',
+        'objectives_provenance': 'derived', 'objectives_basis': 'PublicEventObjective rows of event 673 (derived): the trials, the confrontation and the kill, the meeting and the rookie challenge',
         'objectives': {'survive': 4358, 'will': 4713, 'cunning': 4714, 'endurance': 4715, 'confront': 4652, 'meet': 4689, 'kill': 4359, 'rookie': 5188},
         'events': BE.chain_events(),
         'places': {'arrive': BE.ARRIVE, 'herald': BE.HERALD_AT, 'evocator': BE.EVOCATOR_AT, 'den': BE.DEN, 'overlook': BE.OVERLOOK, 'hall_entry': BE.HALL_ENTRY, 'hall_c': BE.HALL_C, 'balcony': BE.BALCONY, 'tunnel': BE.TUNNEL,
@@ -185,12 +189,15 @@ def adventure():
                    'provenance': 'derived',
                    'basis': ('WorldLocation2 anchors of the client (derived), read in order through the QuestDirection rows 2376-2381 of the adventure\'s objectives: the shore and the forest (49003-49005, 49582, 49583), the den (48410), the overlook (48641), the hall (49324-49335, '
                              '49584), the canimid tunnel (48411), Theta (48412, 49574, 49575, 48413), the vault (49576, 49577, 49580, 48619, 48420), Security Hub Sigma (48408, 49578, 49579, 48409). What stands where between them is ours (guess)')},
-        'teleports': {'tunnel': BE.THETA_IN, 'breach': BE.VAULT_IN, 'panel': BE.SIGMA_IN,
+        'teleports': {'tunnel': BE.THETA_IN, 'breach': BE.VAULT_IN, 'panel': BE.SIGMA_IN, 'provenance': 'guess',
                       'basis': 'The tunnel\'s activation is Spell4 76680 (Teleport to WorldLocation2 48412, derived); the pads of Theta and the Elder Vault (Creature2 67904-67906) and the Teleporter Control Panel (77386) are the other two: their targets are the next stage\'s first anchor (guess)'},
+        'volumes_provenance': 'derived',
+        'volumes_basis': 'The WorldLocation2 anchors the objectives and quest directions name: the cave (49582, objective 4362), the hall (49584, 4365), the tunnel (48411, 4368), the breach (49575, direction 2379), the race (49578, 4367) and the confrontation (49579, 4652)',
         'volumes': {'cave': BE.CAVE_WL, 'hall': BE.HALL_ENTRY_WL, 'tunnel': BE.TUNNEL_WL, 'breach': BE.BREACH_WL, 'race': BE.SIGMA_RACE_WL, 'confront': BE.SIGMA_CONFRONT_WL},
         'waves': waves(), 'technopathy': technopathy(), 'interactables': interactables(), 'corridors': corridors(), 'rivals': rivals(), 'canimids': canimids(), 'gauntlet': gauntlet(), 'sigma': sigma(), 'medals': medals(),
-        'exit': {'creature_id': 36869, 'entity_type': 14, 'display_info': 22237, 'faction': 219, 'at': off(BB.ARENA_C, 0.0, 8.0)},
-        'hazard': {'creature': 56572, 'faction': 691, 'level': 50}, 'timeout_ms': 5_400_000,
+        'exit': {'provenance': 'guess', 'basis': 'Creature2 36869 "Exit Simulation - Adventure - Exits Instance" (derived: the exit every adventure shares), beside Calidor\'s arena (guess)', 'creature_id': 36869, 'entity_type': 14, 'display_info': 22237, 'faction': 219, 'at': off(BB.ARENA_C, 0.0, 8.0)},
+        'hazard': {'creature': 56572, 'faction': 691, 'level': 50, 'provenance': 'derived',
+                   'basis': 'Creature2 56572 "Suppression Field", the invisible unit the other dungeons put where a telegraph must stand; faction 691 is hostile to players (derived)'},
         'hostile': hostile_ids(), 'bosses': boss_ids(),
         'provenance': 'guess',
         'basis': ('The tables give the events with their objectives, the creatures with their spells, and the way through the map as anchors; the walkthrough [QT] gives the order of the rooms and every mechanic in prose; the Deep Dive [DD] the premise and the tailored difficulty. '
