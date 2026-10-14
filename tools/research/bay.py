@@ -173,6 +173,10 @@ def boss_ids():
 def adventure():
     d = {
         'world': 3176, 'main_event': 673, 'intro_event': 672, 'trial_events': {'will': 674, 'cunning': 675, 'endurance': 676, 'charging': 695},
+        'watch': {'canimids': {'event': 675, 'objective': 4366}, 'breach': {'event': 676, 'objective': 4435}, 'teleporter': {'event': 676, 'objective': 4369},
+                  'charge': {'event': 695, 'objective': 4440}, 'race': {'event': 673, 'objective': 4638}, 'confront': {'event': 673, 'objective': 4652},
+                  'meet': {'event': 673, 'objective': 4689}},
+        'watch_provenance': 'derived', 'watch_basis': 'PublicEventObjective rows (derived): the objectives the map script reacts to or drives, by the name it uses',
         'objectives': {'survive': 4358, 'will': 4713, 'cunning': 4714, 'endurance': 4715, 'confront': 4652, 'meet': 4689, 'kill': 4359, 'rookie': 5188},
         'events': BE.chain_events(),
         'places': {'arrive': BE.ARRIVE, 'herald': BE.HERALD_AT, 'evocator': BE.EVOCATOR_AT, 'den': BE.DEN, 'overlook': BE.OVERLOOK, 'hall_entry': BE.HALL_ENTRY, 'hall_c': BE.HALL_C, 'balcony': BE.BALCONY, 'tunnel': BE.TUNNEL,

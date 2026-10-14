@@ -7618,6 +7618,38 @@
    "endurance": 676,
    "charging": 695
   },
+  "watch": {
+   "canimids": {
+    "event": 675,
+    "objective": 4366
+   },
+   "breach": {
+    "event": 676,
+    "objective": 4435
+   },
+   "teleporter": {
+    "event": 676,
+    "objective": 4369
+   },
+   "charge": {
+    "event": 695,
+    "objective": 4440
+   },
+   "race": {
+    "event": 673,
+    "objective": 4638
+   },
+   "confront": {
+    "event": 673,
+    "objective": 4652
+   },
+   "meet": {
+    "event": 673,
+    "objective": 4689
+   }
+  },
+  "watch_provenance": "derived",
+  "watch_basis": "PublicEventObjective rows (derived): the objectives the map script reacts to or drives, by the name it uses",
   "objectives": {
    "survive": 4358,
    "will": 4713,

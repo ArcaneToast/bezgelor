@@ -53,6 +53,12 @@ defmodule BezgelorWorld.Scripts.BayOfBetrayal do
 
   defp tcfg, do: adventure()["technopathy"]
   defp obj(key), do: adventure()["objectives"][key]
+
+  # The objectives the script reacts to or drives, by name (`adventure.watch`: the event and the objective of each; the ids are the data's).
+  defp watch(key), do: adventure()["watch"][key]["objective"]
+
+  defp watch_key(event, objective),
+    do: Enum.find_value(adventure()["watch"], fn {key, w} -> if w["event"] == event and w["objective"] == objective, do: key end)
   defp pos([x, y, z]), do: {x / 1, y / 1, z / 1}
   defp interactable(cid), do: adventure()["interactables"][to_string(cid)]
 
@@ -213,12 +219,11 @@ defmodule BezgelorWorld.Scripts.BayOfBetrayal do
 
   @impl true
   def on_public_event_objective(event, objective, status, count, ctx) do
-    s = state(ctx)
-    objective_event(event, objective, status, count, s, ctx)
+    watched(watch_key(event, objective), status, count, state(ctx), ctx)
   end
 
   # The cunning room opens: the battery floods and the canimids fight.
-  defp objective_event(@cunning, 4366, :active, 0, s, _ctx) do
+  defp watched("canimids", :active, 0, s, _ctx) do
     c = adventure()["canimids"]["battery"]
     Logger.info("[Dungeon] Bay of Betrayal: the canimids' room", zone_id: @world)
 
@@ -226,13 +231,13 @@ defmodule BezgelorWorld.Scripts.BayOfBetrayal do
   end
 
   # Sublevel Theta: the thumpers begin.
-  defp objective_event(@endurance, 4435, :active, 0, s, _ctx) do
+  defp watched("breach", :active, 0, s, _ctx) do
     ids = for c <- adventure()["corridors"], c["kind"] == "thumpers", do: c["id"]
     {for(id <- ids, do: {:timer, {:corridor, id}, 4_000}), %{s | corridors: MapSet.union(s.corridors, MapSet.new(ids)), stage: :theta}}
   end
 
   # The end of Theta: the group goes down to the vault; the security room's red floors begin.
-  defp objective_event(@endurance, 4435, :succeeded, _count, s, _ctx) do
+  defp watched("breach", :succeeded, _count, s, _ctx) do
     adv = adventure()
     thumpers = for c <- adv["corridors"], c["kind"] == "thumpers", do: c["id"]
     floors = for c <- adv["corridors"], c["kind"] == "red_floor", do: c["id"]
@@ -247,7 +252,7 @@ defmodule BezgelorWorld.Scripts.BayOfBetrayal do
   end
 
   # The gauntlet begins: sentinels come until the panel is charged; with a rival team racing, 240 s.
-  defp objective_event(@charging, 4440, :active, 0, s, _ctx) do
+  defp watched("charge", :active, 0, s, _ctx) do
     g = adventure()["gauntlet"]
     racing = 2 - s.killed
 
@@ -262,25 +267,25 @@ defmodule BezgelorWorld.Scripts.BayOfBetrayal do
   end
 
   # "Stop your Competitors" ran out: they reached Calidor first.
-  defp objective_event(@main, 4638, :failed, _count, s, _ctx) do
+  defp watched("race", :failed, _count, s, _ctx) do
     Logger.warning("[Dungeon] Bay of Betrayal: the rivals reached Security Hub Sigma first; the adventure is lost", zone_id: @world)
     mechanic("race", "lost")
     {[{:public_event, :complete, @main, :failure}], %{s | complete: true}}
   end
 
   # The confrontation: Calidor speaks for 38 s.
-  defp objective_event(@main, 4652, :succeeded, _count, s, _ctx) do
+  defp watched("confront", :succeeded, _count, s, _ctx) do
     {[{:public_event, :activate, @main, obj("meet")}], s}
   end
 
   # The speech is over: the fight.
-  defp objective_event(@main, 4689, :succeeded, _count, s, _ctx) do
+  defp watched("meet", :succeeded, _count, s, _ctx) do
     mechanic("calidor", "released")
     Logger.info("[Dungeon] Bay of Betrayal: Calidor is released", zone_id: @world)
     {[{:set_flags, {:creature_id, 67_701}, %{passive: false, invulnerable: false}}], s}
   end
 
-  defp objective_event(_event, _objective, _status, _count, _s, _ctx), do: :ok
+  defp watched(_key, _status, _count, _s, _ctx), do: :ok
 
   defp obj_rivals(key), do: adventure()["rivals"]["objectives"][key]
 
@@ -380,7 +385,7 @@ defmodule BezgelorWorld.Scripts.BayOfBetrayal do
       n > 0 and not s.charged ->
         mechanic("battery packs", n)
         Logger.info("[Dungeon] Bay of Betrayal: #{player.name} charges the panel with #{n} pack(s)", zone_id: @world)
-        {[{:public_event, :advance, @charging, 4440, n * value}], %{s | carrying: Map.delete(s.carrying, player.guid)}}
+        {[{:public_event, :advance, @charging, watch("charge"), n * value}], %{s | carrying: Map.delete(s.carrying, player.guid)}}
 
       s.charged and not s.teleported ->
         teleport_to_sigma(s)
@@ -397,7 +402,7 @@ defmodule BezgelorWorld.Scripts.BayOfBetrayal do
     mechanic("teleporter", "activated")
     Logger.info("[Dungeon] Bay of Betrayal: the teleporter to Security Hub Sigma", zone_id: @world)
 
-    {[{:public_event, :advance, @endurance, 4369, 1}, {:push, :players, pos(adv["teleports"]["panel"])}] ++ race_won(s), %{s | teleported: true, stage: :race}}
+    {[{:public_event, :advance, @endurance, watch("teleporter"), 1}, {:push, :players, pos(adv["teleports"]["panel"])}] ++ race_won(s), %{s | teleported: true, stage: :race}}
   end
 
   # The race against the rivals is won when the group is through.
@@ -682,7 +687,7 @@ defmodule BezgelorWorld.Scripts.BayOfBetrayal do
 
   def on_signal("packs_" <> n, _data, ctx) do
     {n, _} = Integer.parse(n)
-    {[{:public_event, :advance, @charging, 4440, n * adventure()["gauntlet"]["pack_value"]}], state(ctx)}
+    {[{:public_event, :advance, @charging, watch("charge"), n * adventure()["gauntlet"]["pack_value"]}], state(ctx)}
   end
 
   def on_signal("boss_down", _data, _ctx), do: :ok
@@ -757,10 +762,9 @@ defmodule BezgelorWorld.Scripts.BayOfBetrayal do
   defp dig_done(s, ctx) do
     {beta, s} = {team_appears(:beta, s, ctx), %{s | team_state: put_team(s, :beta, :racing_in)}}
 
-    {[{:despawn, {:creature_id, 68_206}}, {:despawn, {:creature_id, 68_207}}, {:despawn, {:creature_id, 68_600}}, {:public_event, :advance, @cunning, obj_cunning(), 1}] ++ beta, s}
+    {[{:despawn, {:creature_id, 68_206}}, {:despawn, {:creature_id, 68_207}}, {:despawn, {:creature_id, 68_600}}, {:public_event, :advance, @cunning, watch("canimids"), 1}] ++ beta, s}
   end
 
-  defp obj_cunning, do: 4366
 
   # -- the rival teams ------------------------------------------------------------------------------------------------------------
 

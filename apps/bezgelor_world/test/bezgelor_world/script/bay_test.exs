@@ -156,6 +156,7 @@ defmodule BezgelorWorld.Script.BayTest do
       template = BezgelorData.PublicEvents.template(673)
       objectives = Enum.map(template.objectives, & &1.id)
       for {_k, o} <- adv()["objectives"], do: assert(o in objectives, "objective #{o}")
+      for {_k, w} <- adv()["watch"], do: assert(w["objective"] in Enum.map(BezgelorData.PublicEvents.template(w["event"]).objectives, & &1.id), "watched #{inspect(w)}")
       for o <- Map.values(adv()["rivals"]["objectives"]) ++ Map.values(adv()["medals"]["carriers"]), do: assert(o in objectives, "objective #{o}")
       assert adv()["medals"]["carriers"] == %{"bronze" => 5243, "silver" => 5244, "gold" => 5245}
       assert Enum.map(adv()["rivals"]["objectives"] |> Map.take(["window", "race"]) |> Map.values(), &Enum.find(template.objectives, fn o -> o.id == &1 end).failure_ms) |> Enum.sort() == [45_000, 240_000]
