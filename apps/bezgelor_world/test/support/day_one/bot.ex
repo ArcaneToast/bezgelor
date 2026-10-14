@@ -270,7 +270,27 @@ defmodule BezgelorWorld.DayOne.Bot do
     s = %{s | level: current_level(s)}
     s = entered(s)
     report = Report.level(s.report, s.level, elapsed_s(s))
-    %{s | report: report}
+    npe_prelude(%{s | report: report})
+  end
+
+  # The New Player Experience (world 3460): the awakening cinematic plays first and the
+  # server starts the first quest behind it; the client answers the cinematic as done
+  # (ClientCinematicState 3, 0) once the quest is in. Wait for it (the server ran the whole chain
+  # for a headless client in e2e/npe_session_test.exs).
+  defp npe_prelude(%{world: 3460} = s) do
+    s = npe_wait_for_first_quest(s, 40)
+    s = send_msg(s, :client_cinematic_state, <<3, 0>>)
+    {s, _} = pump(s, 1_500)
+    note(s, "the New Player Experience: the awakening cinematic answered")
+  end
+
+  defp npe_prelude(s), do: s
+
+  defp npe_wait_for_first_quest(s, 0), do: s
+
+  defp npe_wait_for_first_quest(s, n) do
+    {s, _} = pump(s, 1_000)
+    if map_size(quest_log(s).quests) == 0, do: npe_wait_for_first_quest(s, n - 1), else: s
   end
 
   # A scenario run (one mechanic under test): start at a place and level, taking
@@ -724,6 +744,13 @@ defmodule BezgelorWorld.DayOne.Bot do
     s = settle_world_change(s)
 
     cond do
+      # The New Player Experience is an instance of its own: a GM teleport would
+      # leave it, so the bot walks (the projectors and terminals move it between sub-zones).
+      world == 3460 and s.world == 3460 ->
+        s = step_towards(s, position)
+        {s, _} = pump(s, 250)
+        zone_check(s)
+
       world != s.world ->
         teleport(s, world, position)
 

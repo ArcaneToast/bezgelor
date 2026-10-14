@@ -12,6 +12,56 @@
  "spawns": [
   {
    "world_id": 22,
+   "creature_id": 28952,
+   "position": [
+    2250.2,
+    -809.58,
+    -1995.65
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22985,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "name": "SECURITY: Thieving Little Monkeys",
+   "basis": "holdout path mission 1577 beacon at the mission location (WorldLocation2 22380)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 29597,
+   "position": [
+    3170.59,
+    -733.52,
+    -3018.16
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1439,
+   "display_info": 22985,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "name": "HOLDOUT: No Disturbances",
+   "basis": "holdout path mission 1638 beacon at the mission location (WorldLocation2 22795)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
    "creature_id": 9768,
    "position": [
     -5677.155,
@@ -3284,6 +3334,106 @@
    "name": "M.A.C.",
    "basis": "objective 19176 has no marker: around the quest giver 70963: guess",
    "provenance": "guess"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 23104,
+   "position": [
+    3026.58,
+    -940.57,
+    -572.29
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1820,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "name": "HOLDOUT: Pumera Standoff",
+   "basis": "holdout path mission 885 beacon at the mission location (WorldLocation2 16716)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 23105,
+   "position": [
+    2491.81,
+    -1005.83,
+    -448.38
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1155,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "name": "HOLDOUT: Exile Raiders",
+   "basis": "holdout path mission 886 beacon at the mission location (WorldLocation2 16715)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 23158,
+   "position": [
+    1251.18,
+    -991.56,
+    -80.98
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1160,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "name": "HOLDOUT: Prisoner Pushback",
+   "basis": "holdout path mission 893 beacon at the mission location (WorldLocation2 16756)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 26523,
+   "position": [
+    2437.25,
+    -1070.16,
+    1211.26
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1337,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "name": "HOLDOUT: Defend the Village",
+   "basis": "holdout path mission 1318 beacon at the mission location (WorldLocation2 19777)",
+   "provenance": "derived"
   },
   {
    "world_id": 51,
@@ -6933,6 +7083,31 @@
    "role": "receiver",
    "name": "Queen Myala Everstar",
    "basis": "quest 8784 receiver location (WorldLocation2 22270)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1387,
+   "creature_id": 26695,
+   "position": [
+    -1710.8,
+    -1053.32,
+    -6054.7
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1310,
+   "display_info": 22984,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 4,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "name": "HOLDOUT: Unruly Sentries",
+   "basis": "holdout path mission 1356 beacon at the mission location (WorldLocation2 20068)",
    "provenance": "derived"
   },
   {

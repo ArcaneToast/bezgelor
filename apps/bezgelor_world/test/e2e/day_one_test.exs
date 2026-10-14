@@ -151,7 +151,10 @@ defmodule BezgelorWorld.E2E.DayOneTest do
 
         worlds =
           case System.get_env("DAY_ONE_WORLDS") do
-            nil -> Enum.uniq([BezgelorCore.Zone.veteran_start(faction, race).world_id, Map.fetch!(@levelling_worlds, faction)])
+            nil ->
+              # The Novice start plays the New Player Experience (world 3460) first.
+              npe = if start == 4, do: [3460], else: []
+              Enum.uniq(npe ++ [BezgelorCore.Zone.veteran_start(faction, race).world_id, Map.fetch!(@levelling_worlds, faction)])
             text -> text |> String.split(",", trim: true) |> Enum.map(&(&1 |> String.trim() |> String.to_integer()))
           end
 

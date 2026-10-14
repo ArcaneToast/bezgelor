@@ -60,6 +60,14 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
     assert Enum.any?(cs.creatures, fn {_g, c} -> c.entity.creature_id == 10_334 and c.spawn_def.designed end)
   end
 
+  test "a Soldier holdout's missing beacon stands at the mission's location (Levian Bay 1356: HOLDOUT: Unruly Sentries 26695)" do
+    assert 26_695 in DesignedSpawns.creature_ids(1387)
+    assert [%{position: [x, _y, z], label: label}] = Enum.filter(DesignedSpawns.for_world(1387), &(&1.creature_id == 26_695))
+    assert_in_delta x, -1710.8, 0.01
+    assert_in_delta z, -6054.7, 0.01
+    assert label =~ "holdout path mission 1356"
+  end
+
   test "the Combat Training Room's creatures are not in the open world (#103)" do
     placed = DesignedSpawns.creature_ids(51)
     for id <- [70_967, 70_975, 71_386], do: refute(id in placed)

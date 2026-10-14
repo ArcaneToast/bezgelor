@@ -1097,6 +1097,12 @@ its position.
   is NonPlayer (0) for all, also for objects. Status: designed; client check
   pending for the objects (Signal Flares, Radar Dishes: do they look right and
   can they be used?).
+- **A Soldier holdout whose beacon the captures lack gets it at the mission's
+  location** (PathMission target data: the holdout's WorldLocation2; role
+  `beacon`, quest id 0): seven in the worlds above (Levian Bay's 1356, five of
+  Alizar and Eastern continent missions). Basis: the mission's own location is
+  where the client shows the event; nothing says the beacon stood exactly at
+  its centre. Status: designed (guess for the exact spot).
 - **Placed givers offer their quests**, so the tool repeats until nothing new
   is placed (a placed Safety Avatar offers "A Taste of Augmentation", whose
   receiver is placed in turn). Status: designed.

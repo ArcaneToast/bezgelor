@@ -202,7 +202,7 @@ def main():
         spawned_ids[world].add(cid)
         in_world[world][cid].append(list(pos))
         c = creatures[cid]
-        level = c.get('maxLevel') or c.get('minLevel') or quests[quest_id]['conLevel']
+        level = c.get('maxLevel') or c.get('minLevel') or (quests[quest_id]['conLevel'] if quest_id in quests else 1)
         out.append({
             'world_id': world, 'creature_id': cid, 'position': [round(v, 3) for v in pos],
             'rotation': [0.0, 0.0, 0.0], 'area_id': zone, 'display_info': display_info(cid),
@@ -300,6 +300,20 @@ def main():
     for _ in range(6):
         if one_pass() == 0:
             break
+
+    # Soldier holdouts whose beacon (the unit the player presses F on to start the
+    # event) the captures lack: the beacon stands at the mission's location
+    # (PathMission target data: WorldLocation2 of the holdout), quest_id 0.
+    holdouts = json.load(open(DATA + 'path_mission_targets.json')).get('holdouts', {})
+    for mid in sorted(holdouts, key=int):
+        h = holdouts[mid]
+        world = h['location']['world']
+        beacons = [b for b in h.get('beacons', []) if b in creatures]
+        if world not in WORLDS or not beacons or any(b in spawned_ids[world] for b in beacons):
+            continue
+        w = wl.get(h['location'].get('id', 0)) or {}
+        place(world, beacons[0], tuple(h['location']['position']), w.get('worldZoneId', 0), 0, 'beacon',
+              'holdout path mission %s beacon at the mission location (WorldLocation2 %s)' % (mid, h['location'].get('id')), 0)
 
     out.sort(key=lambda e: (e['world_id'], e['quest_id'], e['creature_id'], e['position']))
     doc = {
