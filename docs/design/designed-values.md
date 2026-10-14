@@ -2452,6 +2452,39 @@ are not listed.
   for roof, entryway, door; HousingWallpaperInfo for wallpaper, sky, music,
   ground; the interior wallpaper slots their HousingDecorInfo cost); NF
   charges nothing. Where: `Housing.Rules.remodel/2`. Status: designed.
+- **A house plug's HousingResidenceInfo row is the one whose inside/outside
+  WorldLocation2 lies in one of the plug's worlds (`worldIdPlug00..03`)**; the
+  client tables have no direct link (no table has a residence-info column).
+  Every house with parts gets exactly one row that way, and the names agree
+  (Cozy Cassian House 293 -> row 22, default roof PRP_Roof_CassianSmall_A);
+  the Starter Tent, the Construction Yard, the Large Granok House and the
+  unnamed plot-type-42 plugs have none (ResidenceInfoId 0). NF sends 0 for
+  every house. Where: `apps/bezgelor_data/priv/data/housing_residence_plugs.json`
+  (`tools/housing/generate_residence_plugs.py`),
+  `BezgelorData.Housing.plug_residence_info/1`. Status: derived; client check.
+- **ServerHousingResidences sends the row's id and, for roof, entryway, door
+  and exterior wallpaper, the player's remodel choice when it fits the house
+  (a roof/entryway/door decor of the row's default's hook type) or else the
+  row's default; computed when sent, nothing stored** (the columns stay 0 =
+  nothing chosen, so residences from before need no migration, a new house
+  plug shows its own parts, and a choice made for one house comes back with
+  it). The client attaches only non-zero parts and has no default of its own
+  (`0x1405abf80`). NF sends the columns as stored (0 for a new residence: a
+  house without roof, door or steps). Retail's storage is unknown; the client
+  shows the result either way. Where: `Housing.Exterior.parts/1`,
+  `Housing.Residence.packet_residence/2`. Status: designed (NF deviation);
+  client check.
+- **A remodel roof, entryway or door must have the hook type of the house's
+  default for that slot** (the client's Remodel lists offer only those,
+  `0x140734ec0` / `0x140734fc0` / `0x1407355f0`); a field equal to what the
+  house shows now (its default included) changes nothing and costs nothing.
+  Without a row (the yard) any decor row is allowed, as NF does. Where:
+  `Housing.Exterior.fits?/3`, `Housing.Rules.remodel/2`. Status: designed.
+- **When the house plug on plot 0 changes, the residence is sent again ahead
+  of the plots** so the client has the new row and parts when the build
+  finishes (sent after the plots it would reach a house still building, which
+  `0x1405abf80` completes at once). Where: `Zone.HousingHooks.set_plot/6`.
+  Status: designed.
 - **Interior wallpaper is kept as wallpaper decor (DecorType 3) with its slot
   in a hook_index column NF doesn't have.** Where: `residence_decor.hook_index`,
   `Housing.Residence.set_wallpaper/3`. Status: designed.

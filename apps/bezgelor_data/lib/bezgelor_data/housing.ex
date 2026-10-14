@@ -9,7 +9,7 @@ defmodule BezgelorData.Housing do
   | HousingPlotType | 27 | the placed-decor limit of a house plug's plot type (43 Cozy 300, 44 Spacious 400, 45 Large 500) |
   | HousingPlugItem | 514 | plugs (FABkits and houses): plot type, the plug world per facing, build, contributions, upgrades |
   | HousingPropertyInfo | 65 | properties: world, WorldLocation2 entrance, zone, housing map |
-  | HousingResidenceInfo | 23 | residence defaults (roof, entryway, door, wallpaper) |
+  | HousingResidenceInfo | 23 | a house's default roof, entryway, door and wallpaper, and its entrances; the house plug's row from `housing_residence_plugs.json` |
   | HousingWallpaperInfo | 280 | remodel options: wallpaper, sky (flag 0x40), music (0x100), ground (0x200), cost |
   | HousingContributionInfo | 326 | contribution requirements of plug builds and upkeep |
   | HousingNeighborhoodInfo, HousingMapInfo | 13, 7 | neighbourhoods and housing maps |
@@ -21,6 +21,8 @@ defmodule BezgelorData.Housing do
   """
 
   alias BezgelorData.Store
+
+  require Logger
 
   # PropertyInfoId.Residence (NexusForever): the private sky plot every
   # character gets ("Algoroc Sky", world 1229 HousingAlgorocSky).
@@ -93,6 +95,42 @@ defmodule BezgelorData.Housing do
   @doc "HousingResidenceInfo row."
   @spec residence_info(non_neg_integer()) :: map() | nil
   def residence_info(id), do: row(:housing_residence_info, id)
+
+  @doc """
+  The HousingResidenceInfo id of a house plug, or nil for a plug without one.
+  The client tables don't link the two; `housing_residence_plugs.json`
+  (`tools/housing/generate_residence_plugs.py`) pairs each house plug with the
+  row whose inside/outside WorldLocation2 lies in one of the plug's worlds.
+  """
+  @spec plug_residence_info(non_neg_integer()) :: non_neg_integer() | nil
+  def plug_residence_info(plug_id), do: Map.get(residence_plugs(), plug_id)
+
+  @residence_plugs_file "housing_residence_plugs.json"
+
+  defp residence_plugs do
+    case :persistent_term.get({__MODULE__, :residence_plugs}, nil) do
+      nil ->
+        plugs = load_residence_plugs()
+        :persistent_term.put({__MODULE__, :residence_plugs}, plugs)
+        plugs
+
+      plugs ->
+        plugs
+    end
+  end
+
+  defp load_residence_plugs do
+    path = Path.join(:code.priv_dir(:bezgelor_data), "data/#{@residence_plugs_file}")
+
+    with {:ok, body} <- File.read(path),
+         {:ok, %{"plugs" => plugs}} <- Jason.decode(body) do
+      Map.new(plugs, &{&1["plug_item_id"], &1["residence_info_id"]})
+    else
+      error ->
+        Logger.warning("[Housing] #{@residence_plugs_file} not loaded (#{inspect(error)}): houses get no remodel parts")
+        %{}
+    end
+  end
 
   @doc "HousingContributionInfo row."
   @spec contribution(non_neg_integer()) :: map() | nil

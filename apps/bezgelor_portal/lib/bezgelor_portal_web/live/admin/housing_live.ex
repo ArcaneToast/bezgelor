@@ -342,6 +342,13 @@ defmodule BezgelorPortalWeb.Admin.HousingLive do
           <p class="text-xs text-base-content/60">
             Remodel: {Enum.map_join(@residence.remodel, ", ", fn {k, v} -> "#{k} #{v}" end)}
           </p>
+          <p :if={@residence[:exterior]} id="residence-exterior" class="text-xs text-base-content/60">
+            Exterior sent: residence info {@residence.exterior.residence_info_id}, roof
+            {@residence.exterior.roof} {@residence.exterior.names.roof}, entryway
+            {@residence.exterior.entryway} {@residence.exterior.names.entryway}, door
+            {@residence.exterior.door} {@residence.exterior.names.door}, wallpaper
+            {@residence.exterior.wallpaper}
+          </p>
 
           <div :if={@manage} class="flex flex-wrap gap-3 items-end">
             <form id="residence-privacy-form" phx-submit="privacy" class="flex gap-2 items-end">

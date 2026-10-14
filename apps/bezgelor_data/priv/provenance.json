@@ -30,6 +30,12 @@
   "instances"
  ],
  "records": {
+  "housing_residence_plugs.json": {
+   "area": "Housing",
+   "sections": [
+    "plugs"
+   ]
+  },
   "designed_spawns.json": {
    "area": "Open world and spawns: Quest spawns",
    "sections": [
