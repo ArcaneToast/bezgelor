@@ -135,7 +135,10 @@ for label, rx in groups:
         timing = []
         if r['castTime']:
             timing.append(f"cast {r['castTime']/1000:g}s")
-        if r['channelMaxTime'] and r['channelMaxTime'] != 4294967295:
+        # channel columns count only for Channeled (1) and ChanneledField (3): the client builds no
+        # channel data for other cast methods (WildStar64.exe 0x14055eb0a, #293)
+        method = sb.get(r['spell4BaseIdBaseSpell'], {}).get('castMethod', 0)
+        if method in (1, 3) and r['channelMaxTime'] and r['channelMaxTime'] != 4294967295:
             timing.append(f"chan {r['channelMaxTime']/1000:g}s")
         if r['spellCoolDown']:
             timing.append(f"cd {r['spellCoolDown']/1000:g}s")

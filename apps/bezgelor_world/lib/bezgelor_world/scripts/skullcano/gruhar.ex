@@ -2,8 +2,12 @@ defmodule BezgelorWorld.Scripts.Skullcano.Gruhar do
   @moduledoc """
   Quartermaster Gruh'ar (objective 440, optional; Creature2 24490 / 24896): the
   encounter block in `skullcano.json` plus the veteran **Fatal Shot** (Spell4
-  63677: 3 s cast, 6 s channel): his target dies when the channel ends unless
-  the cast was interrupted (reference: wildstaronline-archive Skullcano). He
+  63677): his target dies when the cast completes unless it was interrupted
+  (reference: wildstaronline-archive Skullcano, which describes "a 3 s cast,
+  then a channel"). The spell is a Normal cast of 3 s; its channel columns
+  (1 / 6 / 1 s) are not read by the client, which builds channel data only for
+  Channeled spells (`BezgelorWorld.Spell.CastMethod`, #293), so the cast bar,
+  the interrupt window and the shot all end at 3 s (`on_cast_completed`). He
   has 3 interrupt armor (reference), so it takes three interrupts and then a
   fourth that gets through. Research: `docs/dungeons/skullcano.md`.
 
@@ -16,7 +20,9 @@ defmodule BezgelorWorld.Scripts.Skullcano.Gruhar do
   alias BezgelorWorld.Script.{Context, Encounter}
 
   @fatal_shot 63_677
-  @fatal_ms 9_300
+  # Safety net only: the cast completes (`on_cast_completed`) or is interrupted at 3 s at the latest;
+  # this forgets a Fatal Shot whose cast never started (he was busy or crowd controlled).
+  @fatal_forget_ms 5_000
 
   @impl true
   def on_load(ctx) do
@@ -40,7 +46,7 @@ defmodule BezgelorWorld.Scripts.Skullcano.Gruhar do
         case Enum.find(actions, &match?({:cast, :self, @fatal_shot, guid} when is_integer(guid), &1)) do
           {:cast, :self, _, guid} ->
             mechanic("fatal_shot", "started")
-            Encounter.chain(result, ctx, fn ctx -> {[{:timer, :fatal_end, @fatal_ms}], %{state(ctx) | fatal: guid}} end)
+            Encounter.chain(result, ctx, fn ctx -> {[{:timer, :fatal_forget, @fatal_forget_ms}], %{state(ctx) | fatal: guid}} end)
 
           _ ->
             result
@@ -51,34 +57,42 @@ defmodule BezgelorWorld.Scripts.Skullcano.Gruhar do
     end
   end
 
-  def on_timer(:fatal_end, _data, ctx) do
+  def on_timer(:fatal_forget, _data, ctx) do
+    if state(ctx).fatal, do: {[], %{state(ctx) | fatal: nil}}, else: :ok
+  end
+
+  def on_timer(name, data, ctx), do: super(name, data, ctx)
+
+  # The cast bar ran out and nothing interrupted it: the shot kills its target.
+  @impl true
+  def on_cast_completed(@fatal_shot, _hit, ctx) do
     s = state(ctx)
 
     case s.fatal && Context.player(ctx, s.fatal) do
       %{alive?: true, guid: guid} ->
         Logger.info("[Script] Gruh'ar's Fatal Shot kills player #{guid}", zone_id: ctx.world_id)
         mechanic("fatal_shot", "killed")
-        {[{:hurt, guid, 100_000_000, ctx.owner}], %{s | fatal: nil}}
+        {[{:cancel_timer, :fatal_forget}, {:hurt, guid, 100_000_000, ctx.owner}], %{s | fatal: nil}}
 
       _ ->
-        {[], %{s | fatal: nil}}
+        {[{:cancel_timer, :fatal_forget}], %{s | fatal: nil}}
     end
   end
 
-  def on_timer(name, data, ctx), do: super(name, data, ctx)
+  def on_cast_completed(_spell, _hit, _ctx), do: :ok
 
   @impl true
   def on_interrupted(spell4_ids, ctx) do
     if state(ctx).fatal && @fatal_shot in spell4_ids do
       mechanic("fatal_shot", "interrupted")
-      {[{:cancel_timer, :fatal_end}], %{state(ctx) | fatal: nil}}
+      {[{:cancel_timer, :fatal_forget}], %{state(ctx) | fatal: nil}}
     else
       :ok
     end
   end
 
   @impl true
-  def on_evade(ctx), do: Encounter.chain(super(ctx), ctx, fn ctx -> {[{:cancel_timer, :fatal_end}], %{state(ctx) | fatal: nil}} end)
+  def on_evade(ctx), do: Encounter.chain(super(ctx), ctx, fn ctx -> {[{:cancel_timer, :fatal_forget}], %{state(ctx) | fatal: nil}} end)
 
   @impl true
   def on_death(killer, ctx), do: Encounter.chain(super(killer, ctx), ctx, fn ctx -> {[], %{state(ctx) | fatal: nil}} end)

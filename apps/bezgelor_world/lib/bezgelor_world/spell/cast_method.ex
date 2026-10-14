@@ -28,6 +28,17 @@ defmodule BezgelorWorld.Spell.CastMethod do
 
   Channels and multiphase casts end with ServerSpellFinish (the client's
   0x14053e1b0 finishes the cast and shows a channel's cooldown).
+
+  Channel columns belong to channels only. When the client loads its spells
+  (WildStar64.exe 0x14055e1a4) it builds a spell's channel data (initial
+  delay, max time, pulse time, channel flags: 0x14055f661) only for a Spell4
+  whose Spell4Base castMethod is Channeled or ChanneledField (the test at
+  0x14055eb0a); a spell without channel data has a cast bar of its cast time
+  and expects one execution (0x14053d1f0). So the 3,562 Spell4 rows of other
+  methods that carry channel columns (2,276 Normal, 957 Multiphase, 295 Aura,
+  ...) never channel: Gruh'ar's Fatal Shot 63677 (Normal, 3 s, channel
+  1/6/1 s) is a 3 s cast, Octog's Shred 41850 (Multiphase, 2.5 s) its three
+  phases (#293). `duration/1` is that cast bar.
   """
 
   alias BezgelorData.Store
@@ -107,6 +118,29 @@ defmodule BezgelorWorld.Spell.CastMethod do
 
       true ->
         %{kind: :single, steps: [%{at: single_delay, phase: -1}]}
+    end
+  end
+
+  @doc """
+  How long the client's cast bar of `spell4` runs (0x14053d1f0): a channel's
+  channelMaxTime; a Multiphase spell without a cast time, the sum of its phase
+  delays; any other spell its cast time. The channel columns of a spell that
+  is not a channel are not read (see the moduledoc).
+  """
+  @spec duration(map()) :: non_neg_integer()
+  def duration(spell4) do
+    method = of(spell4)
+    cast_time = Map.get(spell4, :cast_time, 0) || 0
+
+    cond do
+      method in [@channeled, @channeled_field] and pulse_count(spell4) > 0 ->
+        Map.get(spell4, :channel_max_time, 0) || 0
+
+      method == @multiphase and cast_time == 0 ->
+        spell4 |> Map.get(:id) |> Store.get_spell_phases() |> Enum.map(&(Map.get(&1, :phaseDelay, 0) || 0)) |> Enum.sum()
+
+      true ->
+        cast_time
     end
   end
 
