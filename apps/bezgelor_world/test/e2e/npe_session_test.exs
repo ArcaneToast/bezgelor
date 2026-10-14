@@ -12,21 +12,28 @@ defmodule BezgelorWorld.E2E.NpeSessionTest do
   lands in Northern Wilds, where Scout Frostfield takes Bon Voyage and offers
   "Welcome to Northern Wilds".
 
-  Kills go through the zone (`Instance.damage_creature`): combat over the
-  wire is the combat tests' subject.
+  Every creature a quest objective needs dead is killed with the player's own
+  cast (ClientCastSpell, the Warrior's builder): the real damage path, with its
+  faction and target checks. Each target is first set in front of the player
+  with its health lowered, so a hit or two is enough. A Dominion Novice plays
+  the opening and The Face of the Enemy in the Dominion lane the same way.
   """
   use ExUnit.Case, async: false
 
   alias BezgelorDb.{Accounts, Characters, Realms, Repo}
-  alias BezgelorProtocol.{PacketReader, PacketWriter, TcpListener}
+  alias BezgelorProtocol.{AbilityPackets, PacketReader, PacketWriter, TcpListener}
   alias BezgelorWorld.TestClient
   alias BezgelorWorld.Zone.Instance
 
   @moduletag :database
-  @moduletag timeout: 600_000
+  @moduletag timeout: 900_000
 
-  # CharacterCreation 467: Exile Human Warrior, Novice (PreTutorial).
+  # CharacterCreation 467: Exile Human Warrior, Novice (PreTutorial); 487: Dominion
+  # Cassian (Human) Warrior, Novice.
   @novice_exile_warrior 467
+  @novice_dominion_warrior 487
+  # The Warrior's level 1 builder, Relentless Strikes (Spell4Base).
+  @warrior_builder 18_309
 
   setup_all do
     {:ok, _} =
@@ -60,10 +67,10 @@ defmodule BezgelorWorld.E2E.NpeSessionTest do
 
   # -- packets -------------------------------------------------------------------------
 
-  defp create_character(client, name) do
+  defp create_character(client, name, creation) do
     payload =
       PacketWriter.new()
-      |> PacketWriter.write_uint32_bits(@novice_exile_warrior)
+      |> PacketWriter.write_uint32_bits(creation)
       |> PacketWriter.write_wide_string(name)
       |> PacketWriter.write_bits(0, 3)
       |> PacketWriter.write_uint32_bits(0)
@@ -192,20 +199,83 @@ defmodule BezgelorWorld.E2E.NpeSessionTest do
     end
   end
 
+  # Kill `n` creatures `creature_id` near `near`, each with the player's casts.
   defp kill_near(client, zone, guid, creature_id, near, n) do
-    Instance.creatures_in_range(zone, near, 200.0, true)
-    |> Enum.filter(&(&1.entity.creature_id == creature_id))
-    |> Enum.take(n)
-    |> Enum.reduce(client, fn c, client ->
+    targets =
+      Instance.creatures_in_range(zone, near, 200.0, true)
+      |> Enum.filter(&(&1.entity.creature_id == creature_id and &1.entity.health > 0))
+      |> Enum.take(n)
+
+    assert length(targets) == n, "#{length(targets)} of #{n} creatures #{creature_id} near #{inspect(near)}"
+
+    Enum.reduce(targets, client, fn c, client ->
       client = move(client, c.entity.position)
-      Instance.damage_creature(zone, c.entity.guid, guid, 10_000_000)
-      client
+      strike_down(client, zone, guid, c.entity.guid)
     end)
   end
 
-  # -- the run -------------------------------------------------------------------------
+  # The target, 2 units in front of the player (Telegraph's facing), a fresh AI
+  # anchored there (no leash back to where it fought before), at most 1 health.
+  defp place(zone, guid, target) do
+    {:ok, me} = Instance.get_entity(zone, guid)
+    {yaw, _, _} = me.rotation
+    front = BezgelorCore.Telegraph.point_for_telegraph(me.position, yaw + :math.pi() / 2, 2.0)
 
-  test "Novice: created, the whole New Player Experience, landed in Northern Wilds", ctx do
+    Instance.update_creature(zone, target, fn c ->
+      %{c | entity: %{c.entity | position: front, health: min(c.entity.health, 1)}, ai: BezgelorCore.AI.new(front, wander_enabled: false)}
+      |> Map.put(:spawn_position, front)
+      |> Map.delete(:leash_position)
+    end)
+  end
+
+  # The player selects the target and casts the builder until it dies; the
+  # target is set in front of it before each cast (it moves while it fights).
+  # The lane's other sims join in, so the level 1 player is kept standing.
+  defp strike_down(client, zone, guid, target) do
+    client = TestClient.send_packet(client, :client_entity_select, <<target::little-32>>)
+    index = builder_index(guid)
+
+    dead? = fn ->
+      case Instance.get_creature(zone, target) do
+        %{entity: %{health: h}} -> h <= 0
+        _ -> true
+      end
+    end
+
+    {client, killed} =
+      Enum.reduce_while(1..10, {client, false}, fn _, {client, _} ->
+        :ok = Instance.update_entity(zone, guid, &%{&1 | health: 100_000, max_health: 100_000})
+        place(zone, guid, target)
+        client = TestClient.send_packet(client, :client_cast_spell, cast_packet(System.unique_integer([:positive]), index, target))
+        if eventually(dead?, 30), do: {:halt, {client, true}}, else: {:cont, {client, false}}
+      end)
+
+    c = Instance.get_creature(zone, target)
+    assert killed, "ten casts did not kill #{c.entity.creature_id} (health #{c.entity.health})"
+    client
+  end
+
+  defp builder_index(guid) do
+    ^guid = BezgelorCore.EntityId.player(Process.get(:npe_character_id))
+    character = Characters.get_character(Process.get(:npe_character_id))
+    index = Enum.find_index(AbilityPackets.abilities(character), &(&1 == @warrior_builder))
+    assert index, "the Warrior's builder is not in the ability list"
+    index
+  end
+
+  # ClientCastSpell: client cast id, bag index, target, button pressed.
+  defp cast_packet(n, bag_index, target) do
+    PacketWriter.new()
+    |> PacketWriter.write_uint32(n)
+    |> PacketWriter.write_uint16(bag_index)
+    |> PacketWriter.write_uint32(target)
+    |> PacketWriter.write_bits(1, 1)
+    |> PacketWriter.to_binary()
+  end
+
+  # Connect, create a Novice (`creation`) and wake in the tutorial instance; the
+  # first quest arrives from the server. `navigate` are the two Navigating Nexus quests.
+  defp wake(ctx, name, creation, {navigate_1, _} = navigate) do
     client =
       ctx.port
       |> TestClient.connect()
@@ -216,9 +286,11 @@ defmodule BezgelorWorld.E2E.NpeSessionTest do
       # Creature creates and their movement are other tests' subject (and many here).
       |> TestClient.skip_oracle([:server_entity_create, :server_entity_command])
 
-    {client, character_id, 3460} = create_character(client, "Novicea")
+    {client, character_id, 3460} = create_character(client, name, creation)
     character = Characters.get_character(ctx.account.id, character_id)
     assert character.level == 1
+    # (for builder_index/1)
+    Process.put(:npe_character_id, character_id)
 
     select = PacketWriter.new() |> PacketWriter.write_uint64(character_id) |> PacketWriter.to_binary()
     client = TestClient.send_packet(client, :client_character_select, select)
@@ -232,23 +304,60 @@ defmodule BezgelorWorld.E2E.NpeSessionTest do
     guid = BezgelorCore.EntityId.player(character_id)
     {client, notify} = TestClient.expect(client, :server_cinematic_notify, 30_000)
     assert <<_::16, _::16, 50_000::little-32, _::binary>> = notify
-    client = await_quest(client, 10_513, 1)
+    client = await_quest(client, navigate_1, 1)
     {client, _} = TestClient.expect(client, :server_tutorial)
     client = TestClient.send_packet(client, :client_cinematic_state, <<3, 0>>)
+    {navigate(client, zone, navigate), zone, guid}
+  end
 
-    # Navigating Nexus: the three circles; the server completes it and starts part two.
+  # Navigating Nexus: the three circles (the server completes it and starts part
+  # two), the jump, the Hoverboard and Combat Projectors, the teleport to the
+  # combat simulation.
+  defp navigate(client, zone, {navigate_1, navigate_2}) do
     client = Enum.reduce([{32.6, -854.6, -544.8}, {54.1, -854.6, -540.2}, {48.8, -851.7, -519.4}], client, &move(&2, &1))
-    client = await_quest(client, 10_513, 3)
-    client = await_quest(client, 10_527, 1)
+    client = await_quest(client, navigate_1, 3)
+    client = await_quest(client, navigate_2, 1)
 
     client = move(client, {57.4, -847.1, -504.7})
     client = activate(client, unit(zone, 73_419, {55.9, -848.9, -501.2}).entity.guid)
     client = move(client, {48.0, -830.3, 156.5})
     client = activate(client, unit(zone, 73_735, {48.0, -830.3, 156.5}).entity.guid)
-    client = await_quest(client, 10_527, 3)
+    client = await_quest(client, navigate_2, 3)
+    follow_teleport(client, 5967)
+  end
+
+  # -- the runs ------------------------------------------------------------------------
+
+  test "Dominion Novice: the opening and The Face of the Enemy, every kill by the player's casts", ctx do
+    {client, zone, guid} = wake(ctx, "Novicedom", @novice_dominion_warrior, {10_521, 10_532})
+
+    # Artemis Zin gives The Face of the Enemy (10524) in the Dominion lane.
+    client = await_quest(client, 10_533, 1)
+    artemis = {142.5, -849.5, 544.8}
+    client = move(client, artemis)
+    client = talk(client, unit(zone, 74_861, artemis).entity.guid)
+    client = await_quest(client, 10_524, 1)
+
+    # Virtual Defense Daguns (1442), the mines, the Sim-Turrets (219), the Elite Exiles (171).
+    client = kill_near(client, zone, guid, 73_465, {37.9, -875.5, 289.1}, 5)
+
+    client =
+      Enum.reduce([{73_463, {73.0, -872.1, 357.6}}, {73_667, {53.5, -872.1, 374.5}}, {73_668, {43.1, -872.1, 395.2}}], client, fn {id, at}, client ->
+        client = move(client, at)
+        activate(client, unit(zone, id, at, 10.0).entity.guid)
+      end)
+
+    client = kill_near(client, zone, guid, 74_862, {97.5, -864.2, 427.4}, 2)
+    assert eventually(fn -> Instance.creatures_in_range(zone, {147.0, -855.0, 500.0}, 80.0, true) |> Enum.any?(&(&1.entity.creature_id == 73_473)) end)
+    client = kill_near(client, zone, guid, 73_473, {147.0, -855.0, 500.0}, 3)
+    client = await_quest(client, 10_524, 3)
+    TestClient.close(client)
+  end
+
+  test "Novice: created, the whole New Player Experience, landed in Northern Wilds", ctx do
+    {client, zone, guid} = wake(ctx, "Novicea", @novice_exile_warrior, {10_513, 10_527})
 
     # The combat simulation.
-    client = follow_teleport(client, 5967)
     client = await_quest(client, 10_529, 1)
     dorian = {-167.5, -847.9, 625.6}
     client = move(client, dorian)

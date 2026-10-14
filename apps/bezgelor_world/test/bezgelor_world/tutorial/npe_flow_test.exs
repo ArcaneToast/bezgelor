@@ -49,16 +49,61 @@ defmodule BezgelorWorld.Tutorial.NpeFlowTest do
     end
   end
 
+  # Each is killed by the player's own cast (the Warrior's builder, the real
+  # damage path with its faction and target checks): it is set 2 units in front
+  # of the player, its health lowered so that a hit or two is enough.
   defp kill(zone, guid, creature_id, near, n) do
-    zone
-    |> creatures_of(creature_id, near, 200.0)
-    |> Enum.take(n)
-    |> Enum.each(fn c ->
+    targets = zone |> creatures_of(creature_id, near, 200.0) |> Enum.take(n)
+    assert length(targets) == n, "#{length(targets)} of #{n} creatures #{creature_id} near #{inspect(near)}"
+
+    Enum.each(targets, fn c ->
       move(zone, guid, c.entity.position)
-      damage(zone, c.entity.guid, guid, 10_000_000)
+      strike_down(zone, guid, c.entity.guid)
     end)
 
     _ = Instance.info(zone)
+  end
+
+  @warrior_builder 18_309
+
+  # The target, 2 units in front of the player (Telegraph's facing), a fresh AI
+  # anchored there (no leash back to where it fought before), at most 1 health.
+  defp place(zone, guid, target) do
+    {:ok, me} = Instance.get_entity(zone, guid)
+    {yaw, _, _} = me.rotation
+    front = BezgelorCore.Telegraph.point_for_telegraph(me.position, yaw + :math.pi() / 2, 2.0)
+
+    Instance.update_creature(zone, target, fn c ->
+      %{c | entity: %{c.entity | position: front, health: min(c.entity.health, 1)}, ai: BezgelorCore.AI.new(front, wander_enabled: false)}
+      |> Map.put(:spawn_position, front)
+      |> Map.delete(:leash_position)
+    end)
+  end
+
+  defp strike_down(zone, guid, target) do
+    dead? = fn ->
+      case Instance.get_creature(zone, target) do
+        %{entity: %{health: h}} -> h <= 0
+        _ -> true
+      end
+    end
+
+    killed =
+      Enum.reduce_while(1..10, false, fn n, _ ->
+        # The lane's other sims join in: the level 1 player is kept standing. The
+        # target is set in front again each time (it moves while it fights).
+        :ok = Instance.update_entity(zone, guid, &%{&1 | health: 100_000, max_health: 100_000})
+        place(zone, guid, target)
+        Instance.cast_spell(zone, guid, %{spell4_base_id: @warrior_builder, target_id: target, client_cast_id: n})
+        if eventually(dead?, 1_500), do: {:halt, true}, else: {:cont, false}
+      end)
+
+    c = Instance.get_creature(zone, target)
+    {:ok, me} = Instance.get_entity(zone, guid)
+
+    assert killed,
+           "ten casts did not kill #{c.entity.creature_id} (health #{c.entity.health}, at #{inspect(c.entity.position)}); " <>
+             "the player: health #{me.health} at #{inspect(me.position)}"
   end
 
   # A Departures Terminal's activate spell is a ClientSideInteraction (yes/no):
@@ -98,7 +143,7 @@ defmodule BezgelorWorld.Tutorial.NpeFlowTest do
   end
 
   test "Exile: cryo start to the Northern Wilds departure", %{id: id, zone: zone} do
-    guid = enter(zone, connection(), id: id, position: @start, character: [level: 1])
+    guid = enter(zone, connection(), id: id, position: @start, character: [level: 1], health: 100_000)
 
     # Arrival: the cryo cinematic and the first quest, pushed.
     assert_action(zone, {:cinematic, ^guid, BezgelorWorld.Cinematic.NoviceTutorialOnEnter})
@@ -240,6 +285,25 @@ defmodule BezgelorWorld.Tutorial.NpeFlowTest do
     assert eventually(fn -> creatures_of(zone, 73_465, {37.9, -875.5, 289.1}, 80.0) != [] end, 2_000)
     assert creatures_of(zone, 74_861, {611.1, -399.6, 283.2}, 5.0) != []
     assert creatures_of(zone, 73_491, {611.1, -399.6, 283.2}, 5.0) == []
+
+    # The Face of the Enemy in the Dominion lane, fought with the player's own casts:
+    # Daguns (1442), the mines, the Sim-Turrets (219), the Elite Exiles (171).
+    for q <- [10_521, 10_532, 10_533], do: MemoryStore.save_quest(id, %{id: q, state: 3, flags: 0, objectives: [], reset: nil})
+    artemis = {142.5, -849.5, 544.8}
+    ^guid = enter(zone, connection(), id: id, position: artemis, character: [faction_id: 166, race: 12, level: 1], health: 100_000)
+    Instance.quest_accept(zone, guid, 10_524)
+    await_state(id, 10_524, 1)
+    kill(zone, guid, 73_465, {37.9, -875.5, 289.1}, 5)
+
+    for {creature, at} <- [{73_463, {73.0, -872.1, 357.6}}, {73_667, {53.5, -872.1, 374.5}}, {73_668, {43.1, -872.1, 395.2}}] do
+      move(zone, guid, at)
+      Instance.activate_unit(zone, guid, unit(zone, creature, at, 10.0))
+    end
+
+    kill(zone, guid, 74_862, {97.5, -864.2, 427.4}, 2)
+    assert eventually(fn -> creatures_of(zone, 73_473, {147.0, -855.0, 500.0}, 80.0) != [] end, 2_000)
+    kill(zone, guid, 73_473, {147.0, -855.0, 500.0}, 3)
+    await_state(id, 10_524, 3)
 
     # Fast-forward to Bon Voyage (the chain itself is the Exile test's).
     for q <- [10_521, 10_532, 10_533, 10_524, 10_526, 10_541, 10_522, 10_523],

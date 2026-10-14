@@ -135,6 +135,26 @@ defmodule BezgelorWorld.Progress.TrackerTest do
     assert [%{title_id: 6, revoked: true}] = MemoryStore.load(@character_id).titles
   end
 
+  test "the reputation cache follows the tracker (the zones' faction checks read it)" do
+    alias BezgelorWorld.Progress.ReputationCache
+
+    {:ok, pid} = Progress.start_tracker(fake_connection(), character())
+    assert ReputationCache.get(@character_id) == %{}
+
+    Progress.publish(@character_id, {:reputation_gain, 260, 300.0, :quest})
+    assert {:ok, _} = Progress.state(@character_id)
+    assert %{260 => amount} = ReputationCache.get(@character_id)
+    assert amount > 0
+
+    unit = BezgelorWorld.Spell.Unit.from_player(%{guid: 1, position: {0.0, 0.0, 0.0}, rotation: {0.0, 0.0, 0.0}, level: 3, health: 100, max_health: 100}, character())
+    assert unit.reputation == ReputationCache.get(@character_id)
+
+    ref = Process.monitor(pid)
+    Progress.stop(@character_id)
+    assert_receive {:DOWN, ^ref, _, _, _}, 2_000
+    assert ReputationCache.get(@character_id) == %{}
+  end
+
   test "events for a character with no tracker are dropped" do
     assert :ok = Progress.publish(@character_id, {:quest_complete, 6167})
     assert MemoryStore.load(@character_id).achievements == []

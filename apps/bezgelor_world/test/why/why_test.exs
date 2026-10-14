@@ -280,10 +280,16 @@ defmodule BezgelorWorld.WhyTest do
     end
 
     test "a friendly creature cannot be attacked" do
-      friendly = BezgelorData.Store.list(:factions2) |> Enum.find(&(BezgelorWorld.Faction.disposition(167, &1.id) == :friendly))
+      friendly = BezgelorData.Store.list(:factions2) |> Enum.find(&(BezgelorWorld.Faction.client_disposition(167, &1.id) == :friendly))
       {lines, _, meta} = Why.run("", snap(%{target: creature(%{faction: friendly.id})}))
       assert Enum.join(lines, "\n") =~ "friendly to your faction"
       assert meta.answer == :blocked
+    end
+
+    test "a neutral quest giver cannot be attacked" do
+      # 13646 Senior Security Specialist, Protostar (255).
+      {lines, _, _} = Why.run("", snap(%{target: creature(%{creature_id: 13_646, faction: 255})}))
+      assert Enum.join(lines, "\n") =~ "neutral and offers quests or wares"
     end
 
     test "an evading creature cannot be hurt" do
@@ -301,7 +307,7 @@ defmodule BezgelorWorld.WhyTest do
     end
 
     test "a hostile creature with nothing wrong says so and suggests !bug" do
-      hostile = BezgelorData.Store.list(:factions2) |> Enum.find(&(BezgelorWorld.Faction.disposition(167, &1.id) == :hostile))
+      hostile = BezgelorData.Store.list(:factions2) |> Enum.find(&(BezgelorWorld.Faction.client_disposition(167, &1.id) == :hostile))
       {lines, [], meta} = Why.run("", snap(%{target: creature(%{faction: hostile.id})}))
       assert Enum.join(lines, " ") =~ "nothing is wrong that I can see"
       assert Enum.join(lines, " ") =~ "!bug"

@@ -30,6 +30,8 @@ defmodule BezgelorWorld.Application do
     # Register world handlers with packet registry before starting supervision tree
     # This breaks the compile-time dependency from protocol to world layer
     BezgelorWorld.HandlerRegistration.register_all()
+    # Online characters' reputation for the zones' faction checks (Progress.ReputationCache).
+    BezgelorWorld.Progress.ReputationCache.init()
 
     # Realm-wide processes; each zone instance owns its own players and creatures.
     base_children = [

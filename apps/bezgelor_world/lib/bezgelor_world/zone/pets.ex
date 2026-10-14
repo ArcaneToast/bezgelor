@@ -196,12 +196,23 @@ defmodule BezgelorWorld.Zone.Pets do
     end
   end
 
-  # The owner's target, when it is a living creature hostile to the owner.
+  # The owner as the faction rules see it (its faction and reputation).
+  defp owner_unit(info) do
+    character = Map.get(info, :character) || %{}
+
+    %{
+      type: :player,
+      faction: Map.get(character, :faction_id) || 166,
+      reputation: BezgelorWorld.Progress.ReputationCache.get(Map.get(character, :id))
+    }
+  end
+
+  # The owner's target, when it is a living creature the owner may fight.
   defp target(state, info, now) do
     with guid when is_integer(guid) <- Map.get(info, :target),
          %{entity: entity} = c <- Creatures.get(state.zone_creatures, guid, now),
          true <- (entity.health || 0) > 0,
-         true <- Faction.can_attack?(BezgelorWorld.Spell.Unit.from_creature(c).faction, Map.get(info.character, :faction_id) || 166) do
+         true <- Faction.units_hostile?(owner_unit(info), BezgelorWorld.Spell.Unit.from_creature(c)) do
       %{guid: guid, position: CreatureCombat.current_position(c, now), hit_radius: 1.0}
     else
       _ -> nil
