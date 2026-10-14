@@ -227,10 +227,17 @@ defmodule BezgelorWorld.Spell.Caster do
   @typedoc """
   A single cast whose last execution ran (or that opened a threshold window) and that
   hasn't had its ServerSpellFinish yet: `due` once its effects have run their course and
-  its auras are gone, `held` while a threshold window it opened is open, `aura_targets` the
-  units its execution put auras on.
+  its auras are gone, `held` while a threshold window it opened is open, `children` the
+  casts it proxied that haven't finished, `parent` the cast that proxied it, `aura_targets`
+  the units its execution put auras on.
   """
-  @type finishing :: %{due: boolean(), held: boolean(), aura_targets: [non_neg_integer()]}
+  @type finishing :: %{
+          required(:due) => boolean(),
+          required(:held) => boolean(),
+          required(:children) => non_neg_integer(),
+          required(:parent) => pos_integer() | nil,
+          optional(:aura_targets) => [non_neg_integer()]
+        }
 
   @typedoc "A global cooldown channel (GlobalCooldownEnum)."
   @type channel :: non_neg_integer()
@@ -910,8 +917,11 @@ defmodule BezgelorWorld.Spell.Caster do
   # ends its flagged telegraphs and drops every target entry, and with them the buffs its
   # ServerSpellGo listed (the same 0x1407177b0 that ServerSpellBuffRemove runs per unit).
   # So a single cast gets its Finish after its last execution once its effects have run their
-  # course (`finish_hold/1`), none of its auras is left on any unit and no threshold window it
-  # opened is still open. Channels and multiphase casts keep theirs at their last execution.
+  # course (`finish_hold/1`), none of its auras is left on any unit, no threshold window it
+  # opened is still open and the casts its Proxy effects started have finished (a precaution:
+  # Leap's press, 0x4000000, keeps the caster's movement-controller flag set while it lasts,
+  # 0x14053dd00 / 0x14053ff40, so the chain ends together after the landing). Channels and
+  # multiphase casts keep theirs at their last execution.
 
   # Effects longer than this (ForcedMove dataBits03 reaches 180,000,000 ms in the tables)
   # don't keep a cast open; an aura of the cast still does (`finish_due/4`).

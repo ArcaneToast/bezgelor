@@ -101,12 +101,18 @@ for itself), less the delay the execution already waited, at most 60 s. When the
 fires the zone (`Zone.SpellFinish`) checks the units the cast put auras on for an aura of that cast
 (`cast_key {caster, cast_id}`); with none left the caster sends ServerSpellFinish to everyone, else it
 waits for the latest expiry (+100 ms) or re-checks every 30 s for an aura that lasts until removed. A
-cast that opened a threshold window (ThresholdStart names its cast id) waits for the window to close.
-Channels and multiphase casts keep their Finish at the last pulse or phase.
+cast that opened a threshold window (ThresholdStart names its cast id) waits for the window to close,
+and a cast waits for the casts its Proxy effects started (at once or delayed) to finish: each child
+carries its parent's cast id, and a child's Finish (or its failure, cancellation or interruption)
+releases the parent. Channels and multiphase casts keep their Finish at the last pulse or phase.
 
-For Leap: 32128 (the press, a Proxy only) finishes right after its Go; 43051 (the jump: ForcedMove
-500 ms, the landing Proxy at 700 ms) 700 ms later, as the landing 43046 is cast; 43046 right after its
-Go. Each is its own object; the children don't refer to their parent's cast id.
+Waiting for the children is a precaution. The client keeps the objects apart (a child refers to its
+parent's Spell4 id, not its cast id), but a Leap press (32128, propertyFlags 0x4000000) sits in the
+caster's list at unit +0x15f8 that drives a movement-controller flag until it ends, and ending it
+during the jump could change how the client animates the jump. So the whole chain ends together, as
+the landing is done: 43046 right after its Go (and its Add Cell follow-up), then 43051 (its own hold:
+the jump's 500 ms and the landing Proxy's 700 ms), then 32128, about 730 ms after the press
+(`test/spell/leap_landing_test.exs`, `test/spell/spell_lifecycle_test.exs`).
 
 **Creatures** go through the same path (`{:creature_spell_finish, guid, cast_id}`). An interrupted
 creature cast still gets the Finish of `Zone.CombatHooks` (Moment of Opportunity) as before.
@@ -126,7 +132,7 @@ creature cast still gets the Finish of `Zone.CombatHooks` (Moment of Opportunity
 Three entries in `docs/design/designed-values.md` (Spells: auras and effects): the Finish timing (#392),
 ConfirmCast for the player's own presses (#393) and the TargetInfo flags and critical result (#394).
 
-## Client test checklist
+## Client test checklist (#396)
 
 As Exile Warrior "Tester", level 3, Northern Wilds:
 

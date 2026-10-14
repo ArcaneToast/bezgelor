@@ -221,17 +221,20 @@ Within each area the most gameplay-relevant entries come first.
   waited, capped at 60 s; then, if a unit still holds an aura of the cast,
   again 100 ms after the latest of them should expire, or every 30 s while one
   lasts until removed; a cast that opened a threshold window (Relentless Strikes,
-  Charged Shot) waits for the window's close. Instant hits finish at once. Basis:
+  Charged Shot) waits for the window's close, and a cast waits for the casts its
+  Proxy effects started (Leap's press, jump and landing end together after the
+  landing). Instant hits finish at once. Basis:
   the client drops a spell object only on Finish, Interrupted, the last target's
   BuffRemove, a failed CastResult or the caster's removal (no timeout); Finish
   (0x14053e1b0 reason 8) detaches the visuals without stopping them (0x14053ff40)
   but drops every target entry, the buffs the Go listed included, as BuffRemove does
   per unit (0x1407177b0). NexusForever leaves its Finish commented out with a TODO
-  to wait for the effects' durations. The cap, the 100 ms margin and the 30 s
-  re-check are ours. Channels and multiphase casts keep their Finish at the last
+  to wait for the effects' durations. The cap, the 100 ms margin, the 30 s
+  re-check and waiting for proxied casts (a precaution for the 0x4000000 list at
+  unit +0x15f8, 0x14053dd00 / 0x14053ff40) are ours. Channels and multiphase casts keep their Finish at the last
   execution, as before. Where: `spell/caster.ex` `finish_hold/1`,
   `finish_due/4`, `zone/spell_finish.ex`. Status: derived (when), guess (cap,
-  margin, re-check).
+  margin, re-check, waiting for proxied casts).
 - **A player's own ability press is answered with ServerSpellConfirmCast, not
   ServerSpellStart** (#393): a ClientCastSpell with a client cast id, cast as the
   very spell pressed, gets ServerSpellConfirmCast to the caster (client id, cast
@@ -248,7 +251,7 @@ Within each area the most gameplay-relevant entries come first.
   casts are left on Start (another spell than the one the client predicted) is
   ours. Where: `spell/caster.ex` `start_packets/5`, `confirm_cast?/3`,
   `handler/cast_spell_handler.ex` (`config :bezgelor_world, confirm_own_casts`).
-  Status: derived, to tune in the client (#client-test).
+  Status: derived, to tune in the client (#396).
 - **ServerSpellGo TargetInfo flags: 0x4 on every unit the spell targets; the
   caster's entry only when it is the target; CombatResult Critical (1) for a
   critical hit** (#394): the unit's selection flags (caster 0x1, primary 0x2,
