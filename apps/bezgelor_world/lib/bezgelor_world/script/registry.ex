@@ -209,6 +209,7 @@ defmodule BezgelorWorld.Script.Registry do
         end
       end)
 
+    BezgelorWorld.TalkingHeads.reset()
     index = rebuild()
 
     zones =
