@@ -1142,6 +1142,24 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   deliver a quest, on ClientZoneChange into the row's WorldZone; message-only
   calls are not sent (they would repeat at every zone entry). Where:
   `quest/communicator.ex`. Status: designed.
+- **Communicator: each server-started call rings once per stay in a zone
+  instance** (a login, a world change, a new instance), not at every
+  ClientZoneChange. The client answers a call it plays with
+  ClientCommunicatorAction, which makes the quest Mentioned (no longer
+  deliverable); one it does not engage on (2099 "Professor Earp", delivering
+  4985, rang five times in 45 minutes in the 2026-10-14 log) would ring again at
+  every sub-zone change. Basis: the dev log; retail's scripted trigger is not
+  known (guess for "once"). Where: `zone/player_quests.ex` (`zone_entered/4`,
+  `:rung_calls`). Status: guess; tune if retail rang calls again.
+- **Communicator: ClientCommunicatorAction packets that arrive before
+  ClientEnteredWorld are kept (at most 32 per entry, the last per quest wins)
+  and applied to the quest log at the world entry**, in arrival order, before
+  ServerQuestInit is built (login) or as ServerQuestStateChange (after a world
+  change, where no ServerQuestInit is sent). The client sends them while it
+  loads; they used to be dropped ("while not in the world"). Basis: the dev log
+  (two per login, 10 ms before ClientEnteredWorld); the cap is ours. Where:
+  `quest/early_calls.ex`, `handler/quest_handler.ex`, `zone/player_quests.ex`
+  (`load/2`). Status: designed.
 - **Quest writes go through immediately** (not on a timer). Status: NF
   deviation (see Experience).
 - **Quest sharing:** the offer goes to the sharer's group members in the same

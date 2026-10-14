@@ -211,6 +211,30 @@ defmodule BezgelorWorld.E2E.ClientSessionTest do
     TestClient.close(client)
   end
 
+  test "a world change: the communicator action sent while loading is applied and sent as a state change", ctx do
+    Application.put_env(:bezgelor_world, :gm_commands_for_all, true)
+    on_exit(fn -> Application.delete_env(:bezgelor_world, :gm_commands_for_all) end)
+
+    client = ctx |> log_in() |> enter_world(ctx.character)
+    {client, _} = TestClient.collect(client, 500)
+    client = TestClient.clear(client)
+
+    client = chat(client, "!tele coordinates 4260 -809 -2207 51")
+    {client, _} = TestClient.expect(client, :server_change_world)
+    {client, _} = TestClient.expect(client, :server_instance_settings)
+
+    # The client has no quest list to wait for (ServerQuestInit is login only): it
+    # reports the call it rang while loading, then enters.
+    action = PacketWriter.new() |> PacketWriter.write_bits(3480, 15) |> PacketWriter.write_bits(1, 1) |> PacketWriter.to_binary()
+    client = TestClient.send_packet(client, :client_communicator_action, action)
+    client = TestClient.send_packet(client, :client_entered_world, <<647::little-16>>)
+    {client, _} = TestClient.expect(client, :server_player_entered_world)
+    {client, mentioned} = TestClient.expect(client, :server_quest_state_change)
+    assert {3480, 5} = quest_state(mentioned)
+    refute Enum.any?(client.inbox, fn {op, _} -> op == :server_quest_init end)
+    TestClient.close(client)
+  end
+
   test "accept Reporting for Duty, kill a yeti for it (credit, experience, loot), over the wire", ctx do
     client = ctx |> log_in() |> enter_world(ctx.character)
     {client, _} = TestClient.collect(client, 500)

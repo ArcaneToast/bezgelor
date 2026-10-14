@@ -49,25 +49,28 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   The quest log for a character entering the world, with the communicator
   actions the client sent before it (`BezgelorWorld.Quest.EarlyCalls`) applied
   and stored: their Mentioned quests are in the ServerQuestInit the world entry
-  builds from this log, and in the one the zone loads from the store.
+  builds from this log, and in the one the zone loads from the store. Returns
+  the log and the ServerQuestStateChange packets (`{opcode, payload}`) for the
+  quests that changed: the entry sends them where it sends no ServerQuestInit
+  (after a world change).
   """
-  @spec load(map(), [{non_neg_integer(), boolean()}]) :: QuestLog.t()
-  def load(character, []), do: load(character)
+  @spec load(map(), [{non_neg_integer(), boolean()}]) :: {QuestLog.t(), [{atom(), binary()}]}
+  def load(character, []), do: {load(character), []}
 
   def load(character, pending) do
-    log = load(character)
-    {log, events} = EarlyCalls.apply_to(log, pending)
+    {log, events} = EarlyCalls.apply_to(load(character), pending)
 
     with id when is_integer(id) <- Map.get(character, :id) do
       for event <- events do
         case event do
           {:save, quest} -> Store.impl().save_quest(id, quest)
           {:delete, quest_id} -> Store.impl().delete_quest(id, quest_id)
+          _ -> :ok
         end
       end
     end
 
-    log
+    {log, for({:send, %ServerQuestStateChange{} = packet} <- events, do: {packet.__struct__.opcode(), encode(packet)})}
   end
 
   @doc """

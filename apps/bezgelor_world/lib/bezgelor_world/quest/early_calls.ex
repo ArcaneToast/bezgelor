@@ -16,7 +16,8 @@ defmodule BezgelorWorld.Quest.EarlyCalls do
   one per quest wins) and the world entry applies them to the quest log it
   loads (`apply_to/2`), before ServerQuestInit is built, so the client's quest
   list already shows the Mentioned quests (its missed calls) and the zone loads
-  the same log from the store.
+  the same log from the store. After a world change ServerQuestInit is not sent
+  again (login only), so the entry sends the state changes instead.
 
   Designed (docs/design/designed-values.md): the early packets are applied at
   world entry, in arrival order, to the log as loaded from the store; at most
@@ -40,8 +41,9 @@ defmodule BezgelorWorld.Quest.EarlyCalls do
 
   @doc """
   Apply the pending actions to `log`. Returns the new log and the events of
-  the changes (`{:save, quest}`, `{:delete, quest_id}`) to persist; refused
-  ones (an unknown quest id) are logged and skipped.
+  the changes (`QuestLog.mention/2`: `{:send, ServerQuestStateChange}`,
+  `{:save, quest}`, `{:delete, quest_id}`); refused ones (an unknown quest id)
+  are logged and skipped.
   """
   @spec apply_to(QuestLog.t(), [action()]) :: {QuestLog.t(), [tuple()]}
   def apply_to(log, pending) do
@@ -50,7 +52,7 @@ defmodule BezgelorWorld.Quest.EarlyCalls do
 
       case result do
         {:ok, log, more} ->
-          {log, events ++ Enum.filter(more, &match?({tag, _} when tag in [:save, :delete], &1))}
+          {log, events ++ more}
 
         {:error, reason} ->
           Logger.warning(

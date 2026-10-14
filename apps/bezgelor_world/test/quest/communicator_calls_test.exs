@@ -54,7 +54,7 @@ defmodule BezgelorWorld.Quest.CommunicatorCallsTest do
 
       assert QuestLog.quest_state(log, 3667) == 5
       assert QuestLog.quest_state(log, 3480) == nil
-      assert [{:save, %{id: 3667, state: 5}}, {:delete, 3480}] = events
+      assert [{:send, %{quest_id: 3667, state: 5}}, {:save, %{id: 3667, state: 5}}, {:delete, 3480}] = events
     end
 
     test "leaves a quest the player already has alone, and skips an unknown quest" do
