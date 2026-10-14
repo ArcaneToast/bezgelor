@@ -64,9 +64,29 @@ defmodule BezgelorWorld.Housing.PlugsTest do
       assert length(Enum.uniq_by(spawns, & &1.position)) == length(spawns)
     end
 
+    test "anchors of the sky plot are the centres of the plots' sockets, around the house" do
+      assert {1472.0, y0, 1440.0} = Plugs.anchor(35, 0)
+      assert {1456.0, y4, 1488.0} = Plugs.anchor(35, 4)
+      assert {1488.0, y5, 1488.0} = Plugs.anchor(35, 5)
+      assert_in_delta y0, -715.1, 0.1
+      assert y4 == y5
+      assert_in_delta y4, -714.75, 0.01
+      assert length(Enum.uniq(for i <- 0..6, do: Plugs.anchor(35, i))) == 7
+
+      # The nodes of plots 4 and 5 stay inside their plot (32 m square).
+      for {index, plug} <- [{4, 8}, {5, 25}] do
+        {ax, ay, az} = Plugs.anchor(35, index)
+
+        for %{position: [x, _, z]} <- Plugs.node_spawns(1, index, plug, {ax, ay, az}) do
+          assert abs(x - ax) <= 16 and abs(z - az) <= 16
+        end
+      end
+    end
+
     test "anchors sit on an arc in front of the entrance, one per plot, and can be overridden" do
       entrance = %{position: {100.0, -50.0, 200.0}, rotation: {0.0, 0.0, 0.0}}
-      anchors = for i <- 0..6, do: Plugs.anchor(35, i, entrance)
+      # (A property without sockets in the tables.)
+      anchors = for i <- 0..6, do: Plugs.anchor(9999, i, entrance)
       assert length(Enum.uniq(anchors)) == 7
 
       for {x, y, z} <- anchors do
@@ -74,10 +94,11 @@ defmodule BezgelorWorld.Housing.PlugsTest do
         assert_in_delta :math.sqrt((x - 100) * (x - 100) + (z - 200) * (z - 200)), 14.0, 0.001
       end
 
-      Application.put_env(:bezgelor_world, :housing_plot_anchors, %{{35, 2} => {1.0, 2.0, 3.0}})
+      Application.put_env(:bezgelor_world, :housing_plot_anchors, %{{9999, 2} => {1.0, 2.0, 3.0}})
       on_exit(fn -> Application.delete_env(:bezgelor_world, :housing_plot_anchors) end)
-      assert Plugs.anchor(35, 2, entrance) == {1.0, 2.0, 3.0}
-      assert Plugs.anchor(35, 3, entrance) != {1.0, 2.0, 3.0}
+      assert Plugs.anchor(9999, 2, entrance) == {1.0, 2.0, 3.0}
+      assert Plugs.anchor(9999, 3, entrance) != {1.0, 2.0, 3.0}
+      assert Plugs.anchor(35, 2, entrance) != {1.0, 2.0, 3.0}
     end
 
     test "the interior is far from the plots" do

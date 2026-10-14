@@ -149,10 +149,36 @@ defmodule BezgelorWorld.Housing.DoorTest do
         assert unit.entity.position == position
       end
 
+      # Not attached to the decor: an attached unit loses its activations on the client.
+      opcode = P.ServerHousingAttachUnitToDecorItem.opcode()
+      refute_receive {:"$gen_cast", {:send_packet, ^opcode, _}}, 200
+    end
+
+    test "with :housing_door_attach the units are attached to the reported decor", %{character: character, state: state} do
+      Application.put_env(:bezgelor_world, :housing_door_attach, true)
+      on_exit(fn -> Application.delete_env(:bezgelor_world, :housing_door_attach) end)
+      {rid, state} = home(state, character)
+      flush()
+
+      report(state, request(rid, @outside))
+      report(state, request(rid, @inside, decor_id: 9_223_372_036_854_775_809))
+
       opcode = P.ServerHousingAttachUnitToDecorItem.opcode()
       assert_receive {:"$gen_cast", {:send_packet, ^opcode, _}}, 2_000
       assert_receive {:"$gen_cast", {:send_packet, ^opcode, _}}, 2_000
-      refute_receive {:"$gen_cast", {:send_packet, ^opcode, _}}, 200
+    end
+
+    test "activating the door's unit (ClientActivateUnit) goes through the door too", %{character: character, state: state} do
+      {rid, state} = home(state, character)
+      key = state.session_data.zone_key
+      report(state, request(rid, @outside))
+      report(state, request(rid, @inside))
+      flush()
+
+      [%{guid: door} | _] = zone_state(key).housing.doors
+      :ok = Instance.activate_unit(key, state.session_data.entity_guid, door, :plain)
+      assert_receive {:teleport_to, %{position: inside, world_id: @house}}, 2_000
+      assert inside == @inside
     end
 
     test "using the door moves the player to the other side, and back", %{character: character, state: state} do

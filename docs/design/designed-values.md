@@ -2643,12 +2643,24 @@ are not listed.
 - **The pad refuses a player in combat** with text 61374 ("You cannot use this
   teleporter while you are in combat."), the client's own text for teleporters;
   the housing bar's Escape does not check. Status: designed.
+- **The harvest plugs' nodes ring the centre of their plot's WorldSocket rectangle.**
+  WorldSocket.tbl read as bounds on a grid of 32 m cells from -32768 puts the
+  sky plot's plot 0 at x 1440..1504, z 1408..1472 (centre 1472, 1440, the
+  decor placement origin) and the other plots around it (plot 4: x 1440..1472,
+  z 1472..1504; plot 5: x 1472..1504, z 1472..1504); the height is the average
+  height in eighths of a metre above -2048 (-714.75, the ground). Before, the
+  nodes stood on an arc 14 m from the arrival ramp (designed, wrong). A plot
+  without a socket row still gets that arc. Where: `Housing.Plugs.anchor/3`,
+  `housing_plot_sockets.json` (`tools/housing/generate_plot_sockets.py`).
+  Status: derived; client check.
 - **The house door is a unit the zone spawns from the client's report.** The
   client sends ClientHousingPlaceDecor for the door decor it attached (outside
   and inside); the zone spawns the decor's active prop (Creature2 72338, an
   invisible character) at the reported place, passive, sends
-  ServerHousingAttachUnitToDecorItem with the decor id the client gave, and
-  ClientHousingDoorInteraction moves the player to the other door (same
+  (no ServerHousingAttachUnitToDecorItem by default: the client flags an attached unit
+  as a decor's prop and drops its activations, `0x1405aea60` / `0x140479560`;
+  `config :bezgelor_world, :housing_door_attach, true` sends it with the decor id the
+  client gave), and ClientHousingDoorInteraction (or a plain activation of the unit) moves the player to the other door (same
   instance, the map entry repeats). Only the residence's current door decor
   within 250 m of the plot origin counts; at most two places. The lower door is
   the inside (the table's Inside and Outside columns are swapped in some

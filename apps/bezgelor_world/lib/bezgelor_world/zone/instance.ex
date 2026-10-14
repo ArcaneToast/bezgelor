@@ -1353,6 +1353,7 @@ defmodule BezgelorWorld.Zone.Instance do
        state
        |> LoreHooks.activated(guid, unit_id, :plain)
        |> plain_activation_credit(guid, unit_id)
+       |> BezgelorWorld.Zone.HousingDoors.used(guid, unit_id)
        # Path missions started by using a unit (a Soldier holdout's beacon: "Press F
        # to activate") arrive as ClientActivateUnit too; the client sends one or the
        # other for a unit, never both, so this can't start a mission twice.
@@ -3455,6 +3456,7 @@ defmodule BezgelorWorld.Zone.Instance do
     |> ActivityHooks.used(guid, :activate, unit_id, &script_effect/2)
     |> ScriptHooks.unit_used(guid, :activate, unit_id, &script_effect/2)
     |> BezgelorWorld.Zone.HousingExit.used(guid, unit_id)
+    |> BezgelorWorld.Zone.HousingDoors.used(guid, unit_id)
     |> path_unit(guid, unit_id)
   end
 

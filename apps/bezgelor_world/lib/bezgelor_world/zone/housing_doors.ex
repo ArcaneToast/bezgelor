@@ -112,8 +112,10 @@ defmodule BezgelorWorld.Zone.HousingDoors do
 
         :telemetry.execute([:bezgelor, :housing, :door], %{count: 1}, %{action: :spawn})
 
-        for {_g, %{connection: pid}} <- state.player_info,
-            do: HousingProps.send_attach(pid, r.id, door.decor_id, guid)
+        if attach?() do
+          for {_g, %{connection: pid}} <- state.player_info,
+              do: HousingProps.send_attach(pid, r.id, door.decor_id, guid)
+        end
 
         door = %{door | guid: guid}
         %{state | zone_creatures: cs, housing: Map.put(state.housing, :doors, doors(state) ++ [door])}
@@ -132,13 +134,36 @@ defmodule BezgelorWorld.Zone.HousingDoors do
   @doc "Tell a player entering the residence which units are the doors."
   @spec introduce(map(), pid()) :: :ok
   def introduce(%{housing: %{residence: r}} = state, connection) do
-    for %{decor_id: decor_id, guid: guid} <- doors(state),
-        do: HousingProps.send_attach(connection, r.id, decor_id, guid)
+    if attach?() do
+      for %{decor_id: decor_id, guid: guid} <- doors(state),
+          do: HousingProps.send_attach(connection, r.id, decor_id, guid)
+    end
 
     :ok
   end
 
   def introduce(_state, _connection), do: :ok
+
+  # An attached unit is a decor's prop to the client: its flags become 0x40A3 and its
+  # activations (the door marker among them) are recomputed to none (`0x1405aea60` sets them,
+  # `0x140479560` returns early on 0x4000). So the door units are not attached
+  # unless `config :bezgelor_world, :housing_door_attach, true`.
+  defp attach?, do: Application.get_env(:bezgelor_world, :housing_door_attach, false)
+
+  @doc """
+  Player `guid` activated unit `unit_id` (ClientActivateUnit / ClientActivateUnitCast): if it is
+  a door's unit, the player goes through, as with ClientHousingDoorInteraction (the client
+  sends that for the door marker; this is the same when it uses the plain activation).
+  """
+  @spec used(map(), non_neg_integer(), non_neg_integer()) :: map()
+  def used(state, guid, unit_id) do
+    with true <- Enum.any?(doors(state), &(&1.guid == unit_id)),
+         %{character: _, connection: _} = ctx <- get_in(state, [:player_info, guid]) do
+      interact(state, ctx, guid)
+    else
+      _ -> state
+    end
+  end
 
   @doc "The player used the door (ClientHousingDoorInteraction): move it to the other side."
   @spec interact(map(), map(), non_neg_integer()) :: map()
