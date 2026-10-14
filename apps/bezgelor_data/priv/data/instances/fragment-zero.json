@@ -3562,7 +3562,10 @@
    }
   ],
   "escort": {
-   "creature": 68860,
+   "creature": {
+    "normal": 68860,
+    "veteran": 69695
+   },
    "faction": 466,
    "path": [
     49299,
