@@ -112,7 +112,9 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
 
     # The quest log (NexusForever QuestManager.SendInitialPackets). The zone
     # instance loads the same log from the quest store when the player enters.
-    quest_log = PlayerQuests.load(character)
+    # The communicator actions the client sent while loading (before this packet)
+    # are applied to it: BezgelorWorld.Quest.EarlyCalls.
+    quest_log = PlayerQuests.load(character, session[:pending_communicator] || [])
     quest_packet_data = encode(QuestLog.init_packet(quest_log))
     # The Accepted quests' SpellSuccess objectives put their spells on the tracker.
     quest_ability_packets = BezgelorWorld.Quest.Abilities.entry_packets(quest_log)
@@ -205,7 +207,7 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
 
     # NexusForever Player.OnEnteredWorld: the teleport (if any) is complete.
     state =
-      update_in(state.session_data, &Map.drop(&1, [:pending_teleport, :carried_cooldowns]))
+      update_in(state.session_data, &Map.drop(&1, [:pending_teleport, :carried_cooldowns, :pending_communicator]))
 
     # 5. Creatures near the player; registers this connection's visible set so
     # later movement updates and creature movement stay in sync (CreatureView).
