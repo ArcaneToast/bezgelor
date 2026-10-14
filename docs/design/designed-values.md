@@ -5578,6 +5578,56 @@ in order, every mechanic), [JH] Jabbithole. **Where each pack stands, how big a 
 - **Health: Calidor 1,175,000, the acolytes with a page their page's figure, the stage creatures their page's (veteran, Drop 5); the rest is the creature table's formula.** Basis: reference (Jabbithole,
   Drop 5, 2016-2021), derived. Status: reference.
 
+## Shiphands (Fragment Zero, Infestation, Rage Logic, Space Madness, Deep Space Exploration, The Gauntlet: Level 1; Fragment Zero and Infestation: Level 2)
+
+Data and scripts: `fragment-zero.json`, `infestation.json`, `rage-logic.json`, `space-madness.json`, `deep-space-exploration.json`, `the-gauntlet.json` (written by `tools/research/shiphand_*.py`
+from `shiphand_common.py`, `shiphand_kits.py` and `shiphand_jh.py`; `spawns`, `encounters`, `trash`, `shiphand`), `public_event_expeditions.json` (events 95, 213, 214, 390, 446, 447, 680),
+`Scripts.Shiphand` (the shared map and event scripts), one two-line module per mission. Research: `docs/research/2026-10-13-shiphands.md`. The client tables give each event's objectives with
+their texts, flags, counts, target groups and anchors, every creature (the descriptions name the world and the event) and every spell; archived Jabbithole pages (event pages and 516 NPC pages) give
+who is involved, levels, health and the bosses' and many trash creatures' ability lists. **No retail spawn list survives (NexusForever has only the map entrance): where each pack stands,
+how the steps are ordered where the tables do not say, every wave size and cadence and every medal rule are ours.**
+
+- **Creatures stand on the client's anchors: an objective's WorldLocation2, or the unreferenced rows near it, in rings of 3 to 12 m; the packs, their sizes and the assignment of an anchor to a pack
+  are guesses.** Basis: derived (the anchors), guess (what stands where). Where: `tools/research/shiphand_<mission>.py`, the `spawns` of each document (every spawn has a basis). Status: guess.
+- **A shiphand has one public event, run as a sequence: each step's objectives activate when the step before has succeeded; creatures arrive in the phase of the step that needs them
+  (`phase_on`).** Basis: the retail events are driven by the server; NF drives them by script. Where: `public_event_expeditions.json`. Status: guess (the order is read from the objective texts, the
+  QuestDirection rows, the zone ids and the geography; each definition's basis says how).
+- **Fragment Zero's wings in order: the Incubation Complex (Xenobyte: three prototypes, Crewmate Jo), the Biomatics Chamber (Gronyx: Project "Matron", Crewmate Syrus, three panels), the
+  Life-Overseer's Creche (Pell: the Life-Overseer, Captain Hugo), then the way back.** Basis: derived (the zone ids 4625, 4627-4631, 4633-4635 in order; objective 4430 names Hugo, the last search), guess
+  (that the retail order was fixed). Where: `shiphand_fragment_zero.py`. Status: guess.
+- **Infestation: vents and boarding together, the six hull breaches (with the optional rescue), the Lumbering Parasites, the medical supplies, the medical bay, the attack on it, the Cyclopean Parasite.**
+  Basis: derived (the anchors run from the Blue Sparrow through the Cargo Dock, Cargo Bay, Medical Hallway to the Medical Bay), guess (the order of the first steps). Status: guess.
+- **Infestation's "Defeat the attack on medbay" (4698) is a veteran objective (its target group holds only the veteran Lashing Fiend, Creature2 69871): the normal mission uses a Lashing Terror
+  (53820) as the fiend, with the Terror's abilities and low-end health.** Basis: derived (the rows), reference (the Reloaded notes say the veteran holdout boss always spawns). Status: guess.
+- **Rage Logic's two events: the map script starts 213 (choose a vehicle) on load; its success starts 214 and takes the group to WorldLocation2 24756; the teleporter takes it to 49650 when 790 succeeds.**
+  Basis: derived (the two events, their areas and anchors). Where: `rage-logic.json` `shiphand`. Status: guess. The speeders are not vehicles with weapons (choosing one is activating its unit).
+- **Space Madness: four stages in the lab (fire, electric, shadow, the lab event boss Exact Change 3.0), each beginning when the boss of the one before dies; a stage's waves come in as one pack.**
+  Basis: derived (the creature rows "Fire / Electric / Shadow Wave 2 to 6 BOSS", "Lab Event Boss"; objective 1662 counts 4). Where: `space-madness.json` `shiphand.chain`. Status: guess.
+- **Deep Space Exploration: the ship is shown in three positions (right side up, on end, upside down) and the Steel Serpent; the group is teleported between the four places as the steps begin
+  (39183, 39172, 39178, 39512).** Basis: derived (the anchors and the creature descriptions "Vertical Ship", "Upsidedown Ship", the transition spells), guess (the order and the teleports). Status: guess.
+- **The Gauntlet: a run is the Proving Ground, the Swarm Pit, the Chamber of Choices, Faction Friction and the Main Event's three rounds (the Goon Squad, Slice and Dice, the Shock King), then the
+  Safe Zone; both factions' trios stand in Faction Friction; "Brick" Braggor is an announcer on normal and not built as the veteran final boss.** Basis: derived (the objectives and creatures; the
+  retail run chose among more arenas and fights), reference (the 2014-07-31 notes: players are teleported to the start of the gauntlet). Status: guess.
+- **Bosses and trash use the ability lists of their archived Jabbithole pages; the casts are ours: in the order the page lists them, the first at 5 s and the next 4.5 s later (trash: 3 s and 3.5 s), each
+  repeating every max(cooldown, 4.5 s x count + 6 s) (trash: 3.5 s x count + 4 s), at most 40 s; auto-attacks and proxies are not rotation spells; a ground-targeted spell ("GTAE", a positional AoE) is cast by an
+  invisible unit placed on a random player, a circle on the caster ("PBAE") on the boss, the rest at its target.** Basis: reference (the lists), derived (the spells), guess (the cadence). Where:
+  `shiphand_kits.py`. Status: guess.
+- **Boss health is the archived page's (the high end of its range; the low end when the page pools the veteran row, which the veteran page's value shows); the damage scale of a normal boss is the dungeons'
+  0.08; veteran is untuned.** Basis: reference (health), the dungeons' rule (damage; #169, #230). Where: each encounter's `tuning`. Status: reference (health) / guess (scale).
+- **The gold medal needs every optional objective the mission builds and its timer (18 to 50 minutes: the retail "within the time remaining for a chance to receive a Gold medal"); the veteran-only
+  objectives and those that need vehicles, minigames or hazards the server does not run are not built, so not asked.** Basis: derived (the objectives and their timers), guess (which are built; the
+  medal tiers are the expeditions' rule). Where: each definition's `bonus`. Status: guess.
+- **A script, talk or activation objective whose table count is 0 completes with one credit (`counts`).** Basis: the client reads a count of 0 as "no count". Where: each definition. Status: designed.
+- **Fragment Zero (Level 2): every player who joins gets Fragment Zero Low Gravity (Spell4 77905) and Fragment Zero Space Helmet (78215); the Skeech ambush roots the group for 6 s (76786)
+  when the ambush phase begins; a smashed Xenobite egg lets a Hatchling (69134) out which attacks; the surface refills with a pack of three Skeech every 25 s while fewer than twelve of the refill stand,
+  until the hordes objective (4416) is done; Captain Hugo runs from the Creche's door over the surface to the ship at 7 m/s, waits when no player is within 45 m, and Escape Skeech meet him at the
+  four anchors on the way.** Basis: derived (the spells, their tooltips, the creature rows and descriptions), guess (the numbers and the path). Where: `fragment-zero.json` `shiphand`. Status: guess.
+- **Infestation (Level 2): open vents contaminate (Bio Contamination, Spell4 42376) whoever stands within 12 m of one, every 3 s, until all three are closed; the medical bay is attacked by Lashing Horrors and
+  Shredders in packs of three every 14 s while fewer than nine of the attackers stand, until the fiend is dead.** Basis: derived (the spells), guess (range, interval, cap, pack). Where: `infestation.json`
+  `shiphand`. Status: guess.
+- **Shiphands have no lockout and scale with the group by the engine's existing rules.** Basis: reference (the Shiphand Missions wiki page: "repeatable", "scale depending on how many players"). Status: reference.
+- **Rewards are the public events' (XP, credits and a gear item by medal tier, `PublicEvent.Rewards`); no shiphand reward table is known.** Basis: none survives. Status: guess (inherited).
+
 ## Battlegrounds (Walatiki Temple, Halls of the Bloodsworn)
 
 Rated and unrated battlegrounds in the group finder (`Matching.Pvp`,
