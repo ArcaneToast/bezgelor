@@ -146,7 +146,7 @@ def main():
         if t in ACTIVATE_GROUP:
             return 'activate', members(data)
         if t == 10:
-            return 'activate', [data] if data in creatures else members(data)
+            return 'activate', [data] if data in creatures else members(data if data else tg)
         if t == 21:
             return 'activate', [data]
         if t == 28 and tg != 0:

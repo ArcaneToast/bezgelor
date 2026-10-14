@@ -1188,6 +1188,12 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   this type was not read, so this is the designed reading. Where:
   `quest/objective_rules.ex` (the designed-spawn tool and the day-one bot read
   it the same way). Status: designed (found by the Dominion day-one run, #308).
+- **Unknown10 with `data` 0 reads its own TargetGroup, and a kill counts as
+  well as an activation.** Basis: "Caretaker Showdown" (6972) "Destroy the
+  Power Core" is type 10 with data 0 and TargetGroup 4021 = Power Core 33721,
+  a creature the player destroys, with no activate spell; the client's code for
+  type 10 was not read. Where: `quest/objective_rules.ex`. Status: designed
+  (found by the Aurin day-one run, #308).
 - **Quest abilities (#92): every unfinished SpellSuccess objective of an
   Accepted quest puts its spell on the quest tracker** with
   ServerQuestSpellShortcut (reason 2, source = the QuestObjective id), and

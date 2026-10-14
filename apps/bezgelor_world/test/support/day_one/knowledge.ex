@@ -291,7 +291,7 @@ defmodule BezgelorWorld.DayOne.Knowledge do
       type == 5 and tg != 0 -> {:activate, Enum.uniq(named ++ group_members(tg))}
       type in @activate_types and named != [] -> {:activate, named}
       type in @activate_group_types -> {:activate, group_members(data)}
-      type == 10 -> {:activate, if(creature(data), do: [data], else: group_members(data))}
+      type == 10 -> {:activate, if(creature(data), do: [data], else: group_members(if(data == 0, do: tg, else: data)))}
       type == 21 -> {:activate, [data]}
       type == 28 and tg != 0 -> {:activate, group_members(tg)}
       type == 32 and tg != 0 -> virtual_collect(o, tg)

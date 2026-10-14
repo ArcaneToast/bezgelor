@@ -26,7 +26,10 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
       name and an icon (VirtualItem.tbl); nothing is put in the inventory.
     * **Unknown10 (10)**, data a TargetGroup of activatable objects ("Overload
       the Dominion Cannons", TargetGroup 1322 = Dominion Cannon 11251, which
-      has an activate spell): progresses on activation.
+      has an activate spell): progresses on activation. With `data` 0 the
+      objective's own TargetGroup names the units, which may be killed rather
+      than used ("Caretaker Showdown" 6972: "Destroy the Power Core", data 0,
+      TargetGroup 4021 = Power Core 33721): a kill or an activation counts.
     * **GatheResource (21)**, data a creature to harvest or destroy: on
       activation or kill.
     * **ClientSideInteraction (28)**, `data` a ClientSideInteraction id (217:
@@ -135,7 +138,8 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
       {:activate, @activate_entity} -> activate_names?
       {:activate, t} when t in [@activate_entity2, @succeed_csi] -> names_creature?
       {:activate, t} when t in [@activate_target_group, @activate_target_group_checklist] -> in_group?.(data)
-      {:activate, @unknown10} -> data == creature_id or in_group?.(data)
+      {:activate, @unknown10} -> data == creature_id or in_group?.(data) or (data == 0 and in_group?.(tg))
+      {:kill, @unknown10} -> data == 0 and in_group?.(tg)
       {:activate, @virtual_collect} -> in_group?.(tg)
       {:activate, @gather_resource} -> data == creature_id
       # SucceedCSI by group (28): see the moduledoc.
