@@ -102,23 +102,10 @@ defmodule BezgelorWorld.Script.GargantuaTest do
   defp fire(zone, guid, name, data \\ nil),
     do: Instance.scripts(zone, {:trigger, encounter_id(zone, guid), :on_timer, [name, data]})
 
-  # Lethargic as the bubble's tick casts it, but without its persistence prerequisite. The table's prerequisite (38825: public
-  # event 852 and "in combat") has a type the server cannot evaluate, so the real aura is removed again about a second after it
-  # is applied: a test that looks at it, or at it wearing off, races that removal.
-  defp give_lethargic(zone, player) do
-    {zone_id, instance_id} = zone
-
-    aura = %{
-      type: 4, expires_at: nil, duration: 0, spell4_id: @lethargic, cast_key: {0, 0}, stacks: 1, cc_state: nil, caster_guid: 0, cast_id: 0,
-      persistence: [], effect_unique_id: 9_001, effect_id: 218_324, applied_at: System.monotonic_time(:millisecond)
-    }
-
-    :sys.replace_state(Instance.via_tuple(zone_id, instance_id), fn state ->
-      update_in(state.player_info[player], fn info -> Map.update(info, :auras, %{9_001 => aura}, &Map.put(&1 || %{}, 9_001, aura)) end)
-    end)
-  end
-
   defp index_of(boss, spell), do: Enum.find_index(boss.encounter.abilities, &(&1.spell4_id == spell))
+
+  # What prerequisite type 120 reads about the player (the zone's own view, Zone.PublicEvents.unit_view/2).
+  defp public_event_teams(zone, player), do: BezgelorWorld.Zone.PublicEvents.unit_view(zone_state(zone), player).public_event_teams
   defp zone_state({zone_id, instance_id}), do: :sys.get_state(Instance.via_tuple(zone_id, instance_id))
   defp aura?(zone, player, spell), do: Enum.any?(Map.get(zone_state(zone).player_info[player], :auras, %{}), fn {_, a} -> a.spell4_id == spell end)
 
@@ -157,8 +144,8 @@ defmodule BezgelorWorld.Script.GargantuaTest do
 
     # The first tick (2 s): magic damage and Lethargic on the one inside, nothing for the one outside.
     assert eventually(fn -> health(zone, inside) < elem(before, 0) - 5_000 end, 5_000)
-    # (the aura itself is removed again a second later: see give_lethargic/2; the tick's action is the record)
     assert_action(zone, {:apply_aura, ^inside, @lethargic, :self}, 3_000)
+    assert eventually(fn -> aura?(zone, inside, @lethargic) end, 2_000)
     refute Enum.any?(actions(zone), &match?({_, {:apply_aura, ^outside, @lethargic, _}}, &1))
     assert health(zone, outside) == elem(before, 1)
   end
@@ -194,17 +181,26 @@ defmodule BezgelorWorld.Script.GargantuaTest do
     assert eventually(fn -> creatures_of(zone, @vein, boss.position, 100.0) == [] end, 3_000)
   end
 
-  test "Lethargic wears off after the player leaves the bubble" do
+  test "Lethargic stays on while its persistence holds (event 852, team 1, in combat) and wears off after the player leaves the bubble" do
     {zone, boss, guid, [p1]} = fight([{0.0, -20.0}], %{lethargic_ms: 100})
-    # The once-a-second sweep is driven by hand: waiting for the real timer made the test depend on how fast a
-    # loaded machine ran it (#307).
+    # The once-a-second sweep and the bubble's tick are driven by hand: waiting for the real timers made the
+    # test depend on how fast a loaded machine ran it (#307).
     hold_timers(zone, encounter_id(zone, guid))
     Process.sleep(300)
     fire(zone, guid, {:ability, index_of(boss, 82_916)})
     assert_action(zone, {:cast, :self, 82_916, _})
+    # He is in the boss's public event on the Public Team (what prerequisite type 120 reads).
+    assert public_event_teams(zone, p1)[852] == 1
 
-    # He has Lethargic and stands in the bubble: the sweep leaves it.
-    give_lethargic(zone, p1)
+    # The bubble's tick applies the real aura (Spell4 82929 with its persistence prerequisite 38825).
+    [bubble] = Map.keys(encounter_state(zone, guid).zones)
+    fire(zone, guid, {:zone, bubble})
+    assert eventually(fn -> aura?(zone, p1, @lethargic) end, 2_000)
+    # #312: the persistence check runs every zone tick; 38825 holds, so the aura is still there seconds later.
+    Process.sleep(2_500)
+    assert aura?(zone, p1, @lethargic), "Lethargic was removed by its persistence check (38825: event 852 on team 1, in combat)"
+
+    # He stands in the bubble: the sweep leaves it.
     fire(zone, guid, :sweep)
     assert aura?(zone, p1, @lethargic), "Lethargic stays while he stands in the bubble"
 

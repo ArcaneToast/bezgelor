@@ -182,8 +182,31 @@ defmodule BezgelorWorld.Spell.PrerequisiteTest do
 
       assert 117 in Prerequisite.handled_types()
       assert 118 in Prerequisite.handled_types()
-      # 119, 120 and 200 stay unhandled (registry: decoded, but the client objects' answers are unknown).
-      for type <- [119, 120, 200], do: refute(type in Prerequisite.handled_types())
+      assert 120 in Prerequisite.handled_types()
+      # 119 and 200 stay unhandled (registry: decoded, but the client objects' answers are unknown).
+      for type <- [119, 200], do: refute(type in Prerequisite.handled_types())
+    end
+
+    # Type 120 (#312), FUN_1404a0760: the event is active and the team the player joined (the client's
+    # PublicEvent:GetJoinedTeam) is `value`; 0 asks only for the active event.
+    test "120: Gargantua's Lethargic persistence 38825 is event 852 on team 1 and in combat" do
+      fighting = %{in_combat?: true, public_event_teams: %{852 => 1}}
+      assert Prerequisite.met?(38_825, fighting)
+      refute Prerequisite.met?(38_825, %{fighting | in_combat?: false})
+      # another team, another event, no event
+      refute Prerequisite.met?(38_825, %{fighting | public_event_teams: %{852 => 2}})
+      refute Prerequisite.met?(38_825, %{fighting | public_event_teams: %{851 => 1}})
+      refute Prerequisite.met?(38_825, %{in_combat?: true})
+      assert {:ok, 0, [{{120, 1, 852, 1}, true}, {{28, 1, 0, 0}, true}]} = Prerequisite.trace(38_825, fighting)
+    end
+
+    test "120 with a faction team (19449: Exile and event 400 on team 3) and an OR of two events (19607)" do
+      assert Prerequisite.met?(19_449, %{faction: 167, public_event_teams: %{400 => 3}})
+      refute Prerequisite.met?(19_449, %{faction: 167, public_event_teams: %{400 => 2}})
+      # 19607 (OR): event 396 on team 3, or event 397 on team 2
+      assert Prerequisite.met?(19_607, %{public_event_teams: %{397 => 2}})
+      assert Prerequisite.met?(19_607, %{public_event_teams: %{396 => 3}})
+      refute Prerequisite.met?(19_607, %{public_event_teams: %{396 => 2, 397 => 3}})
     end
   end
 end

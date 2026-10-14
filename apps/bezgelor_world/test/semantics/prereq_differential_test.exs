@@ -30,7 +30,10 @@ defmodule BezgelorWorld.Semantics.PrereqDifferentialTest do
       in_combat?: u["in_combat"],
       stealthed?: u["stealthed"],
       auras: u["auras"],
-      quests: QuestLog.new(for {id, state} <- u["quests"], do: %{id: String.to_integer(id), state: state})
+      quests: QuestLog.new(for {id, state} <- u["quests"], do: %{id: String.to_integer(id), state: state}),
+      # the client knows these events; ours lists the active ones the player is in, with its team
+      public_event_teams:
+        for({id, %{"active" => true, "team" => team}} <- Map.get(u, "events", %{}), into: %{}, do: {String.to_integer(id), team})
     }
   end
 

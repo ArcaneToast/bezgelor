@@ -11,7 +11,7 @@ Statuses: **established** (the client's code or several independent sources agre
 | subsystem | values | established | probable | hypothesis | unknown | handled generically | special cases |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Quest objective types | 40 | 8 | 18 | 10 | 4 | 7757 of 10031 (77%) | 1 |
-| Prerequisites | 273 | 16 | 9 | 196 | 52 | 25507 of 49184 (52%) | 0 |
+| Prerequisites | 273 | 17 | 9 | 195 | 52 | 25549 of 49184 (52%) | 0 |
 | Spell effects | 151 | 15 | 29 | 16 | 91 | 106946 of 131010 (82%) | 2 |
 | Public event objectives | 33 | 11 | 16 | 6 | 0 | 1248 of 3703 (34%) | 156 |
 | Creature default properties (max health) | 2 | 2 | 0 | 0 | 0 | 8616 of 8734 (99%) | 0 |
@@ -127,13 +127,13 @@ Registry: [`apps/bezgelor_data/priv/semantics/prerequisites.json`](../../apps/be
 
 | | established | probable | hypothesis | unknown | total |
 |---|---:|---:|---:|---:|---:|
-| prerequisiteTypeId values | 16 | 9 | 196 | 52 | 273 |
+| prerequisiteTypeId values | 17 | 9 | 195 | 52 | 273 |
 | fields and flag values | 15 | 0 | 1 | 0 | 16 |
 
 Coverage (data conditions our implementation handles generically, from the generalisation test):
 
-* all conditions: **25507 of 49184** (52%);
-* conditions of established or probable values: **24948 of 25168** (99%);
+* all conditions: **25549 of 49184** (52%);
+* conditions of established or probable values: **24990 of 25210** (99%);
 * special cases: **1** registered; the lint finds 0 per-id code paths in the implementation (0 unlisted).
 
 Handled means our code has a generic route that could complete the condition; whether that route is right is what the status says (a hypothesis can be handled by a reading the evidence contradicts).
@@ -246,7 +246,7 @@ Handled means our code has a generic route that could complete the condition; wh
 | 117 | PublicEvent117 | probable | 458 | 100% | `BezgelorWorld.Spell.Prerequisite`, `BezgelorWorld.Zone.PublicEvents.unit_view/2` |
 | 118 | PublicEventObjective188 | probable | 2422 | 100% | `BezgelorWorld.Spell.Prerequisite`, `BezgelorWorld.Zone.PublicEvents.unit_view/2` |
 | 119 | PublicEventObjectiveObject | hypothesis | 122 | 0% |  |
-| 120 | PublicEvent120 | hypothesis | 42 | 0% |  |
+| 120 | PublicEventTeam | established | 42 | 100% | `BezgelorWorld.Spell.Prerequisite`, `BezgelorWorld.Zone.PublicEvents.unit_view/2` |
 | 122 | PublicEventObjective122 | hypothesis | 1 | 0% |  |
 | 123 | Unknown123 | hypothesis | 184 | 0% |  |
 | 124 | ChallengeCompletionCount | hypothesis | 7 | 0% |  |
@@ -391,9 +391,9 @@ Registered outside the linted files:
 
 ### Client differential
 
-The client's own prerequisite evaluator runs under the Unicorn emulator on sampled real rows and character states (`tools/semantics/prereq_differential.py`); `apps/bezgelor_world/test/semantics/prereq_differential_test.exs` replays the recorded verdicts against our evaluator. Types modelled: 1, 2, 3, 6, 11, 15, 28, 52, 109, 116, 243, 250. Known differences: 0.
+The client's own prerequisite evaluator runs under the Unicorn emulator on sampled real rows and character states (`tools/semantics/prereq_differential.py`); `apps/bezgelor_world/test/semantics/prereq_differential_test.exs` replays the recorded verdicts against our evaluator. Types modelled: 1, 2, 3, 6, 11, 15, 28, 52, 109, 116, 120, 243, 250. Known differences: 0.
 
-Recorded: 6000 cases over 1500 of the 7939 eligible rows (client 1.7.8.16042, seed 20261012).
+Recorded: 6000 cases over 1500 of the 7971 eligible rows (client 1.7.8.16042, seed 20261012).
 
 ### Open questions: values the data uses whose meaning is unknown
 

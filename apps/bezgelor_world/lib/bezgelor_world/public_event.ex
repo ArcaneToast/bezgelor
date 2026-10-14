@@ -303,6 +303,15 @@ defmodule BezgelorWorld.PublicEvent do
   @doc "Is `guid` a member?"
   def member?(%__MODULE__{members: m}, guid), do: Map.has_key?(m, guid)
 
+  @doc "The team member `guid` joined (sent in its ServerPublicEventStart), nil for a non-member."
+  @spec team_of(t(), non_neg_integer()) :: non_neg_integer() | nil
+  def team_of(%__MODULE__{members: m, participants: p}, guid) do
+    with cid when not is_nil(cid) <- Map.get(m, guid),
+         %{team: team} <- Map.get(p, cid),
+         do: team,
+         else: (_ -> nil)
+  end
+
   defp team_for(e, player) do
     teams = e.template.teams
 
