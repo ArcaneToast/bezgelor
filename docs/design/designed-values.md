@@ -1463,11 +1463,10 @@ messages; everything below is ours.
   blended), ServerLoadingScreen, ServerMovementControl. The player stays in its zone instance;
   the zone is told it arrived (`Zone.Instance.player_relocated/4`: an Eldan Teleporter pad it
   lands on starts disarmed), the other players get the same entity command, the destination is
-  saved. Why: every ServerChangeWorld must be followed by ServerPlayerCreate (its handler,
-  0x1403b6de0, empties the item list ServerPlayerCreate fills), and the client fires the Lua
-  event `CharacterCreated` on every ServerPlayerCreate (0x1403b5f80), which opens the Welcome
-  window (WelcomeWindow.lua `OnCharacterCreated`, no other condition but a tutorial zone) and
-  re-runs every addon's first-entry code. ServerLoadingScreen (handler 0x14043e580) shows the
+  saved. Why: ServerChangeWorld (0x1403b6de0) tears down the world-bound state (the unit,
+  Ability items, pets, action bar shortcuts) and needs a full map entry and ClientEnteredWorld;
+  the Welcome window no longer depends on it (ServerPlayerCreate is sent at login only, below).
+  ServerLoadingScreen (handler 0x14043e580) shows the
   loading screen for the current world, at least 1000 ms, without that teardown; NexusForever
   has the message and never sends it, and re-adds the player instead. That retail used it for
   in-world teleports is our reading of the client (nothing else would need it). Applies to
@@ -1476,11 +1475,27 @@ messages; everything below is ours.
   `relocate/2`; `config :bezgelor_world, in_world_teleport: false` restores the full world
   change. Status: designed (client behaviour read from the binary; to confirm in the client).
 - **A mounted player, instanced worlds and other worlds keep the full world change**
-  (ServerChangeWorld, ServerPlayerCreate, ClientEnteredWorld). Why: the mount is its own unit
+  (ServerChangeWorld, the map entry, ClientEnteredWorld). Why: the mount is its own unit
   that the in-place move would leave behind; instance entry, exit and resets are built on the
-  world entry; another world needs the map load. A world change still opens the Welcome window,
-  as the client's own addon does after every ServerPlayerCreate. Where:
+  world entry; another world needs the map load. Where:
   `BezgelorProtocol.Teleport.in_world?/2`. Status: designed.
+- **ServerPlayerCreate is sent once, at login; a world change's map entry leaves it out**
+  (NexusForever sends it on every map entry). Why: the client fires `CharacterCreated` on every
+  ServerPlayerCreate (0x1403b5f80), which opened the Welcome window after every world change,
+  while retail showed it at login only (the owner played retail). ServerChangeWorld (0x1403b6de0)
+  clears only world-bound state (Ability items, location 4; combat pets; action bar shortcuts)
+  and keeps what ServerPlayerCreate sets; the loading screen drops on ServerInstanceSettings
+  (0x1403b67e0), and the Ability items come back by ServerItemAdd on every entry. Where:
+  `BezgelorProtocol.MapEntry.add_to_map/5` (`player_create: false` from
+  `BezgelorProtocol.Teleport`). Status: client rule (from the binary and the owner's memory of
+  retail; to confirm in the client).
+- **ServerQuestInit is sent once, at login; a world change's re-entry leaves it out**
+  (NexusForever sends it on every map entry). Why: its handler (0x1405fb350) applies every quest
+  again and the episodes are recomputed; FloatTextPanel.lua shows "Episode Unlocked" for each one
+  that turns Active once its first QuestInit has run, so every world change toasted an episode.
+  ServerChangeWorld does not touch the quest log. The quest spell shortcuts still go out at every
+  entry (ServerChangeWorld resets the shortcuts). Where: `WorldEntryHandler` `quest_init/2`.
+  Status: client rule (to confirm in the client).
 
 - **Taxi flight:** the player's own unit flies the route's spline at
   **30 u/s** (from the "Generic Speeder - Settler Mini-Taxi - Exile - Speed

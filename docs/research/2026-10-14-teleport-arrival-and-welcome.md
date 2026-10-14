@@ -38,20 +38,68 @@ So the window opens on **every `CharacterCreated`** outside a tutorial zone.
   to case 0x1403ec91d, which calls **0x1403b5f80**. With the player unit present (+0x78) it copies
   the message into the player state, adds every inventory item (0x1403b77d0 into the list at
   +0xa90), and at the end sets +0x558 = 1 and fires the Lua event **"CharacterCreated"**
-  (0x1400ea3e0) **unconditionally**. Without the unit it defers the message and handles it the same
-  way later. 25 addons register the event (`docs/community/lua-api/events/C.md`).
-* **ServerChangeWorld (0x00AD)**: case 0x1403eee2c → **0x1403b6de0**. It tears the player state
-  down: fires `PendingWorldRemovalCancel`, clears the player unit pointer (+0x78 = 0), calls
-  **0x1403b7f50, which deletes every item of the list at +0xa90** (the list ServerPlayerCreate
-  fills), resets the action bar shortcuts (0x1403c2230) and other state, fires `P2PCancelTrade`
-  and **`ChangeWorld`**, and pushes the loading state for the new world.
+  (0x1400ea3e0, which calls the registered Lua handlers at once, 0x1400ea400) **unconditionally**:
+  the only test before it is the reputation list (0x1403cab70), which fails only without the unit.
+  Without the unit the handler logs an assertion and returns E_FAIL. 25 addons register the event
+  (`docs/community/lua-api/events/C.md`). The Lua environment is not reloaded on a world change
+  (37 addons handle the `ChangeWorld` event), so a reload cannot be what kept the window shut.
+* **ServerChangeWorld (0x00AD)**: case 0x1403eee2c → **0x1403b6de0**. It clears **world-bound**
+  state only: fires `PendingWorldRemovalCancel`, clears the player unit pointer (+0x78 = 0), calls
+  0x1403b7f50, which deletes the items of the list at +0xa90. That list holds only items of
+  **location 4, the Ability items** (the item add, 0x1403b77d0, puts a location-4 item there and
+  every other item elsewhere; NexusForever `InventoryLocation.Ability = 4`). It also clears the
+  combat pets (the map at +0x6fa0 that ServerPlayerCreate's pet list fills) and the action bar
+  shortcuts (0x1403c2230), fires `P2PCancelTrade` and **`ChangeWorld`**, and pushes the loading
+  state for the new world. The inventory, money, experience, reputations, entitlements and
+  tradeskill materials that ServerPlayerCreate sets are kept.
+* The loading screen drops after **ServerInstanceSettings**: its handler (0x1403b67e0, case
+  0x1403ec80b) sets +0x6420, which ServerChangeWorld cleared and the world-load check
+  (0x1403e8000) waits for before it sends ClientEnteredWorld. It does not wait for
+  ServerPlayerCreate.
+* The world-bound pieces come back without ServerPlayerCreate: the Ability items by ServerItemAdd
+  (case 0x1403eeef2 → 0x1403b8380 → the same item add), which we send on every entry
+  (`AbilityPackets.initial_packets/3`, as NexusForever's SpellManager does).
 
-Every world change empties the client's inventory, so a ServerPlayerCreate must follow it, and
-each one fires `CharacterCreated`. NexusForever's `Player.OnAddToMap` does exactly that, and its
-`TeleportTo` re-adds the player even within the same map (`BaseMap.EnqueueAdd` removes an entity
-that is on a map first). We ported that, so **every** Recall, transmat, `!stuck`, Holo-Crypt and
-Eldan Teleporter sent ServerChangeWorld + ServerPlayerCreate and reopened the window. With the
-client's own addon a retail world change (another continent, a dungeon) reopened it too.
+So **the gate is the server: retail sent ServerPlayerCreate once, when the character entered the
+game, and not after a world change.** The client keeps everything it carries, the event's name
+says "created", and `PlayerEnteredWorld` (ServerPlayerEnteredWorld, 0x1403c74d0) is the event for
+every world entry. That matches the owner's memory of retail (the window at login only, never on
+entering another world, an instance, a dungeon or housing). NexusForever's `Player.OnAddToMap`
+sends ServerPlayerCreate on every map entry, and its `TeleportTo` re-adds the player even within
+the same map (`BaseMap.EnqueueAdd` removes an entity that is on a map first); we ported that, so
+**every** world change, and every Recall, transmat, `!stuck`, Holo-Crypt and Eldan Teleporter,
+reopened the window.
+
+**Fix** (`BezgelorProtocol.MapEntry.add_to_map/5`, `player_create: false` from
+`BezgelorProtocol.Teleport`): the map entry of a world change after login leaves out
+ServerPlayerCreate; the rest (ServerChangeWorld, the player's ServerEntityCreate,
+ServerInstanceSettings, the titles, the Ability items, the action sets, the account packets) is
+unchanged. Login (character select) still sends it.
+
+### "Episode Unlocked" after every world change (the same root)
+
+Reported with the window: after a Recall to the house (any world change) an "Episode Unlocked:
+The Capital City of Thayd" popup.
+
+* `PopupText.lua` `OnPopupText_ShowEpisodeAlert` draws it (text `FloatText_EpisodeUnlocked`); it
+  is fired by `FloatText/FloatTextPanel.lua` `OnEpisodeStateChanged(idEpisode, eOld, eNew)` when
+  `eNew == Episode.EpisodeState_Active`, the episode is not task-only, and `bIsCharacterLoaded`
+  is set. `bIsCharacterLoaded` is set by the first `QuestInit` and never cleared, so the guard
+  only hides the episodes of the first quest load.
+* `EpisodeStateChanged` is fired by the client whenever an episode's computed state changes
+  (0x140787d10: the state before and after the recomputation differ).
+* `QuestInit` is fired by the ServerQuestInit (0x035F) handler, case 0x1403eed21 → 0x1405fb350,
+  after it applies every quest of the message again (0x1405fbdc0 per quest) and recomputes.
+* We sent ServerQuestInit at every world entry (`WorldEntryHandler`, as NexusForever's
+  `QuestManager.SendInitialPackets` on every map entry), so every world change re-ran the quest
+  load after `bIsCharacterLoaded` was set and the recomputed episodes toasted again.
+  ServerChangeWorld's handler never reaches the quest manager (0x140c65b80), so the client keeps
+  the quest log across a world change.
+
+**Fix:** ServerQuestInit at login only (`WorldEntryHandler`, `quest_init/2`); changes in play go
+out as they happen (ServerQuestStateChange, the objective updates). The quest spell shortcuts
+(`Quest.Abilities.entry_packets/1`) are still sent at every entry: ServerChangeWorld resets the
+action bar shortcuts (0x1403c2230).
 
 ### The client's in-world teleport: ServerLoadingScreen (0x083C)
 
@@ -68,7 +116,9 @@ does it (ServerMovementControlRemove, then ServerEntityCommand; the ServerEntity
 0x14057a830, applies commands to a unit only when its client does not control it, unit +0xD50 = 0;
 `docs/research/2026-10-13-leap-landing.md`).
 
-**Fix** (`BezgelorProtocol.Teleport.in_world?/2`, `relocate/2`): a teleport within the open world
+**In-world teleport** (`BezgelorProtocol.Teleport.in_world?/2`, `relocate/2`, kept: with the
+gate above it is no longer what keeps the window shut, but it is the client's own move within a
+world, with no teardown and no ClientEnteredWorld round trip): a teleport within the open world
 the player is in (same world, not instanced, not mounted) sends
 
 1. ServerMovementControlRemove,
@@ -82,8 +132,8 @@ move that arrives (an Eldan Teleporter pad it lands on starts disarmed, as at a 
 other players get the same entity command, the connection updates its position, trigger volumes
 and creature view, and the destination is saved. `session.teleported` is emitted as before;
 telemetry `[:bezgelor, :teleport, :in_world]`. Another world, an instanced world and a mounted
-player keep the full world change (and the window opens after it, as the client's addon does).
-`config :bezgelor_world, in_world_teleport: false` restores the old behaviour everywhere.
+player keep the full world change, without ServerPlayerCreate.
+`config :bezgelor_world, in_world_teleport: false` restores the world change for in-world moves.
 
 At login the window still opens: the login's ServerPlayerCreate fires `CharacterCreated`, as in
 retail. The window's own "show at login" is the client's; nothing tells it "first login of the
@@ -185,8 +235,10 @@ As Tester (Exile Warrior, level 3, Northern Wilds), GM commands on:
    `!teleport transmat Skywatch` (or any terminal in the world you are in), then
    `!teleport coordinates <x> <y> <z>` a short hop away, then bind and Recall in the same world:
    each time a short loading screen, **no Welcome window**, and you can see who stands next to
-   you. Then `!teleport transmat Thayd` (another world): a full load and the Welcome window opens
-   (the client's own rule after a world change). Report: the loading screen not dropping, falling
+   you. Then `!teleport transmat Thayd` (another world): a full load and **no** Welcome window
+   (retail showed it at login only; now nothing reopens it). Recall to the house, enter a dungeon
+   and leave it: no Welcome window and no "Episode Unlocked" popup; the quest log, inventory,
+   money and ability bar are as before. Report: the loading screen not dropping, falling
    through the ground, standing somewhere other than the destination, other players not seeing you
    move, a creature list that is wrong after the hop.
 2. **Broadcast line breaks.** Publish a window notice with a body of several lines in the portal

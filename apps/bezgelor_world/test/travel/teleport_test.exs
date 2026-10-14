@@ -69,7 +69,12 @@ defmodule BezgelorWorld.Travel.TeleportTest do
       CharacterSelectHandler.handle(<<character.id::little-64>>, state)
 
     assert [{:server_world_enter, _} | _] = packets
-    enter_world(state)
+    # At login: ServerPlayerCreate in the map entry, ServerQuestInit at world entry.
+    assert :server_player_create in opcodes(packets)
+    {:reply_multi_world_encrypted, entry, state} = WorldEntryHandler.handle(<<>>, state)
+    assert {:server_player_entered_world, _} = List.last(entry)
+    assert :server_quest_list in opcodes(entry)
+    state
   end
 
   defp enter_world(state) do
@@ -236,8 +241,12 @@ defmodule BezgelorWorld.Travel.TeleportTest do
              # CostumeManager / Account.CostumeManager.SendInitialPackets
              :server_costume_list,
              :server_costume_item_list,
-             :server_player_create | _spells
+             # No ServerPlayerCreate after login (its CharacterCreated event opens the
+             # Welcome window); NexusForever sends it here.
+             :server_titles | _spells
            ] = opcodes(packets)
+
+    refute :server_player_create in opcodes(packets)
 
     assert %{world_id: @world_a, position: pos, yaw: 1.5} = change_world(packets)
     assert close?(pos, destination)
@@ -276,8 +285,14 @@ defmodule BezgelorWorld.Travel.TeleportTest do
 
     assert %{world_id: @world_b} = change_world(packets)
     assert Instance.player_count({@world_a, 1}) == 0
+    # The character goes with the client: no ServerPlayerCreate (CharacterCreated, the
+    # Welcome window) after login.
+    refute :server_player_create in opcodes(packets)
 
-    state = enter_world(state)
+    # Re-entry: no ServerQuestInit either (it re-runs the episodes: "Episode Unlocked").
+    {:reply_multi_world_encrypted, entry, state} = WorldEntryHandler.handle(<<>>, state)
+    assert {:server_player_entered_world, _} = List.last(entry)
+    refute :server_quest_list in opcodes(entry)
     assert state.session_data.world_id == @world_b
     assert {:ok, %Entity{position: {-5.0, 1.0, 7.0}}} = Instance.get_entity({@world_b, 1}, guid)
     assert Instance.player_count({@world_a, 1}) == 0
