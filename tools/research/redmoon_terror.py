@@ -96,6 +96,13 @@ def tp_label(kind):
 # ---------------------------------------------------------------------------------------------
 # health: the retail value where an archived page gave one, else the corrected client-table formula, times the raid factor
 
+# Health set by the encounter simulator (Level 3), per boss, in place of the formula x RAID_HEALTH_FACTOR: the 20-bot raid
+# (2 tanks, 5 healers, 13 damage dealers in dungeon gear) did about 22,800 damage a second to Mordechai outside his airlocks
+# (docs/community/test-reports/redmoon-terror-sim-2026-10-13); 4,500,000 is a kill in about five minutes with four
+# airlocks. The bosses nobody has simulated keep the formula x 0.45, which the same run suggests is several times too much.
+SIM_TUNED = {'mordechai_redmoon': 4_500_000}
+
+
 def sp(n, s, f, e, t, note, b, **kw):
     return ab(n, s, f, e, t, SPELL + ' / ' + note, b, **kw)
 
@@ -231,7 +238,7 @@ def mordechai_script(health):
         ],
     }
     return script('derived (spells, creatures, anchors) / reference (airlocks at 85/60/35/10 %, timers, anchor positions, the say lines: RaidCore, LUI) / guess (airlock length, junk cadence)',
-                  DOC + ' "4. Mordechai Redmoon"; the airlocks are RedmoonTerror.Mordechai; health: retail/formula x ' + str(RAID_HEALTH_FACTOR) + ' (designed)',
+                  DOC + ' "4. Mordechai Redmoon"; the airlocks are RedmoonTerror.Mordechai; health: set by the encounter simulator (SIM_TUNED, Level 3)',
                   'Mordechai', enc)
 
 
@@ -719,7 +726,7 @@ def main():
         'swabbie_skili': swabbie_script(h(68655)),
         'robomination': robomination_script(h(66085)),
         'engineers': engineers_script('hammer', h(65758), True),
-        'mordechai_redmoon': mordechai_script(h(65800)),
+        'mordechai_redmoon': mordechai_script(SIM_TUNED['mordechai_redmoon']),
         'star_eater': star_eater_script(h(72758)),
         'starmap': starmap_script(h(66154)),
         'laveka': laveka_script(h(65997)),

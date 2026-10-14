@@ -435,14 +435,14 @@ Issues: [#241](https://github.com/jrimmer/bezgelor/issues/241) (client test); #2
 
 ### Redmoon Terror (raid, level 50, 20 players)
 
-Fidelity level 2. **Not simulated yet.**
+Fidelity level 2. Simulated with report [redmoon-terror-sim-2026-10-14.md](test-reports/redmoon-terror-sim-2026-10-14.md) (commit `dc62e76a`), 2026-10-14.
 
 | Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
 |---|---:|---:|---:|---|---|---|---|
 | Swabbie Ski'Li (the Shredder) | 2 | 19,647,000 | 0.1 | not simulated yet |  | none recorded | #333, #328, #329, #330, #331, #332 |
 | Robomination | 2 | 36,000,000 | 0.1 | not simulated yet |  | none recorded | #333, #328, #329, #330, #331, #332 |
 | Chief Engineer Wilbargh and Head Engineer Orvulgh | 1+ | 17,100,000 | 0.1 | not simulated yet |  | none recorded | #333, #328, #329, #330, #331, #332 |
-| Mordechai Redmoon | 2 | 33,750,000 | 0.1 | not simulated yet |  | none recorded | #333, #328, #329, #330, #331, #332 |
+| Mordechai Redmoon | 3 | 4,500,000 | 0.1 | 4:58 (4:58 to 4:58), 1 of 1 killed | 0 / 0 | airlocks at 85/60/35/10 %, Shatter Shock 11 s then 22 s, Vicious Barrage 19 s then 44 s, orbs 22 s then 27 s (RaidCore); the challenge asks for under 4 minutes; no published kill time; label: guess | #333, #328, #329, #330, #331, #332 |
 | Star-Eater the Voracious | 2 | 56,700,000 | 0.1 | not simulated yet |  | none recorded | #333, #328, #329, #330, #331, #332 |
 | Starmap (Navigation Core) | 1+ | 67,500,000 | 0.1 | not simulated yet |  | none recorded | #333, #328, #329, #330, #331, #332 |
 | Laveka the Dark-Hearted | 1+ | 72,000,000 | 0.1 | not simulated yet |  | none recorded | #333, #328, #329, #330, #331, #332 |

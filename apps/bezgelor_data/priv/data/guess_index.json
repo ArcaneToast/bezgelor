@@ -2069,7 +2069,7 @@
   "new-player-experience": {"name":"New Player Experience","kind":"tutorial","world_id":3460},
   "outpost-m-13": {"name":"Outpost M-13","kind":"expedition","world_id":1319,"level":"1 to 2"},
   "protogames-academy": {"name":"Protogames Academy","kind":"dungeon","world_id":3173,"level":"2"},
-  "redmoon-terror": {"name":"Redmoon Terror","kind":"raid","world_id":3032,"level":"2","creature_levels":{"bilgebreath":"1","bonedoctor_muburu":"1","bridge_officers":"1","chief_warden_lockjaw":"1","cropper_ghodeke":"1","engineers":"1+","fry_cook_yagar":"1","headshrinker_wgasa":"1","laveka":"1+","lootwatcher_korgh":"1","mixmaster_kino":"1","rackmaster_antru":"1","skooty":"1","starmap":"1+","thrag":"1","tiny":"1","torpedo_bay":"1","untombed_horror":"1"}},
+  "redmoon-terror": {"name":"Redmoon Terror","kind":"raid","world_id":3032,"level":"2","creature_levels":{"bilgebreath":"1","bonedoctor_muburu":"1","bridge_officers":"1","chief_warden_lockjaw":"1","cropper_ghodeke":"1","engineers":"1+","fry_cook_yagar":"1","headshrinker_wgasa":"1","laveka":"1+","lootwatcher_korgh":"1","mixmaster_kino":"1","mordechai_redmoon":"3","rackmaster_antru":"1","skooty":"1","starmap":"1+","thrag":"1","tiny":"1","torpedo_bay":"1","untombed_horror":"1"}},
   "ruins-of-kel-voreth": {"name":"Ruins of Kel Voreth","kind":"dungeon","world_id":1336,"level":"2"},
   "sanctuary-of-the-swordmaiden": {"name":"Sanctuary of the Swordmaiden","kind":"dungeon","world_id":1271,"level":"2"},
   "siege-of-tempest-refuge": {"name":"The Siege of Tempest Refuge","kind":"adventure","world_id":1233,"level":"2"},

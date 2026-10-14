@@ -241,7 +241,7 @@ aren't in client data.
 Built from this doc (`docs/research/2026-10-13-redmoon-terror.md`): `Scripts.RedmoonTerror` (map 3032),
 the encounter modules `RedmoonTerror.Swabbie / Robomination / Engineers / Mordechai / StarEater / Starmap /
 Laveka` and the `script` blocks of `redmoon-terror.json` (written by `tools/research/redmoon_terror.py`).
-Not simulated (no Level 3).
+Level 3 for Mordechai only (a 20-bot raid; `docs/community/test-reports/redmoon-terror-sim-2026-10-14.md`); the rest is not simulated.
 
 | Encounter | Level | Built | Not built |
 |---|---|---|---|
@@ -249,7 +249,7 @@ Not simulated (no Level 3).
 | Swabbie Ski'Li | 2 | the walk (legs), add waves at 11/45/66 %, two saws with a safe lane, Scrubber Bubbles launching Risen | the Shredder's pull, Oozing Bile, the Grund champion's interrupts |
 | Robomination | 2 | Crush, laser, belch, the arms every 45 s, the maze at 75 and 50 % (designed) | the compactor rows and columns of the maze |
 | Redmoon Engineers | 1+ | platforms, cores, Engine Heat, Rev Up, Rocket Jump, the Supercharger | Electroshock's swap, the fire orb, Ion Clash, Insulation, the cores' spells |
-| Mordechai Redmoon | 2 | the four airlocks, anchors, junk, the void, the orb discharge, the 4-minute clock | Decompression's pull, orb link/fixation, Shocking Attraction |
+| Mordechai Redmoon | 3 | the four airlocks, anchors, junk, the void, the orb discharge, the 4-minute clock; health set by the simulator (4,500,000; 4:58, no deaths) | Decompression's pull, orb link/fixation, Shocking Attraction |
 | Star-Eater the Voracious | 2 | Chaos Orbs, the Supernova with the Astral Shield and Shards, the wipe, the 18 s interrupt | Tether Bombs, jetpacks, the Oxygen meter, the ink pools' growth |
 | Navigation Core (Starmap) | 1+ | the simulation's start, asteroids and World Enders, Deep Impact, the sun killing planets | orbits, resurrections, wormholes, the black hole, Solar Winds stacks |
 | Laveka | 1+ | barriers with 25 Apparitions, adds, Soul Eater, Expulsion, Essence Void | the two realms, Echoes of the Afterlife, the orbs' orbits, the Shade (hard mode) |

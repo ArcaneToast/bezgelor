@@ -21,7 +21,7 @@ Data records: **reference 564, derived 10491, guess 5906** (16961 records).
 
 | Game area | reference | derived | guess | chosen in code (guess / all) |
 |---|---:|---:|---:|---:|
-| Instances and bosses | 552 | 10166 | 5505 | 31 / 181 |
+| Instances and bosses | 552 | 10166 | 5505 | 31 / 183 |
 | Open world and spawns | 7 | 125 | 37 | 2 / 52 |
 | Quests, paths and progression | 0 | 107 | 235 | 10 / 108 |
 | New player experience | 0 | 43 | 94 | 5 / 23 |
@@ -31,8 +31,8 @@ Data records: **reference 564, derived 10491, guess 5906** (16961 records).
 | Economy and items | 1 | 2 | 5 | 18 / 159 |
 | Combat and classes | 0 | 0 | 0 | 18 / 122 |
 | Social | 0 | 0 | 0 | 12 / 93 |
-| Server and tooling | 0 | 1 | 0 | 235 / 483 |
-| **All** | 564 | 10491 | 5906 | 368 / 1385 |
+| Server and tooling | 0 | 1 | 0 | 235 / 484 |
+| **All** | 564 | 10491 | 5906 | 368 / 1388 |
 
 ## Instances and bosses
 
@@ -5348,7 +5348,7 @@ Guesses (789 of 4774 records; reference 299, derived 3686, guess 789):
 * `encounters[2].script` Chief Engineer Wilbargh and Head Engineer Orvulgh: derived (spells, creatures 65758/65759, platform anchors 51418-51420) / reference (platforms, cores and heat: RaidCore, patch 08/31/2016) / guess (the fourth platform, heat rate, cadence); docs/raids/redmoon-terror.md "3. Redmoon Engineers" (Wilbargh); the platforms, the cores and Engine Heat are...
 * `encounters[2].script.encounter.abilities[1]` Fire Vent: derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 75227 (cast 4.5 s, circle r9)
 * `encounters[2].script.encounter.abilities[2]` Carve: derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / derived (the hammer's cleave) / guess (cadence: no published timer); Spell4 75313 (cast 0.6 s, cone r16 90 deg)
-* `encounters[3].script` Mordechai Redmoon: derived (spells, creatures, anchors) / reference (airlocks at 85/60/35/10 %, timers, anchor positions, the say lines: RaidCore, LUI) / guess (airlock length, junk cadence); docs/raids/redmoon-terror.md "4. Mordechai Redmoon"; the airlocks are RedmoonTerror.Mordechai; health: retail/formula x 0.45...
+* `encounters[3].script` Mordechai Redmoon: derived (spells, creatures, anchors) / reference (airlocks at 85/60/35/10 %, timers, anchor positions, the say lines: RaidCore, LUI) / guess (airlock length, junk cadence); docs/raids/redmoon-terror.md "4. Mordechai Redmoon"; the airlocks are RedmoonTerror.Mordechai; health: set by the encounter...
 * `encounters[3].script.encounter.abilities[2]` Cross Shot: derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / derived (Spell4 75463 triple shot, final shot 78026 cone) / guess (cadence: no published timer); Spell4 75463 (cast 3 s)
 * `encounters[4].reference` Star-Eater the Voracious: reference; spawn guess (https://github.com/Immemor/RaidCore/blob/master/Encounters/RMT/Octog.lua)
 * `encounters[4].script` Star-Eater the Voracious: derived (spells, creatures, turret objective 4555) / reference (midphases 85/65/35/5 %, timers, the Supernova wipe 25 s: RaidCore) / guess (arena position, the Astral Shield and shards); docs/raids/redmoon-terror.md "5. Star-Eater the Voracious"; the orbs and the Supernova are RedmoonTerror.StarE...
@@ -5641,13 +5641,13 @@ Guesses (135 of 718 records; reference 74, derived 509, guess 135):
 
 ### Chosen in code
 
-181 entries in the designed-values register: 31 guess or to tune, 124 designed with a stated basis, 13 deviations from NexusForever, 13 taken from the client.
+183 entries in the designed-values register: 31 guess or to tune, 126 designed with a stated basis, 13 deviations from NexusForever, 13 taken from the client.
 
 **Combat Training Room (#103)**: 9 entries, 1 guess or to tune.
 
 * The teleporters take the player straight in, with no game mode dialog, (designed (the dialog and the group rule are guesses))
 
-**Encounter simulator**: 18 entries, 1 guess or to tune.
+**Encounter simulator**: 20 entries, 1 guess or to tune.
 
 * Kill target for Kraggar: 20 bots kill him within 10 minutes with most of the group alive; 5-15 minutes is the range guessed for a world boss balanced for 20 (guess)
 
@@ -6466,7 +6466,7 @@ None.
 
 ### Chosen in code
 
-483 entries in the designed-values register: 235 guess or to tune, 215 designed with a stated basis, 1 deviations from NexusForever, 32 taken from the client.
+484 entries in the designed-values register: 235 guess or to tune, 216 designed with a stated basis, 1 deviations from NexusForever, 32 taken from the client.
 
 **Account security: 2-Step Verification (#21)**: 12 entries, 1 guess or to tune.
 
@@ -6585,11 +6585,11 @@ None.
 
 **Provenance and the WildStar delta**: 4 entries, 0 guess or to tune.
 
-**Redmoon Terror (raid, Levels 1-2)**: 24 entries, 19 guess or to tune.
+**Redmoon Terror (raid, Levels 1-2)**: 25 entries, 19 guess or to tune.
 
 * Start on the deck at WorldLocation2 52907 (51.9, 732.1, -298.8) (guess (client check))
 * The Navigation Core (a holo panel) starts the simulation when a player activates it: Alpha Cassus appears at the panel's place and the three planets on rings... (guess)
-* Boss health = the client-table formula (there is no archived retail value for the raid) x 0.45; damage scale 0.1; trash at the client formula (to tune)
+* Boss health = the client-table formula (there is no archived retail value for the raid) x 0.45; damage scale 0.1; trash at the client formula; except Mordech... (to tune (Mordechai: simulated))
 * Minibosses' health = formula x 0.45; cadences 6-31 s (guess)
 * The assignment of a trash kit to a creature is by the role in the spell's developer text (Grund, Eeklu, Oghra, Razortail, Slimesucker, Medibot, Deckthumper .... (guess)
 * Swabbie Ski'Li walks the bridge from (-20.05, 597.66, -809.43) to (-20.50, 597.89, -973.21) in 150 s a leg (1.1 m/s) and back; a wave at 11, 45 and 66 % of a... (guess)

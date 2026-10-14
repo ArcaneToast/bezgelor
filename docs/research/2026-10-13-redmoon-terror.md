@@ -2,7 +2,7 @@
 
 Wave E's second 20-player raid of the day (master plan section 11): the Redmoon Terror (world 3032,
 Reloaded-era, the final raid) **playable** (Level 1) throughout and **faithful** (Level 2) for four of
-its seven bosses, with the other three at Level 1 plus their headline mechanics. The research behind
+its seven bosses (Mordechai Redmoon also **tuned**, Level 3, by the encounter simulator), with the other three at Level 1 plus their headline mechanics. The research behind
 every number is `docs/raids/redmoon-terror.md` (labels derived / reference / guess); its "Build status"
 section lists what was built from it. Every value chosen here is in `docs/design/designed-values.md`
 ("Redmoon Terror (raid, Levels 1-2)").
@@ -60,12 +60,12 @@ console, 84240-84289). Parts that are **not** in the client data and are therefo
 | Swabbie Ski'Li | 2 | The Shredder's pull to the fan, Oozing Bile stacks, the champion's interrupts as a mechanic, the real saws (units in the lanes) |
 | Robomination | 2 | The maze is designed from three facts (Scanning Eye, crushing compactors, "sinks into the trash"); its real rows and columns are not built |
 | Redmoon Engineers | 1+ | Platforms, cores, Engine Heat, Rev Up, Rocket Jump and the Supercharger are built; Electroshock's platform swap, the fire orb, Ion Clash, Insulation are not |
-| Mordechai Redmoon | 2 | The four airlocks with anchors, junk, the clock; Decompression's pull, the orb link/fixation/nullify, Shocking Attraction are not built |
+| Mordechai Redmoon | 3 | The four airlocks with anchors, junk, the clock; simulated with a 20-bot raid (below); Decompression's pull, the orb link/fixation/nullify, Shocking Attraction are not built; no video to check the timings against |
 | Star-Eater the Voracious | 2 | Orbs and the Supernova behind the Astral Shield; the shield rule (shards) is a guess; Tether Bombs, jetpacks, Oxygen are not built |
 | Navigation Core (the Starmap) | 1+ | Asteroids, World Enders, Deep Impact, the sun killing planets are built; orbits, resurrections, wormholes, black holes, Solar Winds stacks are not |
 | Laveka | 1+ | Barriers with 25 Apparitions and the first adds; the two realms, Echoes of the Afterlife, Soul Eater's orbits, the Shade are not built |
 
-Nothing is Level 3: the raid was not simulated (leftover issue).
+Mordechai is Level 3 on the encounter simulator's terms (a bot raid, no video); the other six bosses were not simulated (#331).
 
 ## What was built
 
@@ -112,7 +112,14 @@ Nothing is Level 3: the raid was not simulated (leftover issue).
 ## Tuning
 
 Health is the client-table formula times 0.45 (the Genetic Archives' factor for a 20-bot raid); the damage
-scale is 0.1. The raid was **not simulated**: both are marked "to tune".
+scale is 0.1; both are marked "to tune". **One boss was simulated**, Mordechai Redmoon, with twenty bots (2
+tanks, 5 healers, 13 damage dealers, level 50, dungeon gear; strategy: at an airlock every bot stands at an
+anchor): at 33,750,000 (formula x 0.45) the raid did about 22,800 damage a second and had taken him to 65 %
+after 9 minutes (a kill would take about 25); at **4,500,000** it killed him in 4:58 with no death and no wipe,
+all four airlocks survived (`docs/community/test-reports/redmoon-terror-sim-2026-10-14.md`). That health is what
+the bot raid needs for a five-minute kill, not a retail number. The same run says the formula x 0.45 leaves
+**every other boss several times too strong for a bot raid** (Genetic Archives' bosses are 4 to 11 million); the
+other six keep it until they are simulated (#331).
 
 ## Tests
 
@@ -121,6 +128,8 @@ scale is 0.1. The raid was **not simulated**: both are marked "to tune".
   tests in a real raid instance with the client oracle on every packet: the spawns, the Brig seal, the
   console, the challenges, each boss's mechanics (Swabbie's legs/lanes/bubbles, the maze, cores and heat, the
   airlock, orbs and Supernova, asteroids, barriers) and the end.
+* `apps/bezgelor_world/test/encounter_sim/redmoon_terror_sim_test.exs` (on demand, `--include encounter_sim`): the 20-bot
+  raid against Mordechai, real time, report in `docs/community/test-reports/`.
 * `apps/bezgelor_world/test/e2e/redmoon_terror_session_test.exs`: six headless clients form a group,
   convert it to a raid, enter world 3032, break out of the Brig (ten kills, Lockjaw), pull Swabbie Ski'Li
   and take him through a wave, the saws and the kill; objectives 4591, 4590, 4558 and Immortal succeed

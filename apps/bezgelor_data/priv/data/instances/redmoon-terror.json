@@ -17698,15 +17698,15 @@
    },
    "role": "boss",
    "script": {
-    "basis": "derived (spells, creatures, anchors) / reference (airlocks at 85/60/35/10 %, timers, anchor positions, the say lines: RaidCore, LUI) / guess (airlock length, junk cadence); docs/raids/redmoon-terror.md \"4. Mordechai Redmoon\"; the airlocks are RedmoonTerror.Mordechai; health: retail/formula x 0.45 (designed)",
+    "basis": "derived (spells, creatures, anchors) / reference (airlocks at 85/60/35/10 %, timers, anchor positions, the say lines: RaidCore, LUI) / guess (airlock length, junk cadence); docs/raids/redmoon-terror.md \"4. Mordechai Redmoon\"; the airlocks are RedmoonTerror.Mordechai; health: set by the encounter simulator (SIM_TUNED, Level 3)",
     "encounter": {
      "tuning": {
       "normal": {
-       "health": 33750000,
+       "health": 4500000,
        "damage_scale": 0.1
       },
       "veteran": {
-       "health": 33750000,
+       "health": 4500000,
        "damage_scale": 0.1
       }
      },
