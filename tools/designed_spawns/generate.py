@@ -136,7 +136,9 @@ def main():
         if t in KILL_GROUP:
             return 'kill', members(data)
         if t == 15:
-            return 'kill', [data] if data in creatures else members(data)
+            # data can be a deleted or "[TEMPLATE]" creature; the objective's TargetGroup then names the targets
+            real = data in creatures and not (name(data) or '').startswith('[TEMPLATE]')
+            return 'kill', list(dict.fromkeys(([data] if real else members(data)) + members(tg)))
         if t == 5 and tg != 0:
             return 'activate', list(dict.fromkeys(named(data, tg) + members(tg)))
         if t in ACTIVATE and named(data, tg):

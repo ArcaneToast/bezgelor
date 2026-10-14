@@ -1180,6 +1180,14 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   ignores `data` for ActivateEntity; "By Leaps and Bounds" (5076) names a
   deleted creature in `data`. Where: `quest/objective_rules.ex`. Status:
   client-derived (found by the day-one run).
+- **Unknown15 ("kill named creatures") also counts a member of its own
+  TargetGroup**, as ActivateEntity does. Basis: in 4 of the 9 objectives of this
+  type that have a TargetGroup, `data` is a deleted creature or a "[TEMPLATE]"
+  Creature2 row and the group holds the named creatures ("What Must Be Done"
+  5922: data 32739, TargetGroup 7097 = Lord Venator 26124); the client's code for
+  this type was not read, so this is the designed reading. Where:
+  `quest/objective_rules.ex` (the designed-spawn tool and the day-one bot read
+  it the same way). Status: designed (found by the Dominion day-one run, #308).
 - **Quest abilities (#92): every unfinished SpellSuccess objective of an
   Accepted quest puts its spell on the quest tracker** with
   ServerQuestSpellShortcut (reason 2, source = the QuestObjective id), and

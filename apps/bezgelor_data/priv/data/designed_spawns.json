@@ -1287,31 +1287,6 @@
   },
   {
    "world_id": 22,
-   "creature_id": 32739,
-   "position": [
-    -4787.698,
-    -950.092,
-    423.596
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 1324,
-   "display_info": 29215,
-   "faction1": 218,
-   "faction2": 218,
-   "level": 50,
-   "respawn_time_ms": 60000,
-   "quest_id": 5922,
-   "role": "kill",
-   "name": "[TEMPLATE](ct)(sh) Mordesh Male Claws (Earth - DPS)s",
-   "basis": "objective 8908 marker WorldLocation2 19487 (kill of 1)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 22,
    "creature_id": 41201,
    "position": [
     -4875.967,

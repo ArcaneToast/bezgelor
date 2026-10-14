@@ -38,7 +38,11 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
       the cage's own spell doesn't), so activating a unit of the TargetGroup
       is the designed reading: it counts like ActivateEntity does.
     * **Unknown15 (15)**, "kill named creatures": like KillCreature, with data
-      a creature or a TargetGroup.
+      a creature or a TargetGroup. The objective's own TargetGroup counts as
+      well: in 4 of the 9 objectives of this type that have one, `data` is a
+      deleted creature or a "[TEMPLATE]" row and the group holds the named
+      creatures ("What Must Be Done" 5922: data 32739, TargetGroup 7097 =
+      Lord Venator 26124). Designed reading, as for ActivateEntity.
 
   `event` is `{:kill | :activate | :interact, creature_id}`; `groups` the
   TargetGroups the creature belongs to, directly or through a group of groups
@@ -123,7 +127,7 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
     case {kind, objective.type} do
       {:kill, t} when t in [@kill_creature, @kill_creature2] -> data == creature_id
       {:kill, t} when t in [@kill_target_group, @kill_target_groups] -> in_group?.(data)
-      {:kill, @unknown15} -> data == creature_id or in_group?.(data)
+      {:kill, @unknown15} -> data == creature_id or in_group?.(data) or in_group?.(tg)
       {:kill, @virtual_collect} -> in_group?.(tg)
       # data 0 + TargetGroup: escort/kill/talk targets as often as objects.
       {:kill, @activate_entity} -> data != creature_id and activate_names?
