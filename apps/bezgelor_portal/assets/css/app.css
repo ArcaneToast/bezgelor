@@ -467,9 +467,12 @@
   background: linear-gradient(135deg, rgba(0, 240, 255, 0.1) 0%, rgba(255, 0, 170, 0.1) 100%);
 }
 
+/* The text block has one height on every card, so the colour panels above it match. */
 .card-feature-content {
   padding: 1.5rem;
   background: rgba(0, 0, 0, 0.5);
+  flex: 0 0 8.5rem;
+  overflow: hidden;
 }
 
 /* ============================================
