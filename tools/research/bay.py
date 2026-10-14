@@ -45,6 +45,10 @@ def technopathy():
                   're-control a thumper "just before the first person\'s Charge dies"')}
 
 
+# the creatures "augmented with Eldan technology" (derived: the descriptions and names), which Technopathy can control
+AUGMENTED = [68325, 68326, 68337, 67700, 69994, 67747, 67750, 67751, 68471, 68473, 67754, 67755, 67756, 67932, 67945, 67752, 67691, 67692]
+
+
 def interactables():
     src = {'67481': {'kind': 'source', 'name': 'Eldan Pylon', 'spell': 79088}, '67482': {'kind': 'source', 'name': 'Eldan Battery', 'spell': 79089},
            '68600': {'kind': 'room_battery', 'name': 'Overcharged Battery', 'spell': 79089}, '68997': {'kind': 'siphon_battery', 'name': 'Overcharged Battery', 'spell': 79089}}
@@ -68,6 +72,12 @@ def interactables():
     }
     out = dict(src)
     out.update(use)
+    for cid in AUGMENTED:
+        out[str(cid)] = {'kind': 'augmented', 'name': cname(cid), 'expend': 79098, 'max_ms': 30000, 'tick_ms': 1500, 'range': 12.0, 'pct': 4.0, 'boss_pct': 0.4,
+                         'basis': ('Technopathy "uses ... can enforce your own will on creatures that\'ve been augmented with Eldan technology" ([DD]); Communing on a creature is a FactionSet (Spell4 79242 / 79433 "Vignette Technopathy"; Expend Target (Augmented Creature) 79098; '
+                                   'Clear Head 79487 / 78324 end it); [QT] "while you can use the Charge to mind-control the adds in the room, we found that burning them down yielded better results": the creature takes the group\'s side for as long as the charge lasts '
+                                   '(at most 30 s) and hurts what is hostile within 12 m every 1.5 s (a share of its health: ours)')}
+    out.update({})
     for v in out.values():
         v.setdefault('provenance', 'guess')
     return out

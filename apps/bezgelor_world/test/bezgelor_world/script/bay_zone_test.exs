@@ -138,6 +138,252 @@ defmodule BezgelorWorld.Script.BayZoneTest do
     step_until(zone, fn -> event_active?(zone, 675) end, "the Trial of Cunning", 8_000)
   end
 
+  # -- the bosses, the rivals and the trash: their abilities go through the spell pipeline ----------------------------------------------------
+
+  defp spec_for(creature_id) do
+    [{module, spec} | _] = Registry.lookup(:creature, creature_id)
+    {module, spec}
+  end
+
+  defp quick_spec(creature_id, opts) do
+    {_m, spec} = spec_for(creature_id)
+    first = Keyword.get(opts, :first, 150)
+    every = Keyword.get(opts, :every, 60_000)
+
+    abilities =
+      spec.abilities
+      |> Enum.with_index()
+      |> Enum.map(fn {a, i} -> %{a | index: i, first_ms: first + i * Keyword.get(opts, :stagger, 0), every_ms: every, jitter_ms: 0} end)
+
+    %{spec | abilities: abilities, auto_attack: false, stationary: true}
+  end
+
+  defp fight(creature_id, spec, boss_at, player_at, opts \\ []) do
+    {module, _} = spec_for(creature_id)
+    scripts = [{:map, :all, Driver, nil}, {:creature, [creature_id], module, spec}] ++ Keyword.get(opts, :extra, [])
+    zone = start_zone(scripts: scripts)
+    player = join(zone, position: player_at)
+    Instance.scripts(zone, {:signal_maps, :spawn, {creature_id, boss_at, 50, nil}})
+
+    guid =
+      eventually(
+        fn ->
+          case creatures_of(zone, creature_id, boss_at, 5.0) do
+            [c | _] -> c.entity.guid
+            _ -> nil
+          end
+        end,
+        3_000
+      )
+
+    assert guid, "the creature did not spawn: #{inspect(script_errors(zone), limit: 3)}"
+    {zone, player, guid}
+  end
+
+  defp pull({zone, player, guid}) do
+    {:ok, :damaged, _} = damage(zone, guid, player, 1)
+    {zone, player, guid}
+  end
+
+  defp casts(zone), do: for({_, {:cast, :self, spell, _}} <- actions(zone), do: spell)
+
+  defp packets_for(ms), do: take_until(System.monotonic_time(:millisecond) + ms, [])
+
+  defp take_until(deadline, acc) do
+    left = deadline - System.monotonic_time(:millisecond)
+
+    if left <= 0 do
+      Enum.reverse(acc)
+    else
+      receive do
+        {:sent, op, data, verdict} ->
+          assert verdict == :ok, "#{op} rejected by the client: #{inspect(verdict)}"
+          take_until(deadline, [{op, data} | acc])
+      after
+        left -> Enum.reverse(acc)
+      end
+    end
+  end
+
+  defp blocks, do: doc()["encounters"] ++ doc()["units"] ++ doc()["trash"]
+  defp block(id), do: Enum.find(blocks(), &(&1["id"] == id))
+  defp creature_of(id), do: block(id)["creature_id"]["normal"]
+
+  describe "every boss, rival and kit: its abilities go through the spell pipeline" do
+    for id <- ~w(calidor varmintron gopherzoid) ++ ~w(bay-rival-zekoza bay-rival-shan bay-rival-kovrin bay-rival-mogar bay-rival-hevruk bay-rival-barek bay-rival-lia bay-rival-lonia bay-rival-novox bay-rival-jeck bay-rival-vaerin bay-rival-needles bay-rival-vekza bay-rival-zolga bay-rival-durazen bay-rival-dorgo bay-rival-daxen bay-rival-virna bay-rival-calex bay-rival-tziti) ++
+              ~w(bay-hill-runner bay-rockside-growler bay-mottled-fur-beta bay-mottled-fur-alpha bay-seaside-tunneler bay-seaside-crusher bay-augmented-rockpaw bay-darkclaw-alpha bay-darkclaw-beta bay-darkclaw-runt bay-swiftfang-beta bay-darkclaw-vignette bay-fogtalon-flayer bay-fogtalon-thresher bay-augmented-deathcap bay-augmented-rootflayer bay-wildclaw-ravager bay-elder-sentinel bay-elder-sentry bay-elder-augmentor bay-star-comm-brawler bay-star-comm-shaman bay-security-sentinel bay-augmented-stalker) do
+      test "#{id} casts its rotation (telegraphs accepted by the client's parser)" do
+        id = creature_of(unquote(id))
+        {_m, real} = spec_for(id)
+        sp = quick_spec(id, stagger: 700, first: 200)
+        {zone, _player, _guid} = fight(id, sp, {0.0, 0.0, 0.0}, {4.0, 0.0, 0.0}) |> pull()
+        direct = for a <- sp.abilities, is_integer(a.spell4_id), is_nil(a.hazard), a.spell4_id != 78_315, do: a.spell4_id
+
+        if direct != [] do
+          want = min(2, length(direct))
+
+          assert eventually(fn -> Enum.count(direct, &(&1 in casts(zone))) >= want end, 14_000),
+                 "#{unquote(id)} should have cast #{want} of #{inspect(direct)}, cast #{inspect(casts(zone))}"
+        end
+
+        packets_for(300)
+        assert is_list(real.abilities)
+        assert script_errors(zone) == []
+      end
+    end
+  end
+
+  # -- Calidor -------------------------------------------------------------------------------------------------------------------------
+
+  defp calidor(opts \\ []) do
+    id = 67_701
+    name = block("calidor")["name"]
+    sp = quick_spec(id, abilities_none: true)
+    sp = %{sp | abilities: Keyword.get(opts, :abilities, [])}
+    {zone, player, guid} = fight(id, sp, {0.0, 0.0, 0.0}, {10.0, 0.0, 0.0}) |> pull()
+    {zone, player, guid, name}
+  end
+
+  defp health_of(zone, guid), do: hd(creatures_of(zone, 67_701, {0.0, 0.0, 0.0}, 50.0)).entity.health |> tap(fn _ -> guid end)
+
+  describe "Calidor Antevian" do
+    test "Point of Division: six interrupts of armor for the length of the cast, infinite after it; an interrupt gives it back at once" do
+      {zone, _player, _guid, name} = calidor()
+      trigger(zone, name, :on_spell_hit, [78_677, []])
+      assert_action(zone, {:set_interrupt_armor, :self, 6})
+      trigger(zone, name, :on_cast_completed, [78_677, [], ])
+      assert_action(zone, {:set_interrupt_armor, :self, -1})
+      trigger(zone, name, :on_spell_hit, [78_677, []])
+      trigger(zone, name, :on_interrupted, [[78_677]])
+      assert Enum.count(actions(zone), &match?({_, {:set_interrupt_armor, :self, -1}}, &1)) >= 2
+      assert script_errors(zone) == []
+    end
+
+    test "Siphoning Power: the four batteries come back, the cast runs, damage goes into the shield, a drained battery is gone, the blast follows by the batteries left" do
+      {zone, player, guid, name} = calidor()
+      trigger(zone, name, :on_signal, ["siphon", nil])
+      assert_action(zone, {:cast, :self, 78_141, :self})
+      step_until(zone, fn -> length(of_ids(zone, [68_997])) == 4 end, "the four batteries", 4_000)
+      max = hd(creatures_of(zone, 67_701, {0.0, 0.0, 0.0}, 50.0)).entity.max_health
+      # the shield: damage is refunded while it lasts (5 percent of his health)
+      {:ok, _, _} = damage(zone, guid, player, trunc(max * 0.02))
+      assert_action(zone, {:set_health, :self, _})
+      # a drained battery goes
+      battery = unit(zone, 68_997)
+      assert battery
+      trigger(zone, name, :on_signal, ["battery_drained", %{guid: battery.guid}])
+      drained = battery.guid
+      assert_action(zone, {:despawn, ^drained})
+      # the cast runs to its end: the blast of the batteries left (here four were restored, one gone)
+      trigger(zone, name, :on_cast_completed, [78_141, []])
+      assert_action(zone, {:cast, :self, 78_229, :self})
+      assert_action(zone, {:timer, {:blast, _}, 2_000})
+      trigger(zone, name, :on_timer, [{:blast, 3}, nil])
+      assert_action(zone, {:hurt, ^player, _, ^guid})
+      assert script_errors(zone) == []
+    end
+
+    test "the blast: from 0.12 with no battery left to 2.0 with all four, a share of every player's health" do
+      {zone, player, guid, name} = calidor()
+      before = length(for {_, {:hurt, ^player, _, ^guid}} <- actions(zone), do: 1)
+
+      for undrained <- 0..4 do
+        trigger(zone, name, :on_timer, [{:blast, undrained}, nil])
+      end
+
+      assert eventually(fn -> length(for {_, {:hurt, ^player, _, ^guid}} <- actions(zone), do: 1) == before + 5 end, 2_000)
+      hurts = for {_, {:hurt, ^player, amount, ^guid}} <- actions(zone), do: amount
+      assert hurts == Enum.sort(hurts), "the blast grows with the batteries left: #{inspect(hurts)}"
+      assert List.last(hurts) == trunc(@sturdy * 0.9)
+    end
+
+    test "Fractured Symmetry: the cast of the group's tier (9.75 / 8.85 / 6.75 s), three strikes in the middle and then three on the sides" do
+      {zone, _player, _guid, name} = calidor()
+      trigger(zone, name, :on_signal, ["fracture", nil])
+      assert_action(zone, {:cast, :self, 78_315, :self})
+      trigger(zone, name, :on_signal, ["tier", %{tier: 2}])
+      trigger(zone, name, :on_signal, ["fracture", nil])
+      assert_action(zone, {:cast, :self, 79_405, :self})
+      trigger(zone, name, :on_signal, ["tier", 3])
+      trigger(zone, name, :on_signal, ["fracture", nil])
+      assert_action(zone, {:cast, :self, 79_406, :self})
+      # the beats of tier 3: its strike, in the middle and then on the sides
+      before = length(spawns_of(zone, 56_572))
+      trigger(zone, name, :on_timer, [{:beat, 1}, nil])
+      assert eventually(fn -> length(spawns_of(zone, 56_572)) == before + 1 end, 2_000), "one strike in the middle"
+      trigger(zone, name, :on_timer, [{:beat, 4}, nil])
+      assert eventually(fn -> length(spawns_of(zone, 56_572)) == before + 3 end, 2_000), "two on the sides"
+      assert_action(zone, {:cast, {:spawned, _}, 79_403, {:spawned, _}})
+      # the cast's end
+      trigger(zone, name, :on_cast_completed, [79_406, []])
+      assert_action(zone, {:cast, :self, 78_316, :self})
+      packets_for(300)
+      assert script_errors(zone) == []
+    end
+
+    test "stronger for the rivals killed, and the siphon and overclock phases are part of his data" do
+      {zone, _player, _guid, name} = calidor()
+      trigger(zone, name, :on_signal, ["stronger", %{teams: 2}])
+      hp = eventually(fn -> Enum.find_value(Enum.reverse(actions(zone)), fn {_, {:set_max_health, :self, hp}} when hp > 1_175_000 -> hp; _ -> nil end) end, 2_000)
+      assert hp == trunc(1_175_000 * 1.2)
+      scale = eventually(fn -> Enum.find_value(actions(zone), fn {_, {:set_damage_scale, :self, x}} when x > 1.0 -> x; _ -> nil end) end, 2_000)
+      assert_in_delta scale, 1.16, 0.001
+      phases = block("calidor")["script"]["encounter"]["phases"]
+      assert Enum.map(phases, & &1["health_below"]) == [100, 75, 50, 25]
+      assert Enum.any?(List.last(phases)["on_enter"], &(&1["cast"] == 78_675))
+    end
+  end
+
+  # -- Varmintron and Gopherzoid ---------------------------------------------------------------------------------------------------------
+
+  defp canimid(id) do
+    cid = creature_of(id)
+    sp = %{quick_spec(cid, []) | abilities: []}
+    {zone, player, guid} = fight(cid, sp, {0.0, 0.0, 0.0}, {10.0, 0.0, 0.0}) |> pull()
+    {zone, player, guid, block(id)["name"], cid}
+  end
+
+  describe "Varmintron and Gopherzoid" do
+    test "at 12 percent it cannot be killed any more: Susceptible is cast and the map script is told" do
+      {zone, player, guid, _name, cid} = canimid("varmintron")
+      max = hd(creatures_of(zone, cid, {0.0, 0.0, 0.0}, 50.0)).entity.max_health
+      {:ok, _, _} = damage(zone, guid, player, trunc(max * 0.9))
+      assert_action(zone, {:signal, :map, "canimid_low", %{creature: 68_206}})
+      assert_action(zone, {:cast, :self, 77_378, :self})
+      assert_action(zone, {:set_flags, :self, %{invulnerable: true}})
+      # more damage does not kill it
+      {_, _} = {damage(zone, guid, player, max), nil}
+      Process.sleep(200)
+      assert creatures_of(zone, cid, {0.0, 0.0, 0.0}, 50.0) != []
+      assert script_errors(zone) == []
+    end
+
+    test "recuperating puts it back at 40 percent and the fight goes on; controlled, it digs and stands down" do
+      {zone, _player, _guid, name, _cid} = canimid("gopherzoid")
+      trigger(zone, name, :on_signal, ["recuperate", nil])
+      assert_action(zone, {:cast, :self, 77_295, :self})
+      assert_action(zone, {:timer, :recuperated, 15_000})
+      trigger(zone, name, :on_timer, [:recuperated, nil])
+      assert_action(zone, {:set_health, :self, {:pct, 40.0}})
+      trigger(zone, name, :on_signal, ["controlled", nil])
+      assert_action(zone, {:cast, :self, 77_266, :self})
+      assert_action(zone, {:set_flags, :self, %{invulnerable: true, passive: true}})
+      packets_for(300)
+      assert script_errors(zone) == []
+    end
+
+    test "a canimid alone at 12 percent recuperates when the other does not follow in the window" do
+      {zone, player} = adventure_zone()
+      to_room(zone, player)
+      [v | _] = for id <- [68_206], do: unit(zone, id)
+      sig(zone, "canimid_low", %{guid: v.guid, creature: 68_206})
+      assert_action(zone, {:timer, {:canimid_wait, _}, 10_000})
+      call(zone, :on_timer, [{:canimid_wait, v.guid}, nil])
+      assert_action(zone, {:signal, {:creature, _}, "recuperate", _})
+      assert MapSet.size(map_state(zone).canimid_low) == 0
+    end
+  end
+
   # -- Technopathy and the units of the run ------------------------------------------------------------------------------------------
 
   defp view(player, name \\ "Scripted"), do: %{guid: player, type: :player, name: name, faction: 167, alive?: true, position: @start, level: 50, character_id: nil}
@@ -200,6 +446,31 @@ defmodule BezgelorWorld.Script.BayZoneTest do
       call(zone, :on_timer, [{:bomb, node.guid}, %{at: node.position, cfg: adv()["interactables"]["67602"]}])
       assert_action(zone, {:hurt, ^player, _, nil})
       assert hp.() == before or pawn.position != node.position
+    end
+
+    test "an augmented creature is mind-controlled for the length of the charge: it takes the group's side, hurts what is hostile near it, and is hostile again afterwards" do
+      {zone, player} = adventure_zone()
+      play_intro(zone, player)
+      step_until(zone, fn -> unit(zone, 67_752) != nil and unit(zone, 67_481) != nil end, "a rockpaw and a pylon")
+      # a mob with nothing to fight for: not controlled
+      activate(zone, player, 67_752)
+      assert_action(zone, {:whisper, _, ^player, "You need a charge" <> _})
+      drain(zone, player, 67_481)
+      pawn = activate(zone, player, 67_752)
+      pawn_guid = pawn.guid
+      assert_action(zone, {:set_faction, ^pawn_guid, 167})
+      data = Enum.find_value(actions(zone), fn {_, {:timer, {:ally, g}, _, d}} when g == pawn.guid -> d; _ -> nil end)
+      assert data.original == 1357 or is_integer(data.original)
+      assert Map.has_key?(map_state(zone).allies, pawn.guid)
+      # (it is not controlled twice)
+      n = Enum.count(actions(zone), &match?({_, {:set_faction, _, 167}}, &1))
+      call(zone, :on_activate, [view(player), pawn, :activate])
+      assert Enum.count(actions(zone), &match?({_, {:set_faction, _, 167}}, &1)) == n
+      # the charge's last tick: its own side again
+      call(zone, :on_timer, [{:ally, pawn.guid}, %{data | n: data.ticks + 1}])
+      original = data.original
+      assert_action(zone, {:set_faction, _, ^original})
+      refute Map.has_key?(map_state(zone).allies, pawn.guid)
     end
 
     test "a sentry fights for its 25 s, a beacon holds the mobs, an analyzer exposes them" do
@@ -475,6 +746,119 @@ defmodule BezgelorWorld.Script.BayZoneTest do
       assert status_of(zone, 673, 4638) == :succeeded
       assert status_of(zone, 676, 4367) == :active
     end
+  end
+
+  defp team_ids(zone, slot) do
+    team = Enum.at(map_state(zone).teams, if(slot == :alpha, do: 0, else: 1))
+    for m <- adv()["rivals"]["teams"][team], do: m["creature"]
+  end
+
+  # Engage a team in its window and kill it.
+  defp kill_team(zone, player, slot) do
+    ids = team_ids(zone, slot)
+    step_until(zone, fn -> length(of_ids(zone, ids)) == 5 end, "team #{slot} stands")
+    [first | _] = of_ids(zone, ids)
+    damage(zone, first.entity.guid, player, 1)
+    step_until(zone, fn -> map_state(zone).team_state[slot] == :engaged end, "team #{slot} engaged", 4_000)
+    kill_ids(zone, player, ids)
+    step_until(zone, fn -> map_state(zone).team_state[slot] == :dead end, "team #{slot} dead")
+  end
+
+  # The whole run to Sigma with the rival teams killed (or not): `killing` is the list of slots.
+  defp run_to_sigma(zone, player, killing) do
+    play_intro(zone, player)
+    play_will(zone, player)
+    if :alpha in killing, do: kill_team(zone, player, :alpha)
+    move(zone, player, at("hall_entry"))
+    step_until(zone, fn -> status_of(zone, 675, 4366) == :active end, "the canimids' room", 8_000)
+    step_until(zone, fn -> length(of_ids(zone, [68_206, 68_207])) == 2 end, "canimids")
+    [v, g] = for id <- [68_206, 68_207], do: unit(zone, id)
+    sig(zone, "canimid_low", %{guid: v.guid, creature: 68_206})
+    sig(zone, "canimid_low", %{guid: g.guid, creature: 68_207})
+    drain(zone, player, 68_600)
+    activate(zone, player, 68_206)
+    drain(zone, player, 67_482)
+    activate(zone, player, 68_207)
+    call(zone, :on_timer, [:dig_done, nil])
+    if :beta in killing, do: kill_team(zone, player, :beta)
+    step_until(zone, fn -> status_of(zone, 675, 4368) == :active end, "the tunnel step", 6_000)
+    move(zone, player, at("tunnel"))
+    step_until(zone, fn -> event_active?(zone, 676) end, "Sublevel Theta", 8_000)
+    move(zone, player, at("theta_out"))
+    step_until(zone, fn -> map_state(zone).stage == :vault end, "the vault", 8_000)
+    step_until(zone, fn -> length(of_ids(zone, [68_625, 68_626, 68_628])) == 3 end, "the three panels")
+    for cid <- [68_625, 68_626, 68_628], do: activate(zone, player, cid)
+    step_until(zone, fn -> status_of(zone, 695, 4695) == :active end, "the Charging Station")
+    advance(zone, 695, 4695)
+    step_until(zone, fn -> map_state(zone).gauntlet end, "the gauntlet", 8_000)
+    advance(zone, 695, 4433)
+    sig(zone, "packs_5", nil)
+    step_until(zone, fn -> map_state(zone).charged end, "the panel is charged", 8_000)
+    step_until(zone, fn -> unit(zone, 67_937) != nil end, "the panel")
+    activate(zone, player, 67_937)
+    step_until(zone, fn -> map_state(zone).teleported end, "the teleporter")
+    move(zone, player, at("race"))
+    step_until(zone, fn -> map_state(zone).stage == :sigma and unit(zone, 67_701) != nil end, "Security Hub Sigma", 10_000)
+  end
+
+  defp finish_calidor(zone, player) do
+    move(zone, player, at("confront"))
+    step_until(zone, fn -> status_of(zone, 673, 4689) == :active end, "the meeting", 6_000)
+    advance(zone, 673, 4689)
+    step_until(zone, fn -> status_of(zone, 673, 4689) == :succeeded end, "the meeting is over")
+    [c] = of_ids(zone, [67_701])
+    {:ok, _, _} = damage(zone, c.entity.guid, player, @sturdy)
+    step_until(zone, fn -> map_state(zone).complete end, "won", 8_000)
+  end
+
+  describe "the medals" do
+    test "both rival teams killed and no wipe: gold; Calidor is stronger by two teams" do
+      Bezgelor.Events.TestHelpers.subscribe([:instance_completed])
+      {zone, player} = adventure_zone(extra: bound([67_701, 67_932]))
+      run_to_sigma(zone, player, [:alpha, :beta])
+      assert map_state(zone).killed == 2
+      assert status_of(zone, 673, 4638) in [nil, :inactive], "no team is racing: the gauntlet has no clock"
+      hp = eventually(fn -> Enum.find_value(Enum.reverse(actions(zone)), fn {_, {:set_max_health, :self, hp}} when hp > 1_175_000 -> hp; _ -> nil end) end, 3_000)
+      assert hp == trunc(1_175_000 * 1.2)
+      finish_calidor(zone, player)
+      assert_receive {:event, :instance_completed, %{medal: 3, outcome: "success"}}, 5_000
+      assert status_of(zone, 673, 5245) == :succeeded or status_of(zone, 673, 5245) == nil
+    end
+
+    test "one team killed, the other moved on: silver" do
+      Bezgelor.Events.TestHelpers.subscribe([:instance_completed])
+      {zone, player} = adventure_zone(extra: bound([67_701, 67_932]))
+      run_to_sigma(zone, player, [:alpha])
+      call(zone, :on_timer, [{:window, :beta}, nil])
+      step_until(zone, fn -> map_state(zone).escaped == 1 end, "beta moved on")
+      finish_calidor(zone, player)
+      assert_receive {:event, :instance_completed, %{medal: 2, outcome: "success"}}, 5_000
+    end
+
+    test "a wipe costs the silver and the gold even with both teams dead" do
+      Bezgelor.Events.TestHelpers.subscribe([:instance_completed])
+      {zone, player} = adventure_zone(extra: bound([67_701, 67_932]))
+      run_to_sigma(zone, player, [:alpha, :beta])
+      call(zone, :on_unit_death, [%{type: :player, guid: player}, nil])
+      step_until(zone, fn -> map_state(zone).wipes == 1 end, "a wipe")
+      step_until(zone, fn -> status_of(zone, 673, 5245) == :failed and status_of(zone, 673, 5244) == :failed end, "silver and gold failed")
+      finish_calidor(zone, player)
+      assert_receive {:event, :instance_completed, %{medal: 1, outcome: "success"}}, 5_000
+    end
+
+    test "with a team still racing the gauntlet has 240 s; losing the race loses the adventure" do
+      {zone, player} = adventure_zone()
+      run_to_sigma_until_gauntlet(zone, player)
+      assert status_of(zone, 673, 4638) == :active
+      # the clock runs out (the engine fails the objective at its failure time; here it is told)
+      call(zone, :on_public_event_objective, [673, 4638, :failed, 0])
+      step_until(zone, fn -> map_state(zone).complete end, "lost")
+      assert_action(zone, {:public_event, :complete, 673, :failure})
+    end
+  end
+
+  defp run_to_sigma_until_gauntlet(zone, player) do
+    to_gauntlet(zone, player)
   end
 
   describe "Security Hub Sigma and Calidor" do

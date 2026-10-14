@@ -78,6 +78,7 @@ defmodule BezgelorWorld.Scripts.BayOfBetrayal do
       draining: %{},
       controlled: %{},
       sentries: MapSet.new(),
+      allies: %{},
       carrying: %{},
       battery: adv["canimids"]["battery"]["capacity"],
       room: false,
@@ -313,7 +314,7 @@ defmodule BezgelorWorld.Scripts.BayOfBetrayal do
   end
 
   # (Technopathy's uses)
-  defp use_unit(kind, cfg, player, unit, s, ctx) when kind in ["bomb", "sentry", "beacon", "analyzer", "thumper", "pillar", "canimid"] do
+  defp use_unit(kind, cfg, player, unit, s, ctx) when kind in ["bomb", "sentry", "beacon", "analyzer", "thumper", "pillar", "canimid", "augmented"] do
     if kind == "canimid" and not window_open?(s, ctx) do
       [whisper(unit, player, "It does not answer yet.")]
     else
@@ -326,7 +327,7 @@ defmodule BezgelorWorld.Scripts.BayOfBetrayal do
           mechanic("technopathy", kind)
           Logger.debug("[Dungeon] Bay of Betrayal: #{player.name} spends a charge on #{cfg["name"]} (#{div(ms, 1000)} s)", zone_id: @world)
           spent = [{:apply_aura, player.guid, tcfg()["after_expend"]}, {:remove_aura, player.guid, tcfg()["aura"]}]
-          {more, s} = expend(kind, cfg, unit, ms, s, ctx)
+          {more, s} = expend(kind, cfg, Map.put(unit, :by, player), ms, s, ctx)
           {spent ++ more, s}
       end
     end
@@ -428,6 +429,22 @@ defmodule BezgelorWorld.Scripts.BayOfBetrayal do
     {[], %{s | controlled: Map.put(s.controlled, unit.guid, now(ctx) + ms)}}
   end
 
+  # An augmented creature is mind-controlled: it is the group's for as long as the charge lasts (at most `max_ms`) and fights what is hostile round it.
+  defp expend("augmented", cfg, unit, ms, s, ctx) do
+    c = Context.creature(ctx, unit.guid)
+
+    if c == nil or not c.alive? or Map.has_key?(s.allies, unit.guid) do
+      {[], s}
+    else
+      ticks = max(div(min(ms, cfg["max_ms"]), cfg["tick_ms"]), 1)
+      faction = unit.by.faction
+      data = %{n: 1, ticks: ticks, cfg: cfg, original: c.faction, faction: faction}
+      mechanic("augmented", "controlled")
+
+      {[{:set_faction, unit.guid, faction}, {:evade, unit.guid}, {:timer, {:ally, unit.guid}, cfg["tick_ms"], data}], %{s | allies: Map.put(s.allies, unit.guid, c.faction)}}
+    end
+  end
+
   defp expend("canimid", _cfg, unit, ms, s, ctx) do
     s = %{s | controlled: Map.put(s.controlled, unit.guid, now(ctx) + ms)}
     both_controlled(s, ctx)
@@ -440,6 +457,7 @@ defmodule BezgelorWorld.Scripts.BayOfBetrayal do
   def on_timer({:bomb, _guid}, data, ctx), do: bomb(data, state(ctx), ctx)
   def on_timer({:sentry, guid}, data, ctx), do: sentry(guid, data, state(ctx), ctx)
   def on_timer({:analyzer, guid}, data, ctx), do: analyzer(guid, data, state(ctx), ctx)
+  def on_timer({:ally, guid}, data, ctx), do: ally(guid, data, state(ctx), ctx)
   def on_timer(:flood, _data, ctx), do: flood(state(ctx), ctx)
   def on_timer(:regen, _data, ctx), do: regen(state(ctx))
   def on_timer({:flood_gone, tag}, _data, _ctx), do: [{:despawn, {:spawned, tag}}]
@@ -535,6 +553,29 @@ defmodule BezgelorWorld.Scripts.BayOfBetrayal do
     ticks = div(cfg["duration_ms"], cfg["tick_ms"])
     again = if n < ticks, do: [{:timer, {:analyzer, guid}, cfg["tick_ms"], %{n: n + 1, cfg: cfg, at: at}}], else: []
     {marks ++ again, s}
+  end
+
+  # A controlled creature fights for the group; when the charge is over it is as hostile as it was.
+  defp ally(guid, %{n: n, ticks: ticks, cfg: cfg, original: original, faction: faction} = data, s, ctx) do
+    c = Context.creature(ctx, guid)
+    bosses = adventure()["bosses"] || []
+
+    cond do
+      c == nil or not c.alive? ->
+        {[], %{s | allies: Map.delete(s.allies, guid)}}
+
+      n > ticks ->
+        {[{:set_faction, guid, original}], %{s | allies: Map.delete(s.allies, guid)}}
+
+      true ->
+        hits =
+          for h <- hostiles_near(ctx, c.position, cfg["range"]), h.guid != guid, h.faction != faction, is_integer(h.max_health) do
+            share = if h.creature_id in bosses, do: cfg["boss_pct"], else: cfg["pct"]
+            {:hurt, h.guid, max(trunc(h.max_health * share / 100), 1), guid}
+          end
+
+        {hits ++ [{:timer, {:ally, guid}, cfg["tick_ms"], %{data | n: n + 1}}], s}
+    end
   end
 
   defp hostile_hits(ctx, at, radius, pct, boss_pct) do
