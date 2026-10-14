@@ -8,12 +8,12 @@ This page compares what Bezgelor holds with the facts harvested from archived re
 
 | What | Count |
 |---|---:|
-| creatures in scope | 5,336 |
+| creatures in scope | 5,343 |
 | creatures with a fact | 2,676 |
 | creatures in scope with no name in our texts (cannot be matched) | 15 |
-| built-instance bosses and minibosses | 478 |
-| of those, with a fact | 320 |
-| built-instance creatures in scope | 1,821 |
+| built-instance bosses and minibosses | 495 |
+| of those, with a fact | 324 |
+| built-instance creatures in scope | 1,829 |
 | built-instance creatures with a fact | 943 |
 | vendors in scope (vendor_inventories.json) | 92 |
 | vendors with retail stock | 78 |
@@ -33,16 +33,16 @@ The ids in the facts are the client's: ability rows: 7,737; ability spell ids th
 
 | Area | confirmed | contradicted | filled | no source |
 |---|---:|---:|---:|---:|
-| creature level | 2398 | 95 | 59 | 2784 |
-| creature health | 1911 | 623 | 0 | 2802 |
-| creature abilities | 75 | 50 | 1619 | 3592 |
-| creature health vs retail capture | 2242 | 15 | 0 | 3079 |
-| guide numbers (Dulfy, patch notes) | 12 | 12 | 39 | 0 |
-| instance creature level | 858 | 4 | 3 | 956 |
-| instance creature health | 517 | 344 | 0 | 960 |
-| instance creature abilities | 75 | 50 | 736 | 960 |
+| creature level | 2398 | 95 | 59 | 2791 |
+| creature health | 1911 | 623 | 0 | 2809 |
+| creature abilities | 75 | 50 | 1619 | 3599 |
+| creature health vs retail capture | 2242 | 15 | 0 | 3086 |
+| guide numbers (Dulfy, patch notes) | 12 | 12 | 52 | 0 |
+| instance creature level | 858 | 4 | 3 | 964 |
+| instance creature health | 517 | 344 | 0 | 968 |
+| instance creature abilities | 75 | 50 | 736 | 968 |
 | vendor stock | 9 | 56 | 13 | 14 |
-| drop pools | 22 | 748 | 466 | 4100 |
+| drop pools | 22 | 748 | 466 | 4107 |
 | quest level | 652 | 2 | 0 | 145 |
 | quest minimum level | 652 | 2 | 0 | 145 |
 | quest giver | 537 | 2 | 50 | 210 |
@@ -279,7 +279,7 @@ Dulfy's numbers are for level-50 veteran mode, rounded as the guide rounds them 
 | The Ruins of Kel Voreth | dungeon_level | 25 | 25 | confirmed |
 | Sanctuary of the Swordmaiden | dungeon_level | 40 | 40 | confirmed |
 
-39 further facts have no counterpart in our data (listed in the JSON): Aethros, Blood Pit Gladiator, Blood Pit Necromancer, Doomthorn, Enslaved Augmentor, Enslaved Protector, Hellrose Bowl, Laveka the Dark-Hearted, Metal Maw, Metal Maw Prime, Mordechai Redmoon, Overseer Drift-Catcher....
+52 further facts have no counterpart in our data (listed in the JSON): Aethros, Blood Pit Gladiator, Blood Pit Necromancer, Doomthorn, Enslaved Augmentor, Enslaved Protector, Hellrose Bowl, Initialization Core Y-83, Laveka the Dark-Hearted, Metal Maw, Metal Maw Prime, Mordechai Redmoon....
 
 ## Open-world creatures
 
