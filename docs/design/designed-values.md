@@ -2405,7 +2405,7 @@ The scripting layer's own choices (`BezgelorWorld.Script`, `Zone.Scripts`,
 - `A cinematic actor's own keyframes (NF Actor.AddVisibility) are sent after its initial packets` — NF collects them and never sends them (the tutorial hologram never flickers) — `BezgelorWorld.Cinematic.actor_packets/1` — NF deviation
 - `Everstar Grove's second camera: spline mode 0, delay 4133` — NF passes 4133 as the mode; its transition is at 4133 ms, so the delay is probably what was intended — `Cinematic.EverstarGroveOnCreate` — NF deviation
 - `Cinematic unit and visual effect ids from one counter at 0x40000000, wrapping below 0x80000000` — NF GlobalCinematicManager starts there and never wraps — `BezgelorWorld.Cinematic.next_id/0` — NF-equivalent
-- `A creature casting a scripted spell stands, faces its target and doesn't swing for the spell's cast time plus channel` — NF: "non-player entities will be stood still to cast"; our creatures chase, so the script holds them — `Zone.ScriptHooks.creature_cast/5`, `CreatureCombat` (`casting_until`) — designed
+- `A creature casting a scripted spell stands, faces its target and doesn't swing for the spell's cast bar` — NF: "non-player entities will be stood still to cast"; our creatures chase, so the script holds them. The cast bar is the client's (`Spell.CastMethod.duration/1`, WildStar64.exe 0x14053d1f0): a channel's channelMaxTime, a Multiphase spell without a cast time its phases, any other spell its cast time; until #293 it was cast time plus channelMaxTime for every spell, which held Gruh'ar 9 s for his 3 s Fatal Shot and 3,562 Spell4 rows of other methods with channel columns likewise — `Zone.ScriptHooks.creature_cast/5`, `CreatureCombat` (`casting_until`) — designed (the stand-still), client (the length)
 - `A creature's telegraphs are placed at cast start and sent in ServerSpellStart; they hit at execution where they were placed` — NF Spell.Cast InitialiseTelegraphs for non-players; players' stay at execution — `Spell.Caster.start/5` — NF port
 - `An encounter ability whose timer fires while the boss is casting tries again after 500 ms` — abilities compete for the boss; the first free timer wins — `Script.Encounter:@busy_retry_ms` — designed
 - `Encounter targets random_player, nearest and farthest search live players within 40 units of the boss` — a typical boss room radius; falls back to its target — `Script.EncounterSpec:@random_player_range` — designed, to tune per encounter
@@ -2459,7 +2459,8 @@ it is designed.
 - `Health-bar objectives (type flag 0x02) send the unit's health as Count and max health as DynamicMax, once a second when changed` — the client draws GetCount/GetRequiredCount as the bar — `PublicEvent.damaged/5`, `PublicEvent.flush/1` — derived (client)
 - `Units of a definition are found within 2 x the radius of the anchor; the scan stops once every unit objective has a unit` — bounds the per-second scan of the zone's creatures — `Zone.PublicEvents.tag_static_units/3` — designed
 - `Event history and participations are written off the zone process` — a slow database never stalls the zone — `Zone.PublicEvents.record_run/5` — designed
-- `Prerequisite types 117 (PublicEvent) and 118 (PublicEventObjective) read the events the player is a member of; an objective of any other event reads status 0` — the client's functions (WildStar64.exe 1.7.8.16042 FUN_1404A0540 and FUN_1404A0590) look the event and objective up in the manager's map, which holds exactly the events the client was sent; "known" is read as "the player is in it" — `Zone.PublicEvents.unit_view/2`, `Spell.Prerequisite`; only quest checks (`Instance.quest_ctx/3`) pass the view, spell and aura units read as in no event — designed (client-derived)
+- `Prerequisite types 117 (PublicEvent) and 118 (PublicEventObjective) read the events the player is a member of; an objective of any other event reads status 0` — the client's functions (WildStar64.exe 1.7.8.16042 FUN_1404A0540 and FUN_1404A0590) look the event and objective up in the manager's map, which holds exactly the events the client was sent; "known" is read as "the player is in it" — `Zone.PublicEvents.unit_view/2`, `Spell.Prerequisite`; quest checks (`Instance.quest_ctx/3`), the player's casts and the aura persistence checks (`Instance.spell_unit/3`, since #312) pass the view — designed (client-derived)
+- `Prerequisite type 120 (PublicEventTeam): the joined team is the team the server sent the player in ServerPublicEventStart (the participant's team: 1, Public Team, unless the definition maps factions to teams); only active events count` — the client's FUN_1404A0760 compares `value` with the slot its Lua PublicEvent:GetJoinedTeam returns (the established reading is in the semantic registry); that the slot holds the PublicEventTeamId of ServerPublicEventStart is the one message that carries a team (the store was not traced) — `PublicEvent.team_of/2`, `Zone.PublicEvents.unit_view/2` — designed (client-derived), #312
 - `Checklist objectives (types 4 and 18) send a bitmask with as many low bits set as entries done` — the client's GetCount returns the number of set bits of the status count for these two types only (objective vtable +0x98), so a plain count of 3 read as 2 entries and 4 as 1; which entries the retail server flagged is unknown, only their number reaches the tracker — `PublicEvent.checklist_mask/1` — derived (client)
 - `Exterminate (20) with count 0: Count is the units killed and DynamicMax alive + killed, so the tracker reads "n of m"` — the client's "Remaining N" form (tracker and nameplate reward icon) expects Count to be the units left and DynamicMax 0; both complete the objective; recorded as a known difference in the registry's client differential — `PublicEvent.dynamic_units/3`, `PublicEvent.status_view/1` — designed
 
@@ -4967,8 +4968,9 @@ spawn carries its own label and basis.
   completes (an interrupt that gets through stops it); the quick-time break is not
   built. Feeding Frenzy at 75%: interrupt armor 0, +1 per interrupt that gets through
   (back to 0 after 20 s). Devour Flesh is cast only when meat is on the floor and
-  eats the nearest piece 2.1 s later (the heal is the spell's own; a piece a player
-  used first is not his). A player who uses a piece gets Feeling... full? (80371).
+  eats the nearest piece when its 2 s cast completes, not if an interrupt got through
+  (the heal is the spell's own; a piece a player used first is not his). Both casts act on
+  the pipeline's completion (`on_cast_completed`, #293), not on fixed timers 0.1 s longer. A player who uses a piece gets Feeling... full? (80371).
   Four pieces per Meat Wave, two totems (three in the frenzy), 25,000 health each
   (reference).** Basis: derived spells and texts, reference mechanics, guess the
   numbers and cadence. Where: `Skullcano.Tugga`, `Skullcano.Meat`.
@@ -4983,7 +4985,10 @@ spawn carries its own label and basis.
   spells, reference mechanics, guess the geometry, heights and numbers (the jump is
   a question for the client). Where: `Skullcano.Thunderfoot`.
 - **Octog: he has no interrupt armor except 1 while he casts Shred, which always
-  follows Hookshot 2.2 s later on the player pulled; Radio Dispatch's pod falls on a
+  follows Hookshot 2.2 s later on the player pulled, until the 2.5 s Multiphase cast
+  completes (`on_cast_completed`; the 5.6 s window of the guides' "cast + 3 s channel"
+  is not what the client runs, #293; a 4.5 s safety net closes it if the cast never
+  started: designed); Radio Dispatch's pod falls on a
   player (a hazard unit) and Razooki lands there 4 s later; three Monkey Mines every
   22 s below 70% (every 30 s on veteran in the first phase); a mine he stands in
   stacks Broken Armor (63273). The Ink Shield (every 95 s below 70%) makes him
@@ -4993,8 +4998,13 @@ spawn carries its own label and basis.
   cannot take off a creature), cadence and counts. Where: `Skullcano.Octog`,
   `Skullcano.Squirg`, `Skullcano.MonkeyMine`.
 - **Quartermaster Gruh'ar: 3 interrupt armor (reference); veteran Fatal Shot kills
-  its target 9.3 s after it starts unless an interrupt got through.** Basis:
-  reference, derived spell, guess cadence. Where: `Skullcano.Gruhar`.
+  its target when its 3 s cast completes unless an interrupt got through.** Fatal
+  Shot (63677) is a Normal cast with channel columns, which the client does not read
+  (it builds channel data only for Channeled spells, WildStar64.exe 0x14055eb0a), so
+  the guides' "3 s cast, then a channel" is a 3 s window (#293; it was 9.3 s, the last
+  6.3 s of it impossible to interrupt). A 5 s safety net forgets a shot whose cast
+  never started (designed). Basis: reference, client, derived spell, guess cadence.
+  Where: `Skullcano.Gruhar`.
 - **Mordechai: three laser phases (at the pull, 75%, 45%) of 30, 24 and 20 s, each
   followed by a boss phase; a Molten Torrent cross (39391, veteran 63328) from an
   invisible unit on the Terraformer every 2.0, 1.6 and 1.2 s, each turned 22.5 degrees

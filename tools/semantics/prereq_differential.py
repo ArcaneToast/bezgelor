@@ -69,6 +69,7 @@ def eligible(pid, rows):
 def states_for(ids, rows, quests, rng, n):
     conds = [c for i in ids for c in conditions(rows[i]) if c[0]]
     levels, races, classes, factions, paths, worlds, spells, quest_ids = set(), set(), set(), {166, 167}, {0, 1, 2, 3}, {426}, set(), set()
+    events = {}
     for t, _cmp, obj, val in conds:
         if t == 1:
             levels |= {max(1, val - 1), max(1, val), min(50, val + 1)}
@@ -86,6 +87,8 @@ def states_for(ids, rows, quests, rng, n):
             worlds.add(obj)
         elif t in (243, 250):
             factions.add(val)
+        elif t == 120:
+            events.setdefault(obj, set()).add(val)
     levels = sorted(levels | {1, 50})
     races = sorted(races | {1, 4})
     classes = sorted(classes | {1, 2})
@@ -105,6 +108,11 @@ def states_for(ids, rows, quests, rng, n):
             "quests": {str(q): rng.choice([1, 2, 3, 4, 5, 6, 7])
                        for q in sorted(quest_ids) if q in quests and rng.random() < 0.75},
         }
+        # public events the client knows (type 120 rows only): active or not, joined on the tested team or another
+        known = {str(e): {"active": rng.random() < 0.8, "team": rng.choice(sorted(teams | {0, 1, max(teams) + 1}))}
+                 for e, teams in sorted(events.items()) if rng.random() < 0.75}
+        if events:
+            unit["events"] = known
         out.append(unit)
     return out
 

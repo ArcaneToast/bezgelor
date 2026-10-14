@@ -958,16 +958,24 @@ defmodule BezgelorWorld.Zone.PublicEvents do
   `:public_event_objectives`, objective id => PublicEventStatus code (0 Inactive,
   1 Active, 2 Succeeded, 3 Failed) for the objectives of those events. The
   client knows exactly the events it was told about (it reads a status of 0 for
-  an objective of any other event).
+  an objective of any other event). Type 120 reads `:public_event_teams`, event
+  id => the team the player joined (the `PublicEventTeamId` of its
+  ServerPublicEventStart), for the active events the player is in.
   """
-  @spec unit_view(map(), non_neg_integer()) :: %{public_events: MapSet.t(), public_event_objectives: map()}
+  @spec unit_view(map(), non_neg_integer()) :: %{
+          public_events: MapSet.t(),
+          public_event_objectives: map(),
+          public_event_teams: %{non_neg_integer() => non_neg_integer()}
+        }
   def unit_view(state, guid) do
     mine = for {id, e} <- get(state).events, PublicEvent.member?(e, guid), do: {id, e}
 
     %{
       public_events: MapSet.new(mine, &elem(&1, 0)),
       public_event_objectives:
-        for({_id, e} <- mine, {oid, o} <- e.objectives, into: %{}, do: {oid, status_code(o.status)})
+        for({_id, e} <- mine, {oid, o} <- e.objectives, into: %{}, do: {oid, status_code(o.status)}),
+      public_event_teams:
+        for({id, e} <- mine, PublicEvent.active?(e), team = PublicEvent.team_of(e, guid), into: %{}, do: {id, team})
     }
   end
 

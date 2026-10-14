@@ -12,9 +12,13 @@ defmodule BezgelorWorld.Scripts.Skullcano.Tugga do
       interrupt that gets through raises it by one (74841), falling back after 20 s
       without one (74842 "Remove Increased Interrupt Armor": the 20 s is a guess).
     * **Devour Flesh** (41010): cast only when a piece of Flesh of the Fallen lies on the
-      floor. When the cast ends the nearest piece still there is eaten (it
+      floor. When the cast completes the nearest piece still there is eaten (it
       goes, he is healed by the spell, challenge 941 "Stew-Shaman Tugga's Diet" is
-      lost). A piece a player used first (`Skullcano.Meat`) is not his.
+      lost); an interrupt that gets through saves it. A piece a player used first
+      (`Skullcano.Meat`) is not his.
+
+  Both casts act when the pipeline completes them (`on_cast_completed`, #293): a fixed
+  timer a little longer than the cast left a moment in which an interrupt found no cast.
 
   Signals to the map script: `boss_engaged` / `boss_reset` / `boss_down` (the JSON's) and
   `meat_eaten`. Events: `encounter.mechanic`.
@@ -27,17 +31,15 @@ defmodule BezgelorWorld.Scripts.Skullcano.Tugga do
 
   @stew 63_303
   @stew_root 63_304
-  @stew_cast_ms 1_600
   @stew_root_ms 20_000
   @devour 41_010
-  @devour_ms 2_100
   @meat 32_616
   @armor_decay_ms 20_000
 
   @impl true
   def on_load(ctx) do
     Encounter.chain(super(ctx), ctx, fn ctx ->
-      {[], Map.merge(state(ctx), %{stew: nil, rooted: nil, interrupts: 0, frenzy: false})}
+      {[], Map.merge(state(ctx), %{stew: nil, rooted: nil, interrupts: 0, frenzy: false, devour: nil})}
     end)
   end
 
@@ -62,7 +64,34 @@ defmodule BezgelorWorld.Scripts.Skullcano.Tugga do
     end
   end
 
-  def on_timer(:stew_go, _data, ctx) do
+  def on_timer(:stew_free, _data, ctx) do
+    s = state(ctx)
+    {free(s.rooted), %{s | rooted: nil}}
+  end
+
+  def on_timer(:armor_decay, _data, ctx) do
+    s = state(ctx)
+    if s.frenzy, do: {[{:set_interrupt_armor, :self, 0}], %{s | interrupts: 0}}, else: :ok
+  end
+
+  def on_timer(name, data, ctx), do: super(name, data, ctx)
+
+  # The casts that completed: Into the Stew roots its victim, Devour Flesh eats its piece.
+  @impl true
+  def on_cast_completed(@stew, _hit, ctx), do: stew_go(ctx)
+
+  def on_cast_completed(@devour, _hit, ctx) do
+    s = state(ctx)
+
+    case s.devour do
+      nil -> :ok
+      piece -> {eat(piece, ctx), %{s | devour: nil}}
+    end
+  end
+
+  def on_cast_completed(_spell, _hit, _ctx), do: :ok
+
+  defp stew_go(ctx) do
     s = state(ctx)
 
     case s.stew do
@@ -82,12 +111,7 @@ defmodule BezgelorWorld.Scripts.Skullcano.Tugga do
     end
   end
 
-  def on_timer(:stew_free, _data, ctx) do
-    s = state(ctx)
-    {free(s.rooted), %{s | rooted: nil}}
-  end
-
-  def on_timer({:eat, guid}, _data, ctx) do
+  defp eat(guid, ctx) do
     case Context.creature(ctx, guid) do
       %{alive?: true} ->
         Logger.info("[Script] Tugga eats a piece of meat", zone_id: ctx.world_id)
@@ -97,28 +121,22 @@ defmodule BezgelorWorld.Scripts.Skullcano.Tugga do
       _ ->
         # a player used it first
         mechanic("devour_flesh", "denied")
-        :ok
+        []
     end
   end
-
-  def on_timer(:armor_decay, _data, ctx) do
-    s = state(ctx)
-    if s.frenzy, do: {[{:set_interrupt_armor, :self, 0}], %{s | interrupts: 0}}, else: :ok
-  end
-
-  def on_timer(name, data, ctx), do: super(name, data, ctx)
 
   @impl true
   def on_interrupted(spell4_ids, ctx) do
     s = state(ctx)
-    stew = if @stew in spell4_ids and s.stew, do: [{:cancel_timer, :stew_go}], else: []
-    if stew != [], do: mechanic("into_the_stew", "interrupted")
+    if @stew in spell4_ids and s.stew, do: mechanic("into_the_stew", "interrupted")
+    if @devour in spell4_ids and s.devour, do: mechanic("devour_flesh", "interrupted")
+    s = %{s | stew: if(@stew in spell4_ids, do: nil, else: s.stew), devour: if(@devour in spell4_ids, do: nil, else: s.devour)}
 
     if s.frenzy do
       n = s.interrupts + 1
-      {stew ++ [{:set_interrupt_armor, :self, n}, {:timer, :armor_decay, @armor_decay_ms}], %{s | stew: nil, interrupts: n}}
+      {[{:set_interrupt_armor, :self, n}, {:timer, :armor_decay, @armor_decay_ms}], %{s | interrupts: n}}
     else
-      {stew, %{s | stew: nil}}
+      {[], s}
     end
   end
 
@@ -132,7 +150,7 @@ defmodule BezgelorWorld.Scripts.Skullcano.Tugga do
     Encounter.chain(super(killer, ctx), ctx, fn ctx -> {free(state(ctx).rooted), reset(state(ctx))} end)
   end
 
-  defp reset(s), do: %{s | stew: nil, rooted: nil, interrupts: 0, frenzy: false}
+  defp reset(s), do: %{s | stew: nil, rooted: nil, interrupts: 0, frenzy: false, devour: nil}
 
   defp free(guid) when is_integer(guid), do: [{:remove_aura, guid, @stew_root}, {:cancel_timer, :stew_free}]
   defp free(_), do: [{:cancel_timer, :stew_free}]
@@ -140,7 +158,7 @@ defmodule BezgelorWorld.Scripts.Skullcano.Tugga do
   # The Into the Stew cast the rotation just made: the victim is the cast's target.
   defp stew_start(ctx, result) do
     case Enum.find(actions_of(result), &match?({:cast, :self, @stew, _}, &1)) do
-      {:cast, :self, @stew, guid} when is_integer(guid) -> {[{:timer, :stew_go, @stew_cast_ms}], %{state(ctx) | stew: guid}}
+      {:cast, :self, @stew, guid} when is_integer(guid) -> {[], %{state(ctx) | stew: guid}}
       _ -> :ok
     end
   end
@@ -158,7 +176,7 @@ defmodule BezgelorWorld.Scripts.Skullcano.Tugga do
 
       {pieces, %{position: position}} when cast? ->
         piece = Enum.min_by(pieces, &Context.distance(&1.position, position))
-        Encounter.chain(result, ctx, fn _ctx -> [{:timer, {:eat, piece.guid}, @devour_ms}] end)
+        Encounter.chain(result, ctx, fn ctx -> {[], %{state(ctx) | devour: piece.guid}} end)
 
       _ ->
         # (he is busy: the rotation tries again)

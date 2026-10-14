@@ -5,9 +5,13 @@ defmodule BezgelorWorld.Scripts.Skullcano.Octog do
   Research: `docs/dungeons/skullcano.md`, `docs/research/2026-10-12-skullcano.md`.
 
     * **Hookshot, then Shred** (reference): the player Hookshot (31283) pulls is Shred's
-      target (41850, 2.5 s cast + 3 s channel). Octog has no interrupt armor
-      (-1) except while he casts Shred (1: guess); an interrupt that gets through
-      cancels it and gives the Moment of Opportunity `83306` (5 s Vulnerability).
+      target (41850). Octog has no interrupt armor (-1) except while he casts
+      Shred (1: guess); an interrupt that gets through cancels it and gives the
+      Moment of Opportunity `83306` (5 s Vulnerability). Shred is a Multiphase
+      cast of 2.5 s (three phases, 0.5 / 1 / 1 s); its channel columns (1 / 3 /
+      1 s, "2.5 s cast + 3 s channel" in the guides) are not read by the client
+      (`BezgelorWorld.Spell.CastMethod`, #293), so the window closes with the
+      last phase (`on_cast_completed`).
     * **Radio Dispatch**: the pod's circle falls on a player (a hazard unit; Spell4
       41455); 4 s later Razooki (39419 / 56779) lands there and fights (his kit is data).
     * **Ink Shield** (below 70%, every 95 s): Octog is untouchable (designed: the
@@ -29,7 +33,9 @@ defmodule BezgelorWorld.Scripts.Skullcano.Octog do
 
   @shred 41_850
   @shred_delay_ms 2_200
-  @shred_ms 5_600
+  # Safety net only: the cast completes or is interrupted by 2.5 s; this closes the window of a
+  # Shred whose cast never started (he was busy or crowd controlled).
+  @shred_forget_ms 4_500
   @shred_armor 1
   @razooki %{"normal" => 39_419, "veteran" => 56_779}
   @pod_ms 4_000
@@ -78,14 +84,16 @@ defmodule BezgelorWorld.Scripts.Skullcano.Octog do
   def on_timer({:shred, guid}, _data, ctx) do
     case Context.player(ctx, guid) do
       %{alive?: true} ->
-        {[{:set_interrupt_armor, :self, @shred_armor}, {:cast, :self, @shred, guid}, {:timer, :shred_end, @shred_ms}], %{state(ctx) | shred: true}}
+        {[{:set_interrupt_armor, :self, @shred_armor}, {:cast, :self, @shred, guid}, {:timer, :shred_end, @shred_forget_ms}], %{state(ctx) | shred: true}}
 
       _ ->
         :ok
     end
   end
 
-  def on_timer(:shred_end, _data, ctx), do: {[{:set_interrupt_armor, :self, -1}], %{state(ctx) | shred: false}}
+  def on_timer(:shred_end, _data, ctx) do
+    if state(ctx).shred, do: {[{:set_interrupt_armor, :self, -1}], %{state(ctx) | shred: false}}, else: :ok
+  end
 
   def on_timer({:razooki, position}, _data, ctx) do
     id = @razooki[Encounter.difficulty(ctx)] || @razooki["normal"]
@@ -97,6 +105,16 @@ defmodule BezgelorWorld.Scripts.Skullcano.Octog do
   end
 
   def on_timer(name, data, ctx), do: super(name, data, ctx)
+
+  # The last phase ran: the window closes with the cast.
+  @impl true
+  def on_cast_completed(@shred, _hit, ctx) do
+    if state(ctx).shred,
+      do: {[{:cancel_timer, :shred_end}, {:set_interrupt_armor, :self, -1}], %{state(ctx) | shred: false}},
+      else: :ok
+  end
+
+  def on_cast_completed(_spell, _hit, _ctx), do: :ok
 
   @impl true
   def on_interrupted(spell4_ids, ctx) do

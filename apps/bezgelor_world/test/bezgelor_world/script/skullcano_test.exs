@@ -24,6 +24,8 @@ defmodule BezgelorWorld.Script.SkullcanoTest do
   """
   use BezgelorWorld.ScriptCase, async: false
 
+  import BezgelorWorld.CombatCase, only: [cast: 4]
+
   alias BezgelorData.Instances
   alias BezgelorWorld.PublicEvent
   alias BezgelorWorld.PublicEvent.Definitions
@@ -44,6 +46,8 @@ defmodule BezgelorWorld.Script.SkullcanoTest do
   @mordechai_vet 24_895
   @sturdy 100_000_000
   @terraformer {-722.71, -682.5, -444.62}
+  # the Warrior's Kick (Spell4Base), an interrupt
+  @kick 38_017
 
   defp doc, do: Instances.for_world(1263)
   defp script_of(e), do: get_in(e, ["script", "encounter"])
@@ -369,6 +373,8 @@ defmodule BezgelorWorld.Script.SkullcanoTest do
 
   defp casts(zone), do: for({_, {:cast, :self, spell, _}} <- actions(zone), do: spell)
 
+  defp timers_of(zone, guid), do: boss_script(zone, guid).timers
+
   defp capture_events(types \\ ~w(phase defeated reset enrage mechanic)a) do
     id = "skullcano-#{System.unique_integer([:positive])}"
     test = self()
@@ -571,6 +577,22 @@ defmodule BezgelorWorld.Script.SkullcanoTest do
       assert_receive {:encounter_event, :mechanic, %{name: "Bosun Octog", mechanic: "shred", outcome: "interrupted"}}, 2_000
     end
 
+    # #293: Shred (41850) is a Multiphase cast of 2.5 s; its channel columns are not read, so the interrupt window
+    # (armor 1 while he casts it) closes with its last phase.
+    test "Shred's window closes when its 2.5 s cast completes" do
+      spec = spec(@octog, abilities: ["Hookshot"], first: 150, every: 60_000)
+      {zone, _player, guid} = fight(@octog, spec, {0.0, 0.0, 0.0}, {10.0, 0.0, 0.0}) |> pull()
+      assert eventually(fn -> 41_850 in casts(zone) end, 4_000), "Shred"
+      shred_at = System.monotonic_time(:millisecond)
+      assert armor_of(zone, guid) == 1
+
+      assert eventually(fn -> armor_of(zone, guid) == -1 end, 4_000)
+      took = System.monotonic_time(:millisecond) - shred_at
+      assert took < 4_000, "the window stayed open #{took} ms"
+      refute state_of(zone, guid).shred
+      refute :shred_end in timers_of(zone, guid)
+    end
+
     test "Radio Dispatch drops the pod on a player and Razooki lands there" do
       spec = spec(@octog, abilities: ["Radio Dispatch"], first: 150, every: 60_000)
       {zone, _player, _guid} = fight(@octog, spec, {0.0, 0.0, 0.0}, {10.0, 0.0, 0.0}) |> pull()
@@ -634,21 +656,43 @@ defmodule BezgelorWorld.Script.SkullcanoTest do
       assert Enum.any?(packets_for(300), fn {op, _} -> op == :server_spell_start end)
     end
 
-    test "veteran Fatal Shot kills its target when the channel ends, unless it is interrupted" do
+    # #293: Fatal Shot (63677) is a Normal cast of 3 s; its channel columns are not read (the client builds channel
+    # data only for Channeled spells), so the shot lands when the cast bar runs out, not 9.3 s in.
+    test "veteran Fatal Shot kills its target when its 3 s cast completes (the pipeline's end, not a timer)" do
       capture_events()
+      spec = spec(@gruhar_vet, abilities: ["Fatal Shot"], first: 150, every: 60_000)
+      {zone, player, guid} = fight(@gruhar_vet, spec, {0.0, 0.0, 0.0}, {5.0, 0.0, 0.0}, level: 50) |> pull()
+      assert_receive {:encounter_event, :mechanic, %{name: "Quartermaster Gruh'ar", mechanic: "fatal_shot", outcome: "started"}}, 3_000
+      started = System.monotonic_time(:millisecond)
 
-      for interrupted? <- [false, true] do
-        spec = spec(@gruhar_vet, abilities: ["Fatal Shot"], first: 150, every: 60_000)
-        {zone, player, guid} = fight(@gruhar_vet, spec, {0.0, 0.0, 0.0}, {5.0, 0.0, 0.0}, level: 50) |> pull()
-        assert eventually(fn -> 63_677 in casts(zone) end, 3_000)
-        assert_receive {:encounter_event, :mechanic, %{name: "Quartermaster Gruh'ar", mechanic: "fatal_shot", outcome: "started"}}, 2_000
+      assert_receive {:encounter_event, :mechanic, %{name: "Quartermaster Gruh'ar", mechanic: "fatal_shot", outcome: "killed"}}, 6_000
+      took = System.monotonic_time(:millisecond) - started
+      assert took >= 2_500 and took < 6_000, "the shot landed #{took} ms after the cast started"
+      assert Enum.any?(actions(zone), &match?({_, {:hurt, ^player, _, _}}, &1))
+      refute :fatal_forget in timers_of(zone, guid)
+      # (every packet the player received went through the client's parser)
+      assert Enum.any?(packets_for(300), fn {op, _} -> op == :server_spell_start end)
+    end
 
-        if interrupted?, do: trigger(zone, script_name(zone, guid), :on_interrupted, [[63_677]])
-        trigger(zone, script_name(zone, guid), :on_timer, [:fatal_end, nil])
+    test "Fatal Shot interrupted late in its cast by real Kicks (armor 3, the fourth gets through): nobody dies" do
+      capture_events()
+      spec = spec(@gruhar_vet, abilities: ["Fatal Shot"], first: 150, every: 60_000)
+      {zone, player, guid} = fight(@gruhar_vet, spec, {0.0, 0.0, 0.0}, {5.0, 0.0, 0.0}, level: 50) |> pull()
+      # Four Warriors 2.5 m from him, facing him (yaw 0).
+      {ox, _, oz} = BezgelorWorld.CombatCase.ahead({0.0, 0.0, 0.0}, 0.0, 2.5)
+      kickers = for i <- 1..4, do: join(zone, id: 7_930 + i, position: {-ox, 0.0, -oz}, login: false, character: [level: 50, class: 1])
+      assert armor_of(zone, guid) == 3
 
-        killed? = Enum.any?(actions(zone), &match?({_, {:hurt, ^player, _, _}}, &1))
-        assert killed? == not interrupted?
-      end
+      assert_receive {:encounter_event, :mechanic, %{name: "Quartermaster Gruh'ar", mechanic: "fatal_shot", outcome: "started"}}, 3_000
+      # Late in the 3 s window: the pipeline still has the cast pending.
+      Process.sleep(1_900)
+      for k <- kickers, do: cast(zone, k, @kick, guid)
+
+      assert_receive {:encounter_event, :mechanic, %{name: "Quartermaster Gruh'ar", mechanic: "fatal_shot", outcome: "interrupted"}}, 2_000
+      refute_receive {:encounter_event, :mechanic, %{name: "Quartermaster Gruh'ar", mechanic: "fatal_shot", outcome: "killed"}}, 3_000
+      refute Enum.any?(actions(zone), &match?({_, {:hurt, ^player, _, _}}, &1))
+      # (every packet the players received went through the client's parser)
+      assert Enum.any?(packets_for(300), fn {op, _} -> op == :server_spell_start end)
     end
   end
 

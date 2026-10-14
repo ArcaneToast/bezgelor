@@ -2109,8 +2109,7 @@ defmodule BezgelorWorld.Zone.Instance do
   defp update_caster(state, guid, fun) do
     with %{caster: caster, ghost: nil} = info <- Map.get(state.player_info, guid),
          %Entity{} = entity <- Map.get(state.entities, guid) do
-      # In combat for InCombat prerequisites (Spell.Prerequisite type 28).
-      unit = Map.put(player_unit(entity, info), :in_combat?, MapSet.member?(state.players_in_combat, guid))
+      unit = spell_unit(state, entity, info)
 
       {caster, actions} =
         case Function.info(fun, :arity) do
@@ -2611,7 +2610,7 @@ defmodule BezgelorWorld.Zone.Instance do
         case {state.player_info[guid], state.entities[guid]} do
           {%{auras: auras} = info, %Entity{} = entity} when map_size(auras) > 0 ->
             if Enum.any?(Map.values(auras), &(Map.get(&1, :persistence, []) != [])) do
-              unit = player_unit(entity, info)
+              unit = spell_unit(state, entity, info)
               change_player_auras(state, guid, &PlayerAuras.check_persistence(&1, guid, unit))
             else
               state
@@ -3160,6 +3159,15 @@ defmodule BezgelorWorld.Zone.Instance do
     error ->
       Logger.warning("Could not build ghost for #{entity.guid}: #{Exception.message(error)}")
       :error
+  end
+
+  # The player as its casts and persistence checks see it: in combat (Spell.Prerequisite
+  # type 28) and the public events it is in (types 117, 118 and 120, #312).
+  defp spell_unit(state, entity, info) do
+    entity
+    |> player_unit(info)
+    |> Map.put(:in_combat?, MapSet.member?(state.players_in_combat, entity.guid))
+    |> Map.merge(BezgelorWorld.Zone.PublicEvents.unit_view(state, entity.guid))
   end
 
   defp player_unit(entity, info) do

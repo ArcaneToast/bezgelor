@@ -22,7 +22,7 @@ Data records: **reference 808, derived 11077, guess 7831** (19716 records).
 | Game area | reference | derived | guess | chosen in code (guess / all) |
 |---|---:|---:|---:|---:|
 | Instances and bosses | 568 | 10180 | 6701 | 31 / 183 |
-| Open world and spawns | 7 | 281 | 114 | 12 / 73 |
+| Open world and spawns | 7 | 281 | 114 | 12 / 74 |
 | Quests, paths and progression | 0 | 107 | 235 | 12 / 114 |
 | New player experience | 0 | 43 | 94 | 5 / 23 |
 | PvP | 4 | 23 | 30 | 24 / 63 |
@@ -32,7 +32,7 @@ Data records: **reference 808, derived 11077, guess 7831** (19716 records).
 | Combat and classes | 0 | 0 | 0 | 26 / 140 |
 | Social | 0 | 0 | 0 | 12 / 93 |
 | Server and tooling | 0 | 1 | 0 | 294 / 566 |
-| **All** | 808 | 11077 | 7831 | 450 / 1528 |
+| **All** | 808 | 11077 | 7831 | 450 / 1529 |
 
 ## Instances and bosses
 
@@ -4267,7 +4267,7 @@ Guesses (1311 of 4141 records; reference 113, derived 2717, guess 1311):
 * `encounters[3].script.encounter.abilities[1]` Dead Eye: derived (spell: a 0.5 m x 40 m line, 2 s cast, tech 4) / reference (follows Kneecap) / guess (cadence); Spell4 41899 "Trash - Dead Eye (Pistols)"; the miniboss row for it is not named, the trash pistols spell is the line the guide describes
 * `encounters[3].script.encounter.abilities[2]` Debilitating Barrage: derived (spell: a 14 m 60 degree cone, 4.1 s cast, snare) / guess (cadence); Spell4 70217 "Miniboss - Quartermaster Gruh - Debilitating Barrage - Base"
 * `encounters[3].script.encounter.abilities[3]` Roundhouse: derived (spell: a 10 m circle, 0.4 s cast, knockback, subdue 5 s) / guess (cadence); Spell4 63673 "Miniboss - Quartermaster Gruh - Roundhouse"
-* `encounters[3].script.encounter.abilities[4]` Fatal Shot: derived (spell: 3 s cast + 6 s channel, tech 1.2) / reference (veteran: disarms the group and kills its target unless interrupted) / guess (cadence); Spell4 63677 / 63682 "Miniboss - Quartermaster Gruh - Fatal Shot"; the module kills the target when the channel ends uninterrupted
+* `encounters[3].script.encounter.abilities[4]` Fatal Shot: derived (spell: a Normal 3 s cast, tech 1.2; its channel columns are not read by the client, #293) / reference (veteran: disarms the group and kills its target unless interrupted) / guess (cadence); Spell4 63677 / 63682 "Miniboss - Quartermaster Gruh - Fatal Shot"; the module kills the target whe...
 * `encounters[4].script` Mordechai Redmoon: derived (spells, telegraphs, Moment of Opportunity, texts) / reference (phases, lasers, overcharge, Big Bang, Vicious Barrage) / guess (cadence, laser geometry as crosses in turn, health, phase thresholds); Spell4 "e324 - Mordechai - ..." rows. https://wildstaronline-archive.fandom.com/wiki/Skull...
 * `encounters[4].script.encounter.phases[1]` L2: reference (about 3 laser phases) / guess (75% and 45%); Laser phase 2: he leaves, the Terraformer fires Molten Torrent crosses 24 s, one every 1.6 s; Molten Gold swells; the centre kills (https://wildstaronline-archive.fandom.com/wiki/Skullcano)
 * `encounters[4].script.encounter.phases[2]` L3: reference (about 3 laser phases) / guess (75% and 45%); Laser phase 3: he leaves, the Terraformer fires Molten Torrent crosses 20 s, one every 1.2 s; Molten Gold swells; the centre kills (https://wildstaronline-archive.fandom.com/wiki/Skullcano)
@@ -7073,7 +7073,7 @@ None.
 
 ### Chosen in code
 
-73 entries in the designed-values register: 12 guess or to tune, 51 designed with a stated basis, 7 deviations from NexusForever, 3 taken from the client.
+74 entries in the designed-values register: 12 guess or to tune, 52 designed with a stated basis, 7 deviations from NexusForever, 3 taken from the client.
 
 **Designed spawns (#102)**: 9 entries, 1 guess or to tune.
 
@@ -7081,7 +7081,7 @@ None.
 
 **Mounts**: 6 entries, 0 guess or to tune.
 
-**Public events**: 37 entries, 8 guess or to tune.
+**Public events**: 38 entries, 8 guess or to tune.
 
 * Spawned event units for events without spawn data: Megatech Contractors x5 and Mercs x8 (142), Redmoon Marauders x8 (147), Bloodfire Arena waves of Stonetusk... (guess)
 * A Rockgnasher Canimid kill counts 5 towards Pikefall's 60 (50 drills or kills) (guess)

@@ -1718,10 +1718,11 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
     end
   end
 
-  # How long a creature stands for a spell: cast time plus channel.
+  # How long a creature stands for a spell: its cast bar (a channel's max time, else the cast
+  # time; the channel columns of a spell that does not channel are not read, #293).
   defp spell_busy_ms(spell4_id) do
     case BezgelorData.Store.get(:spells, spell4_id) do
-      {:ok, spell} -> (spell[:cast_time] || 0) + (spell[:channel_max_time] || 0)
+      {:ok, spell} -> BezgelorWorld.Spell.CastMethod.duration(spell)
       _ -> 0
     end
   end

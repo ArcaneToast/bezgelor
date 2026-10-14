@@ -322,7 +322,7 @@ any in the party being struck by Laveka" and 838 is surviving the cavern heat
 | [DEPRECATE] Squirg Blind | 41673 |   |  | Blind 6s, despawn | `- Bosun Octog - Squirg Blind` | derived |
 | Squirg Summon | 41784 |   |  |  | `e323 - Bosun Octog - Squirg Summon` | derived |
 | Squirg Phase | 41831 |   |  |  | `e323 - Bosun Octog - Squirg Phase - Bosun Octog` | derived |
-| Shred | 41850 | TD11305+1 (circle r4 x2) | cast 2.5s, chan 3s | dmg phys 2/4/6 | `e323 - Bosun Octog - Melee Progressive` | derived |
+| Shred | 41850 | TD11305+1 (circle r4 x2) | cast 2.5s (Multiphase: 3 phases; the chan 3s columns are not read, #293) | dmg phys 2/4/6 | `e323 - Bosun Octog - Melee Progressive` | derived |
 | Razooki Slash | 41851 |   | cast 1s | forced move, ->s41854 | `e323 - Bosun Octog - Razooki Slash - Base n - Bosun Octog` | derived |
 | Razooki Slash | 41854 | TD2990 (cone 10l 90deg) | cast 2.3s, chan 3.166s | dmg phys 2.5/2.5/2.5/2.5/2.5, Knockdown 2.75s, forced move, npc delay 3000ms | `e323 - Bosun Octog - Razooki - Clawing Frenzy - Proxy n` | derived |
 | Ink Shield | 41872 |   | chan 45s | ->s36613 | `e323 - Bosun Octog - Ink Shield - Dance 2 - Base` | derived |
@@ -351,13 +351,16 @@ any in the party being struck by Laveka" and 838 is surviving the cavern heat
 
 - 24490 / 24896 (derived). 3 interrupt armor (reference, [SCW]).
 - Kneecap (80251: 7 s snare, derived) followed by Dead Eye (a line); veteran
-  **Fatal Shot** (63677: 3 s cast, 6 s channel, derived) disarms everyone and kills
-  the target unless interrupted (reference, [SCW]).
+  **Fatal Shot** (63677: 3 s cast, derived) disarms everyone and kills
+  the target unless interrupted (reference, [SCW]). The spell carries channel
+  columns (1 / 6 / 1 s, the "chan 6s" below), but it is a Normal cast and the
+  client builds channel data only for Channeled spells, so the cast, the
+  interrupt window and the shot end at 3 s (#293).
 
 | Ability | Spell4 | Telegraph | Timing | Effects (coeff N/V) | Client description | Label |
 |---|---|---|---|---|---|---|
 | Roundhouse | 63673 | TD9625 (circle r10) | cast 0.4s | dmg phys 1N/2.5V, Knockback, Subdue 5s | `Miniboss - Quartermaster Gruh - Roundhouse` | derived |
-| Fatal Shot | 63677 |   | cast 3s, chan 6s | dmg tech 1.2 | `Miniboss - Quartermaster Gruh - Fatal Shot - Base` | derived |
+| Fatal Shot | 63677 |   | cast 3s (Normal: the chan 6s columns are not read, #293) | dmg tech 1.2 | `Miniboss - Quartermaster Gruh - Fatal Shot - Base` | derived |
 | Fatal Shot | 63682 |   | chan 6s |  | `Miniboss - Quartermaster Gruh - Fatal Shot - Target Selection` | derived |
 | Shot | 70210 |   |  | dmg tech 1.4N/2.75V | `Miniboss - Gruh - Pistols - Auto-Attack #2` | derived |
 | Blast | 70211 |   |  | dmg tech 1.4N/2.75V | `Miniboss - Gruh - Pistols - Auto-Attack #1` | derived |

@@ -58,8 +58,18 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       a unit without the keys is in no event. The data: 2,392 of 2,422
       conditions name an objective in `objectId`; `value` is 1 in 1,689 rows and
       2 in 658.
-      119, 120 and 200 are decoded in the registry but stay unhandled: what the
-      client's event and objective objects return for them is not known.
+    * 120 PublicEventTeam - the player is in the public event `objectId`, the
+      event is active, and the team it joined (`:public_event_teams`, event id
+      => PublicEventTeam id from its ServerPublicEventStart) is `value`; a
+      `value` of 0 asks only for the active event. NotEqual negates; any other
+      comparison is false. The client's function (FUN_1404a0760) compares
+      `value` with the event object's vtable +0x170, the slot its Lua
+      `PublicEvent:GetJoinedTeam` (0x140689f20) returns; the values in the data
+      (1, 2, 3, 4, 5, 8, 9) are PublicEventTeam ids (1 Public Team, 4 Exiles,
+      5 Dominion, 8 Attacker, 9 Defender). Gargantua's Lethargic (Spell4 82929)
+      persists while 38825 holds: event 852 on team 1, in combat.
+      119 and 200 are decoded in the registry but stay unhandled: what the
+      client's objective objects return for them is not known.
     * 133 Item2Family, 134 Item2Category and 137 item level (the item's power level)
       on a unit that carries an `:item` - the achievements for salvaging items of
       some family, category and level hold such a prerequisite as their objective.
@@ -90,6 +100,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @type_stealth 116
   @type_public_event 117
   @type_public_event_objective 118
+  @type_public_event_team 120
   @type_faction 243
   @type_vital 73
   @type_spell_base_id 214
@@ -120,6 +131,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
                    @type_stealth,
                    @type_public_event,
                    @type_public_event_objective,
+                   @type_public_event_team,
                    @type_item_family,
                    @type_item_category,
                    @type_item_level,
@@ -286,6 +298,25 @@ defmodule BezgelorWorld.Spell.Prerequisite do
     case comparison do
       @equal -> actual == status
       @not_equal -> actual != status
+      _ -> false
+    end
+  end
+
+  # PublicEventTeam (120): FUN_1404a0760 looks the event up, requires it active
+  # (event vtable +0x68), then holds when `value` is 0 or the joined team (event
+  # vtable +0x170, Lua GetJoinedTeam) equals `value`; Equal returns that,
+  # NotEqual its negation, any other comparison 0. `:public_event_teams` holds
+  # only the active events the player is in, so a missing event reads as false.
+  defp condition_met?({@type_public_event_team, comparison, event_id, team}, unit) do
+    holds? =
+      case unit |> Map.get(:public_event_teams, %{}) |> Map.get(event_id) do
+        nil -> false
+        joined -> team == 0 or joined == team
+      end
+
+    case comparison do
+      @equal -> holds?
+      @not_equal -> not holds?
       _ -> false
     end
   end

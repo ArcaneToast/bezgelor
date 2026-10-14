@@ -4972,19 +4972,29 @@
    "next_experiment": "Identify the objective object's vtable +0x90 (is this unit tracked?); then the server needs the unit-to-objective registry (Zone.PublicEvents units) on the evaluated unit."
   },
   "120": {
-   "name": "PublicEvent120",
-   "meaning": "Decoded, not evaluated: the public event `objectId` is active and, when `value` is not 0, a field of the event object (vtable +0x170) equals `value`; NotEqual negates.",
-   "status": "hypothesis",
+   "name": "PublicEventTeam",
+   "meaning": "The player is in the public event `objectId`, the event is active, and the team the player joined (a PublicEventTeam id: the `PublicEventTeamId` of its ServerPublicEventStart) equals `value`; a `value` of 0 asks only for the active event. NotEqual negates; any other comparison is false. The slot the client compares is the one its Lua `PublicEvent:GetJoinedTeam` returns.",
+   "status": "established",
    "hypotheses": [
     {
-     "statement": "The event field is the event's phase (NexusForever SetPhase); `value` is 1-9 in the data",
+     "statement": "The event field is the event's phase (NexusForever SetPhase); `value` is 1-9 in the data (rejected)",
      "confidence": "low",
      "evidence": [
-      "42 conditions, all Equal; values 1 (19), 3 (8), 2 (7), 8 (5), 4, 5, 9",
-      "41 of 42 objectIds are PublicEvent ids"
+      "42 conditions, all Equal; values 1 (19), 3 (8), 2 (7), 8 (5), 4, 5, 9"
      ],
      "counter_evidence": [
-      "nothing ties vtable +0x170 to the phase; it could be the team or the reward tier"
+      "the client's Lua binding PublicEvent:GetJoinedTeam (0x140689f20) looks the event up with the same function (FUN_140498a40 on the manager at 0x140c65980) and returns the same vtable slot +0x170",
+      "every value is a PublicEventTeam id: 1 Public Team, 2 Red Team, 3 Blue Team, 4 Exiles, 5 Dominion, 8 Attacker, 9 Defender"
+     ]
+    },
+    {
+     "statement": "The joined team is the team the server sent in ServerPublicEventStart (in BezgelorWorld.PublicEvent the participant's team: 1, Public Team, unless the event's definition maps factions to teams) (designed)",
+     "confidence": "high",
+     "evidence": [
+      "the client's ServerPublicEventStart handler (0x1403ef3d5) hands the message, whose second field is the PublicEventTeamId, to the event object (vtable +0xd8); no other message carries a joined team"
+     ],
+     "counter_evidence": [
+      "the store into the field slot +0x170 reads was not traced (the event class's vtable was not located)"
      ]
     }
    ],
@@ -5014,12 +5024,46 @@
      "source": "WildStar64.exe 1.7.8.16042 FUN_1404a0760 (type 120)",
      "note": "finds the event (FUN_140498a40), requires vtable +0x68 non-zero, then value == 0 or event vtable +0x170 == value; Equal returns it, NotEqual negates",
      "address": "0x1404a0760"
+    },
+    {
+     "kind": "client-decompile",
+     "source": "WildStar64.exe 1.7.8.16042 PublicEvent:GetJoinedTeam (0x140689f20; Lua method table 0x140c5caa0)",
+     "note": "looks the event up by id (FUN_140498a40 on DAT_140c65980) and returns event vtable +0x170: the slot type 120 compares with `value`",
+     "address": "0x140689f20"
+    },
+    {
+     "kind": "client-decompile",
+     "source": "WildStar64.exe 1.7.8.16042 PublicEvent:IsActive (0x1406899b0)",
+     "note": "returns event vtable +0x68: the 'is active' test type 120 makes first",
+     "address": "0x1406899b0"
+    },
+    {
+     "kind": "client-table",
+     "source": "PublicEventTeam.tbl",
+     "note": "ids 1-13: Public Team, Red Team, Blue Team, Exiles, Dominion, Red Team, Blue Team, Attacker, Defender, Team 1, Team 2, Team 1, Team 2; every `value` in the data is one of them"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "Prerequisite.tbl and the tables that name its rows",
+     "note": "39 prerequisites (46 with those that reach them through type 11): world boss AoE targets (Spell4 prerequisiteIdAoeTarget of Gargantua, Grendelus, King Honeygrave, Zoetic, Kraggar, Metal Maw, Metal Maw Prime, Mechathorn), two aura persistences (Lethargic 82929, Camera Shake 45786), Creature2 anim states in Malgrave, a Scientist scan (PathScientistCreatureInfo 661)"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "the client differential (tools/semantics/prereq_differential.py)",
+     "note": "92 sampled cases over 23 prerequisites with type 120 (the event unknown, inactive, or active on the tested team or another; with in combat, faction, path and stealth beside it): the client's evaluator and ours agree on every one"
     }
    ],
-   "consumers": [],
-   "tests": [],
+   "consumers": [
+    "BezgelorWorld.Spell.Prerequisite",
+    "BezgelorWorld.Zone.PublicEvents.unit_view/2"
+   ],
+   "tests": [
+    "apps/bezgelor_world/test/spell/prerequisite_test.exs",
+    "apps/bezgelor_world/test/semantics/prereq_differential_test.exs",
+    "apps/bezgelor_world/test/bezgelor_world/script/gargantua_test.exs"
+   ],
    "special_cases": [],
-   "next_experiment": "Identify the event object's vtable +0x170; the active-only half (value 0) is already understood."
+   "next_experiment": "The server does not evaluate Spell4 prerequisiteIdAoeTarget yet, so the world bosses' AoE gates (type 120 with in combat: only the event's fighters are hit) do not apply; when it does, they use this rule."
   },
   "121": {
    "name": "PublicEvent121",
@@ -11275,6 +11319,7 @@
    52,
    109,
    116,
+   120,
    243,
    250
   ],

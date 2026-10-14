@@ -9535,7 +9535,7 @@
       "Kneecap (80251, snare 7 s) then Dead Eye line",
       "Debilitating Barrage (70217, 14 m cone)",
       "Roundhouse (63673, 10 m knockback + Subdue)",
-      "veteran Fatal Shot (63677: 3 s cast + 6 s channel; disarm, target dies unless interrupted)"
+      "veteran Fatal Shot (63677: 3 s cast; its channel columns are not read, #293; disarm, target dies unless interrupted)"
      ]
     }
    ],
@@ -9785,7 +9785,7 @@
        "jitter_ms": 2000,
        "target": "random_player",
        "difficulty": "veteran",
-       "basis": "derived (spell: 3 s cast + 6 s channel, tech 1.2) / reference (veteran: disarms the group and kills its target unless interrupted) / guess (cadence); Spell4 63677 / 63682 \"Miniboss - Quartermaster Gruh - Fatal Shot\"; the module kills the target when the channel ends uninterrupted",
+       "basis": "derived (spell: a Normal 3 s cast, tech 1.2; its channel columns are not read by the client, #293) / reference (veteran: disarms the group and kills its target unless interrupted) / guess (cadence); Spell4 63677 / 63682 \"Miniboss - Quartermaster Gruh - Fatal Shot\"; the module kills the target when the cast completes uninterrupted",
        "provenance": "guess"
       }
      ]

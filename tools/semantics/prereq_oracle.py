@@ -26,6 +26,8 @@ Covered types and what the client reads (decompiled; the registry cites the func
   11 OtherPrereq    nested evaluate(objectId)             negated only for comparison 2
   15 UnderSpell     unit aura list (unit+0x15C8)          Equal / NotEqual: spell `value` present
   28 InCombat       unit+0x2AC                            Equal / NotEqual
+ 120 PublicEventTeam event objectId (lookup RVA 0x498A40 on   active (event vtable +0x68) and
+                     the manager at 0x140C65980)           (value 0 or vtable +0x170 == value)
   52 Path           path object (0x140C65970)+8           Equal / NotEqual with value
  109 World          world id (game+0x48 getter)           Equal / NotEqual with objectId
  116 Stealth        unit+0x54 > 1                         Equal / NotEqual
@@ -37,7 +39,8 @@ Usage:
       each stdin line: JSON {"rows": {id: row, ...}, "id": n, "unit": {...}}
       row: {"flags": f, "conditions": [[type, comparison, objectId, value] | null, x3]}
       unit: {"level", "race", "class", "faction", "path", "world_id", "in_combat", "stealthed",
-             "auras": [spell4], "quests": {quest_id: state}}
+             "auras": [spell4], "quests": {quest_id: state},
+             "events": {event_id: {"active": bool, "team": n}}}  (public events the client knows)
       one JSON line out per input: {"result": true|false} or {"error": "..."}
   prereq_oracle.py --types     print the covered types
 
@@ -47,15 +50,17 @@ import json
 import struct
 import sys
 
-COVERED_TYPES = {1, 2, 3, 6, 11, 15, 28, 52, 109, 116, 243, 250}
+COVERED_TYPES = {1, 2, 3, 6, 11, 15, 28, 52, 109, 116, 120, 243, 250}
 
 EXPECTED_TIMESTAMP = 1537224357
 RVA_EVALUATE = 0x4A1CA0          # Evaluate(manager, context*, prerequisite_id) -> bool
 RVA_MANAGER_VTABLE = 0xB67740    # the client's prerequisite manager vtable
 RVA_QUEST_STATE = 0x5FBC40       # quest-state lookup (quest manager, quest_id) -> state
+RVA_EVENT_LOOKUP = 0x498A40      # public event lookup (event manager, event_id, 0) -> event*
 VA_GAME = 0x140C65898            # pointer to the game object (player at +0x78, world at +0x48)
 VA_QUEST_MANAGER = 0x140C65B80   # pointer to a holder whose first qword is the quest manager
 VA_PATH = 0x140C65970            # pointer to the path object (+8 = path id)
+VA_EVENT_MANAGER = 0x140C65980   # pointer to the public event manager (its lookup is replaced)
 VA_COOKIE = 0x140C0F7B0          # /GS security cookie (left as in the image)
 
 BASE = 0x140000000
@@ -82,14 +87,17 @@ class Emulator:
         for region in (DATA, STACK, STUBS, RET):
             uc.mem_map(region, REGION)
         uc.mem_write(RET, b"\xcc")
-        # stub 0: return the u32 at this+8 (aura spell id, faction, world id); stub 1: hash = *(u32*)rcx;
-        # stub 2: equal = *(u32*)rcx == *(u32*)rdx
+        # stub 0: return the u32 at this+8 (aura spell id, faction, world id, an event's team);
+        # stub 1: hash = *(u32*)rcx; stub 2: equal = *(u32*)rcx == *(u32*)rdx;
+        # stub 3: return the u32 at this+0xC (an event's active flag)
         uc.mem_write(STUBS, b"\xc3" * 0x100)
         self.uc = uc
         self.used = DATA + REGION
         self.state = {}
         uc.hook_add(UC_HOOK_CODE, self._stub, begin=STUBS, end=STUBS + 0xFF)
         uc.hook_add(UC_HOOK_CODE, self._quest_state, begin=BASE + RVA_QUEST_STATE, end=BASE + RVA_QUEST_STATE)
+        uc.hook_add(UC_HOOK_CODE, self._event_lookup, begin=BASE + RVA_EVENT_LOOKUP, end=BASE + RVA_EVENT_LOOKUP)
+        self.events = {}
 
     def _u32(self, addr):
         return struct.unpack("<I", self.uc.mem_read(addr, 4))[0]
@@ -103,6 +111,19 @@ class Emulator:
             uc.reg_write(R["rax"], self._u32(uc.reg_read(R["rcx"])))
         elif n == 2:
             uc.reg_write(R["rax"], int(self._u32(uc.reg_read(R["rcx"])) == self._u32(uc.reg_read(R["rdx"]))))
+        elif n == 3:
+            uc.reg_write(R["rax"], self._u32(uc.reg_read(R["rcx"]) + 0xC))
+
+    def _ret(self, uc, value):
+        R = self.R
+        uc.reg_write(R["rax"], value)
+        rsp = uc.reg_read(R["rsp"])
+        uc.reg_write(R["rip"], struct.unpack("<Q", uc.mem_read(rsp, 8))[0])
+        uc.reg_write(R["rsp"], rsp + 8)
+
+    def _event_lookup(self, uc, _addr, _size, _user):
+        # (manager, event_id, 0): the fake event object for a known event, else null
+        self._ret(uc, self.events.get(uc.reg_read(self.R["rdx"]) & 0xFFFFFFFF, 0))
 
     def _quest_state(self, uc, _addr, _size, _user):
         R = self.R
@@ -205,6 +226,21 @@ class Emulator:
         path = new(16)
         d(path + 8, unit.get("path", 0))
         q(VA_PATH, path)
+
+        # public events: the manager is present (its lookup is replaced); each known event is an
+        # object whose vtable +0x68 (is active) returns this+0xC and +0x170 (the joined team) this+8
+        q(VA_EVENT_MANAGER, new(16))
+        self.events = {}
+        for eid, ev in unit.get("events", {}).items():
+            vt = new(8 * 48)
+            for k in range(48):
+                q(vt + 8 * k, STUBS)
+            q(vt + 0x68, STUBS + 3)
+            o = new(16)
+            q(o, vt)
+            d(o + 8, ev.get("team", 0))
+            d(o + 0xC, 1 if ev.get("active") else 0)
+            self.events[int(eid)] = o
 
         context = new(0x40)
         q(context, u)
