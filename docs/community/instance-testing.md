@@ -350,6 +350,18 @@ Fidelity level 2. **Not simulated yet.**
 
 Issues: [#319](https://github.com/jrimmer/bezgelor/issues/319) (client test); #318 Level 3, #313 map: control points, lanes, #314 armies, promotions, level, #315 champion kits, #316 boss mechanics, #317 rookie challenge, achievements, rewards.
 
+### The Bay of Betrayal (adventure, level 50)
+
+Fidelity level 2. **Not simulated yet.**
+
+| Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
+|---|---:|---:|---:|---|---|---|---|
+| Calidor Antevian (Security Hub Sigma) | 2 | 1,175,000 | 1.0 (default) | not simulated yet |  | none recorded | #339, #334, #335, #336, #337, #338 |
+| Varmintron (Trial of Cunning) | 2 | 423,000 (formula) | 1.0 (default) | not simulated yet |  | none recorded | #339, #334, #335, #336, #337, #338 |
+| Gopherzoid (Trial of Cunning) | 2 | 423,000 (formula) | 1.0 (default) | not simulated yet |  | none recorded | #339, #334, #335, #336, #337, #338 |
+
+Issues: [#339](https://github.com/jrimmer/bezgelor/issues/339) (client test); #334 Level 3, #335 boss mechanics, #336 Technopathy, #337 places, hazards, flavour, #338 rookie challenge, achievements, rewards.
+
 ## Expeditions
 
 ### Evil from the Ether (expedition, level 20 to 26)
@@ -635,7 +647,6 @@ These have client data and a research doc (labelled reference, derived or guess)
 
 | Instance | Kind | Bosses in the data |
 |---|---|---:|
-| Bay of Betrayal | adventure | 4 |
 | Initialization Core Y-83 | raid | 1 |
 
 Every world boss with an encounter in the data has a script (Level 2 or 3).

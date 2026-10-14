@@ -101,9 +101,9 @@ def kit_abilities(slug_n, slug_v=None, drop=(), prefer=None, first=5000, every=1
 
 
 def kit(tid, name, ids_, slug_n, slug_v=None, note=None, armor=None, auto=True, stationary=False, leash=45.0, drop=(), prefer=None,
-        first=5000, every=16000, extra_abilities=(), on_death=None, on_reset=None, on_spawn=None, hp=None, events=False, role='trash'):
+        first=5000, every=16000, extra_abilities=(), on_death=None, on_reset=None, on_spawn=None, hp=None, events=False, role='trash', everies=None):
     """A trash kit: the creature's archived ability list as an encounter block (Script.Encounter, no thresholds)."""
-    aa, abilities = kit_abilities(slug_n, slug_v, drop=drop, prefer=prefer, first=first, every=every)
+    aa, abilities = kit_abilities(slug_n, slug_v, drop=drop, prefer=prefer, first=first, every=every, everies=everies)
     abilities = abilities + list(extra_abilities)
     enc = {'leash_range': leash, 'auto_attack': (aa if (auto and aa) else bool(auto)), 'events': events, 'abilities': abilities,
            'phases': [ph(1, 100, 'derived', 'one phase: trash has no thresholds')]}
