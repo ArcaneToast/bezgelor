@@ -50,7 +50,9 @@ defmodule BezgelorWorld.Spell.CasterTest do
              {:to_caster, :server_spell_cooldown_start},
              {:to_all, :server_spell_go},
              # quest SpellSuccess objectives (no unit hit besides the caster)
-             {:spell_success, 58591}
+             {:spell_success, 58591},
+             # ServerSpellFinish at once: nothing lasts (#392)
+             {:schedule_finish, 0}
            ]
 
     refute Caster.casting?(caster)
@@ -266,8 +268,12 @@ defmodule BezgelorWorld.Spell.CasterTest do
 
       {_caster, actions} = Caster.execute(caster, id, @player, 1500)
 
-      assert [{:to_all, :server_spell_go, _}, {:spell_success, 2823, []}, {:summon_mount, 0x2000_0001, effect}] =
-               actions
+      assert [
+               {:to_all, :server_spell_go, _},
+               {:spell_success, 2823, []},
+               {:summon_mount, 0x2000_0001, effect},
+               {:schedule_finish, 0, ^id}
+             ] = actions
       assert effect == %{spell4_id: 2823, creature_id: 8725, vehicle_id: 1, item_display_id: 0}
     end
 

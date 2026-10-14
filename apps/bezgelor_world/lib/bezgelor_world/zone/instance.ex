@@ -1894,6 +1894,10 @@ defmodule BezgelorWorld.Zone.Instance do
      end)}
   end
 
+  # A cast's effects ran their course: ServerSpellFinish once its auras are gone (Zone.SpellFinish).
+  def handle_info({:spell_finish, guid, cast_id}, state),
+    do: {:noreply, update_caster(state, guid, &BezgelorWorld.Zone.SpellFinish.due(state, &1, guid, cast_id))}
+
   # A player's delayed Proxy (Spell.Caster `{:delayed_cast, ...}`): cast from where the player
   # is now (Leap's landing). A player who left, logged out or died meanwhile casts nothing
   # (update_caster/3 skips them).
@@ -1972,6 +1976,14 @@ defmodule BezgelorWorld.Zone.Instance do
     {:noreply,
      update_creature_caster(state, guid, &Caster.execute(&1, cast_id, &2, now, spell_world(state)))}
   end
+
+  # A creature's cast's effects ran their course (Zone.SpellFinish).
+  def handle_info({:creature_spell_finish, guid, cast_id}, state),
+    do:
+      {:noreply,
+       update_creature_caster(state, guid, fn caster, _unit ->
+         BezgelorWorld.Zone.SpellFinish.due(state, caster, guid, cast_id)
+       end)}
 
   # ... and its delay elapsed: the proxied spell is cast (if the creature is still there).
   def handle_info({:creature_delayed_cast, guid, request}, state) do
@@ -2472,6 +2484,10 @@ defmodule BezgelorWorld.Zone.Instance do
 
           {:schedule, delay_ms, cast_id}, state ->
             Process.send_after(self(), {:creature_spell_execute, guid, cast_id}, max(delay_ms, 0))
+            state
+
+          {:schedule_finish, delay_ms, cast_id}, state ->
+            Process.send_after(self(), {:creature_spell_finish, guid, cast_id}, max(delay_ms, 0))
             state
 
           # A proxied spell with its own delay (a creature that opted in, `delay_proxies`).
@@ -3368,6 +3384,13 @@ defmodule BezgelorWorld.Zone.Instance do
 
   defp perform_spell_action(state, _guid, _info, {:to_all, opcode, data}),
     do: send_to_players(state, opcode, data, nil)
+
+  # Everyone but the caster (ServerSpellStart beside the caster's ServerSpellConfirmCast).
+  defp perform_spell_action(state, guid, _info, {:to_others, opcode, data}),
+    do: send_to_players(state, opcode, data, guid)
+
+  defp perform_spell_action(_state, guid, _info, {:schedule_finish, delay_ms, cast_id}),
+    do: Process.send_after(self(), {:spell_finish, guid, cast_id}, max(delay_ms, 0))
 
   defp perform_spell_action(_state, guid, _info, {:schedule, delay_ms, cast_id}),
     do: Process.send_after(self(), {:spell_execute, guid, cast_id}, max(delay_ms, 0))

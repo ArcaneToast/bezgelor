@@ -154,7 +154,7 @@ defmodule BezgelorWorld.Spell.LeapLandingTest do
   # per-caster counters its first cast took id 1, Leap's own id, and the client played
   # Leap's start again (or another earlier ability of the player's) on the player,
   # cutting the landing. See docs/research/2026-10-14-leap-landing-cut.md.
-  test "the landing plays out: every cast id is new, nothing ends Leap's casts", %{zone: zone, world_id: w} do
+  test "the landing plays out: every cast id is new, nothing ends Leap's casts early", %{zone: zone, world_id: w} do
     conn = connection()
     target = hostile_creature(w, ahead(20.0))
     enter(zone, conn)
@@ -174,13 +174,25 @@ defmodule BezgelorWorld.Spell.LeapLandingTest do
     assert [_ | _] = swings, "the creature didn't swing back within the window: #{inspect(started)}"
     assert ids == Enum.uniq(ids), "a cast id repeats: #{inspect(started)}"
 
-    # Nothing ends or cuts the Leap chain's casts on the client in the landing window:
-    # no ServerSpellFinish / Interrupted / Remove / BuffRemove for their ids, and no
-    # second ServerSpellStart for them.
-    enders = [:server_spell_finish, :server_spell_interrupted1, :server_spell_interrupted2, :server_spell_remove, :server_spell_buff_remove]
+    # Nothing interrupts or removes the Leap chain's casts on the client, and none is
+    # finished (#392) before the landing hit has gone off: the press and the jump wait for
+    # the casts they proxied, the landing for its own follow-up.
+    enders = [:server_spell_interrupted1, :server_spell_interrupted2, :server_spell_remove, :server_spell_buff_remove]
 
     for {t, op, data} <- packets, op in enders, t - t_leap < 1_500 do
       refute cast_id(data) in chain, "#{op} for a Leap cast at #{t - t_leap} ms"
+    end
+
+    [_, _, landing_id] = chain
+    t_landing_go = go_time(packets, landing_id)
+    finishes = for {t, :server_spell_finish, data} <- packets, cast_id(data) in chain, do: {cast_id(data), t}
+
+    assert Enum.sort(Enum.map(finishes, &elem(&1, 0))) == Enum.sort(chain),
+           "every Leap cast gets its ServerSpellFinish once the chain is done: #{inspect(finishes)}"
+
+    for {id, t} <- finishes do
+      assert t >= t_landing_go, "ServerSpellFinish for #{id} at #{t - t_leap} ms, before the landing hit"
+      assert t >= go_time(packets, id)
     end
   end
 

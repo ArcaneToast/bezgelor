@@ -570,7 +570,7 @@ defmodule BezgelorWorld.E2E.ServicesSessionTest do
     # (Spell4 8568), then the player is at the terminal.
     client = enter(ctx.port, p)
     client = TestClient.send_packet(client, :client_cast_spell, cast_packet(21, 500))
-    {client, _} = TestClient.expect(client, :server_spell_start)
+    {client, _} = TestClient.expect(client, :server_spell_confirm_cast)
     {client, _} = TestClient.expect(client, :server_spell_go, 15_000)
     # The terminal is in the same world: moved in place behind a loading screen.
     {client, _} = TestClient.expect(client, :server_loading_screen, 15_000)

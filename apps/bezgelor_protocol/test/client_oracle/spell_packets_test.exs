@@ -10,6 +10,7 @@ defmodule BezgelorProtocol.ClientOracle.SpellPacketsTest do
     ServerCombatLog,
     ServerSpellAbilityCharges,
     ServerSpellCastResult,
+    ServerSpellConfirmCast,
     ServerSpellCooldownStart,
     ServerSpellFinish,
     ServerSpellGo,
@@ -63,6 +64,63 @@ defmodule BezgelorProtocol.ClientOracle.SpellPacketsTest do
     }
 
     assert :ok = accepts(:server_spell_go, ServerSpellGo, packet)
+  end
+
+  # #393: the answer to the player's own cast. The client's struct (unpack 0x140094e10):
+  # +0 client cast id, +4 server cast id, +8 primary target, +0xC position, +0x18 yaw,
+  # +0x1C initial positions count, +0x28 telegraph positions count.
+  test "ServerSpellConfirmCast without and with a telegraph" do
+    for telegraphs <- [[], @telegraph] do
+      packet = %ServerSpellConfirmCast{
+        client_spell_cast_unique_id: 7,
+        server_unique_id: 0x1234_5678,
+        primary_target_id: @caster,
+        position: @pos,
+        yaw: 1.25,
+        initial_positions: @initial,
+        telegraph_positions: telegraphs
+      }
+
+      bin = ClientOracle.encode(ServerSpellConfirmCast, packet)
+      assert :ok = ClientOracle.accepts?(:server_spell_confirm_cast, bin)
+
+      assert {:error, _} =
+               ClientOracle.accepts?(:server_spell_confirm_cast, binary_part(bin, 0, byte_size(bin) - 1))
+
+      {:ok, %{struct: struct}} = ClientOracle.unpack(:server_spell_confirm_cast, bin)
+      struct = Base.decode16!(struct, case: :mixed)
+
+      <<7::little-32, 0x1234_5678::little-32, @caster::little-32, x::little-float-32, _y::little-float-32,
+        _z::little-float-32, yaw::little-float-32, initial::8, _::binary>> = struct
+
+      assert_in_delta x, 4106.0, 0.01
+      assert_in_delta yaw, 1.25, 0.0001
+      assert initial == 1
+      assert binary_part(struct, 0x28, 1) == <<length(telegraphs)>>
+    end
+  end
+
+  # #394: target entries with the target bit (0x4) the client's Go visuals test, the primary
+  # target's role bit and a critical CombatResult (1).
+  test "ServerSpellGo target entries: flags 0x6 / 0x7, critical result" do
+    targets = [
+      %{unit_id: 0x2000_0002, target_flags: 6, combat_result: 1,
+        effects: [%{spell4_effect_id: 184_751, effect_unique_id: 9,
+                    damage: %{raw_damage: 40, adjusted_damage: 52, combat_result: 1, damage_type: 0}}]},
+      %{unit_id: @caster, target_flags: 7, combat_result: 2,
+        effects: [%{spell4_effect_id: 1293, effect_unique_id: 10, time_remaining: 3000}]}
+    ]
+
+    bin =
+      ClientOracle.encode(ServerSpellGo, %ServerSpellGo{
+        server_unique_id: 42,
+        primary_destination: @pos,
+        target_infos: targets,
+        initial_positions: @initial
+      })
+
+    assert :ok = ClientOracle.accepts?(:server_spell_go, bin)
+    assert {:error, _} = ClientOracle.accepts?(:server_spell_go, binary_part(bin, 0, byte_size(bin) - 1))
   end
 
   test "ServerSpellCooldownStart" do

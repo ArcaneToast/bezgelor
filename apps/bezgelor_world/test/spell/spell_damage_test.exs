@@ -137,7 +137,8 @@ defmodule BezgelorWorld.Spell.SpellDamageTest do
         target_infos: [
           %{
             unit_id: mob.guid,
-            target_flags: 1,
+            # A telegraph hit: the target bit the client plays hit reactions for (#394).
+            target_flags: 4,
             instance_count: 1,
             combat_result: 2,
             effects: [
@@ -192,13 +193,15 @@ defmodule BezgelorWorld.Spell.SpellDamageTest do
              :to_all,
              :damage,
              :to_all,
-             :spell_success
+             :spell_success,
+             # ServerSpellFinish once the Knockdown is gone (#392)
+             :schedule_finish
            ]
 
     assert {:apply_aura, _, %{cc_state: 8, duration: 3000, cast_id: ^cast_id}} =
              List.keyfind(actions, :apply_aura, 0)
 
-    assert {:spell_success, 58591, [mob.guid]} == List.last(actions)
+    assert {:spell_success, 58591, [mob.guid]} == List.keyfind(actions, :spell_success, 0)
   end
 
   test "Kick misses creatures behind the caster or out of range" do
@@ -292,7 +295,9 @@ defmodule BezgelorWorld.Spell.SpellDamageTest do
              {:to_all, :server_spell_go, _},
              {:spell_success, 32078, []},
              {:to_all, :server_spell_start, _},
-             {:schedule, _delay, id}
+             {:schedule, _delay, id},
+             # its ServerSpellFinish waits for the threshold window and for 70033 (#392)
+             {:schedule_finish, 0, _}
            ] = actions
 
     mob = creature(1, ahead(2.0))
