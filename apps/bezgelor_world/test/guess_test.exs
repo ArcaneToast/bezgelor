@@ -122,6 +122,16 @@ defmodule BezgelorWorld.GuessTest do
     assert meta.guesses == 0
   end
 
+  test "an open-world creature with a guessed drop pool: at least one guess line" do
+    # Snowstep Stag, a Whitevale beast with a family drop pool and no instance of its own
+    {lines, meta} = Guess.lines(snap(%{zone_id: northern_wilds_zone(), target: target(%{creature_id: 15_382, name: "Snowstep Stag"})}))
+    text = Enum.join(lines, "\n")
+    assert text =~ "Snowstep Stag (your target):"
+    assert text =~ "drops"
+    assert meta.guesses >= 1
+    assert List.last(lines) == @closing
+  end
+
   test "no target: tells the player to target a boss" do
     {lines, _} = Guess.lines(snap(%{zone_id: northern_wilds_zone()}))
     assert Enum.join(lines, "\n") =~ "Target a boss or a creature"

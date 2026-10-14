@@ -58,6 +58,23 @@ defmodule BezgelorData.GuessesTest do
     assert Guesses.creature(1) == nil
   end
 
+  test "an open-world creature with a guessed drop pool has its own guess line" do
+    # Snowstep Stag, a Whitevale beast with a Creature2ModelInfo family and a rank, not in an instance
+    info = Guesses.creature(15_382)
+    assert info, "the open-world creature 15382 is not in the index"
+    assert [_ | _] = info["guesses"]
+    assert Enum.any?(info["guesses"], &String.contains?(&1["what"], "drops"))
+    refute Map.has_key?(info, "instance")
+  end
+
+  test "an open-world creature named by a guessed public event carries that event" do
+    # Redmoon Marauder, named by the Deradune event "Marauders have Landed!"
+    info = Guesses.creature(10_788)
+    assert info, "the public-event creature 10788 is not in the index"
+    assert Enum.any?(info["guesses"], &String.contains?(&1["what"], "public event"))
+    refute Map.has_key?(info, "instance")
+  end
+
   test "vendors whose stock is our own choice are listed" do
     assert [id | _] = Guesses.all()["vendors_guessed"]
     assert Guesses.vendor_guessed?(id)
