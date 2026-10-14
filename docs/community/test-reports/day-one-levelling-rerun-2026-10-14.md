@@ -15,9 +15,12 @@ Limits of this report:
 
 | Run | Class | Report | Level | Runtime (s) | Quests completed | Deaths | Taken, not finished | Earlier: level | Earlier: quests | Earlier: deaths |
 |---|---|---|---|---|---|---|---|---|---|---|
+| Dominion, mechari | engineer | `engineer-strict-2026-10-14-dominion-mechari-2h-main` | 12 | 7214 | 117 of 136 | 61 | 24 |  | | |
 | Dominion, mechari | engineer | `engineer-strict-2026-10-14-dominion-mechari-2h-npe-stalled` | 12 | 7230 | 111 of 130 | 49 | 23 |  | | |
 | Exile | engineer | `engineer-strict-2026-10-14-exile-rerun-2h` | 13 | 7216 | 125 of 152 | 79 | 28 | 14 | 159 of 183 | 248 |
+| Exile, aurin | esper | `esper-strict-2026-10-14-aurin-2h-main` | 11 | 7260 | 104 of 117 | 19 | 13 |  | | |
 | Exile, aurin | esper | `esper-strict-2026-10-14-exile-aurin-50min` | 8 | 3060 | 52 of 59 | 6 | 7 |  | | |
+| Exile | esper | `esper-strict-2026-10-14-exile-rerun-2h-main` | 11 | 7242 | 102 of 122 | 28 | 21 | 15 | 158 of 184 | 84 |
 | Dominion, draken | stalker | `stalker-strict-2026-10-14-dominion-draken-50min` | 8 | 3039 | 59 of 66 | 17 | 7 |  | | |
 | Dominion, mechari | warrior | `warrior-strict-2026-10-14-dominion-mechari-2h` | 11 | 7260 | 103 of 117 | 38 | 18 |  | | |
 | Dominion, mechari | warrior | `warrior-strict-2026-10-14-dominion-mechari-2h-npe-stalled` | 11 | 7200 | 101 of 116 | 24 | 18 |  | | |
@@ -25,33 +28,43 @@ Limits of this report:
 
 ## Seconds at which each level was reached
 
-| Run | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| engineer (Dominion, mechari) | 3 | 316 | 615 | 1015 | 1292 | 1757 | 2046 | 3190 | 3841 | 4632 | 5511 | 7025 |  |  |
-| engineer (Exile) |  |  | 3 | 246 | 477 | 802 | 1192 | 1696 | 2864 | 3943 | 5016 | 5737 | 7031 |  |
-| engineer (Exile), earlier |  |  | 2 | 179 | 435 | 759 | 1042 | 1514 | 2645 | 3439 | 4258 | 4953 | 5774 | 6475 |
-| esper (Exile, aurin) |  |  | 3 | 844 | 1634 | 1854 | 2346 | 2936 |  |  |  |  |  |  |
-| stalker (Dominion, draken) |  |  | 3 | 220 | 774 | 1391 | 1508 | 2018 |  |  |  |  |  |  |
-| warrior (Dominion, mechari) | 3 | 263 | 314 | 600 | 1125 | 1757 | 1967 | 2457 | 3548 | 4354 | 5832 |  |  |  |
-| warrior (Dominion, mechari) | 3 | 568 | 996 | 1589 | 1810 | 2268 | 2551 | 3038 | 3633 | 4374 | 5376 |  |  |  |
-| warrior (Exile) |  |  | 4 | 456 | 932 | 1286 | 1720 | 2312 | 3594 | 4581 | 6556 |  |  |  |
-| warrior (Exile), earlier |  |  | 3 | 257 | 524 | 875 | 1360 | 1757 | 2818 | 3654 | 4773 | 5605 | 6402 |  |
+| Run | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| engineer (Dominion, mechari) | 3 | 135 | 181 | 358 | 712 | 1410 | 1702 | 2157 | 3189 | 4139 | 5053 | 6747 |  |  |  |
+| engineer (Dominion, mechari) | 3 | 316 | 615 | 1015 | 1292 | 1757 | 2046 | 3190 | 3841 | 4632 | 5511 | 7025 |  |  |  |
+| engineer (Exile) |  |  | 3 | 246 | 477 | 802 | 1192 | 1696 | 2864 | 3943 | 5016 | 5737 | 7031 |  |  |
+| engineer (Exile), earlier |  |  | 2 | 179 | 435 | 759 | 1042 | 1514 | 2645 | 3439 | 4258 | 4953 | 5774 | 6475 |  |
+| esper (Exile, aurin) |  |  | 4 | 984 | 1718 | 2052 | 2380 | 3316 | 4457 | 5205 | 6338 |  |  |  |  |
+| esper (Exile, aurin) |  |  | 3 | 844 | 1634 | 1854 | 2346 | 2936 |  |  |  |  |  |  |  |
+| esper (Exile) |  |  | 3 | 550 | 978 | 1906 | 2348 | 2932 | 4341 | 5171 | 6078 |  |  |  |  |
+| esper (Exile), earlier |  |  | 2 | 140 | 314 | 575 | 814 | 1121 | 1696 | 2175 | 2726 | 3164 | 3762 | 4745 | 6592 |
+| stalker (Dominion, draken) |  |  | 3 | 220 | 774 | 1391 | 1508 | 2018 |  |  |  |  |  |  |  |
+| warrior (Dominion, mechari) | 3 | 263 | 314 | 600 | 1125 | 1757 | 1967 | 2457 | 3548 | 4354 | 5832 |  |  |  |  |
+| warrior (Dominion, mechari) | 3 | 568 | 996 | 1589 | 1810 | 2268 | 2551 | 3038 | 3633 | 4374 | 5376 |  |  |  |  |
+| warrior (Exile) |  |  | 4 | 456 | 932 | 1286 | 1720 | 2312 | 3594 | 4581 | 6556 |  |  |  |  |
+| warrior (Exile), earlier |  |  | 3 | 257 | 524 | 875 | 1360 | 1757 | 2818 | 3654 | 4773 | 5605 | 6402 |  |  |
 
 ## Seconds spent at each level
 
-| Run | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| engineer (Dominion, mechari) | 313 | 300 | 400 | 277 | 464 | 289 | 1144 | 651 | 791 | 880 | 1514 |  |  |  |
-| engineer (Exile) |  |  | 243 | 230 | 326 | 390 | 504 | 1168 | 1078 | 1074 | 720 | 1294 |  |  |
-| engineer (Exile), earlier |  |  | 177 | 256 | 324 | 283 | 472 | 1132 | 793 | 819 | 696 | 821 | 700 |  |
-| esper (Exile, aurin) |  |  | 841 | 790 | 219 | 492 | 590 |  |  |  |  |  |  |  |
-| stalker (Dominion, draken) |  |  | 217 | 554 | 618 | 117 | 510 |  |  |  |  |  |  |  |
-| warrior (Dominion, mechari) | 260 | 51 | 286 | 525 | 632 | 210 | 490 | 1091 | 806 | 1478 |  |  |  |  |
-| warrior (Dominion, mechari) | 565 | 428 | 593 | 222 | 458 | 283 | 487 | 595 | 741 | 1002 |  |  |  |  |
-| warrior (Exile) |  |  | 453 | 476 | 354 | 434 | 592 | 1281 | 987 | 1975 |  |  |  |  |
-| warrior (Exile), earlier |  |  | 254 | 268 | 350 | 485 | 397 | 1061 | 836 | 1119 | 832 | 797 |  |  |
+| Run | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| engineer (Dominion, mechari) | 132 | 45 | 177 | 354 | 698 | 292 | 456 | 1032 | 951 | 914 | 1694 |  |  |  |  |
+| engineer (Dominion, mechari) | 313 | 300 | 400 | 277 | 464 | 289 | 1144 | 651 | 791 | 880 | 1514 |  |  |  |  |
+| engineer (Exile) |  |  | 243 | 230 | 326 | 390 | 504 | 1168 | 1078 | 1074 | 720 | 1294 |  |  |  |
+| engineer (Exile), earlier |  |  | 177 | 256 | 324 | 283 | 472 | 1132 | 793 | 819 | 696 | 821 | 700 |  |  |
+| esper (Exile, aurin) |  |  | 980 | 734 | 335 | 327 | 937 | 1141 | 747 | 1134 |  |  |  |  |  |
+| esper (Exile, aurin) |  |  | 841 | 790 | 219 | 492 | 590 |  |  |  |  |  |  |  |  |
+| esper (Exile) |  |  | 547 | 428 | 928 | 442 | 583 | 1409 | 830 | 907 |  |  |  |  |  |
+| esper (Exile), earlier |  |  | 138 | 174 | 261 | 239 | 307 | 575 | 479 | 552 | 438 | 598 | 983 | 1847 |  |
+| stalker (Dominion, draken) |  |  | 217 | 554 | 618 | 117 | 510 |  |  |  |  |  |  |  |  |
+| warrior (Dominion, mechari) | 260 | 51 | 286 | 525 | 632 | 210 | 490 | 1091 | 806 | 1478 |  |  |  |  |  |
+| warrior (Dominion, mechari) | 565 | 428 | 593 | 222 | 458 | 283 | 487 | 595 | 741 | 1002 |  |  |  |  |  |
+| warrior (Exile) |  |  | 453 | 476 | 354 | 434 | 592 | 1281 | 987 | 1975 |  |  |  |  |  |
+| warrior (Exile), earlier |  |  | 254 | 268 | 350 | 485 | 397 | 1061 | 836 | 1119 | 832 | 797 |  |  |  |
 
 ## Quests taken and not finished
+
+**engineer (Dominion, mechari)**: 6606 Recognition of Faith (level 6, accepted), 6779 No Refunds (level 7, accepted), 6584 Tracking Mistclaw (level 8, accepted), 8830 WANTED: Unbound Hydroguard [GROUP 2+] (level 8, accepted), 5501 Dark Moodie Magic (level 8, accepted), 5474 WANTED: Chompy the Devourer [GROUP 2+] (level 8, accepted), 5714 Turn Up the Heat (level 9, accepted), 5758 Mitey Infestation (level 9, accepted), 5693 Into the Lab Below (level 9, accepted), 6794 The Sunken Temple [GROUP 2+] (level 9, accepted), 6894 All Hail the Queen [GROUP 2+] (level 9, accepted), 6890 Lost In The Woods (level 9, accepted), 5765 WANTED: The Hillscourge Horror [GROUP 2+] (level 10, accepted), 5633 Into the Wild (level 11, accepted), 6878 Deciphering the Unknown (level 11, accepted), 8832 WANTED: Larallen Sentinel [GROUP 2+] (level 11, accepted), 6648 A Vigilant Defense (level 12, accepted), 6612 Sobering Up (level 12, accepted), 5922 What Must Be Done (level 12, accepted), 10533 None (level None, achieved), 10524 None (level None, achieved), 10521 None (level None, achieved), 10532 None (level None, achieved), 6656 Baiting the Giant (level 12, offered)
 
 **engineer (Dominion, mechari)**: 6606 Recognition of Faith (level 6, accepted), 6779 No Refunds (level 7, accepted), 6584 Tracking Mistclaw (level 8, accepted), 8830 WANTED: Unbound Hydroguard [GROUP 2+] (level 8, accepted), 5501 Dark Moodie Magic (level 8, accepted), 5474 WANTED: Chompy the Devourer [GROUP 2+] (level 8, accepted), 5714 Turn Up the Heat (level 9, accepted), 5758 Mitey Infestation (level 9, accepted), 5693 Into the Lab Below (level 9, accepted), 6794 The Sunken Temple [GROUP 2+] (level 9, accepted), 6894 All Hail the Queen [GROUP 2+] (level 9, accepted), 6890 Lost In The Woods (level 9, accepted), 5765 WANTED: The Hillscourge Horror [GROUP 2+] (level 10, accepted), 5633 Into the Wild (level 11, accepted), 6878 Deciphering the Unknown (level 11, accepted), 8832 WANTED: Larallen Sentinel [GROUP 2+] (level 11, accepted), 6648 A Vigilant Defense (level 12, accepted), 6612 Sobering Up (level 12, accepted), 5922 What Must Be Done (level 12, accepted), 10533 None (level None, achieved), 10521 None (level None, achieved), 10532 None (level None, achieved), 6656 Baiting the Giant (level 12, offered)
 
@@ -59,7 +72,13 @@ Limits of this report:
 
 Not open in the earlier run: 7613 WANTED: Grevitch the Gruesome [GROUP 2+], 3889 WANTED: Demonclaw [GROUP 2+], 7001 WANTED: Gormash the Lopp-Crusher [GROUP 2+], 3913 WANTED: Blackpaw [GROUP 2+], 7108 WANTED: Darkbite [GROUP 2+], 4973 WANTED: The Dredger [GROUP 2+], 5182 Dominion Crash Data, 4814 Keeping the Lights On. Open then, not now (finished, or not reached): 4944 Unlikely Heroes, 4985 WANTED: The Canimid Problem [GROUP 2+], 9083 Chromatic Magnificence, 4802 The Warden, 4847 Anomalous Augmentation.
 
+**esper (Exile, aurin)**: 8804 The Arboretum (level 3, accepted), 6671 A Fiery Escape (level 6, accepted), 10043 Support Training: Healing (level 6, accepted), 6667 Moodoo Voodoo (level 8, accepted), 4952 DRED Reckoning (level 8, accepted), 3765 He's the Brains (level 8, accepted), 3889 WANTED: Demonclaw [GROUP 2+] (level 8, accepted), 7001 WANTED: Gormash the Lopp-Crusher [GROUP 2+] (level 9, accepted), 7025 Sylvan Test of Heart (level 9, accepted), 6972 Caretaker Showdown (level 10, accepted), 4743 Fiery Vengeance (level 11, accepted), 7616 Corrupted Reconnaissance (level 11, accepted), 8842 Invading Arachnids (level 11, accepted)
+
 **esper (Exile, aurin)**: 8804 The Arboretum (level 3, accepted), 6671 A Fiery Escape (level 6, accepted), 3777 By Leaps and Bounds (level 6, accepted), 10072 Support Training: Healing (level 6, accepted), 4536 Yeti Extermination (level 7, accepted), 7613 WANTED: Grevitch the Gruesome [GROUP 2+] (level 8, accepted), 6667 Moodoo Voodoo (level 8, accepted)
+
+**esper (Exile)**: 3487 Shellshock! (level 5, accepted), 3780 Deadstar Annihilation (level 6, accepted), 3777 By Leaps and Bounds (level 6, accepted), 10043 Support Training: Healing (level 6, accepted), 6671 A Fiery Escape (level 6, accepted), 4952 DRED Reckoning (level 8, accepted), 3765 He's the Brains (level 8, accepted), 7613 WANTED: Grevitch the Gruesome [GROUP 2+] (level 8, accepted), 6662 Grave Robbery (level 8, accepted), 6667 Moodoo Voodoo (level 8, accepted), 6999 Hijunga Defenses (level 9, accepted), 7022 Herbal Remedy (level 9, accepted), 6968 Gather the Crew (level 10, accepted), 7108 WANTED: Darkbite [GROUP 2+] (level 11, accepted), 5408 A Grim Inquisition (level 11, accepted), 4743 Fiery Vengeance (level 11, accepted), 7616 Corrupted Reconnaissance (level 11, accepted), 4983 Stone Compatriot Rescue (level 12, accepted), 4978 Coming in Hot! (level 12, accepted), 4973 WANTED: The Dredger [GROUP 2+] (level 12, accepted), 5284 Mining Opportunity (level 8, offered)
+
+Not open in the earlier run: 3780 Deadstar Annihilation, 7613 WANTED: Grevitch the Gruesome [GROUP 2+], 7108 WANTED: Darkbite [GROUP 2+], 5408 A Grim Inquisition, 4973 WANTED: The Dredger [GROUP 2+], 5284 Mining Opportunity. Open then, not now (finished, or not reached): 4536 Yeti Extermination, 6995 Primal Extraction, 10125 Expedition: Outpost M-13, 4944 Unlikely Heroes, 4985 WANTED: The Canimid Problem [GROUP 2+], 9083 Chromatic Magnificence, 4802 The Warden, 4846 The Hidden Excavation, 4516 Boss Xagg's Due, 4515 Scientific Recovery, 8806 An All-Consuming Passion, 4762 This Little Land of Mines.
 
 **stalker (Dominion, draken)**: 6606 Recognition of Faith (level 6, accepted), 6779 No Refunds (level 7, accepted), 6584 Tracking Mistclaw (level 8, accepted), 8830 WANTED: Unbound Hydroguard [GROUP 2+] (level 8, accepted), 5501 Dark Moodie Magic (level 8, accepted), 5474 WANTED: Chompy the Devourer [GROUP 2+] (level 8, accepted), 5608 What's Mine is Mine (level 8, accepted)
 
@@ -73,13 +92,16 @@ Not open in the earlier run: 7613 WANTED: Grevitch the Gruesome [GROUP 2+], 3889
 
 ## Blockers by kind
 
-| Run | accept_refused | event_objective | holdout_not_finished | no_heal | no_live_target | no_place | no_spawn | objective_stuck | path_mission_stuck | quest_not_achieved | teleport_failed | unsupported_objective |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| engineer (Dominion, mechari) | 0 | 12 | 0 | 0 | 9 | 6 | 1 | 23 | 2 | 9 | 2 | 3 |
-| engineer (Exile) | 0 | 0 | 0 | 0 | 19 | 0 | 10 | 33 | 2 | 16 | 4 | 1 |
-| esper (Exile, aurin) | 0 | 0 | 1 | 3 | 0 | 3 | 0 | 8 | 2 | 3 | 0 | 0 |
-| stalker (Dominion, draken) | 0 | 6 | 1 | 0 | 3 | 0 | 0 | 11 | 3 | 4 | 0 | 0 |
-| warrior (Dominion, mechari) | 0 | 9 | 1 | 0 | 9 | 3 | 0 | 16 | 3 | 7 | 1 | 2 |
-| warrior (Dominion, mechari) | 0 | 9 | 0 | 0 | 9 | 6 | 0 | 19 | 2 | 7 | 0 | 3 |
-| warrior (Exile) | 1 | 0 | 0 | 0 | 15 | 0 | 9 | 33 | 0 | 16 | 3 | 1 |
+| Run | accept_refused | event_objective | holdout_not_finished | no_heal | no_live_target | no_place | no_spawn | objective_stuck | path_mission_stuck | quest_not_achieved | spell_not_known | teleport_failed | unsupported_objective |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| engineer (Dominion, mechari) | 0 | 12 | 1 | 0 | 9 | 6 | 1 | 23 | 3 | 10 | 0 | 1 | 3 |
+| engineer (Dominion, mechari) | 0 | 12 | 0 | 0 | 9 | 6 | 1 | 23 | 2 | 9 | 0 | 2 | 3 |
+| engineer (Exile) | 0 | 0 | 0 | 0 | 19 | 0 | 10 | 33 | 2 | 16 | 0 | 4 | 1 |
+| esper (Exile, aurin) | 0 | 0 | 1 | 0 | 12 | 3 | 3 | 17 | 2 | 7 | 3 | 3 | 1 |
+| esper (Exile, aurin) | 0 | 0 | 1 | 3 | 0 | 3 | 0 | 8 | 2 | 3 | 0 | 0 | 0 |
+| esper (Exile) | 1 | 0 | 0 | 3 | 15 | 0 | 6 | 23 | 3 | 10 | 0 | 1 | 1 |
+| stalker (Dominion, draken) | 0 | 6 | 1 | 0 | 3 | 0 | 0 | 11 | 3 | 4 | 0 | 0 | 0 |
+| warrior (Dominion, mechari) | 0 | 9 | 1 | 0 | 9 | 3 | 0 | 16 | 3 | 7 | 0 | 1 | 2 |
+| warrior (Dominion, mechari) | 0 | 9 | 0 | 0 | 9 | 6 | 0 | 19 | 2 | 7 | 0 | 0 | 3 |
+| warrior (Exile) | 1 | 0 | 0 | 0 | 15 | 0 | 9 | 33 | 0 | 16 | 0 | 3 | 1 |
 
