@@ -2732,7 +2732,9 @@ defmodule BezgelorWorld.DayOne.Bot do
   defp event_units(d) do
     from_units = for u <- Map.get(d, :units) || [], id <- Map.get(u, :creature_ids) || [], do: id
     from_spawns = for sp <- Map.get(d, :spawns) || [], do: Map.get(sp, :creature_id)
-    from_objectives = for {_o, list} <- Map.get(d, :objective_spawns) || %{}, sp <- list, do: Map.get(sp, :creature_id)
+    # (only the aggressive ones are fought: an event's clickable units, the generated definitions' activation targets,
+    # are not killed by a bot that is after the event's kills)
+    from_objectives = for {_o, list} <- Map.get(d, :objective_spawns) || %{}, sp <- list, Map.get(sp, :aggro, true), do: Map.get(sp, :creature_id)
     Enum.uniq(Enum.reject(from_objectives ++ from_spawns ++ from_units, &is_nil/1))
   end
 

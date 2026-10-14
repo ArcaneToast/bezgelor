@@ -3540,6 +3540,8 @@ defmodule BezgelorWorld.Zone.Instance do
       state
       |> update_quests(guid, fn info, _entity -> PlayerQuests.activated(info, creature_id) end)
       |> update_quests(guid, fn info, _entity -> PlayerPaths.activated(info, creature_id, unit_id) end)
+      # (public events and challenges count it too, as for an activation by spell: Zone.PublicEvents)
+      |> ActivityHooks.used(guid, :activate, unit_id, &script_effect/2)
     else
       _ -> state
     end

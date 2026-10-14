@@ -132,7 +132,7 @@ defmodule BezgelorWorld.Quest.Info do
             do: world
 
       Enum.map(objectives, fn
-        %{type: 25} = o -> Map.put(o, :quest_worlds, worlds)
+        %{type: 25} = o -> o |> Map.put(:quest_worlds, worlds) |> Map.put(:quest_level, Map.get(entry, :conLevel))
         o -> o
       end)
     else

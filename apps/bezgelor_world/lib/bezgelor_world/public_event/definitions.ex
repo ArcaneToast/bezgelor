@@ -32,8 +32,14 @@ defmodule BezgelorWorld.PublicEvent.Definitions do
     * `credit` - `%{objective_id => %{kill: [ids], activate: [ids],
       interact: [ids], collect: [item ids]}}`: what else counts.
     * `may_fail` - Main objectives whose failure doesn't fail the event.
+    * `not_required` - Main objectives that do not hold up an event with no completes-flag objective (the engine ends
+      it when every Main objective without the table's NotRequired flag succeeded): a countdown that runs beside the
+      steps, the failure branch of a scripted chain.
     * `scope` - `"instance"`: every player in the zone instance is a member
-      (an expedition's event), not only those near the anchor;
+      (an expedition's event), not only those near the anchor; `"zone"`: every
+      player in the WorldZone `start.zone_id` (or a sub-zone of it) is a member
+      wherever they stand (a cave or a lab the event is named after, started by
+      entering it);
     * `no_complete` - objectives with the completes-the-event flag (0x10) whose success does not end the event (a map or event
       script plays the event as a chain of steps and ends it itself: the Crimelords of Whitevale sub-events);
     * `bonus` - objectives active from the start whatever the sequence (medal
@@ -69,6 +75,8 @@ defmodule BezgelorWorld.PublicEvent.Definitions do
   require Logger
 
   @file_name "public_event_definitions.json"
+  # The open-world events generated from the client tables (tools/research/open_world_events.py).
+  @open_world_file "public_event_open_world.json"
   # The expeditions' events (instanced, group finder): written by tools/research/expedition_definitions.py.
   @expeditions_file "public_event_expeditions.json"
   # The battlegrounds' events (matching, instanced, two teams by faction).
@@ -121,7 +129,7 @@ defmodule BezgelorWorld.PublicEvent.Definitions do
   def parse(%{"events" => events}), do: Map.new(events, &{&1["id"], parse_event(&1)})
 
   defp load do
-    Enum.reduce([@file_name, @expeditions_file, @pvp_file, @dungeons_file], %{}, fn file, acc ->
+    Enum.reduce([@file_name, @open_world_file, @expeditions_file, @pvp_file, @dungeons_file], %{}, fn file, acc ->
       path = Path.join(:code.priv_dir(:bezgelor_data), "data/" <> file)
 
       with {:ok, body} <- File.read(path),
@@ -159,8 +167,9 @@ defmodule BezgelorWorld.PublicEvent.Definitions do
           }
         end),
       may_fail: e["may_fail"] || [],
+      not_required: e["not_required"] || [],
       no_complete: e["no_complete"] || [],
-      scope: if(e["scope"] == "instance", do: :instance, else: :area),
+      scope: Map.get(%{"instance" => :instance, "zone" => :zone}, e["scope"], :area),
       medal: Map.get(%{"bonus" => :bonus, "points" => :points}, e["medal"], :contribution),
       bonus: e["bonus"] || [],
       hold_unless_failed: e["hold_unless_failed"] || [],
