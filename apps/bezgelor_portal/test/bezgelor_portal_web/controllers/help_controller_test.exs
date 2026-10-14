@@ -29,6 +29,21 @@ defmodule BezgelorPortalWeb.HelpControllerTest do
     assert html =~ "!bug status"
   end
 
+  test "the guides for the commands everyone can use are listed, and link to each other", %{conn: conn} do
+    html = conn |> get("/help") |> html_response(200)
+
+    for slug <- ~w(getting-unstuck why-cant-i how-complete-is-it remembering-the-original) do
+      assert html =~ ~s(href="/help/#{slug}")
+    end
+
+    assert conn |> get("/help/getting-unstuck") |> html_response(200) =~ "!stuck cancel"
+    assert conn |> get("/help/why-cant-i") |> html_response(200) =~ "fully understand yet"
+    assert conn |> get("/help/how-complete-is-it") |> html_response(200) =~ ~s(href="/help/remembering-the-original")
+    assert conn |> get("/help/remembering-the-original") |> html_response(200) =~ "a lead, not a fact"
+    # the bug guide points at them
+    assert conn |> get("/help/reporting-bugs") |> html_response(200) =~ ~s(href="/help/getting-unstuck")
+  end
+
   test "every guide renders", %{conn: conn} do
     for page <- PlayerDocs.pages() do
       assert conn |> get("/help/#{page.slug}") |> html_response(200) =~ page.title
