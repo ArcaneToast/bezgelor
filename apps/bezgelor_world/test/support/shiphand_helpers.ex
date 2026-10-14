@@ -1,0 +1,86 @@
+defmodule BezgelorWorld.ShiphandHelpers do
+  @moduledoc """
+  What the shiphand zone tests share (`use BezgelorWorld.ScriptCase` first): reading an event and its objectives, advancing
+  them through the GM interface (the same code path as the credit from the zone), moving the test player, counting and killing
+  the creatures of a phase.
+  """
+  import ExUnit.Assertions
+  import BezgelorWorld.ScriptCase
+
+  alias BezgelorWorld.Zone.Instance
+
+  @sturdy 1_000_000_000
+
+  @doc "The sturdy health the tests give the player, so that hostile packs do not end a walk."
+  def sturdy, do: @sturdy
+
+  @doc "A player who enters with the sturdy health: the zone recomputes a level 3 character's maximum on joining, so it is set after."
+  def enter_sturdy(zone, conn, opts) do
+    player = enter(zone, conn, Keyword.put(opts, :health, @sturdy))
+    :ok = Instance.update_entity(zone, player, &%{&1 | health: @sturdy, max_health: @sturdy})
+    player
+  end
+
+  @doc "The position of a WorldLocation2."
+  def wl(id) do
+    {:ok, w} = BezgelorData.get_world_location(id)
+    {w.position0 / 1, w.position1 / 1, w.position2 / 1}
+  end
+
+  def event(zone, id), do: public_events(zone)[id]
+
+  def objective(zone, id, objective) do
+    case event(zone, id) do
+      nil -> nil
+      e -> Enum.find(e.objective_states, &(&1.id == objective))
+    end
+  end
+
+  def await_status(zone, id, objective, status, timeout \\ 30_000) do
+    eventually(fn -> match?(%{status: ^status}, objective(zone, id, objective)) end, timeout) ||
+      flunk(
+        "objective #{objective} is #{inspect(objective(zone, id, objective))}, not #{status}; " <>
+          "player at #{inspect(Instance.get_entity(zone, player_guid()) |> then(fn {:ok, e} -> {e.position, e.health, e.max_health, Map.get(e, :dead)}; o -> o end))}, " <>
+          "members #{inspect(event(zone, id) && event(zone, id).members)}; script errors #{inspect(script_errors(zone), limit: 3)}"
+      )
+  end
+
+  def advance(zone, id, objective, n \\ 1), do: assert(:ok = activity(zone, {:advance, id, objective, n}))
+
+  def move(zone, player, position), do: Instance.player_moved(zone, player, position, {0.0, 0.0, 0.0})
+
+  @doc "How many live creatures of a Creature2 id stand in the zone."
+  def count_of(zone, creature_id), do: length(creatures_of(zone, creature_id, {0.0, 0.0, 0.0}, 100_000.0))
+
+  @doc "Kill every creature of the ids (a kill is credit like any other)."
+  def kill_all(zone, creature_ids) do
+    for id <- List.wrap(creature_ids), c <- creatures_of(zone, id, {0.0, 0.0, 0.0}, 100_000.0) do
+      damage(zone, c.entity.guid, player_guid(), 100_000_000)
+    end
+
+    :ok
+  end
+
+  @doc "The fake connection forwards the teleport a script asked for."
+  def await_teleport(timeout \\ 4_000) do
+    receive do
+      {:teleport_to, %{world_id: _} = location} -> location
+    after
+      timeout -> flunk("no teleport")
+    end
+  end
+
+  @doc "Drop the packets and messages the fake connection collected."
+  def flush do
+    receive do
+      {:sent, _, _, _} -> flush()
+      {:connection_message, _} -> flush()
+    after
+      30 -> :ok
+    end
+  end
+
+  @doc "A zone for a shiphand: the map script and the event script."
+  def shiphand_zone(map_script, event_script, event_id),
+    do: start_zone(scripts: [{:map, :all, map_script, nil}, {:public_event, [event_id], event_script, nil}])
+end
