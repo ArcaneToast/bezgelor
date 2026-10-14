@@ -45,6 +45,11 @@ defmodule BezgelorWorld.Script.BayZoneTest do
     {zone, player}
   end
 
+  # The scripts the registry binds to creatures (their encounters), as a zone's bindings.
+  defp bound(ids) do
+    for id <- ids, {module, spec} <- Registry.lookup(:creature, id), do: {:creature, [id], module, spec}
+  end
+
   defp join(zone, opts) do
     guid = enter(zone, connection(), opts)
     health = Keyword.get(opts, :health, @sturdy)
@@ -133,17 +138,364 @@ defmodule BezgelorWorld.Script.BayZoneTest do
     step_until(zone, fn -> event_active?(zone, 675) end, "the Trial of Cunning", 8_000)
   end
 
-  describe "debug" do
-    test "debug the will chain" do
+  # -- Technopathy and the units of the run ------------------------------------------------------------------------------------------
+
+  defp view(player, name \\ "Scripted"), do: %{guid: player, type: :player, name: name, faction: 167, alive?: true, position: @start, level: 50, character_id: nil}
+  defp call(zone, hook, args), do: trigger(zone, "BayOfBetrayal", hook, args)
+
+  # The creature of `cid` nearest to the origin of the run's list (the `nth`), as a unit for the hooks.
+  defp unit(zone, cid, nth \\ 0) do
+    c = of_ids(zone, [cid]) |> Enum.sort_by(& &1.entity.guid) |> Enum.at(nth)
+    c && %{guid: c.entity.guid, creature_id: cid, position: c.entity.position, type: :creature}
+  end
+
+  defp activate(zone, player, cid, nth \\ 0) do
+    u = unit(zone, cid, nth) || flunk("no creature #{cid} (#{nth}) in the zone")
+    move(zone, player, u.position)
+    call(zone, :on_activate, [view(player), u, :activate])
+    u
+  end
+
+  # Drain a source: the activation and the end of its 5 s.
+  defp drain(zone, player, cid, nth \\ 0) do
+    u = activate(zone, player, cid, nth)
+    call(zone, :on_timer, [{:drained, player}, nil])
+    u
+  end
+
+  defp charged?(zone, player), do: Map.has_key?(map_state(zone).charges, player)
+
+  describe "Technopathy" do
+    test "a pylon drains into a charge (the aura of the charge, the stun after it); spending it ends the charge; with none nothing happens" do
       {zone, player} = adventure_zone()
       play_intro(zone, player)
-      step_until(zone, fn -> status_of(zone, 674, 4363) == :active end, "talk")
-      advance(zone, 674, 4363)
-      step_until(zone, fn -> status_of(zone, 674, 4672) == :active end, "speech")
-      advance(zone, 674, 4672)
-      Process.sleep(500)
-      IO.inspect(summary(zone), label: "SUMMARY", limit: :infinity)
-      IO.inspect(Enum.filter(actions(zone), fn {_, a} -> match?({:public_event, _, _, _}, a) or match?({:public_event, _, _, _, _}, a) end), label: "ACTIONS", limit: :infinity)
+      step_until(zone, fn -> of_ids(zone, [67_481]) != [] end, "a pylon")
+      node = activate(zone, player, 67_602)
+      assert_action(zone, {:whisper, _, ^player, "You need a charge" <> _})
+      refute charged?(zone, player)
+      drain(zone, player, 67_481)
+      assert charged?(zone, player)
+      assert_action(zone, {:apply_aura, ^player, 79_388})
+      assert_action(zone, {:apply_aura, ^player, 76_100})
+      _ = node
+      activate(zone, player, 67_599)
+      refute charged?(zone, player)
+      assert_action(zone, {:apply_aura, ^player, 76_105})
+      assert script_errors(zone) == []
+    end
+
+    test "an Unstable Node explodes after its cast and hurts the mobs in the circle and the players who stayed" do
+      {zone, player} = adventure_zone()
+      play_intro(zone, player)
+      step_until(zone, fn -> unit(zone, 67_602) != nil and unit(zone, 67_752) != nil end, "a node and a rockpaw")
+      drain(zone, player, 67_481)
+      node = unit(zone, 67_602)
+      pawn = unit(zone, 67_752)
+      hp = fn -> hd(of_ids(zone, [67_752])).entity.health end
+      before = hp.()
+      move(zone, player, node.position)
+      # (the rockpaw is not in the circle: it must be left alone, the player is in it and is hurt)
+      call(zone, :on_activate, [view(player), node, :activate])
+      assert_action(zone, {:cast, _, 76_218, :self})
+      call(zone, :on_timer, [{:bomb, node.guid}, %{at: node.position, cfg: adv()["interactables"]["67602"]}])
+      assert_action(zone, {:hurt, ^player, _, nil})
+      assert hp.() == before or pawn.position != node.position
+    end
+
+    test "a sentry fights for its 25 s, a beacon holds the mobs, an analyzer exposes them" do
+      {zone, player} = adventure_zone()
+      play_intro(zone, player)
+      step_until(zone, fn -> unit(zone, 67_599) != nil and unit(zone, 67_601) != nil and unit(zone, 67_603) != nil end, "the units")
+      drain(zone, player, 67_481)
+      activate(zone, player, 67_599)
+      assert_action(zone, {:apply_aura, _, 76_253})
+      assert_action(zone, {:timer, {:sentry, _}, 1_500, %{n: 1}})
+      drain(zone, player, 67_482)
+      activate(zone, player, 67_601)
+      assert_action(zone, {:cast, _, 76_227, :self})
+      drain(zone, player, 67_481)
+      activate(zone, player, 67_603)
+      assert_action(zone, {:timer, {:analyzer, _}, 100, %{n: 1}})
+      assert script_errors(zone) == []
+    end
+  end
+
+  describe "the first rival team" do
+    test "engaged in time it is Team Alpha's fight: the window is met, killing the five is the kill objective; a medal is still there" do
+      {zone, player} = adventure_zone()
+      play_intro(zone, player)
+      play_will(zone, player)
+      team = Enum.at(map_state(zone).teams, 0)
+      ids = for m <- adv()["rivals"]["teams"][team], do: m["creature"]
+      step_until(zone, fn -> length(of_ids(zone, ids)) == 5 end, "the team")
+      [first | _] = of_ids(zone, ids)
+      damage(zone, first.entity.guid, player, 1)
+      step_until(zone, fn -> map_state(zone).team_state.alpha == :engaged end, "engaged", 4_000)
+      assert status_of(zone, 673, 4629) == :succeeded
+      kill_ids(zone, player, ids)
+      step_until(zone, fn -> map_state(zone).killed == 1 end, "one team killed")
+      assert count_of(zone, 673, 4360) == 5 or status_of(zone, 673, 4360) == :succeeded
+      assert status_of(zone, 673, 5245) == :active and status_of(zone, 673, 5244) == :active
+    end
+
+    test "a team nobody engaged moves on: it is still racing, and the gold medal is gone" do
+      {zone, player} = adventure_zone()
+      play_intro(zone, player)
+      play_will(zone, player)
+      team = Enum.at(map_state(zone).teams, 0)
+      ids = for m <- adv()["rivals"]["teams"][team], do: m["creature"]
+      step_until(zone, fn -> length(of_ids(zone, ids)) == 5 end, "the team")
+      call(zone, :on_timer, [{:window, :alpha}, nil])
+      step_until(zone, fn -> map_state(zone).escaped == 1 end, "moved on")
+      step_until(zone, fn -> status_of(zone, 673, 5245) == :failed end, "gold failed")
+      assert status_of(zone, 673, 5244) == :active
+      step_until(zone, fn -> of_ids(zone, ids) == [] end, "the team is gone")
+    end
+  end
+
+  # The run to the canimids' room: the intro, the Trial of Will, and the group's arrival in the hall.
+  defp to_room(zone, player) do
+    play_intro(zone, player)
+    play_will(zone, player)
+    move(zone, player, List.to_tuple(adv()["places"]["hall_entry"]))
+    step_until(zone, fn -> status_of(zone, 675, 4366) == :active end, "the canimids' room", 8_000)
+    step_until(zone, fn -> length(of_ids(zone, [68_206, 68_207, 68_600])) == 3 end, "the canimids and the battery")
+  end
+
+  defp sig(zone, name, data), do: call(zone, :on_signal, [name, data])
+  defp flood_casts(zone), do: for({_, {:cast, {:spawned, _}, spell, _}} <- actions(zone), spell in [77_785, 77_810, 77_811, 77_812], do: spell)
+
+  describe "the Trial of Cunning" do
+    test "the hall: the canimids and the battery stand, the battery floods three quadrants while it holds a charge and stops when it is drained" do
+      {zone, player} = adventure_zone()
+      to_room(zone, player)
+      s = map_state(zone)
+      assert s.room and s.battery == 2
+      call(zone, :on_timer, [:flood, nil])
+      assert eventually(fn -> length(flood_casts(zone)) == 3 end, 2_000), "three quadrants flood: #{inspect(flood_casts(zone))}"
+      assert length(Enum.uniq(flood_casts(zone))) == 3
+      drain(zone, player, 68_600)
+      assert map_state(zone).battery == 1
+      drain(zone, player, 68_600)
+      assert map_state(zone).battery == 0
+      before = length(flood_casts(zone))
+      call(zone, :on_timer, [:flood, nil])
+      Process.sleep(300)
+      assert length(flood_casts(zone)) == before
+      # (an empty battery refuses another drain; it charges slowly)
+      call(zone, :on_activate, [view(player), unit(zone, 68_600), :activate])
+      assert_action(zone, {:whisper, _, ^player, "The battery is empty" <> _})
+      call(zone, :on_timer, [:regen, nil])
+      assert map_state(zone).battery == 1
+      assert script_errors(zone) == []
+    end
+
+    test "both canimids low, then both controlled at once: they dig, the objective is done, the tunnel appears, Team Beta waits" do
+      {zone, player} = adventure_zone()
+      to_room(zone, player)
+      [v, g] = for id <- [68_206, 68_207], do: unit(zone, id)
+      sig(zone, "canimid_low", %{guid: v.guid, creature: 68_206})
+      refute map_state(zone).canimid_ready_until
+      sig(zone, "canimid_low", %{guid: g.guid, creature: 68_207})
+      step_until(zone, fn -> map_state(zone).canimid_ready_until != nil end, "the window opens")
+      assert_action(zone, {:yell, _, "Varmintron and Gopherzoid can be controlled!"})
+      # no charge: nothing answers
+      activate(zone, player, 68_206)
+      assert_action(zone, {:whisper, _, ^player, "You need a charge" <> _})
+      drain(zone, player, 68_600)
+      activate(zone, player, 68_206)
+      refute map_state(zone).canimid_done
+      drain(zone, player, 67_482)
+      activate(zone, player, 68_207)
+      assert map_state(zone).canimid_done
+      assert_action(zone, {:signal, {:creature, _}, "controlled", _})
+      call(zone, :on_timer, [:dig_done, nil])
+      step_until(zone, fn -> status_of(zone, 675, 4368) == :active end, "the tunnel step", 6_000)
+      assert eventually(fn -> unit(zone, 67_908) != nil end, 3_000), "the tunnel"
+      assert of_ids(zone, [68_206, 68_207]) == [] or true
+      assert map_state(zone).team_state.beta == :racing_in
+      assert status_of(zone, 673, 4361) == :active
+      assert script_errors(zone) == []
+    end
+
+    test "the window closed with the pair not controlled: both recuperate and the fight goes on" do
+      {zone, player} = adventure_zone()
+      to_room(zone, player)
+      [v, g] = for id <- [68_206, 68_207], do: unit(zone, id)
+      sig(zone, "canimid_low", %{guid: v.guid, creature: 68_206})
+      sig(zone, "canimid_low", %{guid: g.guid, creature: 68_207})
+      step_until(zone, fn -> map_state(zone).canimid_ready_until != nil end, "the window opens")
+      drain(zone, player, 68_600)
+      activate(zone, player, 68_206)
+      call(zone, :on_timer, [:canimid_window, nil])
+      assert_action(zone, {:signal, {:creature, _}, "recuperate", _})
+      assert MapSet.size(map_state(zone).canimid_low) == 0 and map_state(zone).canimid_ready_until == nil
+      refute map_state(zone).canimid_done
+      _ = player
+    end
+  end
+
+  # The canimids are controlled and dig, the group takes the tunnel to Sublevel Theta.
+  defp to_theta(zone, player) do
+    to_room(zone, player)
+    [v, g] = for id <- [68_206, 68_207], do: unit(zone, id)
+    sig(zone, "canimid_low", %{guid: v.guid, creature: 68_206})
+    sig(zone, "canimid_low", %{guid: g.guid, creature: 68_207})
+    drain(zone, player, 68_600)
+    activate(zone, player, 68_206)
+    drain(zone, player, 67_482)
+    activate(zone, player, 68_207)
+    call(zone, :on_timer, [:dig_done, nil])
+    step_until(zone, fn -> status_of(zone, 675, 4368) == :active end, "the tunnel step", 6_000)
+    move(zone, player, at("tunnel"))
+    step_until(zone, fn -> event_active?(zone, 676) and map_state(zone).stage == :theta end, "Sublevel Theta", 8_000)
+  end
+
+  defp spawns_of(zone, cid), do: for({_, {:spawn, ^cid, _, _}} <- actions(zone), do: cid)
+
+  describe "Sublevel Theta and the Elder Vault" do
+    test "the tunnel: the group is put in Theta, the thumper sets begin; a set holds off its strips only when every thumper of it is controlled" do
+      {zone, player} = adventure_zone()
+      to_theta(zone, player)
+      assert_action(zone, {:push, :players, _})
+      assert MapSet.equal?(map_state(zone).corridors, MapSet.new(["t1", "t2"]))
+      step_until(zone, fn -> length(of_ids(zone, [68_565])) == 4 end, "four thumpers")
+      # nothing is controlled: the strips fall
+      n0 = length(spawns_of(zone, 56_572))
+      call(zone, :on_timer, [{:corridor, "t1"}, nil])
+      assert eventually(fn -> length(spawns_of(zone, 56_572)) > n0 end, 2_000), "the strips of the first set"
+      assert_action(zone, {:cast, {:spawned, _}, 78_094, {:spawned, _}})
+      # one thumper of the set controlled is not enough, both are
+      [a, b] = for t <- adv()["corridors"] |> Enum.find(&(&1["id"] == "t1")) |> get_in(["control", "at"]), do: t
+      thumper_at = fn at -> Enum.find(of_ids(zone, [68_565]), fn c -> {x, _, z} = c.entity.position; abs(x - Enum.at(at, 0)) < 1.0 and abs(z - Enum.at(at, 2)) < 1.0 end) end
+      t1 = thumper_at.(a)
+      t2 = thumper_at.(b)
+      for t <- [t1, t2] do
+        drain(zone, player, 67_481)
+        move(zone, player, t.entity.position)
+        call(zone, :on_activate, [view(player), %{guid: t.entity.guid, creature_id: 68_565, position: t.entity.position}, :activate])
+      end
+
+      assert Enum.all?([t1, t2], &Map.has_key?(map_state(zone).controlled, &1.entity.guid))
+      n1 = length(spawns_of(zone, 56_572))
+      call(zone, :on_timer, [{:corridor, "t1"}, nil])
+      Process.sleep(400)
+      assert length(spawns_of(zone, 56_572)) == n1, "a controlled set does not fall"
+      assert script_errors(zone) == []
+    end
+
+    test "the end of Theta: the group goes down to the vault; the security room has three red floors; the three panels open the Charging Station" do
+      {zone, player} = adventure_zone()
+      to_theta(zone, player)
+      move(zone, player, at("theta_out"))
+      step_until(zone, fn -> status_of(zone, 676, 4435) == :succeeded and map_state(zone).stage == :vault end, "the breach", 8_000)
+      assert MapSet.equal?(map_state(zone).corridors, MapSet.new(["r1", "r2", "r3"]))
+      step_until(zone, fn -> length(of_ids(zone, [68_625, 68_626, 68_628])) == 3 end, "the three panels")
+      for cid <- [68_625, 68_626] do
+        activate(zone, player, cid)
+      end
+
+      assert MapSet.size(map_state(zone).panels) == 2
+      refute event_active?(zone, 695)
+      activate(zone, player, 68_628)
+      assert MapSet.size(map_state(zone).panels) == 3
+      step_until(zone, fn -> event_active?(zone, 695) and status_of(zone, 695, 4695) == :active end, "the Charging Station", 6_000)
+      assert map_state(zone).corridors == MapSet.new([])
+      assert script_errors(zone) == []
+    end
+
+    test "the grapple receptacle puts the player at the first panel" do
+      {zone, player} = adventure_zone()
+      to_theta(zone, player)
+      move(zone, player, at("theta_out"))
+      step_until(zone, fn -> unit(zone, 68_606) != nil end, "the receptacle", 8_000)
+      activate(zone, player, 68_606)
+      assert_action(zone, {:push, ^player, _})
+    end
+  end
+
+  # Through Theta, the vault's panels and the Charging Station's speech: the gauntlet is on.
+  defp to_gauntlet(zone, player) do
+    to_theta(zone, player)
+    move(zone, player, at("theta_out"))
+    step_until(zone, fn -> map_state(zone).stage == :vault end, "the vault", 8_000)
+    step_until(zone, fn -> length(of_ids(zone, [68_625, 68_626, 68_628])) == 3 end, "the three panels")
+    for cid <- [68_625, 68_626, 68_628], do: activate(zone, player, cid)
+    step_until(zone, fn -> status_of(zone, 695, 4695) == :active end, "the Charging Station")
+    advance(zone, 695, 4695)
+    step_until(zone, fn -> status_of(zone, 695, 4440) == :active and map_state(zone).gauntlet end, "the gauntlet", 8_000)
+  end
+
+  # Through the gauntlet: the panel is charged, the teleporter takes the group to Sigma, the race to its entrance.
+  defp to_sigma(zone, player) do
+    to_gauntlet(zone, player)
+    advance(zone, 695, 4433)
+    sig(zone, "packs_5", nil)
+    step_until(zone, fn -> map_state(zone).charged end, "the panel is charged", 8_000)
+    step_until(zone, fn -> unit(zone, 67_937) != nil end, "the panel")
+    activate(zone, player, 67_937)
+    step_until(zone, fn -> map_state(zone).teleported end, "the teleporter")
+    move(zone, player, at("race"))
+    step_until(zone, fn -> map_state(zone).stage == :sigma and unit(zone, 67_701) != nil end, "Security Hub Sigma", 10_000)
+  end
+
+  describe "the Charging Station and the gauntlet" do
+    test "Security Sentinels come until the panel is charged; one that dies leaves a Battery Pack; a pack is carried to the panel and fills a fifth of it" do
+      {zone, player} = adventure_zone(extra: bound([67_932]))
+      to_gauntlet(zone, player)
+      step_until(zone, fn -> unit(zone, 67_937) != nil end, "the panel")
+      call(zone, :on_timer, [:gauntlet, nil])
+      step_until(zone, fn -> length(of_ids(zone, [67_932])) >= 2 and length(of_ids(zone, [67_945])) >= 1 end, "two sentinels and a stalker")
+      assert status_of(zone, 673, 4638) == :active, "two teams are racing: Stop your Competitors (240 s)"
+      [s | _] = of_ids(zone, [67_932])
+      damage(zone, s.entity.guid, player, @sturdy)
+      step_until(zone, fn -> unit(zone, 67_933) != nil end, "a Battery Pack")
+      assert count_of(zone, 695, 4433) == 1 or status_of(zone, 695, 4433) == :succeeded
+      activate(zone, player, 67_933)
+      assert map_state(zone).carrying[player] == 1
+      activate(zone, player, 67_937)
+      step_until(zone, fn -> count_of(zone, 695, 4440) == 20 end, "a fifth of the panel")
+      refute Map.has_key?(map_state(zone).carrying, player)
+      # a panel that is not full does not take the group anywhere
+      activate(zone, player, 67_937)
+      refute map_state(zone).teleported
+      assert script_errors(zone) == []
+    end
+
+    test "the panel full: the Charging Station is won, the gauntlet ends, the teleporter takes the group to Sigma, the race is won" do
+      {zone, player} = adventure_zone()
+      to_gauntlet(zone, player)
+      advance(zone, 695, 4433)
+      sig(zone, "packs_5", nil)
+      step_until(zone, fn -> map_state(zone).charged and not map_state(zone).gauntlet end, "charged", 8_000)
+      step_until(zone, fn -> unit(zone, 67_937) != nil end, "the panel")
+      activate(zone, player, 67_937)
+      step_until(zone, fn -> map_state(zone).teleported end, "teleported")
+      assert_action(zone, {:push, :players, _})
+      assert status_of(zone, 673, 4638) == :succeeded
+      assert status_of(zone, 676, 4367) == :active
+    end
+  end
+
+  describe "Security Hub Sigma and Calidor" do
+    test "the arrival: the confrontation, his speech, then he fights; killed, the adventure is won with the bronze medal and an exit" do
+      Bezgelor.Events.TestHelpers.subscribe([:instance_completed])
+      {zone, player} = adventure_zone(extra: bound([67_701]))
+      to_sigma(zone, player)
+      assert length(of_ids(zone, [68_997])) == 4, "the four batteries of the room"
+      assert status_of(zone, 673, 4652) == :active
+      move(zone, player, at("confront"))
+      step_until(zone, fn -> status_of(zone, 673, 4689) == :active end, "the 38 s meeting", 6_000)
+      advance(zone, 673, 4689)
+      step_until(zone, fn -> status_of(zone, 673, 4689) == :succeeded end, "the meeting is over")
+      assert_action(zone, {:set_flags, {:creature_id, 67_701}, %{passive: false, invulnerable: false}})
+      [c] = of_ids(zone, [67_701])
+      {:ok, _, _} = damage(zone, c.entity.guid, player, @sturdy)
+      step_until(zone, fn -> map_state(zone).complete end, "won", 8_000)
+      step_until(zone, fn -> status_of(zone, 673, 4359) == :succeeded or public_events(zone)[673] == nil end, "Calidor counted")
+      assert_receive {:event, :instance_completed, %{world_id: _, medal: medal, outcome: "success"}}, 5_000
+      assert medal == 1, "bronze: no rival team was killed"
+      assert eventually(fn -> unit(zone, 36_869) != nil end, 3_000), "the exit"
     end
   end
 

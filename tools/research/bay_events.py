@@ -199,7 +199,8 @@ def e676():
               U(1, 68615, 1, lerp(pa, pb, 0.5), 0.0, INTERACT, 'Security Plate: the pillar of the second red floor'), U(1, 68615, 1, lerp(pb, pc, 0.5), 0.0, INTERACT, 'Security Plate: the pillar of the third red floor'),
               U(1, 68647, 1, off(VAULT_MID, 0.0, 10.0), 0.0, 'npc', 'Force Field (68647, "Hazard Room"): closes the room until the three panels are disabled'),
               U(1, 67481, 1, off(VAULT_IN, -4.0, 3.0), 0.0, INTERACT, 'Eldan Pylon at the vault\'s entrance'), U(1, 67482, 1, off(VAULT_IN, 4.0, 2.0), 0.0, INTERACT, 'Eldan Battery at the vault\'s entrance'),
-              U(1, 67906, 1, TELEPORT_PAD, 0.0, 'npc', 'Teleport Pad - Elder Vault - Exit (67906) beside the control panel (QuestDirectionEntry 3820)')]
+              U(1, 67906, 1, TELEPORT_PAD, 0.0, 'npc', 'Teleport Pad - Elder Vault - Exit (67906) beside the control panel (QuestDirectionEntry 3820)'),
+              U(1, 67937, 1, PANEL, 0.0, INTERACT, 'Teleporter Control Panel (67937; QuestDirectionEntry 3825): charged with Battery Packs while the Charging Station runs (it stands with the vault, not with the Charging Station: it is used again to leave), then activated (Spell4 77386)')]
     return {'chain': [[4435], [4369], [4367]], 'units': units, 'credit': {}, 'counts': {4369: 1}, 'no_complete': [4369], 'locations': {4435: BREACH_WL, 4367: SIGMA_RACE_WL},
             'panels': {'A': pa, 'B': pb, 'C': pc}}
 
@@ -207,7 +208,7 @@ def e676():
 def e695():
     """Charging Station: the Grand Evocator speaks, Security Sentinels come and drop Battery Packs, the packs charge the teleporter's panel."""
     units = [U(0, 67704, 1, off(PANEL, -6.0, 4.0), 0.0, 'npc', 'The Grand Evocator in the vault ("Listen to the Grand Evocator", objective 4695, 18 s)', yaw=0.0),
-             U(1, 67937, 1, PANEL, 0.0, INTERACT, 'Teleporter Control Panel (67937; QuestDirectionEntry 3825): charged with Battery Packs, then activated (Spell4 77386)')]
+             ]
     for i, p in enumerate(PACK_SPOTS):
         units.append(U(1, 67482, 1, p, 0.0, INTERACT, 'Eldan Battery of the gauntlet room (anchor %d): drained by Technopathy to destroy the panel\'s shield ([QT])' % (48614 + i)))
     return {'chain': [[4695], [4433, 4440]], 'units': units, 'credit': {4433: {'kill': [67932]}}, 'counts': {4433: 1, 4440: 100, 4695: 1}, 'no_complete': [4440], 'locations': {}}

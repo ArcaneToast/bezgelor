@@ -13,7 +13,7 @@ defmodule BezgelorWorld.Scripts.BayOfBetrayal.Corridor do
     Enum.all?(ats, fn at ->
       case nearest(units, at) do
         nil -> false
-        unit -> Map.get(controlled, unit.guid, 0) > now
+        unit -> Map.get(controlled, unit.guid, now) > now
       end
     end)
   end

@@ -662,6 +662,9 @@ defmodule BezgelorWorld.Scripts.BayOfBetrayal do
     Map.drop(controlled, guids)
   end
 
+  # (the clock is the zone's monotonic time, which is negative: a unit that was never controlled is not controlled at 0)
+  defp controlled?(s, guid, t), do: Map.get(s.controlled, guid, t) > t
+
   defp window_open?(s, ctx), do: s.canimid_ready_until != nil and s.canimid_ready_until > now(ctx) and not s.canimid_done
 
   # A canimid that waited alone recuperates.
@@ -694,7 +697,7 @@ defmodule BezgelorWorld.Scripts.BayOfBetrayal do
     guids = for id <- [68_206, 68_207], c <- Context.creatures(ctx, id), do: c.guid
     t = now(ctx)
 
-    if length(guids) == 2 and Enum.all?(guids, &(Map.get(s.controlled, &1, 0) > t)) and not s.canimid_done do
+    if length(guids) == 2 and Enum.all?(guids, &controlled?(s, &1, t)) and not s.canimid_done do
       cc = adventure()["canimids"]
       Logger.info("[Dungeon] Bay of Betrayal: Varmintron and Gopherzoid are controlled; they dig", zone_id: @world)
       mechanic("canimids", "controlled")
@@ -818,10 +821,10 @@ defmodule BezgelorWorld.Scripts.BayOfBetrayal do
   end
 
   # The medals the run can no longer earn (once each).
-  defp lose_medals(s) do
+  defp lose_medals(s, final? \\ false) do
     carriers = adventure()["medals"]["carriers"]
 
-    lost = Rivals.lost_medals(%{killed: s.killed, escaped: s.escaped, wipes: s.wipes})
+    lost = Rivals.lost_medals(%{killed: s.killed, escaped: s.escaped, wipes: s.wipes}, final?)
     new = Enum.reject(lost, &MapSet.member?(s.lost, &1))
     actions = for medal <- new, do: {:public_event, :fail, @main, carriers[Atom.to_string(medal)]}
     {actions, %{s | lost: Enum.reduce(new, s.lost, &MapSet.put(&2, &1))}}
@@ -992,7 +995,7 @@ defmodule BezgelorWorld.Scripts.BayOfBetrayal do
   defp win(s, ctx) do
     Logger.info("[Dungeon] Bay of Betrayal: Calidor Antevian is down after #{div(now(ctx) - s.started_at, 1000)} s (#{s.killed} team(s) killed, #{s.wipes} wipe(s))", zone_id: @world)
     mechanic("calidor", "defeated")
-    {lost, s} = lose_medals(s)
+    {lost, s} = lose_medals(s, true)
     exit = adventure()["exit"]
     {x, y, z} = pos(exit["at"])
 

@@ -31,12 +31,13 @@ defmodule BezgelorWorld.Scripts.BayOfBetrayal.Rivals do
 
   @doc """
   The medals a run can no longer earn, from what happened: `%{killed: n teams killed, escaped: n teams that moved on unengaged, wipes: n}`.
-  Bronze is for completing; silver wants a killed team and no wipe; gold both teams killed and no wipe.
+  Bronze is for completing; silver wants a killed team and no wipe; gold both teams killed and no wipe. With `final?` (Calidor is down) a medal that
+  needs a team that was not killed is lost.
   """
-  @spec lost_medals(%{killed: non_neg_integer(), escaped: non_neg_integer(), wipes: non_neg_integer()}) :: [:silver | :gold]
-  def lost_medals(%{killed: killed, escaped: escaped, wipes: wipes}) do
-    silver_lost = wipes > 0 or (escaped >= 2 and killed == 0)
-    gold_lost = wipes > 0 or escaped > 0
+  @spec lost_medals(%{killed: non_neg_integer(), escaped: non_neg_integer(), wipes: non_neg_integer()}, boolean()) :: [:silver | :gold]
+  def lost_medals(%{killed: killed, escaped: escaped, wipes: wipes}, final? \\ false) do
+    silver_lost = wipes > 0 or (escaped >= 2 and killed == 0) or (final? and killed == 0)
+    gold_lost = wipes > 0 or escaped > 0 or (final? and killed < 2)
     (if(silver_lost, do: [:silver], else: []) ++ if(gold_lost, do: [:gold], else: []))
   end
 

@@ -166,7 +166,7 @@ def adventure():
         'objectives': {'survive': 4358, 'will': 4713, 'cunning': 4714, 'endurance': 4715, 'confront': 4652, 'meet': 4689, 'kill': 4359, 'rookie': 5188},
         'events': BE.chain_events(),
         'places': {'arrive': BE.ARRIVE, 'herald': BE.HERALD_AT, 'evocator': BE.EVOCATOR_AT, 'den': BE.DEN, 'overlook': BE.OVERLOOK, 'hall_entry': BE.HALL_ENTRY, 'hall_c': BE.HALL_C, 'balcony': BE.BALCONY, 'tunnel': BE.TUNNEL,
-                   'theta_in': BE.THETA_IN, 'theta_out': BE.THETA_C, 'vault_in': BE.VAULT_IN, 'vault_mid': BE.VAULT_MID, 'panel': BE.PANEL, 'teleport_pad': BE.TELEPORT_PAD, 'sigma_in': BE.SIGMA_IN, 'boss': BE.BOSS_AT,
+                   'theta_in': BE.THETA_IN, 'theta_out': BE.A(BE.BREACH_WL), 'race': BE.A(BE.SIGMA_RACE_WL), 'confront': BE.A(BE.SIGMA_CONFRONT_WL), 'vault_in': BE.VAULT_IN, 'vault_mid': BE.VAULT_MID, 'panel': BE.PANEL, 'teleport_pad': BE.TELEPORT_PAD, 'sigma_in': BE.SIGMA_IN, 'boss': BE.BOSS_AT,
                    'panels': {'A': BE.lerp(BE.VAULT_IN, BE.VAULT_MID, 0.30), 'B': BE.lerp(BE.VAULT_IN, BE.VAULT_MID, 0.62), 'C': BE.lerp(BE.VAULT_IN, BE.VAULT_MID, 0.92)},
                    'provenance': 'derived',
                    'basis': ('WorldLocation2 anchors of the client (derived), read in order through the QuestDirection rows 2376-2381 of the adventure\'s objectives: the shore and the forest (49003-49005, 49582, 49583), the den (48410), the overlook (48641), the hall (49324-49335, '

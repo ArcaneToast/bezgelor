@@ -4255,6 +4255,25 @@
    "variant": 0
   },
   {
+   "id": "bay-676-34-0",
+   "creature_id": {
+    "normal": 67937
+   },
+   "name": "Teleporter Control Panel",
+   "position": [
+    -2711.39,
+    -1326.34,
+    -5913.58
+   ],
+   "yaw": 0.0,
+   "provenance": "guess",
+   "basis": "Teleporter Control Panel (67937; QuestDirectionEntry 3825): charged with Battery Packs while the Charging Station runs (it stands with the vault, not with the Charging Station: it is used again to leave), then activated (Spell4 77386); event 676, step 1 of the chain. Creature2 67937 (derived). The place is an anchor of the client's (derived), the offset ours (guess)",
+   "role": "interactable",
+   "phase": 6761,
+   "event": 676,
+   "variant": 0
+  },
+  {
    "id": "bay-695-0-0",
    "creature_id": {
     "normal": 67704
@@ -4276,25 +4295,6 @@
   {
    "id": "bay-695-1-0",
    "creature_id": {
-    "normal": 67937
-   },
-   "name": "Teleporter Control Panel",
-   "position": [
-    -2711.39,
-    -1326.34,
-    -5913.58
-   ],
-   "yaw": 0.0,
-   "provenance": "guess",
-   "basis": "Teleporter Control Panel (67937; QuestDirectionEntry 3825): charged with Battery Packs, then activated (Spell4 77386); event 695, step 1 of the chain. Creature2 67937 (derived). The place is an anchor of the client's (derived), the offset ours (guess)",
-   "role": "interactable",
-   "phase": 6951,
-   "event": 695,
-   "variant": 0
-  },
-  {
-   "id": "bay-695-2-0",
-   "creature_id": {
     "normal": 67482
    },
    "name": "Eldan Battery{p:Eldan Batteries}",
@@ -4312,7 +4312,7 @@
    "variant": 0
   },
   {
-   "id": "bay-695-3-0",
+   "id": "bay-695-2-0",
    "creature_id": {
     "normal": 67482
    },
@@ -4331,7 +4331,7 @@
    "variant": 0
   },
   {
-   "id": "bay-695-4-0",
+   "id": "bay-695-3-0",
    "creature_id": {
     "normal": 67482
    },
@@ -4350,7 +4350,7 @@
    "variant": 0
   },
   {
-   "id": "bay-695-5-0",
+   "id": "bay-695-4-0",
    "creature_id": {
     "normal": 67482
    },
@@ -4369,7 +4369,7 @@
    "variant": 0
   },
   {
-   "id": "bay-695-6-0",
+   "id": "bay-695-5-0",
    "creature_id": {
     "normal": 67482
    },
@@ -7814,9 +7814,19 @@
     -6191.83
    ],
    "theta_out": [
-    -1764.44,
-    -953.73,
-    -6241.0
+    -1786.03,
+    -956.14,
+    -6242.49
+   ],
+   "race": [
+    -1766.12,
+    -1043.95,
+    -5863.8
+   ],
+   "confront": [
+    -1766.62,
+    -1052.68,
+    -5926.33
    ],
    "vault_in": [
     -2712.25,
