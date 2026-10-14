@@ -1,0 +1,253 @@
+defmodule BezgelorWorld.E2E.ShiphandSessionTest do
+  @moduledoc """
+  A headless client completes a shiphand over the wire, every packet it receives (apart from the creature flood) checked by the real
+  client's parser: They Came from Fragment Zero!, from the first search to Captain Hugo's last word.
+
+    * the client enters with `!instance enter 3180` (the instance of the group finder's map, the event of the first
+      anchor);
+    * the GM interface (`!event advance`) and the player's position move the steps along (the same code path as the credit from
+      the zone); the wings' creatures arrive as their steps begin;
+    * the three Xenobyte prototypes, Project "Matron" and the Life-Overseer are killed, each through their encounter (the spell
+      pipeline sends ServerSpellStart for their abilities, and the `encounter.defeated` event is emitted);
+    * the client receives ServerPublicEventEnd, with a gold medal for the optional objectives done.
+  """
+  use BezgelorDb.DataCase
+
+  alias BezgelorCore.EntityId
+  alias BezgelorDb.{Accounts, Characters, Realms}
+  alias BezgelorProtocol.{PacketWriter, TcpListener}
+  alias BezgelorWorld.{Instances, TestClient}
+  alias BezgelorWorld.Zone.Instance
+
+  @moduletag timeout: 900_000
+
+  @northern_wilds {4150.8, -724.1, -5382.8}
+  @fz 3180
+  @event 680
+  @unchecked [:server_entity_create, :server_entity_command, :server_item_add]
+
+  setup_all do
+    {:ok, _} =
+      TcpListener.start_link(
+        port: 0,
+        handler: BezgelorProtocol.Connection,
+        handler_opts: [connection_type: :world],
+        name: :e2e_shiphand_listener
+      )
+
+    on_exit(fn -> TcpListener.stop(:e2e_shiphand_listener) end)
+    {:ok, port: TcpListener.get_port(:e2e_shiphand_listener)}
+  end
+
+  setup do
+    Application.put_env(:bezgelor_world, :gm_commands_for_all, true)
+
+    on_exit(fn ->
+      Application.delete_env(:bezgelor_world, :gm_commands_for_all)
+      for i <- Instances.list(), do: Instances.force_reset(i.key)
+    end)
+
+    :ok
+  end
+
+  defp player do
+    email = "e2eshiphand#{System.unique_integer([:positive])}@test.com"
+    {:ok, account} = Accounts.create_account(email, "password123")
+    session_key = :crypto.strong_rand_bytes(16)
+    {:ok, account} = Accounts.update_session_key(account, Base.encode16(session_key))
+
+    realm =
+      List.first(Realms.list_realms()) ||
+        elem(Realms.create_realm(%{name: "E2E", address: "127.0.0.1", port: 24000, type: :pve}), 1)
+
+    suffix =
+      System.unique_integer([:positive]) |> Integer.to_string() |> String.to_charlist() |> Enum.map(&(&1 + 49)) |> to_string()
+
+    {x, y, z} = @northern_wilds
+
+    {:ok, character} =
+      Characters.create_character(account.id, %{
+        realm_id: realm.id,
+        name: "Ship" <> suffix,
+        sex: 0,
+        race: 1,
+        class: 1,
+        level: 20,
+        faction_id: 167,
+        world_id: 426,
+        world_zone_id: 647,
+        location_x: x,
+        location_y: y,
+        location_z: z
+      })
+
+    %{account: account, email: email, session_key: session_key, character: character}
+  end
+
+  defp enter(port, p) do
+    client =
+      port
+      |> TestClient.connect()
+      |> TestClient.skip_oracle(@unchecked)
+      |> TestClient.hello_realm(p.account.id, p.session_key, p.email)
+      |> TestClient.send_packet(:client_character_list, <<>>)
+      |> TestClient.expect(:server_character_list)
+      |> elem(0)
+
+    select = PacketWriter.new() |> PacketWriter.write_uint64(p.character.id) |> PacketWriter.to_binary()
+    client = TestClient.send_packet(client, :client_character_select, select)
+    {client, _} = TestClient.expect(client, :server_player_create, 30_000)
+    client = loaded(client)
+    %{client | inbox: Enum.reject(client.inbox, fn {op, _} -> op == :server_change_world end)}
+  end
+
+  defp loaded(client) do
+    client = TestClient.send_packet(client, :client_entered_world, <<0::little-16>>)
+    {client, _} = TestClient.expect(client, :server_player_entered_world, 60_000)
+    {client, _} = TestClient.collect(client, 300)
+    client
+  end
+
+  defp chat(client, text) do
+    payload =
+      PacketWriter.new()
+      |> PacketWriter.write_bits(1, 14)
+      |> PacketWriter.write_uint64(0)
+      |> PacketWriter.write_wide_string(text)
+      |> PacketWriter.write_bits(0, 5)
+      |> PacketWriter.write_uint16(0)
+      |> PacketWriter.to_binary()
+
+    TestClient.send_packet(client, :client_chat, payload)
+  end
+
+  defp eventually(fun, tries \\ 150, ms \\ 100) do
+    Enum.find_value(1..tries, fn _ ->
+      case fun.() do
+        result when result not in [nil, false] -> result
+        _ -> Process.sleep(ms) && nil
+      end
+    end)
+  end
+
+  defp wl(id) do
+    {:ok, w} = BezgelorData.get_world_location(id)
+    {w.position0 / 1, w.position1 / 1, w.position2 / 1}
+  end
+
+  defp objective(key, id) do
+    case Instance.scripts(key, :public_events)[@event] do
+      nil -> nil
+      e -> Enum.find(e.objective_states, &(&1.id == id))
+    end
+  end
+
+  defp status(key, id, wanted), do: eventually(fn -> match?(%{status: ^wanted}, objective(key, id)) end) || flunk("objective #{id}: #{inspect(objective(key, id))}")
+
+  defp kill(key, guid, ids) do
+    for id <- ids, c <- Instance.creatures_in_range(key, {9800.0, -780.0, -6100.0}, 3_000.0, true), c.entity.creature_id == id do
+      Instance.damage_creature(key, c.entity.guid, guid, 100_000_000)
+    end
+  end
+
+  test "They Came from Fragment Zero!: the whole run, five bosses through their encounters, a gold medal", ctx do
+    p = player()
+    guid = EntityId.player(p.character.id)
+    test = self()
+    handler = "e2e-shiphand-#{System.unique_integer([:positive])}"
+
+    :telemetry.attach_many(
+      handler,
+      for(t <- ~w(defeated)a, do: [:bezgelor, :encounter, t]),
+      fn event, _m, meta, _ -> send(test, {:encounter_event, List.last(event), meta}) end,
+      nil
+    )
+
+    on_exit(fn -> :telemetry.detach(handler) end)
+
+    client = enter(ctx.port, p)
+    client = chat(client, "!instance enter #{@fz}")
+    {client, <<low, high, _::binary>>} = TestClient.expect(client, :server_change_world, 30_000)
+    assert Bitwise.band(low + high * 256, 0x7FFF) == @fz
+    client = loaded(client)
+
+    [instance] = Enum.filter(Instances.list(), &(&1.world_id == @fz))
+    key = instance.key
+    :ok = Instance.update_entity(key, guid, &%{&1 | health: 1_000_000_000, max_health: 1_000_000_000})
+    assert eventually(fn -> Instance.scripts(key, :public_events)[@event] end)
+    move = fn position -> Instance.player_moved(key, guid, position, {0.0, 0.0, 0.0}) end
+
+    # The first search, the friendly Skeech, the ambush (its eight Skeech die).
+    move.(wl(48_709))
+    status(key, 4397, :succeeded)
+    move.(wl(49_225))
+    status(key, 4425, :active)
+    assert eventually(fn -> length(kill(key, guid, [67_999, 68_000])) == 8 end)
+    status(key, 4425, :succeeded)
+
+    # The Incubation Complex: the three Xenobyte prototypes. Alpha is pulled with a GM hit and uses its abilities through the spell pipeline.
+    status(key, 4426, :active)
+    move.(wl(48_711))
+    status(key, 4426, :succeeded)
+    move.(wl(48_521))
+    status(key, 4421, :succeeded)
+    alpha = eventually(fn -> Enum.find(Instance.creatures_in_range(key, wl(49_360), 60.0, true), &(&1.entity.creature_id == 67_526)) end)
+    assert alpha, "Prototype Alpha did not appear"
+    client = TestClient.send_packet(client, :client_entity_select, <<alpha.entity.guid::little-32>>)
+    client = chat(client, "!script damage 5")
+    {client, start} = TestClient.expect(client, :server_spell_start, 90_000)
+    assert byte_size(start) > 20
+    kill(key, guid, [67_526, 67_527, 67_528])
+    for id <- [4423, 4449, 4450], do: status(key, id, :succeeded)
+    client = chat(client, "!event advance #{@event} 4424 1")
+    status(key, 4424, :succeeded)
+    move.(wl(48_717))
+    status(key, 4427, :succeeded)
+
+    # The Biomatics Chamber: Project "Matron" and the panels.
+    status(key, 4429, :active)
+    move.(wl(48_712))
+    status(key, 4429, :succeeded)
+    move.(wl(48_732))
+    status(key, 4420, :succeeded)
+    kill(key, guid, [69_088])
+    status(key, 4417, :succeeded)
+    client = chat(client, "!event advance #{@event} 4432 1")
+    client = chat(client, "!event advance #{@event} 4635 3")
+    move.(wl(48_657))
+    status(key, 4418, :succeeded)
+
+    # The Creche: the Life-Overseer, Captain Hugo.
+    status(key, 4430, :active)
+    move.(wl(48_713))
+    status(key, 4430, :succeeded)
+    move.(wl(48_680))
+    status(key, 4443, :succeeded)
+    kill(key, guid, [67_522])
+    status(key, 4444, :succeeded)
+    client = chat(client, "!event advance #{@event} 4445 1")
+    move.(wl(48_682))
+    status(key, 4446, :succeeded)
+
+    # The way out, the ship; the optional objectives; the last word.
+    client = chat(client, "!event advance #{@event} 4641 1")
+    status(key, 4447, :active)
+    move.(wl(48_683))
+    status(key, 4447, :succeeded)
+    client = chat(client, "!event advance #{@event} 4416 20")
+    client = chat(client, "!event advance #{@event} 4431 10")
+    client = chat(client, "!event advance #{@event} 4448 2")
+    client = chat(client, "!event advance #{@event} 4632 30")
+    client = chat(client, "!event advance #{@event} 4642 1")
+
+    {client, end_packet} = TestClient.expect(client, :server_public_event_end, 60_000)
+    assert byte_size(end_packet) > 10
+
+    for name <- ["Prototype Alpha", "Prototype Beta", "Prototype Delta", "Project \"Matron\"", "Life-Overseer"] do
+      assert_receive {:encounter_event, :defeated, %{name: ^name, world_id: @fz}}, 5_000
+    end
+
+    {client, _} = TestClient.collect(client, 500)
+    TestClient.close(client)
+  end
+end
