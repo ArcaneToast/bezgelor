@@ -1389,7 +1389,7 @@
    "provenance": "derived",
    "basis": "Creature2 26833 Cyclopean Parasite; archived page cyclopean-parasite-25",
    "script": {
-    "provenance": "reference (abilities, health) / guess (rotation)",
+    "provenance": "guess",
     "basis": "http://web.archive.org/web/20210410/http://www.jabbithole.com/npcs/cyclopean-parasite-25 (health 32993-117596, 50 Superior, last seen in Drop 5, snapshot 20210410); http://web.archive.org/web/20230930/http://www.jabbithole.com/npcs/cyclopean-parasite-25-veteran (health 117596, 50 Superior, last seen in Drop 5, snapshot 20230930). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py). Health is the page's (reference); the damage scale is the dungeons' 0.08 (guess, designed-values.md)",
     "encounter": {
      "leash_range": 70.0,
@@ -1402,7 +1402,7 @@
        "every_ms": 24000,
        "jitter_ms": 1500,
        "target": "target",
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 57878 \"Corrosive Filth\" ([SPELL](ct) Dracus (Shared) - Corrosive Filth - SRE1 - Tier 1): cast 0.5 s, cooldown 0 s (derived); listed on the archived page of cyclopean-parasite-25 (reference); the order and the timing are ours (guess)"
       },
       {
@@ -1412,7 +1412,7 @@
        "every_ms": 24000,
        "jitter_ms": 1500,
        "target": "target",
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 57744 \"Muck Rake\" ([TELEGRAPH](ct) Dracus (Shared) - Muck Rake - Prog - Tier 1): cast 3.2 s, cooldown 0 s (derived); listed on the archived page of cyclopean-parasite-25 (reference); the order and the timing are ours (guess)"
       },
       {
@@ -1422,7 +1422,7 @@
        "every_ms": 24000,
        "jitter_ms": 1500,
        "target": "target",
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 57008 \"Splattering Slime\" ([TELEGRAPH](ct) Dracus Boss (Base - Tank) - Splattering Slime - Comple): cast 5.2 s, cooldown 0 s (derived); listed on the archived page of cyclopean-parasite-25 (reference); the order and the timing are ours (guess)"
       },
       {
@@ -1439,7 +1439,7 @@
         "level": 21,
         "damage_scale": 0.08
        },
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 38501 \"Burrowing Assault\" ([TELEGRAPH](ct) Dracus Boss (Base - Tank) - Burrowing Assault - GTAE -): cast 3.0 s, cooldown 0 s, ground-targeted: an invisible caster on the player (derived); listed on the archived page of cyclopean-parasite-25 (reference); the order and the timing are ours (guess)"
       }
      ],
@@ -1476,7 +1476,7 @@
    "provenance": "derived",
    "basis": "Creature2 69871 Lashing Fiend (Veteran) - Infestation Shiphand Holdout; archived pages lashing-fiend-25-veteran (health) and lashing-terror-25 (abilities, normal health); 53820 Lashing Terror stands in on normal (designed)",
    "script": {
-    "provenance": "reference (abilities, health) / guess (rotation)",
+    "provenance": "guess",
     "basis": "http://web.archive.org/web/20200108/http://www.jabbithole.com/npcs/lashing-terror-25 (health 9106-34821, 50 Challenger, last seen in Drop 5, snapshot 20200108); http://web.archive.org/web/20231003/http://www.jabbithole.com/npcs/lashing-fiend-25-veteran (health 117596, 50 Superior, last seen in Drop 5, snapshot 20231003). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py). Health is the page's (reference); the damage scale is the dungeons' 0.08 (guess, designed-values.md)",
     "encounter": {
      "leash_range": 70.0,
@@ -1489,7 +1489,7 @@
        "every_ms": 19500,
        "jitter_ms": 1500,
        "target": "target",
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 39866 \"Slashing Frenzy\" ([TELEGRAPH] Asura - Slashing Frenzy - Progressive - Base n - Tier 1): cast 1.6 s, cooldown 0 s (derived); listed on the archived page of lashing-terror-25 (reference); the order and the timing are ours (guess)"
       },
       {
@@ -1499,7 +1499,7 @@
        "every_ms": 19500,
        "jitter_ms": 1500,
        "target": "target",
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 72400 \"Tainted Frenzy\" ([TELEGRAPH](ct) Asura (Base - mDPS) - Tainted Frenzy - Prog - Tier 1): cast 1.6 s, cooldown 0 s (derived); listed on the archived page of lashing-terror-25 (reference); the order and the timing are ours (guess)"
       },
       {
@@ -1509,7 +1509,7 @@
        "every_ms": 19500,
        "jitter_ms": 1500,
        "target": "target",
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 72401 \"Fetid Gnash\" ([TELEGRAPH](ct) Asura (Base - mDPS) - Fetid Gnash - LAE - Tier 1): cast 0.0 s, cooldown 0 s (derived); listed on the archived page of lashing-terror-25 (reference); the order and the timing are ours (guess)"
       }
      ],
@@ -1572,7 +1572,7 @@
    "provenance": "derived",
    "basis": "Creature2 22669 Lumbering Parasite; archived page lumbering-parasite-25",
    "script": {
-    "provenance": "reference (abilities) / guess (rotation)",
+    "provenance": "guess",
     "basis": "http://web.archive.org/web/20160410/http://www.jabbithole.com/npcs/lumbering-parasite-25 (health 9426-43440, 50 Challenger, last seen in Drop 5, snapshot 20160410). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
     "encounter": {
      "leash_range": 40.0,
@@ -1585,7 +1585,7 @@
        "every_ms": 14500,
        "jitter_ms": 1500,
        "target": "target",
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 58263 \"Ichor Nipped\" ([TELEGRAPH](ct) Dracus (Base - Tank) - Ichor Nipped - Prog - Tier 1): cast 5.0 s, cooldown 0 s (derived); listed on the archived page of lumbering-parasite-25 (reference); the order and the timing are ours (guess)"
       },
       {
@@ -1595,7 +1595,7 @@
        "every_ms": 14500,
        "jitter_ms": 1500,
        "target": "target",
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 57878 \"Corrosive Filth\" ([SPELL](ct) Dracus (Shared) - Corrosive Filth - SRE1 - Tier 1): cast 0.5 s, cooldown 0 s (derived); listed on the archived page of lumbering-parasite-25 (reference); the order and the timing are ours (guess)"
       },
       {
@@ -1605,7 +1605,7 @@
        "every_ms": 14500,
        "jitter_ms": 1500,
        "target": "self",
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 56818 \"Whirling Sludge\" ([TELEGRAPH](ct) Dracus (Base - Tank) - Whirling Sludge - PBAE - Tier 1): cast 5.0 s, cooldown 0 s (derived); listed on the archived page of lumbering-parasite-25 (reference); the order and the timing are ours (guess)"
       }
      ],
@@ -1631,7 +1631,7 @@
    "provenance": "derived",
    "basis": "Creature2 36506 Lashing Horror; archived page lashing-horror-25",
    "script": {
-    "provenance": "reference (abilities) / guess (rotation)",
+    "provenance": "guess",
     "basis": "http://web.archive.org/web/20200108/http://www.jabbithole.com/npcs/lashing-horror-25 (health 7650-29253, 50 Grunt, last seen in Drop 5, snapshot 20200108). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
     "encounter": {
      "leash_range": 40.0,
@@ -1644,7 +1644,7 @@
        "every_ms": 14500,
        "jitter_ms": 1500,
        "target": "target",
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 39866 \"Slashing Frenzy\" ([TELEGRAPH] Asura - Slashing Frenzy - Progressive - Base n - Tier 1): cast 1.6 s, cooldown 0 s (derived); listed on the archived page of lashing-horror-25 (reference); the order and the timing are ours (guess)"
       },
       {
@@ -1654,7 +1654,7 @@
        "every_ms": 14500,
        "jitter_ms": 1500,
        "target": "target",
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 72400 \"Tainted Frenzy\" ([TELEGRAPH](ct) Asura (Base - mDPS) - Tainted Frenzy - Prog - Tier 1): cast 1.6 s, cooldown 0 s (derived); listed on the archived page of lashing-horror-25 (reference); the order and the timing are ours (guess)"
       },
       {
@@ -1664,7 +1664,7 @@
        "every_ms": 14500,
        "jitter_ms": 1500,
        "target": "target",
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 72401 \"Fetid Gnash\" ([TELEGRAPH](ct) Asura (Base - mDPS) - Fetid Gnash - LAE - Tier 1): cast 0.0 s, cooldown 0 s (derived); listed on the archived page of lashing-horror-25 (reference); the order and the timing are ours (guess)"
       }
      ],
@@ -1690,7 +1690,7 @@
    "provenance": "derived",
    "basis": "Creature2 36505 Scuttling Shredder; archived page scuttling-shredder-25",
    "script": {
-    "provenance": "reference (abilities) / guess (rotation)",
+    "provenance": "guess",
     "basis": "http://web.archive.org/web/20170902/http://www.jabbithole.com/npcs/scuttling-shredder-25 (health 4887-25115, 50 Minion, last seen in Drop 5, snapshot 20170902). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
     "encounter": {
      "leash_range": 40.0,
@@ -1703,7 +1703,7 @@
        "every_ms": 7500,
        "jitter_ms": 1500,
        "target": "target",
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 57287 \"Careful Coating\" ([TELEGRAPH](ct) Spikehorde (Base) - Careful Coating - Prog - Tier 1): cast 0.0 s, cooldown 0 s (derived); listed on the archived page of scuttling-shredder-25 (reference); the order and the timing are ours (guess)"
       }
      ],

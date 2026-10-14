@@ -2853,7 +2853,7 @@
    "provenance": "derived",
    "basis": "Creature2 67526 Prototype Alpha; archived page prototype-alpha-278",
    "script": {
-    "provenance": "reference (abilities, health) / guess (rotation)",
+    "provenance": "guess",
     "basis": "http://web.archive.org/web/20150418/http://www.jabbithole.com/npcs/prototype-alpha-278 (health 3012, 6 Superior, last seen in Drop 4, snapshot 20150418); http://web.archive.org/web/20220522/http://www.jabbithole.com/npcs/prototype-alpha-278-veteran (health 86744, 50 Superior, last seen in Drop 5, snapshot 20220522). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py). Health is the page's (reference); the damage scale is the dungeons' 0.08 (guess, designed-values.md)",
     "encounter": {
      "leash_range": 70.0,
@@ -2873,7 +2873,7 @@
         "level": 6,
         "damage_scale": 0.08
        },
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 56492 \"Event Horizon\" ([TELEGRAPH](ct) Shadow Peep (Base - DPS) - Event Horizon - GTAE - Tier): cast 1.9 s, cooldown 5 s, ground-targeted: an invisible caster on the player (derived); listed on the archived page of prototype-alpha-278 (reference); the order and the timing are ours (guess)"
       },
       {
@@ -2883,7 +2883,7 @@
        "every_ms": 15000,
        "jitter_ms": 1500,
        "target": "target",
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 56490 \"Evil Eye\" ([TELEGRAPH](ct) Shadow Peep (Base - DPS) - Evil Eye - Prog - Tier 1): cast 0.0 s, cooldown 0 s (derived); listed on the archived page of prototype-alpha-278 (reference); the order and the timing are ours (guess)"
       }
      ],
@@ -2920,7 +2920,7 @@
    "provenance": "derived",
    "basis": "Creature2 67527 Prototype Beta; archived page prototype-beta-278",
    "script": {
-    "provenance": "reference (abilities, health) / guess (rotation)",
+    "provenance": "guess",
     "basis": "http://web.archive.org/web/20170902/http://www.jabbithole.com/npcs/prototype-beta-278 (health 3012, 6 Superior, last seen in Drop 5, snapshot 20170902); http://web.archive.org/web/20211128/http://www.jabbithole.com/npcs/prototype-beta-278-veteran (health 86744, 50 Superior, last seen in Drop 5, snapshot 20211128). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py). Health is the page's (reference); the damage scale is the dungeons' 0.08 (guess, designed-values.md)",
     "encounter": {
      "leash_range": 70.0,
@@ -2933,7 +2933,7 @@
        "every_ms": 15000,
        "jitter_ms": 1500,
        "target": "target",
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 56490 \"Evil Eye\" ([TELEGRAPH](ct) Shadow Peep (Base - DPS) - Evil Eye - Prog - Tier 1): cast 0.0 s, cooldown 0 s (derived); listed on the archived page of prototype-beta-278 (reference); the order and the timing are ours (guess)"
       },
       {
@@ -2950,7 +2950,7 @@
         "level": 6,
         "damage_scale": 0.08
        },
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 56492 \"Event Horizon\" ([TELEGRAPH](ct) Shadow Peep (Base - DPS) - Event Horizon - GTAE - Tier): cast 1.9 s, cooldown 5 s, ground-targeted: an invisible caster on the player (derived); listed on the archived page of prototype-beta-278 (reference); the order and the timing are ours (guess)"
       }
      ],
@@ -2987,7 +2987,7 @@
    "provenance": "derived",
    "basis": "Creature2 67528 Prototype Delta; archived page prototype-delta-278",
    "script": {
-    "provenance": "reference (abilities, health) / guess (rotation)",
+    "provenance": "guess",
     "basis": "http://web.archive.org/web/20170902/http://www.jabbithole.com/npcs/prototype-delta-278 (health 3012, 6 Superior, last seen in Drop 5, snapshot 20170902); http://web.archive.org/web/20200108/http://www.jabbithole.com/npcs/prototype-delta-278-veteran (health 86744, 50 Superior, last seen in Drop 5, snapshot 20200108). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py). Health is the page's (reference); the damage scale is the dungeons' 0.08 (guess, designed-values.md)",
     "encounter": {
      "leash_range": 70.0,
@@ -3000,7 +3000,7 @@
        "every_ms": 15000,
        "jitter_ms": 1500,
        "target": "target",
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 56490 \"Evil Eye\" ([TELEGRAPH](ct) Shadow Peep (Base - DPS) - Evil Eye - Prog - Tier 1): cast 0.0 s, cooldown 0 s (derived); listed on the archived page of prototype-delta-278 (reference); the order and the timing are ours (guess)"
       },
       {
@@ -3017,7 +3017,7 @@
         "level": 6,
         "damage_scale": 0.08
        },
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 56492 \"Event Horizon\" ([TELEGRAPH](ct) Shadow Peep (Base - DPS) - Event Horizon - GTAE - Tier): cast 1.9 s, cooldown 5 s, ground-targeted: an invisible caster on the player (derived); listed on the archived page of prototype-delta-278 (reference); the order and the timing are ours (guess)"
       }
      ],
@@ -3054,7 +3054,7 @@
    "provenance": "derived",
    "basis": "Creature2 69088 Project \"Matron\"; archived page project-matron-280",
    "script": {
-    "provenance": "reference (abilities, health) / guess (rotation)",
+    "provenance": "guess",
     "basis": "http://web.archive.org/web/20210226/http://www.jabbithole.com/npcs/project-matron-280 (health 3012, 6 Superior, last seen in Drop 5, snapshot 20210226); http://web.archive.org/web/20200112/http://www.jabbithole.com/npcs/project-matron-280-veteran (health 117596, 50 Superior, last seen in Drop 5, snapshot 20200112). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py). Health is the page's (reference); the damage scale is the dungeons' 0.08 (guess, designed-values.md)",
     "encounter": {
      "leash_range": 70.0,
@@ -3067,7 +3067,7 @@
        "every_ms": 24000,
        "jitter_ms": 1500,
        "target": "target",
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 54621 \"Sudden Magics\" ([TELEGRAPH](ct) Skeech Queen 2H Staff (Base - DPS) - Sudden Magics - P): cast 3.2 s, cooldown 0 s (derived); listed on the archived page of project-matron-280 (reference); the order and the timing are ours (guess)"
       },
       {
@@ -3077,7 +3077,7 @@
        "every_ms": 24000,
        "jitter_ms": 1500,
        "target": "target",
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 54626 \"Creeping Power\" ([TELEGRAPH](ct) Skeech Queen 2H Staff (Base - DPS) - Creeping Power - ): cast 4.8 s, cooldown 0 s (derived); listed on the archived page of project-matron-280 (reference); the order and the timing are ours (guess)"
       },
       {
@@ -3094,7 +3094,7 @@
         "level": 6,
         "damage_scale": 0.08
        },
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 54622 \"Body Slam\" ([TELEGRAPH](ct) Skeech Queen 2H Staff (Base - DPS) - Body Slam - GTAE ): cast 2.9 s, cooldown 6 s, ground-targeted: an invisible caster on the player (derived); listed on the archived page of project-matron-280 (reference); the order and the timing are ours (guess)"
       },
       {
@@ -3104,7 +3104,7 @@
        "every_ms": 24000,
        "jitter_ms": 1500,
        "target": "target",
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 54628 \"Trick Spell\" ([SPELL](ct) Skeech Queen 2H Staff (Base - DPS) - Trick Spell - SRE2 - ): cast 0.0 s, cooldown 0 s (derived); listed on the archived page of project-matron-280 (reference); the order and the timing are ours (guess)"
       }
      ],
@@ -3141,7 +3141,7 @@
    "provenance": "derived",
    "basis": "Creature2 67522 Life-Overseer; archived page life-overseer-279",
    "script": {
-    "provenance": "reference (abilities, health) / guess (rotation)",
+    "provenance": "guess",
     "basis": "http://web.archive.org/web/20210124/http://www.jabbithole.com/npcs/life-overseer-279 (health 2375, 6 Superior, last seen in Drop 5, snapshot 20210124); http://web.archive.org/web/20220519/http://www.jabbithole.com/npcs/life-overseer-279-veteran (health 89883, 50 Superior, last seen in Drop 5, snapshot 20220519). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py). Health is the page's (reference); the damage scale is the dungeons' 0.08 (guess, designed-values.md)",
     "encounter": {
      "leash_range": 70.0,
@@ -3154,7 +3154,7 @@
        "every_ms": 15000,
        "jitter_ms": 1500,
        "target": "target",
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 56078 \"Branching Growth\" ([TELEGRAPH](ct) Humanoid 2H Staff (Life - rDPS) - Branching Growth - C): cast 1.4 s, cooldown 7 s (derived); listed on the archived page of life-overseer-279 (reference); the order and the timing are ours (guess)"
       },
       {
@@ -3164,7 +3164,7 @@
        "every_ms": 15000,
        "jitter_ms": 1500,
        "target": "target",
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 56073 \"Organic Assault\" ([TELEGRAPH](ct) Humanoid 2H Staff (Life - rDPS) - Organic Assault - Pr): cast 0.0 s, cooldown 0 s (derived); listed on the archived page of life-overseer-279 (reference); the order and the timing are ours (guess)"
       }
      ],
@@ -3228,7 +3228,7 @@
    "provenance": "derived",
    "basis": "Creature2 67520 S-346 \"Shaman\"; archived page s-346-shaman-277",
    "script": {
-    "provenance": "reference (abilities) / guess (rotation)",
+    "provenance": "guess",
     "basis": "http://web.archive.org/web/20150417/http://www.jabbithole.com/npcs/s-346-shaman-277 (health 518-13551, 50 Grunt, last seen in Drop 4, snapshot 20150417). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
     "encounter": {
      "leash_range": 40.0,
@@ -3248,7 +3248,7 @@
         "level": 6,
         "damage_scale": 0.08
        },
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 55841 \"Geyser Blast\" ([TELEGRAPH](ct)(tut) Humanoid 2H Staff (Water) - Geyser Blast - GTAE -): cast 2.1 s, cooldown 0 s, ground-targeted: an invisible caster on the player (derived); listed on the archived page of s-346-shaman-277 (reference); the order and the timing are ours (guess)"
       },
       {
@@ -3258,7 +3258,7 @@
        "every_ms": 14500,
        "jitter_ms": 1500,
        "target": "target",
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 56683 \"Cold Snap\" ([TELEGRAPH](ct) Humanoid 2H Staff (Water - mDPS) - Cold Snap - Prog - ): cast 3.2 s, cooldown 6 s (derived); listed on the archived page of s-346-shaman-277 (reference); the order and the timing are ours (guess)"
       },
       {
@@ -3268,7 +3268,7 @@
        "every_ms": 14500,
        "jitter_ms": 1500,
        "target": "target",
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 56986 \"Hydro Burst\" ([TELEGRAPH](ct) Humanoid 2H Staff (Water - mDPS) - Hydro Burst - PBAE ): cast 0.0 s, cooldown 0 s (derived); listed on the archived page of s-346-shaman-277 (reference); the order and the timing are ours (guess)"
       }
      ],
@@ -3294,7 +3294,7 @@
    "provenance": "derived",
    "basis": "Creature2 67518 F-628 \"Fighter\"; archived page f-628-fighter-277",
    "script": {
-    "provenance": "reference (abilities) / guess (rotation)",
+    "provenance": "guess",
     "basis": "http://web.archive.org/web/20150418/http://www.jabbithole.com/npcs/f-628-fighter-277 (health 415-10869, 50 Minion, last seen in Drop 4, snapshot 20150418). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
     "encounter": {
      "leash_range": 40.0,
@@ -3307,7 +3307,7 @@
        "every_ms": 11000,
        "jitter_ms": 1500,
        "target": "target",
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 38918 \"Frenzy\" ([TELEGRAPH](ct) Skeech Unarmed (Base - DPS) - Frenzy - Prog - Tier 1): cast 3.2 s, cooldown 6 s (derived); listed on the archived page of f-628-fighter-277 (reference); the order and the timing are ours (guess)"
       },
       {
@@ -3317,7 +3317,7 @@
        "every_ms": 11000,
        "jitter_ms": 1500,
        "target": "target",
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 55844 \"Right Hook\" ([TELEGRAPH](ct)(tut) Skeech Unarmed (Base - DPS)- Right Hook - CAE - T): cast 2.1 s, cooldown 0 s (derived); listed on the archived page of f-628-fighter-277 (reference); the order and the timing are ours (guess)"
       }
      ],
@@ -3343,7 +3343,7 @@
    "provenance": "derived",
    "basis": "Creature2 67519 Z-537 \"Berserker\"; archived page z-537-berserker-277",
    "script": {
-    "provenance": "reference (abilities) / guess (rotation)",
+    "provenance": "guess",
     "basis": "http://web.archive.org/web/20170902/http://www.jabbithole.com/npcs/z-537-berserker-277 (health 518-13551, 50 Grunt, last seen in Drop 5, snapshot 20170902). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
     "encounter": {
      "leash_range": 40.0,
@@ -3356,7 +3356,7 @@
        "every_ms": 11000,
        "jitter_ms": 1500,
        "target": "target",
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 38918 \"Frenzy\" ([TELEGRAPH](ct) Skeech Unarmed (Base - DPS) - Frenzy - Prog - Tier 1): cast 3.2 s, cooldown 6 s (derived); listed on the archived page of z-537-berserker-277 (reference); the order and the timing are ours (guess)"
       },
       {
@@ -3366,7 +3366,7 @@
        "every_ms": 11000,
        "jitter_ms": 1500,
        "target": "target",
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 55844 \"Right Hook\" ([TELEGRAPH](ct)(tut) Skeech Unarmed (Base - DPS)- Right Hook - CAE - T): cast 2.1 s, cooldown 0 s (derived); listed on the archived page of z-537-berserker-277 (reference); the order and the timing are ours (guess)"
       }
      ],
@@ -3392,7 +3392,7 @@
    "provenance": "derived",
    "basis": "Creature2 68883 K-486 \"Striker\"; archived page x-825-exploder-277",
    "script": {
-    "provenance": "reference (abilities) / guess (rotation)",
+    "provenance": "guess",
     "basis": "http://web.archive.org/web/20170902/http://www.jabbithole.com/npcs/x-825-exploder-277 (health 34821, 50 Challenger, last seen in Drop 5, snapshot 20170902). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
     "encounter": {
      "leash_range": 40.0,
@@ -3405,7 +3405,7 @@
        "every_ms": 14500,
        "jitter_ms": 1500,
        "target": "target",
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 38918 \"Frenzy\" ([TELEGRAPH](ct) Skeech Unarmed (Base - DPS) - Frenzy - Prog - Tier 1): cast 3.2 s, cooldown 6 s (derived); listed on the archived page of x-825-exploder-277 (reference); the order and the timing are ours (guess)"
       },
       {
@@ -3415,7 +3415,7 @@
        "every_ms": 14500,
        "jitter_ms": 1500,
        "target": "target",
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 79027 \"Volatile Death\" (volatile death - fragment zero - twh - Tier 1): cast 3.0 s, cooldown 0 s (derived); listed on the archived page of x-825-exploder-277 (reference); the order and the timing are ours (guess)"
       },
       {
@@ -3425,7 +3425,7 @@
        "every_ms": 14500,
        "jitter_ms": 1500,
        "target": "target",
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 54595 \"Konk\" ([SPELL](ct) Skeech Unarmed (Base - DPS) - Konk - SRE1 - Tier 1): cast 0.0 s, cooldown 0 s (derived); listed on the archived page of x-825-exploder-277 (reference); the order and the timing are ours (guess)"
       }
      ],
@@ -3451,7 +3451,7 @@
    "provenance": "derived",
    "basis": "Creature2 68000 T-271 \"Trapper\"; archived page t-271-trapper-277",
    "script": {
-    "provenance": "reference (abilities) / guess (rotation)",
+    "provenance": "guess",
     "basis": "http://web.archive.org/web/20170902/http://www.jabbithole.com/npcs/t-271-trapper-277 (health 415-10869, 50 Minion, last seen in Drop 5, snapshot 20170902). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
     "encounter": {
      "leash_range": 40.0,
@@ -3464,7 +3464,7 @@
        "every_ms": 11000,
        "jitter_ms": 1500,
        "target": "target",
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 38918 \"Frenzy\" ([TELEGRAPH](ct) Skeech Unarmed (Base - DPS) - Frenzy - Prog - Tier 1): cast 3.2 s, cooldown 6 s (derived); listed on the archived page of t-271-trapper-277 (reference); the order and the timing are ours (guess)"
       },
       {
@@ -3474,7 +3474,7 @@
        "every_ms": 11000,
        "jitter_ms": 1500,
        "target": "target",
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 55844 \"Right Hook\" ([TELEGRAPH](ct)(tut) Skeech Unarmed (Base - DPS)- Right Hook - CAE - T): cast 2.1 s, cooldown 0 s (derived); listed on the archived page of t-271-trapper-277 (reference); the order and the timing are ours (guess)"
       }
      ],

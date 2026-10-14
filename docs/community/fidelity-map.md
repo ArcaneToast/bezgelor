@@ -186,8 +186,14 @@ These are the levels of [the instance page](instance-testing.md), copied by `too
 | The Malgrave Trail (adventure, level 45) | 2 | [#281](https://github.com/jrimmer/bezgelor/issues/281) |
 | The Siege of Tempest Refuge (adventure, level 30) | 2 | [#295](https://github.com/jrimmer/bezgelor/issues/295) |
 | War of the Wilds (adventure, level 25) | 2 | [#319](https://github.com/jrimmer/bezgelor/issues/319) |
+| Deep Space Exploration (expedition, level 33) | 1 | [#362](https://github.com/jrimmer/bezgelor/issues/362) |
 | Evil from the Ether (expedition, level 20 to 26) | 1 to 2 | [#167](https://github.com/jrimmer/bezgelor/issues/167) |
+| Infestation (expedition, level 19) | 2 | [#362](https://github.com/jrimmer/bezgelor/issues/362) |
 | Outpost M-13 (expedition, level 12 and up) | 1 to 2 | [#167](https://github.com/jrimmer/bezgelor/issues/167) |
+| Rage Logic (expedition, level 27) | 1 | [#362](https://github.com/jrimmer/bezgelor/issues/362) |
+| Space Madness (expedition, level 31) | 1 | [#362](https://github.com/jrimmer/bezgelor/issues/362) |
+| The Gauntlet (expedition, level 41) | 1 | [#362](https://github.com/jrimmer/bezgelor/issues/362) |
+| They Came from Fragment Zero! (expedition, level 6) | 2 | [#362](https://github.com/jrimmer/bezgelor/issues/362) |
 | Datascape (raid, level 50, 20 players) | 2 | [#261](https://github.com/jrimmer/bezgelor/issues/261) |
 | Genetic Archives (raid, level 50, 20 players) | 2 | [#241](https://github.com/jrimmer/bezgelor/issues/241) |
 | Initialization Core Y-83 (raid, level 50, 20 players) | 3 | [#352](https://github.com/jrimmer/bezgelor/issues/352) |

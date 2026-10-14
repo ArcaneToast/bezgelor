@@ -96,7 +96,7 @@ def rotation(slug, label_basis, phases=None, skip=(), extra_first=0, level=None,
                  'the order and the timing are ours (guess)' % (
                      sid, name, info['desc'][:70], info['cast'] / 1000, info['cd'] / 1000,
                      (', ground-targeted: an invisible caster on the player' if info['ground'] else ''), slug))
-        out.append(ab(name, sid, first + step * i + extra_first, every, target, 'derived (spell) / reference (that the creature has it) / guess (rotation)',
+        out.append(ab(name, sid, first + step * i + extra_first, every, target, 'guess',
                       basis, phases=phases, jitter=1500, hazard=hz))
     return out
 
@@ -119,7 +119,7 @@ def boss(eid, name, objective, creature, slug, slug_vet=None, level=None, phases
         enc_extra.update(yells)
     if extra:
         enc_extra.update(extra)
-    return encounter(eid, name, objective, creature, abil, phases or [ph(1, 100, 'derived', phases_basis)], 'reference (abilities, health) / guess (rotation)', basis,
+    return encounter(eid, name, objective, creature, abil, phases or [ph(1, 100, 'derived', phases_basis)], 'guess', basis,
                      role=role, notes=notes, enc_extra=enc_extra, tune=tuning(hp, hpv, scale if scale is not None else 0.08) if (tune and hp) else None,
                      leash=leash, auto_attack=auto,
                      record_basis=record_basis or 'Creature2 %s %s; archived page %s' % (creature if isinstance(creature, int) else creature[N], cname(creature if isinstance(creature, int) else creature[N]), slug))
@@ -136,6 +136,6 @@ def trash(eid, name, creature, slug, level=None, first=3000, step=3500, floor=40
     basis = ('%s. Abilities: the archived page lists them (reference), the client tables give each spell\'s numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at %d s, one special every %.1f s)'
              % (cite, first // 1000, step / 1000))
     cid = creature
-    return encounter(eid, name, None, cid, abil, [ph(1, 100, 'derived', 'one phase: trash')], 'reference (abilities) / guess (rotation)', basis, role='trash', notes=notes,
+    return encounter(eid, name, None, cid, abil, [ph(1, 100, 'derived', 'one phase: trash')], 'guess', basis, role='trash', notes=notes,
                      leash=40.0, auto_attack=True,
                      record_basis='Creature2 %s %s; archived page %s' % (cid if isinstance(cid, int) else cid[N], cname(cid if isinstance(cid, int) else cid[N]), slug))

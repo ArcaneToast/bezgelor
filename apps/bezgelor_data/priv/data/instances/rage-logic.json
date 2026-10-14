@@ -2332,7 +2332,7 @@
    "provenance": "derived",
    "basis": "Creature2 32326 Axiom; archived page axiom-96",
    "script": {
-    "provenance": "reference (abilities, health) / guess (rotation)",
+    "provenance": "guess",
     "basis": "http://web.archive.org/web/20160413/http://www.jabbithole.com/npcs/axiom-96 (health 34881, 28 Superior, last seen in Drop 4, snapshot 20160413). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py). Health is the page's (reference); the damage scale is the dungeons' 0.08 (guess, designed-values.md)",
     "encounter": {
      "leash_range": 70.0,
@@ -2352,7 +2352,7 @@
         "level": 28,
         "damage_scale": 0.08
        },
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 38727 \"Exterminate\" ([TELEGRAPH] Warbot (Exile) - Exterminate - Telegraph 2 - VFX Proxy - T): cast 5.8 s, cooldown 0 s, ground-targeted: an invisible caster on the player (derived); listed on the archived page of axiom-96 (reference); the order and the timing are ours (guess)"
       },
       {
@@ -2369,7 +2369,7 @@
         "level": 28,
         "damage_scale": 0.08
        },
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 38625 \"Missile Swarm\" ([TELEGRAPH] Warbot - Missile Swarm -  AE Proxy - Tier 1): cast 0.0 s, cooldown 0 s, ground-targeted: an invisible caster on the player (derived); listed on the archived page of axiom-96 (reference); the order and the timing are ours (guess)"
       },
       {
@@ -2379,7 +2379,7 @@
        "every_ms": 19500,
        "jitter_ms": 1500,
        "target": "self",
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 66400 \"Liquefy\" ([S][TELEGRAPH](at) Warbot Exile (Boss) - Liquefy - PBAE - Tier 1): cast 4.2 s, cooldown 0 s (derived); listed on the archived page of axiom-96 (reference); the order and the timing are ours (guess)"
       }
      ],

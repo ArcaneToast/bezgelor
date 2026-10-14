@@ -1689,7 +1689,7 @@
    "provenance": "derived",
    "basis": "Creature2 46889 Inferno Intensity; archived page inferno-intensity-121",
    "script": {
-    "provenance": "reference (abilities, health) / guess (rotation)",
+    "provenance": "guess",
     "basis": "http://web.archive.org/web/20200112/http://www.jabbithole.com/npcs/inferno-intensity-121 (health 54574-117596, 50 Superior, last seen in Drop 5, snapshot 20200112); http://web.archive.org/web/20200112/http://www.jabbithole.com/npcs/inferno-intensity-121-veteran (health 117596, 50 Superior, last seen in Drop 5, snapshot 20200112). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py). Health is the page's (reference); the damage scale is the dungeons' 0.08 (guess, designed-values.md)",
     "encounter": {
      "leash_range": 70.0,
@@ -1702,7 +1702,7 @@
        "every_ms": 24000,
        "jitter_ms": 1500,
        "target": "target",
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 57878 \"Corrosive Filth\" ([SPELL](ct) Dracus (Shared) - Corrosive Filth - SRE1 - Tier 1): cast 0.5 s, cooldown 0 s (derived); listed on the archived page of inferno-intensity-121 (reference); the order and the timing are ours (guess)"
       },
       {
@@ -1712,7 +1712,7 @@
        "every_ms": 24000,
        "jitter_ms": 1500,
        "target": "target",
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 57008 \"Splattering Slime\" ([TELEGRAPH](ct) Dracus Boss (Base - Tank) - Splattering Slime - Comple): cast 5.2 s, cooldown 0 s (derived); listed on the archived page of inferno-intensity-121 (reference); the order and the timing are ours (guess)"
       },
       {
@@ -1722,7 +1722,7 @@
        "every_ms": 24000,
        "jitter_ms": 1500,
        "target": "target",
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 57744 \"Muck Rake\" ([TELEGRAPH](ct) Dracus (Shared) - Muck Rake - Prog - Tier 1): cast 3.2 s, cooldown 0 s (derived); listed on the archived page of inferno-intensity-121 (reference); the order and the timing are ours (guess)"
       },
       {
@@ -1739,7 +1739,7 @@
         "level": 32,
         "damage_scale": 0.08
        },
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 38501 \"Burrowing Assault\" ([TELEGRAPH](ct) Dracus Boss (Base - Tank) - Burrowing Assault - GTAE -): cast 3.0 s, cooldown 0 s, ground-targeted: an invisible caster on the player (derived); listed on the archived page of inferno-intensity-121 (reference); the order and the timing are ours (guess)"
       }
      ],
@@ -1776,7 +1776,7 @@
    "provenance": "derived",
    "basis": "Creature2 48107 Thunder Surger; archived page thunder-surger-121",
    "script": {
-    "provenance": "reference (abilities, health) / guess (rotation)",
+    "provenance": "guess",
     "basis": "http://web.archive.org/web/20200112/http://www.jabbithole.com/npcs/thunder-surger-121 (health 41738, 32 Superior, last seen in Drop 5, snapshot 20200112); http://web.archive.org/web/20200112/http://www.jabbithole.com/npcs/thunder-surger-121-veteran (health 89883, 50 Superior, last seen in Drop 5, snapshot 20200112). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py). Health is the page's (reference); the damage scale is the dungeons' 0.08 (guess, designed-values.md)",
     "encounter": {
      "leash_range": 70.0,
@@ -1789,7 +1789,7 @@
        "every_ms": 15000,
        "jitter_ms": 1500,
        "target": "self",
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 46809 \"Energy Storm\" ([TELEGRAPH](ct) Eldan Protector (Overseer) - Energy Storm - PBAE - Tie): cast 3.0 s, cooldown 5 s (derived); listed on the archived page of thunder-surger-121 (reference); the order and the timing are ours (guess)"
       },
       {
@@ -1799,7 +1799,7 @@
        "every_ms": 15000,
        "jitter_ms": 1500,
        "target": "target",
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 39430 \"Acrobatic Dash\" ([TELEGRAPH](ct) Eldan Protector (Shared) - Acrobatic Dash - LAE - Tier): cast 2.1 s, cooldown 0 s (derived); listed on the archived page of thunder-surger-121 (reference); the order and the timing are ours (guess)"
       }
      ],
@@ -1836,7 +1836,7 @@
    "provenance": "derived",
    "basis": "Creature2 48353 Decrepit Atrocity; archived page decrepit-atrocity-121",
    "script": {
-    "provenance": "reference (abilities, health) / guess (rotation)",
+    "provenance": "guess",
     "basis": "http://web.archive.org/web/20200112/http://www.jabbithole.com/npcs/decrepit-atrocity-121 (health 54574-117596, 50 Superior, last seen in Drop 5, snapshot 20200112); http://web.archive.org/web/20200112/http://www.jabbithole.com/npcs/decrepit-atrocity-121-veteran (health 117596, 50 Superior, last seen in Drop 5, snapshot 20200112). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py). Health is the page's (reference); the damage scale is the dungeons' 0.08 (guess, designed-values.md)",
     "encounter": {
      "leash_range": 70.0,
@@ -1849,7 +1849,7 @@
        "every_ms": 15000,
        "jitter_ms": 1500,
        "target": "target",
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 54822 \"Shards of Earth\" ([TELEGRAPH](ct) Gorganoth Boss (Base - DPS) - Shard of Earth - Prog - ): cast 3.7 s, cooldown 0 s (derived); listed on the archived page of decrepit-atrocity-121 (reference); the order and the timing are ours (guess)"
       },
       {
@@ -1859,7 +1859,7 @@
        "every_ms": 15000,
        "jitter_ms": 1500,
        "target": "target",
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 54823 \"Shock Wave\" ([TELEGRAPH](ct) Gorganoth Boss (Base - DPS) - Shock Wave - PBAE - Tier): cast 0.0 s, cooldown 0 s (derived); listed on the archived page of decrepit-atrocity-121 (reference); the order and the timing are ours (guess)"
       }
      ],
@@ -1896,7 +1896,7 @@
    "provenance": "derived",
    "basis": "Creature2 46483 Exact Change 3.0; archived page exact-change-30-121",
    "script": {
-    "provenance": "reference (abilities, health) / guess (rotation)",
+    "provenance": "guess",
     "basis": "http://web.archive.org/web/20200108/http://www.jabbithole.com/npcs/exact-change-30-121 (health 41738, 32 Superior, last seen in Drop 5, snapshot 20200108); http://web.archive.org/web/20200112/http://www.jabbithole.com/npcs/exact-change-31-121-veteran (health 89883, 50 Superior, last seen in Drop 5, snapshot 20200112). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py). Health is the page's (reference); the damage scale is the dungeons' 0.08 (guess, designed-values.md)",
     "encounter": {
      "leash_range": 70.0,
@@ -1909,7 +1909,7 @@
        "every_ms": 19500,
        "jitter_ms": 1500,
        "target": "target",
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 40558 \"Sickly Soda Slime\" ([TELEGRAPH] Sickly Soda Slime  DoT w/Snare - base n - Tier 1): cast 0.0 s, cooldown 0 s (derived); listed on the archived page of exact-change-30-121 (reference); the order and the timing are ours (guess)"
       },
       {
@@ -1919,7 +1919,7 @@
        "every_ms": 19500,
        "jitter_ms": 1500,
        "target": "target",
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 39897 \"Soda Fountain\" ([TELEGRAPH](ct) Vending Machine (Shared) - Soda Fountain - Progressive): cast 0.0 s, cooldown 0 s (derived); listed on the archived page of exact-change-30-121 (reference); the order and the timing are ours (guess)"
       },
       {
@@ -1929,7 +1929,7 @@
        "every_ms": 19500,
        "jitter_ms": 1500,
        "target": "target",
-       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "provenance": "guess",
        "basis": "Spell4 39430 \"Acrobatic Dash\" ([TELEGRAPH](ct) Eldan Protector (Shared) - Acrobatic Dash - LAE - Tier): cast 2.1 s, cooldown 0 s (derived); listed on the archived page of exact-change-30-121 (reference); the order and the timing are ours (guess)"
       }
      ],

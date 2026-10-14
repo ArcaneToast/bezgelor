@@ -387,6 +387,80 @@ Fidelity level 1-2. **Not simulated yet.**
 
 Issues: [#167](https://github.com/jrimmer/bezgelor/issues/167) (client test); #146 kits are guesses.
 
+### They Came from Fragment Zero! (expedition, level 6)
+
+Fidelity level 2. **Not simulated yet.**
+
+| Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
+|---|---:|---:|---:|---|---|---|---|
+| Prototype Alpha | 2 | 3,012 | 0.08 | not simulated yet |  | none recorded | #362, #355, #357, #361 |
+| Prototype Beta | 2 | 3,012 | 0.08 | not simulated yet |  | none recorded | #362, #355, #357, #361 |
+| Prototype Delta | 2 | 3,012 | 0.08 | not simulated yet |  | none recorded | #362, #355, #357, #361 |
+| Project "Matron" | 2 | 3,012 | 0.08 | not simulated yet |  | none recorded | #362, #355, #357, #361 |
+| Life-Overseer | 2 | 2,375 | 0.08 | not simulated yet |  | none recorded | #362, #355, #357, #361 |
+
+Issues: [#362](https://github.com/jrimmer/bezgelor/issues/362) (client test); #355 Level 3, #357 beams, Boon, veteran objectives, #361 veteran, doors.
+
+### Infestation (expedition, level 19)
+
+Fidelity level 2. **Not simulated yet.**
+
+| Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
+|---|---:|---:|---:|---|---|---|---|
+| Cyclopean Parasite | 2 | 32,993 | 0.08 | not simulated yet |  | none recorded | #362, #355, #358, #361 |
+| Lashing Fiend (miniboss) | 2 | 9,106 | 0.08 | not simulated yet |  | none recorded | #362, #355, #358, #361 |
+
+Issues: [#362](https://github.com/jrimmer/bezgelor/issues/362) (client test); #355 Level 3, #358 vignette, decompression, the fiend, #361 veteran, doors.
+
+### Rage Logic (expedition, level 27)
+
+Fidelity level 1. **Not simulated yet.**
+
+| Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
+|---|---:|---:|---:|---|---|---|---|
+| Axiom | 1 | 34,881 | 0.08 | not simulated yet |  | none recorded | #362, #356, #359, #355, #361 |
+
+Issues: [#362](https://github.com/jrimmer/bezgelor/issues/362) (client test); #356 Level 2, #359 speeders, hoverbikes, #355 Level 3, #361 veteran, doors.
+
+### Space Madness (expedition, level 31)
+
+Fidelity level 1. **Not simulated yet.**
+
+| Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
+|---|---:|---:|---:|---|---|---|---|
+| Inferno Intensity | 1 | 54,574 | 0.08 | not simulated yet |  | none recorded | #362, #356, #360, #355, #361 |
+| Thunder Surger | 1 | 41,738 | 0.08 | not simulated yet |  | none recorded | #362, #356, #360, #355, #361 |
+| Decrepit Atrocity | 1 | 54,574 | 0.08 | not simulated yet |  | none recorded | #362, #356, #360, #355, #361 |
+| Exact Change 3.0 | 1 | 41,738 | 0.08 | not simulated yet |  | none recorded | #362, #356, #360, #355, #361 |
+
+Issues: [#362](https://github.com/jrimmer/bezgelor/issues/362) (client test); #356 Level 2, #360 stages, sanity, #355 Level 3, #361 veteran, doors.
+
+### Deep Space Exploration (expedition, level 33)
+
+Fidelity level 1. **Not simulated yet.**
+
+| Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
+|---|---:|---:|---:|---|---|---|---|
+| Captain Rotfin | 1 | 47,096 | 0.08 | not simulated yet |  | none recorded | #362, #356, #359, #355, #361 |
+| Riptide the Stone Serpent | 1 | 47,096 | 0.08 | not simulated yet |  | none recorded | #362, #356, #359, #355, #361 |
+| Irontide the Venom Snake (miniboss) | 1 | 47,096 | 0.08 | not simulated yet |  | none recorded | #362, #356, #359, #355, #361 |
+| Biolancer Goliath (miniboss) | 1 | 17,623 | 0.08 | not simulated yet |  | none recorded | #362, #356, #359, #355, #361 |
+
+Issues: [#362](https://github.com/jrimmer/bezgelor/issues/362) (client test); #356 Level 2, #359 ship transitions, #355 Level 3, #361 veteran, doors.
+
+### The Gauntlet (expedition, level 41)
+
+Fidelity level 1. **Not simulated yet.**
+
+| Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
+|---|---:|---:|---:|---|---|---|---|
+| Shock King | 1 | 82,094 | 0.08 | not simulated yet |  | none recorded | #362, #356, #360, #355, #361 |
+| Slice (miniboss) | 1 | 65,807 | 0.08 | not simulated yet |  | none recorded | #362, #356, #360, #355, #361 |
+| Dice (miniboss) | 1 | 55,284 | 0.08 | not simulated yet |  | none recorded | #362, #356, #360, #355, #361 |
+| "Bonebreaker" Zoragg (miniboss) | 1 | 33,907 | 0.08 | not simulated yet |  | none recorded | #362, #356, #360, #355, #361 |
+
+Issues: [#362](https://github.com/jrimmer/bezgelor/issues/362) (client test); #356 Level 2, #360 arenas, dance-off, #355 Level 3, #361 veteran, doors.
+
 ## Raids
 
 ### Datascape (raid, level 50, 20 players)
