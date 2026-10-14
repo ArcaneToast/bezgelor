@@ -513,6 +513,44 @@ defmodule BezgelorWorld.Zone.CreatureCombatTest do
       assert CreatureCombat.aggro_target(creature(171), players, {0.0, 0.0, 0.0}) == 11
     end
 
+    # Skywatch (world 51), beside the XAS Researcher and Supplier Merribell: a
+    # Stormwing Striker (Creature2 23679, faction 278, hostile to Exile 167)
+    # attacked the tester standing by the Holographic Data Transmitter. It is
+    # part of the scene of quest 4733 "Skywatch Must Hold" (Creature2
+    # prerequisiteIdVisibility 26701, the same gate as the XAS Researcher).
+    @striker 23_679
+    @exile 167
+
+    defp striker(opts \\ []) do
+      state = %{
+        entity: %Entity{guid: 1, type: :creature, creature_id: @striker, level: 21, health: 100, max_health: 100},
+        ai: AI.new({0.0, 0.0, 0.0}),
+        spawn_def: %{faction1: 278, faction2: 278, entity_type: 0}
+      }
+
+      if opts[:scripted], do: Map.put(state, :script_flags, %{}), else: state
+    end
+
+    test "a hostile quest-scene creature (the Skywatch Stormwing Striker) does not start a fight" do
+      exile = %{10 => %{player_at({3.0, 0.0, 0.0}) | faction: @exile}}
+
+      assert CreatureCombat.scene_creature?(striker())
+      assert CreatureCombat.aggro_target(striker(), exile, {0.0, 0.0, 0.0}) == nil
+
+      # The control: the same creature and player, without the scene rule (as a
+      # scripted unit), is hostile and aggroes.
+      refute CreatureCombat.scene_creature?(striker(scripted: true))
+      assert CreatureCombat.aggro_target(striker(scripted: true), exile, {0.0, 0.0, 0.0}) == 10
+    end
+
+    test "only creatures with a visibility prerequisite are scene creatures" do
+      refute CreatureCombat.scene_creature?(creature(171))
+      # Thayd Guardsman (44886), Supplier Merribell (19596), no gate.
+      for id <- [44_886, 19_596], do: refute(CreatureCombat.scene_creature?(put_in(creature(171).entity.creature_id, id)))
+      # The XAS Researcher (23681) shares the Striker's gate.
+      assert CreatureCombat.scene_creature?(put_in(creature(171).entity.creature_id, 23_681))
+    end
+
     test "friendly creatures don't aggro" do
       # Faction 166 is the player's own.
       assert CreatureCombat.aggro_target(creature(166), %{10 => player_at({3.0, 0.0, 0.0})}, {0.0, 0.0, 0.0}) ==

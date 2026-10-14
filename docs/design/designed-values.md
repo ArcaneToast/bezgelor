@@ -461,6 +461,33 @@ Within each area the most gameplay-relevant entries come first.
 - **Aggro range: 15 units** (plus both hit radii), for hostile factions only;
   neutral creatures only fight back. Basis: period feel; no table. Where:
   `zone/creature_combat.ex` `@aggro_range`. Status: to tune.
+- **Quest-scene creatures do not start fights.** A creature whose Creature2
+  `prerequisiteIdVisibility` is set (the client shows it only to players who
+  meet a prerequisite, usually a quest state) never aggroes on sight; it
+  fights back when hit, and a quest can still ask for it. Basis: in Skywatch
+  (world 51) a Stormwing Striker (23679, faction 278, hostile to Exile) stands
+  at the Holographic Data Transmitter beside the XAS Researcher (23681, same
+  gate, quest 4733 "Skywatch Must Hold" not taken) and attacked the tester by
+  the Researcher and Supplier Merribell; it is the only creature hostile to
+  Exile within 150 m of the hub, and its Creature2 row reads as a display
+  (scale 0.55, no aggressive flag 0x4 that its Falkrin neighbours have). The
+  server doesn't run quest scenes, so the capture's standing hostile unit has
+  no retail behaviour to follow. Where: `zone/creature_combat.ex`
+  `scene_creature?/1`, used by `aggro_target/3` (a scripted unit, one with
+  script flags, keeps the plain rules). Affects 1,713 captured NPC spawns
+  (416 creatures; mostly captives and wounded). Status: guess; retail
+  behaviour of the scene unverified (client test: docs/research/2026-10-14-creature-facing-skywatch.md).
+- **A creature that stands where it was put turns back to its captured
+  facing** when it gets home from a fight (blended SetRotation with the
+  spawn's rotation after the stop commands) and when it respawns (not
+  blended); a patroller or wanderer faces where it walks and is not turned.
+  Basis: the retail captures' rotation (yaw first) is sent in
+  ServerEntityCreate as NexusForever does; what the client does after its
+  SetRotationFaceUnit ends isn't in a table, so the turn back is the
+  obvious reading (a creature otherwise keeps facing the last player it
+  fought). The blend flag on the way home is a guess. Where:
+  `zone/creature_combat.ex` `facing_commands/2`, `creatures.ex` `respawn/2`.
+  Status: guess, client test (docs/research/2026-10-14-creature-facing-skywatch.md).
 - **An evading creature is immune** (every hit: CombatLogImmune, no damage,
   threat or aura; damage can't pull it back into combat), loses the fight's
   auras and gets its interrupt armor back when it starts to evade, and heals
