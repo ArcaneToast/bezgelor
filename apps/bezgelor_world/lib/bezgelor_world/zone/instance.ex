@@ -2812,8 +2812,22 @@ defmodule BezgelorWorld.Zone.Instance do
 
   defp aura_action(state, _guid, {:proxy_tick, caster, request}), do: cast_for(state, caster, request, now())
 
-  # An attack was avoided (deflected): the victim's procs (51).
-  defp aura_action(state, _guid, {:avoided, victim, attacker}), do: fire_unit_procs(state, victim, :avoided, attacker)
+  # An attack was avoided (deflected): the victim's procs (51), and a creature
+  # out of combat turns on the player it deflected (designed: a deflected
+  # opener still starts the fight; before, the creature ignored it and the
+  # player stayed out of combat, its builder resource decaying).
+  defp aura_action(state, _guid, {:avoided, victim, attacker}) do
+    state =
+      with true <- Map.has_key?(state.player_info, attacker),
+           %{ai: %{state: ai_state}} when ai_state in [:idle, :patrol, :wandering] <-
+             Creatures.get(state.zone_creatures, victim, now()) do
+        %{state | zone_creatures: Creatures.enter_combat(state.zone_creatures, victim, attacker, now())}
+      else
+        _ -> state
+      end
+
+    fire_unit_procs(state, victim, :avoided, attacker)
+  end
 
   # A player started a cast: stealth breaks unless the spell keeps it
   # (Spell4.spellCastStealthChange 2; designed reading: 0 and 1 break it).

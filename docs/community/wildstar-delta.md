@@ -29,10 +29,10 @@ Data records: **reference 808, derived 10875, guess 7735** (19418 records).
 | Housing | 0 | 440 | 0 | 3 / 37 |
 | Crafting | 0 | 0 | 0 | 12 / 70 |
 | Economy and items | 229 | 2 | 657 | 19 / 166 |
-| Combat and classes | 0 | 0 | 0 | 19 / 125 |
+| Combat and classes | 0 | 0 | 0 | 19 / 126 |
 | Social | 0 | 0 | 0 | 12 / 93 |
 | Server and tooling | 0 | 1 | 0 | 291 / 559 |
-| **All** | 808 | 10875 | 7735 | 428 / 1479 |
+| **All** | 808 | 10875 | 7735 | 428 / 1480 |
 
 ## Instances and bosses
 
@@ -7583,7 +7583,7 @@ Guesses (654 of 883 records; reference 229, derived 0, guess 654):
 
 ### Chosen in code
 
-125 entries in the designed-values register: 19 guess or to tune, 82 designed with a stated basis, 14 deviations from NexusForever, 10 taken from the client.
+126 entries in the designed-values register: 19 guess or to tune, 83 designed with a stated basis, 14 deviations from NexusForever, 10 taken from the client.
 
 **Abilities: action sets, tiers, AMPs, stance**: 17 entries, 3 guess or to tune.
 
@@ -7596,7 +7596,7 @@ Guesses (654 of 883 records; reference 229, derived 0, guess 654):
 * Spell Power (designed, to tune)
 * Resource decay out of combat (designed, to tune)
 
-**Combat: creatures**: 27 entries, 5 guess or to tune.
+**Combat: creatures**: 28 entries, 5 guess or to tune.
 
 * Aggro range shrinks with the player's level advantage (designed, to tune)
 * Aggro range: 15 units (to tune)

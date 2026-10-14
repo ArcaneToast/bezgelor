@@ -391,6 +391,13 @@ Within each area the most gameplay-relevant entries come first.
 
 ## Combat: creatures
 
+- **A deflected attack starts the fight:** a creature that is idle,
+  patrolling or wandering and deflects a player's attack enters combat
+  with that player (threat 100, as a damaging opener). Before, only damage
+  engaged it, so a deflected opener left the player out of combat (its
+  builder resource decaying). Basis: retail creatures react to any hostile
+  action; the tables say nothing. Where: `zone/instance.ex`
+  `aura_action/3` (`:avoided`). Status: designed.
 - **Creature max health = BaseHealth' + 14 x Stamina'** (#229). `X'` is the
   creature's Creature2OverrideProperties value when it has one (replacing the
   default as it stands, no multipliers), else CreatureLevel[level] x
