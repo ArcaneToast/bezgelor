@@ -201,8 +201,9 @@ defmodule BezgelorWorld.Scripts.InitializationCoreY83 do
       Logger.info("[Raid] the Prime Evolutionary Operants are defeated after #{div(elapsed, 1000)} s (#{s.deaths} deaths); challenges held: #{inspect(won)}", zone_id: @world)
       Bezgelor.Events.emit(:encounter_mechanic, %{character_id: nil, name: "Initialization Core Y-83", mechanic: "boss_down", outcome: @encounter})
 
-      {[{:public_event, :advance, @event, o.kill, 1}] ++
-         Enum.map(won, &{:public_event, :advance, @event, &1, 1}) ++
+      # (the challenges first: the kill can end the event, and a finished event takes no more progress)
+      {Enum.map(won, &{:public_event, :advance, @event, &1, 1}) ++
+         [{:public_event, :advance, @event, o.kill, 1}] ++
          [
            {:public_event, :complete, @event, :success},
            {:spawn, @exit_portal, @exit_end_at, %{entity_type: @instance_portal, tag: :exit_end}},

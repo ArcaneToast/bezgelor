@@ -590,6 +590,8 @@ defmodule BezgelorWorld.Script.InitializationCoreY83Test do
 
       assert eventually(fn -> map_state(zone).complete end, 5_000), "the third death ends it"
       assert eventually(fn -> public_events(zone)[595].status == :success end, 5_000), "the event completes"
+      assert eventually(fn -> status_of(zone, 2683) == :succeeded end, 3_000), "the Operants' objective"
+      assert eventually(fn -> status_of(zone, 2684) == :succeeded end, 3_000), "Immortal: the Operants"
       assert eventually(fn -> creatures_of(zone, 70_392, {1268.0, -800.5, 940.0}, 5.0) != [] end, 3_000), "the exit in the boss room"
       assert_receive {:event, :instance_completed, %{world_id: @world, outcome: "success"}}, 5_000
       drain_packets()

@@ -262,9 +262,14 @@ defmodule BezgelorWorld.E2E.InitializationCoreY83SessionTest do
     until(fn -> state_of(zone, controller, Controller).fight.maze != nil end, "Transmission 1")
     assert state_of(zone, north, Operants).maze != nil
 
+    # the raid was pulled in (2.5 m from the Operant); the clients run out of the maze (here at once: the simulator's bots run for it)
+    {nx, ny, nz} = state_of(zone, controller, Controller).fight.maze.centre
+    walk.({nx + 46.0, ny, nz})
+
     # the maze runs its twelve seconds live; the raid is pulled in, Expulsion, the compromise moves on
-    until(fn -> state_of(zone, controller, Controller).fight.maze == nil end, "the maze to end", 250)
+    until(fn -> (f = state_of(zone, controller, Controller).fight) == nil or f.maze == nil end, "the maze to end", 250)
     f = state_of(zone, controller, Controller).fight
+    assert f != nil, "the fight was reset"
     assert f.transmissions == 1 and f.compromised != north
 
     # -- the kill: objective 2683, Immortal (nobody died) and the lockout
