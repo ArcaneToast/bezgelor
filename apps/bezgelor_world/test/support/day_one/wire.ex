@@ -29,6 +29,10 @@ defmodule BezgelorWorld.DayOne.Wire do
   @doc "ClientEnteredWorld: the client finished loading (u16, the zone it thinks it's in)."
   def entered_world(zone_id), do: <<zone_id::little-16>>
 
+  @doc "ClientVendorPurchase: VendorIndex u32, VendorItemQty u32."
+  def vendor_purchase(index, quantity),
+    do: PacketWriter.new() |> PacketWriter.write_uint32(index) |> PacketWriter.write_uint32(quantity) |> PacketWriter.to_binary()
+
   @doc "ClientEntityInteract: UnitId u32, InteractionType 7 bits (TalkTo 0x25, Vendor 0x31)."
   def interact(unit, type \\ 0x25),
     do: PacketWriter.new() |> PacketWriter.write_uint32(unit) |> PacketWriter.write_bits(type, 7) |> PacketWriter.to_binary()

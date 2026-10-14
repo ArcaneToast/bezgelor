@@ -457,6 +457,13 @@ defmodule BezgelorWorld.Zone.Instance do
   def items_changed({zone_id, instance_id}, guid, item_ids),
     do: GenServer.cast(via_tuple(zone_id, instance_id), {:quest_event, guid, {:items_changed, item_ids}})
 
+  @doc """
+  The player bought Item2 `item_id` from the vendor unit `unit_id` (ClientVendorPurchase): the
+  VirtualCollect objectives that ask for it from that vendor.
+  """
+  def vendor_purchase({zone_id, instance_id}, guid, unit_id, item_id),
+    do: GenServer.cast(via_tuple(zone_id, instance_id), {:quest_event, guid, {:vendor_purchase, unit_id, item_id}})
+
   @doc "ClientEntityInteract: quest objectives for interacting with unit `unit_id`."
   def entity_interact({zone_id, instance_id}, guid, unit_id),
     do: GenServer.cast(via_tuple(zone_id, instance_id), {:entity_interact, guid, unit_id})
@@ -2118,7 +2125,7 @@ defmodule BezgelorWorld.Zone.Instance do
   defp state_action?({:damage, _, _}), do: true
   defp state_action?({:apply_aura, _, _}), do: true
   defp state_action?({:spell_success, _, _}), do: true
-  defp state_action?({:quest_advance, _, _, _}), do: true
+  defp state_action?({:quest_advance_step, _, _, _, _}), do: true
   defp state_action?({:summon_mount, _, _}), do: true
   defp state_action?({:unlock_mount, _, _}), do: true
   defp state_action?({:give_schematic, _, _}), do: true
@@ -2150,8 +2157,8 @@ defmodule BezgelorWorld.Zone.Instance do
     |> ActivityHooks.cast(guid, spell4_id, &script_effect/2)
   end
 
-  defp apply_state_action(state, _guid, {:quest_advance, target, objective_id, amount}),
-    do: update_quests(state, target, &PlayerQuests.objective_advanced(&1, objective_id, amount))
+  defp apply_state_action(state, _guid, {:quest_advance_step, target, quest_id, index, amount}),
+    do: update_quests(state, target, &PlayerQuests.objective_advanced(&1, quest_id, index, amount))
 
   defp apply_state_action(state, _guid, {:summon_mount, target, effect}),
     do: summon_mount(state, target, effect)
@@ -3484,6 +3491,16 @@ defmodule BezgelorWorld.Zone.Instance do
 
   defp quest_event(state, guid, {:items_changed, item_ids}),
     do: update_quests(state, guid, &PlayerQuests.items_changed(&1, item_ids))
+
+  # The player bought `item_id` from the vendor unit it has open (VirtualCollect "Buy a bottle of ...").
+  defp quest_event(state, guid, {:vendor_purchase, unit_id, item_id}) do
+    with %Entity{} = entity <- state.entities[guid],
+         creature_id when is_integer(creature_id) <- visible_creature_id(state, entity, unit_id) do
+      update_quests(state, guid, fn info, _entity -> PlayerQuests.purchased(info, creature_id, item_id) end)
+    else
+      _ -> state
+    end
+  end
 
   # Visibility range for quest givers/receivers and interactions (CreatureView).
   @quest_view_range 200.0

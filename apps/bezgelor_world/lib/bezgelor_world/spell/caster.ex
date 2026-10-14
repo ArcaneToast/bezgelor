@@ -24,8 +24,9 @@ defmodule BezgelorWorld.Spell.Caster do
       multiphase phase) and was not interrupted; `target_guids` are the units that last
       execution hit. Sent after the `:spell_success` of that execution, only for
       creature casters (encounter scripts: `on_cast_completed`)
-    * `{:quest_advance, target_guid, objective_id, amount}` - a QuestAdvanceObjective
-      effect (0x2A) hit a unit: that player's QuestObjective advances
+    * `{:quest_advance_step, target_guid, quest_id, objective_index, amount}` - a
+      QuestAdvanceObjective effect (0x2A) hit a unit: that player's quest objective at
+      that index of the quest advances
     * `{:summon_mount, player_guid, effect}` - a SummonMount effect: the zone
       summons the player's mount (`BezgelorWorld.Zone.Mounts`), after ServerSpellGo
     * `{:give_schematic, player_guid, schematic_id}` - a GiveSchematic effect:
@@ -233,7 +234,7 @@ defmodule BezgelorWorld.Spell.Caster do
           | {:schedule_threshold, non_neg_integer(), non_neg_integer()}
           | {:spell_success, non_neg_integer(), [non_neg_integer()]}
           | {:spell_completed, non_neg_integer(), [non_neg_integer()]}
-          | {:quest_advance, non_neg_integer(), non_neg_integer(), pos_integer()}
+          | {:quest_advance_step, non_neg_integer(), non_neg_integer(), non_neg_integer(), pos_integer()}
           | {:title_grant, non_neg_integer(), non_neg_integer()}
           | {:appearance_effect, non_neg_integer(), atom(), non_neg_integer()}
           | {:schedule_recharge, non_neg_integer(), non_neg_integer()}
@@ -1344,16 +1345,18 @@ defmodule BezgelorWorld.Spell.Caster do
               else: acc
           end)
 
-        # QuestAdvanceObjective (NexusForever has no handler): dataBits00 the
-        # QuestObjective, dataBits02 the amount, for each player it hits.
+        # QuestAdvanceObjective (NexusForever has no handler): dataBits00 the Quest2 id,
+        # dataBits01 the 0-based index of the objective in the quest, dataBits02 the amount, for
+        # each player it hits (PlayerQuests.objective_advanced/4 has the evidence).
         type == @effect_quest_advance_objective and
             Prerequisite.met?(Map.get(effect, :prerequisiteIdCasterApply, 0), caster_unit) ->
-          objective = Map.get(effect, :dataBits00, 0)
+          quest_id = Map.get(effect, :dataBits00, 0)
+          index = Map.get(effect, :dataBits01, 0)
           amount = max(Map.get(effect, :dataBits02, 1), 1)
 
           advances =
-            for t <- targets, Bitwise.band(t.flags, flags) != 0 and objective != 0,
-                do: {:quest_advance, t.unit.guid, objective, amount}
+            for t <- targets, Bitwise.band(t.flags, flags) != 0 and quest_id != 0,
+                do: {:quest_advance_step, t.unit.guid, quest_id, index, amount}
 
           {targets, actions ++ advances, proxies}
 

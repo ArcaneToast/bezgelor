@@ -372,14 +372,39 @@
   },
   "questDirectionId": {
    "name": "questDirectionId",
-   "meaning": "Unknown: a QuestDirection row (navigation hint?).",
-   "status": "unknown",
-   "hypotheses": [],
-   "evidence": [],
-   "consumers": [],
-   "tests": [],
+   "meaning": "The client's direction arrow for the objective: a QuestDirection of up to 16 QuestDirectionEntry rows, each a WorldLocation2 in a WorldZone (zone 0 = anywhere else). Read as: while the player is in the entry's zone, the arrow points at its location, so each entry is the next stop from its zone; the entry of the objective's own zone is the destination, the others lead there.",
+   "status": "probable",
+   "hypotheses": [
+    {
+     "statement": "The first entry (the innermost zone) is the destination, and the zone-0 entry is the approach from anywhere (designed stand-in for an EnterArea objective with no marker)",
+     "confidence": "low",
+     "evidence": [
+      "5693 \"Look for Researcher Martinus\": entries 93 (zone 1294 inside the lab, flag 1), 87, 85 (1293), 84 (4322, the hillside door, flag 1), 3341 (zone 0); y falls from -965 on the surface to -1208 in the lab, and the first is where Martinus is",
+      "5758 8609 \"Enter Exo-Lab 78 using the Eldan Teleporter\": 1056 (zone 4323, the teleporter, flag 1) then 3350 (zone 0) = 18772, the marker of the step before it (8610, \"Go to the Terminite Mound\")"
+     ],
+     "counter_evidence": [
+      "for objectives with a marker the destination is the last entry as often as the first (first 242 of 511 within 50 units of the marker, last 245 of 489): the order is not a rule",
+      "consecutive zones are ancestors of each other in only 177 of 2027 pairs: most directions are routes across zones"
+     ]
+    }
+   ],
+   "evidence": [
+    {
+     "kind": "data-correlation",
+     "source": "QuestObjective.tbl, QuestDirection.tbl (1255 rows), QuestDirectionEntry.tbl (2520 rows)",
+     "note": "867 objectives name a QuestDirection; 332 of them have no map marker of their own; 730 of the 1252 directions end in a zone-0 entry"
+    }
+   ],
+   "consumers": [
+    "BezgelorWorld.Quest.Info.put_direction/2",
+    "BezgelorData.Store.quest_direction_locations/1",
+    "BezgelorWorld.DayOne.Knowledge.place_in_zone/3"
+   ],
+   "tests": [
+    "apps/bezgelor_world/test/quest/levelling_blockers_test.exs"
+   ],
    "special_cases": [],
-   "next_experiment": ""
+   "next_experiment": "Decompile the quest tracker's arrow (QuestDirection users in the client) and read which entry it picks for a player in a given zone."
   }
  },
  "values_field": "type",
@@ -544,6 +569,26 @@
      "counter_evidence": [
       "0x400 is also set on every ObtainSchematic row, so it is not a reputation flag"
      ]
+    },
+    {
+     "statement": "data a TargetGroup (about 30 rows, 8565 \"Into the Wild\"): the group's units count like targetGroupIdRewardPane",
+     "confidence": "medium",
+     "evidence": [
+      "the data names a TargetGroup and no Creature2; the group holds the units the quest is about"
+     ],
+     "counter_evidence": [
+      "the client matcher does not read data for this type"
+     ]
+    },
+    {
+     "statement": "Sequential steps at one marker are credited together when the player stands in it (designed)",
+     "confidence": "low",
+     "evidence": [
+      "6779 \"No Refunds\": four ActivateEntity steps \"Use Prototype Veggie Cannon 2.0 ... 5.0\", one marker; the retail steps were quest-ability casts (Spell4 34887, 35581, 35582, 35627) that send a RavelSignal"
+     ],
+     "counter_evidence": [
+      "standing in the marker is not casting the abilities"
+     ]
     }
    ],
    "evidence": [
@@ -579,7 +624,8 @@
     "apps/bezgelor_world/test/quest/objective_types_test.exs",
     "apps/bezgelor_world/test/quest/event_and_reputation_test.exs",
     "apps/bezgelor_world/test/quest/audit_fixes_test.exs",
-    "apps/bezgelor_world/test/semantics/generalisation_test.exs"
+    "apps/bezgelor_world/test/semantics/generalisation_test.exs",
+    "apps/bezgelor_world/test/quest/levelling_blockers_test.exs"
    ],
    "special_cases": [
     {
@@ -749,7 +795,18 @@
    "name": "SucceedCSI",
    "meaning": "Activate the creature `data` (the client runs a ClientSideInteraction first).",
    "status": "established",
-   "hypotheses": [],
+   "hypotheses": [
+    {
+     "statement": "A unit nothing can use (no activate spell, no prompt, Faction2 219) named by a SucceedCSI objective with target markers is reached, not activated (a trail; designed)",
+     "confidence": "low",
+     "evidence": [
+      "\"Follow the mist trail\" (14166, Mistclaw's Trail 32369, Creature2ActionSet \"Q6584 Mistpaw's Ghosty Trail\" = a looping particle effect), \"Follow the voice of the Wise One\" (7372 to 7374), \"Use the Sensor Array to locate ...\" (7913)"
+     ],
+     "counter_evidence": [
+      "the retail credit was probably a quest script; \"Lure the Dazed Mutation\" (15812) has the same flags and is an escort"
+     ]
+    }
+   ],
    "evidence": [
     {
      "kind": "client-decompile",
@@ -769,16 +826,18 @@
    ],
    "consumers": [
     "BezgelorWorld.Quest.ObjectiveRules.matches?/3",
-    "BezgelorWorld.Tutorial"
+    "BezgelorWorld.Tutorial",
+    "BezgelorWorld.Quest.ObjectiveRules.trail?/1"
    ],
    "tests": [
     "apps/bezgelor_world/test/quest/quest_log_test.exs",
     "apps/bezgelor_world/test/quest/zone_quest_test.exs",
     "apps/bezgelor_world/test/bezgelor_world/tutorial/tutorial_test.exs",
-    "apps/bezgelor_world/test/semantics/generalisation_test.exs"
+    "apps/bezgelor_world/test/semantics/generalisation_test.exs",
+    "apps/bezgelor_world/test/quest/levelling_blockers_test.exs"
    ],
    "special_cases": [],
-   "next_experiment": "",
+   "next_experiment": "Client test: follow the mist trail of \"Tracking Mistclaw\" (6584) in Ellevar; does the objective complete at the end of the trail?",
    "coverage": "an :activate of creature `data` matches"
   },
   "13": {
@@ -953,6 +1012,15 @@
       "docs/research/2026-10-10-quest-objectives.md"
      ],
      "counter_evidence": []
+    },
+    {
+     "statement": "The client reports the innermost zone it is in (a leaf), and a parent counts",
+     "confidence": "high",
+     "evidence": [
+      "5714 \"Enter Exo-Lab 79\" (WorldZone 1263) has no marker of its own and 41 in the zones inside it (1293, 1294, 1295); the other EnterZone rows with a marker agree",
+      "NexusForever Player.OnZoneUpdate sends the map grid's zone only"
+     ],
+     "counter_evidence": []
     }
    ],
    "evidence": [
@@ -974,7 +1042,8 @@
    "tests": [
     "apps/bezgelor_world/test/quest/objective_types_test.exs",
     "apps/bezgelor_world/test/bezgelor_world/tutorial/tutorial_test.exs",
-    "apps/bezgelor_world/test/semantics/generalisation_test.exs"
+    "apps/bezgelor_world/test/semantics/generalisation_test.exs",
+    "apps/bezgelor_world/test/quest/levelling_blockers_test.exs"
    ],
    "special_cases": [],
    "next_experiment": "",
@@ -1092,7 +1161,7 @@
   },
   "22": {
    "name": "EnterArea",
-   "meaning": "Enter a trigger volume (`data`), which lives in the map files.",
+   "meaning": "Enter a trigger volume (`data`), which lives in the map files. Placed by the objective's marker (worldLocationsIdIndicator) or, when it has none, by the first entry of its QuestDirection.",
    "status": "probable",
    "hypotheses": [
     {
@@ -1103,6 +1172,16 @@
      ],
      "counter_evidence": [
       "Marker radii are mostly 1: points, not areas"
+     ]
+    },
+    {
+     "statement": "With no marker, the first QuestDirectionEntry of the objective's questDirectionId is where the volume is (designed)",
+     "confidence": "medium",
+     "evidence": [
+      "the entries run from the innermost WorldZone out to the world (the last has zone 0); 5693 \"Look for Researcher Martinus\" ends in the lab's depths (zone 1294), 5758 \"Enter Exo-Lab 78\" at the Eldan Teleporter on the hillside (4323)"
+     ],
+     "counter_evidence": [
+      "the entries could be the legs of a route the arrow draws; the first one is the destination in every direction we looked at"
      ]
     }
    ],
@@ -1121,18 +1200,25 @@
      "kind": "data-correlation",
      "source": "QuestObjective.tbl (quest_objectives.json), 511 rows of this type",
      "note": "468 of 511 rows have a WorldLocation2 marker"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "QuestObjective.tbl, QuestDirection.tbl, QuestDirectionEntry.tbl",
+     "note": "43 of 511 EnterArea rows had no marker; 35 of them have a questDirectionId (BezgelorWorld.Quest.Info put_direction/2)"
     }
    ],
    "consumers": [
     "BezgelorWorld.Quest.ObjectiveRules.location_objective?/1",
-    "BezgelorWorld.Zone.PlayerQuests.moved/3"
+    "BezgelorWorld.Zone.PlayerQuests.moved/3",
+    "BezgelorWorld.Quest.Info.put_direction/2"
    ],
    "tests": [
-    "apps/bezgelor_world/test/semantics/generalisation_test.exs"
+    "apps/bezgelor_world/test/semantics/generalisation_test.exs",
+    "apps/bezgelor_world/test/quest/levelling_blockers_test.exs"
    ],
    "special_cases": [],
    "next_experiment": "Client test Q1 in the quest audit; read trigger volumes from the map files if they become available.",
-   "coverage": "the objective has a map marker that exists (the designed stand-in)"
+   "coverage": "the objective has a map marker that exists, or a questDirectionId whose first entry exists (the designed stand-in)"
   },
   "23": {
    "name": "ActivateTargetGroup",
@@ -1373,6 +1459,16 @@
      "counter_evidence": [
       "How the retail server credited it is not in the client"
      ]
+    },
+    {
+     "statement": "With a vendor in the TargetGroup, buying the item that is the virtual item's twin (same Item2Type and name) gives one (designed)",
+     "confidence": "medium",
+     "evidence": [
+      "Oxian Oil: Jabbithole's page of Vern Virius sells \"Oxian Oil (Quest Item, 1c)\" and lists \"Sobering Up\" as his objective of quests; 2 rows are like this (10245, 8319)"
+     ],
+     "counter_evidence": [
+      "no table links a VirtualItem to an Item2"
+     ]
     }
    ],
    "evidence": [
@@ -1388,17 +1484,19 @@
     }
    ],
    "consumers": [
-    "BezgelorWorld.Quest.ObjectiveRules.matches?/3"
+    "BezgelorWorld.Quest.ObjectiveRules.matches?/3",
+    "BezgelorWorld.Quest.ObjectiveRules.purchase_matches?/3"
    ],
    "tests": [
     "apps/bezgelor_world/test/quest/objective_types_test.exs",
     "apps/bezgelor_world/test/quest/audit_fixes_test.exs",
     "apps/bezgelor_world/test/e2e/client_session_test.exs",
-    "apps/bezgelor_world/test/semantics/generalisation_test.exs"
+    "apps/bezgelor_world/test/semantics/generalisation_test.exs",
+    "apps/bezgelor_world/test/quest/levelling_blockers_test.exs"
    ],
    "special_cases": [],
    "next_experiment": "",
-   "coverage": "a :kill or :activate of a member of the objective's TargetGroup matches"
+   "coverage": "a :kill or :activate of a member of the objective's TargetGroup matches, or a vendor of the group sells the virtual item's twin"
   },
   "33": {
    "name": "CraftSchematic",

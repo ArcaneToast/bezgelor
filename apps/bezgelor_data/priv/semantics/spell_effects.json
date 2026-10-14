@@ -7776,9 +7776,22 @@
     },
     "42": {
       "name": "QuestAdvanceObjective",
-      "meaning": "Advances QuestObjective dataBits00 by dataBits02 for each player hit (see the quest objective registry).",
+      "meaning": "Advances an objective of a quest for each player hit: dataBits00 is the Quest2 id, dataBits01 the 0-based index of the objective in the quest's list, dataBits02 the amount (1 in 248 of 251 rows).",
       "status": "probable",
-      "hypotheses": [],
+      "hypotheses": [
+        {
+          "statement": "dataBits00 is a QuestObjective id (the first reading; our caster used it until the Dominion day-one runs)",
+          "confidence": "low",
+          "evidence": [
+            "NexusForever has no handler; the name suggests it"
+          ],
+          "counter_evidence": [
+            "250 of 250 values of 100 or more name a Quest2 row, and only 116 of 251 name a QuestObjective row (by id collision)",
+            "dataBits01 takes the values 0 to 5 and the quests have at most six objectives",
+            "the spells are named for the quest and the step: \"Q5920 obj 1\" has dataBits01 = 1, \"Q6275 Plant Explosives\" runs four times with 0, 1, 2 and 3"
+          ]
+        }
+      ],
       "evidence": [
         {
           "kind": "client-decompile",
@@ -7795,28 +7808,39 @@
           "kind": "data-correlation",
           "source": "Spell4Effects.tbl (Spell4Effects.json)",
           "note": "251 rows in 184 spells; 0 with a duration, 0 with a tickTime, 0 with parameters"
+        },
+        {
+          "kind": "data-correlation",
+          "source": "Spell4Effects.tbl, Spell4 descriptions, Quest2 and QuestObjective",
+          "note": "read as (quest, index) 242 of the 251 rows name an existing objective (the index is within the quest list), in 184 spells whose descriptions agree with the objective text: \"Q3769 - Experimental Loftite Railgun\" -> objective 4849 \"Use the railgun on Dominion Analysts\"; \"Q5920 obj 2\" index 2 -> 8990 \"Scan for the third exo-lab access key\"; \"Q6275 Plant Explosives\" indices 0 to 3 -> the four \"Plant explosives at the ...\" objectives; spell 76789 \"Q6612 - Knockback + Advance\" indices 3 and 4 with Prerequisite 10759 / 10760 (QuestState on 6612, value 3 / 4) -> the Mix-O-Matic and Boil-O-Matic steps"
         }
       ],
       "consumers": [
         "BezgelorWorld.Spell.Caster.run_effect/6",
-        "BezgelorWorld.Zone.PlayerQuests"
+        "BezgelorWorld.Zone.PlayerQuests.objective_advanced/4"
       ],
       "tests": [
+        "apps/bezgelor_world/test/quest/levelling_blockers_test.exs",
         "apps/bezgelor_world/test/semantics/generalisation_test.exs"
       ],
       "special_cases": [],
-      "next_experiment": "No tooltip names its columns: find the client code that reads the type, or a retail capture of one of its 184 spells.",
+      "next_experiment": "A retail capture of one of the 184 spells; a client test of \"Sobering Up\" (the Mix-O-Matic step).",
       "columns": {
         "dataBits00": {
           "name": "dataBits00",
-          "meaning": "Not established.",
-          "status": "unknown",
+          "meaning": "The Quest2 id.",
+          "status": "probable",
           "hypotheses": [],
           "evidence": [
             {
               "kind": "data-correlation",
               "source": "Spell4Effects.tbl (Spell4Effects.json), effect type 42",
               "note": "251 of 251 rows non-zero, 160 distinct values, 0 look like floats; top values: 6251 x6, 6535 x6, 8262 x6, 9682 x6, 6275 x4; 250 of the 250 values >= 100 name a Quest2 row (ids collide across tables: weak alone)"
+            },
+            {
+              "kind": "data-correlation",
+              "source": "Spell4Effects.tbl, Quest2",
+              "note": "every value of 100 or more names a Quest2 row; see the type's evidence"
             }
           ],
           "consumers": [],
@@ -7826,14 +7850,19 @@
         },
         "dataBits01": {
           "name": "dataBits01",
-          "meaning": "Not established.",
-          "status": "unknown",
+          "meaning": "The 0-based index of the objective in the quest's objective list (objective0 to objective05 of Quest2).",
+          "status": "probable",
           "hypotheses": [],
           "evidence": [
             {
               "kind": "data-correlation",
               "source": "Spell4Effects.tbl (Spell4Effects.json), effect type 42",
               "note": "151 of 251 rows non-zero, 5 distinct values, 0 look like floats; top values: 1 x58, 2 x43, 3 x27, 4 x17, 5 x6"
+            },
+            {
+              "kind": "data-correlation",
+              "source": "Spell4Effects.tbl, Quest2",
+              "note": "values 0 to 5; the spell names agree"
             }
           ],
           "consumers": [],
@@ -7843,14 +7872,19 @@
         },
         "dataBits02": {
           "name": "dataBits02",
-          "meaning": "Not established.",
-          "status": "unknown",
+          "meaning": "The amount the objective advances (1 in 248 rows, 2 in 3).",
+          "status": "probable",
           "hypotheses": [],
           "evidence": [
             {
               "kind": "data-correlation",
               "source": "Spell4Effects.tbl (Spell4Effects.json), effect type 42",
               "note": "251 of 251 rows non-zero, 2 distinct values, 0 look like floats; top values: 1 x248, 2 x3"
+            },
+            {
+              "kind": "data-correlation",
+              "source": "Spell4Effects.tbl, Quest2",
+              "note": "the amount of the \"Q... obj N\" spells"
             }
           ],
           "consumers": [],

@@ -1029,7 +1029,7 @@ defmodule BezgelorWorld.DayOne.Bot do
     s = %{s | report: Report.quest(s.report, quest_id, :offered, %{title: title, level: level})}
     s = travel(s, s.world, near(giver_pos, s.position, 3.0))
 
-    case find_unit(s, giver_cid, giver_pos, 40.0) do
+    case find_unit(s, giver_cid, giver_pos, search_range(s, giver_cid, giver_pos)) do
       nil ->
         s
         |> blocker(:no_spawn, quest: quest_id, quest_title: title, detail: "quest giver #{giver_cid} (#{Knowledge.creature_name(giver_cid)}) not found live near #{inspect(round_pos(giver_pos))}")
@@ -1085,7 +1085,7 @@ defmodule BezgelorWorld.DayOne.Bot do
       {:here, cid, pos} ->
         s = travel(s, s.world, near(pos, s.position, 3.0))
 
-        case find_unit(s, cid, pos, 40.0) do
+        case find_unit(s, cid, pos, search_range(s, cid, pos)) do
           nil ->
             blocker(s, :no_spawn, quest: quest_id, quest_title: title, detail: "receiver #{cid} (#{Knowledge.creature_name(cid)}) not found live near #{inspect(round_pos(pos))}")
             |> give_up({:turn_in, quest_id})
@@ -1257,20 +1257,47 @@ defmodule BezgelorWorld.DayOne.Bot do
     end)
   end
 
+  # VirtualCollect from a vendor: open the shop (ClientEntityInteract, Vendor 0x31) and buy one.
+  defp do_objective(s, quest, _objective, _index, {:buy, buys}) do
+    Enum.find_value(buys, s, fn {cid, vendor_index, item_id} ->
+      case Knowledge.spawns_of(s.world, [cid]) do
+        [{_, spawn} | _] ->
+          s = travel(s, s.world, near(spawn.position, s.position, 3.0))
+
+          case find_unit(s, cid, spawn.position, search_range(s, cid, spawn.position)) do
+            nil ->
+              nil
+
+            unit ->
+              s = send_msg(s, :client_entity_interact, Wire.interact(unit.entity.guid, 0x31))
+              {s, _} = await(s, &match?({:server_vendor_items_updated, _}, &1), 3_000)
+              s = send_msg(s, :client_vendor_purchase, Wire.vendor_purchase(vendor_index, 1))
+              {s, _} = pump(s, 1_200)
+              s = note(s, "bought item #{item_id} from #{inspect(Knowledge.creature_name(cid))} for quest #{quest.id}")
+              %{s | report: Report.count(s.report, :purchases)}
+          end
+
+        [] ->
+          nil
+      end
+    end)
+  end
+
   # Support Training: the Combat Training Room's teleporter (an InstancePortal object).
   defp do_objective(s, quest, _objective, _index, {:training_room, zone_id}),
     do: enter_training_room(s, quest, zone_id)
 
-  defp do_objective(s, quest, _objective, _index, {:zone, zone_id}) do
-    case Knowledge.place_in_zone(s.world, zone_id) do
+  # EnterZone: walk to a place inside the zone and report the zone the client would, the innermost one there.
+  defp do_objective(s, quest, objective, _index, {:zone, zone_id}) do
+    case Knowledge.place_in_zone(s.world, zone_id, objective) do
       nil ->
-        blocker(s, :no_place, quest: quest.id, detail: "no marker or spawn in WorldZone #{zone_id} of world #{s.world}")
+        blocker(s, :no_place, quest: quest.id, detail: "no marker, exit or spawn in WorldZone #{zone_id} of world #{s.world}")
 
-      pos ->
+      {pos, reported} ->
         s = travel(s, s.world, pos)
-        s = send_msg(s, :client_zone_change, Wire.zone_change(s.world_zone, zone_id))
+        s = send_msg(s, :client_zone_change, Wire.zone_change(s.world_zone || 0, reported))
         {s, _} = pump(s, 800)
-        %{s | world_zone: zone_id}
+        %{s | world_zone: reported}
     end
   end
 
@@ -1433,6 +1460,11 @@ defmodule BezgelorWorld.DayOne.Bot do
       do: s |> pull_order(all, live) |> List.first(),
       else: Enum.min_by(live, &Knowledge.distance(&1.entity.position, s.position), fn -> nil end)
   end
+
+  # Where to look for a quest giver or receiver: 40 units around its spawn, and the length of its patrol
+  # when it walks one (Farmer Horato, "Baiting the Giant").
+  defp search_range(s, creature_id, position),
+    do: max(40.0, Knowledge.patrol_radius(s.world, creature_id, position) + 20.0)
 
   defp find_unit(s, creature_id, position, range) do
     s

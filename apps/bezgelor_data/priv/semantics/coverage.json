@@ -5975,15 +5975,14 @@
     },
     "11": {
       "errors": [],
-      "handled": 122,
+      "handled": 124,
       "routes": {
-        "spell": 122
+        "spell": 120,
+        "spell_effect": 4
       },
       "rows": 128,
-      "unhandled_count": 6,
+      "unhandled_count": 4,
       "unhandled_sample": [
-        7378,
-        8042,
         9882,
         15816,
         16525,
@@ -5992,13 +5991,14 @@
     },
     "12": {
       "errors": [],
-      "handled": 1157,
+      "handled": 1154,
       "routes": {
-        "event": 1143,
-        "spell_effect": 14
+        "event": 1093,
+        "location": 5,
+        "spell_effect": 56
       },
       "rows": 1187,
-      "unhandled_count": 30,
+      "unhandled_count": 33,
       "unhandled_sample": [
         2880,
         3460,
@@ -6009,12 +6009,14 @@
         3970,
         5808,
         6094,
+        6251,
         6252,
         6253,
         6254,
         6255,
         6270,
         6271,
+        6272,
         6273,
         6274,
         6831,
@@ -6022,9 +6024,7 @@
         7345,
         7346,
         7347,
-        8557,
-        12560,
-        12583
+        7348
       ]
     },
     "13": {
@@ -6041,8 +6041,8 @@
       "errors": [],
       "handled": 414,
       "routes": {
-        "event": 406,
-        "spell_effect": 4,
+        "event": 409,
+        "spell_effect": 1,
         "undriven": 4
       },
       "rows": 426,
@@ -6097,8 +6097,7 @@
       "errors": [],
       "handled": 197,
       "routes": {
-        "spell_effect": 3,
-        "zone": 194
+        "zone": 197
       },
       "rows": 199,
       "unhandled_count": 2,
@@ -6136,8 +6135,8 @@
       "errors": [],
       "handled": 572,
       "routes": {
-        "event": 564,
-        "spell_effect": 8
+        "event": 570,
+        "spell_effect": 2
       },
       "rows": 598,
       "unhandled_count": 26,
@@ -6203,47 +6202,31 @@
     },
     "22": {
       "errors": [],
-      "handled": 468,
+      "handled": 502,
       "routes": {
-        "location": 466,
+        "location": 500,
         "spell_effect": 2
       },
       "rows": 511,
-      "unhandled_count": 43,
+      "unhandled_count": 9,
       "unhandled_sample": [
-        4829,
         6652,
         6656,
-        7945,
-        8489,
-        8609,
-        9088,
-        9092,
-        9093,
-        9097,
         10202,
-        10443,
-        12615,
-        12734,
-        13037,
-        13038,
-        13040,
-        13046,
-        13669,
         13714,
-        13876,
-        13896,
         13975,
-        14634,
-        14708
+        14979,
+        15016,
+        15096,
+        18773
       ]
     },
     "23": {
       "errors": [],
       "handled": 92,
       "routes": {
-        "event": 91,
-        "spell_effect": 1
+        "event": 84,
+        "spell_effect": 8
       },
       "rows": 96,
       "unhandled_count": 4,
@@ -6268,7 +6251,8 @@
       "errors": [],
       "handled": 152,
       "routes": {
-        "public_event": 151,
+        "public_event": 150,
+        "spell_effect": 1,
         "undriven": 1
       },
       "rows": 152,
@@ -6313,8 +6297,8 @@
       "errors": [],
       "handled": 341,
       "routes": {
-        "event": 338,
-        "spell_effect": 2,
+        "event": 339,
+        "spell_effect": 1,
         "undriven": 1
       },
       "rows": 350,
@@ -6333,14 +6317,13 @@
     },
     "31": {
       "errors": [],
-      "handled": 1,
-      "routes": {
-        "spell_effect": 1
-      },
+      "handled": 0,
+      "routes": {},
       "rows": 260,
-      "unhandled_count": 259,
+      "unhandled_count": 260,
       "unhandled_sample": [
         9461,
+        9462,
         9463,
         9543,
         9608,
@@ -6363,19 +6346,19 @@
         19417,
         19418,
         19419,
-        19420,
-        19421
+        19420
       ]
     },
     "32": {
       "errors": [],
-      "handled": 591,
+      "handled": 593,
       "routes": {
-        "event": 584,
-        "spell_effect": 7
+        "event": 568,
+        "purchase": 1,
+        "spell_effect": 24
       },
       "rows": 709,
-      "unhandled_count": 118,
+      "unhandled_count": 116,
       "unhandled_sample": [
         6807,
         8037,
@@ -6406,18 +6389,19 @@
     },
     "33": {
       "errors": [],
-      "handled": 84,
+      "handled": 74,
       "routes": {
-        "craft": 74,
-        "spell_effect": 10
+        "craft": 74
       },
       "rows": 215,
-      "unhandled_count": 131,
+      "unhandled_count": 141,
       "unhandled_sample": [
         8054,
         8055,
         8056,
         8057,
+        8058,
+        8059,
         8062,
         8063,
         8064,
@@ -6436,9 +6420,7 @@
         8108,
         8109,
         8110,
-        8113,
-        8114,
-        8115
+        8113
       ]
     },
     "35": {
@@ -6520,13 +6502,12 @@
     },
     "4": {
       "errors": [],
-      "handled": 242,
+      "handled": 237,
       "routes": {
-        "item": 234,
-        "spell_effect": 8
+        "item": 237
       },
       "rows": 327,
-      "unhandled_count": 85,
+      "unhandled_count": 90,
       "unhandled_sample": [
         1277,
         1278,
@@ -6638,16 +6619,16 @@
     },
     "5": {
       "errors": [],
-      "handled": 1044,
+      "handled": 1065,
       "routes": {
-        "event": 653,
-        "location": 303,
+        "event": 566,
+        "location": 324,
         "reputation": 3,
-        "spell_effect": 13,
+        "spell_effect": 100,
         "undriven": 72
       },
       "rows": 1556,
-      "unhandled_count": 512,
+      "unhandled_count": 491,
       "unhandled_sample": [
         1962,
         1978,
@@ -6680,8 +6661,8 @@
       "errors": [],
       "handled": 471,
       "routes": {
-        "event": 470,
-        "spell_effect": 1
+        "event": 468,
+        "spell_effect": 3
       },
       "rows": 498,
       "unhandled_count": 27,
@@ -6717,7 +6698,8 @@
       "errors": [],
       "handled": 17,
       "routes": {
-        "event": 17
+        "event": 14,
+        "spell_effect": 3
       },
       "rows": 18,
       "unhandled_count": 1,

@@ -202,6 +202,18 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     {info, out ++ drops}
   end
 
+  @doc """
+  The player bought Item2 `item_id` from vendor creature `vendor_creature_id`: VirtualCollect
+  objectives whose TargetGroup holds the vendor and whose virtual item is the item's twin
+  (`BezgelorWorld.Quest.ObjectiveRules.purchase_matches?/3`).
+  """
+  @spec purchased(map(), non_neg_integer(), non_neg_integer()) :: {map(), outbound()}
+  def purchased(info, vendor_creature_id, item_id) do
+    groups = MapSet.new(Relations.target_groups(vendor_creature_id))
+    match? = fn _quest_id, o -> ObjectiveRules.purchase_matches?(o, item_id, groups) end
+    run(info, :purchase, vendor_creature_id, QuestLog.objective_update_matching(log(info), match?, 1))
+  end
+
   defp creature_event(info, {kind, creature_id} = event) do
     groups = MapSet.new(Relations.target_groups(creature_id))
     match? = fn _quest_id, o -> ObjectiveRules.matches?(o, event, groups) end
@@ -279,7 +291,16 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   is inside are done. Cheap when the player has none.
   """
   @spec moved(map(), non_neg_integer(), {number(), number(), number()}) :: {map(), outbound()}
-  def moved(info, world_id, position) do
+  def moved(info, world_id, position), do: moved(info, world_id, position, [], 8)
+
+  # A sequential objective waits for the one before it, and one action completes one step (the reverse
+  # order of QuestLog), so a marker shared by consecutive steps ("Use Prototype Veggie Cannon 2.0 ... 5.0
+  # on the Target", QuestObjective 10594 to 10597, one marker) would need the player to move again for
+  # each step. Standing in the marker is the whole stand-in, so the steps it unlocks are credited too, in
+  # order, until the log stops changing (at most `rounds` times).
+  defp moved(info, _world_id, _position, out, 0), do: {info, out}
+
+  defp moved(info, world_id, position, out, rounds) do
     {info, watch} = location_watch(info)
 
     reached =
@@ -289,10 +310,15 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
           do: {quest_id, o.id}
 
     if MapSet.size(reached) == 0 do
-      {info, []}
+      {info, out}
     else
+      before = log(info)
       match? = fn quest_id, o -> MapSet.member?(reached, {quest_id, o.id}) end
-      run(info, :location, world_id, QuestLog.objective_update_matching(log(info), match?, 1))
+      {info, more} = run(info, :location, world_id, QuestLog.objective_update_matching(before, match?, 1))
+
+      if log(info) == before,
+        do: {info, out ++ more},
+        else: moved(info, world_id, position, out ++ more, rounds - 1)
     end
   end
 
@@ -412,14 +438,38 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   end
 
   @doc """
-  A QuestAdvanceObjective spell effect (SpellEffectType 0x2A: dataBits00 the
-  QuestObjective id, dataBits02 the amount) hit the player (NexusForever
-  `QuestManager.ObjectiveUpdate(id, progress)`).
+  A script advances QuestObjective `objective_id` by `amount` (NexusForever
+  `QuestManager.ObjectiveUpdate(id, progress)`; the spell effect names a quest and an objective
+  index instead, see `objective_advanced/4`).
   """
   @spec objective_advanced(map(), non_neg_integer(), non_neg_integer()) :: {map(), outbound()}
   def objective_advanced(info, objective_id, amount) do
     match? = fn _q, o -> o.id == objective_id end
     run(info, :advance, objective_id, QuestLog.objective_update_matching(log(info), match?, max(amount, 1)))
+  end
+
+  @doc """
+  A QuestAdvanceObjective spell effect (SpellEffectType 0x2A) hit the player: `dataBits00` is the
+  Quest2 id, `dataBits01` the 0-based index of the objective in the quest's list, `dataBits02` the
+  amount. 248 of the 251 rows have an amount of 1; the quest column names a Quest2 row in every row
+  with a value of 100 or more, and the spells' own names say it ("Q5920 obj 1" has dataBits01 = 1,
+  "Q6275 Plant Explosives" runs once per objective with 0, 1, 2 and 3; spell 76789 "Q6612 - Knockback
+  + Advance" advances the Mix-O-Matic step (index 3) and the Boil-O-Matic step (4)). The spell's
+  Prerequisite on the target (`prerequisiteIdTargetApply`) picks the step the quest is at.
+  """
+  @spec objective_advanced(map(), non_neg_integer(), non_neg_integer(), non_neg_integer()) ::
+          {map(), outbound()}
+  def objective_advanced(info, quest_id, index, amount) do
+    objective_ids =
+      with {:ok, info_q} <- Info.get(quest_id),
+           %{id: id} <- Enum.at(info_q.objectives, index) do
+        [id]
+      else
+        _ -> []
+      end
+
+    match? = fn q, o -> q == quest_id and o.id in objective_ids end
+    run(info, :advance, quest_id, QuestLog.objective_update_matching(log(info), match?, max(amount, 1)))
   end
 
   # Accepted quests with their Info.

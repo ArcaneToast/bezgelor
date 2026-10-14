@@ -24,9 +24,10 @@ defmodule BezgelorWorld.Handler.InventoryHandler do
   `{:error, %ServerItemError{}}` or `{:ignore, reason}`. Currency and
   inventory changes are saved in one transaction; the reply is the currency
   updates (ServerCombatReward), the inventory packets, then `after_packets`.
+  `on_commit`, when given, is called once the change is saved (a vendor purchase tells the zone).
   """
-  @spec run(map(), String.t(), function(), [struct()]) :: {:ok, map()} | tuple()
-  def run(state, label, operation, before \\ []) do
+  @spec run(map(), String.t(), function(), [struct()], (-> any()) | nil) :: {:ok, map()} | tuple()
+  def run(state, label, operation, before \\ [], on_commit \\ nil) do
     session = state.session_data
 
     case session[:character_id] do
@@ -62,6 +63,7 @@ defmodule BezgelorWorld.Handler.InventoryHandler do
               {:ok, packets} ->
                 if Inventory.equipment_changed?(model), do: refresh_equipment(session)
                 quest_items_changed(session)
+                if on_commit, do: on_commit.()
                 reply(before ++ packets ++ after_packets, state)
 
               {:error, reason} ->
