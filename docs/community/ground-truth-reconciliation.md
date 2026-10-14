@@ -20,7 +20,7 @@ This page compares what Bezgelor holds with the facts harvested from archived re
 | vendors whose stock is exactly the retail list | 228 |
 | vendors in vendor_inventories.json: reference / guess | 228 / 653 |
 | all vendors in vendor_inventories.json | 881 |
-| items our data touches in scope | 2,543 |
+| items our data touches in scope | 2,523 |
 | of those, items with a retail fact | 1,327 |
 | items with a retail fact (any) | 14,845 |
 | quests in scope | 799 |
@@ -360,7 +360,7 @@ Dulfy's numbers are for level-50 veteran mode, rounded as the guide rounds them 
 
 241 vendors (the scope, and every merchant that stands in the world we spawn) have a retail stock list; **0** of them differ from ours, **228** of them are exactly the retail list.
 
-A vendor with an archived page gets exactly that list (`vendor_inventories.json`, provenance `reference`, built by `tools/vendor_inventory_generator.py` from `jabbithole_vendors.json`). Every other vendor keeps the list generated from its type, provenance `guess`; the server does not offer those ([#213](https://github.com/jrimmer/bezgelor/issues/213)). "confirmed" here measures the generator's output against the page it was built from, so a vendor with a page is expected to read confirmed; the open question is the vendors with no page and the era of the pages (2014-2017).
+A vendor with an archived page gets exactly that list (`vendor_inventories.json`, provenance `reference`, built by `tools/vendor_inventory_generator.py` from `jabbithole_vendors.json`). Every other vendor keeps the list generated from its type, provenance `guess`, filtered of the client rows retail never sold and the rows it cannot price; the server offers that filtered list ([#213](https://github.com/jrimmer/bezgelor/issues/213)). "confirmed" here measures the generator's output against the page it was built from, so a vendor with a page is expected to read confirmed; the open question is the vendors with no page and the era of the pages (2014-2017).
 
 ## Drops
 

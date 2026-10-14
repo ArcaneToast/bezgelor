@@ -816,7 +816,8 @@ def md(data):
         if len(sel) > 30:
             L += ['... %d more in the JSON.' % (len(sel) - 30), '']
     L += ['A vendor with an archived page gets exactly that list (`vendor_inventories.json`, provenance `reference`, built by `tools/vendor_inventory_generator.py` from `jabbithole_vendors.json`). '
-          'Every other vendor keeps the list generated from its type, provenance `guess`; the server does not offer those ([#213](https://github.com/jrimmer/bezgelor/issues/213)). '
+          'Every other vendor keeps the list generated from its type, provenance `guess`, filtered of the client rows retail never sold and the rows it cannot price; the server offers that filtered list '
+          '([#213](https://github.com/jrimmer/bezgelor/issues/213)). '
           '"confirmed" here measures the generator\'s output against the page it was built from, so a vendor with a page is expected to read confirmed; the open question is the vendors with no page and the era of the pages (2014-2017).', '',
           '## Drops', '']
     dr = [r for r in data['drops'] if r['status'] != 'no source']

@@ -7613,7 +7613,7 @@ Guesses (654 of 883 records; reference 229, derived 0, guess 654):
 
 **vendor_inventories.json** (`vendor_inventories.json`):
 
-* 653 records (`vendor_inventories[2]` ... `vendor_inventories[880]`) such as Doc Murtaugh, Melvin, Alex Cromwell: No archived vendor page matched this vendor by name and zone, and the client has no stock table: the list is chosen by the vendor_type and its item families (rules in tools/vendor_inventory_generator.py) and is not what retail sold. The server does not offer it. A vendor page (Jabbithole, via too...
+* 653 records (`vendor_inventories[2]` ... `vendor_inventories[880]`) such as Doc Murtaugh, Melvin, Alex Cromwell: No archived vendor page matched this vendor by name and zone, and the client has no stock table: the list is chosen by the vendor_type and its item families (rules in tools/vendor_inventory_generator.py) and is not what retail sold. A vendor page (Jabbithole, via tools/ground_truth/) would settle...
 
 ### Chosen in code
 
@@ -7634,7 +7634,7 @@ Guesses (654 of 883 records; reference 229, derived 0, guess 654):
 
 **Inventory and vendors**: 18 entries, 1 guess or to tune.
 
-* A vendor with no archived page opens an empty shop; its generated list is kept as a guess and not offered. (guess (replaced vendor by vendor as pages are found))
+* A vendor with no archived page sells its filtered generated stock (guess (replaced vendor by vendor as pages are found))
 
 **Loot**: 21 entries, 4 guess or to tune.
 

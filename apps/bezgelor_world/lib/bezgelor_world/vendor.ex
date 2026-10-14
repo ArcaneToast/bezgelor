@@ -7,11 +7,10 @@ defmodule BezgelorWorld.Vendor do
 
   Vendor stock, in order of authority: NexusForever's world database
   (`BezgelorData.Store.get_entity_vendor/1`, keyed by creature id; retail
-  captures, one vendor), then the retail lists of archived vendor pages
-  (`vendor_inventories.json` records with provenance `reference`, built by
-  `tools/vendor_inventory_generator.py` from `ground_truth/jabbithole_vendors.json`).
-  A vendor with neither (including every vendor whose stock is only a
-  generated guess) opens an empty shop.
+  captures, one vendor), then the lists of `vendor_inventories.json` (built by
+  `tools/vendor_inventory_generator.py`): an archived retail page (provenance
+  `reference`), and where there is no page the filtered generated list
+  (provenance `guess`). A vendor with none opens an empty shop.
 
   The selected vendor and the buyback list live with the connection (the
   process dictionary of the connection process, where handlers run), like
@@ -192,14 +191,15 @@ defmodule BezgelorWorld.Vendor do
   ServerVendorItemsUpdated packet.
 
   Stock comes from NexusForever's world database where it was published (one
-  vendor), else from the archived retail list (`archived_stock/1`). The client
-  only asks to open creatures it knows are vendors, so any other creature opens
-  an empty shop (designed): nothing to buy, but selling, buyback and repair work
-  at every vendor. `:error` for an unknown creature.
+  vendor), else from `stock/1` (the archived retail list, or the filtered
+  generated list when there is no page). The client only asks to open creatures
+  it knows are vendors, so any other creature opens an empty shop (designed):
+  nothing to buy, but selling, buyback and repair work at every vendor. `:error`
+  for an unknown creature.
   """
   @spec open(non_neg_integer(), non_neg_integer()) :: {:ok, struct()} | :error
   def open(creature_id, guid) do
-    with {:ok, vendor} <- stock(creature_id) do
+    with {:ok, vendor} <- resolve_stock(creature_id) do
       put_session(session() |> Map.put(:vendor, vendor) |> Map.put(:unit, guid))
 
       {:ok,
@@ -213,10 +213,10 @@ defmodule BezgelorWorld.Vendor do
     end
   end
 
-  # Published stock, the archived retail list, or an empty shop for a creature that is in the tables.
-  defp stock(creature_id) do
+  # Published stock, the table list, or an empty shop for a creature that is in the tables.
+  defp resolve_stock(creature_id) do
     with :error <- Store.get_entity_vendor(creature_id),
-         :error <- archived_stock(creature_id) do
+         :error <- stock(creature_id) do
       case Store.get_creature_full(creature_id) do
         {:ok, _creature} -> {:ok, shop([])}
         :error -> :error
@@ -225,20 +225,23 @@ defmodule BezgelorWorld.Vendor do
   end
 
   @doc """
-  The stock of a vendor from its archived retail page, as a shop (`{:ok, vendor}`), or `:error` when
-  the vendor has no retail list. Only `reference` and `derived` lists are offered: the `guess` lists
-  are chosen by vendor type from every item the client has, "Deprecated" rows included, so they are
-  data for the record and not a shop (designed, docs/design/designed-values.md).
+  The stock of a vendor from `vendor_inventories.json`, as a shop (`{:ok, vendor}`), or `:error`
+  when the vendor has no usable list. The archived retail pages (`reference`) and their derivatives
+  (`derived`) are offered as they are, and a `guess` record offers its filtered generated stock: the
+  generator has dropped the client rows retail never sold ("Deprecated", "zz", "TEST", "[PH]") and
+  the rows it cannot price, and the basis says what was filtered. An empty list gives `:error` and
+  so an empty shop.
 
   The page names no categories, so the items carry category 0 and no tabs are sent: the client files
   an item whose group it does not know under "General" (`Vendor:ArrangeGroups`). Index = position on
   the page, 1-based. Price multipliers are 1.0 as for the captured vendor; prices are the client's
   (`buy_price/1`), not the archived ones.
   """
-  @spec archived_stock(non_neg_integer()) :: {:ok, map()} | :error
-  def archived_stock(creature_id) do
+  @spec stock(non_neg_integer()) :: {:ok, map()} | :error
+  def stock(creature_id) do
     case Store.get_vendor_inventory_for_creature(creature_id) do
-      {:ok, %{provenance: provenance, items: [_ | _] = items}} when provenance in ["reference", "derived"] ->
+      {:ok, %{provenance: provenance, items: [_ | _] = items}}
+      when provenance in ["reference", "derived", "guess"] ->
         entries =
           items
           |> Enum.with_index(1)
