@@ -45,7 +45,9 @@ defmodule BezgelorPortalWeb.InstanceCatalog do
     {"datascape", "2; the three elemental pair rooms 1+",
      "Six main bosses (System Daemons, Maelstrom Authority, Gloomclaw, Volatility Lattice, Limbo Infomatrix and Avatus) and three elemental pair rooms."},
     {"redmoon-terror", "2; Mordechai 3; the Engineers, the Starmap and Laveka 1+",
-     "Seven bosses aboard the Marauders' ship (Swabbie Ski'Li, the Robomination, the Redmoon Engineers, Mordechai Redmoon, Star-Eater the Voracious, the Starmap and Laveka the Dark-Hearted) and fifteen minibosses."}
+     "Seven bosses aboard the Marauders' ship (Swabbie Ski'Li, the Robomination, the Redmoon Engineers, Mordechai Redmoon, Star-Eater the Voracious, the Starmap and Laveka the Dark-Hearted) and fifteen minibosses."},
+    {"initialization-core-y83", "3; the way in and the trash 1",
+     "One fight against three Prime Evolutionary Operants at once, reached through a corridor of rogue robots and a door that six control panels unlock."}
   ]
 
   @world_bosses [
@@ -65,8 +67,7 @@ defmodule BezgelorPortalWeb.InstanceCatalog do
   ]
 
   @not_built [
-    "Riot in the Void",
-    "Initialization Core Y-83"
+    "Riot in the Void"
   ]
 
   def dungeons, do: build(@dungeons)

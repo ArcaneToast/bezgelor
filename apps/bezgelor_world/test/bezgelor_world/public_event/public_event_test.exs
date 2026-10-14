@@ -35,7 +35,7 @@ defmodule BezgelorWorld.PublicEventTest do
         assert %{world_id: w} = Data.template(id), "event #{id}"
         # (the expeditions: 3404 Evil from the Ether, 1319 Outpost M-13; the battlegrounds 797 Walatiki Temple and 3449 Halls of the Bloodsworn; the arena 1535 the Slaughterdome; the world bosses Scorchwing and Gargantua 1061, Mechathorn 1421, Sulak 1068 and Renhakul 3335 (King Plush is in Eastern, Zoetic in Western); the adventures 1323 Crimelords of Whitevale, 1149 the Hycrest Insurrection, 1181 the Malgrave Trail, 1233 the Siege of Tempest Refuge and 1393 War of the Wilds; the dungeons 382 Stormtalon's Lair and 1336 Ruins of Kel Voreth and 1263 Skullcano and 1271 Sanctuary of the Swordmaiden; the raids 1462 Genetic Archives and 1333 Datascape; 3173 Protogames Academy and 2980 Ultimate Protogames)
         # (and the adventure 3176 the Bay of Betrayal)
-        assert w in [22, 51, 382, 426, 797, 870, 990, 1061, 1068, 1149, 1181, 1233, 1263, 1271, 1319, 1323, 1333, 1336, 1387, 1393, 1421, 1462, 1535, 2980, 3032, 3173, 3176, 3335, 3404, 3449], "event #{id} in world #{w}"
+        assert w in [22, 51, 382, 426, 797, 870, 990, 1061, 1068, 1149, 1181, 1233, 1263, 1271, 1319, 1323, 1333, 1336, 1387, 1393, 1421, 1462, 1535, 2980, 3032, 3040, 3173, 3176, 3335, 3404, 3449], "event #{id} in world #{w}"
         assert d.start.kind in [:proximity, :timer, :zone, :script]
       end
     end

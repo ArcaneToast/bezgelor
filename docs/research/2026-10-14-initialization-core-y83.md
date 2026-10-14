@@ -50,7 +50,7 @@ Strain Incubation, Radiation Bath, Transmission and Fallout is readable) and eig
 
 | Part | Level | What stops it there |
 |---|---|---|
-| Entry (the Defile's teleporter 70314, `!instance enter 3040`), start in the External Access Chamber (45914), exit panel 70392, weekly raid lockout, event 595, trash (Freebots, Drillbots, Infested Corpses), six Control Panels and the Quarantine Door | 1 | The places of trash, panels and the exit are guesses; no loot tables (#335) |
+| Entry (the Defile's teleporter 70314, `!instance enter 3040`), start in the External Access Chamber (45914), exit panel 70392, weekly raid lockout, event 595, trash (Freebots, Drillbots, Infested Corpses), six Control Panels and the Quarantine Door | 1 | The places of trash, panels and the exit are guesses; no loot tables (#349) |
 | Prime Evolutionary Operants | 3 | A 20-bot raid kills them in the time in the Tuning section; the shape of the fight between the switches is ours; the hard mode's beam (Disintegrate, Degeneration) and the Disguise are not built; no video to check the timings against |
 
 ## What was built
@@ -95,7 +95,15 @@ Strain Incubation, Radiation Bath, Transmission and Fallout is readable) and eig
 
 ## Tuning
 
-TUNING_PLACEHOLDER
+Retail health is 14,963,560 per Operant (archived Jabbithole; 23.9M in hard mode); the Genetic Archives' factor 0.45 would give
+6,733,602 each. **The Operants were simulated** (a 20-bot raid: 2 tanks, 5 healers, 13 damage dealers, level 50, dungeon gear, the strategy of
+`EncounterSim.Strategies.InitializationCoreY83`): the raid deals about 19,000 to 22,000 damage a second, so the formula x 0.45 would take about
+15 minutes of damage alone, plus the five Transmissions (12 s each and the walk back). At **2,400,000 each** (damage scale 0.1) the bots
+killed all three in **8:13 with no death and no wipe** (`docs/community/test-reports/initialization-core-y83-sim-2026-10-14.md`; an earlier
+run at the same health 8:17). The first runs showed what the fight needs: with Nanostrain Infusion running on through the Transmissions the
+bots were wiped by a corrupted Purifier's System Reboot (the stacks are now cleared by a Transmission, as the patch notes say, and by the start
+of the burn); at 1,500,000 they lost the burn by seconds. That health is what the bot raid needs for an eight-minute kill, not a retail number.
+Trash and the Sternum Buster, which nobody simulated, keep the same ratio to the formula x 0.45 (0.356). The hard enrage is a guess, 15 minutes.
 
 ## Tests
 
@@ -142,7 +150,7 @@ The checklist is the client-test issue.
 - [ ] 2. Walk down the corridor: packs of Phagetouched Freebots and Drillbots, Infested Corpses (they burst into a Sternum Buster when you come close). Kill four Freebots: the tracker line "Kill the Phagetouched Freebots" completes.
 - [ ] 3. Six **Control Panels** stand along the corridor (alternating sides): activate each once; then the **Quarantine Door** (it is closed until then) opens when you activate it.
 - [ ] 4. The boss room: three **Prime Evolutionary Operants** (west, north, east) facing the middle, and the Organic Incinerator panel at the centre. Attack one: all three come.
-- [ ] 5. The north Operant carries the Compromised Circuitry buff: `!script damage 40` on it (the 60 % switch): "ENGAGING TECHNOPHAGE TRASMISSION"... **Is the maze visible?** You are pulled to the Operant for 12 s; the first Transmission draws rings at 6-10 and 19-24 m; run out past 40 m before Expulsion.
+- [ ] 5. The north Operant carries the Compromised Circuitry buff: `!script damage 40` on it (the 60 % switch): "ENGAGING TECHNOPHAGE TRASMISSION" (the datachron has that spelling). **Is the maze visible?** You are pulled to the Operant for 12 s; the first Transmission draws rings at 6-10 and 19-24 m; run out past 40 m before Expulsion.
 - [ ] 6. **Radiation Bath**: a chat line "<name> is being irradiated!" 27 s after the pull; a field with a circle and three cones appears under that player 5 s later.
 - [ ] 7. **Strain Injection** (a circle under a player) gives Strain Incubation: stand in a bath to clear it or a Sternum Buster comes out.
 - [ ] 8. **Digitize**: a long beam at the tank; with the tank between the Operant and the grey link (a Circuit Breaker) it breaks the link.
@@ -153,4 +161,6 @@ The checklist is the client-test issue.
 
 ## Issues
 
-ISSUES_PLACEHOLDER
+Filed (`enhancement`): #347 unbuilt mechanics (the hard mode's beam, the Disguise, a damage-taken stat, a drawn turning maze); #348 places and geometry from
+the map or a capture; #349 loot, the Defile prologue quests and achievements; #350 Level 3 follow-ups (footage, simulator limits). Client test: #352. Related:
+#171 and #212 (simulator follow-ups), #242 (objective ids in data: kept in the data here), #331 (the formula x 0.45 is too strong for a bot raid: applied here).

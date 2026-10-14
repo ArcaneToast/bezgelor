@@ -337,15 +337,15 @@ defmodule BezgelorWorld.Script.InitializationCoreY83Test do
       refute sstate(zone, Operants, ops.west).compromised
 
       before = Instance.get_creature(zone, ops.north).entity.health
-      {:ok, :damaged, _} = damage(zone, ops.north, player, 1_000_000)
-      assert eventually(fn -> before - Instance.get_creature(zone, ops.north).entity.health >= 1_250_000 end, 3_000), "a quarter more"
+      {:ok, :damaged, _} = damage(zone, ops.north, player, 400_000)
+      assert eventually(fn -> before - Instance.get_creature(zone, ops.north).entity.health >= 500_000 end, 3_000), "a quarter more"
       Process.sleep(300)
       lost = before - Instance.get_creature(zone, ops.north).entity.health
-      assert lost == 1_250_000, "the extra hit is not extended in turn: #{lost}"
+      assert lost == 500_000, "the extra hit is not extended in turn: #{lost}"
 
       before_w = Instance.get_creature(zone, ops.west).entity.health
-      {:ok, :damaged, _} = damage(zone, ops.west, player, 1_000_000)
-      assert before_w - Instance.get_creature(zone, ops.west).entity.health == 1_000_000, "the others take what is dealt"
+      {:ok, :damaged, _} = damage(zone, ops.west, player, 400_000)
+      assert before_w - Instance.get_creature(zone, ops.west).entity.health == 400_000, "the others take what is dealt"
       drain_packets()
     end
 

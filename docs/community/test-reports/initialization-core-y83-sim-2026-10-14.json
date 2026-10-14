@@ -1,0 +1,2564 @@
+{
+  "command": "cd apps/bezgelor_world && SIM_ATTEMPTS=1 SIM_LIMIT_S=840 SIM_REPORT=<path> ../../scripts/limited.sh mix test test/encounter_sim/initialization_core_y83_sim_test.exs --include encounter_sim",
+  "commit": "2272db22",
+  "date": "2026-10-14",
+  "instance": "Initialization Core Y-83 (normal)",
+  "notes": [
+    "Bots: a 20-player raid (EncounterSim.Raid.composition(20, healers: 5)): 2 tanks, 5 healers (Medic, Esper, Spellslinger), 13 damage dealers of every class; level 50 in dungeon gear, unlimited resources.",
+    "The three Operants are pulled fresh in their own instance. The bots put the damage on the compromised Operant, the tanks hold the other two in line with their links, and in a Transmission they run out of the maze along a bearing that stays in the gaps (EncounterSim.Strategies.InitializationCoreY83).",
+    "Numbers are the encounter tuning in initialization-core-y83.json (damage scale 0.1); cadences are RaidCore's where it gives them (docs/raids/initialization-core-y83.md); the health is what this simulation set (docs/design/designed-values.md)."
+  ],
+  "runs": [
+    {
+      "attempts": [
+        {
+          "attempt": 1,
+          "boss_health_pct_at_end": 0.0,
+          "bot_actions": {
+            "cast": 18168,
+            "move": 5944
+          },
+          "cast_failures": {
+            "44641/182": 232,
+            "52133/51": 19,
+            "39268/53": 1,
+            "36821/15": 4,
+            "58524/15": 1,
+            "34522/182": 95,
+            "36052/15": 5,
+            "41276/51": 1,
+            "41333/51": 1,
+            "41429/15": 9,
+            "29888/182": 237,
+            "39371/15": 1,
+            "29874/51": 23,
+            "43568/51": 53,
+            "41382/51": 7,
+            "41470/51": 2,
+            "32999/51": 33,
+            "30354/51": 18,
+            "57978/15": 2,
+            "33345/51": 26,
+            "41484/51": 9,
+            "38825/182": 77,
+            "41926/51": 1,
+            "43570/15": 1,
+            "41866/51": 4,
+            "33181/51": 91,
+            "34836/51": 3,
+            "41543/51": 11,
+            "43609/15": 18,
+            "39068/15": 1,
+            "38779/53": 2,
+            "38841/15": 2,
+            "32809/51": 42,
+            "35356/15": 2,
+            "48584/182": 169,
+            "70953/182": 32
+          },
+          "damage_taken_by_source": {
+            "": 860660,
+            "50472": 931764
+          },
+          "deaths": 0,
+          "duration_s": 493.1,
+          "encounter_events": [
+            {
+              "at_s": 415.7,
+              "event": "defeated"
+            },
+            {
+              "at_s": 455.7,
+              "event": "defeated"
+            },
+            {
+              "at_s": 493.1,
+              "event": "defeated"
+            }
+          ],
+          "event": null,
+          "group": [
+            {
+              "class": "Warrior",
+              "damage_dealt": 151917,
+              "damage_taken": 175523,
+              "deaths": 0,
+              "dps": 308,
+              "healing_received": 169761,
+              "join_at_s": null,
+              "role": "tank"
+            },
+            {
+              "class": "Stalker",
+              "damage_dealt": 364607,
+              "damage_taken": 159242,
+              "deaths": 0,
+              "dps": 739,
+              "healing_received": 152101,
+              "join_at_s": null,
+              "role": "tank"
+            },
+            {
+              "class": "Medic",
+              "damage_dealt": 230948,
+              "damage_taken": 68064,
+              "deaths": 0,
+              "dps": 468,
+              "healing_received": 68064,
+              "join_at_s": null,
+              "role": "healer"
+            },
+            {
+              "class": "Esper",
+              "damage_dealt": 137237,
+              "damage_taken": 76370,
+              "deaths": 0,
+              "dps": 278,
+              "healing_received": 76370,
+              "join_at_s": null,
+              "role": "healer"
+            },
+            {
+              "class": "Spellslinger",
+              "damage_dealt": 93793,
+              "damage_taken": 72282,
+              "deaths": 0,
+              "dps": 190,
+              "healing_received": 72282,
+              "join_at_s": null,
+              "role": "healer"
+            },
+            {
+              "class": "Medic",
+              "damage_dealt": 1783453,
+              "damage_taken": 46697,
+              "deaths": 0,
+              "dps": 3617,
+              "healing_received": 46697,
+              "join_at_s": null,
+              "role": "healer"
+            },
+            {
+              "class": "Esper",
+              "damage_dealt": 209548,
+              "damage_taken": 133421,
+              "deaths": 0,
+              "dps": 425,
+              "healing_received": 133421,
+              "join_at_s": null,
+              "role": "healer"
+            },
+            {
+              "class": "Stalker",
+              "damage_dealt": 834989,
+              "damage_taken": 121171,
+              "deaths": 0,
+              "dps": 1693,
+              "healing_received": 121171,
+              "join_at_s": null,
+              "role": "dps"
+            },
+            {
+              "class": "Spellslinger",
+              "damage_dealt": 602559,
+              "damage_taken": 93350,
+              "deaths": 0,
+              "dps": 1222,
+              "healing_received": 93350,
+              "join_at_s": null,
+              "role": "dps"
+            },
+            {
+              "class": "Engineer",
+              "damage_dealt": 414870,
+              "damage_taken": 53618,
+              "deaths": 0,
+              "dps": 841,
+              "healing_received": 51816,
+              "join_at_s": null,
+              "role": "dps"
+            },
+            {
+              "class": "Esper",
+              "damage_dealt": 659752,
+              "damage_taken": 100136,
+              "deaths": 0,
+              "dps": 1338,
+              "healing_received": 100136,
+              "join_at_s": null,
+              "role": "dps"
+            },
+            {
+              "class": "Warrior",
+              "damage_dealt": 567702,
+              "damage_taken": 128485,
+              "deaths": 0,
+              "dps": 1151,
+              "healing_received": 120189,
+              "join_at_s": null,
+              "role": "dps"
+            },
+            {
+              "class": "Stalker",
+              "damage_dealt": 804655,
+              "damage_taken": 103635,
+              "deaths": 0,
+              "dps": 1632,
+              "healing_received": 96836,
+              "join_at_s": null,
+              "role": "dps"
+            },
+            {
+              "class": "Spellslinger",
+              "damage_dealt": 580636,
+              "damage_taken": 33093,
+              "deaths": 0,
+              "dps": 1178,
+              "healing_received": 33093,
+              "join_at_s": null,
+              "role": "dps"
+            },
+            {
+              "class": "Engineer",
+              "damage_dealt": 429412,
+              "damage_taken": 62881,
+              "deaths": 0,
+              "dps": 871,
+              "healing_received": 62881,
+              "join_at_s": null,
+              "role": "dps"
+            },
+            {
+              "class": "Esper",
+              "damage_dealt": 749937,
+              "damage_taken": 103378,
+              "deaths": 0,
+              "dps": 1521,
+              "healing_received": 103378,
+              "join_at_s": null,
+              "role": "dps"
+            },
+            {
+              "class": "Warrior",
+              "damage_dealt": 545491,
+              "damage_taken": 85239,
+              "deaths": 0,
+              "dps": 1106,
+              "healing_received": 75173,
+              "join_at_s": null,
+              "role": "dps"
+            },
+            {
+              "class": "Stalker",
+              "damage_dealt": 836556,
+              "damage_taken": 84716,
+              "deaths": 0,
+              "dps": 1697,
+              "healing_received": 84716,
+              "join_at_s": null,
+              "role": "dps"
+            },
+            {
+              "class": "Spellslinger",
+              "damage_dealt": 572363,
+              "damage_taken": 52797,
+              "deaths": 0,
+              "dps": 1161,
+              "healing_received": 52797,
+              "join_at_s": null,
+              "role": "dps"
+            },
+            {
+              "class": "Engineer",
+              "damage_dealt": 382032,
+              "damage_taken": 38326,
+              "deaths": 0,
+              "dps": 775,
+              "healing_received": 38326,
+              "join_at_s": null,
+              "role": "dps"
+            }
+          ],
+          "group_size": 20,
+          "late_joiners": 0,
+          "mechanic_events": [
+            {
+              "at_s": 10.6,
+              "mechanic": "link",
+              "outcome": "broken"
+            },
+            {
+              "at_s": 25.6,
+              "mechanic": "strain_incubation",
+              "outcome": "injected_1"
+            },
+            {
+              "at_s": 25.6,
+              "mechanic": "strain_incubation",
+              "outcome": "injected_1"
+            },
+            {
+              "at_s": 25.6,
+              "mechanic": "strain_incubation",
+              "outcome": "injected_1"
+            },
+            {
+              "at_s": 26.8,
+              "mechanic": "radiation_bath",
+              "outcome": "target_1"
+            },
+            {
+              "at_s": 32.9,
+              "mechanic": "link",
+              "outcome": "broken"
+            },
+            {
+              "at_s": 32.9,
+              "mechanic": "link",
+              "outcome": "broken"
+            },
+            {
+              "at_s": 50.0,
+              "mechanic": "strain_incubation",
+              "outcome": "injected_1"
+            },
+            {
+              "at_s": 50.8,
+              "mechanic": "transmission",
+              "outcome": "begun_1"
+            },
+            {
+              "at_s": 51.2,
+              "mechanic": "fallout",
+              "outcome": "tick_15"
+            },
+            {
+              "at_s": 51.6,
+              "mechanic": "fallout",
+              "outcome": "tick_11"
+            },
+            {
+              "at_s": 52.0,
+              "mechanic": "fallout",
+              "outcome": "tick_6"
+            },
+            {
+              "at_s": 52.4,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 53.2,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 53.6,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 54.0,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 54.4,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 54.8,
+              "mechanic": "link",
+              "outcome": "broken"
+            },
+            {
+              "at_s": 55.2,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 55.6,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 56.1,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 56.5,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 57.3,
+              "mechanic": "fallout",
+              "outcome": "tick_1"
+            },
+            {
+              "at_s": 57.7,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 58.1,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 58.5,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 58.9,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 59.7,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 60.1,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 60.5,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 60.9,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 61.7,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 62.1,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 62.5,
+              "mechanic": "expulsion",
+              "outcome": "hit_0"
+            },
+            {
+              "at_s": 62.5,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 62.5,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 62.5,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 62.5,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 73.9,
+              "mechanic": "strain_incubation",
+              "outcome": "injected_1"
+            },
+            {
+              "at_s": 73.9,
+              "mechanic": "strain_incubation",
+              "outcome": "injected_1"
+            },
+            {
+              "at_s": 73.9,
+              "mechanic": "strain_incubation",
+              "outcome": "injected_1"
+            },
+            {
+              "at_s": 97.9,
+              "mechanic": "strain_incubation",
+              "outcome": "injected_1"
+            },
+            {
+              "at_s": 97.9,
+              "mechanic": "strain_incubation",
+              "outcome": "injected_1"
+            },
+            {
+              "at_s": 102.4,
+              "mechanic": "radiation_bath",
+              "outcome": "target_2"
+            },
+            {
+              "at_s": 113.8,
+              "mechanic": "strain_incubation",
+              "outcome": "burst"
+            },
+            {
+              "at_s": 113.8,
+              "mechanic": "strain_incubation",
+              "outcome": "burst"
+            },
+            {
+              "at_s": 113.8,
+              "mechanic": "strain_incubation",
+              "outcome": "burst"
+            },
+            {
+              "at_s": 120.7,
+              "mechanic": "transmission",
+              "outcome": "begun_2"
+            },
+            {
+              "at_s": 121.1,
+              "mechanic": "fallout",
+              "outcome": "tick_15"
+            },
+            {
+              "at_s": 121.5,
+              "mechanic": "fallout",
+              "outcome": "tick_15"
+            },
+            {
+              "at_s": 122.0,
+              "mechanic": "strain_incubation",
+              "outcome": "injected_1"
+            },
+            {
+              "at_s": 122.0,
+              "mechanic": "fallout",
+              "outcome": "tick_9"
+            },
+            {
+              "at_s": 122.8,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 123.2,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 123.2,
+              "mechanic": "link",
+              "outcome": "broken"
+            },
+            {
+              "at_s": 123.6,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 124.0,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 124.8,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 125.2,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 125.2,
+              "mechanic": "link",
+              "outcome": "broken"
+            },
+            {
+              "at_s": 125.6,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 126.0,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 126.4,
+              "mechanic": "fallout",
+              "outcome": "tick_7"
+            },
+            {
+              "at_s": 126.8,
+              "mechanic": "link",
+              "outcome": "broken"
+            },
+            {
+              "at_s": 127.2,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 127.6,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 128.0,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 128.5,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 129.3,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 129.7,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 130.1,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 130.5,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 130.9,
+              "mechanic": "strain_incubation",
+              "outcome": "injected_17"
+            },
+            {
+              "at_s": 131.3,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 131.7,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 132.1,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 132.5,
+              "mechanic": "expulsion",
+              "outcome": "hit_0"
+            },
+            {
+              "at_s": 132.5,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 132.5,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 132.5,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 132.5,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 132.5,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 132.5,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 132.5,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 132.5,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 132.5,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 132.5,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 132.5,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 132.5,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 132.5,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 132.5,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 132.5,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 132.5,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 132.5,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 132.5,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 132.5,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 132.5,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 145.6,
+              "mechanic": "strain_incubation",
+              "outcome": "injected_3"
+            },
+            {
+              "at_s": 147.3,
+              "mechanic": "link",
+              "outcome": "broken"
+            },
+            {
+              "at_s": 155.0,
+              "mechanic": "strain_incubation",
+              "outcome": "injected_1"
+            },
+            {
+              "at_s": 155.0,
+              "mechanic": "strain_incubation",
+              "outcome": "injected_2"
+            },
+            {
+              "at_s": 172.5,
+              "mechanic": "radiation_bath",
+              "outcome": "target_3"
+            },
+            {
+              "at_s": 178.6,
+              "mechanic": "transmission",
+              "outcome": "begun_3"
+            },
+            {
+              "at_s": 178.6,
+              "mechanic": "strain_incubation",
+              "outcome": "injected_8"
+            },
+            {
+              "at_s": 179.1,
+              "mechanic": "fallout",
+              "outcome": "tick_14"
+            },
+            {
+              "at_s": 179.5,
+              "mechanic": "fallout",
+              "outcome": "tick_14"
+            },
+            {
+              "at_s": 179.9,
+              "mechanic": "fallout",
+              "outcome": "tick_8"
+            },
+            {
+              "at_s": 180.3,
+              "mechanic": "fallout",
+              "outcome": "tick_3"
+            },
+            {
+              "at_s": 181.1,
+              "mechanic": "fallout",
+              "outcome": "tick_1"
+            },
+            {
+              "at_s": 181.5,
+              "mechanic": "fallout",
+              "outcome": "tick_1"
+            },
+            {
+              "at_s": 181.9,
+              "mechanic": "fallout",
+              "outcome": "tick_1"
+            },
+            {
+              "at_s": 182.3,
+              "mechanic": "fallout",
+              "outcome": "tick_1"
+            },
+            {
+              "at_s": 183.2,
+              "mechanic": "fallout",
+              "outcome": "tick_1"
+            },
+            {
+              "at_s": 183.6,
+              "mechanic": "fallout",
+              "outcome": "tick_1"
+            },
+            {
+              "at_s": 184.0,
+              "mechanic": "fallout",
+              "outcome": "tick_1"
+            },
+            {
+              "at_s": 184.4,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 184.8,
+              "mechanic": "fallout",
+              "outcome": "tick_6"
+            },
+            {
+              "at_s": 185.6,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 186.0,
+              "mechanic": "strain_incubation",
+              "outcome": "burst"
+            },
+            {
+              "at_s": 186.0,
+              "mechanic": "strain_incubation",
+              "outcome": "burst"
+            },
+            {
+              "at_s": 186.0,
+              "mechanic": "strain_incubation",
+              "outcome": "burst"
+            },
+            {
+              "at_s": 186.0,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 186.4,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 186.8,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 187.6,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 188.0,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 188.4,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 188.8,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 189.7,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 190.1,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 190.5,
+              "mechanic": "expulsion",
+              "outcome": "hit_0"
+            },
+            {
+              "at_s": 190.5,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 190.5,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 190.5,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 190.5,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 190.5,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 190.5,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 190.5,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 190.5,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 190.5,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 190.5,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 190.5,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 195.4,
+              "mechanic": "link",
+              "outcome": "broken"
+            },
+            {
+              "at_s": 201.5,
+              "mechanic": "strain_incubation",
+              "outcome": "injected_2"
+            },
+            {
+              "at_s": 201.5,
+              "mechanic": "strain_incubation",
+              "outcome": "injected_1"
+            },
+            {
+              "at_s": 202.7,
+              "mechanic": "strain_incubation",
+              "outcome": "injected_4"
+            },
+            {
+              "at_s": 219.4,
+              "mechanic": "link",
+              "outcome": "broken"
+            },
+            {
+              "at_s": 226.7,
+              "mechanic": "strain_incubation",
+              "outcome": "injected_2"
+            },
+            {
+              "at_s": 226.7,
+              "mechanic": "strain_incubation",
+              "outcome": "injected_1"
+            },
+            {
+              "at_s": 230.3,
+              "mechanic": "radiation_bath",
+              "outcome": "target_4"
+            },
+            {
+              "at_s": 236.4,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 236.4,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 241.3,
+              "mechanic": "strain_incubation",
+              "outcome": "burst"
+            },
+            {
+              "at_s": 243.0,
+              "mechanic": "strain_incubation",
+              "outcome": "burst"
+            },
+            {
+              "at_s": 243.0,
+              "mechanic": "strain_incubation",
+              "outcome": "burst"
+            },
+            {
+              "at_s": 243.0,
+              "mechanic": "strain_incubation",
+              "outcome": "burst"
+            },
+            {
+              "at_s": 243.0,
+              "mechanic": "strain_incubation",
+              "outcome": "burst"
+            },
+            {
+              "at_s": 243.4,
+              "mechanic": "link",
+              "outcome": "broken"
+            },
+            {
+              "at_s": 243.4,
+              "mechanic": "link",
+              "outcome": "broken"
+            },
+            {
+              "at_s": 247.8,
+              "mechanic": "transmission",
+              "outcome": "begun_4"
+            },
+            {
+              "at_s": 248.3,
+              "mechanic": "fallout",
+              "outcome": "tick_15"
+            },
+            {
+              "at_s": 248.7,
+              "mechanic": "fallout",
+              "outcome": "tick_11"
+            },
+            {
+              "at_s": 249.1,
+              "mechanic": "fallout",
+              "outcome": "tick_7"
+            },
+            {
+              "at_s": 249.5,
+              "mechanic": "fallout",
+              "outcome": "tick_2"
+            },
+            {
+              "at_s": 250.3,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 250.7,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 250.7,
+              "mechanic": "strain_incubation",
+              "outcome": "injected_2"
+            },
+            {
+              "at_s": 250.7,
+              "mechanic": "strain_incubation",
+              "outcome": "injected_1"
+            },
+            {
+              "at_s": 251.2,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 251.6,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 252.4,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 252.4,
+              "mechanic": "strain_incubation",
+              "outcome": "injected_1"
+            },
+            {
+              "at_s": 252.8,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 253.2,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 253.6,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 254.4,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 254.8,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 255.2,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 255.6,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 256.0,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 256.8,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 257.2,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 257.6,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 258.0,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 258.9,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 259.3,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 259.7,
+              "mechanic": "expulsion",
+              "outcome": "hit_0"
+            },
+            {
+              "at_s": 259.7,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 259.7,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 259.7,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 259.7,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 259.7,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 259.7,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 259.7,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 265.4,
+              "mechanic": "link",
+              "outcome": "broken"
+            },
+            {
+              "at_s": 273.1,
+              "mechanic": "strain_incubation",
+              "outcome": "injected_1"
+            },
+            {
+              "at_s": 273.1,
+              "mechanic": "strain_incubation",
+              "outcome": "injected_1"
+            },
+            {
+              "at_s": 275.1,
+              "mechanic": "strain_incubation",
+              "outcome": "injected_1"
+            },
+            {
+              "at_s": 299.1,
+              "mechanic": "strain_incubation",
+              "outcome": "injected_1"
+            },
+            {
+              "at_s": 299.1,
+              "mechanic": "strain_incubation",
+              "outcome": "injected_4"
+            },
+            {
+              "at_s": 299.5,
+              "mechanic": "radiation_bath",
+              "outcome": "target_5"
+            },
+            {
+              "at_s": 305.6,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 305.6,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 305.6,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 312.9,
+              "mechanic": "strain_incubation",
+              "outcome": "burst"
+            },
+            {
+              "at_s": 312.9,
+              "mechanic": "strain_incubation",
+              "outcome": "burst"
+            },
+            {
+              "at_s": 313.8,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 315.0,
+              "mechanic": "strain_incubation",
+              "outcome": "burst"
+            },
+            {
+              "at_s": 315.4,
+              "mechanic": "link",
+              "outcome": "broken"
+            },
+            {
+              "at_s": 319.5,
+              "mechanic": "transmission",
+              "outcome": "begun_5"
+            },
+            {
+              "at_s": 319.9,
+              "mechanic": "fallout",
+              "outcome": "tick_15"
+            },
+            {
+              "at_s": 320.3,
+              "mechanic": "fallout",
+              "outcome": "tick_15"
+            },
+            {
+              "at_s": 320.7,
+              "mechanic": "fallout",
+              "outcome": "tick_9"
+            },
+            {
+              "at_s": 321.6,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 322.0,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 322.4,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 322.8,
+              "mechanic": "strain_incubation",
+              "outcome": "injected_9"
+            },
+            {
+              "at_s": 322.8,
+              "mechanic": "strain_incubation",
+              "outcome": "injected_1"
+            },
+            {
+              "at_s": 322.8,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 323.6,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 324.0,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 324.4,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 324.8,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 325.6,
+              "mechanic": "fallout",
+              "outcome": "tick_3"
+            },
+            {
+              "at_s": 326.0,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 326.4,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 326.8,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 327.2,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 328.0,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 328.5,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 328.9,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 329.3,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 330.1,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 330.5,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 330.9,
+              "mechanic": "fallout",
+              "outcome": "tick_0"
+            },
+            {
+              "at_s": 331.3,
+              "mechanic": "expulsion",
+              "outcome": "hit_0"
+            },
+            {
+              "at_s": 331.3,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 331.3,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 331.3,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 331.3,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 331.3,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 331.3,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 331.3,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 331.3,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 331.3,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 331.3,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 331.3,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 337.4,
+              "mechanic": "link",
+              "outcome": "broken"
+            },
+            {
+              "at_s": 337.4,
+              "mechanic": "link",
+              "outcome": "broken"
+            },
+            {
+              "at_s": 345.1,
+              "mechanic": "strain_incubation",
+              "outcome": "injected_1"
+            },
+            {
+              "at_s": 345.1,
+              "mechanic": "strain_incubation",
+              "outcome": "injected_1"
+            },
+            {
+              "at_s": 346.7,
+              "mechanic": "strain_incubation",
+              "outcome": "injected_1"
+            },
+            {
+              "at_s": 370.8,
+              "mechanic": "strain_incubation",
+              "outcome": "injected_4"
+            },
+            {
+              "at_s": 370.8,
+              "mechanic": "strain_incubation",
+              "outcome": "injected_3"
+            },
+            {
+              "at_s": 371.6,
+              "mechanic": "radiation_bath",
+              "outcome": "target_6"
+            },
+            {
+              "at_s": 377.3,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 377.3,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 377.3,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 381.8,
+              "mechanic": "fight",
+              "outcome": "decontamination_burn"
+            },
+            {
+              "at_s": 385.0,
+              "mechanic": "strain_incubation",
+              "outcome": "burst"
+            },
+            {
+              "at_s": 385.0,
+              "mechanic": "strain_incubation",
+              "outcome": "burst"
+            },
+            {
+              "at_s": 385.4,
+              "mechanic": "strain_incubation",
+              "outcome": "purged"
+            },
+            {
+              "at_s": 387.5,
+              "mechanic": "link",
+              "outcome": "broken"
+            },
+            {
+              "at_s": 394.8,
+              "mechanic": "strain_incubation",
+              "outcome": "injected_1"
+            },
+            {
+              "at_s": 394.8,
+              "mechanic": "strain_incubation",
+              "outcome": "injected_1"
+            },
+            {
+              "at_s": 396.9,
+              "mechanic": "radiation_bath",
+              "outcome": "target_7"
+            },
+            {
+              "at_s": 410.8,
+              "mechanic": "strain_incubation",
+              "outcome": "burst"
+            },
+            {
+              "at_s": 410.8,
+              "mechanic": "strain_incubation",
+              "outcome": "burst"
+            },
+            {
+              "at_s": 410.8,
+              "mechanic": "strain_incubation",
+              "outcome": "burst"
+            },
+            {
+              "at_s": 410.8,
+              "mechanic": "strain_incubation",
+              "outcome": "burst"
+            },
+            {
+              "at_s": 418.9,
+              "mechanic": "strain_incubation",
+              "outcome": "injected_1"
+            },
+            {
+              "at_s": 423.8,
+              "mechanic": "radiation_bath",
+              "outcome": "target_8"
+            },
+            {
+              "at_s": 434.9,
+              "mechanic": "strain_incubation",
+              "outcome": "burst"
+            },
+            {
+              "at_s": 434.9,
+              "mechanic": "strain_incubation",
+              "outcome": "burst"
+            },
+            {
+              "at_s": 443.0,
+              "mechanic": "strain_incubation",
+              "outcome": "injected_2"
+            },
+            {
+              "at_s": 443.0,
+              "mechanic": "strain_incubation",
+              "outcome": "injected_2"
+            },
+            {
+              "at_s": 449.6,
+              "mechanic": "radiation_bath",
+              "outcome": "target_9"
+            },
+            {
+              "at_s": 458.9,
+              "mechanic": "strain_incubation",
+              "outcome": "burst"
+            },
+            {
+              "at_s": 467.0,
+              "mechanic": "strain_incubation",
+              "outcome": "injected_1"
+            },
+            {
+              "at_s": 467.8,
+              "mechanic": "system_reboot",
+              "outcome": "purifier_corrupted"
+            },
+            {
+              "at_s": 474.7,
+              "mechanic": "radiation_bath",
+              "outcome": "target_10"
+            },
+            {
+              "at_s": 482.9,
+              "mechanic": "strain_incubation",
+              "outcome": "burst"
+            },
+            {
+              "at_s": 482.9,
+              "mechanic": "strain_incubation",
+              "outcome": "burst"
+            },
+            {
+              "at_s": 482.9,
+              "mechanic": "strain_incubation",
+              "outcome": "burst"
+            },
+            {
+              "at_s": 482.9,
+              "mechanic": "strain_incubation",
+              "outcome": "burst"
+            },
+            {
+              "at_s": 483.3,
+              "mechanic": "link",
+              "outcome": "broken"
+            },
+            {
+              "at_s": 487.8,
+              "mechanic": "system_reboot",
+              "outcome": "stopped"
+            },
+            {
+              "at_s": 491.1,
+              "mechanic": "strain_incubation",
+              "outcome": "injected_1"
+            },
+            {
+              "at_s": 493.1,
+              "mechanic": "fight",
+              "outcome": "defeated"
+            },
+            {
+              "at_s": 493.1,
+              "mechanic": "boss_down",
+              "outcome": "prime_evolutionary_operants"
+            }
+          ],
+          "mechanics": [
+            {
+              "caster_creature_id": 50472,
+              "casts": 162,
+              "hits": 162,
+              "name": "[IC] e2681 - Augmentors - Strain Injection - Base - Tier 1",
+              "players_hit": 14,
+              "spell4_id": 48599
+            },
+            {
+              "caster_creature_id": 50472,
+              "casts": 54,
+              "hits": 119,
+              "name": "[IC] e2681 - Augmentors - Strain Injection - AE Proxy - Tier 1",
+              "players_hit": 20,
+              "spell4_id": 71280
+            },
+            {
+              "caster_creature_id": 50472,
+              "casts": 58,
+              "hits": 116,
+              "name": "[IC] e2681 - Augmentors - Augmentation Beam - Base - Tier 1",
+              "players_hit": 20,
+              "spell4_id": 48699
+            },
+            {
+              "caster_creature_id": 50472,
+              "casts": 56,
+              "hits": 110,
+              "name": "[IC] e2681 - Augmentors - Corruption Spike - Base - Tier 1",
+              "players_hit": 19,
+              "spell4_id": 71282
+            },
+            {
+              "caster_creature_id": 50472,
+              "casts": 56,
+              "hits": 92,
+              "name": "[IC] e2681 - Augmentors - Corruption Spike - Circuit Proxy - Tier 1",
+              "players_hit": 19,
+              "spell4_id": 71283
+            },
+            {
+              "caster_creature_id": 50472,
+              "casts": 58,
+              "hits": 65,
+              "name": "[IC] e2681 - Augmentors - Augmentation Beam - Circuit Proxy - Tier 1",
+              "players_hit": 19,
+              "spell4_id": 71279
+            },
+            {
+              "caster_creature_id": 50472,
+              "casts": 54,
+              "hits": 54,
+              "name": "[IC] e2681 - Augmentors - Chest Burst - Base - Tier 1",
+              "players_hit": 14,
+              "spell4_id": 48608
+            },
+            {
+              "caster_creature_id": 50472,
+              "casts": 54,
+              "hits": 54,
+              "name": "[IC] e2681 - Augmentors - Strain Incubation - Base - Tier 1",
+              "players_hit": 14,
+              "spell4_id": 49303
+            },
+            {
+              "caster_creature_id": 16623,
+              "casts": 14,
+              "hits": 40,
+              "name": "[IC] e2681 - Augmentors - Radiation Bath - Base - Tier 1",
+              "players_hit": 18,
+              "spell4_id": 71164
+            }
+          ],
+          "moments_of_opportunity": 7,
+          "phases": [
+            {
+              "at_s": 50.8,
+              "name": "Prime Evolutionary Operants",
+              "phase": "p60"
+            },
+            {
+              "at_s": 120.7,
+              "name": "Prime Evolutionary Operants",
+              "phase": "p60"
+            },
+            {
+              "at_s": 178.6,
+              "name": "Prime Evolutionary Operants",
+              "phase": "p60"
+            },
+            {
+              "at_s": 247.8,
+              "name": "Prime Evolutionary Operants",
+              "phase": "p20"
+            },
+            {
+              "at_s": 319.5,
+              "name": "Prime Evolutionary Operants",
+              "phase": "p20"
+            },
+            {
+              "at_s": 381.8,
+              "name": "Prime Evolutionary Operants",
+              "phase": "p20"
+            }
+          ],
+          "result": "killed",
+          "timeline": [
+            {
+              "alive": 20,
+              "boss_from_anchor_m": 0.0,
+              "boss_health_pct": 100.0,
+              "players": 20,
+              "t_s": 0,
+              "units_health_pct": [
+                100.0,
+                100.0,
+                100.0
+              ]
+            },
+            {
+              "alive": 20,
+              "boss_from_anchor_m": 0.0,
+              "boss_health_pct": 77.4,
+              "players": 20,
+              "t_s": 30,
+              "units_health_pct": [
+                77.4,
+                99.9,
+                99.0
+              ]
+            },
+            {
+              "alive": 20,
+              "boss_from_anchor_m": 0.0,
+              "boss_health_pct": 60.0,
+              "players": 20,
+              "t_s": 60,
+              "units_health_pct": [
+                60.0,
+                99.9,
+                98.0
+              ]
+            },
+            {
+              "alive": 20,
+              "boss_from_anchor_m": 0.0,
+              "boss_health_pct": 59.8,
+              "players": 20,
+              "t_s": 90,
+              "units_health_pct": [
+                59.8,
+                88.0,
+                97.1
+              ]
+            },
+            {
+              "alive": 20,
+              "boss_from_anchor_m": 0.0,
+              "boss_health_pct": 59.6,
+              "players": 20,
+              "t_s": 120,
+              "units_health_pct": [
+                59.6,
+                60.1,
+                94.5
+              ]
+            },
+            {
+              "alive": 20,
+              "boss_from_anchor_m": 0.0,
+              "boss_health_pct": 59.4,
+              "players": 20,
+              "t_s": 150,
+              "units_health_pct": [
+                59.9,
+                85.5,
+                59.4
+              ]
+            },
+            {
+              "alive": 20,
+              "boss_from_anchor_m": 81.0,
+              "boss_health_pct": 58.5,
+              "players": 20,
+              "t_s": 180,
+              "units_health_pct": [
+                58.7,
+                58.5,
+                59.9
+              ]
+            },
+            {
+              "alive": 20,
+              "boss_from_anchor_m": 0.0,
+              "boss_health_pct": 54.8,
+              "players": 20,
+              "t_s": 210,
+              "units_health_pct": [
+                58.5,
+                59.3,
+                54.8
+              ]
+            },
+            {
+              "alive": 20,
+              "boss_from_anchor_m": 0.0,
+              "boss_health_pct": 28.0,
+              "players": 20,
+              "t_s": 240,
+              "units_health_pct": [
+                28.0,
+                57.6,
+                57.2
+              ]
+            },
+            {
+              "alive": 20,
+              "boss_from_anchor_m": 0.0,
+              "boss_health_pct": 20.0,
+              "players": 20,
+              "t_s": 270,
+              "units_health_pct": [
+                57.1,
+                56.5,
+                20.0
+              ]
+            },
+            {
+              "alive": 20,
+              "boss_from_anchor_m": 0.0,
+              "boss_health_pct": 19.9,
+              "players": 20,
+              "t_s": 300,
+              "units_health_pct": [
+                35.2,
+                55.1,
+                19.9
+              ]
+            },
+            {
+              "alive": 20,
+              "boss_from_anchor_m": 0.0,
+              "boss_health_pct": 19.8,
+              "players": 20,
+              "t_s": 330,
+              "units_health_pct": [
+                20.0,
+                53.8,
+                19.8
+              ]
+            },
+            {
+              "alive": 20,
+              "boss_from_anchor_m": 0.0,
+              "boss_health_pct": 19.6,
+              "players": 20,
+              "t_s": 360,
+              "units_health_pct": [
+                19.8,
+                38.1,
+                19.6
+              ]
+            },
+            {
+              "alive": 20,
+              "boss_from_anchor_m": 81.0,
+              "boss_health_pct": 18.8,
+              "players": 20,
+              "t_s": 390,
+              "units_health_pct": [
+                19.7,
+                18.8,
+                19.5
+              ]
+            },
+            {
+              "alive": 20,
+              "boss_from_anchor_m": 81.0,
+              "boss_health_pct": 19.3,
+              "players": 20,
+              "t_s": 420,
+              "units_health_pct": [
+                19.3,
+                19.4,
+                0.0
+              ]
+            },
+            {
+              "alive": 20,
+              "boss_from_anchor_m": 81.0,
+              "boss_health_pct": 3.9,
+              "players": 20,
+              "t_s": 450,
+              "units_health_pct": [
+                3.9,
+                19.0
+              ]
+            },
+            {
+              "alive": 20,
+              "boss_from_anchor_m": 0.0,
+              "boss_health_pct": 10.0,
+              "players": 20,
+              "t_s": 480,
+              "units_health_pct": [
+                10.0,
+                0.0
+              ]
+            }
+          ]
+        }
+      ],
+      "boss_creature_id": 50472,
+      "boss_max_health": 2400000,
+      "difficulty": "normal",
+      "encounter": "prime_evolutionary_operants",
+      "event": null,
+      "group": [
+        {
+          "abilities": {
+            "damage": 19,
+            "heal": 0,
+            "interrupt": 3
+          },
+          "armor": 10050,
+          "assault_rating": 11308,
+          "class": "Warrior",
+          "gear": [
+            92197,
+            92198,
+            92199,
+            92200,
+            92201,
+            92202,
+            92249
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "tank"
+        },
+        {
+          "abilities": {
+            "damage": 15,
+            "heal": 1,
+            "interrupt": 1
+          },
+          "armor": 8040,
+          "assault_rating": 11308,
+          "class": "Stalker",
+          "gear": [
+            92209,
+            92210,
+            92211,
+            92212,
+            92213,
+            92214,
+            92255
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "tank"
+        },
+        {
+          "abilities": {
+            "damage": 11,
+            "heal": 8,
+            "interrupt": 1
+          },
+          "armor": 8040,
+          "assault_rating": 11308,
+          "class": "Medic",
+          "gear": [
+            92209,
+            92210,
+            92211,
+            92212,
+            92213,
+            92214,
+            92253
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "healer"
+        },
+        {
+          "abilities": {
+            "damage": 13,
+            "heal": 7,
+            "interrupt": 3
+          },
+          "armor": 6030,
+          "assault_rating": 11308,
+          "class": "Esper",
+          "gear": [
+            92227,
+            92228,
+            92229,
+            92230,
+            92231,
+            92232,
+            92259
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "healer"
+        },
+        {
+          "abilities": {
+            "damage": 10,
+            "heal": 5,
+            "interrupt": 2
+          },
+          "armor": 6030,
+          "assault_rating": 11308,
+          "class": "Spellslinger",
+          "gear": [
+            92227,
+            92228,
+            92229,
+            92230,
+            92231,
+            92232,
+            92257
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "healer"
+        },
+        {
+          "abilities": {
+            "damage": 11,
+            "heal": 8,
+            "interrupt": 1
+          },
+          "armor": 8040,
+          "assault_rating": 11308,
+          "class": "Medic",
+          "gear": [
+            92209,
+            92210,
+            92211,
+            92212,
+            92213,
+            92214,
+            92253
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "healer"
+        },
+        {
+          "abilities": {
+            "damage": 13,
+            "heal": 7,
+            "interrupt": 3
+          },
+          "armor": 6030,
+          "assault_rating": 11308,
+          "class": "Esper",
+          "gear": [
+            92227,
+            92228,
+            92229,
+            92230,
+            92231,
+            92232,
+            92259
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "healer"
+        },
+        {
+          "abilities": {
+            "damage": 15,
+            "heal": 1,
+            "interrupt": 1
+          },
+          "armor": 8040,
+          "assault_rating": 11308,
+          "class": "Stalker",
+          "gear": [
+            92209,
+            92210,
+            92211,
+            92212,
+            92213,
+            92214,
+            92255
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "dps"
+        },
+        {
+          "abilities": {
+            "damage": 10,
+            "heal": 5,
+            "interrupt": 2
+          },
+          "armor": 6030,
+          "assault_rating": 11308,
+          "class": "Spellslinger",
+          "gear": [
+            92227,
+            92228,
+            92229,
+            92230,
+            92231,
+            92232,
+            92257
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "dps"
+        },
+        {
+          "abilities": {
+            "damage": 18,
+            "heal": 0,
+            "interrupt": 1
+          },
+          "armor": 10050,
+          "assault_rating": 11308,
+          "class": "Engineer",
+          "gear": [
+            92197,
+            92198,
+            92199,
+            92200,
+            92201,
+            92202,
+            92251
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "dps"
+        },
+        {
+          "abilities": {
+            "damage": 13,
+            "heal": 7,
+            "interrupt": 3
+          },
+          "armor": 6030,
+          "assault_rating": 11308,
+          "class": "Esper",
+          "gear": [
+            92227,
+            92228,
+            92229,
+            92230,
+            92231,
+            92232,
+            92259
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "dps"
+        },
+        {
+          "abilities": {
+            "damage": 19,
+            "heal": 0,
+            "interrupt": 3
+          },
+          "armor": 10050,
+          "assault_rating": 11308,
+          "class": "Warrior",
+          "gear": [
+            92197,
+            92198,
+            92199,
+            92200,
+            92201,
+            92202,
+            92249
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "dps"
+        },
+        {
+          "abilities": {
+            "damage": 15,
+            "heal": 1,
+            "interrupt": 1
+          },
+          "armor": 8040,
+          "assault_rating": 11308,
+          "class": "Stalker",
+          "gear": [
+            92209,
+            92210,
+            92211,
+            92212,
+            92213,
+            92214,
+            92255
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "dps"
+        },
+        {
+          "abilities": {
+            "damage": 10,
+            "heal": 5,
+            "interrupt": 2
+          },
+          "armor": 6030,
+          "assault_rating": 11308,
+          "class": "Spellslinger",
+          "gear": [
+            92227,
+            92228,
+            92229,
+            92230,
+            92231,
+            92232,
+            92257
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "dps"
+        },
+        {
+          "abilities": {
+            "damage": 18,
+            "heal": 0,
+            "interrupt": 1
+          },
+          "armor": 10050,
+          "assault_rating": 11308,
+          "class": "Engineer",
+          "gear": [
+            92197,
+            92198,
+            92199,
+            92200,
+            92201,
+            92202,
+            92251
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "dps"
+        },
+        {
+          "abilities": {
+            "damage": 13,
+            "heal": 7,
+            "interrupt": 3
+          },
+          "armor": 6030,
+          "assault_rating": 11308,
+          "class": "Esper",
+          "gear": [
+            92227,
+            92228,
+            92229,
+            92230,
+            92231,
+            92232,
+            92259
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "dps"
+        },
+        {
+          "abilities": {
+            "damage": 19,
+            "heal": 0,
+            "interrupt": 3
+          },
+          "armor": 10050,
+          "assault_rating": 11308,
+          "class": "Warrior",
+          "gear": [
+            92197,
+            92198,
+            92199,
+            92200,
+            92201,
+            92202,
+            92249
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "dps"
+        },
+        {
+          "abilities": {
+            "damage": 15,
+            "heal": 1,
+            "interrupt": 1
+          },
+          "armor": 8040,
+          "assault_rating": 11308,
+          "class": "Stalker",
+          "gear": [
+            92209,
+            92210,
+            92211,
+            92212,
+            92213,
+            92214,
+            92255
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "dps"
+        },
+        {
+          "abilities": {
+            "damage": 10,
+            "heal": 5,
+            "interrupt": 2
+          },
+          "armor": 6030,
+          "assault_rating": 11308,
+          "class": "Spellslinger",
+          "gear": [
+            92227,
+            92228,
+            92229,
+            92230,
+            92231,
+            92232,
+            92257
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "dps"
+        },
+        {
+          "abilities": {
+            "damage": 18,
+            "heal": 0,
+            "interrupt": 1
+          },
+          "armor": 10050,
+          "assault_rating": 11308,
+          "class": "Engineer",
+          "gear": [
+            92197,
+            92198,
+            92199,
+            92200,
+            92201,
+            92202,
+            92251
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "dps"
+        }
+      ],
+      "group_size": 20,
+      "joiners": 0,
+      "kill": true,
+      "name": "Prime Evolutionary Operants",
+      "open_world": false,
+      "result": "killed",
+      "roles": {
+        "dps": 13,
+        "healer": 5,
+        "tank": 2
+      },
+      "settings": {
+        "attempts": 1,
+        "dodge": 0.7,
+        "engage_delay_ms": 2000,
+        "gear": "dungeon",
+        "overrides": {
+          "boss_damage_scale": null,
+          "boss_health": null
+        },
+        "resources": "unlimited",
+        "seed": 1,
+        "strategy": "BezgelorWorld.EncounterSim.Strategies.InitializationCoreY83",
+        "tick_ms": 400,
+        "time_limit_s": 840
+      },
+      "time_to_kill_s": 493.1,
+      "wipes": 0,
+      "world_id": 3040
+    }
+  ],
+  "schema": "bezgelor.encounter_sim.v1",
+  "summary": [
+    {
+      "boss_max_health": 2400000,
+      "deaths": 0,
+      "encounter": "prime_evolutionary_operants",
+      "kills": 1,
+      "max_time_to_kill_s": 493.1,
+      "median_time_to_kill_s": 493.1,
+      "min_time_to_kill_s": 493.1,
+      "name": "Prime Evolutionary Operants",
+      "reference": "Radiation Bath first at 27 s, then every ~26 s, 40 s after a Transmission; switches at 60 and 20 % (RaidCore); Nanostrain Infusion at 15 stacks corrupts a Purifier; the developers called the raid a boss in a box, under 30 minutes in all; no published kill time",
+      "runs": 1,
+      "wipes": 0
+    }
+  ]
+}
