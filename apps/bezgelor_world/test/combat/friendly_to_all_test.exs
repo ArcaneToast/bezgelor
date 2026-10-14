@@ -70,6 +70,22 @@ defmodule BezgelorWorld.Combat.FriendlyToAllTest do
     assert hit?(ctx, player, giver, 400)
   end
 
+  test "a Protostar Bot (local faction, no quests) can't be hurt at default reputation; at hostile it can", ctx do
+    player = enter_player(ctx.zone, 5, position: @pos, class: 1, level: 1, health: 5_000, faction: 167)
+    on_exit(fn -> BezgelorWorld.Progress.ReputationCache.delete(5) end)
+    bot = spawn_creature(ctx.world_id, ahead(@pos, 0.0, 2.5), creature_id: 13_821, level: 1, health: 400, faction: 255)
+
+    cast(ctx.zone, player, @warrior_builder, bot)
+    Process.sleep(1_200)
+    cast(ctx.zone, player, @warrior_builder, bot, 2)
+    Process.sleep(1_500)
+    assert creature(ctx.zone, bot).entity.health == 400
+
+    # Shunned with Protostar: the client shows it hostile.
+    BezgelorWorld.Progress.ReputationCache.put(5, %{255 => -10_000.0})
+    assert hit?(ctx, player, bot, 400)
+  end
+
   test "a creature of the player's own side still can't be hurt", ctx do
     # 167 (Exiles) -> 171 (Exile NPC) is Beloved.
     player = enter_player(ctx.zone, 3, position: @pos, class: 1, level: 1, health: 5_000, faction: 167)

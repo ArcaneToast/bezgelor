@@ -118,10 +118,13 @@ The mines (21287 and the rest) are activated, not attacked.
 
 * **Default reputation.** With no reputation amount, the client sees the "X
   Friendly" local factions (Lopp Friendly 363, Protostar 255, Naturalists 615
-  and others) as neutral, nameplates included. Their quest givers and vendors
-  are protected by our service-NPC rule; their other creatures (a Protostar
-  bot with no quests) can be hit. Whether retail sent starting reputations for
-  these factions is unknown; nothing in the client's tables gives one.
+  and others) as neutral, nameplates included. Owner decision (2026-10-14):
+  they start at peace. A player with no reputation with such a faction can't
+  hurt its creatures (quest givers, vendors and the rest, a Protostar Bot
+  included) and they can't hurt the player, until the reputation turns hostile.
+  Friendly To All (219) and every quest kill target stay fightable
+  (`Faction.at_peace?/3`). Whether retail sent starting reputations for these
+  factions is unknown; nothing in the client's tables gives one.
 * **The turret's mechanic is not built.** It should cast "Charging" (85469, an
   8 s cast) while immune to damage ("Turret Immune" 85474, SpellEffectImmunity
   to Damage). An interrupt applies "Moment of Opportunity" (85472), which
