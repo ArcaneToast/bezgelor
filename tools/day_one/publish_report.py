@@ -41,6 +41,11 @@ QUEST_ISSUES = {
     3487: 178, 4536: 178, 6662: 178, 6999: 178, 7022: 178, 6968: 178, 6667: 178, 4952: 178, 3765: 178,  # still stuck after the quest audit
     3780: 102,  # no spawn
     9087: 128, 6623: 127,
+    5714: 342, 5758: 342, 5693: 342, 6878: 342, 8804: 342,  # EnterZone / find-the-place objectives with no place
+    6606: 343, 6890: 343, 5501: 343, 6648: 343,  # CompleteEvent for events that are not open-world
+    6612: 353, 6656: 354,  # Sobering Up; Baiting the Giant
+    6584: 344,  # Tracking Mistclaw
+    6779: 345, 5633: 345,  # type 5 objectives with nothing to activate
 }
 
 # Blocker kinds and the issue that explains them.
@@ -202,6 +207,7 @@ def markdown(r):
     lines.append("| | |")
     lines.append("|---|---|")
     lines.append(f"| Commit | `{fmt(r['commit'])}` |")
+    lines.append(f"| Race | {fmt(r.get('race') or 'human')} |")
     lines.append(f"| Start | {fmt(r['start'])} |")
     lines.append(f"| Result | {fmt(r['result'])}, level {fmt(r['final_level'])} of {fmt(r['target_level'])} |")
     lines.append(f"| Runtime | {fmt(r['runtime_s'])} s (budget {fmt(r['time_budget_s'])} s) |")

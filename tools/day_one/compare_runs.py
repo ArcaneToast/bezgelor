@@ -94,14 +94,14 @@ def render(title, before, after, intro):
     lines += [
         "## Result per run",
         "",
-        "| Run | Class | Level | Runtime (s) | Quests completed | Deaths | Taken, not finished | Earlier: level | Earlier: quests | Earlier: deaths |",
-        "|---|---|---|---|---|---|---|---|---|---|",
+        "| Run | Class | Report | Level | Runtime (s) | Quests completed | Deaths | Taken, not finished | Earlier: level | Earlier: quests | Earlier: deaths |",
+        "|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for a in amap:
         b = bmap.get((a["class"], a["faction"], a["race"]))
         name = f"{a['faction']}" + (f", {a['race']}" if a["race"] != "human" else "")
         lines.append(
-            f"| {name} | {a['class']} | {a['final_level']} | {fmt(a['runtime_s'])} | {a['quests_completed']} of {a['quests_attempted']} | {a['deaths']} | {len(a['open_quests'])} | "
+            f"| {name} | {a['class']} | `{a['file'].replace('day-one-', '').replace('.json', '')}` | {a['final_level']} | {fmt(a['runtime_s'])} | {a['quests_completed']} of {a['quests_attempted']} | {a['deaths']} | {len(a['open_quests'])} | "
             + (f"{b['final_level']} | {b['quests_completed']} of {b['quests_attempted']} | {b['deaths']} |" if b else " | | |")
         )
     lines += ["", "## Seconds at which each level was reached", ""]
