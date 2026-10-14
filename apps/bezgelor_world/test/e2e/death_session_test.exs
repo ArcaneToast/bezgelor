@@ -167,10 +167,11 @@ defmodule BezgelorWorld.E2E.DeathSessionTest do
     # Wake at Holo-Crypt: back at full health, then the move.
     client = TestClient.clear(client) |> accept(s.ghost, 0x02)
     {client, _} = TestClient.expect(client, :server_entity_death_state, 5_000)
-    {client, _} = TestClient.expect(client, :server_change_world, 10_000)
-    client = TestClient.send_packet(client, :client_entered_world, <<0::little-16>>)
-    {client, _} = TestClient.expect(client, :server_player_entered_world, 90_000)
-    {client, _} = TestClient.collect(client, 500)
+    # The Holo-Crypt is in the same world: moved in place behind a loading screen.
+    {client, _} = TestClient.expect(client, :server_loading_screen, 10_000)
+    {client, _} = TestClient.expect(client, :server_movement_control, 10_000)
+    {client, packets} = TestClient.collect(client, 500)
+    refute Enum.any?(packets, fn {op, _} -> op == :server_change_world end)
 
     TestClient.close(client)
   end

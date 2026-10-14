@@ -42,6 +42,12 @@ DailyRewards, LiveEvents, SuggestedContent, StoreContent.
 | Suggested Content | `ContentFinderLib.GetSuggestedContent()` | the client, from the content finder and quests |
 | Store | `StorefrontLib.GetBanners()` (RotatingBannerLocation) | an HTTP JSON file at an address in the client's tables (§4) |
 
+**When it opens (2026-10-14).** `OnCharacterCreated` has no other condition, and the client fires
+`CharacterCreated` on every ServerPlayerCreate, which follows every ServerChangeWorld; so the window
+reopened after every teleport while every teleport was a world change. Teleports within the open
+world now move the player in place behind ServerLoadingScreen (no ServerPlayerCreate):
+`docs/research/2026-10-14-teleport-arrival-and-welcome.md` section 1.
+
 ## 2. The Live Events box
 
 ### Lua (`LiveEvents.lua`)

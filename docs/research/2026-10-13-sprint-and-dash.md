@@ -106,6 +106,16 @@ telemetry `[:bezgelor, :mobility, :dash]` (direction) and `[:bezgelor, :mobility
 and the held sprint spell; the sprint auras are in its aura list. GM: `!character resource 5 <n>` /
 `!character resource 16 <n>` change Endurance and Dash.
 
+## The meter out of combat (client test, 2026-10-14)
+
+Reported: out of combat the sprint meter is not visible and does not fill or refill; in combat it
+appears, drains and refills. That is the client's rule, not a missing update: `SprintMeter.lua`
+shows the bar only while Endurance is below its maximum (`SprintBG:Show(bIsMoveable or not
+bAtMaxSprint or bJustFilledSprint)`, hidden again 0.4 s after it fills), and out of combat the
+sprint costs nothing (Sprint - Tier 2, 80529; text 410773 "Outside of combat, you'll constantly
+sprint, without tiring"), so Endurance stays full. Retail looked the same. Details:
+`docs/research/2026-10-14-teleport-arrival-and-welcome.md` section 3.
+
 ## Designed values
 
 Listed in `docs/design/designed-values.md`, "Movement: sprint and dash": start full, the per-second

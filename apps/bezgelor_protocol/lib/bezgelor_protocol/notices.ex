@@ -74,13 +74,18 @@ defmodule BezgelorProtocol.Notices do
     |> Enum.join(" ")
   end
 
-  # The client's broadcast window renders its text as AML inside a <T> tag
-  # (FloatTextPanel.lua `OnRealmBroadcastTierHigh`). A raw newline does not break
-  # a line in AML; `<BR />` does (ZoneMap.lua builds lines with it). So the window
-  # gets the title, a blank line, the body with each of its lines kept, and the link.
-  @br "<BR />"
+  # The client's broadcast window is an MLWindow whose text is AML inside a <T> tag
+  # (FloatTextPanel.lua `OnRealmBroadcastTierHigh`, FloatTextPanel.xml `RealmBroadcastText`).
+  # A newline inside the <T> breaks the line: the client's own character select box
+  # joins its realm messages with "\n" inside one <T> (Character.lua
+  # `HelperServerMessages`, MLWindow `RealmMessage`). There is no BR element: the
+  # string "BR" is nowhere in WildStar64.exe, so `<BR />` was dropped and the
+  # lines ran together (docs/research/2026-10-14-teleport-arrival-and-welcome.md).
+  # So the window gets the title, a blank line, the body with each of its lines
+  # kept, and the link.
+  @br "\n"
 
-  @doc "The notice's window text: title, blank line, body lines, blank line, link (AML line breaks)."
+  @doc "The notice's window text: title, blank line, body lines, blank line, link (newlines, which AML keeps)."
   @spec window_text(Notice.t()) :: String.t()
   def window_text(%Notice{title: title, body: body, link: link}) do
     body_lines =

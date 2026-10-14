@@ -9,6 +9,7 @@ defmodule BezgelorProtocol.ClientOracle.TravelPacketsTest do
   alias BezgelorProtocol.Packets.World.{
     ClientRapidTransport,
     ServerGenericError,
+    ServerLoadingScreen,
     ServerMovementControlRemove,
     ServerWorldEnter
   }
@@ -54,6 +55,24 @@ defmodule BezgelorProtocol.ClientOracle.TravelPacketsTest do
       assert packet.yaw == 1.25
       assert :ok = ClientOracle.accepts?(:server_change_world, ClientOracle.encode(ServerWorldEnter, packet))
     end
+  end
+
+  test "in-world teleport: the entity command that puts the player's unit down, accepted whole, rejected when cut short" do
+    payload =
+      BezgelorProtocol.CreatureMovement.encode(
+        0x2000_1234,
+        BezgelorProtocol.Teleport.relocate_commands({5774.64, -866.81, -2559.21}, {2.46, 0.0, 0.0})
+      )
+
+    assert {:ok, %{consumed_bits: bits}} = ClientOracle.unpack(:server_entity_command, payload)
+    assert bits > 0
+    assert {:error, _} = ClientOracle.accepts?(:server_entity_command, cut(payload))
+  end
+
+  test "ServerLoadingScreen (0x083C) has no fields" do
+    payload = ClientOracle.encode(ServerLoadingScreen, %ServerLoadingScreen{})
+    assert payload == <<>>
+    assert {:ok, %{consumed_bits: 0}} = ClientOracle.unpack(:server_loading_screen, payload)
   end
 
   test "ServerMovementControlRemove (0x0639) has no fields" do

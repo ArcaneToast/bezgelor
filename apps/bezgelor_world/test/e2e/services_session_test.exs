@@ -475,7 +475,8 @@ defmodule BezgelorWorld.E2E.ServicesSessionTest do
     client = stuck(client, 1, 9)
     {client, _} = TestClient.expect(client, :server_spell_start)
     {client, _} = TestClient.expect(client, :server_spell_go, 15_000)
-    {client, _} = TestClient.expect(client, :server_change_world, 15_000)
+    # The terminal is in the same world: moved in place behind a loading screen.
+    {client, _} = TestClient.expect(client, :server_loading_screen, 15_000)
 
     c = Characters.get_character(p.character.id)
     {tx, _, tz} = @terminal
@@ -571,7 +572,8 @@ defmodule BezgelorWorld.E2E.ServicesSessionTest do
     client = TestClient.send_packet(client, :client_cast_spell, cast_packet(21, 500))
     {client, _} = TestClient.expect(client, :server_spell_start)
     {client, _} = TestClient.expect(client, :server_spell_go, 15_000)
-    {client, _} = TestClient.expect(client, :server_change_world, 15_000)
+    # The terminal is in the same world: moved in place behind a loading screen.
+    {client, _} = TestClient.expect(client, :server_loading_screen, 15_000)
 
     c = Characters.get_character(p.character.id)
     {tx, _, tz} = @terminal

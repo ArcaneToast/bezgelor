@@ -1457,6 +1457,31 @@ messages; everything below is ours.
 
 ## Travel and taxis
 
+- **A teleport within the open world the player is in moves the player in place, behind a
+  loading screen, without a world change:** ServerMovementControlRemove, a ServerEntityCommand
+  for the player's own unit (state default, move defaults, the facing, the position, none
+  blended), ServerLoadingScreen, ServerMovementControl. The player stays in its zone instance;
+  the zone is told it arrived (`Zone.Instance.player_relocated/4`: an Eldan Teleporter pad it
+  lands on starts disarmed), the other players get the same entity command, the destination is
+  saved. Why: every ServerChangeWorld must be followed by ServerPlayerCreate (its handler,
+  0x1403b6de0, empties the item list ServerPlayerCreate fills), and the client fires the Lua
+  event `CharacterCreated` on every ServerPlayerCreate (0x1403b5f80), which opens the Welcome
+  window (WelcomeWindow.lua `OnCharacterCreated`, no other condition but a tutorial zone) and
+  re-runs every addon's first-entry code. ServerLoadingScreen (handler 0x14043e580) shows the
+  loading screen for the current world, at least 1000 ms, without that teardown; NexusForever
+  has the message and never sends it, and re-adds the player instead. That retail used it for
+  in-world teleports is our reading of the client (nothing else would need it). Applies to
+  Recall, `!teleport` in the same world, `!stuck`, the Holo-Crypt, the Eldan Teleporters, the
+  taxi's teleport fallback and spell teleports. Where: `BezgelorProtocol.Teleport.in_world?/2`,
+  `relocate/2`; `config :bezgelor_world, in_world_teleport: false` restores the full world
+  change. Status: designed (client behaviour read from the binary; to confirm in the client).
+- **A mounted player, instanced worlds and other worlds keep the full world change**
+  (ServerChangeWorld, ServerPlayerCreate, ClientEnteredWorld). Why: the mount is its own unit
+  that the in-place move would leave behind; instance entry, exit and resets are built on the
+  world entry; another world needs the map load. A world change still opens the Welcome window,
+  as the client's own addon does after every ServerPlayerCreate. Where:
+  `BezgelorProtocol.Teleport.in_world?/2`. Status: designed.
+
 - **Taxi flight:** the player's own unit flies the route's spline at
   **30 u/s** (from the "Generic Speeder - Settler Mini-Taxi - Exile - Speed
   30" creature's name; the tables have no speed). Server position updates once
@@ -1852,10 +1877,23 @@ vendor and bind prompts itself; the server supplies the data and the rules.
   Where: `bezgelor_protocol/ability_packets.ex` `system_abilities/0`,
   `handler/cast_spell_handler.ex`. Status: client rule (lookup) + designed (grant,
   slots).
-- **A recall arrives 3 units in front of the terminal**, facing the way it faces,
-  in the bind point's world and (since object spawns lost their Area) the zone
-  of the nearest creature spawn. Where: `bind_point.ex` `@arrival_distance`,
-  `nearest_zone/3`. Status: designed.
+- **A recall arrives at the terminal's arrival spot: the WorldLocation2 row beside it**
+  (radius at most 3, 1.5 to 7 m away across the ground, 0.5 to 2 m above the terminal's
+  origin; the one nearest 4 m), at that row's position and facing (the terminal's facing when
+  the row has the identity quaternion). Why: the terminal's spawn position is the foot of its
+  model, about 1 m below its platform, and the client does not lift a teleported player out of
+  the ground (`!teleport transmat Skywatch` landed half inside the platform). 30 of the 44
+  located terminals have such a row and 5 more one on the terminal itself (WorldLocation2 1731 beside Skywatch's, 1726 beside
+  Gallow's), 0.77 to 1.44 m above the terminal, most 4 to 5 m from it; no client table names
+  them, so the match is derived from the rows (docs/research/2026-10-14-teleport-arrival-and-welcome.md).
+  Used by Recall, `!teleport transmat`, `!stuck`, the Holo-Crypt at a terminal and the housing
+  exit. Where: `bind_point.ex` `spot/3`, `@spot_*`. Status: derived.
+- **Without a row beside it: 3 units in front of the terminal**, facing the way it faces,
+  **1.5 above its origin** (the median row height 1.0 plus 0.5 to drop rather than stick); with
+  only a row on the terminal itself (under 1.5 m away), 3 units in front at that row's height
+  plus 0.5. In the bind point's world and (since object spawns lost their Area) the zone of the
+  nearest creature spawn, or the row's zone. Where: `bind_point.ex` `@arrival_distance`,
+  `@platform_lift`, `@spot_margin`, `nearest_zone/3`. Status: designed.
 - **Recall is Spell4 49881 (GameFormula 971): 10 second cast, 20 minute cooldown
   (SpellCoolDown 168, shared with the hearthstone spell 8568); the cooldown is
   kept in `characters.recall_ready_at` so a relog doesn't reset it, and applies
@@ -3678,6 +3716,14 @@ numbers and the delivery rules below are ours.
   notices. Where: `BezgelorProtocol.Notices.in_world/2`. Status: designed.
 - **In-game text is `Title: body link`.** Why: one line that reads naturally in chat and in the
   window. Where: `BezgelorProtocol.Notices.text/1`. Status: designed.
+- **The broadcast window's text is the title, a blank line, each body line, a blank line and
+  the link, separated by newlines (`"\n"`).** Why: the window is an MLWindow and a newline
+  inside its `<T>` breaks the line (the client's own character select box joins its realm
+  messages with `"\n"` inside one `<T>`, Character.lua `HelperServerMessages`); there is no BR
+  element (the string "BR" is not in WildStar64.exe), so the earlier `<BR />` was dropped and
+  the lines ran together. Whether two newlines show an empty line is for the client test.
+  Where: `BezgelorProtocol.Notices.window_text/1`. Status: taken from the client's UI scripts
+  (the layout is designed).
 - **No `<`, `>` or `&` in a notice.** Why: the client puts the text inside its own markup (the
   character select box with `SetAML`, the broadcast window inside a `<T>` tag), where those
   characters break the line. Where: `BezgelorDb.Schema.Notice`. Status: taken from the client's

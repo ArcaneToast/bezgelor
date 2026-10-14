@@ -111,8 +111,82 @@ defmodule BezgelorWorld.Travel.TeleportTest do
     end)
   end
 
-  test "teleport within the same world: leaves the instance, re-adds the player in NexusForever order",
+  test "teleport within the same open world: moved in place behind a loading screen, no world change",
        %{character: character, state: state} do
+    state = log_in(state, character)
+    guid = EntityId.player(character.id)
+    zone = {@world_a, 1}
+
+    other = %Entity{
+      guid: EntityId.player(character.id + 1_000_000),
+      type: :player,
+      name: "O",
+      level: 1,
+      position: {0.0, 0.0, 0.0},
+      rotation: {0.0, 0.0, 0.0}
+    }
+
+    :ok = Instance.enter(zone, other, %{character | id: character.id + 1_000_000, name: "O"}, fake_connection())
+
+    destination = {100.0, 50.0, -200.0}
+
+    assert {:ok, packets, state} =
+             Teleport.teleport_to(state, %{
+               world_id: @world_a,
+               position: destination,
+               rotation: {1.5, 0.0, 0.0},
+               source: :recall
+             })
+
+    # No ServerChangeWorld, so no ServerPlayerCreate and no CharacterCreated in the client
+    # (the Welcome window): control taken, the unit put down, the loading screen, control back.
+    assert [
+             :server_movement_control_remove,
+             :server_entity_command,
+             :server_loading_screen,
+             :server_movement_control
+           ] = opcodes(packets)
+
+    {:server_entity_command, command} = List.keyfind(packets, :server_entity_command, 0)
+    # The player's own unit (guid in the first 32 bits); the encoding is oracle-tested
+    # in bezgelor_protocol's travel_packets_test.exs.
+    assert <<^guid::little-32, _::binary>> = command
+
+    # The other player sees it move; nobody sees it go.
+    assert_receive {:other_got, :server_entity_command}
+    refute_received {:other_got, :server_entity_destroy}
+
+    # Still in the same zone instance, at the destination, nothing pending.
+    assert {:ok, %Entity{position: ^destination, rotation: {1.5, +0.0, +0.0}}} = Instance.get_entity(zone, guid)
+    assert Instance.player_count(zone) == 2
+    refute Map.has_key?(state.session_data, :pending_teleport)
+    assert state.session_data.world_id == @world_a
+    assert state.session_data.entity.position == destination
+
+    saved = Characters.get_character(character.id)
+    assert {saved.world_id, saved.location_x} == {@world_a, 100.0}
+
+    # The next teleport needs no ClientEnteredWorld first.
+    assert {:ok, [_ | _], _state} = Teleport.teleport_to(state, %{world_id: @world_a, position: {0.0, 0.0, 0.0}})
+  end
+
+  test "a mounted player, and in_world_teleport off, take the full world change" do
+    session = %{world_id: @world_a, entity_guid: 5, instance_id: 1}
+    location = %{world_id: @world_a, position: {0.0, 0.0, 0.0}, instance_id: 1, instance: nil}
+    assert Teleport.in_world?(session, location)
+    refute Teleport.in_world?(Map.put(session, :mount_guid, 6), location)
+    refute Teleport.in_world?(session, %{location | world_id: @world_b})
+    refute Teleport.in_world?(%{session | instance_id: 7}, %{location | instance_id: 7})
+
+    Application.put_env(:bezgelor_world, :in_world_teleport, false)
+    on_exit(fn -> Application.delete_env(:bezgelor_world, :in_world_teleport) end)
+    refute Teleport.in_world?(session, location)
+  end
+
+  test "teleport within the same world with in_world_teleport off: leaves the instance, re-adds the player in NexusForever order",
+       %{character: character, state: state} do
+    Application.put_env(:bezgelor_world, :in_world_teleport, false)
+    on_exit(fn -> Application.delete_env(:bezgelor_world, :in_world_teleport) end)
     state = log_in(state, character)
     guid = EntityId.player(character.id)
     zone = {@world_a, 1}
@@ -218,8 +292,9 @@ defmodule BezgelorWorld.Travel.TeleportTest do
     state = log_in(state, character)
     :ok = Characters.set_experience(character.id, 50_000, 10)
 
+    # Another world: the full add-to-map sequence (within a world there is none).
     assert {:ok, _packets, state} =
-             Teleport.teleport_to(state, %{world_id: @world_a, position: {1.0, 2.0, 3.0}})
+             Teleport.teleport_to(state, %{world_id: @world_b, position: {1.0, 2.0, 3.0}})
 
     assert state.session_data.character.level == 10
     # The Ability bag order the client is sent is the one casts are resolved with.
@@ -349,8 +424,10 @@ defmodule BezgelorWorld.Travel.TeleportTest do
       {:reply_multi_world_encrypted, packets, state} =
         ClientChatHandler.handle(chat("!teleport coordinates 4.5 5 6"), state)
 
-      assert %{world_id: @world_a} = change_world(packets)
-      state = enter_world(state)
+      # The current world: moved in place, no world change.
+      assert :server_loading_screen in opcodes(packets)
+      refute List.keyfind(packets, :server_world_enter, 0)
+      assert state.session_data.entity.position == {4.5, 5.0, 6.0}
 
       {:reply_multi_world_encrypted, packets, _state} =
         ClientChatHandler.handle(chat("!port location 75"), state)

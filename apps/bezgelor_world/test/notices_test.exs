@@ -43,11 +43,11 @@ defmodule BezgelorWorld.NoticesTest do
     notice(%{title: "Draft", status: "draft"})
 
     Delivery.deliver(1, 2, self())
-    assert broadcasts() == [{0, "Release 0.2<BR /><BR />New: adventures."}, {2, "Found a bug? Type !bug in chat"}]
+    assert broadcasts() == [{0, "Release 0.2\n\nNew: adventures."}, {2, "Found a bug? Type !bug in chat"}]
 
     # The next login: the window again (owner decision: every login while published).
     Delivery.deliver(1, 2, self())
-    assert broadcasts() == [{0, "Release 0.2<BR /><BR />New: adventures."}, {2, "Found a bug? Type !bug in chat"}]
+    assert broadcasts() == [{0, "Release 0.2\n\nNew: adventures."}, {2, "Found a bug? Type !bug in chat"}]
 
     # Another account still gets the window.
     Delivery.deliver(9, 10, self())
@@ -61,7 +61,7 @@ defmodule BezgelorWorld.NoticesTest do
 
     {:ok, _} = Notices.update(n, %{body: "Now with notes."})
     Delivery.deliver(1, 2, self())
-    assert broadcasts() == [{0, "Release 0.2<BR /><BR />Now with notes."}]
+    assert broadcasts() == [{0, "Release 0.2\n\nNow with notes."}]
   end
 
   test "login sends after the delay; nothing when no notice is active" do

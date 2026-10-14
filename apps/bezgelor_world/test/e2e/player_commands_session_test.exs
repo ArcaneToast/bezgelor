@@ -207,16 +207,14 @@ defmodule BezgelorWorld.E2E.PlayerCommandsSessionTest do
     Instance.player_moved(key, guid, @position, nil)
 
     # -- !stuck: left alone, the player is moved --------------------------------------------------
+    client = TestClient.clear(client)
     {client, lines} = say(client, "!stuck")
     assert Enum.any?(lines, &(&1 =~ "Hold still for 2 seconds"))
 
+    # Within the open world: moved in place behind a loading screen, no world change.
     {client, packets} = TestClient.collect(client, 4_500)
-    assert Enum.any?(packets, fn {op, _} -> op == :server_change_world end), "no ServerChangeWorld after the wait"
-
-    # The map entry again, as the client does it.
-    client = TestClient.send_packet(client, :client_entered_world, <<0::little-16>>)
-    {client, _} = TestClient.expect(client, :server_player_entered_world, 90_000)
-    {client, _} = TestClient.collect(client, 500)
+    assert Enum.any?(packets, fn {op, _} -> op == :server_loading_screen end), "no ServerLoadingScreen after the wait"
+    refute Enum.any?(packets, fn {op, _} -> op == :server_change_world end)
     client = TestClient.clear(client)
 
     assert_receive {:event, :player_unstuck, e}, 2_000

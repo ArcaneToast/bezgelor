@@ -22,17 +22,17 @@ Data records: **reference 808, derived 11077, guess 7831** (19716 records).
 | Game area | reference | derived | guess | chosen in code (guess / all) |
 |---|---:|---:|---:|---:|
 | Instances and bosses | 568 | 10180 | 6701 | 31 / 183 |
-| Open world and spawns | 7 | 281 | 114 | 12 / 74 |
+| Open world and spawns | 7 | 281 | 114 | 12 / 76 |
 | Quests, paths and progression | 0 | 107 | 235 | 12 / 114 |
 | New player experience | 0 | 43 | 94 | 5 / 23 |
 | PvP | 4 | 23 | 30 | 24 / 63 |
 | Housing | 0 | 440 | 0 | 3 / 37 |
 | Crafting | 0 | 0 | 0 | 12 / 70 |
-| Economy and items | 229 | 2 | 657 | 19 / 166 |
+| Economy and items | 229 | 2 | 657 | 19 / 167 |
 | Combat and classes | 0 | 0 | 0 | 26 / 141 |
 | Social | 0 | 0 | 0 | 12 / 93 |
-| Server and tooling | 0 | 1 | 0 | 294 / 566 |
-| **All** | 808 | 11077 | 7831 | 450 / 1530 |
+| Server and tooling | 0 | 1 | 0 | 294 / 567 |
+| **All** | 808 | 11077 | 7831 | 450 / 1534 |
 
 ## Instances and bosses
 
@@ -7073,7 +7073,7 @@ None.
 
 ### Chosen in code
 
-74 entries in the designed-values register: 12 guess or to tune, 52 designed with a stated basis, 7 deviations from NexusForever, 3 taken from the client.
+76 entries in the designed-values register: 12 guess or to tune, 54 designed with a stated basis, 7 deviations from NexusForever, 3 taken from the client.
 
 **Designed spawns (#102)**: 9 entries, 1 guess or to tune.
 
@@ -7092,7 +7092,7 @@ None.
 * A countdown beside a completing objective ("Defeat Kulgha before ...") is not a step; the failure branch of a chain ("The event has failed, but will restart ... (guess)
 * An event named after a WorldZone with no area of its own (Hidden Cavern, Beast Den) starts when a player enters the zone and takes every player in it (scope ... (guess)
 
-**Travel and taxis**: 10 entries, 0 guess or to tune.
+**Travel and taxis**: 12 entries, 0 guess or to tune.
 
 **Travel: Eldan Teleporters and the Exo-Lab doors (#383)**: 11 entries, 3 guess or to tune.
 
@@ -7665,14 +7665,14 @@ Guesses (654 of 883 records; reference 229, derived 0, guess 654):
 
 ### Chosen in code
 
-166 entries in the designed-values register: 19 guess or to tune, 114 designed with a stated basis, 17 deviations from NexusForever, 16 taken from the client.
+167 entries in the designed-values register: 19 guess or to tune, 114 designed with a stated basis, 17 deviations from NexusForever, 17 taken from the client.
 
 **Account layer, costumes, dyes and pets**: 26 entries, 2 guess or to tune.
 
 * Unlocking a costume item costs 75 copper per `powerLevel` (designed, to tune)
 * Vanity pet follow: 3 m beside the owner, re-evaluated once a second when 5 m or more away (NF's constants), walking a straight line at 9 m/s, placed beside t... (designed, to tune)
 
-**Bank, durability, repair, bind points and recall**: 25 entries, 3 guess or to tune.
+**Bank, durability, repair, bind points and recall**: 26 entries, 3 guess or to tune.
 
 * Price of the n-th bought bank bag slot: 5 gold x n (designed, to tune; replaced by the storefront)
 * Dying (to a creature or the world, not in a duel) costs every equipped durable item 10% of its maximum. (designed, to tune)
@@ -7806,7 +7806,7 @@ None.
 
 ### Chosen in code
 
-566 entries in the designed-values register: 294 guess or to tune, 236 designed with a stated basis, 1 deviations from NexusForever, 35 taken from the client.
+567 entries in the designed-values register: 294 guess or to tune, 237 designed with a stated basis, 1 deviations from NexusForever, 35 taken from the client.
 
 **Account security: 2-Step Verification (#21)**: 12 entries, 1 guess or to tune.
 
@@ -7903,7 +7903,7 @@ None.
 
 **Logging, testing and tooling**: 2 entries, 0 guess or to tune.
 
-**Login notices (character select and in game)**: 11 entries, 2 guess or to tune.
+**Login notices (character select and in game)**: 12 entries, 2 guess or to tune.
 
 * Character select shows the titles of the first 3 active notices (guess, to tune in the client test)
 * In game they arrive 5 s after the login world entry (guess, to tune in the client test)

@@ -138,9 +138,12 @@ defmodule BezgelorWorld.Zone.ServiceHooksTest do
     :ok = CharacterServices.set_bind_point(ctx.character.id, 21)
     ServiceHooks.recall(ctx.state, ctx.guid)
 
-    assert_receive {:teleport_to, %{world_id: 51, zone_id: 122, position: {x, _, z}}}
-    # Thayd's terminal is at 4261.58, -2211.159 and the player arrives 3 units in front
-    assert_in_delta :math.sqrt(:math.pow(x - 4261.58, 2) + :math.pow(z + 2211.159, 2)), 3.0, 0.01
+    # Thayd's terminal is at 4261.58, -810.838, -2211.159; the player arrives at the
+    # WorldLocation2 row beside it (15408, in WorldZone 2550), on the platform.
+    assert_receive {:teleport_to, %{world_id: 51, zone_id: 2550, position: {x, y, z}}}
+    assert_in_delta x, 4260.87, 0.01
+    assert_in_delta y, -809.87, 0.01
+    assert_in_delta z, -2207.74, 0.01
 
     ready = CharacterServices.get(ctx.character.id).recall_ready_at
     assert DateTime.diff(ready, DateTime.utc_now()) in 1195..1200

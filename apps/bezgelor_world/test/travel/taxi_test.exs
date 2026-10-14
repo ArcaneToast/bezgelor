@@ -279,7 +279,9 @@ defmodule BezgelorWorld.Travel.TaxiTest do
 
     ops = Enum.map(packets, &elem(&1, 0))
     assert Enum.take(ops, 3) == [:server_combat_reward, :server_interaction_change, :server_movement_control_remove]
-    assert :server_world_enter in ops
-    assert %{location: %{position: @tremor_ridge_wl}} = state.session_data.pending_teleport
+    # Tremor Ridge is in the same world: moved in place behind a loading screen.
+    assert :server_loading_screen in ops
+    refute :server_world_enter in ops
+    assert state.session_data.entity.position == @tremor_ridge_wl
   end
 end

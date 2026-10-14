@@ -160,7 +160,7 @@ defmodule BezgelorWorld.E2E.ClientSessionTest do
     TestClient.send_packet(client, :client_chat, payload)
   end
 
-  test "teleport with a chat command: the world changes and we enter it again", ctx do
+  test "teleport with a chat command within the world: moved in place behind a loading screen", ctx do
     Application.put_env(:bezgelor_world, :gm_commands_for_all, true)
     on_exit(fn -> Application.delete_env(:bezgelor_world, :gm_commands_for_all) end)
 
@@ -168,16 +168,43 @@ defmodule BezgelorWorld.E2E.ClientSessionTest do
     {client, _} = TestClient.collect(client, 500)
     client = TestClient.clear(client)
 
-    # Same world, a short hop; then the client loads and says it's in.
+    # Same world, a short hop: no ServerChangeWorld (so no ServerPlayerCreate, whose
+    # CharacterCreated event opens the Welcome window), only the loading screen; every
+    # packet passes the client's parser (TestClient).
     client = chat(client, "!tele coordinates 4160 -724 -5383")
-    {client, _} = TestClient.expect(client, :server_change_world)
-    client = TestClient.send_packet(client, :client_entered_world, <<647::little-16>>)
-    {client, _} = TestClient.expect(client, :server_player_entered_world)
+    {client, _} = TestClient.expect(client, :server_movement_control_remove)
+    {client, _} = TestClient.expect(client, :server_entity_command)
+    {client, _} = TestClient.expect(client, :server_loading_screen)
+    {client, _} = TestClient.expect(client, :server_movement_control)
+    {client, packets} = TestClient.collect(client, 500)
+    refute Enum.any?(packets, fn {op, _} -> op in [:server_change_world, :server_player_create] end)
 
     player = BezgelorCore.EntityId.player(ctx.character.id)
     {:ok, entity} = BezgelorWorld.Zone.Instance.get_entity({426, 1}, player)
     {x, _, _} = entity.position
     assert_in_delta x, 4160.0, 1.0
+    TestClient.close(client)
+  end
+
+  test "teleport with a chat command to another world: the world changes and we enter it again", ctx do
+    Application.put_env(:bezgelor_world, :gm_commands_for_all, true)
+    on_exit(fn -> Application.delete_env(:bezgelor_world, :gm_commands_for_all) end)
+
+    client = ctx |> log_in() |> enter_world(ctx.character)
+    {client, _} = TestClient.collect(client, 500)
+    client = TestClient.clear(client)
+
+    # Thayd (world 51): ServerChangeWorld, ServerPlayerCreate, then the client loads.
+    client = chat(client, "!tele coordinates 4260 -809 -2207 51")
+    {client, _} = TestClient.expect(client, :server_change_world)
+    {client, _} = TestClient.expect(client, :server_player_create)
+    client = TestClient.send_packet(client, :client_entered_world, <<647::little-16>>)
+    {client, _} = TestClient.expect(client, :server_player_entered_world)
+
+    player = BezgelorCore.EntityId.player(ctx.character.id)
+    {:ok, entity} = BezgelorWorld.Zone.Instance.get_entity({51, 1}, player)
+    {x, _, _} = entity.position
+    assert_in_delta x, 4260.0, 1.0
     TestClient.close(client)
   end
 

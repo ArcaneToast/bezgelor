@@ -48,6 +48,18 @@ defmodule BezgelorProtocol.ClientOracle.NoticePacketsTest do
     end
   end
 
+  test "in game: a window notice with body lines carries its newlines, accepted whole, rejected when cut short" do
+    body = Enum.map_join(1..15, "\n", &"Line #{&1}: #{String.duplicate("x", 50)}")
+    notice = %{longest(1) | title: "Release notes", body: body}
+    packet = Notices.broadcast(notice, :high)
+    assert String.contains?(packet.message, "Release notes\n\nLine 1:")
+    refute String.contains?(packet.message, "<BR")
+
+    payload = ClientOracle.encode(ServerRealmBroadcast, packet)
+    assert :ok = ClientOracle.accepts?(:server_realm_broadcast, payload)
+    assert {:error, _} = ClientOracle.accepts?(:server_realm_broadcast, cut(payload))
+  end
+
   test "in game: non-ASCII text" do
     notice = %{longest(1) | title: "Willkommen auf Bezgelor", body: "Grüße an alle – viel Spaß!", link: nil}
     payload = ClientOracle.encode(ServerRealmBroadcast, Notices.broadcast(notice, :low))

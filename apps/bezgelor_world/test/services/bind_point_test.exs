@@ -116,18 +116,93 @@ defmodule BezgelorWorld.BindPointTest do
     assert :none = BindPoint.find_by_name("Not A Terminal", 167)
   end
 
-  test "a recall arrives 3 units in front of the terminal, facing the same way" do
-    bind_point = BindPoint.get(6)
-    arrival = BindPoint.arrival(bind_point)
-    {x, y, z} = bind_point.position
-    {ax, ay, az} = arrival.position
+  describe "arrival" do
+    test "Skywatch: the WorldLocation2 row beside the terminal, on its platform, not the terminal's foot" do
+      bind_point = BindPoint.get(18)
+      assert %{kind: :location, id: 1731} = bind_point.spot
+      arrival = BindPoint.arrival(bind_point)
+      {_x, y, _z} = bind_point.position
+      {ax, ay, az} = arrival.position
 
-    assert arrival.world_id == 51
-    assert arrival.zone_id == 21
-    assert ay == y
-    assert_in_delta :math.sqrt(:math.pow(ax - x, 2) + :math.pow(az - z, 2)), 3.0, 1.0e-6
-    assert {yaw, +0.0, +0.0} = arrival.rotation
-    assert yaw == bind_point.yaw
+      assert arrival.world_id == 51
+      assert_in_delta ax, 5774.64, 0.01
+      assert_in_delta az, -2559.21, 0.01
+      # The terminal's own y left the player half inside the platform.
+      assert_in_delta ay - y, 0.99, 0.01
+      # The row's facing.
+      assert {yaw, _, _} = arrival.rotation
+      assert_in_delta yaw, 2.46, 0.01
+    end
+
+    test "Gallow: the row 5 m from the terminal, 1.4 m above its foot, in its zone" do
+      bind_point = BindPoint.get(6)
+      arrival = BindPoint.arrival(bind_point)
+      {_x, y, _z} = bind_point.position
+      {_ax, ay, _az} = arrival.position
+
+      assert %{kind: :location, id: 1726} = bind_point.spot
+      assert arrival.world_id == 51
+      assert arrival.zone_id == 21
+      assert_in_delta ay - y, 1.41, 0.01
+    end
+
+    test "30 terminals have a row beside them, 5 only one on the terminal, 9 none" do
+      kinds = BindPoint.all() |> Map.values() |> Enum.frequencies_by(&(&1.spot && &1.spot.kind))
+      assert kinds == %{nil => 9, location: 30, height: 5}
+    end
+
+    test "every located terminal arrives above its foot" do
+      for {_id, bp} <- BindPoint.all() do
+        {_, y, _} = bp.position
+        {_, ay, _} = BindPoint.arrival(bp).position
+        assert ay - y >= 0.5, "#{bp.name}: #{ay - y}"
+      end
+    end
+
+    test "no row beside the terminal: 3 units in front, 1.5 above its foot, facing the same way" do
+      bind_point = %{id: 1, world_id: 51, zone_id: 7, position: {10.0, 5.0, 20.0}, yaw: 0.0, spot: nil}
+      arrival = BindPoint.arrival(bind_point)
+      assert arrival.position == {10.0, 6.5, 23.0}
+      assert arrival.rotation == {0.0, 0.0, 0.0}
+      assert arrival.zone_id == 7
+    end
+
+    test "only a row on the terminal itself: in front of the terminal at that row's height plus a margin" do
+      bind_point = %{id: 1, world_id: 51, zone_id: 7, position: {10.0, 5.0, 20.0}, yaw: 0.0, spot: %{kind: :height, id: 9, y: 6.3}}
+      {_, ay, az} = BindPoint.arrival(bind_point).position
+      assert_in_delta ay, 6.8, 1.0e-6
+      assert_in_delta az, 23.0, 1.0e-6
+    end
+  end
+
+  describe "spot/3" do
+    defp wl(id, {x, y, z}, extra \\ %{}) do
+      Map.merge(
+        %{id: id, worldId: 51, worldZoneId: 3, radius: 1.0, position0: x, position1: y, position2: z, facing0: 0.0, facing1: 0.0, facing2: 0.0, facing3: 1.0},
+        extra
+      )
+    end
+
+    test "picks the row nearest 4 m among those 1.5 to 7 m away and 0.5 to 2 m above" do
+      rows = [
+        wl(1, {6.0, 1.0, 0.0}),
+        wl(2, {4.0, 1.0, 0.0}),
+        # too high, too wide, another world, too far, too low
+        wl(3, {4.1, 5.0, 0.0}),
+        wl(4, {4.1, 1.0, 0.0}, %{radius: 50.0}),
+        wl(5, {4.1, 1.0, 0.0}, %{worldId: 22}),
+        wl(6, {9.0, 1.0, 0.0}),
+        wl(7, {4.1, 0.1, 0.0})
+      ]
+
+      assert %{kind: :location, id: 2, position: {4.0, 1.0, +0.0}, rotation: nil, zone_id: 3} =
+               BindPoint.spot(51, {0.0, 0.0, 0.0}, rows)
+    end
+
+    test "a row on the terminal gives only its height; nothing near gives nil" do
+      assert %{kind: :height, id: 8, y: 1.3} = BindPoint.spot(51, {0.0, 0.0, 0.0}, [wl(8, {0.5, 1.3, 0.0})])
+      assert BindPoint.spot(51, {0.0, 0.0, 0.0}, [wl(6, {9.0, 1.0, 0.0})]) == nil
+    end
   end
 
   describe "the Recall cooldown" do
