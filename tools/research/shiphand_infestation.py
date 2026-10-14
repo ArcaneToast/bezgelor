@@ -124,10 +124,36 @@ b.definition = definition(
 b.encounters = [
     K.boss('cyclopean_parasite', 'Cyclopean Parasite', 1500, ids(26833), 'cyclopean-parasite-25', 'cyclopean-parasite-25-veteran', level=21,
            notes='The final boss of the cargo ship: a Dracus parasite the size of the medical bay.'),
-    K.boss('lashing_fiend', 'Lashing Fiend', 4698, {'normal': 53820, 'veteran': 69871}, 'lashing-fiend-25', 'lashing-fiend-25-veteran', level=21, role='miniboss',
-           notes='The attack on the medical bay. Retail: the veteran fiend of the holdout (Creature2 69871, no normal row); here a Lashing Terror stands in on normal (designed).',
-           record_basis='Creature2 69871 Lashing Fiend (Veteran) - Infestation Shiphand Holdout; archived page lashing-fiend-25-veteran; 53820 Lashing Terror stands in on normal (designed)'),
+    K.boss('lashing_fiend', 'Lashing Fiend', 4698, {'normal': 53820, 'veteran': 69871}, 'lashing-terror-25', 'lashing-fiend-25-veteran', level=21, role='miniboss',
+           hp_normal=K.J.JH['lashing-terror-25'][0],
+           notes='The attack on the medical bay. Retail: the veteran fiend of the holdout (Creature2 69871, no normal row); here a Lashing Terror stands in on normal (designed): its abilities and low-end health (the page pools its normal and veteran rows) are the Lashing Terror\'s, the veteran fiend\'s health is its own page\'s.',
+           record_basis='Creature2 69871 Lashing Fiend (Veteran) - Infestation Shiphand Holdout; archived pages lashing-fiend-25-veteran (health) and lashing-terror-25 (abilities, normal health); 53820 Lashing Terror stands in on normal (designed)'),
 ]
+# -- Level 2: what else the mission does ---------------------------------------------------------------------------------------------
+b.extra['shiphand'] = {
+    'auras': [{
+        'id': 'fumes', 'points': VENTS, 'range': 12.0, 'spell': 42376, 'every_ms': 3000,
+        'start': 'load', 'stop': {'event': EV, 'objective': 228, 'status': 'succeeded'},
+        'provenance': 'guess',
+        'basis': ('Objective 228 "Close the ship vents on the Blue Sparrow" (3) and the spells "Toxic Fumes - Sky Change" (Spell4 30461) and "Bio Contamination - Infestation" (42376: damage every second, tooltip "Inflicts around ... damage every ...s") and '
+                  '"Closing Vent" (42366: a 4 s cast within 2 m) (derived); the vents leak the contamination onto whoever stands within 12 m of an open one, every 3 s, until all three are closed: how far and how often are guesses')}],
+    'waves': [{
+        'id': 'medbay', 'creatures': [{'normal': 36506, 'veteran': 69870}, {'normal': 36505, 'veteran': 69870}], 'sites': [16400, 29168, 32901, 49452], 'pack': 3, 'cap': 9, 'radius': 6.0, 'every_ms': 14000, 'aggro': True,
+        'start': {'event': EV, 'objective': 4698, 'status': 'active'}, 'stop': {'event': EV, 'objective': 4698, 'status': 'succeeded'},
+        'provenance': 'guess',
+        'basis': ('Objective 4698 "Defeat the attack on medbay" (at WorldLocation2 16400 r25) is the veteran "Infestation Shiphand Holdout": Creature2 69870 "Lashing Spawn (Veteran)" are the fiend\'s waves and the 2015-09-29 notes say "(Veteran) The final boss of the medbay holdout will always properly spawn" (reference: '
+                  'https://web.archive.org/web/20220120142917/https://wildstaronline-archive.fandom.com/wiki/Patch_notes/Reloaded; derived: the rows); the normal mission has no rows of its own, so Lashing Horrors and Shredders attack in packs of three every 14 s while fewer than nine stand, '
+                  'until the fiend (a Lashing Terror on normal) is dead (guess)')}],
+    'provenance': 'guess',
+    'basis': 'The vents\' fumes and the medical bay\'s waves; the rest of the mission is the event\'s own (the definition and the phases)',
+}
+
+b.trash = [
+    K.trash('lumbering_parasite', 'Lumbering Parasite', ids(22669), 'lumbering-parasite-25', level=21),
+    K.trash('lashing_horror', 'Lashing Horror', ids(36506), 'lashing-horror-25', level=21),
+    K.trash('scuttling_shredder', 'Scuttling Shredder', ids(36505), 'scuttling-shredder-25', level=21),
+]
+
 b.notes = [
     'Infestation is a shiphand (renamed expedition by the 2015 Reloaded patch). Matching maps 74 (normal), 81 (veteran), 117 (Prime); entered through the group finder, the Transport to Blue Sparrow doors of the Galeras (Exile) and Auroria (Dominion) quests, or !instance enter 1232.',
     'The retail spawn list does not survive; creatures stand on the client\'s anchors of the Blue Sparrow and the X-82 (objective anchors and the unreferenced rows between them). The positions are guesses.',

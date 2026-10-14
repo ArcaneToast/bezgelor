@@ -75,4 +75,60 @@ defmodule BezgelorWorld.Shiphand.InfestationTest do
     assert :ok = activity(zone, {:stop, @event, :failure})
     assert_action(zone, {:match, :finish, :failure})
   end
+
+  defp map_hook(zone, hook, args), do: trigger(zone, "Infestation", hook, args)
+
+  defp contaminations(zone, player), do: Enum.count(actions(zone), &match?({_, {:apply_aura, ^player, 42_376}}, &1))
+
+  describe "Level 2: what else the mission does" do
+    test "an open vent contaminates whoever stands by it, until the three are closed" do
+      zone = zone()
+      player = enter_sturdy(zone, connection(), position: wl(33_178), id: 7_701)
+      flush()
+      assert eventually(fn -> event(zone, @event) end, 3_000)
+
+      map_hook(zone, :on_timer, [{:wave, "none"}, nil])
+      map_hook(zone, :on_timer, [{:aura, "fumes"}, nil])
+      assert eventually(fn -> contaminations(zone, player) == 1 end, 3_000)
+
+      # out of reach of the vents: nothing
+      move(zone, player, wl(33_174))
+      map_hook(zone, :on_timer, [{:aura, "fumes"}, nil])
+      Process.sleep(200)
+      assert contaminations(zone, player) == 1
+
+      move(zone, player, wl(33_178))
+      advance(zone, @event, 228, 3)
+      await_status(zone, @event, 228, :succeeded)
+      map_hook(zone, :on_timer, [{:aura, "fumes"}, nil])
+      Process.sleep(200)
+      assert contaminations(zone, player) == 1, "closed: no more"
+    end
+
+    test "the medical bay is attacked in waves until its fiend is dead" do
+      zone = zone()
+      player = enter_sturdy(zone, connection(), position: wl(49_654), id: 7_701)
+      flush()
+      assert eventually(fn -> event(zone, @event) end, 3_000)
+      move(zone, player, wl(16_400))
+      for id <- [228, 1005, 1007, 229, 230], do: :ok = activity(zone, {:advance, @event, id, 60})
+      await_status(zone, @event, 4698, :active)
+
+      # (the phases' own packs stand there too: the waves count only what they spawned)
+      standing = fn -> alive_of(zone, 36_506) + alive_of(zone, 36_505) end
+      before = standing.()
+      for _ <- 1..4, do: map_hook(zone, :on_timer, [{:wave, "medbay"}, nil])
+      assert eventually(fn -> standing.() == before + 9 end, 5_000)
+      map_hook(zone, :on_timer, [{:wave, "medbay"}, nil])
+      Process.sleep(200)
+      assert standing.() == before + 9, "the cap holds"
+
+      kill_all(zone, [53_820])
+      await_status(zone, @event, 4698, :succeeded)
+      after_fiend = standing.()
+      map_hook(zone, :on_timer, [{:wave, "medbay"}, nil])
+      Process.sleep(200)
+      assert standing.() == after_fiend, "the fiend is dead: no more"
+    end
+  end
 end

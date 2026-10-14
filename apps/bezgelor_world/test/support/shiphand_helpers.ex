@@ -41,7 +41,8 @@ defmodule BezgelorWorld.ShiphandHelpers do
       flunk(
         "objective #{objective} is #{inspect(objective(zone, id, objective))}, not #{status}; " <>
           "player at #{inspect(Instance.get_entity(zone, player_guid()) |> then(fn {:ok, e} -> {e.position, e.health, e.max_health, Map.get(e, :dead)}; o -> o end))}, " <>
-          "members #{inspect(event(zone, id) && event(zone, id).members)}; script errors #{inspect(script_errors(zone), limit: 3)}"
+          "members #{inspect(event(zone, id) && event(zone, id).members)}; script errors #{inspect(script_errors(zone), limit: 3)}; " <>
+          "objectives #{inspect(for(o <- (event(zone, id) || %{objective_states: []}).objective_states, o.status != :inactive, do: {o.id, o.status}))}"
       )
   end
 

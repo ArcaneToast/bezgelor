@@ -30,6 +30,8 @@ defmodule BezgelorWorld.Scripts.Shiphand do
     * `death_spawns` - `[%{creatures, spawn, aggro}]`: what comes out of a creature that dies (the Xenobite eggs' hatchlings);
     * `waves` - `[%{id, creatures, sites, pack, every_ms, cap, start, stop, aggro}]`: a pack of creatures appears at a site every
       `every_ms` while fewer than `cap` stand, from `start` (`"load"`, or an objective status) until `stop` (the Skeech hordes);
+    * `auras` - `[%{id, points, range, spell, every_ms, start, stop}]`: every `every_ms` each player within `range` of a point gets the
+      spell, from `start` until `stop` (Infestation's open vents: Bio Contamination);
     * `escort` - a creature that runs along a path, waits for the group and is met by waves on the way (Captain Hugo).
 
   Logging `[Shiphand]`; telemetry `[:bezgelor, :shiphand, :started | :finished | :wave | :escort]`; event stream `instance.completed`.
@@ -96,8 +98,10 @@ defmodule BezgelorWorld.Scripts.Shiphand do
 
     waves = for w <- cfg["waves"] || [], into: %{}, do: {w["id"], %{running: w["start"] in [nil, "load"], n: 0}}
     timers = for w <- cfg["waves"] || [], w["start"] in [nil, "load"], do: {:timer, {:wave, w["id"]}, w["every_ms"]}
+    auras = for a <- cfg["auras"] || [], into: %{}, do: {a["id"], %{running: a["start"] in [nil, "load"]}}
+    aura_timers = for a <- cfg["auras"] || [], a["start"] in [nil, "load"], do: {:timer, {:aura, a["id"]}, a["every_ms"]}
 
-    {[{:public_event, :start, start}] ++ timers, %{started_at: Context.now(ctx), deaths: 0, waves: waves, escort: nil}}
+    {[{:public_event, :start, start}] ++ timers ++ aura_timers, %{started_at: Context.now(ctx), deaths: 0, waves: waves, auras: auras, escort: nil}}
   end
 
   @doc "A player joined the map: the block's `join_auras`."
@@ -177,9 +181,25 @@ defmodule BezgelorWorld.Scripts.Shiphand do
         end
       end)
 
+    {aura_actions, auras} =
+      Enum.reduce(cfg["auras"] || [], {[], s[:auras] || %{}}, fn a, {acc, auras} ->
+        state = Map.get(auras, a["id"], %{running: false})
+
+        cond do
+          trigger?(a["start"], event, objective, status) and not state.running ->
+            {acc ++ [{:timer, {:aura, a["id"]}, a["every_ms"]}], Map.put(auras, a["id"], %{running: true})}
+
+          trigger?(a["stop"], event, objective, status) and state.running ->
+            {acc ++ [{:cancel_timer, {:aura, a["id"]}}], Map.put(auras, a["id"], %{running: false})}
+
+          true ->
+            {acc, auras}
+        end
+      end)
+
     {escort_actions, escort} = escort_trigger(ctx, world, cfg["escort"], event, objective, status, s[:escort])
-    result = actions ++ escort_actions
-    if result == [] and waves == s[:waves], do: :ok, else: {result, %{s | waves: waves, escort: escort}}
+    result = actions ++ aura_actions ++ escort_actions
+    if result == [] and waves == s[:waves], do: :ok, else: {result, %{s | waves: waves, auras: auras, escort: escort}}
   end
 
   defp trigger?(%{"event" => e, "objective" => o, "status" => st}, event, objective, status), do: e == event and o == objective and st == to_string(status)
@@ -187,6 +207,7 @@ defmodule BezgelorWorld.Scripts.Shiphand do
 
   @doc "A timer: a wave is due, the escort looks round."
   def timer(ctx, world, {:wave, id}, _data), do: wave(ctx, world, id)
+  def timer(ctx, world, {:aura, id}, _data), do: aura(ctx, world, id)
   def timer(ctx, world, :escort, _data), do: escort_tick(ctx, world, config(world))
   def timer(_ctx, _world, _name, _data), do: :ok
 
@@ -199,7 +220,8 @@ defmodule BezgelorWorld.Scripts.Shiphand do
     with %{} = w <- Enum.find(cfg["waves"] || [], &(&1["id"] == id)),
          %{running: true, n: n} = state <- get_in(s, [:waves, id]) do
       difficulty = difficulty(ctx)
-      alive = Enum.sum(for c <- w["creatures"], do: length(Context.creatures(ctx, creature(c, difficulty))))
+      tag = String.to_atom("wave_#{id}")
+      alive = Enum.count(Context.spawned(ctx, tag), fn guid -> match?(%{alive?: true}, Context.creature(ctx, guid)) end)
       again = {:timer, {:wave, id}, w["every_ms"]}
 
       if alive >= (w["cap"] || 12) do
@@ -210,7 +232,6 @@ defmodule BezgelorWorld.Scripts.Shiphand do
         center = position(site)
         pack = Enum.take(Stream.cycle(w["creatures"]), w["pack"] || 3)
         points = ring(center, w["radius"] || 4.0, length(pack))
-        tag = String.to_atom("wave_#{id}")
 
         spawns =
           for {c, p} <- Enum.zip(pack, points), do: {:spawn, creature(c, difficulty), p, spawn_opts(ctx, world, w, tag)}
@@ -218,6 +239,28 @@ defmodule BezgelorWorld.Scripts.Shiphand do
         :telemetry.execute([:bezgelor, :shiphand, :wave], %{count: length(pack)}, %{world_id: world, wave: id, n: n + 1})
         {spawns ++ [again], put_in(s, [:waves, id], %{state | n: n + 1})}
       end
+    else
+      _ -> :ok
+    end
+  end
+
+  # -- auras ----------------------------------------------------------------------------
+
+  defp aura(ctx, world, id) do
+    s = Context.state(ctx) || %{}
+
+    with %{} = a <- Enum.find(config(world)["auras"] || [], &(&1["id"] == id)),
+         %{running: true} <- get_in(s, [:auras, id]) do
+      points = Enum.map(a["points"], &position/1)
+      range = (a["range"] || 10.0) / 1
+
+      hit =
+        for p <- Context.players(ctx),
+            p.alive?,
+            Enum.any?(points, &(Context.distance(p.position, &1) <= range)),
+            do: {:apply_aura, p.guid, a["spell"]}
+
+      {hit ++ [{:timer, {:aura, id}, a["every_ms"]}], s}
     else
       _ -> :ok
     end
