@@ -315,13 +315,17 @@ def fact_checks(ctx):
 
 
 def reconcile_vendors(ctx):
+    """Vendors of the scope (levelling zones, built instances) and every merchant that stands in the world we spawn
+    (scope.vendor_scope: capitals, Grimvault, ...), against the archived vendor pages. `confirmed`: every retail
+    item is in our stock; `exact`: and nothing else is (the stock was built from the page)."""
     rows = []
+    vscope = scope.vendor_scope(ctx.ours)
     for cid, v in sorted(ctx.vendors.items()):
-        if cid not in ctx.sc:
+        if cid not in ctx.sc and cid not in vscope:
             continue
         name = ctx.ours.creature_name(cid)
         rec = ctx.fv.get(str(cid))
-        row = {'creature_id': cid, 'name': name, 'ours_count': len(v['items'])}
+        row = {'creature_id': cid, 'name': name, 'ours_count': len(v['items']), 'ours_provenance': v.get('provenance')}
         if not rec:
             row['status'] = 'no source'
             rows.append(row)
@@ -330,7 +334,7 @@ def reconcile_vendors(ctx):
         theirs = {s['item_id'] for s in stock}
         mine = {i['item_id'] for i in v['items']}
         row.update(status='confirmed' if theirs <= mine else 'contradicted', retail_count=len(theirs),
-                   overlap=len(theirs & mine), source=rec['stock']['source'],
+                   overlap=len(theirs & mine), exact=theirs == mine, source=rec['stock']['source'],
                    retail_sample=[ctx.ours.item_name(i) for i in sorted(theirs)[:4]])
         # unknown ids: retail items our Item2 table does not have
         row['retail_not_in_item2'] = len([i for i in theirs if i not in ctx.ours.items])
@@ -338,7 +342,7 @@ def reconcile_vendors(ctx):
     # vendors in the scope with a source but no entry of ours
     for cid, rec in sorted(ctx.fv.items()):
         c = int(cid)
-        if c not in ctx.vendors and c in ctx.sc:
+        if c not in ctx.vendors and (c in ctx.sc or c in vscope):
             rows.append({'creature_id': c, 'name': ctx.ours.creature_name(c), 'ours_count': 0, 'status': 'filled',
                          'retail_count': len(rec['stock']['value']), 'source': rec['stock']['source']})
     return rows
@@ -613,8 +617,10 @@ def build(ctx):
         'of those, with a fact': sum(1 for r in cre if r['creature_id'] in boss_ids and (r['level'] != 'no source' or r['abilities'] != 'no source')),
         'built-instance creatures in scope': len(inst_rows),
         'built-instance creatures with a fact': sum(1 for r in inst_rows if r['level'] != 'no source' or r['abilities'] != 'no source'),
-        'vendors in scope (vendor_inventories.json)': len(scope_vendors),
+        'vendors in scope, or merchants standing in the world we spawn (vendor_inventories.json)': len(scope_vendors),
         'vendors with retail stock': sum(1 for r in scope_vendors if r['status'] != 'no source'),
+        'vendors whose stock is exactly the retail list': sum(1 for r in scope_vendors if r.get('exact')),
+        'vendors in vendor_inventories.json: reference / guess': '%d / %d' % (sum(1 for v in ctx.vendors.values() if v.get('provenance') == 'reference'), sum(1 for v in ctx.vendors.values() if v.get('provenance') == 'guess')),
         'all vendors in vendor_inventories.json': len(ctx.vendors),
         'items our data touches in scope': len(touched),
         'of those, items with a retail fact': len(touched & covered_items),
@@ -694,7 +700,7 @@ def md(data):
          'Thank you to everyone who recorded this data while the game was live. Each comparison is **confirmed** (we agree with the source), **contradicted** (both values exist and differ), **filled** (we had nothing, the source has a value) or **no source** (the source says nothing). '
          'The fact store is `apps/bezgelor_data/priv/data/ground_truth/`; the machine-readable result is [ground-truth-reconciliation.json](ground-truth-reconciliation.json). '
          'Rerun with `python3 -I tools/ground_truth/reconcile.py`.', '',
-         '## Coverage', '', table(['What', 'Count'], [(k, '{:,}'.format(v)) for k, v in c.items()]), '',
+         '## Coverage', '', table(['What', 'Count'], [(k, '{:,}'.format(v) if isinstance(v, int) else v) for k, v in c.items()]), '',
          'Scope of this pass: every creature spawned in Northern Wilds, Algoroc, Celestion, Everstar Grove, Crimson Isle, Levian Bay and Whitevale, '
          'every creature of a built instance, the vendors among them, and the quests of those zones. '
          '"Items our data touches" are the items in the stock of those vendors, the junk, material and meat pools of those creatures, and the reward items of those quests. '
@@ -800,15 +806,18 @@ def md(data):
     L += ['## Vendors', '']
     ven = data['vendors']
     sel = [r for r in ven if r['status'] == 'contradicted']
-    L += ['%d vendors have a retail stock list; **%d** of them differ from ours.' % (
-        sum(1 for r in ven if r['status'] != 'no source'), len(sel)), '']
+    with_page = [r for r in ven if r['status'] != 'no source']
+    L += ['%d vendors (the scope, and every merchant that stands in the world we spawn) have a retail stock list; **%d** of them differ from ours, **%d** of them are exactly the retail list.' % (
+        len(with_page), len(sel), sum(1 for r in with_page if r.get('exact'))), '']
     if sel:
         L += [table(['Vendor', 'Our items', 'Retail items', 'In both', 'Retail examples'],
                     [('%s (%d)' % (r['name'], r['creature_id']), r['ours_count'], r['retail_count'], r['overlap'],
                       ', '.join(x for x in r['retail_sample'] if x)) for r in sel[:30]]), '']
         if len(sel) > 30:
             L += ['... %d more in the JSON.' % (len(sel) - 30), '']
-    L += ['Our vendor stock is generated (a guess, [#213](https://github.com/jrimmer/bezgelor/issues/213)); replacing it with the retail lists is proposed as a follow-up, not done here.', '',
+    L += ['A vendor with an archived page gets exactly that list (`vendor_inventories.json`, provenance `reference`, built by `tools/vendor_inventory_generator.py` from `jabbithole_vendors.json`). '
+          'Every other vendor keeps the list generated from its type, provenance `guess`; the server does not offer those ([#213](https://github.com/jrimmer/bezgelor/issues/213)). '
+          '"confirmed" here measures the generator\'s output against the page it was built from, so a vendor with a page is expected to read confirmed; the open question is the vendors with no page and the era of the pages (2014-2017).', '',
           '## Drops', '']
     dr = [r for r in data['drops'] if r['status'] != 'no source']
     if dr:
@@ -856,7 +865,7 @@ def md(data):
                 L += [table(['Quest', 'Quest2', 'Our reward items', 'Retail', 'In both'], rows), '']
     L += ['## Proposed follow-ups (not done in this pass)', '',
           '1. **Health** ([#229](https://github.com/jrimmer/bezgelor/issues/229), [#230](https://github.com/jrimmer/bezgelor/issues/230)): done for the formula (BaseHealth\' + 14 x Stamina\', with Creature2OverrideProperties; the server and these tools use it). Left: the built-instance rows above that differ are older-era pages or pages that pool several rows; the other override properties (interrupt armor, move speed) are [#240](https://github.com/jrimmer/bezgelor/issues/240).',
-          '2. **Vendor stock**: replace the generated stock of every vendor that has a retail list with that list (item ids and prices are in `jabbithole_vendors.json`), and fetch the rest of the vendors ([#213](https://github.com/jrimmer/bezgelor/issues/213)). Nothing was rewritten here.',
+          '2. **Vendor stock** ([#213](https://github.com/jrimmer/bezgelor/issues/213)): done for every vendor with an archived page (see Vendors above). Left: the vendors no page matched (a name the archive lacks, or two pages for one name that cannot be told apart).',
           '3. **Abilities**: give open-world creatures the ability lists of `jabbithole_creatures.json` (Spell4 ids, checked against our Spell4 table in the coverage section; [#232](https://github.com/jrimmer/bezgelor/issues/232)).',
           '4. **Loot pools**: add the retail items (quest, path, tradeskill and dungeon gear) to the pools of the creatures that drop them, keeping our rates, which stay designed values. The shares in `jabbithole_drops.json` give the relative frequency of items within one creature only ([#233](https://github.com/jrimmer/bezgelor/issues/233)).',
           '5. **Quests** ([#239](https://github.com/jrimmer/bezgelor/issues/239)): the level, minimum level, giver, experience and credit checks above are a regression test for the quest formulas; look at the reward lists that differ, and extend the harvest to the quests no page matched by title.',

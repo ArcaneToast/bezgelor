@@ -207,6 +207,11 @@ def md_escape(s):
                    else p.replace('[', '\\[').replace(']', '\\]') for p in parts)
 
 
+# files whose records are a long generated list with one shared basis: listed as one line per basis
+GROUPED_FILES = {'vendor_inventories.json'}
+GROUP_MIN = 25  # ... when more than this many records share it
+
+
 def clip(s, n=MAX_BASIS):
     s = re.sub(r'\s+', ' ', s or '').strip()
     return s if len(s) <= n else s[:n - 3].rstrip() + '...'
@@ -318,7 +323,19 @@ def render():
                     label = names.get(f) or f
                     w('**%s** (`%s`):' % (md_escape(label), f))
                     w('')
+                    # records that share one basis, in numbers (a generated list of hundreds): one line, with a sample
+                    by_basis = collections.defaultdict(list)
                     for r in by_file[f]:
+                        by_basis[r['basis']].append(r)
+                    for r in by_file[f]:
+                        group = by_basis[r['basis']]
+                        if f in GROUPED_FILES and len(group) > GROUP_MIN:
+                            if group[0] is r:
+                                sample = ', '.join(md_escape(x['name'].replace('\n', ' ')) for x in group[:5] if x['name'])
+                                w('* %d records (`%s` ... `%s`)%s: %s' % (
+                                    len(group), group[0]['path'], group[-1]['path'], ' such as ' + sample if sample else '',
+                                    md_escape(clip(r['basis'])) or 'no basis recorded'))
+                            continue
                         rec = '`%s`' % r['path']
                         if r['name']:
                             rec += ' %s' % md_escape(r['name'].replace('\n', ' '))

@@ -214,9 +214,22 @@ def build_creature_files(ours):
             value['since'] = p.get('drops_since')
             drops[str(cid)] = {'name': rec['name'], 'drops': fact(value, pg)}
         if p['sells']:
-            vendors[str(cid)] = {'name': rec['name'], 'stock': fact(
-                [[s['item_id'], s['price_copper']] for s in p['sells']], pg)}
+            vendors[str(cid)] = vendor_fact(cid, p, how, ours)
+    # merchants outside the scope above (capitals, Grimvault, ...): vendor stock only, no creature facts
+    vsc = {c: w for c, w in scope.vendor_scope(ours).items() if c not in sc}
+    vmatches, vstats = match_creatures(npc_pages, ours, vsc)
+    for cid, (p, how) in sorted(vmatches.items()):
+        if p['sells']:
+            vendors[str(cid)] = vendor_fact(cid, p, how, ours)
+    stats.update({'vendor ' + k: v for k, v in vstats.items()})
     return creatures, drops, vendors, stats, len(npc_pages)
+
+
+def vendor_fact(cid, p, how, ours):
+    """One vendor's stock list: [item id, price in copper] per row, in the order the page lists them."""
+    return {'name': ours.creature_name(cid),
+            'match': {'how': how, 'page': p['slug'], 'jabbithole_zone': p.get('zone')},
+            'stock': fact([[s['item_id'], s['price_copper']] for s in p['sells']], p['page'])}
 
 
 def build_guide_file(ours):

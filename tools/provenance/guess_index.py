@@ -13,8 +13,8 @@ Markdown. It is built from the same sources, by the same rules, as the documents
     creature in apps/bezgelor_data/priv/data/instances/*.json (the rules of tools/provenance/report.py,
     which writes docs/community/wildstar-delta.md), and the quest spawns we placed ourselves
     (designed_spawns.json);
-  * the vendors whose stock is our own choice (vendor_inventories.json), less those the archived
-    retail pages confirm (docs/community/ground-truth-reconciliation.json).
+  * the vendors whose stock is our own choice (the `guess` records of vendor_inventories.json; the others
+    carry the list of an archived retail page).
 
 No timestamps: the same inputs give the same bytes.
 """
@@ -35,7 +35,6 @@ from scope import Ours  # noqa: E402
 
 DATA = os.path.join(ROOT, 'apps', 'bezgelor_data', 'priv', 'data')
 OUT = os.path.join(DATA, 'guess_index.json')
-RECON = os.path.join(ROOT, 'docs', 'community', 'ground-truth-reconciliation.json')
 
 MAX_GUESSES = 8      # lines kept per creature
 MAX_BASIS = 160      # characters of a basis kept
@@ -206,12 +205,10 @@ def build():
                 e['name'] = name
         out_creatures[str(cid)] = e
 
-    # vendors whose stock is our own choice, less the ones the archive confirms
-    confirmed = set()
-    if os.path.exists(RECON):
-        confirmed = {v['creature_id'] for v in load(RECON).get('vendors', []) if v.get('status') == 'confirmed'}
+    # vendors whose stock is our own choice: the records of vendor_inventories.json labelled guess (the others
+    # carry the list of an archived retail page, tools/vendor_inventory_generator.py)
     inv = load(os.path.join(DATA, 'vendor_inventories.json')).get('vendor_inventories') or []
-    vendors = sorted({v['creature_id'] for v in inv if v.get('creature_id') not in confirmed})
+    vendors = sorted({v['creature_id'] for v in inv if v.get('provenance') == 'guess'})
 
     return collections.OrderedDict([
         ('schema', 'bezgelor.guess_index.v1'),

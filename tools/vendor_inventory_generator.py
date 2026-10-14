@@ -1,13 +1,31 @@
 #!/usr/bin/env python3
 """
-Generate vendor inventories based on vendor types and item categories.
+Generate vendor inventories: what each NPC vendor sells.
 
-This script creates a vendor_inventories.json file that maps vendor IDs to
-lists of item IDs they should sell.
+This script creates vendor_inventories.json, which maps vendor IDs to lists of item IDs.
+
+Where does a vendor's stock come from? The client has no stock table (the server sends the stock when a
+window opens), so the sources are ranked by authority:
+
+  1. retail captures (a sniff of the vendor window): NexusForever's world database holds exactly one vendor,
+     Supply Officer Mazzu, in `entity_vendors.json`; the game serves that one from its own table, not from here;
+  2. archived Jabbithole vendor pages (2014-2017, game versions Drop 4 to live): the facts harvested by
+     tools/ground_truth/ (`ground_truth/jabbithole_vendors.json`). A vendor with a page gets exactly that list,
+     provenance `reference`, each item with the price the page showed (`retail_price_copper`);
+  3. inference: a list chosen from the vendor's type and item families (the rules below), provenance
+     `guess`. It is a placeholder: it holds client rows that nothing sells at retail ("Deprecated ...")
+     and the server does not offer it (an empty shop opens instead, BezgelorWorld.Vendor).
+
+Item prices come from the client: `client_price` is the item's own Item2 price (Item2VendorPrice) where the
+client names a currency for it; every other price is computed by the server from the item's value
+(BezgelorWorld.Vendor.buy_price/1, GameFormula 1078), so no price is copied into this file.
+
+Run `python3 -I tools/vendor_inventory_generator.py`; `--check` exits 1 when the file would change.
 """
 
 import json
 import os
+import sys
 from collections import defaultdict
 
 # Paths
@@ -15,6 +33,8 @@ DATA_DIR = os.path.join(os.path.dirname(__file__), '..', 'apps', 'bezgelor_data'
 ITEMS_FILE = os.path.join(DATA_DIR, 'items.json')
 VENDORS_FILE = os.path.join(DATA_DIR, 'npc_vendors.json')
 OUTPUT_FILE = os.path.join(DATA_DIR, 'vendor_inventories.json')
+FACTS_FILE = os.path.join(DATA_DIR, 'ground_truth', 'jabbithole_vendors.json')
+PRICES_FILE = os.path.join(DATA_DIR, 'Item2VendorPrice.json')
 
 # WildStar item family IDs (from item database)
 FAMILY_ARMOR = 1
@@ -264,87 +284,146 @@ def filter_items(items, rule):
     return filtered[:max_items]
 
 
-def generate_vendor_inventories():
-    """Generate vendor inventory mappings."""
-    print("Loading items...")
-    items_data = load_json(ITEMS_FILE)
-    items = items_data.get('items', [])
-    print(f"Loaded {len(items)} items")
 
-    print("Loading vendors...")
-    vendors_data = load_json(VENDORS_FILE)
-    vendors = vendors_data.get('npc_vendors', [])
-    print(f"Loaded {len(vendors)} vendors")
+
+GUESS_BASIS = (
+    'No archived vendor page matched this vendor by name and zone, and the client has no stock table: the list is '
+    'chosen by the vendor_type and its item families (rules in tools/vendor_inventory_generator.py) and is not what '
+    'retail sold. The server does not offer it. A vendor page (Jabbithole, via tools/ground_truth/) would settle it.')
+
+
+def retail_record(fact_rec, items_by_id, client_prices):
+    """The items of a vendor with an archived page, in the order the page lists them (an item listed twice once),
+    and the facts about them. Items our Item2 table does not have are dropped and counted."""
+    stock = fact_rec['stock']
+    items, seen, unknown = [], set(), 0
+    for item_id, price in stock['value']:
+        if item_id in seen:
+            continue
+        seen.add(item_id)
+        if item_id not in items_by_id:
+            unknown += 1
+            continue
+        entry = {'item_id': item_id, 'quantity': -1, 'price_multiplier': 1.0}
+        if price is not None:
+            entry['retail_price_copper'] = price
+        explicit = client_prices.get(item_id)
+        if explicit:
+            entry['client_price'] = explicit
+        items.append(entry)
+    return items, unknown
+
+
+def explicit_client_prices(rows):
+    """item id -> [[currency type id, amount], ...] for the items whose Item2 row names a buy currency."""
+    out = {}
+    for r in rows:
+        pairs = [[r['currencyTypeId%d' % k], r['currencyAmount%d' % k]] for k in (0, 1) if r['currencyTypeId%d' % k]]
+        if pairs:
+            out[r['ID']] = pairs
+    return out
+
+
+def build_inventories(items, vendors, facts, price_rows):
+    items_by_id = {i['id']: i for i in items}
+    client_prices = explicit_client_prices(price_rows)
 
     # Index items by family for faster lookups
     items_by_family = defaultdict(list)
     for item in items:
         items_by_family[item.get('family_id', 0)].append(item)
 
-    print("\nGenerating inventories...")
     vendor_inventories = []
     vendor_type_stats = defaultdict(int)
+    dropped_unknown = 0
 
     for vendor in vendors:
         vendor_id = vendor['id']
         vendor_type = vendor['vendor_type']
         vendor_type_stats[vendor_type] += 1
+        fact_rec = facts.get(str(vendor['creature_id']))
 
-        # Get rule for this vendor type
-        rule = VENDOR_TYPE_RULES.get(vendor_type, DEFAULT_RULE)
-
-        # Get items for this vendor type
-        candidate_items = []
-        for family_id in rule.get('families', []):
-            candidate_items.extend(items_by_family.get(family_id, []))
-
-        # Filter items based on rule
-        inventory_items = filter_items(candidate_items, rule)
-
-        # Create inventory entry
         inventory = {
             'vendor_id': vendor_id,
             'creature_id': vendor['creature_id'],
             'vendor_type': vendor_type,
-            'items': [
-                {
-                    'item_id': item['id'],
-                    'quantity': -1,  # -1 = unlimited
-                    'price_multiplier': 1.0
-                }
-                for item in inventory_items
-            ]
         }
+        if vendor.get('name'):
+            inventory['name'] = vendor['name']
+        if fact_rec and fact_rec.get('stock', {}).get('value'):
+            stock = fact_rec['stock']
+            inv_items, unknown = retail_record(fact_rec, items_by_id, client_prices)
+            dropped_unknown += unknown
+            inventory['provenance'] = 'reference'
+            inventory['basis'] = (
+                'Archived Jabbithole vendor page "%s" (%s, snapshot %s, %s): the %d items it lists, in its order, '
+                'with the prices it showed. %s' % (
+                    fact_rec['match']['page'], fact_rec['match'].get('jabbithole_zone') or 'zone not named',
+                    stock['snapshot'][:10], stock['game_version'], len(inv_items), stock['source']))
+            inventory['items'] = inv_items
+        else:
+            rule = VENDOR_TYPE_RULES.get(vendor_type, DEFAULT_RULE)
+            candidate_items = []
+            for family_id in rule.get('families', []):
+                candidate_items.extend(items_by_family.get(family_id, []))
+            inventory['provenance'] = 'guess'
+            inventory['basis'] = GUESS_BASIS
+            inventory['items'] = [
+                {'item_id': item['id'], 'quantity': -1, 'price_multiplier': 1.0}  # -1 = unlimited
+                for item in filter_items(candidate_items, rule)
+            ]
         vendor_inventories.append(inventory)
 
-    print("\nVendor type statistics:")
-    for vtype, count in sorted(vendor_type_stats.items(), key=lambda x: -x[1]):
-        rule = VENDOR_TYPE_RULES.get(vtype, DEFAULT_RULE)
-        max_items = rule.get('max_items', 0)
-        print(f"  {vtype}: {count} vendors, max {max_items} items each")
-
-    # Write output
+    by_prov = defaultdict(int)
+    for inv in vendor_inventories:
+        by_prov[inv['provenance']] += 1
     output = {
         'vendor_inventories': vendor_inventories,
         'metadata': {
             'total_vendors': len(vendors),
             'total_items': len(items),
-            'generated_by': 'vendor_inventory_generator.py'
-        }
+            'generated_by': 'tools/vendor_inventory_generator.py',
+            'vendors_by_provenance': dict(sorted(by_prov.items())),
+            'source_ranking': [
+                'retail capture (NexusForever world database: Supply Officer Mazzu only, served from entity_vendors.json)',
+                'archived Jabbithole vendor pages, 2014-2017 (ground_truth/jabbithole_vendors.json)',
+                'inference from vendor type (guess)',
+            ],
+        },
     }
+    return output, vendor_type_stats, dropped_unknown
 
-    print(f"\nWriting {len(vendor_inventories)} vendor inventories to {OUTPUT_FILE}...")
+
+def main():
+    check = '--check' in sys.argv[1:]
+    items = load_json(ITEMS_FILE).get('items', [])
+    vendors = load_json(VENDORS_FILE).get('npc_vendors', [])
+    facts = load_json(FACTS_FILE).get('creatures', {})
+    price_rows = load_json(PRICES_FILE).get('item2vendorprice', [])
+    output, vendor_type_stats, dropped_unknown = build_inventories(items, vendors, facts, price_rows)
+    text = json.dumps(output, indent=2)
+
+    if check:
+        current = open(OUTPUT_FILE).read() if os.path.exists(OUTPUT_FILE) else ''
+        if current != text:
+            print('stale: apps/bezgelor_data/priv/data/vendor_inventories.json (run tools/vendor_inventory_generator.py)')
+            return 1
+        print('vendor inventories are up to date')
+        return 0
+
     with open(OUTPUT_FILE, 'w') as f:
-        json.dump(output, f, indent=2)
+        f.write(text)
 
-    # Stats
-    total_inventory_items = sum(len(inv['items']) for inv in vendor_inventories)
-    vendors_with_items = sum(1 for inv in vendor_inventories if len(inv['items']) > 0)
-    print(f"\nGenerated {total_inventory_items} total item entries")
-    print(f"{vendors_with_items}/{len(vendors)} vendors have items")
-
-    return output
+    invs = output['vendor_inventories']
+    print('Vendor type statistics:')
+    for vtype, count in sorted(vendor_type_stats.items(), key=lambda x: -x[1]):
+        print('  %s: %d vendors' % (vtype, count))
+    print('Wrote %d vendor inventories to %s' % (len(invs), OUTPUT_FILE))
+    print('By provenance: %s' % output['metadata']['vendors_by_provenance'])
+    print('Retail items our Item2 table does not have (dropped): %d' % dropped_unknown)
+    print('%d/%d vendors have items' % (sum(1 for inv in invs if inv['items']), len(invs)))
+    return 0
 
 
 if __name__ == '__main__':
-    generate_vendor_inventories()
+    sys.exit(main())

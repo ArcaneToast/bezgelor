@@ -54,6 +54,10 @@ def build():
             zid = split_slug(s)[1]
             if why['instances'] or zid in JH_ZONE_IDS:
                 npcs[s] = min(npcs.get(s, (9, 0)), rank)
+    # merchants anywhere in the world we spawn (capitals, Grimvault, ...): their stock pages, with the scope's vendors
+    for cid in scope.vendor_scope(ours):
+        for s in by.get(g.slugify(ours.creature_name(cid)), []):
+            npcs[s] = min(npcs.get(s, (9, 0)), (1, -spawn_counts.get(cid, {}).get('count', 0)))
     plan = {'npcs': [s for _, s in sorted((p, s) for s, p in npcs.items())], 'unnamed_creatures': unnamed, 'scope_creatures': len(sc)}
     plan['npc_tiers'] = {s: p[0] for s, p in npcs.items()}
     qidx = harvest.load_index('quests')

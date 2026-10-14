@@ -78,6 +78,12 @@
     "holdouts",
     "scans"
    ]
+  },
+  "vendor_inventories.json": {
+   "area": "Economy: Vendors",
+   "sections": [
+    "vendor_inventories"
+   ]
   }
  },
  "files": {
@@ -130,11 +136,6 @@
    "area": "Economy: Vendors",
    "provenance": "guess",
    "basis": "Vendor type and price multipliers are assigned from creature affiliation names (tools/vendor_inventory_generator.py); the retail vendor list is not in the client."
-  },
-  "vendor_inventories.json": {
-   "area": "Economy: Vendors",
-   "provenance": "guess",
-   "basis": "What each vendor sells is chosen by vendor type and item family (tools/vendor_inventory_generator.py); retail stock lists are not in the client. Checked against one vendor: Jabbithole listed 16 level 10-11 armor items for Amylee Silverstand (creature 312), our generated stock has 100 other items, so the generated lists do not reproduce retail stock (http://web.archive.org/web/20150416070732/http://www.jabbithole.com/npcs/amylee-silverstand-17; docs/research/2026-10-12-ground-truth-sources.md). Archived Jabbithole vendor pages are the source to replace them."
   },
   "dungeon_waypoints.json": {
    "area": "Instances and bosses: Dungeons",

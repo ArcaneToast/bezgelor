@@ -180,6 +180,26 @@ def scope_creatures(ours):
     return res
 
 
+# npc_vendors rows that offer a service (bank, auction house, trainer, hairdresser) and sell no stock list
+SERVICE_VENDOR_TYPES = {'banker', 'guild_bank', 'shared_realm_bank', 'auctioneer', 'commodity_broker', 'credd_exchange',
+                        'stylist', 'ability_trainer', 'cooking_trainer', 'farming_trainer', 'fishing_trainer',
+                        'artisan_trainer'}
+
+
+def vendor_scope(ours):
+    """creature_id -> {'zones': [...], 'instances': []} for every merchant that stands somewhere in the world we spawn
+    (the levelling zones, the capitals, Grimvault, ...): the vendors whose stock an archived page can settle.
+    Service NPCs (banks, trainers, ...), vendors with no spawn and creatures with no name are left out."""
+    sp = ours.spawns()
+    res = {}
+    for v in g.jload('npc_vendors.json')['npc_vendors']:
+        cid = v['creature_id']
+        if v['vendor_type'] in SERVICE_VENDOR_TYPES or cid not in sp or not ours.creature_name(cid):
+            continue
+        res[cid] = {'zones': sorted(sp[cid]['zones']), 'instances': []}
+    return res
+
+
 def scope_quests(ours):
     out = {}
     for qid, q in ours.quests.items():

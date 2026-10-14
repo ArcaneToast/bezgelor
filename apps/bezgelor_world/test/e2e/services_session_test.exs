@@ -6,6 +6,7 @@ defmodule BezgelorWorld.E2E.ServicesSessionTest do
     * the bank: open it at a Personal Depositron in Gallow, deposit and
       withdraw, buy a bag slot, have a move refused once the bank is closed,
       equip a bank bag;
+    * buying from a vendor whose stock is an archived retail list (Amylee Silverstand);
     * dying in Northern Wilds costs durability (item updates and the combat
       log line); repairing at Gallow's armorer, one item and all;
     * binding to Gallow's Transmat Terminal and recalling to it (the 10 second
@@ -31,6 +32,8 @@ defmodule BezgelorWorld.E2E.ServicesSessionTest do
   # Thaako (21264) and Gallow's Transmat Terminal (10483, bind point 6).
   @depositron {4066.0, -1051.8, -3941.2}
   @armorer {4201.2, -1042.0, -3977.0}
+  # Amylee Silverstand (312), an armor vendor with an archived retail stock list (16 items).
+  @amylee {4174.411, -1044.904, -3997.365}
   @terminal {4136.58, -1058.25, -4086.81}
   @far {4198.0, -1042.0, -3983.0}
 
@@ -178,6 +181,10 @@ defmodule BezgelorWorld.E2E.ServicesSessionTest do
   defp repair(client, item_guid) do
     payload = <<0::little-64, item_guid::little-64, 0::little-64>>
     TestClient.send_packet(client, :client_repair_items, payload)
+  end
+
+  defp purchase(client, index, quantity) do
+    TestClient.send_packet(client, :client_vendor_purchase, <<index::little-32, quantity::little-32>>)
   end
 
   defp unit(world, position, creature_id) do
@@ -343,7 +350,7 @@ defmodule BezgelorWorld.E2E.ServicesSessionTest do
     client = enter(ctx.port, p)
     armorer = unit(51, @armorer, 21_264)
 
-    # ClientEntityInteract Vendor (0x31): the shop opens, empty (no published stock).
+    # ClientEntityInteract Vendor (0x31): the shop opens, empty (Thaako has no archived stock list).
     client = interact(client, armorer, 0x31)
     {client, _} = TestClient.expect(client, :server_vendor_items_updated)
 
@@ -373,6 +380,38 @@ defmodule BezgelorWorld.E2E.ServicesSessionTest do
              op in [:server_repair_completed, :server_combat_reward]
            end)
 
+    TestClient.close(client)
+  end
+
+  @tag timeout: 600_000
+  test "a vendor with an archived stock list opens it and sells from it", ctx do
+    {:ok, %{items: stock}} = BezgelorData.Store.get_vendor_inventory_for_creature(312)
+    first = hd(stock).item_id
+    [{1, price}, _] = BezgelorWorld.Vendor.buy_price(first)
+
+    p = player(@amylee)
+    client = enter(ctx.port, p)
+    amylee = unit(51, @amylee, 312)
+
+    # ClientEntityInteract Vendor (0x31): ServerVendorItemsUpdated (checked by the client's parser)
+    # lists the 16 archived items and no category tabs.
+    client = interact(client, amylee, 0x31)
+    {client, shop} = TestClient.expect(client, :server_vendor_items_updated)
+    assert <<^amylee::little-32, 0::little-32, 16::little-32, _::binary>> = shop
+
+    # ClientVendorPurchase (0x00BE): index 1, quantity 1 costs the client's price and adds the item.
+    before = Db.money(p.character.id)[1]
+    client = purchase(client, 1, 1)
+    {client, _} = TestClient.expect(client, :server_item_add)
+    {client, _} = TestClient.expect(client, :server_combat_reward)
+    assert before - Db.money(p.character.id)[1] == price
+    assert Enum.any?(Db.get_items(p.character.id, :bag), &(&1.item_id == first))
+
+    # An index past the list is ignored: nothing is charged.
+    client = purchase(TestClient.clear(client), 17, 1)
+    {client, packets} = TestClient.collect(client, 800)
+    refute Enum.any?(packets, fn {op, _} -> op in [:server_item_add, :server_combat_reward] end)
+    assert before - Db.money(p.character.id)[1] == price
     TestClient.close(client)
   end
 

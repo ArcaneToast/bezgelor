@@ -9,40 +9,42 @@ This page compares what Bezgelor holds with the facts harvested from archived re
 | What | Count |
 |---|---:|
 | creatures in scope | 5,648 |
-| creatures with a fact | 2,676 |
+| creatures with a fact | 2,903 |
 | creatures in scope with no name in our texts (cannot be matched) | 15 |
 | built-instance bosses and minibosses | 534 |
-| of those, with a fact | 324 |
+| of those, with a fact | 375 |
 | built-instance creatures in scope | 2,134 |
-| built-instance creatures with a fact | 943 |
-| vendors in scope (vendor_inventories.json) | 92 |
-| vendors with retail stock | 78 |
+| built-instance creatures with a fact | 1,170 |
+| vendors in scope, or merchants standing in the world we spawn (vendor_inventories.json) | 355 |
+| vendors with retail stock | 241 |
+| vendors whose stock is exactly the retail list | 228 |
+| vendors in vendor_inventories.json: reference / guess | 228 / 653 |
 | all vendors in vendor_inventories.json | 881 |
-| items our data touches in scope | 2,257 |
-| of those, items with a retail fact | 727 |
-| items with a retail fact (any) | 9,876 |
+| items our data touches in scope | 2,543 |
+| of those, items with a retail fact | 1,327 |
+| items with a retail fact (any) | 14,845 |
 | quests in scope | 799 |
 | quests with a fact | 654 |
 | creatures with a retail capture (Health and Level) | 2,257 |
 
 Scope of this pass: every creature spawned in Northern Wilds, Algoroc, Celestion, Everstar Grove, Crimson Isle, Levian Bay and Whitevale, every creature of a built instance, the vendors among them, and the quests of those zones. "Items our data touches" are the items in the stock of those vendors, the junk, material and meat pools of those creatures, and the reward items of those quests. Pages not yet fetched count as **no source**; the harvest is resumable (`tools/ground_truth/harvest.py`).
 
-The ids in the facts are the client's: ability rows: 7,737; ability spell ids that exist in Spell4: 7,735; ability names equal to the Spell4Base name: 7,696; distinct item ids in drops, stock and rewards: 9,876; of those, ids that exist in Item2: 9,876.
+The ids in the facts are the client's: ability rows: 8,566; ability spell ids that exist in Spell4: 8,564; ability names equal to the Spell4Base name: 8,521; distinct item ids in drops, stock and rewards: 14,845; of those, ids that exist in Item2: 14,845.
 
 ## Summary by area
 
 | Area | confirmed | contradicted | filled | no source |
 |---|---:|---:|---:|---:|
-| creature level | 2398 | 95 | 59 | 3096 |
-| creature health | 1911 | 623 | 0 | 3114 |
-| creature abilities | 75 | 50 | 1619 | 3904 |
+| creature level | 2611 | 107 | 59 | 2871 |
+| creature health | 2032 | 727 | 0 | 2889 |
+| creature abilities | 75 | 50 | 1826 | 3697 |
 | creature health vs retail capture | 2242 | 15 | 0 | 3391 |
 | guide numbers (Dulfy, patch notes) | 12 | 12 | 52 | 0 |
-| instance creature level | 858 | 4 | 3 | 1269 |
-| instance creature health | 517 | 344 | 0 | 1273 |
-| instance creature abilities | 75 | 50 | 736 | 1273 |
-| vendor stock | 9 | 56 | 13 | 14 |
-| drop pools | 22 | 748 | 466 | 4412 |
+| instance creature level | 1071 | 16 | 3 | 1044 |
+| instance creature health | 638 | 448 | 0 | 1048 |
+| instance creature abilities | 75 | 50 | 943 | 1066 |
+| vendor stock | 228 | 0 | 13 | 114 |
+| drop pools | 24 | 822 | 496 | 4306 |
 | quest level | 652 | 2 | 0 | 145 |
 | quest minimum level | 652 | 2 | 0 | 145 |
 | quest giver | 537 | 2 | 50 | 210 |
@@ -76,15 +78,15 @@ The server gives a creature `CreatureProperties.max_health(creature, level)` and
 
 ## Health: the formula against the archive (Jabbithole)
 
-3109 comparisons at the source's own levels; median ratio ours/retail 1.000; 2437 within 1.5%.
+3403 comparisons at the source's own levels; median ratio ours/retail 1.000; 2595 within 1.5%.
 
 | Level band | comparisons | median ours/retail |
 |---|---:|---:|
-| 1-10 | 1012 | 1.0 |
-| 11-20 | 439 | 1.0 |
-| 21-30 | 913 | 1.0 |
-| 31-40 | 154 | 1.0 |
-| 41-50 | 543 | 1.0 |
+| 1-10 | 1041 | 1.0 |
+| 11-20 | 451 | 1.0 |
+| 21-30 | 941 | 1.0 |
+| 31-40 | 231 | 1.0 |
+| 41-50 | 691 | 1.0 |
 | 51-60 | 45 | 1.0 |
 | 61-70 | 2 | 1.0 |
 | 71-80 | 1 | 0.501 |
@@ -94,11 +96,12 @@ By the game version each page records (its era):
 | Where | Jabbithole version | confirmed | contradicted |
 |---|---:|---:|---:|
 | built instance | Drop 3 | 11 | 3 |
-| built instance | Drop 4 | 31 | 22 |
-| built instance | Drop 5 | 430 | 305 |
-| built instance | launch | 9 | 7 |
-| built instance | live | 35 | 6 |
+| built instance | Drop 4 | 55 | 39 |
+| built instance | Drop 5 | 521 | 388 |
+| built instance | launch | 11 | 9 |
+| built instance | live | 39 | 7 |
 | built instance | open beta | 1 | 1 |
+| built instance | winter beta | 0 | 1 |
 | open world | Drop 3 | 68 | 14 |
 | open world | Drop 4 | 98 | 28 |
 | open world | Drop 5 | 1173 | 234 |
@@ -113,7 +116,7 @@ Tracked in [#230](https://github.com/jrimmer/bezgelor/issues/230) (health) and [
 
 ### Health contradicted
 
-344 contradicted.
+448 contradicted.
 
 | Creature | Instance | Level (retail) | Ours at that level | Retail health | Era (Jabbithole version) |
 |---|---:|---:|---:|---:|---:|
@@ -147,6 +150,7 @@ Tracked in [#230](https://github.com/jrimmer/bezgelor/issues/230) (health) and [
 | Advanced Warbot (22244) | siege-of-tempest-refuge | 30-30 | 408,823 | 422,570 | Drop 5 |
 | Dominion Bomb Guardian (22247) | siege-of-tempest-refuge | 30-30 | 11,015 | 29,072 | Drop 5 |
 | Dominion Bunker Buster (22253) | siege-of-tempest-refuge | 30-30 | 298,680 | 388,230 | Drop 5 |
+| Lumbering Parasite (22669) | infestation | 20-50 | 9,426 / 36,047 | 9,426 / 43,440 | Drop 5 |
 | Captain Onghr (23832) | crimelords-of-whitevale | 50-50 | 339,080 | 507,260 | launch |
 | Stew-Shaman Tugga (24493) | skullcano | 35-35 | 376,569 | 349,569 | Drop 5 |
 | Grim-Grim Doomcaller (24494) | skullcano | 35-35 | 134,995 | 164,998 | Drop 5 |
@@ -176,13 +180,12 @@ Tracked in [#230](https://github.com/jrimmer/bezgelor/issues/230) (health) and [
 | Redmoon Prisoner (24905) | skullcano | 50-50 | 185,666 | 180,778 | Drop 5 |
 | Redmoon Prisoner (24906) | skullcano | 50-50 | 185,666 | 180,778 | Drop 5 |
 | Redmoon Prisoner (24907) | skullcano | 50-50 | 185,666 | 180,778 | Drop 5 |
-| Redmoon Jailor (24908) | skullcano | 50-50 | 390,130 | 325,066 | Drop 5 |
 
-... 284 more in the JSON.
+... 388 more in the JSON.
 
 ### Level contradicted
 
-4 contradicted.
+16 contradicted.
 
 | Creature | Instance | Ours | Retail |
 |---|---:|---:|---:|
@@ -190,6 +193,18 @@ Tracked in [#230](https://github.com/jrimmer/bezgelor/issues/230) (health) and [
 | Quartermaster Hillary (24194) | crimelords-of-whitevale | [40, 50] | 27-27 |
 | Rootbrute Deathcap (25961) | war-of-the-wilds | [25, 50] | 4-5 |
 | Foreman Krause (29468) | outpost-m-13 | [14] | 13-13 |
+| Ragebot Swarmer (32302) | rage-logic | [28, 50] | 29-29 |
+| Rage Defender (32322) | rage-logic | [28, 50] | 29-29 |
+| Infected Freebot (32323) | rage-logic | [28, 50] | 29-29 |
+| Ragebot Exterminator (32324) | rage-logic | [28, 50] | 29-29 |
+| Overseerbot (44232) | rage-logic | [28, 50] | 29-29 |
+| Riptide the Stone Serpent (48704) | deep-space-exploration | [34, 50] | 35-35 |
+| Infected Freebot (69094) | rage-logic | [28, 50] | 29-29 |
+| Rage Defender (69095) | rage-logic | [28, 50] | 29-29 |
+| Ragebot Swarmer (69096) | rage-logic | [28, 50] | 29-29 |
+| Ragebot Exterminator (69097) | rage-logic | [28, 50] | 29-29 |
+| Overseerbot (69107) | rage-logic | [28, 50] | 29-29 |
+| Riptide the Stone Serpent (69299) | deep-space-exploration | [34, 50] | 35-35 |
 
 ### Abilities in the source that our encounter data lacks
 
@@ -343,48 +358,13 @@ Dulfy's numbers are for level-50 veteran mode, rounded as the guide rounds them 
 
 ## Vendors
 
-78 vendors have a retail stock list; **56** of them differ from ours.
+241 vendors (the scope, and every merchant that stands in the world we spawn) have a retail stock list; **0** of them differ from ours, **228** of them are exactly the retail list.
 
-| Vendor | Our items | Retail items | In both | Retail examples |
-|---|---:|---:|---:|---:|
-| Amylee Silverstand (312) | 100 | 16 | 0 | Gallow-Stitched Split Leather Greaves, Amylee's Canvas Shirt, Peacekeeper Leather Chest Guard, Gallow-Stitched Canvas Pants |
-| Wyll Steelblade (593) | 100 | 12 | 6 | Gallow's Ender, Steelblade's Steel Blade, Gallow's End, Steelblade Claws |
-| Supply Officer Windward (11705) | 29 | 21 | 1 | Small Pouch, Cloth Shirt, Simple Shoes, Cloth Gloves |
-| Merchant Brookstone Clemons (15143) | 29 | 6 | 1 | Small Pack, Tough Jerky, Basic Medishot: Instant Healing, Spirovine Medishot: Instant Healing |
-| Merchant Anderston (15580) | 29 | 22 | 1 | Small Pouch, Small Stimpack, Cloth Shirt, Simple Shoes |
-| Maddy Lunarshine (15583) | 29 | 11 | 1 | Small Pack, Tough Jerky, Grilled Yellowbell, Fried Bug Meat |
-| Patron Purdo (17276) | 11 | 11 | 0 | Coralscale Dye, Mythistle Dye, Penumbra Dye, Dismal Drizzle Dye |
-| Vendorbot 9000 (20744) | 29 | 22 | 1 | Small Pouch, Small Stimpack, Cloth Shirt, Simple Shoes |
-| Merchant Andus (21634) | 100 | 18 | 0 | Massive Weighted Scimitar, Massive Weighted Scimitar, Overcharged Static Plates, Prototype Titanite Claws |
-| Merchant Ylissa (21636) | 100 | 21 | 0 | Armored Shoulder Gear, Warm Woven Mantle, Reactive Gel Gloves, Synthread Traveling Gloves |
-| Quartermaster Hillary (21639) | 29 | 21 | 0 | Protostar Die-Cast Greatsword, Protostar Die-Cast Shockers, Protostar Die-Cast Heavy Gun, Protostar Die-Cast Claws |
-| Quartermaster Cirxi (23227) | 29 | 16 | 1 | Large Backpack, Offworld Suede Vest, Offworld Leather Boots, Offworld Leather Gloves |
-| Inventor Pinger (23229) | 100 | 12 | 0 | Protostar Die-Cast Greatsword, Protostar Die-Cast Shockers, Protostar Die-Cast Heavy Gun, Protostar Die-Cast Claws |
-| Inventor Grimmar (23234) | 11 | 11 | 0 | Coralscale Dye, Mythistle Dye, Penumbra Dye, Dismal Drizzle Dye |
-| Merchant Wuzzle (24370) | 29 | 2 | 1 | Large Backpack, New Lopp Energy Rod |
-| Supply Officer Mazzu (24491) | 29 | 21 | 1 | Small Pouch, Cloth Shirt, Simple Shoes, Cloth Gloves |
-| Provisions Officer (24662) | 29 | 17 | 0 | Protostar Gen2 Proton Shield, Protostar Gen2b Proton Shield, Protostar Moddable Greatblade, Protostar Moddable Infusers |
-| Far-Trader Mingma (24676) | 29 | 6 | 0 | Coralscale Medishot: Instant Healing, Faerybloom Medishot: Instant Healing, Tender Steak, Smoked Ribs |
-| Merchant Gopika (25047) | 100 | 12 | 0 | Protostar Die-Cast Greatsword, Protostar Die-Cast Shockers, Protostar Die-Cast Heavy Gun, Protostar Die-Cast Claws |
-| Merchant Shreela (25050) | 100 | 15 | 0 | Offworld Suede Vest, Offworld Leather Boots, Offworld Leather Gloves, Offworld Suede Pants |
-| Quartermaster Cardigen (25059) | 29 | 16 | 1 | Large Backpack, Offworld Suede Vest, Offworld Leather Boots, Offworld Leather Gloves |
-| Emergency Supply Dispenser (25880) | 29 | 6 | 1 | Small Pack, Tough Jerky, Basic Medishot: Instant Healing, Spirovine Medishot: Instant Healing |
-| Prosperity Junction General Goods Vendor (26594) | 29 | 1 | 0 | Standard Cargo Bag |
-| Prosperity Junction Armor Vendor (26595) | 100 | 10 | 0 | Protomeshed Heavy Alloyed Vest, Protomeshed Protected Pants, Protomeshed Uniform Pauldrons, Protomeshed Protected Boots |
-| Prosperity Junction Outfitter (26596) | 100 | 20 | 0 | Factory-Stock Hard Hat, Mass-Produced Head Cap, Overlapping Plate Leg Guards, Microfiber Designer Leggings |
-| Calmwater Supply Bearer (26602) | 29 | 6 | 0 | Coralscale Medishot: Instant Healing, Faerybloom Medishot: Instant Healing, Tender Steak, Smoked Ribs |
-| Calmwater Loyalty-Bearer (26603) | 29 | 3 | 0 | Tidal Prime Aura Field, Hydris Blessed Shelter, Oceanic Hydro-Powered Energy Shield |
-| Merchant Trivian (26622) | 100 | 21 | 0 | Armored Shoulder Gear, Warm Woven Mantle, Reactive Gel Gloves, Synthread Traveling Gloves |
-| Merchant Razzu (27039) | 29 | 22 | 1 | Small Pouch, Small Stimpack, Cloth Shirt, Simple Shoes |
-| Supply Officer Darru (27230) | 29 | 21 | 1 | Small Pouch, Cloth Shirt, Simple Shoes, Cloth Gloves |
-
-... 26 more in the JSON.
-
-Our vendor stock is generated (a guess, [#213](https://github.com/jrimmer/bezgelor/issues/213)); replacing it with the retail lists is proposed as a follow-up, not done here.
+A vendor with an archived page gets exactly that list (`vendor_inventories.json`, provenance `reference`, built by `tools/vendor_inventory_generator.py` from `jabbithole_vendors.json`). Every other vendor keeps the list generated from its type, provenance `guess`; the server does not offer those ([#213](https://github.com/jrimmer/bezgelor/issues/213)). "confirmed" here measures the generator's output against the page it was built from, so a vendor with a page is expected to read confirmed; the open question is the vendors with no page and the era of the pages (2014-2017).
 
 ## Drops
 
-1236 creatures have a retail drop list (77,022 items in all). For those, the share of recorded drops our pools can produce: 26% (junk, materials, meat), a further 2% are gear a level-based pool covers, 72% are items no pool of ours produces (quest items, path items, schematics, and so on).
+1342 creatures have a retail drop list (79,409 items in all). For those, the share of recorded drops our pools can produce: 27% (junk, materials, meat), a further 2% are gear a level-based pool covers, 71% are items no pool of ours produces (quest items, path items, schematics, and so on).
 
 ### Relative weights: what the recorded drops were made of
 
@@ -392,12 +372,12 @@ Per loot tier (Creature2Difficulty rank and group size, as `BezgelorWorld.Loot.P
 
 | Tier | creatures | recorded drops | junk (retail / ours) | material | sign | gear | other (retail) |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| minor | 190 | 432978 | 37% / 70% | 9% / 26% | 4% / 2% | 0% / 2% | 49% |
-| standard | 351 | 1046656 | 29% / 67% | 14% / 26% | 4% / 2% | 1% / 5% | 53% |
-| elite | 182 | 256018 | 21% / 56% | 18% / 33% | 6% / 3% | 1% / 8% | 54% |
+| minor | 226 | 454095 | 38% / 70% | 10% / 26% | 4% / 2% | 0% / 2% | 48% |
+| standard | 390 | 1098098 | 30% / 67% | 14% / 26% | 4% / 2% | 1% / 5% | 51% |
+| elite | 202 | 271281 | 22% / 56% | 18% / 33% | 6% / 3% | 1% / 8% | 53% |
 | prime | 31 | 25938 | 16% / 38% | 32% / 29% | 9% / 4% | 2% / 29% | 40% |
-| group_trash | 251 | 1168352 | 34% / 60% | 2% / 26% | 21% / 4% | 3% / 10% | 40% |
-| group_elite | 66 | 102248 | 8% / 53% | 0% / 29% | 14% / 4% | 3% / 14% | 76% |
+| group_trash | 253 | 1168354 | 34% / 60% | 2% / 26% | 21% / 4% | 3% / 10% | 40% |
+| group_elite | 75 | 102613 | 8% / 53% | 0% / 29% | 14% / 4% | 3% / 14% | 76% |
 | group_boss | 61 | 569775 | 3% / 23% | 0% / 31% | 6% / 8% | 0% / 38% | 91% |
 | raid_trash | 50 | 123564 | 41% / 58% | 11% / 29% | 10% / 7% | 7% / 6% | 30% |
 | raid_boss | 40 | 273919 | 2% / 19% | 0% / 31% | 2% / 12% | 1% / 38% | 95% |
@@ -462,7 +442,7 @@ Per loot tier (Creature2Difficulty rank and group size, as `BezgelorWorld.Loot.P
 ## Proposed follow-ups (not done in this pass)
 
 1. **Health** ([#229](https://github.com/jrimmer/bezgelor/issues/229), [#230](https://github.com/jrimmer/bezgelor/issues/230)): done for the formula (BaseHealth' + 14 x Stamina', with Creature2OverrideProperties; the server and these tools use it). Left: the built-instance rows above that differ are older-era pages or pages that pool several rows; the other override properties (interrupt armor, move speed) are [#240](https://github.com/jrimmer/bezgelor/issues/240).
-2. **Vendor stock**: replace the generated stock of every vendor that has a retail list with that list (item ids and prices are in `jabbithole_vendors.json`), and fetch the rest of the vendors ([#213](https://github.com/jrimmer/bezgelor/issues/213)). Nothing was rewritten here.
+2. **Vendor stock** ([#213](https://github.com/jrimmer/bezgelor/issues/213)): done for every vendor with an archived page (see Vendors above). Left: the vendors no page matched (a name the archive lacks, or two pages for one name that cannot be told apart).
 3. **Abilities**: give open-world creatures the ability lists of `jabbithole_creatures.json` (Spell4 ids, checked against our Spell4 table in the coverage section; [#232](https://github.com/jrimmer/bezgelor/issues/232)).
 4. **Loot pools**: add the retail items (quest, path, tradeskill and dungeon gear) to the pools of the creatures that drop them, keeping our rates, which stay designed values. The shares in `jabbithole_drops.json` give the relative frequency of items within one creature only ([#233](https://github.com/jrimmer/bezgelor/issues/233)).
 5. **Quests** ([#239](https://github.com/jrimmer/bezgelor/issues/239)): the level, minimum level, giver, experience and credit checks above are a regression test for the quest formulas; look at the reward lists that differ, and extend the harvest to the quests no page matched by title.

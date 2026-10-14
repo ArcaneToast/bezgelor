@@ -5,9 +5,13 @@ defmodule BezgelorWorld.Vendor do
   `BuybackManager`, and vendor prices (`ItemInfo.CalculateVendorBuyAmount` /
   `CalculateVendorSellAmount`).
 
-  Vendor stock comes only from NexusForever's world database
-  (`BezgelorData.Store.get_entity_vendor/1`, keyed by creature id); creatures
-  without real data don't open a vendor.
+  Vendor stock, in order of authority: NexusForever's world database
+  (`BezgelorData.Store.get_entity_vendor/1`, keyed by creature id; retail
+  captures, one vendor), then the retail lists of archived vendor pages
+  (`vendor_inventories.json` records with provenance `reference`, built by
+  `tools/vendor_inventory_generator.py` from `ground_truth/jabbithole_vendors.json`).
+  A vendor with neither (including every vendor whose stock is only a
+  generated guess) opens an empty shop.
 
   The selected vendor and the buyback list live with the connection (the
   process dictionary of the connection process, where handlers run), like
@@ -188,9 +192,10 @@ defmodule BezgelorWorld.Vendor do
   ServerVendorItemsUpdated packet.
 
   Stock comes from NexusForever's world database where it was published (one
-  vendor). The client only asks to open creatures it knows are vendors, so any
-  other creature opens an empty shop (designed): nothing to buy, but selling,
-  buyback and repair work at every vendor. `:error` for an unknown creature.
+  vendor), else from the archived retail list (`archived_stock/1`). The client
+  only asks to open creatures it knows are vendors, so any other creature opens
+  an empty shop (designed): nothing to buy, but selling, buyback and repair work
+  at every vendor. `:error` for an unknown creature.
   """
   @spec open(non_neg_integer(), non_neg_integer()) :: {:ok, struct()} | :error
   def open(creature_id, guid) do
@@ -208,27 +213,46 @@ defmodule BezgelorWorld.Vendor do
     end
   end
 
-  # Published stock, or an empty shop for a creature that is in the tables.
+  # Published stock, the archived retail list, or an empty shop for a creature that is in the tables.
   defp stock(creature_id) do
-    case Store.get_entity_vendor(creature_id) do
-      {:ok, vendor} ->
-        {:ok, vendor}
-
-      :error ->
-        case Store.get_creature_full(creature_id) do
-          {:ok, _creature} ->
-            {:ok,
-             %{
-               categories: [],
-               items: [],
-               sell_price_multiplier: 1.0,
-               buy_price_multiplier: 1.0
-             }}
-
-          :error ->
-            :error
-        end
+    with :error <- Store.get_entity_vendor(creature_id),
+         :error <- archived_stock(creature_id) do
+      case Store.get_creature_full(creature_id) do
+        {:ok, _creature} -> {:ok, shop([])}
+        :error -> :error
+      end
     end
+  end
+
+  @doc """
+  The stock of a vendor from its archived retail page, as a shop (`{:ok, vendor}`), or `:error` when
+  the vendor has no retail list. Only `reference` and `derived` lists are offered: the `guess` lists
+  are chosen by vendor type from every item the client has, "Deprecated" rows included, so they are
+  data for the record and not a shop (designed, docs/design/designed-values.md).
+
+  The page names no categories, so the items carry category 0 and no tabs are sent: the client files
+  an item whose group it does not know under "General" (`Vendor:ArrangeGroups`). Index = position on
+  the page, 1-based. Price multipliers are 1.0 as for the captured vendor; prices are the client's
+  (`buy_price/1`), not the archived ones.
+  """
+  @spec archived_stock(non_neg_integer()) :: {:ok, map()} | :error
+  def archived_stock(creature_id) do
+    case Store.get_vendor_inventory_for_creature(creature_id) do
+      {:ok, %{provenance: provenance, items: [_ | _] = items}} when provenance in ["reference", "derived"] ->
+        entries =
+          items
+          |> Enum.with_index(1)
+          |> Enum.map(fn {item, index} -> %{index: index, item_id: item.item_id, category_index: 0} end)
+
+        {:ok, shop(entries)}
+
+      _ ->
+        :error
+    end
+  end
+
+  defp shop(items) do
+    %{categories: [], items: items, sell_price_multiplier: 1.0, buy_price_multiplier: 1.0}
   end
 
   # -- purchase ----------------------------------------------------------------------

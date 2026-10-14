@@ -59,9 +59,11 @@ including a check that a truncated payload is rejected.
     (-7663.98, -942.842, -683.979), with 4 categories and 24 items. The
     NexusForever.WorldDatabase repo used for the spawn import has no vendor rows.
     `tools/spawn_importer/nf_vendor_import.py` turns that dump into `entity_vendors.json`.
-  - **Old files.** The older `npc_vendors.json` / `vendor_inventories.json` are generated
-    guesses (see `tools/vendor_inventory_generator.py`). They are not used for stock. They
-    still decide which creatures get the "has interaction" create flag.
+  - **Old files.** The older `npc_vendors.json` is a generated guess: it decides which
+    creatures get the "has interaction" create flag. `vendor_inventories.json` holds the
+    retail list of every vendor with an archived Jabbithole page (provenance `reference`) and
+    a list chosen by vendor type for the others (`guess`); only the former is offered
+    (`Vendor.archived_stock/1`, issue 213; `tools/vendor_inventory_generator.py`).
   - **Prices.** `Item2VendorPrice.json` holds Item2's explicit currency costs and
     `buyFromVendorStackCount`. `vendorMultiplier` was added to Item2Family and
     Item2Category.
