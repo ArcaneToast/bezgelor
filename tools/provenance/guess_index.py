@@ -49,7 +49,7 @@ MAX_GUESSES = 8      # lines kept per creature
 MAX_BASIS = 160      # characters of a basis kept
 MAX_EVENTS = 2       # public-event lines kept per creature
 MAX_PATROLS = 1      # patrol lines kept per creature
-SIZE_LIMIT = 1_000_000   # bytes; the whole file must stay well under 1 MB
+SIZE_LIMIT = 1_500_000   # bytes; loaded into ETS at start-up, so it stays small (raised from 1 MB when vendor and open-world guesses combined)
 
 # The scale of docs/community/fidelity-map.md, one line each (what a player is told).
 LEVELS = {
