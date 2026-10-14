@@ -194,6 +194,16 @@ defmodule BezgelorWorld.Script.RedmoonTerrorTest do
       assert Enum.all?(rest, fn {_, _, _, unlock} -> is_binary(unlock) end)
       assert Raid.boss_of(@orvulgh) == "engineers" and Raid.boss_of(@sun) == "starmap" and Raid.boss_of(1) == nil
     end
+
+    test "the bosses' objectives are read from the data (the scripts keep no objective id in code)" do
+      bosses = Raid.bosses()
+      assert Map.keys(bosses) |> Enum.sort() == ~w(engineers laveka mordechai_redmoon robomination star_eater starmap swabbie_skili)
+      assert %{kill: 4558, immortal: 5280, earned: [5348], held: []} = bosses["swabbie_skili"]
+      assert %{kill: 4556, before: [{4555, 7}], held: [5352]} = bosses["star_eater"]
+      assert Enum.sort(bosses["engineers"].creatures) == [@wilbargh, @orvulgh]
+      assert Raid.objective("robomination", "arms") == 5349 and Raid.objective("engineers", "engine_heat") == 5269
+      assert %{"torpedo_bay" => [{4598, 1}, {4599, 1}], "bridge_officers" => [{4617, 4}]} = Map.take(Raid.minibosses(), ["torpedo_bay", "bridge_officers"])
+    end
   end
 
   # -- the raid instance ---------------------------------------------------------------------------

@@ -69,49 +69,6 @@ defmodule BezgelorWorld.Scripts.RedmoonTerror do
   @apparitions_window_ms 15_000
   @mordechai_ms 240_000
 
-  # boss id (the "engaged" signal's) => kill objective, held challenges, earned challenges, immortal
-  @bosses %{
-    "swabbie_skili" => %{kill: 4558, held: [], earned: [5348], immortal: 5280, creatures: [68_655]},
-    "robomination" => %{kill: 4549, held: [5349], earned: [], immortal: 5281, creatures: [66_085]},
-    "engineers" => %{kill: 4550, held: [5350], earned: [], immortal: 5282, creatures: [65_758, 65_759]},
-    "mordechai_redmoon" => %{kill: 4554, held: [5351], earned: [], immortal: 5283, creatures: [65_800]},
-    "star_eater" => %{kill: 4556, held: [5352], earned: [], immortal: 5284, creatures: [72_758]},
-    "starmap" => %{kill: 4620, held: [5353], earned: [], immortal: 5285, creatures: [66_154]},
-    "laveka" => %{kill: 4621, held: [], earned: [5354], immortal: 5286, creatures: [65_997]}
-  }
-
-  # the event's sequence: encounter, objective, progress it takes (the turrets are done once Star-Eater is)
-  @sequence [
-    {"chief_warden_lockjaw", 4590, 1},
-    {"swabbie_skili", 4558, 1},
-    {"robomination", 4549, 1},
-    {"engineers", 4550, 1},
-    {"mordechai_redmoon", 4554, 1},
-    {"star_eater", 4555, 7},
-    {"star_eater", 4556, 1},
-    {"starmap", 4620, 1},
-    {"laveka", 4621, 1}
-  ]
-
-  # the minibosses' objectives, by encounter id (the kill credit is the event definition's)
-  @minis %{
-    "chief_warden_lockjaw" => 4590,
-    "skooty" => 4552,
-    "thrag" => 4553,
-    "fry_cook_yagar" => 4592,
-    "mixmaster_kino" => 4593,
-    "cropper_ghodeke" => 4594,
-    "rackmaster_antru" => 4595,
-    "lootwatcher_korgh" => 4596,
-    "bilgebreath" => 4597,
-    "torpedo_bay" => 4598,
-    "bonedoctor_muburu" => 4613,
-    "headshrinker_wgasa" => 4623,
-    "untombed_horror" => 4625,
-    "tiny" => 5141,
-    "bridge_officers" => 4617
-  }
-
   # destinations of the console: key, name, position (derived WorldLocation2 of the teleporters), unlocked by
   @destinations [
     {:hub, "the Teleportation Hub", {-35.6, 626.3, -268.8}, nil},
@@ -129,13 +86,48 @@ defmodule BezgelorWorld.Scripts.RedmoonTerror do
   def public_event, do: @event
   def destinations, do: @destinations
   def start_at, do: @start
-  def bosses, do: @bosses
+
+  @doc """
+  The bosses, from the data (`redmoon-terror.json`, each encounter's `objectives` block): encounter id =>
+  `%{order, kill, immortal, held, earned, before, creatures}`. The event's objective ids live in the data (#242).
+  """
+  def bosses do
+    for %{"role" => "boss", "id" => id, "objectives" => o} = e <- encounters(), into: %{} do
+      challenges = o["challenges"] || %{}
+
+      {id,
+       %{
+         order: e["order"],
+         kill: o["kill"],
+         immortal: o["immortal"],
+         held: for({_, %{"id" => c, "mode" => "held"}} <- challenges, do: c),
+         earned: for({_, %{"id" => c, "mode" => "earned"}} <- challenges, do: c),
+         before: for(%{"id" => b, "amount" => n} <- o["before"] || [], do: {b, n}),
+         creatures: e["defeated_by"] || Map.values(e["creature_id"])
+       }}
+    end
+  end
+
+  @doc "The minibosses, from the data: encounter id => `[{objective, progress}]`."
+  def minibosses do
+    for %{"role" => "miniboss", "id" => id} = e <- encounters(), into: %{} do
+      {id, [{e["objective_id"], e["progress"] || 1} | for(x <- e["extra_objectives"] || [], do: {x, 1})]}
+    end
+  end
+
+  @doc "The objective of a boss's challenge (`key`: \"arms\", \"time\", ...) or meter, from the data."
+  def objective(boss, key) do
+    o = Enum.find_value(encounters(), &if(&1["id"] == boss, do: &1["objectives"]))
+    get_in(o, ["challenges", key, "id"]) || get_in(o, ["meters", key])
+  end
+
+  defp encounters, do: BezgelorData.Instances.for_world(@world)["encounters"]
 
   @doc "Whether a kill of Mordechai `elapsed_ms` after the pull is too slow for challenge 5351 (under four minutes)."
   def too_slow?(elapsed_ms), do: elapsed_ms >= @mordechai_ms
 
   @doc "The boss id (as the JSON's `engaged` signal names it) of a Creature2 id, or nil."
-  def boss_of(creature_id), do: Enum.find_value(@bosses, fn {id, b} -> if creature_id in b.creatures, do: id end)
+  def boss_of(creature_id), do: Enum.find_value(bosses(), fn {id, b} -> if creature_id in b.creatures, do: id end)
 
   @impl true
   def on_load(ctx) do
@@ -144,10 +136,17 @@ defmodule BezgelorWorld.Scripts.RedmoonTerror do
     Logger.info("[Raid] Redmoon Terror #{inspect(Context.zone(ctx))}: #{MapSet.size(defeated)} encounters already defeated", zone_id: @world)
 
     # (in the event's order: an objective only takes progress once the one before it has succeeded)
-    reopened =
-      for {id, objective, amount} <- @sequence, id in defeated, do: {:public_event, :advance, @event, objective, amount}
+    bosses = bosses()
+    minis = minibosses()
 
-    reopened = reopened ++ for(id <- defeated, objective = @minis[id], objective != nil, do: {:public_event, :advance, @event, objective, 1})
+    reopened =
+      (for({objective, n} <- Map.get(minis, "chief_warden_lockjaw", []), "chief_warden_lockjaw" in defeated, do: {:public_event, :advance, @event, objective, n}) ++
+         for {id, b} <- Enum.sort_by(bosses, fn {_, b} -> b.order end), id in defeated, {objective, n} <- b.before ++ [{b.kill, 1}] do
+           {:public_event, :advance, @event, objective, n}
+         end) ++
+        for {id, objectives} <- minis, id in defeated, id != "chief_warden_lockjaw", {objective, n} <- objectives do
+          {:public_event, :advance, @event, objective, n}
+        end
 
     {[{:public_event, :start, @event}, {:timer, :seal, 500}] ++ gear() ++ reopened,
      %{
@@ -239,7 +238,7 @@ defmodule BezgelorWorld.Scripts.RedmoonTerror do
     s = %{state(ctx) | deaths: state(ctx).deaths + 1}
 
     Enum.reduce(s.engaged, {[], s}, fn boss, {acc, st} ->
-      case @bosses[boss] do
+      case bosses()[boss] do
         %{immortal: immortal} ->
           {more, st} = fail(%{ctx | state: st}, immortal, "Immortal (#{boss}): #{player.name} died")
           {acc ++ more, st}
@@ -272,7 +271,7 @@ defmodule BezgelorWorld.Scripts.RedmoonTerror do
 
       id == @cannon_arm ->
         flailing = Enum.filter(Context.creatures(ctx, @flailing_arm), & &1.alive?)
-        if flailing != [] and "robomination" in s.engaged, do: fail(ctx, 5349, "a Cannon Arm was killed while a Flailing Arm lived"), else: :ok
+        if flailing != [] and "robomination" in s.engaged, do: fail(ctx, objective("robomination", "arms"), "a Cannon Arm was killed while a Flailing Arm lived"), else: :ok
 
       id == @apparition ->
         apparition_down(ctx)
@@ -315,14 +314,15 @@ defmodule BezgelorWorld.Scripts.RedmoonTerror do
     if MapSet.member?(s.done, boss) do
       :ok
     else
-      %{held: held, earned: earned, immortal: immortal} = @bosses[boss]
+      %{held: held, earned: earned, immortal: immortal} = bosses()[boss]
+      time_limited = objective("mordechai_redmoon", "time")
       engaged_at = Map.get(s.engaged_at, boss)
       too_slow? = boss == "mordechai_redmoon" and engaged_at != nil and too_slow?(now(ctx) - engaged_at)
 
       won =
         for o <- held ++ [immortal] ++ Enum.filter(earned, &MapSet.member?(s.earned, &1)),
             not MapSet.member?(s.failed, o),
-            not (too_slow? and o == 5351),
+            not (too_slow? and o == time_limited),
             do: o
 
       Logger.info("[Raid] #{boss} defeated; challenges held: #{inspect(won)}", zone_id: @world)
@@ -342,7 +342,7 @@ defmodule BezgelorWorld.Scripts.RedmoonTerror do
     recent = [t | Enum.filter(s.apparitions, &(t - &1 <= @apparitions_window_ms))]
 
     if "laveka" in s.engaged and length(recent) >= @apparitions_needed do
-      {more, s2} = earn(%{ctx | state: %{s | apparitions: []}}, 5354)
+      {more, s2} = earn(%{ctx | state: %{s | apparitions: []}}, objective("laveka", "apparitions"))
       {more, s2}
     else
       {[], %{s | apparitions: recent}}
@@ -440,7 +440,7 @@ defmodule BezgelorWorld.Scripts.RedmoonTerror do
     s = state(ctx)
     elapsed_s = div(now(ctx) - s.started_at, 1000)
 
-    all = Enum.flat_map(@bosses, fn {_, b} -> [b.immortal | b.held ++ b.earned] end)
+    all = Enum.flat_map(bosses(), fn {_, b} -> [b.immortal | b.held ++ b.earned] end)
     held = MapSet.size(MapSet.difference(MapSet.new(all), s.failed))
 
     for p <- Context.players(ctx) do

@@ -35,6 +35,9 @@ defmodule BezgelorWorld.Scripts.RedmoonTerror.Fight do
   @doc "The flat distance between two positions."
   def dist2d({x1, _, z1}, {x2, _, z2}), do: :math.sqrt((x1 - x2) * (x1 - x2) + (z1 - z2) * (z1 - z2))
 
+  @doc "The event objective of a boss's challenge or meter, from the data (the scripts keep no objective id in code)."
+  def objective(boss, key), do: BezgelorWorld.Scripts.RedmoonTerror.objective(boss, key)
+
   @doc "A challenge of the map script is lost."
   def fail(objective, why), do: {:signal, :map, :challenge_failed, %{objective: objective, why: why}}
 

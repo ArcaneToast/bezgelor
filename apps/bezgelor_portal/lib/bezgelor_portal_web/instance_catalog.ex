@@ -42,7 +42,9 @@ defmodule BezgelorPortalWeb.InstanceCatalog do
     {"genetic-archives", "1 throughout; its six bosses are 2, and four of them 3",
      "Six bosses, among them X-89, Kuralak, the Prototypes, Phage Maw, the Phageborn Convergence and Dreadphage Ohmna."},
     {"datascape", "2; the three elemental pair rooms 1+",
-     "Six main bosses (System Daemons, Maelstrom Authority, Gloomclaw, Volatility Lattice, Limbo Infomatrix and Avatus) and three elemental pair rooms."}
+     "Six main bosses (System Daemons, Maelstrom Authority, Gloomclaw, Volatility Lattice, Limbo Infomatrix and Avatus) and three elemental pair rooms."},
+    {"redmoon-terror", "2; the Engineers, the Starmap and Laveka 1+",
+     "Seven bosses aboard the Marauders' ship (Swabbie Ski'Li, the Robomination, the Redmoon Engineers, Mordechai Redmoon, Star-Eater the Voracious, the Starmap and Laveka the Dark-Hearted) and fifteen minibosses."}
   ]
 
   @world_bosses [
@@ -64,7 +66,6 @@ defmodule BezgelorPortalWeb.InstanceCatalog do
   @not_built [
     "Riot in the Void",
     "Bay of Betrayal",
-    "Redmoon Terror",
     "Initialization Core Y-83"
   ]
 

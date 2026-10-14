@@ -33,8 +33,6 @@ defmodule BezgelorWorld.Scripts.RedmoonTerror.Engineers do
   alias BezgelorWorld.Scripts.RedmoonTerror.Fight
 
   @event 705
-  @meter 5269
-  @challenge 5350
   @warrior 65_758
   @engineer 65_759
 
@@ -119,17 +117,17 @@ defmodule BezgelorWorld.Scripts.RedmoonTerror.Engineers do
     else
       before = if is_map(data) and is_number(data[:heat]), do: data.heat, else: s.heat
       heat = min(before + heat_step(core_pcts(ctx)), @heat_max)
-      meter = {:public_event, :set, @event, {@meter, round(heat)}}
+      meter = {:public_event, :set, @event, {Fight.objective("engineers", "engine_heat"), round(heat)}}
 
       cond do
         heat >= @heat_max ->
           Logger.info("[Script] Engineers: the engine melts down", zone_id: ctx.world_id)
           Fight.mechanic(ctx, "Redmoon Engineers", "meltdown", "wipe")
-          {[meter, Fight.fail(@challenge, "the Engine Heat reached 100 %")] ++ for(p <- Context.players(ctx), p.alive?, do: Fight.lethal(p)), %{s | heat: heat, melted: true, heat_lost: true}}
+          {[meter, Fight.fail(Fight.objective("engineers", "heat"), "the Engine Heat reached 100 %")] ++ for(p <- Context.players(ctx), p.alive?, do: Fight.lethal(p)), %{s | heat: heat, melted: true, heat_lost: true}}
 
         heat >= @heat_challenge and not s.heat_lost ->
           Logger.info("[Script] Engineers: the Engine Heat is over 60 %", zone_id: ctx.world_id)
-          {[meter, Fight.fail(@challenge, "the Engine Heat reached 60 %"), {:timer, :heat, @heat_step_ms}], %{s | heat: heat, heat_lost: true}}
+          {[meter, Fight.fail(Fight.objective("engineers", "heat"), "the Engine Heat reached 60 %"), {:timer, :heat, @heat_step_ms}], %{s | heat: heat, heat_lost: true}}
 
         true ->
           {[meter, {:timer, :heat, @heat_step_ms}], %{s | heat: heat}}
@@ -208,7 +206,7 @@ defmodule BezgelorWorld.Scripts.RedmoonTerror.Engineers do
 
       reset =
         if primary?(ctx),
-          do: (for i <- 0..3, do: {:set_health, {:spawned, {:core, i}}, {:pct, @core_start_pct}}) ++ [{:public_event, :set, @event, {@meter, 0}}],
+          do: (for i <- 0..3, do: {:set_health, {:spawned, {:core, i}}, {:pct, @core_start_pct}}) ++ [{:public_event, :set, @event, {Fight.objective("engineers", "engine_heat"), 0}}],
           else: []
 
       {reset ++ [{:move_to, :self, Enum.at(@platforms, start), @jump_speed}],

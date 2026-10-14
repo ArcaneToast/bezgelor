@@ -426,6 +426,33 @@ EXTRA_ADDS = {
 }
 
 
+# the event's objectives each boss's script keeps in the data (#242: no objective id in the scripts' code); the
+# challenges' ids are PublicEventObjective rows 5280-5286 (Immortal) and 5348-5354 (derived, texts in the basis)
+BOSS_OBJECTIVES = {
+    'swabbie_skili': dict(kill=4558, immortal=5280, challenges={'launch': (5348, 'earned')}),
+    'robomination': dict(kill=4549, immortal=5281, challenges={'arms': (5349, 'held')}),
+    'engineers': dict(kill=4550, immortal=5282, challenges={'heat': (5350, 'held')}, meters={'engine_heat': 5269}),
+    'mordechai_redmoon': dict(kill=4554, immortal=5283, challenges={'time': (5351, 'held')}),
+    'star_eater': dict(kill=4556, immortal=5284, challenges={'supernova': (5352, 'held')}, before=[(4555, 7)]),
+    'starmap': dict(kill=4620, immortal=5285, challenges={'impact': (5353, 'held')}),
+    'laveka': dict(kill=4621, immortal=5286, challenges={'apparitions': (5354, 'earned')}),
+}
+
+
+def objectives_block(boss):
+    o = BOSS_OBJECTIVES[boss]
+    out = {'kill': o['kill'], 'immortal': o['immortal'],
+           'challenges': {k: {'id': i, 'mode': m} for k, (i, m) in o['challenges'].items()},
+           'provenance': 'derived',
+           'basis': 'PublicEventObjective %d (the kill), %d (Immortal) and the challenges %s of event 705 (derived); a held challenge succeeds when the boss dies unless a script failed it, an earned one when a script earned it' % (
+               o['kill'], o['immortal'], ', '.join(str(i) for i, _ in o['challenges'].values()))}
+    if o.get('meters'):
+        out['meters'] = o['meters']
+    if o.get('before'):
+        out['before'] = [{'id': i, 'amount': n} for i, n in o['before']]
+    return out
+
+
 # ---------------------------------------------------------------------------------------------
 # minibosses (the generic runner)
 
@@ -706,6 +733,7 @@ def main():
         if e['id'] == 'starmap':
             e['creature_id'] = {'normal': 66154}
             e['objective_id'] = 4620
+        e['objectives'] = objectives_block(e['id'])
         bosses.append(e)
 
     mk = minibosses(hm)
@@ -720,8 +748,10 @@ def main():
         if m['key'] == 'torpedo_bay':
             entry['defeated_by'] = [72880, 72881]
             entry['name'] = "Munitions Specialist Luk'ki and Torpedo Technician Dud'li"
+            entry['extra_objectives'] = [4599]
         if m['key'] == 'bridge_officers':
             entry['name'] = 'Marauder Officers'
+            entry['progress'] = 4
             entry['defeated_by'] = [72884, 72885, 72886, 72887]
         minis.append(entry)
     doc['encounters'] = bosses + minis

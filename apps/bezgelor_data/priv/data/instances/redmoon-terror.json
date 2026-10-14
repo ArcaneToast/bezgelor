@@ -3114,6 +3114,18 @@
     },
     "module": "RedmoonTerror.Swabbie",
     "provenance": "guess"
+   },
+   "objectives": {
+    "kill": 4558,
+    "immortal": 5280,
+    "challenges": {
+     "launch": {
+      "id": 5348,
+      "mode": "earned"
+     }
+    },
+    "provenance": "derived",
+    "basis": "PublicEventObjective 4558 (the kill), 5280 (Immortal) and the challenges 5348 of event 705 (derived); a held challenge succeeds when the boss dies unless a script failed it, an earned one when a script earned it"
    }
   },
   {
@@ -14229,6 +14241,18 @@
     },
     "module": "RedmoonTerror.Robomination",
     "provenance": "guess"
+   },
+   "objectives": {
+    "kill": 4549,
+    "immortal": 5281,
+    "challenges": {
+     "arms": {
+      "id": 5349,
+      "mode": "held"
+     }
+    },
+    "provenance": "derived",
+    "basis": "PublicEventObjective 4549 (the kill), 5281 (Immortal) and the challenges 5349 of event 705 (derived); a held challenge succeeds when the boss dies unless a script failed it, an earned one when a script earned it"
    }
   },
   {
@@ -16315,7 +16339,22 @@
    "defeated_by": [
     65758,
     65759
-   ]
+   ],
+   "objectives": {
+    "kill": 4550,
+    "immortal": 5282,
+    "challenges": {
+     "heat": {
+      "id": 5350,
+      "mode": "held"
+     }
+    },
+    "provenance": "derived",
+    "basis": "PublicEventObjective 4550 (the kill), 5282 (Immortal) and the challenges 5350 of event 705 (derived); a held challenge succeeds when the boss dies unless a script failed it, an earned one when a script earned it",
+    "meters": {
+     "engine_heat": 5269
+    }
+   }
   },
   {
    "id": "mordechai_redmoon",
@@ -17852,6 +17891,18 @@
     },
     "module": "RedmoonTerror.Mordechai",
     "provenance": "guess"
+   },
+   "objectives": {
+    "kill": 4554,
+    "immortal": 5283,
+    "challenges": {
+     "time": {
+      "id": 5351,
+      "mode": "held"
+     }
+    },
+    "provenance": "derived",
+    "basis": "PublicEventObjective 4554 (the kill), 5283 (Immortal) and the challenges 5351 of event 705 (derived); a held challenge succeeds when the boss dies unless a script failed it, an earned one when a script earned it"
    }
   },
   {
@@ -19687,6 +19738,24 @@
     },
     "module": "RedmoonTerror.StarEater",
     "provenance": "guess"
+   },
+   "objectives": {
+    "kill": 4556,
+    "immortal": 5284,
+    "challenges": {
+     "supernova": {
+      "id": 5352,
+      "mode": "held"
+     }
+    },
+    "provenance": "derived",
+    "basis": "PublicEventObjective 4556 (the kill), 5284 (Immortal) and the challenges 5352 of event 705 (derived); a held challenge succeeds when the boss dies unless a script failed it, an earned one when a script earned it",
+    "before": [
+     {
+      "id": 4555,
+      "amount": 7
+     }
+    ]
    }
   },
   {
@@ -21339,6 +21408,18 @@
     },
     "module": "RedmoonTerror.Starmap",
     "provenance": "guess"
+   },
+   "objectives": {
+    "kill": 4620,
+    "immortal": 5285,
+    "challenges": {
+     "impact": {
+      "id": 5353,
+      "mode": "held"
+     }
+    },
+    "provenance": "derived",
+    "basis": "PublicEventObjective 4620 (the kill), 5285 (Immortal) and the challenges 5353 of event 705 (derived); a held challenge succeeds when the boss dies unless a script failed it, an earned one when a script earned it"
    }
   },
   {
@@ -22886,6 +22967,18 @@
     },
     "module": "RedmoonTerror.Laveka",
     "provenance": "guess"
+   },
+   "objectives": {
+    "kill": 4621,
+    "immortal": 5286,
+    "challenges": {
+     "apparitions": {
+      "id": 5354,
+      "mode": "earned"
+     }
+    },
+    "provenance": "derived",
+    "basis": "PublicEventObjective 4621 (the kill), 5286 (Immortal) and the challenges 5354 of event 705 (derived); a held challenge succeeds when the boss dies unless a script failed it, an earned one when a script earned it"
    }
   },
   {
@@ -23922,6 +24015,9 @@
    "defeated_by": [
     72880,
     72881
+   ],
+   "extra_objectives": [
+    4599
    ]
   },
   {
@@ -23980,6 +24076,7 @@
    },
    "provenance": "derived",
    "basis": "minibosses[] research block (Defeat Marauder Officers)",
+   "progress": 4,
    "defeated_by": [
     72884,
     72885,

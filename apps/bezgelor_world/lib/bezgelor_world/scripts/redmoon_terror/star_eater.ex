@@ -142,7 +142,7 @@ defmodule BezgelorWorld.Scripts.RedmoonTerror.StarEater do
       Logger.info("[Script] Star-Eater: the Supernova completes", zone_id: ctx.world_id)
       Fight.mechanic(ctx, "Star-Eater the Voracious", "supernova", "completed")
 
-      {[Fight.fail(5352, "a Supernova was not interrupted")] ++ for(p <- Context.players(ctx), p.alive?, do: Fight.lethal(p)) ++ end_nova(s),
+      {[Fight.fail(Fight.objective("star_eater", "supernova"), "a Supernova was not interrupted")] ++ for(p <- Context.players(ctx), p.alive?, do: Fight.lethal(p)) ++ end_nova(s),
        %{s | nova: nil}}
     end
   end
@@ -186,7 +186,7 @@ defmodule BezgelorWorld.Scripts.RedmoonTerror.StarEater do
       late? = now(ctx) - s.nova.started > @interrupt_ms
       Logger.info("[Script] Star-Eater: Supernova #{s.nova.n} interrupted after #{div(now(ctx) - s.nova.started, 1000)} s", zone_id: ctx.world_id)
       Fight.mechanic(ctx, "Star-Eater the Voracious", "supernova", if(late?, do: "interrupted_late", else: "interrupted"))
-      {end_nova(s) ++ if(late?, do: [Fight.fail(5352, "a Supernova was interrupted after 18 s")], else: []), %{s | nova: nil}}
+      {end_nova(s) ++ if(late?, do: [Fight.fail(Fight.objective("star_eater", "supernova"), "a Supernova was interrupted after 18 s")], else: []), %{s | nova: nil}}
     else
       :ok
     end

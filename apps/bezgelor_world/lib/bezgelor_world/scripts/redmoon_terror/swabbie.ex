@@ -172,7 +172,7 @@ defmodule BezgelorWorld.Scripts.RedmoonTerror.Swabbie do
         Fight.mechanic(ctx, "Swabbie Ski'Li", "scrubber_bubbles", "#{n}_launched")
 
         kills = for r <- launched, do: {:hurt, r.guid, max((r.max_health || 1) * 2, 1_000_000), nil}
-        earned = if n >= @earned_needed, do: [Fight.earn(5348)], else: []
+        earned = if n >= @earned_needed, do: [Fight.earn(Fight.objective("swabbie_skili", "launch"))], else: []
         {kills ++ earned, %{state(ctx) | launched: max(state(ctx).launched, n)}}
     end
   end

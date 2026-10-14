@@ -119,7 +119,7 @@ defmodule BezgelorWorld.Scripts.RedmoonTerror.Starmap do
         Enum.flat_map(arrived, fn k ->
           Logger.info("[Script] Starmap: a #{s.flights[k]} hits Alpha Cassus", zone_id: ctx.world_id)
           Fight.mechanic(ctx, "Navigation Core", "impact", to_string(s.flights[k]))
-          [{:despawn, {:spawned, {:flight, k}}}, {:cast, :self, @deep_impact, :self}, Fight.fail(5353, "a #{s.flights[k]} hit Alpha Cassus")]
+          [{:despawn, {:spawned, {:flight, k}}}, {:cast, :self, @deep_impact, :self}, Fight.fail(Fight.objective("starmap", "impact"), "a #{s.flights[k]} hit Alpha Cassus")]
         end)
 
       flights = Map.drop(s.flights, arrived ++ gone)
