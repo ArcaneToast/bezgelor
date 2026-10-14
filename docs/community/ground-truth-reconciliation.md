@@ -8,41 +8,41 @@ This page compares what Bezgelor holds with the facts harvested from archived re
 
 | What | Count |
 |---|---:|
-| creatures in scope | 5,258 |
-| creatures with a fact | 2,656 |
+| creatures in scope | 5,323 |
+| creatures with a fact | 2,676 |
 | creatures in scope with no name in our texts (cannot be matched) | 15 |
-| built-instance bosses and minibosses | 427 |
-| of those, with a fact | 316 |
-| built-instance creatures in scope | 1,743 |
-| built-instance creatures with a fact | 923 |
+| built-instance bosses and minibosses | 431 |
+| of those, with a fact | 317 |
+| built-instance creatures in scope | 1,808 |
+| built-instance creatures with a fact | 943 |
 | vendors in scope (vendor_inventories.json) | 92 |
 | vendors with retail stock | 78 |
 | all vendors in vendor_inventories.json | 881 |
 | items our data touches in scope | 2,257 |
-| of those, items with a retail fact | 724 |
-| items with a retail fact (any) | 9,857 |
+| of those, items with a retail fact | 727 |
+| items with a retail fact (any) | 9,876 |
 | quests in scope | 799 |
 | quests with a fact | 654 |
 | creatures with a retail capture (Health and Level) | 2,257 |
 
 Scope of this pass: every creature spawned in Northern Wilds, Algoroc, Celestion, Everstar Grove, Crimson Isle, Levian Bay and Whitevale, every creature of a built instance, the vendors among them, and the quests of those zones. "Items our data touches" are the items in the stock of those vendors, the junk, material and meat pools of those creatures, and the reward items of those quests. Pages not yet fetched count as **no source**; the harvest is resumable (`tools/ground_truth/harvest.py`).
 
-The ids in the facts are the client's: ability rows: 7,651; ability spell ids that exist in Spell4: 7,649; ability names equal to the Spell4Base name: 7,610; distinct item ids in drops, stock and rewards: 9,857; of those, ids that exist in Item2: 9,857.
+The ids in the facts are the client's: ability rows: 7,737; ability spell ids that exist in Spell4: 7,735; ability names equal to the Spell4Base name: 7,696; distinct item ids in drops, stock and rewards: 9,876; of those, ids that exist in Item2: 9,876.
 
 ## Summary by area
 
 | Area | confirmed | contradicted | filled | no source |
 |---|---:|---:|---:|---:|
-| creature level | 2378 | 95 | 59 | 2726 |
-| creature health | 1892 | 622 | 0 | 2744 |
-| creature abilities | 77 | 50 | 1597 | 3534 |
-| creature health vs retail capture | 2242 | 15 | 0 | 3001 |
+| creature level | 2398 | 95 | 59 | 2771 |
+| creature health | 1911 | 623 | 0 | 2789 |
+| creature abilities | 75 | 50 | 1619 | 3579 |
+| creature health vs retail capture | 2242 | 15 | 0 | 3066 |
 | guide numbers (Dulfy, patch notes) | 12 | 12 | 30 | 0 |
-| instance creature level | 838 | 4 | 3 | 898 |
-| instance creature health | 498 | 343 | 0 | 902 |
-| instance creature abilities | 77 | 50 | 714 | 902 |
+| instance creature level | 858 | 4 | 3 | 943 |
+| instance creature health | 517 | 344 | 0 | 947 |
+| instance creature abilities | 75 | 50 | 736 | 947 |
 | vendor stock | 9 | 56 | 13 | 14 |
-| drop pools | 22 | 748 | 446 | 4042 |
+| drop pools | 22 | 748 | 466 | 4087 |
 | quest level | 652 | 2 | 0 | 145 |
 | quest minimum level | 652 | 2 | 0 | 145 |
 | quest giver | 537 | 2 | 50 | 210 |
@@ -76,7 +76,7 @@ The server gives a creature `CreatureProperties.max_health(creature, level)` and
 
 ## Health: the formula against the archive (Jabbithole)
 
-3089 comparisons at the source's own levels; median ratio ours/retail 1.000; 2418 within 1.5%.
+3109 comparisons at the source's own levels; median ratio ours/retail 1.000; 2437 within 1.5%.
 
 | Level band | comparisons | median ours/retail |
 |---|---:|---:|
@@ -84,7 +84,7 @@ The server gives a creature `CreatureProperties.max_health(creature, level)` and
 | 11-20 | 439 | 1.0 |
 | 21-30 | 913 | 1.0 |
 | 31-40 | 154 | 1.0 |
-| 41-50 | 523 | 1.0 |
+| 41-50 | 543 | 1.0 |
 | 51-60 | 45 | 1.0 |
 | 61-70 | 2 | 1.0 |
 | 71-80 | 1 | 0.501 |
@@ -95,7 +95,7 @@ By the game version each page records (its era):
 |---|---:|---:|---:|
 | built instance | Drop 3 | 11 | 3 |
 | built instance | Drop 4 | 31 | 22 |
-| built instance | Drop 5 | 411 | 304 |
+| built instance | Drop 5 | 430 | 305 |
 | built instance | launch | 9 | 7 |
 | built instance | live | 35 | 6 |
 | built instance | open beta | 1 | 1 |
@@ -113,7 +113,7 @@ Tracked in [#230](https://github.com/jrimmer/bezgelor/issues/230) (health) and [
 
 ### Health contradicted
 
-343 contradicted.
+344 contradicted.
 
 | Creature | Instance | Level (retail) | Ours at that level | Retail health | Era (Jabbithole version) |
 |---|---:|---:|---:|---:|---:|
@@ -178,7 +178,7 @@ Tracked in [#230](https://github.com/jrimmer/bezgelor/issues/230) (health) and [
 | Redmoon Prisoner (24907) | skullcano | 50-50 | 185,666 | 180,778 | Drop 5 |
 | Redmoon Jailor (24908) | skullcano | 50-50 | 390,130 | 325,066 | Drop 5 |
 
-... 283 more in the JSON.
+... 284 more in the JSON.
 
 ### Level contradicted
 
@@ -384,7 +384,7 @@ Our vendor stock is generated (a guess, [#213](https://github.com/jrimmer/bezgel
 
 ## Drops
 
-1216 creatures have a retail drop list (76,862 items in all). For those, the share of recorded drops our pools can produce: 27% (junk, materials, meat), a further 2% are gear a level-based pool covers, 71% are items no pool of ours produces (quest items, path items, schematics, and so on).
+1236 creatures have a retail drop list (77,022 items in all). For those, the share of recorded drops our pools can produce: 26% (junk, materials, meat), a further 2% are gear a level-based pool covers, 72% are items no pool of ours produces (quest items, path items, schematics, and so on).
 
 ### Relative weights: what the recorded drops were made of
 
@@ -396,9 +396,9 @@ Per loot tier (Creature2Difficulty rank and group size, as `BezgelorWorld.Loot.P
 | standard | 351 | 1046656 | 29% / 67% | 14% / 26% | 4% / 2% | 1% / 5% | 53% |
 | elite | 182 | 256018 | 21% / 56% | 18% / 33% | 6% / 3% | 1% / 8% | 54% |
 | prime | 31 | 25938 | 16% / 38% | 32% / 29% | 9% / 4% | 2% / 29% | 40% |
-| group_trash | 241 | 1167152 | 34% / 60% | 2% / 26% | 21% / 4% | 3% / 10% | 40% |
-| group_elite | 64 | 101957 | 8% / 53% | 0% / 29% | 14% / 4% | 3% / 14% | 76% |
-| group_boss | 53 | 569690 | 3% / 23% | 0% / 31% | 6% / 8% | 0% / 38% | 91% |
+| group_trash | 251 | 1168352 | 34% / 60% | 2% / 26% | 21% / 4% | 3% / 10% | 40% |
+| group_elite | 66 | 102248 | 8% / 53% | 0% / 29% | 14% / 4% | 3% / 14% | 76% |
+| group_boss | 61 | 569775 | 3% / 23% | 0% / 31% | 6% / 8% | 0% / 38% | 91% |
 | raid_trash | 50 | 123564 | 41% / 58% | 11% / 29% | 10% / 7% | 7% / 6% | 30% |
 | raid_boss | 40 | 273919 | 2% / 19% | 0% / 31% | 2% / 12% | 1% / 38% | 95% |
 

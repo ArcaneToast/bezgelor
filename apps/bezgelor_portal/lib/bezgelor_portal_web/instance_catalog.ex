@@ -29,7 +29,8 @@ defmodule BezgelorPortalWeb.InstanceCatalog do
     {"siege-of-tempest-refuge", "2", "Troop placement, divisions, turrets and bombs, with a version for each faction."},
     {"crimelords-of-whitevale", "2", "Six rounds against the gangs of Whitevale, with votes and a finale."},
     {"malgrave-trail", "2", "A caravan with water, feed and crew, and route votes."},
-    {"war-of-the-wilds", "2", "Capture control points, level up your army and break the enemy's shrines."}
+    {"war-of-the-wilds", "2", "Capture control points, level up your army and break the enemy's shrines."},
+    {"bay-of-betrayal", "2", "A race through Levian Bay against rival acolytes, using Eldan technology, to face Calidor Antevian."}
   ]
 
   @expeditions [
@@ -63,7 +64,6 @@ defmodule BezgelorPortalWeb.InstanceCatalog do
 
   @not_built [
     "Riot in the Void",
-    "Bay of Betrayal",
     "Redmoon Terror",
     "Initialization Core Y-83"
   ]

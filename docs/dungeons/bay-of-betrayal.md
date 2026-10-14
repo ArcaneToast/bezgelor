@@ -373,9 +373,28 @@ category 330 (derived).
 
 ## Open questions
 
-1. Entrance position; the rival-team AI and race timing.
-2. Medal thresholds.
-3. How rival kills scale Calidor.
+1. Entrance position (the way in from Star-Comm Basin has no capture, #309); the rival-team AI and the race timing beyond the table's 45 s and 240 s.
+2. Medal thresholds (none found).
+3. How rival kills scale Calidor (ours: 10 percent health and 8 percent damage a team).
+
+## Implementation status (2026-10-13)
+
+Built to **Level 2** (`docs/research/2026-10-13-bay-of-betrayal.md`; client test #339, leftovers #334-#338; data and generator: `bay-of-betrayal.json`,
+`tools/research/bay.py`; the choices: `docs/design/designed-values.md`, "The Bay of Betrayal").
+
+**What the tables settled that this document had as open questions (derived).** The QuestDirection rows 2376-2381 order the anchors of the map from the shore to Calidor: the
+shore, the forest and the Stalker's Den (49003-49005, 49582, 49583, 48410), Seaspine Point (48641), the Star-Comm hall (49324-49335, 49584) and the canimid tunnel (48411), Sublevel
+Theta (48412, 49574, 49575, 48413), the Elder Vault (49576, 49577, 49580, 48619, 48420), Security Hub Sigma (48408, 49578, 49579, 48409). The batteries of the rivals' balcony
+(48608-48613) are 37.7 higher than the hall ("run upstairs", [QT]). The three tiers of Fractured Symmetry (Spell4 78263 / 79402 / 79403 and their casts) are the tailored
+difficulty; the five Terminus Blast rows are the five states of the batteries; the Discharge rows are the four quadrants; the Defense Grid, Defense Plate and Thumping rows are the
+corridors. Only the Unstable Node, the three security panels, the grapple receptacle and the pads have an activate row: the pylons, batteries, constructs and the rest are
+targets of the player's Technopathy, which this server cannot give (#336).
+
+| Part | Level | What stops it there |
+|---|---|---|
+| Entry, arrival, exit, no lockout | 1 | the way in from Star-Comm Basin has no capture |
+| The run, the trials, Technopathy, the rival teams, the canimids, the corridors, the gauntlet, Calidor, medals | 2 | places, numbers and the stand-in for Technopathy are guesses (#335-#338) |
+| Loot | 1 | group boss tier |
 
 ## Appendix: other derived abilities
 

@@ -5308,6 +5308,84 @@ how big an army is, what raises the level and how the sides fight are ours.**
   31962, event 165, objective 443), guess (the push stands in for the pad's teleport). Where: `request_assist/3`. Status: guess (#317: no action bar).
 - **No loot table of its own: the bosses drop their group-boss tier.** Basis: derived (`Loot.Profile`), the Catalog data would settle it (#217). Status: guess.
 
+## The Bay of Betrayal (adventure, Level 1 and 2)
+
+Data and scripts: `bay-of-betrayal.json` (written by `tools/research/bay.py` and its modules; `encounters`, `units` (the twenty acolytes), `trash`, `spawns`, `adventure`),
+`public_event_dungeons.json` (events 672-676 and 695), `Scripts.BayOfBetrayal` (map script), `.Event`, `.Calidor`, `.Canimid`, `.Technopathy`, `.Rivals`, `.Corridor` (pure),
+`Scripts.AdventureChain` (the five sub-events, shared), `Script.Encounter`. Research: `docs/research/2026-10-13-bay-of-betrayal.md`, `docs/dungeons/bay-of-betrayal.md`. The client
+tables give the six events and 36 objectives, every creature and spell of every mechanic, the QuestDirection rows (the geography in order) and the interactables' activation spells;
+archived Jabbithole pages give Calidor's, nine acolytes' and the stage creatures' health and ability lists. [DD] is the official Deep Dive, [QT] Queue Times' PTR walkthrough (the rooms
+in order, every mechanic), [JH] Jabbithole. **Where each pack stands, how big a wave is, how a charge is held, who the teams are and every medal rule are ours.**
+
+- **The way through the map is the client's anchors in the order of the QuestDirection rows 2376-2381 (the shore and forest, the den, Star-Comm Station and the canimid tunnel, Sublevel
+  Theta, the Elder Vault, Security Hub Sigma); the group arrives at WorldLocation2 49003.** Basis: derived (the rows list each objective's waypoints from the target back to the start). What
+  stands between the anchors is ours. Where: `adventure.places`, `bay_events.py`. Status: derived / guess (#337).
+- **Which room belongs to which sub-event: the first hallway and room are the Trial of Will; the second hallway, the hall and the tunnel the Trial of Cunning; Theta, the vault's security
+  room and the race to Sigma the Trial of Endurance, the gauntlet being the Charging Station (695).** Basis: derived (each objective's quest direction), [QT] (the order of the rooms). Status: guess (#337).
+- **The intro is ordered kill the attackers (Exterminate 4564, the one initial objective), talk to the Herald (4357), the 30 s speech (4563); three Augmented Darkclaws attack him.** Basis:
+  [QT] ("Kill the mob attacking Herald Anku'mar to start up the event, and talk to him to begin after his little spiel"), derived (the flags). Where: `bay_events.e672`. Status: reference / guess (the three).
+- **Trial of Will: the race to the cave (the group stands in the mouth, WorldLocation2 49582), the Grand Evocator, his 28 s speech, three waves in the den (6, 9, 11 Setpiece 1 creatures, 3.5 s
+  between).** Basis: derived (objectives 4362, 4363, 4672 and 4364 count 3, the quest directions, the Setpiece 1 rows), [QT] ("an AoE heavy room"), guess (the sizes and the pause). Where:
+  `adventure.waves`. Status: guess.
+- **Technopathy is the stand-in: a player drains an Eldan Pylon or Battery by activating it and waiting 5 s within 18 m (Spell4 76096: a 5 s channel, range 15), is full for 20 s, and the charge runs out over
+  60 s (76190); spending is an activation at once (76099 is a 5 s channel, range 45); each end stuns for 2 s (76100 "Overcharged", 76105 "Exhausted") and the charge's aura is 79388.** Basis: derived (the
+  rows), [QT] ("your charge will diminish over time if you do not use it"), guess (the activation for the action bar, the instant spend). Where: `adventure.technopathy`, `Technopathy`. Status: guess (#336).
+- **A spend lasts as long as the charge would have (up to 80 s), and takes the whole charge.** Basis: [QT] ("a third person will need to re-control the first thumper just before the first person's Charge dies").
+  Status: guess.
+- **Unstable Node: 3 s after the spend (Spell4 76218's cast), everything in 10 m takes its share: mobs their whole health (a boss 4 percent), players their whole health.** Basis: derived (Unstable
+  Explosion 76218: 3 s cast, circle r10), [QT] ("one-shot anybody, including a tank (unless they have a defensive cooldown running); the most effective way to kill mobs"). Status: guess (#336).
+- **Inactive Construct: for 25 s it hurts what is hostile within 14 m, 5 percent of a mob's health every 1.5 s (a boss 0.4); Fauna Subjugator: the mobs within 40 m stand still for 12 s;
+  Vulnerability Analyzer: for 20 s the mobs in 10 m get Exposed Weakness (77704) every 3 s.** Basis: derived (76253, 76227, 76225 / 77704), [QT] (a patrolling robot, a tether that aggroes, an elongated
+  Moment of Opportunity), guess (the numbers). Status: guess (#336).
+- **A controlled augmented creature takes the group's side for the charge (at most 30 s) and hurts what is hostile within 12 m, 4 percent every 1.5 s (a boss 0.4).** Basis: derived (Communing on a
+  creature is a FactionSet, 79242 / 79433; Expend Target 79098), [DD] ("you can also use it to enforce your own will on creatures augmented with Eldan technology"), [QT] (burning them yielded better
+  results), guess (the numbers). Status: guess (#336).
+- **Team Alpha stands at Seaspine Point (WorldLocation2 48641) for 45 s once the Trial of Will ends; Team Beta on the balcony (the centre of the six anchors 48608-48613, 37.7 higher than the hall) for 45 s once
+  the canimids dig; a team nobody engaged moves on and is still racing.** Basis: derived (objective 4629's 45 s; the balcony's height), [QT] ("run upstairs and kill the second team"), guess (the
+  places, that Beta has no objective of its own). Where: `adventure.rivals`. Status: guess (#338).
+- **Twenty acolytes in four teams of five (tank, healer, three damage); two are drawn, never the same.** Basis: derived (the Creature2 descriptions name the class and role of each), [QT] (one run had Shan
+  Barkheart as Team Alpha's healer and Lia Zalkadec as Team Beta's), guess (the grouping). Where: `bay_kits.ROSTER`, `Rivals.draw/1`. Status: guess (#338).
+- **The group's best earlier medal tailors the rivals: tier 1 (none or bronze), 2 (silver), 3 (gold); their health 1.0, 1.15, 1.3; Calidor's Fractured Symmetry uses its tier's rows.** Basis: [DD]
+  ("based on the medals achieved here by your group previously, the acolytes racing against you will adjust their difficulty"), derived (the three tiers of Spell4 78263 / 79402 / 79403), guess (the
+  percentages, that it is the best of the group). Where: `rivals.tailoring`, `Rivals.tier/1`. Status: guess (#338).
+- **Killed teams make Calidor stronger: 10 percent more health and 8 percent more damage for each.** Basis: [QT] ("killing teams gets you more time ... however it makes the final boss stronger"); the
+  numbers are ours. Where: `calidor.stronger`. Status: guess.
+- **The race: when the gauntlet starts and a team is still racing, "Stop your Competitors" runs its 240 s; the teleporter wins it; the clock losing it loses the adventure.** Basis: derived (4638's
+  240 s), [QT] ("you can take the third hallway slower, assuming you've beaten the other two teams, as it is no longer a race against time"). Where: `watched("charge")`. Status: guess.
+- **The canimids' battery holds two charges, regains one every 45 s, and floods three random quadrants every 20 s while it holds any (a 4 s warning, 16 s of damage; one quadrant is safe).** Basis:
+  derived (the Discharge rows 77785, 77810-77812), [QT] ("the battery will fill up three quadrants ... Once the battery has been drained, this will stop"; "the battery regenerates so slowly"), guess (the
+  capacity, the 45 s, the 20 s). Where: `adventure.canimids`. Status: guess.
+- **Varmintron and Gopherzoid stop at 12 percent (invulnerable, Susceptible cast); when both are low the group has 10 s to control both (a charge each); one alone for 10 s recuperates; a missed window
+  recuperates both (15 s, to 40 percent); both controlled at once dig for 5 s, the objective is done and the tunnel opens.** Basis: [QT] (burn down both simultaneously, then mind-control both
+  simultaneously; "you get the group warning that they're able to be controlled"), derived (Susceptible 77378: 10 s, Recuperating 77295: 15 s, Digging Tunnel 77266: 5 s), guess (12, 40). Where:
+  `.Canimid`, `adventure.canimids`. Status: guess.
+- **Thumpers and red floors: a corridor's strips fall every 3.2 s (a 1 s warning, Spell4 78094 then the Defense Grid strip 77722) until every machine of it is controlled; two thumper sets, three floors.**
+  Basis: derived (Defense Grid, Defense Plate and Thumping rows), [QT] (the thumper hallway; the vault's red floors "much the same as the thumper hallway"), guess (the cadence and where). Where:
+  `adventure.corridors`, `Corridor`. Status: guess (#336).
+- **The security room: three panels (Disable Security 77819, range 3) to open the Charging Station; the receptacle pulls the player to the first panel; the force field goes with the third.** Basis: derived
+  (activation spells), [QT] ("tether balls at the top of the room that you use to jump to the first panel"; "go up the hallway and turn off the last panels"). Status: guess.
+- **The gauntlet: two Security Sentinels and an Augmented Stalker every 9 s while fewer than seven stand; a Sentinel leaves a Battery Pack; five packs of 20 fill the panel's 100; a player carries up to 5.**
+  Basis: derived (objectives 4433 and 4440, the Battery Pack row), [QT] ("a gauntlet ... more come out constantly"), guess (the numbers). Where: `adventure.gauntlet`. Status: guess.
+- **Calidor's Point of Division: his interrupt armor is 6 for the 6.25 s cast and infinite otherwise.** Basis: [QT] ("you'll need six interrupts for a specific spell"), derived (the cast).
+  Where: `.Calidor`. Status: reference / guess.
+- **Fractured Symmetry: six beats over the cast (the cast less 0.75 s, shared), three 16 m strikes in the middle and then two on the sides, 12 m out.** Basis: [QT] ("run towards the side ramps for three
+  beats, then back in for three beats"), derived (the strike 16 x 16, the casts), guess (the beat length, the 12 m). Status: guess.
+- **Siphoning Power at 75, 50 and 25 percent: the four batteries are made whole and each heals half a percent of his health a second for 20 s, behind a shield of 5 percent of his health (damage is
+  refunded until it is gone); a drained battery is gone; the blast at the end takes 90 percent of every player's health with four batteries left, less with fewer.** Basis: [QT] ("send your designated
+  folks to drain them ... burn through the shield he gets while he casts"), derived (78141: 20 s cast; the five Terminus Blast rows 79529-79532 and 78230 of coefficients 0.12, 0.25, 0.5, 0.75, 2.0,
+  taken as the five states by batteries left), guess (the shares, the thresholds). Where: `calidor.siphon`, `calidor.blast`. Status: guess (#335).
+- **The battery places of the arena: the corners of a 40 x 28 box round the midpoint of WorldLocation2 48409 (his start) and 49323 (his Teleport target).** Basis: [QT] ("four batteries around the outside of
+  the room"), derived (the two anchors), guess. Status: guess.
+- **Overclock (Buffering, Spell4 78675: AssaultRating 1.25) at 25 percent.** Basis: derived (the spell); the threshold is ours. Status: guess.
+- **Medals: bronze for completing; silver with a rival team killed and no wipe; gold with both killed and no wipe; the carriers are objectives 5243-5245, each worth 1000 points against thresholds 1000 / 2000 / 3000.**
+  Basis: derived (three unnamed initial objectives, flags 0x2000205), [DD] ("gold medalist players can earn very high-end gadgets"); the rules are ours (no source states a threshold). Where: `adventure.medals`,
+  `Rivals.lost_medals/2`. Status: guess (#338).
+- **No loot table of its own: the bosses drop their group-boss tier.** Basis: derived (`Loot.Profile`), the Catalog data would settle it (#217). Status: guess.
+- **The adventure has one difficulty: the same ids, health and tuning at both (the client queues only "Veteran: Bay of Betrayal"); damage is untuned on veteran and uses the usual 0.08 scale on normal.** Basis:
+  derived (MatchingGameMap 86; every creature row level 50), #169 / #230. Status: guess.
+- **Health: Calidor 1,175,000, the acolytes with a page their page's figure, the stage creatures their page's (veteran, Drop 5); the rest is the creature table's formula.** Basis: reference (Jabbithole,
+  Drop 5, 2016-2021), derived. Status: reference.
+
 ## Battlegrounds (Walatiki Temple, Halls of the Bloodsworn)
 
 Rated and unrated battlegrounds in the group finder (`Matching.Pvp`,
