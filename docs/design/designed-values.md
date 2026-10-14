@@ -590,9 +590,8 @@ Within each area the most gameplay-relevant entries come first.
   pending cast stayed in the caster and a queued cast could fire after the
   wake-up. Where: `zone/instance.ex` `cancel_casts_on_death/2`. Status:
   designed.
-- **Resurrection: Wake Here at 50% health**, in place, free (NF). No
-  graveyard, no resurrection sickness, no durability loss. Where:
-  `zone/instance.ex` `resurrect_player/3`. Status: NF-default.
+- **Resurrection (superseded 2026-10-14 by "Death: the dialog" below):** Wake Here
+  was free, in place, at 50% health with no cooldown (NF). It keeps the 50% health.
 - **Out-of-combat health regeneration: MaxHealth / 200 every 0.25 s tick
   (0.5% per tick, about 2% per second), only while out of combat.** NF's
   `UnitEntity.HandleStatUpdate` heals the same amount but in combat too; we
@@ -604,6 +603,104 @@ Within each area the most gameplay-relevant entries come first.
 - **Dead players can't teleport** ("You can't teleport while dead."); NF would
   keep them dead across the teleport, here the ghost lives in the zone
   being left. Where: `bezgelor_protocol/teleport.ex`. Status: NF deviation.
+
+## Death: the dialog, Holo-Crypts and two rule sets (#100, #346)
+
+The flow is the retail one from the client's Death.lua (`GameLib.GetPlayerDeathState`); the
+numbers come in two named configurations, `config :bezgelor_world, :death_penalty, :gentle |
+:retail` (default `:gentle`, the owner's decision on #100; #346 tracks switching to `:retail`).
+`!death mode gentle|retail` switches a running server (GM). Research:
+docs/research/2026-10-14-death-and-flavour.md.
+
+- `Countdown before any choice (fDeathPenalty): gentle 5 s; retail 10 s` — gentle: the owner's
+  "brief countdown, about 5 s"; retail: the dialog's countdown is certain (Death.lua, string
+  135371 "Local resurrection waiting on countdown"), its length was server data and no source
+  gives it: 10 s is a guess — `BezgelorWorld.Death.values/1` — gentle: user decision; retail: guess
+- `Wake Here cost (monRezCost): gentle 10 copper per level (30 c at level 3, 5 silver at 50);
+  retail 4 x level squared copper (36 c at level 3, 1 gold at 50)` — gentle: the owner's "small
+  credit cost scaled by level"; retail: the cost is certain (Death.lua, string 135373 "You do not
+  have enough money to resurrect here"), the formula was server data: the curve is a guess shaped
+  like repair prices — `Death.gentle_cost/1`, `Death.retail_cost/1` — gentle: user decision;
+  retail: guess, to tune
+- `Wake Here cooldown: gentle 2 min; retail 1 h for a Basic account, 30 min for Signature` —
+  gentle: the owner's "short cooldown (about 2 minutes)"; retail: patch notes 09/29/2015 ("Free
+  players may use Wake Here again after 1 hour, Signature players may use it after 30 minutes";
+  post-Reloaded, the era of our client; the pre-F2P value is unknown) — `Death.values/1`, the tier
+  from `Account.Tier.of/1` (retail only) — gentle: user decision; retail: reference
+- `The cooldown is saved per character (characters.wake_here_ready_at) and survives logout and zone
+  changes` — #100 ("the cooldown, persisted per character") — `Zone.DeathHooks`,
+  `CharacterServices.set_wake_here_ready_at/2` — designed
+- `Wake Here for service tokens while Wake Here cools down: 10 tokens` — GameFormula 1315 dataint0
+  (also what the client shows, monRezServiceTokenCost); offered only during the cooldown, as
+  Death.lua shows it and NexusForever allows it — `Death.token_cost/0` — reference
+- `Auto-release (fForceRezTimer): gentle 10 min; retail 30 min, to the nearest Holo-Crypt` — the
+  timer is in the client ("the time before the player is forced to resurrect at the nearest
+  holocrypt", LuaDoc); no source gives its length; it keeps ghosts from idling forever —
+  `Death.values/1`, `Zone.DeathHooks.info/3` — guess
+- `Health on waking: Wake Here 50%, Holo-Crypt and Exit Instance full, another player's
+  resurrection the spell's fraction (25%, the Resurrect effect's dataBits00)` — Wake Here: NF;
+  the resurrection: Spell4Effects 0x10 rows of the class spells; Holo-Crypt full: a guess (the walk
+  back is the cost) — `Death.values/1`, `Spell.Caster` Resurrect — NF / reference / guess
+- `Options by place: open world Wake Here + Holo-Crypt; dungeons, adventures, expeditions and raids
+  Holo-Crypt + Exit Instance, no Wake Here; tutorials as the open world; battlegrounds keep their own
+  respawn (Wake Here, no countdown or cost)` — the death tutorial (TutorialPage 226, text 439062):
+  "If you are in the open world, you can either revive at a nearby holo-crypt or pay a fine to
+  revive here"; NexusForever offers Wake Here everywhere — `Death.options/3`, `Death.place/1` —
+  derived (open world), guess (instances), NF deviation
+- `Wake Here stays in the dialog while it cools down (the button shows the time left)` — Death.lua
+  shows the Wake Here frame when bWakeHere is set and disables it while fWakeHereCooldown > 0;
+  NexusForever leaves the flag out instead — `Death.options/3` — derived, NF deviation
+- `A refused choice sends the dialog again` — Death.lua closes the dialog when a button is pressed,
+  so a refusal (countdown, cooldown, money) would leave the player dead without one —
+  `Zone.DeathHooks.resurrect/4` — designed
+- `Open-world Holo-Crypts: the Holo-Crypt units of the retail spawn capture (Creature2 rows named
+  "Holo-Crypt"; two in Auroria), else the Transmat Terminals the faction may use` — retail
+  Holo-Crypts stood in the camps (patch notes 2014-07-31: "wake at the Holocrypt in Camp
+  Virdian"), which is where the terminals stand; the client data has no Holo-Crypt table —
+  `BezgelorWorld.HoloCrypt.open_world/1` — reference (units), guess (terminals)
+- `Instance Holo-Crypts: the start; a Holo-Crypt an objective names once it succeeded (Stormtalon's
+  Lair 4867 "Enable the Invoker's Holocrypt"); the place of every boss the group defeated` — patch
+  notes: Datascape holocrypts unlocked after mini-bosses (2014-07-01), Skullcano's outside
+  Mordechai's room (2014-07-31) — `HoloCrypt.instance/2` — derived (named), guess (boss places)
+- `Another player's resurrection: ClientResurrectRequest casts the requester's class spell
+  (Warrior 42839, Engineer 42838, Esper 32935, Medic 30330, Stalker 42840, Spellslinger 39079) at
+  its target, within 40 units; the first request stands` — the "Class Res" Spell4 rows;
+  NexusForever gives the Esper and the Spellslinger the Medic's spell — `Zone.DeathHooks` —
+  reference (spells), designed (reach), NF deviation
+- `Tests run with countdown 0, cost 0, cooldown 0 and Wake Here everywhere (config/test.exs
+  :death_overrides)` — the hundreds of older tests wake at once; the death tests set the real
+  values — `config/test.exs` — designed (tests only)
+
+## Flavour: communicator talking heads and death commentary
+
+- `When each instance line plays (talking_heads.json, 65 triggers in Protogames Academy, Ultimate
+  Protogames, Ruins of Kel Voreth, Stormtalon's Lair and Skullcano)` — the client rows say what and
+  where (server-started CommunicatorMessages rows of the instance's WorldZones or its Comm Call
+  speakers); the moment was in retail's server scripts, so each trigger is read from its line's
+  text and the order of the rows; each record says derived (the text names the moment) or guess —
+  `tools/talking_heads/build.py`, `BezgelorWorld.Scripts.TalkingHeads` — derived / guess
+- `Arrival lines (enter, zone, near) play once per character per instance, to that player; the
+  others to every player in the instance` — a briefing is for the one who arrives; a boss's fall
+  is for the group — `Scripts.TalkingHeads` — designed
+- `near triggers: 30 units of the objective's WorldLocation2, checked every second` — Stormtalon's
+  Lair has one WorldZone, so its place lines need a position — `talking_heads.json`,
+  `Scripts.TalkingHeads` — guess
+- `A faction line goes only to its faction (prerequisites 18 Dominion, 19 Exile, checked by the
+  server); a row with any other prerequisite is sent with CheckConditions for the client to judge`
+  — the client drops server-started rows whose conditions fail when asked to check —
+  `TalkingHeads.packets/2` — designed
+- `Ultimate Protogames death commentary: one random line of LocalizedText 656103-656110 to everyone
+  in the instance on each death, with Phineas A. Rotostar's portrait (Creature2 65788), 8 s` — the
+  bank sits among the show's other commentary banks (656111-656148) and no client table references
+  it, so the server sent it; the delivery (ServerStoryTextCommunicator, duration) is a guess —
+  `talking_heads.json` — derived (lines), guess (delivery)
+- `The Death tutorial (Tutorial 289) after each death outside battlegrounds` — its page (226)
+  explains Holo-Crypts and Wake Here; the client shows it once — `Zone.DeathHooks.died/3` —
+  designed
+- `No server message for the Holo-Crypt voice` — the client plays its own Holo-Crypt voice lines
+  (the "Enable Holo-Crypt Voices" option, `sound.holoCryptVOEnable`; text 537262 "[this event will
+  play a random line from the Holo-Crypt bank]"); NexusForever sends nothing either —
+  `Zone.DeathHooks` — derived, to confirm in the client
 
 ## Experience and progression
 
@@ -3582,8 +3679,9 @@ recalls to the bind point). Everything here is our design, for players and for t
   is in combat (so it is not a way out of a mechanic or a wipe), and in a battleground. Where:
   `BezgelorWorld.Stuck.check_start/1`. Status: user decision (combat and instance fights),
   designed (battlegrounds: a match is one long fight and its start points are team-owned).
-- **Where `!stuck` takes the player:** the open world: the nearest Transmat Terminal of the same
-  world that the player's faction may use, else the bind point, else the zone's entry (the
+- **Where `!stuck` takes the player (Holo-Crypts since 2026-10-14):** the open world: the nearest
+  Holo-Crypt of the same world (`HoloCrypt.open_world/1`: the Holo-Crypt units, else the Transmat
+  Terminals the player's faction may use; see "Death"), else the bind point, else the zone's entry (the
   nearest start location of the game in that world, else the world's first WorldLocation2, else
   the faction's starting zone). An instance: its start, before the bind point. Why: the user
   asked for "the nearest graveyard or resurrection point"; WildStar's client data has no
