@@ -494,6 +494,25 @@ defmodule Bezgelor.Events.Taxonomy do
     {:bug_reply_sent, "bug.reply_sent", :system, :event,
      subject: :bug_report, doc: "The player was mailed the reply to a report. `status`, `mail_id`."},
 
+    # ---- player commands for everyone (docs/design/player-commands.md) ---------------------
+    {:memory_recorded, "memory.recorded", :system, :event,
+     subject: :memory,
+     doc: "A player recorded what they remember of the original game (`!remember`). `zone_id`, `target_creature_id`, `quest_id`, `encounter_id`, `length` (never the text)."},
+    {:memory_refused, "memory.refused", :system, :event,
+     visibility: :admin, doc: "A `!remember` was refused. `reason` (rate_limited, too_soon, empty, too_long, no_account)."},
+    {:stuck_started, "stuck.started", :character, :event,
+     doc: "A player asked `!stuck` and the wait began. `world_id`, `zone_id`, `wait_s`."},
+    {:stuck_cancelled, "stuck.cancelled", :character, :event,
+     visibility: :admin, doc: "A `!stuck` wait ended without a move. `reason` (moved, damaged, combat, died, left, cancelled, teleported)."},
+    {:stuck_refused, "stuck.refused", :character, :event,
+     visibility: :admin, doc: "A `!stuck` was refused. `reason` (cooldown, combat, encounter, dead, mounted, taxi, pending, not_in_world, already_waiting)."},
+    {:player_unstuck, "player.unstuck", :character, :event,
+     doc: "`!stuck` moved a player. `from_world_id`, `from_zone_id`, `from_x`, `from_y`, `from_z`, `to_world_id`, `to_zone_id`, `to_x`, `to_y`, `to_z`, `destination` (resurrection_point, instance_start, bind_point, zone_entry, faction_start), `distance`. Repeated starts at one place are a map bug."},
+    {:why_asked, "why.asked", :system, :event,
+     doc: "A player asked `!why`. `about` (quest, target, ability, item, nothing_found), `answer` (blocked, nothing_wrong, unknown_condition, not_found), `quest_id`, `creature_id`."},
+    {:guess_asked, "guess.asked", :system, :event,
+     doc: "A player asked `!guess`. `level` (the fidelity level shown), `scope` (zone, instance), `guesses` (how many were listed)."},
+
     # ---- system (per-minute performance rollups; same names as F9's polled events) -------
     {:zone_population, "zone.population", :system, :rollup,
      visibility: :admin,

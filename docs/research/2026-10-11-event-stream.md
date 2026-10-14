@@ -250,6 +250,14 @@ in a player's own view and export; "staff" types never do.
 | `bug.filed` | system | 1 | bug_report | staff | The sync job created a bead for a report. `bead_id`, `area`. |
 | `bug.status_changed` | system | 1 | bug_report | player | A report's status changed with its bead. `from`, `to`, `bead_id`. |
 | `bug.reply_sent` | system | 1 | bug_report | player | The player was mailed the reply to a report. `status`, `mail_id`. |
+| `memory.recorded` | system | 1 | memory | player | A player recorded what they remember of the original game (`!remember`). `zone_id`, `target_creature_id`, `quest_id`, `encounter_id`, `length` (never the text). |
+| `memory.refused` | system | 1 |  | staff | A `!remember` was refused. `reason` (rate_limited, too_soon, empty, too_long, no_account). |
+| `stuck.started` | character | 1 |  | player | A player asked `!stuck` and the wait began. `world_id`, `zone_id`, `wait_s`. |
+| `stuck.cancelled` | character | 1 |  | staff | A `!stuck` wait ended without a move. `reason` (moved, damaged, combat, died, left, cancelled, teleported). |
+| `stuck.refused` | character | 1 |  | staff | A `!stuck` was refused. `reason` (cooldown, combat, encounter, dead, mounted, taxi, pending, not_in_world, already_waiting). |
+| `player.unstuck` | character | 1 |  | player | `!stuck` moved a player. `from_world_id`, `from_zone_id`, `from_x`, `from_y`, `from_z`, `to_world_id`, `to_zone_id`, `to_x`, `to_y`, `to_z`, `destination` (resurrection_point, instance_start, bind_point, zone_entry, faction_start), `distance`. Repeated starts at one place are a map bug. |
+| `why.asked` | system | 1 |  | player | A player asked `!why`. `about` (quest, target, ability, item, nothing_found), `answer` (blocked, nothing_wrong, unknown_condition, not_found), `quest_id`, `creature_id`. |
+| `guess.asked` | system | 1 |  | player | A player asked `!guess`. `level` (the fidelity level shown), `scope` (zone, instance), `guesses` (how many were listed). |
 | `zone.population` | system | 2 |  | staff | Per zone instance, sampled every 10 s by F9's poller. |
 | `world.online` | system | 2 |  | staff | Players online and running zone instances. |
 | `connection.queues` | system | 2 |  | staff | World connection send queues (mailbox lengths). |

@@ -1,0 +1,367 @@
+defmodule BezgelorWorld.WhyTest do
+  @moduledoc """
+  `!why`: the reasons a quest cannot be taken or handed in, in the words a player reads; the
+  prerequisite explanations (with "a condition we don't fully understand yet" for what the
+  registry cannot read); the consistency with the server's own quest acceptance over every
+  quest; targets, abilities and items; the lists and `!why <number>` (docs/design/player-commands.md).
+  """
+  use ExUnit.Case, async: true
+
+  import BezgelorWorld.WhyFixtures
+
+  alias BezgelorWorld.Quest.{Info, QuestLog}
+  alias BezgelorWorld.Spell.Prerequisite
+  alias BezgelorWorld.Why
+  alias BezgelorWorld.Why.{Ability, Item, Prereq, Quest, Target}
+
+  defp texts(reasons), do: Enum.map(reasons, & &1.text)
+
+  describe "Why.Prereq" do
+    test "a level condition says what level it needs" do
+      {id, {1, 4, _, level}} = single_condition_prerequisite(fn t, c, _o, v, _ -> t == 1 and c == 4 and v in 5..40 end)
+      assert texts(Prereq.explain(id, %{level: 2, quests: QuestLog.new()})) == ["needs level #{level}"]
+      assert Prereq.explain(id, %{level: 50, quests: QuestLog.new()}) == []
+    end
+
+    test "a faction condition says Dominion only / Exile only" do
+      found = single_condition_prerequisite(fn t, c, _o, v, _ -> t in [243, 250] and c == 1 and v == 166 end)
+
+      if found do
+        {id, _} = found
+        assert texts(Prereq.explain(id, %{faction: 167, quests: QuestLog.new()})) == ["Dominion only"]
+        assert Prereq.explain(id, %{faction: 166, quests: QuestLog.new()}) == []
+      end
+    end
+
+    test "a quest-state condition names the quest by its title" do
+      {id, {6, _cmp, quest_id, _}} = single_condition_prerequisite(fn t, c, o, v, _ -> t == 6 and c == 1 and v == 3 and o > 0 end)
+      title = BezgelorWorld.BugReport.Context.quest_title(quest_id)
+
+      if title do
+        assert texts(Prereq.explain(id, %{quests: QuestLog.new()})) == ["finish '#{title}' first"]
+      end
+    end
+
+    test "a condition type the evaluator has no rule for is never guessed at" do
+      unhandled = fn t -> t not in Prerequisite.handled_types() end
+
+      {id, {type, _, _, _}} = single_condition_prerequisite(fn t, _c, _o, _v, _ -> unhandled.(t) end)
+      [reason] = Prereq.explain(id, %{level: 5, quests: QuestLog.new()})
+      assert reason.kind == :unknown
+      assert reason.text =~ "a condition we don't fully understand yet"
+      assert is_integer(type)
+    end
+
+    test "the client's own wording is quoted when the registry has it" do
+      {id, _} = single_condition_prerequisite(fn t, _c, _o, _v, _ -> t == 4 end)
+      [reason] = Prereq.explain(id, %{level: 5, quests: QuestLog.new()})
+      assert reason.text =~ "Faction requirement not met"
+    end
+
+    test "no prerequisite is met" do
+      assert Prereq.explain(0, %{}) == []
+      assert Prereq.explain(nil, %{}) == []
+    end
+  end
+
+  describe "Why.Quest.blockers/2" do
+    test "a quest held back by level says so, with the player's level" do
+      {id, _title, info} = level_gated_quest()
+      need = Info.field(info, :preq_level)
+      {:ok, reasons} = Quest.blockers(id, snap())
+      assert "needs level #{need} (you are level 3)" in texts(reasons)
+      assert Quest.blocked?(reasons)
+      refute Quest.identity_only?(reasons)
+
+      {:ok, reasons} = Quest.blockers(id, snap(%{level: need, character: %{level: need}}))
+      refute "needs level #{need} (you are level 3)" in texts(reasons)
+    end
+
+    test "a quest that follows another says finish it first, by title" do
+      {id, _title, info} = follow_up_quest()
+      before_id = hd(info.prerequisite_quests)
+      before_title = BezgelorWorld.BugReport.Context.quest_title(before_id)
+
+      {:ok, reasons} = Quest.blockers(id, snap())
+      assert "finish '#{before_title}' first" in texts(reasons)
+
+      done = log([{before_id, 3, 0}])
+      {:ok, reasons} = Quest.blockers(id, snap(%{log: done}))
+      refute Quest.blocked?(reasons)
+    end
+
+    test "a quest for the other faction says so, and is closed for good" do
+      {id, _, _} = dominion_quest()
+      {:ok, reasons} = Quest.blockers(id, snap())
+      assert texts(reasons) == ["Dominion only"]
+      assert Quest.identity_only?(reasons)
+      {:ok, []} = Quest.blockers(id, snap(%{character: %{faction_id: 166}, unit: %{faction: 166}}))
+    end
+
+    test "a quest the player already has or already finished says where it stands" do
+      {id, _, _} = open_quest()
+      {:ok, reasons} = Quest.blockers(id, snap(%{log: log([{id, 1, 0}])}))
+      assert texts(reasons) == ["you already have this quest"]
+      refute Quest.blocked?(reasons)
+
+      {:ok, reasons} = Quest.blockers(id, snap(%{log: log([{id, 3, 0}])}))
+      assert texts(reasons) == ["you have already finished it"]
+    end
+
+    test "an open quest has no reasons" do
+      {id, _, _} = open_quest()
+      assert {:ok, []} = Quest.blockers(id, snap())
+    end
+
+    test "an unknown quest is an error" do
+      assert :error = Quest.blockers(999_999_999, snap())
+    end
+
+    test "agrees with the server over every quest: whenever acceptance would refuse, there is a reason" do
+      for {character, unit} <- [
+            {%{level: 3, race: 1, class: 1, faction_id: 167}, %{}},
+            {%{level: 50, race: 2, class: 5, faction_id: 166}, %{}},
+            {%{level: 1, race: 4, class: 3, faction_id: 167}, %{}}
+          ] do
+        snap = snap(%{level: character.level, character: character, unit: Map.put(unit, :faction, character.faction_id)})
+
+        refused_without_reason =
+          for q <- quests(),
+              id = Map.get(q, :id) || Map.get(q, :ID),
+              {:ok, info} <- [Info.get(id)],
+              not BezgelorWorld.Quest.QuestLog.meets_prerequisites?(snap.log, info, server_ctx(snap)),
+              {:ok, reasons} = Quest.blockers(id, snap),
+              not Quest.blocked?(reasons) and not Enum.any?(reasons, &(&1.tag == :identity)),
+              do: id
+
+        assert refused_without_reason == [], "the server refuses these but !why finds no reason: #{inspect(Enum.take(refused_without_reason, 10))}"
+      end
+    end
+  end
+
+  defp server_ctx(snap) do
+    c = snap.character
+    %{faction: c.faction_id, race: c.race, class: c.class, level: snap.level, meets_prerequisite: &Prerequisite.met?(&1, snap.unit)}
+  end
+
+  describe "Why.Quest.hand_in/2" do
+    setup do
+      {id, title, info} = BezgelorWorld.BugReportFixtures.quest()
+      {:ok, id: id, title: title, info: info}
+    end
+
+    test "an unfinished quest lists what is still to do", %{id: id} do
+      {:ok, {:objectives, todo}} = Quest.hand_in(id, snap(%{log: log([{id, 1, 0}])}))
+      assert todo != []
+      assert Enum.all?(todo, &is_binary/1)
+    end
+
+    test "a finished quest is ready, or its receiver is far", %{id: id} do
+      log = QuestLog.new([%{id: id, state: 2, flags: 0, objectives: [], reset: nil}])
+      assert {:ok, result} = Quest.hand_in(id, snap(%{log: log}))
+      assert match?({:ready, _}, result) or match?({:far, _}, result)
+    end
+
+    test "a quest not in the log, and one already handed in" do
+      assert :error = Quest.hand_in(1, snap())
+      {id, _, _} = open_quest()
+      assert {:ok, :handed_in} = Quest.hand_in(id, snap(%{log: log([{id, 3, 0}])}))
+    end
+  end
+
+  describe "Why.run/3" do
+    test "no target, nothing blocked nearby: says so and offers !bug" do
+      {lines, offered, meta} = Why.run("", snap())
+      assert Enum.join(lines, " ") =~ "!bug"
+      assert offered == []
+      assert meta.answer == :nothing_wrong
+    end
+
+    test "no target: the quests of nearby creatures that cannot be taken, numbered, with the first reason" do
+      {id, title, info} = level_gated_quest()
+      giver = hd(BezgelorWorld.Quest.Relations.givers(id))
+      need = Info.field(info, :preq_level)
+      snap = snap(%{nearby: [%{guid: 5, creature_id: giver, name: "A giver", distance: 10.0}], visible: [giver]})
+
+      {lines, offered, meta} = Why.run("", snap)
+      text = Enum.join(lines, "\n")
+      assert text =~ "Quests nearby you cannot take yet:"
+      assert text =~ "'#{title}': needs level #{need}"
+      assert text =~ "!why <number>"
+      assert %{kind: :take, id: ^id} = Enum.find(offered, &(&1.id == id))
+      assert meta.answer == :blocked
+
+      # !why 1 explains the first listed quest in full
+      first = hd(offered)
+      {detail, _, _} = Why.run("1", snap, %{offered: offered})
+      assert Enum.join(detail, "\n") =~ "You cannot take #{Quest.quote_title(first.id)} because:"
+    end
+
+    test "!why <number> with no list asks for the list again" do
+      {lines, _, meta} = Why.run("3", snap(), %{offered: []})
+      assert Enum.join(lines, " ") =~ "no number 3"
+      assert meta.answer == :not_found
+    end
+
+    test "!why <quest name>: an open quest says so and points at !bug; a gated one gives the reason" do
+      {id, title, _} = open_quest()
+      {lines, offered, meta} = Why.run(title, snap())
+      assert Enum.join(lines, " ") =~ "Nothing stops you from taking '#{title}'"
+      assert Enum.join(lines, " ") =~ "!bug"
+      assert meta.answer == :nothing_wrong and meta.quest_id == id
+      assert [%{kind: :quest}] = offered
+
+      {gid, gtitle, ginfo} = level_gated_quest()
+      {lines, _, meta} = Why.run(String.upcase(gtitle), snap())
+      assert Enum.join(lines, "\n") =~ "needs level #{Info.field(ginfo, :preq_level)}"
+      assert meta.quest_id == gid and meta.answer == :blocked
+    end
+
+    test "!why <quest in the log> says what is left to do" do
+      {id, title, _} = BezgelorWorld.BugReportFixtures.quest()
+      {lines, _, meta} = Why.run(title, snap(%{log: log([{id, 1, 0}])}))
+      assert Enum.join(lines, "\n") =~ "cannot be handed in yet. Still to do:"
+      assert meta.answer == :blocked
+    end
+
+    test "a name that matches nothing says so" do
+      {lines, [], meta} = Why.run("zzzz no such thing", snap())
+      assert Enum.join(lines, " ") =~ "could not find"
+      assert meta.answer == :not_found and meta.about == :nothing_found
+    end
+
+    test "an unknown condition is reported as such" do
+      # a quest whose prerequisite entry holds a condition type with no rule: found in the data
+      found =
+        find_quest(fn q, _info ->
+          pid = Map.get(q, :prerequisiteId, 0)
+
+          pid != 0 and
+            case Prerequisite.trace(pid, %{level: 3, quests: QuestLog.new()}) do
+              {:ok, _flags, results} -> Enum.any?(results, fn {_c, v} -> v == :unhandled end)
+              _ -> false
+            end
+        end)
+
+      if found do
+        {id, _, _} = found
+        {:ok, reasons} = Quest.blockers(id, snap())
+        assert Enum.any?(reasons, &(&1.kind == :unknown and &1.text =~ "a condition we don't fully understand yet"))
+        {lines, _, meta} = Why.run(Quest.quote_title(id) |> String.trim("'"), snap())
+        assert Enum.join(lines, "\n") =~ "a condition we don't fully understand yet"
+        assert meta.answer == :unknown_condition
+      end
+    end
+
+    test "help names the four things it answers" do
+      text = Enum.join(Why.help(), " ")
+      assert text =~ "quest" and text =~ "ability" and text =~ "item" and text =~ "!bug"
+    end
+  end
+
+  describe "targets" do
+    defp creature(overrides) do
+      Map.merge(
+        %{guid: 9, type: :creature, creature_id: 1, name: "Grunt", level: 5, faction: 0, dead?: false, ai_state: :idle, distance: 4.0, loot: nil, tag: nil},
+        overrides
+      )
+    end
+
+    test "a quest giver says why its quest cannot be taken" do
+      {id, title, info} = level_gated_quest()
+      giver = hd(BezgelorWorld.Quest.Relations.givers(id))
+      {lines, offered, meta} = Why.run("", snap(%{target: creature(%{creature_id: giver, name: "Quest Giver"})}))
+      text = Enum.join(lines, "\n")
+      assert text =~ "About Quest Giver (level 5):"
+      assert text =~ "'#{title}': " or text =~ "cannot"
+      assert Enum.any?(offered, &(&1.kind == :quest))
+      assert meta.creature_id == giver
+      assert Info.field(info, :preq_level) > 3
+    end
+
+    test "a friendly creature cannot be attacked" do
+      friendly = BezgelorData.Store.list(:factions2) |> Enum.find(&(BezgelorWorld.Faction.disposition(167, &1.id) == :friendly))
+      {lines, _, meta} = Why.run("", snap(%{target: creature(%{faction: friendly.id})}))
+      assert Enum.join(lines, "\n") =~ "friendly to your faction"
+      assert meta.answer == :blocked
+    end
+
+    test "an evading creature cannot be hurt" do
+      {lines, _, _} = Why.run("", snap(%{target: creature(%{ai_state: :evade})}))
+      assert Enum.join(lines, "\n") =~ "evading"
+    end
+
+    test "a corpse: its loot is yours, someone else's, or there is none" do
+      mine = Why.run("", snap(%{target: creature(%{dead?: true, loot: :mine})})) |> elem(0) |> Enum.join(" ")
+      others = Why.run("", snap(%{target: creature(%{dead?: true, loot: :others})})) |> elem(0) |> Enum.join(" ")
+      none = Why.run("", snap(%{target: creature(%{dead?: true, loot: :none})})) |> elem(0) |> Enum.join(" ")
+      assert mine =~ "dropped loot for you"
+      assert others =~ "tagged by someone else"
+      assert none =~ "Nothing dropped for you"
+    end
+
+    test "a hostile creature with nothing wrong says so and suggests !bug" do
+      hostile = BezgelorData.Store.list(:factions2) |> Enum.find(&(BezgelorWorld.Faction.disposition(167, &1.id) == :hostile))
+      {lines, [], meta} = Why.run("", snap(%{target: creature(%{faction: hostile.id})}))
+      assert Enum.join(lines, " ") =~ "nothing is wrong that I can see"
+      assert Enum.join(lines, " ") =~ "!bug"
+      assert meta.answer == :nothing_wrong
+    end
+
+    test "another player is not explained" do
+      {lines, _, _} = Why.run("", snap(%{target: creature(%{type: :player})}))
+      assert Enum.join(lines, " ") =~ "another player"
+    end
+
+    test "given_by/received_by read the creature's quest columns" do
+      {id, _, _} = open_quest()
+      giver = hd(BezgelorWorld.Quest.Relations.givers(id))
+      assert id in Target.given_by(giver)
+      assert Target.given_by(nil) == []
+    end
+  end
+
+  describe "abilities and items" do
+    test "an ability the player has not learned: the level it is learned at" do
+      snap = snap(%{level: 1})
+      [strike | _] = Ability.find("strike", snap)
+      reasons = Ability.blockers(%{strike | level: 40}, snap)
+      assert texts(reasons) == ["you learn it at level 40 (you are level 1)"]
+    end
+
+    test "known but not on the action bar, then on cooldown" do
+      snap = snap(%{unit: %{abilities: [1111], action_set: []}})
+      match = %{base_id: 1111, name: "Test", level: 1}
+      assert texts(Ability.blockers(match, snap)) == ["it is not on your action bar; put it there in the abilities window"]
+      assert Ability.blockers(match, snap(%{unit: %{abilities: [1111], action_set: [1111]}})) == []
+    end
+
+    test "!why <ability name> through run/3, and the nothing-wrong answer" do
+      {:ok, snap} = {:ok, snap(%{level: 40})}
+      [match | _] = Ability.find("strike", snap)
+      known = snap(%{level: 40, unit: %{abilities: [match.base_id], action_set: [match.base_id]}})
+      {lines, _, meta} = Why.run(match.name, known)
+      assert Enum.join(lines, " ") =~ "Nothing stops you from using"
+      assert meta.about == :ability and meta.answer == :nothing_wrong
+    end
+
+    test "an item the class, level or faction forbids" do
+      item = BezgelorData.Store.list(:items) |> Enum.find(&(Map.get(&1, :required_level, 0) in 20..30 and Map.get(&1, :class_required, 0) == 0 and Map.get(&1, :race_required, 0) == 0 and Map.get(&1, :faction_required, 0) == 0 and Item.name(&1.id) != nil))
+      reasons = Item.blockers(%{item_id: item.id, name: "x"}, snap())
+      assert texts(reasons) == ["needs level #{item.required_level} (you are level 3)"]
+
+      by_class = BezgelorData.Store.list(:items) |> Enum.find(&(Map.get(&1, :class_required, 0) == 5 and Map.get(&1, :required_level, 0) <= 3 and Map.get(&1, :race_required, 0) == 0 and Map.get(&1, :faction_required, 0) == 0))
+      if by_class, do: assert(texts(Item.blockers(%{item_id: by_class.id, name: "x"}, snap())) == ["Stalker only"])
+    end
+
+    test "!why <item name> looks only at what the player carries" do
+      item = BezgelorData.Store.list(:items) |> Enum.find(&(Map.get(&1, :required_level, 0) in 20..30 and Map.get(&1, :class_required, 0) == 0 and Map.get(&1, :race_required, 0) == 0 and Map.get(&1, :faction_required, 0) == 0 and Item.name(&1.id) != nil))
+      name = Item.name(item.id)
+      {lines, _, _} = Why.run(name, snap(), %{item_ids: [item.id]})
+      # (a quest or ability of that name would be found first; an item name is mostly unique)
+      assert Enum.join(lines, " ") =~ "cannot use #{name}" or Enum.join(lines, " ") =~ "Which"
+      {lines, _, meta} = Why.run(name, snap(), %{item_ids: []})
+      assert Enum.join(lines, " ") =~ "could not find" or meta.about in [:quest, :ability]
+    end
+  end
+end

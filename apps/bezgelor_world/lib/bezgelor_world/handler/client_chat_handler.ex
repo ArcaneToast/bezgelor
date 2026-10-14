@@ -57,7 +57,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
     # every player and has its own bug.* events.)
     verb = command |> String.split() |> List.first()
 
-    if verb != "bug" do
+    if verb not in BezgelorWorld.PlayerCommands.verbs() do
       Bezgelor.Events.emit(:gm_command, %{
         character_id: state.session_data[:character_id],
         account_id: state.session_data[:account_id],
@@ -249,6 +249,19 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
       ["bug" | args] ->
         bug_report(Enum.join(args, " "), state)
 
+      # More commands for everyone (BezgelorWorld.PlayerCommands, docs/design/player-commands.md).
+      ["remember" | args] ->
+        remember(Enum.join(args, " "), state)
+
+      ["stuck" | args] ->
+        {Enum.flat_map(BezgelorWorld.Stuck.Chat.run(Enum.join(args, " "), state.session_data), &system/1), state}
+
+      ["why" | args] ->
+        why(Enum.join(args, " "), state)
+
+      ["guess" | args] ->
+        {Enum.flat_map(BezgelorWorld.Guess.Chat.run(Enum.join(args, " "), state.session_data), &system/1), state}
+
       [category | args] when category in ["teleport", "port", "tele"] ->
         if allowed?(state), do: teleport(args, state), else: denied(state)
 
@@ -370,7 +383,8 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
       ["help" | _] ->
         reply(
           state,
-          "Commands: !teleport coordinates <x> <y> <z> [world] | !teleport location <id> | " <>
+          "For everyone (each answers help): !bug | !remember | !stuck | !why | !guess. " <>
+            "Commands: !teleport coordinates <x> <y> <z> [world] | !teleport location <id> | " <>
             "!character xp <amount> | !character level <level> | " <>
             "!character resource <vital> <amount> | !item add <id> [quantity] | " <>
             "!currency character add credits <amount> | !path [xp <n> | mission complete|reset <id> | holdout <id> | scanbot | " <>
@@ -672,6 +686,16 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
 
   defp bug_report(text, state) do
     {lines, session} = BezgelorWorld.BugReport.Chat.run(text, state.session_data)
+    {Enum.flat_map(lines, &system/1), %{state | session_data: session}}
+  end
+
+  defp remember(text, state) do
+    {lines, session} = BezgelorWorld.Memory.Chat.run(text, state.session_data)
+    {Enum.flat_map(lines, &system/1), %{state | session_data: session}}
+  end
+
+  defp why(text, state) do
+    {lines, session} = BezgelorWorld.Why.Chat.run(text, state.session_data)
     {Enum.flat_map(lines, &system/1), %{state | session_data: session}}
   end
 
