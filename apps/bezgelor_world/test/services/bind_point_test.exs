@@ -45,6 +45,77 @@ defmodule BezgelorWorld.BindPointTest do
     refute BindPoint.faction_allowed?(%{faction: 2}, exile)
   end
 
+  describe "match_by_name/3" do
+    @exile 167
+    @dominion 166
+
+    defp terminal(id, name, faction \\ 0),
+      do: %{
+        id: id,
+        name: name,
+        faction: faction,
+        world_id: 51,
+        zone_id: 0,
+        position: {0.0, 0.0, 0.0},
+        yaw: 0.0,
+        creature_id: id
+      }
+
+    test "an exact name wins over a prefix and a substring" do
+      terminals = [
+        terminal(1, "Thayd"),
+        terminal(2, "Thayd Station"),
+        terminal(3, "Greater Thayd")
+      ]
+
+      assert {:ok, %{id: 1}} = BindPoint.match_by_name(terminals, "thayd", @exile)
+      assert {:ok, %{id: 1}} = BindPoint.match_by_name(terminals, "Thayd", @exile)
+    end
+
+    test "a unique prefix, with the name's spaces and any case" do
+      terminals = [terminal(1, "Tempest Refuge"), terminal(2, "Thayd")]
+      assert {:ok, %{id: 1}} = BindPoint.match_by_name(terminals, "tempest re", @exile)
+      assert {:ok, %{id: 1}} = BindPoint.match_by_name(terminals, "TEMPEST", @exile)
+    end
+
+    test "a substring that is neither exact nor a prefix" do
+      terminals = [terminal(1, "Tempest Refuge"), terminal(2, "Thayd")]
+      assert {:ok, %{id: 1}} = BindPoint.match_by_name(terminals, "refuge", @exile)
+    end
+
+    test "several matches name all of them, by id" do
+      terminals = [terminal(2, "Thayd Station"), terminal(1, "Thayd Valley")]
+
+      assert {:several, [%{id: 1}, %{id: 2}]} =
+               BindPoint.match_by_name(terminals, "thayd", @exile)
+    end
+
+    test "the faction splits a shared name" do
+      terminals = [terminal(1, "Fort Glory", 2), terminal(2, "Fort Glory", 1)]
+      assert {:ok, %{id: 1}} = BindPoint.match_by_name(terminals, "Fort Glory", @dominion)
+      assert {:ok, %{id: 2}} = BindPoint.match_by_name(terminals, "Fort Glory", @exile)
+      # a faction 0 terminal is open to both, and so loses to a faction-specific one only on ties
+      assert {:ok, %{id: 3}} =
+               BindPoint.match_by_name(
+                 terminals ++ [terminal(3, "Fort Glory", 0)],
+                 "Fort Glory",
+                 0
+               )
+    end
+
+    test "nothing matches" do
+      terminals = [terminal(1, "Thayd")]
+      assert :none = BindPoint.match_by_name(terminals, "nowhere", @exile)
+    end
+  end
+
+  test "find_by_name/2 over the real terminals" do
+    assert {:ok, %{name: "Thayd"}} = BindPoint.find_by_name("thayd", 167)
+    assert {:several, terminals} = BindPoint.find_by_name("Fort", 0)
+    assert Enum.all?(terminals, &String.starts_with?(&1.name, "Fort"))
+    assert :none = BindPoint.find_by_name("Not A Terminal", 167)
+  end
+
   test "a recall arrives 3 units in front of the terminal, facing the same way" do
     bind_point = BindPoint.get(6)
     arrival = BindPoint.arrival(bind_point)

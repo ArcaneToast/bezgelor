@@ -13,6 +13,8 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
       current world unless a world id is given
     * `!teleport location <worldLocation2Id>` - to a WorldLocation2 entry,
       facing as it says
+    * `!teleport transmat <name>` - to a Transmat Terminal's arrival spot,
+      matched by name (exact, then prefix, then substring)
 
   `!teleport name <zone>` (a localized text search in NexusForever) isn't
   ported. NexusForever gates commands by RBAC permission; here the account
@@ -25,6 +27,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
   alias BezgelorProtocol.{PacketReader, PacketWriter, Teleport}
   alias BezgelorProtocol.Packets.World.Chat.{ClientChat, ServerChat, ServerChatAccept}
   alias BezgelorProtocol.Packets.World.ServerCombatReward
+  alias BezgelorWorld.BindPoint
   alias BezgelorWorld.Social
   alias BezgelorWorld.Social.{Chat, Config, Moderation, Presence, RateLimit, Text}
   alias BezgelorWorld.Zone.Instance
@@ -126,7 +129,16 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
         {:muted, mute} = Moderation.check(player.character_id, player.account_id)
         Logger.warning("[Chat] #{player.name} is muted: channel #{channel} line refused")
         Social.telemetry(:chat_muted, %{count: 1}, %{channel: channel})
-        packets = Moderation.refusal(player.character_id, channel, chat.chat_id, chat.chat_message_id, mute)
+
+        packets =
+          Moderation.refusal(
+            player.character_id,
+            channel,
+            chat.chat_id,
+            chat.chat_message_id,
+            mute
+          )
+
         {:reply_multi_world_encrypted, Enum.map(packets, &packet/1), state}
 
       not RateLimit.allow?({:chat, player.character_id}, Config.get(:chat_throttle)) ->
@@ -191,7 +203,10 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
         accept(chat, player, state)
 
       {:error, reason} ->
-        Logger.warning("[Chat] #{player.name}: channel #{chat.channel_type}/#{chat.chat_id}: #{reason}")
+        Logger.warning(
+          "[Chat] #{player.name}: channel #{chat.channel_type}/#{chat.chat_id}: #{reason}"
+        )
+
         refuse(chat, reason, state)
     end
   end
@@ -254,13 +269,19 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
         remember(Enum.join(args, " "), state)
 
       ["stuck" | args] ->
-        {Enum.flat_map(BezgelorWorld.Stuck.Chat.run(Enum.join(args, " "), state.session_data), &system/1), state}
+        {Enum.flat_map(
+           BezgelorWorld.Stuck.Chat.run(Enum.join(args, " "), state.session_data),
+           &system/1
+         ), state}
 
       ["why" | args] ->
         why(Enum.join(args, " "), state)
 
       [category | args] when category in ["progress", "guess", "wip"] ->
-        {Enum.flat_map(BezgelorWorld.Guess.Chat.run(Enum.join(args, " "), state.session_data), &system/1), state}
+        {Enum.flat_map(
+           BezgelorWorld.Guess.Chat.run(Enum.join(args, " "), state.session_data),
+           &system/1
+         ), state}
 
       [category | args] when category in ["teleport", "port", "tele"] ->
         if allowed?(state), do: teleport(args, state), else: denied(state)
@@ -293,17 +314,27 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
 
       # Instanced maps (F4): enter, join, leave, reset, list (BezgelorWorld.Instances.Commands)
       ["instance" | args] ->
-        if allowed?(state), do: BezgelorWorld.Instances.Commands.run(args, state), else: denied(state)
+        if allowed?(state),
+          do: BezgelorWorld.Instances.Commands.run(args, state),
+          else: denied(state)
 
       # The group finder: queue, accept, force, close (BezgelorWorld.Matching.Commands)
       ["matching" | args] ->
-        if allowed?(state), do: BezgelorWorld.Matching.Commands.run(args, state), else: denied(state)
+        if allowed?(state),
+          do: BezgelorWorld.Matching.Commands.run(args, state),
+          else: denied(state)
+
       # Housing: residences, decor, privacy, plugs, neighbours (BezgelorWorld.Housing.Commands)
       ["house" | args] ->
-        if allowed?(state), do: BezgelorWorld.Housing.Commands.run(args, state), else: denied(state)
+        if allowed?(state),
+          do: BezgelorWorld.Housing.Commands.run(args, state),
+          else: denied(state)
+
       # Tradeskills: learn, XP, schematics, satchel (BezgelorWorld.Tradeskills.Commands)
       ["tradeskill" | args] ->
-        if allowed?(state), do: BezgelorWorld.Tradeskills.Commands.run(args, state), else: denied(state)
+        if allowed?(state),
+          do: BezgelorWorld.Tradeskills.Commands.run(args, state),
+          else: denied(state)
 
       # Loot pinata test aids and the pinata switch (BezgelorWorld.Loot.Commands).
       ["loot" | args] ->
@@ -341,12 +372,28 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
 
       ["event" | args] ->
         if allowed?(state),
-          do: reply(state, BezgelorWorld.PublicEvent.Commands.event(args, zone(state), state.session_data[:entity_guid])),
+          do:
+            reply(
+              state,
+              BezgelorWorld.PublicEvent.Commands.event(
+                args,
+                zone(state),
+                state.session_data[:entity_guid]
+              )
+            ),
           else: denied(state)
 
       ["challenge" | args] ->
         if allowed?(state),
-          do: reply(state, BezgelorWorld.PublicEvent.Commands.challenge(args, zone(state), state.session_data[:entity_guid])),
+          do:
+            reply(
+              state,
+              BezgelorWorld.PublicEvent.Commands.challenge(
+                args,
+                zone(state),
+                state.session_data[:entity_guid]
+              )
+            ),
           else: denied(state)
 
       [category | args] when category in ["achievement", "title", "reputation"] ->
@@ -364,7 +411,11 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
 
       ["guild" | args] ->
         if allowed?(state),
-          do: reply(state, BezgelorWorld.Guild.Commands.run(args, state.session_data[:character_id])),
+          do:
+            reply(
+              state,
+              BezgelorWorld.Guild.Commands.run(args, state.session_data[:character_id])
+            ),
           else: denied(state)
 
       [category | args] when category in ["bank", "durability", "bindpoint", "recall"] ->
@@ -375,9 +426,14 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
       [category | args] when category in ["account", "costume", "dye", "pet"] ->
         if allowed?(state), do: appearance_command(category, args, state), else: denied(state)
 
-      [category | args] when category in ["datacube", "archive", "map", "tutorial", "zonecompletion"] ->
+      [category | args]
+      when category in ["datacube", "archive", "map", "tutorial", "zonecompletion"] ->
         if allowed?(state),
-          do: reply(state, BezgelorWorld.Lore.Commands.run(category, args, lore_session(state), self())),
+          do:
+            reply(
+              state,
+              BezgelorWorld.Lore.Commands.run(category, args, lore_session(state), self())
+            ),
           else: denied(state)
 
       ["help" | _] ->
@@ -385,6 +441,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
           state,
           "For everyone (each answers help): !bug | !remember | !stuck | !why | !progress. " <>
             "Commands: !teleport coordinates <x> <y> <z> [world] | !teleport location <id> | " <>
+            "!teleport transmat <name> | " <>
             "!character xp <amount> | !character level <level> | " <>
             "!character resource <vital> <amount> | !item add <id> [quantity] | " <>
             "!currency character add credits <amount> | !path [xp <n> | mission complete|reset <id> | holdout <id> | scanbot | " <>
@@ -602,7 +659,11 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
       {n, ""} when n > 0 ->
         request = if rest == ["cancel"], do: {:cancel_holdout, n}, else: {:start_holdout, n}
         zone_cast(state, &Instance.path_mission(&1, &2, request))
-        reply(state, if(rest == ["cancel"], do: "Cancelling holdout #{n}.", else: "Starting holdout #{n}."))
+
+        reply(
+          state,
+          if(rest == ["cancel"], do: "Cancelling holdout #{n}.", else: "Starting holdout #{n}.")
+        )
 
       _ ->
         reply(state, @path_usage)
@@ -741,14 +802,63 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
     end
   end
 
+  defp teleport(["transmat"], state) do
+    faction_id = faction_id(state)
+    world_id = state.session_data[:world_id]
+
+    terminals =
+      BindPoint.all()
+      |> Map.values()
+      |> Enum.filter(&(&1.world_id == world_id and BindPoint.faction_allowed?(&1, faction_id)))
+      |> Enum.sort_by(& &1.name)
+      |> Enum.take(20)
+
+    case terminals do
+      [] ->
+        reply(state, "No Transmat Terminals here.")
+
+      terminals ->
+        reply(state, "Transmat Terminals here: " <> Enum.map_join(terminals, ", ", & &1.name))
+    end
+  end
+
+  defp teleport(["transmat" | rest], state) do
+    name = Enum.join(rest, " ")
+
+    case BindPoint.find_by_name(name, faction_id(state)) do
+      {:ok, terminal} -> start_teleport(state, BindPoint.arrival(terminal))
+      {:several, terminals} -> reply(state, several_message(terminals))
+      :none -> reply(state, "No Transmat Terminal called #{name}.")
+    end
+  end
+
   defp teleport(["name" | _], state),
     do: reply(state, "!teleport name isn't supported yet; use !teleport location <id>.")
 
   defp teleport(_args, state) do
     reply(
       state,
-      "Usage: !teleport coordinates <x> <y> <z> [worldId] | !teleport location <worldLocation2Id>"
+      "Usage: !teleport coordinates <x> <y> <z> [worldId] | !teleport location <worldLocation2Id> | " <>
+        "!teleport transmat <name>"
     )
+  end
+
+  defp several_message(terminals) do
+    shown = terminals |> Enum.take(5) |> Enum.map_join(", ", & &1.name)
+    more = length(terminals) - 5
+
+    if more > 0 do
+      "Several terminals match: #{shown} (and #{more} more). Be more specific."
+    else
+      "Several terminals match: #{shown}. Be more specific."
+    end
+  end
+
+  defp faction_id(state) do
+    case state.session_data[:character] do
+      %{faction_id: faction_id} -> faction_id
+      _ -> 0
+    end
   end
 
   defp start_teleport(state, location) do

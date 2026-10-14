@@ -9,7 +9,7 @@ defmodule BezgelorWorld.Travel.TeleportTest do
 
   alias BezgelorCore.{Entity, EntityId}
   alias BezgelorDb.{Accounts, Characters, Realms}
-  alias BezgelorProtocol.{Connection, PacketWriter, Teleport}
+  alias BezgelorProtocol.{Connection, PacketReader, PacketWriter, Teleport}
   alias BezgelorProtocol.Handler.{CharacterSelectHandler, WorldEntryHandler}
   alias BezgelorWorld.Handler.ClientChatHandler
   alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
@@ -19,14 +19,18 @@ defmodule BezgelorWorld.Travel.TeleportTest do
   @world_b 170
 
   setup do
-
     {:ok, account} =
       Accounts.create_account("tele#{System.unique_integer([:positive])}@test.com", "password123")
 
     realm =
       List.first(Realms.list_realms()) ||
         elem(
-          Realms.create_realm(%{name: "TeleRealm", address: "127.0.0.1", port: 24000, type: :pve}),
+          Realms.create_realm(%{
+            name: "TeleRealm",
+            address: "127.0.0.1",
+            port: 24000,
+            type: :pve
+          }),
           1
         )
 
@@ -82,6 +86,7 @@ defmodule BezgelorWorld.Travel.TeleportTest do
     <<bits::little-176>> = payload <> <<0::size(176 - bit_size(payload))>>
     import Bitwise
     world_id = bits &&& 0x7FFF
+
     <<x::little-float-32, y::little-float-32, z::little-float-32, yaw::little-float-32>> =
       <<bits >>> 15::little-128>>
 
@@ -114,14 +119,31 @@ defmodule BezgelorWorld.Travel.TeleportTest do
     assert Instance.player_count(zone) == 1
 
     # Another player in the zone sees the teleporting player go.
-    other = %Entity{guid: EntityId.player(character.id + 1_000_000), type: :player, name: "O", level: 1,
-                    position: {0.0, 0.0, 0.0}, rotation: {0.0, 0.0, 0.0}}
-    :ok = Instance.enter(zone, other, %{character | id: character.id + 1_000_000, name: "O"}, fake_connection())
+    other = %Entity{
+      guid: EntityId.player(character.id + 1_000_000),
+      type: :player,
+      name: "O",
+      level: 1,
+      position: {0.0, 0.0, 0.0},
+      rotation: {0.0, 0.0, 0.0}
+    }
+
+    :ok =
+      Instance.enter(
+        zone,
+        other,
+        %{character | id: character.id + 1_000_000, name: "O"},
+        fake_connection()
+      )
 
     destination = {100.0, 50.0, -200.0}
 
     assert {:ok, packets, state} =
-             Teleport.teleport_to(state, %{world_id: @world_a, position: destination, rotation: {1.5, 0.0, 0.0}})
+             Teleport.teleport_to(state, %{
+               world_id: @world_a,
+               position: destination,
+               rotation: {1.5, 0.0, 0.0}
+             })
 
     # SetControl(null), then OnAddToMap's packets from ServerChangeWorld on.
     assert [
@@ -147,7 +169,10 @@ defmodule BezgelorWorld.Travel.TeleportTest do
     assert close?(pos, destination)
 
     assert_receive {:other_got, :server_entity_destroy}
-    assert Instance.get_entity(zone, guid) == :error or Instance.get_entity(zone, guid) == {:error, :not_found}
+
+    assert Instance.get_entity(zone, guid) == :error or
+             Instance.get_entity(zone, guid) == {:error, :not_found}
+
     assert state.session_data.pending_teleport
     refute Map.has_key?(state.session_data, :world_id)
 
@@ -208,7 +233,10 @@ defmodule BezgelorWorld.Travel.TeleportTest do
   test "zone changes the client reports after a teleport are the session's WorldZone",
        %{character: character, state: state} do
     state = log_in(state, character)
-    {:ok, _, state} = Teleport.teleport_to(state, %{world_id: @world_b, position: {1.0, 2.0, 3.0}})
+
+    {:ok, _, state} =
+      Teleport.teleport_to(state, %{world_id: @world_b, position: {1.0, 2.0, 3.0}})
+
     # Another world, no WorldLocation2: the WorldZone isn't known yet.
     assert state.session_data.zone_id == 0
     state = enter_world(state)
@@ -258,7 +286,10 @@ defmodule BezgelorWorld.Travel.TeleportTest do
     # Riding (moving its mount) isn't dead: the teleport goes ahead (here to a
     # world that doesn't exist).
     mounted =
-      update_in(state.session_data, &Map.merge(&1, %{control_guid: 0x7000_0001, mount_guid: 0x7000_0001}))
+      update_in(
+        state.session_data,
+        &Map.merge(&1, %{control_guid: 0x7000_0001, mount_guid: 0x7000_0001})
+      )
 
     assert {:error, :invalid_world, [], _} =
              Teleport.teleport_to(mounted, %{world_id: 0x7FFE, position: {0.0, 0.0, 0.0}})
@@ -339,6 +370,73 @@ defmodule BezgelorWorld.Travel.TeleportTest do
                ClientChatHandler.handle(chat("!tele coordinates 1 2 3 32766"), state)
     end
 
+    test "transmat by name lands at the terminal's arrival spot",
+         %{character: character, state: state} do
+      state = log_in(state, character)
+
+      {:reply_multi_world_encrypted, packets, state} =
+        ClientChatHandler.handle(chat("!teleport transmat Thayd"), state)
+
+      assert %{world_id: 51} = destination = change_world(packets)
+
+      expected = BezgelorWorld.BindPoint.arrival(BezgelorWorld.BindPoint.get(21)).position
+      assert close?(destination.position, expected)
+
+      assert state.session_data.pending_teleport
+    end
+
+    test "transmat picks the terminal of the player's faction",
+         %{character: character, state: state} do
+      state = log_in(state, character)
+
+      # Both Bio-Mech Facility Alphas share the name; the Exile one is world 1061.
+      {:reply_multi_world_encrypted, packets, _state} =
+        ClientChatHandler.handle(chat("!teleport transmat Bio-Mech Facility Alpha"), state)
+
+      assert %{world_id: 1061} = change_world(packets)
+    end
+
+    test "transmat with no match and with several matches is a System reply",
+         %{character: character, state: state} do
+      state = log_in(state, character)
+
+      assert {:reply_multi_world_encrypted, [_, {:server_chat, payload}], _} =
+               ClientChatHandler.handle(chat("!teleport transmat Nowhere At All"), state)
+
+      assert system_text(payload) == "No Transmat Terminal called Nowhere At All."
+
+      # Fort Glory and Fort Vigilance both start with Fort, and an Exile may use neither.
+      assert {:reply_multi_world_encrypted, [_, {:server_chat, payload}], _} =
+               ClientChatHandler.handle(chat("!teleport transmat Fort"), state)
+
+      assert system_text(payload) ==
+               "Several terminals match: Fort Glory, Fort Vigilance. Be more specific."
+
+      # More than five matches: the first five and how many more ("n" matches ten).
+      assert {:reply_multi_world_encrypted, [_, {:server_chat, payload}], _} =
+               ClientChatHandler.handle(chat("!teleport transmat n"), state)
+
+      assert system_text(payload) ==
+               "Several terminals match: Eldan Excavation Site, Locus Dawn, Snowfade Grounds, " <>
+                 "Dominion Camp, Prosperity Junction (and 5 more). Be more specific."
+    end
+
+    test "transmat with no name lists the world's terminals and the usage names the form",
+         %{character: character, state: state} do
+      state = log_in(state, character)
+
+      # The test world has no terminals.
+      assert {:reply_multi_world_encrypted, [_, {:server_chat, payload}], _} =
+               ClientChatHandler.handle(chat("!teleport transmat"), state)
+
+      assert system_text(payload) == "No Transmat Terminals here."
+
+      assert {:reply_multi_world_encrypted, [_, {:server_chat, payload}], _} =
+               ClientChatHandler.handle(chat("!teleport"), state)
+
+      assert system_text(payload) =~ "!teleport transmat <name>"
+    end
+
     test "without the permission (and without the dev flag) commands are refused",
          %{character: character, state: state} do
       Application.put_env(:bezgelor_world, :gm_commands_for_all, false)
@@ -356,5 +454,19 @@ defmodule BezgelorWorld.Travel.TeleportTest do
       assert {:reply_multi_world_encrypted, [server_chat_accept: _], ^state} =
                ClientChatHandler.handle(chat("hello"), state)
     end
+  end
+
+  # The text of a System-channel ServerChat, up to and including the wide string.
+  defp system_text(payload) do
+    {:ok, _channel, r} = PacketReader.read_bits(PacketReader.new(payload), 14)
+    {:ok, _chat_id, r} = PacketReader.read_bits(r, 64)
+    {:ok, _flags, r} = PacketReader.read_bits(r, 3)
+    {:ok, _from_realm_id, r} = PacketReader.read_bits(r, 14)
+    {:ok, _from_id, r} = PacketReader.read_bits(r, 64)
+    {:ok, _from_name, r} = PacketReader.read_wide_string(r)
+    {:ok, _from_realm, r} = PacketReader.read_wide_string(r)
+    {:ok, _presence, r} = PacketReader.read_bits(r, 3)
+    {:ok, text, _r} = PacketReader.read_wide_string(r)
+    text
   end
 end
