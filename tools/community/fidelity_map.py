@@ -457,14 +457,21 @@ def main():
     if errors:
         print('\n'.join(errors))
         sys.exit(1)
+    # The zone ratings above are also in the compact index `!guess` reads (tools/provenance/guess_index.py).
+    sys.path.insert(0, os.path.join(ROOT, 'tools', 'provenance'))
+    import guess_index as gi
     if '--check' in sys.argv:
         if new != cur:
             print('docs/community/fidelity-map.md is stale: run python3 -I tools/community/fidelity_map.py')
+            sys.exit(1)
+        if gi.stale():
+            print('apps/bezgelor_data/priv/data/guess_index.json is stale: run python3 -I tools/community/fidelity_map.py')
             sys.exit(1)
         return
     with open(DOC, 'w', encoding='utf8') as f:
         f.write(new)
     print('wrote', os.path.relpath(DOC, ROOT))
+    gi.write()
 
 
 if __name__ == '__main__':

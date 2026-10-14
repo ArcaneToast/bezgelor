@@ -144,6 +144,11 @@
    "provenance": "guess",
    "basis": "Mythic affixes are a Bezgelor design (WildStar had no keystone system); every number is chosen."
   },
+  "guess_index.json": {
+   "area": "Server and tooling",
+   "provenance": "derived",
+   "basis": "What !guess tells a player, summarised from the fidelity map (tools/community/fidelity_map.py, instance_results.py) and the labelled guesses of the instance data (tools/provenance/guess_index.py); it adds no facts of its own."
+  },
   "ground_truth/jabbithole_creatures.json": {
    "area": "Open world and spawns: Retail facts (ground truth)",
    "provenance": "reference",

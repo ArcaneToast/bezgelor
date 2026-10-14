@@ -344,6 +344,13 @@ def render():
     return '\n'.join(L).rstrip('\n') + '\n'
 
 
+def guess_index():
+    """tools/provenance/guess_index.py: the compact copy of the same labels that `!guess` reads."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import guess_index as gi
+    return gi
+
+
 def main():
     text = render()
     if '--check' in sys.argv:
@@ -351,11 +358,15 @@ def main():
         if cur != text:
             print('docs/community/wildstar-delta.md is stale: run python -I tools/provenance/report.py')
             sys.exit(1)
+        if guess_index().stale():
+            print('apps/bezgelor_data/priv/data/guess_index.json is stale: run python -I tools/provenance/report.py')
+            sys.exit(1)
         return
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, 'w') as f:
         f.write(text)
     print('wrote', os.path.relpath(OUT, ROOT))
+    guess_index().write()
 
 
 if __name__ == '__main__':
