@@ -6882,7 +6882,7 @@ None.
 * ClientReportBug field order (guess, check in the client test)
 * ClientIncidentReport (Report Player) (guess (numbers), designed (no action yet))
 
-**Player commands for everyone (`!remember`, `!stuck`, `!why`, `!guess`)**: 14 entries, 5 guess or to tune.
+**Player commands for everyone (`!remember`, `!stuck`, `!why`, `!progress`)**: 14 entries, 5 guess or to tune.
 
 * `!remember` rate limit (designed, to tune)
 * The nearest boss of a memory (designed, to tune)
