@@ -70,14 +70,29 @@ defmodule BezgelorWorld.ShiphandHelpers do
     end
   end
 
-  @doc "Drop the packets and messages the fake connection collected."
+  @doc """
+  Take the packets and messages the fake connection collected out of the mailbox. Every packet's verdict (the client oracle's, `:ok`
+  when it is not available) is kept: `assert_packets_accepted/0` fails the test on any the client's parser rejected.
+  """
   def flush do
     receive do
-      {:sent, _, _, _} -> flush()
-      {:connection_message, _} -> flush()
+      {:sent, op, _data, verdict} ->
+        if verdict != :ok, do: Process.put(:oracle_rejects, [{op, verdict} | Process.get(:oracle_rejects, [])])
+        Process.put(:oracle_packets, Process.get(:oracle_packets, 0) + 1)
+        flush()
+
+      {:connection_message, _} ->
+        flush()
     after
       30 -> :ok
     end
+  end
+
+  @doc "Every packet the player's connection received during the test was accepted by the client's own parser (when the oracle is available)."
+  def assert_packets_accepted do
+    flush()
+    assert Process.get(:oracle_rejects, []) == [], "packets the client rejected: #{inspect(Process.get(:oracle_rejects), limit: 5)}"
+    assert Process.get(:oracle_packets, 0) > 0, "the connection received no packets"
   end
 
   @doc "A zone for a shiphand: the map script and the event script."

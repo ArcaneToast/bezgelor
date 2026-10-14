@@ -29,6 +29,8 @@ defmodule BezgelorWorld.Scripts.Shiphand do
     world = Keyword.fetch!(opts, :world)
     event = Keyword.fetch!(opts, :event)
     name = Keyword.fetch!(opts, :name)
+    # the event started on load when it is not the mission's own (Rage Logic's vehicle choice, event 213, comes before event 214)
+    start = Keyword.get(opts, :start, event)
 
     quote do
       use BezgelorWorld.Script, map: unquote(world)
@@ -38,12 +40,13 @@ defmodule BezgelorWorld.Scripts.Shiphand do
       @shiphand_world unquote(world)
       @shiphand_event unquote(event)
       @shiphand_name unquote(name)
+      @shiphand_start unquote(start)
 
       @doc "The mission's public event."
       def public_event, do: @shiphand_event
 
       @impl true
-      def on_load(ctx), do: Shiphand.load(ctx, @shiphand_world, @shiphand_event, @shiphand_name)
+      def on_load(ctx), do: Shiphand.load(ctx, @shiphand_world, @shiphand_start, @shiphand_name)
 
       @impl true
       def on_public_event_finish(@shiphand_event, result, ctx), do: Shiphand.finish(ctx, @shiphand_world, @shiphand_event, @shiphand_name, result)

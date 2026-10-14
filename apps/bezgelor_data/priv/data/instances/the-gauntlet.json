@@ -1,0 +1,1588 @@
+{
+ "schema": "bezgelor.instance.v2",
+ "generated_by": "tools/research/the_gauntlet.py (docs/research/2026-10-13-shiphands.md): the 35 PublicEventObjective rows of event 446, WorldLocation2 of world 2183, Creature2, TargetGroup and the archived Jabbithole pages",
+ "slug": "the-gauntlet",
+ "name": "The Gauntlet",
+ "kind": "expedition",
+ "world_id": 2183,
+ "world_asset": "Map/ShiphandGauntlet",
+ "zone_ids": [
+  2609,
+  2610,
+  2611,
+  2612,
+  2613,
+  2614,
+  2615,
+  2616,
+  2617,
+  2618,
+  2619,
+  2620,
+  2623
+ ],
+ "public_event_ids": [
+  446
+ ],
+ "matching_game_map_ids": [
+  78,
+  85,
+  121
+ ],
+ "level": {
+  "normal_creature_level": 42,
+  "veteran_creature_level": 50,
+  "portal_level_range": [
+   41,
+   50
+  ],
+  "provenance": "guess",
+  "basis": "reference: MatchingGameType 64 \"Expeditions - 41+\" (derived); the archived Jabbithole pages give the contestants and the Main Event fighters level 42 (Shock King, Slice, Dice, the Handler) and the veteran rows are level 50"
+ },
+ "group_size": {
+  "max": 5,
+  "provenance": "derived",
+  "basis": "MatchingGameType teamSize 5 (derived)"
+ },
+ "lockout": {
+  "period": "none",
+  "provenance": "reference",
+  "basis": "Expeditions had no lockout (\"repeatable\", https://web.archive.org/web/20250815110929/https://wildstaronline-archive.fandom.com/wiki/Shiphand_Missions); the Reloaded patch notes move each expedition's quest inside the instance (https://web.archive.org/web/20220120142917/https://wildstaronline-archive.fandom.com/wiki/Patch_notes/Reloaded)"
+ },
+ "spawn_source": "instance",
+ "coordinate_note": "position = [x, y, z] with y up; yaw in degrees about +y",
+ "labels": {
+  "derived": "from client tables or the NF world database (table and row cited in basis)",
+  "reference": "from a public guide or video (URL in basis)",
+  "guess": "extrapolated (reasoning in basis)"
+ },
+ "entrances": [
+  {
+   "kind": "start",
+   "label": "expedition start (players appear here)",
+   "world_id": 2183,
+   "world_location_id": 38838,
+   "position": [
+    537.47,
+    0.22,
+    -506.15
+   ],
+   "yaw": -26.8,
+   "provenance": "derived",
+   "basis": "NF world DB Instance/Expedition/Gauntlet.sql: map_entrance (mapId 2183, team 0, WorldLocation2 38838), in the Suspicious Shuttle"
+  },
+  {
+   "kind": "open_world_portal",
+   "label": "Nightflare Ladder, world 1061",
+   "world_id": 1061,
+   "creature_id": 49827,
+   "instance_portal_id": 70,
+   "position": [
+    3263.97,
+    -855.2,
+    4302.41
+   ],
+   "yaw": 86.6,
+   "provenance": "derived",
+   "basis": "creature_spawns.json world 1061 (object spawns): Creature2 49827 'Shiphand: The Gauntlet - W2183 - PE446 - Transport to Gauntl', entity type 14, InstancePortal 70; the \"Nightflare Ladder\" door (\"Transport to Gauntlet\") of the Malgrave quest"
+  }
+ ],
+ "objectives": [],
+ "spawns": [
+  {
+   "id": "p0-1",
+   "creature_id": 48580,
+   "name": "Pilot Taboro",
+   "position": [
+    541.01,
+    0.22,
+    -513.61
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "derived",
+   "basis": "Objective 1821 (TargetGroup 6818 = Creature2 48580) at WorldLocation2 38922 (derived)",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p0-2",
+   "creature_id": 48945,
+   "name": "Judge Kain",
+   "position": [
+    -1007.07,
+    0.0,
+    811.81
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "derived",
+   "basis": "Objective 1914 (TargetGroup 6898 = Creature2 48945, completes the event) at WorldLocation2 39166 (derived)",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p0-3",
+   "creature_id": 48950,
+   "name": "Agent Lex",
+   "position": [
+    -1001.07,
+    0.0,
+    811.81
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "derived",
+   "basis": "Objective 1915 (TargetGroup 6899 = Creature2 48950, completes the event) at WorldLocation2 39166 (derived)",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p0-4",
+   "creature_id": 49375,
+   "name": "Golden Skull",
+   "position": [
+    -1000.19,
+    -0.01,
+    952.11
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 1957 (10, optional, Creature2 49375 \"Golden Skull\") (derived); one on each of ten unreferenced anchors of the Chamber of Choices, Brawling Alley and the Proving Ground is a guess",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p0-5",
+   "creature_id": 49375,
+   "name": "Golden Skull",
+   "position": [
+    -1000.6,
+    -0.01,
+    987.41
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 1957 (10, optional, Creature2 49375 \"Golden Skull\") (derived); one on each of ten unreferenced anchors of the Chamber of Choices, Brawling Alley and the Proving Ground is a guess",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p0-6",
+   "creature_id": 49375,
+   "name": "Golden Skull",
+   "position": [
+    -1015.49,
+    -0.01,
+    986.81
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 1957 (10, optional, Creature2 49375 \"Golden Skull\") (derived); one on each of ten unreferenced anchors of the Chamber of Choices, Brawling Alley and the Proving Ground is a guess",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p0-7",
+   "creature_id": 49375,
+   "name": "Golden Skull",
+   "position": [
+    -1014.06,
+    1.41,
+    952.35
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 1957 (10, optional, Creature2 49375 \"Golden Skull\") (derived); one on each of ten unreferenced anchors of the Chamber of Choices, Brawling Alley and the Proving Ground is a guess",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p0-8",
+   "creature_id": 49375,
+   "name": "Golden Skull",
+   "position": [
+    -968.34,
+    0.47,
+    940.91
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 1957 (10, optional, Creature2 49375 \"Golden Skull\") (derived); one on each of ten unreferenced anchors of the Chamber of Choices, Brawling Alley and the Proving Ground is a guess",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p0-9",
+   "creature_id": 49375,
+   "name": "Golden Skull",
+   "position": [
+    -963.14,
+    0.47,
+    940.94
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 1957 (10, optional, Creature2 49375 \"Golden Skull\") (derived); one on each of ten unreferenced anchors of the Chamber of Choices, Brawling Alley and the Proving Ground is a guess",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p0-10",
+   "creature_id": 49375,
+   "name": "Golden Skull",
+   "position": [
+    -973.45,
+    0.47,
+    940.88
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 1957 (10, optional, Creature2 49375 \"Golden Skull\") (derived); one on each of ten unreferenced anchors of the Chamber of Choices, Brawling Alley and the Proving Ground is a guess",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p0-11",
+   "creature_id": 49375,
+   "name": "Golden Skull",
+   "position": [
+    -965.64,
+    0.47,
+    945.38
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 1957 (10, optional, Creature2 49375 \"Golden Skull\") (derived); one on each of ten unreferenced anchors of the Chamber of Choices, Brawling Alley and the Proving Ground is a guess",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p0-12",
+   "creature_id": 49375,
+   "name": "Golden Skull",
+   "position": [
+    -970.84,
+    0.47,
+    945.29
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 1957 (10, optional, Creature2 49375 \"Golden Skull\") (derived); one on each of ten unreferenced anchors of the Chamber of Choices, Brawling Alley and the Proving Ground is a guess",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p0-13",
+   "creature_id": 49375,
+   "name": "Golden Skull",
+   "position": [
+    -1003.78,
+    3.11,
+    1120.21
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 1957 (10, optional, Creature2 49375 \"Golden Skull\") (derived); one on each of ten unreferenced anchors of the Chamber of Choices, Brawling Alley and the Proving Ground is a guess",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p0-14",
+   "creature_id": 49220,
+   "name": "Gauntlet Contestant",
+   "position": [
+    -929.11,
+    4.95,
+    1028.23
+   ],
+   "yaw": -120.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 1951 (3, optional, at WorldLocation2 39287 r34) (derived); Creature2 49220 \"Gauntlet Contestant\" (faction 1132, level 42 to 50: derived); three in Brawling Alley is a guess",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p0-15",
+   "creature_id": 49221,
+   "name": "Gauntlet Contestant",
+   "position": [
+    -949.89,
+    4.95,
+    1028.23
+   ],
+   "yaw": 120.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 1951 (3, optional, at WorldLocation2 39287 r34) (derived); Creature2 49221 \"Gauntlet Contestant\" (faction 1132, level 42 to 50: derived); three in Brawling Alley is a guess",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p0-16",
+   "creature_id": 49222,
+   "name": "Gauntlet Contestant",
+   "position": [
+    -939.5,
+    4.95,
+    1010.23
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 1951 (3, optional, at WorldLocation2 39287 r34) (derived); Creature2 49222 \"Gauntlet Contestant\" (faction 1132, level 42 to 50: derived); three in Brawling Alley is a guess",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p0-17",
+   "creature_id": {
+    "normal": 49212,
+    "veteran": 69275
+   },
+   "name": "Darkspur Enforcer",
+   "position": [
+    -925.36,
+    4.95,
+    1036.37
+   ],
+   "yaw": -135.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 1951: the Darkspur who attack the contestants: Creature2 49212 Enforcer / 49214 Heavy / 49213 Commando / 49209 Bandit / 49399 Chompacabra (faction 218, level 42: derived); six round the alley is a guess",
+   "faction1": 218,
+   "faction2": 218
+  },
+  {
+   "id": "p0-18",
+   "creature_id": {
+    "normal": 49214,
+    "veteran": 69276
+   },
+   "name": "Darkspur Heavy",
+   "position": [
+    -944.68,
+    4.95,
+    1041.55
+   ],
+   "yaw": 165.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 1951: the Darkspur who attack the contestants: Creature2 49212 Enforcer / 49214 Heavy / 49213 Commando / 49209 Bandit / 49399 Chompacabra (faction 218, level 42: derived); six round the alley is a guess",
+   "faction1": 218,
+   "faction2": 218
+  },
+  {
+   "id": "p0-19",
+   "creature_id": {
+    "normal": 49213,
+    "veteran": 69273
+   },
+   "name": "Darkspur Commando",
+   "position": [
+    -958.82,
+    4.95,
+    1027.41
+   ],
+   "yaw": 105.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 1951: the Darkspur who attack the contestants: Creature2 49212 Enforcer / 49214 Heavy / 49213 Commando / 49209 Bandit / 49399 Chompacabra (faction 218, level 42: derived); six round the alley is a guess",
+   "faction1": 218,
+   "faction2": 218
+  },
+  {
+   "id": "p0-20",
+   "creature_id": {
+    "normal": 49209,
+    "veteran": 69274
+   },
+   "name": "Darkspur Bandit",
+   "position": [
+    -953.64,
+    4.95,
+    1008.09
+   ],
+   "yaw": 45.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 1951: the Darkspur who attack the contestants: Creature2 49212 Enforcer / 49214 Heavy / 49213 Commando / 49209 Bandit / 49399 Chompacabra (faction 218, level 42: derived); six round the alley is a guess",
+   "faction1": 218,
+   "faction2": 218
+  },
+  {
+   "id": "p0-21",
+   "creature_id": {
+    "normal": 49399,
+    "veteran": 69277
+   },
+   "name": "Darkspur Chompacabra",
+   "position": [
+    -934.32,
+    4.95,
+    1002.91
+   ],
+   "yaw": -15.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 1951: the Darkspur who attack the contestants: Creature2 49212 Enforcer / 49214 Heavy / 49213 Commando / 49209 Bandit / 49399 Chompacabra (faction 218, level 42: derived); six round the alley is a guess",
+   "faction1": 218,
+   "faction2": 218
+  },
+  {
+   "id": "p0-22",
+   "creature_id": {
+    "normal": 49209,
+    "veteran": 69274
+   },
+   "name": "Darkspur Bandit",
+   "position": [
+    -920.18,
+    4.95,
+    1017.05
+   ],
+   "yaw": -75.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 1951: the Darkspur who attack the contestants: Creature2 49212 Enforcer / 49214 Heavy / 49213 Commando / 49209 Bandit / 49399 Chompacabra (faction 218, level 42: derived); six round the alley is a guess",
+   "faction1": 218,
+   "faction2": 218
+  },
+  {
+   "id": "p1-1",
+   "creature_id": {
+    "normal": 48454,
+    "veteran": 69280
+   },
+   "name": "Bash Brother",
+   "position": [
+    -996.81,
+    2.62,
+    1184.26
+   ],
+   "yaw": -90.0,
+   "phase": 1,
+   "provenance": "guess",
+   "basis": "Objective 1822 (2) (derived); Creature2 48454 Exile Battlebot / 48458 Dominion Battlebot \"Bash Brother\" (faction 218, level 42: derived); two in the Proving Ground is a guess",
+   "faction1": 218,
+   "faction2": 218
+  },
+  {
+   "id": "p1-2",
+   "creature_id": {
+    "normal": 48458,
+    "veteran": 69281
+   },
+   "name": "Bash Brother",
+   "position": [
+    -1016.81,
+    2.62,
+    1184.26
+   ],
+   "yaw": 90.0,
+   "phase": 1,
+   "provenance": "guess",
+   "basis": "Objective 1822 (2) (derived); Creature2 48454 Exile Battlebot / 48458 Dominion Battlebot \"Bash Brother\" (faction 218, level 42: derived); two in the Proving Ground is a guess",
+   "faction1": 218,
+   "faction2": 218
+  },
+  {
+   "id": "p2-1",
+   "creature_id": 48682,
+   "name": "Door Lock",
+   "position": [
+    -1010.42,
+    2.62,
+    1185.06
+   ],
+   "yaw": 0.0,
+   "phase": 2,
+   "provenance": "guess",
+   "basis": "Objective 1837 (3, TargetGroup 6831 = Creature2 48682 / 48683 / 48684 \"Door Lock\") (derived); one on each of three of the five unreferenced Proving Ground anchors (38910-38914) is a guess",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p2-2",
+   "creature_id": 48683,
+   "name": "Door Lock",
+   "position": [
+    -1009.62,
+    2.62,
+    1189.67
+   ],
+   "yaw": 0.0,
+   "phase": 2,
+   "provenance": "guess",
+   "basis": "Objective 1837 (3, TargetGroup 6831 = Creature2 48682 / 48683 / 48684 \"Door Lock\") (derived); one on each of three of the five unreferenced Proving Ground anchors (38910-38914) is a guess",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p2-3",
+   "creature_id": 48684,
+   "name": "Door Lock",
+   "position": [
+    -1002.22,
+    2.54,
+    1189.57
+   ],
+   "yaw": 0.0,
+   "phase": 2,
+   "provenance": "guess",
+   "basis": "Objective 1837 (3, TargetGroup 6831 = Creature2 48682 / 48683 / 48684 \"Door Lock\") (derived); one on each of three of the five unreferenced Proving Ground anchors (38910-38914) is a guess",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p3-1",
+   "creature_id": {
+    "normal": 48516,
+    "veteran": 69302
+   },
+   "name": "The Handler",
+   "position": [
+    -994.81,
+    2.62,
+    1184.26
+   ],
+   "yaw": -90.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Objective 1834 (3) (derived); Creature2 48516 The Handler / 48518 Chompers / 48519 Spud (faction 219, level 42: derived); in the Proving Ground is a guess",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p3-2",
+   "creature_id": {
+    "normal": 48518,
+    "veteran": 69303
+   },
+   "name": "Chompers",
+   "position": [
+    -1012.81,
+    2.62,
+    1194.65
+   ],
+   "yaw": 150.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Objective 1834 (3) (derived); Creature2 48516 The Handler / 48518 Chompers / 48519 Spud (faction 219, level 42: derived); in the Proving Ground is a guess",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p3-3",
+   "creature_id": {
+    "normal": 48519,
+    "veteran": 69304
+   },
+   "name": "Spud",
+   "position": [
+    -1012.81,
+    2.62,
+    1173.87
+   ],
+   "yaw": 30.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Objective 1834 (3) (derived); Creature2 48516 The Handler / 48518 Chompers / 48519 Spud (faction 219, level 42: derived); in the Proving Ground is a guess",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p4-1",
+   "creature_id": {
+    "normal": 48461,
+    "veteran": 69237
+   },
+   "name": "Arena-Frenzied Chomper",
+   "position": [
+    -1001.08,
+    0.0,
+    1063.78
+   ],
+   "yaw": -90.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Objective 1854 (3, at WorldLocation2 39001 r9) (derived); the \"x5 Horde Fodder Waves\": Creature2 48461 Chomper, 48765 Shocker, 48793 Moodie, 48833 Skitterbot, 48835 Scurrier, 48842 Razortail, 48843 Peeper, 48844 Skeech, 48863 Arachnid, 48865 Spikehorde, 48866 Stumpkin, 48867 Vulcarrion (faction 218, level 41-42: derived); three waves of five, each led by one kind, all at once, is a guess",
+   "faction1": 218,
+   "faction2": 218
+  },
+  {
+   "id": "p4-2",
+   "creature_id": {
+    "normal": 48833,
+    "veteran": 69241
+   },
+   "name": "Arena-Frenzied Skitterbot",
+   "position": [
+    -1005.23,
+    0.0,
+    1069.49
+   ],
+   "yaw": -162.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Objective 1854 (3, at WorldLocation2 39001 r9) (derived); the \"x5 Horde Fodder Waves\": Creature2 48461 Chomper, 48765 Shocker, 48793 Moodie, 48833 Skitterbot, 48835 Scurrier, 48842 Razortail, 48843 Peeper, 48844 Skeech, 48863 Arachnid, 48865 Spikehorde, 48866 Stumpkin, 48867 Vulcarrion (faction 218, level 41-42: derived); three waves of five, each led by one kind, all at once, is a guess",
+   "faction1": 218,
+   "faction2": 218
+  },
+  {
+   "id": "p4-3",
+   "creature_id": {
+    "normal": 48835,
+    "veteran": 69242
+   },
+   "name": "Arena-Frenzied Scurrier",
+   "position": [
+    -1011.93,
+    0.0,
+    1067.31
+   ],
+   "yaw": 126.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Objective 1854 (3, at WorldLocation2 39001 r9) (derived); the \"x5 Horde Fodder Waves\": Creature2 48461 Chomper, 48765 Shocker, 48793 Moodie, 48833 Skitterbot, 48835 Scurrier, 48842 Razortail, 48843 Peeper, 48844 Skeech, 48863 Arachnid, 48865 Spikehorde, 48866 Stumpkin, 48867 Vulcarrion (faction 218, level 41-42: derived); three waves of five, each led by one kind, all at once, is a guess",
+   "faction1": 218,
+   "faction2": 218
+  },
+  {
+   "id": "p4-4",
+   "creature_id": {
+    "normal": 48842,
+    "veteran": 69243
+   },
+   "name": "Arena-Frenzied Razortail",
+   "position": [
+    -1011.93,
+    0.0,
+    1060.25
+   ],
+   "yaw": 54.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Objective 1854 (3, at WorldLocation2 39001 r9) (derived); the \"x5 Horde Fodder Waves\": Creature2 48461 Chomper, 48765 Shocker, 48793 Moodie, 48833 Skitterbot, 48835 Scurrier, 48842 Razortail, 48843 Peeper, 48844 Skeech, 48863 Arachnid, 48865 Spikehorde, 48866 Stumpkin, 48867 Vulcarrion (faction 218, level 41-42: derived); three waves of five, each led by one kind, all at once, is a guess",
+   "faction1": 218,
+   "faction2": 218
+  },
+  {
+   "id": "p4-5",
+   "creature_id": {
+    "normal": 48843,
+    "veteran": 69244
+   },
+   "name": "Arena-Frenzied Peeper",
+   "position": [
+    -1005.23,
+    0.0,
+    1058.07
+   ],
+   "yaw": -18.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Objective 1854 (3, at WorldLocation2 39001 r9) (derived); the \"x5 Horde Fodder Waves\": Creature2 48461 Chomper, 48765 Shocker, 48793 Moodie, 48833 Skitterbot, 48835 Scurrier, 48842 Razortail, 48843 Peeper, 48844 Skeech, 48863 Arachnid, 48865 Spikehorde, 48866 Stumpkin, 48867 Vulcarrion (faction 218, level 41-42: derived); three waves of five, each led by one kind, all at once, is a guess",
+   "faction1": 218,
+   "faction2": 218
+  },
+  {
+   "id": "p4-6",
+   "creature_id": {
+    "normal": 48765,
+    "veteran": 69239
+   },
+   "name": "Arena-Frenzied Shocker",
+   "position": [
+    -1004.61,
+    0.0,
+    1071.39
+   ],
+   "yaw": -162.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Objective 1854 (3, at WorldLocation2 39001 r9) (derived); the \"x5 Horde Fodder Waves\": Creature2 48461 Chomper, 48765 Shocker, 48793 Moodie, 48833 Skitterbot, 48835 Scurrier, 48842 Razortail, 48843 Peeper, 48844 Skeech, 48863 Arachnid, 48865 Spikehorde, 48866 Stumpkin, 48867 Vulcarrion (faction 218, level 41-42: derived); three waves of five, each led by one kind, all at once, is a guess",
+   "faction1": 218,
+   "faction2": 218
+  },
+  {
+   "id": "p4-7",
+   "creature_id": {
+    "normal": 48844,
+    "veteran": 69246
+   },
+   "name": "Arena-Frenzied Skeech",
+   "position": [
+    -1013.55,
+    0.0,
+    1068.48
+   ],
+   "yaw": 126.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Objective 1854 (3, at WorldLocation2 39001 r9) (derived); the \"x5 Horde Fodder Waves\": Creature2 48461 Chomper, 48765 Shocker, 48793 Moodie, 48833 Skitterbot, 48835 Scurrier, 48842 Razortail, 48843 Peeper, 48844 Skeech, 48863 Arachnid, 48865 Spikehorde, 48866 Stumpkin, 48867 Vulcarrion (faction 218, level 41-42: derived); three waves of five, each led by one kind, all at once, is a guess",
+   "faction1": 218,
+   "faction2": 218
+  },
+  {
+   "id": "p4-8",
+   "creature_id": {
+    "normal": 48863,
+    "veteran": 69247
+   },
+   "name": "Arena-Frenzied Arachnid",
+   "position": [
+    -1013.55,
+    0.0,
+    1059.08
+   ],
+   "yaw": 54.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Objective 1854 (3, at WorldLocation2 39001 r9) (derived); the \"x5 Horde Fodder Waves\": Creature2 48461 Chomper, 48765 Shocker, 48793 Moodie, 48833 Skitterbot, 48835 Scurrier, 48842 Razortail, 48843 Peeper, 48844 Skeech, 48863 Arachnid, 48865 Spikehorde, 48866 Stumpkin, 48867 Vulcarrion (faction 218, level 41-42: derived); three waves of five, each led by one kind, all at once, is a guess",
+   "faction1": 218,
+   "faction2": 218
+  },
+  {
+   "id": "p4-9",
+   "creature_id": {
+    "normal": 48865,
+    "veteran": 69248
+   },
+   "name": "Arena-Frenzied Spikehorde",
+   "position": [
+    -1004.61,
+    0.0,
+    1056.17
+   ],
+   "yaw": -18.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Objective 1854 (3, at WorldLocation2 39001 r9) (derived); the \"x5 Horde Fodder Waves\": Creature2 48461 Chomper, 48765 Shocker, 48793 Moodie, 48833 Skitterbot, 48835 Scurrier, 48842 Razortail, 48843 Peeper, 48844 Skeech, 48863 Arachnid, 48865 Spikehorde, 48866 Stumpkin, 48867 Vulcarrion (faction 218, level 41-42: derived); three waves of five, each led by one kind, all at once, is a guess",
+   "faction1": 218,
+   "faction2": 218
+  },
+  {
+   "id": "p4-10",
+   "creature_id": {
+    "normal": 48866,
+    "veteran": 69250
+   },
+   "name": "Arena-Frenzied Stumpkin",
+   "position": [
+    -999.08,
+    0.0,
+    1063.78
+   ],
+   "yaw": -90.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Objective 1854 (3, at WorldLocation2 39001 r9) (derived); the \"x5 Horde Fodder Waves\": Creature2 48461 Chomper, 48765 Shocker, 48793 Moodie, 48833 Skitterbot, 48835 Scurrier, 48842 Razortail, 48843 Peeper, 48844 Skeech, 48863 Arachnid, 48865 Spikehorde, 48866 Stumpkin, 48867 Vulcarrion (faction 218, level 41-42: derived); three waves of five, each led by one kind, all at once, is a guess",
+   "faction1": 218,
+   "faction2": 218
+  },
+  {
+   "id": "p4-11",
+   "creature_id": {
+    "normal": 48793,
+    "veteran": 69240
+   },
+   "name": "Arena-Frenzied Moodie",
+   "position": [
+    -1015.17,
+    0.0,
+    1069.66
+   ],
+   "yaw": 126.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Objective 1854 (3, at WorldLocation2 39001 r9) (derived); the \"x5 Horde Fodder Waves\": Creature2 48461 Chomper, 48765 Shocker, 48793 Moodie, 48833 Skitterbot, 48835 Scurrier, 48842 Razortail, 48843 Peeper, 48844 Skeech, 48863 Arachnid, 48865 Spikehorde, 48866 Stumpkin, 48867 Vulcarrion (faction 218, level 41-42: derived); three waves of five, each led by one kind, all at once, is a guess",
+   "faction1": 218,
+   "faction2": 218
+  },
+  {
+   "id": "p4-12",
+   "creature_id": {
+    "normal": 48867,
+    "veteran": 69251
+   },
+   "name": "Arena-Frenzied Vulcarrion",
+   "position": [
+    -1015.17,
+    0.0,
+    1057.9
+   ],
+   "yaw": 54.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Objective 1854 (3, at WorldLocation2 39001 r9) (derived); the \"x5 Horde Fodder Waves\": Creature2 48461 Chomper, 48765 Shocker, 48793 Moodie, 48833 Skitterbot, 48835 Scurrier, 48842 Razortail, 48843 Peeper, 48844 Skeech, 48863 Arachnid, 48865 Spikehorde, 48866 Stumpkin, 48867 Vulcarrion (faction 218, level 41-42: derived); three waves of five, each led by one kind, all at once, is a guess",
+   "faction1": 218,
+   "faction2": 218
+  },
+  {
+   "id": "p4-13",
+   "creature_id": {
+    "normal": 48833,
+    "veteran": 69241
+   },
+   "name": "Arena-Frenzied Skitterbot",
+   "position": [
+    -1003.99,
+    0.0,
+    1054.27
+   ],
+   "yaw": -18.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Objective 1854 (3, at WorldLocation2 39001 r9) (derived); the \"x5 Horde Fodder Waves\": Creature2 48461 Chomper, 48765 Shocker, 48793 Moodie, 48833 Skitterbot, 48835 Scurrier, 48842 Razortail, 48843 Peeper, 48844 Skeech, 48863 Arachnid, 48865 Spikehorde, 48866 Stumpkin, 48867 Vulcarrion (faction 218, level 41-42: derived); three waves of five, each led by one kind, all at once, is a guess",
+   "faction1": 218,
+   "faction2": 218
+  },
+  {
+   "id": "p4-14",
+   "creature_id": {
+    "normal": 48835,
+    "veteran": 69242
+   },
+   "name": "Arena-Frenzied Scurrier",
+   "position": [
+    -997.08,
+    0.0,
+    1063.78
+   ],
+   "yaw": -90.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Objective 1854 (3, at WorldLocation2 39001 r9) (derived); the \"x5 Horde Fodder Waves\": Creature2 48461 Chomper, 48765 Shocker, 48793 Moodie, 48833 Skitterbot, 48835 Scurrier, 48842 Razortail, 48843 Peeper, 48844 Skeech, 48863 Arachnid, 48865 Spikehorde, 48866 Stumpkin, 48867 Vulcarrion (faction 218, level 41-42: derived); three waves of five, each led by one kind, all at once, is a guess",
+   "faction1": 218,
+   "faction2": 218
+  },
+  {
+   "id": "p4-15",
+   "creature_id": {
+    "normal": 48842,
+    "veteran": 69243
+   },
+   "name": "Arena-Frenzied Razortail",
+   "position": [
+    -1003.99,
+    0.0,
+    1073.29
+   ],
+   "yaw": -162.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Objective 1854 (3, at WorldLocation2 39001 r9) (derived); the \"x5 Horde Fodder Waves\": Creature2 48461 Chomper, 48765 Shocker, 48793 Moodie, 48833 Skitterbot, 48835 Scurrier, 48842 Razortail, 48843 Peeper, 48844 Skeech, 48863 Arachnid, 48865 Spikehorde, 48866 Stumpkin, 48867 Vulcarrion (faction 218, level 41-42: derived); three waves of five, each led by one kind, all at once, is a guess",
+   "faction1": 218,
+   "faction2": 218
+  },
+  {
+   "id": "p5-1",
+   "creature_id": 49218,
+   "name": "Endorse Beverage",
+   "position": [
+    -1018.55,
+    2.05,
+    941.95
+   ],
+   "yaw": 0.0,
+   "phase": 5,
+   "provenance": "guess",
+   "basis": "Objective 2001 (optional, TargetGroup 7038 = Creature2 49218 / 49429 / 49486 / 49536 / 49573 \"Endorse...\", at the Chamber of Choices) (derived); one on each of five unreferenced anchors is a guess"
+  },
+  {
+   "id": "p5-2",
+   "creature_id": 49429,
+   "name": "Endorse Grundwich",
+   "position": [
+    -1016.15,
+    4.6,
+    941.45
+   ],
+   "yaw": 0.0,
+   "phase": 5,
+   "provenance": "guess",
+   "basis": "Objective 2001 (optional, TargetGroup 7038 = Creature2 49218 / 49429 / 49486 / 49536 / 49573 \"Endorse...\", at the Chamber of Choices) (derived); one on each of five unreferenced anchors is a guess"
+  },
+  {
+   "id": "p5-3",
+   "creature_id": 49486,
+   "name": "Endorse Gauntlet Homegame",
+   "position": [
+    -1000.19,
+    -0.01,
+    952.11
+   ],
+   "yaw": 0.0,
+   "phase": 5,
+   "provenance": "guess",
+   "basis": "Objective 2001 (optional, TargetGroup 7038 = Creature2 49218 / 49429 / 49486 / 49536 / 49573 \"Endorse...\", at the Chamber of Choices) (derived); one on each of five unreferenced anchors is a guess"
+  },
+  {
+   "id": "p5-4",
+   "creature_id": 49536,
+   "name": "Endorse Plushie Grund",
+   "position": [
+    -1000.6,
+    -0.01,
+    987.41
+   ],
+   "yaw": 0.0,
+   "phase": 5,
+   "provenance": "guess",
+   "basis": "Objective 2001 (optional, TargetGroup 7038 = Creature2 49218 / 49429 / 49486 / 49536 / 49573 \"Endorse...\", at the Chamber of Choices) (derived); one on each of five unreferenced anchors is a guess"
+  },
+  {
+   "id": "p5-5",
+   "creature_id": 49573,
+   "name": "Endorse Hanging Skull",
+   "position": [
+    -1015.49,
+    -0.01,
+    986.81
+   ],
+   "yaw": 0.0,
+   "phase": 5,
+   "provenance": "guess",
+   "basis": "Objective 2001 (optional, TargetGroup 7038 = Creature2 49218 / 49429 / 49486 / 49536 / 49573 \"Endorse...\", at the Chamber of Choices) (derived); one on each of five unreferenced anchors is a guess"
+  },
+  {
+   "id": "p6-1",
+   "creature_id": {
+    "normal": 48689,
+    "veteran": 69286
+   },
+   "name": "Pistolier Jakra",
+   "position": [
+    -1039.82,
+    -0.02,
+    967.04
+   ],
+   "yaw": -90.0,
+   "phase": 6,
+   "provenance": "guess",
+   "basis": "Objective 1835 (3) (derived); the Dominion trio: Creature2 48689 Pistolier Jakra / 48695 Deathblade Vytene / 48697 Nightstalker Accia (\"Arena 2 Type 3\", faction 218, level 42: derived); the retail arena put out the trio opposed to the player's faction, here both do (guess)",
+   "faction1": 218,
+   "faction2": 218
+  },
+  {
+   "id": "p6-2",
+   "creature_id": {
+    "normal": 48695,
+    "veteran": 69287
+   },
+   "name": "Deathblade Vytene",
+   "position": [
+    -1053.32,
+    -0.02,
+    974.83
+   ],
+   "yaw": 150.0,
+   "phase": 6,
+   "provenance": "guess",
+   "basis": "Objective 1835 (3) (derived); the Dominion trio: Creature2 48689 Pistolier Jakra / 48695 Deathblade Vytene / 48697 Nightstalker Accia (\"Arena 2 Type 3\", faction 218, level 42: derived); the retail arena put out the trio opposed to the player's faction, here both do (guess)",
+   "faction1": 218,
+   "faction2": 218
+  },
+  {
+   "id": "p6-3",
+   "creature_id": {
+    "normal": 48697,
+    "veteran": 69288
+   },
+   "name": "Nightstalker Accia",
+   "position": [
+    -1053.32,
+    -0.02,
+    959.25
+   ],
+   "yaw": 30.0,
+   "phase": 6,
+   "provenance": "guess",
+   "basis": "Objective 1835 (3) (derived); the Dominion trio: Creature2 48689 Pistolier Jakra / 48695 Deathblade Vytene / 48697 Nightstalker Accia (\"Arena 2 Type 3\", faction 218, level 42: derived); the retail arena put out the trio opposed to the player's faction, here both do (guess)",
+   "faction1": 218,
+   "faction2": 218
+  },
+  {
+   "id": "p6-4",
+   "creature_id": {
+    "normal": 48721,
+    "veteran": 69289
+   },
+   "name": "Gunslinger Zynri",
+   "position": [
+    -1044.32,
+    -0.02,
+    974.83
+   ],
+   "yaw": -150.0,
+   "phase": 6,
+   "provenance": "guess",
+   "basis": "Objective 1835: the Exile trio: Creature2 48721 Gunslinger Zynri / 48723 Skullcrusher Panzox / 48728 Shadowblade Ivan (\"Arena 2 Type 3\", faction 218, level 42: derived)",
+   "faction1": 218,
+   "faction2": 218
+  },
+  {
+   "id": "p6-5",
+   "creature_id": {
+    "normal": 48723,
+    "veteran": 69290
+   },
+   "name": "Skullcrusher Panzox",
+   "position": [
+    -1057.82,
+    -0.02,
+    967.04
+   ],
+   "yaw": 90.0,
+   "phase": 6,
+   "provenance": "guess",
+   "basis": "Objective 1835: the Exile trio: Creature2 48721 Gunslinger Zynri / 48723 Skullcrusher Panzox / 48728 Shadowblade Ivan (\"Arena 2 Type 3\", faction 218, level 42: derived)",
+   "faction1": 218,
+   "faction2": 218
+  },
+  {
+   "id": "p6-6",
+   "creature_id": {
+    "normal": 48728,
+    "veteran": 69291
+   },
+   "name": "Shadowblade Ivan",
+   "position": [
+    -1044.32,
+    -0.02,
+    959.25
+   ],
+   "yaw": -30.0,
+   "phase": 6,
+   "provenance": "guess",
+   "basis": "Objective 1835: the Exile trio: Creature2 48721 Gunslinger Zynri / 48723 Skullcrusher Panzox / 48728 Shadowblade Ivan (\"Arena 2 Type 3\", faction 218, level 42: derived)",
+   "faction1": 218,
+   "faction2": 218
+  },
+  {
+   "id": "p7-1",
+   "creature_id": {
+    "normal": 48588,
+    "veteran": 69309
+   },
+   "name": "\"Bonebreaker\" Zoragg",
+   "position": [
+    -1007.35,
+    -1.56,
+    867.15
+   ],
+   "yaw": 0.0,
+   "phase": 7,
+   "provenance": "derived",
+   "basis": "Objective 1869 (3, TargetGroup 6863 = Creature2 48588 \"Bonebreaker\" Zoragg / 48589 Fist / 48591 Goonbot) in the Main Event (WorldLocation2 39109) (derived)",
+   "faction1": 219,
+   "faction2": 219,
+   "role": "miniboss",
+   "encounter": "zoragg"
+  },
+  {
+   "id": "p7-2",
+   "creature_id": {
+    "normal": 48589,
+    "veteran": 69310
+   },
+   "name": "Fist",
+   "position": [
+    -1001.35,
+    -1.56,
+    867.15
+   ],
+   "yaw": -23.2,
+   "phase": 7,
+   "provenance": "guess",
+   "basis": "Objective 1869: the Goon Squad (Creature2 48589 \"Fist\", faction 219, level 42: derived); round their leader is a guess",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p7-3",
+   "creature_id": {
+    "normal": 48591,
+    "veteran": 69311
+   },
+   "name": "Goonbot",
+   "position": [
+    -1010.35,
+    -1.56,
+    872.35
+   ],
+   "yaw": 18.8,
+   "phase": 7,
+   "provenance": "guess",
+   "basis": "Objective 1869: the Goon Squad (Creature2 48591 \"Goonbot\", faction 219, level 42: derived); round their leader is a guess",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p7-4",
+   "creature_id": 48590,
+   "name": "Stitch",
+   "position": [
+    -1010.35,
+    -1.56,
+    861.95
+   ],
+   "yaw": 8.9,
+   "phase": 7,
+   "provenance": "guess",
+   "basis": "Objective 1869: the Goon Squad (Creature2 48590 \"Stitch\", faction 219, level 42: derived); round their leader is a guess",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p8-1",
+   "creature_id": {
+    "normal": 48557,
+    "veteran": 69306
+   },
+   "name": "Slice",
+   "position": [
+    -1015.35,
+    -1.56,
+    869.15
+   ],
+   "yaw": 33.7,
+   "phase": 8,
+   "provenance": "derived",
+   "basis": "Objective 1871 (2, TargetGroup 6865 = Creature2 48557 Slice / 48558 Dice) in the Main Event (derived)",
+   "faction1": 219,
+   "faction2": 219,
+   "role": "miniboss",
+   "encounter": "slice"
+  },
+  {
+   "id": "p8-2",
+   "creature_id": {
+    "normal": 48558,
+    "veteran": 69307
+   },
+   "name": "Dice",
+   "position": [
+    -999.35,
+    -1.56,
+    869.15
+   ],
+   "yaw": -33.7,
+   "phase": 8,
+   "provenance": "derived",
+   "basis": "Objective 1871: Dice, Creature2 48558 (derived)",
+   "faction1": 219,
+   "faction2": 219,
+   "role": "miniboss",
+   "encounter": "dice"
+  },
+  {
+   "id": "p9-1",
+   "creature_id": {
+    "normal": 48554,
+    "veteran": 69305
+   },
+   "name": "Shock King",
+   "position": [
+    -1007.35,
+    -1.56,
+    867.15
+   ],
+   "yaw": 0.0,
+   "phase": 9,
+   "provenance": "derived",
+   "basis": "Objective 1874 (TargetGroup 6867 = Creature2 48554, difficulty 5, level 42) in the Main Event (derived)",
+   "faction1": 219,
+   "faction2": 219,
+   "role": "boss",
+   "encounter": "shock_king"
+  }
+ ],
+ "encounters": [
+  {
+   "id": "shock_king",
+   "name": "Shock King",
+   "role": "boss",
+   "creature_id": {
+    "normal": 48554,
+    "veteran": 69305
+   },
+   "provenance": "derived",
+   "basis": "Creature2 48554 Shock King; archived page shock-king-134",
+   "script": {
+    "provenance": "reference (abilities, health) / guess (rotation)",
+    "basis": "http://web.archive.org/web/20170622/http://www.jabbithole.com/npcs/shock-king-134 (health 82094, 42 Superior, last seen in Drop 5, snapshot 20170622). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py). Health is the page's (reference); the damage scale is the dungeons' 0.08 (guess, designed-values.md)",
+    "encounter": {
+     "leash_range": 70.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Bad Weather",
+       "spell4_id": 55371,
+       "first_ms": 5000,
+       "every_ms": 37500,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "basis": "Spell4 55371 \"Bad Weather\" ([TELEGRAPH](ct) Humanoid 2H Staff (Air - rDPS) - Bad Weather - Prog - ): cast 2.9 s, cooldown 0 s (derived); listed on the archived page of shock-king-134 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Lightning Zap",
+       "spell4_id": 55531,
+       "first_ms": 9500,
+       "every_ms": 37500,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "basis": "Spell4 55531 \"Lightning Zap\" ([DEPR_TELEGRAPH] Humanoid 2H Staff (Air - rDPS) - Lightning Zap - LAE ): cast 3.0 s, cooldown 5 s (derived); listed on the archived page of shock-king-134 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Gust",
+       "spell4_id": 55421,
+       "first_ms": 14000,
+       "every_ms": 37500,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "basis": "Spell4 55421 \"Gust\" ([SPELL](ct) Humanoid 2H Staff (Air - rDPS) - Gust - SRE2 - Tier 1): cast 1.5 s, cooldown 0 s (derived); listed on the archived page of shock-king-134 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Lightning Zap",
+       "spell4_id": 55401,
+       "first_ms": 18500,
+       "every_ms": 37500,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "basis": "Spell4 55401 \"Lightning Zap\" ([TELEGRAPH](ct) Humanoid 2H Staff (Air - rDPS) - Lightning Zap - LAE -): cast 3.0 s, cooldown 6 s (derived); listed on the archived page of shock-king-134 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Microburst",
+       "spell4_id": 55402,
+       "first_ms": 23000,
+       "every_ms": 37500,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "basis": "Spell4 55402 \"Microburst\" ([TELEGRAPH](ct) Humanoid 2H Staff (Air - rDPS) - Microburst - Complex ): cast 2.3 s, cooldown 0 s (derived); listed on the archived page of shock-king-134 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Sandstorm",
+       "spell4_id": 74700,
+       "first_ms": 27500,
+       "every_ms": 37500,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "basis": "Spell4 74700 \"Sandstorm\" ([TELEGRAPH](ct) Pell High Priest 2H Staff Boss (Earth - mSupport) - Sa): cast 3.5 s, cooldown 0 s (derived); listed on the archived page of shock-king-134 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Ground Support",
+       "spell4_id": 74724,
+       "first_ms": 32000,
+       "every_ms": 37500,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "basis": "Spell4 74724 \"Ground Support\" ([TELEGRAPH](ct) Pell High Priest 2H Staff Boss (Earth - mSupport) - Gr): cast 0.0 s, cooldown 0 s (derived); listed on the archived page of shock-king-134 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: the archived page lists abilities, not health thresholds"
+      }
+     ],
+     "tuning": {
+      "normal": {
+       "health": 82094,
+       "damage_scale": 0.08
+      }
+     }
+    }
+   },
+   "objective_id": 1874,
+   "notes": "The Main Event's last round: a Pell showman."
+  },
+  {
+   "id": "slice",
+   "name": "Slice",
+   "role": "miniboss",
+   "creature_id": {
+    "normal": 48557,
+    "veteran": 69306
+   },
+   "provenance": "derived",
+   "basis": "Creature2 48557 Slice; archived page slice-134",
+   "script": {
+    "provenance": "reference (abilities, health) / guess (rotation)",
+    "basis": "http://web.archive.org/web/20170622/http://www.jabbithole.com/npcs/slice-134 (health 65807-94265, 50 Challenger, last seen in Drop 5, snapshot 20170622). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py). Health is the page's (reference); the damage scale is the dungeons' 0.08 (guess, designed-values.md)",
+    "encounter": {
+     "leash_range": 70.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Kiss of the Wind",
+       "spell4_id": 50103,
+       "first_ms": 5000,
+       "every_ms": 24000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "basis": "Spell4 50103 \"Kiss of the Wind\" ([TELEGRAPH](ct) Humanoid 2H Sword (Air - DPS) - Kiss of the Wind - Pro): cast 0.0 s, cooldown 0 s (derived); listed on the archived page of slice-134 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Storm of Vengeance",
+       "spell4_id": 51329,
+       "first_ms": 9500,
+       "every_ms": 24000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "hazard": {
+        "creature": 56572,
+        "linger_ms": 12300,
+        "faction": 691,
+        "level": 42,
+        "damage_scale": 0.08
+       },
+       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "basis": "Spell4 51329 \"Storm of Vengeance\" ([TELEGRAPH](ct) Humanoid 2H Sword (Boss) (Air - DPS) - Storm of Vengea): cast 5.8 s, cooldown 0 s, ground-targeted: an invisible caster on the player (derived); listed on the archived page of slice-134 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Tempest Strike",
+       "spell4_id": 50007,
+       "first_ms": 14000,
+       "every_ms": 24000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "hazard": {
+        "creature": 56572,
+        "linger_ms": 8800,
+        "faction": 691,
+        "level": 42,
+        "damage_scale": 0.08
+       },
+       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "basis": "Spell4 50007 \"Tempest Strike\" ([TELEGRAPH](ct) Humanoid 2H Sword (Air - DPS) - Tempest Strike - GTAE ): cast 4.0 s, cooldown 7 s, ground-targeted: an invisible caster on the player (derived); listed on the archived page of slice-134 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Biting Wind",
+       "spell4_id": 50289,
+       "first_ms": 18500,
+       "every_ms": 24000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "basis": "Spell4 50289 \"Biting Wind\" ([TELEGRAPH](ct) Humanoid 2H Sword (Boss) (Air - DPS) - Biting Wind - S): cast 0.0 s, cooldown 0 s (derived); listed on the archived page of slice-134 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: the archived page lists abilities, not health thresholds"
+      }
+     ],
+     "tuning": {
+      "normal": {
+       "health": 94265,
+       "damage_scale": 0.08
+      }
+     }
+    }
+   },
+   "objective_id": 1871,
+   "notes": "Half of Slice and Dice (Dreg Berserkers)."
+  },
+  {
+   "id": "dice",
+   "name": "Dice",
+   "role": "miniboss",
+   "creature_id": {
+    "normal": 48558,
+    "veteran": 69307
+   },
+   "provenance": "derived",
+   "basis": "Creature2 48558 Dice; archived page dice-134",
+   "script": {
+    "provenance": "reference (abilities, health) / guess (rotation)",
+    "basis": "http://web.archive.org/web/20170622/http://www.jabbithole.com/npcs/dice-134 (health 55284-79191, 50 Grunt, last seen in Drop 5, snapshot 20170622). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py). Health is the page's (reference); the damage scale is the dungeons' 0.08 (guess, designed-values.md)",
+    "encounter": {
+     "leash_range": 70.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Kiss of the Wind",
+       "spell4_id": 50103,
+       "first_ms": 5000,
+       "every_ms": 24000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "basis": "Spell4 50103 \"Kiss of the Wind\" ([TELEGRAPH](ct) Humanoid 2H Sword (Air - DPS) - Kiss of the Wind - Pro): cast 0.0 s, cooldown 0 s (derived); listed on the archived page of dice-134 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Biting Wind",
+       "spell4_id": 50289,
+       "first_ms": 9500,
+       "every_ms": 24000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "basis": "Spell4 50289 \"Biting Wind\" ([TELEGRAPH](ct) Humanoid 2H Sword (Boss) (Air - DPS) - Biting Wind - S): cast 0.0 s, cooldown 0 s (derived); listed on the archived page of dice-134 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Tempest Strike",
+       "spell4_id": 50007,
+       "first_ms": 14000,
+       "every_ms": 24000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "hazard": {
+        "creature": 56572,
+        "linger_ms": 8800,
+        "faction": 691,
+        "level": 42,
+        "damage_scale": 0.08
+       },
+       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "basis": "Spell4 50007 \"Tempest Strike\" ([TELEGRAPH](ct) Humanoid 2H Sword (Air - DPS) - Tempest Strike - GTAE ): cast 4.0 s, cooldown 7 s, ground-targeted: an invisible caster on the player (derived); listed on the archived page of dice-134 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Storm of Vengeance",
+       "spell4_id": 51329,
+       "first_ms": 18500,
+       "every_ms": 24000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "hazard": {
+        "creature": 56572,
+        "linger_ms": 12300,
+        "faction": 691,
+        "level": 42,
+        "damage_scale": 0.08
+       },
+       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "basis": "Spell4 51329 \"Storm of Vengeance\" ([TELEGRAPH](ct) Humanoid 2H Sword (Boss) (Air - DPS) - Storm of Vengea): cast 5.8 s, cooldown 0 s, ground-targeted: an invisible caster on the player (derived); listed on the archived page of dice-134 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: the archived page lists abilities, not health thresholds"
+      }
+     ],
+     "tuning": {
+      "normal": {
+       "health": 79191,
+       "damage_scale": 0.08
+      }
+     }
+    }
+   },
+   "objective_id": 1871,
+   "notes": "Half of Slice and Dice."
+  },
+  {
+   "id": "zoragg",
+   "name": "\"Bonebreaker\" Zoragg",
+   "role": "miniboss",
+   "creature_id": {
+    "normal": 48588,
+    "veteran": 69309
+   },
+   "provenance": "derived",
+   "basis": "Creature2 48588 \"Bonebreaker\" Zoragg; archived page bonebreaker-zoragg-134",
+   "script": {
+    "provenance": "reference (abilities, health) / guess (rotation)",
+    "basis": "http://web.archive.org/web/20170622/http://www.jabbithole.com/npcs/bonebreaker-zoragg-134 (health 33907, 42 Minion, last seen in Drop 5, snapshot 20170622). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py). Health is the page's (reference); the damage scale is the dungeons' 0.08 (guess, designed-values.md)",
+    "encounter": {
+     "leash_range": 70.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Kiss of the Wind",
+       "spell4_id": 50103,
+       "first_ms": 5000,
+       "every_ms": 15000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "basis": "Spell4 50103 \"Kiss of the Wind\" ([TELEGRAPH](ct) Humanoid 2H Sword (Air - DPS) - Kiss of the Wind - Pro): cast 0.0 s, cooldown 0 s (derived); listed on the archived page of bonebreaker-zoragg-134 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Whirling Wind",
+       "spell4_id": 35717,
+       "first_ms": 9500,
+       "every_ms": 15000,
+       "jitter_ms": 1500,
+       "target": "self",
+       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "basis": "Spell4 35717 \"Whirling Wind\" ([TELEGRAPH](ct) Humanoid 2H Sword (Air - DPS) - Whirling Wind - PBAE -): cast 2.8 s, cooldown 0 s (derived); listed on the archived page of bonebreaker-zoragg-134 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: the archived page lists abilities, not health thresholds"
+      }
+     ],
+     "tuning": {
+      "normal": {
+       "health": 33907,
+       "damage_scale": 0.08
+      }
+     }
+    }
+   },
+   "objective_id": 1869,
+   "notes": "The Goon Squad's leader."
+  }
+ ],
+ "phases": {
+  "event_id": 446,
+  "provenance": "guess",
+  "basis": "Designed rooms (tools/research/the_gauntlet.py): see public_event_expeditions.json phase_on",
+  "counts": {
+   "0": 22,
+   "1": 2,
+   "2": 3,
+   "3": 3,
+   "4": 15,
+   "5": 5,
+   "6": 6,
+   "7": 4,
+   "8": 2,
+   "9": 1
+  }
+ },
+ "notes": [
+  "The Gauntlet is a shiphand (renamed expedition by the 2015 Reloaded patch). Matching maps 78 (normal), 85 (veteran), 121 (Prime); entered through the group finder, the Nightflare Ladder door of the Malgrave quest, or !instance enter 2183.",
+  "The shuttle (x 537, z -506) and the Proving Ground (x -1007, z 1184) are far apart: the group is taken to the Proving Ground when Pilot Taboro has been spoken to (designed; the retail flight is a cinematic).",
+  "Not built: the penalty boxes, the dance-off (Spell4 48026, 48042, 48052, 48535), the Splorg trial (1967), the score tokens (1974, 4670), the electric beams and hazards, the cameras and poses, the Charnel Chamber, the other Main Event fights, Brick Braggor and his pet Splorg (veteran), the opposing-faction choice."
+ ],
+ "sources": [
+  "http://web.archive.org/web/20140803140311/http://www.jabbithole.com/public-events/shiphand-the-gauntlet-446 (event page: objectives and NPCs)",
+  "https://web.archive.org/web/20250815110929/https://wildstaronline-archive.fandom.com/wiki/Shiphand_Missions (shiphands: 1 to 5 players, scale with the group, some have random elements)",
+  "https://web.archive.org/web/20220120142917/https://wildstaronline-archive.fandom.com/wiki/Patch_notes/Reloaded (Dance Off prompt 8 s; dying in arenas with a penalty box heals the player before returning)"
+ ]
+}

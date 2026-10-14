@@ -90,7 +90,7 @@ def rotation(slug, label_basis, phases=None, skip=(), extra_first=0, level=None,
 
 def boss(eid, name, objective, creature, slug, slug_vet=None, level=None, phases=None, notes=None, role='boss', abilities=None, extra=None,
          leash=70.0, scale=None, label_extra='', phases_basis='one phase: the archived page lists abilities, not health thresholds', yells=None, auto=True,
-         skip=(), only=None, tune=True):
+         skip=(), only=None, tune=True, record_basis=None):
     """A boss's encounter block from its archived page(s)."""
     abil = abilities if abilities is not None else rotation(slug, '', skip=skip, only=only, level=level)
     cite = jh_cite(slug)
@@ -108,4 +108,4 @@ def boss(eid, name, objective, creature, slug, slug_vet=None, level=None, phases
     return encounter(eid, name, objective, creature, abil, phases or [ph(1, 100, 'derived', phases_basis)], 'reference (abilities, health) / guess (rotation)', basis,
                      role=role, notes=notes, enc_extra=enc_extra, tune=tuning(hp, hpv, scale if scale is not None else 0.08) if (tune and hp) else None,
                      leash=leash, auto_attack=auto,
-                     record_basis='Creature2 %s %s; archived page %s' % (creature if isinstance(creature, int) else creature[N], cname(creature if isinstance(creature, int) else creature[N]), slug))
+                     record_basis=record_basis or 'Creature2 %s %s; archived page %s' % (creature if isinstance(creature, int) else creature[N], cname(creature if isinstance(creature, int) else creature[N]), slug))

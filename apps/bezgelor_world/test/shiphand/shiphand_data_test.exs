@@ -1,0 +1,149 @@
+defmodule BezgelorWorld.Shiphand.DataTest do
+  @moduledoc """
+  The data of the six shiphand missions (Fragment Zero, Infestation, Rage Logic, Space Madness, Deep Space Exploration,
+  The Gauntlet): the instance documents are valid, every definition names objectives its event has, every phase of the
+  definition has creatures, every creature and spell the documents name exists in the client's tables, the bosses are in
+  their phases, every record carries its provenance and basis, and the map and event scripts are bound.
+  """
+  use ExUnit.Case, async: true
+
+  alias BezgelorData.Instances
+  alias BezgelorWorld.PublicEvent.Definitions
+  alias BezgelorWorld.Script.{Encounter, Registry}
+
+  # {world, slug, main event, all events, map script}
+  @missions [
+    {3180, "fragment-zero", 680, [680], BezgelorWorld.Scripts.FragmentZero},
+    {1232, "infestation", 95, [95], BezgelorWorld.Scripts.Infestation},
+    {1627, "rage-logic", 214, [213, 214], BezgelorWorld.Scripts.RageLogic},
+    {2149, "space-madness", 390, [390], BezgelorWorld.Scripts.SpaceMadness},
+    {2188, "deep-space-exploration", 447, [447], BezgelorWorld.Scripts.DeepSpaceExploration},
+    {2183, "the-gauntlet", 446, [446], BezgelorWorld.Scripts.TheGauntlet}
+  ]
+
+  @classes ~w(derived reference guess)
+
+  defp doc(world), do: Instances.for_world(world)
+
+  describe "the instance documents" do
+    test "each is valid, an expedition for its world, with a start, the group size and no lockout" do
+      for {world, slug, main, events, _} <- @missions do
+        doc = doc(world)
+        assert doc["slug"] == slug
+        assert doc["kind"] == "expedition"
+        assert doc["world_id"] == world
+        assert Instances.validate(doc) == [], slug
+        assert doc["public_event_ids"] == [main | events -- [main]] |> Enum.uniq()
+        assert doc["group_size"]["max"] == 5
+        assert doc["lockout"]["period"] == "none"
+        assert %{position: {_, _, _}} = Instances.start(doc)
+        assert is_integer(doc["level"]["normal_creature_level"])
+        assert doc["level"]["provenance"] in @classes and doc["level"]["basis"] != ""
+      end
+    end
+
+    test "every spawn, entrance and encounter has a provenance and a basis; every name is the client's" do
+      for {world, slug, _, _, _} <- @missions do
+        doc = doc(world)
+
+        for s <- doc["spawns"] ++ doc["entrances"] ++ doc["encounters"] do
+          assert s["provenance"] in @classes, "#{slug}: #{inspect(s["id"] || s["label"])} provenance"
+          assert is_binary(s["basis"]) and s["basis"] != "", "#{slug}: #{inspect(s["id"] || s["label"])} basis"
+        end
+
+        for s <- doc["spawns"], id <- creature_ids(s["creature_id"]) do
+          assert {:ok, _} = BezgelorData.Store.get_creature_full(id), "#{slug}: creature #{id}"
+        end
+      end
+    end
+
+    test "every phase count of the document is what the phases spawn" do
+      for {world, slug, _, _, _} <- @missions do
+        doc = doc(world)
+
+        for {phase, n} <- doc["phases"]["counts"], phase != "0" do
+          spawns = Enum.count(BezgelorWorld.Scripts.Expedition.phase_actions(world, String.to_integer(phase)), &match?({:spawn, _, _, _}, &1))
+          assert spawns == n, "#{slug} phase #{phase}"
+        end
+      end
+    end
+  end
+
+  describe "the event definitions" do
+    test "the sequence, credit, bonus and enter lists name objectives of the event; every phase has creatures" do
+      for {world, slug, _, events, _} <- @missions, event <- events do
+        definition = Definitions.get(event)
+        template = BezgelorData.PublicEvents.template(event)
+        assert template, "#{slug}: event #{event} has no template"
+        assert template.world_id == world
+        ids = Enum.map(template.objectives, & &1.id)
+
+        for step <- definition.sequence, id <- step, do: assert(id in ids, "#{slug}: objective #{id}")
+        for id <- definition.bonus ++ definition.enter ++ Map.keys(definition.credit) ++ Map.keys(definition.counts), do: assert(id in ids, "#{slug}: objective #{id}")
+        for id <- Map.values(definition.locations), do: assert({:ok, _} = BezgelorData.get_world_location(id), "#{slug}: location #{id}")
+        assert definition.scope == :instance
+        assert definition.medal == :bonus
+
+        # a phase that the definition begins has creatures, or is one the event script makes happen
+        phases = Instances.phases(doc(world))
+        for %{phase: p} <- definition.phase_on, do: assert(p in phases, "#{slug}: phase #{p} has no creatures")
+      end
+    end
+
+    test "every objective of a sequence is a main one of the event, never listed twice" do
+      for {_world, slug, _, events, _} <- @missions, event <- events do
+        flat = Definitions.get(event).sequence |> List.flatten()
+        assert flat == Enum.uniq(flat), "#{slug}: an objective is in two steps"
+      end
+    end
+
+    test "each definition carries its basis and provenance" do
+      for {_, slug, _, events, _} <- @missions, event <- events do
+        raw = Definitions.get(event)
+        assert is_binary(raw.label) and raw.label =~ "designed", slug
+      end
+    end
+  end
+
+  describe "the encounters" do
+    test "each boss is bound by its creature, has a labelled script, and stands in a phase of the document" do
+      for {world, slug, _, _, _} <- @missions do
+        doc = doc(world)
+        spawned = for s <- doc["spawns"], id <- creature_ids(s["creature_id"]), into: MapSet.new(), do: id
+
+        for e <- doc["encounters"] do
+          assert e["role"] in ["boss", "miniboss"]
+          assert is_map(get_in(e, ["script", "encounter"])), "#{slug}/#{e["id"]}"
+          assert e["script"]["provenance"] =~ ~r/^(derived|reference|guess)/
+          assert is_binary(e["script"]["basis"]) and e["script"]["basis"] != ""
+
+          for id <- creature_ids(e["creature_id"]) do
+            assert [{Encounter, %{creature_id: ^id}}] = Registry.lookup(:creature, id), "#{slug}/#{e["id"]}: creature #{id} unbound"
+          end
+
+          assert Enum.any?(creature_ids(e["creature_id"]), &(&1 in spawned)), "#{slug}/#{e["id"]} is never spawned"
+
+          for a <- e["script"]["encounter"]["abilities"] do
+            assert a["provenance"] =~ ~r/^(derived|reference|guess)/ and is_binary(a["basis"]), "#{slug}/#{e["id"]} #{a["name"]}"
+            assert {:ok, spell} = BezgelorData.Store.get(:spells, a["spell4_id"]), "#{slug}/#{e["id"]}: spell #{a["spell4_id"]}"
+            assert is_binary(spell.description)
+          end
+        end
+      end
+    end
+  end
+
+  describe "the scripts" do
+    test "each mission has a map script bound to its world and an event script bound to its event" do
+      for {world, slug, main, events, module} <- @missions do
+        assert module.public_event() == main || module == BezgelorWorld.Scripts.RageLogic, slug
+        assert Enum.any?(Registry.lookup(:map, world), fn {mod, _} -> mod == module end), "#{slug}: map script"
+        for event <- events, event == main, do: assert(Registry.lookup(:public_event, event) != [], "#{slug}: event script")
+      end
+    end
+  end
+
+  defp creature_ids(%{} = ids), do: ids |> Map.take(["normal", "veteran"]) |> Map.values() |> Enum.filter(&is_integer/1)
+  defp creature_ids(id) when is_integer(id), do: [id]
+  defp creature_ids(_), do: []
+end

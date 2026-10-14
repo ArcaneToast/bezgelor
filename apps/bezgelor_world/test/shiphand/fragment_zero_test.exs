@@ -141,6 +141,7 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
       assert %{status: :success} = event(zone, @event)
       assert event(zone, @event).medals == %{7_701 => 3}
       assert_action(zone, {:match, :finish, :success})
+      assert_packets_accepted()
     end
 
     test "when the event finishes the map script reports the match as over" do
