@@ -1067,7 +1067,7 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   open-world event. Basis: 22 quests named an instanced event of another world
   with a marker in the open world; their objective texts describe open-world
   tasks at the marker ("Protect the Provisions from enraged wildlife", "HOLDOUT:
-  Stolen Supplies"), and 9 of them are 4 to 34 levels below the entry level of
+  Stolen Supplies"), and 9 of them are 9 to 34 levels below the entry level of
   the instance whose event they name (Recognition of Faith 6, Dark Moodie Magic
   8, Lost In The Woods 9). The 13 at or above the entry level keep waiting for
   the run. Where: `quest/objective_rules.ex` `unserved?/1`, `quest/info.ex`
@@ -2287,7 +2287,7 @@ it is designed.
 - `An event named after a WorldZone with no area of its own (Hidden Cavern, Beast Den) starts when a player enters the zone and takes every player in it (scope "zone")` — the client table gives only the zone; ClientZoneChange is what a cave's entrance sends — `Zone.PublicEvents.update_members/3`, definition `scope` — guess
 - `Pressing the key on a unit with no activate spell counts for events and challenges, as an activation by spell does` — the quest and path credit already did; an event's click objective on such a unit could not be completed — `Zone.Instance.plain_activation_credit/3` — designed
 - `An event resting after a run starts again for a player in its area (or zone) whose quest has an unfinished CompleteEvent objective naming it` — a quest must not wait out the 5 minutes another player's run started — `Zone.PublicEvents.quest_waiting?/2`, `QuestLog.waiting_for_event?/2` — designed
-- `Events are not generated when the tables give no anchor (no WorldLocation2 on the event, its objectives or its zone), name no creature for a unit objective, or leave a required Script objective without a verb the rules above read` — 44 of the 115 open-world events wait for a script or a design decision; the inventory lists each with its reason — `docs/research/2026-10-14-open-world-events.md` — open
+- `Events are not generated when the tables give no anchor (no WorldLocation2 on the event, its objectives or its zone), name no creature for a unit objective, or leave a required Script objective without a verb the rules above read` — 46 of the 115 open-world events wait for a script or a design decision (44 need a script, 2 a mechanic); the inventory lists each with its reason — `docs/research/2026-10-14-open-world-events.md` — open
 
 ## Challenges
 

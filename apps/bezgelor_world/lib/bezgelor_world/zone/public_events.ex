@@ -257,9 +257,25 @@ defmodule BezgelorWorld.Zone.PublicEvents do
     pe = get(state)
 
     cond do
-      Map.has_key?(pe.events, id) -> state
-      Map.get(pe.cooldowns, id, now) > now and not quest_waiting?(state, d) -> state
-      true -> start_if_due(state, d, now, effect)
+      Map.has_key?(pe.events, id) ->
+        state
+
+      Map.get(pe.cooldowns, id, now) > now ->
+        with true <- quest_waiting?(state, d),
+             started = start_if_due(state, d, now, effect),
+             true <- Map.has_key?(get(started).events, id) do
+          Logger.info("[PublicEvent] #{name(id)} (#{id}) restarted while resting: a player's quest waits for it",
+            zone_id: state.zone_id,
+            public_event_id: id
+          )
+
+          started
+        else
+          _ -> state
+        end
+
+      true ->
+        start_if_due(state, d, now, effect)
     end
   end
 
