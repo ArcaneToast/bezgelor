@@ -146,7 +146,8 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
     info = put_in(info.path.zone_id, zone_id)
     # The started missions' tool spells after the missions (the client's GetSpell
     # needs the mission known); a repeated add is harmless.
-    {info, shortcut_out} = sync_shortcuts(info, :all)
+    {info, removals, additions} = sync_shortcuts(info, :all)
+    shortcut_out = removals ++ additions
 
     {info, others ++ current_out ++ [player(%ServerPathSetCurrentEpisode{episode_id: episode_id})] ++ shortcut_out}
   end
@@ -389,8 +390,14 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
   end
 
   @doc """
-  Reset a mission to new (admin): saved as not started; the client is sent a
-  fresh path log and episodes (it can't un-complete a mission it knows).
+  Reset a mission to new (admin): saved as not started. The client can't be
+  told: it has no message that takes a mission back to unstarted, and a fresh
+  path log (ServerPathInitialise) mid-session deletes the client's PathMission
+  objects while the path tracker still holds them (handler `0x1404927d0` frees
+  the old path; with a SWAT tool button on the tracker the client crashed,
+  2026-10-14). So only the mission's tool spell leaves the tracker now; the
+  client sees the reset mission at the next map entry (relog, teleport or
+  zone change), which sends the path log as every entry does.
   """
   @spec reset_mission(map(), non_neg_integer()) :: {map(), outbound()}
   def reset_mission(info, mission_id) do
@@ -405,10 +412,9 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
         info = put_in(info.path.missions[mission_id], fresh)
         info = update_in(info.path.checked_units, &Map.delete(&1, mission_id))
         store(info, &Store.impl().save_mission(&1, fresh))
-        Logger.info("[Path] Character #{character_id(info)} path mission #{mission_id} reset")
-        log = PathPackets.initialise(info.path.active, info.path.entries, info.path.activated_at)
-        {info, episode_out} = entered(info, info.path.zone_id)
-        {info, [player(log) | episode_out]}
+        Logger.info("[Path] Character #{character_id(info)} path mission #{mission_id} reset (the client sees it at the next map entry)")
+        {info, removals, _additions} = sync_shortcuts(info, :changes)
+        {info, removals}
     end
   end
 
@@ -445,8 +451,8 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
     store(info, &Store.impl().save_mission(&1, new))
 
     update = player(struct(ServerPathMissionUpdate, wire(new)))
-    {info, shortcut_out} = sync_shortcuts(info, :changes)
-    update = [update | shortcut_out]
+    {info, removals, additions} = sync_shortcuts(info, :changes)
+    update = removals ++ [update | additions]
 
     if new.completed and not old.completed do
       Logger.info("[Path] Character #{character_id(info)} completed path mission #{row.id}")
@@ -494,7 +500,9 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
     do: Enum.any?(mission_shortcuts(info), fn {spell, _} -> spell == spell4_id end)
 
   # ServerQuestSpellShortcut for the change in the tool spells (`:changes`), or
-  # every wanted one again (`:all`, world entry and path change) plus removals.
+  # every wanted one again (`:all`, world entry and path change): `{info,
+  # removals, additions}`. Removals go out before the mission update that caused
+  # them (the client still knows the mission), additions after it.
   defp sync_shortcuts(info, mode) do
     shown = Map.get(info.path, :shortcuts) || MapSet.new()
     wanted = mission_shortcuts(info)
@@ -506,10 +514,15 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
       emit(info, :path_tool_spell, %{path_mission_id: mission, spell4_id: spell})
     end
 
-    out =
-      Enum.map(Enum.sort(removed), &shortcut(&1, false)) ++ Enum.map(Enum.sort(added), &shortcut(&1, true))
+    {put_in(info, [:path, :shortcuts], wanted), Enum.map(Enum.sort(removed), &shortcut(&1, false)),
+     Enum.map(Enum.sort(added), &shortcut(&1, true))}
+  end
 
-    {put_in(info, [:path, :shortcuts], wanted), out}
+  # Take every tool spell off the tracker (before a ServerPathInitialise, which
+  # deletes the client's PathMission objects that a tracker button still holds).
+  defp clear_shortcuts(info) do
+    shown = Map.get(info.path, :shortcuts) || MapSet.new()
+    {put_in(info, [:path, :shortcuts], MapSet.new()), Enum.map(Enum.sort(shown), &shortcut(&1, false))}
   end
 
   defp shortcut({spell, mission}, add) do
@@ -686,12 +699,14 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
       |> put_in([:path], %{info.path | active: path, entries: entries, activated_at: now, episode: nil})
 
     log = PathPackets.initialise(path, entries, now, now)
+    {info, cleared} = clear_shortcuts(info)
     {info, episode_out} = entered(info, info.path.zone_id)
 
     level = level(info, path)
     {info, ability_out} = add_abilities(info, PathData.ability_spells(path, level))
 
     {info,
+     cleared ++
      [
        player(%ServerPathChangeResult{result: @ok}),
        all(%ServerSetUnitPathType{unit_id: Map.get(info, :guid, 0), path: path}),
@@ -720,10 +735,12 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
       info = put_in(info.path.entries[path].unlocked, true)
       store(info, &Store.impl().save_entry(&1, info.path.entries[path]))
       log = PathPackets.initialise(info.path.active, info.path.entries, info.path.activated_at)
+      {info, cleared} = clear_shortcuts(info)
       {info, episode_out} = entered(info, info.path.zone_id)
 
       {info,
-       [player(%ServerPathUnlockResult{result: @ok, unlocked_path_mask: unlocked_mask(info)}), player(log)] ++
+       cleared ++
+         [player(%ServerPathUnlockResult{result: @ok, unlocked_path_mask: unlocked_mask(info)}), player(log)] ++
          episode_out}
     else
       {info, [player(%ServerPathUnlockResult{result: result, unlocked_path_mask: unlocked_mask(info)})]}

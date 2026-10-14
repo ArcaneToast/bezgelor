@@ -221,6 +221,56 @@ defmodule BezgelorWorld.Zone.PlayerPathsTest do
     end
   end
 
+  describe "a SWAT tool on the tracker: reset, complete, path change (client crash 2026-10-14)" do
+    # ServerPathInitialise deletes the client's PathMission objects (0x1404927d0) while
+    # the tracker's tool button still holds one: `!path mission reset` crashed the client.
+    defp started_swat do
+      {info, _} = PlayerPaths.entered(info(), @algoroc)
+      {info, out} = PlayerPaths.start_mission(info, @swat)
+      assert [_] = payloads(out, :server_quest_spell_shortcut)
+      info
+    end
+
+    defp tool(data) do
+      r = PacketReader.new(data)
+      {:ok, spell, r} = PacketReader.read_bits(r, 18)
+      {:ok, reason, r} = PacketReader.read_bits(r, 3)
+      {:ok, source, r} = PacketReader.read_bits(r, 32)
+      {:ok, add, _} = PacketReader.read_bits(r, 1)
+      {spell, reason, source, add}
+    end
+
+    test "reset sends only the tool's removal: no path log mid-session; the next entry shows the fresh mission" do
+      info = started_swat()
+      {info, out} = PlayerPaths.reset_mission(info, @swat)
+      oracle!(out)
+      assert opcodes(out) == [:server_quest_spell_shortcut]
+      assert [{28_097, 0, @swat, 0}] = Enum.map(payloads(out, :server_quest_spell_shortcut), &tool/1)
+      refute MemoryStore.dump(@character_id).missions[@swat].state_flags == 1
+
+      {_info, out} = PlayerPaths.entered(info, @algoroc)
+      oracle!(out)
+      assert payloads(out, :server_quest_spell_shortcut) == []
+    end
+
+    test "completion takes the tool off before the mission update" do
+      info = started_swat()
+      {_info, out} = PlayerPaths.complete_mission(info, @swat)
+      oracle!(out)
+      assert [:server_quest_spell_shortcut, :server_path_mission_update | _] = opcodes(out)
+    end
+
+    test "a path change takes the tool off before the path log" do
+      info = started_swat()
+      {_info, out} = PlayerPaths.request(info, {:force_change, 3})
+      oracle!(out)
+      ops = opcodes(out)
+      assert hd(ops) == :server_quest_spell_shortcut
+      assert Enum.find_index(ops, &(&1 == :server_quest_spell_shortcut)) <
+               Enum.find_index(ops, &(&1 == :server_path_initialise))
+    end
+  end
+
   describe "path change" do
     test "a locked path can't be activated; a GM can" do
       {info, _} = PlayerPaths.entered(info(), @northern_wilds_sub)
