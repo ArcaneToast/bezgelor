@@ -26,7 +26,7 @@ Events that need a script are grouped by zone in [Left for scripts](#left-for-sc
 | a run of the event (open-world, or instanced in the world the quest is done in) | 2 | 4 |
 | a map marker standing in for an event the server does not run | 88 | 95 |
 | the step before it (no event, no marker) | 14 | 14 |
-| only a run of an adventure or dungeon of another world (stuck for a player of the quest's level) | 22 | 13 |
+| only a run of an adventure, dungeon or arena of another world (a quest at or above its entry level) | 22 | 13 |
 
 Quests that moved to a real run of the event: 8889, 8914.
 

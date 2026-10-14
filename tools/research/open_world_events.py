@@ -815,7 +815,7 @@ def render(ctx, events):
     names = [('run', 'a run of the event (open-world, or instanced in the world the quest is done in)'),
              ('stand-in', 'a map marker standing in for an event the server does not run'),
              ('paired', 'the step before it (no event, no marker)'),
-             ('instance', 'only a run of an adventure or dungeon of another world (stuck for a player of the quest\'s level)')]
+             ('instance', 'only a run of an adventure, dungeon or arena of another world (a quest at or above its entry level)')]
     for k, text in names:
         L.append('| %s | %d | %d |' % (text, eq.summary(b)[k], eq.summary(a)[k]))
     L.append('')
@@ -926,6 +926,40 @@ def render(ctx, events):
     return '\n'.join(L) + '\n'
 
 
+def issue_bodies(events):
+    """{zone: (title, body)} for the events that wait for a script or a mechanic: one `enhancement` issue per zone."""
+    out = {}
+    for zn in ZONE_ORDER + ['outside the zone tree']:
+        extra = zn == 'outside the zone tree'
+        zs = [e for e in events if (e.extra if extra else e.zone == zn and not e.extra) and not runs_now(e) and e.klass in ('script', 'mechanic')]
+        if not zs:
+            continue
+        rows = [x for x in events if (x.extra if extra else x.zone == zn and not x.extra)]
+        L = ['Part of #310. The client places %d open-world public events %s %s; %d run now and %d cannot be run from the '
+             'tables alone. Each of those is listed with what is missing. The full inventory is '
+             '`docs/research/2026-10-14-open-world-events.md`.\n' % (
+                 len(rows), 'in' if not extra else '', zn, sum(runs_now(x) for x in rows), len(zs)),
+             '| Event | Level | Quests | What is missing |', '|---|---:|---|---|']
+        for e in zs:
+            qs = ', '.join(str(q['ID']) for q in e.quests) or '—'
+            texts = []
+            for o in e.objectives:
+                st = e.plans.get(o['id']) if hasattr(e, 'plans') else None
+                if st and st[0] not in ('ok', 'skip') and o in getattr(e, 'required', []):
+                    texts.append('%d "%s" (%s): %s' % (o['id'], o['text'][:70].replace('|', '/'), o['tname'], st[1][:120]))
+            why = e.reason if not texts else '; '.join(texts[:4]) + (' ...' if len(texts) > 4 else '')
+            if e.reason.startswith('no WorldLocation2'):
+                why = ('no area: the tables place it nowhere (no WorldLocation2 on the event, its objectives or its WorldZone), '
+                       'so a designer has to say where it is and what is in it; objective: "%s"' % (e.objectives[0]['text'][:80] if e.objectives else ''))
+            L.append('| %d %s | %s | %s | %s |' % (e.id, e.name.replace('|', '/'), e.level or '—', qs, why.replace('|', '/')))
+        L += ['', 'What would settle it: the retail script or a recording of the event (what starts it, which creatures it spawns, '
+              'how its script objectives advance); until then the event stays out of `public_event_open_world.json`. '
+              'Re-run `python3 -I tools/research/open_world_events.py` after a rule is added: an event whose tables now '
+              'suffice is generated, not hand-written.']
+        out[zn] = ('Open-world public events: %s (%d need a script or a design)' % (zn, len(zs)), '\n'.join(L))
+    return out
+
+
 def main():
     ctx, events = run_all()
     if '--table' in sys.argv:
@@ -934,6 +968,13 @@ def main():
             print(e.zone[:10], e.id, e.klass, e.run_before, e.name[:30], '|', e.reason[:150])
         c = collections.Counter(e.klass for e in events)
         print(c, 'run before', sum(e.run_before for e in events), 'definable', sum(1 for e in events if e.definition))
+        return 0
+    if '--issues' in sys.argv:
+        directory = sys.argv[sys.argv.index('--issues') + 1]
+        os.makedirs(directory, exist_ok=True)
+        for zn, (title, body) in issue_bodies(events).items():
+            with open(os.path.join(directory, zn.replace(' ', '_') + '.md'), 'w', encoding='utf8') as f:
+                f.write(title + '\n\n' + body + '\n')
         return 0
     if '--defs' in sys.argv:
         for e in events:
