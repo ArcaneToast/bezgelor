@@ -64,6 +64,12 @@ defmodule BezgelorDb.BugReports do
     Repo.aggregate(from(r in BugReport, where: r.account_id == ^account_id and r.inserted_at >= ^since), :count)
   end
 
+  @doc "When an account filed its earliest report at or after `since`, or nil."
+  @spec first_since(integer(), DateTime.t()) :: DateTime.t() | nil
+  def first_since(account_id, %DateTime{} = since) do
+    Repo.one(from(r in BugReport, where: r.account_id == ^account_id and r.inserted_at >= ^since, select: min(r.inserted_at)))
+  end
+
   @doc "When an account last filed a report, or nil."
   @spec last_filed_at(integer()) :: DateTime.t() | nil
   def last_filed_at(account_id) do

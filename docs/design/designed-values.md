@@ -3171,7 +3171,7 @@ Design: `docs/design/bug-reports.md`. Retail's Report a Bug window is a client t
 (BugCategory, BugSubcategory) and one message; everything after the message (what is
 stored, the conversation, the tracker, the replies) is our design.
 
-- **Rate limit per account:** at least 30 s between two reports and at most 5 in any
+- **Rate limit per account:** at least 10 s between two reports and at most 20 in any
   hour, counted from the stored reports (so it holds across restarts and across the
   account's characters). Why: a player may want to report two or three related things in a
   sitting, but a script or a grudge must not flood the tracker; the numbers are a guess at

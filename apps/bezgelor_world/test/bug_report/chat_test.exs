@@ -64,11 +64,31 @@ defmodule BezgelorWorld.BugReport.ChatTest do
     assert BugReports.list_for_account(ctx.account.id) == []
   end
 
-  test "the rate limit: a second report within the gap is refused, politely", ctx do
+  test "the rate limit is checked when a report is started, with the time to wait", ctx do
     {_, session} = say(ctx.session, ctx.offers, ["", "8", "first", "yes"])
-    {lines, _} = say(session, ctx.offers, ["", "8", "second", "yes"])
-    assert Enum.join(lines, " ") =~ "wait a little"
+    {lines, _} = say(session, ctx.offers, [""])
+    assert Enum.join(lines, " ") =~ ~r/You can send another report in \d+ seconds/
     assert length(BugReports.list_for_account(ctx.account.id)) == 1
+  end
+
+  test "a report the limit refuses at the end is kept, and !bug yes sends it later", ctx do
+    previous = Application.get_env(:bezgelor_world, :bug_reports)
+    on_exit(fn -> Application.put_env(:bezgelor_world, :bug_reports, previous || []) end)
+    Application.put_env(:bezgelor_world, :bug_reports, min_gap_s: 0, max_per_hour: 20)
+
+    # Start a report while allowed, then another report fills the limit before it is sent.
+    {_, session} = say(ctx.session, ctx.offers, ["", "8", "kept one"])
+    Application.put_env(:bezgelor_world, :bug_reports, min_gap_s: 3600, max_per_hour: 20)
+    assert {:ok, _} = Reports.file(ctx.session, %{area: :other, description: "meanwhile"}, context: %{})
+
+    {lines, session} = say(session, ctx.offers, ["yes"])
+    assert Enum.join(lines, " ") =~ "Your report is kept"
+    assert length(BugReports.list_for_account(ctx.account.id)) == 1
+
+    Application.put_env(:bezgelor_world, :bug_reports, min_gap_s: 0, max_per_hour: 20)
+    {lines, _} = say(session, ctx.offers, ["yes"])
+    assert Enum.join(lines, " ") =~ "Thank you!"
+    assert length(BugReports.list_for_account(ctx.account.id)) == 2
   end
 
   test "the rate limit: at most max_per_hour reports an hour", ctx do
@@ -79,8 +99,8 @@ defmodule BezgelorWorld.BugReport.ChatTest do
     for i <- 1..2, do: assert({:ok, _} = Reports.file(ctx.session, %{area: :other, description: "report #{i}"}, context: %{}))
     assert {:error, :rate_limited} = Reports.file(ctx.session, %{area: :other, description: "three"}, context: %{})
 
-    {lines, _} = say(ctx.session, ctx.offers, ["", "8", "again", "yes"])
-    assert Enum.join(lines, " ") =~ "up to 2 an hour"
+    {lines, _} = say(ctx.session, ctx.offers, [""])
+    assert Enum.join(lines, " ") =~ ~r/You can send another report in about \d+ minutes/
   end
 
   test "an empty report and a too-long one are refused", ctx do

@@ -183,7 +183,7 @@ Status, in the player's words (`BezgelorDb.Schema.BugReport.status_text/1`): `re
 `filed` (a bead exists, "with the developers"), `confirmed`, `fixed`, `wont_fix` ("closed, we will
 not change this"), `duplicate`, `closed`.
 
-Rate limit per account: 30 s between reports, 5 an hour (`min_gap_s`, `max_per_hour` in
+Rate limit per account: 10 s between reports, 20 an hour (`min_gap_s`, `max_per_hour` in
 `config :bezgelor_world, :bug_reports`). A refused report is answered politely in chat and emits
 `bug.refused`.
 

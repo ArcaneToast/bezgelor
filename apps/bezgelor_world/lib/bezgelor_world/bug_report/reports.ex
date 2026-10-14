@@ -12,8 +12,11 @@ defmodule BezgelorWorld.BugReport.Reports do
   Per account, counted from the stored reports so it survives restarts and several
   characters:
 
-  * at least `min_gap_s` seconds between two reports (default 30);
-  * at most `max_per_hour` reports in any hour (default 5).
+  * at least `min_gap_s` seconds between two reports (default 10);
+  * at most `max_per_hour` reports in any hour (default 20).
+
+  The chat checks the limit when a report is started, not only when it is sent, and a
+  report refused at the end is kept so `!bug yes` can send it later (`retry_after/2`).
 
   Both are `config :bezgelor_world, :bug_reports, min_gap_s: .., max_per_hour: ..`.
   """
@@ -24,8 +27,8 @@ defmodule BezgelorWorld.BugReport.Reports do
 
   require Logger
 
-  @default_min_gap_s 30
-  @default_max_per_hour 5
+  @default_min_gap_s 10
+  @default_max_per_hour 20
 
   @doc "The rate limit in force: `%{min_gap_s: .., max_per_hour: ..}`."
   @spec limits() :: %{min_gap_s: pos_integer(), max_per_hour: pos_integer()}
@@ -50,6 +53,33 @@ defmodule BezgelorWorld.BugReport.Reports do
       too_soon?(BugReports.last_filed_at(account_id), now, gap) -> {:error, :too_soon}
       true -> :ok
     end
+  end
+
+  @doc """
+  How many seconds until the account may file again: 0 when it may file now.
+  """
+  @spec retry_after(integer(), DateTime.t()) :: non_neg_integer()
+  def retry_after(account_id, now \\ DateTime.utc_now()) do
+    %{min_gap_s: gap, max_per_hour: per_hour} = limits()
+    hour_ago = DateTime.add(now, -3600, :second)
+
+    by_hour =
+      if BugReports.count_since(account_id, hour_ago) >= per_hour do
+        case BugReports.first_since(account_id, hour_ago) do
+          nil -> 0
+          first -> max(3600 - DateTime.diff(now, first, :second), 1)
+        end
+      else
+        0
+      end
+
+    by_gap =
+      case BugReports.last_filed_at(account_id) do
+        nil -> 0
+        last -> max(gap - DateTime.diff(now, last, :second), 0)
+      end
+
+    max(by_hour, by_gap)
   end
 
   defp too_soon?(nil, _now, _gap), do: false

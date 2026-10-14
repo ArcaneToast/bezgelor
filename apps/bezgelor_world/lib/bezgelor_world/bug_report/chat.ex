@@ -23,6 +23,7 @@ defmodule BezgelorWorld.BugReport.Chat do
   require Logger
 
   @key :bug_conversation
+  @pending :bug_pending_report
 
   @help [
     "Found a problem? Type !bug and I will ask a few short questions.",
@@ -51,6 +52,28 @@ defmodule BezgelorWorld.BugReport.Chat do
   defp converse(text, session, opts) do
     now = Keyword.get_lazy(opts, :clock, fn -> System.monotonic_time(:millisecond) end)
     conv = session[@key]
+    word = String.downcase(text)
+    starting? = conv == nil and word not in ["cancel", "stop", "yes", "y", "send"]
+    wait = if starting?, do: wait_seconds(session, opts), else: 0
+
+    cond do
+      # A report the limit refused earlier is kept; `!bug yes` sends it once allowed.
+      conv == nil and word in ["yes", "y", "send"] and session[@pending] != nil ->
+        event({:submit, session[@pending]}, Map.delete(session, @pending), opts)
+
+      conv == nil and word in ["cancel", "stop"] and session[@pending] != nil ->
+        {["Okay, the kept report was dropped."], Map.delete(session, @pending)}
+
+      # Check the limit before asking anything, so nobody types a report for nothing.
+      starting? and wait > 0 ->
+        {["You can send another report #{in_time(wait)}. Please try again then."], session}
+
+      true ->
+        talk(text, conv, session, opts, now)
+    end
+  end
+
+  defp talk(text, conv, session, opts, now) do
 
     {conv, lines, events} = Conversation.handle(conv, text, ctx(session, opts), now)
     session = put_conversation(session, conv)
@@ -69,10 +92,32 @@ defmodule BezgelorWorld.BugReport.Chat do
         {["Thank you! Your report (number #{report.id}) was sent to the developers.",
           "We will send you a mail when we have looked at it. !bug status shows where it stands."], session}
 
+      {:error, reason} when reason in [:too_soon, :rate_limited] ->
+        wait = wait_seconds(session, opts)
+
+        {["Your report is kept. You can send it #{in_time(wait)}: type !bug yes then (!bug cancel drops it)."],
+         Map.put(session, @pending, draft)}
+
       {:error, reason} ->
         {[refusal(reason)], session}
     end
   end
+
+  defp wait_seconds(session, opts) do
+    case session[:account_id] do
+      id when is_integer(id) ->
+        now = opts |> Keyword.get(:report, []) |> Keyword.get(:now, DateTime.utc_now())
+        Reports.retry_after(id, now)
+
+      _ ->
+        0
+    end
+  end
+
+  defp in_time(s) when s <= 1, do: "in a moment"
+  defp in_time(s) when s < 60, do: "in #{s} seconds"
+  defp in_time(s) when s < 120, do: "in about a minute"
+  defp in_time(s), do: "in about #{div(s + 59, 60)} minutes"
 
   defp event({:cancelled, reason, step}, session, _opts) do
     Bezgelor.Events.emit(:bug_cancelled, %{

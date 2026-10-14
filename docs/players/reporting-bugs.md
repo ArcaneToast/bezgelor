@@ -84,8 +84,9 @@ cheating). Those reports go to the staff, not to the bug list.
 
 You can check at any time with `!bug status`.
 
-You can send a report every 30 seconds, and up to 5 in an hour. That's plenty for real bugs, and
-it keeps the list readable.
+You can send a report every 10 seconds, and up to 20 in an hour. If you reach the limit, `!bug`
+tells you straight away how long to wait, before you write anything. A report that was already
+written when the limit was reached is kept: type `!bug yes` when the time is up to send it.
 
 ## What a report includes
 
