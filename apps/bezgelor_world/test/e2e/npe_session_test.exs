@@ -453,7 +453,10 @@ defmodule BezgelorWorld.E2E.NpeSessionTest do
     client = move(client, {-4300.0, -446.8, -4106.2})
     client = talk(client, unit(zone, 73_604, {-4300.0, -446.8, -4106.2}).entity.guid)
     client = move(client, {-4152.1, -449.6, -4187.1})
-    client = activate(client, unit(zone, 73_606, {-4152.1, -449.6, -4187.1}).entity.guid)
+    # The terminal's cast is the one started after the activation (the inbox still
+    # holds the starts of earlier casts; their ids are server-wide, so answering an
+    # older one answers nothing).
+    client = client |> TestClient.clear() |> activate(unit(zone, 73_606, {-4152.1, -449.6, -4187.1}).entity.guid)
     {client, start} = TestClient.expect(client, :server_spell_start)
     {:ok, cast_id, _} = PacketReader.read_uint32(PacketReader.new(start))
     client = client |> TestClient.clear() |> csi_answer(cast_id, 2)
