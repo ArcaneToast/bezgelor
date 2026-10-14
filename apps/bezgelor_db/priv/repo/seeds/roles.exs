@@ -121,6 +121,9 @@ roles_config = [
       # Player bug reports
       "bugs.view",
       "bugs.manage",
+      # What players remember of the original game
+      "memories.view",
+      "memories.review",
       # The storefront
       "store.view",
       "store.manage",

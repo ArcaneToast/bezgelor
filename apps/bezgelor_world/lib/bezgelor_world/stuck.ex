@@ -1,0 +1,172 @@
+defmodule BezgelorWorld.Stuck do
+  @moduledoc """
+  The rules of `!stuck` (docs/design/player-commands.md): when a player may use it, how long
+  they wait, how they are cancelled and where they end up. Pure functions over plain maps;
+  the wait itself runs in the zone instance (`BezgelorWorld.Zone.CommandHooks`) and the move
+  is the ordinary teleport (`BezgelorProtocol.Teleport`).
+
+  ## The command
+
+  `!stuck` asks to be moved to a safe place. The player must then stand still for
+  `wait_ms/0` (10 s): moving more than `move_tolerance/0` units from where they asked, or
+  taking damage, cancels it. It cannot be used while dead, in combat, in an instance while
+  anyone in it is fighting, in a battleground, or again within `cooldown_ms/0` (5 min) of a
+  move. Every value is a designed one (docs/design/designed-values.md, "Player commands").
+
+  ## Where the player goes
+
+  The first that applies:
+
+  1. **Open world: the nearest resurrection point** in the same world: the nearest Transmat
+     Terminal the player's faction may use. WildStar has no graveyards (death wakes the player
+     where they fell) and the client data has no other resurrection point, so the terminals,
+     the one fixed set of safe, staffed places in the data, stand in for them. **Instance:
+     the instance's start**, so a group stays together (a deviation from "bind point
+     first", which would take the player out of the dungeon).
+  2. The player's **bind point**.
+  3. The **zone's entry**: the nearest start location of the game in this world (where new
+     characters appear), else the first WorldLocation2 of the world, else the faction's
+     starting zone.
+  """
+
+  alias BezgelorData.Instances, as: InstanceData
+  alias BezgelorWorld.BindPoint
+  alias BezgelorWorld.Instances.Rules
+
+  @default_wait_ms 10_000
+  @default_cooldown_ms 300_000
+  @default_tolerance 1.5
+
+  @type kind :: :resurrection_point | :instance_start | :bind_point | :zone_entry | :faction_start
+  @type reason :: :dead | :already_waiting | :combat | :encounter | :pvp | {:cooldown, pos_integer()}
+
+  defp config, do: Application.get_env(:bezgelor_world, :stuck, [])
+
+  @doc "How long the player must stand still (milliseconds)."
+  @spec wait_ms() :: pos_integer()
+  def wait_ms, do: Keyword.get(config(), :wait_ms, @default_wait_ms)
+
+  @doc "The wait after a move before `!stuck` works again (milliseconds)."
+  @spec cooldown_ms() :: pos_integer()
+  def cooldown_ms, do: Keyword.get(config(), :cooldown_ms, @default_cooldown_ms)
+
+  @doc "How far from where they asked a waiting player may drift before it counts as moving (units)."
+  @spec move_tolerance() :: float()
+  def move_tolerance, do: Keyword.get(config(), :move_tolerance, @default_tolerance)
+
+  @doc """
+  May the player start? `s`: `dead?`, `waiting?`, `in_combat?`, `world_id`, `any_combat?`
+  (anyone in the zone instance is in combat), `cooldown_left_ms`. `:ok` or `{:error, reason}`.
+  """
+  @spec check_start(map()) :: :ok | {:error, reason()}
+  def check_start(s) do
+    kind = Rules.kind(s[:world_id])
+
+    cond do
+      s[:dead?] -> {:error, :dead}
+      s[:waiting?] -> {:error, :already_waiting}
+      s[:in_combat?] -> {:error, :combat}
+      kind == :pvp -> {:error, :pvp}
+      kind != :open and s[:any_combat?] -> {:error, :encounter}
+      (s[:cooldown_left_ms] || 0) > 0 -> {:error, {:cooldown, s[:cooldown_left_ms]}}
+      true -> :ok
+    end
+  end
+
+  @doc "Has the player moved away from `from` (both `{x, y, z}`)? Beyond the tolerance only."
+  @spec moved?({number(), number(), number()}, {number(), number(), number()}) :: boolean()
+  def moved?(from, to), do: distance(from, to) > move_tolerance()
+
+  @doc "Straight-line distance."
+  @spec distance({number(), number(), number()}, {number(), number(), number()}) :: float()
+  def distance({ax, ay, az}, {bx, by, bz}),
+    do: :math.sqrt(:math.pow(ax - bx, 2) + :math.pow(ay - by, 2) + :math.pow(az - bz, 2))
+
+  @doc """
+  Where the player goes. `ctx`: `world_id`, `position`, `faction_id`, `bind` (the bind point's
+  arrival location or nil; read before the zone is asked, the database is not the zone's to
+  call). Tests may pass `terminals` (bind points), `starts` (start locations) and `instance`
+  (the instance data document or nil) instead of the real data.
+
+  Returns `{:ok, location, kind, label}`; `location` is a teleport location with
+  `source: :stuck`, `label` a short place for the player to read.
+  """
+  @spec destination(map()) :: {:ok, map(), kind(), String.t()}
+  def destination(ctx) do
+    tiers =
+      if Rules.instanced?(ctx.world_id),
+        do: [&instance_start_tier/1, &bind_tier/1, &entry_tier/1],
+        else: [&terminal_tier/1, &bind_tier/1, &entry_tier/1]
+
+    {location, kind, label} =
+      Enum.find_value(tiers, fn tier -> tier.(ctx) end) ||
+        {fallback_start(ctx.faction_id), :faction_start, "the starting area of your faction"}
+
+    {:ok, Map.put(location, :source, :stuck), kind, label}
+  end
+
+  defp instance_start_tier(ctx) do
+    if location = instance_start(ctx), do: {location, :instance_start, "the start of this place"}
+  end
+
+  defp terminal_tier(ctx) do
+    if terminal = nearest_terminal(ctx), do: {terminal.location, :resurrection_point, terminal.name}
+  end
+
+  defp bind_tier(ctx), do: if(ctx[:bind], do: {ctx.bind, :bind_point, "your bind point"})
+
+  defp entry_tier(ctx) do
+    if entry = zone_entry(ctx), do: {entry.location, entry.kind, entry.label}
+  end
+
+  # -- tiers -----------------------------------------------------------------------------
+
+  defp instance_start(ctx) do
+    doc = if Map.has_key?(ctx, :instance), do: ctx.instance, else: InstanceData.for_world(ctx.world_id)
+
+    case InstanceData.start(doc) do
+      %{position: position, yaw: yaw} -> %{world_id: ctx.world_id, position: position, rotation: {yaw, 0.0, 0.0}}
+      _ -> nil
+    end
+  end
+
+  defp nearest_terminal(ctx) do
+    terminals = Map.get_lazy(ctx, :terminals, fn -> Map.values(BindPoint.all()) end)
+
+    terminals
+    |> Enum.filter(&(&1.world_id == ctx.world_id and BindPoint.faction_allowed?(&1, ctx.faction_id)))
+    |> Enum.min_by(&distance(&1.position, ctx.position), fn -> nil end)
+    |> case do
+      nil -> nil
+      terminal -> %{location: BindPoint.arrival(terminal), name: terminal.name || "a Transmat Terminal"}
+    end
+  end
+
+  defp zone_entry(ctx) do
+    starts = Map.get_lazy(ctx, :starts, &BezgelorCore.Zone.starts/0)
+
+    case starts |> Enum.filter(&(&1.world_id == ctx.world_id)) |> Enum.min_by(&distance(&1.position, ctx.position), fn -> nil end) do
+      nil -> first_location(ctx.world_id)
+      start -> %{location: Map.take(start, [:world_id, :zone_id, :position, :rotation]), kind: :zone_entry, label: "the entry of this zone"}
+    end
+  end
+
+  # The world's first WorldLocation2 (by id), as Instances.fallback_entrance/1 does for a map with no start.
+  defp first_location(world_id) do
+    case world_id |> BezgelorData.Store.get_world_locations_for_world() |> Enum.sort_by(&Map.get(&1, :ID, Map.get(&1, :id))) do
+      [wl | _] ->
+        %{
+          location: %{world_id: world_id, zone_id: wl.worldZoneId, position: {wl.position0 / 1, wl.position1 / 1, wl.position2 / 1}},
+          kind: :zone_entry,
+          label: "the entry of this zone"
+        }
+
+      [] ->
+        nil
+    end
+  rescue
+    _ -> nil
+  end
+
+  defp fallback_start(faction_id), do: Map.take(BezgelorCore.Zone.default_spawn(faction_id || 167), [:world_id, :zone_id, :position, :rotation])
+end

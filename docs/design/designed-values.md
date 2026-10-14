@@ -3251,6 +3251,82 @@ numbers and the delivery rules below are ours.
   is the coordinator's to write. Where: migration `20261020120000_create_notices.exs`. Status:
   user decision.
 
+## Player commands for everyone (`!remember`, `!stuck`, `!why`, `!guess`)
+
+Design: `docs/design/player-commands.md`. None of these has a retail counterpart: WildStar's
+chat had no such commands (its own help for a stuck player is the client's Stuck window, which
+recalls to the bind point). Everything here is our design, for players and for the data work.
+
+- **`!remember` rate limit:** at least 20 s between two memories and at most 10 in any hour
+  per account, counted from the stored rows (so it holds across restarts and characters).
+  Why: a veteran in a good mood types several memories in a row, which is the point; a script
+  or a grudge must not flood the review queue. Where: `config :bezgelor_world, :memories,
+  min_gap_s:, max_per_hour:` (defaults in `BezgelorWorld.Memory.Records`). Status: designed,
+  to tune.
+- **Memory text limit 500 characters.** The same as a bug report's description, which is the
+  client's own text box limit; an over-long text is refused with its length, never silently
+  cut. Where: `BezgelorDb.Schema.PlayerMemory.max_text/0`. Status: taken from the client.
+- **A picked quest stays 10 minutes** (`!remember quest`, then a number), is used by the next
+  memory and forgotten. Why: it lives only in the connection, and a quest picked an hour ago
+  is not what the player means now. Where: `BezgelorWorld.Memory.Conversation` (`@ttl_ms`).
+  Status: designed.
+- **The nearest boss of a memory:** in an instance the nearest boss or miniboss spawn of the
+  instance data, whatever the distance; in the open world only one within 300 units; a target
+  that is an encounter's creature always counts. Why: the memory is usually about the fight the
+  player stands in or looks at, and a boss across the zone is not it. Where:
+  `BezgelorWorld.Memory.Encounters`. Status: designed, to tune.
+- **A memory is a lead, never a fact.** It is stored `new`, grouped and flagged for a person to
+  look at, and changes no data. The events carry its length, never its text. Where:
+  `BezgelorWorld.Memory.Records`, `Memory.Triage`. Status: user decision.
+- **`!stuck` waits 10 seconds standing still**, cancelled by moving or taking damage. Why: long
+  enough that it is not a free teleport in a fight, short enough that a trapped player does not
+  give up; the user asked for about 10 s. Where: `BezgelorWorld.Stuck.wait_ms/0`,
+  `config :bezgelor_world, :stuck, wait_ms:`. Status: user decision (about 10 s), designed.
+- **`!stuck` cooldown 5 minutes**, from the move, not from the request, so a cancelled wait
+  costs nothing. Kept in an ETS table, not persisted: a server restart clears it. Where:
+  `BezgelorWorld.Stuck.cooldown_ms/0`, `Stuck.Cooldowns`. Status: user decision (about 5 min),
+  designed.
+- **"Moved" is more than 1.5 units from where the player asked.** A player wedged in geometry is
+  often pushed back and forth by the client's physics; any change at all would cancel the very
+  wait they need. Where: `BezgelorWorld.Stuck.move_tolerance/0`. Status: designed, to tune.
+- **`!stuck` is refused** when dead, already waiting, in combat, in an instance while anyone in it
+  is in combat (so it is not a way out of a mechanic or a wipe), and in a battleground. Where:
+  `BezgelorWorld.Stuck.check_start/1`. Status: user decision (combat and instance fights),
+  designed (battlegrounds: a match is one long fight and its start points are team-owned).
+- **Where `!stuck` takes the player:** the open world: the nearest Transmat Terminal of the same
+  world that the player's faction may use, else the bind point, else the zone's entry (the
+  nearest start location of the game in that world, else the world's first WorldLocation2, else
+  the faction's starting zone). An instance: its start, before the bind point. Why: the user
+  asked for "the nearest graveyard or resurrection point"; WildStar's client data has no
+  graveyard or resurrection-point table (death wakes the player where they fell, NexusForever's
+  rule, which Bezgelor keeps), so the Transmat Terminals, the only fixed safe places in the data,
+  stand in; in an instance a bind point would take the player out of the dungeon and away from
+  the group. Where: `BezgelorWorld.Stuck.destination/1`. Status: designed (deviates from the
+  order the user listed, for instances), to tune.
+- **`player.unstuck` records both ends of every move** (world, zone, position), so places that
+  trap players show up in the data as map bugs. Where: `BezgelorWorld.Zone.CommandHooks`.
+  Status: user decision.
+- **`!why` "nearby":** the quests offered by creatures within 120 units of the player, for the
+  list shown without a target; at most 6 quests in a list, 5 candidates when a name is
+  ambiguous. Quests closed for good by faction, race or class are left out of that list (they
+  answer when asked by name or from their giver). Why: a capital city has hundreds of quests of
+  the other faction; a list nobody can read helps nobody. Where: `BezgelorWorld.Why`
+  (`@nearby_range`, `@max_list`). Status: designed, to tune.
+- **`!why` invents no rule.** A quest is judged by `QuestLog.accept/3`'s own checks and the
+  Prerequisite.tbl evaluator (`Spell.Prerequisite`); when the server refuses and no check
+  explains it, the answer is "a condition we don't fully understand yet", with the client's own
+  failure wording in quotes when the semantic registry has it. Abilities: learned, on the action
+  bar, cooldown. Items: the level, class, race and faction columns of
+  `Marketplace.Rules.equippable_by?/5`. A unit's activation prerequisites
+  (`prerequisiteIdActivateSpell00..03`) are explained although the server does not enforce them
+  (the client does). Where: `BezgelorWorld.Why.*`. Status: designed from the registry.
+- **`!guess` shows at most 3 guesses of a creature**, then "and N more", and one line for the
+  place. The fidelity levels and their one-line meanings are those of
+  `docs/community/fidelity-map.md`; the guesses are the `guess` labelled records under the
+  creature in the instance data, the designed quest spawns and the vendors whose stock is our
+  own choice. Why: the player asked in chat, not in a report. Where: `BezgelorWorld.Guess`,
+  `tools/provenance/guess_index.py`, `BezgelorData.Guesses`. Status: designed.
+
 ## Codebase scope (F1 cleanup)
 
 - **Handler registrations must use an opcode the client has.** An unknown

@@ -61,7 +61,8 @@ If you walk away in the middle, the report is cancelled after 10 minutes.
   left it" is more useful than "combat is broken".
 - **If you remember how it worked in the original WildStar, say so.** Bezgelor is rebuilt from
   what survives of the original game, and some details are our best guess. Your memory is
-  evidence we can't get any other way.
+  evidence we can't get any other way. `!remember` is made for it
+  ([remembering the original game](remembering-the-original.md)).
 - **One problem per report.** Two separate bugs are easier to fix as two reports.
 
 ## The game's Report a Bug window
@@ -103,6 +104,11 @@ Bezgelor. The public bug list never shows your character name or account.
 
 ## When not to use `!bug`
 
-- **Stuck, can't log in, or lost something valuable?** Use `!bug` if you can still play. If you
+- **Stuck in the scenery?** Type `!stuck` first. After ten seconds of standing still it moves you
+  to a safe place ([getting unstuck](getting-unstuck.md)). Then `!bug` the place where it happened,
+  because a spot that traps players is a bug we want to fix.
+- **Not sure why something does not work?** `!why` explains what the game can see
+  ([asking why](asking-why.md)), and tells you to `!bug` it when it sees nothing wrong.
+- **Can't log in, or lost something valuable?** Use `!bug` if you can still play. If you
   can't get into the game, ask on Discord or open an issue on GitHub (links are on the website).
 - **A problem with another player:** use the game's Report Player window.

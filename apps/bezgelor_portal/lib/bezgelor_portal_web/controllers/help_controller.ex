@@ -10,7 +10,7 @@ defmodule BezgelorPortalWeb.HelpController do
   def index(conn, _params) do
     conn
     |> assign(:page_title, "Help")
-    |> assign(:meta_description, "Guides for Bezgelor players: how to report a bug and what happens next.")
+    |> assign(:meta_description, "Guides for Bezgelor players: reporting a bug, getting unstuck, asking why something does not work, and sharing what you remember of the original game.")
     |> render(:index, current_account: conn.assigns[:current_account], pages: PlayerDocs.pages())
   end
 

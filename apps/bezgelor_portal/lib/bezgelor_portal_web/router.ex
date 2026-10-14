@@ -200,6 +200,17 @@ defmodule BezgelorPortalWeb.Router do
     end
   end
 
+  # What players remember of the original game, for the ground-truth workflow (docs/design/player-commands.md).
+  live_session :admin_memories,
+    on_mount: [{BezgelorPortalWeb.Live.Hooks, {:require_permission, "memories.view"}}] do
+    scope "/admin", BezgelorPortalWeb.Admin do
+      pipe_through :browser
+
+      live "/memories", MemoriesLive, :index
+      live "/memories/:id", MemoriesLive, :show
+    end
+  end
+
   # The player-to-player trade log (docs/research/2026-10-11-trade.md).
   live_session :admin_trades,
     on_mount: [{BezgelorPortalWeb.Live.Hooks, {:require_permission, "trades.view"}}] do

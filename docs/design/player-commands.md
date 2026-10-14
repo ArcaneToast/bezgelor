@@ -1,0 +1,182 @@
+# Chat commands for every player
+
+Beside `!bug` ([bug-reports.md](bug-reports.md)), four more commands are open to every player (they
+are not behind `allowed?`, and they do not appear as `gm.command` events). They exist for two
+reasons: a player who is stuck, confused or curious gets an answer in the game, and the project
+learns from those moments (where players get trapped, what they cannot do, what veterans
+remember). The values chosen are in [designed-values.md](designed-values.md) ("Player commands
+for everyone").
+
+| Command | What it does | Module |
+|---|---|---|
+| `!remember <text>` | Records how something worked in the original game, with where the player stood | `BezgelorWorld.Memory.*` |
+| `!stuck` | After 10 s standing still, moves the player to a safe place | `BezgelorWorld.Stuck`, `Zone.CommandHooks` |
+| `!why [number \| words]` | Says in plain words why a quest, creature, object, ability or item does not work | `BezgelorWorld.Why.*` |
+| `!guess` | Says how complete the place is and what is a guess | `BezgelorWorld.Guess` |
+
+Every command answers `help` (`!stuck help`, `!why help`, ...). Every reply is short plain text
+(system chat), with no internal ids unless they help the player.
+
+```
+ chat handler ── dispatch ──▶ BezgelorWorld.PlayerCommands.verbs  (not a GM command, no gm.command)
+        │
+        ├── !remember ─▶ Memory.Chat ─▶ Memory.Conversation (pure) ─▶ Memory.Records ─▶ player_memories
+        ├── !stuck ────▶ Stuck.Chat ───▶ Zone.Instance.stuck_start ─▶ Zone.CommandHooks (timer, hooks)
+        │                                                        └─▶ {:teleport_to, ..} to the connection
+        ├── !why ──────▶ Why.Chat ─┐
+        └── !guess ────▶ Guess.Chat ┴─▶ PlayerCommands.snapshot ─▶ Zone.Instance.command_snapshot
+                                          (one call; the zone's state is read, never changed)
+```
+
+Events (the stream, `Bezgelor.Events`): `memory.recorded`, `memory.refused`, `stuck.started`,
+`stuck.cancelled`, `stuck.refused`, `player.unstuck`, `why.asked`, `guess.asked`. None carries
+what the player typed: `memory.recorded` has the text's length, `why.asked` what it was about
+(quest, target, ability, item) and how it was answered.
+
+## `!remember`: what veterans recall
+
+Retail WildStar is gone and its servers' knowledge went with it. Veterans remember things no
+table holds ("Stormtalon's lightning came about every 30 seconds"). `!remember` takes it down
+where the data work can use it. **A memory is a lead, not a fact**: it is stored `new`, shown to a
+person with the guesses it might settle, and changes no data.
+
+* `!remember <text>` records at once (up to 500 characters; longer is refused with the count,
+  never cut). `!remember quest` lists the player's quests as `!bug` does; `!remember quest 2`
+  picks one and the next memory carries it (for 10 minutes). The state is a pure machine
+  (`Memory.Conversation`), kept in the connection's session like the `!bug` conversation.
+* Stored in `player_memories` (migration `20261021090000`, `BezgelorDb.PlayerMemories`): account,
+  character, the text, world, zone, instance, position, the target (creature id and name), the
+  nearest boss or encounter, the quest, the server version and a light context
+  (`BugReport.Context.basics/2`). **No chat, e-mail, IP, log lines or events.** The nearest
+  encounter is read from the instance data (`Memory.Encounters`): in an instance the nearest
+  boss or miniboss spawn, in the open world one within 300 units, or the creature the player
+  targets when it is an encounter's boss.
+* Rate limit per account, from the stored rows: 20 s apart, 10 an hour.
+* Reply: thanks, the memory number, and that it will be checked against other sources.
+
+### Triage of memories
+
+`mix bezgelor.memories [--all] [--limit N] [--delta PATH]` lists the unreviewed memories grouped
+by creature, by quest and by zone (the groups with most memories first, because several
+veterans remembering the same thing is the best lead there is) and **flags those that touch a
+labelled guess** in `docs/community/wildstar-delta.md`, with the same matching as the bug triage
+(`BugReport.Triage.guesses_for_terms/3`): the target's or encounter's name, the quest title, the
+zone name and the ids as the delta document writes them. It decides nothing. The admin portal
+has `/admin/memories` next to `/admin/bug-reports`: the same list with filters, the full context,
+and the review (reviewed, used, dismissed, with a note); opening and reviewing are audited.
+
+The ground-truth workflow for a flagged memory: look for a second source
+([../research/2026-10-12-ground-truth-sources.md](../research/2026-10-12-ground-truth-sources.md));
+if one agrees, the guess becomes `reference` with the source in `basis` and the memory is marked
+*used*; if none is found, the memory stays a lead (*reviewed*, with a note on what was tried).
+
+## `!stuck`: a way out of the scenery
+
+* The player stands still for 10 s (`Stuck.wait_ms/0`). Moving more than 1.5 units from where they
+  asked, or taking damage, cancels it, as does death, combat when the time is up, leaving the
+  zone, or `!stuck cancel`. A cancelled wait costs nothing.
+* Not usable when dead, in combat, **in an instance while anyone in it is in combat** (it is no
+  way out of a mechanic or a wipe), in a battleground, on a taxi, during another teleport.
+* Cooldown 5 minutes from the move (`Stuck.Cooldowns`, one ETS row per character; a server
+  restart clears it).
+* **Where to**: in the open world the nearest resurrection point of the same world, else the bind
+  point, else the zone's entry. WildStar has no graveyards: the client data has no graveyard table
+  and a dead player "wakes here" (NexusForever's rule, kept; see "Resurrection" in
+  designed-values.md). The one fixed set of safe, staffed places in the data is the Transmat
+  Terminals (`BindPoint`), so the nearest one the player's faction may use stands in for the
+  graveyard. The zone's entry is the nearest start location of the game in that world
+  (`BezgelorCore.Zone.starts/0`), else the world's first WorldLocation2, else the faction's
+  starting zone. **In an instance** the instance's start comes first: a bind point would take
+  the player out of the dungeon and away from the group (a deviation from the order asked for).
+* The move is the ordinary teleport: the zone sends `{:teleport_to, location}` to the player's
+  connection (`source: :stuck`), which runs `BezgelorProtocol.Teleport` (ServerChangeWorld and the
+  whole map-entry sequence). The e2e test runs it with every packet checked by the client oracle.
+* **`player.unstuck` records both ends** (world, zone, x, y, z, the kind of destination and the
+  distance). Players who ask from the same spot are a map bug: group the stream by `from_*`.
+
+Where the code lives: the pure rules and destinations are `BezgelorWorld.Stuck`; the wait is
+`Zone.CommandHooks` (state key `stuck`, a timer message with a token so that a cancelled wait whose
+message was already queued does nothing); `Zone.Instance` has five one-line hooks (moved, damaged,
+died, left, the timer) and three calls (`stuck_start/3`, `stuck_cancel/2`, `command_snapshot/3`).
+
+## `!why`: one command for "why can't I?"
+
+Nobody remembers a two-word command, so it works out what is being asked:
+
+| Typed | Answer |
+|---|---|
+| `!why`, a target selected | what is known about the target: a quest giver's quests that cannot be taken (and why), quests of the log it receives that cannot be handed in, a creature that cannot be attacked (friendly to the player's faction, evading), a unit that cannot be used (the Prerequisite.tbl entries the client checks before activating it), a dead creature with no loot for the player (tagged by someone else) |
+| `!why`, nothing selected | the quests offered by creatures within 120 units that cannot be taken yet, and the quests of the log whose receiver is near but that cannot be handed in, each with the first reason, numbered |
+| `!why 2` | detail for the second thing the last answer listed |
+| `!why Reporting for Duty` | a quest by name first (the log first, then the nearby givers): why it cannot be taken or handed in |
+| `!why Rapid Strike` | an ability of the player's class: not learned (and at which level), not on the action bar, on cooldown |
+| `!why Gauntlets of ...` | an item the player carries: level, class, race or faction |
+
+It invents no rule:
+
+* **Quests** are judged by the checks of `QuestLog.accept/3` in their order (already in the log or
+  done, faction, race, class, level, previous quests, quests that exclude each other, the quest's
+  Prerequisite.tbl entry, the size of the quest log), then the server's own verdict
+  (`QuestLog.meets_prerequisites?/3`) is asked: if it refuses and nothing explains it, the answer
+  is "a condition we don't fully understand yet". A test runs every quest of the data for three
+  characters and asserts that whenever the server refuses there is a reason.
+* **Prerequisite entries** are evaluated by the same evaluator (`Spell.Prerequisite.trace/2`) and
+  each failing condition becomes a sentence ("needs level 6", "finish 'Reporting for Duty' first",
+  "Dominion only"). A condition the evaluator has no rule for (`:unhandled`) is never guessed: the
+  answer is "a condition we don't fully understand yet", with the client's own failure wording in
+  quotes when the [semantic registry](semantic-registry.md) has one ("the game words it
+  \"Quest objective requirements not met\"").
+* **Abilities** use what the server has: the player's known abilities and action set, the unlock
+  levels of `SpellLevel`, the caster's cooldowns. A stance or resource condition the server does
+  not check is not mentioned.
+* **Items** use `Marketplace.Rules.equippable_by?/5` (the level, class, race and faction columns,
+  the same the client reads). Binding is no reason an item cannot be used and is not mentioned.
+* **Units** with activation prerequisites: the server does not enforce
+  `prerequisiteIdActivateSpell00..03` (the client does), but the evaluator is the same, so the
+  player is told what the client is waiting for.
+
+When nothing is wrong that the server can see, it says so and suggests `!bug`: an answer that is
+"fine" while the player sees a problem is exactly the bug we want reported. The last answer's list
+is kept in the session (`why_offered`) so that `!why 2` works.
+
+## `!guess`: how complete is this?
+
+It gives the zone's or instance's level on the [fidelity map](../community/fidelity-map.md) (Level
+0-3 with the scale's one-line meaning), and for a boss or creature the player targets, or the boss
+of the fight they are in, up to three of its labelled guesses and how many more there are, and
+whether where it stands is a guess; for a vendor, that what it sells is our own choice. It ends
+with "Remember something different? !remember <what you remember>".
+
+The data is generated, not parsed: `tools/provenance/guess_index.py` writes
+`apps/bezgelor_data/priv/data/guess_index.json` (about 500 KB, one line per creature or zone)
+from `ZONES` of `tools/community/fidelity_map.py`, `LEVELS` of `tools/community/instance_results.py`
+and the `guess`-labelled records under each creature in `instances/*.json` (the rules of
+`tools/provenance/report.py`, which writes `wildstar-delta.md`), plus `designed_spawns.json` and
+`vendor_inventories.json` less the vendors the archive confirms. `BezgelorData.Guesses` reads it into
+`:persistent_term` when the data application starts. The two tools that own its sources
+regenerate it too and check it: `python3 -I tools/provenance/report.py` (the delta document) and
+`python3 -I tools/community/fidelity_map.py` (the fidelity map) each write the index after their own
+output and, with `--check`, fail when it is stale; `python3 -I tools/provenance/guess_index.py
+[--check]` does only the index. A data-app test runs the `--check`.
+
+## Tests
+
+| What | Where |
+|---|---|
+| Each command's logic | `test/memory/*`, `test/stuck_test.exs`, `test/why/why_test.exs`, `test/guess_test.exs` (world) |
+| The zone side of `!stuck` and the snapshot | `test/stuck/command_hooks_test.exs` |
+| Memory rows, the index | `player_memories_test.exs` (db), `guesses_test.exs` (data) |
+| All four in one headless session, oracle on | `test/e2e/player_commands_session_test.exs` |
+| Portal page | `bezgelor_portal/test/.../admin/memories_live_test.exs` |
+
+## Where things are
+
+| | |
+|---|---|
+| `apps/bezgelor_db` | migration, `Schema.PlayerMemory`, `PlayerMemories` |
+| `apps/bezgelor_data` | `Guesses`, `priv/data/guess_index.json` |
+| `apps/bezgelor_world/lib/bezgelor_world/memory/` | `Conversation`, `Chat`, `Records`, `Encounters`, `Triage` |
+| `apps/bezgelor_world/lib/bezgelor_world/` | `stuck.ex`, `stuck/`, `why.ex`, `why/`, `guess.ex`, `guess/`, `player_commands.ex`, `zone/command_hooks.ex` |
+| `apps/bezgelor_world/lib/mix/tasks/` | `bezgelor.memories` |
+| `apps/bezgelor_portal` | `Admin.MemoriesLive` |
+| `tools/provenance/guess_index.py` | the generator and its `--check` |

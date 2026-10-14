@@ -1,0 +1,174 @@
+defmodule BezgelorWorld.Why.Target do
+  @moduledoc """
+  What can be said about the unit the player has targeted (`!why` with a target,
+  docs/design/player-commands.md), from what the server knows:
+
+    * **A quest giver**: the quests it offers that the player cannot take, and why
+      (`BezgelorWorld.Why.Quest`), and the quests of the log it receives that cannot be handed in.
+    * **A creature that cannot be attacked**: the faction rule the server's spells use
+      (`BezgelorWorld.Faction.can_attack?/2`: anything not friendly can be attacked), and a
+      creature that is evading (running back to its spot, out of the fight).
+    * **A unit that cannot be used**: the Prerequisite.tbl entries the client checks before
+      activating it (Creature2 `prerequisiteIdActivateSpell00..03`), explained by
+      `BezgelorWorld.Why.Prereq`. The server does not enforce these; the client does, and this
+      says what it is waiting for. Where the entry's meaning is unknown, it says so.
+    * **A dead creature with no loot for the player**: whether its loot belongs to another
+      party (the first player to hit a tough creature tags it).
+
+  Pure over the snapshot. `explain/1` returns
+  `%{name, findings: [%{kind: :blocked | :info | :unknown, text}], quest_ids: [integer]}`;
+  no `:blocked` and no `:unknown` finding means nothing is wrong that the server can see.
+  """
+
+  alias BezgelorData.Store
+  alias BezgelorWorld.Faction
+  alias BezgelorWorld.Quest.{Info, QuestLog}
+  alias BezgelorWorld.Why.{Prereq, Quest}
+
+  @giver_keys for i <- 0..24, do: :"questIdGiven#{String.pad_leading(Integer.to_string(i), 2, "0")}"
+  @receiver_keys for i <- 0..24, do: :"questIdReceive#{String.pad_leading(Integer.to_string(i), 2, "0")}"
+  @activate_keys [:prerequisiteIdActivateSpell00, :prerequisiteIdActivateSpell01, :prerequisiteIdActivateSpell02, :prerequisiteIdActivateSpell03]
+  @max_quests 3
+
+  @doc "The quests a creature gives (Creature2 `questIdGiven00..24`)."
+  @spec given_by(non_neg_integer() | nil) :: [non_neg_integer()]
+  def given_by(creature_id), do: quest_ids(creature_id, @giver_keys)
+
+  @doc "The quests a creature receives (Creature2 `questIdReceive00..24`)."
+  @spec received_by(non_neg_integer() | nil) :: [non_neg_integer()]
+  def received_by(creature_id), do: quest_ids(creature_id, @receiver_keys)
+
+  defp quest_ids(creature_id, keys) when is_integer(creature_id) do
+    case Store.get_creature_full(creature_id) do
+      {:ok, creature} -> for key <- keys, id = Map.get(creature, key, 0), is_integer(id) and id > 0, do: id
+      _ -> []
+    end
+  end
+
+  defp quest_ids(_, _), do: []
+
+  @spec explain(map()) :: map()
+  def explain(%{target: target} = snap) do
+    name = target.name || "Creature #{target.creature_id}"
+
+    findings =
+      cond do
+        target.type == :player -> [info("That is another player. !why is about quests, creatures, objects, abilities and items.")]
+        target.type == :creature or is_integer(target.creature_id) -> creature_findings(target, snap)
+        true -> []
+      end
+
+    quest_ids = Enum.flat_map(findings, &Map.get(&1, :quest_ids, []))
+    %{name: name, level: target.level, findings: findings, quest_ids: quest_ids}
+  end
+
+  defp creature_findings(target, snap) do
+    giver = giver_findings(target.creature_id, snap)
+    receiver = receiver_findings(target.creature_id, snap)
+    activate = activate_findings(target.creature_id, snap)
+    state = state_findings(target, snap)
+    giver ++ receiver ++ activate ++ state
+  end
+
+  # -- quests ------------------------------------------------------------------------------
+
+  defp giver_findings(creature_id, snap) do
+    quests =
+      for id <- given_by(creature_id),
+          not done_or_active?(snap.log, id),
+          {:ok, reasons} <- [Quest.blockers(id, snap)],
+          not Quest.identity_only?(reasons) do
+        {id, reasons}
+      end
+
+    {blocked, open} = Enum.split_with(quests, fn {_id, reasons} -> Quest.blocked?(reasons) end)
+
+    blocked_findings =
+      for {id, reasons} <- Enum.take(blocked, @max_quests) do
+        kind = if Enum.any?(reasons, &(&1.kind == :unknown)), do: :unknown, else: :blocked
+        %{kind: kind, quest_ids: [id], text: "#{Quest.quote_title(id)}: " <> Enum.map_join(reasons, "; ", & &1.text)}
+      end
+
+    open_findings =
+      for {id, _} <- Enum.take(open, 2),
+          do: %{kind: :info, quest_ids: [id], text: "#{Quest.quote_title(id)} is open to you: talk to it to take it."}
+
+    more = max(length(blocked) - @max_quests, 0)
+    blocked_findings ++ open_findings ++ if(more > 0, do: [info("and #{more} more quest#{if more == 1, do: "", else: "s"} you cannot take yet")], else: [])
+  end
+
+  defp done_or_active?(log, id) do
+    case QuestLog.quest_state(log, id) do
+      nil -> false
+      _ -> true
+    end
+  end
+
+  defp receiver_findings(creature_id, snap) do
+    ids = received_by(creature_id)
+
+    for id <- ids,
+        quest = Map.get(snap.log.quests, id),
+        quest.state == 1,
+        {:ok, info} <- [Info.get(id)],
+        todo = Quest.unfinished(quest, info),
+        todo != [] do
+      %{kind: :blocked, quest_ids: [id], text: "#{Quest.quote_title(id)} cannot be handed in yet. Still to do: " <> Enum.join(Enum.take(todo, 3), "; ")}
+    end
+    |> Enum.take(@max_quests)
+  end
+
+  # -- using it ----------------------------------------------------------------------------
+
+  defp activate_findings(creature_id, snap) do
+    with {:ok, creature} <- Store.get_creature_full(creature_id) do
+      ids = for key <- @activate_keys, id = Map.get(creature, key, 0), is_integer(id) and id > 0, do: id
+      reasons = Enum.map(ids, &Prereq.explain(&1, snap.unit))
+
+      # The unit can be used when any of its activation prerequisites holds; blocked only when none does.
+      if ids != [] and Enum.all?(reasons, &(&1 != [])) do
+        for r <- reasons |> hd() do
+          %{kind: if(r.kind == :unknown, do: :unknown, else: :blocked), text: "To use it, #{r.text}"}
+        end
+      else
+        []
+      end
+    else
+      _ -> []
+    end
+  end
+
+  # -- attacking, and loot -----------------------------------------------------------------
+
+  defp state_findings(%{dead?: true, loot: loot} = target, _snap) do
+    case loot do
+      :mine ->
+        [info("It dropped loot for you: click the items on the ground to take them.")]
+
+      :others ->
+        [%{kind: :blocked, text: "#{target.name || "It"} dropped loot, but it was tagged by someone else first, so it is theirs (or their group's)."}]
+
+      _ ->
+        [%{kind: :blocked, text: "Nothing dropped for you. It may have had nothing to drop, or someone else tagged it first."}]
+    end
+  end
+
+  defp state_findings(%{dead?: false, type: :creature} = target, snap) do
+    mine = Map.get(snap.character, :faction_id)
+
+    cond do
+      target.ai_state == :evade ->
+        [%{kind: :blocked, text: "It is running back to where it started (evading), so it cannot be hurt until it arrives."}]
+
+      is_integer(target.faction) and target.faction > 0 and is_integer(mine) and not Faction.can_attack?(mine, target.faction) ->
+        [%{kind: :blocked, text: "It is friendly to your faction, so you cannot attack it."}]
+
+      true ->
+        []
+    end
+  end
+
+  defp state_findings(_target, _snap), do: []
+
+  defp info(text), do: %{kind: :info, text: text}
+end

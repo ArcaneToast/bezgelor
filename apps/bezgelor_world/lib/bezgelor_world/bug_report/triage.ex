@@ -161,9 +161,14 @@ defmodule BezgelorWorld.BugReport.Triage do
 
   @doc "The guess bullets that mention something in `report`: up to `limit` (default 3), with the matching term."
   @spec guesses_for(map(), [map()], keyword()) :: [map()]
-  def guesses_for(report, index, opts \\ []) do
-    terms = terms(report)
+  def guesses_for(report, index, opts \\ []), do: guesses_for_terms(terms(report), index, opts)
 
+  @doc """
+  The guess bullets that mention one of `terms` (whole-word, case-insensitive), up to `limit`
+  (default 3), with the matching term. `mix bezgelor.memories` shares this matching.
+  """
+  @spec guesses_for_terms([String.t()], [map()], keyword()) :: [map()]
+  def guesses_for_terms(terms, index, opts \\ []) do
     index
     |> Enum.flat_map(fn entry ->
       lower = String.downcase(entry.text)

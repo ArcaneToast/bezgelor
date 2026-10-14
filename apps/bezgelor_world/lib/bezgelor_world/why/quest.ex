@@ -1,0 +1,264 @@
+defmodule BezgelorWorld.Why.Quest do
+  @moduledoc """
+  Why a quest cannot be taken, or cannot be handed in (`!why`, docs/design/player-commands.md).
+
+  Pure over the zone snapshot (`BezgelorWorld.Zone.CommandHooks.snapshot/3`). It uses the
+  server's own rules and invents none:
+
+    * `blockers/2` walks the checks of `BezgelorWorld.Quest.QuestLog.accept/3` in their order
+      (already in the log or done, faction, race, class, level, the previous quests, quests that
+      exclude each other, the quest's Prerequisite.tbl entry through
+      `BezgelorWorld.Why.Prereq`, the size of the quest log) and says in words what fails.
+      It then asks the server's own verdict (`QuestLog.meets_prerequisites?/3`): if the server
+      refuses and nothing above explains it, the answer is "a condition we don't fully understand
+      yet", never silence.
+    * `hand_in/2` explains why a quest of the log cannot be handed in: which objectives are
+      unfinished, or where the receiver is.
+
+  A reason is `%{kind: :known | :unknown, tag: nil | :state | :identity | :place | :wait, text: String.t()}`.
+  `:state` reasons say where the quest stands (already in the log, already done), `:identity`
+  ones are about who the player is (faction, race, class), `:place` is about where to stand.
+  """
+
+  import Bitwise
+
+  alias BezgelorWorld.BugReport.Context
+  alias BezgelorWorld.Quest.{Info, QuestLog, Relations}
+  alias BezgelorWorld.Spell.Prerequisite
+  alias BezgelorWorld.Why.Prereq
+
+  @accepted 1
+  @achieved 2
+  @completed 3
+  @exile 167
+  @dominion 166
+
+  @type reason :: %{kind: :known | :unknown, tag: atom() | nil, text: String.t()}
+
+  # -- taking ------------------------------------------------------------------------------
+
+  @doc """
+  Why the player cannot take `quest_id` now: `{:ok, [reason]}` (`[]`: nothing in the way), or
+  `:error` for a quest the game does not know.
+  """
+  @spec blockers(non_neg_integer(), map()) :: {:ok, [reason()]} | :error
+  def blockers(quest_id, snap) do
+    with {:ok, info} <- Info.get(quest_id) do
+      log = snap.log
+      quest = Map.get(log.quests, quest_id)
+      character = snap.character
+
+      state = state_reasons(quest, info)
+
+      rest =
+        if state == [] or match?([%{tag: :wait}], state) do
+          found =
+            identity(info, character) ++
+              level(info, snap) ++
+              previous(log, info) ++
+              exclusions(log, info) ++
+              prerequisite(info, snap) ++ log_full(log, info)
+
+          # The server refuses, but none of the checks above found the reason: say so.
+          if found == [] and not server_meets?(log, info, snap),
+            do: [%{kind: :unknown, tag: nil, text: "a condition we don't fully understand yet"}],
+            else: found
+        else
+          []
+        end
+
+      {:ok, state ++ rest}
+    end
+  end
+
+  @doc "Do the reasons contain something the player could change (not just where the quest stands)?"
+  @spec blocked?([reason()]) :: boolean()
+  def blocked?(reasons), do: Enum.any?(reasons, &(&1.tag not in [:state, :place]))
+
+  @doc "Is the player prevented for good by who they are (faction, race, class) and nothing else?"
+  @spec identity_only?([reason()]) :: boolean()
+  def identity_only?(reasons), do: reasons != [] and Enum.all?(reasons, &(&1.tag == :identity))
+
+  defp state_reasons(nil, _info), do: []
+
+  defp state_reasons(%{state: state}, _info) when state in [@accepted, @achieved],
+    do: [reason(:state, "you already have this quest")]
+
+  defp state_reasons(%{state: @completed} = quest, info) do
+    if Info.repeat_period(info) == 0 do
+      [reason(:state, "you have already finished it")]
+    else
+      case quest.reset do
+        %DateTime{} = reset ->
+          if DateTime.compare(reset, DateTime.utc_now()) == :gt,
+            do: [reason(:wait, "you can do it again later (about #{Calendar.strftime(reset, "%b %-d, %H:%M")} UTC)")],
+            else: []
+
+        _ ->
+          []
+      end
+    end
+  end
+
+  defp state_reasons(_, _info), do: []
+
+  defp identity(info, character) do
+    faction = Map.get(character, :faction_id)
+
+    faction_reason =
+      case Info.field(info, :questPlayerFactionEnum) do
+        0 when faction != @exile -> [reason(:identity, "Exile only")]
+        1 when faction != @dominion -> [reason(:identity, "Dominion only")]
+        _ -> []
+      end
+
+    race = Info.field(info, :preq_race)
+    class = Info.field(info, :preq_class)
+
+    race_reason = if race != 0 and Map.get(character, :race) != race, do: [reason(:identity, "#{Prereq.race_name(race)} only")], else: []
+    class_reason = if class != 0 and Map.get(character, :class) != class, do: [reason(:identity, "#{Prereq.class_name(class)} only")], else: []
+
+    faction_reason ++ race_reason ++ class_reason
+  end
+
+  defp level(info, snap) do
+    need = Info.field(info, :preq_level)
+    have = snap.level || Map.get(snap.character, :level) || 1
+    if have < need, do: [reason(nil, "needs level #{need} (you are level #{have})")], else: []
+  end
+
+  defp previous(_log, %Info{prerequisite_quests: []}), do: []
+
+  defp previous(log, info) do
+    pending = Enum.reject(info.prerequisite_quests, &(QuestLog.quest_state(log, &1) == @completed))
+    any? = (Info.field(info, :preq_flags) &&& 1) != 0
+
+    cond do
+      pending == [] -> []
+      any? and length(pending) < length(info.prerequisite_quests) -> []
+      any? -> [reason(nil, "finish one of these first: " <> Enum.map_join(pending, ", ", &quote_title/1))]
+      true -> for id <- pending, do: reason(nil, "finish #{quote_title(id)} first" <> in_progress_note(log, id))
+    end
+  end
+
+  defp in_progress_note(log, id) do
+    case QuestLog.quest_state(log, id) do
+      s when s in [@accepted, @achieved] -> " (you have it, but have not handed it in)"
+      _ -> ""
+    end
+  end
+
+  defp exclusions(log, info) do
+    for key <- ~w(questIdExclusionPreq0 questIdExclusionPreq1 questIdExclusionPreq2)a,
+        other = Info.field(info, key),
+        other != 0,
+        QuestLog.quest_state(log, other) in [@accepted, @achieved, @completed] do
+      reason(nil, "you took #{quote_title(other)} instead, and the two exclude each other")
+    end
+  end
+
+  defp prerequisite(info, snap) do
+    case Info.field(info, :prerequisiteId) do
+      0 -> []
+      id -> Prereq.explain(id, snap.unit) |> Enum.map(&Map.put(&1, :tag, nil))
+    end
+  end
+
+  defp log_full(log, info) do
+    max = QuestLog.max_active()
+
+    if not Info.contract?(info) and QuestLog.counted_active(log) >= max,
+      do: [reason(nil, "your quest log is full (#{max} quests); abandon one first")],
+      else: []
+  end
+
+  defp server_meets?(log, info, snap) do
+    character = snap.character
+
+    QuestLog.meets_prerequisites?(log, info, %{
+      faction: Map.get(character, :faction_id),
+      race: Map.get(character, :race),
+      class: Map.get(character, :class),
+      level: snap.level || Map.get(character, :level) || 1,
+      meets_prerequisite: &Prerequisite.met?(&1, snap.unit)
+    })
+  end
+
+  # -- handing in --------------------------------------------------------------------------
+
+  @doc """
+  Why the quest in the log cannot be handed in now. `{:ok, result}`: `result`
+  `:handed_in` (already done), `{:ready, receivers}` (nothing is wrong; `receivers` names where),
+  `{:objectives, [text]}` (what is still to do), or `{:far, receivers}` (done, but the receiver is
+  not nearby); `:error` when the player has no such quest.
+  """
+  @spec hand_in(non_neg_integer(), map()) ::
+          {:ok, :handed_in | {:ready, [String.t()]} | {:objectives, [String.t()]} | {:far, [String.t()]}} | :error
+  def hand_in(quest_id, snap) do
+    with %{state: state} = quest <- Map.get(snap.log.quests, quest_id),
+         {:ok, info} <- Info.get(quest_id) do
+      receivers = Relations.receivers(quest_id)
+      near = Enum.filter(receivers, &(&1 in snap.visible))
+
+      case state do
+        @completed ->
+          {:ok, :handed_in}
+
+        @achieved ->
+          cond do
+            Info.auto_complete?(info) or near != [] -> {:ok, {:ready, names(if near == [], do: receivers, else: near)}}
+            true -> {:ok, {:far, names(receivers)}}
+          end
+
+        _ ->
+          {:ok, {:objectives, unfinished(quest, info)}}
+      end
+    else
+      _ -> :error
+    end
+  end
+
+  @doc "The objectives still to do: `[\"Kill 3 Yetis (1 of 3)\"]`."
+  @spec unfinished(map(), Info.t()) :: [String.t()]
+  def unfinished(quest, info) do
+    info.objectives
+    |> Enum.with_index()
+    |> Enum.flat_map(fn {o, i} ->
+      progress = Enum.at(quest.objectives, i, 0)
+      max = Info.max_progress(o)
+
+      if progress >= max or Info.optional?(o) or Info.undriven?(o) do
+        []
+      else
+        text = Context.objective_text(o.id) || "Objective #{i + 1}"
+        [if(max > 1 and max < 1000, do: "#{text} (#{progress} of #{max})", else: text)]
+      end
+    end)
+  end
+
+  # -- helpers -----------------------------------------------------------------------------
+
+  @doc "A quest's title in quotes, or `a quest`."
+  @spec quote_title(non_neg_integer()) :: String.t()
+  def quote_title(quest_id) do
+    case Context.quest_title(quest_id) do
+      nil -> "a quest"
+      title -> "'#{title}'"
+    end
+  end
+
+  defp names(creature_ids) do
+    creature_ids
+    |> Enum.map(fn id ->
+      case BezgelorData.get_creature_with_name(id) do
+        {:ok, %{name: name}} when name != "" -> name
+        _ -> nil
+      end
+    end)
+    |> Enum.reject(&is_nil/1)
+    |> Enum.uniq()
+    |> Enum.take(3)
+  end
+
+  defp reason(tag, text), do: %{kind: :known, tag: tag, text: text}
+end
