@@ -1,6 +1,6 @@
 {
  "schema": "bezgelor.instance.v2",
- "generated_by": "tools/research/gen_raid.py (raid research, docs/raids/README.md)",
+ "generated_by": "tools/research/gen_raid.py (research), tools/research/initialization_core_y83.py (Levels 1-2)",
  "slug": "initialization-core-y83",
  "name": "Initialization Core Y-83",
  "kind": "raid",
@@ -24,7 +24,7 @@
   "provenance": "reference"
  },
  "meta": {
-  "description": "Initialization Core Y-83: client-derived encounter data. Labels: derived = client tables (row ids given); reference = public record (see docs/raids/initialization-core-y83.md); guess = extrapolation. Not wired into code.",
+  "description": "Initialization Core Y-83: client-derived encounter data. Labels: derived = client tables (row ids given); reference = public record (see docs/raids/initialization-core-y83.md); guess = extrapolation. Wired into code: tools/research/initialization_core_y83.py, BezgelorWorld.Scripts.InitializationCoreY83.",
   "generated_from": "wildstar-re/data/DB/*.tbl via tools/tbl_extractor",
   "doc": "docs/raids/initialization-core-y83.md"
  },
@@ -39,6 +39,19 @@
  },
  "entrances": [
   {
+   "kind": "start",
+   "position": [
+    1269.3,
+    -762.69,
+    1372.2
+   ],
+   "yaw": 0.0,
+   "world_location_id": 45914,
+   "world_id": 3040,
+   "provenance": "derived",
+   "basis": "WorldLocation2 45914, zone 4749 External Access Chamber (the first room of the raid; derived)"
+  },
+  {
    "kind": "open_world_portal",
    "creature_id": 70314,
    "instance_portal_id": 202,
@@ -50,34 +63,473 @@
    ],
    "world_location_id": 49911,
    "zone": "Promenade of Ruin (The Defile)",
-   "basis": "derived: Spell4 79904 Teleport effect target (housing decor portal Q9960); the open-world teleporter is near this point - guess; derived: Spell4 79904 Teleport effect target (housing decor portal Q9960); the open-world teleporter is near this point - guess",
-   "provenance": "guess"
+   "basis": "Creature2 70314 \"Augmentor's Teleporter\" (\"Q9960 Augmentor's Teleporter Unit - The Defile\", derived) stands in the Defile in the NexusForever world capture our creature spawns come from; InstancePortal 202; the housing decor teleporter Spell4 79904 -> WorldLocation2 49911 (1061, Promenade of Ruin) is the only world position the tables give (derived)",
+   "provenance": "derived"
   },
   {
    "kind": "exit_portal",
    "creature_id": 70392,
+   "instance_portal_id": 203,
    "world_id": 3040,
-   "basis": "Creature2 70392 (raid exit portal, docs/raids); exit portal inside the raid",
-   "provenance": "guess"
+   "position": [
+    1275.3,
+    -762.69,
+    1368.2
+   ],
+   "provenance": "guess",
+   "basis": "Creature2 70392 \"Exit Panel\" (\"[IC] w3040 - Exit Panel - Instance Exit Teleporter\", InstancePortal 203, spell 79872 \"Return to Nexus\", derived); beside the start, 6 m off (guess); a second one stands in the boss room after the kill (designed)"
   }
  ],
  "spawns": [
   {
-   "id": "prime_evolutionary_operants",
+   "id": "operant_north",
    "creature_id": {
     "normal": 50472
    },
    "position": [
-    1268.22,
-    -800.55,
-    922.04
+    1268.16,
+    -800.51,
+    830.32
    ],
-   "yaw": 0.0,
+   "yaw": 359.8,
    "role": "boss",
    "encounter": "prime_evolutionary_operants",
-   "world_location_id": 45913,
-   "basis": "objective location WorldLocation2 45913 (derived); Prime Evolutionary Operants (boss 1)",
-   "provenance": "guess"
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "reference",
+   "basis": "the north Operant: LUI-BossMods Aug[] position (reference), the addons recorded it from the live unit; facing the middle of the room (the Organic Incinerator) is a guess"
+  },
+  {
+   "id": "operant_west",
+   "creature_id": {
+    "normal": 50472
+   },
+   "position": [
+    1227.63,
+    -800.51,
+    900.47
+   ],
+   "yaw": 121.2,
+   "role": "boss",
+   "encounter": "prime_evolutionary_operants",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "reference",
+   "basis": "the west Operant: LUI-BossMods Aug[] position (reference), the addons recorded it from the live unit; facing the middle of the room (the Organic Incinerator) is a guess"
+  },
+  {
+   "id": "operant_east",
+   "creature_id": {
+    "normal": 50472
+   },
+   "position": [
+    1308.6,
+    -800.51,
+    900.56
+   ],
+   "yaw": 238.8,
+   "role": "boss",
+   "encounter": "prime_evolutionary_operants",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "reference",
+   "basis": "the east Operant: LUI-BossMods Aug[] position (reference), the addons recorded it from the live unit; facing the middle of the room (the Organic Incinerator) is a guess"
+  },
+  {
+   "id": "controller",
+   "creature_id": {
+    "normal": 50979
+   },
+   "position": [
+    1268.0,
+    -800.5,
+    876.0
+   ],
+   "yaw": 0.0,
+   "role": "unit",
+   "encounter": "prime_evolutionary_operants",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "derived",
+   "basis": "the invisible controller stands at the Organic Incinerator's place: RaidCore ORGANIC_INCINERATOR (1268, -800, 876), WorldLocation2 47530 / 49795 (derived)"
+  },
+  {
+   "id": "organic_incinerator_panel",
+   "creature_id": {
+    "normal": 65932
+   },
+   "position": [
+    1268.0,
+    -800.5,
+    878.0
+   ],
+   "yaw": 0.0,
+   "role": "prop",
+   "encounter": "prime_evolutionary_operants",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "reference",
+   "basis": "the hard-mode panel (Creature2 65932 \"[IC] e2681 - Augmentors - Panel\") at the centre of the room, \"where is the Organic Incinerator button\" (RaidCore); 2 m off the centre (guess)"
+  },
+  {
+   "id": "link_north",
+   "creature_id": {
+    "normal": 61597
+   },
+   "position": [
+    1268.06,
+    -800.51,
+    858.32
+   ],
+   "yaw": 0.0,
+   "role": "prop",
+   "encounter": "prime_evolutionary_operants",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Operant's link (Creature2 61597 \"Circuit Breaker\", an invisible 1-unit object): 28 m from the Operant towards the middle of the room, on the line to its tank (designed; RaidCore draws 22 static lines from the walls to the Operants)"
+  },
+  {
+   "id": "link_west",
+   "creature_id": {
+    "normal": 61597
+   },
+   "position": [
+    1251.57,
+    -800.51,
+    885.96
+   ],
+   "yaw": 0.0,
+   "role": "prop",
+   "encounter": "prime_evolutionary_operants",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Operant's link (Creature2 61597 \"Circuit Breaker\", an invisible 1-unit object): 28 m from the Operant towards the middle of the room, on the line to its tank (designed; RaidCore draws 22 static lines from the walls to the Operants)"
+  },
+  {
+   "id": "link_east",
+   "creature_id": {
+    "normal": 61597
+   },
+   "position": [
+    1284.64,
+    -800.51,
+    886.07
+   ],
+   "yaw": 0.0,
+   "role": "prop",
+   "encounter": "prime_evolutionary_operants",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Operant's link (Creature2 61597 \"Circuit Breaker\", an invisible 1-unit object): 28 m from the Operant towards the middle of the room, on the line to its tank (designed; RaidCore draws 22 static lines from the walls to the Operants)"
+  },
+  {
+   "id": "control_panel-1",
+   "creature_id": {
+    "normal": 68824
+   },
+   "position": [
+    1256.5,
+    -759.18,
+    1262.0
+   ],
+   "yaw": 0.0,
+   "role": "prop",
+   "encounter": null,
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "Control Panels of objective 2681 (target group 12539 -> Creature2 68824; derived), six of them along the corridor, alternating sides (their places are a guess)"
+  },
+  {
+   "id": "control_panel-2",
+   "creature_id": {
+    "normal": 68824
+   },
+   "position": [
+    1280.5,
+    -754.76,
+    1232.0
+   ],
+   "yaw": 0.0,
+   "role": "prop",
+   "encounter": null,
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "Control Panels of objective 2681 (target group 12539 -> Creature2 68824; derived), six of them along the corridor, alternating sides (their places are a guess)"
+  },
+  {
+   "id": "control_panel-3",
+   "creature_id": {
+    "normal": 68824
+   },
+   "position": [
+    1256.5,
+    -750.34,
+    1202.0
+   ],
+   "yaw": 0.0,
+   "role": "prop",
+   "encounter": null,
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "Control Panels of objective 2681 (target group 12539 -> Creature2 68824; derived), six of them along the corridor, alternating sides (their places are a guess)"
+  },
+  {
+   "id": "control_panel-4",
+   "creature_id": {
+    "normal": 68824
+   },
+   "position": [
+    1280.5,
+    -746.07,
+    1172.0
+   ],
+   "yaw": 0.0,
+   "role": "prop",
+   "encounter": null,
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "Control Panels of objective 2681 (target group 12539 -> Creature2 68824; derived), six of them along the corridor, alternating sides (their places are a guess)"
+  },
+  {
+   "id": "control_panel-5",
+   "creature_id": {
+    "normal": 68824
+   },
+   "position": [
+    1256.5,
+    -751.13,
+    1142.0
+   ],
+   "yaw": 0.0,
+   "role": "prop",
+   "encounter": null,
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "Control Panels of objective 2681 (target group 12539 -> Creature2 68824; derived), six of them along the corridor, alternating sides (their places are a guess)"
+  },
+  {
+   "id": "control_panel-6",
+   "creature_id": {
+    "normal": 68824
+   },
+   "position": [
+    1280.5,
+    -756.18,
+    1112.0
+   ],
+   "yaw": 0.0,
+   "role": "prop",
+   "encounter": null,
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "Control Panels of objective 2681 (target group 12539 -> Creature2 68824; derived), six of them along the corridor, alternating sides (their places are a guess)"
+  },
+  {
+   "id": "ic-corridor-1-1",
+   "creature_id": {
+    "normal": 68859
+   },
+   "position": [
+    1272.5,
+    -763.31,
+    1290.0
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the first room of the Central Access Corridor: two Phagetouched Freebots (objective 4633 asks for four kills); places on a 4 m ring around a point in the corridor (guess)",
+   "pack": "ic-corridor-1"
+  },
+  {
+   "id": "ic-corridor-1-2",
+   "creature_id": {
+    "normal": 68859
+   },
+   "position": [
+    1264.5,
+    -763.31,
+    1290.0
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the first room of the Central Access Corridor: two Phagetouched Freebots (objective 4633 asks for four kills); places on a 4 m ring around a point in the corridor (guess)",
+   "pack": "ic-corridor-1"
+  },
+  {
+   "id": "ic-corridor-2-1",
+   "creature_id": {
+    "normal": 68859
+   },
+   "position": [
+    1272.5,
+    -753.73,
+    1225.0
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "mid corridor: two Freebots and a Drillbot; places on a 4 m ring around a point in the corridor (guess)",
+   "pack": "ic-corridor-2"
+  },
+  {
+   "id": "ic-corridor-2-2",
+   "creature_id": {
+    "normal": 68859
+   },
+   "position": [
+    1266.5,
+    -754.24,
+    1228.46
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "mid corridor: two Freebots and a Drillbot; places on a 4 m ring around a point in the corridor (guess)",
+   "pack": "ic-corridor-2"
+  },
+  {
+   "id": "ic-corridor-2-3",
+   "creature_id": {
+    "normal": 69130
+   },
+   "position": [
+    1266.5,
+    -753.22,
+    1221.54
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "mid corridor: two Freebots and a Drillbot; places on a 4 m ring around a point in the corridor (guess)",
+   "pack": "ic-corridor-2"
+  },
+  {
+   "id": "ic-corridor-3-1",
+   "creature_id": {
+    "normal": 69130
+   },
+   "position": [
+    1272.5,
+    -749.78,
+    1150.0
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "near the Control Panels: Drillbots and an Infested Corpse; places on a 4 m ring around a point in the corridor (guess)",
+   "pack": "ic-corridor-3"
+  },
+  {
+   "id": "ic-corridor-3-2",
+   "creature_id": {
+    "normal": 69130
+   },
+   "position": [
+    1266.5,
+    -749.19,
+    1153.46
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "near the Control Panels: Drillbots and an Infested Corpse; places on a 4 m ring around a point in the corridor (guess)",
+   "pack": "ic-corridor-3"
+  },
+  {
+   "id": "ic-corridor-3-3",
+   "creature_id": {
+    "normal": 69224
+   },
+   "position": [
+    1266.5,
+    -750.36,
+    1146.54
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "near the Control Panels: Drillbots and an Infested Corpse; places on a 4 m ring around a point in the corridor (guess)",
+   "pack": "ic-corridor-3"
+  },
+  {
+   "id": "ic-corridor-4-1",
+   "creature_id": {
+    "normal": 69130
+   },
+   "position": [
+    1272.5,
+    -758.21,
+    1100.0
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "before the Quarantine Door; places on a 4 m ring around a point in the corridor (guess)",
+   "pack": "ic-corridor-4"
+  },
+  {
+   "id": "ic-corridor-4-2",
+   "creature_id": {
+    "normal": 68859
+   },
+   "position": [
+    1266.5,
+    -757.63,
+    1103.46
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "before the Quarantine Door; places on a 4 m ring around a point in the corridor (guess)",
+   "pack": "ic-corridor-4"
+  },
+  {
+   "id": "ic-corridor-4-3",
+   "creature_id": {
+    "normal": 69777
+   },
+   "position": [
+    1266.5,
+    -758.79,
+    1096.54
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "before the Quarantine Door; places on a 4 m ring around a point in the corridor (guess)",
+   "pack": "ic-corridor-4"
   }
  ],
  "encounters": [
@@ -155,8 +607,10 @@
      "tier_id": 9,
      "archetype_id": 1,
      "est_max_health": 300014,
-     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
-     "provenance": "derived"
+     "est_max_health_label": "reference: Jabbithole (archived) health 300,014 at level 50: https://web.archive.org/web/20200117001717/http://www.jabbithole.com/npcs/sternum-buster-475 (snapshot 2020-01-17T00:17:17Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 300,014 (agrees)",
+     "provenance": "reference",
+     "computed_max_health": 300014,
+     "basis": "Jabbithole (archived) health 300,014 at level 50: https://web.archive.org/web/20200117001717/http://www.jabbithole.com/npcs/sternum-buster-475 (snapshot 2020-01-17T00:17:17Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 300,014 (agrees)"
     },
     {
      "creature_id": 50428,
@@ -219,8 +673,10 @@
      "tier_id": 9,
      "archetype_id": 29,
      "est_max_health": 1,
-     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
-     "provenance": "derived"
+     "est_max_health_label": "reference: Jabbithole (archived) health 1 at level 50: https://web.archive.org/web/20200116205908/http://www.jabbithole.com/npcs/organic-incinerator-475 (snapshot 2020-01-16T20:59:08Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 1 (agrees)",
+     "provenance": "reference",
+     "computed_max_health": 1,
+     "basis": "Jabbithole (archived) health 1 at level 50: https://web.archive.org/web/20200116205908/http://www.jabbithole.com/npcs/organic-incinerator-475 (snapshot 2020-01-16T20:59:08Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 1 (agrees)"
     },
     {
      "creature_id": 65932,
@@ -251,8 +707,10 @@
      "tier_id": 9,
      "archetype_id": 29,
      "est_max_health": 1,
-     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
-     "provenance": "derived"
+     "est_max_health_label": "reference: Jabbithole (archived) health 1 at level 50: https://web.archive.org/web/20200116205908/http://www.jabbithole.com/npcs/organic-incinerator-475 (snapshot 2020-01-16T20:59:08Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 1 (agrees)",
+     "provenance": "reference",
+     "computed_max_health": 1,
+     "basis": "Jabbithole (archived) health 1 at level 50: https://web.archive.org/web/20200116205908/http://www.jabbithole.com/npcs/organic-incinerator-475 (snapshot 2020-01-16T20:59:08Z, Jabbithole last seen in: Drop 5); the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) gives 1 (agrees)"
     },
     {
      "creature_id": 66047,
@@ -267,6 +725,141 @@
      "difficulty": null,
      "tier_id": 9,
      "archetype_id": 29,
+     "provenance": "derived"
+    },
+    {
+     "creature_id": 16623,
+     "name": "Hostile Invisible Unit for Fields (0 hit radius)",
+     "internal": "Invisible Unit for Field Spell Visuals (0 hit radius)",
+     "level": [
+      1,
+      1
+     ],
+     "faction_id": 682,
+     "difficulty_id": 0,
+     "difficulty": null,
+     "tier_id": 1,
+     "archetype_id": 29,
+     "provenance": "derived"
+    },
+    {
+     "creature_id": 65752,
+     "name": "Fallout Unit",
+     "internal": "[IC] e2681 - Augmentors - Fallout Unit",
+     "level": [
+      1,
+      1
+     ],
+     "faction_id": 682,
+     "difficulty_id": 0,
+     "difficulty": null,
+     "tier_id": 1,
+     "archetype_id": 29,
+     "provenance": "derived"
+    },
+    {
+     "creature_id": 70392,
+     "name": "Exit Panel",
+     "internal": "[IC] w3040 - Exit Panel - Instance Exit Teleporter",
+     "level": [
+      1,
+      1
+     ],
+     "faction_id": 219,
+     "difficulty_id": 1,
+     "difficulty": "Fodder",
+     "tier_id": 1,
+     "archetype_id": 29,
+     "provenance": "derived"
+    },
+    {
+     "creature_id": 69224,
+     "name": "Infested Corpse",
+     "internal": "[IC] Infested Corpse (Warrior)",
+     "level": [
+      1,
+      1
+     ],
+     "faction_id": 1387,
+     "difficulty_id": 0,
+     "difficulty": null,
+     "tier_id": 1,
+     "archetype_id": 3,
+     "provenance": "derived"
+    },
+    {
+     "creature_id": 69776,
+     "name": "Infested Corpse",
+     "internal": "[IC] Infested Corpse (Engineer)",
+     "level": [
+      1,
+      1
+     ],
+     "faction_id": 1387,
+     "difficulty_id": 0,
+     "difficulty": null,
+     "tier_id": 1,
+     "archetype_id": 3,
+     "provenance": "derived"
+    },
+    {
+     "creature_id": 69777,
+     "name": "Infested Corpse",
+     "internal": "[IC] Infested Corpse (Medic)",
+     "level": [
+      1,
+      1
+     ],
+     "faction_id": 1387,
+     "difficulty_id": 0,
+     "difficulty": null,
+     "tier_id": 1,
+     "archetype_id": 3,
+     "provenance": "derived"
+    },
+    {
+     "creature_id": 69778,
+     "name": "Infested Corpse",
+     "internal": "[IC] Infested Corpse (Stalker)",
+     "level": [
+      1,
+      1
+     ],
+     "faction_id": 1387,
+     "difficulty_id": 0,
+     "difficulty": null,
+     "tier_id": 1,
+     "archetype_id": 3,
+     "provenance": "derived"
+    },
+    {
+     "creature_id": 69779,
+     "name": "Infested Corpse",
+     "internal": "[IC] Infested Corpse (Spellslinger)",
+     "level": [
+      1,
+      1
+     ],
+     "faction_id": 1387,
+     "difficulty_id": 0,
+     "difficulty": null,
+     "tier_id": 1,
+     "archetype_id": 3,
+     "provenance": "derived"
+    },
+    {
+     "creature_id": 69780,
+     "name": "Infested Corpse",
+     "internal": "[IC] Infested Corpse (Esper)",
+     "level": [
+      1,
+      1
+     ],
+     "faction_id": 1387,
+     "difficulty_id": 0,
+     "difficulty": null,
+     "tier_id": 1,
+     "archetype_id": 3,
      "provenance": "derived"
     }
    ],
@@ -2355,23 +2948,163 @@
     "normal": 50472
    },
    "location": {
-    "world_location2_id": 45913,
-    "world_id": 3040,
-    "world_zone_id": 4751,
-    "zone": "Quarantined Core",
     "position": [
-     1268.22,
-     -800.55,
-     922.04
+     1268.0,
+     -800.5,
+     876.0
     ],
-    "radius": 1.0,
-    "facing_quat": [
-     0.0,
-     0.0,
-     0.0,
-     1.0
+    "provenance": "derived",
+    "basis": "WorldLocation2 47530 (derived); objective 2683 is anchored at 45913 (1268.2, -800.6, 922.0)"
+   },
+   "role": "boss",
+   "defeated_by": [
+    50472
+   ],
+   "defeated_count": 3,
+   "script": {
+    "basis": "derived (spells, telegraphs, creatures, Jabbithole ability lists) / reference (positions, the 60 and 20 % switches, Radiation Bath timers, Nanostrain at 15 stacks: RaidCore, LUI-BossMods, patch 05/05/2015) / guess (cadences, the shape of the fight between the switches, links, enrage); docs/raids/initialization-core-y83.md \"Encounter: Prime Evolutionary Operants\"; the switches, Strain Incubation, Nanostrain Infusion and the links are InitializationCoreY83.Operants; the fight (Radiation Bath, Transmission, the maze, the Decontamination Sequence) is InitializationCoreY83.Controller; health: retail/formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 6733602,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 6733602,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 140.0,
+     "auto_attack": true,
+     "stationary": true,
+     "aggro_range": 120.0,
+     "interrupt_armor": -1,
+     "on_aggro": [
+      {
+       "signal": "map",
+       "name": "boss_engaged",
+       "data": {
+        "boss": "prime_evolutionary_operants"
+       }
+      }
+     ],
+     "on_reset": [
+      {
+       "signal": "map",
+       "name": "boss_reset",
+       "data": {
+        "boss": "prime_evolutionary_operants"
+       }
+      }
+     ],
+     "phases": [
+      {
+       "id": "p1",
+       "health_below": 100,
+       "basis": "Cleave and the beams: two Operants are tanked, one is compromised (Prime Phage Distributor): reference (RaidCore https://github.com/Immemor/RaidCore/blob/48173d4/Encounters/Y83/PrimeEvolutionaryOperant.lua)",
+       "provenance": "reference"
+      },
+      {
+       "id": "p60",
+       "health_below": 60,
+       "basis": "60 %: the compromised Operant starts Transmission and the compromise moves on (\"switch boss occur at 60% and 20% of health\": RaidCore header)",
+       "on_enter": [
+        {
+         "signal": "self",
+         "name": "threshold",
+         "data": {
+          "level": 60
+         }
+        }
+       ],
+       "provenance": "reference"
+      },
+      {
+       "id": "p20",
+       "health_below": 20,
+       "basis": "20 %: the second switch; when the last Operant reaches it the Decontamination Sequence begins",
+       "on_enter": [
+        {
+         "signal": "self",
+         "name": "threshold",
+         "data": {
+          "level": 20
+         }
+        }
+       ],
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Digitize",
+       "spell4_id": 48699,
+       "first_ms": 8000,
+       "every_ms": 22000,
+       "jitter_ms": 0,
+       "target": "target",
+       "phases": [
+        "p1",
+        "p60",
+        "p20"
+       ],
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / derived (cast 3 s, channel 6 s, rect 11 x 80, two layers; Spell4 48699 -> 71279) / reference (tanks aim the beam into the links; damage cut 15 % on 2015-10-21: https://wildstar.fandom.com/wiki/Patch_10/21/2015) / guess (cadence: no published timer); Spell4 48699: the beam goes where the Operant looks (at its tank); a link (Circuit Breaker 61597) in the beam is broken and its Nanostrain stacks go (the module)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Corruption Spike",
+       "spell4_id": 71282,
+       "first_ms": 14000,
+       "every_ms": 24000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "phases": [
+        "p1",
+        "p60",
+        "p20"
+       ],
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / derived (cast 1.5 s, channel 6 s, three parallel rects 1.2 x 110, Spell4 71282 -> 71283) / guess (cadence: no published timer); Spell4 71282: three lines at a selected target",
+       "provenance": "guess"
+      },
+      {
+       "name": "Strain Injection",
+       "spell4_id": 48599,
+       "first_ms": 10000,
+       "every_ms": 20000,
+       "jitter_ms": 0,
+       "target": "random_other",
+       "phases": [
+        "p1",
+        "p60",
+        "p20"
+       ],
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / derived (cast 1.5 s, circle r5, Spell4 48599 -> 71280 -> Strain Incubation 49303) / reference (OJ guide via search: players hit need cleansing) / guess (cadence: no published timer); Spell4 48599: the players it hits carry Strain Incubation (the module: 40 s, then a Sternum Buster)",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "module": "InitializationCoreY83.Operants",
+    "provenance": "guess"
+   },
+   "objectives": {
+    "kill": 2683,
+    "immortal": 2684,
+    "challenges": {
+     "hard_mode": {
+      "id": 4636,
+      "mode": "earned"
+     }
+    },
+    "way_in": {
+     "freebots": 4633,
+     "panels": 2681,
+     "door": 2682
+    },
+    "placeholders": [
+     4637
     ],
-    "provenance": "derived"
+    "provenance": "derived",
+    "basis": "PublicEventObjective 2683 (the kill), 2684 (Immortal) and 4636 (Evolutionary Revolutions: defeat the Operants with the Organic Incinerator active; renamed from Smooth Operator on 2015-06-23) of event 595 (derived); 4637 \"Challenge 2\" is a placeholder with no text or mechanic in the tables, so nothing advances it; a held challenge succeeds when the boss dies unless a script failed it, an earned one when a script earned it"
    }
   }
  ],
@@ -2379,7 +3112,9 @@
  "events": [],
  "trash": [
   {
-   "creature_id": 68824,
+   "creature_id": {
+    "normal": 68824
+   },
    "name": "Control Panel",
    "internal": "[IC] Trash - Panel",
    "level": [
@@ -2393,10 +3128,14 @@
    "archetype_id": 2,
    "est_max_health": 31016,
    "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_68824",
+   "role": "prop"
   },
   {
-   "creature_id": 68825,
+   "creature_id": {
+    "normal": 68825
+   },
    "name": "Glow",
    "internal": "[IC] Trash - Glow",
    "level": [
@@ -2410,10 +3149,14 @@
    "archetype_id": 1,
    "est_max_health": 39385,
    "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_68825",
+   "role": "prop"
   },
   {
-   "creature_id": 68859,
+   "creature_id": {
+    "normal": 68859
+   },
    "name": "Phagetouched Freebot",
    "internal": "[IC] Trash - Agressor Bot",
    "level": [
@@ -2427,10 +3170,63 @@
    "archetype_id": 1,
    "est_max_health": 4250014,
    "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_68859",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the role (derived), and the abilities archived Jabbithole lists for Phagetouched Freebot; the cadences are guesses; health: formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 1912506,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 1912506,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 60.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Grinder",
+       "spell4_id": 77970,
+       "first_ms": 6000,
+       "every_ms": 14000,
+       "jitter_ms": 0,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / derived (cast 2 s, rect 8 x 50, then Shredded 78169, a 30 s DoT) / reference (Jabbithole lists Grinder, Shredded, Mega Punch, Crush, Pummel) / guess (cadence: no published timer); Spell4 77970 -> 77937 -> Shredded 78169",
+       "provenance": "guess"
+      },
+      {
+       "name": "Mega Punch",
+       "spell4_id": 78204,
+       "first_ms": 10000,
+       "every_ms": 20000,
+       "jitter_ms": 0,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / derived (cast 0.5 s, circle r20, root 0.5 s) / guess (cadence: no published timer); Spell4 78204 -> 78205",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 69130,
+   "creature_id": {
+    "normal": 69130
+   },
    "name": "Phagetouched Drillbot",
    "internal": "[IC] Trash - Drill Bot",
    "level": [
@@ -2444,6 +3240,399 @@
    "archetype_id": 1,
    "est_max_health": 8500014,
    "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
+   "provenance": "derived",
+   "id": "trash_69130",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the role (derived), and the abilities archived Jabbithole lists for Phagetouched Drillbot; the cadences are guesses; health: formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 3825006,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 3825006,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 60.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Recursive Reaction",
+       "spell4_id": 78265,
+       "first_ms": 8000,
+       "every_ms": 24000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / derived (cast 5 s, squares and a ring, distributed damage) / guess (cadence: no published timer); Spell4 78265 -> 78266 -> Recursive Overload 78268",
+       "provenance": "guess"
+      },
+      {
+       "name": "Tainted Suppression Field",
+       "spell4_id": 78286,
+       "first_ms": 5000,
+       "every_ms": 16000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / derived (cast 3 s, rect 6 x 30, a threat-cutting DoT field) / guess (cadence: no published timer); Spell4 78286 -> field 78287 / debuff 78288",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
+  },
+  {
+   "creature_id": {
+    "normal": 69224
+   },
+   "name": "Infested Corpse",
+   "internal": "[IC] Infested Corpse (Warrior)",
+   "level": [
+    1,
+    1
+   ],
+   "faction_id": 1387,
+   "difficulty_id": 0,
+   "difficulty": null,
+   "tier_id": 1,
+   "archetype_id": 3,
+   "id": "trash_69224",
+   "role": "prop",
+   "script": {
+    "basis": "derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the role (derived), and the abilities archived Jabbithole lists for Infested Corpse; the cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 60.0,
+     "auto_attack": false,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Burst",
+       "spell4_id": 78311,
+       "first_ms": 800,
+       "every_ms": 120000,
+       "jitter_ms": 0,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / derived (cast 0.75 s, circle r3: a Sternum Buster 50425 and a knockdown, Spell4 78311) / reference (Jabbithole: Infested Corpse) / guess (cadence: no published timer); Spell4 78311",
+       "provenance": "guess"
+      }
+     ],
+     "aggro_range": 12.0
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived"
+  },
+  {
+   "creature_id": {
+    "normal": 69776
+   },
+   "name": "Infested Corpse",
+   "internal": "[IC] Infested Corpse (Engineer)",
+   "level": [
+    1,
+    1
+   ],
+   "faction_id": 1387,
+   "difficulty_id": 0,
+   "difficulty": null,
+   "tier_id": 1,
+   "archetype_id": 3,
+   "id": "trash_69776",
+   "role": "prop",
+   "script": {
+    "basis": "derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the role (derived), and the abilities archived Jabbithole lists for Infested Corpse; the cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 60.0,
+     "auto_attack": false,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Burst",
+       "spell4_id": 78311,
+       "first_ms": 800,
+       "every_ms": 120000,
+       "jitter_ms": 0,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / derived (cast 0.75 s, circle r3: a Sternum Buster 50425 and a knockdown, Spell4 78311) / reference (Jabbithole: Infested Corpse) / guess (cadence: no published timer); Spell4 78311",
+       "provenance": "guess"
+      }
+     ],
+     "aggro_range": 12.0
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived"
+  },
+  {
+   "creature_id": {
+    "normal": 69777
+   },
+   "name": "Infested Corpse",
+   "internal": "[IC] Infested Corpse (Medic)",
+   "level": [
+    1,
+    1
+   ],
+   "faction_id": 1387,
+   "difficulty_id": 0,
+   "difficulty": null,
+   "tier_id": 1,
+   "archetype_id": 3,
+   "id": "trash_69777",
+   "role": "prop",
+   "script": {
+    "basis": "derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the role (derived), and the abilities archived Jabbithole lists for Infested Corpse; the cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 60.0,
+     "auto_attack": false,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Burst",
+       "spell4_id": 78311,
+       "first_ms": 800,
+       "every_ms": 120000,
+       "jitter_ms": 0,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / derived (cast 0.75 s, circle r3: a Sternum Buster 50425 and a knockdown, Spell4 78311) / reference (Jabbithole: Infested Corpse) / guess (cadence: no published timer); Spell4 78311",
+       "provenance": "guess"
+      }
+     ],
+     "aggro_range": 12.0
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived"
+  },
+  {
+   "creature_id": {
+    "normal": 69778
+   },
+   "name": "Infested Corpse",
+   "internal": "[IC] Infested Corpse (Stalker)",
+   "level": [
+    1,
+    1
+   ],
+   "faction_id": 1387,
+   "difficulty_id": 0,
+   "difficulty": null,
+   "tier_id": 1,
+   "archetype_id": 3,
+   "id": "trash_69778",
+   "role": "prop",
+   "script": {
+    "basis": "derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the role (derived), and the abilities archived Jabbithole lists for Infested Corpse; the cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 60.0,
+     "auto_attack": false,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Burst",
+       "spell4_id": 78311,
+       "first_ms": 800,
+       "every_ms": 120000,
+       "jitter_ms": 0,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / derived (cast 0.75 s, circle r3: a Sternum Buster 50425 and a knockdown, Spell4 78311) / reference (Jabbithole: Infested Corpse) / guess (cadence: no published timer); Spell4 78311",
+       "provenance": "guess"
+      }
+     ],
+     "aggro_range": 12.0
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived"
+  },
+  {
+   "creature_id": {
+    "normal": 69779
+   },
+   "name": "Infested Corpse",
+   "internal": "[IC] Infested Corpse (Spellslinger)",
+   "level": [
+    1,
+    1
+   ],
+   "faction_id": 1387,
+   "difficulty_id": 0,
+   "difficulty": null,
+   "tier_id": 1,
+   "archetype_id": 3,
+   "id": "trash_69779",
+   "role": "prop",
+   "script": {
+    "basis": "derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the role (derived), and the abilities archived Jabbithole lists for Infested Corpse; the cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 60.0,
+     "auto_attack": false,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Burst",
+       "spell4_id": 78311,
+       "first_ms": 800,
+       "every_ms": 120000,
+       "jitter_ms": 0,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / derived (cast 0.75 s, circle r3: a Sternum Buster 50425 and a knockdown, Spell4 78311) / reference (Jabbithole: Infested Corpse) / guess (cadence: no published timer); Spell4 78311",
+       "provenance": "guess"
+      }
+     ],
+     "aggro_range": 12.0
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived"
+  },
+  {
+   "creature_id": {
+    "normal": 69780
+   },
+   "name": "Infested Corpse",
+   "internal": "[IC] Infested Corpse (Esper)",
+   "level": [
+    1,
+    1
+   ],
+   "faction_id": 1387,
+   "difficulty_id": 0,
+   "difficulty": null,
+   "tier_id": 1,
+   "archetype_id": 3,
+   "id": "trash_69780",
+   "role": "prop",
+   "script": {
+    "basis": "derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the role (derived), and the abilities archived Jabbithole lists for Infested Corpse; the cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 60.0,
+     "auto_attack": false,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Burst",
+       "spell4_id": 78311,
+       "first_ms": 800,
+       "every_ms": 120000,
+       "jitter_ms": 0,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / derived (cast 0.75 s, circle r3: a Sternum Buster 50425 and a knockdown, Spell4 78311) / reference (Jabbithole: Infested Corpse) / guess (cadence: no published timer); Spell4 78311",
+       "provenance": "guess"
+      }
+     ],
+     "aggro_range": 12.0
+    },
+    "provenance": "guess"
+   },
    "provenance": "derived"
   }
  ],
@@ -3184,7 +4373,133 @@
  },
  "lockout": {
   "period": "weekly",
-  "basis": "Raids saved progress weekly (https://wildstar.fandom.com/wiki/Raid).",
-  "provenance": "reference"
- }
+  "provenance": "reference",
+  "basis": "weekly, Wednesday 2am PST; the kill of the Operants saves (https://wildstar.fandom.com/wiki/Raid); the single encounter of this file saves on its kill"
+ },
+ "level": {
+  "normal_creature_level": 50,
+  "veteran_creature_level": 50,
+  "queue_min": 50,
+  "provenance": "derived",
+  "basis": "Creature2 levels of every [IC] unit are 50 (initialization-core-y83.json creatures); the wiki gives level 50 (fact store (tools/ground_truth/query.py guide \"Y-83\": the archived wiki article and the 2015 patch notes; creature 50472 and the trash: archived Jabbithole))"
+ },
+ "difficulties": {
+  "normal": {
+   "note": "the raid has one difficulty in the tables (Raid Prime 20 Man rows); the hard mode is the Organic Incinerator panel (Disintegration Resistant Coating), not a second difficulty"
+  },
+  "veteran": {
+   "note": "the game mode dialog offers raids as veteran only (Instances.Rules.game_mode_dialog); the same creatures and tuning"
+  }
+ },
+ "expected_completion_minutes": 30,
+ "expected_completion_basis": "reference: \"boss in a box, under 30 minutes\" (the developers, 2015-08-04: https://www.gamewatcher.com/news/2015-08-04-carbine-studios-discuss-new-upcoming-20-player-raid-in-mmo-wildstar)",
+ "coordinate_note": "position = [x, y, z] with y up (WorldLocation2 position0..2)",
+ "units": [
+  {
+   "id": "controller",
+   "name": "Augmenters God Unit",
+   "creature_id": {
+    "normal": 50979
+   },
+   "encounter": "prime_evolutionary_operants",
+   "script": {
+    "basis": "derived (the unit) / reference (the encounter has a controller: RaidCore header) / guess (what it runs); docs/raids/initialization-core-y83.md \"Encounter\"; InitializationCoreY83.Controller runs the fight: Radiation Bath, Transmission, the Fallout maze, the switches, Strain Incubation, the Decontamination Sequence and the enrage",
+    "encounter": {
+     "tuning": {
+      "normal": {},
+      "veteran": {}
+     },
+     "leash_range": 400.0,
+     "auto_attack": false,
+     "stationary": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "The invisible controller of the encounter (Creature2 50979 \"Augmenters God Unit\"): no phases of its own",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": []
+    },
+    "module": "InitializationCoreY83.Controller",
+    "provenance": "guess"
+   }
+  },
+  {
+   "id": "sternum_buster",
+   "name": "Sternum Buster",
+   "creature_id": {
+    "normal": 50425
+   },
+   "encounter": "prime_evolutionary_operants",
+   "script": {
+    "basis": "derived (spells, Jabbithole: Bite 50072) / reference (Chest Burster mechanic) / guess (timing of the burst); Kit: the Spell4 rows whose developer text names the Chest Burster (Sternum Buster) (derived); cadences are guesses; health: formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 135006,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 135006,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 140.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Swell",
+       "spell4_id": 48832,
+       "first_ms": 1000,
+       "every_ms": 60000,
+       "jitter_ms": 0,
+       "target": "self",
+       "while_casting": true,
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / derived (30 s channel, Spell4 48832 -> 59427: Scale and +damage) / guess (cadence: no published timer); Spell4 48832: it grows for 30 s",
+       "provenance": "guess"
+      },
+      {
+       "name": "Gut Reaction",
+       "spell4_id": 48691,
+       "first_ms": 31000,
+       "every_ms": 60000,
+       "jitter_ms": 0,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / derived (cast 3 s, circle r2.5: the self-destruct, Spell4 48691) / reference (Chestacabra: it swells, then bursts: https://github.com/Immemor/RaidCore/blob/48173d4/Encounters/Y83/PrimeEvolutionaryOperant.lua); Spell4 48691",
+       "provenance": "derived"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
+  }
+ ],
+ "doors": [
+  {
+   "id": "quarantine_door",
+   "creature_id": 66047,
+   "name": "Quarantine Door",
+   "position": [
+    1268.54,
+    -765.11,
+    1059.08
+   ],
+   "yaw": 0.0,
+   "opens_on_objective": 2682,
+   "provenance": "derived",
+   "basis": "Creature2 66047 \"Quarantine Door (Boss Room)\" (\"[IC] e2681 - Augmentors - Quarantine Door\"), the place of objective 2682 (WorldLocation2 49904; derived); closed until the six Control Panels are used (objective 2681)"
+  }
+ ]
 }

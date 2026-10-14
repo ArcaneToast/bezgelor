@@ -126,6 +126,42 @@
    "id": "redmoon-terror",
    "url": "https://wildstar.fandom.com/wiki/Redmoon_Terror",
    "near": "20210418"
+  },
+  {
+   "source": "fandom",
+   "id": "initialization-core-y83",
+   "url": "https://wildstar.fandom.com/wiki/Initialization_Core_Y-83",
+   "near": "2022"
+  },
+  {
+   "source": "fandom",
+   "id": "patch-2015-05-05",
+   "url": "https://wildstar.fandom.com/wiki/Patch_05/05/2015",
+   "near": "2022"
+  },
+  {
+   "source": "fandom",
+   "id": "patch-2015-06-02",
+   "url": "https://wildstar.fandom.com/wiki/Patch_06/02/2015",
+   "near": "2022"
+  },
+  {
+   "source": "fandom",
+   "id": "patch-2015-06-23",
+   "url": "https://wildstar.fandom.com/wiki/Patch_06/23/2015",
+   "near": "2022"
+  },
+  {
+   "source": "fandom",
+   "id": "patch-2016-11-09",
+   "url": "https://wildstar.fandom.com/wiki/Patch_11/09/2016",
+   "near": "2022"
+  },
+  {
+   "source": "fandom",
+   "id": "patch-2017-06-07",
+   "url": "https://wildstar.fandom.com/wiki/Patch_06/07/2017",
+   "near": "2022"
   }
  ]
 }
