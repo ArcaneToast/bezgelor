@@ -73,7 +73,8 @@ defmodule BezgelorWorld.Zone.PlayerResources do
     if modifiers == [] do
       info.properties
     else
-      level = get_in(info, [:character, :level]) || 1
+      # The character is a map or a Characters schema struct (no Access).
+      level = info |> Map.get(:character, %{}) |> Map.get(:level) || 1
       BezgelorWorld.Spell.PropertyModifiers.apply(info.properties, modifiers, level, &Store.unit_property_default/1)
     end
   end

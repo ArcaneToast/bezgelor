@@ -128,7 +128,9 @@ defmodule BezgelorWorld.Zone.MobilityTest do
     end
 
     test "Endurance and Dash updates go to the player only; a lower maximum clamps them" do
-      base = %{guid: 7, properties: PlayerProperties.base(1, 14), character: %{class: 1, level: 14}, auras: %{}}
+      # The zone keeps the character as a schema struct (no Access behaviour).
+      character = %BezgelorDb.Schema.Character{class: 1, level: 14}
+      base = %{guid: 7, properties: PlayerProperties.base(1, 14), character: character, auras: %{}}
       {info, out} = PlayerResources.enter(base, 7)
       own = for {:to_player, :server_entity_stat_update_float, _} = o <- out, do: o
       assert length(own) == 2
