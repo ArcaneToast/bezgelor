@@ -344,6 +344,16 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   @doc """
+  The player was carried within this zone by a teleport (`BezgelorProtocol.Teleport`,
+  no world change): a move that arrives the way a world entry would (it starts
+  disarmed in an Eldan Teleporter pad it lands on).
+  """
+  @spec player_relocated({non_neg_integer(), instance_id()}, non_neg_integer(), Entity.position(), Entity.rotation() | nil) :: :ok
+  def player_relocated({zone_id, instance_id}, guid, position, rotation) do
+    GenServer.cast(via_tuple(zone_id, instance_id), {:player_relocated, guid, position, rotation})
+  end
+
+  @doc """
   The player asked `!stuck` (`BezgelorWorld.Zone.CommandHooks`): `{:ok, %{wait_ms: ms}}` when the
   wait began, `{:error, reason}` when the rules refuse it. `req`: `bind` (the bind point's arrival).
   """
@@ -1170,6 +1180,10 @@ defmodule BezgelorWorld.Zone.Instance do
   def handle_cast({:mobility, guid, request}, state), do: {:noreply, run_mobility(state, guid, request)}
 
   @impl true
+  def handle_cast({:player_relocated, guid, position, rotation}, state) do
+    handle_cast({:player_moved, guid, position, rotation}, TeleporterHooks.arrived(state, guid))
+  end
+
   def handle_cast({:player_moved, guid, position, rotation}, state) do
     ghost = get_in(state.player_info, [guid, :ghost])
 

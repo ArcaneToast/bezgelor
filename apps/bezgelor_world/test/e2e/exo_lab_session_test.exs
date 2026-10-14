@@ -180,8 +180,8 @@ defmodule BezgelorWorld.E2E.ExoLabSessionTest do
 
     # Down the tunnel to the pad (hops of 40 units); the pad carries the player under the hillside.
     client = walk(client, @mound, @door)
-    {client, _} = TestClient.expect(client, :server_change_world, 30_000)
-    client = loaded(client)
+    # Within the world: moved in place behind a loading screen (no world change).
+    {client, _} = TestClient.expect(client, :server_loading_screen, 30_000)
 
     inside =
       eventually(fn ->
@@ -215,8 +215,8 @@ defmodule BezgelorWorld.E2E.ExoLabSessionTest do
     client = walk(client, @pad_inside, away)
     Process.sleep(200)
     client = walk(client, away, @pad_inside)
-    {client, _} = TestClient.expect(client, :server_change_world, 30_000)
-    client = loaded(client)
+    # Within the world: moved in place behind a loading screen (no world change).
+    {client, _} = TestClient.expect(client, :server_loading_screen, 30_000)
 
     outside =
       eventually(fn ->
@@ -246,8 +246,8 @@ defmodule BezgelorWorld.E2E.ExoLabSessionTest do
 
     # The door's marker is 14 units from the pad: standing there is not "entering".
     client = walk(client, @mound_78, @door_78)
-    {client, _} = TestClient.expect(client, :server_change_world, 30_000)
-    client = loaded(client)
+    # Within the world: moved in place behind a loading screen (no world change).
+    {client, _} = TestClient.expect(client, :server_loading_screen, 30_000)
 
     assert eventually(fn ->
              with p when p != nil <- safe_position(ctx), true <- distance(p, @pad_78) < 6.0, do: p

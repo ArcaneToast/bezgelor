@@ -558,6 +558,12 @@ defmodule BezgelorWorld.DayOne.Bot do
     s
   end
 
+  # Moved in place within the world (a spell's teleport, Recall, the Holo-Crypt).
+  defp handle_packet(s, {:server_loading_screen, _}) do
+    Process.put(:day_one_relocated, true)
+    s
+  end
+
   defp handle_packet(s, {:server_quest_state_change, data}) do
     {quest, state} = Wire.quest_state(data)
 
@@ -640,13 +646,19 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   # A world change the bot didn't ask for (a spell's teleport): finish loading.
   defp settle_world_change(s) do
-    if Process.delete(:day_one_change_world) do
-      s = send_msg(s, :client_entered_world, Wire.entered_world(0))
-      {s, _} = expect!(s, :server_player_entered_world, 300_000)
-      s = locate(s)
-      entered(s)
-    else
-      s
+    cond do
+      Process.delete(:day_one_change_world) ->
+        Process.delete(:day_one_relocated)
+        s = send_msg(s, :client_entered_world, Wire.entered_world(0))
+        {s, _} = expect!(s, :server_player_entered_world, 300_000)
+        s = locate(s)
+        entered(s)
+
+      Process.delete(:day_one_relocated) ->
+        locate(s)
+
+      true ->
+        s
     end
   end
 
@@ -822,7 +834,12 @@ defmodule BezgelorWorld.DayOne.Bot do
     since = s.pkt_seq
     s = send_msg(s, :client_chat, Wire.chat("!teleport coordinates #{f(x)} #{f(y + 1.0)} #{f(z)} #{world}"))
 
-    case await(s, &match?({:server_change_world, _}, &1), 45_000) do
+    case await(s, &match?({op, _} when op in [:server_change_world, :server_loading_screen], &1), 45_000) do
+      # Within the open world it is in, the player is moved in place behind a loading screen.
+      {s, {:server_loading_screen, _}} ->
+        {s, _} = pump(s, 500)
+        zone_check(%{s | position: {x, y + 1.0, z}})
+
       {s, {_, _}} ->
         Process.delete(:day_one_change_world)
         s = send_msg(s, :client_entered_world, Wire.entered_world(0))
@@ -836,7 +853,7 @@ defmodule BezgelorWorld.DayOne.Bot do
           for {n, op, data} <- s.recent, n > since, op in [:server_chat, :server_generic_error],
               do: if(op == :server_chat, do: Wire.chat_text(data), else: "ServerGenericError #{Base.encode16(data)}")
 
-        blocker(s, :teleport_failed, detail: "no ServerChangeWorld for world #{world} #{inspect({x, y, z})}; server said #{inspect(replies)}")
+        blocker(s, :teleport_failed, detail: "no ServerChangeWorld or ServerLoadingScreen for world #{world} #{inspect({x, y, z})}; server said #{inspect(replies)}")
     end
   end
 

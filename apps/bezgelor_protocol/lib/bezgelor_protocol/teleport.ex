@@ -22,6 +22,17 @@ defmodule BezgelorProtocol.Teleport do
        instance, sends what's around and ServerPlayerEnteredWorld, and clears
        the pending teleport (`OnEnteredWorld`).
 
+  **Within the open world the player is in** (`in_world?/2`) the player is not
+  removed: NexusForever re-adds it (steps 4 to 6), but every ServerChangeWorld
+  needs a ServerPlayerCreate after it, and the client fires the Lua event
+  `CharacterCreated` for each, which opens the Welcome window (and re-runs the
+  other addons' first-entry code). Instead the server takes control, sends the
+  player's own unit an entity command that puts it at the destination,
+  ServerLoadingScreen (the client's loading screen for the world it is in, without
+  the world change), and gives control back (`relocate/2`). Instanced worlds and a
+  mounted player keep the full world change.
+  (docs/research/2026-10-14-teleport-arrival-and-welcome.md)
+
   Locations are `%{world_id, position, rotation, zone_id}`; `rotation` nil keeps
   the player's current facing (NexusForever only sets `Rotation` before
   teleporting to a WorldLocation2), `zone_id` nil keeps the current WorldZone
@@ -42,10 +53,12 @@ defmodule BezgelorProtocol.Teleport do
 
   alias BezgelorData.Store
   alias BezgelorDb.Characters
-  alias BezgelorProtocol.{CreatureView, MapEntry, PacketWriter}
+  alias BezgelorProtocol.{CreatureMovement, CreatureView, MapEntry, PacketWriter}
+  alias BezgelorProtocol.Handler.MovementHandler
 
   alias BezgelorProtocol.Packets.World.{
     ServerGenericError,
+    ServerLoadingScreen,
     ServerMovementControl,
     ServerMovementControlRemove
   }
@@ -54,6 +67,8 @@ defmodule BezgelorProtocol.Teleport do
 
   # MapDefines: GridSize 512 * WorldGridCount 128 / 2 (BaseMap.IsValidPosition).
   @map_radius 512 * 128 / 2
+  # BezgelorWorld.Instances: the open world's instance id.
+  @open_world 1
 
   @type location :: %{
           required(:world_id) => non_neg_integer(),
@@ -104,7 +119,11 @@ defmodule BezgelorProtocol.Teleport do
       true ->
         case BezgelorWorld.Instances.destination(session, location) do
           {:ok, %{position: {_, _, _} = position} = location} ->
-            if valid_position?(position), do: do_teleport(state, location), else: invalid_destination(state)
+            cond do
+              not valid_position?(position) -> invalid_destination(state)
+              in_world?(session, location) -> relocate(state, location)
+              true -> do_teleport(state, location)
+            end
 
           {:ok, _no_position} ->
             invalid_destination(state)
@@ -239,6 +258,110 @@ defmodule BezgelorProtocol.Teleport do
     teleport_events(character, session, spawn, location[:source])
 
     {:ok, [control_remove() | add_packets], state}
+  end
+
+  # -- a teleport within the open world the player is in ---------------------------
+
+  @doc """
+  Does a teleport to `location` (as `BezgelorWorld.Instances.destination/2`
+  returned it) stay in the open world the player is in, so the player is moved in
+  place (`relocate/2`) rather than through ServerChangeWorld? Off with
+  `config :bezgelor_world, in_world_teleport: false`. A mounted player and
+  instanced worlds take the full world change.
+  """
+  @spec in_world?(map(), map()) :: boolean()
+  def in_world?(session, location) do
+    Application.get_env(:bezgelor_world, :in_world_teleport, true) and
+      session[:world_id] != nil and session[:entity_guid] != nil and
+      location.world_id == session[:world_id] and
+      location[:instance] == nil and
+      (location[:instance_id] || 1) == @open_world and
+      (session[:instance_id] || 1) == @open_world and
+      session[:mount_guid] == nil
+  end
+
+  # In-world teleport. ServerChangeWorld empties the client's player state (its
+  # handler, 0x1403b6de0, clears the item list that ServerPlayerCreate fills), so
+  # every world change needs a ServerPlayerCreate, and the client fires the Lua
+  # event CharacterCreated for each one (0x1403b5f80): the Welcome window
+  # (WelcomeWindow.lua `OnCharacterCreated`) opened after every Recall. Within the
+  # same world the client has ServerLoadingScreen (0x083C): the loading screen for
+  # the world it is in, without the teardown. So: take control, put the unit at the
+  # destination (the taxi landing's entity command), show the loading screen, give
+  # control back. The player stays in its zone instance; the zone is told it was
+  # carried (`Zone.Instance.player_relocated/4`), the other players see it move.
+  defp relocate(state, location) do
+    session = state.session_data
+    guid = session.entity_guid
+    key = {session.world_id, session[:instance_id] || @open_world}
+    entity = session[:entity]
+    position = location.position
+    rotation = location[:rotation] || (entity && entity.rotation) || {0.0, 0.0, 0.0}
+
+    zone_id =
+      if location[:zone_id] not in [nil, 0], do: location.zone_id, else: session[:zone_id] || 0
+
+    command = CreatureMovement.encode(guid, relocate_commands(position, rotation))
+    zone_cast(fn -> BezgelorWorld.Zone.Instance.broadcast(key, {:server_entity_command, command, guid}) end)
+    zone_cast(fn -> BezgelorWorld.Zone.Instance.player_relocated(key, guid, position, rotation) end)
+
+    spawn = %{
+      world_id: session.world_id,
+      zone_id: zone_id,
+      position: position,
+      rotation: rotation,
+      instance_id: session[:instance_id] || @open_world,
+      instance: nil
+    }
+
+    character = session |> reload_character() |> save_location(spawn)
+
+    state =
+      state
+      |> MovementHandler.apply_movement(position, rotation)
+      |> put_in([Access.key(:session_data), :zone_id], zone_id)
+      |> CreatureView.maybe_sync()
+
+    Logger.info(
+      "Teleporting #{character.name} (#{character.id}) within world #{spawn.world_id} " <>
+        "zone #{zone_id} to #{inspect(position)} (loading screen, no world change)"
+    )
+
+    :telemetry.execute([:bezgelor, :teleport, :in_world], %{count: 1}, %{
+      world_id: spawn.world_id,
+      source: location[:source] || :unknown
+    })
+
+    teleport_events(character, session, spawn, location[:source])
+
+    {:ok,
+     [
+       control_remove(),
+       {:server_entity_command, command},
+       {:server_loading_screen, encode(%ServerLoadingScreen{})},
+       {:server_movement_control, encode(%ServerMovementControl{ticket: 1, immediate: true, unit_id: guid})}
+     ], state}
+  end
+
+  @doc """
+  The entity commands that put the player's own unit at `position` facing
+  `rotation` while the server holds its control: the client derives the state
+  (ground snapping), then the facing and the position, without blending.
+  """
+  @spec relocate_commands({float(), float(), float()}, {float(), float(), float()}) :: [map()]
+  def relocate_commands(position, rotation) do
+    [
+      %{type: :set_state_default},
+      %{type: :set_move_defaults, blend: false},
+      %{type: :set_rotation, rotation: rotation, blend: false},
+      %{type: :set_position, position: position, blend: false}
+    ]
+  end
+
+  defp zone_cast(fun) do
+    fun.()
+  catch
+    :exit, _ -> :ok
   end
 
   # session.teleported (with its kind: gm, recall, spell, script, instance, taxi),

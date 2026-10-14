@@ -38,7 +38,7 @@ defmodule BezgelorWorld.BindPoint do
   # player). Designed.
   @arrival_distance 3.0
   # A terminal's spawn position is the foot of its model, about 1 m below the top
-  # of the platform it stands on: the arrival spots beside 37 of the 44 terminals
+  # of the platform it stands on: the arrival spots beside 30 of the 44 terminals
   # are 0.77 to 1.44 m (median 1.0) above it. Without a spot the player is put this
   # far above the terminal's origin and drops the rest (docs/research/
   # 2026-10-14-teleport-arrival-and-welcome.md). Designed.
@@ -162,7 +162,8 @@ defmodule BezgelorWorld.BindPoint do
   @doc """
   The arrival spot beside a terminal at `position` in `world_id`, from the
   WorldLocation2 rows (`rows`, default the world's), or nil. The rows name no bind
-  point; 37 of the 44 located terminals have one 0.77 to 1.44 m above the
+  point; 30 of the 44 located terminals have one (5 more only one on the
+  terminal itself), 0.77 to 1.44 m above the
   terminal, most about 4 m from it (WorldLocation2 1731 beside Skywatch's).
   """
   @spec spot(non_neg_integer(), {number(), number(), number()}, [map()] | nil) :: spot()

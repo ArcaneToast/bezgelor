@@ -1457,6 +1457,31 @@ messages; everything below is ours.
 
 ## Travel and taxis
 
+- **A teleport within the open world the player is in moves the player in place, behind a
+  loading screen, without a world change:** ServerMovementControlRemove, a ServerEntityCommand
+  for the player's own unit (state default, move defaults, the facing, the position, none
+  blended), ServerLoadingScreen, ServerMovementControl. The player stays in its zone instance;
+  the zone is told it arrived (`Zone.Instance.player_relocated/4`: an Eldan Teleporter pad it
+  lands on starts disarmed), the other players get the same entity command, the destination is
+  saved. Why: every ServerChangeWorld must be followed by ServerPlayerCreate (its handler,
+  0x1403b6de0, empties the item list ServerPlayerCreate fills), and the client fires the Lua
+  event `CharacterCreated` on every ServerPlayerCreate (0x1403b5f80), which opens the Welcome
+  window (WelcomeWindow.lua `OnCharacterCreated`, no other condition but a tutorial zone) and
+  re-runs every addon's first-entry code. ServerLoadingScreen (handler 0x14043e580) shows the
+  loading screen for the current world, at least 1000 ms, without that teardown; NexusForever
+  has the message and never sends it, and re-adds the player instead. That retail used it for
+  in-world teleports is our reading of the client (nothing else would need it). Applies to
+  Recall, `!teleport` in the same world, `!stuck`, the Holo-Crypt, the Eldan Teleporters, the
+  taxi's teleport fallback and spell teleports. Where: `BezgelorProtocol.Teleport.in_world?/2`,
+  `relocate/2`; `config :bezgelor_world, in_world_teleport: false` restores the full world
+  change. Status: designed (client behaviour read from the binary; to confirm in the client).
+- **A mounted player, instanced worlds and other worlds keep the full world change**
+  (ServerChangeWorld, ServerPlayerCreate, ClientEnteredWorld). Why: the mount is its own unit
+  that the in-place move would leave behind; instance entry, exit and resets are built on the
+  world entry; another world needs the map load. A world change still opens the Welcome window,
+  as the client's own addon does after every ServerPlayerCreate. Where:
+  `BezgelorProtocol.Teleport.in_world?/2`. Status: designed.
+
 - **Taxi flight:** the player's own unit flies the route's spline at
   **30 u/s** (from the "Generic Speeder - Settler Mini-Taxi - Exile - Speed
   30" creature's name; the tables have no speed). Server position updates once
@@ -1857,8 +1882,8 @@ vendor and bind prompts itself; the server supplies the data and the rules.
   origin; the one nearest 4 m), at that row's position and facing (the terminal's facing when
   the row has the identity quaternion). Why: the terminal's spawn position is the foot of its
   model, about 1 m below its platform, and the client does not lift a teleported player out of
-  the ground (`!teleport transmat Skywatch` landed half inside the platform). 37 of the 44
-  located terminals have such a row (WorldLocation2 1731 beside Skywatch's, 1726 beside
+  the ground (`!teleport transmat Skywatch` landed half inside the platform). 30 of the 44
+  located terminals have such a row and 5 more one on the terminal itself (WorldLocation2 1731 beside Skywatch's, 1726 beside
   Gallow's), 0.77 to 1.44 m above the terminal, most 4 to 5 m from it; no client table names
   them, so the match is derived from the rows (docs/research/2026-10-14-teleport-arrival-and-welcome.md).
   Used by Recall, `!teleport transmat`, `!stuck`, the Holo-Crypt at a terminal and the housing

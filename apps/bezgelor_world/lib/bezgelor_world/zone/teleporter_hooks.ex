@@ -33,6 +33,18 @@ defmodule BezgelorWorld.Zone.TeleporterHooks do
     end
   end
 
+  @doc """
+  Player `guid` was carried within the zone (an in-world teleport): it arrives as at a
+  world entry, so the next move disarms the pads it stands in instead of firing them.
+  """
+  @spec arrived(map(), non_neg_integer()) :: map()
+  def arrived(state, guid) do
+    case state.player_info[guid] do
+      %{} = info -> put_in(state.player_info[guid], Map.delete(info, :teleporters))
+      _ -> state
+    end
+  end
+
   defp use_pad(state, guid, info, pad) do
     case info do
       %{connection: connection} when is_pid(connection) ->
