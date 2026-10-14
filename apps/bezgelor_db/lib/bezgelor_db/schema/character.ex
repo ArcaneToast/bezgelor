@@ -72,6 +72,7 @@ defmodule BezgelorDb.Schema.Character do
           bind_point_id: integer(),
           bank_slots_bought: integer(),
           recall_ready_at: DateTime.t() | nil,
+          wake_here_ready_at: DateTime.t() | nil,
           last_online: DateTime.t() | nil,
           deleted_at: DateTime.t() | nil,
           original_name: String.t() | nil,
@@ -126,6 +127,8 @@ defmodule BezgelorDb.Schema.Character do
     field :bind_point_id, :integer, default: 0
     field :bank_slots_bought, :integer, default: 0
     field :recall_ready_at, :utc_datetime
+    # When the death dialog's Wake Here cooldown ends (BezgelorWorld.Death).
+    field :wake_here_ready_at, :utc_datetime
 
     # The guild shown on the nameplate (NexusForever character.guildAffiliation;
     # BezgelorWorld.Guild.Manager)
@@ -143,7 +146,7 @@ defmodule BezgelorDb.Schema.Character do
   @optional_fields ~w(level location_x location_y location_z rotation_x rotation_y rotation_z
                       title active_path path_activated_at active_costume_index active_spec innate_index
                       total_xp rest_bonus_xp time_played_total time_played_level flags gear_mask
-                      bind_point_id bank_slots_bought recall_ready_at guild_affiliation last_online deleted_at original_name)a
+                      bind_point_id bank_slots_bought recall_ready_at wake_here_ready_at guild_affiliation last_online deleted_at original_name)a
 
   @doc """
   Build a changeset for creating or updating a character.

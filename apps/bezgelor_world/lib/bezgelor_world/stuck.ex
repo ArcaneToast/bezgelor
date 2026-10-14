@@ -17,12 +17,12 @@ defmodule BezgelorWorld.Stuck do
 
   The first that applies:
 
-  1. **Open world: the nearest resurrection point** in the same world: the nearest Transmat
-     Terminal the player's faction may use. WildStar has no graveyards (death wakes the player
-     where they fell) and the client data has no other resurrection point, so the terminals,
-     the one fixed set of safe, staffed places in the data, stand in for them. **Instance:
-     the instance's start**, so a group stays together (a deviation from "bind point
-     first", which would take the player out of the dungeon).
+  1. **Open world: the nearest Holo-Crypt** in the same world (`BezgelorWorld.HoloCrypt.open_world/1`,
+     the place "Wake at Holo-Crypt" uses: the Holo-Crypt units of the world's spawns, and the
+     Transmat Terminals the player's faction may use, which stand in the camps and towns where
+     retail's Holo-Crypts stood; GitHub #100). **Instance: the instance's start**, so a group
+     stays together (a deviation from "bind point first", which would take the player out of
+     the dungeon).
   2. The player's **bind point**.
   3. The **zone's entry**: the nearest start location of the game in this world (where new
      characters appear), else the first WorldLocation2 of the world, else the faction's
@@ -30,7 +30,7 @@ defmodule BezgelorWorld.Stuck do
   """
 
   alias BezgelorData.Instances, as: InstanceData
-  alias BezgelorWorld.BindPoint
+  alias BezgelorWorld.HoloCrypt
   alias BezgelorWorld.Instances.Rules
 
   @default_wait_ms 10_000
@@ -110,7 +110,10 @@ defmodule BezgelorWorld.Stuck do
   end
 
   defp terminal_tier(ctx) do
-    if terminal = nearest_terminal(ctx), do: {terminal.location, :resurrection_point, terminal.name}
+    case HoloCrypt.open_world(Map.put_new(ctx, :faction_id, nil)) do
+      {:ok, location, label} -> {location, :resurrection_point, label}
+      nil -> nil
+    end
   end
 
   defp bind_tier(ctx), do: if(ctx[:bind], do: {ctx.bind, :bind_point, "your bind point"})
@@ -127,18 +130,6 @@ defmodule BezgelorWorld.Stuck do
     case InstanceData.start(doc) do
       %{position: position, yaw: yaw} -> %{world_id: ctx.world_id, position: position, rotation: {yaw, 0.0, 0.0}}
       _ -> nil
-    end
-  end
-
-  defp nearest_terminal(ctx) do
-    terminals = Map.get_lazy(ctx, :terminals, fn -> Map.values(BindPoint.all()) end)
-
-    terminals
-    |> Enum.filter(&(&1.world_id == ctx.world_id and BindPoint.faction_allowed?(&1, ctx.faction_id)))
-    |> Enum.min_by(&distance(&1.position, ctx.position), fn -> nil end)
-    |> case do
-      nil -> nil
-      terminal -> %{location: BindPoint.arrival(terminal), name: terminal.name || "a Transmat Terminal"}
     end
   end
 

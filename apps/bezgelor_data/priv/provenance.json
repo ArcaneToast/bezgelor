@@ -90,6 +90,12 @@
    "sections": [
     "vendor_inventories"
    ]
+  },
+  "talking_heads.json": {
+   "area": "Instances and bosses: Talking heads",
+   "sections": [
+    "triggers"
+   ]
   }
  },
  "files": {

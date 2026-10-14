@@ -366,6 +366,8 @@ defmodule BezgelorWorld.Services do
       name: if(services.bind_point_id > 0, do: BindPoint.name(services.bind_point_id)),
       recall_remaining_ms: CharacterServices.recall_remaining_ms(services, DateTime.utc_now()),
       recall_ready_at: services.recall_ready_at,
+      wake_here_remaining_ms: BezgelorWorld.Death.cooldown_left_ms(Map.get(services, :wake_here_ready_at), DateTime.utc_now()),
+      death_mode: BezgelorWorld.Death.mode(),
       bind_points: BindPoint.rows()
     }
   end
@@ -404,6 +406,15 @@ defmodule BezgelorWorld.Services do
   @spec reset_recall_cooldown(integer()) :: :ok | {:error, atom()}
   def reset_recall_cooldown(character_id) do
     CharacterServices.set_recall_ready_at(character_id, nil)
+  end
+
+  @doc """
+  End the death dialog's Wake Here cooldown (a GM tool). A character in a zone
+  keeps the cooldown it entered with until its next zone change or login.
+  """
+  @spec reset_wake_here_cooldown(integer()) :: :ok | {:error, atom()}
+  def reset_wake_here_cooldown(character_id) do
+    CharacterServices.set_wake_here_ready_at(character_id, nil)
   end
 
   defp update_session_character(%{session_data: %{character: %{} = character}} = state, id),

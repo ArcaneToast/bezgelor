@@ -10,15 +10,16 @@ defmodule BezgelorPortalWeb.Admin.CharacterServicesComponent do
       slots bought (`characters.manage_bank`).
     * *Durability*: every durable item's durability and repair cost; repair
       everything for free (`characters.manage_durability`).
-    * *Bind point*: where the character is bound and the Recall cooldown; bind
-      it to any known bind point, clear it, end the cooldown
-      (`characters.manage_bindpoint`).
+    * *Bind point*: where the character is bound, the Recall cooldown and the
+      death dialog's Wake Here cooldown (with the death rules in force,
+      `BezgelorWorld.Death`); bind it to any known bind point, clear it, end
+      either cooldown (`characters.manage_bindpoint`).
 
   An online character is changed through its own connection, so its client
   is told at once; an offline one's stored data is edited. Every change is
   written to the audit log (`character.bank_grant`, `character.bank_withdraw`,
   `character.bank_slots_set`, `character.repair_all`, `character.bindpoint_set`,
-  `character.recall_reset`).
+  `character.recall_reset`, `character.wake_here_reset`).
 
   **Player** (`viewer: :player`): the same three views, read only.
   """
@@ -309,6 +310,15 @@ defmodule BezgelorPortalWeb.Admin.CharacterServicesComponent do
               else: format_ms(@data.recall_remaining_ms)}
           </div>
         </div>
+        <div class="stat">
+          <div class="stat-title">Wake Here cooldown</div>
+          <div class="stat-value text-2xl" id="wake-here-cooldown">
+            {if @data.wake_here_remaining_ms == 0,
+              do: "ready",
+              else: format_ms(@data.wake_here_remaining_ms)}
+          </div>
+          <div class="stat-desc" id="death-mode">death rules: {@data.death_mode}</div>
+        </div>
       </div>
 
       <div :if={@can_modify} class="grid gap-4 md:grid-cols-2">
@@ -356,6 +366,23 @@ defmodule BezgelorPortalWeb.Admin.CharacterServicesComponent do
           </button>
           <p class="text-xs text-base-content/60">
             An online player's client keeps its own timer until the next login.
+          </p>
+        </div>
+
+        <div class="card bg-base-200 p-3 space-y-2">
+          <h4 class="font-semibold text-sm">Wake Here cooldown</h4>
+          <button
+            type="button"
+            id="wake-here-reset"
+            class="btn btn-outline btn-sm w-fit"
+            phx-click="wake_here_reset"
+            phx-target={@myself}
+            disabled={@data.wake_here_remaining_ms == 0}
+          >
+            End the cooldown
+          </button>
+          <p class="text-xs text-base-content/60">
+            A character in the world keeps its cooldown until it changes zone or logs in again.
           </p>
         </div>
       </div>
@@ -472,6 +499,12 @@ defmodule BezgelorPortalWeb.Admin.CharacterServicesComponent do
   def handle_event("recall_reset", _params, socket) do
     act(socket, :bind_point, "recall_reset", %{}, "Recall cooldown ended", fn id ->
       Services.reset_recall_cooldown(id)
+    end)
+  end
+
+  def handle_event("wake_here_reset", _params, socket) do
+    act(socket, :bind_point, "wake_here_reset", %{}, "Wake Here cooldown ended", fn id ->
+      Services.reset_wake_here_cooldown(id)
     end)
   end
 

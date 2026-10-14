@@ -49,7 +49,6 @@ defmodule BezgelorWorld.Zone.Instance do
     ServerEntityPropertiesUpdate,
     ServerMovementControl,
     ServerPlayerHealthUpdate,
-    ServerResurrectionShow,
     ServerResurrectionState,
     ServerUnitEnteredCombat
   }
@@ -70,6 +69,7 @@ defmodule BezgelorWorld.Zone.Instance do
   alias BezgelorWorld.Zone.ActivityHooks
   alias BezgelorWorld.Zone.CommandHooks
   alias BezgelorWorld.Zone.ServiceHooks
+  alias BezgelorWorld.Zone.DeathHooks
   alias BezgelorWorld.Zone.SpecHooks
   alias BezgelorWorld.Zone.AppearanceHooks
   alias BezgelorWorld.Zone.LoreHooks
@@ -78,7 +78,6 @@ defmodule BezgelorWorld.Zone.Instance do
   alias BezgelorWorld.Zone.Creatures
   alias BezgelorWorld.Telemetry.Observe
 
-  import Bitwise, only: [|||: 2]
 
   require Logger
 
@@ -104,9 +103,7 @@ defmodule BezgelorWorld.Zone.Instance do
   @idle_ticks 4
 
   # ResurrectionType
-  @rez_wake_here 0x01
   @rez_spell_caster_location 0x04
-  @rez_wake_here_service_token 0x40
 
   # Per-player data the instance needs besides the entity.
   @type player_info :: %{
@@ -775,6 +772,18 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   @doc """
+  GM and portal death tools for a player in the instance (`Zone.DeathHooks.admin/4`):
+  `:status`, `:kill`, `:revive`, `:clear_cooldown`.
+  """
+  def death_admin({zone_id, instance_id}, guid, action),
+    do: GenServer.call(via_tuple(zone_id, instance_id), {:death_admin, guid, action}, @call_timeout)
+
+  @doc "ClientResurrectRequest: the player resurrects its dead target (`Zone.DeathHooks.resurrect_other/3`)."
+  @spec resurrect_other({non_neg_integer(), instance_id()}, non_neg_integer()) :: :ok
+  def resurrect_other({zone_id, instance_id}, guid),
+    do: GenServer.cast(via_tuple(zone_id, instance_id), {:resurrect_other, guid})
+
+  @doc """
   The group finder's message about a battleground running in this instance
   (`BezgelorWorld.Zone.PvpHooks.message/3`): `{:setup, setup}`, `{:state, s}`,
   `{:time_expired}`, `{:finish, winner, reason}`.
@@ -1052,9 +1061,12 @@ defmodule BezgelorWorld.Zone.Instance do
     # An arena's Wake Here is its respawn (Zone.PvpHooks).
     case PvpHooks.resurrect(state, guid, rez_type, &script_effect/2) do
       {:handled, state} -> {:noreply, state}
-      :pass -> {:noreply, resurrect_player(state, guid, rez_type)}
+      :pass -> {:noreply, DeathHooks.resurrect(state, guid, rez_type, &revive_fraction/4)}
     end
   end
+
+  def handle_cast({:resurrect_other, guid}, state),
+    do: {:noreply, DeathHooks.resurrect_other(state, guid, fn s, g, request -> elem(handle_cast({:cast_spell, g, request}, s), 1) end)}
 
   @impl true
   def handle_cast({:creature_enter_combat, guid, target_guid}, state) do
@@ -1425,6 +1437,12 @@ defmodule BezgelorWorld.Zone.Instance do
   @impl true
   def handle_call({:enter, entity, character, connection}, from, state),
     do: handle_call({:enter, entity, character, connection, %{}}, from, state)
+
+  def handle_call({:death_admin, guid, action}, _from, state) do
+    kill = fn s -> damage_player(s, guid, (s.entities[guid] && s.entities[guid].health) || 0, nil) end
+    {reply, state} = DeathHooks.admin(state, guid, action, kill, &revive_fraction/4)
+    {:reply, reply, state}
+  end
 
   def handle_call({:transfer_out, guid}, _from, state) do
     case {Map.get(state.entities, guid), Map.get(state.player_info, guid)} do
@@ -1984,6 +2002,8 @@ defmodule BezgelorWorld.Zone.Instance do
   def handle_info({:housing, msg}, state), do: {:noreply, BezgelorWorld.Zone.HousingHooks.info(state, msg)}
   def handle_info({:harvest_respawn, spawn_def}, state), do: {:noreply, BezgelorWorld.Zone.Harvest.respawn(state, spawn_def)}
 
+  # The death dialog's auto-release timer (Zone.DeathHooks).
+  def handle_info({:death, msg}, state), do: {:noreply, DeathHooks.info(state, msg, &revive_fraction/4)}
   def handle_info(_msg, state), do: {:noreply, state}
 
   # Remove a player and tell the remaining players it's gone.
@@ -1994,6 +2014,7 @@ defmodule BezgelorWorld.Zone.Instance do
     state = ScriptHooks.player_removed(state, guid, &script_effect/2)
     state = ActivityHooks.removed(state, guid, reason, &script_effect/2)
     state = ServiceHooks.left(state, guid)
+    state = DeathHooks.left(state, guid)
     state = CommandHooks.left(state, guid)
     state = BezgelorWorld.Zone.HousingHooks.left(state, guid)
     state = PathHooks.left(state, guid)
@@ -2131,6 +2152,7 @@ defmodule BezgelorWorld.Zone.Instance do
   defp state_action?({:give_schematic, _, _}), do: true
   defp state_action?({:spec_grant, _, _}), do: true
   defp state_action?({:title_grant, _, _}), do: true
+  defp state_action?({:resurrect_request, _, _, _, _}), do: true
   defp state_action?({:appearance_effect, _, _, _}), do: true
   defp state_action?({:heal, _, _}), do: true
   defp state_action?({:heal_threat, _, _, _}), do: true
@@ -2175,6 +2197,10 @@ defmodule BezgelorWorld.Zone.Instance do
   # LearnDyeColor, UnlockPetFlair, UnlockVanityPet, SummonVanityPet.
   defp apply_state_action(state, _guid, {:appearance_effect, target, kind, id}),
     do: AppearanceHooks.effect(state, target, kind, id)
+
+  # Resurrect effect: the dead player may accept (Zone.DeathHooks).
+  defp apply_state_action(state, _guid, {:resurrect_request, target, caster, fraction, spell4_id}),
+    do: DeathHooks.rez_request(state, target, caster, fraction, spell4_id)
 
   # TitleGrant: the player's tracker adds the title (and tells the client).
   defp apply_state_action(state, _guid, {:title_grant, target, title_id}) do
@@ -3019,11 +3045,10 @@ defmodule BezgelorWorld.Zone.Instance do
 
   # Dead (NexusForever Player.OnDeath): everyone sees it (ServerEntityDeathState);
   # a ghost appears where it died and the player controls it
-  # (ServerMovementControl), and it is offered resurrection
-  # (ServerResurrectionShow: Wake Here, free, no timer, as NexusForever whose
-  # cost and timer are TODOs; the service-token option is shown but only usable
-  # while Wake Here is on its timer). Creatures drop it from their threat lists
-  # on their next tick.
+  # (ServerMovementControl), and it is offered resurrection (Zone.DeathHooks:
+  # the countdown, Wake Here with its cost and cooldown, Holo-Crypt, Exit
+  # Instance, the auto-release timer). Creatures drop it from their threat
+  # lists on their next tick.
   defp player_died(state, guid, attacker) do
     Logger.info("Player #{guid} died in zone #{state.zone_id}")
     BezgelorWorld.Zone.EventHooks.died(state, guid, attacker)
@@ -3065,32 +3090,22 @@ defmodule BezgelorWorld.Zone.Instance do
       ghost = %{guid: ghost_guid, position: entity.position, rotation: entity.rotation}
       state = put_in(state.player_info[guid].ghost, ghost)
 
-      send_packet_to_player(state, guid, %ServerResurrectionShow{
-        ghost_id: ghost_guid || 0,
-        rez_cost: 0,
-        dead: true,
-        show_rez_flags: @rez_wake_here ||| @rez_wake_here_service_token
-      })
-
-      state
+      # The dialog, its timers and the Death tutorial (Zone.DeathHooks).
+      DeathHooks.died(state, guid, ghost_guid || 0)
     else
       _ -> state
     end
   end
 
-  # NexusForever ResurrectionManager.Resurrect: Wake Here brings the player back
-  # where it died with half its health; the ghost goes and control returns.
-  defp resurrect_player(state, guid, @rez_wake_here),
-    do: revive(state, guid, :wake_here, fn entity -> max(div(entity.max_health || 2, 2), 1) end)
-
   # A battleground's respawn wave: back with full health (Zone.PvpHooks).
   defp resurrect_player(state, guid, :pvp_wave),
     do: revive(state, guid, :pvp_wave, fn entity -> max(entity.max_health || 1, 1) end)
 
-  defp resurrect_player(state, guid, rez_type) do
-    Logger.debug("Player #{guid}: resurrection type #{rez_type} not supported")
-    state
-  end
+  # Zone.DeathHooks brings the player back where it lies with a fraction of its
+  # health (NexusForever ResurrectionManager.Resurrect: Wake Here at half); the
+  # ghost goes and control returns.
+  defp revive_fraction(state, guid, method, fraction),
+    do: revive(state, guid, method, fn entity -> max(round((entity.max_health || 1) * fraction), 1) end)
 
   defp revive(state, guid, method, health_fun) do
     with %{ghost: %{guid: ghost_guid}, connection: connection} <- state.player_info[guid],

@@ -283,6 +283,12 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
            &system/1
          ), state}
 
+      # The death flow (GM; BezgelorWorld.Death.Commands).
+      ["death" | args] ->
+        if allowed?(state),
+          do: {Enum.flat_map(BezgelorWorld.Death.Commands.run(args, state.session_data), &system/1), state},
+          else: denied(state)
+
       [category | args] when category in ["teleport", "port", "tele"] ->
         if allowed?(state), do: teleport(args, state), else: denied(state)
 

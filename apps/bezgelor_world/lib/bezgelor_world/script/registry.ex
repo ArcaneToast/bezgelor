@@ -151,7 +151,21 @@ defmodule BezgelorWorld.Script.Registry do
             kind: :creature
           }
 
-    {boss_bindings ++ encounter_bindings, world_bosses}
+    # The communicator talking heads of a world (talking_heads.json): one map
+    # script per world the data names (BezgelorWorld.TalkingHeads).
+    talking_head_bindings =
+      for world_id <- BezgelorWorld.TalkingHeads.worlds(),
+          do: %{
+            type: :map,
+            id: world_id,
+            module: BezgelorWorld.Scripts.TalkingHeads,
+            args: %{slug: {:talking_heads, world_id}, world_id: world_id},
+            source: "talking_heads.json",
+            name: "TalkingHeads(#{world_id})",
+            kind: :map
+          }
+
+    {boss_bindings ++ encounter_bindings ++ talking_head_bindings, world_bosses}
   end
 
   defp boss_binding(slug, boss) do

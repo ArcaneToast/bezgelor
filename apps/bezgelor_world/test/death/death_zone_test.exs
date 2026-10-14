@@ -1,0 +1,218 @@
+defmodule BezgelorWorld.DeathZoneTest do
+  @moduledoc """
+  The death flow in real zone instances (`BezgelorWorld.Zone.DeathHooks`, GitHub #100):
+  the dialog's countdown, Wake Here with its cost and cooldown under the gentle and the
+  retail values, the token option while it cools down, Holo-Crypt, Exit Instance, another
+  player's resurrection and the auto-release timer. Every packet the fake players receive
+  is checked by the client oracle when it is available (`BezgelorWorld.ScriptCase`).
+  """
+  use BezgelorWorld.ScriptCase, async: false
+
+  alias BezgelorProtocol.PacketReader
+  alias BezgelorWorld.Ability.Wallet
+  alias BezgelorWorld.Death
+
+  @northern_wilds 426
+  @protogames_academy 3173
+  @level 3
+
+  setup do
+    saved = for key <- [:death_penalty, :death_overrides, :ability_store], do: {key, Application.get_env(:bezgelor_world, key)}
+    Application.put_env(:bezgelor_world, :ability_store, :memory)
+
+    on_exit(fn ->
+      for {key, value} <- saved,
+          do: if(value == nil, do: Application.delete_env(:bezgelor_world, key), else: Application.put_env(:bezgelor_world, key, value))
+    end)
+
+    :ok
+  end
+
+  # The rules of a mode, with the countdown shortened so the test need not wait 5 s.
+  defp rules(mode, overrides \\ %{}) do
+    Application.put_env(:bezgelor_world, :death_penalty, mode)
+    Application.put_env(:bezgelor_world, :death_overrides, overrides)
+  end
+
+  defp open_world, do: start_zone(world_id: @northern_wilds, instance_id: 800_000 + System.unique_integer([:positive]))
+
+  defp die(zone, guid) do
+    assert {:ok, :killed} = Instance.death_admin(zone, guid, :kill)
+    show(await_packet(:server_resurrection_show))
+  end
+
+  # ServerResurrectionShow's fields (client unpack 0x14008def0).
+  defp show(payload) do
+    {values, _} =
+      Enum.map_reduce([32, 32, 32, 1, 8, 1, 32, 32], PacketReader.new(payload), fn bits, r ->
+        {:ok, v, r} = PacketReader.read_bits(r, bits)
+        {v, r}
+      end)
+
+    [ghost, cost, countdown, dead, flags, caster, wake_here, force] = values
+
+    %{ghost: ghost, cost: cost, countdown: countdown, dead: dead, flags: flags, caster: caster, wake_here_ms: wake_here, force_ms: force}
+  end
+
+  defp health(zone, guid) do
+    {:ok, e} = Instance.get_entity(zone, guid)
+    e.health
+  end
+
+  defp max_health(zone, guid) do
+    {:ok, e} = Instance.get_entity(zone, guid)
+    e.max_health
+  end
+
+  describe "gentle (the default)" do
+    test "the dialog: a 5 s countdown, Wake Here for 10 copper a level, Holo-Crypt, a 10 min auto-release" do
+      rules(:gentle)
+      zone = open_world()
+      guid = enter(zone, connection(), character: [level: @level])
+      collect_packets(200)
+
+      s = die(zone, guid)
+      assert s.dead == 1
+      assert s.countdown == 5_000
+      assert s.cost == 10 * @level
+      assert s.flags == Death.flag(:wake_here) + Death.flag(:holocrypt)
+      assert s.wake_here_ms == 0
+      assert s.force_ms == 600_000
+      assert s.ghost != 0
+
+      # During the countdown every choice is refused, and the dialog comes back.
+      Instance.resurrect(zone, guid, Death.flag(:wake_here))
+      assert show(await_packet(:server_resurrection_show)).countdown in 4_000..5_000
+      assert health(zone, guid) == 0
+    end
+
+    test "Wake Here after the countdown: paid, half health, then a 2 min cooldown and the token option" do
+      rules(:gentle, %{countdown_ms: 100})
+      zone = open_world()
+      character_id = 7_701
+      Wallet.set_memory(character_id, 1_000)
+      guid = enter(zone, connection(), character: [level: @level])
+      collect_packets(200)
+
+      die(zone, guid)
+      Process.sleep(150)
+      Instance.resurrect(zone, guid, Death.flag(:wake_here))
+      await_packet(:server_entity_death_state)
+      assert health(zone, guid) == div(max_health(zone, guid), 2)
+      assert Wallet.credits(character_id) == 1_000 - 10 * @level
+
+      # The next death: Wake Here shows its cooldown, the token button joins it.
+      s = die(zone, guid)
+      assert s.wake_here_ms in 110_000..120_000
+      assert s.flags == Death.flag(:wake_here) + Death.flag(:holocrypt) + Death.flag(:wake_here_token)
+      Process.sleep(150)
+
+      Instance.resurrect(zone, guid, Death.flag(:wake_here))
+      assert show(await_packet(:server_resurrection_show)).wake_here_ms > 100_000
+      assert health(zone, guid) == 0
+
+      # Holo-Crypt is free: full health, then the teleport to the nearest one.
+      Instance.resurrect(zone, guid, Death.flag(:holocrypt))
+      assert_receive {:teleport_to, %{source: :holocrypt, world_id: @northern_wilds}}, 2_000
+      assert health(zone, guid) == max_health(zone, guid)
+      assert Wallet.credits(character_id) == 1_000 - 10 * @level
+    end
+
+    test "Wake Here without the money is refused and the dialog comes back" do
+      rules(:gentle, %{countdown_ms: 0})
+      zone = open_world()
+      Wallet.set_memory(7_701, 5)
+      guid = enter(zone, connection(), character: [level: @level])
+      collect_packets(200)
+
+      die(zone, guid)
+      Instance.resurrect(zone, guid, Death.flag(:wake_here))
+      assert show(await_packet(:server_resurrection_show)).cost == 30
+      assert health(zone, guid) == 0
+    end
+
+    test "the auto-release timer wakes the player at a Holo-Crypt" do
+      rules(:gentle, %{force_rez_ms: 150})
+      zone = open_world()
+      guid = enter(zone, connection(), character: [level: @level])
+      collect_packets(200)
+
+      assert die(zone, guid).force_ms == 150
+      assert_receive {:teleport_to, %{source: :holocrypt}}, 2_000
+      assert health(zone, guid) == max_health(zone, guid)
+    end
+  end
+
+  describe "retail" do
+    test "a 10 s countdown, a level-squared cost and, once used, a one-hour cooldown for a free account" do
+      rules(:retail, %{countdown_ms: 0})
+      zone = open_world()
+      Wallet.set_memory(7_701, 1_000)
+      guid = enter(zone, connection(), character: [level: @level])
+      collect_packets(200)
+
+      s = die(zone, guid)
+      assert s.cost == 4 * @level * @level
+      assert s.force_ms == 1_800_000
+
+      Instance.resurrect(zone, guid, Death.flag(:wake_here))
+      await_packet(:server_entity_death_state)
+      assert Wallet.credits(7_701) == 1_000 - 36
+
+      assert die(zone, guid).wake_here_ms in 3_500_000..3_600_000
+    end
+  end
+
+  describe "instances" do
+    test "Holo-Crypt (the start) and Exit Instance, no Wake Here" do
+      rules(:gentle, %{countdown_ms: 0})
+
+      zone =
+        start_zone(
+          world_id: @protogames_academy,
+          instance_id: 800_000 + System.unique_integer([:positive]),
+          instance: %{kind: :dungeon, difficulty: 0, owner: {:solo, 1}}
+        )
+
+      guid = enter(zone, connection(), position: {-24_400.0, -974.0, -28_977.0}, character: [level: 10])
+      collect_packets(300)
+
+      s = die(zone, guid)
+      assert s.flags == Death.flag(:holocrypt) + Death.flag(:exit_instance)
+      assert s.cost == 0
+
+      Instance.resurrect(zone, guid, Death.flag(:wake_here))
+      assert show(await_packet(:server_resurrection_show)).flags == s.flags
+
+      Instance.resurrect(zone, guid, Death.flag(:holocrypt))
+      assert_receive {:teleport_to, %{source: :holocrypt, world_id: @protogames_academy}}, 2_000
+    end
+  end
+
+  describe "another player's resurrection" do
+    test "a Medic's Resuscitate offers it (ServerResurrectRequest, ServerResurrectionUpdate); accepting brings the player back" do
+      rules(:gentle, %{countdown_ms: 0})
+      zone = open_world()
+      dead = enter(zone, connection(), character: [level: @level])
+      collect_packets(200)
+      die(zone, dead)
+
+      # A Medic five units away targets the body and resurrects it: Resuscitate (30330, 8 s cast),
+      # whose Resurrect effect (0x10) offers 25% health.
+      medic_conn = connection()
+      medic = enter(zone, medic_conn, id: 7_702, position: {5.0, 0.0, 0.0}, character: [level: @level, class: 4])
+      Instance.set_target(zone, medic, dead)
+      Instance.resurrect_other(zone, medic)
+
+      request = await_packet(:server_resurrect_request, 12_000)
+      assert <<^medic::little-32, _::binary>> = request
+      <<flags::8, second::8>> = await_packet(:server_resurrection_update)
+      assert flags == Death.flag(:wake_here) + Death.flag(:holocrypt) + Death.flag(:caster)
+      assert Bitwise.band(second, 1) == 1
+
+      Instance.resurrect(zone, dead, Death.flag(:caster))
+      await_packet(:server_entity_death_state)
+      assert health(zone, dead) == round(max_health(zone, dead) * 0.25)
+    end
+  end
+end

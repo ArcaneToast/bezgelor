@@ -2,7 +2,8 @@ defmodule BezgelorDb.CharacterServices do
   @moduledoc """
   A character's everyday-service state: the bind point (BindPoint.tbl row), the
   ExtraBankSlots entitlement bought for the bank, and when the Recall cooldown
-  ends (`characters.bind_point_id`, `bank_slots_bought`, `recall_ready_at`).
+  ends (`characters.bind_point_id`, `bank_slots_bought`, `recall_ready_at`),
+  and when the death dialog's Wake Here cooldown ends (`wake_here_ready_at`).
 
   Plain reads and writes; the rules (which bind points exist, what a bank slot
   costs, the cooldown) live in `BezgelorWorld.BindPoint`, `BezgelorWorld.Bank`
@@ -17,7 +18,8 @@ defmodule BezgelorDb.CharacterServices do
   @type state :: %{
           bind_point_id: non_neg_integer(),
           bank_slots_bought: non_neg_integer(),
-          recall_ready_at: DateTime.t() | nil
+          recall_ready_at: DateTime.t() | nil,
+          wake_here_ready_at: DateTime.t() | nil
         }
 
   @doc "The service state of a character, or nil when it doesn't exist."
@@ -28,7 +30,8 @@ defmodule BezgelorDb.CharacterServices do
     |> select([c], %{
       bind_point_id: c.bind_point_id,
       bank_slots_bought: c.bank_slots_bought,
-      recall_ready_at: c.recall_ready_at
+      recall_ready_at: c.recall_ready_at,
+      wake_here_ready_at: c.wake_here_ready_at
     })
     |> Repo.one()
   end
@@ -49,6 +52,12 @@ defmodule BezgelorDb.CharacterServices do
   @spec set_recall_ready_at(integer(), DateTime.t() | nil) :: :ok | {:error, :not_found}
   def set_recall_ready_at(character_id, ready_at) do
     write(character_id, recall_ready_at: ready_at && DateTime.truncate(ready_at, :second))
+  end
+
+  @doc "Record when the Wake Here cooldown ends (nil clears it; `BezgelorWorld.Death`)."
+  @spec set_wake_here_ready_at(integer(), DateTime.t() | nil) :: :ok | {:error, :not_found}
+  def set_wake_here_ready_at(character_id, ready_at) do
+    write(character_id, wake_here_ready_at: ready_at && DateTime.truncate(ready_at, :second))
   end
 
   @doc """
