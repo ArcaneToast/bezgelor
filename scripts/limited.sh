@@ -25,7 +25,8 @@
 #   LIMIT_MAX_LOAD extra slots open only below this load (default 12)
 #   LIMIT_POLL     seconds between attempts while waiting (default 15)
 #   LIMIT_OURS_MAX at most this many slots held by this repo's jobs at once
-#                  (default LIMIT_SLOTS - 1), so other sessions always have one
+#                  (default LIMIT_SLOTS - 1), so other sessions always have one;
+#                  exceeded only while no other session's job waits and there is room
 #   LIMIT_LIGHT_WAIT a light job waits at most this long (default 1800 s) for
 #                  LIMIT_RESERVE + 2 GB to be available before it starts
 #   LIMIT_TIMEOUT  heavy jobs are killed after this long (default 60m), so an
@@ -93,10 +94,24 @@ if [ "${LIMIT_HEAVY:-0}" = "1" ] && [ -z "${LIMIT_SLOT_HELD:-}" ]; then
     lslocks -n -o PID,BLOCKER,PATH 2>/dev/null | awk 'NF == 2 && $2 ~ /heavy/ {print $1}' | sort -u |
       while read -r pid; do readlink "/proc/$pid/cwd" 2>/dev/null; done | grep -c "^${LIMIT_OURS_PREFIX:-<repo>}" || true
   }
+  # How many jobs of other sessions wait for a slot right now: flock waiters on a
+  # slot (lslocks shows them with a blocker) and pollers marked in .heavy.waiting.
+  others_waiting() {
+    {
+      lslocks -n -o PID,BLOCKER,PATH 2>/dev/null | awk 'NF == 3 && $3 ~ /heavy/ {print $1}'
+      ls "${HOME}/.heavy.waiting" 2>/dev/null
+    } | sort -u | while read -r pid; do
+      [ -d "/proc/$pid" ] || continue
+      readlink "/proc/$pid/cwd" 2>/dev/null
+    done | grep -vc "^${LIMIT_OURS_PREFIX:-<repo>}" || true
+  }
   while :; do
     # Leave at least one slot to the other sessions on this host: ours hold at
-    # most LIMIT_OURS_MAX (default: slots - 1) at a time.
-    if [ "$(ours_holding)" -ge "${LIMIT_OURS_MAX:-$(( ${LIMIT_SLOTS:-3} - 1 ))}" ]; then
+    # most LIMIT_OURS_MAX (default: slots - 1) at a time, unless no other session
+    # is waiting and the machine has room, so a free slot doesn't sit idle while
+    # our jobs queue (the room check below still applies).
+    if [ "$(ours_holding)" -ge "${LIMIT_OURS_MAX:-$(( ${LIMIT_SLOTS:-3} - 1 ))}" ] &&
+       { [ "$(others_waiting)" -gt 0 ] || ! room; }; then
       [ "$waited" = 0 ] && echo "[limited.sh] our jobs already hold their share of slots; waiting" >&2
       sleep "${LIMIT_POLL:-15}"; waited=$((waited + ${LIMIT_POLL:-15})); continue
     fi
