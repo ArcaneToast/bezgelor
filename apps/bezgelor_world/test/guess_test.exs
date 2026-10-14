@@ -70,6 +70,16 @@ defmodule BezgelorWorld.GuessTest do
     end
   end
 
+  test "the chat handler's !help names !progress, never !guess or !wip" do
+    {[{:server_chat, payload}], _state} =
+      BezgelorWorld.Handler.ClientChatHandler.command("help", %{session_data: %{character_id: 1}})
+
+    help = system_text(payload)
+    assert help =~ "!progress"
+    refute help =~ "!guess"
+    refute help =~ "!wip"
+  end
+
   # The text of a System-channel ServerChat, up to and including the wide string.
   defp system_text(payload) do
     {:ok, 2, r} = PacketReader.read_bits(PacketReader.new(payload), 14)
