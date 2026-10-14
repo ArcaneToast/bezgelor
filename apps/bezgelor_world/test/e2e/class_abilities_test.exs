@@ -24,9 +24,12 @@ defmodule BezgelorWorld.E2E.ClassAbilitiesTest do
   @position {4150.8, -724.1, -5382.8}
   @yetis [11945, 11948, 51126]
 
-  # Resources to top up before each cast: Resource1 (Psi Points, Volatility,
-  # Actuators), Suit Power (8), Spell Power (9), Focus (15).
-  @resources [{6, 100}, {8, 100}, {9, 100}, {15, 1000}]
+  # Resources to top up before each cast: Resource1 (Kinetic Energy, Psi
+  # Points, Volatility, Actuators), Suit Power (8), Spell Power (9), Focus
+  # (15), each clamped to the class's maximum. Resource1 fills completely:
+  # Rampage needs 250 Kinetic Energy, which +100 only reached when Relentless
+  # Strikes had landed before it, so a deflected strike failed the run.
+  @resources [{6, 1000}, {8, 100}, {9, 100}, {15, 1000}]
 
   setup_all do
     {:ok, _} =
