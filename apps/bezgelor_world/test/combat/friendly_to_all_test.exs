@@ -53,6 +53,23 @@ defmodule BezgelorWorld.Combat.FriendlyToAllTest do
     end
   end
 
+  test "a neutral quest giver (Protostar) can't be hurt at default reputation; at Reviled it can", ctx do
+    # 13646 Senior Security Specialist, Protostar (255): neutral to the Exiles' rows.
+    player = enter_player(ctx.zone, 4, position: @pos, class: 1, level: 1, health: 5_000, faction: 167)
+    on_exit(fn -> BezgelorWorld.Progress.ReputationCache.delete(4) end)
+    giver = spawn_creature(ctx.world_id, ahead(@pos, 0.0, 2.5), creature_id: 13_646, level: 1, health: 400, faction: 255)
+
+    cast(ctx.zone, player, @warrior_builder, giver)
+    Process.sleep(1_200)
+    cast(ctx.zone, player, @warrior_builder, giver, 2)
+    Process.sleep(1_500)
+    assert creature(ctx.zone, giver).entity.health == 400
+
+    # The reputation the player's tracker holds (here written directly).
+    BezgelorWorld.Progress.ReputationCache.put(4, %{255 => -40_000.0})
+    assert hit?(ctx, player, giver, 400)
+  end
+
   test "a creature of the player's own side still can't be hurt", ctx do
     # 167 (Exiles) -> 171 (Exile NPC) is Beloved.
     player = enter_player(ctx.zone, 3, position: @pos, class: 1, level: 1, health: 5_000, faction: 167)

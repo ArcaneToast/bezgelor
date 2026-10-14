@@ -535,15 +535,28 @@ Within each area the most gameplay-relevant entries come first.
   keeps them from attacking first. NexusForever reads the target's rows first,
   which made them friendly. Applying the player's view to the server's damage
   checks both ways, and keeping NexusForever's rule for creature aggression and
-  creature-against-creature, is our choice. Open: player reputation, which the
-  client asks before the rows, is not modelled, so creatures of the "X
+  creature-against-creature, is our choice. The player's reputation comes
+  first, as in the client (callback 0x1403cac00: overrides, then the
+  reputation list; the target or its nearest ancestor with an amount, on the
+  reputation ladder); the zones read it from `Progress.ReputationCache`, which
+  each character's tracker keeps current. The client has no default-standing
+  table: with no amount it falls back to the rows, so creatures of the "X
   Friendly" local factions (Lopp Friendly 363, Protostar 255, Naturalists 615)
-  are neutral to players too and can be hit; a heal still reaches them
-  (`SupportEffects.healable?/2` keeps NexusForever's rule). Where:
-  `faction.ex` `client_level/2`, `units_hostile?/2`; `spell/caster.ex`
-  `can_damage?/2`; `spell/aura_effects.ex`, `spell/support_effects.ex`,
-  `zone/pets.ex`, `why/target.ex`. Status: reference (client rule), designed
-  (where it applies).
+  are neutral to a player with default reputation. A heal still reaches neutral
+  units (`SupportEffects.healable?/2` keeps NexusForever's rule). Where:
+  `faction.ex` `client_level/3`, `units_hostile?/2`; `progress/reputation_cache.ex`;
+  `spell/caster.ex` `can_damage?/2`; `spell/aura_effects.ex`,
+  `spell/support_effects.ex`, `zone/pets.ex`, `why/target.ex`. Status:
+  reference (client rule), designed (where it applies).
+- **A neutral service NPC can't be fought by players.** A creature the player
+  sees as neutral (above) that gives or receives quests (Creature2
+  `questIdGiven00..24` / `questIdReceive00..24`) or is a vendor takes no player
+  damage and deals none to players; hostile ones still can be fought (a
+  Reviled reputation, the other side's quest givers). The client would let the
+  player try (it shows them neutral); this keeps quest givers and shopkeepers
+  of neutral local factions from being killed by accident. No retail source
+  says either way. Where: `faction.ex` `service_npc?/1`; `why/target.ex` says
+  so. Status: designed, guess.
 - **AI turrets (EntityType 13) can be attacked, and never move.** NexusForever's
   AiTurretEntity is not a unit; Quest2 kill objectives name CreationTypeEnum 13
   creatures (objectives 21288/21316, "Interrupt the Sim-Turret ... then destroy

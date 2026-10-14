@@ -52,6 +52,8 @@ defmodule BezgelorWorld.Spell.Unit do
       rotation: entity.rotation,
       hit_radius: @default_hit_radius,
       faction: Map.get(character, :faction_id) || 166,
+      # Faction2 id -> reputation amount (the client asks it before the faction rows).
+      reputation: BezgelorWorld.Progress.ReputationCache.get(Map.get(character, :id)),
       level: level,
       health: entity.health || 0,
       max_health: entity.max_health || entity.health || 0,
@@ -83,6 +85,9 @@ defmodule BezgelorWorld.Spell.Unit do
       position: entity.position,
       rotation: entity.rotation,
       hit_radius: hit_radius(entity.creature_id),
+      creature_id: entity.creature_id,
+      # A vendor spawn (the designed service-NPC protection, Faction.units_hostile?/2).
+      vendor?: spawn_def[:vendor] == true,
       faction: faction,
       level: entity.level || 1,
       health: entity.health || 0,

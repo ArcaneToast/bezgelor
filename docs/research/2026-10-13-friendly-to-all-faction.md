@@ -61,11 +61,22 @@ Firewalker Jarrok, Cubig Squared and Arsenax Severus.
 
 ## The rule now
 
-* `Faction.client_level/2` and `client_disposition/2` port the client's
-  function. Reputation is not modelled.
+* `Faction.client_level/3` and `client_disposition/3` port the client's
+  function, the player's reputation included. The client's callback
+  (0x1403cac00) looks the faction up in the reputation overrides, then in the
+  reputation list the server sent; the first of the target and its ancestors
+  with an amount gives the level on the ladder (0x1407a2a00). There is no
+  default-standing table: with no amount the rows decide, and a new entry
+  starts from the row level (0x140787690). The zones read each online
+  character's amounts from `Progress.ReputationCache`, kept current by the
+  character's tracker.
 * `Faction.units_hostile?/2` decides whether one unit may hurt another. Between
   a player (or a player's pet) and a creature, in either direction, it uses the
-  player's view: not friendly means a hit lands. Between creatures it keeps
+  player's view: hostile means a hit lands, friendly means it doesn't, and
+  neutral means it lands unless the creature is a service NPC (a quest giver or
+  receiver, or a vendor). That last part is designed: the client would let the
+  player try, but nothing says retail let quest givers of neutral local
+  factions (Protostar, Lopp) be killed. Between creatures it keeps
   NexusForever's `target.CanAttack(caster)`. Creature aggression
   (`Zone.CreatureCombat`) keeps NexusForever's rule too, so a 219 unit still
   never starts a fight.
@@ -94,7 +105,8 @@ The mines (21287 and the rest) are activated, not attacked.
   and creature against creature.
 * `test/combat/friendly_to_all_test.exs`: a Warrior's real cast damages the
   Sim-Turret (EntityType 13, faction 219) and the construct, for both factions;
-  a creature of the player's own side still takes nothing.
+  a creature of the player's own side still takes nothing; a Protostar quest
+  giver (13646) takes nothing at default reputation and can be hit at Reviled.
 * `test/bezgelor_world/tutorial/npe_flow_test.exs`: every kill is the player's
   own cast. The Dominion run now plays its lane (Daguns, mines, turrets, Elite
   Exiles).
@@ -104,11 +116,12 @@ The mines (21287 and the rest) are activated, not attacked.
 
 ## Open questions
 
-* **Reputation.** The client asks the player's reputation before the rows. We
-  do not model that, so creatures of the "X Friendly" local factions (Lopp
-  Friendly 363, Protostar 255, Naturalists 615 and others) are neutral to
-  players and can be hit. The client shows them neutral too, unless the server
-  sends a reputation for that faction.
+* **Default reputation.** With no reputation amount, the client sees the "X
+  Friendly" local factions (Lopp Friendly 363, Protostar 255, Naturalists 615
+  and others) as neutral, nameplates included. Their quest givers and vendors
+  are protected by our service-NPC rule; their other creatures (a Protostar
+  bot with no quests) can be hit. Whether retail sent starting reputations for
+  these factions is unknown; nothing in the client's tables gives one.
 * **The turret's mechanic is not built.** It should cast "Charging" (85469, an
   8 s cast) while immune to damage ("Turret Immune" 85474, SpellEffectImmunity
   to Damage). An interrupt applies "Moment of Opportunity" (85472), which

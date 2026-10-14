@@ -65,6 +65,23 @@ defmodule BezgelorWorld.FactionTest do
     end
   end
 
+  describe "the player's reputation (asked before the rows)" do
+    test "an amount with the faction or an ancestor sets the level, on the client's ladder" do
+      # 255 Protostar (parent 232): no row of the Exiles towards either.
+      assert Faction.client_level(@exile, 255) == 5
+      assert Faction.client_level(@exile, 255, %{255 => 8_000.0}) == 8
+      assert Faction.client_disposition(@exile, 255, %{232 => 8_000.0}) == :friendly
+      assert Faction.client_disposition(@exile, 255, %{255 => -40_000.0}) == :hostile
+      # The target's own amount beats its ancestor's.
+      assert Faction.client_level(@exile, 255, %{255 => 0.0, 232 => 40_000.0}) == 5
+    end
+
+    test "reputation beats the rows (the Exile NPCs at Reviled)" do
+      assert Faction.client_disposition(@exile, 171) == :friendly
+      assert Faction.client_disposition(@exile, 171, %{171 => -40_000.0}) == :hostile
+    end
+  end
+
   describe "units_hostile?/2" do
     @player %{type: :player, faction: @exile}
 
@@ -72,6 +89,25 @@ defmodule BezgelorWorld.FactionTest do
       turret = %{type: :creature, faction: 219}
       assert Faction.units_hostile?(@player, turret)
       assert Faction.units_hostile?(turret, @player)
+    end
+
+    test "a neutral quest giver can't be fought; a neutral 219 Sim-Turret can" do
+      # 13646 Senior Security Specialist (Protostar 255, gives quest 3891).
+      giver = %{type: :creature, faction: 255, creature_id: 13_646}
+      assert Faction.service_npc?(giver)
+      refute Faction.units_hostile?(@player, giver)
+      refute Faction.units_hostile?(giver, @player)
+      # Reviled with Protostar: the player sees it hostile, quests or not.
+      assert Faction.units_hostile?(Map.put(@player, :reputation, %{255 => -40_000.0}), giver)
+
+      turret = %{type: :creature, faction: 219, creature_id: 73_494}
+      refute Faction.service_npc?(turret)
+      assert Faction.units_hostile?(@player, turret)
+      assert Faction.units_hostile?(%{@player | faction: @dominion}, %{turret | creature_id: 74_862})
+    end
+
+    test "a vendor spawn is a service NPC" do
+      assert Faction.service_npc?(%{type: :creature, faction: 219, creature_id: 73_494, vendor?: true})
     end
 
     test "a player's own side's NPCs stay friendly both ways" do

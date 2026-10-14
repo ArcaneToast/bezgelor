@@ -10,12 +10,17 @@ defmodule BezgelorWorld.Faction do
   faction, then the unit's faction and its ancestors for a friendship towards
   the target; with neither, it is neutral.
 
-  Player reputation (NexusForever `Player.GetDispositionTo`) is not modelled yet.
-
   ## The client's rule, and fights between a player and a creature
 
-  The client computes a disposition differently (`client_level/2`): only the
-  unit's own side counts. `CFactionTable::GetFactionLevel` (client 0x140787760,
+  The client computes a disposition differently (`client_level/3`): only the
+  unit's own side counts. For the player, its reputation comes first: the
+  faction table's callback (0x1403cac00) looks the target faction up in the
+  reputation overrides (ServerReputationOverrideAdd) and then in the reputation
+  list the server sent (ServerPlayerCreate, ServerReputationUpdate); the first
+  of the target and its ancestors with an amount gives the level on the
+  reputation ladder (0x1407a2a00). There is no default standing table: a
+  faction the player has no amount with falls through to the rows below (and a
+  new reputation entry starts from that row level, 0x140787690). `CFactionTable::GetFactionLevel` (client 0x140787760,
   vtable 0x140b77da0 + 0x28) looks for a relationship row *of the unit's own
   faction or an ancestor* towards the other faction or one of its ancestors
   (outer loop over the other faction's ancestors). A CFactionData only takes
@@ -36,10 +41,19 @@ defmodule BezgelorWorld.Faction do
   Firewalker Jarrok), could be fought, while their own view (219 is Beloved with
   165 and 164) keeps them from attacking anyone first.
 
-  `units_hostile?/2` uses that player's view for any hit between a player (or a
-  player's pet) and a creature, in both directions. Between creatures, and for
-  a creature's own aggression (`Zone.CreatureCombat`), the NexusForever rule
-  above stays (designed: docs/design/designed-values.md, Combat).
+  The same holds for the "X Friendly" local factions (Lopp Friendly 363,
+  Protostar 255, ...): their rows are friendly towards players, the players'
+  rows don't name them, so without reputation the client sees their quest
+  givers and vendors as neutral too.
+
+  `units_hostile?/2` uses that player's view (with the player's reputation,
+  `Progress.ReputationCache`) for any hit between a player (or a player's pet)
+  and a creature, in both directions, with one designed addition: a *neutral*
+  service NPC (a quest giver or receiver, or a vendor) can't be fought, so
+  quest givers and shopkeepers of neutral factions aren't killed by accident.
+  Between creatures, and for a creature's own aggression
+  (`Zone.CreatureCombat`), the NexusForever rule above stays (designed:
+  docs/design/designed-values.md, Combat: creatures).
   """
 
   alias BezgelorData.Store
@@ -72,33 +86,41 @@ defmodule BezgelorWorld.Faction do
 
   @doc """
   The client's faction level (0..10) of a unit of faction `own` towards
-  faction `target` (`CFactionTable::GetFactionLevel`, see the module doc): the
-  first relationship row of `own` or an ancestor towards `target` or an
-  ancestor (the target's ancestors outermost), else 10 when both are the same
-  faction and 5 otherwise. (A player's reputation, which the client asks
-  first, is not modelled.)
-  """
-  @spec client_level(non_neg_integer(), non_neg_integer()) :: non_neg_integer()
-  def client_level(own, target) do
-    own_chain = ancestors(own)
+  faction `target` (`CFactionTable::GetFactionLevel`, see the module doc).
 
-    Enum.find_value(ancestors(target), fn t -> Enum.find_value(own_chain, &own_row_level(&1, t)) end) ||
+  For a player, `reputation` (`Faction2 id -> amount`, what the server sent
+  it) comes first: its amount with `target` or the nearest ancestor that has
+  one, as a level on the client's ladder (`Progress.Reputation.level/1`; the
+  client's callback 0x1403cac00 reads the reputation overrides, then the
+  reputation list). Then the first relationship row of `own` or an ancestor
+  towards `target` or an ancestor (the target's ancestors outermost), else 10
+  when both are the same faction and 5 otherwise.
+  """
+  @spec client_level(non_neg_integer(), non_neg_integer(), map()) :: non_neg_integer()
+  def client_level(own, target, reputation \\ %{}) do
+    target_chain = ancestors(target)
+
+    reputation_level(target_chain, reputation) ||
+      Enum.find_value(target_chain, fn t -> Enum.find_value(ancestors(own), &own_row_level(&1, t)) end) ||
       if(own == target, do: @level_beloved, else: @level_neutral)
   end
 
-  @doc "The client's disposition of a unit of faction `own` towards faction `target` (`client_level/2`)."
-  @spec client_disposition(non_neg_integer(), non_neg_integer()) :: disposition()
-  def client_disposition(own, target), do: level_disposition(client_level(own, target))
+  @doc "The client's disposition of a unit of faction `own` towards faction `target` (`client_level/3`)."
+  @spec client_disposition(non_neg_integer(), non_neg_integer(), map()) :: disposition()
+  def client_disposition(own, target, reputation \\ %{}), do: level_disposition(client_level(own, target, reputation))
 
   @doc """
   Can `attacker` hurt `victim` as far as factions go? Both are spell units
-  (`:faction`, `:type`, and `:owner_guid` for a pet).
+  (`:faction`, `:type`, `:reputation` for a player, `:owner_guid` for a pet,
+  `:creature_id` and `:vendor?` for a creature).
 
-  Between a player (or a player's pet) and a creature, in either direction: the
-  player's view of the creature's faction is not friendly (the client's rule,
-  `client_disposition/2`). Between two creatures: NexusForever's
-  `target.CanAttack(caster)`, `can_attack?(victim, attacker)`. Players against
-  players are the duel and PvP rules' business.
+  Between a player (or a player's pet) and a creature, in either direction, the
+  player's view of the creature's faction (the client's rule,
+  `client_disposition/3`, with the player's reputation) decides: hostile, yes;
+  friendly, no; neutral, yes unless the creature is a service NPC
+  (`service_npc?/1`, designed: see the module doc). Between two creatures:
+  NexusForever's `target.CanAttack(caster)`, `can_attack?(victim, attacker)`.
+  Players against players are the duel and PvP rules' business.
   """
   @spec units_hostile?(map(), map()) :: boolean()
   def units_hostile?(attacker, victim) do
@@ -107,10 +129,42 @@ defmodule BezgelorWorld.Faction do
     v = Map.get(victim, :faction) || 166
 
     case {player_side?(attacker), player_side?(victim)} do
-      {true, false} -> client_disposition(a, v) != :friendly
-      {false, true} -> client_disposition(v, a) != :friendly
+      {true, false} -> player_may_fight?(client_disposition(a, v, Map.get(attacker, :reputation) || %{}), victim)
+      {false, true} -> player_may_fight?(client_disposition(v, a, Map.get(victim, :reputation) || %{}), attacker)
       _ -> can_attack?(v, a)
     end
+  end
+
+  defp player_may_fight?(:hostile, _creature), do: true
+  defp player_may_fight?(:neutral, creature), do: not service_npc?(creature)
+  defp player_may_fight?(:friendly, _creature), do: false
+
+  @doc """
+  A creature players deal with rather than fight: it gives or receives quests
+  (Creature2 `questIdGiven00..24` / `questIdReceive00..24`) or is a vendor.
+  Designed: one the player sees as neutral can't be hurt by players, nor hurt
+  them (see the module doc).
+  """
+  @spec service_npc?(map()) :: boolean()
+  def service_npc?(%{vendor?: true}), do: true
+
+  def service_npc?(%{creature_id: id}) when is_integer(id) and id > 0 do
+    Store.get_quests_for_creature_giver(id) != [] or Store.get_quests_for_creature_receiver(id) != [] or
+      match?({:ok, _}, Store.get_vendor_by_creature(id))
+  end
+
+  def service_npc?(_unit), do: false
+
+  # The player's reputation with the target or its nearest ancestor that has one.
+  defp reputation_level(_chain, reputation) when map_size(reputation) == 0, do: nil
+
+  defp reputation_level(chain, reputation) do
+    Enum.find_value(chain, fn t ->
+      case Map.fetch(reputation, t) do
+        {:ok, amount} when is_number(amount) -> BezgelorWorld.Progress.Reputation.level(amount)
+        _ -> nil
+      end
+    end)
   end
 
   defp player_side?(unit), do: Map.get(unit, :type) == :player or Map.get(unit, :owner_guid) != nil

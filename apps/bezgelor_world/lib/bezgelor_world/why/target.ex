@@ -6,7 +6,7 @@ defmodule BezgelorWorld.Why.Target do
     * **A quest giver**: the quests it offers that the player cannot take, and why
       (`BezgelorWorld.Why.Quest`), and the quests of the log it receives that cannot be handed in.
     * **A creature that cannot be attacked**: the faction rule the server's spells use
-      (the player's view, `BezgelorWorld.Faction.client_disposition/2`: anything not friendly can be attacked), and a
+      (the player's view, `BezgelorWorld.Faction.units_hostile?/2`: hostile, or neutral and not a quest giver or vendor), and a
       creature that is evading (running back to its spot, out of the fight).
     * **A unit that cannot be used**: the Prerequisite.tbl entries the client checks before
       activating it (Creature2 `prerequisiteIdActivateSpell00..03`), explained by
@@ -155,13 +155,18 @@ defmodule BezgelorWorld.Why.Target do
 
   defp state_findings(%{dead?: false, type: :creature} = target, snap) do
     mine = Map.get(snap.character, :faction_id)
+    reputation = BezgelorWorld.Progress.ReputationCache.get(Map.get(snap.character, :id))
+    view = is_integer(target.faction) and target.faction > 0 and is_integer(mine) and Faction.client_disposition(mine, target.faction, reputation)
 
     cond do
       target.ai_state == :evade ->
         [%{kind: :blocked, text: "It is running back to where it started (evading), so it cannot be hurt until it arrives."}]
 
-      is_integer(target.faction) and target.faction > 0 and is_integer(mine) and Faction.client_disposition(mine, target.faction) == :friendly ->
+      view == :friendly ->
         [%{kind: :blocked, text: "It is friendly to your faction, so you cannot attack it."}]
+
+      view == :neutral and Faction.service_npc?(%{creature_id: target.creature_id}) ->
+        [%{kind: :blocked, text: "It is neutral and offers quests or wares, so it cannot be attacked."}]
 
       true ->
         []
