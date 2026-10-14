@@ -4,12 +4,14 @@ defmodule BezgelorWorld.Zone.HousingDoors do
   has the reasoning).
 
   * `report/4`: ClientHousingPlaceDecor for the house's door decor: the zone
-    spawns the decor's active prop (Creature2 72338, an invisible character)
-    at the reported place, passive, and tells every player in the residence
-    which decor it belongs to (ServerHousingAttachUnitToDecorItem). That is
-    what makes the client show the door's interact marker. A player entering
-    later is told by `introduce/2`. A different door (a remodel) replaces the
-    units.
+    spawns a door unit at the reported place: Creature2 47115 "Concealed Door"
+    ("Opening") for the door outside and 47118 ("Exiting") for the one inside,
+    each with the generic Activate spell (Spell4 1817, 2 s, 3 m) and the
+    invisible model, passive. Using it (ClientActivateUnitCast) is the door:
+    `used/3` runs `interact/3`. A different door (a remodel) replaces the units.
+    The client's own door marker (Creature2 72338, the decor's active prop,
+    attached with ServerHousingAttachUnitToDecorItem) did not work: see
+    `docs/research/2026-10-11-housing.md`, "The door, third try".
   * `interact/3`: ClientHousingDoorInteraction: the player moves to the
     other side of the door (the zone tells its connection to teleport; same
     instance, so only the map entry repeats).
@@ -18,9 +20,8 @@ defmodule BezgelorWorld.Zone.HousingDoors do
   :use | :refused`).
   """
 
-  alias BezgelorWorld.Housing.Doors
-  alias BezgelorWorld.Housing.Props
-  alias BezgelorWorld.Zone.{Creatures, HousingProps}
+  alias BezgelorWorld.Housing.{Doors, Exit}
+  alias BezgelorWorld.Zone.Creatures
 
   require Logger
 
@@ -79,8 +80,9 @@ defmodule BezgelorWorld.Zone.HousingDoors do
     do: abs(ax - bx) < 0.5 and abs(ay - by) < 0.5 and abs(az - bz) < 0.5
 
   defp spawn_door(state, r, ctx, door) do
-    creature = Doors.active_prop(door.decor_info_id)
     {x, y, z} = door.position
+    ground = elem(BezgelorWorld.Housing.Plugs.anchor(r.property_info_id, 0), 1)
+    creature = Doors.unit_creature(y, ground)
 
     spawn_def = %{
       entity_type: 0,
@@ -88,7 +90,7 @@ defmodule BezgelorWorld.Zone.HousingDoors do
       position: [x, y, z],
       rotation: {elem(BezgelorProtocol.Teleport.to_euler(door.rotation), 0), 0.0, 0.0},
       area_id: 0,
-      display_info: Props.display_info(creature),
+      display_info: Exit.display_info(),
       outfit_info: 0,
       faction1: 0,
       faction2: 0,
@@ -112,11 +114,6 @@ defmodule BezgelorWorld.Zone.HousingDoors do
 
         :telemetry.execute([:bezgelor, :housing, :door], %{count: 1}, %{action: :spawn})
 
-        if attach?() do
-          for {_g, %{connection: pid}} <- state.player_info,
-              do: HousingProps.send_attach(pid, r.id, door.decor_id, guid)
-        end
-
         door = %{door | guid: guid}
         %{state | zone_creatures: cs, housing: Map.put(state.housing, :doors, doors(state) ++ [door])}
 
@@ -130,25 +127,6 @@ defmodule BezgelorWorld.Zone.HousingDoors do
     cs = Enum.reduce(doors(state), state.zone_creatures, fn %{guid: guid}, cs -> Creatures.remove(cs, guid) end)
     %{state | zone_creatures: cs, housing: Map.put(state.housing, :doors, [])}
   end
-
-  @doc "Tell a player entering the residence which units are the doors."
-  @spec introduce(map(), pid()) :: :ok
-  def introduce(%{housing: %{residence: r}} = state, connection) do
-    if attach?() do
-      for %{decor_id: decor_id, guid: guid} <- doors(state),
-          do: HousingProps.send_attach(connection, r.id, decor_id, guid)
-    end
-
-    :ok
-  end
-
-  def introduce(_state, _connection), do: :ok
-
-  # An attached unit is a decor's prop to the client: its flags become 0x40A3 and its
-  # activations (the door marker among them) are recomputed to none (`0x1405aea60` sets them,
-  # `0x140479560` returns early on 0x4000). So the door units are not attached
-  # unless `config :bezgelor_world, :housing_door_attach, true`.
-  defp attach?, do: Application.get_env(:bezgelor_world, :housing_door_attach, false)
 
   @doc """
   Player `guid` activated unit `unit_id` (ClientActivateUnit / ClientActivateUnitCast): if it is

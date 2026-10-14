@@ -382,7 +382,19 @@ defmodule BezgelorWorld.E2E.HousingSessionTest do
 
     o = TestClient.clear(o)
 
-    # F on the door: inside, then outside again.
+    # F on the door's unit (the Activate spell cast, as at the exit pad): inside, then outside again.
+    {world_id2, instance_id2} = key_of(ctx.owner.character.id)
+    zone2 = :sys.get_state(Instance.via_tuple(world_id2, instance_id2))
+    outside_door = Enum.find(zone2.housing.doors, fn %{position: {_, y, _}} -> y > -760 end)
+    o = TestClient.send_packet(o, :client_activate_unit_cast, <<1::little-32, outside_door.guid::little-32>>)
+    {o, @house} = change_world(o)
+    o = loaded(o)
+    inside_door = Enum.find(:sys.get_state(Instance.via_tuple(world_id2, instance_id2)).housing.doors, fn %{position: {_, y, _}} -> y < -760 end)
+    o = TestClient.send_packet(o, :client_activate_unit_cast, <<2::little-32, inside_door.guid::little-32>>)
+    {o, @house} = change_world(o)
+    o = loaded(o)
+
+    # And the client's own door message does the same.
     door = PacketWriter.new() |> bits(1, 14) |> bits(rid, 64) |> PacketWriter.to_binary()
     o = TestClient.send_packet(o, :client_housing_door_interaction, door)
     {o, @house} = change_world(o)

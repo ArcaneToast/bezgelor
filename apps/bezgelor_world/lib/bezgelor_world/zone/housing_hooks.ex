@@ -168,7 +168,6 @@ defmodule BezgelorWorld.Zone.HousingHooks do
         })
 
         HousingProps.introduce(state, connection)
-        HousingDoors.introduce(state, connection)
         HousingBuffs.entered(state)
 
       _ ->
