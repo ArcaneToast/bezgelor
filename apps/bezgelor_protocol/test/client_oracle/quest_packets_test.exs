@@ -42,6 +42,21 @@ defmodule BezgelorProtocol.ClientOracle.QuestPacketsTest do
       end
     end
 
+    test "a SWAT mission's tool spell on the path tracker (reason 0, source = mission)" do
+      for add <- [true, false] do
+        payload =
+          ClientOracle.encode(ServerQuestSpellShortcut, %ServerQuestSpellShortcut{
+            spell4_id: 58_012,
+            reason: ServerQuestSpellShortcut.reason_path(),
+            source_id: 3181,
+            add: add
+          })
+
+        assert :ok = ClientOracle.accepts?(:server_quest_spell_shortcut, payload)
+        assert {:error, _} = ClientOracle.accepts?(:server_quest_spell_shortcut, binary_part(payload, 0, 3))
+      end
+    end
+
     test "quest and path reasons, the largest Spell4 id" do
       accepts(ServerQuestSpellShortcut, %ServerQuestSpellShortcut{spell4_id: 0x3FFFF, reason: 1, source_id: 0xFFFF_FFFF})
       accepts(ServerQuestSpellShortcut, %ServerQuestSpellShortcut{spell4_id: 1, reason: 0, source_id: 1, add: false})

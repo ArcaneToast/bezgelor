@@ -1,0 +1,163 @@
+# Soldier beacons, the SWAT tool, and the Skywatch hologram
+
+Three findings from the 2026-10-14 client test (Exile Soldier, level 14,
+Galeras and Thayd).
+
+## 1. "SWAT: EMP-athizing with Spiderbots" didn't start
+
+**The mission.** PathMission 3181, Soldier, type 7 (SWAT), episode 51
+(Galeras, WorldZone 29), Exile only. PathSoldierSWAT 131: TargetGroup 8175
+(Creature2 18901 "Crimson Spiderbot"), count 9, VirtualItem 954 (the
+"EMP Gun" icon). Unlock text: "A horde of lonely spiderbots is wandering outside
+our walls. Go show them some EMP-athy with this EMP gun!" Its beacon is
+Creature2 53559 (named after the mission, `pathMissionIdSoldier` 3181, visible to
+Exile only: prerequisite 19, BaseFaction 167).
+
+**What the client sent.** Dev log, 13:00:38 to 13:00:47: ClientEntitySelect,
+then four ClientActivateUnit (4 bytes, the unit id): the F key on the beacon.
+Nothing in the info log answered them.
+
+**Cause.** `Zone.PathHooks.activated/5` handled only holdout beacons (type 0);
+every other Soldier mission's beacon (Assassinate 4, Demolition 5, Rescue 6,
+SWAT 7: 181 missions, every one has a beacon) was ignored, silently.
+
+**What the client expects** (decompiled client, read with capstone):
+
+* The beacon's activation. The unit activation builder (`0x140479560`) asks,
+  for a Soldier, `0x140570810` about the unit's mission. For a non-holdout
+  mission that function returns 2 when the mission is complete, 3 when it is
+  started, and 1 otherwise; only 1 (and 4, a holdout state) gives the unit an
+  activation entry, which is what the client draws as "F - Activate Beacon"
+  (LocalizedEnum 2084 ActivationPrompt_SoldierBeacon). So retail's answer to the
+  F key is the mission becoming Started: then the beacon has nothing to offer.
+* The tool. PathMission GetSpell (`0x140680ec0`) returns a spell only for a
+  mission at least Unlocked, looked up in the client's spell shortcut list under
+  (reason 0, mission id) (`0x1403ba420`). That list is filled by
+  ServerQuestSpellShortcut (0x0176; its handler at `0x1403b9fb0` is the only
+  writer, case 0x0176 of HandleGameMessage). The path tracker draws the spell as
+  a button (PathTracker.lua: `pmMission:GetSpell()`, `ListItemSpell`, an
+  ActionBarButton of content type TSMBar) for Soldier missions.
+* No client table links a mission to its spell. The Spell4 rows are tagged with
+  the mission in their designer descriptions: 58012 "M3181 - Galeras - T1 -
+  SWAT - Emp Gun swap - base" (Path - Soldier spell type 43, 20 s cooldown,
+  30 m, a Proxy of 58009 on the target and a 2.5 s outfit swap on the caster:
+  the gun) and 58009 "Emp Effect - proxy" (a 3 s stun, a 10 s Vulnerability CC
+  state, a 15 s fluff aura: "Blast the target with an EMP, causing their systems
+  to temporarily shut down. The target will be in a state of vulnerability.").
+
+**Fix.**
+* `PathHooks.soldier_beacon/5`: the beacon (ClientActivateUnit or
+  ClientActivateUnitCast) of an Assassinate, Demolition, Rescue or SWAT mission
+  open for the Soldier calls `PlayerPaths.start_mission/2`: started flag set,
+  saved, ServerPathMissionUpdate; again on a started mission only resends the
+  state; nothing for a completed mission or another path (logged at info).
+* `PlayerPaths.mission_shortcuts/1` and `sync_shortcuts/2`: a started,
+  unfinished SWAT mission's tool spell goes on the path tracker
+  (ServerQuestSpellShortcut reason 0, source = mission id), sent again at every
+  world entry, removed when the mission completes or the path changes.
+* ClientCastObjectiveAbility casts it while it is on the tracker
+  (`Zone.Instance` `cast_objective_ability`).
+* Data: `tools/tbl_extractor/path_mission_targets.py` writes `soldier_missions`
+  (beacons and the derived tool spell, each with provenance and basis) into
+  `path_mission_targets.json`; `BezgelorData.Paths.soldier_mission/1` and
+  `soldier_mission_for_beacon/1`.
+* Credit is unchanged: a kill of a target creature counts (9 Crimson
+  Spiderbots). The EMP stuns and makes them vulnerable; whether retail counted
+  only spiderbots hit by the EMP is not in the data (open question).
+
+Logging: `[Path] Character N started path mission M at its beacon`, `... tool
+spell S on the tracker`; telemetry `[:bezgelor, :path, :soldier, :started]`;
+events `path.mission_started`, `path.tool_spell`.
+
+## 2. "F - Activate Beacon" stayed on the screen
+
+**Cause.** The same: the mission never became Started, so the beacon kept its
+activation entry, and the client kept offering it. The HUD prompt
+(HUDAlerts/HUDInteract.lua) is hidden only when the client's interactive unit
+becomes nil (or on a world change); the interactive-unit update
+(`0x1403971c0`, the only site firing `InteractiveUnitChanged`) falls back to the
+player's current target when nothing is near, without a range check, as long as
+the target still has an activation entry, so a targeted beacon kept the prompt
+wherever the player went. With the mission Started the beacon has no entry and
+the prompt goes. The same fault affected every Assassinate, Demolition, Rescue
+and SWAT beacon; all are fixed by the same code. Holdout beacons were already
+handled (they start the holdout script).
+
+## 3. Skywatch: the Stormwing Striker in the Holographic Data Transmitter
+
+**Data.** Creature2 23679: `uiFlags` 0xAF, exactly the display flags of the
+object archetype (6,934 of the 7,599 rows with 0xAF are archetype 29; 0x20 hides
+the nameplate), and the same as the Holographic Data Transmitter's (23682,
+which also carries an attached visual, Spell4VisualGroup 14066); a fighting
+Stormwing Striker (23953) has uiFlags 0 and the aggressive flag 0x4. Scale 0.55
+(other Stormwings 0.7 to 1.4); visibility prerequisite 26701 (quest 4733
+"Skywatch Must Hold" not taken, shared with the XAS Researcher). Its display is
+the ordinary Falkrin model (Creature2DisplayInfo 21650, shared with a dozen
+Falkrin), so the hologram look is not in its model; nothing in the tables
+gives it a hologram material or aura. The capture (NexusForever, Galeras.sql)
+has it as a NonPlayer unit with factions 278/278 at (5744.245, -865.643,
+-2525.666), and the transmitter at (5744.211, -867.251, -2525.755): the same
+x/z within 0.1 m, 1.6 m above the device's base: standing on the projector.
+
+**Why it looked sunk into the device.** We send creatures NexusForever's
+StateDefault; the client then derives the Walk state bit 0x100 and lowers the
+unit onto the terrain (movement tick `0x1405b5070`,
+docs/research/2026-10-09-client-error-logs.md), 1.6 m down, into the device.
+
+**Fix (designed, `Zone.SceneProps`).** A creature with a visibility
+prerequisite, all of uiFlags 0xAF and a non-object archetype is a scene prop:
+not attackable (never aggroes, fights back or takes damage) and sent with the
+explicit state (SetState 0, no Walk bit) so it stays at its captured height.
+24 creatures, 179 captured spawns match: the dead and the prisoners of scenes,
+an apparition, a deactivated agent, the Striker; none is a kill objective. The
+faction stays 278 (what retail sent); if the client lets a player target it, the
+server refuses the attack. Issue #389.
+
+## Tests
+
+* Oracle: `apps/bezgelor_protocol/test/client_oracle/quest_packets_test.exs`
+  (ServerQuestSpellShortcut 58012 / reason 0 / 3181, add and remove, accepted
+  whole and refused cut short); `scene_props_test.exs` (the Striker's
+  ServerEntityCreate with SetState and its captured height, accepted).
+* Zone, every packet through the oracle (`path_missions_zone_test.exs`, "Soldier
+  beacons"): F on the SWAT beacon starts 3181 (state 1) and puts 58012 on the
+  tracker; the tracker cast starts the spell; F again only repeats the state;
+  nine spiderbot kills complete it and remove the tool; a completed mission's
+  beacon does nothing; no cast before the start; a non-Soldier starts nothing.
+* Rules (`mission_rules_test.exs`): beacons to missions, start, tool spells
+  (3181, 716; none for Demolition 665).
+* `scene_props_test.exs`: the rule on the Creature2 rows; the captured Skywatch
+  spawn is not attackable and doesn't aggro.
+
+## Open questions (client)
+
+1. Does the "F - Activate Beacon" prompt go away as soon as the mission starts?
+   (If the client recomputes the beacon's activation only on some other event,
+   it may need walking away and back.)
+2. Does the EMP-athizer button appear on the mission in the path tracker, and
+   does pressing it cast (the server expects ClientCastObjectiveAbility; if
+   nothing happens, the dev log shows what the client sent)?
+3. Did retail count only spiderbots hit by the EMP? Here any kill counts.
+4. The Striker: does it stand on the transmitter now, and can it be targeted?
+   Does it look like a hologram (it has no hologram material in the data)?
+
+## Client test checklist (issue #397; Skywatch: #389)
+
+Tester: Exile, Soldier (`!path activate soldier`, and `!path unlock soldier`
+first if refused), level 14 or more (`!character level 15`).
+
+1. `!teleport location 42096` (Galeras, "SWAT: EMP-athizing with Spiderbots").
+   Open the path log: the mission is listed, not started.
+2. Find the beacon (named after the mission) and press F. Expect: the prompt
+   goes away, the mission shows as started in the tracker, with the EMP gun
+   button beside it. Walk around: no "F - Activate Beacon" anywhere.
+3. Target a Crimson Spiderbot and press the tracker's gun button: a 2 s cast,
+   the spiderbot is stunned. Kill nine spiderbots: 1/9 ... 9/9, mission
+   complete, the gun button goes.
+4. Go back to the beacon: no prompt. `!path` lists 3181 complete.
+5. Any other Soldier beacon (Assassinate, Demolition, Rescue) in Galeras or
+   Algoroc: F starts its mission and the prompt goes.
+6. `!teleport transmat Skywatch`, walk to the Holographic Data Transmitter: the
+   small red Stormwing Striker should stand on the device (in its projection),
+   not sunk into it, with no nameplate. Try to target and attack it: it should
+   not take damage or fight.

@@ -216,6 +216,7 @@ defmodule BezgelorWorld.Zone.PathHooks do
       %{path: %{active: path}} = info ->
         state
         |> holdout_beacon(guid, info, unit_id, creature_id, effect)
+        |> soldier_beacon(guid, info, creature_id, effect)
         |> resource_node(guid, unit_id, effect)
         |> settler_depot(guid, info, unit_id, creature_id, path)
         |> project_unit(guid, info, unit_id, creature_id, effect)
@@ -254,6 +255,28 @@ defmodule BezgelorWorld.Zone.PathHooks do
         else
           # Not silent: a beacon that does nothing is the first thing a tester reports.
           Logger.info("[Path] #{guid} used the beacon of holdout #{mission} (creature #{creature_id}), but the mission isn't open for them")
+          state
+        end
+
+      _ ->
+        state
+    end
+  end
+
+  # The beacon of an Assassinate / Demolition / Rescue / SWAT mission
+  # (Creature2.pathMissionIdSoldier; the client's "F - Activate Beacon",
+  # LocalizedEnum ActivationPrompt_SoldierBeacon): the mission starts. Until
+  # 2026-10-14 only holdout beacons did anything, so these were silent.
+  defp soldier_beacon(state, guid, info, creature_id, effect) do
+    case PathData.soldier_mission_for_beacon(creature_id) do
+      mission when is_integer(mission) ->
+        if Enum.any?(PlayerPaths.open_missions(info, [4, 5, 6, 7]), fn {row, _} -> row.id == mission end) do
+          effect.(state, {:path_update, guid, &PlayerPaths.start_mission(&1, mission)})
+        else
+          Logger.info(
+            "[Path] #{guid} used the beacon of Soldier mission #{mission} (creature #{creature_id}), but the mission isn't open for them"
+          )
+
           state
         end
 

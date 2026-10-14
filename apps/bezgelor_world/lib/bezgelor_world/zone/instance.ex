@@ -1259,7 +1259,8 @@ defmodule BezgelorWorld.Zone.Instance do
 
   def handle_cast({:cast_objective_ability, guid, %{spell4_id: spell4_id} = request}, state) do
     info = state.player_info[guid]
-    allowed = info != nil and PlayerQuests.quest_ability?(info, spell4_id)
+    # A quest objective's spell, or a started path mission's tool (a SWAT gun on the path tracker)
+    allowed = info != nil and (PlayerQuests.quest_ability?(info, spell4_id) or PlayerPaths.mission_ability?(info, spell4_id))
 
     Bezgelor.Events.emit(:quest_ability_cast, %{
       character_id: info && Map.get(info.character, :id),
@@ -1270,7 +1271,7 @@ defmodule BezgelorWorld.Zone.Instance do
     if allowed do
       handle_cast({:cast_spell, guid, request}, state)
     else
-      Logger.warning("[Quest] Player #{guid} cast #{spell4_id} as a quest ability but no objective calls for it")
+      Logger.warning("[Quest] Player #{guid} cast #{spell4_id} as a quest ability but no objective or path mission calls for it")
       {:noreply, state}
     end
   end

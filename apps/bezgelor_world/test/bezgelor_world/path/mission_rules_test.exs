@@ -113,6 +113,29 @@ defmodule BezgelorWorld.Path.MissionRulesTest do
     end
   end
 
+  describe "Soldier beacons and SWAT tools" do
+    test "every non-holdout Soldier mission's beacon leads to it; SWAT 3181 has the EMP-athizer" do
+      assert PathData.soldier_mission_for_beacon(53_559) == 3181
+      assert %{type: 7, beacons: [53_559], spell: 58_012} = PathData.soldier_mission(3181)
+      # A holdout beacon is not a "soldier mission" beacon (Scripts.PathHoldout has those).
+      assert PathData.soldier_mission_for_beacon(12_508) == nil
+      # Assassinate / Demolition / Rescue have beacons too.
+      assert PathData.soldier_mission_for_beacon(18_988) == 669
+    end
+
+    test "start sets the started flag only; only SWAT missions have a tool" do
+      progress = Missions.new(row(3181))
+      refute Missions.started?(progress)
+      started = Missions.advance(progress, row(3181), :start)
+      assert Missions.started?(started)
+      assert %{objective_flags: 0, completed: false} = started
+      assert Missions.tool_spell(row(3181)) == 58_012
+      assert Missions.tool_spell(row(716)) == 28_097
+      # Demolition 665's tagged spell is the explosion, not a tool
+      assert Missions.tool_spell(row(665)) == nil
+    end
+  end
+
   describe "Explorer" do
     test "a vista's node, reached within its radius" do
       vista = row(35)

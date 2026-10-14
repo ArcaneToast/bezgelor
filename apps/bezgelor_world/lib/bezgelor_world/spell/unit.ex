@@ -88,6 +88,8 @@ defmodule BezgelorWorld.Spell.Unit do
       creature_id: entity.creature_id,
       # A vendor spawn (the designed service-NPC protection, Faction.units_hostile?/2).
       vendor?: spawn_def[:vendor] == true,
+      # A quest scene's prop (a projection, the dead): never attackable (Zone.SceneProps).
+      scene_prop?: spawn_def[:scene_prop] == true,
       faction: faction,
       level: entity.level || 1,
       health: entity.health || 0,
@@ -139,9 +141,12 @@ defmodule BezgelorWorld.Spell.Unit do
   Experience's Sim-Turrets 73494/74862, objectives 21288/21316 "Interrupt the
   Sim-Turret ... then destroy it"), and the Sim-Turret casts an interruptible
   spell (85469 "Charging - Dominion Turret"). Objects, harvest nodes, doors and
-  the like can't be attacked.
+  the like can't be attacked, nor can a quest scene's props (designed,
+  `BezgelorWorld.Zone.SceneProps`: the Skywatch hologram, the dead of a scene).
   """
   @spec attackable?(map()) :: boolean()
+  def attackable?(%{scene_prop?: true}), do: false
+
   def attackable?(%{entity_type: type}),
     do: type in [@entity_type_non_player, @entity_type_ai_turret, @entity_type_player]
 

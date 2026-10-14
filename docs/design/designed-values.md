@@ -487,6 +487,25 @@ Within each area the most gameplay-relevant entries come first.
   script flags, keeps the plain rules). Affects 1,713 captured NPC spawns
   (416 creatures; mostly captives and wounded). Status: guess; retail
   behaviour of the scene unverified (client test: docs/research/2026-10-14-creature-facing-skywatch.md).
+- **Scene props are not combatants and keep their captured height.** A
+  creature with a visibility prerequisite, all of Creature2 `uiFlags` 0xAF
+  (the object archetype's display flags: 6,934 of the 7,599 rows with 0xAF are
+  archetype 29; 0x20 hides the nameplate) and an archetype other than 29 is a
+  scene prop: never attackable (so it never aggroes, fights back or takes
+  damage) and sent with the explicit state (SetState 0) instead of
+  StateDefault, so the client doesn't lower it onto the terrain. Basis: the
+  Skywatch Stormwing Striker (23679) has the Holographic Data Transmitter's own
+  uiFlags (0xAF; a fighting Stormwing Striker, 23953, has 0), scale 0.55, and
+  was captured at the transmitter's x/z 1.6 m above its base, on the projector;
+  the client's movement tick lowers a unit only with the Walk state bit 0x100
+  (docs/research/2026-10-09-client-error-logs.md), which drew it sunk into the
+  device. The faction stays the captured one (278; retail sent it). Matches 24
+  creatures, 179 captured spawns: the dead and the prisoners of scenes, an
+  apparition, the Striker; none is a kill objective (their objectives are
+  activations and CSIs). Where: `zone/scene_props.ex`,
+  `spell/unit.ex` `attackable?/1`, ServerEntityCreate `keep_height`. Status:
+  derived (rule), guess (that retail made them untargetable; the client's
+  other uiFlags bits are not traced).
 - **A creature that stands where it was put turns back to its captured
   facing** when it gets home from a fight (blended SetRotation with the
   spawn's rotation after the stop commands) and when it respawns (not
@@ -1491,6 +1510,45 @@ messages; everything below is ours.
   stacks and the zone's project, built at `count` stacks. Status: designed.
 - **Public safety:** a quest of the Sheriff row completing sets its bit.
   Status: designed (from the table).
+
+### Soldier beacons and SWAT tools (2026-10-14)
+
+See `docs/research/2026-10-14-soldier-beacons-swat.md`.
+
+- **A Soldier mission's beacon starts it.** Using (ClientActivateUnit or
+  ClientActivateUnitCast) the beacon of an Assassinate, Demolition, Rescue or
+  SWAT mission (Creature2 `pathMissionIdSoldier`) that is open for the Soldier
+  sets the mission's started flag (Unlocked to Started), saved and sent
+  (ServerPathMissionUpdate); using it again resends the state; a completed
+  mission's beacon does nothing. Basis: the client offers the beacon's
+  activation (ActivationPrompt_SoldierBeacon) only while the mission is known,
+  not complete and not started (`0x140570810`, called from the unit activation
+  builder `0x140479560`); so a beacon whose use changes nothing keeps its
+  prompt. Where: `zone/path_hooks.ex` `soldier_beacon/5`,
+  `zone/player_paths.ex` `start_mission/2`. Status: derived (client), the
+  absence of any other start message is a guess.
+- **Progress before the beacon still counts.** Kills of a SWAT or Assassinate
+  target and activations of Demolition/Rescue targets count without the
+  beacon (and start the mission). Basis: none either way; keeps the earlier
+  behaviour. Where: `path/missions.ex`. Status: guess.
+- **A SWAT mission's tool spell:** the Spell4 tagged `M<mission>` in its
+  designer description that no other tagged spell casts by proxy, skipping
+  NOT USED/DEPRECATED/TEST rows; of several, a Path - Soldier spell
+  (Spell4SpellTypes 43) described "base", then the lowest id (M3181: 58012
+  "EMP-athizer", which proxies 58009, the EMP). Only SWAT missions use theirs;
+  the spells tagged for the other types are effects. Where:
+  `tools/tbl_extractor/path_mission_targets.py` (`soldier_missions`),
+  `path/missions.ex` `tool_spell/1`. Status: derived (one candidate), guess
+  (picked among several; 45 of 181 rows).
+- **The tool goes on the path tracker while the mission is started and not
+  complete:** ServerQuestSpellShortcut, reason 0, source the mission id (the
+  client's PathMission GetSpell, `0x140680ec0`, looks up exactly that), on
+  start, again at every world entry, removed on completion or path change; it
+  is cast with ClientCastObjectiveAbility, allowed only while it is on the
+  tracker. Basis: client handler and GetSpell; which message the tracker's
+  TSMBar button sends is a guess (the quest tracker's TSQBar sends 0x009D).
+  Where: `zone/player_paths.ex` `mission_shortcuts/1`, `sync_shortcuts/2`;
+  `zone/instance.ex` `cast_objective_ability`. Status: derived / guess.
 
 ## Travel and taxis
 
