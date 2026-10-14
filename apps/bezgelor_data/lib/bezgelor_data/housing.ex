@@ -76,6 +76,51 @@ defmodule BezgelorData.Housing do
     |> Enum.sort_by(& &1.housingPropertyPlotIndex)
   end
 
+  @doc """
+  Where a plot lies in its world (WorldSocket `socket_id`): `%{world_id, x_min, z_min,
+  x_max, z_max, y}`, or nil. From `housing_plot_sockets.json`
+  (`tools/housing/generate_plot_sockets.py`).
+  """
+  @spec plot_socket(non_neg_integer()) :: map() | nil
+  def plot_socket(socket_id), do: Map.get(plot_sockets(), socket_id)
+
+  @plot_sockets_file "housing_plot_sockets.json"
+
+  defp plot_sockets do
+    case :persistent_term.get({__MODULE__, :plot_sockets}, nil) do
+      nil ->
+        sockets = load_plot_sockets()
+        :persistent_term.put({__MODULE__, :plot_sockets}, sockets)
+        sockets
+
+      sockets ->
+        sockets
+    end
+  end
+
+  defp load_plot_sockets do
+    path = Path.join(:code.priv_dir(:bezgelor_data), "data/#{@plot_sockets_file}")
+
+    with {:ok, body} <- File.read(path),
+         {:ok, %{"sockets" => sockets}} <- Jason.decode(body) do
+      Map.new(sockets, fn s ->
+        {s["socket_id"],
+         %{
+           world_id: s["world_id"],
+           x_min: s["x_min"],
+           z_min: s["z_min"],
+           x_max: s["x_max"],
+           z_max: s["z_max"],
+           y: s["y"]
+         }}
+      end)
+    else
+      error ->
+        Logger.warning("[Housing] #{@plot_sockets_file} not loaded (#{inspect(error)}): harvest plugs use designed anchors")
+        %{}
+    end
+  end
+
   @doc "HousingPlotType row."
   @spec plot_type(non_neg_integer()) :: map() | nil
   def plot_type(id), do: row(:housing_plot_types, id)

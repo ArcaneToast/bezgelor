@@ -349,7 +349,7 @@ defmodule BezgelorWorld.E2E.HousingSessionTest do
     |> PacketWriter.to_binary()
   end
 
-  test "the house door: the client reports the door decor, is told which unit it is, and F moves it through",
+  test "the house door: the client reports the door decor, the door's unit is created, and F moves it through",
        ctx do
     {o, <<rid::little-64, _::binary>>} = enter(ctx.port, ctx.owner)
     :ok = Db.put_plot(rid, 0, %{plug_item_id: 293, build_state: 4})
@@ -361,9 +361,26 @@ defmodule BezgelorWorld.E2E.HousingSessionTest do
     # What a real client sent: the door decor 633 outside and inside (a hundred metres lower).
     o = TestClient.send_packet(o, :client_housing_place_decor, place_decor(rid, 633, {1487.921875, -711.7042236328125, 1440.810546875}))
     o = TestClient.send_packet(o, :client_housing_place_decor, place_decor(rid, 633, {1482.39453125, -811.41650390625, 1444.5390625}))
-    {o, attach1} = TestClient.expect(o, :server_housing_attach_unit_to_decor_item, 30_000)
-    {o, attach2} = TestClient.expect(o, :server_housing_attach_unit_to_decor_item, 30_000)
-    assert attach1 != attach2
+    {o, inbox} = TestClient.collect(o, 2_000)
+
+    # The doors are creatures (150 m from the arrival, so the client is sent them when it comes
+    # near), not attached to a decor: an attached unit loses its activations on the client. The
+    # real client's parser takes their create.
+    {world_id, instance_id} = key_of(ctx.owner.character.id)
+    zone = :sys.get_state(Instance.via_tuple(world_id, instance_id))
+    assert [_, _] = zone.housing.doors
+    refute Enum.any?(inbox, fn {op, _} -> op == :server_housing_attach_unit_to_decor_item end)
+
+    for %{guid: guid} <- zone.housing.doors do
+      creature = zone.zone_creatures.creatures[guid]
+      packet = BezgelorProtocol.Packets.World.ServerEntityCreate.from_creature(creature)
+      {:ok, writer} = BezgelorProtocol.Packets.World.ServerEntityCreate.write(packet, PacketWriter.new())
+
+      if BezgelorProtocol.ClientOracle.available?(),
+        do: assert(:ok = BezgelorProtocol.ClientOracle.accepts?(:server_entity_create, PacketWriter.to_binary(writer)))
+    end
+
+    o = TestClient.clear(o)
 
     # F on the door: inside, then outside again.
     door = PacketWriter.new() |> bits(1, 14) |> bits(rid, 64) |> PacketWriter.to_binary()

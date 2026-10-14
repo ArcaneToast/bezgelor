@@ -36,6 +36,12 @@
     "plugs"
    ]
   },
+  "housing_plot_sockets.json": {
+   "area": "Housing",
+   "sections": [
+    "sockets"
+   ]
+  },
   "designed_spawns.json": {
    "area": "Open world and spawns: Quest spawns",
    "sections": [

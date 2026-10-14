@@ -141,24 +141,37 @@ defmodule BezgelorWorld.Housing.Plugs do
 
   @doc """
   The anchor (world position) of plot `index` of property `property_id`: the
-  centre its harvest ring is drawn around. The client's plug worlds place the
-  plug at the plot's socket and no table gives the sockets' world positions, so
-  the anchors are **designed**: on an arc 14 m in front of the property's
-  entrance, one every 40 degrees. `config :bezgelor_world, :housing_plot_anchors,
-  %{{property, index} => {x, y, z}}` overrides one once its real position is
-  known (stand on the plot and read `!house here`).
+  centre its harvest ring is drawn around. First `config :bezgelor_world,
+  :housing_plot_anchors, %{{property, index} => {x, y, z}}`; then the centre of
+  the plot's WorldSocket rectangle (`BezgelorData.Housing.plot_socket/1`: the
+  socket of the plot's HousingPlotInfo row, on the ground of the plot); a plot
+  without a socket gets a **designed** place on an arc 14 m in front of the
+  property's entrance, one every 40 degrees.
   """
   @spec anchor(non_neg_integer(), non_neg_integer(), map() | nil) :: {float(), float(), float()}
   def anchor(property_id, index, entrance \\ nil) do
     case Map.get(Application.get_env(:bezgelor_world, :housing_plot_anchors, %{}), {property_id, index}) do
-      {_, _, _} = position ->
-        position
-
-      nil ->
-        %{position: {x, y, z}, rotation: {yaw, _, _}} = entrance || Data.entrance(property_id) || %{position: {0.0, 0.0, 0.0}, rotation: {0.0, 0.0, 0.0}}
-        angle = yaw + (index - 3) * @anchor_spread
-        {x + :math.sin(angle) * @anchor_radius, y, z + :math.cos(angle) * @anchor_radius}
+      {_, _, _} = position -> position
+      nil -> socket_anchor(property_id, index) || arc_anchor(property_id, index, entrance)
     end
+  end
+
+  defp socket_anchor(property_id, index) do
+    with %{worldSocketId: socket_id} <-
+           Enum.find(Data.plots_for_property(property_id), &(&1.housingPropertyPlotIndex == index)),
+         %{x_min: x0, z_min: z0, x_max: x1, z_max: z1, y: y} <- Data.plot_socket(socket_id) do
+      {(x0 + x1) / 2, y, (z0 + z1) / 2}
+    else
+      _ -> nil
+    end
+  end
+
+  defp arc_anchor(property_id, index, entrance) do
+    %{position: {x, y, z}, rotation: {yaw, _, _}} =
+      entrance || Data.entrance(property_id) || %{position: {0.0, 0.0, 0.0}, rotation: {0.0, 0.0, 0.0}}
+
+    angle = yaw + (index - 3) * @anchor_spread
+    {x + :math.sin(angle) * @anchor_radius, y, z + :math.cos(angle) * @anchor_radius}
   end
 
   @doc """
