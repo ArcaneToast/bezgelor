@@ -29,10 +29,10 @@ Data records: **reference 564, derived 10640, guess 6227** (17431 records).
 | Housing | 0 | 440 | 0 | 3 / 37 |
 | Crafting | 0 | 0 | 0 | 12 / 70 |
 | Economy and items | 1 | 2 | 5 | 18 / 162 |
-| Combat and classes | 0 | 0 | 0 | 18 / 122 |
+| Combat and classes | 0 | 0 | 0 | 19 / 125 |
 | Social | 0 | 0 | 0 | 12 / 93 |
 | Server and tooling | 0 | 1 | 0 | 263 / 524 |
-| **All** | 564 | 10640 | 6227 | 398 / 1437 |
+| **All** | 564 | 10640 | 6227 | 399 / 1440 |
 
 ## Instances and bosses
 
@@ -6707,7 +6707,7 @@ Guesses (2 of 3 records; reference 1, derived 0, guess 2):
 
 ### Chosen in code
 
-122 entries in the designed-values register: 18 guess or to tune, 81 designed with a stated basis, 14 deviations from NexusForever, 9 taken from the client.
+125 entries in the designed-values register: 19 guess or to tune, 82 designed with a stated basis, 14 deviations from NexusForever, 10 taken from the client.
 
 **Abilities: action sets, tiers, AMPs, stance**: 17 entries, 3 guess or to tune.
 
@@ -6720,12 +6720,13 @@ Guesses (2 of 3 records; reference 1, derived 0, guess 2):
 * Spell Power (designed, to tune)
 * Resource decay out of combat (designed, to tune)
 
-**Combat: creatures**: 24 entries, 4 guess or to tune.
+**Combat: creatures**: 27 entries, 5 guess or to tune.
 
 * Aggro range shrinks with the player's level advantage (designed, to tune)
 * Aggro range: 15 units (to tune)
 * Leash: 40 units (to tune)
 * Idle behaviour (designed, to tune)
+* A neutral service NPC can't be fought by players. (designed, guess)
 
 **Combat: player**: 26 entries, 2 guess or to tune.
 
