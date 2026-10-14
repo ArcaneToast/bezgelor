@@ -188,6 +188,11 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
     character = Map.put(character, :login, login?)
     enter_zone(zone_key, entity, character, carried_cooldowns(state))
 
+    # The movement mode the client reported (it does so once, with its combat
+    # options): the new zone needs it for Sprint mode (Zone.Mobility).
+    with mode when is_integer(mode) <- state.session_data[:move_speed_mode],
+         do: ZoneInstance.mobility(zone_key, entity.guid, {:move_speed, mode})
+
     # 4. Occupancy of an instanced world (unload timer, group checks, resets).
     BezgelorWorld.Instances.entered(zone_key, character.id, self())
 

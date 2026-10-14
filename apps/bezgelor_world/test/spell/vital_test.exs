@@ -94,19 +94,22 @@ defmodule BezgelorWorld.Spell.VitalTest do
   end
 
   test "regenerating resources start full and refill per second" do
+    # Endurance and Dash (every class) are full here: only the class resource moves.
+    full = %{5 => 500.0, 16 => 200.0}
     stalker = BezgelorWorld.Spell.PlayerProperties.base(5, 3)
     assert %{8 => 100.0} = Vital.initial(stalker)
     # 3.5% of 100 per second.
-    assert [{8, delta}] = Vital.regen(%{8 => 50.0}, stalker, true, 1000)
+    assert [{8, delta}] = Vital.regen(Map.put(full, 8, 50.0), stalker, true, 1000)
     assert_in_delta delta, 3.5, 0.001
-    assert [] = Vital.regen(%{8 => 100.0}, stalker, true, 1000)
+    assert [] = Vital.regen(Map.put(full, 8, 100.0), stalker, true, 1000)
 
     esper = BezgelorWorld.Spell.PlayerProperties.base(3, 3)
     assert %{15 => 1000.0} = Vital.initial(esper)
-    assert [{15, focus}] = Vital.regen(%{15 => 0.0}, esper, false, 1000)
+    assert [{15, focus}] = Vital.regen(Map.put(full, 15, 0.0), esper, false, 1000)
     assert_in_delta focus, 11.0, 0.001
 
-    # Warriors have nothing that regenerates (Kinetic Energy only drains).
-    assert Vital.initial(BezgelorWorld.Spell.PlayerProperties.base(1, 3)) == %{}
+    # Warriors have no class resource that regenerates (Kinetic Energy only
+    # drains); only the sprint meter and Dash.
+    assert Vital.initial(BezgelorWorld.Spell.PlayerProperties.base(1, 3)) == full
   end
 end

@@ -633,8 +633,13 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
               <div class="stat-value text-lg">{state.absorb}</div>
             </div>
             <div :for={{vital, value} <- Enum.sort(state.vitals)} class="stat bg-base-200 rounded-lg">
-              <div class="stat-title">Vital {vital}</div>
+              <div class="stat-title">{vital_name(vital)}</div>
               <div class="stat-value text-lg">{round(value)}</div>
+            </div>
+            <div :if={state[:mobility]} class="stat bg-base-200 rounded-lg">
+              <div class="stat-title">Movement mode</div>
+              <div class="stat-value text-lg">{move_mode_name(state.mobility.mode)}</div>
+              <div :if={state.mobility.held} class="stat-desc">sprinting (spell {state.mobility.held})</div>
             </div>
             <div class="stat bg-base-200 rounded-lg">
               <div class="stat-title">Pets</div>
@@ -1304,4 +1309,17 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
       _ -> map
     end
   end
+
+  # Vitals by name where the spell state keeps them (Spell.Vital: Resource0 is
+  # Endurance, 16 Dash, 15 Focus); class resources by number.
+  defp vital_name(5), do: "Endurance"
+  defp vital_name(16), do: "Dash"
+  defp vital_name(15), do: "Focus"
+  defp vital_name(vital), do: "Vital #{vital}"
+
+  # CodeEnumMoveSpeed (ClientPlayerMovementSpeedUpdate).
+  defp move_mode_name(0), do: "Walk"
+  defp move_mode_name(1), do: "Run"
+  defp move_mode_name(2), do: "Sprint"
+  defp move_mode_name(_), do: "not reported"
 end

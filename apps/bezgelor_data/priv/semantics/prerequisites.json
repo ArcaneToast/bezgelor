@@ -5346,19 +5346,26 @@
   },
   "129": {
    "name": "SpellObj",
-   "meaning": "Probably what the client's failure text says: 'Spell requirement not met'.",
-   "status": "hypothesis",
+   "meaning": "The unit has (Equal) or lacks (NotEqual) an active spell in Spell4Group `objectId`; `value` isn't read.",
+   "status": "established",
    "hypotheses": [
     {
-     "statement": "The condition tests what the failure text names ('Spell requirement not met'); which field (objectId or value) it compares, and how, is not known",
-     "confidence": "low",
+     "statement": "objectId is a Spell4Group; the condition holds when one of the unit's active spells is in that group (Equal) or none is (NotEqual)",
+     "confidence": "high",
      "evidence": [
-      "PrerequisiteType.tbl 129"
+      "WildStar64.exe 0x1404a2b5a",
+      "Prerequisite 22421/22422 with Spell4GroupList 1317"
      ],
      "counter_evidence": []
     }
    ],
    "evidence": [
+    {
+     "kind": "client-decompile",
+     "source": "WildStar64.exe 1.7.8.16042 case 129 of FUN_1404a2100 at 0x1404a2b5a",
+     "address": "0x1404a2b5a",
+     "note": "walks the unit's spell list (unit+0x15C8), asks the spell table (vtable +0x38) whether each spell id is in group objectId (condition +8); comparison 1 found, 2 not found; value (+0xC) unused"
+    },
     {
      "kind": "client-table",
      "source": "PrerequisiteType.tbl 129 localizedTextIdError",
@@ -5378,12 +5385,21 @@
      "kind": "data-correlation",
      "source": "Prerequisite.tbl",
      "note": "146 conditions; comparisons {1: 56, 2: 90}"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "Prerequisite 22421 / 22422, Spell4 52950, Spell4GroupList 1317",
+     "note": "Sprint 1316's speed rows: 22421 (NotEqual, group 539) gives +50%, 22422 (Equal, group 539) +65%; group 539 holds only 'Item Special - Sprinter' 52950 (list 1317 = [539])"
     }
    ],
-   "consumers": [],
-   "tests": [],
+   "consumers": [
+    "BezgelorWorld.Spell.Prerequisite"
+   ],
+   "tests": [
+    "apps/bezgelor_world/test/spell/prerequisite_test.exs"
+   ],
    "special_cases": [],
-   "next_experiment": "Read the inline case in FUN_1404a2100 for what it compares."
+   "next_experiment": "None needed for the reading; check in the client that a Sprinter item special makes sprint faster (+65%)."
   },
   "130": {
    "name": "Spell130",

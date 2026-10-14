@@ -1,0 +1,160 @@
+defmodule BezgelorWorld.Zone.MobilityTest do
+  @moduledoc """
+  Sprint and dash decisions (`BezgelorWorld.Zone.Mobility`), the resources
+  behind them (`Spell.Vital`, `Zone.PlayerResources`) and prerequisite type 129
+  (SpellObj), which Sprint's speed rows test. Evidence:
+  docs/research/2026-10-13-sprint-and-dash.md.
+  """
+  use ExUnit.Case, async: true
+
+  alias BezgelorWorld.Spell.{PlayerProperties, Prerequisite, PropertyModifiers, Vital}
+  alias BezgelorWorld.Zone.{Mobility, PlayerResources}
+
+  @out %{in_combat?: false, mounted?: false, dead?: false}
+  @fight %{in_combat?: true, mounted?: false, dead?: false}
+
+  defp info(auras \\ []) do
+    %{
+      guid: 7,
+      auras: Map.new(Enum.with_index(auras, 1), fn {a, i} -> {i, Map.put_new(a, :cast_id, i)} end)
+    }
+  end
+
+  defp aura(spell4_id, extra \\ %{}), do: Map.merge(%{spell4_id: spell4_id}, extra)
+
+  describe "the client's spells" do
+    test "dash: GameFormula 419-422 by direction" do
+      assert {:ok, 25_295} = Mobility.dash_spell(1)
+      assert {:ok, 25_296} = Mobility.dash_spell(2)
+      assert {:ok, 25_293} = Mobility.dash_spell(3)
+      assert {:ok, 25_294} = Mobility.dash_spell(4)
+      assert :error = Mobility.dash_spell(0)
+      assert :error = Mobility.dash_spell(5)
+    end
+
+    test "sprint: GameFormula 415 in combat, 1227 out of combat" do
+      assert Mobility.combat_sprint_spell() == 1316
+      assert Mobility.free_sprint_spell() == 80_529
+      assert Enum.sort(Mobility.sprint_spells()) == [1316, 80_529]
+    end
+
+    test "each dash costs 100 Dash; combat sprint 25 Endurance; the free sprint nothing" do
+      for spell <- 25_293..25_296, do: assert([%{vital: 16, amount: 100}] = Vital.costs(spell))
+      assert [%{vital: 5, amount: 25}] = Vital.costs(1316)
+      assert [] = Vital.costs(80_529)
+    end
+  end
+
+  describe "requests" do
+    test "a dash casts the direction's spell; refused when dead, mounted or an unknown direction" do
+      assert {_info, [{:cast, 25_293}]} = Mobility.request(info(), @out, {:dash, 3})
+      assert {_info, []} = Mobility.request(info(), %{@out | dead?: true}, {:dash, 3})
+      assert {_info, []} = Mobility.request(info(), %{@out | mounted?: true}, {:dash, 3})
+      assert {_info, []} = Mobility.request(info(), @out, {:dash, 7})
+    end
+
+    test "the sprint key: Sprint in combat, Sprint - Tier 2 out of combat; letting go removes it" do
+      {held, [{:cast, 1316}]} = Mobility.request(info(), @fight, {:sprint, true})
+      assert Mobility.mobility(held).held == 1316
+
+      {_info, [{:cast, 80_529}]} = Mobility.request(info(), @out, {:sprint, true})
+
+      sprinting = Map.put(info([aura(1316)]), :mobility, %{mode: 1, held: 1316})
+      assert {let_go, [{:remove, removed}]} = Mobility.request(sprinting, @fight, {:sprint, false})
+      assert Enum.sort(removed) == [1316, 80_529]
+      assert Mobility.mobility(let_go).held == nil
+    end
+
+    test "cancelling the sprint cast lets go; other casts are left to the caster" do
+      sprinting = Map.put(info([aura(1316, %{cast_id: 41})]), :mobility, %{mode: 1, held: 1316})
+      assert {_info, [{:remove, _}]} = Mobility.request(sprinting, @fight, {:stop_cast, 41})
+      assert {_info, []} = Mobility.request(sprinting, @fight, {:stop_cast, 42})
+    end
+
+    test "Sprint mode keeps the free sprint on out of combat, Walk and Run take it off" do
+      assert {state, [{:cast, 80_529}]} = Mobility.request(info(), @out, {:move_speed, 2})
+      assert Mobility.mobility(state).mode == 2
+      # Already sprinting: nothing more.
+      assert {_info, []} = Mobility.request(info([aura(80_529)]), @out, {:move_speed, 2})
+      # In combat, Sprint mode doesn't sprint.
+      assert {_info, []} = Mobility.request(info(), @fight, {:move_speed, 2})
+      assert {_info, [{:remove, [80_529]}]} = Mobility.request(info([aura(80_529)]), @out, {:move_speed, 1})
+      assert {_info, [{:remove, [80_529]}]} = Mobility.request(info([aura(80_529)]), @out, {:move_speed, 0})
+      assert {_info, []} = Mobility.request(info(), @out, {:move_speed, 9})
+    end
+
+    test "letting go in Sprint mode out of combat keeps the free sprint" do
+      held = Map.put(info([aura(80_529)]), :mobility, %{mode: 2, held: 80_529})
+      assert {_info, []} = Mobility.request(held, @out, {:sprint, false})
+    end
+
+    test "entering combat stops the free sprint; leaving it in Sprint mode starts it again" do
+      sprinting = Map.put(info([aura(80_529)]), :mobility, %{mode: 2, held: nil})
+      assert {_info, [{:remove, [80_529]}]} = Mobility.request(sprinting, @fight, {:combat, true})
+      # A held combat sprint carries on.
+      combat = Map.put(info([aura(1316)]), :mobility, %{mode: 2, held: 1316})
+      assert {kept, []} = Mobility.request(combat, @fight, {:combat, true})
+      assert Mobility.mobility(kept).held == 1316
+
+      calm = Map.put(info(), :mobility, %{mode: 2, held: nil})
+      assert {_info, [{:cast, 80_529}]} = Mobility.request(calm, @out, {:combat, false})
+      assert {_info, []} = Mobility.request(Map.put(info(), :mobility, %{mode: 1, held: nil}), @out, {:combat, false})
+    end
+  end
+
+  describe "resources" do
+    test "Endurance (500) and Dash (200) start full for every class" do
+      for class <- [1, 2, 3, 4, 5, 7] do
+        assert %{5 => 500.0, 16 => 200.0} = Vital.initial(PlayerProperties.base(class, 14))
+      end
+    end
+
+    test "regeneration: Endurance 2.25% and Dash 4.5% of the maximum per second" do
+      props = PlayerProperties.base(1, 14)
+      deltas = Map.new(Vital.regen(%{5 => 0.0, 16 => 0.0}, props, true, 1_000))
+      assert_in_delta deltas[5], 11.25, 0.001
+      assert_in_delta deltas[16], 9.0, 0.001
+      assert Vital.regen(%{5 => 500.0, 16 => 200.0}, props, false, 1_000) == []
+      # Blocked (sprinting): no Endurance.
+      assert [{16, _}] = Vital.regen(%{5 => 0.0, 16 => 0.0}, props, true, 1_000, [5])
+    end
+
+    test "Sprint's no-value modifier on ResourceRegenMultiplier_0 blocks Endurance regeneration" do
+      sprint = for e <- BezgelorData.Store.get_spell4_effects(1316), e.effectType == 11, do: PropertyModifiers.from_effect(e)
+      assert Enum.any?(sprint, &(&1.property == 16))
+      auras = for m <- sprint, do: %{spell4_id: 1316, modifier: m}
+      assert Mobility.regen_blocked(info(auras)) == [5]
+      assert Mobility.regen_blocked(info([aura(80_529)])) == []
+    end
+
+    test "Endurance and Dash updates go to the player only; a lower maximum clamps them" do
+      # The zone keeps the character as a schema struct (no Access behaviour).
+      character = %BezgelorDb.Schema.Character{class: 1, level: 14}
+      base = %{guid: 7, properties: PlayerProperties.base(1, 14), character: character, auras: %{}}
+      {info, out} = PlayerResources.enter(base, 7)
+      own = for {:to_player, :server_entity_stat_update_float, _} = o <- out, do: o
+      assert length(own) == 2
+
+      {info, [{:to_player, :server_entity_stat_update_float, _}]} = PlayerResources.modify_vital(info, 7, 16, -100, 1)
+      assert info.vitals[16] == 100.0
+
+      # A Walatiki carrier: Dash maximum -200 (Spell4Effects 82342).
+      carrier = %{spell4_id: 1488, modifier: %{property: 38, priority: 2, percentage: 0.0, flat: -200.0, per_level: 0.0}}
+      info = %{info | auras: %{1 => carrier}}
+      {info, [_]} = PlayerResources.clamp(info, 7)
+      assert info.vitals[16] == 0.0
+      assert {^info, []} = PlayerResources.regen(info, 7, false, 1_000)
+    end
+  end
+
+  describe "prerequisite 129 (SpellObj)" do
+    test "Sprint's speed rows: +50% without the Sprinter item special, +65% with it" do
+      plain = %{auras: []}
+      sprinter = %{auras: [52_950]}
+      assert Prerequisite.met?(22_421, plain)
+      refute Prerequisite.met?(22_422, plain)
+      refute Prerequisite.met?(22_421, sprinter)
+      assert Prerequisite.met?(22_422, sprinter)
+    end
+  end
+end

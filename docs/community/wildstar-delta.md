@@ -31,8 +31,8 @@ Data records: **reference 564, derived 10640, guess 6227** (17431 records).
 | Economy and items | 1 | 2 | 5 | 18 / 162 |
 | Combat and classes | 0 | 0 | 0 | 18 / 122 |
 | Social | 0 | 0 | 0 | 12 / 93 |
-| Server and tooling | 0 | 1 | 0 | 262 / 513 |
-| **All** | 564 | 10640 | 6227 | 397 / 1426 |
+| Server and tooling | 0 | 1 | 0 | 263 / 524 |
+| **All** | 564 | 10640 | 6227 | 398 / 1437 |
 
 ## Instances and bosses
 
@@ -6789,7 +6789,7 @@ None.
 
 ### Chosen in code
 
-513 entries in the designed-values register: 262 guess or to tune, 217 designed with a stated basis, 1 deviations from NexusForever, 33 taken from the client.
+524 entries in the designed-values register: 263 guess or to tune, 227 designed with a stated basis, 1 deviations from NexusForever, 33 taken from the client.
 
 **Account security: 2-Step Verification (#21)**: 12 entries, 1 guess or to tune.
 
@@ -6868,6 +6868,10 @@ None.
 
 * Character select shows the titles of the first 3 active notices (guess, to tune in the client test)
 * In game they arrive 5 s after the login world entry (guess, to tune in the client test)
+
+**Movement: sprint and dash**: 11 entries, 1 guess or to tune.
+
+* Regeneration rates read as a share of the maximum per second (NF-default (rates), designed (reading), to tune against retail memory (a dash...)
 
 **Network and session**: 8 entries, 2 guess or to tune.
 

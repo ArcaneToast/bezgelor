@@ -176,6 +176,9 @@ defmodule BezgelorProtocol.PacketRegistry do
       client_emote: Handler.EmoteHandler,
       client_zone_change: Handler.ZoneChangeHandler,
       client_player_movement_speed_update: Handler.MovementSpeedUpdateHandler,
+      # Sprint and dash (BezgelorWorld.Zone.Mobility)
+      client_dash: Handler.DashHandler,
+      client_set_sprint_state: Handler.SprintStateHandler,
       # Settings/Options
       client_options: Handler.OptionsHandler,
       # Keybindings
