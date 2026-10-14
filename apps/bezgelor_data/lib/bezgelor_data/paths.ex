@@ -357,6 +357,14 @@ defmodule BezgelorData.Paths do
   @spec soldier_mission_for_beacon(non_neg_integer()) :: non_neg_integer() | nil
   def soldier_mission_for_beacon(creature_id), do: Map.get(targets().soldier_beacons, creature_id)
 
+  @doc """
+  Is this creature a path mission unit: a holdout's beacon, attacker, boss or
+  defend unit, a Soldier mission's beacon, a scan target, a datacube, an
+  experiment, a settler resource node?
+  """
+  @spec path_unit?(non_neg_integer()) :: boolean()
+  def path_unit?(creature_id), do: MapSet.member?(targets().path_units, creature_id)
+
   defp targets do
     cached(:targets, fn ->
       path = Application.app_dir(:bezgelor_data, "priv/data/path_mission_targets.json")
@@ -401,6 +409,20 @@ defmodule BezgelorData.Paths do
           soldier: soldier,
           soldier_beacons: for({mid, m} <- soldier, b <- m.beacons, into: %{}, do: {b, mid})
         }
+        |> then(fn t ->
+          units =
+            Enum.flat_map(
+              Map.values(t.holdouts),
+              &(&1.beacons ++ &1.defend ++ &1.objects ++ &1.boss)
+            ) ++
+              Enum.flat_map(Map.values(t.scans), & &1.creatures) ++
+              Map.keys(t.soldier_beacons) ++
+              Map.keys(t.datacubes) ++
+              Map.keys(t.experiments) ++
+              Map.values(t.resource_nodes)
+
+          Map.put(t, :path_units, MapSet.new(units))
+        end)
       else
         _ ->
           %{
@@ -412,7 +434,8 @@ defmodule BezgelorData.Paths do
             datacubes: %{},
             experiments: %{},
             soldier: %{},
-            soldier_beacons: %{}
+            soldier_beacons: %{},
+            path_units: MapSet.new()
           }
       end
     end)

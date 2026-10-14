@@ -161,3 +161,25 @@ first if refused), level 14 or more (`!character level 15`).
    small red Stormwing Striker should stand on the device (in its projection),
    not sunk into it, with no nameplate. Try to target and attack it: it should
    not take damage or fight.
+
+## Follow-up (client test, same day)
+
+**The beacon lost its prompt and path marker.** Not the scene-prop rule: the
+beacon (53559) has uiFlags 0x2F and archetype 29, so it never matched. The dev
+database showed mission 3181 started with 1 of 9 at 15:17:23, the moment the
+tester killed a Crimson Spiderbot: the first version counted kills before the
+beacon and set the started flag, and the client offers a beacon only for an
+unstarted mission. Now a Soldier mission with a beacon counts nothing until
+the beacon started it (`Missions.awaits_beacon?/2`). The tester's own row
+(character 1, 3181, started, 1/9) is left as it is: `!path mission reset 3181`
+gives the beacon back.
+
+**The scene-prop rule was too wide.** It also caught 15 creatures (155 spawns)
+that players use: prisoners and corpses with activate spells, and a scan target
+(Incubating Silverscale Tidebreaker). It now also requires nothing to use (no
+activate spell or text, activation flags, interaction context, quests, trainer,
+station, taxi, archive unlock, path mission link) and not a path mission unit
+(`BezgelorData.Paths.path_unit?/1`): 9 creatures, 24 spawns. Tested: the
+beacon's ServerEntityCreate has no scene-prop mark, keeps StateDefault, is
+byte-identical to the unmarked packet and is accepted by the client's parser;
+no Soldier beacon, holdout unit or datacube is a scene prop.

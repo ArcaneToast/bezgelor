@@ -160,6 +160,23 @@ defmodule BezgelorWorld.Path.Missions do
     }
   end
 
+  @doc """
+  Does this mission wait for its beacon? An Assassinate, Demolition, Rescue or
+  SWAT mission with a beacon (Creature2 `pathMissionIdSoldier`) counts no kill
+  or activation until the Soldier has used the beacon (`:start`). Counting
+  before it started the mission silently, and the client then takes the
+  beacon's activation away (it offers it only for an unstarted mission), so a
+  tester who killed a spiderbot first could never use the beacon (designed).
+  """
+  @spec awaits_beacon?(map(), progress()) :: boolean()
+  def awaits_beacon?(%{id: id, pathMissionTypeEnum: type}, progress)
+      when type in [@assassinate, @demolition, @rescue_mission, @swat] do
+    not started?(progress) and
+      match?(%{beacons: [_ | _]}, PathData.soldier_mission(id))
+  end
+
+  def awaits_beacon?(_row, _progress), do: false
+
   @doc "Has the mission been started (state flag bit 0)?"
   @spec started?(progress()) :: boolean()
   def started?(progress), do: band(progress.state_flags, @started) != 0
@@ -327,14 +344,19 @@ defmodule BezgelorWorld.Path.Missions do
   @spec advance(
           progress(),
           map(),
-          {:add, pos_integer()} | {:bit, non_neg_integer()} | {:flags, non_neg_integer()} | :start | :complete
+          {:add, pos_integer()}
+          | {:bit, non_neg_integer()}
+          | {:flags, non_neg_integer()}
+          | :start
+          | :complete
         ) :: progress()
   def advance(%{completed: true} = progress, _row, _step), do: progress
 
   def advance(progress, row, :complete), do: complete(progress, row)
 
   # Started without progress: a Soldier mission's beacon was used (Unlocked -> Started).
-  def advance(progress, _row, :start), do: %{progress | state_flags: bor(progress.state_flags, @started)}
+  def advance(progress, _row, :start),
+    do: %{progress | state_flags: bor(progress.state_flags, @started)}
 
   # Raw flags for a type the client doesn't count (ExploreZone's visited subzones).
   def advance(progress, _row, {:flags, flags}), do: %{progress | objective_flags: flags}

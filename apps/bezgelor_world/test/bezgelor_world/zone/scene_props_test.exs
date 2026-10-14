@@ -40,8 +40,10 @@ defmodule BezgelorWorld.Zone.ScenePropsTest do
     c
   end
 
-  defp payload(creature_state) do
-    {:ok, writer} = ServerEntityCreate.write(ServerEntityCreate.from_creature(creature_state), PacketWriter.new())
+  defp payload(creature_state, time \\ nil) do
+    packet = ServerEntityCreate.from_creature(creature_state)
+    packet = if time, do: %{packet | time: time}, else: packet
+    {:ok, writer} = ServerEntityCreate.write(packet, PacketWriter.new())
     PacketWriter.to_binary(writer)
   end
 
@@ -123,8 +125,48 @@ defmodule BezgelorWorld.Zone.ScenePropsTest do
       refute SceneProps.scene_prop?(nil)
     end
 
-    test "it picks out the dead and the captives of scenes" do
-      for id <- [16_880, 25_264, 39_905, 52_802, 56_143], do: assert(SceneProps.scene_prop?(id))
+    test "it picks out a scene's displays, not the units a player uses" do
+      # Deceased Deadstar, Mysterious Apparition, Megadroid Pulverizer: nothing to use.
+      for id <- [16_880, 56_143, 59_407], do: assert(SceneProps.scene_prop?(id))
+
+      # Units with an activate spell (a plague victim, a dead soldier, a prisoner), a scan
+      # target (Incubating Silverscale Tidebreaker) and the SWAT beacon are left alone.
+      for id <- [25_264, 39_905, 52_802, 26_561, 53_559], do: refute(SceneProps.scene_prop?(id))
+    end
+
+    test "no Soldier beacon, holdout unit, scan target, datacube or resource node is a scene prop" do
+      for mission <- [3181, 3187, 716, 667, 669, 664],
+          b <- BezgelorData.Paths.soldier_mission(mission).beacons,
+          do: refute(SceneProps.scene_prop?(b))
+
+      for mission <- [33, 34, 156],
+          h = BezgelorData.Paths.holdout(mission),
+          c <- h.beacons ++ h.defend ++ h.boss,
+          do: refute(SceneProps.scene_prop?(c))
+
+      for {creature, _} <- BezgelorData.Paths.datacube_creatures(),
+          do: refute(SceneProps.scene_prop?(creature))
+    end
+  end
+
+  describe "the SWAT beacon (Creature2 53559)" do
+    @describetag :client_oracle
+
+    test "is sent exactly as before scene props existed, and the client accepts it" do
+      {:ok, zone} = Store.get_creature_spawns(@galeras_world)
+      spawn = Enum.find(zone.creature_spawns, &(&1.creature_id == 53_559))
+      assert spawn, "no captured spawn of the SWAT beacon in Galeras"
+      c = spawned(spawn)
+
+      refute Map.has_key?(c.spawn_def, :scene_prop)
+      refute Map.has_key?(c.spawn_def, :keep_height)
+
+      plain = %{c | spawn_def: Map.drop(c.spawn_def, [:scene_prop, :keep_height])}
+      data = payload(c, 0)
+      assert data == payload(plain, 0)
+      {ids, _} = commands(data)
+      assert @set_state_default in ids
+      assert :ok = ClientOracle.accepts?(:server_entity_create, data)
     end
   end
 
@@ -139,7 +181,14 @@ defmodule BezgelorWorld.Zone.ScenePropsTest do
       assert c.spawn_def.scene_prop and c.spawn_def.keep_height
       refute Unit.attackable?(Unit.from_creature(c))
 
-      player = %{alive?: true, position: c.entity.position, hit_radius: 0.5, level: 21, faction: 167}
+      player = %{
+        alive?: true,
+        position: c.entity.position,
+        hit_radius: 0.5,
+        level: 21,
+        faction: 167
+      }
+
       assert CreatureCombat.aggro_target(c, %{1 => player}, c.entity.position) == nil
     end
 
