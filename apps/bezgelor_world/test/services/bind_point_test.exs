@@ -148,7 +148,7 @@ defmodule BezgelorWorld.BindPointTest do
 
     test "30 terminals have a row beside them, 5 only one on the terminal, 9 none" do
       kinds = BindPoint.all() |> Map.values() |> Enum.frequencies_by(&(&1.spot && &1.spot.kind))
-      assert kinds == %{location: 30, height: 5, nil => 9}
+      assert kinds == %{nil => 9, location: 30, height: 5}
     end
 
     test "every located terminal arrives above its foot" do

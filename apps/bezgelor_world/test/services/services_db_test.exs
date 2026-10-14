@@ -256,7 +256,8 @@ defmodule BezgelorWorld.ServicesDbTest do
       assert length(state.bind_points) == 62
 
       assert {:ok, location} = Recall.destination(c.id)
-      assert %{world_id: 51, zone_id: 122} = location
+      assert %{world_id: 51, zone_id: 2550} = location
+      # Thayd terminal's arrival spot, WorldLocation2 15408, is in WorldZone 2550.
 
       assert {:ok, _} = Services.set_bind_point(c.id, 0)
       assert {:error, :no_bind_point} = Recall.destination(c.id)
