@@ -4,12 +4,13 @@ defmodule BezgelorWorld.Scripts.SpaceMadness do
   for public event 390, with the rest as designed in `docs/research/2026-10-13-shiphands.md`.
 
   The mission: Venture Labs' research station has gone mad. Talk to Captain Tero and Major Lee Barmy, pass the airlock, save the
-  panicked workers from the nightmares, enter the lab, put on a hazmat suit and fight down through the stages of madness (fire,
-  electric, shadow, then Exact Change 3.0, a vending machine: each stage ends with its boss); kill the hallucinating livestock,
-  start the air scrubbers and hold out through their waves, and report the lab safe at the engineering computer. The optional
+  panicked workers from the nightmares, enter the lab, put on a hazmat suit and fight down through the lab's waves of hallucinations
+  (the last is Exact Change 3.0, a vending machine); kill the hallucinating livestock, start the air scrubbers and hold out through
+  their waves (the sixth is a theme's boss), and report the lab safe at the engineering computer. The optional
   objectives (helms for six workers, six crew datapads, the 35 minute timer) make the medal.
 
-  The map script chains the stages: the death of a stage's boss brings the next stage into the lab (event phases 3 to 5).
+  The lab's four waves (objective 1662) and the air scrubbers' six (2115, a fire, electric or shadow theme with its boss in the sixth) come one after
+  the other as the `shiphand` block's holdouts: a wave comes in when the one before is dead, and counts when it is cleared.
   """
   use BezgelorWorld.Scripts.Shiphand, world: 2149, event: 390, name: "Space Madness"
 end

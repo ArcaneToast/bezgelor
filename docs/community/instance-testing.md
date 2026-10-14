@@ -424,14 +424,14 @@ Issues: [#362](https://github.com/jrimmer/bezgelor/issues/362) (client test); #3
 
 ### Space Madness (expedition, level 31)
 
-Fidelity level 1. **Not simulated yet.**
+Fidelity level 1+. **Not simulated yet.**
 
 | Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
 |---|---:|---:|---:|---|---|---|---|
-| Inferno Intensity | 1 | 54,574 | 0.08 | not simulated yet |  | none recorded | #362, #356, #360, #355, #361 |
-| Thunder Surger | 1 | 41,738 | 0.08 | not simulated yet |  | none recorded | #362, #356, #360, #355, #361 |
-| Decrepit Atrocity | 1 | 54,574 | 0.08 | not simulated yet |  | none recorded | #362, #356, #360, #355, #361 |
-| Exact Change 3.0 | 1 | 41,738 | 0.08 | not simulated yet |  | none recorded | #362, #356, #360, #355, #361 |
+| Inferno Intensity | 1+ | 54,574 | 0.08 | not simulated yet |  | none recorded | #362, #356, #360, #355, #361 |
+| Thunder Surger | 1+ | 41,738 | 0.08 | not simulated yet |  | none recorded | #362, #356, #360, #355, #361 |
+| Decrepit Atrocity | 1+ | 54,574 | 0.08 | not simulated yet |  | none recorded | #362, #356, #360, #355, #361 |
+| Exact Change 3.0 | 1+ | 41,738 | 0.08 | not simulated yet |  | none recorded | #362, #356, #360, #355, #361 |
 
 Issues: [#362](https://github.com/jrimmer/bezgelor/issues/362) (client test); #356 Level 2, #360 stages, sanity, #355 Level 3, #361 veteran, doors.
 

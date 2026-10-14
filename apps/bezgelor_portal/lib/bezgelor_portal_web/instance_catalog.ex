@@ -39,7 +39,7 @@ defmodule BezgelorPortalWeb.InstanceCatalog do
     {"infestation", "2", "Close the vents, seal the hull breaches of a cargo ship, defend its medical bay and kill the Cyclopean Parasite."},
     {"evil-from-the-ether", "1 to 2", "Phases and medals."},
     {"rage-logic", "1", "Choose a speeder, land on an asteroid of Ragebots, disable their factory and destroy Axiom."},
-    {"space-madness", "1", "A research station goes mad: fight down through stages of hallucinations, each with its boss, and report the lab safe."},
+    {"space-madness", "1+", "A research station goes mad: fight down through stages of hallucinations, each with its boss, and report the lab safe."},
     {"deep-space-exploration", "1", "Your ship is abducted: free the crew from the Steelfin's Steel Serpent, kill Riptide and set the ship upright."},
     {"the-gauntlet", "1", "A game show with you as the contestants: arenas, rivals and a Main Event of three rounds."}
   ]

@@ -71,31 +71,11 @@ for k, p in enumerate(ring(OBS, 14.0, 8)):
 for k, (cid, p) in enumerate(zip([46131] * 4 + [46721] * 2 + [46720] * 2, ring(OBS, 9.0, 8, 22.5))):
     b.add(1, cid, p, facing(p, OBS), basis='Objective 1590: the nightmares that attack them (Creature2 %d "%s", faction 218, level 32: derived); eight among the workers is a guess' % (cid, cname(cid)))
 
-# Phases 2 to 5 (active:1662 and the stage bosses): the stages of madness in the research lab.
-STAGES = {
-    2: ('Fire', [46856, 46858, 46856, 46858, 46714, 46714], 46889, 'Fire Wave 2 to 5 (Scorched Mauler / Struther, Burnt Affliction / Brute, Charred Firefang / Brigand, Blazing Succubus / Incubus) and Fire Wave 6 BOSS Inferno Intensity'),
-    3: ('Electric', [48098, 48099, 48098, 48099, 48101, 48102], 48107, 'Electric Wave 2 to 5 (Sparkriden Offender / Skitterer, Shockwing Stormer / Slasher, Sparkcharged Rager / Cloudburst, Voltmarked Sparkman / Sparklass) and Electric Wave 6 Boss Thunder Surger'),
-    4: ('Shadow', [48345, 48346, 48345, 48346, 48347, 48348], 48353, 'Shadow Wave 2 to 5 (Dark Creeper / Woodheart, Drifting Horror / Stampeding Horror, Wretched Queen / Servant, Smoldering Billow / Bonebeast) and Shadow Wave 6 BOSS Decrepit Atrocity'),
-    5: ('Lab event', [46186, 46186, 46186, 46186], 46483, 'the "Lab Event Boss" Exact Change 3.0 (a vending machine) and its Beverage Swarm'),
-}
-for phase, (nm, kinds, boss, what) in STAGES.items():
-    pack(phase, LAB, kinds, 12.0, 'Objective 1662 "Fight off waves of hallucinations as you descend further into madness" (4 stages, at WorldLocation2 37993 r25) (derived); the %s stage: Creature2 rows %s (level 32, faction 218: derived); '
-         'a pack round the lab, the waves of the stage as one pack, is a guess' % (nm, what))
-    b.add(phase, boss, off(LAB, 0.0, 18.0), facing(off(LAB, 0.0, 18.0), LAB), basis='Objective 1662: the %s stage\'s boss, Creature2 %d "%s" (difficulty 5, level 32: derived); on the far side of the lab is a guess' % (nm, boss, cname(boss)),
-          prov='derived', role='boss', encounter={46889: 'inferno_intensity', 48107: 'thunder_surger', 48353: 'decrepit_atrocity', 46483: 'exact_change'}[boss])
-
 # Phase 6 (active:1593): the livestock; the hallucinating workers who need helms (optional 1594).
 LIVE = [45724, 45726, 45727, 45728, 45729, 45724, 45726, 45727, 45729, 45730]
 pack(6, LIVESTOCK, LIVE, 18.0, 'Objective 1593 "Kill Hallucinating Livestock" (10, KillEventObjectiveUnit, at WorldLocation2 37709 r42) (derived); Creature2 45724 Hallucinating Cubig / 45726 Maddened Roanstag / 45727 Foaming Roandoe / 45728 Raging Oxianbull / 45729 Violent Oxiancow / 45730 Rampaging Oxian (champion) (faction 218, level 32: derived); ten round the anchor is a guess')
 for k, p in enumerate(ring(HELMS, 45.0, 6, 30.0)):
     b.add(6, 45903 if k % 2 == 0 else 45904, p, facing(p, HELMS), basis='Objective 1594 "Give emergency air helms to Hallucinating Workers" (6, optional, TargetGroup 6370 = Creature2 45903 / 45904, at WorldLocation2 37710 r114) (derived); six on a circle of 45 m is a guess')
-
-# Phase 7 (active:2115): the air scrubbers' waves in engineering.
-for k, p in enumerate(ring(ENGINEERING, 16.0, 6)):
-    leader = [46882, 48104, 48349][k % 3]
-    b.add(7, leader, p, facing(p, ENGINEERING), basis='Objective 2115 "Fight off waves of Hallucinations until the air-scrubbing is done" (6, Script, at WorldLocation2 40117 r30) (derived); one leader (Creature2 %d "%s", level 32, faction 218: derived) for each of the six waves; the waves as six packs is a guess' % (leader, cname(leader)))
-    for j, q in enumerate(ring(p, 3.0, 2, 90.0)):
-        b.add(7, [46856, 48098, 48345][k % 3], q, facing(q, p), basis='Objective 2115: two followers of the wave\'s leader (Creature2 %d, level 32: derived); a guess' % [46856, 48098, 48345][k % 3])
 
 # -- the event ----------------------------------------------------------------------------------------------------------------
 SEQ = [[1579], [1588], [1602], [1589, 1590], [1591], [1592], [1656], [1662], [1593], [1595], [2115], [1603]]
@@ -104,41 +84,69 @@ CREDIT = {
     1656: {'activate': [45981]},
     1593: {'kill': [45724, 45726, 45727, 45728, 45729, 45730, 69137, 69138, 69139, 69140, 69171, 69172]},
     1594: {'interact': [45903, 45904]},
-    1662: {'kill': [46889, 48107, 48353, 46483, 69153, 69162, 69170, 69204]},
     1595: {'activate': [45861, 46437]},
-    2115: {'kill': [46882, 48104, 48349, 69148, 69159, 69166]},
 }
-PHASE_ON = [{'phase': 1, 'on': 'active:1590'}, {'phase': 2, 'on': 'active:1662'}, {'phase': 6, 'on': 'active:1593'}, {'phase': 7, 'on': 'active:2115'}]
+PHASE_ON = [{'phase': 1, 'on': 'active:1590'}, {'phase': 6, 'on': 'active:1593'}]
 b.definition = definition(
     EV, 'Space Madness (shiphand, world 2149)',
-    'designed. The 26 objectives with their texts, flags, counts, target groups and WorldLocation2 areas are the client tables (derived); the order (the captain, the major, the airlock, the observation deck and its workers, the lab, the hazmat suit, the stages of madness, '
+    'designed. The 26 objectives with their texts, flags, counts, target groups and WorldLocation2 areas are the client tables (derived); the order (the captain, the major, the airlock, the observation deck and its workers, the lab, the hazmat suit, the waves of the lab, '
     'the livestock, the air scrubbers and their waves, the engineering computer) follows the objective texts and the station\'s geography (the anchors run from the shuttle at z 337 through the airlock at z 270, the deck at z 158, the lab at z 120 and the storage at z 72 '
-    'to the livestock at z 232 and engineering at z 322) (guess). The four stages of 1662 are the three coloured stages with their bosses and the lab event boss; each stage boss killed counts one and brings the next stage (the map script). '
+    'to the livestock at z 232 and engineering at z 322) (guess). The four waves of 1662 are the lab\'s (three waves and the lab event boss) and the six of 2115 the air scrubbers\' (a coloured theme with a boss in the sixth); each wave cleared counts one (the holdouts of the instance document\'s shiphand block). '
     'The veteran-only collect objectives (4709-4712: Creature2 69899-69901), the volatile Rowsdowers (4708) and the duplicate hazmat closet row (4736) are not built; the gold medal needs the helms, the datapads and the 35 minute timer 4705',
     SEQ, CREDIT, PHASE_ON, bonus=[1594, 1596, 4705], hold=[],
     enter=[], counts={1579: 1, 1588: 1, 1589: 1, 1590: 8, 1593: 10, 1662: 4, 2115: 6, 1594: 6, 1596: 6, 1603: 1},
     extra={})
 
-# -- the encounters -------------------------------------------------------------------------------------------------------------
-b.encounters = [
-    K.boss('inferno_intensity', 'Inferno Intensity', 1662, ids(46889), 'inferno-intensity-121', 'inferno-intensity-121-veteran', level=32, notes='The fire stage\'s wave 6 boss.'),
-    K.boss('thunder_surger', 'Thunder Surger', 1662, ids(48107), 'thunder-surger-121', 'thunder-surger-121-veteran', level=32, notes='The electric stage\'s wave 6 boss.'),
-    K.boss('decrepit_atrocity', 'Decrepit Atrocity', 1662, ids(48353), 'decrepit-atrocity-121', 'decrepit-atrocity-121-veteran', level=32, notes='The shadow stage\'s wave 6 boss.'),
-    K.boss('exact_change', 'Exact Change 3.0', 1662, ids(46483), 'exact-change-30-121', 'exact-change-31-121-veteran', level=32, notes='The lab event boss, a vending machine; the veteran row is "Exact Change 3.1" (Creature2 69204).'),
+# -- Level 1+: the waves ---------------------------------------------------------------------------------------------------------
+def w(cid, n):
+    return {'creature': ids(cid), 'count': n}
+
+
+LAB_WAVES = [
+    [w(46131, 4), w(46720, 2)],                     # wave 1: guess (the Worst-Nightmare rows of the lab)
+    [w(46721, 3), w(46124, 2)],                     # wave 2: guess
+    [w(46723, 3), w(46722, 3)],                     # wave 3: derived (Creature2 46722 "Lab Wave 3 Smoke Monster", 46723 "Lab Wave 3 Eyeballs")
+    [w(46483, 1), w(46186, 4)],                     # the lab event boss and its Beverage Swarm
 ]
-b.notes = [
-    'Space Madness is a shiphand (renamed expedition by the 2015 Reloaded patch). Matching maps 76 (normal), 83 (veteran), 119 (Prime); entered through the group finder, the Transport to Space Station Venture doors of the Farside and Coralus quests, or !instance enter 2149.',
-    'The retail spawn list does not survive; creatures stand on and round the client\'s anchors of the Venture Labs station. The positions are guesses.',
-    'Not built: the sanity meter and the hazmat suit\'s protection (Spell4 44759-44761, 45018), the skybox changes of the stages, the vents (Fire, Vomit, Magic Vent spells), the showers, Rowsdower explosions, the cameras, the web cocoons and the other flavour; the waves of a stage come in as one pack, not wave by wave.',
-]
+FIRE = [[w(46661, 1), w(46714, 3)], [w(46856, 2), w(46858, 2)], [w(46881, 2), w(46882, 2)], [w(46883, 2), w(46884, 2)], [w(46885, 2), w(46887, 2)], [w(46889, 1)]]
+ELECTRIC = [[w(46476, 3)], [w(48098, 2), w(48099, 2)], [w(48101, 2), w(48102, 2)], [w(48103, 2), w(48104, 2)], [w(48105, 2), w(48106, 2)], [w(48107, 1)]]
+SHADOW = [[w(46621, 3)], [w(48345, 2), w(48346, 2)], [w(48347, 2), w(48348, 2)], [w(48349, 1), w(48350, 3)], [w(48351, 2), w(48352, 2)], [w(48353, 1)]]
 
 b.extra['shiphand'] = {
-    'chain': {'46889': 3, '69153': 3, '48107': 4, '69162': 4, '48353': 5, '69170': 5},
+    'holdouts': [
+        {'id': 'lab', 'start': {'event': EV, 'objective': 1662, 'status': 'active'}, 'site': 37993, 'radius': 14.0, 'gap_ms': 4000, 'aggro': True,
+         'advance': {'event': EV, 'objective': 1662, 'amount': 1}, 'waves': LAB_WAVES,
+         'provenance': 'guess',
+         'basis': ('Objective 1662 "Fight off waves of hallucinations as you descend further into madness" counts 4 (derived; at WorldLocation2 37993 r25). The rows hold "Lab Wave 3 Smoke Monster" and "Lab Wave 3 Eyeballs" (Creature2 46722, 46723) and a "Lab Event Boss" '
+                   '(Exact Change 3.0, 46483, difficulty 5) (derived): four waves, the last the boss with a Beverage Swarm. Waves 1 and 2 are the "Worst-Nightmare" rows (KLW) of the lab, which of them is ours. Each wave cleared counts one, the next comes 4 s after the one before is dead (guess)')},
+        {'id': 'scrubbers', 'start': {'event': EV, 'objective': 2115, 'status': 'active'}, 'site': 40117, 'radius': 16.0, 'gap_ms': 4000, 'aggro': True,
+         'advance': {'event': EV, 'objective': 2115, 'amount': 1}, 'variants': [FIRE, ELECTRIC, SHADOW],
+         'provenance': 'guess',
+         'basis': ('Objective 2115 "Fight off waves of Hallucinations until the air-scrubbing is done" counts 6 (derived; at WorldLocation2 40117 r30) and the rows hold three themes of waves 2 to 6 with a "BOSS" in the sixth: Fire (Scorched Mauler / Struther, Burnt Affliction / Brute, Charred Firefang / Brigand, '
+                   'Blazing Succubus / Incubus, Inferno Intensity), Electric (Sparkriden, Shockwing, Sparkcharged, Voltmarked, Thunder Surger) and Shadow (Dark, Drifting and Stampeding Horror, Wretched, Smoldering, Decrepit Atrocity) (derived). One theme is drawn at random when the air scrubbers start '
+                   '(the retail rule is not known: the "Some of them have random elements" of the Shiphand Missions page, reference); wave 1 of a theme is not in the rows we can tell apart (Fire Establisher and Blazing Crewmen, Mr. Sparkles, the Websack: guesses); a wave cleared counts one (guess)')},
+    ],
     'provenance': 'guess',
-    'basis': ('Objective 1662 "Fight off waves of hallucinations as you descend further into madness" counts 4 (derived) and the tables hold three coloured stages (Fire Wave 2 to 6, Electric Wave 2 to 6, Shadow Wave 2 to 6, each ending in a "BOSS", derived) and a "Lab Event Boss" (Exact Change 3.0, derived): '
-              'a stage begins when the boss of the one before it dies (event phases 3 to 5); the order fire, electric, shadow, lab event is ours'),
+    'basis': 'The lab\'s four waves and the air scrubbers\' six; the rest of the mission is the event\'s own (the definition and the phases)',
 }
 
+b.encounters = [
+    K.boss('inferno_intensity', 'Inferno Intensity', 2115, ids(46889), 'inferno-intensity-121', 'inferno-intensity-121-veteran', level=32, notes='Wave 6 of the fire theme of the air scrubbers.'),
+    K.boss('thunder_surger', 'Thunder Surger', 2115, ids(48107), 'thunder-surger-121', 'thunder-surger-121-veteran', level=32, notes='Wave 6 of the electric theme of the air scrubbers.'),
+    K.boss('decrepit_atrocity', 'Decrepit Atrocity', 2115, ids(48353), 'decrepit-atrocity-121', 'decrepit-atrocity-121-veteran', level=32, notes='Wave 6 of the shadow theme of the air scrubbers.'),
+    K.boss('exact_change', 'Exact Change 3.0', 1662, ids(46483), 'exact-change-30-121', 'exact-change-31-121-veteran', level=32, notes='The lab event boss, a vending machine; the veteran row is "Exact Change 3.1" (Creature2 69204).'),
+]
+
+TRASH = [(46721, 'hookfoot-nightmare-121'), (46723, 'eye-nightmare-121'), (46124, 'stinging-nightmare-121'), (46126, 'shocking-nightmare-121'), (46714, 'blazing-crewman-121'),
+         (45724, 'hallucinating-cubig-121'), (45726, 'maddened-roanstag-121'), (45727, 'foaming-roandoe-121'), (45728, 'raging-oxianbull-121'), (45729, 'violent-oxiancow-121'),
+         (45730, 'rampaging-oxian-121'), (46661, 'fire-establisher-121'), (46186, 'beverage-swarm-121'), (46476, 'sparkling-manifestation-121')]
+b.trash = [K.trash('t_%d' % cid, cname(cid), ids(cid), slug, level=32) for cid, slug in TRASH if slug in K.J.ABIL]
+
+b.notes = [
+    'Space Madness is a shiphand (renamed expedition by the 2015 Reloaded patch). Matching maps 76 (normal), 83 (veteran), 119 (Prime); entered through the group finder, or !instance enter 2149.',
+    'The retail spawn list does not survive; creatures stand on and round the client\'s anchors of the Venture Labs station. The positions are guesses.',
+    'Level 1 with the lab\'s and the air scrubbers\' waves one after the other (a Level 2 part); not built: the sanity meter and the hazmat suit\'s protection (Spell4 44759-44761, 45018), the skybox changes, the vents (Fire, Vomit, Magic Vent spells), the showers, Rowsdower explosions (4708), the cameras, the web cocoons and the other flavour, the veteran collect objectives (4709-4712).',
+]
 
 if __name__ == '__main__':
     b.write()

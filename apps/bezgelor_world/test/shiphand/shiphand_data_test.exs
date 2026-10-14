@@ -110,6 +110,11 @@ defmodule BezgelorWorld.Shiphand.DataTest do
       for {world, slug, _, _, _} <- @missions do
         doc = doc(world)
         spawned = for s <- doc["spawns"], id <- creature_ids(s["creature_id"]), into: MapSet.new(), do: id
+        block = doc["shiphand"] || %{}
+
+        # (a boss may stand in a holdout's waves instead of a phase)
+        waves = for h <- block["holdouts"] || [], w <- h["waves"] || Enum.concat(h["variants"] || []), %{"creature" => c} <- w, id <- creature_ids(c), into: MapSet.new(), do: id
+        spawned = MapSet.union(spawned, waves)
 
         for e <- doc["encounters"] do
           assert e["role"] in ["boss", "miniboss"]
@@ -143,6 +148,46 @@ defmodule BezgelorWorld.Shiphand.DataTest do
     end
   end
 
+  describe "the shiphand blocks" do
+    test "every spell, creature, objective and place a block names exists, and every entry has a provenance and a basis" do
+      for {world, slug, _, events, _} <- @missions do
+        block = doc(world)["shiphand"] || %{}
+        objective_ids = for e <- events, o <- BezgelorData.PublicEvents.template(e).objectives, do: o.id
+
+        assert block == %{} or (block["provenance"] in @classes and is_binary(block["basis"]) and block["basis"] != ""), slug
+
+        for spell <- (block["join_auras"] || []) ++ List.flatten(Map.values(block["phase_auras"] || %{})), do: assert({:ok, _} = BezgelorData.Store.get(:spells, spell), "#{slug}: spell #{spell}")
+        for {_phase, wl} <- block["teleports"] || %{}, do: assert({:ok, _} = BezgelorData.get_world_location(wl), "#{slug}: place #{wl}")
+
+        for {event, %{"on_success" => next}} <- block["events"] || %{} do
+          assert String.to_integer(event) in events
+          assert next["start"] in events
+          assert {:ok, _} = BezgelorData.get_world_location(next["teleport"])
+        end
+
+        for entry <- (block["waves"] || []) ++ (block["auras"] || []) ++ (block["holdouts"] || []) ++ List.wrap(block["escort"]) ++ (block["death_spawns"] || []) do
+          assert entry["provenance"] in @classes and is_binary(entry["basis"]) and entry["basis"] != "", "#{slug}: #{inspect(entry["id"])} provenance"
+
+          for trigger <- [entry["start"], entry["stop"]], is_map(trigger) do
+            assert trigger["event"] in events and trigger["objective"] in objective_ids, "#{slug}: trigger #{inspect(trigger)}"
+            assert trigger["status"] in ["active", "succeeded", "failed"]
+          end
+
+          if adv = entry["advance"], do: assert(adv["objective"] in objective_ids)
+
+          for c <- creature_ids(entry["creatures"] || []) ++ creature_ids(entry["spawn"]) ++ creature_ids(entry["creature"]) ++
+                     creature_ids(for(w <- entry["waves"] || List.flatten(entry["variants"] || []), l <- List.wrap(w), %{"creature" => c} <- List.wrap(l), do: c)) do
+            assert {:ok, _} = BezgelorData.Store.get_creature_full(c), "#{slug}: creature #{c}"
+          end
+
+          for spell <- List.wrap(entry["spell"]), do: assert({:ok, _} = BezgelorData.Store.get(:spells, spell))
+          for site <- (entry["sites"] || []) ++ (entry["points"] || []) ++ List.wrap(entry["site"]) ++ (entry["path"] || []), is_integer(site), do: assert({:ok, _} = BezgelorData.get_world_location(site), "#{slug}: place #{site}")
+        end
+      end
+    end
+  end
+
+  defp creature_ids(list) when is_list(list), do: Enum.flat_map(list, &creature_ids/1)
   defp creature_ids(%{} = ids), do: ids |> Map.take(["normal", "veteran"]) |> Map.values() |> Enum.filter(&is_integer/1)
   defp creature_ids(id) when is_integer(id), do: [id]
   defp creature_ids(_), do: []

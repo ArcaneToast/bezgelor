@@ -5578,7 +5578,7 @@ in order, every mechanic), [JH] Jabbithole. **Where each pack stands, how big a 
 - **Health: Calidor 1,175,000, the acolytes with a page their page's figure, the stage creatures their page's (veteran, Drop 5); the rest is the creature table's formula.** Basis: reference (Jabbithole,
   Drop 5, 2016-2021), derived. Status: reference.
 
-## Shiphands (Fragment Zero, Infestation, Rage Logic, Space Madness, Deep Space Exploration, The Gauntlet: Level 1; Fragment Zero and Infestation: Level 2)
+## Shiphands (Fragment Zero, Infestation, Rage Logic, Space Madness, Deep Space Exploration, The Gauntlet: Level 1; Space Madness 1+; Fragment Zero and Infestation: Level 2)
 
 Data and scripts: `fragment-zero.json`, `infestation.json`, `rage-logic.json`, `space-madness.json`, `deep-space-exploration.json`, `the-gauntlet.json` (written by `tools/research/shiphand_*.py`
 from `shiphand_common.py`, `shiphand_kits.py` and `shiphand_jh.py`; `spawns`, `encounters`, `trash`, `shiphand`), `public_event_expeditions.json` (events 95, 213, 214, 390, 446, 447, 680),
@@ -5601,8 +5601,10 @@ how the steps are ordered where the tables do not say, every wave size and caden
   (53820) as the fiend, with the Terror's abilities and low-end health.** Basis: derived (the rows), reference (the Reloaded notes say the veteran holdout boss always spawns). Status: guess.
 - **Rage Logic's two events: the map script starts 213 (choose a vehicle) on load; its success starts 214 and takes the group to WorldLocation2 24756; the teleporter takes it to 49650 when 790 succeeds.**
   Basis: derived (the two events, their areas and anchors). Where: `rage-logic.json` `shiphand`. Status: guess. The speeders are not vehicles with weapons (choosing one is activating its unit).
-- **Space Madness: four stages in the lab (fire, electric, shadow, the lab event boss Exact Change 3.0), each beginning when the boss of the one before dies; a stage's waves come in as one pack.**
-  Basis: derived (the creature rows "Fire / Electric / Shadow Wave 2 to 6 BOSS", "Lab Event Boss"; objective 1662 counts 4). Where: `space-madness.json` `shiphand.chain`. Status: guess.
+- **Space Madness (Level 1+): the lab's four waves (objective 1662, the last the lab event boss Exact Change 3.0) and the air scrubbers' six (2115: a fire, electric or shadow theme drawn at random when
+  they start, the theme's boss in the sixth) come one after the other: a wave 4 s after the one before is dead, each counted when cleared.** Basis: derived (the creature rows "Lab Wave 3 ...", "Lab Event Boss",
+  "Fire / Electric / Shadow Wave 2 to 6 BOSS"; the objectives count 4 and 6), reference (the Shiphand Missions page: some have random elements). Wave 1 of each theme and the lab's waves 1 and 2 are
+  ours. Where: `space-madness.json` `shiphand.holdouts`. Status: guess.
 - **Deep Space Exploration: the ship is shown in three positions (right side up, on end, upside down) and the Steel Serpent; the group is teleported between the four places as the steps begin
   (39183, 39172, 39178, 39512).** Basis: derived (the anchors and the creature descriptions "Vertical Ship", "Upsidedown Ship", the transition spells), guess (the order and the teleports). Status: guess.
 - **The Gauntlet: a run is the Proving Ground, the Swarm Pit, the Chamber of Choices, Faction Friction and the Main Event's three rounds (the Goon Squad, Slice and Dice, the Shock King), then the

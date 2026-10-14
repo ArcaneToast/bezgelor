@@ -26,10 +26,13 @@ defmodule BezgelorWorld.Scripts.Shiphand do
     * `teleports` - `%{"2" => wl}`: the group is taken to a WorldLocation2 when a phase begins;
     * `phase_auras` - `%{"2" => [spell]}`: every player gets these auras when a phase begins (the Skeech ambush's root);
     * `join_auras` - `[spell]`: a player who joins gets them (Fragment Zero's low gravity);
-    * `chain` - `%{"creature id" => phase}`: the death of the creature begins a phase (Space Madness's stage bosses);
     * `death_spawns` - `[%{creatures, spawn, aggro}]`: what comes out of a creature that dies (the Xenobite eggs' hatchlings);
     * `waves` - `[%{id, creatures, sites, pack, every_ms, cap, start, stop, aggro}]`: a pack of creatures appears at a site every
       `every_ms` while fewer than `cap` stand, from `start` (`"load"`, or an objective status) until `stop` (the Skeech hordes);
+    * `holdouts` - `[%{id, start, site, radius, gap_ms, aggro, advance, waves | variants}]`: waves one after the other (the next comes in
+      `gap_ms` after the one before is dead; `waves` is a list of waves, each a list of `%{creature, count}`; `variants` is a list of such
+      lists, one of which is drawn when the holdout begins); each wave cleared advances `advance`'s objective (Space Madness's
+      lab waves and air scrubbers);
     * `auras` - `[%{id, points, range, spell, every_ms, start, stop}]`: every `every_ms` each player within `range` of a point gets the
       spell, from `start` until `stop` (Infestation's open vents: Bio Contamination);
     * `escort` - a creature that runs along a path, waits for the group and is met by waves on the way (Captain Hugo).
@@ -42,6 +45,8 @@ defmodule BezgelorWorld.Scripts.Shiphand do
   alias BezgelorData.Instances
   alias BezgelorWorld.Script.Context
   alias BezgelorWorld.Scripts.Expedition
+
+  @holdout_tick_ms 2_000
 
   defmacro __using__(opts) do
     world = Keyword.fetch!(opts, :world)
@@ -100,8 +105,10 @@ defmodule BezgelorWorld.Scripts.Shiphand do
     timers = for w <- cfg["waves"] || [], w["start"] in [nil, "load"], do: {:timer, {:wave, w["id"]}, w["every_ms"]}
     auras = for a <- cfg["auras"] || [], into: %{}, do: {a["id"], %{running: a["start"] in [nil, "load"]}}
     aura_timers = for a <- cfg["auras"] || [], a["start"] in [nil, "load"], do: {:timer, {:aura, a["id"]}, a["every_ms"]}
+    holdout_timers = for h <- cfg["holdouts"] || [], h["start"] in [nil, "load"], do: {:timer, {:holdout, h["id"]}, @holdout_tick_ms}
 
-    {[{:public_event, :start, start}] ++ timers ++ aura_timers, %{started_at: Context.now(ctx), deaths: 0, waves: waves, auras: auras, escort: nil}}
+    {[{:public_event, :start, start}] ++ timers ++ aura_timers ++ holdout_timers,
+     %{started_at: Context.now(ctx), deaths: 0, waves: waves, auras: auras, holdouts: %{}, escort: nil}}
   end
 
   @doc "A player joined the map: the block's `join_auras`."
@@ -128,22 +135,14 @@ defmodule BezgelorWorld.Scripts.Shiphand do
     end
   end
 
-  @doc "Something died: a player (counted), a creature that begins a phase (the block's `chain`), a creature that leaves another (`death_spawns`)."
+  @doc "Something died: a player (counted), or a creature that leaves another (the block's `death_spawns`)."
   def died(ctx, _world, %{type: :player}, _killer) do
     s = Context.state(ctx) || %{}
     {[], Map.put(s, :deaths, (s[:deaths] || 0) + 1)}
   end
 
-  def died(ctx, world, %{creature_id: id} = unit, _killer) when is_integer(id) do
-    cfg = config(world)
-
-    chain =
-      case {cfg["chain"][to_string(id)], main_event(world)} do
-        {phase, event} when is_integer(phase) and is_integer(event) -> [{:public_event, :phase, event, phase}]
-        _ -> []
-      end
-
-    case chain ++ death_spawns(ctx, world, cfg, unit) do
+  def died(ctx, world, %{creature_id: _id} = unit, _killer) do
+    case death_spawns(ctx, world, config(world), unit) do
       [] -> :ok
       actions -> actions
     end
@@ -159,7 +158,6 @@ defmodule BezgelorWorld.Scripts.Shiphand do
 
   defp death_spawns(_ctx, _world, _cfg, _unit), do: []
 
-  defp main_event(world), do: (Instances.for_world(world) || %{})["public_event_ids"] |> List.wrap() |> List.first()
 
   @doc "An objective of an event changed: the block's waves start and stop, its escort starts."
   def objective(ctx, world, event, objective, status, _count) do
@@ -197,9 +195,19 @@ defmodule BezgelorWorld.Scripts.Shiphand do
         end
       end)
 
+    {holdout_actions, holdouts} =
+      Enum.reduce(cfg["holdouts"] || [], {[], s[:holdouts] || %{}}, fn h, {acc, holdouts} ->
+        if trigger?(h["start"], event, objective, status) and not Map.has_key?(holdouts, h["id"]) do
+          variants = h["variants"] || [h["waves"]]
+          {acc ++ [{:timer, {:holdout, h["id"]}, @holdout_tick_ms}], Map.put(holdouts, h["id"], %{wave: 0, variant: Enum.random(variants), next_at: 0, running: true})}
+        else
+          {acc, holdouts}
+        end
+      end)
+
     {escort_actions, escort} = escort_trigger(ctx, world, cfg["escort"], event, objective, status, s[:escort])
-    result = actions ++ aura_actions ++ escort_actions
-    if result == [] and waves == s[:waves], do: :ok, else: {result, %{s | waves: waves, auras: auras, escort: escort}}
+    result = actions ++ aura_actions ++ holdout_actions ++ escort_actions
+    if result == [] and waves == s[:waves], do: :ok, else: {result, %{s | waves: waves, auras: auras, holdouts: holdouts, escort: escort}}
   end
 
   defp trigger?(%{"event" => e, "objective" => o, "status" => st}, event, objective, status), do: e == event and o == objective and st == to_string(status)
@@ -208,6 +216,7 @@ defmodule BezgelorWorld.Scripts.Shiphand do
   @doc "A timer: a wave is due, the escort looks round."
   def timer(ctx, world, {:wave, id}, _data), do: wave(ctx, world, id)
   def timer(ctx, world, {:aura, id}, _data), do: aura(ctx, world, id)
+  def timer(ctx, world, {:holdout, id}, _data), do: holdout(ctx, world, id)
   def timer(ctx, world, :escort, _data), do: escort_tick(ctx, world, config(world))
   def timer(_ctx, _world, _name, _data), do: :ok
 
@@ -238,6 +247,59 @@ defmodule BezgelorWorld.Scripts.Shiphand do
 
         :telemetry.execute([:bezgelor, :shiphand, :wave], %{count: length(pack)}, %{world_id: world, wave: id, n: n + 1})
         {spawns ++ [again], put_in(s, [:waves, id], %{state | n: n + 1})}
+      end
+    else
+      _ -> :ok
+    end
+  end
+
+  # -- holdouts -------------------------------------------------------------------------
+
+  defp holdout(ctx, world, id) do
+    s = Context.state(ctx) || %{}
+
+    with %{} = h <- Enum.find(config(world)["holdouts"] || [], &(&1["id"] == id)),
+         %{running: true, wave: wave, variant: variant, next_at: next_at} = state <- get_in(s, [:holdouts, id]) do
+      now = Context.now(ctx)
+      tag = String.to_atom("holdout_#{id}")
+      alive = Enum.count(Context.spawned(ctx, tag), fn guid -> match?(%{alive?: true}, Context.creature(ctx, guid)) end)
+      again = {:timer, {:holdout, id}, @holdout_tick_ms}
+      advance = h["advance"]
+
+      spawn_wave = fn ->
+        center = position(h["site"])
+        list = Enum.at(variant, wave)
+        kinds = Enum.flat_map(list, fn %{"creature" => c, "count" => n} -> List.duplicate(creature(c, difficulty(ctx)), n) end)
+        spawns = for {c, p} <- Enum.zip(kinds, ring(center, h["radius"] || 10.0, length(kinds))), do: {:spawn, c, p, spawn_opts(ctx, world, h, tag)}
+        :telemetry.execute([:bezgelor, :shiphand, :wave], %{count: length(kinds)}, %{world_id: world, wave: id, n: wave + 1})
+        {spawns ++ [again], put_in(s, [:holdouts, id], %{state | wave: wave + 1, next_at: 0})}
+      end
+
+      cond do
+        # still fighting
+        alive > 0 ->
+          {[again], s}
+
+        # the first wave
+        wave == 0 ->
+          spawn_wave.()
+
+        # a wave is dead and not yet counted: it counts, and the next one is due after the gap
+        next_at == 0 ->
+          counted = (advance && [{:public_event, :advance, advance["event"], advance["objective"], advance["amount"] || 1}]) || []
+
+          if wave >= length(variant) do
+            {counted, put_in(s, [:holdouts, id], %{state | running: false})}
+          else
+            {counted ++ [again], put_in(s, [:holdouts, id], %{state | next_at: now + (h["gap_ms"] || 3_000)})}
+          end
+
+        # the gap has passed
+        now >= next_at ->
+          spawn_wave.()
+
+        true ->
+          {[again], s}
       end
     else
       _ -> :ok

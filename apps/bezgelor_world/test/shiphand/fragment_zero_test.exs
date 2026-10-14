@@ -168,8 +168,8 @@ defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
     test "a player who joins gets Fragment Zero's low gravity and a space helmet" do
       zone = zone()
       player = enter_sturdy(zone, connection(), position: wl(48_725), id: 7_701)
-      assert_action(zone, {:apply_aura, player, 77_905})
-      assert_action(zone, {:apply_aura, player, 78_215})
+      assert_action(zone, {:apply_aura, ^player, 77_905})
+      assert_action(zone, {:apply_aura, ^player, 78_215})
     end
 
     test "the ambush roots the group for 6 s when its phase begins, and the Skeech come out of the anchors round it" do

@@ -140,7 +140,7 @@ LEVELS = [
          doc='docs/research/2026-10-13-shiphands.md', phrase='Rage Logic: Level 1', level=1, sim=None,
          client_test=362, issues=[(356, 'Level 2'), (359, 'speeders, hoverbikes'), (355, 'Level 3'), (361, 'veteran, doors')]),
     dict(slug='space-madness', title='Space Madness (expedition, level 31)', group='Expeditions',
-         doc='docs/research/2026-10-13-shiphands.md', phrase='Space Madness: Level 1', level=1, sim=None,
+         doc='docs/research/2026-10-13-shiphands.md', phrase='Space Madness: Level 1+', level='1+', sim=None,
          client_test=362, issues=[(356, 'Level 2'), (360, 'stages, sanity'), (355, 'Level 3'), (361, 'veteran, doors')]),
     dict(slug='deep-space-exploration', title='Deep Space Exploration (expedition, level 33)', group='Expeditions',
          doc='docs/research/2026-10-13-shiphands.md', phrase='Deep Space Exploration: Level 1', level=1, sim=None,

@@ -547,508 +547,6 @@
    "faction2": 218
   },
   {
-   "id": "p2-1",
-   "creature_id": {
-    "normal": 46856,
-    "veteran": 69145
-   },
-   "name": "Scorched Mauler",
-   "position": [
-    12.54,
-    -2.84,
-    120.0
-   ],
-   "yaw": -90.0,
-   "phase": 2,
-   "provenance": "guess",
-   "basis": "Objective 1662 (4 stages, at WorldLocation2 37993 r25) (derived); the Fire stage: Creature2 rows Fire Wave 2 to 5 (Scorched Mauler / Struther, Burnt Affliction / Brute, Charred Firefang / Brigand, Blazing Succubus / Incubus) and Fire Wave 6 BOSS Inferno Intensity (level 32, faction 218: derived); a pack round the lab, the waves of the stage as one pack, is a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p2-2",
-   "creature_id": {
-    "normal": 46858,
-    "veteran": 69146
-   },
-   "name": "Scorched Struther",
-   "position": [
-    6.54,
-    -2.84,
-    130.39
-   ],
-   "yaw": -150.0,
-   "phase": 2,
-   "provenance": "guess",
-   "basis": "Objective 1662 (4 stages, at WorldLocation2 37993 r25) (derived); the Fire stage: Creature2 rows Fire Wave 2 to 5 (Scorched Mauler / Struther, Burnt Affliction / Brute, Charred Firefang / Brigand, Blazing Succubus / Incubus) and Fire Wave 6 BOSS Inferno Intensity (level 32, faction 218: derived); a pack round the lab, the waves of the stage as one pack, is a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p2-3",
-   "creature_id": {
-    "normal": 46856,
-    "veteran": 69145
-   },
-   "name": "Scorched Mauler",
-   "position": [
-    -5.46,
-    -2.84,
-    130.39
-   ],
-   "yaw": 150.0,
-   "phase": 2,
-   "provenance": "guess",
-   "basis": "Objective 1662 (4 stages, at WorldLocation2 37993 r25) (derived); the Fire stage: Creature2 rows Fire Wave 2 to 5 (Scorched Mauler / Struther, Burnt Affliction / Brute, Charred Firefang / Brigand, Blazing Succubus / Incubus) and Fire Wave 6 BOSS Inferno Intensity (level 32, faction 218: derived); a pack round the lab, the waves of the stage as one pack, is a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p2-4",
-   "creature_id": {
-    "normal": 46858,
-    "veteran": 69146
-   },
-   "name": "Scorched Struther",
-   "position": [
-    -11.46,
-    -2.84,
-    120.0
-   ],
-   "yaw": 90.0,
-   "phase": 2,
-   "provenance": "guess",
-   "basis": "Objective 1662 (4 stages, at WorldLocation2 37993 r25) (derived); the Fire stage: Creature2 rows Fire Wave 2 to 5 (Scorched Mauler / Struther, Burnt Affliction / Brute, Charred Firefang / Brigand, Blazing Succubus / Incubus) and Fire Wave 6 BOSS Inferno Intensity (level 32, faction 218: derived); a pack round the lab, the waves of the stage as one pack, is a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p2-5",
-   "creature_id": {
-    "normal": 46714,
-    "veteran": 69205
-   },
-   "name": "Blazing Crewman",
-   "position": [
-    -5.46,
-    -2.84,
-    109.61
-   ],
-   "yaw": 30.0,
-   "phase": 2,
-   "provenance": "guess",
-   "basis": "Objective 1662 (4 stages, at WorldLocation2 37993 r25) (derived); the Fire stage: Creature2 rows Fire Wave 2 to 5 (Scorched Mauler / Struther, Burnt Affliction / Brute, Charred Firefang / Brigand, Blazing Succubus / Incubus) and Fire Wave 6 BOSS Inferno Intensity (level 32, faction 218: derived); a pack round the lab, the waves of the stage as one pack, is a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p2-6",
-   "creature_id": {
-    "normal": 46714,
-    "veteran": 69205
-   },
-   "name": "Blazing Crewman",
-   "position": [
-    6.54,
-    -2.84,
-    109.61
-   ],
-   "yaw": -30.0,
-   "phase": 2,
-   "provenance": "guess",
-   "basis": "Objective 1662 (4 stages, at WorldLocation2 37993 r25) (derived); the Fire stage: Creature2 rows Fire Wave 2 to 5 (Scorched Mauler / Struther, Burnt Affliction / Brute, Charred Firefang / Brigand, Blazing Succubus / Incubus) and Fire Wave 6 BOSS Inferno Intensity (level 32, faction 218: derived); a pack round the lab, the waves of the stage as one pack, is a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p2-7",
-   "creature_id": {
-    "normal": 46889,
-    "veteran": 69153
-   },
-   "name": "Inferno Intensity",
-   "position": [
-    0.54,
-    -2.84,
-    138.0
-   ],
-   "yaw": 180.0,
-   "phase": 2,
-   "provenance": "derived",
-   "basis": "Objective 1662: the Fire stage's boss, Creature2 46889 \"Inferno Intensity\" (difficulty 5, level 32: derived); on the far side of the lab is a guess",
-   "faction1": 218,
-   "faction2": 218,
-   "role": "boss",
-   "encounter": "inferno_intensity"
-  },
-  {
-   "id": "p3-1",
-   "creature_id": {
-    "normal": 48098,
-    "veteran": 69154
-   },
-   "name": "Sparkriden Offender",
-   "position": [
-    12.54,
-    -2.84,
-    120.0
-   ],
-   "yaw": -90.0,
-   "phase": 3,
-   "provenance": "guess",
-   "basis": "Objective 1662 (4 stages, at WorldLocation2 37993 r25) (derived); the Electric stage: Creature2 rows Electric Wave 2 to 5 (Sparkriden Offender / Skitterer, Shockwing Stormer / Slasher, Sparkcharged Rager / Cloudburst, Voltmarked Sparkman / Sparklass) and Electric Wave 6 Boss Thunder Surger (level 32, faction 218: derived); a pack round the lab, the waves of the stage as one pack, is a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p3-2",
-   "creature_id": {
-    "normal": 48099,
-    "veteran": 69155
-   },
-   "name": "Sparkriden Skitterer",
-   "position": [
-    6.54,
-    -2.84,
-    130.39
-   ],
-   "yaw": -150.0,
-   "phase": 3,
-   "provenance": "guess",
-   "basis": "Objective 1662 (4 stages, at WorldLocation2 37993 r25) (derived); the Electric stage: Creature2 rows Electric Wave 2 to 5 (Sparkriden Offender / Skitterer, Shockwing Stormer / Slasher, Sparkcharged Rager / Cloudburst, Voltmarked Sparkman / Sparklass) and Electric Wave 6 Boss Thunder Surger (level 32, faction 218: derived); a pack round the lab, the waves of the stage as one pack, is a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p3-3",
-   "creature_id": {
-    "normal": 48098,
-    "veteran": 69154
-   },
-   "name": "Sparkriden Offender",
-   "position": [
-    -5.46,
-    -2.84,
-    130.39
-   ],
-   "yaw": 150.0,
-   "phase": 3,
-   "provenance": "guess",
-   "basis": "Objective 1662 (4 stages, at WorldLocation2 37993 r25) (derived); the Electric stage: Creature2 rows Electric Wave 2 to 5 (Sparkriden Offender / Skitterer, Shockwing Stormer / Slasher, Sparkcharged Rager / Cloudburst, Voltmarked Sparkman / Sparklass) and Electric Wave 6 Boss Thunder Surger (level 32, faction 218: derived); a pack round the lab, the waves of the stage as one pack, is a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p3-4",
-   "creature_id": {
-    "normal": 48099,
-    "veteran": 69155
-   },
-   "name": "Sparkriden Skitterer",
-   "position": [
-    -11.46,
-    -2.84,
-    120.0
-   ],
-   "yaw": 90.0,
-   "phase": 3,
-   "provenance": "guess",
-   "basis": "Objective 1662 (4 stages, at WorldLocation2 37993 r25) (derived); the Electric stage: Creature2 rows Electric Wave 2 to 5 (Sparkriden Offender / Skitterer, Shockwing Stormer / Slasher, Sparkcharged Rager / Cloudburst, Voltmarked Sparkman / Sparklass) and Electric Wave 6 Boss Thunder Surger (level 32, faction 218: derived); a pack round the lab, the waves of the stage as one pack, is a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p3-5",
-   "creature_id": {
-    "normal": 48101,
-    "veteran": 69156
-   },
-   "name": "Shockwing Stormer",
-   "position": [
-    -5.46,
-    -2.84,
-    109.61
-   ],
-   "yaw": 30.0,
-   "phase": 3,
-   "provenance": "guess",
-   "basis": "Objective 1662 (4 stages, at WorldLocation2 37993 r25) (derived); the Electric stage: Creature2 rows Electric Wave 2 to 5 (Sparkriden Offender / Skitterer, Shockwing Stormer / Slasher, Sparkcharged Rager / Cloudburst, Voltmarked Sparkman / Sparklass) and Electric Wave 6 Boss Thunder Surger (level 32, faction 218: derived); a pack round the lab, the waves of the stage as one pack, is a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p3-6",
-   "creature_id": {
-    "normal": 48102,
-    "veteran": 69157
-   },
-   "name": "Shockwing Slasher",
-   "position": [
-    6.54,
-    -2.84,
-    109.61
-   ],
-   "yaw": -30.0,
-   "phase": 3,
-   "provenance": "guess",
-   "basis": "Objective 1662 (4 stages, at WorldLocation2 37993 r25) (derived); the Electric stage: Creature2 rows Electric Wave 2 to 5 (Sparkriden Offender / Skitterer, Shockwing Stormer / Slasher, Sparkcharged Rager / Cloudburst, Voltmarked Sparkman / Sparklass) and Electric Wave 6 Boss Thunder Surger (level 32, faction 218: derived); a pack round the lab, the waves of the stage as one pack, is a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p3-7",
-   "creature_id": {
-    "normal": 48107,
-    "veteran": 69162
-   },
-   "name": "Thunder Surger",
-   "position": [
-    0.54,
-    -2.84,
-    138.0
-   ],
-   "yaw": 180.0,
-   "phase": 3,
-   "provenance": "derived",
-   "basis": "Objective 1662: the Electric stage's boss, Creature2 48107 \"Thunder Surger\" (difficulty 5, level 32: derived); on the far side of the lab is a guess",
-   "faction1": 218,
-   "faction2": 218,
-   "role": "boss",
-   "encounter": "thunder_surger"
-  },
-  {
-   "id": "p4-1",
-   "creature_id": {
-    "normal": 48345,
-    "veteran": 69163
-   },
-   "name": "Dark Creeper",
-   "position": [
-    12.54,
-    -2.84,
-    120.0
-   ],
-   "yaw": -90.0,
-   "phase": 4,
-   "provenance": "guess",
-   "basis": "Objective 1662 (4 stages, at WorldLocation2 37993 r25) (derived); the Shadow stage: Creature2 rows Shadow Wave 2 to 5 (Dark Creeper / Woodheart, Drifting Horror / Stampeding Horror, Wretched Queen / Servant, Smoldering Billow / Bonebeast) and Shadow Wave 6 BOSS Decrepit Atrocity (level 32, faction 218: derived); a pack round the lab, the waves of the stage as one pack, is a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p4-2",
-   "creature_id": {
-    "normal": 48346,
-    "veteran": 69164
-   },
-   "name": "Dark Woodheart",
-   "position": [
-    6.54,
-    -2.84,
-    130.39
-   ],
-   "yaw": -150.0,
-   "phase": 4,
-   "provenance": "guess",
-   "basis": "Objective 1662 (4 stages, at WorldLocation2 37993 r25) (derived); the Shadow stage: Creature2 rows Shadow Wave 2 to 5 (Dark Creeper / Woodheart, Drifting Horror / Stampeding Horror, Wretched Queen / Servant, Smoldering Billow / Bonebeast) and Shadow Wave 6 BOSS Decrepit Atrocity (level 32, faction 218: derived); a pack round the lab, the waves of the stage as one pack, is a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p4-3",
-   "creature_id": {
-    "normal": 48345,
-    "veteran": 69163
-   },
-   "name": "Dark Creeper",
-   "position": [
-    -5.46,
-    -2.84,
-    130.39
-   ],
-   "yaw": 150.0,
-   "phase": 4,
-   "provenance": "guess",
-   "basis": "Objective 1662 (4 stages, at WorldLocation2 37993 r25) (derived); the Shadow stage: Creature2 rows Shadow Wave 2 to 5 (Dark Creeper / Woodheart, Drifting Horror / Stampeding Horror, Wretched Queen / Servant, Smoldering Billow / Bonebeast) and Shadow Wave 6 BOSS Decrepit Atrocity (level 32, faction 218: derived); a pack round the lab, the waves of the stage as one pack, is a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p4-4",
-   "creature_id": {
-    "normal": 48346,
-    "veteran": 69164
-   },
-   "name": "Dark Woodheart",
-   "position": [
-    -11.46,
-    -2.84,
-    120.0
-   ],
-   "yaw": 90.0,
-   "phase": 4,
-   "provenance": "guess",
-   "basis": "Objective 1662 (4 stages, at WorldLocation2 37993 r25) (derived); the Shadow stage: Creature2 rows Shadow Wave 2 to 5 (Dark Creeper / Woodheart, Drifting Horror / Stampeding Horror, Wretched Queen / Servant, Smoldering Billow / Bonebeast) and Shadow Wave 6 BOSS Decrepit Atrocity (level 32, faction 218: derived); a pack round the lab, the waves of the stage as one pack, is a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p4-5",
-   "creature_id": {
-    "normal": 48347,
-    "veteran": 69165
-   },
-   "name": "Drifting Horror",
-   "position": [
-    -5.46,
-    -2.84,
-    109.61
-   ],
-   "yaw": 30.0,
-   "phase": 4,
-   "provenance": "guess",
-   "basis": "Objective 1662 (4 stages, at WorldLocation2 37993 r25) (derived); the Shadow stage: Creature2 rows Shadow Wave 2 to 5 (Dark Creeper / Woodheart, Drifting Horror / Stampeding Horror, Wretched Queen / Servant, Smoldering Billow / Bonebeast) and Shadow Wave 6 BOSS Decrepit Atrocity (level 32, faction 218: derived); a pack round the lab, the waves of the stage as one pack, is a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p4-6",
-   "creature_id": {
-    "normal": 48348,
-    "veteran": 69173
-   },
-   "name": "Stampeding Horror",
-   "position": [
-    6.54,
-    -2.84,
-    109.61
-   ],
-   "yaw": -30.0,
-   "phase": 4,
-   "provenance": "guess",
-   "basis": "Objective 1662 (4 stages, at WorldLocation2 37993 r25) (derived); the Shadow stage: Creature2 rows Shadow Wave 2 to 5 (Dark Creeper / Woodheart, Drifting Horror / Stampeding Horror, Wretched Queen / Servant, Smoldering Billow / Bonebeast) and Shadow Wave 6 BOSS Decrepit Atrocity (level 32, faction 218: derived); a pack round the lab, the waves of the stage as one pack, is a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p4-7",
-   "creature_id": {
-    "normal": 48353,
-    "veteran": 69170
-   },
-   "name": "Decrepit Atrocity",
-   "position": [
-    0.54,
-    -2.84,
-    138.0
-   ],
-   "yaw": 180.0,
-   "phase": 4,
-   "provenance": "derived",
-   "basis": "Objective 1662: the Shadow stage's boss, Creature2 48353 \"Decrepit Atrocity\" (difficulty 5, level 32: derived); on the far side of the lab is a guess",
-   "faction1": 218,
-   "faction2": 218,
-   "role": "boss",
-   "encounter": "decrepit_atrocity"
-  },
-  {
-   "id": "p5-1",
-   "creature_id": {
-    "normal": 46186,
-    "veteran": 69195
-   },
-   "name": "Beverage Swarm",
-   "position": [
-    12.54,
-    -2.84,
-    120.0
-   ],
-   "yaw": -90.0,
-   "phase": 5,
-   "provenance": "guess",
-   "basis": "Objective 1662 (4 stages, at WorldLocation2 37993 r25) (derived); the Lab event stage: Creature2 rows the \"Lab Event Boss\" Exact Change 3.0 (a vending machine) and its Beverage Swarm (level 32, faction 218: derived); a pack round the lab, the waves of the stage as one pack, is a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p5-2",
-   "creature_id": {
-    "normal": 46186,
-    "veteran": 69195
-   },
-   "name": "Beverage Swarm",
-   "position": [
-    0.54,
-    -2.84,
-    132.0
-   ],
-   "yaw": 180.0,
-   "phase": 5,
-   "provenance": "guess",
-   "basis": "Objective 1662 (4 stages, at WorldLocation2 37993 r25) (derived); the Lab event stage: Creature2 rows the \"Lab Event Boss\" Exact Change 3.0 (a vending machine) and its Beverage Swarm (level 32, faction 218: derived); a pack round the lab, the waves of the stage as one pack, is a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p5-3",
-   "creature_id": {
-    "normal": 46186,
-    "veteran": 69195
-   },
-   "name": "Beverage Swarm",
-   "position": [
-    -11.46,
-    -2.84,
-    120.0
-   ],
-   "yaw": 90.0,
-   "phase": 5,
-   "provenance": "guess",
-   "basis": "Objective 1662 (4 stages, at WorldLocation2 37993 r25) (derived); the Lab event stage: Creature2 rows the \"Lab Event Boss\" Exact Change 3.0 (a vending machine) and its Beverage Swarm (level 32, faction 218: derived); a pack round the lab, the waves of the stage as one pack, is a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p5-4",
-   "creature_id": {
-    "normal": 46186,
-    "veteran": 69195
-   },
-   "name": "Beverage Swarm",
-   "position": [
-    0.54,
-    -2.84,
-    108.0
-   ],
-   "yaw": 0.0,
-   "phase": 5,
-   "provenance": "guess",
-   "basis": "Objective 1662 (4 stages, at WorldLocation2 37993 r25) (derived); the Lab event stage: Creature2 rows the \"Lab Event Boss\" Exact Change 3.0 (a vending machine) and its Beverage Swarm (level 32, faction 218: derived); a pack round the lab, the waves of the stage as one pack, is a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p5-5",
-   "creature_id": {
-    "normal": 46483,
-    "veteran": 69204
-   },
-   "name": "Exact Change 3.0",
-   "position": [
-    0.54,
-    -2.84,
-    138.0
-   ],
-   "yaw": 180.0,
-   "phase": 5,
-   "provenance": "derived",
-   "basis": "Objective 1662: the Lab event stage's boss, Creature2 46483 \"Exact Change 3.0\" (difficulty 5, level 32: derived); on the far side of the lab is a guess",
-   "faction1": 219,
-   "faction2": 219,
-   "role": "boss",
-   "encounter": "exact_change"
-  },
-  {
    "id": "p6-1",
    "creature_id": {
     "normal": 45724,
@@ -1333,348 +831,6 @@
    "basis": "Objective 1594 (6, optional, TargetGroup 6370 = Creature2 45903 / 45904, at WorldLocation2 37710 r114) (derived); six on a circle of 45 m is a guess",
    "faction1": 219,
    "faction2": 219
-  },
-  {
-   "id": "p7-1",
-   "creature_id": {
-    "normal": 46882,
-    "veteran": 69148
-   },
-   "name": "Burnt Brute",
-   "position": [
-    207.73,
-    -2.93,
-    322.19
-   ],
-   "yaw": -90.0,
-   "phase": 7,
-   "provenance": "guess",
-   "basis": "Objective 2115 (6, Script, at WorldLocation2 40117 r30) (derived); one leader (Creature2 46882 \"Burnt Brute\", level 32, faction 218: derived) for each of the six waves; the waves as six packs is a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p7-2",
-   "creature_id": {
-    "normal": 46856,
-    "veteran": 69145
-   },
-   "name": "Scorched Mauler",
-   "position": [
-    207.73,
-    -2.93,
-    325.19
-   ],
-   "yaw": 180.0,
-   "phase": 7,
-   "provenance": "guess",
-   "basis": "Objective 2115: two followers of the wave's leader (Creature2 46856, level 32: derived); a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p7-3",
-   "creature_id": {
-    "normal": 46856,
-    "veteran": 69145
-   },
-   "name": "Scorched Mauler",
-   "position": [
-    207.73,
-    -2.93,
-    319.19
-   ],
-   "yaw": 0.0,
-   "phase": 7,
-   "provenance": "guess",
-   "basis": "Objective 2115: two followers of the wave's leader (Creature2 46856, level 32: derived); a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p7-4",
-   "creature_id": {
-    "normal": 48104,
-    "veteran": 69159
-   },
-   "name": "Sparkcharged Cloudburst",
-   "position": [
-    199.73,
-    -2.93,
-    336.05
-   ],
-   "yaw": -150.0,
-   "phase": 7,
-   "provenance": "guess",
-   "basis": "Objective 2115 (6, Script, at WorldLocation2 40117 r30) (derived); one leader (Creature2 48104 \"Sparkcharged Cloudburst\", level 32, faction 218: derived) for each of the six waves; the waves as six packs is a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p7-5",
-   "creature_id": {
-    "normal": 48098,
-    "veteran": 69154
-   },
-   "name": "Sparkriden Offender",
-   "position": [
-    199.73,
-    -2.93,
-    339.05
-   ],
-   "yaw": 180.0,
-   "phase": 7,
-   "provenance": "guess",
-   "basis": "Objective 2115: two followers of the wave's leader (Creature2 48098, level 32: derived); a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p7-6",
-   "creature_id": {
-    "normal": 48098,
-    "veteran": 69154
-   },
-   "name": "Sparkriden Offender",
-   "position": [
-    199.73,
-    -2.93,
-    333.05
-   ],
-   "yaw": 0.0,
-   "phase": 7,
-   "provenance": "guess",
-   "basis": "Objective 2115: two followers of the wave's leader (Creature2 48098, level 32: derived); a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p7-7",
-   "creature_id": {
-    "normal": 48349,
-    "veteran": 69166
-   },
-   "name": "Wretched Queen",
-   "position": [
-    183.73,
-    -2.93,
-    336.05
-   ],
-   "yaw": 150.0,
-   "phase": 7,
-   "provenance": "guess",
-   "basis": "Objective 2115 (6, Script, at WorldLocation2 40117 r30) (derived); one leader (Creature2 48349 \"Wretched Queen\", level 32, faction 218: derived) for each of the six waves; the waves as six packs is a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p7-8",
-   "creature_id": {
-    "normal": 48345,
-    "veteran": 69163
-   },
-   "name": "Dark Creeper",
-   "position": [
-    183.73,
-    -2.93,
-    339.05
-   ],
-   "yaw": 180.0,
-   "phase": 7,
-   "provenance": "guess",
-   "basis": "Objective 2115: two followers of the wave's leader (Creature2 48345, level 32: derived); a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p7-9",
-   "creature_id": {
-    "normal": 48345,
-    "veteran": 69163
-   },
-   "name": "Dark Creeper",
-   "position": [
-    183.73,
-    -2.93,
-    333.05
-   ],
-   "yaw": 0.0,
-   "phase": 7,
-   "provenance": "guess",
-   "basis": "Objective 2115: two followers of the wave's leader (Creature2 48345, level 32: derived); a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p7-10",
-   "creature_id": {
-    "normal": 46882,
-    "veteran": 69148
-   },
-   "name": "Burnt Brute",
-   "position": [
-    175.73,
-    -2.93,
-    322.19
-   ],
-   "yaw": 90.0,
-   "phase": 7,
-   "provenance": "guess",
-   "basis": "Objective 2115 (6, Script, at WorldLocation2 40117 r30) (derived); one leader (Creature2 46882 \"Burnt Brute\", level 32, faction 218: derived) for each of the six waves; the waves as six packs is a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p7-11",
-   "creature_id": {
-    "normal": 46856,
-    "veteran": 69145
-   },
-   "name": "Scorched Mauler",
-   "position": [
-    175.73,
-    -2.93,
-    325.19
-   ],
-   "yaw": 180.0,
-   "phase": 7,
-   "provenance": "guess",
-   "basis": "Objective 2115: two followers of the wave's leader (Creature2 46856, level 32: derived); a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p7-12",
-   "creature_id": {
-    "normal": 46856,
-    "veteran": 69145
-   },
-   "name": "Scorched Mauler",
-   "position": [
-    175.73,
-    -2.93,
-    319.19
-   ],
-   "yaw": 0.0,
-   "phase": 7,
-   "provenance": "guess",
-   "basis": "Objective 2115: two followers of the wave's leader (Creature2 46856, level 32: derived); a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p7-13",
-   "creature_id": {
-    "normal": 48104,
-    "veteran": 69159
-   },
-   "name": "Sparkcharged Cloudburst",
-   "position": [
-    183.73,
-    -2.93,
-    308.33
-   ],
-   "yaw": 30.0,
-   "phase": 7,
-   "provenance": "guess",
-   "basis": "Objective 2115 (6, Script, at WorldLocation2 40117 r30) (derived); one leader (Creature2 48104 \"Sparkcharged Cloudburst\", level 32, faction 218: derived) for each of the six waves; the waves as six packs is a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p7-14",
-   "creature_id": {
-    "normal": 48098,
-    "veteran": 69154
-   },
-   "name": "Sparkriden Offender",
-   "position": [
-    183.73,
-    -2.93,
-    311.33
-   ],
-   "yaw": 180.0,
-   "phase": 7,
-   "provenance": "guess",
-   "basis": "Objective 2115: two followers of the wave's leader (Creature2 48098, level 32: derived); a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p7-15",
-   "creature_id": {
-    "normal": 48098,
-    "veteran": 69154
-   },
-   "name": "Sparkriden Offender",
-   "position": [
-    183.73,
-    -2.93,
-    305.33
-   ],
-   "yaw": 0.0,
-   "phase": 7,
-   "provenance": "guess",
-   "basis": "Objective 2115: two followers of the wave's leader (Creature2 48098, level 32: derived); a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p7-16",
-   "creature_id": {
-    "normal": 48349,
-    "veteran": 69166
-   },
-   "name": "Wretched Queen",
-   "position": [
-    199.73,
-    -2.93,
-    308.33
-   ],
-   "yaw": -30.0,
-   "phase": 7,
-   "provenance": "guess",
-   "basis": "Objective 2115 (6, Script, at WorldLocation2 40117 r30) (derived); one leader (Creature2 48349 \"Wretched Queen\", level 32, faction 218: derived) for each of the six waves; the waves as six packs is a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p7-17",
-   "creature_id": {
-    "normal": 48345,
-    "veteran": 69163
-   },
-   "name": "Dark Creeper",
-   "position": [
-    199.73,
-    -2.93,
-    311.33
-   ],
-   "yaw": 180.0,
-   "phase": 7,
-   "provenance": "guess",
-   "basis": "Objective 2115: two followers of the wave's leader (Creature2 48345, level 32: derived); a guess",
-   "faction1": 218,
-   "faction2": 218
-  },
-  {
-   "id": "p7-18",
-   "creature_id": {
-    "normal": 48345,
-    "veteran": 69163
-   },
-   "name": "Dark Creeper",
-   "position": [
-    199.73,
-    -2.93,
-    305.33
-   ],
-   "yaw": 0.0,
-   "phase": 7,
-   "provenance": "guess",
-   "basis": "Objective 2115: two followers of the wave's leader (Creature2 48345, level 32: derived); a guess",
-   "faction1": 218,
-   "faction2": 218
   }
  ],
  "encounters": [
@@ -1762,8 +918,8 @@
      }
     }
    },
-   "objective_id": 1662,
-   "notes": "The fire stage's wave 6 boss."
+   "objective_id": 2115,
+   "notes": "Wave 6 of the fire theme of the air scrubbers."
   },
   {
    "id": "thunder_surger",
@@ -1822,8 +978,8 @@
      }
     }
    },
-   "objective_id": 1662,
-   "notes": "The electric stage's wave 6 boss."
+   "objective_id": 2115,
+   "notes": "Wave 6 of the electric theme of the air scrubbers."
   },
   {
    "id": "decrepit_atrocity",
@@ -1882,8 +1038,8 @@
      }
     }
    },
-   "objective_id": 1662,
-   "notes": "The shadow stage's wave 6 boss."
+   "objective_id": 2115,
+   "notes": "Wave 6 of the shadow theme of the air scrubbers."
   },
   {
    "id": "exact_change",
@@ -1963,34 +1119,1036 @@
   "counts": {
    "0": 13,
    "1": 16,
-   "2": 7,
-   "3": 7,
-   "4": 7,
-   "5": 5,
-   "6": 16,
-   "7": 18
+   "6": 16
   }
  },
  "notes": [
-  "Space Madness is a shiphand (renamed expedition by the 2015 Reloaded patch). Matching maps 76 (normal), 83 (veteran), 119 (Prime); entered through the group finder, the Transport to Space Station Venture doors of the Farside and Coralus quests, or !instance enter 2149.",
+  "Space Madness is a shiphand (renamed expedition by the 2015 Reloaded patch). Matching maps 76 (normal), 83 (veteran), 119 (Prime); entered through the group finder, or !instance enter 2149.",
   "The retail spawn list does not survive; creatures stand on and round the client's anchors of the Venture Labs station. The positions are guesses.",
-  "Not built: the sanity meter and the hazmat suit's protection (Spell4 44759-44761, 45018), the skybox changes of the stages, the vents (Fire, Vomit, Magic Vent spells), the showers, Rowsdower explosions, the cameras, the web cocoons and the other flavour; the waves of a stage come in as one pack, not wave by wave."
+  "Level 1 with the lab's and the air scrubbers' waves one after the other (a Level 2 part); not built: the sanity meter and the hazmat suit's protection (Spell4 44759-44761, 45018), the skybox changes, the vents (Fire, Vomit, Magic Vent spells), the showers, Rowsdower explosions (4708), the cameras, the web cocoons and the other flavour, the veteran collect objectives (4709-4712)."
  ],
  "sources": [
   "http://web.archive.org/web/20140804040228/http://www.jabbithole.com/public-events/shiphand-space-madness-390 (event page: objectives and NPCs)",
   "https://web.archive.org/web/20250815110929/https://wildstaronline-archive.fandom.com/wiki/Shiphand_Missions (shiphands: 1 to 5 players, scale with the group)",
   "https://web.archive.org/web/20211021025431/https://wildstaronline-archive.fandom.com/wiki/Patch_notes/2015-05-05 (the Foaming Roandoe and Maddened Roanstag pursue players further) and https://web.archive.org/web/20220120142917/https://wildstaronline-archive.fandom.com/wiki/Patch_notes/Reloaded (security cameras cannot be damaged)"
  ],
- "shiphand": {
-  "chain": {
-   "46889": 3,
-   "69153": 3,
-   "48107": 4,
-   "69162": 4,
-   "48353": 5,
-   "69170": 5
+ "trash": [
+  {
+   "id": "t_46721",
+   "name": "Hookfoot Nightmare",
+   "role": "trash",
+   "creature_id": {
+    "normal": 46721,
+    "veteran": 69207
+   },
+   "provenance": "derived",
+   "basis": "Creature2 46721 Hookfoot Nightmare; archived page hookfoot-nightmare-121",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20200112/http://www.jabbithole.com/npcs/hookfoot-nightmare-121 (health 10925, 32 Minion, last seen in Drop 5, snapshot 20200112). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Spine Mine",
+       "spell4_id": 42637,
+       "first_ms": 3000,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 42637 \"Spine Mine\" ([TELEGRAPH] Hookfoot - Spine Mine - AE - Tier 1): cast 2.0 s, cooldown 0 s (derived); listed on the archived page of hookfoot-nightmare-121 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Caustic Leap",
+       "spell4_id": 42560,
+       "first_ms": 6500,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "hazard": {
+        "creature": 56572,
+        "linger_ms": 5400,
+        "faction": 691,
+        "level": 32,
+        "damage_scale": 0.08
+       },
+       "provenance": "guess",
+       "basis": "Spell4 42560 \"Caustic Leap\" ([TELEGRAGH](ct) Hookfoot (Base - DPS) - Caustic Leap - GTAE - Tier 1): cast 2.0 s, cooldown 0 s, ground-targeted: an invisible caster on the player (derived); listed on the archived page of hookfoot-nightmare-121 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
   },
+  {
+   "id": "t_46723",
+   "name": "Eye Nightmare",
+   "role": "trash",
+   "creature_id": {
+    "normal": 46723,
+    "veteran": 69209
+   },
+   "provenance": "derived",
+   "basis": "Creature2 46723 Eye Nightmare; archived page eye-nightmare-121",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20200111/http://www.jabbithole.com/npcs/eye-nightmare-121 (health 10925, 32 Minion, last seen in Drop 5, snapshot 20200111). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Flourishing Combo",
+       "spell4_id": 34552,
+       "first_ms": 3000,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 34552 \"Flourishing Combo\" ([TELEGRAPH](ct) Humanoid Unarmed (Shared) - Flourishing Combo - Prog -): cast 3.6 s, cooldown 0 s (derived); listed on the archived page of eye-nightmare-121 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Haymaker",
+       "spell4_id": 52448,
+       "first_ms": 6500,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 52448 \"Haymaker\" ([TELEGRAPH](ct) Humanoid Unarmed (Shared) - Haymaker - PBAE - Tier 1): cast 3.0 s, cooldown 0 s (derived); listed on the archived page of eye-nightmare-121 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "t_46124",
+   "name": "Stinging Nightmare",
+   "role": "trash",
+   "creature_id": {
+    "normal": 46124,
+    "veteran": 69214
+   },
+   "provenance": "derived",
+   "basis": "Creature2 46124 Stinging Nightmare; archived page stinging-nightmare-121",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20200111/http://www.jabbithole.com/npcs/stinging-nightmare-121 (health 10925, 32 Minion, last seen in Drop 5, snapshot 20200111). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Flurry of the Buzzbing",
+       "spell4_id": 35963,
+       "first_ms": 3000,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 35963 \"Flurry of the Buzzbing\" ([TELEGRAPH](ct) Buzzbing (Shared) - Flurry of the Buzzbing - Prog - Ti): cast 0.0 s, cooldown 5 s (derived); listed on the archived page of stinging-nightmare-121 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Ground Slam",
+       "spell4_id": 44638,
+       "first_ms": 6500,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "self",
+       "provenance": "guess",
+       "basis": "Spell4 44638 \"Ground Slam\" ([TELEGRAPH](ct) Buzzbing (Drone) - Ground Slam - PBAE - Tier 1): cast 2.2 s, cooldown 0 s (derived); listed on the archived page of stinging-nightmare-121 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "t_46126",
+   "name": "Shocking Nightmare",
+   "role": "trash",
+   "creature_id": {
+    "normal": 46126,
+    "veteran": 69215
+   },
+   "provenance": "derived",
+   "basis": "Creature2 46126 Shocking Nightmare; archived page shocking-nightmare-121",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20200112/http://www.jabbithole.com/npcs/shocking-nightmare-121 (health 10925, 32 Minion, last seen in Drop 5, snapshot 20200112). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Flash Flip",
+       "spell4_id": 54381,
+       "first_ms": 3000,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 54381 \"Flash Flip\" ([TELEGRAPH](ct) Frizlet (Base - DPS) - Flash Flip - Prog - Tier 1): cast 4.2 s, cooldown 0 s (derived); listed on the archived page of shocking-nightmare-121 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Forming Dash",
+       "spell4_id": 54563,
+       "first_ms": 6500,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 54563 \"Forming Dash\" ([TELEGRAPH](ct) Frizlet (Base - DPS) - Forming Dash - LAE - Tier 1): cast 5.7 s, cooldown 0 s (derived); listed on the archived page of shocking-nightmare-121 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "t_46714",
+   "name": "Blazing Crewman",
+   "role": "trash",
+   "creature_id": {
+    "normal": 46714,
+    "veteran": 69205
+   },
+   "provenance": "derived",
+   "basis": "Creature2 46714 Blazing Crewman; archived page blazing-crewman-121",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20200112/http://www.jabbithole.com/npcs/blazing-crewman-121 (health 10734-23051, 50 Minion, last seen in Drop 5, snapshot 20200112). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Firestorm",
+       "spell4_id": 55848,
+       "first_ms": 3000,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "hazard": {
+        "creature": 56572,
+        "linger_ms": 8200,
+        "faction": 691,
+        "level": 32,
+        "damage_scale": 0.08
+       },
+       "provenance": "guess",
+       "basis": "Spell4 55848 \"Firestorm\" ([TELEGRAPH](ct) Humanoid 2H Staff (Fire - rDPS) - Firestorm - Prog - T): cast 3.6 s, cooldown 0 s, ground-targeted: an invisible caster on the player (derived); listed on the archived page of blazing-crewman-121 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Erupting Fissure",
+       "spell4_id": 55849,
+       "first_ms": 6500,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 55849 \"Erupting Fissure\" ([TELEGRAPH](ct) Humanoid 2H Staff (Fire - rDPS) - Erupting Fissure - C): cast 3.4 s, cooldown 6 s (derived); listed on the archived page of blazing-crewman-121 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "t_45724",
+   "name": "Hallucinating Cubig",
+   "role": "trash",
+   "creature_id": {
+    "normal": 45724,
+    "veteran": 69137
+   },
+   "provenance": "derived",
+   "basis": "Creature2 45724 Hallucinating Cubig; archived page hallucinating-cubig-121",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20200112/http://www.jabbithole.com/npcs/hallucinating-cubig-121 (health 14574, 32 Grunt, last seen in Drop 5, snapshot 20200112). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Pulverizing Vault",
+       "spell4_id": 39868,
+       "first_ms": 3000,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "hazard": {
+        "creature": 56572,
+        "linger_ms": 4300,
+        "faction": 691,
+        "level": 32,
+        "damage_scale": 0.08
+       },
+       "provenance": "guess",
+       "basis": "Spell4 39868 \"Pulverizing Vault\" ([TELEGRAPH](ct) Cubig / Cuboar (Base) - Pulverizing Vault - GTAE - Tie): cast 1.5 s, cooldown 0 s, ground-targeted: an invisible caster on the player (derived); listed on the archived page of hallucinating-cubig-121 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Bruising Rush",
+       "spell4_id": 39867,
+       "first_ms": 6500,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 39867 \"Bruising Rush\" ([TELEGRAPH](ct) Cubig / Cuboar (Base) - Bruising Rush - LAE - Tier 1): cast 2.0 s, cooldown 0 s (derived); listed on the archived page of hallucinating-cubig-121 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "t_45726",
+   "name": "Maddened Roanstag",
+   "role": "trash",
+   "creature_id": {
+    "normal": 45726,
+    "veteran": 69138
+   },
+   "provenance": "derived",
+   "basis": "Creature2 45726 Maddened Roanstag; archived page maddened-roanstag-121",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20200112/http://www.jabbithole.com/npcs/maddened-roanstag-121 (health 13621, 32 Grunt, last seen in Drop 5, snapshot 20200112). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Bucking Frenzy",
+       "spell4_id": 34227,
+       "first_ms": 3000,
+       "every_ms": 7500,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 34227 \"Bucking Frenzy\" ([TELEGRAPH](ct) Roan (Base - DPS) - Bucking Frenzy - Prog - Tier 1): cast 0.0 s, cooldown 0 s (derived); listed on the archived page of maddened-roanstag-121 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "t_45727",
+   "name": "Foaming Roandoe",
+   "role": "trash",
+   "creature_id": {
+    "normal": 45727,
+    "veteran": 69171
+   },
+   "provenance": "derived",
+   "basis": "Creature2 45727 Foaming Roandoe; archived page foaming-roandoe-121",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20200112/http://www.jabbithole.com/npcs/foaming-roandoe-121 (health 10925, 32 Minion, last seen in Drop 5, snapshot 20200112). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Bucking Frenzy",
+       "spell4_id": 34227,
+       "first_ms": 3000,
+       "every_ms": 7500,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 34227 \"Bucking Frenzy\" ([TELEGRAPH](ct) Roan (Base - DPS) - Bucking Frenzy - Prog - Tier 1): cast 0.0 s, cooldown 0 s (derived); listed on the archived page of foaming-roandoe-121 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "t_45728",
+   "name": "Raging Oxianbull",
+   "role": "trash",
+   "creature_id": {
+    "normal": 45728,
+    "veteran": 69172
+   },
+   "provenance": "derived",
+   "basis": "Creature2 45728 Raging Oxianbull; archived page raging-oxianbull-121",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20200112/http://www.jabbithole.com/npcs/raging-oxianbull-121 (health 13621, 32 Grunt, last seen in Drop 5, snapshot 20200112). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Bucking Frenzy",
+       "spell4_id": 53434,
+       "first_ms": 3000,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 53434 \"Bucking Frenzy\" ([TELEGRAPH](ct) Oxian (Base - DPS) - Bucking Frenzy - Prog - Tier 1): cast 4.5 s, cooldown 0 s (derived); listed on the archived page of raging-oxianbull-121 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Overwhelming Bellow",
+       "spell4_id": 53435,
+       "first_ms": 6500,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 53435 \"Overwhelming Bellow\" ([TELEGRAPH](ct) Oxian (Base - DPS) - Overwhelming Bellow - PBAE - Tier): cast 3.0 s, cooldown 0 s (derived); listed on the archived page of raging-oxianbull-121 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "t_45729",
+   "name": "Violent Oxiancow",
+   "role": "trash",
+   "creature_id": {
+    "normal": 45729,
+    "veteran": 69139
+   },
+   "provenance": "derived",
+   "basis": "Creature2 45729 Violent Oxiancow; archived page violent-oxiancow-121",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20200112/http://www.jabbithole.com/npcs/violent-oxiancow-121 (health 10925, 32 Minion, last seen in Drop 5, snapshot 20200112). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Bucking Frenzy",
+       "spell4_id": 53434,
+       "first_ms": 3000,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 53434 \"Bucking Frenzy\" ([TELEGRAPH](ct) Oxian (Base - DPS) - Bucking Frenzy - Prog - Tier 1): cast 4.5 s, cooldown 0 s (derived); listed on the archived page of violent-oxiancow-121 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Overwhelming Bellow",
+       "spell4_id": 53435,
+       "first_ms": 6500,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 53435 \"Overwhelming Bellow\" ([TELEGRAPH](ct) Oxian (Base - DPS) - Overwhelming Bellow - PBAE - Tier): cast 3.0 s, cooldown 0 s (derived); listed on the archived page of violent-oxiancow-121 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "t_45730",
+   "name": "Rampaging Oxian",
+   "role": "trash",
+   "creature_id": {
+    "normal": 45730,
+    "veteran": 69140
+   },
+   "provenance": "derived",
+   "basis": "Creature2 45730 Rampaging Oxian; archived page rampaging-oxian-121",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20200112/http://www.jabbithole.com/npcs/rampaging-oxian-121 (health 16213, 32 Challenger, last seen in Drop 5, snapshot 20200112). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Skull Smash",
+       "spell4_id": 53436,
+       "first_ms": 3000,
+       "every_ms": 18000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 53436 \"Skull Smash\" ([SPELL](ct) Oxian (Base - DPS) - Skull Smash - SRE1 - Tier 1): cast 1.4 s, cooldown 0 s (derived); listed on the archived page of rampaging-oxian-121 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Overwhelming Bellow",
+       "spell4_id": 53435,
+       "first_ms": 6500,
+       "every_ms": 18000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 53435 \"Overwhelming Bellow\" ([TELEGRAPH](ct) Oxian (Base - DPS) - Overwhelming Bellow - PBAE - Tier): cast 3.0 s, cooldown 0 s (derived); listed on the archived page of rampaging-oxian-121 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Resounding Charge",
+       "spell4_id": 53416,
+       "first_ms": 10000,
+       "every_ms": 18000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 53416 \"Resounding Charge\" ([TELEGRAPH](ct) Oxian (Base - DPS) - Resounding Charge - Complex - Tie): cast 3.5 s, cooldown 7 s (derived); listed on the archived page of rampaging-oxian-121 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Bucking Frenzy",
+       "spell4_id": 53434,
+       "first_ms": 13500,
+       "every_ms": 18000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 53434 \"Bucking Frenzy\" ([TELEGRAPH](ct) Oxian (Base - DPS) - Bucking Frenzy - Prog - Tier 1): cast 4.5 s, cooldown 0 s (derived); listed on the archived page of rampaging-oxian-121 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "t_46186",
+   "name": "Beverage Swarm",
+   "role": "trash",
+   "creature_id": {
+    "normal": 46186,
+    "veteran": 69195
+   },
+   "provenance": "derived",
+   "basis": "Creature2 46186 Beverage Swarm; archived page beverage-swarm-121",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20200112/http://www.jabbithole.com/npcs/beverage-swarm-121 (health 10925, 32 Minion, last seen in Drop 5, snapshot 20200112). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Haymaker",
+       "spell4_id": 52448,
+       "first_ms": 3000,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 52448 \"Haymaker\" ([TELEGRAPH](ct) Humanoid Unarmed (Shared) - Haymaker - PBAE - Tier 1): cast 3.0 s, cooldown 0 s (derived); listed on the archived page of beverage-swarm-121 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Flourishing Combo",
+       "spell4_id": 34552,
+       "first_ms": 6500,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 34552 \"Flourishing Combo\" ([TELEGRAPH](ct) Humanoid Unarmed (Shared) - Flourishing Combo - Prog -): cast 3.6 s, cooldown 0 s (derived); listed on the archived page of beverage-swarm-121 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "t_46476",
+   "name": "Sparkling Manifestation",
+   "role": "trash",
+   "creature_id": 46476,
+   "provenance": "derived",
+   "basis": "Creature2 46476 Sparkling Manifestation; archived page sparkling-manifestation-121",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20200111/http://www.jabbithole.com/npcs/sparkling-manifestation-121 (health 10925, 32 Minion, last seen in Drop 5, snapshot 20200111). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Flourishing Combo",
+       "spell4_id": 34552,
+       "first_ms": 3000,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 34552 \"Flourishing Combo\" ([TELEGRAPH](ct) Humanoid Unarmed (Shared) - Flourishing Combo - Prog -): cast 3.6 s, cooldown 0 s (derived); listed on the archived page of sparkling-manifestation-121 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Haymaker",
+       "spell4_id": 52448,
+       "first_ms": 6500,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 52448 \"Haymaker\" ([TELEGRAPH](ct) Humanoid Unarmed (Shared) - Haymaker - PBAE - Tier 1): cast 3.0 s, cooldown 0 s (derived); listed on the archived page of sparkling-manifestation-121 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "shiphand": {
+  "holdouts": [
+   {
+    "id": "lab",
+    "start": {
+     "event": 390,
+     "objective": 1662,
+     "status": "active"
+    },
+    "site": 37993,
+    "radius": 14.0,
+    "gap_ms": 4000,
+    "aggro": true,
+    "advance": {
+     "event": 390,
+     "objective": 1662,
+     "amount": 1
+    },
+    "waves": [
+     [
+      {
+       "creature": 46131,
+       "count": 4
+      },
+      {
+       "creature": {
+        "normal": 46720,
+        "veteran": 69206
+       },
+       "count": 2
+      }
+     ],
+     [
+      {
+       "creature": {
+        "normal": 46721,
+        "veteran": 69207
+       },
+       "count": 3
+      },
+      {
+       "creature": {
+        "normal": 46124,
+        "veteran": 69214
+       },
+       "count": 2
+      }
+     ],
+     [
+      {
+       "creature": {
+        "normal": 46723,
+        "veteran": 69209
+       },
+       "count": 3
+      },
+      {
+       "creature": {
+        "normal": 46722,
+        "veteran": 69208
+       },
+       "count": 3
+      }
+     ],
+     [
+      {
+       "creature": {
+        "normal": 46483,
+        "veteran": 69204
+       },
+       "count": 1
+      },
+      {
+       "creature": {
+        "normal": 46186,
+        "veteran": 69195
+       },
+       "count": 4
+      }
+     ]
+    ],
+    "provenance": "guess",
+    "basis": "Objective 1662 counts 4 (derived; at WorldLocation2 37993 r25). The rows hold \"Lab Wave 3 Smoke Monster\" and \"Lab Wave 3 Eyeballs\" (Creature2 46722, 46723) and a \"Lab Event Boss\" (Exact Change 3.0, 46483, difficulty 5) (derived): four waves, the last the boss with a Beverage Swarm. Waves 1 and 2 are the \"Worst-Nightmare\" rows (KLW) of the lab, which of them is ours. Each wave cleared counts one, the next comes 4 s after the one before is dead (guess)"
+   },
+   {
+    "id": "scrubbers",
+    "start": {
+     "event": 390,
+     "objective": 2115,
+     "status": "active"
+    },
+    "site": 40117,
+    "radius": 16.0,
+    "gap_ms": 4000,
+    "aggro": true,
+    "advance": {
+     "event": 390,
+     "objective": 2115,
+     "amount": 1
+    },
+    "variants": [
+     [
+      [
+       {
+        "creature": {
+         "normal": 46661,
+         "veteran": 69199
+        },
+        "count": 1
+       },
+       {
+        "creature": {
+         "normal": 46714,
+         "veteran": 69205
+        },
+        "count": 3
+       }
+      ],
+      [
+       {
+        "creature": {
+         "normal": 46856,
+         "veteran": 69145
+        },
+        "count": 2
+       },
+       {
+        "creature": {
+         "normal": 46858,
+         "veteran": 69146
+        },
+        "count": 2
+       }
+      ],
+      [
+       {
+        "creature": {
+         "normal": 46881,
+         "veteran": 69147
+        },
+        "count": 2
+       },
+       {
+        "creature": {
+         "normal": 46882,
+         "veteran": 69148
+        },
+        "count": 2
+       }
+      ],
+      [
+       {
+        "creature": {
+         "normal": 46883,
+         "veteran": 69149
+        },
+        "count": 2
+       },
+       {
+        "creature": {
+         "normal": 46884,
+         "veteran": 69150
+        },
+        "count": 2
+       }
+      ],
+      [
+       {
+        "creature": {
+         "normal": 46885,
+         "veteran": 69151
+        },
+        "count": 2
+       },
+       {
+        "creature": {
+         "normal": 46887,
+         "veteran": 69152
+        },
+        "count": 2
+       }
+      ],
+      [
+       {
+        "creature": {
+         "normal": 46889,
+         "veteran": 69153
+        },
+        "count": 1
+       }
+      ]
+     ],
+     [
+      [
+       {
+        "creature": 46476,
+        "count": 3
+       }
+      ],
+      [
+       {
+        "creature": {
+         "normal": 48098,
+         "veteran": 69154
+        },
+        "count": 2
+       },
+       {
+        "creature": {
+         "normal": 48099,
+         "veteran": 69155
+        },
+        "count": 2
+       }
+      ],
+      [
+       {
+        "creature": {
+         "normal": 48101,
+         "veteran": 69156
+        },
+        "count": 2
+       },
+       {
+        "creature": {
+         "normal": 48102,
+         "veteran": 69157
+        },
+        "count": 2
+       }
+      ],
+      [
+       {
+        "creature": {
+         "normal": 48103,
+         "veteran": 69158
+        },
+        "count": 2
+       },
+       {
+        "creature": {
+         "normal": 48104,
+         "veteran": 69159
+        },
+        "count": 2
+       }
+      ],
+      [
+       {
+        "creature": {
+         "normal": 48105,
+         "veteran": 69160
+        },
+        "count": 2
+       },
+       {
+        "creature": {
+         "normal": 48106,
+         "veteran": 69161
+        },
+        "count": 2
+       }
+      ],
+      [
+       {
+        "creature": {
+         "normal": 48107,
+         "veteran": 69162
+        },
+        "count": 1
+       }
+      ]
+     ],
+     [
+      [
+       {
+        "creature": 46621,
+        "count": 3
+       }
+      ],
+      [
+       {
+        "creature": {
+         "normal": 48345,
+         "veteran": 69163
+        },
+        "count": 2
+       },
+       {
+        "creature": {
+         "normal": 48346,
+         "veteran": 69164
+        },
+        "count": 2
+       }
+      ],
+      [
+       {
+        "creature": {
+         "normal": 48347,
+         "veteran": 69165
+        },
+        "count": 2
+       },
+       {
+        "creature": {
+         "normal": 48348,
+         "veteran": 69173
+        },
+        "count": 2
+       }
+      ],
+      [
+       {
+        "creature": {
+         "normal": 48349,
+         "veteran": 69166
+        },
+        "count": 1
+       },
+       {
+        "creature": {
+         "normal": 48350,
+         "veteran": 69167
+        },
+        "count": 3
+       }
+      ],
+      [
+       {
+        "creature": {
+         "normal": 48351,
+         "veteran": 69168
+        },
+        "count": 2
+       },
+       {
+        "creature": {
+         "normal": 48352,
+         "veteran": 69169
+        },
+        "count": 2
+       }
+      ],
+      [
+       {
+        "creature": {
+         "normal": 48353,
+         "veteran": 69170
+        },
+        "count": 1
+       }
+      ]
+     ]
+    ],
+    "provenance": "guess",
+    "basis": "Objective 2115 counts 6 (derived; at WorldLocation2 40117 r30) and the rows hold three themes of waves 2 to 6 with a \"BOSS\" in the sixth: Fire (Scorched Mauler / Struther, Burnt Affliction / Brute, Charred Firefang / Brigand, Blazing Succubus / Incubus, Inferno Intensity), Electric (Sparkriden, Shockwing, Sparkcharged, Voltmarked, Thunder Surger) and Shadow (Dark, Drifting and Stampeding Horror, Wretched, Smoldering, Decrepit Atrocity) (derived). One theme is drawn at random when the air scrubbers start (the retail rule is not known: the \"Some of them have random elements\" of the Shiphand Missions page, reference); wave 1 of a theme is not in the rows we can tell apart (Fire Establisher and Blazing Crewmen, Mr. Sparkles, the Websack: guesses); a wave cleared counts one (guess)"
+   }
+  ],
   "provenance": "guess",
-  "basis": "Objective 1662 counts 4 (derived) and the tables hold three coloured stages (Fire Wave 2 to 6, Electric Wave 2 to 6, Shadow Wave 2 to 6, each ending in a \"BOSS\", derived) and a \"Lab Event Boss\" (Exact Change 3.0, derived): a stage begins when the boss of the one before it dies (event phases 3 to 5); the order fire, electric, shadow, lab event is ours"
+  "basis": "The lab's four waves and the air scrubbers' six; the rest of the mission is the event's own (the definition and the phases)"
  }
 }

@@ -9,11 +9,11 @@ were built first (`docs/research/2026-10-11-matching.md`); this pass builds the 
 | They Came from Fragment Zero! | 3180 | 680 | 6 | Fragment Zero: Level 2 |
 | Infestation | 1232 | 95 | 19 | Infestation: Level 2 |
 | Rage Logic | 1627 | 213, 214 | 27 | Rage Logic: Level 1 |
-| Space Madness | 2149 | 390 | 31 | Space Madness: Level 1 |
+| Space Madness | 2149 | 390 | 31 | Space Madness: Level 1+ |
 | Deep Space Exploration | 2188 | 447 | 33 | Deep Space Exploration: Level 1 |
 | The Gauntlet | 2183 | 446 | 41 | The Gauntlet: Level 1 |
 
-Level 1 means: the entrance, the whole objective chain with its credit rules, the creatures of each step, the bosses with their retail abilities and health, completion with the medal
+Level 1+ is Level 1 with some Level 2 parts (Space Madness: its waves come one after the other). Level 1 means: the entrance, the whole objective chain with its credit rules, the creatures of each step, the bosses with their retail abilities and health, completion with the medal
 and the reward, no lockout. Level 2 adds the mechanics the sources document. Level 3 (timings checked against video, a simulated group) has not been done for any of them. Evil from the Ether
 and Outpost M-13 stay at "1 to 2". The two Level 2 missions were chosen as the ones a levelling player meets first (Fragment Zero at 6 and Infestation at 19); the other four are complete runs that
 a group can finish, with the limits listed below.
@@ -69,11 +69,12 @@ the corrupt vending machine (Creature2 36472, in no objective), the journals.
 Two events in one world: choose a speeder on the Positron (213), then the assault on asteroid DU-23 (214): 50 Ragebots, three thrusters, the factory (six machines, 20 defenders, 10 infected Freebots),
 the signal relay, the teleporter to Axiom's control room, Axiom. Not built: the speeders as vehicles with weapons, ramming (4688), the broadcast transmitter (4691, a veteran boss), the hazards.
 
-### Space Madness (Level 1)
+### Space Madness (Level 1+)
 
-Venture Labs' station has gone mad: the captain and the major, the airlock, the panicked workers, the lab, the hazmat suit, four stages of madness (fire, electric, shadow, then Exact Change 3.0, a vending
-machine; each stage ends with its boss, whose death brings the next), the livestock, the air scrubbers' six waves, the engineering computer. Not built: the sanity meter and the hazmat protection, the
-vents and showers, wave-by-wave timing inside a stage, the veteran collect objectives.
+Venture Labs' station has gone mad: the captain and the major, the airlock, the panicked workers, the lab, the hazmat suit, the lab's four waves of hallucinations (the last Exact Change 3.0, a vending
+machine), the livestock, the air scrubbers' six waves (a fire, electric or shadow theme drawn at random, its boss in the sixth), the engineering computer. The waves are the Level 2 part: one after
+the other, each counted when it is cleared (`holdouts` of the document's `shiphand` block), and the Hookfoot, Eye, Buzzbing, Frizlet, livestock and Fire Establisher kits. Not built: the sanity meter and
+the hazmat protection, the vents and showers, Rowsdower explosions, the veteran collect objectives; wave 1 of each theme and the lab's waves 1 and 2 are guesses.
 
 ### Deep Space Exploration (Level 1)
 
@@ -110,7 +111,7 @@ listed. Then, for each mission:
    for 6 s; follow the projections through the three wings; smash eggs (hatchlings come out); kill the five bosses (watch their telegraphs); talk to Hugo and run to the ship with him; the end window shows the medal.
 2. Infestation (`!instance enter 1232`; doors: Galeras and Auroria "Transport to Blue Sparrow"): the vents hurt until you close all three; breaches; parasites; the medical bay's waves; the Cyclopean Parasite.
 3. Rage Logic (`!instance enter 1627`): click a speeder on the Positron; you land on the asteroid; ragebots, thrusters, the factory, the relay, the teleporter, Axiom.
-4. Space Madness (`!instance enter 2149`): the four stages follow one another; the livestock; the waves; the engineering computer.
+4. Space Madness (`!instance enter 2149`): the lab's four waves follow one another; the livestock; the six waves of the air scrubbers (a theme and its boss); the engineering computer.
 5. Deep Space Exploration (`!instance enter 2188`): gather and talk on the Starhelm; you are taken from place to place; the Steel Serpent; Riptide; the Starlab.
 6. The Gauntlet (`!instance enter 2183`, door: the Nightflare Ladder in Malgrave): talk to Taboro; you land in the Proving Ground; the arenas; the judges.
 

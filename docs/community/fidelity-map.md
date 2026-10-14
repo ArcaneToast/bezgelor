@@ -191,7 +191,7 @@ These are the levels of [the instance page](instance-testing.md), copied by `too
 | Infestation (expedition, level 19) | 2 | [#362](https://github.com/jrimmer/bezgelor/issues/362) |
 | Outpost M-13 (expedition, level 12 and up) | 1 to 2 | [#167](https://github.com/jrimmer/bezgelor/issues/167) |
 | Rage Logic (expedition, level 27) | 1 | [#362](https://github.com/jrimmer/bezgelor/issues/362) |
-| Space Madness (expedition, level 31) | 1 | [#362](https://github.com/jrimmer/bezgelor/issues/362) |
+| Space Madness (expedition, level 31) | 1+ | [#362](https://github.com/jrimmer/bezgelor/issues/362) |
 | The Gauntlet (expedition, level 41) | 1 | [#362](https://github.com/jrimmer/bezgelor/issues/362) |
 | They Came from Fragment Zero! (expedition, level 6) | 2 | [#362](https://github.com/jrimmer/bezgelor/issues/362) |
 | Datascape (raid, level 50, 20 players) | 2 | [#261](https://github.com/jrimmer/bezgelor/issues/261) |
