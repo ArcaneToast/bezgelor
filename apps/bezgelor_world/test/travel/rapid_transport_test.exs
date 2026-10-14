@@ -106,9 +106,9 @@ defmodule BezgelorWorld.Travel.RapidTransportTest do
     assert {:ok, ^state} = RapidTransportHandler.handle(rapid_transport(@node), state)
 
     # ServerSpellStart for Rapid Transport (5 s cast); run it now.
-    assert [1, @rapid_transport] = fields(sent(:server_spell_start), [:u32, 18])
+    assert [cast_id, @rapid_transport] = fields(sent(:server_spell_start), [:u32, 18])
     [{pid, _}] = Registry.lookup(BezgelorWorld.ZoneRegistry, zone)
-    send(pid, {:spell_execute, guid, 1})
+    send(pid, {:spell_execute, guid, cast_id})
 
     sent(:server_spell_cooldown_start)
     sent(:server_spell_go)
@@ -146,7 +146,8 @@ defmodule BezgelorWorld.Travel.RapidTransportTest do
              level: 1, health: 100, max_health: 100, alive?: true, faction: 167}
 
     {caster, _} = Caster.cast(Caster.new(), %{spell4_id: @rapid_transport, taxi_node: @node}, unit, 0)
-    {_caster, actions} = Caster.execute(caster, 1, unit, 5_000, %{})
+    [id] = Map.keys(caster.pending)
+    {_caster, actions} = Caster.execute(caster, id, unit, 5_000, %{})
 
     go = Enum.find_index(actions, &match?({:to_all, :server_spell_go, _}, &1))
     tp = Enum.find_index(actions, &match?({:teleport, _, _}, &1))

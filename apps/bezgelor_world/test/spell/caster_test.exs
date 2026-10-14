@@ -57,6 +57,26 @@ defmodule BezgelorWorld.Spell.CasterTest do
     assert caster.cooldowns == %{58591 => 21_000}
   end
 
+  # The client keeps every spell object in one map keyed by the cast id (client
+  # 0x140561c30) and re-uses the object when a ServerSpellStart carries an id it holds,
+  # replaying the old spell's visuals on the old caster. Ids must not repeat across
+  # casters: two fresh casters (a player and a creature, or one player in two zones)
+  # used to both start at 1.
+  test "cast ids are unique across casters, and the ServerSpellStart carries the id" do
+    ids =
+      for _ <- 1..6 do
+        {caster, [{:to_all, :server_spell_start, <<id::little-32, _::binary>>}, {:schedule, _, id2}]} =
+          Caster.cast(Caster.new(), %{spell4_base_id: @kick}, @unit, 0)
+
+        assert id == id2
+        assert Map.keys(caster.pending) == [id]
+        assert id in 1..0xFFFF_FFFF
+        id
+      end
+
+    assert length(Enum.uniq(ids)) == 6
+  end
+
   test "casting during the spell's cooldown is rejected with SpellCooldown" do
     {caster, [_, {:schedule, _delay, id}]} =
       Caster.cast(Caster.new(), %{spell4_base_id: @kick, client_cast_id: 9}, @unit, 0)
@@ -116,7 +136,8 @@ defmodule BezgelorWorld.Spell.CasterTest do
 
   test "spell cooldowns are still rejected, not queued" do
     {caster, _} = Caster.cast(Caster.new(), %{spell4_base_id: @kick}, @unit, 0)
-    {caster, _} = Caster.execute(caster, 1, @unit, 0)
+    [id] = Map.keys(caster.pending)
+    {caster, _} = Caster.execute(caster, id, @unit, 0)
 
     {caster, actions} = Caster.cast(caster, %{spell4_base_id: @kick}, @unit, 5_000)
     assert [{:to_caster, :server_spell_cast_result, payload}] = actions

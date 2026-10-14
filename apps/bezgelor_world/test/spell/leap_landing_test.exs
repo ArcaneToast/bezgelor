@@ -146,6 +146,44 @@ defmodule BezgelorWorld.Spell.LeapLandingTest do
     assert health(take_off) == 100_000
   end
 
+  # The landing as the caster's client sees it. The client keys spell objects by the
+  # cast id across all casters (0x140561c30) and keeps them until ServerSpellFinish; a
+  # ServerSpellStart with an id it holds re-uses that object and replays the old
+  # spell's start visuals on the old caster (0x140561780 -> 0x14053fbf0, 0x14053dd00).
+  # The creature Leap lands on swings back about 200 ms after the landing; with
+  # per-caster counters its first cast took id 1, Leap's own id, and the client played
+  # Leap's start again (or another earlier ability of the player's) on the player,
+  # cutting the landing. See docs/research/2026-10-14-leap-landing-cut.md.
+  test "the landing plays out: every cast id is new, nothing ends Leap's casts", %{zone: zone, world_id: w} do
+    conn = connection()
+    target = hostile_creature(w, ahead(20.0))
+    enter(zone, conn)
+    collect([], 300)
+
+    packets = leap(zone)
+    started = starts(packets)
+    [{t_leap, 32_128, _} | _] = started
+
+    chain = for {_, spell4, id} <- started, spell4 in [32_128, @jump, @landing_hit], do: id
+    # Leap's own follow-ups (54606 Add Cell) aside, what else started is the creature's swing.
+    swings = for {t, spell4, _id} <- started, spell4 not in [32_128, @jump, @landing_hit, 54_606], do: t - t_leap
+    ids = Enum.map(started, &elem(&1, 2))
+
+    assert length(chain) == 3
+    assert CreatureManager.get_creature(target).entity.health < 100_000
+    assert [_ | _] = swings, "the creature didn't swing back within the window: #{inspect(started)}"
+    assert ids == Enum.uniq(ids), "a cast id repeats: #{inspect(started)}"
+
+    # Nothing ends or cuts the Leap chain's casts on the client in the landing window:
+    # no ServerSpellFinish / Interrupted / Remove / BuffRemove for their ids, and no
+    # second ServerSpellStart for them.
+    enders = [:server_spell_finish, :server_spell_interrupted1, :server_spell_interrupted2, :server_spell_remove, :server_spell_buff_remove]
+
+    for {t, op, data} <- packets, op in enders, t - t_leap < 1_500 do
+      refute cast_id(data) in chain, "#{op} for a Leap cast at #{t - t_leap} ms"
+    end
+  end
+
   @tag :client_oracle
   test "the client accepts every packet of a Leap", %{zone: zone, world_id: w} do
     conn = connection()

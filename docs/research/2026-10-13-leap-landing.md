@@ -3,6 +3,9 @@
 Client report: the Warrior's Leap "leaps and then upon landing immediately stops the animation.
 There's a second, landing animation that's missing."
 
+(Follow-up: the landing still looked cut short because cast ids repeated across casters; see
+`2026-10-14-leap-landing-cut.md`, #391.)
+
 **Cause.** Leap's landing is a separate spell that the jump proxies with a 700 ms delay. The spell
 pipeline ignored the delay of a Proxy for every caster except creatures that opted in (#303), so a
 player's landing spell (ServerSpellStart and ServerSpellGo, its telegraph and its damage) went off at
