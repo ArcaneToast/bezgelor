@@ -71,7 +71,7 @@ defmodule BezgelorProtocol.Handler.RealmAuthHandler do
 
     if packet.messages != [] do
       Logger.debug("[Notices] #{length(packet.messages)} realm messages for account #{account_id}")
-      :telemetry.execute([:bezgelor, :notices, :realm_messages], %{count: length(packet.messages)}, %{})
+      :telemetry.execute([:bezgelor, :notice, :realm_messages], %{count: length(packet.messages)}, %{})
     end
 
     packet

@@ -57,7 +57,7 @@ defmodule BezgelorWorld.Notices do
 
     if plan != [] do
       Logger.info("[Notices] sent #{length(plan)} login notices (#{windows} as a window) to character #{character_id}")
-      :telemetry.execute([:bezgelor, :notices, :delivered], %{count: length(plan), windows: windows}, %{character_id: character_id})
+      :telemetry.execute([:bezgelor, :notice, :delivered], %{count: length(plan), windows: windows}, %{character_id: character_id})
     end
 
     Enum.map(plan, fn {n, tier} -> {n.id, tier} end)

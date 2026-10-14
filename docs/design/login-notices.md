@@ -80,8 +80,8 @@ Broadcast.
 
 * `[Notices]` log lines: info when notices are sent in game (count, windows), debug for the realm
   messages and for a connection gone before the delay, warning when a database error skips them.
-* Telemetry: `[:bezgelor, :notices, :delivered]` (`count`, `windows`; metadata `character_id`) and
-  `[:bezgelor, :notices, :realm_messages]` (`count`).
+* Telemetry: `[:bezgelor, :notice, :delivered]` (`count`, `windows`; metadata `character_id`) and
+  `[:bezgelor, :notice, :realm_messages]` (`count`).
 
 ## Tests
 
