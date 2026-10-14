@@ -17,6 +17,8 @@ defmodule BezgelorWorld.DayOne.Knowledge do
     * `{:zone, world_zone_id}` - enter a WorldZone (EnterZone)
     * `{:training_room, world_zone_id}` - enter a Combat Training Room through its teleporter
     * `{:follows_previous, event_id}` - a CompleteEvent that completes with the step before it
+    * `{:buy, [{vendor_creature_id, vendor_index, item_id}]}` - buy the objective's item from a vendor
+      (VirtualCollect whose TargetGroup is a vendor: "Buy a bottle of Oxian Oil")
     * `{:spell, spell4_id, creature_ids}` - cast a spell (SpellSuccess)
     * `{:quest, quest_id}` - complete another quest (CompleteQuest)
     * `{:event, data}` - a public event (CompleteEvent)
@@ -276,6 +278,8 @@ defmodule BezgelorWorld.DayOne.Knowledge do
       type == 15 -> {:kill, if(creature(data), do: [data], else: group_members(data))}
       # A reputation threshold ("Raise your Reputation with ...") is the standing itself.
       BezgelorWorld.Quest.ObjectiveRules.reputation_objective?(o) -> {:reputation, o.reputation_faction}
+      # A trail ("Follow the mist trail"): a unit nothing can use; go to its marker.
+      BezgelorWorld.Quest.ObjectiveRules.trail?(o) -> location_plan(o)
       # ActivateEntity without data or group: a map marker ("Investigate ...").
       type == 5 and data == 0 and tg == 0 -> location_plan(o)
       # ActivateEntity also counts its TargetGroup (as the client's marker matcher).
@@ -285,7 +289,7 @@ defmodule BezgelorWorld.DayOne.Knowledge do
       type == 10 -> {:activate, if(creature(data), do: [data], else: group_members(data))}
       type == 21 -> {:activate, [data]}
       type == 28 and tg != 0 -> {:activate, group_members(tg)}
-      type == 32 and tg != 0 -> virtual_collect(tg)
+      type == 32 and tg != 0 -> virtual_collect(o, tg)
       type == 3 -> {:talk, named}
       type == 18 -> {:talk, group_members(data)}
       type == 22 -> location_plan(o)
@@ -320,10 +324,27 @@ defmodule BezgelorWorld.DayOne.Knowledge do
     end
   end
 
-  # VirtualCollect: from objects (activate) or monsters (kill), whichever the group holds.
-  defp virtual_collect(tg) do
+  # VirtualCollect: from a vendor (buy), objects (activate) or monsters (kill), whichever the group holds.
+  defp virtual_collect(o, tg) do
     members = group_members(tg)
-    if Enum.any?(members, &usable?/1), do: {:activate, members}, else: {:kill, members}
+
+    case purchases(o, members) do
+      [_ | _] = buys -> {:buy, buys}
+      [] -> if Enum.any?(members, &usable?/1), do: {:activate, members}, else: {:kill, members}
+    end
+  end
+
+  # What a vendor of the group sells that is the objective's virtual item: [{vendor, index, item_id}].
+  defp purchases(o, members) do
+    for cid <- members,
+        {:ok, %{items: items}} <- [vendor_stock(cid)],
+        item <- items,
+        BezgelorWorld.Quest.ObjectiveRules.purchase_matches?(o, item.item_id, BezgelorWorld.Quest.Relations.target_groups(cid)),
+        do: {cid, item.index, item.item_id}
+  end
+
+  defp vendor_stock(creature_id) do
+    with :error <- Store.get_entity_vendor(creature_id), do: BezgelorWorld.Vendor.stock(creature_id)
   end
 
   @doc """
@@ -360,21 +381,81 @@ defmodule BezgelorWorld.DayOne.Knowledge do
         do: {l.worldId, {l.position0 * 1.0, l.position1 * 1.0, l.position2 * 1.0}}
   end
 
-  @doc "A place in WorldZone `zone_id` of the world: a marker of the zone, or a spawn in it."
-  def place_in_zone(world_id, zone_id) do
-    markers =
-      for l <- Store.get_world_locations_for_zone(zone_id),
-          Map.get(l, :worldId) == world_id,
-          do: {l.position0 * 1.0, l.position1 * 1.0, l.position2 * 1.0}
+  @doc """
+  A place in WorldZone `zone_id` of the world, and the WorldZone the client reports on arriving there:
+  `{position, reported_zone}` or nil. The client reports the innermost zone it stands in (a ClientZoneChange
+  names a leaf, and the server counts its parents: `BezgelorWorld.Zone.PlayerQuests.zone_entered/4`), so the
+  place may be anywhere inside the zone. In order:
 
-    case markers do
-      [p | _] ->
-        p
+    * a WorldLocation2 marker in the zone or in a zone inside it ("Exo-Lab 79", WorldZone 1263, has no marker of
+      its own and 41 in its corridors), preferring the markers the objective's QuestDirection leads through;
+    * the zone's exit marker (`worldLocation2IdExit`);
+    * a spawn whose area is the zone or inside it.
+  """
+  def place_in_zone(world_id, zone_id, objective \\ %{}) do
+    inside = zone_markers(world_id, zone_id)
+    directed = for id <- Map.get(objective, :direction, []), l <- inside, l.id == id, do: l
+
+    case directed ++ inside do
+      [l | _] ->
+        {{l.position0 * 1.0, l.position1 * 1.0, l.position2 * 1.0}, l.worldZoneId}
 
       [] ->
-        Enum.find_value(spawns(world_id), fn {_cid, spawns} ->
-          Enum.find_value(spawns, &(&1.area_id == zone_id && &1.position))
-        end)
+        exit_marker(world_id, zone_id) || spawn_in_zone(world_id, zone_id)
+    end
+  end
+
+  defp exit_marker(world_id, zone_id) do
+    with {:ok, %{exit_location_id: id}} when id not in [nil, 0] <- Store.get(:zones, zone_id),
+         {:ok, %{worldId: ^world_id} = l} <- Store.get_world_location(id) do
+      {{l.position0 * 1.0, l.position1 * 1.0, l.position2 * 1.0}, Map.get(l, :worldZoneId) || zone_id}
+    else
+      _ -> nil
+    end
+  end
+
+  defp spawn_in_zone(world_id, zone_id) do
+    Enum.find_value(spawns(world_id), fn {_cid, spawns} ->
+      Enum.find_value(spawns, fn sp ->
+        if sp.area_id not in [0, nil] and within_zone?(sp.area_id, zone_id), do: {sp.position, sp.area_id}
+      end)
+    end)
+  end
+
+  # WorldLocation2 markers of the world that are in `zone_id` or a zone inside it, nearest the zone first.
+  defp zone_markers(world_id, zone_id) do
+    cached({:zone_markers, world_id, zone_id}, fn ->
+      world_id
+      |> Store.get_world_locations_for_world()
+      |> Enum.filter(&(Map.get(&1, :worldZoneId, 0) not in [0, nil] and within_zone?(&1.worldZoneId, zone_id)))
+      |> Enum.sort_by(&{&1.worldZoneId != zone_id, &1.id})
+    end)
+  end
+
+  @doc "Is WorldZone `zone` the zone `ancestor` or inside it (parentZoneId chain)?"
+  def within_zone?(zone, ancestor), do: within_zone?(zone, ancestor, 0)
+
+  defp within_zone?(zone, ancestor, _depth) when zone == ancestor, do: true
+  defp within_zone?(0, _ancestor, _depth), do: false
+  defp within_zone?(_zone, _ancestor, 16), do: false
+
+  defp within_zone?(zone, ancestor, depth) do
+    case Store.get(:zones, zone) do
+      {:ok, %{parent_zone_id: parent}} when is_integer(parent) and parent > 0 -> within_zone?(parent, ancestor, depth + 1)
+      _ -> false
+    end
+  end
+
+  @doc """
+  How far from its spawn a creature can be found: the reach of its spline patrol (Farmer Horato, 30319, walks a
+  spline 200 units long; the quest he gives is offered along it), 0 for a creature that stands still.
+  """
+  def patrol_radius(world_id, creature_id, position) do
+    with {:ok, %{spline_id: spline_id}} <- Store.find_entity_spline(world_id, creature_id, position),
+         [_ | _] = nodes <- Store.get_spline_nodes(spline_id) do
+      nodes |> Enum.map(&distance(position, {&1.position0 * 1.0, &1.position1 * 1.0, &1.position2 * 1.0})) |> Enum.max()
+    else
+      _ -> 0.0
     end
   end
 

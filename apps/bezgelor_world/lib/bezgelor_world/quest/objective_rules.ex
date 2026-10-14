@@ -17,7 +17,7 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
       quest giver).
     * **`data` a TargetGroup for a creature type** (QuestObjective 4880:
       ActivateEntity, data = targetGroupIdRewardPane = 2143, the Captive Exile
-      Soldiers 12537/21015/21016).
+      Soldiers 12537/21015/21016; 8565, data = 2815 with no targetGroupIdRewardPane).
     * **VirtualCollect (32)**, data a VirtualItem: progresses when the player
       activates or kills a creature of the objective's TargetGroup ("Gather
       supplies from the Exile Supply Crates", TargetGroup 4372 = crate 12919;
@@ -93,6 +93,8 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
     end
   end
 
+  defp creature?(id), do: match?({:ok, _}, Store.get_creature_full(id))
+
   @doc "Whether `event` advances `objective` (a `BezgelorWorld.Quest.Info` objective)."
   @spec matches?(map(), {atom(), non_neg_integer()}, [non_neg_integer()] | MapSet.t()) ::
           boolean()
@@ -113,7 +115,10 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
     # TargetGroup, so a member of the group counts even when `data` names
     # something else ("Collect a Loftite Crystal by jumping through it", 5076:
     # data 6952, a deleted creature; TargetGroup 7534 = Loftite Crystal 13120).
-    activate_names? = names_creature? or in_group?.(tg)
+    # ... and so does `data` when it names a TargetGroup rather than a creature (QuestObjective 8565,
+    # "Into the Wild": ActivateEntity, data 2815 = a group of the A37 Augmentors, TargetGroup 0; 30
+    # such rows). A creature id wins over a group id of the same number.
+    activate_names? = names_creature? or in_group?.(tg) or (in_group?.(data) and not creature?(data))
 
     case {kind, objective.type} do
       {:kill, t} when t in [@kill_creature, @kill_creature2] -> data == creature_id
@@ -140,6 +145,48 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
     end
   end
 
+  # -- purchases -------------------------------------------------------------------
+
+  @doc """
+  Whether buying Item2 `item_id` from a vendor in `groups` (its TargetGroups) advances `objective`: a
+  VirtualCollect (32) whose TargetGroup holds the vendor, for the item that is the virtual item's twin
+  ("Buy a bottle of Oxian Oil from the Armor Shop", QuestObjective 10245: virtual item 181, TargetGroup
+  4347 = Vern Virius, who sells Item2 17861).
+
+  The client tables do not link the two: a VirtualItem is a name and an icon, and a vendor sells Item2
+  rows. They are a pair when they share the Item2Type (170, the quest item type) and the name; two
+  objectives are like this (the other is "Something Old, New, Eldan, and Blue", 8319, virtual item 288
+  New Lopp Energy Rod, Item2 21416). A designed reading (docs/design/designed-values.md, Quests).
+  """
+  @spec purchase_matches?(map(), non_neg_integer(), [non_neg_integer()] | MapSet.t()) :: boolean()
+  def purchase_matches?(%{type: @virtual_collect, data: virtual_id} = objective, item_id, groups) do
+    tg = Map.get(objective, :target_group, 0)
+    tg != 0 and tg in groups and virtual_twin?(virtual_id, item_id)
+  end
+
+  def purchase_matches?(_objective, _item_id, _groups), do: false
+
+  defp virtual_twin?(virtual_id, item_id) do
+    with {:ok, virtual} <- Store.get(:virtual_items, virtual_id),
+         {:ok, item} <- Store.get(:items, item_id),
+         true <- Map.get(item, :type_id) == Map.get(virtual, :item2TypeId),
+         name when is_binary(name) <- plain_name(Map.get(virtual, :localizedTextIdName)) do
+      plain_name(Map.get(item, :name_text_id)) == name
+    else
+      _ -> false
+    end
+  end
+
+  # A text without its plural markup ("Oxian Oil{p:Oxian Oil}").
+  defp plain_name(text_id) when is_integer(text_id) and text_id > 0 do
+    case Store.get(:texts, text_id) do
+      {:ok, text} when is_binary(text) -> text |> String.replace(~r/\{p:[^}]*\}/, "") |> String.trim()
+      _ -> nil
+    end
+  end
+
+  defp plain_name(_), do: nil
+
   # -- places ---------------------------------------------------------------------
 
   # Marker radii below this are points on the map, not the area itself.
@@ -160,7 +207,38 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
       (objective.type == @enter_area or
          (objective.type == @activate_entity and objective.data == 0 and
             Map.get(objective, :target_group, 0) == 0 and not reputation_objective?(objective)) or
-         event_stand_in?(objective))
+         event_stand_in?(objective) or trail?(objective))
+  end
+
+  @show_target_markers 0x80
+  # Faction2 219: friendly to everyone, the faction of the scenery units quests use.
+  @scenery_faction 219
+
+  @doc """
+  A trail: a SucceedCSI (12) objective with target markers (flag 0x80) and a map marker whose creature nothing
+  can use or fight: no activate spell (`spell4IdActivate00-03` all 0), no activation prompt, and Faction2 219
+  (friendly to everyone). "Follow the mist trail" (Tracking Mistclaw, QuestObjective 14166, creature 32369
+  "Mistclaw's Trail"; its Creature2ActionSet is "Q6584 Mistpaw's Ghosty Trail", a looping particle effect),
+  "Follow the voice of the Wise One" (7372 to 7374, "Invis Soul Sprount Song Trail"), "Use the Sensor Array to
+  locate ..." (7913). The unit cannot be activated by any message, so the only way left to reach it is to get
+  there: being inside the objective's marker completes it, like the other location objectives
+  (a designed reading, docs/design/designed-values.md, Quests).
+  """
+  @spec trail?(map()) :: boolean()
+  def trail?(%{type: @succeed_csi, flags: flags, locations: [_ | _], data: data}) do
+    Bitwise.band(flags, @show_target_markers) != 0 and
+      case Store.get_creature_full(data) do
+        {:ok, creature} -> inert?(creature) and Map.get(creature, :factionId) == @scenery_faction
+        _ -> false
+      end
+  end
+
+  def trail?(_objective), do: false
+
+  # No activate spell and no activation prompt.
+  defp inert?(creature) do
+    Enum.all?(0..3, &((Map.get(creature, String.to_atom("spell4IdActivate0#{&1}")) || 0) == 0)) and
+      (Map.get(creature, :localizedTextIdActivateSpellText) || 0) == 0
   end
 
   @doc """

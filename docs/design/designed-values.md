@@ -1075,6 +1075,45 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   designed (client check: does a level 6 Dominion character complete Recognition
   of Faith at the marker?).
 
+- **An EnterArea or data-less ActivateEntity objective with no marker of its own is placed by its
+  QuestDirection** (#342). `questDirectionId` names a list of QuestDirectionEntry rows, each a
+  WorldLocation2 in a WorldZone (zone 0 = anywhere else): the client's direction arrow points at the
+  entry of the zone the player is in, so each entry is the next stop from its zone ("Look for
+  Researcher Martinus": the lab's depths where he stands, its corridors, the hillside door, the
+  hillside). The first entry stands in for the trigger volume like a marker does (radius at least 15,
+  see "Area objectives"). Basis: the client's own direction data (332 of the 867 objectives that
+  have one have no marker; 35 EnterArea rows and 51 ActivateEntity rows were affected). The first
+  entry is the destination in the two directions we could check against the quest text (5693,
+  5758); for objectives that have a marker the destination is the first entry as often as the last,
+  so the choice is a reading, not a rule. Where: `quest/info.ex` `put_direction/2`. Status: designed,
+  reference data (QuestDirection.tbl); client check: Into the Lab Below (5693) and Mitey Infestation
+  (5758).
+- **A trail** (#344): a SucceedCSI objective with target markers (flag 0x80) and a map marker whose unit
+  has no activate spell, no activation prompt and Faction2 219 is done by arriving in the marker,
+  because nothing else can reach it. Basis: "Mistclaw's Trail" (32369, ActionSet "Q6584 Mistpaw's
+  Ghosty Trail", a looping particle effect), "Invis Soul Sprount Song Trail" (22243) and the Homing
+  Signal Emitter (22907) are the five objectives; no table says how retail credited them (a quest
+  script, probably). Where: `quest/objective_rules.ex` `trail?/1`. Status: guess (client check: does
+  following the mist trail in Ellevar complete "Follow the mist trail" when the marker is reached?).
+- **Consecutive sequential steps at one marker are credited together** (#345). A sequential
+  objective waits for the one before it and one action completes one step, so "Use Prototype Veggie
+  Cannon 2.0, 3.0, 4.0, 5.0 on the Target" (6779: four ActivateEntity steps, one marker) needed the
+  player to move four times. Standing in the marker is the whole stand-in, so `moved/3` repeats until
+  the log stops changing (at most 8 times). The retail steps were four casts of the quest abilities
+  Spell4 34887, 35581, 35582 and 35627, which send a RavelSignal to a script we do not have. Where:
+  `zone/player_quests.ex` `moved/5`. Status: guess.
+- **ActivateEntity with `data` a TargetGroup** (#345, about 30 rows, "Into the Wild" 8565): the group's units count
+  by activation, interaction or kill, like `targetGroupIdRewardPane`. A Creature2 id wins over a
+  TargetGroup id of the same number. Basis: the rows' data names a TargetGroup and not a creature
+  (8565: group 2815, the A37 Augmentors, TargetGroup column 0). Where: `quest/objective_rules.ex`
+  `matches?/3`. Status: designed.
+- **A VirtualCollect for a vendor's TargetGroup is a purchase** (#353): buying an item from a vendor in
+  the group credits the objective when the item is the virtual item's twin (same Item2Type 170 and the
+  same name: Oxian Oil 17861 / virtual item 181; New Lopp Energy Rod 21416 / 288). Basis: Jabbithole's
+  vendor page of Vern Virius lists "Oxian Oil, Quest Item, 1c" and the quest under "Objective of
+  quests"; the tables do not link the two. Where: `quest/objective_rules.ex` `purchase_matches?/3`,
+  `vendor.ex` `item_at/1`. Status: designed.
+
 ## Designed spawns (#102)
 
 Quest creatures that the NexusForever world data (retail captures) doesn't

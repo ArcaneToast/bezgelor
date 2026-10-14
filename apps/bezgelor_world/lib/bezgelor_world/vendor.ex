@@ -168,6 +168,17 @@ defmodule BezgelorWorld.Vendor do
   @spec selected_unit() :: non_neg_integer() | nil
   def selected_unit, do: session()[:unit]
 
+  @doc "The Item2 id the open vendor offers at `vendor_index`, or nil."
+  @spec item_at(non_neg_integer()) :: non_neg_integer() | nil
+  def item_at(vendor_index) do
+    with %{items: items} <- session().vendor,
+         %{item_id: item_id} <- Enum.find(items, &(&1.index == vendor_index)) do
+      item_id
+    else
+      _ -> nil
+    end
+  end
+
   defp put_session(session), do: Process.put(@session_key, session)
 
   @doc false

@@ -15,11 +15,26 @@ defmodule BezgelorWorld.Handler.VendorPurchaseHandler do
           state,
           "ClientVendorPurchase",
           fn model, money -> Vendor.purchase(model, money, p.vendor_index, p.vendor_item_qty) end,
-          Vendor.expire_buyback()
+          Vendor.expire_buyback(),
+          purchase_notice(state.session_data, p.vendor_index)
         )
 
       {:error, reason} ->
         {:error, reason}
+    end
+  end
+
+  # What the zone is told once a purchase is saved: the open vendor's unit and the item, for the
+  # VirtualCollect objectives that ask for a purchase (`BezgelorWorld.Quest.ObjectiveRules.purchase_matches?/3`).
+  defp purchase_notice(session, vendor_index) do
+    with unit when is_integer(unit) <- Vendor.selected_unit(),
+         item_id when is_integer(item_id) <- Vendor.item_at(vendor_index),
+         world_id when not is_nil(world_id) <- session[:world_id],
+         guid when not is_nil(guid) <- session[:entity_guid] do
+      zone_key = {world_id, session[:instance_id] || 1}
+      fn -> BezgelorWorld.Zone.Instance.vendor_purchase(zone_key, guid, unit, item_id) end
+    else
+      _ -> nil
     end
   end
 end

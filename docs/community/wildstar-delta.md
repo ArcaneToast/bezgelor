@@ -23,7 +23,7 @@ Data records: **reference 808, derived 11015, guess 7806** (19629 records).
 |---|---:|---:|---:|---:|
 | Instances and bosses | 568 | 10134 | 6682 | 31 / 183 |
 | Open world and spawns | 7 | 265 | 108 | 9 / 62 |
-| Quests, paths and progression | 0 | 107 | 235 | 10 / 109 |
+| Quests, paths and progression | 0 | 107 | 235 | 12 / 114 |
 | New player experience | 0 | 43 | 94 | 5 / 23 |
 | PvP | 4 | 23 | 30 | 24 / 63 |
 | Housing | 0 | 440 | 0 | 3 / 37 |
@@ -32,7 +32,7 @@ Data records: **reference 808, derived 11015, guess 7806** (19629 records).
 | Combat and classes | 0 | 0 | 0 | 19 / 126 |
 | Social | 0 | 0 | 0 | 12 / 93 |
 | Server and tooling | 0 | 1 | 0 | 291 / 559 |
-| **All** | 808 | 11015 | 7806 | 435 / 1491 |
+| **All** | 808 | 11015 | 7806 | 437 / 1496 |
 
 ## Instances and bosses
 
@@ -7303,7 +7303,7 @@ Guesses (235 of 342 records; reference 0, derived 107, guess 235):
 
 ### Chosen in code
 
-109 entries in the designed-values register: 10 guess or to tune, 80 designed with a stated basis, 12 deviations from NexusForever, 7 taken from the client.
+114 entries in the designed-values register: 12 guess or to tune, 83 designed with a stated basis, 12 deviations from NexusForever, 7 taken from the client.
 
 **Achievements, titles and reputation**: 19 entries, 4 guess or to tune.
 
@@ -7329,7 +7329,10 @@ Guesses (235 of 342 records; reference 0, derived 107, guess 235):
 * Holdout attackers (derived (creatures), guess (sizes))
 * Scan targets (derived / guess per mission (labelled in the JSON))
 
-**Quests**: 32 entries, 0 guess or to tune.
+**Quests**: 37 entries, 2 guess or to tune.
+
+* A trail (guess (client check: does following the mist trail in Ellevar complete "Follo...)
+* Consecutive sequential steps at one marker are credited together (guess)
 
 ## New player experience
 

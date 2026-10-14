@@ -276,6 +276,8 @@ defmodule BezgelorData.Store do
     :ability_tiers,
     :quest2_difficulties,
     :target_groups,
+    :quest_directions,
+    :quest_direction_entries,
     :communicator_messages,
     # Account layer (NexusForever Account/*): currencies, account items,
     # entitlements, generic unlocks (dyes), reward properties
@@ -1583,6 +1585,30 @@ defmodule BezgelorData.Store do
   def get_target_group(id), do: get(:target_groups, id)
 
   @doc """
+  The WorldLocation2 ids a QuestObjective's `questDirectionId` leads through, in the table's order:
+  one per QuestDirectionEntry (an entry names a WorldLocation2 and the WorldZone it is in), from the
+  innermost zone out to the world. The first is where the objective is. `[]` for 0 or an unknown id.
+  """
+  @spec quest_direction_locations(non_neg_integer()) :: [non_neg_integer()]
+  def quest_direction_locations(0), do: []
+
+  def quest_direction_locations(direction_id) do
+    case get(:quest_directions, direction_id) do
+      {:ok, direction} ->
+        for i <- 0..15,
+            entry_id = Map.get(direction, String.to_atom("questDirectionEntryId" <> String.pad_leading(Integer.to_string(i), 2, "0")), 0),
+            entry_id != 0,
+            {:ok, entry} <- [get(:quest_direction_entries, entry_id)],
+            location = Map.get(entry, :worldLocation2Id, 0),
+            location != 0,
+            do: location
+
+      :error ->
+        []
+    end
+  end
+
+  @doc """
   World entry (assetPath, type, flags, localizedTextIdName, item level range,
   primeLevelOffset/Max, veteranTierScalingType, rewardRotationContentId) by id.
   """
@@ -2485,6 +2511,8 @@ defmodule BezgelorData.Store do
       fn -> load_client_table(:ability_tiers, "AbilityTiers.json", "abilitytiers") end,
       fn -> load_client_table(:quest2_difficulties, "Quest2Difficulty.json", "quest2difficulty") end,
       fn -> load_client_table(:target_groups, "TargetGroup.json", "targetgroup") end,
+      fn -> load_client_table(:quest_directions, "QuestDirection.json", "questdirection") end,
+      fn -> load_client_table(:quest_direction_entries, "QuestDirectionEntry.json", "questdirectionentry") end,
       fn ->
         load_client_table(:communicator_messages, "CommunicatorMessages.json", "communicatormessages")
       end,

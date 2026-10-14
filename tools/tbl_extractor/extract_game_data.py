@@ -768,6 +768,21 @@ TABLE_CONFIG = {
         'transform': lambda records: records,
         'compact': True
     },
+    # The client's quest direction arrows: a QuestObjective's questDirectionId names a
+    # QuestDirection, a list of QuestDirectionEntry rows (a WorldLocation2 per WorldZone, from the
+    # innermost zone out to the world). The first entry is the destination (BezgelorWorld.Quest.Info).
+    'QuestDirection.tbl': {
+        'output': 'QuestDirection.json',
+        'key': 'questdirection',
+        'transform': lambda records: records,
+        'compact': True
+    },
+    'QuestDirectionEntry.tbl': {
+        'output': 'QuestDirectionEntry.json',
+        'key': 'questdirectionentry',
+        'transform': lambda records: records,
+        'compact': True
+    },
     # Paths: XP per path level, and the targets of the kill / activate mission
     # types the server drives (PathMission objectId -> these rows).
     'PathLevel.tbl': {

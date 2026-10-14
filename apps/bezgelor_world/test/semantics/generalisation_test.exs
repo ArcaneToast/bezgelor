@@ -11,7 +11,9 @@ defmodule BezgelorWorld.Semantics.GeneralisationTest do
       accepts for `data` or a member of its TargetGroups, a map marker that
       exists, a reputation threshold, a public event (run, stood in or paired),
       the item / quest / zone / spell / schematic hooks with an existing target,
-      a QuestAdvanceObjective spell effect that names it, or the
+      a QuestAdvanceObjective spell effect that names it (a quest id and the
+      index of the objective in it), a purchase from a vendor of its TargetGroup
+      (a VirtualCollect for the item that is the virtual item's twin), or the
       undriven-hidden rule;
     * a prerequisite condition is handled when
       `BezgelorWorld.Spell.Prerequisite.trace/2` evaluates it to true or false
@@ -95,14 +97,37 @@ defmodule BezgelorWorld.Semantics.GeneralisationTest do
     end
   end
 
+  # QuestAdvanceObjective: dataBits00 the Quest2, dataBits01 the objective's index in it.
   defp advanced_by_spell_effects do
     for e <- Store.list(:spell4_effects),
         Map.get(e, :effectType) == @effect_quest_advance_objective,
-        o = Map.get(e, :dataBits00, 0),
-        o != 0,
+        quest_id = Map.get(e, :dataBits00, 0),
+        quest_id != 0,
+        {:ok, info} <- [Info.get(quest_id)],
+        %{id: id} <- [Enum.at(info.objectives, Map.get(e, :dataBits01, 0))],
         into: MapSet.new(),
-        do: o
+        do: id
   end
+
+  # A vendor of the objective's TargetGroup sells the item that is the virtual item's twin.
+  defp purchasable?(%{type: 32, target_group: tg} = o, ctx) when tg != 0 do
+    Enum.any?(Map.get(ctx.members, tg, []), fn creature_id ->
+      stock =
+        with :error <- Store.get_entity_vendor(creature_id),
+             do: BezgelorWorld.Vendor.stock(creature_id)
+
+      case stock do
+        {:ok, %{items: items}} ->
+          groups = Relations.target_groups(creature_id)
+          Enum.any?(items, &ObjectiveRules.purchase_matches?(o, &1.item_id, groups))
+
+        _ ->
+          false
+      end
+    end)
+  end
+
+  defp purchasable?(_o, _ctx), do: false
 
   defp exists?(table, id), do: id != 0 and match?({:ok, _}, Store.get(table, id))
 
@@ -123,6 +148,9 @@ defmodule BezgelorWorld.Semantics.GeneralisationTest do
 
       ObjectiveRules.location_objective?(o) and Enum.any?(o.locations, &exists?(:world_locations, &1)) ->
         :location
+
+      purchasable?(o, ctx) ->
+        :purchase
 
       o.type in @collect ->
         if (item = Info.collect_item(o)) && exists?(:items, item), do: :item

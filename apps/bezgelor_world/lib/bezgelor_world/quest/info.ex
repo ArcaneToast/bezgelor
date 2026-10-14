@@ -20,7 +20,8 @@ defmodule BezgelorWorld.Quest.Info do
           count: non_neg_integer(),
           flags: non_neg_integer(),
           target_group: non_neg_integer(),
-          locations: [non_neg_integer()]
+          locations: [non_neg_integer()],
+          direction: [non_neg_integer()]
         }
 
   @type t :: %__MODULE__{
@@ -97,6 +98,7 @@ defmodule BezgelorWorld.Quest.Info do
             locations:
               for(k <- @indicator_keys, l = Map.get(o, k, 0), l != 0, do: l)
           }
+          |> put_direction(o)
           |> put_reputation_faction(entry)
         end
 
@@ -118,6 +120,30 @@ defmodule BezgelorWorld.Quest.Info do
        }}
     end
   end
+
+  # QuestObjective questDirectionId: the client's direction arrow for the objective, a QuestDirection of
+  # QuestDirectionEntry rows, each a WorldLocation2 in a WorldZone (zone 0 = anywhere else). While the
+  # player is in an entry's zone the arrow points at its location, so an entry is the next stop from its
+  # zone; for "Look for Researcher Martinus" they are the lab's depths where he stands, its corridors, the
+  # hillside door and the hillside. `direction` is those WorldLocation2 ids in the table's order. An
+  # EnterArea (22) or data-less ActivateEntity objective without a map marker of its own (35 and 51 rows)
+  # is placed at the first one, a reading that holds for the quests we can check against their text
+  # (docs/design/designed-values.md, Quests).
+  @enter_area 22
+  @activate_entity 5
+
+  defp put_direction(o, row) do
+    direction = Store.quest_direction_locations(Map.get(row, :questDirectionId, 0))
+    o = Map.put(o, :direction, direction)
+
+    if o.locations == [] and direction != [] and place_by_direction?(o),
+      do: Map.put(o, :locations, Enum.take(direction, 1)),
+      else: o
+  end
+
+  defp place_by_direction?(%{type: @enter_area}), do: true
+  defp place_by_direction?(%{type: @activate_entity, data: 0, target_group: 0}), do: true
+  defp place_by_direction?(_), do: false
 
   # The worlds a quest is done in: those of its objectives' map markers and of its receiver's location.
   # CompleteEvent objectives carry them as `quest_worlds` (see `ObjectiveRules.paired_event?/1`).
