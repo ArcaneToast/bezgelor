@@ -21,7 +21,9 @@ defmodule BezgelorWorld.BugReport.Conversation do
 
   A player answers with `!bug 2` (a number from the list shown) or `!bug <text>`. Text at a
   numbered step is kept as the description (and the options are shown again), so
-  `!bug the quest ate my herbs` at any point is never lost. `!bug cancel` stops. A conversation
+  `!bug the quest ate my herbs` at any point is never lost. A bare yes or no before the
+  confirm step is not taken as a description (it would replace the kept words); the
+  question is asked again. `!bug cancel` stops. A conversation
   nobody touches for #{div(600_000, 60_000)} minutes expires (`ttl_ms/0`).
 
   What the conversation can offer (the player's current quests, recent abilities, target) comes
@@ -182,7 +184,12 @@ defmodule BezgelorWorld.BugReport.Conversation do
   end
 
   defp advance(%__MODULE__{step: :describe} = conv, input, _ctx, now) do
-    to_confirm(%{touch(conv, now) | description: truncate(input)})
+    if confirmation?(input) do
+      {touch(conv, now), ["Nothing is sent yet: first tell me what happened."] ++ prompt(conv),
+       []}
+    else
+      to_confirm(%{touch(conv, now) | description: truncate(input)})
+    end
   end
 
   defp advance(%__MODULE__{step: :confirm} = conv, input, _ctx, now) do
@@ -262,11 +269,21 @@ defmodule BezgelorWorld.BugReport.Conversation do
   defp target_line(%{target_name: nil}), do: nil
   defp target_line(%{target_name: name}), do: "Your target right now: #{name}."
 
-  # Text where a number was expected: keep it as the description and ask again.
+  # Text where a number was expected: keep it as the description and ask again. A yes or
+  # no there answers the wrong question and is not a description: it must not replace the
+  # words already kept (bug report 5: "!bug yes" at the ability list overwrote the
+  # player's description, and the next "!bug yes" sent a report that said only "yes").
   defp keep_text(conv, input, now) do
-    conv = %{touch(conv, now) | description: truncate(input)}
-    {conv, ["I kept your words."] ++ prompt(conv), []}
+    if confirmation?(input) do
+      {touch(conv, now),
+       ["Nothing is sent yet: first answer with a number from the list."] ++ prompt(conv), []}
+    else
+      conv = %{touch(conv, now) | description: truncate(input)}
+      {conv, ["I kept your words."] ++ prompt(conv), []}
+    end
   end
+
+  defp confirmation?(input), do: downcase(input) in ["yes", "y", "send", "ok", "no", "n"]
 
   # -- prompts (what the player reads) -----------------------------------------------------
 

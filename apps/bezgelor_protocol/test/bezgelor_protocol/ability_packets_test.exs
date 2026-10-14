@@ -22,7 +22,8 @@ defmodule BezgelorProtocol.AbilityPacketsTest do
   test "initial packets: one item per ability, then book, points, 4 action sets, 4 amp lists, AMP power, cooldowns, stance" do
     packets = AbilityPackets.initial_packets(@warrior)
     opcodes = Enum.map(packets, &elem(&1, 0))
-    item_count = length(AbilityPackets.abilities(@warrior))
+    # The class's abilities, then the three recall spells.
+    item_count = length(AbilityPackets.abilities(@warrior)) + 3
 
     assert Enum.take(opcodes, item_count) == List.duplicate(:server_item_add, item_count)
 
@@ -31,6 +32,45 @@ defmodule BezgelorProtocol.AbilityPacketsTest do
                List.duplicate(:server_action_set, 4) ++
                List.duplicate(:server_amp_list, 4) ++
                [:server_amp_power_update, :server_cooldown_list, :server_stance_changed]
+  end
+
+  describe "the recall spells (the Recall button's GameCommands)" do
+    alias BezgelorProtocol.Packets.World.{ServerAbilityBook, ServerItemAdd}
+
+    test "are Recall - Transmat, Recall to the house and Housing Escape, by Spell4Base" do
+      # GameFormula 777 -> Spell4 8568 (base 7575), 778 -> 38408 (22919), 801 -> 41323 (25520)
+      assert AbilityPackets.system_abilities() == [7575, 22919, 25520]
+      assert AbilityPackets.recall_bind_base() == 7575
+      assert AbilityPackets.system_slot(0) == 500
+    end
+
+    test "every character gets their ability items at Ability slots 500+ and book entries" do
+      packets = AbilityPackets.initial_packets(@warrior)
+
+      for {base, slot} <- [{7575, 500}, {22919, 501}, {25520, 502}] do
+        item =
+          AbilityPackets.encode(%ServerItemAdd{
+            guid: 0x7000_0000_0000 + @warrior.id * 1_000 + slot,
+            item_id: base,
+            location: :ability,
+            bag_index: slot,
+            stack_count: 1,
+            durability: 0.0
+          })
+
+        assert item in packets
+      end
+
+      book =
+        AbilityPackets.ability_book(
+          AbilityPackets.system_abilities(),
+          BezgelorDb.ActionSets.new_state()
+        )
+
+      assert %ServerAbilityBook{spells: spells} = book
+      assert Enum.map(spells, & &1.spell4_base_id) == [7575, 22919, 25520]
+      assert Enum.all?(spells, &(&1.spec_index == 0))
+    end
   end
 
   describe "built from a saved state" do

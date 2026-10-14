@@ -1464,9 +1464,30 @@ vendor and bind prompts itself; the server supplies the data and the rules.
   the bind point** (BindPoint.bindPointFactionEnum: 0 any, 1 Exile, 2 Dominion);
   refusals are System chat lines in our own words ("You are too far from the
   Transmat Terminal.", "You can't bind to that Transmat Terminal.", ...), and so
-  are the success line ("Your recall point is now <name>.") and the recall
-  refusals: the client has no known message for them. Where: `recall.ex`,
-  `handler/services_handler.ex`. Status: designed.
+  are the recall refusals: the client has no known message for them. Where:
+  `recall.ex`, `handler/services_handler.ex`. Status: designed.
+- **A successful bind is shown as "Recall point set: <name>."** in a Medium
+  ServerRealmBroadcast (large text over the player and a Realm chat line), after
+  ServerBindPoint and a ServerSpellUpdate of Recall - Transmat (which fires the
+  client's `AbilityBookChange`, so the Recall button redraws). The client's own
+  ServerBindPoint handler (`0x1403cbb10`) shows nothing; the earlier System chat
+  line went unnoticed in the client test (bug report 4). An admin's bind (portal,
+  `!bindpoint set`) sends the bind point and the spell update, no floater. Where:
+  `handler/services_handler.ex` `BindHandler.success_packets/1`. Status: designed
+  (wording ours).
+- **Every character knows the recall spells: Spell4Base 7575 (Spell4 8568
+  "Recall - Transmat", GameFormula 777), 22919 (38408 "Teleport to house", GF 778)
+  and 25520 (41323 "Housing Escape", GF 801), as Ability items at slots 500, 501
+  and 502 with ability-book entries.** The client draws and casts its GameCommand
+  buttons (the Recall button, Recall: House, the housing bar's Escape) only from
+  an Ability item with the spell's Spell4Base (`0x1405c8ec0`, `0x1405c9900`);
+  without one the button is empty and does nothing. Retail's grant rule is
+  unknown (NexusForever grants none); granting all three always is ours, and the
+  client still hides Recall without a bind point and House without a residence.
+  Slots 500+ are ours (above mounts 256+ and pets 384+, below the bag's 512).
+  Where: `bezgelor_protocol/ability_packets.ex` `system_abilities/0`,
+  `handler/cast_spell_handler.ex`. Status: client rule (lookup) + designed (grant,
+  slots).
 - **A recall arrives 3 units in front of the terminal**, facing the way it faces,
   in the bind point's world and (since object spawns lost their Area) the zone
   of the nearest creature spawn. Where: `bind_point.ex` `@arrival_distance`,
@@ -3190,6 +3211,13 @@ stored, the conversation, the tracker, the replies) is our design.
   to crafting, UI/Quest Tracker to quest, UI/Action Bar to combat, everything about art,
   audio, technical issues and the other UI panels to other). Why: so both doors give the
   same labels. Where: `Categories` (`@client`). Status: designed.
+- **A bare yes or no before the confirm step is not a description** (`!bug yes`, `ok`,
+  `send`, `y`, `no`, `n` at the area, quest, problem, ability or description step): the
+  words already kept stay, and the question is asked again with "Nothing is sent yet".
+  Other text at those steps still replaces the description. Why: bug report 5 said only
+  "yes": the player's `!bug yes` at the ability list had replaced their description, and
+  the following answers sent it. Where: `BezgelorWorld.BugReport.Conversation`
+  (`keep_text/3`, `confirmation?/1`). Status: designed.
 - **Conversation idle time: 10 minutes**, then the half-made report is dropped with a
   note. Why: the state is only in the connection; a quest log lookup an hour later would
   describe a different moment. Where: `BezgelorWorld.BugReport.Conversation` (`@ttl_ms`).
@@ -3690,6 +3718,15 @@ rules**; everything below is ours.
   its id the AccountItem id. Not sold: items only a reward track or the daily login
   hands out (about 100), the premium currencies themselves, CREDD, instant events,
   tester and internal entitlements. Where: `Storefront.Catalog`. Status: designed.
+- **The top-level categories carry parent id 26 on the wire** (kept as 0 in the
+  catalog). The client's `StorefrontLib.GetCategoryTree` lists only categories whose
+  parent is 26 (51 when the client runs as a PTR, `GetIsPTR`), and the store window
+  shows "catalog unavailable" when that list is empty (`0x1404eae60`; Storefront.lua
+  `BuildNavigation`). Category 26 itself is not sent. The featured page reads category
+  76 (77 on a PTR; GameFormula 1320), which has no offers yet (#134). Why: bug report 3,
+  the store opened with that error. Where: `Storefront.catalog_packets/0`,
+  `Storefront.Catalog.root_category_id/0`, config `storefront_root_category` (51 for a
+  PTR client). Status: client rule (decoded); the live client assumed.
 - **Categories**: the client's ids where `StoreLink.tbl` gives them (Mounts 31,
   Pets 78, Dyes 39), the rest ours (Mount Flair 32, Style 40, Costume Pieces 41,
   Costume Kits 42, Titles 43, Disguises 44, Housing 50-53, Account 60-62, Fun and

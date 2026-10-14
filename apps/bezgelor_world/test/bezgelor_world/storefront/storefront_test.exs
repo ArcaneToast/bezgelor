@@ -273,4 +273,29 @@ defmodule BezgelorWorld.Storefront.StorefrontTest do
       assert name == offer.name
     end
   end
+
+  # Bug report 3: the store window said the catalog was unavailable. The client's
+  # StorefrontLib.GetCategoryTree lists only categories whose parent is the root 26
+  # (0x1404eae60); ours had parent 0, so the tree was empty and BuildNavigation showed
+  # Storefront_ErrorCatalogUnavailable.
+  test "the top-level categories hang under the client's root category 26, none under 0" do
+    [%World.ServerStoreCategories{categories: categories} | _] = Shop.catalog_packets()
+    top = Enum.filter(categories, &(&1.parent_category_id == 26))
+    ids = MapSet.new(categories, & &1.category_id)
+
+    assert Enum.map(top, & &1.name) == [
+             "Mounts",
+             "Pets",
+             "Style",
+             "Housing",
+             "Account",
+             "Fun and Utility"
+           ]
+
+    assert Enum.any?(top, & &1.visible)
+    refute Enum.any?(categories, &(&1.parent_category_id == 0))
+    # Every other category's parent is a category we send.
+    for c <- categories, c.parent_category_id != 26, do: assert(c.parent_category_id in ids)
+    refute 26 in ids
+  end
 end

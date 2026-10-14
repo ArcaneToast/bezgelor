@@ -21,7 +21,7 @@ defmodule BezgelorProtocol.Handler.CastSpellHandler do
   @behaviour BezgelorProtocol.Handler
   @compile {:no_warn_undefined, [BezgelorWorld.Zone.Instance, BezgelorWorld.BugReport.Activity]}
 
-  alias BezgelorProtocol.{Opcode, PacketReader}
+  alias BezgelorProtocol.{AbilityPackets, Opcode, PacketReader}
   alias BezgelorWorld.Zone.Instance, as: ZoneInstance
 
   require Logger
@@ -113,12 +113,21 @@ defmodule BezgelorProtocol.Handler.CastSpellHandler do
   end
 
   # Class abilities fill the Ability slots from 0, mount spells from
-  # AbilityPackets.mount_slot_base().
+  # AbilityPackets.mount_slot_base(), the recall spells (the Recall button, Recall: House,
+  # the housing bar's Escape) from AbilityPackets.system_slot_base().
   defp ability_at(session, bag_index) do
-    mount_base = BezgelorProtocol.AbilityPackets.mount_slot_base()
+    mount_base = AbilityPackets.mount_slot_base()
+    system_base = AbilityPackets.system_slot_base()
 
-    if bag_index >= mount_base,
-      do: Enum.at(session[:mount_abilities] || [], bag_index - mount_base),
-      else: Enum.at(session[:abilities] || [], bag_index)
+    cond do
+      bag_index >= system_base ->
+        Enum.at(AbilityPackets.system_abilities(), bag_index - system_base)
+
+      bag_index >= mount_base ->
+        Enum.at(session[:mount_abilities] || [], bag_index - mount_base)
+
+      true ->
+        Enum.at(session[:abilities] || [], bag_index)
+    end
   end
 end

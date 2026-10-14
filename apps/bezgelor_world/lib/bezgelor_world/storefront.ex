@@ -146,7 +146,8 @@ defmodule BezgelorWorld.Storefront do
               name: c.name,
               description: c.description,
               category_id: c.id,
-              parent_category_id: c.parent_id,
+              parent_category_id:
+                if(c.parent_id == 0, do: Catalog.root_category_id(), else: c.parent_id),
               index: c.index,
               visible: c.id in used or c.id in visible_parents
             }

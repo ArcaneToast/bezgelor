@@ -30,6 +30,14 @@ defmodule BezgelorWorld.Storefront.Catalog do
 
   @key {__MODULE__, :catalog}
 
+  # The store's root category: the client's `StorefrontLib.GetCategoryTree` lists the
+  # categories whose parent is 26 (51 on a PTR client) as the top level, and the store
+  # window shows "catalog unavailable" when that list is empty (`0x1404eae60`,
+  # Storefront.lua BuildNavigation). The featured page is category 76 (77 on a PTR
+  # client; GameFormula 1320, `0x1404f1a30`).
+  @root_category 26
+  @featured_category 76
+
   # Category tree, [id, parent, name, description]. 31 Mounts, 78 Pets and 39 Dyes are the
   # ids StoreLink.tbl gives; the rest are designed.
   @categories [
@@ -125,6 +133,19 @@ defmodule BezgelorWorld.Storefront.Catalog do
     :persistent_term.put(@key, catalog)
     catalog
   end
+
+  @doc """
+  The parent id the top-level categories carry on the wire (`parent_id` 0 here): 26,
+  the client's root (`config :bezgelor_world, :storefront_root_category`, 51 for a PTR
+  client).
+  """
+  @spec root_category_id() :: pos_integer()
+  def root_category_id,
+    do: Application.get_env(:bezgelor_world, :storefront_root_category, @root_category)
+
+  @doc "The client's featured category (the store's home page grid): 76 (77 on a PTR client)."
+  @spec featured_category_id() :: pos_integer()
+  def featured_category_id, do: @featured_category
 
   @doc "The category tree, `[%{id, parent_id, name, description, index}]`."
   @spec categories() :: [map()]

@@ -130,15 +130,36 @@ end
 defmodule BezgelorWorld.Handler.BindHandler do
   @moduledoc """
   ClientCastBindPointSpell (0x0098): the player confirmed binding to a Transmat
-  Terminal (`BezgelorWorld.Recall.bind/3`). On success ServerBindPoint (which
-  makes `GameLib.HasBindPoint()` true) and a System chat line; a refusal
-  (too far, wrong faction, not a terminal) is a System chat line and changes
-  nothing.
+  Terminal (`BezgelorWorld.Recall.bind/3`). On success (`success_packets/1`):
+
+    * ServerBindPoint, which makes `GameLib.HasBindPoint()` true. Its handler
+      (`0x1403cbb10`) stores the id and fires only a tutorial trigger; nothing
+      the player sees;
+    * ServerSpellUpdate of the Recall - Transmat spell (already in the spell book,
+      `BezgelorProtocol.AbilityPackets.system_abilities/0`): its handler fires
+      `AbilityBookChange`, the event the Recall button (`RecallFrame.lua`)
+      refreshes on, so the button shows the recall at once;
+    * ServerRealmBroadcast, tier Medium: "Recall point set: <terminal>." in large
+      text over the player (`FloatText:OnRealmBroadcastTierMedium`) and in the
+      Realm chat channel (the handler `0x1403ec722` adds the line). Designed: the
+      client has no bind message of its own, and a System chat line alone went
+      unnoticed in the client test (bug report 4).
+
+  A refusal (too far, wrong faction, not a terminal) is a System chat line and
+  changes nothing.
   """
   @behaviour BezgelorProtocol.Handler
 
   alias BezgelorProtocol.PacketReader
-  alias BezgelorProtocol.Packets.World.{ClientCastBindPointSpell, ServerBindPoint}
+  alias BezgelorProtocol.AbilityPackets
+
+  alias BezgelorProtocol.Packets.World.{
+    ClientCastBindPointSpell,
+    ServerBindPoint,
+    ServerRealmBroadcast,
+    ServerSpellUpdate
+  }
+
   alias BezgelorProtocol.Packets.World.Chat.ServerChat
   alias BezgelorWorld.Handler.InventoryHandler
   alias BezgelorWorld.{BindPoint, Recall}
@@ -170,13 +191,7 @@ defmodule BezgelorWorld.Handler.BindHandler do
 
       state = update_character(state, bind_point.id)
 
-      InventoryHandler.reply(
-        [
-          %ServerBindPoint{bind_point_id: bind_point.id},
-          ServerChat.system("Your recall point is now #{BindPoint.name(bind_point.id)}.")
-        ],
-        state
-      )
+      InventoryHandler.reply(success_packets(bind_point.id), state)
     else
       nil ->
         {:ok, state}
@@ -187,6 +202,26 @@ defmodule BezgelorWorld.Handler.BindHandler do
         )
 
         InventoryHandler.reply([ServerChat.system(refusal(reason))], state)
+    end
+  end
+
+  @doc "The packets that answer a successful bind to `bind_point_id`."
+  @spec success_packets(pos_integer()) :: [struct()]
+  def success_packets(bind_point_id) do
+    [%ServerBindPoint{bind_point_id: bind_point_id}] ++
+      recall_refresh_packets() ++
+      [ServerRealmBroadcast.new(:medium, "Recall point set: #{BindPoint.name(bind_point_id)}.")]
+  end
+
+  @doc """
+  ServerSpellUpdate of the Recall - Transmat spell: fires the client's
+  `AbilityBookChange`, on which the Recall button redraws.
+  """
+  @spec recall_refresh_packets() :: [struct()]
+  def recall_refresh_packets do
+    case AbilityPackets.recall_bind_base() do
+      nil -> []
+      base -> [%ServerSpellUpdate{spell4_base_id: base, tier_index: 1, activated: true}]
     end
   end
 

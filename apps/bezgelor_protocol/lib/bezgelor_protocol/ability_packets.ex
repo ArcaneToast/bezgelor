@@ -27,6 +27,15 @@ defmodule BezgelorProtocol.AbilityPackets do
   holds 512, NexusForever InventoryLocation.Ability) so that abilities granted
   on level up keep the slots after the class's.
 
+  Every character also knows the **recall spells** (`system_abilities/0`): the client's
+  GameCommand buttons for Recall to the bind point (GameFormula 777, Spell4 8568), Recall
+  to the house (778, 38408) and the housing bar's Escape (801, 41323) look up the spell's
+  Spell4Base among the Ability items and draw nothing, and cast nothing, when it is not
+  there (content type 3, `0x1405c8ec0` / `0x1405c9900`, via `0x1403c1780`). Their items
+  sit at Ability slots 500+ (designed: above the mount and pet ranges, below the
+  bag's 512). Whether the button shows is still the client's rule: Recall needs a bind
+  point (`0x14077f830`), House a residence (`0x14077f8d0`).
+
   Action sets are saved when the player edits them (`BezgelorDb.ActionSets`,
   `BezgelorWorld.Zone.SpecHooks`): the abilities in LAS slots 0 to 11, the
   tier each placed ability is held at, the AMPs taken and the item / macro /
@@ -60,6 +69,12 @@ defmodule BezgelorProtocol.AbilityPackets do
   # First Ability slot of the mount spells' items, and of the vanity pet spells'.
   @mount_slot_base 256
   @pet_slot_base 384
+  # First Ability slot of the recall spells' items (system_abilities/0). Designed.
+  @system_slot_base 500
+  # GameFormula rows naming the GameCommand spells, with the client data's values as the
+  # fallback: 777 GoToBind -> 8568 "Recall - Transmat", 778 GoToHouse -> 38408 "Teleport
+  # to house", 801 EscapeHouse -> 41323 "Housing Escape".
+  @system_formulas [{777, 8568}, {778, 38_408}, {801, 41_323}]
 
   @class_spell_fields [
     :spell4IdInnateAbilityActive00,
@@ -203,6 +218,47 @@ defmodule BezgelorProtocol.AbilityPackets do
 
   @doc "The mount abilities' first Ability slot."
   def mount_slot_base, do: @mount_slot_base
+
+  @doc """
+  Spell4Base ids of the recall spells every character knows, in slot order (Ability
+  slots #{@system_slot_base}, #{@system_slot_base + 1}, ...): Recall - Transmat, Recall
+  to the house, Housing Escape (the spells GameFormula 777, 778 and 801 name).
+  """
+  @spec system_abilities() :: [non_neg_integer()]
+  def system_abilities do
+    for {formula, default} <- @system_formulas,
+        base = spell4_base_id(formula_spell(formula, default)),
+        do: base
+  end
+
+  @doc "The recall spells' first Ability slot."
+  def system_slot_base, do: @system_slot_base
+
+  @doc "The Ability slot of a recall spell (`index` in system_abilities/0)."
+  @spec system_slot(non_neg_integer()) :: non_neg_integer()
+  def system_slot(index), do: @system_slot_base + index
+
+  @doc "The Spell4Base id of the Recall - Transmat spell (GameFormula 777)."
+  @spec recall_bind_base() :: non_neg_integer() | nil
+  def recall_bind_base, do: spell4_base_id(formula_spell(777, 8568))
+
+  defp formula_spell(formula, default) do
+    case Store.get_game_formula(formula) do
+      {:ok, %{dataint0: spell}} when is_integer(spell) and spell > 0 -> spell
+      _ -> default
+    end
+  end
+
+  defp system_item(character, base, index) do
+    %ServerItemAdd{
+      guid: @ability_item_guid_base + character.id * 1_000 + system_slot(index),
+      item_id: base,
+      location: :ability,
+      bag_index: system_slot(index),
+      stack_count: 1,
+      durability: 0.0
+    }
+  end
 
   @doc """
   Packets for a mount spell the character just unlocked (NexusForever
@@ -377,10 +433,18 @@ defmodule BezgelorProtocol.AbilityPackets do
       |> Enum.with_index()
       |> Enum.map(fn {base, index} -> encode(pet_item(character, base, index)) end)
 
-    book = encode(ability_book(abilities ++ mounts ++ pets, state))
+    system = system_abilities()
+
+    system_items =
+      system
+      |> Enum.with_index()
+      |> Enum.map(fn {base, index} -> encode(system_item(character, base, index)) end)
+
+    book = encode(ability_book(abilities ++ mounts ++ pets ++ system, state))
     points = encode(ability_points_packet(state, level))
 
     action_sets = for spec <- 0..(@max_action_sets - 1), do: encode(action_set_packet(state, spec, level))
+
     amps = for spec <- 0..(@max_action_sets - 1), do: encode(amp_list_packet(state, spec))
 
     # AMP power beyond the level's, and the inlaid AMPs unlocked: the AMP window needs both
@@ -400,6 +464,7 @@ defmodule BezgelorProtocol.AbilityPackets do
     item_packets ++
       mount_items ++
       pet_items ++
+      system_items ++
       [book, points] ++
       action_sets ++
       amps ++

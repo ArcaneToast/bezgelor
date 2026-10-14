@@ -16,6 +16,11 @@ defmodule BezgelorWorld.Storefront.OracleTest do
     [%ServerStoreCategories{} = categories | _] = Storefront.catalog_packets()
     payload = ClientOracle.encode(ServerStoreCategories, categories)
     assert :ok = ClientOracle.accepts?(:server_store_categories, payload)
+    assert {:error, _} =
+             ClientOracle.accepts?(
+               :server_store_categories,
+               binary_part(payload, 0, byte_size(payload) - 4)
+             )
   end
 
   test "slices of the offer list, in paid and in free mode" do

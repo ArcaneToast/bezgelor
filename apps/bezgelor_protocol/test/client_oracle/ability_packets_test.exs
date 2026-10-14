@@ -91,6 +91,39 @@ defmodule BezgelorProtocol.ClientOracle.AbilityPacketsTest do
     end
   end
 
+  test "the recall spells' ability items (slots 500-502) and the Recall refresh spell update" do
+    alias BezgelorProtocol.AbilityPackets
+    alias BezgelorProtocol.Packets.World.ServerSpellUpdate
+
+    for {base, index} <- Enum.with_index(AbilityPackets.system_abilities()) do
+      packet = %ServerItemAdd{
+        guid: 9_000_500 + index,
+        item_id: base,
+        location: :ability,
+        bag_index: AbilityPackets.system_slot(index),
+        stack_count: 1,
+        durability: 0.0
+      }
+
+      payload = ClientOracle.encode(ServerItemAdd, packet)
+      assert :ok = ClientOracle.accepts?(:server_item_add, payload)
+
+      assert {:error, _} =
+               ClientOracle.accepts?(
+                 :server_item_add,
+                 binary_part(payload, 0, byte_size(payload) - 2)
+               )
+    end
+
+    refresh = %ServerSpellUpdate{spell4_base_id: AbilityPackets.recall_bind_base(), tier_index: 1}
+
+    assert :ok =
+             ClientOracle.accepts?(
+               :server_spell_update,
+               ClientOracle.encode(ServerSpellUpdate, refresh)
+             )
+  end
+
   test "ServerSpellUpdate, accepted whole and rejected when cut short" do
     payload =
       ClientOracle.encode(

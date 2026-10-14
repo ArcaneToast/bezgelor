@@ -384,7 +384,14 @@ defmodule BezgelorWorld.Services do
       case CharacterServices.set_bind_point(character_id, id) do
         :ok ->
           Logger.info("[Recall] character #{character_id}: bind point set to #{id} by an admin")
-          packets = DurabilityService.encode([%ServerBindPoint{bind_point_id: id}])
+          # The bind point, then the spell update that makes the Recall button refresh
+          # (BezgelorWorld.Handler.BindHandler); no floater for an admin's change.
+          packets =
+            DurabilityService.encode(
+              [%ServerBindPoint{bind_point_id: id}] ++
+                BezgelorWorld.Handler.BindHandler.recall_refresh_packets()
+            )
+
           {{:ok, %{bind_point_id: id}}, packets, update_session_character(state, id)}
 
         {:error, reason} ->

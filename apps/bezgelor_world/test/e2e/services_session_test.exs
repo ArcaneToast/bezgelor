@@ -458,6 +458,93 @@ defmodule BezgelorWorld.E2E.ServicesSessionTest do
     TestClient.close(client)
   end
 
+  # Bug report 4 and the Recall button: binding must be visible, and the Recall button
+  # (a GameCommand button the client draws from the Ability item of Spell4Base 7575 and
+  # casts with ClientCastSpell from that slot) must recall.
+  @tag timeout: 600_000
+  test "the Recall button: its spell arrives at entry, binding says so, and the button recalls",
+       ctx do
+    p = player(@terminal)
+    {client, entry} = enter_with_packets(ctx.port, p)
+    terminal = unit(51, @terminal, 10_483)
+
+    # At entry, the recall spells' ability items: Recall - Transmat (Spell4Base 7575),
+    # Recall to the house (22919) and Housing Escape (25520), at Ability slots 500-502.
+    character = %{id: p.character.id}
+
+    for {base, index} <- Enum.with_index([7575, 22919, 25520]) do
+      item =
+        BezgelorProtocol.AbilityPackets.encode(%BezgelorProtocol.Packets.World.ServerItemAdd{
+          guid: 0x7000_0000_0000 + character.id * 1_000 + 500 + index,
+          item_id: base,
+          location: :ability,
+          bag_index: 500 + index,
+          stack_count: 1,
+          durability: 0.0
+        })
+
+      assert item in entry
+    end
+
+    client =
+      TestClient.send_packet(
+        client,
+        :client_cast_bind_point_spell,
+        <<1::little-32, terminal::little-32>>
+      )
+
+    # The bind point, the spell update that redraws the Recall button, and the
+    # "Recall point set" floater (a Medium realm broadcast), each checked by the client's parser.
+    expected =
+      BezgelorWorld.Durability.Service.encode(
+        BezgelorWorld.Handler.BindHandler.success_packets(6)
+      )
+
+    assert Enum.map(expected, &elem(&1, 0)) == [
+             :server_bind_point,
+             :server_spell_update,
+             :server_realm_broadcast
+           ]
+
+    client =
+      Enum.reduce(expected, client, fn {opcode, payload}, client ->
+        {client, got} = TestClient.expect(client, opcode)
+        assert got == payload
+        client
+      end)
+
+    TestClient.close(client)
+
+    {x, y, z} = @far
+
+    {:ok, _} =
+      Characters.update_position(Characters.get_character(p.character.id), %{
+        location_x: x,
+        location_y: y,
+        location_z: z
+      })
+
+    Process.sleep(1_000)
+
+    # The Recall button casts from Ability slot 500: the 10 second Recall - Transmat
+    # (Spell4 8568), then the player is at the terminal.
+    client = enter(ctx.port, p)
+    client = TestClient.send_packet(client, :client_cast_spell, cast_packet(21, 500))
+    {client, _} = TestClient.expect(client, :server_spell_start)
+    {client, _} = TestClient.expect(client, :server_spell_go, 15_000)
+    {client, _} = TestClient.expect(client, :server_change_world, 15_000)
+
+    c = Characters.get_character(p.character.id)
+    {tx, _, tz} = @terminal
+
+    assert_in_delta :math.sqrt(:math.pow(c.location_x - tx, 2) + :math.pow(c.location_z - tz, 2)),
+                    3.0,
+                    4.0
+
+    assert c.recall_ready_at != nil
+    TestClient.close(client)
+  end
+
   @tag timeout: 600_000
   test "admin actions on an online character run in its connection and reach its client", ctx do
     p = player(@armorer)
@@ -491,6 +578,38 @@ defmodule BezgelorWorld.E2E.ServicesSessionTest do
     assert id == chest.id
     {client, _} = TestClient.expect(client, :server_repair_completed)
     TestClient.close(client)
+  end
+
+  # enter/2, keeping what arrived during the world entry.
+  defp enter_with_packets(port, p) do
+    client =
+      port
+      |> TestClient.connect()
+      |> TestClient.skip_oracle(@unchecked)
+      |> TestClient.hello_realm(p.account.id, p.session_key, p.email)
+      |> TestClient.send_packet(:client_character_list, <<>>)
+      |> TestClient.expect(:server_character_list)
+      |> elem(0)
+
+    select =
+      PacketWriter.new() |> PacketWriter.write_uint64(p.character.id) |> PacketWriter.to_binary()
+
+    client = TestClient.send_packet(TestClient.clear(client), :client_character_select, select)
+    {client, _} = TestClient.expect(client, :server_player_create, 60_000)
+    client = TestClient.send_packet(client, :client_entered_world, <<p.zone::little-16>>)
+    {client, _} = TestClient.expect(client, :server_player_entered_world, 120_000)
+    {client, packets} = TestClient.collect(client, 500)
+    {TestClient.clear(client), packets}
+  end
+
+  # ClientCastSpell: cast id, Ability slot, no target, pressed.
+  defp cast_packet(cast_id, bag_index) do
+    PacketWriter.new()
+    |> PacketWriter.write_uint32(cast_id)
+    |> PacketWriter.write_uint16(bag_index)
+    |> PacketWriter.write_uint32(0)
+    |> PacketWriter.write_bits(1, 1)
+    |> PacketWriter.to_binary()
   end
 
   defp stuck(client, action, cast_id) do

@@ -179,6 +179,44 @@ defmodule BezgelorWorld.BugReport.ConversationTest do
       assert text(lines) =~ "1. Hunting Nex"
     end
 
+    # Bug report 5: "!bug <words>", "!bug 2" (combat), then "!bug yes" at the ability list
+    # replaced the words with "yes", and the next answers sent a report saying only "yes".
+    test "yes or no where a number is expected is not kept; the words stay and the list is shown again" do
+      {conv, _, []} = talk(["my combo stopped after the second hit", "2"])
+      assert conv.step == :ability_pick
+
+      for answer <- ["yes", "Yes", "ok", "send", "y", "no"] do
+        {conv2, lines, []} = talk([answer], ctx(), conv)
+        assert conv2.step == :ability_pick
+        assert conv2.description == "my combo stopped after the second hit"
+        assert text(lines) =~ "Nothing is sent yet"
+        assert text(lines) =~ "1. Rapid Strike"
+      end
+
+      # The real flow afterwards: pick an ability, confirm, and the words are the ones sent.
+      {nil, _, [{:submit, draft}]} = talk(["yes", "1", "yes"], ctx(), conv)
+      assert draft.description == "my combo stopped after the second hit"
+      assert draft.ability_id == 10
+    end
+
+    test "yes at the area or quest steps does not touch the words either" do
+      {conv, lines, []} = talk(["the vendor ate my money", "yes"])
+      assert conv.step == :area
+      assert conv.description == "the vendor ate my money"
+      assert text(lines) =~ "Nothing is sent yet"
+
+      {conv, _, []} = talk(["", "1", "yes"])
+      assert conv.step == :quest_pick
+      assert conv.description == nil
+    end
+
+    test "yes at the description step is not a description" do
+      {conv, lines, []} = talk(["", "8", "yes"])
+      assert conv.step == :describe
+      assert conv.description == nil
+      assert text(lines) =~ "Nothing is sent yet"
+    end
+
     test "text at the confirm step replaces the description" do
       {conv, lines, []} = talk(["", "8", "first", "second try"])
       assert conv.description == "second try"
