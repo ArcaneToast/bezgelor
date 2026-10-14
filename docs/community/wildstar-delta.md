@@ -23,7 +23,7 @@ Data records: **reference 894, derived 11127, guess 7876** (19897 records).
 |---|---:|---:|---:|---:|
 | Instances and bosses | 568 | 10180 | 6701 | 31 / 183 |
 | Open world and spawns | 7 | 281 | 114 | 12 / 76 |
-| Quests, paths and progression | 86 | 157 | 280 | 16 / 118 |
+| Quests, paths and progression | 86 | 157 | 280 | 15 / 118 |
 | New player experience | 0 | 43 | 94 | 5 / 23 |
 | PvP | 4 | 23 | 30 | 24 / 63 |
 | Housing | 0 | 440 | 0 | 3 / 37 |
@@ -32,7 +32,7 @@ Data records: **reference 894, derived 11127, guess 7876** (19897 records).
 | Combat and classes | 0 | 0 | 0 | 29 / 145 |
 | Social | 0 | 0 | 0 | 12 / 93 |
 | Server and tooling | 0 | 1 | 0 | 294 / 567 |
-| **All** | 894 | 11127 | 7876 | 457 / 1542 |
+| **All** | 894 | 11127 | 7876 | 456 / 1542 |
 
 ## Instances and bosses
 
@@ -7393,7 +7393,7 @@ Guesses (280 of 523 records; reference 86, derived 157, guess 280):
 
 ### Chosen in code
 
-118 entries in the designed-values register: 16 guess or to tune, 83 designed with a stated basis, 12 deviations from NexusForever, 7 taken from the client.
+118 entries in the designed-values register: 15 guess or to tune, 84 designed with a stated basis, 12 deviations from NexusForever, 7 taken from the client.
 
 **Achievements, titles and reputation**: 19 entries, 4 guess or to tune.
 
@@ -7412,14 +7412,13 @@ Guesses (280 of 523 records; reference 86, derived 157, guess 280):
 
 * Datacube pickup range 40 units (designed, to tune)
 
-**Paths**: 26 entries, 8 guess or to tune.
+**Paths**: 26 entries, 7 guess or to tune.
 
 * Mission reward (designed, to tune)
 * Never-activated path age -365 days (basis unknown)
 * Holdout attackers (derived (creatures), guess (sizes))
 * Scan targets (derived / guess per mission (labelled in the JSON))
 * A Soldier mission's beacon starts it. (derived (client), the absence of any other start message is a guess)
-* Progress before the beacon still counts. (guess)
 * A SWAT mission's tool spell (derived (one candidate), guess (picked among several; 45 of 181 rows))
 * The tool goes on the path tracker while the mission is started and not complete (derived / guess)
 
