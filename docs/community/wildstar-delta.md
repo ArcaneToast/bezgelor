@@ -23,7 +23,7 @@ Data records: **reference 894, derived 11127, guess 7876** (19897 records).
 |---|---:|---:|---:|---:|
 | Instances and bosses | 568 | 10180 | 6701 | 31 / 183 |
 | Open world and spawns | 7 | 281 | 114 | 12 / 78 |
-| Quests, paths and progression | 86 | 157 | 280 | 15 / 119 |
+| Quests, paths and progression | 86 | 157 | 280 | 16 / 121 |
 | New player experience | 0 | 43 | 94 | 5 / 23 |
 | PvP | 4 | 23 | 30 | 24 / 63 |
 | Housing | 0 | 440 | 0 | 3 / 37 |
@@ -32,7 +32,7 @@ Data records: **reference 894, derived 11127, guess 7876** (19897 records).
 | Combat and classes | 0 | 0 | 0 | 32 / 148 |
 | Social | 0 | 0 | 0 | 12 / 93 |
 | Server and tooling | 0 | 1 | 0 | 294 / 567 |
-| **All** | 894 | 11127 | 7876 | 459 / 1548 |
+| **All** | 894 | 11127 | 7876 | 460 / 1550 |
 
 ## Instances and bosses
 
@@ -7393,7 +7393,7 @@ Guesses (280 of 523 records; reference 86, derived 157, guess 280):
 
 ### Chosen in code
 
-119 entries in the designed-values register: 15 guess or to tune, 84 designed with a stated basis, 12 deviations from NexusForever, 8 taken from the client.
+121 entries in the designed-values register: 16 guess or to tune, 85 designed with a stated basis, 12 deviations from NexusForever, 8 taken from the client.
 
 **Achievements, titles and reputation**: 19 entries, 4 guess or to tune.
 
@@ -7422,8 +7422,9 @@ Guesses (280 of 523 records; reference 86, derived 157, guess 280):
 * A SWAT mission's tool spell (derived (one candidate), guess (picked among several; 45 of 181 rows))
 * The tool goes on the path tracker while the mission is started and not complete (derived / guess)
 
-**Quests**: 37 entries, 2 guess or to tune.
+**Quests**: 39 entries, 3 guess or to tune.
 
+* Communicator: each server-started call rings once per stay in a zone instance (guess; tune if retail rang calls again)
 * A trail (guess (client check: does following the mist trail in Ellevar complete "Follo...)
 * Consecutive sequential steps at one marker are credited together (guess)
 
