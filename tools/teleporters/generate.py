@@ -222,9 +222,9 @@ def main():
         base = 'wl%d-wl%d' % (door_id, exit_id)
         quests_served = sorted(p['quests'])
         records.append({'id': base + ':in', 'name': '%s: in' % lab, 'rule': p['rule'], 'from': outside, 'to': inside,
-                        'reverse': base + ':out', 'quests': quests_served, 'provenance': 'derived', 'basis': basis})
+                        'reverse': base + ':out', 'quests': quests_served, 'from_marker': door_id, 'to_marker': exit_id, 'provenance': 'derived', 'basis': basis})
         records.append({'id': base + ':out', 'name': '%s: out' % lab, 'rule': p['rule'], 'from': inside, 'to': outside,
-                        'reverse': base + ':in', 'quests': quests_served, 'provenance': 'derived', 'basis': basis})
+                        'reverse': base + ':in', 'quests': quests_served, 'from_marker': exit_id, 'to_marker': door_id, 'provenance': 'derived', 'basis': basis})
 
     # ---- rule 2: pad pairs by name --------------------------------------------------------
     index = collections.defaultdict(list)

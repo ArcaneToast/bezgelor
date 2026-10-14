@@ -81,16 +81,6 @@ defmodule BezgelorWorld.E2E.ExoLabSessionTest do
       })
 
     MemoryStore.reset(character.id)
-    # "Turn Up the Heat": accepted, nothing done yet.
-    :ok =
-      MemoryStore.save_quest(character.id, %{
-        id: 5714,
-        state: 1,
-        flags: 2,
-        objectives: [0, 0, 0, 0],
-        reset: nil
-      })
-
     on_exit(fn -> MemoryStore.reset(character.id) end)
 
     {:ok, account: account, email: email, session_key: session_key, character: character}
@@ -159,8 +149,21 @@ defmodule BezgelorWorld.E2E.ExoLabSessionTest do
     end)
   end
 
+  defp accept(ctx, quest_id, objectives) do
+    :ok =
+      MemoryStore.save_quest(ctx.character.id, %{
+        id: quest_id,
+        state: 1,
+        flags: 2,
+        objectives: objectives,
+        reset: nil
+      })
+  end
+
   test "walk onto the Eldan Teleporter at the Terminite Mound, arrive in Exo-Lab 79, and come back out",
        ctx do
+    # "Turn Up the Heat": accepted, nothing done yet.
+    accept(ctx, 5714, [0, 0, 0, 0])
     client = log_in(ctx)
     assert distance(position(ctx), @mound) < 5.0
 
@@ -221,6 +224,40 @@ defmodule BezgelorWorld.E2E.ExoLabSessionTest do
       end)
 
     assert outside, "the player is not at the door of Exo-Lab 79: #{inspect(safe_position(ctx))}"
+
+    TestClient.close(client)
+  end
+
+  # "Mitey Infestation" (5758): "Go to the Terminite Mound that contains Exo-Lab 78", then "Enter Exo-Lab 78 using the
+  # Eldan Teleporter", an EnterArea that is done at the lab's pad inside (not at the door).
+  @mound_78 {-5328.0, -967.0, -1700.0}
+  @door_78 {-5365.0, -1005.0, -1801.0}
+  @pad_78 {-5379.339, -1083.948, -1874.476}
+
+  test "Mitey Infestation: 'Enter Exo-Lab 78 using the Eldan Teleporter' completes through the door, not at it",
+       ctx do
+    accept(ctx, 5758, [0, 0, 0])
+    client = log_in(ctx)
+
+    # The mound of Exo-Lab 78.
+    client = walk(client, @mound, @mound_78)
+    {client, update} = TestClient.expect(client, :server_quest_objective_update)
+    assert {5758, 0, 1} = Wire.objective_update(update)
+
+    # The door's marker is 14 units from the pad: standing there is not "entering".
+    client = walk(client, @mound_78, @door_78)
+    {client, _} = TestClient.expect(client, :server_change_world, 30_000)
+    client = loaded(client)
+
+    assert eventually(fn ->
+             with p when p != nil <- safe_position(ctx), true <- distance(p, @pad_78) < 6.0, do: p
+           end)
+
+    # The client keeps sending its position: on the pad inside, the objective is done.
+    {x, y, z} = @pad_78
+    client = TestClient.send_packet(client, :client_entity_command, Wire.move(0, {x + 0.5, y, z}))
+    {client, update} = TestClient.expect(client, :server_quest_objective_update)
+    assert {5758, 1, 1} = Wire.objective_update(update)
 
     TestClient.close(client)
   end

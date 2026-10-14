@@ -26,6 +26,8 @@ defmodule BezgelorWorld.Quest.LevellingBlockersTest do
 
   # WorldLocation2 positions (world_locations.json, world 22).
   @exo_lab_78_door {-5357.504883, -1002.364624, -1789.431885}
+  # Exo-Lab 78's pad inside (WorldLocation2 20521, the exit marker of the lab's zone).
+  @exo_lab_78_inside {-5379.339355, -1083.948364, -1874.475708}
   @martinus {-5025.47998, -1208.589966, -1791.02002}
   @mistclaw_trail {-3299.634277, -773.511414, -3949.014648}
   @veggie_target {-2620.413086, -798.955078, -3722.522705}
@@ -139,10 +141,12 @@ defmodule BezgelorWorld.Quest.LevellingBlockersTest do
       {:ok, info} = Info.get(5758)
       by_id = Map.new(info.objectives, &{&1.id, &1})
 
-      # 8610 has a marker of its own, 8609 only a direction (2113): entry 1056 -> WorldLocation2 18762
+      # 8610 has a marker of its own, 8609 only a direction (2113): entry 1056 -> WorldLocation2 18762, the
+      # door; "Enter Exo-Lab 78 using the Eldan Teleporter" is done on the other side of it, at the lab's pad
+      # (20521, #383: BezgelorWorld.Teleporters.beyond/1)
       assert by_id[8610].locations == [18772]
       assert by_id[8609].direction == [18762, 18772]
-      assert by_id[8609].locations == [18762]
+      assert by_id[8609].locations == [20521]
       assert ObjectiveRules.location_objective?(by_id[8609])
 
       {:ok, info} = Info.get(5693)
@@ -158,7 +162,11 @@ defmodule BezgelorWorld.Quest.LevellingBlockersTest do
       Instance.player_moved(zone, guid, {-5200.0, -990.0, -1750.0}, nil)
       refute_receive {:sent, :server_quest_objective_update, _}, 200
 
+      # the door is not the place any more: the objective says "using the Eldan Teleporter"
       Instance.player_moved(zone, guid, @exo_lab_78_door, nil)
+      refute_receive {:sent, :server_quest_objective_update, _}, 200
+
+      Instance.player_moved(zone, guid, @exo_lab_78_inside, nil)
       assert %{quest_id: 5758, index: 1, completed: 1} = receive_packet(:server_quest_objective_update)
     end
 

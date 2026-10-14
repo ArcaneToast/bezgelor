@@ -773,6 +773,7 @@ defmodule BezgelorWorld.DayOne.Bot do
   # player is not tried twice in one journey.
   defp through_door(s, world, door, position, tried) do
     {x, y, z} = door.position
+    s = note(s, "door: #{door.name} (#{door.id}) from #{inspect(round_pos(s.position))} towards #{inspect(round_pos(position))}")
 
     s =
       if Knowledge.distance(s.position, door.position) > 600,

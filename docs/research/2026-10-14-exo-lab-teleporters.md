@@ -52,8 +52,15 @@ out) with `from`, `to` (world, zone, position, rotation), `reverse`, `quests`, `
 | `paired_spawns` | Two captured pad units whose descriptions differ in one word (Outside / Inside ...), one spawn each | 3: the two Malgrave Eldan Teleporters (Exile, Dominion), "Teleporter - Outside / Inside" of Ellevar Q6911 | guess |
 | `twin_spawns` | One pad unit captured twice, one above the other | 0 (the Arboretum pair is found by the first rule) | guess |
 
-Quests served: 5693, 5694, 5695 (Exo-Lab 79), 5758, 5766 (78), 5905, 5907, 5908, 5992, 5993 (A37), 4851 (Exo-Lab 83),
-5859, 5959 (Elder Vault), 6438, 7499, 8804 (The Arboretum). 5714's "Enter Exo-Lab 79" is the same door as 5693's.
+Quests served (the `quests` of the records): 5693, 5694, 5695 (Exo-Lab 79; 5714's "Enter Exo-Lab 79" is the same door, its
+direction names no lab zone), 5758, 5766 (Exo-Lab 78), 5905, 5907, 5908, 5992, 5993 (A37), 4851 (Exo-Lab 83), 5859, 5959
+(Elder Vault), 6438, 7499, 8804 (The Arboretum).
+
+The records of the first rule also carry `from_marker` / `to_marker`, the WorldLocation2 ids of the door and of the pad
+inside. `Teleporters.beyond/1` uses them for one thing: an EnterArea objective that `Quest.Info` places by its
+QuestDirection (#342) at a door ("Enter Exo-Lab 78 using the Eldan Teleporter", objective 8609, direction 2113, whose first
+entry is the door marker 18762) is placed at the pad inside (20521) instead: it is done by going *through* the door, not by
+standing at it. Only 5758's objective is moved by this; 5693's (Martinus) and the EnterZone ones are inside already.
 
 Left out on purpose: instance maps (Exo-Lab Prime, XC42, Temporal Quarantine: `Instances` owns the way in),
 consoles and panels, hops between two zones of a lab that no teleporter quest or pad unit backs.
@@ -81,7 +88,30 @@ consoles and panels, hops between two zones of a lab that no teleporter quest or
   Terminite Mound" completes), walks onto the pad, gets ServerChangeWorld, loads and stands on the pad inside Exo-Lab 79;
   reports WorldZone 1293 and "Enter Exo-Lab 79 using the Eldan Teleporter" completes; stands still (no bounce),
   walks off and back onto the pad, and is carried out to the door.
-* The day-one harness takes the door when the target lies behind one (`Knowledge.door/3`, below).
+* `apps/bezgelor_world/test/e2e/exo_lab_session_test.exs`, second test: "Mitey Infestation" (5758) is done at the
+  pad inside Exo-Lab 78, not at the door marker 14 units from the pad.
+* `test/quest/levelling_blockers_test.exs` (updated): objective 8609 is placed at WorldLocation2 20521; the door
+  marker no longer completes it.
+* `apps/bezgelor_portal/test/.../teleporters_live_test.exs`: the admin page.
+* The day-one harness takes the door when the target lies behind one (`Knowledge.door/4`, `Bot.through_door/5`; a pad on
+  the way, the target on the floor of its other end, 50 units or more below the pad). Replays, Dominion Mechari Warrior,
+  fast mode, oracle off, no teleport to the lab (the harness only teleports to its start at the mound):
+  5758 Mitey Infestation (start `22:-5200,-940,-1700:12`): completed in 205 s including the ten kills inside, 1 door;
+  5714 Turn Up the Heat then 5693 Into the Lab Below (start `22:-5100,-950,-1800:12`, `DAY_ONE_ONLY_QUESTS=5714,5693`):
+  both completed, 5693 9 s after 5714, 4 doors (in to the kills, out to hand in, in to Martinus). Before, the bot
+  walked straight through the hillside.
+
+      cd apps/bezgelor_world
+      DAY_ONE_FACTION=dominion DAY_ONE_RACE=mechari DAY_ONE_CLASSES=warrior DAY_ONE_MODES=fast DAY_ONE_ORACLE=0 \
+        DAY_ONE_START_AT=22:-5100,-950,-1800:12 DAY_ONE_ONLY_QUESTS=5714,5693 DAY_ONE_STOP_AFTER=5714,5693 \
+        DAY_ONE_TIME_BUDGET=480 ../../scripts/limited.sh mix test test/e2e/day_one_test.exs --include day_one
+
+## Admin
+
+`/admin/teleporters` (permission `server.view_logs`; `Portal.list_teleporters/0`): every pad with its world, where it
+fires and where it lands, the rule and provenance, the quests, and the `!teleport coordinates` command that takes a GM
+to it; a filter by name, world or quest. Read-only: the pairs are generated data. The switch is
+`config :bezgelor_world, :teleporters, false`.
 
 ## Open questions (for the client test)
 

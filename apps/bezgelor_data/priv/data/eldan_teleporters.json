@@ -17,6 +17,7 @@
     "world_id": 22,
     "zone_id": 1772
    },
+   "from_marker": 24941,
    "id": "wl24941-wl20223:in",
    "name": "Exo-Lab A37 - Main Augmentation Area: in",
    "provenance": "derived",
@@ -38,7 +39,8 @@
     ],
     "world_id": 22,
     "zone_id": 1352
-   }
+   },
+   "to_marker": 20223
   },
   {
    "basis": "QuestDirection 30 lists a door (WorldLocation2 24941, zone 1772 Exo-Lab A37) after the entries of Exo-Lab A37 - Main Augmentation Area; WorldZone 1352 exits at WorldLocation2 20223 (the pad inside); the outside end is the captured pad unit (the invisible unit Creature2 21956 or a unit described as a teleporter), 5 units from the marker.",
@@ -56,6 +58,7 @@
     "world_id": 22,
     "zone_id": 1352
    },
+   "from_marker": 20223,
    "id": "wl24941-wl20223:out",
    "name": "Exo-Lab A37 - Main Augmentation Area: out",
    "provenance": "derived",
@@ -77,7 +80,8 @@
     ],
     "world_id": 22,
     "zone_id": 1772
-   }
+   },
+   "to_marker": 24941
   },
   {
    "basis": "QuestDirection 267, 2014 lists a door (WorldLocation2 16051, zone 1017 Excavation Site A83) after the entries of Exo-Lab 83; WorldZone 1118 exits at WorldLocation2 20386 (the pad inside); both ends are the map markers (no captured pad unit within 30).",
@@ -95,6 +99,7 @@
     "world_id": 51,
     "zone_id": 1017
    },
+   "from_marker": 16051,
    "id": "wl16051-wl20386:in",
    "name": "Exo-Lab 83: in",
    "provenance": "derived",
@@ -116,7 +121,8 @@
     ],
     "world_id": 51,
     "zone_id": 1017
-   }
+   },
+   "to_marker": 20386
   },
   {
    "basis": "QuestDirection 267, 2014 lists a door (WorldLocation2 16051, zone 1017 Excavation Site A83) after the entries of Exo-Lab 83; WorldZone 1118 exits at WorldLocation2 20386 (the pad inside); both ends are the map markers (no captured pad unit within 30).",
@@ -134,6 +140,7 @@
     "world_id": 51,
     "zone_id": 1017
    },
+   "from_marker": 20386,
    "id": "wl16051-wl20386:out",
    "name": "Exo-Lab 83: out",
    "provenance": "derived",
@@ -155,7 +162,8 @@
     ],
     "world_id": 51,
     "zone_id": 1017
-   }
+   },
+   "to_marker": 16051
   },
   {
    "basis": "QuestDirection 2, 5, 8 lists a door (WorldLocation2 19336, zone 1311 Surfskitter Cave) after the entries of The Elder Vault; WorldZone 1309 exits at WorldLocation2 20473 (the pad inside); the outside end is the captured pad unit (the invisible unit Creature2 21956 or a unit described as a teleporter), 4 units from the marker; the inside end is the captured pad unit (the invisible unit Creature2 21956 or a unit described as a teleporter), 5 units from the marker.",
@@ -173,6 +181,7 @@
     "world_id": 1387,
     "zone_id": 1311
    },
+   "from_marker": 19336,
    "id": "wl19336-wl20473:in",
    "name": "The Elder Vault: in",
    "provenance": "derived",
@@ -195,7 +204,8 @@
     ],
     "world_id": 1387,
     "zone_id": 2599
-   }
+   },
+   "to_marker": 20473
   },
   {
    "basis": "QuestDirection 2, 5, 8 lists a door (WorldLocation2 19336, zone 1311 Surfskitter Cave) after the entries of The Elder Vault; WorldZone 1309 exits at WorldLocation2 20473 (the pad inside); the outside end is the captured pad unit (the invisible unit Creature2 21956 or a unit described as a teleporter), 4 units from the marker; the inside end is the captured pad unit (the invisible unit Creature2 21956 or a unit described as a teleporter), 5 units from the marker.",
@@ -213,6 +223,7 @@
     "world_id": 1387,
     "zone_id": 2599
    },
+   "from_marker": 20473,
    "id": "wl19336-wl20473:out",
    "name": "The Elder Vault: out",
    "provenance": "derived",
@@ -235,7 +246,8 @@
     ],
     "world_id": 1387,
     "zone_id": 1311
-   }
+   },
+   "to_marker": 19336
   },
   {
    "basis": "QuestDirection 541 lists a door (WorldLocation2 18762, zone 4323 ?) after the entries of Exo-Lab 78; WorldZone 1275 exits at WorldLocation2 20521 (the pad inside); the outside end is the captured pad unit (the invisible unit Creature2 21956 or a unit described as a teleporter), 14 units from the marker.",
@@ -253,6 +265,7 @@
     "world_id": 22,
     "zone_id": 4323
    },
+   "from_marker": 18762,
    "id": "wl18762-wl20521:in",
    "name": "Exo-Lab 78: in",
    "provenance": "derived",
@@ -275,7 +288,8 @@
     ],
     "world_id": 22,
     "zone_id": 1275
-   }
+   },
+   "to_marker": 20521
   },
   {
    "basis": "QuestDirection 541 lists a door (WorldLocation2 18762, zone 4323 ?) after the entries of Exo-Lab 78; WorldZone 1275 exits at WorldLocation2 20521 (the pad inside); the outside end is the captured pad unit (the invisible unit Creature2 21956 or a unit described as a teleporter), 14 units from the marker.",
@@ -293,6 +307,7 @@
     "world_id": 22,
     "zone_id": 1275
    },
+   "from_marker": 20521,
    "id": "wl18762-wl20521:out",
    "name": "Exo-Lab 78: out",
    "provenance": "derived",
@@ -315,7 +330,8 @@
     ],
     "world_id": 22,
     "zone_id": 4323
-   }
+   },
+   "to_marker": 18762
   },
   {
    "basis": "QuestDirection 64, 65, 66, 67, 68 lists a door (WorldLocation2 18545, zone 4322 ?) after the entries of Exo-Lab 79 - Entrance; WorldZone 1293 exits at WorldLocation2 20522 (the pad inside); the outside end is the captured pad unit (the invisible unit Creature2 21956 or a unit described as a teleporter), 17 units from the marker.",
@@ -333,6 +349,7 @@
     "world_id": 22,
     "zone_id": 4322
    },
+   "from_marker": 18545,
    "id": "wl18545-wl20522:in",
    "name": "Exo-Lab 79 - Entrance: in",
    "provenance": "derived",
@@ -356,7 +373,8 @@
     ],
     "world_id": 22,
     "zone_id": 1293
-   }
+   },
+   "to_marker": 20522
   },
   {
    "basis": "QuestDirection 64, 65, 66, 67, 68 lists a door (WorldLocation2 18545, zone 4322 ?) after the entries of Exo-Lab 79 - Entrance; WorldZone 1293 exits at WorldLocation2 20522 (the pad inside); the outside end is the captured pad unit (the invisible unit Creature2 21956 or a unit described as a teleporter), 17 units from the marker.",
@@ -374,6 +392,7 @@
     "world_id": 22,
     "zone_id": 1293
    },
+   "from_marker": 20522,
    "id": "wl18545-wl20522:out",
    "name": "Exo-Lab 79 - Entrance: out",
    "provenance": "derived",
@@ -397,7 +416,8 @@
     ],
     "world_id": 22,
     "zone_id": 4322
-   }
+   },
+   "to_marker": 18545
   },
   {
    "basis": "QuestDirection 30, 139, 146, 147, 148, 363, 680, 688, 858, 871, 2400 lists a door (WorldLocation2 19426, zone 1880 Leviathan's Rest) after the entries of Exo-Lab A37; WorldZone 1322 exits at WorldLocation2 20523 (the pad inside); the inside end is the captured pad unit (the invisible unit Creature2 21956 or a unit described as a teleporter), 29 units from the marker.",
@@ -415,6 +435,7 @@
     "world_id": 22,
     "zone_id": 1880
    },
+   "from_marker": 19426,
    "id": "wl19426-wl20523:in",
    "name": "Exo-Lab A37: in",
    "provenance": "derived",
@@ -440,7 +461,8 @@
     ],
     "world_id": 22,
     "zone_id": 2878
-   }
+   },
+   "to_marker": 20523
   },
   {
    "basis": "QuestDirection 30, 139, 146, 147, 148, 363, 680, 688, 858, 871, 2400 lists a door (WorldLocation2 19426, zone 1880 Leviathan's Rest) after the entries of Exo-Lab A37; WorldZone 1322 exits at WorldLocation2 20523 (the pad inside); the inside end is the captured pad unit (the invisible unit Creature2 21956 or a unit described as a teleporter), 29 units from the marker.",
@@ -458,6 +480,7 @@
     "world_id": 22,
     "zone_id": 2878
    },
+   "from_marker": 20523,
    "id": "wl19426-wl20523:out",
    "name": "Exo-Lab A37: out",
    "provenance": "derived",
@@ -483,7 +506,8 @@
     ],
     "world_id": 22,
     "zone_id": 1880
-   }
+   },
+   "to_marker": 19426
   },
   {
    "basis": "QuestDirection 600 lists a door (WorldLocation2 21761, zone 1415 Mystwood Forest) after the entries of Exo-Lab 71: The Arboretum; WorldZone 2569 exits at WorldLocation2 21760 (the pad inside); the outside end is the captured pad unit (the invisible unit Creature2 21956 or a unit described as a teleporter), 5 units from the marker; the inside end is the captured pad unit (the invisible unit Creature2 21956 or a unit described as a teleporter), 4 units from the marker.",
@@ -501,6 +525,7 @@
     "world_id": 990,
     "zone_id": 1415
    },
+   "from_marker": 21761,
    "id": "wl21761-wl21760:in",
    "name": "Exo-Lab 71: The Arboretum: in",
    "provenance": "derived",
@@ -524,7 +549,8 @@
     ],
     "world_id": 990,
     "zone_id": 2569
-   }
+   },
+   "to_marker": 21760
   },
   {
    "basis": "QuestDirection 600 lists a door (WorldLocation2 21761, zone 1415 Mystwood Forest) after the entries of Exo-Lab 71: The Arboretum; WorldZone 2569 exits at WorldLocation2 21760 (the pad inside); the outside end is the captured pad unit (the invisible unit Creature2 21956 or a unit described as a teleporter), 5 units from the marker; the inside end is the captured pad unit (the invisible unit Creature2 21956 or a unit described as a teleporter), 4 units from the marker.",
@@ -542,6 +568,7 @@
     "world_id": 990,
     "zone_id": 2569
    },
+   "from_marker": 21760,
    "id": "wl21761-wl21760:out",
    "name": "Exo-Lab 71: The Arboretum: out",
    "provenance": "derived",
@@ -565,7 +592,8 @@
     ],
     "world_id": 990,
     "zone_id": 1415
-   }
+   },
+   "to_marker": 21761
   },
   {
    "basis": "QuestDirection 146 lists a door (WorldLocation2 24935, zone 1771 Exo-Lab A37) after the entries of Exo-Lab A37 - Information Station; WorldZone 1354 exits at WorldLocation2 24936 (the pad inside); the outside end is the captured pad unit (the invisible unit Creature2 21956 or a unit described as a teleporter), 21 units from the marker.",
@@ -583,6 +611,7 @@
     "world_id": 22,
     "zone_id": 1771
    },
+   "from_marker": 24935,
    "id": "wl24935-wl24936:in",
    "name": "Exo-Lab A37 - Information Station: in",
    "provenance": "derived",
@@ -604,7 +633,8 @@
     ],
     "world_id": 22,
     "zone_id": 1354
-   }
+   },
+   "to_marker": 24936
   },
   {
    "basis": "QuestDirection 146 lists a door (WorldLocation2 24935, zone 1771 Exo-Lab A37) after the entries of Exo-Lab A37 - Information Station; WorldZone 1354 exits at WorldLocation2 24936 (the pad inside); the outside end is the captured pad unit (the invisible unit Creature2 21956 or a unit described as a teleporter), 21 units from the marker.",
@@ -622,6 +652,7 @@
     "world_id": 22,
     "zone_id": 1354
    },
+   "from_marker": 24936,
    "id": "wl24935-wl24936:out",
    "name": "Exo-Lab A37 - Information Station: out",
    "provenance": "derived",
@@ -643,7 +674,8 @@
     ],
     "world_id": 22,
     "zone_id": 1771
-   }
+   },
+   "to_marker": 24935
   },
   {
    "basis": "Creature2 46681 \"Eldan Teleporter - DOMINION OUTSIDE - MalgravePCPE\" and 46682 \"Eldan Teleporter - DOMINION INSIDE - MalgravePCPE\" differ in one word (outside / inside); one captured spawn each in world 1061 (NexusForever world database). The pairing by name is a guess; the retail script is not available.",

@@ -43,11 +43,10 @@ the real data; every packet goes through the client parser when the oracle is av
 
 ## Open questions
 
-* **How a player gets into an Exo-Lab.** "Enter Exo-Lab 78 using the Eldan Teleporter": the labs sit
-  under the hillside in the same world (WorldLocation2 y -1208 against -965 above), the doors are
-  Platform entities (entity type 11, "Eldan Teleporter") and invisible units ("Generic Invisible
-  Creature - Simple" 21956, "Invis Unit - Task Node - AI Use" 37590), and nothing in our server moves a player
-  between them. The harness teleports; whether a person can get in is a client test (#381 style).
+* **How a player gets into an Exo-Lab.** Answered in the server by #383 (`docs/research/2026-10-14-exo-lab-teleporters.md`):
+  a pad is a trigger sphere that carries the player through; the pairs come from the client's quest directions and zone
+  exit markers and the retail captures. Whether the real client agrees (stepping on the pad, no click) is the client
+  test of that issue.
 * **The first QuestDirection entry as the destination** is a reading, not a rule (see the registry entry
   `questDirectionId`): it holds for 5693 and 5758, and for objectives that have a marker the destination
   is the first entry as often as the last.
@@ -70,5 +69,6 @@ Exile or Dominion character, GM commands `!character level`, `!teleport coordina
 4. No Refunds (6779, after Glitterfur Assistance): talk to Watti Mozz (the designed spawn), stand at the target
    near the Glitterfur Caravan (-2620 -799 -3723): the four Veggie Cannon steps complete.
 5. Into the Wild (5633, level 8): scout Wildwood Grove; the hidden steps follow the Augmentors you defeat.
-6. Exo-Labs (5693, 5758, 5714, 6878, 8804): walk to the Eldan Teleporter at the Terminite Mound; does "Enter Exo-Lab"
-   complete, and how do you get in?
+6. Exo-Labs (5693, 5758, 5714, 8804): walk onto the Eldan Teleporter at the Terminite Mound; you are carried in and
+   "Enter Exo-Lab" completes (steps in the client-test issue of #383). 6878 (the Bio-Mech Complex) has no teleporter in the
+   data: how do you get in?

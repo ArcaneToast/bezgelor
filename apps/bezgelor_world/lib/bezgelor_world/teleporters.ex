@@ -82,6 +82,11 @@ defmodule BezgelorWorld.Teleporters do
     end
   end
 
+  @doc "Every teleporter, by world and name (the admin portal's list)."
+  @spec list() :: [t()]
+  def list,
+    do: all() |> Map.values() |> List.flatten() |> Enum.sort_by(&{&1.world_id, &1.name, &1.id})
+
   @doc "The teleporter with this id, or nil."
   @spec get(String.t()) :: t() | nil
   def get(id), do: all() |> Map.values() |> List.flatten() |> Enum.find(&(&1.id == id))
@@ -90,6 +95,24 @@ defmodule BezgelorWorld.Teleporters do
   @spec for_quest(non_neg_integer()) :: [t()]
   def for_quest(quest_id),
     do: all() |> Map.values() |> List.flatten() |> Enum.filter(&(quest_id in &1.quests))
+
+  @doc """
+  Where a quest marker (WorldLocation2) that is the door of a teleporter leads: the marker of the pad inside, or
+  the marker itself when it is not a door (or the data has no marker for the far end). "Enter Exo-Lab 78 using
+  the Eldan Teleporter" (`Quest.Info`, an EnterArea placed by its QuestDirection) is done inside the lab, not at
+  the door.
+  """
+  @spec beyond(non_neg_integer()) :: non_neg_integer()
+  def beyond(marker) do
+    case Enum.find(
+           all() |> Map.values() |> List.flatten(),
+           &(&1.from_marker == marker and &1.rule == "quest_direction" and
+               String.ends_with?(&1.id, ":in"))
+         ) do
+      %{to_marker: to} when is_integer(to) -> to
+      _ -> marker
+    end
+  end
 
   @doc "The teleporters whose sphere holds `position`."
   @spec inside([t()], position()) :: [t()]
@@ -155,6 +178,8 @@ defmodule BezgelorWorld.Teleporters do
       to: location(to),
       reverse: e["reverse"],
       quests: e["quests"] || [],
+      from_marker: e["from_marker"],
+      to_marker: e["to_marker"],
       basis: e["basis"]
     }
   end

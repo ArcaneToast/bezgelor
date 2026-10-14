@@ -1508,6 +1508,14 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   worlds outside the open world (instance maps) are left out; a hop between two zones of one lab needs a quest
   that names a teleporter and a pad unit within 30 of the door. Where: `tools/teleporters/generate.py`
   (`SNAP_RANGE`, `MIN_SEPARATION`). Status: designed.
+- **"Using the Eldan Teleporter" is done on the far side of the door.** An EnterArea objective placed by its
+  QuestDirection (#342: the first entry) at a door marker is moved to the pad inside (`from_marker` -> `to_marker` of
+  the pair), so "Enter Exo-Lab 78" (5758, objective 8609) completes by going through the door, not by standing
+  near it. The retail trigger volume (`TriggerVolume2`, server data) is not available; the pad inside stands in.
+  Where: `Teleporters.beyond/1`, `Quest.Info.put_direction/2`. Status: designed.
+- **The day-one harness walks through a door** when a pad lies on the way and the target is on the floor of its
+  other end (50 units or more below the pad, within 60 of the other end's height, within 500 sideways), a pad at most
+  once per journey. Where: `test/support/day_one/knowledge.ex` `door/4`. Status: designed (test tooling).
 - **No pad for the Bio-Mech Complex (quest 6878).** The data has no teleporter there: the complex is entered by
   a "Strange Panel" and a lift the data does not describe. Status: open question.
 
