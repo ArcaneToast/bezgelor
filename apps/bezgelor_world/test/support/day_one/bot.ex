@@ -1343,8 +1343,8 @@ defmodule BezgelorWorld.DayOne.Bot do
     do: enter_training_room(s, quest, zone_id)
 
   # EnterZone: walk to a place inside the zone and report the zone the client would, the innermost one there.
-  defp do_objective(s, quest, objective, _index, {:zone, zone_id}) do
-    case Knowledge.place_in_zone(s.world, zone_id, objective) do
+  defp do_objective(s, quest, objective, index, {:zone, zone_id}) do
+    case zone_place(s, quest, objective, index, zone_id) do
       nil ->
         blocker(s, :no_place, quest: quest.id, detail: "no marker, exit or spawn in WorldZone #{zone_id} of world #{s.world}")
 
@@ -1353,6 +1353,25 @@ defmodule BezgelorWorld.DayOne.Bot do
         s = send_msg(s, :client_zone_change, Wire.zone_change(s.world_zone || 0, reported))
         {s, _} = pump(s, 800)
         %{s | world_zone: reported}
+    end
+  end
+
+  # Where a sub-zone is ("Gain access to Exo-Lab 71", "Enter Exo-Lab 79"), as {position, zone the client reports}:
+  # a marker, exit or spawn inside the zone (Knowledge.place_in_zone), else the objective's own map marker, else the
+  # marker of another objective of the quest in this world ("Go to the Terminite Mound containing Exo-Lab 79" comes
+  # first). The client reports the zone it walks into; the bot walks to the place and reports it.
+  defp zone_place(s, quest, objective, _index, zone_id) do
+    case Knowledge.place_in_zone(s.world, zone_id, objective) do
+      nil ->
+        own = for {w, p} <- Knowledge.locations(objective), w == s.world, do: p
+
+        case own ++ List.wrap(sibling_marker(s, quest)) do
+          [p | _] -> {p, zone_id}
+          [] -> nil
+        end
+
+      found ->
+        found
     end
   end
 
