@@ -3,7 +3,7 @@ defmodule BezgelorWorld.E2E.PlayerCommandsSessionTest do
   The four commands every player can use, in one session of a headless client over the real
   protocol, with every server packet checked by the client oracle (docs/design/player-commands.md):
 
-    * `!guess` says how complete Northern Wilds is, and closes with the `!remember` line;
+    * `!progress` says how far along Northern Wilds is, and closes with the `!remember` line;
     * `!remember quest` lists the quests, a number picks one, the memory is stored with the
       quest, the zone and the position (and no chat, e-mail or address);
     * `!why` lists what is blocked nearby, `!why <quest name>` says what is left to do on a quest
@@ -134,19 +134,20 @@ defmodule BezgelorWorld.E2E.PlayerCommandsSessionTest do
 
   defp say(client, text), do: client |> chat(text) |> chat_lines()
 
-  test "!guess, !remember, !why and !stuck in one session", ctx do
+  test "!progress, !remember, !why and !stuck in one session", ctx do
     Bezgelor.Events.TestHelpers.subscribe([:memory_recorded, :player_unstuck, :stuck_cancelled, :why_asked, :guess_asked])
     guid = EntityId.player(ctx.character.id)
     client = ctx |> log_in() |> enter_world(ctx.character)
 
-    # -- !guess ------------------------------------------------------------------------------
-    {client, lines} = say(client, "!guess")
-    assert Enum.any?(lines, &(&1 =~ ~r/^You are in Northern Wilds: Level 1\+? \(.*\)\.$/)), inspect(lines)
+    # -- !progress ---------------------------------------------------------------------------
+    {client, lines} = say(client, "!progress")
+    assert Enum.any?(lines, &(&1 =~ "You are in Northern Wilds: playable")), inspect(lines)
     assert List.last(lines) == "Remember something different? !remember <what you remember>"
     assert_receive {:event, :guess_asked, %{scope: :zone}}, 2_000
 
-    {client, lines} = say(client, "!guess help")
+    {client, lines} = say(client, "!progress help")
     assert Enum.any?(lines, &(&1 =~ "!remember"))
+    refute Enum.any?(lines, &(&1 =~ "!guess"))
 
     # -- !remember ---------------------------------------------------------------------------
     accept =

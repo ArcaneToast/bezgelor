@@ -259,7 +259,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
       ["why" | args] ->
         why(Enum.join(args, " "), state)
 
-      ["guess" | args] ->
+      [category | args] when category in ["progress", "guess", "wip"] ->
         {Enum.flat_map(BezgelorWorld.Guess.Chat.run(Enum.join(args, " "), state.session_data), &system/1), state}
 
       [category | args] when category in ["teleport", "port", "tele"] ->
@@ -383,7 +383,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
       ["help" | _] ->
         reply(
           state,
-          "For everyone (each answers help): !bug | !remember | !stuck | !why | !guess. " <>
+          "For everyone (each answers help): !bug | !remember | !stuck | !why | !progress. " <>
             "Commands: !teleport coordinates <x> <y> <z> [world] | !teleport location <id> | " <>
             "!character xp <amount> | !character level <level> | " <>
             "!character resource <vital> <amount> | !item add <id> [quantity] | " <>

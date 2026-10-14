@@ -23,7 +23,7 @@ defmodule BezgelorPortalWeb.PlayerDocs do
     {"asking-why", "asking-why.md",
      "Can't take a quest, hit a creature or use an item? !why tells you what the game can see in your way, and when to report it with !bug."},
     {"how-complete-is-it", "how-complete-is-it.md",
-     "!guess shows how complete the place you are in is compared with the original game, and what we had to guess about the creature you are looking at."},
+     "!progress shows how far along the place you are in is compared with the original game, and what we had to guess about the creature you are looking at."},
     {"remembering-the-original", "remembering-the-original.md",
      "Played WildStar when it was live? !remember records what you recall, with where you stood, so we can check it against other sources."}
   ]

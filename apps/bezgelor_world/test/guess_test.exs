@@ -1,11 +1,13 @@
 defmodule BezgelorWorld.GuessTest do
-  @moduledoc "`!guess`: how complete the place is, the labelled guesses of the target or the fight, the closing line (docs/design/player-commands.md)."
+  @moduledoc "`!progress` (`!guess` and `!wip` are silent aliases): how far along the place is, the labelled guesses of the target or the fight, the closing line (docs/design/player-commands.md)."
   use ExUnit.Case, async: true
 
   import BezgelorWorld.WhyFixtures, only: [snap: 1]
 
   alias BezgelorData.Guesses
+  alias BezgelorProtocol.PacketReader
   alias BezgelorWorld.Guess
+  alias BezgelorWorld.Guess.Chat
 
   @closing "Remember something different? !remember <what you remember>"
 
@@ -17,17 +19,69 @@ defmodule BezgelorWorld.GuessTest do
   defp target(overrides),
     do: Map.merge(%{guid: 9, type: :creature, creature_id: 1, name: "Grunt", level: 5, faction: 0, dead?: false, distance: 3.0}, overrides)
 
-  test "an open-world zone: its level on the fidelity scale with the one-line meaning" do
+  test "an open-world zone: its level on the fidelity scale with the plain phrase" do
     {lines, meta} = Guess.lines(snap(%{zone_id: northern_wilds_zone()}))
-    assert hd(lines) =~ ~r/^You are in Northern Wilds: Level 1\+? \(.*\)\.$/
+    assert hd(lines) == "You are in Northern Wilds: playable, and partly checked against the original."
     assert meta.scope == :zone and meta.level in ~w(0 0+ 1 1+ 2 2+ 3)
     assert List.last(lines) == @closing
   end
 
   test "an instance: the instance's level, not the zone's" do
     {lines, meta} = Guess.lines(snap(%{world_id: 382, zone_id: 271}))
-    assert hd(lines) == "You are in Stormtalon's Lair: Level 3 (checked against retail evidence)."
+    assert hd(lines) == "You are in Stormtalon's Lair: checked against the original game."
     assert meta.scope == :instance and meta.level == "3"
+  end
+
+  test "a range level takes the phrase of its first value" do
+    assert Guess.level_phrase("1 to 2") == "playable from start to finish"
+  end
+
+  test "every fidelity value has its plain phrase; an unknown one falls back to the raw label" do
+    assert Guess.level_phrase("0") == "not built yet"
+    assert Guess.level_phrase("0+") == "built, not yet played through"
+    assert Guess.level_phrase("1") == "playable from start to finish"
+    assert Guess.level_phrase("1+") == "playable, and partly checked against the original"
+    assert Guess.level_phrase("2") == "faithful: every rule we could document is in"
+    assert Guess.level_phrase("2+") == "faithful, and partly checked against the original"
+    assert Guess.level_phrase("3") == "checked against the original game"
+    assert Guess.level_phrase("9") == "9"
+    assert Guess.level_phrase("not a level") == "not a level"
+  end
+
+  test "!progress, !guess and !wip all answer" do
+    session = %{character_id: 1}
+    snapshot = snap(%{zone_id: northern_wilds_zone()})
+
+    answers =
+      for verb <- ~w(progress guess wip), do: Chat.run(verb, session, snapshot: {:ok, snapshot})
+
+    assert length(Enum.uniq(answers)) == 1
+    assert hd(answers) |> hd() =~ "You are in Northern Wilds"
+  end
+
+  test "the chat handler dispatches progress, guess and wip, naming !progress" do
+    state = %{session_data: %{character_id: 1}}
+
+    for verb <- ~w(progress guess wip) do
+      {[{:server_chat, payload}], _state} =
+        BezgelorWorld.Handler.ClientChatHandler.command(verb, state)
+
+      assert system_text(payload) == "You can only use !progress in the world."
+    end
+  end
+
+  # The text of a System-channel ServerChat, up to and including the wide string.
+  defp system_text(payload) do
+    {:ok, 2, r} = PacketReader.read_bits(PacketReader.new(payload), 14)
+    {:ok, _chat_id, r} = PacketReader.read_bits(r, 64)
+    {:ok, _flags, r} = PacketReader.read_bits(r, 3)
+    {:ok, _from_realm_id, r} = PacketReader.read_bits(r, 14)
+    {:ok, _from_id, r} = PacketReader.read_bits(r, 64)
+    {:ok, _from_name, r} = PacketReader.read_wide_string(r)
+    {:ok, _from_realm, r} = PacketReader.read_wide_string(r)
+    {:ok, _presence, r} = PacketReader.read_bits(r, 3)
+    {:ok, text, _r} = PacketReader.read_wide_string(r)
+    text
   end
 
   test "an unrated place says so" do
@@ -74,7 +128,11 @@ defmodule BezgelorWorld.GuessTest do
     refute Enum.join(lines, "\n") =~ "your target"
   end
 
-  test "help" do
-    assert Enum.join(Guess.help(), " ") =~ "!remember"
+  test "help names only !progress" do
+    help = Enum.join(Guess.help(), " ")
+    assert help =~ "!progress"
+    refute help =~ "!guess"
+    refute help =~ "!wip"
+    assert help =~ "!remember"
   end
 end

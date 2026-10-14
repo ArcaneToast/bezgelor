@@ -51,7 +51,7 @@ something, even a person who is right. Instead:
    guess becomes a fact with its source written down, and the game changes.
 
 You will not get a mail for a memory, but you can see what we are unsure about any time with
-`!guess` ([how complete is it](how-complete-is-it.md)).
+`!progress` ([how far along is it](how-complete-is-it.md)).
 
 ## What a memory includes
 

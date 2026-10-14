@@ -10,15 +10,16 @@ defmodule BezgelorWorld.PlayerCommands do
   | `!remember` | `BezgelorWorld.Memory.Chat` |
   | `!stuck` | `BezgelorWorld.Stuck.Chat` |
   | `!why` | `BezgelorWorld.Why.Chat` |
-  | `!guess` | `BezgelorWorld.Guess.Chat` |
+  | `!progress` | `BezgelorWorld.Guess.Chat` |
 
   `verbs/0` is the list the chat handler uses to leave them out of the `gm.command` event.
+  `!guess` and `!wip` are silent aliases of `!progress`.
   """
 
   alias BezgelorWorld.BugReport.Activity
   alias BezgelorWorld.Zone.Instance, as: ZoneInstance
 
-  @verbs ~w(bug remember stuck why guess)
+  @verbs ~w(bug remember stuck why progress guess wip)
 
   @doc "The verbs of the commands for everyone."
   @spec verbs() :: [String.t()]
