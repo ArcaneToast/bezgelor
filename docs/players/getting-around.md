@@ -51,7 +51,7 @@ The same recall works from the menu inside `!stuck`.
 
 ## Your house
 
-Every character owns a small sky plot, and **Recall: House** (from the Recall menu, or the Home
+You have a small sky plot of your own, and **Recall: House** (from the Recall menu, or the Home
 button in `!stuck`) takes you there. The plot arrives with a ramp and an **exit pad** at its foot.
 
 **To leave your house**, use any of these:
