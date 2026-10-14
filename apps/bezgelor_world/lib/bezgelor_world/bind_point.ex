@@ -19,8 +19,9 @@ defmodule BezgelorWorld.BindPoint do
       and the player's faction to fit the bind point's.
     * The character stores only the bind point's id (`characters.bind_point_id`;
       ServerPlayerCreate carries it, ServerBindPoint updates it in play).
-    * Recall arrives next to the terminal, `@arrival_distance` units in front of
-      it (the way it faces), looking the same way.
+    * Recall arrives at the terminal's arrival spot (`arrival/1`): the
+      WorldLocation2 row beside it when there is one, else next to the
+      terminal, raised onto its platform.
 
   Pure lookups over client data; the effects are `BezgelorWorld.Recall`.
   """
@@ -32,9 +33,28 @@ defmodule BezgelorWorld.BindPoint do
   # Exile / Dominion faction ids (Faction2) and BindPoint.bindPointFactionEnum
   @exile 167
   @dominion 166
-  # How far in front of the terminal a recall arrives (the terminal is a
-  # collidable model; standing in it would trap the player). Designed.
+  # How far in front of the terminal a recall arrives when no arrival spot lies
+  # beside it (the terminal is a collidable model; standing in it would trap the
+  # player). Designed.
   @arrival_distance 3.0
+  # A terminal's spawn position is the foot of its model, about 1 m below the top
+  # of the platform it stands on: the arrival spots beside 37 of the 44 terminals
+  # are 0.77 to 1.44 m (median 1.0) above it. Without a spot the player is put this
+  # far above the terminal's origin and drops the rest (docs/research/
+  # 2026-10-14-teleport-arrival-and-welcome.md). Designed.
+  @platform_lift 1.5
+  # Above a height-only spot (a row on the terminal itself), as a margin. Designed.
+  @spot_margin 0.5
+  # The arrival spot: a WorldLocation2 row of the terminal's world, of radius at
+  # most 3, 1.5 to 7 m from the terminal across the ground and 0.5 to 2 m above its
+  # origin; the one nearest 4 m. A row of that height closer than 1.5 m (on the
+  # terminal itself) gives only the height. Derived from the rows.
+  @spot_min 1.5
+  @spot_max 7.0
+  @spot_distance 4.0
+  @spot_max_radius 3.0
+  @spot_min_dy 0.5
+  @spot_max_dy 2.0
 
   @type t :: %{
           id: pos_integer(),
@@ -44,8 +64,21 @@ defmodule BezgelorWorld.BindPoint do
           position: {float(), float(), float()},
           yaw: float(),
           name: String.t(),
-          faction: 0..2
+          faction: 0..2,
+          spot: spot()
         }
+
+  @typedoc "The arrival spot: a WorldLocation2 row beside the terminal, or only the height of one on it."
+  @type spot ::
+          nil
+          | %{
+              kind: :location,
+              id: pos_integer(),
+              position: {float(), float(), float()},
+              rotation: {float(), float(), float()} | nil,
+              zone_id: non_neg_integer()
+            }
+          | %{kind: :height, id: pos_integer(), y: float()}
 
   @doc "EntityType.BindPoint."
   def entity_type, do: @entity_type
@@ -88,19 +121,90 @@ defmodule BezgelorWorld.BindPoint do
 
   @doc """
   Where a recall to the bind point arrives, as a `BezgelorProtocol.Teleport`
-  location (`%{world_id, zone_id, position, rotation}`).
+  location (`%{world_id, zone_id, position, rotation}`). Used by Recall,
+  `!teleport transmat`, `!stuck`, the Holo-Crypt at a terminal and the housing
+  exit.
+
+  The terminal's own position is the foot of its model, about a metre below the
+  platform it stands on, and the client does not lift a teleported player out
+  of the ground: arriving there left the player half inside the platform. So:
+
+    * with an arrival spot beside the terminal (`spot/3`): that WorldLocation2
+      row's position and facing (the terminal's facing when the row has none);
+    * with only the height of a row on the terminal itself: `@arrival_distance`
+      in front of the terminal, `@spot_margin` above that height;
+    * with neither: `@arrival_distance` in front of the terminal, `@platform_lift`
+      above its origin.
   """
   @spec arrival(t()) :: map()
   def arrival(%{position: {x, y, z}, yaw: yaw} = bind_point) do
+    base = %{world_id: bind_point.world_id, zone_id: bind_point.zone_id, rotation: {yaw, 0.0, 0.0}}
     # WildStar's yaw 0 faces +Z... the exact axis is unverified; the player is
     # at most `@arrival_distance` from the terminal either way.
-    %{
-      world_id: bind_point.world_id,
-      zone_id: bind_point.zone_id,
-      position:
-        {x + :math.sin(yaw) * @arrival_distance, y, z + :math.cos(yaw) * @arrival_distance},
-      rotation: {yaw, 0.0, 0.0}
-    }
+    fx = x + :math.sin(yaw) * @arrival_distance
+    fz = z + :math.cos(yaw) * @arrival_distance
+
+    case Map.get(bind_point, :spot) do
+      %{kind: :location, position: position, rotation: rotation, zone_id: zone_id} ->
+        base
+        |> Map.put(:position, position)
+        |> Map.put(:rotation, rotation || base.rotation)
+        |> Map.put(:zone_id, if(zone_id > 0, do: zone_id, else: base.zone_id))
+
+      %{kind: :height, y: spot_y} ->
+        Map.put(base, :position, {fx, spot_y + @spot_margin, fz})
+
+      _ ->
+        Map.put(base, :position, {fx, y + @platform_lift, fz})
+    end
+  end
+
+  @doc """
+  The arrival spot beside a terminal at `position` in `world_id`, from the
+  WorldLocation2 rows (`rows`, default the world's), or nil. The rows name no bind
+  point; 37 of the 44 located terminals have one 0.77 to 1.44 m above the
+  terminal, most about 4 m from it (WorldLocation2 1731 beside Skywatch's).
+  """
+  @spec spot(non_neg_integer(), {number(), number(), number()}, [map()] | nil) :: spot()
+  def spot(world_id, {x, y, z}, rows \\ nil) do
+    rows = rows || Store.get_world_locations_for_world(world_id)
+
+    near =
+      for wl <- rows,
+          wl.worldId == world_id,
+          (wl.radius || 0) <= @spot_max_radius,
+          dy = wl.position1 - y,
+          dy >= @spot_min_dy and dy <= @spot_max_dy,
+          d = :math.sqrt(:math.pow(wl.position0 - x, 2) + :math.pow(wl.position2 - z, 2)),
+          d <= @spot_max,
+          do: {d, wl}
+
+    case Enum.filter(near, fn {d, _} -> d >= @spot_min end) do
+      [_ | _] = beside ->
+        {_, wl} = Enum.min_by(beside, fn {d, wl} -> {abs(d - @spot_distance), wl.id} end)
+
+        %{
+          kind: :location,
+          id: wl.id,
+          position: {wl.position0 / 1, wl.position1 / 1, wl.position2 / 1},
+          rotation: facing(wl),
+          zone_id: wl.worldZoneId || 0
+        }
+
+      [] when near == [] ->
+        nil
+
+      [] ->
+        {_, wl} = Enum.min_by(near, fn {d, wl} -> {d, wl.id} end)
+        %{kind: :height, id: wl.id, y: wl.position1 / 1}
+    end
+  end
+
+  # A row without a facing (the identity quaternion) faces nowhere in particular.
+  defp facing(%{facing0: a, facing1: b, facing2: c, facing3: d}) do
+    if a == 0 and b == 0 and c == 0 and d == 1,
+      do: nil,
+      else: BezgelorProtocol.Teleport.to_euler({a, b, c, d})
   end
 
   @doc """
@@ -176,6 +280,21 @@ defmodule BezgelorWorld.BindPoint do
   end
 
   defp build do
+    located = located()
+
+    rows =
+      located
+      |> Map.values()
+      |> Enum.map(& &1.world_id)
+      |> Enum.uniq()
+      |> Map.new(&{&1, Store.get_world_locations_for_world(&1)})
+
+    Map.new(located, fn {id, bp} ->
+      {id, Map.put(bp, :spot, spot(bp.world_id, bp.position, Map.fetch!(rows, bp.world_id)))}
+    end)
+  end
+
+  defp located do
     for zone <- Store.get_all_spawn_zones(),
         spawn <- Map.get(zone, :object_spawns, []),
         Map.get(spawn, :entity_type) == @entity_type,
