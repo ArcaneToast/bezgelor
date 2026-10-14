@@ -1417,7 +1417,33 @@ defmodule BezgelorWorld.DayOne.Bot do
   defp do_objective(s, quest, objective, _index, {:event, data}),
     do: blocker(s, :event_objective, quest: quest.id, objective: objective.id, detail: "CompleteEvent #{data}: public event objective")
 
+  # An area objective with no marker of its own ("Enter Exo-Lab 78"): the quest's other marker is where it is
+  # ("Go to the Terminite Mound Containing Exo-Lab 78"); the bot goes there and waits a moment.
+  defp do_objective(s, quest, _objective, _index, {:unsupported, "location objective without a map marker"}) do
+    case sibling_marker(s, quest) do
+      nil ->
+        s
+
+      pos ->
+        s = travel(s, s.world, pos)
+        {s, _} = pump(s, 1_200)
+        s
+    end
+  end
+
   defp do_objective(s, _quest, _objective, _index, {:unsupported, _}), do: s
+
+  defp sibling_marker(s, quest) do
+    case Knowledge.info(quest.id) do
+      nil ->
+        nil
+
+      info ->
+        Enum.find_value(info.objectives, fn o ->
+          Enum.find_value(Knowledge.locations(o), fn {w, p} -> if w == s.world, do: p end)
+        end)
+    end
+  end
 
   defp spell_base(spell4_id) do
     case BezgelorData.Store.get(:spells, spell4_id) do
