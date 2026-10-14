@@ -122,6 +122,23 @@ defmodule BezgelorWorld.Spell.CastMethod do
   end
 
   @doc """
+  How long a creature stands still for a scripted cast of `spell4`
+  (`Zone.ScriptHooks`, `casting_until`): its cast bar (`duration/1`), except
+  for a Multiphase spell without a cast time, which runs its phases while the
+  creature goes on fighting (0). Those phases are often a whole sequence
+  (Renhakul's Activate Machines 200 s, Kraggar's Tectonic Fracture targeting
+  24 s, Sulak's Call of the Mutated 2 s); holding the boss for them stalled
+  the encounters. Designed: whether the client lets such a caster act during
+  the phases is not settled.
+  """
+  @spec stand_ms(map()) :: non_neg_integer()
+  def stand_ms(spell4) do
+    if of(spell4) == @multiphase and (Map.get(spell4, :cast_time, 0) || 0) == 0,
+      do: 0,
+      else: duration(spell4)
+  end
+
+  @doc """
   How long the client's cast bar of `spell4` runs (0x14053d1f0): a channel's
   channelMaxTime; a Multiphase spell without a cast time, the sum of its phase
   delays; any other spell its cast time. The channel columns of a spell that
