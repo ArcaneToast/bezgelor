@@ -31,7 +31,7 @@ defmodule BezgelorWorld.Zone.HousingHooks do
   alias BezgelorProtocol.Packets.World.Housing, as: P
   alias BezgelorData.Housing, as: Data
   alias BezgelorWorld.Housing.{PlugPayment, Plugs, Residence, Rules}
-  alias BezgelorWorld.Zone.{HousingBuffs, HousingPlugs, HousingProps}
+  alias BezgelorWorld.Zone.{HousingBuffs, HousingDoors, HousingPlugs, HousingProps}
 
   require Logger
 
@@ -168,6 +168,7 @@ defmodule BezgelorWorld.Zone.HousingHooks do
         })
 
         HousingProps.introduce(state, connection)
+        HousingDoors.introduce(state, connection)
         HousingBuffs.entered(state)
 
       _ ->
@@ -444,6 +445,11 @@ defmodule BezgelorWorld.Zone.HousingHooks do
         state
     end
   end
+
+  # The client reports the decor it attached itself (the house's door): the zone spawns the active
+  # prop; the door is used with ClientHousingDoorInteraction (`Zone.HousingDoors`).
+  defp handle(state, r, ctx, {:place_decor, request}), do: HousingDoors.report(state, r, ctx, request)
+  defp handle(state, _r, ctx, {:door, _request}), do: HousingDoors.interact(state, ctx, ctx.guid)
 
   defp handle(state, r, ctx, {:edit_mode, enabled}) do
     Logger.debug("[Housing] #{ctx.character.name} edit mode #{enabled} in residence #{r.id}")

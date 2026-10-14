@@ -149,25 +149,13 @@ defmodule BezgelorWorld.Handler.HousingHandler do
   end
 
   # ClientHousingPlaceDecor (0x04E6): decor id, decor info, operation, a position and
-  # a rotation. NexusForever reads it and never acts on it, and the decompiled
-  # client's use of it isn't known; decor is placed with ClientHousingDecorUpdate.
-  # Logged (the first one seen tells what the client sends it for).
-  defp run(:client_housing_place_decor, request, state) do
-    Logger.info(
-      "[Housing] #{state.session_data[:character_name]} sent ClientHousingPlaceDecor (not acted on): #{inspect(request, limit: 12)}"
-    )
+  # a rotation. NexusForever reads it and never acts on it; decor is placed with
+  # ClientHousingDecorUpdate. The client reports the decor it attached itself (the house's door, outside and inside): the zone
+  # spawns the door's unit there (`Zone.HousingDoors`).
+  defp run(:client_housing_place_decor, request, state), do: zone(state, {:place_decor, request})
 
-    {:ok, state}
-  end
-
-  defp run(:client_housing_door_interaction, %{residence: residence}, state) do
-    # NexusForever has the model only; the client handles doors itself.
-    Logger.debug(
-      "[Housing] #{state.session_data[:character_name]} used the door of #{inspect(residence)}"
-    )
-
-    {:ok, state}
-  end
+  # The player used the door: to the other side (`Zone.HousingDoors`).
+  defp run(:client_housing_door_interaction, request, state), do: zone(state, {:door, request})
 
   # Packet structs and already encoded `{opcode, payload}` (a teleport's).
   defp reply([], state), do: {:ok, state}

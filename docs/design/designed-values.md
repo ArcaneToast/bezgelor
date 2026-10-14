@@ -2623,8 +2623,7 @@ are not listed.
   destroyed or moved (re-spawned at the new position);
   ServerHousingAttachUnitToDecorItem (unit id 32 bits: the client reads 32,
   NF writes 64) tells the client. Display infos are the first display-group
-  entry (`tools/housing/generate_props.py`). ClientHousingPlaceDecor (0x04E6)
-  is logged only: what the client sends it for is unknown. Where:
+  entry (`tools/housing/generate_props.py`). Where:
   `Zone.HousingProps`, `Housing.Props`. Status: designed; client check.
 - **The exit teleporter is Creature2 6153 "Exit Teleporter", activated like any
   unit with the Activate spell (Spell4 1817), standing at WorldLocation2 20537**
@@ -2639,10 +2638,27 @@ are not listed.
   at the pad).
 - **The pad's unit is invisible** (Creature2DisplayInfo 21780): the pad's model
   is part of the client's map, and the creature's own display is a keg
-  (Creature2DisplayGroup 23946). Status: guess; client check.
+  (Creature2DisplayGroup 23946). Status: guess; the F prompt and the return
+  work in the client (user test, 2026-10-14).
 - **The pad refuses a player in combat** with text 61374 ("You cannot use this
   teleporter while you are in combat."), the client's own text for teleporters;
   the housing bar's Escape does not check. Status: designed.
+- **The house door is a unit the zone spawns from the client's report.** The
+  client sends ClientHousingPlaceDecor for the door decor it attached (outside
+  and inside); the zone spawns the decor's active prop (Creature2 72338, an
+  invisible character) at the reported place, passive, sends
+  ServerHousingAttachUnitToDecorItem with the decor id the client gave, and
+  ClientHousingDoorInteraction moves the player to the other door (same
+  instance, the map entry repeats). Only the residence's current door decor
+  within 250 m of the plot origin counts; at most two places. The lower door is
+  the inside (the table's Inside and Outside columns are swapped in some
+  rows); arriving inside faces as the door, arriving outside turns half a circle
+  (HousingResidenceInfo 22's rows). Basis: the client function that sends the
+  report (`0x1405ae1c0`), the attach handler (`0x1405ae900`), the overhead
+  table entry "HousingDoor" whose click sends 0x052F (`0x14039d730`), a real
+  session's report. Where: `Housing.Doors`, `Zone.HousingDoors`. Status:
+  designed; the F prompt at the door is a client check (the marker is chosen by
+  client code not yet traced).
 - **Leaving housing with no stored place** (the server restarted and the row is
   gone; a character created inside housing): the bind point, else the capital
   of the faction (Thayd, bind point 21, for the Exile; Illium, 56, for the
