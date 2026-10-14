@@ -12,7 +12,7 @@ for everyone").
 | `!remember <text>` | Records how something worked in the original game, with where the player stood | `BezgelorWorld.Memory.*` |
 | `!stuck` | After 10 s standing still, moves the player to a safe place | `BezgelorWorld.Stuck`, `Zone.CommandHooks` |
 | `!why [number \| words]` | Says in plain words why a quest, creature, object, ability or item does not work | `BezgelorWorld.Why.*` |
-| `!guess` | Says how complete the place is and what is a guess | `BezgelorWorld.Guess` |
+| `!progress` | Says how far along the place is and what is a guess | `BezgelorWorld.Guess` |
 
 Every command answers `help` (`!stuck help`, `!why help`, ...). Every reply is short plain text
 (system chat), with no internal ids unless they help the player.
@@ -24,7 +24,7 @@ Every command answers `help` (`!stuck help`, `!why help`, ...). Every reply is s
         ├── !stuck ────▶ Stuck.Chat ───▶ Zone.Instance.stuck_start ─▶ Zone.CommandHooks (timer, hooks)
         │                                                        └─▶ {:teleport_to, ..} to the connection
         ├── !why ──────▶ Why.Chat ─┐
-        └── !guess ────▶ Guess.Chat ┴─▶ PlayerCommands.snapshot ─▶ Zone.Instance.command_snapshot
+        └── !progress ──▶ Guess.Chat ┴─▶ PlayerCommands.snapshot ─▶ Zone.Instance.command_snapshot
                                           (one call; the zone's state is read, never changed)
 ```
 
@@ -139,10 +139,10 @@ When nothing is wrong that the server can see, it says so and suggests `!bug`: a
 "fine" while the player sees a problem is exactly the bug we want reported. The last answer's list
 is kept in the session (`why_offered`) so that `!why 2` works.
 
-## `!guess`: how complete is this?
+## `!progress`: how far along is this?
 
-It gives the zone's or instance's level on the [fidelity map](../community/fidelity-map.md) (Level
-0-3 with the scale's one-line meaning), and for a boss or creature the player targets, or the boss
+It gives the zone's or instance's level on the [fidelity map](../community/fidelity-map.md) (0-3
+with the scale's plain one-line meaning), and for a boss or creature the player targets, or the boss
 of the fight they are in, up to three of its labelled guesses and how many more there are, and
 whether where it stands is a guess; for a vendor, that what it sells is our own choice. It ends
 with "Remember something different? !remember <what you remember>".

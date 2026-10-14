@@ -355,7 +355,7 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   @doc """
-  What `!why`, `!guess` and `!remember` need about a player (`BezgelorWorld.Zone.CommandHooks.snapshot/3`).
+  What `!why`, `!progress` and `!remember` need about a player (`BezgelorWorld.Zone.CommandHooks.snapshot/3`).
   `target_guid`: the target as the connection knows it.
   """
   @spec command_snapshot({non_neg_integer(), instance_id()}, non_neg_integer(), non_neg_integer() | nil) ::

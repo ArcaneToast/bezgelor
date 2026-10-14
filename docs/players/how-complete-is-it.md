@@ -1,14 +1,14 @@
-# How complete is it?
+# How far along is it?
 
 Bezgelor is rebuilt from what survives of WildStar, and some parts are closer to the original than
-others. Type `!guess` to see how complete the place you are standing in is, and what we had to
+others. Type `!progress` to see how far along the place you are standing in is, and what we had to
 guess about the creature you are looking at.
 
 ## What it tells you
 
 ```
-You:  !guess
-Game: You are in Northern Wilds: Level 1+ (playable, and partly checked against the original).
+You:  !progress
+Game: You are in Northern Wilds: playable, and partly checked against the original.
       Target a boss or a creature to see what we guessed about it.
       Remember something different? !remember <what you remember>
 ```
@@ -16,8 +16,8 @@ Game: You are in Northern Wilds: Level 1+ (playable, and partly checked against 
 Target a boss, or fight one, and it adds the guesses behind it:
 
 ```
-You:  (target Blade-Wind the Invoker)  !guess
-Game: You are in Stormtalon's Lair: Level 3 (checked against retail evidence).
+You:  (target Blade-Wind the Invoker)  !progress
+Game: You are in Stormtalon's Lair: checked against the original game.
       Blade-Wind the Invoker (your target): 4 things we guessed, and where it stands is a guess.
       - Lightning Strike: the circle follows a player about 2 s; cadence guess
       - Thunder Cross: rotation: 2 Lightning Strikes then 1 Thunder Cross in phase 2; cadence guess
@@ -26,18 +26,21 @@ Game: You are in Stormtalon's Lair: Level 3 (checked against retail evidence).
       Remember something different? !remember <what you remember>
 ```
 
-### The levels
+### What the words mean
 
-| Level | What it means |
+| What it says | What it means |
 |---|---|
-| 0 | Not built yet |
-| 0+ | Built, but nobody has played it through yet |
-| 1 | Playable from start to finish, not yet checked against the original |
-| 2 | Faithful: every documented rule is in and the guesses are labelled |
-| 3 | Checked against retail evidence |
+| Not built yet | The place is not there yet |
+| Built, not yet played through | The creatures and quests are in, but nobody has played it through yet |
+| Playable from start to finish | A character can play it through, but we have not checked the details against the original |
+| Playable, and partly checked against the original | A character can play it through, and some of it agrees with the original game |
+| Faithful: every rule we could document is in | Every rule we could find is implemented, and the guesses are labelled |
+| Faithful, and partly checked against the original | Every rule we could find is in, and some of it agrees with the original game |
+| Checked against the original game | The parts we could check agree with the original game |
 
-A `+` means partway to the next level. The full picture, with the reasons behind every rating, is
-on the fidelity map ([docs/community/fidelity-map.md](../community/fidelity-map.md)).
+Where the words fall between two of these, they say the lower one. The full picture,
+with the reasons behind every rating, is on the fidelity map
+([docs/community/fidelity-map.md](../community/fidelity-map.md)).
 
 ### A guess is not a mistake
 
@@ -53,5 +56,5 @@ place, your target and the nearest boss ([how](remembering-the-original.md)).
 
 | Type | What it does |
 |---|---|
-| `!guess` | The level of this place, and the guesses behind your target or the fight you are in |
-| `!guess help` | A short reminder |
+| `!progress` | How far along this place is, and the guesses behind your target or the fight you are in |
+| `!progress help` | A short reminder |

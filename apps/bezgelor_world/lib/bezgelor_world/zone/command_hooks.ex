@@ -1,7 +1,7 @@
 defmodule BezgelorWorld.Zone.CommandHooks do
   @moduledoc """
   What the zone does for the chat commands every player can use (docs/design/player-commands.md):
-  the `!stuck` wait, and the snapshot `!why` and `!guess` read. The zone instance holds no logic
+  the `!stuck` wait, and the snapshot `!why` and `!progress` read. The zone instance holds no logic
   of its own, like `BezgelorWorld.Zone.ServiceHooks`: one call per event.
 
   ## `!stuck`
@@ -20,7 +20,7 @@ defmodule BezgelorWorld.Zone.CommandHooks do
 
   ## The snapshot
 
-  `snapshot/3` answers `!why`, `!guess` and `!remember` in one call: where the player is, what
+  `snapshot/3` answers `!why`, `!progress` and `!remember` in one call: where the player is, what
   they can see and target, their quest log and the unit the prerequisites are evaluated on.
   It reads the zone's state and changes nothing.
   """
@@ -241,7 +241,7 @@ defmodule BezgelorWorld.Zone.CommandHooks do
   # -- the snapshot --------------------------------------------------------------------------
 
   @doc """
-  What `!why`, `!guess` and `!remember` need about the player `guid`, or `{:error, :not_in_world}`.
+  What `!why`, `!progress` and `!remember` need about the player `guid`, or `{:error, :not_in_world}`.
   `opts`: `target_guid` (the player's target as the connection knows it) and `quest_ctx` (the
   zone's `quest_ctx/3`: the creatures the player can see and the player as a spell unit).
   Nothing in the state changes.

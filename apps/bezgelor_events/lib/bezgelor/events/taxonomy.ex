@@ -511,7 +511,7 @@ defmodule Bezgelor.Events.Taxonomy do
     {:why_asked, "why.asked", :system, :event,
      doc: "A player asked `!why`. `about` (quest, target, ability, item, nothing_found), `answer` (blocked, nothing_wrong, unknown_condition, not_found), `quest_id`, `creature_id`."},
     {:guess_asked, "guess.asked", :system, :event,
-     doc: "A player asked `!guess`. `level` (the fidelity level shown), `scope` (zone, instance), `guesses` (how many were listed)."},
+     doc: "A player asked `!progress`. `level` (the fidelity level shown), `scope` (zone, instance), `guesses` (how many were listed)."},
 
     # ---- system (per-minute performance rollups; same names as F9's polled events) -------
     {:zone_population, "zone.population", :system, :rollup,

@@ -2,7 +2,7 @@ defmodule BezgelorWorld.Memory.Encounters do
   @moduledoc """
   The boss or encounter nearest to a player, from the instance data
   (`BezgelorData.Instances`), for `!remember` (what the player recalls is about a boss
-  fight more often than not) and `!guess`.
+  fight more often than not) and `!progress`.
 
   In an instanced world every boss and miniboss spawn of the instance counts and the nearest
   wins; in an open world only a boss within `@open_world_radius` units counts (a world boss
