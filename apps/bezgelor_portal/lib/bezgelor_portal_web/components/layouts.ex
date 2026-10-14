@@ -256,6 +256,7 @@ defmodule BezgelorPortalWeb.Layouts do
             %{href: "/admin/instances", label: "Zone Instances", permission: "server.view_logs"},
             %{href: "/admin/matching", label: "Group Finder", permission: "server.view_logs"},
             %{href: "/admin/scripts", label: "Zone Scripts", permission: "server.view_logs"},
+            %{href: "/admin/teleporters", label: "Teleporters", permission: "server.view_logs"},
             %{href: "/admin/events", label: "Public Events", permission: "server.view_logs"},
             %{href: "/admin/analytics", label: "Analytics", permission: "server.view_logs"},
             %{href: "/admin/metrics", label: "Metrics", permission: "server.view_metrics"},

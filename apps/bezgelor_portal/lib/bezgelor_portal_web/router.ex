@@ -128,6 +128,9 @@ defmodule BezgelorPortalWeb.Router do
       # Group finder: queues, role checks, proposals, matches, the map list
       live "/matching", MatchingLive, :index
 
+      # Eldan Teleporters (the Exo-Lab doors): the pads and how each pair was found
+      live "/teleporters", TeleportersLive, :index
+
       # Duels
       live "/duels", DuelsLive, :index
 

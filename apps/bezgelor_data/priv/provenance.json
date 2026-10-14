@@ -48,6 +48,12 @@
     "spawns"
    ]
   },
+  "eldan_teleporters.json": {
+   "area": "Open world and spawns: Eldan Teleporters",
+   "sections": [
+    "teleporters"
+   ]
+  },
   "public_event_definitions.json": {
    "area": "Open world and spawns: Public events",
    "sections": [

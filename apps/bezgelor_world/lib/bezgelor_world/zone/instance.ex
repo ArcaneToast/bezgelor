@@ -73,6 +73,7 @@ defmodule BezgelorWorld.Zone.Instance do
   alias BezgelorWorld.Zone.SpecHooks
   alias BezgelorWorld.Zone.AppearanceHooks
   alias BezgelorWorld.Zone.LoreHooks
+  alias BezgelorWorld.Zone.TeleporterHooks
   alias BezgelorWorld.Zone.ClientSideInteractions
   alias BezgelorWorld.Spell.{Caster, DefaultAttack, PlayerProperties, Unit}
   alias BezgelorWorld.Zone.Creatures
@@ -1203,7 +1204,8 @@ defmodule BezgelorWorld.Zone.Instance do
               |> duel_hook(&DuelHooks.moved(&1, guid, position))
               |> PathHooks.moved(guid, position, &script_effect/2)
               |> LoreHooks.moved(guid, position)
-              |> CommandHooks.moved(guid, position),
+              |> CommandHooks.moved(guid, position)
+              |> TeleporterHooks.moved(guid, position),
             else: state
 
         {:noreply, state}

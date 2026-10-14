@@ -542,6 +542,31 @@ defmodule BezgelorWorld.DayOne.Knowledge do
     end
   end
 
+  @doc """
+  The Eldan Teleporter (`BezgelorWorld.Teleporters`) a walk from `from` to `to` has to take, or nil: a pad on this
+  side of the door, with the target on the floor of its other end (within 60 units in height of it, 50 or more away
+  from the pad's own height, and within 500 sideways of the other end): a lab under the hillside is behind its door
+  even when the straight line is short, and a place elsewhere on the surface is not. `tried` are the pads already
+  stepped on in this journey.
+  """
+  def door(world_id, from, to, tried \\ MapSet.new()) do
+    {_, ty, _} = to
+
+    BezgelorWorld.Teleporters.for_world(world_id)
+    |> Enum.filter(fn t ->
+      {ox, oy, oz} = t.to.position
+      {_, py, _} = t.position
+      {tx, _, tz} = to
+
+      t.to.world_id == world_id and not MapSet.member?(tried, t.id) and
+        distance(from, t.position) < distance(from, t.to.position) and
+        distance(from, t.position) < distance(from, to) + 150 and
+        abs(ty - oy) <= 60 and abs(ty - py) >= 50 and
+        :math.sqrt((tx - ox) ** 2 + (tz - oz) ** 2) <= 500
+    end)
+    |> Enum.min_by(&distance(from, &1.position), fn -> nil end)
+  end
+
   @doc "Distance between two points."
   def distance({a, b, c}, {x, y, z}), do: :math.sqrt((a - x) ** 2 + (b - y) ** 2 + (c - z) ** 2)
 

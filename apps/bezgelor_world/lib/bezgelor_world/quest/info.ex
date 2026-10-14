@@ -137,7 +137,7 @@ defmodule BezgelorWorld.Quest.Info do
     o = Map.put(o, :direction, direction)
 
     if o.locations == [] and direction != [] and place_by_direction?(o),
-      do: Map.put(o, :locations, Enum.take(direction, 1)),
+      do: Map.put(o, :locations, direction |> Enum.take(1) |> Enum.map(&BezgelorWorld.Teleporters.beyond/1)),
       else: o
   end
 

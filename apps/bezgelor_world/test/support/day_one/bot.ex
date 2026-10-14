@@ -740,7 +740,7 @@ defmodule BezgelorWorld.DayOne.Bot do
   # and long distances; travel isn't content).
   defp travel(s, world, position), do: Clock.within(:travel, fn -> travel_untimed(s, world, position) end)
 
-  defp travel_untimed(s, world, position) do
+  defp travel_untimed(s, world, position, tried \\ MapSet.new()) do
     s = settle_world_change(s)
 
     cond do
@@ -754,6 +754,10 @@ defmodule BezgelorWorld.DayOne.Bot do
       world != s.world ->
         teleport(s, world, position)
 
+      # A lab behind an Eldan Teleporter (a place under a hillside): through its door, as a person would.
+      door = Knowledge.door(world, s.position, position, tried) ->
+        through_door(s, world, door, position, tried)
+
       Knowledge.distance(s.position, position) > 600 ->
         teleport(s, world, position)
 
@@ -762,6 +766,25 @@ defmodule BezgelorWorld.DayOne.Bot do
         {s, _} = pump(s, 250)
         zone_check(s)
     end
+  end
+
+  # Walk onto the pad of an Eldan Teleporter (a far journey is a GM teleport to the pad's side first: travel isn't
+  # content, the door is), let the world change finish, and go on from where it landed. A pad that does not carry the
+  # player is not tried twice in one journey.
+  defp through_door(s, world, door, position, tried) do
+    {x, y, z} = door.position
+    s = note(s, "door: #{door.name} (#{door.id}) from #{inspect(round_pos(s.position))} towards #{inspect(round_pos(position))}")
+
+    s =
+      if Knowledge.distance(s.position, door.position) > 600,
+        do: teleport(s, world, {x + 12.0, y, z}),
+        else: s
+
+    s = step_towards(s, door.position)
+    {s, _} = pump(s, 800)
+    s = settle_world_change(s)
+    s = %{s | report: Report.count(s.report, :doors)}
+    travel_untimed(s, world, position, MapSet.put(tried, door.id))
   end
 
   # The client reports the WorldZone it walks into (ClientZoneChange): path

@@ -1472,6 +1472,53 @@ messages; everything below is ours.
   Status: designed.
 - **Recall / Stuck requests are decoded and logged only.** Status: designed gap.
 
+## Travel: Eldan Teleporters and the Exo-Lab doors (#383)
+
+Nothing in NF or the client tables moves a player through an Eldan Teleporter (retail did it on the server,
+from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md` has the evidence.
+`BezgelorWorld.Teleporters`, `Zone.TeleporterHooks`, `apps/bezgelor_data/priv/data/eldan_teleporters.json`
+(`tools/teleporters/generate.py`).
+
+- **A pad is a trigger sphere that fires on stepping into it; no click, no activate spell.** The pads have none
+  (Creature2 23442, 39007, 49392: no `spell4IdActivate`), the quests say "step onto the teleporter", and the patch
+  notes widened "the trigger volume size for teleporters". Where: `Teleporters.step/3`,
+  `Zone.TeleporterHooks.moved/3`. Status: designed, to tune (client test: does stepping on it carry you, and
+  does anything need a click?).
+- **Trigger radius 4.0 units** (3D distance, so a pad does not fire for a player 190 units above it in the
+  hillside). A pad is a few metres across; the retail volume is unknown. Where: `Teleporters` `@default_radius`;
+  config `:bezgelor_world, :teleporter_radius`. Status: designed, to tune.
+- **Re-arm 2.0 units beyond the radius**, and a player first seen inside a pad (arrival, login) does not fire it:
+  a door's two ends are each the other's destination, so a player who arrives on the pad must not be sent
+  back. Walking off by radius + margin arms it. Where: `Teleporters` `@default_rearm_margin`; config
+  `:teleporter_rearm_margin`. Status: designed.
+- **Arrival on the destination pad itself**, facing as its marker or unit (WorldLocation2 facing, or the captured
+  unit's rotation). Retail's arrival offset is unknown. Where: the `to` end of each record. Status: designed.
+- **No combat check.** Retail may have refused a teleporter in combat; nothing says so. Status: designed gap.
+- **Feature switch:** `config :bezgelor_world, :teleporters, false` turns every pad off. Status: designed.
+- **The pairs: three rules, each record says its own provenance** (`docs/design/provenance.md`).
+  (1) `quest_direction`, derived: the client's QuestDirection lists a door (WorldLocation2) after the
+  entries of the zone it leads into, and that zone's WorldZone exit marker is the pad inside; used for the
+  directions of teleporter quests and of Exo-Lab zones. (2) `paired_spawns`, guess: two captured pad units whose
+  descriptions differ in one word (Outside / Inside, Entrance / Exit, Top / Bottom, Upper / Lower), one spawn each.
+  (3) `twin_spawns`, guess: one pad unit captured twice, one above the other. Consoles, panels and
+  doors are never pads. Where: `tools/teleporters/generate.py`. Status: derived / guess.
+- **A pad end is moved to the captured pad unit within 30 units** (the invisible unit "Generic Invisible Creature -
+  Simple", Creature2 21956, or a unit described as a teleporter), because the retail captures put those
+  at each Exo-Lab door and a map marker can be 15 units off the pad. Two ends closer than 12 units are not a door;
+  worlds outside the open world (instance maps) are left out; a hop between two zones of one lab needs a quest
+  that names a teleporter and a pad unit within 30 of the door. Where: `tools/teleporters/generate.py`
+  (`SNAP_RANGE`, `MIN_SEPARATION`). Status: designed.
+- **"Using the Eldan Teleporter" is done on the far side of the door.** An EnterArea objective placed by its
+  QuestDirection (#342: the first entry) at a door marker is moved to the pad inside (`from_marker` -> `to_marker` of
+  the pair), so "Enter Exo-Lab 78" (5758, objective 8609) completes by going through the door, not by standing
+  near it. The retail trigger volume (`TriggerVolume2`, server data) is not available; the pad inside stands in.
+  Where: `Teleporters.beyond/1`, `Quest.Info.put_direction/2`. Status: designed.
+- **The day-one harness walks through a door** when a pad lies on the way and the target is on the floor of its
+  other end (50 units or more below the pad, within 60 of the other end's height, within 500 sideways), a pad at most
+  once per journey. Where: `test/support/day_one/knowledge.ex` `door/4`. Status: designed (test tooling).
+- **No pad for the Bio-Mech Complex (quest 6878).** The data has no teleporter there: the complex is entered by
+  a "Strange Panel" and a lift the data does not describe. Status: open question.
+
 ## Groups
 
 - **Group kill credit:** everyone on the threat list, plus their group

@@ -210,6 +210,9 @@ defmodule BezgelorWorld.Portal do
     to: BezgelorWorld.Instances.Admin,
     as: :teleport_into
 
+  @doc "The Eldan Teleporters (`BezgelorWorld.Teleporters`): every pad, with its provenance and basis."
+  defdelegate list_teleporters(), to: BezgelorWorld.Teleporters, as: :list
+
   # Housing (BezgelorWorld.Housing.Admin): residences, a residence's detail,
   # the GM actions on it, a character's residence.
   @doc "Residences (search by owner or residence name)."
