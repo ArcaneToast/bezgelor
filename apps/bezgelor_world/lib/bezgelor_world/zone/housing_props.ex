@@ -127,7 +127,8 @@ defmodule BezgelorWorld.Zone.HousingProps do
     :ok
   end
 
-  defp send_attach(pid, residence_id, decor_id, guid) do
+  @doc false
+  def send_attach(pid, residence_id, decor_id, guid) do
     packet = %P.ServerHousingAttachUnitToDecorItem{residence_id: residence_id, decor_id: decor_id, unit_id: guid}
     {:ok, writer} = P.ServerHousingAttachUnitToDecorItem.write(packet, BezgelorProtocol.PacketWriter.new())
     Connection.send_packet(pid, P.ServerHousingAttachUnitToDecorItem.opcode(), BezgelorProtocol.PacketWriter.to_binary(writer))

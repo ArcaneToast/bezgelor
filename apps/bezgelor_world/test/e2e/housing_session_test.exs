@@ -332,4 +332,48 @@ defmodule BezgelorWorld.E2E.HousingSessionTest do
 
     Enum.each([o], &TestClient.close/1)
   end
+  defp place_decor(rid, decor_info, {x, y, z}) do
+    PacketWriter.new()
+    |> bits(1, 14)
+    |> bits(rid, 64)
+    |> bits(4_000_001, 64)
+    |> bits(decor_info, 32)
+    |> bits(0, 3)
+    |> f(x)
+    |> f(y)
+    |> f(z)
+    |> f(-3.5403354559093714e-5)
+    |> f(0.7071065902709961)
+    |> f(3.5382287023821846e-5)
+    |> f(0.70710688829422)
+    |> PacketWriter.to_binary()
+  end
+
+  test "the house door: the client reports the door decor, is told which unit it is, and F moves it through",
+       ctx do
+    {o, <<rid::little-64, _::binary>>} = enter(ctx.port, ctx.owner)
+    :ok = Db.put_plot(rid, 0, %{plug_item_id: 293, build_state: 4})
+
+    o = chat(o, "!house")
+    {o, @house} = change_world(o)
+    o = loaded(o)
+
+    # What a real client sent: the door decor 633 outside and inside (a hundred metres lower).
+    o = TestClient.send_packet(o, :client_housing_place_decor, place_decor(rid, 633, {1487.921875, -711.7042236328125, 1440.810546875}))
+    o = TestClient.send_packet(o, :client_housing_place_decor, place_decor(rid, 633, {1482.39453125, -811.41650390625, 1444.5390625}))
+    {o, attach1} = TestClient.expect(o, :server_housing_attach_unit_to_decor_item, 30_000)
+    {o, attach2} = TestClient.expect(o, :server_housing_attach_unit_to_decor_item, 30_000)
+    assert attach1 != attach2
+
+    # F on the door: inside, then outside again.
+    door = PacketWriter.new() |> bits(1, 14) |> bits(rid, 64) |> PacketWriter.to_binary()
+    o = TestClient.send_packet(o, :client_housing_door_interaction, door)
+    {o, @house} = change_world(o)
+    o = loaded(o)
+    o = TestClient.send_packet(o, :client_housing_door_interaction, door)
+    {o, @house} = change_world(o)
+    o = loaded(o)
+
+    TestClient.close(o)
+  end
 end
