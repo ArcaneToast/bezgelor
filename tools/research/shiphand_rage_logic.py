@@ -122,6 +122,10 @@ b.encounters = [
     K.boss('axiom', 'Axiom', 791, ids(32326), 'axiom-96', None, level=28,
            notes='The Exile Warbot that took over the Positron\'s sister ship; his adds are Trash Crawlers (Creature2 43879).'),
 ]
+TRASH = [(32302, 'ragebot-swarmer-96'), (43273, 'ragebot-enforcer-96'), (43276, 'rage-scrapper-96'), (43284, 'rage-picker-96'), (32324, 'ragebot-exterminator-96'),
+         (32325, 'ragebot-driller-96'), (43827, 'ragebot-scanner-94'), (44232, 'overseerbot-94'), (32323, 'infected-freebot-96'), (32322, 'rage-defender-96')]
+b.trash = [K.trash('t_%d' % cid, cname(cid), ids(cid), slug, level=28) for cid, slug in TRASH if slug in K.J.ABIL]
+
 b.notes = [
     'Rage Logic is a shiphand (renamed expedition by the 2015 Reloaded patch). Matching maps 75 (normal), 82 (veteran), 118 (Prime); entered through the group finder, the Transport to the Positron door of the quest givers, or !instance enter 1627.',
     'The mission has two public events in one world: 213 on the Positron (choose a vehicle), 214 on asteroid DU-23. The map script starts 213 on load and, when it ends, starts 214 and takes the group to the asteroid (designed).',

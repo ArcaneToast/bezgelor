@@ -7,6 +7,9 @@ client data. Expeditions are F3/F4/F5 work in the master plan (row "Shiphands
 and expeditions"). They are not raids, but they share the same machinery: a
 content map, a public event that drives objectives, and a matching-queue entry.
 
+> **Status (2026-10-13).** All eight expeditions are built now. Fragment Zero and Infestation are at Level 2, Space Madness at Level 1+, Rage Logic, Deep Space Exploration and The Gauntlet at Level 1
+> ([2026-10-13-shiphands.md](../research/2026-10-13-shiphands.md)); Evil from the Ether and Outpost M-13 are at "1 to 2". The recommendation and the open questions below are the 2026-10-10 survey.
+
 Labels: **derived** = client tables (table and row id given), **reference** =
 public record (URL), **guess** = our extrapolation with reasoning. See
 [README](README.md).

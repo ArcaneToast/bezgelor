@@ -2345,6 +2345,473 @@
   "https://web.archive.org/web/20250815110929/https://wildstaronline-archive.fandom.com/wiki/Shiphand_Missions (shiphands: 1 to 5 players, scale with the group)",
   "https://web.archive.org/web/20220120142917/https://wildstaronline-archive.fandom.com/wiki/Patch_notes/Reloaded (the Cryo-Tranquilizer recharges faster; the quest level of the normal version fixed)"
  ],
+ "trash": [
+  {
+   "id": "t_48705",
+   "name": "Steelfin Constrainer",
+   "role": "trash",
+   "creature_id": {
+    "normal": 48705,
+    "veteran": 69272
+   },
+   "provenance": "derived",
+   "basis": "Creature2 48705 Steelfin Constrainer; archived page steelfin-constrainer-144",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20200114/http://www.jabbithole.com/npcs/steelfin-constrainer-144 (health 9315, 34 Minion, last seen in Drop 5, snapshot 20200114). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Slashing Strikes",
+       "spell4_id": 54241,
+       "first_ms": 3000,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 54241 \"Slashing Strikes\" ([TELEGRAPH](ct) Humanoid Claws (Base - DPS) - Slashing Strikes - Prog ): cast 1.1 s, cooldown 0 s (derived); listed on the archived page of steelfin-constrainer-144 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Feet of Fury",
+       "spell4_id": 54299,
+       "first_ms": 6500,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 54299 \"Feet of Fury\" ([TELEGRAPH](ct) Humanoid Claws (Base - DPS) - Feet of Fury - LAE - Tie): cast 1.2 s, cooldown 5 s (derived); listed on the archived page of steelfin-constrainer-144 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "t_48706",
+   "name": "Steelfin Enervator",
+   "role": "trash",
+   "creature_id": {
+    "normal": 48706,
+    "veteran": 69271
+   },
+   "provenance": "derived",
+   "basis": "Creature2 48706 Steelfin Enervator; archived page steelfin-enervator-144",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20200114/http://www.jabbithole.com/npcs/steelfin-enervator-144 (health 11614, 34 Grunt, last seen in Drop 5, snapshot 20200114). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Slashing Strikes",
+       "spell4_id": 54241,
+       "first_ms": 3000,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 54241 \"Slashing Strikes\" ([TELEGRAPH](ct) Humanoid Claws (Base - DPS) - Slashing Strikes - Prog ): cast 1.1 s, cooldown 0 s (derived); listed on the archived page of steelfin-enervator-144 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Feet of Fury",
+       "spell4_id": 54299,
+       "first_ms": 6500,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 54299 \"Feet of Fury\" ([TELEGRAPH](ct) Humanoid Claws (Base - DPS) - Feet of Fury - LAE - Tie): cast 1.2 s, cooldown 5 s (derived); listed on the archived page of steelfin-enervator-144 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "t_48708",
+   "name": "Steelfin Experimenter",
+   "role": "trash",
+   "creature_id": {
+    "normal": 48708,
+    "veteran": 69269
+   },
+   "provenance": "derived",
+   "basis": "Creature2 48708 Steelfin Experimenter; archived page steelfin-experimenter-144",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20200114/http://www.jabbithole.com/npcs/steelfin-experimenter-144 (health 11487, 34 Grunt, last seen in Drop 5, snapshot 20200114). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Shell Storm",
+       "spell4_id": 51828,
+       "first_ms": 3000,
+       "every_ms": 7500,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 51828 \"Shell Storm\" ([TELEGRAPH](ct) Humanoid Rifle (Base - rDPS) - Shell Storm - Prog - Ti): cast 2.5 s, cooldown 0 s (derived); listed on the archived page of steelfin-experimenter-144 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "t_48738",
+   "name": "Steelfin Xenonaut",
+   "role": "trash",
+   "creature_id": {
+    "normal": 48738,
+    "veteran": 69298
+   },
+   "provenance": "derived",
+   "basis": "Creature2 48738 Steelfin Xenonaut; archived page steelfin-xenonaut-144",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20200114/http://www.jabbithole.com/npcs/steelfin-xenonaut-144 (health 17294-34648, 50 Challenger, last seen in Drop 5, snapshot 20200114). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Powered Strikes",
+       "spell4_id": 58616,
+       "first_ms": 3000,
+       "every_ms": 14500,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 58616 \"Powered Strikes\" ([TELEGRAPH](ct) Nerid Shock Paddles (Base - mDPS) - Powered Strikes - ): cast 3.5 s, cooldown 6 s (derived); listed on the archived page of steelfin-xenonaut-144 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Shatter Mass",
+       "spell4_id": 58620,
+       "first_ms": 6500,
+       "every_ms": 14500,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 58620 \"Shatter Mass\" ([SPELL](ct) Nerid Shock Paddles (Base - mDPS) - Shatter Mass - SRE1 - ): cast 2.0 s, cooldown 0 s (derived); listed on the archived page of steelfin-xenonaut-144 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Augmented Leap",
+       "spell4_id": 58617,
+       "first_ms": 10000,
+       "every_ms": 14500,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 58617 \"Augmented Leap\" ([TELEGRAPH](ct) Nerid Shock Paddles (Base - mDPS) - Augmented Leap - L): cast 1.7 s, cooldown 0 s (derived); listed on the archived page of steelfin-xenonaut-144 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "t_48740",
+   "name": "Steelfin Hydroprober",
+   "role": "trash",
+   "creature_id": {
+    "normal": 48740,
+    "veteran": 69268
+   },
+   "provenance": "derived",
+   "basis": "Creature2 48740 Steelfin Hydroprober; archived page steelfin-hydroprober-144",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20200114/http://www.jabbithole.com/npcs/steelfin-hydroprober-144 (health 13674, 34 Challenger, last seen in Drop 5, snapshot 20200114). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Body Break",
+       "spell4_id": 58673,
+       "first_ms": 3000,
+       "every_ms": 14500,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 58673 \"Body Break\" ([SPELL](ct) Nerid Shock Paddles (Base - rDPS) - Body Break - SRE2 - Ti): cast 1.5 s, cooldown 0 s (derived); listed on the archived page of steelfin-hydroprober-144 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Scatter Energy",
+       "spell4_id": 58670,
+       "first_ms": 6500,
+       "every_ms": 14500,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 58670 \"Scatter Energy\" ([TELEGRAPh](ct) Nerid Shock Paddles (Base - rDPS) - Scatter Energy - C): cast 4.0 s, cooldown 7 s (derived); listed on the archived page of steelfin-hydroprober-144 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Prism Beam",
+       "spell4_id": 58669,
+       "first_ms": 10000,
+       "every_ms": 14500,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 58669 \"Prism Beam\" ([TELEGRAPH](ct) Nerid Shock Paddles (Base - rDPS) - Prism Beam - Prog ): cast 3.0 s, cooldown 0 s (derived); listed on the archived page of steelfin-hydroprober-144 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "t_48742",
+   "name": "Steelfin Crushclaw",
+   "role": "trash",
+   "creature_id": {
+    "normal": 48742,
+    "veteran": 69279
+   },
+   "provenance": "derived",
+   "basis": "Creature2 48742 Steelfin Crushclaw; archived page steelfin-crushclaw-144",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20200115/http://www.jabbithole.com/npcs/steelfin-crushclaw-144 (health 12121, 34 Grunt, last seen in Drop 5, snapshot 20200115). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Careful Coating",
+       "spell4_id": 57287,
+       "first_ms": 3000,
+       "every_ms": 7500,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 57287 \"Careful Coating\" ([TELEGRAPH](ct) Spikehorde (Base) - Careful Coating - Prog - Tier 1): cast 0.0 s, cooldown 0 s (derived); listed on the archived page of steelfin-crushclaw-144 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "t_48762",
+   "name": "Steelfin Bonestripper",
+   "role": "trash",
+   "creature_id": {
+    "normal": 48762,
+    "veteran": 69270
+   },
+   "provenance": "derived",
+   "basis": "Creature2 48762 Steelfin Bonestripper; archived page steelfin-bonestripper-144",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20200115/http://www.jabbithole.com/npcs/steelfin-bonestripper-144 (health 9722, 34 Minion, last seen in Drop 5, snapshot 20200115). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Careful Coating",
+       "spell4_id": 57287,
+       "first_ms": 3000,
+       "every_ms": 7500,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 57287 \"Careful Coating\" ([TELEGRAPH](ct) Spikehorde (Base) - Careful Coating - Prog - Tier 1): cast 0.0 s, cooldown 0 s (derived); listed on the archived page of steelfin-bonestripper-144 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "t_49389",
+   "name": "Steelfin Electrotech",
+   "role": "trash",
+   "creature_id": 49389,
+   "provenance": "derived",
+   "basis": "Creature2 49389 Steelfin Electrotech; archived page steelfin-electrotech-144",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20200114/http://www.jabbithole.com/npcs/steelfin-electrotech-144 (health 17294, 34 Challenger, last seen in Drop 5, snapshot 20200114). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Powered Strikes",
+       "spell4_id": 58616,
+       "first_ms": 3000,
+       "every_ms": 14500,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 58616 \"Powered Strikes\" ([TELEGRAPH](ct) Nerid Shock Paddles (Base - mDPS) - Powered Strikes - ): cast 3.5 s, cooldown 6 s (derived); listed on the archived page of steelfin-electrotech-144 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Shatter Mass",
+       "spell4_id": 58620,
+       "first_ms": 6500,
+       "every_ms": 14500,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 58620 \"Shatter Mass\" ([SPELL](ct) Nerid Shock Paddles (Base - mDPS) - Shatter Mass - SRE1 - ): cast 2.0 s, cooldown 0 s (derived); listed on the archived page of steelfin-electrotech-144 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Augmented Leap",
+       "spell4_id": 58617,
+       "first_ms": 10000,
+       "every_ms": 14500,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 58617 \"Augmented Leap\" ([TELEGRAPH](ct) Nerid Shock Paddles (Base - mDPS) - Augmented Leap - L): cast 1.7 s, cooldown 0 s (derived); listed on the archived page of steelfin-electrotech-144 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "t_49407",
+   "name": "Steelfin Typhoon",
+   "role": "trash",
+   "creature_id": {
+    "normal": 49407,
+    "veteran": 69296
+   },
+   "provenance": "derived",
+   "basis": "Creature2 49407 Steelfin Typhoon; archived page steelfin-typhoon-144",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20220522/http://www.jabbithole.com/npcs/steelfin-typhoon-144 (health 17999-36177, 50 Superior, last seen in Drop 5, snapshot 20220522). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Skuttling Barrage",
+       "spell4_id": 41827,
+       "first_ms": 3000,
+       "every_ms": 18000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "hazard": {
+        "creature": 56572,
+        "linger_ms": 2300,
+        "faction": 691,
+        "level": 34,
+        "damage_scale": 0.08
+       },
+       "provenance": "guess",
+       "basis": "Spell4 41827 \"Skuttling Barrage\" ([TELEGRAPH] Warbot (Ikthian Crusher) - Skuttling Barrage - AE Proxy - ): cast 0.0 s, cooldown 0 s, ground-targeted: an invisible caster on the player (derived); listed on the archived page of steelfin-typhoon-144 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Detonating Smash",
+       "spell4_id": 41648,
+       "first_ms": 6500,
+       "every_ms": 18000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 41648 \"Detonating Smash\" ([TELEGRAPH] Warbot (Ikthian Crusher) - Detonating Smash - Base n - Tie): cast 4.3 s, cooldown 0 s (derived); listed on the archived page of steelfin-typhoon-144 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Tsunami Surge",
+       "spell4_id": 72737,
+       "first_ms": 10000,
+       "every_ms": 18000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 72737 \"Tsunami Surge\" ([TELEGRAPH](ct) Warbot Boss (Ikthian Crusher) - Tsunami Surge - Prog -): cast 0.0 s, cooldown 0 s (derived); listed on the archived page of steelfin-typhoon-144 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Aquaplasm Blast",
+       "spell4_id": 41647,
+       "first_ms": 13500,
+       "every_ms": 18000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 41647 \"Aquaplasm Blast\" ([TELEGRAPH](ct) Warbot Boss (Ikthian Crusher) - Aquaplasm Blast - LAE ): cast 2.8 s, cooldown 0 s (derived); listed on the archived page of steelfin-typhoon-144 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
+  }
+ ],
  "shiphand": {
   "teleports": {
    "1": 39183,

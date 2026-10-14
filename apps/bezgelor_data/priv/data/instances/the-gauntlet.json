@@ -1594,6 +1594,777 @@
   "https://web.archive.org/web/20250815110929/https://wildstaronline-archive.fandom.com/wiki/Shiphand_Missions (shiphands: 1 to 5 players, scale with the group, some have random elements)",
   "https://web.archive.org/web/20220120142917/https://wildstaronline-archive.fandom.com/wiki/Patch_notes/Reloaded (Dance Off prompt 8 s; dying in arenas with a penalty box heals the player before returning)"
  ],
+ "trash": [
+  {
+   "id": "t_48454",
+   "name": "Bash Brother",
+   "role": "trash",
+   "creature_id": {
+    "normal": 48454,
+    "veteran": 69280
+   },
+   "provenance": "derived",
+   "basis": "Creature2 48454 Bash Brother; archived page bash-brother-134",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20170622/http://www.jabbithole.com/npcs/bash-brother-134 (health 42273, 42 Grunt, last seen in Drop 5, snapshot 20170622). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Default Attack Sequence",
+       "spell4_id": 54212,
+       "first_ms": 3000,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 54212 \"Default Attack Sequence\" ([TELEGRAPH](ct) Battlebot (Base - DPS) - Default Attack Sequence - Pro): cast 3.5 s, cooldown 0 s (derived); listed on the archived page of bash-brother-134 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Chain Gun",
+       "spell4_id": 39474,
+       "first_ms": 6500,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 39474 \"Chain Gun\" ([TELEGRAPH](ct) Battlebot (Base - DPS) - Chain Gun - CAE - Tier 1): cast 2.0 s, cooldown 0 s (derived); listed on the archived page of bash-brother-134 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "t_48516",
+   "name": "The Handler",
+   "role": "trash",
+   "creature_id": {
+    "normal": 48516,
+    "veteran": 69302
+   },
+   "provenance": "derived",
+   "basis": "Creature2 48516 The Handler; archived page the-handler-134",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20170622/http://www.jabbithole.com/npcs/the-handler-134 (health 42273, 42 Grunt, last seen in Drop 5, snapshot 20170622). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Double Strike",
+       "spell4_id": 49350,
+       "first_ms": 3000,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 49350 \"Double Strike\" ([TELEGRAPH](ct) Humanoid 2H Sword (Base - DPS) - Double Strike - Compl): cast 0.0 s, cooldown 7 s (derived); listed on the archived page of the-handler-134 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Hack and Slash",
+       "spell4_id": 34131,
+       "first_ms": 6500,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 34131 \"Hack and Slash\" ([TELEGRAPH](ct) Humanoid 2H Sword (Base - DPS) Hack and Slash - Prog -): cast 2.6 s, cooldown 0 s (derived); listed on the archived page of the-handler-134 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "t_48518",
+   "name": "Chompers",
+   "role": "trash",
+   "creature_id": {
+    "normal": 48518,
+    "veteran": 69303
+   },
+   "provenance": "derived",
+   "basis": "Creature2 48518 Chompers; archived page chompers-134",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20170622/http://www.jabbithole.com/npcs/chompers-134 (health 44343, 42 Minion, last seen in Drop 5, snapshot 20170622). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Snap Trap",
+       "spell4_id": 36414,
+       "first_ms": 3000,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "hazard": {
+        "creature": 56572,
+        "linger_ms": 2300,
+        "faction": 691,
+        "level": 42,
+        "damage_scale": 0.08
+       },
+       "provenance": "guess",
+       "basis": "Spell4 36414 \"Snap Trap\" ([TELEGRAPH](ct) Chompacabra (Base - DPS) - Snap Trap - GTAE - Tier 1): cast 0.0 s, cooldown 0 s, ground-targeted: an invisible caster on the player (derived); listed on the archived page of chompers-134 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Feeding Frenzy",
+       "spell4_id": 34264,
+       "first_ms": 6500,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 34264 \"Feeding Frenzy\" ([TELEGRAPH](ct) Chompacabra (Base - DPS) - Feeding Frenzy - Prog - Tie): cast 2.8 s, cooldown 0 s (derived); listed on the archived page of chompers-134 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "t_48519",
+   "name": "Spud",
+   "role": "trash",
+   "creature_id": {
+    "normal": 48519,
+    "veteran": 69304
+   },
+   "provenance": "derived",
+   "basis": "Creature2 48519 Spud; archived page spud-134",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20170622/http://www.jabbithole.com/npcs/spud-134 (health 44343, 42 Minion, last seen in Drop 5, snapshot 20170622). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Snap Trap",
+       "spell4_id": 36414,
+       "first_ms": 3000,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "hazard": {
+        "creature": 56572,
+        "linger_ms": 2300,
+        "faction": 691,
+        "level": 42,
+        "damage_scale": 0.08
+       },
+       "provenance": "guess",
+       "basis": "Spell4 36414 \"Snap Trap\" ([TELEGRAPH](ct) Chompacabra (Base - DPS) - Snap Trap - GTAE - Tier 1): cast 0.0 s, cooldown 0 s, ground-targeted: an invisible caster on the player (derived); listed on the archived page of spud-134 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Feeding Frenzy",
+       "spell4_id": 34264,
+       "first_ms": 6500,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 34264 \"Feeding Frenzy\" ([TELEGRAPH](ct) Chompacabra (Base - DPS) - Feeding Frenzy - Prog - Tie): cast 2.8 s, cooldown 0 s (derived); listed on the archived page of spud-134 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "t_48589",
+   "name": "Fist",
+   "role": "trash",
+   "creature_id": {
+    "normal": 48589,
+    "veteran": 69310
+   },
+   "provenance": "derived",
+   "basis": "Creature2 48589 Fist; archived page fist-134",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20170622/http://www.jabbithole.com/npcs/fist-134 (health 44343, 42 Minion, last seen in Drop 5, snapshot 20170622). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Haymaker",
+       "spell4_id": 52448,
+       "first_ms": 3000,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 52448 \"Haymaker\" ([TELEGRAPH](ct) Humanoid Unarmed (Shared) - Haymaker - PBAE - Tier 1): cast 3.0 s, cooldown 0 s (derived); listed on the archived page of fist-134 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Flourishing Combo",
+       "spell4_id": 34552,
+       "first_ms": 6500,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 34552 \"Flourishing Combo\" ([TELEGRAPH](ct) Humanoid Unarmed (Shared) - Flourishing Combo - Prog -): cast 3.6 s, cooldown 0 s (derived); listed on the archived page of fist-134 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "t_48591",
+   "name": "Goonbot",
+   "role": "trash",
+   "creature_id": {
+    "normal": 48591,
+    "veteran": 69311
+   },
+   "provenance": "derived",
+   "basis": "Creature2 48591 Goonbot; archived page goonbot-134",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20170622/http://www.jabbithole.com/npcs/goonbot-134 (health 33907, 42 Minion, last seen in Drop 5, snapshot 20170622). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Chain Gun",
+       "spell4_id": 39474,
+       "first_ms": 3000,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 39474 \"Chain Gun\" ([TELEGRAPH](ct) Battlebot (Base - DPS) - Chain Gun - CAE - Tier 1): cast 2.0 s, cooldown 0 s (derived); listed on the archived page of goonbot-134 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Default Attack Sequence",
+       "spell4_id": 54212,
+       "first_ms": 6500,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 54212 \"Default Attack Sequence\" ([TELEGRAPH](ct) Battlebot (Base - DPS) - Default Attack Sequence - Pro): cast 3.5 s, cooldown 0 s (derived); listed on the archived page of goonbot-134 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "t_48689",
+   "name": "Pistolier Jakra",
+   "role": "trash",
+   "creature_id": {
+    "normal": 48689,
+    "veteran": 69286
+   },
+   "provenance": "derived",
+   "basis": "Creature2 48689 Pistolier Jakra; archived page pistolier-jakra-134",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20170622/http://www.jabbithole.com/npcs/pistolier-jakra-134 (health 42273, 42 Grunt, last seen in Drop 5, snapshot 20170622). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Wild Barrage",
+       "spell4_id": 54827,
+       "first_ms": 3000,
+       "every_ms": 7500,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "hazard": {
+        "creature": 56572,
+        "linger_ms": 4935,
+        "faction": 691,
+        "level": 42,
+        "damage_scale": 0.08
+       },
+       "provenance": "guess",
+       "basis": "Spell4 54827 \"Wild Barrage\" ([TELEGRAPH](ct) Humanoid Pistols (Shared) - Wild Barrage - Prog - Tier): cast 0.0 s, cooldown 7 s, ground-targeted: an invisible caster on the player (derived); listed on the archived page of pistolier-jakra-134 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "t_48695",
+   "name": "Deathblade Vytene",
+   "role": "trash",
+   "creature_id": {
+    "normal": 48695,
+    "veteran": 69287
+   },
+   "provenance": "derived",
+   "basis": "Creature2 48695 Deathblade Vytene; archived page deathblade-vytene-134",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20170622/http://www.jabbithole.com/npcs/deathblade-vytene-134 (health 42273, 42 Grunt, last seen in Drop 5, snapshot 20170622). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Double Strike",
+       "spell4_id": 49350,
+       "first_ms": 3000,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 49350 \"Double Strike\" ([TELEGRAPH](ct) Humanoid 2H Sword (Base - DPS) - Double Strike - Compl): cast 0.0 s, cooldown 7 s (derived); listed on the archived page of deathblade-vytene-134 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Hack and Slash",
+       "spell4_id": 34131,
+       "first_ms": 6500,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 34131 \"Hack and Slash\" ([TELEGRAPH](ct) Humanoid 2H Sword (Base - DPS) Hack and Slash - Prog -): cast 2.6 s, cooldown 0 s (derived); listed on the archived page of deathblade-vytene-134 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "t_48697",
+   "name": "Nightstalker Accia",
+   "role": "trash",
+   "creature_id": {
+    "normal": 48697,
+    "veteran": 69288
+   },
+   "provenance": "derived",
+   "basis": "Creature2 48697 Nightstalker Accia; archived page nightstalker-accia-134",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20170622/http://www.jabbithole.com/npcs/nightstalker-accia-134 (health 33907, 42 Minion, last seen in Drop 5, snapshot 20170622). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Slashing Strikes",
+       "spell4_id": 54241,
+       "first_ms": 3000,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 54241 \"Slashing Strikes\" ([TELEGRAPH](ct) Humanoid Claws (Base - DPS) - Slashing Strikes - Prog ): cast 1.1 s, cooldown 0 s (derived); listed on the archived page of nightstalker-accia-134 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Feet of Fury",
+       "spell4_id": 54299,
+       "first_ms": 6500,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 54299 \"Feet of Fury\" ([TELEGRAPH](ct) Humanoid Claws (Base - DPS) - Feet of Fury - LAE - Tie): cast 1.2 s, cooldown 5 s (derived); listed on the archived page of nightstalker-accia-134 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "t_48721",
+   "name": "Gunslinger Zynri",
+   "role": "trash",
+   "creature_id": {
+    "normal": 48721,
+    "veteran": 69289
+   },
+   "provenance": "derived",
+   "basis": "Creature2 48721 Gunslinger Zynri; archived page gunslinger-zynri-134",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20170622/http://www.jabbithole.com/npcs/gunslinger-zynri-134 (health 42273, 42 Grunt, last seen in Drop 5, snapshot 20170622). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Wild Barrage",
+       "spell4_id": 54827,
+       "first_ms": 3000,
+       "every_ms": 7500,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "hazard": {
+        "creature": 56572,
+        "linger_ms": 4935,
+        "faction": 691,
+        "level": 42,
+        "damage_scale": 0.08
+       },
+       "provenance": "guess",
+       "basis": "Spell4 54827 \"Wild Barrage\" ([TELEGRAPH](ct) Humanoid Pistols (Shared) - Wild Barrage - Prog - Tier): cast 0.0 s, cooldown 7 s, ground-targeted: an invisible caster on the player (derived); listed on the archived page of gunslinger-zynri-134 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "t_48723",
+   "name": "Skullcrusher Panzox",
+   "role": "trash",
+   "creature_id": {
+    "normal": 48723,
+    "veteran": 69290
+   },
+   "provenance": "derived",
+   "basis": "Creature2 48723 Skullcrusher Panzox; archived page skullcrusher-panzox-134",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20170622/http://www.jabbithole.com/npcs/skullcrusher-panzox-134 (health 42273, 42 Grunt, last seen in Drop 5, snapshot 20170622). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Double Strike",
+       "spell4_id": 49350,
+       "first_ms": 3000,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 49350 \"Double Strike\" ([TELEGRAPH](ct) Humanoid 2H Sword (Base - DPS) - Double Strike - Compl): cast 0.0 s, cooldown 7 s (derived); listed on the archived page of skullcrusher-panzox-134 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Hack and Slash",
+       "spell4_id": 34131,
+       "first_ms": 6500,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 34131 \"Hack and Slash\" ([TELEGRAPH](ct) Humanoid 2H Sword (Base - DPS) Hack and Slash - Prog -): cast 2.6 s, cooldown 0 s (derived); listed on the archived page of skullcrusher-panzox-134 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "t_48728",
+   "name": "Shadowblade Ivan",
+   "role": "trash",
+   "creature_id": {
+    "normal": 48728,
+    "veteran": 69291
+   },
+   "provenance": "derived",
+   "basis": "Creature2 48728 Shadowblade Ivan; archived page shadowblade-ivan-134",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20170622/http://www.jabbithole.com/npcs/shadowblade-ivan-134 (health 33907, 42 Minion, last seen in Drop 5, snapshot 20170622). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Slashing Strikes",
+       "spell4_id": 54241,
+       "first_ms": 3000,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 54241 \"Slashing Strikes\" ([TELEGRAPH](ct) Humanoid Claws (Base - DPS) - Slashing Strikes - Prog ): cast 1.1 s, cooldown 0 s (derived); listed on the archived page of shadowblade-ivan-134 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Feet of Fury",
+       "spell4_id": 54299,
+       "first_ms": 6500,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 54299 \"Feet of Fury\" ([TELEGRAPH](ct) Humanoid Claws (Base - DPS) - Feet of Fury - LAE - Tie): cast 1.2 s, cooldown 5 s (derived); listed on the archived page of shadowblade-ivan-134 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "t_49209",
+   "name": "Darkspur Bandit",
+   "role": "trash",
+   "creature_id": {
+    "normal": 49209,
+    "veteran": 69274
+   },
+   "provenance": "derived",
+   "basis": "Creature2 49209 Darkspur Bandit; archived page darkspur-bandit-134",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20190821/http://www.jabbithole.com/npcs/darkspur-bandit-134 (health 12963, 42 Minion, last seen in Drop 5, snapshot 20190821). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Wild Barrage",
+       "spell4_id": 54827,
+       "first_ms": 3000,
+       "every_ms": 7500,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "hazard": {
+        "creature": 56572,
+        "linger_ms": 4935,
+        "faction": 691,
+        "level": 42,
+        "damage_scale": 0.08
+       },
+       "provenance": "guess",
+       "basis": "Spell4 54827 \"Wild Barrage\" ([TELEGRAPH](ct) Humanoid Pistols (Shared) - Wild Barrage - Prog - Tier): cast 0.0 s, cooldown 7 s, ground-targeted: an invisible caster on the player (derived); listed on the archived page of darkspur-bandit-134 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "t_49212",
+   "name": "Darkspur Enforcer",
+   "role": "trash",
+   "creature_id": {
+    "normal": 49212,
+    "veteran": 69275
+   },
+   "provenance": "derived",
+   "basis": "Creature2 49212 Darkspur Enforcer; archived page darkspur-enforcer-134",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20220116/http://www.jabbithole.com/npcs/darkspur-enforcer-134 (health 16699-23847, 50 Grunt, last seen in Drop 5, snapshot 20220116). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Searing Strikes",
+       "spell4_id": 49792,
+       "first_ms": 3000,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 49792 \"Searing Strikes\" ([TELEGRAPH](ct) Humanoid 2H Sword (Shared) Searing Strikes - Prog - Ti): cast 0.0 s, cooldown 0 s (derived); listed on the archived page of darkspur-enforcer-134 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Brush Fire",
+       "spell4_id": 49928,
+       "first_ms": 6500,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 49928 \"Brush Fire\" ([TELEGRAPH](ct) Humanoid 2H Sword (Fire - DPS) - Brush Fire - LAE - Ti): cast 0.0 s, cooldown 0 s (derived); listed on the archived page of darkspur-enforcer-134 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "t_49213",
+   "name": "Darkspur Commando",
+   "role": "trash",
+   "creature_id": {
+    "normal": 49213,
+    "veteran": 69273
+   },
+   "provenance": "derived",
+   "basis": "Creature2 49213 Darkspur Commando; archived page darkspur-commando-134",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20170622/http://www.jabbithole.com/npcs/darkspur-commando-134 (health 16161-23075, 50 Grunt, last seen in Drop 5, snapshot 20170622). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Shell Storm",
+       "spell4_id": 51828,
+       "first_ms": 3000,
+       "every_ms": 7500,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 51828 \"Shell Storm\" ([TELEGRAPH](ct) Humanoid Rifle (Base - rDPS) - Shell Storm - Prog - Ti): cast 2.5 s, cooldown 0 s (derived); listed on the archived page of darkspur-commando-134 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "t_49214",
+   "name": "Darkspur Heavy",
+   "role": "trash",
+   "creature_id": {
+    "normal": 49214,
+    "veteran": 69276
+   },
+   "provenance": "derived",
+   "basis": "Creature2 49214 Darkspur Heavy; archived page darkspur-heavy-134",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20170622/http://www.jabbithole.com/npcs/darkspur-heavy-134 (health 17058-24362, 50 Grunt, last seen in Drop 5, snapshot 20170622). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Crushing Flurry",
+       "spell4_id": 46692,
+       "first_ms": 3000,
+       "every_ms": 7500,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 46692 \"Crushing Flurry\" ([TELEGRAPH](ct) Humanoid 2H Hammer (Base - Tank) - Crushing Flurry - P): cast 3.5 s, cooldown 0 s (derived); listed on the archived page of darkspur-heavy-134 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
+  }
+ ],
  "shiphand": {
   "teleports": {
    "1": 38910

@@ -120,6 +120,11 @@ b.encounters = [
     K.boss('dice', 'Dice', 1871, ids(48558), 'dice-134', 'dice-134-veteran', level=42, role='miniboss', notes='Half of Slice and Dice.'),
     K.boss('zoragg', '"Bonebreaker" Zoragg', 1869, ids(48588), 'bonebreaker-zoragg-134', None, level=42, role='miniboss', notes='The Goon Squad\'s leader.'),
 ]
+TRASH = [(48454, 'bash-brother-134'), (48516, 'the-handler-134'), (48518, 'chompers-134'), (48519, 'spud-134'), (48589, 'fist-134'), (48591, 'goonbot-134'),
+         (48689, 'pistolier-jakra-134'), (48695, 'deathblade-vytene-134'), (48697, 'nightstalker-accia-134'), (48721, 'gunslinger-zynri-134'), (48723, 'skullcrusher-panzox-134'),
+         (48728, 'shadowblade-ivan-134'), (49209, 'darkspur-bandit-134'), (49212, 'darkspur-enforcer-134'), (49213, 'darkspur-commando-134'), (49214, 'darkspur-heavy-134')]
+b.trash = [K.trash('t_%d' % cid, cname(cid), ids(cid), slug, level=42) for cid, slug in TRASH if slug in K.J.ABIL]
+
 b.notes = [
     'The Gauntlet is a shiphand (renamed expedition by the 2015 Reloaded patch). Matching maps 78 (normal), 85 (veteran), 121 (Prime); entered through the group finder, the Nightflare Ladder door of the Malgrave quest, or !instance enter 2183.',
     'The shuttle (x 537, z -506) and the Proving Ground (x -1007, z 1184) are far apart: the group is taken to the Proving Ground when Pilot Taboro has been spoken to (designed; the retail flight is a cinematic).',

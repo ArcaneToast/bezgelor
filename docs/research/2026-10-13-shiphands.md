@@ -14,7 +14,7 @@ were built first (`docs/research/2026-10-11-matching.md`); this pass builds the 
 | The Gauntlet | 2183 | 446 | 41 | The Gauntlet: Level 1 |
 
 Level 1+ is Level 1 with some Level 2 parts (Space Madness: its waves come one after the other). Level 1 means: the entrance, the whole objective chain with its credit rules, the creatures of each step, the bosses with their retail abilities and health, completion with the medal
-and the reward, no lockout. Level 2 adds the mechanics the sources document. Level 3 (timings checked against video, a simulated group) has not been done for any of them. Evil from the Ether
+and the reward, no lockout. Level 2 adds the mechanics the sources document. Every mission also has the ability kits of its main trash creatures that the archived pages list (`trash` in the documents: the Skeech, the parasites, the nightmares and livestock, the Ragebots, the Steelfin, the Gauntlet's contestants and Darkspur), cast in the rotation described in the designed values. Level 3 (timings checked against video, a simulated group) has not been done for any of them. Evil from the Ether
 and Outpost M-13 stay at "1 to 2". The two Level 2 missions were chosen as the ones a levelling player meets first (Fragment Zero at 6 and Infestation at 19); the other four are complete runs that
 a group can finish, with the limits listed below.
 
@@ -88,6 +88,15 @@ maintenance drone, the Ikthian guns.
 A game show: Pilot Taboro, the flight to the Proving Ground, the Bash Brothers, the electrified room, the Handler, the Swarm Pit's waves, the Chamber of Choices, Faction Friction, the Main Event's three
 rounds, the judges. Optional: rescued contestants, ten golden skulls, an endorsement, the 20 minute timer. Not built: the penalty boxes, the dance-off, the Splorg trial, score tokens, the Charnel Chamber, the
 other fights the tables hold, Brick Braggor's veteran fight.
+
+## Logging, events and the portal
+
+* Logging: `[Shiphand]` (a mission starts and ends with its medal, time and deaths; an escort sets off), `[PublicEvent]` for the objectives, `[Script]` for failures. Telemetry
+  `[:bezgelor, :shiphand, :started | :finished | :wave | :escort]`; the event stream gets `instance.completed` per player (difficulty, duration, medal, deaths, outcome) and the encounter events
+  (`encounter.phase | defeated | reset`) of every boss.
+* Admin: the running instances (shiphands included, from the instance documents) are on `/admin/instances`, the queues and matches on `/admin/matching`, a script's state and errors in the
+  script list; GM commands `!instance enter <world>`, `!event advance <event> <objective> <n>`, `!script damage`. The public catalog (`/features/dungeons`) lists the six, with a plain line each.
+* The `shiphand` block of a document can be edited as data: a wave's pack size, cap and interval, a holdout's waves, an aura's range, an escort's path.
 
 ## Designed values
 

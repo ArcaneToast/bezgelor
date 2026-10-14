@@ -250,4 +250,62 @@ defmodule BezgelorWorld.E2E.ShiphandSessionTest do
     {client, _} = TestClient.collect(client, 500)
     TestClient.close(client)
   end
+
+  # Into a mission by its world; returns {client, instance key, guid}.
+  defp into(ctx, world) do
+    p = player()
+    guid = EntityId.player(p.character.id)
+    client = enter(ctx.port, p)
+    client = chat(client, "!instance enter #{world}")
+    {client, <<low, high, _::binary>>} = TestClient.expect(client, :server_change_world, 30_000)
+    assert Bitwise.band(low + high * 256, 0x7FFF) == world
+    client = loaded(client)
+    [instance] = Enum.filter(Instances.list(), &(&1.world_id == world))
+    :ok = Instance.update_entity(instance.key, guid, &%{&1 | health: 1_000_000_000, max_health: 1_000_000_000})
+    {client, instance.key, guid}
+  end
+
+  defp event_state(key, event), do: Instance.scripts(key, :public_events)[event]
+
+  # A step that takes the group to another place: the client is sent there (a teleport inside the instance), every packet checked.
+  defp teleported(client, key, event, objective, advance_by) do
+    assert eventually(fn -> event_state(key, event) end)
+    client = chat(client, "!event advance #{event} #{objective} #{advance_by}")
+    {client, <<low, high, _::binary>>} = TestClient.expect(client, :server_change_world, 30_000)
+    {low + high * 256, loaded(client)}
+  end
+
+  test "Rage Logic: the vehicle choice on the Positron takes the client down to the asteroid and begins the assault", ctx do
+    {client, key, _guid} = into(ctx, 1627)
+    assert eventually(fn -> event_state(key, 213) end)
+    assert event_state(key, 214) == nil
+    {world, client} = teleported(client, key, 213, 781, 1)
+    assert Bitwise.band(world, 0x7FFF) == 1627
+    assert eventually(fn -> match?(%{status: :active}, event_state(key, 214)) end)
+    assert eventually(fn -> length(Instance.creatures_in_range(key, {-48.0, -725.0, -33.0}, 400.0, true)) >= 50 end), "the asteroid's Ragebots"
+    {client, _} = TestClient.collect(client, 500)
+    TestClient.close(client)
+  end
+
+  test "Deep Space Exploration: speaking to Captain Tyrania takes the client to the ship standing on end", ctx do
+    {client, key, guid} = into(ctx, 2188)
+    assert eventually(fn -> event_state(key, 447) end)
+    Instance.player_moved(key, guid, wl(39_025), {0.0, 0.0, 0.0})
+    assert eventually(fn -> match?(%{status: :succeeded}, Enum.find(event_state(key, 447).objective_states, &(&1.id == 1843))) end)
+    {_world, client} = teleported(client, key, 447, 1844, 1)
+    assert eventually(fn -> length(Instance.creatures_in_range(key, wl(39_183), 120.0, true)) >= 8 end), "life support's consoles"
+    {client, _} = TestClient.collect(client, 500)
+    TestClient.close(client)
+  end
+
+  test "The Gauntlet: speaking to Pilot Taboro takes the client to the Proving Ground", ctx do
+    {client, key, guid} = into(ctx, 2183)
+    assert eventually(fn -> event_state(key, 446) end)
+    Instance.player_moved(key, guid, wl(38_909), {0.0, 0.0, 0.0})
+    assert eventually(fn -> match?(%{status: :succeeded}, Enum.find(event_state(key, 446).objective_states, &(&1.id == 1818))) end)
+    {_world, client} = teleported(client, key, 446, 1821, 1)
+    assert eventually(fn -> length(Instance.creatures_in_range(key, wl(38_910), 60.0, true)) >= 2 end), "the Bash Brothers"
+    {client, _} = TestClient.collect(client, 500)
+    TestClient.close(client)
+  end
 end

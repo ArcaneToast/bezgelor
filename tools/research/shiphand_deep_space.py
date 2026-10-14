@@ -155,6 +155,11 @@ b.encounters = [
     K.boss('irontide', 'Irontide the Venom Snake', 1988, ids(49404), 'irontide-the-venom-snake-144', 'irontide-the-venom-snake-144-veteran', level=35, role='miniboss', notes='The optional Steel Serpent guard boss (objective 1988).'),
     K.boss('biolancer_goliath', 'Biolancer Goliath', None, ids(49406), 'biolancer-goliath-144', 'biolancer-goliath-144-veteran', level=34, role='miniboss', notes='A Triton Guard of the central hall; in no objective.'),
 ]
+TRASH = [(48702, 'steelfin-abductor-144'), (48705, 'steelfin-constrainer-144'), (48706, 'steelfin-enervator-144'), (48708, 'steelfin-experimenter-144'),
+         (48738, 'steelfin-xenonaut-144'), (48740, 'steelfin-hydroprober-144'), (48742, 'steelfin-crushclaw-144'), (48762, 'steelfin-bonestripper-144'),
+         (49389, 'steelfin-electrotech-144'), (49407, 'steelfin-typhoon-144')]
+b.trash = [K.trash('t_%d' % cid, cname(cid), ids(cid), slug, level=34) for cid, slug in TRASH if slug in K.J.ABIL]
+
 b.notes = [
     'Deep Space Exploration is a shiphand (the Jabbithole event is called "Deep Space Disappearance"; renamed expedition by the 2015 Reloaded patch). Matching maps 77 (normal), 84 (veteran), 120 (Prime); entered through the group finder or !instance enter 2188.',
     'The map holds the Galactic Observer three times (right side up near x 1000 z -900, standing on end near x 1030 z 1150, upside down near x -1030 z 1000) and the Steel Serpent (x -250 to -760, z -1000 to -380). The retail ship transitions are spells (Spell4 48079 "Knocked Down - Upside down Ship Transition", 48289, 48688, 48488 "Knocked Forward"); here the group is teleported between the places (designed).',
