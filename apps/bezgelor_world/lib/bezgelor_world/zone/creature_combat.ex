@@ -236,6 +236,8 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     c = put_in(c.ai.threat_table, threat)
     leash = Map.get(c, :leash_position) || position
     flags = Map.get(c, :script_flags, %{})
+    # An AI turret (EntityType 13) is fixed where it stands (designed).
+    flags = if get_in(c, [Access.key(:spawn_def, %{}), :entity_type]) == 13, do: Map.put(flags, :stationary, true), else: flags
 
     cond do
       threat == %{} ->

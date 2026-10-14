@@ -6,7 +6,7 @@ defmodule BezgelorWorld.Why.Target do
     * **A quest giver**: the quests it offers that the player cannot take, and why
       (`BezgelorWorld.Why.Quest`), and the quests of the log it receives that cannot be handed in.
     * **A creature that cannot be attacked**: the faction rule the server's spells use
-      (`BezgelorWorld.Faction.can_attack?/2`: anything not friendly can be attacked), and a
+      (the player's view, `BezgelorWorld.Faction.client_disposition/2`: anything not friendly can be attacked), and a
       creature that is evading (running back to its spot, out of the fight).
     * **A unit that cannot be used**: the Prerequisite.tbl entries the client checks before
       activating it (Creature2 `prerequisiteIdActivateSpell00..03`), explained by
@@ -160,7 +160,7 @@ defmodule BezgelorWorld.Why.Target do
       target.ai_state == :evade ->
         [%{kind: :blocked, text: "It is running back to where it started (evading), so it cannot be hurt until it arrives."}]
 
-      is_integer(target.faction) and target.faction > 0 and is_integer(mine) and not Faction.can_attack?(mine, target.faction) ->
+      is_integer(target.faction) and target.faction > 0 and is_integer(mine) and Faction.client_disposition(mine, target.faction) == :friendly ->
         [%{kind: :blocked, text: "It is friendly to your faction, so you cannot attack it."}]
 
       true ->

@@ -201,7 +201,7 @@ defmodule BezgelorWorld.Zone.Pets do
     with guid when is_integer(guid) <- Map.get(info, :target),
          %{entity: entity} = c <- Creatures.get(state.zone_creatures, guid, now),
          true <- (entity.health || 0) > 0,
-         true <- Faction.can_attack?(BezgelorWorld.Spell.Unit.from_creature(c).faction, Map.get(info.character, :faction_id) || 166) do
+         true <- Faction.client_disposition(Map.get(info.character, :faction_id) || 166, BezgelorWorld.Spell.Unit.from_creature(c).faction) != :friendly do
       %{guid: guid, position: CreatureCombat.current_position(c, now), hit_radius: 1.0}
     else
       _ -> nil

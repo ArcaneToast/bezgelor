@@ -130,7 +130,7 @@ defmodule BezgelorWorld.CombatCase do
   Spawn a creature at `position` in `world_id`, hostile (faction 171) by
   default and standing still. Options: `:creature_id` (a Snowstalker),
   `:level` (3), `:health`, `:faction`, `:luck` (false: no deflect, glance or
-  crit), `:interrupt_armor`, `:wander` (false).
+  crit), `:interrupt_armor`, `:wander` (false), `:entity_type` (0, NonPlayer).
   """
   def spawn_creature(world_id, position, opts \\ []) do
     {:ok, guid} = CreatureManager.spawn_creature(1, position, world_id)
@@ -157,7 +157,7 @@ defmodule BezgelorWorld.CombatCase do
 
         %{c | entity: entity, ai: AI.new(position, wander_enabled: Keyword.get(opts, :wander, false))}
         |> Map.put(:spawn_position, position)
-        |> Map.put(:spawn_def, %{faction1: faction, faction2: faction, entity_type: 0, stat_overrides: stats})
+        |> Map.put(:spawn_def, %{faction1: faction, faction2: faction, entity_type: Keyword.get(opts, :entity_type, 0), stat_overrides: stats})
         |> Map.delete(:profile)
       end)
 

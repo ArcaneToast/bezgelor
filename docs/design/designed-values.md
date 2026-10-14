@@ -519,6 +519,38 @@ Within each area the most gameplay-relevant entries come first.
   Basis: the client's own table; NexusForever spawns from Creature2 too. Where:
   `zone/creatures.ex` `creature2_faction/1`. Status: bug fix (found by the
   day-one pace analysis, #129).
+- **Between a player (or a player's pet) and a creature, hostility is the
+  player's view of the creature's faction, in both directions** (who may hurt
+  whom); between creatures, and for a creature's own aggression, NexusForever's
+  rule stays. The player's view is the client's own rule, read from the
+  decompiled client: `CFactionTable::GetFactionLevel` (0x140787760) counts only
+  rows of the unit's own faction or its ancestors towards the other faction or
+  its ancestors, else Beloved for its own faction and Neutral for any other;
+  the Lua `Unit:GetDispositionTo` (0x140654830) always answers from the
+  player's side. Players' factions have rows towards few factions, so "Friendly
+  To All" (219) units are neutral to players and can be fought, as the New
+  Player Experience's Sim-Turrets (73494/74862) and Virtual Eldan Defense
+  Construct (73499) and other 219 kill targets ("Exact Change 4.0",
+  Silverscale Dreadnaught) were; their own view (Beloved with 165 and 164)
+  keeps them from attacking first. NexusForever reads the target's rows first,
+  which made them friendly. Applying the player's view to the server's damage
+  checks both ways, and keeping NexusForever's rule for creature aggression and
+  creature-against-creature, is our choice. Open: player reputation, which the
+  client asks before the rows, is not modelled, so creatures of the "X
+  Friendly" local factions (Lopp Friendly 363, Protostar 255, Naturalists 615)
+  are neutral to players too and can be hit; a heal still reaches them
+  (`SupportEffects.healable?/2` keeps NexusForever's rule). Where:
+  `faction.ex` `client_level/2`, `units_hostile?/2`; `spell/caster.ex`
+  `can_damage?/2`; `spell/aura_effects.ex`, `spell/support_effects.ex`,
+  `zone/pets.ex`, `why/target.ex`. Status: reference (client rule), designed
+  (where it applies).
+- **AI turrets (EntityType 13) can be attacked, and never move.** NexusForever's
+  AiTurretEntity is not a unit; Quest2 kill objectives name CreationTypeEnum 13
+  creatures (objectives 21288/21316, "Interrupt the Sim-Turret ... then destroy
+  it") and the Sim-Turret casts an interruptible spell (85469). A turret that
+  fights stays where it stands (the `:stationary` script flag). Where:
+  `spell/unit.ex` `attackable?/1`; `zone/creature_combat.ex` `fight/3`.
+  Status: designed.
 
 ## Death, corpses, respawn
 

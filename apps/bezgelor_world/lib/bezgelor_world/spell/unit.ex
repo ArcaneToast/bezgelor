@@ -22,6 +22,7 @@ defmodule BezgelorWorld.Spell.Unit do
   alias BezgelorWorld.Spell.PlayerProperties
 
   @entity_type_non_player 0
+  @entity_type_ai_turret 13
   @entity_type_player 20
 
   # NexusForever UnitEntity.HitRadius default.
@@ -127,12 +128,17 @@ defmodule BezgelorWorld.Spell.Unit do
   end
 
   @doc """
-  NexusForever `IsValidAttackTarget`: players and non-player creatures. Objects,
-  harvest nodes, doors and the like can't be attacked.
+  NexusForever `IsValidAttackTarget`: players and non-player creatures, and
+  (beyond NexusForever, whose AiTurretEntity is not a unit) AI turrets: Quest2
+  kill objectives name Creature2 rows of CreationTypeEnum 13 (the New Player
+  Experience's Sim-Turrets 73494/74862, objectives 21288/21316 "Interrupt the
+  Sim-Turret ... then destroy it"), and the Sim-Turret casts an interruptible
+  spell (85469 "Charging - Dominion Turret"). Objects, harvest nodes, doors and
+  the like can't be attacked.
   """
   @spec attackable?(map()) :: boolean()
   def attackable?(%{entity_type: type}),
-    do: type in [@entity_type_non_player, @entity_type_player]
+    do: type in [@entity_type_non_player, @entity_type_ai_turret, @entity_type_player]
 
   # Client-side defaults for the creature's level (CreatureLevel x multipliers).
   defp creature_properties(%{creature_id: id, level: level} = entity) when is_integer(id) do

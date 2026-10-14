@@ -280,7 +280,7 @@ defmodule BezgelorWorld.WhyTest do
     end
 
     test "a friendly creature cannot be attacked" do
-      friendly = BezgelorData.Store.list(:factions2) |> Enum.find(&(BezgelorWorld.Faction.disposition(167, &1.id) == :friendly))
+      friendly = BezgelorData.Store.list(:factions2) |> Enum.find(&(BezgelorWorld.Faction.client_disposition(167, &1.id) == :friendly))
       {lines, _, meta} = Why.run("", snap(%{target: creature(%{faction: friendly.id})}))
       assert Enum.join(lines, "\n") =~ "friendly to your faction"
       assert meta.answer == :blocked

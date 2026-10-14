@@ -1729,17 +1729,18 @@ defmodule BezgelorWorld.Spell.Caster do
     end
   end
 
-  # NexusForever HandleEffectDamage: target.CanAttack(caster). Players can't be
-  # attacked by players (NexusForever Player.CanAttack is always false), except
-  # by their opponent in an active duel (Zone.Duels.hostile?/2), whatever their
-  # factions.
+  # NexusForever HandleEffectDamage: target.CanAttack(caster); between a player
+  # and a creature, the player's view of the creature's faction (the client's
+  # rule, Faction.units_hostile?/2). Players can't be attacked by players
+  # (NexusForever Player.CanAttack is always false), except by their opponent
+  # in an active duel (Zone.Duels.hostile?/2), whatever their factions.
   defp can_damage?(victim, caster_unit) do
     Unit.attackable?(victim) and victim.alive? and victim.health > 0 and
       not Map.get(victim, :evading?, false) and
       (BezgelorWorld.Zone.Duels.hostile?(victim, caster_unit) or
          BezgelorWorld.Pvp.Combat.hostile?(victim, caster_unit) or
          (not (Map.get(victim, :type) == :player and Map.get(caster_unit, :type) == :player) and
-            Faction.can_attack?(victim.faction, Map.get(caster_unit, :faction, 166))))
+            Faction.units_hostile?(caster_unit, victim)))
   end
 
   # A hit between players of a running battleground: PvP Power / Defense.

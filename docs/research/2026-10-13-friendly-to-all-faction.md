@@ -1,0 +1,128 @@
+# The tutorial's Sim-Turret, and how the client reads factions
+
+The New Player Experience stalled at "Interrupt the Sim-Turret, then destroy it"
+(The Face of the Enemy: Exile 10518 objective 21288, Dominion 10524 objective
+21316). The turret could not be hurt. This note gives the cause, the evidence
+and the rule we now follow.
+
+## Cause
+
+Two separate checks refused every hit.
+
+1. **Faction.** The Sim-Turret (Creature2 73494 Exile lane, 74862 Dominion
+   lane) is faction 219, "Friendly To All". Its creature row says 219, and so do
+   NexusForever's retail captures (`New Player Experience.sql`, Faction1 and
+   Faction2 219). Faction2Relationship gives 219 a Beloved (10) row towards 165
+   (Player, the parent of 166 Dominion and 167 Exiles) and 164 (NPC). We had
+   ported NexusForever's `GetDispositionTo`, which reads the *target's* rows
+   first. A player hitting the turret therefore came out "friendly", and the
+   hit was refused. The tutorial's boss, the Virtual Eldan Defense Construct
+   (73499), is faction 219 as well.
+2. **Entity type.** The Exile lane's turrets spawn as EntityType 13 (AiTurret,
+   from the capture). `Spell.Unit.attackable?/1` took only NonPlayer (0) and
+   Player (20), following NexusForever, whose `AiTurretEntity` is not a unit.
+
+The NPE end-to-end test passed only because it killed with
+`Instance.damage_creature`, which skips both checks. The earlier fix "a creature
+spawned without a faction takes its Creature2 faction" (`9129fec9`) is what made
+the Dominion lane's turrets (research spawns without a faction) take 219. Before
+that they fell back to the template's faction, which happened to be hostile.
+The Exile lane's turrets, which carry 219 from the capture, were never
+attackable.
+
+## Evidence: the client's own rule
+
+From the decompiled client (WildStar64.exe; addresses are VAs):
+
+* `CFactionData::AddRelationship` (0x1407171f0) accepts only a row whose
+  `factionId0` is the faction's own id, and keys the row by `factionId1`.
+* `CFactionData::GetRelationshipRecord` (0x140717560) looks the key up in the
+  faction's own rows, then in its parent's, and so on up.
+* `CFactionTable::GetFactionLevel` (vtable 0x140b77da0 + 0x28, 0x140787760)
+  first asks the player's reputation callback, if there is one. It then loops
+  over the *other* faction and its ancestors, and for each asks
+  GetRelationshipRecord on the unit's *own* faction, returning the row's
+  `factionLevel` (+0xC). With no row it returns 10 when the other faction is the
+  unit's own, and 5 otherwise.
+* `CFactionTable::GetDisposition` (+0x30, 0x140787830): levels 0-2 are hostile,
+  3-7 neutral and 8-10 friendly.
+* `Unit::GetDispositionTo` (0x14045a950) asks the unit's faction table about
+  the other unit's faction.
+* The Lua `Unit:GetDispositionTo` (0x140654830) swaps the two units when the
+  argument is the player. What the UI shows is therefore always the player's
+  own view.
+
+The players' factions (165, 166, 167) have rows only towards each other, their
+own side's NPCs (170/171) and two outlaw factions (684, 709). So a player sees
+219 as **neutral**: attackable. 219's own rows keep a Friendly To All unit from
+ever attacking first. Quest2 has other kill objectives on faction 219
+creatures: the "Exact Change 4.0" vending machine, the Silverscale Dreadnaught,
+Firewalker Jarrok, Cubig Squared and Arsenax Severus.
+
+## The rule now
+
+* `Faction.client_level/2` and `client_disposition/2` port the client's
+  function. Reputation is not modelled.
+* `Faction.units_hostile?/2` decides whether one unit may hurt another. Between
+  a player (or a player's pet) and a creature, in either direction, it uses the
+  player's view: not friendly means a hit lands. Between creatures it keeps
+  NexusForever's `target.CanAttack(caster)`. Creature aggression
+  (`Zone.CreatureCombat`) keeps NexusForever's rule too, so a 219 unit still
+  never starts a fight.
+* Used by the damage check (`Spell.Caster`), hostile aura targets
+  (`Spell.AuraEffects`), forced moves (`Spell.SupportEffects`), a pet's choice
+  of target (`Zone.Pets`) and `!why` on a target (`Why.Target`). Heals keep
+  NexusForever's rule (`SupportEffects.healable?/2`), so a neutral 219 unit can
+  still be healed.
+* AI turrets (EntityType 13) can be attacked, and once fighting they stay where
+  they stand.
+
+## Every NPE objective that needs a kill
+
+| Objective | Creature | Faction | Exile player | Dominion player |
+|---|---|---|---|---|
+| 21286 / 21312 kill five | 73464 Virtual Battle Beast / 73465 Virtual Defense Dagun | 1441 / 1442 | neutral, attackable | neutral, attackable |
+| 21288 / 21316 the turret | 73494 / 74862 Sim-Turret (type 13 in the Exile capture) | 219 | neutral (was friendly) | neutral (was friendly) |
+| 21290 / 21317 kill three | 73492 Virtual Legionnaire / 73473 Virtual Elite Exile | 170 / 171 | hostile | hostile |
+| 21296 / 21310 the construct | 73499 Virtual Eldan Defense Construct | 219 | neutral (was friendly) | neutral (was friendly) |
+
+The mines (21287 and the rest) are activated, not attacked.
+
+## Tests
+
+* `test/faction_test.exs`: the client rule, `units_hostile?/2` both ways, pets,
+  and creature against creature.
+* `test/combat/friendly_to_all_test.exs`: a Warrior's real cast damages the
+  Sim-Turret (EntityType 13, faction 219) and the construct, for both factions;
+  a creature of the player's own side still takes nothing.
+* `test/bezgelor_world/tutorial/npe_flow_test.exs`: every kill is the player's
+  own cast. The Dominion run now plays its lane (Daguns, mines, turrets, Elite
+  Exiles).
+* `test/e2e/npe_session_test.exs`: over the wire, every kill is a
+  ClientCastSpell. A new Dominion Novice run covers the opening and The Face of
+  the Enemy.
+
+## Open questions
+
+* **Reputation.** The client asks the player's reputation before the rows. We
+  do not model that, so creatures of the "X Friendly" local factions (Lopp
+  Friendly 363, Protostar 255, Naturalists 615 and others) are neutral to
+  players and can be hit. The client shows them neutral too, unless the server
+  sends a reputation for that faction.
+* **The turret's mechanic is not built.** It should cast "Charging" (85469, an
+  8 s cast) while immune to damage ("Turret Immune" 85474, SpellEffectImmunity
+  to Damage). An interrupt applies "Moment of Opportunity" (85472), which
+  removes the immunity for 15 s. Today the turret simply takes damage.
+
+## Client test checklist
+
+1. As an Exile Novice in the tutorial, reach The Face of the Enemy. At the
+   Sim-Turrets, target one: its nameplate should be neutral (the client's own
+   rule), and Relentless Strikes should hit it and kill it. Both turrets
+   complete objective 21288, then the legionnaires follow.
+2. Do the same as a Dominion Novice (Artemis Zin's lane): Daguns, mines, the
+   two Sim-Turrets (objective 21316), the Elite Exiles.
+3. At the end of the simulation, fight the Virtual Eldan Defense Construct.
+   Your hits land, and its telegraphs now hurt you.
+4. Check that friendly NPCs stay unharmed: Dorian Walker and Artemis Zin
+   (171/170) take no damage from your abilities.

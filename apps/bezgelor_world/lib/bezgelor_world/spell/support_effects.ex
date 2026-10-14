@@ -211,7 +211,7 @@ defmodule BezgelorWorld.Spell.SupportEffects do
           self_move(mode, caster_unit, distance, primary_target(targets, caster_unit))
 
         Map.get(t.unit, :type) == :creature and Map.get(t.unit, :alive?, true) and
-            Faction.can_attack?(Map.get(t.unit, :faction, 166), Map.get(caster_unit, :faction, 166)) ->
+            Faction.units_hostile?(caster_unit, t.unit) ->
           target_move(mode, t.unit, caster_unit, distance)
 
         true ->

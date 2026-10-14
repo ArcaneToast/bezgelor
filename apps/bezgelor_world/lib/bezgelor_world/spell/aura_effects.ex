@@ -389,7 +389,7 @@ defmodule BezgelorWorld.Spell.AuraEffects do
       (BezgelorWorld.Zone.Duels.hostile?(target, caster) or
          BezgelorWorld.Pvp.Combat.hostile?(target, caster) or
          (not (Map.get(target, :type) == :player and Map.get(caster, :type) == :player) and
-            Faction.can_attack?(Map.get(target, :faction, 166), Map.get(caster, :faction, 166))))
+            Faction.units_hostile?(caster, target)))
   end
 
   defp float(bits, default) when is_integer(bits) and bits > 0 do
