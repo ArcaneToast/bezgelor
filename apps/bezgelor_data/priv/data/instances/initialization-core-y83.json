@@ -2962,15 +2962,15 @@
    ],
    "defeated_count": 3,
    "script": {
-    "basis": "derived (spells, telegraphs, creatures, Jabbithole ability lists) / reference (positions, the 60 and 20 % switches, Radiation Bath timers, Nanostrain at 15 stacks: RaidCore, LUI-BossMods, patch 05/05/2015) / guess (cadences, the shape of the fight between the switches, links, enrage); docs/raids/initialization-core-y83.md \"Encounter: Prime Evolutionary Operants\"; the switches, Strain Incubation, Nanostrain Infusion and the links are InitializationCoreY83.Operants; the fight (Radiation Bath, Transmission, the maze, the Decontamination Sequence) is InitializationCoreY83.Controller; health: retail/formula x 0.45 (designed)",
+    "basis": "derived (spells, telegraphs, creatures, Jabbithole ability lists) / reference (positions, the 60 and 20 % switches, Radiation Bath timers, Nanostrain at 15 stacks: RaidCore, LUI-BossMods, patch 05/05/2015) / guess (cadences, the shape of the fight between the switches, links, enrage); docs/raids/initialization-core-y83.md \"Encounter: Prime Evolutionary Operants\"; the switches, Strain Incubation, Nanostrain Infusion and the links are InitializationCoreY83.Operants; the fight (Radiation Bath, Transmission, the maze, the Decontamination Sequence) is InitializationCoreY83.Controller; health: set by the encounter simulator (SIM_TUNED, Level 3: a 20-bot raid kills the three in about eight minutes)",
     "encounter": {
      "tuning": {
       "normal": {
-       "health": 6733602,
+       "health": 2400000,
        "damage_scale": 0.1
       },
       "veteran": {
-       "health": 6733602,
+       "health": 2400000,
        "damage_scale": 0.1
       }
      },
@@ -3174,15 +3174,15 @@
    "id": "trash_68859",
    "role": "trash",
    "script": {
-    "basis": "derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the role (derived), and the abilities archived Jabbithole lists for Phagetouched Freebot; the cadences are guesses; health: formula x 0.45 (designed)",
+    "basis": "derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the role (derived), and the abilities archived Jabbithole lists for Phagetouched Freebot; the cadences are guesses; health: formula x 0.45 x 0.356 (the simulator's ratio for the Operants; designed)",
     "encounter": {
      "tuning": {
       "normal": {
-       "health": 1912506,
+       "health": 681658,
        "damage_scale": 0.1
       },
       "veteran": {
-       "health": 1912506,
+       "health": 681658,
        "damage_scale": 0.1
       }
      },
@@ -3244,15 +3244,15 @@
    "id": "trash_69130",
    "role": "trash",
    "script": {
-    "basis": "derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the role (derived), and the abilities archived Jabbithole lists for Phagetouched Drillbot; the cadences are guesses; health: formula x 0.45 (designed)",
+    "basis": "derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the role (derived), and the abilities archived Jabbithole lists for Phagetouched Drillbot; the cadences are guesses; health: formula x 0.45 x 0.356 (the simulator's ratio for the Operants; designed)",
     "encounter": {
      "tuning": {
       "normal": {
-       "health": 3825006,
+       "health": 1363314,
        "damage_scale": 0.1
       },
       "veteran": {
-       "health": 3825006,
+       "health": 1363314,
        "damage_scale": 0.1
       }
      },
@@ -4435,15 +4435,15 @@
    },
    "encounter": "prime_evolutionary_operants",
    "script": {
-    "basis": "derived (spells, Jabbithole: Bite 50072) / reference (Chest Burster mechanic) / guess (timing of the burst); Kit: the Spell4 rows whose developer text names the Chest Burster (Sternum Buster) (derived); cadences are guesses; health: formula x 0.45 (designed)",
+    "basis": "derived (spells, Jabbithole: Bite 50072) / reference (Chest Burster mechanic) / guess (timing of the burst); Kit: the Spell4 rows whose developer text names the Chest Burster (Sternum Buster) (derived); cadences are guesses; health: formula x 0.45 x 0.356 (the simulator's ratio for the Operants; designed)",
     "encounter": {
      "tuning": {
       "normal": {
-       "health": 135006,
+       "health": 48119,
        "damage_scale": 0.1
       },
       "veteran": {
-       "health": 135006,
+       "health": 48119,
        "damage_scale": 0.1
       }
      },

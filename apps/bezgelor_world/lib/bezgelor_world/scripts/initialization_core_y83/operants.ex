@@ -40,7 +40,6 @@ defmodule BezgelorWorld.Scripts.InitializationCoreY83.Operants do
   @beam_row 5_697
 
   @nano_every_ms 6_000
-  @nano_final_ms 3_000
   @nano_max 15
   @nano_step 0.03
   @bonus 0.25
@@ -82,7 +81,7 @@ defmodule BezgelorWorld.Scripts.InitializationCoreY83.Operants do
     end)
   end
 
-  defp nano_every(s), do: if(s.final, do: @nano_final_ms, else: @nano_every_ms)
+  defp nano_every(_s), do: @nano_every_ms
 
   # The compromised Operant takes a quarter more: a second hit from the same player (designed).
   @impl true
@@ -137,14 +136,20 @@ defmodule BezgelorWorld.Scripts.InitializationCoreY83.Operants do
      %{s | maze: %{n: get(data, :n), at: now(ctx), until: get(data, :until), centre: get(data, :centre), yaw: get(data, :yaw)}, compromised: false}}
   end
 
+  # Transmission ends: Nanostrain Infusion is gone from all of them (reference: patch 05/05/2015, "properly removed after Transmission").
+  def on_signal("stacks_clear", _data, ctx) do
+    s = %{state(ctx) | stacks: 0, corrupted: false}
+    {[{:set_damage_scale, :self, scale(s)}], s}
+  end
+
   def on_signal("transmit_end", _data, ctx) do
     {[{:set_flags, :self, %{invulnerable: false, passive: false}}, {:hold, :self, 0}], %{state(ctx) | maze: nil}}
   end
 
-  # The Decontamination Sequence: all three have fallen to 20 %: harder, and the wall beams feed them faster.
+  # The burn: all three have fallen to 20 %: they hit 1.5 times as hard.
   def on_signal("final", _data, ctx) do
     s = %{state(ctx) | final: true}
-    {[{:set_damage_scale, :self, scale(s)}, {:timer, :nano, nano_every(s)}], s}
+    {[{:set_damage_scale, :self, scale(s)}], s}
   end
 
   def on_signal("hard_mode", _data, ctx) do
@@ -189,7 +194,9 @@ defmodule BezgelorWorld.Scripts.InitializationCoreY83.Operants do
     with %{position: from, target: guid} when is_integer(guid) <- Context.owner(ctx),
          %{position: at} <- Context.player(ctx, guid),
          beam when beam != nil <- Fight.telegraph(@beam_row, from, Fight.yaw_to(from, at)),
-         [_ | _] = links <- Enum.filter(Context.creatures(ctx, @breaker), &Fight.inside?(beam, &1.position)) do
+         own = own_link(ctx, from),
+         true <- Fight.inside?(beam, own.position),
+         links = [own] do
       Logger.info("[Script] Operant #{ctx.owner}: Digitize breaks #{length(links)} link(s), #{s.stacks} Nanostrain stacks gone", zone_id: ctx.world_id)
       Fight.mechanic(ctx, "Prime Evolutionary Operants", "link", "broken")
       s = %{s | stacks: 0, corrupted: false}
@@ -202,6 +209,11 @@ defmodule BezgelorWorld.Scripts.InitializationCoreY83.Operants do
   end
 
   def on_cast_completed(_spell, _hit, _ctx), do: :ok
+
+  # Its own link: the nearest Circuit Breaker (the one 28 m towards the middle of the room; another Operant's beam crossing it breaks nothing of this one).
+  defp own_link(ctx, from) do
+    Context.creatures(ctx, @breaker) |> Enum.min_by(&Fight.dist2d(&1.position, from), fn -> nil end) |> then(&(&1 || %{position: {1.0e9, 0.0, 1.0e9}}))
+  end
 
   # Strain Injection's circle: whoever it hit carries Strain Incubation.
   @impl true

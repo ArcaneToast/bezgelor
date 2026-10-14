@@ -359,7 +359,7 @@ defmodule BezgelorWorld.Script.InitializationCoreY83Test do
       assert m.n == 1 and m.unit == ops.north
       assert eventually(fn -> Map.get(Instance.get_creature(zone, ops.north), :script_flags, %{})[:invulnerable] end, 3_000), "the transmitting Operant can't be hurt"
       assert {:error, :invulnerable} = damage(zone, ops.north, player, 10)
-      assert_action(zone, {:yell, :self, "ENGAGING TECHNOPHAGE TRANSMISSION"})
+      assert_action(zone, {:yell, :self, "ENGAGING TECHNOPHAGE TRASMISSION"})
       assert eventually(fn -> sstate(zone, Operants, ops.north).maze != nil end, 2_000), "the Operant tells the simulator"
 
       # the pull: the player stands 2.5 m from the Operant
@@ -383,8 +383,11 @@ defmodule BezgelorWorld.Script.InitializationCoreY83Test do
       Process.sleep(100)
       before_far = health_of(zone, far)
       before_near = health_of(zone, player)
+      for _ <- 1..3, do: fire(zone, Operants, ops.west, :on_timer, [:nano, nil])
+      assert sstate(zone, Operants, ops.west).stacks == 3
       fire(zone, Controller, ops.controller, :on_timer, [:maze_end, nil])
       assert eventually(fn -> fight(zone, ops.controller).maze == nil end, 3_000)
+      assert eventually(fn -> sstate(zone, Operants, ops.west).stacks == 0 end, 3_000), "Nanostrain Infusion is removed after the Transmission"
       assert eventually(fn -> health_of(zone, player) < before_near end, 3_000), "Expulsion hit the player within 40 m"
       assert health_of(zone, far) == before_far, "and not the one outside"
       assert_receive {:event, :encounter_mechanic, %{mechanic: "expulsion"}}, 3_000

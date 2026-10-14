@@ -124,7 +124,9 @@ def floor_y(z):
 # Health set by the encounter simulator (Level 3), in place of formula x RAID_HEALTH_FACTOR: see
 # docs/community/test-reports/initialization-core-y83-sim-*.md (the 20-bot raid's damage and the kill time).
 
-SIM_TUNED = {}  # filled in by the simulator run: {OPERANT: health}
+SIM_TUNED = {OPERANT: 2_400_000}
+# The same ratio to the formula x 0.45 (2,400,000 / 6,733,602 = 0.356) for the creatures nobody simulated (trash, the Sternum Buster): designed.
+SIM_RATIO = SIM_TUNED[OPERANT] / round(14_963_560 * RAID_HEALTH_FACTOR)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -157,7 +159,7 @@ def operant_script(health):
         ],
     }
     return script('derived (spells, telegraphs, creatures, Jabbithole ability lists) / reference (positions, the 60 and 20 % switches, Radiation Bath timers, Nanostrain at 15 stacks: RaidCore, LUI-BossMods, patch 05/05/2015) / guess (cadences, the shape of the fight between the switches, links, enrage)',
-                  DOC + ' "Encounter: Prime Evolutionary Operants"; the switches, Strain Incubation, Nanostrain Infusion and the links are InitializationCoreY83.Operants; the fight (Radiation Bath, Transmission, the maze, the Decontamination Sequence) is InitializationCoreY83.Controller; health: ' + 'retail/formula x ' + str(RAID_HEALTH_FACTOR) + ' (designed)',
+                  DOC + ' "Encounter: Prime Evolutionary Operants"; the switches, Strain Incubation, Nanostrain Infusion and the links are InitializationCoreY83.Operants; the fight (Radiation Bath, Transmission, the maze, the Decontamination Sequence) is InitializationCoreY83.Controller; health: ' + 'set by the encounter simulator (SIM_TUNED, Level 3: a 20-bot raid kills the three in about eight minutes)',
                   'Operants', enc)
 
 
@@ -189,7 +191,7 @@ def unit_script(name, health, abilities, module=None, interrupt_armor=None, labe
         enc['interrupt_armor'] = interrupt_armor
     if aggro_range:
         enc['aggro_range'] = aggro_range
-    return script(label or 'derived (spells) / guess (cadence)', 'Kit: the Spell4 rows whose developer text names ' + name + ' (derived); cadences are guesses; health: formula x ' + str(RAID_HEALTH_FACTOR) + ' (designed)', module, enc)
+    return script(label or 'derived (spells) / guess (cadence)', 'Kit: the Spell4 rows whose developer text names ' + name + ' (derived); cadences are guesses; health: formula x ' + str(RAID_HEALTH_FACTOR) + ' x ' + str(round(SIM_RATIO, 3)) + ' (the simulator\'s ratio for the Operants; designed)', module, enc)
 
 
 def units(h):
@@ -280,7 +282,7 @@ def main():
         if cid in SIM_TUNED:
             return SIM_TUNED[cid]
         v = est.get(cid)
-        return int(round(v * RAID_HEALTH_FACTOR)) if v and v > 1000 else None
+        return int(round(v * RAID_HEALTH_FACTOR * SIM_RATIO)) if v and v > 1000 else None
 
     doc['level'] = {'normal_creature_level': 50, 'veteran_creature_level': 50, 'queue_min': 50, 'provenance': 'derived',
                     'basis': 'Creature2 levels of every [IC] unit are 50 (initialization-core-y83.json creatures); the wiki gives level 50 (' + FACTS + ')'}
@@ -369,7 +371,7 @@ def main():
         if cid in TRASH_KITS:
             t['script'] = trash_script(cid, t['name'], TRASH_KITS[cid])
             t['script']['encounter']['tuning'] = tuning(h(cid))
-            t['script']['basis'] += '; health: formula x ' + str(RAID_HEALTH_FACTOR) + ' (designed)'
+            t['script']['basis'] += '; health: formula x ' + str(RAID_HEALTH_FACTOR) + ' x ' + str(round(SIM_RATIO, 3)) + ' (the simulator\'s ratio for the Operants; designed)'
         trash.append(t)
     known = {t['creature_id']['normal'] for t in trash}
     from gen_common import creature_obj  # noqa: E402

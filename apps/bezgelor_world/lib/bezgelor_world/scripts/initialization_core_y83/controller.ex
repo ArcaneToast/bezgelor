@@ -16,7 +16,7 @@ defmodule BezgelorWorld.Scripts.InitializationCoreY83.Controller do
   anywhere we can read (RaidCore's handler is per unit).
 
   **Transmission** (Spell4 71356, derived: a 12 s cast that stuns the caster; Group Pull 71468; Fallout 75194 /
-  75195; Expulsion 71355): "ENGAGING TECHNOPHAGE TRANSMISSION" (datachron, reference). The Operant that casts it
+  75195; Expulsion 71355): "ENGAGING TECHNOPHAGE TRASMISSION" (datachron, reference). The Operant that casts it
   can't be hurt, the raid is pulled in to it (designed: placed 2.5 m from it) and has 12 s to get out through
   the *Fallout maze*: rings of three 40-50 degree cones (the client's rows: circle r4.2, cones at radii 6-10,
   12-17, 19-24, 26-32, 34-40), the first Transmission with the rings 6-10 and 19-24 (Spell4 75194's telegraphs),
@@ -40,8 +40,7 @@ defmodule BezgelorWorld.Scripts.InitializationCoreY83.Controller do
   a Prime Purifier: "A Prime Purifier has been corrupted!" and "INITIATING DECONTAMINATION SEQUENCE" (data-
   chron, reference); a System Reboot (Spell4 80412, a 20 s cast, derived) follows that wipes the raid unless the
   stacks are gone by its end (designed). The same wipe comes at the hard enrage, 15 minutes after the pull
-  (**guess**: no source gives one). When all three Operants are at 20 % they hit 1.5 times as hard and their
-  stacks come every 3 s (designed): the burn.
+  (**guess**: no source gives one). When all three Operants are at 20 % they hit 1.5 times as hard and the circuits are flushed (designed): the burn.
 
   Script state for the simulator and the portal: `fight` (`nil` or `%{compromised, goal, transmissions, maze, incubating,
   baths, final, ...}`).
@@ -59,7 +58,7 @@ defmodule BezgelorWorld.Scripts.InitializationCoreY83.Controller do
   @field 16_623
   @name "Prime Evolutionary Operants"
 
-  @transmission_yell "ENGAGING TECHNOPHAGE TRANSMISSION"
+  @transmission_yell "ENGAGING TECHNOPHAGE TRASMISSION"
   @purifier_yell "A Prime Purifier has been corrupted!"
   @decontamination_yell "INITIATING DECONTAMINATION SEQUENCE"
   @irradiated "%s is being irradiated!"
@@ -430,7 +429,8 @@ defmodule BezgelorWorld.Scripts.InitializationCoreY83.Controller do
       {next_actions, f} = next_compromised(ctx, f, m.unit)
 
       {[{:cancel_timer, :maze}, {:cast, m.unit, @expulsion_spell, :self}] ++ Enum.map(caught, &Fight.pct_hit(&1, @expulsion_pct)) ++ purged ++
-         [{:signal, {:creature, m.unit}, "transmit_end", %{}}, {:timer, :bath, @bath_after_transmission_ms}] ++ next_actions, %{s | fight: f}}
+         [{:signal, {:creature, m.unit}, "transmit_end", %{}}, {:signal, {:creature_id, @operant}, "stacks_clear", %{}}, {:timer, :bath, @bath_after_transmission_ms}] ++
+         next_actions, %{s | fight: %{f | corrupted: MapSet.new()}}}
     end
   end
 
@@ -560,8 +560,9 @@ defmodule BezgelorWorld.Scripts.InitializationCoreY83.Controller do
 
     {[
        {:signal, {:creature_id, @operant}, "compromise", %{guid: nil}},
+       {:signal, {:creature_id, @operant}, "stacks_clear", %{}},
        {:signal, {:creature_id, @operant}, "final", %{}}
-     ], %{s | fight: %{f | final: true, goal: 20, compromised: nil}}}
+     ], %{s | fight: %{f | final: true, goal: 20, compromised: nil, corrupted: MapSet.new()}}}
   end
 
   defp move_compromise(f, next, goal) do
