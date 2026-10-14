@@ -236,6 +236,9 @@ defmodule BezgelorWorld.E2E.PlayerCommandsSessionTest do
 
   test "!stuck in a dungeon takes the player to the instance's start, not out of it", ctx do
     Bezgelor.Events.TestHelpers.subscribe([:player_unstuck])
+    # (Only to get into the dungeon with a GM command; the four commands themselves need no GM rights.)
+    Application.put_env(:bezgelor_world, :gm_commands_for_all, true)
+    on_exit(fn -> Application.delete_env(:bezgelor_world, :gm_commands_for_all) end)
     guid = EntityId.player(ctx.character.id)
     client = ctx |> log_in() |> enter_world(ctx.character)
 
