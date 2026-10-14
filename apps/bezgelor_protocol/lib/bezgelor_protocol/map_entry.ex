@@ -64,9 +64,24 @@ defmodule BezgelorProtocol.MapEntry do
   character, spawn and ability order recorded for world entry. `cooldowns`
   (`%{spell4_id => remaining_ms}`) are spell cooldowns still running (carried
   over by a teleport).
+
+  `opts`: `player_create: false` leaves out ServerPlayerCreate, for a world change
+  after login (`BezgelorProtocol.Teleport`). The client keeps what it carries across
+  ServerChangeWorld: the change world handler (0x1403b6de0) clears only world-bound
+  state (the Ability items, location 4, via 0x1403b7f50; combat pets; the action bar
+  shortcuts), not the inventory, money, experience, reputations or entitlements that
+  ServerPlayerCreate sets. And the client fires the Lua event `CharacterCreated` on
+  every ServerPlayerCreate (0x1403b5f80), which opens the Welcome window and runs the
+  first-entry code of 25 addons: retail showed the window at login only. The loading
+  screen waits for ServerInstanceSettings (0x1403b67e0 sets +0x6420), not for
+  ServerPlayerCreate. The Ability items are re-sent with ServerItemAdd
+  (`AbilityPackets.initial_packets/3`) on every entry. NexusForever sends
+  ServerPlayerCreate on every map entry.
+  (docs/research/2026-10-14-teleport-arrival-and-welcome.md)
   """
-  @spec add_to_map(map(), map(), spawn(), map()) :: {[{atom(), binary()}], map()}
-  def add_to_map(state, character, spawn, cooldowns \\ %{}) do
+  @spec add_to_map(map(), map(), spawn(), map(), keyword()) :: {[{atom(), binary()}], map()}
+  def add_to_map(state, character, spawn, cooldowns \\ %{}, opts \\ []) do
+    player_create? = Keyword.get(opts, :player_create, true)
     player_guid = BezgelorCore.EntityId.player(character.id)
     cooldowns = recall_cooldowns(character, cooldowns)
 
@@ -136,21 +151,9 @@ defmodule BezgelorProtocol.MapEntry do
       ] ++
         # The costumes and the account's unlocked costume items come before ServerPlayerCreate.
         account_packets(BezgelorWorld.Account.Login.before_player_create(character)) ++
-        [
-          {:server_player_create,
-           encode(
-             ServerPlayerCreate.from_character(
-               character,
-               inventory,
-               Inventory.money(character.id),
-               reputations(character.id),
-               BezgelorWorld.Account.Login.character_entitlements(character.id)
-             )
-             |> Map.put(:tradeskill_materials, satchel_slots(character.id))
-           )},
-          # NexusForever sends TitleManager.SendTitles right after ServerPlayerCreate.
-          {:server_titles, encode(titles(character.id))}
-        ] ++
+        player_create(player_create?, character, inventory) ++
+        # NexusForever sends TitleManager.SendTitles right after ServerPlayerCreate.
+        [{:server_titles, encode(titles(character.id))}] ++
         AbilityPackets.initial_packets(character, cooldowns, spec) ++
         # Pet flair, account currencies, reward properties and the account inventory follow.
         account_packets(BezgelorWorld.Account.Login.after_player_create(character)) ++
@@ -192,6 +195,25 @@ defmodule BezgelorProtocol.MapEntry do
       })
 
     {packets, %{state | session_data: session_data}}
+  end
+
+  # ServerPlayerCreate: at login only (see add_to_map/5).
+  defp player_create(false, _character, _inventory), do: []
+
+  defp player_create(true, character, inventory) do
+    [
+      {:server_player_create,
+       encode(
+         ServerPlayerCreate.from_character(
+           character,
+           inventory,
+           Inventory.money(character.id),
+           reputations(character.id),
+           BezgelorWorld.Account.Login.character_entitlements(character.id)
+         )
+         |> Map.put(:tradeskill_materials, satchel_slots(character.id))
+       )}
+    ]
   end
 
   @doc """

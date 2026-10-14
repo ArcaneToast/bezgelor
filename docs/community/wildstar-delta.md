@@ -22,7 +22,7 @@ Data records: **reference 894, derived 11127, guess 7876** (19897 records).
 | Game area | reference | derived | guess | chosen in code (guess / all) |
 |---|---:|---:|---:|---:|
 | Instances and bosses | 568 | 10180 | 6701 | 31 / 183 |
-| Open world and spawns | 7 | 281 | 114 | 12 / 76 |
+| Open world and spawns | 7 | 281 | 114 | 12 / 78 |
 | Quests, paths and progression | 86 | 157 | 280 | 15 / 118 |
 | New player experience | 0 | 43 | 94 | 5 / 23 |
 | PvP | 4 | 23 | 30 | 24 / 63 |
@@ -32,7 +32,7 @@ Data records: **reference 894, derived 11127, guess 7876** (19897 records).
 | Combat and classes | 0 | 0 | 0 | 29 / 145 |
 | Social | 0 | 0 | 0 | 12 / 93 |
 | Server and tooling | 0 | 1 | 0 | 294 / 567 |
-| **All** | 894 | 11127 | 7876 | 456 / 1542 |
+| **All** | 894 | 11127 | 7876 | 456 / 1544 |
 
 ## Instances and bosses
 
@@ -7073,7 +7073,7 @@ None.
 
 ### Chosen in code
 
-76 entries in the designed-values register: 12 guess or to tune, 54 designed with a stated basis, 7 deviations from NexusForever, 3 taken from the client.
+78 entries in the designed-values register: 12 guess or to tune, 54 designed with a stated basis, 7 deviations from NexusForever, 5 taken from the client.
 
 **Designed spawns (#102)**: 9 entries, 1 guess or to tune.
 
@@ -7092,7 +7092,7 @@ None.
 * A countdown beside a completing objective ("Defeat Kulgha before ...") is not a step; the failure branch of a chain ("The event has failed, but will restart ... (guess)
 * An event named after a WorldZone with no area of its own (Hidden Cavern, Beast Den) starts when a player enters the zone and takes every player in it (scope ... (guess)
 
-**Travel and taxis**: 12 entries, 0 guess or to tune.
+**Travel and taxis**: 14 entries, 0 guess or to tune.
 
 **Travel: Eldan Teleporters and the Exo-Lab doors (#383)**: 11 entries, 3 guess or to tune.
 

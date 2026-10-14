@@ -194,12 +194,15 @@ defmodule BezgelorWorld.E2E.ClientSessionTest do
     {client, _} = TestClient.collect(client, 500)
     client = TestClient.clear(client)
 
-    # Thayd (world 51): ServerChangeWorld, ServerPlayerCreate, then the client loads.
+    # Thayd (world 51): ServerChangeWorld and the map entry without ServerPlayerCreate
+    # (the client keeps the character; its CharacterCreated event would open the Welcome
+    # window), then the client loads: the loading screen drops on ServerInstanceSettings.
     client = chat(client, "!tele coordinates 4260 -809 -2207 51")
     {client, _} = TestClient.expect(client, :server_change_world)
-    {client, _} = TestClient.expect(client, :server_player_create)
+    {client, _} = TestClient.expect(client, :server_instance_settings)
     client = TestClient.send_packet(client, :client_entered_world, <<647::little-16>>)
     {client, _} = TestClient.expect(client, :server_player_entered_world)
+    refute Enum.any?(client.inbox, fn {op, _} -> op == :server_player_create end)
 
     player = BezgelorCore.EntityId.player(ctx.character.id)
     {:ok, entity} = BezgelorWorld.Zone.Instance.get_entity({51, 1}, player)

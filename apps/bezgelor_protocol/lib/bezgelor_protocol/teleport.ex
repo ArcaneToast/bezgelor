@@ -23,14 +23,18 @@ defmodule BezgelorProtocol.Teleport do
        the pending teleport (`OnEnteredWorld`).
 
   **Within the open world the player is in** (`in_world?/2`) the player is not
-  removed: NexusForever re-adds it (steps 4 to 6), but every ServerChangeWorld
-  needs a ServerPlayerCreate after it, and the client fires the Lua event
-  `CharacterCreated` for each, which opens the Welcome window (and re-runs the
-  other addons' first-entry code). Instead the server takes control, sends the
+  removed: NexusForever re-adds it (steps 4 to 6); the client has a move within a
+  world without the teardown of ServerChangeWorld. The server takes control, sends the
   player's own unit an entity command that puts it at the destination,
   ServerLoadingScreen (the client's loading screen for the world it is in, without
   the world change), and gives control back (`relocate/2`). Instanced worlds and a
   mounted player keep the full world change.
+
+  A world change after login sends the map entry **without ServerPlayerCreate**
+  (NexusForever sends it on every map entry): the client keeps the character across
+  ServerChangeWorld, and fires `CharacterCreated` on every ServerPlayerCreate, which
+  opened the Welcome window after every world change; retail showed it at login only
+  (`BezgelorProtocol.MapEntry.add_to_map/5`).
   (docs/research/2026-10-14-teleport-arrival-and-welcome.md)
 
   Locations are `%{world_id, position, rotation, zone_id}`; `rotation` nil keeps
@@ -237,7 +241,9 @@ defmodule BezgelorProtocol.Teleport do
     character = reload_character(session)
     character = save_location(character, spawn)
 
-    {add_packets, state} = MapEntry.add_to_map(state, character, spawn, cooldowns)
+    # No ServerPlayerCreate after login: the client keeps the character across the
+    # world change, and each one would reopen the Welcome window (MapEntry.add_to_map/5).
+    {add_packets, state} = MapEntry.add_to_map(state, character, spawn, cooldowns, player_create: false)
 
     # Spell cooldowns go on with the player (NexusForever SpellManager is the
     # player's): as deadlines until the destination instance takes them.
@@ -280,12 +286,10 @@ defmodule BezgelorProtocol.Teleport do
       session[:mount_guid] == nil
   end
 
-  # In-world teleport. ServerChangeWorld empties the client's player state (its
-  # handler, 0x1403b6de0, clears the item list that ServerPlayerCreate fills), so
-  # every world change needs a ServerPlayerCreate, and the client fires the Lua
-  # event CharacterCreated for each one (0x1403b5f80): the Welcome window
-  # (WelcomeWindow.lua `OnCharacterCreated`) opened after every Recall. Within the
-  # same world the client has ServerLoadingScreen (0x083C): the loading screen for
+  # In-world teleport. ServerChangeWorld (0x1403b6de0) tears down the world-bound
+  # state (the unit, Ability items, pets, shortcuts) and needs a full map entry and
+  # ClientEnteredWorld. Within the same world the client has ServerLoadingScreen
+  # (0x083C): the loading screen for
   # the world it is in, without the teardown. So: take control, put the unit at the
   # destination (the taxi landing's entity command), show the loading screen, give
   # control back. The player stays in its zone instance; the zone is told it was
