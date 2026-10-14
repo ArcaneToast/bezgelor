@@ -9,7 +9,7 @@ defmodule BezgelorWorld.Scripts.Skullcano do
       Thunderfoot, Octog and Mordechai are its objectives;
     * the **branch**: when Thunderfoot dies the Molten Chasm (objective 339, the
       Chasm Branch Door) or the Molten Cavern (340, the Cave Branch Door) opens, at random
-      (the research does not know how retail chose: guess; `!script signal
+      (the research does not know how retail chose: guess; `/c script signal
       branch_chasm|branch_cavern` forces it before he dies). The event's phase 1 (chasm)
       or 2 (cavern) brings that path's creatures (`Skullcano.Event`) and its optional objective
       (337 / 338) and challenge (839 / 838) become active;

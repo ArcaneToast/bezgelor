@@ -1,14 +1,14 @@
 defmodule BezgelorWorld.EventStreamCommands do
   @moduledoc """
-  `!events` GM chat commands (the event stream's debug tier, F12):
+  `/c events` GM chat commands (the event stream's debug tier, F12):
 
-      !events debug on [hours]          record yourself (default 24 h)
-      !events debug off
-      !events debug <name> on [hours]   record another character
-      !events debug <name> off
-      !events debug global on [hours]   record everyone
-      !events debug global off
-      !events status                    what is on, buffer statistics
+      /c events debug on [hours]          record yourself (default 24 h)
+      /c events debug off
+      /c events debug <name> on [hours]   record another character
+      /c events debug <name> off
+      /c events debug global on [hours]   record everyone
+      /c events debug global off
+      /c events status                    what is on, buffer statistics
 
   Every toggle is written to the audit log (`events.debug_on`,
   `events.debug_off`, mirrored on the stream as `admin.action`), like the
@@ -18,7 +18,7 @@ defmodule BezgelorWorld.EventStreamCommands do
   alias Bezgelor.Events
   alias Bezgelor.Events.Debug
 
-  @doc "Run `!events <args>` for the GM's session; returns the reply text."
+  @doc "Run `/c events <args>` for the GM's session; returns the reply text."
   @spec run([String.t()], map()) :: String.t()
   def run(["debug", "global", onoff | rest], session), do: toggle(:global, "everyone", onoff, rest, session)
 
@@ -45,7 +45,7 @@ defmodule BezgelorWorld.EventStreamCommands do
   end
 
   def run(_args, _session),
-    do: "Usage: !events debug on|off [hours] | !events debug <name> on|off [hours] | !events debug global on|off | !events status"
+    do: "Usage: /c events debug on|off [hours] | /c events debug <name> on|off [hours] | /c events debug global on|off | /c events status"
 
   defp toggle(target, who, "on", rest, session) do
     hours =

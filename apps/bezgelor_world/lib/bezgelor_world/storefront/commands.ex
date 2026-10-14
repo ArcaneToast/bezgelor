@@ -3,16 +3,16 @@ defmodule BezgelorWorld.Storefront.Commands do
   The GM chat commands of the storefront, the reward tracks and the daily login
   (`ClientChatHandler` checks the permission and sends the reply):
 
-      !currency account add|remove|set <currency> <amount> [<character name>]
-      !store mode [paid|free]
-      !store list [<text>] | info <offerId> | on|off <offerId>
-      !store price <offerId> <premium> [<omnibits>] | reset <offerId>
-      !store buy <offerId> [premium|omnibits]
-      !rewardtrack list | points <trackId> <n> | reset <trackId>
-      !dailylogin | set <days> | claim | reset
+      /c currency account add|remove|set <currency> <amount> [<character name>]
+      /c store mode [paid|free]
+      /c store list [<text>] | info <offerId> | on|off <offerId>
+      /c store price <offerId> <premium> [<omnibits>] | reset <offerId>
+      /c store buy <offerId> [premium|omnibits]
+      /c rewardtrack list | points <trackId> <n> | reset <trackId>
+      /c dailylogin | set <days> | claim | reset
 
   In `:paid` mode (the default, `BezgelorWorld.Storefront.Mode`) the premium currencies exist
-  only by these grants (and the portal's account page). `!currency account ...` is **audited**:
+  only by these grants (and the portal's account page). `/c currency account ...` is **audited**:
   the currency trail (`account_currency_transactions`) names the GM character, and an entry
   goes into the admin audit log (`gm.currency_add|remove|set`) with the amount, the new balance
   and the storefront mode. The target defaults to the GM's own account; a character name
@@ -37,7 +37,7 @@ defmodule BezgelorWorld.Storefront.Commands do
     error -> {"#{category} command failed: #{Exception.message(error)}", [], []}
   end
 
-  # -- !currency account ---------------------------------------------------------------------------
+  # -- /c currency account ---------------------------------------------------------------------------
 
   defp do_run("currency", ["account", action, currency, amount | rest], ctx) when action in ["add", "remove", "set"] do
     with id when is_integer(id) <- AppearanceCommands.currency_id(currency),
@@ -74,14 +74,14 @@ defmodule BezgelorWorld.Storefront.Commands do
       end
     else
       {:error, :no_such_character} -> {"No character with that name.", [], []}
-      _ -> {"Usage: !currency account add|remove|set <currency id or name> <amount> [<character name>]", [], []}
+      _ -> {"Usage: /c currency account add|remove|set <currency id or name> <amount> [<character name>]", [], []}
     end
   end
 
   defp do_run("currency", _args, _ctx),
-    do: {"Usage: !currency account add|remove|set <currency id or name> <amount> [<character name>] | !currency character add credits <amount>", [], []}
+    do: {"Usage: /c currency account add|remove|set <currency id or name> <amount> [<character name>] | /c currency character add credits <amount>", [], []}
 
-  # -- !store -----------------------------------------------------------------------------------------
+  # -- /c store -----------------------------------------------------------------------------------------
 
   defp do_run("store", ["mode"], _ctx), do: {"Storefront mode: #{Mode.current()} (#{Shop.active_count()} offers on sale).", [], []}
 
@@ -136,7 +136,7 @@ defmodule BezgelorWorld.Storefront.Commands do
       audit(ctx, "gm.store_offer_price", nil, %{offer_id: offer_id, premium: p, alternative: a})
       {"Offer #{offer_id} now costs #{p} premium.", [], []}
     else
-      _ -> {"Usage: !store price <offerId> <premium> [<omnibits>]", [], []}
+      _ -> {"Usage: /c store price <offerId> <premium> [<omnibits>]", [], []}
     end
   end
 
@@ -148,7 +148,7 @@ defmodule BezgelorWorld.Storefront.Commands do
         {"Offer #{offer_id} is back to the catalog defaults.", [], []}
 
       _ ->
-        {"Usage: !store reset <offerId>", [], []}
+        {"Usage: /c store reset <offerId>", [], []}
     end
   end
 
@@ -171,14 +171,14 @@ defmodule BezgelorWorld.Storefront.Commands do
       {packets, effects} = Shop.purchase(ctx, request)
       {"Bought #{offer.name} with currency #{currency}.", packets, effects}
     else
-      _ -> {"Usage: !store buy <offerId> [premium|omnibits]", [], []}
+      _ -> {"Usage: /c store buy <offerId> [premium|omnibits]", [], []}
     end
   end
 
   defp do_run("store", _args, _ctx),
-    do: {"Usage: !store mode [paid|free] | list [text] | info <id> | on|off <id> | price <id> <premium> [<omnibits>] | reset <id> | buy <id>", [], []}
+    do: {"Usage: /c store mode [paid|free] | list [text] | info <id> | on|off <id> | price <id> <premium> [<omnibits>] | reset <id> | buy <id>", [], []}
 
-  # -- !rewardtrack -------------------------------------------------------------------------------------
+  # -- /c rewardtrack -------------------------------------------------------------------------------------
 
   defp do_run("rewardtrack", ["list"], ctx) do
     states = RewardTracks.list(ctx.account_id, ctx.character_id) |> Map.new(&{&1.track_id, &1})
@@ -202,11 +202,11 @@ defmodule BezgelorWorld.Storefront.Commands do
     with {track_id, ""} <- Integer.parse(id), {points, ""} <- Integer.parse(n), true <- points > 0 do
       case Tracks.add_points(ctx, track_id, points, :admin) do
         {:ok, packets} -> {"Added #{points} points to track #{track_id}.", packets, []}
-        {:error, :loyalty_track} -> {"Cosmic Rewards follow the account currency: !currency account add loyalty #{points}", [], []}
+        {:error, :loyalty_track} -> {"Cosmic Rewards follow the account currency: /c currency account add loyalty #{points}", [], []}
         {:error, :unknown_track} -> {"No such track.", [], []}
       end
     else
-      _ -> {"Usage: !rewardtrack points <trackId> <n>", [], []}
+      _ -> {"Usage: /c rewardtrack points <trackId> <n>", [], []}
     end
   end
 
@@ -215,13 +215,13 @@ defmodule BezgelorWorld.Storefront.Commands do
       RewardTracks.reset(ctx.account_id, if(TrackRules.scope(track) == :account, do: nil, else: ctx.character_id), track_id)
       {"Track #{track_id} progress forgotten (log in again to see it).", [], []}
     else
-      _ -> {"Usage: !rewardtrack reset <trackId>", [], []}
+      _ -> {"Usage: /c rewardtrack reset <trackId>", [], []}
     end
   end
 
-  defp do_run("rewardtrack", _args, _ctx), do: {"Usage: !rewardtrack list | points <trackId> <n> | reset <trackId>", [], []}
+  defp do_run("rewardtrack", _args, _ctx), do: {"Usage: /c rewardtrack list | points <trackId> <n> | reset <trackId>", [], []}
 
-  # -- !dailylogin ----------------------------------------------------------------------------------------
+  # -- /c dailylogin ----------------------------------------------------------------------------------------
 
   defp do_run("dailylogin", [], ctx) do
     row = DailyLogins.get(ctx.account_id)
@@ -241,7 +241,7 @@ defmodule BezgelorWorld.Storefront.Commands do
         {"Login days set to #{n}, none claimed.", [DailyLogin.packet(ctx.account_id)], []}
 
       _ ->
-        {"Usage: !dailylogin set <days>", [], []}
+        {"Usage: /c dailylogin set <days>", [], []}
     end
   end
 
@@ -255,7 +255,7 @@ defmodule BezgelorWorld.Storefront.Commands do
     {"Daily login forgotten; the next world entry counts day 1.", [DailyLogin.packet(ctx.account_id)], []}
   end
 
-  defp do_run("dailylogin", _args, _ctx), do: {"Usage: !dailylogin [set <days> | claim | reset]", [], []}
+  defp do_run("dailylogin", _args, _ctx), do: {"Usage: /c dailylogin [set <days> | claim | reset]", [], []}
 
   # -- helpers ----------------------------------------------------------------------------------------------
 

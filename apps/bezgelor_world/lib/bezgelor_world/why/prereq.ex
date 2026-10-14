@@ -1,6 +1,6 @@
 defmodule BezgelorWorld.Why.Prereq do
   @moduledoc """
-  A Prerequisite.tbl entry in plain words, for `!why` (docs/design/player-commands.md).
+  A Prerequisite.tbl entry in plain words, for `/c why` (docs/design/player-commands.md).
 
   `explain/3` evaluates the entry with the server's own evaluator
   (`BezgelorWorld.Spell.Prerequisite.trace/2`, the one quest acceptance uses) and turns each

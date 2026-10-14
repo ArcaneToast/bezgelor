@@ -1,18 +1,18 @@
 defmodule BezgelorWorld.Script.Commands do
   @moduledoc """
-  The `!script` GM commands (NF `ScriptCommandCategory`: `reload`, `info`), with
+  The `/c script` GM commands (NF `ScriptCommandCategory`: `reload`, `info`), with
   testing aids for scripted content:
 
-    * `!script list` - the scripts loaded in your zone instance
-    * `!script errors` - its recent script errors
-    * `!script reload` - reload changed script modules and the encounter data
+    * `/c script list` - the scripts loaded in your zone instance
+    * `/c script errors` - its recent script errors
+    * `/c script reload` - reload changed script modules and the encounter data
       (`BezgelorWorld.Script.Registry.reload/0`)
-    * `!script signal <name> [boss]` - send `on_signal(name)` to your zone's map
+    * `/c script signal <name> [boss]` - send `on_signal(name)` to your zone's map
       scripts (world bosses: `summon`, `spawn_now`, `despawn`; where a world has
       several, `[boss]` is the slug of one, otherwise the nearest hears it)
-    * `!script cinematic <name>` - play a cinematic to yourself
+    * `/c script cinematic <name>` - play a cinematic to yourself
       (#{Enum.join(~w(northern_wilds everstar crimson levian tutorial), ", ")})
-    * `!script damage <percent>` - your target loses that share of its
+    * `/c script damage <percent>` - your target loses that share of its
       maximum health, dealt by you (health phases, kill credit)
 
   Each returns the reply text. Logged `[Script] GM ...`.
@@ -31,13 +31,13 @@ defmodule BezgelorWorld.Script.Commands do
     "tutorial" => BezgelorWorld.Cinematic.NoviceTutorialOnEnter
   }
 
-  @usage "Usage: !script list | errors | reload | signal <name> [boss] | cinematic <" <>
+  @usage "Usage: /c script list | errors | reload | signal <name> [boss] | cinematic <" <>
            Enum.join(Map.keys(@cinematics) |> Enum.sort(), "|") <> "> | damage <percent>"
 
-  @doc "Cinematic names for `!script cinematic` (and the portal)."
+  @doc "Cinematic names for `/c script cinematic` (and the portal)."
   def cinematics, do: @cinematics
 
-  @doc "Run a `!script` command for the player `guid` in zone `zone`; returns the reply."
+  @doc "Run a `/c script` command for the player `guid` in zone `zone`; returns the reply."
   @spec run([String.t()], {non_neg_integer(), non_neg_integer()} | nil, non_neg_integer() | nil) ::
           String.t()
   def run(args, zone, guid)
@@ -107,7 +107,7 @@ defmodule BezgelorWorld.Script.Commands do
 
   def run(_args, _zone, _guid), do: @usage
 
-  # A world with several world bosses: `!script signal summon metal-maw` names one; without a name the boss
+  # A world with several world bosses: `/c script signal summon metal-maw` names one; without a name the boss
   # whose anchor is nearest the GM hears it (BezgelorWorld.Scripts.WorldBoss.mine?/2).
   defp signal(name, boss, zone, guid) do
     Logger.info("[Script] GM #{guid} signals #{name}#{boss && " (#{boss})"} in zone #{inspect(zone)}")

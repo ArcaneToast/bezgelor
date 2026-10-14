@@ -15,7 +15,7 @@ defmodule BezgelorWorld.Housing.Exit do
 
   The destination is where the player came from. `Instances.track_return/3`
   stores the place left when a player enters any instanced world from the open
-  world (a Recall - House, `!house`, a visit, the Take me home button), in the
+  world (a Recall - House, `/c house`, a visit, the Take me home button), in the
   session and in `character_instance_returns`; `Instances.exit_instance/2`
   reads it back.
 

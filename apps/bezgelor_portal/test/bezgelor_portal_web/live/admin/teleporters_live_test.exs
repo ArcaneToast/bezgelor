@@ -11,7 +11,7 @@ defmodule BezgelorPortalWeb.Admin.TeleportersLiveTest do
     assert html =~ "quest_direction"
     assert html =~ "derived"
     # the command that takes a GM to the pad (one unit above it)
-    assert html =~ "!teleport coordinates"
+    assert html =~ "/c teleport coordinates"
     assert has_element?(view, "#teleporters")
   end
 

@@ -17,6 +17,15 @@ for everyone").
 Every command answers `help` (`!stuck help`, `!why help`, ...). Every reply is short plain text
 (system chat), with no internal ids unless they help the player.
 
+**How players type them (2026-10-14):** `/c stuck`, `/c bug`, `/c why`, ... The client's own
+`/c` slash command sends the text after it as ClientCheat, which
+`BezgelorWorld.Handler.ClientCheatHandler` runs through `ClientChatHandler.run_command/3`, the
+same dispatch as a `!` line. `!` keeps working in the chat box, but pressing `!` with the box
+closed fires an action bar slot, while `/` opens the box. Replies and help name the `/c` form.
+The command names in this document keep the `!` they were designed with. Research and client
+evidence: [2026-10-14-slash-commands.md](../research/2026-10-14-slash-commands.md); player guide:
+[typing-commands.md](../players/typing-commands.md).
+
 ```
  chat handler ── dispatch ──▶ BezgelorWorld.PlayerCommands.verbs  (not a GM command, no gm.command)
         │

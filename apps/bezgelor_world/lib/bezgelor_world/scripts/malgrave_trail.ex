@@ -21,7 +21,7 @@ defmodule BezgelorWorld.Scripts.MalgraveTrail do
       main objectives 5222 to 5224 are the medals (bronze 1 survivor, silver 20, gold all 30: each holds unless failed); the
       `instance.completed` event carries the medal.
 
-  GM signals (`!script signal <name>`): `skip` (finish the running sub-event as a success), `vote` (`{vote_id, winner}`), `goto_<node>`
+  GM signals (`/c script signal <name>`): `skip` (finish the running sub-event as a success), `vote` (`{vote_id, winner}`), `goto_<node>`
   (the caravan is at that destination now), `road_<event id>` (a road event now), `arrive`, `food_<n>` / `water_<n>` / `feed_<n>` (add),
   `lose_<n>` (members), `fatigue_<n>` (set).
   """

@@ -4,7 +4,7 @@ defmodule BezgelorWorld.Handler.BugReportHandler do
 
     * `BugReportHandler.Window` - ClientReportBug (0x0830), the Report a Bug window of the
       Interface menu: a BugSubcategory id, the picked unit and quest, up to 500 characters of
-      text. It becomes a bug report like `!bug` does (`source: "client_window"`), with the same
+      text. It becomes a bug report like `/c bug` does (`source: "client_window"`), with the same
       context and rate limit. No message answers it in the client's table, so the player is
       told with a system chat line.
     * `BugReportHandler.Incident` - ClientIncidentReport (0x06C5), the Report Player window

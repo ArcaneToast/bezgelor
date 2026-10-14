@@ -23,7 +23,7 @@ defmodule BezgelorWorld.Scripts.WarOfTheWilds do
     5. The group wins when the Giant Moodie Totem falls (bar 1659 / objective 408) and loses when the Giant Skeech Totem does (1658). Medals: bronze for completing, silver
        for 5 champion kills more than the team's deaths, all 13 control points and one optional, gold two.
 
-  GM signals (`!script signal <name>`): `skip_intro`, `capture_<n>`, `moodie_<n>` (give control point n to a side), `level_<n>`, `points_<n>`, `strategy`, `strategy_<key>`,
+  GM signals (`/c script signal <name>`): `skip_intro`, `capture_<n>`, `moodie_<n>` (give control point n to a side), `level_<n>`, `points_<n>`, `strategy`, `strategy_<key>`,
   `kills_<n>`, `deaths_<n>`, `shrine_<key>` (kill that shrine's boss, then take its shrine), `muster` (every source of soldiers is due), `squad_at` (a Moodie soldier at a position), `win`, `lose`.
 
   Test knobs (`Application` env of `:bezgelor_world`): `:wotw_side` ("exile" or "dominion") fixes the side, `:wotw_team` (a list of champion class keys) the champions.

@@ -1,17 +1,17 @@
 defmodule BezgelorWorld.Memory.Conversation do
   @moduledoc """
-  The `!remember` chat command as a pure state machine (docs/design/player-commands.md), the
+  The `/c remember` chat command as a pure state machine (docs/design/player-commands.md), the
   small sibling of `BezgelorWorld.BugReport.Conversation`.
 
-  A veteran types `!remember <what they remember>` and it is recorded at once. The only thing
+  A veteran types `/c remember <what they remember>` and it is recorded at once. The only thing
   that can be in progress is the quest the memory is about:
 
-      !remember quest         lists the player's quests
-      !remember quest 2       picks quest 2 of that list (`!remember quest 0` or `none` drops it)
-      !remember <words>       records the memory (with the picked quest, if any)
+      /c remember quest         lists the player's quests
+      /c remember quest 2       picks quest 2 of that list (`/c remember quest 0` or `none` drops it)
+      /c remember <words>       records the memory (with the picked quest, if any)
 
   The picked quest stays for #{div(600_000, 60_000)} minutes (`ttl_ms/0`), is used by the next memory and is
-  then forgotten. `handle/4` takes the text after `!remember` and returns
+  then forgotten. `handle/4` takes the text after `/c remember` and returns
   `{conversation_or_nil, lines, events}`; the only event is `{:submit, draft}` with
   `%{text, quest_id}`.
 
@@ -33,19 +33,19 @@ defmodule BezgelorWorld.Memory.Conversation do
   @doc "The longest memory (as a bug report's text)."
   def max_text, do: @max_text
 
-  @doc "The lines `!remember` and `!remember help` show."
+  @doc "The lines `/c remember` and `/c remember help` show."
   @spec help() :: [String.t()]
   def help do
     [
-      "Played WildStar? Tell us how something worked: !remember <what you remember>.",
-      "For example: !remember Stormtalon's lightning came about every 30 seconds.",
-      "Stand near it or target it first, and I note where you are. For a quest, type !remember quest first.",
+      "Played WildStar? Tell us how something worked: /c remember <what you remember>.",
+      "For example: /c remember Stormtalon's lightning came about every 30 seconds.",
+      "Stand near it or target it first, and I note where you are. For a quest, type /c remember quest first.",
       "It is kept as a lead and checked against other sources; nothing changes because of one memory."
     ]
   end
 
   @doc """
-  Handle `input` (the text after `!remember`) for a player whose state is `conv` (nil when none).
+  Handle `input` (the text after `/c remember`) for a player whose state is `conv` (nil when none).
   `now` is a millisecond clock.
   """
   @spec handle(t() | nil, String.t(), map(), integer()) :: {t() | nil, [String.t()], [event()]}
@@ -66,18 +66,18 @@ defmodule BezgelorWorld.Memory.Conversation do
   defp expired?(%__MODULE__{at: at}, now), do: now - at > @ttl_ms
 
   defp cancel(nil), do: {nil, ["There is nothing to cancel."], []}
-  defp cancel(_), do: {nil, ["Okay, I dropped the quest. Type !remember <what you remember> whenever you like."], []}
+  defp cancel(_), do: {nil, ["Okay, I dropped the quest. Type /c remember <what you remember> whenever you like."], []}
 
   defp list_quests(conv, ctx, now) do
     case safe(ctx[:quests], []) do
       [] ->
-        {conv, ["You have no quests right now. Type !remember <what you remember> without a quest."], []}
+        {conv, ["You have no quests right now. Type /c remember <what you remember> without a quest."], []}
 
       quests ->
         quests = Enum.take(quests, 15)
 
         lines =
-          ["Which quest is it about? Reply with !remember quest and a number:"] ++
+          ["Which quest is it about? Reply with /c remember quest and a number:"] ++
             (quests |> Enum.with_index(1) |> Enum.map(fn {q, i} -> "#{i}. #{q.title}" end)) ++
             ["0. None of these"]
 
@@ -94,22 +94,22 @@ defmodule BezgelorWorld.Memory.Conversation do
     end
   end
 
-  defp pick(nil, _number, _now), do: {nil, ["Type !remember quest first to see your quests."], []}
+  defp pick(nil, _number, _now), do: {nil, ["Type /c remember quest first to see your quests."], []}
 
   defp pick(%__MODULE__{step: :picked} = conv, _number, _now),
-    do: {conv, ["Type !remember quest first to see your quests."], []}
+    do: {conv, ["Type /c remember quest first to see your quests."], []}
 
   defp pick(%__MODULE__{}, 0, _now),
-    do: {nil, ["Okay, no quest. Now type !remember <what you remember>."], []}
+    do: {nil, ["Okay, no quest. Now type /c remember <what you remember>."], []}
 
   defp pick(%__MODULE__{options: options} = conv, number, now) do
     case Enum.at(options, number - 1) do
       nil ->
-        {conv, ["There is no number #{number} in the list. Try again, or !remember quest 0 for none."], []}
+        {conv, ["There is no number #{number} in the list. Try again, or /c remember quest 0 for none."], []}
 
       %{id: id, title: title} ->
         {%{conv | step: :picked, quest_id: id, quest_title: title, options: [], at: now},
-         ["Okay, it is about \"#{title}\". Now type !remember <what you remember>."], []}
+         ["Okay, it is about \"#{title}\". Now type /c remember <what you remember>."], []}
     end
   end
 

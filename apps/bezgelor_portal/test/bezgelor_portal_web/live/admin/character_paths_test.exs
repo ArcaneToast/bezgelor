@@ -73,7 +73,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterPathsTest do
     assert has_element?(view, "#path-mission-33", "Holdout")
     assert has_element?(view, "#path-mission-34")
     assert has_element?(view, "#path-mission-156")
-    assert html =~ "!teleport location 7760"
+    assert html =~ "/c teleport location 7760"
     assert html =~ "Offline: stored progress is edited"
   end
 

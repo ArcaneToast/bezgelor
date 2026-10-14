@@ -22,7 +22,7 @@ defmodule BezgelorWorld.Scripts.CrimelordsOfWhitevale do
   The events themselves (their chain of objectives, their creatures, the variant played) are
   `Scripts.CrimelordsOfWhitevale.Event`; this script starts them, hears them finish and relays the votes.
 
-  GM signals: `!script signal gang_<darkspur|redmoon|protostar>` (before the vote), `event_<id>` (start that sub-event now,
+  GM signals: `/c script signal gang_<darkspur|redmoon|protostar>` (before the vote), `event_<id>` (start that sub-event now,
   outside the rounds), `skip` (finish the running sub-event as a success).
   """
   use BezgelorWorld.Script, map: 1323

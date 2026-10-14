@@ -80,7 +80,7 @@ defmodule BezgelorWorld.BugReport.Context do
 
   @doc """
   The light part of `capture/2`, for the other player commands that record where the player
-  stood (`!remember`): character, world, position, server, the chosen quest and the target. No
+  stood (`/c remember`): character, world, position, server, the chosen quest and the target. No
   events, no log lines, no casts. Same privacy rules (no chat, e-mail or IP). Same `opts`.
   """
   @spec basics(map(), keyword()) :: map()
@@ -254,7 +254,7 @@ defmodule BezgelorWorld.BugReport.Context do
   end
 
   @doc """
-  The player's current quests for the `!bug` quest list: `[%{id, title}]`, active quests
+  The player's current quests for the `/c bug` quest list: `[%{id, title}]`, active quests
   (accepted or achieved) in quest id order, those without a title left out.
   """
   @spec current_quests(integer() | nil) :: [%{id: integer(), title: String.t()}]
@@ -274,7 +274,7 @@ defmodule BezgelorWorld.BugReport.Context do
     end)
   end
 
-  @doc "The player's last distinct abilities for the `!bug` combat list: `[%{id, name}]`, newest first."
+  @doc "The player's last distinct abilities for the `/c bug` combat list: `[%{id, name}]`, newest first."
   @spec recent_abilities(integer() | nil) :: [%{id: integer(), name: String.t()}]
   def recent_abilities(character_id) do
     character_id

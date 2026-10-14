@@ -122,7 +122,7 @@ defmodule BezgelorWorld.BindPoint do
   @doc """
   Where a recall to the bind point arrives, as a `BezgelorProtocol.Teleport`
   location (`%{world_id, zone_id, position, rotation}`). Used by Recall,
-  `!teleport transmat`, `!stuck`, the Holo-Crypt at a terminal and the housing
+  `/c teleport transmat`, `/c stuck`, the Holo-Crypt at a terminal and the housing
   exit.
 
   The terminal's own position is the foot of its model, about a metre below the

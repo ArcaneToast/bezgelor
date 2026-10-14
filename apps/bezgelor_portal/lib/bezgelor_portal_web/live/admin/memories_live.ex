@@ -1,6 +1,6 @@
 defmodule BezgelorPortalWeb.Admin.MemoriesLive do
   @moduledoc """
-  What players remember of the original game, recorded with `!remember`, for staff
+  What players remember of the original game, recorded with `/c remember`, for staff
   (`memories.view`; marking one reviewed, used or dismissed needs `memories.review`). A memory is
   a lead for the ground-truth workflow, not a fact (docs/design/player-commands.md): the list
   groups what is waiting by creature, quest and zone, and the detail page shows the text, where the
@@ -172,7 +172,7 @@ defmodule BezgelorPortalWeb.Admin.MemoriesLive do
       <div>
         <h1 class="text-2xl font-bold">Player memories</h1>
         <p class="text-base-content/70">
-          What players remember of the original game, recorded with <code>!remember</code>. Leads for the ground-truth workflow;
+          What players remember of the original game, recorded with <code>/c remember</code>. Leads for the ground-truth workflow;
           <code>mix bezgelor.memories</code> lists them by creature, quest and zone and flags those that touch a labelled guess.
         </p>
       </div>

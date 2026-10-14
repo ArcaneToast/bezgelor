@@ -4,36 +4,36 @@ Found something wrong in the game? Tell us from inside the game. It takes a minu
 need to leave or open a website. Your report goes straight to the people who build Bezgelor,
 together with the details they need to find the problem.
 
-There are two ways to report: typing `!bug` in chat, or using the game's own **Report a Bug**
+There are two ways to report: typing `/c bug` in chat, or using the game's own **Report a Bug**
 window. Both send the same kind of report.
 
-## The quick way: `!bug` in chat
+## The quick way: `/c bug` in chat
 
-Type `!bug` in any chat channel and press Enter. The game asks you a few short questions. You
-answer by typing `!bug` followed by a number from the list, or by `!bug` followed by your own
+Type `/c bug` and press Enter ([typing commands](typing-commands.md)). The game asks you a few short questions. You
+answer by typing `/c bug` followed by a number from the list, or by `/c bug` followed by your own
 words.
 
 **Example:** a quest objective that didn't count.
 
 ```
-You:  !bug
+You:  /c bug
 Game: Let's report a problem. Which part of the game is it about?
       1. Quest  2. Combat or an ability  3. An item or a vendor
       4. A character in the world (NPC or creature)  5. Housing
       6. Crafting  7. PvP or an instance  8. Something else
-You:  !bug 1
+You:  /c bug 1
 Game: Which quest is it?
       1. Reporting for Duty
       0. None of these
-You:  !bug 1
+You:  /c bug 1
 Game: What went wrong?
       1. An objective didn't count  2. The quest didn't appear or I can't get it
       3. I can't hand it in  4. Something else
-You:  !bug 1
+You:  /c bug 1
 Game: Now tell me what happened in your own words, in one message.
-You:  !bug I killed three yetis and the tracker still says 0
-Game: Here is your report. ... Send it? !bug yes to send, !bug cancel to stop.
-You:  !bug yes
+You:  /c bug I killed three yetis and the tracker still says 0
+Game: Here is your report. ... Send it? /c bug yes to send, /c bug cancel to stop.
+You:  /c bug yes
 Game: Thank you! Your report (number 12) was sent to the developers.
 ```
 
@@ -41,13 +41,13 @@ Game: Thank you! Your report (number 12) was sent to the developers.
 
 | Type | What it does |
 |---|---|
-| `!bug` | Start a report |
-| `!bug 3` | Pick option 3 from the list the game just showed you |
-| `!bug` and your own words | Describe the problem (up to 500 characters). You can do this at any step, even first. |
-| `!bug yes` | Send the report after you've checked the summary |
-| `!bug cancel` | Stop. Nothing is sent. |
-| `!bug status` | See your recent reports and where each one stands |
-| `!bug help` | A short reminder of these commands |
+| `/c bug` | Start a report |
+| `/c bug 3` | Pick option 3 from the list the game just showed you |
+| `/c bug` and your own words | Describe the problem (up to 500 characters). You can do this at any step, even first. |
+| `/c bug yes` | Send the report after you've checked the summary |
+| `/c bug cancel` | Stop. Nothing is sent. |
+| `/c bug status` | See your recent reports and where each one stands |
+| `/c bug help` | A short reminder of these commands |
 
 If you walk away in the middle, the report is cancelled after 10 minutes.
 
@@ -61,7 +61,7 @@ If you walk away in the middle, the report is cancelled after 10 minutes.
   left it" is more useful than "combat is broken".
 - **If you remember how it worked in the original WildStar, say so.** Bezgelor is rebuilt from
   what survives of the original game, and some details are our best guess. Your memory is
-  evidence we can't get any other way. `!remember` is made for it
+  evidence we can't get any other way. `/c remember` is made for it
   ([remembering the original game](remembering-the-original.md)).
 - **One problem per report.** Two separate bugs are easier to fix as two reports.
 
@@ -82,11 +82,11 @@ cheating). Those reports go to the staff, not to the bug list.
    whether the problem was confirmed, fixed, already known (a duplicate), or something we've
    decided not to change. Sometimes it includes a short note from the developer.
 
-You can check at any time with `!bug status`.
+You can check at any time with `/c bug status`.
 
-You can send a report every 10 seconds, and up to 20 in an hour. If you reach the limit, `!bug`
+You can send a report every 10 seconds, and up to 20 in an hour. If you reach the limit, `/c bug`
 tells you straight away how long to wait, before you write anything. A report that was already
-written when the limit was reached is kept: type `!bug yes` when the time is up to send it.
+written when the limit was reached is kept: type `/c bug yes` when the time is up to send it.
 
 ## What a report includes
 
@@ -103,13 +103,13 @@ A report **doesn't** include your chat messages or whispers, your e-mail address
 address. The only text in it is what you wrote. Reports are read by the people who work on
 Bezgelor. The public bug list never shows your character name or account.
 
-## When not to use `!bug`
+## When not to use `/c bug`
 
-- **Stuck in the scenery?** Type `!stuck` first. After ten seconds of standing still it moves you
-  to a safe place ([getting unstuck](getting-unstuck.md)). Then `!bug` the place where it happened,
+- **Stuck in the scenery?** Type `/c stuck` first. After ten seconds of standing still it moves you
+  to a safe place ([getting unstuck](getting-unstuck.md)). Then `/c bug` the place where it happened,
   because a spot that traps players is a bug we want to fix.
-- **Not sure why something does not work?** `!why` explains what the game can see
-  ([asking why](asking-why.md)), and tells you to `!bug` it when it sees nothing wrong.
-- **Can't log in, or lost something valuable?** Use `!bug` if you can still play. If you
+- **Not sure why something does not work?** `/c why` explains what the game can see
+  ([asking why](asking-why.md)), and tells you to `/c bug` it when it sees nothing wrong.
+- **Can't log in, or lost something valuable?** Use `/c bug` if you can still play. If you
   can't get into the game, ask on Discord or open an issue on GitHub (links are on the website).
 - **A problem with another player:** use the game's Report Player window.

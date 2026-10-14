@@ -70,4 +70,4 @@ arena.
 We will switch to the original rules once we have tested the game together; the change is
 announced first.
 
-Found something odd about dying? Type `!bug` and tell us ([how to report a bug](reporting-bugs.md)).
+Found something odd about dying? Type `/c bug` and tell us ([how to report a bug](reporting-bugs.md)).

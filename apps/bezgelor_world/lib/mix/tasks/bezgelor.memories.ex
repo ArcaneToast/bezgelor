@@ -1,8 +1,8 @@
 defmodule Mix.Tasks.Bezgelor.Memories do
-  @shortdoc "List unreviewed player memories (!remember) by creature, quest and zone, flagging labelled guesses"
+  @shortdoc "List unreviewed player memories (/c remember) by creature, quest and zone, flagging labelled guesses"
 
   @moduledoc """
-  Lists the memories players recorded with `!remember` that nobody has reviewed, grouped by
+  Lists the memories players recorded with `/c remember` that nobody has reviewed, grouped by
   creature, by quest and by zone, and flags those that touch a labelled guess in
   `docs/community/wildstar-delta.md` (`BezgelorWorld.Memory.Triage`,
   docs/design/player-commands.md). A memory is a lead for the ground-truth workflow, not a

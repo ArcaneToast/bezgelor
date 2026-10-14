@@ -57,10 +57,10 @@ defmodule BezgelorPortalWeb.DashboardLive do
       <section class="mt-8" id="my-bug-reports">
         <h2 class="text-xl font-semibold mb-1">My bug reports</h2>
         <p class="text-base-content/70 text-sm mb-3">
-          Problems you reported in the game with <code>!bug</code> or the Report a Bug window, and what became of them.
+          Problems you reported in the game with <code>/c bug</code> or the Report a Bug window, and what became of them.
         </p>
         <p :if={@bug_reports == []} class="text-base-content/50">
-          You have not sent any reports. In the game, type <code>!bug</code> in the chat window to start (<a href="/help/reporting-bugs" class="link">how it works</a>).
+          You have not sent any reports. In the game, type <code>/c bug</code> in the chat window to start (<a href="/help/reporting-bugs" class="link">how it works</a>).
         </p>
         <div :if={@bug_reports != []} class="overflow-x-auto">
           <table class="table table-sm bg-base-100">

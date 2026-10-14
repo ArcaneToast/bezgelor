@@ -90,11 +90,11 @@ defmodule BezgelorPortalWeb.SiteComponents do
 
   @doc """
   Inline "where to ask" words: `Discord or a GitHub issue` while a Discord invite is set,
-  `a GitHub issue` (and, with `bug`, `!bug` in the game) while it is not. Reads
+  `a GitHub issue` (and, with `bug`, `/c bug` in the game) while it is not. Reads
   `BezgelorPortalWeb.Community`.
   """
   attr :class, :string, default: "underline"
-  attr :bug, :boolean, default: true, doc: "mention the in-game !bug command when there is no Discord"
+  attr :bug, :boolean, default: true, doc: "mention the in-game /c bug command when there is no Discord"
 
   def contact_links(assigns) do
     ~H"""
@@ -102,7 +102,7 @@ defmodule BezgelorPortalWeb.SiteComponents do
       <a href={url} class={@class} target="_blank" rel="noopener">Discord</a>
       or a <a href={Community.issues_url()} class={@class} rel="noopener">GitHub issue</a>
     <% else %>
-      a <a href={Community.issues_url()} class={@class} rel="noopener">GitHub issue</a><%= if @bug do %>, or <code>!bug</code> in the game<% end %>
+      a <a href={Community.issues_url()} class={@class} rel="noopener">GitHub issue</a><%= if @bug do %>, or <code>/c bug</code> in the game<% end %>
     <% end %>
     """
   end

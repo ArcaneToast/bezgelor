@@ -1,22 +1,28 @@
 defmodule BezgelorWorld.Handler.ClientChatHandler do
   @moduledoc """
   ClientChat (NexusForever `ClientChatHandler`): lines starting with `!` are
-  commands; everything else would go to the chat channels, which aren't ported
-  yet (logged and dropped, as before this handler existed).
+  commands; everything else goes to the chat channels.
+
+  Players type commands as `/c <command>`: the client's own `/c` slash command
+  sends ClientCheat, which `BezgelorWorld.Handler.ClientCheatHandler` runs
+  through `run_command/3` like a `!` line. `!` in chat keeps working (pressing
+  `!` outside the chat box fires an action bar slot, `/` opens the chat box);
+  replies and help name the `/c` form. Research:
+  `docs/research/2026-10-14-slash-commands.md`.
 
   For a command NexusForever first sends ServerChatAccept (echoing the line's
   ChatMessageId), then runs it; replies are System-channel ServerChat lines.
 
   Commands (NexusForever `TeleportCommandCategory`, aliases teleport/port/tele):
 
-    * `!teleport coordinates <x> <y> <z> [worldId]` - to a position, in the
+    * `/c teleport coordinates <x> <y> <z> [worldId]` - to a position, in the
       current world unless a world id is given
-    * `!teleport location <worldLocation2Id>` - to a WorldLocation2 entry,
+    * `/c teleport location <worldLocation2Id>` - to a WorldLocation2 entry,
       facing as it says
-    * `!teleport transmat <name>` - to a Transmat Terminal's arrival spot,
+    * `/c teleport transmat <name>` - to a Transmat Terminal's arrival spot,
       matched by name (exact, then prefix, then substring)
 
-  `!teleport name <zone>` (a localized text search in NexusForever) isn't
+  `/c teleport name <zone>` (a localized text search in NexusForever) isn't
   ported. NexusForever gates commands by RBAC permission; here the account
   needs the portal's `characters.teleport` permission unless
   `config :bezgelor_world, gm_commands_for_all: true` (set in dev).
@@ -56,20 +62,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
         unit_id: state.session_data[:entity_guid] || 0
       })
 
-    # gm.command on the event stream: the verb only, never the arguments' text. (`!bug` is for
-    # every player and has its own bug.* events.)
-    verb = command |> String.split() |> List.first()
-
-    if verb not in BezgelorWorld.PlayerCommands.verbs() do
-      Bezgelor.Events.emit(:gm_command, %{
-        character_id: state.session_data[:character_id],
-        account_id: state.session_data[:account_id],
-        command: verb,
-        allowed: allowed?(state)
-      })
-    end
-
-    {packets, state} = command(command, state)
+    {packets, state} = run_command(command, :chat, state)
     {:reply_multi_world_encrypted, [{:server_chat_accept, accept} | packets], state}
   end
 
@@ -254,7 +247,41 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
   defp packet(%module{} = packet), do: {module.opcode(), encode(packet)}
 
   @doc """
-  Run a command line (without the `!`). Returns the packets to send and the
+  Run a command the player typed, either as a chat line starting with `!` (`via: :chat`) or
+  with the client's own `/c` slash command, which arrives as ClientCheat (`via: :slash`,
+  `BezgelorWorld.Handler.ClientCheatHandler`). `line` is the text after the prefix. Records
+  `gm.command` (the verb only, never the arguments) for commands that are not player commands,
+  and `[:bezgelor, :chat_command, :run]` telemetry for all. Returns the reply packets and the
+  new connection state.
+  """
+  @spec run_command(String.t(), :chat | :slash, map()) :: {[{atom(), binary()}], map()}
+  def run_command(line, via, state) do
+    verb = line |> String.split() |> List.first()
+    player? = verb in BezgelorWorld.PlayerCommands.verbs()
+
+    Logger.debug("[Commands] #{inspect(verb)} via #{via}",
+      character_id: state.session_data[:character_id]
+    )
+
+    # gm.command on the event stream: the verb only, never the arguments' text. (`/c bug` is for
+    # every player and has its own bug.* events.)
+    if not player? do
+      Bezgelor.Events.emit(:gm_command, %{
+        character_id: state.session_data[:character_id],
+        account_id: state.session_data[:account_id],
+        command: verb,
+        allowed: allowed?(state),
+        via: via
+      })
+    end
+
+    :telemetry.execute([:bezgelor, :chat_command, :run], %{count: 1}, %{via: via, player_command: player?})
+
+    command(line, state)
+  end
+
+  @doc """
+  Run a command line (without the `!` or `/c`). Returns the packets to send and the
   new connection state.
   """
   @spec command(String.t(), map()) :: {[{atom(), binary()}], map()}
@@ -445,29 +472,29 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
       ["help" | _] ->
         reply(
           state,
-          "For everyone (each answers help): !bug | !remember | !stuck | !why | !progress. " <>
-            "Commands: !teleport coordinates <x> <y> <z> [world] | !teleport location <id> | " <>
-            "!teleport transmat <name> | " <>
-            "!character xp <amount> | !character level <level> | " <>
-            "!character resource <vital> <amount> | !item add <id> [quantity] | " <>
-            "!currency character add credits <amount> | !path [xp <n> | mission complete|reset <id> | holdout <id> | scanbot | " <>
-            "activate <path> | unlock <path>] | !mount unlock|summon <spell4Id> | !mount dismount | " <>
-            "!achievement grant|revoke|progress|info | !title add|revoke|set|clear|all|none|list | " <>
-            "!reputation add|set|reset|list | " <>
-            "!account currency|item|entitlement ... | !currency account add|remove|set <currency> <amount> | " <>
-            "!store mode|list|info|on|off|price|reset|buy ... | !rewardtrack list|points|reset | !dailylogin [set|claim|reset] | " <>
-            "!costume unlock|forget|list|wear|clear | !dye unlock|list | !pet flair|vanity|summon|dismiss|list | " <>
-            "!script list|errors|reload|signal <name>|cinematic <name>|damage <percent> | " <>
-            "!loot pinata [nodisplay|unit|notify|faction] [copper]|pinata kill|pinatas [on|off] | " <>
-            "!event list|start <id>|stop <id>|advance <id> <obj> [n]|activate <id> <obj> | " <>
-            "!challenge list|unlock|start|abandon|cooldown <id>|advance <id> [n] | " <>
-            "!guild [create <name>|circle <name>|influence <n>|money <n>|give <tab> <item> [n]|perk <id>|disband|leader <name>] | " <>
-            "!bank [buyslot|slots <n>|give <id> [n]] | " <>
-            "!durability [set <pct>|repair] | !bindpoint [set <id>|clear] | !recall reset | " <>
-            "!death [kill|revive|cooldown|mode gentle|retail] | " <>
-            "!instance enter <world> [veteran] [prime]|join <world> <id>|leave|reset [all|<world>]|kill|list|info | " <>
-            "!datacube grant|volume|revoke|list | !archive unlock|revoke|list | !map reveal|hide|info | " <>
-            "!tutorial send|reset|list | !zonecompletion"
+          "For everyone (each answers help): /c bug | /c remember | /c stuck | /c why | /c progress. " <>
+            "Commands: /c teleport coordinates <x> <y> <z> [world] | /c teleport location <id> | " <>
+            "/c teleport transmat <name> | " <>
+            "/c character xp <amount> | /c character level <level> | " <>
+            "/c character resource <vital> <amount> | /c item add <id> [quantity] | " <>
+            "/c currency character add credits <amount> | /c path [xp <n> | mission complete|reset <id> | holdout <id> | scanbot | " <>
+            "activate <path> | unlock <path>] | /c mount unlock|summon <spell4Id> | /c mount dismount | " <>
+            "/c achievement grant|revoke|progress|info | /c title add|revoke|set|clear|all|none|list | " <>
+            "/c reputation add|set|reset|list | " <>
+            "/c account currency|item|entitlement ... | /c currency account add|remove|set <currency> <amount> | " <>
+            "/c store mode|list|info|on|off|price|reset|buy ... | /c rewardtrack list|points|reset | /c dailylogin [set|claim|reset] | " <>
+            "/c costume unlock|forget|list|wear|clear | /c dye unlock|list | /c pet flair|vanity|summon|dismiss|list | " <>
+            "/c script list|errors|reload|signal <name>|cinematic <name>|damage <percent> | " <>
+            "/c loot pinata [nodisplay|unit|notify|faction] [copper]|pinata kill|pinatas [on|off] | " <>
+            "/c event list|start <id>|stop <id>|advance <id> <obj> [n]|activate <id> <obj> | " <>
+            "/c challenge list|unlock|start|abandon|cooldown <id>|advance <id> [n] | " <>
+            "/c guild [create <name>|circle <name>|influence <n>|money <n>|give <tab> <item> [n]|perk <id>|disband|leader <name>] | " <>
+            "/c bank [buyslot|slots <n>|give <id> [n]] | " <>
+            "/c durability [set <pct>|repair] | /c bindpoint [set <id>|clear] | /c recall reset | " <>
+            "/c death [kill|revive|cooldown|mode gentle|retail] | " <>
+            "/c instance enter <world> [veteran] [prime]|join <world> <id>|leave|reset [all|<world>]|kill|list|info | " <>
+            "/c datacube grant|volume|revoke|list | /c archive unlock|revoke|list | /c map reveal|hide|info | " <>
+            "/c tutorial send|reset|list | /c zonecompletion"
         )
 
       [] ->
@@ -490,7 +517,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
         reply(state, "Granted #{n} experience.")
 
       _ ->
-        reply(state, "Usage: !character xp <amount>")
+        reply(state, "Usage: /c character xp <amount>")
     end
   end
 
@@ -502,7 +529,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
       zone_cast(state, &Instance.grant_xp_to(&1, &2, min, @xp_reason_cheat))
       reply(state, "Raising your level to #{n}.")
     else
-      _ -> reply(state, "Usage: !character level <level> (2-50)")
+      _ -> reply(state, "Usage: /c character level <level> (2-50)")
     end
   end
 
@@ -515,7 +542,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
       zone_cast(state, &Instance.change_vital(&1, &2, v, n))
       reply(state, "Resource #{v} changed by #{n}.")
     else
-      _ -> reply(state, "Usage: !character resource <vital> <amount>")
+      _ -> reply(state, "Usage: /c character resource <vital> <amount>")
     end
   end
 
@@ -523,7 +550,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
     do:
       reply(
         state,
-        "Usage: !character xp <amount> | !character level <level> | !character resource <vital> <amount>"
+        "Usage: /c character xp <amount> | /c character level <level> | /c character resource <vital> <amount>"
       )
 
   defp item(["add", id | rest], state) do
@@ -540,13 +567,13 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
          system("Added item #{item_id} x#{count}."), state}
     else
       {:error, :item_inventory_full} -> reply(state, "Your inventory is full.")
-      _ -> reply(state, "Usage: !item add <itemId> [quantity]")
+      _ -> reply(state, "Usage: /c item add <itemId> [quantity]")
     end
   rescue
     _ -> reply(state, "Unknown item.")
   end
 
-  defp item(_args, state), do: reply(state, "Usage: !item add <itemId> [quantity]")
+  defp item(_args, state), do: reply(state, "Usage: /c item add <itemId> [quantity]")
 
   defp currency(["character", "add", type, amount], state) when type in ["credits", "1"] do
     with {n, ""} when n > 0 <- Integer.parse(amount),
@@ -556,11 +583,11 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
       update = ServerCombatReward.currency(1, currency.gold)
       {[{:server_combat_reward, encode(update)}] ++ system("Added #{n} credits."), state}
     else
-      _ -> reply(state, "Usage: !currency character add credits <amount>")
+      _ -> reply(state, "Usage: /c currency character add credits <amount>")
     end
   end
 
-  defp currency(_args, state), do: reply(state, "Usage: !currency character add credits <amount>")
+  defp currency(_args, state), do: reply(state, "Usage: /c currency character add credits <amount>")
 
   # Mounts (no NexusForever command): unlock a mount spell as its UnlockMount
   # item would, cast it, or get off. E.g. 2823 "[PMOUNT] Summon Spell - Ground
@@ -592,7 +619,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
 
   defp mount(_args, state),
     do:
-      reply(state, "Usage: !mount unlock <spell4Id> | !mount summon <spell4Id> | !mount dismount")
+      reply(state, "Usage: /c mount unlock <spell4Id> | /c mount summon <spell4Id> | /c mount dismount")
 
   defp mount_spell?(spell4_id) do
     spell4_id
@@ -609,15 +636,15 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
         reply(state, "Your target now attacks with spell #{spell4_id} (0 = its own).")
 
       _ ->
-        reply(state, "Usage: !creature attack <spell4Id> (on your target; 0 restores it)")
+        reply(state, "Usage: /c creature attack <spell4Id> (on your target; 0 restores it)")
     end
   end
 
   # -- path (NexusForever PathCommandCategory, plus mission completion) ---------
 
-  @path_usage "Usage: !path | !path xp <amount> | !path mission complete|reset <missionId> | " <>
-                "!path holdout <missionId> [cancel] | !path scanbot | !path node <missionId> <index> | " <>
-                "!path activate <path> | !path unlock <path> (path: soldier, settler, scientist, explorer or 0-3)"
+  @path_usage "Usage: /c path | /c path xp <amount> | /c path mission complete|reset <missionId> | " <>
+                "/c path holdout <missionId> [cancel] | /c path scanbot | /c path node <missionId> <index> | " <>
+                "/c path activate <path> | /c path unlock <path> (path: soldier, settler, scientist, explorer or 0-3)"
 
   defp path([], state), do: path(["info"], state)
 
@@ -793,7 +820,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
          {:ok, world_id} <- world_arg(rest, state) do
       start_teleport(state, %{world_id: world_id, position: List.to_tuple(position)})
     else
-      _ -> reply(state, "Usage: !teleport coordinates <x> <y> <z> [worldId]")
+      _ -> reply(state, "Usage: /c teleport coordinates <x> <y> <z> [worldId]")
     end
   end
 
@@ -806,7 +833,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
         end
 
       _ ->
-        reply(state, "Usage: !teleport location <worldLocation2Id>")
+        reply(state, "Usage: /c teleport location <worldLocation2Id>")
     end
   end
 
@@ -841,13 +868,13 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
   end
 
   defp teleport(["name" | _], state),
-    do: reply(state, "!teleport name isn't supported yet; use !teleport location <id>.")
+    do: reply(state, "/c teleport name isn't supported yet; use /c teleport location <id>.")
 
   defp teleport(_args, state) do
     reply(
       state,
-      "Usage: !teleport coordinates <x> <y> <z> [worldId] | !teleport location <worldLocation2Id> | " <>
-        "!teleport transmat <name>"
+      "Usage: /c teleport coordinates <x> <y> <z> [worldId] | /c teleport location <worldLocation2Id> | " <>
+        "/c teleport transmat <name>"
     )
   end
 

@@ -78,12 +78,12 @@ defmodule BezgelorPortalWeb.DiscordLinksTest do
 
       download = conn |> get("/download") |> html_response(200)
       assert download =~ "GitHub issue"
-      assert download =~ "!bug"
+      assert download =~ "/c bug"
       refute download =~ ">Discord</a>"
 
       about = conn |> get("/about") |> html_response(200)
       assert about =~ "GitHub issues"
-      assert about =~ "!bug"
+      assert about =~ "/c bug"
 
       news = conn |> get("/news") |> html_response(200)
       assert news =~ "Follow on GitHub"
@@ -93,7 +93,7 @@ defmodule BezgelorPortalWeb.DiscordLinksTest do
       assert community =~ "github.com/jrimmer/bezgelor"
 
       footer_support = conn |> get("/") |> html_response(200)
-      assert footer_support =~ "!bug"
+      assert footer_support =~ "/c bug"
       assert footer_support =~ "github.com/jrimmer/bezgelor/issues"
     end
   end

@@ -3,12 +3,12 @@ defmodule BezgelorWorld.Appearance.Commands do
   The GM chat commands of the account layer, costumes, dyes and pets
   (`ClientChatHandler` checks the permission and sends the reply):
 
-      !account currency list | add <currency> <amount> | remove <currency> <amount> | set <currency> <amount>
-      !account item list | add <accountItemId> [pending] | remove <inventoryId>
-      !account entitlement list | add <id> <n> | set <id> <n>
-      !costume unlock <itemId> | forget <itemId> | list | wear <index|none> | clear
-      !dye unlock <entryId|all> | list
-      !pet flair <petFlairId> | vanity <spell4Id> | summon <creatureId> | dismiss | list
+      /c account currency list | add <currency> <amount> | remove <currency> <amount> | set <currency> <amount>
+      /c account item list | add <accountItemId> [pending] | remove <inventoryId>
+      /c account entitlement list | add <id> <n> | set <id> <n>
+      /c costume unlock <itemId> | forget <itemId> | list | wear <index|none> | clear
+      /c dye unlock <entryId|all> | list
+      /c pet flair <petFlairId> | vanity <spell4Id> | summon <creatureId> | dismiss | list
 
   `<currency>` is an AccountCurrencyType id or name (servicetoken, omnibits,
   ncoins, ...). These stand in for the shop and the item flows that are not
@@ -61,7 +61,7 @@ defmodule BezgelorWorld.Appearance.Commands do
     end
   end
 
-  # -- !account ----------------------------------------------------------------------------
+  # -- /c account ----------------------------------------------------------------------------
 
   defp do_run("account", ["currency", "list"], ctx) do
     balances = Currencies.balances(ctx.account_id)
@@ -92,7 +92,7 @@ defmodule BezgelorWorld.Appearance.Commands do
         {:error, reason} -> {"Refused: #{reason}.", [], []}
       end
     else
-      _ -> {"Usage: !account currency add|remove|set <currency id or name> <amount>", [], []}
+      _ -> {"Usage: /c account currency add|remove|set <currency id or name> <amount>", [], []}
     end
   end
 
@@ -116,7 +116,7 @@ defmodule BezgelorWorld.Appearance.Commands do
         {:error, :unknown_item} -> {"No account item #{item_id} in AccountItem.tbl.", [], []}
       end
     else
-      _ -> {"Usage: !account item add <accountItemId> [pending]", [], []}
+      _ -> {"Usage: /c account item add <accountItemId> [pending]", [], []}
     end
   end
 
@@ -143,23 +143,23 @@ defmodule BezgelorWorld.Appearance.Commands do
         {:error, reason} -> {"Refused: #{reason}.", [], []}
       end
     else
-      _ -> {"Usage: !account entitlement add|set <entitlementId> <count>", [], []}
+      _ -> {"Usage: /c account entitlement add|set <entitlementId> <count>", [], []}
     end
   end
 
   defp do_run("account", _, _ctx),
     do:
-      {"Usage: !account currency list|add|remove|set ... | !account item list|add <id> [pending] | " <>
-         "!account entitlement list|add|set <id> <n>", [], []}
+      {"Usage: /c account currency list|add|remove|set ... | /c account item list|add <id> [pending] | " <>
+         "/c account entitlement list|add|set <id> <n>", [], []}
 
-  # -- !costume ----------------------------------------------------------------------------
+  # -- /c costume ----------------------------------------------------------------------------
 
   defp do_run("costume", ["unlock", id], ctx) do
     with {item_id, ""} <- Integer.parse(id) do
       {packets, effects} = Wardrobe.unlock_item_id(ctx, item_id, free: true)
       {"Unlocking item #{item_id} for the wardrobe.", packets, effects}
     else
-      _ -> {"Usage: !costume unlock <itemId>", [], []}
+      _ -> {"Usage: /c costume unlock <itemId>", [], []}
     end
   end
 
@@ -168,7 +168,7 @@ defmodule BezgelorWorld.Appearance.Commands do
       {packets, effects} = Wardrobe.forget_item(ctx, item_id)
       {"Forgetting item #{item_id}.", packets, effects}
     else
-      _ -> {"Usage: !costume forget <itemId>", [], []}
+      _ -> {"Usage: /c costume forget <itemId>", [], []}
     end
   end
 
@@ -196,7 +196,7 @@ defmodule BezgelorWorld.Appearance.Commands do
         {:error, reason} -> {"Refused: #{reason}.", [], []}
       end
     else
-      _ -> {"Usage: !costume wear <index|none>", [], []}
+      _ -> {"Usage: /c costume wear <index|none>", [], []}
     end
   end
 
@@ -206,9 +206,9 @@ defmodule BezgelorWorld.Appearance.Commands do
   end
 
   defp do_run("costume", _, _ctx),
-    do: {"Usage: !costume unlock <itemId> | forget <itemId> | list | wear <index|none> | clear", [], []}
+    do: {"Usage: /c costume unlock <itemId> | forget <itemId> | list | wear <index|none> | clear", [], []}
 
-  # -- !dye --------------------------------------------------------------------------------
+  # -- /c dye --------------------------------------------------------------------------------
 
   defp do_run("dye", ["unlock", "all"], ctx) do
     packets = Unlocks.unlock_all(ctx.account_id)
@@ -220,7 +220,7 @@ defmodule BezgelorWorld.Appearance.Commands do
       {_status, packets} = Unlocks.unlock(ctx.account_id, entry)
       {"Unlocking dye entry #{entry}.", packets, []}
     else
-      _ -> {"Usage: !dye unlock <genericUnlockEntryId|all>", [], []}
+      _ -> {"Usage: /c dye unlock <genericUnlockEntryId|all>", [], []}
     end
   end
 
@@ -229,9 +229,9 @@ defmodule BezgelorWorld.Appearance.Commands do
     {"Dye entries unlocked (#{length(entries)}): #{entries |> Enum.take(60) |> Enum.join(", ")}", [], []}
   end
 
-  defp do_run("dye", _, _ctx), do: {"Usage: !dye unlock <entryId|all> | list", [], []}
+  defp do_run("dye", _, _ctx), do: {"Usage: /c dye unlock <entryId|all> | list", [], []}
 
-  # -- !pet --------------------------------------------------------------------------------
+  # -- /c pet --------------------------------------------------------------------------------
 
   defp do_run("pet", ["flair", id], ctx), do: zone_effect(ctx, :unlock_pet_flair, id, "Unlocking pet flair")
   defp do_run("pet", ["vanity", id], ctx), do: zone_effect(ctx, :unlock_vanity_pet, id, "Unlocking vanity pet spell")
@@ -255,7 +255,7 @@ defmodule BezgelorWorld.Appearance.Commands do
   end
 
   defp do_run("pet", _, _ctx),
-    do: {"Usage: !pet flair <petFlairId> | vanity <spell4Id> | summon <creatureId> | dismiss | list", [], []}
+    do: {"Usage: /c pet flair <petFlairId> | vanity <spell4Id> | summon <creatureId> | dismiss | list", [], []}
 
   defp do_run(other, _, _ctx), do: {"Unknown command #{other}", [], []}
 
@@ -267,7 +267,7 @@ defmodule BezgelorWorld.Appearance.Commands do
       ZoneInstance.appearance_effect(zone_id, guid, kind, n)
       {"#{label} #{n}.", [], []}
     else
-      _ -> {"Usage: !pet flair|vanity|summon <id> (and be in the world)", [], []}
+      _ -> {"Usage: /c pet flair|vanity|summon <id> (and be in the world)", [], []}
     end
   end
 

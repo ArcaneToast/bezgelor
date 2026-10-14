@@ -1,6 +1,6 @@
 defmodule BezgelorWorld.Why.Item do
   @moduledoc """
-  Why an item cannot be used or equipped (`!why <item name>`, docs/design/player-commands.md).
+  Why an item cannot be used or equipped (`/c why <item name>`, docs/design/player-commands.md).
 
   The server's one check on who may wear an item is `BezgelorWorld.Marketplace.Rules.equippable_by?/5`
   (the Item2 columns `required_level`, `class_required`, `race_required` and `faction_required`,

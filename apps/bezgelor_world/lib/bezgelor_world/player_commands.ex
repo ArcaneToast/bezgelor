@@ -6,14 +6,14 @@ defmodule BezgelorWorld.PlayerCommands do
 
   | command | module |
   |---|---|
-  | `!bug` | `BezgelorWorld.BugReport.Chat` (docs/design/bug-reports.md) |
-  | `!remember` | `BezgelorWorld.Memory.Chat` |
-  | `!stuck` | `BezgelorWorld.Stuck.Chat` |
-  | `!why` | `BezgelorWorld.Why.Chat` |
-  | `!progress` | `BezgelorWorld.Guess.Chat` |
+  | `/c bug` | `BezgelorWorld.BugReport.Chat` (docs/design/bug-reports.md) |
+  | `/c remember` | `BezgelorWorld.Memory.Chat` |
+  | `/c stuck` | `BezgelorWorld.Stuck.Chat` |
+  | `/c why` | `BezgelorWorld.Why.Chat` |
+  | `/c progress` | `BezgelorWorld.Guess.Chat` |
 
   `verbs/0` is the list the chat handler uses to leave them out of the `gm.command` event.
-  `!guess` and `!wip` are silent aliases of `!progress`.
+  `/c guess` and `/c wip` are silent aliases of `/c progress`.
   """
 
   alias BezgelorWorld.BugReport.Activity

@@ -2138,6 +2138,27 @@ vendor and bind prompts itself; the server supplies the data and the rules.
   designed, dev-only in practice.
 - **`!character xp`** grants with ExpReason Cheat; **`!character level`** takes
   2-50. Status: NF-default / NF deviation (see Experience).
+- **`/c <command>` is how players type commands** (2026-10-14): the client's own `/c` and
+  `/cc` console commands send their text as ClientCheat, which runs the same dispatch,
+  permissions and replies as a `!` chat line. Basis: decompiled client (`0x14053b4a0`
+  registers them, `0x14063fb10` sends 0x03E0); a made-up `/word` is never sent (ChatLog.lua
+  `OnChatInputReturn`); NF also routes ClientCheat to its command manager. `!` in chat is
+  kept. Where: `handler/client_cheat_handler.ex`, `ClientChatHandler.run_command/3`. Status:
+  designed (docs/research/2026-10-14-slash-commands.md).
+- **Replies, usage lines and help name the `/c` form** (`/c stuck cancel`, `Usage: /c
+  teleport ...`), also when the player typed `!`. Basis: one form to learn, the one that works
+  with the chat box closed. Where: every command module's text. Status: designed.
+- **`/c` text is trimmed and a leading `!` or `/` dropped** (`/c !stuck` works); **`/c` alone
+  lists the player commands**. Basis: forgiving input for players used to `!`. Where:
+  `ClientCheatHandler.normalize/1`. Status: designed.
+- **No ServerChatAccept for `/c`**: ClientCheat has no ChatMessageId and is not a chat line.
+  Basis: the message layout. Where: `ClientCheatHandler`. Status: client-derived.
+- **Not a custom channel:** a server-made channel would be spoken to as `/<number>` (the
+  client formats Custom's `$1c` command with the ServerChatJoin order), print "joined" at
+  every login and need a chat window to view it, so it was not built. Status: designed.
+- **The seeded bug reminder notice says `/c bug`** (migration
+  `20261023090000_notice_slash_commands.exs`; only when its text is still the seeded one;
+  version + 1). Status: designed.
 - **Non-command chat:** Say, Yell and Emote reach players within **155 units**
   (NF GlobalChatManager); Zone chat reaches the zone instance; the other
   channels are in "Social" below. Where: `social/zone_hooks.ex`

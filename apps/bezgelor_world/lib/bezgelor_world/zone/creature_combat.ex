@@ -509,7 +509,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   # Alternates the family's Auto-Attack #1 and #2 when it has both (two swing
   # animations).
   defp attack(c, target_guid, profile, now) do
-    # A GM override (!creature attack) replaces the attacks; a script may
+    # A GM override (/c creature attack) replaces the attacks; a script may
     # replace them (a boss's own auto-attack) or turn them off.
     attacks =
       cond do

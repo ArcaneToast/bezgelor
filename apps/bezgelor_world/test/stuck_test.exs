@@ -144,7 +144,7 @@ defmodule BezgelorWorld.StuckTest do
       help = Chat.run("help", @session) |> Enum.join(" ")
       assert help =~ "stand still for 10 seconds"
       assert help =~ "5 minutes"
-      assert help =~ "!bug"
+      assert help =~ "/c bug"
     end
 
     test "a start tells the player to hold still" do
@@ -170,7 +170,7 @@ defmodule BezgelorWorld.StuckTest do
     end
 
     test "outside the world, on a taxi or while a teleport is pending, nothing is sent to the zone" do
-      assert run("", %{}) =~ "only use !stuck in the world"
+      assert run("", %{}) =~ "only use /c stuck in the world"
       assert run("", Map.put(@session, :taxi_flight, %{})) =~ "taxi"
       assert run("", Map.put(@session, :pending_teleport, true)) =~ "already being moved"
       refute_received {:stuck_start, _, _, _}

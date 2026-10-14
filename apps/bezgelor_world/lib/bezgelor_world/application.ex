@@ -62,7 +62,7 @@ defmodule BezgelorWorld.Application do
       BezgelorWorld.BugReport.Supervisor,
       # Login notices: sends the active notices a few seconds after a login (docs/design/login-notices.md)
       BezgelorWorld.Notices,
-      # When each character may use !stuck again (an ETS table that outlives zone changes)
+      # When each character may use /c stuck again (an ETS table that outlives zone changes)
       BezgelorWorld.Stuck.Cooldowns,
       # Ends commodity orders and auctions whose time is up (everything it ends is in the database)
       BezgelorWorld.Marketplace.Sweeper,

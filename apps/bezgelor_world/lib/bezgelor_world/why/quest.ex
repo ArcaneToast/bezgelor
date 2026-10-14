@@ -1,6 +1,6 @@
 defmodule BezgelorWorld.Why.Quest do
   @moduledoc """
-  Why a quest cannot be taken, or cannot be handed in (`!why`, docs/design/player-commands.md).
+  Why a quest cannot be taken, or cannot be handed in (`/c why`, docs/design/player-commands.md).
 
   Pure over the zone snapshot (`BezgelorWorld.Zone.CommandHooks.snapshot/3`). It uses the
   server's own rules and invents none:

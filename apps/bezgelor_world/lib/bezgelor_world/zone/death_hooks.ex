@@ -201,7 +201,7 @@ defmodule BezgelorWorld.Zone.DeathHooks do
     do: finish(state, guid, record, :caster, revive, request.fraction, %{caster: request.caster})
 
   # Holo-Crypt: back at the nearest one (BezgelorWorld.HoloCrypt), else the
-  # !stuck places (bind point, zone entry).
+  # /c stuck places (bind point, zone entry).
   defp holocrypt(state, guid, info, record, revive, how) do
     location = holo_destination(state, guid, info)
     state = finish(state, guid, record, :holocrypt, revive, Death.values().holocrypt_health, %{forced: how == :forced, to: location && location.position})
@@ -350,7 +350,7 @@ defmodule BezgelorWorld.Zone.DeathHooks do
   # -- GM tools ----------------------------------------------------------------------------
 
   @doc """
-  `!death` and the portal: `:status` (the rules, the cooldown, the dialog),
+  `/c death` and the portal: `:status` (the rules, the cooldown, the dialog),
   `:kill` (the player dies at once: to try the dialog), `:revive` (back at
   full health where it lies, no cost) and `:clear_cooldown` (Wake Here ready).
   Returns `{reply, state}`.

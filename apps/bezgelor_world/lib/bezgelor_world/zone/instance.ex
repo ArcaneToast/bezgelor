@@ -284,7 +284,7 @@ defmodule BezgelorWorld.Zone.Instance do
     GenServer.cast(via_tuple(zone_id, instance_id), {:release_spell, guid, spell4_base_id})
   end
 
-  @doc "Change a player's class resource by `delta` (GM `!character resource`)."
+  @doc "Change a player's class resource by `delta` (GM `/c character resource`)."
   @spec change_vital({non_neg_integer(), instance_id()}, non_neg_integer(), non_neg_integer(), number()) ::
           :ok
   def change_vital({zone_id, instance_id}, guid, vital, delta) do
@@ -354,7 +354,7 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   @doc """
-  The player asked `!stuck` (`BezgelorWorld.Zone.CommandHooks`): `{:ok, %{wait_ms: ms}}` when the
+  The player asked `/c stuck` (`BezgelorWorld.Zone.CommandHooks`): `{:ok, %{wait_ms: ms}}` when the
   wait began, `{:error, reason}` when the rules refuse it. `req`: `bind` (the bind point's arrival).
   """
   @spec stuck_start({non_neg_integer(), instance_id()}, non_neg_integer(), map()) :: {:ok, map()} | {:error, term()}
@@ -364,7 +364,7 @@ defmodule BezgelorWorld.Zone.Instance do
     :exit, _ -> {:error, :not_in_world}
   end
 
-  @doc "End a `!stuck` wait: `:cancelled`, or `:none` when none was running."
+  @doc "End a `/c stuck` wait: `:cancelled`, or `:none` when none was running."
   @spec stuck_cancel({non_neg_integer(), instance_id()}, non_neg_integer()) :: :cancelled | :none
   def stuck_cancel({zone_id, instance_id}, guid) do
     GenServer.call(via_tuple(zone_id, instance_id), {:stuck_cancel, guid}, @call_timeout)
@@ -373,7 +373,7 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   @doc """
-  What `!why`, `!progress` and `!remember` need about a player (`BezgelorWorld.Zone.CommandHooks.snapshot/3`).
+  What `/c why`, `/c progress` and `/c remember` need about a player (`BezgelorWorld.Zone.CommandHooks.snapshot/3`).
   `target_guid`: the target as the connection knows it.
   """
   @spec command_snapshot({non_neg_integer(), instance_id()}, non_neg_integer(), non_neg_integer() | nil) ::

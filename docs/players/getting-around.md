@@ -63,15 +63,15 @@ standing when you left.
 
 ## Stuck in the scenery?
 
-Type **`!stuck`** in chat. After ten seconds of standing still it moves you to a safe place — the
+Type **`/c stuck`** in chat. After ten seconds of standing still it moves you to a safe place — the
 nearest Holo-Crypt (out in the world, at the camps' Transmat Terminals), your bind point, or the start of the instance. It is the answer when
 the world itself has trapped you. See [getting unstuck](getting-unstuck.md) for how it works and
 when it does not.
 
 ## See also
 
-- [Getting unstuck](getting-unstuck.md) — `!stuck` when the scenery traps you.
+- [Getting unstuck](getting-unstuck.md) — `/c stuck` when the scenery traps you.
 - [Dying, Wake Here and Holo-Crypts](dying.md) — your ways back after a death.
-- [Asking why](asking-why.md) — `!why` when something will not work.
+- [Asking why](asking-why.md) — `/c why` when something will not work.
 - [Reporting a bug](reporting-bugs.md) — tell us about a spot, a dash or a terminal that
   misbehaves.

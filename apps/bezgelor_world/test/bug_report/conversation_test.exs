@@ -82,7 +82,7 @@ defmodule BezgelorWorld.BugReport.ConversationTest do
       assert text(lines) =~ "Quest: Hunting Nex"
       assert text(lines) =~ "Problem: An objective didn't count"
       assert text(lines) =~ "You wrote: I killed five Nex and it still says 0 of 10"
-      assert text(lines) =~ "!bug yes"
+      assert text(lines) =~ "/c bug yes"
 
       {nil, [], [{:submit, draft}]} = Conversation.handle(conv, "yes", ctx(), 1_000)
 

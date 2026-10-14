@@ -1,13 +1,13 @@
 defmodule BezgelorWorld.Stuck do
   @moduledoc """
-  The rules of `!stuck` (docs/design/player-commands.md): when a player may use it, how long
+  The rules of `/c stuck` (docs/design/player-commands.md): when a player may use it, how long
   they wait, how they are cancelled and where they end up. Pure functions over plain maps;
   the wait itself runs in the zone instance (`BezgelorWorld.Zone.CommandHooks`) and the move
   is the ordinary teleport (`BezgelorProtocol.Teleport`).
 
   ## The command
 
-  `!stuck` asks to be moved to a safe place. The player must then stand still for
+  `/c stuck` asks to be moved to a safe place. The player must then stand still for
   `wait_ms/0` (10 s): moving more than `move_tolerance/0` units from where they asked, or
   taking damage, cancels it. It cannot be used while dead, in combat, in an instance while
   anyone in it is fighting, in a battleground, or again within `cooldown_ms/0` (5 min) of a
@@ -46,7 +46,7 @@ defmodule BezgelorWorld.Stuck do
   @spec wait_ms() :: pos_integer()
   def wait_ms, do: Keyword.get(config(), :wait_ms, @default_wait_ms)
 
-  @doc "The wait after a move before `!stuck` works again (milliseconds)."
+  @doc "The wait after a move before `/c stuck` works again (milliseconds)."
   @spec cooldown_ms() :: pos_integer()
   def cooldown_ms, do: Keyword.get(config(), :cooldown_ms, @default_cooldown_ms)
 

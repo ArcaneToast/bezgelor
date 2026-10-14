@@ -1,6 +1,6 @@
 defmodule BezgelorDb.PlayerMemories do
   @moduledoc """
-  What players remember of the original game (`BezgelorDb.Schema.PlayerMemory`, `!remember`):
+  What players remember of the original game (`BezgelorDb.Schema.PlayerMemory`, `/c remember`):
   stored by the game server, read by the triage task (`mix bezgelor.memories`) and the admin
   portal. A memory is a lead for the ground-truth workflow, never a fact.
   """

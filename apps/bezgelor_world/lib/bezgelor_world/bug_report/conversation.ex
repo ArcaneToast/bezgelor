@@ -1,9 +1,9 @@
 defmodule BezgelorWorld.BugReport.Conversation do
   @moduledoc """
-  The guided `!bug` conversation as a pure state machine (docs/design/bug-reports.md).
+  The guided `/c bug` conversation as a pure state machine (docs/design/bug-reports.md).
 
   A player's progress is a `t()` (kept in the connection's session, so it is per player and goes
-  away with the connection). `handle/4` takes the text after `!bug`, returns the new state, the
+  away with the connection). `handle/4` takes the text after `/c bug`, returns the new state, the
   lines to show and what happened:
 
       {conversation_or_nil, lines, events}
@@ -19,11 +19,11 @@ defmodule BezgelorWorld.BugReport.Conversation do
                                                   the NPC step also shows the target)
       ... -> describe -> confirm -> submit
 
-  A player answers with `!bug 2` (a number from the list shown) or `!bug <text>`. Text at a
+  A player answers with `/c bug 2` (a number from the list shown) or `/c bug <text>`. Text at a
   numbered step is kept as the description (and the options are shown again), so
-  `!bug the quest ate my herbs` at any point is never lost. A bare yes or no before the
+  `/c bug the quest ate my herbs` at any point is never lost. A bare yes or no before the
   confirm step is not taken as a description (it would replace the kept words); the
-  question is asked again. `!bug cancel` stops. A conversation
+  question is asked again. `/c bug cancel` stops. A conversation
   nobody touches for #{div(600_000, 60_000)} minutes expires (`ttl_ms/0`).
 
   What the conversation can offer (the player's current quests, recent abilities, target) comes
@@ -93,7 +93,7 @@ defmodule BezgelorWorld.BugReport.Conversation do
   def issues, do: @issues
 
   @doc """
-  Handle `input` (the text after `!bug`) for a player whose conversation is `conv` (nil when none).
+  Handle `input` (the text after `/c bug`) for a player whose conversation is `conv` (nil when none).
   `now` is a millisecond clock.
   """
   @spec handle(t() | nil, String.t(), map(), integer()) :: {t() | nil, [String.t()], [event()]}
@@ -113,10 +113,10 @@ defmodule BezgelorWorld.BugReport.Conversation do
     cond do
       cancel?(input) -> cancel(conv)
       conv == nil and input == "" -> start(now, nil)
-      conv == nil and downcase(input) in ["yes", "y", "send", "ok"] -> {nil, ["There is nothing to send yet. Type !bug to report a problem."], []}
-      # A number with nothing to answer (`!bug 2` after the conversation ended): start over.
+      conv == nil and downcase(input) in ["yes", "y", "send", "ok"] -> {nil, ["There is nothing to send yet. Type /c bug to report a problem."], []}
+      # A number with nothing to answer (`/c bug 2` after the conversation ended): start over.
       conv == nil and match?({_, ""}, Integer.parse(input)) -> start(now, nil)
-      # `!bug <text>`: keep the words and ask what it is about.
+      # `/c bug <text>`: keep the words and ask what it is about.
       conv == nil -> start(now, input)
       input == "" -> {touch(conv, now), prompt(conv), []}
       true -> advance(conv, input, ctx, now)
@@ -131,7 +131,7 @@ defmodule BezgelorWorld.BugReport.Conversation do
   defp cancel(nil), do: {nil, ["There is no report in progress."], []}
 
   defp cancel(%__MODULE__{step: step}),
-    do: {nil, ["Okay, I stopped. Nothing was sent. Type !bug whenever you want to report something."], [{:cancelled, :cancelled, step}]}
+    do: {nil, ["Okay, I stopped. Nothing was sent. Type /c bug whenever you want to report something."], [{:cancelled, :cancelled, step}]}
 
   defp start(now, text) do
     conv = %__MODULE__{step: :area, at: now, description: if(text, do: truncate(text))}
@@ -271,8 +271,8 @@ defmodule BezgelorWorld.BugReport.Conversation do
 
   # Text where a number was expected: keep it as the description and ask again. A yes or
   # no there answers the wrong question and is not a description: it must not replace the
-  # words already kept (bug report 5: "!bug yes" at the ability list overwrote the
-  # player's description, and the next "!bug yes" sent a report that said only "yes").
+  # words already kept (bug report 5: "/c bug yes" at the ability list overwrote the
+  # player's description, and the next "/c bug yes" sent a report that said only "yes").
   defp keep_text(conv, input, now) do
     if confirmation?(input) do
       {touch(conv, now),
@@ -290,19 +290,19 @@ defmodule BezgelorWorld.BugReport.Conversation do
   @doc "The lines that ask the current question."
   @spec prompt(t()) :: [String.t()]
   def prompt(%__MODULE__{step: :area}) do
-    ["Reply with !bug and a number (for example !bug 1):"] ++
+    ["Reply with /c bug and a number (for example /c bug 1):"] ++
       (Categories.areas() |> Enum.with_index(1) |> Enum.map(fn {{_, label}, i} -> "#{i}. #{label}" end)) ++
-      ["Or type !bug cancel to stop."]
+      ["Or type /c bug cancel to stop."]
   end
 
   def prompt(%__MODULE__{step: :quest_pick, options: quests}) do
-    ["Which quest is it? Reply with !bug and a number:"] ++
+    ["Which quest is it? Reply with /c bug and a number:"] ++
       (quests |> Enum.with_index(1) |> Enum.map(fn {q, i} -> "#{i}. #{q.title}" end)) ++
       ["0. None of these"]
   end
 
   def prompt(%__MODULE__{step: :quest_issue}) do
-    ["What went wrong? Reply with !bug and a number:"] ++
+    ["What went wrong? Reply with /c bug and a number:"] ++
       (@issues |> Enum.with_index(1) |> Enum.map(fn {{_, label}, i} -> "#{i}. #{label}" end))
   end
 
@@ -310,16 +310,16 @@ defmodule BezgelorWorld.BugReport.Conversation do
     target = if conv.target_name, do: ["Your target right now: #{conv.target_name}."], else: []
 
     target ++
-      ["Your last abilities. Which one went wrong? Reply with !bug and a number:"] ++
+      ["Your last abilities. Which one went wrong? Reply with /c bug and a number:"] ++
       (abilities |> Enum.with_index(1) |> Enum.map(fn {a, i} -> "#{i}. #{a.name}" end)) ++
       ["0. None of these, or all of them"]
   end
 
   def prompt(%__MODULE__{step: :describe}),
-    do: ["Now tell me what happened in your own words, in one message: !bug <your words>"]
+    do: ["Now tell me what happened in your own words, in one message: /c bug <your words>"]
 
   def prompt(%__MODULE__{step: :confirm} = conv) do
-    summary(conv) ++ ["The developers will read it. Send it? !bug yes to send, !bug cancel to stop. (Type !bug <new words> to change the text.)"]
+    summary(conv) ++ ["The developers will read it. Send it? /c bug yes to send, /c bug cancel to stop. (Type /c bug <new words> to change the text.)"]
   end
 
   @doc "The lines that sum up the report, shown before sending."
@@ -394,7 +394,7 @@ defmodule BezgelorWorld.BugReport.Conversation do
 
   defp truncate(text), do: text |> String.slice(0, @max_description)
 
-  # Control characters and runs of blanks out; chat already stripped the "!bug".
+  # Control characters and runs of blanks out; chat already stripped the "/c bug".
   defp clean(input) do
     input
     |> to_string()

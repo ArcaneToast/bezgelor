@@ -13,10 +13,10 @@ defmodule BezgelorDb.NoticesTest do
 
   defp clear, do: Repo.delete_all(Notice)
 
-  test "the migration seeds the release notes draft, the !bug reminder and the community reminder" do
+  test "the migrations seed the release notes draft, the /c bug reminder and the community reminder" do
     seeded = Notices.list()
     assert [%{kind: "release_notes", status: "draft", delivery: "window"} | _] = seeded
-    assert Enum.any?(seeded, &(&1.kind == "reminder" and &1.title =~ "!bug" and &1.status == "published"))
+    assert Enum.any?(seeded, &(&1.kind == "reminder" and &1.title =~ "/c bug" and &1.status == "published"))
     assert Enum.any?(seeded, &(&1.kind == "community" and &1.title =~ "excellent" and &1.status == "published"))
     # The draft never reaches the game.
     refute Enum.any?(Notices.active(), &(&1.status == "draft"))

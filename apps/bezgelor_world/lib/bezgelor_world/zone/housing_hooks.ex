@@ -462,7 +462,7 @@ defmodule BezgelorWorld.Zone.HousingHooks do
     %{state | housing: %{h | edit_mode: edit}}
   end
 
-  # A GM sets a plug's remaining upkeep (`!house decay`): the plot decays in `seconds`.
+  # A GM sets a plug's remaining upkeep (`/c house decay`): the plot decays in `seconds`.
   defp handle(state, r, ctx, {:admin_upkeep, index, seconds}) do
     # (Only the GM chat command sends this: the client's messages can't.)
     with %{plug_item_id: plug} when plug > 0 <- r.plots[index],

@@ -13,7 +13,7 @@ defmodule BezgelorWorld.Instances do
   Every way in goes through `BezgelorProtocol.Teleport.teleport_to/2`, which
   asks `destination/2` for the zone instance: an instance portal
   (`portal_interact/2` and the game mode dialog, `set_settings/2`), the GM
-  command `!instance enter`, the admin portal, a script. The Manager picks or
+  command `/c instance enter`, the admin portal, a script. The Manager picks or
   creates the instance for the player's group or the player (NF
   `ContentInstancedMap.GetMapLock`), and the player's open-world position
   becomes its return location (`characters`' `character_instance_returns`).
@@ -22,7 +22,7 @@ defmodule BezgelorWorld.Instances do
 
   ## Leaving
 
-  The exit portal, `!instance leave`, a reset by a GM, or the end of a pending
+  The exit portal, `/c instance leave`, a reset by a GM, or the end of a pending
   removal (no longer in the instance's group) teleport the player to the
   return location (`exit_instance/2`). Logging out keeps the player's place
   for `Rules.relog_grace_ms/0`; an empty instance unloads after

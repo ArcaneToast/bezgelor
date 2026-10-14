@@ -1,7 +1,7 @@
 defmodule Bezgelor.Events.Debug do
   @moduledoc """
   Tier 3 toggles (user decision 3): debug recording per character or for
-  everyone, switched from the portal or with the `!events debug` GM command.
+  everyone, switched from the portal or with the `/c events debug` GM command.
 
   While a character's toggle (or the global one) is on, the stream also
   writes to `game_events_debug` (kept `debug_retention_days`, default 14):

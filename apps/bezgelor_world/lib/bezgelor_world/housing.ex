@@ -13,7 +13,7 @@ defmodule BezgelorWorld.Housing do
   (`BezgelorWorld.Zone.HousingHooks`); this module is the connection side: it
   finds and creates residences, sends players to them (the recall menu's
   House, the Stuck window's Home, ClientHousingVisit, ClientHousingTakeMeHome,
-  `!house`, the admin portal), checks privacy, and routes requests to the
+  `/c house`, the admin portal), checks privacy, and routes requests to the
   residence's zone (or to the database when it isn't running).
 
   Neighbours and roommates are `BezgelorWorld.Housing.Neighbours`.

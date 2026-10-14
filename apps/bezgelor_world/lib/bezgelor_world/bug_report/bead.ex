@@ -5,7 +5,7 @@ defmodule BezgelorWorld.BugReport.Bead do
   The beads file (`.beads/issues.jsonl`) is committed to git, which may be public. So a bead
   never carries the character's name, the account, e-mail or IP addresses; it says "a Warrior,
   level 3" and the report number. Staff open the report number in the portal for the rest.
-  The player's own words are kept (the `!bug` intro tells the player the developers read them).
+  The player's own words are kept (the `/c bug` intro tells the player the developers read them).
 
   Labels: `player-report`, `area-<area>`, `source-<chat|client_window>`, and `quest-<id>` when the
   report names a quest. The external reference `bugreport:<id>` links the bead to the report and

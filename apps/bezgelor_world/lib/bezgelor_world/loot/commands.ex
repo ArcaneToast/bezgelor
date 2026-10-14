@@ -1,20 +1,20 @@
 defmodule BezgelorWorld.Loot.Commands do
   @moduledoc """
-  The `!loot` GM commands, test aids for loot pinatas (added 2026-10-12 while
+  The `/c loot` GM commands, test aids for loot pinatas (added 2026-10-12 while
   the real client crashed when a pinata appeared):
 
-    * `!loot pinata [copper]` - a cash pinata (10 copper by default) at your
+    * `/c loot pinata [copper]` - a cash pinata (10 copper by default) at your
       feet, for you alone, sent exactly as a kill's drop
       (`BezgelorWorld.Zone.Loot.gm_pinata/4`); no kill, no achievement, no lore
-    * `!loot pinata nodisplay|unit|notify|faction [copper]` - the same,
+    * `/c loot pinata nodisplay|unit|notify|faction [copper]` - the same,
       narrowed for a crash hunt: the pinata unit without its model
       (DisplayInfo 0, as pinatas were sent until 2026-10-13), only the
       PinataLoot unit, only the ServerLootNotify, or the unit carrying your
       faction instead of 0
-    * `!loot pinata kill` - kill your target with GM damage, so its normal
-      kill path drops its loot (`!script damage 100`)
-    * `!loot pinatas` - whether drops appear as pinatas
-    * `!loot pinatas off|on` - hand drops straight to the looters instead of
+    * `/c loot pinata kill` - kill your target with GM damage, so its normal
+      kill path drops its loot (`/c script damage 100`)
+    * `/c loot pinatas` - whether drops appear as pinatas
+    * `/c loot pinatas off|on` - hand drops straight to the looters instead of
       spawning pinatas, or go back to pinatas (realm-wide, kept across
       restarts; `BezgelorWorld.Loot.Settings.set_pinatas/2`)
 
@@ -26,7 +26,7 @@ defmodule BezgelorWorld.Loot.Commands do
   alias BezgelorWorld.Loot.Settings
   alias BezgelorWorld.Zone.Instance
 
-  @usage "Usage: !loot pinata [nodisplay|unit|notify|faction] [copper] | pinata kill | pinatas [on|off]"
+  @usage "Usage: /c loot pinata [nodisplay|unit|notify|faction] [copper] | pinata kill | pinatas [on|off]"
   # "display" is the default now (kept as a name for the morning test notes)
   @mode_atoms %{
     "full" => :full,
@@ -39,7 +39,7 @@ defmodule BezgelorWorld.Loot.Commands do
   @modes Map.keys(@mode_atoms)
   @max_copper 10_000_000
 
-  @doc "Run a `!loot` command for the player `guid` (account `account_id`) in zone `zone`."
+  @doc "Run a `/c loot` command for the player `guid` (account `account_id`) in zone `zone`."
   @spec run([String.t()], {non_neg_integer(), non_neg_integer()} | nil, non_neg_integer() | nil, integer() | nil) ::
           String.t()
   def run(args, zone, guid, account_id)
@@ -68,7 +68,7 @@ defmodule BezgelorWorld.Loot.Commands do
 
     case Instance.scripts(zone, {:damage_target, guid, 100.0}) do
       {:ok, _health} -> "Your target was killed; its loot drops as on any kill."
-      {:error, :no_target} -> "Target a creature first, then type !loot pinata kill."
+      {:error, :no_target} -> "Target a creature first, then type /c loot pinata kill."
       other -> "Could not kill the target: #{inspect(other)}"
     end
   end

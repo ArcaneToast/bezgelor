@@ -3,7 +3,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterPathsComponent do
   The Paths tab of a character's page (`BezgelorWorld.Path.Admin`): the
   active path, each path's level and XP, and every mission of the active
   path's episodes with its state and progress (`x/needed`), type and
-  `!teleport location` target.
+  `/c teleport location` target.
 
   **Admin** (`characters.manage_paths`): complete or reset a mission. An
   online character is changed in its zone (its client is told at once), an
@@ -104,7 +104,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterPathsComponent do
                   <span :if={not m.completed}>{state_text(m)}</span>
                 </td>
                 <td class="font-mono text-xs">
-                  {if m.location > 0, do: "!teleport location #{m.location}", else: "-"}
+                  {if m.location > 0, do: "/c teleport location #{m.location}", else: "-"}
                 </td>
                 <td :if={@can_modify} class="text-right whitespace-nowrap">
                   <button

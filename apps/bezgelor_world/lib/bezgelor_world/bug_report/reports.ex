@@ -1,6 +1,6 @@
 defmodule BezgelorWorld.BugReport.Reports do
   @moduledoc """
-  Filing a bug report (docs/design/bug-reports.md): the one place that both doors, the `!bug`
+  Filing a bug report (docs/design/bug-reports.md): the one place that both doors, the `/c bug`
   conversation and the client's Report a Bug window, go through.
 
   `file/3` checks the rate limit, captures the context (`BezgelorWorld.BugReport.Context`),
@@ -16,7 +16,7 @@ defmodule BezgelorWorld.BugReport.Reports do
   * at most `max_per_hour` reports in any hour (default 20).
 
   The chat checks the limit when a report is started, not only when it is sent, and a
-  report refused at the end is kept so `!bug yes` can send it later (`retry_after/2`).
+  report refused at the end is kept so `/c bug yes` can send it later (`retry_after/2`).
 
   Both are `config :bezgelor_world, :bug_reports, min_gap_s: .., max_per_hour: ..`.
   """

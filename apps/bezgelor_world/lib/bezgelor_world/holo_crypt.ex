@@ -1,6 +1,6 @@
 defmodule BezgelorWorld.HoloCrypt do
   @moduledoc """
-  Where "Wake at Holo-Crypt" takes a dead player, and the first place `!stuck`
+  Where "Wake at Holo-Crypt" takes a dead player, and the first place `/c stuck`
   tries in the open world. Pure functions over the static data.
 
   ## What retail had

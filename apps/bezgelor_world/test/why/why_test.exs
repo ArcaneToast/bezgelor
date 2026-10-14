@@ -172,7 +172,7 @@ defmodule BezgelorWorld.WhyTest do
   describe "Why.run/3" do
     test "no target, nothing blocked nearby: says so and offers !bug" do
       {lines, offered, meta} = Why.run("", snap())
-      assert Enum.join(lines, " ") =~ "!bug"
+      assert Enum.join(lines, " ") =~ "/c bug"
       assert offered == []
       assert meta.answer == :nothing_wrong
     end
@@ -187,7 +187,7 @@ defmodule BezgelorWorld.WhyTest do
       text = Enum.join(lines, "\n")
       assert text =~ "Quests nearby you cannot take yet:"
       assert text =~ "'#{title}': needs level #{need}"
-      assert text =~ "!why <number>"
+      assert text =~ "/c why <number>"
       assert %{kind: :take, id: ^id} = Enum.find(offered, &(&1.id == id))
       assert meta.answer == :blocked
 
@@ -207,7 +207,7 @@ defmodule BezgelorWorld.WhyTest do
       {id, title, _} = open_quest()
       {lines, offered, meta} = Why.run(title, snap())
       assert Enum.join(lines, " ") =~ "Nothing stops you from taking '#{title}'"
-      assert Enum.join(lines, " ") =~ "!bug"
+      assert Enum.join(lines, " ") =~ "/c bug"
       assert meta.answer == :nothing_wrong and meta.quest_id == id
       assert [%{kind: :quest}] = offered
 
@@ -255,7 +255,7 @@ defmodule BezgelorWorld.WhyTest do
 
     test "help names the four things it answers" do
       text = Enum.join(Why.help(), " ")
-      assert text =~ "quest" and text =~ "ability" and text =~ "item" and text =~ "!bug"
+      assert text =~ "quest" and text =~ "ability" and text =~ "item" and text =~ "/c bug"
     end
   end
 
@@ -316,7 +316,7 @@ defmodule BezgelorWorld.WhyTest do
       hostile = BezgelorData.Store.list(:factions2) |> Enum.find(&(BezgelorWorld.Faction.client_disposition(167, &1.id) == :hostile))
       {lines, [], meta} = Why.run("", snap(%{target: creature(%{faction: hostile.id})}))
       assert Enum.join(lines, " ") =~ "nothing is wrong that I can see"
-      assert Enum.join(lines, " ") =~ "!bug"
+      assert Enum.join(lines, " ") =~ "/c bug"
       assert meta.answer == :nothing_wrong
     end
 

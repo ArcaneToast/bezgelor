@@ -49,7 +49,7 @@ defmodule BezgelorPortalWeb.News do
         ],
         [
           "Not yet tested: the Dominion starting areas, zones beyond level 15, and class abilities from level 16 to 50. Vendor stock and drop tables are still largely our own design. Found something wrong in game? Type ",
-          {:code, "!bug"},
+          {:code, "/c bug"},
           " in chat to report it (",
           {:link, "/help/reporting-bugs", "how it works"},
           ")."

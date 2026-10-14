@@ -15,7 +15,7 @@ defmodule BezgelorWorld.Account.Currencies do
   creation doesn't use it.
 
   The shop's paid items and service tokens are paid in these currencies, which
-  game masters grant (master plan decision 3, `!account currency add`).
+  game masters grant (master plan decision 3, `/c account currency add`).
   """
 
   alias BezgelorData.Store

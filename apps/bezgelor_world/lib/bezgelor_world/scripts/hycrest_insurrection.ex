@@ -713,7 +713,7 @@ defmodule BezgelorWorld.Scripts.HycrestInsurrection do
     end
   end
 
-  # GM and tests: start a stage (`!script signal` with `"stage"` and `%{event: 421}`), out of order.
+  # GM and tests: start a stage (`/c script signal` with `"stage"` and `%{event: 421}`), out of order.
   def on_signal("stage", %{event: event} = data, ctx) when is_integer(event) do
     s = state(ctx)
     s = if s.main_at == nil, do: %{s | main_at: now(ctx), live: MapSet.put(s.live, @main)}, else: s

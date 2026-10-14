@@ -1,8 +1,8 @@
 defmodule BezgelorWorld.Guess.Chat do
   @moduledoc """
-  The `!progress` chat command: glue between the chat handler, the zone's snapshot of the player
+  The `/c progress` chat command: glue between the chat handler, the zone's snapshot of the player
   (`BezgelorWorld.PlayerCommands.snapshot/2`) and the answer (`BezgelorWorld.Guess`). Everyone
-  can use it. `!guess` and `!wip` are silent aliases.
+  can use it. `/c guess` and `/c wip` are silent aliases.
   """
 
   alias BezgelorWorld.{Guess, PlayerCommands}
@@ -10,7 +10,7 @@ defmodule BezgelorWorld.Guess.Chat do
   require Logger
 
   @doc """
-  Run `!progress <text>`. Returns the lines. `opts` (tests): `:snapshot` replaces the zone call.
+  Run `/c progress <text>`. Returns the lines. `opts` (tests): `:snapshot` replaces the zone call.
   """
   @spec run(String.t(), map(), keyword()) :: [String.t()]
   def run(text, session, opts \\ []) do
@@ -32,7 +32,7 @@ defmodule BezgelorWorld.Guess.Chat do
           lines
 
         {:error, _} ->
-          ["You can only use !progress in the world."]
+          ["You can only use /c progress in the world."]
       end
     end
   end

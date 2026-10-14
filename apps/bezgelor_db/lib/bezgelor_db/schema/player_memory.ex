@@ -1,6 +1,6 @@
 defmodule BezgelorDb.Schema.PlayerMemory do
   @moduledoc """
-  What a player remembers of the original game, recorded with `!remember`
+  What a player remembers of the original game, recorded with `/c remember`
   (docs/design/player-commands.md). A lead for the ground-truth workflow, not a fact: staff
   review it and check it against other sources before any data changes.
 

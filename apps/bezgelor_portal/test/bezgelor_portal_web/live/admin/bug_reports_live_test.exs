@@ -135,7 +135,7 @@ defmodule BezgelorPortalWeb.Admin.BugReportsLiveTest do
 
     test "with none, it says how to start", %{conn: conn} do
       {:ok, view, _} = live(conn, ~p"/dashboard")
-      assert has_element?(view, "#my-bug-reports", "!bug")
+      assert has_element?(view, "#my-bug-reports", "/c bug")
     end
   end
 end

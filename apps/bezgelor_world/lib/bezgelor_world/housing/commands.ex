@@ -1,21 +1,21 @@
 defmodule BezgelorWorld.Housing.Commands do
   @moduledoc """
   GM chat commands for housing (NexusForever `HouseCommandCategory`: `house
-  teleport`, `house decor add`, `house decor lookup`, and more), `!house ...`:
+  teleport`, `house decor add`, `house decor lookup`, and more), `/c house ...`:
 
-    * `!house` / `!house home` - to your residence (created if you have none)
-    * `!house visit <name>` - to a player's residence, whatever its privacy
-    * `!house leave` - out of housing, back where you came from
-    * `!house info` - your residence: id, name, privacy, decor, neighbours
-    * `!house decor add <decorInfoId> [count]` - decor into your crate
-    * `!house decor lookup <text>` - HousingDecorInfo ids by name
-    * `!house privacy public|neighbours|roommates|private`
-    * `!house plug <plotIndex> <plugItemId> [facing 0-3]` - place a plug (in your residence)
-    * `!house unplug <plotIndex>` - remove a plug (in your residence)
-    * `!house decay <plotIndex> [seconds]` - a plug's upkeep runs out in `seconds` (default now)
-    * `!house here` - your position (to place a plot's harvest anchor), and the plot anchors
-    * `!house neighbour <name> [roommate]` - make someone your neighbour at once
-    * `!house reset [keep]` - reset your residence (keep: crate the decor instead of deleting it)
+    * `/c house` / `/c house home` - to your residence (created if you have none)
+    * `/c house visit <name>` - to a player's residence, whatever its privacy
+    * `/c house leave` - out of housing, back where you came from
+    * `/c house info` - your residence: id, name, privacy, decor, neighbours
+    * `/c house decor add <decorInfoId> [count]` - decor into your crate
+    * `/c house decor lookup <text>` - HousingDecorInfo ids by name
+    * `/c house privacy public|neighbours|roommates|private`
+    * `/c house plug <plotIndex> <plugItemId> [facing 0-3]` - place a plug (in your residence)
+    * `/c house unplug <plotIndex>` - remove a plug (in your residence)
+    * `/c house decay <plotIndex> [seconds]` - a plug's upkeep runs out in `seconds` (default now)
+    * `/c house here` - your position (to place a plot's harvest anchor), and the plot anchors
+    * `/c house neighbour <name> [roommate]` - make someone your neighbour at once
+    * `/c house reset [keep]` - reset your residence (keep: crate the decor instead of deleting it)
 
   Run in the player's connection; return `{packets, state}` (encoded).
   """
@@ -28,14 +28,14 @@ defmodule BezgelorWorld.Housing.Commands do
 
   require Logger
 
-  @usage "Usage: !house [home] | visit <name> | leave | info | decor add <id> [count] | decor lookup <text> | " <>
+  @usage "Usage: /c house [home] | visit <name> | leave | info | decor add <id> [count] | decor lookup <text> | " <>
            "privacy public|neighbours|roommates|private | plug <plot> <plug> [facing] | unplug <plot> | " <>
            "decay <plot> [seconds] | here | " <>
            "neighbour <name> [roommate] | reset [keep]"
 
   @privacy %{"public" => 0, "neighbours" => 1, "neighbors" => 1, "roommates" => 2, "private" => 3}
 
-  @doc "Run `!house <args>`."
+  @doc "Run `/c house <args>`."
   @spec run([String.t()], map()) :: {list(), map()}
   def run([], state), do: run(["home"], state)
 
@@ -67,7 +67,7 @@ defmodule BezgelorWorld.Housing.Commands do
       nil ->
         reply(
           state,
-          "You have no residence (level #{Housing.min_level()} gives one; !house makes one now)."
+          "You have no residence (level #{Housing.min_level()} gives one; /c house makes one now)."
         )
 
       r ->
@@ -329,7 +329,7 @@ defmodule BezgelorWorld.Housing.Commands do
   end
 
   defp log(state, what),
-    do: Logger.info("[Housing] GM #{state.session_data[:character_name]}: !house #{what}")
+    do: Logger.info("[Housing] GM #{state.session_data[:character_name]}: /c house #{what}")
 
   defp reply(state, text), do: {system(text), state}
   defp system(text), do: [Housing.encode(ServerChat.system(text))]

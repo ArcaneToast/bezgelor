@@ -23,7 +23,7 @@ defmodule BezgelorWorld.Scripts.SiegeOfTempestRefuge do
     6. If the generator falls, the group **crosses the bridge to Skywatch** (83 / 84) and defends a second generator there; bronze at best. If that falls
        too, the adventure is lost.
 
-  GM signals (`!script signal <name>`): `skip` (finish the running sub-event as a success), `division_<event>` (play that division now), `integrity_<n>`,
+  GM signals (`/c script signal <name>`): `skip` (finish the running sub-event as a success), `division_<event>` (play that division now), `integrity_<n>`,
   `morale_<n>`, `fall` (the generator falls), `finale`, `flag_<lane>` (deploy every trooper without a lane to a flag), `level_up` (level every trooper).
 
   Logging `[Dungeon] Siege of Tempest Refuge`; events `encounter.mechanic` (`round n`, `regroup`, `finale`, `generator fell`, `bridge crossed`, `morale tier`,

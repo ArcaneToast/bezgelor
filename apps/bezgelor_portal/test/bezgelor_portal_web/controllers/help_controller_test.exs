@@ -26,7 +26,16 @@ defmodule BezgelorPortalWeb.HelpControllerTest do
     assert html =~ "<h1 id=\"reporting-a-bug\">"
     assert html =~ ~s(<h2 id="what-happens-next">)
     assert html =~ "<table"
-    assert html =~ "!bug status"
+    assert html =~ "/c bug status"
+  end
+
+  test "the commands guide says how to type /c and that ! still works", %{conn: conn} do
+    html = conn |> get("/help/typing-commands") |> html_response(200)
+    assert title(html) == "Typing commands · Help · Bezgelor"
+    assert html =~ "/c stuck"
+    assert html =~ "Unknown command"
+    assert html =~ "Shift+1"
+    assert html =~ ~s(href="/help/reporting-bugs")
   end
 
   test "the travelling guide renders with its title", %{conn: conn} do
@@ -39,11 +48,11 @@ defmodule BezgelorPortalWeb.HelpControllerTest do
   test "the guides for the commands everyone can use are listed, and link to each other", %{conn: conn} do
     html = conn |> get("/help") |> html_response(200)
 
-    for slug <- ~w(getting-unstuck getting-around asking-why how-complete-is-it remembering-the-original) do
+    for slug <- ~w(typing-commands getting-unstuck getting-around asking-why how-complete-is-it remembering-the-original) do
       assert html =~ ~s(href="/help/#{slug}")
     end
 
-    assert conn |> get("/help/getting-unstuck") |> html_response(200) =~ "!stuck cancel"
+    assert conn |> get("/help/getting-unstuck") |> html_response(200) =~ "/c stuck cancel"
     assert conn |> get("/help/getting-unstuck") |> html_response(200) =~ ~s(href="/help/getting-around")
     assert conn |> get("/help/asking-why") |> html_response(200) =~ "fully understand yet"
     assert conn |> get("/help/how-complete-is-it") |> html_response(200) =~ ~s(href="/help/remembering-the-original")

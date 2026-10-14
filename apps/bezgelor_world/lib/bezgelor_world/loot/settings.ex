@@ -71,7 +71,7 @@ defmodule BezgelorWorld.Loot.Settings do
 
   @doc """
   Whether drops appear as loot pinatas (the default) or are handed straight
-  to the looters (`false`). A diagnostic switch (`!loot pinatas on|off`),
+  to the looters (`false`). A diagnostic switch (`/c loot pinatas on|off`),
   added 2026-10-12 because the real client crashed when a pinata appeared.
   Stored as setting `"pinatas"` (1.0 / 0.0); without a stored value,
   `config :bezgelor_world, :loot, pinatas: false` turns them off.

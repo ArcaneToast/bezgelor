@@ -24,7 +24,7 @@ defmodule BezgelorWorld.Scripts.BayOfBetrayal do
 
   The medal: bronze for completing, silver with a rival team killed and no wipe, gold with both killed and no wipe (the three held objectives 5243-5245).
 
-  GM signals (`!script signal <name>`): `skip` (finish the running sub-event as a success), `charge` (fill every player), `panels` (disable the three panels),
+  GM signals (`/c script signal <name>`): `skip` (finish the running sub-event as a success), `charge` (fill every player), `panels` (disable the three panels),
   `packs_<n>` (deposit n Battery Packs).
 
   Logging `[Dungeon] Bay of Betrayal`; events `encounter.mechanic` (`event n started`, `team alpha engaged`, `canimids controlled`, `panel A disabled`, ...),

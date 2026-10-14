@@ -48,7 +48,7 @@ defmodule BezgelorWorld.Social.ZoneHooks do
     :ok
   end
 
-  @doc "A player's level changed (experience, `!character level`)."
+  @doc "A player's level changed (experience, `/c character level`)."
   def level_changed(%{id: cid, level: level}) when is_integer(cid) and is_integer(level) do
     Presence.level_changed(cid, level)
     BezgelorWorld.Guild.Manager.level_changed(cid, level)
