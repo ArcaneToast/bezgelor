@@ -16,21 +16,6 @@
   <!-- Content -->
   <section class="section-gaming" style="background: var(--gaming-bg-dark);">
     <div class="max-w-5xl mx-auto">
-      <SiteComponents.status_box class="mb-8" />
-
-      <div class="card-gaming p-6 mb-12">
-        <h2 class="text-lg font-bold text-white mb-2">How to read the levels</h2>
-        <p class="text-white/70 text-sm">
-          <strong class="text-white">Level 1</strong> is playable from start to finish,
-          <strong class="text-white">Level 2</strong> has every documented mechanic, and
-          <strong class="text-white">Level 3</strong> has also been tuned by simulating a group.
-          Normal difficulty is what has been built and tuned; Veteran is partial. Timings and numbers
-          that no source states are our estimates and are labelled as such.
-          <a href="/community/docs/instance-testing" class="text-[var(--gaming-cyan)] underline">
-            Every instance and boss, with results →
-          </a>
-        </p>
-      </div>
 
       <!-- Adventures -->
       <div class="mb-16 animate-on-scroll">
@@ -82,8 +67,7 @@
             <div class="p-6 border-b border-white/10" style="background: linear-gradient(135deg, rgba(255, 107, 0, 0.2), transparent);">
               <h3 class="text-2xl font-bold text-[var(--gaming-orange)]">{raid.name}</h3>
               <p class="text-white/60">
-                {raid.players} Players •
-                <a href="/community/docs/instance-testing" class="underline">Level {raid.level}</a>
+                {raid.players} Players
               </p>
             </div>
             <div class="p-6">
@@ -100,16 +84,10 @@
         </h2>
         <div class="card-gaming p-8">
           <ul class="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <li :for={boss <- @world_bosses} class="p-3 rounded bg-white/5 flex items-center justify-between gap-2">
+            <li :for={boss <- @world_bosses} class="p-3 rounded bg-white/5">
               <span class="font-bold text-white">{boss.name}</span>
-              <a href="/community/docs/instance-testing" class="text-sm text-[var(--gaming-cyan)] underline">
-                Level {boss.level}
-              </a>
             </li>
           </ul>
-          <p class="text-white/60 text-sm mt-4">
-            The cadence of most world-boss abilities is our guess; only Kraggar has been tuned by simulation.
-          </p>
         </div>
       </div>
 
@@ -117,9 +95,7 @@
       <div id="not-built" class="card-gaming p-6 mb-12">
         <h2 class="text-lg font-bold text-white mb-2">Not built yet</h2>
         <p class="text-white/70 text-sm">
-          {Enum.join(@not_built, ", ")}. Some have data and research but no encounter scripts.
-          World bosses with research only: {Enum.join(@researched_world_bosses, ", ")}.
-          Anything not named on this page is not built.
+          {Enum.join(@not_built, ", ")}. Anything not named on this page isn't built yet.
         </p>
       </div>
     </div>

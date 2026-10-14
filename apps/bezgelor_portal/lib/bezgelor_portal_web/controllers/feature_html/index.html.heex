@@ -18,7 +18,6 @@
   <!-- Features Grid -->
   <section class="section-gaming" style="background: var(--gaming-bg-dark);">
     <div class="max-w-7xl mx-auto">
-      <SiteComponents.status_box class="max-w-4xl mx-auto mb-16" />
 
       <!-- Races -->
       <div class="max-w-3xl mx-auto mb-20 animate-on-scroll">
@@ -35,9 +34,6 @@
           <div class="flex flex-wrap gap-2 mb-6">
             <span :for={race <- BezgelorPortalWeb.Races.all()} class={["px-3 py-1 rounded-full text-sm", race.box_class, race.text_class]}>{race.name}</span>
           </div>
-          <SiteComponents.feature_status level="1 (Exile)" class="mb-6 -mt-2">
-            Exile starts play through to about level 15. Dominion and Aurin starts have not been played through.
-          </SiteComponents.feature_status>
           <a href="/features/races" class="btn-gaming">Learn More</a>
         </div>
       </div>
@@ -72,9 +68,6 @@
               <span class="text-2xl" aria-hidden="true">💚</span> Medic
             </div>
           </div>
-          <SiteComponents.feature_status level="1" class="mb-6 -mt-2">
-            The kit of every class is built and cast in tests up to level 15.
-          </SiteComponents.feature_status>
           <a href="/features/classes" class="btn-gaming btn-gaming-magenta">Learn More</a>
         </div>
       </div>
@@ -103,9 +96,6 @@
               <span class="text-[var(--gaming-cyan)]" aria-hidden="true">▸</span> Limited Action Set system
             </li>
           </ul>
-          <SiteComponents.feature_status level="1+" class="mb-6 -mt-2">
-            Telegraph hits, interrupt armor and action sets work; some rules still have no retail evidence.
-          </SiteComponents.feature_status>
           <a href="/features/combat" class="btn-gaming" style="border-color: var(--gaming-orange); color: var(--gaming-orange);">Learn More</a>
         </div>
       </div>
@@ -133,9 +123,6 @@
               <span class="text-[var(--gaming-purple)]" aria-hidden="true">▸</span> Neighbour visits
             </li>
           </ul>
-          <SiteComponents.feature_status level="1" class="mb-6 -mt-2">
-            Place a house, move decor, invite a neighbour, gather from harvest plugs.
-          </SiteComponents.feature_status>
           <a href="/features/housing" class="btn-gaming" style="border-color: var(--gaming-purple); color: var(--gaming-purple);">Learn More</a>
         </div>
       </div>
@@ -168,9 +155,6 @@
               <p class="text-sm text-white/60">Build infrastructure and buffs</p>
             </div>
           </div>
-          <SiteComponents.feature_status level="1" class="mb-6 -mt-2">
-            Each path's mission kinds play over the wire; many holdout waves are guesses.
-          </SiteComponents.feature_status>
           <a href="/features/paths" class="btn-gaming btn-gaming-magenta">Learn More</a>
         </div>
       </div>
@@ -199,9 +183,6 @@
               <span class="text-[var(--gaming-magenta)]">20 Players</span>
             </div>
           </div>
-          <SiteComponents.feature_status level="1 to 3" class="mb-6 -mt-2">
-            Each instance is labelled with its own level.
-          </SiteComponents.feature_status>
           <a href="/features/dungeons" class="btn-gaming">Learn More</a>
         </div>
       </div>

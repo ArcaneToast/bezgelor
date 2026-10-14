@@ -43,13 +43,16 @@ defmodule BezgelorPortalWeb.PublicPagesTest do
       end
     end
 
-    test "the status box on the features, download and home pages says what has been tested", %{conn: conn} do
-      for path <- ~w(/ /features /download) do
+    test "the home page says plainly that this is a work in progress; no status boxes elsewhere", %{conn: conn} do
+      html = conn |> get("/") |> html_response(200)
+      assert html =~ ~s(id="work-in-progress")
+      assert html =~ "still being built"
+
+      for path <- ~w(/ /features /features/combat /features/classes /features/races /features/paths /features/housing /features/dungeons /download) do
         html = conn |> get(path) |> html_response(200)
-        assert html =~ ~s(id="status-box"), path
-        assert html =~ "from level 3 to about 15", path
-        assert html =~ "Vendor stock and drops are designed", path
-        assert html =~ ~s(href="/community/docs/fidelity-map"), path
+        refute html =~ ~s(id="status-box"), path
+        refute html =~ "What works today", path
+        refute html =~ "Status: Level", path
       end
     end
 
@@ -196,14 +199,14 @@ defmodule BezgelorPortalWeb.PublicPagesTest do
     test "lists the built adventures, not the ones that are not built", %{conn: conn} do
       html = conn |> get("/features/dungeons") |> html_response(200)
 
-      for name <- ["Crimelords of Whitevale", "Hycrest Insurrection", "Malgrave Trail", "Siege of Tempest Refuge"] do
+      for name <- ["Crimelords of Whitevale", "Hycrest Insurrection", "Malgrave Trail", "Siege of Tempest Refuge", "War of the Wilds"] do
         assert html =~ name
       end
 
       # the ones that are not built appear only on the "Not built yet" line
       assert html =~ "Not built yet"
       [built, not_built] = String.split(html, ~s(id="not-built"), parts: 2)
-      for name <- ["Riot in the Void", "War of the Wilds", "Redmoon Terror", "Initialization Core Y-83"] do
+      for name <- ["Riot in the Void", "Redmoon Terror", "Initialization Core Y-83"] do
         refute built =~ name
         assert not_built =~ name
       end
@@ -211,7 +214,6 @@ defmodule BezgelorPortalWeb.PublicPagesTest do
       refute html =~ "20-40 Players"
       refute html =~ "40 Players"
       refute html =~ "9 Bosses"
-      assert html =~ "/community/docs/instance-testing"
     end
 
     test "the levels it shows are the ones on the instance page of the Workshop" do

@@ -35,7 +35,7 @@ defmodule BezgelorPortalWeb.FeatureHTML do
     """
   end
 
-  @doc "A grid of built instances, each with its fidelity level linking to the Workshop."
+  @doc "A grid of built instances."
   attr :instances, :list, required: true
 
   def instance_grid(assigns) do
@@ -44,9 +44,9 @@ defmodule BezgelorPortalWeb.FeatureHTML do
       <div :for={inst <- @instances} id={"instance-#{inst.slug}"} class="p-4 rounded bg-white/5">
         <h3 class="font-bold text-[var(--gaming-cyan)] mb-1">{inst.name}</h3>
         <p class="text-white/50 text-sm">
-          <a href="/community/docs/instance-testing" class="underline">Level {inst.level}</a>
-          <span :if={inst.entry_level}> • for level {inst.entry_level}</span>
-          <span :if={inst.encounters}> • {inst.encounters} {if inst.encounters == 1, do: "encounter", else: "encounters"}</span>
+          <span :if={inst.entry_level}>For level {inst.entry_level}</span>
+          <span :if={inst.entry_level && inst.encounters}> • </span>
+          <span :if={inst.encounters}>{inst.encounters} {if inst.encounters == 1, do: "encounter", else: "encounters"}</span>
         </p>
         <p class="text-white/50 text-sm mt-1">{inst.notes}</p>
       </div>

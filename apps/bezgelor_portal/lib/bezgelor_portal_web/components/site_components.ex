@@ -44,46 +44,6 @@ defmodule BezgelorPortalWeb.SiteComponents do
     """
   end
 
-  @doc """
-  The box at the top of the features, download and home pages: what has been
-  tested today. Keep it in step with the Workshop's fidelity map.
-  """
-  attr :class, :string, default: ""
-
-  def status_box(assigns) do
-    ~H"""
-    <aside id="status-box" class={["card-gaming p-5 text-left", @class]} aria-labelledby="status-box-title">
-      <h2 id="status-box-title" class="text-lg font-bold text-[var(--gaming-cyan)] mb-2">What works today</h2>
-      <p class="text-white/70 text-sm">
-        The Exile levelling route from level 3 to about 15 has been played start to finish by test
-        characters. Class abilities are built to level 15. Dominion starts, zones above level 15,
-        Farside and the level-50 zones are not tested or not built. Vendor stock and drops are designed
-        by us, not taken from retail.
-        <a href="/community/docs/fidelity-map" class="text-[var(--gaming-cyan)] underline">Fidelity map →</a>
-      </p>
-    </aside>
-    """
-  end
-
-  @doc """
-  A "Status: Level N" line for a feature page, with what the level covers.
-  The levels are those of the fidelity map: 0 not built, 1 playable, 2
-  faithful, 3 checked against retail evidence.
-  """
-  attr :level, :string, required: true
-  attr :class, :string, default: "mt-4"
-  slot :inner_block, required: true
-
-  def feature_status(assigns) do
-    ~H"""
-    <p class={["feature-status text-sm text-white/60", @class]}>
-      <strong class="text-white/80">Status: Level {@level}.</strong>
-      {render_slot(@inner_block)}
-      <a href="/community/docs/fidelity-map" class="text-[var(--gaming-cyan)] underline">Fidelity map →</a>
-    </p>
-    """
-  end
-
   @doc "The paragraphs of a news post."
   attr :post, :map, required: true
   attr :class, :string, default: "text-white/70 mb-4"

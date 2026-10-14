@@ -107,11 +107,8 @@ defmodule BezgelorPortalWeb.DocsControllerTest do
     assert conn |> get("/community/docs/..%2Fdesign%2Fprovenance") |> response(404)
   end
 
-  test "the community and dungeons pages link to the documents", %{conn: conn} do
+  test "the community page links to the documents", %{conn: conn} do
     assert conn |> get("/community") |> html_response(200) =~ "How Bezgelor is built and tested"
-
-    assert conn |> get("/features/dungeons") |> html_response(200) =~
-             "/community/docs/instance-testing"
   end
 
   test "every #anchor link between community pages lands on a heading", %{conn: conn} do

@@ -28,7 +28,8 @@ defmodule BezgelorPortalWeb.InstanceCatalog do
     {"hycrest-insurrection", "2", "An Exile adventure with an intro vote, branch votes and a stage restart."},
     {"siege-of-tempest-refuge", "2", "Troop placement, divisions, turrets and bombs, with a version for each faction."},
     {"crimelords-of-whitevale", "2", "Six rounds against the gangs of Whitevale, with votes and a finale."},
-    {"malgrave-trail", "2", "A caravan with water, feed and crew, and route votes."}
+    {"malgrave-trail", "2", "A caravan with water, feed and crew, and route votes."},
+    {"war-of-the-wilds", "2", "Capture control points, level up your army and break the enemy's shrines."}
   ]
 
   @expeditions [
@@ -39,7 +40,7 @@ defmodule BezgelorPortalWeb.InstanceCatalog do
   # Raids carry a longer note: the level is not one number.
   @raids [
     {"genetic-archives", "1 throughout; its six bosses are 2, and four of them 3",
-     "Among the six bosses are X-89, Kuralak, the Prototypes and Phage Maw. Phageborn Convergence and Dreadphage Ohmna have not yet been killed in a simulated raid."},
+     "Six bosses, among them X-89, Kuralak, the Prototypes, Phage Maw, the Phageborn Convergence and Dreadphage Ohmna."},
     {"datascape", "2; the three elemental pair rooms 1+",
      "Six main bosses (System Daemons, Maelstrom Authority, Gloomclaw, Volatility Lattice, Limbo Infomatrix and Avatus) and three elemental pair rooms."}
   ]
@@ -53,18 +54,19 @@ defmodule BezgelorPortalWeb.InstanceCatalog do
     {"gargantua", "2"},
     {"grendelus", "2"},
     {"king-honeygrave", "2"},
-    {"mechathorn", "2"}
+    {"mechathorn", "2"},
+    {"king-plush", "2"},
+    {"zoetic", "2"},
+    {"tower-engineer-renhakul", "2"},
+    {"sulak", "2"}
   ]
 
   @not_built [
     "Riot in the Void",
-    "War of the Wilds",
     "Bay of Betrayal",
     "Redmoon Terror",
     "Initialization Core Y-83"
   ]
-
-  @researched_world_bosses ["King Plush", "Zoetic", "Tower-Engineer Renhakul", "Sulak the Xenophage"]
 
   def dungeons, do: build(@dungeons)
   def adventures, do: build(@adventures)
@@ -80,9 +82,6 @@ defmodule BezgelorPortalWeb.InstanceCatalog do
 
   @doc "Instances in the data that are not built yet, by name."
   def not_built, do: @not_built
-
-  @doc "World bosses with research and data only."
-  def researched_world_bosses, do: @researched_world_bosses
 
   @doc "Every `{slug, level}` listed, for the test that checks them against the instance page."
   def all_levels do

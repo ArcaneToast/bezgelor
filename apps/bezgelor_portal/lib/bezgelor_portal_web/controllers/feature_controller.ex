@@ -85,14 +85,13 @@ defmodule BezgelorPortalWeb.FeatureController do
       conn,
       :dungeons,
       "Dungeons and raids · Features",
-      "The dungeons, adventures, expeditions, raids and world bosses built so far, each with its fidelity level.",
+      "The dungeons, adventures, expeditions, raids and world bosses you can play so far.",
       dungeons: InstanceCatalog.dungeons(),
       adventures: InstanceCatalog.adventures(),
       expeditions: InstanceCatalog.expeditions(),
       raids: InstanceCatalog.raids(),
       world_bosses: InstanceCatalog.world_bosses(),
-      not_built: InstanceCatalog.not_built(),
-      researched_world_bosses: InstanceCatalog.researched_world_bosses()
+      not_built: InstanceCatalog.not_built()
     )
   end
 

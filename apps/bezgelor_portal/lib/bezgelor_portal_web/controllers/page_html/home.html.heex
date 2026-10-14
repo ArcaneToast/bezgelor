@@ -32,6 +32,16 @@
         </a>
       </div>
 
+      <!-- Work in progress: one plain note, instead of status boxes on every page -->
+      <p id="work-in-progress" class="max-w-2xl mx-auto mt-6 text-sm text-white/70">
+        <span class="inline-block mr-2 px-3 py-1 rounded-full bg-[var(--gaming-orange)]/20 text-[var(--gaming-orange)] font-semibold uppercase tracking-wide text-xs">
+          Work in progress
+        </span>
+        Bezgelor is still being built. Much of Nexus is playable, but expect some things to be missing
+        or not to work the way you remember. Spot something odd? Type <code>!bug</code> in game.
+        <a href="/news" class="text-[var(--gaming-cyan)] underline">Follow along →</a>
+      </p>
+
       <!-- Server status: what the world server reports -->
       <SiteComponents.server_status status={@server_status} />
     </div>
@@ -51,8 +61,6 @@
        ============================================ -->
   <section id="features" class="section-gaming" style="background: var(--gaming-bg-dark);">
     <div class="max-w-7xl mx-auto">
-      <SiteComponents.status_box class="max-w-4xl mx-auto mb-12" />
-
       <div class="section-header animate-on-scroll">
         <h2 class="section-title text-white">
           Discover <span class="text-glow-cyan">Nexus</span>
