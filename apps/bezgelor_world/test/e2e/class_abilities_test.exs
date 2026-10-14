@@ -249,9 +249,16 @@ defmodule BezgelorWorld.E2E.ClassAbilitiesTest do
       # `{:started, spell4_id}` for every ServerSpellStart (the cast's own, its proxies) and
       # for the ServerSpellConfirmCast of this press (the pressed spell itself, #393).
       # (The inbox holds everything since the last cast: await_cast/4 doesn't clear it.)
+      # In arrival order, so the press's own confirmation comes before its proxies' starts.
       started =
-        for({:server_spell_start, payload} <- packets, do: {:started, start_spell(payload)}) ++
-          for({:server_spell_confirm_cast, <<^n::little-32, _::binary>>} <- packets, do: {:started, spell4.id})
+        for packet <- packets,
+            id <-
+              (case packet do
+                 {:server_spell_start, payload} -> [start_spell(payload)]
+                 {:server_spell_confirm_cast, <<^n::little-32, _::binary>>} -> [spell4.id]
+                 _ -> []
+               end),
+            do: {:started, id}
       ops = charged ++ Enum.map(packets, &elem(&1, 0)) ++ started
       hits = for {:server_combat_log, data} <- packets, {^player, ^target, id} <- [hit(data)], do: id
       {{base, spell4.id, spell4.description, outcome, ops, hits}, TestClient.clear(client)}
