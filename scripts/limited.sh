@@ -120,9 +120,10 @@ if [ "${LIMIT_HEAVY:-0}" = "1" ] && [ -z "${LIMIT_SLOT_HELD:-}" ]; then
     # a last resort.
     for n in 2 $(seq 4 "${LIMIT_SLOTS:-3}") 1 3; do
       [ "$n" -le "${LIMIT_SLOTS:-3}" ] || continue
-      # A long job (timeout over 90 minutes) never takes slot 1: other sessions
-      # queue only there, and a multi-hour run would block them for hours.
-      [ "$n" = 1 ] && [ "$(limit_minutes "${LIMIT_TIMEOUT:-60m}")" -gt 90 ] && continue
+      # A long job (timeout over 90 minutes) doesn't take slot 1 while another
+      # session's job waits: other sessions queue there, and a multi-hour run would
+      # block them for hours. With nobody waiting, an idle slot 1 may be used.
+      [ "$n" = 1 ] && [ "$(limit_minutes "${LIMIT_TIMEOUT:-60m}")" -gt 90 ] && [ "$(others_waiting)" -gt 0 ] && continue
       [ "$n" = 1 ] || room || continue
       exec {slot_fd}>>"$(slot_file "$n")"
       if flock -n "$slot_fd"; then
