@@ -238,6 +238,7 @@
   background-repeat: repeat;
   background-size: 500px 200px;
   animation: starfield-pan 60s linear infinite;
+  pointer-events: none; /* decorative: never block clicks or text selection */
 }
 
 .gaming-starfield::after {
@@ -345,6 +346,7 @@
   transform: translateX(-101%);
   transition: transform 0.3s ease;
   z-index: -1;
+  pointer-events: none; /* decorative: never block clicks or text selection */
 }
 
 .btn-gaming:hover {
@@ -398,6 +400,7 @@
   height: 100%;
   background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
   animation: shimmer 3s infinite;
+  pointer-events: none; /* decorative: never block clicks or text selection */
 }
 
 @keyframes shimmer {
@@ -431,6 +434,7 @@
   mask-composite: exclude;
   opacity: 0;
   transition: opacity 0.4s ease;
+  pointer-events: none; /* decorative: never block clicks or text selection */
 }
 
 .card-gaming:hover {
@@ -465,6 +469,7 @@
   position: absolute;
   inset: 0;
   background: linear-gradient(135deg, rgba(0, 240, 255, 0.1) 0%, rgba(255, 0, 170, 0.1) 100%);
+  pointer-events: none; /* decorative: never block clicks or text selection */
 }
 
 /* The text block has one height on every card, so the colour panels above it match. */
@@ -520,6 +525,7 @@
   inset: 0;
   background: linear-gradient(90deg, transparent, white, transparent);
   animation: divider-shine 2s infinite;
+  pointer-events: none; /* decorative: never block clicks or text selection */
 }
 
 @keyframes divider-shine {
@@ -631,6 +637,7 @@
   box-shadow: var(--gaming-glow-cyan);
   transform: scaleX(0);
   transition: transform 0.3s ease;
+  pointer-events: none; /* decorative: never block clicks or text selection */
 }
 
 .navbar-gaming-logo:hover::after {
@@ -678,6 +685,7 @@
   height: 2px;
   background: var(--gaming-cyan);
   transition: all 0.3s ease;
+  pointer-events: none; /* decorative: never block clicks or text selection */
 }
 
 .navbar-gaming-link:hover {
@@ -708,6 +716,7 @@
   right: 0;
   height: 1px;
   background: linear-gradient(90deg, transparent, var(--gaming-cyan), var(--gaming-magenta), transparent);
+  pointer-events: none; /* decorative: never block clicks or text selection */
 }
 
 .footer-gaming-grid {
@@ -947,6 +956,7 @@
   height: 3px;
   background: linear-gradient(90deg, var(--gaming-cyan), var(--gaming-magenta), var(--gaming-cyan));
   border-radius: 1rem 1rem 0 0;
+  pointer-events: none; /* decorative: never block clicks or text selection */
 }
 
 /* Auth form styling */
@@ -1029,6 +1039,7 @@
   height: 100%;
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
   transition: left 0.5s ease;
+  pointer-events: none; /* decorative: never block clicks or text selection */
 }
 
 .auth-card button[type="submit"]:hover::before,
@@ -1137,6 +1148,7 @@
   color: var(--gaming-bg-dark);
   font-weight: bold;
   font-size: 0.75rem;
+  pointer-events: none; /* decorative: never block clicks or text selection */
 }
 
 /* QR code container for TOTP */
@@ -1297,6 +1309,7 @@
   border-radius: inherit;
   z-index: -1;
   animation: neon-glow 3s ease infinite;
+  pointer-events: none; /* decorative: never block clicks or text selection */
 }
 
 @keyframes neon-glow {
@@ -1341,6 +1354,7 @@
     transparent
   );
   animation: energy-shine 2s ease infinite;
+  pointer-events: none; /* decorative: never block clicks or text selection */
 }
 
 @keyframes energy-shine {
@@ -1374,6 +1388,7 @@
   border-radius: 50%;
   transform: translate(-50%, -50%);
   animation: pulse-ring 2s ease infinite;
+  pointer-events: none; /* decorative: never block clicks or text selection */
 }
 
 @keyframes pulse-ring {
