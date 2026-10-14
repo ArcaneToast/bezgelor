@@ -15,7 +15,15 @@ defmodule BezgelorData.Guesses do
   require Logger
 
   @key {__MODULE__, :index}
-  @empty %{"levels" => %{}, "rated_zones" => %{}, "zones" => %{}, "instances" => %{}, "creatures" => %{}, "vendors_guessed" => []}
+  @empty %{
+    "levels" => %{},
+    "loot_basis" => nil,
+    "rated_zones" => %{},
+    "zones" => %{},
+    "instances" => %{},
+    "creatures" => %{},
+    "vendors_guessed" => []
+  }
 
   @doc "Read the index into memory (called when the data application starts)."
   @spec load() :: :ok
@@ -56,7 +64,8 @@ defmodule BezgelorData.Guesses do
   The rated zone a WorldZone id belongs to (the id may be a sub-zone), as
   `%{name, level, kind}`, or nil for a zone the fidelity map does not rate.
   """
-  @spec zone(non_neg_integer() | nil) :: %{name: String.t(), level: String.t(), kind: String.t()} | nil
+  @spec zone(non_neg_integer() | nil) ::
+          %{name: String.t(), level: String.t(), kind: String.t()} | nil
   def zone(nil), do: nil
 
   def zone(zone_id) do
@@ -76,10 +85,33 @@ defmodule BezgelorData.Guesses do
   @doc """
   The labelled guesses about a creature: `%{name, instance, encounter, guesses: [%{"what", "basis"}],
   more, placed: [guessed, total]}` (string-keyed lists), or nil when the data has none.
+
+  A drop-pool guess stores no basis of its own (every open-world creature shares the top-level
+  `loot_basis` line), which this fills in so a caller always sees a `basis`.
   """
   @spec creature(non_neg_integer() | nil) :: map() | nil
   def creature(nil), do: nil
-  def creature(creature_id), do: Map.get(index()["creatures"], to_string(creature_id))
+
+  def creature(creature_id) do
+    case Map.get(index()["creatures"], to_string(creature_id)) do
+      nil -> nil
+      info -> Map.put(info, "guesses", fill_basis(info["guesses"], index()["loot_basis"]))
+    end
+  end
+
+  defp fill_basis(guesses, loot_basis) when is_list(guesses) do
+    if loot_basis do
+      Enum.map(guesses, fn
+        %{"basis" => _} = g -> g
+        %{"what" => "drops"} = g -> Map.put(g, "basis", loot_basis)
+        g -> g
+      end)
+    else
+      guesses
+    end
+  end
+
+  defp fill_basis(guesses, _loot_basis), do: guesses
 
   @doc "Is what this vendor sells our own choice (not confirmed by an archived retail page)?"
   @spec vendor_guessed?(non_neg_integer() | nil) :: boolean()

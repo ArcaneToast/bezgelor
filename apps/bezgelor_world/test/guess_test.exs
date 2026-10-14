@@ -17,7 +17,20 @@ defmodule BezgelorWorld.GuessTest do
   end
 
   defp target(overrides),
-    do: Map.merge(%{guid: 9, type: :creature, creature_id: 1, name: "Grunt", level: 5, faction: 0, dead?: false, distance: 3.0}, overrides)
+    do:
+      Map.merge(
+        %{
+          guid: 9,
+          type: :creature,
+          creature_id: 1,
+          name: "Grunt",
+          level: 5,
+          faction: 0,
+          dead?: false,
+          distance: 3.0
+        },
+        overrides
+      )
 
   test "an open-world zone: its level on the fidelity scale with the plain phrase" do
     {lines, meta} = Guess.lines(snap(%{zone_id: northern_wilds_zone()}))
@@ -101,7 +114,15 @@ defmodule BezgelorWorld.GuessTest do
   end
 
   test "a boss as target: a few of its labelled guesses and how many more" do
-    {lines, meta} = Guess.lines(snap(%{world_id: 382, zone_id: 271, target: target(%{creature_id: 17_160, name: "Blade-Wind the Invoker"})}))
+    {lines, meta} =
+      Guess.lines(
+        snap(%{
+          world_id: 382,
+          zone_id: 271,
+          target: target(%{creature_id: 17_160, name: "Blade-Wind the Invoker"})
+        })
+      )
+
     text = Enum.join(lines, "\n")
     assert text =~ "Blade-Wind the Invoker (your target):"
     assert text =~ "we guessed"
@@ -117,19 +138,48 @@ defmodule BezgelorWorld.GuessTest do
   end
 
   test "a creature the data has no guesses about: says so" do
-    {lines, meta} = Guess.lines(snap(%{zone_id: northern_wilds_zone(), target: target(%{creature_id: 1, name: "Grunt"})}))
+    {lines, meta} =
+      Guess.lines(
+        snap(%{zone_id: northern_wilds_zone(), target: target(%{creature_id: 1, name: "Grunt"})})
+      )
+
     assert Enum.join(lines, "\n") =~ "Grunt (your target): nothing about it is marked as a guess."
     assert meta.guesses == 0
   end
 
   test "an open-world creature with a guessed drop pool: at least one guess line" do
     # Snowstep Stag, a Whitevale beast with a family drop pool and no instance of its own
-    {lines, meta} = Guess.lines(snap(%{zone_id: northern_wilds_zone(), target: target(%{creature_id: 15_382, name: "Snowstep Stag"})}))
+    {lines, meta} =
+      Guess.lines(
+        snap(%{
+          zone_id: northern_wilds_zone(),
+          target: target(%{creature_id: 15_382, name: "Snowstep Stag"})
+        })
+      )
+
     text = Enum.join(lines, "\n")
     assert text =~ "Snowstep Stag (your target):"
     assert text =~ "drops"
+    # the drop pool shares the top-level basis, which the loader fills in
+    assert text =~ "designed"
     assert meta.guesses >= 1
     assert List.last(lines) == @closing
+  end
+
+  test "an open-world creature with no model: the designed humanoid drop pool" do
+    # Augmented Prisoner, model_info_id 0 in Algoroc
+    {lines, meta} =
+      Guess.lines(
+        snap(%{
+          zone_id: northern_wilds_zone(),
+          target: target(%{creature_id: 35_131, name: "Augmented Prisoner"})
+        })
+      )
+
+    text = Enum.join(lines, "\n")
+    assert text =~ "Augmented Prisoner (your target):"
+    assert text =~ "drops"
+    assert meta.guesses >= 1
   end
 
   test "no target: tells the player to target a boss" do
@@ -139,12 +189,27 @@ defmodule BezgelorWorld.GuessTest do
 
   test "a vendor whose stock is our own choice" do
     id = hd(Guesses.all()["vendors_guessed"])
-    {lines, _} = Guess.lines(snap(%{zone_id: northern_wilds_zone(), target: target(%{creature_id: id, name: "Merchant"})}))
+
+    {lines, _} =
+      Guess.lines(
+        snap(%{
+          zone_id: northern_wilds_zone(),
+          target: target(%{creature_id: id, name: "Merchant"})
+        })
+      )
+
     assert Enum.join(lines, "\n") =~ "our own choice"
   end
 
   test "another player as target is not described" do
-    {lines, _} = Guess.lines(snap(%{zone_id: northern_wilds_zone(), target: target(%{type: :player, creature_id: nil})}))
+    {lines, _} =
+      Guess.lines(
+        snap(%{
+          zone_id: northern_wilds_zone(),
+          target: target(%{type: :player, creature_id: nil})
+        })
+      )
+
     refute Enum.join(lines, "\n") =~ "your target"
   end
 

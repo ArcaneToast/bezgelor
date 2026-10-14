@@ -12,14 +12,17 @@ Markdown. It is built from the same sources, by the same rules, as the documents
   * the labelled guesses of a creature: the records with `provenance: "guess"` found under that
     creature in apps/bezgelor_data/priv/data/instances/*.json (the rules of tools/provenance/report.py,
     which writes docs/community/wildstar-delta.md), the quest spawns we placed ourselves
-    (designed_spawns.json), the open-world drop pool it draws from (loot/*.json, classified as a whole
-    by apps/bezgelor_data/priv/provenance.json), the public events that name it
-    (public_event*.json) and the patrol path it walks (patrol_paths.json / entity_splines.json);
+    (designed_spawns.json), the open-world drop pool it draws from (loot/families.json, classified
+    as a whole by apps/bezgelor_data/priv/provenance.json), the public events that name it
+    (the `public_event*.json` files the registry lists) and the patrol path it walks when a spawn
+    names one (patrol_paths.json);
   * the vendors whose stock is our own choice (vendor_inventories.json), less those the archived
     retail pages confirm (docs/community/ground-truth-reconciliation.json).
 
 The per-file provenance rules (provenance + basis) are the ones tools/provenance/report.py applies;
-the helpers below reuse that file's reading of a record rather than copying the rules.
+`report.nonempty/1` and `report.citation/2` are reused, while the event files' shape needs a small
+walk of its own (`record_ids`). Every drop-pool guess shares the one top-level `loot_basis` line
+instead of repeating it per creature, so the file stays under its size cap.
 
 No timestamps: the same inputs give the same bytes.
 """
@@ -45,7 +48,6 @@ RECON = os.path.join(ROOT, 'docs', 'community', 'ground-truth-reconciliation.jso
 
 MAX_GUESSES = 8      # lines kept per creature
 MAX_BASIS = 160      # characters of a basis kept
-MAX_LOOT = 1         # drop-pool lines kept per creature (one pool per family)
 MAX_EVENTS = 2       # public-event lines kept per creature
 MAX_PATROLS = 1      # patrol lines kept per creature
 SIZE_LIMIT = 1_000_000   # bytes; the whole file must stay well under 1 MB
@@ -111,13 +113,8 @@ def instance_level(entry):
 
 
 # -- open-world guesses ----------------------------------------------------------------
-# The same classes tools/provenance/report.py reads: a record (or a whole file) is a guess when
-# its provenance is, and the basis is the record's own, else the cited source, else inherited.
-# These helpers keep report.py's rule in one place instead of restating it here.
-
-EVENT_FILES = ('public_event_definitions.json', 'public_event_dungeons.json',
-               'public_event_expeditions.json', 'public_event_pvp.json')
-
+# report.nonempty/1 and report.citation/2 are reused for the per-file provenance rules; the event
+# and patrol shapes need a small walk of their own (record_ids) to find the creature ids they name.
 
 def file_class(reg, name):
     """`(provenance, basis)` of a whole file in the registry, or `(None, None)`."""
@@ -133,12 +130,20 @@ def guess_basis(o, inherited):
     return inherited
 
 
+def event_files(reg):
+    """The generated public-event files the registry lists, wherever an event carries provenance."""
+    return sorted(f for f in reg.get('records', {})
+                  if f.endswith('.json') and os.path.basename(f).startswith('public_event'))
+
+
 def record_ids(o):
     """Every creature id a guess-labelled record names, wherever it nests.
 
     `ids_of` reads the instance shape (`creature_id`, `creature_ids`, `creatures`); events and
-    patrols also use `kill` / `spawn` lists and `normal`/`veteran` pairs, so this walks the whole
-    record. Only the keys that name a creature are followed, never id-like numbers elsewhere.
+    patrols also use `kill` / `spawn` lists and a `credit` block whose `interact` / `activate`
+    entries point at the creatures credited by an objective, so this walks the whole record.
+    Only the keys that name a creature are followed, never id-like numbers elsewhere; the caller
+    keeps only ids the creature table knows.
     """
     out = set()
 
@@ -157,7 +162,8 @@ def record_ids(o):
     def walk(v):
         if isinstance(v, dict):
             for k, x in v.items():
-                if k in ('creature_id', 'creature_ids', 'kill', 'boss_creature_id', 'spawn'):
+                if k in ('creature_id', 'creature_ids', 'kill', 'boss_creature_id', 'spawn',
+                         'interact', 'activate'):
                     add(x)
                 else:
                     walk(x)
@@ -180,12 +186,13 @@ def instance_creature_ids():
 
 
 def lootable_creatures(ours):
-    """Open-world creature ids with a drop pool, keyed to the same test as `Loot.Profile.lootable?/1`.
+    """Open-world creature ids with a drop pool, by the test `Loot.Profile.lootable?/1` applies.
 
-    A creature is lootable when its Creature2ModelInfo maps to a family in loot/families.json and
-    its Creature2Difficulty id is a rank (1..24); the creatures of a built instance are left to
-    their fight. Only the retail spawn captures say where it stands, so an unspawned creature is
-    not an open-world one.
+    `Loot.Profile` gives a creature a family when its Creature2ModelInfo maps to one in
+    loot/families.json, and gives a ranked creature whose Creature2 row names no model
+    (`model_info_id` nil or 0) the designed humanoid fallback; either way its Creature2Difficulty
+    id must be a rank (1..24). The creatures of a built instance are left to their fight. Only the
+    retail spawn captures say where it stands, so an unspawned creature is not an open-world one.
     """
     models = load(os.path.join(DATA, 'loot', 'families.json'))['models']
     instance_ids = instance_creature_ids()
@@ -196,9 +203,10 @@ def lootable_creatures(ours):
             if cid in instance_ids:
                 continue
             c = ours.creatures.get(cid)
-            if not c or str(c.get('model_info_id')) not in models:
+            if not c or not 1 <= (c.get('difficulty_id') or 0) <= 24:
                 continue
-            if 1 <= (c.get('difficulty_id') or 0) <= 24:
+            mid = c.get('model_info_id')
+            if str(mid) in models or mid in (None, 0):
                 out.add(cid)
     return out
 
@@ -232,13 +240,14 @@ def event_guesses(ours, reg):
     """
     instance_ids = instance_creature_ids()
     out = collections.defaultdict(list)
-    for fn in EVENT_FILES:
+    for fn in event_files(reg):
         for ev in load(os.path.join(DATA, fn)).get('events') or []:
             if ev.get('provenance') != 'guess':
                 continue
             basis = clip(guess_basis(ev, file_class(reg, fn)[1] or ''))
             name = ev.get('name') or ('event %s' % ev.get('id'))
-            for cid in sorted(record_ids(ev) - instance_ids):
+            named = record_ids(ev) & set(ours.creatures)
+            for cid in sorted(named - instance_ids):
                 out[cid].append((name, basis))
     return out
 
@@ -246,8 +255,10 @@ def event_guesses(ours, reg):
 def patrol_guesses(ours, reg):
     """creature id -> [(path name, basis)] for the patrol routes we placed (patrol_paths.json).
 
-    NexusForever's entity_splines.json is a reference import; only the named paths of
-    patrol_paths.json are ours, and the spawns point at them by `patrol_path`.
+    NexusForever's entity_splines.json is a reference import and is not read; only the named paths
+    we wrote in patrol_paths.json are ours. A spawn opts into one with `patrol_path`; the retail
+    captures instead carry `patrol_path_id` (an entity_spline reference), so today this yields no
+    lines for the captured spawns and is kept for the designed spawns that name a path.
     """
     prov, basis = file_class(reg, 'patrol_paths.json')
     if prov != 'guess':
@@ -356,13 +367,17 @@ def build():
     open_guess = collections.defaultdict(list)
 
     def open_add(cid, what, basis):
-        open_guess[cid].append({'what': what, 'basis': clip(basis)})
+        g = {'what': what}
+        if basis is not None:
+            g['basis'] = clip(basis)
+        open_guess[cid].append(g)
 
-    # the drop pool: one line per lootable open-world creature, from the pool's own classification
+    # the drop pool: one line per lootable open-world creature, from the pool's own classification.
+    # The basis is shared by every creature (top-level `loot_basis`), so it is not repeated here.
     loot_prov, loot_basis = file_class(reg, 'loot/families.json')
     if loot_prov == 'guess':
         for cid in sorted(lootable_creatures(ours)):
-            open_add(cid, 'drops', 'designed (Loot)')
+            open_add(cid, 'drops', None)
 
     # public events that name the creature. The event files are read by their own provenance;
     # the instance events already reach the fight through the instance walk above.
@@ -375,9 +390,9 @@ def build():
         for name, basis in paths[:MAX_PATROLS]:
             open_add(cid, 'it walks the patrol "%s"' % name, basis)
 
-    # fold the open-world guesses in, keeping each creature's list within MAX_GUESSES and the
-    # whole file within SIZE_LIMIT: when it would overflow, the open-world lines are dropped from
-    # the creatures with the least room first (the ones with more instance guesses keep priority).
+    # fold the open-world guesses in. Each creature keeps its instance guesses first (they name
+    # the fight), then the open-world lines the cap has room for; the whole file must stay within
+    # SIZE_LIMIT.
     for cid in sorted(open_guess):
         e = entry(cid)
         e.setdefault('guesses', []).extend(open_guess[cid])
@@ -387,7 +402,7 @@ def build():
         e = creatures[cid]
         seen, kept = set(), []
         for g in e.pop('guesses'):
-            key = (g['what'], g['basis'])
+            key = (g['what'], g.get('basis'))
             if key in seen:
                 continue
             seen.add(key)
@@ -418,6 +433,7 @@ def build():
         ('schema', 'bezgelor.guess_index.v1'),
         ('generated_by', 'tools/provenance/guess_index.py'),
         ('levels', LEVELS),
+        ('loot_basis', clip(loot_basis) if loot_prov == 'guess' else None),
         ('rated_zones', rated),
         ('zones', zones),
         ('instances', instances),
@@ -427,7 +443,11 @@ def build():
 
 
 def render():
-    """One line per top-level key, and per creature or zone: small diffs, no 700 KB single line."""
+    """One line per top-level key, and per creature or zone: small diffs, no 700 KB single line.
+
+    The large `creatures` object is written one line per creature; a drop-pool guess carries no
+    basis of its own because every creature shares the top-level `loot_basis` line.
+    """
     index = build()
     lines = ['{']
     keys = list(index)
@@ -447,7 +467,7 @@ def render():
     text = '\n'.join(lines) + '\n'
     if len(text.encode('utf8')) > SIZE_LIMIT:
         raise SystemExit('the guess index would be %d bytes, over the %d byte cap: '
-                         'lower MAX_GUESSES / MAX_EVENTS / MAX_LOOT or shorten a line' %
+                         'lower MAX_GUESSES / MAX_EVENTS or shorten a line' %
                          (len(text.encode('utf8')), SIZE_LIMIT))
     return text
 

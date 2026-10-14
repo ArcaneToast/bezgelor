@@ -28,7 +28,10 @@ defmodule BezgelorData.GuessesTest do
   test "a zone, and a sub-zone of it, resolve to the rated zone" do
     zone = Guesses.all()["zones"] |> Enum.find(fn {_id, name} -> name == "Northern Wilds" end)
     assert {zone_id, "Northern Wilds"} = zone
-    assert %{name: "Northern Wilds", level: level, kind: kind} = Guesses.zone(String.to_integer(zone_id))
+
+    assert %{name: "Northern Wilds", level: level, kind: kind} =
+             Guesses.zone(String.to_integer(zone_id))
+
     assert level in ~w(0 0+ 1 1+ 2 2+ 3)
     assert is_binary(kind)
     assert Guesses.zone(nil) == nil
@@ -36,7 +39,9 @@ defmodule BezgelorData.GuessesTest do
   end
 
   test "an instance has its level from the instance page" do
-    assert %{"name" => "Stormtalon's Lair", "level" => "3", "world_id" => 382} = Guesses.instance("stormtalons-lair")
+    assert %{"name" => "Stormtalon's Lair", "level" => "3", "world_id" => 382} =
+             Guesses.instance("stormtalons-lair")
+
     assert Guesses.instance("no-such-instance") == nil
   end
 
@@ -65,6 +70,21 @@ defmodule BezgelorData.GuessesTest do
     assert [_ | _] = info["guesses"]
     assert Enum.any?(info["guesses"], &String.contains?(&1["what"], "drops"))
     refute Map.has_key?(info, "instance")
+
+    # the drop pool shares the top-level basis, which the loader fills in for every line
+    assert is_binary(Guesses.all()["loot_basis"])
+
+    for g <- info["guesses"] do
+      assert is_binary(g["what"]) and g["what"] != ""
+      assert is_binary(g["basis"]) and g["basis"] != ""
+    end
+  end
+
+  test "an open-world creature with no model gets the designed humanoid drop pool" do
+    # Augmented Prisoner, model_info_id 0 in Algoroc: Loot.Profile falls back to "humanoid"
+    info = Guesses.creature(35_131)
+    assert info, "the fallback-family creature 35131 is not in the index"
+    assert Enum.any?(info["guesses"], &String.contains?(&1["what"], "drops"))
   end
 
   test "an open-world creature named by a guessed public event carries that event" do
@@ -83,7 +103,12 @@ defmodule BezgelorData.GuessesTest do
 
   test "the committed index is current: guess_index.py --check" do
     if python = System.find_executable("python3") do
-      {out, status} = System.cmd(python, ["-I", Path.join(@root, "tools/provenance/guess_index.py"), "--check"], stderr_to_stdout: true, cd: @root)
+      {out, status} =
+        System.cmd(python, ["-I", Path.join(@root, "tools/provenance/guess_index.py"), "--check"],
+          stderr_to_stdout: true,
+          cd: @root
+        )
+
       assert status == 0, out
     else
       IO.puts("python3 not found: skipping the guess index check")
