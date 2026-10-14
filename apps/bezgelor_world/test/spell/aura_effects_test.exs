@@ -98,6 +98,10 @@ defmodule BezgelorWorld.Spell.AuraEffectsTest do
         {caster, more} = Caster.execute(caster, id, unit, delay, world)
         drain(caster, unit, rest ++ more, [action | done], world)
 
+      {:delayed_cast, delay, request} ->
+        {caster, more} = Caster.cast(caster, request, unit, delay)
+        drain(caster, unit, rest ++ more, [action | done], world)
+
       _ ->
         drain(caster, unit, rest, [action | done], world)
     end

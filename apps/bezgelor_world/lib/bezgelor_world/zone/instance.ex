@@ -1788,6 +1788,25 @@ defmodule BezgelorWorld.Zone.Instance do
      end)}
   end
 
+  # A player's delayed Proxy (Spell.Caster `{:delayed_cast, ...}`): cast from where the player
+  # is now (Leap's landing). A player who left, logged out or died meanwhile casts nothing
+  # (update_caster/3 skips them).
+  def handle_info({:spell_delayed_cast, guid, request}, state) do
+    now = System.monotonic_time(:millisecond)
+    spell4 = Map.get(request, :spell4_id) || Map.get(request, :spell4_base_id)
+
+    Logger.debug("[Cast] #{guid} delayed proxy #{spell4} (parent #{Map.get(request, :parent_spell4_id)})",
+      zone_id: state.zone_id
+    )
+
+    :telemetry.execute([:bezgelor, :spell, :delayed_proxy], %{count: 1}, %{
+      spell4_id: spell4,
+      parent_spell4_id: Map.get(request, :parent_spell4_id)
+    })
+
+    {:noreply, update_caster(state, guid, &Caster.cast(&1, request, &2, now))}
+  end
+
   # The lasting spells of a player's action sets: the augment spells of the
   # active set's AMPs and the chosen stance's passive (Class
   # spell4IdInnateAbilityPassive00..02: the Stalker's Nano Skin, the
@@ -3185,6 +3204,10 @@ defmodule BezgelorWorld.Zone.Instance do
 
   defp perform_spell_action(_state, guid, _info, {:schedule, delay_ms, cast_id}),
     do: Process.send_after(self(), {:spell_execute, guid, cast_id}, max(delay_ms, 0))
+
+  # A Proxy effect with its own delay (Leap's landing hit): cast when it runs out.
+  defp perform_spell_action(_state, guid, _info, {:delayed_cast, delay_ms, request}),
+    do: Process.send_after(self(), {:spell_delayed_cast, guid, request}, max(delay_ms, 0))
 
   defp perform_spell_action(_state, guid, _info, {:schedule_queued, delay_ms, channel}),
     do: Process.send_after(self(), {:spell_queued, guid, channel}, max(delay_ms, 0))

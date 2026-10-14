@@ -1,7 +1,7 @@
 defmodule BezgelorWorld.E2E.ClassAbilitiesTest do
   @moduledoc """
-  The other classes over the wire with `BezgelorWorld.TestClient`: a level 6
-  Engineer, Esper, Medic, Stalker and Spellslinger log in, enter Northern
+  Every class over the wire with `BezgelorWorld.TestClient`: a level 6
+  Warrior, Engineer, Esper, Medic, Stalker and Spellslinger log in, enter Northern
   Wilds and cast every ability they know from SpellLevel (levels 1-6) at a
   yeti, with full resources (`!character resource`). Every packet the server
   sends is checked by the real client's parser; each ability must start
@@ -243,7 +243,10 @@ defmodule BezgelorWorld.E2E.ClassAbilitiesTest do
       # What follows from it (pulses, phases, proxies): 3.5 s of game time.
       Process.sleep(3_500)
       {client, packets} = TestClient.collect(client, 2_000)
-      ops = charged ++ Enum.map(packets, &elem(&1, 0))
+      # `{:started, spell4_id}` for every ServerSpellStart (the cast's own, its proxies).
+      # (The inbox holds everything since the last cast: await_cast/4 doesn't clear it.)
+      started = for {:server_spell_start, payload} <- packets, do: {:started, start_spell(payload)}
+      ops = charged ++ Enum.map(packets, &elem(&1, 0)) ++ started
       hits = for {:server_combat_log, data} <- packets, {^player, ^target, id} <- [hit(data)], do: id
       {{base, spell4.id, spell4.description, outcome, ops, hits}, TestClient.clear(client)}
     end)
@@ -352,6 +355,15 @@ defmodule BezgelorWorld.E2E.ClassAbilitiesTest do
     {initial, outcomes}
   end
 
+  test "Warrior", ctx do
+    {_initial, outcomes} = run_class(ctx, 1, "Warrior")
+    # Leap (base 18359): the jump (43051, the client moves itself on its ServerSpellGo) and,
+    # 700 ms later where it lands, the landing hit (43046), parented to the jump.
+    {_, 32_128, _, _, ops, _} = Enum.find(outcomes, &(elem(&1, 0) == 18_359))
+    started = for {:started, id} <- ops, do: id
+    assert Enum.take(started, 3) == [32_128, 43_051, 43_046]
+  end
+
   test "Engineer", ctx do
     {_initial, outcomes} = run_class(ctx, 2, "Engineer")
     # Electrocute channels: a ServerSpellGo per pulse and ServerSpellFinish.
@@ -397,8 +409,9 @@ defmodule BezgelorWorld.E2E.ClassAbilitiesTest do
     assert :server_spell_threshold_start in ops
     assert :server_spell_threshold_update in ops
     assert :server_spell_threshold_clear in ops
-    # Gate's blink.
+    # Gate's blink, and 60 ms later its destination visuals (25190, a delayed Proxy).
     {_, _, _, _, ops, _} = Enum.find(outcomes, &(elem(&1, 0) == 20325))
     assert :server_entity_command in ops
+    assert {:started, 25_190} in ops
   end
 end

@@ -46,6 +46,9 @@ defmodule BezgelorWorld.Spell.Caster do
     * `{:absorb, guid, amount, duration_ms}` - give a player an absorb shield
     * `{:consume_absorb, guid, amount}` - damage the absorb shield took
     * `{:forced_move, guid, position}` - move a unit (Gate's blink)
+    * `{:delayed_cast, delay_ms, request}` - call `cast/4` with `request` after the
+      delay: a Proxy effect with its own delayTime (Leap's landing hit 700 ms after
+      the jump), for players and for creatures that opt in (`delay_proxies`)
 
   Threshold (multi-tap) spells, castMethod 6 with a `thresholdTime` and
   Spell4Thresholds rows (e.g. Relentless Strikes 32078 -> 32079 -> 32080): the
@@ -238,6 +241,7 @@ defmodule BezgelorWorld.Spell.Caster do
           | {:absorb, non_neg_integer(), non_neg_integer(), non_neg_integer()}
           | {:consume_absorb, non_neg_integer(), non_neg_integer()}
           | {:forced_move, non_neg_integer(), tuple()}
+          | {:delayed_cast, non_neg_integer(), map()}
 
   @typedoc """
   How execution sees the world: `units_near.(position, radius)` returns candidate
@@ -809,7 +813,7 @@ defmodule BezgelorWorld.Spell.Caster do
               })
               |> with_target_position(unit, world)
 
-            if delay > 0 and Map.get(unit, :delay_proxies, false) do
+            if delay > 0 and delays_proxies?(unit) do
               {caster, acc ++ [{:delayed_cast, delay, request}]}
             else
               {caster, actions} = cast(caster, request, unit, now)
@@ -1700,9 +1704,16 @@ defmodule BezgelorWorld.Spell.Caster do
   # the caster's tier (the Warrior auto-attack proxies Relentless Strikes, base
   # 18309, this way; read as a Spell4 id, 18309 is an unrelated Brawler stun).
   # The proxy effect's own delayTime beyond the delay the whole execution already waited
-  # (`effect_delay/1`): a creature that opts in (`delay_proxies` in its script flags) casts the
-  # proxied spell that much later (`{:delayed_cast, ms, request}`); every other caster casts it at once.
+  # (`effect_delay/1`): the proxied spell is cast that much later (`{:delayed_cast, ms, request}`)
+  # by a player, and by a creature that opts in (`delay_proxies` in its script flags, #303);
+  # other creatures cast it at once.
   defp proxy_delay(effect, spell4), do: max((Map.get(effect, :delayTime) || 0) - effect_delay(spell4), 0)
+
+  # Players always wait: Leap's ForcedMove (43051) proxies its landing hit (43046, 700 ms) and
+  # the landing has to happen where and when the jump ends, not at take-off. Creatures keep
+  # the opt-in because the older encounter scripts sequence such chains themselves (#303).
+  defp delays_proxies?(%{type: :player}), do: true
+  defp delays_proxies?(unit), do: Map.get(unit, :delay_proxies, false)
 
   defp proxy_limit(effect) do
     case Map.get(effect, :dataBits04, 0) do

@@ -111,6 +111,12 @@ defmodule BezgelorWorld.Spell.ClassMechanicsTest do
         queue = Enum.sort_by(rest ++ Enum.map(more, &{t + delay, &1}), &elem(&1, 0))
         drain(caster, unit, queue, [{t + delay, {:executed, id, phase}}, {t, action} | done], world, until)
 
+      # A Proxy with its own delay (a player's cast waits it out, as the zone does).
+      {:delayed_cast, delay, request} when t + delay <= until ->
+        {caster, more} = Caster.cast(caster, request, unit, t + delay)
+        queue = Enum.sort_by(rest ++ Enum.map(more, &{t + delay, &1}), &elem(&1, 0))
+        drain(caster, unit, queue, [{t, action} | done], world, until)
+
       _ ->
         drain(caster, unit, rest, [{t, action} | done], world, until)
     end
