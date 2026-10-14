@@ -72,42 +72,42 @@ Every rule below is generic (a field of the definition or a change of the zone),
 
 Grouped by zone; each group is one `enhancement` issue.
 
-### Algoroc
+### Algoroc ([#367](https://github.com/jrimmer/bezgelor/issues/367))
 
 * **245 Security Avatar Shutdown**: objective 978 (KillEventObjectiveUnit): KillEventObjectiveUnit names no creature (no Creature2 id in its text, no name match, no group)
 * **263 Hidden Mine**: objective 1021 (Exterminate): Exterminate names no creature (no Creature2 id in its text, no name match, no group)
 
-### Celestion
+### Celestion ([#370](https://github.com/jrimmer/bezgelor/issues/370))
 
 * **240 Ravenous Regroup**: only timers: a pause between the parts of a scripted chain of events
 * **550 Hidden ICI Lab**: no WorldLocation2 on the event or its objectives, and no static spawns to place it by
 
-### Ellevar
+### Ellevar ([#371](https://github.com/jrimmer/bezgelor/issues/371))
 
 * **442 Pell Water Totem Event**: no objective that must succeed
 * **545 Abandoned Hideout**: no WorldLocation2 on the event or its objectives, and no static spawns to place it by
 
-### Galeras
+### Galeras ([#373](https://github.com/jrimmer/bezgelor/issues/373))
 
 * **265 Hidden Cavern**: objective 1023 (Exterminate): Exterminate names no creature (no Creature2 id in its text, no name match, no group)
 * **266 Hidden Cavern**: objective 1024 (Exterminate): Exterminate names no creature (no Creature2 id in its text, no name match, no group)
 * **267 Hidden Cavern**: objective 1025 (Exterminate): Exterminate names no creature (no Creature2 id in its text, no name match, no group)
 * **268 Hidden Cavern**: objective 1026 (Exterminate): Exterminate names no creature (no Creature2 id in its text, no name match, no group)
 
-### Auroria
+### Auroria ([#369](https://github.com/jrimmer/bezgelor/issues/369))
 
 * **203 Assault on Kel Voreth**: objective 723 (Script): Script: progress set by a content script; objective 1434 (Script): Script: progress set by a content script; objective 1435 (Script): Script: progress set by a content script; objective 1436 (Script): Script: progress set by a content script; objective 1437 (Script): Script: progress set by a content script
 * **287 Lancer Intercept**: objective 1096 (Script): Script: progress set by a content script
 
-### Whitevale
+### Whitevale ([#379](https://github.com/jrimmer/bezgelor/issues/379))
 
 * **398 Icecave of the Megadroid**: objective 1638 (Script): Script: progress set by a content script; objective 1645 (VirtualCollect): VirtualCollect has no producer (#244); objective 1646 (ActivateTargetGroup): ActivateTargetGroup names no usable target group
 
-### Farside
+### Farside ([#372](https://github.com/jrimmer/bezgelor/issues/372))
 
 * **185 Arm a Geddon [GROUP 5+]**: objective 621 (Script): Script: progress set by a content script; objective 643 (Script): Script: progress set by a content script
 
-### Malgrave
+### Malgrave ([#376](https://github.com/jrimmer/bezgelor/issues/376))
 
 * **248 Hellrose Bowl [Group 20+]**: objective 984 (KillEventUnit): KillEventUnit names no creature (no Creature2 id in its text, no name match, no group); objective 1027 (ResourcePool): ResourcePool has no rule (#245); objective 2612 (Script): Script: progress set by a content script
 * **254 Meteorite Crash**: objective 1004 (Exterminate): Exterminate names no creature (no Creature2 id in its text, no name match, no group)
@@ -121,7 +121,7 @@ Grouped by zone; each group is one `enhancement` issue.
 * **441 [GROUP 20+] Critical Containment: Reactor Core Stable**: no WorldLocation2 on the event or its objectives, and no static spawns to place it by
 * **541 Loftite Cave**: objective 2451 (VirtualCollect): VirtualCollect has no producer (#244); objective 2456 (VirtualCollect): VirtualCollect has no producer (#244); objective 2457 (VirtualCollect): VirtualCollect has no producer (#244)
 
-### Grimvault
+### Grimvault ([#374](https://github.com/jrimmer/bezgelor/issues/374))
 
 * **314 From the Breach**: objective 1314 (Script): Script: progress set by a content script
 * **467 From the Breach**: objective 2007 (Script): Script: progress set by a content script
@@ -133,13 +133,13 @@ Grouped by zone; each group is one `enhancement` issue.
 * **719 Distressing Signals**: objective 4774 (Script): Script: progress set by a content script
 * **720 Distressing Signals**: only timers: a pause between the parts of a scripted chain of events
 
-### Star-Comm Basin
+### Star-Comm Basin ([#377](https://github.com/jrimmer/bezgelor/issues/377))
 
 * **565 Outbreak: Star-Comm Basin**: objective 2545 (ScriptWithoutCount): ScriptWithoutCount: progress set by a content script
 * **566 Purewater Subversion**: objective 2552 (ScriptWithoutCount): ScriptWithoutCount: progress set by a content script; objective 2555 (ScriptWithoutCount): ScriptWithoutCount: progress set by a content script; objective 2556 (Script): Script: progress set by a content script
 * **568 Wrench in the Works**: objective 2569 (Script): Script: progress set by a content script; objective 2570 (Script): Script: progress set by a content script
 
-### Arcterra
+### Arcterra ([#368](https://github.com/jrimmer/bezgelor/issues/368))
 
 * **817 The Pillar of Kel Havik**: objective 4928 (Exterminate): Exterminate names no creature (no Creature2 id in its text, no name match, no group)
 * **851 $?f/OPERATION: White Storm/Expedition: Arcterra/**: objective 5010 (Script): Script: progress set by a content script; objective 5012 (Script): Script: progress set by a content script; objective 5138 (Script): Script: progress set by a content script
@@ -147,15 +147,19 @@ Grouped by zone; each group is one `enhancement` issue.
 * **872 Fate of the Frozen [GROUP 2+]**: objective 5151 (Script): Script: progress set by a content script
 * **873 Soulfrost Collection**: objective 5145 (ResourcePool): ResourcePool has no rule (#245)
 
-### Thayd
+### Thayd ([#378](https://github.com/jrimmer/bezgelor/issues/378))
 
 * **522 The Court of Judgment**: objective 2358 (Script): Script: progress set by a content script
 * **646 Rock 'Em Shock 'Em Robots**: objective 3222 (Script): Script: progress set by a content script; objective 3236 (Script): Script: progress set by a content script; objective 3237 (Script): Script: progress set by a content script; objective 3247 (Script): Script: progress set by a content script; objective 3248 (Script): Script: progress set by a content script; objective 3249 (Script): Script: progress set by a content script
 
-### Illium
+### Illium ([#375](https://github.com/jrimmer/bezgelor/issues/375))
 
 * **370 Grounds Maintenance**: no WorldLocation2 on the event or its objectives, and no static spawns to place it by
 * **371 The Jabbit Invasion**: no WorldLocation2 on the event or its objectives, and no static spawns to place it by
+
+## Client test
+
+[#381](https://github.com/jrimmer/bezgelor/issues/381) lists the events to try with their `!teleport coordinates <x> <y> <z> <world>` commands: one for each rule (static units, units named by the text, activation credit, a zone start, the quest restart) and the two Dominion quests of #343. `!event start <id>` starts an event in the zone from chat; the portal's `/admin/events` lists the defined events with their start and cooldown.
 
 ## Every event
 

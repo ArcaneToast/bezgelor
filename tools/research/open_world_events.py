@@ -72,6 +72,12 @@ REGION = 2500.0            # how far from an event we look for a creature kind t
 
 ZONE_ORDER = [z[0] for z in fm.ZONES]
 
+# The `enhancement` issue of each zone's events that wait for a script (made with --issues), and the client test.
+ZONE_ISSUES = {'Algoroc': 367, 'Arcterra': 368, 'Auroria': 369, 'Celestion': 370, 'Ellevar': 371, 'Farside': 372,
+               'Galeras': 373, 'Grimvault': 374, 'Illium': 375, 'Malgrave': 376, 'Star-Comm Basin': 377, 'Thayd': 378,
+               'Whitevale': 379, 'outside the zone tree': 380}
+CLIENT_TEST_ISSUE = 381
+
 
 def dist(a, b):
     return math.sqrt(sum((x - y) ** 2 for x, y in zip(a, b)))
@@ -874,10 +880,16 @@ def render(ctx, events):
         zs = [e for e in main if e.zone == zn and not runs_now(e) and e.klass in ('script', 'mechanic')]
         if not zs:
             continue
-        L.append('### %s\n' % zn)
+        L.append('### %s%s\n' % (zn, ' ([#%d](%s%d))' % (ZONE_ISSUES[zn], ISSUES, ZONE_ISSUES[zn]) if zn in ZONE_ISSUES else ''))
         for e in zs:
             L.append('* **%d %s**: %s' % (e.id, e.name, e.reason))
         L.append('')
+
+    L.append('## Client test\n')
+    L.append('[#%d](%s%d) lists the events to try with their `!teleport coordinates <x> <y> <z> <world>` commands: one for each rule '
+             '(static units, units named by the text, activation credit, a zone start, the quest restart) and the two Dominion '
+             'quests of #343. `!event start <id>` starts an event in the zone from chat; the portal\'s `/admin/events` lists the '
+             'defined events with their start and cooldown.\n' % (CLIENT_TEST_ISSUE, ISSUES, CLIENT_TEST_ISSUE))
 
     # --- every event ------------------------------------------------------------------------------
     def table(rows):
