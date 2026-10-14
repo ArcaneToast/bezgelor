@@ -24,7 +24,7 @@ Every command answers `help` (`!stuck help`, `!why help`, ...). Every reply is s
         ├── !stuck ────▶ Stuck.Chat ───▶ Zone.Instance.stuck_start ─▶ Zone.CommandHooks (timer, hooks)
         │                                                        └─▶ {:teleport_to, ..} to the connection
         ├── !why ──────▶ Why.Chat ─┐
-        └── !progress ▶ Guess.Chat ┴─▶ PlayerCommands.snapshot ─▶ Zone.Instance.command_snapshot
+        └── !progress ──▶ Guess.Chat ┴─▶ PlayerCommands.snapshot ─▶ Zone.Instance.command_snapshot
                                           (one call; the zone's state is read, never changed)
 ```
 
