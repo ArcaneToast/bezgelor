@@ -370,7 +370,7 @@ defmodule BezgelorWorld.DayOne.Bot do
   end
 
   # DAY_ONE_TRACE=1: our spell traffic with times, as notes (what a fight really does).
-  @traced [:server_spell_start, :server_spell_go, :server_spell_finish, :server_spell_interrupted1, :server_spell_cast_result, :server_spell_threshold_update, :server_spell_threshold_clear]
+  @traced [:server_spell_start, :server_spell_confirm_cast, :server_spell_go, :server_spell_finish, :server_spell_interrupted1, :server_spell_cast_result, :server_spell_threshold_update, :server_spell_threshold_clear]
 
   defp trace_packet(s, {op, data}) when op in @traced do
     if length(s.report.notes) < 600 do
@@ -523,6 +523,21 @@ defmodule BezgelorWorld.DayOne.Bot do
       _ -> s
     end
   end
+  # Our own press, confirmed (ServerSpellConfirmCast, #393: client cast id, server cast id):
+  # the pressed ability's spell started, as a ServerSpellStart of ours does above.
+  defp handle_packet(s, {:server_spell_confirm_cast, <<client_cast_id::little-32, _::binary>>}) do
+    s = %{s | report: Report.count(s.report, :spells_started)}
+
+    with slot when is_integer(slot) <- Map.get(s.cast_slots, client_cast_id),
+         base when is_integer(base) <- Enum.at(s.abilities, slot),
+         {:ok, spell} <- BezgelorData.Store.get_spell4_for_tier(base, 1) do
+      now = now_ms()
+      %{s | ready_at: Map.put(s.ready_at, slot, now + (spell.cooldown || 0)), busy_until: now + max(spell.cast_time || 0, 600)}
+    else
+      _ -> s
+    end
+  end
+
   # A ClientSideInteraction window (castMethod 5: the activate spell of a rescue, a
   # keypad, a yes/no prompt) opened by our activation: a player answers it, and the
   # activation counts only then (Zone.ClientSideInteractions). The bot answers success

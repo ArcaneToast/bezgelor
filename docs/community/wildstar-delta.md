@@ -29,10 +29,10 @@ Data records: **reference 894, derived 11127, guess 7876** (19897 records).
 | Housing | 0 | 440 | 0 | 3 / 37 |
 | Crafting | 0 | 0 | 0 | 12 / 70 |
 | Economy and items | 229 | 2 | 657 | 19 / 167 |
-| Combat and classes | 0 | 0 | 0 | 29 / 145 |
+| Combat and classes | 0 | 0 | 0 | 32 / 148 |
 | Social | 0 | 0 | 0 | 12 / 93 |
 | Server and tooling | 0 | 1 | 0 | 294 / 567 |
-| **All** | 894 | 11127 | 7876 | 456 / 1545 |
+| **All** | 894 | 11127 | 7876 | 459 / 1548 |
 
 ## Instances and bosses
 
@@ -7761,7 +7761,7 @@ Guesses (654 of 883 records; reference 229, derived 0, guess 654):
 
 ### Chosen in code
 
-145 entries in the designed-values register: 29 guess or to tune, 88 designed with a stated basis, 16 deviations from NexusForever, 12 taken from the client.
+148 entries in the designed-values register: 32 guess or to tune, 88 designed with a stated basis, 16 deviations from NexusForever, 12 taken from the client.
 
 **Abilities: action sets, tiers, AMPs, stance**: 17 entries, 3 guess or to tune.
 
@@ -7804,8 +7804,11 @@ Guesses (654 of 883 records; reference 229, derived 0, guess 654):
 * Open-world Holo-Crypts: the Holo-Crypt units of the retail spawn capture (Creature2 rows named "Holo-Crypt"; two in Auroria), else the Transmat Terminals the... (reference (units), guess (terminals))
 * Instance Holo-Crypts: the start; a Holo-Crypt an objective names once it succeeded (Stormtalon's Lair 4867 "Enable the Invoker's Holocrypt"); the place of ev... (derived (named), guess (boss places))
 
-**Spells: auras and effects**: 42 entries, 6 guess or to tune.
+**Spells: auras and effects**: 45 entries, 9 guess or to tune.
 
+* ServerSpellFinish for a single cast after its effects ran their course, its auras are gone and its threshold window closed (derived (when), guess (cap, margin, re-check, waiting for proxied casts))
+* A player's own ability press is answered with ServerSpellConfirmCast, not ServerSpellStart (derived, to tune in the client (#396))
+* ServerSpellGo TargetInfo flags: 0x4 on every unit the spell targets; the caster's entry only when it is the target; CombatResult Critical (1) for a critical hit (derived (the 0x4 bit), guess (bits 0x1/0x2 kept, the caster rule))
 * Interrupt armor recharges a point every InterruptArmor_RechargeTime (property 45) after the last point was taken, RechargeCount (46) points at a time; 5000 m... (designed, to tune)
 * Interrupt armor (designed, to tune)
 * Threat from healing and absorbs (#37, #111) (designed, to tune with group play (client check C12))

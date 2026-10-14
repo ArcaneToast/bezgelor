@@ -655,7 +655,9 @@ defmodule BezgelorWorld.E2E.ClientSessionTest do
       |> PacketWriter.to_binary()
 
     client = TestClient.send_packet(TestClient.clear(client), :client_cast_spell, cast)
-    {client, _} = TestClient.expect(client, :server_spell_start)
+    # The player's own cast: ServerSpellConfirmCast for client cast 1 (#393).
+    {client, confirm} = TestClient.expect(client, :server_spell_confirm_cast)
+    assert <<1::little-32, _::binary>> = confirm
     {client, create} = TestClient.expect(client, :server_entity_create, 10_000)
     <<mount::little-32, _::binary>> = create
     {client, _} = TestClient.expect(client, :server089b)

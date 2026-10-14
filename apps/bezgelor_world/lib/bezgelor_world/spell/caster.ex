@@ -8,7 +8,11 @@ defmodule BezgelorWorld.Spell.Caster do
 
     * `{:to_caster, opcode, payload}` - send to the casting player
     * `{:to_all, opcode, payload}` - send to every player in the zone (including the caster)
+    * `{:to_others, opcode, payload}` - send to every player but the caster (the
+      ServerSpellStart beside the caster's own ServerSpellConfirmCast)
     * `{:schedule, delay_ms, cast_id}` - call `execute/5` for `cast_id` after the delay
+    * `{:schedule_finish, delay_ms, cast_id}` - call `finish_due/4` for `cast_id` after the
+      delay (ServerSpellFinish once the cast's effects, auras and proxied casts are done)
     * `{:damage, target_guid, amount}` - take `amount` health from a unit (a
       creature, or a player hit by a creature); the zone applies it and tells
       whoever sees it (health update, death)
@@ -120,6 +124,7 @@ defmodule BezgelorWorld.Spell.Caster do
   alias BezgelorProtocol.Packets.World.{
     ServerCombatLog,
     ServerSpellCastResult,
+    ServerSpellConfirmCast,
     ServerSpellCooldownStart,
     ServerSpellFinish,
     ServerSpellGo,
@@ -192,6 +197,7 @@ defmodule BezgelorWorld.Spell.Caster do
 
   # CombatResult
   @combat_result_avoid 0
+  @combat_result_critical 1
   @combat_result_hit 2
 
   # Units are searched this far beyond a telegraph's own radius (hit radii and
@@ -205,7 +211,8 @@ defmodule BezgelorWorld.Spell.Caster do
             pending: %{},
             queued: %{},
             thresholds: %{},
-            charges: %{}
+            charges: %{},
+            finishing: %{}
 
   @type t :: %__MODULE__{
           global_cooldowns: %{channel() => integer()},
@@ -213,7 +220,23 @@ defmodule BezgelorWorld.Spell.Caster do
           pending: %{pos_integer() => map()},
           queued: %{channel() => request()},
           thresholds: %{non_neg_integer() => map()},
-          charges: %{non_neg_integer() => map()}
+          charges: %{non_neg_integer() => map()},
+          finishing: %{pos_integer() => finishing()}
+        }
+
+  @typedoc """
+  A single cast whose last execution ran (or that opened a threshold window) and that
+  hasn't had its ServerSpellFinish yet: `due` once its effects have run their course and
+  its auras are gone, `held` while a threshold window it opened is open, `children` the
+  casts it proxied that haven't finished, `parent` the cast that proxied it, `aura_targets`
+  the units its execution put auras on.
+  """
+  @type finishing :: %{
+          required(:due) => boolean(),
+          required(:held) => boolean(),
+          required(:children) => non_neg_integer(),
+          required(:parent) => pos_integer() | nil,
+          optional(:aura_targets) => [non_neg_integer()]
         }
 
   @typedoc "A global cooldown channel (GlobalCooldownEnum)."
@@ -223,13 +246,16 @@ defmodule BezgelorWorld.Spell.Caster do
           required(:spell4_base_id) => non_neg_integer(),
           optional(:tier) => pos_integer(),
           optional(:target_id) => non_neg_integer(),
-          optional(:client_cast_id) => non_neg_integer()
+          optional(:client_cast_id) => non_neg_integer(),
+          optional(:confirm_cast) => boolean()
         }
 
   @type action ::
           {:to_caster, atom(), binary()}
           | {:to_all, atom(), binary()}
+          | {:to_others, atom(), binary()}
           | {:schedule, non_neg_integer(), pos_integer()}
+          | {:schedule_finish, non_neg_integer(), pos_integer()}
           | {:damage, non_neg_integer(), non_neg_integer()}
           | {:modify_vital, non_neg_integer(), non_neg_integer(), integer()}
           | {:schedule_queued, non_neg_integer(), channel()}
@@ -301,10 +327,11 @@ defmodule BezgelorWorld.Spell.Caster do
     tier = Map.get(request, :tier, 1)
     client_cast_id = Map.get(request, :client_cast_id, 0)
 
-    with {:ok, spell4} <- fetch_spell4(request, tier),
-         {:ok, spell4} <- mechanic_alternate(spell4, unit, request),
+    with {:ok, pressed} <- fetch_spell4(request, tier),
+         {:ok, spell4} <- mechanic_alternate(pressed, unit, request),
          {:ok, spell4, cast_request, threshold} <- threshold_step(caster, spell4, request, now),
          :ok <- check_cast(caster, spell4, cast_request, unit, now) do
+      cast_request = Map.put(cast_request, :confirm_cast, confirm_cast?(cast_request, pressed, spell4))
       cast_id = next_cast_id()
       {caster, actions} = start(caster, spell4, cast_request, unit, now, cast_id)
       {caster, charge_actions} = use_charge(caster, spell4, cast_request)
@@ -319,13 +346,13 @@ defmodule BezgelorWorld.Spell.Caster do
         {cancel_release(caster, spell4_id), []}
 
       :error ->
-        {caster, [cast_result(client_cast_id, 0, @cast_result_spell_unknown)]}
+        release_parents(caster, [request], [cast_result(client_cast_id, 0, @cast_result_spell_unknown)])
 
       {:error, @cast_result_spell_global_cooldown, channel} ->
         queue(caster, channel, request, now)
 
       {:error, result, spell4_id} ->
-        {caster, [cast_result(client_cast_id, spell4_id, result)]}
+        release_parents(caster, [request], [cast_result(client_cast_id, spell4_id, result)])
     end
   end
 
@@ -498,8 +525,11 @@ defmodule BezgelorWorld.Spell.Caster do
       index: 0,
       opened_at: now,
       expires_at: now + spell4.threshold_time,
-      request: Map.take(request, [:target_id, :client_cast_id])
+      request: Map.take(request, [:target_id, :client_cast_id]),
+      cast_id: cast_id
     }
+
+    caster = hold(caster, cast_id)
 
     next_stage =
       case stage_at(open, 1) do
@@ -524,8 +554,11 @@ defmodule BezgelorWorld.Spell.Caster do
       spell4: spell4,
       rows: rows,
       index: 0,
-      expires_at: now + spell4.threshold_time
+      expires_at: now + spell4.threshold_time,
+      cast_id: cast_id
     }
+
+    caster = hold(caster, cast_id)
 
     {%{caster | thresholds: Map.put(caster.thresholds, spell4.id, open)},
      [
@@ -629,7 +662,8 @@ defmodule BezgelorWorld.Spell.Caster do
        encode(%ServerSpellThresholdClear{spell4_id: spell4.id, process_cooldown: true})}
 
     {caster, cooldown_actions} = start_cooldown(caster, spell4, now)
-    {caster, [clear | cooldown_actions]}
+    {caster, finish} = release_hold(caster, Map.get(open, :cast_id))
+    {caster, [clear | cooldown_actions] ++ finish}
   end
 
   defp start_cooldown(caster, %{cooldown: cooldown} = spell4, now)
@@ -672,8 +706,8 @@ defmodule BezgelorWorld.Spell.Caster do
         {caster, []}
 
       # A client-side interaction nobody answered: it fails.
-      %{csi: :waiting} ->
-        {%{caster | pending: Map.delete(caster.pending, cast_id)}, [interrupted(cast_id, @cast_result_csi_fail)]}
+      %{csi: :waiting} = cast ->
+        drop(caster, cast_id, cast, [interrupted(cast_id, @cast_result_csi_fail)])
 
       # A creature that died or gave up the fight (evading) while casting:
       # the cast goes with it, rather than landing from a corpse or on a
@@ -681,9 +715,17 @@ defmodule BezgelorWorld.Spell.Caster do
       cast ->
         if Map.get(unit, :type) == :creature and
              (Map.get(unit, :alive?) == false or Map.get(unit, :evading?) == true),
-           do: {%{caster | pending: Map.delete(caster.pending, cast_id)}, []},
+           do: drop(caster, cast_id, cast, []),
            else: execute_step(caster, cast_id, cast, unit, now, world)
     end
+  end
+
+  # A cast that ends without running to its end (failed, cancelled, interrupted, its
+  # creature gone): out of the pending casts, and no longer keeping the cast that
+  # proxied it from its ServerSpellFinish.
+  defp drop(caster, cast_id, cast, actions) do
+    {caster, release} = release_child(%{caster | pending: Map.delete(caster.pending, cast_id)}, Map.get(cast, :parent_cast_id))
+    {caster, actions ++ release}
   end
 
   @doc """
@@ -704,8 +746,8 @@ defmodule BezgelorWorld.Spell.Caster do
         {caster, actions} = execute_step(caster, cast_id, cast, unit, now, world)
         {caster, actions ++ if(cast.csi_unit, do: [{:csi_succeeded, cast.csi_unit, cast.spell4.id}], else: [])}
 
-      %{csi: :waiting} ->
-        {%{caster | pending: Map.delete(caster.pending, cast_id)}, [interrupted(cast_id, @cast_result_csi_fail)]}
+      %{csi: :waiting} = cast ->
+        drop(caster, cast_id, cast, [interrupted(cast_id, @cast_result_csi_fail)])
 
       _ ->
         {caster, []}
@@ -721,8 +763,7 @@ defmodule BezgelorWorld.Spell.Caster do
 
     case pay(cast, step, unit) do
       {:error, vital} ->
-        {%{caster | pending: Map.delete(caster.pending, cast_id)},
-         [interrupted(cast_id, Vital.cast_result(vital, Map.get(unit, :class)))]}
+        drop(caster, cast_id, cast, [interrupted(cast_id, Vital.cast_result(vital, Map.get(unit, :class)))])
 
       {:ok, cost_actions, emm} ->
         pending =
@@ -799,11 +840,16 @@ defmodule BezgelorWorld.Spell.Caster do
         # (Spell.DesignedLinks: Pulse Blast's Volatility), at the last execution.
         designed = if last?, do: Enum.map(DesignedLinks.on_finish(spell4), &%{spell4_id: &1}), else: []
 
+        # A single cast's last execution keeps its ServerSpellFinish until the casts it
+        # proxies have finished (`schedule_finish/6`): they carry its cast id.
+        tracked? = last? and Map.get(cast, :kind, :single) == :single
+        parent = if tracked?, do: %{parent_cast_id: cast_id}, else: %{}
+
         # Proxy effects: the caster casts the proxied spell (at the target the
         # proxy hit, if not itself), which runs through the same loop (not
         # user-initiated, parented to this spell).
-        {caster, proxy_actions} =
-          Enum.reduce(proxies ++ designed, {caster, []}, fn proxied, {caster, acc} ->
+        {caster, proxy_actions, children} =
+          Enum.reduce(proxies ++ designed, {caster, [], 0}, fn proxied, {caster, acc, children} ->
             delay = Map.get(proxied, :proxy_delay_ms, 0)
 
             request =
@@ -814,13 +860,15 @@ defmodule BezgelorWorld.Spell.Caster do
                 parent_spell4_id: spell4.id,
                 root_spell4_id: root_spell4_id(cast, spell4)
               })
+              |> Map.merge(parent)
               |> with_target_position(unit, world)
 
             if delay > 0 and delays_proxies?(unit) do
-              {caster, acc ++ [{:delayed_cast, delay, request}]}
+              {caster, acc ++ [{:delayed_cast, delay, request}], children + 1}
             else
               {caster, actions} = cast(caster, request, unit, now)
-              {caster, acc ++ actions}
+              started = if Enum.any?(actions, &match?({:schedule, _, _}, &1)), do: 1, else: 0
+              {caster, acc ++ actions, children + started}
             end
           end)
 
@@ -828,7 +876,7 @@ defmodule BezgelorWorld.Spell.Caster do
           encode(%ServerSpellGo{
             server_unique_id: cast_id,
             primary_destination: unit.position,
-            target_infos: target_infos(targets),
+            target_infos: target_infos(targets, spell4, unit.guid),
             initial_positions: [initial_position(unit)],
             telegraph_positions: Enum.map(telegraphs, &telegraph_position(&1, unit)),
             phase: step.phase
@@ -836,16 +884,17 @@ defmodule BezgelorWorld.Spell.Caster do
 
         hit = for t <- targets, t.unit.guid != unit.guid, uniq: true, do: t.unit.guid
 
-        next =
+        {caster, next} =
           cond do
             not last? ->
-              [{:schedule, max(Enum.at(steps, index + 1).at - step.at, 0), cast_id}]
+              {caster, [{:schedule, max(Enum.at(steps, index + 1).at - step.at, 0), cast_id}]}
 
             Map.get(cast, :kind, :single) != :single ->
-              [{:to_all, :server_spell_finish, encode(%ServerSpellFinish{server_unique_id: cast_id})}]
+              {caster, release} = release_child(caster, Map.get(cast, :parent_cast_id))
+              {caster, [finish_packet(cast_id) | release]}
 
             true ->
-              []
+              schedule_finish(caster, cast_id, cast, spell4, effect_actions, children)
           end
 
         {caster,
@@ -857,6 +906,164 @@ defmodule BezgelorWorld.Spell.Caster do
            completed_action(last?, unit, spell4, hit) ++ teleports ++ proxy_actions ++ next}
     end
   end
+
+  # -- ServerSpellFinish (#392) -------------------------------------------------------
+
+  # The client drops a spell object only on ServerSpellFinish (0x1403ee438 -> 0x14053e1b0
+  # reason 8 -> 0x140561ad0), ServerSpellInterrupted, the last target's
+  # ServerSpellBuffRemove, a failed ServerSpellCastResult or the caster's removal; it never
+  # times one out. A Finish ends the spell on the client: reason 8 detaches its visual
+  # effects without stopping them (0x14053ff40; only other reasons stop them, 0x14053fd20),
+  # ends its flagged telegraphs and drops every target entry, and with them the buffs its
+  # ServerSpellGo listed (the same 0x1407177b0 that ServerSpellBuffRemove runs per unit).
+  # So a single cast gets its Finish after its last execution once its effects have run their
+  # course (`finish_hold/1`), none of its auras is left on any unit, no threshold window it
+  # opened is still open and the casts its Proxy effects started have finished (a precaution:
+  # Leap's press, 0x4000000, keeps the caster's movement-controller flag set while it lasts,
+  # 0x14053dd00 / 0x14053ff40, so the chain ends together after the landing). Channels and
+  # multiphase casts keep theirs at their last execution.
+
+  # Effects longer than this (ForcedMove dataBits03 reaches 180,000,000 ms in the tables)
+  # don't keep a cast open; an aura of the cast still does (`finish_due/4`).
+  @max_finish_hold 60_000
+  # Re-check a cast's auras this long after the latest of them should have run out, and
+  # this often while one lasts until removed.
+  @aura_margin 100
+  @aura_recheck_ms 30_000
+
+  @doc """
+  How long after its last execution a single cast's effects run (ms): the longest
+  Spell4Effects delayTime + durationTime of its rows (for ForcedMove, delayTime + the move's
+  time, dataBits03: Leap's jump 500 ms; its landing Proxy's delayTime 700 ms; for a row that
+  lands as an aura only its delayTime, as `finish_due/4` waits for the aura), less the delay
+  the execution already waited, at most #{@max_finish_hold} ms. 0 for an instant hit.
+  """
+  @spec finish_hold(map()) :: non_neg_integer()
+  def finish_hold(spell4) do
+    longest =
+      spell4.id
+      |> Store.get_spell4_effects()
+      |> Enum.map(&effect_span/1)
+      |> Enum.max(fn -> 0 end)
+
+    (longest - effect_delay(spell4)) |> max(0) |> min(@max_finish_hold)
+  end
+
+  @effect_forced_move 0x03
+
+  defp effect_span(effect) do
+    delay = Map.get(effect, :delayTime) || 0
+
+    # A row that lands as an aura (crowd control, a buff, a DoT) is waited for through the
+    # aura itself (`finish_due/4`), so a Knockdown the target resisted doesn't hold the cast.
+    duration =
+      if aura_row?(effect),
+        do: 0,
+        else: Map.get(effect, :durationTime) || 0
+
+    move =
+      if Map.get(effect, :effectType) == @effect_forced_move,
+        do: Map.get(effect, :dataBits03) || 0,
+        else: 0
+
+    delay + max(duration, move)
+  end
+
+  defp aura_row?(effect) do
+    AuraEffects.handles?(effect) or
+      (Map.get(effect, :effectType) in [@effect_damage, @effect_transference] and (Map.get(effect, :tickTime) || 0) > 0)
+  end
+
+  defp schedule_finish(caster, cast_id, cast, spell4, effect_actions, children) do
+    aura_targets = for {:apply_aura, target, _aura} <- effect_actions, uniq: true, do: target
+
+    entry =
+      caster.finishing
+      |> Map.get(cast_id, new_finishing())
+      |> Map.merge(%{due: false, aura_targets: aura_targets, children: children, parent: Map.get(cast, :parent_cast_id)})
+
+    {%{caster | finishing: Map.put(caster.finishing, cast_id, entry)},
+     [{:schedule_finish, finish_hold(spell4), cast_id}]}
+  end
+
+  defp new_finishing, do: %{due: false, held: false, children: 0, parent: nil}
+
+  @doc """
+  A cast's `{:schedule_finish, ...}` timer fired. `auras_left.(guids)` says whether those
+  units still hold an aura of this cast (the zone looks them up by the caster's guid and
+  the cast id): `:none`, `{:until, monotonic_ms}` (the latest expiry) or `:indefinite`.
+  With none left the cast is due: ServerSpellFinish to everyone, unless a threshold window
+  it opened is still open (then when the window closes). Otherwise the timer is set again
+  for when the auras should be gone.
+  """
+  @spec finish_due(t(), pos_integer(), ([non_neg_integer()] -> :none | {:until, integer()} | :indefinite), integer()) ::
+          {t(), [action()]}
+  def finish_due(%__MODULE__{} = caster, cast_id, auras_left, now) do
+    case Map.get(caster.finishing, cast_id) do
+      %{aura_targets: targets} = entry ->
+        case if(targets == [], do: :none, else: auras_left.(targets)) do
+          :none -> finish_if_released(caster, cast_id, %{entry | due: true})
+          {:until, at} -> {caster, [{:schedule_finish, max(at - now, 0) + @aura_margin, cast_id}]}
+          :indefinite -> {caster, [{:schedule_finish, @aura_recheck_ms, cast_id}]}
+        end
+
+      _ ->
+        {caster, []}
+    end
+  end
+
+  @doc "Casts waiting for their ServerSpellFinish (cast id => state), for diagnostics and tests."
+  @spec finishing(t()) :: %{pos_integer() => finishing()}
+  def finishing(%__MODULE__{finishing: finishing}), do: finishing
+
+  # A due cast finishes unless a threshold window it opened is open or a cast it proxied is
+  # still going; its Finish may release the cast that proxied it in turn.
+  defp finish_if_released(caster, cast_id, %{due: true, held: false, children: 0} = entry) do
+    caster = %{caster | finishing: Map.delete(caster.finishing, cast_id)}
+    {caster, release} = release_child(caster, Map.get(entry, :parent))
+    {caster, [finish_packet(cast_id) | release]}
+  end
+
+  defp finish_if_released(caster, cast_id, entry),
+    do: {%{caster | finishing: Map.put(caster.finishing, cast_id, entry)}, []}
+
+  # A cast proxied by `parent` (a single cast's last execution) finished or was dropped.
+  defp release_child(caster, nil), do: {caster, []}
+
+  defp release_child(caster, parent) do
+    case Map.get(caster.finishing, parent) do
+      %{children: n} = entry -> finish_if_released(caster, parent, %{entry | children: max(n - 1, 0)})
+      _ -> {caster, []}
+    end
+  end
+
+  # A threshold window opened by `cast_id` (ServerSpellThresholdStart names the cast): the
+  # cast stays until the window closes.
+  defp hold(caster, cast_id) do
+    entry = caster.finishing |> Map.get(cast_id, new_finishing()) |> Map.put(:held, true)
+    %{caster | finishing: Map.put(caster.finishing, cast_id, entry)}
+  end
+
+  # The window closed: a cast that was due finishes now; one still running or waiting for
+  # its auras goes on without the hold; one that never ran (cancelled) is forgotten.
+  defp release_hold(caster, nil), do: {caster, []}
+
+  defp release_hold(caster, cast_id) do
+    case Map.get(caster.finishing, cast_id) do
+      %{due: true} = entry ->
+        finish_if_released(caster, cast_id, %{entry | held: false})
+
+      # (a cast still running or waiting for its auras or proxies goes on)
+      %{} = entry when is_map_key(entry, :aura_targets) or is_map_key(caster.pending, cast_id) ->
+        {%{caster | finishing: Map.put(caster.finishing, cast_id, %{entry | held: false})}, []}
+
+      _ ->
+        {%{caster | finishing: Map.delete(caster.finishing, cast_id)}, []}
+    end
+  end
+
+  defp finish_packet(cast_id),
+    do: {:to_all, :server_spell_finish, encode(%ServerSpellFinish{server_unique_id: cast_id})}
 
   # A creature's cast ran to its end: its last execution (the one cast time, the last
   # channel pulse or the last multiphase phase) has run and nothing is pending. Scripts
@@ -958,7 +1165,15 @@ defmodule BezgelorWorld.Spell.Caster do
     actions =
       Enum.map(cancelled, fn {id, _cast} -> interrupted(id, @cast_result_caster_movement) end)
 
-    {%{caster | pending: Map.new(kept)}, actions}
+    release_parents(%{caster | pending: Map.new(kept)}, Enum.map(cancelled, &elem(&1, 1)), actions)
+  end
+
+  # Casts that were cancelled no longer keep the casts that proxied them.
+  defp release_parents(caster, casts, actions) do
+    Enum.reduce(casts, {caster, actions}, fn cast, {caster, acc} ->
+      {caster, release} = release_child(caster, Map.get(cast, :parent_cast_id))
+      {caster, acc ++ release}
+    end)
   end
 
   @doc """
@@ -972,8 +1187,8 @@ defmodule BezgelorWorld.Spell.Caster do
       {nil, _} ->
         {caster, []}
 
-      {_cast, pending} ->
-        {%{caster | pending: pending}, [interrupted(cast_id, @cast_result_spell_cancelled)]}
+      {cast, pending} ->
+        release_parents(%{caster | pending: pending}, [cast], [interrupted(cast_id, @cast_result_spell_cancelled)])
     end
   end
 
@@ -984,7 +1199,7 @@ defmodule BezgelorWorld.Spell.Caster do
   @spec interrupt(t(), non_neg_integer()) :: {t(), [action()]}
   def interrupt(%__MODULE__{pending: pending} = caster, cast_result) do
     actions = Enum.map(pending, fn {id, _cast} -> interrupted(id, cast_result) end)
-    {%{caster | pending: %{}}, actions}
+    release_parents(%{caster | pending: %{}}, Map.values(pending), actions)
   end
 
   @doc "Is anything being cast?"
@@ -1092,7 +1307,9 @@ defmodule BezgelorWorld.Spell.Caster do
       telegraphs: if(start_telegraphs == [], do: nil, else: start_telegraphs),
       # ClientSideInteraction casts (castMethod 5): waiting for the client's answer.
       csi: if(csi?, do: :waiting),
-      csi_unit: Map.get(request, :csi_unit)
+      csi_unit: Map.get(request, :csi_unit),
+      # The single cast that proxied this one (its ServerSpellFinish waits for this cast).
+      parent_cast_id: Map.get(request, :parent_cast_id)
     }
 
     channel = starting_channel(spell4)
@@ -1138,8 +1355,41 @@ defmodule BezgelorWorld.Spell.Caster do
         else: []
 
     {caster,
-     [{:to_all, :server_spell_start, start_packet}] ++
+     start_packets(request, cast_id, unit, start_telegraphs, start_packet) ++
        started ++ [{:schedule, if(csi?, do: @csi_timeout_ms, else: hd(schedule.steps).at), cast_id}]}
+  end
+
+  # The player's own client made a spell object when it sent the cast (#393): it gets
+  # ServerSpellConfirmCast, which binds that object to the cast id and starts it, and
+  # everyone else ServerSpellStart. Answering it with ServerSpellStart too (NexusForever)
+  # gives the client a second object for the cast and leaves its own one in its pending
+  # list for the session (WildStar64.exe 0x1405a4e60 / 0x14055de80 against 0x1405a51a0).
+  defp start_packets(%{confirm_cast: true} = request, cast_id, unit, start_telegraphs, start_packet) do
+    confirm =
+      encode(%ServerSpellConfirmCast{
+        client_spell_cast_unique_id: request.client_cast_id,
+        server_unique_id: cast_id,
+        primary_target_id: primary_target(unit, request),
+        position: unit.position,
+        yaw: yaw(unit),
+        initial_positions: [initial_position(unit)],
+        telegraph_positions: Enum.map(start_telegraphs, &telegraph_position(&1, unit))
+      })
+
+    [{:to_caster, :server_spell_confirm_cast, confirm}, {:to_others, :server_spell_start, start_packet}]
+  end
+
+  defp start_packets(_request, _cast_id, _unit, _start_telegraphs, start_packet),
+    do: [{:to_all, :server_spell_start, start_packet}]
+
+  # A cast the player's client predicted, as the server casts it: from a ClientCastSpell
+  # with a client cast id (the handler sets `confirm_cast`), user-initiated, and the very
+  # spell pressed. A threshold tap, a ChargeRelease stage, a Spell Surge alternate or a
+  # proxy is another spell than the one the client made its object for: those get
+  # ServerSpellStart, as before.
+  defp confirm_cast?(request, pressed, spell4) do
+    Map.get(request, :confirm_cast, false) == true and Map.get(request, :client_cast_id, 0) > 0 and
+      user_initiated?(request) and not Map.has_key?(request, :spell4_id) and pressed.id == spell4.id
   end
 
   # Spell4Effects delayTime: the effects land that long after the cast goes off
@@ -1969,7 +2219,9 @@ defmodule BezgelorWorld.Spell.Caster do
 
   # NexusForever SendSpellGo: targets with effects; targets whose every effect
   # was dropped (deflected) are left out; proxy effects aren't listed.
-  defp target_infos(targets) do
+  defp target_infos(targets, spell4, caster_guid) do
+    self_target? = self_target?(spell4)
+
     targets
     |> Enum.filter(fn t ->
       t.effects != [] and Enum.any?(t.effects, &(not Map.get(&1, :dropped, false)))
@@ -1977,9 +2229,9 @@ defmodule BezgelorWorld.Spell.Caster do
     |> Enum.map(fn t ->
       %{
         unit_id: t.unit.guid,
-        target_flags: 1,
+        target_flags: target_info_flags(t, caster_guid, self_target?),
         instance_count: 1,
-        combat_result: @combat_result_hit,
+        combat_result: target_combat_result(t.effects),
         effects:
           t.effects
           |> Enum.reject(&(Map.get(&1, :dropped, false) or Map.get(&1, :proxy, false)))
@@ -1993,6 +2245,49 @@ defmodule BezgelorWorld.Spell.Caster do
           end)
       }
     end)
+  end
+
+  @doc """
+  A ServerSpellGo TargetInfo's TargetFlags: the unit's selection flags (caster 0x1,
+  primary target 0x2, telegraph 0x4) with 0x4 set on every unit that is a target of the
+  spell. The client plays a spell's target visuals (Spell4Visual targetTypeFlags 2: hit
+  reactions such as Default_Wound_U2D, impact models) on a TargetInfo's unit only when its
+  flags have 0x4 (WildStar64.exe 0x140541130, `(entry[5] & 4) != 0` in each target loop),
+  and 16,218 of the spells with such visuals reach their target only as the primary target
+  (no telegraph: the Yeti auto-attack 33251), so 0x4 can't mean "found by a telegraph" on the
+  wire. The caster's own entry gets it only when it is the spell's target: a self-or-ally
+  spell landing on the caster, or a spell whose every effect row aims at the caster (Absorption
+  Shield, Tactical Retreat: target visuals and no other target). A spell that hits a unit and
+  also gives the caster something (Brawler Rush, Relentless Strikes' Kinetic Energy) leaves the
+  caster's entry at 0x1, so the hit reactions don't play on the caster. Designed (#394):
+  NexusForever writes 1 for every entry, which the client never plays target visuals for.
+  """
+  @spec target_info_flags(map(), non_neg_integer(), boolean()) :: non_neg_integer()
+  def target_info_flags(%{flags: role, unit: %{guid: guid}}, caster_guid, self_target?) do
+    cond do
+      guid != caster_guid -> Bitwise.bor(role, @target_telegraph)
+      self_target? or Bitwise.band(role, @target_primary) != 0 -> Bitwise.bor(role, @target_primary + @target_telegraph)
+      true -> role
+    end
+  end
+
+  # Every effect row of the spell aims at the caster alone (targetFlags 0x1).
+  defp self_target?(%{id: id}) do
+    case Store.get_spell4_effects(id) do
+      [] -> false
+      rows -> Enum.all?(rows, &(Bitwise.band(Map.get(&1, :targetFlags, 0) || 0, Bitwise.bnot(@target_caster)) == 0))
+    end
+  end
+
+  defp self_target?(_spell4), do: false
+
+  # A TargetInfo's CombatResult: Critical (1) when a hit on the unit was critical, else Hit.
+  # The client plays a spell's critical target visuals (Default_Wound_Critical) for a critical
+  # entry on the cast's primary target (0x14053e5a0 picks visual stage 4 for it; 0x140541130).
+  defp target_combat_result(effects) do
+    if Enum.any?(effects, &(match?(%{damage: %{combat_result: @combat_result_critical}}, &1) and not Map.get(&1, :dropped, false))),
+      do: @combat_result_critical,
+      else: @combat_result_hit
   end
 
   # NexusForever GlobalSpellManager.NextEffectId: unique per server.

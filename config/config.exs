@@ -125,7 +125,11 @@ config :bezgelor_world,
   # currencies and service tokens come only from game master grants) or :free (every price shows
   # as 0 and purchases are granted). Override per environment, or with STOREFRONT_MODE=free
   # (config/runtime.exs).
-  storefront_mode: :paid
+  storefront_mode: :paid,
+  # A player's own ability casts are answered with ServerSpellConfirmCast, which binds the
+  # spell object the client made when it sent the cast (docs/research/2026-10-14-spell-lifecycle.md).
+  # false: ServerSpellStart, as NexusForever (the client then keeps its own object unbound).
+  confirm_own_casts: true
 
 # Loot rates and rules: any key of BezgelorWorld.Loot.Config.defaults/0 (tiers
 # merge per tier and key); documented in docs/design/designed-values.md (Loot).

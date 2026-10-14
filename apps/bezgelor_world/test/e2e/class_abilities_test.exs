@@ -246,9 +246,12 @@ defmodule BezgelorWorld.E2E.ClassAbilitiesTest do
       # What follows from it (pulses, phases, proxies): 3.5 s of game time.
       Process.sleep(3_500)
       {client, packets} = TestClient.collect(client, 2_000)
-      # `{:started, spell4_id}` for every ServerSpellStart (the cast's own, its proxies).
+      # `{:started, spell4_id}` for every ServerSpellStart (the cast's own, its proxies) and
+      # for the ServerSpellConfirmCast of this press (the pressed spell itself, #393).
       # (The inbox holds everything since the last cast: await_cast/4 doesn't clear it.)
-      started = for {:server_spell_start, payload} <- packets, do: {:started, start_spell(payload)}
+      started =
+        for({:server_spell_start, payload} <- packets, do: {:started, start_spell(payload)}) ++
+          for({:server_spell_confirm_cast, <<^n::little-32, _::binary>>} <- packets, do: {:started, spell4.id})
       ops = charged ++ Enum.map(packets, &elem(&1, 0)) ++ started
       hits = for {:server_combat_log, data} <- packets, {^player, ^target, id} <- [hit(data)], do: id
       {{base, spell4.id, spell4.description, outcome, ops, hits}, TestClient.clear(client)}
@@ -294,13 +297,15 @@ defmodule BezgelorWorld.E2E.ClassAbilitiesTest do
   end
 
   # Until a ServerSpellStart for `spell4_id` (uint32 cast id, then the Spell4
-  # id in 18 bits) or a ServerSpellCastResult for client cast `n`.
+  # id in 18 bits), the ServerSpellConfirmCast of client cast `n` (the client's own
+  # object for the press, #393) or a ServerSpellCastResult for client cast `n`.
   defp await_cast(client, n, spell4_id, deadline) do
     {client, packets} = TestClient.collect(client, 500)
 
     started? =
       Enum.any?(packets, fn
         {:server_spell_start, payload} -> start_spell(payload) == spell4_id
+        {:server_spell_confirm_cast, <<client_cast_id::little-32, _::binary>>} -> client_cast_id == n
         _ -> false
       end)
 

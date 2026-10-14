@@ -213,6 +213,60 @@ Within each area the most gameplay-relevant entries come first.
   wrap past 2^32-1 (skipping 0) is ours; NexusForever's uint would wrap to 0.
   Where: `spell/caster.ex` `next_cast_id/0`. Status: derived (one sequence),
   designed (the wrap).
+- **ServerSpellFinish for a single cast after its effects ran their course, its
+  auras are gone and its threshold window closed** (#392): after the last
+  execution, the longest Spell4Effects delayTime + durationTime of its rows (a
+  ForcedMove row counts its move time, dataBits03; a row that lands as an aura only
+  its delay, the aura itself is waited for), less the delay the execution already
+  waited, capped at 60 s; then, if a unit still holds an aura of the cast,
+  again 100 ms after the latest of them should expire, or every 30 s while one
+  lasts until removed; a cast that opened a threshold window (Relentless Strikes,
+  Charged Shot) waits for the window's close, and a cast waits for the casts its
+  Proxy effects started (Leap's press, jump and landing end together after the
+  landing). Instant hits finish at once. Basis:
+  the client drops a spell object only on Finish, Interrupted, the last target's
+  BuffRemove, a failed CastResult or the caster's removal (no timeout); Finish
+  (0x14053e1b0 reason 8) detaches the visuals without stopping them (0x14053ff40)
+  but drops every target entry, the buffs the Go listed included, as BuffRemove does
+  per unit (0x1407177b0). NexusForever leaves its Finish commented out with a TODO
+  to wait for the effects' durations. The cap, the 100 ms margin, the 30 s
+  re-check and waiting for proxied casts (a precaution for the 0x4000000 list at
+  unit +0x15f8, 0x14053dd00 / 0x14053ff40) are ours. Channels and multiphase casts keep their Finish at the last
+  execution, as before. Where: `spell/caster.ex` `finish_hold/1`,
+  `finish_due/4`, `zone/spell_finish.ex`. Status: derived (when), guess (cap,
+  margin, re-check, waiting for proxied casts).
+- **A player's own ability press is answered with ServerSpellConfirmCast, not
+  ServerSpellStart** (#393): a ClientCastSpell with a client cast id, cast as the
+  very spell pressed, gets ServerSpellConfirmCast to the caster (client id, cast
+  id, primary target, position, yaw, initial and telegraph positions) and
+  ServerSpellStart to everyone else. Threshold taps, ChargeRelease stages, Spell
+  Surge alternates, ClientCastSpellContinuous and all other casts keep
+  ServerSpellStart. Basis: the client makes its own spell object when it sends the
+  cast (0x1403988d0 -> 0x140561780, id from its local counter set in 0x14053c500)
+  and ConfirmCast binds and starts it (0x1405a4e60 -> 0x14055de80, 0x14053dd00);
+  a Start makes a second object and leaves the first in the pending list;
+  NexusForever's message notes say the server confirms client casts with it and
+  that its first field is the ClientCastSpell id. The third field is stored as the
+  spell's primary target (spell +0x158), sent as ServerSpellStart's would be. Which
+  casts are left on Start (another spell than the one the client predicted) is
+  ours. Where: `spell/caster.ex` `start_packets/5`, `confirm_cast?/3`,
+  `handler/cast_spell_handler.ex` (`config :bezgelor_world, confirm_own_casts`).
+  Status: derived, to tune in the client (#396).
+- **ServerSpellGo TargetInfo flags: 0x4 on every unit the spell targets; the
+  caster's entry only when it is the target; CombatResult Critical (1) for a
+  critical hit** (#394): the unit's selection flags (caster 0x1, primary 0x2,
+  telegraph 0x4) with 0x4 added for any unit other than the caster, and 0x2|0x4 on
+  the caster's entry when a self-or-ally spell lands on it or every effect row of
+  the spell aims at the caster. Basis: the client plays target visuals (hit
+  reactions, impacts) on a TargetInfo unit only for flags & 0x4 (0x140541130), and
+  16,218 spells with such visuals reach their target only as the primary target,
+  so retail must have set 0x4 on primary targets too; self-only spells (Absorption
+  Shield, Tactical Retreat) carry target visuals, mixed ones (Brawler Rush: a
+  ForcedMove on the caster, damage on the target) would play the hit on the
+  caster. The client picks the critical stage for a CombatResult 1 entry on the
+  primary target (0x14053e5a0). NexusForever writes 1 and Hit. Where:
+  `spell/caster.ex` `target_info_flags/3`, `target_combat_result/1`. Status:
+  derived (the 0x4 bit), guess (bits 0x1/0x2 kept, the caster rule).
 - **A periodic Proxy casts dataBits01 each tick** (dataBits00, when set, once
   on landing): Volatile Injection's gain (78061) and the Juggernaut stance's
   5 s proxy only fill dataBits01. Where: `spell/aura_effects.ex`. Status:
