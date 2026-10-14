@@ -10,10 +10,10 @@ Statuses: **established** (the client's code or several independent sources agre
 
 | subsystem | values | established | probable | hypothesis | unknown | handled generically | special cases |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Quest objective types | 40 | 8 | 18 | 10 | 4 | 7717 of 10031 (77%) | 1 |
+| Quest objective types | 40 | 8 | 18 | 10 | 4 | 7757 of 10031 (77%) | 1 |
 | Prerequisites | 273 | 16 | 9 | 196 | 52 | 25507 of 49184 (52%) | 0 |
 | Spell effects | 151 | 15 | 29 | 16 | 91 | 106946 of 131010 (82%) | 2 |
-| Public event objectives | 33 | 11 | 16 | 6 | 0 | 1217 of 3703 (33%) | 156 |
+| Public event objectives | 33 | 11 | 16 | 6 | 0 | 1248 of 3703 (34%) | 156 |
 | Creature default properties (max health) | 2 | 2 | 0 | 0 | 0 | 8616 of 8734 (99%) | 0 |
 
 ## Quest objective types
@@ -25,12 +25,12 @@ Registry: [`apps/bezgelor_data/priv/semantics/quest_objectives.json`](../../apps
 | | established | probable | hypothesis | unknown | total |
 |---|---:|---:|---:|---:|---:|
 | type values | 8 | 18 | 10 | 4 | 40 |
-| fields and flag values | 2 | 10 | 2 | 7 | 21 |
+| fields and flag values | 2 | 11 | 2 | 6 | 21 |
 
 Coverage (data rows our implementation handles generically, from the generalisation test):
 
-* all rows: **7717 of 10031** (77%);
-* rows of established or probable values: **7641 of 9648** (79%);
+* all rows: **7757 of 10031** (77%);
+* rows of established or probable values: **7682 of 9648** (80%);
 * special cases: **1** registered; the lint finds 1 per-id code path in the implementation (0 unlisted).
 
 Handled means our code has a generic route that could complete the row; whether that route is right is what the status says (a hypothesis can be handled by a reading the evidence contradicts).
@@ -39,13 +39,13 @@ Handled means our code has a generic route that could complete the row; whether 
 |---:|---|---|---:|---:|---|
 | 2 | KillCreature | established | 598 | 96% | `BezgelorWorld.Quest.ObjectiveRules.matches?/3`, `BezgelorWorld.Zone.PlayerQuests.creature_killed/4` +1 |
 | 3 | TalkTo | established | 350 | 97% | `BezgelorWorld.Quest.ObjectiveRules.matches?/3`, `BezgelorWorld.Zone.PlayerQuests.interacted/3` |
-| 4 | CollectItem | probable | 327 | 74% | `BezgelorWorld.Quest.Info.collect_item/1`, `BezgelorWorld.Zone.PlayerQuests.items_changed/2` +1 |
-| 5 | ActivateEntity | probable | 1556 | 67% | `BezgelorWorld.Quest.ObjectiveRules.matches?/3`, `BezgelorWorld.Quest.Info` +2 |
+| 4 | CollectItem | probable | 327 | 72% | `BezgelorWorld.Quest.Info.collect_item/1`, `BezgelorWorld.Zone.PlayerQuests.items_changed/2` +1 |
+| 5 | ActivateEntity | probable | 1556 | 68% | `BezgelorWorld.Quest.ObjectiveRules.matches?/3`, `BezgelorWorld.Quest.Info` +2 |
 | 8 | KillTargetGroups | established | 498 | 95% | `BezgelorWorld.Quest.ObjectiveRules.matches?/3`, `BezgelorWorld.Quest.Info.dynamic?/1` |
 | 9 | ActivateEntity2 | probable | 18 | 94% | `BezgelorWorld.Quest.ObjectiveRules.matches?/3` |
 | 10 | Unknown10 | hypothesis | 52 | 50% | `BezgelorWorld.Quest.ObjectiveRules.matches?/3` |
-| 11 | SpellSuccess | probable | 128 | 95% | `BezgelorWorld.Zone.PlayerQuests.spell_succeeded/4`, `BezgelorWorld.Quest.Abilities` |
-| 12 | SucceedCSI | established | 1187 | 97% | `BezgelorWorld.Quest.ObjectiveRules.matches?/3`, `BezgelorWorld.Tutorial` |
+| 11 | SpellSuccess | probable | 128 | 97% | `BezgelorWorld.Zone.PlayerQuests.spell_succeeded/4`, `BezgelorWorld.Quest.Abilities` |
+| 12 | SucceedCSI | established | 1187 | 97% | `BezgelorWorld.Quest.ObjectiveRules.matches?/3`, `BezgelorWorld.Tutorial` +1 |
 | 13 | SpellSuccess2 | hypothesis | 3 | 100% | `BezgelorWorld.Zone.PlayerQuests.spell_succeeded/4`, `BezgelorWorld.Quest.Abilities` |
 | 14 | ActivateTargetGroupChecklist | probable | 426 | 97% | `BezgelorWorld.Quest.ObjectiveRules.matches?/3` |
 | 15 | Unknown15 | hypothesis | 26 | 100% | `BezgelorWorld.Quest.ObjectiveRules.matches?/3`, `BezgelorWorld.Quest.Info.dynamic?/1` |
@@ -55,7 +55,7 @@ Handled means our code has a generic route that could complete the row; whether 
 | 19 | UNUSED19 | unknown | 2 | 0% |  |
 | 20 | Unknown20 | hypothesis | 11 | 0% |  |
 | 21 | GatheResource | probable | 10 | 90% | `BezgelorWorld.Quest.ObjectiveRules.matches?/3` |
-| 22 | EnterArea | probable | 511 | 92% | `BezgelorWorld.Quest.ObjectiveRules.location_objective?/1`, `BezgelorWorld.Zone.PlayerQuests.moved/3` |
+| 22 | EnterArea | probable | 511 | 98% | `BezgelorWorld.Quest.ObjectiveRules.location_objective?/1`, `BezgelorWorld.Zone.PlayerQuests.moved/3` +1 |
 | 23 | ActivateTargetGroup | established | 96 | 96% | `BezgelorWorld.Quest.ObjectiveRules.matches?/3` |
 | 24 | CompleteQuest | established | 39 | 100% | `BezgelorWorld.Zone.PlayerQuests` |
 | 25 | CompleteEvent | probable | 152 | 100% | `BezgelorWorld.Zone.PublicEvents`, `BezgelorWorld.Quest.ObjectiveRules.event_stand_in?/1` +2 |
@@ -63,8 +63,8 @@ Handled means our code has a generic route that could complete the row; whether 
 | 28 | Unknown28 | hypothesis | 5 | 60% | `BezgelorWorld.Quest.ObjectiveRules.matches?/3` |
 | 29 | Unknown29 | unknown | 2 | 0% |  |
 | 31 | Unknown31 | unknown | 260 | 0% |  |
-| 32 | VirtualCollect | probable | 709 | 83% | `BezgelorWorld.Quest.ObjectiveRules.matches?/3` |
-| 33 | CraftSchematic | probable | 215 | 39% | `BezgelorWorld.Tradeskills.QuestHooks` |
+| 32 | VirtualCollect | probable | 709 | 84% | `BezgelorWorld.Quest.ObjectiveRules.matches?/3`, `BezgelorWorld.Quest.ObjectiveRules.purchase_matches?/3` |
+| 33 | CraftSchematic | probable | 215 | 34% | `BezgelorWorld.Tradeskills.QuestHooks` |
 | 35 | SpellSuccess3 | hypothesis | 10 | 100% | `BezgelorWorld.Zone.PlayerQuests.spell_succeeded/4`, `BezgelorWorld.Quest.Abilities` |
 | 36 | SpellSuccess4 | hypothesis | 6 | 100% | `BezgelorWorld.Zone.PlayerQuests.spell_succeeded/4`, `BezgelorWorld.Quest.Abilities` |
 | 37 | LearnTradeskill | probable | 4 | 100% | `BezgelorWorld.Tradeskills.QuestHooks` |
@@ -84,21 +84,21 @@ Handled means our code has a generic route that could complete the row; whether 
 |---:|---|---:|---:|---|
 | 2 | KillCreature | 26 of 598 | 0 | 4772, 5294, 5322, 6231, 6235, 6239, 6243, 6246 |
 | 3 | TalkTo | 9 of 350 | 0 | 3908, 4062, 6206, 6207, 6213, 6214, 6215, 6216 |
-| 4 | CollectItem | 85 of 327 | 0 | 1277, 1278, 1279, 1280, 1957, 1959, 1960, 2337 |
-| 5 | ActivateEntity | 512 of 1556 | 0 | 1962, 1978, 2932, 2933, 3095, 3096, 3097, 3098 |
+| 4 | CollectItem | 90 of 327 | 0 | 1277, 1278, 1279, 1280, 1957, 1959, 1960, 2337 |
+| 5 | ActivateEntity | 491 of 1556 | 0 | 1962, 1978, 2932, 2933, 3095, 3096, 3097, 3098 |
 | 8 | KillTargetGroups | 27 of 498 | 0 | 1891, 4112, 4183, 4187, 4189, 4191, 4220, 7656 |
 | 9 | ActivateEntity2 | 1 of 18 | 0 | 2365 |
-| 11 | SpellSuccess | 6 of 128 | 0 | 7378, 8042, 9882, 15816, 16525, 16577 |
-| 12 | SucceedCSI | 30 of 1187 | 0 | 2880, 3460, 3612, 3738, 3777, 3805, 3970, 5808 |
+| 11 | SpellSuccess | 4 of 128 | 0 | 9882, 15816, 16525, 16577 |
+| 12 | SucceedCSI | 33 of 1187 | 0 | 2880, 3460, 3612, 3738, 3777, 3805, 3970, 5808 |
 | 14 | ActivateTargetGroupChecklist | 12 of 426 | 0 | 1915, 2889, 2901, 3801, 5316, 6080, 6095, 6298 |
 | 16 | KillTargetGroup | 10 of 55 | 0 | 1892, 3791, 4497, 4499, 4501, 4973, 5905, 6135 |
 | 17 | EnterZone | 2 of 199 | 0 | 6375, 6389 |
 | 18 | TalkToTargetGroup | 3 of 35 | 0 | 3673, 4061, 13114 |
 | 21 | GatheResource | 1 of 10 | 0 | 8774 |
-| 22 | EnterArea | 43 of 511 | 0 | 4829, 6652, 6656, 7945, 8489, 8609, 9088, 9092 |
+| 22 | EnterArea | 9 of 511 | 0 | 6652, 6656, 10202, 13714, 13975, 14979, 15016, 15096 |
 | 23 | ActivateTargetGroup | 4 of 96 | 0 | 6653, 6657, 8323, 9393 |
-| 32 | VirtualCollect | 118 of 709 | 0 | 6807, 8037, 8584, 8832, 9554, 10046, 10078, 12626 |
-| 33 | CraftSchematic | 131 of 215 | 0 | 8054, 8055, 8056, 8057, 8062, 8063, 8064, 8065 |
+| 32 | VirtualCollect | 116 of 709 | 0 | 6807, 8037, 8584, 8832, 9554, 10046, 10078, 12626 |
+| 33 | CraftSchematic | 141 of 215 | 0 | 8054, 8055, 8056, 8057, 8058, 8059, 8062, 8063 |
 | 38 | ObtainSchematic | 972 of 2520 | 0 | 10615, 10616, 10617, 10618, 10619, 10620, 10621, 10622 |
 | 41 | PvPKills | 2 of 2 | 0 | 18918, 19379 |
 | 42 | EarnCurrency | 2 of 2 | 0 | 18919, 18966 |
@@ -434,7 +434,7 @@ Registry: [`apps/bezgelor_data/priv/semantics/spell_effects.json`](../../apps/be
 |---|---:|---:|---:|---:|---:|
 | effectType values | 15 | 29 | 16 | 91 | 151 |
 | fields and flag values | 30 | 9 | 6 | 4 | 49 |
-| per-type data columns | 18 | 18 | 12 | 545 | 593 |
+| per-type data columns | 18 | 21 | 12 | 542 | 593 |
 
 Coverage (data rows our implementation handles generically, from the generalisation test):
 
@@ -486,7 +486,7 @@ Handled means our code has a generic route that could complete the row; whether 
 | 37 | ReputationModify | probable | 70 | 0% |  |
 | 38 | GiveSchematic | probable | 1171 | 100% | `BezgelorWorld.Spell.Caster`, `BezgelorWorld.Zone.TradeskillHooks` |
 | 41 | TradeSkillProfession | unknown | 3 | 0% |  |
-| 42 | QuestAdvanceObjective | probable | 251 | 100% | `BezgelorWorld.Spell.Caster.run_effect/6`, `BezgelorWorld.Zone.PlayerQuests` |
+| 42 | QuestAdvanceObjective | probable | 251 | 100% | `BezgelorWorld.Spell.Caster.run_effect/6`, `BezgelorWorld.Zone.PlayerQuests.objective_advanced/4` |
 | 43 | GiveItemToPlayer | probable | 38 | 0% |  |
 | 44 | GiveLootTableToPlayer | unknown | 29 | 0% |  |
 | 45 | NpcLootTableModify | unknown | 2 | 0% |  |
@@ -620,6 +620,9 @@ Every type's used columns have an entry in the registry (with the data's statist
 | 29 Absorption | dataBits01 | A flat absorb amount, a float. | probable |
 | 33 DistributedDamage | dataBits00 | A float multiplier of the base and unit parts of the value: (dataBits01 + unit part) x dataBits00. | established |
 | 33 DistributedDamage | dataBits01 | An unsigned integer added to the unit part before the multiplier. | established |
+| 42 QuestAdvanceObjective | dataBits00 | The Quest2 id. | probable |
+| 42 QuestAdvanceObjective | dataBits01 | The 0-based index of the objective in the quest's objective list (objective0 to objective05 of Quest2). | probable |
+| 42 QuestAdvanceObjective | dataBits02 | The amount the objective advances (1 in 248 rows, 2 in 3). | probable |
 | 65 Teleport | dataBits00 | The WorldLocation2 (381 of 382 values name one). | established |
 | 80 SpellForceRemove | dataBits00 | 1 Spell4GroupList, 2 Spell4, 3 Spell4Base (designed reading; only these three values occur). | probable |
 | 80 SpellForceRemove | dataBits01 | The group, Spell4 or Spell4Base removed. | probable |
@@ -723,8 +726,8 @@ Registry: [`apps/bezgelor_data/priv/semantics/public_event_objectives.json`](../
 
 Coverage (data rows our implementation handles generically, from the generalisation test):
 
-* all rows: **1217 of 3703** (33%);
-* rows of established or probable values: **1167 of 3581** (33%);
+* all rows: **1248 of 3703** (34%);
+* rows of established or probable values: **1198 of 3581** (33%);
 * special cases: **156** registered; the lint finds 156 per-id code paths in the implementation (0 unlisted).
 
 Handled means our code has a generic route that could complete the row; whether that route is right is what the status says (a hypothesis can be handled by a reading the evidence contradicts).
@@ -736,21 +739,21 @@ Coverage by kind of event (an event belongs to the first definition file that na
 | battleground_arena | 7 | 26 | 3 | 18 | 0 | 5 |
 | dungeon | 145 | 1159 | 432 | 139 | 0 | 588 |
 | expedition | 9 | 207 | 125 | 1 | 0 | 81 |
-| no_definition | 390 | 2130 | 574 | 0 | 0 | 1556 |
+| no_definition | 349 | 2041 | 537 | 0 | 0 | 1504 |
 | no_event_row | 16 | 93 | 0 | 0 | 93 | 0 |
-| open_world | 22 | 88 | 83 | 0 | 0 | 5 |
+| open_world | 63 | 177 | 151 | 0 | 0 | 26 |
 
 | publicEventObjectiveTypeEnum | name | status | rows | handled | scripted | consumers |
 |---:|---|---|---:|---:|---:|---|
 | 0 | KillTargetGroup | established | 269 | 85% | 0 | `BezgelorWorld.PublicEvent.unit_killed/6`, `BezgelorWorld.Quest.Relations.target_groups/1` +2 |
-| 1 | KillEventUnit | probable | 26 | 8% | 0 | `BezgelorWorld.PublicEvent.unit_killed/6`, `BezgelorWorld.PublicEvent.add_unit/4` |
+| 1 | KillEventUnit | probable | 26 | 12% | 0 | `BezgelorWorld.PublicEvent.unit_killed/6`, `BezgelorWorld.PublicEvent.add_unit/4` |
 | 2 | CollectItem | hypothesis | 6 | 0% | 0 | `BezgelorWorld.PublicEvent.credit/4` |
 | 3 | ActivateTargetGroup | established | 253 | 93% | 0 | `BezgelorWorld.PublicEvent.credit/4`, `BezgelorWorld.Zone.PublicEvents.creature_used/5` |
 | 4 | ActivateTargetGroupChecklist | established | 102 | 88% | 3 | `BezgelorWorld.PublicEvent.credit/4`, `BezgelorWorld.ClientObjectiveDisplay` |
 | 5 | Script | established | 1068 | 1% | 111 | `BezgelorWorld.PublicEvent.advance/5`, `BezgelorWorld.Zone.PublicEvents.script_op/5` +1 |
 | 6 | ParticipantsInTriggerVolume | established | 245 | 67% | 0 | `BezgelorWorld.PublicEvent.tick/3`, `BezgelorWorld.Zone.PublicEvents.presence/2` |
 | 7 | InteractDepot | established | 45 | 93% | 0 | `BezgelorWorld.PublicEvent.credit/4`, `BezgelorWorld.Zone.PublicEvents.creature_used/5` |
-| 8 | KillEventObjectiveUnit | probable | 268 | 2% | 0 | `BezgelorWorld.PublicEvent.unit_killed/6`, `BezgelorWorld.PublicEvent.add_unit/4` +1 |
+| 8 | KillEventObjectiveUnit | probable | 268 | 7% | 0 | `BezgelorWorld.PublicEvent.unit_killed/6`, `BezgelorWorld.PublicEvent.add_unit/4` +1 |
 | 9 | ScriptWithoutCount | probable | 132 | 2% | 9 | `BezgelorWorld.PublicEvent.advance/5` |
 | 10 | KillOtherTeam | hypothesis | 2 | 0% | 0 |  |
 | 11 | ControlPointDefend | hypothesis | 9 | 0% | 0 |  |
@@ -762,7 +765,7 @@ Coverage by kind of event (an event belongs to the first definition file that na
 | 17 | TalkTo | established | 159 | 99% | 0 | `BezgelorWorld.PublicEvent.credit/4`, `BezgelorWorld.Zone.PublicEvents.creature_used/5` |
 | 18 | TalkToChecklist | established | 11 | 91% | 0 | `BezgelorWorld.PublicEvent.credit/4`, `BezgelorWorld.ClientObjectiveDisplay` |
 | 19 | Turnstile | established | 67 | 0% | 1 | `BezgelorWorld.ClientObjectiveDisplay` |
-| 20 | Exterminate | probable | 350 | 6% | 0 | `BezgelorWorld.PublicEvent.unit_killed/6`, `BezgelorWorld.PublicEvent.add_unit/4` +1 |
+| 20 | Exterminate | probable | 350 | 11% | 0 | `BezgelorWorld.PublicEvent.unit_killed/6`, `BezgelorWorld.PublicEvent.add_unit/4` +1 |
 | 21 | ResourcePool | probable | 73 | 0% | 16 |  |
 | 22 | VirtualCollect | probable | 34 | 0% | 0 |  |
 | 23 | ContestedArea | probable | 1 | 0% | 0 |  |
@@ -844,17 +847,17 @@ Every type's used columns have an entry in the registry (with the data's statist
 | publicEventObjectiveTypeEnum | name | unhandled | errors | sample ids |
 |---:|---|---:|---:|---|
 | 0 | KillTargetGroup | 24 of 269 | 0 | 519, 521, 523, 525, 526, 527, 532, 533 |
-| 1 | KillEventUnit | 22 of 26 | 0 | 748, 789, 965, 984, 1053, 1054, 1055, 1056 |
+| 1 | KillEventUnit | 21 of 26 | 0 | 748, 789, 965, 984, 1053, 1054, 1055, 1056 |
 | 3 | ActivateTargetGroup | 15 of 253 | 0 | 407, 528, 529, 530, 531, 536, 537, 538 |
 | 4 | ActivateTargetGroupChecklist | 3 of 102 | 0 | 403, 404, 3079 |
 | 5 | Script | 932 of 1068 | 0 | 35, 36, 41, 42, 43, 44, 54, 60 |
 | 6 | ParticipantsInTriggerVolume | 80 of 245 | 0 | 267, 790, 1273, 1438, 1456, 1489, 1585, 1615 |
-| 8 | KillEventObjectiveUnit | 257 of 268 | 0 | 13, 37, 53, 179, 185, 194, 202, 218 |
+| 8 | KillEventObjectiveUnit | 245 of 268 | 0 | 13, 37, 179, 185, 194, 202, 218, 253 |
 | 9 | ScriptWithoutCount | 118 of 132 | 0 | 275, 309, 489, 814, 878, 879, 883, 884 |
 | 12 | DefendObjectiveUnit | 62 of 68 | 0 | 236, 238, 239, 243, 252, 752, 753, 808 |
 | 13 | TimedWin | 3 of 213 | 0 | 2057, 4570, 5161 |
 | 19 | Turnstile | 65 of 67 | 0 | 269, 517, 520, 522, 524, 579, 581, 590 |
-| 20 | Exterminate | 328 of 350 | 0 | 50, 52, 63, 64, 65, 67, 68, 75 |
+| 20 | Exterminate | 310 of 350 | 0 | 50, 63, 64, 65, 67, 68, 75, 77 |
 | 21 | ResourcePool | 55 of 73 | 0 | 311, 408, 762, 763, 797, 798, 1027, 1492 |
 | 22 | VirtualCollect | 32 of 34 | 0 | 656, 952, 953, 1265, 1584, 1645, 1741, 1748 |
 | 23 | ContestedArea | 1 of 1 | 0 | 760 |
