@@ -128,6 +128,16 @@ b.notes = [
     'Not built: the speeders as vehicles with weapons (Spell4 43402 Chain Gun, 43615 Plasma Thrower, 43699 Rail Gun, 43766 EMP, 35861 Rocket Barrage), ramming Ragebots (4688), the broadcast transmitter (4691, a veteran boss), the fire and electric hazards of the factory, the pressure valves, the thrusters\' explosions, the cinematics.',
 ]
 
+b.extra['shiphand'] = {
+    'start_event': LOBBY,
+    'events': {str(LOBBY): {'on_success': {'start': EV, 'teleport': 24756}}},
+    'teleports': {'3': ARRIVAL},
+    'provenance': 'guess',
+    'basis': ('The mission has two events in one world (213 on the Positron, 214 on the asteroid) and no source says how the retail mission moved from one to the other: the map script starts 213 on load, and when it succeeds starts 214 and takes the group to '
+              'WorldLocation2 24756 (event 214\'s own location, derived). The teleporter of the factory (Creature2 32410 "Teleport to Axiom", Spell4 35942 "W1627 - Enter Boss Room") takes the group to WorldLocation2 49650, the first anchor of Axiom\'s Control Room (derived), when objective 790 succeeds (phase 3)'),
+}
+
+
 if __name__ == '__main__':
     write_definition(LOBBY_DEF)
     b.write()

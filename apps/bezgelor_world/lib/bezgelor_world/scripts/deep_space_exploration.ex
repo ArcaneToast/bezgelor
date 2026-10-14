@@ -16,25 +16,8 @@ end
 
 defmodule BezgelorWorld.Scripts.DeepSpaceExploration.Event do
   @moduledoc """
-  Deep Space Exploration's public event 447: each phase's creatures come in as its step begins, and the group is taken to the
-  place of the step: the ship on end (phase 1), the Steel Serpent (2), the upside-down ship (8), the Starlab, right side up again (11).
+  Deep Space Exploration's public event 447: each phase's creatures come in as its step begins, and the instance document's `shiphand` block
+  does the rest (`BezgelorWorld.Scripts.Shiphand.phase/3`).
   """
-  use BezgelorWorld.Script, public_event: 447
-
-  alias BezgelorWorld.Scripts.Shiphand
-
-  # WorldLocation2 (derived): the Starlab of the ship on end; the Specimen Observation Chamber's top; the upside-down ship's airlock; the Starlab right side up.
-  @on_end 39_183
-  @serpent 39_172
-  @upside_down 39_178
-  @righted 39_512
-
-  @impl true
-  def on_public_event_phase(phase, ctx), do: Shiphand.phase(2188, phase, ctx) ++ special(phase)
-
-  defp special(1), do: [{:teleport, :players, {:world_location, @on_end}}]
-  defp special(2), do: [{:teleport, :players, {:world_location, @serpent}}]
-  defp special(8), do: [{:teleport, :players, {:world_location, @upside_down}}]
-  defp special(11), do: [{:teleport, :players, {:world_location, @righted}}]
-  defp special(_), do: []
+  use BezgelorWorld.Scripts.Shiphand.Phases, world: 2188, event: 447
 end

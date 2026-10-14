@@ -33,6 +33,17 @@ def jh_health(slug):
     return h[1] if h and h[1] else None
 
 
+def health_pair(slug, slug_vet=None):
+    """(normal, veteran) health from the archived pages. A page pools the rows of one name in its zone: when the normal page's high end is the veteran
+    page's value, the page pooled the veteran row too and the normal row is the low end."""
+    h = J.JH.get(slug)
+    hv = J.JH.get(slug_vet) if slug_vet else None
+    n = h[1] if h and h[1] else None
+    if h and hv and h[0] and h[0] != h[1] and h[1] == hv[1]:
+        n = h[0]
+    return n, (hv[1] if hv and hv[1] else None)
+
+
 def spell_class(sid):
     """(kind, info) for a Spell4 id: kind is 'auto', 'proxy', 'special' or 'missing'."""
     s = spell_row(sid)
@@ -55,7 +66,7 @@ def spell_class(sid):
     return 'special', info
 
 
-def rotation(slug, label_basis, phases=None, skip=(), extra_first=0, level=None, only=None):
+def rotation(slug, label_basis, phases=None, skip=(), extra_first=0, level=None, only=None, first=None, step=None, floor=6000):
     """The ability entries of a creature's rotation from its archived page. Returns (abilities, notes)."""
     abil = J.ABIL.get(slug, [])
     specials = []
@@ -69,8 +80,10 @@ def rotation(slug, label_basis, phases=None, skip=(), extra_first=0, level=None,
             specials.append((name, sid, info))
     n = len(specials)
     out = []
+    first = FIRST if first is None else first
+    step = STEP if step is None else step
     for i, (name, sid, info) in enumerate(specials):
-        every = max(info['cd'], STEP * n + 6000)
+        every = max(info['cd'], step * n + floor)
         every = min(every, 40000)
         if info['ground']:
             target = 'random_player'
@@ -83,21 +96,22 @@ def rotation(slug, label_basis, phases=None, skip=(), extra_first=0, level=None,
                  'the order and the timing are ours (guess)' % (
                      sid, name, info['desc'][:70], info['cast'] / 1000, info['cd'] / 1000,
                      (', ground-targeted: an invisible caster on the player' if info['ground'] else ''), slug))
-        out.append(ab(name, sid, FIRST + STEP * i + extra_first, every, target, 'derived (spell) / reference (that the creature has it) / guess (rotation)',
+        out.append(ab(name, sid, first + step * i + extra_first, every, target, 'derived (spell) / reference (that the creature has it) / guess (rotation)',
                       basis, phases=phases, jitter=1500, hazard=hz))
     return out
 
 
 def boss(eid, name, objective, creature, slug, slug_vet=None, level=None, phases=None, notes=None, role='boss', abilities=None, extra=None,
          leash=70.0, scale=None, label_extra='', phases_basis='one phase: the archived page lists abilities, not health thresholds', yells=None, auto=True,
-         skip=(), only=None, tune=True, record_basis=None):
+         skip=(), only=None, tune=True, record_basis=None, hp_normal=None):
     """A boss's encounter block from its archived page(s)."""
     abil = abilities if abilities is not None else rotation(slug, '', skip=skip, only=only, level=level)
     cite = jh_cite(slug)
     if slug_vet and slug_vet in J.JH:
         cite += '; ' + jh_cite(slug_vet)
-    hp = jh_health(slug)
-    hpv = jh_health(slug_vet) if slug_vet else None
+    hp, hpv = health_pair(slug, slug_vet)
+    if hp_normal:
+        hp = hp_normal
     basis = ('%s. Abilities: the archived page lists them (reference), the client tables give each spell\'s numbers (derived); the rotation is ours (guess, '
              'tools/research/shiphand_kits.py). Health is the page\'s (reference); the damage scale is the dungeons\' 0.08 (guess, designed-values.md)%s' % (cite, label_extra))
     enc_extra = {}
@@ -109,3 +123,19 @@ def boss(eid, name, objective, creature, slug, slug_vet=None, level=None, phases
                      role=role, notes=notes, enc_extra=enc_extra, tune=tuning(hp, hpv, scale if scale is not None else 0.08) if (tune and hp) else None,
                      leash=leash, auto_attack=auto,
                      record_basis=record_basis or 'Creature2 %s %s; archived page %s' % (creature if isinstance(creature, int) else creature[N], cname(creature if isinstance(creature, int) else creature[N]), slug))
+
+
+def trash(eid, name, creature, slug, level=None, first=3000, step=3500, floor=4000, notes=None):
+    """A trash creature's kit from its archived page (a `trash` entry of the instance document: the same encounter runner, no phases of its own).
+
+    Returns None when the page lists no spell of a rotation (swings only)."""
+    abil = rotation(slug, '', level=level, first=first, step=step, floor=floor)
+    if not abil:
+        return None
+    cite = jh_cite(slug)
+    basis = ('%s. Abilities: the archived page lists them (reference), the client tables give each spell\'s numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at %d s, one special every %.1f s)'
+             % (cite, first // 1000, step / 1000))
+    cid = creature
+    return encounter(eid, name, None, cid, abil, [ph(1, 100, 'derived', 'one phase: trash')], 'reference (abilities) / guess (rotation)', basis, role='trash', notes=notes,
+                     leash=40.0, auto_attack=True,
+                     record_basis='Creature2 %s %s; archived page %s' % (cid if isinstance(cid, int) else cid[N], cname(cid if isinstance(cid, int) else cid[N]), slug))

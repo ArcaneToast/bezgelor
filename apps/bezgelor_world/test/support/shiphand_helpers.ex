@@ -52,6 +52,10 @@ defmodule BezgelorWorld.ShiphandHelpers do
   @doc "How many live creatures of a Creature2 id stand in the zone."
   def count_of(zone, creature_id), do: length(creatures_of(zone, creature_id, {0.0, 0.0, 0.0}, 100_000.0))
 
+  @doc "How many live (not dead) creatures of a Creature2 id stand in the zone."
+  def alive_of(zone, creature_id),
+    do: zone |> creatures_of(creature_id, {0.0, 0.0, 0.0}, 100_000.0) |> Enum.count(&(&1.ai.state != :dead))
+
   @doc "Kill every creature of the ids (a kill is credit like any other)."
   def kill_all(zone, creature_ids) do
     for id <- List.wrap(creature_ids), c <- creatures_of(zone, id, {0.0, 0.0, 0.0}, 100_000.0) do

@@ -126,5 +126,13 @@ b.notes = [
     'Not built: the penalty boxes, the dance-off (Spell4 48026, 48042, 48052, 48535), the Splorg trial (1967), the score tokens (1974, 4670), the electric beams and hazards, the cameras and poses, the Charnel Chamber, the other Main Event fights, Brick Braggor and his pet Splorg (veteran), the opposing-faction choice.',
 ]
 
+b.extra['shiphand'] = {
+    'teleports': {'1': 38910},
+    'provenance': 'guess',
+    'basis': ('The Suspicious Shuttle (x 537, z -506) and the Proving Ground (x -1007, z 1184) are far apart in the map (derived: WorldLocation2 38838 and 38910); the 2014-07-31 patch notes say "Players are now teleported to the start of the gauntlet, instead being pushed there" (reference: '
+              'http://web.archive.org/web/20150325043451/http://dulfy.net/2014/07/31/wildstar-drop-2-sabotage-patch-notes): speaking to Pilot Taboro takes the group to WorldLocation2 38910 (phase 1)'),
+}
+
+
 if __name__ == '__main__':
     b.write()

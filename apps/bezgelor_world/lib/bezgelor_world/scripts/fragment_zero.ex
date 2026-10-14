@@ -16,13 +16,8 @@ end
 
 defmodule BezgelorWorld.Scripts.FragmentZero.Event do
   @moduledoc """
-  Fragment Zero's public event 680: each phase's creatures come in as its step begins (the friendly Skeech, the ambush,
-  the three wings, Hugo, the escape).
+  Fragment Zero's public event 680: each phase's creatures come in as its step begins, and the instance document's `shiphand` block
+  does the rest (`BezgelorWorld.Scripts.Shiphand.phase/3`).
   """
-  use BezgelorWorld.Script, public_event: 680
-
-  alias BezgelorWorld.Scripts.Shiphand
-
-  @impl true
-  def on_public_event_phase(phase, ctx), do: Shiphand.phase(3180, phase, ctx)
+  use BezgelorWorld.Scripts.Shiphand.Phases, world: 3180, event: 680
 end

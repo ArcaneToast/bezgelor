@@ -12,25 +12,12 @@ defmodule BezgelorWorld.Scripts.SpaceMadness do
   The map script chains the stages: the death of a stage's boss brings the next stage into the lab (event phases 3 to 5).
   """
   use BezgelorWorld.Scripts.Shiphand, world: 2149, event: 390, name: "Space Madness"
-
-  alias BezgelorWorld.Scripts.Shiphand
-
-  # Inferno Intensity -> the electric stage (phase 3); Thunder Surger -> the shadow stage (4); Decrepit Atrocity -> Exact Change 3.0 (5);
-  # the veteran rows bring the same stages.
-  @next_stage %{46_889 => 3, 69_153 => 3, 48_107 => 4, 69_162 => 4, 48_353 => 5, 69_170 => 5}
-
-  @impl true
-  def on_unit_death(%{type: :player}, _killer, ctx), do: Shiphand.player_died(ctx)
-  def on_unit_death(%{creature_id: id}, _killer, _ctx) when is_map_key(@next_stage, id), do: [{:public_event, :phase, 390, Map.fetch!(@next_stage, id)}]
-  def on_unit_death(_unit, _killer, _ctx), do: :ok
 end
 
 defmodule BezgelorWorld.Scripts.SpaceMadness.Event do
-  @moduledoc "Space Madness's public event 390: each phase's creatures come in as its step begins (the stages come in one after the other)."
-  use BezgelorWorld.Script, public_event: 390
-
-  alias BezgelorWorld.Scripts.Shiphand
-
-  @impl true
-  def on_public_event_phase(phase, ctx), do: Shiphand.phase(2149, phase, ctx)
+  @moduledoc """
+  Space Madness's public event 390: each phase's creatures come in as its step begins, and the instance document's `shiphand` block
+  does the rest (`BezgelorWorld.Scripts.Shiphand.phase/3`).
+  """
+  use BezgelorWorld.Scripts.Shiphand.Phases, world: 2149, event: 390
 end

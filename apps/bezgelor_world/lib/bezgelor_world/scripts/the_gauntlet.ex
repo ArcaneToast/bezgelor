@@ -14,19 +14,8 @@ end
 
 defmodule BezgelorWorld.Scripts.TheGauntlet.Event do
   @moduledoc """
-  The Gauntlet's public event 446: each phase's creatures come in as its step begins; speaking to Pilot Taboro takes the group
-  from the shuttle to the Proving Ground (phase 1).
+  The Gauntlet's public event 446: each phase's creatures come in as its step begins, and the instance document's `shiphand` block
+  does the rest (`BezgelorWorld.Scripts.Shiphand.phase/3`).
   """
-  use BezgelorWorld.Script, public_event: 446
-
-  alias BezgelorWorld.Scripts.Shiphand
-
-  # WorldLocation2 (derived): The Proving Ground, where the contestants wake.
-  @proving_ground 38_910
-
-  @impl true
-  def on_public_event_phase(phase, ctx), do: Shiphand.phase(2183, phase, ctx) ++ special(phase)
-
-  defp special(1), do: [{:teleport, :players, {:world_location, @proving_ground}}]
-  defp special(_), do: []
+  use BezgelorWorld.Scripts.Shiphand.Phases, world: 2183, event: 446
 end

@@ -2839,158 +2839,6 @@
    "basis": "Objective 4642 (talk, TargetGroup 12458 = Creature2 68854, completes the event) at WorldLocation2 48683 (derived)",
    "faction1": 466,
    "faction2": 466
-  },
-  {
-   "id": "p7-2",
-   "creature_id": {
-    "normal": 69062,
-    "veteran": 69622
-   },
-   "name": "B-819 \"Brawler\"",
-   "position": [
-    9858.3,
-    -776.66,
-    -6177.74
-   ],
-   "yaw": -90.0,
-   "phase": 7,
-   "provenance": "guess",
-   "basis": "Objective 4447 (derived); Creature2 69062-69065 \"Fragment Zero - Escape Brawler / Fighter / Berserker / Shaman\" (faction 248, level 6: derived) lie in wait along the way back; four pairs on the line from the Creche airlock to the ship is a guess",
-   "faction1": 248,
-   "faction2": 248
-  },
-  {
-   "id": "p7-3",
-   "creature_id": {
-    "normal": 69063,
-    "veteran": 69623
-   },
-   "name": "F-628 \"Fighter\"",
-   "position": [
-    9852.3,
-    -776.66,
-    -6177.74
-   ],
-   "yaw": 90.0,
-   "phase": 7,
-   "provenance": "guess",
-   "basis": "Objective 4447 (derived); Creature2 69062-69065 \"Fragment Zero - Escape Brawler / Fighter / Berserker / Shaman\" (faction 248, level 6: derived) lie in wait along the way back; four pairs on the line from the Creche airlock to the ship is a guess",
-   "faction1": 248,
-   "faction2": 248
-  },
-  {
-   "id": "p7-4",
-   "creature_id": {
-    "normal": 69064,
-    "veteran": 69624
-   },
-   "name": "Z-537 \"Berserker\"",
-   "position": [
-    9860.4,
-    -773.99,
-    -6092.26
-   ],
-   "yaw": -90.0,
-   "phase": 7,
-   "provenance": "guess",
-   "basis": "Objective 4447 (derived); Creature2 69062-69065 \"Fragment Zero - Escape Brawler / Fighter / Berserker / Shaman\" (faction 248, level 6: derived) lie in wait along the way back; four pairs on the line from the Creche airlock to the ship is a guess",
-   "faction1": 248,
-   "faction2": 248
-  },
-  {
-   "id": "p7-5",
-   "creature_id": {
-    "normal": 69065,
-    "veteran": 69625
-   },
-   "name": "S-346 \"Shaman\"",
-   "position": [
-    9854.4,
-    -773.99,
-    -6092.26
-   ],
-   "yaw": 90.0,
-   "phase": 7,
-   "provenance": "guess",
-   "basis": "Objective 4447 (derived); Creature2 69062-69065 \"Fragment Zero - Escape Brawler / Fighter / Berserker / Shaman\" (faction 248, level 6: derived) lie in wait along the way back; four pairs on the line from the Creche airlock to the ship is a guess",
-   "faction1": 248,
-   "faction2": 248
-  },
-  {
-   "id": "p7-6",
-   "creature_id": {
-    "normal": 69062,
-    "veteran": 69622
-   },
-   "name": "B-819 \"Brawler\"",
-   "position": [
-    9862.5,
-    -771.31,
-    -6006.79
-   ],
-   "yaw": -90.0,
-   "phase": 7,
-   "provenance": "guess",
-   "basis": "Objective 4447 (derived); Creature2 69062-69065 \"Fragment Zero - Escape Brawler / Fighter / Berserker / Shaman\" (faction 248, level 6: derived) lie in wait along the way back; four pairs on the line from the Creche airlock to the ship is a guess",
-   "faction1": 248,
-   "faction2": 248
-  },
-  {
-   "id": "p7-7",
-   "creature_id": {
-    "normal": 69063,
-    "veteran": 69623
-   },
-   "name": "F-628 \"Fighter\"",
-   "position": [
-    9856.5,
-    -771.31,
-    -6006.79
-   ],
-   "yaw": 90.0,
-   "phase": 7,
-   "provenance": "guess",
-   "basis": "Objective 4447 (derived); Creature2 69062-69065 \"Fragment Zero - Escape Brawler / Fighter / Berserker / Shaman\" (faction 248, level 6: derived) lie in wait along the way back; four pairs on the line from the Creche airlock to the ship is a guess",
-   "faction1": 248,
-   "faction2": 248
-  },
-  {
-   "id": "p7-8",
-   "creature_id": {
-    "normal": 69064,
-    "veteran": 69624
-   },
-   "name": "Z-537 \"Berserker\"",
-   "position": [
-    9864.6,
-    -768.64,
-    -5921.31
-   ],
-   "yaw": -90.0,
-   "phase": 7,
-   "provenance": "guess",
-   "basis": "Objective 4447 (derived); Creature2 69062-69065 \"Fragment Zero - Escape Brawler / Fighter / Berserker / Shaman\" (faction 248, level 6: derived) lie in wait along the way back; four pairs on the line from the Creche airlock to the ship is a guess",
-   "faction1": 248,
-   "faction2": 248
-  },
-  {
-   "id": "p7-9",
-   "creature_id": {
-    "normal": 69065,
-    "veteran": 69625
-   },
-   "name": "S-346 \"Shaman\"",
-   "position": [
-    9858.6,
-    -768.64,
-    -5921.31
-   ],
-   "yaw": 90.0,
-   "phase": 7,
-   "provenance": "guess",
-   "basis": "Objective 4447 (derived); Creature2 69062-69065 \"Fragment Zero - Escape Brawler / Fighter / Berserker / Shaman\" (faction 248, level 6: derived) lie in wait along the way back; four pairs on the line from the Creche airlock to the ship is a guess",
-   "faction1": 248,
-   "faction2": 248
   }
  ],
  "encounters": [
@@ -3238,9 +3086,16 @@
        "first_ms": 14000,
        "every_ms": 24000,
        "jitter_ms": 1500,
-       "target": "target",
+       "target": "random_player",
+       "hazard": {
+        "creature": 56572,
+        "linger_ms": 6250,
+        "faction": 691,
+        "level": 6,
+        "damage_scale": 0.08
+       },
        "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
-       "basis": "Spell4 54622 \"Body Slam\" ([TELEGRAPH](ct) Skeech Queen 2H Staff (Base - DPS) - Body Slam - GTAE ): cast 2.9 s, cooldown 6 s (derived); listed on the archived page of project-matron-280 (reference); the order and the timing are ours (guess)"
+       "basis": "Spell4 54622 \"Body Slam\" ([TELEGRAPH](ct) Skeech Queen 2H Staff (Base - DPS) - Body Slam - GTAE ): cast 2.9 s, cooldown 6 s, ground-targeted: an invisible caster on the player (derived); listed on the archived page of project-matron-280 (reference); the order and the timing are ours (guess)"
       },
       {
        "name": "Trick Spell",
@@ -3348,17 +3203,430 @@
    "4": 42,
    "5": 21,
    "6": 1,
-   "7": 9
+   "7": 1
   }
  },
  "notes": [
   "Fragment Zero is a shiphand (the 2015 Reloaded patch renamed shiphands expeditions). The matching map ids are 72 (normal), 79 (veteran) and 115 (Prime); the instance is entered through the group finder, the Transport to Fragment Zero doors of Deradune, Algoroc, Ellevar and Celestion, or !instance enter 3180.",
   "The retail spawn list does not survive; creatures stand on the client's anchors (objective anchors and the unreferenced WorldLocation2 rows between them), grouped by wing as the creature descriptions name the wings (Xenobyte = Incubation Complex, Gronyx = Biomatics Chamber, Pell = Life-Overseer's Creche). The positions are guesses.",
-  "Not built: the veteran-only objectives (Black Box 4693, 50/100/200 hordes 4584-4586, experimental Skeech 4686, 100 crates 4684), the Pell cinematics, the forcefield doors and security beams of the Gronyx wing, the ambush stun (Spell4 76786), Captain Hugo's escort run as an escort, Life-Overseer's Boon."
+  "Not built: the veteran-only objectives (Black Box 4693, 50/100/200 hordes 4584-4586, experimental Skeech 4686, 100 crates 4684), the Pell cinematics, the forcefield doors, the security beams of the Gronyx wing, Life-Overseer's Boon and the speed, regeneration, absorption and critical buffs (Spell4 79001-79008)."
  ],
  "sources": [
   "http://web.archive.org/web/20150317182016/http://www.jabbithole.com/public-events/they-came-from-fragment-zero-680 (event page: objectives and NPCs)",
   "https://web.archive.org/web/20250815110929/https://wildstaronline-archive.fandom.com/wiki/Shiphand_Missions (shiphands: 1 to 5 players, 15 to 45 minutes, scale with the group, repeatable)",
   "https://web.archive.org/web/20220817065823/https://wildstaronline-archive.fandom.com/wiki/Patch_notes/2015-05-05 and https://web.archive.org/web/20220120142917/https://wildstaronline-archive.fandom.com/wiki/Patch_notes/Reloaded (patch notes)"
- ]
+ ],
+ "trash": [
+  {
+   "id": "skeech_shaman",
+   "name": "S-346 \"Shaman\"",
+   "role": "trash",
+   "creature_id": {
+    "normal": 67520,
+    "veteran": 69632
+   },
+   "provenance": "derived",
+   "basis": "Creature2 67520 S-346 \"Shaman\"; archived page s-346-shaman-277",
+   "script": {
+    "provenance": "reference (abilities) / guess (rotation)",
+    "basis": "http://web.archive.org/web/20150417/http://www.jabbithole.com/npcs/s-346-shaman-277 (health 518-13551, 50 Grunt, last seen in Drop 4, snapshot 20150417). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Geyser Blast",
+       "spell4_id": 55841,
+       "first_ms": 3000,
+       "every_ms": 14500,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "hazard": {
+        "creature": 56572,
+        "linger_ms": 4400,
+        "faction": 691,
+        "level": 6,
+        "damage_scale": 0.08
+       },
+       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "basis": "Spell4 55841 \"Geyser Blast\" ([TELEGRAPH](ct)(tut) Humanoid 2H Staff (Water) - Geyser Blast - GTAE -): cast 2.1 s, cooldown 0 s, ground-targeted: an invisible caster on the player (derived); listed on the archived page of s-346-shaman-277 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Cold Snap",
+       "spell4_id": 56683,
+       "first_ms": 6500,
+       "every_ms": 14500,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "basis": "Spell4 56683 \"Cold Snap\" ([TELEGRAPH](ct) Humanoid 2H Staff (Water - mDPS) - Cold Snap - Prog - ): cast 3.2 s, cooldown 6 s (derived); listed on the archived page of s-346-shaman-277 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Hydro Burst",
+       "spell4_id": 56986,
+       "first_ms": 10000,
+       "every_ms": 14500,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "basis": "Spell4 56986 \"Hydro Burst\" ([TELEGRAPH](ct) Humanoid 2H Staff (Water - mDPS) - Hydro Burst - PBAE ): cast 0.0 s, cooldown 0 s (derived); listed on the archived page of s-346-shaman-277 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "skeech_fighter",
+   "name": "F-628 \"Fighter\"",
+   "role": "trash",
+   "creature_id": {
+    "normal": 67518,
+    "veteran": 69630
+   },
+   "provenance": "derived",
+   "basis": "Creature2 67518 F-628 \"Fighter\"; archived page f-628-fighter-277",
+   "script": {
+    "provenance": "reference (abilities) / guess (rotation)",
+    "basis": "http://web.archive.org/web/20150418/http://www.jabbithole.com/npcs/f-628-fighter-277 (health 415-10869, 50 Minion, last seen in Drop 4, snapshot 20150418). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Frenzy",
+       "spell4_id": 38918,
+       "first_ms": 3000,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "basis": "Spell4 38918 \"Frenzy\" ([TELEGRAPH](ct) Skeech Unarmed (Base - DPS) - Frenzy - Prog - Tier 1): cast 3.2 s, cooldown 6 s (derived); listed on the archived page of f-628-fighter-277 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Right Hook",
+       "spell4_id": 55844,
+       "first_ms": 6500,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "basis": "Spell4 55844 \"Right Hook\" ([TELEGRAPH](ct)(tut) Skeech Unarmed (Base - DPS)- Right Hook - CAE - T): cast 2.1 s, cooldown 0 s (derived); listed on the archived page of f-628-fighter-277 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "skeech_berserker",
+   "name": "Z-537 \"Berserker\"",
+   "role": "trash",
+   "creature_id": {
+    "normal": 67519,
+    "veteran": 69631
+   },
+   "provenance": "derived",
+   "basis": "Creature2 67519 Z-537 \"Berserker\"; archived page z-537-berserker-277",
+   "script": {
+    "provenance": "reference (abilities) / guess (rotation)",
+    "basis": "http://web.archive.org/web/20170902/http://www.jabbithole.com/npcs/z-537-berserker-277 (health 518-13551, 50 Grunt, last seen in Drop 5, snapshot 20170902). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Frenzy",
+       "spell4_id": 38918,
+       "first_ms": 3000,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "basis": "Spell4 38918 \"Frenzy\" ([TELEGRAPH](ct) Skeech Unarmed (Base - DPS) - Frenzy - Prog - Tier 1): cast 3.2 s, cooldown 6 s (derived); listed on the archived page of z-537-berserker-277 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Right Hook",
+       "spell4_id": 55844,
+       "first_ms": 6500,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "basis": "Spell4 55844 \"Right Hook\" ([TELEGRAPH](ct)(tut) Skeech Unarmed (Base - DPS)- Right Hook - CAE - T): cast 2.1 s, cooldown 0 s (derived); listed on the archived page of z-537-berserker-277 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "skeech_exploder",
+   "name": "K-486 \"Striker\"",
+   "role": "trash",
+   "creature_id": {
+    "normal": 68883,
+    "veteran": 69687
+   },
+   "provenance": "derived",
+   "basis": "Creature2 68883 K-486 \"Striker\"; archived page x-825-exploder-277",
+   "script": {
+    "provenance": "reference (abilities) / guess (rotation)",
+    "basis": "http://web.archive.org/web/20170902/http://www.jabbithole.com/npcs/x-825-exploder-277 (health 34821, 50 Challenger, last seen in Drop 5, snapshot 20170902). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Frenzy",
+       "spell4_id": 38918,
+       "first_ms": 3000,
+       "every_ms": 14500,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "basis": "Spell4 38918 \"Frenzy\" ([TELEGRAPH](ct) Skeech Unarmed (Base - DPS) - Frenzy - Prog - Tier 1): cast 3.2 s, cooldown 6 s (derived); listed on the archived page of x-825-exploder-277 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Volatile Death",
+       "spell4_id": 79027,
+       "first_ms": 6500,
+       "every_ms": 14500,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "basis": "Spell4 79027 \"Volatile Death\" (volatile death - fragment zero - twh - Tier 1): cast 3.0 s, cooldown 0 s (derived); listed on the archived page of x-825-exploder-277 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Konk",
+       "spell4_id": 54595,
+       "first_ms": 10000,
+       "every_ms": 14500,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "basis": "Spell4 54595 \"Konk\" ([SPELL](ct) Skeech Unarmed (Base - DPS) - Konk - SRE1 - Tier 1): cast 0.0 s, cooldown 0 s (derived); listed on the archived page of x-825-exploder-277 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "skeech_trapper",
+   "name": "T-271 \"Trapper\"",
+   "role": "trash",
+   "creature_id": {
+    "normal": 68000,
+    "veteran": 69682
+   },
+   "provenance": "derived",
+   "basis": "Creature2 68000 T-271 \"Trapper\"; archived page t-271-trapper-277",
+   "script": {
+    "provenance": "reference (abilities) / guess (rotation)",
+    "basis": "http://web.archive.org/web/20170902/http://www.jabbithole.com/npcs/t-271-trapper-277 (health 415-10869, 50 Minion, last seen in Drop 5, snapshot 20170902). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Frenzy",
+       "spell4_id": 38918,
+       "first_ms": 3000,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "basis": "Spell4 38918 \"Frenzy\" ([TELEGRAPH](ct) Skeech Unarmed (Base - DPS) - Frenzy - Prog - Tier 1): cast 3.2 s, cooldown 6 s (derived); listed on the archived page of t-271-trapper-277 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Right Hook",
+       "spell4_id": 55844,
+       "first_ms": 6500,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "basis": "Spell4 55844 \"Right Hook\" ([TELEGRAPH](ct)(tut) Skeech Unarmed (Base - DPS)- Right Hook - CAE - T): cast 2.1 s, cooldown 0 s (derived); listed on the archived page of t-271-trapper-277 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "shiphand": {
+  "join_auras": [
+   77905,
+   78215
+  ],
+  "phase_auras": {
+   "2": [
+    76786
+   ]
+  },
+  "death_spawns": [
+   {
+    "creatures": [
+     68811,
+     68812,
+     69132,
+     69133
+    ],
+    "spawn": {
+     "normal": 69134,
+     "veteran": 69671
+    },
+    "aggro": true,
+    "provenance": "guess",
+    "basis": "Creature2 69132 / 69133 are \"Xenobite Egg ... - Fragment Zero - Spawns Xenobite\" and 69134 \"W-671 Hatchling\" is described \"Deep Space Crawler - Xenobite Egg Smash\" (veteran 69671) (derived): a smashed egg lets a hatchling out; that it comes out of the egg that was smashed, and attacks, is a guess"
+   }
+  ],
+  "waves": [
+   {
+    "id": "hordes",
+    "creatures": [
+     {
+      "normal": 67516,
+      "veteran": 69629
+     },
+     {
+      "normal": 67518,
+      "veteran": 69630
+     },
+     {
+      "normal": 67519,
+      "veteran": 69631
+     },
+     {
+      "normal": 67520,
+      "veteran": 69632
+     }
+    ],
+    "sites": [
+     49414,
+     48526,
+     48681,
+     49526,
+     49395,
+     48529
+    ],
+    "pack": 3,
+    "cap": 12,
+    "radius": 4.0,
+    "every_ms": 25000,
+    "aggro": false,
+    "start": "load",
+    "stop": {
+     "event": 680,
+     "objective": 4416,
+     "status": "succeeded"
+    },
+    "provenance": "guess",
+    "basis": "Objective 4416 asks for 20 (and 4584-4586 for 50, 100 and 200, 4686 for 250 experimental Skeech: derived): the surface keeps refilling while the hordes are the group's optional goal; a pack of three on one of the six surface sites every 25 s while fewer than twelve stand, until the objective is done, is a guess"
+   }
+  ],
+  "escort": {
+   "creature": 68860,
+   "faction": 466,
+   "path": [
+    49299,
+    48719,
+    49225,
+    49414,
+    50722,
+    48683
+   ],
+   "near": 45.0,
+   "arrive": 6.0,
+   "tick_ms": 2000,
+   "speed": 7.0,
+   "start": {
+    "event": 680,
+    "objective": 4447,
+    "status": "active"
+   },
+   "waves": {
+    "1": [
+     {
+      "normal": 69062,
+      "veteran": 69622
+     },
+     {
+      "normal": 69064,
+      "veteran": 69624
+     }
+    ],
+    "2": [
+     {
+      "normal": 69063,
+      "veteran": 69623
+     },
+     {
+      "normal": 69065,
+      "veteran": 69625
+     }
+    ],
+    "3": [
+     {
+      "normal": 69062,
+      "veteran": 69622
+     },
+     {
+      "normal": 69065,
+      "veteran": 69625
+     }
+    ],
+    "4": [
+     {
+      "normal": 69064,
+      "veteran": 69624
+     },
+     {
+      "normal": 69063,
+      "veteran": 69623
+     }
+    ]
+   },
+   "provenance": "guess",
+   "basis": "Objective 4447 (derived); Creature2 68860 \"captain hugo - lvl 6 runner hugo\" (faction 466, veteran 69695) and 69062-69065 \"Fragment Zero - Escape Brawler / Fighter / Berserker / Shaman\" (derived): Hugo runs from the Creche's door (49299) over the surface's anchors (48719, 49225, 49414, 50722) to the ship (48683), waits when nobody is within 45 m, and the Escape Skeech meet him at each anchor; the path and the waves are guesses"
+  },
+  "provenance": "guess",
+  "basis": "Fragment Zero's low gravity (\"Fragment Zero's gravity is significantly lower than that of Nexus\": Spell4 77905 tooltip, derived) and Space Helmet (78215) are put on every player who joins; the Skeech ambush \"You have stumbled into a trap!\" roots the group for 6 s (Spell4 76786, derived) when the ambush phase begins; the rest of the block is described on each entry"
+ }
 }

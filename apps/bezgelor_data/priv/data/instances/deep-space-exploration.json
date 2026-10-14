@@ -2070,7 +2070,7 @@
    "basis": "Creature2 48703 Captain Rotfin; archived page captain-rotfin-144",
    "script": {
     "provenance": "reference (abilities, health) / guess (rotation)",
-    "basis": "http://web.archive.org/web/20210124/http://www.jabbithole.com/npcs/captain-rotfin-144 (health 47096, 35 Superior, last seen in Drop 5, snapshot 20210124). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py). Health is the page's (reference); the damage scale is the dungeons' 0.08 (guess, designed-values.md)",
+    "basis": "http://web.archive.org/web/20210124/http://www.jabbithole.com/npcs/captain-rotfin-144 (health 47096, 35 Superior, last seen in Drop 5, snapshot 20210124); http://web.archive.org/web/20200114/http://www.jabbithole.com/npcs/captain-rotfin-144-veteran (health 89883, 50 Superior, last seen in Drop 5, snapshot 20200114). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py). Health is the page's (reference); the damage scale is the dungeons' 0.08 (guess, designed-values.md)",
     "encounter": {
      "leash_range": 70.0,
      "auto_attack": true,
@@ -2098,6 +2098,9 @@
       "normal": {
        "health": 47096,
        "damage_scale": 0.08
+      },
+      "veteran": {
+       "health": 89883
       }
      }
     }
@@ -2117,7 +2120,7 @@
    "basis": "Creature2 48704 Riptide the Stone Serpent; archived page riptide-the-stone-serpent-143",
    "script": {
     "provenance": "reference (abilities, health) / guess (rotation)",
-    "basis": "http://web.archive.org/web/20210121/http://www.jabbithole.com/npcs/riptide-the-stone-serpent-143 (health 47096, 35 Superior, last seen in Drop 5, snapshot 20210121). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py). Health is the page's (reference); the damage scale is the dungeons' 0.08 (guess, designed-values.md)",
+    "basis": "http://web.archive.org/web/20210121/http://www.jabbithole.com/npcs/riptide-the-stone-serpent-143 (health 47096, 35 Superior, last seen in Drop 5, snapshot 20210121); http://web.archive.org/web/20160409/http://www.jabbithole.com/npcs/riptide-the-stone-serpent-143-veteran (health 89883, 50 Superior, last seen in Drop 5, snapshot 20160409). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py). Health is the page's (reference); the damage scale is the dungeons' 0.08 (guess, designed-values.md)",
     "encounter": {
      "leash_range": 70.0,
      "auto_attack": true,
@@ -2172,6 +2175,9 @@
       "normal": {
        "health": 47096,
        "damage_scale": 0.08
+      },
+      "veteran": {
+       "health": 89883
       }
      }
     }
@@ -2188,7 +2194,7 @@
    "basis": "Creature2 49404 Irontide the Venom Snake; archived page irontide-the-venom-snake-144",
    "script": {
     "provenance": "reference (abilities, health) / guess (rotation)",
-    "basis": "http://web.archive.org/web/20200114/http://www.jabbithole.com/npcs/irontide-the-venom-snake-144 (health 47096, 35 Superior, last seen in Drop 5, snapshot 20200114). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py). Health is the page's (reference); the damage scale is the dungeons' 0.08 (guess, designed-values.md)",
+    "basis": "http://web.archive.org/web/20200114/http://www.jabbithole.com/npcs/irontide-the-venom-snake-144 (health 47096, 35 Superior, last seen in Drop 5, snapshot 20200114); http://web.archive.org/web/20200114/http://www.jabbithole.com/npcs/irontide-the-venom-snake-144-veteran (health 89883, 50 Superior, last seen in Drop 5, snapshot 20200114). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py). Health is the page's (reference); the damage scale is the dungeons' 0.08 (guess, designed-values.md)",
     "encounter": {
      "leash_range": 70.0,
      "auto_attack": true,
@@ -2226,6 +2232,9 @@
       "normal": {
        "health": 47096,
        "damage_scale": 0.08
+      },
+      "veteran": {
+       "health": 89883
       }
      }
     }
@@ -2242,7 +2251,7 @@
    "basis": "Creature2 49406 Biolancer Goliath; archived page biolancer-goliath-144",
    "script": {
     "provenance": "reference (abilities, health) / guess (rotation)",
-    "basis": "http://web.archive.org/web/20200114/http://www.jabbithole.com/npcs/biolancer-goliath-144 (health 17623-35412, 50 Superior, last seen in Drop 5, snapshot 20200114). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py). Health is the page's (reference); the damage scale is the dungeons' 0.08 (guess, designed-values.md)",
+    "basis": "http://web.archive.org/web/20200114/http://www.jabbithole.com/npcs/biolancer-goliath-144 (health 17623-35412, 50 Superior, last seen in Drop 5, snapshot 20200114); http://web.archive.org/web/20220815/http://www.jabbithole.com/npcs/biolancer-goliath-144-veteran (health 35412, 50 Superior, last seen in Drop 5, snapshot 20220815). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py). Health is the page's (reference); the damage scale is the dungeons' 0.08 (guess, designed-values.md)",
     "encounter": {
      "leash_range": 70.0,
      "auto_attack": true,
@@ -2295,8 +2304,11 @@
      ],
      "tuning": {
       "normal": {
-       "health": 35412,
+       "health": 17623,
        "damage_scale": 0.08
+      },
+      "veteran": {
+       "health": 35412
       }
      }
     }
@@ -2332,5 +2344,15 @@
   "http://web.archive.org/web/20140707073833/http://www.jabbithole.com/public-events/deep-space-disappearance-447 (event page: objectives and NPCs)",
   "https://web.archive.org/web/20250815110929/https://wildstaronline-archive.fandom.com/wiki/Shiphand_Missions (shiphands: 1 to 5 players, scale with the group)",
   "https://web.archive.org/web/20220120142917/https://wildstaronline-archive.fandom.com/wiki/Patch_notes/Reloaded (the Cryo-Tranquilizer recharges faster; the quest level of the normal version fixed)"
- ]
+ ],
+ "shiphand": {
+  "teleports": {
+   "1": 39183,
+   "2": 39172,
+   "8": 39178,
+   "11": 39512
+  },
+  "provenance": "guess",
+  "basis": "The map holds the Galactic Observer three times and the Steel Serpent (derived: WorldLocation2 zones 2635-2639 right side up, 2645-2649 on end, 2650-2656 upside down, 2703-2710 the Steel Serpent) and the retail transitions are spells (Spell4 48079 \"Knocked Down - Upside down Ship Transition\", 48289, 48688, 48488); the group is taken to the first anchor of the next place when its step begins: the Starlab of the ship on end (39183, phase 1), the top of the Specimen Observation Chamber (39172, phase 2), the upside-down ship's airlock (39178, phase 8) and the Starlab right side up (39512, phase 11)"
+ }
 }

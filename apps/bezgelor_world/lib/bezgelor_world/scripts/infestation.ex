@@ -12,11 +12,9 @@ defmodule BezgelorWorld.Scripts.Infestation do
 end
 
 defmodule BezgelorWorld.Scripts.Infestation.Event do
-  @moduledoc "Infestation's public event 95: each phase's creatures come in as its step begins."
-  use BezgelorWorld.Script, public_event: 95
-
-  alias BezgelorWorld.Scripts.Shiphand
-
-  @impl true
-  def on_public_event_phase(phase, ctx), do: Shiphand.phase(1232, phase, ctx)
+  @moduledoc """
+  Infestation's public event 95: each phase's creatures come in as its step begins, and the instance document's `shiphand` block
+  does the rest (`BezgelorWorld.Scripts.Shiphand.phase/3`).
+  """
+  use BezgelorWorld.Scripts.Shiphand.Phases, world: 1232, event: 95
 end

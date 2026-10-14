@@ -116,12 +116,6 @@ for k, a in enumerate(CRECHE[:8]):
 b.add(6, 68886, wl(49299), facing(wl(49299), wl(48683)), basis='Objective 4641 "See if Captain Hugo has a way out of this mess!" (talk, TargetGroup 12471 = Creature2 68886) at WorldLocation2 49299 (derived)', prov='derived')
 ship = wl(48683)
 b.add(7, 68854, ship, facing(ship, wl(49299)), basis='Objective 4642 "Speak with Captain Hugo before leaving Fragment Zero" (talk, TargetGroup 12458 = Creature2 68854, completes the event) at WorldLocation2 48683 (derived)', prov='derived')
-way = [lerp(wl(49299), ship, t) for t in (0.2, 0.4, 0.6, 0.8)]
-for k, p in enumerate(way):
-    for j, cid in enumerate([69062, 69063] if k % 2 == 0 else [69064, 69065]):
-        q = off(p, (-3.0 if j else 3.0), 0.0)
-        b.add(7, cid, q, facing(q, p), basis='Objective 4447 "Stay close to Captain Hugo in order to get back to the ship safely" (derived); Creature2 69062-69065 "Fragment Zero - Escape Brawler / Fighter / Berserker / Shaman" '
-              '(faction 248, level 6: derived) lie in wait along the way back; four pairs on the line from the Creche airlock to the ship is a guess')
 
 # -- the event --------------------------------------------------------------------------------------------------------------
 SEQ = [[4397], [4422], [4425], [4426], [4421], [4423, 4449, 4450, 4424], [4427], [4429], [4420], [4417, 4432], [4418], [4430], [4443], [4444], [4445], [4446], [4641], [4447], [4642]]
@@ -162,10 +156,47 @@ b.encounters = [
     K.boss('life_overseer', 'Life-Overseer', 4444, ids(67522), 'life-overseer-279', 'life-overseer-279-veteran', level=6,
            notes='The Creche boss, a Pell scientist\'s remote body (Humanoid 2H Staff kit).'),
 ]
+# -- Level 2: what else the mission does ---------------------------------------------------------------------------------------------
+HORDE_KINDS = [ids(c) for c in SKEECH]
+PATH = [49299, 48719, 49225, 49414, 50722, 48683]
+b.extra['shiphand'] = {
+    'join_auras': [77905, 78215],
+    'phase_auras': {'2': [76786]},
+    'death_spawns': [{
+        'creatures': [68811, 68812, 69132, 69133], 'spawn': {'normal': 69134, 'veteran': 69671}, 'aggro': True,
+        'provenance': 'guess',
+        'basis': ('Creature2 69132 / 69133 are "Xenobite Egg ... - Fragment Zero - Spawns Xenobite" and 69134 "W-671 Hatchling" is described "Deep Space Crawler - Xenobite Egg Smash" (veteran 69671) (derived): a smashed egg lets a hatchling out; '
+                  'that it comes out of the egg that was smashed, and attacks, is a guess')}],
+    'waves': [{
+        'id': 'hordes', 'creatures': HORDE_KINDS, 'sites': SURFACE_PACKS, 'pack': 3, 'cap': 12, 'radius': 4.0, 'every_ms': 25000, 'aggro': False,
+        'start': 'load', 'stop': {'event': EV, 'objective': 4416, 'status': 'succeeded'},
+        'provenance': 'guess',
+        'basis': ('Objective 4416 "Eliminate the hordes of Skeech infesting the area" asks for 20 (and 4584-4586 for 50, 100 and 200, 4686 for 250 experimental Skeech: derived): the surface keeps refilling while the hordes are the group\'s optional goal; '
+                  'a pack of three on one of the six surface sites every 25 s while fewer than twelve stand, until the objective is done, is a guess')}],
+    'escort': {
+        'creature': ids(68860), 'faction': 466, 'path': PATH, 'near': 45.0, 'arrive': 6.0, 'tick_ms': 2000, 'speed': 7.0,
+        'start': {'event': EV, 'objective': 4447, 'status': 'active'},
+        'waves': {'1': [ids(69062), ids(69064)], '2': [ids(69063), ids(69065)], '3': [ids(69062), ids(69065)], '4': [ids(69064), ids(69063)]},
+        'provenance': 'guess',
+        'basis': ('Objective 4447 "Stay close to Captain Hugo in order to get back to the ship safely" (derived); Creature2 68860 "captain hugo - lvl 6 runner hugo" (faction 466, veteran 69695) and 69062-69065 "Fragment Zero - Escape Brawler / Fighter / Berserker / Shaman" '
+                  '(derived): Hugo runs from the Creche\'s door (49299) over the surface\'s anchors (48719, 49225, 49414, 50722) to the ship (48683), waits when nobody is within 45 m, and the Escape Skeech meet him at each anchor; the path and the waves are guesses'),
+    },
+    'provenance': 'guess',
+    'basis': ('Fragment Zero\'s low gravity ("Fragment Zero\'s gravity is significantly lower than that of Nexus": Spell4 77905 tooltip, derived) and Space Helmet (78215) are put on every player who joins; the Skeech ambush "You have stumbled into a trap!" '
+              'roots the group for 6 s (Spell4 76786, derived) when the ambush phase begins; the rest of the block is described on each entry')}
+
+b.trash = [
+    K.trash('skeech_shaman', 'S-346 "Shaman"', ids(67520), 's-346-shaman-277', level=6),
+    K.trash('skeech_fighter', 'F-628 "Fighter"', ids(67518), 'f-628-fighter-277', level=6),
+    K.trash('skeech_berserker', 'Z-537 "Berserker"', ids(67519), 'z-537-berserker-277', level=6),
+    K.trash('skeech_exploder', 'K-486 "Striker"', ids(68883), 'x-825-exploder-277', level=6),
+    K.trash('skeech_trapper', 'T-271 "Trapper"', ids(68000), 't-271-trapper-277', level=6),
+]
+
 b.notes = [
     'Fragment Zero is a shiphand (the 2015 Reloaded patch renamed shiphands expeditions). The matching map ids are 72 (normal), 79 (veteran) and 115 (Prime); the instance is entered through the group finder, the Transport to Fragment Zero doors of Deradune, Algoroc, Ellevar and Celestion, or !instance enter 3180.',
     'The retail spawn list does not survive; creatures stand on the client\'s anchors (objective anchors and the unreferenced WorldLocation2 rows between them), grouped by wing as the creature descriptions name the wings (Xenobyte = Incubation Complex, Gronyx = Biomatics Chamber, Pell = Life-Overseer\'s Creche). The positions are guesses.',
-    'Not built: the veteran-only objectives (Black Box 4693, 50/100/200 hordes 4584-4586, experimental Skeech 4686, 100 crates 4684), the Pell cinematics, the forcefield doors and security beams of the Gronyx wing, the ambush stun (Spell4 76786), Captain Hugo\'s escort run as an escort, Life-Overseer\'s Boon.',
+    'Not built: the veteran-only objectives (Black Box 4693, 50/100/200 hordes 4584-4586, experimental Skeech 4686, 100 crates 4684), the Pell cinematics, the forcefield doors, the security beams of the Gronyx wing, Life-Overseer\'s Boon and the speed, regeneration, absorption and critical buffs (Spell4 79001-79008).',
 ]
 
 if __name__ == '__main__':

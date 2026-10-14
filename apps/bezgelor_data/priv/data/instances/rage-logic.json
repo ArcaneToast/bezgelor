@@ -2333,11 +2333,56 @@
    "basis": "Creature2 32326 Axiom; archived page axiom-96",
    "script": {
     "provenance": "reference (abilities, health) / guess (rotation)",
-    "basis": ". Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py). Health is the page's (reference); the damage scale is the dungeons' 0.08 (guess, designed-values.md)",
+    "basis": "http://web.archive.org/web/20160413/http://www.jabbithole.com/npcs/axiom-96 (health 34881, 28 Superior, last seen in Drop 4, snapshot 20160413). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py). Health is the page's (reference); the damage scale is the dungeons' 0.08 (guess, designed-values.md)",
     "encounter": {
      "leash_range": 70.0,
      "auto_attack": true,
-     "abilities": [],
+     "abilities": [
+      {
+       "name": "Exterminate",
+       "spell4_id": 38727,
+       "first_ms": 5000,
+       "every_ms": 19500,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "hazard": {
+        "creature": 56572,
+        "linger_ms": 12300,
+        "faction": 691,
+        "level": 28,
+        "damage_scale": 0.08
+       },
+       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "basis": "Spell4 38727 \"Exterminate\" ([TELEGRAPH] Warbot (Exile) - Exterminate - Telegraph 2 - VFX Proxy - T): cast 5.8 s, cooldown 0 s, ground-targeted: an invisible caster on the player (derived); listed on the archived page of axiom-96 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Missile Swarm",
+       "spell4_id": 38625,
+       "first_ms": 9500,
+       "every_ms": 19500,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "hazard": {
+        "creature": 56572,
+        "linger_ms": 2300,
+        "faction": 691,
+        "level": 28,
+        "damage_scale": 0.08
+       },
+       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "basis": "Spell4 38625 \"Missile Swarm\" ([TELEGRAPH] Warbot - Missile Swarm -  AE Proxy - Tier 1): cast 0.0 s, cooldown 0 s, ground-targeted: an invisible caster on the player (derived); listed on the archived page of axiom-96 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Liquefy",
+       "spell4_id": 66400,
+       "first_ms": 14000,
+       "every_ms": 19500,
+       "jitter_ms": 1500,
+       "target": "self",
+       "provenance": "derived (spell) / reference (that the creature has it) / guess (rotation)",
+       "basis": "Spell4 66400 \"Liquefy\" ([S][TELEGRAPH](at) Warbot Exile (Boss) - Liquefy - PBAE - Tier 1): cast 4.2 s, cooldown 0 s (derived); listed on the archived page of axiom-96 (reference); the order and the timing are ours (guess)"
+      }
+     ],
      "phases": [
       {
        "id": 1,
@@ -2345,7 +2390,13 @@
        "provenance": "derived",
        "basis": "one phase: the archived page lists abilities, not health thresholds"
       }
-     ]
+     ],
+     "tuning": {
+      "normal": {
+       "health": 34881,
+       "damage_scale": 0.08
+      }
+     }
     }
    },
    "objective_id": 791,
@@ -2372,5 +2423,21 @@
   "http://web.archive.org/web/20140803144713/http://www.jabbithole.com/public-events/shiphand-rage-logic-214 and .../shiphand-rage-logic-213 (event pages)",
   "https://web.archive.org/web/20250815110929/https://wildstaronline-archive.fandom.com/wiki/Shiphand_Missions (shiphands: 1 to 5 players, scale with the group)",
   "https://web.archive.org/web/20220120142917/https://wildstaronline-archive.fandom.com/wiki/Patch_notes/Reloaded (guide arrows added to objectives that were missing them)"
- ]
+ ],
+ "shiphand": {
+  "start_event": 213,
+  "events": {
+   "213": {
+    "on_success": {
+     "start": 214,
+     "teleport": 24756
+    }
+   }
+  },
+  "teleports": {
+   "3": 49650
+  },
+  "provenance": "guess",
+  "basis": "The mission has two events in one world (213 on the Positron, 214 on the asteroid) and no source says how the retail mission moved from one to the other: the map script starts 213 on load, and when it succeeds starts 214 and takes the group to WorldLocation2 24756 (event 214's own location, derived). The teleporter of the factory (Creature2 32410 \"Teleport to Axiom\", Spell4 35942 \"W1627 - Enter Boss Room\") takes the group to WorldLocation2 49650, the first anchor of Axiom's Control Room (derived), when objective 790 succeeds (phase 3)"
+ }
 }

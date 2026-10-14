@@ -161,5 +161,13 @@ b.notes = [
     'Not built: the ship transitions as effects, the ice, goo and steam vents, the laser fences (Spell4 48489, 48490, 47249), the prison cages and CSI breakouts, the abduction scenes (Spell4 47117), the maintenance drone (1966) and Ikthian guns (4687), the stasis (Spell4 47110), the cinematics.',
 ]
 
+b.extra['shiphand'] = {
+    'teleports': {'1': 39183, '2': 39172, '8': 39178, '11': 39512},
+    'provenance': 'guess',
+    'basis': ('The map holds the Galactic Observer three times and the Steel Serpent (derived: WorldLocation2 zones 2635-2639 right side up, 2645-2649 on end, 2650-2656 upside down, 2703-2710 the Steel Serpent) and the retail transitions are spells (Spell4 48079 "Knocked Down - Upside down Ship Transition", 48289, 48688, 48488); '
+              'the group is taken to the first anchor of the next place when its step begins: the Starlab of the ship on end (39183, phase 1), the top of the Specimen Observation Chamber (39172, phase 2), the upside-down ship\'s airlock (39178, phase 8) and the Starlab right side up (39512, phase 11)'),
+}
+
+
 if __name__ == '__main__':
     b.write()

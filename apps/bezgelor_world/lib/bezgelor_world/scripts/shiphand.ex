@@ -11,17 +11,33 @@ defmodule BezgelorWorld.Scripts.Shiphand do
     * its **event definition** (`public_event_expeditions.json`): the order of the objectives, which creature completes which,
       which phase begins when (`BezgelorWorld.PublicEvent`);
     * its **instance document** (`instances/<slug>.json`): the creatures of each phase, the bosses' encounter scripts, the
-      entrance (`tools/research/shiphand_<name>.py` writes both);
-    * a **map script** (one `use BezgelorWorld.Scripts.Shiphand, world: ..., event: ..., name: ...`): starts the event on load,
-      reports its end to the group finder, counts the group's deaths, emits `instance.completed` per player;
-    * an **event script** per mission for what the data cannot say: `phase/3` spawns a phase's creatures and the mission's own
-      actions follow.
+      entrance, and a `shiphand` block for what else the mission does (below);
+    * a **map script** (`use BezgelorWorld.Scripts.Shiphand, world: ..., event: ..., name: ...`) and an **event script**
+      (`use BezgelorWorld.Scripts.Shiphand.Phases, world: ..., event: ...`): two lines each. They start the event on load, report its
+      end to the group finder, count the group's deaths, emit `instance.completed` per player, bring a phase's creatures in, and do
+      what the `shiphand` block says. No objective, creature, spell or place is named in the code: they are all in the data
+      (GitHub #242).
 
-  Logging `[Shiphand]`; telemetry `[:bezgelor, :shiphand, :started | :finished]`; event stream `instance.completed`.
+  ## The `shiphand` block (written by `tools/research/shiphand_*.py`; every entry has a provenance and a basis)
+
+    * `start_event` - the event started on load when it is not the mission's own (Rage Logic's vehicle choice, 213);
+    * `events` - `%{"213" => %{"on_success" => %{"start" => 214, "teleport" => 24756}}}`: what the end of an event before the
+      mission's own does;
+    * `teleports` - `%{"2" => wl}`: the group is taken to a WorldLocation2 when a phase begins;
+    * `phase_auras` - `%{"2" => [spell]}`: every player gets these auras when a phase begins (the Skeech ambush's root);
+    * `join_auras` - `[spell]`: a player who joins gets them (Fragment Zero's low gravity);
+    * `chain` - `%{"creature id" => phase}`: the death of the creature begins a phase (Space Madness's stage bosses);
+    * `death_spawns` - `[%{creatures, spawn, aggro}]`: what comes out of a creature that dies (the Xenobite eggs' hatchlings);
+    * `waves` - `[%{id, creatures, sites, pack, every_ms, cap, start, stop, aggro}]`: a pack of creatures appears at a site every
+      `every_ms` while fewer than `cap` stand, from `start` (`"load"`, or an objective status) until `stop` (the Skeech hordes);
+    * `escort` - a creature that runs along a path, waits for the group and is met by waves on the way (Captain Hugo).
+
+  Logging `[Shiphand]`; telemetry `[:bezgelor, :shiphand, :started | :finished | :wave | :escort]`; event stream `instance.completed`.
   """
 
   require Logger
 
+  alias BezgelorData.Instances
   alias BezgelorWorld.Script.Context
   alias BezgelorWorld.Scripts.Expedition
 
@@ -29,8 +45,6 @@ defmodule BezgelorWorld.Scripts.Shiphand do
     world = Keyword.fetch!(opts, :world)
     event = Keyword.fetch!(opts, :event)
     name = Keyword.fetch!(opts, :name)
-    # the event started on load when it is not the mission's own (Rage Logic's vehicle choice, event 213, comes before event 214)
-    start = Keyword.get(opts, :start, event)
 
     quote do
       use BezgelorWorld.Script, map: unquote(world)
@@ -40,39 +54,236 @@ defmodule BezgelorWorld.Scripts.Shiphand do
       @shiphand_world unquote(world)
       @shiphand_event unquote(event)
       @shiphand_name unquote(name)
-      @shiphand_start unquote(start)
 
       @doc "The mission's public event."
       def public_event, do: @shiphand_event
 
       @impl true
-      def on_load(ctx), do: Shiphand.load(ctx, @shiphand_world, @shiphand_start, @shiphand_name)
+      def on_load(ctx), do: Shiphand.load(ctx, @shiphand_world, @shiphand_event, @shiphand_name)
 
       @impl true
-      def on_public_event_finish(@shiphand_event, result, ctx), do: Shiphand.finish(ctx, @shiphand_world, @shiphand_event, @shiphand_name, result)
-      def on_public_event_finish(_event, _result, _ctx), do: :ok
+      def on_add_to_map(entity, ctx), do: Shiphand.joined(ctx, @shiphand_world, entity)
 
       @impl true
-      def on_unit_death(%{type: :player}, _killer, ctx), do: Shiphand.player_died(ctx)
-      def on_unit_death(_unit, _killer, _ctx), do: :ok
+      def on_public_event_finish(event, result, ctx), do: Shiphand.event_finished(ctx, @shiphand_world, @shiphand_event, @shiphand_name, event, result)
 
-      defoverridable on_load: 1, on_public_event_finish: 3, on_unit_death: 3
+      @impl true
+      def on_public_event_objective(event, objective, status, count, ctx), do: Shiphand.objective(ctx, @shiphand_world, event, objective, status, count)
+
+      @impl true
+      def on_unit_death(unit, killer, ctx), do: Shiphand.died(ctx, @shiphand_world, unit, killer)
+
+      @impl true
+      def on_timer(name, data, ctx), do: Shiphand.timer(ctx, @shiphand_world, name, data)
+
+      defoverridable on_load: 1, on_add_to_map: 2, on_public_event_finish: 3, on_public_event_objective: 5, on_unit_death: 3, on_timer: 3
     end
   end
 
-  @doc "On load: start the mission's public event; the state is the start time and the group's deaths."
+  @doc "The `shiphand` block of a world's instance document (empty when there is none)."
+  @spec config(non_neg_integer()) :: map()
+  def config(world), do: (Instances.for_world(world) || %{})["shiphand"] || %{}
+
+  # -- the map script -------------------------------------------------------------------
+
+  @doc "On load: start the mission's public event (or the block's `start_event`), and the waves that begin with the instance."
   def load(ctx, world, event, name) do
+    cfg = config(world)
+    start = cfg["start_event"] || event
     instance = Context.instance(ctx)
     Logger.info("[Shiphand] #{name} started (#{inspect(instance && instance.owner)})", zone_id: world)
-    :telemetry.execute([:bezgelor, :shiphand, :started], %{count: 1}, %{world_id: world, event_id: event, name: name})
-    {[{:public_event, :start, event}], %{started_at: Context.now(ctx), deaths: 0}}
+    :telemetry.execute([:bezgelor, :shiphand, :started], %{count: 1}, %{world_id: world, event_id: start, name: name})
+
+    waves = for w <- cfg["waves"] || [], into: %{}, do: {w["id"], %{running: w["start"] in [nil, "load"], n: 0}}
+    timers = for w <- cfg["waves"] || [], w["start"] in [nil, "load"], do: {:timer, {:wave, w["id"]}, w["every_ms"]}
+
+    {[{:public_event, :start, start}] ++ timers, %{started_at: Context.now(ctx), deaths: 0, waves: waves, escort: nil}}
   end
 
-  @doc "A player died: counted (the medal and the completion event carry it)."
-  def player_died(ctx) do
+  @doc "A player joined the map: the block's `join_auras`."
+  def joined(_ctx, world, %{type: :player, guid: guid}) do
+    for spell <- config(world)["join_auras"] || [], do: {:apply_aura, guid, spell}
+  end
+
+  def joined(_ctx, _world, _entity), do: :ok
+
+  @doc """
+  An event ended. The mission's own event: the group finder is told and `instance.completed` goes out for each player. Another event
+  of the block's `events` (Rage Logic's vehicle choice): what its success starts and where it takes the group.
+  """
+  def event_finished(ctx, world, main, name, main, result), do: finish(ctx, world, main, name, result)
+
+  def event_finished(_ctx, world, _main, _name, event, result) do
+    case get_in(config(world), ["events", to_string(event), "on_success"]) do
+      %{} = next when result == :success ->
+        (next["start"] && [{:public_event, :start, next["start"]}] || []) ++
+          (next["teleport"] && [{:teleport, :players, {:world_location, next["teleport"]}}] || [])
+
+      _ ->
+        :ok
+    end
+  end
+
+  @doc "Something died: a player (counted), a creature that begins a phase (the block's `chain`), a creature that leaves another (`death_spawns`)."
+  def died(ctx, _world, %{type: :player}, _killer) do
     s = Context.state(ctx) || %{}
     {[], Map.put(s, :deaths, (s[:deaths] || 0) + 1)}
   end
+
+  def died(ctx, world, %{creature_id: id} = unit, _killer) when is_integer(id) do
+    cfg = config(world)
+
+    chain =
+      case {cfg["chain"][to_string(id)], main_event(world)} do
+        {phase, event} when is_integer(phase) and is_integer(event) -> [{:public_event, :phase, event, phase}]
+        _ -> []
+      end
+
+    case chain ++ death_spawns(ctx, world, cfg, unit) do
+      [] -> :ok
+      actions -> actions
+    end
+  end
+
+  def died(_ctx, _world, _unit, _killer), do: :ok
+
+  defp death_spawns(ctx, world, cfg, %{creature_id: id, position: position}) when not is_nil(position) do
+    for d <- cfg["death_spawns"] || [], id in (d["creatures"] || []) do
+      {:spawn, creature(d["spawn"], difficulty(ctx)), position, spawn_opts(ctx, world, d, :death_spawn)}
+    end
+  end
+
+  defp death_spawns(_ctx, _world, _cfg, _unit), do: []
+
+  defp main_event(world), do: (Instances.for_world(world) || %{})["public_event_ids"] |> List.wrap() |> List.first()
+
+  @doc "An objective of an event changed: the block's waves start and stop, its escort starts."
+  def objective(ctx, world, event, objective, status, _count) do
+    cfg = config(world)
+    s = Context.state(ctx) || %{}
+    {actions, waves} =
+      Enum.reduce(cfg["waves"] || [], {[], s[:waves] || %{}}, fn w, {acc, waves} ->
+        state = Map.get(waves, w["id"], %{running: false, n: 0})
+
+        cond do
+          trigger?(w["start"], event, objective, status) and not state.running ->
+            {acc ++ [{:timer, {:wave, w["id"]}, w["every_ms"]}], Map.put(waves, w["id"], %{state | running: true})}
+
+          trigger?(w["stop"], event, objective, status) and state.running ->
+            {acc ++ [{:cancel_timer, {:wave, w["id"]}}], Map.put(waves, w["id"], %{state | running: false})}
+
+          true ->
+            {acc, waves}
+        end
+      end)
+
+    {escort_actions, escort} = escort_trigger(ctx, world, cfg["escort"], event, objective, status, s[:escort])
+    result = actions ++ escort_actions
+    if result == [] and waves == s[:waves], do: :ok, else: {result, %{s | waves: waves, escort: escort}}
+  end
+
+  defp trigger?(%{"event" => e, "objective" => o, "status" => st}, event, objective, status), do: e == event and o == objective and st == to_string(status)
+  defp trigger?(_, _, _, _), do: false
+
+  @doc "A timer: a wave is due, the escort looks round."
+  def timer(ctx, world, {:wave, id}, _data), do: wave(ctx, world, id)
+  def timer(ctx, world, :escort, _data), do: escort_tick(ctx, world, config(world))
+  def timer(_ctx, _world, _name, _data), do: :ok
+
+  # -- waves ----------------------------------------------------------------------------
+
+  defp wave(ctx, world, id) do
+    cfg = config(world)
+    s = Context.state(ctx) || %{}
+
+    with %{} = w <- Enum.find(cfg["waves"] || [], &(&1["id"] == id)),
+         %{running: true, n: n} = state <- get_in(s, [:waves, id]) do
+      difficulty = difficulty(ctx)
+      alive = Enum.sum(for c <- w["creatures"], do: length(Context.creatures(ctx, creature(c, difficulty))))
+      again = {:timer, {:wave, id}, w["every_ms"]}
+
+      if alive >= (w["cap"] || 12) do
+        {[again], s}
+      else
+        sites = w["sites"]
+        site = Enum.at(sites, rem(n, length(sites)))
+        center = position(site)
+        pack = Enum.take(Stream.cycle(w["creatures"]), w["pack"] || 3)
+        points = ring(center, w["radius"] || 4.0, length(pack))
+        tag = String.to_atom("wave_#{id}")
+
+        spawns =
+          for {c, p} <- Enum.zip(pack, points), do: {:spawn, creature(c, difficulty), p, spawn_opts(ctx, world, w, tag)}
+
+        :telemetry.execute([:bezgelor, :shiphand, :wave], %{count: length(pack)}, %{world_id: world, wave: id, n: n + 1})
+        {spawns ++ [again], put_in(s, [:waves, id], %{state | n: n + 1})}
+      end
+    else
+      _ -> :ok
+    end
+  end
+
+  # -- the escort -----------------------------------------------------------------------
+
+  defp escort_trigger(ctx, world, %{"start" => start} = e, event, objective, status, nil) do
+    if trigger?(start, event, objective, status) do
+      difficulty = difficulty(ctx)
+      [first | _] = e["path"]
+
+      spawn =
+        {:spawn, creature(e["creature"], difficulty), position(first),
+         %{tag: :escort, faction: e["faction"], level: level(world, ctx), yaw: 0.0}}
+
+      Logger.info("[Shiphand] escort #{inspect(e["creature"])} sets off", zone_id: world)
+      :telemetry.execute([:bezgelor, :shiphand, :escort], %{leg: 0}, %{event: "started"})
+      {[spawn, {:set_flags, {:spawned, :escort}, %{passive: true}}, {:timer, :escort, e["tick_ms"] || 2_000}], %{leg: 0}}
+    else
+      {[], nil}
+    end
+  end
+
+  defp escort_trigger(_ctx, _world, _e, _event, _objective, _status, escort), do: {[], escort}
+
+  defp escort_tick(ctx, world, cfg) do
+    s = Context.state(ctx) || %{}
+
+    with %{} = e <- cfg["escort"],
+         %{leg: leg} = escort <- s[:escort],
+         [runner | _] <- Context.creatures(ctx, creature(e["creature"], difficulty(ctx))) do
+      again = {:timer, :escort, e["tick_ms"] || 2_000}
+      path = e["path"]
+      target = position(Enum.at(path, leg + 1))
+      near = Context.players_in_range(ctx, runner.position, e["near"] || 45.0)
+
+      cond do
+        near == [] ->
+          {[{:stop, {:spawned, :escort}}, again], s}
+
+        Context.distance(runner.position, target) < (e["arrive"] || 5.0) ->
+          next = leg + 1
+          last? = next + 1 >= length(path)
+          waves = for c <- get_in(e, ["waves", to_string(next)]) || [], do: {:spawn, creature(c, difficulty(ctx)), ring(target, 8.0, 3), spawn_opts(ctx, world, %{"aggro" => true}, :escort_wave)}
+
+          if last? do
+            :telemetry.execute([:bezgelor, :shiphand, :escort], %{leg: next}, %{event: "arrived"})
+            {[{:despawn, {:spawned, :escort}}], %{s | escort: :done}}
+          else
+            ahead = position(Enum.at(path, next + 1))
+            {waves ++ [{:move_to, {:spawned, :escort}, ahead, e["speed"] || 6.0}, again], %{s | escort: %{escort | leg: next}}}
+          end
+
+        runner.ai_state in [:idle, :aware] ->
+          {[{:move_to, {:spawned, :escort}, target, e["speed"] || 6.0}, again], s}
+
+        true ->
+          {[again], s}
+      end
+    else
+      _ -> :ok
+    end
+  end
+
+  # -- the end --------------------------------------------------------------------------
 
   @doc "The mission ended: the group finder is told, `instance.completed` goes out for each player."
   def finish(ctx, world, event, name, result) do
@@ -98,20 +309,80 @@ defmodule BezgelorWorld.Scripts.Shiphand do
 
     :telemetry.execute([:bezgelor, :shiphand, :finished], %{duration_s: elapsed_s, deaths: s[:deaths] || 0, medal: medal}, %{world_id: world, event_id: event, name: name, outcome: outcome})
     Logger.info("[Shiphand] #{name} finished: #{outcome}, medal #{medal}, #{elapsed_s} s, #{s[:deaths] || 0} deaths", zone_id: world)
-    [{:match, :finish, outcome}]
+    [{:match, :finish, outcome}, {:cancel_timers}]
   end
 
+  # -- the event script -----------------------------------------------------------------
+
   @doc """
-  The actions that bring a phase's creatures in: the instance document's spawns of that phase at the instance's difficulty
-  (`Scripts.Expedition.phase_actions/3`).
+  The actions that begin a phase: its creatures (the instance document's spawns of that phase at the instance's difficulty,
+  `Scripts.Expedition.phase_actions/3`), the block's teleport and auras.
   """
-  def phase(world, phase, ctx), do: Expedition.phase_actions(world, phase, difficulty(ctx))
+  def phase(world, phase, ctx) do
+    cfg = config(world)
+    key = to_string(phase)
+
+    Expedition.phase_actions(world, phase, difficulty(ctx)) ++
+      (cfg["teleports"][key] && [{:teleport, :players, {:world_location, cfg["teleports"][key]}}] || []) ++
+      for(spell <- cfg["phase_auras"][key] || [], do: {:apply_aura, :players, spell})
+  end
 
   @doc "`:normal` or `:veteran`."
   def difficulty(ctx) do
     case BezgelorWorld.Script.Encounter.difficulty(ctx) do
       "veteran" -> :veteran
       _ -> :normal
+    end
+  end
+
+  # -- helpers --------------------------------------------------------------------------
+
+  # A creature id of the data: one id, or `%{"normal" => n, "veteran" => v}`.
+  defp creature(%{} = ids, :veteran), do: ids["veteran"] || ids["normal"]
+  defp creature(%{} = ids, _), do: ids["normal"] || ids["veteran"]
+  defp creature(id, _), do: id
+
+  defp level(world, ctx) do
+    key = if difficulty(ctx) == :veteran, do: "veteran_creature_level", else: "normal_creature_level"
+    get_in(Instances.for_world(world) || %{}, ["level", key])
+  end
+
+  defp spawn_opts(ctx, world, w, tag) do
+    %{tag: tag, aggro: w["aggro"] == true}
+    |> then(&if(w["faction"], do: Map.put(&1, :faction, w["faction"]), else: &1))
+    |> then(&if(l = level(world, ctx), do: Map.put(&1, :level, l), else: &1))
+  end
+
+  # A position of the data: [x, y, z] or a WorldLocation2 id.
+  defp position([x, y, z]), do: {x / 1, y / 1, z / 1}
+
+  defp position(id) when is_integer(id) do
+    {:ok, w} = BezgelorData.get_world_location(id)
+    {w.position0 / 1, w.position1 / 1, w.position2 / 1}
+  end
+
+  defp ring({x, y, z}, radius, count) do
+    for i <- 0..(count - 1) do
+      a = 2 * :math.pi() * i / count
+      {x + radius * :math.cos(a), y, z + radius * :math.sin(a)}
+    end
+  end
+end
+
+defmodule BezgelorWorld.Scripts.Shiphand.Phases do
+  @moduledoc """
+  The event script of a shiphand mission: `use BezgelorWorld.Scripts.Shiphand.Phases, world: 3180, event: 680`. A phase of the
+  event brings its creatures in and does what the instance document's `shiphand` block says (`Shiphand.phase/3`).
+  """
+  defmacro __using__(opts) do
+    world = Keyword.fetch!(opts, :world)
+    event = Keyword.fetch!(opts, :event)
+
+    quote do
+      use BezgelorWorld.Script, public_event: unquote(event)
+
+      @impl true
+      def on_public_event_phase(phase, ctx), do: BezgelorWorld.Scripts.Shiphand.phase(unquote(world), phase, ctx)
     end
   end
 end

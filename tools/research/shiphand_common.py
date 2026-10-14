@@ -288,6 +288,7 @@ class Build:
         self.spawns = []
         self.counts = {}
         self.encounters = []
+        self.trash = []
         self.notes = []
         self.sources = []
         self.definition = {}
@@ -357,6 +358,8 @@ class Build:
             'notes': self.notes,
             'sources': self.sources,
         }
+        if self.trash:
+            doc['trash'] = [t for t in self.trash if t]
         doc.update(self.extra)
         return doc
 

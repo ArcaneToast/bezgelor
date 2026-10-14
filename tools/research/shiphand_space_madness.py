@@ -132,5 +132,13 @@ b.notes = [
     'Not built: the sanity meter and the hazmat suit\'s protection (Spell4 44759-44761, 45018), the skybox changes of the stages, the vents (Fire, Vomit, Magic Vent spells), the showers, Rowsdower explosions, the cameras, the web cocoons and the other flavour; the waves of a stage come in as one pack, not wave by wave.',
 ]
 
+b.extra['shiphand'] = {
+    'chain': {'46889': 3, '69153': 3, '48107': 4, '69162': 4, '48353': 5, '69170': 5},
+    'provenance': 'guess',
+    'basis': ('Objective 1662 "Fight off waves of hallucinations as you descend further into madness" counts 4 (derived) and the tables hold three coloured stages (Fire Wave 2 to 6, Electric Wave 2 to 6, Shadow Wave 2 to 6, each ending in a "BOSS", derived) and a "Lab Event Boss" (Exact Change 3.0, derived): '
+              'a stage begins when the boss of the one before it dies (event phases 3 to 5); the order fire, electric, shadow, lab event is ours'),
+}
+
+
 if __name__ == '__main__':
     b.write()
