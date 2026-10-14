@@ -23,16 +23,16 @@ Data records: **reference 894, derived 11127, guess 7876** (19897 records).
 |---|---:|---:|---:|---:|
 | Instances and bosses | 568 | 10180 | 6701 | 31 / 183 |
 | Open world and spawns | 7 | 281 | 114 | 12 / 76 |
-| Quests, paths and progression | 86 | 157 | 280 | 12 / 114 |
+| Quests, paths and progression | 86 | 157 | 280 | 16 / 118 |
 | New player experience | 0 | 43 | 94 | 5 / 23 |
 | PvP | 4 | 23 | 30 | 24 / 63 |
 | Housing | 0 | 440 | 0 | 3 / 37 |
 | Crafting | 0 | 0 | 0 | 12 / 70 |
 | Economy and items | 229 | 2 | 657 | 19 / 167 |
-| Combat and classes | 0 | 0 | 0 | 28 / 144 |
+| Combat and classes | 0 | 0 | 0 | 29 / 145 |
 | Social | 0 | 0 | 0 | 12 / 93 |
 | Server and tooling | 0 | 1 | 0 | 294 / 567 |
-| **All** | 894 | 11127 | 7876 | 452 / 1537 |
+| **All** | 894 | 11127 | 7876 | 457 / 1542 |
 
 ## Instances and bosses
 
@@ -7393,7 +7393,7 @@ Guesses (280 of 523 records; reference 86, derived 157, guess 280):
 
 ### Chosen in code
 
-114 entries in the designed-values register: 12 guess or to tune, 83 designed with a stated basis, 12 deviations from NexusForever, 7 taken from the client.
+118 entries in the designed-values register: 16 guess or to tune, 83 designed with a stated basis, 12 deviations from NexusForever, 7 taken from the client.
 
 **Achievements, titles and reputation**: 19 entries, 4 guess or to tune.
 
@@ -7412,12 +7412,16 @@ Guesses (280 of 523 records; reference 86, derived 157, guess 280):
 
 * Datacube pickup range 40 units (designed, to tune)
 
-**Paths**: 22 entries, 4 guess or to tune.
+**Paths**: 26 entries, 8 guess or to tune.
 
 * Mission reward (designed, to tune)
 * Never-activated path age -365 days (basis unknown)
 * Holdout attackers (derived (creatures), guess (sizes))
 * Scan targets (derived / guess per mission (labelled in the JSON))
+* A Soldier mission's beacon starts it. (derived (client), the absence of any other start message is a guess)
+* Progress before the beacon still counts. (guess)
+* A SWAT mission's tool spell (derived (one candidate), guess (picked among several; 45 of 181 rows))
+* The tool goes on the path tracker while the mission is started and not complete (derived / guess)
 
 **Quests**: 37 entries, 2 guess or to tune.
 
@@ -7758,7 +7762,7 @@ Guesses (654 of 883 records; reference 229, derived 0, guess 654):
 
 ### Chosen in code
 
-144 entries in the designed-values register: 28 guess or to tune, 88 designed with a stated basis, 16 deviations from NexusForever, 12 taken from the client.
+145 entries in the designed-values register: 29 guess or to tune, 88 designed with a stated basis, 16 deviations from NexusForever, 12 taken from the client.
 
 **Abilities: action sets, tiers, AMPs, stance**: 17 entries, 3 guess or to tune.
 
@@ -7771,11 +7775,12 @@ Guesses (654 of 883 records; reference 229, derived 0, guess 654):
 * Spell Power (designed, to tune)
 * Resource decay out of combat (designed, to tune)
 
-**Combat: creatures**: 31 entries, 7 guess or to tune.
+**Combat: creatures**: 32 entries, 8 guess or to tune.
 
 * Aggro range shrinks with the player's level advantage (designed, to tune)
 * Aggro range: 15 units (to tune)
 * Quest-scene creatures do not start fights. (guess; retail behaviour of the scene unverified (client test: docs/research/2...)
+* Scene props are not combatants and keep their captured height. (derived (rule), guess (that retail made them untargetable; the client's other...)
 * A creature that stands where it was put turns back to its captured facing (guess, client test (docs/research/2026-10-14-creature-facing-skywatch.md))
 * Leash: 40 units (to tune)
 * Idle behaviour (designed, to tune)
