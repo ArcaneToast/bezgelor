@@ -236,6 +236,20 @@ defmodule BezgelorWorld.DayOne.Knowledge do
     end
   end
 
+  defp tutorial_projector(zone_id) do
+    with %{projectors: projectors, factions: factions} <- BezgelorWorld.Tutorial.spec(3460) do
+      docking = for {_k, f} <- factions, do: f.zone_docking
+
+      Enum.find_value(projectors, fn p ->
+        if p.zone_id == zone_id or (p.zone_id == nil and zone_id in docking), do: p.creature_id
+      end)
+    else
+      _ -> nil
+    end
+  rescue
+    _ -> nil
+  end
+
   defp tutorial_mine(%{id: objective_id}) do
     with %{factions: factions} <- BezgelorWorld.Tutorial.spec(3460) do
       Enum.find_value(factions, fn {_key, f} ->
@@ -277,6 +291,9 @@ defmodule BezgelorWorld.DayOne.Knowledge do
       type == 22 -> location_plan(o)
       # The Combat Training Room's rooms are entered through a teleporter (an instance portal).
       type == 17 and data in @training_zones -> {:training_room, data}
+      # The tutorial's projectors: "Right-click the X Projector to continue" is an EnterZone the
+      # server credits when the projector is used (BezgelorWorld.Tutorial.activated/5).
+      type == 17 and tutorial_projector(data) != nil -> {:activate, [tutorial_projector(data)]}
       type == 17 -> {:zone, data}
       type in [11, 13, 35, 36] -> {:spell, data, group_members(tg)}
       type == 24 -> {:quest, data}
