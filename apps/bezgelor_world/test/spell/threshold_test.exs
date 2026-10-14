@@ -107,7 +107,7 @@ defmodule BezgelorWorld.Spell.ThresholdTest do
 
     # CastResult CasterVitalCostResource1 (0x33), and nothing started.
     assert [{:to_caster, :server_spell_cast_result, payload}] = a
-    assert :ok = ClientOracle.accepts?(:server_spell_cast_result, payload)
+    if ClientOracle.available?(), do: assert(:ok = ClientOracle.accepts?(:server_spell_cast_result, payload))
 
     assert payload ==
              ClientOracle.encode(

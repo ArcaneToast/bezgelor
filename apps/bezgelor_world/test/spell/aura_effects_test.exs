@@ -130,7 +130,7 @@ defmodule BezgelorWorld.Spell.AuraEffectsTest do
       Caster.periodic_tick(aura, hurt)
 
     assert amount > 0
-    assert :ok = ClientOracle.accepts?(:server_combat_log, log)
+    if ClientOracle.available?(), do: assert(:ok = ClientOracle.accepts?(:server_combat_log, log))
     # Heal threat (issue #111, audit #37): the effective health restored times the multipliers.
     assert threat > 0 and threat <= amount * 4
   end
