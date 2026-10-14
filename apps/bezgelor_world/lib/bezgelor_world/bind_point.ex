@@ -103,6 +103,47 @@ defmodule BezgelorWorld.BindPoint do
     }
   end
 
+  @doc """
+  Find terminals by `name` among `terminals`, case-insensitively: an exact name
+  first, then a name prefix, then a substring. Within the first tier that has
+  any match, terminals the faction may use are preferred.
+
+  Returns `{:ok, bind_point}` for one match, `{:several, bind_points}` (by id)
+  when more than one remains, or `:none`.
+  """
+  @spec match_by_name([t()], String.t(), non_neg_integer() | nil) ::
+          {:ok, t()} | {:several, [t()]} | :none
+  def match_by_name(terminals, name, faction_id) do
+    target = name |> Kernel.to_string() |> String.trim() |> String.downcase()
+    terminals = Enum.filter(terminals, &is_binary(&1.name))
+
+    tiers = [
+      fn terminal -> String.downcase(terminal.name) == target end,
+      fn terminal -> String.starts_with?(String.downcase(terminal.name), target) end,
+      fn terminal -> String.contains?(String.downcase(terminal.name), target) end
+    ]
+
+    Enum.find_value(tiers, :none, fn tier ->
+      case terminals |> Enum.filter(tier) |> prefer_faction(faction_id) do
+        [] -> nil
+        [terminal] -> {:ok, terminal}
+        terminals -> {:several, Enum.sort_by(terminals, & &1.id)}
+      end
+    end)
+  end
+
+  @doc "Find a terminal by name among all located bind points (`match_by_name/3`)."
+  @spec find_by_name(String.t(), non_neg_integer() | nil) ::
+          {:ok, t()} | {:several, [t()]} | :none
+  def find_by_name(name, faction_id), do: match_by_name(Map.values(all()), name, faction_id)
+
+  defp prefer_faction(terminals, faction_id) do
+    case Enum.filter(terminals, &faction_allowed?(&1, faction_id)) do
+      [] -> terminals
+      allowed -> allowed
+    end
+  end
+
   @doc "The bind point's name (BindPoint.localizedTextId), or `\"Transmat Terminal\"`."
   @spec name(non_neg_integer()) :: String.t()
   def name(id) do
