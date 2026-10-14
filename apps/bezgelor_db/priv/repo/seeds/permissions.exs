@@ -99,6 +99,10 @@ permissions = [
   %{key: "bugs.view", category: "bugs", description: "View player bug reports with the context the game captured (opening one is audited)"},
   %{key: "bugs.manage", category: "bugs", description: "Run the bug report sync with the issue tracker now (audited)"},
 
+  # What players remember of the original game (`!remember`, docs/design/player-commands.md)
+  %{key: "memories.view", category: "memories", description: "View the memories players recorded with !remember and the context the game captured (opening one is audited)"},
+  %{key: "memories.review", category: "memories", description: "Mark a player memory reviewed, used or dismissed, with a note (audited)"},
+
   # The storefront (docs/research/2026-10-12-storefront.md)
   %{key: "store.view", category: "store", description: "View the store catalog, the purchase log and the reward state of an account"},
   %{key: "store.manage", category: "store", description: "Switch store offers on or off and change their prices and flags (audited)"},

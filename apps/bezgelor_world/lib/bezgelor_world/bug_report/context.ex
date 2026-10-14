@@ -78,6 +78,31 @@ defmodule BezgelorWorld.BugReport.Context do
     |> json_safe()
   end
 
+  @doc """
+  The light part of `capture/2`, for the other player commands that record where the player
+  stood (`!remember`): character, world, position, server, the chosen quest and the target. No
+  events, no log lines, no casts. Same privacy rules (no chat, e-mail or IP). Same `opts`.
+  """
+  @spec basics(map(), keyword()) :: map()
+  def basics(session, opts \\ []) do
+    now = Keyword.get_lazy(opts, :now, &DateTime.utc_now/0)
+    character = session[:character] || %{}
+    lookup = Keyword.get(opts, :entity_lookup, entity_lookup(session))
+    player = with {:ok, e} <- lookup.(session[:entity_guid]), do: e, else: (_ -> nil)
+
+    %{
+      "schema" => @schema,
+      "captured_at" => DateTime.to_iso8601(now),
+      "character" => character_info(session, character, player),
+      "world" => world_info(session, player),
+      "position" => position(session, player),
+      "server" => server_info(),
+      "quest" => quest_info(session[:character_id], Keyword.get(opts, :quest_id)),
+      "target" => target_info(Activity.get(session[:character_id]), player, lookup)
+    }
+    |> json_safe()
+  end
+
   # -- pieces -----------------------------------------------------------------------------
 
   defp character_info(session, character, player) do
@@ -207,7 +232,9 @@ defmodule BezgelorWorld.BugReport.Context do
     end
   end
 
-  defp objective_text(id) do
+  @doc "The text of a quest objective as the quest tracker shows it, or nil."
+  @spec objective_text(integer()) :: String.t() | nil
+  def objective_text(id) do
     with {:ok, o} <- Store.get_quest_objective(id),
          text_id when is_integer(text_id) and text_id > 0 <- Map.get(o, :localizedTextIdFull),
          {:ok, text} <- BezgelorData.get_text(text_id) do
