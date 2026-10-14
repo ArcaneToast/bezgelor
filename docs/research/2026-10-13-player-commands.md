@@ -3,7 +3,7 @@
 Design: [docs/design/player-commands.md](../design/player-commands.md). Values chosen:
 [docs/design/designed-values.md](../design/designed-values.md), "Player commands for everyone".
 Player guides: [getting-unstuck](../players/getting-unstuck.md), [remembering the original
-game](../players/remembering-the-original.md), [why can't I?](../players/why-cant-i.md), [how complete
+game](../players/remembering-the-original.md), [asking why](../players/asking-why.md), [how complete
 is it?](../players/how-complete-is-it.md).
 
 ## What was built

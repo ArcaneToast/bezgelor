@@ -20,7 +20,7 @@ defmodule BezgelorPortalWeb.PlayerDocs do
      "How to report a bug from inside the game with !bug or the Report a Bug window, what happens to your report and what it includes."},
     {"getting-unstuck", "getting-unstuck.md",
      "Caught in the scenery? !stuck moves you to a safe place after ten seconds of standing still. When it works, when it does not, and why we ask where it happened."},
-    {"why-cant-i", "why-cant-i.md",
+    {"asking-why", "asking-why.md",
      "Can't take a quest, hit a creature or use an item? !why tells you what the game can see in your way, and when to report it with !bug."},
     {"how-complete-is-it", "how-complete-is-it.md",
      "!guess shows how complete the place you are in is compared with the original game, and what we had to guess about the creature you are looking at."},

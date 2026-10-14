@@ -1,4 +1,4 @@
-# Why can't I?
+# Asking why
 
 Can't take a quest? Can't hand one in? Can't hit that creature, or use that object, that ability,
 that helmet? Type `!why`. It works out what you are asking about and tells you what the game knows.

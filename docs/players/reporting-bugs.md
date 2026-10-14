@@ -108,7 +108,7 @@ Bezgelor. The public bug list never shows your character name or account.
   to a safe place ([getting unstuck](getting-unstuck.md)). Then `!bug` the place where it happened,
   because a spot that traps players is a bug we want to fix.
 - **Not sure why something does not work?** `!why` explains what the game can see
-  ([why can't I?](why-cant-i.md)), and tells you to `!bug` it when it sees nothing wrong.
+  ([asking why](asking-why.md)), and tells you to `!bug` it when it sees nothing wrong.
 - **Can't log in, or lost something valuable?** Use `!bug` if you can still play. If you
   can't get into the game, ask on Discord or open an issue on GitHub (links are on the website).
 - **A problem with another player:** use the game's Report Player window.
