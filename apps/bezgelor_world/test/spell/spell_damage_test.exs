@@ -33,9 +33,11 @@ defmodule BezgelorWorld.Spell.SpellDamageTest do
     properties: %{35 => 1_000.0}
   }
 
-  # Hostile Northern Wilds creature faction.
+  # The caster is Dominion (166): 171 (Exile NPC) is hostile to it, 170 (Dominion
+  # NPC) friendly (166 -> 170 Beloved). (219 "Friendly To All" is neutral from a
+  # player's side, as the client sees it: Faction.client_level/3.)
   @hostile 171
-  @friendly 219
+  @friendly 170
 
   defp ahead(distance, degrees_left \\ 0),
     do:
@@ -216,7 +218,9 @@ defmodule BezgelorWorld.Spell.SpellDamageTest do
     units = [
       creature(1, ahead(3.0), %{faction: @friendly}),
       creature(2, ahead(4.0), %{entity_type: 10}),
-      creature(3, ahead(5.0), %{health: 0, alive?: false})
+      creature(3, ahead(5.0), %{health: 0, alive?: false}),
+      # A neutral town quest giver: 13646 Senior Security Specialist, Protostar (255).
+      creature(4, ahead(3.5, 20), %{faction: 255, creature_id: 13_646})
     ]
 
     {_caster, actions} = execute(@kick, units)
