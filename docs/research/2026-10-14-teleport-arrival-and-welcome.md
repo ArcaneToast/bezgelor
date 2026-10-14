@@ -177,7 +177,7 @@ at that row's height plus 0.5; with neither, 3 units in front and 1.5 above the 
 In the in-world teleport the entity command also sets the default state, with which the client
 snaps a unit to the ground.
 
-## Client test checklist
+## Client test checklist (#390)
 
 As Tester (Exile Warrior, level 3, Northern Wilds), GM commands on:
 
