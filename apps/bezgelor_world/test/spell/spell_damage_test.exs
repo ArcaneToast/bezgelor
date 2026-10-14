@@ -126,10 +126,13 @@ defmodule BezgelorWorld.Spell.SpellDamageTest do
       killed_target: false
     }
 
+    # The cast id is server-wide (Caster.next_cast_id/0): take it from the packet.
+    [<<cast_id::little-32, _::binary>>] = payload(actions, :server_spell_go)
+
     # Effect ids: 1 = CCStateSet (Knockdown, 3 s, shown as a debuff), 2 = Damage.
     expected_go =
       encode(%ServerSpellGo{
-        server_unique_id: 1,
+        server_unique_id: cast_id,
         primary_destination: @pos,
         target_infos: [
           %{
@@ -192,7 +195,7 @@ defmodule BezgelorWorld.Spell.SpellDamageTest do
              :spell_success
            ]
 
-    assert {:apply_aura, _, %{cc_state: 8, duration: 3000, cast_id: 1}} =
+    assert {:apply_aura, _, %{cc_state: 8, duration: 3000, cast_id: ^cast_id}} =
              List.keyfind(actions, :apply_aura, 0)
 
     assert {:spell_success, 58591, [mob.guid]} == List.last(actions)

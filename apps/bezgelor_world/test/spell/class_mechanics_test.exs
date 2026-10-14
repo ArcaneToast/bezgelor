@@ -184,11 +184,14 @@ defmodule BezgelorWorld.Spell.ClassMechanicsTest do
       assert [{_, {:to_caster, :server_spell_interrupted1, bin}}] =
                Enum.filter(timed, &match?({_, {_, :server_spell_interrupted1, _}}, &1))
 
+      [{_, {_, :server_spell_start, <<cast_id::little-32, _::binary>>}} | _] =
+        Enum.filter(timed, &match?({_, {_, :server_spell_start, _}}, &1))
+
       assert bin ==
                ClientOracle.encode(
                  BezgelorProtocol.Packets.World.ServerSpellInterrupted1,
                  %BezgelorProtocol.Packets.World.ServerSpellInterrupted1{
-                   server_unique_id: 1,
+                   server_unique_id: cast_id,
                    cast_result: 0x33,
                    cancel_cast: true
                  }

@@ -81,7 +81,7 @@ defmodule BezgelorWorld.Spell.CreatureTelegraphTest do
         0
       )
 
-    assert %{telegraphs: [_ | _] = telegraphs} = caster.pending[1]
+    assert [%{telegraphs: [_ | _] = telegraphs}] = Map.values(caster.pending)
     assert length(telegraphs) == 2
 
     [{:to_all, :server_spell_start, with_telegraphs}] =
@@ -138,9 +138,10 @@ defmodule BezgelorWorld.Spell.CreatureTelegraphTest do
   # Pulverize is multiphase (SpellPhase rows): its damage lands in the second
   # execution, 2450 ms in. Run every execution and collect the actions.
   defp execute_all(caster, unit, world, now \\ 0) do
-    {caster, actions} = Caster.execute(caster, 1, unit, now, world)
+    [id] = Map.keys(caster.pending)
+    {caster, actions} = Caster.execute(caster, id, unit, now, world)
 
-    case for({:schedule, delay, 1} <- actions, do: delay) do
+    case for({:schedule, delay, ^id} <- actions, do: delay) do
       [delay | _] -> actions ++ execute_all(caster, unit, world, now + delay)
       [] -> actions
     end

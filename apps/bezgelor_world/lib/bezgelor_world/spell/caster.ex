@@ -200,8 +200,7 @@ defmodule BezgelorWorld.Spell.Caster do
 
   # Times are monotonic ms, which are usually negative on the BEAM: "no cooldown"
   # is nil / absent, never 0.
-  defstruct next_cast_id: 1,
-            global_cooldowns: %{},
+  defstruct global_cooldowns: %{},
             cooldowns: %{},
             pending: %{},
             queued: %{},
@@ -209,7 +208,6 @@ defmodule BezgelorWorld.Spell.Caster do
             charges: %{}
 
   @type t :: %__MODULE__{
-          next_cast_id: pos_integer(),
           global_cooldowns: %{channel() => integer()},
           cooldowns: %{non_neg_integer() => integer()},
           pending: %{pos_integer() => map()},
@@ -307,8 +305,8 @@ defmodule BezgelorWorld.Spell.Caster do
          {:ok, spell4} <- mechanic_alternate(spell4, unit, request),
          {:ok, spell4, cast_request, threshold} <- threshold_step(caster, spell4, request, now),
          :ok <- check_cast(caster, spell4, cast_request, unit, now) do
-      cast_id = caster.next_cast_id
-      {caster, actions} = start(caster, spell4, cast_request, unit, now)
+      cast_id = next_cast_id()
+      {caster, actions} = start(caster, spell4, cast_request, unit, now, cast_id)
       {caster, charge_actions} = use_charge(caster, spell4, cast_request)
       threshold = with {:open_charge, s, rows} <- threshold, do: {:open_charge, s, rows, cast_request}
       {caster, threshold_actions} = advance_threshold(caster, threshold, cast_id, now)
@@ -1059,9 +1057,7 @@ defmodule BezgelorWorld.Spell.Caster do
   defp starting_channel(%{global_cooldown_enum: @gcd_own}), do: @gcd_own
   defp starting_channel(_spell4), do: @gcd_abilities
 
-  defp start(caster, spell4, request, unit, now) do
-    cast_id = caster.next_cast_id
-
+  defp start(caster, spell4, request, unit, now, cast_id) do
     global_cooldown =
       case user_initiated?(request) && not ignores_global_cooldown?(request) &&
              Store.get_spell_cooldown_time(spell4.global_cooldown_id) do
@@ -1113,8 +1109,7 @@ defmodule BezgelorWorld.Spell.Caster do
 
     caster = %{
       caster
-      | next_cast_id: cast_id + 1,
-        global_cooldowns: global_cooldowns,
+      | global_cooldowns: global_cooldowns,
         pending: Map.put(caster.pending, cast_id, cast)
     }
 
@@ -2005,6 +2000,17 @@ defmodule BezgelorWorld.Spell.Caster do
 
   defp next_effect_id(_world),
     do: Bitwise.band(System.unique_integer([:positive, :monotonic]), 0xFFFFFFFF)
+
+  # A cast's ServerUniqueId, unique across every caster on the server (players and
+  # creatures alike), as NexusForever's GlobalSpellManager.NextCastingId. The client
+  # keeps all spell objects in one map keyed by this id (0x140561c30) and drops none
+  # until ServerSpellFinish; a ServerSpellStart whose id it already holds re-uses that
+  # object (0x140561780 -> 0x14053fbf0) and replays the OLD spell's start visuals on
+  # the OLD caster (0x14053dd00). Per-caster counters starting at 1 made a creature's
+  # swing replay one of the player's earlier abilities on the player, which cut
+  # Leap's landing (docs/research/2026-10-14-leap-landing-cut.md). Kept in 1..2^32-1
+  # (the field is a uint32; 0 means "no cast" to the client).
+  defp next_cast_id, do: rem(System.unique_integer([:positive, :monotonic]) - 1, 0xFFFFFFFF) + 1
 
   defp later(nil, time), do: time
   defp later(current, time), do: max(current, time)

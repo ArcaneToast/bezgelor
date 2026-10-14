@@ -203,6 +203,16 @@ Within each area the most gameplay-relevant entries come first.
   `zone/instance.ex` `{:spell_delayed_cast, ...}`. Status: derived (timing),
   designed (cancel rule). Creatures still need the `delay_proxies` opt-in
   (#303).
+- **Cast ids (ServerUniqueId) come from one server-wide sequence, wrapped to
+  1..2^32-1**: every caster, player or creature, in every zone, takes the next
+  value of the VM's monotonic unique integer (shared with effect ids, so ids are
+  not consecutive). Basis: the client keeps all spell objects in one map keyed by
+  this id (0x140561c30) and re-uses an object when a ServerSpellStart repeats an id
+  (0x140561780), replaying the old spell's visuals on the old caster;
+  NexusForever's GlobalSpellManager.NextCastingId is one counter too. The
+  wrap past 2^32-1 (skipping 0) is ours; NexusForever's uint would wrap to 0.
+  Where: `spell/caster.ex` `next_cast_id/0`. Status: derived (one sequence),
+  designed (the wrap).
 - **A periodic Proxy casts dataBits01 each tick** (dataBits00, when set, once
   on landing): Volatile Injection's gain (78061) and the Juggernaut stance's
   5 s proxy only fill dataBits01. Where: `spell/aura_effects.ex`. Status:
