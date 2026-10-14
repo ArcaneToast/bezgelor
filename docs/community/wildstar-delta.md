@@ -28,11 +28,11 @@ Data records: **reference 564, derived 10224, guess 6227** (17015 records).
 | PvP | 4 | 23 | 30 | 24 / 63 |
 | Housing | 0 | 24 | 0 | 3 / 36 |
 | Crafting | 0 | 0 | 0 | 12 / 70 |
-| Economy and items | 1 | 2 | 5 | 18 / 159 |
+| Economy and items | 1 | 2 | 5 | 18 / 162 |
 | Combat and classes | 0 | 0 | 0 | 18 / 122 |
 | Social | 0 | 0 | 0 | 12 / 93 |
-| Server and tooling | 0 | 1 | 0 | 262 / 512 |
-| **All** | 564 | 10224 | 6227 | 397 / 1421 |
+| Server and tooling | 0 | 1 | 0 | 262 / 513 |
+| **All** | 564 | 10224 | 6227 | 397 / 1425 |
 
 ## Instances and bosses
 
@@ -6661,14 +6661,14 @@ Guesses (2 of 3 records; reference 1, derived 0, guess 2):
 
 ### Chosen in code
 
-159 entries in the designed-values register: 18 guess or to tune, 111 designed with a stated basis, 17 deviations from NexusForever, 13 taken from the client.
+162 entries in the designed-values register: 18 guess or to tune, 112 designed with a stated basis, 17 deviations from NexusForever, 15 taken from the client.
 
 **Account layer, costumes, dyes and pets**: 26 entries, 2 guess or to tune.
 
 * Unlocking a costume item costs 75 copper per `powerLevel` (designed, to tune)
 * Vanity pet follow: 3 m beside the owner, re-evaluated once a second when 5 m or more away (NF's constants), walking a straight line at 9 m/s, placed beside t... (designed, to tune)
 
-**Bank, durability, repair, bind points and recall**: 23 entries, 3 guess or to tune.
+**Bank, durability, repair, bind points and recall**: 25 entries, 3 guess or to tune.
 
 * Price of the n-th bought bank bag slot: 5 gold x n (designed, to tune; replaced by the storefront)
 * Dying (to a creature or the world, not in a duel) costs every equipped durable item 10% of its maximum. (designed, to tune)
@@ -6690,7 +6690,7 @@ Guesses (2 of 3 records; reference 1, derived 0, guess 2):
 * `ServerCommodityInfoResults.Orders` lists the best 10 price levels per side (guess)
 * Orders and auctions end in the database, by one sweeper process every 30 s (designed, to tune)
 
-**Storefront, reward tracks and daily login**: 30 entries, 5 guess or to tune.
+**Storefront, reward tracks and daily login**: 31 entries, 5 guess or to tune.
 
 * Base premium price by kind (designed, to tune)
 * Quality factor (designed, to tune)
@@ -6789,7 +6789,7 @@ None.
 
 ### Chosen in code
 
-512 entries in the designed-values register: 262 guess or to tune, 216 designed with a stated basis, 1 deviations from NexusForever, 33 taken from the client.
+513 entries in the designed-values register: 262 guess or to tune, 217 designed with a stated basis, 1 deviations from NexusForever, 33 taken from the client.
 
 **Account security: 2-Step Verification (#21)**: 12 entries, 1 guess or to tune.
 
@@ -6876,7 +6876,7 @@ None.
 
 **Observability (F9)**: 7 entries, 0 guess or to tune.
 
-**Player bug reports (`!bug`, the client windows, the br tracker)**: 15 entries, 3 guess or to tune.
+**Player bug reports (`!bug`, the client windows, the br tracker)**: 16 entries, 3 guess or to tune.
 
 * Rate limit per account (designed, to tune)
 * ClientReportBug field order (guess, check in the client test)
