@@ -75,6 +75,16 @@ defmodule BezgelorProtocol.ClientOracle.HousingPacketsTest do
       check(%P.ServerHousingResidences{residences: []})
     end
 
+    test "ServerHousingResidences (0x04DF): a Cozy Cassian House's exterior (ResidenceInfoId 22 and its parts)" do
+      cassian =
+        Map.merge(@residence, %{residence_info_id: 22, wallpaper: 68, entryway: 634, roof: 636, door: 633})
+
+      # The client reads (0x14009ccc0) PropertyInfoId, ResidenceInfoId, then
+      # wallpaper, entryway, roof, door, sky, music, ground, flags as u32 each;
+      # BezgelorWorld.HousingDecode reads the values back the same way.
+      check(%P.ServerHousingResidences{residences: [cassian]})
+    end
+
     test "ServerHousingPlots (0x04E1): the seven plots of the sky plot" do
       plots =
         for i <- 0..6,

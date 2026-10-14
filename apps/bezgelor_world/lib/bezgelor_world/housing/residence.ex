@@ -11,7 +11,7 @@ defmodule BezgelorWorld.Housing.Residence do
   """
 
   alias BezgelorData.Housing, as: Data
-  alias BezgelorWorld.Housing.Rules
+  alias BezgelorWorld.Housing.{Exterior, Rules}
 
   @columns [
     :name,
@@ -141,8 +141,15 @@ defmodule BezgelorWorld.Housing.Residence do
 
   # -- packets ------------------------------------------------------------------------
 
-  @doc "ServerHousingResidences' entry for the residence."
+  @doc """
+  ServerHousingResidences' entry for the residence. The house's
+  ResidenceInfoId, roof, entryway, door and wallpaper come from
+  `Housing.Exterior.parts/1` (the house plug's HousingResidenceInfo row, and
+  its defaults where the player chose nothing that fits this house).
+  """
   def packet_residence(r, opts \\ []) do
+    exterior = Exterior.parts(r)
+
     %{
       id: r.id,
       neighbourhood_id: 0,
@@ -153,11 +160,11 @@ defmodule BezgelorWorld.Housing.Residence do
       tile_id: 0,
       name: r.name || "",
       property_info_id: r.property_info_id,
-      residence_info_id: 0,
-      wallpaper: r.wallpaper_id,
-      entryway: r.entryway_decor_info_id,
-      roof: r.roof_decor_info_id,
-      door: r.door_decor_info_id,
+      residence_info_id: exterior.residence_info_id,
+      wallpaper: exterior.wallpaper,
+      entryway: exterior.entryway,
+      roof: exterior.roof,
+      door: exterior.door,
       sky: r.sky_wallpaper_id,
       music: r.music_id,
       ground: r.ground_wallpaper_id,

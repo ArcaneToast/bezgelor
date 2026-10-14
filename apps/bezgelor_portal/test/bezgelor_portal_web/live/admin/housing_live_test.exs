@@ -129,6 +129,19 @@ defmodule BezgelorPortalWeb.Admin.HousingLiveTest do
     end
 
     @tag permissions: @all
+    test "the house's exterior as the client gets it: residence info and default parts", %{conn: conn} do
+      r = residence(character())
+      # Cozy Cassian House -> HousingResidenceInfo 22.
+      :ok = Db.put_plot(r.id, 0, %{plug_item_id: 293, build_state: 4})
+
+      {:ok, view, _html} = live(conn, ~p"/admin/housing/#{r.id}")
+      exterior = view |> element("#residence-exterior") |> render()
+      assert exterior =~ "residence info 22"
+      assert exterior =~ "Blue Roof (Cassian)"
+      assert exterior =~ "Door (Small, Cassian)"
+    end
+
+    @tag permissions: @all
     test "a decayed plug shows Needs repair and the GM repairs it (audited)", %{conn: conn, admin: admin} do
       r = residence(character())
       past = DateTime.utc_now() |> DateTime.add(-3600, :second) |> DateTime.truncate(:second)

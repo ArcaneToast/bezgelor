@@ -322,6 +322,130 @@ defmodule BezgelorWorld.Housing.HousePlugFlowTest do
     assert %{build_state: 4} = plot0(rid)
   end
 
+  # The visitor's packets up to and including the first `opcode` (the forwarder
+  # may still be relaying when the zone call returns), each checked by the oracle.
+  defp drain_through(tag, opcode, acc \\ []) do
+    receive do
+      {^tag, op, data} ->
+        if housing_opcode?(op) and ClientOracle.available?(),
+          do: assert(:ok = ClientOracle.accepts?(op, data), "#{op} rejected")
+
+        acc = [{op, data} | acc]
+        if op == opcode, do: Enum.reverse(acc), else: drain_through(tag, opcode, acc)
+    after
+      5_000 -> flunk("no #{opcode} for #{tag}; got #{inspect(acc |> Enum.reverse() |> Enum.map(&elem(&1, 0)))}")
+    end
+  end
+
+  # The ServerHousingResidences entries of a batch of packets, decoded as the client reads them.
+  defp residences_in(packets),
+    do: for({:server_housing_residences, data} <- packets, r <- HousingDecode.residences(data), do: r)
+
+  defp entry_residence(rid) do
+    {:ok, packets} = Housing.call_zone(rid, :snapshot)
+    packet = Enum.find(packets, &match?(%BezgelorProtocol.Packets.World.Housing.ServerHousingResidences{}, &1))
+    data = ClientOracle.encode(BezgelorProtocol.Packets.World.Housing.ServerHousingResidences, packet)
+
+    if ClientOracle.available?(),
+      do: assert(:ok = ClientOracle.accepts?(:server_housing_residences, data))
+
+    [residence] = HousingDecode.residences(data)
+    residence
+  end
+
+  defp residence_row(rid), do: BezgelorDb.Repo.get(BezgelorDb.Schema.Residence, rid)
+
+  # Cozy Cassian House (293) -> HousingResidenceInfo 22: Blue Roof (Cassian) 636,
+  # Stairs (Cassian) 634, Door (Small, Cassian) 633, wallpaper 68.
+  @cassian %{residence_info_id: 22, roof: 636, entryway: 634, door: 633, wallpaper: 68}
+
+  test "placing the house sends its exterior ahead of the plots: ResidenceInfoId 22, roof, entryway and door",
+       %{owner: owner, visitor: visitor, state: state} do
+    {state, key, _pid} = at_home(state, owner)
+    rid = Housing.residence_of(owner.id).id
+    {:ok, _} = BezgelorDb.Inventory.modify_currency(owner.id, :gold, 50_000_000)
+
+    join(key, visitor, forwarder(:visitor), @inside)
+    _ = summary(key)
+
+    # The yard has no HousingResidenceInfo row: nothing to attach.
+    assert %{residence_info_id: 0, roof: 0, entryway: 0, door: 0} = entry_residence(rid)
+    drain(:visitor)
+
+    plug_request(state, rid, @house_plug, 1)
+    _ = summary(key)
+    placed = drain_through(:visitor, :server_housing_build_state)
+
+    assert [exterior] = residences_in(placed)
+    assert Map.take(exterior, Map.keys(@cassian)) == @cassian
+
+    # Ahead of the plots: the client attaches the parts when plot 0 reaches 4.
+    ops = Enum.map(placed, &elem(&1, 0))
+    assert Enum.find_index(ops, &(&1 == :server_housing_residences)) <
+             Enum.find_index(ops, &(&1 == :server_housing_plots))
+
+    wait_until(fn -> match?(%{build_state: 4}, plot0(rid)) end, 3_000)
+    assert Map.take(entry_residence(rid), Map.keys(@cassian)) == @cassian
+
+    # Nothing is written for the defaults: the columns stay "nothing chosen".
+    assert %{roof_decor_info_id: 0, entryway_decor_info_id: 0, door_decor_info_id: 0, wallpaper_id: 0} =
+             residence_row(rid)
+  end
+
+  test "a house stored before the exterior was sent (all parts 0) gets the defaults on entry",
+       %{owner: owner, state: state} do
+    {:ok, residence} = Housing.ensure_residence(owner)
+    rid = residence.id
+    :ok = Db.put_plot(rid, 0, %{plug_item_id: @house_plug, build_state: 4})
+    assert %{roof_decor_info_id: 0, door_decor_info_id: 0} = residence_row(rid)
+
+    {_state, _key, _pid} = at_home(state, owner)
+    assert Map.take(entry_residence(rid), Map.keys(@cassian)) == @cassian
+  end
+
+  test "remodel: the player's door is kept, untouched slots (0) keep theirs, a roof for another house is refused",
+       %{owner: owner, visitor: visitor, state: state} do
+    {:ok, residence} = Housing.ensure_residence(owner)
+    rid = residence.id
+    :ok = Db.put_plot(rid, 0, %{plug_item_id: @house_plug, build_state: 4})
+
+    {state, key, _pid} = at_home(state, owner)
+    {:ok, _} = BezgelorDb.Inventory.modify_currency(owner.id, :gold, 50_000_000)
+    join(key, visitor, forwarder(:visitor), @inside)
+    _ = summary(key)
+    drain(:visitor)
+
+    remodel = fn fields ->
+      Housing.zone_request(
+        state.session_data,
+        {:remodel,
+         Map.merge(
+           %{residence: {1, rid}, wallpaper: 0, roof: 0, entryway: 0, door: 0, sky: 0, music: 0, ground: 0, operation: 3},
+           fields
+         )}
+      )
+
+      _ = summary(key)
+    end
+
+    # Mechanical Door (Eldan) 655: hook type 36, the Cozy Cassian door's.
+    remodel.(%{door: 655})
+    assert [changed] = residences_in(drain_through(:visitor, :server_housing_residences))
+    assert %{residence_info_id: 22, door: 655, roof: 636, entryway: 634, wallpaper: 68} = changed
+    assert %{door_decor_info_id: 655, roof_decor_info_id: 0} = residence_row(rid)
+
+    # The Remodel window sends 0 for every slot the player left alone.
+    remodel.(%{})
+    assert [%{door: 655, roof: 636}] = residences_in(drain_through(:visitor, :server_housing_residences))
+    assert %{door_decor_info_id: 655} = residence_row(rid)
+
+    # Western Roof (13) hangs on another house's hook (type 8): refused, nothing stored.
+    remodel.(%{roof: 13})
+    assert residences_in(drain(:visitor)) == []
+    assert %{roof_decor_info_id: 0, door_decor_info_id: 655} = residence_row(rid)
+    assert %{door: 655, roof: 636} = entry_residence(rid)
+  end
+
   test "removing the house puts the yard back at rest (4)", %{owner: owner, state: state} do
     {state, key, _pid} = at_home(state, owner)
     rid = Housing.residence_of(owner.id).id

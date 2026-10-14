@@ -46,6 +46,59 @@ defmodule BezgelorWorld.HousingDecode do
     Enum.reverse(plots)
   end
 
+  @doc """
+  ServerHousingResidences payload -> `[%{id, property_info_id, residence_info_id,
+  wallpaper, entryway, roof, door, sky, music, ground, flags}]`, in the client's
+  field order (`0x14009ccc0`).
+  """
+  def residences(data) do
+    r = PacketReader.new(data)
+    {r, count} = bits(r, 32)
+
+    {_r, list} =
+      Enum.reduce(1..count//1, {r, []}, fn _, {r, acc} ->
+        {r, _realm} = bits(r, 14)
+        {r, id} = bits(r, 64)
+        r = Enum.reduce(1..3, r, fn _, r -> elem(bits(r, 64), 0) end)
+        {r, _type} = bits(r, 14)
+        {r, _tile} = bits(r, 32)
+        {:ok, _name, r} = PacketReader.read_wide_string(r)
+
+        {r, values} =
+          Enum.reduce(1..12, {r, []}, fn _, {r, vs} ->
+            {r, v} = bits(r, 32)
+            {r, [v | vs]}
+          end)
+
+        [property, info, wallpaper, entryway, roof, door, sky, music, ground, flags, _h, _g] =
+          Enum.reverse(values)
+
+        # 64 bytes the client stores unread, then Deleted.
+        r = Enum.reduce(1..8, r, fn _, r -> elem(bits(r, 64), 0) end)
+        {r, _deleted} = bits(r, 1)
+
+        {r,
+         [
+           %{
+             id: id,
+             property_info_id: property,
+             residence_info_id: info,
+             wallpaper: wallpaper,
+             entryway: entryway,
+             roof: roof,
+             door: door,
+             sky: sky,
+             music: music,
+             ground: ground,
+             flags: flags
+           }
+           | acc
+         ]}
+      end)
+
+    Enum.reverse(list)
+  end
+
   @doc "ServerHousingBuildState payload -> `%{plot_index, stage, state}`."
   def build_state(data) do
     r = PacketReader.new(data)

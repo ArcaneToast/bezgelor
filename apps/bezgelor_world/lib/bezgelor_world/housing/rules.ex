@@ -12,6 +12,7 @@ defmodule BezgelorWorld.Housing.Rules do
   import Bitwise, only: [band: 2]
 
   alias BezgelorData.Housing, as: Data
+  alias BezgelorWorld.Housing.Exterior
 
   # ResidencePrivacyLevel (NexusForever): the value stored and the value of
   # ClientHousingResidencePrivacyLevel.
@@ -201,7 +202,11 @@ defmodule BezgelorWorld.Housing.Rules do
     end
   end
 
-  @doc "The remodel columns of a new residence (NexusForever leaves them 0: the client's defaults)."
+  @doc """
+  The remodel columns of a new residence: 0, nothing chosen (as NexusForever).
+  The client has no default of its own for a 0 part; ServerHousingResidences
+  sends the house plug's HousingResidenceInfo defaults instead (`Exterior`).
+  """
   def default_remodel do
     %{
       wallpaper_id: 0,
@@ -408,7 +413,10 @@ defmodule BezgelorWorld.Housing.Rules do
   checked as NexusForever's setters do (roof, entryway and door are
   HousingDecorInfo rows; wallpaper, sky, music and ground HousingWallpaperInfo
   rows, the last three with their flag 0x40 / 0x100 / 0x200), and the price of
-  the options that changed (`[{currency, amount}]`, from the rows' cost).
+  the options that changed (`[{currency, amount}]`, from the rows' cost). A
+  field (0 = keep, as the client sends an untouched slot) equal to what the house
+  shows now (`Exterior.current/2`, the default part included) changes nothing;
+  a roof, entryway or door must fit the house's hooks (`Exterior.fits?/3`).
   `{:ok, attrs, prices}` or `{:error, :invalid_option}`.
   """
   @spec remodel(map(), map()) ::
@@ -420,13 +428,19 @@ defmodule BezgelorWorld.Housing.Rules do
         0 ->
           {:cont, {:ok, attrs, prices}}
 
-        id when id == :erlang.map_get(column, residence) ->
-          {:cont, {:ok, attrs, prices}}
-
         id ->
-          case remodel_row(kind, id) do
-            nil -> {:halt, {:error, :invalid_option}}
-            row -> {:cont, {:ok, Map.put(attrs, column, id), price(row, prices)}}
+          cond do
+            id == Exterior.current(residence, column) ->
+              {:cont, {:ok, attrs, prices}}
+
+            not Exterior.fits?(residence, column, id) ->
+              {:halt, {:error, :invalid_option}}
+
+            row = remodel_row(kind, id) ->
+              {:cont, {:ok, Map.put(attrs, column, id), price(row, prices)}}
+
+            true ->
+              {:halt, {:error, :invalid_option}}
           end
       end
     end)

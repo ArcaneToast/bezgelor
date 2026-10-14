@@ -12,7 +12,7 @@ defmodule BezgelorWorld.Housing.Admin do
   alias BezgelorData.Housing, as: Data
   alias BezgelorDb.Housing, as: Db
   alias BezgelorWorld.{Housing, Services}
-  alias BezgelorWorld.Housing.{Plugs, Rules}
+  alias BezgelorWorld.Housing.{Exterior, Plugs, Residence, Rules}
 
   require Logger
 
@@ -41,7 +41,8 @@ defmodule BezgelorWorld.Housing.Admin do
   One residence: `%{id, name, owner_id, owner_name, privacy_level, privacy,
   placed, crated, plots: [%{index, plot_info_id, plug_item_id, plug_name,
   build_state}], neighbours, decor: [%{id, decor_info_id, name, decor_type,
-  placed?}], remodel, loaded?, players}`, or nil.
+  placed?}], exterior (what ServerHousingResidences sends: `Exterior.parts/1`
+  with names), remodel (the stored columns), loaded?, players}`, or nil.
   """
   @spec show(integer()) :: map() | nil
   def show(residence_id) do
@@ -99,6 +100,7 @@ defmodule BezgelorWorld.Housing.Admin do
                 permission: n.permission
               }
             ),
+          exterior: exterior(row),
           remodel:
             Map.take(row, [
               :wallpaper_id,
@@ -256,6 +258,19 @@ defmodule BezgelorWorld.Housing.Admin do
 
   defp encoded({opcode, payload} = p) when is_atom(opcode) and is_binary(payload), do: p
   defp encoded(packet), do: Housing.encode(packet)
+
+  # The house as the client is told about it: the plug's HousingResidenceInfo
+  # row and the roof, entryway, door (with names) and wallpaper.
+  defp exterior(row) do
+    parts = row |> Residence.from_db() |> Exterior.parts()
+
+    names =
+      Map.new([:roof, :entryway, :door], fn k ->
+        {k, if(parts[k] > 0, do: Data.name(Data.decor(parts[k])), else: "")}
+      end)
+
+    Map.put(parts, :names, names)
+  end
 
   defp safe(fun) do
     fun.()

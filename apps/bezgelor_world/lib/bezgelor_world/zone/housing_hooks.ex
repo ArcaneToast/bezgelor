@@ -889,6 +889,7 @@ defmodule BezgelorWorld.Zone.HousingHooks do
 
         broadcast(
           state,
+          house_changed(r, index, old) ++
           [
             %P.ServerHousingPlots{residence_id: r.id, plots: Residence.packet_plots(r)},
             %P.ServerHousingBuildState{
@@ -928,6 +929,19 @@ defmodule BezgelorWorld.Zone.HousingHooks do
         if pay, do: {:error, code, state}, else: state
     end
   end
+
+  # A new house plug brings its own HousingResidenceInfo row and default parts:
+  # the residence goes out again, ahead of the plots, so that the client has
+  # them when the house finishes building (0x1405a9a00 attaches them then). Sent
+  # after the plots it would reach a house still building, which the client
+  # completes at once (0x1405abf80).
+  defp house_changed(r, 0, %{plug_item_id: old}) do
+    if old != r.plots[0].plug_item_id,
+      do: [%P.ServerHousingResidences{residences: [Residence.packet_residence(r)]}],
+      else: []
+  end
+
+  defp house_changed(_r, _index, _old), do: []
 
   defp write_plot(r, index, attrs, nil) do
     case safe_db(fn -> Db.put_plot(r.id, index, attrs) end) do
