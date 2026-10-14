@@ -13,7 +13,7 @@ Statuses: **established** (the client's code or several independent sources agre
 | Quest objective types | 40 | 8 | 18 | 10 | 4 | 7717 of 10031 (77%) | 1 |
 | Prerequisites | 273 | 16 | 9 | 196 | 52 | 25507 of 49184 (52%) | 0 |
 | Spell effects | 151 | 15 | 29 | 16 | 91 | 106928 of 131010 (82%) | 2 |
-| Public event objectives | 33 | 11 | 16 | 6 | 0 | 1212 of 3703 (33%) | 156 |
+| Public event objectives | 33 | 11 | 16 | 6 | 0 | 1217 of 3703 (33%) | 156 |
 | Creature default properties (max health) | 2 | 2 | 0 | 0 | 0 | 8616 of 8734 (99%) | 0 |
 
 ## Quest objective types
@@ -723,8 +723,8 @@ Registry: [`apps/bezgelor_data/priv/semantics/public_event_objectives.json`](../
 
 Coverage (data rows our implementation handles generically, from the generalisation test):
 
-* all rows: **1212 of 3703** (33%);
-* rows of established or probable values: **1162 of 3581** (32%);
+* all rows: **1217 of 3703** (33%);
+* rows of established or probable values: **1167 of 3581** (33%);
 * special cases: **156** registered; the lint finds 156 per-id code paths in the implementation (0 unlisted).
 
 Handled means our code has a generic route that could complete the row; whether that route is right is what the status says (a hypothesis can be handled by a reading the evidence contradicts).
@@ -735,8 +735,8 @@ Coverage by kind of event (an event belongs to the first definition file that na
 |---|---:|---:|---:|---:|---:|---:|
 | battleground_arena | 7 | 26 | 3 | 18 | 0 | 5 |
 | dungeon | 145 | 1159 | 432 | 139 | 0 | 588 |
-| expedition | 2 | 51 | 31 | 1 | 0 | 19 |
-| no_definition | 397 | 2286 | 663 | 0 | 0 | 1623 |
+| expedition | 9 | 207 | 125 | 1 | 0 | 81 |
+| no_definition | 390 | 2130 | 574 | 0 | 0 | 1556 |
 | no_event_row | 16 | 93 | 0 | 0 | 93 | 0 |
 | open_world | 22 | 88 | 83 | 0 | 0 | 5 |
 
@@ -747,11 +747,11 @@ Coverage by kind of event (an event belongs to the first definition file that na
 | 2 | CollectItem | hypothesis | 6 | 0% | 0 | `BezgelorWorld.PublicEvent.credit/4` |
 | 3 | ActivateTargetGroup | established | 253 | 93% | 0 | `BezgelorWorld.PublicEvent.credit/4`, `BezgelorWorld.Zone.PublicEvents.creature_used/5` |
 | 4 | ActivateTargetGroupChecklist | established | 102 | 88% | 3 | `BezgelorWorld.PublicEvent.credit/4`, `BezgelorWorld.ClientObjectiveDisplay` |
-| 5 | Script | established | 1068 | 0% | 111 | `BezgelorWorld.PublicEvent.advance/5`, `BezgelorWorld.Zone.PublicEvents.script_op/5` +1 |
+| 5 | Script | established | 1068 | 1% | 111 | `BezgelorWorld.PublicEvent.advance/5`, `BezgelorWorld.Zone.PublicEvents.script_op/5` +1 |
 | 6 | ParticipantsInTriggerVolume | established | 245 | 67% | 0 | `BezgelorWorld.PublicEvent.tick/3`, `BezgelorWorld.Zone.PublicEvents.presence/2` |
 | 7 | InteractDepot | established | 45 | 93% | 0 | `BezgelorWorld.PublicEvent.credit/4`, `BezgelorWorld.Zone.PublicEvents.creature_used/5` |
 | 8 | KillEventObjectiveUnit | probable | 268 | 2% | 0 | `BezgelorWorld.PublicEvent.unit_killed/6`, `BezgelorWorld.PublicEvent.add_unit/4` +1 |
-| 9 | ScriptWithoutCount | probable | 132 | 0% | 9 | `BezgelorWorld.PublicEvent.advance/5` |
+| 9 | ScriptWithoutCount | probable | 132 | 2% | 9 | `BezgelorWorld.PublicEvent.advance/5` |
 | 10 | KillOtherTeam | hypothesis | 2 | 0% | 0 |  |
 | 11 | ControlPointDefend | hypothesis | 9 | 0% | 0 |  |
 | 12 | DefendObjectiveUnit | probable | 68 | 0% | 0 | `BezgelorWorld.PublicEvent.defend_lost/4`, `BezgelorWorld.PublicEvent.add_unit/4` |
@@ -847,10 +847,10 @@ Every type's used columns have an entry in the registry (with the data's statist
 | 1 | KillEventUnit | 22 of 26 | 0 | 748, 789, 965, 984, 1053, 1054, 1055, 1056 |
 | 3 | ActivateTargetGroup | 15 of 253 | 0 | 407, 528, 529, 530, 531, 536, 537, 538 |
 | 4 | ActivateTargetGroupChecklist | 3 of 102 | 0 | 403, 404, 3079 |
-| 5 | Script | 934 of 1068 | 0 | 35, 36, 41, 42, 43, 44, 54, 60 |
+| 5 | Script | 932 of 1068 | 0 | 35, 36, 41, 42, 43, 44, 54, 60 |
 | 6 | ParticipantsInTriggerVolume | 80 of 245 | 0 | 267, 790, 1273, 1438, 1456, 1489, 1585, 1615 |
 | 8 | KillEventObjectiveUnit | 257 of 268 | 0 | 13, 37, 53, 179, 185, 194, 202, 218 |
-| 9 | ScriptWithoutCount | 121 of 132 | 0 | 275, 309, 489, 814, 878, 879, 883, 884 |
+| 9 | ScriptWithoutCount | 118 of 132 | 0 | 275, 309, 489, 814, 878, 879, 883, 884 |
 | 12 | DefendObjectiveUnit | 62 of 68 | 0 | 236, 238, 239, 243, 252, 752, 753, 808 |
 | 13 | TimedWin | 3 of 213 | 0 | 2057, 4570, 5161 |
 | 19 | Turnstile | 65 of 67 | 0 | 269, 517, 520, 522, 524, 579, 581, 590 |

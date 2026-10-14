@@ -1,0 +1,3635 @@
+{
+ "schema": "bezgelor.instance.v2",
+ "generated_by": "tools/research/fragment_zero.py (docs/research/2026-10-13-shiphands.md): the 38 PublicEventObjective rows of event 680, WorldLocation2 of world 3180, Creature2, TargetGroup and the archived Jabbithole pages",
+ "slug": "fragment-zero",
+ "name": "They Came from Fragment Zero!",
+ "kind": "expedition",
+ "world_id": 3180,
+ "world_asset": "Map/ShiphandLevel6",
+ "zone_ids": [
+  4192,
+  4619,
+  4620,
+  4625,
+  4627,
+  4628,
+  4629,
+  4630,
+  4631,
+  4633,
+  4634,
+  4635
+ ],
+ "public_event_ids": [
+  680
+ ],
+ "matching_game_map_ids": [
+  72,
+  79,
+  115
+ ],
+ "level": {
+  "normal_creature_level": 6,
+  "veteran_creature_level": 50,
+  "portal_level_range": [
+   6,
+   50
+  ],
+  "provenance": "derived",
+  "basis": "derived: MatchingGameType 58 \"Expeditions - 6+\" (minimum level 6); the creatures are level 6 on the archived Jabbithole pages (Prototype Alpha, Life-Overseer, Project \"Matron\": level 6) and the veteran rows level 50 (Creature2 tier 2)"
+ },
+ "group_size": {
+  "max": 5,
+  "provenance": "derived",
+  "basis": "MatchingGameType teamSize 5 (derived)"
+ },
+ "lockout": {
+  "period": "none",
+  "provenance": "reference",
+  "basis": "Expeditions had no lockout (\"repeatable\", https://web.archive.org/web/20250815110929/https://wildstaronline-archive.fandom.com/wiki/Shiphand_Missions); the Reloaded patch notes move each expedition's quest inside the instance (https://web.archive.org/web/20220120142917/https://wildstaronline-archive.fandom.com/wiki/Patch_notes/Reloaded)"
+ },
+ "spawn_source": "instance",
+ "coordinate_note": "position = [x, y, z] with y up; yaw in degrees about +y",
+ "labels": {
+  "derived": "from client tables or the NF world database (table and row cited in basis)",
+  "reference": "from a public guide or video (URL in basis)",
+  "guess": "extrapolated (reasoning in basis)"
+ },
+ "entrances": [
+  {
+   "kind": "start",
+   "label": "expedition start (players appear here)",
+   "world_id": 3180,
+   "world_location_id": 48725,
+   "position": [
+    9856.21,
+    -765.84,
+    -5838.07
+   ],
+   "yaw": -20.5,
+   "provenance": "derived",
+   "basis": "NF world DB Instance/Expedition/Fragment Zero.sql: map_entrance (mapId 3180, team 0, WorldLocation2 48725), on the surface beside the ship (the end objective 4642 is at 48683, 2.5 m away)"
+  },
+  {
+   "kind": "open_world_portal",
+   "label": "Transport to Fragment Zero, world 22",
+   "world_id": 22,
+   "creature_id": 68961,
+   "instance_portal_id": 183,
+   "position": [
+    -5664.35,
+    -977.07,
+    -851.55
+   ],
+   "yaw": -88.1,
+   "provenance": "derived",
+   "basis": "creature_spawns.json world 22 (object spawns): Creature2 68961 'Transport to Fragment Zero - Deradune - RLU', entity type 14, InstancePortal 183; the doors \"Transport to Fragment Zero\" of the capitals' quests"
+  },
+  {
+   "kind": "open_world_portal",
+   "label": "Transport to Fragment Zero, world 22",
+   "world_id": 22,
+   "creature_id": 69029,
+   "instance_portal_id": 186,
+   "position": [
+    -2578.07,
+    -779.66,
+    -3470.79
+   ],
+   "yaw": 40.4,
+   "provenance": "derived",
+   "basis": "creature_spawns.json world 22 (object spawns): Creature2 69029 'Transport to Fragment Zero - Ellevar - RLU', entity type 14, InstancePortal 186; the doors \"Transport to Fragment Zero\" of the capitals' quests"
+  },
+  {
+   "kind": "open_world_portal",
+   "label": "Transport to Fragment Zero, world 51",
+   "world_id": 51,
+   "creature_id": 69012,
+   "instance_portal_id": 184,
+   "position": [
+    3690.11,
+    -1024.26,
+    -4619.81
+   ],
+   "yaw": -158.3,
+   "provenance": "derived",
+   "basis": "creature_spawns.json world 51 (object spawns): Creature2 69012 'Transport to Fragment Zero - Algoroc - RLU', entity type 14, InstancePortal 184; the doors \"Transport to Fragment Zero\" of the capitals' quests"
+  },
+  {
+   "kind": "open_world_portal",
+   "label": "Transport to Fragment Zero, world 51",
+   "world_id": 51,
+   "creature_id": 69030,
+   "instance_portal_id": 187,
+   "position": [
+    1035.33,
+    -948.03,
+    -2476.79
+   ],
+   "yaw": -174.2,
+   "provenance": "derived",
+   "basis": "creature_spawns.json world 51 (object spawns): Creature2 69030 'Transport to Fragment Zero - Celestion - RLU', entity type 14, InstancePortal 187; the doors \"Transport to Fragment Zero\" of the capitals' quests"
+  }
+ ],
+ "objectives": [],
+ "spawns": [
+  {
+   "id": "p0-1",
+   "creature_id": {
+    "normal": 67516,
+    "veteran": 69629
+   },
+   "name": "B-819 \"Brawler\"",
+   "position": [
+    9925.25,
+    -753.14,
+    -5921.07
+   ],
+   "yaw": -90.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 4416 (20 to 200, TargetGroup 12254 = Creature2 67516 / 67518 / 67519 / 67520) on the surface, anchor WorldLocation2 48728 (r400) (derived); a pack of Space Skeech at the unreferenced anchor 49414 (a client row near no objective) is a guess about what the row is for",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p0-2",
+   "creature_id": {
+    "normal": 67518,
+    "veteran": 69630
+   },
+   "name": "F-628 \"Fighter\"",
+   "position": [
+    9919.25,
+    -753.14,
+    -5917.61
+   ],
+   "yaw": 150.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 4416 (20 to 200, TargetGroup 12254 = Creature2 67516 / 67518 / 67519 / 67520) on the surface, anchor WorldLocation2 48728 (r400) (derived); a pack of Space Skeech at the unreferenced anchor 49414 (a client row near no objective) is a guess about what the row is for",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p0-3",
+   "creature_id": {
+    "normal": 67519,
+    "veteran": 69631
+   },
+   "name": "Z-537 \"Berserker\"",
+   "position": [
+    9919.25,
+    -753.14,
+    -5924.53
+   ],
+   "yaw": 30.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 4416 (20 to 200, TargetGroup 12254 = Creature2 67516 / 67518 / 67519 / 67520) on the surface, anchor WorldLocation2 48728 (r400) (derived); a pack of Space Skeech at the unreferenced anchor 49414 (a client row near no objective) is a guess about what the row is for",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p0-4",
+   "creature_id": {
+    "normal": 67518,
+    "veteran": 69630
+   },
+   "name": "F-628 \"Fighter\"",
+   "position": [
+    10092.16,
+    -769.03,
+    -6117.86
+   ],
+   "yaw": -90.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 4416 (20 to 200, TargetGroup 12254 = Creature2 67516 / 67518 / 67519 / 67520) on the surface, anchor WorldLocation2 48728 (r400) (derived); a pack of Space Skeech at the unreferenced anchor 48526 (a client row near no objective) is a guess about what the row is for",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p0-5",
+   "creature_id": {
+    "normal": 67519,
+    "veteran": 69631
+   },
+   "name": "Z-537 \"Berserker\"",
+   "position": [
+    10088.16,
+    -769.03,
+    -6113.86
+   ],
+   "yaw": 180.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 4416 (20 to 200, TargetGroup 12254 = Creature2 67516 / 67518 / 67519 / 67520) on the surface, anchor WorldLocation2 48728 (r400) (derived); a pack of Space Skeech at the unreferenced anchor 48526 (a client row near no objective) is a guess about what the row is for",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p0-6",
+   "creature_id": {
+    "normal": 67520,
+    "veteran": 69632
+   },
+   "name": "S-346 \"Shaman\"",
+   "position": [
+    10084.16,
+    -769.03,
+    -6117.86
+   ],
+   "yaw": 90.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 4416 (20 to 200, TargetGroup 12254 = Creature2 67516 / 67518 / 67519 / 67520) on the surface, anchor WorldLocation2 48728 (r400) (derived); a pack of Space Skeech at the unreferenced anchor 48526 (a client row near no objective) is a guess about what the row is for",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p0-7",
+   "creature_id": {
+    "normal": 67516,
+    "veteran": 69629
+   },
+   "name": "B-819 \"Brawler\"",
+   "position": [
+    10088.16,
+    -769.03,
+    -6121.86
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 4416 (20 to 200, TargetGroup 12254 = Creature2 67516 / 67518 / 67519 / 67520) on the surface, anchor WorldLocation2 48728 (r400) (derived); a pack of Space Skeech at the unreferenced anchor 48526 (a client row near no objective) is a guess about what the row is for",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p0-8",
+   "creature_id": {
+    "normal": 67519,
+    "veteran": 69631
+   },
+   "name": "Z-537 \"Berserker\"",
+   "position": [
+    10061.1,
+    -769.29,
+    -6116.52
+   ],
+   "yaw": -90.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 4416 (20 to 200, TargetGroup 12254 = Creature2 67516 / 67518 / 67519 / 67520) on the surface, anchor WorldLocation2 48728 (r400) (derived); a pack of Space Skeech at the unreferenced anchor 48681 (a client row near no objective) is a guess about what the row is for",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p0-9",
+   "creature_id": {
+    "normal": 67520,
+    "veteran": 69632
+   },
+   "name": "S-346 \"Shaman\"",
+   "position": [
+    10055.1,
+    -769.29,
+    -6113.06
+   ],
+   "yaw": 150.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 4416 (20 to 200, TargetGroup 12254 = Creature2 67516 / 67518 / 67519 / 67520) on the surface, anchor WorldLocation2 48728 (r400) (derived); a pack of Space Skeech at the unreferenced anchor 48681 (a client row near no objective) is a guess about what the row is for",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p0-10",
+   "creature_id": {
+    "normal": 67516,
+    "veteran": 69629
+   },
+   "name": "B-819 \"Brawler\"",
+   "position": [
+    10055.1,
+    -769.29,
+    -6119.98
+   ],
+   "yaw": 30.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 4416 (20 to 200, TargetGroup 12254 = Creature2 67516 / 67518 / 67519 / 67520) on the surface, anchor WorldLocation2 48728 (r400) (derived); a pack of Space Skeech at the unreferenced anchor 48681 (a client row near no objective) is a guess about what the row is for",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p0-11",
+   "creature_id": {
+    "normal": 67520,
+    "veteran": 69632
+   },
+   "name": "S-346 \"Shaman\"",
+   "position": [
+    9983.95,
+    -740.11,
+    -6229.49
+   ],
+   "yaw": -90.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 4416 (20 to 200, TargetGroup 12254 = Creature2 67516 / 67518 / 67519 / 67520) on the surface, anchor WorldLocation2 48728 (r400) (derived); a pack of Space Skeech at the unreferenced anchor 49526 (a client row near no objective) is a guess about what the row is for",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p0-12",
+   "creature_id": {
+    "normal": 67516,
+    "veteran": 69629
+   },
+   "name": "B-819 \"Brawler\"",
+   "position": [
+    9979.95,
+    -740.11,
+    -6225.49
+   ],
+   "yaw": 180.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 4416 (20 to 200, TargetGroup 12254 = Creature2 67516 / 67518 / 67519 / 67520) on the surface, anchor WorldLocation2 48728 (r400) (derived); a pack of Space Skeech at the unreferenced anchor 49526 (a client row near no objective) is a guess about what the row is for",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p0-13",
+   "creature_id": {
+    "normal": 67518,
+    "veteran": 69630
+   },
+   "name": "F-628 \"Fighter\"",
+   "position": [
+    9975.95,
+    -740.11,
+    -6229.49
+   ],
+   "yaw": 90.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 4416 (20 to 200, TargetGroup 12254 = Creature2 67516 / 67518 / 67519 / 67520) on the surface, anchor WorldLocation2 48728 (r400) (derived); a pack of Space Skeech at the unreferenced anchor 49526 (a client row near no objective) is a guess about what the row is for",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p0-14",
+   "creature_id": {
+    "normal": 67519,
+    "veteran": 69631
+   },
+   "name": "Z-537 \"Berserker\"",
+   "position": [
+    9979.95,
+    -740.11,
+    -6233.49
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 4416 (20 to 200, TargetGroup 12254 = Creature2 67516 / 67518 / 67519 / 67520) on the surface, anchor WorldLocation2 48728 (r400) (derived); a pack of Space Skeech at the unreferenced anchor 49526 (a client row near no objective) is a guess about what the row is for",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p0-15",
+   "creature_id": {
+    "normal": 67516,
+    "veteran": 69629
+   },
+   "name": "B-819 \"Brawler\"",
+   "position": [
+    9850.66,
+    -779.5,
+    -6272.43
+   ],
+   "yaw": -90.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 4416 (20 to 200, TargetGroup 12254 = Creature2 67516 / 67518 / 67519 / 67520) on the surface, anchor WorldLocation2 48728 (r400) (derived); a pack of Space Skeech at the unreferenced anchor 49395 (a client row near no objective) is a guess about what the row is for",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p0-16",
+   "creature_id": {
+    "normal": 67518,
+    "veteran": 69630
+   },
+   "name": "F-628 \"Fighter\"",
+   "position": [
+    9844.66,
+    -779.5,
+    -6268.97
+   ],
+   "yaw": 150.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 4416 (20 to 200, TargetGroup 12254 = Creature2 67516 / 67518 / 67519 / 67520) on the surface, anchor WorldLocation2 48728 (r400) (derived); a pack of Space Skeech at the unreferenced anchor 49395 (a client row near no objective) is a guess about what the row is for",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p0-17",
+   "creature_id": {
+    "normal": 67519,
+    "veteran": 69631
+   },
+   "name": "Z-537 \"Berserker\"",
+   "position": [
+    9844.66,
+    -779.5,
+    -6275.89
+   ],
+   "yaw": 30.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 4416 (20 to 200, TargetGroup 12254 = Creature2 67516 / 67518 / 67519 / 67520) on the surface, anchor WorldLocation2 48728 (r400) (derived); a pack of Space Skeech at the unreferenced anchor 49395 (a client row near no objective) is a guess about what the row is for",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p0-18",
+   "creature_id": {
+    "normal": 67518,
+    "veteran": 69630
+   },
+   "name": "F-628 \"Fighter\"",
+   "position": [
+    9843.83,
+    -778.6,
+    -6285.04
+   ],
+   "yaw": -90.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 4416 (20 to 200, TargetGroup 12254 = Creature2 67516 / 67518 / 67519 / 67520) on the surface, anchor WorldLocation2 48728 (r400) (derived); a pack of Space Skeech at the unreferenced anchor 48529 (a client row near no objective) is a guess about what the row is for",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p0-19",
+   "creature_id": {
+    "normal": 67519,
+    "veteran": 69631
+   },
+   "name": "Z-537 \"Berserker\"",
+   "position": [
+    9839.83,
+    -778.6,
+    -6281.04
+   ],
+   "yaw": 180.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 4416 (20 to 200, TargetGroup 12254 = Creature2 67516 / 67518 / 67519 / 67520) on the surface, anchor WorldLocation2 48728 (r400) (derived); a pack of Space Skeech at the unreferenced anchor 48529 (a client row near no objective) is a guess about what the row is for",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p0-20",
+   "creature_id": {
+    "normal": 67520,
+    "veteran": 69632
+   },
+   "name": "S-346 \"Shaman\"",
+   "position": [
+    9835.83,
+    -778.6,
+    -6285.04
+   ],
+   "yaw": 90.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 4416 (20 to 200, TargetGroup 12254 = Creature2 67516 / 67518 / 67519 / 67520) on the surface, anchor WorldLocation2 48728 (r400) (derived); a pack of Space Skeech at the unreferenced anchor 48529 (a client row near no objective) is a guess about what the row is for",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p0-21",
+   "creature_id": {
+    "normal": 67516,
+    "veteran": 69629
+   },
+   "name": "B-819 \"Brawler\"",
+   "position": [
+    9839.83,
+    -778.6,
+    -6289.04
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 4416 (20 to 200, TargetGroup 12254 = Creature2 67516 / 67518 / 67519 / 67520) on the surface, anchor WorldLocation2 48728 (r400) (derived); a pack of Space Skeech at the unreferenced anchor 48529 (a client row near no objective) is a guess about what the row is for",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p0-22",
+   "creature_id": 67965,
+   "name": "Cargo Crate",
+   "position": [
+    9888.97,
+    -782.96,
+    -6069.99
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 4431 (10, virtual item 1176, TargetGroup creature 67965) at WorldLocation2 48727 (r400) (derived); a crate on the unreferenced anchor 48719 is a guess",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p0-23",
+   "creature_id": 67965,
+   "name": "Cargo Crate",
+   "position": [
+    9885.62,
+    -783.05,
+    -6071.16
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 4431 (10, virtual item 1176, TargetGroup creature 67965) at WorldLocation2 48727 (r400) (derived); a crate on the unreferenced anchor 49393 is a guess",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p0-24",
+   "creature_id": 67965,
+   "name": "Cargo Crate",
+   "position": [
+    9931.31,
+    -779.09,
+    -6043.67
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 4431 (10, virtual item 1176, TargetGroup creature 67965) at WorldLocation2 48727 (r400) (derived); a crate on the unreferenced anchor 49341 is a guess",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p0-25",
+   "creature_id": 67965,
+   "name": "Cargo Crate",
+   "position": [
+    9894.96,
+    -783.44,
+    -6050.15
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 4431 (10, virtual item 1176, TargetGroup creature 67965) at WorldLocation2 48727 (r400) (derived); a crate on the unreferenced anchor 49298 is a guess",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p0-26",
+   "creature_id": 67965,
+   "name": "Cargo Crate",
+   "position": [
+    9844.13,
+    -779.43,
+    -6267.2
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 4431 (10, virtual item 1176, TargetGroup creature 67965) at WorldLocation2 48727 (r400) (derived); a crate on the unreferenced anchor 48528 is a guess",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p0-27",
+   "creature_id": 67965,
+   "name": "Cargo Crate",
+   "position": [
+    9873.75,
+    -765.95,
+    -5848.58
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 4431 (10, virtual item 1176, TargetGroup creature 67965) at WorldLocation2 48727 (r400) (derived); a crate on the unreferenced anchor 50722 is a guess",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p0-28",
+   "creature_id": 67965,
+   "name": "Cargo Crate",
+   "position": [
+    10088.16,
+    -769.03,
+    -6117.86
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 4431 (10, virtual item 1176, TargetGroup creature 67965) at WorldLocation2 48727 (r400) (derived); a crate on the unreferenced anchor 48526 is a guess",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p0-29",
+   "creature_id": 67965,
+   "name": "Cargo Crate",
+   "position": [
+    10057.1,
+    -769.29,
+    -6116.52
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 4431 (10, virtual item 1176, TargetGroup creature 67965) at WorldLocation2 48727 (r400) (derived); a crate on the unreferenced anchor 48681 is a guess",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p0-30",
+   "creature_id": 67965,
+   "name": "Cargo Crate",
+   "position": [
+    9979.95,
+    -740.11,
+    -6229.49
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 4431 (10, virtual item 1176, TargetGroup creature 67965) at WorldLocation2 48727 (r400) (derived); a crate on the unreferenced anchor 49526 is a guess",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p0-31",
+   "creature_id": 67965,
+   "name": "Cargo Crate",
+   "position": [
+    9846.66,
+    -779.5,
+    -6272.43
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 4431 (10, virtual item 1176, TargetGroup creature 67965) at WorldLocation2 48727 (r400) (derived); a crate on the unreferenced anchor 49395 is a guess",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p0-32",
+   "creature_id": 67967,
+   "name": "A Private Sanctum",
+   "position": [
+    9492.72,
+    -788.44,
+    -6079.59
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 4454 (TargetGroup 12276 = Creature2 67967 \"JRNL - ohmna's recording - fragment zero\") (derived); in the Incubation Complex on an unreferenced anchor (48714): a guess",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p0-33",
+   "creature_id": 67968,
+   "name": "To-Do List",
+   "position": [
+    10386.79,
+    -842.4,
+    -6172.37
+   ],
+   "yaw": 0.0,
+   "phase": 0,
+   "provenance": "guess",
+   "basis": "Objective 4455 (TargetGroup 12279 = Creature2 67968 \"JRNL - lucent's recording - fragment zero\") (derived); in the Biomatics Chamber on an unreferenced anchor (49233): a guess",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p1-1",
+   "creature_id": 67991,
+   "name": "E-754 \"Escort\"",
+   "position": [
+    9870.35,
+    -766.12,
+    -5920.76
+   ],
+   "yaw": 167.7,
+   "phase": 1,
+   "provenance": "guess",
+   "basis": "Objective 4422 (trigger volume at WorldLocation2 49225) (derived); Creature2 67991 \"E-754 Escort\" (\"Space Skeech Friendly Escort\", faction 219 neutral) (derived); it waits at the first objective's anchor 48709 (guess)",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p2-1",
+   "creature_id": {
+    "normal": 67999,
+    "veteran": 69681
+   },
+   "name": "R-163 \"Ambusher\"",
+   "position": [
+    9892.72,
+    -781.19,
+    -6040.75
+   ],
+   "yaw": 13.8,
+   "phase": 2,
+   "provenance": "guess",
+   "basis": "Objective 4425 (Exterminate, at WorldLocation2 49225) (derived); Creature2 67999 \"R-163 Ambusher\" / 68000 \"T-271 Trapper\" (\"Opening Ambush\": derived); the six unreferenced anchors 49404 49405 49413 49298 49393 48719 stand within 15 m of the ambush anchor (derived), eight ambushers on them is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p2-2",
+   "creature_id": {
+    "normal": 68000,
+    "veteran": 69682
+   },
+   "name": "T-271 \"Trapper\"",
+   "position": [
+    9897.21,
+    -782.82,
+    -6037.25
+   ],
+   "yaw": -27.8,
+   "phase": 2,
+   "provenance": "guess",
+   "basis": "Objective 4425 (Exterminate, at WorldLocation2 49225) (derived); Creature2 67999 \"R-163 Ambusher\" / 68000 \"T-271 Trapper\" (\"Opening Ambush\": derived); the six unreferenced anchors 49404 49405 49413 49298 49393 48719 stand within 15 m of the ambush anchor (derived), eight ambushers on them is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p2-3",
+   "creature_id": {
+    "normal": 67999,
+    "veteran": 69681
+   },
+   "name": "R-163 \"Ambusher\"",
+   "position": [
+    9890.39,
+    -783.03,
+    -6052.18
+   ],
+   "yaw": 12.5,
+   "phase": 2,
+   "provenance": "guess",
+   "basis": "Objective 4425 (Exterminate, at WorldLocation2 49225) (derived); Creature2 67999 \"R-163 Ambusher\" / 68000 \"T-271 Trapper\" (\"Opening Ambush\": derived); the six unreferenced anchors 49404 49405 49413 49298 49393 48719 stand within 15 m of the ambush anchor (derived), eight ambushers on them is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p2-4",
+   "creature_id": {
+    "normal": 68000,
+    "veteran": 69682
+   },
+   "name": "T-271 \"Trapper\"",
+   "position": [
+    9894.96,
+    -783.44,
+    -6050.15
+   ],
+   "yaw": -0.7,
+   "phase": 2,
+   "provenance": "guess",
+   "basis": "Objective 4425 (Exterminate, at WorldLocation2 49225) (derived); Creature2 67999 \"R-163 Ambusher\" / 68000 \"T-271 Trapper\" (\"Opening Ambush\": derived); the six unreferenced anchors 49404 49405 49413 49298 49393 48719 stand within 15 m of the ambush anchor (derived), eight ambushers on them is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p2-5",
+   "creature_id": {
+    "normal": 67999,
+    "veteran": 69681
+   },
+   "name": "R-163 \"Ambusher\"",
+   "position": [
+    9885.62,
+    -783.05,
+    -6071.16
+   ],
+   "yaw": 13.3,
+   "phase": 2,
+   "provenance": "guess",
+   "basis": "Objective 4425 (Exterminate, at WorldLocation2 49225) (derived); Creature2 67999 \"R-163 Ambusher\" / 68000 \"T-271 Trapper\" (\"Opening Ambush\": derived); the six unreferenced anchors 49404 49405 49413 49298 49393 48719 stand within 15 m of the ambush anchor (derived), eight ambushers on them is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p2-6",
+   "creature_id": {
+    "normal": 68000,
+    "veteran": 69682
+   },
+   "name": "T-271 \"Trapper\"",
+   "position": [
+    9888.97,
+    -782.96,
+    -6069.99
+   ],
+   "yaw": 8.7,
+   "phase": 2,
+   "provenance": "guess",
+   "basis": "Objective 4425 (Exterminate, at WorldLocation2 49225) (derived); Creature2 67999 \"R-163 Ambusher\" / 68000 \"T-271 Trapper\" (\"Opening Ambush\": derived); the six unreferenced anchors 49404 49405 49413 49298 49393 48719 stand within 15 m of the ambush anchor (derived), eight ambushers on them is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p2-7",
+   "creature_id": {
+    "normal": 67999,
+    "veteran": 69681
+   },
+   "name": "R-163 \"Ambusher\"",
+   "position": [
+    9894.73,
+    -783.36,
+    -6023.54
+   ],
+   "yaw": 180.0,
+   "phase": 2,
+   "provenance": "guess",
+   "basis": "Objective 4425 (Exterminate, at WorldLocation2 49225) (derived); Creature2 67999 \"R-163 Ambusher\" / 68000 \"T-271 Trapper\" (\"Opening Ambush\": derived); the six unreferenced anchors 49404 49405 49413 49298 49393 48719 stand within 15 m of the ambush anchor (derived), eight ambushers on them is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p2-8",
+   "creature_id": {
+    "normal": 68000,
+    "veteran": 69682
+   },
+   "name": "T-271 \"Trapper\"",
+   "position": [
+    9894.73,
+    -783.36,
+    -6041.54
+   ],
+   "yaw": 0.0,
+   "phase": 2,
+   "provenance": "guess",
+   "basis": "Objective 4425 (Exterminate, at WorldLocation2 49225) (derived); Creature2 67999 \"R-163 Ambusher\" / 68000 \"T-271 Trapper\" (\"Opening Ambush\": derived); the six unreferenced anchors 49404 49405 49413 49298 49393 48719 stand within 15 m of the ambush anchor (derived), eight ambushers on them is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-1",
+   "creature_id": 67966,
+   "name": "Crewmate Jo",
+   "position": [
+    9400.07,
+    -789.59,
+    -6081.26
+   ],
+   "yaw": 0.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Objective 4424 (TargetGroup 12274 = Creature2 67966) at WorldLocation2 48716 (derived)",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p3-2",
+   "creature_id": 68811,
+   "name": "Xenobite Egg Small",
+   "position": [
+    9673.94,
+    -767.57,
+    -6099.74
+   ],
+   "yaw": 0.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-3",
+   "creature_id": 68812,
+   "name": "Xenobite Egg Large",
+   "position": [
+    9670.19,
+    -767.57,
+    -6097.57
+   ],
+   "yaw": 0.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-4",
+   "creature_id": 68811,
+   "name": "Xenobite Egg Small",
+   "position": [
+    9670.19,
+    -767.57,
+    -6101.91
+   ],
+   "yaw": 0.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-5",
+   "creature_id": 68812,
+   "name": "Xenobite Egg Large",
+   "position": [
+    9696.44,
+    -767.61,
+    -6095.56
+   ],
+   "yaw": 0.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-6",
+   "creature_id": 68811,
+   "name": "Xenobite Egg Small",
+   "position": [
+    9692.17,
+    -767.61,
+    -6096.31
+   ],
+   "yaw": 0.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-7",
+   "creature_id": 68812,
+   "name": "Xenobite Egg Large",
+   "position": [
+    9694.95,
+    -767.61,
+    -6099.63
+   ],
+   "yaw": 0.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-8",
+   "creature_id": 68811,
+   "name": "Xenobite Egg Small",
+   "position": [
+    9630.74,
+    -775.16,
+    -6090.98
+   ],
+   "yaw": 0.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-9",
+   "creature_id": 68812,
+   "name": "Xenobite Egg Large",
+   "position": [
+    9627.96,
+    -775.16,
+    -6094.3
+   ],
+   "yaw": 0.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-10",
+   "creature_id": 68811,
+   "name": "Xenobite Egg Small",
+   "position": [
+    9632.23,
+    -775.16,
+    -6095.05
+   ],
+   "yaw": 0.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-11",
+   "creature_id": 68812,
+   "name": "Xenobite Egg Large",
+   "position": [
+    9611.65,
+    -775.93,
+    -6093.51
+   ],
+   "yaw": 0.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-12",
+   "creature_id": 68811,
+   "name": "Xenobite Egg Small",
+   "position": [
+    9611.65,
+    -775.93,
+    -6097.85
+   ],
+   "yaw": 0.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-13",
+   "creature_id": 68812,
+   "name": "Xenobite Egg Large",
+   "position": [
+    9615.4,
+    -775.93,
+    -6095.68
+   ],
+   "yaw": 0.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-14",
+   "creature_id": 68811,
+   "name": "Xenobite Egg Small",
+   "position": [
+    9557.02,
+    -783.76,
+    -6086.29
+   ],
+   "yaw": 0.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-15",
+   "creature_id": 68812,
+   "name": "Xenobite Egg Large",
+   "position": [
+    9559.8,
+    -783.76,
+    -6089.61
+   ],
+   "yaw": 0.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-16",
+   "creature_id": 68811,
+   "name": "Xenobite Egg Small",
+   "position": [
+    9561.29,
+    -783.76,
+    -6085.54
+   ],
+   "yaw": 0.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-17",
+   "creature_id": 68812,
+   "name": "Xenobite Egg Large",
+   "position": [
+    9520.58,
+    -789.01,
+    -6078.87
+   ],
+   "yaw": 0.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-18",
+   "creature_id": 68811,
+   "name": "Xenobite Egg Small",
+   "position": [
+    9524.85,
+    -789.01,
+    -6079.62
+   ],
+   "yaw": 0.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-19",
+   "creature_id": 68812,
+   "name": "Xenobite Egg Large",
+   "position": [
+    9523.36,
+    -789.01,
+    -6075.55
+   ],
+   "yaw": 0.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-20",
+   "creature_id": 68811,
+   "name": "Xenobite Egg Small",
+   "position": [
+    9523.56,
+    -788.44,
+    -6080.82
+   ],
+   "yaw": 0.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-21",
+   "creature_id": 68812,
+   "name": "Xenobite Egg Large",
+   "position": [
+    9527.31,
+    -788.44,
+    -6078.65
+   ],
+   "yaw": 0.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-22",
+   "creature_id": 68811,
+   "name": "Xenobite Egg Small",
+   "position": [
+    9523.56,
+    -788.44,
+    -6076.48
+   ],
+   "yaw": 0.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-23",
+   "creature_id": 68812,
+   "name": "Xenobite Egg Large",
+   "position": [
+    9493.15,
+    -788.44,
+    -6082.05
+   ],
+   "yaw": 0.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-24",
+   "creature_id": 68811,
+   "name": "Xenobite Egg Small",
+   "position": [
+    9494.64,
+    -788.44,
+    -6077.98
+   ],
+   "yaw": 0.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-25",
+   "creature_id": 68812,
+   "name": "Xenobite Egg Large",
+   "position": [
+    9490.37,
+    -788.44,
+    -6078.73
+   ],
+   "yaw": 0.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-26",
+   "creature_id": 68811,
+   "name": "Xenobite Egg Small",
+   "position": [
+    9673.36,
+    -767.57,
+    -6101.35
+   ],
+   "yaw": 0.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-27",
+   "creature_id": 68812,
+   "name": "Xenobite Egg Large",
+   "position": [
+    9671.87,
+    -767.57,
+    -6097.28
+   ],
+   "yaw": 0.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-28",
+   "creature_id": 68811,
+   "name": "Xenobite Egg Small",
+   "position": [
+    9669.09,
+    -767.57,
+    -6100.6
+   ],
+   "yaw": 0.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-29",
+   "creature_id": 68812,
+   "name": "Xenobite Egg Large",
+   "position": [
+    9697.02,
+    -767.61,
+    -6097.17
+   ],
+   "yaw": 0.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-30",
+   "creature_id": 68811,
+   "name": "Xenobite Egg Small",
+   "position": [
+    9693.27,
+    -767.61,
+    -6095.0
+   ],
+   "yaw": 0.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-31",
+   "creature_id": 68812,
+   "name": "Xenobite Egg Large",
+   "position": [
+    9693.27,
+    -767.61,
+    -6099.34
+   ],
+   "yaw": 0.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Objective 4632 (30, WorldLocation2 48521) (derived); Creature2 68811 Xenobite Egg Small / 68812 Large (faction 248, \"Quest Object\"); three eggs on each of ten anchors of the corridor (the unreferenced anchors between the airlock and the Prototypes) is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-32",
+   "creature_id": {
+    "normal": 67551,
+    "veteran": 69667
+   },
+   "name": "W-672 \"Crawler\"",
+   "position": [
+    9633.81,
+    -775.16,
+    -6093.44
+   ],
+   "yaw": -90.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Xenobyte wing trash: Creature2 67551 \"W-672 Crawler\" / 67553 \"C-249 Creeper\" (\"Deep Space Crawler / Creeper\", faction 248, derived) in the Incubation Complex; a pair on the unreferenced anchor 49300 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-33",
+   "creature_id": {
+    "normal": 67553,
+    "veteran": 69668
+   },
+   "name": "C-249 \"Creeper\"",
+   "position": [
+    9626.81,
+    -775.16,
+    -6093.44
+   ],
+   "yaw": 90.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Xenobyte wing trash: Creature2 67551 \"W-672 Crawler\" / 67553 \"C-249 Creeper\" (\"Deep Space Crawler / Creeper\", faction 248, derived) in the Incubation Complex; a pair on the unreferenced anchor 49300 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-34",
+   "creature_id": {
+    "normal": 67551,
+    "veteran": 69667
+   },
+   "name": "W-672 \"Crawler\"",
+   "position": [
+    9616.4,
+    -775.93,
+    -6095.68
+   ],
+   "yaw": -90.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Xenobyte wing trash: Creature2 67551 \"W-672 Crawler\" / 67553 \"C-249 Creeper\" (\"Deep Space Crawler / Creeper\", faction 248, derived) in the Incubation Complex; a pair on the unreferenced anchor 48720 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-35",
+   "creature_id": {
+    "normal": 67553,
+    "veteran": 69668
+   },
+   "name": "C-249 \"Creeper\"",
+   "position": [
+    9611.15,
+    -775.93,
+    -6092.65
+   ],
+   "yaw": 150.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Xenobyte wing trash: Creature2 67551 \"W-672 Crawler\" / 67553 \"C-249 Creeper\" (\"Deep Space Crawler / Creeper\", faction 248, derived) in the Incubation Complex; a pair on the unreferenced anchor 48720 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-36",
+   "creature_id": {
+    "normal": 67551,
+    "veteran": 69667
+   },
+   "name": "W-672 \"Crawler\"",
+   "position": [
+    9611.15,
+    -775.93,
+    -6098.71
+   ],
+   "yaw": 30.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Xenobyte wing trash: Creature2 67551 \"W-672 Crawler\" / 67553 \"C-249 Creeper\" (\"Deep Space Crawler / Creeper\", faction 248, derived) in the Incubation Complex; a pair on the unreferenced anchor 48720 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-37",
+   "creature_id": {
+    "normal": 67551,
+    "veteran": 69667
+   },
+   "name": "W-672 \"Crawler\"",
+   "position": [
+    9562.87,
+    -783.76,
+    -6087.15
+   ],
+   "yaw": -90.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Xenobyte wing trash: Creature2 67551 \"W-672 Crawler\" / 67553 \"C-249 Creeper\" (\"Deep Space Crawler / Creeper\", faction 248, derived) in the Incubation Complex; a pair on the unreferenced anchor 48721 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-38",
+   "creature_id": {
+    "normal": 67553,
+    "veteran": 69668
+   },
+   "name": "C-249 \"Creeper\"",
+   "position": [
+    9555.87,
+    -783.76,
+    -6087.15
+   ],
+   "yaw": 90.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Xenobyte wing trash: Creature2 67551 \"W-672 Crawler\" / 67553 \"C-249 Creeper\" (\"Deep Space Crawler / Creeper\", faction 248, derived) in the Incubation Complex; a pair on the unreferenced anchor 48721 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-39",
+   "creature_id": {
+    "normal": 67551,
+    "veteran": 69667
+   },
+   "name": "W-672 \"Crawler\"",
+   "position": [
+    9526.43,
+    -789.01,
+    -6078.01
+   ],
+   "yaw": -90.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Xenobyte wing trash: Creature2 67551 \"W-672 Crawler\" / 67553 \"C-249 Creeper\" (\"Deep Space Crawler / Creeper\", faction 248, derived) in the Incubation Complex; a pair on the unreferenced anchor 49352 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-40",
+   "creature_id": {
+    "normal": 67553,
+    "veteran": 69668
+   },
+   "name": "C-249 \"Creeper\"",
+   "position": [
+    9521.18,
+    -789.01,
+    -6074.98
+   ],
+   "yaw": 150.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Xenobyte wing trash: Creature2 67551 \"W-672 Crawler\" / 67553 \"C-249 Creeper\" (\"Deep Space Crawler / Creeper\", faction 248, derived) in the Incubation Complex; a pair on the unreferenced anchor 49352 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-41",
+   "creature_id": {
+    "normal": 67551,
+    "veteran": 69667
+   },
+   "name": "W-672 \"Crawler\"",
+   "position": [
+    9521.18,
+    -789.01,
+    -6081.04
+   ],
+   "yaw": 30.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Xenobyte wing trash: Creature2 67551 \"W-672 Crawler\" / 67553 \"C-249 Creeper\" (\"Deep Space Crawler / Creeper\", faction 248, derived) in the Incubation Complex; a pair on the unreferenced anchor 49352 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-42",
+   "creature_id": {
+    "normal": 67551,
+    "veteran": 69667
+   },
+   "name": "W-672 \"Crawler\"",
+   "position": [
+    9528.31,
+    -788.44,
+    -6078.65
+   ],
+   "yaw": -90.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Xenobyte wing trash: Creature2 67551 \"W-672 Crawler\" / 67553 \"C-249 Creeper\" (\"Deep Space Crawler / Creeper\", faction 248, derived) in the Incubation Complex; a pair on the unreferenced anchor 49353 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-43",
+   "creature_id": {
+    "normal": 67553,
+    "veteran": 69668
+   },
+   "name": "C-249 \"Creeper\"",
+   "position": [
+    9521.31,
+    -788.44,
+    -6078.65
+   ],
+   "yaw": 90.0,
+   "phase": 3,
+   "provenance": "guess",
+   "basis": "Xenobyte wing trash: Creature2 67551 \"W-672 Crawler\" / 67553 \"C-249 Creeper\" (\"Deep Space Crawler / Creeper\", faction 248, derived) in the Incubation Complex; a pair on the unreferenced anchor 49353 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p3-44",
+   "creature_id": {
+    "normal": 67526,
+    "veteran": 69672
+   },
+   "name": "Prototype Alpha",
+   "position": [
+    9455.15,
+    -790.86,
+    -6142.98
+   ],
+   "yaw": 79.0,
+   "phase": 3,
+   "provenance": "derived",
+   "basis": "Objective 4423 at WorldLocation2 49360 (derived); TargetGroup 12269 = Creature2 67526 / 69672 (derived)",
+   "faction1": 248,
+   "faction2": 248,
+   "role": "boss",
+   "encounter": "alpha"
+  },
+  {
+   "id": "p3-45",
+   "creature_id": {
+    "normal": 67527,
+    "veteran": 69673
+   },
+   "name": "Prototype Beta",
+   "position": [
+    9401.43,
+    -787.82,
+    -6085.2
+   ],
+   "yaw": 92.6,
+   "phase": 3,
+   "provenance": "derived",
+   "basis": "Objective 4449 at WorldLocation2 48715 (derived); TargetGroup 12270 = Creature2 67527 / 69673 (derived)",
+   "faction1": 248,
+   "faction2": 248,
+   "role": "boss",
+   "encounter": "beta"
+  },
+  {
+   "id": "p3-46",
+   "creature_id": {
+    "normal": 67528,
+    "veteran": 69674
+   },
+   "name": "Prototype Delta",
+   "position": [
+    9468.93,
+    -776.34,
+    -6051.68
+   ],
+   "yaw": 102.1,
+   "phase": 3,
+   "provenance": "derived",
+   "basis": "Objective 4450 at WorldLocation2 49359 (derived); TargetGroup 12271 = Creature2 67528 / 69674 (derived)",
+   "faction1": 248,
+   "faction2": 248,
+   "role": "boss",
+   "encounter": "delta"
+  },
+  {
+   "id": "p4-1",
+   "creature_id": 67931,
+   "name": "Crewmate Syrus",
+   "position": [
+    10474.81,
+    -841.77,
+    -6171.14
+   ],
+   "yaw": 0.0,
+   "phase": 4,
+   "provenance": "derived",
+   "basis": "Objective 4432 (TargetGroup 12264 = Creature2 67931) at WorldLocation2 48726 (derived)",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p4-2",
+   "creature_id": 68856,
+   "name": "Facility Defense Control Panel",
+   "position": [
+    10479.51,
+    -841.77,
+    -6169.43
+   ],
+   "yaw": -110.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Objective 4635 (3, TargetGroup 12461 = Creature2 68856) at WorldLocation2 48726 (derived); three panels in a ring round the anchor is a guess",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p4-3",
+   "creature_id": 68856,
+   "name": "Facility Defense Control Panel",
+   "position": [
+    10470.98,
+    -841.77,
+    -6167.93
+   ],
+   "yaw": 130.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Objective 4635 (3, TargetGroup 12461 = Creature2 68856) at WorldLocation2 48726 (derived); three panels in a ring round the anchor is a guess",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p4-4",
+   "creature_id": 68856,
+   "name": "Facility Defense Control Panel",
+   "position": [
+    10473.94,
+    -841.77,
+    -6176.06
+   ],
+   "yaw": 10.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Objective 4635 (3, TargetGroup 12461 = Creature2 68856) at WorldLocation2 48726 (derived); three panels in a ring round the anchor is a guess",
+   "faction1": 219,
+   "faction2": 219
+  },
+  {
+   "id": "p4-5",
+   "creature_id": {
+    "normal": 69088,
+    "veteran": 69664
+   },
+   "name": "Project \"Matron\"",
+   "position": [
+    10466.96,
+    -841.98,
+    -6148.09
+   ],
+   "yaw": -110.3,
+   "phase": 4,
+   "provenance": "derived",
+   "basis": "Objective 4417Matron\" inside the Biomatics Chamber\" at WorldLocation2 48723 (derived); TargetGroup 12255 = Creature2 69088 / 69664 (derived)",
+   "faction1": 248,
+   "faction2": 248,
+   "role": "boss",
+   "encounter": "matron"
+  },
+  {
+   "id": "p4-6",
+   "creature_id": {
+    "normal": 67516,
+    "veteran": 69629
+   },
+   "name": "B-819 \"Brawler\"",
+   "position": [
+    10130.47,
+    -778.43,
+    -6117.57
+   ],
+   "yaw": -90.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Gronyx wing trash: Space Skeech (Creature2 67516 / 67518 / 67519 / 67520 and the \"Exploder\" K-486 Striker 68883, faction 248, derived) in the Biomatics Chamber; a pack on the unreferenced anchor 49340 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p4-7",
+   "creature_id": {
+    "normal": 67518,
+    "veteran": 69630
+   },
+   "name": "F-628 \"Fighter\"",
+   "position": [
+    10126.97,
+    -778.43,
+    -6114.07
+   ],
+   "yaw": 180.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Gronyx wing trash: Space Skeech (Creature2 67516 / 67518 / 67519 / 67520 and the \"Exploder\" K-486 Striker 68883, faction 248, derived) in the Biomatics Chamber; a pack on the unreferenced anchor 49340 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p4-8",
+   "creature_id": {
+    "normal": 67519,
+    "veteran": 69631
+   },
+   "name": "Z-537 \"Berserker\"",
+   "position": [
+    10123.47,
+    -778.43,
+    -6117.57
+   ],
+   "yaw": 90.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Gronyx wing trash: Space Skeech (Creature2 67516 / 67518 / 67519 / 67520 and the \"Exploder\" K-486 Striker 68883, faction 248, derived) in the Biomatics Chamber; a pack on the unreferenced anchor 49340 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p4-9",
+   "creature_id": {
+    "normal": 68883,
+    "veteran": 69687
+   },
+   "name": "K-486 \"Striker\"",
+   "position": [
+    10126.97,
+    -778.43,
+    -6121.07
+   ],
+   "yaw": 0.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Gronyx wing trash: Space Skeech (Creature2 67516 / 67518 / 67519 / 67520 and the \"Exploder\" K-486 Striker 68883, faction 248, derived) in the Biomatics Chamber; a pack on the unreferenced anchor 49340 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p4-10",
+   "creature_id": {
+    "normal": 67518,
+    "veteran": 69630
+   },
+   "name": "F-628 \"Fighter\"",
+   "position": [
+    10138.7,
+    -781.09,
+    -6117.77
+   ],
+   "yaw": -90.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Gronyx wing trash: Space Skeech (Creature2 67516 / 67518 / 67519 / 67520 and the \"Exploder\" K-486 Striker 68883, faction 248, derived) in the Biomatics Chamber; a pack on the unreferenced anchor 49351 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p4-11",
+   "creature_id": {
+    "normal": 67519,
+    "veteran": 69631
+   },
+   "name": "Z-537 \"Berserker\"",
+   "position": [
+    10133.45,
+    -781.09,
+    -6114.74
+   ],
+   "yaw": 150.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Gronyx wing trash: Space Skeech (Creature2 67516 / 67518 / 67519 / 67520 and the \"Exploder\" K-486 Striker 68883, faction 248, derived) in the Biomatics Chamber; a pack on the unreferenced anchor 49351 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p4-12",
+   "creature_id": {
+    "normal": 67520,
+    "veteran": 69632
+   },
+   "name": "S-346 \"Shaman\"",
+   "position": [
+    10133.45,
+    -781.09,
+    -6120.8
+   ],
+   "yaw": 30.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Gronyx wing trash: Space Skeech (Creature2 67516 / 67518 / 67519 / 67520 and the \"Exploder\" K-486 Striker 68883, faction 248, derived) in the Biomatics Chamber; a pack on the unreferenced anchor 49351 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p4-13",
+   "creature_id": {
+    "normal": 67519,
+    "veteran": 69631
+   },
+   "name": "Z-537 \"Berserker\"",
+   "position": [
+    10179.02,
+    -800.73,
+    -6117.67
+   ],
+   "yaw": -90.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Gronyx wing trash: Space Skeech (Creature2 67516 / 67518 / 67519 / 67520 and the \"Exploder\" K-486 Striker 68883, faction 248, derived) in the Biomatics Chamber; a pack on the unreferenced anchor 49230 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p4-14",
+   "creature_id": {
+    "normal": 67520,
+    "veteran": 69632
+   },
+   "name": "S-346 \"Shaman\"",
+   "position": [
+    10173.77,
+    -800.73,
+    -6114.64
+   ],
+   "yaw": 150.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Gronyx wing trash: Space Skeech (Creature2 67516 / 67518 / 67519 / 67520 and the \"Exploder\" K-486 Striker 68883, faction 248, derived) in the Biomatics Chamber; a pack on the unreferenced anchor 49230 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p4-15",
+   "creature_id": {
+    "normal": 67516,
+    "veteran": 69629
+   },
+   "name": "B-819 \"Brawler\"",
+   "position": [
+    10173.77,
+    -800.73,
+    -6120.7
+   ],
+   "yaw": 30.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Gronyx wing trash: Space Skeech (Creature2 67516 / 67518 / 67519 / 67520 and the \"Exploder\" K-486 Striker 68883, faction 248, derived) in the Biomatics Chamber; a pack on the unreferenced anchor 49230 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p4-16",
+   "creature_id": {
+    "normal": 67520,
+    "veteran": 69632
+   },
+   "name": "S-346 \"Shaman\"",
+   "position": [
+    10191.74,
+    -807.5,
+    -6117.22
+   ],
+   "yaw": -90.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Gronyx wing trash: Space Skeech (Creature2 67516 / 67518 / 67519 / 67520 and the \"Exploder\" K-486 Striker 68883, faction 248, derived) in the Biomatics Chamber; a pack on the unreferenced anchor 49301 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p4-17",
+   "creature_id": {
+    "normal": 67516,
+    "veteran": 69629
+   },
+   "name": "B-819 \"Brawler\"",
+   "position": [
+    10188.24,
+    -807.5,
+    -6113.72
+   ],
+   "yaw": 180.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Gronyx wing trash: Space Skeech (Creature2 67516 / 67518 / 67519 / 67520 and the \"Exploder\" K-486 Striker 68883, faction 248, derived) in the Biomatics Chamber; a pack on the unreferenced anchor 49301 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p4-18",
+   "creature_id": {
+    "normal": 67518,
+    "veteran": 69630
+   },
+   "name": "F-628 \"Fighter\"",
+   "position": [
+    10184.74,
+    -807.5,
+    -6117.22
+   ],
+   "yaw": 90.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Gronyx wing trash: Space Skeech (Creature2 67516 / 67518 / 67519 / 67520 and the \"Exploder\" K-486 Striker 68883, faction 248, derived) in the Biomatics Chamber; a pack on the unreferenced anchor 49301 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p4-19",
+   "creature_id": {
+    "normal": 68883,
+    "veteran": 69687
+   },
+   "name": "K-486 \"Striker\"",
+   "position": [
+    10188.24,
+    -807.5,
+    -6120.72
+   ],
+   "yaw": 0.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Gronyx wing trash: Space Skeech (Creature2 67516 / 67518 / 67519 / 67520 and the \"Exploder\" K-486 Striker 68883, faction 248, derived) in the Biomatics Chamber; a pack on the unreferenced anchor 49301 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p4-20",
+   "creature_id": {
+    "normal": 67516,
+    "veteran": 69629
+   },
+   "name": "B-819 \"Brawler\"",
+   "position": [
+    10201.71,
+    -808.44,
+    -6117.74
+   ],
+   "yaw": -90.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Gronyx wing trash: Space Skeech (Creature2 67516 / 67518 / 67519 / 67520 and the \"Exploder\" K-486 Striker 68883, faction 248, derived) in the Biomatics Chamber; a pack on the unreferenced anchor 49348 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p4-21",
+   "creature_id": {
+    "normal": 67518,
+    "veteran": 69630
+   },
+   "name": "F-628 \"Fighter\"",
+   "position": [
+    10196.46,
+    -808.44,
+    -6114.71
+   ],
+   "yaw": 150.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Gronyx wing trash: Space Skeech (Creature2 67516 / 67518 / 67519 / 67520 and the \"Exploder\" K-486 Striker 68883, faction 248, derived) in the Biomatics Chamber; a pack on the unreferenced anchor 49348 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p4-22",
+   "creature_id": {
+    "normal": 67519,
+    "veteran": 69631
+   },
+   "name": "Z-537 \"Berserker\"",
+   "position": [
+    10196.46,
+    -808.44,
+    -6120.77
+   ],
+   "yaw": 30.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Gronyx wing trash: Space Skeech (Creature2 67516 / 67518 / 67519 / 67520 and the \"Exploder\" K-486 Striker 68883, faction 248, derived) in the Biomatics Chamber; a pack on the unreferenced anchor 49348 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p4-23",
+   "creature_id": {
+    "normal": 67518,
+    "veteran": 69630
+   },
+   "name": "F-628 \"Fighter\"",
+   "position": [
+    10225.93,
+    -825.63,
+    -6222.81
+   ],
+   "yaw": -90.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Gronyx wing trash: Space Skeech (Creature2 67516 / 67518 / 67519 / 67520 and the \"Exploder\" K-486 Striker 68883, faction 248, derived) in the Biomatics Chamber; a pack on the unreferenced anchor 49231 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p4-24",
+   "creature_id": {
+    "normal": 67519,
+    "veteran": 69631
+   },
+   "name": "Z-537 \"Berserker\"",
+   "position": [
+    10220.68,
+    -825.63,
+    -6219.78
+   ],
+   "yaw": 150.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Gronyx wing trash: Space Skeech (Creature2 67516 / 67518 / 67519 / 67520 and the \"Exploder\" K-486 Striker 68883, faction 248, derived) in the Biomatics Chamber; a pack on the unreferenced anchor 49231 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p4-25",
+   "creature_id": {
+    "normal": 67520,
+    "veteran": 69632
+   },
+   "name": "S-346 \"Shaman\"",
+   "position": [
+    10220.68,
+    -825.63,
+    -6225.84
+   ],
+   "yaw": 30.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Gronyx wing trash: Space Skeech (Creature2 67516 / 67518 / 67519 / 67520 and the \"Exploder\" K-486 Striker 68883, faction 248, derived) in the Biomatics Chamber; a pack on the unreferenced anchor 49231 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p4-26",
+   "creature_id": {
+    "normal": 67519,
+    "veteran": 69631
+   },
+   "name": "Z-537 \"Berserker\"",
+   "position": [
+    10332.64,
+    -825.59,
+    -6102.75
+   ],
+   "yaw": -90.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Gronyx wing trash: Space Skeech (Creature2 67516 / 67518 / 67519 / 67520 and the \"Exploder\" K-486 Striker 68883, faction 248, derived) in the Biomatics Chamber; a pack on the unreferenced anchor 49232 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p4-27",
+   "creature_id": {
+    "normal": 67520,
+    "veteran": 69632
+   },
+   "name": "S-346 \"Shaman\"",
+   "position": [
+    10329.14,
+    -825.59,
+    -6099.25
+   ],
+   "yaw": 180.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Gronyx wing trash: Space Skeech (Creature2 67516 / 67518 / 67519 / 67520 and the \"Exploder\" K-486 Striker 68883, faction 248, derived) in the Biomatics Chamber; a pack on the unreferenced anchor 49232 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p4-28",
+   "creature_id": {
+    "normal": 67516,
+    "veteran": 69629
+   },
+   "name": "B-819 \"Brawler\"",
+   "position": [
+    10325.64,
+    -825.59,
+    -6102.75
+   ],
+   "yaw": 90.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Gronyx wing trash: Space Skeech (Creature2 67516 / 67518 / 67519 / 67520 and the \"Exploder\" K-486 Striker 68883, faction 248, derived) in the Biomatics Chamber; a pack on the unreferenced anchor 49232 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p4-29",
+   "creature_id": {
+    "normal": 68883,
+    "veteran": 69687
+   },
+   "name": "K-486 \"Striker\"",
+   "position": [
+    10329.14,
+    -825.59,
+    -6106.25
+   ],
+   "yaw": 0.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Gronyx wing trash: Space Skeech (Creature2 67516 / 67518 / 67519 / 67520 and the \"Exploder\" K-486 Striker 68883, faction 248, derived) in the Biomatics Chamber; a pack on the unreferenced anchor 49232 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p4-30",
+   "creature_id": {
+    "normal": 67520,
+    "veteran": 69632
+   },
+   "name": "S-346 \"Shaman\"",
+   "position": [
+    10358.07,
+    -825.23,
+    -6098.54
+   ],
+   "yaw": -90.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Gronyx wing trash: Space Skeech (Creature2 67516 / 67518 / 67519 / 67520 and the \"Exploder\" K-486 Striker 68883, faction 248, derived) in the Biomatics Chamber; a pack on the unreferenced anchor 49345 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p4-31",
+   "creature_id": {
+    "normal": 67516,
+    "veteran": 69629
+   },
+   "name": "B-819 \"Brawler\"",
+   "position": [
+    10352.82,
+    -825.23,
+    -6095.51
+   ],
+   "yaw": 150.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Gronyx wing trash: Space Skeech (Creature2 67516 / 67518 / 67519 / 67520 and the \"Exploder\" K-486 Striker 68883, faction 248, derived) in the Biomatics Chamber; a pack on the unreferenced anchor 49345 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p4-32",
+   "creature_id": {
+    "normal": 67518,
+    "veteran": 69630
+   },
+   "name": "F-628 \"Fighter\"",
+   "position": [
+    10352.82,
+    -825.23,
+    -6101.57
+   ],
+   "yaw": 30.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Gronyx wing trash: Space Skeech (Creature2 67516 / 67518 / 67519 / 67520 and the \"Exploder\" K-486 Striker 68883, faction 248, derived) in the Biomatics Chamber; a pack on the unreferenced anchor 49345 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p4-33",
+   "creature_id": {
+    "normal": 67516,
+    "veteran": 69629
+   },
+   "name": "B-819 \"Brawler\"",
+   "position": [
+    10308.48,
+    -825.18,
+    -6107.1
+   ],
+   "yaw": -90.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Gronyx wing trash: Space Skeech (Creature2 67516 / 67518 / 67519 / 67520 and the \"Exploder\" K-486 Striker 68883, faction 248, derived) in the Biomatics Chamber; a pack on the unreferenced anchor 49350 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p4-34",
+   "creature_id": {
+    "normal": 67518,
+    "veteran": 69630
+   },
+   "name": "F-628 \"Fighter\"",
+   "position": [
+    10303.23,
+    -825.18,
+    -6104.07
+   ],
+   "yaw": 150.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Gronyx wing trash: Space Skeech (Creature2 67516 / 67518 / 67519 / 67520 and the \"Exploder\" K-486 Striker 68883, faction 248, derived) in the Biomatics Chamber; a pack on the unreferenced anchor 49350 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p4-35",
+   "creature_id": {
+    "normal": 67519,
+    "veteran": 69631
+   },
+   "name": "Z-537 \"Berserker\"",
+   "position": [
+    10303.23,
+    -825.18,
+    -6110.13
+   ],
+   "yaw": 30.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Gronyx wing trash: Space Skeech (Creature2 67516 / 67518 / 67519 / 67520 and the \"Exploder\" K-486 Striker 68883, faction 248, derived) in the Biomatics Chamber; a pack on the unreferenced anchor 49350 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p4-36",
+   "creature_id": {
+    "normal": 67518,
+    "veteran": 69630
+   },
+   "name": "F-628 \"Fighter\"",
+   "position": [
+    10274.6,
+    -812.93,
+    -6193.35
+   ],
+   "yaw": -90.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Gronyx wing trash: Space Skeech (Creature2 67516 / 67518 / 67519 / 67520 and the \"Exploder\" K-486 Striker 68883, faction 248, derived) in the Biomatics Chamber; a pack on the unreferenced anchor 49355 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p4-37",
+   "creature_id": {
+    "normal": 67519,
+    "veteran": 69631
+   },
+   "name": "Z-537 \"Berserker\"",
+   "position": [
+    10271.1,
+    -812.93,
+    -6189.85
+   ],
+   "yaw": 180.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Gronyx wing trash: Space Skeech (Creature2 67516 / 67518 / 67519 / 67520 and the \"Exploder\" K-486 Striker 68883, faction 248, derived) in the Biomatics Chamber; a pack on the unreferenced anchor 49355 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p4-38",
+   "creature_id": {
+    "normal": 67520,
+    "veteran": 69632
+   },
+   "name": "S-346 \"Shaman\"",
+   "position": [
+    10267.6,
+    -812.93,
+    -6193.35
+   ],
+   "yaw": 90.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Gronyx wing trash: Space Skeech (Creature2 67516 / 67518 / 67519 / 67520 and the \"Exploder\" K-486 Striker 68883, faction 248, derived) in the Biomatics Chamber; a pack on the unreferenced anchor 49355 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p4-39",
+   "creature_id": {
+    "normal": 68883,
+    "veteran": 69687
+   },
+   "name": "K-486 \"Striker\"",
+   "position": [
+    10271.1,
+    -812.93,
+    -6196.85
+   ],
+   "yaw": 0.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Gronyx wing trash: Space Skeech (Creature2 67516 / 67518 / 67519 / 67520 and the \"Exploder\" K-486 Striker 68883, faction 248, derived) in the Biomatics Chamber; a pack on the unreferenced anchor 49355 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p4-40",
+   "creature_id": {
+    "normal": 67519,
+    "veteran": 69631
+   },
+   "name": "Z-537 \"Berserker\"",
+   "position": [
+    10249.87,
+    -823.91,
+    -6271.01
+   ],
+   "yaw": -90.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Gronyx wing trash: Space Skeech (Creature2 67516 / 67518 / 67519 / 67520 and the \"Exploder\" K-486 Striker 68883, faction 248, derived) in the Biomatics Chamber; a pack on the unreferenced anchor 49354 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p4-41",
+   "creature_id": {
+    "normal": 67520,
+    "veteran": 69632
+   },
+   "name": "S-346 \"Shaman\"",
+   "position": [
+    10244.62,
+    -823.91,
+    -6267.98
+   ],
+   "yaw": 150.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Gronyx wing trash: Space Skeech (Creature2 67516 / 67518 / 67519 / 67520 and the \"Exploder\" K-486 Striker 68883, faction 248, derived) in the Biomatics Chamber; a pack on the unreferenced anchor 49354 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p4-42",
+   "creature_id": {
+    "normal": 67516,
+    "veteran": 69629
+   },
+   "name": "B-819 \"Brawler\"",
+   "position": [
+    10244.62,
+    -823.91,
+    -6274.04
+   ],
+   "yaw": 30.0,
+   "phase": 4,
+   "provenance": "guess",
+   "basis": "Gronyx wing trash: Space Skeech (Creature2 67516 / 67518 / 67519 / 67520 and the \"Exploder\" K-486 Striker 68883, faction 248, derived) in the Biomatics Chamber; a pack on the unreferenced anchor 49354 is a guess",
+   "faction1": 248,
+   "faction2": 248
+  },
+  {
+   "id": "p5-1",
+   "creature_id": {
+    "normal": 67522,
+    "veteran": 69635
+   },
+   "name": "Life-Overseer",
+   "position": [
+    9618.16,
+    -815.46,
+    -6481.94
+   ],
+   "yaw": 52.0,
+   "phase": 5,
+   "provenance": "derived",
+   "basis": "Objective 4444 at WorldLocation2 48663 (r5) (derived); TargetGroup 12266 = Creature2 67522 / 69635 (derived)",
+   "faction1": 219,
+   "faction2": 219,
+   "role": "boss",
+   "encounter": "life_overseer"
+  },
+  {
+   "id": "p5-2",
+   "creature_id": 67961,
+   "name": "Captain Hugo",
+   "position": [
+    9597.22,
+    -817.05,
+    -6525.61
+   ],
+   "yaw": 0.0,
+   "phase": 5,
+   "provenance": "derived",
+   "basis": "Objective 4445 (TargetGroup 12267 = Creature2 67961) at WorldLocation2 48674 (derived)",
+   "faction1": 466,
+   "faction2": 466
+  },
+  {
+   "id": "p5-3",
+   "creature_id": 67894,
+   "name": "Overseer's Probe",
+   "position": [
+    9834.67,
+    -780.75,
+    -6313.02
+   ],
+   "yaw": -90.0,
+   "phase": 5,
+   "provenance": "guess",
+   "basis": "Pell wing trash: Creature2 67894 \"Overseer's Probe\" / 67895 \"Overseer's Detector\" (\"Pell Probe / Detector\", faction 218) and 68822 \"Floatibolli\" in the Creche (derived); a pack on the unreferenced anchor 48672 is a guess",
+   "faction1": 218,
+   "faction2": 218
+  },
+  {
+   "id": "p5-4",
+   "creature_id": 67895,
+   "name": "Overseer's Detector",
+   "position": [
+    9828.67,
+    -780.75,
+    -6313.02
+   ],
+   "yaw": 90.0,
+   "phase": 5,
+   "provenance": "guess",
+   "basis": "Pell wing trash: Creature2 67894 \"Overseer's Probe\" / 67895 \"Overseer's Detector\" (\"Pell Probe / Detector\", faction 218) and 68822 \"Floatibolli\" in the Creche (derived); a pack on the unreferenced anchor 48672 is a guess",
+   "faction1": 218,
+   "faction2": 218
+  },
+  {
+   "id": "p5-5",
+   "creature_id": 67894,
+   "name": "Overseer's Probe",
+   "position": [
+    9832.71,
+    -780.66,
+    -6325.01
+   ],
+   "yaw": -90.0,
+   "phase": 5,
+   "provenance": "guess",
+   "basis": "Pell wing trash: Creature2 67894 \"Overseer's Probe\" / 67895 \"Overseer's Detector\" (\"Pell Probe / Detector\", faction 218) and 68822 \"Floatibolli\" in the Creche (derived); a pack on the unreferenced anchor 49342 is a guess",
+   "faction1": 218,
+   "faction2": 218
+  },
+  {
+   "id": "p5-6",
+   "creature_id": 67895,
+   "name": "Overseer's Detector",
+   "position": [
+    9828.21,
+    -780.66,
+    -6322.41
+   ],
+   "yaw": 150.0,
+   "phase": 5,
+   "provenance": "guess",
+   "basis": "Pell wing trash: Creature2 67894 \"Overseer's Probe\" / 67895 \"Overseer's Detector\" (\"Pell Probe / Detector\", faction 218) and 68822 \"Floatibolli\" in the Creche (derived); a pack on the unreferenced anchor 49342 is a guess",
+   "faction1": 218,
+   "faction2": 218
+  },
+  {
+   "id": "p5-7",
+   "creature_id": 67894,
+   "name": "Overseer's Probe",
+   "position": [
+    9828.21,
+    -780.66,
+    -6327.61
+   ],
+   "yaw": 30.0,
+   "phase": 5,
+   "provenance": "guess",
+   "basis": "Pell wing trash: Creature2 67894 \"Overseer's Probe\" / 67895 \"Overseer's Detector\" (\"Pell Probe / Detector\", faction 218) and 68822 \"Floatibolli\" in the Creche (derived); a pack on the unreferenced anchor 49342 is a guess",
+   "faction1": 218,
+   "faction2": 218
+  },
+  {
+   "id": "p5-8",
+   "creature_id": 68822,
+   "name": "Floatibolli",
+   "position": [
+    9813.66,
+    -797.6,
+    -6372.56
+   ],
+   "yaw": -90.0,
+   "phase": 5,
+   "provenance": "guess",
+   "basis": "Pell wing trash: Creature2 67894 \"Overseer's Probe\" / 67895 \"Overseer's Detector\" (\"Pell Probe / Detector\", faction 218) and 68822 \"Floatibolli\" in the Creche (derived); a pack on the unreferenced anchor 49302 is a guess",
+   "faction1": 358,
+   "faction2": 358
+  },
+  {
+   "id": "p5-9",
+   "creature_id": 68822,
+   "name": "Floatibolli",
+   "position": [
+    9807.66,
+    -797.6,
+    -6372.56
+   ],
+   "yaw": 90.0,
+   "phase": 5,
+   "provenance": "guess",
+   "basis": "Pell wing trash: Creature2 67894 \"Overseer's Probe\" / 67895 \"Overseer's Detector\" (\"Pell Probe / Detector\", faction 218) and 68822 \"Floatibolli\" in the Creche (derived); a pack on the unreferenced anchor 49302 is a guess",
+   "faction1": 358,
+   "faction2": 358
+  },
+  {
+   "id": "p5-10",
+   "creature_id": 67894,
+   "name": "Overseer's Probe",
+   "position": [
+    9727.15,
+    -817.22,
+    -6428.4
+   ],
+   "yaw": -90.0,
+   "phase": 5,
+   "provenance": "guess",
+   "basis": "Pell wing trash: Creature2 67894 \"Overseer's Probe\" / 67895 \"Overseer's Detector\" (\"Pell Probe / Detector\", faction 218) and 68822 \"Floatibolli\" in the Creche (derived); a pack on the unreferenced anchor 48664 is a guess",
+   "faction1": 218,
+   "faction2": 218
+  },
+  {
+   "id": "p5-11",
+   "creature_id": 67895,
+   "name": "Overseer's Detector",
+   "position": [
+    9722.65,
+    -817.22,
+    -6425.8
+   ],
+   "yaw": 150.0,
+   "phase": 5,
+   "provenance": "guess",
+   "basis": "Pell wing trash: Creature2 67894 \"Overseer's Probe\" / 67895 \"Overseer's Detector\" (\"Pell Probe / Detector\", faction 218) and 68822 \"Floatibolli\" in the Creche (derived); a pack on the unreferenced anchor 48664 is a guess",
+   "faction1": 218,
+   "faction2": 218
+  },
+  {
+   "id": "p5-12",
+   "creature_id": 67894,
+   "name": "Overseer's Probe",
+   "position": [
+    9722.65,
+    -817.22,
+    -6431.0
+   ],
+   "yaw": 30.0,
+   "phase": 5,
+   "provenance": "guess",
+   "basis": "Pell wing trash: Creature2 67894 \"Overseer's Probe\" / 67895 \"Overseer's Detector\" (\"Pell Probe / Detector\", faction 218) and 68822 \"Floatibolli\" in the Creche (derived); a pack on the unreferenced anchor 48664 is a guess",
+   "faction1": 218,
+   "faction2": 218
+  },
+  {
+   "id": "p5-13",
+   "creature_id": 67894,
+   "name": "Overseer's Probe",
+   "position": [
+    9755.77,
+    -817.21,
+    -6443.29
+   ],
+   "yaw": -90.0,
+   "phase": 5,
+   "provenance": "guess",
+   "basis": "Pell wing trash: Creature2 67894 \"Overseer's Probe\" / 67895 \"Overseer's Detector\" (\"Pell Probe / Detector\", faction 218) and 68822 \"Floatibolli\" in the Creche (derived); a pack on the unreferenced anchor 48530 is a guess",
+   "faction1": 218,
+   "faction2": 218
+  },
+  {
+   "id": "p5-14",
+   "creature_id": 67895,
+   "name": "Overseer's Detector",
+   "position": [
+    9749.77,
+    -817.21,
+    -6443.29
+   ],
+   "yaw": 90.0,
+   "phase": 5,
+   "provenance": "guess",
+   "basis": "Pell wing trash: Creature2 67894 \"Overseer's Probe\" / 67895 \"Overseer's Detector\" (\"Pell Probe / Detector\", faction 218) and 68822 \"Floatibolli\" in the Creche (derived); a pack on the unreferenced anchor 48530 is a guess",
+   "faction1": 218,
+   "faction2": 218
+  },
+  {
+   "id": "p5-15",
+   "creature_id": 68822,
+   "name": "Floatibolli",
+   "position": [
+    9633.2,
+    -816.49,
+    -6426.82
+   ],
+   "yaw": -90.0,
+   "phase": 5,
+   "provenance": "guess",
+   "basis": "Pell wing trash: Creature2 67894 \"Overseer's Probe\" / 67895 \"Overseer's Detector\" (\"Pell Probe / Detector\", faction 218) and 68822 \"Floatibolli\" in the Creche (derived); a pack on the unreferenced anchor 48531 is a guess",
+   "faction1": 358,
+   "faction2": 358
+  },
+  {
+   "id": "p5-16",
+   "creature_id": 68822,
+   "name": "Floatibolli",
+   "position": [
+    9627.2,
+    -816.49,
+    -6426.82
+   ],
+   "yaw": 90.0,
+   "phase": 5,
+   "provenance": "guess",
+   "basis": "Pell wing trash: Creature2 67894 \"Overseer's Probe\" / 67895 \"Overseer's Detector\" (\"Pell Probe / Detector\", faction 218) and 68822 \"Floatibolli\" in the Creche (derived); a pack on the unreferenced anchor 48531 is a guess",
+   "faction1": 358,
+   "faction2": 358
+  },
+  {
+   "id": "p5-17",
+   "creature_id": 67894,
+   "name": "Overseer's Probe",
+   "position": [
+    9628.67,
+    -816.29,
+    -6449.91
+   ],
+   "yaw": -90.0,
+   "phase": 5,
+   "provenance": "guess",
+   "basis": "Pell wing trash: Creature2 67894 \"Overseer's Probe\" / 67895 \"Overseer's Detector\" (\"Pell Probe / Detector\", faction 218) and 68822 \"Floatibolli\" in the Creche (derived); a pack on the unreferenced anchor 49458 is a guess",
+   "faction1": 218,
+   "faction2": 218
+  },
+  {
+   "id": "p5-18",
+   "creature_id": 67895,
+   "name": "Overseer's Detector",
+   "position": [
+    9622.67,
+    -816.29,
+    -6449.91
+   ],
+   "yaw": 90.0,
+   "phase": 5,
+   "provenance": "guess",
+   "basis": "Pell wing trash: Creature2 67894 \"Overseer's Probe\" / 67895 \"Overseer's Detector\" (\"Pell Probe / Detector\", faction 218) and 68822 \"Floatibolli\" in the Creche (derived); a pack on the unreferenced anchor 49458 is a guess",
+   "faction1": 218,
+   "faction2": 218
+  },
+  {
+   "id": "p5-19",
+   "creature_id": 67894,
+   "name": "Overseer's Probe",
+   "position": [
+    9627.46,
+    -816.15,
+    -6451.94
+   ],
+   "yaw": -90.0,
+   "phase": 5,
+   "provenance": "guess",
+   "basis": "Pell wing trash: Creature2 67894 \"Overseer's Probe\" / 67895 \"Overseer's Detector\" (\"Pell Probe / Detector\", faction 218) and 68822 \"Floatibolli\" in the Creche (derived); a pack on the unreferenced anchor 49459 is a guess",
+   "faction1": 218,
+   "faction2": 218
+  },
+  {
+   "id": "p5-20",
+   "creature_id": 67895,
+   "name": "Overseer's Detector",
+   "position": [
+    9622.96,
+    -816.15,
+    -6449.34
+   ],
+   "yaw": 150.0,
+   "phase": 5,
+   "provenance": "guess",
+   "basis": "Pell wing trash: Creature2 67894 \"Overseer's Probe\" / 67895 \"Overseer's Detector\" (\"Pell Probe / Detector\", faction 218) and 68822 \"Floatibolli\" in the Creche (derived); a pack on the unreferenced anchor 49459 is a guess",
+   "faction1": 218,
+   "faction2": 218
+  },
+  {
+   "id": "p5-21",
+   "creature_id": 67894,
+   "name": "Overseer's Probe",
+   "position": [
+    9622.96,
+    -816.15,
+    -6454.54
+   ],
+   "yaw": 30.0,
+   "phase": 5,
+   "provenance": "guess",
+   "basis": "Pell wing trash: Creature2 67894 \"Overseer's Probe\" / 67895 \"Overseer's Detector\" (\"Pell Probe / Detector\", faction 218) and 68822 \"Floatibolli\" in the Creche (derived); a pack on the unreferenced anchor 49459 is a guess",
+   "faction1": 218,
+   "faction2": 218
+  },
+  {
+   "id": "p6-1",
+   "creature_id": 68886,
+   "name": "Captain Hugo",
+   "position": [
+    9853.2,
+    -779.34,
+    -6263.22
+   ],
+   "yaw": 1.4,
+   "phase": 6,
+   "provenance": "derived",
+   "basis": "Objective 4641 (talk, TargetGroup 12471 = Creature2 68886) at WorldLocation2 49299 (derived)",
+   "faction1": 466,
+   "faction2": 466
+  },
+  {
+   "id": "p7-1",
+   "creature_id": 68854,
+   "name": "Captain Hugo",
+   "position": [
+    9863.7,
+    -765.96,
+    -5835.83
+   ],
+   "yaw": -178.6,
+   "phase": 7,
+   "provenance": "derived",
+   "basis": "Objective 4642 (talk, TargetGroup 12458 = Creature2 68854, completes the event) at WorldLocation2 48683 (derived)",
+   "faction1": 466,
+   "faction2": 466
+  }
+ ],
+ "encounters": [
+  {
+   "id": "alpha",
+   "name": "Prototype Alpha",
+   "role": "boss",
+   "creature_id": {
+    "normal": 67526,
+    "veteran": 69672
+   },
+   "provenance": "derived",
+   "basis": "Creature2 67526 Prototype Alpha; archived page prototype-alpha-278",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20150418/http://www.jabbithole.com/npcs/prototype-alpha-278 (health 3012, 6 Superior, last seen in Drop 4, snapshot 20150418); http://web.archive.org/web/20220522/http://www.jabbithole.com/npcs/prototype-alpha-278-veteran (health 86744, 50 Superior, last seen in Drop 5, snapshot 20220522). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py). Health is the page's (reference); the damage scale is the dungeons' 0.08 (guess, designed-values.md)",
+    "encounter": {
+     "leash_range": 70.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Event Horizon",
+       "spell4_id": 56492,
+       "first_ms": 5000,
+       "every_ms": 15000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "hazard": {
+        "creature": 56572,
+        "linger_ms": 4700,
+        "faction": 691,
+        "level": 6,
+        "damage_scale": 0.08
+       },
+       "provenance": "guess",
+       "basis": "Spell4 56492 \"Event Horizon\" ([TELEGRAPH](ct) Shadow Peep (Base - DPS) - Event Horizon - GTAE - Tier): cast 1.9 s, cooldown 5 s, ground-targeted: an invisible caster on the player (derived); listed on the archived page of prototype-alpha-278 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Evil Eye",
+       "spell4_id": 56490,
+       "first_ms": 9500,
+       "every_ms": 15000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 56490 \"Evil Eye\" ([TELEGRAPH](ct) Shadow Peep (Base - DPS) - Evil Eye - Prog - Tier 1): cast 0.0 s, cooldown 0 s (derived); listed on the archived page of prototype-alpha-278 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: the archived page lists abilities, not health thresholds"
+      }
+     ],
+     "tuning": {
+      "normal": {
+       "health": 3012,
+       "damage_scale": 0.08
+      },
+      "veteran": {
+       "health": 86744
+      }
+     }
+    }
+   },
+   "objective_id": 4423,
+   "notes": "One of the three Xenobyte prototypes of the Incubation Complex; any order (objectives 4423, 4449, 4450 are active together)."
+  },
+  {
+   "id": "beta",
+   "name": "Prototype Beta",
+   "role": "boss",
+   "creature_id": {
+    "normal": 67527,
+    "veteran": 69673
+   },
+   "provenance": "derived",
+   "basis": "Creature2 67527 Prototype Beta; archived page prototype-beta-278",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20170902/http://www.jabbithole.com/npcs/prototype-beta-278 (health 3012, 6 Superior, last seen in Drop 5, snapshot 20170902); http://web.archive.org/web/20211128/http://www.jabbithole.com/npcs/prototype-beta-278-veteran (health 86744, 50 Superior, last seen in Drop 5, snapshot 20211128). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py). Health is the page's (reference); the damage scale is the dungeons' 0.08 (guess, designed-values.md)",
+    "encounter": {
+     "leash_range": 70.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Evil Eye",
+       "spell4_id": 56490,
+       "first_ms": 5000,
+       "every_ms": 15000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 56490 \"Evil Eye\" ([TELEGRAPH](ct) Shadow Peep (Base - DPS) - Evil Eye - Prog - Tier 1): cast 0.0 s, cooldown 0 s (derived); listed on the archived page of prototype-beta-278 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Event Horizon",
+       "spell4_id": 56492,
+       "first_ms": 9500,
+       "every_ms": 15000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "hazard": {
+        "creature": 56572,
+        "linger_ms": 4700,
+        "faction": 691,
+        "level": 6,
+        "damage_scale": 0.08
+       },
+       "provenance": "guess",
+       "basis": "Spell4 56492 \"Event Horizon\" ([TELEGRAPH](ct) Shadow Peep (Base - DPS) - Event Horizon - GTAE - Tier): cast 1.9 s, cooldown 5 s, ground-targeted: an invisible caster on the player (derived); listed on the archived page of prototype-beta-278 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: the archived page lists abilities, not health thresholds"
+      }
+     ],
+     "tuning": {
+      "normal": {
+       "health": 3012,
+       "damage_scale": 0.08
+      },
+      "veteran": {
+       "health": 86744
+      }
+     }
+    }
+   },
+   "objective_id": 4449,
+   "notes": "One of the three Xenobyte prototypes; the same ability list as Alpha and Delta (the archived pages list the same five spells)."
+  },
+  {
+   "id": "delta",
+   "name": "Prototype Delta",
+   "role": "boss",
+   "creature_id": {
+    "normal": 67528,
+    "veteran": 69674
+   },
+   "provenance": "derived",
+   "basis": "Creature2 67528 Prototype Delta; archived page prototype-delta-278",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20170902/http://www.jabbithole.com/npcs/prototype-delta-278 (health 3012, 6 Superior, last seen in Drop 5, snapshot 20170902); http://web.archive.org/web/20200108/http://www.jabbithole.com/npcs/prototype-delta-278-veteran (health 86744, 50 Superior, last seen in Drop 5, snapshot 20200108). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py). Health is the page's (reference); the damage scale is the dungeons' 0.08 (guess, designed-values.md)",
+    "encounter": {
+     "leash_range": 70.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Evil Eye",
+       "spell4_id": 56490,
+       "first_ms": 5000,
+       "every_ms": 15000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 56490 \"Evil Eye\" ([TELEGRAPH](ct) Shadow Peep (Base - DPS) - Evil Eye - Prog - Tier 1): cast 0.0 s, cooldown 0 s (derived); listed on the archived page of prototype-delta-278 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Event Horizon",
+       "spell4_id": 56492,
+       "first_ms": 9500,
+       "every_ms": 15000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "hazard": {
+        "creature": 56572,
+        "linger_ms": 4700,
+        "faction": 691,
+        "level": 6,
+        "damage_scale": 0.08
+       },
+       "provenance": "guess",
+       "basis": "Spell4 56492 \"Event Horizon\" ([TELEGRAPH](ct) Shadow Peep (Base - DPS) - Event Horizon - GTAE - Tier): cast 1.9 s, cooldown 5 s, ground-targeted: an invisible caster on the player (derived); listed on the archived page of prototype-delta-278 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: the archived page lists abilities, not health thresholds"
+      }
+     ],
+     "tuning": {
+      "normal": {
+       "health": 3012,
+       "damage_scale": 0.08
+      },
+      "veteran": {
+       "health": 86744
+      }
+     }
+    }
+   },
+   "objective_id": 4450,
+   "notes": "One of the three Xenobyte prototypes; the same ability list as Alpha and Beta."
+  },
+  {
+   "id": "matron",
+   "name": "Project \"Matron\"",
+   "role": "boss",
+   "creature_id": {
+    "normal": 69088,
+    "veteran": 69664
+   },
+   "provenance": "derived",
+   "basis": "Creature2 69088 Project \"Matron\"; archived page project-matron-280",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20210226/http://www.jabbithole.com/npcs/project-matron-280 (health 3012, 6 Superior, last seen in Drop 5, snapshot 20210226); http://web.archive.org/web/20200112/http://www.jabbithole.com/npcs/project-matron-280-veteran (health 117596, 50 Superior, last seen in Drop 5, snapshot 20200112). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py). Health is the page's (reference); the damage scale is the dungeons' 0.08 (guess, designed-values.md)",
+    "encounter": {
+     "leash_range": 70.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Sudden Magics",
+       "spell4_id": 54621,
+       "first_ms": 5000,
+       "every_ms": 24000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 54621 \"Sudden Magics\" ([TELEGRAPH](ct) Skeech Queen 2H Staff (Base - DPS) - Sudden Magics - P): cast 3.2 s, cooldown 0 s (derived); listed on the archived page of project-matron-280 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Creeping Power",
+       "spell4_id": 54626,
+       "first_ms": 9500,
+       "every_ms": 24000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 54626 \"Creeping Power\" ([TELEGRAPH](ct) Skeech Queen 2H Staff (Base - DPS) - Creeping Power - ): cast 4.8 s, cooldown 0 s (derived); listed on the archived page of project-matron-280 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Body Slam",
+       "spell4_id": 54622,
+       "first_ms": 14000,
+       "every_ms": 24000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "hazard": {
+        "creature": 56572,
+        "linger_ms": 6250,
+        "faction": 691,
+        "level": 6,
+        "damage_scale": 0.08
+       },
+       "provenance": "guess",
+       "basis": "Spell4 54622 \"Body Slam\" ([TELEGRAPH](ct) Skeech Queen 2H Staff (Base - DPS) - Body Slam - GTAE ): cast 2.9 s, cooldown 6 s, ground-targeted: an invisible caster on the player (derived); listed on the archived page of project-matron-280 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Trick Spell",
+       "spell4_id": 54628,
+       "first_ms": 18500,
+       "every_ms": 24000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 54628 \"Trick Spell\" ([SPELL](ct) Skeech Queen 2H Staff (Base - DPS) - Trick Spell - SRE2 - ): cast 0.0 s, cooldown 0 s (derived); listed on the archived page of project-matron-280 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: the archived page lists abilities, not health thresholds"
+      }
+     ],
+     "tuning": {
+      "normal": {
+       "health": 3012,
+       "damage_scale": 0.08
+      },
+      "veteran": {
+       "health": 117596
+      }
+     }
+    }
+   },
+   "objective_id": 4417,
+   "notes": "The Biomatics Chamber boss (Skeech Queen 2H Staff kit): Arcane Bolt is her auto-attack; the rest are her rotation."
+  },
+  {
+   "id": "life_overseer",
+   "name": "Life-Overseer",
+   "role": "boss",
+   "creature_id": {
+    "normal": 67522,
+    "veteran": 69635
+   },
+   "provenance": "derived",
+   "basis": "Creature2 67522 Life-Overseer; archived page life-overseer-279",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20210124/http://www.jabbithole.com/npcs/life-overseer-279 (health 2375, 6 Superior, last seen in Drop 5, snapshot 20210124); http://web.archive.org/web/20220519/http://www.jabbithole.com/npcs/life-overseer-279-veteran (health 89883, 50 Superior, last seen in Drop 5, snapshot 20220519). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py). Health is the page's (reference); the damage scale is the dungeons' 0.08 (guess, designed-values.md)",
+    "encounter": {
+     "leash_range": 70.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Branching Growth",
+       "spell4_id": 56078,
+       "first_ms": 5000,
+       "every_ms": 15000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 56078 \"Branching Growth\" ([TELEGRAPH](ct) Humanoid 2H Staff (Life - rDPS) - Branching Growth - C): cast 1.4 s, cooldown 7 s (derived); listed on the archived page of life-overseer-279 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Organic Assault",
+       "spell4_id": 56073,
+       "first_ms": 9500,
+       "every_ms": 15000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 56073 \"Organic Assault\" ([TELEGRAPH](ct) Humanoid 2H Staff (Life - rDPS) - Organic Assault - Pr): cast 0.0 s, cooldown 0 s (derived); listed on the archived page of life-overseer-279 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: the archived page lists abilities, not health thresholds"
+      }
+     ],
+     "tuning": {
+      "normal": {
+       "health": 2375,
+       "damage_scale": 0.08
+      },
+      "veteran": {
+       "health": 89883
+      }
+     }
+    }
+   },
+   "objective_id": 4444,
+   "notes": "The Creche boss, a Pell scientist's remote body (Humanoid 2H Staff kit)."
+  }
+ ],
+ "phases": {
+  "event_id": 680,
+  "provenance": "guess",
+  "basis": "Designed rooms (tools/research/fragment_zero.py): see public_event_expeditions.json phase_on",
+  "counts": {
+   "0": 33,
+   "1": 1,
+   "2": 8,
+   "3": 46,
+   "4": 42,
+   "5": 21,
+   "6": 1,
+   "7": 1
+  }
+ },
+ "notes": [
+  "Fragment Zero is a shiphand (the 2015 Reloaded patch renamed shiphands expeditions). The matching map ids are 72 (normal), 79 (veteran) and 115 (Prime); the instance is entered through the group finder, the Transport to Fragment Zero doors of Deradune, Algoroc, Ellevar and Celestion, or !instance enter 3180.",
+  "The retail spawn list does not survive; creatures stand on the client's anchors (objective anchors and the unreferenced WorldLocation2 rows between them), grouped by wing as the creature descriptions name the wings (Xenobyte = Incubation Complex, Gronyx = Biomatics Chamber, Pell = Life-Overseer's Creche). The positions are guesses.",
+  "Not built: the veteran-only objectives (Black Box 4693, 50/100/200 hordes 4584-4586, experimental Skeech 4686, 100 crates 4684), the Pell cinematics, the forcefield doors, the security beams of the Gronyx wing, Life-Overseer's Boon and the speed, regeneration, absorption and critical buffs (Spell4 79001-79008)."
+ ],
+ "sources": [
+  "http://web.archive.org/web/20150317182016/http://www.jabbithole.com/public-events/they-came-from-fragment-zero-680 (event page: objectives and NPCs)",
+  "https://web.archive.org/web/20250815110929/https://wildstaronline-archive.fandom.com/wiki/Shiphand_Missions (shiphands: 1 to 5 players, 15 to 45 minutes, scale with the group, repeatable)",
+  "https://web.archive.org/web/20220817065823/https://wildstaronline-archive.fandom.com/wiki/Patch_notes/2015-05-05 and https://web.archive.org/web/20220120142917/https://wildstaronline-archive.fandom.com/wiki/Patch_notes/Reloaded (patch notes)"
+ ],
+ "trash": [
+  {
+   "id": "skeech_shaman",
+   "name": "S-346 \"Shaman\"",
+   "role": "trash",
+   "creature_id": {
+    "normal": 67520,
+    "veteran": 69632
+   },
+   "provenance": "derived",
+   "basis": "Creature2 67520 S-346 \"Shaman\"; archived page s-346-shaman-277",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20150417/http://www.jabbithole.com/npcs/s-346-shaman-277 (health 518-13551, 50 Grunt, last seen in Drop 4, snapshot 20150417). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Geyser Blast",
+       "spell4_id": 55841,
+       "first_ms": 3000,
+       "every_ms": 14500,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "hazard": {
+        "creature": 56572,
+        "linger_ms": 4400,
+        "faction": 691,
+        "level": 6,
+        "damage_scale": 0.08
+       },
+       "provenance": "guess",
+       "basis": "Spell4 55841 \"Geyser Blast\" ([TELEGRAPH](ct)(tut) Humanoid 2H Staff (Water) - Geyser Blast - GTAE -): cast 2.1 s, cooldown 0 s, ground-targeted: an invisible caster on the player (derived); listed on the archived page of s-346-shaman-277 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Cold Snap",
+       "spell4_id": 56683,
+       "first_ms": 6500,
+       "every_ms": 14500,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 56683 \"Cold Snap\" ([TELEGRAPH](ct) Humanoid 2H Staff (Water - mDPS) - Cold Snap - Prog - ): cast 3.2 s, cooldown 6 s (derived); listed on the archived page of s-346-shaman-277 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Hydro Burst",
+       "spell4_id": 56986,
+       "first_ms": 10000,
+       "every_ms": 14500,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 56986 \"Hydro Burst\" ([TELEGRAPH](ct) Humanoid 2H Staff (Water - mDPS) - Hydro Burst - PBAE ): cast 0.0 s, cooldown 0 s (derived); listed on the archived page of s-346-shaman-277 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "skeech_fighter",
+   "name": "F-628 \"Fighter\"",
+   "role": "trash",
+   "creature_id": {
+    "normal": 67518,
+    "veteran": 69630
+   },
+   "provenance": "derived",
+   "basis": "Creature2 67518 F-628 \"Fighter\"; archived page f-628-fighter-277",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20150418/http://www.jabbithole.com/npcs/f-628-fighter-277 (health 415-10869, 50 Minion, last seen in Drop 4, snapshot 20150418). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Frenzy",
+       "spell4_id": 38918,
+       "first_ms": 3000,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 38918 \"Frenzy\" ([TELEGRAPH](ct) Skeech Unarmed (Base - DPS) - Frenzy - Prog - Tier 1): cast 3.2 s, cooldown 6 s (derived); listed on the archived page of f-628-fighter-277 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Right Hook",
+       "spell4_id": 55844,
+       "first_ms": 6500,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 55844 \"Right Hook\" ([TELEGRAPH](ct)(tut) Skeech Unarmed (Base - DPS)- Right Hook - CAE - T): cast 2.1 s, cooldown 0 s (derived); listed on the archived page of f-628-fighter-277 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "skeech_berserker",
+   "name": "Z-537 \"Berserker\"",
+   "role": "trash",
+   "creature_id": {
+    "normal": 67519,
+    "veteran": 69631
+   },
+   "provenance": "derived",
+   "basis": "Creature2 67519 Z-537 \"Berserker\"; archived page z-537-berserker-277",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20170902/http://www.jabbithole.com/npcs/z-537-berserker-277 (health 518-13551, 50 Grunt, last seen in Drop 5, snapshot 20170902). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Frenzy",
+       "spell4_id": 38918,
+       "first_ms": 3000,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 38918 \"Frenzy\" ([TELEGRAPH](ct) Skeech Unarmed (Base - DPS) - Frenzy - Prog - Tier 1): cast 3.2 s, cooldown 6 s (derived); listed on the archived page of z-537-berserker-277 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Right Hook",
+       "spell4_id": 55844,
+       "first_ms": 6500,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 55844 \"Right Hook\" ([TELEGRAPH](ct)(tut) Skeech Unarmed (Base - DPS)- Right Hook - CAE - T): cast 2.1 s, cooldown 0 s (derived); listed on the archived page of z-537-berserker-277 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "skeech_exploder",
+   "name": "K-486 \"Striker\"",
+   "role": "trash",
+   "creature_id": {
+    "normal": 68883,
+    "veteran": 69687
+   },
+   "provenance": "derived",
+   "basis": "Creature2 68883 K-486 \"Striker\"; archived page x-825-exploder-277",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20170902/http://www.jabbithole.com/npcs/x-825-exploder-277 (health 34821, 50 Challenger, last seen in Drop 5, snapshot 20170902). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Frenzy",
+       "spell4_id": 38918,
+       "first_ms": 3000,
+       "every_ms": 14500,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 38918 \"Frenzy\" ([TELEGRAPH](ct) Skeech Unarmed (Base - DPS) - Frenzy - Prog - Tier 1): cast 3.2 s, cooldown 6 s (derived); listed on the archived page of x-825-exploder-277 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Volatile Death",
+       "spell4_id": 79027,
+       "first_ms": 6500,
+       "every_ms": 14500,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 79027 \"Volatile Death\" (volatile death - fragment zero - twh - Tier 1): cast 3.0 s, cooldown 0 s (derived); listed on the archived page of x-825-exploder-277 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Konk",
+       "spell4_id": 54595,
+       "first_ms": 10000,
+       "every_ms": 14500,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 54595 \"Konk\" ([SPELL](ct) Skeech Unarmed (Base - DPS) - Konk - SRE1 - Tier 1): cast 0.0 s, cooldown 0 s (derived); listed on the archived page of x-825-exploder-277 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "skeech_trapper",
+   "name": "T-271 \"Trapper\"",
+   "role": "trash",
+   "creature_id": {
+    "normal": 68000,
+    "veteran": 69682
+   },
+   "provenance": "derived",
+   "basis": "Creature2 68000 T-271 \"Trapper\"; archived page t-271-trapper-277",
+   "script": {
+    "provenance": "guess",
+    "basis": "http://web.archive.org/web/20170902/http://www.jabbithole.com/npcs/t-271-trapper-277 (health 415-10869, 50 Minion, last seen in Drop 5, snapshot 20170902). Abilities: the archived page lists them (reference), the client tables give each spell's numbers (derived); the rotation is ours (guess, tools/research/shiphand_kits.py: first cast at 3 s, one special every 3.5 s)",
+    "encounter": {
+     "leash_range": 40.0,
+     "auto_attack": true,
+     "abilities": [
+      {
+       "name": "Frenzy",
+       "spell4_id": 38918,
+       "first_ms": 3000,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 38918 \"Frenzy\" ([TELEGRAPH](ct) Skeech Unarmed (Base - DPS) - Frenzy - Prog - Tier 1): cast 3.2 s, cooldown 6 s (derived); listed on the archived page of t-271-trapper-277 (reference); the order and the timing are ours (guess)"
+      },
+      {
+       "name": "Right Hook",
+       "spell4_id": 55844,
+       "first_ms": 6500,
+       "every_ms": 11000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "Spell4 55844 \"Right Hook\" ([TELEGRAPH](ct)(tut) Skeech Unarmed (Base - DPS)- Right Hook - CAE - T): cast 2.1 s, cooldown 0 s (derived); listed on the archived page of t-271-trapper-277 (reference); the order and the timing are ours (guess)"
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "provenance": "derived",
+       "basis": "one phase: trash"
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "shiphand": {
+  "join_auras": [
+   77905,
+   78215
+  ],
+  "phase_auras": {
+   "2": [
+    76786
+   ]
+  },
+  "death_spawns": [
+   {
+    "creatures": [
+     68811,
+     68812,
+     69132,
+     69133
+    ],
+    "spawn": {
+     "normal": 69134,
+     "veteran": 69671
+    },
+    "aggro": true,
+    "provenance": "guess",
+    "basis": "Creature2 69132 / 69133 are \"Xenobite Egg ... - Fragment Zero - Spawns Xenobite\" and 69134 \"W-671 Hatchling\" is described \"Deep Space Crawler - Xenobite Egg Smash\" (veteran 69671) (derived): a smashed egg lets a hatchling out; that it comes out of the egg that was smashed, and attacks, is a guess"
+   }
+  ],
+  "waves": [
+   {
+    "id": "hordes",
+    "creatures": [
+     {
+      "normal": 67516,
+      "veteran": 69629
+     },
+     {
+      "normal": 67518,
+      "veteran": 69630
+     },
+     {
+      "normal": 67519,
+      "veteran": 69631
+     },
+     {
+      "normal": 67520,
+      "veteran": 69632
+     }
+    ],
+    "sites": [
+     49414,
+     48526,
+     48681,
+     49526,
+     49395,
+     48529
+    ],
+    "pack": 3,
+    "cap": 12,
+    "radius": 4.0,
+    "every_ms": 25000,
+    "aggro": false,
+    "start": "load",
+    "stop": {
+     "event": 680,
+     "objective": 4416,
+     "status": "succeeded"
+    },
+    "provenance": "guess",
+    "basis": "Objective 4416 asks for 20 (and 4584-4586 for 50, 100 and 200, 4686 for 250 experimental Skeech: derived): the surface keeps refilling while the hordes are the group's optional goal; a pack of three on one of the six surface sites every 25 s while fewer than twelve stand, until the objective is done, is a guess"
+   }
+  ],
+  "escort": {
+   "creature": {
+    "normal": 68860,
+    "veteran": 69695
+   },
+   "faction": 466,
+   "path": [
+    49299,
+    48719,
+    49225,
+    49414,
+    50722,
+    48683
+   ],
+   "near": 45.0,
+   "arrive": 6.0,
+   "tick_ms": 2000,
+   "speed": 7.0,
+   "start": {
+    "event": 680,
+    "objective": 4447,
+    "status": "active"
+   },
+   "waves": {
+    "1": [
+     {
+      "normal": 69062,
+      "veteran": 69622
+     },
+     {
+      "normal": 69064,
+      "veteran": 69624
+     }
+    ],
+    "2": [
+     {
+      "normal": 69063,
+      "veteran": 69623
+     },
+     {
+      "normal": 69065,
+      "veteran": 69625
+     }
+    ],
+    "3": [
+     {
+      "normal": 69062,
+      "veteran": 69622
+     },
+     {
+      "normal": 69065,
+      "veteran": 69625
+     }
+    ],
+    "4": [
+     {
+      "normal": 69064,
+      "veteran": 69624
+     },
+     {
+      "normal": 69063,
+      "veteran": 69623
+     }
+    ]
+   },
+   "provenance": "guess",
+   "basis": "Objective 4447 (derived); Creature2 68860 \"captain hugo - lvl 6 runner hugo\" (faction 466, veteran 69695) and 69062-69065 \"Fragment Zero - Escape Brawler / Fighter / Berserker / Shaman\" (derived): Hugo runs from the Creche's door (49299) over the surface's anchors (48719, 49225, 49414, 50722) to the ship (48683), waits when nobody is within 45 m, and the Escape Skeech meet him at each anchor; the path and the waves are guesses"
+  },
+  "provenance": "guess",
+  "basis": "Fragment Zero's low gravity (\"Fragment Zero's gravity is significantly lower than that of Nexus\": Spell4 77905 tooltip, derived) and Space Helmet (78215) are put on every player who joins; the Skeech ambush \"You have stumbled into a trap!\" roots the group for 6 s (Spell4 76786, derived) when the ambush phase begins; the rest of the block is described on each entry"
+ }
+}

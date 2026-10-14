@@ -2,6 +2,1143 @@
   "_comment": "How the expeditions' public events run (BezgelorWorld.PublicEvent.Definitions): written by tools/research/expedition_definitions.py. Designed; each entry's label says what is derived and what is a guess. See docs/research/2026-10-11-matching.md.",
   "events": [
     {
+      "id": 95,
+      "name": "Infestation (shiphand, world 1232)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "medal": "bonus",
+      "bonus": [
+        1006,
+        231,
+        4699,
+        4703
+      ],
+      "hold_unless_failed": [],
+      "enter": [],
+      "counts": {
+        "229": 4,
+        "231": 4,
+        "1006": 1,
+        "1500": 1
+      },
+      "sequence": [
+        [
+          1005,
+          228
+        ],
+        [
+          1007
+        ],
+        [
+          229
+        ],
+        [
+          230
+        ],
+        [
+          1438
+        ],
+        [
+          4698
+        ],
+        [
+          1500
+        ]
+      ],
+      "credit": {
+        "229": {
+          "kill": [
+            22669,
+            41722,
+            69018,
+            69022
+          ]
+        },
+        "1500": {
+          "kill": [
+            26833,
+            69019
+          ]
+        },
+        "4698": {
+          "kill": [
+            53820,
+            69871,
+            69023
+          ]
+        },
+        "231": {
+          "activate": [
+            23837
+          ]
+        },
+        "1006": {
+          "activate": [
+            36852,
+            69089
+          ]
+        }
+      },
+      "phase_on": [
+        {
+          "phase": 1,
+          "on": "active:1007"
+        },
+        {
+          "phase": 2,
+          "on": "active:229"
+        },
+        {
+          "phase": 3,
+          "on": "active:230"
+        },
+        {
+          "phase": 4,
+          "on": "active:1438"
+        },
+        {
+          "phase": 5,
+          "on": "active:4698"
+        },
+        {
+          "phase": 6,
+          "on": "active:1500"
+        }
+      ],
+      "locations": {
+        "1438": 16400
+      },
+      "provenance": "guess",
+      "basis": "designed. The 12 objectives with their texts, flags, counts, target groups and WorldLocation2 areas are the client tables (derived); no objective carries the completes-the-event flag, so the event ends when every main objective has succeeded (the rule of the client's event table); the order (vents and boarding, the hull breaches, the lumbering parasites, the medical supplies, the medical bay, the attack on the medbay, the Cyclopean Parasite) follows the objective texts and the ship's geography (the anchors run from the Blue Sparrow through the Cargo Dock, Cargo Bay and Medical Hallway to the Medical Bay) (guess). The creature that completes each objective is read from the target groups (derived) or named in credit (guess); the gold medal needs the rescue, the healing, the cargo and the 18 minute timer 4703"
+    },
+    {
+      "id": 108,
+      "name": "Outpost M-13 (expedition, world 1319)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "medal": "bonus",
+      "bonus": [
+        4702,
+        252
+      ],
+      "hold_unless_failed": [
+        252
+      ],
+      "enter": [
+        1439
+      ],
+      "counts": {
+        "1441": 1,
+        "1440": 1,
+        "4697": 8
+      },
+      "sequence": [
+        [
+          1441
+        ],
+        [
+          1442
+        ],
+        [
+          253,
+          254
+        ],
+        [
+          262
+        ],
+        [
+          1440
+        ],
+        [
+          656
+        ],
+        [
+          4701
+        ],
+        [
+          4697,
+          4700
+        ],
+        [
+          1439
+        ],
+        [
+          256,
+          257
+        ],
+        [
+          5134
+        ]
+      ],
+      "credit": {
+        "1441": {
+          "interact": [
+            41201,
+            23532
+          ]
+        },
+        "253": {
+          "kill": [
+            23453,
+            23454
+          ]
+        },
+        "254": {
+          "kill": [
+            23455
+          ]
+        },
+        "262": {
+          "activate": [
+            23470
+          ]
+        },
+        "1440": {
+          "interact": [
+            29468
+          ]
+        },
+        "656": {
+          "activate": [
+            29512,
+            29578,
+            29579,
+            29581,
+            29582,
+            29583,
+            29585,
+            29586,
+            29587
+          ]
+        },
+        "4697": {
+          "kill": [
+            23453
+          ]
+        },
+        "4700": {
+          "kill": [
+            23454
+          ]
+        },
+        "256": {
+          "kill": [
+            23536,
+            23514,
+            23500
+          ]
+        },
+        "257": {
+          "kill": [
+            23513,
+            69078
+          ]
+        }
+      },
+      "phase_on": [
+        {
+          "phase": 1,
+          "on": "active:253"
+        },
+        {
+          "phase": 2,
+          "on": "succeeded:262"
+        },
+        {
+          "phase": 3,
+          "on": "active:4697"
+        },
+        {
+          "phase": 4,
+          "on": "active:256"
+        },
+        {
+          "phase": 5,
+          "on": "active:257"
+        },
+        {
+          "phase": 6,
+          "on": "active:5134"
+        }
+      ],
+      "provenance": "guess",
+      "basis": "designed. The 19 objectives with their texts, flags and WorldLocation2 areas are the client tables (derived); NexusForever has no spawns for this map (only its entrance), so the creatures (Creature2 ids from the objective texts and target groups: Novaburn Corsair/Plunderer, Rorgh, Foreman Krause, Captain Milo, Exit Panel, dead miners, Hive Pod/Infected Miner/Infector/Hive Queen) are placed around the objectives' WorldLocation2 anchors (guess); the order follows the story and the anchors' coordinates (guess)"
+    },
+    {
+      "id": 213,
+      "name": "Rage Logic: the Positron (shiphand, world 1627)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "medal": "bonus",
+      "bonus": [],
+      "hold_unless_failed": [],
+      "enter": [],
+      "counts": {
+        "781": 1
+      },
+      "sequence": [
+        [
+          781
+        ]
+      ],
+      "credit": {
+        "781": {
+          "activate": [
+            32249,
+            43809,
+            43810
+          ]
+        }
+      },
+      "phase_on": [],
+      "provenance": "guess",
+      "basis": "designed. The one objective, 781 \"Choose a Vehicle\", is the client table (derived); choosing a speeder (activating one of the three Speeder units, Creature2 32249 / 43809 / 43810) ends the event and the map script starts event 214 on the asteroid and takes the group there (guess: no source says how the retail mission moved from the Positron to the asteroid; the two events and their two areas, 1250,9,-1789 and -297,-709,-35, are the tables')"
+    },
+    {
+      "id": 214,
+      "name": "Rage Logic (shiphand, world 1627)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "medal": "bonus",
+      "bonus": [
+        1493,
+        1496,
+        1499,
+        4704
+      ],
+      "hold_unless_failed": [],
+      "enter": [],
+      "counts": {
+        "783": 50,
+        "789": 20,
+        "788": 10,
+        "1493": 6,
+        "1496": 3,
+        "1499": 3,
+        "5107": 1,
+        "790": 1
+      },
+      "sequence": [
+        [
+          783
+        ],
+        [
+          784
+        ],
+        [
+          786
+        ],
+        [
+          787,
+          789,
+          788
+        ],
+        [
+          1529
+        ],
+        [
+          790
+        ],
+        [
+          5107
+        ],
+        [
+          791
+        ]
+      ],
+      "credit": {
+        "783": {
+          "kill": [
+            32302,
+            32303,
+            32324,
+            32325,
+            43273,
+            43276,
+            43284,
+            43827,
+            32370,
+            69096,
+            69098,
+            69097,
+            69100,
+            69103,
+            69104,
+            69105,
+            69106,
+            69102
+          ]
+        },
+        "789": {
+          "kill": [
+            32302,
+            32324,
+            43273,
+            43276,
+            43284,
+            32370,
+            69096,
+            69097,
+            69103,
+            69104,
+            69105,
+            69102
+          ]
+        },
+        "788": {
+          "kill": [
+            32323,
+            69094
+          ]
+        },
+        "1493": {
+          "kill": [
+            43827,
+            69106
+          ]
+        },
+        "1496": {
+          "activate": [
+            32325,
+            69100
+          ]
+        },
+        "1499": {
+          "kill": [
+            44232,
+            69107
+          ]
+        },
+        "791": {
+          "kill": [
+            32326,
+            69099
+          ]
+        }
+      },
+      "phase_on": [
+        {
+          "phase": 1,
+          "on": "start"
+        },
+        {
+          "phase": 2,
+          "on": "active:786"
+        },
+        {
+          "phase": 3,
+          "on": "succeeded:790"
+        }
+      ],
+      "locations": {
+        "790": 24994
+      },
+      "provenance": "guess",
+      "basis": "designed. The 17 objectives with their texts, flags, counts, target groups and WorldLocation2 areas are the client tables (derived); the order (the asteroid's Ragebots, the three thrusters, the factory's entrance, the factory, the signal relay, the teleporter, Axiom's control room, Axiom) follows the objective texts, the quest directions (790: 2345, 791: 514) and the map's geography (the surface, the Rage Factory 2361, Axiom's Control Room 2362) (guess). The hoverbike objective 4688 (ram 100 Ragebots) and the broadcast transmitter 4691 (a veteran boss) are not built; the gold medal needs the scanners, the hacked drillers, the Overseerbots and the 25 minute timer 4704"
+    },
+    {
+      "id": 390,
+      "name": "Space Madness (shiphand, world 2149)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "medal": "bonus",
+      "bonus": [
+        1594,
+        1596,
+        4705
+      ],
+      "hold_unless_failed": [],
+      "enter": [],
+      "counts": {
+        "1579": 1,
+        "1588": 1,
+        "1589": 1,
+        "1590": 8,
+        "1593": 10,
+        "1662": 4,
+        "2115": 6,
+        "1594": 6,
+        "1596": 6,
+        "1603": 1
+      },
+      "sequence": [
+        [
+          1579
+        ],
+        [
+          1588
+        ],
+        [
+          1602
+        ],
+        [
+          1589,
+          1590
+        ],
+        [
+          1591
+        ],
+        [
+          1592
+        ],
+        [
+          1656
+        ],
+        [
+          1662
+        ],
+        [
+          1593
+        ],
+        [
+          1595
+        ],
+        [
+          2115
+        ],
+        [
+          1603
+        ]
+      ],
+      "credit": {
+        "1590": {
+          "kill": [
+            46131,
+            46721,
+            46720
+          ]
+        },
+        "1656": {
+          "activate": [
+            45981
+          ]
+        },
+        "1593": {
+          "kill": [
+            45724,
+            45726,
+            45727,
+            45728,
+            45729,
+            45730,
+            69137,
+            69138,
+            69139,
+            69140,
+            69171,
+            69172
+          ]
+        },
+        "1594": {
+          "interact": [
+            45903,
+            45904
+          ]
+        },
+        "1595": {
+          "activate": [
+            45861,
+            46437
+          ]
+        }
+      },
+      "phase_on": [
+        {
+          "phase": 1,
+          "on": "active:1590"
+        },
+        {
+          "phase": 6,
+          "on": "active:1593"
+        }
+      ],
+      "provenance": "guess",
+      "basis": "designed. The 26 objectives with their texts, flags, counts, target groups and WorldLocation2 areas are the client tables (derived); the order (the captain, the major, the airlock, the observation deck and its workers, the lab, the hazmat suit, the waves of the lab, the livestock, the air scrubbers and their waves, the engineering computer) follows the objective texts and the station's geography (the anchors run from the shuttle at z 337 through the airlock at z 270, the deck at z 158, the lab at z 120 and the storage at z 72 to the livestock at z 232 and engineering at z 322) (guess). The four waves of 1662 are the lab's (three waves and the lab event boss) and the six of 2115 the air scrubbers' (a coloured theme with a boss in the sixth); each wave cleared counts one (the holdouts of the instance document's shiphand block). The veteran-only collect objectives (4709-4712: Creature2 69899-69901), the volatile Rowsdowers (4708) and the duplicate hazmat closet row (4736) are not built; the gold medal needs the helms, the datapads and the 35 minute timer 4705"
+    },
+    {
+      "id": 446,
+      "name": "The Gauntlet (shiphand, world 2183)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "medal": "bonus",
+      "bonus": [
+        1951,
+        1957,
+        2001,
+        4707
+      ],
+      "hold_unless_failed": [],
+      "enter": [
+        1819
+      ],
+      "counts": {
+        "1821": 1,
+        "1819": 1,
+        "1822": 2,
+        "1834": 3,
+        "1854": 3,
+        "1835": 3,
+        "1869": 3,
+        "1871": 2,
+        "1874": 1,
+        "1951": 3,
+        "1957": 10,
+        "1914": 1,
+        "1915": 1
+      },
+      "sequence": [
+        [
+          1818
+        ],
+        [
+          1821
+        ],
+        [
+          1819
+        ],
+        [
+          1822
+        ],
+        [
+          1837
+        ],
+        [
+          1834
+        ],
+        [
+          1842
+        ],
+        [
+          1854
+        ],
+        [
+          1977
+        ],
+        [
+          1857
+        ],
+        [
+          1835
+        ],
+        [
+          1858
+        ],
+        [
+          1869
+        ],
+        [
+          1871
+        ],
+        [
+          1874
+        ],
+        [
+          1914,
+          1915
+        ]
+      ],
+      "credit": {
+        "1822": {
+          "kill": [
+            48454,
+            48458,
+            69280,
+            69281
+          ]
+        },
+        "1834": {
+          "kill": [
+            48516,
+            48518,
+            48519,
+            69302,
+            69303,
+            69304
+          ]
+        },
+        "1854": {
+          "kill": [
+            48461,
+            48765,
+            48793,
+            69237,
+            69239,
+            69240
+          ]
+        },
+        "1835": {
+          "kill": [
+            48689,
+            48695,
+            48697,
+            48721,
+            48723,
+            48728,
+            69286,
+            69287,
+            69288,
+            69289,
+            69290,
+            69291
+          ]
+        },
+        "1951": {
+          "kill": [
+            49212,
+            49214,
+            49213
+          ]
+        },
+        "1957": {
+          "activate": [
+            49375
+          ]
+        },
+        "1914": {
+          "interact": [
+            48945
+          ]
+        },
+        "1915": {
+          "interact": [
+            48950
+          ]
+        }
+      },
+      "phase_on": [
+        {
+          "phase": 1,
+          "on": "succeeded:1821"
+        },
+        {
+          "phase": 2,
+          "on": "active:1837"
+        },
+        {
+          "phase": 3,
+          "on": "active:1834"
+        },
+        {
+          "phase": 4,
+          "on": "active:1854"
+        },
+        {
+          "phase": 5,
+          "on": "active:1977"
+        },
+        {
+          "phase": 6,
+          "on": "active:1835"
+        },
+        {
+          "phase": 7,
+          "on": "active:1869"
+        },
+        {
+          "phase": 8,
+          "on": "active:1871"
+        },
+        {
+          "phase": 9,
+          "on": "active:1874"
+        }
+      ],
+      "provenance": "guess",
+      "basis": "designed. The 35 objectives with their texts, flags, counts, target groups and WorldLocation2 areas are the client tables (derived); the retail run chose among arenas and fights (the tables hold the Rockstar Yeti, the Championator, the Voodoo Kin, the houndmasters, Pyro and Maniac, Showtime, the Charnel Chamber, Brick Braggor's final fight, the Splorg trial, the dance-off, the score tokens and the penalty boxes), a run here is the Proving Ground, the Swarm Pit, the Chamber of Choices, Faction Friction and the Main Event with three rounds (Goon Squad, Slice and Dice, the Shock King), then the Safe Zone (guess). 1914 and 1915 carry the completes-the-event flag; \"Brick\" Braggor (an announcer in the normal rows, the final boss of the veteran fight 4671) is not built. The gold medal needs the rescued contestants, the ten golden skulls, an endorsement and the 20 minute timer 4707"
+    },
+    {
+      "id": 447,
+      "name": "Deep Space Exploration (shiphand, world 2188)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "medal": "bonus",
+      "bonus": [
+        1848,
+        2156,
+        2112,
+        2108,
+        1988,
+        4706
+      ],
+      "hold_unless_failed": [],
+      "enter": [
+        1999
+      ],
+      "counts": {
+        "1999": 1,
+        "1998": 1,
+        "1852": 1,
+        "1846": 20,
+        "1988": 1,
+        "1851": 8,
+        "2108": 8
+      },
+      "sequence": [
+        [
+          1843
+        ],
+        [
+          1844
+        ],
+        [
+          1851
+        ],
+        [
+          2000
+        ],
+        [
+          1965
+        ],
+        [
+          1845
+        ],
+        [
+          1846
+        ],
+        [
+          1999
+        ],
+        [
+          1998
+        ],
+        [
+          1847
+        ],
+        [
+          1849
+        ],
+        [
+          1850
+        ],
+        [
+          1853
+        ],
+        [
+          1852
+        ],
+        [
+          2100
+        ],
+        [
+          2118
+        ],
+        [
+          1968
+        ],
+        [
+          2435
+        ]
+      ],
+      "credit": {
+        "1846": {
+          "kill": [
+            48702,
+            48705,
+            48706,
+            48708,
+            48713,
+            48714,
+            48738,
+            48740,
+            48742,
+            48762,
+            49389,
+            49406,
+            69268,
+            69269,
+            69270,
+            69271,
+            69272,
+            69279,
+            69292,
+            69298
+          ]
+        },
+        "1998": {
+          "kill": [
+            48703,
+            69267
+          ]
+        },
+        "1988": {
+          "kill": [
+            49404
+          ]
+        },
+        "1852": {
+          "kill": [
+            48704,
+            69299
+          ]
+        },
+        "2108": {
+          "activate": [
+            50024,
+            50172
+          ]
+        },
+        "1851": {
+          "activate": [
+            48994,
+            49799
+          ]
+        }
+      },
+      "phase_on": [
+        {
+          "phase": 1,
+          "on": "succeeded:1844"
+        },
+        {
+          "phase": 2,
+          "on": "succeeded:2000"
+        },
+        {
+          "phase": 3,
+          "on": "active:1845"
+        },
+        {
+          "phase": 4,
+          "on": "active:1846"
+        },
+        {
+          "phase": 5,
+          "on": "active:1999"
+        },
+        {
+          "phase": 6,
+          "on": "active:1847"
+        },
+        {
+          "phase": 7,
+          "on": "active:1849"
+        },
+        {
+          "phase": 8,
+          "on": "succeeded:1850"
+        },
+        {
+          "phase": 9,
+          "on": "active:1852"
+        },
+        {
+          "phase": 10,
+          "on": "active:2100"
+        },
+        {
+          "phase": 11,
+          "on": "succeeded:2118"
+        }
+      ],
+      "provenance": "guess",
+      "basis": "designed. The 28 objectives with their texts, flags, counts, target groups and WorldLocation2 areas are the client tables (derived); the order follows the story the creature descriptions tell (the ship is abducted by the Steelfin's Steel Serpent, shown in three positions: right side up, on end, upside down; the crew is rescued from the Steel Serpent, the ship is righted and the crew thanked at the Starlab) and the quest directions 641-655 (guess); the teleports between the four places are ours. The creature that completes each objective is read from the target groups (derived) or named in credit (guess). the maintenance drone 1966 and the Ikthian guns 4687 are not built; the gold medal needs Clamp's parts and his assembly, the clogged engines, the frozen Terramaws, Irontide and the 50 minute timer 4706"
+    },
+    {
+      "id": 680,
+      "name": "They Came from Fragment Zero! (shiphand, world 3180)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "medal": "bonus",
+      "bonus": [
+        4416,
+        4431,
+        4448,
+        4632,
+        4635,
+        4690
+      ],
+      "hold_unless_failed": [],
+      "enter": [
+        4397,
+        4421,
+        4420,
+        4443,
+        4447
+      ],
+      "counts": {
+        "4397": 1,
+        "4421": 1,
+        "4420": 1,
+        "4443": 1,
+        "4445": 1,
+        "4641": 1,
+        "4642": 1,
+        "4425": 8,
+        "4447": 1
+      },
+      "sequence": [
+        [
+          4397
+        ],
+        [
+          4422
+        ],
+        [
+          4425
+        ],
+        [
+          4426
+        ],
+        [
+          4421
+        ],
+        [
+          4423,
+          4449,
+          4450,
+          4424
+        ],
+        [
+          4427
+        ],
+        [
+          4429
+        ],
+        [
+          4420
+        ],
+        [
+          4417,
+          4432
+        ],
+        [
+          4418
+        ],
+        [
+          4430
+        ],
+        [
+          4443
+        ],
+        [
+          4444
+        ],
+        [
+          4445
+        ],
+        [
+          4446
+        ],
+        [
+          4641
+        ],
+        [
+          4447
+        ],
+        [
+          4642
+        ]
+      ],
+      "credit": {
+        "4425": {
+          "kill": [
+            67999,
+            68000,
+            69681,
+            69682,
+            69696,
+            69697
+          ],
+          "amount": 1
+        },
+        "4632": {
+          "kill": [
+            68811,
+            68812,
+            69132,
+            69133
+          ]
+        },
+        "4431": {
+          "activate": [
+            67965
+          ]
+        },
+        "4448": {
+          "activate": [
+            67967,
+            67968
+          ]
+        },
+        "4454": {
+          "activate": [
+            67967
+          ]
+        },
+        "4455": {
+          "activate": [
+            67968
+          ]
+        },
+        "4445": {
+          "activate": [
+            67961
+          ]
+        },
+        "4641": {
+          "interact": [
+            68886
+          ]
+        },
+        "4642": {
+          "interact": [
+            68854
+          ]
+        }
+      },
+      "phase_on": [
+        {
+          "phase": 1,
+          "on": "active:4422"
+        },
+        {
+          "phase": 2,
+          "on": "active:4425"
+        },
+        {
+          "phase": 3,
+          "on": "active:4426"
+        },
+        {
+          "phase": 4,
+          "on": "active:4429"
+        },
+        {
+          "phase": 5,
+          "on": "active:4430"
+        },
+        {
+          "phase": 6,
+          "on": "active:4641"
+        },
+        {
+          "phase": 7,
+          "on": "active:4447"
+        }
+      ],
+      "locations": {
+        "4447": 48683
+      },
+      "provenance": "guess",
+      "basis": "designed. The 38 objectives with their texts, flags, counts, target groups and WorldLocation2 areas are the client tables (derived); the order of the steps follows the quest direction ids, the zone ids (Incubation Complex 4625, Biomatics Chamber 4627-4631, Creche 4633-4635) and the objective texts (\"continue the search\", then \"search for Captain Hugo\": the last wing is the Creche) (guess); the order of the two optional wings is ours. The creature that completes each activation, talk or kill objective is read from the target groups (derived) or named in credit (guess). The gold medal needs every optional objective and the 30 minute timer 4690 (the veteran-only objectives 4584-4586, 4684, 4686 and 4693 are not built: the notes of the instance document)"
+    },
+    {
       "id": 781,
       "name": "Evil from the Ether (expedition, world 3404)",
       "start": {
@@ -286,161 +1423,6 @@
       ],
       "provenance": "guess",
       "basis": "designed. Objectives and their texts, WorldLocation2 areas and target groups are the client tables (derived); the order is read from them and from the NF world DB entity_event phases (which creature stands when, derived); the trigger of each phase, the creature that completes each activation or kill objective (from the target groups) and the medal rules are designs (guess)"
-    },
-    {
-      "id": 108,
-      "name": "Outpost M-13 (expedition, world 1319)",
-      "start": {
-        "kind": "script"
-      },
-      "scope": "instance",
-      "medal": "bonus",
-      "bonus": [
-        4702,
-        252
-      ],
-      "hold_unless_failed": [
-        252
-      ],
-      "enter": [
-        1439
-      ],
-      "counts": {
-        "1441": 1,
-        "1440": 1,
-        "4697": 8
-      },
-      "sequence": [
-        [
-          1441
-        ],
-        [
-          1442
-        ],
-        [
-          253,
-          254
-        ],
-        [
-          262
-        ],
-        [
-          1440
-        ],
-        [
-          656
-        ],
-        [
-          4701
-        ],
-        [
-          4697,
-          4700
-        ],
-        [
-          1439
-        ],
-        [
-          256,
-          257
-        ],
-        [
-          5134
-        ]
-      ],
-      "credit": {
-        "1441": {
-          "interact": [
-            41201,
-            23532
-          ]
-        },
-        "253": {
-          "kill": [
-            23453,
-            23454
-          ]
-        },
-        "254": {
-          "kill": [
-            23455
-          ]
-        },
-        "262": {
-          "activate": [
-            23470
-          ]
-        },
-        "1440": {
-          "interact": [
-            29468
-          ]
-        },
-        "656": {
-          "activate": [
-            29512,
-            29578,
-            29579,
-            29581,
-            29582,
-            29583,
-            29585,
-            29586,
-            29587
-          ]
-        },
-        "4697": {
-          "kill": [
-            23453
-          ]
-        },
-        "4700": {
-          "kill": [
-            23454
-          ]
-        },
-        "256": {
-          "kill": [
-            23536,
-            23514,
-            23500
-          ]
-        },
-        "257": {
-          "kill": [
-            23513,
-            69078
-          ]
-        }
-      },
-      "phase_on": [
-        {
-          "phase": 1,
-          "on": "active:253"
-        },
-        {
-          "phase": 2,
-          "on": "succeeded:262"
-        },
-        {
-          "phase": 3,
-          "on": "active:4697"
-        },
-        {
-          "phase": 4,
-          "on": "active:256"
-        },
-        {
-          "phase": 5,
-          "on": "active:257"
-        },
-        {
-          "phase": 6,
-          "on": "active:5134"
-        }
-      ],
-      "provenance": "guess",
-      "basis": "designed. The 19 objectives with their texts, flags and WorldLocation2 areas are the client tables (derived); NexusForever has no spawns for this map (only its entrance), so the creatures (Creature2 ids from the objective texts and target groups: Novaburn Corsair/Plunderer, Rorgh, Foreman Krause, Captain Milo, Exit Panel, dead miners, Hive Pod/Infected Miner/Infector/Hive Queen) are placed around the objectives' WorldLocation2 anchors (guess); the order follows the story and the anchors' coordinates (guess)"
     }
   ]
 }

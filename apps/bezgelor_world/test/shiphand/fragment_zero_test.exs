@@ -1,0 +1,253 @@
+defmodule BezgelorWorld.Shiphand.FragmentZeroTest do
+  @moduledoc """
+  They Came from Fragment Zero! in a real zone instance (ScriptCase), every packet checked by the client oracle when it is
+  available: the event runs from the first search to Captain Hugo's last word, each wing's creatures appear as their step
+  begins, the three prototypes, Project "Matron" and the Life-Overseer are the objectives' kills, the optional objectives make
+  the medal, and the end is reported to the group finder.
+  """
+  use BezgelorWorld.ScriptCase, async: false
+  import BezgelorWorld.ShiphandHelpers
+
+  alias BezgelorData.Instances
+  alias BezgelorWorld.Scripts.{Expedition, FragmentZero}
+
+  @world 3180
+  @event 680
+
+  defp zone, do: shiphand_zone(FragmentZero, FragmentZero.Event, @event)
+  defp map_hook(zone, hook, args), do: trigger(zone, "FragmentZero", hook, args)
+
+  describe "the data" do
+    test "the instance document is valid and every definition names known objectives" do
+      doc = Instances.for_world(@world)
+      assert doc["slug"] == "fragment-zero"
+      assert Instances.validate(doc) == []
+      assert doc["public_event_ids"] == [@event]
+
+      definition = BezgelorWorld.PublicEvent.Definitions.get(@event)
+      template = BezgelorData.PublicEvents.template(@event)
+      ids = Enum.map(template.objectives, & &1.id)
+
+      for step <- definition.sequence, id <- step, do: assert(id in ids, "objective #{id}")
+      for id <- definition.bonus ++ definition.enter, do: assert(id in ids)
+      for {id, _} <- definition.credit, do: assert(id in ids)
+      for %{phase: p} <- definition.phase_on, do: assert(p in Instances.phases(doc), "phase #{p} has spawns")
+    end
+
+    test "every phase of the document spawns what the data counts" do
+      doc = Instances.for_world(@world)
+
+      for {phase, n} <- doc["phases"]["counts"], phase != "0" do
+        spawns = Enum.count(Expedition.phase_actions(@world, String.to_integer(phase)), &match?({:spawn, _, _, _}, &1))
+        assert spawns == n, "phase #{phase}: #{spawns} spawns, data has #{n}"
+      end
+    end
+
+    test "the veteran document spawns the veteran rows of the bosses" do
+      veteran = for {:spawn, id, _, _} <- Expedition.phase_actions(@world, 3, :veteran), do: id
+      assert 69_672 in veteran and 69_673 in veteran and 69_674 in veteran
+      assert 67_526 not in veteran
+    end
+  end
+
+  describe "the run" do
+    test "from the first search to Captain Hugo: gold when every optional objective is done" do
+      zone = zone()
+      player = enter_sturdy(zone, connection(), position: wl(48_725), id: 7_701)
+      flush()
+
+      assert eventually(fn -> event(zone, @event) end, 3_000)
+      assert %{status: :active} = objective(zone, @event, 4397)
+      for id <- [4416, 4431, 4448, 4632, 4635, 4690], do: assert(%{status: :active} = objective(zone, @event, id))
+      assert %{status: :inactive} = objective(zone, @event, 4422)
+
+      # The first search is done by standing at its anchor; the friendly Skeech waits there (phase 1).
+      move(zone, player, wl(48_709))
+      await_status(zone, @event, 4397, :succeeded)
+      await_status(zone, @event, 4422, :active)
+      assert eventually(fn -> count_of(zone, 67_991) == 1 end, 10_000)
+
+      # Following it to the ambush opens the ambush (phase 2): eight Skeech come out of the anchors round it.
+      move(zone, player, wl(49_225))
+      await_status(zone, @event, 4422, :succeeded)
+      await_status(zone, @event, 4425, :active)
+      assert eventually(fn -> count_of(zone, 67_999) + count_of(zone, 68_000) == 8 end, 10_000)
+      kill_all(zone, [67_999, 68_000])
+      await_status(zone, @event, 4425, :succeeded)
+
+      # The Pell projections lead to the Incubation Complex; its creatures come in with the step (phase 3).
+      await_status(zone, @event, 4426, :active)
+      assert eventually(fn -> count_of(zone, 67_966) == 1 and count_of(zone, 67_526) == 1 end, 10_000)
+      assert count_of(zone, 68_811) + count_of(zone, 68_812) == 30
+      move(zone, player, wl(48_711))
+      await_status(zone, @event, 4426, :succeeded)
+      move(zone, player, wl(48_521))
+      await_status(zone, @event, 4421, :succeeded)
+
+      # The three prototypes in any order, Crewmate Jo's corpse, the eggs.
+      for id <- [4423, 4449, 4450, 4424], do: assert(%{status: :active} = objective(zone, @event, id))
+      kill_all(zone, [67_527, 67_528, 67_526])
+      for id <- [4423, 4449, 4450], do: await_status(zone, @event, id, :succeeded)
+      kill_all(zone, [68_811, 68_812])
+      await_status(zone, @event, 4632, :succeeded)
+      advance(zone, @event, 4424)
+      await_status(zone, @event, 4424, :succeeded)
+      move(zone, player, wl(48_717))
+      await_status(zone, @event, 4427, :succeeded)
+
+      # The Biomatics Chamber (phase 4): Project "Matron", three panels, Crewmate Syrus.
+      await_status(zone, @event, 4429, :active)
+      assert eventually(fn -> count_of(zone, 69_088) == 1 and count_of(zone, 68_856) == 3 and count_of(zone, 67_931) == 1 end, 10_000)
+      move(zone, player, wl(48_712))
+      await_status(zone, @event, 4429, :succeeded)
+      move(zone, player, wl(48_732))
+      await_status(zone, @event, 4420, :succeeded)
+      kill_all(zone, [69_088])
+      await_status(zone, @event, 4417, :succeeded)
+      advance(zone, @event, 4432)
+      advance(zone, @event, 4635, 3)
+      await_status(zone, @event, 4635, :succeeded)
+      move(zone, player, wl(48_657))
+      await_status(zone, @event, 4418, :succeeded)
+
+      # The Creche (phase 5): the Life-Overseer and Captain Hugo.
+      await_status(zone, @event, 4430, :active)
+      assert eventually(fn -> count_of(zone, 67_522) == 1 and count_of(zone, 67_961) == 1 end, 10_000)
+      move(zone, player, wl(48_713))
+      await_status(zone, @event, 4430, :succeeded)
+      move(zone, player, wl(48_680))
+      await_status(zone, @event, 4443, :succeeded)
+      kill_all(zone, [67_522])
+      await_status(zone, @event, 4444, :succeeded)
+      advance(zone, @event, 4445)
+      await_status(zone, @event, 4445, :succeeded)
+      move(zone, player, wl(48_682))
+      await_status(zone, @event, 4446, :succeeded)
+
+      # Hugo has a way out (phase 6); the way back is watched by Skeech (phase 7); the ship is the last place.
+      assert eventually(fn -> count_of(zone, 68_886) == 1 end, 10_000)
+      advance(zone, @event, 4641)
+      await_status(zone, @event, 4447, :active)
+      assert eventually(fn -> count_of(zone, 68_854) == 1 end, 10_000)
+      move(zone, player, wl(48_683))
+      await_status(zone, @event, 4447, :succeeded)
+      await_status(zone, @event, 4642, :active)
+
+      # The optional objectives: hordes, crates, recordings.
+      advance(zone, @event, 4416, 20)
+      advance(zone, @event, 4431, 10)
+      advance(zone, @event, 4448, 2)
+
+      advance(zone, @event, 4642)
+      assert %{status: :success} = event(zone, @event)
+      assert event(zone, @event).medals == %{7_701 => 3}
+      assert_action(zone, {:match, :finish, :success})
+      assert_packets_accepted()
+    end
+
+    test "when the event finishes the map script reports the match as over" do
+      zone = zone()
+      enter_sturdy(zone, connection(), position: wl(48_725), id: 7_701)
+      flush()
+      assert eventually(fn -> event(zone, @event) end, 3_000)
+      assert :ok = activity(zone, {:stop, @event, :success})
+      assert_action(zone, {:match, :finish, :success})
+    end
+
+    test "a failed event is reported as a failure" do
+      zone = zone()
+      enter_sturdy(zone, connection(), position: wl(48_725), id: 7_701)
+      flush()
+      assert eventually(fn -> event(zone, @event) end, 3_000)
+      assert :ok = activity(zone, {:stop, @event, :failure})
+      assert_action(zone, {:match, :finish, :failure})
+    end
+  end
+
+  describe "Level 2: what else the mission does" do
+    test "a player who joins gets Fragment Zero's low gravity and a space helmet" do
+      zone = zone()
+      player = enter_sturdy(zone, connection(), position: wl(48_725), id: 7_701)
+      assert_action(zone, {:apply_aura, ^player, 77_905})
+      assert_action(zone, {:apply_aura, ^player, 78_215})
+    end
+
+    test "the ambush roots the group for 6 s when its phase begins, and the Skeech come out of the anchors round it" do
+      zone = zone()
+      player = enter_sturdy(zone, connection(), position: wl(48_725), id: 7_701)
+      flush()
+      assert eventually(fn -> event(zone, @event) end, 3_000)
+      move(zone, player, wl(48_709))
+      await_status(zone, @event, 4422, :active)
+      move(zone, player, wl(49_225))
+      await_status(zone, @event, 4425, :active)
+      assert_action(zone, {:apply_aura, :players, 76_786})
+      assert eventually(fn -> count_of(zone, 67_999) + count_of(zone, 68_000) == 8 end, 10_000)
+    end
+
+    test "a smashed Xenobite egg lets a hatchling out, which attacks" do
+      zone = zone()
+      player = enter_sturdy(zone, connection(), position: wl(48_725), id: 7_701)
+      flush()
+      assert eventually(fn -> event(zone, @event) end, 3_000)
+      # (the run to the Incubation Complex; the eggs are phase 3)
+      :ok = activity(zone, {:advance, @event, 4397, 1})
+      move(zone, player, wl(49_225))
+      kill_all(zone, [])
+      :ok = activity(zone, {:advance, @event, 4422, 1})
+      await_status(zone, @event, 4425, :active)
+      kill_all(zone, [67_999, 68_000])
+      await_status(zone, @event, 4426, :active)
+      assert eventually(fn -> count_of(zone, 68_811) + count_of(zone, 68_812) == 30 end, 10_000)
+      assert count_of(zone, 69_134) == 0
+      [egg | _] = creatures_of(zone, 68_811, {0.0, 0.0, 0.0}, 100_000.0) ++ creatures_of(zone, 68_812, {0.0, 0.0, 0.0}, 100_000.0)
+      damage(zone, egg.entity.guid, player_guid(), 100_000_000)
+      assert eventually(fn -> count_of(zone, 69_134) == 1 end, 10_000)
+    end
+
+    test "the surface refills while the hordes are the optional goal, up to twelve, and stops when it is done" do
+      zone = zone()
+      enter_sturdy(zone, connection(), position: wl(48_725), id: 7_701)
+      flush()
+      assert eventually(fn -> event(zone, @event) end, 3_000)
+      hordes = fn -> Enum.sum(for id <- [67_516, 67_518, 67_519, 67_520], do: alive_of(zone, id)) end
+      assert hordes.() == 0
+
+      for _ <- 1..4, do: map_hook(zone, :on_timer, [{:wave, "hordes"}, nil])
+      assert eventually(fn -> hordes.() == 12 end, 5_000)
+      map_hook(zone, :on_timer, [{:wave, "hordes"}, nil])
+      Process.sleep(300)
+      assert hordes.() == 12, "the cap holds"
+
+      advance(zone, @event, 4416, 20)
+      await_status(zone, @event, 4416, :succeeded)
+      kill_all(zone, [67_516, 67_518, 67_519, 67_520])
+      assert eventually(fn -> hordes.() == 0 end, 5_000)
+      map_hook(zone, :on_timer, [{:wave, "hordes"}, nil])
+      Process.sleep(300)
+      assert hordes.() == 0, "done: no more"
+    end
+
+    test "Captain Hugo runs for the ship once the way back begins, and waits when nobody is near" do
+      zone = zone()
+      player = enter_sturdy(zone, connection(), position: wl(49_299), id: 7_701)
+      flush()
+      assert eventually(fn -> event(zone, @event) end, 3_000)
+      # the way back is the step after "see if Hugo has a way out": advance the earlier steps through the GM interface
+      for id <- [4397, 4422, 4425, 4426, 4421, 4423, 4449, 4450, 4424, 4427, 4429, 4420, 4417, 4432, 4418, 4430, 4443, 4444, 4445, 4446, 4641] do
+        :ok = activity(zone, {:advance, @event, id, 60})
+      end
+
+      await_status(zone, @event, 4447, :active)
+      assert eventually(fn -> count_of(zone, 68_860) == 1 end, 10_000)
+      move(zone, player, wl(49_299))
+      map_hook(zone, :on_timer, [:escort, nil])
+      {x, y, z} = wl(48_719)
+      assert_action(zone, {:move_to, {:spawned, :escort}, {^x, ^y, ^z}, 7.0})
+
+      move(zone, player, wl(48_683))
+      map_hook(zone, :on_timer, [:escort, nil])
+      assert_action(zone, {:stop, {:spawned, :escort}})
+    end
+  end
+end

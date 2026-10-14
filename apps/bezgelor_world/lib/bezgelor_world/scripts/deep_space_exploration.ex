@@ -1,0 +1,23 @@
+defmodule BezgelorWorld.Scripts.DeepSpaceExploration do
+  @moduledoc """
+  Deep Space Exploration (world 2188, a shiphand for level 33 and up; Jabbithole calls its event "Deep Space Disappearance"):
+  NexusForever `DeepSpaceExplorationMapScript`, an `EventBaseContentMapScript` for public event 447, with the rest as designed
+  in `docs/research/2026-10-13-shiphands.md`.
+
+  The mission: the Galactic Observer is abducted by the Steelfin's ship, the Steel Serpent. Restore life support while the ship
+  stands on end, go through the airlock hatch into the Steel Serpent, stop its lasers, free the specimens, fight through the
+  Steelfin, infiltrate Captain Rotfin's quarters and kill him, rescue the crew, sabotage the cortex and reach the escape hatch;
+  back aboard the Galactic Observer (now upside down) open the engine valves, kill Riptide the Stone Serpent, and re-stabilise
+  the ship; the crew thank you at the Starlab. The optional objectives (Engineer Clamp's parts and workbench, clogging the
+  engines, freezing eight Terramaws, Irontide the Venom Snake, the 50 minute timer) make the medal.
+  """
+  use BezgelorWorld.Scripts.Shiphand, world: 2188, event: 447, name: "Deep Space Exploration"
+end
+
+defmodule BezgelorWorld.Scripts.DeepSpaceExploration.Event do
+  @moduledoc """
+  Deep Space Exploration's public event 447: each phase's creatures come in as its step begins, and the instance document's `shiphand` block
+  does the rest (`BezgelorWorld.Scripts.Shiphand.phase/3`).
+  """
+  use BezgelorWorld.Scripts.Shiphand.Phases, world: 2188, event: 447
+end
