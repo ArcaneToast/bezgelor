@@ -16,7 +16,8 @@ defmodule BezgelorWorld.Scripts.SiegeOfTempestRefuge.Event do
 
   @world 1233
 
-  defp cfg, do: %{world: @world, adventure: &Adventure.adventure/0, name: "Siege of Tempest Refuge"}
+  defp cfg,
+    do: %{world: @world, adventure: &Adventure.adventure/0, name: "Siege of Tempest Refuge"}
 
   @impl true
   def on_load(_ctx), do: {[], AdventureChain.new_state()}
@@ -34,12 +35,15 @@ defmodule BezgelorWorld.Scripts.SiegeOfTempestRefuge.Event do
   end
 
   @impl true
-  def on_timer({:deadline, stage}, _data, ctx), do: AdventureChain.deadline_passed(ctx, cfg(), stage)
+  def on_timer({:deadline, stage}, _data, ctx),
+    do: AdventureChain.deadline_passed(ctx, cfg(), stage)
+
   def on_timer(_name, _data, _ctx), do: :ok
 
-  # The event ended. A division that was lost (the generator fell) loses its creatures at once; one that was won keeps them for a moment: the dying boss's own
-  # death hooks (the encounter's game event, the A-team's rage) run after the event has ended, and the map script removes what is left.
+  # The event ended: its creatures go.
   @impl true
-  def on_public_event_status(:failure, ctx), do: AdventureChain.ended(ctx)
+  def on_public_event_status(result, ctx) when result in [:success, :failure],
+    do: AdventureChain.ended(ctx)
+
   def on_public_event_status(_status, _ctx), do: :ok
 end
