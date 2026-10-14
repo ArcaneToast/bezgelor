@@ -18,11 +18,11 @@ defmodule BezgelorProtocol.NoticesTest do
     assert Notices.realm_messages([]) == %ServerRealmMessages{messages: []}
   end
 
-  test "in game: a window notice not seen in its current version is the window, everything else a chat line" do
+  test "in game: a window notice is the window at every login, seen or not; everything else a chat line" do
     notices = [n(1, %{delivery: "window", version: 2}), n(2, %{delivery: "window"}), n(3, %{delivery: "chat"})]
     seen = %{1 => 1, 2 => 1}
 
-    assert Enum.map(Notices.in_world(notices, seen), fn {x, t} -> {x.id, t} end) == [{1, :high}, {2, :low}, {3, :low}]
+    assert Enum.map(Notices.in_world(notices, seen), fn {x, t} -> {x.id, t} end) == [{1, :high}, {2, :high}, {3, :low}]
     assert Enum.map(Notices.in_world(notices, %{}), &elem(&1, 1)) == [:high, :high, :low]
   end
 

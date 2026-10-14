@@ -37,7 +37,7 @@ defmodule BezgelorWorld.NoticesTest do
     end
   end
 
-  test "each active notice, in order: the window for an unseen window notice, chat lines for the rest" do
+  test "each active notice, in order: the window for a window notice at every login, chat lines for the rest" do
     notice(%{title: "Release 0.2", body: "New: adventures.", delivery: "window", position: 1})
     notice(%{title: "Found a bug? Type !bug in chat", position: 2})
     notice(%{title: "Draft", status: "draft"})
@@ -45,9 +45,9 @@ defmodule BezgelorWorld.NoticesTest do
     Delivery.deliver(1, 2, self())
     assert broadcasts() == [{0, "Release 0.2<BR /><BR />New: adventures."}, {2, "Found a bug? Type !bug in chat"}]
 
-    # The next login: the window notice is a chat line now.
+    # The next login: the window again (owner decision: every login while published).
     Delivery.deliver(1, 2, self())
-    assert broadcasts() == [{2, "Release 0.2: New: adventures."}, {2, "Found a bug? Type !bug in chat"}]
+    assert broadcasts() == [{0, "Release 0.2<BR /><BR />New: adventures."}, {2, "Found a bug? Type !bug in chat"}]
 
     # Another account still gets the window.
     Delivery.deliver(9, 10, self())

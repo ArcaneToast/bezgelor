@@ -3258,11 +3258,9 @@ numbers and the delivery rules below are ours.
   Where: `config :bezgelor_world, :notices, delay_ms:` (default in `BezgelorWorld.Notices`).
   Status: guess, to tune in the client test.
 - **A chat notice is a tier Low broadcast (chat line); a window notice is tier High (the
-  realm broadcast window and a chat line) the first time an account sees its current version,
-  then tier Low.** Why: a window at every login would nag; editing the text (title, body or
-  link) bumps the version so changed release notes are shown again. Where:
-  `BezgelorProtocol.Notices.in_world/2`, `BezgelorDb.Notices.mark_seen/2`, table
-  `notice_views`. Status: designed.
+  realm broadcast window and a chat line) at every login while it is published.** Why: the
+  owner wants the notes seen (2026-10-14; was "once per version"); staff unpublish or demote old
+  notices. Where: `BezgelorProtocol.Notices.in_world/2`. Status: designed.
 - **In-game text is `Title: body link`.** Why: one line that reads naturally in chat and in the
   window. Where: `BezgelorProtocol.Notices.text/1`. Status: designed.
 - **No `<`, `>` or `&` in a notice.** Why: the client puts the text inside its own markup (the

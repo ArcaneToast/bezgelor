@@ -103,6 +103,17 @@ defmodule BezgelorWorld.BugReport.Chat do
     end
   end
 
+  defp event({:cancelled, reason, step}, session, _opts) do
+    Bezgelor.Events.emit(:bug_cancelled, %{
+      character_id: session[:character_id],
+      account_id: session[:account_id],
+      reason: reason,
+      step: step
+    })
+
+    {[], session}
+  end
+
   defp wait_seconds(session, opts) do
     case session[:account_id] do
       id when is_integer(id) ->
@@ -118,17 +129,6 @@ defmodule BezgelorWorld.BugReport.Chat do
   defp in_time(s) when s < 60, do: "in #{s} seconds"
   defp in_time(s) when s < 120, do: "in about a minute"
   defp in_time(s), do: "in about #{div(s + 59, 60)} minutes"
-
-  defp event({:cancelled, reason, step}, session, _opts) do
-    Bezgelor.Events.emit(:bug_cancelled, %{
-      character_id: session[:character_id],
-      account_id: session[:account_id],
-      reason: reason,
-      step: step
-    })
-
-    {[], session}
-  end
 
   @doc "The plain-language line for a refused report."
   @spec refusal(atom()) :: String.t()

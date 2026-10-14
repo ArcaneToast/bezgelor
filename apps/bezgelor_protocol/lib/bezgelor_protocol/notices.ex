@@ -44,7 +44,7 @@ defmodule BezgelorProtocol.Notices do
 
   @doc """
   What to send in game at login, in order: `{notice, tier}` with tier `:high` (the window) for a
-  window notice whose current version the account has not seen, else `:low` (a chat line).
+  window notice, at every login, else `:low` (a chat line).
   `seen` maps notice ids to the version the account saw (`BezgelorDb.Notices.seen_versions/2`).
   """
   @spec in_world([Notice.t()], %{integer() => integer()}) :: [{Notice.t(), :high | :low}]
@@ -54,7 +54,9 @@ defmodule BezgelorProtocol.Notices do
     |> Enum.map(fn n -> {n, tier(n, Map.get(seen, n.id))} end)
   end
 
-  defp tier(%Notice{delivery: "window", version: v}, seen) when is_nil(seen) or seen < v, do: :high
+  # A window notice opens the window at every login while it is published (owner decision,
+  # 2026-10-14: staff unpublish or demote old notices). `seen` is still recorded, unused here.
+  defp tier(%Notice{delivery: "window"}, _seen), do: :high
   defp tier(%Notice{}, _seen), do: :low
 
   @doc "The notice as one ServerRealmBroadcast at `tier`."
