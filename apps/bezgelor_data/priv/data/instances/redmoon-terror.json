@@ -1,6 +1,6 @@
 {
  "schema": "bezgelor.instance.v2",
- "generated_by": "tools/research/gen_raid.py (raid research, docs/raids/README.md)",
+ "generated_by": "tools/research/gen_raid.py (research), tools/research/redmoon_terror.py (Levels 1-2)",
  "slug": "redmoon-terror",
  "name": "Redmoon Terror",
  "kind": "raid",
@@ -24,7 +24,7 @@
   "provenance": "reference"
  },
  "meta": {
-  "description": "Redmoon Terror: client-derived encounter data. Labels: derived = client tables (row ids given); reference = public record (see docs/raids/redmoon-terror.md); guess = extrapolation. Not wired into code.",
+  "description": "Redmoon Terror: client-derived encounter data. Labels: derived = client tables (row ids given); reference = public record (see docs/raids/redmoon-terror.md); guess = extrapolation. Wired into code: tools/research/redmoon_terror.py, BezgelorWorld.Scripts.RedmoonTerror.",
   "generated_from": "wildstar-re/data/DB/*.tbl via tools/tbl_extractor",
   "doc": "docs/raids/redmoon-terror.md"
  },
@@ -38,6 +38,19 @@
   "provenance": "derived"
  },
  "entrances": [
+  {
+   "kind": "start",
+   "position": [
+    51.9,
+    732.1,
+    -298.8
+   ],
+   "yaw": 0.0,
+   "world_location_id": 52907,
+   "world_id": 3032,
+   "provenance": "guess",
+   "basis": "WorldLocation2 52907 on the deck of the Redmoon Terror (derived: the destination of Spell4 87008 \"Back to the Deck\", which says, and the place of the test objective 5221); that the raid starts on the deck, above the Brig, is a guess"
+  },
   {
    "kind": "open_world_portal",
    "creature_id": 75506,
@@ -57,8 +70,13 @@
    "kind": "exit_portal",
    "creature_id": 75507,
    "world_id": 3032,
-   "basis": "Creature2 75507 (raid exit portal, docs/raids); exit portal inside the raid",
-   "provenance": "guess"
+   "position": [
+    59.9,
+    732.1,
+    -290.8
+   ],
+   "provenance": "guess",
+   "basis": "Creature2 75507 \"Redmoon Getaway Ship\" (internal \"[RMT] Entrance - Zone Out\", InstancePortal 268 \"Disembark from the Redmoon Terror\", derived); beside the start, 8 m off (guess: the internal name says it is at the entrance); a second one stands by Laveka's room after the kill (designed)"
   }
  ],
  "spawns": [
@@ -68,16 +86,17 @@
     "normal": 68655
    },
    "position": [
-    -21.0,
-    597.89,
-    -895.59
+    -20.05,
+    597.66,
+    -809.43
    ],
    "yaw": 0.0,
    "role": "boss",
    "encounter": "swabbie_skili",
-   "world_location_id": 48981,
-   "basis": "objective location WorldLocation2 48981 (derived); Swabbie Ski'Li (the Shredder) (boss 1)",
-   "provenance": "guess"
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the start of the walk: RaidCore Shredder.lua START_POSITION (reference); the objective anchor 48981 (-21, 597.9, -895.6) is mid bridge"
   },
   {
    "id": "robomination",
@@ -92,26 +111,46 @@
    "yaw": 0.0,
    "role": "boss",
    "encounter": "robomination",
-   "world_location_id": 47627,
-   "basis": "objective location WorldLocation2 47627 (derived); Robomination (boss 2)",
-   "provenance": "guess"
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "objective 4549 anchor WorldLocation2 47627 (derived), the middle of the compactor grid anchors 51435-51442"
   },
   {
-   "id": "engineers",
+   "id": "wilbargh",
    "creature_id": {
     "normal": 65758
    },
    "position": [
-    374.94,
-    -211.74,
-    -893.5
+    267.3,
+    -212.7,
+    -830.8
    ],
    "yaw": 0.0,
    "role": "boss",
    "encounter": "engineers",
-   "world_location_id": 48983,
-   "basis": "objective location WorldLocation2 48983 (derived); Chief Engineer Wilbargh and Head Engineer Orvulgh (boss 3)",
-   "provenance": "guess"
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Warrior (hammer) starts on the Spark Plug platform: RaidCore Engineers.lua (reference); WorldLocation2 51418 (derived) is a platform; which of the three anchors is which is a guess"
+  },
+  {
+   "id": "orvulgh",
+   "creature_id": {
+    "normal": 65759
+   },
+   "position": [
+    311.9,
+    -212.7,
+    -1000.8
+   ],
+   "yaw": 0.0,
+   "role": "boss",
+   "encounter": "engineers",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Engineer (gun) starts on the Cooling Turbine platform (reference); WorldLocation2 51420 (derived); which anchor is which is a guess"
   },
   {
    "id": "mordechai_redmoon",
@@ -126,12 +165,31 @@
    "yaw": 0.0,
    "role": "boss",
    "encounter": "mordechai_redmoon",
-   "world_location_id": 48987,
-   "basis": "objective location WorldLocation2 48987 (derived); Mordechai Redmoon (boss 4)",
-   "provenance": "guess"
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "objective 4554 anchor WorldLocation2 48987 (derived)"
   },
   {
-   "id": "starmap",
+   "id": "star_eater",
+   "creature_id": {
+    "normal": 72758
+   },
+   "position": [
+    -4.3,
+    351.2,
+    493.3
+   ],
+   "yaw": 0.0,
+   "role": "boss",
+   "encounter": "star_eater",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "no objective anchor: WorldLocation2 53159 (-4.3, 351.2, 493.3, zone 6004/5990, derived) is 100 m past the test teleport's landing 51547 on the same floor (guess)"
+  },
+  {
+   "id": "navigation_core",
    "creature_id": {
     "normal": 73622
    },
@@ -143,9 +201,10 @@
    "yaw": 0.0,
    "role": "boss",
    "encounter": "starmap",
-   "world_location_id": 51708,
-   "basis": "objective location WorldLocation2 51708 (derived); Starmap (Navigation Core) (boss 6)",
-   "provenance": "guess"
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "objective 4619/4620 anchor WorldLocation2 51708 (derived), RaidCore Alpha Cassus position; the holo panel that starts the simulation (Spell4 85595 Engage Simulation)"
   },
   {
    "id": "laveka",
@@ -160,9 +219,10 @@
    "yaw": 0.0,
    "role": "boss",
    "encounter": "laveka",
-   "world_location_id": 51601,
-   "basis": "objective location WorldLocation2 51601 (derived); Laveka the Dark-Hearted (boss 7)",
-   "provenance": "guess"
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "objective 4621 anchor WorldLocation2 51601 (derived) = the room centre in RaidCore Laveka.lua (reference)"
   },
   {
    "id": "chief_warden_lockjaw",
@@ -177,9 +237,10 @@
    "yaw": 0.0,
    "role": "miniboss",
    "encounter": "chief_warden_lockjaw",
-   "world_location_id": 53059,
-   "basis": "objective location WorldLocation2 53059 (derived); Defeat $(creature=75214) to escape the Brig (miniboss)",
-   "provenance": "guess"
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "objective 4590 anchor WorldLocation2 53059 (derived)"
   },
   {
    "id": "skooty",
@@ -194,9 +255,10 @@
    "yaw": 0.0,
    "role": "miniboss",
    "encounter": "skooty",
-   "world_location_id": 53053,
-   "basis": "objective location WorldLocation2 53053 (derived); Defeat $(creature=72872) (miniboss)",
-   "provenance": "guess"
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "objective 4552 anchor WorldLocation2 53053 (derived)"
   },
   {
    "id": "thrag",
@@ -211,9 +273,10 @@
    "yaw": 0.0,
    "role": "miniboss",
    "encounter": "thrag",
-   "world_location_id": 53052,
-   "basis": "objective location WorldLocation2 53052 (derived); Defeat $(creature=72873) (miniboss)",
-   "provenance": "guess"
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "objective 4553 anchor WorldLocation2 53052 (derived)"
   },
   {
    "id": "fry_cook_yagar",
@@ -228,9 +291,10 @@
    "yaw": 0.0,
    "role": "miniboss",
    "encounter": "fry_cook_yagar",
-   "world_location_id": 49178,
-   "basis": "objective location WorldLocation2 49178 (derived); Defeat $(creature=72876) (miniboss)",
-   "provenance": "guess"
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "objective 4592 anchor WorldLocation2 49178 (derived)"
   },
   {
    "id": "mixmaster_kino",
@@ -245,9 +309,10 @@
    "yaw": 0.0,
    "role": "miniboss",
    "encounter": "mixmaster_kino",
-   "world_location_id": 53066,
-   "basis": "objective location WorldLocation2 53066 (derived); Defeat $(creature=72875) (miniboss)",
-   "provenance": "guess"
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "objective 4593 anchor WorldLocation2 53066 (derived)"
   },
   {
    "id": "cropper_ghodeke",
@@ -259,12 +324,13 @@
     -152.73,
     -567.41
    ],
-   "yaw": -90.0,
+   "yaw": 0.0,
    "role": "miniboss",
    "encounter": "cropper_ghodeke",
-   "world_location_id": 49177,
-   "basis": "objective location WorldLocation2 49177 (derived); Defeat $(creature=72874) (miniboss)",
-   "provenance": "guess"
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "objective 4594 anchor WorldLocation2 49177 (derived)"
   },
   {
    "id": "rackmaster_antru",
@@ -276,12 +342,13 @@
     -70.49,
     -380.87
    ],
-   "yaw": 90.0,
+   "yaw": 0.0,
    "role": "miniboss",
    "encounter": "rackmaster_antru",
-   "world_location_id": 49180,
-   "basis": "objective location WorldLocation2 49180 (derived); Defeat $(creature=72879) (miniboss)",
-   "provenance": "guess"
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "objective 4595 anchor WorldLocation2 49180 (derived)"
   },
   {
    "id": "lootwatcher_korgh",
@@ -293,12 +360,13 @@
     -82.93,
     -277.09
    ],
-   "yaw": 179.4,
+   "yaw": 0.0,
    "role": "miniboss",
    "encounter": "lootwatcher_korgh",
-   "world_location_id": 49181,
-   "basis": "objective location WorldLocation2 49181 (derived); Defeat $(creature=72878) (miniboss)",
-   "provenance": "guess"
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "objective 4596 anchor WorldLocation2 49181 (derived)"
   },
   {
    "id": "bilgebreath",
@@ -310,12 +378,13 @@
     -70.48,
     -381.43
    ],
-   "yaw": -90.7,
+   "yaw": 0.0,
    "role": "miniboss",
    "encounter": "bilgebreath",
-   "world_location_id": 49182,
-   "basis": "objective location WorldLocation2 49182 (derived); Defeat $(creature=72877) (miniboss)",
-   "provenance": "guess"
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "objective 4597 anchor WorldLocation2 49182 (derived)"
   },
   {
    "id": "torpedo_bay",
@@ -330,9 +399,100 @@
    "yaw": 0.0,
    "role": "miniboss",
    "encounter": "torpedo_bay",
-   "world_location_id": 49183,
-   "basis": "objective location WorldLocation2 49183 (derived); Defeat $(creature=72880) (miniboss)",
-   "provenance": "guess"
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "objective 4598 anchor WorldLocation2 49183 (derived)"
+  },
+  {
+   "id": "torpedo_bay-2",
+   "creature_id": {
+    "normal": 72881
+   },
+   "position": [
+    31.36,
+    4.14,
+    36.23
+   ],
+   "yaw": 0.0,
+   "role": "miniboss",
+   "encounter": "torpedo_bay",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "objective 4599 anchor WorldLocation2 49183 (derived), 8 m beside Luk'ki (guess)"
+  },
+  {
+   "id": "bridge_officer-1",
+   "creature_id": {
+    "normal": 72884
+   },
+   "position": [
+    3.1,
+    203.3,
+    1001.8
+   ],
+   "yaw": 0.0,
+   "role": "miniboss",
+   "encounter": "bridge_officers",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "objective 4557 anchor WorldLocation2 50039 (derived); the four officers stand on a 8 m ring around it (guess)"
+  },
+  {
+   "id": "bridge_officer-2",
+   "creature_id": {
+    "normal": 72885
+   },
+   "position": [
+    -4.9,
+    203.3,
+    1009.8
+   ],
+   "yaw": 0.0,
+   "role": "miniboss",
+   "encounter": "bridge_officers",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "objective 4557 anchor WorldLocation2 50039 (derived); the four officers stand on a 8 m ring around it (guess)"
+  },
+  {
+   "id": "bridge_officer-3",
+   "creature_id": {
+    "normal": 72886
+   },
+   "position": [
+    -12.9,
+    203.3,
+    1001.8
+   ],
+   "yaw": 0.0,
+   "role": "miniboss",
+   "encounter": "bridge_officers",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "objective 4557 anchor WorldLocation2 50039 (derived); the four officers stand on a 8 m ring around it (guess)"
+  },
+  {
+   "id": "bridge_officer-4",
+   "creature_id": {
+    "normal": 72887
+   },
+   "position": [
+    -4.9,
+    203.3,
+    993.8
+   ],
+   "yaw": 0.0,
+   "role": "miniboss",
+   "encounter": "bridge_officers",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "objective 4557 anchor WorldLocation2 50039 (derived); the four officers stand on a 8 m ring around it (guess)"
   },
   {
    "id": "bonedoctor_muburu",
@@ -347,9 +507,10 @@
    "yaw": 0.0,
    "role": "miniboss",
    "encounter": "bonedoctor_muburu",
-   "world_location_id": 53163,
-   "basis": "objective location WorldLocation2 53163 (derived); Defeat $(creature=72888) (miniboss)",
-   "provenance": "guess"
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "objective 4613 anchor WorldLocation2 53163 (derived)"
   },
   {
    "id": "headshrinker_wgasa",
@@ -364,9 +525,10 @@
    "yaw": 0.0,
    "role": "miniboss",
    "encounter": "headshrinker_wgasa",
-   "world_location_id": 53164,
-   "basis": "objective location WorldLocation2 53164 (derived); Defeat $(creature=72889) (miniboss)",
-   "provenance": "guess"
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "objective 4623 anchor WorldLocation2 53164 (derived)"
   },
   {
    "id": "untombed_horror",
@@ -381,9 +543,10 @@
    "yaw": 0.0,
    "role": "miniboss",
    "encounter": "untombed_horror",
-   "world_location_id": 53000,
-   "basis": "objective location WorldLocation2 53000 (derived); Defeat $(creature=72890) (miniboss)",
-   "provenance": "guess"
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "objective 4625 anchor WorldLocation2 53000 (derived)"
   },
   {
    "id": "tiny",
@@ -395,12 +558,1219 @@
     212.21,
     248.76
    ],
-   "yaw": -90.0,
+   "yaw": 0.0,
    "role": "miniboss",
    "encounter": "tiny",
-   "world_location_id": 53001,
-   "basis": "objective location WorldLocation2 53001 (derived); Defeat $(creature=72891) (miniboss)",
-   "provenance": "guess"
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "objective 5141 anchor WorldLocation2 53001 (derived)"
+  },
+  {
+   "id": "anti_boarding_turret-1",
+   "creature_id": {
+    "normal": 75645
+   },
+   "position": [
+    33.7,
+    351.2,
+    493.3
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "encounter": "anti_boarding_turrets",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "seven on a ring of 38 m around Star-Eater's arena (guess); objective 4555 asks for seven (derived)"
+  },
+  {
+   "id": "anti_boarding_turret-2",
+   "creature_id": {
+    "normal": 75645
+   },
+   "position": [
+    19.39,
+    351.2,
+    523.01
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "encounter": "anti_boarding_turrets",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "seven on a ring of 38 m around Star-Eater's arena (guess); objective 4555 asks for seven (derived)"
+  },
+  {
+   "id": "anti_boarding_turret-3",
+   "creature_id": {
+    "normal": 75645
+   },
+   "position": [
+    -12.76,
+    351.2,
+    530.35
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "encounter": "anti_boarding_turrets",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "seven on a ring of 38 m around Star-Eater's arena (guess); objective 4555 asks for seven (derived)"
+  },
+  {
+   "id": "anti_boarding_turret-4",
+   "creature_id": {
+    "normal": 75645
+   },
+   "position": [
+    -38.54,
+    351.2,
+    509.79
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "encounter": "anti_boarding_turrets",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "seven on a ring of 38 m around Star-Eater's arena (guess); objective 4555 asks for seven (derived)"
+  },
+  {
+   "id": "anti_boarding_turret-5",
+   "creature_id": {
+    "normal": 75645
+   },
+   "position": [
+    -38.54,
+    351.2,
+    476.81
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "encounter": "anti_boarding_turrets",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "seven on a ring of 38 m around Star-Eater's arena (guess); objective 4555 asks for seven (derived)"
+  },
+  {
+   "id": "anti_boarding_turret-6",
+   "creature_id": {
+    "normal": 75645
+   },
+   "position": [
+    -12.76,
+    351.2,
+    456.25
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "encounter": "anti_boarding_turrets",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "seven on a ring of 38 m around Star-Eater's arena (guess); objective 4555 asks for seven (derived)"
+  },
+  {
+   "id": "anti_boarding_turret-7",
+   "creature_id": {
+    "normal": 75645
+   },
+   "position": [
+    19.39,
+    351.2,
+    463.59
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "encounter": "anti_boarding_turrets",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "seven on a ring of 38 m around Star-Eater's arena (guess); objective 4555 asks for seven (derived)"
+  },
+  {
+   "id": "rmt-brig-1-1",
+   "creature_id": {
+    "normal": 72895
+   },
+   "position": [
+    21.0,
+    640.0,
+    -390.0
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Brig after the hub: Wardens, Brawlers and a Resuscitator (\"Fight your way through the Brig\", 10 kills); places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-brig-1"
+  },
+  {
+   "id": "rmt-brig-1-2",
+   "creature_id": {
+    "normal": 72892
+   },
+   "position": [
+    17.0,
+    640.0,
+    -386.0
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Brig after the hub: Wardens, Brawlers and a Resuscitator (\"Fight your way through the Brig\", 10 kills); places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-brig-1"
+  },
+  {
+   "id": "rmt-brig-1-3",
+   "creature_id": {
+    "normal": 72892
+   },
+   "position": [
+    13.0,
+    640.0,
+    -390.0
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Brig after the hub: Wardens, Brawlers and a Resuscitator (\"Fight your way through the Brig\", 10 kills); places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-brig-1"
+  },
+  {
+   "id": "rmt-brig-1-4",
+   "creature_id": {
+    "normal": 75210
+   },
+   "position": [
+    17.0,
+    640.0,
+    -394.0
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Brig after the hub: Wardens, Brawlers and a Resuscitator (\"Fight your way through the Brig\", 10 kills); places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-brig-1"
+  },
+  {
+   "id": "rmt-brig-2-1",
+   "creature_id": {
+    "normal": 72892
+   },
+   "position": [
+    -6.0,
+    632.0,
+    -460.0
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Brig, mid way: Brawlers and Booty Pillagers; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-brig-2"
+  },
+  {
+   "id": "rmt-brig-2-2",
+   "creature_id": {
+    "normal": 72892
+   },
+   "position": [
+    -10.0,
+    632.0,
+    -456.0
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Brig, mid way: Brawlers and Booty Pillagers; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-brig-2"
+  },
+  {
+   "id": "rmt-brig-2-3",
+   "creature_id": {
+    "normal": 72894
+   },
+   "position": [
+    -14.0,
+    632.0,
+    -460.0
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Brig, mid way: Brawlers and Booty Pillagers; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-brig-2"
+  },
+  {
+   "id": "rmt-brig-2-4",
+   "creature_id": {
+    "normal": 72894
+   },
+   "position": [
+    -10.0,
+    632.0,
+    -464.0
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Brig, mid way: Brawlers and Booty Pillagers; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-brig-2"
+  },
+  {
+   "id": "rmt-brig-3-1",
+   "creature_id": {
+    "normal": 72895
+   },
+   "position": [
+    -32.0,
+    624.0,
+    -525.0
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Brig before Chief Warden Lockjaw; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-brig-3"
+  },
+  {
+   "id": "rmt-brig-3-2",
+   "creature_id": {
+    "normal": 72895
+   },
+   "position": [
+    -38.0,
+    624.0,
+    -521.54
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Brig before Chief Warden Lockjaw; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-brig-3"
+  },
+  {
+   "id": "rmt-brig-3-3",
+   "creature_id": {
+    "normal": 75210
+   },
+   "position": [
+    -38.0,
+    624.0,
+    -528.46
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Brig before Chief Warden Lockjaw; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-brig-3"
+  },
+  {
+   "id": "rmt-shredder-1-1",
+   "creature_id": {
+    "normal": 72756
+   },
+   "position": [
+    64.0,
+    619.0,
+    -690.0
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the way to the Shredder (the test teleport lands near here); places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-shredder-1"
+  },
+  {
+   "id": "rmt-shredder-1-2",
+   "creature_id": {
+    "normal": 72757
+   },
+   "position": [
+    60.0,
+    619.0,
+    -686.0
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the way to the Shredder (the test teleport lands near here); places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-shredder-1"
+  },
+  {
+   "id": "rmt-shredder-1-3",
+   "creature_id": {
+    "normal": 72759
+   },
+   "position": [
+    56.0,
+    619.0,
+    -690.0
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the way to the Shredder (the test teleport lands near here); places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-shredder-1"
+  },
+  {
+   "id": "rmt-shredder-1-4",
+   "creature_id": {
+    "normal": 72760
+   },
+   "position": [
+    60.0,
+    619.0,
+    -694.0
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the way to the Shredder (the test teleport lands near here); places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-shredder-1"
+  },
+  {
+   "id": "rmt-tunnel-1-1",
+   "creature_id": {
+    "normal": 75240
+   },
+   "position": [
+    -16.5,
+    600.3,
+    -1040.0
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Waste Relocation Tunnels; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-tunnel-1"
+  },
+  {
+   "id": "rmt-tunnel-1-2",
+   "creature_id": {
+    "normal": 75240
+   },
+   "position": [
+    -19.26,
+    600.3,
+    -1036.2
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Waste Relocation Tunnels; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-tunnel-1"
+  },
+  {
+   "id": "rmt-tunnel-1-3",
+   "creature_id": {
+    "normal": 75219
+   },
+   "position": [
+    -23.74,
+    600.3,
+    -1037.65
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Waste Relocation Tunnels; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-tunnel-1"
+  },
+  {
+   "id": "rmt-tunnel-1-4",
+   "creature_id": {
+    "normal": 75219
+   },
+   "position": [
+    -23.74,
+    600.3,
+    -1042.35
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Waste Relocation Tunnels; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-tunnel-1"
+  },
+  {
+   "id": "rmt-tunnel-1-5",
+   "creature_id": {
+    "normal": 75219
+   },
+   "position": [
+    -19.26,
+    600.3,
+    -1043.8
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Waste Relocation Tunnels; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-tunnel-1"
+  },
+  {
+   "id": "rmt-bowels-1-1",
+   "creature_id": {
+    "normal": 75240
+   },
+   "position": [
+    28.0,
+    -203.0,
+    -1262.0
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Bowels of the Ship before the Robomination; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-bowels-1"
+  },
+  {
+   "id": "rmt-bowels-1-2",
+   "creature_id": {
+    "normal": 75240
+   },
+   "position": [
+    24.0,
+    -203.0,
+    -1258.0
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Bowels of the Ship before the Robomination; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-bowels-1"
+  },
+  {
+   "id": "rmt-bowels-1-3",
+   "creature_id": {
+    "normal": 75219
+   },
+   "position": [
+    20.0,
+    -203.0,
+    -1262.0
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Bowels of the Ship before the Robomination; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-bowels-1"
+  },
+  {
+   "id": "rmt-bowels-1-4",
+   "creature_id": {
+    "normal": 75219
+   },
+   "position": [
+    24.0,
+    -203.0,
+    -1266.0
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Bowels of the Ship before the Robomination; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-bowels-1"
+  },
+  {
+   "id": "rmt-eng-1-1",
+   "creature_id": {
+    "normal": 72752
+   },
+   "position": [
+    304.0,
+    -196.0,
+    -1030.0
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "Engineering, the bots before Skooty; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-eng-1"
+  },
+  {
+   "id": "rmt-eng-1-2",
+   "creature_id": {
+    "normal": 72752
+   },
+   "position": [
+    301.24,
+    -196.0,
+    -1026.2
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "Engineering, the bots before Skooty; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-eng-1"
+  },
+  {
+   "id": "rmt-eng-1-3",
+   "creature_id": {
+    "normal": 72753
+   },
+   "position": [
+    296.76,
+    -196.0,
+    -1027.65
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "Engineering, the bots before Skooty; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-eng-1"
+  },
+  {
+   "id": "rmt-eng-1-4",
+   "creature_id": {
+    "normal": 72754
+   },
+   "position": [
+    296.76,
+    -196.0,
+    -1032.35
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "Engineering, the bots before Skooty; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-eng-1"
+  },
+  {
+   "id": "rmt-eng-1-5",
+   "creature_id": {
+    "normal": 72755
+   },
+   "position": [
+    301.24,
+    -196.0,
+    -1033.8
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "Engineering, the bots before Skooty; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-eng-1"
+  },
+  {
+   "id": "rmt-eng-2-1",
+   "creature_id": {
+    "normal": 72752
+   },
+   "position": [
+    394.0,
+    -196.0,
+    -1060.0
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "Engineering, the bots before Thrag; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-eng-2"
+  },
+  {
+   "id": "rmt-eng-2-2",
+   "creature_id": {
+    "normal": 72753
+   },
+   "position": [
+    390.0,
+    -196.0,
+    -1056.0
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "Engineering, the bots before Thrag; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-eng-2"
+  },
+  {
+   "id": "rmt-eng-2-3",
+   "creature_id": {
+    "normal": 72753
+   },
+   "position": [
+    386.0,
+    -196.0,
+    -1060.0
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "Engineering, the bots before Thrag; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-eng-2"
+  },
+  {
+   "id": "rmt-eng-2-4",
+   "creature_id": {
+    "normal": 72755
+   },
+   "position": [
+    390.0,
+    -196.0,
+    -1064.0
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "Engineering, the bots before Thrag; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-eng-2"
+  },
+  {
+   "id": "rmt-crew-1-1",
+   "creature_id": {
+    "normal": 72893
+   },
+   "position": [
+    62.8,
+    -165.0,
+    -470.0
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Crew Quarters hall; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-crew-1"
+  },
+  {
+   "id": "rmt-crew-1-2",
+   "creature_id": {
+    "normal": 72893
+   },
+   "position": [
+    60.04,
+    -165.0,
+    -466.2
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Crew Quarters hall; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-crew-1"
+  },
+  {
+   "id": "rmt-crew-1-3",
+   "creature_id": {
+    "normal": 72892
+   },
+   "position": [
+    55.56,
+    -165.0,
+    -467.65
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Crew Quarters hall; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-crew-1"
+  },
+  {
+   "id": "rmt-crew-1-4",
+   "creature_id": {
+    "normal": 72894
+   },
+   "position": [
+    55.56,
+    -165.0,
+    -472.35
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Crew Quarters hall; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-crew-1"
+  },
+  {
+   "id": "rmt-crew-1-5",
+   "creature_id": {
+    "normal": 72895
+   },
+   "position": [
+    60.04,
+    -165.0,
+    -473.8
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Crew Quarters hall; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-crew-1"
+  },
+  {
+   "id": "rmt-torpedo-1-1",
+   "creature_id": {
+    "normal": 75556
+   },
+   "position": [
+    64.0,
+    4.0,
+    20.0
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Torpedo Bay; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-torpedo-1"
+  },
+  {
+   "id": "rmt-torpedo-1-2",
+   "creature_id": {
+    "normal": 75556
+   },
+   "position": [
+    60.0,
+    4.0,
+    24.0
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Torpedo Bay; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-torpedo-1"
+  },
+  {
+   "id": "rmt-torpedo-1-3",
+   "creature_id": {
+    "normal": 75557
+   },
+   "position": [
+    56.0,
+    4.0,
+    20.0
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Torpedo Bay; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-torpedo-1"
+  },
+  {
+   "id": "rmt-torpedo-1-4",
+   "creature_id": {
+    "normal": 75561
+   },
+   "position": [
+    60.0,
+    4.0,
+    16.0
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Torpedo Bay; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-torpedo-1"
+  },
+  {
+   "id": "rmt-deck-1-1",
+   "creature_id": {
+    "normal": 75557
+   },
+   "position": [
+    -78.2,
+    350.8,
+    430.0
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Marauder's Flight Deck, before Star-Eater; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-deck-1"
+  },
+  {
+   "id": "rmt-deck-1-2",
+   "creature_id": {
+    "normal": 75557
+   },
+   "position": [
+    -82.2,
+    350.8,
+    434.0
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Marauder's Flight Deck, before Star-Eater; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-deck-1"
+  },
+  {
+   "id": "rmt-deck-1-3",
+   "creature_id": {
+    "normal": 75556
+   },
+   "position": [
+    -86.2,
+    350.8,
+    430.0
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Marauder's Flight Deck, before Star-Eater; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-deck-1"
+  },
+  {
+   "id": "rmt-deck-1-4",
+   "creature_id": {
+    "normal": 75561
+   },
+   "position": [
+    -82.2,
+    350.8,
+    426.0
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Marauder's Flight Deck, before Star-Eater; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-deck-1"
+  },
+  {
+   "id": "rmt-bridge-1-1",
+   "creature_id": {
+    "normal": 75561
+   },
+   "position": [
+    -0.9,
+    203.3,
+    960.0
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Bridge; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-bridge-1"
+  },
+  {
+   "id": "rmt-bridge-1-2",
+   "creature_id": {
+    "normal": 75561
+   },
+   "position": [
+    -6.9,
+    203.3,
+    963.46
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Bridge; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-bridge-1"
+  },
+  {
+   "id": "rmt-bridge-1-3",
+   "creature_id": {
+    "normal": 75557
+   },
+   "position": [
+    -6.9,
+    203.3,
+    956.54
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Bridge; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-bridge-1"
+  },
+  {
+   "id": "rmt-medbay-1-1",
+   "creature_id": {
+    "normal": 75630
+   },
+   "position": [
+    -341.0,
+    226.9,
+    267.0
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Medbay; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-medbay-1"
+  },
+  {
+   "id": "rmt-medbay-1-2",
+   "creature_id": {
+    "normal": 75631
+   },
+   "position": [
+    -345.0,
+    226.9,
+    271.0
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Medbay; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-medbay-1"
+  },
+  {
+   "id": "rmt-medbay-1-3",
+   "creature_id": {
+    "normal": 75632
+   },
+   "position": [
+    -349.0,
+    226.9,
+    267.0
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Medbay; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-medbay-1"
+  },
+  {
+   "id": "rmt-medbay-1-4",
+   "creature_id": {
+    "normal": 75632
+   },
+   "position": [
+    -345.0,
+    226.9,
+    263.0
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Medbay; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-medbay-1"
+  },
+  {
+   "id": "rmt-medbay-2-1",
+   "creature_id": {
+    "normal": 75631
+   },
+   "position": [
+    -296.0,
+    230.0,
+    215.0
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Medbay, the side ward; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-medbay-2"
+  },
+  {
+   "id": "rmt-medbay-2-2",
+   "creature_id": {
+    "normal": 75631
+   },
+   "position": [
+    -302.0,
+    230.0,
+    218.46
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Medbay, the side ward; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-medbay-2"
+  },
+  {
+   "id": "rmt-medbay-2-3",
+   "creature_id": {
+    "normal": 75630
+   },
+   "position": [
+    -302.0,
+    230.0,
+    211.54
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Medbay, the side ward; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-medbay-2"
+  },
+  {
+   "id": "rmt-morgue-1-1",
+   "creature_id": {
+    "normal": 72760
+   },
+   "position": [
+    -558.0,
+    229.4,
+    146.6
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Morgue; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-morgue-1"
+  },
+  {
+   "id": "rmt-morgue-1-2",
+   "creature_id": {
+    "normal": 72759
+   },
+   "position": [
+    -562.0,
+    229.4,
+    150.6
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Morgue; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-morgue-1"
+  },
+  {
+   "id": "rmt-morgue-1-3",
+   "creature_id": {
+    "normal": 72759
+   },
+   "position": [
+    -566.0,
+    229.4,
+    146.6
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Morgue; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-morgue-1"
+  },
+  {
+   "id": "rmt-morgue-1-4",
+   "creature_id": {
+    "normal": 72756
+   },
+   "position": [
+    -562.0,
+    229.4,
+    142.6
+   ],
+   "yaw": 0.0,
+   "role": "trash",
+   "faction1": 1209,
+   "faction2": 1209,
+   "provenance": "guess",
+   "basis": "the Morgue; places on a 4 m ring around a point near the anchors (guess)",
+   "pack": "rmt-morgue-1"
   }
  ],
  "encounters": [
@@ -1658,6 +3028,92 @@
      1.0
     ],
     "provenance": "derived"
+   },
+   "role": "boss",
+   "script": {
+    "basis": "derived (spells, telegraphs, creatures, bridge anchors 51683-51732) / reference (the walk START/END, the add waves at 11/45/66 % of the walk, the saw lanes: RaidCore) / guess (walking speed, wave compositions, cadences); docs/raids/redmoon-terror.md \"1. Swabbie Ski'Li\"; the walk, the waves and the saws are RedmoonTerror.Swabbie; health: retail/formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 19647000,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 19647000,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 140.0,
+     "auto_attack": true,
+     "stationary": true,
+     "interrupt_armor": -1,
+     "on_aggro": [
+      {
+       "signal": "map",
+       "name": "boss_engaged",
+       "data": {
+        "boss": "swabbie_skili"
+       }
+      }
+     ],
+     "on_reset": [
+      {
+       "signal": "map",
+       "name": "boss_reset",
+       "data": {
+        "boss": "swabbie_skili"
+       }
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase; the boss walks the bridge (the walking legs, the add waves and the saws are the module): reference (RaidCore https://github.com/Immemor/RaidCore/blob/48173d4/Encounters/RMT/Shredder.lua)",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Scrubber Bubbles",
+       "spell4_id": 83944,
+       "first_ms": 12000,
+       "every_ms": 24000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence; \"Poke 3 - GTAE\": launches the Risen it hits, Spell4 83944 is the retail challenge 5348's spell) / guess (cadence: no published timer); Spell4 83944 (cast 2 s, circle r5)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Junk Trap",
+       "spell4_id": 85738,
+       "first_ms": 16000,
+       "every_ms": 28000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "hazard": {
+        "creature": 73740,
+        "linger_ms": 3600,
+        "level": 50,
+        "faction": 1209
+       },
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence) / guess (cadence: no published timer); Spell4 85738 (cast 3 s, line 3 x 40) cast by a Junk Trap unit 73740 on the player",
+       "provenance": "guess"
+      },
+      {
+       "name": "Risen Repellent",
+       "spell4_id": 85649,
+       "first_ms": 22000,
+       "every_ms": 36000,
+       "jitter_ms": 0,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence) / guess (cadence: no published timer); Spell4 85649 (cast 1 s, circle r50): knocks back what has come near the boss",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "module": "RedmoonTerror.Swabbie",
+    "provenance": "guess"
    }
   },
   {
@@ -1721,7 +3177,40 @@
      "provenance": "derived"
     }
    ],
-   "adds": [],
+   "adds": [
+    {
+     "creature_id": 66021,
+     "name": "Scanning Eye",
+     "internal": "[RMT] Robomination - Maze Creature",
+     "level": [
+      50,
+      50
+     ],
+     "faction_id": 1351,
+     "difficulty_id": 18,
+     "difficulty": "Raid Prime (20 Man)",
+     "tier_id": 17,
+     "archetype_id": 17,
+     "est_max_health": 9200000,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
+     "provenance": "derived"
+    },
+    {
+     "creature_id": 73310,
+     "name": "Trash Compactor",
+     "internal": "[RMT] Robomination - Trash Compactor - Caster Unit",
+     "level": [
+      50,
+      50
+     ],
+     "faction_id": 1351,
+     "difficulty_id": 0,
+     "difficulty": null,
+     "tier_id": 1,
+     "archetype_id": 17,
+     "provenance": "derived"
+    }
+   ],
    "abilities": [
     {
      "spell4_id": 75108,
@@ -12555,6 +14044,191 @@
      1.0
     ],
     "provenance": "derived"
+   },
+   "role": "boss",
+   "script": {
+    "basis": "derived (spells, creatures, the compactor grid anchors 51435-51442) / reference (timers, maze at 75 and 50 %: RaidCore, patch 09/14/2016) / guess (the maze itself, cadence of Vile Revulsion); docs/raids/redmoon-terror.md \"2. Robomination\"; the maze is RedmoonTerror.Robomination; health: retail/formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 36000000,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 36000000,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 90.0,
+     "auto_attack": true,
+     "stationary": true,
+     "interrupt_armor": -1,
+     "on_aggro": [
+      {
+       "signal": "map",
+       "name": "boss_engaged",
+       "data": {
+        "boss": "robomination"
+       }
+      }
+     ],
+     "on_reset": [
+      {
+       "signal": "map",
+       "name": "boss_reset",
+       "data": {
+        "boss": "robomination"
+       }
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "The fight above the compactors: reference (RaidCore https://github.com/Immemor/RaidCore/blob/48173d4/Encounters/RMT/Robomination.lua)",
+       "provenance": "reference"
+      },
+      {
+       "id": "maze1",
+       "health_below": 75,
+       "basis": "75 %: \"Robomination sinks down into the trash\" (the maze, the Scanning Eye)",
+       "on_enter": [
+        {
+         "signal": "self",
+         "name": "maze"
+        }
+       ],
+       "provenance": "reference"
+      },
+      {
+       "id": 2,
+       "health_below": 0,
+       "basis": "After the first maze (entered by the module)",
+       "provenance": "reference"
+      },
+      {
+       "id": "maze2",
+       "health_below": 50,
+       "basis": "50 %: the second maze",
+       "on_enter": [
+        {
+         "signal": "self",
+         "name": "maze"
+        }
+       ],
+       "provenance": "reference"
+      },
+      {
+       "id": 3,
+       "health_below": 0,
+       "basis": "After the second maze (entered by the module)",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Crush",
+       "spell4_id": 75120,
+       "first_ms": 7500,
+       "every_ms": 17500,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "phases": [
+        1,
+        2,
+        3
+       ],
+       "hazard": {
+        "creature": 73310,
+        "linger_ms": 2600,
+        "level": 50,
+        "faction": 1209
+       },
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (the \"snake\": first 7.5 s, then 17.5 s: reference (RaidCore https://github.com/Immemor/RaidCore/blob/48173d4/Encounters/RMT/Robomination.lua)); Spell4 75120 (cast 2 s, square 8.1) from a Trash Compactor unit 73310 on the player; the 10 s Slow Crush 75108 is not used",
+       "provenance": "derived"
+      },
+      {
+       "name": "Incineration Laser",
+       "spell4_id": 75618,
+       "first_ms": 18500,
+       "every_ms": 42500,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "phases": [
+        1,
+        2,
+        3
+       ],
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (first 18.5 s, then 42.5 s) / derived (Spell4 75618 cast 2 s -> 75496 channel 10 s rect 6 x 200); Spell4 75618 then the 10 s channel 75496; Melted Armor 83814 on those it burns",
+       "provenance": "derived"
+      },
+      {
+       "name": "Noxious Belch",
+       "spell4_id": 83824,
+       "first_ms": 15600,
+       "every_ms": 31750,
+       "jitter_ms": 0,
+       "target": "self",
+       "phases": [
+        1,
+        2,
+        3
+       ],
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (first 15.6 s, then 31.75 s; 10 s after a maze) / derived (Spell4 83824 channel 4 s); Spell4 83824: raid-wide damage",
+       "provenance": "derived"
+      },
+      {
+       "name": "Vile Revulsion",
+       "spell4_id": 83941,
+       "first_ms": 25000,
+       "every_ms": 36000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "phases": [
+        1,
+        2,
+        3
+       ],
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 83941 (cast 3 s, line 2 x 50)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Summon Arms",
+       "spell4_id": 85486,
+       "first_ms": 45000,
+       "every_ms": 45000,
+       "jitter_ms": 0,
+       "target": "self",
+       "phases": [
+        1,
+        2,
+        3
+       ],
+       "actions": [
+        {
+         "spawn": 66084,
+         "count": 1,
+         "radius": 14.0,
+         "tag": "cannon_arms",
+         "attack": true,
+         "faction": 1209
+        },
+        {
+         "spawn": 66083,
+         "count": 1,
+         "radius": 14.0,
+         "tag": "flail_arms",
+         "attack": true,
+         "faction": 1209
+        }
+       ],
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (every 45 s: reference (RaidCore https://github.com/Immemor/RaidCore/blob/48173d4/Encounters/RMT/Robomination.lua)); Spell4 85486 / 85485: a Cannon Arm 66084 and a Flailing Arm 66083 beside the boss",
+       "provenance": "derived"
+      }
+     ]
+    },
+    "module": "RedmoonTerror.Robomination",
+    "provenance": "guess"
    }
   },
   {
@@ -14556,7 +16230,92 @@
      1.0
     ],
     "provenance": "derived"
-   }
+   },
+   "role": "boss",
+   "script": {
+    "basis": "derived (spells, creatures 65758/65759, platform anchors 51418-51420) / reference (platforms, cores and heat: RaidCore, patch 08/31/2016) / guess (the fourth platform, heat rate, cadence); docs/raids/redmoon-terror.md \"3. Redmoon Engineers\" (Wilbargh); the platforms, the cores and Engine Heat are RedmoonTerror.Engineers; health: retail/formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 17100000,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 17100000,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 150.0,
+     "auto_attack": true,
+     "stationary": false,
+     "interrupt_armor": -1,
+     "events": true,
+     "on_aggro": [
+      {
+       "signal": "map",
+       "name": "boss_engaged",
+       "data": {
+        "boss": "engineers"
+       }
+      }
+     ],
+     "on_reset": [
+      {
+       "signal": "map",
+       "name": "boss_reset",
+       "data": {
+        "boss": "engineers"
+       }
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase; the platforms and the Engine Heat are the module: reference (RaidCore https://github.com/Immemor/RaidCore/blob/48173d4/Encounters/RMT/Engineers.lua)",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Liquidate",
+       "spell4_id": 83812,
+       "first_ms": 12000,
+       "every_ms": 22000,
+       "jitter_ms": 0,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (first 12 s, then 22 s: reference (RaidCore https://github.com/Immemor/RaidCore/blob/48173d4/Encounters/RMT/Engineers.lua)); Spell4 83812 (cast 3.5 s, share circle r10): the group stacks on the Warrior",
+       "provenance": "derived"
+      },
+      {
+       "name": "Fire Vent",
+       "spell4_id": 75227,
+       "first_ms": 30000,
+       "every_ms": 36000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 75227 (cast 4.5 s, circle r9)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Carve",
+       "spell4_id": 75313,
+       "first_ms": 6000,
+       "every_ms": 9000,
+       "jitter_ms": 0,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / derived (the hammer's cleave) / guess (cadence: no published timer); Spell4 75313 (cast 0.6 s, cone r16 90 deg)",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "module": "RedmoonTerror.Engineers",
+    "provenance": "guess"
+   },
+   "defeated_by": [
+    65758,
+    65759
+   ]
   },
   {
    "id": "mordechai_redmoon",
@@ -15897,6 +17656,202 @@
      1.0
     ],
     "provenance": "derived"
+   },
+   "role": "boss",
+   "script": {
+    "basis": "derived (spells, creatures, anchors) / reference (airlocks at 85/60/35/10 %, timers, anchor positions, the say lines: RaidCore, LUI) / guess (airlock length, junk cadence); docs/raids/redmoon-terror.md \"4. Mordechai Redmoon\"; the airlocks are RedmoonTerror.Mordechai; health: retail/formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 33750000,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 33750000,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 120.0,
+     "auto_attack": true,
+     "stationary": false,
+     "interrupt_armor": -1,
+     "on_aggro": [
+      {
+       "signal": "map",
+       "name": "boss_engaged",
+       "data": {
+        "boss": "mordechai_redmoon"
+       }
+      }
+     ],
+     "on_reset": [
+      {
+       "signal": "map",
+       "name": "boss_reset",
+       "data": {
+        "boss": "mordechai_redmoon"
+       }
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Cleaving on the airlock deck: reference (RaidCore https://github.com/Immemor/RaidCore/blob/48173d4/Encounters/RMT/Mordechai.lua)",
+       "provenance": "reference"
+      },
+      {
+       "id": "airlock1",
+       "health_below": 85,
+       "basis": "85 %: the first airlock (anchors, Decompression)",
+       "on_enter": [
+        {
+         "signal": "self",
+         "name": "airlock"
+        }
+       ],
+       "provenance": "reference"
+      },
+      {
+       "id": 2,
+       "health_below": 0,
+       "basis": "After the first airlock (entered by the module)",
+       "provenance": "reference"
+      },
+      {
+       "id": "airlock2",
+       "health_below": 60,
+       "basis": "60 %: the second airlock",
+       "on_enter": [
+        {
+         "signal": "self",
+         "name": "airlock"
+        }
+       ],
+       "provenance": "reference"
+      },
+      {
+       "id": 3,
+       "health_below": 0,
+       "basis": "After the second airlock",
+       "provenance": "reference"
+      },
+      {
+       "id": "airlock3",
+       "health_below": 35,
+       "basis": "35 %: the third airlock",
+       "on_enter": [
+        {
+         "signal": "self",
+         "name": "airlock"
+        }
+       ],
+       "provenance": "reference"
+      },
+      {
+       "id": 4,
+       "health_below": 0,
+       "basis": "After the third airlock",
+       "provenance": "reference"
+      },
+      {
+       "id": "airlock4",
+       "health_below": 10,
+       "basis": "10 %: the last airlock",
+       "on_enter": [
+        {
+         "signal": "self",
+         "name": "airlock"
+        }
+       ],
+       "provenance": "reference"
+      },
+      {
+       "id": 5,
+       "health_below": 0,
+       "basis": "After the last airlock",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Shatter Shock",
+       "spell4_id": 86762,
+       "first_ms": 11000,
+       "every_ms": 22000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (first 11 s, then 22 s: reference (RaidCore https://github.com/Immemor/RaidCore/blob/48173d4/Encounters/RMT/Mordechai.lua)); Spell4 86762 (6.5 s channel) -> 86749 cone, stun 86755, Shocking Attraction 86861",
+       "provenance": "derived"
+      },
+      {
+       "name": "Vicious Barrage",
+       "spell4_id": 85622,
+       "first_ms": 19000,
+       "every_ms": 44000,
+       "jitter_ms": 0,
+       "target": "target",
+       "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (first 19 s, then 44 s) / derived (Spell4 85622 cast 10.5 s, cone r60 40 deg); Spell4 85622 -> 85623",
+       "provenance": "derived"
+      },
+      {
+       "name": "Cross Shot",
+       "spell4_id": 75463,
+       "first_ms": 8000,
+       "every_ms": 30000,
+       "jitter_ms": 0,
+       "target": "target",
+       "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / derived (Spell4 75463 triple shot, final shot 78026 cone) / guess (cadence: no published timer); Spell4 75463 (cast 3 s)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Kinetic Discharge",
+       "spell4_id": 85645,
+       "first_ms": 22000,
+       "every_ms": 27000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "hazard": {
+        "creature": 66090,
+        "linger_ms": 2600,
+        "level": 50,
+        "faction": 1209
+       },
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (first 22 s, then 27 s; 15 s after an airlock) / derived (Spell4 85645 cast 2 s, circle r5, snare 85646); Spell4 85645 from a Kinetic Orb unit 66090 on the player (the turret 66077's discharge)",
+       "provenance": "derived"
+      }
+     ]
+    },
+    "module": "RedmoonTerror.Mordechai",
+    "provenance": "guess"
    }
   },
   {
@@ -15942,6 +17897,72 @@
      "archetype_id": 17,
      "est_max_health": 29660405,
      "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
+     "provenance": "derived"
+    },
+    {
+     "creature_id": 73569,
+     "name": "Squirgling",
+     "internal": "[RMT] e4556 - Bosun Octog - Squirgling",
+     "level": [
+      50,
+      50
+     ],
+     "faction_id": 1351,
+     "difficulty_id": 13,
+     "difficulty": "Raid Fodder (20 Man)",
+     "tier_id": 17,
+     "archetype_id": 3,
+     "est_max_health": 1,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
+     "provenance": "derived"
+    },
+    {
+     "creature_id": 73611,
+     "name": "Chaos Orb",
+     "internal": "[RMT] e4556 - Bosun Octog - Chaos Orb",
+     "level": [
+      50,
+      50
+     ],
+     "faction_id": 1351,
+     "difficulty_id": 13,
+     "difficulty": "Raid Fodder (20 Man)",
+     "tier_id": 17,
+     "archetype_id": 17,
+     "est_max_health": 1450000,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
+     "provenance": "derived"
+    },
+    {
+     "creature_id": 73661,
+     "name": "Astral Shard",
+     "internal": "[RMT] e4556 - Astral Shard - Floating Orb",
+     "level": [
+      50,
+      50
+     ],
+     "faction_id": 219,
+     "difficulty_id": 1,
+     "difficulty": "Fodder",
+     "tier_id": 1,
+     "archetype_id": 29,
+     "est_max_health": 24300,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
+     "provenance": "derived"
+    },
+    {
+     "creature_id": 73575,
+     "name": "Noxious Ink Pool",
+     "internal": "[RMT] e4556 - Bosun Octog - Noxious Ink Pool",
+     "level": [
+      1,
+      1
+     ],
+     "faction_id": 682,
+     "difficulty_id": 0,
+     "difficulty": null,
+     "tier_id": 1,
+     "archetype_id": 29,
      "provenance": "derived"
     }
    ],
@@ -17443,6 +19464,229 @@
    },
    "creature_id": {
     "normal": 72758
+   },
+   "role": "boss",
+   "script": {
+    "basis": "derived (spells, creatures, turret objective 4555) / reference (midphases 85/65/35/5 %, timers, the Supernova wipe 25 s: RaidCore) / guess (arena position, the Astral Shield and shards); docs/raids/redmoon-terror.md \"5. Star-Eater the Voracious\"; the orbs and the Supernova are RedmoonTerror.StarEater; health: retail/formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 56700000,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 56700000,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 130.0,
+     "auto_attack": true,
+     "stationary": true,
+     "interrupt_armor": 2,
+     "on_aggro": [
+      {
+       "signal": "map",
+       "name": "boss_engaged",
+       "data": {
+        "boss": "star_eater"
+       }
+      }
+     ],
+     "on_reset": [
+      {
+       "signal": "map",
+       "name": "boss_reset",
+       "data": {
+        "boss": "star_eater"
+       }
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Hookshots and flamethrowers: reference (RaidCore https://github.com/Immemor/RaidCore/blob/48173d4/Encounters/RMT/Octog.lua)",
+       "provenance": "reference"
+      },
+      {
+       "id": "orbs",
+       "health_below": 85,
+       "basis": "85 %: the first Chaos Orbs",
+       "on_enter": [
+        {
+         "signal": "self",
+         "name": "orbs"
+        }
+       ],
+       "provenance": "reference"
+      },
+      {
+       "id": 2,
+       "health_below": 0,
+       "basis": "After the orbs (entered by the module)",
+       "provenance": "reference"
+      },
+      {
+       "id": "nova1",
+       "health_below": 65,
+       "basis": "65 %: Supernova (the Astral Shield)",
+       "on_enter": [
+        {
+         "signal": "self",
+         "name": "supernova"
+        }
+       ],
+       "provenance": "reference"
+      },
+      {
+       "id": 3,
+       "health_below": 0,
+       "basis": "After the first Supernova (entered by the module)",
+       "provenance": "reference"
+      },
+      {
+       "id": "nova2",
+       "health_below": 35,
+       "basis": "35 %: Supernova",
+       "on_enter": [
+        {
+         "signal": "self",
+         "name": "supernova"
+        }
+       ],
+       "provenance": "reference"
+      },
+      {
+       "id": 4,
+       "health_below": 0,
+       "basis": "After the second Supernova",
+       "provenance": "reference"
+      },
+      {
+       "id": "nova3",
+       "health_below": 5,
+       "basis": "5 %: the last Supernova",
+       "on_enter": [
+        {
+         "signal": "self",
+         "name": "supernova"
+        }
+       ],
+       "provenance": "reference"
+      },
+      {
+       "id": 5,
+       "health_below": 0,
+       "basis": "After the last Supernova",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Hookshot",
+       "spell4_id": 85447,
+       "first_ms": 10000,
+       "every_ms": 30000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (first 10 s, then 30 s: reference (RaidCore https://github.com/Immemor/RaidCore/blob/48173d4/Encounters/RMT/Octog.lua)); Spell4 85447 (cast 1.5 s) -> pull 85448",
+       "provenance": "derived"
+      },
+      {
+       "name": "Flamethrower",
+       "spell4_id": 85544,
+       "first_ms": 40000,
+       "every_ms": 40000,
+       "jitter_ms": 0,
+       "target": "target",
+       "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (every 40 s; interrupt) / derived (Spell4 85544 cast 2 s, cone r75 30 deg; Space Fire 87159 DoT); Spell4 85544 (interrupt armor 2 on the boss: designed)",
+       "provenance": "derived"
+      },
+      {
+       "name": "Shred",
+       "spell4_id": 85445,
+       "first_ms": 14000,
+       "every_ms": 16000,
+       "jitter_ms": 0,
+       "target": "target",
+       "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (a tank stack: Rend) / guess (cadence: no published timer); Spell4 85445 (share circle r9)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Summon Squirglings",
+       "spell4_id": 85597,
+       "first_ms": 20000,
+       "every_ms": 32000,
+       "jitter_ms": 0,
+       "target": "self",
+       "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "actions": [
+        {
+         "spawn": 73569,
+         "count": 3,
+         "radius": 10.0,
+         "tag": "squirglings",
+         "attack": true,
+         "faction": 1209
+        }
+       ],
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (Squirgling Smasher stacks) / guess (cadence: no published timer); Spell4 85597 (cast 2.5 s): Squirglings 73569",
+       "provenance": "guess"
+      },
+      {
+       "name": "Noxious Ink",
+       "spell4_id": 86791,
+       "first_ms": 12000,
+       "every_ms": 22000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "phases": [
+        1,
+        2,
+        3,
+        4,
+        5
+       ],
+       "hazard": {
+        "creature": 73575,
+        "linger_ms": 2600,
+        "level": 50,
+        "faction": 1209
+       },
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (pools grow 5.5 to 17.5 m every 7.5 s: reference (RaidCore https://github.com/Immemor/RaidCore/blob/48173d4/Encounters/RMT/Octog.lua)) / guess (cadence: no published timer); Spell4 86791 (cast 2 s, circle r4) from a Noxious Ink Pool 73575; the growth is not built",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "module": "RedmoonTerror.StarEater",
+    "provenance": "guess"
    }
   },
   {
@@ -17555,7 +19799,59 @@
      "provenance": "derived"
     }
    ],
-   "adds": [],
+   "adds": [
+    {
+     "creature_id": 66155,
+     "name": "Aldinari",
+     "internal": "[RMT] Starmap - Planet - Barren",
+     "level": [
+      50,
+      50
+     ],
+     "faction_id": 219,
+     "difficulty_id": 18,
+     "difficulty": "Raid Prime (20 Man)",
+     "tier_id": 17,
+     "archetype_id": 17,
+     "est_max_health": 4000000,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
+     "provenance": "derived"
+    },
+    {
+     "creature_id": 66166,
+     "name": "Vulpes Nix",
+     "internal": "[RMT] Starmap - Planet - Gas Giant",
+     "level": [
+      50,
+      50
+     ],
+     "faction_id": 219,
+     "difficulty_id": 18,
+     "difficulty": "Raid Prime (20 Man)",
+     "tier_id": 17,
+     "archetype_id": 17,
+     "est_max_health": 4000000,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
+     "provenance": "derived"
+    },
+    {
+     "creature_id": 66172,
+     "name": "Meteor",
+     "internal": "[RMT] Starmap - Comet",
+     "level": [
+      50,
+      50
+     ],
+     "faction_id": 1351,
+     "difficulty_id": 15,
+     "difficulty": "Raid Grunt (20 Man)",
+     "tier_id": 17,
+     "archetype_id": 17,
+     "est_max_health": 663264,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
+     "provenance": "derived"
+    }
+   ],
    "abilities": [
     {
      "spell4_id": 75691,
@@ -18854,7 +21150,7 @@
     "provenance": "reference"
    },
    "creature_id": {
-    "normal": 73622
+    "normal": 66154
    },
    "location": {
     "world_location2_id": 51708,
@@ -18874,6 +21170,175 @@
      1.0
     ],
     "provenance": "derived"
+   },
+   "role": "boss",
+   "script": {
+    "basis": "derived (spells, creatures, the sun's anchor 51708) / reference (midphases 75/45/12 %, asteroid 26 s, World Ender 52 s then 78 s, ring radii: RaidCore, LUI) / guess (flight speeds, cadences); docs/raids/redmoon-terror.md \"6. Navigation Core\"; the asteroids and the planets are RedmoonTerror.Starmap; health: retail/formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 67500000,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 67500000,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 150.0,
+     "auto_attack": false,
+     "stationary": true,
+     "aggro_range": 200.0,
+     "interrupt_armor": -1,
+     "on_aggro": [
+      {
+       "signal": "map",
+       "name": "boss_engaged",
+       "data": {
+        "boss": "starmap"
+       }
+      }
+     ],
+     "on_reset": [
+      {
+       "signal": "map",
+       "name": "boss_reset",
+       "data": {
+        "boss": "starmap"
+       }
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "The sun and its planets: reference (RaidCore https://github.com/Immemor/RaidCore/blob/48173d4/Encounters/RMT/Starmap.lua)",
+       "provenance": "reference"
+      },
+      {
+       "id": "sun1",
+       "health_below": 75,
+       "basis": "75 %: Catastrophic Solar Event",
+       "on_enter": [
+        {
+         "signal": "self",
+         "name": "solar_event"
+        }
+       ],
+       "provenance": "reference"
+      },
+      {
+       "id": 2,
+       "health_below": 0,
+       "basis": "After the first event (entered by the module)",
+       "provenance": "reference"
+      },
+      {
+       "id": "sun2",
+       "health_below": 45,
+       "basis": "45 %: Catastrophic Solar Event",
+       "on_enter": [
+        {
+         "signal": "self",
+         "name": "solar_event"
+        }
+       ],
+       "provenance": "reference"
+      },
+      {
+       "id": 3,
+       "health_below": 0,
+       "basis": "After the second event",
+       "provenance": "reference"
+      },
+      {
+       "id": "sun3",
+       "health_below": 12,
+       "basis": "12 %: the last event",
+       "on_enter": [
+        {
+         "signal": "self",
+         "name": "solar_event"
+        }
+       ],
+       "provenance": "reference"
+      },
+      {
+       "id": 4,
+       "health_below": 0,
+       "basis": "After the last event",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Solar Flare",
+       "spell4_id": 84300,
+       "first_ms": 10000,
+       "every_ms": 20000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "phases": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (alternates between the tanks and the collectors: reference (RaidCore https://github.com/Immemor/RaidCore/blob/48173d4/Encounters/RMT/Starmap.lua)) / guess (cadence: no published timer); Spell4 84300 (cast 3 s, line 8 x 110)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Solar Winds",
+       "spell4_id": 84298,
+       "first_ms": 20000,
+       "every_ms": 36000,
+       "jitter_ms": 0,
+       "target": "self",
+       "phases": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (ticks every 4 s, stacks reset at about 7) / derived (Spell4 84298 cast 6 s, circle r95, channel 84299 4 s); Spell4 84298 then 84299; Solar Winds 87536 debuff",
+       "provenance": "derived"
+      },
+      {
+       "name": "Pulsar",
+       "spell4_id": 87542,
+       "first_ms": 14000,
+       "every_ms": 30000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "phases": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / derived (Spell4 87541-87543, circle r3.3) / guess (cadence: no published timer); Spell4 87542",
+       "provenance": "guess"
+      },
+      {
+       "name": "Debris Cluster",
+       "spell4_id": 87136,
+       "first_ms": 18000,
+       "every_ms": 26000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "phases": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / derived (Spell4 87136-87139 cone r20 55 deg) / guess (cadence: no published timer); Spell4 87136 (cast 1 s)",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "module": "RedmoonTerror.Starmap",
+    "provenance": "guess"
    }
   },
   {
@@ -18920,7 +21385,76 @@
      "provenance": "derived"
     }
    ],
-   "adds": [],
+   "adds": [
+    {
+     "creature_id": 66041,
+     "name": "Risen Boneclaw",
+     "internal": "[RMT] Laveka - Risen Skeleton",
+     "level": [
+      50,
+      50
+     ],
+     "faction_id": 1351,
+     "difficulty_id": 15,
+     "difficulty": "Raid Grunt (20 Man)",
+     "tier_id": 18,
+     "archetype_id": 10,
+     "est_max_health": 1000000,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
+     "provenance": "derived"
+    },
+    {
+     "creature_id": 72773,
+     "name": "Risen Titan",
+     "internal": "[RMT] Laveka - Risen Titan",
+     "level": [
+      50,
+      50
+     ],
+     "faction_id": 1351,
+     "difficulty_id": 15,
+     "difficulty": "Raid Grunt (20 Man)",
+     "tier_id": 18,
+     "archetype_id": 1,
+     "est_max_health": 3600000,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
+     "provenance": "derived"
+    },
+    {
+     "creature_id": 74830,
+     "name": "Shade of Laveka",
+     "internal": "[RMT] Laveka - Spirit Form",
+     "level": [
+      50,
+      50
+     ],
+     "faction_id": 219,
+     "difficulty_id": 18,
+     "difficulty": "Raid Prime (20 Man)",
+     "tier_id": 18,
+     "archetype_id": 17,
+     "est_max_health": 160000000,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
+     "provenance": "derived"
+    },
+    {
+     "creature_id": 73691,
+     "name": "Essence Void",
+     "internal": "[RMT] Laveka - Essence Surge",
+     "level": [
+      50,
+      50
+     ],
+     "faction_id": 1351,
+     "difficulty_id": 18,
+     "difficulty": "Raid Prime (20 Man)",
+     "tier_id": 17,
+     "archetype_id": 17,
+     "est_max_health": 1000000,
+     "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
+     "provenance": "derived"
+    }
+   ],
    "abilities": [
     {
      "spell4_id": 75440,
@@ -20134,7 +22668,1738 @@
      1.0
     ],
     "provenance": "derived"
+   },
+   "role": "boss",
+   "script": {
+    "basis": "derived (spells, creatures 65997/65998, the room anchors 51601 and 51676-51707) / reference (barriers at 75/50/25 %, timers, bait points: RaidCore) / guess (the realms are not built; cadences); docs/raids/redmoon-terror.md \"7. Laveka the Dark-Hearted\"; the barriers and the apparitions are RedmoonTerror.Laveka; health: retail/formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 72000000,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 72000000,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 110.0,
+     "auto_attack": true,
+     "stationary": false,
+     "interrupt_armor": 1,
+     "on_aggro": [
+      {
+       "signal": "map",
+       "name": "boss_engaged",
+       "data": {
+        "boss": "laveka"
+       }
+      }
+     ],
+     "on_reset": [
+      {
+       "signal": "map",
+       "name": "boss_reset",
+       "data": {
+        "boss": "laveka"
+       }
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "The first realm phase: reference (RaidCore https://github.com/Immemor/RaidCore/blob/48173d4/Encounters/RMT/Laveka.lua)",
+       "provenance": "reference"
+      },
+      {
+       "id": "barrier1",
+       "health_below": 75,
+       "basis": "75 %: Barrier of Souls, Cacophony of Souls",
+       "on_enter": [
+        {
+         "signal": "self",
+         "name": "barrier"
+        }
+       ],
+       "provenance": "reference"
+      },
+      {
+       "id": 2,
+       "health_below": 0,
+       "basis": "After the first barrier (entered by the module)",
+       "provenance": "reference"
+      },
+      {
+       "id": "barrier2",
+       "health_below": 50,
+       "basis": "50 %: Barrier of Souls, Rend the Spirit Veil",
+       "on_enter": [
+        {
+         "signal": "self",
+         "name": "barrier"
+        }
+       ],
+       "provenance": "reference"
+      },
+      {
+       "id": 3,
+       "health_below": 0,
+       "basis": "After the second barrier",
+       "provenance": "reference"
+      },
+      {
+       "id": "barrier3",
+       "health_below": 25,
+       "basis": "25 %: the last barrier",
+       "on_enter": [
+        {
+         "signal": "self",
+         "name": "barrier"
+        }
+       ],
+       "provenance": "reference"
+      },
+      {
+       "id": 4,
+       "health_below": 0,
+       "basis": "After the last barrier",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Soulfire",
+       "spell4_id": 75574,
+       "first_ms": 12000,
+       "every_ms": 24000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "phases": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (a DoT to cleanse, no faster than every 5 s) / guess (cadence: no published timer); Spell4 75574 (spreading 87795)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Expulsion of Souls",
+       "spell4_id": 75550,
+       "first_ms": 20000,
+       "every_ms": 36000,
+       "jitter_ms": 0,
+       "target": "target",
+       "phases": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (a stack) / derived (Spell4 75550 cast 6 s, share circle r12) / guess (cadence: no published timer); Spell4 75550",
+       "provenance": "guess"
+      },
+      {
+       "name": "Essence Void",
+       "spell4_id": 75524,
+       "first_ms": 28000,
+       "every_ms": 44000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "phases": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (interrupt armor 1: Essence Surge 75651) / derived (Spell4 75524 cast 6 s); Spell4 75524",
+       "provenance": "derived"
+      },
+      {
+       "name": "Devour Souls",
+       "spell4_id": 75652,
+       "first_ms": 50000,
+       "every_ms": 70000,
+       "jitter_ms": 0,
+       "target": "self",
+       "phases": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / derived (Spell4 75652 cast 14 s) / guess (cadence: no published timer); Spell4 75652",
+       "provenance": "guess"
+      },
+      {
+       "name": "Animate Bones",
+       "spell4_id": 75584,
+       "first_ms": 35000,
+       "every_ms": 90000,
+       "jitter_ms": 0,
+       "target": "self",
+       "phases": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "actions": [
+        {
+         "spawn": 66041,
+         "count": 2,
+         "radius": 12.0,
+         "tag": "boneclaws",
+         "attack": true,
+         "faction": 1209
+        },
+        {
+         "spawn": 72773,
+         "count": 1,
+         "radius": 12.0,
+         "tag": "titans",
+         "attack": true,
+         "faction": 1209
+        }
+       ],
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (adds: first 35 s, 75 s in a midphase, then 90 s: reference (RaidCore https://github.com/Immemor/RaidCore/blob/48173d4/Encounters/RMT/Laveka.lua)); Spell4 75584 (cast 5 s): Risen Boneclaws 66041 and the Risen Titan 72773",
+       "provenance": "derived"
+      },
+      {
+       "name": "Soul Eater",
+       "spell4_id": 86819,
+       "first_ms": 76000,
+       "every_ms": 61000,
+       "jitter_ms": 0,
+       "target": "self",
+       "phases": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (first 76 s, then 61 s; six orbs at 6-36 m) / derived (Spell4 86819-86828 cast 2 s, circle r1.5); Spell4 86819",
+       "provenance": "derived"
+      }
+     ]
+    },
+    "module": "RedmoonTerror.Laveka",
+    "provenance": "guess"
    }
+  },
+  {
+   "id": "chief_warden_lockjaw",
+   "name": "Chief Warden Lockjaw",
+   "role": "miniboss",
+   "objective_id": 4590,
+   "creature_id": {
+    "normal": 75214
+   },
+   "location": {
+    "world_location2_id": 53059,
+    "world_id": 3032,
+    "world_zone_id": 5974,
+    "zone": "Lockjaw's Brig",
+    "position": [
+     -36.11,
+     624.08,
+     -579.75
+    ],
+    "radius": 1.0,
+    "facing_quat": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "provenance": "derived"
+   },
+   "script": {
+    "basis": "derived (spells) / reference (mechanics: RaidCore Encounters/RMT/miniboss) / guess (cadence); docs/raids/redmoon-terror.md \"Minibosses\" (chief_warden_lockjaw); health: retail/formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 19009430,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 19009430,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 90.0,
+     "auto_attack": true,
+     "on_aggro": [
+      {
+       "signal": "map",
+       "name": "boss_engaged",
+       "data": {
+        "boss": "chief_warden_lockjaw"
+       }
+      }
+     ],
+     "on_reset": [
+      {
+       "signal": "map",
+       "name": "boss_reset",
+       "data": {
+        "boss": "chief_warden_lockjaw"
+       }
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Blaze Shackles",
+       "spell4_id": 87617,
+       "first_ms": 10000,
+       "every_ms": 22000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (interrupt)  / guess (cadence: no published timer); Spell4 87617 (cast 1 s)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Earthshaker",
+       "spell4_id": 87260,
+       "first_ms": 18000,
+       "every_ms": 30000,
+       "jitter_ms": 0,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 87260 (range 100, knock)",
+       "provenance": "guess"
+      }
+     ],
+     "interrupt_armor": 1
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived",
+   "basis": "minibosses[] research block (Defeat $(creature=75214) to escape the Brig)"
+  },
+  {
+   "id": "skooty",
+   "name": "Assistant Technician Skooty",
+   "role": "miniboss",
+   "objective_id": 4552,
+   "creature_id": {
+    "normal": 72872
+   },
+   "location": {
+    "world_location2_id": 53053,
+    "world_id": 3032,
+    "world_zone_id": 6017,
+    "zone": "Main Engineering Core",
+    "position": [
+     331.61,
+     -196.02,
+     -1063.25
+    ],
+    "radius": 1.0,
+    "facing_quat": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "provenance": "derived"
+   },
+   "script": {
+    "basis": "derived (spells) / reference (mechanics: RaidCore Encounters/RMT/miniboss) / guess (cadence); docs/raids/redmoon-terror.md \"Minibosses\" (skooty); health: retail/formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 20250000,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 20250000,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 90.0,
+     "auto_attack": true,
+     "on_aggro": [
+      {
+       "signal": "map",
+       "name": "boss_engaged",
+       "data": {
+        "boss": "skooty"
+       }
+      }
+     ],
+     "on_reset": [
+      {
+       "signal": "map",
+       "name": "boss_reset",
+       "data": {
+        "boss": "skooty"
+       }
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Pulse Cannon",
+       "spell4_id": 87507,
+       "first_ms": 8000,
+       "every_ms": 20000,
+       "jitter_ms": 0,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference / guess (cadence: no published timer); Spell4 87507 (4.5 s channel, cone r10 30 deg)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Batten Down the Hatches",
+       "spell4_id": 86957,
+       "first_ms": 16000,
+       "every_ms": 34000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (Jumpstart bombs) / guess (cadence: no published timer); Spell4 86957 (cast 5 s)",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived",
+   "basis": "minibosses[] research block (Defeat $(creature=72872))"
+  },
+  {
+   "id": "thrag",
+   "name": "Chief Engine Scrubber Thrag",
+   "role": "miniboss",
+   "objective_id": 4553,
+   "creature_id": {
+    "normal": 72873
+   },
+   "location": {
+    "world_location2_id": 53052,
+    "world_id": 3032,
+    "world_zone_id": 6017,
+    "zone": "Main Engineering Core",
+    "position": [
+     446.86,
+     -196.02,
+     -1062.39
+    ],
+    "radius": 1.0,
+    "facing_quat": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "provenance": "derived"
+   },
+   "script": {
+    "basis": "derived (spells) / reference (mechanics: RaidCore Encounters/RMT/miniboss) / guess (cadence); docs/raids/redmoon-terror.md \"Minibosses\" (thrag); health: retail/formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 20250000,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 20250000,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 90.0,
+     "auto_attack": true,
+     "on_aggro": [
+      {
+       "signal": "map",
+       "name": "boss_engaged",
+       "data": {
+        "boss": "thrag"
+       }
+      }
+     ],
+     "on_reset": [
+      {
+       "signal": "map",
+       "name": "boss_reset",
+       "data": {
+        "boss": "thrag"
+       }
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Gigavolt",
+       "spell4_id": 87272,
+       "first_ms": 8000,
+       "every_ms": 18000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference / guess (cadence: no published timer); Spell4 87272 (cast 3 s) -> 87273 circle r6",
+       "provenance": "guess"
+      },
+      {
+       "name": "Ratchet Bomb",
+       "spell4_id": 87270,
+       "first_ms": 16000,
+       "every_ms": 34000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 87270 -> 87271 share circle r18",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived",
+   "basis": "minibosses[] research block (Defeat $(creature=72873))"
+  },
+  {
+   "id": "fry_cook_yagar",
+   "name": "Fry-Cook Yagar",
+   "role": "miniboss",
+   "objective_id": 4592,
+   "creature_id": {
+    "normal": 72876
+   },
+   "location": {
+    "world_location2_id": 49178,
+    "world_id": 3032,
+    "world_zone_id": 5984,
+    "zone": "The Greasy Galley",
+    "position": [
+     -71.29,
+     -152.75,
+     -567.6
+    ],
+    "radius": 1.0,
+    "facing_quat": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "provenance": "derived"
+   },
+   "script": {
+    "basis": "derived (spells) / reference (mechanics: RaidCore Encounters/RMT/miniboss) / guess (cadence); docs/raids/redmoon-terror.md \"Minibosses\" (fry_cook_yagar); health: retail/formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 18109430,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 18109430,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 90.0,
+     "auto_attack": true,
+     "on_aggro": [
+      {
+       "signal": "map",
+       "name": "boss_engaged",
+       "data": {
+        "boss": "fry_cook_yagar"
+       }
+      }
+     ],
+     "on_reset": [
+      {
+       "signal": "map",
+       "name": "boss_reset",
+       "data": {
+        "boss": "fry_cook_yagar"
+       }
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Greasy Belch",
+       "spell4_id": 87723,
+       "first_ms": 6000,
+       "every_ms": 16000,
+       "jitter_ms": 0,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference / guess (cadence: no published timer); Spell4 87723 (cast 2.6 s, cone r20 55 deg)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Turn Up the Heat",
+       "spell4_id": 87724,
+       "first_ms": 14000,
+       "every_ms": 32000,
+       "jitter_ms": 0,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (Grease Fire) / guess (cadence: no published timer); Spell4 87724 (10 s channel, circle r3.5)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Saucesplosion",
+       "spell4_id": 86814,
+       "first_ms": 24000,
+       "every_ms": 44000,
+       "jitter_ms": 0,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (Garbage Disposal) / guess (cadence: no published timer); Spell4 86814 (cast 3 s)",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived",
+   "basis": "minibosses[] research block (Defeat $(creature=72876))"
+  },
+  {
+   "id": "mixmaster_kino",
+   "name": "Mixmaster Kino",
+   "role": "miniboss",
+   "objective_id": 4593,
+   "creature_id": {
+    "normal": 72875
+   },
+   "location": {
+    "world_location2_id": 53066,
+    "world_id": 3032,
+    "world_zone_id": 5983,
+    "zone": "Kino's Cove",
+    "position": [
+     58.76,
+     -164.44,
+     -380.4
+    ],
+    "radius": 1.0,
+    "facing_quat": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "provenance": "derived"
+   },
+   "script": {
+    "basis": "derived (spells) / reference (mechanics: RaidCore Encounters/RMT/miniboss) / guess (cadence); docs/raids/redmoon-terror.md \"Minibosses\" (mixmaster_kino); health: retail/formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 18109430,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 18109430,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 90.0,
+     "auto_attack": true,
+     "on_aggro": [
+      {
+       "signal": "map",
+       "name": "boss_engaged",
+       "data": {
+        "boss": "mixmaster_kino"
+       }
+      }
+     ],
+     "on_reset": [
+      {
+       "signal": "map",
+       "name": "boss_reset",
+       "data": {
+        "boss": "mixmaster_kino"
+       }
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Sick Beats",
+       "spell4_id": 85497,
+       "first_ms": 8000,
+       "every_ms": 40000,
+       "jitter_ms": 0,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (jump to avoid; speeds up) / derived (Spell4 85497 cast 21 s, room square); Spell4 85497 -> 85528",
+       "provenance": "derived"
+      },
+      {
+       "name": "Drop the Bass",
+       "spell4_id": 85500,
+       "first_ms": 30000,
+       "every_ms": 40000,
+       "jitter_ms": 0,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (every 40 s: the raid wipe unless interrupted) / derived (Spell4 85500 cast 20 s); Spell4 85500",
+       "provenance": "derived"
+      },
+      {
+       "name": "Record Spin",
+       "spell4_id": 85663,
+       "first_ms": 18000,
+       "every_ms": 30000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 85663 (cast 5 s)",
+       "provenance": "guess"
+      }
+     ],
+     "interrupt_armor": 2
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived",
+   "basis": "minibosses[] research block (Defeat $(creature=72875))"
+  },
+  {
+   "id": "cropper_ghodeke",
+   "name": "Cropper Gho'Deke",
+   "role": "miniboss",
+   "objective_id": 4594,
+   "creature_id": {
+    "normal": 72874
+   },
+   "location": {
+    "world_location2_id": 49177,
+    "world_id": 3032,
+    "world_zone_id": 5982,
+    "zone": "Gho'Deke's Greenhouse",
+    "position": [
+     186.66,
+     -152.73,
+     -567.41
+    ],
+    "radius": 1.0,
+    "facing_quat": [
+     0.0,
+     -0.7071,
+     0.0,
+     0.7071
+    ],
+    "provenance": "derived"
+   },
+   "script": {
+    "basis": "derived (spells) / reference (mechanics: RaidCore Encounters/RMT/miniboss) / guess (cadence); docs/raids/redmoon-terror.md \"Minibosses\" (cropper_ghodeke); health: retail/formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 18109430,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 18109430,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 90.0,
+     "auto_attack": true,
+     "on_aggro": [
+      {
+       "signal": "map",
+       "name": "boss_engaged",
+       "data": {
+        "boss": "cropper_ghodeke"
+       }
+      }
+     ],
+     "on_reset": [
+      {
+       "signal": "map",
+       "name": "boss_reset",
+       "data": {
+        "boss": "cropper_ghodeke"
+       }
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Smoldering Seed",
+       "spell4_id": 86836,
+       "first_ms": 8000,
+       "every_ms": 20000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (Scorching Stumpkin) / guess (cadence: no published timer); Spell4 86836 (cast 1 s) -> 86837",
+       "provenance": "guess"
+      },
+      {
+       "name": "Rotten Seed",
+       "spell4_id": 86902,
+       "first_ms": 16000,
+       "every_ms": 30000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (Rotten Rootbrute) / guess (cadence: no published timer); Spell4 86902 (cast 3 s)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Clinging Seed",
+       "spell4_id": 86896,
+       "first_ms": 24000,
+       "every_ms": 40000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 86896 (cast 1 s)",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived",
+   "basis": "minibosses[] research block (Defeat $(creature=72874))"
+  },
+  {
+   "id": "rackmaster_antru",
+   "name": "Rackmaster Antru",
+   "role": "miniboss",
+   "objective_id": 4595,
+   "creature_id": {
+    "normal": 72879
+   },
+   "location": {
+    "world_location2_id": 49180,
+    "world_id": 3032,
+    "world_zone_id": 5987,
+    "zone": "The Shellark Tank",
+    "position": [
+     -66.12,
+     -70.49,
+     -380.87
+    ],
+    "radius": 1.0,
+    "facing_quat": [
+     0.0,
+     0.7071,
+     0.0,
+     0.7071
+    ],
+    "provenance": "derived"
+   },
+   "script": {
+    "basis": "derived (spells) / reference (mechanics: RaidCore Encounters/RMT/miniboss) / guess (cadence); docs/raids/redmoon-terror.md \"Minibosses\" (rackmaster_antru); health: retail/formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 18109430,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 18109430,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 90.0,
+     "auto_attack": true,
+     "on_aggro": [
+      {
+       "signal": "map",
+       "name": "boss_engaged",
+       "data": {
+        "boss": "rackmaster_antru"
+       }
+      }
+     ],
+     "on_reset": [
+      {
+       "signal": "map",
+       "name": "boss_reset",
+       "data": {
+        "boss": "rackmaster_antru"
+       }
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Coercive Punishment",
+       "spell4_id": 86747,
+       "first_ms": 10000,
+       "every_ms": 26000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 86747 (cast 7.5 s)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Interro Spin",
+       "spell4_id": 87755,
+       "first_ms": 6000,
+       "every_ms": 16000,
+       "jitter_ms": 0,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 87755 (cast 1 s, circle r8)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Aqua Blast",
+       "spell4_id": 87777,
+       "first_ms": 18000,
+       "every_ms": 30000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 87777 (cast 3 s, circle r5)",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived",
+   "basis": "minibosses[] research block (Defeat $(creature=72879))"
+  },
+  {
+   "id": "lootwatcher_korgh",
+   "name": "Lootwatcher Korgh",
+   "role": "miniboss",
+   "objective_id": 4596,
+   "creature_id": {
+    "normal": 72878
+   },
+   "location": {
+    "world_location2_id": 49181,
+    "world_id": 3032,
+    "world_zone_id": 5986,
+    "zone": "The Captain's Coffers",
+    "position": [
+     58.5,
+     -82.93,
+     -277.09
+    ],
+    "radius": 1.0,
+    "facing_quat": [
+     0.0,
+     1.0,
+     0.0,
+     0.0054
+    ],
+    "provenance": "derived"
+   },
+   "script": {
+    "basis": "derived (spells) / reference (mechanics: RaidCore Encounters/RMT/miniboss) / guess (cadence); docs/raids/redmoon-terror.md \"Minibosses\" (lootwatcher_korgh); health: retail/formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 12732022,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 12732022,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 90.0,
+     "auto_attack": true,
+     "on_aggro": [
+      {
+       "signal": "map",
+       "name": "boss_engaged",
+       "data": {
+        "boss": "lootwatcher_korgh"
+       }
+      }
+     ],
+     "on_reset": [
+      {
+       "signal": "map",
+       "name": "boss_reset",
+       "data": {
+        "boss": "lootwatcher_korgh"
+       }
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Marauder Cleave",
+       "spell4_id": 85695,
+       "first_ms": 6000,
+       "every_ms": 14000,
+       "jitter_ms": 0,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 85695 (cast 2 s, circle r8)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Security Sweep",
+       "spell4_id": 85730,
+       "first_ms": 14000,
+       "every_ms": 34000,
+       "jitter_ms": 0,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (whirlwind) / guess (cadence: no published timer); Spell4 85730 (cast 9 s, circle r10-15)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Overcharge Coil",
+       "spell4_id": 87744,
+       "first_ms": 24000,
+       "every_ms": 44000,
+       "jitter_ms": 0,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 87744 (cast 3 s)",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived",
+   "basis": "minibosses[] research block (Defeat $(creature=72878))"
+  },
+  {
+   "id": "bilgebreath",
+   "name": "Bilgebreath",
+   "role": "miniboss",
+   "objective_id": 4597,
+   "creature_id": {
+    "normal": 72877
+   },
+   "location": {
+    "world_location2_id": 49182,
+    "world_id": 3032,
+    "world_zone_id": 5985,
+    "zone": "Swabbin' Showers",
+    "position": [
+     181.7,
+     -70.48,
+     -381.43
+    ],
+    "radius": 1.0,
+    "facing_quat": [
+     0.0,
+     -0.7112,
+     0.0,
+     0.703
+    ],
+    "provenance": "derived"
+   },
+   "script": {
+    "basis": "derived (spells) / reference (mechanics: RaidCore Encounters/RMT/miniboss) / guess (cadence); docs/raids/redmoon-terror.md \"Minibosses\" (bilgebreath); health: retail/formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 18109430,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 18109430,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 90.0,
+     "auto_attack": true,
+     "on_aggro": [
+      {
+       "signal": "map",
+       "name": "boss_engaged",
+       "data": {
+        "boss": "bilgebreath"
+       }
+      }
+     ],
+     "on_reset": [
+      {
+       "signal": "map",
+       "name": "boss_reset",
+       "data": {
+        "boss": "bilgebreath"
+       }
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Slime Spew",
+       "spell4_id": 87710,
+       "first_ms": 6000,
+       "every_ms": 14000,
+       "jitter_ms": 0,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 87710 (cast 3.5 s, cone r20 20 deg)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Foul Aura",
+       "spell4_id": 87712,
+       "first_ms": 16000,
+       "every_ms": 34000,
+       "jitter_ms": 0,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 87712 (cast 9 s, circle r15)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Filth Fling",
+       "spell4_id": 87646,
+       "first_ms": 10000,
+       "every_ms": 20000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 87646 (cast 1.6 s, circle r4)",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived",
+   "basis": "minibosses[] research block (Defeat $(creature=72877))"
+  },
+  {
+   "id": "torpedo_bay",
+   "name": "Munitions Specialist Luk'ki and Torpedo Technician Dud'li",
+   "role": "miniboss",
+   "objective_id": 4598,
+   "creature_id": {
+    "normal": 72880
+   },
+   "location": {
+    "world_location2_id": 49183,
+    "world_id": 3032,
+    "world_zone_id": 5988,
+    "zone": "Scuttler Torpedo Bay",
+    "position": [
+     23.36,
+     4.14,
+     36.23
+    ],
+    "radius": 1.0,
+    "facing_quat": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "provenance": "derived"
+   },
+   "script": {
+    "basis": "derived (spells) / reference (mechanics: RaidCore Encounters/RMT/miniboss) / guess (cadence); docs/raids/redmoon-terror.md \"Minibosses\" (torpedo_bay); health: retail/formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 21709430,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 21709430,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 90.0,
+     "auto_attack": true,
+     "on_aggro": [
+      {
+       "signal": "map",
+       "name": "boss_engaged",
+       "data": {
+        "boss": "torpedo_bay"
+       }
+      }
+     ],
+     "on_reset": [
+      {
+       "signal": "map",
+       "name": "boss_reset",
+       "data": {
+        "boss": "torpedo_bay"
+       }
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Caustic Warhead",
+       "spell4_id": 87690,
+       "first_ms": 21000,
+       "every_ms": 42000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (21 s first, then 42 s) / derived (Spell4 87690 healing nerf); Spell4 87690",
+       "provenance": "derived"
+      },
+      {
+       "name": "Incendiary Warhead",
+       "spell4_id": 87693,
+       "first_ms": 31500,
+       "every_ms": 42000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (alternates with the other) / derived (Spell4 87693 root); Spell4 87693",
+       "provenance": "derived"
+      },
+      {
+       "name": "Missile Barrage",
+       "spell4_id": 87698,
+       "first_ms": 12000,
+       "every_ms": 24000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 87698 (circle r3.5)",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived",
+   "basis": "minibosses[] research block (Defeat $(creature=72880))",
+   "defeated_by": [
+    72880,
+    72881
+   ]
+  },
+  {
+   "id": "bridge_officers",
+   "name": "Marauder Officers",
+   "role": "miniboss",
+   "objective_id": 4617,
+   "creature_id": {
+    "normal": 72884
+   },
+   "location": null,
+   "script": {
+    "basis": "derived (spells) / reference (mechanics: RaidCore Encounters/RMT/miniboss) / guess (cadence); docs/raids/redmoon-terror.md \"Minibosses\" (bridge_officers); health: retail/formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 12732022,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 12732022,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 90.0,
+     "auto_attack": true,
+     "on_aggro": [
+      {
+       "signal": "map",
+       "name": "boss_engaged",
+       "data": {
+        "boss": "bridge_officers"
+       }
+      }
+     ],
+     "on_reset": [
+      {
+       "signal": "map",
+       "name": "boss_reset",
+       "data": {
+        "boss": "bridge_officers"
+       }
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": []
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived",
+   "basis": "minibosses[] research block (Defeat Marauder Officers)",
+   "defeated_by": [
+    72884,
+    72885,
+    72886,
+    72887
+   ]
+  },
+  {
+   "id": "bonedoctor_muburu",
+   "name": "Bonedoctor Muburu",
+   "role": "miniboss",
+   "objective_id": 4613,
+   "creature_id": {
+    "normal": 72888
+   },
+   "location": {
+    "world_location2_id": 53163,
+    "world_id": 3032,
+    "world_zone_id": 5994,
+    "zone": "Anatomical Salvage Center",
+    "position": [
+     -424.17,
+     226.57,
+     153.74
+    ],
+    "radius": 1.0,
+    "facing_quat": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "provenance": "derived"
+   },
+   "script": {
+    "basis": "derived (spells) / reference (mechanics: RaidCore Encounters/RMT/miniboss) / guess (cadence); docs/raids/redmoon-terror.md \"Minibosses\" (bonedoctor_muburu); health: retail/formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 12732022,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 12732022,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 90.0,
+     "auto_attack": true,
+     "on_aggro": [
+      {
+       "signal": "map",
+       "name": "boss_engaged",
+       "data": {
+        "boss": "bonedoctor_muburu"
+       }
+      }
+     ],
+     "on_reset": [
+      {
+       "signal": "map",
+       "name": "boss_reset",
+       "data": {
+        "boss": "bonedoctor_muburu"
+       }
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Whirling Cleaver",
+       "spell4_id": 87673,
+       "first_ms": 8000,
+       "every_ms": 18000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 87673 (cast 1 s, circle r3)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Cleaver Toss",
+       "spell4_id": 87672,
+       "first_ms": 14000,
+       "every_ms": 26000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 87672 (cast 2 s)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Bonespew",
+       "spell4_id": 87687,
+       "first_ms": 20000,
+       "every_ms": 30000,
+       "jitter_ms": 0,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 87687 (cast 2.75 s, cone r70 40 deg)",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived",
+   "basis": "minibosses[] research block (Defeat $(creature=72888))"
+  },
+  {
+   "id": "headshrinker_wgasa",
+   "name": "Headshrinker W'gasa",
+   "role": "miniboss",
+   "objective_id": 4623,
+   "creature_id": {
+    "normal": 72889
+   },
+   "location": {
+    "world_location2_id": 53164,
+    "world_id": 3032,
+    "world_zone_id": 5994,
+    "zone": "Anatomical Salvage Center",
+    "position": [
+     -487.24,
+     226.57,
+     162.4
+    ],
+    "radius": 1.0,
+    "facing_quat": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "provenance": "derived"
+   },
+   "script": {
+    "basis": "derived (spells) / reference (mechanics: RaidCore Encounters/RMT/miniboss) / guess (cadence); docs/raids/redmoon-terror.md \"Minibosses\" (headshrinker_wgasa); health: retail/formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 22159430,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 22159430,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 90.0,
+     "auto_attack": true,
+     "on_aggro": [
+      {
+       "signal": "map",
+       "name": "boss_engaged",
+       "data": {
+        "boss": "headshrinker_wgasa"
+       }
+      }
+     ],
+     "on_reset": [
+      {
+       "signal": "map",
+       "name": "boss_reset",
+       "data": {
+        "boss": "headshrinker_wgasa"
+       }
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Spirit Barrage",
+       "spell4_id": 87716,
+       "first_ms": 8000,
+       "every_ms": 20000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 87716 (circle r4)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Moodie Flame",
+       "spell4_id": 87750,
+       "first_ms": 14000,
+       "every_ms": 24000,
+       "jitter_ms": 0,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 87750 (cone r16 40 deg)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Soulshatter",
+       "spell4_id": 87709,
+       "first_ms": 22000,
+       "every_ms": 40000,
+       "jitter_ms": 0,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 87709 (cast 2 s)",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived",
+   "basis": "minibosses[] research block (Defeat $(creature=72889))"
+  },
+  {
+   "id": "untombed_horror",
+   "name": "Untombed Horror",
+   "role": "miniboss",
+   "objective_id": 4625,
+   "creature_id": {
+    "normal": 72890
+   },
+   "location": {
+    "world_location2_id": 53000,
+    "world_id": 3032,
+    "world_zone_id": 5995,
+    "zone": "Hall of Horrors",
+    "position": [
+     -710.5,
+     212.18,
+     338.74
+    ],
+    "radius": 1.0,
+    "facing_quat": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "provenance": "derived"
+   },
+   "script": {
+    "basis": "derived (spells) / reference (mechanics: RaidCore Encounters/RMT/miniboss) / guess (cadence); docs/raids/redmoon-terror.md \"Minibosses\" (untombed_horror); health: retail/formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 24750000,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 24750000,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 90.0,
+     "auto_attack": true,
+     "on_aggro": [
+      {
+       "signal": "map",
+       "name": "boss_engaged",
+       "data": {
+        "boss": "untombed_horror"
+       }
+      }
+     ],
+     "on_reset": [
+      {
+       "signal": "map",
+       "name": "boss_reset",
+       "data": {
+        "boss": "untombed_horror"
+       }
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Sheer Terror",
+       "spell4_id": 86974,
+       "first_ms": 8000,
+       "every_ms": 20000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 86974 (cast 1.5 s, cone r40 30 deg)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Bone Cage",
+       "spell4_id": 86975,
+       "first_ms": 16000,
+       "every_ms": 30000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 86975 (cast 2 s, square 6)",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived",
+   "basis": "minibosses[] research block (Defeat $(creature=72890))"
+  },
+  {
+   "id": "tiny",
+   "name": "Tiny",
+   "role": "miniboss",
+   "objective_id": 5141,
+   "creature_id": {
+    "normal": 72891
+   },
+   "location": {
+    "world_location2_id": 53001,
+    "world_id": 3032,
+    "world_zone_id": 5995,
+    "zone": "Hall of Horrors",
+    "position": [
+     -854.3,
+     212.21,
+     248.76
+    ],
+    "radius": 1.0,
+    "facing_quat": [
+     0.0,
+     -0.7071,
+     0.0,
+     0.7071
+    ],
+    "provenance": "derived"
+   },
+   "script": {
+    "basis": "derived (spells) / reference (mechanics: RaidCore Encounters/RMT/miniboss) / guess (cadence); docs/raids/redmoon-terror.md \"Minibosses\" (tiny); health: retail/formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 33750000,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 33750000,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 90.0,
+     "auto_attack": true,
+     "on_aggro": [
+      {
+       "signal": "map",
+       "name": "boss_engaged",
+       "data": {
+        "boss": "tiny"
+       }
+      }
+     ],
+     "on_reset": [
+      {
+       "signal": "map",
+       "name": "boss_reset",
+       "data": {
+        "boss": "tiny"
+       }
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Infectious Pustule",
+       "spell4_id": 86950,
+       "first_ms": 8000,
+       "every_ms": 18000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 86950 (circle r12)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Putrid Pummeling",
+       "spell4_id": 86953,
+       "first_ms": 14000,
+       "every_ms": 26000,
+       "jitter_ms": 0,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 86953 (healing absorb)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Festering Stench",
+       "spell4_id": 86954,
+       "first_ms": 20000,
+       "every_ms": 40000,
+       "jitter_ms": 0,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 86954",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   },
+   "provenance": "derived",
+   "basis": "minibosses[] research block (Defeat $(creature=72891))"
   }
  ],
  "minibosses": [
@@ -25242,7 +29507,9 @@
  ],
  "trash": [
   {
-   "creature_id": 72752,
+   "creature_id": {
+    "normal": 72752
+   },
    "name": "Marauder Bruiser Bot",
    "internal": "[RMT] Trash - Marauder Bruiser Bot",
    "level": [
@@ -25256,10 +29523,40 @@
    "archetype_id": 1,
    "est_max_health": 3678139,
    "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_72752",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / guess (assignment, cadence); Kit: the Spell4 rows whose developer text names the role (derived); the assignment to the creature and the cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": []
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 72753,
+   "creature_id": {
+    "normal": 72753
+   },
    "name": "Marauder Artillery Bot",
    "internal": "[RMT] Trash - Marauder Artillery Bot",
    "level": [
@@ -25273,10 +29570,40 @@
    "archetype_id": 1,
    "est_max_health": 3678139,
    "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_72753",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / guess (assignment, cadence); Kit: the Spell4 rows whose developer text names the role (derived); the assignment to the creature and the cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": []
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 72754,
+   "creature_id": {
+    "normal": 72754
+   },
    "name": "Marauder Disruptor Bot",
    "internal": "[RMT] Trash - Marauder Disruptor Bot",
    "level": [
@@ -25290,10 +29617,40 @@
    "archetype_id": 1,
    "est_max_health": 3678139,
    "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_72754",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / guess (assignment, cadence); Kit: the Spell4 rows whose developer text names the role (derived); the assignment to the creature and the cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": []
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 72755,
+   "creature_id": {
+    "normal": 72755
+   },
    "name": "Marauder Repair Bot",
    "internal": "[RMT] Trash - Marauder Repair Bot",
    "level": [
@@ -25307,10 +29664,40 @@
    "archetype_id": 1,
    "est_max_health": 3678139,
    "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_72755",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / guess (assignment, cadence); Kit: the Spell4 rows whose developer text names the role (derived); the assignment to the creature and the cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": []
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 72756,
+   "creature_id": {
+    "normal": 72756
+   },
    "name": "Risen Thickskull",
    "internal": "[RMT] Trash - Zombie Grund",
    "level": [
@@ -25324,10 +29711,51 @@
    "archetype_id": 1,
    "est_max_health": 10089765,
    "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_72756",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / guess (assignment, cadence); Kit: the Spell4 rows whose developer text names the role (derived); the assignment to the creature and the cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Aggravated Assault",
+       "spell4_id": 87309,
+       "first_ms": 4000,
+       "every_ms": 12000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast) / guess (which creature casts it, from the role in the spell's developer text; cadence); Spell4 87309, \"[RMT] Trash - ...\" (derived); Risen Thickskull is given it by its name (guess)",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 72757,
+   "creature_id": {
+    "normal": 72757
+   },
    "name": "Risen Filthflinger",
    "internal": "[RMT] Trash - Zombie Razortail",
    "level": [
@@ -25341,10 +29769,51 @@
    "archetype_id": 1,
    "est_max_health": 8094044,
    "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_72757",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / guess (assignment, cadence); Kit: the Spell4 rows whose developer text names the role (derived); the assignment to the creature and the cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Foul Toss",
+       "spell4_id": 87310,
+       "first_ms": 4000,
+       "every_ms": 12000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast) / guess (which creature casts it, from the role in the spell's developer text; cadence); Spell4 87310, \"[RMT] Trash - ...\" (derived); Risen Filthflinger is given it by its name (guess)",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 72759,
+   "creature_id": {
+    "normal": 72759
+   },
    "name": "Risen Freebooter",
    "internal": "[RMT] Trash - Zombie Oghra",
    "level": [
@@ -25358,10 +29827,51 @@
    "archetype_id": 1,
    "est_max_health": 8094044,
    "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_72759",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / guess (assignment, cadence); Kit: the Spell4 rows whose developer text names the role (derived); the assignment to the creature and the cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Six Shot Sniper",
+       "spell4_id": 87313,
+       "first_ms": 4000,
+       "every_ms": 12000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast) / guess (which creature casts it, from the role in the spell's developer text; cadence); Spell4 87313, \"[RMT] Trash - ...\" (derived); Risen Freebooter is given it by its name (guess)",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 72760,
+   "creature_id": {
+    "normal": 72760
+   },
    "name": "Risen Cursecaller",
    "internal": "[RMT] Trash - Zombie Eeklu",
    "level": [
@@ -25375,10 +29885,51 @@
    "archetype_id": 14,
    "est_max_health": 7254044,
    "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_72760",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / guess (assignment, cadence); Kit: the Spell4 rows whose developer text names the role (derived); the assignment to the creature and the cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Curse of Shared Fate",
+       "spell4_id": 87311,
+       "first_ms": 4000,
+       "every_ms": 12000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast) / guess (which creature casts it, from the role in the spell's developer text; cadence); Spell4 87311, \"[RMT] Trash - ...\" (derived); Risen Cursecaller is given it by its name (guess)",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 72892,
+   "creature_id": {
+    "normal": 72892
+   },
    "name": "Redmoon Brawler",
    "internal": "[RMT] Trash - Grund Brawler",
    "level": [
@@ -25392,10 +29943,51 @@
    "archetype_id": 1,
    "est_max_health": 12089765,
    "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_72892",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / guess (assignment, cadence); Kit: the Spell4 rows whose developer text names the role (derived); the assignment to the creature and the cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Fisticuffs",
+       "spell4_id": 87254,
+       "first_ms": 4000,
+       "every_ms": 12000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast) / guess (which creature casts it, from the role in the spell's developer text; cadence); Spell4 87254, \"[RMT] Trash - ...\" (derived); Redmoon Brawler is given it by its name (guess)",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 72893,
+   "creature_id": {
+    "normal": 72893
+   },
    "name": "Redmoon Deckhand",
    "internal": "[RMT] Trash - Redmoon Razortail",
    "level": [
@@ -25409,10 +30001,51 @@
    "archetype_id": 1,
    "est_max_health": 5594044,
    "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_72893",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / guess (assignment, cadence); Kit: the Spell4 rows whose developer text names the role (derived); the assignment to the creature and the cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Charged Shot",
+       "spell4_id": 87257,
+       "first_ms": 4000,
+       "every_ms": 12000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast) / guess (which creature casts it, from the role in the spell's developer text; cadence); Spell4 87257, \"[RMT] Trash - ...\" (derived); Redmoon Deckhand is given it by its name (guess)",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 72894,
+   "creature_id": {
+    "normal": 72894
+   },
    "name": "Redmoon Booty Pillager",
    "internal": "[RMT] Trash - Oghra Pistols",
    "level": [
@@ -25426,10 +30059,51 @@
    "archetype_id": 14,
    "est_max_health": 5824044,
    "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_72894",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / guess (assignment, cadence); Kit: the Spell4 rows whose developer text names the role (derived); the assignment to the creature and the cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Overhand Smash",
+       "spell4_id": 87243,
+       "first_ms": 4000,
+       "every_ms": 12000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast) / guess (which creature casts it, from the role in the spell's developer text; cadence); Spell4 87243, \"[RMT] Trash - ...\" (derived); Redmoon Booty Pillager is given it by its name (guess)",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 72895,
+   "creature_id": {
+    "normal": 72895
+   },
    "name": "Redmoon Warden",
    "internal": "[RMT] Trash - Redmoon Eeklu",
    "level": [
@@ -25443,10 +30117,51 @@
    "archetype_id": 1,
    "est_max_health": 13934491,
    "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_72895",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / guess (assignment, cadence); Kit: the Spell4 rows whose developer text names the role (derived); the assignment to the creature and the cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Blaze Shackles",
+       "spell4_id": 87251,
+       "first_ms": 4000,
+       "every_ms": 12000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast) / guess (which creature casts it, from the role in the spell's developer text; cadence); Spell4 87251, \"[RMT] Trash - ...\" (derived); Redmoon Warden is given it by its name (guess)",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 75210,
+   "creature_id": {
+    "normal": 75210
+   },
    "name": "Redmoon Resuscitator",
    "internal": "[RMT] Trash - Oghra Healer",
    "level": [
@@ -25460,10 +30175,51 @@
    "archetype_id": 1,
    "est_max_health": 6994044,
    "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_75210",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / guess (assignment, cadence); Kit: the Spell4 rows whose developer text names the role (derived); the assignment to the creature and the cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Regenerative Volley",
+       "spell4_id": 87240,
+       "first_ms": 4000,
+       "every_ms": 12000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast) / guess (which creature casts it, from the role in the spell's developer text; cadence); Spell4 87240, \"[RMT] Trash - ...\" (derived); Redmoon Resuscitator is given it by its name (guess)",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 75219,
+   "creature_id": {
+    "normal": 75219
+   },
    "name": "Bilge Slank",
    "internal": "[RMT] Trash - Slank",
    "level": [
@@ -25477,10 +30233,51 @@
    "archetype_id": 10,
    "est_max_health": 3826392,
    "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_75219",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / guess (assignment, cadence); Kit: the Spell4 rows whose developer text names the role (derived); the assignment to the creature and the cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Bilge Rush",
+       "spell4_id": 87283,
+       "first_ms": 4000,
+       "every_ms": 12000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast) / guess (which creature casts it, from the role in the spell's developer text; cadence); Spell4 87283, \"[RMT] Trash - ...\" (derived); Bilge Slank is given it by its name (guess)",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 75240,
+   "creature_id": {
+    "normal": 75240
+   },
    "name": "Risen Sludgesucker",
    "internal": "[RMT] Trash - Zombie Octog",
    "level": [
@@ -25494,10 +30291,61 @@
    "archetype_id": 17,
    "est_max_health": 13934491,
    "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_75240",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / guess (assignment, cadence); Kit: the Spell4 rows whose developer text names the role (derived); the assignment to the creature and the cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Slime Sac",
+       "spell4_id": 87315,
+       "first_ms": 4000,
+       "every_ms": 12000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast) / guess (which creature casts it, from the role in the spell's developer text; cadence); Spell4 87315, \"[RMT] Trash - ...\" (derived); Risen Sludgesucker is given it by its name (guess)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Sticky Slime",
+       "spell4_id": 87316,
+       "first_ms": 7000,
+       "every_ms": 17000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "basis": "derived (spell, cast) / guess (which creature casts it, from the role in the spell's developer text; cadence); Spell4 87316, \"[RMT] Trash - ...\" (derived); Risen Sludgesucker is given it by its name (guess)",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 75556,
+   "creature_id": {
+    "normal": 75556
+   },
    "name": "Risen Deckthumper",
    "internal": "[RMT] Trash - Zombie Grund",
    "level": [
@@ -25511,10 +30359,51 @@
    "archetype_id": 1,
    "est_max_health": 10000000,
    "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_75556",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / guess (assignment, cadence); Kit: the Spell4 rows whose developer text names the role (derived); the assignment to the creature and the cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Pound the Deck",
+       "spell4_id": 87642,
+       "first_ms": 4000,
+       "every_ms": 12000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast) / guess (which creature casts it, from the role in the spell's developer text; cadence); Spell4 87642, \"[RMT] Trash - ...\" (derived); Risen Deckthumper is given it by its name (guess)",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 75557,
+   "creature_id": {
+    "normal": 75557
+   },
    "name": "Risen Spacewalker",
    "internal": "[RMT] Trash - Zombie Razortail",
    "level": [
@@ -25528,10 +30417,51 @@
    "archetype_id": 1,
    "est_max_health": 4000000,
    "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_75557",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / guess (assignment, cadence); Kit: the Spell4 rows whose developer text names the role (derived); the assignment to the creature and the cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "AntiGrav Grenade",
+       "spell4_id": 87640,
+       "first_ms": 4000,
+       "every_ms": 12000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast) / guess (which creature casts it, from the role in the spell's developer text; cadence); Spell4 87640, \"[RMT] Trash - ...\" (derived); Risen Spacewalker is given it by its name (guess)",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 75561,
+   "creature_id": {
+    "normal": 75561
+   },
    "name": "Risen Riveteer",
    "internal": "[RMT] Trash - Zombie Grund",
    "level": [
@@ -25545,10 +30475,51 @@
    "archetype_id": 1,
    "est_max_health": 7000000,
    "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_75561",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / guess (assignment, cadence); Kit: the Spell4 rows whose developer text names the role (derived); the assignment to the creature and the cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Rivet Thrower",
+       "spell4_id": 87870,
+       "first_ms": 4000,
+       "every_ms": 12000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast) / guess (which creature casts it, from the role in the spell's developer text; cadence); Spell4 87870, \"[RMT] Trash - ...\" (derived); Risen Riveteer is given it by its name (guess)",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 75630,
+   "creature_id": {
+    "normal": 75630
+   },
    "name": "Pain Manager 5000",
    "internal": "[RMT] Trash - Medbay - Medibot 1",
    "level": [
@@ -25562,10 +30533,51 @@
    "archetype_id": 10,
    "est_max_health": 6094044,
    "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_75630",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / guess (assignment, cadence); Kit: the Spell4 rows whose developer text names the role (derived); the assignment to the creature and the cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Syringe Storm",
+       "spell4_id": 87820,
+       "first_ms": 4000,
+       "every_ms": 12000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast) / guess (which creature casts it, from the role in the spell's developer text; cadence); Spell4 87820, \"[RMT] Trash - ...\" (derived); Pain Manager 5000 is given it by its name (guess)",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 75631,
+   "creature_id": {
+    "normal": 75631
+   },
    "name": "Malfunctioning Phlebotobot",
    "internal": "[RMT] Trash - Medbay - Nursebot",
    "level": [
@@ -25579,10 +30591,61 @@
    "archetype_id": 10,
    "est_max_health": 5122746,
    "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_75631",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / guess (assignment, cadence); Kit: the Spell4 rows whose developer text names the role (derived); the assignment to the creature and the cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Syringe Storm",
+       "spell4_id": 87820,
+       "first_ms": 4000,
+       "every_ms": 12000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast) / guess (which creature casts it, from the role in the spell's developer text; cadence); Spell4 87820, \"[RMT] Trash - ...\" (derived); Malfunctioning Phlebotobot is given it by its name (guess)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Medical Emergency",
+       "spell4_id": 87822,
+       "first_ms": 7000,
+       "every_ms": 17000,
+       "jitter_ms": 1500,
+       "target": "random_player",
+       "basis": "derived (spell, cast) / guess (which creature casts it, from the role in the spell's developer text; cadence); Spell4 87822, \"[RMT] Trash - ...\" (derived); Malfunctioning Phlebotobot is given it by its name (guess)",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 75632,
+   "creature_id": {
+    "normal": 75632
+   },
    "name": "Horrific Holobot",
    "internal": "[RMT] Trash - Medbay - Medbot Hologram",
    "level": [
@@ -25596,10 +30659,51 @@
    "archetype_id": 10,
    "est_max_health": 3826392,
    "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_75632",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / guess (assignment, cadence); Kit: the Spell4 rows whose developer text names the role (derived); the assignment to the creature and the cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Deadeye",
+       "spell4_id": 87923,
+       "first_ms": 4000,
+       "every_ms": 12000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast) / guess (which creature casts it, from the role in the spell's developer text; cadence); Spell4 87923, \"[RMT] Trash - ...\" (derived); Horrific Holobot is given it by its name (guess)",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
   },
   {
-   "creature_id": 75645,
+   "creature_id": {
+    "normal": 75645
+   },
    "name": "Anti-Boarding Turret",
    "internal": "[RMT] Trash - Deck - Missile Turret",
    "level": [
@@ -25613,7 +30717,46 @@
    "archetype_id": 14,
    "est_max_health": 1000000,
    "est_max_health_label": "derived: the creature formula (BaseHealth' + 14 x Stamina', final build tables; docs/design/semantic-registry.md) at level 50",
-   "provenance": "derived"
+   "provenance": "derived",
+   "id": "trash_75645",
+   "role": "trash",
+   "script": {
+    "basis": "derived (spells) / guess (assignment, cadence); Kit: the Spell4 rows whose developer text names the role (derived); the assignment to the creature and the cadences are guesses",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 50.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "Trash: one phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Rocket Salvo",
+       "spell4_id": 87871,
+       "first_ms": 4000,
+       "every_ms": 12000,
+       "jitter_ms": 1500,
+       "target": "target",
+       "basis": "derived (spell, cast) / guess (which creature casts it, from the role in the spell's developer text; cadence); Spell4 87871, \"[RMT] Trash - ...\" (derived); Anti-Boarding Turret is given it by its name (guess)",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
   }
  ],
  "trash_abilities": [
@@ -27523,7 +32666,1379 @@
  },
  "lockout": {
   "period": "weekly",
-  "basis": "Raids saved progress weekly (https://wildstar.fandom.com/wiki/Raid).",
-  "provenance": "reference"
- }
+  "provenance": "reference",
+  "basis": "weekly, Wednesday 2am PST; any boss or miniboss kill saves (https://wildstar.fandom.com/wiki/Raid); every encounter of this file saves on its kill"
+ },
+ "level": {
+  "normal_creature_level": 50,
+  "veteran_creature_level": 50,
+  "queue_min": 50,
+  "provenance": "derived",
+  "basis": "Creature2 levels of every [RMT] unit are 50 (redmoon-terror.json creatures); the wiki gives level 50 (fact store (tools/ground_truth/query.py guide Redmoon: the wiki article and the 2016-17 patch notes))"
+ },
+ "difficulties": {
+  "normal": {
+   "note": "the raid has one difficulty (Raid Prime 20 Man rows)"
+  },
+  "veteran": {
+   "note": "the game mode dialog offers raids as veteran only (Instances.Rules.game_mode_dialog); the same creatures and tuning"
+  }
+ },
+ "expected_completion_minutes": 150,
+ "expected_completion_basis": "guess: seven bosses and the minibosses; no retail clear time is recorded in the sources we can read",
+ "coordinate_note": "position = [x, y, z] with y up (WorldLocation2 position0..2)",
+ "teleports": [
+  {
+   "key": "hub",
+   "spell4_id": 87896,
+   "world_location_id": 53208,
+   "name": "the Teleportation Hub",
+   "position": [
+    -35.6,
+    626.3,
+    -268.8
+   ],
+   "provenance": "derived",
+   "basis": "Spell4 87896 (the client's progression teleporter), its Teleport effect -> WorldLocation2 53208"
+  },
+  {
+   "key": "shredder",
+   "spell4_id": 84240,
+   "world_location_id": 51540,
+   "name": "the Shredder",
+   "position": [
+    88.6,
+    619.0,
+    -681.6
+   ],
+   "provenance": "derived",
+   "basis": "Spell4 84240 (the \"PTR ONLY\" teleport of the developers' test console), its Teleport effect -> WorldLocation2 51540"
+  },
+  {
+   "key": "robomination",
+   "spell4_id": 87891,
+   "world_location_id": 53209,
+   "name": "the Bowels of the Ship",
+   "position": [
+    90.4,
+    -151.9,
+    -1407.7
+   ],
+   "provenance": "derived",
+   "basis": "Spell4 87891 (the client's progression teleporter), its Teleport effect -> WorldLocation2 53209"
+  },
+  {
+   "key": "engineers",
+   "spell4_id": 87892,
+   "world_location_id": 53210,
+   "name": "the Main Engineering Core",
+   "position": [
+    311.8,
+    -200.6,
+    -748.6
+   ],
+   "provenance": "derived",
+   "basis": "Spell4 87892 (the client's progression teleporter), its Teleport effect -> WorldLocation2 53210"
+  },
+  {
+   "key": "crew",
+   "spell4_id": 84251,
+   "world_location_id": 51543,
+   "name": "the Crew Quarters",
+   "position": [
+    195.8,
+    -193.2,
+    -685.9
+   ],
+   "provenance": "derived",
+   "basis": "Spell4 84251 (the \"PTR ONLY\" teleport of the developers' test console), its Teleport effect -> WorldLocation2 51543"
+  },
+  {
+   "key": "mordechai",
+   "spell4_id": 87893,
+   "world_location_id": 53211,
+   "name": "Mordechai's Airlock",
+   "position": [
+    108.9,
+    354.0,
+    224.9
+   ],
+   "provenance": "derived",
+   "basis": "Spell4 87893 (the client's progression teleporter), its Teleport effect -> WorldLocation2 53211"
+  },
+  {
+   "key": "star_eater",
+   "spell4_id": 87894,
+   "world_location_id": 53212,
+   "name": "the Bridge",
+   "position": [
+    -4.8,
+    203.3,
+    1001.5
+   ],
+   "provenance": "derived",
+   "basis": "Spell4 87894 (the client's progression teleporter), its Teleport effect -> WorldLocation2 53212"
+  },
+  {
+   "key": "starmap",
+   "spell4_id": 87895,
+   "world_location_id": 53213,
+   "name": "the Navigation Core",
+   "position": [
+    -257.4,
+    -107.0,
+    317.7
+   ],
+   "provenance": "derived",
+   "basis": "Spell4 87895 (the client's progression teleporter), its Teleport effect -> WorldLocation2 53213"
+  },
+  {
+   "key": "medbay",
+   "spell4_id": 84288,
+   "world_location_id": 53165,
+   "name": "the Medbay",
+   "position": [
+    -297.1,
+    226.9,
+    262.1
+   ],
+   "provenance": "derived",
+   "basis": "Spell4 84288 (the \"PTR ONLY\" teleport of the developers' test console), its Teleport effect -> WorldLocation2 53165"
+  },
+  {
+   "key": "laveka",
+   "spell4_id": 84289,
+   "world_location_id": 51550,
+   "name": "Laveka's Lair",
+   "position": [
+    -671.6,
+    198.7,
+    -95.2
+   ],
+   "provenance": "derived",
+   "basis": "Spell4 84289 (the \"PTR ONLY\" teleport of the developers' test console), its Teleport effect -> WorldLocation2 51550"
+  }
+ ],
+ "units": [
+  {
+   "id": "orvulgh",
+   "name": "Head Engineer Orvulgh",
+   "creature_id": {
+    "normal": 65759
+   },
+   "encounter": "engineers",
+   "script": {
+    "basis": "derived (spells, creatures 65758/65759, platform anchors 51418-51420) / reference (platforms, cores and heat: RaidCore, patch 08/31/2016) / guess (the fourth platform, heat rate, cadence); docs/raids/redmoon-terror.md \"3. Redmoon Engineers\" (Orvulgh); the platforms, the cores and Engine Heat are RedmoonTerror.Engineers; health: retail/formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 17100000,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 17100000,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 150.0,
+     "auto_attack": true,
+     "stationary": false,
+     "interrupt_armor": -1,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase; the platforms and the Engine Heat are the module: reference (RaidCore https://github.com/Immemor/RaidCore/blob/48173d4/Encounters/RMT/Engineers.lua)",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Electroshock",
+       "spell4_id": 84127,
+       "first_ms": 11000,
+       "every_ms": 18000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (first 11 s, then 18 s: reference (RaidCore https://github.com/Immemor/RaidCore/blob/48173d4/Encounters/RMT/Engineers.lua)); Spell4 84127 -> 83796 (cast 1.5 s, line 6 x 70); the one hit swaps platform",
+       "provenance": "derived"
+      },
+      {
+       "name": "Blast",
+       "spell4_id": 75240,
+       "first_ms": 20000,
+       "every_ms": 30000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 75240 (cast 3 s, line 6.6 x 260) -> Plasma Ball 65762",
+       "provenance": "guess"
+      },
+      {
+       "name": "Quick Shot",
+       "spell4_id": 75315,
+       "first_ms": 5000,
+       "every_ms": 8000,
+       "jitter_ms": 0,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / derived (the gun's auto attack) / guess (cadence: no published timer); Spell4 75315 (cast 0.5 s, line 7 x 40)",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "module": "RedmoonTerror.Engineers",
+    "provenance": "guess"
+   }
+  },
+  {
+   "id": "cannon_arm",
+   "name": "Cannon Arm",
+   "creature_id": {
+    "normal": 66084
+   },
+   "encounter": "robomination",
+   "script": {
+    "basis": "derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the Cannon Arm (derived); cadences are guesses; health: formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 1305000,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 1305000,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 120.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Cannon Fire",
+       "spell4_id": 83825,
+       "first_ms": 6000,
+       "every_ms": 12000,
+       "jitter_ms": 0,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (interrupt it: reference (RaidCore https://github.com/Immemor/RaidCore/blob/48173d4/Encounters/RMT/Robomination.lua)) / guess (cadence: no published timer); Spell4 83825 (cast 1.85 s, cross)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Decomposition",
+       "spell4_id": 84118,
+       "first_ms": 10000,
+       "every_ms": 22000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 84118 (cast 3 s, circle r3, DoT)",
+       "provenance": "guess"
+      }
+     ],
+     "interrupt_armor": 1
+    },
+    "provenance": "guess"
+   }
+  },
+  {
+   "id": "flailing_arm",
+   "name": "Flailing Arm",
+   "creature_id": {
+    "normal": 66083
+   },
+   "encounter": "robomination",
+   "script": {
+    "basis": "derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the Flailing Arm (derived); cadences are guesses; health: formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 1485000,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 1485000,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 120.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Seismic Smash",
+       "spell4_id": 75666,
+       "first_ms": 5000,
+       "every_ms": 10000,
+       "jitter_ms": 0,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 75666 (cast 2 s)",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
+  },
+  {
+   "id": "risen_cadet",
+   "name": "Risen Redmoon Cadet",
+   "creature_id": {
+    "normal": 69110
+   },
+   "encounter": "swabbie_skili",
+   "script": {
+    "basis": "derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the Risen Redmoon Cadet (derived); cadences are guesses; health: formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 450000,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 450000,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 120.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": []
+    },
+    "provenance": "guess"
+   }
+  },
+  {
+   "id": "risen_grunt",
+   "name": "Risen Redmoon Grunt",
+   "creature_id": {
+    "normal": 69111
+   },
+   "encounter": "swabbie_skili",
+   "script": {
+    "basis": "derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the Risen Redmoon Grunt (derived); cadences are guesses; health: formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 630000,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 630000,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 120.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": []
+    },
+    "provenance": "guess"
+   }
+  },
+  {
+   "id": "infected_zombiething",
+   "name": "Infected Redmoon Zombiething",
+   "creature_id": {
+    "normal": 69112
+   },
+   "encounter": "swabbie_skili",
+   "script": {
+    "basis": "derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the Infected Redmoon Zombiething (derived); cadences are guesses; health: formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 1606938,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 1606938,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 120.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": []
+    },
+    "provenance": "guess"
+   }
+  },
+  {
+   "id": "risen_plunderer",
+   "name": "Risen Redmoon Plunderer",
+   "creature_id": {
+    "normal": 69113
+   },
+   "encounter": "swabbie_skili",
+   "script": {
+    "basis": "derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the Risen Redmoon Plunderer (derived); cadences are guesses; health: formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 450000,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 450000,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 120.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": []
+    },
+    "provenance": "guess"
+   }
+  },
+  {
+   "id": "noxious_nabber",
+   "name": "Noxious Nabber",
+   "creature_id": {
+    "normal": 68614
+   },
+   "encounter": "swabbie_skili",
+   "script": {
+    "basis": "derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the Noxious Nabber (derived); cadences are guesses; health: formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 1170000,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 1170000,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 120.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Necrotic Lash",
+       "spell4_id": 84320,
+       "first_ms": 6000,
+       "every_ms": 14000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (interrupt) / guess (cadence: no published timer); Spell4 84320 (cast 2 s, cone r50 20 deg)",
+       "provenance": "guess"
+      }
+     ],
+     "interrupt_armor": 0
+    },
+    "provenance": "guess"
+   }
+  },
+  {
+   "id": "bilious_brute",
+   "name": "Bilious Brute",
+   "creature_id": {
+    "normal": 68632
+   },
+   "encounter": "swabbie_skili",
+   "script": {
+    "basis": "derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the Bilious Brute (derived); cadences are guesses; health: formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 1693299,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 1693299,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 120.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Bilerush",
+       "spell4_id": 84382,
+       "first_ms": 6000,
+       "every_ms": 16000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 84382 (cast 2 s, circle r5)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Bile Blight",
+       "spell4_id": 84326,
+       "first_ms": 10000,
+       "every_ms": 20000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 84326 (cast 1 s, circle r2)",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
+  },
+  {
+   "id": "putrid_pouncer",
+   "name": "Putrid Pouncer",
+   "creature_id": {
+    "normal": 68634
+   },
+   "encounter": "swabbie_skili",
+   "script": {
+    "basis": "derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the Putrid Pouncer (derived); cadences are guesses; health: formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 990000,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 990000,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 120.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Frenzied Pounce",
+       "spell4_id": 85462,
+       "first_ms": 5000,
+       "every_ms": 14000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 85462 (cast 2 s, square 4)",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
+  },
+  {
+   "id": "regor_the_rancid",
+   "name": "Regor the Rancid",
+   "creature_id": {
+    "normal": 68633
+   },
+   "encounter": "swabbie_skili",
+   "script": {
+    "basis": "derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names Regor the Rancid (derived); cadences are guesses; health: formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 1800000,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 1800000,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 120.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Deathwail",
+       "spell4_id": 86782,
+       "first_ms": 8000,
+       "every_ms": 24000,
+       "jitter_ms": 0,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (miniboss interrupt) / guess (cadence: no published timer); Spell4 86782 (cast 3.5 s, stun)",
+       "provenance": "guess"
+      },
+      {
+       "name": "Gravedigger",
+       "spell4_id": 86783,
+       "first_ms": 16000,
+       "every_ms": 24000,
+       "jitter_ms": 0,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (miniboss interrupt) / guess (cadence: no published timer); Spell4 86783 (cast 3.5 s, knockdown)",
+       "provenance": "guess"
+      }
+     ],
+     "interrupt_armor": 1
+    },
+    "provenance": "guess"
+   }
+  },
+  {
+   "id": "tortured_apparition",
+   "name": "Tortured Apparition",
+   "creature_id": {
+    "normal": 65998
+   },
+   "encounter": "laveka",
+   "script": {
+    "basis": "derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the Tortured Apparition (derived); cadences are guesses; health: formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 360000,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 360000,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 120.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Fury of the Restless Dead",
+       "spell4_id": 75577,
+       "first_ms": 4000,
+       "every_ms": 9000,
+       "jitter_ms": 0,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 75577 (cast 0.6 s, circle r10)",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
+  },
+  {
+   "id": "risen_boneclaw",
+   "name": "Risen Boneclaw",
+   "creature_id": {
+    "normal": 66041
+   },
+   "encounter": "laveka",
+   "script": {
+    "basis": "derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the Risen Boneclaw (derived); cadences are guesses; health: formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 450000,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 450000,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 120.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Boneclaw Gaze",
+       "spell4_id": 85609,
+       "first_ms": 8000,
+       "every_ms": 30000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / derived (Spell4 85609 cast 1 s, cooldown 30 s) / guess (cadence: no published timer); Spell4 85609",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
+  },
+  {
+   "id": "risen_titan",
+   "name": "Risen Titan",
+   "creature_id": {
+    "normal": 72773
+   },
+   "encounter": "laveka",
+   "script": {
+    "basis": "derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the Risen Titan (derived); cadences are guesses; health: formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 1620000,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 1620000,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 120.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Necrotic Breath",
+       "spell4_id": 75600,
+       "first_ms": 6000,
+       "every_ms": 14000,
+       "jitter_ms": 0,
+       "target": "target",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (a healing debuff) / derived (Spell4 75600 cast 1.8 s, cone r120 40 deg); Spell4 75600",
+       "provenance": "derived"
+      },
+      {
+       "name": "Necrotic Bulwark",
+       "spell4_id": 75611,
+       "first_ms": 14000,
+       "every_ms": 30000,
+       "jitter_ms": 0,
+       "target": "self",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 75611 (cast 2.5 s, circle r14)",
+       "provenance": "guess"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
+  },
+  {
+   "id": "squirgling",
+   "name": "Squirgling",
+   "creature_id": {
+    "normal": 73569
+   },
+   "encounter": "star_eater",
+   "script": {
+    "basis": "derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the Squirgling (derived); cadences are guesses; health: formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 120.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": []
+    },
+    "provenance": "guess"
+   }
+  },
+  {
+   "id": "chaos_orb",
+   "name": "Chaos Orb",
+   "creature_id": {
+    "normal": 73611
+   },
+   "encounter": "star_eater",
+   "script": {
+    "basis": "derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the Chaos Orb (derived); cadences are guesses; health: formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 652500,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 652500,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 120.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": []
+    },
+    "provenance": "guess"
+   }
+  },
+  {
+   "id": "astral_shard",
+   "name": "Astral Shard",
+   "creature_id": {
+    "normal": 73661
+   },
+   "encounter": "star_eater",
+   "script": {
+    "basis": "derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the Astral Shard (derived); cadences are guesses; health: formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 10935,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 10935,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 120.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": []
+    },
+    "provenance": "guess"
+   }
+  },
+  {
+   "id": "scanning_eye",
+   "name": "Scanning Eye",
+   "creature_id": {
+    "normal": 66021
+   },
+   "encounter": "robomination",
+   "script": {
+    "basis": "derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the Scanning Eye (derived); cadences are guesses; health: formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 4140000,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 4140000,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 120.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": []
+    },
+    "provenance": "guess"
+   }
+  },
+  {
+   "id": "rogue_asteroid",
+   "name": "Rogue Asteroid",
+   "creature_id": {
+    "normal": 66233
+   },
+   "encounter": "starmap",
+   "script": {
+    "basis": "derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the Rogue Asteroid (derived); cadences are guesses; health: formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 90000,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 90000,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 120.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": []
+    },
+    "provenance": "guess"
+   }
+  },
+  {
+   "id": "world_ender",
+   "name": "World Ender",
+   "creature_id": {
+    "normal": 66234
+   },
+   "encounter": "starmap",
+   "script": {
+    "basis": "derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the World Ender (derived); cadences are guesses; health: formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 5400000,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 5400000,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 120.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": []
+    },
+    "provenance": "guess"
+   }
+  },
+  {
+   "id": "cassus",
+   "name": "Cassus",
+   "creature_id": {
+    "normal": 66165
+   },
+   "encounter": "starmap",
+   "script": {
+    "basis": "derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the planet Cassus (derived); cadences are guesses; health: formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 1800000,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 1800000,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 120.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": []
+    },
+    "provenance": "guess"
+   }
+  },
+  {
+   "id": "aldinari",
+   "name": "Aldinari",
+   "creature_id": {
+    "normal": 66155
+   },
+   "encounter": "starmap",
+   "script": {
+    "basis": "derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the planet Aldinari (derived); cadences are guesses; health: formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 1800000,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 1800000,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 120.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": []
+    },
+    "provenance": "guess"
+   }
+  },
+  {
+   "id": "vulpes_nix",
+   "name": "Vulpes Nix",
+   "creature_id": {
+    "normal": 66166
+   },
+   "encounter": "starmap",
+   "script": {
+    "basis": "derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the planet Vulpes Nix (derived); cadences are guesses; health: formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 1800000,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 1800000,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 120.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": []
+    },
+    "provenance": "guess"
+   }
+  },
+  {
+   "id": "spark_plug",
+   "name": "Spark Plug",
+   "creature_id": {
+    "normal": 66050
+   },
+   "encounter": "engineers",
+   "script": {
+    "basis": "derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the Spark Plug (derived); cadences are guesses; health: formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 2700000,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 2700000,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 120.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": []
+    },
+    "provenance": "guess"
+   }
+  },
+  {
+   "id": "fusion_core",
+   "name": "Fusion Core",
+   "creature_id": {
+    "normal": 73111
+   },
+   "encounter": "engineers",
+   "script": {
+    "basis": "derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the Fusion Core (derived); cadences are guesses; health: formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 2700000,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 2700000,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 120.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": []
+    },
+    "provenance": "guess"
+   }
+  },
+  {
+   "id": "cooling_turbine",
+   "name": "Cooling Turbine",
+   "creature_id": {
+    "normal": 73112
+   },
+   "encounter": "engineers",
+   "script": {
+    "basis": "derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the Cooling Turbine (derived); cadences are guesses; health: formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 2700000,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 2700000,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 120.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": []
+    },
+    "provenance": "guess"
+   }
+  },
+  {
+   "id": "lubricant_nozzle",
+   "name": "Lubricant Nozzle",
+   "creature_id": {
+    "normal": 73113
+   },
+   "encounter": "engineers",
+   "script": {
+    "basis": "derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the Lubricant Nozzle (derived); cadences are guesses; health: formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 2700000,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 2700000,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 120.0,
+     "auto_attack": true,
+     "events": false,
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "derived"
+      }
+     ],
+     "abilities": []
+    },
+    "provenance": "guess"
+   }
+  },
+  {
+   "id": "dudli_luki_partner",
+   "name": "Torpedo Technician Dud'li",
+   "creature_id": {
+    "normal": 72881
+   },
+   "encounter": "torpedo_bay",
+   "script": {
+    "basis": "derived (spells) / reference (mechanics: RaidCore Encounters/RMT/miniboss) / guess (cadence); docs/raids/redmoon-terror.md \"Minibosses\" (luki_dudli_2); health: retail/formula x 0.45 (designed)",
+    "encounter": {
+     "tuning": {
+      "normal": {
+       "health": 21709430,
+       "damage_scale": 0.1
+      },
+      "veteran": {
+       "health": 21709430,
+       "damage_scale": 0.1
+      }
+     },
+     "leash_range": 90.0,
+     "auto_attack": true,
+     "on_aggro": [
+      {
+       "signal": "map",
+       "name": "boss_engaged",
+       "data": {
+        "boss": "luki_dudli_2"
+       }
+      }
+     ],
+     "on_reset": [
+      {
+       "signal": "map",
+       "name": "boss_reset",
+       "data": {
+        "boss": "luki_dudli_2"
+       }
+      }
+     ],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "One phase",
+       "provenance": "reference"
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Flashbang Warhead",
+       "spell4_id": 87692,
+       "first_ms": 21000,
+       "every_ms": 42000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (21 s first, then 42 s) / derived (Spell4 87692 disorient); Spell4 87692",
+       "provenance": "derived"
+      },
+      {
+       "name": "Radioactive Warhead",
+       "spell4_id": 87691,
+       "first_ms": 31500,
+       "every_ms": 42000,
+       "jitter_ms": 0,
+       "target": "random_player",
+       "basis": "derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference / derived (Spell4 87691 damage nerf); Spell4 87691",
+       "provenance": "derived"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
+  }
+ ]
 }
