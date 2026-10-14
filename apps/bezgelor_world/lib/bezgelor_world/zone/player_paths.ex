@@ -11,7 +11,8 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
 
       %{active, entries: %{path => %{path, unlocked, total_xp, level_rewarded}},
         activated_at, missions: %{mission_id => progress}, episode, zone_id,
-        checked_units: %{mission_id => MapSet of unit guids}}
+        checked_units: %{mission_id => MapSet of unit guids},
+        shortcuts: MapSet of {spell4_id, mission_id} tool spells the client was sent}
 
   ## Episodes (designed from the client's handlers)
 
@@ -54,6 +55,7 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
     ServerPathSetCurrentEpisode,
     ServerPathUnlockResult,
     ServerPathUpdateXp,
+    ServerQuestSpellShortcut,
     ServerSetUnitPathType
   }
 
@@ -104,7 +106,8 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
       missions: stored.missions,
       episode: nil,
       zone_id: nil,
-      checked_units: %{}
+      checked_units: %{},
+      shortcuts: MapSet.new()
     }
   end
 
@@ -141,8 +144,11 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
     episode_id = if current, do: current.id, else: 0
     info = put_in(info.path.episode, episode_id)
     info = put_in(info.path.zone_id, zone_id)
+    # The started missions' tool spells after the missions (the client's GetSpell
+    # needs the mission known); a repeated add is harmless.
+    {info, shortcut_out} = sync_shortcuts(info, :all)
 
-    {info, others ++ current_out ++ [player(%ServerPathSetCurrentEpisode{episode_id: episode_id})]}
+    {info, others ++ current_out ++ [player(%ServerPathSetCurrentEpisode{episode_id: episode_id})] ++ shortcut_out}
   end
 
   @doc """
@@ -330,6 +336,43 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
     end
   end
 
+  @doc """
+  A Soldier mission's beacon was used (Assassinate, Demolition, Rescue, SWAT):
+  the mission goes from Unlocked to Started (saved, ServerPathMissionUpdate)
+  and a SWAT mission's tool spell goes on the path tracker. Using the beacon
+  of a mission already started sends its state again (the client may still
+  show the beacon's prompt); a completed or unknown mission changes nothing.
+  """
+  @spec start_mission(map(), non_neg_integer()) :: {map(), outbound()}
+  def start_mission(info, mission_id) do
+    info = ensure_loaded(info)
+
+    case {PathData.mission(mission_id), progress(info, mission_id)} do
+      {%{} = row, %{completed: false} = progress} ->
+        if Missions.started?(progress) do
+          {info, [player(struct(ServerPathMissionUpdate, wire(progress)))]}
+        else
+          Logger.info("[Path] Character #{character_id(info)} started path mission #{mission_id} at its beacon")
+
+          emit(info, :path_mission_started, %{
+            path_mission_id: mission_id,
+            path: info.path.active,
+            mission_type: row.pathMissionTypeEnum
+          })
+
+          :telemetry.execute([:bezgelor, :path, :soldier, :started], %{count: 1}, %{
+            mission_id: mission_id,
+            type: row.pathMissionTypeEnum
+          })
+
+          save_progress(info, row, progress, Missions.advance(progress, row, :start))
+        end
+
+      _ ->
+        {info, []}
+    end
+  end
+
   @doc "Progress of a mission (saved or new), or nil for an unknown mission."
   @spec progress(map(), non_neg_integer()) :: Missions.progress() | nil
   def progress(info, mission_id) do
@@ -398,6 +441,8 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
     store(info, &Store.impl().save_mission(&1, new))
 
     update = player(struct(ServerPathMissionUpdate, wire(new)))
+    {info, shortcut_out} = sync_shortcuts(info, :changes)
+    update = [update | shortcut_out]
 
     if new.completed and not old.completed do
       Logger.info("[Path] Character #{character_id(info)} completed path mission #{row.id}")
@@ -408,10 +453,68 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
         mission_type: row.pathMissionTypeEnum
       })
       {info, reward_out} = mission_completed(info, row)
-      {info, [update | reward_out]}
+      {info, update ++ reward_out}
     else
-      {info, [update]}
+      {info, update}
     end
+  end
+
+  # ---------------------------------------------------------------------------
+  # Mission tool spells (a SWAT mission's gun: ServerQuestSpellShortcut, reason 0)
+
+  @doc """
+  The `{spell4_id, mission_id}` tool spells the player's started, unfinished
+  missions of the active path put on the path tracker (`Missions.tool_spell/1`).
+  The client's PathMission GetSpell looks the mission up among the shortcuts the
+  server sent with reason 0 (0x140680ec0 -> 0x1403ba420), and the tracker draws
+  the spell button when it finds one.
+  """
+  @spec mission_shortcuts(map()) :: MapSet.t({non_neg_integer(), non_neg_integer()})
+  def mission_shortcuts(info) do
+    info = ensure_loaded(info)
+
+    for {id, progress} <- info.path.missions,
+        not progress.completed,
+        Missions.started?(progress),
+        %{} = row <- [PathData.mission(id)],
+        row.pathTypeEnum == info.path.active,
+        spell = Missions.tool_spell(row),
+        is_integer(spell),
+        into: MapSet.new(),
+        do: {spell, id}
+  end
+
+  @doc "May the player cast `spell4_id` as a path mission's tool (ClientCastObjectiveAbility)?"
+  @spec mission_ability?(map(), non_neg_integer()) :: boolean()
+  def mission_ability?(info, spell4_id),
+    do: Enum.any?(mission_shortcuts(info), fn {spell, _} -> spell == spell4_id end)
+
+  # ServerQuestSpellShortcut for the change in the tool spells (`:changes`), or
+  # every wanted one again (`:all`, world entry and path change) plus removals.
+  defp sync_shortcuts(info, mode) do
+    shown = Map.get(info.path, :shortcuts) || MapSet.new()
+    wanted = mission_shortcuts(info)
+    removed = MapSet.difference(shown, wanted)
+    added = if mode == :all, do: wanted, else: MapSet.difference(wanted, shown)
+
+    for {spell, mission} <- MapSet.difference(wanted, shown) do
+      Logger.info("[Path] Character #{character_id(info)} path mission #{mission} tool spell #{spell} on the tracker")
+      emit(info, :path_tool_spell, %{path_mission_id: mission, spell4_id: spell})
+    end
+
+    out =
+      Enum.map(Enum.sort(removed), &shortcut(&1, false)) ++ Enum.map(Enum.sort(added), &shortcut(&1, true))
+
+    {put_in(info, [:path, :shortcuts], wanted), out}
+  end
+
+  defp shortcut({spell, mission}, add) do
+    player(%ServerQuestSpellShortcut{
+      spell4_id: spell,
+      reason: ServerQuestSpellShortcut.reason_path(),
+      source_id: mission,
+      add: add
+    })
   end
 
   defp mission_completed(info, row) do

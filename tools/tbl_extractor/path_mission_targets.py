@@ -25,6 +25,16 @@ came from server scripts and spawn data. What this derives, and from what:
   each resource item, by name (derived).
 * datacube creatures (Creature2.datacubeId) and experimentation creatures
   (Creature2.pathScientistExperimentationId) (reference).
+* the other Soldier missions (Assassinate 4, Demolition 5, Rescue 6, SWAT 7):
+  their beacons (Creature2.pathMissionIdSoldier, reference) and the mission's
+  tool spell - the Spell4 the client shows on the mission (PathMission GetSpell
+  reads the server's ServerQuestSpellShortcut, reason 0). No table links a
+  mission to its spell; the Spell4 rows tagged "M<mission id>" in their
+  designer description are (derived: "M3181 - Galeras - T1 - SWAT - Emp Gun
+  swap - base"), less the ones another of them casts by proxy (the effect
+  spells), and the [NOT USED]/[DEPRECATED]/TEST rows. Of several, a Path -
+  Soldier spell (Spell4SpellTypes 43) described "base" first, then the lowest
+  id (guess when there was a choice).
 """
 import collections
 import json
@@ -46,6 +56,13 @@ OBJECT = re.compile(r"drop ?pod|burrow|invisible|invis caster|transport|drilldoz
                     r"artifact|spawner|teleporter|flavor|control panel|amplifier|target -", re.I)
 DEFEND = re.compile(r"defend|protectee|defendant|injured survivor|tester koree|researcher", re.I)
 SCAN_RADIUS = 600.0
+SOLDIER_TYPES = {4: "Assassinate", 5: "Demolition", 6: "Rescue", 7: "SWAT"}
+SPELL_TAG = re.compile(r"(?<![A-Za-z0-9])M(\d{2,5})(?![0-9])")
+UNUSED = re.compile(r"NOT USED|DEPRECATED|\bTEST\b", re.I)
+# Spell4EffectType: Proxy (0x1A), ProxyLinearAE (0x13), ProxyChannel (0x19),
+# ProxyChannelVariableTime (0x5E), ProxyRandomExclusive (0x60)
+PROXY_EFFECTS = {0x13, 0x19, 0x1A, 0x5E, 0x60}
+SPELL_TYPE_PATH_SOLDIER = 43
 
 
 def tbl(db, name):
@@ -169,18 +186,67 @@ def main():
     datacubes = {cid: r["datacubeId"] for cid, r in c2.items() if r["datacubeId"]}
     experiments = {cid: r["pathScientistExperimentationId"] for cid, r in c2.items() if r["pathScientistExperimentationId"]}
 
+    soldier = soldier_missions(db, missions, beacons, t)
+
     out = {
-        "source": "tools/tbl_extractor/path_mission_targets.py (Creature2, PathMission, PathSoldierEvent*, spawns)",
+        "source": "tools/tbl_extractor/path_mission_targets.py (Creature2, PathMission, PathSoldierEvent*, Spell4, spawns)",
         "holdouts": {str(k): v for k, v in holdouts.items()},
         "scans": {str(k): v for k, v in scans.items()},
         "settler_resource_nodes": {str(k): v for k, v in sorted(resource_nodes.items())},
         "datacube_creatures": {str(k): v for k, v in sorted(datacubes.items())},
         "experimentation_creatures": {str(k): v for k, v in sorted(experiments.items())},
+        "soldier_missions": {str(k): v for k, v in sorted(soldier.items())},
     }
     path = DATA / "path_mission_targets.json"
     json.dump(out, open(path, "w"), separators=(",", ":"))
     print(f"wrote {path}: {len(holdouts)} holdouts, {len(scans)} scan missions, "
-          f"{len(resource_nodes)} resource items, {len(datacubes)} datacube creatures")
+          f"{len(resource_nodes)} resource items, {len(datacubes)} datacube creatures, "
+          f"{len(soldier)} soldier missions ({sum(1 for v in soldier.values() if v['spell'])} with a tool spell)")
+
+
+def soldier_missions(db, missions, beacons, t):
+    """Beacons and tool spell of every non-holdout Soldier mission (see the module doc)."""
+    spells = tbl(db, "Spell4")
+    spell_type = {b["ID"]: b["spell4SpellTypesIdSpellType"] for b in tbl(db, "Spell4Base")}
+    proxies = collections.defaultdict(set)
+    for e in tbl(db, "Spell4Effects"):
+        if e["effectType"] in PROXY_EFFECTS and e["dataBits00"]:
+            proxies[e["spellId"]].add(e["dataBits00"])
+    tagged = collections.defaultdict(list)
+    for r in spells:
+        desc = r["description"] or ""
+        if UNUSED.search(desc):
+            continue
+        for mid in set(SPELL_TAG.findall(desc)):
+            tagged[int(mid)].append(r)
+
+    out = {}
+    for mid, m in sorted(missions.items()):
+        ty = m["pathMissionTypeEnum"]
+        if m["pathTypeEnum"] != 0 or ty not in SOLDIER_TYPES:
+            continue
+        rows = tagged.get(mid, [])
+        cast = {p for r in rows for p in proxies[r["ID"]]}
+        buttons = [r for r in rows if r["ID"] not in cast]
+        ranked = sorted(buttons, key=lambda r: (spell_type.get(r["spell4BaseIdBaseSpell"]) != SPELL_TYPE_PATH_SOLDIER,
+                                                 "base" not in (r["description"] or "").lower(), r["ID"]))
+        spell = ranked[0]["ID"] if ranked else None
+        if spell is None:
+            basis = "Beacons: Creature2.pathMissionIdSoldier. No Spell4 is tagged for this mission: no tool spell."
+            provenance = "reference"
+        elif len(ranked) == 1:
+            basis = ("Beacons: Creature2.pathMissionIdSoldier. Tool spell: the one Spell4 tagged M%d that no other "
+                     "tagged spell casts by proxy (%s)." % (mid, ranked[0]["description"]))
+            provenance = "derived"
+        else:
+            basis = ("Beacons: Creature2.pathMissionIdSoldier. Tool spell picked among %d Spell4 tagged M%d "
+                     "(Path - Soldier type, 'base' first, then lowest id): %s." % (len(ranked), mid, ranked[0]["description"]))
+            provenance = "guess"
+        out[mid] = {"type": ty, "type_name": SOLDIER_TYPES[ty], "name": t(m["localizedTextIdName"]),
+                    "beacons": sorted(beacons.get(mid, [])), "spell": spell,
+                    "other_spells": [r["ID"] for r in ranked[1:]],
+                    "provenance": provenance, "basis": basis}
+    return out
 
 
 if __name__ == "__main__":

@@ -61,7 +61,7 @@ defmodule BezgelorWorld.Zone.PathMissionsZoneTest do
     guid
   end
 
-  defp start(path, id) do
+  defp start(path, id, world_zone_id \\ @northern_wilds) do
     MemoryStore.reset(id)
     on_exit(fn -> MemoryStore.reset(id) end)
     world_id = 961_000 + System.unique_integer([:positive])
@@ -72,7 +72,7 @@ defmodule BezgelorWorld.Zone.PathMissionsZoneTest do
       enter(zone, conn,
         id: id,
         position: {4157.0, -744.0, -5536.0},
-        character: [active_path: path, world_zone_id: @northern_wilds]
+        character: [active_path: path, world_zone_id: world_zone_id]
       )
 
     _ = collect_packets(300)
@@ -83,8 +83,19 @@ defmodule BezgelorWorld.Zone.PathMissionsZoneTest do
     r = PacketReader.new(data)
     {:ok, id, r} = PacketReader.read_bits(r, 15)
     {:ok, completed, r} = PacketReader.read_bits(r, 1)
-    {:ok, flags, _} = PacketReader.read_bits(r, 32)
-    %{id: id, completed: completed == 1, flags: flags}
+    {:ok, flags, r} = PacketReader.read_bits(r, 32)
+    {:ok, state, _} = PacketReader.read_bits(r, 32)
+    %{id: id, completed: completed == 1, flags: flags, state: state}
+  end
+
+  # ServerQuestSpellShortcut: spell 18, reason 3, source 32, add 1
+  defp shortcut(data) do
+    r = PacketReader.new(data)
+    {:ok, spell, r} = PacketReader.read_bits(r, 18)
+    {:ok, reason, r} = PacketReader.read_bits(r, 3)
+    {:ok, source, r} = PacketReader.read_bits(r, 32)
+    {:ok, add, _} = PacketReader.read_bits(r, 1)
+    %{spell: spell, reason: reason, source: source, add: add == 1}
   end
 
   # The client oracle checks every packet, which takes time: generous timeouts.
@@ -198,6 +209,76 @@ defmodule BezgelorWorld.Zone.PathMissionsZoneTest do
       r = PacketReader.new(ending)
       {:ok, 2, r} = PacketReader.read_bits(r, 14)
       assert {:ok, 8, _} = PacketReader.read_bits(r, 32)
+    end
+  end
+
+  describe "Soldier beacons: Assassinate, Demolition, Rescue, SWAT (PathHooks)" do
+    # Galeras (WorldZone 29): Soldier episode 51. "SWAT: EMP-athizing with
+    # Spiderbots" (3181): beacon Creature2 53559, tool Spell4 58012 "EMP-athizer"
+    # (derived), 9 Crimson Spiderbots (TargetGroup 8175).
+    @galeras 29
+    @swat 3181
+    @swat_beacon 53_559
+    @emp_athizer 58_012
+    @crimson_spiderbot 18_901
+
+    defp await_completed(mission) do
+      case await_mission(mission) do
+        %{completed: true} = update -> update
+        _ -> await_completed(mission)
+      end
+    end
+
+    test "F on a SWAT beacon starts the mission and puts its gun on the tracker; finishing takes it away" do
+      id = 9_101_011
+      {zone, guid} = start(0, id, @galeras)
+      beacon = spawn_beacon(zone, @swat_beacon)
+
+      # The tester's case (2026-10-14): ClientActivateUnit on the beacon did nothing.
+      Instance.activate_unit(zone, guid, beacon, :plain)
+      assert %{completed: false, flags: 0, state: 1} = await_mission(@swat)
+
+      assert %{spell: @emp_athizer, reason: 0, source: @swat, add: true} =
+               shortcut(await_packet(:server_quest_spell_shortcut, 30_000))
+
+      assert MemoryStore.dump(id).missions[@swat].state_flags == 1
+
+      # The tracker button (ClientCastObjectiveAbility) casts the gun now that it is on the tracker.
+      bot = spawn_beacon(zone, @crimson_spiderbot)
+      Instance.cast_objective_ability(zone, guid, %{spell4_id: @emp_athizer, target_id: bot, client_cast_id: 7})
+      assert is_binary(await_packet(:server_spell_start, 30_000))
+
+      # Using the beacon again only repeats the state (no second gun, no progress).
+      Instance.activate_unit(zone, guid, beacon, :plain)
+      assert %{completed: false, flags: 0, state: 1} = await_mission(@swat)
+
+      for _ <- 1..9 do
+        unit = spawn_beacon(zone, @crimson_spiderbot)
+        Instance.damage_creature(zone, unit, guid, 1_000_000)
+      end
+
+      assert %{flags: 9} = await_completed(@swat)
+
+      assert %{spell: @emp_athizer, source: @swat, add: false} =
+               shortcut(await_packet(:server_quest_spell_shortcut, 30_000))
+
+      # A completed mission's beacon does nothing.
+      Instance.activate_unit(zone, guid, beacon, :plain)
+      refute_receive {:sent, :server_path_mission_update, _, _}, 1_000
+    end
+
+    test "the gun can't be cast before the mission is started" do
+      {zone, guid} = start(0, 9_101_012, @galeras)
+      bot = spawn_beacon(zone, @crimson_spiderbot)
+      Instance.cast_objective_ability(zone, guid, %{spell4_id: @emp_athizer, target_id: bot, client_cast_id: 7})
+      refute_receive {:sent, :server_spell_start, _, _}, 1_000
+    end
+
+    test "a non-Soldier using the beacon starts nothing" do
+      {zone, guid} = start(3, 9_101_013, @galeras)
+      beacon = spawn_beacon(zone, @swat_beacon)
+      Instance.activate_unit(zone, guid, beacon, :plain)
+      refute_receive {:sent, :server_quest_spell_shortcut, _, _}, 1_000
     end
   end
 

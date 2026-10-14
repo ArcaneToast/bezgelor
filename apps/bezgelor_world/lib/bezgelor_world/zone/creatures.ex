@@ -1134,7 +1134,10 @@ defmodule BezgelorWorld.Zone.Creatures do
            ai: AI.new(position, ai_opts),
            spawn_position: position,
            respawn_timer: nil,
-           spawn_def: Map.put(spawn_def, :vendor, vendor?(creature_id)),
+           spawn_def:
+             spawn_def
+             |> Map.put(:vendor, vendor?(creature_id))
+             |> BezgelorWorld.Zone.SceneProps.mark(creature_id),
            world_id: world_id
          }}
     end

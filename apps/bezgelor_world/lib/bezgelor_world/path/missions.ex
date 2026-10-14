@@ -160,6 +160,28 @@ defmodule BezgelorWorld.Path.Missions do
     }
   end
 
+  @doc "Has the mission been started (state flag bit 0)?"
+  @spec started?(progress()) :: boolean()
+  def started?(progress), do: band(progress.state_flags, @started) != 0
+
+  @doc """
+  The Spell4 a started mission puts on the path tracker (ServerQuestSpellShortcut,
+  reason 0): a SWAT mission's tool ("EMP-athizer" for M3181), or nil. The
+  mission-to-spell link is derived (`BezgelorData.Paths.soldier_mission/1`);
+  only SWAT missions use it here - the spells tagged for Assassinate,
+  Demolition and Rescue missions are effects (explosions, quest flavour), not
+  tools the player casts (designed).
+  """
+  @spec tool_spell(map()) :: non_neg_integer() | nil
+  def tool_spell(%{id: id, pathMissionTypeEnum: @swat}) do
+    case PathData.soldier_mission(id) do
+      %{spell: spell} when is_integer(spell) and spell > 0 -> spell
+      _ -> nil
+    end
+  end
+
+  def tool_spell(_row), do: nil
+
   @doc "Number of set bits."
   def popcount(n), do: n |> Integer.digits(2) |> Enum.sum()
 
@@ -299,14 +321,20 @@ defmodule BezgelorWorld.Path.Missions do
 
   @doc """
   Advance a mission: `{:add, n}` (a count), `{:bit, index}` (a checklist bit;
-  ignored past what the mission needs) or `:complete`. A completed mission
-  doesn't change.
+  ignored past what the mission needs), `:start` (started, no progress: a
+  Soldier beacon) or `:complete`. A completed mission doesn't change.
   """
-  @spec advance(progress(), map(), {:add, pos_integer()} | {:bit, non_neg_integer()} | :complete) ::
-          progress()
+  @spec advance(
+          progress(),
+          map(),
+          {:add, pos_integer()} | {:bit, non_neg_integer()} | {:flags, non_neg_integer()} | :start | :complete
+        ) :: progress()
   def advance(%{completed: true} = progress, _row, _step), do: progress
 
   def advance(progress, row, :complete), do: complete(progress, row)
+
+  # Started without progress: a Soldier mission's beacon was used (Unlocked -> Started).
+  def advance(progress, _row, :start), do: %{progress | state_flags: bor(progress.state_flags, @started)}
 
   # Raw flags for a type the client doesn't count (ExploreZone's visited subzones).
   def advance(progress, _row, {:flags, flags}), do: %{progress | objective_flags: flags}

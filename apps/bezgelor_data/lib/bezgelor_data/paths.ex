@@ -344,6 +344,19 @@ defmodule BezgelorData.Paths do
   @spec experimentation_for_creature(non_neg_integer()) :: non_neg_integer() | nil
   def experimentation_for_creature(creature_id), do: Map.get(targets().experiments, creature_id)
 
+  @doc """
+  A non-holdout Soldier mission (Assassinate, Demolition, Rescue, SWAT):
+  `%{type, beacons, spell, other_spells, provenance, basis}` - its beacons
+  (Creature2.pathMissionIdSoldier) and its tool spell (derived from the
+  Spell4 tagged with the mission; nil when there is none), or nil.
+  """
+  @spec soldier_mission(non_neg_integer()) :: map() | nil
+  def soldier_mission(mission_id), do: Map.get(targets().soldier, mission_id)
+
+  @doc "The non-holdout Soldier mission whose beacon is this creature, or nil."
+  @spec soldier_mission_for_beacon(non_neg_integer()) :: non_neg_integer() | nil
+  def soldier_mission_for_beacon(creature_id), do: Map.get(targets().soldier_beacons, creature_id)
+
   defp targets do
     cached(:targets, fn ->
       path = Application.app_dir(:bezgelor_data, "priv/data/path_mission_targets.json")
@@ -354,6 +367,19 @@ defmodule BezgelorData.Paths do
           Map.new(data["holdouts"], fn {k, v} -> {String.to_integer(k), holdout_entry(v)} end)
 
         nodes = int_map(data["settler_resource_nodes"])
+
+        soldier =
+          Map.new(data["soldier_missions"] || %{}, fn {k, v} ->
+            {String.to_integer(k),
+             %{
+               type: v["type"],
+               beacons: v["beacons"] || [],
+               spell: v["spell"],
+               other_spells: v["other_spells"] || [],
+               provenance: v["provenance"],
+               basis: v["basis"]
+             }}
+          end)
 
         %{
           holdouts: holdouts,
@@ -371,7 +397,9 @@ defmodule BezgelorData.Paths do
           resource_nodes: nodes,
           resource_items: Map.new(nodes, fn {item, creature} -> {creature, item} end),
           datacubes: int_map(data["datacube_creatures"]),
-          experiments: int_map(data["experimentation_creatures"])
+          experiments: int_map(data["experimentation_creatures"]),
+          soldier: soldier,
+          soldier_beacons: for({mid, m} <- soldier, b <- m.beacons, into: %{}, do: {b, mid})
         }
       else
         _ ->
@@ -382,7 +410,9 @@ defmodule BezgelorData.Paths do
             resource_nodes: %{},
             resource_items: %{},
             datacubes: %{},
-            experiments: %{}
+            experiments: %{},
+            soldier: %{},
+            soldier_beacons: %{}
           }
       end
     end)

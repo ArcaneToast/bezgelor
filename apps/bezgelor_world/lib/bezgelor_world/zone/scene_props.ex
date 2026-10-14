@@ -1,0 +1,69 @@
+defmodule BezgelorWorld.Zone.SceneProps do
+  @moduledoc """
+  Scene props: creatures a quest scene shows as part of the scenery - the
+  Stormwing Striker projected by Skywatch's Holographic Data Transmitter, the
+  dead and the prisoners of a scene - that are units in the data but not
+  combatants.
+
+  What marks them (client tables; derived):
+
+    * Creature2 `prerequisiteIdVisibility`: shown only for a quest state, a
+      scene (`Zone.CreatureCombat.scene_creature?/1`);
+    * Creature2 `uiFlags` with all of 0xAF, the display flags of the object
+      archetype (6,934 of the 7,599 creatures with 0xAF are archetype 29
+      "object"; 0x20 is "no nameplate", `Unit:ShouldShowNamePlate`); the
+      Holographic Data Transmitter has 0xAF, a fighting Stormwing Striker
+      (Creature2 23953) has 0;
+    * an archetype other than 29 (objects are props already).
+
+  24 creatures with 179 captured spawns match: "Deceased"/"Dead" soldiers and
+  plague victims, Darkwhisper Prisoners, a Deactivated Zeta Agent, a Mysterious
+  Apparition, the Striker, and a few scene displays (Cartel outlaws, Megadroids).
+
+  What the server does with one (designed; docs/design/designed-values.md,
+  Combat: creatures): it is not attackable (`BezgelorWorld.Spell.Unit.attackable?/1`
+  is false, so it never aggroes, fights back or takes damage) and it is sent at
+  its captured height (`spawn_def.keep_height`: ServerEntityCreate's explicit
+  state, without the Walk state bit 0x100 that makes the client lower a unit
+  onto the terrain - the Striker was captured 1.6 m above the transmitter's
+  base, on the projector, and was drawn sunk into the device). Its faction is
+  the captured one: retail sent it (NexusForever capture: Faction1/2 278).
+  """
+
+  alias BezgelorData.Store
+
+  @object_archetype 29
+  @object_ui_flags 0xAF
+
+  @doc "Is Creature2 `creature_id` a scene prop (see the moduledoc)?"
+  @spec scene_prop?(non_neg_integer() | nil) :: boolean()
+  def scene_prop?(creature_id) when is_integer(creature_id) do
+    case Store.get_creature_full(creature_id) do
+      {:ok, row} -> row_scene_prop?(row)
+      _ -> false
+    end
+  rescue
+    ArgumentError -> false
+  end
+
+  def scene_prop?(_creature_id), do: false
+
+  @doc "The rule on a Creature2 row (atom keys, as the data store holds it)."
+  @spec row_scene_prop?(map()) :: boolean()
+  def row_scene_prop?(row) do
+    visibility = Map.get(row, :prerequisiteIdVisibility, 0) || 0
+    ui_flags = Map.get(row, :uiFlags, 0) || 0
+    archetype = Map.get(row, :creature2ArcheTypeId, 0) || 0
+
+    visibility != 0 and Bitwise.band(ui_flags, @object_ui_flags) == @object_ui_flags and
+      archetype != @object_archetype
+  end
+
+  @doc "A spawn definition marked as a scene prop (`scene_prop`, `keep_height`) when its creature is one."
+  @spec mark(map(), non_neg_integer() | nil) :: map()
+  def mark(spawn_def, creature_id) do
+    if scene_prop?(creature_id),
+      do: spawn_def |> Map.put(:scene_prop, true) |> Map.put(:keep_height, true),
+      else: spawn_def
+  end
+end

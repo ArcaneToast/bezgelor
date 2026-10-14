@@ -1154,7 +1154,9 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
       outfit_info: outfit_info,
       position: {pos_x, pos_y, pos_z},
       rotation: rotation,
-      initial_commands: :client_defaults
+      # `keep_height` (a scene prop, BezgelorWorld.Zone.SceneProps): the explicit state 0,
+      # without the Walk bit 0x100 the client lowers a unit onto the terrain with.
+      initial_commands: if(spawn_def[:keep_height], do: :explicit, else: :client_defaults)
     }
   end
 
