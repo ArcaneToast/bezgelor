@@ -5,6 +5,11 @@ server knows, a sync job files a bead for it in the project's issue tracker (`br
 decide about the bead the player gets a short plain mail. This page is the design; the values we
 chose are in [designed-values.md](designed-values.md) ("Player bug reports").
 
+`!bug` has four siblings open to every player (`!remember`, `!stuck`, `!why`, `!guess`); see
+[player-commands.md](player-commands.md). They share the pattern: not a GM command, a pure
+conversation or rules module, glue in the chat handler, a rate limit or cooldown, events without
+the player's text.
+
 ```
  player ──!bug──────────────▶ ┐
  player ──Report a Bug window─▶ ┘  BugReport.Reports ──▶ bug_reports (Postgres)
