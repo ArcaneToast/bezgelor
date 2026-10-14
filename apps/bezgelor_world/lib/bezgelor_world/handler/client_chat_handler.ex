@@ -283,6 +283,12 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
            &system/1
          ), state}
 
+      # The death flow (GM; BezgelorWorld.Death.Commands).
+      ["death" | args] ->
+        if allowed?(state),
+          do: {Enum.flat_map(BezgelorWorld.Death.Commands.run(args, state.session_data), &system/1), state},
+          else: denied(state)
+
       [category | args] when category in ["teleport", "port", "tele"] ->
         if allowed?(state), do: teleport(args, state), else: denied(state)
 
@@ -458,6 +464,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
             "!guild [create <name>|circle <name>|influence <n>|money <n>|give <tab> <item> [n]|perk <id>|disband|leader <name>] | " <>
             "!bank [buyslot|slots <n>|give <id> [n]] | " <>
             "!durability [set <pct>|repair] | !bindpoint [set <id>|clear] | !recall reset | " <>
+            "!death [kill|revive|cooldown|mode gentle|retail] | " <>
             "!instance enter <world> [veteran] [prime]|join <world> <id>|leave|reset [all|<world>]|kill|list|info | " <>
             "!datacube grant|volume|revoke|list | !archive unlock|revoke|list | !map reveal|hide|info | " <>
             "!tutorial send|reset|list | !zonecompletion"

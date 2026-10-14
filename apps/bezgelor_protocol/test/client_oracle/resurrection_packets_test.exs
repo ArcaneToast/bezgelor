@@ -9,8 +9,11 @@ defmodule BezgelorProtocol.ClientOracle.ResurrectionPacketsTest do
   alias BezgelorProtocol.Packets.World.{
     ClientResurrectAccept,
     ServerEntityCreate,
+    ServerResurrectRequest,
     ServerResurrectionShow,
-    ServerResurrectionState
+    ServerResurrectionState,
+    ServerResurrectionUpdate,
+    ServerStoryTextCommunicator
   }
 
   defp cut(payload), do: binary_part(payload, 0, byte_size(payload) - 1)
@@ -26,6 +29,64 @@ defmodule BezgelorProtocol.ClientOracle.ResurrectionPacketsTest do
 
     assert :ok = ClientOracle.accepts?(:server_resurrection_show, payload)
     assert {:error, _} = ClientOracle.accepts?(:server_resurrection_show, cut(payload))
+  end
+
+  test "ServerResurrectionShow with the countdown, cost, cooldown and auto-release (the death flow)" do
+    payload =
+      ClientOracle.encode(ServerResurrectionShow, %ServerResurrectionShow{
+        ghost_id: 0x6000_0001,
+        rez_cost: 30,
+        time_until_rez_ms: 5_000,
+        dead: true,
+        show_rez_flags: 0x43,
+        has_caster_rez_request: true,
+        time_until_wake_here_ms: 120_000,
+        time_until_force_rez_ms: 600_000
+      })
+
+    assert {:ok, %{consumed_bits: 170}} = ClientOracle.unpack(:server_resurrection_show, payload)
+    assert :ok = ClientOracle.accepts?(:server_resurrection_show, payload)
+    assert {:error, _} = ClientOracle.accepts?(:server_resurrection_show, cut(payload))
+  end
+
+  test "ServerResurrectionUpdate is 9 bits (client unpack 0x14008dfd0)" do
+    payload =
+      ClientOracle.encode(ServerResurrectionUpdate, %ServerResurrectionUpdate{show_rez_flags: 0x07, has_caster_rez_request: true})
+
+    assert byte_size(payload) == 2
+    assert {:ok, %{consumed_bits: 9}} = ClientOracle.unpack(:server_resurrection_update, payload)
+    assert :ok = ClientOracle.accepts?(:server_resurrection_update, payload)
+    assert {:error, _} = ClientOracle.accepts?(:server_resurrection_update, cut(payload))
+  end
+
+  test "ServerResurrectRequest: caster, spell (18 bits), timer, fractions, position, flag" do
+    payload =
+      ClientOracle.encode(ServerResurrectRequest, %ServerResurrectRequest{
+        unit_id: 0x2000_0002,
+        spell_id: 30_330,
+        health_fraction: 0.25,
+        position: {61.8, -848.5, -500.3}
+      })
+
+    assert {:ok, %{consumed_bits: 243}} = ClientOracle.unpack(:server_resurrect_request, payload)
+    assert :ok = ClientOracle.accepts?(:server_resurrect_request, payload)
+    assert {:error, _} = ClientOracle.accepts?(:server_resurrect_request, cut(payload))
+  end
+
+  test "ServerStoryTextCommunicator: a text line with a portrait, no token actors" do
+    payload =
+      ClientOracle.encode(ServerStoryTextCommunicator, %ServerStoryTextCommunicator{
+        text_id: 656_103,
+        creature_id: 65_788,
+        duration_ms: 8_000,
+        portrait_placement: 1,
+        overlay: 2,
+        background: 3
+      })
+
+    assert {:ok, %{consumed_bits: 129}} = ClientOracle.unpack(:server_story_text_communicator, payload)
+    assert :ok = ClientOracle.accepts?(:server_story_text_communicator, payload)
+    assert {:error, _} = ClientOracle.accepts?(:server_story_text_communicator, cut(payload))
   end
 
   # NexusForever writes RezType with the 64-bit default; the client reads 8 bits.

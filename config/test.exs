@@ -95,3 +95,13 @@ config :bezgelor_world, :bug_reports,
 # Login notices: no chat lines or windows after every test login. The tests that check them turn
 # them on (with a short delay) themselves.
 config :bezgelor_world, :notices, enabled: false
+
+# The death dialog (BezgelorWorld.Death): its own tests set the gentle and retail values.
+# Elsewhere a test's Wake Here works as before the flow existed: at once, free, without a
+# cooldown, and in instances too.
+config :bezgelor_world, :death_overrides, %{
+  countdown_ms: 0,
+  wake_here_cooldown_ms: 0,
+  cost: 0,
+  wake_here_everywhere: true
+}

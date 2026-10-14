@@ -1348,6 +1348,25 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
     Enum.reduce(targets, state, &fire(&2, &1, :on_signal, [name, data], effect))
   end
 
+  # A communicator talking head (BezgelorWorld.TalkingHeads): a CommunicatorMessages row or a
+  # text line with a portrait, to players; a bank's line is picked once for everybody.
+  defp apply_action(state, key, {:talking_head, who, spec}, _e) do
+    lines = BezgelorWorld.TalkingHeads.resolve(spec)
+
+    for guid <- units(state, key, who),
+        %{character: character} <- [state.player_info[guid]],
+        packet <- BezgelorWorld.TalkingHeads.packets(lines, %{faction: Map.get(character, :faction_id)}) do
+      send_packet(state, guid, packet)
+    end
+
+    if lines != [] do
+      Logger.debug("[TalkingHeads] #{inspect(lines, limit: 4)} in world #{state.zone_id}", zone_id: state.zone_id)
+      :telemetry.execute([:bezgelor, :talking_head, :played], %{count: length(lines)}, %{world_id: state.zone_id})
+    end
+
+    state
+  end
+
   defp apply_action(state, key, {:packet, who, %_{} = packet}, _e) do
     for guid <- units(state, key, who), do: send_packet(state, guid, packet)
     state

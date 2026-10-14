@@ -79,12 +79,12 @@ if one agrees, the guess becomes `reference` with the source in `basis` and the 
   way out of a mechanic or a wipe), in a battleground, on a taxi, during another teleport.
 * Cooldown 5 minutes from the move (`Stuck.Cooldowns`, one ETS row per character; a server
   restart clears it).
-* **Where to**: in the open world the nearest resurrection point of the same world, else the bind
-  point, else the zone's entry. WildStar has no graveyards: the client data has no graveyard table
-  and a dead player "wakes here" (NexusForever's rule, kept; see "Resurrection" in
-  designed-values.md). The one fixed set of safe, staffed places in the data is the Transmat
-  Terminals (`BindPoint`), so the nearest one the player's faction may use stands in for the
-  graveyard. The zone's entry is the nearest start location of the game in that world
+* **Where to**: in the open world the nearest Holo-Crypt of the same world (the place "Wake at
+  Holo-Crypt" uses, `BezgelorWorld.HoloCrypt.open_world/1`; GitHub #100), else the bind point, else
+  the zone's entry. Retail's Holo-Crypts stood in the camps and towns; the client data has no table
+  of them, so the Holo-Crypt units of the retail spawn capture and the Transmat Terminals
+  (`BindPoint`) the player's faction may use, which stand in those same camps, are the Holo-Crypts
+  (see "Death" in designed-values.md). The zone's entry is the nearest start location of the game in that world
   (`BezgelorCore.Zone.starts/0`), else the world's first WorldLocation2, else the faction's
   starting zone. **In an instance** the instance's start comes first: a bind point would take
   the player out of the dungeon and away from the group (a deviation from the order asked for).

@@ -168,6 +168,7 @@ defmodule BezgelorProtocol.PacketRegistry do
       client_cancel_effect: Handler.CancelEffectHandler,
       client_cast_default_attack: Handler.DefaultAttackHandler,
       client_resurrect_accept: Handler.ResurrectAcceptHandler,
+      client_resurrect_request: Handler.ResurrectRequestHandler,
       client_path_change_request: Handler.PathRequestHandler.Change,
       client_path_unlock_request: Handler.PathRequestHandler.Unlock,
       client_vehicle_disembark: Handler.VehicleDisembarkHandler,

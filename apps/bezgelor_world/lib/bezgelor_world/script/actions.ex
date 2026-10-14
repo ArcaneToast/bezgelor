@@ -153,6 +153,14 @@ defmodule BezgelorWorld.Script.Actions do
     * `{:push, who, {x, y, z}}` - put players at a position in the zone without a
       world change (an ejector panel's blast); everybody sees it as a SetPosition
 
+  ## Flavour
+
+    * `{:talking_head, who, spec}` - a communicator pop-up (portrait and text) to
+      players: a CommunicatorMessages id or `{:message, id}`, `{:text, text_id,
+      creature_id}` (any LocalizedText line with that creature's portrait;
+      ServerStoryTextCommunicator), `{:random, [spec]}` (one line of a bank) or a
+      list (`BezgelorWorld.TalkingHeads`); faction lines go to their faction only
+
   ## Other
 
     * `{:packet, who, struct}` - send a server packet to players
@@ -164,7 +172,7 @@ defmodule BezgelorWorld.Script.Actions do
             evade set_health kill door advance_objective quest_objective teleport cinematic
             public_event set_phase world_phase timer cancel_timer cancel_timers signal packet log
             path_mission finish quest_push quest_finish tutorial match lua_event remove_aura pvp hurt push
-            set_max_health set_damage_scale)a
+            set_max_health set_damage_scale talking_head)a
 
   @doc "Every action verb."
   def verbs, do: @verbs

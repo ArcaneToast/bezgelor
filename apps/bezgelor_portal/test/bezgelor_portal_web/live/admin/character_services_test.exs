@@ -223,6 +223,22 @@ defmodule BezgelorPortalWeb.Admin.CharacterServicesTest do
       assert "character.recall_reset" in actions
     end
 
+    test "the Wake Here cooldown and the death rules; ending the cooldown is audited", %{conn: conn, admin: admin} do
+      character = character()
+      {view, _html} = open(conn, character, "Bind point")
+      assert has_element?(view, "#wake-here-cooldown", "ready")
+      assert has_element?(view, "#death-mode", "gentle")
+
+      CharacterServices.set_wake_here_ready_at(character.id, DateTime.add(DateTime.utc_now(), 90, :second))
+      {view, _} = open(conn, character, "Bind point")
+      refute has_element?(view, "#wake-here-cooldown", "ready")
+
+      view |> element("#wake-here-reset") |> render_click()
+      assert CharacterServices.get(character.id).wake_here_ready_at == nil
+      assert has_element?(view, "#wake-here-cooldown", "ready")
+      assert "character.wake_here_reset" in audit_actions(admin)
+    end
+
     test "lists all 62 bind points, those without a place marked", %{conn: conn} do
       {_view, html} = open(conn, character(), "Bind point")
       assert html =~ "All bind points (62)"

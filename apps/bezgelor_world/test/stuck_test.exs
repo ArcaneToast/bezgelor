@@ -55,7 +55,7 @@ defmodule BezgelorWorld.StuckTest do
   describe "destination/1" do
     @here {100.0, 10.0, 100.0}
 
-    test "open world: the nearest Transmat Terminal of the world the faction may use" do
+    test "open world: the nearest Holo-Crypt (here a Transmat Terminal of the world the faction may use)" do
       terminals = [
         terminal(1, @open_world, {5000.0, 0.0, 5000.0}),
         terminal(2, @open_world, {150.0, 10.0, 100.0}),
@@ -67,12 +67,12 @@ defmodule BezgelorWorld.StuckTest do
         Stuck.destination(%{world_id: @open_world, position: @here, faction_id: @exile, terminals: terminals, bind: %{world_id: 1, position: {1.0, 1.0, 1.0}}})
 
       assert kind == :resurrection_point
-      assert label == "Transmat 2"
+      assert label == "the Holo-Crypt at Transmat 2"
       assert location.position == BindPoint.arrival(Enum.at(terminals, 1)).position
       assert location.source == :stuck
 
       # a Dominion player may use the Dominion terminal (faction 2) too, and it is nearer
-      {:ok, _, :resurrection_point, "Transmat 3"} =
+      {:ok, _, :resurrection_point, "the Holo-Crypt at Transmat 3"} =
         Stuck.destination(%{world_id: @open_world, position: @here, faction_id: @dominion, terminals: terminals})
     end
 

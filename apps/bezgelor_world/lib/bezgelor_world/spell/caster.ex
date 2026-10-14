@@ -154,6 +154,10 @@ defmodule BezgelorWorld.Spell.Caster do
   @effect_damage 0x08
   @effect_transference 0x05
   @effect_proxy 0x1A
+  # Resurrect (NexusForever HandleEffectResurrect): the dead player it hits is
+  # offered a resurrection by the caster; dataBits00 is the health fraction as
+  # a float (0.25 for the class resurrection spells 30330, 42838-42840).
+  @effect_resurrect 0x10
   @effect_quest_advance_objective 0x2A
   @effect_teleport 0x41
   @effect_rapid_transport 0x8B
@@ -1359,6 +1363,22 @@ defmodule BezgelorWorld.Spell.Caster do
                 do: {:quest_advance_step, t.unit.guid, quest_id, index, amount}
 
           {targets, actions ++ advances, proxies}
+
+        # Resurrect: `{:resurrect_request, target, caster, fraction, spell4_id}`
+        # for each player it hits (BezgelorWorld.Zone.DeathHooks.rez_request/5).
+        type == @effect_resurrect ->
+          fraction =
+            case <<(Map.get(effect, :dataBits00, 0) || 0)::unsigned-32>> do
+              <<f::float-32>> when f > 0 and f <= 1 -> f
+              _ -> 0.25
+            end
+
+          requests =
+            for t <- targets,
+                Bitwise.band(t.flags, flags) != 0 and Map.get(t.unit, :type) == :player and t.unit.guid != caster_unit.guid,
+                do: {:resurrect_request, t.unit.guid, caster_unit.guid, fraction, Map.get(spell4, :id, 0)}
+
+          {targets, actions ++ requests, proxies}
 
         # TitleGrant (NexusForever HandleEffectTitleGrant): dataBits00 is the
         # CharacterTitle, granted to each player it hits.
