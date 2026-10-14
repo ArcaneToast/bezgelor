@@ -4872,7 +4872,7 @@
       79453,
       79454
      ],
-     "events": false,
+     "events": true,
      "abilities": [
       {
        "name": "Stagger",
@@ -4935,7 +4935,7 @@
      "auto_attack": [
       79457
      ],
-     "events": false,
+     "events": true,
      "abilities": [
       {
        "name": "Soothe",
@@ -4998,7 +4998,7 @@
      "auto_attack": [
       79462
      ],
-     "events": false,
+     "events": true,
      "abilities": [
       {
        "name": "Fissure",
@@ -5061,7 +5061,7 @@
      "auto_attack": [
       79450
      ],
-     "events": false,
+     "events": true,
      "abilities": [
       {
        "name": "Electrocute",
@@ -5145,7 +5145,7 @@
       79451,
       79452
      ],
-     "events": false,
+     "events": true,
      "abilities": [
       {
        "name": "Relentless Strikes",
@@ -5210,7 +5210,7 @@
       79451,
       79452
      ],
-     "events": false,
+     "events": true,
      "abilities": [
       {
        "name": "Relentless Strikes",
@@ -5304,7 +5304,7 @@
       79455,
       79456
      ],
-     "events": false,
+     "events": true,
      "abilities": [
       {
        "name": "Healing Torrent",
@@ -5367,7 +5367,7 @@
      "auto_attack": [
       79457
      ],
-     "events": false,
+     "events": true,
      "abilities": [
       {
        "name": "Mind Burst",
@@ -5430,7 +5430,7 @@
      "auto_attack": [
       79450
      ],
-     "events": false,
+     "events": true,
      "abilities": [
       {
        "name": "Electrocute",
@@ -5505,7 +5505,7 @@
       79453,
       79454
      ],
-     "events": false,
+     "events": true,
      "abilities": [
       {
        "name": "Impale",
@@ -5569,7 +5569,7 @@
       79451,
       79452
      ],
-     "events": false,
+     "events": true,
      "abilities": [
       {
        "name": "Relentless Strikes",
@@ -5643,7 +5643,7 @@
      "auto_attack": [
       79457
      ],
-     "events": false,
+     "events": true,
      "abilities": [
       {
        "name": "Shield Surge",
@@ -5688,7 +5688,7 @@
       79455,
       79456
      ],
-     "events": false,
+     "events": true,
      "abilities": [
       {
        "name": "Ignite",
@@ -5752,7 +5752,7 @@
       79453,
       79454
      ],
-     "events": false,
+     "events": true,
      "abilities": [
       {
        "name": "Impale",
@@ -5817,7 +5817,7 @@
       79451,
       79452
      ],
-     "events": false,
+     "events": true,
      "abilities": [
       {
        "name": "Relentless Strikes",
@@ -5881,7 +5881,7 @@
      "auto_attack": [
       79450
      ],
-     "events": false,
+     "events": true,
      "abilities": [
       {
        "name": "Electrocute",
@@ -5955,7 +5955,7 @@
      "auto_attack": [
       79462
      ],
-     "events": false,
+     "events": true,
      "abilities": [
       {
        "name": "Shield Surge",
@@ -6020,7 +6020,7 @@
       79455,
       79456
      ],
-     "events": false,
+     "events": true,
      "abilities": [
       {
        "name": "Ignite",
@@ -6084,7 +6084,7 @@
      "auto_attack": [
       79457
      ],
-     "events": false,
+     "events": true,
      "abilities": [
       {
        "name": "Dark Technopathy",
@@ -6138,7 +6138,7 @@
      "auto_attack": [
       79457
      ],
-     "events": false,
+     "events": true,
      "abilities": [
       {
        "name": "Psychotic Infusion",

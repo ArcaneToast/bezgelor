@@ -121,7 +121,7 @@ def rival_kits():
         note = RIVAL_BASIS % (cid, cname(cid), tx(row('Creature2', cid)['description']) if False else row('Creature2', cid)['description'].replace('[NORMAL]', '').strip(),
                               ('abilities: archived Jabbithole %s (reference), matched to the class rows' % page) if page else 'abilities: the class\'s basic set (guess: no page of this acolyte survives)',
                               klass.capitalize() if klass != 'slinger' else 'Spellslinger', '' if hp is None else '; health: archived page ' + page + ' (reference)', role)
-        k = kit('bay-rival-' + key, cname(cid), ids(cid), slug, None, note=note, leash=60.0, hp=hp, first=4000, every=14000, role='rival')
+        k = kit('bay-rival-' + key, cname(cid), ids(cid), slug, None, note=note, leash=60.0, hp=hp, first=4000, every=14000, role='rival', events=True)
         for a in k['script']['encounter']['abilities']:
             if a['name'] in HEALS:
                 a['target'] = 'self'
