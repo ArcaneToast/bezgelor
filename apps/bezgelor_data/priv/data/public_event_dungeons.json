@@ -6101,6 +6101,205 @@
       },
       "provenance": "guess",
       "basis": "designed. Objectives, texts, counts, medal points and target groups are the client tables (derived); the order (Invulnotron, Gromka, Iruki, then Seek-N-Slaughter, Icebox Mk. 2 and Super-Invulnotron in the Seminar, Wrathbone) is the order of the objectives and anchors (https://wildstar.fandom.com/wiki/Protogames_Academy, https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/). Medal points: bosses 500 + 500 + 750 + 500 + 500 + 750 + 500 = 4000; Immortal (4436) 3500; the timer bonus 4960 2500 (23 minutes); the seven veteran-only challenges 4930-4936 500 each. Thresholds (guess: no source gives them; the launch rule of Skullcano: bronze = all objectives, silver = within the time limit, gold = silver plus the challenges): bronze 4000 (every boss), silver 6500 (+ the 23-minute bonus), gold 10000 (+ no deaths). On normal the veteran-only challenges are failed at the start, and on veteran the ones that need a mechanic we have not built (4930, 4931, 4932, 4933) are, so that no medal points are given for them."
+    },
+    {
+      "id": 672,
+      "name": "The Truth Will Set You Free (Bay of Betrayal)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts, failure times, flags and texts: PublicEventObjective rows (derived). Creatures and places: ours where the tables give none (guess); the way the map script drives the events is designed: see the adventure block of bay-of-betrayal.json and docs/research/2026-10-13-bay-of-betrayal.md. The objectives in the order of the walkthrough ([QT]): the Exterminate \"Protect Herald Anku'mar\" (4564, the only initial objective: flag 0x1) first, then \"Talk to Herald Anku'mar\" (4357), then the 30 s speech (4563, a TimedWin) Events: http://web.archive.org/web/20150523023631/http://queuetimes.com/wildstar-bay-betrayal-walkthrough/",
+      "credit": {
+        "4357": {
+          "interact": [
+            68376
+          ]
+        },
+        "4564": {
+          "kill": [
+            69994
+          ]
+        }
+      },
+      "counts": {
+        "4357": 1,
+        "4563": 1,
+        "4564": 3
+      },
+      "no_complete": [
+        4563
+      ]
+    },
+    {
+      "id": 673,
+      "name": "Levian Bay Adventure (Bay of Betrayal)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "medal": "points",
+      "thresholds": [
+        1000,
+        2000,
+        3000
+      ],
+      "bonus": [
+        5243,
+        5244,
+        5245
+      ],
+      "hold_unless_failed": [
+        5243,
+        5244,
+        5245
+      ],
+      "may_fail": [
+        5243,
+        5244,
+        5245
+      ],
+      "points": {
+        "5243": 1000,
+        "5244": 1000,
+        "5245": 1000
+      },
+      "counts": {
+        "4358": 1,
+        "4713": 1,
+        "4714": 1,
+        "4715": 1,
+        "4359": 1,
+        "4360": 5,
+        "4361": 5,
+        "4629": 1,
+        "4638": 1,
+        "4689": 1,
+        "5188": 1
+      },
+      "locations": {
+        "4652": 49579
+      },
+      "no_complete": [
+        4358,
+        4713,
+        4714,
+        4715
+      ],
+      "provenance": "guess",
+      "basis": "Objectives, counts, failure times, flags and texts: PublicEventObjective rows (derived). Creatures and places: ours where the tables give none (guess); the way the map script drives the events is designed: see the adventure block of bay-of-betrayal.json and docs/research/2026-10-13-bay-of-betrayal.md. The adventure's own event: \"Survive the Trials\" (4358) with the three trials (4713 / 4714 / 4715), the race against the rival teams (4629 \"Quickly Engage Your Competition\", 45 s; 4360 and 4361 \"Kill Your Competition\"; 4638 \"Stop your Competitors\", 240 s), Calidor (4652 confront, 4689 the 38 s meeting, 4359 the kill), the rookie challenge (5188, not built) and three unnamed initial Script objectives 5243-5245 (derived: flags 0x2000205, no text) taken for the bronze, silver and gold medal (guess, as the other adventures' carriers): bronze holds for completion, silver unless the group wiped or no rival team could be killed, gold unless the group wiped or a rival team moved on unengaged; each worth 1000 points against the thresholds 1000 / 2000 / 3000 (designed)"
+    },
+    {
+      "id": 674,
+      "name": "Trial of Will (Bay of Betrayal)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts, failure times, flags and texts: PublicEventObjective rows (derived). Creatures and places: ours where the tables give none (guess); the way the map script drives the events is designed: see the adventure block of bay-of-betrayal.json and docs/research/2026-10-13-bay-of-betrayal.md. The chain: the objectives in the order of the walkthrough [QT] (guess). Events: http://web.archive.org/web/20150523023631/http://queuetimes.com/wildstar-bay-betrayal-walkthrough/",
+      "credit": {
+        "4363": {
+          "interact": [
+            67704
+          ]
+        },
+        "4569": {
+          "kill": [
+            68325,
+            68326,
+            68337,
+            67700
+          ]
+        }
+      },
+      "counts": {
+        "4363": 1,
+        "4364": 3,
+        "4569": 26,
+        "4672": 1
+      },
+      "no_complete": [
+        4364
+      ],
+      "locations": {
+        "4362": 49582
+      }
+    },
+    {
+      "id": 675,
+      "name": "Trial of Cunning (Bay of Betrayal)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts, failure times, flags and texts: PublicEventObjective rows (derived). Creatures and places: ours where the tables give none (guess); the way the map script drives the events is designed: see the adventure block of bay-of-betrayal.json and docs/research/2026-10-13-bay-of-betrayal.md. The chain: the objectives in the order of the walkthrough [QT] (guess). Events: http://web.archive.org/web/20150523023631/http://queuetimes.com/wildstar-bay-betrayal-walkthrough/",
+      "counts": {
+        "4366": 1
+      },
+      "no_complete": [
+        4366,
+        4368
+      ]
+    },
+    {
+      "id": 676,
+      "name": "Trial of Endurance (Bay of Betrayal)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts, failure times, flags and texts: PublicEventObjective rows (derived). Creatures and places: ours where the tables give none (guess); the way the map script drives the events is designed: see the adventure block of bay-of-betrayal.json and docs/research/2026-10-13-bay-of-betrayal.md. The chain: the objectives in the order of the walkthrough [QT] (guess). Events: http://web.archive.org/web/20150523023631/http://queuetimes.com/wildstar-bay-betrayal-walkthrough/",
+      "counts": {
+        "4369": 1
+      },
+      "no_complete": [
+        4369
+      ],
+      "locations": {
+        "4435": 49575,
+        "4367": 49578
+      }
+    },
+    {
+      "id": 695,
+      "name": "Charging Station (Bay of Betrayal)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "cooldown_ms": 0,
+      "idle_reset_ms": 3600000,
+      "provenance": "guess",
+      "basis": "Objectives, counts, failure times, flags and texts: PublicEventObjective rows (derived). Creatures and places: ours where the tables give none (guess); the way the map script drives the events is designed: see the adventure block of bay-of-betrayal.json and docs/research/2026-10-13-bay-of-betrayal.md. The chain: the objectives in the order of the walkthrough [QT] (guess). Events: http://web.archive.org/web/20150523023631/http://queuetimes.com/wildstar-bay-betrayal-walkthrough/",
+      "credit": {
+        "4433": {
+          "kill": [
+            67932
+          ]
+        }
+      },
+      "counts": {
+        "4433": 1,
+        "4440": 100,
+        "4695": 1
+      },
+      "no_complete": [
+        4440
+      ]
     }
   ]
 }

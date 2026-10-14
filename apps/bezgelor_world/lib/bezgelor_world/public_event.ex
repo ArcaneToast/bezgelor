@@ -929,7 +929,9 @@ defmodule BezgelorWorld.PublicEvent do
   defp all_required_done?(e) do
     objectives = Map.values(e.objectives)
 
-    if Enum.any?(objectives, &completes?(e, &1)) do
+    # (an event whose script plays it as a chain of steps, `no_complete`, ends it when its chain does: the steps' objectives that the client marks
+    # as optional progress would otherwise let the first steps' success end it, as the Bay of Betrayal's Trial of Will showed)
+    if Enum.any?(objectives, &completes?(e, &1)) or Map.get(e.definition, :no_complete, []) != [] do
       false
     else
       required =
