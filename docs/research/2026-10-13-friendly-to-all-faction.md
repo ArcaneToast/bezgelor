@@ -112,9 +112,9 @@ The mines (21287 and the rest) are activated, not attacked.
 * **The turret's mechanic is not built.** It should cast "Charging" (85469, an
   8 s cast) while immune to damage ("Turret Immune" 85474, SpellEffectImmunity
   to Damage). An interrupt applies "Moment of Opportunity" (85472), which
-  removes the immunity for 15 s. Today the turret simply takes damage.
+  removes the immunity for 15 s. Today the turret simply takes damage (#341).
 
-## Client test checklist
+## Client test checklist (#340)
 
 1. As an Exile Novice in the tutorial, reach The Face of the Enemy. At the
    Sim-Turrets, target one: its nameplate should be neutral (the client's own
