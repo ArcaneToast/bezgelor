@@ -120,6 +120,7 @@ defmodule BezgelorWorld.DayOne.Knowledge do
               live: s.live
             }
           end)
+          |> Map.merge(tutorial_spawns(world_id), fn _cid, a, b -> a ++ b end)
 
         # An instanced world: the spawns of its instance data (Combat Training Room).
         :error ->
@@ -136,6 +137,24 @@ defmodule BezgelorWorld.DayOne.Knowledge do
           end
       end
     end)
+  end
+
+  # The New Player Experience's own spawns (BezgelorWorld.Tutorial: the spec the server spawns
+  # on arrival, for either faction; the captures lack the Dominion's guide and its simulation).
+  defp tutorial_spawns(world_id) do
+    case BezgelorWorld.Tutorial.spec(world_id) do
+      %{spawns: spawns} ->
+        spawns
+        |> Enum.filter(&is_integer(&1.creature_id))
+        |> Enum.group_by(& &1.creature_id, fn s ->
+          %{position: s.position, area_id: 0, entity_type: 0, live: true}
+        end)
+
+      _ ->
+        %{}
+    end
+  rescue
+    _ -> %{}
   end
 
   @doc "Spawns of any of `creature_ids` in the world: [{creature_id, spawn}]."
@@ -217,12 +236,41 @@ defmodule BezgelorWorld.DayOne.Knowledge do
     end
   end
 
+  defp tutorial_projector(zone_id) do
+    with %{projectors: projectors, factions: factions} <- BezgelorWorld.Tutorial.spec(3460) do
+      docking = for {_k, f} <- factions, do: f.zone_docking
+
+      Enum.find_value(projectors, fn p ->
+        if p.zone_id == zone_id or (p.zone_id == nil and zone_id in docking), do: p.creature_id
+      end)
+    else
+      _ -> nil
+    end
+  rescue
+    _ -> nil
+  end
+
+  defp tutorial_mine(%{id: objective_id}) do
+    with %{factions: factions} <- BezgelorWorld.Tutorial.spec(3460) do
+      Enum.find_value(factions, fn {_key, f} ->
+        Enum.find_value(f.objectives.mines, fn {creature_id, oid} -> if oid == objective_id, do: creature_id end)
+      end)
+    else
+      _ -> nil
+    end
+  rescue
+    _ -> nil
+  end
+
   @doc "What to do for an objective (see the moduledoc)."
   def plan(%{type: type, data: data} = o) do
     tg = Map.get(o, :target_group, 0)
     named = named(data, tg)
 
     cond do
+      # The tutorial's sim-mines: the table's data names the wrong unit; the server credits the
+      # objective on the mine (BezgelorWorld.Tutorial.activated/5), so use the mine.
+      (mine = tutorial_mine(o)) != nil -> {:activate, [mine]}
       type in @kill_types -> {:kill, [data]}
       type in @kill_group_types -> {:kill, group_members(data)}
       type == 15 -> {:kill, if(creature(data), do: [data], else: group_members(data))}
@@ -243,6 +291,9 @@ defmodule BezgelorWorld.DayOne.Knowledge do
       type == 22 -> location_plan(o)
       # The Combat Training Room's rooms are entered through a teleporter (an instance portal).
       type == 17 and data in @training_zones -> {:training_room, data}
+      # The tutorial's projectors: "Right-click the X Projector to continue" is an EnterZone the
+      # server credits when the projector is used (BezgelorWorld.Tutorial.activated/5).
+      type == 17 and tutorial_projector(data) != nil -> {:activate, [tutorial_projector(data)]}
       type == 17 -> {:zone, data}
       type in [11, 13, 35, 36] -> {:spell, data, group_members(tg)}
       type == 24 -> {:quest, data}

@@ -64,36 +64,43 @@ ZONES = [
      'How to help: the client tests #109 and #142.',
      [178, 239]),
     ('Algoroc', 'levelling zone', '1+',
-     'The day-one runs levelled through it from 6 to 13 on its quests (55 completed); 10 quests they took still '
+     'The day-one runs levelled through it from 6 to 13 on its quests (52 completed); 12 quests they took still '
      'stop. Quest facts agree with the archive, creature health with the retail captures, vendors with an archived page sell that list.',
      'The stopped quests fixed (#178); then reward lists (#239) and drops (#233) from the archive.',
      [178, 239, 233]),
     ('Celestion', 'levelling zone', '1+',
-     'The day-one runs levelled through it from 6 to 13 on its quests (50 completed); 7 quests they took still '
+     'The day-one runs levelled through it from 6 to 13 on its quests (50 completed); 10 quests they took still '
      'stop. Quest facts agree with the archive, creature health with the retail captures, vendors with an archived page sell that list.',
      'The stopped quests and the Support Training rooms (#178, #158); then reward lists (#239) '
      'and drops (#233) from the archive.',
      [178, 158, 239, 233]),
-    ('Everstar Grove', 'starting zone', '0+',
-     'Creatures and quests are in (retail captures); no headless or human playthrough yet.',
-     'A day-one run that starts as an Aurin (#308).',
-     [308]),
-    ('Crimson Isle', 'starting zone', '0+',
-     'Creatures and quests are in (retail captures); the day-one bot only plays Exile so far.',
-     'A Dominion day-one run (#308).',
-     [308]),
-    ('Levian Bay', 'starting zone', '0+',
-     'Creatures and quests are in (retail captures); the day-one bot only plays Exile so far.',
-     'A Dominion day-one run (#308).',
-     [308]),
-    ('Deradune', 'levelling zone', '0+',
-     'Creatures are captured and two public events run here; no Dominion playthrough yet.',
-     'A Dominion day-one run (#308).',
-     [308]),
-    ('Ellevar', 'levelling zone', '0+',
-     'Creatures are captured and one public event runs here; no Dominion playthrough yet.',
-     'A Dominion day-one run (#308).',
-     [308]),
+    ('Everstar Grove', 'starting zone', '1+',
+     'An Aurin Esper played it from level 3 in a 50-minute run: 5 of its quests completed and 1 still stops (The Arboretum, an Exo-Lab '
+     'sub-zone with no place in our data). Nature\'s Uprising completes once the bot answers the rescue windows. Quest facts agree with the '
+     'archive, creature health with the retail captures, vendors with an archived page sell that list.',
+     'The Arboretum (#342); quest rewards from the archive (#239); more than one run.',
+     [342, 239]),
+    ('Crimson Isle', 'starting zone', '2',
+     'A Draken Stalker played it from level 3 in a 50-minute run: 16 quests completed, none stops. Quest facts, creature health and vendors '
+     'agree with the archive and the retail captures. One character, one class.',
+     'Quest rewards agree with the archive (#239) and a run with the client parser on (this one had it off); other classes and races.',
+     [239, 308]),
+    ('Levian Bay', 'starting zone', '2',
+     'Dominion Mechari characters (Warrior, Engineer) played it, from the tutorial or from level 3: 20 quests completed, none stops. Quest facts, '
+     'creature health and vendors agree with the archive and the retail captures.',
+     'Quest rewards agree with the archive (#239); a Cassian and the other classes; the holdout waves are guesses.',
+     [239, 308]),
+    ('Deradune', 'levelling zone', '1',
+     'Dominion Mechari characters levelled through it from 3 to 12 in the two-hour runs: 51 quests completed, 8 still stop (events of another kind, '
+     'Exo-Lab sub-zones, Tracking Mistclaw, objectives with nothing to activate, and the [GROUP 2+] kills a solo character cannot make). '
+     'Creature health agrees with the retail captures; no archived quest pages exist for the zone.',
+     'The stopped quests (#342, #343, #344, #345); archived quest pages for the zone.',
+     [342, 343, 344, 345]),
+    ('Ellevar', 'levelling zone', '1',
+     'The Dominion runs reached it at level 11 to 12: 41 quests completed, 10 still stop (Sobering Up, Baiting the Giant, an event objective, '
+     'the same Exo-Lab and [GROUP 2+] causes as Deradune). Creature health agrees with the retail captures.',
+     'The stopped quests (#353, #354, #343, #342); a run that starts in Ellevar at level 11.',
+     [353, 354, 343, 342]),
     ('Galeras', 'levelling zone', '0+',
      'Partly played: the runs that reached level 14 completed 32 of its quests, up to level 18, and 5 stopped. '
      'Creature health agrees with the retail captures.',
@@ -296,6 +303,14 @@ def measure():
                 taken.add(q['id'])
     for zn in names:
         m[zn]['oracle'] = int(oracle)
+    # which run to link per zone: the one that completed the most of its quests
+    best = collections.defaultdict(collections.Counter)
+    for rname, d in runs:
+        for q in d.get('quests', []):
+            if q.get('state') == 'completed' and quest_zone.get(q['id']) in m:
+                best[quest_zone[q['id']]][rname] += 1
+    for zn, cnt in best.items():
+        m[zn]['d1_run'] = sorted(cnt.items(), key=lambda kv: (-kv[1], kv[0]))[0][0]
     for qid in done:
         if quest_zone.get(qid) in m:
             zn = quest_zone[qid]
@@ -351,7 +366,7 @@ def linkify(text):
 def evidence(c, runs, issues):
     out = ['[numbers](#zone-measurements)']
     if c['d1_done'] or c['d1_stuck']:
-        out.append('[day one](test-reports/%s)' % (runs[0][:-5] + '.md'))
+        out.append('[day one](test-reports/%s)' % ((c.get('d1_run') or runs[0])[:-5] + '.md'))
     if c['q_fact'] or c['vend']:
         out.append('[archive](ground-truth-reconciliation.md)')
     if c['events_run']:

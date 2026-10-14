@@ -58,6 +58,15 @@ defmodule BezgelorWorld.DayOne.Wire do
   @doc "ClientActivateUnitCast: ClientCastId u32, UnitId u32."
   def activate_unit(cast_id, unit), do: <<cast_id::little-32, unit::little-32>>
 
+  @doc "ClientSpellClientSideInteraction: the server's cast id u32, CSIResponse 3 bits (2 success), base spell id + 1 (u32)."
+  def csi_response(cast_id, response, base_plus_one) do
+    PacketWriter.new()
+    |> PacketWriter.write_uint32(cast_id)
+    |> PacketWriter.write_bits(response, 3)
+    |> PacketWriter.write_bits(base_plus_one, 32)
+    |> PacketWriter.to_binary()
+  end
+
   @doc "ClientActivateUnit (press F on a unit with no activate spell)."
   def activate_plain(unit), do: <<unit::little-32>>
 
