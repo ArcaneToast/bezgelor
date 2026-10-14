@@ -38,7 +38,7 @@ Game: You are in Stormtalon's Lair: checked against the original game.
 | Faithful, and partly checked against the original | Every rule we could find is in, and some of it agrees with the original game |
 | Checked against the original game | The parts we could check agree with the original game |
 
-Where the words fall between two of these, they say the lower one ("at least"). The full picture,
+Where the words fall between two of these, they say the lower one. The full picture,
 with the reasons behind every rating, is on the fidelity map
 ([docs/community/fidelity-map.md](../community/fidelity-map.md)).
 

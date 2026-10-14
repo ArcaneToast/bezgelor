@@ -3290,7 +3290,7 @@ numbers and the delivery rules below are ours.
   is the coordinator's to write. Where: migration `20261020120000_create_notices.exs`. Status:
   user decision.
 
-## Player commands for everyone (`!remember`, `!stuck`, `!why`, `!guess`)
+## Player commands for everyone (`!remember`, `!stuck`, `!why`, `!progress`)
 
 Design: `docs/design/player-commands.md`. None of these has a retail counterpart: WildStar's
 chat had no such commands (its own help for a stuck player is the client's Stuck window, which
@@ -3359,7 +3359,7 @@ recalls to the bind point). Everything here is our design, for players and for t
   `Marketplace.Rules.equippable_by?/5`. A unit's activation prerequisites
   (`prerequisiteIdActivateSpell00..03`) are explained although the server does not enforce them
   (the client does). Where: `BezgelorWorld.Why.*`. Status: designed from the registry.
-- **`!guess` shows at most 3 guesses of a creature**, then "and N more", and one line for the
+- **`!progress` shows at most 3 guesses of a creature**, then "and N more", and one line for the
   place. The fidelity levels and their one-line meanings are those of
   `docs/community/fidelity-map.md`; the guesses are the `guess` labelled records under the
   creature in the instance data, the designed quest spawns and the vendors whose stock is our

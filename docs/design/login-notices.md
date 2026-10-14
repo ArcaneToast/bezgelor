@@ -47,7 +47,7 @@ The text may not contain `<`, `>` or `&`: the client puts it inside its own mark
 The migration seeds three notices: **"Release notes (draft)"** (a window notice, draft, with
 placeholder text; staff write the real notes and publish it), **"Found a bug? Type !bug in
 chat"** and **"Be excellent to each other"** (chat lines, published). When `!remember`, `!stuck`,
-`!quest why` and `!guess` ship, add a reminder for them in the portal.
+`!quest why` and `!progress` ship, add a reminder for them in the portal.
 
 ## Delivery
 
