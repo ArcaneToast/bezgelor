@@ -48,9 +48,12 @@ defmodule BezgelorWorld.Faction do
 
   `units_hostile?/2` uses that player's view (with the player's reputation,
   `Progress.ReputationCache`) for any hit between a player (or a player's pet)
-  and a creature, in both directions, with one designed addition: a *neutral*
-  service NPC (a quest giver or receiver, or a vendor) can't be fought, so
-  quest givers and shopkeepers of neutral factions aren't killed by accident.
+  and a creature, in both directions, with two designed additions for a
+  creature the player sees as *neutral*: a service NPC (a quest giver or
+  receiver, or a vendor) can't be fought, and (owner decision, 2026-10-14)
+  neither can a creature of a local or reputation faction the player has no
+  reputation with (`at_peace?/3`), as players remember the starting areas'
+  locals; Friendly To All (219) and every quest kill target stay fightable.
   Between creatures, and for a creature's own aggression
   (`Zone.CreatureCombat`), the NexusForever rule above stays (designed:
   docs/design/designed-values.md, Combat: creatures).
@@ -118,9 +121,10 @@ defmodule BezgelorWorld.Faction do
   player's view of the creature's faction (the client's rule,
   `client_disposition/3`, with the player's reputation) decides: hostile, yes;
   friendly, no; neutral, yes unless the creature is a service NPC
-  (`service_npc?/1`, designed: see the module doc). Between two creatures:
-  NexusForever's `target.CanAttack(caster)`, `can_attack?(victim, attacker)`.
-  Players against players are the duel and PvP rules' business.
+  (`service_npc?/1`) or one of a local faction the player has no reputation
+  with (`at_peace?/3`); both designed, see the module doc. Between two
+  creatures: NexusForever's `target.CanAttack(caster)`, `can_attack?(victim,
+  attacker)`. Players against players are the duel and PvP rules' business.
   """
   @spec units_hostile?(map(), map()) :: boolean()
   def units_hostile?(attacker, victim) do
@@ -129,15 +133,75 @@ defmodule BezgelorWorld.Faction do
     v = Map.get(victim, :faction) || 166
 
     case {player_side?(attacker), player_side?(victim)} do
-      {true, false} -> player_may_fight?(client_disposition(a, v, Map.get(attacker, :reputation) || %{}), victim)
-      {false, true} -> player_may_fight?(client_disposition(v, a, Map.get(victim, :reputation) || %{}), attacker)
+      {true, false} -> player_may_fight?(a, Map.get(attacker, :reputation) || %{}, victim)
+      {false, true} -> player_may_fight?(v, Map.get(victim, :reputation) || %{}, attacker)
       _ -> can_attack?(v, a)
     end
   end
 
-  defp player_may_fight?(:hostile, _creature), do: true
-  defp player_may_fight?(:neutral, creature), do: not service_npc?(creature)
-  defp player_may_fight?(:friendly, _creature), do: false
+  defp player_may_fight?(player_faction, reputation, creature) do
+    case client_disposition(player_faction, Map.get(creature, :faction) || 166, reputation) do
+      :hostile -> true
+      :friendly -> false
+      :neutral -> not service_npc?(creature) and not at_peace?(player_faction, reputation, creature)
+    end
+  end
+
+  # Faction2 "Friendly To All": scripted targets (the tutorial's Sim-Turrets, the
+  # construct, Exact Change 4.0) stay fightable while neutral.
+  @friendly_to_all 219
+
+  @doc """
+  Is a creature the player sees as neutral one of a local faction it is at peace
+  with? Owner decision (2026-10-14; designed): a creature whose faction (or a
+  parent) is a local faction (its own rows are friendly towards the player,
+  like Protostar 255 or Lopp Friendly 363) or a reputation faction
+  (`Progress.Reputation.reputation_faction?/1`) can't be fought while the
+  player has no reputation amount with it or a parent. Friendly To All (219)
+  and every creature a quest asks to kill (KillCreature, KillTargetGroup) stay
+  fightable. A reputation that has fallen to hostile makes the player's view
+  hostile, so the creature can be fought again.
+  """
+  @spec at_peace?(non_neg_integer(), map(), map()) :: boolean()
+  def at_peace?(player_faction, reputation, creature) do
+    faction = Map.get(creature, :faction) || 0
+    chain = ancestors(faction)
+
+    @friendly_to_all not in chain and reputation_level(chain, reputation) == nil and
+      not kill_target?(Map.get(creature, :creature_id)) and
+      (client_level(faction, player_faction) >= @level_popular or
+         Enum.any?(chain, &BezgelorWorld.Progress.Reputation.reputation_faction?/1))
+  end
+
+  @kill_objective_types [2, 46]
+  @kill_group_objective_types [8, 16]
+
+  @doc "Does any quest objective ask to kill this creature (directly or through a TargetGroup)?"
+  @spec kill_target?(integer() | nil) :: boolean()
+  def kill_target?(creature_id) when is_integer(creature_id), do: MapSet.member?(kill_targets(), creature_id)
+  def kill_target?(_), do: false
+
+  # Built once from the static tables (a few thousand objectives).
+  defp kill_targets do
+    case :persistent_term.get({__MODULE__, :kill_targets}, nil) do
+      nil ->
+        set =
+          for o <- Store.list(:quest_objectives),
+              id <- objective_creatures(Map.get(o, :type), Map.get(o, :data, 0)),
+              into: MapSet.new(),
+              do: id
+
+        :persistent_term.put({__MODULE__, :kill_targets}, set)
+        set
+
+      set ->
+        set
+    end
+  end
+
+  defp objective_creatures(type, data) when type in @kill_objective_types and is_integer(data), do: [data]
+  defp objective_creatures(type, data) when type in @kill_group_objective_types, do: BezgelorData.Paths.target_group_creatures(data)
+  defp objective_creatures(_type, _data), do: []
 
   @doc """
   A creature players deal with rather than fight: it gives or receives quests

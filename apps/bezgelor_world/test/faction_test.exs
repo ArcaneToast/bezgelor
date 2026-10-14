@@ -106,6 +106,28 @@ defmodule BezgelorWorld.FactionTest do
       assert Faction.units_hostile?(%{@player | faction: @dominion}, %{turret | creature_id: 74_862})
     end
 
+    test "a local faction's creature is at peace with a player who has no reputation with it" do
+      # 13821 Protostar Bot (255, no quests): Protostar's rows are Beloved towards players.
+      bot = %{type: :creature, faction: 255, creature_id: 13_821}
+      refute Faction.service_npc?(bot)
+      refute Faction.kill_target?(13_821)
+      assert Faction.at_peace?(@exile, %{}, bot)
+      refute Faction.units_hostile?(@player, bot)
+      refute Faction.units_hostile?(bot, @player)
+
+      # A reputation the client shows hostile (Shunned or below: 0..2 on its ladder): fightable.
+      assert Faction.units_hostile?(Map.put(@player, :reputation, %{255 => -10_000.0}), bot)
+      # A reputation entry in the neutral range: no longer "no reputation".
+      assert Faction.units_hostile?(Map.put(@player, :reputation, %{232 => 100.0}), bot)
+    end
+
+    test "Friendly To All and quest kill targets of local factions stay fightable" do
+      assert Faction.units_hostile?(@player, %{type: :creature, faction: 219, creature_id: 73_494})
+      # 7537 Shadeweb Queen (Spider Friendly 539) is a kill objective (3381).
+      assert Faction.kill_target?(7_537)
+      assert Faction.units_hostile?(@player, %{type: :creature, faction: 539, creature_id: 7_537})
+    end
+
     test "a vendor spawn is a service NPC" do
       assert Faction.service_npc?(%{type: :creature, faction: 219, creature_id: 73_494, vendor?: true})
     end

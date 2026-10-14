@@ -564,6 +564,24 @@ Within each area the most gameplay-relevant entries come first.
   of neutral local factions from being killed by accident. No retail source
   says either way. Where: `faction.ex` `service_npc?/1`; `why/target.ex` says
   so. Status: designed, guess.
+- **Local factions start at peace (owner decision, 2026-10-14).** A creature
+  the player sees as neutral whose faction (or a parent) is a local faction (its
+  own rows are friendly towards the player: Protostar 255, Lopp Friendly 363,
+  Naturalists 615, ...) or a reputation faction (`Reputation.reputation_faction?/1`)
+  can't be hurt by the player, nor hurt it, while the player has no reputation
+  amount with that faction or a parent. A reputation the client shows hostile
+  (Shunned or below) makes it fightable, as does any reputation entry. Friendly
+  To All (219) stays fightable, and so does every creature a quest asks to kill
+  (KillCreature 2/46, KillTargetGroup 8/16 through TargetGroup). Basis: the owner
+  doesn't recall attacking the starting areas' locals ("it must start neutral or
+  the equivalent"); the client itself would show them neutral and let a player
+  try. Kill objectives checked (2026-10-14, per the quest's faction): without the
+  kill-target exemption, three kill targets would have been at peace: Shadeweb
+  Queen 7537 (Spider Friendly 539, objective 3381), Derelict Silo Squirg 28124
+  (Squirg Friendly 373, objectives 9381/9968), Cortex Prime Whitewater 30896
+  (Ikthian Friendly 342, objectives 10438/10442); with it, none changes. Where:
+  `faction.ex` `at_peace?/3`, `kill_target?/1`; `why/target.ex` says "at peace
+  with you". Status: designed (owner decision).
 - **AI turrets (EntityType 13) can be attacked, and never move.** NexusForever's
   AiTurretEntity is not a unit; Quest2 kill objectives name CreationTypeEnum 13
   creatures (objectives 21288/21316, "Interrupt the Sim-Turret ... then destroy

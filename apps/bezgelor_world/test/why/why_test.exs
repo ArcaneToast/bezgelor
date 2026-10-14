@@ -292,6 +292,12 @@ defmodule BezgelorWorld.WhyTest do
       assert Enum.join(lines, "\n") =~ "neutral and offers quests or wares"
     end
 
+    test "a local faction's creature the player has no reputation with is at peace" do
+      # 13821 Protostar Bot (255).
+      {lines, _, _} = Why.run("", snap(%{target: creature(%{creature_id: 13_821, faction: 255})}))
+      assert Enum.join(lines, "\n") =~ "are at peace with you"
+    end
+
     test "an evading creature cannot be hurt" do
       {lines, _, _} = Why.run("", snap(%{target: creature(%{ai_state: :evade})}))
       assert Enum.join(lines, "\n") =~ "evading"

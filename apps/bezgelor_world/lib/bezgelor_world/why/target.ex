@@ -6,7 +6,8 @@ defmodule BezgelorWorld.Why.Target do
     * **A quest giver**: the quests it offers that the player cannot take, and why
       (`BezgelorWorld.Why.Quest`), and the quests of the log it receives that cannot be handed in.
     * **A creature that cannot be attacked**: the faction rule the server's spells use
-      (the player's view, `BezgelorWorld.Faction.units_hostile?/2`: hostile, or neutral and not a quest giver or vendor), and a
+      (the player's view, `BezgelorWorld.Faction.units_hostile?/2`: hostile, or neutral and neither a quest giver or
+      vendor nor one of a local faction the player is at peace with), and a
       creature that is evading (running back to its spot, out of the fight).
     * **A unit that cannot be used**: the Prerequisite.tbl entries the client checks before
       activating it (Creature2 `prerequisiteIdActivateSpell00..03`), explained by
@@ -167,6 +168,16 @@ defmodule BezgelorWorld.Why.Target do
 
       view == :neutral and Faction.service_npc?(%{creature_id: target.creature_id}) ->
         [%{kind: :blocked, text: "It is neutral and offers quests or wares, so it cannot be attacked."}]
+
+      view == :neutral and Faction.at_peace?(mine, reputation, %{faction: target.faction, creature_id: target.creature_id}) ->
+        [
+          %{
+            kind: :blocked,
+            text:
+              "Its people (#{BezgelorWorld.Progress.Reputation.name(target.faction)}) are at peace with you, so you cannot attack it. " <>
+                "If your reputation with them falls to hostile, you can."
+          }
+        ]
 
       true ->
         []
