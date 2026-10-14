@@ -1,0 +1,212 @@
+defmodule BezgelorWorld.Teleporters do
+  @moduledoc """
+  The Eldan Teleporters: the pads that carry a player in and out of the Exo-Labs (and the
+  pairs of pads like them in the open world). Nothing in NexusForever or the client tables
+  moves a player through one: in retail the server did, from a trigger on an invisible
+  unit beside the pad ("Increased trigger volume size for teleporters", patch notes), and
+  the quests say "step onto the teleporter". `apps/bezgelor_data/priv/data/eldan_teleporters.json`
+  (`tools/teleporters/generate.py`) names both ends of each door the data names; this
+  module is the pure side of the rule, `BezgelorWorld.Zone.TeleporterHooks` the zone's.
+
+  ## The rule
+
+  A teleporter is a trigger sphere (`radius/0`) around its `from` end that carries the
+  player to its `to` end through the ordinary teleport (`BezgelorProtocol.Teleport`), also
+  within one world: the Exo-Labs lie under the hillsides of the same world. Every door is
+  two teleporters, one each way (`reverse`).
+
+  A player who arrives inside the trigger of the pad it left by (the pairs end at each
+  other's pad) must not be sent back at once: a teleporter fires on entering its sphere
+  from outside, never for a player who is already inside it (arrival, login). It is armed
+  again when the player has left the sphere by `rearm_margin/0` more. That per-player
+  state is `t:state/0`; `step/3` is a pure function of the data, the position and the state.
+
+  Designed values (docs/design/designed-values.md, "Teleporters"): the radius, the margin,
+  and the use of the pairs themselves; the pairs say how they were found (`provenance`,
+  `basis`).
+  """
+
+  require Logger
+
+  @file_name "eldan_teleporters.json"
+
+  # A pad is a few metres across; the retail trigger was widened at least once. Designed.
+  @default_radius 4.0
+  @default_rearm_margin 2.0
+
+  @type position :: {float(), float(), float()}
+  @type t :: %{
+          id: String.t(),
+          name: String.t(),
+          rule: String.t(),
+          provenance: String.t(),
+          world_id: non_neg_integer(),
+          position: position(),
+          to: BezgelorProtocol.Teleport.location(),
+          reverse: String.t() | nil,
+          quests: [non_neg_integer()]
+        }
+  @typedoc "The ids of the teleporters a player is standing in (or arrived in) and may not fire."
+  @type state :: MapSet.t(String.t())
+
+  @doc "The trigger radius around a pad (units); `config :bezgelor_world, :teleporter_radius`."
+  @spec radius() :: float()
+  def radius, do: Application.get_env(:bezgelor_world, :teleporter_radius, @default_radius) / 1
+
+  @doc "How far beyond the radius a player must go before the pad fires for it again."
+  @spec rearm_margin() :: float()
+  def rearm_margin,
+    do: Application.get_env(:bezgelor_world, :teleporter_rearm_margin, @default_rearm_margin) / 1
+
+  @doc "Is the whole feature on? `config :bezgelor_world, :teleporters, false` turns it off."
+  @spec enabled?() :: boolean()
+  def enabled?, do: Application.get_env(:bezgelor_world, :teleporters, true)
+
+  @doc "The teleporters whose `from` end is in `world_id`."
+  @spec for_world(non_neg_integer()) :: [t()]
+  def for_world(world_id) do
+    if enabled?(), do: Map.get(all(), world_id, []), else: []
+  end
+
+  @doc "Every teleporter: `%{world_id => [t]}`."
+  @spec all() :: %{non_neg_integer() => [t()]}
+  def all do
+    case :persistent_term.get({__MODULE__, :all}, nil) do
+      nil ->
+        loaded = load()
+        :persistent_term.put({__MODULE__, :all}, loaded)
+        loaded
+
+      loaded ->
+        loaded
+    end
+  end
+
+  @doc "The teleporter with this id, or nil."
+  @spec get(String.t()) :: t() | nil
+  def get(id), do: all() |> Map.values() |> List.flatten() |> Enum.find(&(&1.id == id))
+
+  @doc "The teleporters serving quest `quest_id` (the data says which quests point at a door)."
+  @spec for_quest(non_neg_integer()) :: [t()]
+  def for_quest(quest_id),
+    do: all() |> Map.values() |> List.flatten() |> Enum.filter(&(quest_id in &1.quests))
+
+  @doc "The teleporters whose sphere holds `position`."
+  @spec inside([t()], position()) :: [t()]
+  def inside(teleporters, position) do
+    r2 = radius() * radius()
+    Enum.filter(teleporters, &(distance2(&1.position, position) <= r2))
+  end
+
+  @doc """
+  One position update of a player: `{fired, state}`, `fired` the teleporter to use or nil.
+
+  `state` is nil for a player not seen yet: whatever it stands in is then disarmed and nothing
+  fires (it has just arrived, or logged in on a pad).
+  """
+  @spec step([t()], position(), state() | nil) :: {t() | nil, state()}
+  def step(teleporters, position, nil) do
+    {nil, MapSet.new(inside(teleporters, position), & &1.id)}
+  end
+
+  def step(teleporters, position, %MapSet{} = disarmed) do
+    inside = inside(teleporters, position)
+    inside_ids = MapSet.new(inside, & &1.id)
+    keep = rearm_radius2()
+
+    # still disarmed: inside the rearm sphere (the radius plus the margin)
+    still =
+      Enum.reduce(teleporters, MapSet.new(), fn t, acc ->
+        if MapSet.member?(disarmed, t.id) and distance2(t.position, position) <= keep,
+          do: MapSet.put(acc, t.id),
+          else: acc
+      end)
+
+    case Enum.find(inside, &(not MapSet.member?(still, &1.id))) do
+      nil -> {nil, still}
+      t -> {t, MapSet.union(still, inside_ids)}
+    end
+  end
+
+  @doc "The teleport location of `t`'s destination."
+  @spec destination(t()) :: BezgelorProtocol.Teleport.location()
+  def destination(%{to: to}), do: to
+
+  @doc false
+  def parse(%{"teleporters" => list}) when is_list(list) do
+    list
+    |> Enum.map(&entry/1)
+    |> Enum.group_by(& &1.world_id)
+  end
+
+  def parse(_), do: %{}
+
+  defp entry(e) do
+    from = e["from"]
+    to = e["to"]
+
+    %{
+      id: e["id"],
+      name: e["name"],
+      rule: e["rule"],
+      provenance: e["provenance"],
+      world_id: from["world_id"],
+      position: to_position(from["position"]),
+      to: location(to),
+      reverse: e["reverse"],
+      quests: e["quests"] || [],
+      basis: e["basis"]
+    }
+  end
+
+  defp location(l) do
+    base = %{
+      world_id: l["world_id"],
+      position: to_position(l["position"]),
+      rotation: to_rotation(l["rotation"])
+    }
+
+    # The WorldZone of the end is information (`world_zone`), not part of the teleport: the session's zone
+    # stays what it was until the client reports the zone it entered (ClientZoneChange), which is what
+    # credits EnterZone objectives; a zone set here would make that report look like no change.
+    case l["zone_id"] do
+      z when is_integer(z) and z > 0 -> Map.put(base, :world_zone, z)
+      _ -> base
+    end
+  end
+
+  defp to_position([x, y, z]), do: {x * 1.0, y * 1.0, z * 1.0}
+  defp to_rotation([x, y, z]), do: {x * 1.0, y * 1.0, z * 1.0}
+  defp to_rotation(_), do: nil
+
+  defp distance2({x1, y1, z1}, {x2, y2, z2}) do
+    dx = x1 - x2
+    dy = y1 - y2
+    dz = z1 - z2
+    dx * dx + dy * dy + dz * dz
+  end
+
+  defp rearm_radius2 do
+    r = radius() + rearm_margin()
+    r * r
+  end
+
+  defp load do
+    path = Path.join(:code.priv_dir(:bezgelor_data), "data/" <> @file_name)
+
+    with {:ok, body} <- File.read(path),
+         {:ok, json} <- Jason.decode(body) do
+      loaded = parse(json)
+
+      Logger.info(
+        "[Teleporter] #{Enum.sum(for {_, l} <- loaded, do: length(l))} teleporters in #{map_size(loaded)} worlds"
+      )
+
+      loaded
+    else
+      error ->
+        Logger.warning("[Teleporter] No teleporters (#{path}): #{inspect(error)}")
+        %{}
+    end
+  end
+end

@@ -1,0 +1,321 @@
+#!/usr/bin/env python3
+"""Teleporter pairs: the Exo-Lab doors and the other Eldan teleporters (#383).
+
+Retail moved a player through an Eldan Teleporter on the server (a trigger on an
+invisible unit beside the pad); no client table holds the destination. What the
+client tables and the retail captures do hold is both ends of each door:
+
+  * Rule `quest_direction` (derived): a quest direction (QuestDirection, QuestDirectionEntry) is the
+    client's own list of "where to go next, by the zone you are in", innermost first. Where an entry
+    for an interior zone is followed by an entry for an unrelated zone, the second entry's
+    WorldLocation2 is the door on the outside and the interior zone's exit marker
+    (WorldZone.worldLocation2IdExit) is the pad inside. Only directions of teleporter quests
+    (an objective text naming a teleporter) or of Exo-Lab / Exo-Site zones count, so a cave you walk
+    into is not a door. The outside end is moved to the retail capture's invisible unit "Generic
+    Invisible Creature - Simple" (Creature2 21956) when one stands within 30 units: the capture put it
+    at each Exo-Lab door.
+  * Rule `paired_spawns` (guess): two captured pad units whose Creature2 descriptions differ only in
+    one word of a pair (Outside / Inside, Entrance / Exit, Top / Bottom, Upper / Lower), one spawn each
+    in the same world: one is the other's pad. Consoles and panels (units you use) are left out.
+
+Each pair gives two records, one per direction. `apps/bezgelor_data/priv/data/eldan_teleporters.json`
+is checked in so the pairs can be read and argued with; docs/design/designed-values.md ("Teleporters")
+records the runtime rules (trigger radius, arrival, re-arming).
+
+Usage (from the repository root; needs the client tables):
+
+    python3 -I tools/teleporters/generate.py [--client-db $XDG_DATA_HOME/bezgelor/client-data/DB]
+"""
+import argparse
+import collections
+import json
+import math
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+DATA = os.path.join(ROOT, 'apps/bezgelor_data/priv/data/')
+sys.path.insert(0, os.path.join(ROOT, 'tools/tbl_extractor'))
+sys.path.insert(0, os.path.join(ROOT, 'tools/provenance'))
+
+# The unit the retail captures put at each Exo-Lab door and at the pads inside Exo-Lab A37.
+INVISIBLE_UNIT = 21956
+SNAP_RANGE = 30.0          # a door marker is moved to the invisible unit when one stands this close
+MIN_SEPARATION = 12.0      # the two ends of a pair are at least this far apart, or it is not a door
+TWIN_HORIZONTAL = 60.0     # a shaft: the twin pads of one unit are this close sideways ...
+TWIN_VERTICAL = 40.0       # ... and at least this far apart in height
+
+TELEPORTER_TEXT = re.compile(r'teleporter|teleport pad|teleport platform', re.I)
+LAB_ZONE = re.compile(r'exo-?lab|exo-?site', re.I)
+# Pad pairs by name: (a, b) swapped for each other in an otherwise equal description.
+NAME_PAIRS = [('outside', 'inside'), ('entrance', 'exit'), ('top', 'bottom'), ('upper', 'lower')]
+# Units you use (a panel, a console, a control) are not pads you step on.
+NOT_A_PAD = re.compile(r'panel|console|control|terminal|switch|door', re.I)
+
+
+def load(name):
+    d = json.load(open(DATA + name))
+    ks = [k for k in d if k != '_comment']
+    return d[ks[0]] if len(ks) == 1 else d
+
+
+def yaw(f):
+    """NexusForever MathsExtensions.ToEuler yaw of a WorldLocation2 quaternion (x, y, z, w)."""
+    x, y, z, w = f
+    return math.atan2(2 * (x * z + y * w), 1 - 2 * (x * x + y * y))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--client-db', default=os.path.expanduser('$XDG_DATA_HOME/bezgelor/client-data/DB'))
+    ap.add_argument('--out', default=DATA + 'eldan_teleporters.json')
+    args = ap.parse_args()
+
+    from tbl_extractor import TblExtractor
+
+    def table(name):
+        return TblExtractor(os.path.join(args.client_db, name + '.tbl')).extract()
+
+    wl = {r['ID']: r for r in table('WorldLocation2')}
+    wz = {r['ID']: r for r in table('WorldZone')}
+    qd = {r['ID']: r for r in table('QuestDirection')}
+    qe = {r['ID']: r for r in table('QuestDirectionEntry')}
+    c2 = {r['ID']: r for r in table('Creature2')}
+    texts = load('texts.json')
+    quests = {q['ID']: q for q in load('quests.json')}
+    objectives = {o['ID']: o for o in load('quest_objectives.json')}
+
+    def text(i):
+        return texts.get(str(i), '')
+
+    def zone_name(z):
+        return text(wz[z]['localizedTextIdName']) if z in wz else ''
+
+    def ancestors(z):
+        out = []
+        while z and z in wz and z not in out:
+            out.append(z)
+            z = wz[z]['parentZoneId']
+        return out
+
+    def related(a, b):
+        return a in ancestors(b) or b in ancestors(a)
+
+    def lab_root(z):
+        """The name of the topmost Exo-Lab / Exo-Site zone above z (z included), or None."""
+        names = [zone_name(a) for a in ancestors(z) if LAB_ZONE.search(zone_name(a))]
+        return names[-1] if names else None
+
+    def entries(direction_id):
+        d = qd.get(direction_id)
+        if not d:
+            return []
+        return [qe[d['questDirectionEntryId%02d' % i]] for i in range(20)
+                if d.get('questDirectionEntryId%02d' % i) in qe]
+
+    # Quests and their directions: which quests a pair serves, and which directions name a teleporter.
+    direction_quests = collections.defaultdict(set)
+    teleporter_direction = set()
+    for q in quests.values():
+        for k, v in q.items():
+            o = objectives.get(v) if k.startswith('objective') and isinstance(v, int) else None
+            if o and o['questDirectionId']:
+                direction_quests[o['questDirectionId']].add(q['ID'])
+                if TELEPORTER_TEXT.search(text(o['localizedTextIdFull']) + ' ' + text(o['localizedTextIdShort'])):
+                    teleporter_direction.add(o['questDirectionId'])
+
+    # Captured spawns: the invisible units, and the pad units of rule 2.
+    spawns = json.load(open(DATA + 'creature_spawns.json'))['zone_spawns']
+    invisible = collections.defaultdict(list)
+    pad_units = collections.defaultdict(list)     # the invisible units and the units described as teleporters
+    by_creature = collections.defaultdict(list)
+    pad_like = {cid for cid, c in c2.items()
+                if re.search(r'teleporter|teleport pad', c['description'] or '', re.I) and not NOT_A_PAD.search(c['description'] or '')}
+    for z in spawns:
+        for s in z['creature_spawns']:
+            by_creature[s['creature_id']].append((z['world_id'], s))
+            if s['creature_id'] == INVISIBLE_UNIT:
+                invisible[z['world_id']].append(s['position'])
+            if s['creature_id'] == INVISIBLE_UNIT or s['creature_id'] in pad_like:
+                pad_units[z['world_id']].append(s['position'])
+
+    def pad_near(world, pos):
+        return any(math.dist(p, pos) <= SNAP_RANGE for p in pad_units[world])
+
+    def snap(world, pos):
+        best = min(pad_units[world], key=lambda p: math.dist(p, pos), default=None)
+        if best is not None and math.dist(best, pos) <= SNAP_RANGE:
+            return best, True
+        return pos, False
+
+    open_worlds = {z['world_id'] for z in spawns if z['world_id'] < 5000}
+    pairs = {}    # key -> dict(outside, inside, ...)
+
+    # ---- rule 1: quest directions ---------------------------------------------------------
+    for did in sorted(qd):
+        es = entries(did)
+        for a, b in zip(es, es[1:]):
+            za, zb = a['worldZoneId'], b['worldZoneId']
+            if not za or related(za, zb):
+                continue
+            interior = next((z for z in ancestors(za)
+                             if wz[z]['worldLocation2IdExit'] in wl and wl[wz[z]['worldLocation2IdExit']]['radius'] > 1.0), None)
+            if interior is None:
+                continue
+            lab = bool(LAB_ZONE.search(zone_name(interior)) or LAB_ZONE.search(zone_name(za)))
+            if zb == 0:
+                # the direction's last entry is the door of the first lab it names
+                if not lab:
+                    continue
+            elif lab_root(zb) is not None:
+                # a door inside a lab (a hall of the lab, another floor): only where the quest names a teleporter
+                if did not in teleporter_direction:
+                    continue
+                door_pos = wl.get(b['worldLocation2Id'])
+                if door_pos is None or not pad_near(door_pos['worldId'], [door_pos['position%d' % i] for i in range(3)]):
+                    continue
+            elif not (did in teleporter_direction or lab):
+                continue
+            exit_wl = wl[wz[interior]['worldLocation2IdExit']]
+            door_wl = wl.get(b['worldLocation2Id'])
+            if door_wl is None or door_wl['worldId'] != exit_wl['worldId'] or door_wl['worldId'] not in open_worlds:
+                continue
+            door = [door_wl['position%d' % i] for i in range(3)]
+            inner = [exit_wl['position%d' % i] for i in range(3)]
+            if math.dist(door, inner) < MIN_SEPARATION:
+                continue
+            key = (exit_wl['ID'], door_wl['ID'])
+            p = pairs.setdefault(key, {
+                'rule': 'quest_direction', 'world': door_wl['worldId'], 'door_wl': door_wl, 'exit_wl': exit_wl,
+                'interior': interior, 'quests': set(), 'directions': set()})
+            p['quests'] |= direction_quests.get(did, set())
+            p['directions'].add(did)
+
+    records = []
+    for (exit_id, door_id), p in sorted(pairs.items()):
+        door_wl, exit_wl = p['door_wl'], p['exit_wl']
+        door_pos = [door_wl['position%d' % i] for i in range(3)]
+        inner_pos = [exit_wl['position%d' % i] for i in range(3)]
+        pad, door_snapped = snap(p['world'], door_pos)
+        inner, inner_snapped = snap(p['world'], inner_pos)
+        twin = next((r for r in records if r['from']['world_id'] == p['world'] and r['rule'] == p['rule']
+                     and math.dist(r['from']['position'], pad) < 8 and math.dist(r['to']['position'], inner) < 8), None)
+        if twin is not None:     # the same door named by a second marker: one pair, serving both quests
+            for r in records:
+                if r is twin or r['id'] == twin['reverse']:
+                    r['quests'] = sorted(set(r['quests']) | p['quests'])
+            continue
+        lab = zone_name(p['interior']) or ('zone %d' % p['interior'])
+        snapped = ('; '.join(
+            'the %s end is the captured pad unit (the invisible unit Creature2 21956 or a unit described as a teleporter), %.0f units from the marker' % (n, d)
+            for n, d, ok in (('outside', math.dist(pad, door_pos), door_snapped), ('inside', math.dist(inner, inner_pos), inner_snapped))
+            if ok) or 'both ends are the map markers (no captured pad unit within 30)')
+        basis = ('QuestDirection %s lists a door (WorldLocation2 %d, zone %d %s) after the entries of %s; WorldZone %d exits at '
+                 'WorldLocation2 %d (the pad inside); %s.'
+                 % (', '.join(str(d) for d in sorted(p['directions'])), door_id, door_wl['worldZoneId'],
+                    zone_name(door_wl['worldZoneId']) or '?', lab, p['interior'], exit_id, snapped))
+        outside = {'world_id': p['world'], 'zone_id': door_wl['worldZoneId'], 'position': [round(v, 3) for v in pad],
+                   'rotation': [round(yaw([door_wl['facing%d' % i] for i in range(4)]), 4), 0.0, 0.0]}
+        inside = {'world_id': p['world'], 'zone_id': exit_wl['worldZoneId'], 'position': [round(v, 3) for v in inner],
+                  'rotation': [round(yaw([exit_wl['facing%d' % i] for i in range(4)]), 4), 0.0, 0.0]}
+        base = 'wl%d-wl%d' % (door_id, exit_id)
+        quests_served = sorted(p['quests'])
+        records.append({'id': base + ':in', 'name': '%s: in' % lab, 'rule': p['rule'], 'from': outside, 'to': inside,
+                        'reverse': base + ':out', 'quests': quests_served, 'provenance': 'derived', 'basis': basis})
+        records.append({'id': base + ':out', 'name': '%s: out' % lab, 'rule': p['rule'], 'from': inside, 'to': outside,
+                        'reverse': base + ':in', 'quests': quests_served, 'provenance': 'derived', 'basis': basis})
+
+    # ---- rule 2: pad pairs by name --------------------------------------------------------
+    index = collections.defaultdict(list)
+    for cid, c in c2.items():
+        d = c['description'] or ''
+        if not d or NOT_A_PAD.search(d) or not re.search(r'teleport', d, re.I) or cid not in by_creature:
+            continue
+        toks = [t for t in re.split(r'[^a-z0-9]+', d.lower()) if t]
+        for a0, b0 in NAME_PAIRS:
+            for a, b in ((a0, b0), (b0, a0)):
+                for j, t in enumerate(toks):
+                    if t == a:
+                        index[(tuple(toks[:j] + ['#'] + toks[j + 1:]), a, b)].append(cid)
+    taken = {(r['from']['world_id'], tuple(r['from']['position'])) for r in records}
+    for (rest, a, b), ids in sorted(index.items()):
+        other = index.get((rest, b, a))
+        if not other or (a, b) not in NAME_PAIRS:
+            continue
+        for i in ids:
+            for k in other:
+                si, sk = by_creature[i], by_creature[k]
+                if len(si) != 1 or len(sk) != 1 or si[0][0] != sk[0][0]:
+                    continue
+                world = si[0][0]
+                pi, pk = si[0][1], sk[0][1]
+                if math.dist(pi['position'], pk['position']) < MIN_SEPARATION:
+                    continue
+                # a is the outside / entrance / top end, b the inside / exit / bottom end
+                outside_s, inside_s = pi, pk
+                def end(s):
+                    r = s.get('rotation') or [0.0, 0.0, 0.0]
+                    return {'world_id': world, 'zone_id': 0, 'position': [round(v, 3) for v in s['position']],
+                            'rotation': [round(r[0], 4), 0.0, 0.0]}
+                basis = ('Creature2 %d "%s" and %d "%s" differ in one word (%s / %s); one captured spawn each in world %d '
+                         '(NexusForever world database). The pairing by name is a guess; the retail script is not available.'
+                         % (i, c2[i]['description'], k, c2[k]['description'], a, b, world))
+                base = 'cr%d-cr%d' % (i, k)
+                name = re.sub(r'\s+', ' ', c2[i]['description']).replace(a.capitalize(), '').strip(' -')
+                records.append({'id': base + ':in', 'name': name + ': ' + a + ' to ' + b, 'rule': 'paired_spawns', 'from': end(outside_s),
+                                'to': end(inside_s), 'reverse': base + ':out', 'quests': [], 'provenance': 'guess', 'basis': basis})
+                records.append({'id': base + ':out', 'name': name + ': ' + b + ' to ' + a, 'rule': 'paired_spawns', 'from': end(inside_s),
+                                'to': end(outside_s), 'reverse': base + ':in', 'quests': [], 'provenance': 'guess', 'basis': basis})
+
+    # ---- rule 3: one pad unit captured twice, one above the other ---------------------------
+    # A teleporter unit with exactly two spawns, almost one above the other, is a shaft: a pad on
+    # the surface and its twin below (Eldan Teleporter - Surface - Everstar Grove, the Arboretum).
+    covered = [(r['from']['world_id'], r['from']['position']) for r in records]
+    for cid, c in sorted(c2.items()):
+        d = c['description'] or ''
+        ss = by_creature.get(cid, [])
+        if len(ss) != 2 or ss[0][0] != ss[1][0] or ss[0][0] not in open_worlds:
+            continue
+        if not re.search(r'teleporter|teleport pad', d, re.I) or NOT_A_PAD.search(d):
+            continue
+        world = ss[0][0]
+        a, b = sorted((ss[0][1], ss[1][1]), key=lambda s: -s['position'][1])    # a is the higher one
+        horizontal = math.hypot(a['position'][0] - b['position'][0], a['position'][2] - b['position'][2])
+        vertical = a['position'][1] - b['position'][1]
+        if horizontal > TWIN_HORIZONTAL or vertical < TWIN_VERTICAL:
+            continue
+        if any(w == world and math.dist(p, a['position']) < 40 for w, p in covered):
+            continue
+
+        def end(s):
+            r = s.get('rotation') or [0.0, 0.0, 0.0]
+            return {'world_id': world, 'position': [round(v, 3) for v in s['position']], 'rotation': [round(r[0], 4), 0.0, 0.0]}
+        basis = ('Creature2 %d "%s" has two captured spawns in world %d (NexusForever world database), %.0f units apart '
+                 'sideways and %.0f one above the other: a pad on the surface and its twin below. The pairing is a guess; '
+                 'the retail script is not available.' % (cid, d, world, horizontal, vertical))
+        base = 'cr%d-twin' % cid
+        records.append({'id': base + ':in', 'name': d + ': down', 'rule': 'twin_spawns', 'from': end(a), 'to': end(b),
+                        'reverse': base + ':out', 'quests': [], 'provenance': 'guess', 'basis': basis})
+        records.append({'id': base + ':out', 'name': d + ': up', 'rule': 'twin_spawns', 'from': end(b), 'to': end(a),
+                        'reverse': base + ':in', 'quests': [], 'provenance': 'guess', 'basis': basis})
+
+    out = {'_comment': 'Generated by tools/teleporters/generate.py; see docs/research/2026-10-14-exo-lab-teleporters.md.',
+           'teleporters': records}
+    try:
+        from canon import canonicalise
+        canonicalise(out)
+    except ImportError:
+        pass
+    with open(args.out, 'w') as f:
+        json.dump(out, f, indent=1, sort_keys=True)
+        f.write('\n')
+    by_rule = collections.Counter(r['rule'] for r in records)
+    print('wrote %d teleporters (%s) to %s' % (len(records), dict(by_rule), args.out))
+    for r in records:
+        print(' ', r['id'], r['name'][:60], r['from']['world_id'], [round(v) for v in r['from']['position']], '->',
+              [round(v) for v in r['to']['position']], r['quests'])
+
+
+if __name__ == '__main__':
+    main()
