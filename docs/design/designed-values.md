@@ -2626,6 +2626,29 @@ are not listed.
   entry (`tools/housing/generate_props.py`). ClientHousingPlaceDecor (0x04E6)
   is logged only: what the client sends it for is unknown. Where:
   `Zone.HousingProps`, `Housing.Props`. Status: designed; client check.
+- **The exit teleporter is Creature2 6153 "Exit Teleporter", activated like any
+  unit with the Activate spell (Spell4 1817), standing at WorldLocation2 20537**
+  in every residence. Basis: the client table names the creature and its
+  activate spell (2 s cast, 5 m); WorldLocation2 20537 is 6 m from the
+  arrival point 17419, where the player who reported the pad stood; retail
+  server spawns for housing are not in the client data. Using it leaves
+  housing by `Instances.exit_instance/2`, the same destination as the housing
+  bar's Escape (Spell4 41323, "Return to Teleporter"). Standing on it does
+  nothing (retail used the activate spell). Where: `Housing.Exit`,
+  `Zone.HousingExit`. Status: designed; client check (the F prompt appears
+  at the pad).
+- **The pad's unit is invisible** (Creature2DisplayInfo 21780): the pad's model
+  is part of the client's map, and the creature's own display is a keg
+  (Creature2DisplayGroup 23946). Status: guess; client check.
+- **The pad refuses a player in combat** with text 61374 ("You cannot use this
+  teleporter while you are in combat."), the client's own text for teleporters;
+  the housing bar's Escape does not check. Status: designed.
+- **Leaving housing with no stored place** (the server restarted and the row is
+  gone; a character created inside housing): the bind point, else the capital
+  of the faction (Thayd, bind point 21, for the Exile; Illium, 56, for the
+  Dominion). Retail's return location was not found in the client data; the
+  stored place is the one `Instances.track_return/3` saves on entering housing.
+  Where: `Housing.Exit.fallback/1`, `Instances.default_return/2`. Status: guess.
 
 ## Tradeskills, gathering and crafting
 

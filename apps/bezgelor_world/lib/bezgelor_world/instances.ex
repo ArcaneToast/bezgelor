@@ -352,6 +352,15 @@ defmodule BezgelorWorld.Instances do
   """
   @spec default_return(non_neg_integer(), map()) :: map()
   def default_return(world_id, character) do
+    if Rules.kind(world_id) == :residence do
+      # A residence has no open-world entrance: bind point, else the capital.
+      BezgelorWorld.Housing.Exit.fallback(character)
+    else
+      content_default_return(world_id, character)
+    end
+  end
+
+  defp content_default_return(world_id, character) do
     entrance = BezgelorData.Instances.open_world_entrance(BezgelorData.Instances.for_world(world_id))
     bind = BezgelorWorld.BindPoint.get(Map.get(character, :bind_point_id) || 0)
 
