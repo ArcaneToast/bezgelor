@@ -190,6 +190,7 @@ These are the levels of [the instance page](instance-testing.md), copied by `too
 | Outpost M-13 (expedition, level 12 and up) | 1 to 2 | [#167](https://github.com/jrimmer/bezgelor/issues/167) |
 | Datascape (raid, level 50, 20 players) | 2 | [#261](https://github.com/jrimmer/bezgelor/issues/261) |
 | Genetic Archives (raid, level 50, 20 players) | 2 | [#241](https://github.com/jrimmer/bezgelor/issues/241) |
+| Initialization Core Y-83 (raid, level 50, 20 players) | 3 | [#352](https://github.com/jrimmer/bezgelor/issues/352) |
 | Redmoon Terror (raid, level 50, 20 players) | 2 | [#333](https://github.com/jrimmer/bezgelor/issues/333) |
 | Dreamspore (world boss, level 50) | 2 | [#279](https://github.com/jrimmer/bezgelor/issues/279) |
 | Gargantua (world boss, level 50) | 2 | [#288](https://github.com/jrimmer/bezgelor/issues/288) |

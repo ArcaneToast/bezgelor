@@ -151,9 +151,44 @@ runes and a "Techno-Phage Cache" (decor "Techno-Phage Platform"). Decor drops
 were raised on 9 Nov 2016. **reference** (elijaa; https://wildstar.fandom.com/wiki/Patch_11/09/2016).
 Loot tables are not in client data (master plan).
 
+## Findings from the build (2026-10-14)
+
+New facts, all **derived** from the Spell4 rows (`docs/research/2026-10-14-initialization-core-y83.md`):
+
+- Compromised Circuitry (48735) is a Disguise as Creature2 50423 plus the damage-taken multipliers (properties 159-161) set to
+  1.25: the compromised Operant takes 25 % more damage. Ruptured Organs (71423) is the same property at 1.0 + 0.25 (stacking) with a physical DoT (77630).
+- Nanostrain Infusion (50075) adds 3 % per stack to avoid-reduce and armor-ignore.
+- Disintegration Resistant Coating (79895): maximum health x 1.6, damage dealt +20 %, crit severity +20 %, avoid +5 %.
+- Transmission (71356) is a 12 s cast that stuns its caster, plays Group Pull (71468) and the Fallout proxies and ends in
+  Expulsion (71355, circle r40). The Fallout casts 75194 (two rings: 6-10 and 19-24 m) and 75195 (all five rings) are the
+  maze's telegraphs; the persistent proxies 75183-75188 and their spin proxies 75189-75193 are rings that a positional unit
+  (65752) turns.
+- Strain Incubation (49303) is a 40 s physical DoT (77674) that ends in Chest Burst (48608).
+- The Jabbithole pages of the Operants list the same kit for the Operant and the Distributor (Digitize, Corruption Spike,
+  Strain Injection, Strain Incubation, Chest Burst, Degeneration, Fallout, Expulsion), so the kit is the unit's, not the
+  compromised Operant's; retail health is 14,963,560 (23,941,696 in hard mode, matching the patch note).
+- The datachron text is RaidCore's "ENGAGING TECHNOPHAGE TRASMISSION" (sic).
+
+## Build status (2026-10-14)
+
+Built from this doc (`docs/research/2026-10-14-initialization-core-y83.md`): `Scripts.InitializationCoreY83` (map 3040),
+the encounter modules `InitializationCoreY83.Operants / Controller` and the `script` blocks of
+`initialization-core-y83.json` (written by `tools/research/initialization_core_y83.py`). Level 3 for the Operants (a 20-bot raid;
+`docs/community/test-reports/initialization-core-y83-sim-2026-10-14.md`).
+
+| Part | Level | Built | Not built |
+|---|---|---|---|
+| Entry, lockout, event | 1 | the Defile's teleporter 70314, start in the External Access Chamber (WL 45914), event 595 (Freebots, six Control Panels, the Quarantine Door, the Operants), weekly lockout, exit panels, Immortal and the hard mode's challenge | loot tables, the prologue quests, achievements |
+| Trash | 1 | Freebots, Drillbots and Infested Corpses with their kits on timers, four packs, tuning | places from a capture, Pop Corpse, Wind Up |
+| Prime Evolutionary Operants | 3 | three units, the compromised one, the 60 / 20 % switches, Transmission with the Fallout maze and Expulsion, Radiation Bath, Strain Injection and Incubation with Sternum Busters, Digitize and the links, Nanostrain Infusion, the System Reboot at a corrupted Purifier and at the enrage, the hard mode's coating | the Disguise, the damage-taken stat, a drawn turning maze, the hard mode's beam, Ruptured Organs, Volatile Contagion |
+
+**Chosen values** are in `docs/design/designed-values.md` ("Initialization Core Y-83 (raid, Levels 1-3)"). **Retail evidence for
+timings** is RaidCore's (read in full at commit 48173d4): the Radiation Bath timers (27 s, 26 s, 40 s after a Transmission),
+the 60 / 20 % switches, the 15 stacks; no source gives an enrage or a kill time.
+
 ## Open questions
 
-- Enrage timer.
+- Enrage timer (built: a System Reboot at 15 minutes, a guess).
 - Ability cooldowns other than Radiation Bath.
 - Which unit casts Fallout, and how fast it rotates (75189-75193 are forced-move spin proxies).
 - How the Prime levels scale health and damage. `World.primeLevelMax` is 1 in this client build, so later Prime levels may not be present.

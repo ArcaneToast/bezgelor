@@ -6555,6 +6555,48 @@
       },
       "provenance": "guess",
       "basis": "designed. Objectives, texts, counts and anchors are the client tables (derived, PublicEvent 705 / PublicEventObjective 4547-5354). The order follows the public record (reference, https://wildstar.fandom.com/wiki/Redmoon_Terror and Redmoon_Rising, RaidCore): Lockjaw opens the way out of the Brig (4590), then Swabbie Ski'Li (4558), the Robomination (4549), the Engineers (4550), Mordechai (4554), the seven turrets (4555) and Star-Eater (4556), the Starmap (4620) and Laveka (4621); the minibosses, the progress steps and the challenges are bonus objectives (any order). Challenges are held by the map script (RedmoonTerror) and advanced when their boss dies unless failed. The meters (Oxygen 4653, Engine Heat 5269) are set by the bosses' scripts. No medal: raids had none."
+    },
+    {
+      "id": 595,
+      "name": "Corrupted WiFi (Initialization Core Y-83, world 3040)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "sequence": [
+        [
+          4633,
+          2681
+        ],
+        [
+          2682
+        ],
+        [
+          2683
+        ]
+      ],
+      "bonus": [
+        2684,
+        4636,
+        4637
+      ],
+      "counts": {
+        "2684": 1,
+        "4636": 1,
+        "4637": 1
+      },
+      "credit": {
+        "4633": {
+          "kill": [
+            68859
+          ]
+        }
+      },
+      "no_complete": [
+        2683
+      ],
+      "provenance": "guess",
+      "basis": "designed. Objectives, texts, counts and anchors are the client tables (derived, PublicEvent 595 / PublicEventObjective 2681-2684, 4633, 4636, 4637). The order is the public record's (reference, https://wildstar.fandom.com/wiki/Initialization_Core_Y-83 and the 2015-05-05 patch notes: \"this new single-boss 20-player raid\"): kill the Freebots (4633) and activate six Control Panels (2681) to unlock the Quarantine Door, open it (2682), then the Prime Evolutionary Operants (2683). Immortal (2684) and Evolutionary Revolutions (4636, the Organic Incinerator active) are bonus objectives held by the map script (InitializationCoreY83); \"Challenge 2\" (4637) has no text or mechanic in the tables and is never advanced. The three Operants are three units of Creature2 50472: the map script advances 2683 when the third dies (a creditless objective: the event's kill credit counts each unit). No medal: raids had none."
     }
   ]
 }

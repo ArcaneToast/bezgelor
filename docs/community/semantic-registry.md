@@ -734,9 +734,9 @@ Coverage by kind of event (an event belongs to the first definition file that na
 | events | event rows | objectives | handled generically | scripted | no event row | not handled |
 |---|---:|---:|---:|---:|---:|---:|
 | battleground_arena | 7 | 26 | 3 | 18 | 0 | 5 |
-| dungeon | 144 | 1152 | 429 | 139 | 0 | 584 |
+| dungeon | 145 | 1159 | 432 | 139 | 0 | 588 |
 | expedition | 2 | 51 | 31 | 1 | 0 | 19 |
-| no_definition | 398 | 2293 | 666 | 0 | 0 | 1627 |
+| no_definition | 397 | 2286 | 663 | 0 | 0 | 1623 |
 | no_event_row | 16 | 93 | 0 | 0 | 93 | 0 |
 | open_world | 22 | 88 | 83 | 0 | 0 | 5 |
 

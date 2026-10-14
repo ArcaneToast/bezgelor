@@ -237,6 +237,7 @@ defmodule BezgelorWorld.EncounterSim do
   defp default_strategy(382), do: BezgelorWorld.EncounterSim.Strategies.StormtalonsLair
   defp default_strategy(1462), do: BezgelorWorld.EncounterSim.Strategies.GeneticArchives
   defp default_strategy(3032), do: BezgelorWorld.EncounterSim.Strategies.RedmoonTerror
+  defp default_strategy(3040), do: BezgelorWorld.EncounterSim.Strategies.InitializationCoreY83
   defp default_strategy(_), do: BezgelorWorld.EncounterSim.Strategies.Default
 
   defp level_of(doc, :veteran), do: get_in(doc, ["level", "veteran_creature_level"]) || 50
@@ -505,6 +506,8 @@ defmodule BezgelorWorld.EncounterSim do
             alive: alive,
             players: map_size(snap.players),
             boss_health_pct: snap.boss && Float.round(snap.boss.health_pct / 1, 1),
+            # (a council: every unit's health, in the order the strategy lists them)
+            units_health_pct: if(length(snap.bosses) > 1, do: Enum.map(snap.bosses, &Float.round(&1.health_pct / 1, 1))),
             # How far the boss has been drawn from where it spawned (its leash is measured from the pull).
             boss_from_anchor_m: snap.boss && Float.round(BezgelorCore.Telegraph.distance(snap.boss.position, snap.anchor) / 1, 1)
           }
@@ -684,13 +687,21 @@ defmodule BezgelorWorld.EncounterSim do
     creatures = state.zone_creatures.creatures
     script_states = script_states(state)
 
-    boss =
+    # Every unit of the boss's creature ids (a council of three Operants): `boss` is the first alive one, or,
+    # with several alive, the one lowest in health (the fight is over when none is alive).
+    bosses =
       creatures
       |> Map.values()
       |> Enum.filter(&(&1.entity.creature_id in sim.boss_ids))
       |> Enum.sort_by(&if(&1.ai.state == :dead, do: 1, else: 0))
-      |> List.first()
-      |> then(&(&1 && creature_view(&1, state, script_states, now)))
+      |> Enum.map(&creature_view(&1, state, script_states, now))
+
+    boss =
+      case Enum.filter(bosses, & &1.alive?) do
+        [] -> List.first(bosses)
+        [one] -> one
+        alive -> Enum.min_by(alive, & &1.health_pct)
+      end
 
     center = (boss && boss.position) || sim.anchor
 
@@ -718,6 +729,7 @@ defmodule BezgelorWorld.EncounterSim do
       anchor: sim.anchor,
       starts: sim.starts,
       boss: boss,
+      bosses: bosses,
       players: players,
       enemies: enemies,
       telegraphs: telegraphs,

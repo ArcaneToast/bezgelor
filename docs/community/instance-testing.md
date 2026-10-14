@@ -476,6 +476,16 @@ Fidelity level 2. Simulated with report [redmoon-terror-sim-2026-10-14.md](test-
 
 Issues: [#333](https://github.com/jrimmer/bezgelor/issues/333) (client test); #328 minibosses and trash, #329 unbuilt mechanics, #330 places and geometry, #331 Level 3, #332 loot.
 
+### Initialization Core Y-83 (raid, level 50, 20 players)
+
+Fidelity level 3. Simulated with report [initialization-core-y83-sim-2026-10-14.md](test-reports/initialization-core-y83-sim-2026-10-14.md) (commit `2272db22`), 2026-10-14.
+
+| Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
+|---|---:|---:|---:|---|---|---|---|
+| Prime Evolutionary Operants | 3 | 2,400,000 | 0.1 | 8:13 (8:13 to 8:13), 1 of 1 killed | 0 / 0 | Radiation Bath first at 27 s, then every ~26 s, 40 s after a Transmission; switches at 60 and 20 % (RaidCore); Nanostrain Infusion at 15 stacks corrupts a Purifier; the developers called the raid a boss in a box, under 30 minutes in all; no published kill time; label: guess | #352, #347, #348, #349, #350 |
+
+Issues: [#352](https://github.com/jrimmer/bezgelor/issues/352) (client test); #347 unbuilt mechanics, #348 places and geometry, #349 loot and quests, #350 Level 3 follow-ups.
+
 ## World bosses
 
 ### Kraggar the Earth-Render (world boss, level 50)
@@ -647,7 +657,6 @@ These have client data and a research doc (labelled reference, derived or guess)
 
 | Instance | Kind | Bosses in the data |
 |---|---|---:|
-| Initialization Core Y-83 | raid | 1 |
 
 Every world boss with an encounter in the data has a script (Level 2 or 3).
 

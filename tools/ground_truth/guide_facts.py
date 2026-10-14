@@ -35,6 +35,12 @@ PAGE_META = {
     'patch-2016-11-16': ('fandom', 'https://wildstar.fandom.com/wiki/Patch_11/16/2016', FANDOM, 'Redmoon Mutiny (1.6.3), patch of 2016-11-16'),
     'patch-2017-03-08': ('fandom', 'https://wildstar.fandom.com/wiki/Patch_03/08/2017', FANDOM, 'final live build, patch of 2017-03-08'),
     'patch-2015-09-29-reloaded': ('fandom', 'https://wildstar.fandom.com/wiki/Patch_09/29/2015', FANDOM, 'Reloaded (Drop 6), patch of 2015-09-29'),
+    'initialization-core-y83': ('fandom', 'https://wildstar.fandom.com/wiki/Initialization_Core_Y-83', FANDOM, 'Invasion: Nexus (Drop 5), wiki article (stub) of 2022-07-07'),
+    'patch-2015-05-05': ('fandom', 'https://wildstar.fandom.com/wiki/Patch_05/05/2015', FANDOM, 'Invasion: Nexus (Drop 5), patch of 2015-05-05'),
+    'patch-2015-06-02': ('fandom', 'https://wildstar.fandom.com/wiki/Patch_06/02/2015', FANDOM, 'Drop 5, patch of 2015-06-02'),
+    'patch-2015-06-23': ('fandom', 'https://wildstar.fandom.com/wiki/Patch_06/23/2015', FANDOM, 'Drop 5, patch of 2015-06-23'),
+    'patch-2015-10-21': ('fandom', 'https://wildstar.fandom.com/wiki/Patch_10/21/2015', FANDOM, 'Reloaded (Drop 6), patch of 2015-10-21'),
+    'patch-2016-11-09': ('fandom', 'https://wildstar.fandom.com/wiki/Patch_11/09/2016', FANDOM, 'Redmoon Mutiny era, patch of 2016-11-09'),
 }
 
 # (page id, instance slug, subject name, kind, value, unit, anchor, note)
@@ -88,6 +94,26 @@ GUIDE = [
     ('patch-2016-08-31', 'redmoon-terror', 'Mordechai Redmoon', 'behaviour:elevator', 'the elevator can still be called after the event is over', 'text', r"Players will still be able to call Mordechai's elevator after the event is over", 'patch note'),
     ('patch-2016-08-31', 'redmoon-terror', 'Mordechai Redmoon', 'behaviour:lost_hand_death', "Mordechai's Lost Hand explodes into meat and goo upon death", 'text', r"Mordechai's Lost Hand now explodes into meat and goo upon death", 'patch note (cosmetic)'),
     ('patch-2016-09-14', 'redmoon-terror', 'Robomination', 'behaviour:sky_is_falling', 'The Sky is Falling is cleaned up when the Robomination burrows', 'text', r"The Sky is Falling will properly clean up when Robomination burrows", 'patch note: the midphase burrow ends the falling-junk telegraphs'),
+    # --- Initialization Core Y-83 (raid, level 50, 20 players, one encounter) -------------------------------
+    ('initialization-core-y83', 'initialization-core-y83', 'Initialization Core Y-83', 'raid_size', 20, 'players', r'Player limit 20', 'wiki infobox'),
+    ('initialization-core-y83', 'initialization-core-y83', 'Initialization Core Y-83', 'level', 50, 'level', r'Level 50 Player limit', 'wiki infobox'),
+    ('initialization-core-y83', 'initialization-core-y83', 'Initialization Core Y-83', 'location', 'The Defile', 'name', r'Location The Defile', 'wiki infobox: the raid is entered from The Defile (Southern Grimvault)'),
+    ('initialization-core-y83', 'initialization-core-y83', 'Prime Evolutionary Operants', 'final_boss', 'Prime Evolutionary Operants', 'name', r'End boss Prime Evolutionary Operants', 'wiki infobox: the raid\'s end boss'),
+    ('initialization-core-y83', 'initialization-core-y83', 'Initialization Core Y-83', 'bosses', 1, 'bosses', r'It has one boss', 'wiki: "a 20-man raid ... It has one boss"'),
+    ('patch-2015-05-05', 'initialization-core-y83', 'Prime Evolutionary Operants', 'behaviour:coating_health', 'Disintegration Resistant Coating (hard mode) raised to +60% health, up from +30%: each Operant ~24m health in hard mode', 'text',
+     r'Increased the health gain of Disintegration Resistant Coating \(hard mode\) to 60%, up from 30%\. This results in each Operant having ~24m health in hard mode', 'patch note; the same figure Jabbithole records as the upper health (23,941,696)'),
+    ('patch-2015-05-05', 'initialization-core-y83', 'Prime Evolutionary Operants', 'behaviour:transmission_purge', 'Compromised Circuits are purged at the beginning of Transmission', 'text',
+     r'Compromised Circuits are now purged at the beginning of Transmission', 'patch note: stops Nanostrain Infusion stacking during the transition'),
+    ('patch-2015-05-05', 'initialization-core-y83', 'Prime Evolutionary Operants', 'behaviour:fallout_maze', 'Fallout is a maze of telegraphs; it no longer stacks, so only one maze is active during a transition', 'text',
+     r"Fallout no longer stacks improperly\. This should prevent multiple 'maze' telegraphs", 'patch note'),
+    ('patch-2015-05-05', 'initialization-core-y83', 'Prime Evolutionary Operants', 'behaviour:radiation_bath_removes_incubation', 'the damage portion of Radiation Bath also removes Strain Incubation; its other telegraphs are beneficial and work like the centre', 'text',
+     r'Converted the damage portion of Radiation Bath to also remove Strain Incubation', 'patch note'),
+    ('patch-2015-06-02', 'initialization-core-y83', 'Prime Evolutionary Operants', 'behaviour:incubation_clears_at_transmission', 'Strain Incubation clears at the start of the Mass Transmission phase and Sternum Busters spawn when it is cleared', 'text',
+     r'Strain Incubation now clears at the start of the Mass Transmission phase\. Sternum Busters now spawn when Strain Incubation is cleared due to a Transmission', 'patch note'),
+    ('patch-2015-06-23', 'initialization-core-y83', 'Prime Evolutionary Operants', 'behaviour:objective_renamed', 'the event objective Smooth Operator is Evolutionary Revolutions', 'text',
+     r'The event objective "Smooth Operator" has been renamed to "Evolutionary Revolutions"', 'patch note'),
+    ('patch-2015-10-21', 'initialization-core-y83', 'Prime Evolutionary Operants', 'behaviour:damage_changes', 'Degeneration damage -20%, Digitize damage -15%; the coating gives +5% deflect and +20% crit severity', 'text',
+     r'Reduced the damage of Degeneration by 20%\. Reduced the damage of Digitize by 15%\. Disintegration Resistant Coating now increases Deflect Chance by 5%', 'patch note'),
     # --- world bosses ----------------------------------------------------------------------------------
     ('world-boss-attunement', None, 'Metal Maw Prime', 'health', 4100000, 'hp', r'He has around 4\.1 million health', '"around"; Whitevale, Augment Facility X420'),
     ('world-boss-attunement', None, 'Doomthorn', 'health', 2900000, 'hp', r'He has around 2\.9 million HP', '"around"; Galeras'),
@@ -97,6 +123,8 @@ GUIDE = [
 
 # rules and dated changes: (page id, date, topic, value, anchor, note)
 RULES = [
+    ('patch-2016-11-09', '2016-11-09', 'raid_loot:initialization_core_y83:decor', 'the number of decor drops on raid completion increased; the Techno-Phage Cache has a small chance of the more exclusive raid decor', r'Increased the number of d.cor drops provided upon raid completion\. .{0,3}The Techno-Phage Cache now has a small chance to provide some of the more exclusive raid d.cor drops',
+     'patch note; drop rates are not given'),
     ('patch-2017-03-08', '2017-03-08', 'raid_loot:redmoon_terror:cursed_coins', 'Cursed Coins drop more often and are sold by the Triploon vendor', r'Cursed Coins have had their drop rates increased and are now available for purchase from the Triploon Vendor',
      'final live build: the currency of the Redmoon Terror; drop rates are not given'),
     ('loot-changes-group-content', '2014-07-19', 'dungeon_loot:superb_table_chance_final_boss', 0.20, r'superb item loot table has a 20% chance to be selected to drop from the final boss',
