@@ -3198,6 +3198,59 @@ stored, the conversation, the tracker, the replies) is our design.
   `bugs.view_report`) and `bugs.manage` (run the sync, audited, `bugs.sync`). Super Admin
   and Admin hold both. Where: `seeds/permissions.exs`, `seeds/roles.exs`. Status: designed.
 
+## Login notices (character select and in game)
+
+Design: `docs/design/login-notices.md`; research: `docs/research/2026-10-13-welcome-window.md`.
+The client's Welcome window cannot show server text (its Live Events box lists LiveEvent table
+rows with fixed localised text), so the notices use the realm messages at character select and
+realm broadcasts in game. Which client surfaces they use is settled by the client; the
+numbers and the delivery rules below are ours.
+
+- **Character select shows the titles of the first 3 active notices** (those with "show at
+  character select"), one realm message each, in display order. Why: the client's box is at most
+  75 pixels high (Character.lua `HelperServerMessages`, about five lines of CRB_Interface10_B),
+  so three titles leave room for one that wraps. Where: `BezgelorProtocol.Notices`
+  (`@character_select_limit`). Status: guess, to tune in the client test.
+- **At most 5 notices in game per login,** in display order. Why: a long list must not flood
+  the chat at login. Where: `BezgelorProtocol.Notices` (`@in_world_limit`). Status: designed.
+- **In game they arrive 5 s after the login world entry** (not after a teleport's re-entry).
+  Why: the addons that show them (ChatLog, FloatTextPanel) load behind the loading screen; a
+  broadcast fired before they register would be lost. 5 s is a guess at "after the UI is up".
+  Where: `config :bezgelor_world, :notices, delay_ms:` (default in `BezgelorWorld.Notices`).
+  Status: guess, to tune in the client test.
+- **A chat notice is a tier Low broadcast (chat line); a window notice is tier High (the
+  realm broadcast window and a chat line) the first time an account sees its current version,
+  then tier Low.** Why: a window at every login would nag; editing the text (title, body or
+  link) bumps the version so changed release notes are shown again. Where:
+  `BezgelorProtocol.Notices.in_world/2`, `BezgelorDb.Notices.mark_seen/2`, table
+  `notice_views`. Status: designed.
+- **In-game text is `Title: body link`.** Why: one line that reads naturally in chat and in the
+  window. Where: `BezgelorProtocol.Notices.text/1`. Status: designed.
+- **No `<`, `>` or `&` in a notice.** Why: the client puts the text inside its own markup (the
+  character select box with `SetAML`, the broadcast window inside a `<T>` tag), where those
+  characters break the line. Where: `BezgelorDb.Schema.Notice`. Status: taken from the client's
+  UI scripts.
+- **Lengths: title 100, body 1000, link 200 characters; links must start with http:// or
+  https://.** Why: a title is one character select line; the body is a paragraph; all fit the
+  client's wide strings (oracle-tested at the maximum). Where: `BezgelorDb.Schema.Notice`.
+  Status: designed.
+- **Edits reach the next login; nobody online is sent anything.** Why: the portal's existing
+  announcement (Server Operations, Broadcast) is the tool for "tell everyone now". Where:
+  `BezgelorPortalWeb.Admin.NoticesLive`. Status: designed.
+- **Managing notices needs `events.broadcast_message`,** the existing announcement permission,
+  rather than a new one. Why: notices are announcements, and existing roles get the page without
+  re-running the seeds. Where: the portal router (`:admin_notices`). Status: designed.
+- **No LiveEvent is lit in the Welcome window's Live Events box.** Why: all 27 rows the box can
+  show are retail events with fixed text (Double XP, Shade's Eve, store sales, Signature gifts),
+  none of which runs here; lighting one would tell players something untrue. The box shows the
+  client's own "no events" text. Where: nothing sends ServerPublicEventTriggerUiUpdates for a
+  type-16 public event. Status: designed.
+- **Seeded notices:** a draft "Release notes (draft)" window notice (placeholder text, never
+  shown until staff write it and publish), "Found a bug? Type !bug in chat" and "Be excellent to
+  each other" (chat lines, published). Why: the project owner's request; the release notes text
+  is the coordinator's to write. Where: migration `20261020120000_create_notices.exs`. Status:
+  user decision.
+
 ## Codebase scope (F1 cleanup)
 
 - **Handler registrations must use an opcode the client has.** An unknown

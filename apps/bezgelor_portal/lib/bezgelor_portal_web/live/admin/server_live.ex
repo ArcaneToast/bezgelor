@@ -8,7 +8,8 @@ defmodule BezgelorPortalWeb.Admin.ServerLive do
   - connected players, with kick
 
   Maintenance mode and the message of the day were removed in the F1 cleanup:
-  neither reached the game (see docs/research/2026-10-10-portal-audit.md).
+  neither reached the game (see docs/research/2026-10-10-portal-audit.md). Messages
+  shown at login are the login notices (`BezgelorPortalWeb.Admin.NoticesLive`).
   """
   use BezgelorPortalWeb, :live_view
 
@@ -132,6 +133,8 @@ defmodule BezgelorPortalWeb.Admin.ServerLive do
         <p class="text-sm text-base-content/70">
           Sent in game as a realm announcement (ServerRealmBroadcast, as NexusForever's
           <code>!broadcast message</code>).
+          For messages every player sees when they log in, use
+          <a href="/admin/notices" class="link link-primary">Login Notices</a>.
         </p>
 
         <form id="broadcast-form" phx-submit="send_broadcast" class="mt-4 space-y-4">

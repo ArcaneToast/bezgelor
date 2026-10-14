@@ -29,10 +29,10 @@ Data records: **reference 508, derived 10360, guess 5674** (16542 records).
 | Housing | 0 | 24 | 0 | 1 / 31 |
 | Crafting | 0 | 0 | 0 | 12 / 70 |
 | Economy and items | 1 | 2 | 5 | 18 / 159 |
-| Combat and classes | 0 | 0 | 0 | 18 / 121 |
+| Combat and classes | 0 | 0 | 0 | 18 / 122 |
 | Social | 0 | 0 | 0 | 12 / 93 |
-| Server and tooling | 0 | 0 | 0 | 209 / 434 |
-| **All** | 508 | 10360 | 5674 | 342 / 1335 |
+| Server and tooling | 0 | 0 | 0 | 211 / 445 |
+| **All** | 508 | 10360 | 5674 | 344 / 1347 |
 
 ## Instances and bosses
 
@@ -6152,7 +6152,7 @@ Guesses (2 of 3 records; reference 1, derived 0, guess 2):
 
 ### Chosen in code
 
-121 entries in the designed-values register: 18 guess or to tune, 81 designed with a stated basis, 14 deviations from NexusForever, 8 taken from the client.
+122 entries in the designed-values register: 18 guess or to tune, 81 designed with a stated basis, 14 deviations from NexusForever, 9 taken from the client.
 
 **Abilities: action sets, tiers, AMPs, stance**: 17 entries, 3 guess or to tune.
 
@@ -6181,7 +6181,7 @@ Guesses (2 of 3 records; reference 1, derived 0, guess 2):
 
 * Respawn by rank when the spawn has the importer's 300 s placeholder (designed from reference, to tune)
 
-**Spells: auras and effects**: 40 entries, 6 guess or to tune.
+**Spells: auras and effects**: 41 entries, 6 guess or to tune.
 
 * Interrupt armor recharges a point every InterruptArmor_RechargeTime (property 45) after the last point was taken, RechargeCount (46) points at a time; 5000 m... (designed, to tune)
 * Interrupt armor (designed, to tune)
@@ -6226,7 +6226,7 @@ Guesses (2 of 3 records; reference 1, derived 0, guess 2):
 
 ### Chosen in code
 
-434 entries in the designed-values register: 209 guess or to tune, 192 designed with a stated basis, 1 deviations from NexusForever, 32 taken from the client.
+445 entries in the designed-values register: 211 guess or to tune, 201 designed with a stated basis, 1 deviations from NexusForever, 32 taken from the client.
 
 **Account security: 2-Step Verification (#21)**: 12 entries, 1 guess or to tune.
 
@@ -6300,6 +6300,11 @@ Guesses (2 of 3 records; reference 1, derived 0, guess 2):
 * Exit portal 54969 at WorldLocation2 46459 when Ohmna dies (guess)
 
 **Logging, testing and tooling**: 2 entries, 0 guess or to tune.
+
+**Login notices (character select and in game)**: 11 entries, 2 guess or to tune.
+
+* Character select shows the titles of the first 3 active notices (guess, to tune in the client test)
+* In game they arrive 5 s after the login world entry (guess, to tune in the client test)
 
 **Network and session**: 8 entries, 2 guess or to tune.
 

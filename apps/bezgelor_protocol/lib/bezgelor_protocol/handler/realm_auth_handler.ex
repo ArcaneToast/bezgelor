@@ -14,6 +14,9 @@ defmodule BezgelorProtocol.Handler.RealmAuthHandler do
   5. Select an online realm
   6. Generate session key for world server
   7. Send ServerAuthAccepted, ServerRealmMessages, ServerRealmInfo
+
+  ServerRealmMessages carries the titles of the active login notices, which the client lists
+  at character select (`BezgelorProtocol.Notices`, docs/design/login-notices.md).
   """
 
   @behaviour BezgelorProtocol.Handler
@@ -62,6 +65,22 @@ defmodule BezgelorProtocol.Handler.RealmAuthHandler do
     end
   end
 
+  # The login notices for the character select box. A notice problem never blocks a login.
+  defp realm_messages(account_id) do
+    packet = BezgelorProtocol.Notices.realm_messages(BezgelorDb.Notices.active())
+
+    if packet.messages != [] do
+      Logger.debug("[Notices] #{length(packet.messages)} realm messages for account #{account_id}")
+      :telemetry.execute([:bezgelor, :notice, :realm_messages], %{count: length(packet.messages)}, %{})
+    end
+
+    packet
+  rescue
+    e ->
+      Logger.warning("[Notices] realm messages skipped: #{Exception.message(e)}")
+      %ServerRealmMessages{messages: []}
+  end
+
   defp validate_build(@expected_build), do: :ok
   defp validate_build(_), do: {:error, :version_mismatch}
 
@@ -75,7 +94,7 @@ defmodule BezgelorProtocol.Handler.RealmAuthHandler do
          {:ok, session_key} <- generate_session_key(account) do
       # Build responses
       accepted = %ServerAuthAccepted{}
-      messages = %ServerRealmMessages{messages: []}
+      messages = realm_messages(account.id)
       realm_info = build_realm_info(account, realm, session_key)
 
       # Update session data
