@@ -26,13 +26,13 @@ Data records: **reference 564, derived 10224, guess 6227** (17015 records).
 | Quests, paths and progression | 0 | 107 | 235 | 10 / 108 |
 | New player experience | 0 | 43 | 94 | 5 / 23 |
 | PvP | 4 | 23 | 30 | 24 / 63 |
-| Housing | 0 | 24 | 0 | 1 / 31 |
+| Housing | 0 | 24 | 0 | 3 / 35 |
 | Crafting | 0 | 0 | 0 | 12 / 70 |
 | Economy and items | 1 | 2 | 5 | 18 / 159 |
 | Combat and classes | 0 | 0 | 0 | 18 / 122 |
 | Social | 0 | 0 | 0 | 12 / 93 |
 | Server and tooling | 0 | 1 | 0 | 262 / 512 |
-| **All** | 564 | 10224 | 6227 | 395 / 1416 |
+| **All** | 564 | 10224 | 6227 | 397 / 1420 |
 
 ## Instances and bosses
 
@@ -6598,11 +6598,13 @@ None.
 
 ### Chosen in code
 
-31 entries in the designed-values register: 1 guess or to tune, 25 designed with a stated basis, 3 deviations from NexusForever, 2 taken from the client.
+35 entries in the designed-values register: 3 guess or to tune, 27 designed with a stated basis, 3 deviations from NexusForever, 2 taken from the client.
 
-**Housing**: 31 entries, 1 guess or to tune.
+**Housing**: 35 entries, 3 guess or to tune.
 
 * Decor positions are checked against a box of ±1024 horizontally and -4096..4096 vertically around the property origin (designed; to tune)
+* The pad's unit is invisible (guess; client check)
+* Leaving housing with no stored place (guess)
 
 ## Crafting
 

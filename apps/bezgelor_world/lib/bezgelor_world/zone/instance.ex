@@ -3454,6 +3454,7 @@ defmodule BezgelorWorld.Zone.Instance do
     |> update_quests(guid, activated.(PlayerPaths))
     |> ActivityHooks.used(guid, :activate, unit_id, &script_effect/2)
     |> ScriptHooks.unit_used(guid, :activate, unit_id, &script_effect/2)
+    |> BezgelorWorld.Zone.HousingExit.used(guid, unit_id)
     |> path_unit(guid, unit_id)
   end
 

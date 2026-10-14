@@ -15,6 +15,7 @@ defmodule BezgelorWorld.E2E.HousingSessionTest do
   alias BezgelorDb.Housing, as: Db
   alias BezgelorProtocol.{PacketWriter, TcpListener}
   alias BezgelorWorld.{Housing, Instances, TestClient}
+  alias BezgelorWorld.Zone.Instance
 
   @moduletag timeout: 400_000
 
@@ -264,5 +265,71 @@ defmodule BezgelorWorld.E2E.HousingSessionTest do
     assert %{x: 45.0} = BezgelorDb.Repo.get(BezgelorDb.Schema.ResidenceDecor, decor.id)
 
     Enum.each([o, n], &TestClient.close/1)
+  end
+  # ClientGameCommand (the recall menu's EscapeHouse is 0x14) and ClientActivateUnitCast.
+  defp game_command(client, command) do
+    payload =
+      PacketWriter.new()
+      |> bits(command, 32)
+      |> bits(0, 4)
+      |> bits(0, 4)
+      |> bits(0, 32)
+      |> PacketWriter.to_binary()
+
+    TestClient.send_packet(client, :client_game_command, payload)
+  end
+
+  defp activate_pad(client, character_id) do
+    {world_id, instance_id} = key_of(character_id)
+    zone = Instance.via_tuple(world_id, instance_id)
+    guid = :sys.get_state(zone).housing.exit_teleporter
+    payload = <<1::little-32, guid::little-32>>
+    TestClient.send_packet(client, :client_activate_unit_cast, payload)
+  end
+
+  test "bug report 1: the exit teleporter and the Escape button take the player back to where it came from",
+       ctx do
+    {o, <<rid::little-64, _::binary>>} = enter(ctx.port, ctx.owner)
+    assert rid > 0
+    start_world = ctx.owner.character.world_id
+
+    # Home, then the exit teleporter (Creature2 6153, the Activate spell).
+    o = chat(o, "!house")
+    {o, @house} = change_world(o)
+    o = TestClient.send_packet(o, :client_entered_world, <<0::little-16>>)
+    {o, _} = TestClient.expect(o, :server_player_entered_world, 60_000)
+    {o, inbox} = TestClient.collect(o, 1_500)
+
+    # The pad is a creature the client is sent; the real client's parser takes its create.
+    {world_id, instance_id} = key_of(ctx.owner.character.id)
+    pad = :sys.get_state(Instance.via_tuple(world_id, instance_id)).housing.exit_teleporter
+
+    assert [{:server_entity_create, create}] =
+             Enum.filter(inbox, fn
+               {:server_entity_create, <<^pad::little-32, _::binary>>} -> true
+               _ -> false
+             end)
+             |> Enum.take(1)
+
+    if BezgelorProtocol.ClientOracle.available?(),
+      do: assert(:ok = BezgelorProtocol.ClientOracle.accepts?(:server_entity_create, create))
+
+    o = TestClient.clear(o)
+    o = activate_pad(o, ctx.owner.character.id)
+    {o, ^start_world} = change_world(o)
+    o = loaded(o)
+    assert {x, _y, z} = BezgelorDb.Characters.get_character(ctx.owner.character.id) |> then(&{&1.location_x, &1.location_y, &1.location_z})
+    assert_in_delta x, elem(@position, 0), 1.0
+    assert_in_delta z, elem(@position, 2), 1.0
+
+    # Home again, and out by the recall menu's EscapeHouse (the housing bar's Escape).
+    o = chat(o, "!house")
+    {o, @house} = change_world(o)
+    o = loaded(o)
+    o = game_command(o, 0x14)
+    {o, ^start_world} = change_world(o)
+    o = loaded(o)
+
+    Enum.each([o], &TestClient.close/1)
   end
 end
