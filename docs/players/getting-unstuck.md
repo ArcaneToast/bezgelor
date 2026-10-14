@@ -47,3 +47,8 @@ that traps several players is a hole in the map, and we can fix it. If you can, 
 after you land and say what you were doing ([how to report a bug](reporting-bugs.md)).
 
 Nothing else about you is recorded by `!stuck`: not your chat, not your e-mail address.
+
+## See also
+
+- [Getting around](getting-around.md) — sprinting, dashing, Transmat Terminals, Recall and
+  leaving your house.

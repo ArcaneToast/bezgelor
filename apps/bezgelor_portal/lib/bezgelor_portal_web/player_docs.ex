@@ -25,7 +25,9 @@ defmodule BezgelorPortalWeb.PlayerDocs do
     {"how-complete-is-it", "how-complete-is-it.md",
      "!progress shows how far along the place you are in is compared with the original game, and what we had to guess about the creature you are looking at."},
     {"remembering-the-original", "remembering-the-original.md",
-     "Played WildStar when it was live? !remember records what you recall, with where you stood, so we can check it against other sources."}
+     "Played WildStar when it was live? !remember records what you recall, with where you stood, so we can check it against other sources."},
+    {"getting-around", "getting-around.md",
+     "Sprint with Shift, dash by double-tapping a movement key, set a recall point at a Transmat Terminal, recall home, and leave your house from the pad at your plot."}
   ]
 
   for {_, file, _} <- @pages do
