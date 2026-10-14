@@ -37,6 +37,16 @@ defmodule BezgelorProtocol.NoticesTest do
     assert Notices.text(n(1, %{title: "Only a title", body: ""})) == "Only a title"
   end
 
+  test "text keeps a chat line on one line; the window text breaks lines with AML" do
+    notice = n(1, %{title: "Release notes", body: "New: five adventures.\nFixed: houses.", link: "https://x.example/n"})
+    assert Notices.text(notice) == "Release notes: New: five adventures. Fixed: houses. https://x.example/n"
+
+    assert Notices.window_text(notice) ==
+             "Release notes<BR /><BR />New: five adventures.<BR />Fixed: houses.<BR /><BR />https://x.example/n"
+
+    assert Notices.window_text(n(1, %{title: "Only a title", body: ""})) == "Only a title"
+  end
+
   test "broadcast bytes: tier 0 for the window, 2 for a chat line, then the text" do
     for {tier, code} <- [high: 0, low: 2] do
       packet = Notices.broadcast(n(1, %{title: "Hi", body: "there"}), tier)
@@ -44,7 +54,8 @@ defmodule BezgelorProtocol.NoticesTest do
       {:ok, w} = ServerRealmBroadcast.write(packet, PacketWriter.new())
       r = PacketReader.new(PacketWriter.to_binary(w))
       assert {:ok, ^code, r} = PacketReader.read_bits(r, 2)
-      assert {:ok, "Hi: there", _} = PacketReader.read_wide_string(r)
+      expected = if tier == :high, do: "Hi<BR /><BR />there", else: "Hi: there"
+      assert {:ok, ^expected, _} = PacketReader.read_wide_string(r)
     end
   end
 end

@@ -118,7 +118,7 @@ defmodule BezgelorWorld.E2E.NoticesSessionTest do
 
     {client, first} = broadcast(client)
     {client, second} = broadcast(client)
-    assert first == {0, "Release 0.2: Adventures and world bosses."}
+    assert first == {0, "Release 0.2<BR /><BR />Adventures and world bosses."}
     assert second == {2, "Found a bug? Type !bug in chat"}
 
     # No third notice (the draft).

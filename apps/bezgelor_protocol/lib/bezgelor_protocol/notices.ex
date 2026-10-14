@@ -59,14 +59,35 @@ defmodule BezgelorProtocol.Notices do
 
   @doc "The notice as one ServerRealmBroadcast at `tier`."
   @spec broadcast(Notice.t(), :high | :low) :: struct()
+  def broadcast(%Notice{} = n, :high), do: ServerRealmBroadcast.new(:high, window_text(n))
   def broadcast(%Notice{} = n, tier), do: ServerRealmBroadcast.new(tier, text(n))
 
-  @doc "The notice's in-game text: `Title: body link`."
+  @doc "The notice's chat text, on one line: `Title: body link` (line breaks in the body become spaces)."
   @spec text(Notice.t()) :: String.t()
   def text(%Notice{title: title, body: body, link: link}) do
+    body = if blank?(body), do: body, else: body |> String.split(~r/\r?\n/, trim: true) |> Enum.map_join(" ", &String.trim/1)
+
     [title <> if(blank?(body), do: "", else: ": " <> body), link]
     |> Enum.reject(&blank?/1)
     |> Enum.join(" ")
+  end
+
+  # The client's broadcast window renders its text as AML inside a <T> tag
+  # (FloatTextPanel.lua `OnRealmBroadcastTierHigh`). A raw newline does not break
+  # a line in AML; `<BR />` does (ZoneMap.lua builds lines with it). So the window
+  # gets the title, a blank line, the body with each of its lines kept, and the link.
+  @br "<BR />"
+
+  @doc "The notice's window text: title, blank line, body lines, blank line, link (AML line breaks)."
+  @spec window_text(Notice.t()) :: String.t()
+  def window_text(%Notice{title: title, body: body, link: link}) do
+    body_lines =
+      if blank?(body), do: [], else: body |> String.split(~r/\r?\n/) |> Enum.map(&String.trim_trailing/1)
+
+    [[title], body_lines, if(blank?(link), do: [], else: [link])]
+    |> Enum.reject(&(&1 == []))
+    |> Enum.map(&Enum.join(&1, @br))
+    |> Enum.join(@br <> @br)
   end
 
   defp blank?(s), do: s in [nil, ""]
