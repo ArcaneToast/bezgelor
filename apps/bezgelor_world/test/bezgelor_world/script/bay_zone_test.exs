@@ -423,6 +423,7 @@ defmodule BezgelorWorld.Script.BayZoneTest do
       assert charged?(zone, player)
       assert_action(zone, {:apply_aura, ^player, 79_388})
       assert_action(zone, {:apply_aura, ^player, 76_100})
+      packets_for(300)
       _ = node
       activate(zone, player, 67_599)
       refute charged?(zone, player)
@@ -430,22 +431,28 @@ defmodule BezgelorWorld.Script.BayZoneTest do
       assert script_errors(zone) == []
     end
 
-    test "an Unstable Node explodes after its cast and hurts the mobs in the circle and the players who stayed" do
+    test "an Unstable Node explodes after its cast and hurts the mobs in the circle and the players who stayed, not the ones outside it" do
       {zone, player} = adventure_zone()
       play_intro(zone, player)
       step_until(zone, fn -> unit(zone, 67_602) != nil and unit(zone, 67_752) != nil end, "a node and a rockpaw")
       drain(zone, player, 67_481)
       node = unit(zone, 67_602)
-      pawn = unit(zone, 67_752)
-      hp = fn -> hd(of_ids(zone, [67_752])).entity.health end
-      before = hp.()
+      far = unit(zone, 67_752)
+      # a mob standing on the node
+      Instance.scripts(zone, {:signal_maps, :spawn, {67_752, node.position, 50, nil}})
+      near = eventually(fn -> Enum.find(of_ids(zone, [67_752]), &(&1.entity.position == node.position)) end, 3_000)
+      assert near, "the mob on the node"
       move(zone, player, node.position)
-      # (the rockpaw is not in the circle: it must be left alone, the player is in it and is hurt)
       call(zone, :on_activate, [view(player), node, :activate])
       assert_action(zone, {:cast, _, 76_218, :self})
       call(zone, :on_timer, [{:bomb, node.guid}, %{at: node.position, cfg: adv()["interactables"]["67602"]}])
+      near_guid = near.entity.guid
+      far_guid = far.guid
+      assert_action(zone, {:hurt, ^near_guid, _, nil})
       assert_action(zone, {:hurt, ^player, _, nil})
-      assert hp.() == before or pawn.position != node.position
+      node_guid = node.guid
+      assert_action(zone, {:despawn, ^node_guid})
+      refute Enum.any?(actions(zone), &match?({_, {:hurt, ^far_guid, _, _}}, &1))
     end
 
     test "an augmented creature is mind-controlled for the length of the charge: it takes the group's side, hurts what is hostile near it, and is hostile again afterwards" do
@@ -544,6 +551,7 @@ defmodule BezgelorWorld.Script.BayZoneTest do
       assert s.room and s.battery == 2
       call(zone, :on_timer, [:flood, nil])
       assert eventually(fn -> length(flood_casts(zone)) == 3 end, 2_000), "three quadrants flood: #{inspect(flood_casts(zone))}"
+      packets_for(500)
       assert length(Enum.uniq(flood_casts(zone))) == 3
       drain(zone, player, 68_600)
       assert map_state(zone).battery == 1
@@ -636,6 +644,9 @@ defmodule BezgelorWorld.Script.BayZoneTest do
       call(zone, :on_timer, [{:corridor, "t1"}, nil])
       assert eventually(fn -> length(spawns_of(zone, 56_572)) > n0 end, 2_000), "the strips of the first set"
       assert_action(zone, {:cast, {:spawned, _}, 78_094, {:spawned, _}})
+      # the warning and then the strip (Defense Grid): both accepted by the client's parser
+      assert eventually(fn -> Enum.any?(actions(zone), &match?({_, {:cast, {:spawned, _}, 77_722, {:spawned, _}}}, &1)) end, 3_000), "the strip falls"
+      packets_for(500)
       # one thumper of the set controlled is not enough, both are
       [a, b] = for t <- adv()["corridors"] |> Enum.find(&(&1["id"] == "t1")) |> get_in(["control", "at"]), do: t
       thumper_at = fn at -> Enum.find(of_ids(zone, [68_565]), fn c -> {x, _, z} = c.entity.position; abs(x - Enum.at(at, 0)) < 1.0 and abs(z - Enum.at(at, 2)) < 1.0 end) end

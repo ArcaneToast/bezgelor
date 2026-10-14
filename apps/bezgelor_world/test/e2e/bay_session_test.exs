@@ -181,6 +181,9 @@ defmodule BezgelorWorld.E2E.BaySessionTest do
     assert eventually(fn -> event(key, 672) end), "the intro"
     assert eventually(fn -> length(creatures(key, 69_994, {-3270.67, -968.3, -5949.88}, 40.0)) == 3 end), "three attackers"
     assert status(key, 673, 5245) == :active
+    # Herald Anku'mar stands at the arrival (a static spawn) with the way out beside it
+    assert eventually(fn -> creatures(key, 68_376, {-3257.45, -968.27, -5945.92}, 10.0) != [] end), "Herald Anku'mar"
+    assert eventually(fn -> creatures(key, 36_869, {-3299.86, -968.17, -5931.95}, 10.0) != [] end), "the exit portal"
 
     # The intro and the Trial of Will are skipped by the GM: Team Alpha waits on the overlook
     client = chat(client, "!script signal skip")
