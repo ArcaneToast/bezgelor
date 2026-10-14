@@ -68,6 +68,15 @@ defmodule BezgelorProtocol.CreatureMovement do
     ]
   end
 
+  @doc """
+  Turn a creature to face `rotation` (`{yaw, pitch, roll}`, what it was spawned
+  with): for a creature that has been fighting (the client otherwise keeps it
+  facing the last unit it turned to) or has just respawned.
+  """
+  @spec face_commands({float(), float(), float()}, boolean()) :: [map()]
+  def face_commands({_, _, _} = rotation, blend \\ true),
+    do: [%{type: :set_rotation, rotation: rotation, blend: blend}]
+
   @doc "Commands that stop a creature where it is (e.g. a patrol interrupted by combat)."
   @spec stop_commands({float(), float(), float()}) :: [map()]
   def stop_commands(position) do

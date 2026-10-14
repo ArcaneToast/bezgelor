@@ -190,12 +190,6 @@ defmodule BezgelorWorld.Zone.Creatures do
 
     case spawn_creature_from_def(spawn_def, cs.world_id) do
       {:ok, creature_state} ->
-        creature_state =
-          case spawn_def[:rotation] do
-            {_, _, _} = rotation -> put_in(creature_state.entity.rotation, rotation)
-            _ -> creature_state
-          end
-
         # Static entities (doors, objects) don't wander; scripted units stand
         # still until their script moves them.
         creature_state = %{creature_state | ai: AI.new(creature_state.spawn_position, wander_enabled: false)}
@@ -414,7 +408,11 @@ defmodule BezgelorWorld.Zone.Creatures do
             position: creature_state.spawn_position
         }
 
-        broadcast_entity_commands(guid, CreatureMovement.stop_commands(new_entity.position))
+        broadcast_entity_commands(
+          guid,
+          CreatureMovement.stop_commands(new_entity.position) ++ CreatureCombat.facing_commands(creature_state, false)
+        )
+
         broadcast_to_viewers(guid, death_state(guid, false, new_entity.health))
         broadcast_to_viewers(guid, health_update(guid, new_entity.health))
 
@@ -1116,6 +1114,7 @@ defmodule BezgelorWorld.Zone.Creatures do
           faction: spawn_def[:faction1] || creature2_faction(creature_id) || faction_to_int(template.faction),
           level: level,
           position: position,
+          rotation: spawn_rotation(spawn_def[:rotation]),
           creature_id: creature_id,
           health: max_health,
           max_health: max_health
@@ -1140,6 +1139,15 @@ defmodule BezgelorWorld.Zone.Creatures do
          }}
     end
   end
+
+  # The facing a spawn was captured with (NexusForever creature.Rotation: yaw,
+  # pitch, roll in radians; yaw first), as the entity's rotation. It is what
+  # ServerEntityCreate's SetRotation sends and what a creature returns to when
+  # it leaves a fight (`CreatureCombat`). Spawn definitions carry a list (the
+  # static data) or a tuple (scripts); none means north (0, 0, 0).
+  defp spawn_rotation([x, y, z]) when is_number(x) and is_number(y) and is_number(z), do: {x / 1, y / 1, z / 1}
+  defp spawn_rotation({x, y, z}) when is_number(x) and is_number(y) and is_number(z), do: {x / 1, y / 1, z / 1}
+  defp spawn_rotation(_), do: {0.0, 0.0, 0.0}
 
   # NexusForever entity_stats Level (stat 10), as sent in ServerEntityCreate.
   defp spawn_level(spawn_def, default) do

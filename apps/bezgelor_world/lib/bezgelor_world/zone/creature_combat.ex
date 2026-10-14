@@ -124,7 +124,8 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
           do: {d, guid, player}
 
     # A script's passive flag: it only fights back.
-    if candidates == [] or Map.get(flags, :passive, false) or not attacks?(creature_state) do
+    if candidates == [] or Map.get(flags, :passive, false) or scene_creature?(creature_state) or
+         not attacks?(creature_state) do
       nil
     else
       unit = Unit.from_creature(creature_state)
@@ -140,6 +141,29 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
              do: guid
         end)
       end
+    end
+  end
+
+  @doc """
+  Is this creature part of a quest scene? Creature2 `prerequisiteIdVisibility`
+  names a prerequisite (usually a quest's state) the client checks to show or
+  hide the creature: it belongs to a scene that only some players see (a
+  captive, a wounded trooper, or a Stormwing Striker beside the XAS Researcher
+  in Skywatch, visible while "Skywatch Must Hold" is not taken). The server
+  doesn't run those scenes, and a standing scene creature that attacks every
+  passer-by is not what the captures show, so it does not start fights; it still
+  fights back, and a quest can still ask for it to be killed. Designed
+  (docs/design/designed-values.md, Combat: creatures). A scripted unit (one with
+  script flags) is its script's business and keeps the plain rules.
+  """
+  @spec scene_creature?(map()) :: boolean()
+  def scene_creature?(creature_state) do
+    with false <- Map.has_key?(creature_state, :script_flags),
+         id when is_integer(id) <- get_in(creature_state, [:entity, Access.key(:creature_id)]),
+         {:ok, %{prerequisiteIdVisibility: visibility}} when is_integer(visibility) <- Store.get_creature_full(id) do
+      visibility != 0
+    else
+      _ -> false
     end
   end
 
@@ -569,13 +593,30 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   defp arrive(c, home) do
     health = c.entity.max_health || c.entity.health
 
-    send_commands(c, CreatureMovement.stop_commands(home))
+    send_commands(c, CreatureMovement.stop_commands(home) ++ facing_commands(c))
     send_to_viewers(c, %ServerEntityHealthUpdate{unit_id: guid(c), health: health})
 
     %{c | ai: AI.complete_evade(c.ai), entity: %{c.entity | position: home, health: health}}
     |> Map.put(:move, nil)
     |> Map.put(:leash_position, nil)
   end
+
+  @doc """
+  The commands that turn a creature back to the direction it was spawned
+  facing, for a creature that stands where it was put (after a fight: the
+  client keeps it facing the last unit it turned to; after a respawn). A
+  patroller or wanderer faces where it walks, so gets none.
+  """
+  @spec facing_commands(map(), boolean()) :: [map()]
+  def facing_commands(creature_state, blend \\ true)
+
+  def facing_commands(%{ai: ai, entity: %{rotation: {_, _, _} = rotation}}, blend) do
+    if ai.wander_enabled or ai.patrol_spline != nil or length(ai.patrol_waypoints) > 1,
+      do: [],
+      else: CreatureMovement.face_commands(rotation, blend)
+  end
+
+  def facing_commands(_creature_state, _blend), do: []
 
   # -- movement ---------------------------------------------------------------------
 
