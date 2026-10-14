@@ -183,3 +183,30 @@ station, taxi, archive unlock, path mission link) and not a path mission unit
 beacon's ServerEntityCreate has no scene-prop mark, keeps StateDefault, is
 byte-identical to the unmarked packet and is accepted by the client's parser;
 no Soldier beacon, holdout unit or datacube is a scene prop.
+
+## Follow-up 2: `!path mission reset 3181` crashed the client
+
+**What the reset sent** (before this fix, in order): ServerPathInitialise,
+ServerPathEpisodeProgress for every episode with progress, the current
+episode's ServerPathEpisodeProgress (3181 fresh), ServerPathSetCurrentEpisode,
+then ServerQuestSpellShortcut removing 58012 (reason 0, 3181). Each message
+parses (oracle). The crash is in what the client does with them: the
+ServerPathInitialise handler (`0x1404927d0`, case 0x06BC) allocates a new
+player path object and deletes the old one with all its PathMission objects
+(virtual destructor on `[0x140c65970]`), and the path tracker's tool button
+(TSMBar content = the old `pmMission`, PathTracker.lua `SetContentId`) still
+pointed at it; the shortcut removal then fires `PlayerPathMissionUpdate`, and
+the tracker reads the freed mission. Retail never reset a path mid-session
+with a mission tool on the tracker; the client clears its spell shortcuts
+itself on a world change (`0x1403ba4a0` from `0x1403b6de0`).
+
+**Fix.** `reset_mission/2` saves the fresh mission and sends only the tool's
+removal (the mission is still known to the client); the client sees the reset
+at the next map entry, and the command says so. Tool removals now go out before
+the mission update (completion) or the path log (path change, unlock) that
+causes them. `!path mission complete` sends the removal, then the completing
+update, then the rewards: no path log.
+
+**Character 1.** The crashed reset had already saved 3181 as new (0 of 9, not
+started; checked in bezgelor_dev at 22:46:42 UTC), so logging in again shows the
+mission unstarted and the beacon usable. No database change is needed.

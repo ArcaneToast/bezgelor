@@ -652,7 +652,8 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
     case Integer.parse(id) do
       {n, ""} when n > 0 ->
         zone_cast(state, &Instance.path(&1, &2, {:reset_mission, n}))
-        reply(state, "Resetting path mission #{n}.")
+        # The client has no "un-start"; a fresh path log mid-session crashed it (PlayerPaths.reset_mission/2).
+        reply(state, "Resetting path mission #{n}. Your client shows it after you relog or change zone.")
 
       _ ->
         reply(state, @path_usage)

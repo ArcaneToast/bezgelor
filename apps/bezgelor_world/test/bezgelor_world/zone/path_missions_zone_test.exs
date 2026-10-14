@@ -222,10 +222,22 @@ defmodule BezgelorWorld.Zone.PathMissionsZoneTest do
     @emp_athizer 58_012
     @crimson_spiderbot 18_901
 
-    defp await_completed(mission) do
-      case await_mission(mission) do
-        %{completed: true} = update -> update
-        _ -> await_completed(mission)
+    # The packets before the update that completes `mission`, and that update.
+    defp completion_sequence(mission, seen \\ []) do
+      receive do
+        {:sent, :server_path_mission_update, data, verdict} ->
+          assert verdict == :ok
+
+          case mission_update(data) do
+            %{id: ^mission, completed: true} = update -> {Enum.reverse(seen), update}
+            _ -> completion_sequence(mission, seen)
+          end
+
+        {:sent, op, data, verdict} ->
+          assert verdict == :ok, "#{op} rejected by the client: #{inspect(verdict)}"
+          completion_sequence(mission, [{op, data} | seen])
+      after
+        60_000 -> flunk("#{mission} never completed")
       end
     end
 
@@ -257,10 +269,11 @@ defmodule BezgelorWorld.Zone.PathMissionsZoneTest do
         Instance.damage_creature(zone, unit, guid, 1_000_000)
       end
 
-      assert %{flags: 9} = await_completed(@swat)
+      # The gun leaves the tracker before the completing update (the client still knows the mission).
+      {before, %{flags: 9}} = completion_sequence(@swat)
 
-      assert %{spell: @emp_athizer, source: @swat, add: false} =
-               shortcut(await_packet(:server_quest_spell_shortcut, 30_000))
+      assert [%{spell: @emp_athizer, source: @swat, add: false}] =
+               for({:server_quest_spell_shortcut, data} <- before, do: shortcut(data))
 
       # A completed mission's beacon does nothing.
       Instance.activate_unit(zone, guid, beacon, :plain)
@@ -298,7 +311,7 @@ defmodule BezgelorWorld.Zone.PathMissionsZoneTest do
   end
 
   describe "admin (online character)" do
-    test "state, complete and reset through the zone; reset resends the path log" do
+    test "state, complete and reset through the zone; reset sends no path log mid-session" do
       {zone, _guid} = start(0, 9_101_030)
       assert {:ok, %{active: 0, episode: 8}} = Instance.path_admin(zone, 9_101_030, :state)
 
@@ -310,8 +323,9 @@ defmodule BezgelorWorld.Zone.PathMissionsZoneTest do
       assert {:ok, %{missions: %{33 => %{completed: false}}}} =
                Instance.path_admin(zone, 9_101_030, {:reset_mission, 33})
 
-      _ = await_packet(:server_path_initialise)
-      _ = await_packet(:server_path_episode_progress)
+      # A fresh path log mid-session deletes the client's missions under the tracker
+      # (client crash 2026-10-14): the reset shows at the next map entry instead.
+      refute_receive {:sent, :server_path_initialise, _, _}, 500
       refute MemoryStore.dump(9_101_030).missions[33].completed
       assert {:error, :not_here} = Instance.path_admin(zone, 1, :state)
     end

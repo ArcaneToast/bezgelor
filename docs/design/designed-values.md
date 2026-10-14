@@ -1540,6 +1540,18 @@ See `docs/research/2026-10-14-soldier-beacons-swat.md`.
   mission), so a tester who killed a spiderbot first lost the beacon and its
   path marker (client test 2026-10-14). Where: `path/missions.ex`
   `awaits_beacon?/2`, used by `zone/player_paths.ex`. Status: designed.
+- **No path log mid-session; tools leave the tracker first.** An admin
+  mission reset (`!path mission reset`, the portal) saves the fresh state and
+  only takes the mission's tool off the tracker; the client sees the reset at
+  its next map entry. Tool removals go out before the mission update or path
+  log that causes them (completion, path change, unlock). Basis: the client's
+  ServerPathInitialise handler (`0x1404927d0`) deletes the old path object and
+  its PathMission objects, which the tracker's tool button still held: the
+  reset crashed the client (2026-10-14); the client has no message that
+  un-starts a mission, and it clears its spell shortcuts itself on a world
+  change (`0x1403ba4a0`, called from the world reset `0x1403b6de0`). Where:
+  `zone/player_paths.ex` `reset_mission/2`, `sync_shortcuts/2`,
+  `clear_shortcuts/1`. Status: derived (client).
 - **A SWAT mission's tool spell:** the Spell4 tagged `M<mission>` in its
   designer description that no other tagged spell casts by proxy, skipping
   NOT USED/DEPRECATED/TEST rows; of several, a Path - Soldier spell
