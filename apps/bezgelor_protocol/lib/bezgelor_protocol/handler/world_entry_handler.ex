@@ -112,7 +112,9 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
 
     # The quest log (NexusForever QuestManager.SendInitialPackets). The zone
     # instance loads the same log from the quest store when the player enters.
-    quest_log = PlayerQuests.load(character)
+    # The communicator actions the client sent while loading (before this packet)
+    # are applied to it: BezgelorWorld.Quest.EarlyCalls.
+    {quest_log, early_quest_changes} = PlayerQuests.load(character, session[:pending_communicator] || [])
     quest_packet_data = encode(QuestLog.init_packet(quest_log))
     # The Accepted quests' SpellSuccess objectives put their spells on the tracker.
     quest_ability_packets = BezgelorWorld.Quest.Abilities.entry_packets(quest_log)
@@ -205,7 +207,7 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
 
     # NexusForever Player.OnEnteredWorld: the teleport (if any) is complete.
     state =
-      update_in(state.session_data, &Map.drop(&1, [:pending_teleport, :carried_cooldowns]))
+      update_in(state.session_data, &Map.drop(&1, [:pending_teleport, :carried_cooldowns, :pending_communicator]))
 
     # 5. Creatures near the player; registers this connection's visible set so
     # later movement updates and creature movement stay in sync (CreatureView).
@@ -223,7 +225,7 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
     # by the zone right after.
     final_packets =
       creature_packets ++
-        quest_init(login?, quest_packet_data) ++
+        quest_init(login?, quest_packet_data, early_quest_changes) ++
         quest_ability_packets ++
         [{:server_player_entered_world, encode(%ServerPlayerEnteredWorld{})}]
 
@@ -240,8 +242,10 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
   # does not touch the quest log (its handler never reaches the quest manager); changes
   # in play go out as they happen (ServerQuestStateChange and the objective updates).
   # NexusForever sends it on every map entry.
-  defp quest_init(true, data), do: [{:server_quest_list, data}]
-  defp quest_init(false, _data), do: []
+  # After a world change the quests the client mentioned while loading go out as
+  # state changes (login's ServerQuestInit already carries them).
+  defp quest_init(true, data, _changes), do: [{:server_quest_list, data}]
+  defp quest_init(false, _data, changes), do: changes
 
   defp leave_other_zone(nil, _zone_key, _guid), do: :ok
   defp leave_other_zone(zone_key, zone_key, _guid), do: :ok

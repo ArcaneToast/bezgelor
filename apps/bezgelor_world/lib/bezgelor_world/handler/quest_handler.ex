@@ -176,17 +176,56 @@ defmodule BezgelorWorld.Handler.QuestHandler do
   end
 
   defmodule CommunicatorAction do
-    @moduledoc "ClientCommunicatorAction (0x0360) -> Mentioned quest (QuestManager.QuestMention)."
+    @moduledoc """
+    ClientCommunicatorAction (0x0360) -> Mentioned quest (QuestManager.QuestMention).
+
+    The client sends it as soon as it has loaded a world, before
+    ClientEnteredWorld (at login and after a world change): with a character
+    selected but not yet in the world the action is kept in the session
+    (`BezgelorWorld.Quest.EarlyCalls`) and applied by the world entry.
+    """
     @behaviour BezgelorProtocol.Handler
 
+    alias BezgelorProtocol.PacketReader
     alias BezgelorProtocol.Packets.World.ClientCommunicatorAction
     alias BezgelorWorld.Handler.QuestHandler
+    alias BezgelorWorld.Quest.EarlyCalls
+
+    require Logger
 
     @impl true
     def handle(payload, state) do
-      QuestHandler.dispatch(ClientCommunicatorAction, payload, state, fn zone, guid, packet ->
-        ZoneInstance.communicator_action(zone, guid, packet.quest_id, packet.engaged)
-      end)
+      session = state.session_data
+
+      if session[:entity_guid] == nil and session[:character] != nil do
+        early(payload, state)
+      else
+        QuestHandler.dispatch(ClientCommunicatorAction, payload, state, fn zone, guid, packet ->
+          ZoneInstance.communicator_action(zone, guid, packet.quest_id, packet.engaged)
+        end)
+      end
+    end
+
+    defp early(payload, state) do
+      case ClientCommunicatorAction.read(PacketReader.new(payload)) do
+        {:ok, packet, _reader} ->
+          Logger.info(
+            "[Quest] Character #{state.session_data[:character].id} communicator action before entering the world: " <>
+              "quest #{packet.quest_id} engaged #{packet.engaged} (kept for the world entry)"
+          )
+
+          :telemetry.execute([:bezgelor, :quest, :communicator_action_early], %{count: 1}, %{
+            quest_id: packet.quest_id,
+            engaged: packet.engaged
+          })
+
+          pending = EarlyCalls.record(state.session_data[:pending_communicator], packet.quest_id, packet.engaged)
+          {:ok, put_in(state.session_data[:pending_communicator], pending)}
+
+        {:error, reason} ->
+          Logger.warning("[Quest] Could not parse ClientCommunicatorAction: #{inspect(reason)}")
+          {:ok, state}
+      end
     end
   end
 end

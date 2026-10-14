@@ -119,6 +119,7 @@ in a player's own view and export; "staff" types never do.
 | `quest.turn_in_rolled_back` | progression | 1 | quest | player | A turn-in failed half way and was undone: nothing was granted, the quest stays Achieved. `reason`. |
 | `quest.ability_granted` | progression | 1 | quest | player | A quest ability (SpellSuccess objective spell) was put on the tracker. `spell4_id`, `objective_id`. |
 | `quest.ability_cast` | progression | 1 |  | player | A quest ability was cast with the CastObjectiveAbility key. `spell4_id`, `allowed` (false when it was not on the tracker). |
+| `quest.communicator_call` | progression | 1 |  | player | The server rang a communicator call (ServerCommunicatorMessage). `call_id`, `world_zone_id`. |
 | `achievement.completed` | progression | 1 | achievement | player | An achievement was completed. `points`. |
 | `title.granted` | progression | 1 | title | player | A title was granted. `source`. |
 | `title.revoked` | progression | 1 | title | player | A title was removed or expired. |

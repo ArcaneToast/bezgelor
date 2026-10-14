@@ -211,6 +211,30 @@ defmodule BezgelorWorld.E2E.ClientSessionTest do
     TestClient.close(client)
   end
 
+  test "a world change: the communicator action sent while loading is applied and sent as a state change", ctx do
+    Application.put_env(:bezgelor_world, :gm_commands_for_all, true)
+    on_exit(fn -> Application.delete_env(:bezgelor_world, :gm_commands_for_all) end)
+
+    client = ctx |> log_in() |> enter_world(ctx.character)
+    {client, _} = TestClient.collect(client, 500)
+    client = TestClient.clear(client)
+
+    client = chat(client, "!tele coordinates 4260 -809 -2207 51")
+    {client, _} = TestClient.expect(client, :server_change_world)
+    {client, _} = TestClient.expect(client, :server_instance_settings)
+
+    # The client has no quest list to wait for (ServerQuestInit is login only): it
+    # reports the call it rang while loading, then enters.
+    action = PacketWriter.new() |> PacketWriter.write_bits(3480, 15) |> PacketWriter.write_bits(1, 1) |> PacketWriter.to_binary()
+    client = TestClient.send_packet(client, :client_communicator_action, action)
+    client = TestClient.send_packet(client, :client_entered_world, <<647::little-16>>)
+    {client, _} = TestClient.expect(client, :server_player_entered_world)
+    {client, mentioned} = TestClient.expect(client, :server_quest_state_change)
+    assert {3480, 5} = quest_state(mentioned)
+    refute Enum.any?(client.inbox, fn {op, _} -> op == :server_quest_init end)
+    TestClient.close(client)
+  end
+
   test "accept Reporting for Duty, kill a yeti for it (credit, experience, loot), over the wire", ctx do
     client = ctx |> log_in() |> enter_world(ctx.character)
     {client, _} = TestClient.collect(client, 500)
@@ -608,6 +632,84 @@ defmodule BezgelorWorld.E2E.ClientSessionTest do
     {client, _} = TestClient.expect(client, :server_experience_gained)
     {client, done} = TestClient.expect(client, :server_quest_state_change)
     assert {3741, 3} = quest_state(done)
+    TestClient.close(client)
+  end
+
+  # The 2026-10-14 finding: the client sends ClientCommunicatorAction while it
+  # loads, before ClientEnteredWorld; those used to be dropped, so the call it
+  # rang could not be answered. Here the action goes first, then the world entry:
+  # the quest list (ServerQuestInit) already shows the Mentioned quest, and the
+  # missed call is answered with ClientQuestAccept, no quest giver nearby.
+  test "a communicator action sent before ClientEnteredWorld is kept; the missed call is answered", ctx do
+    # Far from every quest giver.
+    character =
+      ctx.character
+      |> Ecto.Changeset.change(location_x: 1000.0, location_y: 0.0, location_z: 1000.0)
+      |> Repo.update!()
+
+    client = log_in(ctx)
+    select = PacketWriter.new() |> PacketWriter.write_uint64(character.id) |> PacketWriter.to_binary()
+    client = TestClient.send_packet(client, :client_character_select, select)
+    {client, _} = TestClient.expect(client, :server_player_create, 30_000)
+
+    # The call for "Reporting for Duty" (3480) engaged, twice (a repeat changes
+    # nothing), and one for a quest no call delivers is refused without harm.
+    action = fn quest, engaged ->
+      PacketWriter.new() |> PacketWriter.write_bits(quest, 15) |> PacketWriter.write_bits(engaged, 1) |> PacketWriter.to_binary()
+    end
+
+    client = TestClient.send_packet(client, :client_communicator_action, action.(3480, 1))
+    client = TestClient.send_packet(client, :client_communicator_action, action.(3480, 1))
+    client = TestClient.send_packet(client, :client_communicator_action, action.(32_000, 1))
+    client = TestClient.send_packet(client, :client_entered_world, <<647::little-16>>)
+
+    {client, list} = TestClient.expect(client, :server_quest_init)
+
+    {:ok, writer} =
+      BezgelorProtocol.Packets.World.ServerQuestList.write(
+        %BezgelorProtocol.Packets.World.ServerQuestList{completed: [], inactive: [%{quest_id: 3480, state: 5}], active: []},
+        PacketWriter.new()
+      )
+
+    assert list == PacketWriter.to_binary(writer)
+    assert %{3480 => %{state: 5}} = BezgelorWorld.Quest.Store.impl().load(character.id) |> Map.new(&{&1.id, &1})
+
+    # The client's missed-call list answers it: ClientQuestAccept, item location 300.
+    accept =
+      PacketWriter.new()
+      |> PacketWriter.write_bits(300, 9)
+      |> PacketWriter.write_uint32(0)
+      |> PacketWriter.write_bits(3480, 15)
+      |> PacketWriter.to_binary()
+
+    client = TestClient.send_packet(client, :client_quest_accept, accept)
+    {client, accepted} = TestClient.expect(client, :server_quest_state_change)
+    assert {3480, 1} = quest_state(accepted)
+    TestClient.close(client)
+  end
+
+  test "a server-started communicator call rings once per stay, not at every zone change", ctx do
+    client = ctx |> log_in() |> enter_world(ctx.character)
+    {client, _} = TestClient.collect(client, 1_000)
+
+    zone_change = fn from, to ->
+      PacketWriter.new() |> PacketWriter.write_bits(from, 15) |> PacketWriter.write_bits(to, 15) |> PacketWriter.to_binary()
+    end
+
+    calls = fn packets -> for {:server_communicator_message, data} <- packets, do: data end
+
+    client = TestClient.clear(client)
+    client = TestClient.send_packet(client, :client_zone_change, zone_change.(647, 729))
+    {client, packets} = TestClient.collect(client, 1_500)
+    assert calls.(packets) != []
+
+    # The client did not engage on the call (no ClientCommunicatorAction): the
+    # next zone changes in Northern Wilds don't ring it again.
+    client = TestClient.clear(client)
+    client = TestClient.send_packet(client, :client_zone_change, zone_change.(729, 647))
+    client = TestClient.send_packet(client, :client_zone_change, zone_change.(647, 729))
+    {client, packets} = TestClient.collect(client, 1_500)
+    assert calls.(packets) == []
     TestClient.close(client)
   end
 
