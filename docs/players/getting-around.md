@@ -1,7 +1,7 @@
 # Getting around
 
-Bezgelor's world is big, and you have the same ways to cover it that WildStar always had:
-sprinting, dashing, the Transmat Terminals, and Recall. None of it needs a command. Your own plot
+Nexus is big, and there are a few ways to cover it: sprinting, dashing, the Transmat Terminals,
+and Recall. None of it needs a command. Your own plot
 has a door out, too.
 
 ## Sprinting
@@ -30,10 +30,9 @@ Sprinting is a steady speed; a dash is a quick lunge. Dashing works in and out o
 
 ## Transmat Terminals and Recall
 
-Every town and camp has a **Transmat Terminal**. It does two things: sets the place you recall to,
-and takes you there.
+Many towns and camps have a **Transmat Terminal**. Use one to set the place your Recall takes you.
 
-**To set your recall point**, right-click a Transmat Terminal and choose Yes. A line appears over
+**To set your recall point**, use a Transmat Terminal (walk up to it and interact with it). A line appears over
 your character and in chat: **"Recall point set: <place>."** From then on, the **Recall** button
 on your bar is bound to that terminal.
 
@@ -47,12 +46,10 @@ Recall:
 - **Transmat** — the terminal you last bound to. The default once you have bound somewhere.
 - **House** — your own plot. Before you have bound to a terminal, this is what the button does.
 
-The same recall works from the menu inside `!stuck`.
 
 ## Your house
 
-You have a small sky plot of your own, and **Recall: House** (from the Recall menu, or the Home
-button in `!stuck`) takes you there. The plot arrives with a ramp and an **exit pad** at its foot.
+You have a small sky plot of your own, and **Recall: House** (from the Recall menu) takes you there. The plot arrives with a ramp and an **exit pad** at its foot.
 
 **To leave your house**, use any of these:
 
