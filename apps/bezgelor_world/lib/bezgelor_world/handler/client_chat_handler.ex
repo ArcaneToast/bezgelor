@@ -464,6 +464,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
             "!guild [create <name>|circle <name>|influence <n>|money <n>|give <tab> <item> [n]|perk <id>|disband|leader <name>] | " <>
             "!bank [buyslot|slots <n>|give <id> [n]] | " <>
             "!durability [set <pct>|repair] | !bindpoint [set <id>|clear] | !recall reset | " <>
+            "!death [kill|revive|cooldown|mode gentle|retail] | " <>
             "!instance enter <world> [veteran] [prime]|join <world> <id>|leave|reset [all|<world>]|kill|list|info | " <>
             "!datacube grant|volume|revoke|list | !archive unlock|revoke|list | !map reveal|hide|info | " <>
             "!tutorial send|reset|list | !zonecompletion"

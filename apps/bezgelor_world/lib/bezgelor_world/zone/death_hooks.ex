@@ -70,7 +70,7 @@ defmodule BezgelorWorld.Zone.DeathHooks do
         place = Death.place(state.zone_id)
         values = Death.values()
         now = now()
-        cooldown_left = Death.cooldown_left_ms(Map.get(character, :wake_here_ready_at), DateTime.utc_now())
+        cooldown_left = cooldown_left(character, place)
         countdown = if place == :pvp, do: 0, else: values.countdown_ms
         force_ms = if place == :pvp, do: 0, else: values.force_rez_ms
         cost = if place == :open, do: Death.wake_here_cost(Map.get(character, :level, 1)), else: 0
@@ -124,32 +124,39 @@ defmodule BezgelorWorld.Zone.DeathHooks do
   """
   @spec resurrect(map(), non_neg_integer(), non_neg_integer() | atom(), revive()) :: map()
   def resurrect(state, guid, rez_type, revive) do
-    with %{ghost: %{}} = info <- state.player_info[guid],
-         %{} = record <- record(state, guid) do
-      option = if is_atom(rez_type), do: rez_type, else: Death.option(rez_type)
-      character = info.character
-      cooldown_left = Death.cooldown_left_ms(Map.get(character, :wake_here_ready_at), DateTime.utc_now())
-      credits = if option == :wake_here, do: credits(character), else: 0
-      p = %{cooldown_left_ms: cooldown_left, credits: credits, cost: record.cost}
+    case {state.player_info[guid], record(state, guid)} do
+      {%{ghost: %{}} = info, %{} = record} ->
+        option = if is_atom(rez_type), do: rez_type, else: Death.option(rez_type)
+        cooldown_left = cooldown_left(info.character, record.place)
+        credits = if option == :wake_here, do: credits(info.character), else: 0
+        p = %{cooldown_left_ms: cooldown_left, credits: credits, cost: record.cost}
 
-      case Death.check(option, record, now(), p) do
-        :ok ->
-          take(state, guid, info, record, option, revive)
+        case Death.check(option, record, now(), p) do
+          :ok -> take(state, guid, info, record, option, revive)
+          {:error, reason} -> refuse(state, guid, info, record, option, reason, cooldown_left)
+        end
 
-        {:error, reason} ->
-          refuse(state, guid, info, record, option, reason, cooldown_left)
-      end
-    else
-      # Dead before this zone kept death records (or a hot reload): Wake Here as before.
-      %{ghost: %{}} -> revive.(state, guid, :wake_here, Death.values().wake_here_health)
-      _ -> state
+      # Dead without a record (its character could not be read when it died): Wake Here as before.
+      {%{ghost: %{}}, nil} ->
+        revive.(state, guid, :wake_here, Death.values().wake_here_health)
+
+      _ ->
+        state
     end
   end
+
+  # A battleground's Wake Here is its respawn: the open world's cooldown does not apply there.
+  defp cooldown_left(_character, :pvp), do: 0
+  defp cooldown_left(character, _place), do: Death.cooldown_left_ms(Map.get(character, :wake_here_ready_at), DateTime.utc_now())
 
   defp take(state, guid, info, record, :wake_here, revive) do
     character = info.character
 
     case charge(character, record.cost) do
+      {:ok, packets} when record.place == :pvp ->
+        Enum.each(packets, &send_struct(info.connection, &1))
+        finish(state, guid, record, :wake_here, revive, Death.values().wake_here_health, %{})
+
       {:ok, packets} ->
         Enum.each(packets, &send_struct(info.connection, &1))
         tier = tier(character)
