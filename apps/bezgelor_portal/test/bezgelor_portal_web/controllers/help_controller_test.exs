@@ -29,14 +29,22 @@ defmodule BezgelorPortalWeb.HelpControllerTest do
     assert html =~ "!bug status"
   end
 
+  test "the travelling guide renders with its title", %{conn: conn} do
+    html = conn |> get("/help/getting-around") |> html_response(200)
+    assert title(html) == "Getting around · Help · Bezgelor"
+    assert html =~ "Transmat Terminal"
+    assert html =~ "Dash not ready"
+  end
+
   test "the guides for the commands everyone can use are listed, and link to each other", %{conn: conn} do
     html = conn |> get("/help") |> html_response(200)
 
-    for slug <- ~w(getting-unstuck asking-why how-complete-is-it remembering-the-original) do
+    for slug <- ~w(getting-unstuck getting-around asking-why how-complete-is-it remembering-the-original) do
       assert html =~ ~s(href="/help/#{slug}")
     end
 
     assert conn |> get("/help/getting-unstuck") |> html_response(200) =~ "!stuck cancel"
+    assert conn |> get("/help/getting-unstuck") |> html_response(200) =~ ~s(href="/help/getting-around")
     assert conn |> get("/help/asking-why") |> html_response(200) =~ "fully understand yet"
     assert conn |> get("/help/how-complete-is-it") |> html_response(200) =~ ~s(href="/help/remembering-the-original")
     assert conn |> get("/help/remembering-the-original") |> html_response(200) =~ "not a fact"
