@@ -27,7 +27,9 @@ defmodule BezgelorPortalWeb.PlayerDocs do
     {"remembering-the-original", "remembering-the-original.md",
      "Played WildStar when it was live? !remember records what you recall, with where you stood, so we can check it against other sources."},
     {"getting-around", "getting-around.md",
-     "Sprint with Shift, dash by double-tapping a movement key, set a recall point at a Transmat Terminal, recall home, and leave your house from the pad at your plot."}
+     "Sprint with Shift, dash by double-tapping a movement key, set a recall point at a Transmat Terminal, recall home, and leave your house from the pad at your plot."},
+    {"dying", "dying.md",
+     "What happens when you die: the countdown, Wake Here, the Holo-Crypt, leaving an instance, and being brought back by a friend."}
   ]
 
   for {_, file, _} <- @pages do
