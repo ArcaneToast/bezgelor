@@ -13,18 +13,28 @@ window opens), so the sources are ranked by authority:
      tools/ground_truth/ (`ground_truth/jabbithole_vendors.json`). A vendor with a page gets exactly that list,
      provenance `reference`, each item with the price the page showed (`retail_price_copper`);
   3. inference: a list chosen from the vendor's type and item families (the rules below), provenance
-     `guess`. It is a placeholder: it holds client rows that nothing sells at retail ("Deprecated ...")
-     and the server does not offer it (an empty shop opens instead, BezgelorWorld.Vendor).
+     `guess`. The list is filtered before it is written: client rows whose name starts with
+     "Deprecated", "DEPRECATED", "zz", "TEST" or "[PH]", or that have no usable buy price
+     (no client price and a calculated value of 0), are dropped, because nothing sold them at retail
+     and the client cannot buy them. The remaining list is still a guess, not what retail sold.
 
 Item prices come from the client: `client_price` is the item's own Item2 price (Item2VendorPrice) where the
 client names a currency for it; every other price is computed by the server from the item's value
 (BezgelorWorld.Vendor.buy_price/1, GameFormula 1078), so no price is copied into this file.
 
-Run `python3 -I tools/vendor_inventory_generator.py`; `--check` exits 1 when the file would change.
+The item's value is computed here too, for the guessed lists only, with the same GameFormula 1078 curve
+in single precision that `BezgelorWorld.Vendor.calculated_amount/1` uses; ``--selftest`` checks the two
+agree on a few shipped item rows.
+
+Run `python3 -I tools/vendor_inventory_generator.py`; `--check` exits 1 when the file would change;
+`--selftest` checks the value formula and the name filter against sample rows.
 """
 
 import json
+import math
 import os
+import re
+import struct
 import sys
 from collections import defaultdict
 
@@ -35,6 +45,11 @@ VENDORS_FILE = os.path.join(DATA_DIR, 'npc_vendors.json')
 OUTPUT_FILE = os.path.join(DATA_DIR, 'vendor_inventories.json')
 FACTS_FILE = os.path.join(DATA_DIR, 'ground_truth', 'jabbithole_vendors.json')
 PRICES_FILE = os.path.join(DATA_DIR, 'Item2VendorPrice.json')
+TEXTS_FILE = os.path.join(DATA_DIR, 'texts.json')
+FAMILIES_FILE = os.path.join(DATA_DIR, 'Item2Family.json')
+CATEGORIES_FILE = os.path.join(DATA_DIR, 'Item2Category.json')
+TYPES_FILE = os.path.join(DATA_DIR, 'Item2Type.json')
+FORMULAS_FILE = os.path.join(DATA_DIR, 'GameFormula.json')
 
 # WildStar item family IDs (from item database)
 FAMILY_ARMOR = 1
@@ -247,10 +262,84 @@ DEFAULT_RULE = {
 }
 
 
+# A guessed item is dropped when its client row says it was never sold at retail, or the client has no
+# price for it. Names come from the item's name text (texts.json, the same data the ground-truth tools use).
+DEPRECATED_PREFIXES = ('Deprecated', 'DEPRECATED', 'zz', 'TEST', '[PH]')
+
+# GameFormula 1078: the value curve the client applies to an item (ItemInfo.CalculateVendorAmount).
+VALUE_FORMULA = 1078
+
+
 def load_json(filepath):
     """Load JSON file."""
     with open(filepath, 'r') as f:
         return json.load(f)
+
+
+def clean_text(s):
+    """Strip the client's {p:...} / {s:...} markup from a localized string (as tools/ground_truth/gt_common.py)."""
+    if s is None:
+        return None
+    return re.sub(r'\{[a-z]:[^}]*\}', '', s).strip()
+
+
+def f32(value):
+    """Round a number to single precision, as the client computes in `float`."""
+    return struct.unpack('f', struct.pack('f', value))[0]
+
+
+def pow32(base, exponent):
+    """`Vendor.pow/2`: a negative base with a fractional exponent is 0."""
+    if base < 0 and exponent != int(exponent):
+        return 0.0
+    return math.pow(base, exponent)
+
+
+class ItemValue:
+    """The client's item value (`BezgelorWorld.Vendor.calculated_amount/1`, GameFormula 1078).
+
+    It needs the family, category and type vendor multipliers, so the tables have to be loaded first.
+    The curve is computed in single precision so our filter and the server agree on which row is 0.
+    """
+
+    def __init__(self, families, categories, types, formula):
+        self.families = {r['ID']: r.get('vendorMultiplier') or 0.0 for r in families}
+        self.categories = {r['ID']: r.get('vendorMultiplier') or 0.0 for r in categories}
+        self.types = {r['ID']: r.get('vendorMultiplier') or 0.0 for r in types}
+        self.formula = formula
+
+    def multiplier(self, item):
+        m = f32(f32(self.families.get(item.get('family_id'), 0.0) * self.categories.get(item.get('category_id'), 0.0)) *
+                self.types.get(item.get('type_id'), 0.0))
+        return m
+
+    def amount_raw(self, item):
+        """The curve before the client's minimum of 1: 0 when nothing gives the item a value."""
+        f = self.formula
+        v15 = (item.get('power_level') or 0) - f['datafloat0']
+        v14 = math.exp(v15 * f['datafloat01'])
+        curve = f32(f32(v14 * f['datafloat0']) + pow32(v15, f['datafloat03']) * f['datafloat02'])
+        quality = item.get('quality_id') or 0
+        factor = f32((1.0 if quality == 0 else float(quality)) * self.multiplier(item))
+        return int(f32(curve * factor))
+
+    def amount(self, item):
+        return max(self.amount_raw(item), 1)
+
+
+def item_name(item, texts):
+    """An item's name from its name text, mark-up stripped."""
+    return clean_text(texts.get(str(item.get('name_text_id')))) or ''
+
+
+def guess_item_ok(item, name, client_prices, values):
+    """A generated row is offered only if retail sold it and the client can price it: the name is not a
+    placeholder and some buy price exists (a client buy price above zero, or a calculated value above zero)."""
+    if name.startswith(DEPRECATED_PREFIXES):
+        return False
+    if any(amount > 0 for _, amount in client_prices.get(item['id'], [])):
+        return True
+    return values.amount_raw(item) > 0
 
 
 def filter_items(items, rule):
@@ -289,7 +378,16 @@ def filter_items(items, rule):
 GUESS_BASIS = (
     'No archived vendor page matched this vendor by name and zone, and the client has no stock table: the list is '
     'chosen by the vendor_type and its item families (rules in tools/vendor_inventory_generator.py) and is not what '
-    'retail sold. The server does not offer it. A vendor page (Jabbithole, via tools/ground_truth/) would settle it.')
+    'retail sold. A vendor page (Jabbithole, via tools/ground_truth/) would settle it.')
+
+# Appended to the basis of every guessed record: what the filter of the generated list removed.
+GUESS_FILTER_NOTE = (
+    ' The generated list was filtered: client rows named "Deprecated", "DEPRECATED", "zz", "TEST" or "[PH]", '
+    'and rows with no client price and a calculated value of 0, were dropped as unsellable.')
+
+
+def guess_basis():
+    return GUESS_BASIS + GUESS_FILTER_NOTE
 
 
 def retail_record(fact_rec, items_by_id, client_prices):
@@ -324,9 +422,15 @@ def explicit_client_prices(rows):
     return out
 
 
-def build_inventories(items, vendors, facts, price_rows):
+def filter_guess_items(items, texts, client_prices, values):
+    """The generated rows a guessed vendor may offer: name and a usable price both pass (see guess_item_ok)."""
+    return [i for i in items if guess_item_ok(i, item_name(i, texts), client_prices, values)]
+
+
+def build_inventories(items, vendors, facts, price_rows, texts, families, categories, types, formula):
     items_by_id = {i['id']: i for i in items}
     client_prices = explicit_client_prices(price_rows)
+    values = ItemValue(families, categories, types, formula)
 
     # Index items by family for faster lookups
     items_by_family = defaultdict(list)
@@ -367,10 +471,11 @@ def build_inventories(items, vendors, facts, price_rows):
             for family_id in rule.get('families', []):
                 candidate_items.extend(items_by_family.get(family_id, []))
             inventory['provenance'] = 'guess'
-            inventory['basis'] = GUESS_BASIS
+            inventory['basis'] = guess_basis()
+            offered = filter_guess_items(filter_items(candidate_items, rule), texts, client_prices, values)
             inventory['items'] = [
                 {'item_id': item['id'], 'quantity': -1, 'price_multiplier': 1.0}  # -1 = unlimited
-                for item in filter_items(candidate_items, rule)
+                for item in offered
             ]
         vendor_inventories.append(inventory)
 
@@ -396,11 +501,23 @@ def build_inventories(items, vendors, facts, price_rows):
 
 def main():
     check = '--check' in sys.argv[1:]
+    selftest = '--selftest' in sys.argv[1:]
     items = load_json(ITEMS_FILE).get('items', [])
     vendors = load_json(VENDORS_FILE).get('npc_vendors', [])
     facts = load_json(FACTS_FILE).get('creatures', {})
     price_rows = load_json(PRICES_FILE).get('item2vendorprice', [])
-    output, vendor_type_stats, dropped_unknown = build_inventories(items, vendors, facts, price_rows)
+    texts = load_json(TEXTS_FILE).get('texts', {})
+    families = load_json(FAMILIES_FILE).get('item2family', [])
+    categories = load_json(CATEGORIES_FILE).get('item2category', [])
+    types = load_json(TYPES_FILE).get('item2type', [])
+    formulas = {r['ID']: r for r in load_json(FORMULAS_FILE).get('gameformula', [])}
+    formula = formulas[VALUE_FORMULA]
+
+    if selftest:
+        return selftest_filter(items, texts, price_rows, families, categories, types, formula)
+
+    output, vendor_type_stats, dropped_unknown = build_inventories(
+        items, vendors, facts, price_rows, texts, families, categories, types, formula)
     text = json.dumps(output, indent=2)
 
     if check:
@@ -422,6 +539,44 @@ def main():
     print('By provenance: %s' % output['metadata']['vendors_by_provenance'])
     print('Retail items our Item2 table does not have (dropped): %d' % dropped_unknown)
     print('%d/%d vendors have items' % (sum(1 for inv in invs if inv['items']), len(invs)))
+    return 0
+
+
+def selftest_filter(items, texts, price_rows, families, categories, types, formula):
+    """Check the value formula and the name filter without touching the generated file (`--selftest`)."""
+    values = ItemValue(families, categories, types, formula)
+    client_prices = explicit_client_prices(price_rows)
+    by_id = {i['id']: i for i in items}
+
+    # The value curve: GameFormula 1078 is f32(7.5 x powerLevel^2) for a quality-1 item, x quality x multipliers.
+    sample = by_id[1]
+    expected = int(f32(f32(f32(7.5 * (sample['power_level'] ** 2)) * sample['quality_id']) *
+                       values.multiplier(sample)))
+    assert values.amount(sample) == max(expected, 1), 'value curve differs for item 1'
+
+    # The name filter: a placeholder row is dropped even when the client would price it.
+    good = next(i for i in items if any(a > 0 for _, a in client_prices.get(i['id'], [])))
+    for bad in ('Deprecated Wildstar Item', 'DEPRECATED Sword', '[PH] Sword', 'zz test', 'TEST item'):
+        assert not guess_item_ok(good, bad, client_prices, values), bad
+    assert guess_item_ok(good, 'A Real Item', client_prices, values)
+
+    # A row with no client price and no multiplier (raw value 0) is dropped; one with a client price survives.
+    unpriced = next(i for i in items
+                    if not any(a > 0 for _, a in client_prices.get(i['id'], [])) and values.amount_raw(i) == 0)
+    assert not guess_item_ok(unpriced, 'A Real Item', client_prices, values)
+    priced = next(i for i in items if any(a > 0 for _, a in client_prices.get(i['id'], [])))
+    assert guess_item_ok(priced, 'A Real Item', client_prices, values)
+
+    # The generated file holds no dropped name at all.
+    inventory = load_json(OUTPUT_FILE)['vendor_inventories']
+    for inv in inventory:
+        if inv['provenance'] != 'guess':
+            continue
+        for entry in inv['items']:
+            assert not item_name(by_id[entry['item_id']], texts).startswith(DEPRECATED_PREFIXES), \
+                'vendor %s still offers %s' % (inv['vendor_id'], entry['item_id'])
+
+    print('vendor generator self-test is clean')
     return 0
 
 

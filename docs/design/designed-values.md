@@ -1503,19 +1503,20 @@ stated.
   2014-2017, ground truth `jabbithole_vendors.json`; issue 213); the page's order
   is the window's order and its position the purchase index. Where:
   `tools/vendor_inventory_generator.py`, `vendor_inventories.json` (provenance
-  reference), `vendor.ex` `archived_stock/1`. Status: reference (era: the pages
+  reference), `vendor.ex` `stock/1`. Status: reference (era: the pages
   were seen in game versions Drop 4 to live; a vendor whose stock changed with a
   patch may differ from our client's build).
-- **A vendor with no archived page opens an empty shop; its generated list is
-  kept as a guess and not offered.** The generated lists hold every client row of
-  the vendor's item families, "Deprecated" rows included, so offering them
-  would sell items nobody sold. Where: `vendor.ex` `archived_stock/1` (only
-  `reference` and `derived` lists), `vendor_inventories.json` (provenance guess).
-  Status: guess (replaced vendor by vendor as pages are found).
+- **A vendor with no archived page sells its filtered generated stock**, labelled
+  guess: the generator drops the client rows retail never sold ("Deprecated",
+  "DEPRECATED", "zz", "TEST", "[PH]") and the rows with no client price and
+  no calculated value, and the basis records that filter, so the shop is
+  plausible rather than empty. Where: `tools/vendor_inventory_generator.py`,
+  `vendor_inventories.json` (provenance guess), `vendor.ex` `stock/1`. Status:
+  guess (replaced vendor by vendor as pages are found).
 - **Archived stock carries no categories**: the page names none, so the window
   gets no tabs and the client files every item under "General" (the client's
   `Vendor:ArrangeGroups` puts an item with an unknown group there). Where:
-  `vendor.ex` `archived_stock/1`. Status: designed (the captured vendor's
+  `vendor.ex` `stock/1`. Status: designed (the captured vendor's
   four tabs are the only category data we have).
 - **Archived stock is unlimited and priced by the client, not by the archive**:
   the page shows neither counts nor restocks, and its prices are of its era;

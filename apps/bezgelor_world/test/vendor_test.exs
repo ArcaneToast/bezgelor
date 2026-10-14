@@ -87,7 +87,7 @@ defmodule BezgelorWorld.VendorTest do
     assert Vendor.selected_unit() == 91
   end
 
-  test "a vendor whose stock is only a guess opens an empty shop, the guess is not offered" do
+  test "a guessed vendor opens its filtered generated stock, not an empty shop (issue 213)" do
     guessed =
       BezgelorData.Store.get_all_vendors()
       |> Enum.find(fn v ->
@@ -97,10 +97,36 @@ defmodule BezgelorWorld.VendorTest do
       end)
 
     assert guessed
-    assert Vendor.archived_stock(guessed.creature_id) == :error
+
+    {:ok, inventory} = BezgelorData.Store.get_vendor_inventory(guessed.id)
+    assert inventory.provenance == "guess"
+    assert inventory.items != []
+
+    # The generated list was filtered of retail-only rows; the basis says so.
+    assert inventory.basis =~ "was filtered"
+
+    assert {:ok, %ServerVendorItemsUpdated{guid: 92} = packet} = Vendor.open(guessed.creature_id, 92)
+    assert packet.categories == []
+    assert Enum.map(packet.items, & &1.item_id) == Enum.map(inventory.items, & &1.item_id)
+    assert Enum.map(packet.items, & &1.index) == Enum.to_list(1..length(inventory.items))
+    assert Enum.all?(packet.items, &(&1.category_index == 0))
+    assert Vendor.selected_unit() == 92
+  end
+
+  test "a guessed vendor whose filtered stock is empty still opens an empty shop" do
+    empty =
+      BezgelorData.Store.get_all_vendors()
+      |> Enum.find(fn v ->
+        match?({:ok, %{provenance: "guess", items: []}}, BezgelorData.Store.get_vendor_inventory(v.id)) and
+          BezgelorData.Store.get_entity_vendor(v.creature_id) == :error and
+          match?({:ok, _}, BezgelorData.Store.get_creature_full(v.creature_id))
+      end)
+
+    assert empty
+    assert Vendor.stock(empty.creature_id) == :error
 
     assert {:ok, %ServerVendorItemsUpdated{items: [], categories: []}} =
-             Vendor.open(guessed.creature_id, 92)
+             Vendor.open(empty.creature_id, 93)
   end
 
   test "buying from an archived vendor charges the client's price and creates the item" do

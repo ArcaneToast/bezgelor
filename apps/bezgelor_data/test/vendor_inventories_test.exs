@@ -2,8 +2,8 @@ defmodule BezgelorData.VendorInventoriesTest do
   use ExUnit.Case, async: true
 
   # vendor_inventories.json (tools/vendor_inventory_generator.py): a vendor with an archived
-  # retail page has exactly that list (provenance reference); every other vendor keeps a list
-  # chosen by vendor type (provenance guess) that the server does not offer.
+  # retail page has exactly that list (provenance reference); every other vendor keeps a filtered
+  # list chosen by vendor type (provenance guess) that the server now offers.
 
   alias BezgelorData.Store
 
@@ -14,7 +14,9 @@ defmodule BezgelorData.VendorInventoriesTest do
   setup_all do
     inventories = load("vendor_inventories.json")["vendor_inventories"]
     facts = load("ground_truth/jabbithole_vendors.json")["creatures"]
-    {:ok, inventories: inventories, facts: facts}
+    items = load("items.json")["items"]
+    texts = load("texts.json")["texts"]
+    {:ok, inventories: inventories, facts: facts, items: items, texts: texts}
   end
 
   test "every record says where its stock comes from", %{inventories: inventories} do
@@ -48,6 +50,29 @@ defmodule BezgelorData.VendorInventoriesTest do
     for inv <- inventories do
       has_page = Map.has_key?(facts, to_string(inv["creature_id"])) and facts[to_string(inv["creature_id"])]["stock"]["value"] != []
       assert has_page == (inv["provenance"] == "reference"), "vendor #{inv["vendor_id"]}"
+    end
+  end
+
+  test "a guessed list holds no retail-only or unbuyable item, and its basis says what was filtered",
+       %{inventories: inventories, items: items, texts: texts} do
+    by_id = Map.new(items, &{&1["id"], &1})
+    guessed = Enum.filter(inventories, &(&1["provenance"] == "guess"))
+    assert length(guessed) >= 300
+
+    for inv <- guessed do
+      assert inv["basis"] =~ "filtered", "vendor #{inv["vendor_id"]}: basis does not mention the filter"
+
+      for entry <- inv["items"] do
+        item = Map.fetch!(by_id, entry["item_id"])
+        name = Map.get(texts, to_string(item["name_text_id"])) || ""
+        name = String.trim(name)
+
+        refute String.starts_with?(name, ["Deprecated", "DEPRECATED", "zz", "TEST", "[PH]"]),
+               "vendor #{inv["vendor_id"]} offers #{entry["item_id"]} \"#{name}\""
+
+        # The filtered list still names real client items.
+        assert {:ok, _item} = Store.get(:items, entry["item_id"])
+      end
     end
   end
 

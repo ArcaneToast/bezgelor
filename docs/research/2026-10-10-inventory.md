@@ -62,8 +62,8 @@ including a check that a truncated payload is rejected.
   - **Old files.** The older `npc_vendors.json` is a generated guess: it decides which
     creatures get the "has interaction" create flag. `vendor_inventories.json` holds the
     retail list of every vendor with an archived Jabbithole page (provenance `reference`) and
-    a list chosen by vendor type for the others (`guess`); only the former is offered
-    (`Vendor.archived_stock/1`, issue 213; `tools/vendor_inventory_generator.py`).
+    a filtered list chosen by vendor type for the others (`guess`); both are offered
+    (`Vendor.stock/1`, issue 213; `tools/vendor_inventory_generator.py`).
   - **Prices.** `Item2VendorPrice.json` holds Item2's explicit currency costs and
     `buyFromVendorStackCount`. `vendorMultiplier` was added to Item2Family and
     Item2Category.
