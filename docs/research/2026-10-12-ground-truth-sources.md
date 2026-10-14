@@ -259,6 +259,24 @@ changed an entry where a source clearly settles it.
 | H | Kraggar cadences and phase thresholds (75/50/25%) | Dulfy world boss guide (2014-07-27): "dodge his attacks if possible" | Not settled; no source states any | stays guess |
 | I | Aggro range 15, leash 40 (to tune), encounter leash 60/100 | Searches of archived wikis and forums for developer statements | Nothing found for WildStar. The one retail quote we hold (evade is "based on distance from their starting point") is already in the combat audit | stays guess; see issues |
 
+## Vendor stock: the sources, ranked (issue 213, 2026-10-14)
+
+What can say what a vendor sold, by authority (captures over archive pages over inference), with the era each speaks for:
+
+| Rank | Source | What it holds | Era | Use |
+|---|---|---|---|---|
+| 1 | Retail captures: NexusForever `Obsolete/Database/Base/World.sql` (`entity_vendor*`) | One vendor, Supply Officer Mazzu (24 items, 4 categories, extra costs) | Sniffed from retail by the NexusForever authors; the build is not stated | Served as it is (`entity_vendors.json`) |
+| 1 | NexusForever world database (`wildstar-re/nf-worlddb`, `npe.sql`) | No vendor rows: the only mentions are SQL comments naming "Vendorbot 9000" | Retail sniffs, 2018 era | Nothing to take |
+| 2 | Archived Jabbithole vendor pages ("Sells" tab), via the Wayback Machine | Item list and the price shown, for 241 vendors (66 in the first pass, then every merchant that stands in the world we spawn) | Snapshots 2014 to 2017; the page records the last game version it was seen in (Drop 4, Drop 5, live) | Replaces the generated stock (provenance `reference`) |
+| 3 | The client's tables (384 `.tbl` files) | No vendor stock table (the server sends the window's content); Creature2 holds only an affiliation (the vendor type), no stock field; `Item2VendorPrice` / Item2 hold prices and purchase stack sizes; `StoreLink` / `StoreDisplayInfo` are the Protostar store, a different feature | Final build | Prices (already used by `BezgelorWorld.Vendor`); vendor types |
+| 4 | Inference from the vendor type | A list chosen from item families | None | Kept as a labelled `guess`, not offered by the server |
+
+**Result.** 228 of the 881 vendors in `npc_vendors.json` now sell exactly their archived list; 653 keep a generated guess (108 of them merchants that stand in the world and have no archived page, the rest banks, trainers, reputation and other services, or vendors with no spawn). 13 more archived lists belong to creatures that `npc_vendors.json` does not flag as vendors (for example Merchant Holdster, Merchant Clara Clearfield, Zephix); they are not used until the vendor flag is settled (the file has no generator).
+
+**Prices.** The server prices every item from the client (`Vendor.buy_price/1`: Item2's own currency price where it names one, else the calculated value). The archived price is kept beside each item as `retail_price_copper`, and `client_price` where Item2 names a currency. The two do not agree: of 3,563 items bought with credits whose archived price is known, 240 equal our price (271 within 10%), the median of ours to theirs is 0.45, and the ratio is constant per vendor in some cases (Far-Trader vendors 0.62 to 0.66 on every item). Archived pages are of 2014 to 2017, before the final build's economy, so the archived price is treated as era evidence and not applied. 866 of the 10,401 archived entries show no credit price and Item2 has none either (bought with an exchange the page does not price); the server sells those for their calculated value, which is a guess.
+
+**Not settled.** Whether a vendor's stock changed between the page's snapshot and the final build; counts and restocks (the page has none; stock is unlimited); the window's category tabs (the page names none; the client files such items under "General").
+
 ## What humans can settle that sources cannot
 
 * Cadence of any boss ability: footage with a stopwatch (first cast, repeat, jitter), stating video id and mm:ss.

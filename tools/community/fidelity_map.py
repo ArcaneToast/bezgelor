@@ -59,21 +59,21 @@ HEALTH_TOL = 0.015  # as tools/ground_truth/reconcile.py
 ZONES = [
     ('Northern Wilds', 'starting zone', '1+',
      'Six headless characters played it start to finish over the real protocol; one quest (Shellshock!) still '
-     'stops. Quest facts agree with the archive, creature health with the retail captures.',
-     'Shellshock! fixed (#178); vendor stock and quest rewards from the archive (#213, #239). '
+     'stops. Quest facts agree with the archive, creature health with the retail captures, vendors with an archived page sell that list.',
+     'Shellshock! fixed (#178); quest rewards from the archive (#239). '
      'How to help: the client tests #109 and #142.',
-     [178, 213, 239]),
+     [178, 239]),
     ('Algoroc', 'levelling zone', '1+',
      'The day-one runs levelled through it from 6 to 13 on its quests (55 completed); 10 quests they took still '
-     'stop. Quest facts agree with the archive, creature health with the retail captures.',
-     'The stopped quests fixed (#178); then reward lists (#239), vendor stock (#213) and drops (#233) from the archive.',
-     [178, 239, 213, 233]),
+     'stop. Quest facts agree with the archive, creature health with the retail captures, vendors with an archived page sell that list.',
+     'The stopped quests fixed (#178); then reward lists (#239) and drops (#233) from the archive.',
+     [178, 239, 233]),
     ('Celestion', 'levelling zone', '1+',
      'The day-one runs levelled through it from 6 to 13 on its quests (50 completed); 7 quests they took still '
-     'stop. Quest facts agree with the archive, creature health with the retail captures.',
-     'The stopped quests and the Support Training rooms (#178, #158); then reward lists (#239), vendor stock (#213) '
+     'stop. Quest facts agree with the archive, creature health with the retail captures, vendors with an archived page sell that list.',
+     'The stopped quests and the Support Training rooms (#178, #158); then reward lists (#239) '
      'and drops (#233) from the archive.',
-     [178, 158, 239, 213, 233]),
+     [178, 158, 239, 233]),
     ('Everstar Grove', 'starting zone', '0+',
      'Creatures and quests are in (retail captures); no headless or human playthrough yet.',
      'A day-one run that starts as an Aurin (#308).',
@@ -142,12 +142,12 @@ ZONES = [
     ('Thayd', 'Exile capital', '0+',
      'Captured vendors, trainers and services stand where they did; the runs completed 7 capital quests, most '
      'were not tried.',
-     'A run through the capital quests (#308); vendor stock from the archive (#213).',
-     [308, 213]),
+     'A run through the capital quests (#308).',
+     [308]),
     ('Illium', 'Dominion capital', '0+',
      'Captured vendors, trainers and services stand where they did; the capital quests have not been played through.',
-     'A run through the capital quests; vendor stock from the archive (#213).',
-     [213]),
+     'A run through the capital quests.',
+     []),
 ]
 
 ORDER = ['0', '0+', '1', '1+', '2', '2+', '3']

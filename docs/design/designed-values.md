@@ -1464,9 +1464,33 @@ stated.
   (NF: ServerGenericError). Where: `vendor.ex` `@buyback_lifetime_ms`. Status:
   NF deviation.
 - **Vendors are keyed by creature id**, not NF entity id; stock comes from the
-  single published NF vendor; the older generated `npc_vendors.json` only
-  decides which creatures get the interaction flag. Where: `vendor.ex`,
-  `entity_vendors.json`. Status: designed.
+  single published NF vendor, then from the archived retail list (next entries);
+  the older generated `npc_vendors.json` only decides which creatures get the
+  interaction flag. Where: `vendor.ex`, `entity_vendors.json`. Status: designed.
+- **A vendor with an archived retail page sells exactly that list** (Jabbithole,
+  2014-2017, ground truth `jabbithole_vendors.json`; issue 213); the page's order
+  is the window's order and its position the purchase index. Where:
+  `tools/vendor_inventory_generator.py`, `vendor_inventories.json` (provenance
+  reference), `vendor.ex` `archived_stock/1`. Status: reference (era: the pages
+  were seen in game versions Drop 4 to live; a vendor whose stock changed with a
+  patch may differ from our client's build).
+- **A vendor with no archived page opens an empty shop; its generated list is
+  kept as a guess and not offered.** The generated lists hold every client row of
+  the vendor's item families, "Deprecated" rows included, so offering them
+  would sell items nobody sold. Where: `vendor.ex` `archived_stock/1` (only
+  `reference` and `derived` lists), `vendor_inventories.json` (provenance guess).
+  Status: guess (replaced vendor by vendor as pages are found).
+- **Archived stock carries no categories**: the page names none, so the window
+  gets no tabs and the client files every item under "General" (the client's
+  `Vendor:ArrangeGroups` puts an item with an unknown group there). Where:
+  `vendor.ex` `archived_stock/1`. Status: designed (the captured vendor's
+  four tabs are the only category data we have).
+- **Archived stock is unlimited and priced by the client, not by the archive**:
+  the page shows neither counts nor restocks, and its prices are of its era;
+  purchases cost what `buy_price/1` says (the item's own Item2 price where it has
+  one, else the calculated value). The archived price is kept beside each item as
+  `retail_price_copper`. Price multipliers are 1.0 as for the captured vendor.
+  Where: `vendor_inventories.json`, `vendor.ex`. Status: designed.
 - **Prices:** buy `floor(7.5 x PL^2 x quality x multipliers)`, sell x 0.15,
   credits x `ceil(BuyPriceMultiplier)` (NF ItemInfo / GameFormula 1078, 1026).
   Status: NF-default.

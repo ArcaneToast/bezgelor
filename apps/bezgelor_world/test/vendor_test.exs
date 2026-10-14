@@ -72,6 +72,48 @@ defmodule BezgelorWorld.VendorTest do
              Vendor.sell(model([{5, @item, 2, 1}]), %{location: 1, bag_index: 2}, 1)
   end
 
+  test "a vendor with an archived retail page opens exactly that stock (issue 213)" do
+    # Amylee Silverstand (Creature2 312): Jabbithole listed 16 armor items; the old generated list had 100 others
+    {:ok, inventory} = BezgelorData.Store.get_vendor_inventory_for_creature(312)
+    assert inventory.provenance == "reference"
+    page = Enum.map(inventory.items, & &1.item_id)
+    assert length(page) == 16
+
+    assert {:ok, %ServerVendorItemsUpdated{guid: 91} = packet} = Vendor.open(312, 91)
+    assert packet.categories == []
+    assert Enum.map(packet.items, & &1.item_id) == page
+    assert Enum.map(packet.items, & &1.index) == Enum.to_list(1..16)
+    assert Enum.all?(packet.items, &(&1.category_index == 0))
+    assert Vendor.selected_unit() == 91
+  end
+
+  test "a vendor whose stock is only a guess opens an empty shop, the guess is not offered" do
+    guessed =
+      BezgelorData.Store.get_all_vendors()
+      |> Enum.find(fn v ->
+        match?({:ok, %{provenance: "guess", items: [_ | _]}}, BezgelorData.Store.get_vendor_inventory(v.id)) and
+          BezgelorData.Store.get_entity_vendor(v.creature_id) == :error and
+          match?({:ok, _}, BezgelorData.Store.get_creature_full(v.creature_id))
+      end)
+
+    assert guessed
+    assert Vendor.archived_stock(guessed.creature_id) == :error
+
+    assert {:ok, %ServerVendorItemsUpdated{items: [], categories: []}} =
+             Vendor.open(guessed.creature_id, 92)
+  end
+
+  test "buying from an archived vendor charges the client's price and creates the item" do
+    {:ok, %ServerVendorItemsUpdated{items: [first | _]}} = Vendor.open(312, 91)
+    [{1, price}, _] = Vendor.buy_price(first.item_id)
+
+    assert {:ignore, :cannot_afford} = Vendor.purchase(model(), %{1 => price - 1}, first.index, 1)
+    assert {:ok, model, [{1, cost}], []} = Vendor.purchase(model(), %{1 => price}, first.index, 1)
+    assert cost == -price
+    assert [{:item_add, _, :no_reason}] = model.packets
+    assert {:ignore, :no_item} = Vendor.purchase(model(), %{1 => 1_000_000}, 17, 1)
+  end
+
   test "a damaged item sells for less: the repair cost comes off (the client's GetSellPrice)" do
     {:ok, _} = Vendor.open(@mazzu, 77)
 

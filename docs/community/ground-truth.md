@@ -57,7 +57,7 @@ and the tools that make and check them are in `tools/ground_truth/`: a polite, r
 reconciler. The pages themselves stay in a cache outside the repository.
 
 This pass has facts for 362 of the 4,690 creatures in the levelling zones and built instances (every boss and miniboss of a built
-instance among them), the stock of 66 vendors, 654 quests and 54 guide and patch-note facts. The harvest is resumable and still
+instance among them), the stock of 241 vendors, 654 quests and 54 guide and patch-note facts. The harvest is resumable and still
 running, so these numbers will grow. [The reconciliation](ground-truth-reconciliation.md) compares our data with the facts, creature by
 creature, vendor by vendor and quest by quest, and says for each whether we agree (*confirmed*), disagree (*contradicted*, both values
 shown), had nothing (*filled*) or the sources are silent (*no source*). What it shows so far:
@@ -65,8 +65,10 @@ shown), had nothing (*filled*) or the sources are silent (*no source*). What it 
 * **Quests match.** Of the 654 quests with an archived page, the level agrees for 652, the minimum level for 652, the experience for 653, the credits for 535
   of 536 with a value, and the giver for 537 of 539: the quest formulas we ported are right. Reward items differ for 64, where the archived list
   names an item we lack; Reloaded revised quest rewards, so most of those are version differences.
-* **Vendor stock does not.** Of the 66 vendors with a retail list, 56 differ from ours and 33 share no item with ours. The retail lists are now
-  facts, ready to replace the generated stock ([#213](https://github.com/jrimmer/bezgelor/issues/213)).
+* **Vendor stock now follows the archive.** 241 vendors have a retail stock list (the first pass found 66; the harvest was extended to every merchant
+  that stands in the world we spawn). The 228 of them that are vendors in our data sell exactly that list (before, 56 of 66 differed and 33 shared no item
+  with ours); the 108 merchants with no archived page open an empty shop, and the list we generated for them is kept as a labelled guess
+  ([#213](https://github.com/jrimmer/bezgelor/issues/213)). The pages date from 2014 to 2017, so a stock a patch changed may differ from the final build.
 * **Creature health is settled.** Two retail sources, the spawn captures in the NexusForever world database (final era) and the
   archived Jabbithole pages (Drop 5), gave the same health for the same creature at the same level, about 20% more than our formula.
   The formula missed a term: retail max health is BaseHealth' + 14 x Stamina', with the creature's own Creature2OverrideProperties
