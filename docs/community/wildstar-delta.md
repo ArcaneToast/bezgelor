@@ -29,10 +29,10 @@ Data records: **reference 808, derived 11077, guess 7831** (19716 records).
 | Housing | 0 | 440 | 0 | 3 / 37 |
 | Crafting | 0 | 0 | 0 | 12 / 70 |
 | Economy and items | 229 | 2 | 657 | 19 / 167 |
-| Combat and classes | 0 | 0 | 0 | 26 / 141 |
+| Combat and classes | 0 | 0 | 0 | 28 / 143 |
 | Social | 0 | 0 | 0 | 12 / 93 |
 | Server and tooling | 0 | 1 | 0 | 294 / 567 |
-| **All** | 808 | 11077 | 7831 | 450 / 1534 |
+| **All** | 808 | 11077 | 7831 | 452 / 1536 |
 
 ## Instances and bosses
 
@@ -7713,7 +7713,7 @@ Guesses (654 of 883 records; reference 229, derived 0, guess 654):
 
 ### Chosen in code
 
-141 entries in the designed-values register: 26 guess or to tune, 88 designed with a stated basis, 16 deviations from NexusForever, 11 taken from the client.
+143 entries in the designed-values register: 28 guess or to tune, 88 designed with a stated basis, 16 deviations from NexusForever, 11 taken from the client.
 
 **Abilities: action sets, tiers, AMPs, stance**: 17 entries, 3 guess or to tune.
 
@@ -7726,10 +7726,12 @@ Guesses (654 of 883 records; reference 229, derived 0, guess 654):
 * Spell Power (designed, to tune)
 * Resource decay out of combat (designed, to tune)
 
-**Combat: creatures**: 29 entries, 5 guess or to tune.
+**Combat: creatures**: 31 entries, 7 guess or to tune.
 
 * Aggro range shrinks with the player's level advantage (designed, to tune)
 * Aggro range: 15 units (to tune)
+* Quest-scene creatures do not start fights. (guess; retail behaviour of the scene unverified (client test: docs/research/2...)
+* A creature that stands where it was put turns back to its captured facing (guess, client test (docs/research/2026-10-14-creature-facing-skywatch.md))
 * Leash: 40 units (to tune)
 * Idle behaviour (designed, to tune)
 * A neutral service NPC can't be fought by players. (designed, guess)
