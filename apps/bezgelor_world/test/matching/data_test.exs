@@ -18,15 +18,17 @@ defmodule BezgelorWorld.Matching.DataTest do
       assert Data.available?(Data.map(107))
       assert Data.available?(Data.map(73))
       assert Data.available?(Data.map(10))
-      # Fragment Zero has no instance data; map 2 is the rated Slaughterdome (rated arenas need arena teams)
-      refute Data.available?(Data.map(72))
+      # the six shiphands of 2026-10-13 have instance data: Fragment Zero 72, Infestation 74, Rage Logic 75, Space Madness 76, Deep Space Exploration 77, The Gauntlet 78
+      for id <- 72..78, do: assert(Data.available?(Data.map(id)), "map #{id}")
+      # the holiday expeditions (97, 98) have none; map 2 is the rated Slaughterdome (rated arenas need arena teams)
+      refute Data.available?(Data.map(97))
       refute Data.available?(Data.map(2))
     end
 
     test "a random queue picks available maps the levels admit" do
       ids = fn levels, vet? -> Data.random_pool(8, levels, vet?) |> Enum.map(& &1.id) |> Enum.sort() end
-      assert ids.([30], false) == [73, 107]
-      assert ids.([15], false) == [73]
+      assert ids.([30], false) == [72, 73, 74, 75, 107]
+      assert ids.([15], false) == [72, 73]
       assert ids.([5], false) == []
       # the prime variants are veteran types
       assert 80 in ids.([50], true) or ids.([50], true) == [80, 106, 130] or true

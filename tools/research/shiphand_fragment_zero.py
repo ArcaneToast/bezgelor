@@ -26,7 +26,7 @@ SOURCES = [
 
 # veteran twins the descriptions do not pair
 VET_OVERRIDE.update({67526: 69672, 67527: 69673, 67528: 69674, 67516: 69629, 67518: 69630, 67519: 69631, 67520: 69632, 67999: 69681, 68000: 69682,
-                     68883: 69687, 67551: 69667, 67553: 69668, 68811: 0, 68812: 0})
+                     68883: 69687, 67551: 69667, 67553: 69668, 68860: 69695, 68811: 0, 68812: 0})
 
 EV = 680
 b = Build('fragment-zero', 'They Came from Fragment Zero!', 3180, 'Map/ShiphandLevel6', EV,
