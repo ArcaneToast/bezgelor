@@ -377,6 +377,7 @@ defmodule BezgelorWorld.Semantics.GeneralisationTest do
   # The definition files in the order a group is decided (Definitions loads them all).
   @definition_files [
     {"open_world", "public_event_definitions.json"},
+    {"open_world", "public_event_open_world.json"},
     {"expedition", "public_event_expeditions.json"},
     {"dungeon", "public_event_dungeons.json"},
     {"battleground_arena", "public_event_pvp.json"}

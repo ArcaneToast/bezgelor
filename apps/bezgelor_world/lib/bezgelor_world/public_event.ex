@@ -934,8 +934,13 @@ defmodule BezgelorWorld.PublicEvent do
     if Enum.any?(objectives, &completes?(e, &1)) or Map.get(e.definition, :no_complete, []) != [] do
       false
     else
+      skipped = Map.get(e.definition, :not_required, [])
+
       required =
-        Enum.filter(objectives, &(&1.def.category == :main and (&1.def.flags &&& @flag_optional_progress) == 0))
+        Enum.filter(
+          objectives,
+          &(&1.def.category == :main and (&1.def.flags &&& @flag_optional_progress) == 0 and &1.id not in skipped)
+        )
 
       required != [] and Enum.all?(required, &(&1.status == :succeeded))
     end

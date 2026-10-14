@@ -173,11 +173,14 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   objectives' map markers are in Algoroc. With no event to run, being in the
   marker stands in for it (a designed stand-in, see designed-values.md); an
   event with a definition (`BezgelorWorld.PublicEvent.Definitions`) credits the
-  objective when it ends in success (`Zone.PublicEvents`) instead.
+  objective when it ends in success (`Zone.PublicEvents`) instead, unless the
+  definition does not serve the quest: its event is on another map than the
+  quest's level is below its entry level (see `unserved?/1` below); the marker
+  stands in then.
   """
   def event_stand_in?(objective) do
     objective.type == @complete_event and Map.get(objective, :locations, []) != [] and
-      not event_defined?(objective.data)
+      (not event_defined?(objective.data) or unserved?(objective))
   end
 
   @doc """
@@ -214,6 +217,42 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   # Distribution" is a Crimelords of Whitevale step (world 1323), but the third defence of "Primal Extraction"
   # (Algoroc, world 51) names it. A quest that names no world can't be told apart: a definition counts.
   defp event_runs_for_quest?(objective) do
+    if unserved?(objective), do: false, else: event_runs_for_quest_in_reach?(objective)
+  end
+
+  # A quest never waits for content its level cannot enter. A CompleteEvent whose defined event has an entry level above
+  # the quest's own is **unserved**, and the objective's marker stands in for it, as for an event the server does not
+  # run. For an event of an adventure, dungeon or arena (an instanced definition in a world other than the quest's) the
+  # entry level is the instance's: Dark Moodie Magic (level 8, Deradune) names the Skullcano dungeon (35) and
+  # Recognition of Faith (level 6) a step of the Crimelords of Whitevale adventure (40), while their objective texts
+  # describe open-world tasks at the objective's marker. For an open-world event it is the table's minimum level:
+  # Sample the Brew (level 38, Wilderrun) names Aggregor the Dust Eater (45), a level 50 zone's event. A quest at or
+  # above the entry level waits for the run. Designed, docs/design/designed-values.md, Quests; issue #343.
+  defp unserved?(objective) do
+    with %{} = definition <- Map.get(BezgelorWorld.PublicEvent.Definitions.all(), objective.data),
+         %{world_id: world} = template <- BezgelorData.PublicEvents.template(objective.data),
+         level when is_integer(level) <- Map.get(objective, :quest_level) do
+      case definition do
+        %{scope: :instance} ->
+          worlds = Map.get(objective, :quest_worlds, [])
+          worlds != [] and world not in worlds and below?(level, entry_level(BezgelorData.Instances.for_world(world)))
+
+        _open_world ->
+          below?(level, Map.get(template, :min_level))
+      end
+    else
+      _ -> false
+    end
+  end
+
+  defp below?(level, min) when is_integer(min) and min > 0, do: level < min
+  defp below?(_level, _min), do: false
+
+  defp entry_level(%{"level" => %{"queue_min" => min}}) when is_integer(min), do: min
+  defp entry_level(%{"level" => %{"portal_level_range" => [min | _]}}) when is_integer(min), do: min
+  defp entry_level(_), do: nil
+
+  defp event_runs_for_quest_in_reach?(objective) do
     case Map.get(BezgelorWorld.PublicEvent.Definitions.all(), objective.data) do
       nil ->
         false

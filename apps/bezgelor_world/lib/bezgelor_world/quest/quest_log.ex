@@ -140,6 +140,32 @@ defmodule BezgelorWorld.Quest.QuestLog do
   def active(%__MODULE__{quests: quests}),
     do: quests |> Map.values() |> Enum.filter(&(&1.state in @active_states))
 
+  @complete_event 25
+
+  @doc """
+  Whether an active quest waits for public event `event_id`: it has a CompleteEvent (25) objective naming it
+  that is not complete yet. `BezgelorWorld.Zone.PublicEvents` starts such an event for the player who needs it
+  even while the event rests after another run.
+  """
+  @spec waiting_for_event?(t() | nil, non_neg_integer()) :: boolean()
+  def waiting_for_event?(%__MODULE__{} = log, event_id) do
+    Enum.any?(active(log), fn quest ->
+      case Info.get(quest.id) do
+        {:ok, info} ->
+          info.objectives
+          |> Enum.with_index()
+          |> Enum.any?(fn {o, i} ->
+            o.type == @complete_event and o.data == event_id and not complete?(o, Enum.at(quest.objectives, i))
+          end)
+
+        :error ->
+          false
+      end
+    end)
+  end
+
+  def waiting_for_event?(_log, _event_id), do: false
+
   # ---------------------------------------------------------------------------
   # Accept (QuestManager.QuestAdd)
   # ---------------------------------------------------------------------------

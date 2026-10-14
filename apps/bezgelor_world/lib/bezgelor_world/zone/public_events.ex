@@ -27,7 +27,7 @@ defmodule BezgelorWorld.Zone.PublicEvents do
   alias BezgelorProtocol.Packets.World
   alias BezgelorWorld.PublicEvent
   alias BezgelorWorld.PublicEvent.{Definitions, Rewards}
-  alias BezgelorWorld.Quest.Relations
+  alias BezgelorWorld.Quest.{QuestLog, Relations}
   alias BezgelorWorld.Zone.ScriptHooks
 
   @tick_ms 1_000
@@ -257,11 +257,55 @@ defmodule BezgelorWorld.Zone.PublicEvents do
     pe = get(state)
 
     cond do
-      Map.has_key?(pe.events, id) -> state
-      Map.get(pe.cooldowns, id, now) > now -> state
-      true -> start_if_due(state, d, now, effect)
+      Map.has_key?(pe.events, id) ->
+        state
+
+      Map.get(pe.cooldowns, id, now) > now ->
+        with true <- quest_waiting?(state, d),
+             started = start_if_due(state, d, now, effect),
+             true <- Map.has_key?(get(started).events, id) do
+          Logger.info("[PublicEvent] #{name(id)} (#{id}) restarted while resting: a player's quest waits for it",
+            zone_id: state.zone_id,
+            public_event_id: id
+          )
+
+          started
+        else
+          _ -> state
+        end
+
+      true ->
+        start_if_due(state, d, now, effect)
     end
   end
+
+  # An event resting after a run starts again for a player whose quest waits for it and who stands in its area (or its
+  # zone): a CompleteEvent objective is never out of reach for five minutes (designed, docs/design/designed-values.md).
+  defp quest_waiting?(state, %{start: %{kind: kind}} = d) when kind in [:proximity, :zone] do
+    waiting = fn guid ->
+      case state.player_info[guid] do
+        %{quests: %QuestLog{} = log} -> QuestLog.waiting_for_event?(log, d.id)
+        _ -> false
+      end
+    end
+
+    with %{} = template <- Data.template(d.id) do
+      case kind do
+        :proximity ->
+          case anchor(template, d) do
+            {_, _, _} = a -> Enum.any?(players_near(state, a, radius(template, d)), waiting)
+            _ -> false
+          end
+
+        :zone ->
+          Enum.any?(get(state).zones, fn {guid, z} -> d.start.zone_id in zone_and_parents(z) and waiting.(guid) end)
+      end
+    else
+      _ -> false
+    end
+  end
+
+  defp quest_waiting?(_state, _d), do: false
 
   defp start_if_due(state, %{start: %{kind: :proximity}} = d, _now, effect) do
     template = Data.template(d.id)
@@ -381,6 +425,20 @@ defmodule BezgelorWorld.Zone.PublicEvents do
         gone = for {guid, _} <- event.members, not Map.has_key?(state.player_info, guid), do: guid
         state = Enum.reduce(joining, state, &join(&2, id, &1, effect))
         Enum.reduce(gone, state, &leave(&2, id, &1, :logout, effect))
+
+      %PublicEvent{status: :active, definition: %{scope: :zone, start: %{zone_id: zone_id}}} = event when is_integer(zone_id) ->
+        # An event named after a zone (a cave, a lab): everyone inside the WorldZone, or a sub-zone of it, takes part
+        # wherever they stand in it; the units spawn at the anchor.
+        inside =
+          for {guid, z} <- pe.zones, Map.has_key?(state.player_info, guid), zone_id in zone_and_parents(z), into: MapSet.new(), do: guid
+
+        joining = for guid <- inside, not PublicEvent.member?(event, guid), do: guid
+        leaving = for {guid, _} <- event.members, not MapSet.member?(inside, guid), do: guid
+        state = Enum.reduce(joining, state, &join(&2, id, &1, effect))
+
+        Enum.reduce(leaving, state, fn guid, state ->
+          leave(state, id, guid, if(Map.has_key?(state.player_info, guid), do: :left_area, else: :logout), effect)
+        end)
 
       _ ->
         update_area_members(state, id, effect)

@@ -54,6 +54,12 @@
     "events"
    ]
   },
+  "public_event_open_world.json": {
+   "area": "Open world and spawns: Public events",
+   "sections": [
+    "events"
+   ]
+  },
   "public_event_dungeons.json": {
    "area": "Instances and bosses: Dungeons",
    "sections": [

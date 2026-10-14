@@ -1058,6 +1058,22 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   "Tougher enemies now drop additional quest items for faster quest
   progression" (PN-02/03/2015); no drop table exists. Where: `zone/player_quests.ex`
   `drop_count/1`. Status: designed.
+- **A quest never waits for content its level cannot enter** (#343): a
+  CompleteEvent objective whose defined event has an entry level above the
+  quest's level is stood in for by the objective's marker, like an event the
+  server does not run. The entry level is the instance's queue level (or the
+  first of its portal range) for an event of an adventure, dungeon or arena of a
+  world other than the quest's, and the PublicEvent table's minimum level for an
+  open-world event. Basis: 22 quests named an instanced event of another world
+  with a marker in the open world; their objective texts describe open-world
+  tasks at the marker ("Protect the Provisions from enraged wildlife", "HOLDOUT:
+  Stolen Supplies"), and 9 of them are 9 to 34 levels below the entry level of
+  the instance whose event they name (Recognition of Faith 6, Dark Moodie Magic
+  8, Lost In The Woods 9). The 13 at or above the entry level keep waiting for
+  the run. Where: `quest/objective_rules.ex` `unserved?/1`, `quest/info.ex`
+  (`quest_level`), mirrored in `tools/community/event_quests.py`. Status:
+  designed (client check: does a level 6 Dominion character complete Recognition
+  of Faith at the marker?).
 
 ## Designed spawns (#102)
 
@@ -2262,6 +2278,16 @@ it is designed.
 - `Prerequisite types 117 (PublicEvent) and 118 (PublicEventObjective) read the events the player is a member of; an objective of any other event reads status 0` — the client's functions (WildStar64.exe 1.7.8.16042 FUN_1404A0540 and FUN_1404A0590) look the event and objective up in the manager's map, which holds exactly the events the client was sent; "known" is read as "the player is in it" — `Zone.PublicEvents.unit_view/2`, `Spell.Prerequisite`; only quest checks (`Instance.quest_ctx/3`) pass the view, spell and aura units read as in no event — designed (client-derived)
 - `Checklist objectives (types 4 and 18) send a bitmask with as many low bits set as entries done` — the client's GetCount returns the number of set bits of the status count for these two types only (objective vtable +0x98), so a plain count of 3 read as 2 entries and 4 as 1; which entries the retail server flagged is unknown, only their number reaches the tracker — `PublicEvent.checklist_mask/1` — derived (client)
 - `Exterminate (20) with count 0: Count is the units killed and DynamicMax alive + killed, so the tracker reads "n of m"` — the client's "Remaining N" form (tracker and nameplate reward icon) expects Count to be the units left and DynamicMax 0; both complete the objective; recorded as a known difference in the registry's client differential — `PublicEvent.dynamic_units/3`, `PublicEvent.status_view/1` — designed
+
+- `The generated open-world definitions (public_event_open_world.json): proximity start 100 units or more round the anchor, 5 minutes between runs, the steps in display order with the completes objective last` — the tables give objectives but not how an event starts or is driven; the anchor is the event's, an objective's or its WorldZone's WorldLocation2 (derived), everything else is designed; one record per event with its basis — `tools/research/open_world_events.py` — guess
+- `Units of a generated event: the creature an objective's text names (`$(creature=N)`), a name of two or more words in the text, the objective's TargetGroup, or a distinctive word found on creatures captured in or near the area (nearest within 2,500 units, props and captives excluded)` — no retail script survives to say which creatures the units were; the matching is recorded in each record's basis — `tools/research/open_world_events.py` (`resolve_creatures`) — guess
+- `Spawned units of a generated event: the count the objective needs (6 for a count-less Exterminate, 3 defended units, at most 40), in a ring of 14 units round the objective's own WorldLocation2 or the anchor, aggressive except defended and activatable ones` — the tables carry counts, not placements — definitions `objective_spawns` — guess
+- `A Script objective of a generated event is credited by what its text's first word asks: a kill verb credits kills of the creatures it names, an activate verb activations, a talk verb conversations, a place verb being in its WorldLocation2; a count-less one needs 1` — the retail script that advanced it does not survive; the verb and the TargetGroup in `objectId` are what is left — definitions `credit`, `enter`, `counts` — guess
+- `A countdown beside a completing objective ("Defeat Kulgha before ...") is not a step; the failure branch of a chain ("The event has failed, but will restart momentarily") is not one either` — a TimedWin ahead of the completing kill would delay the win by its whole time — definitions `not_required` (`PublicEvent.all_required_done?/1`) — guess
+- `An event named after a WorldZone with no area of its own (Hidden Cavern, Beast Den) starts when a player enters the zone and takes every player in it (scope "zone")` — the client table gives only the zone; ClientZoneChange is what a cave's entrance sends — `Zone.PublicEvents.update_members/3`, definition `scope` — guess
+- `Pressing the key on a unit with no activate spell counts for events and challenges, as an activation by spell does` — the quest and path credit already did; an event's click objective on such a unit could not be completed — `Zone.Instance.plain_activation_credit/3` — designed
+- `An event resting after a run starts again for a player in its area (or zone) whose quest has an unfinished CompleteEvent objective naming it` — a quest must not wait out the 5 minutes another player's run started — `Zone.PublicEvents.quest_waiting?/2`, `QuestLog.waiting_for_event?/2` — designed
+- `Events are not generated when the tables give no anchor (no WorldLocation2 on the event, its objectives or its zone), name no creature for a unit objective, or leave a required Script objective without a verb the rules above read` — 46 of the 115 open-world events wait for a script or a design decision (44 need a script, 2 a mechanic); the inventory lists each with its reason — `docs/research/2026-10-14-open-world-events.md` — open
 
 ## Challenges
 

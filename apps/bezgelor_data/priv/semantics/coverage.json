@@ -5075,12 +5075,12 @@
       "unhandled": 81
     },
     "no_definition": {
-      "events": 390,
-      "handled": 574,
+      "events": 349,
+      "handled": 537,
       "no_event": 0,
-      "rows": 2130,
+      "rows": 2041,
       "scripted": 0,
-      "unhandled": 1556
+      "unhandled": 1504
     },
     "no_event_row": {
       "events": 16,
@@ -5091,12 +5091,12 @@
       "unhandled": 0
     },
     "open_world": {
-      "events": 22,
-      "handled": 83,
+      "events": 63,
+      "handled": 151,
       "no_event": 0,
-      "rows": 88,
+      "rows": 177,
       "scripted": 0,
-      "unhandled": 5
+      "unhandled": 26
     }
   },
   "public_event_objectives": {
@@ -5141,14 +5141,14 @@
     "1": {
       "also_scripted": 0,
       "errors": [],
-      "handled": 2,
+      "handled": 3,
       "no_event": 2,
       "routes": {
-        "event_unit": 2
+        "event_unit": 3
       },
       "rows": 26,
       "scripted": 0,
-      "unhandled_count": 22,
+      "unhandled_count": 21,
       "unhandled_sample": [
         748,
         789,
@@ -5166,7 +5166,6 @@
         1647,
         1753,
         2626,
-        2657,
         4318,
         4381,
         4395,
@@ -5416,17 +5415,16 @@
     "20": {
       "also_scripted": 0,
       "errors": [],
-      "handled": 21,
+      "handled": 39,
       "no_event": 1,
       "routes": {
-        "event_unit": 21
+        "event_unit": 39
       },
       "rows": 350,
       "scripted": 0,
-      "unhandled_count": 328,
+      "unhandled_count": 310,
       "unhandled_sample": [
         50,
-        52,
         63,
         64,
         65,
@@ -5449,7 +5447,8 @@
         93,
         94,
         96,
-        97
+        97,
+        100
       ]
     },
     "21": {
@@ -5860,18 +5859,17 @@
     "8": {
       "also_scripted": 0,
       "errors": [],
-      "handled": 6,
+      "handled": 18,
       "no_event": 5,
       "routes": {
-        "event_unit": 6
+        "event_unit": 18
       },
       "rows": 268,
       "scripted": 0,
-      "unhandled_count": 257,
+      "unhandled_count": 245,
       "unhandled_sample": [
         13,
         37,
-        53,
         179,
         185,
         194,
@@ -5890,10 +5888,11 @@
         755,
         772,
         793,
-        946,
         966,
         978,
-        979
+        979,
+        986,
+        987
       ]
     },
     "9": {
