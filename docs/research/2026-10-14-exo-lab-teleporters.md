@@ -29,7 +29,7 @@ still a guess.
   for both). A door is two ends, a pad in the open and a pad inside, 100 to 200 units apart in height.
 * The retail captures put the invisible unit "Generic Invisible Creature - Simple" (Creature2 21956; 35 spawns,
   all but one in Deradune) at each Exo-Lab door: 14 units from the Exo-Lab 78 door marker, 17 from Exo-Lab 79's, and
-  at the pads inside Exo-Lab A37 (it stands 3 units from the captured "Mainroom Teleporter Pad", Creature2 49392).
+  at the pads inside Exo-Lab A37 (its spawns at the two ends of the main hall are 32 and 29 units from the hall's pads; the captured "Mainroom Teleporter Pad", Creature2 49392, is a pad unit of its own).
   The task nodes ("Invis Unit - Task Node - AI Use", 37590) are the lab's AI points, not doors.
 * The client's own data names both ends of a door, in two places:
   * `QuestDirection` / `QuestDirectionEntry`: the entries of a direction, innermost first, say "when you are in
@@ -124,7 +124,7 @@ to it; a filter by name, world or quest. Read-only: the pairs are generated data
   Exo-Lab A37 has more floors than the data pairs; the ones paired are the ones backed by a captured pad unit.
 * Faction: the two Malgrave pairs are Exile and Dominion pads; both factions' pads fire for anyone.
 
-## Client test checklist (also issue "client-test: Exo-Lab teleporters")
+## Client test checklist (also the client-test issue #386)
 
 Dominion or Exile character, level 12 or more, `!teleport coordinates` (GM) to the spots:
 
