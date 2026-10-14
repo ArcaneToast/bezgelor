@@ -433,6 +433,37 @@ Fidelity level 2. Simulated with report [genetic-archives-sim-2026-10-12.md](tes
 
 Issues: [#241](https://github.com/jrimmer/bezgelor/issues/241) (client test); #208 platforms and tiles, #209 phase realm, throw, #210 minibosses and trash, #211 Kuralak, Convergence, timings, #212 simulator.
 
+### Redmoon Terror (raid, level 50, 20 players)
+
+Fidelity level 2. Simulated with report [redmoon-terror-sim-2026-10-14.md](test-reports/redmoon-terror-sim-2026-10-14.md) (commit `dc62e76a`), 2026-10-14.
+
+| Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
+|---|---:|---:|---:|---|---|---|---|
+| Swabbie Ski'Li (the Shredder) | 2 | 19,647,000 | 0.1 | not simulated yet |  | none recorded | #333, #328, #329, #330, #331, #332 |
+| Robomination | 2 | 36,000,000 | 0.1 | not simulated yet |  | none recorded | #333, #328, #329, #330, #331, #332 |
+| Chief Engineer Wilbargh and Head Engineer Orvulgh | 1+ | 17,100,000 | 0.1 | not simulated yet |  | none recorded | #333, #328, #329, #330, #331, #332 |
+| Mordechai Redmoon | 3 | 4,500,000 | 0.1 | 4:58 (4:58 to 4:58), 1 of 1 killed | 0 / 0 | airlocks at 85/60/35/10 %, Shatter Shock 11 s then 22 s, Vicious Barrage 19 s then 44 s, orbs 22 s then 27 s (RaidCore); the challenge asks for under 4 minutes; no published kill time; label: guess | #333, #328, #329, #330, #331, #332 |
+| Star-Eater the Voracious | 2 | 56,700,000 | 0.1 | not simulated yet |  | none recorded | #333, #328, #329, #330, #331, #332 |
+| Starmap (Navigation Core) | 1+ | 67,500,000 | 0.1 | not simulated yet |  | none recorded | #333, #328, #329, #330, #331, #332 |
+| Laveka the Dark-Hearted | 1+ | 72,000,000 | 0.1 | not simulated yet |  | none recorded | #333, #328, #329, #330, #331, #332 |
+| Chief Warden Lockjaw (miniboss) | 1 | 19,009,430 | 0.1 | not simulated yet |  | none recorded | #333, #328, #329, #330, #331, #332 |
+| Assistant Technician Skooty (miniboss) | 1 | 20,250,000 | 0.1 | not simulated yet |  | none recorded | #333, #328, #329, #330, #331, #332 |
+| Chief Engine Scrubber Thrag (miniboss) | 1 | 20,250,000 | 0.1 | not simulated yet |  | none recorded | #333, #328, #329, #330, #331, #332 |
+| Fry-Cook Yagar (miniboss) | 1 | 18,109,430 | 0.1 | not simulated yet |  | none recorded | #333, #328, #329, #330, #331, #332 |
+| Mixmaster Kino (miniboss) | 1 | 18,109,430 | 0.1 | not simulated yet |  | none recorded | #333, #328, #329, #330, #331, #332 |
+| Cropper Gho'Deke (miniboss) | 1 | 18,109,430 | 0.1 | not simulated yet |  | none recorded | #333, #328, #329, #330, #331, #332 |
+| Rackmaster Antru (miniboss) | 1 | 18,109,430 | 0.1 | not simulated yet |  | none recorded | #333, #328, #329, #330, #331, #332 |
+| Lootwatcher Korgh (miniboss) | 1 | 12,732,022 | 0.1 | not simulated yet |  | none recorded | #333, #328, #329, #330, #331, #332 |
+| Bilgebreath (miniboss) | 1 | 18,109,430 | 0.1 | not simulated yet |  | none recorded | #333, #328, #329, #330, #331, #332 |
+| Munitions Specialist Luk'ki and Torpedo Technician Dud'li (miniboss) | 1 | 21,709,430 | 0.1 | not simulated yet |  | none recorded | #333, #328, #329, #330, #331, #332 |
+| Marauder Officers (miniboss) | 1 | 12,732,022 | 0.1 | not simulated yet |  | none recorded | #333, #328, #329, #330, #331, #332 |
+| Bonedoctor Muburu (miniboss) | 1 | 12,732,022 | 0.1 | not simulated yet |  | none recorded | #333, #328, #329, #330, #331, #332 |
+| Headshrinker W'gasa (miniboss) | 1 | 22,159,430 | 0.1 | not simulated yet |  | none recorded | #333, #328, #329, #330, #331, #332 |
+| Untombed Horror (miniboss) | 1 | 24,750,000 | 0.1 | not simulated yet |  | none recorded | #333, #328, #329, #330, #331, #332 |
+| Tiny (miniboss) | 1 | 33,750,000 | 0.1 | not simulated yet |  | none recorded | #333, #328, #329, #330, #331, #332 |
+
+Issues: [#333](https://github.com/jrimmer/bezgelor/issues/333) (client test); #328 minibosses and trash, #329 unbuilt mechanics, #330 places and geometry, #331 Level 3, #332 loot.
+
 ## World bosses
 
 ### Kraggar the Earth-Render (world boss, level 50)
@@ -606,7 +637,6 @@ These have client data and a research doc (labelled reference, derived or guess)
 |---|---|---:|
 | Bay of Betrayal | adventure | 4 |
 | Initialization Core Y-83 | raid | 1 |
-| Redmoon Terror | raid | 7 |
 
 Every world boss with an encounter in the data has a script (Level 2 or 3).
 

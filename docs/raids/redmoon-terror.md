@@ -236,9 +236,38 @@ aren't in client data.
 - Laveka needs a two-realm system: a client-side phase or `ChangePhase` effect, which the client spells use (realm buffs 75440/75528).
 - The minibosses are optional. Bridge Officers count as one objective.
 
+## Build status (2026-10-13)
+
+Built from this doc (`docs/research/2026-10-13-redmoon-terror.md`): `Scripts.RedmoonTerror` (map 3032),
+the encounter modules `RedmoonTerror.Swabbie / Robomination / Engineers / Mordechai / StarEater / Starmap /
+Laveka` and the `script` blocks of `redmoon-terror.json` (written by `tools/research/redmoon_terror.py`).
+Level 3 for Mordechai only (a 20-bot raid; `docs/community/test-reports/redmoon-terror-sim-2026-10-14.md`); the rest is not simulated.
+
+| Encounter | Level | Built | Not built |
+|---|---|---|---|
+| Entry, lockout, event | 1 | console 75506 on Palaver Point, start on the deck (WL 52907), event 705 (Lockjaw, the bosses in order, turrets), weekly lockout of every boss and miniboss, the Teleportation Console and return panels, the Brig seal, the Navigation Core's start of the simulation, exit ship 75507, challenges | the loot tables, the Triploon vendor, the intro quests |
+| Swabbie Ski'Li | 2 | the walk (legs), add waves at 11/45/66 %, two saws with a safe lane, Scrubber Bubbles launching Risen | the Shredder's pull, Oozing Bile, the Grund champion's interrupts |
+| Robomination | 2 | Crush, laser, belch, the arms every 45 s, the maze at 75 and 50 % (designed) | the compactor rows and columns of the maze |
+| Redmoon Engineers | 1+ | platforms, cores, Engine Heat, Rev Up, Rocket Jump, the Supercharger | Electroshock's swap, the fire orb, Ion Clash, Insulation, the cores' spells |
+| Mordechai Redmoon | 3 | the four airlocks, anchors, junk, the void, the orb discharge, the 4-minute clock; health set by the simulator (4,500,000; 4:58, no deaths) | Decompression's pull, orb link/fixation, Shocking Attraction |
+| Star-Eater the Voracious | 2 | Chaos Orbs, the Supernova with the Astral Shield and Shards, the wipe, the 18 s interrupt | Tether Bombs, jetpacks, the Oxygen meter, the ink pools' growth |
+| Navigation Core (Starmap) | 1+ | the simulation's start, asteroids and World Enders, Deep Impact, the sun killing planets | orbits, resurrections, wormholes, the black hole, Solar Winds stacks |
+| Laveka | 1+ | barriers with 25 Apparitions, adds, Soul Eater, Expulsion, Essence Void | the two realms, Echoes of the Afterlife, the orbs' orbits, the Shade (hard mode) |
+| Minibosses (15), trash (22 kits, 15 packs) | 1 | kits on timers, tuning, kill credit | the bespoke mechanics, places from a capture |
+
+**Chosen values** are in `docs/design/designed-values.md` ("Redmoon Terror (raid, Levels 1-2)").
+**Retail evidence for timings** is RaidCore's (read in full at commit 48173d4: every timer in the tables above,
+the Shredder's legs and lanes, the airlock phase, the Supernova wipe); no guide gives the other cooldowns, an
+enrage or a kill time. No enrage was found in RaidCore or the patch notes: the wipes are mechanics (the
+Shredder's saws, the Supernova, the Engine Heat meltdown, a missed airlock).
+
+New facts from RaidCore: the Shredder is a walk that turns round (the legs and the saw lanes above),
+Mordechai's airlock has no timer in the addon (it opens at the thresholds and "has been closed" by a datachron),
+and Star-Eater's midphases are 85 (orbs), 65, 35 and 5 %.
+
 ## Open questions
 
-- Enrage timers (none found).
+- Enrage timers (none found: see above).
 - Did the planned phase-3 hard mode ever ship? (Announced at https://mein-mmo.de/en/wildstar-redmoon-terror-raid,101507/; nothing seen in the patch notes.)
 - Exact spawn points for minibosses: their objectives have anchors, but we don't know whether those are the miniboss spawns or the room centres.
 - Star-Eater arena coordinates.

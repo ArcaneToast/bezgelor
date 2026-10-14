@@ -6101,6 +6101,261 @@
       },
       "provenance": "guess",
       "basis": "designed. Objectives, texts, counts, medal points and target groups are the client tables (derived); the order (Invulnotron, Gromka, Iruki, then Seek-N-Slaughter, Icebox Mk. 2 and Super-Invulnotron in the Seminar, Wrathbone) is the order of the objectives and anchors (https://wildstar.fandom.com/wiki/Protogames_Academy, https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/). Medal points: bosses 500 + 500 + 750 + 500 + 500 + 750 + 500 = 4000; Immortal (4436) 3500; the timer bonus 4960 2500 (23 minutes); the seven veteran-only challenges 4930-4936 500 each. Thresholds (guess: no source gives them; the launch rule of Skullcano: bronze = all objectives, silver = within the time limit, gold = silver plus the challenges): bronze 4000 (every boss), silver 6500 (+ the 23-minute bonus), gold 10000 (+ no deaths). On normal the veteran-only challenges are failed at the start, and on veteran the ones that need a mechanic we have not built (4930, 4931, 4932, 4933) are, so that no medal points are given for them."
+    },
+    {
+      "id": 705,
+      "name": "Redmoon Terror (world 3032)",
+      "start": {
+        "kind": "script"
+      },
+      "scope": "instance",
+      "sequence": [
+        [
+          4590
+        ],
+        [
+          4558
+        ],
+        [
+          4549
+        ],
+        [
+          4550
+        ],
+        [
+          4554
+        ],
+        [
+          4555
+        ],
+        [
+          4556
+        ],
+        [
+          4620
+        ],
+        [
+          4621
+        ]
+      ],
+      "bonus": [
+        4605,
+        4547,
+        4604,
+        4611,
+        4612,
+        4557,
+        4619,
+        4591,
+        4551,
+        4600,
+        4617,
+        4552,
+        4553,
+        4592,
+        4593,
+        4594,
+        4595,
+        4596,
+        4597,
+        4598,
+        4599,
+        4613,
+        4623,
+        4625,
+        5141,
+        5280,
+        5281,
+        5282,
+        5283,
+        5284,
+        5285,
+        5286,
+        5348,
+        5349,
+        5350,
+        5351,
+        5352,
+        5353,
+        5354
+      ],
+      "enter": [
+        4605,
+        4547,
+        4611,
+        4612,
+        4557,
+        4619
+      ],
+      "no_complete": [
+        4621
+      ],
+      "counts": {
+        "4591": 10,
+        "4551": 4,
+        "4555": 7,
+        "4617": 4,
+        "5280": 1,
+        "5281": 1,
+        "5282": 1,
+        "5283": 1,
+        "5284": 1,
+        "5285": 1,
+        "5286": 1,
+        "5348": 1,
+        "5349": 1,
+        "5350": 1,
+        "5351": 1,
+        "5352": 1,
+        "5353": 1,
+        "5354": 1
+      },
+      "credit": {
+        "4590": {
+          "kill": [
+            75214
+          ]
+        },
+        "4558": {
+          "kill": [
+            68655
+          ]
+        },
+        "4549": {
+          "kill": [
+            66085
+          ]
+        },
+        "4550": {
+          "kill": [
+            65758,
+            65759
+          ]
+        },
+        "4554": {
+          "kill": [
+            65800
+          ]
+        },
+        "4556": {
+          "kill": [
+            72758
+          ]
+        },
+        "4620": {
+          "kill": [
+            66154
+          ]
+        },
+        "4621": {
+          "kill": [
+            65997
+          ]
+        },
+        "4555": {
+          "kill": [
+            75645
+          ]
+        },
+        "4591": {
+          "kill": [
+            72895,
+            72892,
+            72894,
+            75210
+          ]
+        },
+        "4551": {
+          "kill": [
+            72876,
+            72875,
+            72874,
+            72879,
+            72878,
+            72877
+          ]
+        },
+        "4617": {
+          "kill": [
+            72884,
+            72885,
+            72886,
+            72887
+          ]
+        },
+        "4552": {
+          "kill": [
+            72872
+          ]
+        },
+        "4553": {
+          "kill": [
+            72873
+          ]
+        },
+        "4592": {
+          "kill": [
+            72876
+          ]
+        },
+        "4593": {
+          "kill": [
+            72875
+          ]
+        },
+        "4594": {
+          "kill": [
+            72874
+          ]
+        },
+        "4595": {
+          "kill": [
+            72879
+          ]
+        },
+        "4596": {
+          "kill": [
+            72878
+          ]
+        },
+        "4597": {
+          "kill": [
+            72877
+          ]
+        },
+        "4598": {
+          "kill": [
+            72880
+          ]
+        },
+        "4599": {
+          "kill": [
+            72881
+          ]
+        },
+        "4613": {
+          "kill": [
+            72888
+          ]
+        },
+        "4623": {
+          "kill": [
+            72889
+          ]
+        },
+        "4625": {
+          "kill": [
+            72890
+          ]
+        },
+        "5141": {
+          "kill": [
+            72891
+          ]
+        }
+      },
+      "provenance": "guess",
+      "basis": "designed. Objectives, texts, counts and anchors are the client tables (derived, PublicEvent 705 / PublicEventObjective 4547-5354). The order follows the public record (reference, https://wildstar.fandom.com/wiki/Redmoon_Terror and Redmoon_Rising, RaidCore): Lockjaw opens the way out of the Brig (4590), then Swabbie Ski'Li (4558), the Robomination (4549), the Engineers (4550), Mordechai (4554), the seven turrets (4555) and Star-Eater (4556), the Starmap (4620) and Laveka (4621); the minibosses, the progress steps and the challenges are bonus objectives (any order). Challenges are held by the map script (RedmoonTerror) and advanced when their boss dies unless failed. The meters (Oxygen 4653, Engine Heat 5269) are set by the bosses' scripts. No medal: raids had none."
     }
   ]
 }

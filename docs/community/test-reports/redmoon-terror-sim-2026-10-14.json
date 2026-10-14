@@ -1,0 +1,1052 @@
+{
+  "command": "cd apps/bezgelor_world && SIM_ATTEMPTS=1 SIM_LIMIT_S=540 SIM_REPORT=<path> ../../scripts/limited.sh mix test test/encounter_sim/redmoon_terror_sim_test.exs --include encounter_sim",
+  "commit": "dc62e76a",
+  "date": "2026-10-14",
+  "instance": "Redmoon Terror (normal)",
+  "notes": [
+    "Bots: a 20-player raid (EncounterSim.Raid.composition(20, healers: 5)): 2 tanks, 5 healers (Medic, Esper, Spellslinger), 13 damage dealers of every class; level 50 in dungeon gear, unlimited resources.",
+    "Mordechai is pulled fresh in its own instance; in an airlock every bot stands at one of the four anchors (EncounterSim.Strategies.RedmoonTerror).",
+    "Boss numbers are the encounter tuning in redmoon-terror.json: Mordechai's health (4,500,000) was set by this simulation (a first run at the client-table formula x 0.45, 33,750,000, left him at 65 % after 9 minutes: the bots deal about 22,000 damage a second), damage scale 0.1; cadences are RaidCore's where it gives them (docs/raids/redmoon-terror.md)."
+  ],
+  "runs": [
+    {
+      "attempts": [
+        {
+          "attempt": 1,
+          "boss_health_pct_at_end": 0.0,
+          "bot_actions": {
+            "cast": 9213,
+            "move": 2334
+          },
+          "cast_failures": {
+            "29874/51": 7,
+            "29888/182": 43,
+            "30354/51": 16,
+            "32809/51": 21,
+            "32818/15": 1,
+            "32999/51": 23,
+            "33181/51": 20,
+            "33345/51": 10,
+            "34522/182": 47,
+            "34836/51": 6,
+            "35356/15": 1,
+            "36052/15": 3,
+            "36821/15": 3,
+            "38825/182": 25,
+            "39068/15": 1,
+            "41276/51": 2,
+            "41333/51": 1,
+            "41382/51": 12,
+            "41429/15": 1,
+            "41470/51": 1,
+            "41484/51": 7,
+            "41543/51": 7,
+            "41866/51": 2,
+            "41926/51": 3,
+            "43568/51": 41,
+            "43570/15": 1,
+            "43609/15": 5,
+            "44641/182": 123,
+            "48584/182": 72,
+            "52133/51": 7,
+            "58524/15": 1,
+            "70953/182": 16
+          },
+          "damage_taken_by_source": {
+            "65800": 1397756
+          },
+          "deaths": 0,
+          "duration_s": 298.7,
+          "encounter_events": [
+            {
+              "at_s": 0.0,
+              "event": "engaged"
+            },
+            {
+              "at_s": 298.7,
+              "event": "defeated"
+            }
+          ],
+          "event": null,
+          "group": [
+            {
+              "class": "Warrior",
+              "damage_dealt": 178301,
+              "damage_taken": 85391,
+              "deaths": 0,
+              "dps": 597,
+              "healing_received": 84156,
+              "join_at_s": null,
+              "role": "tank"
+            },
+            {
+              "class": "Stalker",
+              "damage_dealt": 294855,
+              "damage_taken": 87434,
+              "deaths": 0,
+              "dps": 987,
+              "healing_received": 86118,
+              "join_at_s": null,
+              "role": "tank"
+            },
+            {
+              "class": "Medic",
+              "damage_dealt": 690414,
+              "damage_taken": 85424,
+              "deaths": 0,
+              "dps": 2311,
+              "healing_received": 85424,
+              "join_at_s": null,
+              "role": "healer"
+            },
+            {
+              "class": "Esper",
+              "damage_dealt": 91964,
+              "damage_taken": 47228,
+              "deaths": 0,
+              "dps": 308,
+              "healing_received": 47228,
+              "join_at_s": null,
+              "role": "healer"
+            },
+            {
+              "class": "Spellslinger",
+              "damage_dealt": 60812,
+              "damage_taken": 13092,
+              "deaths": 0,
+              "dps": 204,
+              "healing_received": 13092,
+              "join_at_s": null,
+              "role": "healer"
+            },
+            {
+              "class": "Medic",
+              "damage_dealt": 22167,
+              "damage_taken": 17603,
+              "deaths": 0,
+              "dps": 74,
+              "healing_received": 16360,
+              "join_at_s": null,
+              "role": "healer"
+            },
+            {
+              "class": "Esper",
+              "damage_dealt": 191491,
+              "damage_taken": 63177,
+              "deaths": 0,
+              "dps": 641,
+              "healing_received": 63177,
+              "join_at_s": null,
+              "role": "healer"
+            },
+            {
+              "class": "Stalker",
+              "damage_dealt": 237543,
+              "damage_taken": 103153,
+              "deaths": 0,
+              "dps": 795,
+              "healing_received": 103153,
+              "join_at_s": null,
+              "role": "dps"
+            },
+            {
+              "class": "Spellslinger",
+              "damage_dealt": 227773,
+              "damage_taken": 63790,
+              "deaths": 0,
+              "dps": 763,
+              "healing_received": 63790,
+              "join_at_s": null,
+              "role": "dps"
+            },
+            {
+              "class": "Engineer",
+              "damage_dealt": 132113,
+              "damage_taken": 39768,
+              "deaths": 0,
+              "dps": 442,
+              "healing_received": 39768,
+              "join_at_s": null,
+              "role": "dps"
+            },
+            {
+              "class": "Esper",
+              "damage_dealt": 383365,
+              "damage_taken": 85417,
+              "deaths": 0,
+              "dps": 1283,
+              "healing_received": 85417,
+              "join_at_s": null,
+              "role": "dps"
+            },
+            {
+              "class": "Warrior",
+              "damage_dealt": 187168,
+              "damage_taken": 51796,
+              "deaths": 0,
+              "dps": 627,
+              "healing_received": 51796,
+              "join_at_s": null,
+              "role": "dps"
+            },
+            {
+              "class": "Stalker",
+              "damage_dealt": 321215,
+              "damage_taken": 127014,
+              "deaths": 0,
+              "dps": 1075,
+              "healing_received": 127014,
+              "join_at_s": null,
+              "role": "dps"
+            },
+            {
+              "class": "Spellslinger",
+              "damage_dealt": 240833,
+              "damage_taken": 25598,
+              "deaths": 0,
+              "dps": 806,
+              "healing_received": 25598,
+              "join_at_s": null,
+              "role": "dps"
+            },
+            {
+              "class": "Engineer",
+              "damage_dealt": 187218,
+              "damage_taken": 33126,
+              "deaths": 0,
+              "dps": 627,
+              "healing_received": 33126,
+              "join_at_s": null,
+              "role": "dps"
+            },
+            {
+              "class": "Esper",
+              "damage_dealt": 269862,
+              "damage_taken": 78337,
+              "deaths": 0,
+              "dps": 903,
+              "healing_received": 78337,
+              "join_at_s": null,
+              "role": "dps"
+            },
+            {
+              "class": "Warrior",
+              "damage_dealt": 145230,
+              "damage_taken": 101496,
+              "deaths": 0,
+              "dps": 486,
+              "healing_received": 101496,
+              "join_at_s": null,
+              "role": "dps"
+            },
+            {
+              "class": "Stalker",
+              "damage_dealt": 237890,
+              "damage_taken": 101205,
+              "deaths": 0,
+              "dps": 796,
+              "healing_received": 101205,
+              "join_at_s": null,
+              "role": "dps"
+            },
+            {
+              "class": "Spellslinger",
+              "damage_dealt": 254104,
+              "damage_taken": 85236,
+              "deaths": 0,
+              "dps": 851,
+              "healing_received": 85236,
+              "join_at_s": null,
+              "role": "dps"
+            },
+            {
+              "class": "Engineer",
+              "damage_dealt": 152495,
+              "damage_taken": 102471,
+              "deaths": 0,
+              "dps": 511,
+              "healing_received": 101285,
+              "join_at_s": null,
+              "role": "dps"
+            }
+          ],
+          "group_size": 20,
+          "late_joiners": 0,
+          "mechanic_events": [
+            {
+              "at_s": 37.4,
+              "mechanic": "airlock",
+              "outcome": "opened_1"
+            },
+            {
+              "at_s": 57.4,
+              "mechanic": "airlock",
+              "outcome": "closed_0_lost"
+            },
+            {
+              "at_s": 112.9,
+              "mechanic": "airlock",
+              "outcome": "opened_2"
+            },
+            {
+              "at_s": 132.9,
+              "mechanic": "airlock",
+              "outcome": "closed_0_lost"
+            },
+            {
+              "at_s": 187.6,
+              "mechanic": "airlock",
+              "outcome": "opened_3"
+            },
+            {
+              "at_s": 207.6,
+              "mechanic": "airlock",
+              "outcome": "closed_0_lost"
+            },
+            {
+              "at_s": 256.5,
+              "mechanic": "airlock",
+              "outcome": "opened_4"
+            },
+            {
+              "at_s": 276.5,
+              "mechanic": "airlock",
+              "outcome": "closed_0_lost"
+            },
+            {
+              "at_s": 298.7,
+              "mechanic": "boss_down",
+              "outcome": "mordechai_redmoon"
+            }
+          ],
+          "mechanics": [
+            {
+              "caster_creature_id": 65800,
+              "casts": 106,
+              "hits": 521,
+              "name": "[RMT] Mordechai - Vicious Barrage - Proxy  - Tier 1",
+              "players_hit": 19,
+              "spell4_id": 85623
+            },
+            {
+              "caster_creature_id": 65800,
+              "casts": 16,
+              "hits": 270,
+              "name": "[RMT] Mordechai - Auto Attack #2 - Left/Right - Tier 1",
+              "players_hit": 20,
+              "spell4_id": 75361
+            },
+            {
+              "caster_creature_id": 65800,
+              "casts": 24,
+              "hits": 237,
+              "name": "[RMT] Mordechai - Auto Attack #1 - Front/Back - Tier 1",
+              "players_hit": 20,
+              "spell4_id": 75359
+            },
+            {
+              "caster_creature_id": 65800,
+              "casts": 43,
+              "hits": 237,
+              "name": "[RMT] Mordechai - Vicious Barrage - Base - Tier 1",
+              "players_hit": 19,
+              "spell4_id": 85622
+            },
+            {
+              "caster_creature_id": 65800,
+              "casts": 24,
+              "hits": 150,
+              "name": "[RMT] Mordechai - Triple Shot - Final Shot  - Tier 1",
+              "players_hit": 20,
+              "spell4_id": 78026
+            },
+            {
+              "caster_creature_id": 65800,
+              "casts": 98,
+              "hits": 92,
+              "name": "[RMT] Mordechai - Shatter Shock - Stun - Tier 1",
+              "players_hit": 15,
+              "spell4_id": 86755
+            },
+            {
+              "caster_creature_id": 65800,
+              "casts": 50,
+              "hits": 75,
+              "name": "[RMT] Mordechai - Shatter Shock - Damage - Tier 1",
+              "players_hit": 16,
+              "spell4_id": 86749
+            },
+            {
+              "caster_creature_id": 65800,
+              "casts": 50,
+              "hits": 75,
+              "name": "[RMT] Mordechai - Shatter Shock - Damage - Tier 1",
+              "players_hit": 16,
+              "spell4_id": 87620
+            },
+            {
+              "caster_creature_id": 65800,
+              "casts": 50,
+              "hits": 50,
+              "name": "[RMT] Mordechai - Shatter Shock - Cast - Tier 1",
+              "players_hit": 9,
+              "spell4_id": 86762
+            },
+            {
+              "caster_creature_id": 65800,
+              "casts": 32,
+              "hits": 32,
+              "name": "[RMT] Mordechai - Cross Shot - Triple Shot - Tier 1",
+              "players_hit": 5,
+              "spell4_id": 75463
+            },
+            {
+              "caster_creature_id": 65800,
+              "casts": 12,
+              "hits": 12,
+              "name": "[RMT] Mordechai - Airlock Junk - Proxy - Tier 1",
+              "players_hit": 9,
+              "spell4_id": 85586
+            },
+            {
+              "caster_creature_id": 66090,
+              "casts": 2,
+              "hits": 4,
+              "name": "[RMT] Mordechai - Turret - Kinetic Discharge - GTAE Proxy - Tier 1",
+              "players_hit": 3,
+              "spell4_id": 85645
+            }
+          ],
+          "moments_of_opportunity": 2,
+          "phases": [
+            {
+              "at_s": 37.4,
+              "name": "Mordechai Redmoon",
+              "phase": "airlock1"
+            },
+            {
+              "at_s": 57.4,
+              "name": "Mordechai Redmoon",
+              "phase": 2
+            },
+            {
+              "at_s": 112.9,
+              "name": "Mordechai Redmoon",
+              "phase": "airlock2"
+            },
+            {
+              "at_s": 132.9,
+              "name": "Mordechai Redmoon",
+              "phase": 3
+            },
+            {
+              "at_s": 187.6,
+              "name": "Mordechai Redmoon",
+              "phase": "airlock3"
+            },
+            {
+              "at_s": 207.6,
+              "name": "Mordechai Redmoon",
+              "phase": 4
+            },
+            {
+              "at_s": 256.5,
+              "name": "Mordechai Redmoon",
+              "phase": "airlock4"
+            },
+            {
+              "at_s": 276.5,
+              "name": "Mordechai Redmoon",
+              "phase": 5
+            }
+          ],
+          "result": "killed",
+          "timeline": [
+            {
+              "alive": 20,
+              "boss_from_anchor_m": 0.0,
+              "boss_health_pct": 100.0,
+              "players": 20,
+              "t_s": 0
+            },
+            {
+              "alive": 20,
+              "boss_from_anchor_m": 21.9,
+              "boss_health_pct": 88.1,
+              "players": 20,
+              "t_s": 30
+            },
+            {
+              "alive": 20,
+              "boss_from_anchor_m": 19.7,
+              "boss_health_pct": 84.1,
+              "players": 20,
+              "t_s": 60
+            },
+            {
+              "alive": 20,
+              "boss_from_anchor_m": 27.8,
+              "boss_health_pct": 71.0,
+              "players": 20,
+              "t_s": 90
+            },
+            {
+              "alive": 20,
+              "boss_from_anchor_m": 24.7,
+              "boss_health_pct": 60.0,
+              "players": 20,
+              "t_s": 120
+            },
+            {
+              "alive": 20,
+              "boss_from_anchor_m": 24.7,
+              "boss_health_pct": 51.9,
+              "players": 20,
+              "t_s": 150
+            },
+            {
+              "alive": 20,
+              "boss_from_anchor_m": 39.0,
+              "boss_health_pct": 39.8,
+              "players": 20,
+              "t_s": 180
+            },
+            {
+              "alive": 20,
+              "boss_from_anchor_m": 27.7,
+              "boss_health_pct": 34.3,
+              "players": 20,
+              "t_s": 210
+            },
+            {
+              "alive": 20,
+              "boss_from_anchor_m": 19.4,
+              "boss_health_pct": 21.1,
+              "players": 20,
+              "t_s": 240
+            },
+            {
+              "alive": 20,
+              "boss_from_anchor_m": 15.8,
+              "boss_health_pct": 10.0,
+              "players": 20,
+              "t_s": 270
+            }
+          ]
+        }
+      ],
+      "boss_creature_id": 65800,
+      "boss_max_health": 4500000,
+      "difficulty": "normal",
+      "encounter": "mordechai_redmoon",
+      "event": null,
+      "group": [
+        {
+          "abilities": {
+            "damage": 19,
+            "heal": 0,
+            "interrupt": 3
+          },
+          "armor": 10050,
+          "assault_rating": 11308,
+          "class": "Warrior",
+          "gear": [
+            92197,
+            92198,
+            92199,
+            92200,
+            92201,
+            92202,
+            92249
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "tank"
+        },
+        {
+          "abilities": {
+            "damage": 15,
+            "heal": 1,
+            "interrupt": 1
+          },
+          "armor": 8040,
+          "assault_rating": 11308,
+          "class": "Stalker",
+          "gear": [
+            92209,
+            92210,
+            92211,
+            92212,
+            92213,
+            92214,
+            92255
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "tank"
+        },
+        {
+          "abilities": {
+            "damage": 11,
+            "heal": 8,
+            "interrupt": 1
+          },
+          "armor": 8040,
+          "assault_rating": 11308,
+          "class": "Medic",
+          "gear": [
+            92209,
+            92210,
+            92211,
+            92212,
+            92213,
+            92214,
+            92253
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "healer"
+        },
+        {
+          "abilities": {
+            "damage": 13,
+            "heal": 7,
+            "interrupt": 3
+          },
+          "armor": 6030,
+          "assault_rating": 11308,
+          "class": "Esper",
+          "gear": [
+            92227,
+            92228,
+            92229,
+            92230,
+            92231,
+            92232,
+            92259
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "healer"
+        },
+        {
+          "abilities": {
+            "damage": 10,
+            "heal": 5,
+            "interrupt": 2
+          },
+          "armor": 6030,
+          "assault_rating": 11308,
+          "class": "Spellslinger",
+          "gear": [
+            92227,
+            92228,
+            92229,
+            92230,
+            92231,
+            92232,
+            92257
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "healer"
+        },
+        {
+          "abilities": {
+            "damage": 11,
+            "heal": 8,
+            "interrupt": 1
+          },
+          "armor": 8040,
+          "assault_rating": 11308,
+          "class": "Medic",
+          "gear": [
+            92209,
+            92210,
+            92211,
+            92212,
+            92213,
+            92214,
+            92253
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "healer"
+        },
+        {
+          "abilities": {
+            "damage": 13,
+            "heal": 7,
+            "interrupt": 3
+          },
+          "armor": 6030,
+          "assault_rating": 11308,
+          "class": "Esper",
+          "gear": [
+            92227,
+            92228,
+            92229,
+            92230,
+            92231,
+            92232,
+            92259
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "healer"
+        },
+        {
+          "abilities": {
+            "damage": 15,
+            "heal": 1,
+            "interrupt": 1
+          },
+          "armor": 8040,
+          "assault_rating": 11308,
+          "class": "Stalker",
+          "gear": [
+            92209,
+            92210,
+            92211,
+            92212,
+            92213,
+            92214,
+            92255
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "dps"
+        },
+        {
+          "abilities": {
+            "damage": 10,
+            "heal": 5,
+            "interrupt": 2
+          },
+          "armor": 6030,
+          "assault_rating": 11308,
+          "class": "Spellslinger",
+          "gear": [
+            92227,
+            92228,
+            92229,
+            92230,
+            92231,
+            92232,
+            92257
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "dps"
+        },
+        {
+          "abilities": {
+            "damage": 18,
+            "heal": 0,
+            "interrupt": 1
+          },
+          "armor": 10050,
+          "assault_rating": 11308,
+          "class": "Engineer",
+          "gear": [
+            92197,
+            92198,
+            92199,
+            92200,
+            92201,
+            92202,
+            92251
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "dps"
+        },
+        {
+          "abilities": {
+            "damage": 13,
+            "heal": 7,
+            "interrupt": 3
+          },
+          "armor": 6030,
+          "assault_rating": 11308,
+          "class": "Esper",
+          "gear": [
+            92227,
+            92228,
+            92229,
+            92230,
+            92231,
+            92232,
+            92259
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "dps"
+        },
+        {
+          "abilities": {
+            "damage": 19,
+            "heal": 0,
+            "interrupt": 3
+          },
+          "armor": 10050,
+          "assault_rating": 11308,
+          "class": "Warrior",
+          "gear": [
+            92197,
+            92198,
+            92199,
+            92200,
+            92201,
+            92202,
+            92249
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "dps"
+        },
+        {
+          "abilities": {
+            "damage": 15,
+            "heal": 1,
+            "interrupt": 1
+          },
+          "armor": 8040,
+          "assault_rating": 11308,
+          "class": "Stalker",
+          "gear": [
+            92209,
+            92210,
+            92211,
+            92212,
+            92213,
+            92214,
+            92255
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "dps"
+        },
+        {
+          "abilities": {
+            "damage": 10,
+            "heal": 5,
+            "interrupt": 2
+          },
+          "armor": 6030,
+          "assault_rating": 11308,
+          "class": "Spellslinger",
+          "gear": [
+            92227,
+            92228,
+            92229,
+            92230,
+            92231,
+            92232,
+            92257
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "dps"
+        },
+        {
+          "abilities": {
+            "damage": 18,
+            "heal": 0,
+            "interrupt": 1
+          },
+          "armor": 10050,
+          "assault_rating": 11308,
+          "class": "Engineer",
+          "gear": [
+            92197,
+            92198,
+            92199,
+            92200,
+            92201,
+            92202,
+            92251
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "dps"
+        },
+        {
+          "abilities": {
+            "damage": 13,
+            "heal": 7,
+            "interrupt": 3
+          },
+          "armor": 6030,
+          "assault_rating": 11308,
+          "class": "Esper",
+          "gear": [
+            92227,
+            92228,
+            92229,
+            92230,
+            92231,
+            92232,
+            92259
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "dps"
+        },
+        {
+          "abilities": {
+            "damage": 19,
+            "heal": 0,
+            "interrupt": 3
+          },
+          "armor": 10050,
+          "assault_rating": 11308,
+          "class": "Warrior",
+          "gear": [
+            92197,
+            92198,
+            92199,
+            92200,
+            92201,
+            92202,
+            92249
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "dps"
+        },
+        {
+          "abilities": {
+            "damage": 15,
+            "heal": 1,
+            "interrupt": 1
+          },
+          "armor": 8040,
+          "assault_rating": 11308,
+          "class": "Stalker",
+          "gear": [
+            92209,
+            92210,
+            92211,
+            92212,
+            92213,
+            92214,
+            92255
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "dps"
+        },
+        {
+          "abilities": {
+            "damage": 10,
+            "heal": 5,
+            "interrupt": 2
+          },
+          "armor": 6030,
+          "assault_rating": 11308,
+          "class": "Spellslinger",
+          "gear": [
+            92227,
+            92228,
+            92229,
+            92230,
+            92231,
+            92232,
+            92257
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "dps"
+        },
+        {
+          "abilities": {
+            "damage": 18,
+            "heal": 0,
+            "interrupt": 1
+          },
+          "armor": 10050,
+          "assault_rating": 11308,
+          "class": "Engineer",
+          "gear": [
+            92197,
+            92198,
+            92199,
+            92200,
+            92201,
+            92202,
+            92251
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "dps"
+        }
+      ],
+      "group_size": 20,
+      "joiners": 0,
+      "kill": true,
+      "name": "Mordechai Redmoon",
+      "open_world": false,
+      "result": "killed",
+      "roles": {
+        "dps": 13,
+        "healer": 5,
+        "tank": 2
+      },
+      "settings": {
+        "attempts": 1,
+        "dodge": 0.7,
+        "engage_delay_ms": 2000,
+        "gear": "dungeon",
+        "overrides": {
+          "boss_damage_scale": null,
+          "boss_health": null
+        },
+        "resources": "unlimited",
+        "seed": 1,
+        "strategy": "BezgelorWorld.EncounterSim.Strategies.RedmoonTerror",
+        "tick_ms": 400,
+        "time_limit_s": 540
+      },
+      "time_to_kill_s": 298.7,
+      "wipes": 0,
+      "world_id": 3032
+    }
+  ],
+  "schema": "bezgelor.encounter_sim.v1",
+  "summary": [
+    {
+      "boss_max_health": 4500000,
+      "deaths": 0,
+      "encounter": "mordechai_redmoon",
+      "kills": 1,
+      "max_time_to_kill_s": 298.7,
+      "median_time_to_kill_s": 298.7,
+      "min_time_to_kill_s": 298.7,
+      "name": "Mordechai Redmoon",
+      "reference": "airlocks at 85/60/35/10 %, Shatter Shock 11 s then 22 s, Vicious Barrage 19 s then 44 s, orbs 22 s then 27 s (RaidCore); the challenge asks for under 4 minutes; no published kill time",
+      "runs": 1,
+      "wipes": 0
+    }
+  ]
+}

@@ -236,6 +236,7 @@ defmodule BezgelorWorld.EncounterSim do
 
   defp default_strategy(382), do: BezgelorWorld.EncounterSim.Strategies.StormtalonsLair
   defp default_strategy(1462), do: BezgelorWorld.EncounterSim.Strategies.GeneticArchives
+  defp default_strategy(3032), do: BezgelorWorld.EncounterSim.Strategies.RedmoonTerror
   defp default_strategy(_), do: BezgelorWorld.EncounterSim.Strategies.Default
 
   defp level_of(doc, :veteran), do: get_in(doc, ["level", "veteran_creature_level"]) || 50

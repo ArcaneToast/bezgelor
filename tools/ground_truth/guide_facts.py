@@ -29,6 +29,11 @@ PAGE_META = {
     'loot-changes-group-content': ('dulfy', 'http://dulfy.net/2014/07/19/wildstar-carbine-explains-recent-loot-changes-to-group-content', DULFY, 'Drop 1 (Strain), as of 2014-07-19'),
     'patch-2014-07-16': ('dulfy', 'http://dulfy.net/2014/07/16/wildstar-july-16-patch-notes', DULFY, 'Drop 1 (Strain), patch of 2014-07-16'),
     'patch-2014-07-01-strain': ('dulfy', 'http://dulfy.net/2014/07/01/wildstar-patch-1-0-9-strain-update-notes', DULFY, 'Drop 1 (Strain), patch 1.0.9 of 2014-07-01'),
+    'redmoon-terror': ('fandom', 'https://wildstar.fandom.com/wiki/Redmoon_Terror', FANDOM, 'Redmoon Rising (1.6.0), wiki article of 2016-08-18'),
+    'patch-2016-08-31': ('fandom', 'https://wildstar.fandom.com/wiki/Patch_08/31/2016', FANDOM, 'Redmoon Rising, patch of 2016-08-31'),
+    'patch-2016-09-14': ('fandom', 'https://wildstar.fandom.com/wiki/Patch_09/14/2016', FANDOM, 'Redmoon Rising, patch of 2016-09-14'),
+    'patch-2016-11-16': ('fandom', 'https://wildstar.fandom.com/wiki/Patch_11/16/2016', FANDOM, 'Redmoon Mutiny (1.6.3), patch of 2016-11-16'),
+    'patch-2017-03-08': ('fandom', 'https://wildstar.fandom.com/wiki/Patch_03/08/2017', FANDOM, 'final live build, patch of 2017-03-08'),
     'patch-2015-09-29-reloaded': ('fandom', 'https://wildstar.fandom.com/wiki/Patch_09/29/2015', FANDOM, 'Reloaded (Drop 6), patch of 2015-09-29'),
 }
 
@@ -73,6 +78,16 @@ GUIDE = [
     ('patch-2015-09-29-reloaded', 'ruins-of-kel-voreth', 'The Ruins of Kel Voreth', 'dungeon_level', 25, 'level', r'Voreth Darkwitch casts Impending Doom.{0,200}Is now a level 25 dungeon', 'Reloaded re-levelled the dungeon (it was level 20 before, the level archived Jabbithole pages show)'),
     ('patch-2015-09-29-reloaded', 'sanctuary-of-the-swordmaiden', 'Sanctuary of the Swordmaiden', 'dungeon_level', 40, 'level', r'Moldwood Crawlers and Moldwood Skurge Slashers.{0,800}\(Normal\) Is now a level 40 dungeon', 'Reloaded, normal mode'),
     ('patch-2015-09-29-reloaded', None, 'Metal Maw', 'world_boss_level', 50, 'level', r'Metal Maw is now a level 50 encounter', 'Reloaded brought the world bosses to level 50'),
+    # --- Redmoon Terror (raid, level 50, 20 players; the wiki article is a stub) ------------------------------------
+    ('redmoon-terror', 'redmoon-terror', 'Redmoon Terror', 'raid_size', 20, 'players', r'Player limit 20', 'wiki infobox'),
+    ('redmoon-terror', 'redmoon-terror', 'Redmoon Terror', 'level', 50, 'level', r'Level 50 Player limit', 'wiki infobox'),
+    ('redmoon-terror', 'redmoon-terror', 'Laveka the Dark-Hearted', 'final_boss', 'Laveka', 'name', r'End boss Laveka', 'wiki infobox: the raid\'s end boss'),
+    ('redmoon-terror', 'redmoon-terror', 'Redmoon Terror', 'encounters', ["Swabbie Ski'li", 'The Robomination', 'Redmoon Engineers', 'Mordechai Redmoon', 'Star-Eater the Voracious', 'Navigation Core', 'Laveka'], 'names',
+     r"Swabbie Ski'li The Robomination Redmoon Engineers Mordechai Redmoon Star-Eater the Voracious Navigation Core Laveka", 'the wiki lists seven encounters in this order'),
+    ('patch-2016-11-16', 'redmoon-terror', 'Redmoon Terror', 'phase_2_bosses', 3, 'bosses', r'three new challenging boss encounters', 'Redmoon Mutiny: "a dozen mini-bosses, three new challenging boss encounters" (Star-Eater, the Navigation Core, Laveka)'),
+    ('patch-2016-08-31', 'redmoon-terror', 'Mordechai Redmoon', 'behaviour:elevator', 'the elevator can still be called after the event is over', 'text', r"Players will still be able to call Mordechai's elevator after the event is over", 'patch note'),
+    ('patch-2016-08-31', 'redmoon-terror', 'Mordechai Redmoon', 'behaviour:lost_hand_death', "Mordechai's Lost Hand explodes into meat and goo upon death", 'text', r"Mordechai's Lost Hand now explodes into meat and goo upon death", 'patch note (cosmetic)'),
+    ('patch-2016-09-14', 'redmoon-terror', 'Robomination', 'behaviour:sky_is_falling', 'The Sky is Falling is cleaned up when the Robomination burrows', 'text', r"The Sky is Falling will properly clean up when Robomination burrows", 'patch note: the midphase burrow ends the falling-junk telegraphs'),
     # --- world bosses ----------------------------------------------------------------------------------
     ('world-boss-attunement', None, 'Metal Maw Prime', 'health', 4100000, 'hp', r'He has around 4\.1 million health', '"around"; Whitevale, Augment Facility X420'),
     ('world-boss-attunement', None, 'Doomthorn', 'health', 2900000, 'hp', r'He has around 2\.9 million HP', '"around"; Galeras'),
@@ -82,6 +97,8 @@ GUIDE = [
 
 # rules and dated changes: (page id, date, topic, value, anchor, note)
 RULES = [
+    ('patch-2017-03-08', '2017-03-08', 'raid_loot:redmoon_terror:cursed_coins', 'Cursed Coins drop more often and are sold by the Triploon vendor', r'Cursed Coins have had their drop rates increased and are now available for purchase from the Triploon Vendor',
+     'final live build: the currency of the Redmoon Terror; drop rates are not given'),
     ('loot-changes-group-content', '2014-07-19', 'dungeon_loot:superb_table_chance_final_boss', 0.20, r'superb item loot table has a 20% chance to be selected to drop from the final boss',
      'Carbine developer statement, relayed by Dulfy: chance that the final boss of a dungeon or adventure rolls from the superb (purple) table instead of the blue one'),
     ('loot-changes-group-content', '2014-07-19', 'dungeon_loot:superb_table_chance_bonus_roll', 0.10, r'10% chance to be selected to drop from each bonus medal loot roll',

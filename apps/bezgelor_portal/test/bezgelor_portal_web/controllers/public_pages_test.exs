@@ -206,7 +206,7 @@ defmodule BezgelorPortalWeb.PublicPagesTest do
       # the ones that are not built appear only on the "Not built yet" line
       assert html =~ "Not built yet"
       [built, not_built] = String.split(html, ~s(id="not-built"), parts: 2)
-      for name <- ["Riot in the Void", "Redmoon Terror", "Initialization Core Y-83"] do
+      for name <- ["Riot in the Void", "Initialization Core Y-83"] do
         refute built =~ name
         assert not_built =~ name
       end
