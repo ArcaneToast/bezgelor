@@ -202,7 +202,10 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
   # ---------------------------------------------------------------------------
   # Mission progress
 
-  @doc "The player got kill credit for a creature: Assassinate / SWAT missions."
+  @doc """
+  The player got kill credit for a creature: Assassinate / SWAT missions, once
+  started at their beacon (`Missions.awaits_beacon?/2`).
+  """
   @spec creature_killed(map(), non_neg_integer()) :: {map(), outbound()}
   def creature_killed(info, creature_id) do
     progress_missions(info, fn row, progress ->
@@ -259,7 +262,8 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
         Enum.reduce(rows, {info, []}, fn row, {info, out} ->
           progress = Map.get(info.path.missions, row.id) || Missions.new(row)
 
-          if progress.completed do
+          # A Soldier mission with a beacon counts nothing until the beacon started it.
+          if progress.completed or Missions.awaits_beacon?(row, progress) do
             {info, out}
           else
             case fun.(row, progress) do

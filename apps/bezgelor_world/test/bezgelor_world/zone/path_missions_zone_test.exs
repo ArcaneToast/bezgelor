@@ -267,6 +267,21 @@ defmodule BezgelorWorld.Zone.PathMissionsZoneTest do
       refute_receive {:sent, :server_path_mission_update, _, _}, 1_000
     end
 
+    test "a spiderbot killed before the beacon counts nothing and leaves the beacon usable" do
+      # The tester's second case (2026-10-14): a kill first started the mission silently,
+      # and the client took the beacon's activation away.
+      id = 9_101_014
+      {zone, guid} = start(0, id, @galeras)
+      bot = spawn_beacon(zone, @crimson_spiderbot)
+      Instance.damage_creature(zone, bot, guid, 1_000_000)
+      refute_receive {:sent, :server_path_mission_update, _, _}, 1_000
+      refute Map.has_key?(MemoryStore.dump(id).missions, @swat)
+
+      beacon = spawn_beacon(zone, @swat_beacon)
+      Instance.activate_unit(zone, guid, beacon, :plain)
+      assert %{completed: false, flags: 0, state: 1} = await_mission(@swat)
+    end
+
     test "the gun can't be cast before the mission is started" do
       {zone, guid} = start(0, 9_101_012, @galeras)
       bot = spawn_beacon(zone, @crimson_spiderbot)

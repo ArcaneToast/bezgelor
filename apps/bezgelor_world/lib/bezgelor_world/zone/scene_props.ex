@@ -14,11 +14,18 @@ defmodule BezgelorWorld.Zone.SceneProps do
       "object"; 0x20 is "no nameplate", `Unit:ShouldShowNamePlate`); the
       Holographic Data Transmitter has 0xAF, a fighting Stormwing Striker
       (Creature2 23953) has 0;
-    * an archetype other than 29 (objects are props already).
+    * an archetype other than 29 (objects are props already);
+    * nothing to use: no activate spell or activate text, no activation flags,
+      no interaction context, no quest given or received, no trainer, station,
+      taxi, archive unlock, path mission link (`pathMissionIdSoldier`,
+      datacube, experiment), and not a path mission unit at all
+      (`BezgelorData.Paths.path_unit?/1`: beacons, holdout units, scan
+      targets, resource nodes). A unit the player uses or scans is left as it
+      is (2026-10-14: the first rule also caught prisoners and corpses that
+      quests activate, and a scan target).
 
-  24 creatures with 179 captured spawns match: "Deceased"/"Dead" soldiers and
-  plague victims, Darkwhisper Prisoners, a Deactivated Zeta Agent, a Mysterious
-  Apparition, the Striker, and a few scene displays (Cartel outlaws, Megadroids).
+  9 creatures with 24 captured spawns match: the Striker, Deceased Deadstars,
+  Cartel outlaws, Megadroids, a Dak-Buun Relic, a Mysterious Apparition.
 
   What the server does with one (designed; docs/design/designed-values.md,
   Combat: creatures): it is not attackable (`BezgelorWorld.Spell.Unit.attackable?/1`
@@ -35,11 +42,37 @@ defmodule BezgelorWorld.Zone.SceneProps do
   @object_archetype 29
   @object_ui_flags 0xAF
 
+  @interaction_fields [
+                        :spell4IdActivate00,
+                        :spell4IdActivate01,
+                        :spell4IdActivate02,
+                        :spell4IdActivate03,
+                        :localizedTextIdActivateSpellText,
+                        :activationFlags,
+                        :genericStringGroupsIdInteractContext,
+                        :pathMissionIdSoldier,
+                        :datacubeId,
+                        :pathScientistExperimentationId,
+                        :tradeSkillIdStation,
+                        :trainerClassIdMask,
+                        :taxiNodeId,
+                        :archiveArticleIdInteractUnlock
+                      ] ++
+                        for(
+                          i <- 0..24,
+                          do: String.to_atom("questIdGiven" <> String.pad_leading("#{i}", 2, "0"))
+                        ) ++
+                        for(
+                          i <- 0..24,
+                          do:
+                            String.to_atom("questIdReceive" <> String.pad_leading("#{i}", 2, "0"))
+                        )
+
   @doc "Is Creature2 `creature_id` a scene prop (see the moduledoc)?"
   @spec scene_prop?(non_neg_integer() | nil) :: boolean()
   def scene_prop?(creature_id) when is_integer(creature_id) do
     case Store.get_creature_full(creature_id) do
-      {:ok, row} -> row_scene_prop?(row)
+      {:ok, row} -> row_scene_prop?(row) and not BezgelorData.Paths.path_unit?(creature_id)
       _ -> false
     end
   rescue
@@ -48,7 +81,7 @@ defmodule BezgelorWorld.Zone.SceneProps do
 
   def scene_prop?(_creature_id), do: false
 
-  @doc "The rule on a Creature2 row (atom keys, as the data store holds it)."
+  @doc "The rule on a Creature2 row (atom keys, as the data store holds it), without the path unit check."
   @spec row_scene_prop?(map()) :: boolean()
   def row_scene_prop?(row) do
     visibility = Map.get(row, :prerequisiteIdVisibility, 0) || 0
@@ -56,8 +89,13 @@ defmodule BezgelorWorld.Zone.SceneProps do
     archetype = Map.get(row, :creature2ArcheTypeId, 0) || 0
 
     visibility != 0 and Bitwise.band(ui_flags, @object_ui_flags) == @object_ui_flags and
-      archetype != @object_archetype
+      archetype != @object_archetype and not interactive?(row)
   end
+
+  @doc "Does the Creature2 row give the unit something to use (see the moduledoc)?"
+  @spec interactive?(map()) :: boolean()
+  def interactive?(row),
+    do: Enum.any?(@interaction_fields, &((Map.get(row, &1) || 0) not in [0, 0.0]))
 
   @doc "A spawn definition marked as a scene prop (`scene_prop`, `keep_height`) when its creature is one."
   @spec mark(map(), non_neg_integer() | nil) :: map()

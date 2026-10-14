@@ -134,6 +134,14 @@ defmodule BezgelorWorld.Path.MissionRulesTest do
       # Demolition 665's tagged spell is the explosion, not a tool
       assert Missions.tool_spell(row(665)) == nil
     end
+
+    test "a beacon mission waits for its beacon; holdouts and other paths don't" do
+      progress = Missions.new(row(3181))
+      assert Missions.awaits_beacon?(row(3181), progress)
+      refute Missions.awaits_beacon?(row(3181), Missions.advance(progress, row(3181), :start))
+      refute Missions.awaits_beacon?(row(156), Missions.new(row(156)))
+      refute Missions.awaits_beacon?(row(35), Missions.new(row(35)))
+    end
   end
 
   describe "Explorer" do

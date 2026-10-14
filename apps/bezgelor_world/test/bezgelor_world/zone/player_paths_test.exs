@@ -117,6 +117,8 @@ defmodule BezgelorWorld.Zone.PlayerPathsTest do
 
   test "SWAT: kills of the target group count up to completion, which gives path XP" do
     {info, _} = PlayerPaths.entered(info(), @algoroc)
+    # Started at its beacon first (Missions.awaits_beacon?/2).
+    {info, _} = PlayerPaths.start_mission(info, @swat)
     [creature | _] = BezgelorData.Paths.target_group_creatures(1984)
 
     {info, out} =
@@ -143,6 +145,9 @@ defmodule BezgelorWorld.Zone.PlayerPathsTest do
 
   test "Rescue: activations of the target creature count" do
     {info, _} = PlayerPaths.entered(info(), @algoroc)
+    # Before its beacon: nothing counts, nothing starts.
+    assert {_, []} = PlayerPaths.activated(info, 19708, 0x2000_0001)
+    {info, _} = PlayerPaths.start_mission(info, @rescue_mission)
     {_info, out} = PlayerPaths.activated(info, 19708, 0x2000_0001)
     oracle!(out)
     assert [%{id: @rescue_mission, completed: false, flags: 1, state: 1}] = mission_updates(out)
@@ -150,6 +155,7 @@ defmodule BezgelorWorld.Zone.PlayerPathsTest do
 
   test "checklist missions count each activated unit once" do
     {info, _} = PlayerPaths.entered(info(), @algoroc)
+    {info, _} = PlayerPaths.start_mission(info, @demolition_checklist)
 
     {info, out} = PlayerPaths.activated(info, 53242, 0x2000_0010)
     assert [%{id: @demolition_checklist, flags: 0b1}] = mission_updates(out)

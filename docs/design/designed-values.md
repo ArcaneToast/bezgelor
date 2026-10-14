@@ -490,8 +490,11 @@ Within each area the most gameplay-relevant entries come first.
 - **Scene props are not combatants and keep their captured height.** A
   creature with a visibility prerequisite, all of Creature2 `uiFlags` 0xAF
   (the object archetype's display flags: 6,934 of the 7,599 rows with 0xAF are
-  archetype 29; 0x20 hides the nameplate) and an archetype other than 29 is a
-  scene prop: never attackable (so it never aggroes, fights back or takes
+  archetype 29; 0x20 hides the nameplate), an archetype other than 29, and
+  nothing to use (no activate spell or text, activation flags, interaction
+  context, quest given or received, trainer, station, taxi, archive unlock,
+  path mission link; not a path mission unit: beacon, holdout unit, scan
+  target, datacube, experiment, resource node) is a scene prop: never attackable (so it never aggroes, fights back or takes
   damage) and sent with the explicit state (SetState 0) instead of
   StateDefault, so the client doesn't lower it onto the terrain. Basis: the
   Skywatch Stormwing Striker (23679) has the Holographic Data Transmitter's own
@@ -499,10 +502,12 @@ Within each area the most gameplay-relevant entries come first.
   was captured at the transmitter's x/z 1.6 m above its base, on the projector;
   the client's movement tick lowers a unit only with the Walk state bit 0x100
   (docs/research/2026-10-09-client-error-logs.md), which drew it sunk into the
-  device. The faction stays the captured one (278; retail sent it). Matches 24
-  creatures, 179 captured spawns: the dead and the prisoners of scenes, an
-  apparition, the Striker; none is a kill objective (their objectives are
-  activations and CSIs). Where: `zone/scene_props.ex`,
+  device. The faction stays the captured one (278; retail sent it). Matches 9
+  creatures, 24 captured spawns (the Striker, Deceased Deadstars, Cartel
+  outlaws, Megadroids, a relic, an apparition); none is a kill objective. The
+  first version (without the "nothing to use" part) also caught 15 usable
+  creatures, 155 spawns: prisoners and corpses that quests activate and a scan
+  target (2026-10-14 client report; narrowed the same day). Where: `zone/scene_props.ex`,
   `spell/unit.ex` `attackable?/1`, ServerEntityCreate `keep_height`. Status:
   derived (rule), guess (that retail made them untargetable; the client's
   other uiFlags bits are not traced).
@@ -1527,10 +1532,14 @@ See `docs/research/2026-10-14-soldier-beacons-swat.md`.
   prompt. Where: `zone/path_hooks.ex` `soldier_beacon/5`,
   `zone/player_paths.ex` `start_mission/2`. Status: derived (client), the
   absence of any other start message is a guess.
-- **Progress before the beacon still counts.** Kills of a SWAT or Assassinate
-  target and activations of Demolition/Rescue targets count without the
-  beacon (and start the mission). Basis: none either way; keeps the earlier
-  behaviour. Where: `path/missions.ex`. Status: guess.
+- **Nothing counts before the beacon.** Kills of a SWAT or Assassinate target
+  and activations of Demolition/Rescue targets count only once the mission was
+  started at its beacon (a mission without a beacon counts as before). Basis:
+  the first version counted them and started the mission silently; the client
+  then took the beacon's activation away (it offers it only for an unstarted
+  mission), so a tester who killed a spiderbot first lost the beacon and its
+  path marker (client test 2026-10-14). Where: `path/missions.ex`
+  `awaits_beacon?/2`, used by `zone/player_paths.ex`. Status: designed.
 - **A SWAT mission's tool spell:** the Spell4 tagged `M<mission>` in its
   designer description that no other tagged spell casts by proxy, skipping
   NOT USED/DEPRECATED/TEST rows; of several, a Path - Soldier spell
