@@ -198,11 +198,26 @@
   overflow: hidden;
 }
 
-/* Animated starfield background */
+/* Animated starfield background. It fades out towards the bottom of the hero,
+   so the page content below doesn't sit under a hard edge. */
 .gaming-starfield {
   position: absolute;
   inset: 0;
   overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.6) 45%, transparent 90%);
+  mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.6) 45%, transparent 90%);
+}
+
+/* The hero's background melts into the page colour at its bottom edge. */
+.gaming-bg-hero::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 40%;
+  background: linear-gradient(to bottom, transparent, var(--gaming-bg-dark));
   pointer-events: none;
 }
 
@@ -246,6 +261,8 @@
     radial-gradient(ellipse at 50% 50%, rgba(157, 0, 255, 0.1) 0%, transparent 60%);
   animation: mesh-pulse 8s ease-in-out infinite;
   pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent 95%);
+  mask-image: linear-gradient(to bottom, #000 30%, transparent 95%);
 }
 
 @keyframes mesh-pulse {
@@ -515,8 +532,8 @@
    `js` class on <html>); without JavaScript everything is simply visible. */
 .js .animate-on-scroll {
   opacity: 0;
-  transform: translateY(30px);
-  transition: opacity 0.6s ease, transform 0.6s ease;
+  transform: translateY(8px);
+  transition: opacity 0.35s ease-out, transform 0.35s ease-out;
 }
 
 .js .animate-on-scroll.visible {
@@ -524,26 +541,23 @@
   transform: translateY(0);
 }
 
-.animate-delay-1 { transition-delay: 0.1s; }
-.animate-delay-2 { transition-delay: 0.2s; }
-.animate-delay-3 { transition-delay: 0.3s; }
-.animate-delay-4 { transition-delay: 0.4s; }
-.animate-delay-5 { transition-delay: 0.5s; }
-.animate-delay-6 { transition-delay: 0.6s; }
+.animate-delay-1 { transition-delay: 0.03s; }
+.animate-delay-2 { transition-delay: 0.06s; }
+.animate-delay-3 { transition-delay: 0.09s; }
+.animate-delay-4 { transition-delay: 0.12s; }
+.animate-delay-5 { transition-delay: 0.15s; }
+.animate-delay-6 { transition-delay: 0.18s; }
 
 /* Stagger children animation */
 .js .stagger-children > * {
   opacity: 0;
-  transform: translateY(20px);
-  transition: opacity 0.5s ease, transform 0.5s ease;
+  transform: translateY(6px);
+  transition: opacity 0.3s ease-out, transform 0.3s ease-out;
 }
 
-.js .stagger-children.visible > *:nth-child(1) { transition-delay: 0.1s; }
-.js .stagger-children.visible > *:nth-child(2) { transition-delay: 0.2s; }
-.js .stagger-children.visible > *:nth-child(3) { transition-delay: 0.3s; }
-.js .stagger-children.visible > *:nth-child(4) { transition-delay: 0.4s; }
-.js .stagger-children.visible > *:nth-child(5) { transition-delay: 0.5s; }
-.js .stagger-children.visible > *:nth-child(6) { transition-delay: 0.6s; }
+.js .stagger-children.visible > *:nth-child(2) { transition-delay: 0.05s; }
+.js .stagger-children.visible > *:nth-child(3) { transition-delay: 0.1s; }
+.js .stagger-children.visible > *:nth-child(n+4) { transition-delay: 0.15s; }
 
 .js .stagger-children.visible > * {
   opacity: 1;
@@ -804,6 +818,34 @@
   max-width: 600px;
   margin-left: auto;
   margin-right: auto;
+}
+
+/* Subpages: a compact hero with a calm title, so the content starts near the top. */
+.hero-sub {
+  min-height: 0;
+  padding: 7rem 1.5rem 1.5rem;
+}
+
+.hero-sub .hero-gaming-title {
+  font-size: clamp(1.9rem, 4.5vw, 2.9rem);
+  font-weight: 800;
+  text-transform: none;
+  line-height: 1.15;
+  margin-bottom: 0.75rem;
+}
+
+.hero-sub .hero-gaming-title .text-glow-pulse {
+  animation: none;
+}
+
+.hero-sub .hero-gaming-subtitle {
+  font-size: clamp(1rem, 2vw, 1.2rem);
+  margin-bottom: 0;
+}
+
+.hero-sub + .section-gaming,
+.hero-sub + * + .section-gaming {
+  padding-top: 2rem;
 }
 
 .hero-gaming-cta {

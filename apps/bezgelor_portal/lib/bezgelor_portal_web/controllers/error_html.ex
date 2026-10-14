@@ -52,7 +52,7 @@ defmodule BezgelorPortalWeb.ErrorHTML do
   defp error_content(assigns) do
     ~H"""
     <Layouts.gaming flash={@flash} current_account={@current_account}>
-      <section class="hero-gaming gaming-bg-hero" style="min-height: 70vh;">
+      <section class="hero-gaming hero-sub gaming-bg-hero">
         <div class="gaming-starfield"></div>
         <div class="gaming-mesh"></div>
         <div class="hero-gaming-content">
