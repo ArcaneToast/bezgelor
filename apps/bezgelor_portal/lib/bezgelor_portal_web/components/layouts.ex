@@ -565,7 +565,6 @@ defmodule BezgelorPortalWeb.Layouts do
         <a href="/news" class="navbar-gaming-link">News</a>
         <a href="/download" class="navbar-gaming-link">Download</a>
         <.community_menu />
-        <a href="/community/docs" class="navbar-gaming-link">Workshop</a>
       </div>
 
       <div class="flex items-center gap-4">
@@ -618,7 +617,6 @@ defmodule BezgelorPortalWeb.Layouts do
               </div>
             </div>
           </details>
-          <a href="/community/docs" class="text-xl text-white hover:text-[var(--gaming-cyan)]">Workshop</a>
           <hr class="border-[var(--gaming-cyan)]/30 my-4" />
           <%= if @current_account do %>
             <a href="/dashboard" class="btn-gaming btn-gaming-primary text-center">Dashboard</a>
