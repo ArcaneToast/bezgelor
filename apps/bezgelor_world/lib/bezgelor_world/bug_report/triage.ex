@@ -25,9 +25,11 @@ defmodule BezgelorWorld.BugReport.Triage do
 
   ## Guesses
 
-  `guess_index/1` reads `docs/community/wildstar-delta.md` and keeps the bullets that admit a
-  guess (under a "Guesses (...)" heading, or marked guess, to tune or basis unknown in a
-  "Chosen in code" block). `guesses_for/2` returns the bullets that mention the quest title,
+  `guess_index/1` reads `docs/community/wildstar-delta.md` and keeps the rows that admit a
+  guess: the rows of every table that follows the comment `<!-- guesses -->` (the generator,
+  `tools/provenance/report.py`, writes one before each table of guesses) and, in the older
+  bullet layout, the bullets under a "Guesses (...)" line or marked guess, to tune or basis
+  unknown in a "chosen in code" section. `guesses_for/2` returns the entries that mention the quest title,
   quest or objective ids, the target creature's name or the ability name of a report. A match is
   *evidence*, not proof: the report may be about something else on the same quest. Triage
   treats it as a reason to read the basis before calling the behaviour a bug.
@@ -101,7 +103,7 @@ defmodule BezgelorWorld.BugReport.Triage do
 
   # -- known guesses ----------------------------------------------------------------------
 
-  @doc "The bullets of the delta document that admit a guess: `[%{line, section, text}]`."
+  @doc "The rows of the delta document that admit a guess: `[%{line, section, text}]`."
   @spec guess_index(String.t()) :: [map()]
   def guess_index(path \\ @default_delta) do
     case File.read(path) do
@@ -110,20 +112,44 @@ defmodule BezgelorWorld.BugReport.Triage do
     end
   end
 
+  @guess_marker "<!-- guesses -->"
+
   @doc false
   def parse_delta(text) do
     {entries, _} =
       text
       |> String.split("\n")
       |> Enum.with_index(1)
-      |> Enum.reduce({[], %{section: "", guess_block: false, chosen: false}}, fn {line, n}, {acc, st} ->
+      |> Enum.reduce({[], %{section: "", guess_block: false, chosen: false, table: nil}}, fn {line, n}, {acc, st} ->
         cond do
           String.starts_with?(line, "## ") ->
-            {acc, %{st | section: String.trim_leading(line, "# "), guess_block: false, chosen: false}}
+            {acc, %{st | section: String.trim_leading(line, "# "), guess_block: false, chosen: false, table: nil}}
 
           String.starts_with?(line, "### ") ->
-            {acc, %{st | section: st.section |> String.split(" / ") |> hd(), guess_block: false, chosen: String.contains?(line, "Chosen in code")}}
+            chosen = line |> String.downcase() |> String.contains?("chosen in code")
+            {acc, %{st | section: st.section |> String.split(" / ") |> hd(), guess_block: false, chosen: chosen, table: nil}}
 
+          String.starts_with?(line, "#### ") ->
+            {acc, %{st | guess_block: false, table: nil}}
+
+          # the page's guess tables: the marker comment, a header row, a separator, one row per guess
+          line == @guess_marker ->
+            {acc, %{st | table: :header}}
+
+          st.table == :header and String.starts_with?(line, "|") ->
+            {acc, %{st | table: :rows}}
+
+          st.table == :rows and String.starts_with?(line, "|") ->
+            if Regex.match?(~r/^\|[\s:|-]+\|$/, line) do
+              {acc, st}
+            else
+              {[%{line: n, section: st.section, text: table_row_text(line)} | acc], st}
+            end
+
+          st.table != nil ->
+            {acc, %{st | table: nil}}
+
+          # the older bullet layout
           String.starts_with?(line, "Guesses (") ->
             {acc, %{st | guess_block: true}}
 
@@ -137,6 +163,26 @@ defmodule BezgelorWorld.BugReport.Triage do
       end)
 
     Enum.reverse(entries)
+  end
+
+  # "| `spawns[3]` | Name | basis |" -> "`spawns[3]` Name: basis". Cells are split on pipes that are not escaped.
+  defp table_row_text(line) do
+    cells =
+      line
+      |> String.trim()
+      |> String.trim_leading("|")
+      |> String.trim_trailing("|")
+      |> String.split(~r/(?<!\\)\|/)
+      |> Enum.map(fn c -> c |> String.trim() |> String.replace(~r/\\([\\\[\]|*])/, "\\1") end)
+
+    case cells do
+      [where, what, basis] ->
+        head = if what in ["", "-"], do: where, else: where <> " " <> what
+        head <> ": " <> basis
+
+      other ->
+        Enum.join(other, ": ")
+    end
   end
 
   @doc "The words and ids of a report to look for in the guess bullets."

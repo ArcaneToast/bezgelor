@@ -406,13 +406,14 @@ def render(regs, cov, lints):
     out.append("")
     for sub in SUBSYSTEMS:
         out += subsystem_section(sub, regs[sub], cov, lints[sub])
-    out += ["## Reproduce", "", "```",
+    out += ["Updated automatically from the registry data; see [how](../design/semantic-registry.md).", "",
+            "<!-- To reproduce:",
             "cd apps/bezgelor_world && SEMANTICS_WRITE=1 mix test test/semantics/generalisation_test.exs   # coverage.json",
             "python3 -I tools/semantics/report.py                                                          # this page",
             "python3 -I tools/semantics/report.py --check                                                  # stale page, bad entries, unlisted special cases",
             "$XDG_DATA_HOME/bezgelor/re/ghidra/venv/bin/python -I tools/semantics/prereq_differential.py <WildStar64.exe>   # client verdicts (needs the client)",
             "$XDG_DATA_HOME/bezgelor/re/ghidra/venv/bin/python -I tools/semantics/effect_differential.py <WildStar64.exe>   # client effect values (needs the client)",
-            "```", ""]
+            "-->", ""]
     return "\n".join(out)
 
 

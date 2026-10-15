@@ -105,6 +105,55 @@ defmodule BezgelorWorld.BugReport.TriageTest do
     assert Enum.find(index, &String.contains?(&1.text, "Nex Scout")).line == 11
   end
 
+  @table_delta """
+  # Title
+
+  ## Quests, paths and progression
+
+  ### Quest spawns
+
+  Intro line.
+
+  | Name | Records |
+  |---|---:|
+  | Not a guess table | 3 |
+
+  <!-- guesses -->
+  | Where | What | Basis |
+  |---|---|---|
+  | `spawns[0–1]` (2) | Nex Scout | objective 767 has no marker: around the quest giver 16622 (guess) |
+  | `areas[3]` | - | Quest 8259: the \\[QT\\] text names a place with a \\| pipe (guess) |
+
+  Text after the table.
+
+  | Name | Records |
+  |---|---:|
+  | Also not a guess table | 4 |
+
+  ### Quests: chosen in code
+
+  <!-- guesses -->
+  | Register area | Entry | Status |
+  |---|---|---|
+  | Loot | Kill reputation | designed, to tune |
+  """
+
+  test "the guess index reads the rows of the tables that follow the guesses marker" do
+    index = Triage.parse_delta(@table_delta)
+    texts = Enum.map(index, & &1.text)
+
+    assert length(index) == 3
+    assert "`spawns[0–1]` (2) Nex Scout: objective 767 has no marker: around the quest giver 16622 (guess)" in texts
+    assert Enum.any?(texts, &(&1 =~ "`areas[3]`: Quest 8259: the [QT] text names a place with a | pipe"))
+    assert Enum.any?(texts, &(&1 =~ "Loot Kill reputation: designed, to tune"))
+    refute Enum.any?(texts, &(&1 =~ "Not a guess table" or &1 =~ "Also not"))
+    assert Enum.find(index, &(&1.text =~ "Nex Scout")).line == 16
+    assert Enum.find(index, &(&1.text =~ "Nex Scout")).section == "Quests, paths and progression"
+
+    r = report(1, %{quest_id: 5, context: quest_ctx(767)})
+    assert [%{term: "objective 767"}] = Triage.guesses_for(r, index)
+  end
+
   test "a report touching a guess gets it as evidence, by objective id with whole-word matching" do
     index = Triage.parse_delta(@delta)
     r = report(1, %{quest_id: 5, context: quest_ctx(767)})
