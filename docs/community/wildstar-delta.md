@@ -7419,7 +7419,7 @@ Guesses (280 of 523 records; reference 86, derived 157, guess 280):
 * Never-activated path age -365 days (basis unknown)
 * Holdout attackers (derived (creatures), guess (sizes))
 * Scan targets (derived / guess per mission (labelled in the JSON))
-* A Soldier mission's beacon starts it. (derived (client), the absence of any other start message is a guess)
+* A Soldier mission's beacon starts it. (derived (client); that retail sent nothing else at the start is a guess)
 * A SWAT mission's tool spell (derived (one candidate), guess (picked among several; 45 of 181 rows))
 * The tool goes on the path tracker while the mission is started and not complete (derived / guess)
 
