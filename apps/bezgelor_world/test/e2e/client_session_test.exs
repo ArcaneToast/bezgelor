@@ -652,6 +652,11 @@ defmodule BezgelorWorld.E2E.ClientSessionTest do
     client = TestClient.send_packet(client, :client_character_select, select)
     {client, _} = TestClient.expect(client, :server_player_create, 30_000)
 
+    # The quest list comes with the map entry, before the client sends ClientEnteredWorld
+    # (it rings calls from the quest states it has; from an empty log it rang calls for
+    # quests the player had completed, and could not answer them).
+    {client, list} = TestClient.expect(client, :server_quest_init, 5_000)
+
     # The call for "Reporting for Duty" (3480) engaged, twice (a repeat changes
     # nothing), and one for a quest no call delivers is refused without harm.
     action = fn quest, engaged ->
@@ -663,15 +668,16 @@ defmodule BezgelorWorld.E2E.ClientSessionTest do
     client = TestClient.send_packet(client, :client_communicator_action, action.(32_000, 1))
     client = TestClient.send_packet(client, :client_entered_world, <<647::little-16>>)
 
-    {client, list} = TestClient.expect(client, :server_quest_init)
-
+    # The early action follows as a state change and is stored.
     {:ok, writer} =
       BezgelorProtocol.Packets.World.ServerQuestList.write(
-        %BezgelorProtocol.Packets.World.ServerQuestList{completed: [], inactive: [%{quest_id: 3480, state: 5}], active: []},
+        %BezgelorProtocol.Packets.World.ServerQuestList{completed: [], inactive: [], active: []},
         PacketWriter.new()
       )
 
     assert list == PacketWriter.to_binary(writer)
+    {client, mentioned} = TestClient.expect(client, :server_quest_state_change)
+    assert {3480, 5} = quest_state(mentioned)
     assert %{3480 => %{state: 5}} = BezgelorWorld.Quest.Store.impl().load(character.id) |> Map.new(&{&1.id, &1})
 
     # The client's missed-call list answers it: ClientQuestAccept, item location 300.

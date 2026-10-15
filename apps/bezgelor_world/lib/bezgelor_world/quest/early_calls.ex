@@ -14,10 +14,10 @@ defmodule BezgelorWorld.Quest.EarlyCalls do
 
   The connection keeps those packets (`record/3`, at most `@limit`, the last
   one per quest wins) and the world entry applies them to the quest log it
-  loads (`apply_to/2`), before ServerQuestInit is built, so the client's quest
-  list already shows the Mentioned quests (its missed calls) and the zone loads
-  the same log from the store. After a world change ServerQuestInit is not sent
-  again (login only), so the entry sends the state changes instead.
+  loads (`apply_to/2`) and stores it, so the zone loads the same log. The
+  client has its quest list by then (ServerQuestInit goes out with the map
+  entry, `BezgelorProtocol.MapEntry`), so the entry sends the changes as
+  ServerQuestStateChange.
 
   Designed (docs/design/designed-values.md): the early packets are applied at
   world entry, in arrival order, to the log as loaded from the store; at most

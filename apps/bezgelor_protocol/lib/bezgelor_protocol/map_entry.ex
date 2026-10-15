@@ -27,7 +27,9 @@ defmodule BezgelorProtocol.MapEntry do
               BezgelorWorld.Tradeskills,
               BezgelorWorld.Crafting,
               BezgelorWorld.Account.TwoStepReward,
-              BezgelorWorld.Harvest.StarterTools
+              BezgelorWorld.Harvest.StarterTools,
+              BezgelorWorld.Quest.QuestLog,
+              BezgelorWorld.Zone.PlayerQuests
             ]}
 
   alias BezgelorProtocol.AbilityPackets
@@ -157,6 +159,9 @@ defmodule BezgelorProtocol.MapEntry do
         AbilityPackets.initial_packets(character, cooldowns, spec) ++
         # Pet flair, account currencies, reward properties and the account inventory follow.
         account_packets(BezgelorWorld.Account.Login.after_player_create(character)) ++
+        # The quest log with the map entry (NexusForever QuestManager.SendInitialPackets in
+        # SendPacketsAfterAddToMap), before the client evaluates its communicator calls.
+        quest_init(player_create?, character) ++
         [
           # The bank bag slots the bank window unlocks (GameLib.GetNumBankBagSlots). Last, so
           # the character's bought slots win over the account reward table's property 13.
@@ -195,6 +200,20 @@ defmodule BezgelorProtocol.MapEntry do
       })
 
     {packets, %{state | session_data: session_data}}
+  end
+
+  # ServerQuestInit: at login only, in the same burst as ServerPlayerCreate. The client
+  # indexes its communicator calls from the quest states it has: rows 2187 and 7423
+  # ("quest not in the log") ring while the log is empty, so with the log arriving after
+  # ClientEnteredWorld it rang calls for quests the player had completed (5312, 9763; dev
+  # log 2026-10-14 21:22) and then could not answer them. After a world change the client
+  # keeps its quest log (ServerChangeWorld never reaches the quest manager), and a second
+  # ServerQuestInit would toast "Episode Unlocked" again (docs/research/2026-10-14-teleport-arrival-and-welcome.md).
+  defp quest_init(false, _character), do: []
+
+  defp quest_init(true, character) do
+    log = BezgelorWorld.Zone.PlayerQuests.load(character)
+    [{:server_quest_list, encode(BezgelorWorld.Quest.QuestLog.init_packet(log))}]
   end
 
   # ServerPlayerCreate: at login only (see add_to_map/5).

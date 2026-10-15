@@ -1197,13 +1197,19 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   `:rung_calls`). Status: guess; tune if retail rang calls again.
 - **Communicator: ClientCommunicatorAction packets that arrive before
   ClientEnteredWorld are kept (at most 32 per entry, the last per quest wins)
-  and applied to the quest log at the world entry**, in arrival order, before
-  ServerQuestInit is built (login) or as ServerQuestStateChange (after a world
-  change, where no ServerQuestInit is sent). The client sends them while it
+  and applied to the quest log at the world entry**, in arrival order, and
+  sent as ServerQuestStateChange (the client already has its quest list). The client sends them while it
   loads; they used to be dropped ("while not in the world"). Basis: the dev log
   (two per login, 10 ms before ClientEnteredWorld); the cap is ours. Where:
   `quest/early_calls.ex`, `handler/quest_handler.ex`, `zone/player_quests.ex`
   (`load/2`). Status: designed.
+- **ServerQuestInit goes out with the login map entry, right after
+  ServerPlayerCreate** (NexusForever's place in SendPacketsAfterAddToMap), not
+  after ClientEnteredWorld: the client rings communicator calls from the quest
+  states it has, and from an empty log it rang calls for completed quests
+  (rows 2187, 7423) that then could not be answered. Still login only. Where:
+  `map_entry.ex` (`quest_init/2`). Status: NF-default (the earlier port sent it
+  later).
 - **Quest writes go through immediately** (not on a timer). Status: NF
   deviation (see Experience).
 - **Quest sharing:** the offer goes to the sharer's group members in the same

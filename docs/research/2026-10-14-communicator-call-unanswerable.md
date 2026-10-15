@@ -82,3 +82,34 @@ answering it still does nothing after this change the client is not sending the 
 dialog may need conditions we do not know (the quest has Flags 0x20004 and a crafting
 content-finder type 5). The same goes for 2099: why the client plays no quest offer for it. See
 the client-test issue for what to try.
+
+## Second finding: the quest list arrived after the client had rung its calls (21:22 login)
+
+After the first fix the call still could not be answered; pressing C sent nothing. The 21:22:34
+login shows the early actions for quests **5312** and **9763**, both **completed** by Tester.
+
+* CommunicatorMessages rows **2187** (creature 69953, World 51, minLevel 14, Exile, quest00 5312
+  state00 0, delivers 5312) and **7423** (creature 67799, minLevel 10, quest00 9763 state00 0,
+  delivers 9763) ring only while the quest is *not in the log* (the client's state 0).
+* The client indexes its calls from the quest states it has. We sent ServerQuestInit in
+  `WorldEntryHandler`, after ClientEnteredWorld, so while loading the client's log was empty: both
+  rows qualified, it played the calls, marked the quests Mentioned and sent the actions. Then
+  ServerQuestInit said both were complete, the quests were no longer offerable, and the call was
+  left incoming with nothing behind it. The answer key (HUDAlerts `OnCallAlertBtn`) looks for a
+  Mentioned quest in `Quest:GetCallbackList` and otherwise calls `CallbackLastContact()`, a client
+  call that begins a dialog for the last contact's quest; with no offerable quest it does nothing,
+  and nothing reaches the server. Datachron `BuildCallbackList`, the missed-call list, only lists
+  Mentioned quests, so the same dead call showed there.
+* NexusForever sends `QuestManager.SendInitialPackets` inside `SendPacketsAfterAddToMap`, the burst
+  that follows ServerPlayerCreate, i.e. before the client reports ClientEnteredWorld.
+
+**Fix:** at login `MapEntry` puts ServerQuestInit right after ServerPlayerCreate and the account
+packets (NexusForever's place); `WorldEntryHandler` no longer sends it. Still login only (a second
+one toasts "Episode Unlocked" again, see 2026-10-14-teleport-arrival-and-welcome.md). The early
+actions that remain are the legitimate ones; they go out as ServerQuestStateChange.
+
+**Verification:** e2e test: the quest list arrives right after ServerPlayerCreate, before
+ClientEnteredWorld is sent (oracle-checked); the retained action then yields the state change and
+ClientQuestAccept for the Mentioned quest returns Accepted. Whether the client now stays quiet at
+login is for the client test (issue 398). The timing assumption (the client evaluates its calls
+after the whole burst) is NexusForever's order, not something we saw in the client code.
