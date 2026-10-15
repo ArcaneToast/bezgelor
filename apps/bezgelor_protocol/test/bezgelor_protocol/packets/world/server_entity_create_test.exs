@@ -125,5 +125,21 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreateTest do
       # still decodes
       assert length(command_ids(packet)) == 8
     end
+
+    test "a spawn with an ActivePropId writes WorldPlacement type 1 (the unit replaces a prop of the client's world)" do
+      plain = ServerEntityCreate.from_creature(creature_state(%{entity_type: 10}))
+      bound = ServerEntityCreate.from_creature(creature_state(%{entity_type: 10, active_prop_id: 4_435_923}))
+
+      assert plain.active_prop_id == 0
+      assert bound.active_prop_id == 4_435_923
+
+      size = fn packet ->
+        {:ok, writer} = ServerEntityCreate.write(packet, PacketWriter.new())
+        writer |> PacketWriter.flush_bits() |> PacketWriter.to_binary() |> byte_size()
+      end
+
+      # 77 more bits than a placement of type 0 (3 bits): 10 bytes or 9, whatever the padding.
+      assert size.(bound) - size.(plain) in [9, 10]
+    end
   end
 end
