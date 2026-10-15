@@ -1526,7 +1526,6 @@ defmodule BezgelorWorld.DayOne.Bot do
   end
 
   defp target_for_ids(s, quest, objective, ids) do
-
     case nearest_live(s, ids, 150.0) do
       nil ->
         {all_spawns, spawns} = live_spawns(s, ids)
@@ -1538,7 +1537,16 @@ defmodule BezgelorWorld.DayOne.Bot do
             _ -> markers
           end
 
+        # An objective whose targets are of another world the quest chain
+        # leads to (Deadstar Annihilation 3780 is offered in the Northern
+        # Wilds but its Deadstar packs live in Algoroc's Deadstar Ravine):
+        # go where the objective's markers are, and look there.
         cond do
+          all_spawns == [] and markers == [] and objective_world(s, objective, ids) != nil ->
+            {w, p} = objective_world(s, objective, ids)
+            s = travel(s, w, p)
+            target_for_ids(s, quest, objective, ids)
+
           all_spawns != [] and spawns == [] ->
             {:error, not_spawned(s, quest, objective, all_spawns)}
 
@@ -1558,6 +1566,23 @@ defmodule BezgelorWorld.DayOne.Bot do
   defp live_spawns(s, ids) do
     all = Knowledge.spawns_of(s.world, ids)
     {all, Enum.filter(all, fn {_c, sp} -> sp.live end)}
+  end
+
+  # Another world this objective belongs to: one of its markers' worlds where
+  # the target creatures have live spawns. Nil when the objective is of this
+  # world or nowhere the creatures spawn.
+  defp objective_world(s, objective, ids) do
+    objective
+    |> Knowledge.locations()
+    |> Enum.reject(fn {w, _} -> w == s.world end)
+    |> Enum.uniq_by(&elem(&1, 0))
+    |> Enum.find(fn {w, _} ->
+      Knowledge.spawns_of(w, ids) |> Enum.any?(fn {_c, sp} -> sp.live end)
+    end)
+    |> case do
+      {w, p} -> {w, p}
+      nil -> nil
+    end
   end
 
   defp not_spawned(s, quest, objective, all_spawns) do
