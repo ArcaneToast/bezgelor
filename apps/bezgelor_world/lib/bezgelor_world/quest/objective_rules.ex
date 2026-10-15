@@ -26,7 +26,10 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
       name and an icon (VirtualItem.tbl); nothing is put in the inventory.
     * **Unknown10 (10)**, data a TargetGroup of activatable objects ("Overload
       the Dominion Cannons", TargetGroup 1322 = Dominion Cannon 11251, which
-      has an activate spell): progresses on activation.
+      has an activate spell): progresses on activation. With `data` 0 the
+      objective's own TargetGroup names the units, which may be killed rather
+      than used ("Caretaker Showdown" 6972: "Destroy the Power Core", data 0,
+      TargetGroup 4021 = Power Core 33721): a kill or an activation counts.
     * **GatheResource (21)**, data a creature to harvest or destroy: on
       activation or kill.
     * **ClientSideInteraction (28)**, `data` a ClientSideInteraction id (217:
@@ -38,7 +41,11 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
       the cage's own spell doesn't), so activating a unit of the TargetGroup
       is the designed reading: it counts like ActivateEntity does.
     * **Unknown15 (15)**, "kill named creatures": like KillCreature, with data
-      a creature or a TargetGroup.
+      a creature or a TargetGroup. The objective's own TargetGroup counts as
+      well: in 4 of the 9 objectives of this type that have one, `data` is a
+      deleted creature or a "[TEMPLATE]" row and the group holds the named
+      creatures ("What Must Be Done" 5922: data 32739, TargetGroup 7097 =
+      Lord Venator 26124). Designed reading, as for ActivateEntity.
 
   `event` is `{:kill | :activate | :interact, creature_id}`; `groups` the
   TargetGroups the creature belongs to, directly or through a group of groups
@@ -123,7 +130,7 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
     case {kind, objective.type} do
       {:kill, t} when t in [@kill_creature, @kill_creature2] -> data == creature_id
       {:kill, t} when t in [@kill_target_group, @kill_target_groups] -> in_group?.(data)
-      {:kill, @unknown15} -> data == creature_id or in_group?.(data)
+      {:kill, @unknown15} -> data == creature_id or in_group?.(data) or in_group?.(tg)
       {:kill, @virtual_collect} -> in_group?.(tg)
       # data 0 + TargetGroup: escort/kill/talk targets as often as objects.
       {:kill, @activate_entity} -> data != creature_id and activate_names?
@@ -131,7 +138,8 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
       {:activate, @activate_entity} -> activate_names?
       {:activate, t} when t in [@activate_entity2, @succeed_csi] -> names_creature?
       {:activate, t} when t in [@activate_target_group, @activate_target_group_checklist] -> in_group?.(data)
-      {:activate, @unknown10} -> data == creature_id or in_group?.(data)
+      {:activate, @unknown10} -> data == creature_id or in_group?.(data) or (data == 0 and in_group?.(tg))
+      {:kill, @unknown10} -> data == 0 and in_group?.(tg)
       {:activate, @virtual_collect} -> in_group?.(tg)
       {:activate, @gather_resource} -> data == creature_id
       # SucceedCSI by group (28): see the moduledoc.

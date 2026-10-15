@@ -238,6 +238,10 @@ defmodule BezgelorWorld.DayOne.Knowledge do
     end
   end
 
+  defp real_creature?(id) do
+    creature(id) != nil and not String.starts_with?(creature_name(id) || "", "[TEMPLATE]")
+  end
+
   defp tutorial_projector(zone_id) do
     with %{projectors: projectors, factions: factions} <- BezgelorWorld.Tutorial.spec(3460) do
       docking = for {_k, f} <- factions, do: f.zone_docking
@@ -275,7 +279,8 @@ defmodule BezgelorWorld.DayOne.Knowledge do
       (mine = tutorial_mine(o)) != nil -> {:activate, [mine]}
       type in @kill_types -> {:kill, [data]}
       type in @kill_group_types -> {:kill, group_members(data)}
-      type == 15 -> {:kill, if(creature(data), do: [data], else: group_members(data))}
+      # data can be a deleted or "[TEMPLATE]" creature; the objective's TargetGroup then names the targets (ObjectiveRules)
+      type == 15 -> {:kill, Enum.uniq(if(real_creature?(data), do: [data], else: group_members(data)) ++ group_members(tg))}
       # A reputation threshold ("Raise your Reputation with ...") is the standing itself.
       BezgelorWorld.Quest.ObjectiveRules.reputation_objective?(o) -> {:reputation, o.reputation_faction}
       # A trail ("Follow the mist trail"): a unit nothing can use; go to its marker.
@@ -286,7 +291,7 @@ defmodule BezgelorWorld.DayOne.Knowledge do
       type == 5 and tg != 0 -> {:activate, Enum.uniq(named ++ group_members(tg))}
       type in @activate_types and named != [] -> {:activate, named}
       type in @activate_group_types -> {:activate, group_members(data)}
-      type == 10 -> {:activate, if(creature(data), do: [data], else: group_members(data))}
+      type == 10 -> {:activate, if(creature(data), do: [data], else: group_members(if(data == 0, do: tg, else: data)))}
       type == 21 -> {:activate, [data]}
       type == 28 and tg != 0 -> {:activate, group_members(tg)}
       type == 32 and tg != 0 -> virtual_collect(o, tg)

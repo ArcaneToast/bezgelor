@@ -1180,6 +1180,20 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   ignores `data` for ActivateEntity; "By Leaps and Bounds" (5076) names a
   deleted creature in `data`. Where: `quest/objective_rules.ex`. Status:
   client-derived (found by the day-one run).
+- **Unknown15 ("kill named creatures") also counts a member of its own
+  TargetGroup**, as ActivateEntity does. Basis: in 4 of the 9 objectives of this
+  type that have a TargetGroup, `data` is a deleted creature or a "[TEMPLATE]"
+  Creature2 row and the group holds the named creatures ("What Must Be Done"
+  5922: data 32739, TargetGroup 7097 = Lord Venator 26124); the client's code for
+  this type was not read, so this is the designed reading. Where:
+  `quest/objective_rules.ex` (the designed-spawn tool and the day-one bot read
+  it the same way). Status: designed (found by the Dominion day-one run, #308).
+- **Unknown10 with `data` 0 reads its own TargetGroup, and a kill counts as
+  well as an activation.** Basis: "Caretaker Showdown" (6972) "Destroy the
+  Power Core" is type 10 with data 0 and TargetGroup 4021 = Power Core 33721,
+  a creature the player destroys, with no activate spell; the client's code for
+  type 10 was not read. Where: `quest/objective_rules.ex`. Status: designed
+  (found by the Aurin day-one run, #308).
 - **Quest abilities (#92): every unfinished SpellSuccess objective of an
   Accepted quest puts its spell on the quest tracker** with
   ServerQuestSpellShortcut (reason 2, source = the QuestObjective id), and
@@ -1407,6 +1421,16 @@ its position.
   is NonPlayer (0) for all, also for objects. Status: designed; client check
   pending for the objects (Signal Flares, Radar Dishes: do they look right and
   can they be used?).
+- **A chain quest whose giver is also its receiver, and has no spawn in the
+  world, gets the NPC at the quest's receiver location** (Quest2
+  `WorldLocation2IdReceiver`; role `giver`): 25 NPCs in the levelling zones
+  (Queen Myala Everstar for "Save the Keepers" and "Mender Bender", Kezrek
+  Warbringer and Mondo Zax at Crimson Isle, Daniel Bronson and Kit Brinny in
+  Galeras, Agent Marcus and Agent Lex in the Eastern continent). Only quests
+  that follow another quest (`preq_quest0`), of level 15 or less, in a
+  levelling zone (the tool's `LEVELLING_ZONES`); event, holiday and capital
+  quests are left out. Basis: the client's own pointer to where the NPC stands
+  when the quest is handed in; the capture never saw the NPC. Status: designed.
 - **A Soldier holdout whose beacon the captures lack gets it at the mission's
   location** (PathMission target data: the holdout's WorldLocation2; role
   `beacon`, quest id 0): seven in the worlds above (Levian Bay's 1356, five of

@@ -3860,6 +3860,7 @@
   "25302": {"guesses":[{"what":"drops"}]},
   "25305": {"guesses":[{"what":"drops"}]},
   "25329": {"guesses":[{"what":"drops"}]},
+  "25337": {"name":"Prisoner Rodaeus","quest_spawn":true,"guesses":[],"placed":[1,1]},
   "25345": {"guesses":[{"what":"drops"}]},
   "25364": {"guesses":[{"what":"drops"}]},
   "25369": {"guesses":[{"what":"drops"}]},

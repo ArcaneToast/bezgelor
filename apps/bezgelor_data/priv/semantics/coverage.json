@@ -5914,24 +5914,18 @@
   "quest_objectives": {
     "10": {
       "errors": [],
-      "handled": 26,
+      "handled": 33,
       "routes": {
-        "event": 15,
+        "event": 22,
         "undriven": 11
       },
       "rows": 52,
-      "unhandled_count": 26,
+      "unhandled_count": 19,
       "unhandled_sample": [
         6217,
         7784,
         9007,
         12869,
-        12874,
-        12919,
-        12994,
-        13007,
-        14042,
-        14573,
         17738,
         17767,
         18111,

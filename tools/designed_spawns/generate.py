@@ -40,6 +40,8 @@ sys.path.insert(0, os.path.join(ROOT, 'tools/tbl_extractor'))
 FACTION_ENUM_OF_WORLD = {426: (0, 2), 990: (0, 2), 51: (0, 2), 1387: (1, 2), 870: (1, 2), 22: (1, 2)}
 WORLDS = list(FACTION_ENUM_OF_WORLD)
 MAX_LEVEL = 15
+# The zones a character levels through (WorldZone names); chain quests of other zones are not placed.
+LEVELLING_ZONES = {'Northern Wilds', 'Algoroc', 'Celestion', 'Everstar Grove', 'Crimson Isle', 'Levian Bay', 'Deradune', 'Ellevar', 'Galeras', 'Auroria'}
 
 # Designed values (docs/design/designed-values.md "Designed spawns").
 RING_MIN, RING_MAX = 3.0, 12.0   # units from the marker for several spawns on one marker
@@ -136,7 +138,9 @@ def main():
         if t in KILL_GROUP:
             return 'kill', members(data)
         if t == 15:
-            return 'kill', [data] if data in creatures else members(data)
+            # data can be a deleted or "[TEMPLATE]" creature; the objective's TargetGroup then names the targets
+            real = data in creatures and not (name(data) or '').startswith('[TEMPLATE]')
+            return 'kill', list(dict.fromkeys(([data] if real else members(data)) + members(tg)))
         if t == 5 and tg != 0:
             return 'activate', list(dict.fromkeys(named(data, tg) + members(tg)))
         if t in ACTIVATE and named(data, tg):
@@ -144,7 +148,7 @@ def main():
         if t in ACTIVATE_GROUP:
             return 'activate', members(data)
         if t == 10:
-            return 'activate', [data] if data in creatures else members(data)
+            return 'activate', [data] if data in creatures else members(data if data else tg)
         if t == 21:
             return 'activate', [data]
         if t == 28 and tg != 0:
@@ -294,6 +298,39 @@ def main():
                             label = 'objective %d has no marker: around the quest giver %d: guess' % (o['ID'], giver_cid)
                         place(world, cid, pos, zone, qid, role, label, respawn)
         return len(out) - before
+
+    # Chain quests whose giver is also their receiver and has no spawn in the world (the capture
+    # never saw the NPC: "Mender Bender" 6306 and "Save the Keepers" 6304 of Queen Myala Everstar):
+    # the NPC stands at the quest's receiver location, the client's own pointer to where it is
+    # handed in. Only quests that follow another quest (Quest2 preq_quest0) in a levelling zone.
+    zone_rows = {z['id']: z for z in load('zones.json')}
+
+    def zone_family(zid):
+        seen = 0
+        while zid in zone_rows and seen < 12:
+            n = texts.get(str(zone_rows[zid]['name_text_id']))
+            if n in LEVELLING_ZONES:
+                return n
+            zid = zone_rows[zid].get('parent_zone_id')
+            seen += 1
+        return None
+
+    recv_of = collections.defaultdict(set)
+    for cid, c in creatures.items():
+        for q in ids_of(c, 'questIdReceive'):
+            recv_of[q].add(cid)
+    for world in WORLDS:
+        for qid in sorted(quests):
+            q = quests[qid]
+            if (q['conLevel'] > MAX_LEVEL or q.get('questPlayerFactionEnum') not in FACTION_ENUM_OF_WORLD[world] or q['type'] == 5
+                    or q.get('questRepeatPeriodEnum', 0) != 0 or not q.get('preq_quest0') or zone_family(q.get('worldZoneId') or 0) is None):
+                continue
+            gs = [g for g in givers.get(qid, []) if g in recv_of[qid] and g in creatures and g not in TRAINING_ROOM]
+            loc = wl.get(q.get('WorldLocation2IdReceiver', 0))
+            if not gs or not loc or loc['worldId'] != world or any(g in spawned_ids[world] or g in any_spawned for g in givers.get(qid, [])):
+                continue
+            place(world, gs[0], (loc['position0'], loc['position1'], loc['position2']), loc['worldZoneId'], qid, 'giver',
+                  'quest %d giver is its receiver and has no spawn: at the receiver location (WorldLocation2 %d), after quest %d' % (qid, loc['ID'], q['preq_quest0']), 0)
 
     # A placed quest giver offers quests of its own, whose receivers and targets
     # may be missing too: go on until nothing new is placed.

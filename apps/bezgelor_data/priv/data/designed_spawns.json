@@ -637,11 +637,36 @@
   },
   {
    "world_id": 22,
+   "creature_id": 25337,
+   "position": [
+    -2656.133,
+    -880.464,
+    -1729.59
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26335,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 12,
+   "respawn_time_ms": 60000,
+   "quest_id": 3753,
+   "role": "activate",
+   "name": "Prisoner Rodaeus",
+   "basis": "objective 4822 has no marker: around the quest giver 24351: guess",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
    "creature_id": 24000,
    "position": [
-    -4714.696,
+    -4716.242,
     -910.215,
-    -1549.195
+    -1553.193
    ],
    "rotation": [
     0.0,
@@ -654,10 +679,35 @@
    "faction2": 170,
    "level": 10,
    "respawn_time_ms": 0,
-   "quest_id": 5511,
-   "role": "receiver",
+   "quest_id": 5513,
+   "role": "giver",
    "name": "Clanlord Makaza",
-   "basis": "quest 5511 receiver location (WorldLocation2 17633)",
+   "basis": "quest 5513 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 17691), after quest 5511",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 24004,
+   "position": [
+    -4708.677,
+    -910.215,
+    -1547.959
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1212,
+   "display_info": 25202,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 5514,
+   "role": "giver",
+   "name": "Mondo Zax",
+   "basis": "quest 5514 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 17692), after quest 5511",
    "provenance": "derived"
   },
   {
@@ -679,10 +729,10 @@
    "faction2": 170,
    "level": 10,
    "respawn_time_ms": 0,
-   "quest_id": 5512,
-   "role": "receiver",
+   "quest_id": 5517,
+   "role": "giver",
    "name": "Emissary Autarka's Head",
-   "basis": "quest 5512 receiver location (WorldLocation2 17701)",
+   "basis": "quest 5517 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 17701), after quest 5511",
    "provenance": "derived"
   },
   {
@@ -808,6 +858,131 @@
    "role": "talk",
    "name": "Minion Togor",
    "basis": "objective 8394 marker WorldLocation2 18134 (talk of 1)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 24351,
+   "position": [
+    -2666.133,
+    -880.464,
+    -1729.59
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1229,
+   "display_info": 26356,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 12,
+   "respawn_time_ms": 0,
+   "quest_id": 5630,
+   "role": "giver",
+   "name": "Agent Marcus",
+   "basis": "quest 5630 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 17937), after quest 3751",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 33934,
+   "position": [
+    -2365.096,
+    -867.839,
+    -2001.693
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 38,
+   "display_info": 22691,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 5640,
+   "role": "activate",
+   "name": "Slank Trap",
+   "basis": "objective 8748 marker WorldLocation2 18005 (activate of 1)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 33935,
+   "position": [
+    -2270.082,
+    -871.847,
+    -1906.062
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 38,
+   "display_info": 22691,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 5640,
+   "role": "activate",
+   "name": "Slank Trap",
+   "basis": "objective 12968 marker WorldLocation2 18003 (activate of 1)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 33937,
+   "position": [
+    -2513.715,
+    -886.46,
+    -1799.726
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 38,
+   "display_info": 22691,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 5640,
+   "role": "activate",
+   "name": "Slank Trap",
+   "basis": "objective 12969 marker WorldLocation2 18002 (activate of 1)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 33938,
+   "position": [
+    -2595.721,
+    -866.214,
+    -1935.089
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 38,
+   "display_info": 22691,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 5640,
+   "role": "activate",
+   "name": "Slank Trap",
+   "basis": "objective 12970 marker WorldLocation2 18004 (activate of 1)",
    "provenance": "derived"
   },
   {
@@ -1287,27 +1462,127 @@
   },
   {
    "world_id": 22,
-   "creature_id": 32739,
+   "creature_id": 26908,
    "position": [
-    -4787.698,
-    -950.092,
-    423.596
+    -4423.377,
+    -967.511,
+    35.893
    ],
    "rotation": [
     0.0,
     0.0,
     0.0
    ],
-   "area_id": 1324,
-   "display_info": 29215,
-   "faction1": 218,
-   "faction2": 218,
+   "area_id": 640,
+   "display_info": 26446,
+   "faction1": 170,
+   "faction2": 170,
    "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 6045,
+   "role": "giver",
+   "name": "Agent Lex",
+   "basis": "quest 6045 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 20346), after quest 6037",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 26968,
+   "position": [
+    -4229.741,
+    -948.601,
+    -156.183
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 638,
+   "display_info": 30354,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 10,
+   "respawn_time_ms": 0,
+   "quest_id": 6045,
+   "role": "talk",
+   "name": "Injured ICI Tracker",
+   "basis": "objective 9197 marker WorldLocation2 26021 (talk of 1)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 26978,
+   "position": [
+    -4423.377,
+    -967.511,
+    35.893
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 640,
+   "display_info": 21667,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 10,
    "respawn_time_ms": 60000,
-   "quest_id": 5922,
-   "role": "kill",
-   "name": "[TEMPLATE](ct)(sh) Mordesh Male Claws (Earth - DPS)s",
-   "basis": "objective 8908 marker WorldLocation2 19487 (kill of 1)",
+   "quest_id": 6045,
+   "role": "activate",
+   "name": "Stolen ICI Speeder",
+   "basis": "objective 9198 marker WorldLocation2 20346 (activate of 1)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 33732,
+   "position": [
+    -4184.008,
+    -940.011,
+    -464.078
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 638,
+   "display_info": 23423,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 10,
+   "respawn_time_ms": 60000,
+   "quest_id": 6045,
+   "role": "activate",
+   "name": "Dominion Medical Kit",
+   "basis": "objective 12920 marker WorldLocation2 26018 (activate of 1)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 33733,
+   "position": [
+    -4294.296,
+    -944.6,
+    -346.697
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 638,
+   "display_info": 26575,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 10,
+   "respawn_time_ms": 0,
+   "quest_id": 6045,
+   "role": "talk",
+   "name": "Wounded Game Huntress",
+   "basis": "objective 12921 marker WorldLocation2 26019 (talk of 1)",
    "provenance": "derived"
   },
   {
@@ -1712,6 +1987,156 @@
   },
   {
    "world_id": 22,
+   "creature_id": 30561,
+   "position": [
+    -2948.071,
+    -818.96,
+    -3661.337
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 393,
+   "display_info": 22436,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 7,
+   "respawn_time_ms": 0,
+   "quest_id": 6589,
+   "role": "giver",
+   "name": "Poisoned Spirit-Walker",
+   "basis": "quest 6589 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 23356), after quest 6588",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30250,
+   "position": [
+    -2960.0,
+    -821.838,
+    -3504.215
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 393,
+   "display_info": 22435,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 7,
+   "respawn_time_ms": 60000,
+   "quest_id": 6590,
+   "role": "activate",
+   "name": "Poisoned Stormseeker",
+   "basis": "objective 10253 marker WorldLocation2 51375 (activate of 5)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30250,
+   "position": [
+    -2894.789,
+    -821.754,
+    -3597.525
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 393,
+   "display_info": 22435,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 7,
+   "respawn_time_ms": 60000,
+   "quest_id": 6590,
+   "role": "activate",
+   "name": "Poisoned Stormseeker",
+   "basis": "objective 10253 marker WorldLocation2 51376 (activate of 5)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30308,
+   "position": [
+    -2942.0,
+    -821.838,
+    -3493.822
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 393,
+   "display_info": 22556,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 6590,
+   "role": "activate",
+   "name": "Poisoned Supplies",
+   "basis": "objective 10253 marker WorldLocation2 51375 (activate of 5)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30308,
+   "position": [
+    -2918.789,
+    -821.754,
+    -3597.525
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 393,
+   "display_info": 22556,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 6590,
+   "role": "activate",
+   "name": "Poisoned Supplies",
+   "basis": "objective 10253 marker WorldLocation2 51376 (activate of 5)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30865,
+   "position": [
+    -2960.0,
+    -821.838,
+    -3483.43
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 393,
+   "display_info": 22698,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 7,
+   "respawn_time_ms": 60000,
+   "quest_id": 6590,
+   "role": "activate",
+   "name": "Poisoned Oxian{p:Poisoned Oxian}",
+   "basis": "objective 10253 marker WorldLocation2 51375 (activate of 5)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
    "creature_id": 51440,
    "position": [
     -2806.838,
@@ -1733,6 +2158,56 @@
    "role": "activate",
    "name": "Pyrius Octavian",
    "basis": "objective 16170 marker WorldLocation2 40836 (activate of 1)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 33482,
+   "position": [
+    -2480.091,
+    -763.842,
+    -2936.436
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 4289,
+   "display_info": 21349,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 9,
+   "respawn_time_ms": 0,
+   "quest_id": 6597,
+   "role": "giver",
+   "name": "Dio",
+   "basis": "quest 6597 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 25806), after quest 6887",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 33665,
+   "position": [
+    -2335.957,
+    -745.36,
+    -2975.254
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 404,
+   "display_info": 27260,
+   "faction1": 1059,
+   "faction2": 1059,
+   "level": 9,
+   "respawn_time_ms": 60000,
+   "quest_id": 6597,
+   "role": "activate",
+   "name": "Goldy",
+   "basis": "objective 12906 marker WorldLocation2 25955 (activate of 1)",
    "provenance": "derived"
   },
   {
@@ -1987,31 +2462,6 @@
   },
   {
    "world_id": 22,
-   "creature_id": 31943,
-   "position": [
-    -1985.012,
-    -650.497,
-    -4165.608
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 392,
-   "display_info": 27880,
-   "faction1": 170,
-   "faction2": 170,
-   "level": 50,
-   "respawn_time_ms": 0,
-   "quest_id": 6644,
-   "role": "receiver",
-   "name": "Corrigan Doon",
-   "basis": "quest 6644 receiver location (WorldLocation2 23615)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 22,
    "creature_id": 30313,
    "position": [
     -1931.0,
@@ -2083,6 +2533,31 @@
    "role": "kill",
    "name": "Raedon the Ox Snatcher",
    "basis": "objective 10544 marker WorldLocation2 24037 (kill of 1)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 31943,
+   "position": [
+    -1985.012,
+    -650.497,
+    -4165.608
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 392,
+   "display_info": 27880,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 6681,
+   "role": "giver",
+   "name": "Corrigan Doon",
+   "basis": "quest 6681 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 23615), after quest 6644",
    "provenance": "derived"
   },
   {
@@ -3487,6 +3962,81 @@
   },
   {
    "world_id": 51,
+   "creature_id": 17216,
+   "position": [
+    4103.934,
+    -1053.843,
+    -3927.511
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 773,
+   "display_info": 24602,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 3939,
+   "role": "giver",
+   "name": "Judge Kain",
+   "basis": "quest 3939 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 15773), after quest 4785",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 15447,
+   "position": [
+    4129.49,
+    -1074.91,
+    -3548.04
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1838,
+   "display_info": 22651,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 4294,
+   "role": "activate",
+   "name": "Stolen Servomotor",
+   "basis": "objective 5775 marker WorldLocation2 15741 (activate of 1)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 17364,
+   "position": [
+    4104.426,
+    -1053.842,
+    -3929.261
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 773,
+   "display_info": 23619,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 10,
+   "respawn_time_ms": 0,
+   "quest_id": 4294,
+   "role": "giver",
+   "name": "Botsmith Redfield",
+   "basis": "quest 4294 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 12817), after quest 4785",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
    "creature_id": 16040,
    "position": [
     2978.994,
@@ -3962,6 +4512,31 @@
   },
   {
    "world_id": 51,
+   "creature_id": 17498,
+   "position": [
+    5053.417,
+    -906.462,
+    -2036.852
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 994,
+   "display_info": 25763,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 15,
+   "respawn_time_ms": 0,
+   "quest_id": 4746,
+   "role": "giver",
+   "name": "Mack Elkhart",
+   "basis": "quest 4746 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 12899), after quest 4745",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
    "creature_id": 17549,
    "position": [
     5069.596,
@@ -4237,31 +4812,6 @@
   },
   {
    "world_id": 51,
-   "creature_id": 17216,
-   "position": [
-    4093.527,
-    -1053.826,
-    -3929.932
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 773,
-   "display_info": 24602,
-   "faction1": 171,
-   "faction2": 171,
-   "level": 50,
-   "respawn_time_ms": 0,
-   "quest_id": 4785,
-   "role": "receiver",
-   "name": "Judge Kain",
-   "basis": "quest 4785 receiver location (WorldLocation2 12705)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 51,
    "creature_id": 17219,
    "position": [
     3962.071,
@@ -4362,6 +4912,31 @@
   },
   {
    "world_id": 51,
+   "creature_id": 23449,
+   "position": [
+    4835.6,
+    -1071.215,
+    -4220.77
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 786,
+   "display_info": 25034,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 4825,
+   "role": "giver",
+   "name": "Bolt",
+   "basis": "quest 4825 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 16973), after quest 4987",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
    "creature_id": 23448,
    "position": [
     4835.6,
@@ -4383,6 +4958,31 @@
    "role": "receiver",
    "name": "Rusty",
    "basis": "quest 4826 receiver location (WorldLocation2 16973)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 18409,
+   "position": [
+    4980.305,
+    -1222.135,
+    -4222.283
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2772,
+   "display_info": 24983,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 4828,
+   "role": "giver",
+   "name": "The Caretaker",
+   "basis": "quest 4828 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 13419), after quest 4899",
    "provenance": "derived"
   },
   {
@@ -4462,6 +5062,31 @@
   },
   {
    "world_id": 51,
+   "creature_id": 18476,
+   "position": [
+    4426.849,
+    -1105.423,
+    -3928.25
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 28,
+   "display_info": 23604,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 4829,
+   "role": "receiver",
+   "name": "Belle Walker",
+   "basis": "quest 4829 receiver location (WorldLocation2 13201)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
    "creature_id": 18415,
    "position": [
     4966.134,
@@ -4483,31 +5108,6 @@
    "role": "receiver",
    "name": "Belle Walker",
    "basis": "quest 4853 receiver location (WorldLocation2 13433)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 51,
-   "creature_id": 18409,
-   "position": [
-    4872.068,
-    -1063.542,
-    -4228.964
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 786,
-   "display_info": 24983,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 50,
-   "respawn_time_ms": 0,
-   "quest_id": 4899,
-   "role": "receiver",
-   "name": "The Caretaker",
-   "basis": "quest 4899 receiver location (WorldLocation2 37190)",
    "provenance": "derived"
   },
   {
@@ -4687,6 +5287,31 @@
   },
   {
    "world_id": 51,
+   "creature_id": 19202,
+   "position": [
+    4461.597,
+    -831.414,
+    -2320.8
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1089,
+   "display_info": 26354,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 14,
+   "respawn_time_ms": 0,
+   "quest_id": 4947,
+   "role": "giver",
+   "name": "Daniel Bronson",
+   "basis": "quest 4947 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 14227), after quest 4944",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
    "creature_id": 19241,
    "position": [
     2489.344,
@@ -4789,9 +5414,9 @@
    "world_id": 51,
    "creature_id": 18029,
    "position": [
-    4587.568,
-    -1109.602,
-    -4050.881
+    4587.529,
+    -1109.604,
+    -4051.051
    ],
    "rotation": [
     0.0,
@@ -4804,35 +5429,10 @@
    "faction2": 171,
    "level": 50,
    "respawn_time_ms": 0,
-   "quest_id": 4989,
-   "role": "receiver",
+   "quest_id": 4987,
+   "role": "giver",
    "name": "Belle Walker",
-   "basis": "quest 4989 receiver location (WorldLocation2 13276)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 51,
-   "creature_id": 18476,
-   "position": [
-    4587.568,
-    -1109.602,
-    -4050.881
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2849,
-   "display_info": 23604,
-   "faction1": 171,
-   "faction2": 171,
-   "level": 50,
-   "respawn_time_ms": 0,
-   "quest_id": 4989,
-   "role": "receiver",
-   "name": "Belle Walker",
-   "basis": "quest 4989 receiver location (WorldLocation2 13276)",
+   "basis": "quest 4987 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 27298), after quest 4989",
    "provenance": "derived"
   },
   {
@@ -5033,6 +5633,31 @@
    "role": "activate",
    "name": "Cage Panel",
    "basis": "objective 7647 marker WorldLocation2 37190 (activate of 4)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 19203,
+   "position": [
+    4629.013,
+    -847.674,
+    -2366.746
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1000,
+   "display_info": 27567,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 14,
+   "respawn_time_ms": 0,
+   "quest_id": 5306,
+   "role": "giver",
+   "name": "Kit Brinny",
+   "basis": "quest 5306 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 13408), after quest 4759",
    "provenance": "derived"
   },
   {
@@ -5987,6 +6612,81 @@
   },
   {
    "world_id": 51,
+   "creature_id": 33093,
+   "position": [
+    2100.877,
+    -868.634,
+    -1393.758
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 307,
+   "display_info": 28123,
+   "faction1": 363,
+   "faction2": 363,
+   "level": 9,
+   "respawn_time_ms": 0,
+   "quest_id": 7003,
+   "role": "giver",
+   "name": "Trader Lukadat",
+   "basis": "quest 7003 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 25418), after quest 7000",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33159,
+   "position": [
+    2195.895,
+    -869.392,
+    -1160.248
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1818,
+   "display_info": 24404,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 9,
+   "respawn_time_ms": 60000,
+   "quest_id": 7003,
+   "role": "activate",
+   "name": "Burgaska Nest",
+   "basis": "objective 12729 marker WorldLocation2 25426 (activate of 5)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33699,
+   "position": [
+    2103.195,
+    -868.228,
+    -1391.069
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1817,
+   "display_info": 23652,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 9,
+   "respawn_time_ms": 60000,
+   "quest_id": 7003,
+   "role": "activate",
+   "name": "Cargo Lifter",
+   "basis": "objective 12908 marker WorldLocation2 25990 (activate of 1)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
    "creature_id": 33222,
    "position": [
     2707.878,
@@ -6058,6 +6758,31 @@
    "role": "talk",
    "name": "Consort Yaenna",
    "basis": "objective 12832 marker WorldLocation2 25909 (talk of 1)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 32758,
+   "position": [
+    2918.405,
+    -926.542,
+    -2348.664
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 300,
+   "display_info": 29947,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 10,
+   "respawn_time_ms": 0,
+   "quest_id": 7051,
+   "role": "giver",
+   "name": "Recruiter Emilija",
+   "basis": "quest 7051 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 25991), after quest 6972",
    "provenance": "derived"
   },
   {
@@ -6911,6 +7636,56 @@
    "provenance": "guess"
   },
   {
+   "world_id": 870,
+   "creature_id": 24338,
+   "position": [
+    -7587.974,
+    -953.929,
+    -1300.335
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1284,
+   "display_info": 25194,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 5580,
+   "role": "giver",
+   "name": "Kezrek Warbringer",
+   "basis": "quest 5580 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 17902), after quest 5604",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 870,
+   "creature_id": 24337,
+   "position": [
+    -7582.703,
+    -953.792,
+    -1292.1
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1284,
+   "display_info": 25202,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 5623,
+   "role": "giver",
+   "name": "Mondo Zax",
+   "basis": "quest 5623 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 17901), after quest 5604",
+   "provenance": "derived"
+  },
+  {
    "world_id": 990,
    "creature_id": 45535,
    "position": [
@@ -6962,11 +7737,11 @@
   },
   {
    "world_id": 990,
-   "creature_id": 36247,
+   "creature_id": 28789,
    "position": [
-    -395.283,
-    -884.96,
-    -3258.846
+    -398.434,
+    -885.806,
+    -3262.607
    ],
    "rotation": [
     0.0,
@@ -6974,40 +7749,140 @@
     0.0
    ],
    "area_id": 1966,
-   "display_info": 27745,
-   "faction1": 219,
-   "faction2": 219,
+   "display_info": 27881,
+   "faction1": 171,
+   "faction2": 171,
    "level": 50,
    "respawn_time_ms": 0,
-   "quest_id": 6302,
-   "role": "receiver",
-   "name": "Elderoot",
-   "basis": "quest 6302 receiver location (WorldLocation2 21407)",
+   "quest_id": 6304,
+   "role": "giver",
+   "name": "Queen Myala Everstar",
+   "basis": "quest 6304 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 22215), after quest 6302",
    "provenance": "derived"
   },
   {
    "world_id": 990,
-   "creature_id": 72021,
+   "creature_id": 28278,
    "position": [
-    -395.283,
-    -884.96,
-    -3258.846
+    -396.839,
+    -1013.968,
+    -3502.652
    ],
    "rotation": [
     0.0,
     0.0,
     0.0
    ],
-   "area_id": 1966,
-   "display_info": 37971,
+   "area_id": 1465,
+   "display_info": 21537,
    "faction1": 219,
    "faction2": 219,
+   "level": 4,
+   "respawn_time_ms": 60000,
+   "quest_id": 6306,
+   "role": "activate",
+   "name": "Livingroot Mender",
+   "basis": "objective 13587 marker WorldLocation2 21382 (activate of 1)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 990,
+   "creature_id": 36124,
+   "position": [
+    -311.485,
+    -1013.241,
+    -3578.856
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1465,
+   "display_info": 21537,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 4,
+   "respawn_time_ms": 60000,
+   "quest_id": 6306,
+   "role": "activate",
+   "name": "Livingroot Mender",
+   "basis": "objective 13586 marker WorldLocation2 28342 (activate of 1)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 990,
+   "creature_id": 36125,
+   "position": [
+    -405.239,
+    -1016.656,
+    -3592.838
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1416,
+   "display_info": 21537,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 4,
+   "respawn_time_ms": 60000,
+   "quest_id": 6306,
+   "role": "activate",
+   "name": "Livingroot Mender",
+   "basis": "objective 9685 marker WorldLocation2 28341 (activate of 1)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 990,
+   "creature_id": 27732,
+   "position": [
+    -115.691,
+    -926.466,
+    -3472.449
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1419,
+   "display_info": 27879,
+   "faction1": 171,
+   "faction2": 171,
    "level": 50,
    "respawn_time_ms": 0,
-   "quest_id": 6302,
-   "role": "receiver",
-   "name": "Elderoot",
-   "basis": "quest 6302 receiver location (WorldLocation2 21407)",
+   "quest_id": 6310,
+   "role": "giver",
+   "name": "Arwick Redleaf",
+   "basis": "quest 6310 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 21027), after quest 7540",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 990,
+   "creature_id": 46607,
+   "position": [
+    -112.531,
+    -926.371,
+    -3476.083
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1419,
+   "display_info": 27878,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 6311,
+   "role": "giver",
+   "name": "Victor Lazarin",
+   "basis": "quest 6311 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 22268), after quest 7540",
    "provenance": "derived"
   },
   {
@@ -7037,27 +7912,27 @@
   },
   {
    "world_id": 990,
-   "creature_id": 27732,
+   "creature_id": 36247,
    "position": [
-    -115.691,
-    -926.466,
-    -3472.449
+    -366.12,
+    -868.609,
+    -3268.831
    ],
    "rotation": [
     0.0,
     0.0,
     0.0
    ],
-   "area_id": 1419,
-   "display_info": 27879,
-   "faction1": 171,
-   "faction2": 171,
+   "area_id": 1416,
+   "display_info": 27745,
+   "faction1": 219,
+   "faction2": 219,
    "level": 50,
    "respawn_time_ms": 0,
-   "quest_id": 6335,
-   "role": "receiver",
-   "name": "Arwick Redleaf",
-   "basis": "quest 6335 receiver location (WorldLocation2 21027)",
+   "quest_id": 7540,
+   "role": "giver",
+   "name": "Elderoot",
+   "basis": "quest 7540 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 40355), after quest 6302",
    "provenance": "derived"
   },
   {
@@ -7187,6 +8062,31 @@
   },
   {
    "world_id": 1387,
+   "creature_id": 26071,
+   "position": [
+    -2703.214,
+    -1326.285,
+    -5989.812
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2599,
+   "display_info": 24983,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 6,
+   "respawn_time_ms": 0,
+   "quest_id": 5860,
+   "role": "giver",
+   "name": "The Caretaker",
+   "basis": "quest 5860 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 19614), after quest 5857",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1387,
    "creature_id": 26173,
    "position": [
     -1574.888,
@@ -7289,9 +8189,9 @@
    "world_id": 1387,
    "creature_id": 26072,
    "position": [
-    -2712.812,
-    -1326.34,
-    -5949.641
+    -2710.448,
+    -1326.285,
+    -5985.644
    ],
    "rotation": [
     0.0,
@@ -7304,19 +8204,19 @@
    "faction2": 170,
    "level": 50,
    "respawn_time_ms": 0,
-   "quest_id": 5868,
+   "quest_id": 5861,
    "role": "receiver",
    "name": "Artemis Zin",
-   "basis": "quest 5868 receiver location (WorldLocation2 19370)",
+   "basis": "quest 5861 receiver location (WorldLocation2 19615)",
    "provenance": "derived"
   },
   {
    "world_id": 1387,
    "creature_id": 26199,
    "position": [
-    -2712.812,
-    -1326.34,
-    -5949.641
+    -2710.448,
+    -1326.285,
+    -5985.644
    ],
    "rotation": [
     0.0,
@@ -7329,19 +8229,19 @@
    "faction2": 170,
    "level": 50,
    "respawn_time_ms": 0,
-   "quest_id": 5868,
+   "quest_id": 5861,
    "role": "receiver",
    "name": "Artemis Zin",
-   "basis": "quest 5868 receiver location (WorldLocation2 19370)",
+   "basis": "quest 5861 receiver location (WorldLocation2 19615)",
    "provenance": "derived"
   },
   {
    "world_id": 1387,
    "creature_id": 26200,
    "position": [
-    -2712.812,
-    -1326.34,
-    -5949.641
+    -2710.448,
+    -1326.285,
+    -5985.644
    ],
    "rotation": [
     0.0,
@@ -7354,19 +8254,19 @@
    "faction2": 170,
    "level": 50,
    "respawn_time_ms": 0,
-   "quest_id": 5868,
+   "quest_id": 5861,
    "role": "receiver",
    "name": "Artemis Zin",
-   "basis": "quest 5868 receiver location (WorldLocation2 19370)",
+   "basis": "quest 5861 receiver location (WorldLocation2 19615)",
    "provenance": "derived"
   },
   {
    "world_id": 1387,
    "creature_id": 30240,
    "position": [
-    -2712.812,
-    -1326.34,
-    -5949.641
+    -2710.448,
+    -1326.285,
+    -5985.644
    ],
    "rotation": [
     0.0,
@@ -7379,19 +8279,19 @@
    "faction2": 170,
    "level": 50,
    "respawn_time_ms": 0,
-   "quest_id": 5868,
+   "quest_id": 5861,
    "role": "receiver",
    "name": "Artemis Zin",
-   "basis": "quest 5868 receiver location (WorldLocation2 19370)",
+   "basis": "quest 5861 receiver location (WorldLocation2 19615)",
    "provenance": "derived"
   },
   {
    "world_id": 1387,
    "creature_id": 40187,
    "position": [
-    -2706.812,
-    -1326.34,
-    -5949.641
+    -2704.448,
+    -1326.285,
+    -5985.644
    ],
    "rotation": [
     0.0,
@@ -7414,9 +8314,9 @@
    "world_id": 1387,
    "creature_id": 26436,
    "position": [
-    -2706.812,
-    -1326.34,
-    -5949.641
+    -2704.448,
+    -1326.285,
+    -5985.644
    ],
    "rotation": [
     0.0,
@@ -7689,9 +8589,9 @@
    "world_id": 1387,
    "creature_id": 30843,
    "position": [
-    -2706.812,
-    -1326.34,
-    -5949.641
+    -2704.448,
+    -1326.285,
+    -5985.644
    ],
    "rotation": [
     0.0,
@@ -7709,31 +8609,6 @@
    "name": "Eldan Artifact",
    "basis": "objective 10397 has no marker: around the quest giver 30240: guess",
    "provenance": "guess"
-  },
-  {
-   "world_id": 1387,
-   "creature_id": 26071,
-   "position": [
-    -2712.817,
-    -1326.34,
-    -5956.517
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2599,
-   "display_info": 24983,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 6,
-   "respawn_time_ms": 0,
-   "quest_id": 6789,
-   "role": "receiver",
-   "name": "The Caretaker",
-   "basis": "quest 6789 receiver location (WorldLocation2 38571)",
-   "provenance": "derived"
   }
  ]
 }

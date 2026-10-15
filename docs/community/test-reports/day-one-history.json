@@ -513,6 +513,148 @@
         342
       ],
       "report": "day-one-esper-strict-2026-10-14-exile-aurin-50min.json"
+    },
+    {
+      "date": "2026-10-14",
+      "commit": "ace437ff",
+      "class": "engineer",
+      "faction": "Dominion",
+      "race": "mechari",
+      "mode": "strict",
+      "start": "novice",
+      "target_level": 15,
+      "time_budget_s": 7200,
+      "runtime_s": 7213.6,
+      "result": "stopped",
+      "final_level": 12,
+      "deaths": 61,
+      "quests_completed": 117,
+      "quests_attempted": 136,
+      "blockers": 51,
+      "issues": [
+        342,
+        343,
+        344,
+        345,
+        353,
+        354
+      ],
+      "report": "day-one-engineer-strict-2026-10-14-dominion-mechari-2h-main.json"
+    },
+    {
+      "date": "2026-10-14",
+      "commit": "ace437ff",
+      "class": "esper",
+      "faction": "Exile",
+      "race": "aurin",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 7200,
+      "runtime_s": 7260.4,
+      "result": "stopped",
+      "final_level": 11,
+      "deaths": 19,
+      "quests_completed": 104,
+      "quests_attempted": 117,
+      "blockers": 36,
+      "issues": [
+        102,
+        178,
+        342
+      ],
+      "report": "day-one-esper-strict-2026-10-14-aurin-2h-main.json"
+    },
+    {
+      "date": "2026-10-14",
+      "commit": "ace437ff",
+      "class": "esper",
+      "faction": "Exile",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 7200,
+      "runtime_s": 7242.2,
+      "result": "stopped",
+      "final_level": 11,
+      "deaths": 28,
+      "quests_completed": 102,
+      "quests_attempted": 122,
+      "blockers": 47,
+      "issues": [
+        102,
+        178
+      ],
+      "report": "day-one-esper-strict-2026-10-14-exile-rerun-2h-main.json"
+    },
+    {
+      "date": "2026-10-14",
+      "commit": "11203e63",
+      "class": "medic",
+      "faction": "Exile",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 7200,
+      "runtime_s": 7260.4,
+      "result": "stopped",
+      "final_level": 14,
+      "deaths": 25,
+      "quests_completed": 158,
+      "quests_attempted": 184,
+      "blockers": 58,
+      "issues": [
+        102,
+        178
+      ],
+      "report": "day-one-medic-strict-2026-10-14-exile-rerun-2h-main.json"
+    },
+    {
+      "date": "2026-10-14",
+      "commit": "11203e63",
+      "class": "stalker",
+      "faction": "Exile",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 7200,
+      "runtime_s": 7252.7,
+      "result": "stopped",
+      "final_level": 13,
+      "deaths": 85,
+      "quests_completed": 124,
+      "quests_attempted": 149,
+      "blockers": 62,
+      "issues": [
+        102,
+        178
+      ],
+      "report": "day-one-stalker-strict-2026-10-14-exile-rerun-2h-main.json"
+    },
+    {
+      "date": "2026-10-14",
+      "commit": "11203e63",
+      "class": "esper",
+      "faction": "Exile",
+      "race": "aurin",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 7200,
+      "runtime_s": 7220.9,
+      "result": "stopped",
+      "final_level": 11,
+      "deaths": 34,
+      "quests_completed": 103,
+      "quests_attempted": 117,
+      "blockers": 35,
+      "issues": [
+        178
+      ],
+      "report": "day-one-esper-strict-2026-10-14-aurin-2h-arboretum.json"
     }
   ]
 }

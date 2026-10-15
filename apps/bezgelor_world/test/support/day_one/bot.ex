@@ -434,6 +434,23 @@ defmodule BezgelorWorld.DayOne.Bot do
     )
   end
 
+  # A ClientSideInteraction window (castMethod 5: the activate spell of a rescue, a
+  # keypad, a yes/no prompt) opened by our activation: a player answers it, and the
+  # activation counts only then (Zone.ClientSideInteractions). The bot answers success
+  # (response 2) at once; the minigames' skill is not played. `DAY_ONE_CSI=0` leaves
+  # the windows open, as the first bots did.
+  defp answer_csi(s, cast, spell4) do
+    with true <- Map.get(s.config, :csi, true),
+         {:ok, spell} <- BezgelorData.Store.get(:spells, spell4),
+         5 <- BezgelorWorld.Spell.CastMethod.of(spell) do
+      base = Map.get(spell, :base_spell_id) || 0
+      s = send_msg(s, :client_spell_client_side_interaction, Wire.csi_response(cast, 2, base + 1))
+      %{s | report: Report.count(s.report, :csi_answered)}
+    else
+      _ -> s
+    end
+  end
+
   defp handle_packet(s, {:server_loot_notify, data}) do
     {owner, items} = Wire.loot_notify(data)
     mine = Enum.filter(items, & &1.can_loot)
@@ -533,23 +550,6 @@ defmodule BezgelorWorld.DayOne.Bot do
          {:ok, spell} <- BezgelorData.Store.get_spell4_for_tier(base, 1) do
       now = now_ms()
       %{s | ready_at: Map.put(s.ready_at, slot, now + (spell.cooldown || 0)), busy_until: now + max(spell.cast_time || 0, 600)}
-    else
-      _ -> s
-    end
-  end
-
-  # A ClientSideInteraction window (castMethod 5: the activate spell of a rescue, a
-  # keypad, a yes/no prompt) opened by our activation: a player answers it, and the
-  # activation counts only then (Zone.ClientSideInteractions). The bot answers success
-  # (response 2) at once; the minigames' skill is not played. `DAY_ONE_CSI=0` leaves
-  # the windows open, as the first bots did.
-  defp answer_csi(s, cast, spell4) do
-    with true <- Map.get(s.config, :csi, true),
-         {:ok, spell} <- BezgelorData.Store.get(:spells, spell4),
-         5 <- BezgelorWorld.Spell.CastMethod.of(spell) do
-      base = Map.get(spell, :base_spell_id) || 0
-      s = send_msg(s, :client_spell_client_side_interaction, Wire.csi_response(cast, 2, base + 1))
-      %{s | report: Report.count(s.report, :csi_answered)}
     else
       _ -> s
     end
@@ -1343,8 +1343,8 @@ defmodule BezgelorWorld.DayOne.Bot do
     do: enter_training_room(s, quest, zone_id)
 
   # EnterZone: walk to a place inside the zone and report the zone the client would, the innermost one there.
-  defp do_objective(s, quest, objective, _index, {:zone, zone_id}) do
-    case Knowledge.place_in_zone(s.world, zone_id, objective) do
+  defp do_objective(s, quest, objective, index, {:zone, zone_id}) do
+    case zone_place(s, quest, objective, index, zone_id) do
       nil ->
         blocker(s, :no_place, quest: quest.id, detail: "no marker, exit or spawn in WorldZone #{zone_id} of world #{s.world}")
 
@@ -1355,6 +1355,7 @@ defmodule BezgelorWorld.DayOne.Bot do
         %{s | world_zone: reported}
     end
   end
+
 
   # SpellSuccess: the quest ability key (ClientCastObjectiveAbility) when the
   # server put the spell on the tracker for this objective; a class ability of
@@ -1398,7 +1399,52 @@ defmodule BezgelorWorld.DayOne.Bot do
   defp do_objective(s, quest, objective, _index, {:event, data}),
     do: blocker(s, :event_objective, quest: quest.id, objective: objective.id, detail: "CompleteEvent #{data}: public event objective")
 
+  # An area objective with no marker of its own ("Enter Exo-Lab 78"): the quest's other marker is where it is
+  # ("Go to the Terminite Mound Containing Exo-Lab 78"); the bot goes there and waits a moment.
+  defp do_objective(s, quest, _objective, _index, {:unsupported, "location objective without a map marker"}) do
+    case sibling_marker(s, quest) do
+      nil ->
+        s
+
+      pos ->
+        s = travel(s, s.world, pos)
+        {s, _} = pump(s, 1_200)
+        s
+    end
+  end
+
   defp do_objective(s, _quest, _objective, _index, {:unsupported, _}), do: s
+
+  defp sibling_marker(s, quest) do
+    case Knowledge.info(quest.id) do
+      nil ->
+        nil
+
+      info ->
+        Enum.find_value(info.objectives, fn o ->
+          Enum.find_value(Knowledge.locations(o), fn {w, p} -> if w == s.world, do: p end)
+        end)
+    end
+  end
+
+  # Where a sub-zone is ("Gain access to Exo-Lab 71", "Enter Exo-Lab 79"), as {position, zone the client reports}:
+  # a marker, exit or spawn inside the zone (Knowledge.place_in_zone), else the objective's own map marker, else the
+  # marker of another objective of the quest in this world ("Go to the Terminite Mound containing Exo-Lab 79" comes
+  # first). The client reports the zone it walks into; the bot walks to the place and reports it.
+  defp zone_place(s, quest, objective, _index, zone_id) do
+    case Knowledge.place_in_zone(s.world, zone_id, objective) do
+      nil ->
+        own = for {w, p} <- Knowledge.locations(objective), w == s.world, do: p
+
+        case own ++ List.wrap(sibling_marker(s, quest)) do
+          [p | _] -> {p, zone_id}
+          [] -> nil
+        end
+
+      found ->
+        found
+    end
+  end
 
   defp spell_base(spell4_id) do
     case BezgelorData.Store.get(:spells, spell4_id) do
