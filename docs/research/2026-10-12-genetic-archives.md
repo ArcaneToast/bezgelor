@@ -20,7 +20,7 @@ is in `docs/design/designed-values.md` ("Genetic Archives (raid, Levels 1-3)",
 | Kuralak the Defiler | 3 | The lasers' rotation; outer pillar positions |
 | Phagetech Prototypes | 3 (L2 gap: the phase realm) | The Augmentor's phase realm (ChangePhase, world phasing); no headless-client test |
 | Phage Maw | 3 (L2 gap: the throw, harpoons) | The action-bar throw and the harpoon terminals; no headless-client test |
-| Phageborn Convergence | 2 | The simulated raid did not kill it (no boss died in 9 minutes: Equalize, Stitching Strain and the midphases undo its damage); the Bio-Phage Cannon, the role auras |
+| Phageborn Convergence | 3 | Tuned with the 20-bot raid (#331): its four bosses at 2,500,000 each, killed in 6:13 with no deaths once the bots stepped out of the Leader's channelled cones; the Bio-Phage Cannon, the role auras |
 | Dreadphage Ohmna | 2 | The simulated raid did not kill her (52 % left at 9 minutes: its damage dealers don't reach the leeches 85 m out, every core drained); platform tiles, goo, Corner Prey |
 
 Level 3 here: tuned with the 20-bot raid, killed within its enrage, with
@@ -94,7 +94,7 @@ per boss (one invocation each, merged with `SIM_PREVIOUS`).
 | Kuralak the Defiler | 10,150,603 (x 0.35) | 0.1 | killed 6:21 | 1 | before the fifth Cultivate (16 eggs) at 6:32; phase 2 at 0:55; Vanish twice, 14 cocoons freed, DNA Siphon interrupted 4 times |
 | Phagetech Prototypes | 3,825,775 each (x 0.45) | 0.1 | killed 6:02 | 0 | inside the 585 s berserk; the full rotation twice |
 | Phage Maw | 8,258,275 (x 0.45) | 0.1 | killed 6:02 | 0 | two air phases and Craters survived in the shield; RaidCore's 20/49/78/104 s |
-| Phageborn Convergence | 4,500,000 each (x 0.45) | 0.05 | no kill in 9:00 | 16 | 5 midphases (RaidCore's 87 s, then 60 s); no boss died |
+| Phageborn Convergence | 2,500,000 each (4,500,000 at x 0.45: no kill in 9:00, 16 deaths) | 0.05 | killed 6:13 (2026-10-14 report) | 0 | midphases at RaidCore's 87 s, then 60 s |
 | Dreadphage Ohmna | 11,025,000 (x 0.45) | 0.1 | no kill in 9:00, 52 % | 11 | two submerges; four cores drained |
 
 Findings that changed the build (each in the designed values):
@@ -115,8 +115,8 @@ Findings that changed the build (each in the designed values):
   Singularity, Ohmna's adds), and every script spawn the raid fights takes the
   raid's faction (1209).
 
-Not reached: the Convergence and Ohmna kills (enhancement #212 and the build
-status's leftovers). X-89, the Prototypes and Phage Maw were measured at
+The Convergence was killed later (#331; `genetic-archives-sim-2026-10-14.md`). Not reached: Ohmna's kill (enhancement #212 and the build
+status's leftovers): at 7,000,000, 5,000,000 and 3,000,000 the raid left her at 32, 27 and 22 % with 8 to 19 deaths. X-89, the Prototypes and Phage Maw were measured at
 commit 6408e7cc, Kuralak, the Convergence and Ohmna at cb28f428 and after;
 the changes in between touch only Kuralak's eggs, Ohmna's drain and the
 Convergence's damage.

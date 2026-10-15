@@ -162,7 +162,8 @@ defmodule BezgelorWorld.Script.RedmoonTerrorTest do
       end
 
       miniboss = Enum.find(doc()["encounters"], &(&1["id"] == "tiny"))
-      assert miniboss["script"]["encounter"]["tuning"]["normal"]["health"] == round(est_health(hd(List.wrap(miniboss["creature_id"]["normal"]))) * 0.45)
+      # (Tiny: 75,000,000 at the formula, x 0.45)
+      assert miniboss["script"]["encounter"]["tuning"]["normal"]["health"] == 33_750_000
     end
   end
 

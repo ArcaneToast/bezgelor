@@ -6,7 +6,7 @@ the whole raid and **faithful** (Level 2) for six of its seven boss rooms. The
 research behind every number is `docs/raids/datascape.md` (labels derived /
 reference / guess); its "Build status" section lists what was built from it.
 Every value chosen here is in `docs/design/designed-values.md` ("Datascape (raid,
-Levels 1-2)").
+Levels 1-3)").
 
 The template is the Genetic Archives (`docs/research/2026-10-12-genetic-archives.md`):
 the same weekly raid lockout, event flow, `units` binding and `defeated_by`, the
@@ -37,7 +37,7 @@ that are rooms (Limbo, the Lattice).
 * **Origination Jabbit** guides (archived Nov 2017) and the wiki: mechanics and
   compositions, the weekly pairs.
 * Not found: any capture of the raid (places of trash and rooms are guesses) and any
-  retail kill time (no simulation was run).
+  retail kill time.
 
 ## Level reached
 
@@ -47,14 +47,14 @@ that are rooms (Limbo, the Lattice).
 | Trash (31 kits, 13 packs) | 1 | No capture of the raid: places are guesses; no pack behaviours (#257) |
 | Minibosses (13) | 1 | Kits and phases as data; their bespoke mechanics are not built (#257) |
 | System Daemons | 2 | The holdout minibosses and adds of the generator room (#259) |
-| Maelstrom Authority | 2 | Sky Hook / Grapply Hook, Ice and Lightning mechanics beyond the spells; platforms are a guess (#259, #258) |
+| Maelstrom Authority | 2, tuned (3) | Sky Hook / Grapply Hook, Ice and Lightning mechanics beyond the spells; platforms are a guess (#259, #258) |
 | Limbo Infomatrix | 2 | Wormquake! eruptions, water nodes, the matrix (#259) |
-| Gloomclaw | 2 | Manifest Corruption's eggs, Concentrated Essence pools (#259) |
+| Gloomclaw | 2, tuned (3) | Manifest Corruption's eggs, Concentrated Essence pools (#259) |
 | Volatility Lattice | 2 | Mark of Enmity's circle, the jump-pad lasers, line of sight to a wall (#259) |
 | Elemental Pairs (3 rooms, 6 guardians) | 1+ | The nine pairings' own mechanics (#256) |
 | Avatus | 2 | The maze, the color rooms as arenas, the data chunks (#259) |
 
-Nothing is Level 3: the raid was not simulated (#260).
+Gloomclaw and the Maelstrom Authority are tuned (3) by the encounter simulator (#331); the System Daemons, the Volatility Lattice and Avatus were run and not killed by the bot raid (the Daemons took no deaths and left 93 % after ten minutes, the Lattice wipes at 41 s, Avatus at 3:36), so they are not tuned; the Limbo Infomatrix and the pairs were not simulated (#260).
 
 ## What was built
 
@@ -110,8 +110,11 @@ Also static creature scripts: `Datascape.Teleporter`, `.EnhancementModule`.
 
 Health is the retail value where the archive gave one, else the client-table
 formula, times 0.45 (the Genetic Archives' factor for a 20-bot raid); the damage
-scale is 0.1. Datascape was **not simulated**: both are marked "to tune" and #260
-is the way to Level 3.
+scale is 0.1; both are marked "to tune". The encounter simulator (20 bots, #331,
+`docs/community/test-reports/datascape-sim-2026-10-14.md`) tuned two bosses: Gloomclaw 7,000,000 (the formula x 0.45
+is 9,450,006; killed in 7:53, no deaths; his burrows pace the fight) and the Maelstrom Authority 4,500,000 (12,757,500;
+5:27, 6 deaths; her leash had to be 700 m for the platforms). The other bosses were run and not killed at any health:
+see `docs/design/designed-values.md` "Datascape"; #260 stays the way to Level 3 for them.
 
 ## Tests
 
