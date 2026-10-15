@@ -1102,6 +1102,17 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
 
 ## Quests
 
+- **An account currency quest reward (Quest2Reward type 7) is added to the account's balance when the quest is
+  turned in, inside the turn-in's database transaction, and told to the client by ServerAccountCurrencyGrant**
+  (#384). Retail's amounts are the table's (`objectId` an AccountCurrencyType, `objectAmount` the amount); what is
+  ours is when and how: the grant is one of the turn-in's writes, so a failed grant undoes the whole turn-in (the
+  quest stays Achieved), and there is no cap, no Signature or Essence bonus (the packet's two bonus fields stay
+  0). Basis: the client's QuestLog, Dialog and CommDisplay addons show the reward from the client table and
+  nothing from the server, and the grant packet is the one NexusForever's AccountCurrencyManager sends; whether
+  retail sent the packet at the turn-in or only at the next sync is not known. Where: `quest/quest_log.ex`
+  `reward_entry/2`, `zone/player_quests.ex` `perform/2`, `quest/store.ex` `add_account_currency/4`. Status:
+  designed (to confirm in the client: the Omnibits count after "A Claim to Stake").
+
 - **Area objectives** (EnterArea, marker-only ActivateEntity) complete when the
   player is inside a `worldLocationsIdIndicator` WorldLocation2 marker:
   horizontal distance <= max(radius, **15**), vertical <= `maxVerticalDistance`

@@ -67,6 +67,9 @@ defmodule BezgelorWorld.Quest.QuestLog do
   @reward_tradeskill_xp 4
   # Reputation rewards (type 2) are folded into Info.reward_reputations/1 with the Quest2 columns
   @reward_reputation 2
+  # Account currency (the client's Quest2RewardType_AccountCurrency, NexusForever AccountCurrency):
+  # objectId = an AccountCurrencyType (6 OmniBits, 15-18 the Primal Matrix essences), objectAmount = the amount
+  @reward_account_currency 7
 
   @active_states [@accepted, @achieved]
   @inactive_states [@botched, @mentioned, @ignored]
@@ -750,7 +753,7 @@ defmodule BezgelorWorld.Quest.QuestLog do
       end
 
     with {:ok, chosen} <- chosen do
-      entries = Enum.flat_map(fixed ++ chosen, &reward_entry/1)
+      entries = Enum.flat_map(fixed ++ chosen, &reward_entry(&1, info.id))
       xp = Info.reward_experience(info)
       money = Info.reward_money(info)
 
@@ -762,12 +765,13 @@ defmodule BezgelorWorld.Quest.QuestLog do
     end
   end
 
-  defp reward_entry(entry) do
+  defp reward_entry(entry, quest_id) do
     case Map.get(entry, :quest2RewardTypeId) do
       @reward_item -> [{:item, entry.objectId, entry.objectAmount}]
       @reward_money -> [{:currency, entry.objectId, entry.objectAmount}]
       @reward_tradeskill_xp -> [{:tradeskill_xp, entry.objectId, entry.objectAmount}]
       @reward_reputation -> []
+      @reward_account_currency -> [{:account_currency, entry.objectId, entry.objectAmount, quest_id}]
       other -> [{:unhandled_reward, other, entry.id}]
     end
   end

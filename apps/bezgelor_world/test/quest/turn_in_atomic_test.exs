@@ -25,6 +25,9 @@ defmodule BezgelorWorld.Quest.FlakyStore do
   def save_experience(id, xp, level, rest), do: (maybe_fail(:save_experience) || DbStore.save_experience(id, xp, level, rest))
   @impl true
   def add_currency(id, type, amount), do: (maybe_fail(:add_currency) || DbStore.add_currency(id, type, amount))
+  @impl true
+  def add_account_currency(account_id, currency_id, amount, details),
+    do: (maybe_fail(:add_account_currency) || DbStore.add_account_currency(account_id, currency_id, amount, details))
 end
 
 defmodule BezgelorWorld.Quest.TurnInAtomicTest do

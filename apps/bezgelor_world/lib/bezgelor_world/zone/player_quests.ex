@@ -854,6 +854,45 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     {info, []}
   end
 
+  # Account currency reward (Quest2Reward type 7: OmniBits, the Primal Matrix essences).
+  # The balance belongs to the account; the client learns of it by ServerAccountCurrencyGrant.
+  defp perform(info, {:account_currency, currency_id, amount, quest_id}) do
+    case Map.get(info.character, :account_id) do
+      account_id when is_integer(account_id) ->
+        case Store.impl().add_account_currency(account_id, currency_id, amount, %{quest_id: quest_id}) do
+          {:ok, balance, packets} ->
+            Logger.info(
+              "[Quest] Character #{Map.get(info.character, :id)} received #{amount} of account currency #{currency_id} for quest #{quest_id}, balance #{balance}"
+            )
+
+            :telemetry.execute([:bezgelor, :quest, :account_currency_reward], %{amount: amount}, %{
+              quest_id: quest_id,
+              currency_id: currency_id
+            })
+
+            {info, Enum.map(packets, &player/1)}
+
+          {:error, reason} ->
+            Logger.warning(
+              "[Quest] Account currency #{currency_id} x#{amount} (quest #{quest_id}) not added: #{inspect(reason)}"
+            )
+
+            # Inside a turn-in the whole turn-in is undone (`atomically/3`).
+            if Process.get(:quest_tx),
+              do: raise("account currency #{currency_id} x#{amount} not added: #{inspect(reason)}")
+
+            {info, []}
+        end
+
+      _ ->
+        Logger.warning(
+          "[Quest] Character #{Map.get(info.character, :id)} has no account; account currency #{currency_id} x#{amount} (quest #{quest_id}) not added"
+        )
+
+        {info, []}
+    end
+  end
+
   defp perform(info, {:unhandled_reward, type, reward_id}) do
     Logger.warning("[Quest] Unhandled quest reward type #{type} (Quest2Reward #{reward_id})")
     {info, []}
