@@ -1283,14 +1283,14 @@ defmodule BezgelorWorld.DayOne.Bot do
   # is given up quietly, so the quest's other objectives and quests keep moving.
   # The 2026-10-14 runs showed the noise without this: three no-op tries recorded
   # objective_stuck even while the quest completed.
-  defp attempt(s, quest, _info, _title, objective, index, plan \\ nil)
+  defp attempt(s, quest, _info, title, objective, index) do
+    case Knowledge.plan(objective) do
+      plan when elem(plan, 0) in [:quest, :reputation, :follows_previous] ->
+        give_up(s, {quest.id, index})
 
-  defp attempt(s, quest, _info, _title, _objective, index, plan)
-       when elem(plan, 0) in [:quest, :reputation, :follows_previous],
-       do: give_up(s, {quest.id, index})
-
-  defp attempt(s, quest, _info, title, objective, index, nil) do
-    attempt_with_plan(s, quest, title, objective, index, Knowledge.plan(objective))
+      plan ->
+        attempt_with_plan(s, quest, title, objective, index, plan)
+    end
   end
 
   defp attempt_with_plan(s, quest, title, objective, index, plan) do
