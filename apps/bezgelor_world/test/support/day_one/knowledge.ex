@@ -117,6 +117,7 @@ defmodule BezgelorWorld.DayOne.Knowledge do
           |> Enum.group_by(& &1.creature_id, fn s ->
             %{
               position: List.to_tuple(Enum.map(s.position, &(&1 * 1.0))),
+              respawn_ms: Map.get(s, :respawn_time_ms, 0) || 0,
               area_id: Map.get(s, :area_id, 0) || 0,
               entity_type: Map.get(s, :entity_type, 0),
               live: s.live
@@ -163,6 +164,18 @@ defmodule BezgelorWorld.DayOne.Knowledge do
   def spawns_of(world_id, creature_ids) do
     all = spawns(world_id)
     for cid <- creature_ids, spawn <- Map.get(all, cid, []), do: {cid, spawn}
+  end
+
+  @doc """
+  The respawn window of `creature_ids` in `world_id`: their longest spawn's
+  `respawn_time_ms`, capped at 90 s (a caller waiting out a kill waits no
+  longer). 0 when none of them respawns on a timer.
+  """
+  def respawn_window(world_id, creature_ids) do
+    spawns_of(world_id, creature_ids)
+    |> Enum.map(fn {_cid, sp} -> Map.get(sp, :respawn_ms, 0) end)
+    |> Enum.max(fn -> 0 end)
+    |> min(90_000)
   end
 
   @doc """

@@ -69,7 +69,7 @@ defmodule BezgelorWorld.Scripts.Zoetic do
 
   @boss_faction 218
   # The adds hit as hard as the boss's tuning (designed: the encounter's damage scale).
-  @add_scale 0.4
+  @add_scale 0.35
 
   @boss_name "Zoetic"
   # Casts that go on the event stream (`encounter.mechanic`, outcome "cast").

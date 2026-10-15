@@ -54,7 +54,7 @@ defmodule BezgelorWorld.Scripts.KingHoneygrave do
 
   @boss_faction 901
   # The adds hit as hard as the boss's tuning (designed: the encounter's damage scale).
-  @add_scale 0.4
+  @add_scale 0.35
 
   @boss_name "King Honeygrave"
   # Casts that go on the event stream (`encounter.mechanic`, outcome "cast").

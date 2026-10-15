@@ -32,7 +32,7 @@ defmodule BezgelorWorld.Script.SulakTest do
     assert Enum.map(boss.encounter.abilities, & &1.spell4_id) == [84_334, 84_155, 84_164, 84_157, 84_172]
     assert [%{spell4_id: 84_157, first_ms: 3_600_000, target: :all_players, hazard: %{creature: @hazard}}] = Enum.filter(boss.encounter.abilities, & &1.hazard)
     assert [%{health_below: 100.0}] = boss.encounter.phases
-    assert %{"normal" => %{damage_scale: 0.4}} = boss.encounter.tuning
+    assert %{"normal" => %{damage_scale: 0.35}} = boss.encounter.tuning
     assert [{Sulak, %{creature_id: @boss}}] = Registry.lookup(:creature, @boss)
     assert [{WorldBoss, %{slug: @slug}}] = Registry.lookup(:map, 1068)
 

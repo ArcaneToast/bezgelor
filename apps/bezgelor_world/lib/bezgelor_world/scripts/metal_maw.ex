@@ -60,7 +60,7 @@ defmodule BezgelorWorld.Scripts.MetalMaw do
   @defender_drone 56_918
   @drone_ms 10_000
   # The adds hit as hard as the boss's tuning (designed: the encounter's damage scale).
-  @add_scale 0.4
+  @add_scale 0.35
   # The 2.3 s cast, then the channel's 15 s.
   @bomb_start_ms 2_400
   @bomb_ms 15_500

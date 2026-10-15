@@ -1572,8 +1572,13 @@ defmodule BezgelorWorld.DayOne.Bot do
   end
 
   defp search(s, [], ids, quest, objective) do
-    # All spawns dead or missing: wait a little for respawns once.
+    # All spawns dead or missing: wait for a respawn before giving up. The
+    # world's named quest targets are often single spawns with a 300 s
+    # respawn that something else (a public event's creatures) killed
+    # shortly before; the 2026-10-14 runs carried seven quests lost to that
+    # race, each within its 300 s window.
     {s, _} = pump(s, 5_000)
+    s = wait_for_respawn(s, ids)
 
     case nearest_live(s, ids, 150.0) do
       nil -> {:error, blocker(s, :no_live_target, quest: quest.id, objective: objective.id, detail: "no live #{inspect(Enum.take(ids, 8))} near their spawns in world #{s.world}")}
@@ -1587,6 +1592,23 @@ defmodule BezgelorWorld.DayOne.Bot do
     case nearest_live(s, ids, 150.0) do
       nil -> search(s, rest, ids, quest, objective)
       c -> {:ok, s, c}
+    end
+  end
+
+  # Up to a respawn window (the spawn data's longest respawn of these
+  # creatures, at most 90 s) in 5 s steps, checking after each.
+  defp wait_for_respawn(s, ids) do
+    window = Knowledge.respawn_window(s.world, ids)
+
+    if window > 0 do
+      Enum.reduce_while(1..div(window, 5_000), s, fn _, s ->
+        case nearest_live(s, ids, 150.0) do
+          nil -> {s, _} = pump(s, 5_000); {:cont, s}
+          _ -> {:halt, s}
+        end
+      end)
+    else
+      s
     end
   end
 
