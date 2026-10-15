@@ -76,7 +76,7 @@ ZONES = [
      'and drops (#233) from the archive.',
      [178, 158, 239, 233]),
     ('Everstar Grove', 'starting zone', '2',
-     'Aurin Esper runs from level 3 (two hours, strict) took the zone's quest chain, from Nature\'s Uprising and The Arboretum '
+     'Aurin Esper runs from level 3 (two hours, strict) took the quest chain of the zone, from Nature\'s Uprising and The Arboretum '
      'to Elderoot\'s Request and Arwick\'s Revenge, and none of the quests they took in the zone stops. Quest facts, creature health '
      'and vendors agree with the archive and the retail captures. One class, one race; two NPCs of the chain were placed by us.',
      'Quest rewards agree with the archive (#239); other classes and the Mordesh; the two designed NPCs (Queen Myala Everstar, '
