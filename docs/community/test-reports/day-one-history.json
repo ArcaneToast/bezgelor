@@ -701,6 +701,49 @@
         178
       ],
       "report": "day-one-esper-strict-2026-10-14-aurin-2h-head.json"
+    },
+    {
+      "date": "2026-10-15",
+      "commit": "482a3a49",
+      "class": "warrior",
+      "faction": "Exile",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 7200,
+      "runtime_s": 7209.9,
+      "result": "stopped",
+      "final_level": 11,
+      "deaths": 44,
+      "quests_completed": 112,
+      "quests_attempted": 125,
+      "blockers": 34,
+      "issues": [
+        102,
+        178
+      ],
+      "report": "day-one-warrior-strict-2026-10-15-exile-csi-2h-head.json"
+    },
+    {
+      "date": "2026-10-15",
+      "commit": "bb9e0f27",
+      "class": "warrior",
+      "faction": "Dominion",
+      "race": "mechari",
+      "mode": "strict",
+      "start": "novice",
+      "target_level": 15,
+      "time_budget_s": 7200,
+      "runtime_s": 7260.3,
+      "result": "stopped",
+      "final_level": 11,
+      "deaths": 66,
+      "quests_completed": 114,
+      "quests_attempted": 121,
+      "blockers": 18,
+      "issues": [],
+      "report": "day-one-warrior-strict-2026-10-15-dominion-mechari-2h-main.json"
     }
   ]
 }
