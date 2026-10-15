@@ -95,6 +95,9 @@ defmodule BezgelorWorld.DayOne.Bot do
             # killed us), and whether we just woke.
             safe_pos: nil,
             woke: false,
+            # Public events joined (Prerequisite type 117 reads them: a quest
+            # gated on an event stays untried until the event is joined).
+            joined_events: MapSet.new(),
             packets: 0
 
   @type t :: %__MODULE__{}
@@ -1073,7 +1076,10 @@ defmodule BezgelorWorld.DayOne.Bot do
   end
 
   defp prerequisite_met?(s, id) do
-    BezgelorWorld.Spell.Prerequisite.met?(id, %{race: s.config.race, class: s.config.class, level: s.level, quests: quest_log(s)})
+    BezgelorWorld.Spell.Prerequisite.met?(
+      id,
+      %{race: s.config.race, class: s.config.class, level: s.level, quests: quest_log(s), public_events: MapSet.to_list(s.joined_events)}
+    )
   rescue
     _ -> true
   end
@@ -2951,7 +2957,7 @@ defmodule BezgelorWorld.DayOne.Bot do
         do: blocker(s, :event_not_started, detail: detail),
         else: note(s, detail)
     else
-      s = %{s | report: Report.count(s.report, :events_joined)}
+      s = %{s | joined_events: MapSet.put(s.joined_events, d.id), report: Report.count(s.report, :events_joined)}
       units = event_units(d)
       started = now_ms()
       {s, outcome} = event_loop(s, d, units, started + 240_000, since)
