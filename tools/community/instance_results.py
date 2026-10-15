@@ -96,8 +96,8 @@ LEVELS = [
          doc='docs/research/2026-10-11-matching.md', phrase='Boss encounters', level='1-2', sim=None,
          client_test=167, issues=[(146, 'kits are guesses')]),
     dict(slug='datascape', title='Datascape (raid, level 50, 20 players)', group='Raids',
-         doc='docs/research/2026-10-13-datascape.md', phrase='Level 2', level=2, sim=None,
-         level_override={'pair_alpha': '1+', 'pair_beta': '1+', 'pair_delta': '1+',
+         doc='docs/research/2026-10-13-datascape.md', phrase='Level 2', level=2, sim='Datascape',
+         level_override={'gloomclaw': 3, 'maelstrom_authority': 3, 'pair_alpha': '1+', 'pair_beta': '1+', 'pair_delta': '1+',
                          'optimized_memory_probes': 1, 'bio_enhanced_broodmother': 1, 'fully_optimized_canimid': 1,
                          'logic_guided_rockslide': 1, 'frost_boulder_avalanche': 1, 'frostbringer_warlock': 1,
                          'warmonger_agratha': 1, 'warmonger_chuna': 1, 'warmonger_talarii': 1,
@@ -107,7 +107,8 @@ LEVELS = [
                                   (259, 'unbuilt mechanics'), (260, 'Level 3')]),
     dict(slug='genetic-archives', title='Genetic Archives (raid, level 50, 20 players)', group='Raids',
          doc='docs/raids/genetic-archives.md', phrase='Levels 1-3', level=2, sim='Genetic Archives',
-         level_override={'experiment_x89': 3, 'kuralak': 3, 'phagetech_prototypes': 3, 'phage_maw': 3,
+         health_override={'phageborn_convergence': ('2,500,000 each of its four bosses (the encounter\'s own unit is an invisible controller)', '0.05')},
+         level_override={'experiment_x89': 3, 'kuralak': 3, 'phagetech_prototypes': 3, 'phage_maw': 3, 'phageborn_convergence': 3,
                          'hideously_malformed_mutant': 1, 'gravitron_operator': 1, 'fetid_miscreation': 1,
                          'genetic_monstrosity': 1, 'phagetech_guardian_c148': 1, 'phagetech_guardian_c432': 1,
                          'malfunctioning_battery': 1, 'malfunctioning_piston': 1, 'malfunctioning_dynamo': 1,
@@ -116,7 +117,8 @@ LEVELS = [
                                   (211, 'Kuralak, Convergence, timings'), (212, 'simulator')]),
     dict(slug='redmoon-terror', title='Redmoon Terror (raid, level 50, 20 players)', group='Raids',
          doc='docs/research/2026-10-13-redmoon-terror.md', phrase='Level 2', level=2, sim='Redmoon Terror',
-         level_override={'mordechai_redmoon': 3, 'engineers': '1+', 'starmap': '1+', 'laveka': '1+',
+         level_override={'swabbie_skili': 3, 'robomination': 3, 'engineers': 3, 'mordechai_redmoon': 3, 'star_eater': 3,
+                         'starmap': 3, 'laveka': 3,
                          'chief_warden_lockjaw': 1, 'skooty': 1, 'thrag': 1, 'fry_cook_yagar': 1, 'mixmaster_kino': 1,
                          'cropper_ghodeke': 1, 'rackmaster_antru': 1, 'lootwatcher_korgh': 1, 'bilgebreath': 1,
                          'torpedo_bay': 1, 'bridge_officers': 1, 'bonedoctor_muburu': 1, 'headshrinker_wgasa': 1,
@@ -364,8 +366,10 @@ def instance_section(entry, sims, w):
         else:
             health = formula_health(d, e)
         scale = str(t['damage_scale']) if t.get('damage_scale') is not None else '1.0 (default)'
+        if eid in entry.get('health_override', {}):
+            health, scale = entry['health_override'][eid]
         row = rows.get(eid)
-        if row and t.get('health') and row.get('boss_max_health') not in (None, t['health']):
+        if row and t.get('health') and row.get('boss_max_health') not in (None, t['health']) and eid not in entry.get('health_override', {}):
             health += ' (sim ran at {:,})'.format(row['boss_max_health'])
         ttk, wd, ref = sim_cells(row)
         refcell = '%s; label: guess' % md_escape(ref) if ref else 'none recorded'

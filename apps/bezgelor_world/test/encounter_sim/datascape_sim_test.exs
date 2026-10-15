@@ -112,11 +112,11 @@ defmodule BezgelorWorld.EncounterSim.DatascapeSimTest do
         commit: commit,
         reference: @reference,
         command:
-          "cd apps/bezgelor_world && SIM_ENCOUNTERS=<boss> SIM_ATTEMPTS=1 SIM_LIMIT_S=540 SIM_REPORT=<path> ../../scripts/limited.sh mix test test/encounter_sim/datascape_sim_test.exs --include encounter_sim (one invocation per boss, each under 10 minutes; SIM_PREVIOUS=<a.json>,<b.json> merges them into one document)",
+          "cd apps/bezgelor_world && SIM_ENCOUNTERS=<boss> SIM_ATTEMPTS=1 SIM_LIMIT_S=600 SIM_REPORT=<path> ../../scripts/limited.sh mix test test/encounter_sim/datascape_sim_test.exs --include encounter_sim (a boss takes up to ten minutes; SIM_PREVIOUS=<a.json>,<b.json> merges invocations into one document)",
         notes: [
           "Bots: a 20-player raid (EncounterSim.Raid.composition(20, healers: 5)): 2 tanks, 5 healers (Medic, Esper, Spellslinger), 13 damage dealers of every class; level 50 in dungeon gear (attunement runs through the veteran dungeons), unlimited resources.",
           "Each boss is pulled fresh in its own instance (EncounterSim.Strategies.Datascape; Avatus after its sealing pairs are dead). The raid steps out of the channelled beams and stays out.",
-          "Gloomclaw and the Maelstrom Authority were tuned by this simulation (datascape.json); the System Daemons, the Volatility Lattice and Avatus were not killed by the bot raid at any health tried, so their health is the formula x 0.45 or the retail value x 0.45, untuned (#331). The Limbo Infomatrix and the elemental pairs were not simulated.",
+          "Gloomclaw and the Maelstrom Authority were tuned by this simulation (datascape.json); the System Daemons, the Volatility Lattice and Avatus were not killed by the bot raid at any health tried, so their health is the formula x 0.45 or the retail value x 0.45, untuned (#331): the System Daemons ran at 5,000,000 each and Avatus at 12,000,000 (SIM_HEALTHS), the Lattice at its formula health. The Limbo Infomatrix and the elemental pairs were not simulated.",
           "Boss numbers are the encounter tuning in datascape.json; cadences are guesses where RaidCore gives none (docs/raids/datascape.md)."
         ]
       })

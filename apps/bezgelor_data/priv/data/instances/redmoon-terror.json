@@ -19522,11 +19522,11 @@
     "encounter": {
      "tuning": {
       "normal": {
-       "health": 14000000,
+       "health": 11000000,
        "damage_scale": 0.1
       },
       "veteran": {
-       "health": 14000000,
+       "health": 11000000,
        "damage_scale": 0.1
       }
      },

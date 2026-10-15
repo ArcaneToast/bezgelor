@@ -96,7 +96,7 @@ def tp_label(kind):
 # ---------------------------------------------------------------------------------------------
 # health: the retail value where an archived page gave one, else the corrected client-table formula, times the raid factor
 
-SWABBIE, ROBOMINATION, ENGINEERS, STAR_EATER, STARMAP, LAVEKA = 15_000_000, 6_000_000, 10_000_000, 14_000_000, 8_000_000, 7_000_000
+SWABBIE, ROBOMINATION, ENGINEERS, STAR_EATER, STARMAP, LAVEKA = 15_000_000, 6_000_000, 10_000_000, 11_000_000, 8_000_000, 7_000_000
 
 # Health set by the encounter simulator (Level 3), per boss, in place of the formula x RAID_HEALTH_FACTOR: the 20-bot raid
 # (2 tanks, 5 healers, 13 damage dealers in dungeon gear) deals 20,000 to 60,000 damage a second to a boss, depending on how

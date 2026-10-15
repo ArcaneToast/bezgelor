@@ -143,7 +143,7 @@ defmodule BezgelorWorld.Script.RedmoonTerrorTest do
       "robomination" => 6_000_000,
       "engineers" => 10_000_000,
       "mordechai_redmoon" => 5_000_000,
-      "star_eater" => 14_000_000,
+      "star_eater" => 11_000_000,
       "starmap" => 8_000_000,
       "laveka" => 7_000_000
     }

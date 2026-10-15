@@ -134,7 +134,8 @@ defmodule BezgelorWorld.EncounterSim.GeneticArchivesSimTest do
         notes: [
           "Bots: a 20-player raid (EncounterSim.Raid.composition(20, healers: 5)): 2 tanks, 5 healers (Medic, Esper, Spellslinger), 13 damage dealers of every class; level 50 in dungeon gear (attunement runs through the veteran dungeons), unlimited resources.",
           "Each boss is pulled fresh in its own instance (for Ohmna the four Malfunctioning minibosses are killed first: the seal).",
-          "Boss numbers are the encounter tuning in genetic-archives.json; cadences are guesses where RaidCore gives none (docs/raids/genetic-archives.md)."
+          "Boss numbers are the encounter tuning in genetic-archives.json; cadences are guesses where RaidCore gives none (docs/raids/genetic-archives.md).",
+          "The Phageborn Convergence ran with its four bosses at 2,500,000 each (SIM_MEMBER_HEALTH; the data has it now) and the raid stepping out of the Leader's channelled cones; Dreadphage Ohmna at 5,000,000 and 3,000,000 (SIM_HEALTHS) and was not killed at either (nor at 7,000,000); the other four bosses' runs are those of the 2026-10-12 report (commits 6408e7cc and cb28f428)."
         ]
       })
 

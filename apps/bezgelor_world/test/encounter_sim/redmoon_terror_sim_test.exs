@@ -117,7 +117,7 @@ defmodule BezgelorWorld.EncounterSim.RedmoonTerrorSimTest do
         commit: commit,
         reference: @reference,
         command:
-          "cd apps/bezgelor_world && SIM_ATTEMPTS=1 SIM_LIMIT_S=540 SIM_REPORT=<path> ../../scripts/limited.sh mix test test/encounter_sim/redmoon_terror_sim_test.exs --include encounter_sim",
+          "cd apps/bezgelor_world && SIM_ENCOUNTERS=<boss> SIM_ATTEMPTS=1 SIM_LIMIT_S=600 SIM_REPORT=<path> ../../scripts/limited.sh mix test test/encounter_sim/redmoon_terror_sim_test.exs --include encounter_sim (one boss is up to ten minutes; SIM_PREVIOUS=<a.json>,<b.json> merges invocations into one document)",
         notes: [
           "Bots: a 20-player raid (EncounterSim.Raid.composition(20, healers: 5)): 2 tanks, 5 healers (Medic, Esper, Spellslinger), 13 damage dealers of every class; level 50 in dungeon gear, unlimited resources.",
           "Each boss is pulled fresh in its own instance (EncounterSim.Strategies.RedmoonTerror): the raid follows the Shredder along the bridge and stands in the safe lane for each saw; spreads out round the Robomination, keeps out of its laser and steps out of every Crush; stands at the airlock anchors for Mordechai; the Starmap is started by a bot at the Navigation Core.",
