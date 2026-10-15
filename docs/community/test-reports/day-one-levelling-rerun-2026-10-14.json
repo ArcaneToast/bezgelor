@@ -1394,6 +1394,158 @@
       }
     },
     {
+      "file": "day-one-spellslinger-strict-2026-10-14-exile-rerun-2h-main.json",
+      "class": "spellslinger",
+      "faction": "Exile",
+      "race": "human",
+      "commit": "11203e63",
+      "result": "stopped",
+      "final_level": 10,
+      "runtime_s": 7203.0,
+      "deaths": 47,
+      "quests_completed": 88,
+      "quests_attempted": 105,
+      "level_at_s": {
+        "3": 3.2,
+        "4": 568.5,
+        "5": 1012.0,
+        "6": 2027.2,
+        "7": 2625.8,
+        "8": 3242.2,
+        "9": 4894.5,
+        "10": 6065.5
+      },
+      "seconds_per_level": {
+        "3": 565.3,
+        "4": 443.5,
+        "5": 1015.2,
+        "6": 598.6,
+        "7": 616.4,
+        "8": 1652.3,
+        "9": 1171.0
+      },
+      "open_quests": [
+        {
+          "id": 3487,
+          "title": "Shellshock!",
+          "level": 5,
+          "state": "accepted"
+        },
+        {
+          "id": 3780,
+          "title": "Deadstar Annihilation",
+          "level": 6,
+          "state": "accepted"
+        },
+        {
+          "id": 3777,
+          "title": "By Leaps and Bounds",
+          "level": 6,
+          "state": "accepted"
+        },
+        {
+          "id": 10043,
+          "title": "Support Training: Healing",
+          "level": 6,
+          "state": "accepted"
+        },
+        {
+          "id": 6671,
+          "title": "A Fiery Escape",
+          "level": 6,
+          "state": "accepted"
+        },
+        {
+          "id": 7613,
+          "title": "WANTED: Grevitch the Gruesome [GROUP 2+]",
+          "level": 8,
+          "state": "accepted"
+        },
+        {
+          "id": 6662,
+          "title": "Grave Robbery",
+          "level": 8,
+          "state": "accepted"
+        },
+        {
+          "id": 6667,
+          "title": "Moodoo Voodoo",
+          "level": 8,
+          "state": "accepted"
+        },
+        {
+          "id": 4952,
+          "title": "DRED Reckoning",
+          "level": 8,
+          "state": "accepted"
+        },
+        {
+          "id": 3765,
+          "title": "He's the Brains",
+          "level": 8,
+          "state": "accepted"
+        },
+        {
+          "id": 3889,
+          "title": "WANTED: Demonclaw [GROUP 2+]",
+          "level": 8,
+          "state": "accepted"
+        },
+        {
+          "id": 7001,
+          "title": "WANTED: Gormash the Lopp-Crusher [GROUP 2+]",
+          "level": 9,
+          "state": "accepted"
+        },
+        {
+          "id": 6999,
+          "title": "Hijunga Defenses",
+          "level": 9,
+          "state": "accepted"
+        },
+        {
+          "id": 7022,
+          "title": "Herbal Remedy",
+          "level": 9,
+          "state": "accepted"
+        },
+        {
+          "id": 6968,
+          "title": "Gather the Crew",
+          "level": 10,
+          "state": "accepted"
+        },
+        {
+          "id": 3913,
+          "title": "WANTED: Blackpaw [GROUP 2+]",
+          "level": 11,
+          "state": "accepted"
+        },
+        {
+          "id": 5408,
+          "title": "A Grim Inquisition",
+          "level": 11,
+          "state": "accepted"
+        }
+      ],
+      "blocker_kinds": {
+        "no_live_target": 12,
+        "no_spawn": 9,
+        "objective_stuck": 21,
+        "path_mission_stuck": 3,
+        "quest_not_achieved": 9,
+        "teleport_failed": 5
+      },
+      "counters": {
+        "kills": 183,
+        "fights_died": 16,
+        "fights_killed": 183,
+        "csi_answered": null,
+        "casts": 3731,
+        "repairs": 7
+      }
+    },
+    {
       "file": "day-one-stalker-strict-2026-10-14-dominion-draken-50min.json",
       "class": "stalker",
       "faction": "Dominion",

@@ -637,6 +637,29 @@
     {
       "date": "2026-10-14",
       "commit": "11203e63",
+      "class": "spellslinger",
+      "faction": "Exile",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 7200,
+      "runtime_s": 7203.0,
+      "result": "stopped",
+      "final_level": 10,
+      "deaths": 47,
+      "quests_completed": 88,
+      "quests_attempted": 105,
+      "blockers": 43,
+      "issues": [
+        102,
+        178
+      ],
+      "report": "day-one-spellslinger-strict-2026-10-14-exile-rerun-2h-main.json"
+    },
+    {
+      "date": "2026-10-14",
+      "commit": "11203e63",
       "class": "esper",
       "faction": "Exile",
       "race": "aurin",

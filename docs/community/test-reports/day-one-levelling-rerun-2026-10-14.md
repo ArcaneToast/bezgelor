@@ -23,6 +23,7 @@ Limits of this report:
 | Exile, aurin | esper | `esper-strict-2026-10-14-exile-aurin-50min` | 8 | 3060 | 52 of 59 | 6 | 7 |  | | |
 | Exile | esper | `esper-strict-2026-10-14-exile-rerun-2h-main` | 11 | 7242 | 102 of 122 | 28 | 21 | 15 | 158 of 184 | 84 |
 | Exile | medic | `medic-strict-2026-10-14-exile-rerun-2h-main` | 14 | 7260 | 158 of 184 | 25 | 27 | 15 | 161 of 185 | 54 |
+| Exile | spellslinger | `spellslinger-strict-2026-10-14-exile-rerun-2h-main` | 10 | 7203 | 88 of 105 | 47 | 17 | 12 | 120 of 140 | 147 |
 | Dominion, draken | stalker | `stalker-strict-2026-10-14-dominion-draken-50min` | 8 | 3039 | 59 of 66 | 17 | 7 |  | | |
 | Exile | stalker | `stalker-strict-2026-10-14-exile-rerun-2h-main` | 13 | 7253 | 124 of 149 | 85 | 25 | 15 | 158 of 183 | 168 |
 | Dominion, mechari | warrior | `warrior-strict-2026-10-14-dominion-mechari-2h` | 11 | 7260 | 103 of 117 | 38 | 18 |  | | |
@@ -44,6 +45,8 @@ Limits of this report:
 | esper (Exile), earlier |  |  | 2 | 140 | 314 | 575 | 814 | 1121 | 1696 | 2175 | 2726 | 3164 | 3762 | 4745 | 6592 |
 | medic (Exile) |  |  | 3 | 714 | 1011 | 1782 | 2055 | 2397 | 3055 | 3682 | 4445 | 5298 | 5875 | 6547 |  |
 | medic (Exile), earlier |  |  | 2 | 290 | 513 | 817 | 1097 | 1430 | 2109 | 2606 | 3251 | 3772 | 4244 | 4897 | 5988 |
+| spellslinger (Exile) |  |  | 3 | 568 | 1012 | 2027 | 2626 | 3242 | 4894 | 6066 |  |  |  |  |  |
+| spellslinger (Exile), earlier |  |  | 2 | 326 | 658 | 943 | 1339 | 2037 | 3488 | 4357 | 6133 | 7028 |  |  |  |
 | stalker (Dominion, draken) |  |  | 3 | 220 | 774 | 1391 | 1508 | 2018 |  |  |  |  |  |  |  |
 | stalker (Exile) |  |  | 4 | 325 | 591 | 955 | 1326 | 1747 | 3251 | 4050 | 5367 | 6075 | 7114 |  |  |
 | stalker (Exile), earlier |  |  | 3 | 193 | 425 | 783 | 1055 | 1718 | 2750 | 3345 | 3998 | 4547 | 5038 | 5732 | 6778 |
@@ -67,6 +70,8 @@ Limits of this report:
 | esper (Exile), earlier |  |  | 138 | 174 | 261 | 239 | 307 | 575 | 479 | 552 | 438 | 598 | 983 | 1847 |  |
 | medic (Exile) |  |  | 711 | 297 | 771 | 273 | 343 | 658 | 627 | 763 | 853 | 577 | 672 |  |  |
 | medic (Exile), earlier |  |  | 288 | 223 | 304 | 280 | 332 | 680 | 497 | 645 | 521 | 473 | 652 | 1091 |  |
+| spellslinger (Exile) |  |  | 565 | 444 | 1015 | 599 | 616 | 1652 | 1171 |  |  |  |  |  |  |
+| spellslinger (Exile), earlier |  |  | 324 | 332 | 285 | 396 | 699 | 1451 | 869 | 1776 | 895 |  |  |  |  |
 | stalker (Dominion, draken) |  |  | 217 | 554 | 618 | 117 | 510 |  |  |  |  |  |  |  |  |
 | stalker (Exile) |  |  | 322 | 266 | 365 | 371 | 422 | 1503 | 799 | 1317 | 708 | 1039 |  |  |  |
 | stalker (Exile), earlier |  |  | 190 | 232 | 358 | 272 | 663 | 1032 | 596 | 653 | 549 | 491 | 694 | 1046 |  |
@@ -99,6 +104,10 @@ Not open in the earlier run: 3780 Deadstar Annihilation, 7613 WANTED: Grevitch t
 
 Not open in the earlier run: 10072 Support Training: Healing, 7108 WANTED: Darkbite [GROUP 2+], 4973 WANTED: The Dredger [GROUP 2+], 7631 WANTED: Bonetalon [GROUP 2+], 4847 Anomalous Augmentation. Open then, not now (finished, or not reached): 10043 Support Training: Healing, 4536 Yeti Extermination, 4846 The Hidden Excavation.
 
+**spellslinger (Exile)**: 3487 Shellshock! (level 5, accepted), 3780 Deadstar Annihilation (level 6, accepted), 3777 By Leaps and Bounds (level 6, accepted), 10043 Support Training: Healing (level 6, accepted), 6671 A Fiery Escape (level 6, accepted), 7613 WANTED: Grevitch the Gruesome [GROUP 2+] (level 8, accepted), 6662 Grave Robbery (level 8, accepted), 6667 Moodoo Voodoo (level 8, accepted), 4952 DRED Reckoning (level 8, accepted), 3765 He's the Brains (level 8, accepted), 3889 WANTED: Demonclaw [GROUP 2+] (level 8, accepted), 7001 WANTED: Gormash the Lopp-Crusher [GROUP 2+] (level 9, accepted), 6999 Hijunga Defenses (level 9, accepted), 7022 Herbal Remedy (level 9, accepted), 6968 Gather the Crew (level 10, accepted), 3913 WANTED: Blackpaw [GROUP 2+] (level 11, accepted), 5408 A Grim Inquisition (level 11, accepted)
+
+Not open in the earlier run: 7613 WANTED: Grevitch the Gruesome [GROUP 2+], 3889 WANTED: Demonclaw [GROUP 2+], 7001 WANTED: Gormash the Lopp-Crusher [GROUP 2+], 3913 WANTED: Blackpaw [GROUP 2+], 5408 A Grim Inquisition. Open then, not now (finished, or not reached): 4536 Yeti Extermination, 4743 Fiery Vengeance, 7616 Corrupted Reconnaissance, 6995 Primal Extraction, 4983 Stone Compatriot Rescue, 4978 Coming in Hot!, 10125 Expedition: Outpost M-13, 6906 WANTED: Drugaur the Rotted [GROUP 2+].
+
 **stalker (Dominion, draken)**: 6606 Recognition of Faith (level 6, accepted), 6779 No Refunds (level 7, accepted), 6584 Tracking Mistclaw (level 8, accepted), 8830 WANTED: Unbound Hydroguard [GROUP 2+] (level 8, accepted), 5501 Dark Moodie Magic (level 8, accepted), 5474 WANTED: Chompy the Devourer [GROUP 2+] (level 8, accepted), 5608 What's Mine is Mine (level 8, accepted)
 
 **stalker (Exile)**: 3487 Shellshock! (level 5, accepted), 3780 Deadstar Annihilation (level 6, accepted), 10070 Support Training: Tanking (level 6, accepted), 6671 A Fiery Escape (level 6, accepted), 7613 WANTED: Grevitch the Gruesome [GROUP 2+] (level 8, accepted), 6662 Grave Robbery (level 8, accepted), 6667 Moodoo Voodoo (level 8, accepted), 4952 DRED Reckoning (level 8, accepted), 3765 He's the Brains (level 8, accepted), 3889 WANTED: Demonclaw [GROUP 2+] (level 8, accepted), 7001 WANTED: Gormash the Lopp-Crusher [GROUP 2+] (level 9, accepted), 6999 Hijunga Defenses (level 9, accepted), 7022 Herbal Remedy (level 9, accepted), 6968 Gather the Crew (level 10, accepted), 3913 WANTED: Blackpaw [GROUP 2+] (level 11, accepted), 5408 A Grim Inquisition (level 11, accepted), 4743 Fiery Vengeance (level 11, accepted), 7616 Corrupted Reconnaissance (level 11, accepted), 7108 WANTED: Darkbite [GROUP 2+] (level 11, accepted), 6995 Primal Extraction (level 12, accepted), 4983 Stone Compatriot Rescue (level 12, accepted), 4978 Coming in Hot! (level 12, accepted), 4973 WANTED: The Dredger [GROUP 2+] (level 12, accepted), 10125 Expedition: Outpost M-13 (level 13, accepted), 4876 Migrant Mootation (level 14, achieved)
@@ -125,6 +134,7 @@ Not open in the earlier run: 7613 WANTED: Grevitch the Gruesome [GROUP 2+], 3889
 | esper (Exile, aurin) | 0 | 0 | 0 | 1 | 3 | 0 | 3 | 0 | 8 | 2 | 3 | 0 | 0 | 0 |
 | esper (Exile) | 1 | 0 | 0 | 0 | 3 | 15 | 0 | 6 | 23 | 3 | 10 | 0 | 1 | 1 |
 | medic (Exile) | 0 | 0 | 0 | 0 | 3 | 18 | 0 | 7 | 31 | 2 | 14 | 0 | 0 | 1 |
+| spellslinger (Exile) | 0 | 0 | 0 | 0 | 0 | 12 | 0 | 9 | 21 | 3 | 9 | 0 | 5 | 0 |
 | stalker (Dominion, draken) | 0 | 0 | 6 | 1 | 0 | 3 | 0 | 0 | 11 | 3 | 4 | 0 | 0 | 0 |
 | stalker (Exile) | 0 | 1 | 0 | 0 | 0 | 15 | 0 | 9 | 31 | 2 | 15 | 0 | 7 | 1 |
 | warrior (Dominion, mechari) | 0 | 0 | 9 | 1 | 0 | 9 | 3 | 0 | 16 | 3 | 7 | 0 | 1 | 2 |
