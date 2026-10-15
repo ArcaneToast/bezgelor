@@ -30,9 +30,9 @@ Data records: **reference 894, derived 11127, guess 7876** (19897 records).
 | Crafting | 0 | 0 | 0 | 12 / 70 |
 | Economy and items | 229 | 2 | 657 | 19 / 167 |
 | Combat and classes | 0 | 0 | 0 | 32 / 148 |
-| Social | 0 | 0 | 0 | 12 / 93 |
+| Social | 0 | 0 | 0 | 12 / 99 |
 | Server and tooling | 0 | 1 | 0 | 294 / 567 |
-| **All** | 894 | 11127 | 7876 | 460 / 1550 |
+| **All** | 894 | 11127 | 7876 | 460 / 1556 |
 
 ## Instances and bosses
 
@@ -7821,9 +7821,9 @@ Guesses (654 of 883 records; reference 229, derived 0, guess 654):
 
 ### Chosen in code
 
-93 entries in the designed-values register: 12 guess or to tune, 66 designed with a stated basis, 14 deviations from NexusForever, 1 taken from the client.
+99 entries in the designed-values register: 12 guess or to tune, 71 designed with a stated basis, 14 deviations from NexusForever, 2 taken from the client.
 
-**Chat and GM commands**: 4 entries, 0 guess or to tune.
+**Chat and GM commands**: 10 entries, 0 guess or to tune.
 
 **Groups**: 7 entries, 1 guess or to tune.
 
