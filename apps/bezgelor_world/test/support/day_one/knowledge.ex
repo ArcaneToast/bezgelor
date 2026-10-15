@@ -64,8 +64,11 @@ defmodule BezgelorWorld.DayOne.Knowledge do
   @doc "An objective's text (short, then full)."
   def objective_text(objective_id) do
     case Store.get_quest_objective(objective_id) do
-      {:ok, o} -> text(Map.get(o, :localizedTextIdShort)) || text(Map.get(o, :localizedTextIdFull))
-      :error -> nil
+      {:ok, o} ->
+        text(Map.get(o, :localizedTextIdShort)) || text(Map.get(o, :localizedTextIdFull))
+
+      :error ->
+        nil
     end
   end
 
@@ -118,7 +121,9 @@ defmodule BezgelorWorld.DayOne.Knowledge do
                   )
 
           # Designed spawns (BezgelorWorld.DesignedSpawns) for quest creatures the capture lacks.
-          designed = for sp <- BezgelorWorld.DesignedSpawns.for_world(world_id), do: Map.put(sp, :live, true)
+          designed =
+            for sp <- BezgelorWorld.DesignedSpawns.for_world(world_id),
+                do: Map.put(sp, :live, true)
 
           (creatures ++ objects ++ designed)
           |> Enum.filter(&is_integer(Map.get(&1, :creature_id)))
@@ -249,9 +254,14 @@ defmodule BezgelorWorld.DayOne.Knowledge do
           members = for i <- 0..6, m = Map.get(group, :"data#{i}", 0), m != 0, do: m
 
           case Map.get(group, :type) do
-            t when t in [1, 9] -> members
-            t when t in [10, 11] -> Enum.flat_map(members, &group_members(&1, MapSet.put(seen, group_id)))
-            _ -> []
+            t when t in [1, 9] ->
+              members
+
+            t when t in [10, 11] ->
+              Enum.flat_map(members, &group_members(&1, MapSet.put(seen, group_id)))
+
+            _ ->
+              []
           end
 
         :error ->
@@ -268,7 +278,8 @@ defmodule BezgelorWorld.DayOne.Knowledge do
   @doc "The Combat Training Room WorldZone a Support Training quest sends the player to, or nil."
   def support_room(quest_id) do
     with %{} = info <- info(quest_id),
-         o when not is_nil(o) <- Enum.find(info.objectives, &(&1.type == 17 and &1.data in @training_zones)) do
+         o when not is_nil(o) <-
+           Enum.find(info.objectives, &(&1.type == 17 and &1.data in @training_zones)) do
       o.data
     else
       _ -> nil
@@ -296,7 +307,9 @@ defmodule BezgelorWorld.DayOne.Knowledge do
   defp tutorial_mine(%{id: objective_id}) do
     with %{factions: factions} <- BezgelorWorld.Tutorial.spec(3460) do
       Enum.find_value(factions, fn {_key, f} ->
-        Enum.find_value(f.objectives.mines, fn {creature_id, oid} -> if oid == objective_id, do: creature_id end)
+        Enum.find_value(f.objectives.mines, fn {creature_id, oid} ->
+          if oid == objective_id, do: creature_id
+        end)
       end)
     else
       _ -> nil
@@ -313,47 +326,115 @@ defmodule BezgelorWorld.DayOne.Knowledge do
     cond do
       # The tutorial's sim-mines: the table's data names the wrong unit; the server credits the
       # objective on the mine (BezgelorWorld.Tutorial.activated/5), so use the mine.
-      (mine = tutorial_mine(o)) != nil -> {:activate, [mine]}
-      type in @kill_types -> {:kill, [data]}
-      type in @kill_group_types -> {:kill, group_members(data)}
+      (mine = tutorial_mine(o)) != nil ->
+        {:activate, [mine]}
+
+      type in @kill_types ->
+        {:kill, [data]}
+
+      type in @kill_group_types ->
+        {:kill, group_members(data)}
+
       # data can be a deleted or "[TEMPLATE]" creature; the objective's TargetGroup then names the targets (ObjectiveRules)
-      type == 15 -> {:kill, Enum.uniq(if(real_creature?(data), do: [data], else: group_members(data)) ++ group_members(tg))}
+      type == 15 ->
+        {:kill,
+         Enum.uniq(
+           if(real_creature?(data), do: [data], else: group_members(data)) ++ group_members(tg)
+         )}
+
       # A reputation threshold ("Raise your Reputation with ...") is the standing itself.
-      BezgelorWorld.Quest.ObjectiveRules.reputation_objective?(o) -> {:reputation, o.reputation_faction}
+      BezgelorWorld.Quest.ObjectiveRules.reputation_objective?(o) ->
+        {:reputation, o.reputation_faction}
+
       # A trail ("Follow the mist trail"): a unit nothing can use; go to its marker.
-      BezgelorWorld.Quest.ObjectiveRules.trail?(o) -> location_plan(o)
+      BezgelorWorld.Quest.ObjectiveRules.trail?(o) ->
+        location_plan(o)
+
       # ActivateEntity without data or group: a map marker ("Investigate ...").
-      type == 5 and data == 0 and tg == 0 -> location_plan(o)
+      type == 5 and data == 0 and tg == 0 ->
+        location_plan(o)
+
       # ActivateEntity also counts its TargetGroup (as the client's marker matcher).
-      type == 5 and tg != 0 -> {:activate, Enum.uniq(named ++ group_members(tg))}
-      type in @activate_types and named != [] -> {:activate, named}
-      type in @activate_group_types -> {:activate, group_members(data)}
-      type == 10 -> {:activate, if(creature(data), do: [data], else: group_members(if(data == 0, do: tg, else: data)))}
-      type == 21 -> {:activate, [data]}
-      type == 28 and tg != 0 -> {:activate, group_members(tg)}
-      type == 32 and tg != 0 -> virtual_collect(o, tg)
-      type == 3 -> {:talk, named}
-      type == 18 -> {:talk, group_members(data)}
-      type == 22 -> location_plan(o)
+      type == 5 and tg != 0 ->
+        {:activate, Enum.uniq(named ++ group_members(tg))}
+
+      type in @activate_types and named != [] ->
+        {:activate, named}
+
+      type in @activate_group_types ->
+        {:activate, group_members(data)}
+
+      type == 10 ->
+        {:activate,
+         if(creature(data), do: [data], else: group_members(if(data == 0, do: tg, else: data)))}
+
+      # A GatherResource the client can use is activated; one it can't (the Fallen
+      # Tree: no spell, no prompt) is destroyed by damage, so fight it.
+      type == 21 and usable?(data) ->
+        {:activate, [data]}
+
+      type == 21 ->
+        {:kill, [data]}
+
+      type == 28 and tg != 0 ->
+        {:activate, group_members(tg)}
+
+      type == 32 and tg != 0 ->
+        virtual_collect(o, tg)
+
+      type == 3 ->
+        {:talk, named}
+
+      type == 18 ->
+        {:talk, group_members(data)}
+
+      type == 22 ->
+        location_plan(o)
+
       # The Combat Training Room's rooms are entered through a teleporter (an instance portal).
-      type == 17 and data in @training_zones -> {:training_room, data}
+      type == 17 and data in @training_zones ->
+        {:training_room, data}
+
       # The tutorial's projectors: "Right-click the X Projector to continue" is an EnterZone the
       # server credits when the projector is used (BezgelorWorld.Tutorial.activated/5).
-      type == 17 and tutorial_projector(data) != nil -> {:activate, [tutorial_projector(data)]}
-      type == 17 -> {:zone, data}
-      type in [11, 13, 35, 36] -> {:spell, data, group_members(tg)}
-      type == 24 -> {:quest, data}
+      type == 17 and tutorial_projector(data) != nil ->
+        {:activate, [tutorial_projector(data)]}
+
+      type == 17 ->
+        {:zone, data}
+
+      type in [11, 13, 35, 36] ->
+        {:spell, data, group_members(tg)}
+
+      type == 24 ->
+        {:quest, data}
+
       # CollectItem: use the source (activation gives the item; a creature that
       # isn't used is fought, see Bot.use_loop).
-      type == 4 and tg != 0 -> {:activate, group_members(tg)}
-      type == 4 -> {:unsupported, "CollectItem #{data} without a TargetGroup (gathering, salvage or crafting)"}
+      type == 4 and tg != 0 ->
+        {:activate, group_members(tg)}
+
+      type == 4 ->
+        {:unsupported,
+         "CollectItem #{data} without a TargetGroup (gathering, salvage or crafting)"}
+
       # CompleteEvent: an event the server doesn't run is stood in for by its map marker.
-      type == 25 and o[:locations] not in [nil, []] and BezgelorWorld.Quest.ObjectiveRules.event_stand_in?(o) -> location_plan(o)
+      type == 25 and o[:locations] not in [nil, []] and
+          BezgelorWorld.Quest.ObjectiveRules.event_stand_in?(o) ->
+        location_plan(o)
+
       # ... and with no marker either, it follows the step before it (QuestLog).
-      type == 25 and BezgelorWorld.Quest.ObjectiveRules.paired_event?(o) -> {:follows_previous, data}
-      type == 25 -> {:event, data}
-      type in [33, 38] -> {:unsupported, "tradeskill objective (type #{type})"}
-      true -> {:unsupported, "objective type #{type}, data #{data}, TargetGroup #{tg}"}
+      type == 25 and BezgelorWorld.Quest.ObjectiveRules.paired_event?(o) ->
+        {:follows_previous, data}
+
+      type == 25 ->
+        {:event, data}
+
+      type in [33, 38] ->
+        {:unsupported, "tradeskill objective (type #{type})"}
+
+      true ->
+        {:unsupported, "objective type #{type}, data #{data}, TargetGroup #{tg}"}
     end
   end
 
@@ -381,12 +462,17 @@ defmodule BezgelorWorld.DayOne.Knowledge do
     for cid <- members,
         {:ok, %{items: items}} <- [vendor_stock(cid)],
         item <- items,
-        BezgelorWorld.Quest.ObjectiveRules.purchase_matches?(o, item.item_id, BezgelorWorld.Quest.Relations.target_groups(cid)),
+        BezgelorWorld.Quest.ObjectiveRules.purchase_matches?(
+          o,
+          item.item_id,
+          BezgelorWorld.Quest.Relations.target_groups(cid)
+        ),
         do: {cid, item.index, item.item_id}
   end
 
   defp vendor_stock(creature_id) do
-    with :error <- Store.get_entity_vendor(creature_id), do: BezgelorWorld.Vendor.stock(creature_id)
+    with :error <- Store.get_entity_vendor(creature_id),
+         do: BezgelorWorld.Vendor.stock(creature_id)
   end
 
   @doc """
@@ -450,7 +536,8 @@ defmodule BezgelorWorld.DayOne.Knowledge do
   defp exit_marker(world_id, zone_id) do
     with {:ok, %{exit_location_id: id}} when id not in [nil, 0] <- Store.get(:zones, zone_id),
          {:ok, %{worldId: ^world_id} = l} <- Store.get_world_location(id) do
-      {{l.position0 * 1.0, l.position1 * 1.0, l.position2 * 1.0}, Map.get(l, :worldZoneId) || zone_id}
+      {{l.position0 * 1.0, l.position1 * 1.0, l.position2 * 1.0},
+       Map.get(l, :worldZoneId) || zone_id}
     else
       _ -> nil
     end
@@ -459,7 +546,8 @@ defmodule BezgelorWorld.DayOne.Knowledge do
   defp spawn_in_zone(world_id, zone_id) do
     Enum.find_value(spawns(world_id), fn {_cid, spawns} ->
       Enum.find_value(spawns, fn sp ->
-        if sp.area_id not in [0, nil] and within_zone?(sp.area_id, zone_id), do: {sp.position, sp.area_id}
+        if sp.area_id not in [0, nil] and within_zone?(sp.area_id, zone_id),
+          do: {sp.position, sp.area_id}
       end)
     end)
   end
@@ -469,7 +557,9 @@ defmodule BezgelorWorld.DayOne.Knowledge do
     cached({:zone_markers, world_id, zone_id}, fn ->
       world_id
       |> Store.get_world_locations_for_world()
-      |> Enum.filter(&(Map.get(&1, :worldZoneId, 0) not in [0, nil] and within_zone?(&1.worldZoneId, zone_id)))
+      |> Enum.filter(
+        &(Map.get(&1, :worldZoneId, 0) not in [0, nil] and within_zone?(&1.worldZoneId, zone_id))
+      )
       |> Enum.sort_by(&{&1.worldZoneId != zone_id, &1.id})
     end)
   end
@@ -483,8 +573,11 @@ defmodule BezgelorWorld.DayOne.Knowledge do
 
   defp within_zone?(zone, ancestor, depth) do
     case Store.get(:zones, zone) do
-      {:ok, %{parent_zone_id: parent}} when is_integer(parent) and parent > 0 -> within_zone?(parent, ancestor, depth + 1)
-      _ -> false
+      {:ok, %{parent_zone_id: parent}} when is_integer(parent) and parent > 0 ->
+        within_zone?(parent, ancestor, depth + 1)
+
+      _ ->
+        false
     end
   end
 
@@ -493,9 +586,14 @@ defmodule BezgelorWorld.DayOne.Knowledge do
   spline 200 units long; the quest he gives is offered along it), 0 for a creature that stands still.
   """
   def patrol_radius(world_id, creature_id, position) do
-    with {:ok, %{spline_id: spline_id}} <- Store.find_entity_spline(world_id, creature_id, position),
+    with {:ok, %{spline_id: spline_id}} <-
+           Store.find_entity_spline(world_id, creature_id, position),
          [_ | _] = nodes <- Store.get_spline_nodes(spline_id) do
-      nodes |> Enum.map(&distance(position, {&1.position0 * 1.0, &1.position1 * 1.0, &1.position2 * 1.0})) |> Enum.max()
+      nodes
+      |> Enum.map(
+        &distance(position, {&1.position0 * 1.0, &1.position1 * 1.0, &1.position2 * 1.0})
+      )
+      |> Enum.max()
     else
       _ -> 0.0
     end
@@ -508,7 +606,10 @@ defmodule BezgelorWorld.DayOne.Knowledge do
   def area_at(world_id, position) do
     points =
       cached({:areas, world_id}, fn ->
-        for {_cid, spawns} <- spawns(world_id), sp <- spawns, sp.area_id not in [0, nil], do: {sp.position, sp.area_id}
+        for {_cid, spawns} <- spawns(world_id),
+            sp <- spawns,
+            sp.area_id not in [0, nil],
+            do: {sp.position, sp.area_id}
       end)
 
     case Enum.min_by(points, fn {p, _} -> distance(p, position) end, fn -> nil end) do
@@ -526,6 +627,7 @@ defmodule BezgelorWorld.DayOne.Knowledge do
   """
   def readiness(worlds, max_level, faction) do
     enum = if faction == 167, do: 0, else: 1
+
     all_worlds =
       Enum.map(BezgelorData.Store.get_all_spawn_zones(), & &1.world_id) ++
         Enum.map(BezgelorData.Instances.all(), & &1["world_id"])
@@ -537,22 +639,28 @@ defmodule BezgelorWorld.DayOne.Knowledge do
     |> Enum.reject(fn {_q, i} -> i == nil end)
     |> Enum.filter(fn {_q, i} ->
       f = &BezgelorWorld.Quest.Info.field(i, &1)
+
       f.(:conLevel) <= max_level and f.(:questPlayerFactionEnum) in [enum, 2] and f.(:type) != 5 and
         f.(:questRepeatPeriodEnum) == 0 and not BezgelorWorld.Quest.Info.contract?(i)
     end)
     |> Enum.map(fn {q, i} ->
       receivers = BezgelorWorld.Quest.Relations.receivers(q)
-      spawned? = fn ids -> Enum.any?(all_worlds, fn w -> Enum.any?(spawns_of(w, ids), fn {_c, sp} -> sp.live end) end) end
+
+      spawned? = fn ids ->
+        Enum.any?(all_worlds, fn w -> Enum.any?(spawns_of(w, ids), fn {_c, sp} -> sp.live end) end)
+      end
 
       receiver_issue =
-        if receivers != [] and not spawned?.(receivers) and not BezgelorWorld.Quest.Info.communicator_received?(i),
-          do: ["receiver #{inspect(receivers)} has no spawn"],
-          else: []
+        if receivers != [] and not spawned?.(receivers) and
+             not BezgelorWorld.Quest.Info.communicator_received?(i),
+           do: ["receiver #{inspect(receivers)} has no spawn"],
+           else: []
 
       objective_issues =
         for o <- i.objectives, issue = objective_issue(o, spawned?), issue != nil, do: issue
 
-      {q, BezgelorWorld.Quest.Info.field(i, :conLevel), title(q), receiver_issue ++ objective_issues}
+      {q, BezgelorWorld.Quest.Info.field(i, :conLevel), title(q),
+       receiver_issue ++ objective_issues}
     end)
     |> Enum.sort_by(fn {q, level, _, _} -> {level, q} end)
   end
@@ -565,7 +673,10 @@ defmodule BezgelorWorld.DayOne.Knowledge do
         "objective #{o.id} (type #{o.type}): no creatures named"
 
       {kind, ids} when kind in [:kill, :activate, :talk] ->
-        if spawned?.(ids), do: nil, else: "objective #{o.id} (type #{o.type}): #{inspect(Enum.take(ids, 4))} have no spawn the server makes"
+        if spawned?.(ids),
+          do: nil,
+          else:
+            "objective #{o.id} (type #{o.type}): #{inspect(Enum.take(ids, 4))} have no spawn the server makes"
 
       # Quest abilities are put on the tracker by the server (Quest.Abilities).
       {:spell, _spell, _} ->

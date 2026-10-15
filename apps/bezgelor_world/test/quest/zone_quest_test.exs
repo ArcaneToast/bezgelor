@@ -320,4 +320,39 @@ defmodule BezgelorWorld.Quest.ZoneQuestTest do
     assert %{quest_id: 6671, index: 0, completed: 1} = receive_packet(:server_quest_objective_update)
     drain_and_check()
   end
+
+  # bez-k03: the client's fallback interaction (ClientEntityInteract) also
+  # harvests a node, and that path must credit the quest too - the day-one bot
+  # with a spell-less, prompt-less tree sends nothing but the interact.
+  test "interacting with a Fallen Tree (no activate spell) counts its objective", %{zone: zone, world_id: w} do
+    conn = fake_connection()
+    MemoryStore.save_quest(@character_id, %{id: 6671, state: 1, flags: 2, objectives: [0, 0, 0, 0, 0, 0], reset: nil})
+    {x, y, z} = @durek_pos
+
+    tree =
+      spawn_creature(w, 30_796, @durek_pos, 1, %{entity_type: 5, creature_id: 30_796, position: [x, y, z]})
+
+    guid = enter(zone, conn, %{level: 6})
+    Instance.entity_interact(zone, guid, tree)
+
+    assert %{quest_id: 6671, index: 0, completed: 1} = receive_packet(:server_quest_objective_update)
+    drain_and_check()
+  end
+
+  # bez-k03: retail's patch note tells players to attack the Fallen Trees; a
+  # HarvestUnit with health is a valid attack target (Sim-Turret precedent).
+  test "destroying a Fallen Tree by damage counts its objective", %{zone: zone, world_id: w} do
+    conn = fake_connection()
+    MemoryStore.save_quest(@character_id, %{id: 6671, state: 1, flags: 2, objectives: [0, 0, 0, 0, 0, 0], reset: nil})
+    {x, y, z} = @durek_pos
+
+    tree =
+      spawn_creature(w, 30_796, @durek_pos, 200, %{entity_type: 5, creature_id: 30_796, position: [x, y, z]})
+
+    guid = enter(zone, conn, %{level: 6})
+    {:ok, :killed, _} = Instance.damage_creature(zone, tree, guid, 200)
+
+    assert %{quest_id: 6671, index: 0, completed: 1} = receive_packet(:server_quest_objective_update)
+    drain_and_check()
+  end
 end
