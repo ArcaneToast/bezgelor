@@ -134,7 +134,7 @@ defmodule BezgelorPortalWeb.CommunityDocs do
         {title, links}
       end
 
-    [{"Community", [{"Community home", "/community"}, {"Help for players", "/help"}, {"All Workshop pages", "/community/docs"}]}] ++
+    [{"Community", [{"Community home", "/community"}, {"Help for players", "/help"}, {"Workshop index", "/community/docs"}]}] ++
       pages
   end
 
