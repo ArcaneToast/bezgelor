@@ -23,7 +23,7 @@ Data records: **reference 894, derived 11164, guess 7880** (19938 records).
 |---|---:|---:|---:|---:|
 | Instances and bosses | 568 | 10180 | 6701 | 31 / 190 |
 | Open world and spawns | 7 | 315 | 115 | 12 / 79 |
-| Quests, paths and progression | 86 | 157 | 280 | 18 / 127 |
+| Quests, paths and progression | 86 | 157 | 280 | 18 / 128 |
 | New player experience | 0 | 43 | 94 | 5 / 23 |
 | PvP | 4 | 23 | 30 | 24 / 63 |
 | Housing | 0 | 440 | 0 | 3 / 37 |
@@ -32,7 +32,7 @@ Data records: **reference 894, derived 11164, guess 7880** (19938 records).
 | Combat and classes | 0 | 0 | 0 | 32 / 148 |
 | Social | 0 | 0 | 0 | 12 / 99 |
 | Server and tooling | 0 | 1 | 0 | 295 / 578 |
-| **All** | 894 | 11164 | 7880 | 463 / 1581 |
+| **All** | 894 | 11164 | 7880 | 463 / 1582 |
 
 ## Instances and bosses
 
@@ -7394,7 +7394,7 @@ Guesses (280 of 523 records; reference 86, derived 157, guess 280):
 
 ### Chosen in code
 
-127 entries in the designed-values register: 18 guess or to tune, 89 designed with a stated basis, 12 deviations from NexusForever, 8 taken from the client.
+128 entries in the designed-values register: 18 guess or to tune, 90 designed with a stated basis, 12 deviations from NexusForever, 8 taken from the client.
 
 **Achievements, titles and reputation**: 19 entries, 4 guess or to tune.
 
@@ -7423,7 +7423,7 @@ Guesses (280 of 523 records; reference 86, derived 157, guess 280):
 * A SWAT mission's tool spell (derived (one candidate), guess (picked among several; 45 of 181 rows))
 * The tool goes on the path tracker while the mission is started and not complete (derived / guess)
 
-**Quests**: 45 entries, 5 guess or to tune.
+**Quests**: 46 entries, 5 guess or to tune.
 
 * A rotation essence quest reward (Quest2Reward type 10, the 86 level 50 dailies and weeklies: `objectId` 0, `objectAmount` 24, 40 or 240) pays the amount in t... (guess (client check: do the dailies pay a different essence on consecutive da...)
 * EnterArea objectives with neither a marker nor a QuestDirection location are placed by hand (designed, the Coralus three guess (the three placed with a marker are hidden...)
