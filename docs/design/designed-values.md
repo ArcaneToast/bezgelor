@@ -1664,14 +1664,20 @@ See `docs/research/2026-10-14-soldier-beacons-swat.md`.
   ClientActivateUnitCast) the beacon of an Assassinate, Demolition, Rescue or
   SWAT mission (Creature2 `pathMissionIdSoldier`) that is open for the Soldier
   sets the mission's started flag (Unlocked to Started), saved and sent
-  (ServerPathMissionUpdate); using it again resends the state; a completed
-  mission's beacon does nothing. Basis: the client offers the beacon's
+  (ServerPathMissionUpdate), and the beacon speaks the mission's orders
+  (ServerPathSoldierTriggerOrdersTextOnUnit, mission + beacon unit); using it
+  again resends the state and the orders; a completed mission's beacon does
+  nothing. Basis: the client offers the beacon's
   activation (ActivationPrompt_SoldierBeacon) only while the mission is known,
   not complete and not started (`0x140570810`, called from the unit activation
   builder `0x140479560`); so a beacon whose use changes nothing keeps its
-  prompt. Where: `zone/path_hooks.ex` `soldier_beacon/5`,
-  `zone/player_paths.ex` `start_mission/2`. Status: derived (client), the
-  absence of any other start message is a guess.
+  prompt. The orders message's client handler (`0x1406122b0`) accepts only a
+  unit whose Creature2 `pathMissionIdSoldier` is the mission and has it say
+  PathMission `localizedTextIdSoldierOrders`: a message made for the beacon at
+  the start. SWAT missions have no waves (only holdouts, type 0, have
+  PathSoldierEvent rows). Where: `zone/path_hooks.ex` `soldier_beacon/6`,
+  `zone/player_paths.ex` `start_mission/3`. Status: derived (client); that
+  retail sent nothing else at the start is a guess.
 - **Nothing counts before the beacon.** Kills of a SWAT or Assassinate target
   and activations of Demolition/Rescue targets count only once the mission was
   started at its beacon (a mission without a beacon counts as before). Basis:

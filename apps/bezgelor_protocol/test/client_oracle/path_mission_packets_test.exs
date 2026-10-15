@@ -69,6 +69,41 @@ defmodule BezgelorProtocol.ClientOracle.PathMissionPacketsTest do
       })
     end
 
+    test "a SWAT beacon starts its mission: the update, the tool shortcut, the beacon's orders" do
+      # What PlayerPaths.start_mission/3 sends for 3181 at beacon unit 0x4000_1234, in order.
+      update =
+        check(W.ServerPathMissionUpdate, %W.ServerPathMissionUpdate{
+          path_mission_id: 3181,
+          completed: false,
+          objective_completion_flags: 0,
+          state_flags: 1
+        })
+
+      # The client's struct: id, completed, objective flags, state flags (bit 0 = started).
+      assert <<3181::little-32, 0::little-32, 0::little-32, 1::little-32, _::binary>> =
+               struct_bytes(W.ServerPathMissionUpdate, update)
+
+      tool =
+        check(W.ServerQuestSpellShortcut, %W.ServerQuestSpellShortcut{
+          spell4_id: 58_012,
+          reason: 0,
+          source_id: 3181,
+          add: true
+        })
+
+      assert <<58_012::little-32, 0::little-32, 3181::little-32, 1::little-32, _::binary>> =
+               struct_bytes(W.ServerQuestSpellShortcut, tool)
+
+      orders =
+        check(W.ServerPathSoldierTriggerOrdersTextOnUnit, %W.ServerPathSoldierTriggerOrdersTextOnUnit{
+          path_mission_id: 3181,
+          unit_id: 0x4000_1234
+        })
+
+      assert <<3181::little-32, 0x4000_1234::little-32, _::binary>> =
+               struct_bytes(W.ServerPathSoldierTriggerOrdersTextOnUnit, orders)
+    end
+
     test "ServerPathSoldierHoldOutNextWave, HoldoutEnd and HoldoutDeath" do
       payload =
         check(W.ServerPathSoldierHoldOutNextWave, %W.ServerPathSoldierHoldOutNextWave{
