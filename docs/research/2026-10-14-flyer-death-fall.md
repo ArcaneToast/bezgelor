@@ -122,7 +122,7 @@ short).
   the building.
 * Swimmers stay where they die (designed; retail behaviour not known).
 
-## Client test checklist
+## Client test checklist (#405)
 
 1. Teleport to the Honeystings of Galeras (world 51):
    `!teleport coordinates 4556 -858 -2201 51`.

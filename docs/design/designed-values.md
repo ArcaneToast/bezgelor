@@ -716,7 +716,7 @@ Within each area the most gameplay-relevant entries come first.
   `zone/respawn.ex`. Status: designed from reference, to tune.
 - **Corpse despawn:** min(30 s, respawn / 2), so a corpse never visibly stands
   up. Where: `zone/creatures.ex` `@corpse_ms`, `corpse_ms/1`. Status: designed.
-- **A dead flyer falls to the terrain straight below it** (retail: dying
+- **A dead flyer falls to the terrain straight below it** (#405; retail: dying
   flyers came down; the client never lowers a dead unit itself, and
   NexusForever's OnDeath sends nothing about movement). The landing height is
   the client's own terrain (`BezgelorData.Terrain`, from the map files).
