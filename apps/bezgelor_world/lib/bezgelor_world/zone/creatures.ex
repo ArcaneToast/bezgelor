@@ -21,7 +21,7 @@ defmodule BezgelorWorld.Zone.Creatures do
   alias BezgelorProtocol.CreatureMovement
   alias BezgelorWorld.{CreatureViewers, WorldManager}
   alias BezgelorWorld.Spell.{AuraPackets, Auras, InterruptArmor}
-  alias BezgelorWorld.Zone.{CreatureActivity, CreatureCombat}
+  alias BezgelorWorld.Zone.{CorpseFall, CreatureActivity, CreatureCombat}
 
   @type creature_state :: %{
           entity: Entity.t(),
@@ -371,7 +371,7 @@ defmodule BezgelorWorld.Zone.Creatures do
           {_auras, _events, procs} =
             BezgelorWorld.Spell.Procs.fire(Map.get(creature_state, :auras, %{}), :death, guid, attacker_guid, now)
 
-          {{:ok, :killed, Map.put(info, :procs, procs)}, put(cs, kill(creature_state, now))}
+          {{:ok, :killed, Map.put(info, :procs, procs)}, put(cs, kill(creature_state, cs.world_id, now))}
         else
           {{:ok, :damaged, info}, put(cs, creature_state)}
         end
@@ -452,19 +452,29 @@ defmodule BezgelorWorld.Zone.Creatures do
   end
 
   # A creature killed: dead AI (no more patrol or wandering), stopped where it
-  # is, ServerEntityDeathState to its viewers, respawn timer.
-  defp kill(creature_state, now) do
+  # is (a flyer falls to the terrain below, Zone.CorpseFall),
+  # ServerEntityDeathState to its viewers, respawn timer.
+  defp kill(creature_state, world_id, now) do
     guid = creature_state.entity.guid
-    position = CreatureCombat.current_position(creature_state, now)
+    died_at = CreatureCombat.current_position(creature_state, now)
 
-    # Stop it, and stop it turning to face its target (a corpse would keep
-    # following the player round).
-    if moving?(creature_state, now) or Map.get(creature_state, :announced_target) do
-      broadcast_entity_commands(
-        guid,
-        CreatureMovement.stop_commands(position) ++ [%{type: :set_rotation_defaults, blend: false}]
-      )
-    end
+    position =
+      case CorpseFall.landing(world_id, creature_state.entity.creature_id, died_at) do
+        {:fall, landing, fall_ms} ->
+          fall_corpse(creature_state, world_id, died_at, landing, fall_ms)
+
+        :stay ->
+          # Stop it, and stop it turning to face its target (a corpse would keep
+          # following the player round).
+          if moving?(creature_state, now) or Map.get(creature_state, :announced_target) do
+            broadcast_entity_commands(
+              guid,
+              CreatureMovement.stop_commands(died_at) ++ [%{type: :set_rotation_defaults, blend: false}]
+            )
+          end
+
+          died_at
+      end
 
     creature_state =
       creature_state
@@ -495,6 +505,20 @@ defmodule BezgelorWorld.Zone.Creatures do
     Process.send_after(self(), {:despawn_corpse, guid}, corpse_ms(respawn_ms))
 
     %{creature_state | ai: AI.set_dead(creature_state.ai), respawn_timer: timer}
+  end
+
+  # A flyer's corpse comes down to the terrain (Zone.CorpseFall); returns where it lands.
+  defp fall_corpse(%{entity: entity}, world_id, died_at, landing, fall_ms) do
+    drop = elem(died_at, 1) - elem(landing, 1)
+    broadcast_entity_commands(entity.guid, CorpseFall.commands(died_at, landing, fall_ms, entity.rotation || {0.0, 0.0, 0.0}))
+    Logger.debug("[CorpseFall] #{entity.name} (#{entity.guid}) falls #{Float.round(drop, 1)} m in #{fall_ms} ms to #{inspect(landing)}")
+
+    :telemetry.execute([:bezgelor, :corpse_fall, :fall], %{drop: drop, ms: fall_ms}, %{
+      creature_id: entity.creature_id,
+      world_id: world_id
+    })
+
+    landing
   end
 
   defp creature_difficulty(%{entity: %{creature_id: id}}) when is_integer(id) do

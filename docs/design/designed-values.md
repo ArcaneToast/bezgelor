@@ -716,6 +716,33 @@ Within each area the most gameplay-relevant entries come first.
   `zone/respawn.ex`. Status: designed from reference, to tune.
 - **Corpse despawn:** min(30 s, respawn / 2), so a corpse never visibly stands
   up. Where: `zone/creatures.ex` `@corpse_ms`, `corpse_ms/1`. Status: designed.
+- **A dead flyer falls to the terrain straight below it** (retail: dying
+  flyers came down; the client never lowers a dead unit itself, and
+  NexusForever's OnDeath sends nothing about movement). The landing height is
+  the client's own terrain (`BezgelorData.Terrain`, from the map files).
+  Where: `zone/corpse_fall.ex`. Status: designed (behaviour reference, the
+  rest below guess).
+- **Who is a flyer: Creature2 flags 0x20 or 0x1000, not 0x200 (swimmers), not
+  archetype 29 (objects).** No table names a movement type; on the captured
+  spawns of three maps, non-object creatures with 0x20/0x1000 are more than
+  3 m above the terrain in 2,059 of 4,113 spawns, those without in 2,482 of
+  37,341; 0x200 is on the swimmers. Ground creatures never fall (a bridge or an
+  upper floor isn't in the terrain). Where: `CorpseFall.flyer_row?/1`.
+  Status: guess (derived from the capture).
+- **Falls only from more than 2 m above the terrain** (less is the client's
+  own ground correction with state bit 0x100). Where: `CorpseFall` `@min_drop`.
+  Status: derived (client movement tick 0x1405b5070).
+- **Fall time sqrt(2h / g), g = 9.8 m/s², at least 250 ms**, as one straight
+  path at constant speed; state 0x100 so the client puts it on its terrain at
+  the end; the corpse turns to its spawn facing. Where: `CorpseFall`
+  `@gravity`, `@min_fall_ms`, `commands/4`. Status: guess (no capture of a
+  retail fall).
+- **Swimmers stay where they die; objects (nests, crystals) too.** Where:
+  `CorpseFall.flyer_row?/1`. Status: guess.
+- **Terrain files are generated from the client (`tools/terrain/extract_terrain.py`),
+  not committed: `BEZGELOR_TERRAIN_DIR`, default `$XDG_DATA_HOME/bezgelor/terrain`;
+  without one, nothing falls** (as before, logged once per map). Where:
+  `BezgelorData.Terrain.dir/0`. Status: designed.
 - **Respawn re-introduction:** the creature is shown again to players within
   200 units. Where: `zone/instance.ex` `@view_range`. Status: designed.
 - **Death cancels the player's casts** (ServerSpellInterrupted1 with
