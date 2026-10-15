@@ -17702,11 +17702,11 @@
     "encounter": {
      "tuning": {
       "normal": {
-       "health": 4500000,
+       "health": 5000000,
        "damage_scale": 0.1
       },
       "veteran": {
-       "health": 4500000,
+       "health": 5000000,
        "damage_scale": 0.1
       }
      },

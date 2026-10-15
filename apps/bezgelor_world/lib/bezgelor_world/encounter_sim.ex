@@ -437,6 +437,10 @@ defmodule BezgelorWorld.EncounterSim do
       :killed ->
         {sim, Enum.reverse(acc)}
 
+      # (the last pull: nothing to wait for, the zone is stopped when the run ends)
+      _ when n >= sim.attempts ->
+        {sim, Enum.reverse(acc)}
+
       _ ->
         sim = recover(sim)
         attempt_loop(sim, n + 1, acc)

@@ -107,7 +107,7 @@ SIM_TUNED = {
     'swabbie_skili': SWABBIE,
     'robomination': ROBOMINATION,
     'engineers': ENGINEERS,
-    'mordechai_redmoon': 4_500_000,
+    'mordechai_redmoon': 5_000_000,
     'star_eater': STAR_EATER,
     'starmap': STARMAP,
     'laveka': LAVEKA,
