@@ -30,6 +30,10 @@ defmodule BezgelorWorld.EncounterSim.Bot do
   @arrive 1.5
   # A telegraph is dodged only if its cast gives this long to react (designed).
   @react_ms 500
+  # The zone counts a player whose body (hit radius 1 m) touches a telegraph as hit (Caster candidates); a bot judges
+  # itself by the same radius and steps to a spot that clears the edge by 0.8 m (designed).
+  @hit_radius 1.0
+  @clear_radius 1.6
 
   @type bot :: %{
           guid: integer(),
@@ -76,8 +80,8 @@ defmodule BezgelorWorld.EncounterSim.Bot do
     threats =
       for t <- snap.telegraphs,
           # Instant swings and casts leave no time to react.
-          Map.get(t, :cast_time, 1_000) >= @react_ms,
-          Telegraph.inside?(t.telegraph, me.position, 0.5),
+          reactable?(t, snap, strategy),
+          Telegraph.inside?(t.telegraph, me.position, @hit_radius),
           strategy.dodge?(bot, t, snap),
           roll(opts, bot.guid, t.cast_id) < dodge_chance(strategy, bot, t, snap, opts),
           do: t
@@ -103,13 +107,13 @@ defmodule BezgelorWorld.EncounterSim.Bot do
   # The nearest spot (4-16 m away, 8 directions) outside every pending telegraph.
   defp escape_point({x, y, z}, telegraphs, safe?) do
     candidates =
-      for d <- [4.0, 7.0, 10.0, 13.0, 16.0], k <- 0..7 do
+      for d <- [4.0, 5.0, 7.0, 10.0, 13.0, 16.0], k <- 0..7 do
         a = k * :math.pi() / 4
         {x + d * :math.cos(a), y, z + d * :math.sin(a)}
       end
 
     # (None: nowhere to go, e.g. a ring that will cover the room: interrupt it instead.)
-    Enum.find(candidates, fn p -> safe?.(p) and not Enum.any?(telegraphs, &Telegraph.inside?(&1.telegraph, p, 0.5)) end)
+    Enum.find(candidates, fn p -> safe?.(p) and not Enum.any?(telegraphs, &Telegraph.inside?(&1.telegraph, p, @clear_radius)) end)
   end
 
   # -- interrupt ----------------------------------------------------------------------
@@ -157,15 +161,27 @@ defmodule BezgelorWorld.EncounterSim.Bot do
       true ->
         next = step(me.position, spot, opts)
 
-        # Don't walk back into a telegraph that is about to land.
-        if danger?(next, snap) and not danger?(me.position, snap),
+        # Don't walk back into a telegraph that is about to land (unless the strategy's mechanic is worse).
+        if not through_telegraphs?(bot, snap, strategy) and danger?(next, snap, strategy) and not danger?(me.position, snap, strategy),
           do: act(bot, me, snap, strategy),
           else: [{:move, next}]
     end
   end
 
-  defp danger?(position, snap) do
-    Enum.any?(snap.telegraphs, &(Map.get(&1, :cast_time, 1_000) >= @react_ms and Telegraph.inside?(&1.telegraph, position, 0.5)))
+  # Optional strategy callback `through_telegraphs?/2`: the bot walks on to its spot whatever is about to land
+  # (a lethal mechanic elsewhere, Swabbie's saws).
+  defp through_telegraphs?(bot, snap, strategy),
+    do: function_exported?(strategy, :through_telegraphs?, 2) and strategy.through_telegraphs?(bot, snap)
+
+  defp danger?(position, snap, strategy) do
+    Enum.any?(snap.telegraphs, &(reactable?(&1, snap, strategy) and Telegraph.inside?(&1.telegraph, position, @hit_radius)))
+  end
+
+  # A telegraph the bot can step out of: its cast gives time to react, or (for a strategy that asks for it,
+  # `dodge_channels?/1`) it is a channelled beam that stays on the ground for a while.
+  defp reactable?(t, snap, strategy) do
+    Map.get(t, :cast_time, 1_000) >= @react_ms or
+      (Map.get(t, :channel_ms, 0) >= @react_ms and function_exported?(strategy, :dodge_channels?, 1) and strategy.dodge_channels?(snap))
   end
 
   # Within its range of the target (plus a big creature's body, 3 m).

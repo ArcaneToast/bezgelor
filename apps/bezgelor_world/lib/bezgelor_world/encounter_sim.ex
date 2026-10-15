@@ -26,7 +26,9 @@ defmodule BezgelorWorld.EncounterSim do
     * `:map_args` - the map script's args (Stormtalon's Lair: `%{miniboss:
       :drift_catcher}`); `:seed` - the bots' dodge rolls;
     * `:boss_health`, `:boss_damage_scale` - what-if tuning on top of the
-      encounter's own (and short tests).
+      encounter's own (and short tests); `:unit_health` - `%{creature_id =>
+      health}` for the other units of a council (the Phageborn Convergence's
+      five bosses run behind an invisible controller, the encounter's unit).
 
   **Open world and raid groups** (Level 3 of a world boss):
 
@@ -127,7 +129,7 @@ defmodule BezgelorWorld.EncounterSim do
         attempts: Map.get(opts, :attempts, 3),
         time_limit_ms: Map.get(opts, :time_limit_ms, 600_000),
         engage_delay_ms: Map.get(opts, :engage_delay_ms, 2_000),
-        overrides: Map.take(opts, [:boss_health, :boss_damage_scale]),
+        overrides: Map.take(opts, [:boss_health, :boss_damage_scale, :unit_health]),
         # A raid instance runs as one (its scripts read the kind); its adds are seen farther
         # out (Ohmna's power cores stand 85 m from her).
         kind: BezgelorWorld.Instances.Rules.kind(base.world_id),
@@ -236,6 +238,7 @@ defmodule BezgelorWorld.EncounterSim do
 
   defp default_strategy(382), do: BezgelorWorld.EncounterSim.Strategies.StormtalonsLair
   defp default_strategy(1462), do: BezgelorWorld.EncounterSim.Strategies.GeneticArchives
+  defp default_strategy(1333), do: BezgelorWorld.EncounterSim.Strategies.Datascape
   defp default_strategy(3032), do: BezgelorWorld.EncounterSim.Strategies.RedmoonTerror
   defp default_strategy(3040), do: BezgelorWorld.EncounterSim.Strategies.InitializationCoreY83
   defp default_strategy(_), do: BezgelorWorld.EncounterSim.Strategies.Default
@@ -390,6 +393,13 @@ defmodule BezgelorWorld.EncounterSim do
   defp override_boss(sim) do
     health = Map.get(sim.overrides, :boss_health)
     scale = Map.get(sim.overrides, :boss_damage_scale)
+    units = Map.get(sim.overrides, :unit_health) || %{}
+
+    if units != %{} do
+      for {guid, c} <- zone_state(sim.zone).zone_creatures.creatures, h = units[c.entity.creature_id] do
+        Instance.update_creature(sim.zone, guid, fn c -> %{c | entity: %{c.entity | health: h, max_health: h}} end)
+      end
+    end
 
     if health || scale do
       state = zone_state(sim.zone)
@@ -436,7 +446,7 @@ defmodule BezgelorWorld.EncounterSim do
   defp run_attempt(sim, n) do
     started = now()
     stats = %{engaged_at: nil, mechanics: %{}, casts: %{}, events: [], phases: [], damage_taken: %{}, damage_dealt: %{}, healing: %{}, deaths: %{}, moo: 0, by_source: %{},
-              cast_failures: %{}, actions: %{}, boss_min: 100.0, boss_max_health: nil, timeline: [], next_sample_s: 0}
+              cast_failures: %{}, actions: %{}, ticks: 0, boss_min: 100.0, boss_max_health: nil, timeline: [], next_sample_s: 0}
     {result, stats, _snap, sim} = tick(sim, stats, 0, started)
     duration = (now() - (stats.engaged_at || started)) / 1000
 
@@ -559,6 +569,8 @@ defmodule BezgelorWorld.EncounterSim do
             actions
           end
 
+        stats = %{stats | ticks: stats.ticks + 1}
+
         stats =
           decided
           |> List.flatten()
@@ -680,7 +692,8 @@ defmodule BezgelorWorld.EncounterSim do
            alive?: (e.health || 0) > 0 and info[:ghost] == nil,
            cooldowns: (info[:caster] && info.caster.cooldowns) || %{},
            role: bot.role,
-           index: bot.index
+           index: bot.index,
+           range: Map.get(bot, :range)
          }}
       end
 
@@ -717,7 +730,7 @@ defmodule BezgelorWorld.EncounterSim do
       for {guid, caster} <- state.creature_casters,
           {cast_id, %{telegraphs: [_ | _] = ts} = cast} <- caster.pending,
           t <- ts,
-          do: %{cast_id: {guid, cast_id}, spell4_id: cast.spell4.id, cast_time: cast.spell4.cast_time || 0, caster: guid, telegraph: t}
+          do: %{cast_id: {guid, cast_id}, spell4_id: cast.spell4.id, cast_time: cast.spell4.cast_time || 0, channel_ms: channel_ms(cast), caster: guid, telegraph: t}
 
     telegraphs = telegraphs ++ ground_hazards(boss)
 
@@ -749,6 +762,10 @@ defmodule BezgelorWorld.EncounterSim do
   end
 
   defp ground_hazards(_boss), do: []
+
+  # How long a channelled cast's beam lasts (the last pulse's offset; 0 for any other cast).
+  defp channel_ms(%{kind: :channel, steps: [_ | _] = steps}), do: steps |> List.last() |> Map.get(:at, 0)
+  defp channel_ms(_cast), do: 0
 
   defp script_states(state) do
     case Map.get(state, :scripts) do
@@ -915,6 +932,9 @@ defmodule BezgelorWorld.EncounterSim do
           damage_taken_by_source: Map.new(s.by_source, fn {k, v} -> {to_string(k), v} end),
           # What the bots did: moves and casts.
           bot_actions: s.actions,
+          # How often the bots decided (a tick is 400 ms of sleep plus the time the decisions took).
+          bot_ticks: s.ticks,
+          bot_tick_ms: if(s.ticks > 0, do: round(a.duration_s * 1000 / s.ticks), else: nil),
           # Casts the zone refused, by "spell4/CastResult".
           cast_failures: Map.new(s.cast_failures, fn {{spell, result}, n} -> {"#{spell}/#{result}", n} end)
         }

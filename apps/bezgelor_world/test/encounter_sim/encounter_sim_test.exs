@@ -67,6 +67,50 @@ defmodule BezgelorWorld.EncounterSimTest do
       assert [{:cast, 10, 100}] = Bot.decide(bot(:dps, 2, @kit), s, Default, %{dodge: 0.0})
     end
 
+    defmodule ChannelWatchers do
+      use BezgelorWorld.EncounterSim.Strategy
+      def dodge_channels?(_snap), do: true
+    end
+
+    defmodule StayPut do
+      use BezgelorWorld.EncounterSim.Strategy
+      def position(_bot, _snap), do: {-3.0, 0.0, 12.0}
+      def must_position?(_bot, _snap), do: true
+    end
+
+    defmodule Runner do
+      use BezgelorWorld.EncounterSim.Strategy
+      def position(_bot, _snap), do: {-3.0, 0.0, 12.0}
+      def must_position?(_bot, _snap), do: true
+      def through_telegraphs?(_bot, _snap), do: true
+    end
+
+    test "a channelled beam (no cast time, a long channel) is stepped out of only by a strategy that watches for channels" do
+      td = %{id: 1, damageShapeEnum: 0, param00: 5.0, param01: 0.0, param02: 0.0, xPositionOffset: 0.0, yPositionOffset: 0.0, zPositionOffset: 0.0,
+             rotationDegrees: 0.0}
+
+      t = Telegraph.new(td, {-3.0, 0.0, 0.0}, 0.0)
+      s = snap(%{telegraphs: [%{cast_id: {100, 1}, spell4_id: 5, cast_time: 0, channel_ms: 10_000, caster: 100, telegraph: t}]})
+      opts = %{dodge: 1.0, tick_ms: 2_000}
+
+      assert [{:cast, 10, 100}] = Bot.decide(bot(:dps, 2, @kit), s, Default, opts)
+      assert [{:move, p}] = Bot.decide(bot(:dps, 2, @kit), s, ChannelWatchers, opts)
+      refute Telegraph.inside?(t, p, 0.5)
+    end
+
+    test "a bot walks to its spot through a telegraph only when its strategy says so" do
+      td = %{id: 1, damageShapeEnum: 0, param00: 4.0, param01: 0.0, param02: 0.0, xPositionOffset: 0.0, yPositionOffset: 0.0, zPositionOffset: 0.0,
+             rotationDegrees: 0.0}
+
+      # a circle on its spot (12 m ahead) that the bot is not in yet
+      t = Telegraph.new(td, {-3.0, 0.0, 12.0}, 0.0)
+      s = snap(%{telegraphs: [%{cast_id: {100, 1}, spell4_id: 5, cast_time: 2_000, caster: 100, telegraph: t}]})
+      opts = %{dodge: 0.0, tick_ms: 2_000}
+
+      assert [{:cast, 10, 100}] = Bot.decide(bot(:dps, 2, @kit), s, StayPut, opts)
+      assert [{:move, _}] = Bot.decide(bot(:dps, 2, @kit), s, Runner, opts)
+    end
+
     test "the tank interrupts an interruptible cast; an interrupt on cooldown isn't used" do
       s = snap(%{boss: %{snap(%{}).boss | casting: 999, interruptible?: true}})
       assert [{:cast, 30, 100}] = Bot.decide(bot(:tank, 1, @kit), s, Default, %{})

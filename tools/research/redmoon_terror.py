@@ -96,11 +96,28 @@ def tp_label(kind):
 # ---------------------------------------------------------------------------------------------
 # health: the retail value where an archived page gave one, else the corrected client-table formula, times the raid factor
 
+SWABBIE, ROBOMINATION, ENGINEERS, STAR_EATER, STARMAP, LAVEKA = 15_000_000, 6_000_000, 10_000_000, 14_000_000, 8_000_000, 7_000_000
+
 # Health set by the encounter simulator (Level 3), per boss, in place of the formula x RAID_HEALTH_FACTOR: the 20-bot raid
-# (2 tanks, 5 healers, 13 damage dealers in dungeon gear) did about 22,800 damage a second to Mordechai outside his airlocks
-# (docs/community/test-reports/redmoon-terror-sim-2026-10-13); 4,500,000 is a kill in about five minutes with four
-# airlocks. The bosses nobody has simulated keep the formula x 0.45, which the same run suggests is several times too much.
-SIM_TUNED = {'mordechai_redmoon': 4_500_000}
+# (2 tanks, 5 healers, 13 damage dealers in dungeon gear) deals 20,000 to 60,000 damage a second to a boss, depending on how
+# much of the fight the boss can't be hurt or the bots chase adds; each value below is a kill in five to eight minutes
+# (docs/community/test-reports/redmoon-terror-sim-*.md, docs/design/designed-values.md "Redmoon Terror"). The Engineers'
+# value is for each of the two. Nobody has simulated the minibosses and the trash, which keep the formula x 0.45.
+SIM_TUNED = {
+    'swabbie_skili': SWABBIE,
+    'robomination': ROBOMINATION,
+    'engineers': ENGINEERS,
+    'mordechai_redmoon': 4_500_000,
+    'star_eater': STAR_EATER,
+    'starmap': STARMAP,
+    'laveka': LAVEKA,
+}
+SIM_NOTE = 'set by the encounter simulator (SIM_TUNED, Level 3: the 20-bot raid kills it in five to eight minutes)'
+
+
+def mark_tuned(sc):
+    sc['basis'] = sc['basis'].replace('health: retail/formula x ' + str(RAID_HEALTH_FACTOR) + ' (designed)', 'health: ' + SIM_NOTE)
+    return sc
 
 
 def sp(n, s, f, e, t, note, b, **kw):
@@ -378,7 +395,7 @@ def unit_script(name, health, abilities, module=None, interrupt_armor=None, aggr
 def units(h):
     sw = lambda n, s, f, e, t, b: sp(n, s, f, e, t, CADENCE, b)
     return [
-        ('orvulgh', 'Head Engineer Orvulgh', 65759, 'engineers', engineers_script('gun', h(65759), False)),
+        ('orvulgh', 'Head Engineer Orvulgh', 65759, 'engineers', mark_tuned(engineers_script('gun', SIM_TUNED['engineers'], False))),
         ('cannon_arm', 'Cannon Arm', 66084, 'robomination', unit_script('the Cannon Arm', h(66084), [
             sp('Cannon Fire', 83825, 6000, 12000, 'target', 'reference (interrupt it: ' + rc('Robomination.lua') + ') / ' + CADENCE, 'Spell4 83825 (cast 1.85 s, cross)'),
             sp('Decomposition', 84118, 10000, 22000, 'random_player', CADENCE, 'Spell4 84118 (cast 3 s, circle r3, DoT)')], interrupt_armor=1)),
@@ -647,6 +664,16 @@ def main():
 
     hm = {m['key']: h(m['creatures'][0]['creature_id']) for m in doc['minibosses']}
 
+    # The adds the raid has to kill to finish a fight the simulator tuned take that boss's ratio to the formula
+    # x RAID_HEALTH_FACTOR (designed): the Robomination's arms and Scanning Eye, which the raid met at the formula
+    # health and never got through (the Cannon Arms' Decomposition killed the simulated raid before the Eye fell).
+    robo_ratio = SIM_TUNED['robomination'] / h(66085)
+    add_ratio = {66021: robo_ratio, 66083: robo_ratio, 66084: robo_ratio}
+
+    def h_unit(cid):
+        v = h(cid)
+        return int(round(v * add_ratio[cid])) if v and cid in add_ratio else v
+
     doc['level'] = {'normal_creature_level': 50, 'veteran_creature_level': 50, 'queue_min': 50, 'provenance': 'derived',
                     'basis': 'Creature2 levels of every [RMT] unit are 50 (redmoon-terror.json creatures); the wiki gives level 50 (' + FACTS + ')'}
     doc['difficulties'] = {
@@ -723,13 +750,13 @@ def main():
 
     # -- encounters --------------------------------------------------------------------------
     scripts = {
-        'swabbie_skili': swabbie_script(h(68655)),
-        'robomination': robomination_script(h(66085)),
-        'engineers': engineers_script('hammer', h(65758), True),
+        'swabbie_skili': mark_tuned(swabbie_script(SIM_TUNED['swabbie_skili'])),
+        'robomination': mark_tuned(robomination_script(SIM_TUNED['robomination'])),
+        'engineers': mark_tuned(engineers_script('hammer', SIM_TUNED['engineers'], True)),
         'mordechai_redmoon': mordechai_script(SIM_TUNED['mordechai_redmoon']),
-        'star_eater': star_eater_script(h(72758)),
-        'starmap': starmap_script(h(66154)),
-        'laveka': laveka_script(h(65997)),
+        'star_eater': mark_tuned(star_eater_script(SIM_TUNED['star_eater'])),
+        'starmap': mark_tuned(starmap_script(SIM_TUNED['starmap'])),
+        'laveka': mark_tuned(laveka_script(SIM_TUNED['laveka'])),
     }
     bosses = []
     for e in bosses_old:
@@ -765,7 +792,10 @@ def main():
 
     # -- units (scripted parts of an encounter) -----------------------------------------------
     us = []
-    for uid, name, cid, enc, sc in units(h):
+    for uid, name, cid, enc, sc in units(h_unit):
+        if cid in add_ratio:
+            sc['basis'] = sc['basis'].replace('health: formula x ' + str(RAID_HEALTH_FACTOR) + ' (designed)',
+                                              'health: formula x ' + str(RAID_HEALTH_FACTOR) + ' x ' + str(round(robo_ratio, 3)) + " (the simulator's ratio for the Robomination; designed)")
         us.append({'id': uid, 'name': name, 'creature_id': {'normal': cid}, 'encounter': enc, 'script': sc})
     us.append({'id': 'dudli_luki_partner', 'name': "Torpedo Technician Dud'li", 'creature_id': {'normal': 72881}, 'encounter': 'torpedo_bay', 'script': mk['luki_dudli_2']})
     doc['units'] = us

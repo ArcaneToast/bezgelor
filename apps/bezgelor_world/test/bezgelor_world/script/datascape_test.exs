@@ -151,6 +151,12 @@ defmodule BezgelorWorld.Script.DatascapeTest do
       avatus = Enum.find(doc()["encounters"], &(&1["id"] == "avatus"))
       # Jabbithole (archived): 72,000,016 at level 50 (the corrected formula gives 72,000,014)
       assert avatus["script"]["encounter"]["tuning"]["normal"]["health"] == round(72_000_016 * 0.45)
+
+      # Gloomclaw and the Maelstrom Authority were tuned by the encounter simulator (#331): a kill in five to nine minutes
+      for {id, health} <- [{"gloomclaw", 7_000_000}, {"maelstrom_authority", 4_500_000}] do
+        boss = Enum.find(doc()["encounters"], &(&1["id"] == id))
+        assert boss["script"]["encounter"]["tuning"]["normal"]["health"] == health, id
+      end
     end
   end
 
@@ -323,7 +329,7 @@ defmodule BezgelorWorld.Script.DatascapeTest do
       assert unit(zone, @binary, @binary_at), "the Binary Daemon"
       assert unit(zone, @maelstrom, @maelstrom_at)
       assert unit(zone, @gloomclaw, @gloomclaw_at)
-      assert Instance.get_creature(zone, unit(zone, @gloomclaw, @gloomclaw_at)).entity.max_health == round(21_000_014 * 0.45)
+      assert Instance.get_creature(zone, unit(zone, @gloomclaw, @gloomclaw_at)).entity.max_health == 7_000_000
       assert length(creatures_of(zone, @keeper, @limbo_at, 60.0)) == 3, "three Keepers of Sands"
       assert unit(zone, @wdb, @lattice_at)
 
@@ -751,7 +757,7 @@ defmodule BezgelorWorld.Script.DatascapeTest do
       {ax, ay, az} = @gloomclaw_at
       tank = join(zone, {ax + 4.0, ay, az})
       boss = unit(zone, @gloomclaw, @gloomclaw_at)
-      assert Instance.get_creature(zone, boss).entity.max_health == round(21_000_014 * 0.45)
+      assert Instance.get_creature(zone, boss).entity.max_health == 7_000_000
       {:ok, :damaged, _} = damage(zone, boss, tank, 10)
       assert eventually(fn -> sstate(zone, Gloomclaw, boss).phase == "p1" end, 2_000)
 

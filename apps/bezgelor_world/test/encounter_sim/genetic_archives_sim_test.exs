@@ -62,6 +62,22 @@ defmodule BezgelorWorld.EncounterSim.GeneticArchivesSimTest do
   defp env_float(name), do: (v = System.get_env(name)) && String.to_float(v)
   defp env_int(name), do: (v = System.get_env(name)) && String.to_integer(v)
 
+  # What-if health per boss: SIM_HEALTHS=laveka:9000000,... (SIM_BOSS_HEALTH applies to all).
+  # The Convergence's five bosses (the encounter's own unit is an invisible controller): SIM_MEMBER_HEALTH for each.
+  defp units_for("phageborn_convergence") do
+    case env_int("SIM_MEMBER_HEALTH") do
+      nil -> nil
+      h -> Map.new([52_963, 52_964, 52_968, 52_970, 52_971], &{&1, h})
+    end
+  end
+
+  defp units_for(_encounter), do: nil
+
+  defp health_for(encounter) do
+    per = for pair <- String.split(System.get_env("SIM_HEALTHS", ""), ",", trim: true), [k, v] = String.split(pair, ":"), into: %{}, do: {k, String.to_integer(v)}
+    Map.get(per, encounter) || env_int("SIM_BOSS_HEALTH")
+  end
+
   defp encounters do
     case System.get_env("SIM_ENCOUNTERS") do
       nil -> @all
@@ -86,7 +102,8 @@ defmodule BezgelorWorld.EncounterSim.GeneticArchivesSimTest do
             time_limit_ms: String.to_integer(System.get_env("SIM_LIMIT_S", "720")) * 1000,
             seed: n,
             boss_damage_scale: env_float("SIM_DAMAGE_SCALE"),
-            boss_health: env_int("SIM_BOSS_HEALTH")
+            boss_health: health_for(encounter),
+            unit_health: units_for(encounter)
           )
 
         last = List.last(report.attempts)

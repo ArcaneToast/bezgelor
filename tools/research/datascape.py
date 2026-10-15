@@ -48,8 +48,21 @@ from canon import canonicalise  # noqa: E402  (provenance + basis, docs/design/p
 # to `est_max_health` by tools/ground_truth/apply_facts.py), else the client-table formula,
 # times RAID_HEALTH_FACTOR: the 20-bot raid of the encounter simulator (level 50 in dungeon
 # gear) deals about 0.4 of a launch raid's damage, and the Genetic Archives were tuned at
-# 0.45 against it. Datascape has not been simulated: status "to tune".
+# 0.45 against it. The encounter simulator (#331) has tuned Gloomclaw and the Maelstrom Authority (SIM_TUNED below,
+# docs/community/test-reports/datascape-sim-2026-10-14.md); the other bosses keep the formula and stay "to tune".
 RAID_HEALTH_FACTOR = 0.45
+# Health set by the encounter simulator: a kill by the 20-bot raid (2 tanks, 5 healers, 13 damage dealers, level 50,
+# dungeon gear) in five to nine minutes without a wipe. Gloomclaw's fight is paced by his burrows (the waves take up to
+# a minute each), the Authority's by the Shatters (a seventh would kill the raid at 7:33).
+SIM_TUNED = {'gloomclaw': 7_000_000, 'maelstrom_authority': 4_500_000}
+SIM_NOTE = 'set by the encounter simulator (SIM_TUNED, Level 3: the 20-bot raid kills it in five to nine minutes)'
+
+
+def mark_tuned(sc):
+    sc['basis'] = sc['basis'].replace('health: retail/formula x ' + str(RAID_HEALTH_FACTOR) + ' (designed)', 'health: ' + SIM_NOTE)
+    if 'health:' not in sc['basis']:
+        sc['basis'] += '; health: ' + SIM_NOTE
+    return sc
 DAMAGE_SCALE = 0.1
 
 MODULE_ROOT = 'Datascape.'
@@ -152,7 +165,7 @@ def maelstrom_script(health):
     weather = ['air', 'ice', 'lightning']
     enc = {
         'tuning': tuning(health),
-        'leash_range': 200.0,
+        'leash_range': 700.0,
         'auto_attack': True,
         'interrupt_armor': -1,
         **engaged('maelstrom_authority'),
@@ -678,8 +691,8 @@ def main():
     hd = h(30495)
     scripts = {
         'system_daemons': daemon_script('Null (South)', hd, True),
-        'maelstrom_authority': maelstrom_script(h(30497)),
-        'gloomclaw': gloomclaw_script(h(30498)),
+        'maelstrom_authority': mark_tuned(maelstrom_script(SIM_TUNED['maelstrom_authority'])),
+        'gloomclaw': mark_tuned(gloomclaw_script(SIM_TUNED['gloomclaw'])),
         'volatility_lattice': lattice_script(h(48213)),
         'avatus': avatus_script(h(30505)),
     }

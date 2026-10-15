@@ -60,6 +60,9 @@ defmodule BezgelorWorld.Scripts.RedmoonTerror.Swabbie do
   def leg_position(:out, f), do: Fight.lerp(@start, @finish, f)
   def leg_position(:back, f), do: Fight.lerp(@finish, @start, f)
 
+  @doc "The x of the middle of lane `i` (0 west, 1 middle, 2 east)."
+  def lane_centre(i), do: (Enum.at(@lanes, i) + Enum.at(@lanes, i + 1)) / 2
+
   @doc "The lane (0 west, 1 middle, 2 east) of a bridge x, or nil off the bridge."
   def lane_of(x) do
     [a, b, c, d] = @lanes

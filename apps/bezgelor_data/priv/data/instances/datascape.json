@@ -5532,19 +5532,19 @@
    },
    "role": "boss",
    "script": {
-    "basis": "derived (spells, telegraphs, stations 45451-45453) / reference (weather order, station timers 25 s and 13 s: RaidCore, Origination Jabbit) / guess (cadence, platform ring); docs/raids/datascape.md \"2. Maelstrom Authority\"; the platforms, Shatter, the weather cycle and the stations are Datascape.MaelstromAuthority",
+    "basis": "derived (spells, telegraphs, stations 45451-45453) / reference (weather order, station timers 25 s and 13 s: RaidCore, Origination Jabbit) / guess (cadence, platform ring); docs/raids/datascape.md \"2. Maelstrom Authority\"; the platforms, Shatter, the weather cycle and the stations are Datascape.MaelstromAuthority; health: set by the encounter simulator (SIM_TUNED, Level 3: the 20-bot raid kills it in five to nine minutes)",
     "encounter": {
      "tuning": {
       "normal": {
-       "health": 12757500,
+       "health": 4500000,
        "damage_scale": 0.1
       },
       "veteran": {
-       "health": 12757500,
+       "health": 4500000,
        "damage_scale": 0.1
       }
      },
-     "leash_range": 200.0,
+     "leash_range": 700.0,
      "auto_attack": true,
      "interrupt_armor": -1,
      "on_aggro": [
@@ -7567,15 +7567,15 @@
    },
    "role": "boss",
    "script": {
-    "basis": "derived (spells, add and essence creatures, meters 1557/1570/1571/1572/1582/1583) / reference (shield thresholds, Rupture timer and armor: RaidCore, patch notes) / guess (add waves, corridor sections); docs/raids/datascape.md \"4. Gloomclaw\"; the shield, Rupture, the essences and the corruption timer are Datascape.Gloomclaw",
+    "basis": "derived (spells, add and essence creatures, meters 1557/1570/1571/1572/1582/1583) / reference (shield thresholds, Rupture timer and armor: RaidCore, patch notes) / guess (add waves, corridor sections); docs/raids/datascape.md \"4. Gloomclaw\"; the shield, Rupture, the essences and the corruption timer are Datascape.Gloomclaw; health: set by the encounter simulator (SIM_TUNED, Level 3: the 20-bot raid kills it in five to nine minutes)",
     "encounter": {
      "tuning": {
       "normal": {
-       "health": 9450006,
+       "health": 7000000,
        "damage_scale": 0.1
       },
       "veteran": {
-       "health": 9450006,
+       "health": 7000000,
        "damage_scale": 0.1
       }
      },

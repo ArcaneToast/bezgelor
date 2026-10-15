@@ -3031,15 +3031,15 @@
    },
    "role": "boss",
    "script": {
-    "basis": "derived (spells, telegraphs, creatures, bridge anchors 51683-51732) / reference (the walk START/END, the add waves at 11/45/66 % of the walk, the saw lanes: RaidCore) / guess (walking speed, wave compositions, cadences); docs/raids/redmoon-terror.md \"1. Swabbie Ski'Li\"; the walk, the waves and the saws are RedmoonTerror.Swabbie; health: retail/formula x 0.45 (designed)",
+    "basis": "derived (spells, telegraphs, creatures, bridge anchors 51683-51732) / reference (the walk START/END, the add waves at 11/45/66 % of the walk, the saw lanes: RaidCore) / guess (walking speed, wave compositions, cadences); docs/raids/redmoon-terror.md \"1. Swabbie Ski'Li\"; the walk, the waves and the saws are RedmoonTerror.Swabbie; health: set by the encounter simulator (SIM_TUNED, Level 3: the 20-bot raid kills it in five to eight minutes)",
     "encounter": {
      "tuning": {
       "normal": {
-       "health": 19647000,
+       "health": 15000000,
        "damage_scale": 0.1
       },
       "veteran": {
-       "health": 19647000,
+       "health": 15000000,
        "damage_scale": 0.1
       }
      },
@@ -14059,15 +14059,15 @@
    },
    "role": "boss",
    "script": {
-    "basis": "derived (spells, creatures, the compactor grid anchors 51435-51442) / reference (timers, maze at 75 and 50 %: RaidCore, patch 09/14/2016) / guess (the maze itself, cadence of Vile Revulsion); docs/raids/redmoon-terror.md \"2. Robomination\"; the maze is RedmoonTerror.Robomination; health: retail/formula x 0.45 (designed)",
+    "basis": "derived (spells, creatures, the compactor grid anchors 51435-51442) / reference (timers, maze at 75 and 50 %: RaidCore, patch 09/14/2016) / guess (the maze itself, cadence of Vile Revulsion); docs/raids/redmoon-terror.md \"2. Robomination\"; the maze is RedmoonTerror.Robomination; health: set by the encounter simulator (SIM_TUNED, Level 3: the 20-bot raid kills it in five to eight minutes)",
     "encounter": {
      "tuning": {
       "normal": {
-       "health": 36000000,
+       "health": 6000000,
        "damage_scale": 0.1
       },
       "veteran": {
-       "health": 36000000,
+       "health": 6000000,
        "damage_scale": 0.1
       }
      },
@@ -16257,15 +16257,15 @@
    },
    "role": "boss",
    "script": {
-    "basis": "derived (spells, creatures 65758/65759, platform anchors 51418-51420) / reference (platforms, cores and heat: RaidCore, patch 08/31/2016) / guess (the fourth platform, heat rate, cadence); docs/raids/redmoon-terror.md \"3. Redmoon Engineers\" (Wilbargh); the platforms, the cores and Engine Heat are RedmoonTerror.Engineers; health: retail/formula x 0.45 (designed)",
+    "basis": "derived (spells, creatures 65758/65759, platform anchors 51418-51420) / reference (platforms, cores and heat: RaidCore, patch 08/31/2016) / guess (the fourth platform, heat rate, cadence); docs/raids/redmoon-terror.md \"3. Redmoon Engineers\" (Wilbargh); the platforms, the cores and Engine Heat are RedmoonTerror.Engineers; health: set by the encounter simulator (SIM_TUNED, Level 3: the 20-bot raid kills it in five to eight minutes)",
     "encounter": {
      "tuning": {
       "normal": {
-       "health": 17100000,
+       "health": 10000000,
        "damage_scale": 0.1
       },
       "veteran": {
-       "health": 17100000,
+       "health": 10000000,
        "damage_scale": 0.1
       }
      },
@@ -19518,15 +19518,15 @@
    },
    "role": "boss",
    "script": {
-    "basis": "derived (spells, creatures, turret objective 4555) / reference (midphases 85/65/35/5 %, timers, the Supernova wipe 25 s: RaidCore) / guess (arena position, the Astral Shield and shards); docs/raids/redmoon-terror.md \"5. Star-Eater the Voracious\"; the orbs and the Supernova are RedmoonTerror.StarEater; health: retail/formula x 0.45 (designed)",
+    "basis": "derived (spells, creatures, turret objective 4555) / reference (midphases 85/65/35/5 %, timers, the Supernova wipe 25 s: RaidCore) / guess (arena position, the Astral Shield and shards); docs/raids/redmoon-terror.md \"5. Star-Eater the Voracious\"; the orbs and the Supernova are RedmoonTerror.StarEater; health: set by the encounter simulator (SIM_TUNED, Level 3: the 20-bot raid kills it in five to eight minutes)",
     "encounter": {
      "tuning": {
       "normal": {
-       "health": 56700000,
+       "health": 14000000,
        "damage_scale": 0.1
       },
       "veteran": {
-       "health": 56700000,
+       "health": 14000000,
        "damage_scale": 0.1
       }
      },
@@ -21242,15 +21242,15 @@
    },
    "role": "boss",
    "script": {
-    "basis": "derived (spells, creatures, the sun's anchor 51708) / reference (midphases 75/45/12 %, asteroid 26 s, World Ender 52 s then 78 s, ring radii: RaidCore, LUI) / guess (flight speeds, cadences); docs/raids/redmoon-terror.md \"6. Navigation Core\"; the asteroids and the planets are RedmoonTerror.Starmap; health: retail/formula x 0.45 (designed)",
+    "basis": "derived (spells, creatures, the sun's anchor 51708) / reference (midphases 75/45/12 %, asteroid 26 s, World Ender 52 s then 78 s, ring radii: RaidCore, LUI) / guess (flight speeds, cadences); docs/raids/redmoon-terror.md \"6. Navigation Core\"; the asteroids and the planets are RedmoonTerror.Starmap; health: set by the encounter simulator (SIM_TUNED, Level 3: the 20-bot raid kills it in five to eight minutes)",
     "encounter": {
      "tuning": {
       "normal": {
-       "health": 67500000,
+       "health": 8000000,
        "damage_scale": 0.1
       },
       "veteran": {
-       "health": 67500000,
+       "health": 8000000,
        "damage_scale": 0.1
       }
      },
@@ -22752,15 +22752,15 @@
    },
    "role": "boss",
    "script": {
-    "basis": "derived (spells, creatures 65997/65998, the room anchors 51601 and 51676-51707) / reference (barriers at 75/50/25 %, timers, bait points: RaidCore) / guess (the realms are not built; cadences); docs/raids/redmoon-terror.md \"7. Laveka the Dark-Hearted\"; the barriers and the apparitions are RedmoonTerror.Laveka; health: retail/formula x 0.45 (designed)",
+    "basis": "derived (spells, creatures 65997/65998, the room anchors 51601 and 51676-51707) / reference (barriers at 75/50/25 %, timers, bait points: RaidCore) / guess (the realms are not built; cadences); docs/raids/redmoon-terror.md \"7. Laveka the Dark-Hearted\"; the barriers and the apparitions are RedmoonTerror.Laveka; health: set by the encounter simulator (SIM_TUNED, Level 3: the 20-bot raid kills it in five to eight minutes)",
     "encounter": {
      "tuning": {
       "normal": {
-       "health": 72000000,
+       "health": 7000000,
        "damage_scale": 0.1
       },
       "veteran": {
-       "health": 72000000,
+       "health": 7000000,
        "damage_scale": 0.1
       }
      },
@@ -32925,15 +32925,15 @@
    },
    "encounter": "engineers",
    "script": {
-    "basis": "derived (spells, creatures 65758/65759, platform anchors 51418-51420) / reference (platforms, cores and heat: RaidCore, patch 08/31/2016) / guess (the fourth platform, heat rate, cadence); docs/raids/redmoon-terror.md \"3. Redmoon Engineers\" (Orvulgh); the platforms, the cores and Engine Heat are RedmoonTerror.Engineers; health: retail/formula x 0.45 (designed)",
+    "basis": "derived (spells, creatures 65758/65759, platform anchors 51418-51420) / reference (platforms, cores and heat: RaidCore, patch 08/31/2016) / guess (the fourth platform, heat rate, cadence); docs/raids/redmoon-terror.md \"3. Redmoon Engineers\" (Orvulgh); the platforms, the cores and Engine Heat are RedmoonTerror.Engineers; health: set by the encounter simulator (SIM_TUNED, Level 3: the 20-bot raid kills it in five to eight minutes)",
     "encounter": {
      "tuning": {
       "normal": {
-       "health": 17100000,
+       "health": 10000000,
        "damage_scale": 0.1
       },
       "veteran": {
-       "health": 17100000,
+       "health": 10000000,
        "damage_scale": 0.1
       }
      },
@@ -32995,15 +32995,15 @@
    },
    "encounter": "robomination",
    "script": {
-    "basis": "derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the Cannon Arm (derived); cadences are guesses; health: formula x 0.45 (designed)",
+    "basis": "derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the Cannon Arm (derived); cadences are guesses; health: formula x 0.45 x 0.167 (the simulator's ratio for the Robomination; designed)",
     "encounter": {
      "tuning": {
       "normal": {
-       "health": 1305000,
+       "health": 217500,
        "damage_scale": 0.1
       },
       "veteran": {
-       "health": 1305000,
+       "health": 217500,
        "damage_scale": 0.1
       }
      },
@@ -33053,15 +33053,15 @@
    },
    "encounter": "robomination",
    "script": {
-    "basis": "derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the Flailing Arm (derived); cadences are guesses; health: formula x 0.45 (designed)",
+    "basis": "derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the Flailing Arm (derived); cadences are guesses; health: formula x 0.45 x 0.167 (the simulator's ratio for the Robomination; designed)",
     "encounter": {
      "tuning": {
       "normal": {
-       "health": 1485000,
+       "health": 247500,
        "damage_scale": 0.1
       },
       "veteran": {
-       "health": 1485000,
+       "health": 247500,
        "damage_scale": 0.1
       }
      },
@@ -33711,15 +33711,15 @@
    },
    "encounter": "robomination",
    "script": {
-    "basis": "derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the Scanning Eye (derived); cadences are guesses; health: formula x 0.45 (designed)",
+    "basis": "derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the Scanning Eye (derived); cadences are guesses; health: formula x 0.45 x 0.167 (the simulator's ratio for the Robomination; designed)",
     "encounter": {
      "tuning": {
       "normal": {
-       "health": 4140000,
+       "health": 690000,
        "damage_scale": 0.1
       },
       "veteran": {
-       "health": 4140000,
+       "health": 690000,
        "damage_scale": 0.1
       }
      },
