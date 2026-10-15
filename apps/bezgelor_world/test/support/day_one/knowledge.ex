@@ -85,6 +85,14 @@ defmodule BezgelorWorld.DayOne.Knowledge do
     end
   end
 
+  @doc "A creature's difficulty (Creature2Difficulty id, 1 by default) — its summary row's `difficulty_id`."
+  def creature_difficulty(creature_id) do
+    case Store.get(:creatures, creature_id) do
+      {:ok, c} -> Map.get(c, :difficulty_id, 1)
+      :error -> 1
+    end
+  end
+
   # -- spawns -------------------------------------------------------------------
 
   @doc """
@@ -116,6 +124,7 @@ defmodule BezgelorWorld.DayOne.Knowledge do
           |> Enum.filter(&is_integer(Map.get(&1, :creature_id)))
           |> Enum.group_by(& &1.creature_id, fn s ->
             %{
+              difficulty_id: creature_difficulty(s.creature_id),
               position: List.to_tuple(Enum.map(s.position, &(&1 * 1.0))),
               respawn_ms: Map.get(s, :respawn_time_ms, 0) || 0,
               area_id: Map.get(s, :area_id, 0) || 0,
@@ -167,15 +176,30 @@ defmodule BezgelorWorld.DayOne.Knowledge do
   end
 
   @doc """
-  The respawn window of `creature_ids` in `world_id`: their longest spawn's
-  `respawn_time_ms`, capped at 90 s (a caller waiting out a kill waits no
-  longer). 0 when none of them respawns on a timer.
+  The respawn window of `creature_ids` in `world_id`: the longest the server
+  may keep one dead — for the importer's placeholder (`Respawn.placeholder_ms`)
+  the top of the creature's difficulty range (`Respawn.range/1`; a
+  difficulty-6 single elite comes back only after 180-360 s, so the bot waits
+  out its 360 s top), else its own `respawn_time_ms` capped at 90 s. 0 when
+  none of them respawns on a timer.
   """
   def respawn_window(world_id, creature_ids) do
     spawns_of(world_id, creature_ids)
-    |> Enum.map(fn {_cid, sp} -> Map.get(sp, :respawn_ms, 0) end)
+    |> Enum.map(fn {_cid, sp} ->
+      placeholder = BezgelorWorld.Zone.Respawn.placeholder_ms()
+
+      cond do
+        sp.respawn_ms in [0, placeholder] and sp.difficulty_id != nil ->
+          # The placeholder's rank range: wait out its top (Superior 150 s,
+          # Prime 360 s); shorter ranges stay quick.
+          sp.difficulty_id |> BezgelorWorld.Zone.Respawn.range() |> elem(1)
+
+        true ->
+          # A spawn's own timer: a caller waiting out a kill waits no longer than 90 s of it.
+          min(sp.respawn_ms, 90_000)
+      end
+    end)
     |> Enum.max(fn -> 0 end)
-    |> min(90_000)
   end
 
   @doc """

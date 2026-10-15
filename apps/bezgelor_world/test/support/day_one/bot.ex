@@ -1263,9 +1263,18 @@ defmodule BezgelorWorld.DayOne.Bot do
         # Only optional or given-up objectives left and still not achieved.
         stuck = for {o, i} <- Enum.with_index(info.objectives), not done?(o, Enum.at(quest.objectives, i, 0)), do: {o, i}
 
-        s
-        |> blocker(:quest_not_achieved, quest: quest.id, quest_title: title, detail: "objectives left: #{Enum.map_join(stuck, ", ", fn {o, i} -> "##{i} #{o.id} (type #{o.type})" end)}")
-        |> give_up(quest.id)
+        # Plans the bot deliberately does nothing for (see attempt/5) complete on
+        # their own; a quest left with only those needs no blocker, it will be
+        # achieved once they do.
+        quiet? = fn {o, _i} -> plan = Knowledge.plan(o); elem(plan, 0) in [:quest, :reputation, :follows_previous] end
+
+        if Enum.all?(stuck, quiet?) do
+          s
+        else
+          s
+          |> blocker(:quest_not_achieved, quest: quest.id, quest_title: title, detail: "objectives left: #{Enum.map_join(stuck, ", ", fn {o, i} -> "##{i} #{o.id} (type #{o.type})" end)}")
+          |> give_up(quest.id)
+        end
 
       [{objective, index} | _] ->
         _ = log
@@ -1531,10 +1540,19 @@ defmodule BezgelorWorld.DayOne.Bot do
         {all_spawns, spawns} = live_spawns(s, ids)
         markers = for {w, p} <- Knowledge.locations(objective), w == s.world, do: p
 
+        # The marker is where the client points, not necessarily where the
+        # creature stands: captures put single elites hundreds of metres from
+        # their objective's marker (31654 is 335 m from 24552, 32491 175 m
+        # from 49400), so after the markers also try the recorded spawn
+        # positions, nearest to the first marker first.
         places =
           case markers do
-            [] -> spawns |> Enum.map(fn {_c, sp} -> sp.position end) |> Enum.sort_by(&Knowledge.distance(&1, s.position)) |> Enum.take(6)
-            _ -> markers
+            [] ->
+              spawns |> Enum.map(fn {_c, sp} -> sp.position end) |> Enum.sort_by(&Knowledge.distance(&1, s.position)) |> Enum.take(6)
+
+            [first | _] = markers ->
+              spawn_places = spawns |> Enum.map(fn {_c, sp} -> sp.position end) |> Enum.sort_by(&Knowledge.distance(&1, first)) |> Enum.take(6)
+              markers ++ Enum.reject(spawn_places, &(&1 in markers))
           end
 
         # An objective whose targets are of another world the quest chain
