@@ -237,6 +237,46 @@ defmodule BezgelorProtocol.ClientOracle.WorldPacketsTest do
       end
     end
 
+    test "a unit bound to a prop of the client's world (WorldPlacement type 1) is read to the last bit" do
+      # The Field Assignment Terminal in Thayd: ActivePropId 4435923 in the retail capture.
+      plain = creature_state(10)
+      bound = %{plain | spawn_def: Map.put(plain.spawn_def, :active_prop_id, 4_435_923)}
+
+      plain_packet = ServerEntityCreate.from_creature(plain)
+      bound_packet = ServerEntityCreate.from_creature(bound)
+      assert bound_packet.active_prop_id == 4_435_923
+      assert plain_packet.active_prop_id == 0
+
+      plain_payload = ClientOracle.encode(ServerEntityCreate, plain_packet)
+      bound_payload = ClientOracle.encode(ServerEntityCreate, bound_packet)
+
+      assert :ok = ClientOracle.accepts?(:server_entity_create, bound_payload)
+
+      assert {:error, _} =
+               ClientOracle.accepts?(
+                 :server_entity_create,
+                 binary_part(bound_payload, 0, byte_size(bound_payload) - 4)
+               )
+
+      # WorldPlacement type 0 is 3 bits, type 1 is 2 + 64 + 14: 77 bits more, exactly.
+      {:ok, plain_read} = ClientOracle.unpack(:server_entity_create, plain_payload)
+      {:ok, bound_read} = ClientOracle.unpack(:server_entity_create, bound_payload)
+      assert bound_read.consumed_bits - plain_read.consumed_bits == 77
+    end
+
+    test "every unit type that carries a prop is read: mailbox, door, bind point" do
+      for type <- [12, 4, 19] do
+        state = creature_state(type)
+        state = %{state | spawn_def: Map.put(state.spawn_def, :active_prop_id, 320_934)}
+
+        assert :ok =
+                 ClientOracle.accepts?(
+                   :server_entity_create,
+                   ClientOracle.encode(ServerEntityCreate, ServerEntityCreate.from_creature(state))
+                 )
+      end
+    end
+
     test "vendor creature with captured spawn stats (Data-type StandState) and two factions" do
       state = creature_state(0)
 

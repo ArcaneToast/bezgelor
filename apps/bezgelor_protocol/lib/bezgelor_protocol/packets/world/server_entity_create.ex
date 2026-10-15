@@ -29,7 +29,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   unit_tag_owner      : uint32
   group_tag_owner     : uint64
   unknown_a8          : type 2 bits + data
-  world_placement     : type 2 bits + data
+  world_placement     : type 2 bits + data (type 1: active_prop_id 64 bits, socket_id 14 bits)
   unknown_c8          : type 2 bits + data
   minimap_marker      : 14 bits
   display_info        : 17 bits
@@ -241,6 +241,8 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
             # NonPlayer entity model fields (type = 0)
             creature_id: 0,
             quest_checklist_idx: 0,
+            # The prop of the client's world this unit replaces (WorldPlacement; 0: none)
+            active_prop_id: 0,
             # Mount entity model fields (type = 7): UnitVehicle id, owner unit id
             # and passengers (%{seat_type, seat_position, unit_id})
             unit_vehicle_id: 0,
@@ -307,6 +309,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
           # NonPlayer (creature) fields
           creature_id: non_neg_integer(),
           quest_checklist_idx: non_neg_integer(),
+          active_prop_id: non_neg_integer(),
           # Common fields
           create_flags: non_neg_integer(),
           stats: [stat()],
@@ -366,9 +369,9 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
       # UnknownA8: type=0, bool=false
       |> PacketWriter.write_bits(0, 2)
       |> PacketWriter.write_bits(0, 1)
-      # WorldPlacement: type=0, bool=false
-      |> PacketWriter.write_bits(0, 2)
-      |> PacketWriter.write_bits(0, 1)
+      # WorldPlacement: type 1 (ActivePropId 64 bits, SocketId 14 bits) for a unit bound to a
+      # prop of the client's own world, else type 0 and a false bool
+      |> write_world_placement(packet.active_prop_id)
       # UnknownC8: type=0, bool=false
       |> PacketWriter.write_bits(0, 2)
       |> PacketWriter.write_bits(0, 1)
@@ -381,6 +384,24 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
       |> PacketWriter.flush_bits()
 
     {:ok, writer}
+  end
+
+  # NexusForever ServerEntityCreate.WorldPlacement. Retail sent type 1 for every unit that
+  # stands where the world file has a prop of its own (the Field Assignment Terminal, Transmat
+  # Terminals, mailboxes, doors: the NexusForever captures' `ActivePropId`). The client then
+  # shows the unit's model in place of that prop; without it prop and unit are drawn on top
+  # of each other, which flickers, and the prop cannot be selected.
+  defp write_world_placement(writer, prop) when is_integer(prop) and prop > 0 do
+    writer
+    |> PacketWriter.write_bits(1, 2)
+    |> PacketWriter.write_bits(prop, 64)
+    |> PacketWriter.write_bits(0, 14)
+  end
+
+  defp write_world_placement(writer, _prop) do
+    writer
+    |> PacketWriter.write_bits(0, 2)
+    |> PacketWriter.write_bits(0, 1)
   end
 
   # Branch entity model writing based on entity type
@@ -1142,6 +1163,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
       entity_type: spawn_entity_type(spawn_def),
       creature_id: creature_id,
       quest_checklist_idx: spawn_def[:quest_checklist_idx] || 0,
+      active_prop_id: spawn_def[:active_prop_id] || 0,
       owner_id: get_in(spawn_def, [:pet, :owner]) || 0,
       create_flags: creature_create_flags(spawn_def),
       stats: stats,

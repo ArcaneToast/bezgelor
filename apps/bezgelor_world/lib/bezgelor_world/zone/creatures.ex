@@ -21,7 +21,7 @@ defmodule BezgelorWorld.Zone.Creatures do
   alias BezgelorProtocol.CreatureMovement
   alias BezgelorWorld.{CreatureViewers, WorldManager}
   alias BezgelorWorld.Spell.{AuraPackets, Auras, InterruptArmor}
-  alias BezgelorWorld.Zone.{CorpseFall, CreatureActivity, CreatureCombat}
+  alias BezgelorWorld.Zone.{CorpseFall, CreatureActivity, CreatureCombat, SpawnOverlap}
 
   @type creature_state :: %{
           entity: Entity.t(),
@@ -74,17 +74,46 @@ defmodule BezgelorWorld.Zone.Creatures do
   defp excluding(spawns, exclude), do: Enum.reject(spawns, &MapSet.member?(exclude, &1.creature_id))
 
   defp load_world_spawns(%__MODULE__{world_id: world_id} = cs, exclude) do
-    case Store.get_creature_spawns(world_id) do
-      {:ok, zone_data} ->
-        designed = BezgelorWorld.DesignedSpawns.for_world(world_id)
-        spawns = excluding(zone_data.creature_spawns ++ collectables(zone_data) ++ designed, exclude)
-        {count, cs} = spawn_from_definitions(cs, spawns)
+    case world_spawn_defs(world_id) do
+      {:ok, defs, designed} ->
+        # A designed spawn on a captured one of its creature, or a capture twice, would be two
+        # units in one place (SpawnOverlap): the data test keeps the files clean, this is the net.
+        {defs, overlaps} = SpawnOverlap.reject_overlapping(defs)
+
+        for {kept, dropped, distance} <- overlaps do
+          Logger.warning(
+            "[Spawns] world #{world_id}: creature #{dropped.creature_id} spawned twice " <>
+              "(#{Float.round(distance, 3)} m apart, #{if(dropped[:designed], do: "designed", else: "captured")} one dropped)",
+            creature_id: kept.creature_id
+          )
+        end
+
+        {count, cs} = spawn_from_definitions(cs, excluding(defs, exclude))
         Logger.info("Loaded #{count} creature spawns for world #{world_id} (#{length(designed)} designed)")
         {count, %{cs | loaded: true}}
 
       :error ->
         Logger.debug("No spawn data found for world #{world_id}")
         {0, %{cs | loaded: true}}
+    end
+  end
+
+  @doc """
+  Every spawn definition of the open world `world_id` as the zone spawns it, before the
+  overlap check: the captured creatures, the object spawns that become units
+  (collectables, mailboxes, Transmat Terminals, portals, nodes, crafting stations) and the
+  designed spawns. `{:ok, defs, designed}` (`designed` is the designed ones alone), or
+  `:error` when the world has no spawn data.
+  """
+  @spec world_spawn_defs(non_neg_integer()) :: {:ok, [map()], [map()]} | :error
+  def world_spawn_defs(world_id) do
+    case Store.get_creature_spawns(world_id) do
+      {:ok, zone_data} ->
+        designed = BezgelorWorld.DesignedSpawns.for_world(world_id)
+        {:ok, zone_data.creature_spawns ++ collectables(zone_data) ++ designed, designed}
+
+      :error ->
+        :error
     end
   end
 
