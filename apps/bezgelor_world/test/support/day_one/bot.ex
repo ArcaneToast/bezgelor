@@ -1254,11 +1254,26 @@ defmodule BezgelorWorld.DayOne.Bot do
   defp done?(o, progress), do: progress >= BezgelorWorld.Quest.Info.max_progress(o)
 
   # Try an objective once more; after three attempts without progress, give up on it.
-  defp attempt(s, quest, _info, title, objective, index) do
+  # Plans the bot deliberately does nothing for (a CompleteQuest umbrella objective
+  # completes when its sub-quest does; reputation follows its own standing; a
+  # follows-previous step with the step before it) need no attempts: the objective
+  # is given up quietly, so the quest's other objectives and quests keep moving.
+  # The 2026-10-14 runs showed the noise without this: three no-op tries recorded
+  # objective_stuck even while the quest completed.
+  defp attempt(s, quest, _info, _title, objective, index, plan \\ nil)
+
+  defp attempt(s, quest, _info, _title, _objective, index, plan)
+       when elem(plan, 0) in [:quest, :reputation, :follows_previous],
+       do: give_up(s, {quest.id, index})
+
+  defp attempt(s, quest, _info, title, objective, index, nil) do
+    attempt_with_plan(s, quest, title, objective, index, Knowledge.plan(objective))
+  end
+
+  defp attempt_with_plan(s, quest, title, objective, index, plan) do
     key = {quest.id, index}
     before = progress_of(s, quest.id, index)
     mark = LogCapture.mark()
-    plan = Knowledge.plan(objective)
     started = now_ms()
     s = do_objective(s, quest, objective, index, plan)
     after_progress = progress_of(s, quest.id, index)
