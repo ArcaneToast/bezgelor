@@ -4,7 +4,10 @@ defmodule BezgelorPortalWeb.CommunityDocs.Markdown do
   # link rewriting, titles). A separate module so that it is compiled before
   # CommunityDocs uses it in module attributes.
 
+  alias BezgelorPortalWeb.CommunityDocs.Pages
+
   @github "https://github.com/jrimmer/bezgelor/blob/main"
+  @routes Pages.routes()
 
   @doc false
   def rewrite_href(href, base, slugs) do
@@ -21,26 +24,8 @@ defmodule BezgelorPortalWeb.CommunityDocs.Markdown do
         String.starts_with?(abs, "/docs/players/") and String.ends_with?(abs, ".md") ->
           "/help/" <> Path.basename(abs, ".md") <> frag
 
-        rel == "wildstar-delta.md" ->
-          "/community/docs/wildstar-delta" <> frag
-
-        rel == "instance-testing.md" ->
-          "/community/docs/instance-testing" <> frag
-
-        rel == "on-fidelity.md" ->
-          "/community/docs/on-fidelity" <> frag
-
-        rel == "ground-truth.md" ->
-          "/community/docs/ground-truth" <> frag
-
-        rel == "semantic-registry.md" ->
-          "/community/docs/semantic-registry" <> frag
-
-        rel == "fidelity-map.md" ->
-          "/community/docs/fidelity-map" <> frag
-
-        rel == "ground-truth-reconciliation.md" ->
-          "/community/docs/ground-truth-reconciliation" <> frag
+        Map.has_key?(@routes, rel) ->
+          "/community/docs/" <> Map.fetch!(@routes, rel) <> frag
 
         rel in ["test-reports", "test-reports/README.md"] ->
           "/community/docs/test-reports" <> frag
@@ -70,11 +55,112 @@ defmodule BezgelorPortalWeb.CommunityDocs.Markdown do
   def render(file, base, slugs) do
     {_status, ast, _messages} = file |> File.read!() |> Earmark.Parser.as_ast(gfm: true)
 
-    ast
-    |> walk(base, slugs)
-    |> List.flatten()
-    |> add_heading_ids()
+    {nodes, diagrams} =
+      ast
+      |> walk(base, slugs)
+      |> List.flatten()
+      |> add_heading_ids()
+      |> inline_diagrams(Path.dirname(file))
+
+    nodes
     |> Earmark.Transform.transform()
+    |> put_diagrams(diagrams)
+  end
+
+  # Diagrams. A paragraph that is only an image of an `.svg` file in a
+  # `diagrams/` folder below docs/community, written `![description](diagrams/x.svg)`,
+  # shows as the image on GitHub; here the SVG is inlined, so that its text is
+  # real text and the site's stylesheet can colour it (`.doc-diagram` in
+  # DocsHTML.doc_styles/1). Every inlined file is checked first
+  # (`check_svg!/2`): only drawing elements, no scripts, event handlers or links.
+  # Raw HTML never reaches this point as a <div> (walk/3 drops unknown
+  # elements), so the placeholder divs below can only be ours.
+  @diagram_root Path.expand("../../../../../docs/community", __DIR__)
+
+  defp inline_diagrams(nodes, dir) do
+    {nodes, diagrams} =
+      Enum.map_reduce(nodes, [], fn
+        {"p", _, [{"img", attrs, _, _}], meta} = node, acc ->
+          case diagram_file(attrs, dir) do
+            nil ->
+              {node, acc}
+
+            path ->
+              alt = attrs |> List.keyfind("alt", 0, {"alt", ""}) |> elem(1)
+              n = length(acc)
+              slot = {"div", [{"class", "doc-diagram-slot"}, {"data-n", "#{n}"}], [], meta}
+              {slot, [{n, path, alt} | acc]}
+          end
+
+        node, acc ->
+          {node, acc}
+      end)
+
+    {nodes, Enum.reverse(diagrams)}
+  end
+
+  defp diagram_file(attrs, dir) do
+    with {"src", src} <- List.keyfind(attrs, "src", 0),
+         %URI{scheme: nil, host: nil, path: rel} when is_binary(rel) <- URI.parse(src),
+         true <- String.ends_with?(rel, ".svg"),
+         path = Path.expand(rel, dir),
+         true <- String.starts_with?(path, @diagram_root <> "/"),
+         "diagrams" <- path |> Path.dirname() |> Path.basename(),
+         true <- File.regular?(path) do
+      path
+    else
+      _ -> nil
+    end
+  end
+
+  defp put_diagrams(html, diagrams) do
+    Enum.reduce(diagrams, html, fn {n, path, alt}, html ->
+      svg = path |> File.read!() |> check_svg!(path)
+
+      figure =
+        ~s(<figure class="doc-diagram"><div class="doc-diagram-scroll" tabindex="0" role="region" aria-label="#{alt}">) <>
+          svg <> "</div></figure>"
+
+      String.replace(
+        html,
+        ~r/<div class="doc-diagram-slot" data-n="#{n}">\s*<\/div>/,
+        fn _ -> figure end,
+        global: false
+      )
+    end)
+  end
+
+  @svg_elements ~w(svg title desc defs marker g rect circle ellipse line polyline polygon path text tspan)
+
+  @doc """
+  Checks a diagram before it is inlined and returns it without its XML
+  declaration and comments. Raises when it uses an element outside the drawing elements,
+  has an event handler, a link or an entity, or lacks the `role="img"`,
+  `<title>` and `<desc>` that screen readers need.
+  """
+  @spec check_svg!(String.t(), String.t()) :: String.t()
+  def check_svg!(svg, path) do
+    svg =
+      svg
+      |> String.replace(~r/\A\s*<\?xml[^>]*\?>\s*/, "")
+      |> String.replace(~r/<!--.*?-->/s, "")
+      |> String.trim()
+
+    fail = fn why -> raise ArgumentError, "diagram #{path}: #{why}" end
+
+    for [tag] <- Regex.scan(~r/<\s*([A-Za-z][\w:.-]*)/, svg, capture: :all_but_first),
+        tag not in @svg_elements do
+      fail.("element <#{tag}> is not allowed")
+    end
+
+    if svg =~ ~r/<!|\bon\w+\s*=|href\s*=|javascript:|url\s*\(\s*['"]?(?!#)/i,
+      do: fail.("declarations, event handlers, links and external references are not allowed")
+
+    unless svg =~ ~r/\A<svg\b/, do: fail.("must start with <svg>")
+    unless svg =~ ~r/\A<svg[^>]*role="img"/, do: fail.(~s(the <svg> needs role="img"))
+    unless svg =~ ~r/\A<svg[^>]*aria-labelledby="/, do: fail.("the <svg> needs aria-labelledby")
+    unless svg =~ "<title" and svg =~ "<desc", do: fail.("needs a <title> and a <desc>")
+    svg
   end
 
   # Headings h1 to h4 get an id, made the way GitHub makes it, so that the

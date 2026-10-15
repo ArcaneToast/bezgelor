@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 290" width="800" height="290" role="img" aria-labelledby="procs-title procs-desc" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <title id="procs-title">Processes and their mailboxes</title>
+  <desc id="procs-desc">Three connection processes, for players A, B and C, each send messages to one zone instance process. The messages wait in the zone's mailbox, here move, cast, move and leave, and the zone takes them one at a time and updates its own state: players, creatures and the spatial grid. No other process can touch that state directly.</desc>
+  <defs>
+    <marker id="procs-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-tip" d="M0,0 L10,5 L0,10 z" fill="#00F0FF" fill-opacity="0.9"/></marker>
+    <marker id="procs-tip-alt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-tip-alt" d="M0,0 L10,5 L0,10 z" fill="#FF00AA" fill-opacity="0.9"/></marker>
+    <marker id="procs-tip-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-tip-dim" d="M0,0 L10,5 L0,10 z" fill="#FFFFFF" fill-opacity="0.5"/></marker>
+  </defs>
+  <rect class="dg-bg" x="0" y="0" width="800" height="290" fill="#050510"/>
+  <rect class="dg-box" x="20" y="40" width="170" height="52" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="105" y="62.495" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">Connection</text>
+  <text class="dg-sub" x="105" y="79.225" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">player A</text>
+  <polyline class="dg-arrow" points="190,66 430,128" fill="none" stroke="#00F0FF" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#procs-tip)"/>
+  <text class="dg-sub" x="292" y="62" text-anchor="middle" font-size="12" fill="#FFFFFF" fill-opacity="0.68">message</text>
+  <rect class="dg-box" x="20" y="120" width="170" height="52" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="105" y="142.495" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">Connection</text>
+  <text class="dg-sub" x="105" y="159.225" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">player B</text>
+  <polyline class="dg-arrow" points="190,146 430,140" fill="none" stroke="#00F0FF" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#procs-tip)"/>
+  <rect class="dg-box" x="20" y="200" width="170" height="52" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="105" y="222.495" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">Connection</text>
+  <text class="dg-sub" x="105" y="239.225" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">player C</text>
+  <polyline class="dg-arrow" points="190,226 430,152" fill="none" stroke="#00F0FF" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#procs-tip)"/>
+  <rect class="dg-box" x="430" y="30" width="350" height="230" rx="10" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="605" y="58" text-anchor="middle" font-size="15" fill="#00F0FF" font-weight="600">Zone instance (one process)</text>
+  <text class="dg-note" x="452" y="104" text-anchor="start" font-size="12.5" fill="#FFFFFF" fill-opacity="0.6" font-style="italic">mailbox</text>
+  <rect class="dg-box-ext" x="452" y="114" width="64" height="30" rx="8" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text class="dg-head" x="484" y="133.125" text-anchor="middle" font-size="12.5" fill="#00F0FF" font-weight="600">move</text>
+  <rect class="dg-box-ext" x="524" y="114" width="64" height="30" rx="8" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text class="dg-head" x="556" y="133.125" text-anchor="middle" font-size="12.5" fill="#00F0FF" font-weight="600">cast</text>
+  <rect class="dg-box-ext" x="596" y="114" width="64" height="30" rx="8" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text class="dg-head" x="628" y="133.125" text-anchor="middle" font-size="12.5" fill="#00F0FF" font-weight="600">move</text>
+  <rect class="dg-box-ext" x="668" y="114" width="64" height="30" rx="8" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text class="dg-head" x="700" y="133.125" text-anchor="middle" font-size="12.5" fill="#00F0FF" font-weight="600">leave</text>
+  <polyline class="dg-arrow-alt" points="605,144 605,186" fill="none" stroke="#FF00AA" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#procs-tip-alt)"/>
+  <text class="dg-sub" x="612" y="170" text-anchor="start" font-size="12" fill="#FFFFFF" fill-opacity="0.68">one at a time</text>
+  <rect class="dg-box-alt" x="452" y="186" width="306" height="56" rx="8" fill="#12122A" stroke="#FF00AA" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head-alt" x="605" y="210.495" text-anchor="middle" font-size="14" fill="#FF00AA" font-weight="600">its own state</text>
+  <text class="dg-sub" x="605" y="227.225" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">players, creatures, spatial grid</text>
+</svg>

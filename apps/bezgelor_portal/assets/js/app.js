@@ -219,6 +219,31 @@ const initMobileMenu = () => {
   })
 }
 
+// Navigation menus (<details data-nav-dropdown>): they open without JavaScript; with it,
+// opening one closes the others, and Escape or a click outside closes it (Escape returns focus).
+const initNavDropdowns = () => {
+  const menus = Array.from(document.querySelectorAll('details[data-nav-dropdown]'))
+  if (menus.length === 0) return
+
+  menus.forEach(menu => menu.addEventListener('toggle', () => {
+    if (menu.open) menus.forEach(other => { if (other !== menu) other.open = false })
+  }))
+
+  document.addEventListener('click', (e) => {
+    menus.forEach(menu => { if (menu.open && !menu.contains(e.target)) menu.open = false })
+  })
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return
+    menus.forEach(menu => {
+      if (!menu.open) return
+      const hadFocus = menu.contains(document.activeElement)
+      menu.open = false
+      if (hadFocus) menu.querySelector('summary').focus()
+    })
+  })
+}
+
 // Back to top button
 const initBackToTop = () => {
   const btn = document.getElementById('back-to-top')
@@ -257,6 +282,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initGlitchEffect()
   initBackToTop()
   initMobileMenu()
+  initNavDropdowns()
   initMagneticButtons()
   initCardTilt()
 })

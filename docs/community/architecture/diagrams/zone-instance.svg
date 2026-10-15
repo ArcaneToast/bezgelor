@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 430" width="800" height="430" role="img" aria-labelledby="zone-title zone-desc" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <title id="zone-title">Inside a zone instance</title>
+  <desc id="zone-desc">Three connection processes, for players A, B and C, send messages such as move and cast to one Zone.Instance process. The zone instance owns the players (entity, spells, quests), the creatures (Zone.Creatures), a spatial grid of who is near whom, loot and duels, and runs a tick every 250 milliseconds for creature AI, auras and regeneration. It handles one message at a time. It reads the game data in ETS. When something happens it encodes the packet once and sends the same bytes to each player's connection.</desc>
+  <defs>
+    <marker id="zone-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-tip" d="M0,0 L10,5 L0,10 z" fill="#00F0FF" fill-opacity="0.9"/></marker>
+    <marker id="zone-tip-alt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-tip-alt" d="M0,0 L10,5 L0,10 z" fill="#FF00AA" fill-opacity="0.9"/></marker>
+    <marker id="zone-tip-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-tip-dim" d="M0,0 L10,5 L0,10 z" fill="#FFFFFF" fill-opacity="0.5"/></marker>
+  </defs>
+  <rect class="dg-bg" x="0" y="0" width="800" height="430" fill="#050510"/>
+  <rect class="dg-box" x="20" y="50" width="150" height="56" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="95" y="74.495" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">Connection</text>
+  <text class="dg-sub" x="95" y="91.225" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">player A</text>
+  <polyline class="dg-arrow" points="170,78 250,78" fill="none" stroke="#00F0FF" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#zone-tip)"/>
+  <rect class="dg-box" x="20" y="150" width="150" height="56" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="95" y="174.495" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">Connection</text>
+  <text class="dg-sub" x="95" y="191.225" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">player B</text>
+  <polyline class="dg-arrow" points="170,178 250,178" fill="none" stroke="#00F0FF" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#zone-tip)"/>
+  <rect class="dg-box" x="20" y="250" width="150" height="56" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="95" y="274.495" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">Connection</text>
+  <text class="dg-sub" x="95" y="291.225" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">player C</text>
+  <polyline class="dg-arrow" points="170,278 250,278" fill="none" stroke="#00F0FF" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#zone-tip)"/>
+  <text class="dg-sub" x="210" y="70" text-anchor="middle" font-size="12" fill="#FFFFFF" fill-opacity="0.68">move, cast</text>
+  <rect class="dg-box" x="250" y="30" width="330" height="320" rx="10" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="415" y="56" text-anchor="middle" font-size="15" fill="#00F0FF" font-weight="600">Zone.Instance</text>
+  <text class="dg-sub" x="415" y="74" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">one process per {world, instance}</text>
+  <rect class="dg-box-ext" x="270" y="90" width="140" height="60" rx="8" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text class="dg-head" x="340" y="116.495" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">players</text>
+  <text class="dg-sub" x="340" y="133.225" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">entity, quests</text>
+  <rect class="dg-box-ext" x="420" y="90" width="140" height="60" rx="8" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text class="dg-head" x="490" y="116.495" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">creatures</text>
+  <text class="dg-sub" x="490" y="133.225" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">Zone.Creatures</text>
+  <rect class="dg-box-ext" x="270" y="160" width="140" height="60" rx="8" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text class="dg-head" x="340" y="186.495" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">spatial grid</text>
+  <text class="dg-sub" x="340" y="203.225" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">who is near whom</text>
+  <rect class="dg-box-ext" x="420" y="160" width="140" height="60" rx="8" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text class="dg-head" x="490" y="186.495" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">loot, duels</text>
+  <text class="dg-sub" x="490" y="203.225" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">and more</text>
+  <rect class="dg-box-alt" x="270" y="232" width="290" height="60" rx="8" fill="#12122A" stroke="#FF00AA" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head-alt" x="415" y="258.495" text-anchor="middle" font-size="14" fill="#FF00AA" font-weight="600">tick, every 250 ms</text>
+  <text class="dg-sub" x="415" y="275.225" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">creature AI, auras, regeneration</text>
+  <text class="dg-note" x="415" y="326" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.6" font-style="italic">handles one message at a time</text>
+  <rect class="dg-box-alt" x="615" y="110" width="165" height="76" rx="8" fill="#12122A" stroke="#FF00AA" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head-alt" x="697.5" y="136.37" text-anchor="middle" font-size="14" fill="#FF00AA" font-weight="600">Packet</text>
+  <text class="dg-sub" x="697.5" y="153.1" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">encoded once, sent</text>
+  <text class="dg-sub" x="697.5" y="169.35" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">to each connection</text>
+  <polyline class="dg-arrow-alt" points="580,148 615,148" fill="none" stroke="#FF00AA" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#zone-tip-alt)"/>
+  <rect class="dg-box" x="615" y="236" width="165" height="56" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="697.5" y="260.495" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">Game data</text>
+  <text class="dg-sub" x="697.5" y="277.225" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">ETS tables</text>
+  <polyline class="dg-arrow-dim" points="580,264 615,264" fill="none" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="1.6" marker-end="url(#zone-tip-dim)"/>
+  <text class="dg-sub" x="598" y="256" text-anchor="middle" font-size="11.5" fill="#FFFFFF" fill-opacity="0.68">reads</text>
+  <polyline class="dg-arrow-alt" points="697,186 697,205 790,205 790,395 95,395 95,306" fill="none" stroke="#FF00AA" stroke-opacity="0.9" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#zone-tip-alt)"/>
+  <text class="dg-sub" x="400" y="412" text-anchor="middle" font-size="12" fill="#FFFFFF" fill-opacity="0.68">the same bytes go to every player's connection</text>
+</svg>

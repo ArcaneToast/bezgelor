@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 612" width="800" height="612" role="img" aria-labelledby="login-title login-desc" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <title id="login-title">From launch to the world: who says what</title>
+  <desc id="login-desc">A sequence diagram with four columns: the client, the login server (port 6600), the realm server (port 23115) and the world server (port 24000). With the login server: the client sends LoginStart with its email; the server answers with a salt and its SRP6 value B; the client sends KeyData with its value A and proof M1; the server answers with proof M2 and from then on the conversation is encrypted with RC4; the client sends LoginFinish and RequestGameToken and receives a single-use game token. With the realm server: the client sends ClientHelloAuth with its email and the game token; the server answers with ServerRealmInfo carrying the world server's address and a new session key. With the world server: the client sends ClientHelloRealm with the session key, asks for its character list and receives it, selects a character, receives ServerChangeWorld telling it which map to load, and finally sends ClientEnteredWorld.</desc>
+  <defs>
+    <marker id="login-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-tip" d="M0,0 L10,5 L0,10 z" fill="#00F0FF" fill-opacity="0.9"/></marker>
+    <marker id="login-tip-alt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-tip-alt" d="M0,0 L10,5 L0,10 z" fill="#FF00AA" fill-opacity="0.9"/></marker>
+    <marker id="login-tip-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-tip-dim" d="M0,0 L10,5 L0,10 z" fill="#FFFFFF" fill-opacity="0.5"/></marker>
+  </defs>
+  <rect class="dg-bg" x="0" y="0" width="800" height="612" fill="#050510"/>
+  <rect class="dg-box-ext" x="10" y="16" width="140" height="52" rx="8" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text class="dg-head" x="80" y="46.62" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">WildStar client</text>
+  <rect class="dg-box" x="225" y="16" width="150" height="52" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="300" y="38.495" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">Login (STS)</text>
+  <text class="dg-sub" x="300" y="55.225" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">port 6600</text>
+  <rect class="dg-box-alt" x="425" y="16" width="150" height="52" rx="8" fill="#12122A" stroke="#FF00AA" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head-alt" x="500" y="38.495" text-anchor="middle" font-size="14" fill="#FF00AA" font-weight="600">Realm server</text>
+  <text class="dg-sub" x="500" y="55.225" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">port 23115</text>
+  <rect class="dg-box" x="625" y="16" width="150" height="52" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="700" y="38.495" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">World server</text>
+  <text class="dg-sub" x="700" y="55.225" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">port 24000</text>
+  <line class="dg-arrow-dim" x1="80" y1="68" x2="80" y2="600" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="1.2" stroke-dasharray="4 5"/>
+  <line class="dg-arrow-dim" x1="300" y1="68" x2="300" y2="600" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="1.2" stroke-dasharray="4 5"/>
+  <line class="dg-arrow-dim" x1="500" y1="68" x2="500" y2="600" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="1.2" stroke-dasharray="4 5"/>
+  <line class="dg-arrow-dim" x1="700" y1="68" x2="700" y2="600" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="1.2" stroke-dasharray="4 5"/>
+  <polyline class="dg-arrow" points="80,106 296,106" fill="none" stroke="#00F0FF" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#login-tip)"/>
+  <text class="dg-sub" x="190" y="99" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">LoginStart: email</text>
+  <polyline class="dg-arrow" points="300,141 84,141" fill="none" stroke="#00F0FF" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#login-tip)"/>
+  <text class="dg-sub" x="190" y="134" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">salt and B (SRP6)</text>
+  <polyline class="dg-arrow" points="80,176 296,176" fill="none" stroke="#00F0FF" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#login-tip)"/>
+  <text class="dg-sub" x="190" y="169" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">KeyData: A and proof M1</text>
+  <polyline class="dg-arrow" points="300,211 84,211" fill="none" stroke="#00F0FF" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#login-tip)"/>
+  <text class="dg-sub" x="190" y="204" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">proof M2; RC4 from here on</text>
+  <polyline class="dg-arrow" points="80,246 296,246" fill="none" stroke="#00F0FF" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#login-tip)"/>
+  <text class="dg-sub" x="190" y="239" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">LoginFinish, RequestGameToken</text>
+  <polyline class="dg-arrow" points="300,281 84,281" fill="none" stroke="#00F0FF" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#login-tip)"/>
+  <text class="dg-sub" x="190" y="274" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">game token (single use)</text>
+  <polyline class="dg-arrow-alt" points="80,316 496,316" fill="none" stroke="#FF00AA" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#login-tip-alt)"/>
+  <text class="dg-sub" x="240" y="309" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">ClientHelloAuth: email, game token</text>
+  <polyline class="dg-arrow-alt" points="500,351 84,351" fill="none" stroke="#FF00AA" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#login-tip-alt)"/>
+  <text class="dg-sub" x="240" y="344" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">ServerRealmInfo: world address, session key</text>
+  <polyline class="dg-arrow" points="80,386 696,386" fill="none" stroke="#00F0FF" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#login-tip)"/>
+  <text class="dg-sub" x="240" y="379" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">ClientHelloRealm: session key</text>
+  <polyline class="dg-arrow" points="80,421 696,421" fill="none" stroke="#00F0FF" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#login-tip)"/>
+  <text class="dg-sub" x="240" y="414" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">ClientCharacterList</text>
+  <polyline class="dg-arrow" points="700,456 84,456" fill="none" stroke="#00F0FF" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#login-tip)"/>
+  <text class="dg-sub" x="240" y="449" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">ServerCharacterList</text>
+  <polyline class="dg-arrow" points="80,491 696,491" fill="none" stroke="#00F0FF" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#login-tip)"/>
+  <text class="dg-sub" x="240" y="484" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">ClientCharacterSelect</text>
+  <polyline class="dg-arrow" points="700,526 84,526" fill="none" stroke="#00F0FF" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#login-tip)"/>
+  <text class="dg-sub" x="240" y="519" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">ServerChangeWorld: load this map</text>
+  <polyline class="dg-arrow" points="80,561 696,561" fill="none" stroke="#00F0FF" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#login-tip)"/>
+  <text class="dg-sub" x="240" y="554" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">ClientEnteredWorld</text>
+</svg>
