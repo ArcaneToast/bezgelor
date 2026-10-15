@@ -218,6 +218,46 @@ defmodule BezgelorWorld.Tradeskills do
     end
   end
 
+  @doc """
+  Teach a tradeskill without a trainer or a fee (a quest reward, Quest2RewardType_GrantTradeskill).
+  `character` is `%{id, name}`. It takes a free slot; a character with both primary
+  slots taken is refused (`:max_tradeskills`: the quest cannot choose which to drop),
+  and so is one that already has it (`:already_known`), which callers treat as nothing to do.
+  Returns `{:ok, packets}` (ServerProfessionUpdate and the novice tool) or `{:error, reason}`.
+  """
+  @spec grant(map(), non_neg_integer(), atom()) :: {:ok, [struct()]} | {:error, atom()}
+  def grant(%{id: cid} = character, tradeskill_id, source) do
+    case Rules.learn(list(cid), tradeskill_id, 0, %{credits: 0}) do
+      {:ok, result} ->
+        Db.put_tradeskill(cid, tradeskill_id, Map.take(result.learned, [:xp, :active, :talent_points, :talents]))
+
+        Events.emit(:tradeskill_learned, %{
+          character_id: cid,
+          tradeskill_id: tradeskill_id,
+          dropped_tradeskill_id: nil,
+          cost: 0,
+          relearn: result.relearn,
+          source: source
+        })
+
+        :telemetry.execute([:bezgelor, :tradeskill, :granted], %{count: 1}, %{tradeskill_id: tradeskill_id, source: source})
+        Logger.info("[Tradeskill] #{character[:name] || cid} was taught #{Data.name(tradeskill_id)} (#{source})", character_id: cid)
+
+        publish_tiers(cid, tradeskill_id, 1, Rules.tier(tradeskill_id, result.learned.xp))
+
+        update = %P.ServerProfessionUpdate{profession: Rules.profession(result.learned)}
+        {:ok, [update | BezgelorWorld.Harvest.StarterTools.grant(cid, tradeskill_id)]}
+
+      {:error, reason} = error ->
+        Logger.warning(
+          "[Tradeskill] #{character[:name] || cid} not taught #{Data.name(tradeskill_id)} (#{source}): #{reason}",
+          character_id: cid
+        )
+
+        error
+    end
+  end
+
   # Pay in credits (:gold, CurrencyType 1) or crafting vouchers (CurrencyType 4).
   defp pay(cid, cost, reason \\ :tradeskill_relearn, field \\ :gold, currency_type \\ @currency_credits)
   defp pay(_cid, 0, _reason, _field, _type), do: {:ok, []}

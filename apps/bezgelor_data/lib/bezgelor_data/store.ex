@@ -299,6 +299,7 @@ defmodule BezgelorData.Store do
     :reward_tracks,
     :reward_track_rewards,
     :daily_login_rewards,
+    :reward_rotation_essences,
     # Instance portals (InstancePortal.tbl, F4)
     :instance_portals,
     # Matching (group finder): MatchingGameMap / MatchingGameType / MatchingRandomReward
@@ -1723,6 +1724,14 @@ defmodule BezgelorData.Store do
   def get_daily_login_reward(id), do: get(:daily_login_rewards, id)
 
   @doc """
+  RewardRotationEssence row by id: an account currency (`accountCurrencyTypeId`, 15 to 18 the
+  Primal Matrix essences) a reward rotation can pay, with the `minPlayerLevel` and
+  `worldDifficultyFlags` (1 normal, 2 veteran) it applies to.
+  """
+  @spec get_reward_rotation_essence(non_neg_integer()) :: {:ok, map()} | :error
+  def get_reward_rotation_essence(id), do: get(:reward_rotation_essences, id)
+
+  @doc """
   GuildPerk row by id (`purchaseInfluenceCost`, `activateInfluenceCost`,
   `spell4IdActivate`, `guildPerkIdRequired00..02`, `achievementIdRequired`,
   `luaName`, text ids for title and description).
@@ -2491,6 +2500,7 @@ defmodule BezgelorData.Store do
       fn -> load_client_table(:reward_tracks, "RewardTrack.json", "rewardtrack") end,
       fn -> load_client_table(:reward_track_rewards, "RewardTrackRewards.json", "rewardtrackrewards") end,
       fn -> load_client_table(:daily_login_rewards, "DailyLoginReward.json", "dailyloginreward") end,
+      fn -> load_client_table(:reward_rotation_essences, "RewardRotationEssence.json", "rewardrotationessence") end,
       fn -> load_client_table(:instance_portals, "InstancePortal.json", "instanceportal") end,
       fn -> load_client_table(:matching_game_maps, "MatchingGameMap.json", "matchinggamemap") end,
       fn -> load_client_table(:matching_game_types, "MatchingGameType.json", "matchinggametype") end,

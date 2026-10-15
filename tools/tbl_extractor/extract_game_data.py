@@ -338,6 +338,13 @@ TABLE_CONFIG = {
         'transform': lambda records: records,
         'compact': True
     },
+    # Account currencies the reward rotations can pay (Quest2Reward type 10 RotationEssence)
+    'RewardRotationEssence.tbl': {
+        'output': 'RewardRotationEssence.json',
+        'key': 'rewardrotationessence',
+        'transform': lambda records: records,
+        'compact': True
+    },
     # DailyLoginReward has a lower-case `id` column; the loader wants `ID`.
     'DailyLoginReward.tbl': {
         'output': 'DailyLoginReward.json',

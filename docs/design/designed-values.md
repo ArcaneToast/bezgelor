@@ -1113,6 +1113,27 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   `reward_entry/2`, `zone/player_quests.ex` `perform/2`, `quest/store.ex` `add_account_currency/4`. Status:
   designed (to confirm in the client: the Omnibits count after "A Claim to Stake").
 
+- **A rotation essence quest reward (Quest2Reward type 10, the 86 level 50 dailies and weeklies: `objectId` 0,
+  `objectAmount` 24, 40 or 240) pays the amount in the essence of the day, chosen by `rem(quest day, essences)` over
+  the distinct AccountCurrencyTypes of the `RewardRotationEssence` rows the character's level allows (15 Crimson,
+  16 Cobalt, 17 Viridian, 18 Violet; sorted by id), the quest day turning over at 10:00 UTC, the dailies' reset**
+  (#401). The reward has no currency of its own: retail paid what the reward rotation had on offer, and the rotation
+  schedule is a server table the client does not have, so which essence is on offer on a day is ours. Everyone gets
+  the same essence on the same day and the four take turns. It is paid to the account like type 7 (one of the
+  turn-in's writes, ServerAccountCurrencyGrant). Not done: the premium `RotationEssences` reward property (38) that
+  multiplies it for Signature accounts, the group finder's featured list (`ServerRewardRotations` stays empty) and
+  the locked-reward marker for the day (`ServerRewardRotationLockedAdd`). A character below the rows' level (50) gets
+  nothing and the log says so. Where: `rewards/rotation_essence.ex`, `zone/player_quests.ex` `perform/2`,
+  `quest/quest_log.ex` `reward_entry/2`. Status: guess (client check: do the dailies pay a different essence on
+  consecutive days?).
+
+- **A tradeskill quest reward (Quest2Reward type 5, quest 6380, `objectId` 21 Tailor) teaches the tradeskill for free
+  when the turn-in is done, and tells the client by ServerProfessionUpdate, like learning at a trainer** (#401). The
+  client's Dialog and CommDisplay addons list the reward by its tradeskill name; whether retail swapped a tradeskill
+  out for it is not known. A character with both primary slots taken, or that already has the tradeskill, gets
+  nothing (the quest still completes and the log says why): the quest cannot choose which tradeskill to drop. Where:
+  `tradeskills.ex` `grant/3`, `zone/player_quests.ex` `perform/2`. Status: designed.
+
 - **Area objectives** (EnterArea, marker-only ActivateEntity) complete when the
   player is inside a `worldLocationsIdIndicator` WorldLocation2 marker:
   horizontal distance <= max(radius, **15**), vertical <= `maxVerticalDistance`
