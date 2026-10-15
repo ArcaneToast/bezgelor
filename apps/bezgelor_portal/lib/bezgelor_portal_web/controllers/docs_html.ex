@@ -26,7 +26,7 @@ defmodule BezgelorPortalWeb.DocsHTML do
       <div class="gaming-mesh"></div>
       <div class="hero-gaming-content">
         <.breadcrumb trail={@trail} />
-        <h1 class="hero-gaming-title text-white">{@title}</h1>
+        <h1 id={CommunityDocs.Markdown.heading_slug(@title)} class="hero-gaming-title text-white">{@title}</h1>
         <p :if={@subtitle} class="hero-gaming-subtitle">{@subtitle}</p>
       </div>
     </section>
@@ -93,7 +93,8 @@ defmodule BezgelorPortalWeb.DocsHTML do
     do: "Architecture walkthrough, part #{i} of #{length(pages) - 1}"
 
   @doc """
-  A rendered document without its first `<h1>`: the page header shows the title.
+  A rendered document without its first `<h1>`: the page header shows the title
+  (with the same id, so links to it still land).
   """
   def without_title(html), do: String.replace(html, ~r/\A\s*<h1\b[^>]*>.*?<\/h1>/s, "", global: false)
 

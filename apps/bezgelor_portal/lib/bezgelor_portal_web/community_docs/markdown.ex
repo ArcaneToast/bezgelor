@@ -130,13 +130,20 @@ defmodule BezgelorPortalWeb.CommunityDocs.Markdown do
     end)
   end
 
-  @svg_elements ~w(svg title desc defs marker g rect circle ellipse line polyline polygon path text tspan)
+  # Only what the diagrams use: shapes, text and arrowhead markers.
+  @svg_elements ~w(svg title desc defs marker rect line polyline path text)
+  @svg_attributes ~w(xmlns viewBox width height role aria-labelledby id class font-family
+                     x y x1 y1 x2 y2 rx points d fill fill-opacity stroke stroke-opacity
+                     stroke-width stroke-dasharray marker-start marker-end markerWidth
+                     markerHeight markerUnits refX refY orient text-anchor font-size
+                     font-weight font-style)
 
   @doc """
   Checks a diagram before it is inlined and returns it without its XML
-  declaration and comments. Raises when it uses an element outside the drawing elements,
-  has an event handler, a link or an entity, or lacks the `role="img"`,
-  `<title>` and `<desc>` that screen readers need.
+  declaration and comments. Raises when it uses an element or attribute outside
+  the allowlists above (so no scripts, styles, event handlers or links), refers
+  to anything but its own markers (`url(#id)`), has an entity or a declaration,
+  or lacks the `role="img"`, `<title>` and `<desc>` that screen readers need.
   """
   @spec check_svg!(String.t(), String.t()) :: String.t()
   def check_svg!(svg, path) do
@@ -148,13 +155,22 @@ defmodule BezgelorPortalWeb.CommunityDocs.Markdown do
 
     fail = fn why -> raise ArgumentError, "diagram #{path}: #{why}" end
 
-    for [tag] <- Regex.scan(~r/<\s*([A-Za-z][\w:.-]*)/, svg, capture: :all_but_first),
-        tag not in @svg_elements do
-      fail.("element <#{tag}> is not allowed")
-    end
+    if svg =~ ~r/<!|<\?|&(?!(amp|lt|gt|quot|apos|#\d+);)/,
+      do: fail.("declarations, processing instructions and entities are not allowed")
 
-    if svg =~ ~r/<!|\bon\w+\s*=|href\s*=|javascript:|url\s*\(\s*['"]?(?!#)/i,
-      do: fail.("declarations, event handlers, links and external references are not allowed")
+    for [tag, attrs] <- Regex.scan(~r/<\s*([A-Za-z][\w:.-]*)([^>]*)>/, svg, capture: :all_but_first) do
+      unless tag in @svg_elements, do: fail.("element <#{tag}> is not allowed")
+
+      for [name, value] <- Regex.scan(~r/([\w:.-]+)\s*=\s*"([^"]*)"/, attrs, capture: :all_but_first) do
+        unless name in @svg_attributes, do: fail.("attribute #{name} on <#{tag}> is not allowed")
+
+        if value =~ ~r/url\(/ and not (value =~ ~r/\Aurl\(#[\w-]+\)\z/),
+          do: fail.("only url(#id) references are allowed (#{name} on <#{tag}>)")
+      end
+
+      leftover = Regex.replace(~r/([\w:.-]+)\s*=\s*"[^"]*"|\/|\s/, attrs, "")
+      unless leftover == "", do: fail.("unreadable attributes on <#{tag}>: #{leftover}")
+    end
 
     unless svg =~ ~r/\A<svg\b/, do: fail.("must start with <svg>")
     unless svg =~ ~r/\A<svg[^>]*role="img"/, do: fail.(~s(the <svg> needs role="img"))
