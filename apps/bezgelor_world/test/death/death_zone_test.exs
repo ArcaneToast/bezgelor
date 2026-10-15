@@ -38,7 +38,15 @@ defmodule BezgelorWorld.DeathZoneTest do
 
   defp die(zone, guid) do
     assert {:ok, :killed} = Instance.death_admin(zone, guid, :kill)
-    show(await_packet(:server_resurrection_show))
+    await_dead_show()
+  end
+
+  # The death window, skipping the "alive" show a previous wake left in the inbox.
+  defp await_dead_show do
+    case show(await_packet(:server_resurrection_show)) do
+      %{dead: 1} = s -> s
+      _alive -> await_dead_show()
+    end
   end
 
   # ServerResurrectionShow's fields (client unpack 0x14008def0).
