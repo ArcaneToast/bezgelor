@@ -1,0 +1,113 @@
+defmodule BezgelorWorld.Zone.SpawnOverlap do
+  @moduledoc """
+  Two spawns of one creature at one spot are two units drawn on top of each other:
+  the client shows them flickering, and a click can land on either. This finds them
+  (pure functions over spawn definitions, the shape of `creature_spawns.json`
+  entries) and says which one to keep.
+
+    * a designed spawn (`designed: true`, `BezgelorWorld.DesignedSpawns`) that lands
+      within 1 m of a spawn of the same creature in the world data: the captured
+      one is retail's, the designed one goes (`@designed_radius`);
+    * two captured spawns of the same creature and entity type within 5 cm
+      (`@capture_radius`): one unit captured twice, the later one goes. Captured
+      units further apart than that are separate units, even when only 0.5 m
+      apart (the captures have 156 such pairs, for example creature 16623 twice, 0.5 m apart vertically), and stay.
+
+  `BezgelorWorld.Zone.Creatures` drops the later one at load and logs it under
+  `[Spawns]`; a test over every world (`spawn_overlap_test.exs`) keeps the data clean,
+  so the load-time drop is a safety net, not the fix.
+  """
+
+  @designed_radius 1.0
+  @capture_radius 0.05
+
+  @type spawn_def :: map()
+
+  @doc "The radius (metres) within which a designed spawn counts as a captured one."
+  def designed_radius, do: @designed_radius
+
+  @doc "The radius (metres) within which two captured spawns count as one unit."
+  def capture_radius, do: @capture_radius
+
+  @doc """
+  Overlapping pairs `{kept, dropped, distance}` among `defs`. A designed spawn is
+  always the one dropped; of two captured spawns the later one.
+  """
+  @spec overlaps([spawn_def()]) :: [{spawn_def(), spawn_def(), float()}]
+  def overlaps(defs) do
+    for {kept, dropped, d} <- indexed_overlaps(defs), do: {elem(kept, 0), elem(dropped, 0), d}
+  end
+
+  @doc "`defs` without the spawns `overlaps/1` drops, and the dropped pairs for logging."
+  @spec reject_overlapping([spawn_def()]) ::
+          {[spawn_def()], [{spawn_def(), spawn_def(), float()}]}
+  def reject_overlapping(defs) do
+    pairs = indexed_overlaps(defs)
+    dropped = MapSet.new(pairs, fn {_kept, {_def, index}, _d} -> index end)
+
+    kept =
+      defs
+      |> Enum.with_index()
+      |> Enum.reject(fn {_def, index} -> MapSet.member?(dropped, index) end)
+      |> Enum.map(&elem(&1, 0))
+
+    {kept, for({{k, _}, {d, _}, dist} <- pairs, do: {k, d, dist})}
+  end
+
+  defp indexed_overlaps(defs) do
+    defs
+    |> Enum.with_index()
+    |> Enum.group_by(fn {s, _i} -> s.creature_id end)
+    |> Enum.flat_map(fn {_creature, group} -> group_overlaps(group) end)
+  end
+
+  # A group is one creature's spawns in one world: small (a handful, sometimes a few
+  # hundred for ambient critters), so comparing neighbours after sorting by x is cheap.
+  defp group_overlaps(group) when length(group) < 2, do: []
+
+  defp group_overlaps(group) do
+    group
+    |> Enum.sort_by(fn {s, i} -> {hd(s.position), i} end)
+    |> scan([])
+  end
+
+  defp scan([], acc), do: Enum.reverse(acc)
+
+  defp scan([{s, _} = a | rest], acc) do
+    [x | _] = s.position
+
+    found =
+      rest
+      |> Enum.take_while(fn {t, _} -> hd(t.position) - x <= @designed_radius end)
+      |> Enum.flat_map(fn b -> pair(a, b) end)
+
+    scan(rest, Enum.reverse(found, acc))
+  end
+
+  # `a` and `b` are `{spawn_def, index}`; the result is `[{kept, dropped, distance}]`
+  # or `[]`. Equal captured spawns drop the one with the higher index (the later one).
+  defp pair({a, ai} = ia, {b, bi} = ib) do
+    d = distance(a.position, b.position)
+    a_designed = Map.get(a, :designed, false)
+    b_designed = Map.get(b, :designed, false)
+
+    cond do
+      a_designed and not b_designed and d <= @designed_radius ->
+        [{ib, ia, d}]
+
+      b_designed and not a_designed and d <= @designed_radius ->
+        [{ia, ib, d}]
+
+      d <= @capture_radius and a_designed == b_designed and
+          Map.get(a, :entity_type) == Map.get(b, :entity_type) ->
+        if ai < bi, do: [{ia, ib, d}], else: [{ib, ia, d}]
+
+      true ->
+        []
+    end
+  end
+
+  defp distance([x1, y1, z1], [x2, y2, z2]) do
+    :math.sqrt((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2) + (z1 - z2) * (z1 - z2))
+  end
+end

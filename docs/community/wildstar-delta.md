@@ -22,7 +22,7 @@ Data records: **reference 894, derived 11164, guess 7880** (19938 records).
 | Game area | reference | derived | guess | chosen in code (guess / all) |
 |---|---:|---:|---:|---:|
 | Instances and bosses | 568 | 10180 | 6701 | 31 / 190 |
-| Open world and spawns | 7 | 315 | 115 | 12 / 79 |
+| Open world and spawns | 7 | 315 | 115 | 14 / 81 |
 | Quests, paths and progression | 86 | 157 | 280 | 18 / 128 |
 | New player experience | 0 | 43 | 94 | 5 / 23 |
 | PvP | 4 | 23 | 30 | 24 / 63 |
@@ -32,7 +32,7 @@ Data records: **reference 894, derived 11164, guess 7880** (19938 records).
 | Combat and classes | 0 | 0 | 0 | 32 / 148 |
 | Social | 0 | 0 | 0 | 12 / 99 |
 | Server and tooling | 0 | 1 | 0 | 295 / 578 |
-| **All** | 894 | 11164 | 7880 | 463 / 1582 |
+| **All** | 894 | 11164 | 7880 | 465 / 1584 |
 
 ## Instances and bosses
 
@@ -7074,11 +7074,13 @@ None.
 
 ### Chosen in code
 
-79 entries in the designed-values register: 12 guess or to tune, 55 designed with a stated basis, 7 deviations from NexusForever, 5 taken from the client.
+81 entries in the designed-values register: 14 guess or to tune, 55 designed with a stated basis, 7 deviations from NexusForever, 5 taken from the client.
 
-**Designed spawns (#102)**: 10 entries, 1 guess or to tune.
+**Designed spawns (#102)**: 12 entries, 3 guess or to tune.
 
 * A Soldier holdout whose beacon the captures lack gets it at the mission's location (designed (guess for the exact spot))
+* Two spawns of one creature at one spot are one too many (designed (1 m and 5 cm to tune if a legitimate pair is ever lost))
+* A unit whose capture has no ActivePropId is sent without a world placement (basis unknown, to check with a Dominion character at the Illium terminal)
 
 **Mounts**: 6 entries, 0 guess or to tune.
 

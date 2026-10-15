@@ -1493,6 +1493,23 @@ its position.
 - **The Combat Training Room's creatures (M.A.C. 70967, Holo-Assailants 70975
   and 71386) are not placed in the open world**: they belong to the instance
   (see "Combat Training Room (#103)"). Status: designed.
+- **Two spawns of one creature at one spot are one too many** (2026-10-14,
+  the Field Assignment Terminal report): at load `Zone.Creatures` drops a
+  designed spawn that lands within 1 m of a spawn of the same creature in the
+  world data, and the later of two captures of the same creature and entity
+  type within 5 cm (`BezgelorWorld.Zone.SpawnOverlap`), and logs each under
+  `[Spawns]`; `test/semantics/spawn_overlap_test.exs` runs the same check over
+  every world so the data stays clean. Basis: a designed position comes from a
+  quest receiver location or map marker and is only good to a metre or so,
+  while 156 captured pairs 0.5 m apart exist and are separate units, and the
+  four pairs at 0 m (tutorial worlds 3404 and 3460) are one unit captured twice
+  (identical stats and spline). Radii are ours. Status: designed (1 m and 5 cm
+  to tune if a legitimate pair is ever lost).
+- **A unit whose capture has no ActivePropId is sent without a world
+  placement** (the Illium Field Assignment Terminal, 44700, whose capture
+  predates the column): we cannot know if it stands on a prop of the client's
+  world. Basis: none; NexusForever does the same. Status: basis unknown, to
+  check with a Dominion character at the Illium terminal.
 - **Still blocked after this:** 14 of 301 quests in the static check, none for
   want of a spawn: the Support Training quests until #103, six objectives of
   types 10/14 that name no creature, four location objectives without a map
