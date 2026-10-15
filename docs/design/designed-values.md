@@ -1421,6 +1421,16 @@ its position.
   is NonPlayer (0) for all, also for objects. Status: designed; client check
   pending for the objects (Signal Flares, Radar Dishes: do they look right and
   can they be used?).
+- **A chain quest whose giver is also its receiver, and has no spawn in the
+  world, gets the NPC at the quest's receiver location** (Quest2
+  `WorldLocation2IdReceiver`; role `giver`): 25 NPCs in the levelling zones
+  (Queen Myala Everstar for "Save the Keepers" and "Mender Bender", Kezrek
+  Warbringer and Mondo Zax at Crimson Isle, Daniel Bronson and Kit Brinny in
+  Galeras, Agent Marcus and Agent Lex in the Eastern continent). Only quests
+  that follow another quest (`preq_quest0`), of level 15 or less, in a
+  levelling zone (the tool's `LEVELLING_ZONES`); event, holiday and capital
+  quests are left out. Basis: the client's own pointer to where the NPC stands
+  when the quest is handed in; the capture never saw the NPC. Status: designed.
 - **A Soldier holdout whose beacon the captures lack gets it at the mission's
   location** (PathMission target data: the holdout's WorldLocation2; role
   `beacon`, quest id 0): seven in the worlds above (Levian Bay's 1356, five of

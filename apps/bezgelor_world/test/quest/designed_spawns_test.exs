@@ -17,7 +17,7 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
 
   test "every designed spawn says where its position comes from and names a real creature" do
     for {world, spawns} <- DesignedSpawns.all(), s <- spawns do
-      assert world in [426, 51, 990, 1387, 22]
+      assert world in [426, 51, 990, 1387, 870, 22]
       assert is_binary(s.label) and s.label != ""
       assert {:ok, _} = BezgelorData.Store.get_creature_full(s.creature_id)
       assert [_, _, _] = s.position
@@ -66,6 +66,13 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
     assert_in_delta x, -1710.8, 0.01
     assert_in_delta z, -6054.7, 0.01
     assert label =~ "holdout path mission 1356"
+  end
+
+  test "a chain quest's giver the captures lack stands at the receiver location (Save the Keepers 6304: Queen Myala Everstar 28789, who then gives Mender Bender 6306)" do
+    assert 28_789 in DesignedSpawns.creature_ids(990)
+    assert [%{label: label, quest_id: 6304}] = Enum.filter(DesignedSpawns.for_world(990), &(&1.creature_id == 28_789))
+    assert label =~ "giver is its receiver"
+    assert 28_789 in Relations.givers(6306)
   end
 
   test "the Combat Training Room's creatures are not in the open world (#103)" do
