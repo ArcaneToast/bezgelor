@@ -69,11 +69,13 @@ defmodule BezgelorWorld.Travel.TeleportTest do
       CharacterSelectHandler.handle(<<character.id::little-64>>, state)
 
     assert [{:server_world_enter, _} | _] = packets
-    # At login: ServerPlayerCreate in the map entry, ServerQuestInit at world entry.
+    # At login: ServerPlayerCreate and ServerQuestInit both in the map entry, before the
+    # client reports it entered the world (its communicator calls read the quest log then).
     assert :server_player_create in opcodes(packets)
+    assert :server_quest_list in opcodes(packets)
     {:reply_multi_world_encrypted, entry, state} = WorldEntryHandler.handle(<<>>, state)
     assert {:server_player_entered_world, _} = List.last(entry)
-    assert :server_quest_list in opcodes(entry)
+    refute :server_quest_list in opcodes(entry)
     state
   end
 
