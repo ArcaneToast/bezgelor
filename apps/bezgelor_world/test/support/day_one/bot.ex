@@ -28,6 +28,10 @@ defmodule BezgelorWorld.DayOne.Bot do
   alias BezgelorWorld.Zone.Instance
   alias BezgelorWorld.Quest.{QuestLog, Store}
 
+  # WorldZone -> teleporter creature of the Combat Training Room (used before
+  # travelling and when entering; defined up here for the early use).
+  @training_teleporters %{4819 => 71_124, 4821 => 71_123}
+
   # QuestState
   @accepted 1
   @achieved 2
@@ -1006,8 +1010,27 @@ defmodule BezgelorWorld.DayOne.Bot do
     log
     |> active()
     |> Enum.filter(&(&1.state == @accepted and not MapSet.member?(s.given_up, &1.id)))
+    # A Support Training quest whose room portal is above the character's level
+    # (the Combat Training Room teleporters are minLevel 6) waits: attempting it
+    # would only collect wrong-level refusals and give the quest up for good.
+    |> Enum.reject(&(portal_too_high?(s, &1.id)))
     |> Enum.sort_by(fn q -> {quest_level_of(q.id), q.id} end)
     |> List.first()
+  end
+
+  defp portal_too_high?(s, quest_id) do
+    case Knowledge.support_room(quest_id) do
+      nil -> false
+      zone_id ->
+        portal = Map.get(@training_teleporters, zone_id)
+
+        with {:ok, %{instancePortalId: id}} when id != nil <- BezgelorData.Store.get_creature_full(portal),
+             {:ok, %{minLevel: min}} when min != nil and min > 0 <- BezgelorData.Store.get_instance_portal(id) do
+          current_level(s) < min
+        else
+          _ -> false
+        end
+    end
   end
 
   defp quest_level_of(quest_id) do
@@ -1735,10 +1758,9 @@ defmodule BezgelorWorld.DayOne.Bot do
   # The Combat Training Room's teleporter of each room (Creature2): Tanking 4819 and
   # Healing 4821. The Celestion rooms (4820, 4822) have no teleporter spawn and no
   # room yet, so their quests are left alone (a finding, not worked on).
-  @training_teleporters %{4819 => 71_124, 4821 => 71_123}
-  @interaction_instance_portal 0x24
   # Training dummies: the Holo-Assailants hit and the M.A.C. healed, not defeated.
   @healing_dummies [70_966, 70_967]
+  @interaction_instance_portal 0x24
 
   defp support_training_feasible?(quest_id, ctx) do
     case Knowledge.support_room(quest_id) do
