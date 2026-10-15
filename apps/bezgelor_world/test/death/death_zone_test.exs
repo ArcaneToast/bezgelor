@@ -54,6 +54,20 @@ defmodule BezgelorWorld.DeathZoneTest do
     %{ghost: ghost, cost: cost, countdown: countdown, dead: dead, flags: flags, caster: caster, wake_here_ms: wake_here, force_ms: force}
   end
 
+  # ServerMovementControl: ticket 32, immediate 1, unit 32 (client unpack 0x1400b09d0).
+  defp control_unit(payload) do
+    {:ok, _ticket, r} = PacketReader.read_bits(PacketReader.new(payload), 32)
+    {:ok, _immediate, r} = PacketReader.read_bits(r, 1)
+    {:ok, unit, _} = PacketReader.read_bits(r, 32)
+    unit
+  end
+
+  # ServerEntityDestroy: unit 32 first.
+  defp destroyed(payload) do
+    {:ok, unit, _} = PacketReader.read_bits(PacketReader.new(payload), 32)
+    unit
+  end
+
   defp health(zone, guid) do
     {:ok, e} = Instance.get_entity(zone, guid)
     e.health
@@ -84,6 +98,54 @@ defmodule BezgelorWorld.DeathZoneTest do
       Instance.resurrect(zone, guid, Death.flag(:wake_here))
       assert show(await_packet(:server_resurrection_show)).countdown in 4_000..5_000
       assert health(zone, guid) == 0
+    end
+
+    test "waking: the dialog told the player is alive, control back to the body, then the ghost goes" do
+      rules(:gentle, %{countdown_ms: 0})
+      zone = open_world()
+      Wallet.set_memory(7_701, 1_000)
+      guid = enter(zone, connection(), character: [level: @level])
+      collect_packets(200)
+
+      # Dying: the ghost appears and the player controls it.
+      assert {:ok, :killed} = Instance.death_admin(zone, guid, :kill)
+      died = collect_packets(300)
+      ops = Enum.map(died, &elem(&1, 0))
+      assert :server_entity_death_state in ops and :server_entity_create in ops
+      {_, control} = Enum.find(died, &(elem(&1, 0) == :server_movement_control))
+      {_, show_payload} = Enum.find(died, &(elem(&1, 0) == :server_resurrection_show))
+      ghost = show(show_payload).ghost
+      assert ghost != 0 and ghost != guid
+      assert control_unit(control) == ghost
+
+      Instance.resurrect(zone, guid, Death.flag(:wake_here))
+      woke = collect_packets(300)
+      ops = Enum.map(woke, &elem(&1, 0))
+      order = fn op -> Enum.find_index(ops, &(&1 == op)) end
+
+      {_, alive} = Enum.find(woke, &(elem(&1, 0) == :server_resurrection_show))
+      assert show(alive).dead == 0
+      {_, back} = Enum.find(woke, &(elem(&1, 0) == :server_movement_control))
+      assert control_unit(back) == guid
+      {_, destroy} = Enum.find(woke, &(elem(&1, 0) == :server_entity_destroy))
+      assert destroyed(destroy) == ghost
+
+      # The death state, then the alive dialog state, then control, and only then the destroy.
+      assert order.(:server_entity_death_state) < order.(:server_resurrection_show)
+      assert order.(:server_resurrection_show) < order.(:server_movement_control)
+      assert order.(:server_movement_control) < order.(:server_entity_destroy)
+    end
+
+    test "a Holo-Crypt wake in the same world asks the connection for the full world change" do
+      rules(:gentle, %{countdown_ms: 0})
+      zone = open_world()
+      guid = enter(zone, connection(), character: [level: @level])
+      collect_packets(200)
+
+      die(zone, guid)
+      Instance.resurrect(zone, guid, Death.flag(:holocrypt))
+      assert_receive {:teleport_to, %{source: :holocrypt, world_id: @northern_wilds, world_change: true} = location}, 2_000
+      refute BezgelorProtocol.Teleport.in_world?(%{world_id: @northern_wilds, entity_guid: guid, instance_id: 1}, location)
     end
 
     test "Wake Here after the countdown: paid, half health, then a 2 min cooldown and the token option" do

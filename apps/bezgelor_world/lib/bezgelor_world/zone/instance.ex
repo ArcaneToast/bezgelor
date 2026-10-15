@@ -3156,9 +3156,14 @@ defmodule BezgelorWorld.Zone.Instance do
         rez_health: health
       })
 
+      # Control back to the body before the ghost goes: the client's movement
+      # control handler (0x14057a630) reads the unit it controls, so it must
+      # never be one already destroyed. The alive dialog state comes first.
+      DeathHooks.send_alive(state, guid)
+
       if ghost_guid do
-        send_packet_to_players(state, %ServerEntityDestroy{guid: ghost_guid})
         set_control(state, guid, connection, guid)
+        send_packet_to_players(state, %ServerEntityDestroy{guid: ghost_guid})
       end
 
       put_in(state.player_info[guid].ghost, nil)
