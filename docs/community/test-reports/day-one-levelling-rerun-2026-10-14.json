@@ -633,6 +633,143 @@
       }
     },
     {
+      "file": "day-one-esper-strict-2026-10-14-aurin-2h-arboretum.json",
+      "class": "esper",
+      "faction": "Exile",
+      "race": "aurin",
+      "commit": "11203e63",
+      "result": "stopped",
+      "final_level": 11,
+      "runtime_s": 7220.9,
+      "deaths": 34,
+      "quests_completed": 103,
+      "quests_attempted": 117,
+      "level_at_s": {
+        "3": 3.8,
+        "4": 232.9,
+        "5": 1243.6,
+        "6": 1626.1,
+        "7": 2348.3,
+        "8": 3005.7,
+        "9": 4239.0,
+        "10": 5057.7,
+        "11": 6037.0
+      },
+      "seconds_per_level": {
+        "3": 229.1,
+        "4": 1010.7,
+        "5": 382.5,
+        "6": 722.2,
+        "7": 657.4,
+        "8": 1233.3,
+        "9": 818.7,
+        "10": 979.3
+      },
+      "open_quests": [
+        {
+          "id": 7540,
+          "title": "Elderoot's Request",
+          "level": 4,
+          "state": "accepted"
+        },
+        {
+          "id": 6671,
+          "title": "A Fiery Escape",
+          "level": 6,
+          "state": "accepted"
+        },
+        {
+          "id": 3777,
+          "title": "By Leaps and Bounds",
+          "level": 6,
+          "state": "accepted"
+        },
+        {
+          "id": 10072,
+          "title": "Support Training: Healing",
+          "level": 6,
+          "state": "accepted"
+        },
+        {
+          "id": 7613,
+          "title": "WANTED: Grevitch the Gruesome [GROUP 2+]",
+          "level": 8,
+          "state": "accepted"
+        },
+        {
+          "id": 6667,
+          "title": "Moodoo Voodoo",
+          "level": 8,
+          "state": "accepted"
+        },
+        {
+          "id": 4952,
+          "title": "DRED Reckoning",
+          "level": 8,
+          "state": "accepted"
+        },
+        {
+          "id": 3765,
+          "title": "He's the Brains",
+          "level": 8,
+          "state": "accepted"
+        },
+        {
+          "id": 7001,
+          "title": "WANTED: Gormash the Lopp-Crusher [GROUP 2+]",
+          "level": 9,
+          "state": "accepted"
+        },
+        {
+          "id": 7025,
+          "title": "Sylvan Test of Heart",
+          "level": 9,
+          "state": "accepted"
+        },
+        {
+          "id": 6972,
+          "title": "Caretaker Showdown",
+          "level": 10,
+          "state": "accepted"
+        },
+        {
+          "id": 5408,
+          "title": "A Grim Inquisition",
+          "level": 11,
+          "state": "accepted"
+        },
+        {
+          "id": 4743,
+          "title": "Fiery Vengeance",
+          "level": 11,
+          "state": "accepted"
+        },
+        {
+          "id": 4029,
+          "title": "Choppin' Down Stumpkins",
+          "level": 11,
+          "state": "achieved"
+        }
+      ],
+      "blocker_kinds": {
+        "holdout_not_finished": 1,
+        "no_heal": 3,
+        "no_live_target": 9,
+        "objective_stuck": 17,
+        "path_mission_stuck": 3,
+        "quest_not_achieved": 9,
+        "spell_not_known": 3
+      },
+      "counters": {
+        "kills": 225,
+        "fights_died": 4,
+        "fights_killed": 225,
+        "csi_answered": 31,
+        "casts": 3995,
+        "repairs": 6
+      }
+    },
+    {
       "file": "day-one-esper-strict-2026-10-14-aurin-2h-main.json",
       "class": "esper",
       "faction": "Exile",
@@ -1036,6 +1173,227 @@
       }
     },
     {
+      "file": "day-one-medic-strict-2026-10-14-exile-rerun-2h-main.json",
+      "class": "medic",
+      "faction": "Exile",
+      "race": "human",
+      "commit": "11203e63",
+      "result": "stopped",
+      "final_level": 14,
+      "runtime_s": 7260.4,
+      "deaths": 25,
+      "quests_completed": 158,
+      "quests_attempted": 184,
+      "level_at_s": {
+        "3": 3.3,
+        "4": 714.4,
+        "5": 1011.4,
+        "6": 1782.1,
+        "7": 2054.7,
+        "8": 2397.3,
+        "9": 3054.9,
+        "10": 3682.3,
+        "11": 4445.2,
+        "12": 5298.2,
+        "13": 5874.8,
+        "14": 6547.0
+      },
+      "seconds_per_level": {
+        "3": 711.1,
+        "4": 297.0,
+        "5": 770.7,
+        "6": 272.6,
+        "7": 342.6,
+        "8": 657.6,
+        "9": 627.4,
+        "10": 762.9,
+        "11": 853.0,
+        "12": 576.6,
+        "13": 672.2
+      },
+      "open_quests": [
+        {
+          "id": 3487,
+          "title": "Shellshock!",
+          "level": 5,
+          "state": "accepted"
+        },
+        {
+          "id": 3780,
+          "title": "Deadstar Annihilation",
+          "level": 6,
+          "state": "accepted"
+        },
+        {
+          "id": 3777,
+          "title": "By Leaps and Bounds",
+          "level": 6,
+          "state": "accepted"
+        },
+        {
+          "id": 6671,
+          "title": "A Fiery Escape",
+          "level": 6,
+          "state": "accepted"
+        },
+        {
+          "id": 10072,
+          "title": "Support Training: Healing",
+          "level": 6,
+          "state": "accepted"
+        },
+        {
+          "id": 6662,
+          "title": "Grave Robbery",
+          "level": 8,
+          "state": "accepted"
+        },
+        {
+          "id": 6667,
+          "title": "Moodoo Voodoo",
+          "level": 8,
+          "state": "accepted"
+        },
+        {
+          "id": 4952,
+          "title": "DRED Reckoning",
+          "level": 8,
+          "state": "accepted"
+        },
+        {
+          "id": 3765,
+          "title": "He's the Brains",
+          "level": 8,
+          "state": "accepted"
+        },
+        {
+          "id": 6999,
+          "title": "Hijunga Defenses",
+          "level": 9,
+          "state": "accepted"
+        },
+        {
+          "id": 7022,
+          "title": "Herbal Remedy",
+          "level": 9,
+          "state": "accepted"
+        },
+        {
+          "id": 6968,
+          "title": "Gather the Crew",
+          "level": 10,
+          "state": "accepted"
+        },
+        {
+          "id": 4743,
+          "title": "Fiery Vengeance",
+          "level": 11,
+          "state": "accepted"
+        },
+        {
+          "id": 7616,
+          "title": "Corrupted Reconnaissance",
+          "level": 11,
+          "state": "accepted"
+        },
+        {
+          "id": 7108,
+          "title": "WANTED: Darkbite [GROUP 2+]",
+          "level": 11,
+          "state": "accepted"
+        },
+        {
+          "id": 6995,
+          "title": "Primal Extraction",
+          "level": 12,
+          "state": "accepted"
+        },
+        {
+          "id": 4983,
+          "title": "Stone Compatriot Rescue",
+          "level": 12,
+          "state": "accepted"
+        },
+        {
+          "id": 4978,
+          "title": "Coming in Hot!",
+          "level": 12,
+          "state": "accepted"
+        },
+        {
+          "id": 4973,
+          "title": "WANTED: The Dredger [GROUP 2+]",
+          "level": 12,
+          "state": "accepted"
+        },
+        {
+          "id": 10125,
+          "title": "Expedition: Outpost M-13",
+          "level": 13,
+          "state": "accepted"
+        },
+        {
+          "id": 4944,
+          "title": "Unlikely Heroes",
+          "level": 14,
+          "state": "accepted"
+        },
+        {
+          "id": 4985,
+          "title": "WANTED: The Canimid Problem [GROUP 2+]",
+          "level": 15,
+          "state": "accepted"
+        },
+        {
+          "id": 9083,
+          "title": "Chromatic Magnificence",
+          "level": 14,
+          "state": "accepted"
+        },
+        {
+          "id": 4802,
+          "title": "The Warden",
+          "level": 16,
+          "state": "accepted"
+        },
+        {
+          "id": 7631,
+          "title": "WANTED: Bonetalon [GROUP 2+]",
+          "level": 17,
+          "state": "accepted"
+        },
+        {
+          "id": 4847,
+          "title": "Anomalous Augmentation",
+          "level": 17,
+          "state": "accepted"
+        },
+        {
+          "id": 4762,
+          "title": "This Little Land of Mines",
+          "level": 14,
+          "state": "offered"
+        }
+      ],
+      "blocker_kinds": {
+        "no_heal": 3,
+        "no_live_target": 18,
+        "no_spawn": 7,
+        "objective_stuck": 31,
+        "path_mission_stuck": 2,
+        "quest_not_achieved": 14,
+        "unsupported_objective": 1
+      },
+      "counters": {
+        "kills": 319,
+        "fights_died": 4,
+        "fights_killed": 319,
+        "csi_answered": null,
+        "casts": 5580,
+        "repairs": 6
+      }
+    },
+    {
       "file": "day-one-stalker-strict-2026-10-14-dominion-draken-50min.json",
       "class": "stalker",
       "faction": "Dominion",
@@ -1121,6 +1479,214 @@
         "csi_answered": 20,
         "casts": 2755,
         "repairs": 3
+      }
+    },
+    {
+      "file": "day-one-stalker-strict-2026-10-14-exile-rerun-2h-main.json",
+      "class": "stalker",
+      "faction": "Exile",
+      "race": "human",
+      "commit": "11203e63",
+      "result": "stopped",
+      "final_level": 13,
+      "runtime_s": 7252.7,
+      "deaths": 85,
+      "quests_completed": 124,
+      "quests_attempted": 149,
+      "level_at_s": {
+        "3": 3.7,
+        "4": 325.2,
+        "5": 590.7,
+        "6": 955.3,
+        "7": 1325.9,
+        "8": 1747.4,
+        "9": 3250.8,
+        "10": 4050.0,
+        "11": 5366.7,
+        "12": 6074.6,
+        "13": 7113.7
+      },
+      "seconds_per_level": {
+        "3": 321.5,
+        "4": 265.5,
+        "5": 364.6,
+        "6": 370.6,
+        "7": 421.5,
+        "8": 1503.4,
+        "9": 799.2,
+        "10": 1316.7,
+        "11": 707.9,
+        "12": 1039.1
+      },
+      "open_quests": [
+        {
+          "id": 3487,
+          "title": "Shellshock!",
+          "level": 5,
+          "state": "accepted"
+        },
+        {
+          "id": 3780,
+          "title": "Deadstar Annihilation",
+          "level": 6,
+          "state": "accepted"
+        },
+        {
+          "id": 10070,
+          "title": "Support Training: Tanking",
+          "level": 6,
+          "state": "accepted"
+        },
+        {
+          "id": 6671,
+          "title": "A Fiery Escape",
+          "level": 6,
+          "state": "accepted"
+        },
+        {
+          "id": 7613,
+          "title": "WANTED: Grevitch the Gruesome [GROUP 2+]",
+          "level": 8,
+          "state": "accepted"
+        },
+        {
+          "id": 6662,
+          "title": "Grave Robbery",
+          "level": 8,
+          "state": "accepted"
+        },
+        {
+          "id": 6667,
+          "title": "Moodoo Voodoo",
+          "level": 8,
+          "state": "accepted"
+        },
+        {
+          "id": 4952,
+          "title": "DRED Reckoning",
+          "level": 8,
+          "state": "accepted"
+        },
+        {
+          "id": 3765,
+          "title": "He's the Brains",
+          "level": 8,
+          "state": "accepted"
+        },
+        {
+          "id": 3889,
+          "title": "WANTED: Demonclaw [GROUP 2+]",
+          "level": 8,
+          "state": "accepted"
+        },
+        {
+          "id": 7001,
+          "title": "WANTED: Gormash the Lopp-Crusher [GROUP 2+]",
+          "level": 9,
+          "state": "accepted"
+        },
+        {
+          "id": 6999,
+          "title": "Hijunga Defenses",
+          "level": 9,
+          "state": "accepted"
+        },
+        {
+          "id": 7022,
+          "title": "Herbal Remedy",
+          "level": 9,
+          "state": "accepted"
+        },
+        {
+          "id": 6968,
+          "title": "Gather the Crew",
+          "level": 10,
+          "state": "accepted"
+        },
+        {
+          "id": 3913,
+          "title": "WANTED: Blackpaw [GROUP 2+]",
+          "level": 11,
+          "state": "accepted"
+        },
+        {
+          "id": 5408,
+          "title": "A Grim Inquisition",
+          "level": 11,
+          "state": "accepted"
+        },
+        {
+          "id": 4743,
+          "title": "Fiery Vengeance",
+          "level": 11,
+          "state": "accepted"
+        },
+        {
+          "id": 7616,
+          "title": "Corrupted Reconnaissance",
+          "level": 11,
+          "state": "accepted"
+        },
+        {
+          "id": 7108,
+          "title": "WANTED: Darkbite [GROUP 2+]",
+          "level": 11,
+          "state": "accepted"
+        },
+        {
+          "id": 6995,
+          "title": "Primal Extraction",
+          "level": 12,
+          "state": "accepted"
+        },
+        {
+          "id": 4983,
+          "title": "Stone Compatriot Rescue",
+          "level": 12,
+          "state": "accepted"
+        },
+        {
+          "id": 4978,
+          "title": "Coming in Hot!",
+          "level": 12,
+          "state": "accepted"
+        },
+        {
+          "id": 4973,
+          "title": "WANTED: The Dredger [GROUP 2+]",
+          "level": 12,
+          "state": "accepted"
+        },
+        {
+          "id": 10125,
+          "title": "Expedition: Outpost M-13",
+          "level": 13,
+          "state": "accepted"
+        },
+        {
+          "id": 4876,
+          "title": "Migrant Mootation",
+          "level": 14,
+          "state": "achieved"
+        }
+      ],
+      "blocker_kinds": {
+        "action_set_refused": 1,
+        "no_live_target": 15,
+        "no_spawn": 9,
+        "objective_stuck": 31,
+        "path_mission_stuck": 2,
+        "quest_not_achieved": 15,
+        "teleport_failed": 7,
+        "unsupported_objective": 1
+      },
+      "counters": {
+        "kills": 235,
+        "fights_died": 26,
+        "fights_killed": 235,
+        "csi_answered": null,
+        "casts": 4460,
+        "repairs": 11
       }
     },
     {
