@@ -94,7 +94,7 @@ It is **not** the Contracts board. Contracts (Contract Agent 69999 and the Proto
 Contract Dispenser 69721, which stand about 70 m away in Thayd, at 4049 / -2400) are a different
 system: Quest2 periodic groups with `contractTypeEnum`, a `Contracts` UI addon and the
 messages `ServerQuestContractGoodQualityChanged` (0x0252) and `ServerQuestPeriodicReset`
-(0x0362). Nothing of it is built (issue filed).
+(0x0362). Nothing of it is built (#403).
 
 ## 4. What works now
 
@@ -106,10 +106,10 @@ messages `ServerQuestContractGoodQualityChanged` (0x0252) and `ServerQuestPeriod
   terminal in view (`test/quest/field_assignment_test.exs`).
 * **Not completable yet.** The postings end with "talk to <researcher>" in Farside (world
   1421) and the Crimson Badlands (world 2997); neither world has spawn data, so the
-  receivers (38561, 38566, 35959, 35965) do not exist. Issue filed. No player Help text
+  receivers (38561, 38566, 35959, 35965) do not exist (#402). No player Help text
   is added until a posting can be finished.
 
-## Client test checklist
+## Client test checklist (#404)
 
 Exile Warrior "Tester".
 
