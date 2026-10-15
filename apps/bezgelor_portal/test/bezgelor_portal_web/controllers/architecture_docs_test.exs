@@ -42,7 +42,7 @@ defmodule BezgelorPortalWeb.ArchitectureDocsTest do
       html = conn |> get("/community/docs/architecture") |> html_response(200)
 
       for app <- File.ls!(Path.expand("../../../..", __DIR__)), String.starts_with?(app, "bezgelor_") do
-        assert html =~ "<code>#{app}</code>", "the overview does not mention #{app}"
+        assert html =~ ~s(<code class="inline">#{app}</code>), "the overview does not mention #{app}"
       end
     end
 
