@@ -69,6 +69,7 @@ defmodule BezgelorPortalWeb.CommunityDocs.Markdown do
   @doc false
   def render(file, base, slugs) do
     {_status, ast, _messages} = file |> File.read!() |> Earmark.Parser.as_ast(gfm: true)
+
     ast
     |> walk(base, slugs)
     |> List.flatten()
@@ -116,6 +117,10 @@ defmodule BezgelorPortalWeb.CommunityDocs.Markdown do
 
   defp walk({tag, _attrs, _children, _meta}, _base, _slugs) when tag in @drop_with_children,
     do: []
+
+  # HTML comments (the generators' "do not edit" notes and begin/end markers) are for
+  # the files' editors, not readers.
+  defp walk({:comment, _attrs, _children, _meta}, _base, _slugs), do: []
 
   defp walk({tag, attrs, children, meta}, base, slugs) do
     children = walk(children, base, slugs)
