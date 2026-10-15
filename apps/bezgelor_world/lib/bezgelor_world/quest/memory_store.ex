@@ -41,6 +41,18 @@ defmodule BezgelorWorld.Quest.MemoryStore do
     {:ok, get_in(dump(character_id), [:currency, currency_type])}
   end
 
+  # Account balances are kept per account under {:account, id} (no packets from the
+  # account layer here: the grant packet is built directly).
+  @impl true
+  def add_account_currency(account_id, currency_id, amount, _details) do
+    key = {:account, account_id}
+    update(key, &update_in(&1, [:currency, currency_id], fn v -> (v || 0) + amount end))
+    balance = get_in(dump(key), [:currency, currency_id])
+
+    {:ok, balance,
+     [%BezgelorProtocol.Packets.World.ServerAccountCurrencyGrant{type: currency_id, new_amount: balance}]}
+  end
+
   @doc "Everything stored for a character."
   def dump(character_id) do
     ensure_table()

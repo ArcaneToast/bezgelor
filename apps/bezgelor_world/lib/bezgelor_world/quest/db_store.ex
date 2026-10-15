@@ -121,6 +121,15 @@ defmodule BezgelorWorld.Quest.DbStore do
     error -> {:error, Exception.message(error)}
   end
 
+  # Account currencies (quest reward type 7) go through the account layer, which
+  # writes the balance and a transaction row and builds ServerAccountCurrencyGrant.
+  @impl true
+  def add_account_currency(account_id, currency_id, amount, details) do
+    BezgelorWorld.Account.Currencies.grant(account_id, currency_id, amount, "quest", details: details)
+  rescue
+    error -> {:error, Exception.message(error)}
+  end
+
   # Errors are logged, not raised, so a failed write doesn't take the zone down;
   # inside a turn-in (`Zone.PlayerQuests.complete/5` sets :quest_tx) they are
   # raised instead, which rolls the turn-in's transaction back.

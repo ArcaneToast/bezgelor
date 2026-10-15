@@ -30,6 +30,19 @@ defmodule BezgelorWorld.Quest.Store do
             ) ::
               {:ok, new_total :: non_neg_integer()} | {:error, term()}
 
+  @doc """
+  Add `amount` of an account currency (AccountCurrencyType id) to the account:
+  the new balance and the packets telling the client. `details` is stored with
+  the balance change.
+  """
+  @callback add_account_currency(
+              account_id :: integer(),
+              currency_id :: integer(),
+              amount :: pos_integer(),
+              details :: map()
+            ) ::
+              {:ok, new_balance :: non_neg_integer(), packets :: [struct()]} | {:error, term()}
+
   @doc "The configured implementation."
   @spec impl() :: module()
   def impl, do: Application.get_env(:bezgelor_world, :quest_store, BezgelorWorld.Quest.DbStore)
