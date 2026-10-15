@@ -123,8 +123,10 @@ defmodule BezgelorPortalWeb.CommunityDocs do
 
   @doc """
   The Community menu of the top navigation: `[{group title, [{label, path}]}]`.
-  The pages with a menu label, by group, then the test reports and the Workshop
-  index; the first group is the community home and the player help.
+  The pages with a menu label, by group, then the test reports; the first group
+  is the community home and the player help. The Workshop index itself is not
+  in the menu: the groups link every page, and the index stays reachable from
+  the Community home, the page breadcrumbs and its URL.
   """
   def nav do
     pages =
@@ -134,7 +136,7 @@ defmodule BezgelorPortalWeb.CommunityDocs do
         {title, links}
       end
 
-    [{"Community", [{"Community home", "/community"}, {"Help for players", "/help"}, {"Workshop index", "/community/docs"}]}] ++
+    [{"Community", [{"Community home", "/community"}, {"Help for players", "/help"}]}] ++
       pages
   end
 
