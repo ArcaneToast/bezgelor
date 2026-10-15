@@ -29,10 +29,10 @@ Data records: **reference 894, derived 11164, guess 7880** (19938 records).
 | Housing | 0 | 440 | 0 | 3 / 37 |
 | Crafting | 0 | 0 | 0 | 12 / 70 |
 | Economy and items | 229 | 2 | 657 | 19 / 167 |
-| Combat and classes | 0 | 0 | 0 | 32 / 148 |
+| Combat and classes | 0 | 0 | 0 | 36 / 154 |
 | Social | 0 | 0 | 0 | 12 / 99 |
 | Server and tooling | 0 | 1 | 0 | 295 / 578 |
-| **All** | 894 | 11164 | 7880 | 465 / 1584 |
+| **All** | 894 | 11164 | 7880 | 469 / 1590 |
 
 ## Instances and bosses
 
@@ -7767,7 +7767,7 @@ Guesses (654 of 883 records; reference 229, derived 0, guess 654):
 
 ### Chosen in code
 
-148 entries in the designed-values register: 32 guess or to tune, 88 designed with a stated basis, 16 deviations from NexusForever, 12 taken from the client.
+154 entries in the designed-values register: 36 guess or to tune, 89 designed with a stated basis, 16 deviations from NexusForever, 13 taken from the client.
 
 **Abilities: action sets, tiers, AMPs, stance**: 17 entries, 3 guess or to tune.
 
@@ -7796,9 +7796,13 @@ Guesses (654 of 883 records; reference 229, derived 0, guess 654):
 * Without a hidden row, rows of identical geometry are one target (guess (stop-gap), to confirm in the client)
 * Spell search margin: 20 units (designed, to tune)
 
-**Death, corpses, respawn**: 7 entries, 1 guess or to tune.
+**Death, corpses, respawn**: 13 entries, 5 guess or to tune.
 
 * Respawn by rank when the spawn has the importer's 300 s placeholder (designed from reference, to tune)
+* A dead flyer falls to the terrain straight below it (designed (behaviour reference, the rest below guess))
+* Who is a flyer: Creature2 flags 0x20 or 0x1000, not 0x200 (swimmers), not archetype 29 (objects). (guess (derived from the capture))
+* Fall time sqrt(2h / g), g = 9.8 m/s², at least 250 ms (guess (no capture of a retail fall))
+* Swimmers stay where they die; objects (nests, crystals) too. (guess)
 
 **Death: the dialog, Holo-Crypts and two rule sets (#100, #346)**: 14 entries, 7 guess or to tune.
 
