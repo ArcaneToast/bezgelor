@@ -1,11 +1,11 @@
 <Layouts.gaming flash={@flash} current_account={@current_account}>
   <.doc_styles />
-  <section class="section-gaming" style="background: var(--gaming-bg-dark); padding-top: 6rem;">
+  <.doc_hero title={@page.title} trail={@trail} subtitle={series_subtitle(@series)} />
+  <section class="section-gaming" style="background: var(--gaming-bg-dark);">
     <div class="max-w-4xl mx-auto">
-      <p class="mb-6 text-sm">
-        <a class="text-[var(--gaming-cyan)] underline" href={~p"/community/docs"}>All community documents</a>
-      </p>
-      <article class="doc-prose">{raw(@page.html)}</article>
+      <.series_contents :if={@series && @series.index > 0} series={@series} />
+      <article class="doc-prose">{raw(without_title(@page.html))}</article>
+      <.series_pager :if={@series} series={@series} />
     </div>
   </section>
 </Layouts.gaming>

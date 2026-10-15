@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-labelledby="ov-title ov-desc" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <title id="ov-title">Bezgelor at a glance</title>
+  <desc id="ov-desc">The WildStar client connects to three servers in turn, all running inside one Bezgelor server (one BEAM node): 1, the login server (STS, bezgelor_auth, port 6600); 2, the realm server (bezgelor_realm, port 23115); 3, the world server (bezgelor_world, port 24000). The realm and world servers share the protocol code in bezgelor_protocol, and everything uses the shared code in bezgelor_core and bezgelor_crypto. In the world server each player has a connection process and each active zone has a zone instance process; they exchange messages. Both read the game data held in memory (bezgelor_data, ETS tables) and save to the database (bezgelor_db, PostgreSQL). Every part emits events to the event system (bezgelor_events), which stores them in the database; the website and admin pages (bezgelor_portal, port 4000, and the status API bezgelor_api, port 4002) read them and call into the world server directly.</desc>
+  <defs>
+    <marker id="ov-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-tip" d="M0,0 L10,5 L0,10 z" fill="#00F0FF" fill-opacity="0.9"/></marker>
+    <marker id="ov-tip-alt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-tip-alt" d="M0,0 L10,5 L0,10 z" fill="#FF00AA" fill-opacity="0.9"/></marker>
+    <marker id="ov-tip-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-tip-dim" d="M0,0 L10,5 L0,10 z" fill="#FFFFFF" fill-opacity="0.5"/></marker>
+  </defs>
+  <rect class="dg-bg" x="0" y="0" width="800" height="600" fill="#050510"/>
+  <rect class="dg-box-ext" x="20" y="235" width="125" height="80" rx="8" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text class="dg-head" x="82.5" y="263.7" text-anchor="middle" font-size="15" fill="#00F0FF" font-weight="600">WildStar client</text>
+  <text class="dg-sub" x="82.5" y="280.75" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">the original game,</text>
+  <text class="dg-sub" x="82.5" y="297" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">unchanged</text>
+  <rect class="dg-group" x="170" y="16" width="614" height="568" rx="10" fill="#00F0FF" fill-opacity="0.04" stroke="#00F0FF" stroke-opacity="0.3" stroke-dasharray="6 4"/>
+  <text class="dg-note" x="182" y="36" text-anchor="start" font-size="12.5" fill="#FFFFFF" fill-opacity="0.6" font-style="italic">One running server (one BEAM node)</text>
+  <rect class="dg-box" x="195" y="50" width="190" height="62" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="290" y="77.825" text-anchor="middle" font-size="15" fill="#00F0FF" font-weight="600">1 · Login (STS)</text>
+  <text class="dg-sub" x="290" y="94.875" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">bezgelor_auth · port 6600</text>
+  <rect class="dg-box" x="195" y="140" width="190" height="62" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="290" y="167.825" text-anchor="middle" font-size="15" fill="#00F0FF" font-weight="600">2 · Realm server</text>
+  <text class="dg-sub" x="290" y="184.875" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">bezgelor_realm · port 23115</text>
+  <rect class="dg-box" x="195" y="230" width="190" height="62" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="290" y="257.825" text-anchor="middle" font-size="15" fill="#00F0FF" font-weight="600">3 · World server</text>
+  <text class="dg-sub" x="290" y="274.875" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">bezgelor_world · port 24000</text>
+  <rect class="dg-box" x="195" y="340" width="190" height="72" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="290" y="364.7" text-anchor="middle" font-size="15" fill="#00F0FF" font-weight="600">Protocol</text>
+  <text class="dg-sub" x="290" y="381.75" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">bezgelor_protocol</text>
+  <text class="dg-sub" x="290" y="398" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">frames, packets, handlers</text>
+  <rect class="dg-box" x="195" y="450" width="190" height="72" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="290" y="474.7" text-anchor="middle" font-size="15" fill="#00F0FF" font-weight="600">Shared code</text>
+  <text class="dg-sub" x="290" y="491.75" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">bezgelor_core (game rules)</text>
+  <text class="dg-sub" x="290" y="508" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">bezgelor_crypto (ciphers)</text>
+  <rect class="dg-box" x="425" y="230" width="165" height="62" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="507.5" y="257.825" text-anchor="middle" font-size="15" fill="#00F0FF" font-weight="600">Connection</text>
+  <text class="dg-sub" x="507.5" y="274.875" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">one process per player</text>
+  <rect class="dg-box" x="425" y="340" width="165" height="72" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="507.5" y="364.7" text-anchor="middle" font-size="15" fill="#00F0FF" font-weight="600">Game data</text>
+  <text class="dg-sub" x="507.5" y="381.75" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">bezgelor_data</text>
+  <text class="dg-sub" x="507.5" y="398" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">ETS tables in memory</text>
+  <rect class="dg-box" x="425" y="450" width="165" height="72" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="507.5" y="474.7" text-anchor="middle" font-size="15" fill="#00F0FF" font-weight="600">Event system</text>
+  <text class="dg-sub" x="507.5" y="491.75" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">bezgelor_events</text>
+  <text class="dg-sub" x="507.5" y="508" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">what happened, when</text>
+  <rect class="dg-box" x="630" y="230" width="140" height="62" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="700" y="257.825" text-anchor="middle" font-size="15" fill="#00F0FF" font-weight="600">Zone instance</text>
+  <text class="dg-sub" x="700" y="274.875" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">one per active zone</text>
+  <rect class="dg-box" x="630" y="340" width="140" height="72" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="700" y="364.7" text-anchor="middle" font-size="15" fill="#00F0FF" font-weight="600">Database</text>
+  <text class="dg-sub" x="700" y="381.75" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">bezgelor_db</text>
+  <text class="dg-sub" x="700" y="398" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">PostgreSQL</text>
+  <rect class="dg-box-alt" x="630" y="450" width="140" height="72" rx="8" fill="#12122A" stroke="#FF00AA" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head-alt" x="700" y="474.7" text-anchor="middle" font-size="15" fill="#FF00AA" font-weight="600">Website, admin</text>
+  <text class="dg-sub" x="700" y="491.75" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">bezgelor_portal</text>
+  <text class="dg-sub" x="700" y="508" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">bezgelor_api</text>
+  <polyline class="dg-arrow" points="145,255 195,81" fill="none" stroke="#00F0FF" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#ov-tip)"/>
+  <polyline class="dg-arrow" points="145,266 195,171" fill="none" stroke="#00F0FF" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#ov-tip)"/>
+  <polyline class="dg-arrow" points="145,278 195,261" fill="none" stroke="#00F0FF" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#ov-tip)"/>
+  <polyline class="dg-arrow" points="385,261 425,261" fill="none" stroke="#00F0FF" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#ov-tip)"/>
+  <polyline class="dg-arrow-alt" points="590,261 630,261" fill="none" stroke="#FF00AA" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#ov-tip-alt)" marker-start="url(#ov-tip-alt)"/>
+  <polyline class="dg-arrow-dim" points="290,340 290,292" fill="none" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ov-tip-dim)"/>
+  <text class="dg-sub" x="298" y="322" text-anchor="start" font-size="11.5" fill="#FFFFFF" fill-opacity="0.68">used by realm and world</text>
+  <polyline class="dg-arrow" points="507,292 507,340" fill="none" stroke="#00F0FF" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#ov-tip)"/>
+  <polyline class="dg-arrow" points="700,292 700,340" fill="none" stroke="#00F0FF" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#ov-tip)"/>
+  <polyline class="dg-arrow" points="507,316 700,316" fill="none" stroke="#00F0FF" stroke-opacity="0.9" stroke-width="1.6"/>
+  <polyline class="dg-arrow" points="590,486 630,486" fill="none" stroke="#00F0FF" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#ov-tip)"/>
+  <polyline class="dg-arrow-dim" points="590,465 610,465 610,395 630,395" fill="none" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="1.6" marker-end="url(#ov-tip-dim)"/>
+  <polyline class="dg-arrow-alt" points="770,470 778,470 778,255 770,255" fill="none" stroke="#FF00AA" stroke-opacity="0.9" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ov-tip-alt)"/>
+  <text class="dg-note" x="82" y="340" text-anchor="middle" font-size="12" fill="#FFFFFF" fill-opacity="0.6" font-style="italic">talks to 1, 2, 3</text>
+  <text class="dg-note" x="82" y="356" text-anchor="middle" font-size="12" fill="#FFFFFF" fill-opacity="0.6" font-style="italic">in turn</text>
+  <text class="dg-note" x="425" y="552" text-anchor="start" font-size="12" fill="#FFFFFF" fill-opacity="0.6" font-style="italic">Every part emits events; the website reads them and</text>
+  <text class="dg-note" x="425" y="568" text-anchor="start" font-size="12" fill="#FFFFFF" fill-opacity="0.6" font-style="italic">calls into the world server directly (pink dashed).</text>
+</svg>
