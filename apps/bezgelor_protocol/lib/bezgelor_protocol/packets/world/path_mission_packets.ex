@@ -206,6 +206,21 @@ defmodule BezgelorProtocol.Packets.World.PathMissionPackets do
   )
 
   defmessage(
+    W.ServerPathSoldierTriggerOrdersTextOnUnit,
+    :server_path_soldier_trigger_orders_text_on_unit,
+    [path_mission_id: 15, unit_id: 32],
+    doc: """
+    ServerPathSoldierTriggerOrdersTextOnUnit (0x0677): the Soldier mission's
+    beacon speaks its orders. Client unpack `0x14007a3a0` (mission 15 bits, unit
+    32); handler `0x1406122b0` finds the unit, requires its Creature2
+    `pathMissionIdSoldier` to be this mission, and has it say the mission's
+    `localizedTextIdSoldierOrders` (PathMission +0x48; default text 195005 "Get
+    out there and rescue our men, Soldier!") with `self` = the beacon and
+    `target` = the player. Sent when a beacon starts its mission.
+    """
+  )
+
+  defmessage(
     W.ServerPathSoldierHoldOutNextWave,
     :server_path_soldier_hold_out_next_wave,
     [path_soldier_event_id: 14, wave_index: 32, is_boss: 1],

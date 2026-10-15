@@ -53,6 +53,7 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
     ServerPathEpisodeProgress,
     ServerPathMissionUpdate,
     ServerPathSetCurrentEpisode,
+    ServerPathSoldierTriggerOrdersTextOnUnit,
     ServerPathUnlockResult,
     ServerPathUpdateXp,
     ServerQuestSpellShortcut,
@@ -348,14 +349,15 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
   of a mission already started sends its state again (the client may still
   show the beacon's prompt); a completed or unknown mission changes nothing.
   """
-  @spec start_mission(map(), non_neg_integer()) :: {map(), outbound()}
-  def start_mission(info, mission_id) do
+  @spec start_mission(map(), non_neg_integer(), non_neg_integer() | nil) :: {map(), outbound()}
+  def start_mission(info, mission_id, beacon \\ nil) do
     info = ensure_loaded(info)
+    orders = orders(mission_id, beacon)
 
     case {PathData.mission(mission_id), progress(info, mission_id)} do
       {%{} = row, %{completed: false} = progress} ->
         if Missions.started?(progress) do
-          {info, [player(struct(ServerPathMissionUpdate, wire(progress)))]}
+          {info, [player(struct(ServerPathMissionUpdate, wire(progress))) | orders]}
         else
           Logger.info("[Path] Character #{character_id(info)} started path mission #{mission_id} at its beacon")
 
@@ -370,13 +372,21 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
             type: row.pathMissionTypeEnum
           })
 
-          save_progress(info, row, progress, Missions.advance(progress, row, :start))
+          {info, out} = save_progress(info, row, progress, Missions.advance(progress, row, :start))
+          {info, out ++ orders}
         end
 
       _ ->
         {info, []}
     end
   end
+
+  # The beacon speaks the mission's orders (ServerPathSoldierTriggerOrdersTextOnUnit:
+  # what the client shows when a Soldier mission starts at its beacon).
+  defp orders(_mission_id, nil), do: []
+
+  defp orders(mission_id, beacon),
+    do: [player(%ServerPathSoldierTriggerOrdersTextOnUnit{path_mission_id: mission_id, unit_id: beacon})]
 
   @doc "Progress of a mission (saved or new), or nil for an unknown mission."
   @spec progress(map(), non_neg_integer()) :: Missions.progress() | nil

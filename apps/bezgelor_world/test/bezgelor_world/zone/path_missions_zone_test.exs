@@ -253,6 +253,11 @@ defmodule BezgelorWorld.Zone.PathMissionsZoneTest do
       assert %{spell: @emp_athizer, reason: 0, source: @swat, add: true} =
                shortcut(await_packet(:server_quest_spell_shortcut, 30_000))
 
+      # The beacon speaks the mission's orders (what the client shows at the start).
+      orders = PacketReader.new(await_packet(:server_path_soldier_trigger_orders_text_on_unit, 30_000))
+      {:ok, @swat, orders} = PacketReader.read_bits(orders, 15)
+      assert {:ok, ^beacon, _} = PacketReader.read_bits(orders, 32)
+
       assert MemoryStore.dump(id).missions[@swat].state_flags == 1
 
       # The tracker button (ClientCastObjectiveAbility) casts the gun now that it is on the tracker.

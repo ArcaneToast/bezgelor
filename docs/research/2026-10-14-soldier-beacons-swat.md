@@ -210,3 +210,42 @@ update, then the rewards: no path log.
 **Character 1.** The crashed reset had already saved 3181 as new (0 of 9, not
 started; checked in bezgelor_dev at 22:46:42 UTC), so logging in again shows the
 mission unstarted and the beacon usable. No database change is needed.
+
+## Follow-up 3: the beacon worked but "the mission didn't start"
+
+Client test: F on the beacon played its activation (a hologram rose out of it
+and saluted); the server started 3181 and sent the tool; the tester saw no
+sound, no attackers and no tool. What the client needs, from its code:
+
+* **(a) The tracker's "started".** ServerPathMissionUpdate (handler
+  `0x14056f150` -> `0x14056ded0` -> setter `0x14079d700`) stores completed at
+  mission +0x24, the objective flags at +0x1c and the state flags at +0x20;
+  GetMissionState (`0x14056b410`, vtable +0xd0) gives types 4 to 7 Started (3)
+  when state flag bit 0 is set (vtable +0x58 returns +0x20); `IsStarted` is
+  state == 3. The oracle shows the client decodes our update as id 3181,
+  completed 0, flags 0, state 1. So the mission is Started in the client; there
+  is no other state bit.
+* **(b) The salute.** The beacon (Creature2 53559) has no activate spell; F
+  sends ClientActivateUnit, and the rising, saluting hologram is the client's
+  own beacon animation. No cast is involved.
+* **(c) Waves.** No. PathSoldierEvent rows belong only to holdouts (type 0,
+  objectId = event); a SWAT mission's objectId is its PathSoldierSWAT row
+  (target group and count). No attackers spawn for a SWAT mission: the
+  spiderbots are already in the world, and the player hunts them with the tool.
+* **The missing feedback.** ServerPathSoldierTriggerOrdersTextOnUnit (0x0677)
+  was never sent. Its handler (`0x1406122b0`) takes the mission and a unit,
+  checks that the unit's Creature2 `pathMissionIdSoldier` is that mission (so
+  the unit is the beacon), and has it say the mission's SoldierOrders text
+  (3181: "The spiderbots are all over the place, get out there and cause some
+  havoc with the shiny new gun. Show them we can EMP-athize with 'em."). This
+  is the beacon's answer at the start; it is now sent with the started update.
+* **(d) The tool.** ServerQuestSpellShortcut is unpacked as spell, reason,
+  source, add (`0x14008dd40`, oracle-checked); its handler files the entry
+  under (reason 0, 3181) and fires `PlayerPathMissionUpdate`; the tracker
+  rebuilds the mission, and GetSpell (state >= 2, then vtable +0x08 = the
+  mission id, `0x140575860`) finds it. Static analysis shows nothing missing.
+  The tracker draws the tool as an action button exactly over the mission's
+  icon (PathTracker.xml `ListItemSpell`, 8..32 px, over `ListItemIcon`, 10..30),
+  so it shows as the mission's icon turning into the EMP gun, not as a new bar
+  button; it is hidden with the mission when the tracker filters it out.
+  Open: check that in the client.
