@@ -156,7 +156,7 @@ defmodule BezgelorWorld.Script.SulakTest do
     assert_action(zone, {:cast, {:spawned, :captain}, 84_291, _})
     # Captain's Orders: the crew's scale is the add scale x 1.5
     assert Enum.any?(actions(zone), fn
-             {_, {:set_damage_scale, {:spawned, :crew}, scale}} -> abs(scale - 0.6) < 0.001
+             {_, {:set_damage_scale, {:spawned, :crew}, scale}} -> abs(scale - 0.525) < 0.001
              _ -> false
            end)
 
