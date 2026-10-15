@@ -10,7 +10,7 @@ Statuses: **established** (the client's code or several independent sources agre
 
 | subsystem | values | established | probable | hypothesis | unknown | handled generically | special cases |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Quest objective types | 40 | 8 | 18 | 10 | 4 | 7764 of 10031 (77%) | 1 |
+| Quest objective types | 40 | 8 | 18 | 10 | 4 | 7770 of 10031 (77%) | 1 |
 | Prerequisites | 273 | 17 | 9 | 195 | 52 | 25549 of 49184 (52%) | 0 |
 | Spell effects | 151 | 15 | 29 | 16 | 91 | 106946 of 131010 (82%) | 2 |
 | Public event objectives | 33 | 11 | 16 | 6 | 0 | 1248 of 3703 (34%) | 156 |
@@ -29,8 +29,8 @@ Registry: [`apps/bezgelor_data/priv/semantics/quest_objectives.json`](../../apps
 
 Coverage (data rows our implementation handles generically, from the generalisation test):
 
-* all rows: **7764 of 10031** (77%);
-* rows of established or probable values: **7682 of 9648** (80%);
+* all rows: **7770 of 10031** (77%);
+* rows of established or probable values: **7688 of 9648** (80%);
 * special cases: **1** registered; the lint finds 1 per-id code path in the implementation (0 unlisted).
 
 Handled means our code has a generic route that could complete the row; whether that route is right is what the status says (a hypothesis can be handled by a reading the evidence contradicts).
@@ -55,7 +55,7 @@ Handled means our code has a generic route that could complete the row; whether 
 | 19 | UNUSED19 | unknown | 2 | 0% |  |
 | 20 | Unknown20 | hypothesis | 11 | 0% |  |
 | 21 | GatheResource | probable | 10 | 90% | `BezgelorWorld.Quest.ObjectiveRules.matches?/3` |
-| 22 | EnterArea | probable | 511 | 98% | `BezgelorWorld.Quest.ObjectiveRules.location_objective?/1`, `BezgelorWorld.Zone.PlayerQuests.moved/3` +1 |
+| 22 | EnterArea | probable | 511 | 99% | `BezgelorWorld.Quest.ObjectiveRules.location_objective?/1`, `BezgelorWorld.Zone.PlayerQuests.moved/3` +1 |
 | 23 | ActivateTargetGroup | established | 96 | 96% | `BezgelorWorld.Quest.ObjectiveRules.matches?/3` |
 | 24 | CompleteQuest | established | 39 | 100% | `BezgelorWorld.Zone.PlayerQuests` |
 | 25 | CompleteEvent | probable | 152 | 100% | `BezgelorWorld.Zone.PublicEvents`, `BezgelorWorld.Quest.ObjectiveRules.event_stand_in?/1` +2 |
@@ -95,7 +95,7 @@ Handled means our code has a generic route that could complete the row; whether 
 | 17 | EnterZone | 2 of 199 | 0 | 6375, 6389 |
 | 18 | TalkToTargetGroup | 3 of 35 | 0 | 3673, 4061, 13114 |
 | 21 | GatheResource | 1 of 10 | 0 | 8774 |
-| 22 | EnterArea | 9 of 511 | 0 | 6652, 6656, 10202, 13714, 13975, 14979, 15016, 15096 |
+| 22 | EnterArea | 3 of 511 | 0 | 6652, 6656, 13975 |
 | 23 | ActivateTargetGroup | 4 of 96 | 0 | 6653, 6657, 8323, 9393 |
 | 32 | VirtualCollect | 116 of 709 | 0 | 6807, 8037, 8584, 8832, 9554, 10046, 10078, 12626 |
 | 33 | CraftSchematic | 141 of 215 | 0 | 8054, 8055, 8056, 8057, 8058, 8059, 8062, 8063 |

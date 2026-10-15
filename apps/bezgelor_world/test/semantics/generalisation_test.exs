@@ -11,7 +11,7 @@ defmodule BezgelorWorld.Semantics.GeneralisationTest do
       accepts for `data` or a member of its TargetGroups, a map marker that
       exists, a reputation threshold, a public event (run, stood in or paired),
       the item / quest / zone / spell / schematic hooks with an existing target,
-      a QuestAdvanceObjective spell effect that names it (a quest id and the
+      a designed zone of an EnterArea (`Quest.DesignedAreas`), a QuestAdvanceObjective spell effect that names it (a quest id and the
       index of the objective in it), a purchase from a vendor of its TargetGroup
       (a VirtualCollect for the item that is the virtual item's twin), or the
       undriven-hidden rule;
@@ -148,6 +148,9 @@ defmodule BezgelorWorld.Semantics.GeneralisationTest do
 
       ObjectiveRules.location_objective?(o) and Enum.any?(o.locations, &exists?(:world_locations, &1)) ->
         :location
+
+      o.type == 22 and Enum.any?(Map.get(o, :zones, []), &exists?(:zones, &1)) ->
+        :zone_area
 
       purchasable?(o, ctx) ->
         :purchase

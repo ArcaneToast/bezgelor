@@ -14,6 +14,7 @@ defmodule BezgelorWorld.Quest.Info do
 
   @type objective :: %{
           optional(:quest_worlds) => [non_neg_integer()],
+          optional(:zones) => [non_neg_integer()],
           id: non_neg_integer(),
           type: non_neg_integer(),
           data: non_neg_integer(),
@@ -99,6 +100,7 @@ defmodule BezgelorWorld.Quest.Info do
               for(k <- @indicator_keys, l = Map.get(o, k, 0), l != 0, do: l)
           }
           |> put_direction(o)
+          |> put_designed_area()
           |> put_reputation_faction(entry)
         end
 
@@ -140,6 +142,18 @@ defmodule BezgelorWorld.Quest.Info do
       do: Map.put(o, :locations, direction |> Enum.take(1) |> Enum.map(&BezgelorWorld.Teleporters.beyond/1)),
       else: o
   end
+
+  # An EnterArea still without a place gets the designed one (`Quest.DesignedAreas`, #400): map markers
+  # (WorldLocation2 ids, so the objective is placed like one with its own markers) and/or the zones
+  # whose entry completes it (`zones`).
+  defp put_designed_area(%{type: @enter_area, locations: []} = o) do
+    case BezgelorWorld.Quest.DesignedAreas.get(o.id) do
+      nil -> o
+      area -> o |> Map.put(:locations, area.world_locations) |> Map.put(:zones, area.zones)
+    end
+  end
+
+  defp put_designed_area(o), do: o
 
   defp place_by_direction?(%{type: @enter_area}), do: true
   defp place_by_direction?(%{type: @activate_entity, data: 0, target_group: 0}), do: true

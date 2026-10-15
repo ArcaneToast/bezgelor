@@ -385,7 +385,9 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   def zone_entered(info, world_id, zone_id, ctx \\ %{}) do
     zones = zone_and_parents(zone_id)
     zone_set = MapSet.new(zones)
-    match? = fn _q, o -> o.type == @enter_zone and o.data in zone_set end
+    match? = fn _q, o ->
+      (o.type == @enter_zone and o.data in zone_set) or ObjectiveRules.zone_area?(o, zone_set)
+    end
     {info, out} = run(info, :enter_zone, zone_id, QuestLog.objective_update_matching(log(info), match?, 1))
     emit(info, :zone_entered, %{world_id: world_id, world_zone_id: zone_id, parents: Enum.drop(zones, 1)})
     player = communicator_player(info, Map.get(ctx, :unit, %{}))

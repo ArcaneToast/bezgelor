@@ -1134,6 +1134,18 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   nothing (the quest still completes and the log says why): the quest cannot choose which tradeskill to drop. Where:
   `tradeskills.ex` `grant/3`, `zone/player_quests.ex` `perform/2`. Status: designed.
 
+- **EnterArea objectives with neither a marker nor a QuestDirection location are placed by hand** (#400): 3302
+  Mojo Moodies (objective 10202) in Deadwind Hollow, 6897 Decontamination (13714) in the Belabog Containment Camp,
+  9690 Goldenhand's Cut (18773) at the markers of its twin objective in Anu Ani Village; 8183 (14979), 8185 (15096)
+  and 8259 (15016) by the WorldZone the client table names (Observation Exo-Lab XC1, Bloodwater Cavern), completed
+  on entering it. Basis: the quests' own text links a WorldLocation2 or, for the three of the Coralus family, the
+  client's WorldZone table; the retail trigger volume (TriggerVolume2) is not in the client data. Each record says
+  what it rests on (`provenance`, `basis`). The three Coralus quests (14 quests, zone 1480, no giver, no receiver, no
+  spawns, a world with no spawn data) cannot be started in any case. 6652, 6656 and 13975 are test or unused rows no
+  quest holds and stay unplaced. Where: `designed_quest_areas.json`, `quest/designed_areas.ex`, `quest/info.ex`
+  `put_designed_area/1`, `zone/player_quests.ex` `zone_entered/4`. Status: designed, the Coralus three guess (the
+  three placed with a marker are hidden and optional: nothing shows in the client).
+
 - **Area objectives** (EnterArea, marker-only ActivateEntity) complete when the
   player is inside a `worldLocationsIdIndicator` WorldLocation2 marker:
   horizontal distance <= max(radius, **15**), vertical <= `maxVerticalDistance`
