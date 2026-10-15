@@ -48,11 +48,9 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   @doc """
   The quest log for a character entering the world, with the communicator
   actions the client sent before it (`BezgelorWorld.Quest.EarlyCalls`) applied
-  and stored: their Mentioned quests are in the ServerQuestInit the world entry
-  builds from this log, and in the one the zone loads from the store. Returns
-  the log and the ServerQuestStateChange packets (`{opcode, payload}`) for the
-  quests that changed: the entry sends them where it sends no ServerQuestInit
-  (after a world change).
+  and stored (the zone loads the same log from the store). Returns the log and
+  the ServerQuestStateChange packets (`{opcode, payload}`) for the quests that
+  changed, which the entry sends: the client already has its quest list.
   """
   @spec load(map(), [{non_neg_integer(), boolean()}]) :: {QuestLog.t(), [{atom(), binary()}]}
   def load(character, []), do: {load(character), []}

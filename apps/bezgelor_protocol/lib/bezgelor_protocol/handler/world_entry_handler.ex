@@ -46,7 +46,6 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
 
   alias BezgelorProtocol.Packets.World.ServerPlayerEnteredWorld
 
-  alias BezgelorWorld.Quest.QuestLog
   alias BezgelorWorld.Zone.PlayerQuests
 
   alias BezgelorProtocol.PacketWriter
@@ -115,7 +114,6 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
     # The communicator actions the client sent while loading (before this packet)
     # are applied to it: BezgelorWorld.Quest.EarlyCalls.
     {quest_log, early_quest_changes} = PlayerQuests.load(character, session[:pending_communicator] || [])
-    quest_packet_data = encode(QuestLog.init_packet(quest_log))
     # The Accepted quests' SpellSuccess objectives put their spells on the tracker.
     quest_ability_packets = BezgelorWorld.Quest.Abilities.entry_packets(quest_log)
 
@@ -225,7 +223,7 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
     # by the zone right after.
     final_packets =
       creature_packets ++
-        quest_init(login?, quest_packet_data, early_quest_changes) ++
+        early_quest_changes ++
         quest_ability_packets ++
         [{:server_player_entered_world, encode(%ServerPlayerEnteredWorld{})}]
 
@@ -234,19 +232,6 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
 
   # The connection is still in another zone instance: leave it. Same instance:
   # the zone replaces the registration itself (Zone.Instance enter/5).
-  # ServerQuestInit at login only. Its handler (0x1405fb350) applies every quest again
-  # (0x1405fbdc0) and the episodes are recomputed; an episode whose state changes fires
-  # EpisodeStateChanged (0x140787d10), and after the first QuestInit FloatTextPanel.lua
-  # `OnEpisodeStateChanged` (guarded by `bIsCharacterLoaded`) shows "Episode Unlocked"
-  # for each one that turns Active: the toast after every world change. ServerChangeWorld
-  # does not touch the quest log (its handler never reaches the quest manager); changes
-  # in play go out as they happen (ServerQuestStateChange and the objective updates).
-  # NexusForever sends it on every map entry.
-  # After a world change the quests the client mentioned while loading go out as
-  # state changes (login's ServerQuestInit already carries them).
-  defp quest_init(true, data, _changes), do: [{:server_quest_list, data}]
-  defp quest_init(false, _data, changes), do: changes
-
   defp leave_other_zone(nil, _zone_key, _guid), do: :ok
   defp leave_other_zone(zone_key, zone_key, _guid), do: :ok
 
