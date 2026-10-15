@@ -7,7 +7,7 @@
   "Northern Wilds": {"level":"1+","kind":"starting zone"},
   "Algoroc": {"level":"1+","kind":"levelling zone"},
   "Celestion": {"level":"1+","kind":"levelling zone"},
-  "Everstar Grove": {"level":"1+","kind":"starting zone"},
+  "Everstar Grove": {"level":"2","kind":"starting zone"},
   "Crimson Isle": {"level":"2","kind":"starting zone"},
   "Levian Bay": {"level":"2","kind":"starting zone"},
   "Deradune": {"level":"1","kind":"levelling zone"},

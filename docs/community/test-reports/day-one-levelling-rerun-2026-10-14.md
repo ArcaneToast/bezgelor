@@ -19,6 +19,7 @@ Limits of this report:
 | Dominion, mechari | engineer | `engineer-strict-2026-10-14-dominion-mechari-2h-npe-stalled` | 12 | 7230 | 111 of 130 | 49 | 23 |  | | |
 | Exile | engineer | `engineer-strict-2026-10-14-exile-rerun-2h` | 13 | 7216 | 125 of 152 | 79 | 28 | 14 | 159 of 183 | 248 |
 | Exile, aurin | esper | `esper-strict-2026-10-14-aurin-2h-arboretum` | 11 | 7221 | 103 of 117 | 34 | 14 |  | | |
+| Exile, aurin | esper | `esper-strict-2026-10-14-aurin-2h-head` | 12 | 7208 | 118 of 128 | 27 | 10 |  | | |
 | Exile, aurin | esper | `esper-strict-2026-10-14-aurin-2h-main` | 11 | 7260 | 104 of 117 | 19 | 13 |  | | |
 | Exile, aurin | esper | `esper-strict-2026-10-14-exile-aurin-50min` | 8 | 3060 | 52 of 59 | 6 | 7 |  | | |
 | Exile | esper | `esper-strict-2026-10-14-exile-rerun-2h-main` | 11 | 7242 | 102 of 122 | 28 | 21 | 15 | 158 of 184 | 84 |
@@ -39,6 +40,7 @@ Limits of this report:
 | engineer (Exile) |  |  | 3 | 246 | 477 | 802 | 1192 | 1696 | 2864 | 3943 | 5016 | 5737 | 7031 |  |  |
 | engineer (Exile), earlier |  |  | 2 | 179 | 435 | 759 | 1042 | 1514 | 2645 | 3439 | 4258 | 4953 | 5774 | 6475 |  |
 | esper (Exile, aurin) |  |  | 4 | 233 | 1244 | 1626 | 2348 | 3006 | 4239 | 5058 | 6037 |  |  |  |  |
+| esper (Exile, aurin) |  |  | 4 | 240 | 602 | 1076 | 1549 | 2707 | 3522 | 4455 | 5160 | 7007 |  |  |  |
 | esper (Exile, aurin) |  |  | 4 | 984 | 1718 | 2052 | 2380 | 3316 | 4457 | 5205 | 6338 |  |  |  |  |
 | esper (Exile, aurin) |  |  | 3 | 844 | 1634 | 1854 | 2346 | 2936 |  |  |  |  |  |  |  |
 | esper (Exile) |  |  | 3 | 550 | 978 | 1906 | 2348 | 2932 | 4341 | 5171 | 6078 |  |  |  |  |
@@ -64,6 +66,7 @@ Limits of this report:
 | engineer (Exile) |  |  | 243 | 230 | 326 | 390 | 504 | 1168 | 1078 | 1074 | 720 | 1294 |  |  |  |
 | engineer (Exile), earlier |  |  | 177 | 256 | 324 | 283 | 472 | 1132 | 793 | 819 | 696 | 821 | 700 |  |  |
 | esper (Exile, aurin) |  |  | 229 | 1011 | 382 | 722 | 657 | 1233 | 819 | 979 |  |  |  |  |  |
+| esper (Exile, aurin) |  |  | 236 | 362 | 474 | 472 | 1158 | 816 | 933 | 705 | 1847 |  |  |  |  |
 | esper (Exile, aurin) |  |  | 980 | 734 | 335 | 327 | 937 | 1141 | 747 | 1134 |  |  |  |  |  |
 | esper (Exile, aurin) |  |  | 841 | 790 | 219 | 492 | 590 |  |  |  |  |  |  |  |  |
 | esper (Exile) |  |  | 547 | 428 | 928 | 442 | 583 | 1409 | 830 | 907 |  |  |  |  |  |
@@ -91,6 +94,8 @@ Limits of this report:
 Not open in the earlier run: 7613 WANTED: Grevitch the Gruesome [GROUP 2+], 3889 WANTED: Demonclaw [GROUP 2+], 7001 WANTED: Gormash the Lopp-Crusher [GROUP 2+], 3913 WANTED: Blackpaw [GROUP 2+], 7108 WANTED: Darkbite [GROUP 2+], 4973 WANTED: The Dredger [GROUP 2+], 5182 Dominion Crash Data, 4814 Keeping the Lights On. Open then, not now (finished, or not reached): 4944 Unlikely Heroes, 4985 WANTED: The Canimid Problem [GROUP 2+], 9083 Chromatic Magnificence, 4802 The Warden, 4847 Anomalous Augmentation.
 
 **esper (Exile, aurin)**: 7540 Elderoot's Request (level 4, accepted), 6671 A Fiery Escape (level 6, accepted), 3777 By Leaps and Bounds (level 6, accepted), 10072 Support Training: Healing (level 6, accepted), 7613 WANTED: Grevitch the Gruesome [GROUP 2+] (level 8, accepted), 6667 Moodoo Voodoo (level 8, accepted), 4952 DRED Reckoning (level 8, accepted), 3765 He's the Brains (level 8, accepted), 7001 WANTED: Gormash the Lopp-Crusher [GROUP 2+] (level 9, accepted), 7025 Sylvan Test of Heart (level 9, accepted), 6972 Caretaker Showdown (level 10, accepted), 5408 A Grim Inquisition (level 11, accepted), 4743 Fiery Vengeance (level 11, accepted), 4029 Choppin' Down Stumpkins (level 11, achieved)
+
+**esper (Exile, aurin)**: 6671 A Fiery Escape (level 6, accepted), 10072 Support Training: Healing (level 6, accepted), 3777 By Leaps and Bounds (level 6, accepted), 6667 Moodoo Voodoo (level 8, accepted), 4952 DRED Reckoning (level 8, accepted), 3765 He's the Brains (level 8, accepted), 5034 The Lurking Terror (level 10, accepted), 5408 A Grim Inquisition (level 11, accepted), 4743 Fiery Vengeance (level 11, accepted), 4029 Choppin' Down Stumpkins (level 11, achieved)
 
 **esper (Exile, aurin)**: 8804 The Arboretum (level 3, accepted), 6671 A Fiery Escape (level 6, accepted), 10043 Support Training: Healing (level 6, accepted), 6667 Moodoo Voodoo (level 8, accepted), 4952 DRED Reckoning (level 8, accepted), 3765 He's the Brains (level 8, accepted), 3889 WANTED: Demonclaw [GROUP 2+] (level 8, accepted), 7001 WANTED: Gormash the Lopp-Crusher [GROUP 2+] (level 9, accepted), 7025 Sylvan Test of Heart (level 9, accepted), 6972 Caretaker Showdown (level 10, accepted), 4743 Fiery Vengeance (level 11, accepted), 7616 Corrupted Reconnaissance (level 11, accepted), 8842 Invading Arachnids (level 11, accepted)
 
@@ -130,6 +135,7 @@ Not open in the earlier run: 7613 WANTED: Grevitch the Gruesome [GROUP 2+], 3889
 | engineer (Dominion, mechari) | 0 | 0 | 12 | 0 | 0 | 9 | 6 | 1 | 23 | 2 | 9 | 0 | 2 | 3 |
 | engineer (Exile) | 0 | 0 | 0 | 0 | 0 | 19 | 0 | 10 | 33 | 2 | 16 | 0 | 4 | 1 |
 | esper (Exile, aurin) | 0 | 0 | 0 | 1 | 3 | 9 | 0 | 0 | 17 | 3 | 9 | 3 | 0 | 0 |
+| esper (Exile, aurin) | 0 | 0 | 0 | 0 | 0 | 9 | 0 | 3 | 14 | 2 | 7 | 3 | 4 | 0 |
 | esper (Exile, aurin) | 0 | 0 | 0 | 1 | 0 | 12 | 3 | 3 | 17 | 2 | 7 | 3 | 3 | 1 |
 | esper (Exile, aurin) | 0 | 0 | 0 | 1 | 3 | 0 | 3 | 0 | 8 | 2 | 3 | 0 | 0 | 0 |
 | esper (Exile) | 1 | 0 | 0 | 0 | 3 | 15 | 0 | 6 | 23 | 3 | 10 | 0 | 1 | 1 |

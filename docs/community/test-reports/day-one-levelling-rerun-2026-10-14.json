@@ -770,6 +770,121 @@
       }
     },
     {
+      "file": "day-one-esper-strict-2026-10-14-aurin-2h-head.json",
+      "class": "esper",
+      "faction": "Exile",
+      "race": "aurin",
+      "commit": "482a3a49",
+      "result": "stopped",
+      "final_level": 12,
+      "runtime_s": 7207.8,
+      "deaths": 27,
+      "quests_completed": 118,
+      "quests_attempted": 128,
+      "level_at_s": {
+        "3": 4.1,
+        "4": 240.4,
+        "5": 602.4,
+        "6": 1076.5,
+        "7": 1548.9,
+        "8": 2706.8,
+        "9": 3522.4,
+        "10": 4455.2,
+        "11": 5160.0,
+        "12": 7006.8
+      },
+      "seconds_per_level": {
+        "3": 236.3,
+        "4": 362.0,
+        "5": 474.1,
+        "6": 472.4,
+        "7": 1157.9,
+        "8": 815.6,
+        "9": 932.8,
+        "10": 704.8,
+        "11": 1846.8
+      },
+      "open_quests": [
+        {
+          "id": 6671,
+          "title": "A Fiery Escape",
+          "level": 6,
+          "state": "accepted"
+        },
+        {
+          "id": 10072,
+          "title": "Support Training: Healing",
+          "level": 6,
+          "state": "accepted"
+        },
+        {
+          "id": 3777,
+          "title": "By Leaps and Bounds",
+          "level": 6,
+          "state": "accepted"
+        },
+        {
+          "id": 6667,
+          "title": "Moodoo Voodoo",
+          "level": 8,
+          "state": "accepted"
+        },
+        {
+          "id": 4952,
+          "title": "DRED Reckoning",
+          "level": 8,
+          "state": "accepted"
+        },
+        {
+          "id": 3765,
+          "title": "He's the Brains",
+          "level": 8,
+          "state": "accepted"
+        },
+        {
+          "id": 5034,
+          "title": "The Lurking Terror",
+          "level": 10,
+          "state": "accepted"
+        },
+        {
+          "id": 5408,
+          "title": "A Grim Inquisition",
+          "level": 11,
+          "state": "accepted"
+        },
+        {
+          "id": 4743,
+          "title": "Fiery Vengeance",
+          "level": 11,
+          "state": "accepted"
+        },
+        {
+          "id": 4029,
+          "title": "Choppin' Down Stumpkins",
+          "level": 11,
+          "state": "achieved"
+        }
+      ],
+      "blocker_kinds": {
+        "no_live_target": 9,
+        "no_spawn": 3,
+        "objective_stuck": 14,
+        "path_mission_stuck": 2,
+        "quest_not_achieved": 7,
+        "spell_not_known": 3,
+        "teleport_failed": 4
+      },
+      "counters": {
+        "kills": 256,
+        "fights_died": 2,
+        "fights_killed": 256,
+        "csi_answered": 31,
+        "casts": 4353,
+        "repairs": 5
+      }
+    },
+    {
       "file": "day-one-esper-strict-2026-10-14-aurin-2h-main.json",
       "class": "esper",
       "faction": "Exile",

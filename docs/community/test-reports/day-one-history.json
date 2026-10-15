@@ -678,6 +678,29 @@
         178
       ],
       "report": "day-one-esper-strict-2026-10-14-aurin-2h-arboretum.json"
+    },
+    {
+      "date": "2026-10-14",
+      "commit": "482a3a49",
+      "class": "esper",
+      "faction": "Exile",
+      "race": "aurin",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 7200,
+      "runtime_s": 7207.8,
+      "result": "stopped",
+      "final_level": 12,
+      "deaths": 27,
+      "quests_completed": 118,
+      "quests_attempted": 128,
+      "blockers": 30,
+      "issues": [
+        102,
+        178
+      ],
+      "report": "day-one-esper-strict-2026-10-14-aurin-2h-head.json"
     }
   ]
 }

@@ -75,12 +75,13 @@ ZONES = [
      'The stopped quests and the Support Training rooms (#178, #158); then reward lists (#239) '
      'and drops (#233) from the archive.',
      [178, 158, 239, 233]),
-    ('Everstar Grove', 'starting zone', '1+',
-     'An Aurin Esper played it from level 3 in a 50-minute run: 5 of its quests completed and 1 still stops (The Arboretum, an Exo-Lab '
-     'sub-zone with no place in our data). Nature\'s Uprising completes once the bot answers the rescue windows. Quest facts agree with the '
-     'archive, creature health with the retail captures, vendors with an archived page sell that list.',
-     'The Arboretum (#342); quest rewards from the archive (#239); more than one run.',
-     [342, 239]),
+    ('Everstar Grove', 'starting zone', '2',
+     'Aurin Esper runs from level 3 (two hours, strict) took the zone's quest chain, from Nature\'s Uprising and The Arboretum '
+     'to Elderoot\'s Request and Arwick\'s Revenge, and none of the quests they took in the zone stops. Quest facts, creature health '
+     'and vendors agree with the archive and the retail captures. One class, one race; two NPCs of the chain were placed by us.',
+     'Quest rewards agree with the archive (#239); other classes and the Mordesh; the two designed NPCs (Queen Myala Everstar, '
+     'Elderoot) checked in the client.',
+     [239, 308]),
     ('Crimson Isle', 'starting zone', '2',
      'A Draken Stalker played it from level 3 in a 50-minute run: 16 quests completed, none stops. Quest facts, creature health and vendors '
      'agree with the archive and the retail captures. One character, one class.',
