@@ -134,13 +134,13 @@ defmodule BezgelorWorld.BugReport.ChatTest do
   end
 
   test "!bug status lists the player's reports in plain words; help explains the commands", ctx do
-    assert {["You have not sent any reports yet. Type !bug to send one."], _} = Chat.run("status", ctx.session)
+    assert {["You have not sent any reports yet. Type /c bug to send one."], _} = Chat.run("status", ctx.session)
     {_, session} = say(ctx.session, ctx.offers, ["", "1", "1", "1", "text", "yes"])
     {lines, _} = Chat.run("status", session)
     assert Enum.join(lines, "\n") =~ "Quest #{ctx.title}: received"
 
     {help, _} = Chat.run("help", session)
-    assert Enum.join(help, " ") =~ "!bug cancel"
+    assert Enum.join(help, " ") =~ "/c bug cancel"
   end
 
   describe "the client's Report a Bug window" do

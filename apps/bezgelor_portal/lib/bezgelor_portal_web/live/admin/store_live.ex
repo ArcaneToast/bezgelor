@@ -16,7 +16,7 @@ defmodule BezgelorPortalWeb.Admin.StoreLive do
 
   The storefront mode (`:paid` or `:free`) is configuration; it is shown at the top. In
   `:paid` mode the premium currencies exist only by grant: use the account page or
-  `!currency account add`.
+  `/c currency account add`.
   """
   use BezgelorPortalWeb, :live_view
 
@@ -203,7 +203,7 @@ defmodule BezgelorPortalWeb.Admin.StoreLive do
           Storefront mode:
           <span id="store-mode" class={"badge #{if @mode == :free, do: "badge-warning", else: "badge-info"}"}>{@mode}</span>
           <span :if={@mode == :paid}>
-            Premium currencies and service tokens exist only by grant (the account page, or <code>!currency account add</code>).
+            Premium currencies and service tokens exist only by grant (the account page, or <code>/c currency account add</code>).
           </span>
           <span :if={@mode == :free}>Every price shows as 0 and purchases are granted.</span>
         </p>

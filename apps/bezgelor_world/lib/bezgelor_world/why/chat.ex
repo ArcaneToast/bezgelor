@@ -1,9 +1,9 @@
 defmodule BezgelorWorld.Why.Chat do
   @moduledoc """
-  The `!why` chat command: glue between the chat handler, the zone's snapshot of the player
+  The `/c why` chat command: glue between the chat handler, the zone's snapshot of the player
   (`BezgelorWorld.PlayerCommands.snapshot/2`) and the reasoning (`BezgelorWorld.Why`).
 
-  Everyone can use it. The last answer's list, which `!why <number>` refers to, lives in the
+  Everyone can use it. The last answer's list, which `/c why <number>` refers to, lives in the
   connection's session data under `:why_offered`.
   """
 
@@ -14,7 +14,7 @@ defmodule BezgelorWorld.Why.Chat do
   @key :why_offered
 
   @doc """
-  Run `!why <text>`. Returns `{lines, session}`. `opts` (tests): `:snapshot` (replaces the zone
+  Run `/c why <text>`. Returns `{lines, session}`. `opts` (tests): `:snapshot` (replaces the zone
   call: `{:ok, snap}` or `{:error, _}`), `:item_ids`.
   """
   @spec run(String.t(), map(), keyword()) :: {[String.t()], map()}
@@ -49,7 +49,7 @@ defmodule BezgelorWorld.Why.Chat do
         {lines, put_offered(session, offered)}
 
       {:error, _} ->
-        {["You can only use !why in the world."], session}
+        {["You can only use /c why in the world."], session}
     end
   end
 

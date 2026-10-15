@@ -4,18 +4,18 @@ defmodule BezgelorWorld.Services.Commands do
   `BezgelorWorld.Handler.ClientChatHandler` inside the player's connection, so
   the operations run directly on its state (`BezgelorWorld.Services`):
 
-      !bank                       the bank's capacity and bag slots
-      !bank buyslot               buy the next bank bag slot with credits
+      /c bank                       the bank's capacity and bag slots
+      /c bank buyslot               buy the next bank bag slot with credits
                                   (anyone; the stand-in for the store's BankSlots)
-      !bank slots <0-8>           (GM) set the bank bag slots bought
-      !bank give <itemId> [n]     (GM) put items into the bank
-      !durability                 the equipment's durability and the repair cost
-      !durability set <0-100>     (GM) set every equipped item's durability
-      !durability repair          (GM) repair everything for free
-      !bindpoint                  the bind point and the recall cooldown
-      !bindpoint set <id>         (GM) bind to a BindPoint.tbl row
-      !bindpoint clear            (GM) forget the bind point
-      !recall reset               (GM) end the recall cooldown
+      /c bank slots <0-8>           (GM) set the bank bag slots bought
+      /c bank give <itemId> [n]     (GM) put items into the bank
+      /c durability                 the equipment's durability and the repair cost
+      /c durability set <0-100>     (GM) set every equipped item's durability
+      /c durability repair          (GM) repair everything for free
+      /c bindpoint                  the bind point and the recall cooldown
+      /c bindpoint set <id>         (GM) bind to a BindPoint.tbl row
+      /c bindpoint clear            (GM) forget the bind point
+      /c recall reset               (GM) end the recall cooldown
 
   Each returns `{packets, state}` for the chat handler: a System chat line and
   whatever the operation sent to the client.
@@ -49,7 +49,7 @@ defmodule BezgelorWorld.Services.Commands do
         "(#{b.base_slots} free + #{b.bought} bought)" <>
         case b.next_price do
           :none -> "; all bag slots bought."
-          price -> "; the next costs #{price} copper (!bank buyslot)."
+          price -> "; the next costs #{price} copper (/c bank buyslot)."
         end
 
     {system(text), state}
@@ -80,7 +80,7 @@ defmodule BezgelorWorld.Services.Commands do
         end)
 
       _ ->
-        {system("Usage: !bank slots <0-8>"), state}
+        {system("Usage: /c bank slots <0-8>"), state}
     end
   end
 
@@ -93,12 +93,12 @@ defmodule BezgelorWorld.Services.Commands do
         {:error, reason} -> "Could not put that in the bank: #{reason}."
       end)
     else
-      _ -> {system("Usage: !bank give <itemId> [quantity]"), state}
+      _ -> {system("Usage: /c bank give <itemId> [quantity]"), state}
     end
   end
 
   defp run("bank", _args, _cid, state),
-    do: {system("Usage: !bank | buyslot | slots <0-8> | give <itemId> [quantity]"), state}
+    do: {system("Usage: /c bank | buyslot | slots <0-8> | give <itemId> [quantity]"), state}
 
   defp run("durability", [], cid, state) do
     d = Services.durability_state(cid)
@@ -125,7 +125,7 @@ defmodule BezgelorWorld.Services.Commands do
         end)
 
       _ ->
-        {system("Usage: !durability set <0-100>"), state}
+        {system("Usage: /c durability set <0-100>"), state}
     end
   end
 
@@ -138,7 +138,7 @@ defmodule BezgelorWorld.Services.Commands do
   end
 
   defp run("durability", _args, _cid, state),
-    do: {system("Usage: !durability | set <0-100> | repair"), state}
+    do: {system("Usage: /c durability | set <0-100> | repair"), state}
 
   defp run("bindpoint", [], cid, state) do
     b = Services.bind_state(cid)
@@ -166,7 +166,7 @@ defmodule BezgelorWorld.Services.Commands do
         end)
 
       _ ->
-        {system("Usage: !bindpoint set <id>"), state}
+        {system("Usage: /c bindpoint set <id>"), state}
     end
   end
 
@@ -178,7 +178,7 @@ defmodule BezgelorWorld.Services.Commands do
   end
 
   defp run("bindpoint", _args, _cid, state),
-    do: {system("Usage: !bindpoint | set <id> | clear"), state}
+    do: {system("Usage: /c bindpoint | set <id> | clear"), state}
 
   defp run("recall", ["reset"], cid, state) do
     case Services.reset_recall_cooldown(cid) do
@@ -187,7 +187,7 @@ defmodule BezgelorWorld.Services.Commands do
     end
   end
 
-  defp run("recall", _args, _cid, state), do: {system("Usage: !recall reset"), state}
+  defp run("recall", _args, _cid, state), do: {system("Usage: /c recall reset"), state}
 
   # Run an operation on the player's own state; the reply line first, then its packets.
   defp exec(state, fun, format) do

@@ -1,13 +1,13 @@
 defmodule BezgelorWorld.Lore.Commands do
   @moduledoc """
-  The GM chat commands for lore, exploration and tutorials (cinematics: `!script cinematic <name>`)
+  The GM chat commands for lore, exploration and tutorials (cinematics: `/c script cinematic <name>`)
   (`ClientChatHandler` checks the permission and sends the reply):
 
-      !datacube grant <id> | volume <id> | revoke <id> | revokevolume <id> | list
-      !archive unlock <entryId> | revoke <articleId> | list
-      !map reveal [mapZoneId] | hide [mapZoneId|all] | info
-      !tutorial send <id> | reset [id] | list
-      !zonecompletion
+      /c datacube grant <id> | volume <id> | revoke <id> | revokevolume <id> | list
+      /c archive unlock <entryId> | revoke <articleId> | list
+      /c map reveal [mapZoneId] | hide [mapZoneId|all] | info
+      /c tutorial send <id> | reset [id] | list
+      /c zonecompletion
 
   Each returns the text for the reply (one chat line). They act on the
   player's own character through `BezgelorWorld.Progress.command/2`, like the
@@ -37,7 +37,7 @@ defmodule BezgelorWorld.Lore.Commands do
     end)
   end
 
-  def run("datacube", _, _s, _c), do: "Usage: !datacube grant <id> | volume <id> | revoke <id> | revokevolume <id> | list"
+  def run("datacube", _, _s, _c), do: "Usage: /c datacube grant <id> | volume <id> | revoke <id> | revokevolume <id> | list"
 
   def run("archive", ["unlock", id], s, _c), do: with_int(id, "entry", &cmd(s, {:unlock_archive_entry, &1}, "Unlocked archive entry #{&1}."))
   def run("archive", ["revoke", id], s, _c), do: with_int(id, "article", &cmd(s, {:revoke_archive_article, &1}, "Revoked archive article #{&1}."))
@@ -49,7 +49,7 @@ defmodule BezgelorWorld.Lore.Commands do
     end)
   end
 
-  def run("archive", _, _s, _c), do: "Usage: !archive unlock <entryId> | revoke <articleId> | list"
+  def run("archive", _, _s, _c), do: "Usage: /c archive unlock <entryId> | revoke <articleId> | list"
 
   def run("map", ["reveal"], s, _c), do: with_current_map(s, &cmd(s, {:reveal_map, &1}, "Revealed zone map #{&1}."))
   def run("map", ["reveal", id], s, _c), do: with_int(id, "map zone", &cmd(s, {:reveal_map, &1}, "Revealed zone map #{&1}."))
@@ -66,7 +66,7 @@ defmodule BezgelorWorld.Lore.Commands do
     end)
   end
 
-  def run("map", _, _s, _c), do: "Usage: !map reveal [mapZoneId] | hide [mapZoneId|all] | info"
+  def run("map", _, _s, _c), do: "Usage: /c map reveal [mapZoneId] | hide [mapZoneId|all] | info"
 
   def run("tutorial", ["send", id], s, _c), do: with_int(id, "tutorial", &cmd(s, {:send_tutorial, &1}, "Sent tutorial #{&1}."))
   def run("tutorial", ["reset"], s, _c), do: cmd(s, {:reset_tutorials, :all}, "The server will send zone tutorials again.")
@@ -76,7 +76,7 @@ defmodule BezgelorWorld.Lore.Commands do
     with_lore(s, fn lore -> "Tutorials sent: #{lore.tutorials |> Enum.sort() |> Enum.join(", ")}" end)
   end
 
-  def run("tutorial", _, _s, _c), do: "Usage: !tutorial send <id> | reset [id] | list"
+  def run("tutorial", _, _s, _c), do: "Usage: /c tutorial send <id> | reset [id] | list"
 
   def run("zonecompletion", _args, s, _c) do
     with_lore(s, fn lore ->

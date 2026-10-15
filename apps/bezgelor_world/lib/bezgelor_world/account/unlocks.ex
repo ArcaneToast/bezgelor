@@ -9,7 +9,7 @@ defmodule BezgelorWorld.Account.Unlocks do
   Dyes unlock three ways: a LearnDyeColor spell effect (dye items and quest
   rewards: `dataBits00` is the entry id), a dye item used from the bags
   (ClientItemGenericUnlock: the item's GenericUnlockSet), or the GM command
-  `!dye unlock`. Each sends ServerGenericUnlockAccount (the entry) and
+  `/c dye unlock`. Each sends ServerGenericUnlockAccount (the entry) and
   ServerGenericUnlockResult.
 
   An account starts with no dyes: the client's table has no default set.

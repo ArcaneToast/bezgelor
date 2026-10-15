@@ -6,7 +6,7 @@ defmodule BezgelorWorld.Storefront.Mode do
       config :bezgelor_world, :storefront_mode, :free
 
     * **`:paid`**: prices are real. The premium currencies (Protobucks, NCoin) exist
-      only by game master grant (`!currency account add ...`, `!account currency add`,
+      only by game master grant (`/c currency account add ...`, `/c account currency add`,
       the portal's account page), and so do service tokens. Omnibits and Cosmic
       Reward Points also come from the designed free sources (daily login satchels,
       reward tracks, store purchases), so a free player has something to spend.

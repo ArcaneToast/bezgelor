@@ -1,18 +1,18 @@
 defmodule BezgelorWorld.Tradeskills.Commands do
   @moduledoc """
-  GM chat commands for tradeskills, `!tradeskill ...`:
+  GM chat commands for tradeskills, `/c tradeskill ...`:
 
-    * `!tradeskill` / `!tradeskill info` - your tradeskills, tiers, XP, cooldown
-    * `!tradeskill learn <id> [dropId]` - as at a trainer (ids: 1 Weaponsmith,
+    * `/c tradeskill` / `/c tradeskill info` - your tradeskills, tiers, XP, cooldown
+    * `/c tradeskill learn <id> [dropId]` - as at a trainer (ids: 1 Weaponsmith,
       12 Armorer, 13 Mining, 14 Outfitter, 15 Survivalist, 16 Technologist,
       17 Architect, 18 Relic Hunter, 21 Tailor)
-    * `!tradeskill xp <id> <xp>` - set a tradeskill's XP (makes it known and active)
-    * `!tradeskill schematic <id>` - teach a schematic
-    * `!tradeskill satchel <itemId> <count>` - put a material in the supply satchel
-    * `!tradeskill points <id> <n>` - set a tradeskill's talent points
-    * `!tradeskill cooldown` - clear the relearn cooldown
-    * `!tradeskill vouchers <n>` - give crafting vouchers (talent resets cost them)
-    * `!tradeskill salvage <itemId>` - salvage one of that item from your bags
+    * `/c tradeskill xp <id> <xp>` - set a tradeskill's XP (makes it known and active)
+    * `/c tradeskill schematic <id>` - teach a schematic
+    * `/c tradeskill satchel <itemId> <count>` - put a material in the supply satchel
+    * `/c tradeskill points <id> <n>` - set a tradeskill's talent points
+    * `/c tradeskill cooldown` - clear the relearn cooldown
+    * `/c tradeskill vouchers <n>` - give crafting vouchers (talent resets cost them)
+    * `/c tradeskill salvage <itemId>` - salvage one of that item from your bags
 
   Changes that the client must see (XP, learning) are followed by a fresh
   ServerProfessionsLoad. Run in the player's connection; return `{packets, state}`.
@@ -26,14 +26,14 @@ defmodule BezgelorWorld.Tradeskills.Commands do
 
   require Logger
 
-  @usage "Usage: !tradeskill [info] | learn <id> [dropId] | xp <id> <xp> | schematic <id> | satchel <itemId> <count> | points <id> <n> | cooldown | vouchers <n> | salvage <itemId>"
+  @usage "Usage: /c tradeskill [info] | learn <id> [dropId] | xp <id> <xp> | schematic <id> | satchel <itemId> <count> | points <id> <n> | cooldown | vouchers <n> | salvage <itemId>"
 
-  @doc "Run `!tradeskill <args>`."
+  @doc "Run `/c tradeskill <args>`."
   @spec run([String.t()], map()) :: {list(), map()}
   def run(args, state) do
     stored = state.session_data[:character]
     character = %{id: stored.id, name: Map.get(stored, :name), level: Map.get(stored, :level, 1)}
-    Logger.info("[GM] #{character.name}: !tradeskill #{Enum.join(args, " ")}", character_id: character.id)
+    Logger.info("[GM] #{character.name}: /c tradeskill #{Enum.join(args, " ")}", character_id: character.id)
     do_run(args, character, state)
   end
 

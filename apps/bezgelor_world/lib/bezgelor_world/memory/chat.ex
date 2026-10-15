@@ -1,15 +1,15 @@
 defmodule BezgelorWorld.Memory.Chat do
   @moduledoc """
-  The `!remember` chat command: glue between the chat handler, the pure state machine
+  The `/c remember` chat command: glue between the chat handler, the pure state machine
   (`BezgelorWorld.Memory.Conversation`) and recording (`BezgelorWorld.Memory.Records`).
 
   Everyone can use it (it is not a GM command). The state, a picked quest, lives in the
   connection's session data under `:memory_conversation`.
 
-      !remember                    what it is for and how to use it
-      !remember <what you recall>  record a memory
-      !remember quest              list your quests; then !remember quest 2 picks one
-      !remember help               the same as plain !remember
+      /c remember                    what it is for and how to use it
+      /c remember <what you recall>  record a memory
+      /c remember quest              list your quests; then /c remember quest 2 picks one
+      /c remember help               the same as plain /c remember
 
   `run/3` returns `{lines, session}`: the lines to show as system chat and the updated session.
   """
@@ -20,7 +20,7 @@ defmodule BezgelorWorld.Memory.Chat do
   @key :memory_conversation
 
   @doc """
-  Run `!remember <text>` for the player with connection `session`. `opts` (tests): `:clock`
+  Run `/c remember <text>` for the player with connection `session`. `opts` (tests): `:clock`
   (a millisecond clock), `:offers` (replaces the quests function), `:record` (options for
   `Records.record/3`).
   """
@@ -76,7 +76,7 @@ defmodule BezgelorWorld.Memory.Chat do
   def refusal(:rate_limited),
     do: "You have sent a good many memories already. Please try again later (up to #{Records.limits().max_per_hour} an hour)."
 
-  def refusal(:empty), do: "Tell me what you remember: !remember <your words>."
+  def refusal(:empty), do: "Tell me what you remember: /c remember <your words>."
   def refusal(:too_long), do: "That is too long. Please keep it under #{Conversation.max_text()} letters."
   def refusal(_), do: "Sorry, your memory could not be saved. Please try again in a moment."
 

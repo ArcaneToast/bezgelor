@@ -1,6 +1,6 @@
 defmodule BezgelorDb.Schema.BugReport do
   @moduledoc """
-  A bug report a player filed from the game (`!bug` or the client's Report a Bug window); see
+  A bug report a player filed from the game (`/c bug` or the client's Report a Bug window); see
   `BezgelorDb.BugReports` and docs/design/bug-reports.md.
 
   `status` is the player-facing state: `received` (stored, not yet in the tracker), `filed` (a
@@ -50,7 +50,7 @@ defmodule BezgelorDb.Schema.BugReport do
   def statuses, do: @statuses
   def max_description, do: @max_description
 
-  @doc "A status in plain words, for players (the `!bug status` line and the portal)."
+  @doc "A status in plain words, for players (the `/c bug status` line and the portal)."
   @spec status_text(String.t()) :: String.t()
   def status_text("received"), do: "received"
   def status_text("filed"), do: "with the developers"

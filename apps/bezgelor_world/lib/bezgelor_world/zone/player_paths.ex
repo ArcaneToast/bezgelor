@@ -812,7 +812,7 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
 
           state = if progress.completed, do: "complete", else: done
           "  mission #{row.id} type #{row.pathMissionTypeEnum}: #{state} " <>
-            "(!teleport location #{row.worldLocation2Id00})"
+            "(/c teleport location #{row.worldLocation2Id00})"
         end
 
       _ ->

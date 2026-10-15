@@ -25,7 +25,7 @@ config :bezgelor_portal, BezgelorPortalWeb.Endpoint,
 
 # DISCORD_INVITE_URL: the community's Discord invite (for example https://discord.gg/xxxx). Invites
 # expire, so it is set just before release and when it changes. Unset or empty: the website shows no
-# Discord links and points to GitHub issues and the in-game !bug command instead.
+# Discord links and points to GitHub issues and the in-game /c bug command instead.
 # See BezgelorPortalWeb.Community.
 case System.get_env("DISCORD_INVITE_URL") do
   url when url in [nil, ""] -> :ok

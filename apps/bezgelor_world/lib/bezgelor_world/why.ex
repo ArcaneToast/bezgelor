@@ -1,15 +1,15 @@
 defmodule BezgelorWorld.Why do
   @moduledoc """
-  The `!why` chat command (docs/design/player-commands.md): one command that works out what the
+  The `/c why` chat command (docs/design/player-commands.md): one command that works out what the
   player is asking about and says, in plain words, why something does not work.
 
-      !why                  a target is selected: what we know about it (a quest giver whose quest
+      /c why                  a target is selected: what we know about it (a quest giver whose quest
                             can't be taken, a creature that can't be attacked, a unit that can't
                             be used, a corpse with no loot for you).
                             No target: your quests nearby that can't be taken yet and your quests
                             that can't be handed in, each with the reason
-      !why 2                more about the second thing the last answer listed
-      !why <words>          a quest name first, then an ability, then an item you carry
+      /c why 2                more about the second thing the last answer listed
+      /c why <words>          a quest name first, then an ability, then an item you carry
 
   It uses the checks the server already has and invents none:
 
@@ -22,10 +22,10 @@ defmodule BezgelorWorld.Why do
 
   Where a condition's meaning is unknown in the semantic registry it says "a condition we don't
   fully understand yet". When nothing is wrong that the server can see, it says so and suggests
-  `!bug`.
+  `/c bug`.
 
   Pure over the zone snapshot (`BezgelorWorld.Zone.CommandHooks.snapshot/3`) and a small
-  context: `run/3` returns `{lines, offered, meta}`; `offered` is the list `!why <number>`
+  context: `run/3` returns `{lines, offered, meta}`; `offered` is the list `/c why <number>`
   refers to, `meta` what happened, for the event (`about`, `answer`, `quest_id`, `creature_id`).
   """
 
@@ -41,19 +41,19 @@ defmodule BezgelorWorld.Why do
 
   @type offered :: [%{kind: :take | :hand_in | :quest | :ability | :item, id: non_neg_integer()}]
 
-  @doc "The lines `!why help` shows."
+  @doc "The lines `/c why help` shows."
   @spec help() :: [String.t()]
   def help do
     [
-      "!why explains why something does not work. Target a quest giver or creature and type !why.",
+      "/c why explains why something does not work. Target a quest giver or creature and type /c why.",
       "With nothing targeted it lists the quests nearby you cannot take and the ones you cannot hand in.",
-      "!why <name> works for a quest, an ability or an item you carry. !why <number> gives more detail.",
-      "If nothing is wrong that I can see, type !bug and tell us."
+      "/c why <name> works for a quest, an ability or an item you carry. /c why <number> gives more detail.",
+      "If nothing is wrong that I can see, type /c bug and tell us."
     ]
   end
 
   @doc """
-  Answer `text` (what follows `!why`) for the snapshot `snap`. `ctx`: `offered` (the list the last
+  Answer `text` (what follows `/c why`) for the snapshot `snap`. `ctx`: `offered` (the list the last
   answer made), `item_ids` (the item ids the player carries; only read when an item might be meant).
   """
   @spec run(String.t(), map(), map()) :: {[String.t()], offered(), map()}
@@ -106,7 +106,7 @@ defmodule BezgelorWorld.Why do
 
     if offered == [] do
       {["I do not see a quest nearby that you cannot take, or one you cannot hand in.",
-        "Target a creature, or type !why <quest, ability or item name>.", nothing_wrong()], [],
+        "Target a creature, or type /c why <quest, ability or item name>.", nothing_wrong()], [],
        %{about: :nothing_found, answer: :nothing_wrong, quest_id: nil, creature_id: nil}}
     else
       take_lines =
@@ -121,7 +121,7 @@ defmodule BezgelorWorld.Why do
 
       unknown? = Enum.any?(take ++ hand_in, & &1.unknown?)
 
-      {take_lines ++ hand_lines ++ ["Type !why <number> for more detail, or !why <quest name>."], offered,
+      {take_lines ++ hand_lines ++ ["Type /c why <number> for more detail, or /c why <quest name>."], offered,
        %{about: :quest, answer: if(unknown?, do: :unknown_condition, else: :blocked), quest_id: List.first(offered).id, creature_id: nil}}
     end
   end
@@ -167,12 +167,12 @@ defmodule BezgelorWorld.Why do
     end)
   end
 
-  # -- !why <number> ---------------------------------------------------------------------------
+  # -- /c why <number> ---------------------------------------------------------------------------
 
   defp detail(number, snap, ctx) do
     case Enum.at(Map.get(ctx, :offered, []), number - 1) do
       nil ->
-        {["There is no number #{number} in the last answer. Type !why to see the list again."], Map.get(ctx, :offered, []),
+        {["There is no number #{number} in the last answer. Type /c why to see the list again."], Map.get(ctx, :offered, []),
          %{about: :nothing_found, answer: :not_found, quest_id: nil, creature_id: nil}}
 
       %{kind: kind, id: id} when kind in [:take, :hand_in, :quest] ->
@@ -187,7 +187,7 @@ defmodule BezgelorWorld.Why do
     end
   end
 
-  # -- !why <words> ------------------------------------------------------------------------------
+  # -- /c why <words> ------------------------------------------------------------------------------
 
   defp search(text, snap, ctx) do
     case quest_matches(text, snap) do
@@ -199,7 +199,7 @@ defmodule BezgelorWorld.Why do
         shown = Enum.take(many, @max_candidates)
 
         lines =
-          ["Which quest do you mean? Type !why and a number:"] ++
+          ["Which quest do you mean? Type /c why and a number:"] ++
             (shown |> Enum.with_index(1) |> Enum.map(fn {q, i} -> "#{i}. #{q.title}" end))
 
         {lines, Enum.map(shown, &%{kind: :quest, id: &1.id}), %{about: :quest, answer: :not_found, quest_id: nil, creature_id: nil}}
@@ -220,7 +220,7 @@ defmodule BezgelorWorld.Why do
         case Item.find(text, item_ids) do
           [] ->
             {["I could not find a quest, ability or item called \"#{String.slice(text, 0, 40)}\".",
-              "Check the spelling, or target what you mean and type !why. If you think something is wrong, type !bug."], [],
+              "Check the spelling, or target what you mean and type /c why. If you think something is wrong, type /c bug."], [],
              %{about: :nothing_found, answer: :not_found, quest_id: nil, creature_id: nil}}
 
           [one | rest] ->
@@ -234,7 +234,7 @@ defmodule BezgelorWorld.Why do
   defp pick_ability(matches) do
     shown = Enum.take(matches, @max_candidates)
 
-    {["Which ability do you mean? Type !why and a number:"] ++
+    {["Which ability do you mean? Type /c why and a number:"] ++
        (shown |> Enum.with_index(1) |> Enum.map(fn {a, i} -> "#{i}. #{a.name}" end)),
      Enum.map(shown, &%{kind: :ability, id: &1.base_id}), %{about: :ability, answer: :not_found, quest_id: nil, creature_id: nil}}
   end
@@ -242,7 +242,7 @@ defmodule BezgelorWorld.Why do
   defp pick_item(matches) do
     shown = Enum.take(matches, @max_candidates)
 
-    {["Which item do you mean? Type !why and a number:"] ++
+    {["Which item do you mean? Type /c why and a number:"] ++
        (shown |> Enum.with_index(1) |> Enum.map(fn {a, i} -> "#{i}. #{a.name}" end)),
      Enum.map(shown, &%{kind: :item, id: &1.item_id}), %{about: :item, answer: :not_found, quest_id: nil, creature_id: nil}}
   end
@@ -393,7 +393,7 @@ defmodule BezgelorWorld.Why do
   defp capitalize(<<first::utf8, rest::binary>>), do: String.upcase(<<first::utf8>>) <> rest
   defp capitalize(other), do: other
 
-  defp nothing_wrong, do: "If it still does not work, type !bug and tell us what you did."
+  defp nothing_wrong, do: "If it still does not work, type /c bug and tell us what you did."
 
   defp at([]), do: ""
   defp at(names), do: ": hand it in to #{join(names)}"

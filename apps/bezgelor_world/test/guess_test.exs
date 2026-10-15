@@ -9,7 +9,7 @@ defmodule BezgelorWorld.GuessTest do
   alias BezgelorWorld.Guess
   alias BezgelorWorld.Guess.Chat
 
-  @closing "Remember something different? !remember <what you remember>"
+  @closing "Remember something different? /c remember <what you remember>"
 
   defp northern_wilds_zone do
     {id, _} = Guesses.all()["zones"] |> Enum.find(fn {_id, name} -> name == "Northern Wilds" end)
@@ -79,7 +79,7 @@ defmodule BezgelorWorld.GuessTest do
       {[{:server_chat, payload}], _state} =
         BezgelorWorld.Handler.ClientChatHandler.command(verb, state)
 
-      assert system_text(payload) == "You can only use !progress in the world."
+      assert system_text(payload) == "You can only use /c progress in the world."
     end
   end
 
@@ -88,9 +88,9 @@ defmodule BezgelorWorld.GuessTest do
       BezgelorWorld.Handler.ClientChatHandler.command("help", %{session_data: %{character_id: 1}})
 
     help = system_text(payload)
-    assert help =~ "!progress"
-    refute help =~ "!guess"
-    refute help =~ "!wip"
+    assert help =~ "/c progress"
+    refute help =~ "/c guess"
+    refute help =~ "/c wip"
   end
 
   # The text of a System-channel ServerChat, up to and including the wide string.
@@ -215,9 +215,9 @@ defmodule BezgelorWorld.GuessTest do
 
   test "help names only !progress" do
     help = Enum.join(Guess.help(), " ")
-    assert help =~ "!progress"
-    refute help =~ "!guess"
-    refute help =~ "!wip"
-    assert help =~ "!remember"
+    assert help =~ "/c progress"
+    refute help =~ "/c guess"
+    refute help =~ "/c wip"
+    assert help =~ "/c remember"
   end
 end

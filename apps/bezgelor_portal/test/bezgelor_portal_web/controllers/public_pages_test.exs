@@ -256,7 +256,7 @@ defmodule BezgelorPortalWeb.PublicPagesTest do
       assert html =~ "https://github.com/jrimmer/bezgelor/raw/main/tools/Wildstar%20-%20Bezgelor.bat"
       assert html =~ "will be updated when the public realm opens"
       assert html =~ "no real-money shop"
-      assert html =~ "!bug"
+      assert html =~ "/c bug"
       assert html =~ "fidelity-map"
     end
   end

@@ -240,8 +240,8 @@ defmodule BezgelorWorld.Portal do
 
   @doc """
   Give an offline character `count` of `item_id` (BezgelorWorld.Inventory, the
-  NexusForever inventory port, as `!item add`). Online characters are refused: their
-  connection owns inventory changes (use `!item add` in game); system mail
+  NexusForever inventory port, as `/c item add`). Online characters are refused: their
+  connection owns inventory changes (use `/c item add` in game); system mail
   delivery comes with the mail port.
   """
   @spec grant_item(non_neg_integer(), non_neg_integer(), pos_integer()) ::

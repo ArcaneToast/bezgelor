@@ -1,13 +1,13 @@
 defmodule BezgelorWorld.Death.Commands do
   @moduledoc """
-  `!death` (GM): try and tune the death flow (`BezgelorWorld.Death`).
+  `/c death` (GM): try and tune the death flow (`BezgelorWorld.Death`).
 
-      !death                 the rules in force, your Wake Here cost and cooldown
-      !death kill            die now (to try the dialog)
-      !death revive          wake up where you lie, at full health, free
-      !death cooldown        end your Wake Here cooldown
-      !death mode gentle     switch the whole server to the gentle values
-      !death mode retail     ... or to the retail ones (until the next restart)
+      /c death                 the rules in force, your Wake Here cost and cooldown
+      /c death kill            die now (to try the dialog)
+      /c death revive          wake up where you lie, at full health, free
+      /c death cooldown        end your Wake Here cooldown
+      /c death mode gentle     switch the whole server to the gentle values
+      /c death mode retail     ... or to the retail ones (until the next restart)
 
   Runs in the player's connection; the zone instance does the work
   (`BezgelorWorld.Zone.Instance.death_admin/3`).
@@ -17,7 +17,7 @@ defmodule BezgelorWorld.Death.Commands do
 
   alias BezgelorWorld.Zone.Instance
 
-  @doc "Run `!death <args>`; returns lines of text for the player."
+  @doc "Run `/c death <args>`; returns lines of text for the player."
   @spec run([String.t()], map()) :: [String.t()]
   def run(args, session) do
     case args do
@@ -27,7 +27,7 @@ defmodule BezgelorWorld.Death.Commands do
       ["revive"] -> admin(session, :revive)
       ["cooldown" | _] -> admin(session, :clear_cooldown)
       ["mode", mode] when mode in ["gentle", "retail"] -> set_mode(String.to_existing_atom(mode), session)
-      _ -> ["Usage: !death [status | kill | revive | cooldown | mode gentle|retail]"]
+      _ -> ["Usage: /c death [status | kill | revive | cooldown | mode gentle|retail]"]
     end
   end
 
@@ -41,13 +41,13 @@ defmodule BezgelorWorld.Death.Commands do
         {:ok, :killed} -> ["You died (GM). The death dialog shows the rules in force."]
         {:ok, :revived} -> ["You wake up (GM)."]
         {:ok, :cleared} -> ["Your Wake Here cooldown is over."]
-        {:error, reason} -> ["!death: #{reason_text(reason)}"]
+        {:error, reason} -> ["/c death: #{reason_text(reason)}"]
       end
     else
-      _ -> ["!death: you are not in the world"]
+      _ -> ["/c death: you are not in the world"]
     end
   catch
-    :exit, _ -> ["!death: the zone did not answer"]
+    :exit, _ -> ["/c death: the zone did not answer"]
   end
 
   defp set_mode(mode, session) do

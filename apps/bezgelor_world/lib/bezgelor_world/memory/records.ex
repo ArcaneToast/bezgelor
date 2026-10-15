@@ -1,6 +1,6 @@
 defmodule BezgelorWorld.Memory.Records do
   @moduledoc """
-  Recording a memory (`!remember`, docs/design/player-commands.md): the one place that checks
+  Recording a memory (`/c remember`, docs/design/player-commands.md): the one place that checks
   the rate limit, captures the context, stores the row, emits `memory.recorded` and logs it.
 
   ## What is stored

@@ -11,7 +11,7 @@ defmodule BezgelorWorld.Travel.TeleportTest do
   alias BezgelorDb.{Accounts, Characters, Realms}
   alias BezgelorProtocol.{Connection, PacketReader, PacketWriter, Teleport}
   alias BezgelorProtocol.Handler.{CharacterSelectHandler, WorldEntryHandler}
-  alias BezgelorWorld.Handler.ClientChatHandler
+  alias BezgelorWorld.Handler.{ClientChatHandler, ClientCheatHandler}
   alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
 
   # Small real worlds (World table entries without creature spawns).
@@ -477,6 +477,39 @@ defmodule BezgelorWorld.Travel.TeleportTest do
       assert state.session_data.pending_teleport
     end
 
+    test "/c teleport transmat Thayd (the client's ClientCheat) runs the same command, with no accept",
+         %{character: character, state: state} do
+      state = log_in(state, character)
+
+      # What the stock client sends for "/c teleport transmat Thayd": the text after "/c".
+      {:reply_multi_world_encrypted, packets, state} =
+        ClientCheatHandler.handle(cheat("teleport transmat Thayd"), state)
+
+      refute List.keymember?(packets, :server_chat_accept, 0)
+      assert %{world_id: 51} = destination = change_world(packets)
+      expected = BezgelorWorld.BindPoint.arrival(BezgelorWorld.BindPoint.get(21)).position
+      assert close?(destination.position, expected)
+      assert state.session_data.pending_teleport
+    end
+
+    test "/c tolerates a typed ! or /, and on its own lists the player commands",
+         %{character: character, state: state} do
+      state = log_in(state, character)
+
+      assert {:reply_multi_world_encrypted, [{:server_chat, payload}], _} =
+               ClientCheatHandler.handle(cheat("  !teleport transmat Nowhere At All "), state)
+
+      assert system_text(payload) == "No Transmat Terminal called Nowhere At All."
+
+      assert {:reply_multi_world_encrypted, [{:server_chat, payload}], _} =
+               ClientCheatHandler.handle(cheat("/teleport"), state)
+
+      assert system_text(payload) =~ "/c teleport transmat <name>"
+
+      assert {:reply_multi_world_encrypted, [{:server_chat, payload}], _} = ClientCheatHandler.handle(cheat(""), state)
+      assert system_text(payload) =~ "/c stuck"
+    end
+
     test "transmat picks the terminal of the player's faction",
          %{character: character, state: state} do
       state = log_in(state, character)
@@ -526,7 +559,7 @@ defmodule BezgelorWorld.Travel.TeleportTest do
       assert {:reply_multi_world_encrypted, [_, {:server_chat, payload}], _} =
                ClientChatHandler.handle(chat("!teleport"), state)
 
-      assert system_text(payload) =~ "!teleport transmat <name>"
+      assert system_text(payload) =~ "/c teleport transmat <name>"
     end
 
     test "without the permission (and without the dev flag) commands are refused",
@@ -549,6 +582,9 @@ defmodule BezgelorWorld.Travel.TeleportTest do
   end
 
   # The text of a System-channel ServerChat, up to and including the wide string.
+  # ClientCheat: one wide string.
+  defp cheat(text), do: PacketWriter.new() |> PacketWriter.write_wide_string(text) |> PacketWriter.to_binary()
+
   defp system_text(payload) do
     {:ok, _channel, r} = PacketReader.read_bits(PacketReader.new(payload), 14)
     {:ok, _chat_id, r} = PacketReader.read_bits(r, 64)

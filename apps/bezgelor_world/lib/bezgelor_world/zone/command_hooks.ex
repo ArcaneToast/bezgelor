@@ -1,10 +1,10 @@
 defmodule BezgelorWorld.Zone.CommandHooks do
   @moduledoc """
   What the zone does for the chat commands every player can use (docs/design/player-commands.md):
-  the `!stuck` wait, and the snapshot `!why` and `!progress` read. The zone instance holds no logic
+  the `/c stuck` wait, and the snapshot `/c why` and `/c progress` read. The zone instance holds no logic
   of its own, like `BezgelorWorld.Zone.ServiceHooks`: one call per event.
 
-  ## `!stuck`
+  ## `/c stuck`
 
   The pure rules are `BezgelorWorld.Stuck`. Here lives the wait, in `state.stuck`
   (`guid => %{token, timer, from, bind, character_id}`):
@@ -20,7 +20,7 @@ defmodule BezgelorWorld.Zone.CommandHooks do
 
   ## The snapshot
 
-  `snapshot/3` answers `!why`, `!progress` and `!remember` in one call: where the player is, what
+  `snapshot/3` answers `/c why`, `/c progress` and `/c remember` in one call: where the player is, what
   they can see and target, their quest log and the unit the prerequisites are evaluated on.
   It reads the zone's state and changes nothing.
   """
@@ -37,10 +37,10 @@ defmodule BezgelorWorld.Zone.CommandHooks do
 
   @quest_view_range 200.0
 
-  # -- !stuck: start -------------------------------------------------------------------------
+  # -- /c stuck: start -------------------------------------------------------------------------
 
   @doc """
-  The player `guid` asked `!stuck`. `req`: `bind` (the bind point's arrival location or nil) and
+  The player `guid` asked `/c stuck`. `req`: `bind` (the bind point's arrival location or nil) and
   `now` (tests). Returns `{reply, state}` with `reply` `{:ok, %{wait_ms: ms}}` or
   `{:error, reason}` (`BezgelorWorld.Stuck.check_start/1`, or `:not_in_world`).
   """
@@ -87,14 +87,14 @@ defmodule BezgelorWorld.Zone.CommandHooks do
 
   defp refused(character_id, world_id, reason) do
     name = refusal_name(reason)
-    Logger.warning("[Stuck] character #{character_id}: !stuck refused (#{name})")
+    Logger.warning("[Stuck] character #{character_id}: /c stuck refused (#{name})")
     Bezgelor.Events.emit(:stuck_refused, %{character_id: character_id, world_id: world_id, reason: name})
   end
 
   defp refusal_name({:cooldown, _ms}), do: :cooldown
   defp refusal_name(reason) when is_atom(reason), do: reason
 
-  # -- !stuck: ending the wait -----------------------------------------------------------------
+  # -- /c stuck: ending the wait -----------------------------------------------------------------
 
   @doc "The player moved to `position`: beyond the tolerance from where it asked, the wait is over."
   @spec moved(map(), non_neg_integer(), {number(), number(), number()}) :: map()
@@ -132,10 +132,10 @@ defmodule BezgelorWorld.Zone.CommandHooks do
     end
   end
 
-  defp cancel_text(:moved), do: "You moved, so !stuck was cancelled. Stand still and type !stuck again if you are still stuck."
-  defp cancel_text(:damaged), do: "You were hit, so !stuck was cancelled."
-  defp cancel_text(:combat), do: "You are in combat, so !stuck was cancelled."
-  defp cancel_text(:cancelled), do: "!stuck cancelled."
+  defp cancel_text(:moved), do: "You moved, so /c stuck was cancelled. Stand still and type /c stuck again if you are still stuck."
+  defp cancel_text(:damaged), do: "You were hit, so /c stuck was cancelled."
+  defp cancel_text(:combat), do: "You are in combat, so /c stuck was cancelled."
+  defp cancel_text(:cancelled), do: "/c stuck cancelled."
   defp cancel_text(_), do: nil
 
   @doc "The wait ran out: move the player if the rules still allow it."
@@ -219,7 +219,7 @@ defmodule BezgelorWorld.Zone.CommandHooks do
     })
   end
 
-  @doc "Is a `!stuck` wait running for the player? (tests and the snapshot)"
+  @doc "Is a `/c stuck` wait running for the player? (tests and the snapshot)"
   @spec waiting?(map(), non_neg_integer()) :: boolean()
   def waiting?(state, guid), do: Map.has_key?(stucks(state), guid)
 
@@ -241,7 +241,7 @@ defmodule BezgelorWorld.Zone.CommandHooks do
   # -- the snapshot --------------------------------------------------------------------------
 
   @doc """
-  What `!why`, `!progress` and `!remember` need about the player `guid`, or `{:error, :not_in_world}`.
+  What `/c why`, `/c progress` and `/c remember` need about the player `guid`, or `{:error, :not_in_world}`.
   `opts`: `target_guid` (the player's target as the connection knows it) and `quest_ctx` (the
   zone's `quest_ctx/3`: the creatures the player can see and the player as a spell unit).
   Nothing in the state changes.
@@ -293,7 +293,7 @@ defmodule BezgelorWorld.Zone.CommandHooks do
     |> Enum.sort_by(& &1.distance)
   end
 
-  # The target as `!why` explains it: a creature (alive or dead, with who may loot it) or another unit.
+  # The target as `/c why` explains it: a creature (alive or dead, with who may loot it) or another unit.
   defp target_view(_state, guid, _me, _position, _now) when guid in [nil, 0], do: nil
 
   defp target_view(state, guid, me, position, now) do

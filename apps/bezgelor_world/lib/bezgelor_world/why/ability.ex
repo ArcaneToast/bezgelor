@@ -1,6 +1,6 @@
 defmodule BezgelorWorld.Why.Ability do
   @moduledoc """
-  Why an ability cannot be used (`!why <ability name>`, docs/design/player-commands.md), from
+  Why an ability cannot be used (`/c why <ability name>`, docs/design/player-commands.md), from
   what the server already knows about the player's abilities: whether it is learned (the
   player's known abilities, and the level a class ability is learned at, `SpellLevel`), whether
   it is on the Limited Action Set, and its cooldown (`BezgelorWorld.Spell.Caster`). Nothing

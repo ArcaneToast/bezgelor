@@ -7,7 +7,7 @@ defmodule BezgelorPortalWeb.Community do
   `DISCORD_INVITE_URL` (`config/runtime.exs`). Invites expire, so it is set just
   before release and changed when the invite changes. While it is unset (or not
   an http(s) URL) `discord_url/0` is `nil`, the pages show no Discord links, and
-  their support wording falls back to GitHub issues and the in-game `!bug`
+  their support wording falls back to GitHub issues and the in-game `/c bug`
   command.
   """
 

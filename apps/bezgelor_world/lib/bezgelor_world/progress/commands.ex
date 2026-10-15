@@ -4,9 +4,9 @@ defmodule BezgelorWorld.Progress.Commands do
   `TitleCommandCategory` / `AchievementCommandCategory` / `ReputationCommandCategory`;
   `ClientChatHandler` checks the permission and sends the reply):
 
-      !achievement grant <id> | revoke <id> | progress <id> <n> | info | list
-      !title add <id> | revoke <id> | set <id> | clear | all | none | list
-      !reputation add <factionId> <amount> | set <factionId> <amount> | reset <factionId> | list
+      /c achievement grant <id> | revoke <id> | progress <id> <n> | info | list
+      /c title add <id> | revoke <id> | set <id> | clear | all | none | list
+      /c reputation add <factionId> <amount> | set <factionId> <amount> | reset <factionId> | list
 
   Each returns the text for the reply (one chat line).
   """
@@ -51,7 +51,7 @@ defmodule BezgelorWorld.Progress.Commands do
   end
 
   def run("title", _, _cid),
-    do: "Usage: !title add <id> | revoke <id> | set <id> | clear | all | none | list"
+    do: "Usage: /c title add <id> | revoke <id> | set <id> | clear | all | none | list"
 
   def run("reputation", [action, faction, amount], cid) when action in ["add", "set"] do
     with {f, ""} <- Integer.parse(faction), {a, ""} <- Integer.parse(amount) do
@@ -96,10 +96,10 @@ defmodule BezgelorWorld.Progress.Commands do
   end
 
   defp achievement_usage,
-    do: "Usage: !achievement grant <id> | revoke <id> | progress <id> <n> | info"
+    do: "Usage: /c achievement grant <id> | revoke <id> | progress <id> <n> | info"
 
   defp reputation_usage,
-    do: "Usage: !reputation add|set <factionId> <amount> | reset <factionId> | list"
+    do: "Usage: /c reputation add|set <factionId> <amount> | reset <factionId> | list"
 
   defp with_int(text, what, fun) do
     case Integer.parse(text) do

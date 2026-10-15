@@ -12,7 +12,7 @@ defmodule BezgelorWorld.Memory.ConversationTest do
   test "no words: says what it is for, and does not record" do
     {nil, lines, []} = step(nil, "")
     text = Enum.join(lines, " ")
-    assert text =~ "!remember <what you remember>"
+    assert text =~ "/c remember <what you remember>"
     assert text =~ "checked against other sources"
   end
 
@@ -56,7 +56,7 @@ defmodule BezgelorWorld.Memory.ConversationTest do
 
   test "a number without a list first points at !remember quest; words starting with quest are a memory" do
     {nil, lines, []} = step(nil, "quest 1")
-    assert Enum.join(lines, " ") =~ "!remember quest first"
+    assert Enum.join(lines, " ") =~ "/c remember quest first"
     assert {nil, [], [{:submit, %{text: "quest rewards were different"}}]} = step(nil, "quest rewards were different")
   end
 

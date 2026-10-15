@@ -383,7 +383,7 @@ defmodule BezgelorWorld.Zone.Loot do
   end
 
   @doc """
-  GM test aid (`!loot pinata`): a cash pinata of `amount` copper at the
+  GM test aid (`/c loot pinata`): a cash pinata of `amount` copper at the
   player's feet, for the player alone, shown exactly as a kill's drop (the
   same ServerEntityCreate and ServerLootNotify) with the player as the
   notify's owner unit. `mode` narrows it down for a crash hunt: `:full` (as

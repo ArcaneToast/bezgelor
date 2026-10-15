@@ -1073,7 +1073,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterDetailLive do
 
         {:error, :online} ->
           {:noreply,
-           put_flash(socket, :error, "#{character.name} is online: use !item add in game, or grant after logout")}
+           put_flash(socket, :error, "#{character.name} is online: use /c item add in game, or grant after logout")}
 
         {:error, :item_inventory_full} ->
           {:noreply, put_flash(socket, :error, "#{character.name}'s bags are full")}

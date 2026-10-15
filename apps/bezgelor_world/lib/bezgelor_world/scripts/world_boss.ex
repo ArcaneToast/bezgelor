@@ -25,7 +25,7 @@ defmodule BezgelorWorld.Scripts.WorldBoss do
   live player stands on every plate, and then the boss arrives at once, as the Data Cache would bring him
   (designed: the plates are a way to skip the wait; the positions are a guess).
 
-  Signals (the portal's "trigger hook" and the `!script` GM command):
+  Signals (the portal's "trigger hook" and the `/c script` GM command):
   `:summon` (start the arrival now), `:spawn_now` (skip the countdown),
   `:despawn` (remove the boss, back to idle), each for one boss of the world (`mine?/2`). The Data Cache summon (75
   Progenitor Access Particles, derived) needs item use on the cache and comes

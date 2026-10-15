@@ -1,18 +1,18 @@
 defmodule BezgelorWorld.BugReport.Chat do
   @moduledoc """
-  The `!bug` chat command: glue between the chat handler, the pure conversation
+  The `/c bug` chat command: glue between the chat handler, the pure conversation
   (`BezgelorWorld.BugReport.Conversation`) and filing (`BezgelorWorld.BugReport.Reports`).
 
   Everyone can use it (it is not a GM command). The conversation lives in the connection's
   session data under `:bug_conversation`, so it is per player and ends with the connection.
 
-      !bug                 start (asks which part of the game)
-      !bug 2               answer with a number from the list shown
-      !bug <words>         answer with your own words
-      !bug yes             send the report once it is shown
-      !bug cancel          stop
-      !bug status          your recent reports and what became of them
-      !bug help            how it works
+      /c bug                 start (asks which part of the game)
+      /c bug 2               answer with a number from the list shown
+      /c bug <words>         answer with your own words
+      /c bug yes             send the report once it is shown
+      /c bug cancel          stop
+      /c bug status          your recent reports and what became of them
+      /c bug help            how it works
 
   `run/3` returns `{lines, session}`: the lines to show as system chat and the updated session.
   """
@@ -26,14 +26,14 @@ defmodule BezgelorWorld.BugReport.Chat do
   @pending :bug_pending_report
 
   @help [
-    "Found a problem? Type !bug and I will ask a few short questions.",
-    "Answer with !bug 2 (a number from the list) or !bug <your words>.",
-    "!bug cancel stops. !bug status shows your earlier reports.",
+    "Found a problem? Type /c bug and I will ask a few short questions.",
+    "Answer with /c bug 2 (a number from the list) or /c bug <your words>.",
+    "/c bug cancel stops. /c bug status shows your earlier reports.",
     "The developers read what you send. You can also use the Report a Bug window in the Interface menu."
   ]
 
   @doc """
-  Run `!bug <text>` for the player with connection `session`. `opts` (tests): `:clock` (a
+  Run `/c bug <text>` for the player with connection `session`. `opts` (tests): `:clock` (a
   millisecond clock), `:offers` (replaces the quests/abilities/target functions the conversation
   offers), `:report` (options for `Reports.file/3`).
   """
@@ -57,7 +57,7 @@ defmodule BezgelorWorld.BugReport.Chat do
     wait = if starting?, do: wait_seconds(session, opts), else: 0
 
     cond do
-      # A report the limit refused earlier is kept; `!bug yes` sends it once allowed.
+      # A report the limit refused earlier is kept; `/c bug yes` sends it once allowed.
       conv == nil and word in ["yes", "y", "send"] and session[@pending] != nil ->
         event({:submit, session[@pending]}, Map.delete(session, @pending), opts)
 
@@ -90,12 +90,12 @@ defmodule BezgelorWorld.BugReport.Chat do
     case Reports.file(session, attrs, Keyword.get(opts, :report, [])) do
       {:ok, report} ->
         {["Thank you! Your report (number #{report.id}) was sent to the developers.",
-          "We will send you a mail when we have looked at it. !bug status shows where it stands."], session}
+          "We will send you a mail when we have looked at it. /c bug status shows where it stands."], session}
 
       {:error, reason} when reason in [:too_soon, :rate_limited] ->
         wait = wait_seconds(session, opts)
 
-        {["Your report is kept. You can send it #{in_time(wait)}: type !bug yes then (!bug cancel drops it)."],
+        {["Your report is kept. You can send it #{in_time(wait)}: type /c bug yes then (/c bug cancel drops it)."],
          Map.put(session, @pending, draft)}
 
       {:error, reason} ->
@@ -171,14 +171,14 @@ defmodule BezgelorWorld.BugReport.Chat do
 
   # -- status -----------------------------------------------------------------------------
 
-  @doc "The lines `!bug status` shows: the player's latest reports and their state."
+  @doc "The lines `/c bug status` shows: the player's latest reports and their state."
   @spec status_lines(map()) :: [String.t()]
   def status_lines(session) do
     case session[:account_id] do
       id when is_integer(id) ->
         case BugReports.list_for_account(id, 5) do
           [] ->
-            ["You have not sent any reports yet. Type !bug to send one."]
+            ["You have not sent any reports yet. Type /c bug to send one."]
 
           reports ->
             ["Your latest reports:"] ++

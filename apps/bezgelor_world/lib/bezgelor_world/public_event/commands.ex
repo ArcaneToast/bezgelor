@@ -2,15 +2,15 @@ defmodule BezgelorWorld.PublicEvent.Commands do
   @moduledoc """
   GM commands for public events and challenges (in your zone instance):
 
-    * `!event list` - defined, running and recently finished events
-    * `!event start <id>` - start an event (the zone's own, or any of its world)
-    * `!event stop <id> [success|failure|reset]` - end it (default failure)
-    * `!event advance <id> <objective> [n]` - advance an objective (activates it)
-    * `!event activate <id> <objective>`
-    * `!challenge list` - your unlocked and active challenges
-    * `!challenge unlock|start|abandon|cooldown <id>` - unlock, start (no area,
+    * `/c event list` - defined, running and recently finished events
+    * `/c event start <id>` - start an event (the zone's own, or any of its world)
+    * `/c event stop <id> [success|failure|reset]` - end it (default failure)
+    * `/c event advance <id> <objective> [n]` - advance an objective (activates it)
+    * `/c event activate <id> <objective>`
+    * `/c challenge list` - your unlocked and active challenges
+    * `/c challenge unlock|start|abandon|cooldown <id>` - unlock, start (no area,
       start-location or cooldown checks), abandon, clear the cooldown
-    * `!challenge advance <id> [n]`
+    * `/c challenge advance <id> [n]`
 
   Each returns the reply text. Logged `[PublicEvent] GM ...` / `[Challenge] GM ...`.
   """
@@ -20,10 +20,10 @@ defmodule BezgelorWorld.PublicEvent.Commands do
   alias BezgelorData.PublicEvents, as: Data
   alias BezgelorWorld.Zone.Instance
 
-  @event_usage "Usage: !event list | start <id> | stop <id> [success|failure|reset] | advance <id> <objective> [n] | activate <id> <objective>"
-  @challenge_usage "Usage: !challenge list | unlock <id> | start <id> | abandon <id> | cooldown <id> | advance <id> [n]"
+  @event_usage "Usage: /c event list | start <id> | stop <id> [success|failure|reset] | advance <id> <objective> [n] | activate <id> <objective>"
+  @challenge_usage "Usage: /c challenge list | unlock <id> | start <id> | abandon <id> | cooldown <id> | advance <id> [n]"
 
-  @doc "Run `!event` args for player `guid` in `zone`."
+  @doc "Run `/c event` args for player `guid` in `zone`."
   def event(_args, nil, _guid), do: "Not in a zone."
 
   def event(["list"], zone, _guid) do
@@ -108,7 +108,7 @@ defmodule BezgelorWorld.PublicEvent.Commands do
 
   def event(_args, _zone, _guid), do: @event_usage
 
-  @doc "Run `!challenge` args for player `guid` in `zone`."
+  @doc "Run `/c challenge` args for player `guid` in `zone`."
   def challenge(_args, nil, _guid), do: "Not in a zone."
 
   def challenge(["list"], zone, guid) do

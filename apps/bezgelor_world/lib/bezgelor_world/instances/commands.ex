@@ -1,17 +1,17 @@
 defmodule BezgelorWorld.Instances.Commands do
   @moduledoc """
-  GM chat commands for instanced maps (F4), `!instance ...`:
+  GM chat commands for instanced maps (F4), `/c instance ...`:
 
-    * `!instance enter <worldId> [normal|veteran] [prime]` - into your group's
+    * `/c instance enter <worldId> [normal|veteran] [prime]` - into your group's
       (or your own) instance of a world, at its entrance
-    * `!instance join <worldId> <instanceId>` - into a given running instance
-    * `!instance leave` - out to your return location
-    * `!instance reset [all|<worldId>]` - reset your (as leader, your group's)
+    * `/c instance join <worldId> <instanceId>` - into a given running instance
+    * `/c instance leave` - out to your return location
+    * `/c instance reset [all|<worldId>]` - reset your (as leader, your group's)
       instances nobody is in (as `/resetinstances`)
-    * `!instance kill` - reset the instance you are in by force: everyone goes
+    * `/c instance kill` - reset the instance you are in by force: everyone goes
       to their return location (GM reset)
-    * `!instance list` - running instances
-    * `!instance info` - the instance you are in, your lockouts
+    * `/c instance list` - running instances
+    * `/c instance info` - the instance you are in, your lockouts
 
   Run in the player's connection; return `{packets, state}`.
   """
@@ -23,10 +23,10 @@ defmodule BezgelorWorld.Instances.Commands do
 
   require Logger
 
-  @usage "Usage: !instance enter <worldId> [normal|veteran] [prime] | join <worldId> <instanceId> | leave | " <>
+  @usage "Usage: /c instance enter <worldId> [normal|veteran] [prime] | join <worldId> <instanceId> | leave | " <>
            "reset [all|<worldId>] | kill | list | info"
 
-  @doc "Run `!instance <args>`."
+  @doc "Run `/c instance <args>`."
   @spec run([String.t()], map()) :: {list(), map()}
   def run(["enter", world | rest], state) do
     with {world_id, ""} <- Integer.parse(world),
@@ -148,7 +148,7 @@ defmodule BezgelorWorld.Instances.Commands do
   end
 
   defp log(state, what),
-    do: Logger.info("[Instance] GM #{state.session_data[:character_name]}: !instance #{what}")
+    do: Logger.info("[Instance] GM #{state.session_data[:character_name]}: /c instance #{what}")
 
   defp reply(state, text), do: {system(text), state}
   defp system(text), do: [{:server_chat, encode(ServerChat.system(text))}]

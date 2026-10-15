@@ -1,6 +1,6 @@
 defmodule BezgelorWorld.Why.Target do
   @moduledoc """
-  What can be said about the unit the player has targeted (`!why` with a target,
+  What can be said about the unit the player has targeted (`/c why` with a target,
   docs/design/player-commands.md), from what the server knows:
 
     * **A quest giver**: the quests it offers that the player cannot take, and why
@@ -54,7 +54,7 @@ defmodule BezgelorWorld.Why.Target do
 
     findings =
       cond do
-        target.type == :player -> [info("That is another player. !why is about quests, creatures, objects, abilities and items.")]
+        target.type == :player -> [info("That is another player. /c why is about quests, creatures, objects, abilities and items.")]
         target.type == :creature or is_integer(target.creature_id) -> creature_findings(target, snap)
         true -> []
       end

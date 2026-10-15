@@ -9,14 +9,14 @@ defmodule BezgelorWorld.Rewards.Tracks do
 
     * **Loyalty (Cosmic Rewards)**: Cosmic Reward Points (account currency 8). A store
       purchase earns them (`BezgelorWorld.Storefront`), a game master can grant them
-      (`!account currency add loyalty 500`). The tiers are derived from the balance, so
+      (`/c account currency add loyalty 500`). The tiers are derived from the balance, so
       every way of changing the balance moves the tracks (`loyalty_changed/4` tells a
       connected client);
     * **Challenge tracks**: a completed challenge adds `points_per_tier/0` (100) per medal
       tier to the track the challenge names (`Challenge.reward_track`; designed, the tracks'
       costs of 300 to 1,200 make a reward every three bronze completions);
     * **Contract tracks (PvP, PvE)** exist in the tables but the Contracts feature is not
-      built; a game master can give them points (`!rewardtrack points`).
+      built; a game master can give them points (`/c rewardtrack points`).
 
   A claim checks, in this order: the row exists and is one the character is offered; its cost
   is reached; the choice exists; then it sets the claimed bit (one atomic statement) and

@@ -672,7 +672,7 @@ defmodule BezgelorPortalWeb.Layouts do
           <a href="/download#faq">FAQ</a>
           <a href="/download#setup">Setup Guide</a>
           <a href="/about#contact">Contact</a>
-          <a href="/help/reporting-bugs">In the game, type <code>!bug</code></a>
+          <a href="/help/reporting-bugs">In the game, type <code>/c bug</code></a>
           <a href="https://github.com/jrimmer/bezgelor/issues" target="_blank" rel="noopener">
             <span class="flex items-center gap-2">
               Bug Reports

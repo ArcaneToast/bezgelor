@@ -2,7 +2,7 @@ defmodule BezgelorWorld.Scripts.PathHoldout do
   @moduledoc """
   A Soldier holdout run (PathMission type 0) as a zone script, loaded on demand
   by `BezgelorWorld.Zone.PathHooks` when a Soldier activates the holdout's
-  beacon (or by `!path holdout <mission>`), under the key
+  beacon (or by `/c path holdout <mission>`), under the key
   `{:path_holdout, mission_id}`, owned by the beacon unit. The rules are in
   `BezgelorWorld.Path.Holdout`; this module runs them on the scripting layer:
   waves are `:spawn` actions (tag `:wave`), the clock is script timers, the

@@ -134,6 +134,12 @@ defmodule BezgelorWorld.E2E.PlayerCommandsSessionTest do
 
   defp say(client, text), do: client |> chat(text) |> chat_lines()
 
+  # What the stock client sends for "/c <text>": ClientCheat, one wide string (the text after "/c").
+  defp slash(client, text) do
+    payload = PacketWriter.new() |> PacketWriter.write_wide_string(text) |> PacketWriter.to_binary()
+    client |> TestClient.send_packet(:client_cheat, payload) |> chat_lines()
+  end
+
   test "!progress, !remember, !why and !stuck in one session", ctx do
     Bezgelor.Events.TestHelpers.subscribe([:memory_recorded, :player_unstuck, :stuck_cancelled, :why_asked, :guess_asked])
     guid = EntityId.player(ctx.character.id)
@@ -142,12 +148,12 @@ defmodule BezgelorWorld.E2E.PlayerCommandsSessionTest do
     # -- !progress ---------------------------------------------------------------------------
     {client, lines} = say(client, "!progress")
     assert Enum.any?(lines, &(&1 =~ "You are in Northern Wilds: playable")), inspect(lines)
-    assert List.last(lines) == "Remember something different? !remember <what you remember>"
+    assert List.last(lines) == "Remember something different? /c remember <what you remember>"
     assert_receive {:event, :guess_asked, %{scope: :zone}}, 2_000
 
     {client, lines} = say(client, "!progress help")
-    assert Enum.any?(lines, &(&1 =~ "!remember"))
-    refute Enum.any?(lines, &(&1 =~ "!guess"))
+    assert Enum.any?(lines, &(&1 =~ "/c remember"))
+    refute Enum.any?(lines, &(&1 =~ "/c guess"))
 
     # -- !remember ---------------------------------------------------------------------------
     accept =
@@ -162,7 +168,7 @@ defmodule BezgelorWorld.E2E.PlayerCommandsSessionTest do
     client = TestClient.clear(client)
 
     {client, lines} = say(client, "!remember")
-    assert Enum.any?(lines, &(&1 =~ "!remember <what you remember>"))
+    assert Enum.any?(lines, &(&1 =~ "/c remember <what you remember>"))
 
     {client, lines} = say(client, "!remember quest")
     assert Enum.any?(lines, &(&1 =~ "1. Reporting for Duty"))
@@ -202,7 +208,7 @@ defmodule BezgelorWorld.E2E.PlayerCommandsSessionTest do
     {x, y, z} = @position
     Instance.player_moved(key, guid, {x + 30.0, y, z}, nil)
     {client, lines} = chat_lines(client, 800)
-    assert Enum.any?(lines, &(&1 =~ "You moved, so !stuck was cancelled"))
+    assert Enum.any?(lines, &(&1 =~ "You moved, so /c stuck was cancelled"))
     assert_receive {:event, :stuck_cancelled, %{reason: :moved}}, 2_000
     Instance.player_moved(key, guid, @position, nil)
 
@@ -229,6 +235,35 @@ defmodule BezgelorWorld.E2E.PlayerCommandsSessionTest do
 
     {client, lines} = say(client, "!stuck help")
     assert Enum.any?(lines, &(&1 =~ "Stuck in the scenery?"))
+
+    TestClient.close(client)
+  end
+
+  test "/c (ClientCheat) runs the same commands as !, and /c teleport transmat Thayd moves the player", ctx do
+    Bezgelor.Events.TestHelpers.subscribe([:guess_asked, :gm_command])
+    Application.put_env(:bezgelor_world, :gm_commands_for_all, true)
+    on_exit(fn -> Application.delete_env(:bezgelor_world, :gm_commands_for_all) end)
+    client = ctx |> log_in() |> enter_world(ctx.character)
+
+    # A player command: the same answer as !progress, and the closing line names /c remember.
+    {client, lines} = slash(client, "progress")
+    assert Enum.any?(lines, &(&1 =~ "You are in Northern Wilds: playable")), inspect(lines)
+    assert List.last(lines) == "Remember something different? /c remember <what you remember>"
+    assert_receive {:event, :guess_asked, %{scope: :zone}}, 2_000
+
+    # "/c" alone lists the player commands; "/c !stuck help" tolerates the old prefix.
+    {client, lines} = slash(client, "")
+    assert Enum.any?(lines, &(&1 =~ "/c stuck")), inspect(lines)
+    {client, lines} = slash(client, "!stuck help")
+    assert Enum.any?(lines, &(&1 =~ "Stuck in the scenery?")), inspect(lines)
+
+    # A GM command, recorded as such with how it was typed, and the move it makes (Thayd, world 51).
+    client = TestClient.send_packet(client, :client_cheat, PacketWriter.new() |> PacketWriter.write_wide_string("teleport transmat Thayd") |> PacketWriter.to_binary())
+    {client, <<low, high, _::binary>>} = TestClient.expect(client, :server_change_world, 30_000)
+    assert Bitwise.band(low + high * 256, 0x7FFF) == 51
+    assert_receive {:event, :gm_command, %{command: "teleport", allowed: true, via: :slash}}, 2_000
+    client = TestClient.send_packet(client, :client_entered_world, <<0::little-16>>)
+    {client, _} = TestClient.expect(client, :server_player_entered_world, 120_000)
 
     TestClient.close(client)
   end

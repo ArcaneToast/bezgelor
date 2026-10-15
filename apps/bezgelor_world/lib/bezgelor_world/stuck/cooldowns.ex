@@ -1,6 +1,6 @@
 defmodule BezgelorWorld.Stuck.Cooldowns do
   @moduledoc """
-  When each character may use `!stuck` again (docs/design/player-commands.md).
+  When each character may use `/c stuck` again (docs/design/player-commands.md).
 
   A cooldown must outlive a zone change (the move itself can change the zone instance) and a
   relog should not reset it, so it is not kept in a zone process. It is one ETS row per

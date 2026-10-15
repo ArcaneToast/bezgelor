@@ -4,7 +4,7 @@ defmodule BezgelorWorld.BugReport.Categories do
 
   ## Chat areas
 
-  The `!bug` conversation asks for an *area* (docs/design/bug-reports.md). The areas are our own
+  The `/c bug` conversation asks for an *area* (docs/design/bug-reports.md). The areas are our own
   choice, in the order players see them: quest, combat or ability, item or vendor, NPC or
   creature, housing, crafting, PvP or instance, other.
 

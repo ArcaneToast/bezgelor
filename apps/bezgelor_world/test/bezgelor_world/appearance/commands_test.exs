@@ -41,7 +41,7 @@ defmodule BezgelorWorld.Appearance.CommandsTest do
     end
 
     test "bad input prints the usage", %{ctx: ctx} do
-      assert {"Usage: !account currency add|remove|set" <> _, [], []} = Commands.run("account", ["currency", "add", "x", "1"], ctx)
+      assert {"Usage: /c account currency add|remove|set" <> _, [], []} = Commands.run("account", ["currency", "add", "x", "1"], ctx)
       assert {"Refused: unknown_currency.", [], []} = Commands.run("account", ["currency", "add", "99", "1"], ctx)
     end
 
@@ -91,7 +91,7 @@ defmodule BezgelorWorld.Appearance.CommandsTest do
 
   describe "!pet" do
     test "without a zone the zone commands say so", %{ctx: ctx} do
-      assert {"Usage: !pet flair|vanity|summon <id> (and be in the world)", [], []} = Commands.run("pet", ["flair", "5"], ctx)
+      assert {"Usage: /c pet flair|vanity|summon <id> (and be in the world)", [], []} = Commands.run("pet", ["flair", "5"], ctx)
     end
 
     test "list", %{ctx: ctx} do
@@ -100,9 +100,9 @@ defmodule BezgelorWorld.Appearance.CommandsTest do
     end
 
     test "unknown subcommands print the usage", %{ctx: ctx} do
-      assert {"Usage: !pet" <> _, [], []} = Commands.run("pet", ["nonsense"], ctx)
-      assert {"Usage: !costume" <> _, [], []} = Commands.run("costume", [], ctx)
-      assert {"Usage: !dye" <> _, [], []} = Commands.run("dye", [], ctx)
+      assert {"Usage: /c pet" <> _, [], []} = Commands.run("pet", ["nonsense"], ctx)
+      assert {"Usage: /c costume" <> _, [], []} = Commands.run("costume", [], ctx)
+      assert {"Usage: /c dye" <> _, [], []} = Commands.run("dye", [], ctx)
     end
   end
 end

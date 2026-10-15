@@ -157,7 +157,7 @@ defmodule BezgelorWorld.E2E.BugReportSessionTest do
 
     {client, lines} = say(client, "!bug I killed three yetis and the tracker still says 0")
     assert Enum.any?(lines, &(&1 =~ "Quest: Reporting for Duty"))
-    assert Enum.any?(lines, &(&1 =~ "!bug yes"))
+    assert Enum.any?(lines, &(&1 =~ "/c bug yes"))
 
     {client, lines} = say(client, "!bug yes")
     assert Enum.any?(lines, &(&1 =~ "Your report (number"))

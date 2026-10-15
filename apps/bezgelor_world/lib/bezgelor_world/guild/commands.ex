@@ -5,16 +5,16 @@ defmodule BezgelorWorld.Guild.Commands do
   influence the game would take hours to earn. Run by
   `BezgelorWorld.Handler.ClientChatHandler`; every command is a GM command.
 
-      !guild                              the player's guilds
-      !guild create <name>                a guild (no level, fee or registrar)
-      !guild circle <name>                a circle
-      !guild influence <n>                add (or take, negative) influence of my guild
-      !guild money <n>                    add (or take) credits in my guild's bank
-      !guild give <tab 1-5> <itemId> [n]  put items in my guild's bank
-      !guild perk <perkId>                unlock a perk for free
-      !guild forcerename                  flag my guild: the leader is asked for a new name
-      !guild disband                      dissolve my guild
-      !guild leader <name>                make a member the leader
+      /c guild                              the player's guilds
+      /c guild create <name>                a guild (no level, fee or registrar)
+      /c guild circle <name>                a circle
+      /c guild influence <n>                add (or take, negative) influence of my guild
+      /c guild money <n>                    add (or take) credits in my guild's bank
+      /c guild give <tab 1-5> <itemId> [n]  put items in my guild's bank
+      /c guild perk <perkId>                unlock a perk for free
+      /c guild forcerename                  flag my guild: the leader is asked for a new name
+      /c guild disband                      dissolve my guild
+      /c guild leader <name>                make a member the leader
 
   Each returns a text that the chat handler shows as a System line.
   """
@@ -67,7 +67,7 @@ defmodule BezgelorWorld.Guild.Commands do
 
   def run(_args, _cid),
     do:
-      "Usage: !guild [create <name> | circle <name> | influence <n> | money <n> | give <tab> <item> [n] | " <>
+      "Usage: /c guild [create <name> | circle <name> | influence <n> | money <n> | give <tab> <item> [n] | " <>
         "perk <id> | forcerename | disband | leader <name>]"
 
   defp create(_type, "", _cid), do: "Give the guild a name."
@@ -96,14 +96,14 @@ defmodule BezgelorWorld.Guild.Commands do
   defp influence(guild, n) do
     case Integer.parse(n) do
       {amount, ""} -> reply(Manager.admin_influence(guild.id, amount, "gm"), "Influence changed by #{amount}.")
-      _ -> "Usage: !guild influence <n>"
+      _ -> "Usage: /c guild influence <n>"
     end
   end
 
   defp money(guild, n) do
     case Integer.parse(n) do
       {amount, ""} -> reply(Bank.admin(guild.id, {:money, amount}, "gm"), "Bank credits changed by #{amount} copper.")
-      _ -> "Usage: !guild money <n>"
+      _ -> "Usage: /c guild money <n>"
     end
   end
 
@@ -113,14 +113,14 @@ defmodule BezgelorWorld.Guild.Commands do
          {count, ""} <- Integer.parse(List.first(rest) || "1") do
       reply(Bank.admin(guild.id, {:give, tab - 1, item, count}, "gm"), "Put #{count} x item #{item} in tab #{tab}.")
     else
-      _ -> "Usage: !guild give <tab 1-5> <itemId> [count]"
+      _ -> "Usage: /c guild give <tab 1-5> <itemId> [count]"
     end
   end
 
   defp perk(guild, perk, _cid) do
     case Integer.parse(perk) do
       {id, ""} -> reply(Manager.admin_perk(guild.id, id, "gm"), "Unlocked perk #{id}.")
-      _ -> "Usage: !guild perk <perkId>"
+      _ -> "Usage: /c guild perk <perkId>"
     end
   end
 

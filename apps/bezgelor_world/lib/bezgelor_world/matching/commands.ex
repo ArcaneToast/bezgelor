@@ -1,27 +1,27 @@
 defmodule BezgelorWorld.Matching.Commands do
   @moduledoc """
-  GM chat commands for the group finder, `!matching ...` (dev and GMs; the
+  GM chat commands for the group finder, `/c matching ...` (dev and GMs; the
   client's own window does the same with messages):
 
-    * `!matching status` - your queues, proposal, match and the queue totals
-    * `!matching queue <mapId> [group] [solo]` - queue for a MatchingGameMap
+    * `/c matching status` - your queues, proposal, match and the queue totals
+    * `/c matching queue <mapId> [group] [solo]` - queue for a MatchingGameMap
       (`group`: as your whole group; `solo`: the "don't find others" option,
       an instant team of just you or your group)
-    * `!matching random <matchType> [group] [veteran]` - the random queue of a match type (8 = expedition)
-    * `!matching maps [matchType]` - the maps the server can run
-    * `!matching role <tank|healer|dps> ...` - answer a role check
-    * `!matching accept` / `!matching decline` - answer a match proposal
-    * `!matching leave` - leave every queue
-    * `!matching exit` - leave your match (as the client's Leave button)
-    * `!matching enter` - teleport (back) into your match
-    * `!matching force <mapId> [fast] [name ...]` - start a match for you, your group and the
+    * `/c matching random <matchType> [group] [veteran]` - the random queue of a match type (8 = expedition)
+    * `/c matching maps [matchType]` - the maps the server can run
+    * `/c matching role <tank|healer|dps> ...` - answer a role check
+    * `/c matching accept` / `/c matching decline` - answer a match proposal
+    * `/c matching leave` - leave every queue
+    * `/c matching exit` - leave your match (as the client's Leave button)
+    * `/c matching enter` - teleport (back) into your match
+    * `/c matching force <mapId> [fast] [name ...]` - start a match for you, your group and the
       named online characters in a map now. For a battleground the players take the
       two sides in turn (you first, Red), whatever their faction, so
-      `!matching force 27 fast Tester2` starts a 1v1 in Walatiki Temple (and
-      `!matching force 46 fast Tester2` a 1v1 in the Slaughterdome); `fast` shortens
+      `/c matching force 27 fast Tester2` starts a 1v1 in Walatiki Temple (and
+      `/c matching force 46 fast Tester2` a 1v1 in the Slaughterdome); `fast` shortens
       the preparation to 10 seconds, the match to 10 minutes and the respawn wave to 10 s
       (an arena: each team gets 2 respawns, 3 seconds apart)
-    * `!matching close` - close your match: everyone leaves
+    * `/c matching close` - close your match: everyone leaves
 
   Run in the player's connection; return `{packets, state}`.
   """
@@ -33,7 +33,7 @@ defmodule BezgelorWorld.Matching.Commands do
 
   require Logger
 
-  @usage "Usage: !matching status | queue <mapId> [group] [solo] | random <matchType> [group] [veteran] | maps [matchType] | " <>
+  @usage "Usage: /c matching status | queue <mapId> [group] [solo] | random <matchType> [group] [veteran] | maps [matchType] | " <>
            "role <tank|healer|dps> | accept | decline | leave | exit | enter | force <mapId> [fast] [name ...] | close"
 
   def run(["status"], state) do
