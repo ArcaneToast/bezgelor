@@ -27,7 +27,11 @@ defmodule BezgelorWorld.EncounterSim.Strategy do
   # telegraph (nil: the run's `dodge`), and where a bot may step when it does.
   @callback dodge_chance(map(), map(), map()) :: float() | nil
   @callback safe_spot?(map(), {float(), float(), float()}, map()) :: boolean()
-  @optional_callbacks dodge_chance: 3, safe_spot?: 3
+  # Optional: whether the bots also step out of (and keep out of) channelled beams (a Robomination's laser lasts 10 s).
+  @callback dodge_channels?(map()) :: boolean()
+  # Optional: the bot walks to its spot even into a telegraph that is about to land (a worse mechanic is coming).
+  @callback through_telegraphs?(map(), map()) :: boolean()
+  @optional_callbacks dodge_chance: 3, safe_spot?: 3, dodge_channels?: 1, through_telegraphs?: 2
 
   defmacro __using__(_opts) do
     quote do

@@ -2,10 +2,10 @@
 
 Wave E's second 20-player raid of the day (master plan section 11): the Redmoon Terror (world 3032,
 Reloaded-era, the final raid) **playable** (Level 1) throughout and **faithful** (Level 2) for four of
-its seven bosses (Mordechai Redmoon also **tuned**, Level 3, by the encounter simulator), with the other three at Level 1 plus their headline mechanics. The research behind
+its seven bosses and Level 1 plus their headline mechanics for the other three; all seven bosses are also **tuned** (Level 3) by the encounter simulator (#331). The research behind
 every number is `docs/raids/redmoon-terror.md` (labels derived / reference / guess); its "Build status"
 section lists what was built from it. Every value chosen here is in `docs/design/designed-values.md`
-("Redmoon Terror (raid, Levels 1-2)").
+("Redmoon Terror (raid, Levels 1-3)").
 
 The template is the Genetic Archives and the Datascape (`docs/research/2026-10-12-genetic-archives.md`,
 `docs/research/2026-10-13-datascape.md`): the same weekly raid lockout, event flow, `units` binding and
@@ -48,7 +48,7 @@ console, 84240-84289). Parts that are **not** in the client data and are therefo
   centres. Quoted lines of the NPCs (Mordechai's airlock, Star-Eater's orbs and Supernova) are RaidCore's locale
   strings. LUI-BossMods was not re-read.
 * Not found: any capture of the raid (places of trash and the Star-Eater arena are guesses), any retail
-  kill time (no simulation was run for this raid), the maze and orb rules.
+  kill time, the maze and orb rules.
 
 ## Level reached
 
@@ -57,15 +57,15 @@ console, 84240-84289). Parts that are **not** in the client data and are therefo
 | Entry (console 75506 on Palaver Point, `!instance enter 3032`), start on the deck (52907), exit ship 75507, weekly raid lockout (bosses, minibosses), event 705, the console and return panels, challenges | 1 | The start, the deck's console and the destinations of the PTR-only teleports (Shredder, Crew Quarters, Medbay, Laveka) are guesses (#330) |
 | Trash (22 kits, 15 packs) | 1 | No capture of the raid: places are guesses; the assignment of kits to creatures is by role name; no pack behaviours |
 | Minibosses (15) | 1 | Kits and timers as data; their bespoke mechanics are not built |
-| Swabbie Ski'Li | 2 | The Shredder's pull to the fan, Oozing Bile stacks, the champion's interrupts as a mechanic, the real saws (units in the lanes) |
-| Robomination | 2 | The maze is designed from three facts (Scanning Eye, crushing compactors, "sinks into the trash"); its real rows and columns are not built |
-| Redmoon Engineers | 1+ | Platforms, cores, Engine Heat, Rev Up, Rocket Jump and the Supercharger are built; Electroshock's platform swap, the fire orb, Ion Clash, Insulation are not |
-| Mordechai Redmoon | 3 | The four airlocks with anchors, junk, the clock; simulated with a 20-bot raid (below); Decompression's pull, the orb link/fixation/nullify, Shocking Attraction are not built; no video to check the timings against |
-| Star-Eater the Voracious | 2 | Orbs and the Supernova behind the Astral Shield; the shield rule (shards) is a guess; Tether Bombs, jetpacks, Oxygen are not built |
-| Navigation Core (the Starmap) | 1+ | Asteroids, World Enders, Deep Impact, the sun killing planets are built; orbits, resurrections, wormholes, black holes, Solar Winds stacks are not |
-| Laveka | 1+ | Barriers with 25 Apparitions and the first adds; the two realms, Echoes of the Afterlife, Soul Eater's orbits, the Shade are not built |
+| Swabbie Ski'Li | 2, tuned (3) | The Shredder's pull to the fan, Oozing Bile stacks, the champion's interrupts as a mechanic, the real saws (units in the lanes) |
+| Robomination | 2, tuned (3) | The maze is designed from three facts (Scanning Eye, crushing compactors, "sinks into the trash"); its real rows and columns are not built |
+| Redmoon Engineers | 1+, tuned (3) | Platforms, cores, Engine Heat, Rev Up, Rocket Jump and the Supercharger are built; Electroshock's platform swap, the fire orb, Ion Clash, Insulation are not |
+| Mordechai Redmoon | 2, tuned (3) | The four airlocks with anchors, junk, the clock; simulated with a 20-bot raid (below); Decompression's pull, the orb link/fixation/nullify, Shocking Attraction are not built; no video to check the timings against |
+| Star-Eater the Voracious | 2, tuned (3) | Orbs and the Supernova behind the Astral Shield; the shield rule (shards) is a guess; Tether Bombs, jetpacks, Oxygen are not built |
+| Navigation Core (the Starmap) | 1+, tuned (3) | Asteroids, World Enders, Deep Impact, the sun killing planets are built; orbits, resurrections, wormholes, black holes, Solar Winds stacks are not |
+| Laveka | 1+, tuned (3) | Barriers with 25 Apparitions and the first adds; the two realms, Echoes of the Afterlife, Soul Eater's orbits, the Shade are not built |
 
-Mordechai is Level 3 on the encounter simulator's terms (a bot raid, no video); the other six bosses were not simulated (#331).
+"Tuned (3)" is Level 3 on the encounter simulator's terms (a bot raid, no video): the 20 bots kill the boss in five to eight minutes with no deaths.
 
 ## What was built
 
@@ -111,15 +111,30 @@ Mordechai is Level 3 on the encounter simulator's terms (a bot raid, no video); 
 
 ## Tuning
 
-Health is the client-table formula times 0.45 (the Genetic Archives' factor for a 20-bot raid); the damage
-scale is 0.1; both are marked "to tune". **One boss was simulated**, Mordechai Redmoon, with twenty bots (2
-tanks, 5 healers, 13 damage dealers, level 50, dungeon gear; strategy: at an airlock every bot stands at an
-anchor): at 33,750,000 (formula x 0.45) the raid did about 22,800 damage a second and had taken him to 65 %
-after 9 minutes (a kill would take about 25); at **4,500,000** it killed him in 4:58 with no death and no wipe,
-all four airlocks survived (`docs/community/test-reports/redmoon-terror-sim-2026-10-14.md`). That health is what
-the bot raid needs for a five-minute kill, not a retail number. The same run says the formula x 0.45 leaves
-**every other boss several times too strong for a bot raid** (Genetic Archives' bosses are 4 to 11 million); the
-other six keep it until they are simulated (#331).
+Health is the client-table formula times 0.45 (the Genetic Archives' factor for a 20-bot raid) for the minibosses
+and the trash; the damage scale is 0.1. **The seven bosses were simulated** with twenty bots (2 tanks, 5 healers, 13
+damage dealers, level 50, dungeon gear) and their health set to a kill in five to eight minutes
+(`docs/community/test-reports/redmoon-terror-sim-2026-10-14.md`, #331):
+
+| Boss | Formula x 0.45 | Tuned | Ratio | Killed in | Deaths |
+|---|---:|---:|---:|---|---:|
+| Swabbie Ski'Li | 19,647,000 | 15,000,000 | 0.763 | 6:58 | 0 |
+| Robomination (arms, Eye at the same ratio) | 36,000,000 | 6,000,000 | 0.167 | 5:35 | 0 |
+| Wilbargh and Orvulgh | 17,100,000 each | 10,000,000 each | 0.585 | 6:03 | 0 |
+| Mordechai Redmoon | 33,750,000 | 5,000,000 | 0.148 | 5:55 | 0 |
+| Star-Eater the Voracious | 56,700,000 | 11,000,000 | 0.194 | 7:47 | 0 |
+| Alpha Cassus (Starmap) | 67,500,000 | 8,000,000 | 0.119 | 6:36 | 0 |
+| Laveka the Dark-Hearted | 72,000,000 | 7,000,000 | 0.097 | 5:35 | 0 |
+
+The first run (Mordechai at 33,750,000) showed the bot raid doing about 22,800 damage a second and the boss at 65 %
+after 9 minutes; the others differ because a boss that cannot be hurt for part of the fight, or adds the bots chase,
+take damage away: 20,000 to 60,000 a second to a boss that can be hurt. What the bots had to learn to get there (the
+strategy, `EncounterSim.Strategies.RedmoonTerror`): Swabbie's raid takes the nearest edge of the safe lane at the
+saws' warning; the Robomination's raid spreads out, steps out of a Crush at once and keeps out of the laser; and the
+dodge itself keeps 0.8 m clear of a telegraph. That last one mattered most: a Crush (a one-hit kill) killed whoever
+had just stepped out of it, because the bots stopped 0.3 m from its edge and the zone's hit radius is 1 m.
+A run of one boss varies by about a quarter (Star-Eater at 14,000,000: 7:45 and 9:35), so the values aim at the
+middle of the range.
 
 ## Tests
 

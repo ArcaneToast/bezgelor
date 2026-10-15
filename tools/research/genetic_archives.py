@@ -66,6 +66,10 @@ WIKI_HEALTH = {
 # floor at about 300 s with 12 % of 7,000,000 left.
 HEALTH_FACTOR = {'experiment_x89': 0.25, 'kuralak': 0.35}
 TUNING = {k: {'health': int(round(v * HEALTH_FACTOR.get(k, RAID_HEALTH_FACTOR)))} for k, v in WIKI_HEALTH.items()}
+# The Phageborn Convergence (#331): the four bosses of the week at 4,500,000 each (the wiki's x 0.45) were more than the
+# 20-bot raid could burn down before Equalize and the midphases undid it; at 2,500,000 each (0.556 of that) the raid
+# kills the council in 5:35 with two deaths (docs/community/test-reports/genetic-archives-sim-2026-10-14.md).
+SIM_TUNED = {'phageborn_convergence': 2_500_000}
 DAMAGE_SCALE = 0.1
 # X-89 (designed): his frontal casts follow whoever he last cast at, so they hit the
 # simulated raid often; 0.06 keeps his damage near Kuralak's.
@@ -248,7 +252,7 @@ def convergence_controller():
 
 def member(role, interrupt_armor, abilities, on_aggro=None):
     enc = {
-        'tuning': tuning(TUNING['phageborn_convergence']['health'], DAMAGE_FACTOR['phageborn_convergence']),
+        'tuning': tuning(SIM_TUNED['phageborn_convergence'], DAMAGE_FACTOR['phageborn_convergence']),
         'leash_range': 150.0,
         'auto_attack': True,
         'events': False,
@@ -260,7 +264,7 @@ def member(role, interrupt_armor, abilities, on_aggro=None):
     if on_aggro:
         enc['on_aggro'] = on_aggro
     return {'label': 'derived (spells, role tags) / reference (kit) / guess (cadence)',
-            'basis': DOC + ' "5. Phageborn Convergence" (' + role + '); health: the wiki\'s 10,000,000 each (reference) x 0.45 (designed)',
+            'basis': DOC + ' "5. Phageborn Convergence" (' + role + '); health: 2,500,000 each, set by the encounter simulator (the wiki gives 10,000,000 each: reference; x 0.45 was 4,500,000, designed; Level 3, #331)',
             'module': 'GeneticArchives.ConvergenceMember', 'encounter': enc}
 
 

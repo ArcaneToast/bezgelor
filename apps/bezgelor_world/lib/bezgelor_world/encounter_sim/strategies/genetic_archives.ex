@@ -374,6 +374,12 @@ defmodule BezgelorWorld.EncounterSim.Strategies.GeneticArchives do
   def dodge_chance(_bot, %{spell4_id: spell}, %{encounter: "experiment_x89"}) when spell in @x89_frontal, do: 0.95
   def dodge_chance(_bot, _t, _snap), do: nil
 
+  # The Convergence's Leader keeps cones on the ground for 30 to 60 s (Essence Rot, Piercing Vision: channels) and
+  # Ohmna's Genetic Torrent is a twelve-second one: the raid steps out of them and stays out.
+  @impl true
+  def dodge_channels?(%{encounter: encounter}) when encounter in ["phageborn_convergence", "dreadphage_ohmna"], do: true
+  def dodge_channels?(_snap), do: false
+
   defp x89_targets(s), do: for(k <- [:bomb, :globule], %{target: g} <- [Map.get(s, k)], do: g)
 
   # Cocoon duty: the damage dealers with an interrupt, two per cocoon (nearest

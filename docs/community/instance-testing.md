@@ -465,15 +465,15 @@ Issues: [#362](https://github.com/jrimmer/bezgelor/issues/362) (client test); #3
 
 ### Datascape (raid, level 50, 20 players)
 
-Fidelity level 2. **Not simulated yet.**
+Fidelity level 2. Simulated with report [datascape-sim-2026-10-14.md](test-reports/datascape-sim-2026-10-14.md) (commit `7d770218`), 2026-10-15.
 
 | Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
 |---|---:|---:|---:|---|---|---|---|
-| System Daemons | 2 | 6,480,006 | 0.1 | not simulated yet |  | none recorded | #261, #256, #257, #258, #259, #260 |
-| Maelstrom Authority | 2 | 12,757,500 | 0.1 | not simulated yet |  | none recorded | #261, #256, #257, #258, #259, #260 |
-| Gloomclaw | 2 | 9,450,006 | 0.1 | not simulated yet |  | none recorded | #261, #256, #257, #258, #259, #260 |
-| Volatility Lattice | 2 | 9,939,589 | 1.0 (default) | not simulated yet |  | none recorded | #261, #256, #257, #258, #259, #260 |
-| Avatus | 2 | 32,400,007 | 0.1 | not simulated yet |  | none recorded | #261, #256, #257, #258, #259, #260 |
+| System Daemons | 2 | 6,480,006 (sim ran at 5,000,000) | 0.1 | no kill in 1 run | 0 / 0 | no published kill time; label: guess | #261, #256, #257, #258, #259, #260 |
+| Maelstrom Authority | 3 | 4,500,000 | 0.1 | 5:27 (5:27 to 5:27), 1 of 1 killed | 0 / 6 | no published kill time; label: guess | #261, #256, #257, #258, #259, #260 |
+| Gloomclaw | 3 | 7,000,000 | 0.1 | 7:53 (7:53 to 7:53), 1 of 1 killed | 0 / 0 | no published kill time; label: guess | #261, #256, #257, #258, #259, #260 |
+| Volatility Lattice | 2 | 9,939,589 | 1.0 (default) | no kill in 1 run | 1 / 20 | no published kill time; label: guess | #261, #256, #257, #258, #259, #260 |
+| Avatus | 2 | 32,400,007 (sim ran at 12,000,000) | 0.1 | no kill in 1 run | 1 / 20 | no published kill time; label: guess | #261, #256, #257, #258, #259, #260 |
 | Limbo Infomatrix | 2 | client formula | 1.0 (default) | not simulated yet |  | none recorded | #261, #256, #257, #258, #259, #260 |
 | Elemental Pair, Vortex Alpha (Megalith and its weekly partner) | 1+ | client formula | 1.0 (default) | not simulated yet |  | none recorded | #261, #256, #257, #258, #259, #260 |
 | Elemental Pair, Vortex Beta (Hydroflux and its weekly partner) | 1+ | client formula | 1.0 (default) | not simulated yet |  | none recorded | #261, #256, #257, #258, #259, #260 |
@@ -496,7 +496,7 @@ Issues: [#261](https://github.com/jrimmer/bezgelor/issues/261) (client test); #2
 
 ### Genetic Archives (raid, level 50, 20 players)
 
-Fidelity level 2. Simulated with report [genetic-archives-sim-2026-10-12.md](test-reports/genetic-archives-sim-2026-10-12.md) (commit `cb28f428`), 2026-10-13.
+Fidelity level 2. Simulated with report [genetic-archives-sim-2026-10-14.md](test-reports/genetic-archives-sim-2026-10-14.md) (commit `7d770218`), 2026-10-15.
 
 | Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
 |---|---:|---:|---:|---|---|---|---|
@@ -504,8 +504,8 @@ Fidelity level 2. Simulated with report [genetic-archives-sim-2026-10-12.md](tes
 | Kuralak the Defiler | 3 | 10,150,603 | 0.1 | 6:21 (6:21 to 6:21), 1 of 1 killed | 0 / 1 | 16-egg enrage: the fifth Cultivate, 73 + 4 x 66 = 337 s into phase 2 (RaidCore); label: guess | #241, #208, #209, #210, #211, #212 |
 | Phagetech Prototypes | 3 | 3,825,775 | 0.1 | 6:02 (6:02 to 6:02), 1 of 1 killed | 0 / 0 | berserk at 585 s (RaidCore); label: guess | #241, #208, #209, #210, #211, #212 |
 | Phage Maw | 3 | 8,258,275 | 0.1 | 6:02 (6:02 to 6:02), 1 of 1 killed | 0 / 0 | bomb waves 20/49/78 s, timeout 104 s, air phase 45 s (RaidCore); label: guess | #241, #208, #209, #210, #211, #212 |
-| Phageborn Convergence | 2 | 12,671,577 (formula) | 1.0 (default) | no kill in 1 run | 0 / 16 | midphase at 87 s then every 60 s, 29.5 s each; Equalize 31.5 s then 37 s (RaidCore); label: guess | #241, #208, #209, #210, #211, #212 |
-| Dreadphage Ohmna | 2 | 11,025,000 | 0.1 | no kill in 1 run | 0 / 11 | Torrent every 60 s (40 s with the Maws); leech every ~25 s (RaidCore); label: guess | #241, #208, #209, #210, #211, #212 |
+| Phageborn Convergence | 3 | 2,500,000 each of its four bosses (the encounter's own unit is an invisible controller) | 0.05 | 6:13 (6:13 to 6:13), 1 of 1 killed | 0 / 0 | midphase at 87 s then every 60 s, 29.5 s each; Equalize 31.5 s then 37 s (RaidCore); label: guess | #241, #208, #209, #210, #211, #212 |
+| Dreadphage Ohmna | 2 | 11,025,000 (sim ran at 5,000,000) | 0.1 | no kill in 2 runs | 1 / 39 | Torrent every 60 s (40 s with the Maws); leech every ~25 s (RaidCore); label: guess | #241, #208, #209, #210, #211, #212 |
 | Hideously Malformed Mutant (miniboss) | 1 | 3,000,000 | 0.1 | not simulated yet |  | none recorded | #241, #208, #209, #210, #211, #212 |
 | Gravitron Operator (miniboss) | 1 | 3,000,000 | 0.1 | not simulated yet |  | none recorded | #241, #208, #209, #210, #211, #212 |
 | Fetid Miscreation (miniboss) | 1 | 3,000,000 | 0.1 | not simulated yet |  | none recorded | #241, #208, #209, #210, #211, #212 |
@@ -521,17 +521,17 @@ Issues: [#241](https://github.com/jrimmer/bezgelor/issues/241) (client test); #2
 
 ### Redmoon Terror (raid, level 50, 20 players)
 
-Fidelity level 2. Simulated with report [redmoon-terror-sim-2026-10-14.md](test-reports/redmoon-terror-sim-2026-10-14.md) (commit `dc62e76a`), 2026-10-14.
+Fidelity level 2. Simulated with report [redmoon-terror-sim-2026-10-14.md](test-reports/redmoon-terror-sim-2026-10-14.md) (commit `7d770218`), 2026-10-15.
 
 | Boss | Level | Health (data) | Damage scale | Simulated kill, median (range) | Wipes / deaths | Retail reference (label) | Issues |
 |---|---:|---:|---:|---|---|---|---|
-| Swabbie Ski'Li (the Shredder) | 2 | 19,647,000 | 0.1 | not simulated yet |  | none recorded | #333, #328, #329, #330, #331, #332 |
-| Robomination | 2 | 36,000,000 | 0.1 | not simulated yet |  | none recorded | #333, #328, #329, #330, #331, #332 |
-| Chief Engineer Wilbargh and Head Engineer Orvulgh | 1+ | 17,100,000 | 0.1 | not simulated yet |  | none recorded | #333, #328, #329, #330, #331, #332 |
-| Mordechai Redmoon | 3 | 4,500,000 | 0.1 | 4:58 (4:58 to 4:58), 1 of 1 killed | 0 / 0 | airlocks at 85/60/35/10 %, Shatter Shock 11 s then 22 s, Vicious Barrage 19 s then 44 s, orbs 22 s then 27 s (RaidCore); the challenge asks for under 4 minutes; no published kill time; label: guess | #333, #328, #329, #330, #331, #332 |
-| Star-Eater the Voracious | 2 | 56,700,000 | 0.1 | not simulated yet |  | none recorded | #333, #328, #329, #330, #331, #332 |
-| Starmap (Navigation Core) | 1+ | 67,500,000 | 0.1 | not simulated yet |  | none recorded | #333, #328, #329, #330, #331, #332 |
-| Laveka the Dark-Hearted | 1+ | 72,000,000 | 0.1 | not simulated yet |  | none recorded | #333, #328, #329, #330, #331, #332 |
+| Swabbie Ski'Li (the Shredder) | 3 | 15,000,000 | 0.1 | 6:58 (6:58 to 6:58), 1 of 1 killed | 0 / 0 | the saws at the end of each leg, waves at 11/45/66 % of a leg, lanes W/M/E (RaidCore); no published kill time; label: guess | #333, #328, #329, #330, #331, #332 |
+| Robomination | 3 | 6,000,000 | 0.1 | 5:35 (5:35 to 5:35), 1 of 1 killed | 0 / 0 | Crush 7.5 s then 17.5 s, laser 18.5 s then 42.5 s, belch 15.6 s then 31.75 s, arms every 45 s, mazes at 75 and 50 % (RaidCore); no published kill time; label: guess | #333, #328, #329, #330, #331, #332 |
+| Chief Engineer Wilbargh and Head Engineer Orvulgh | 3 | 10,000,000 | 0.1 | 6:03 (6:03 to 6:03), 1 of 1 killed | 0 / 0 | Liquidate 12 s then 22 s, Electroshock 11 s then 18 s, cores at 30 %, Engine Heat (RaidCore); no published kill time; label: guess | #333, #328, #329, #330, #331, #332 |
+| Mordechai Redmoon | 3 | 5,000,000 | 0.1 | 5:55 (5:55 to 5:55), 1 of 1 killed | 0 / 0 | airlocks at 85/60/35/10 %, Shatter Shock 11 s then 22 s, Vicious Barrage 19 s then 44 s, orbs 22 s then 27 s (RaidCore); the challenge asks for under 4 minutes; no published kill time; label: guess | #333, #328, #329, #330, #331, #332 |
+| Star-Eater the Voracious | 3 | 11,000,000 | 0.1 | 7:47 (7:47 to 7:47), 1 of 1 killed | 0 / 0 | Chaos Orbs at 85 % then 80 s and 85 s, the Supernova at 65/35/5 % with a 25 s wipe (RaidCore); no published kill time; label: guess | #333, #328, #329, #330, #331, #332 |
+| Starmap (Navigation Core) | 3 | 8,000,000 | 0.1 | 6:36 (6:36 to 6:36), 1 of 1 killed | 0 / 0 | an asteroid every 26 s, a World Ender from 52 s every 78 s, Catastrophic Solar Event at 75/45/12 % (RaidCore); no published kill time; label: guess | #333, #328, #329, #330, #331, #332 |
+| Laveka the Dark-Hearted | 3 | 7,000,000 | 0.1 | 5:35 (5:35 to 5:35), 1 of 1 killed | 0 / 0 | barriers at 75/50/25 % (RaidCore), 25 Apparitions within 15 s (challenge 5354); no published kill time; label: guess | #333, #328, #329, #330, #331, #332 |
 | Chief Warden Lockjaw (miniboss) | 1 | 19,009,430 | 0.1 | not simulated yet |  | none recorded | #333, #328, #329, #330, #331, #332 |
 | Assistant Technician Skooty (miniboss) | 1 | 20,250,000 | 0.1 | not simulated yet |  | none recorded | #333, #328, #329, #330, #331, #332 |
 | Chief Engine Scrubber Thrag (miniboss) | 1 | 20,250,000 | 0.1 | not simulated yet |  | none recorded | #333, #328, #329, #330, #331, #332 |

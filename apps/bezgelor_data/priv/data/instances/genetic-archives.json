@@ -21541,16 +21541,16 @@
    },
    "encounter": "phageborn_convergence",
    "script": {
-    "basis": "derived (spells, role tags) / reference (kit) / guess (cadence); docs/raids/genetic-archives.md \"5. Phageborn Convergence\" (Tank); health: the wiki's 10,000,000 each (reference) x 0.45 (designed)",
+    "basis": "derived (spells, role tags) / reference (kit) / guess (cadence); docs/raids/genetic-archives.md \"5. Phageborn Convergence\" (Tank); health: 2,500,000 each, set by the encounter simulator (the wiki gives 10,000,000 each: reference; x 0.45 was 4,500,000, designed; Level 3, #331)",
     "module": "GeneticArchives.ConvergenceMember",
     "encounter": {
      "tuning": {
       "normal": {
-       "health": 4500000,
+       "health": 2500000,
        "damage_scale": 0.05
       },
       "veteran": {
-       "health": 4500000,
+       "health": 2500000,
        "damage_scale": 0.05
       }
      },
@@ -21605,16 +21605,16 @@
    },
    "encounter": "phageborn_convergence",
    "script": {
-    "basis": "derived (spells, role tags) / reference (kit) / guess (cadence); docs/raids/genetic-archives.md \"5. Phageborn Convergence\" (DPS); health: the wiki's 10,000,000 each (reference) x 0.45 (designed)",
+    "basis": "derived (spells, role tags) / reference (kit) / guess (cadence); docs/raids/genetic-archives.md \"5. Phageborn Convergence\" (DPS); health: 2,500,000 each, set by the encounter simulator (the wiki gives 10,000,000 each: reference; x 0.45 was 4,500,000, designed; Level 3, #331)",
     "module": "GeneticArchives.ConvergenceMember",
     "encounter": {
      "tuning": {
       "normal": {
-       "health": 4500000,
+       "health": 2500000,
        "damage_scale": 0.05
       },
       "veteran": {
-       "health": 4500000,
+       "health": 2500000,
        "damage_scale": 0.05
       }
      },
@@ -21663,16 +21663,16 @@
    },
    "encounter": "phageborn_convergence",
    "script": {
-    "basis": "derived (spells, role tags) / reference (kit) / guess (cadence); docs/raids/genetic-archives.md \"5. Phageborn Convergence\" (Healer); health: the wiki's 10,000,000 each (reference) x 0.45 (designed)",
+    "basis": "derived (spells, role tags) / reference (kit) / guess (cadence); docs/raids/genetic-archives.md \"5. Phageborn Convergence\" (Healer); health: 2,500,000 each, set by the encounter simulator (the wiki gives 10,000,000 each: reference; x 0.45 was 4,500,000, designed; Level 3, #331)",
     "module": "GeneticArchives.ConvergenceMember",
     "encounter": {
      "tuning": {
       "normal": {
-       "health": 4500000,
+       "health": 2500000,
        "damage_scale": 0.05
       },
       "veteran": {
-       "health": 4500000,
+       "health": 2500000,
        "damage_scale": 0.05
       }
      },
@@ -21728,16 +21728,16 @@
    },
    "encounter": "phageborn_convergence",
    "script": {
-    "basis": "derived (spells, role tags) / reference (kit) / guess (cadence); docs/raids/genetic-archives.md \"5. Phageborn Convergence\" (Leader); health: the wiki's 10,000,000 each (reference) x 0.45 (designed)",
+    "basis": "derived (spells, role tags) / reference (kit) / guess (cadence); docs/raids/genetic-archives.md \"5. Phageborn Convergence\" (Leader); health: 2,500,000 each, set by the encounter simulator (the wiki gives 10,000,000 each: reference; x 0.45 was 4,500,000, designed; Level 3, #331)",
     "module": "GeneticArchives.ConvergenceMember",
     "encounter": {
      "tuning": {
       "normal": {
-       "health": 4500000,
+       "health": 2500000,
        "damage_scale": 0.05
       },
       "veteran": {
-       "health": 4500000,
+       "health": 2500000,
        "damage_scale": 0.05
       }
      },
@@ -21786,16 +21786,16 @@
    },
    "encounter": "phageborn_convergence",
    "script": {
-    "basis": "derived (spells, role tags) / reference (kit) / guess (cadence); docs/raids/genetic-archives.md \"5. Phageborn Convergence\" (Controller); health: the wiki's 10,000,000 each (reference) x 0.45 (designed)",
+    "basis": "derived (spells, role tags) / reference (kit) / guess (cadence); docs/raids/genetic-archives.md \"5. Phageborn Convergence\" (Controller); health: 2,500,000 each, set by the encounter simulator (the wiki gives 10,000,000 each: reference; x 0.45 was 4,500,000, designed; Level 3, #331)",
     "module": "GeneticArchives.ConvergenceMember",
     "encounter": {
      "tuning": {
       "normal": {
-       "health": 4500000,
+       "health": 2500000,
        "damage_scale": 0.05
       },
       "veteran": {
-       "health": 4500000,
+       "health": 2500000,
        "damage_scale": 0.05
       }
      },

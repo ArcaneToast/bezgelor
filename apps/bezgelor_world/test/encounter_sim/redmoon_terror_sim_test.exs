@@ -1,20 +1,22 @@
 defmodule BezgelorWorld.EncounterSim.RedmoonTerrorSimTest do
   @moduledoc """
-  The published encounter-simulator run of the Redmoon Terror (Level 3 attempt): twenty bots
+  The published encounter-simulator run of the Redmoon Terror (Level 3, #331): twenty bots
   (`EncounterSim.Raid.composition(20, healers: 5)`: 2 tanks, 5 healers, 13 damage dealers) at level 50 in
-  dungeon gear fight Mordechai Redmoon (the only boss with a strategy so far: the bots stand at the
-  airlock's anchors). Asserts the tuning target: a kill within the attempt and within 5 minutes (designed,
-  docs/design/designed-values.md "Redmoon Terror"; the challenge asks for 4).
+  dungeon gear fight the seven bosses (`EncounterSim.Strategies.RedmoonTerror`: the saw lanes of the Shredder, the
+  spread and the laser of the Robomination, the airlock anchors of Mordechai, the Navigation Core started before the
+  Starmap). Asserts the tuning target: a kill within the attempt and within ten minutes (Mordechai within five;
+  designed, docs/design/designed-values.md "Redmoon Terror").
 
-  On demand (real time, up to ten minutes):
+  On demand (real time, up to ten minutes a boss):
 
       cd apps/bezgelor_world
-      SIM_ATTEMPTS=1 SIM_LIMIT_S=540 SIM_REPORT=../../docs/community/test-reports/redmoon-terror-sim-2026-10-14 \\
+      SIM_ENCOUNTERS=swabbie_skili SIM_ATTEMPTS=1 SIM_LIMIT_S=600 SIM_REPORT=/tmp/swabbie \\
         ../../scripts/limited.sh mix test test/encounter_sim/redmoon_terror_sim_test.exs --include encounter_sim
 
-  `SIM_REPORT` is a path without extension (`.json` and `.md` are written); `SIM_ATTEMPTS` (default 2),
-  `SIM_LIMIT_S` (default 720) bound the pulls; `SIM_DAMAGE_SCALE` and `SIM_BOSS_HEALTH` are what-if tuning;
-  `SIM_NO_ASSERT=1` only measures.
+  `SIM_REPORT` is a path without extension (`.json` and `.md` are written; `SIM_PREVIOUS`, comma-separated `.json`
+  paths, merges earlier invocations' runs into the document); `SIM_ENCOUNTERS` limits the bosses; `SIM_ATTEMPTS`
+  (default 2), `SIM_LIMIT_S` (default 720) bound the pulls; `SIM_DAMAGE_SCALE`, `SIM_BOSS_HEALTH` and `SIM_HEALTHS`
+  (`boss:health,...`) are what-if tuning; `SIM_NO_ASSERT=1` only measures.
   """
   use ExUnit.Case, async: false
 
@@ -25,14 +27,28 @@ defmodule BezgelorWorld.EncounterSim.RedmoonTerrorSimTest do
   @moduletag :database
   @moduletag timeout: :infinity
 
-  @all ~w(mordechai_redmoon)
+  @all ~w(swabbie_skili robomination engineers mordechai_redmoon star_eater starmap laveka)
 
-  # The tuning target: a kill within this many seconds (the challenge asks for 4 minutes: designed).
-  @targets %{"mordechai_redmoon" => 300}
+  # The tuning target: a kill within this many seconds (Mordechai: the challenge asks for 4 minutes; designed).
+  @targets %{
+    "swabbie_skili" => 600,
+    "robomination" => 600,
+    "engineers" => 600,
+    "mordechai_redmoon" => 300,
+    "star_eater" => 600,
+    "starmap" => 600,
+    "laveka" => 600
+  }
 
   # Retail evidence for timings (docs/raids/redmoon-terror.md).
   @reference %{
-    "mordechai_redmoon" => "airlocks at 85/60/35/10 %, Shatter Shock 11 s then 22 s, Vicious Barrage 19 s then 44 s, orbs 22 s then 27 s (RaidCore); the challenge asks for under 4 minutes; no published kill time"
+    "swabbie_skili" => "the saws at the end of each leg, waves at 11/45/66 % of a leg, lanes W/M/E (RaidCore); no published kill time",
+    "robomination" => "Crush 7.5 s then 17.5 s, laser 18.5 s then 42.5 s, belch 15.6 s then 31.75 s, arms every 45 s, mazes at 75 and 50 % (RaidCore); no published kill time",
+    "engineers" => "Liquidate 12 s then 22 s, Electroshock 11 s then 18 s, cores at 30 %, Engine Heat (RaidCore); no published kill time",
+    "mordechai_redmoon" => "airlocks at 85/60/35/10 %, Shatter Shock 11 s then 22 s, Vicious Barrage 19 s then 44 s, orbs 22 s then 27 s (RaidCore); the challenge asks for under 4 minutes; no published kill time",
+    "star_eater" => "Chaos Orbs at 85 % then 80 s and 85 s, the Supernova at 65/35/5 % with a 25 s wipe (RaidCore); no published kill time",
+    "starmap" => "an asteroid every 26 s, a World Ender from 52 s every 78 s, Catastrophic Solar Event at 75/45/12 % (RaidCore); no published kill time",
+    "laveka" => "barriers at 75/50/25 % (RaidCore), 25 Apparitions within 15 s (challenge 5354); no published kill time"
   }
 
   setup do
@@ -43,6 +59,12 @@ defmodule BezgelorWorld.EncounterSim.RedmoonTerrorSimTest do
 
   defp env_float(name), do: (v = System.get_env(name)) && String.to_float(v)
   defp env_int(name), do: (v = System.get_env(name)) && String.to_integer(v)
+
+  # What-if health per boss: SIM_HEALTHS=swabbie_skili:12000000,laveka:9000000 (SIM_BOSS_HEALTH applies to all).
+  defp health_for(encounter) do
+    per = for pair <- String.split(System.get_env("SIM_HEALTHS", ""), ",", trim: true), [k, v] = String.split(pair, ":"), into: %{}, do: {k, String.to_integer(v)}
+    Map.get(per, encounter) || env_int("SIM_BOSS_HEALTH")
+  end
 
   defp encounters do
     case System.get_env("SIM_ENCOUNTERS") do
@@ -68,7 +90,7 @@ defmodule BezgelorWorld.EncounterSim.RedmoonTerrorSimTest do
             time_limit_ms: String.to_integer(System.get_env("SIM_LIMIT_S", "720")) * 1000,
             seed: n,
             boss_damage_scale: env_float("SIM_DAMAGE_SCALE"),
-            boss_health: env_int("SIM_BOSS_HEALTH")
+            boss_health: health_for(encounter)
           )
 
         last = List.last(report.attempts)
@@ -95,11 +117,11 @@ defmodule BezgelorWorld.EncounterSim.RedmoonTerrorSimTest do
         commit: commit,
         reference: @reference,
         command:
-          "cd apps/bezgelor_world && SIM_ATTEMPTS=1 SIM_LIMIT_S=540 SIM_REPORT=<path> ../../scripts/limited.sh mix test test/encounter_sim/redmoon_terror_sim_test.exs --include encounter_sim",
+          "cd apps/bezgelor_world && SIM_ENCOUNTERS=<boss> SIM_ATTEMPTS=1 SIM_LIMIT_S=600 SIM_REPORT=<path> ../../scripts/limited.sh mix test test/encounter_sim/redmoon_terror_sim_test.exs --include encounter_sim (one boss is up to ten minutes; SIM_PREVIOUS=<a.json>,<b.json> merges invocations into one document)",
         notes: [
           "Bots: a 20-player raid (EncounterSim.Raid.composition(20, healers: 5)): 2 tanks, 5 healers (Medic, Esper, Spellslinger), 13 damage dealers of every class; level 50 in dungeon gear, unlimited resources.",
-          "Mordechai is pulled fresh in its own instance; in an airlock every bot stands at one of the four anchors (EncounterSim.Strategies.RedmoonTerror).",
-          "Boss numbers are the encounter tuning in redmoon-terror.json: Mordechai's health (4,500,000) was set by this simulation (a first run at the client-table formula x 0.45, 33,750,000, left him at 65 % after 9 minutes: the bots deal about 22,000 damage a second), damage scale 0.1; cadences are RaidCore's where it gives them (docs/raids/redmoon-terror.md)."
+          "Each boss is pulled fresh in its own instance (EncounterSim.Strategies.RedmoonTerror): the raid follows the Shredder along the bridge and stands in the safe lane for each saw; spreads out round the Robomination, keeps out of its laser and steps out of every Crush; stands at the airlock anchors for Mordechai; the Starmap is started by a bot at the Navigation Core.",
+          "Boss numbers are the encounter tuning in redmoon-terror.json, set by this simulation (the client-table formula x 0.45 left Mordechai at 65 % after 9 minutes: the bots deal 20,000 to 60,000 damage a second to a boss that can be hurt); damage scale 0.1; cadences are RaidCore's where it gives them (docs/raids/redmoon-terror.md). The Robomination's arms and Scanning Eye take the boss's ratio to the formula."
         ]
       })
 

@@ -21,7 +21,7 @@ Data records: **reference 894, derived 11161, guess 7877** (19932 records).
 
 | Game area | reference | derived | guess | chosen in code (guess / all) |
 |---|---:|---:|---:|---:|
-| Instances and bosses | 568 | 10180 | 6701 | 31 / 183 |
+| Instances and bosses | 568 | 10180 | 6701 | 31 / 190 |
 | Open world and spawns | 7 | 315 | 115 | 12 / 79 |
 | Quests, paths and progression | 86 | 157 | 280 | 16 / 124 |
 | New player experience | 0 | 43 | 94 | 5 / 23 |
@@ -31,8 +31,8 @@ Data records: **reference 894, derived 11161, guess 7877** (19932 records).
 | Economy and items | 229 | 2 | 657 | 19 / 167 |
 | Combat and classes | 0 | 0 | 0 | 32 / 148 |
 | Social | 0 | 0 | 0 | 12 / 99 |
-| Server and tooling | 0 | 1 | 0 | 294 / 567 |
-| **All** | 894 | 11161 | 7877 | 460 / 1560 |
+| Server and tooling | 0 | 1 | 0 | 295 / 578 |
+| **All** | 894 | 11161 | 7877 | 461 / 1578 |
 
 ## Instances and bosses
 
@@ -6361,19 +6361,19 @@ Guesses (832 of 4856 records; reference 309, derived 3715, guess 832):
 * `units[1].script.encounter.abilities[1]` Defensive Translocation: derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference / guess (cadence: no published timer); Spell4 64842 (swap with the Augmentor; the swap itself is not modelled)
 * `units[2].script` Phagetech Fabricator: derived (spells) / reference (kit) / guess (cadence); docs/raids/genetic-archives.md "3. Phagetech Prototypes" (fabricator)
 * `units[2].script.encounter.abilities[0]` Summon Destructobot: derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference ("Cut the Red Wire") / guess (cadence: no published timer); Spell4 59757; the Destructo Construct X (54056) casts Self-Destruct 59709 (12 s, r25)
-* `units[3].script` Golgox the Lifecrusher: derived (spells, role tags) / reference (kit) / guess (cadence); docs/raids/genetic-archives.md "5. Phageborn Convergence" (Tank); health: the wiki's 10,000,000 each (reference) x 0.45 (designed)
+* `units[3].script` Golgox the Lifecrusher: derived (spells, role tags) / reference (kit) / guess (cadence); docs/raids/genetic-archives.md "5. Phageborn Convergence" (Tank); health: 2,500,000 each, set by the encounter simulator (the wiki gives 10,000,000 each: reference; x 0.45 was 4,500,000, designed; Level 3, #331)
 * `units[3].script.encounter.abilities[0]` Scatter: derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference / guess (cadence: no published timer); Spell4 56634 cone 2.5-25 180 deg, knockback
 * `units[3].script.encounter.abilities[1]` Demolish: derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference ("5+ inside makes it safe") / guess (cadence: no published timer); Spell4 56877 -> 76817 DistributedDamage r7.5
-* `units[4].script` Fleshmonger Vratorg: derived (spells, role tags) / reference (kit) / guess (cadence); docs/raids/genetic-archives.md "5. Phageborn Convergence" (DPS); health: the wiki's 10,000,000 each (reference) x 0.45 (designed)
+* `units[4].script` Fleshmonger Vratorg: derived (spells, role tags) / reference (kit) / guess (cadence); docs/raids/genetic-archives.md "5. Phageborn Convergence" (DPS); health: 2,500,000 each, set by the encounter simulator (the wiki gives 10,000,000 each: reference; x 0.45 was 4,500,000, designed; Level 3, #331)
 * `units[4].script.encounter.abilities[0]` Strain Rage: derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference / guess (cadence: no published timer); Spell4 57743 five 7 x 70 rects
 * `units[4].script.encounter.abilities[1]` Mighty Leap: derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference / guess (cadence: no published timer); Spell4 57862 circle r12, knockdown
-* `units[5].script` Terax Blightweaver: derived (spells, role tags) / reference (kit) / guess (cadence); docs/raids/genetic-archives.md "5. Phageborn Convergence" (Healer); health: the wiki's 10,000,000 each (reference) x 0.45 (designed)
+* `units[5].script` Terax Blightweaver: derived (spells, role tags) / reference (kit) / guess (cadence); docs/raids/genetic-archives.md "5. Phageborn Convergence" (Healer); health: 2,500,000 each, set by the encounter simulator (the wiki gives 10,000,000 each: reference; x 0.45 was 4,500,000, designed; Level 3, #331)
 * `units[5].script.encounter.abilities[0]` Strain Infection: derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference / guess (cadence: no published timer); Spell4 57623 -> 57630 circle r5, 30 s
 * `units[5].script.encounter.abilities[1]` Stitching Strain: derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (4 interrupt armor; heals every boss) / guess (cadence: no published timer); Spell4 57410 (cast 4 s)
-* `units[6].script` Noxmind the Insidious: derived (spells, role tags) / reference (kit) / guess (cadence); docs/raids/genetic-archives.md "5. Phageborn Convergence" (Leader); health: the wiki's 10,000,000 each (reference) x 0.45 (designed)
+* `units[6].script` Noxmind the Insidious: derived (spells, role tags) / reference (kit) / guess (cadence); docs/raids/genetic-archives.md "5. Phageborn Convergence" (Leader); health: 2,500,000 each, set by the encounter simulator (the wiki gives 10,000,000 each: reference; x 0.45 was 4,500,000, designed; Level 3, #331)
 * `units[6].script.encounter.abilities[0]` Essence Rot: derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference / guess (cadence: no published timer); Spell4 58423 -> three cones 15-20 55 deg
 * `units[6].script.encounter.abilities[1]` Piercing Vision: derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference / guess (cadence: no published timer); Spell4 60399 cone r30 30 deg
-* `units[7].script` Ersoth Curseform: derived (spells, role tags) / reference (kit) / guess (cadence); docs/raids/genetic-archives.md "5. Phageborn Convergence" (Controller); health: the wiki's 10,000,000 each (reference) x 0.45 (designed)
+* `units[7].script` Ersoth Curseform: derived (spells, role tags) / reference (kit) / guess (cadence); docs/raids/genetic-archives.md "5. Phageborn Convergence" (Controller); health: 2,500,000 each, set by the encounter simulator (the wiki gives 10,000,000 each: reference; x 0.45 was 4,500,000, designed; Level 3, #331)
 * `units[7].script.encounter.abilities[0]` Foul Scourge: derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference / guess (cadence: no published timer); Spell4 56983 -> 57000-57004 circles r5, Blind
 * `units[7].script.encounter.abilities[1]` Fester Bomb: derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference / guess (cadence: no published timer); Spell4 56962 tether, then 56963 Burst r10
 * `units[7].script.encounter.abilities[2]` Defilement: derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference / guess (cadence: no published timer); Spell4 57152 circle r3, 15 s
@@ -6538,7 +6538,7 @@ Guesses (832 of 4856 records; reference 309, derived 3715, guess 832):
 * `encounters[0].script.encounter.abilities[0]` Scrubber Bubbles: derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence; "Poke 3 - GTAE": launches the Risen it hits, Spell4 83944 is the retail challenge 5348's spell) / guess (cadence: no published timer); Spell4 83944 (cast 2 s, circle r5)
 * `encounters[0].script.encounter.abilities[1]` Junk Trap: derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence) / guess (cadence: no published timer); Spell4 85738 (cast 3 s, line 3 x 40) cast by a Junk Trap unit 73740 on the player
 * `encounters[0].script.encounter.abilities[2]` Risen Repellent: derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence) / guess (cadence: no published timer); Spell4 85649 (cast 1 s, circle r50): knocks back what has come near the boss
-* `encounters[1].script` Robomination: derived (spells, creatures, the compactor grid anchors 51435-51442) / reference (timers, maze at 75 and 50 %: RaidCore, patch 09/14/2016) / guess (the maze itself, cadence of Vile Revulsion); docs/raids/redmoon-terror.md "2. Robomination"; the maze is RedmoonTerror.Robomination; health: retail/fo...
+* `encounters[1].script` Robomination: derived (spells, creatures, the compactor grid anchors 51435-51442) / reference (timers, maze at 75 and 50 %: RaidCore, patch 09/14/2016) / guess (the maze itself, cadence of Vile Revulsion); docs/raids/redmoon-terror.md "2. Robomination"; the maze is RedmoonTerror.Robomination; health: set by th...
 * `encounters[1].script.encounter.abilities[3]` Vile Revulsion: derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 83941 (cast 3 s, line 2 x 50)
 * `encounters[2].script` Chief Engineer Wilbargh and Head Engineer Orvulgh: derived (spells, creatures 65758/65759, platform anchors 51418-51420) / reference (platforms, cores and heat: RaidCore, patch 08/31/2016) / guess (the fourth platform, heat rate, cadence); docs/raids/redmoon-terror.md "3. Redmoon Engineers" (Wilbargh); the platforms, the cores and Engine Heat are...
 * `encounters[2].script.encounter.abilities[1]` Fire Vent: derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 75227 (cast 4.5 s, circle r9)
@@ -6652,10 +6652,10 @@ Guesses (832 of 4856 records; reference 309, derived 3715, guess 832):
 * `units[0].script` Head Engineer Orvulgh: derived (spells, creatures 65758/65759, platform anchors 51418-51420) / reference (platforms, cores and heat: RaidCore, patch 08/31/2016) / guess (the fourth platform, heat rate, cadence); docs/raids/redmoon-terror.md "3. Redmoon Engineers" (Orvulgh); the platforms, the cores and Engine Heat are...
 * `units[0].script.encounter.abilities[1]` Blast: derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 75240 (cast 3 s, line 6.6 x 260) -> Plasma Ball 65762
 * `units[0].script.encounter.abilities[2]` Quick Shot: derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / derived (the gun's auto attack) / guess (cadence: no published timer); Spell4 75315 (cast 0.5 s, line 7 x 40)
-* `units[1].script` Cannon Arm: derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the Cannon Arm (derived); cadences are guesses; health: formula x 0.45 (designed)
+* `units[1].script` Cannon Arm: derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the Cannon Arm (derived); cadences are guesses; health: formula x 0.45 x 0.167 (the simulator's ratio for the Robomination; designed)
 * `units[1].script.encounter.abilities[0]` Cannon Fire: derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / reference (interrupt it: reference (RaidCore https://github.com/Immemor/RaidCore/blob/48173d4/Encounters/RMT/Robomination.lua)) / guess (cadence: no published timer); Spell4 83825 (cast 1.85 s, cross)
 * `units[1].script.encounter.abilities[1]` Decomposition: derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 84118 (cast 3 s, circle r3, DoT)
-* `units[2].script` Flailing Arm: derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the Flailing Arm (derived); cadences are guesses; health: formula x 0.45 (designed)
+* `units[2].script` Flailing Arm: derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the Flailing Arm (derived); cadences are guesses; health: formula x 0.45 x 0.167 (the simulator's ratio for the Robomination; designed)
 * `units[2].script.encounter.abilities[0]` Seismic Smash: derived (spell, cast, telegraph: Spell4 / Spell4Telegraph) / guess (cadence: no published timer); Spell4 75666 (cast 2 s)
 * `units[3].script` Risen Redmoon Cadet: derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the Risen Redmoon Cadet (derived); cadences are guesses; health: formula x 0.45 (designed)
 * `units[4].script` Risen Redmoon Grunt: derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the Risen Redmoon Grunt (derived); cadences are guesses; health: formula x 0.45 (designed)
@@ -6680,7 +6680,7 @@ Guesses (832 of 4856 records; reference 309, derived 3715, guess 832):
 * `units[14].script` Squirgling: derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the Squirgling (derived); cadences are guesses; health: formula x 0.45 (designed)
 * `units[15].script` Chaos Orb: derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the Chaos Orb (derived); cadences are guesses; health: formula x 0.45 (designed)
 * `units[16].script` Astral Shard: derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the Astral Shard (derived); cadences are guesses; health: formula x 0.45 (designed)
-* `units[17].script` Scanning Eye: derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the Scanning Eye (derived); cadences are guesses; health: formula x 0.45 (designed)
+* `units[17].script` Scanning Eye: derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the Scanning Eye (derived); cadences are guesses; health: formula x 0.45 x 0.167 (the simulator's ratio for the Robomination; designed)
 * `units[18].script` Rogue Asteroid: derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the Rogue Asteroid (derived); cadences are guesses; health: formula x 0.45 (designed)
 * `units[19].script` World Ender: derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the World Ender (derived); cadences are guesses; health: formula x 0.45 (designed)
 * `units[20].script` Cassus: derived (spells) / guess (cadence); Kit: the Spell4 rows whose developer text names the planet Cassus (derived); cadences are guesses; health: formula x 0.45 (designed)
@@ -6862,13 +6862,13 @@ Guesses (135 of 718 records; reference 74, derived 509, guess 135):
 
 ### Chosen in code
 
-183 entries in the designed-values register: 31 guess or to tune, 126 designed with a stated basis, 13 deviations from NexusForever, 13 taken from the client.
+190 entries in the designed-values register: 31 guess or to tune, 133 designed with a stated basis, 13 deviations from NexusForever, 13 taken from the client.
 
 **Combat Training Room (#103)**: 9 entries, 1 guess or to tune.
 
 * The teleporters take the player straight in, with no game mode dialog, (designed (the dialog and the group rule are guesses))
 
-**Encounter simulator**: 20 entries, 1 guess or to tune.
+**Encounter simulator**: 27 entries, 1 guess or to tune.
 
 * Kill target for Kraggar: 20 bots kill him within 10 minutes with most of the group alive; 5-15 minutes is the range guessed for a world boss balanced for 20 (guess)
 
@@ -7862,7 +7862,7 @@ None.
 
 ### Chosen in code
 
-567 entries in the designed-values register: 294 guess or to tune, 237 designed with a stated basis, 1 deviations from NexusForever, 35 taken from the client.
+578 entries in the designed-values register: 295 guess or to tune, 247 designed with a stated basis, 1 deviations from NexusForever, 35 taken from the client.
 
 **Account security: 2-Step Verification (#21)**: 12 entries, 1 guess or to tune.
 
@@ -7900,10 +7900,11 @@ None.
 * The start is the Blood Scions Clubhouse (WorldLocation2 32286); the instance is entered with `!instance enter 1323` or the Sim Core 51915 in Wilderrun. (guess)
 * The city's base population: three packs of three of each gang near its scouting anchor, eight citizens at the Null Point. (guess)
 
-**Datascape (raid, Levels 1-2)**: 25 entries, 16 guess or to tune.
+**Datascape (raid, Levels 1-3)**: 28 entries, 17 guess or to tune.
 
 * Start at WorldLocation2 47472 (-44.1, -227.2, -54.2) (guess (client check))
-* Boss health = the retail health (Jabbithole archived, applied to est_max_health; Avatus 72,000,016, which the corrected creature formula also gives) or the c... (to tune)
+* Boss health = the retail health (Jabbithole archived, applied to est_max_health; Avatus 72,000,016, which the corrected creature formula also gives) or the c... (to tune (Gloomclaw, Maelstrom: designed, simulated))
+* The System Daemons, the Volatility Lattice and Avatus are not tuned: the bot raid did not kill them at any health tried (to tune)
 * Minibosses' health = their retail/formula x 0.45; cadences 6-30 s (guess)
 * System Daemons start 66.7 m apart on the pillar line (N1 (133.2, -225.9, -207.7) and S1 (133.2, -225.9, -141.0), RaidCore); the other pillars of a set stand ... (guess)
 * Disconnect: first 41 s, then 60 s (85 s after an enhancement phase); the tank goes to the lower generator room (87, -336, 211); add waves at 15 s and 50 s; b... (guess)
@@ -7929,9 +7930,10 @@ None.
 * near triggers: 30 units of the objective's WorldLocation2, checked every second (guess)
 * Ultimate Protogames death commentary: one random line of LocalizedText 656103-656110 to everyone in the instance on each death, with Phineas A. Rotostar's po... (derived (lines), guess (delivery))
 
-**Genetic Archives (raid, Levels 1-3)**: 21 entries, 9 guess or to tune.
+**Genetic Archives (raid, Levels 1-3)**: 23 entries, 10 guess or to tune.
 
 * Start at WorldLocation2 24083 (-463.5, -93.4, 240.2) (guess (client check))
+* Dreadphage Ohmna 11,025,000 stays untuned: the 20-bot raid did not kill her at 7,000,000, 5,000,000 or 3,000,000 (to tune)
 * X-89's floor: 61 hexagonal platforms (circumradius 11, 19.05 m apart, four rings) around the encounter anchor (guess (client check: the real platforms are map props))
 * Shattering Shockwave destroys the farthest platform its 85 m x 24 m line touches; Corruption Globule (5 s) the platform under its target; Strain Bomb (10 s, ... (guess / designed)
 * X-89 cadences: Shout 30 s, Spew 25 s, Shockwave 12 s, Globule 15 s, Strain Bomb 40 s, Vapor 20 s; Mighty Leap when the tank is more than 30 m away (guess)
@@ -8007,11 +8009,10 @@ None.
 
 **Provenance and the WildStar delta**: 4 entries, 0 guess or to tune.
 
-**Redmoon Terror (raid, Levels 1-2)**: 25 entries, 19 guess or to tune.
+**Redmoon Terror (raid, Levels 1-3)**: 31 entries, 18 guess or to tune.
 
 * Start on the deck at WorldLocation2 52907 (51.9, 732.1, -298.8) (guess (client check))
 * The Navigation Core (a holo panel) starts the simulation when a player activates it: Alpha Cassus appears at the panel's place and the three planets on rings... (guess)
-* Boss health = the client-table formula (there is no archived retail value for the raid) x 0.45; damage scale 0.1; trash at the client formula; except Mordech... (to tune (Mordechai: simulated))
 * Minibosses' health = formula x 0.45; cadences 6-31 s (guess)
 * The assignment of a trash kit to a creature is by the role in the spell's developer text (Grund, Eeklu, Oghra, Razortail, Slimesucker, Medibot, Deckthumper .... (guess)
 * Swabbie Ski'Li walks the bridge from (-20.05, 597.66, -809.43) to (-20.50, 597.89, -973.21) in 150 s a leg (1.1 m/s) and back; a wave at 11, 45 and 66 % of a... (guess)

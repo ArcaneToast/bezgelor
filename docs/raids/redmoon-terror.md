@@ -241,21 +241,21 @@ aren't in client data.
 Built from this doc (`docs/research/2026-10-13-redmoon-terror.md`): `Scripts.RedmoonTerror` (map 3032),
 the encounter modules `RedmoonTerror.Swabbie / Robomination / Engineers / Mordechai / StarEater / Starmap /
 Laveka` and the `script` blocks of `redmoon-terror.json` (written by `tools/research/redmoon_terror.py`).
-Level 3 for Mordechai only (a 20-bot raid; `docs/community/test-reports/redmoon-terror-sim-2026-10-14.md`); the rest is not simulated.
+All seven bosses are Level 3: tuned with a 20-bot raid (`docs/community/test-reports/redmoon-terror-sim-2026-10-14.md`, #331), each killed in five to eight minutes with no deaths.
 
 | Encounter | Level | Built | Not built |
 |---|---|---|---|
 | Entry, lockout, event | 1 | console 75506 on Palaver Point, start on the deck (WL 52907), event 705 (Lockjaw, the bosses in order, turrets), weekly lockout of every boss and miniboss, the Teleportation Console and return panels, the Brig seal, the Navigation Core's start of the simulation, exit ship 75507, challenges | the loot tables, the Triploon vendor, the intro quests |
-| Swabbie Ski'Li | 2 | the walk (legs), add waves at 11/45/66 %, two saws with a safe lane, Scrubber Bubbles launching Risen | the Shredder's pull, Oozing Bile, the Grund champion's interrupts |
-| Robomination | 2 | Crush, laser, belch, the arms every 45 s, the maze at 75 and 50 % (designed) | the compactor rows and columns of the maze |
-| Redmoon Engineers | 1+ | platforms, cores, Engine Heat, Rev Up, Rocket Jump, the Supercharger | Electroshock's swap, the fire orb, Ion Clash, Insulation, the cores' spells |
-| Mordechai Redmoon | 3 | the four airlocks, anchors, junk, the void, the orb discharge, the 4-minute clock; health set by the simulator (4,500,000; 4:58, no deaths) | Decompression's pull, orb link/fixation, Shocking Attraction |
-| Star-Eater the Voracious | 2 | Chaos Orbs, the Supernova with the Astral Shield and Shards, the wipe, the 18 s interrupt | Tether Bombs, jetpacks, the Oxygen meter, the ink pools' growth |
-| Navigation Core (Starmap) | 1+ | the simulation's start, asteroids and World Enders, Deep Impact, the sun killing planets | orbits, resurrections, wormholes, the black hole, Solar Winds stacks |
-| Laveka | 1+ | barriers with 25 Apparitions, adds, Soul Eater, Expulsion, Essence Void | the two realms, Echoes of the Afterlife, the orbs' orbits, the Shade (hard mode) |
+| Swabbie Ski'Li | 3 | the walk (legs), add waves at 11/45/66 %, two saws with a safe lane, Scrubber Bubbles launching Risen | the Shredder's pull, Oozing Bile, the Grund champion's interrupts; health 15,000,000 (6:58) |
+| Robomination | 3 | Crush, laser, belch, the arms every 45 s, the maze at 75 and 50 % (designed); health 6,000,000 and the arms and Eye at the same ratio (5:35) | the compactor rows and columns of the maze |
+| Redmoon Engineers | 3 | platforms, cores, Engine Heat, Rev Up, Rocket Jump, the Supercharger; health 10,000,000 each (6:03) | Electroshock's swap, the fire orb, Ion Clash, Insulation, the cores' spells |
+| Mordechai Redmoon | 3 | the four airlocks, anchors, junk, the void, the orb discharge, the 4-minute clock; health set by the simulator (5,000,000; 5:55, no deaths) | Decompression's pull, orb link/fixation, Shocking Attraction |
+| Star-Eater the Voracious | 3 | Chaos Orbs, the Supernova with the Astral Shield and Shards, the wipe, the 18 s interrupt; health 11,000,000 (7:47) | Tether Bombs, jetpacks, the Oxygen meter, the ink pools' growth |
+| Navigation Core (Starmap) | 3 | the simulation's start, asteroids and World Enders, Deep Impact, the sun killing planets; health 8,000,000 (6:36) | orbits, resurrections, wormholes, the black hole, Solar Winds stacks |
+| Laveka | 3 | barriers with 25 Apparitions, adds, Soul Eater, Expulsion, Essence Void; health 7,000,000 (5:35) | the two realms, Echoes of the Afterlife, the orbs' orbits, the Shade (hard mode) |
 | Minibosses (15), trash (22 kits, 15 packs) | 1 | kits on timers, tuning, kill credit | the bespoke mechanics, places from a capture |
 
-**Chosen values** are in `docs/design/designed-values.md` ("Redmoon Terror (raid, Levels 1-2)").
+**Chosen values** are in `docs/design/designed-values.md` ("Redmoon Terror (raid, Levels 1-3)").
 **Retail evidence for timings** is RaidCore's (read in full at commit 48173d4: every timer in the tables above,
 the Shredder's legs and lanes, the airlock phase, the Supernova wipe); no guide gives the other cooldowns, an
 enrage or a kill time. No enrage was found in RaidCore or the patch notes: the wipes are mechanics (the

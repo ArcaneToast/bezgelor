@@ -136,16 +136,34 @@ defmodule BezgelorWorld.Script.RedmoonTerrorTest do
       assert 4605 in d.enter and 4619 in d.enter
     end
 
-    test "the tuning holds for both keys of the raid's one difficulty; health is the client-table formula times the raid factor" do
+    # The seven bosses' health was set by the encounter simulator (20 bots, 5 to 8 minutes a kill; #331,
+    # docs/design/designed-values.md "Redmoon Terror"); the minibosses and the trash keep the formula x 0.45.
+    @simulated %{
+      "swabbie_skili" => 15_000_000,
+      "robomination" => 6_000_000,
+      "engineers" => 10_000_000,
+      "mordechai_redmoon" => 5_000_000,
+      "star_eater" => 11_000_000,
+      "starmap" => 8_000_000,
+      "laveka" => 7_000_000
+    }
+
+    test "the tuning holds for both keys of the raid's one difficulty; the bosses' health is the simulator's, a miniboss's the client-table formula times the raid factor" do
       for e <- Enum.filter(doc()["encounters"], & &1["script"]) do
         t = e["script"]["encounter"]["tuning"]
         assert t["normal"] == t["veteran"], e["id"]
         assert is_integer(t["normal"]["health"]), e["id"]
       end
 
-      laveka = Enum.find(doc()["encounters"], &(&1["id"] == "laveka"))
-      assert laveka["script"]["encounter"]["tuning"]["normal"]["health"] == round(est_health(@laveka) * 0.45)
-      assert laveka["script"]["encounter"]["tuning"]["normal"]["damage_scale"] == 0.1
+      for {id, health} <- @simulated do
+        boss = Enum.find(doc()["encounters"], &(&1["id"] == id))
+        assert boss["script"]["encounter"]["tuning"]["normal"]["health"] == health, id
+        assert boss["script"]["encounter"]["tuning"]["normal"]["damage_scale"] == 0.1, id
+      end
+
+      miniboss = Enum.find(doc()["encounters"], &(&1["id"] == "tiny"))
+      # (Tiny: 75,000,000 at the formula, x 0.45)
+      assert miniboss["script"]["encounter"]["tuning"]["normal"]["health"] == 33_750_000
     end
   end
 
@@ -305,7 +323,7 @@ defmodule BezgelorWorld.Script.RedmoonTerrorTest do
     test "spawns the bosses (tuned), the trash, the turrets, the consoles and the exit; Lockjaw is sealed" do
       zone = raid_zone()
       swabbie = unit(zone, @swabbie, @swabbie_at)
-      assert Instance.get_creature(zone, swabbie).entity.max_health == round(est_health(@swabbie) * 0.45)
+      assert Instance.get_creature(zone, swabbie).entity.max_health == 15_000_000
       assert unit(zone, @robomination, @robo_at)
       assert unit(zone, @wilbargh, @wilbargh_at)
       assert unit(zone, @orvulgh, @orvulgh_at)
@@ -570,7 +588,7 @@ defmodule BezgelorWorld.Script.RedmoonTerrorTest do
       fire(zone, Robomination, boss, :on_timer, [{:ability, 4}, nil])
       assert eventually(fn -> creatures_of(zone, 66_084, @robo_at, 60.0) != [] end, 3_000), "a Cannon Arm"
       arm = hd(creatures_of(zone, 66_084, @robo_at, 60.0)).entity.guid
-      assert eventually(fn -> Instance.get_creature(zone, arm).entity.max_health == 1_305_000 end, 3_000), "tuned"
+      assert eventually(fn -> Instance.get_creature(zone, arm).entity.max_health == 217_500 end, 3_000), "tuned"
       drain_packets()
     end
   end
