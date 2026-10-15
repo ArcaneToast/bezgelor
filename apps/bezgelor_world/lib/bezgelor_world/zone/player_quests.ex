@@ -385,7 +385,9 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   def zone_entered(info, world_id, zone_id, ctx \\ %{}) do
     zones = zone_and_parents(zone_id)
     zone_set = MapSet.new(zones)
-    match? = fn _q, o -> o.type == @enter_zone and o.data in zone_set end
+    match? = fn _q, o ->
+      (o.type == @enter_zone and o.data in zone_set) or ObjectiveRules.zone_area?(o, zone_set)
+    end
     {info, out} = run(info, :enter_zone, zone_id, QuestLog.objective_update_matching(log(info), match?, 1))
     emit(info, :zone_entered, %{world_id: world_id, world_zone_id: zone_id, parents: Enum.drop(zones, 1)})
     player = communicator_player(info, Map.get(ctx, :unit, %{}))
@@ -889,6 +891,47 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
           "[Quest] Character #{Map.get(info.character, :id)} has no account; account currency #{currency_id} x#{amount} (quest #{quest_id}) not added"
         )
 
+        {info, []}
+    end
+  end
+
+  # Rotation essence reward (Quest2Reward type 10, the level 50 dailies): the amount is the
+  # quest's, the essence is the day's (`Rewards.RotationEssence`), paid like any account currency.
+  defp perform(info, {:rotation_essence, amount, quest_id}) do
+    rows = BezgelorData.Store.list(:reward_rotation_essences)
+    level = Map.get(info.character, :level) || 1
+
+    case BezgelorWorld.Rewards.RotationEssence.currency(rows, level, DateTime.utc_now()) do
+      {:ok, currency_id} ->
+        perform(info, {:account_currency, currency_id, amount, quest_id})
+
+      :none ->
+        Logger.warning(
+          "[Quest] No rotation essence for level #{level}; quest #{quest_id}'s #{amount} essence not paid"
+        )
+
+        {info, []}
+    end
+  end
+
+  # Teaches a tradeskill (Quest2Reward type 5). Both slots taken or already known: the quest
+  # still completes, nothing is taught (the log says why).
+  defp perform(info, {:grant_tradeskill, tradeskill_id, quest_id}) do
+    case character_id(info) do
+      id when is_integer(id) ->
+        character = %{id: id, name: Map.get(info.character, :name)}
+
+        case BezgelorWorld.Tradeskills.grant(character, tradeskill_id, :quest) do
+          {:ok, packets} ->
+            Logger.info("[Quest] Quest #{quest_id} taught character #{id} tradeskill #{tradeskill_id}")
+            :telemetry.execute([:bezgelor, :quest, :tradeskill_reward], %{count: 1}, %{quest_id: quest_id, tradeskill_id: tradeskill_id})
+            {info, Enum.map(packets, &player/1)}
+
+          {:error, _reason} ->
+            {info, []}
+        end
+
+      _ ->
         {info, []}
     end
   end

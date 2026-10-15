@@ -48,6 +48,12 @@
     "spawns"
    ]
   },
+  "designed_quest_areas.json": {
+   "area": "Quests: Area objectives",
+   "sections": [
+    "areas"
+   ]
+  },
   "eldan_teleporters.json": {
    "area": "Open world and spawns: Eldan Teleporters",
    "sections": [

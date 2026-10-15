@@ -1113,6 +1113,39 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   `reward_entry/2`, `zone/player_quests.ex` `perform/2`, `quest/store.ex` `add_account_currency/4`. Status:
   designed (to confirm in the client: the Omnibits count after "A Claim to Stake").
 
+- **A rotation essence quest reward (Quest2Reward type 10, the 86 level 50 dailies and weeklies: `objectId` 0,
+  `objectAmount` 24, 40 or 240) pays the amount in the essence of the day, chosen by `rem(quest day, essences)` over
+  the distinct AccountCurrencyTypes of the `RewardRotationEssence` rows the character's level allows (15 Crimson,
+  16 Cobalt, 17 Viridian, 18 Violet; sorted by id), the quest day turning over at 10:00 UTC, the dailies' reset**
+  (#401). The reward has no currency of its own: retail paid what the reward rotation had on offer, and the rotation
+  schedule is a server table the client does not have, so which essence is on offer on a day is ours. Everyone gets
+  the same essence on the same day and the four take turns. It is paid to the account like type 7 (one of the
+  turn-in's writes, ServerAccountCurrencyGrant). Not done: the premium `RotationEssences` reward property (38) that
+  multiplies it for Signature accounts, the group finder's featured list (`ServerRewardRotations` stays empty) and
+  the locked-reward marker for the day (`ServerRewardRotationLockedAdd`). A character below the rows' level (50) gets
+  nothing and the log says so. Where: `rewards/rotation_essence.ex`, `zone/player_quests.ex` `perform/2`,
+  `quest/quest_log.ex` `reward_entry/2`. Status: guess (client check: do the dailies pay a different essence on
+  consecutive days?).
+
+- **A tradeskill quest reward (Quest2Reward type 5, quest 6380, `objectId` 21 Tailor) teaches the tradeskill for free
+  when the turn-in is done, and tells the client by ServerProfessionUpdate, like learning at a trainer** (#401). The
+  client's Dialog and CommDisplay addons list the reward by its tradeskill name; whether retail swapped a tradeskill
+  out for it is not known. A character with both primary slots taken, or that already has the tradeskill, gets
+  nothing (the quest still completes and the log says why): the quest cannot choose which tradeskill to drop. Where:
+  `tradeskills.ex` `grant/3`, `zone/player_quests.ex` `perform/2`. Status: designed.
+
+- **EnterArea objectives with neither a marker nor a QuestDirection location are placed by hand** (#400): 3302
+  Mojo Moodies (objective 10202) in Deadwind Hollow, 6897 Decontamination (13714) in the Belabog Containment Camp,
+  9690 Goldenhand's Cut (18773) at the markers of its twin objective in Anu Ani Village; 8183 (14979), 8185 (15096)
+  and 8259 (15016) by the WorldZone the client table names (Observation Exo-Lab XC1, Bloodwater Cavern), completed
+  on entering it. Basis: the quests' own text links a WorldLocation2 or, for the three of the Coralus family, the
+  client's WorldZone table; the retail trigger volume (TriggerVolume2) is not in the client data. Each record says
+  what it rests on (`provenance`, `basis`). The three Coralus quests (14 quests, zone 1480, no giver, no receiver, no
+  spawns, a world with no spawn data) cannot be started in any case. 6652, 6656 and 13975 are test or unused rows no
+  quest holds and stay unplaced. Where: `designed_quest_areas.json`, `quest/designed_areas.ex`, `quest/info.ex`
+  `put_designed_area/1`, `zone/player_quests.ex` `zone_entered/4`. Status: designed, the Coralus three guess (the
+  three placed with a marker are hidden and optional: nothing shows in the client).
+
 - **Area objectives** (EnterArea, marker-only ActivateEntity) complete when the
   player is inside a `worldLocationsIdIndicator` WorldLocation2 marker:
   horizontal distance <= max(radius, **15**), vertical <= `maxVerticalDistance`

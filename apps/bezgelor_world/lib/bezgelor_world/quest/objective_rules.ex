@@ -357,6 +357,16 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   end
 
   @doc """
+  An EnterArea objective placed by zone (`Quest.DesignedAreas`, `zones`) that entering one of `zone_set`
+  (a WorldZone id and its parents) completes.
+  """
+  @spec zone_area?(map(), Enumerable.t()) :: boolean()
+  def zone_area?(%{type: @enter_area} = objective, zone_set),
+    do: Enum.any?(Map.get(objective, :zones, []), &Enum.member?(zone_set, &1))
+
+  def zone_area?(_objective, _zone_set), do: false
+
+  @doc """
   Whether `position` in world `world_id` is inside one of the objective's map
   markers: within the WorldLocation2 radius (at least #{@min_radius}, since most
   markers are points with radius 1) horizontally, and within its

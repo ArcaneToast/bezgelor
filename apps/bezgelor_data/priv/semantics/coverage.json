@@ -6172,23 +6172,18 @@
     },
     "22": {
       "errors": [],
-      "handled": 502,
+      "handled": 508,
       "routes": {
-        "location": 500,
-        "spell_effect": 2
+        "location": 503,
+        "spell_effect": 2,
+        "zone_area": 3
       },
       "rows": 511,
-      "unhandled_count": 9,
+      "unhandled_count": 3,
       "unhandled_sample": [
         6652,
         6656,
-        10202,
-        13714,
-        13975,
-        14979,
-        15016,
-        15096,
-        18773
+        13975
       ]
     },
     "23": {

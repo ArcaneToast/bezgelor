@@ -70,6 +70,11 @@ defmodule BezgelorWorld.Quest.QuestLog do
   # Account currency (the client's Quest2RewardType_AccountCurrency, NexusForever AccountCurrency):
   # objectId = an AccountCurrencyType (6 OmniBits, 15-18 the Primal Matrix essences), objectAmount = the amount
   @reward_account_currency 7
+  # Teaches a tradeskill (the client's Quest2RewardType_GrantTradeskill): objectId = Tradeskill id
+  @reward_grant_tradeskill 5
+  # The day's rotating essence (Quest2RewardType_RotationEssence): objectId 0, objectAmount = how many
+  # (the currency comes from `Rewards.RotationEssence`)
+  @reward_rotation_essence 10
 
   @active_states [@accepted, @achieved]
   @inactive_states [@botched, @mentioned, @ignored]
@@ -772,6 +777,8 @@ defmodule BezgelorWorld.Quest.QuestLog do
       @reward_tradeskill_xp -> [{:tradeskill_xp, entry.objectId, entry.objectAmount}]
       @reward_reputation -> []
       @reward_account_currency -> [{:account_currency, entry.objectId, entry.objectAmount, quest_id}]
+      @reward_grant_tradeskill -> [{:grant_tradeskill, entry.objectId, quest_id}]
+      @reward_rotation_essence -> [{:rotation_essence, entry.objectAmount, quest_id}]
       other -> [{:unhandled_reward, other, entry.id}]
     end
   end
