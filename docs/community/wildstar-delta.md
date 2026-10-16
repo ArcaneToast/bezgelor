@@ -23,7 +23,7 @@ Data records: **reference 894, derived 11164, guess 7880** (19938 records).
 |---|---:|---:|---:|---:|
 | Instances and bosses | 568 | 10180 | 6701 | 31 / 190 |
 | Open world and spawns | 7 | 315 | 115 | 14 / 81 |
-| Quests, paths and progression | 86 | 157 | 280 | 18 / 128 |
+| Quests, paths and progression | 86 | 157 | 280 | 18 / 129 |
 | New player experience | 0 | 43 | 94 | 5 / 23 |
 | PvP | 4 | 23 | 30 | 24 / 63 |
 | Housing | 0 | 440 | 0 | 3 / 37 |
@@ -32,7 +32,7 @@ Data records: **reference 894, derived 11164, guess 7880** (19938 records).
 | Combat and classes | 0 | 0 | 0 | 36 / 154 |
 | Social | 0 | 0 | 0 | 12 / 99 |
 | Server and tooling | 0 | 1 | 0 | 295 / 578 |
-| **All** | 894 | 11164 | 7880 | 469 / 1590 |
+| **All** | 894 | 11164 | 7880 | 469 / 1591 |
 
 ## Instances and bosses
 
@@ -6737,7 +6737,7 @@ Guesses (135 of 718 records; reference 74, derived 509, guess 135):
 * `instances[0].encounters[0].script.encounter.abilities[7]` Reckless Bombardment (left hand): a 3 m circle under a random player each second for the channel's 15 s (40910: channel 15000, pulse 1000); spell, cast time and telegraphs derived (Spell4 40911); it is cast as part of Reckless Bombardment (the order and the gaps are a guess)
 * `instances[0].encounters[0].script.encounter.abilities[8]` Reckless Bombardment (right hand): the same from the right hand (40991: channel 15000, pulse 1000); spell, cast time and telegraphs derived (Spell4 40992); it is cast as part of Reckless Bombardment (the order and the gaps are a guess)
 * `instances[0].encounters[0].script.encounter.abilities[9]` Crash: he lands on a player: a 16 m circle and a 15 to 70 m ring (cast 3.0 s); spell, cast time and telegraphs derived (Spell4 41024); it is cast as part of Reckless Bombardment (the order and the gaps are a guess)
-* `instances[0].encounters[0].script.encounter.tuning.normal` Metal Maw: Kraggar is the same creature class (Raid Prime, tier 6, level 50) and the encounter simulator tuned him at 0.4 for a group of about 20 (docs/community/test-reports/kraggar-sim-2026-10-12.md: killed in 6:32 with 6 deaths); the official 2015 post says world bosses are balanced for 20. Health is the...
+* `instances[0].encounters[0].script.encounter.tuning.normal` Metal Maw: As Kraggar (the same creature class, Raid Prime, level 50): the simulator tuned him to 0.4 for about 20 players (kraggar-sim-2026-10-12), and the 2026-10-15 rerun with the corrected health formula and the bots 1 m hit radius brought him down to 0.35, so these follow; the official 2015 post says b...
 * `instances[1].encounters[0].script` Metal Maw Prime: Level 2 (docs/research/2026-10-13-world-bosses-level-2.md): his Spell4 kit (Whitevale - Metal Maw Prime, including the post-Reloaded Genetic Transfiguration, Discombobulate and System Upgrade, ids 82983 to 83009). The public record says only that he is untargetable when he flies up to fire lasers...
 * `instances[1].encounters[0].script.encounter` Metal Maw Prime: derived kit (client tables), guessed cadences and phases; leash 100 as for Kraggar
 * `instances[1].encounters[0].script.encounter.phases[0]` 1: no phase is documented
@@ -6753,7 +6753,7 @@ Guesses (135 of 718 records; reference 74, derived 509, guess 135):
 * `instances[1].encounters[0].script.encounter.abilities[7]` Reckless Plasma Barrage (left hand): a 4 m circle under a random player every 1.5 s for the channel's 15 s (66607: channel 15000, pulse 1500); spell, cast time and telegraphs derived (Spell4 66608); it is cast as part of Reckless Plasma Barrage (the order and the gaps are a guess)
 * `instances[1].encounters[0].script.encounter.abilities[8]` Reckless Plasma Barrage (right hand): the same from the right hand (66609); the right-hand missile row 66610 has no telegraph, so the left's circle is drawn; spell, cast time and telegraphs derived (Spell4 66608); it is cast as part of Reckless Plasma Barrage (the order and the gaps are a guess)
 * `instances[1].encounters[0].script.encounter.abilities[9]` Astro Drop: he lands on a player: a 16 m circle, 8.25 x assault power (cast 3.0 s); spell, cast time and telegraphs derived (Spell4 66611); it is cast as part of Reckless Plasma Barrage (the order and the gaps are a guess)
-* `instances[1].encounters[0].script.encounter.tuning.normal` Metal Maw Prime: Kraggar is the same creature class (Raid Prime, tier 6, level 50) and the encounter simulator tuned him at 0.4 for a group of about 20 (docs/community/test-reports/kraggar-sim-2026-10-12.md: killed in 6:32 with 6 deaths); the official 2015 post says world bosses are balanced for 20. Health is the...
+* `instances[1].encounters[0].script.encounter.tuning.normal` Metal Maw Prime: As Kraggar (the same creature class, Raid Prime, level 50): the simulator tuned him to 0.4 for about 20 players (kraggar-sim-2026-10-12), and the 2026-10-15 rerun with the corrected health formula and the bots 1 m hit radius brought him down to 0.35, so these follow; the official 2015 post says b...
 * `instances[2].encounters[0].script` Kraggar the Earth-Render: No published ability cadence or phase thresholds exist (docs/world-bosses/kraggar.md, open questions). Abilities and their spells are derived (Spell4 rows tagged \[WB\] Algoroc - Kraggar); the four earthquake spells' descriptions name 'Earthquake Phase 1-4', so each health phase uses its own quake;...
 * `instances[2].encounters[0].script.encounter` Kraggar the Earth-Render: Level 3 tuning by the encounter simulator (see tuning); leash 100: a group dodging fields and telegraphs draws him 50-80 m from his spawn and the generic 60 reset him at 12% health; interrupt armor 3 (earthquakes) and 5 (Boulder Collapse) in Scripts.Kraggar are guesses, derived only in that these...
 * `instances[2].encounters[0].script.encounter.phases[0]` 1: no published value, extrapolated (id=1, health_below=100)
@@ -6769,7 +6769,7 @@ Guesses (135 of 718 records; reference 74, derived 509, guess 135):
 * `instances[2].encounters[0].script.encounter.abilities[6]` Mega Quake: no published value, extrapolated (name=Mega Quake, spell4_id=83057, first_ms=6000, every_ms=50000, target=self)
 * `instances[2].encounters[0].script.encounter.abilities[7]` Giga Quake: no published value, extrapolated (name=Giga Quake, spell4_id=83058, first_ms=6000, every_ms=45000, target=self)
 * `instances[2].encounters[0].script.encounter.abilities[8]` Boulder Collapse: no published value, extrapolated (name=Boulder Collapse, spell4_id=83021, first_ms=20000, every_ms=40000, target=self)
-* `instances[2].encounters[0].script.encounter.tuning.normal` Kraggar the Earth-Render: Encounter simulator, 2026-10-12 (docs/community/test-reports/kraggar-sim-2026-10-12.md): 20 level-50 bots in purple dungeon gear kill him in 6:32 with 6 deaths at 0.4 (5:38 with 7 joining mid-fight, 3:21 with 30; 10 bots do not kill him in 10 minutes). At 1.0 the 20 die in under 3 minutes, at 0.2...
+* `instances[2].encounters[0].script.encounter.tuning.normal` Kraggar the Earth-Render: Encounter simulator. 2026-10-12 (docs/community/test-reports/kraggar-sim-2026-10-12.md): 20 level-50 bots in purple dungeon gear killed him in 6:32 with 6 deaths at 0.4 (5:38 with 7 joining mid-fight, 3:21 with 30; 10 bots did not kill him in 10 minutes). At 1.0 the 20 die in under 3 minutes, at...
 * `instances[3].encounters[0].script` King Honeygrave: Level 2 (docs/research/2026-10-13-world-bosses-level-2b.md). Reference: https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html ("he goes invulnerable to heal; kill the healing hives during those phases"); http://dulfy.net/2014/07/24/wildstar-world-boss-raid-attunement-guide/ (archi...
 * `instances[3].encounters[0].script.encounter` King Honeygrave: derived kit (client tables), guessed cadences and thresholds; leash 100 as for Kraggar
 * `instances[3].encounters[0].script.encounter.phases[0]` 1: the heal phases are the module's (invulnerable at 75, 50 and 25% of his health, guess), not data phases
@@ -6778,7 +6778,7 @@ Guesses (135 of 718 records; reference 74, derived 509, guess 135):
 * `instances[3].encounters[0].script.encounter.abilities[2]` Stir the Swarm: a 3 s cast (circle 10), then Sting of the Swarm (41520) hurts the whole group with magic damage every 3 s for 9 s; spell, cast time and telegraphs derived (Spell4 41521); the cadence is a guess (no guide gives one)
 * `instances[3].encounters[0].script.encounter.abilities[3]` Wandering Swarms: four Wandering Swarms (72182) for 15 s; each stings (Stingers 83186: 4 m, every 0.5 s) whoever is in reach; spell, cast time and telegraphs derived (Spell4 65454); the cadence is a guess (no guide gives one)
 * `instances[3].encounters[0].script.encounter.abilities[4]` Encircling Swarm: Storm of the Hivelord: an 8 s cast whose rings close in from the edge (80-100, 60-100, 40-100, 20-100 m, then all 100 m): physical damage to everyone at the end; spell, cast time and telegraphs derived (Spell4 83335); the cadence is a guess (no guide gives one)
-* `instances[3].encounters[0].script.encounter.tuning.normal` King Honeygrave: Kraggar is the same creature class (Raid Prime, tier 6, level 50) and the encounter simulator tuned him at 0.4 for a group of about 20 (docs/community/test-reports/kraggar-sim-2026-10-12.md: killed in 6:32 with 6 deaths); the official 2015 post says world bosses are balanced for 20. Health is the...
+* `instances[3].encounters[0].script.encounter.tuning.normal` King Honeygrave: As Kraggar (the same creature class, Raid Prime, level 50): the simulator tuned him to 0.4 for about 20 players (kraggar-sim-2026-10-12), and the 2026-10-15 rerun with the corrected health formula and the bots 1 m hit radius brought him down to 0.35, so these follow; the official 2015 post says b...
 * `instances[4].encounters[0].script` Dreamspore: Level 2 (docs/research/2026-10-13-world-bosses-level-2.md). Reference: https://wildstar.fandom.com/wiki/Patch_09/29/2015 renamed her from the Hoarding Stemdragon and gave the encounter "a major update"; https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html says to avoid the carrot...
 * `instances[4].encounters[0].script.encounter` Dreamspore: derived kit (client tables), guessed cadences; leash 100 as for Kraggar
 * `instances[4].encounters[0].script.encounter.phases[0]` 1: no phase or enrage is documented
@@ -6787,7 +6787,7 @@ Guesses (135 of 718 records; reference 74, derived 509, guess 135):
 * `instances[4].encounters[0].script.encounter.abilities[2]` Pollen Cloud: an 8 m impact under a player and a 5 m cloud for 30 s whose Allergic Reaction (63816) is 10% more damage taken; spell, cast time and telegraphs derived (Spell4 64815); the cadence is a guess (no guide gives one)
 * `instances[4].encounters[0].script.encounter.abilities[3]` Psychotropic Spores: a 3 m circle on a player (63653, 3 s), 30 s of magic damage (63326) and a hallucination: the carrot; spell, cast time and telegraphs derived (Spell4 63652); the cadence is a guess (no guide gives one)
 * `instances[4].encounters[0].script.encounter.abilities[4]` Net of Thorns: twelve spokes in turn over 6.5 s, a 5 s root (cc 2) and damage; spell, cast time and telegraphs derived (Spell4 63705); the cadence is a guess (no guide gives one)
-* `instances[4].encounters[0].script.encounter.tuning.normal` Dreamspore: Kraggar is the same creature class (Raid Prime, tier 6, level 50) and the encounter simulator tuned him at 0.4 for a group of about 20 (docs/community/test-reports/kraggar-sim-2026-10-12.md: killed in 6:32 with 6 deaths); the official 2015 post says world bosses are balanced for 20. Health is the...
+* `instances[4].encounters[0].script.encounter.tuning.normal` Dreamspore: As Kraggar (the same creature class, Raid Prime, level 50): the simulator tuned him to 0.4 for about 20 players (kraggar-sim-2026-10-12), and the 2026-10-15 rerun with the corrected health formula and the bots 1 m hit radius brought him down to 0.35, so these follow; the official 2015 post says b...
 * `instances[5].encounters[0].script` Grendelus the Guardian: Level 2 (docs/research/2026-10-13-world-bosses-level-2b.md). Reference: http://dulfy.net/2014/07/24/wildstar-world-boss-raid-attunement-guide/ (archive 20140727195600): "some of his mechanics that drop AoEs in large areas"; https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html ("i...
 * `instances[5].encounters[0].script.encounter` Grendelus the Guardian: derived kit (client tables), guessed cadences; leash 100 as for Kraggar
 * `instances[5].encounters[0].script.encounter.phases[0]` 1: no phase or enrage is documented for Grendelus
@@ -6795,7 +6795,7 @@ Guesses (135 of 718 records; reference 74, derived 509, guess 135):
 * `instances[5].encounters[0].script.encounter.abilities[1]` Augmentation Bomb: a bomb (57006) is set down where a player stood; its Augmentation Explosion (63431) is a 15 s cast: stop it first (https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html); spell, cast time and telegraphs derived (Spell4 63364); the cadence is a guess (no guide gives one)
 * `instances[5].encounters[0].script.encounter.abilities[2]` Summon Probe: four Grendelus Probes (56993) for 30 s, each lasering a player with Scorching Beam (63478: channel 30 s, 3 m); spell, cast time and telegraphs derived (Spell4 63484); the cadence is a guess (no guide gives one)
 * `instances[5].encounters[0].script.encounter.abilities[3]` Empower Tower: the Empowered Eldan Tower (57042) casts Energy Overload (63464): 5 s of warning, then 40 s of a circle and nine arcs of tech damage every second; spell, cast time and telegraphs derived (Spell4 63556); the cadence is a guess (no guide gives one)
-* `instances[5].encounters[0].script.encounter.tuning.normal` Grendelus the Guardian: Kraggar is the same creature class (Raid Prime, tier 6, level 50) and the encounter simulator tuned him at 0.4 for a group of about 20 (docs/community/test-reports/kraggar-sim-2026-10-12.md: killed in 6:32 with 6 deaths); the official 2015 post says world bosses are balanced for 20. Health is the...
+* `instances[5].encounters[0].script.encounter.tuning.normal` Grendelus the Guardian: As Kraggar (the same creature class, Raid Prime, level 50): the simulator tuned him to 0.4 for about 20 players (kraggar-sim-2026-10-12), and the 2026-10-15 rerun with the corrected health formula and the bots 1 m hit radius brought him down to 0.35, so these follow; the official 2015 post says b...
 * `instances[6].encounters[0].script` Zoetic: Level 2 (docs/research/2026-10-13-world-bosses-level-2c.md). Reference: http://dulfy.net/2014/07/24/wildstar-world-boss-raid-attunement-guide/ (archive 20140727195600); https://wildstar.fandom.com/wiki/Patch_09/29/2015 (the Reloaded patch: "Primal Sacrifices are no longer required to spawn him. E...
 * `instances[6].encounters[0].script.encounter` Zoetic: derived kit (client tables), guessed cadences; leash 100 as for Kraggar
 * `instances[6].encounters[0].script.encounter.phases[0]` 1: no phase or enrage is documented for Zoetic
@@ -6804,7 +6804,7 @@ Guesses (135 of 718 records; reference 74, derived 509, guess 135):
 * `instances[6].encounters[0].script.encounter.abilities[2]` Thunderclap: a 3.5 s cast of magic damage (a Damage row with no telegraph: the whole group, applied by the module when the cast ends); spell, cast time and telegraphs derived (Spell4 82518); the cadence is a guess (no guide gives one)
 * `instances[6].encounters[0].script.encounter.abilities[3]` Conduction: Nature's Fury, first form: a 4 m circle under a player (4 s cast), damage, then a Conductive Basin (82700) for 10 s that stuns (cc 0, 4 s) and burns every second; spell, cast time and telegraphs derived (Spell4 82551); the cadence is a guess (no guide gives one)
 * `instances[6].encounters[0].script.encounter.abilities[4]` Rampant Growth: Nature's Fury, second form: three 5.5 x 15 m strips 120 degrees apart round a player (4 s cast), then Hungering Roots (82698) for 10 s: magic damage every 2 s and Hungering Seeds (82697); spell, cast time and telegraphs derived (Spell4 82684); the cadence is a guess (no guide gives one)
-* `instances[6].encounters[0].script.encounter.tuning.normal` Zoetic: Kraggar is the same creature class (Raid Prime, tier 6, level 50) and the encounter simulator tuned him at 0.4 for a group of about 20 (docs/community/test-reports/kraggar-sim-2026-10-12.md: killed in 6:32 with 6 deaths); the official 2015 post says world bosses are balanced for 20. Health is the...
+* `instances[6].encounters[0].script.encounter.tuning.normal` Zoetic: As Kraggar (the same creature class, Raid Prime, level 50): the simulator tuned him to 0.4 for about 20 players (kraggar-sim-2026-10-12), and the 2026-10-15 rerun with the corrected health formula and the bots 1 m hit radius brought him down to 0.35, so these follow; the official 2015 post says b...
 * `instances[7].encounters[0].script` Mechathorn: Level 2 (docs/research/2026-10-13-world-bosses-level-2b.md). Reference: https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html ("an Augmented stemdragon"); the Dulfy world boss guide of 2014-07-24 lists the Defensive Protocol Unit as bugged, with the title The Defiant; the patch of...
 * `instances[7].encounters[0].script.world_boss.plates` Mechathorn: PublicEventObjective 2654 (type 5, count 6, derived): "The defense system is deteriorating. Stand on all 6 pressure plates to bypass"; its sibling 5015 reads "Place ... into the Data Cache or wait for the defense system to reactivate", so the plates are the way to skip the wait. Guess: that readi...
 * `instances[7].encounters[0].script.encounter` Mechathorn: derived kit (client tables), guessed cadences; leash 100 as for Kraggar
@@ -6815,7 +6815,7 @@ Guesses (135 of 718 records; reference 74, derived 509, guess 135):
 * `instances[7].encounters[0].script.encounter.abilities[3]` Reverse Polarity: a 5 s cast of a 70 m pull and tech damage, then Singularity (66731): a 10 s cast over 100 m; spell, cast time and telegraphs derived (Spell4 66733); the cadence is a guess (no guide gives one)
 * `instances[7].encounters[0].script.encounter.abilities[4]` Singularity: the 10 s raid-wide cast, 5.5 s after Reverse Polarity starts; spell, cast time and telegraphs derived (Spell4 66731); it is cast as part of Reverse Polarity (the order and the gaps are a guess)
 * `instances[7].encounters[0].script.encounter.abilities[5]` Emergency Beacon: a 16 s cast that calls Protocol SubUnits (58574); each runs at a player and explodes (Explosion 66645: 7 m, 3 s); spell, cast time and telegraphs derived (Spell4 66640); the cadence is a guess (no guide gives one)
-* `instances[7].encounters[0].script.encounter.tuning.normal` Mechathorn: Kraggar is the same creature class (Raid Prime, tier 6, level 50) and the encounter simulator tuned him at 0.4 for a group of about 20 (docs/community/test-reports/kraggar-sim-2026-10-12.md: killed in 6:32 with 6 deaths); the official 2015 post says world bosses are balanced for 20. Health is the...
+* `instances[7].encounters[0].script.encounter.tuning.normal` Mechathorn: As Kraggar (the same creature class, Raid Prime, level 50): the simulator tuned him to 0.4 for about 20 players (kraggar-sim-2026-10-12), and the 2026-10-15 rerun with the corrected health formula and the bots 1 m hit radius brought him down to 0.35, so these follow; the official 2015 post says b...
 * `instances[8].encounters[0].script` King Plush: Level 2 (docs/research/2026-10-13-world-bosses-level-2c.md). Reference: https://wildstar.fandom.com/wiki/Patch_09/29/2015 (a "deadly plushie-obsessed Murgh", the dust devil in Galeras; he replaced Doomthorn); https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html ("Jump before his...
 * `instances[8].encounters[0].script.encounter` King Plush: derived kit (client tables), guessed cadences; leash 100 as for Kraggar
 * `instances[8].encounters[0].script.encounter.phases[0]` 1: no phase or enrage is documented for King Plush
@@ -6823,7 +6823,7 @@ Guesses (135 of 718 records; reference 74, derived 509, guess 135):
 * `instances[8].encounters[0].script.encounter.abilities[1]` Foul Weather: Lightning Base (82462) ticks every 5 s and a Target Selector (82461) proxies the Lightning GTAE (82456): a 7 m circle under a player, 2.5 s of warning, magic damage and a push; three strikes five seconds apart (the burst is a guess); spell, cast time and telegraphs derived (Spell4 82456); the cad...
 * `instances[8].encounters[0].script.encounter.abilities[2]` Windbreak: the Cast Base: a 16 s cast; when it ends the Blocking row (82453) blows a 60 m, 300 degree cone for 15 s (damage every 0.5 s, so the 60 degrees behind him are out of it), then Moment of Opportunity (82488: Vulnerable for 7 s) and A Foul Wind Blows (82475, a 50 m, 75 degree cone behind him, a dama...
 * `instances[8].encounters[0].script.encounter.abilities[3]` King Crusher: Ground Slam: a 14 s cast, damage and a push; read as the "air attack" the players jump (Gaiscioch); the jump is #274; spell, cast time and telegraphs derived (Spell4 82499); the cadence is a guess (no guide gives one)
-* `instances[8].encounters[0].script.encounter.tuning.normal` King Plush: Kraggar is the same creature class (Raid Prime, tier 6, level 50) and the encounter simulator tuned him at 0.4 for a group of about 20 (docs/community/test-reports/kraggar-sim-2026-10-12.md: killed in 6:32 with 6 deaths); the official 2015 post says world bosses are balanced for 20. Health is the...
+* `instances[8].encounters[0].script.encounter.tuning.normal` King Plush: As Kraggar (the same creature class, Raid Prime, level 50): the simulator tuned him to 0.4 for about 20 players (kraggar-sim-2026-10-12), and the 2026-10-15 rerun with the corrected health formula and the bots 1 m hit radius brought him down to 0.35, so these follow; the official 2015 post says b...
 * `instances[9].encounters[0].script` Gargantua: Level 2 (docs/research/2026-10-13-world-bosses-level-2b.md). Reference: https://www.gaiscioch.com/tavern/wildstar_discussion/post_238862.html ("kill the centre of his bubble and dodge his slow effect"); the Reloaded patch (https://wildstar.fandom.com/wiki/Patch_09/29/2015) fixed the Lethargic deb...
 * `instances[9].encounters[0].script.encounter` Gargantua: derived kit (client tables), guessed cadences; leash 100 as for Kraggar
 * `instances[9].encounters[0].script.encounter.phases[0]` 1: no phase or enrage is documented for Gargantua
@@ -6832,7 +6832,7 @@ Guesses (135 of 718 records; reference 74, derived 509, guess 135):
 * `instances[9].encounters[0].script.encounter.abilities[2]` Forlorn Rage: a 6 m circle follows a player for 2 s (Isolation 82940), then an Isolation Barrier (71981) holds the area for 7.1 s (82941) and a knockdown follows (82944); spell, cast time and telegraphs derived (Spell4 82939); the cadence is a guess (no guide gives one)
 * `instances[9].encounters[0].script.encounter.abilities[3]` Languid Spores: a 10 m wide, 45 m long line of spores (cast 3.0 s) that burns for 30 s (82917: magic damage every second); the module keeps it as a zone; spell, cast time and telegraphs derived (Spell4 82980); the cadence is a guess (no guide gives one)
 * `instances[9].encounters[0].script.encounter.abilities[4]` Contaminated Containment: the 30 s cast (circle 80) of the bubble: a Containment Vein (71976) comes out 30 m away inside a 23 m bubble that hurts whoever stands in it every 2 s (82938) and slows them (Lethargic); the Vein casts Euthanize (82979, 27 s): kill it first (https://www.gaiscioch.com/tavern/wildstar_discussion/po...
-* `instances[9].encounters[0].script.encounter.tuning.normal` Gargantua: Kraggar is the same creature class (Raid Prime, tier 6, level 50) and the encounter simulator tuned him at 0.4 for a group of about 20 (docs/community/test-reports/kraggar-sim-2026-10-12.md: killed in 6:32 with 6 deaths); the official 2015 post says world bosses are balanced for 20. Health is the...
+* `instances[9].encounters[0].script.encounter.tuning.normal` Gargantua: As Kraggar (the same creature class, Raid Prime, level 50): the simulator tuned him to 0.4 for about 20 players (kraggar-sim-2026-10-12), and the 2026-10-15 rerun with the corrected health formula and the bots 1 m hit radius brought him down to 0.35, so these follow; the official 2015 post says b...
 * `instances[10].encounters[0].script` Scorchwing: Level 2 (docs/research/2026-10-13-world-bosses-level-2.md). Reference: http://dulfy.net/2014/07/24/wildstar-world-boss-raid-attunement-guide/ (archive 20140727195600) (added in Drop 1 with 12,500,000 health, respawned about every 90 minutes then); https://wildstar.fandom.com/wiki/Patch_09/11/2014...
 * `instances[10].encounters[0].script.encounter` Scorchwing: derived kit (client tables), guessed cadences; leash 100 as for Kraggar
 * `instances[10].encounters[0].script.encounter.phases[0]` 1: her phases are the timed Fixated / egg cycle of the module, not health thresholds (none is documented)
@@ -6841,13 +6841,13 @@ Guesses (135 of 718 records; reference 74, derived 509, guess 135):
 * `instances[10].encounters[0].script.encounter.abilities[2]` Fiery Crash: a crash onto a player: circles of 5 m growing to 18 m (Proxy 69956); the archived Jabbithole list has it (reference); spell, cast time and telegraphs derived (Spell4 69942); the cadence is a guess (no guide gives one)
 * `instances[10].encounters[0].script.encounter.abilities[3]` Flame Arcs: 4 m arcs of fire under every player for 4 s (Proxy 69871 -> 69875); the archived Jabbithole list has it (reference); spell, cast time and telegraphs derived (Spell4 69880); the cadence is a guess (no guide gives one)
 * `instances[10].encounters[0].script.encounter.abilities[4]` Wind Buffet: a 20 s cast, then a 4 s channel that pushes players out, and a ring of fire from 50 to 75 m for 20 s (Wind Buffet (Flames) 70067); the archived Jabbithole list has both (reference); the push is not built; spell, cast time and telegraphs derived (Spell4 70073); the cadence is a guess (no guide giv...
-* `instances[10].encounters[0].script.encounter.tuning.normal` Scorchwing: Kraggar is the same creature class (Raid Prime, tier 6, level 50) and the encounter simulator tuned him at 0.4 for a group of about 20 (docs/community/test-reports/kraggar-sim-2026-10-12.md: killed in 6:32 with 6 deaths); the official 2015 post says world bosses are balanced for 20. Health is the...
+* `instances[10].encounters[0].script.encounter.tuning.normal` Scorchwing: As Kraggar (the same creature class, Raid Prime, level 50): the simulator tuned him to 0.4 for about 20 players (kraggar-sim-2026-10-12), and the 2026-10-15 rerun with the corrected health formula and the bots 1 m hit radius brought him down to 0.35, so these follow; the official 2015 post says b...
 * `instances[11].encounters[0].script` Tower-Engineer Renhakul: Level 2 (docs/research/2026-10-13-world-bosses-level-2c.md). Reference: https://wildstar.fandom.com/wiki/Patch_05/04/2016 and https://wildstar.fandom.com/wiki/Patch_06/07/2016 (the "master architect of Shiverskull Tower", a world boss force-spawned with Progenitor Access Particles, a "World Boss...
 * `instances[11].encounters[0].script.encounter` Tower-Engineer Renhakul: derived kit (client tables), derived cooldowns where the spells have them, guessed first casts; leash 100 as for Kraggar
 * `instances[11].encounters[0].script.encounter.phases[0]` 1: his machine cycle is the module's timed one, not a health threshold (none is documented)
 * `instances[11].encounters[0].script.encounter.abilities[0]` Icy Headwinds: three 8 x 30 m strips (0 and +-30 degrees) and a ring: magic damage, a push and Ice Encrusted (82210, 10 s: no footing); 3 s of warning; spell, cast time and telegraphs derived (Spell4 80234); the cadence is a guess (no guide gives one)
 * `instances[11].encounters[0].script.encounter.abilities[2]` Icy Veins: an 8.5 s cast that heals him from an elemental ("The Tower-Engineer is healing by draining the life from an elemental!"); the module asks for it every 30 s (the spell's cooldown, derived) while an elemental lives; spell, cast time and telegraphs derived (Spell4 81697); it is cast as part of the m...
-* `instances[11].encounters[0].script.encounter.tuning.normal` Tower-Engineer Renhakul: Kraggar is the same creature class (Raid Prime, tier 6, level 50) and the encounter simulator tuned him at 0.4 for a group of about 20 (docs/community/test-reports/kraggar-sim-2026-10-12.md: killed in 6:32 with 6 deaths); the official 2015 post says world bosses are balanced for 20. Health is the...
+* `instances[11].encounters[0].script.encounter.tuning.normal` Tower-Engineer Renhakul: As Kraggar (the same creature class, Raid Prime, level 50): the simulator tuned him to 0.4 for about 20 players (kraggar-sim-2026-10-12), and the 2026-10-15 rerun with the corrected health formula and the bots 1 m hit radius brought him down to 0.35, so these follow; the official 2015 post says b...
 * `instances[11].reference.natural_respawn_hours` Tower-Engineer Renhakul: guess (applies the official rule) (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))
 * `instances[12].encounters[0].script` Sulak the Xenophage: Level 2 (docs/research/2026-10-13-world-bosses-level-2c.md). Reference: none for the fight: Sulak is not in the official list of November 2015, the Dulfy world boss guide of 2014-07-24 and the Reloaded patch notes do not name him, no archived Jabbithole page survives, and the fact store has nothi...
 * `instances[12].encounters[0].script.encounter` Sulak the Xenophage: derived kit (client tables), guessed cadences; leash 100 as for Kraggar
@@ -6857,7 +6857,7 @@ Guesses (135 of 718 records; reference 74, derived 509, guess 135):
 * `instances[12].encounters[0].script.encounter.abilities[2]` Sustained Life Drain: a Transference channel of 12 s on a player (stun 2 s): what it takes heals him; spell, cast time and telegraphs derived (Spell4 84164); the cadence is a guess (no guide gives one)
 * `instances[12].encounters[0].script.encounter.abilities[3]` Corruption Eruption blasts: the 40 m circle of the eruption (84156) proxies a 5 m blast of technology damage under every player; a hazard unit stands on each player 1.5 s after the eruption; spell, cast time and telegraphs derived (Spell4 84157); it is cast as part of Corruption Eruption (the order and the gaps are a guess)
 * `instances[12].encounters[0].script.encounter.abilities[4]` Call of the Mutated: the nearby Mutated Crew change faction and aggro (Proxies 84184, 84173, 84190); the module brings the crew: Bursters and Binders; spell, cast time and telegraphs derived (Spell4 84172); the cadence is a guess (no guide gives one)
-* `instances[12].encounters[0].script.encounter.tuning.normal` Sulak the Xenophage: Kraggar is the same creature class (Raid Prime, tier 6, level 50) and the encounter simulator tuned him at 0.4 for a group of about 20 (docs/community/test-reports/kraggar-sim-2026-10-12.md: killed in 6:32 with 6 deaths); the official 2015 post says world bosses are balanced for 20. Health is the...
+* `instances[12].encounters[0].script.encounter.tuning.normal` Sulak the Xenophage: As Kraggar (the same creature class, Raid Prime, level 50): the simulator tuned him to 0.4 for about 20 players (kraggar-sim-2026-10-12), and the 2026-10-15 rerun with the corrected health formula and the bots 1 m hit radius brought him down to 0.35, so these follow; the official 2015 post says b...
 * `instances[12].reference.natural_respawn_hours` Sulak the Xenophage: guess (applies the official rule) (http://www.wildstar-online.com/en/news/2015-11-12-world-bosses/ (via web.archive.org))
 
 ### Chosen in code
@@ -7396,7 +7396,7 @@ Guesses (280 of 523 records; reference 86, derived 157, guess 280):
 
 ### Chosen in code
 
-128 entries in the designed-values register: 18 guess or to tune, 90 designed with a stated basis, 12 deviations from NexusForever, 8 taken from the client.
+129 entries in the designed-values register: 18 guess or to tune, 91 designed with a stated basis, 12 deviations from NexusForever, 8 taken from the client.
 
 **Achievements, titles and reputation**: 19 entries, 4 guess or to tune.
 
@@ -7425,7 +7425,7 @@ Guesses (280 of 523 records; reference 86, derived 157, guess 280):
 * A SWAT mission's tool spell (derived (one candidate), guess (picked among several; 45 of 181 rows))
 * The tool goes on the path tracker while the mission is started and not complete (derived / guess)
 
-**Quests**: 46 entries, 5 guess or to tune.
+**Quests**: 47 entries, 5 guess or to tune.
 
 * A rotation essence quest reward (Quest2Reward type 10, the 86 level 50 dailies and weeklies: `objectId` 0, `objectAmount` 24, 40 or 240) pays the amount in t... (guess (client check: do the dailies pay a different essence on consecutive da...)
 * EnterArea objectives with neither a marker nor a QuestDirection location are placed by hand (designed, the Coralus three guess (the three placed with a marker are hidden...)
@@ -8197,15 +8197,15 @@ None.
 
 **World bosses: Kraggar (Level 3)**: 10 entries, 4 guess or to tune.
 
-* Damage scale 0.4 on every hit (properties 141-143 times 0.4, and the raid-wide pulses the script deals) (guess, to tune in the client)
+* Damage scale 0.35 on every hit (properties 141-143 times 0.35, and the raid-wide pulses the script deals) (guess, to tune in the client)
 * Health: the creature formula's 16,781,287 (14,264,587 before the Stamina term of 2026-10-12), no tuning (derived, guess for the target)
 * Leash 100 (the generic encounter default is 60) (guess)
 * Interrupt armor: infinite normally, 3 while an earthquake is cast, 5 while Boulder Collapse is cast (guess)
 
 **World bosses: Level 2 (Gargantua, Grendelus, King Honeygrave, Mechathorn; Doomthorn retired)**: 24 entries, 15 guess or to tune.
 
-* Damage scale 0.4 for all four, health untouched (16,781,287; King Honeygrave 14,264,586) (guess, to tune in the client)
-* Their adds hit at 0.4 too (the bomb, probes, swarms, SubUnits, generators) (guess)
+* Damage scale 0.35 for all four, health untouched (16,781,287; King Honeygrave 14,264,586) (guess, to tune in the client)
+* Their adds hit at 0.35 too (the bomb, probes, swarms, SubUnits, generators) (guess)
 * Leash 100 for all four (guess)
 * Every ability's first cast and repeat (Gargantua: Neutralize 12/20 s, Upheaval 25/35, Forlorn Rage 30/45, Languid Spores 20/50, Contaminated Containment 45/1... (guess)
 * One health phase and no enrage for all four (guess)
@@ -8222,7 +8222,7 @@ None.
 
 **World bosses: Level 2 (King Plush, Zoetic, Tower-Engineer Renhakul, Sulak the Xenophage)**: 23 entries, 17 guess or to tune.
 
-* Damage scale 0.4 for all four, health untouched (16,781,287 for King Plush and Zoetic, 13,215,140 for Renhakul, 9,659,956 for Sulak) (guess, to tune in the client)
+* Damage scale 0.35 for all four, health untouched (16,781,287 for King Plush and Zoetic, 13,215,140 for Renhakul, 9,659,956 for Sulak) (guess, to tune in the client)
 * Their adds hit at 0.4 too (Mossy Guardians, Engineered and Amplified Elementals, the crew and the captain) (guess)
 * Leash 100, one health phase and no enrage for all four (guess)
 * Every ability's first cast and repeat (King Plush: Whirlwind Uppercut 10/20 s, Foul Weather 15/40 s in bursts of three 5 s apart, Windbreak 30/75 s, King Cru... (guess)
@@ -8242,8 +8242,8 @@ None.
 
 **World bosses: Level 2 (Metal Maw, Metal Maw Prime, Scorchwing, Dreamspore)**: 27 entries, 18 guess or to tune.
 
-* Damage scale 0.4 for all four, health untouched (16,781,287; Scorchwing 15,633,211) (guess, to tune in the client)
-* Their adds hit at 0.4 too (drones, pods, guardians, the vegetable) (guess)
+* Damage scale 0.35 for all four, health untouched (16,781,287; Scorchwing 15,633,211) (guess, to tune in the client)
+* Their adds hit at 0.35 too (drones, pods, guardians, the vegetable) (guess)
 * Leash 100 for all four (guess)
 * Every ability's first cast and repeat (Metal Maw: Thrust Blitz 25/45 s, Foot Stomp 15/40 s, Plasma Beam 30/55 s, Release Drones 45/75 s, Reckless Bombardment... (guess)
 * Metal Maw has one phase and no enrage; Dreamspore and Scorchwing no health phases; Metal Maw Prime has System Upgrade at 60% and 30% (guess)

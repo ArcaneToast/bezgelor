@@ -58,12 +58,12 @@ HEALTH_TOL = 0.015  # as tools/ground_truth/reconcile.py
 # The rating of every zone, kept by hand: (top WorldZone name, kind, level, why, next level, issues).
 # Levels: '0' not built, '0+' built but nobody has played it through, '1', '1+', '2', '2+', '3'.
 ZONES = [
-    ('Northern Wilds', 'starting zone', '1+',
-     'Six headless characters played it start to finish over the real protocol; one quest (Shellshock!) still '
-     'stops. Quest facts agree with the archive, creature health with the retail captures, vendors with an archived page sell that list.',
-     'Shellshock! fixed (#178); quest rewards from the archive (#239). '
-     'How to help: the client tests #109 and #142.',
-     [178, 239]),
+    ('Northern Wilds', 'starting zone', '2',
+     'Six headless characters played it start to finish over the real protocol; the 2026-10-15 runs also completed '
+     'Shellshock! (20 quests done, none stops). Quest facts agree with the archive, creature health with the retail '
+     'captures, vendors with an archived page sell that list.',
+     'Quest rewards from the archive (#239); the client tests #109 and #142.',
+     [239, 109, 142]),
     ('Algoroc', 'levelling zone', '1+',
      'The day-one runs levelled through it from 6 to 13 on its quests (52 completed); 12 quests they took still '
      'stop. Quest facts agree with the archive, creature health with the retail captures, vendors with an archived page sell that list.',
@@ -168,17 +168,24 @@ def load_recon():
 
 
 def newest_day_one():
-    """The day-one reports of the newest date: (date, [report dicts])."""
+    """Every day-one report, newest first: `(date, [(file name, report), ...])`.
+
+    A zone keeps the evidence of the newest run that TOUCHED it, not the runs of
+    the newest date: a new wave that plays one class must not erase a zone's
+    evidence because that class walls where another passed (the 2026-10-15
+    warrior 4h runs measured Algoroc/Celestion lower than the 10-14 multi-class
+    runs, which reached further; the zone's rating follows its best evidence).
+    The per-zone cut happens in measure(): a run touches a zone when its quest
+    log holds a quest of that zone.
+    """
     runs = []
     for p in sorted(glob.glob(os.path.join(REPORTS, 'day-one-*.json'))):
         with open(p, encoding='utf8') as f:
             d = json.load(f)
         if d.get('schema') == 'bezgelor.day_one.v1':
             runs.append((d.get('date') or '', os.path.basename(p), d))
-    if not runs:
-        return None, []
-    date = max(r[0] for r in runs)
-    return date, [(n, d) for dt, n, d in runs if dt == date]
+    runs.sort(key=lambda r: r[0], reverse=True)
+    return (runs[0][0] if runs else None), [(n, d) for _dt, n, d in runs]
 
 
 def zone_resolver(ours, names):
@@ -330,16 +337,27 @@ def measure():
             if v['status'] == 'confirmed':
                 m[zn]['vend_ok'] += 1
 
-    # day one: the newest runs
+    # day one: each zone keeps the evidence of the newest runs that touched it
+    # (see newest_day_one): a run touches a zone when its quest log holds a
+    # quest of that zone. done/taken stay per zone below, so a warrior's wall
+    # in one zone never erases another class's evidence there.
     date, runs = newest_day_one()
+    touched = {zn: [] for zn in names}
+    for rname, d in runs:
+        zones_here = {quest_zone.get(q['id']) for q in d.get('quests', [])} & set(names)
+        for zn in zones_here:
+            touched[zn].append((rname, d))
     done, taken = set(), set()
     oracle = bool(runs) and all(d.get('oracle') for _, d in runs)
-    for _, d in runs:
-        for q in d.get('quests', []):
-            if q.get('state') == 'completed':
-                done.add(q['id'])
-            elif q.get('state') == 'accepted':
-                taken.add(q['id'])
+    for zn in names:
+        for _rn, d in touched[zn]:
+            for q in d.get('quests', []):
+                if quest_zone.get(q['id']) != zn:
+                    continue
+                if q.get('state') == 'completed':
+                    done.add(q['id'])
+                elif q.get('state') == 'accepted':
+                    taken.add(q['id'])
     for zn in names:
         m[zn]['oracle'] = int(oracle)
     # which run to link per zone: the one that completed the most of its quests
