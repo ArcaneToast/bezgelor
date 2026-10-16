@@ -60,6 +60,44 @@ defmodule BezgelorWorld.Zone.ClientSideInteractions do
     end
   end
 
+  @doc """
+  The unit's first activate spell (Spell4 id) when it is a normal cast worth
+  casting on activation, or nil. A unit whose activate spell is a normal cast
+  (the Hoverboard Projector's 86744, castMethod 0) is cast by the player on
+  activation, so its effects run (the hoverboard's SummonMount proxy grants
+  and summons the board).
+
+  Spells carrying a QuestAdvanceObjective effect (a mine's Disarm spell) are
+  excluded: the activation path (PlayerQuests.activated, once per player,
+  with the unit hidden once used) owns objective credit, and casting would
+  credit the objective twice.
+  """
+  @spec any_spell(Creatures.t(), non_neg_integer()) :: non_neg_integer() | nil
+  def any_spell(zone_creatures, unit_id) do
+    with %{entity: %{creature_id: creature_id}} when is_integer(creature_id) <-
+           zone_creatures.creatures[unit_id],
+         {:ok, creature} <- Store.get_creature_full(creature_id),
+         id when id != nil <- first_activate_spell(creature),
+         false <- quest_crediting_spell?(id) do
+      id
+    else
+      _ -> nil
+    end
+  end
+
+  defp first_activate_spell(creature) do
+    Enum.find_value(0..3, fn i ->
+      id = Map.get(creature, String.to_atom("spell4IdActivate0#{i}")) || 0
+      if id > 0, do: id
+    end)
+  end
+
+  # QuestAdvanceObjective is 0x2A: the spell credits a quest objective itself.
+  defp quest_crediting_spell?(spell4_id) do
+    Store.get_spell4_effects(spell4_id)
+    |> Enum.any?(&((Map.get(&1, :effectType) || 0) == 0x2A))
+  end
+
   @doc "The cast request for a unit's CSI activate spell."
   def request(spell4_id, unit_id),
     do: %{spell4_id: spell4_id, target_id: unit_id, user_initiated: false, csi_unit: unit_id}

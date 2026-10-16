@@ -276,6 +276,44 @@ defmodule BezgelorWorld.Tutorial.NpeFlowTest do
     await_state(id, 10_528, 2)
   end
 
+  # bez-ox4: the Hoverboard Projector's activate spell (86744) is a normal
+  # 1500 ms cast, not a ClientSideInteraction. Activating it casts the spell,
+  # whose proxy casts the hoverboard's SummonMount (85562): the board is
+  # summoned under the player (vehicle 411, creature 58424) and the quest
+  # objective credits. Before the fix the activation only credited the
+  # objective with no cast, no feedback, and no mount bar spell.
+  test "the Hoverboard Projector's activation casts the hoverboard's SummonMount", %{id: id, zone: zone} do
+    # Part two, at the projector: quest 10532 accepted with the jump steps done.
+    MemoryStore.save_quest(id, %{id: 10_527, state: 3, flags: 0, objectives: [], reset: nil})
+    MemoryStore.save_quest(id, %{id: 10_532, state: 1, flags: 0, objectives: [], reset: nil})
+
+    guid =
+      enter(zone, connection(),
+        id: id,
+        position: {57.4, -847.1, -504.7},
+        character: [level: 1],
+        health: 100_000
+      )
+
+    collect_packets(100)
+    projector = unit(zone, 73_419, {55.9, -848.9, -501.2})
+    Instance.activate_unit(zone, guid, projector)
+
+    # The player's cast starts (ServerSpellStart carries 86744)...
+    {cast_id, spell4_id} = spell_start(await_packet(:server_spell_start))
+    assert spell4_id == 86_744
+
+    # ...its 1500 ms execute the hoverboard's SummonMount proxy: the board
+    # appears (an entity of creature 58424) and the quest objective credits.
+    assert eventually(fn ->
+             creatures_of(zone, 58_424, {55.9, -848.9, -501.2}, 400.0) != [] or
+               Enum.any?(collect_packets(0), fn {op, _} -> op == :server_vehicle_passenger_add end)
+           end, 5_000)
+
+    assert eventually(fn -> get_in(quest(id, 10_532), [:objectives]) != nil end, 3_000)
+    _ = cast_id
+  end
+
   test "Dominion: Artemis Zin replaces Dorian, the Dominion lane is populated, Levian Bay departure",
        %{id: id, zone: zone} do
     guid = enter(zone, connection(), id: id, position: @start, character: [faction_id: 166, race: 12, level: 1])

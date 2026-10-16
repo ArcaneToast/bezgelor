@@ -1573,8 +1573,23 @@ defmodule BezgelorWorld.Zone.Instance do
   def handle_cast({:activate_unit, guid, unit_id, :cast}, state) do
     case ClientSideInteractions.spell(state.zone_creatures, unit_id) do
       nil ->
-        {:noreply,
-         state |> unit_activated(guid, unit_id) |> BezgelorWorld.Zone.Harvest.used(guid, unit_id)}
+        case ClientSideInteractions.any_spell(state.zone_creatures, unit_id) do
+          nil ->
+            {:noreply,
+             state |> unit_activated(guid, unit_id) |> BezgelorWorld.Zone.Harvest.used(guid, unit_id)}
+
+          # A unit whose activate spell is a normal cast (the Hoverboard
+          # Projector's 86744, castMethod 0, 1500 ms): the player casts it, so
+          # its effects run - the hoverboard's SummonMount proxy grants and
+          # summons the board (bez-ox4). The objective credit still flows at
+          # activation (PlayerQuests.activated, as before).
+          spell4_id ->
+            state =
+              update_caster(state, guid, &Caster.cast(&1, %{spell4_id: spell4_id, target_id: unit_id}, &2, now()))
+
+            {:noreply,
+             state |> unit_activated(guid, unit_id) |> BezgelorWorld.Zone.Harvest.used(guid, unit_id)}
+        end
 
       spell4_id ->
         request = ClientSideInteractions.request(spell4_id, unit_id)
