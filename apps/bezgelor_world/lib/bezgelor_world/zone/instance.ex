@@ -61,6 +61,7 @@ defmodule BezgelorWorld.Zone.Instance do
   alias BezgelorWorld.Zone.{Mounts, Pets, PlayerAuras, PlayerQuests, PlayerResources}
   alias BezgelorWorld.Zone.Mobility
   alias BezgelorWorld.Zone.PlayerPaths
+  alias BezgelorWorld.Quest.{QuestLog, Relations}
   alias BezgelorWorld.Zone.PathHooks
   alias BezgelorWorld.Zone.DuelHooks
   alias BezgelorWorld.Zone.TradeHooks
@@ -1617,15 +1618,17 @@ defmodule BezgelorWorld.Zone.Instance do
 
           # A unit whose activate spell is a normal cast (the Hoverboard Projector's 86744,
           # castMethod 0, 1500 ms): its effects run too - the hoverboard's SummonMount proxy
-          # grants and summons the board (bez-ox4). A harvest node is gathered at once (its
-          # own checks decide, and it credits the activation when they pass).
+          # grants and summons the board (bez-ox4). A harvest node is gathered at once: its
+          # nine activate spells are all the instant 1817, so the press is the success. Its
+          # own checks decide (tier, tool, range) and it credits the activation when they
+          # pass; casting the spell too would credit a node that was refused.
           spell4_id ->
-            request = ClientSideInteractions.request(spell4_id, unit_id, client_cast_id)
-
-            {:noreply,
-             state
-             |> update_caster(guid, &Caster.cast(&1, request, &2, now()))
-             |> BezgelorWorld.Zone.Harvest.used(guid, unit_id, &unit_activated/3)}
+            if harvest_node?(state, unit_id) do
+              {:noreply, BezgelorWorld.Zone.Harvest.used(state, guid, unit_id, &unit_activated/3)}
+            else
+              request = ClientSideInteractions.request(spell4_id, unit_id, client_cast_id)
+              {:noreply, update_caster(state, guid, &Caster.cast(&1, request, &2, now()))}
+            end
         end
 
       spell4_id ->
@@ -2149,6 +2152,8 @@ defmodule BezgelorWorld.Zone.Instance do
 
   # The global cooldown a queued cast was waiting for ended.
   @impl true
+  def handle_info({:recheck_hidden, guid}, state), do: {:noreply, refresh_hidden(state, guid)}
+
   def handle_info({:spell_queued, guid, channel}, state) do
     now = System.monotonic_time(:millisecond)
 
@@ -2617,7 +2622,7 @@ defmodule BezgelorWorld.Zone.Instance do
     update_quests(state, target, fn info, entity ->
       key =
         case visible_creature_id(state, entity, unit_id) do
-          nil -> unit_id
+          nil -> nil
           creature_id -> unit_key(state, unit_id, creature_id)
         end
 
@@ -3705,6 +3710,14 @@ defmodule BezgelorWorld.Zone.Instance do
     |> player_unit(info)
     |> Map.put(:in_combat?, MapSet.member?(state.players_in_combat, entity.guid))
     |> Map.merge(BezgelorWorld.Zone.PublicEvents.unit_view(state, entity.guid))
+    # The quest log, for QuestState prerequisites (a QuestAdvanceObjective row's
+    # prerequisiteIdTargetApply picks the step the quest is at).
+    |> then(fn unit ->
+      case Map.get(info, :quests) do
+        %QuestLog{} = log -> Map.put(unit, :quests, log)
+        _ -> unit
+      end
+    end)
   end
 
   defp player_unit(entity, info) do
@@ -4052,6 +4065,7 @@ defmodule BezgelorWorld.Zone.Instance do
 
       state = ScriptHooks.quests_changed(state, guid, old_quests, info[:quests], &script_effect/2)
       state = PathHooks.quests_changed(state, guid, old_quests, info[:quests], &script_effect/2)
+      state = refresh_hidden(state, guid)
 
       if level > (entity.level || level), do: leveled_up(state, guid, entity.level), else: state
     else
@@ -4178,7 +4192,7 @@ defmodule BezgelorWorld.Zone.Instance do
     |> update_quests(guid, activated.(&PlayerQuests.activated(&1, &2, unit_key(state, unit_id, &2))))
     # Paths: Demolition / Rescue / ActivateChecklist missions. This is the credit for
     # units with an activate spell; spell-less units get it in plain_activation_credit.
-    |> update_quests(guid, activated.(&PlayerPaths.activated(&1, &2, unit_id)))
+    |> update_quests(guid, activated.(&PlayerPaths.activated(&1, &2, unit_key(state, unit_id, &2))))
     |> hide_spent_unit(guid, unit_id)
     |> ActivityHooks.used(guid, :activate, unit_id, &script_effect/2)
     |> ScriptHooks.unit_used(guid, :activate, unit_id, &script_effect/2)
@@ -4214,7 +4228,7 @@ defmodule BezgelorWorld.Zone.Instance do
         PlayerQuests.activated(info, creature_id, unit_key(state, unit_id, creature_id))
       end)
       |> update_quests(guid, fn info, _entity ->
-        PlayerPaths.activated(info, creature_id, unit_id)
+        PlayerPaths.activated(info, creature_id, unit_key(state, unit_id, creature_id))
       end)
       |> hide_spent_unit(guid, unit_id)
       # (public events and challenges count it too, as for an activation by spell: Zone.PublicEvents)
@@ -4224,19 +4238,19 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
-  # bez-g3x: a unit the player activated and that has served every objective of
-  # their log that can use it (`PlayerQuests.unit_spent?/3`) is no longer
-  # interactive for that player: it is removed from their view
-  # (ServerEntityDestroy, what a corpse despawn sends) and from the viewers, and
-  # the connection keeps it in its hidden set (`{:hide_creature, guid}`) so the
-  # view sync does not bring it back. Other players still see it (per player,
-  # not global: each questing player disarms their own). Called for activations
-  # only: an NPC credited by talking to it stays.
+  # bez-g3x: a unit the player activated and that has nothing left for them is no
+  # longer interactive: it is removed from their view (ServerEntityDestroy, what a
+  # corpse despawn sends) and from the viewers, and the connection keeps it in its
+  # hidden set (`{:hide_creature, guid}`) so the view sync does not bring it back.
+  # Other players still see it (per player, not global). Called for activations only:
+  # an NPC credited by talking to it stays. `refresh_hidden/2` shows it again when
+  # something can use it once more (a quest taken again, a path mission, a quest it
+  # gives) or when its next life begins (`unit_key/3`).
   defp hide_spent_unit(state, guid, unit_id) do
     with %{connection: connection} = info <- Map.get(state.player_info, guid),
          %Entity{} = entity <- Map.get(state.entities, guid),
          creature_id when is_integer(creature_id) <- visible_creature_id(state, entity, unit_id),
-         true <- PlayerQuests.unit_spent?(info, creature_id, unit_key(state, unit_id, creature_id)) do
+         true <- unit_done?(state, guid, unit_id, creature_id) do
       if connection in BezgelorWorld.CreatureViewers.viewers(unit_id) do
         {:ok, writer} =
           ServerEntityDestroy.write(%ServerEntityDestroy{guid: unit_id}, PacketWriter.new())
@@ -4246,25 +4260,114 @@ defmodule BezgelorWorld.Zone.Instance do
       end
 
       send(connection, {:hide_creature, unit_id})
-      state
+      Process.send_after(self(), {:recheck_hidden, guid}, ms_to_next_life(state, unit_id) + 100)
+      hidden = info |> Map.get(:hidden_units, MapSet.new()) |> MapSet.put(unit_id)
+      %{state | player_info: Map.put(state.player_info, guid, Map.put(info, :hidden_units, hidden))}
     else
       _ -> state
     end
   end
 
-  # What identifies a unit across sessions for the quest log's used-unit record
-  # (`quest.used_units`): its Creature2 and where it spawns. Guids are minted per
-  # zone instance and change on a restart; the spawn does not.
-  defp unit_key(state, unit_id, creature_id) do
-    case Creatures.get(state.zone_creatures, unit_id, now()) do
-      %{spawn_position: {x, y, z}} ->
-        {creature_id, Enum.map([x, y, z], &Float.round(&1 / 1, 1))}
+  # Nothing left for this player in the unit: it served all it can in their quest log
+  # (`PlayerQuests.unit_spent?/3`), no open path mission targets it, and it does not
+  # give a quest they could take.
+  defp unit_done?(state, guid, unit_id, creature_id) do
+    with %{} = info <- Map.get(state.player_info, guid),
+         key when key != nil <- unit_key(state, unit_id, creature_id) do
+      PlayerQuests.unit_spent?(info, creature_id, key) and
+        not PlayerPaths.uses_unit?(info, creature_id) and
+        not gives_quest?(info, creature_id)
+    else
+      _ -> false
+    end
+  end
 
-      %{entity: %{position: {x, y, z}}} ->
-        {creature_id, Enum.map([x, y, z], &Float.round(&1 / 1, 1))}
+  # A quest the creature gives that the player has not taken (or was only told of).
+  defp gives_quest?(info, creature_id) do
+    case Map.get(info, :quests) do
+      %QuestLog{} = log ->
+        Enum.any?(Relations.given_by(creature_id), fn quest_id ->
+          QuestLog.quest_state(log, quest_id) in [nil, QuestLog.state(:mentioned)]
+        end)
 
       _ ->
-        unit_id
+        false
+    end
+  end
+
+  # Show the player's hidden units that are no longer done with: their quest log or
+  # path changed (accept, abandon, complete) or the unit's next life began.
+  defp refresh_hidden(state, guid) do
+    with %{connection: connection, hidden_units: hidden} = info <- Map.get(state.player_info, guid),
+         true <- MapSet.size(hidden) > 0 do
+      still =
+        Enum.filter(hidden, fn unit_id ->
+          done? =
+            case Creatures.get(state.zone_creatures, unit_id, now()) do
+              %{} = creature ->
+                creature_id = creature_id_of(creature)
+                creature_id != nil and unit_done?(state, guid, unit_id, creature_id)
+
+              nil ->
+                false
+            end
+
+          unless done?, do: send(connection, {:unhide_creature, unit_id})
+          done?
+        end)
+
+      %{state | player_info: Map.put(state.player_info, guid, %{info | hidden_units: MapSet.new(still)})}
+    else
+      _ -> state
+    end
+  end
+
+  # How long a unit's used record holds, when it is not killed: a unit that is used up
+  # comes back for the player after its respawn time (retail: it is gone for everyone and
+  # returns), designed default 5 minutes when the spawn has none.
+  @unit_life_ms 300_000
+
+  defp life_ms(creature) do
+    ms = get_in(creature, [:spawn_def, :respawn_time_ms]) || Map.get(Map.get(creature, :template, %{}), :respawn_time)
+    if is_integer(ms) and ms > 0, do: ms, else: @unit_life_ms
+  end
+
+  defp ms_to_next_life(state, unit_id) do
+    case Creatures.get(state.zone_creatures, unit_id, now()) do
+      %{} = creature ->
+        period = life_ms(creature)
+        period - rem(System.system_time(:millisecond), period)
+
+      nil ->
+        @unit_life_ms
+    end
+  end
+
+  defp harvest_node?(state, unit_id) do
+    match?(%{spawn_def: %{entity_type: 5}}, Creatures.get(state.zone_creatures, unit_id, now()))
+  end
+
+  # What identifies a unit for the quest log's used-unit record (`quest.used_units`) and
+  # the path missions' checked units: its Creature2, where it spawns, which life of it this
+  # is (`incarnation`, new at every spawn and respawn) and the time slot of its respawn
+  # period, so a unit used up comes back for the player after its respawn time and a
+  # killed one comes back at once. Guids are minted per zone instance and a respawn keeps
+  # the guid, so the guid is no key. A server restart gives new incarnations (records no
+  # longer match: the units count again). nil when the creature is not there.
+  defp unit_key(state, unit_id, creature_id) do
+    case Creatures.get(state.zone_creatures, unit_id, now()) do
+      %{} = creature ->
+        case Map.get(creature, :spawn_position) || get_in(creature, [:entity, :position]) do
+          {x, y, z} ->
+            slot = div(System.system_time(:millisecond), life_ms(creature))
+            {creature_id, Enum.map([x, y, z], &Float.round(&1 / 1, 1)) ++ [Map.get(creature, :incarnation, 0), slot]}
+
+          _ ->
+            nil
+        end
+
+      nil ->
+        nil
     end
   end
 

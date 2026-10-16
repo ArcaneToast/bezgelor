@@ -222,7 +222,7 @@ defmodule BezgelorWorld.Quest.UnitUseTest do
       reloaded = QuestLog.new(MemoryStore.load(@character_id))
       stored = quest(2716).used_units
       assert reloaded.quests[2716].used_units == stored
-      assert [{3355, {_, [_, _, _]}}] = stored
+      assert [{3355, {_, [_, _, _, _, _]}}] = stored
 
       # A new session of the same character: the same cannon credits nothing again.
       Instance.leave(zone, guid)
@@ -244,6 +244,85 @@ defmodule BezgelorWorld.Quest.UnitUseTest do
       assert [%{} = loaded] = DbStore.load(character.id)
       refute Map.has_key?(loaded, :used_units)
     end
+  end
+
+  describe "a unit's next life" do
+    test "a unit used, killed and respawned at the same spot counts again", %{zone: zone, w: w} do
+      save(5593, [0, 0])
+      conn = connection()
+      guid = enter(zone, conn)
+      mine = spawn_creature(w, 24_251, @pos)
+      progress = fn -> hd(quest(5593).objectives) end
+
+      press(zone, guid, mine)
+      assert eventually(fn -> progress.() == 1 end)
+      press(zone, guid, mine)
+      Process.sleep(300)
+      assert progress.() == 1
+
+      # (What a corpse's respawn does: the same guid, a new life.)
+      send(GenServer.whereis(Instance.via_tuple(w, 1)), {:respawn_creature, mine})
+      _ = Instance.info(zone)
+      press(zone, guid, mine)
+      assert eventually(fn -> progress.() == 2 end)
+    end
+
+    test "abandoning the quest shows its spent units again", %{zone: zone, w: w} do
+      save(5593, [0, 0])
+      conn = connection()
+      guid = enter(zone, conn)
+      mine = spawn_creature(w, 24_251, @pos)
+      BezgelorWorld.CreatureViewers.add(mine, conn)
+
+      press(zone, guid, mine)
+      assert_receive {:conn, {:hide_creature, ^mine}}, 1_000
+
+      Instance.quest_abandon(zone, guid, 5593)
+      assert_receive {:conn, {:unhide_creature, ^mine}}, 1_000
+
+      # Taken again, the quest counts it afresh and hides it again.
+      save(5593, [0, 0])
+      Instance.leave(zone, guid)
+      conn = connection()
+      guid = enter(zone, conn)
+      BezgelorWorld.CreatureViewers.add(mine, conn)
+      press(zone, guid, mine)
+      assert eventually(fn -> hd(quest(5593).objectives) == 1 end)
+      assert_receive {:conn, {:hide_creature, ^mine}}, 1_000
+    end
+
+    test "a unit that gives a quest the player has not taken is not hidden", %{zone: zone, w: w} do
+      {quest_id, creature_id, count, index} = giver_target()
+      save(quest_id, List.duplicate(0, count))
+      conn = connection()
+      guid = enter(zone, conn)
+      unit = spawn_creature(w, creature_id, @pos)
+      BezgelorWorld.CreatureViewers.add(unit, conn)
+
+      press(zone, guid, unit)
+      assert eventually(fn -> Enum.at(quest(quest_id).objectives, index) > 0 end)
+      refute_receive {:sent, :server_entity_destroy, _}, 300
+      refute_receive {:conn, {:hide_creature, _}}, 100
+    end
+  end
+
+  # A quest whose first objective is activating a creature that also gives another quest,
+  # with an instant, non-CSI activate spell.
+  defp giver_target do
+    alias BezgelorData.Store
+
+    found =
+      for q <- 1..12_000,
+          {:ok, info} <- [Info.get(q)],
+          {%{type: 5, data: c} = o, index} <- Enum.with_index(info.objectives),
+          index == 0 or not Info.sequential?(o),
+          is_integer(c) and c > 0,
+          {:ok, creature} <- [Store.get_creature_full(c)],
+          (Map.get(creature, :spell4IdActivate00) || 0) == 0,
+          Enum.any?(Relations.given_by(c), &(&1 != q)),
+          do: {q, c, length(info.objectives), index}
+
+    hd(found)
   end
 
   describe "hiding a used unit" do

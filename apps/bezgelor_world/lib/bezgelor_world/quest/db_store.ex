@@ -71,8 +71,8 @@ defmodule BezgelorWorld.Quest.DbStore do
   # `{objective_id, unit_key}` of the quest log: a unit key is a Creature2 id with the
   # spawn's position (`BezgelorWorld.Zone.Instance`, stable across sessions) or a plain
   # unit id (tests).
-  defp encode_used({objective_id, {creature_id, [x, y, z]}}),
-    do: %{"o" => objective_id, "c" => creature_id, "p" => [x, y, z]}
+  defp encode_used({objective_id, {creature_id, [_ | _] = key}}),
+    do: %{"o" => objective_id, "c" => creature_id, "p" => key}
 
   defp encode_used({objective_id, unit_id}), do: %{"o" => objective_id, "u" => unit_id}
 

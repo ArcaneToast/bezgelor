@@ -197,6 +197,7 @@ defmodule BezgelorWorld.Zone.Creatures do
           template: template,
           ai: AI.new(position),
           spawn_position: position,
+          incarnation: System.unique_integer([:positive, :monotonic]),
           respawn_timer: nil,
           world_id: cs.world_id
         }
@@ -462,6 +463,7 @@ defmodule BezgelorWorld.Zone.Creatures do
               announced_target: nil,
               next_attack_at: nil,
               despawned: false,
+              incarnation: System.unique_integer([:positive, :monotonic]),
               casting_until: nil,
               fixate: nil
             }
@@ -1186,6 +1188,7 @@ defmodule BezgelorWorld.Zone.Creatures do
            template: template,
            ai: AI.new(position, ai_opts),
            spawn_position: position,
+           incarnation: System.unique_integer([:positive, :monotonic]),
            respawn_timer: nil,
            spawn_def:
              spawn_def

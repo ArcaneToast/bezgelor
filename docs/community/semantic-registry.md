@@ -11,7 +11,7 @@ Statuses: **established** (the client's code or several independent sources agre
 | subsystem | values | established | probable | hypothesis | unknown | handled generically | special cases |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Quest objective types | 40 | 8 | 18 | 10 | 4 | 7770 of 10031 (77%) | 1 |
-| Prerequisites | 273 | 18 | 9 | 194 | 52 | 26458 of 49184 (54%) | 0 |
+| Prerequisites | 273 | 18 | 9 | 194 | 52 | 30089 of 49184 (61%) | 0 |
 | Spell effects | 151 | 15 | 29 | 16 | 91 | 109649 of 131010 (84%) | 2 |
 | Public event objectives | 33 | 11 | 16 | 6 | 0 | 1248 of 3703 (34%) | 156 |
 | Creature default properties (max health) | 2 | 2 | 0 | 0 | 0 | 8616 of 8734 (99%) | 0 |
@@ -132,7 +132,7 @@ Registry: [`apps/bezgelor_data/priv/semantics/prerequisites.json`](../../apps/be
 
 Coverage (data conditions our implementation handles generically, from the generalisation test):
 
-* all conditions: **26458 of 49184** (54%);
+* all conditions: **30089 of 49184** (61%);
 * conditions of established or probable values: **25899 of 26119** (99%);
 * special cases: **2** registered; the lint finds 0 per-id code paths in the implementation (0 unlisted).
 
@@ -180,7 +180,7 @@ Handled means our code has a generic route that could complete the condition; wh
 | 40 | Health | hypothesis | 406 | 0% |  |
 | 41 | ZoneExplored | hypothesis | 16 | 0% |  |
 | 42 | IsGroupLeader | unknown | 1 | 0% |  |
-| 43 | IsObjectiveActive | unknown | 3631 | 0% |  |
+| 43 | IsObjectiveActive | unknown | 3631 | 100% |  |
 | 44 | InTargetGroup | unknown | 214 | 0% |  |
 | 46 | Waypoint | hypothesis | 8 | 0% |  |
 | 47 | Unknown47 | unknown | 1788 | 0% |  |

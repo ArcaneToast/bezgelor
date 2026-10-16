@@ -47,7 +47,7 @@ defmodule BezgelorWorld.Quest.ObjectiveTypesTest do
   defp spawn_creature({world_id, instance_id}, creature_id, position, health \\ 1000, overrides \\ %{}) do
     # (Units are told apart by creature and spawn position: each at its own spot.)
     {x, y, z} = position
-    position = {x + rem(System.unique_integer([:positive]), 200) * 0.1, y, z}
+    position = {x + rem(System.unique_integer([:positive, :monotonic]), 200) * 0.1, y, z}
     {:ok, guid} = Instance.spawn_creature({world_id, instance_id}, 1, position)
 
     :ok =

@@ -1209,8 +1209,13 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   zone change and goes when the quest is completed or abandoned); pressing it
   again credits that objective nothing, while a later objective of the quest
   (Veggie Cannon 2716, four steps on one unit) can still use it. Units are
-  told apart by Creature2 and spawn position (rounded to 0.1), not by guid,
-  which changes per zone instance. Basis: VirtualCollect, the target-group
+  told apart by Creature2, spawn position (rounded to 0.1), the life of the
+  spawn (`incarnation`, new at every spawn and respawn) and the slot of its
+  respawn period (default 5 minutes): a killed unit counts again at once, a
+  used-up one after its respawn time (retail: gone for everyone, then back),
+  a server restart counts too. Guids are no key (a respawn keeps the guid).
+  Path mission activation targets count a unit once per mission the same way.
+  Basis: VirtualCollect, the target-group
   checklists, GatherResource and SucceedCSI objectives could be completed by
   pressing one unit N times. Where: `quest/quest_log.ex`
   `objective_update_by_unit/4`, `zone/player_quests.ex` `creature_event/3`.
@@ -1218,7 +1223,10 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
 - **A spent unit stays hidden for that player** (bez-g3x, widened): after an
   activation (not a conversation) the unit is destroyed in the player's view
   and the connection keeps it in a hidden set the creature view sync honours,
-  only when no unfinished objective in their log can still use it. Relog or a
+  only while nothing can use it: no unfinished objective in their log, no open
+  path mission target, no quest it gives that they have not taken. It is shown
+  again when that changes (accept, abandon, complete) or its next life begins.
+  Relog or a
   zone change shows it again until it is pressed. Where: `zone/instance.ex`
   `hide_spent_unit/3`, `protocol/creature_view.ex`. Status: designed.
 - **A unit's activation counts when its activate spell succeeds** (not when

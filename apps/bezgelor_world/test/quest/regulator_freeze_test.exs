@@ -49,7 +49,7 @@ defmodule BezgelorWorld.Quest.RegulatorFreezeTest do
   defp spawn_creature(zone, creature_id, position, overrides \\ %{}) do
     # (Units are told apart by creature and spawn position: each at its own spot.)
     {x, y, z} = position
-    position = {x + rem(System.unique_integer([:positive]), 200) * 0.1, y, z}
+    position = {x + rem(System.unique_integer([:positive, :monotonic]), 200) * 0.1, y, z}
     {:ok, guid} = Instance.spawn_creature(zone, 1, position)
 
     :ok =

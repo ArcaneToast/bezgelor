@@ -3786,37 +3786,13 @@
     },
     "43": {
       "errors": [],
-      "handled": 0,
-      "routes": {},
+      "handled": 3631,
+      "routes": {
+        "evaluated": 3631
+      },
       "rows": 3631,
-      "unhandled_count": 3631,
-      "unhandled_sample": [
-        809,
-        893,
-        926,
-        926,
-        981,
-        986,
-        1114,
-        1165,
-        1166,
-        1167,
-        1168,
-        1229,
-        1251,
-        1252,
-        1254,
-        1255,
-        1258,
-        1258,
-        1262,
-        1264,
-        1265,
-        1266,
-        1288,
-        1294,
-        1298
-      ]
+      "unhandled_count": 0,
+      "unhandled_sample": []
     },
     "44": {
       "errors": [],
@@ -8355,8 +8331,8 @@
       "errors": [],
       "handled": 251,
       "routes": {
-        "action": 186,
-        "gated": 65
+        "action": 156,
+        "gated": 95
       },
       "rows": 251,
       "static_handled": 251,

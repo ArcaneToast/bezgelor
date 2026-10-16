@@ -233,6 +233,56 @@ defmodule BezgelorWorld.Spell.CasterTest do
       assert {_, []} = Caster.execute(caster, first, @player, 1_600, @act_world)
     end
 
+    test "a new activation cancels the player's other activation cast, whatever its unit" do
+      {caster, first} = run(86_744)
+      other = %{spell4_id: 86_744, target_id: 78, user_initiated: false, activate_unit: 78}
+      {caster, actions} = Caster.cast(caster, other, @player, 100)
+      assert Enum.any?(actions, &match?({:to_caster, :server_spell_interrupted1, _}, &1))
+      # Only the new cast is left: the first one's execution does nothing.
+      assert {_, []} = Caster.execute(caster, first, @player, 1_600, @act_world)
+    end
+
+    test "one cast credits a unit once, however many of its casts carry the Activate row" do
+      # Spell4 78980 has the Activate row; its proxied child (78978) is cast with it.
+      {caster, id} = run(78_980)
+      {caster, actions} = Caster.execute(caster, id, @player, 0, @act_world)
+      children = for {:schedule, _delay, child} <- actions, child != id, do: child
+
+      credits =
+        Enum.count(actions, &match?({:unit_activated, _, 77}, &1)) +
+          Enum.reduce(children, 0, fn child, total ->
+            {_, more} = Caster.execute(caster, child, @player, 0, @act_world)
+            total + Enum.count(more, &match?({:unit_activated, _, 77}, &1))
+          end)
+
+      assert credits == 1
+    end
+
+    test "a QuestAdvanceObjective row waits for its target prerequisite (quest 7635's three steps)" do
+      # Spell4 40566: steps 1, 3 and 5 of quest 7635, told apart by IsObjectiveActive (43).
+      {:ok, info} = BezgelorWorld.Quest.Info.get(7635)
+      count = length(info.objectives)
+
+      log =
+        BezgelorWorld.Quest.QuestLog.new([
+          %{id: 7635, state: 1, flags: 0, objectives: List.duplicate(0, count), reset: nil}
+        ])
+
+      player = Map.put(@player, :quests, log)
+      {caster, actions} = Caster.cast(Caster.new(), %{spell4_id: 40_566, target_id: 77}, player, 0)
+      {_, _, id} = List.last(actions)
+      {_, actions} = Caster.execute(caster, id, player, 0, @act_world)
+      steps = for {:quest_advance_step, _, 7635, index, _} <- actions, do: index
+      # At most one of the three rows lands: the one for the objective the quest is at.
+      assert length(steps) <= 1
+
+      # With no quest log, none lands.
+      {caster, actions} = Caster.cast(Caster.new(), %{spell4_id: 40_566, target_id: 77}, @player, 0)
+      {_, _, id} = List.last(actions)
+      {_, actions} = Caster.execute(caster, id, @player, 0, @act_world)
+      assert [] == for({:quest_advance_step, _, 7635, _, _} <- actions, do: 1)
+    end
+
     test "a spell with no Activate row credits the unit at its first execution" do
       # Creature2 7174's activate spell 5455 has one effect row, of type 17.
       {caster, id} = run(5455)

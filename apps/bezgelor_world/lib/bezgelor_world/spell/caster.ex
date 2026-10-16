@@ -224,7 +224,8 @@ defmodule BezgelorWorld.Spell.Caster do
             queued: %{},
             thresholds: %{},
             charges: %{},
-            finishing: %{}
+            finishing: %{},
+            activated: []
 
   @type t :: %__MODULE__{
           global_cooldowns: %{channel() => integer()},
@@ -233,7 +234,8 @@ defmodule BezgelorWorld.Spell.Caster do
           queued: %{channel() => request()},
           thresholds: %{non_neg_integer() => map()},
           charges: %{non_neg_integer() => map()},
-          finishing: %{pos_integer() => finishing()}
+          finishing: %{pos_integer() => finishing()},
+          activated: [{pos_integer(), non_neg_integer()}]
         }
 
   @typedoc """
@@ -797,12 +799,12 @@ defmodule BezgelorWorld.Spell.Caster do
     {caster, actions}
   end
 
-  # A second press on a unit whose activate spell is still casting (or its CSI window
-  # open) replaces that cast, so one press can't count twice and a unit's effects
-  # (a summoned mount) can't run twice.
-  defp cancel_pending_activation(%__MODULE__{pending: pending} = caster, unit_id) do
+  # A new activation replaces the activation cast still in flight (or CSI window open),
+  # whatever its unit: one press can't count twice, a unit's effects (a summoned mount)
+  # can't run twice, and clicking five survivors doesn't start five casts that all finish.
+  defp cancel_pending_activation(%__MODULE__{pending: pending} = caster, _unit_id) do
     {cancelled, kept} =
-      Enum.split_with(pending, fn {_id, cast} -> Map.get(cast, :activate_unit) == unit_id end)
+      Enum.split_with(pending, fn {_id, cast} -> is_integer(Map.get(cast, :activate_unit)) end)
 
     actions = for {id, _cast} <- cancelled, do: interrupted(id, @cast_result_spell_cancelled)
     {%{caster | pending: Map.new(kept)}, actions}
@@ -884,6 +886,7 @@ defmodule BezgelorWorld.Spell.Caster do
           end)
 
         effect_actions = activation_actions(effect_actions, cast, spell4, unit, index)
+        {caster, effect_actions} = dedupe_activations(caster, cast_id, cast, effect_actions)
 
         # ModifySpellCooldown effects change the caster's own cooldowns.
         {cooldown_mods, effect_actions} =
@@ -943,7 +946,8 @@ defmodule BezgelorWorld.Spell.Caster do
               |> Map.merge(%{
                 user_initiated: false,
                 parent_spell4_id: spell4.id,
-                root_spell4_id: root_spell4_id(cast, spell4)
+                root_spell4_id: root_spell4_id(cast, spell4),
+                activate_root: Map.get(cast, :activate_root) || cast_id
               })
               |> Map.merge(parent)
               |> with_target_position(unit, world)
@@ -1017,6 +1021,28 @@ defmodule BezgelorWorld.Spell.Caster do
   end
 
   defp activation_actions(actions, _cast, _spell4, _unit, _index), do: actions
+
+  # One cast credits a unit once: the casts a spell proxies (`activate_root`) and a
+  # channel's or multiphase cast's later executions repeat the Activate row (15 spells
+  # have it only in a proxied child while the parent falls back; 78980 has it in both).
+  @activated_kept 64
+
+  defp dedupe_activations(caster, cast_id, cast, actions) do
+    root = Map.get(cast, :activate_root) || cast_id
+
+    {kept, activated} =
+      Enum.reduce(actions, {[], caster.activated}, fn
+        {:unit_activated, _player, unit} = action, {acc, seen} ->
+          if {root, unit} in seen,
+            do: {acc, seen},
+            else: {[action | acc], [{root, unit} | seen]}
+
+        action, {acc, seen} ->
+          {[action | acc], seen}
+      end)
+
+    {%{caster | activated: Enum.take(activated, @activated_kept)}, Enum.reverse(kept)}
+  end
 
   # -- ServerSpellFinish (#392) -------------------------------------------------------
 
@@ -1420,6 +1446,8 @@ defmodule BezgelorWorld.Spell.Caster do
       csi: if(csi?, do: :waiting),
       # The unit a ClientActivateUnitCast named: the activation counts when this cast succeeds.
       activate_unit: Map.get(request, :activate_unit),
+      # The cast that started the chain of casts this one proxies from (one credit per unit per chain).
+      activate_root: Map.get(request, :activate_root),
       # An item use (BezgelorWorld.ItemUse): the item is used up when the cast executes.
       item_use: Map.get(request, :item_use),
       # The single cast that proxied this one (its ServerSpellFinish waits for this cast).
@@ -1730,7 +1758,9 @@ defmodule BezgelorWorld.Spell.Caster do
           amount = max(Map.get(effect, :dataBits02, 1), 1)
 
           advances =
-            for t <- targets, Bitwise.band(t.flags, flags) != 0 and quest_id != 0,
+            for t <- targets,
+                Bitwise.band(t.flags, flags) != 0 and quest_id != 0 and
+                  Prerequisite.met?(Map.get(effect, :prerequisiteIdTargetApply, 0), t.unit),
                 do: {:quest_advance_step, t.unit.guid, quest_id, index, amount}
 
           {targets, actions ++ advances, proxies}

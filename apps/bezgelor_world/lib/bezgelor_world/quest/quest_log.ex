@@ -152,6 +152,22 @@ defmodule BezgelorWorld.Quest.QuestLog do
     end
   end
 
+  @doc """
+  Is objective `index` of the quest one the player can advance now: the quest is Accepted,
+  the objective unfinished and not waiting on a sequential step before it?
+  """
+  @spec objective_active?(t(), non_neg_integer(), non_neg_integer()) :: boolean()
+  def objective_active?(%__MODULE__{quests: quests}, quest_id, index) do
+    with %{state: @accepted} = quest <- Map.get(quests, quest_id),
+         {:ok, info} <- Info.get(quest_id),
+         %{} = objective <- Enum.at(info.objectives, index) do
+      not complete?(objective, Enum.at(quest.objectives, index, 0)) and
+        can_update?(quest, info, objective, index)
+    else
+      _ -> false
+    end
+  end
+
   @doc "Active (Accepted or Achieved) quests."
   def active(%__MODULE__{quests: quests}),
     do: quests |> Map.values() |> Enum.filter(&(&1.state in @active_states))

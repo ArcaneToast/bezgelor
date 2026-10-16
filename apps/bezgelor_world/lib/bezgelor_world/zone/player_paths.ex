@@ -233,9 +233,15 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
     progress_missions(info, fn row, progress ->
       case Missions.driver(row) do
         {:activate, target} ->
-          if Missions.targets?(target, creature_id),
-            do: {:update, Missions.add_one(progress, target)},
-            else: :skip
+          # A unit counts once per mission (`unit_guid` is the zone's unit key: the
+          # creature, its spawn and which life of it, so a respawn counts again).
+          checked = get_in(info, [:path, :checked_units, row.id]) || MapSet.new()
+
+          cond do
+            not Missions.targets?(target, creature_id) -> :skip
+            unit_guid && MapSet.member?(checked, unit_guid) -> :skip
+            true -> {:update, Missions.add_one(progress, target), {:checked, unit_guid}}
+          end
 
         {:activate_checklist, target} ->
           checked = get_in(info, [:path, :checked_units, row.id]) || MapSet.new()
@@ -250,6 +256,32 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
           :skip
       end
     end)
+  end
+
+  @doc """
+  Is `creature_id` the target of an open activation mission (Demolition, Rescue,
+  ActivateChecklist) of the player's current episode? The zone keeps such a unit in
+  view for the player even when their quests are done with it.
+  """
+  @spec uses_unit?(map(), non_neg_integer()) :: boolean()
+  def uses_unit?(info, creature_id) do
+    info = ensure_loaded(info)
+
+    case info.path.episode do
+      id when is_integer(id) and id > 0 ->
+        id
+        |> PathData.episode_missions(Map.get(info.character, :faction_id))
+        |> Enum.any?(fn row ->
+          progress = Map.get(info.path.missions, row.id) || Missions.new(row)
+
+          not progress.completed and
+            match?({kind, _} when kind in [:activate, :activate_checklist], Missions.driver(row)) and
+            Missions.targets?(elem(Missions.driver(row), 1), creature_id)
+        end)
+
+      _ ->
+        false
+    end
   end
 
   # Run `fun` over the current episode's open missions of the active path;

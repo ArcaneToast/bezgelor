@@ -17,8 +17,10 @@ defmodule BezgelorWorld.Zone.ClientSideInteractions do
        objectives such as SucceedCSI, scripts' `on_activate`), otherwise the
        cast fails (ClientSideInteractionFail).
 
-  Before this, the activation counted at step 1 and the window never opened.
-  `config :bezgelor_world, :client_side_interactions, false` restores that
+  Before this, the window never opened. The activation counts when the spell
+  succeeds on the unit (its Activate effect, `BezgelorWorld.Spell.Caster`), never at step 1.
+  `config :bezgelor_world, :client_side_interactions, false` skips the window: a CSI
+  unit is then treated as having no castable activate spell and counts when pressed
   (a fallback while the flow awaits client verification).
 
   Response 2 is success (NexusForever: "value of 2 or 0"; the client's yes/no
@@ -76,7 +78,8 @@ defmodule BezgelorWorld.Zone.ClientSideInteractions do
     with %{entity: %{creature_id: creature_id}} when is_integer(creature_id) <-
            zone_creatures.creatures[unit_id],
          {:ok, creature} <- Store.get_creature_full(creature_id),
-         id when id != nil <- first_activate_spell(creature) do
+         id when id != nil <- first_activate_spell(creature),
+         false <- not enabled?() and csi_spell?(id) do
       id
     else
       _ -> nil

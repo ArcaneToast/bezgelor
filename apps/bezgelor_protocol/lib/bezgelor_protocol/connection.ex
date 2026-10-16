@@ -222,6 +222,12 @@ defmodule BezgelorProtocol.Connection do
     {:noreply, %{state | session_data: session}}
   end
 
+  # The unit is of use to this player again (a quest taken again, a path mission, its
+  # next life): the view sync may bring it back.
+  def handle_info({:unhide_creature, guid}, state) do
+    {:noreply, update_in(state.session_data[:hidden_creatures], &MapSet.delete(&1 || MapSet.new(), guid))}
+  end
+
   def handle_info({:remember_creature, guid}, state) do
     {:noreply,
      update_in(state.session_data[:visible_creatures], &MapSet.put(&1 || MapSet.new(), guid))}
