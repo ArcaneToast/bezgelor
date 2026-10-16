@@ -33,6 +33,8 @@ defmodule BezgelorWorld.Spell.Caster do
       path and activity objectives, scripts, lore). Once per activation cast: a cast
       started by ClientActivateUnitCast (`activate_unit` in the request) whose spell has
       Activate row naming the unit emits it at the cast's first execution instead.
+    * `{:set_busy, guid, busy?, duration_ms}` / `{:despawn_unit, guid, delay_ms}` - a SetBusy
+      (0x6B) or DespawnUnit (0x61) effect hit a creature (`Spell.UnitEffects`)
     * `{:quest_advance_by_unit, target_guid, quest_id, objective_index, amount, unit_guid}` -
       `:quest_advance_step` of an activation cast (below) that hits the player: the step
       counts the activated unit once, as the activation's own credit does
@@ -126,6 +128,7 @@ defmodule BezgelorWorld.Spell.Caster do
     SupportEffects,
     TelegraphRows,
     Unit,
+    UnitEffects,
     Vital
   }
 
@@ -282,6 +285,8 @@ defmodule BezgelorWorld.Spell.Caster do
           | {:quest_advance_by_unit, non_neg_integer(), non_neg_integer(), non_neg_integer(), pos_integer(),
              non_neg_integer()}
           | {:unit_activated, non_neg_integer(), non_neg_integer()}
+          | {:set_busy, non_neg_integer(), boolean(), non_neg_integer()}
+          | {:despawn_unit, non_neg_integer(), non_neg_integer()}
           | {:title_grant, non_neg_integer(), non_neg_integer()}
           | {:appearance_effect, non_neg_integer(), atom(), non_neg_integer()}
           | {:schedule_recharge, non_neg_integer(), non_neg_integer()}
@@ -1099,7 +1104,7 @@ defmodule BezgelorWorld.Spell.Caster do
     # A row that lands as an aura (crowd control, a buff, a DoT) is waited for through the
     # aura itself (`finish_due/4`), so a Knockdown the target resisted doesn't hold the cast.
     duration =
-      if aura_row?(effect),
+      if aura_row?(effect) or Map.get(effect, :effectType) in UnitEffects.types(),
         do: 0,
         else: Map.get(effect, :durationTime) || 0
 
@@ -1752,6 +1757,11 @@ defmodule BezgelorWorld.Spell.Caster do
                 do: {:unit_activated, caster_unit.guid, t.unit.guid}
 
           {targets, actions ++ activations, proxies}
+
+        # SetBusy and DespawnUnit (NexusForever has no handler): the unit a creature spell lands on
+        # is marked busy / leaves (Spell.UnitEffects has the evidence; Zone.Instance applies them).
+        type in UnitEffects.types() ->
+          {targets, actions ++ UnitEffects.actions(effect, targets), proxies}
 
         # QuestAdvanceObjective (NexusForever has no handler): dataBits00 the Quest2 id,
         # dataBits01 the 0-based index of the objective in the quest, dataBits02 the amount, for

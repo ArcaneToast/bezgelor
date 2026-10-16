@@ -6657,8 +6657,8 @@
     },
     "31": {
       "name": "Disguise",
-      "meaning": "Named Disguise by the client's SpellEffectType enum; what it does and how its data columns are read is not established.",
-      "status": "unknown",
+      "meaning": "The target's looks change to a Creature2's (dataBits02) for the row's duration. NexusForever sets the display info from the creature's display group; the server here only lists the row (and an aura while it lasts) for the client, and keeps no display change.",
+      "status": "probable",
       "hypotheses": [],
       "evidence": [
         {
@@ -6681,14 +6681,24 @@
           "kind": "data-correlation",
           "source": "Spell4Effects.tbl (Spell4Effects.json)",
           "note": "544 rows in 508 spells; 147 with a duration, 0 with a tickTime, 0 with parameters"
+        },
+        {
+          "kind": "nf",
+          "source": "NexusForever SpellEffectHandler.HandleEffectDisguise",
+          "note": "dataBits02 is a Creature2; the target's DisplayInfo becomes its display group's first entry"
         }
       ],
-      "consumers": [],
+      "consumers": [
+        "BezgelorWorld.Spell.AuraEffects.apply/7",
+        "BezgelorWorld.Spell.EffectCoverage.outcome/1"
+      ],
       "tests": [
+        "apps/bezgelor_world/test/spell/unit_effects_test.exs",
+        "apps/bezgelor_world/test/spell/unit_effects_zone_test.exs",
         "apps/bezgelor_world/test/semantics/generalisation_test.exs"
       ],
       "special_cases": [],
-      "next_experiment": "No tooltip names its columns: find the client code that reads the type, or a retail capture of one of its 508 spells.",
+      "next_experiment": "A client test of a Transmorph Shroom (30920): does the client change the model from ServerSpellGo alone?",
       "columns": {
         "dataBits00": {
           "name": "dataBits00",
@@ -11659,9 +11669,22 @@
     },
     "81": {
       "name": "RavelSignal",
-      "meaning": "Named RavelSignal by the client's SpellEffectType enum; what it does and how its data columns are read is not established.",
-      "status": "unknown",
-      "hypotheses": [],
+      "meaning": "A signal into the client's own Ravel runtime (the same runtime Spell4.ravelInstanceId and SoundZoneKit.ravelInstanceId name): dataBits00 a mode (1 in 62% of the rows, then 4, 5, 2, 3), dataBits01 the signal. The server has nothing to do beyond listing the row in ServerSpellGo so that the client plays it; no server credit route reads it.",
+      "status": "hypothesis",
+      "hypotheses": [
+        {
+          "statement": "dataBits01 names a QuestObjective or a quest-step of the spell's quest, so the signal credits it",
+          "confidence": "low",
+          "evidence": [
+            "34448 \"Q6674 Releasing Critters\" has three rows (11079, 10860, 11080), each gated by a target prerequisite, and those ids are QuestObjective rows"
+          ],
+          "counter_evidence": [
+            "the three objectives belong to no quest in Quest2; 0 of the 9 (row, objective) pairs checked name an objective of the same quest as the spell's own SpellSuccess objective",
+            "QuestObjective ids cover most small integers, so 1,673 of 5,262 values naming a row is what chance gives",
+            "quest ability spells are credited by their SpellSuccess objective alone, and the Departures Terminal by its Activate row"
+          ]
+        }
+      ],
       "evidence": [
         {
           "kind": "client-decompile",
@@ -11678,18 +11701,33 @@
           "kind": "data-correlation",
           "source": "Spell4Effects.tbl (Spell4Effects.json)",
           "note": "5262 rows in 4322 spells; 109 with a duration, 103 with a tickTime, 50 with parameters"
+        },
+        {
+          "kind": "data-correlation",
+          "source": "Spell4Effects.tbl, Spell4 descriptions, Creature2 activate spells, QuestObjective",
+          "note": "seen on 7782 \"Setting Explosive - Q3222\" (Mine Kit 6081: its only row), 37270 \"Depart - NPEU - Part 5 - Arkship to Crimson Isle - Yes/No CSI\" (Activate + RavelSignal + Fluff) and the quest ability spells; in no case does a credit route need it. 4,246 of the 4,322 spells that carry it have no Spell4.ravelInstanceId of their own."
+        },
+        {
+          "kind": "client-decompile",
+          "source": "WildStar64.exe strings",
+          "note": "\"Ravel took %.2f%% of the total runtime\" / \"Ravel profile report by %s for %u ms\": a client-side runtime with its own profiler"
         }
       ],
-      "consumers": [],
+      "consumers": [
+        "BezgelorWorld.Spell.SupportEffects.apply/9",
+        "BezgelorWorld.Spell.EffectCoverage.outcome/1"
+      ],
       "tests": [
+        "apps/bezgelor_world/test/spell/unit_effects_test.exs",
+        "apps/bezgelor_world/test/spell/unit_effects_zone_test.exs",
         "apps/bezgelor_world/test/semantics/generalisation_test.exs"
       ],
       "special_cases": [],
-      "next_experiment": "Read the 5 tooltip references to its columns (quoted in the column entries), then find the client code that reads the type.",
+      "next_experiment": "Decompile the reader of the type (it calls into the Ravel runtime) and see whether a signal id reaches the server; a retail capture of ServerSpellGo for 37270.",
       "columns": {
         "dataBits00": {
           "name": "dataBits00",
-          "meaning": "Not established.",
+          "meaning": "A mode (1, 4, 5, 2, 3); not established.",
           "status": "unknown",
           "hypotheses": [],
           "evidence": [
@@ -11706,7 +11744,7 @@
         },
         "dataBits01": {
           "name": "dataBits01",
-          "meaning": "Not established.",
+          "meaning": "The signal id sent to the Ravel runtime; not established. Not a quest objective (see the hypotheses).",
           "status": "unknown",
           "hypotheses": [],
           "evidence": [
@@ -13109,8 +13147,8 @@
     },
     "95": {
       "name": "FullScreenEffect",
-      "meaning": "Named FullScreenEffect by the client's SpellEffectType enum; what it does and how its data columns are read is not established.",
-      "status": "unknown",
+      "meaning": "A full-screen effect the client draws for the row's duration (dataBits00 its FullScreenEffect row; 49 rows are 10 for 5 s). NexusForever's handler is empty; the server lists the row (and an aura while it lasts) for the client.",
+      "status": "probable",
       "hypotheses": [],
       "evidence": [
         {
@@ -13133,14 +13171,24 @@
           "kind": "data-correlation",
           "source": "Spell4Effects.tbl (Spell4Effects.json)",
           "note": "136 rows in 135 spells; 97 with a duration, 0 with a tickTime, 0 with parameters"
+        },
+        {
+          "kind": "nf",
+          "source": "NexusForever SpellEffectHandler.HandleFullScreenEffect",
+          "note": "empty handler (a TODO about finishing the spell after the duration)"
         }
       ],
-      "consumers": [],
+      "consumers": [
+        "BezgelorWorld.Spell.AuraEffects.apply/7",
+        "BezgelorWorld.Spell.EffectCoverage.outcome/1"
+      ],
       "tests": [
+        "apps/bezgelor_world/test/spell/unit_effects_test.exs",
+        "apps/bezgelor_world/test/spell/unit_effects_zone_test.exs",
         "apps/bezgelor_world/test/semantics/generalisation_test.exs"
       ],
       "special_cases": [],
-      "next_experiment": "No tooltip names its columns: find the client code that reads the type, or a retail capture of one of its 135 spells.",
+      "next_experiment": "A client test of the Cryo Projector (73745).",
       "columns": {
         "dataBits00": {
           "name": "dataBits00",
@@ -13419,8 +13467,8 @@
     },
     "97": {
       "name": "DespawnUnit",
-      "meaning": "Named DespawnUnit by the client's SpellEffectType enum; what it does and how its data columns are read is not established.",
-      "status": "unknown",
+      "meaning": "The unit it lands on leaves: removed from every view after the row's delayTime (900 ms in the Infected Alchemist's, the leaving animation), back as a new incarnation when its spawn's respawn period has passed, or for good when the spawn has no respawn.",
+      "status": "probable",
       "hypotheses": [],
       "evidence": [
         {
@@ -13438,14 +13486,25 @@
           "kind": "data-correlation",
           "source": "Spell4Effects.tbl (Spell4Effects.json)",
           "note": "855 rows in 846 spells; 0 with a duration, 0 with a tickTime, 15 with parameters"
+        },
+        {
+          "kind": "data-correlation",
+          "source": "Creature2 activate spells, Spell4Effects.tbl",
+          "note": "49908 (Infected Alchemist 45535 / 45537: Activate, SetBusy, DespawnUnit with delayTime 900) is the activation of a unit that is rescued or cured and leaves. 855 rows: 396 on the primary target, 267 on the caster (a summoned helper leaving), 48 on 4; almost none carry data."
         }
       ],
-      "consumers": [],
+      "consumers": [
+        "BezgelorWorld.Spell.UnitEffects.actions/2",
+        "BezgelorWorld.Zone.Instance.apply_state_action/3",
+        "BezgelorWorld.Zone.Creatures.despawn_unit/2"
+      ],
       "tests": [
+        "apps/bezgelor_world/test/spell/unit_effects_test.exs",
+        "apps/bezgelor_world/test/spell/unit_effects_zone_test.exs",
         "apps/bezgelor_world/test/semantics/generalisation_test.exs"
       ],
       "special_cases": [],
-      "next_experiment": "No tooltip names its columns: find the client code that reads the type, or a retail capture of one of its 846 spells.",
+      "next_experiment": "Decompile the reader; a retail capture of an Infected Alchemist's activation (does it return, and when).",
       "columns": {
         "dataBits00": {
           "name": "dataBits00",
@@ -14356,8 +14415,8 @@
     },
     "107": {
       "name": "SetBusy",
-      "meaning": "Named SetBusy by the client's SpellEffectType enum; what it does and how its data columns are read is not established.",
-      "status": "unknown",
+      "meaning": "Marks the unit it lands on busy (dataBits00 1) or clears it (0): another player cannot activate a busy unit. Ends with the row's durationTime when it has one. Designed: otherwise after 5 s, and at the unit's next incarnation.",
+      "status": "probable",
       "hypotheses": [],
       "evidence": [
         {
@@ -14375,19 +14434,30 @@
           "kind": "data-correlation",
           "source": "Spell4Effects.tbl (Spell4Effects.json)",
           "note": "571 rows in 508 spells; 64 with a duration, 0 with a tickTime, 0 with parameters"
+        },
+        {
+          "kind": "data-correlation",
+          "source": "Creature2 activate spells, Spell4Effects.tbl",
+          "note": "every activate spell that carries it has it on the used unit (targetFlags 2) beside Activate: 46773 (Imprisoned Survivor 14124, Q3668 \"Rescue Exile Prisoners\"), 49908 (Infected Alchemist 45535 / 45537). 571 rows: 306 with dataBits00 1 and nothing else, 9 with a 10 s duration, 68 with no data (the clear)."
         }
       ],
-      "consumers": [],
+      "consumers": [
+        "BezgelorWorld.Spell.UnitEffects.actions/2",
+        "BezgelorWorld.Zone.Instance.apply_state_action/3",
+        "BezgelorWorld.Zone.Creatures.set_busy/3"
+      ],
       "tests": [
+        "apps/bezgelor_world/test/spell/unit_effects_test.exs",
+        "apps/bezgelor_world/test/spell/unit_effects_zone_test.exs",
         "apps/bezgelor_world/test/semantics/generalisation_test.exs"
       ],
       "special_cases": [],
-      "next_experiment": "No tooltip names its columns: find the client code that reads the type, or a retail capture of one of its 508 spells.",
+      "next_experiment": "Decompile the reader; a client test of whether a busy unit's activate prompt greys out.",
       "columns": {
         "dataBits00": {
           "name": "dataBits00",
-          "meaning": "Not established.",
-          "status": "unknown",
+          "meaning": "1 busy, 0 not busy.",
+          "status": "probable",
           "hypotheses": [],
           "evidence": [
             {

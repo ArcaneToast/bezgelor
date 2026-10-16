@@ -76,7 +76,7 @@ defmodule BezgelorWorld.Zone.Instance do
   alias BezgelorWorld.Zone.LoreHooks
   alias BezgelorWorld.Zone.TeleporterHooks
   alias BezgelorWorld.Zone.ClientSideInteractions
-  alias BezgelorWorld.Spell.{Caster, DefaultAttack, PlayerProperties, Unit}
+  alias BezgelorWorld.Spell.{Caster, DefaultAttack, PlayerProperties, Unit, UnitEffects}
   alias BezgelorWorld.Zone.Creatures
   alias BezgelorWorld.Telemetry.Observe
 
@@ -1608,32 +1608,12 @@ defmodule BezgelorWorld.Zone.Instance do
   # cancelled by a re-press credits nothing. A ClientSideInteraction spell additionally waits
   # for the client's answer (ServerSpellStart opens its window, Zone.ClientSideInteractions).
   def handle_cast({:activate_unit, guid, unit_id, :cast, client_cast_id}, state) do
-    case ClientSideInteractions.spell(state.zone_creatures, unit_id) do
-      nil ->
-        case ClientSideInteractions.any_spell(state.zone_creatures, unit_id) do
-          # No activate spell: nothing to wait for.
-          nil ->
-            {:noreply,
-             state |> unit_activated(guid, unit_id) |> BezgelorWorld.Zone.Harvest.used(guid, unit_id)}
-
-          # A unit whose activate spell is a normal cast (the Hoverboard Projector's 86744,
-          # castMethod 0, 1500 ms): its effects run too - the hoverboard's SummonMount proxy
-          # grants and summons the board (bez-ox4). A harvest node is gathered at once: its
-          # nine activate spells are all the instant 1817, so the press is the success. Its
-          # own checks decide (tier, tool, range) and it credits the activation when they
-          # pass; casting the spell too would credit a node that was refused.
-          spell4_id ->
-            if harvest_node?(state, unit_id) do
-              {:noreply, BezgelorWorld.Zone.Harvest.used(state, guid, unit_id, &unit_activated/3)}
-            else
-              request = ClientSideInteractions.request(spell4_id, unit_id, client_cast_id)
-              {:noreply, update_caster(state, guid, &Caster.cast(&1, request, &2, now()))}
-            end
-        end
-
-      spell4_id ->
-        request = ClientSideInteractions.request(spell4_id, unit_id, client_cast_id)
-        {:noreply, update_caster(state, guid, &Caster.cast(&1, request, &2, now()))}
+    if Creatures.busy?(state.zone_creatures, unit_id, guid) do
+      # SetBusy (Spell.UnitEffects): another player is using the unit.
+      Logger.debug("[Quest] #{guid} pressed busy unit #{unit_id}")
+      {:noreply, state}
+    else
+      activate_unit_cast(state, guid, unit_id, client_cast_id)
     end
   end
 
@@ -2306,6 +2286,33 @@ defmodule BezgelorWorld.Zone.Instance do
     {:noreply, state}
   end
 
+  # The timers of SetBusy and DespawnUnit (Spell.UnitEffects): they apply to the life they were
+  # set in, never to the creature's next incarnation.
+  def handle_info({:clear_busy, guid, incarnation}, state) do
+    case Creatures.get(state.zone_creatures, guid, now()) do
+      %{incarnation: ^incarnation} ->
+        {:noreply, %{state | zone_creatures: Creatures.set_busy(state.zone_creatures, guid, false)}}
+
+      %{} = creature when incarnation == 0 and not is_map_key(creature, :incarnation) ->
+        {:noreply, %{state | zone_creatures: Creatures.set_busy(state.zone_creatures, guid, false)}}
+
+      _ ->
+        {:noreply, state}
+    end
+  end
+
+  def handle_info({:despawn_unit, guid, incarnation}, state) do
+    case Creatures.get(state.zone_creatures, guid, now()) do
+      %{} = creature ->
+        if Map.get(creature, :incarnation, 0) == incarnation,
+          do: {:noreply, %{state | zone_creatures: Creatures.despawn_unit(state.zone_creatures, guid)}},
+          else: {:noreply, state}
+
+      nil ->
+        {:noreply, state}
+    end
+  end
+
   # A corpse's time is up (Zone.Creatures.despawn_corpse/2).
   def handle_info({:despawn_corpse, guid}, state),
     do:
@@ -2521,6 +2528,8 @@ defmodule BezgelorWorld.Zone.Instance do
   defp state_action?({:consume_absorb, _, _}), do: true
   defp state_action?({:forced_move, _, _}), do: true
   defp state_action?({:unit_activated, _, _}), do: true
+  defp state_action?({:set_busy, _, _, _}), do: true
+  defp state_action?({:despawn_unit, _, _}), do: true
   defp state_action?({:quest_advance_by_unit, _, _, _, _, _}), do: true
   defp state_action?(action) when is_tuple(action), do: elem(action, 0) in @aura_actions
 
@@ -2616,6 +2625,38 @@ defmodule BezgelorWorld.Zone.Instance do
   # ClientSideInteraction answered yes): the activation counts.
   defp apply_state_action(state, _guid, {:unit_activated, player, unit_id}),
     do: unit_activated(state, player, unit_id)
+
+  # SetBusy: other players cannot activate the creature until the row's duration is over (or the
+  # default window, Spell.UnitEffects). The timer names the incarnation it was set for.
+  defp apply_state_action(state, guid, {:set_busy, unit_id, busy?, duration_ms}) do
+    case Creatures.get(state.zone_creatures, unit_id, now()) do
+      %{} = creature ->
+        if busy? do
+          ms = if duration_ms > 0, do: duration_ms, else: UnitEffects.default_busy_ms()
+          Process.send_after(self(), {:clear_busy, unit_id, Map.get(creature, :incarnation, 0)}, ms)
+        end
+
+        %{state | zone_creatures: Creatures.set_busy(state.zone_creatures, unit_id, busy?, guid)}
+
+      nil ->
+        state
+    end
+  end
+
+  # DespawnUnit: the creature leaves `delay_ms` after the cast (its leaving animation).
+  defp apply_state_action(state, _guid, {:despawn_unit, unit_id, delay_ms}) do
+    case Creatures.get(state.zone_creatures, unit_id, now()) do
+      %{} = creature when delay_ms > 0 ->
+        Process.send_after(self(), {:despawn_unit, unit_id, Map.get(creature, :incarnation, 0)}, delay_ms)
+        state
+
+      %{} ->
+        %{state | zone_creatures: Creatures.despawn_unit(state.zone_creatures, unit_id)}
+
+      nil ->
+        state
+    end
+  end
 
   # A QuestAdvanceObjective step of an activation cast: counts the unit once.
   defp apply_state_action(state, _guid, {:quest_advance_by_unit, target, quest_id, index, amount, unit_id}) do
@@ -2910,6 +2951,12 @@ defmodule BezgelorWorld.Zone.Instance do
             ScriptHooks.creature_cast_completed(state, guid, spell4_id, hit, &script_effect/2)
 
           action, state when elem(action, 0) in @aura_actions ->
+            apply_state_action(state, guid, action)
+
+          {:set_busy, _, _, _} = action, state ->
+            apply_state_action(state, guid, action)
+
+          {:despawn_unit, _, _} = action, state ->
             apply_state_action(state, guid, action)
 
           _other, state ->
@@ -4170,6 +4217,36 @@ defmodule BezgelorWorld.Zone.Instance do
       )
 
     %{visible_creatures: visible, unit: unit}
+  end
+
+  defp activate_unit_cast(state, guid, unit_id, client_cast_id) do
+    case ClientSideInteractions.spell(state.zone_creatures, unit_id) do
+      nil ->
+        case ClientSideInteractions.any_spell(state.zone_creatures, unit_id) do
+          # No activate spell: nothing to wait for.
+          nil ->
+            {:noreply,
+             state |> unit_activated(guid, unit_id) |> BezgelorWorld.Zone.Harvest.used(guid, unit_id)}
+
+          # A unit whose activate spell is a normal cast (the Hoverboard Projector's 86744,
+          # castMethod 0, 1500 ms): its effects run too - the hoverboard's SummonMount proxy
+          # grants and summons the board (bez-ox4). A harvest node is gathered at once: its
+          # nine activate spells are all the instant 1817, so the press is the success. Its
+          # own checks decide (tier, tool, range) and it credits the activation when they
+          # pass; casting the spell too would credit a node that was refused.
+          spell4_id ->
+            if harvest_node?(state, unit_id) do
+              {:noreply, BezgelorWorld.Zone.Harvest.used(state, guid, unit_id, &unit_activated/3)}
+            else
+              request = ClientSideInteractions.request(spell4_id, unit_id, client_cast_id)
+              {:noreply, update_caster(state, guid, &Caster.cast(&1, request, &2, now()))}
+            end
+        end
+
+      spell4_id ->
+        request = ClientSideInteractions.request(spell4_id, unit_id, client_cast_id)
+        {:noreply, update_caster(state, guid, &Caster.cast(&1, request, &2, now()))}
+    end
   end
 
   # The activation of a unit counts: the unit's activate spell succeeded on it (the Caster's
