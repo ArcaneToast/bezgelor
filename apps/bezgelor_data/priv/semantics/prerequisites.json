@@ -2616,15 +2616,17 @@
    "next_experiment": "Read the inline case in FUN_1404a2100 for what it compares."
   },
   "59": {
-   "name": "Spell59",
-   "meaning": "Probably what the client's failure text says: 'Spell requirements not met'.",
-   "status": "hypothesis",
+   "name": "SpellStack",
+   "meaning": "The unit's stack count of the aura Spell4 objectId, compared with value (the stack count the unit holds of that spell).",
+   "status": "established",
    "hypotheses": [
     {
-     "statement": "The condition tests what the failure text names ('Spell requirements not met'); which field (objectId or value) it compares, and how, is not known",
-     "confidence": "low",
+     "statement": "The condition compares the unit's stack count of the aura Spell4 objectId with value",
+     "confidence": "high",
      "evidence": [
-      "PrerequisiteType.tbl 59"
+      "The Medic's Power Charge chain (bez-dwi): Discharge's proxy spell 80382 casts Power Charge 42569 while its stacks are under 2 (prerequisite 33154: objectId 42569, comparison <, value 2) and casts 80383 - whose VitalModifier proxy grants the Actuator and whose SpellForceRemove clears the charges - at exactly 2 (32921: 42569, Equal, 2); 42569's Spell4StackGroup 1450 has stackCap 2",
+      "592 of the 610 single-condition type-59 entries name a Spell4Aura id in objectId",
+      "counts and comparisons line up with the auras' stack caps"
      ],
      "counter_evidence": []
     }
@@ -2634,6 +2636,11 @@
      "kind": "client-table",
      "source": "PrerequisiteType.tbl 59 localizedTextIdError",
      "note": "failure text: 'Spell requirements not met'"
+    },
+    {
+     "kind": "data-correlation",
+     "source": "Prerequisite.tbl",
+     "note": "909 conditions; comparisons {1: 634, 2: 5, 3: 27, 4: 116, 5: 102, 6: 25}; the Medic Power Charge pair 33154 (< 2) / 32921 (== 2) reads as add-a-stack / spend-them with Spell4StackGroup 1450 stackCap 2"
     },
     {
      "kind": "client-decompile",
@@ -2651,10 +2658,20 @@
      "note": "909 conditions; comparisons {1: 634, 2: 5, 3: 27, 4: 116, 5: 102, 6: 25}"
     }
    ],
-   "consumers": [],
-   "tests": [],
-   "special_cases": [],
-   "next_experiment": "Read the inline case in FUN_1404a2100 for what it compares."
+   "consumers": [
+    "BezgelorWorld.Spell.Prerequisite"
+   ],
+   "tests": [
+    "apps/bezgelor_world/test/spell/prerequisite_test.exs",
+    "apps/bezgelor_world/test/spell/class_mechanics_test.exs"
+   ],
+   "special_cases": [
+    {
+     "case": "a unit without :aura_stacks",
+     "note": "each aura listed in :auras counts 1"
+    }
+   ],
+   "next_experiment": "Read the inline case in FUN_1404a2100 for how the client counts an aura's stacks (one application vs summed)."
   },
   "60": {
    "name": "Spell60",

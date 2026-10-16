@@ -54,6 +54,19 @@ defmodule BezgelorWorld.Spell.PrerequisiteTest do
     assert Prerequisite.met?(19750, %{auras: [42908]})
   end
 
+  test "type 59 counts an aura's stacks (Discharge's Power Charge, bez-dwi)" do
+    # 33154: Power Charge 42569 stacks < 2; 32921: stacks == 2.
+    assert Prerequisite.met?(33154, %{auras: [], aura_stacks: %{}})
+    assert Prerequisite.met?(33154, %{auras: [42569], aura_stacks: %{42569 => 1}})
+    refute Prerequisite.met?(33154, %{auras: [42569], aura_stacks: %{42569 => 2}})
+
+    refute Prerequisite.met?(32921, %{auras: [42569], aura_stacks: %{42569 => 1}})
+    assert Prerequisite.met?(32921, %{auras: [42569], aura_stacks: %{42569 => 2}})
+
+    # Without :aura_stacks a listed aura counts 1.
+    assert Prerequisite.met?(33154, %{auras: [42569]})
+  end
+
   test "unknown prerequisites and unhandled types fail, as in NexusForever" do
     refute Prerequisite.met?(999_999_999, %{action_set: []})
 

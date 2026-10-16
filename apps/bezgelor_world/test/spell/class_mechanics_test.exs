@@ -95,6 +95,23 @@ defmodule BezgelorWorld.Spell.ClassMechanicsTest do
 
   defp drain(caster, unit, [], done, _world, _until), do: {caster, unit, Enum.reverse(done)}
 
+  # A lasting effect on the caster, as the zone keeps it (PlayerAuras): the
+  # aura container with its stacks, and the unit fields the spell pipeline
+  # reads back (Spell.Unit).
+  defp drain(caster, unit, [{t, {:apply_aura, guid, aura}} | rest], done, world, until)
+       when unit.guid == guid do
+    {container, _events} =
+      BezgelorWorld.Spell.Auras.add(Map.get(unit, :aura_container, %{}), aura, t)
+
+    unit =
+      unit
+      |> Map.put(:aura_container, container)
+      |> Map.put(:auras, Enum.map(Map.values(container), & &1.spell4_id))
+      |> Map.put(:aura_stacks, BezgelorWorld.Spell.Auras.stack_counts(container))
+
+    drain(caster, unit, rest, [{t, {:apply_aura, guid, aura}} | done], world, until)
+  end
+
   defp drain(caster, unit, [{t, action} | rest], done, world, until) do
     check(action)
     unit = apply_vital(unit, action)
@@ -464,6 +481,37 @@ defmodule BezgelorWorld.Spell.ClassMechanicsTest do
         Enum.each(actions, &check/1)
         assert spell in for(%{spell4: %{id: s}} <- Map.values(c.pending), do: s)
       end
+    end
+  end
+
+  # The Medic's Discharge (level 1, base 38201): the channel's damage spell
+  # 58832 proxies Power Charge (80382 -> 42569) per pulse while the caster's
+  # stacks of it are under 2 (Prerequisite type 59: 33154), and at 2 (32921)
+  # casts 80383, whose SpellForceRemove clears the charges and whose proxy
+  # 42568 ("Add 1 Power Core") grants the Actuator: VitalModifier vital 6 +1.
+  describe "Medic resource building" do
+    @discharge 38201
+
+    test "Discharge builds an Actuator every three pulses (Power Charge, bez-dwi)" do
+      target = creature(1, ahead(5.0))
+      unit = player(4, %{})
+
+      {_c, unit, timed} =
+        run(Caster.new(), %{spell4_base_id: @discharge, target_id: target.guid}, unit, 0, world([target]), 3_000)
+
+      # Power Charge stacks: two applied, then removed when the third pulse
+      # spends them (SpellForceRemove 80383 on 42569).
+      charges = for {t, {:apply_aura, _, %{spell4_id: 42569}}} <- timed, do: t
+      assert length(charges) == 2
+
+      removed = for {_t, {:remove_auras, g, {:spell4, 42569}, :removed, []}} <- timed, do: g
+      assert [guid] = removed
+
+      # The Actuator: a modify_vital of +1 to vital 6 (Resource1).
+      assert [{:modify_vital, ^guid, 6, 1}] =
+               for {_t, {:modify_vital, _g, _v, _d} = a} <- timed, do: a
+
+      assert unit.vitals[6] == 1
     end
   end
 end

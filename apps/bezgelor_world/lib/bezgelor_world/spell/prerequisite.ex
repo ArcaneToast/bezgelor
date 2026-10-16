@@ -35,6 +35,16 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       list). NexusForever has the type but no handler. It gates resource
       builders: Flak Cannon's and Pulse Blast's Volatility (903), Mind Over
       Body's Psi Point (5060), so they build only in combat as in WildStar.
+    * 59 SpellStack - the unit's stack count of the aura Spell4 `objectId`,
+      compared with `value`. NexusForever names it Spell59 ("Spell
+      requirements not met") with no check. The Medic's Power Charge is the
+      evidence chain: Discharge's proxy spell 80382 casts "Power Charge"
+      42569 while its stacks are under 2 (prerequisite 33154: 42569, <, 2)
+      and casts 80383 - whose VitalModifier grants the Actuator and whose
+      SpellForceRemove clears the charges - at exactly 2 (32921: 42569,
+      Equal, 2). 592 of the 610 type-59 conditions name a Spell4Aura id.
+      The count is `:aura_stacks` (`%{spell4_id => stacks}`, `Spell.Unit`);
+      without it, a spell listed in `:auras` counts 1.
     * 19 TradeSkillProfession ("You must have the correct tradeskill tier") -
       `objectId` is a TradeskillTier row; the unit's tier in that row's
       tradeskill (`:tradeskills`, `%{tradeskill_id => tier}`, 0 without it) is
@@ -109,6 +119,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @type_item_family 133
   @type_item_category 134
   @type_item_level 137
+  @type_spell_stack 59
 
   # Every type with a rule below (the semantic registry's consumers list,
   # apps/bezgelor_data/priv/semantics/prerequisites.json, names this module for them).
@@ -140,7 +151,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
                    @type_action_set_spell_base,
                    @type_faction,
                    @type_base_faction,
-                   @type_purchased_title
+                   @type_spell_stack,
                  ])
 
   # PrerequisiteComparison as the client's evaluator reads it (WildStar64.exe
@@ -252,6 +263,18 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   # UnderSpell (designed).
   defp condition_met?({@type_unknown50, comparison, _object_id, spell4_id}, unit),
     do: compare_membership(comparison, spell4_id, Map.get(unit, :auras, []) ++ Map.get(unit, :amps, []))
+
+  # Spell59: the unit's stack count of the aura Spell4 `objectId` compared
+  # with `value` (the moduledoc's evidence: Discharge's 33154 / 32921 on
+  # Power Charge 42569, stacks < 2 to add one, Equal 2 to spend them).
+  # :aura_stacks is the count; without it a listed aura counts 1 (an
+  # unstacked aura and a unit the zone hasn't given the map to).
+  defp condition_met?({@type_spell_stack, comparison, spell4_id, value}, unit) do
+    stacks = Map.get(unit, :aura_stacks) || stacks_from_auras(unit)
+    compare_value(comparison, Map.get(stacks, spell4_id, 0), value)
+  end
+
+
 
   # Unknown64: objectId a resource slot (0..7, Vital Resource0 = 5 + slot),
   # value the amount: Spell Surge's buff persists while Spell Power (slot 4)
@@ -427,6 +450,11 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   defp condition_met?({type, _comparison, _object_id, _value}, _unit) do
     Logger.debug("Unhandled prerequisite type #{type}")
     :unhandled
+  end
+
+  # A unit without :aura_stacks: each aura it lists counts 1.
+  defp stacks_from_auras(unit) do
+    unit |> Map.get(:auras, []) |> Enum.uniq() |> Map.new(&{&1, 1})
   end
 
   defp nested_met?(id, _unit) when id in [0, nil], do: false

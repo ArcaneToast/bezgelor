@@ -3627,6 +3627,7 @@ defmodule BezgelorWorld.Zone.Instance do
     entity
     |> Unit.from_player(info.character, properties, info.spells, info.vitals)
     |> Map.put(:auras, Enum.map(auras, & &1.spell4_id))
+    |> Map.put(:aura_stacks, BezgelorWorld.Spell.Auras.stack_counts(Map.get(info, :auras, %{})))
     |> Map.put(:cc_states, BezgelorWorld.Spell.Auras.cc_states(Map.get(info, :auras, %{})))
     |> Map.put(:absorb, PlayerResources.absorb_left(info, now()))
     |> Map.put(:duel_opponent, info[:duel_opponent])

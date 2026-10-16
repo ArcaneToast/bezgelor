@@ -201,6 +201,21 @@ defmodule BezgelorWorld.Spell.Auras do
   end
 
   @doc """
+  The stack count of each Spell4 in the container, applications summed:
+  `%{spell4_id => stacks}` (SpellStack prerequisites, `Spell.Prerequisite`
+  type 59, read Power Charge's stacks off the holder).
+  """
+  @spec stack_counts(t()) :: %{non_neg_integer() => non_neg_integer()}
+  def stack_counts(auras) do
+    auras
+    |> Map.values()
+    |> Enum.group_by(& &1.spell4_id)
+    |> Map.new(fn {spell4_id, applications} ->
+      {spell4_id, applications |> Enum.map(&Map.get(&1, :stacks, 1)) |> Enum.sum()}
+    end)
+  end
+
+  @doc """
   A predicate for `remove/4` from an effect's selector:
 
     * `{:spell4, id}`, `{:spell4_base, id}`, `{:spell_group, id}`
