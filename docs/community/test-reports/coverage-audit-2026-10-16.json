@@ -210,7 +210,7 @@
     },
     {
       "name": "Datachron Tracking Program",
-      "status": "at_risk",
+      "status": "ok",
       "quests": [
         {
           "how": "pushed",
@@ -220,20 +220,7 @@
       "item_id": 6912,
       "prerequisite": 0,
       "spell4_id": 24037,
-      "reasons": [
-        {
-          "code": "item_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51"
-          ],
-          "types": [
-            81
-          ],
-          "detail": "ItemSpecial spell 24037 has effect types no handler runs: RavelSignal 0x51",
-          "spell": 24037
-        }
-      ],
+      "reasons": [],
       "usable": true
     },
     {
@@ -381,8 +368,8 @@
     "path_missions": 464,
     "quests": 810,
     "objectives": 1392,
-    "quests_ok": 611,
-    "quests_at_risk": 94,
+    "quests_ok": 674,
+    "quests_at_risk": 31,
     "quests_blocked": 105,
     "path_missions_blocked": 11,
     "reasons": [
@@ -619,28 +606,6 @@
       },
       {
         "items": 0,
-        "key": "activate_spell_unhandled_effect: SetBusy 0x6B",
-        "severity": "at_risk",
-        "quests": 37,
-        "quest_ids": [
-          3668,
-          3781,
-          3786,
-          4523,
-          4528,
-          4749,
-          4961,
-          5101,
-          5584,
-          5593,
-          5595,
-          5641
-        ],
-        "missions": 0,
-        "example": "activate spells of 14124 (Imprisoned Survivor) have effect types no handler runs: SetBusy 0x6B"
-      },
-      {
-        "items": 0,
         "key": "target_too_few_spawns: activate",
         "severity": "at_risk",
         "quests": 34,
@@ -663,122 +628,6 @@
       },
       {
         "items": 0,
-        "key": "activate_spell_unhandled_effect: RavelSignal 0x51",
-        "severity": "at_risk",
-        "quests": 27,
-        "quest_ids": [
-          3930,
-          4741,
-          4760,
-          5261,
-          5514,
-          5604,
-          5627,
-          5643,
-          5696,
-          5697,
-          6306,
-          6623
-        ],
-        "missions": 0,
-        "example": "activate spells of 74772 (Departures Terminal: Crimson Isle), 74773 (Departures Terminal: Levian Bay) have effect types no handler runs: RavelSignal 0x51"
-      },
-      {
-        "items": 0,
-        "key": "activate_spell_unhandled_effect: DespawnUnit 0x61",
-        "severity": "at_risk",
-        "quests": 14,
-        "quest_ids": [
-          4523,
-          5101,
-          5584,
-          5643,
-          5652,
-          5666,
-          6297,
-          6304,
-          6580,
-          6593,
-          6594,
-          6662
-        ],
-        "missions": 0,
-        "example": "activate spells of 45535 (Infected Alchemist), 45537 (Infected Alchemist) have effect types no handler runs: DespawnUnit 0x61, SetBusy 0x6B"
-      },
-      {
-        "items": 0,
-        "key": "quest_ability_unhandled_effect: RavelSignal 0x51",
-        "severity": "at_risk",
-        "quests": 10,
-        "quest_ids": [
-          5625,
-          5626,
-          6660,
-          6674,
-          6805,
-          6881,
-          6918,
-          6975,
-          7023,
-          8825
-        ],
-        "missions": 0,
-        "example": "quest ability spell 34448 (objective 10349) has effect types no handler runs: RavelSignal 0x51"
-      },
-      {
-        "items": 0,
-        "key": "activate_spell_unhandled_effect: FullScreenEffect 0x5F",
-        "severity": "at_risk",
-        "quests": 6,
-        "quest_ids": [
-          10520,
-          10523,
-          10525,
-          10526,
-          10540,
-          10541
-        ],
-        "missions": 0,
-        "example": "activate spells of 73745 (Cryo Projector) have effect types no handler runs: FullScreenEffect 0x5F"
-      },
-      {
-        "items": 0,
-        "key": "activate_spell_unhandled_effect: Disguise 0x1F",
-        "severity": "at_risk",
-        "quests": 2,
-        "quest_ids": [
-          6580,
-          6665
-        ],
-        "missions": 0,
-        "example": "activate spells of 30920 (Aurin Transmorph Shroom) have effect types no handler runs: Disguise 0x1F"
-      },
-      {
-        "items": 0,
-        "key": "quest_ability_unhandled_effect: DespawnUnit 0x61",
-        "severity": "at_risk",
-        "quests": 2,
-        "quest_ids": [
-          6647,
-          8825
-        ],
-        "missions": 0,
-        "example": "quest ability spell 45764 (objective 15851) has effect types no handler runs: RavelSignal 0x51, DespawnUnit 0x61"
-      },
-      {
-        "items": 0,
-        "key": "quest_ability_unhandled_effect: SetBusy 0x6B",
-        "severity": "at_risk",
-        "quests": 2,
-        "quest_ids": [
-          6625,
-          6881
-        ],
-        "missions": 0,
-        "example": "quest ability spell 34684 (objective 12521) has effect types no handler runs: SetBusy 0x6B"
-      },
-      {
-        "items": 0,
         "key": "quest_ability_unhandled_effect: SummonCreature 0x15",
         "severity": "at_risk",
         "quests": 2,
@@ -787,7 +636,7 @@
           7023
         ],
         "missions": 0,
-        "example": "quest ability spell 36715 (objective 12879) has effect types no handler runs: SummonCreature 0x15, RavelSignal 0x51"
+        "example": "quest ability spell 36715 (objective 12879) has effect types no handler runs: SummonCreature 0x15"
       },
       {
         "items": 0,
@@ -798,7 +647,7 @@
           5697
         ],
         "missions": 0,
-        "example": "activate spells of 25036 (Trapped Scanbot) have effect types no handler runs: RavelSignal 0x51, ChangeDisplayName 0x52"
+        "example": "activate spells of 25036 (Trapped Scanbot) have effect types no handler runs: ChangeDisplayName 0x52"
       },
       {
         "items": 0,
@@ -809,16 +658,7 @@
           6982
         ],
         "missions": 0,
-        "example": "activate spells of 32974 (Deactivated Zeta Agent) have effect types no handler runs: FacilityModification 0x47, RavelSignal 0x51, SetBusy 0x6B"
-      },
-      {
-        "items": 1,
-        "key": "item_spell_unhandled_effect: RavelSignal 0x51",
-        "severity": "at_risk",
-        "quests": 0,
-        "quest_ids": [],
-        "missions": 0,
-        "example": "ItemSpecial spell 24037 has effect types no handler runs: RavelSignal 0x51"
+        "example": "activate spells of 32974 (Deactivated Zeta Agent) have effect types no handler runs: FacilityModification 0x47"
       },
       {
         "items": 0,
@@ -829,7 +669,7 @@
           5626
         ],
         "missions": 0,
-        "example": "quest ability spell 30873 (objective 8389) has effect types no handler runs: RavelSignal 0x51, ChangeDisplayName 0x52"
+        "example": "quest ability spell 30873 (objective 8389) has effect types no handler runs: ChangeDisplayName 0x52"
       },
       {
         "items": 0,
@@ -840,52 +680,52 @@
           6881
         ],
         "missions": 0,
-        "example": "quest ability spell 36212 (objective 12612) has effect types no handler runs: FactionSet 0x9, RavelSignal 0x51, SetBusy 0x6B"
+        "example": "quest ability spell 36212 (objective 12612) has effect types no handler runs: FactionSet 0x9"
       }
     ],
     "items_usable": 11,
     "items_blocked": 0,
-    "items_at_risk": 1,
+    "items_at_risk": 0,
     "per_zone": [
       {
         "blocked": 0,
         "name": "Tutorial (New Player Experience)",
-        "ok": 3,
+        "ok": 10,
         "zone": "tutorial",
         "path_missions": 0,
         "quests": 10,
         "path_missions_blocked": 0,
-        "at_risk": 7
+        "at_risk": 0
       },
       {
         "blocked": 11,
         "name": "Northern Wilds",
-        "ok": 23,
+        "ok": 24,
         "zone": "northern_wilds",
         "path_missions": 13,
         "quests": 36,
         "path_missions_blocked": 0,
-        "at_risk": 2
+        "at_risk": 1
       },
       {
         "blocked": 10,
         "name": "Everstar Grove",
-        "ok": 22,
+        "ok": 26,
         "zone": "everstar_grove",
         "path_missions": 13,
         "quests": 36,
         "path_missions_blocked": 0,
-        "at_risk": 4
+        "at_risk": 0
       },
       {
         "blocked": 8,
         "name": "Crimson Isle",
-        "ok": 25,
+        "ok": 29,
         "zone": "crimson_isle",
         "path_missions": 14,
         "quests": 37,
         "path_missions_blocked": 0,
-        "at_risk": 4
+        "at_risk": 0
       },
       {
         "blocked": 11,
@@ -900,82 +740,82 @@
       {
         "blocked": 9,
         "name": "Algoroc",
-        "ok": 100,
+        "ok": 104,
         "zone": "algoroc",
         "path_missions": 60,
         "quests": 118,
         "path_missions_blocked": 2,
-        "at_risk": 9
+        "at_risk": 5
       },
       {
         "blocked": 8,
         "name": "Celestion",
-        "ok": 96,
+        "ok": 115,
         "zone": "celestion",
         "path_missions": 59,
         "quests": 130,
         "path_missions_blocked": 0,
-        "at_risk": 26
+        "at_risk": 7
       },
       {
         "blocked": 19,
         "name": "Deradune",
-        "ok": 114,
+        "ok": 120,
         "zone": "deradune",
         "path_missions": 59,
         "quests": 146,
         "path_missions_blocked": 1,
-        "at_risk": 13
+        "at_risk": 7
       },
       {
         "blocked": 8,
         "name": "Ellevar",
-        "ok": 93,
+        "ok": 102,
         "zone": "ellevar",
         "path_missions": 59,
         "quests": 116,
         "path_missions_blocked": 4,
-        "at_risk": 15
+        "at_risk": 6
       },
       {
         "blocked": 4,
         "name": "Galeras (to level 15)",
-        "ok": 46,
+        "ok": 50,
         "zone": "galeras",
         "path_missions": 79,
         "quests": 56,
         "path_missions_blocked": 1,
-        "at_risk": 6
+        "at_risk": 2
       },
       {
         "blocked": 3,
         "name": "Auroria (to level 15)",
-        "ok": 40,
+        "ok": 43,
         "zone": "auroria",
         "path_missions": 79,
         "quests": 48,
         "path_missions_blocked": 2,
-        "at_risk": 5
+        "at_risk": 2
       },
       {
         "blocked": 7,
         "name": "Thayd",
-        "ok": 15,
+        "ok": 16,
         "zone": "thayd",
         "path_missions": 8,
         "quests": 23,
         "path_missions_blocked": 1,
-        "at_risk": 1
+        "at_risk": 0
       },
       {
         "blocked": 7,
         "name": "Illium",
-        "ok": 10,
+        "ok": 11,
         "zone": "illium",
         "path_missions": 8,
         "quests": 18,
         "path_missions_blocked": 0,
-        "at_risk": 1
+        "at_risk": 0
       }
     ],
     "path_missions_ok": 453
@@ -7187,7 +7027,7 @@
     },
     {
       "id": 10520,
-      "status": "at_risk",
+      "status": "ok",
       "level": 2,
       "title": "Deconstruct the Construct",
       "zone": "tutorial",
@@ -7252,24 +7092,12 @@
           "count": 1,
           "data": 5998,
           "id": 21298,
-          "status": "at_risk",
+          "status": "ok",
           "type": 17,
           "text": "Interact with the $(creature=73745) to end simulation",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "FullScreenEffect 0x5F"
-              ],
-              "types": [
-                95
-              ],
-              "detail": "activate spells of 73745 (Cryo Projector) have effect types no handler runs: FullScreenEffect 0x5F"
-            }
-          ],
+          "reasons": [],
           "type_name": "EnterZone",
           "route": "zone",
           "target_group": 0
@@ -7282,19 +7110,7 @@
         73491,
         74812
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "FullScreenEffect 0x5F"
-          ],
-          "types": [
-            95
-          ],
-          "detail": "activate spells of 73745 (Cryo Projector) have effect types no handler runs: FullScreenEffect 0x5F"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -7364,7 +7180,7 @@
     },
     {
       "id": 10523,
-      "status": "at_risk",
+      "status": "ok",
       "level": 2,
       "title": "Deconstruct the Construct",
       "zone": "tutorial",
@@ -7429,24 +7245,12 @@
           "count": 1,
           "data": 5999,
           "id": 21311,
-          "status": "at_risk",
+          "status": "ok",
           "type": 17,
           "text": "Interact with the $(creature=73745) to end simulation",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "FullScreenEffect 0x5F"
-              ],
-              "types": [
-                95
-              ],
-              "detail": "activate spells of 73745 (Cryo Projector) have effect types no handler runs: FullScreenEffect 0x5F"
-            }
-          ],
+          "reasons": [],
           "type_name": "EnterZone",
           "route": "zone",
           "target_group": 0
@@ -7459,19 +7263,7 @@
         74861,
         74863
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "FullScreenEffect 0x5F"
-          ],
-          "types": [
-            95
-          ],
-          "detail": "activate spells of 73745 (Cryo Projector) have effect types no handler runs: FullScreenEffect 0x5F"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -7479,7 +7271,7 @@
     },
     {
       "id": 10525,
-      "status": "at_risk",
+      "status": "ok",
       "level": 2,
       "title": "A Claim to Stake",
       "zone": "tutorial",
@@ -7488,24 +7280,12 @@
           "count": 1,
           "data": 4965,
           "id": 21344,
-          "status": "at_risk",
+          "status": "ok",
           "type": 17,
           "text": "Interact with the $(creature=73741) to continue",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "FullScreenEffect 0x5F"
-              ],
-              "types": [
-                95
-              ],
-              "detail": "activate spells of 73741 (Housing Projector) have effect types no handler runs: FullScreenEffect 0x5F"
-            }
-          ],
+          "reasons": [],
           "type_name": "EnterZone",
           "route": "zone",
           "target_group": 0
@@ -7587,19 +7367,7 @@
       "receivers": [
         73421
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "FullScreenEffect 0x5F"
-          ],
-          "types": [
-            95
-          ],
-          "detail": "activate spells of 73741 (Housing Projector) have effect types no handler runs: FullScreenEffect 0x5F"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -7607,7 +7375,7 @@
     },
     {
       "id": 10526,
-      "status": "at_risk",
+      "status": "ok",
       "level": 2,
       "title": "A Claim to Stake",
       "zone": "tutorial",
@@ -7616,24 +7384,12 @@
           "count": 1,
           "data": 4965,
           "id": 21377,
-          "status": "at_risk",
+          "status": "ok",
           "type": 17,
           "text": "Interact with the $(creature=73741) to continue",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "FullScreenEffect 0x5F"
-              ],
-              "types": [
-                95
-              ],
-              "detail": "activate spells of 73741 (Housing Projector) have effect types no handler runs: FullScreenEffect 0x5F"
-            }
-          ],
+          "reasons": [],
           "type_name": "EnterZone",
           "route": "zone",
           "target_group": 0
@@ -7715,19 +7471,7 @@
       "receivers": [
         73421
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "FullScreenEffect 0x5F"
-          ],
-          "types": [
-            95
-          ],
-          "detail": "activate spells of 73741 (Housing Projector) have effect types no handler runs: FullScreenEffect 0x5F"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -7735,7 +7479,7 @@
     },
     {
       "id": 10540,
-      "status": "at_risk",
+      "status": "ok",
       "level": 2,
       "title": "Lots in Store!",
       "zone": "tutorial",
@@ -7758,24 +7502,12 @@
           "count": 1,
           "data": 4964,
           "id": 21373,
-          "status": "at_risk",
+          "status": "ok",
           "type": 17,
           "text": "Interact with the $(creature=73743) to continue",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "FullScreenEffect 0x5F"
-              ],
-              "types": [
-                95
-              ],
-              "detail": "activate spells of 73743 (Mission Projector) have effect types no handler runs: FullScreenEffect 0x5F"
-            }
-          ],
+          "reasons": [],
           "type_name": "EnterZone",
           "route": "zone",
           "target_group": 0
@@ -7801,19 +7533,7 @@
       "receivers": [
         73491
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "FullScreenEffect 0x5F"
-          ],
-          "types": [
-            95
-          ],
-          "detail": "activate spells of 73743 (Mission Projector) have effect types no handler runs: FullScreenEffect 0x5F"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -7821,7 +7541,7 @@
     },
     {
       "id": 10541,
-      "status": "at_risk",
+      "status": "ok",
       "level": 2,
       "title": "Lots in Store!",
       "zone": "tutorial",
@@ -7844,24 +7564,12 @@
           "count": 1,
           "data": 4964,
           "id": 21376,
-          "status": "at_risk",
+          "status": "ok",
           "type": 17,
           "text": "Interact with the $(creature=73743) to continue",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "FullScreenEffect 0x5F"
-              ],
-              "types": [
-                95
-              ],
-              "detail": "activate spells of 73743 (Mission Projector) have effect types no handler runs: FullScreenEffect 0x5F"
-            }
-          ],
+          "reasons": [],
           "type_name": "EnterZone",
           "route": "zone",
           "target_group": 0
@@ -7887,19 +7595,7 @@
       "receivers": [
         74861
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "FullScreenEffect 0x5F"
-          ],
-          "types": [
-            95
-          ],
-          "detail": "activate spells of 73743 (Mission Projector) have effect types no handler runs: FullScreenEffect 0x5F"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -8019,7 +7715,7 @@
     },
     {
       "id": 10530,
-      "status": "at_risk",
+      "status": "ok",
       "level": 3,
       "title": "Bon Voyage",
       "zone": "tutorial",
@@ -8042,24 +7738,12 @@
           "count": 1,
           "data": 14387,
           "id": 21348,
-          "status": "at_risk",
+          "status": "ok",
           "type": 23,
           "text": "Travel to Nexus",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51"
-              ],
-              "types": [
-                81
-              ],
-              "detail": "activate spells of 74772 (Departures Terminal: Crimson Isle), 74773 (Departures Terminal: Levian Bay) have effect types no handler runs: RavelSignal 0x51"
-            }
-          ],
+          "reasons": [],
           "type_name": "ActivateTargetGroup",
           "route": "event",
           "target_group": 14387
@@ -8068,24 +7752,12 @@
           "count": 1,
           "data": 14387,
           "id": 21349,
-          "status": "optional",
+          "status": "ok",
           "type": 23,
           "text": "Choose Levian Bay",
           "plan": "activate",
           "optional": true,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51"
-              ],
-              "types": [
-                81
-              ],
-              "detail": "activate spells of 74772 (Departures Terminal: Crimson Isle), 74773 (Departures Terminal: Levian Bay) have effect types no handler runs: RavelSignal 0x51"
-            }
-          ],
+          "reasons": [],
           "type_name": "ActivateTargetGroup",
           "route": "event",
           "target_group": 0
@@ -8094,24 +7766,12 @@
           "count": 1,
           "data": 14387,
           "id": 21350,
-          "status": "optional",
+          "status": "ok",
           "type": 23,
           "text": "Choose Crimson Isle",
           "plan": "activate",
           "optional": true,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51"
-              ],
-              "types": [
-                81
-              ],
-              "detail": "activate spells of 74772 (Departures Terminal: Crimson Isle), 74773 (Departures Terminal: Levian Bay) have effect types no handler runs: RavelSignal 0x51"
-            }
-          ],
+          "reasons": [],
           "type_name": "ActivateTargetGroup",
           "route": "event",
           "target_group": 0
@@ -8159,39 +7819,6 @@
         53620
       ],
       "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51"
-          ],
-          "types": [
-            81
-          ],
-          "detail": "activate spells of 74772 (Departures Terminal: Crimson Isle), 74773 (Departures Terminal: Levian Bay) have effect types no handler runs: RavelSignal 0x51"
-        },
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51"
-          ],
-          "types": [
-            81
-          ],
-          "detail": "activate spells of 74772 (Departures Terminal: Crimson Isle), 74773 (Departures Terminal: Levian Bay) have effect types no handler runs: RavelSignal 0x51"
-        },
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51"
-          ],
-          "types": [
-            81
-          ],
-          "detail": "activate spells of 74772 (Departures Terminal: Crimson Isle), 74773 (Departures Terminal: Levian Bay) have effect types no handler runs: RavelSignal 0x51"
-        },
         {
           "code": "target_no_spawn",
           "severity": "blocked",
@@ -9101,17 +8728,6 @@
               ],
               "detail": "objective 4745 needs 5 activations of distinct units, but 14124 (Imprisoned Survivor) have only 2 spawn(s)",
               "places": 2
-            },
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "SetBusy 0x6B"
-              ],
-              "types": [
-                107
-              ],
-              "detail": "activate spells of 14124 (Imprisoned Survivor) have effect types no handler runs: SetBusy 0x6B"
             }
           ],
           "type_name": "ActivateEntity",
@@ -9148,17 +8764,6 @@
           ],
           "detail": "objective 4745 needs 5 activations of distinct units, but 14124 (Imprisoned Survivor) have only 2 spawn(s)",
           "places": 2
-        },
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "SetBusy 0x6B"
-          ],
-          "types": [
-            107
-          ],
-          "detail": "activate spells of 14124 (Imprisoned Survivor) have effect types no handler runs: SetBusy 0x6B"
         }
       ],
       "factions": [
@@ -9632,7 +9237,7 @@
     },
     {
       "id": 3781,
-      "status": "at_risk",
+      "status": "ok",
       "level": 5,
       "title": "Captives of the Dominion",
       "zone": "northern_wilds",
@@ -9641,24 +9246,12 @@
           "count": 3,
           "data": 2143,
           "id": 4880,
-          "status": "at_risk",
+          "status": "ok",
           "type": 5,
           "text": "Rescue $m(creature=12537)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "SetBusy 0x6B"
-              ],
-              "types": [
-                107
-              ],
-              "detail": "activate spells of 12537 (Captive Exile Soldier), 21015 (Captive Exile Soldier), 21016 (Captive Exile Soldier) have effect types no handler runs: SetBusy 0x6B"
-            }
-          ],
+          "reasons": [],
           "type_name": "ActivateEntity",
           "route": "event",
           "target_group": 2143
@@ -9671,19 +9264,7 @@
         12959,
         16622
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "SetBusy 0x6B"
-          ],
-          "types": [
-            107
-          ],
-          "detail": "activate spells of 12537 (Captive Exile Soldier), 21015 (Captive Exile Soldier), 21016 (Captive Exile Soldier) have effect types no handler runs: SetBusy 0x6B"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -9744,7 +9325,7 @@
     },
     {
       "id": 6296,
-      "status": "at_risk",
+      "status": "ok",
       "level": 3,
       "title": "Nature's Uprising",
       "zone": "everstar_grove",
@@ -9767,24 +9348,12 @@
           "count": 4,
           "data": 27768,
           "id": 9659,
-          "status": "at_risk",
+          "status": "ok",
           "type": 12,
           "text": "Rescue Exiles from $m(creature=27768)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "SetBusy 0x6B"
-              ],
-              "types": [
-                107
-              ],
-              "detail": "activate spells of 27768 (Bramble Trap) have effect types no handler runs: SetBusy 0x6B"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 0
@@ -9810,19 +9379,7 @@
       "receivers": [
         45639
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "SetBusy 0x6B"
-          ],
-          "types": [
-            107
-          ],
-          "detail": "activate spells of 27768 (Bramble Trap) have effect types no handler runs: SetBusy 0x6B"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -9867,19 +9424,6 @@
               ],
               "detail": "objective 9666 needs 4 activations of distinct units, but 45535 (Infected Alchemist), 45537 (Infected Alchemist) have only 2 spawn(s)",
               "places": 2
-            },
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "DespawnUnit 0x61",
-                "SetBusy 0x6B"
-              ],
-              "types": [
-                97,
-                107
-              ],
-              "detail": "activate spells of 45535 (Infected Alchemist), 45537 (Infected Alchemist) have effect types no handler runs: DespawnUnit 0x61, SetBusy 0x6B"
             }
           ],
           "type_name": "ActivateTargetGroup",
@@ -9908,19 +9452,6 @@
           ],
           "detail": "objective 9666 needs 4 activations of distinct units, but 45535 (Infected Alchemist), 45537 (Infected Alchemist) have only 2 spawn(s)",
           "places": 2
-        },
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "DespawnUnit 0x61",
-            "SetBusy 0x6B"
-          ],
-          "types": [
-            97,
-            107
-          ],
-          "detail": "activate spells of 45535 (Infected Alchemist), 45537 (Infected Alchemist) have effect types no handler runs: DespawnUnit 0x61, SetBusy 0x6B"
         }
       ],
       "factions": [
@@ -10852,7 +10383,7 @@
     },
     {
       "id": 6304,
-      "status": "at_risk",
+      "status": "ok",
       "level": 4,
       "title": "Save the Keepers",
       "zone": "everstar_grove",
@@ -10861,26 +10392,12 @@
           "count": 5,
           "data": 28092,
           "id": 9678,
-          "status": "at_risk",
+          "status": "ok",
           "type": 12,
           "text": "Rescue $m(creature=28092)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "DespawnUnit 0x61",
-                "SetBusy 0x6B"
-              ],
-              "types": [
-                97,
-                107
-              ],
-              "detail": "activate spells of 28092 (Livingroot Keeper) have effect types no handler runs: DespawnUnit 0x61, SetBusy 0x6B"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 0
@@ -10892,21 +10409,7 @@
       "receivers": [
         28789
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "DespawnUnit 0x61",
-            "SetBusy 0x6B"
-          ],
-          "types": [
-            97,
-            107
-          ],
-          "detail": "activate spells of 28092 (Livingroot Keeper) have effect types no handler runs: DespawnUnit 0x61, SetBusy 0x6B"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -10962,7 +10465,7 @@
     },
     {
       "id": 6306,
-      "status": "at_risk",
+      "status": "ok",
       "level": 4,
       "title": "Mender Bender",
       "zone": "everstar_grove",
@@ -10971,24 +10474,12 @@
           "count": 1,
           "data": 36125,
           "id": 9685,
-          "status": "at_risk",
+          "status": "ok",
           "type": 12,
           "text": "Awaken the first $(creature=36125)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51"
-              ],
-              "types": [
-                81
-              ],
-              "detail": "activate spells of 36125 (Livingroot Mender) have effect types no handler runs: RavelSignal 0x51"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 0
@@ -10997,24 +10488,12 @@
           "count": 1,
           "data": 36124,
           "id": 13586,
-          "status": "at_risk",
+          "status": "ok",
           "type": 12,
           "text": "Awaken the second $(creature=36124)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51"
-              ],
-              "types": [
-                81
-              ],
-              "detail": "activate spells of 36124 (Livingroot Mender) have effect types no handler runs: RavelSignal 0x51"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 0
@@ -11023,24 +10502,12 @@
           "count": 1,
           "data": 28278,
           "id": 13587,
-          "status": "at_risk",
+          "status": "ok",
           "type": 12,
           "text": "Awaken the final $(creature=28278)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51"
-              ],
-              "types": [
-                81
-              ],
-              "detail": "activate spells of 28278 (Livingroot Mender) have effect types no handler runs: RavelSignal 0x51"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 0
@@ -11052,41 +10519,7 @@
       "receivers": [
         28789
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51"
-          ],
-          "types": [
-            81
-          ],
-          "detail": "activate spells of 36125 (Livingroot Mender) have effect types no handler runs: RavelSignal 0x51"
-        },
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51"
-          ],
-          "types": [
-            81
-          ],
-          "detail": "activate spells of 36124 (Livingroot Mender) have effect types no handler runs: RavelSignal 0x51"
-        },
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51"
-          ],
-          "types": [
-            81
-          ],
-          "detail": "activate spells of 28278 (Livingroot Mender) have effect types no handler runs: RavelSignal 0x51"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -11377,7 +10810,7 @@
     },
     {
       "id": 7539,
-      "status": "at_risk",
+      "status": "ok",
       "level": 5,
       "title": "By the Throat",
       "zone": "everstar_grove",
@@ -11400,24 +10833,12 @@
           "count": 3,
           "data": 4429,
           "id": 13652,
-          "status": "at_risk",
+          "status": "ok",
           "type": 14,
           "text": "Deactivate $m(creature=36248)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51"
-              ],
-              "types": [
-                81
-              ],
-              "detail": "activate spells of 36248 (Firestorm Assault Deforester) have effect types no handler runs: RavelSignal 0x51"
-            }
-          ],
+          "reasons": [],
           "type_name": "ActivateTargetGroupChecklist",
           "route": "event",
           "target_group": 4429
@@ -11429,19 +10850,7 @@
       "receivers": [
         27732
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51"
-          ],
-          "types": [
-            81
-          ],
-          "detail": "activate spells of 36248 (Firestorm Assault Deforester) have effect types no handler runs: RavelSignal 0x51"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -11626,7 +11035,7 @@
     },
     {
       "id": 5584,
-      "status": "at_risk",
+      "status": "ok",
       "level": 3,
       "title": "Venomous Intent",
       "zone": "crimson_isle",
@@ -11635,26 +11044,12 @@
           "count": 5,
           "data": 24215,
           "id": 8234,
-          "status": "at_risk",
+          "status": "ok",
           "type": 12,
           "text": "Rescue the $m(creature=24215)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "DespawnUnit 0x61",
-                "SetBusy 0x6B"
-              ],
-              "types": [
-                97,
-                107
-              ],
-              "detail": "activate spells of 24215 (Trapped Assistant) have effect types no handler runs: DespawnUnit 0x61, SetBusy 0x6B"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 0
@@ -11680,21 +11075,7 @@
       "receivers": [
         24208
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "DespawnUnit 0x61",
-            "SetBusy 0x6B"
-          ],
-          "types": [
-            97,
-            107
-          ],
-          "detail": "activate spells of 24215 (Trapped Assistant) have effect types no handler runs: DespawnUnit 0x61, SetBusy 0x6B"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -11702,7 +11083,7 @@
     },
     {
       "id": 5593,
-      "status": "at_risk",
+      "status": "ok",
       "level": 3,
       "title": "Mind the Mines, Scrap the Scrab",
       "zone": "crimson_isle",
@@ -11711,24 +11092,12 @@
           "count": 3,
           "data": 24251,
           "id": 8247,
-          "status": "at_risk",
+          "status": "ok",
           "type": 5,
           "text": "Disarm $m(creature=24251)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "SetBusy 0x6B"
-              ],
-              "types": [
-                107
-              ],
-              "detail": "activate spells of 24251 (Exile Mine) have effect types no handler runs: SetBusy 0x6B"
-            }
-          ],
+          "reasons": [],
           "type_name": "ActivateEntity",
           "route": "spell_effect",
           "target_group": 4508
@@ -11754,19 +11123,7 @@
       "receivers": [
         24187
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "SetBusy 0x6B"
-          ],
-          "types": [
-            107
-          ],
-          "detail": "activate spells of 24251 (Exile Mine) have effect types no handler runs: SetBusy 0x6B"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -11774,7 +11131,7 @@
     },
     {
       "id": 5595,
-      "status": "at_risk",
+      "status": "ok",
       "level": 3,
       "title": "Blood in the Sand",
       "zone": "crimson_isle",
@@ -11783,24 +11140,12 @@
           "count": 3,
           "data": 24251,
           "id": 8250,
-          "status": "at_risk",
+          "status": "ok",
           "type": 5,
           "text": "Disarm Exile Mines",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "SetBusy 0x6B"
-              ],
-              "types": [
-                107
-              ],
-              "detail": "activate spells of 24251 (Exile Mine) have effect types no handler runs: SetBusy 0x6B"
-            }
-          ],
+          "reasons": [],
           "type_name": "ActivateEntity",
           "route": "spell_effect",
           "target_group": 4508
@@ -11826,19 +11171,7 @@
       "receivers": [
         24158
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "SetBusy 0x6B"
-          ],
-          "types": [
-            107
-          ],
-          "detail": "activate spells of 24251 (Exile Mine) have effect types no handler runs: SetBusy 0x6B"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -12473,7 +11806,7 @@
     },
     {
       "id": 5604,
-      "status": "at_risk",
+      "status": "ok",
       "level": 4,
       "title": "Tactical Demolitions ",
       "zone": "crimson_isle",
@@ -12482,24 +11815,12 @@
           "count": 3,
           "data": 2546,
           "id": 8268,
-          "status": "at_risk",
+          "status": "ok",
           "type": 14,
           "text": "Destroy the $m(creature=24298)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51"
-              ],
-              "types": [
-                81
-              ],
-              "detail": "activate spells of 24298 (Exile Anti-Air Cannon) have effect types no handler runs: RavelSignal 0x51"
-            }
-          ],
+          "reasons": [],
           "type_name": "ActivateTargetGroupChecklist",
           "route": "event",
           "target_group": 0
@@ -12526,19 +11847,7 @@
         24187,
         24337
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51"
-          ],
-          "types": [
-            81
-          ],
-          "detail": "activate spells of 24298 (Exile Anti-Air Cannon) have effect types no handler runs: RavelSignal 0x51"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -14721,7 +14030,7 @@
     },
     {
       "id": 4523,
-      "status": "at_risk",
+      "status": "ok",
       "level": 6,
       "title": "Local Loftite Discoveries",
       "zone": "algoroc",
@@ -14730,26 +14039,12 @@
           "count": 3,
           "data": 16663,
           "id": 6174,
-          "status": "at_risk",
+          "status": "ok",
           "type": 12,
           "text": "Set Loftite Thumpers near loftite eruption sites",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "DespawnUnit 0x61",
-                "SetBusy 0x6B"
-              ],
-              "types": [
-                97,
-                107
-              ],
-              "detail": "activate spells of 16663 (Minor Loftite Eruption) have effect types no handler runs: DespawnUnit 0x61, SetBusy 0x6B"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 0
@@ -14761,21 +14056,7 @@
       "receivers": [
         13546
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "DespawnUnit 0x61",
-            "SetBusy 0x6B"
-          ],
-          "types": [
-            97,
-            107
-          ],
-          "detail": "activate spells of 16663 (Minor Loftite Eruption) have effect types no handler runs: DespawnUnit 0x61, SetBusy 0x6B"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -15622,7 +14903,7 @@
     },
     {
       "id": 4528,
-      "status": "at_risk",
+      "status": "ok",
       "level": 7,
       "title": "Bots Can't Swim",
       "zone": "algoroc",
@@ -15631,24 +14912,12 @@
           "count": 5,
           "data": 16649,
           "id": 6168,
-          "status": "at_risk",
+          "status": "ok",
           "type": 12,
           "text": "Initiate protocols on $m(creature=16649)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "SetBusy 0x6B"
-              ],
-              "types": [
-                107
-              ],
-              "detail": "activate spells of 16649 (Protostar Minebot) have effect types no handler runs: SetBusy 0x6B"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 1580
@@ -15660,19 +14929,7 @@
       "receivers": [
         16633
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "SetBusy 0x6B"
-          ],
-          "types": [
-            107
-          ],
-          "detail": "activate spells of 16649 (Protostar Minebot) have effect types no handler runs: SetBusy 0x6B"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -16174,7 +15431,7 @@
     },
     {
       "id": 3786,
-      "status": "at_risk",
+      "status": "ok",
       "level": 8,
       "title": "Technical Difficulties",
       "zone": "algoroc",
@@ -16183,24 +15440,12 @@
           "count": 4,
           "data": 16680,
           "id": 5854,
-          "status": "at_risk",
+          "status": "ok",
           "type": 12,
           "text": "Destroy $(creature=16680)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "SetBusy 0x6B"
-              ],
-              "types": [
-                107
-              ],
-              "detail": "activate spells of 16680 (Dominion Research Equipment) have effect types no handler runs: SetBusy 0x6B"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 0
@@ -16212,19 +15457,7 @@
       "receivers": [
         16664
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "SetBusy 0x6B"
-          ],
-          "types": [
-            107
-          ],
-          "detail": "activate spells of 16680 (Dominion Research Equipment) have effect types no handler runs: SetBusy 0x6B"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -17674,24 +16907,12 @@
           "count": 1,
           "data": 17463,
           "id": 7953,
-          "status": "at_risk",
+          "status": "ok",
           "type": 12,
           "text": "Use the Strange Lever",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51"
-              ],
-              "types": [
-                81
-              ],
-              "detail": "activate spells of 17463 (Strange Lever) have effect types no handler runs: RavelSignal 0x51"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 0
@@ -17753,17 +16974,6 @@
           "givers": [
             17635
           ]
-        },
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51"
-          ],
-          "types": [
-            81
-          ],
-          "detail": "activate spells of 17463 (Strange Lever) have effect types no handler runs: RavelSignal 0x51"
         }
       ],
       "factions": [
@@ -18003,7 +17213,7 @@
     },
     {
       "id": 4741,
-      "status": "at_risk",
+      "status": "ok",
       "level": 11,
       "title": "Breakout",
       "zone": "algoroc",
@@ -18012,24 +17222,12 @@
           "count": 1,
           "data": 17371,
           "id": 6546,
-          "status": "at_risk",
+          "status": "ok",
           "type": 12,
           "text": "Disable the first $(creature=17371)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51"
-              ],
-              "types": [
-                81
-              ],
-              "detail": "activate spells of 17371 (Grim Slave Pen Generator) have effect types no handler runs: RavelSignal 0x51"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 0
@@ -18038,24 +17236,12 @@
           "count": 1,
           "data": 17383,
           "id": 7624,
-          "status": "at_risk",
+          "status": "ok",
           "type": 12,
           "text": "Disable the second $(creature=17383)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51"
-              ],
-              "types": [
-                81
-              ],
-              "detail": "activate spells of 17383 (Grim Slave Pen Generator) have effect types no handler runs: RavelSignal 0x51"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 0
@@ -18064,24 +17250,12 @@
           "count": 1,
           "data": 17614,
           "id": 6608,
-          "status": "at_risk",
+          "status": "ok",
           "type": 12,
           "text": "Disable the third $(creature=17614)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51"
-              ],
-              "types": [
-                81
-              ],
-              "detail": "activate spells of 17614 (Grim Slave Pen Generator) have effect types no handler runs: RavelSignal 0x51"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 0
@@ -18094,41 +17268,7 @@
         13823,
         20303
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51"
-          ],
-          "types": [
-            81
-          ],
-          "detail": "activate spells of 17371 (Grim Slave Pen Generator) have effect types no handler runs: RavelSignal 0x51"
-        },
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51"
-          ],
-          "types": [
-            81
-          ],
-          "detail": "activate spells of 17383 (Grim Slave Pen Generator) have effect types no handler runs: RavelSignal 0x51"
-        },
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51"
-          ],
-          "types": [
-            81
-          ],
-          "detail": "activate spells of 17614 (Grim Slave Pen Generator) have effect types no handler runs: RavelSignal 0x51"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -19688,17 +18828,6 @@
               ],
               "detail": "objective 7647 needs 4 activations of distinct units, but 35249 (Cage Panel) have only 1 spawn(s)",
               "places": 1
-            },
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51"
-              ],
-              "types": [
-                81
-              ],
-              "detail": "activate spells of 35249 (Cage Panel) have effect types no handler runs: RavelSignal 0x51"
             }
           ],
           "type_name": "Unknown28",
@@ -19722,17 +18851,6 @@
           ],
           "detail": "objective 7647 needs 4 activations of distinct units, but 35249 (Cage Panel) have only 1 spawn(s)",
           "places": 1
-        },
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51"
-          ],
-          "types": [
-            81
-          ],
-          "detail": "activate spells of 35249 (Cage Panel) have effect types no handler runs: RavelSignal 0x51"
         }
       ],
       "factions": [
@@ -19799,19 +18917,6 @@
               ],
               "detail": "objective 16186 needs 5 activations of distinct units, but 51673 (Captured Scientist Egg Sac) have only 2 spawn(s)",
               "places": 2
-            },
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "DespawnUnit 0x61",
-                "SetBusy 0x6B"
-              ],
-              "types": [
-                97,
-                107
-              ],
-              "detail": "activate spells of 51673 (Captured Scientist Egg Sac) have effect types no handler runs: DespawnUnit 0x61, SetBusy 0x6B"
             }
           ],
           "type_name": "SucceedCSI",
@@ -19848,19 +18953,6 @@
           ],
           "detail": "objective 16186 needs 5 activations of distinct units, but 51673 (Captured Scientist Egg Sac) have only 2 spawn(s)",
           "places": 2
-        },
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "DespawnUnit 0x61",
-            "SetBusy 0x6B"
-          ],
-          "types": [
-            97,
-            107
-          ],
-          "detail": "activate spells of 51673 (Captured Scientist Egg Sac) have effect types no handler runs: DespawnUnit 0x61, SetBusy 0x6B"
         }
       ],
       "factions": [
@@ -20190,7 +19282,7 @@
     },
     {
       "id": 6674,
-      "status": "at_risk",
+      "status": "ok",
       "level": 6,
       "title": "Catch and Release",
       "zone": "celestion",
@@ -20199,24 +19291,12 @@
           "count": 5,
           "data": 3605,
           "id": 10345,
-          "status": "at_risk",
+          "status": "ok",
           "type": 23,
           "text": "Catch Singed critters in Emberwood",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "DespawnUnit 0x61"
-              ],
-              "types": [
-                97
-              ],
-              "detail": "activate spells of 30654 (Singed Jabbit), 30664 (Singed Splorg), 30666 (Singed Vind) have effect types no handler runs: DespawnUnit 0x61"
-            }
-          ],
+          "reasons": [],
           "type_name": "ActivateTargetGroup",
           "route": "event",
           "target_group": 3605
@@ -20225,25 +19305,12 @@
           "count": 5,
           "data": 34448,
           "id": 10349,
-          "status": "at_risk",
+          "status": "ok",
           "type": 11,
           "text": "Release Saved critters in a safe place",
           "plan": "spell",
           "optional": false,
-          "reasons": [
-            {
-              "code": "quest_ability_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51"
-              ],
-              "types": [
-                81
-              ],
-              "detail": "quest ability spell 34448 (objective 10349) has effect types no handler runs: RavelSignal 0x51",
-              "spell": 34448
-            }
-          ],
+          "reasons": [],
           "type_name": "SpellSuccess",
           "route": "spell",
           "target_group": 0
@@ -20252,24 +19319,12 @@
           "count": 6,
           "data": 906,
           "id": 10350,
-          "status": "optional",
+          "status": "ok",
           "type": 32,
           "text": null,
           "plan": "activate",
           "optional": true,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "DespawnUnit 0x61"
-              ],
-              "types": [
-                97
-              ],
-              "detail": "activate spells of 30654 (Singed Jabbit), 30664 (Singed Splorg), 30666 (Singed Vind) have effect types no handler runs: DespawnUnit 0x61"
-            }
-          ],
+          "reasons": [],
           "type_name": "VirtualCollect",
           "route": "event",
           "target_group": 3605
@@ -20281,42 +19336,7 @@
       "receivers": [
         30691
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "DespawnUnit 0x61"
-          ],
-          "types": [
-            97
-          ],
-          "detail": "activate spells of 30654 (Singed Jabbit), 30664 (Singed Splorg), 30666 (Singed Vind) have effect types no handler runs: DespawnUnit 0x61"
-        },
-        {
-          "code": "quest_ability_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51"
-          ],
-          "types": [
-            81
-          ],
-          "detail": "quest ability spell 34448 (objective 10349) has effect types no handler runs: RavelSignal 0x51",
-          "spell": 34448
-        },
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "DespawnUnit 0x61"
-          ],
-          "types": [
-            97
-          ],
-          "detail": "activate spells of 30654 (Singed Jabbit), 30664 (Singed Splorg), 30666 (Singed Vind) have effect types no handler runs: DespawnUnit 0x61"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -20578,7 +19598,7 @@
     },
     {
       "id": 6805,
-      "status": "at_risk",
+      "status": "ok",
       "level": 6,
       "title": "Journey to Woodhaven",
       "zone": "celestion",
@@ -20587,25 +19607,12 @@
           "count": 1,
           "data": 35424,
           "id": 11577,
-          "status": "at_risk",
+          "status": "ok",
           "type": 11,
           "text": "Call upon the Greenbough Guardians",
           "plan": "spell",
           "optional": false,
-          "reasons": [
-            {
-              "code": "quest_ability_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51"
-              ],
-              "types": [
-                81
-              ],
-              "detail": "quest ability spell 35424 (objective 11577) has effect types no handler runs: RavelSignal 0x51",
-              "spell": 35424
-            }
-          ],
+          "reasons": [],
           "type_name": "SpellSuccess",
           "route": "spell_effect",
           "target_group": 0
@@ -20614,24 +19621,12 @@
           "count": 1,
           "data": 31734,
           "id": 11578,
-          "status": "at_risk",
+          "status": "ok",
           "type": 12,
           "text": "Climb onto the Greenbough Guardian's back",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "SetBusy 0x6B"
-              ],
-              "types": [
-                107
-              ],
-              "detail": "activate spells of 31734 (Greenbough Guardian) have effect types no handler runs: SetBusy 0x6B"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 0
@@ -20640,24 +19635,12 @@
           "count": 1,
           "data": 0,
           "id": 11579,
-          "status": "at_risk",
+          "status": "ok",
           "type": 5,
           "text": "Travel to Woodhaven",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "SetBusy 0x6B"
-              ],
-              "types": [
-                107
-              ],
-              "detail": "activate spells of 47728 (Greenbough Guardian) have effect types no handler runs: SetBusy 0x6B"
-            }
-          ],
+          "reasons": [],
           "type_name": "ActivateEntity",
           "route": "event",
           "target_group": 7658
@@ -20669,42 +19652,7 @@
       "receivers": [
         30542
       ],
-      "reasons": [
-        {
-          "code": "quest_ability_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51"
-          ],
-          "types": [
-            81
-          ],
-          "detail": "quest ability spell 35424 (objective 11577) has effect types no handler runs: RavelSignal 0x51",
-          "spell": 35424
-        },
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "SetBusy 0x6B"
-          ],
-          "types": [
-            107
-          ],
-          "detail": "activate spells of 31734 (Greenbough Guardian) have effect types no handler runs: SetBusy 0x6B"
-        },
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "SetBusy 0x6B"
-          ],
-          "types": [
-            107
-          ],
-          "detail": "activate spells of 47728 (Greenbough Guardian) have effect types no handler runs: SetBusy 0x6B"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -21278,7 +20226,7 @@
     },
     {
       "id": 6620,
-      "status": "at_risk",
+      "status": "ok",
       "level": 7,
       "title": "Predators and Prey",
       "zone": "celestion",
@@ -21315,24 +20263,12 @@
           "count": 4,
           "data": 3495,
           "id": 10292,
-          "status": "at_risk",
+          "status": "ok",
           "type": 14,
           "text": "Open $m(creature=30762)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "SetBusy 0x6B"
-              ],
-              "types": [
-                107
-              ],
-              "detail": "activate spells of 30762 (Bonerazer Cage) have effect types no handler runs: SetBusy 0x6B"
-            }
-          ],
+          "reasons": [],
           "type_name": "ActivateTargetGroupChecklist",
           "route": "event",
           "target_group": 3495
@@ -21372,19 +20308,7 @@
       "receivers": [
         30542
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "SetBusy 0x6B"
-          ],
-          "types": [
-            107
-          ],
-          "detail": "activate spells of 30762 (Bonerazer Cage) have effect types no handler runs: SetBusy 0x6B"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -21426,7 +20350,7 @@
     },
     {
       "id": 6623,
-      "status": "at_risk",
+      "status": "ok",
       "level": 7,
       "title": "Stitched Together",
       "zone": "celestion",
@@ -21463,24 +20387,12 @@
           "count": 1,
           "data": 31604,
           "id": 11525,
-          "status": "at_risk",
+          "status": "ok",
           "type": 12,
           "text": "Activate the $(creature=31604)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51"
-              ],
-              "types": [
-                81
-              ],
-              "detail": "activate spells of 31604 (Recombinator) have effect types no handler runs: RavelSignal 0x51"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 0
@@ -21492,19 +20404,7 @@
       "receivers": [
         30546
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51"
-          ],
-          "types": [
-            81
-          ],
-          "detail": "activate spells of 31604 (Recombinator) have effect types no handler runs: RavelSignal 0x51"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -21569,25 +20469,12 @@
           "count": 5,
           "data": 34684,
           "id": 12521,
-          "status": "optional",
+          "status": "ok",
           "type": 11,
           "text": "Use Decloaking Grenades to search $m(creature=31054)",
           "plan": "spell",
           "optional": true,
-          "reasons": [
-            {
-              "code": "quest_ability_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "SetBusy 0x6B"
-              ],
-              "types": [
-                107
-              ],
-              "detail": "quest ability spell 34684 (objective 12521) has effect types no handler runs: SetBusy 0x6B",
-              "spell": 34684
-            }
-          ],
+          "reasons": [],
           "type_name": "SpellSuccess",
           "route": "spell",
           "target_group": 3570
@@ -21613,20 +20500,7 @@
       "receivers": [
         30544
       ],
-      "reasons": [
-        {
-          "code": "quest_ability_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "SetBusy 0x6B"
-          ],
-          "types": [
-            107
-          ],
-          "detail": "quest ability spell 34684 (objective 12521) has effect types no handler runs: SetBusy 0x6B",
-          "spell": 34684
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -21955,7 +20829,7 @@
     },
     {
       "id": 6660,
-      "status": "at_risk",
+      "status": "ok",
       "level": 8,
       "title": "Information Extraction",
       "zone": "celestion",
@@ -21964,25 +20838,12 @@
           "count": 1,
           "data": 34463,
           "id": 10369,
-          "status": "at_risk",
+          "status": "ok",
           "type": 11,
           "text": "Burn a $(creature=30808)",
           "plan": "spell",
           "optional": false,
-          "reasons": [
-            {
-              "code": "quest_ability_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51"
-              ],
-              "types": [
-                81
-              ],
-              "detail": "quest ability spell 34463 (objective 10369) has effect types no handler runs: RavelSignal 0x51",
-              "spell": 34463
-            }
-          ],
+          "reasons": [],
           "type_name": "SpellSuccess",
           "route": "spell",
           "target_group": 3509
@@ -21991,25 +20852,12 @@
           "count": 1,
           "data": 34470,
           "id": 10370,
-          "status": "at_risk",
+          "status": "ok",
           "type": 11,
           "text": "Freeze a $(creature=30808)",
           "plan": "spell",
           "optional": false,
-          "reasons": [
-            {
-              "code": "quest_ability_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51"
-              ],
-              "types": [
-                81
-              ],
-              "detail": "quest ability spell 34470 (objective 10370) has effect types no handler runs: RavelSignal 0x51",
-              "spell": 34470
-            }
-          ],
+          "reasons": [],
           "type_name": "SpellSuccess",
           "route": "spell",
           "target_group": 3509
@@ -22018,25 +20866,12 @@
           "count": 1,
           "data": 34471,
           "id": 10371,
-          "status": "at_risk",
+          "status": "ok",
           "type": 11,
           "text": "Electrocute a $(creature=30808)",
           "plan": "spell",
           "optional": false,
-          "reasons": [
-            {
-              "code": "quest_ability_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51"
-              ],
-              "types": [
-                81
-              ],
-              "detail": "quest ability spell 34471 (objective 10371) has effect types no handler runs: RavelSignal 0x51",
-              "spell": 34471
-            }
-          ],
+          "reasons": [],
           "type_name": "SpellSuccess",
           "route": "spell",
           "target_group": 3509
@@ -22045,25 +20880,12 @@
           "count": 1,
           "data": 34474,
           "id": 10372,
-          "status": "at_risk",
+          "status": "ok",
           "type": 11,
           "text": "Cut a $(creature=30808)",
           "plan": "spell",
           "optional": false,
-          "reasons": [
-            {
-              "code": "quest_ability_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51"
-              ],
-              "types": [
-                81
-              ],
-              "detail": "quest ability spell 34474 (objective 10372) has effect types no handler runs: RavelSignal 0x51",
-              "spell": 34474
-            }
-          ],
+          "reasons": [],
           "type_name": "SpellSuccess",
           "route": "spell",
           "target_group": 3509
@@ -22075,56 +20897,7 @@
       "receivers": [
         30523
       ],
-      "reasons": [
-        {
-          "code": "quest_ability_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51"
-          ],
-          "types": [
-            81
-          ],
-          "detail": "quest ability spell 34463 (objective 10369) has effect types no handler runs: RavelSignal 0x51",
-          "spell": 34463
-        },
-        {
-          "code": "quest_ability_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51"
-          ],
-          "types": [
-            81
-          ],
-          "detail": "quest ability spell 34470 (objective 10370) has effect types no handler runs: RavelSignal 0x51",
-          "spell": 34470
-        },
-        {
-          "code": "quest_ability_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51"
-          ],
-          "types": [
-            81
-          ],
-          "detail": "quest ability spell 34471 (objective 10371) has effect types no handler runs: RavelSignal 0x51",
-          "spell": 34471
-        },
-        {
-          "code": "quest_ability_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51"
-          ],
-          "types": [
-            81
-          ],
-          "detail": "quest ability spell 34474 (objective 10372) has effect types no handler runs: RavelSignal 0x51",
-          "spell": 34474
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -22166,7 +20939,7 @@
     },
     {
       "id": 6662,
-      "status": "at_risk",
+      "status": "ok",
       "level": 8,
       "title": "Grave Robbery",
       "zone": "celestion",
@@ -22189,26 +20962,12 @@
           "count": 5,
           "data": 156,
           "id": 10428,
-          "status": "at_risk",
+          "status": "ok",
           "type": 32,
           "text": "Dig up Darkloam Graves to steal Moodie Ritual Relics",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "DespawnUnit 0x61",
-                "SetBusy 0x6B"
-              ],
-              "types": [
-                97,
-                107
-              ],
-              "detail": "activate spells of 30871 (Darkloam Grave) have effect types no handler runs: DespawnUnit 0x61, SetBusy 0x6B"
-            }
-          ],
+          "reasons": [],
           "type_name": "VirtualCollect",
           "route": "event",
           "target_group": 3589
@@ -22220,21 +20979,7 @@
       "receivers": [
         30523
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "DespawnUnit 0x61",
-            "SetBusy 0x6B"
-          ],
-          "types": [
-            97,
-            107
-          ],
-          "detail": "activate spells of 30871 (Darkloam Grave) have effect types no handler runs: DespawnUnit 0x61, SetBusy 0x6B"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -22290,7 +21035,7 @@
     },
     {
       "id": 6665,
-      "status": "at_risk",
+      "status": "ok",
       "level": 8,
       "title": "Vegging Out",
       "zone": "celestion",
@@ -22299,24 +21044,12 @@
           "count": 1,
           "data": 30920,
           "id": 10464,
-          "status": "at_risk",
+          "status": "ok",
           "type": 12,
           "text": "Commune with $(creature=30920)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "Disguise 0x1F"
-              ],
-              "types": [
-                31
-              ],
-              "detail": "activate spells of 30920 (Aurin Transmorph Shroom) have effect types no handler runs: Disguise 0x1F"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 0
@@ -22370,19 +21103,7 @@
       "receivers": [
         30524
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "Disguise 0x1F"
-          ],
-          "types": [
-            31
-          ],
-          "detail": "activate spells of 30920 (Aurin Transmorph Shroom) have effect types no handler runs: Disguise 0x1F"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -22390,7 +21111,7 @@
     },
     {
       "id": 6666,
-      "status": "at_risk",
+      "status": "ok",
       "level": 8,
       "title": "Bad Vibes",
       "zone": "celestion",
@@ -22399,26 +21120,12 @@
           "count": 1,
           "data": 30940,
           "id": 10473,
-          "status": "at_risk",
+          "status": "ok",
           "type": 12,
           "text": "Scan a $(creature=30940)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51",
-                "SetBusy 0x6B"
-              ],
-              "types": [
-                81,
-                107
-              ],
-              "detail": "activate spells of 30940 (Life Force Anomaly) have effect types no handler runs: RavelSignal 0x51, SetBusy 0x6B"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "spell_effect",
           "target_group": 0
@@ -22427,26 +21134,12 @@
           "count": 1,
           "data": 31220,
           "id": 10581,
-          "status": "at_risk",
+          "status": "ok",
           "type": 12,
           "text": "Scan a second $(creature=31220)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51",
-                "SetBusy 0x6B"
-              ],
-              "types": [
-                81,
-                107
-              ],
-              "detail": "activate spells of 31220 (Life Force Anomaly) have effect types no handler runs: RavelSignal 0x51, SetBusy 0x6B"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "spell_effect",
           "target_group": 0
@@ -22455,26 +21148,12 @@
           "count": 1,
           "data": 31221,
           "id": 10582,
-          "status": "at_risk",
+          "status": "ok",
           "type": 12,
           "text": "Scan a third $(creature=31221)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51",
-                "SetBusy 0x6B"
-              ],
-              "types": [
-                81,
-                107
-              ],
-              "detail": "activate spells of 31221 (Life Force Anomaly) have effect types no handler runs: RavelSignal 0x51, SetBusy 0x6B"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "spell_effect",
           "target_group": 0
@@ -22483,26 +21162,12 @@
           "count": 1,
           "data": 31222,
           "id": 10583,
-          "status": "at_risk",
+          "status": "ok",
           "type": 12,
           "text": "Scan a fourth $(creature=31222)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51",
-                "SetBusy 0x6B"
-              ],
-              "types": [
-                81,
-                107
-              ],
-              "detail": "activate spells of 31222 (Life Force Anomaly) have effect types no handler runs: RavelSignal 0x51, SetBusy 0x6B"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 0
@@ -22514,60 +21179,7 @@
       "receivers": [
         30525
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51",
-            "SetBusy 0x6B"
-          ],
-          "types": [
-            81,
-            107
-          ],
-          "detail": "activate spells of 30940 (Life Force Anomaly) have effect types no handler runs: RavelSignal 0x51, SetBusy 0x6B"
-        },
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51",
-            "SetBusy 0x6B"
-          ],
-          "types": [
-            81,
-            107
-          ],
-          "detail": "activate spells of 31220 (Life Force Anomaly) have effect types no handler runs: RavelSignal 0x51, SetBusy 0x6B"
-        },
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51",
-            "SetBusy 0x6B"
-          ],
-          "types": [
-            81,
-            107
-          ],
-          "detail": "activate spells of 31221 (Life Force Anomaly) have effect types no handler runs: RavelSignal 0x51, SetBusy 0x6B"
-        },
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51",
-            "SetBusy 0x6B"
-          ],
-          "types": [
-            81,
-            107
-          ],
-          "detail": "activate spells of 31222 (Life Force Anomaly) have effect types no handler runs: RavelSignal 0x51, SetBusy 0x6B"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -22651,7 +21263,7 @@
     },
     {
       "id": 6668,
-      "status": "at_risk",
+      "status": "ok",
       "level": 8,
       "title": "Science Lesson",
       "zone": "celestion",
@@ -22674,24 +21286,12 @@
           "count": 1,
           "data": 31016,
           "id": 10524,
-          "status": "at_risk",
+          "status": "ok",
           "type": 12,
           "text": "Collect Ozliam's Tissue Sample",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51"
-              ],
-              "types": [
-                81
-              ],
-              "detail": "activate spells of 31016 (Ozliam's Tissue Sample) have effect types no handler runs: RavelSignal 0x51"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 6561
@@ -22700,24 +21300,12 @@
           "count": 1,
           "data": 0,
           "id": 10529,
-          "status": "at_risk",
+          "status": "ok",
           "type": 5,
           "text": "Activate Ozliam's Cloner Console",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51"
-              ],
-              "types": [
-                81
-              ],
-              "detail": "activate spells of 31018 (Ozliam's Cloner Console) have effect types no handler runs: RavelSignal 0x51"
-            }
-          ],
+          "reasons": [],
           "type_name": "ActivateEntity",
           "route": "event",
           "target_group": 6562
@@ -22743,30 +21331,7 @@
       "receivers": [
         30530
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51"
-          ],
-          "types": [
-            81
-          ],
-          "detail": "activate spells of 31016 (Ozliam's Tissue Sample) have effect types no handler runs: RavelSignal 0x51"
-        },
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51"
-          ],
-          "types": [
-            81
-          ],
-          "detail": "activate spells of 31018 (Ozliam's Cloner Console) have effect types no handler runs: RavelSignal 0x51"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -22986,7 +21551,7 @@
     },
     {
       "id": 6999,
-      "status": "at_risk",
+      "status": "ok",
       "level": 9,
       "title": "Hijunga Defenses",
       "zone": "celestion",
@@ -22995,24 +21560,12 @@
           "count": 5,
           "data": 3839,
           "id": 12750,
-          "status": "at_risk",
+          "status": "ok",
           "type": 14,
           "text": "Arm $m(creature=33024)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51"
-              ],
-              "types": [
-                81
-              ],
-              "detail": "activate spells of 33024 (Hijunga Trap) have effect types no handler runs: RavelSignal 0x51"
-            }
-          ],
+          "reasons": [],
           "type_name": "ActivateTargetGroupChecklist",
           "route": "event",
           "target_group": 3839
@@ -23038,19 +21591,7 @@
       "receivers": [
         32973
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51"
-          ],
-          "types": [
-            81
-          ],
-          "detail": "activate spells of 33024 (Hijunga Trap) have effect types no handler runs: RavelSignal 0x51"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -23192,17 +21733,6 @@
               ],
               "detail": "objective 12801 needs 5 activations of distinct units, but 33127 (Bone Trap), 33255 (Bone Trap) have only 3 spawn(s)",
               "places": 3
-            },
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51"
-              ],
-              "types": [
-                81
-              ],
-              "detail": "activate spells of 33127 (Bone Trap) have effect types no handler runs: RavelSignal 0x51"
             }
           ],
           "type_name": "ActivateTargetGroup",
@@ -23239,17 +21769,6 @@
           ],
           "detail": "objective 12801 needs 5 activations of distinct units, but 33127 (Bone Trap), 33255 (Bone Trap) have only 3 spawn(s)",
           "places": 3
-        },
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51"
-          ],
-          "types": [
-            81
-          ],
-          "detail": "activate spells of 33127 (Bone Trap) have effect types no handler runs: RavelSignal 0x51"
         }
       ],
       "factions": [
@@ -23547,14 +22066,12 @@
               "code": "quest_ability_unhandled_effect",
               "severity": "at_risk",
               "labels": [
-                "SummonCreature 0x15",
-                "RavelSignal 0x51"
+                "SummonCreature 0x15"
               ],
               "types": [
-                21,
-                81
+                21
               ],
-              "detail": "quest ability spell 36715 (objective 12879) has effect types no handler runs: SummonCreature 0x15, RavelSignal 0x51",
+              "detail": "quest ability spell 36715 (objective 12879) has effect types no handler runs: SummonCreature 0x15",
               "spell": 36715
             }
           ],
@@ -23630,14 +22147,12 @@
           "code": "quest_ability_unhandled_effect",
           "severity": "at_risk",
           "labels": [
-            "SummonCreature 0x15",
-            "RavelSignal 0x51"
+            "SummonCreature 0x15"
           ],
           "types": [
-            21,
-            81
+            21
           ],
-          "detail": "quest ability spell 36715 (objective 12879) has effect types no handler runs: SummonCreature 0x15, RavelSignal 0x51",
+          "detail": "quest ability spell 36715 (objective 12879) has effect types no handler runs: SummonCreature 0x15",
           "spell": 36715
         }
       ],
@@ -24155,7 +22670,7 @@
     },
     {
       "id": 6970,
-      "status": "at_risk",
+      "status": "ok",
       "level": 10,
       "title": "Follow the Data",
       "zone": "celestion",
@@ -24206,24 +22721,12 @@
           "count": 4,
           "data": 3856,
           "id": 12770,
-          "status": "at_risk",
+          "status": "ok",
           "type": 14,
           "text": "Deactivate $m(creature=33081)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51"
-              ],
-              "types": [
-                81
-              ],
-              "detail": "activate spells of 33081 (Nanite Release Controller) have effect types no handler runs: RavelSignal 0x51"
-            }
-          ],
+          "reasons": [],
           "type_name": "ActivateTargetGroupChecklist",
           "route": "event",
           "target_group": 3856
@@ -24263,19 +22766,7 @@
       "receivers": [
         32878
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51"
-          ],
-          "types": [
-            81
-          ],
-          "detail": "activate spells of 33081 (Nanite Release Controller) have effect types no handler runs: RavelSignal 0x51"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -24547,7 +23038,7 @@
     },
     {
       "id": 6975,
-      "status": "at_risk",
+      "status": "ok",
       "level": 10,
       "title": "GOOPed!",
       "zone": "celestion",
@@ -24556,25 +23047,12 @@
           "count": 10,
           "data": 69964,
           "id": 12855,
-          "status": "at_risk",
+          "status": "ok",
           "type": 36,
           "text": "GOOP Augmented Creatures and Constructs",
           "plan": "spell",
           "optional": false,
-          "reasons": [
-            {
-              "code": "quest_ability_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51"
-              ],
-              "types": [
-                81
-              ],
-              "detail": "quest ability spell 69964 (objective 12855) has effect types no handler runs: RavelSignal 0x51",
-              "spell": 69964
-            }
-          ],
+          "reasons": [],
           "type_name": "SpellSuccess4",
           "route": "spell",
           "target_group": 3926
@@ -24601,20 +23079,7 @@
         32878,
         52483
       ],
-      "reasons": [
-        {
-          "code": "quest_ability_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51"
-          ],
-          "types": [
-            81
-          ],
-          "detail": "quest ability spell 69964 (objective 12855) has effect types no handler runs: RavelSignal 0x51",
-          "spell": 69964
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -24816,7 +23281,7 @@
     },
     {
       "id": 6981,
-      "status": "at_risk",
+      "status": "ok",
       "level": 11,
       "title": "Ghost Intel",
       "zone": "celestion",
@@ -24867,24 +23332,12 @@
           "count": 1,
           "data": 32906,
           "id": 12877,
-          "status": "at_risk",
+          "status": "ok",
           "type": 12,
           "text": "Burn the $p(creature=32906) corpse",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51"
-              ],
-              "types": [
-                81
-              ],
-              "detail": "activate spells of 32906 (Thayd Courier) have effect types no handler runs: RavelSignal 0x51"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 0
@@ -24897,19 +23350,7 @@
       "receivers": [
         32759
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51"
-          ],
-          "types": [
-            81
-          ],
-          "detail": "activate spells of 32906 (Thayd Courier) have effect types no handler runs: RavelSignal 0x51"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -24936,16 +23377,12 @@
               "code": "activate_spell_unhandled_effect",
               "severity": "at_risk",
               "labels": [
-                "FacilityModification 0x47",
-                "RavelSignal 0x51",
-                "SetBusy 0x6B"
+                "FacilityModification 0x47"
               ],
               "types": [
-                71,
-                81,
-                107
+                71
               ],
-              "detail": "activate spells of 32974 (Deactivated Zeta Agent) have effect types no handler runs: FacilityModification 0x47, RavelSignal 0x51, SetBusy 0x6B"
+              "detail": "activate spells of 32974 (Deactivated Zeta Agent) have effect types no handler runs: FacilityModification 0x47"
             }
           ],
           "type_name": "SucceedCSI",
@@ -24964,16 +23401,12 @@
           "code": "activate_spell_unhandled_effect",
           "severity": "at_risk",
           "labels": [
-            "FacilityModification 0x47",
-            "RavelSignal 0x51",
-            "SetBusy 0x6B"
+            "FacilityModification 0x47"
           ],
           "types": [
-            71,
-            81,
-            107
+            71
           ],
-          "detail": "activate spells of 32974 (Deactivated Zeta Agent) have effect types no handler runs: FacilityModification 0x47, RavelSignal 0x51, SetBusy 0x6B"
+          "detail": "activate spells of 32974 (Deactivated Zeta Agent) have effect types no handler runs: FacilityModification 0x47"
         }
       ],
       "factions": [
@@ -25155,7 +23588,7 @@
     },
     {
       "id": 6986,
-      "status": "at_risk",
+      "status": "ok",
       "level": 11,
       "title": "Shoot for the Stars",
       "zone": "celestion",
@@ -25164,24 +23597,12 @@
           "count": 1,
           "data": 33063,
           "id": 12757,
-          "status": "at_risk",
+          "status": "ok",
           "type": 12,
           "text": "Fire the $(creature=33063) at these coordinates: 108963458",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51"
-              ],
-              "types": [
-                81
-              ],
-              "detail": "activate spells of 33063 (Eldan Defense Laser) have effect types no handler runs: RavelSignal 0x51"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 0
@@ -25207,19 +23628,7 @@
       "receivers": [
         32759
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51"
-          ],
-          "types": [
-            81
-          ],
-          "detail": "activate spells of 33063 (Eldan Defense Laser) have effect types no handler runs: RavelSignal 0x51"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -25227,7 +23636,7 @@
     },
     {
       "id": 6987,
-      "status": "at_risk",
+      "status": "ok",
       "level": 11,
       "title": "Invasive Intelligence",
       "zone": "celestion",
@@ -25236,24 +23645,12 @@
           "count": 4,
           "data": 3867,
           "id": 13469,
-          "status": "at_risk",
+          "status": "ok",
           "type": 14,
           "text": "Hack $m(creature=33126)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51"
-              ],
-              "types": [
-                81
-              ],
-              "detail": "activate spells of 33126 (ICI Aegis Interface) have effect types no handler runs: RavelSignal 0x51"
-            }
-          ],
+          "reasons": [],
           "type_name": "ActivateTargetGroupChecklist",
           "route": "event",
           "target_group": 3867
@@ -25290,24 +23687,12 @@
           "count": 1,
           "data": 33088,
           "id": 12778,
-          "status": "at_risk",
+          "status": "ok",
           "type": 12,
           "text": "Decrypt the $m(vitem=365) using the $(creature=33088)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51"
-              ],
-              "types": [
-                81
-              ],
-              "detail": "activate spells of 33088 (Decryption Device) have effect types no handler runs: RavelSignal 0x51"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 0
@@ -25319,30 +23704,7 @@
       "receivers": [
         32760
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51"
-          ],
-          "types": [
-            81
-          ],
-          "detail": "activate spells of 33126 (ICI Aegis Interface) have effect types no handler runs: RavelSignal 0x51"
-        },
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51"
-          ],
-          "types": [
-            81
-          ],
-          "detail": "activate spells of 33088 (Decryption Device) have effect types no handler runs: RavelSignal 0x51"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -25551,7 +23913,7 @@
     },
     {
       "id": 8825,
-      "status": "at_risk",
+      "status": "ok",
       "level": 11,
       "title": "Popping Spiders",
       "zone": "celestion",
@@ -25560,27 +23922,12 @@
           "count": 5,
           "data": 45764,
           "id": 15851,
-          "status": "at_risk",
+          "status": "ok",
           "type": 35,
           "text": "Use the $(creature=47047) on Nightfang Spiders",
           "plan": "spell",
           "optional": false,
-          "reasons": [
-            {
-              "code": "quest_ability_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51",
-                "DespawnUnit 0x61"
-              ],
-              "types": [
-                81,
-                97
-              ],
-              "detail": "quest ability spell 45764 (objective 15851) has effect types no handler runs: RavelSignal 0x51, DespawnUnit 0x61",
-              "spell": 45764
-            }
-          ],
+          "reasons": [],
           "type_name": "SpellSuccess3",
           "route": "spell",
           "target_group": 6525
@@ -25592,22 +23939,7 @@
       "receivers": [
         46662
       ],
-      "reasons": [
-        {
-          "code": "quest_ability_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51",
-            "DespawnUnit 0x61"
-          ],
-          "types": [
-            81,
-            97
-          ],
-          "detail": "quest ability spell 45764 (objective 15851) has effect types no handler runs: RavelSignal 0x51, DespawnUnit 0x61",
-          "spell": 45764
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -26926,7 +25258,7 @@
     },
     {
       "id": 6898,
-      "status": "at_risk",
+      "status": "ok",
       "level": 13,
       "title": "On Chernobog's Trail",
       "zone": "celestion",
@@ -26949,24 +25281,12 @@
           "count": 1,
           "data": 247,
           "id": 12923,
-          "status": "at_risk",
+          "status": "ok",
           "type": 32,
           "text": "Collect the Datachron",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "SetBusy 0x6B"
-              ],
-              "types": [
-                107
-              ],
-              "detail": "activate spells of 33736 (Datachron) have effect types no handler runs: SetBusy 0x6B"
-            }
-          ],
+          "reasons": [],
           "type_name": "VirtualCollect",
           "route": "event",
           "target_group": 7683
@@ -26978,19 +25298,7 @@
       "receivers": [
         33394
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "SetBusy 0x6B"
-          ],
-          "types": [
-            107
-          ],
-          "detail": "activate spells of 33736 (Datachron) have effect types no handler runs: SetBusy 0x6B"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -27150,7 +25458,7 @@
     },
     {
       "id": 6901,
-      "status": "at_risk",
+      "status": "ok",
       "level": 13,
       "title": "The Reaper's Harvest",
       "zone": "celestion",
@@ -27159,24 +25467,12 @@
           "count": 1,
           "data": 0,
           "id": 12650,
-          "status": "at_risk",
+          "status": "ok",
           "type": 5,
           "text": "Embark on $(creature=32821)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51"
-              ],
-              "types": [
-                81
-              ],
-              "detail": "activate spells of 32821 (Lukov's Speeder) have effect types no handler runs: RavelSignal 0x51"
-            }
-          ],
+          "reasons": [],
           "type_name": "ActivateEntity",
           "route": "event",
           "target_group": 4536
@@ -27202,19 +25498,7 @@
       "receivers": [
         32708
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51"
-          ],
-          "types": [
-            81
-          ],
-          "detail": "activate spells of 32821 (Lukov's Speeder) have effect types no handler runs: RavelSignal 0x51"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -27479,7 +25763,7 @@
     },
     {
       "id": 7064,
-      "status": "at_risk",
+      "status": "ok",
       "level": 13,
       "title": "Desperate Times",
       "zone": "celestion",
@@ -27544,24 +25828,12 @@
           "count": 1,
           "data": 34044,
           "id": 12990,
-          "status": "at_risk",
+          "status": "ok",
           "type": 12,
           "text": "Find Doctor Petrich's Final Datalog",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51"
-              ],
-              "types": [
-                81
-              ],
-              "detail": "activate spells of 34044 (Doctor Petrich) have effect types no handler runs: RavelSignal 0x51"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 0
@@ -27587,19 +25859,7 @@
       "receivers": [
         32708
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51"
-          ],
-          "types": [
-            81
-          ],
-          "detail": "activate spells of 34044 (Doctor Petrich) have effect types no handler runs: RavelSignal 0x51"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -30235,7 +28495,7 @@
     },
     {
       "id": 5625,
-      "status": "at_risk",
+      "status": "ok",
       "level": 9,
       "title": "Small Modifications",
       "zone": "deradune",
@@ -30244,25 +28504,12 @@
           "count": 1,
           "data": 30849,
           "id": 16486,
-          "status": "at_risk",
+          "status": "ok",
           "type": 11,
           "text": "Test the Aggression Enhancer on an $(creature=24268)",
           "plan": "spell",
           "optional": false,
-          "reasons": [
-            {
-              "code": "quest_ability_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51"
-              ],
-              "types": [
-                81
-              ],
-              "detail": "quest ability spell 30849 (objective 16486) has effect types no handler runs: RavelSignal 0x51",
-              "spell": 30849
-            }
-          ],
+          "reasons": [],
           "type_name": "SpellSuccess",
           "route": "spell",
           "target_group": 8187
@@ -30288,20 +28535,7 @@
       "receivers": [
         24418
       ],
-      "reasons": [
-        {
-          "code": "quest_ability_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51"
-          ],
-          "types": [
-            81
-          ],
-          "detail": "quest ability spell 30849 (objective 16486) has effect types no handler runs: RavelSignal 0x51",
-          "spell": 30849
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -30328,14 +28562,12 @@
               "code": "quest_ability_unhandled_effect",
               "severity": "at_risk",
               "labels": [
-                "RavelSignal 0x51",
                 "ChangeDisplayName 0x52"
               ],
               "types": [
-                81,
                 82
               ],
-              "detail": "quest ability spell 30873 (objective 8389) has effect types no handler runs: RavelSignal 0x51, ChangeDisplayName 0x52",
+              "detail": "quest ability spell 30873 (objective 8389) has effect types no handler runs: ChangeDisplayName 0x52",
               "spell": 30873
             }
           ],
@@ -30355,14 +28587,12 @@
           "code": "quest_ability_unhandled_effect",
           "severity": "at_risk",
           "labels": [
-            "RavelSignal 0x51",
             "ChangeDisplayName 0x52"
           ],
           "types": [
-            81,
             82
           ],
-          "detail": "quest ability spell 30873 (objective 8389) has effect types no handler runs: RavelSignal 0x51, ChangeDisplayName 0x52",
+          "detail": "quest ability spell 30873 (objective 8389) has effect types no handler runs: ChangeDisplayName 0x52",
           "spell": 30873
         }
       ],
@@ -30373,7 +28603,7 @@
     },
     {
       "id": 5627,
-      "status": "at_risk",
+      "status": "ok",
       "level": 9,
       "title": "Rogue Razortails",
       "zone": "deradune",
@@ -30382,24 +28612,12 @@
           "count": 3,
           "data": 2665,
           "id": 8390,
-          "status": "at_risk",
+          "status": "ok",
           "type": 14,
           "text": "Open $m(creature=25061) to release testers",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51"
-              ],
-              "types": [
-                81
-              ],
-              "detail": "activate spells of 25061 (Razortail Cage), 69641 (Razortail Cage), 69642 (Razortail Cage) have effect types no handler runs: RavelSignal 0x51"
-            }
-          ],
+          "reasons": [],
           "type_name": "ActivateTargetGroupChecklist",
           "route": "event",
           "target_group": 2665
@@ -30467,19 +28685,7 @@
       "receivers": [
         24419
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51"
-          ],
-          "types": [
-            81
-          ],
-          "detail": "activate spells of 25061 (Razortail Cage), 69641 (Razortail Cage), 69642 (Razortail Cage) have effect types no handler runs: RavelSignal 0x51"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -30732,7 +28938,7 @@
     },
     {
       "id": 5696,
-      "status": "at_risk",
+      "status": "ok",
       "level": 9,
       "title": "Terminated!",
       "zone": "deradune",
@@ -30741,24 +28947,12 @@
           "count": 1,
           "data": 24931,
           "id": 12967,
-          "status": "at_risk",
+          "status": "ok",
           "type": 12,
           "text": "Activate the $(creature=24931)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51"
-              ],
-              "types": [
-                81
-              ],
-              "detail": "activate spells of 24931 (Eldan Power Controller) have effect types no handler runs: RavelSignal 0x51"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 0
@@ -30798,19 +28992,7 @@
       "receivers": [
         24992
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51"
-          ],
-          "types": [
-            81
-          ],
-          "detail": "activate spells of 24931 (Eldan Power Controller) have effect types no handler runs: RavelSignal 0x51"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -30837,14 +29019,12 @@
               "code": "activate_spell_unhandled_effect",
               "severity": "at_risk",
               "labels": [
-                "RavelSignal 0x51",
                 "ChangeDisplayName 0x52"
               ],
               "types": [
-                81,
                 82
               ],
-              "detail": "activate spells of 25036 (Trapped Scanbot) have effect types no handler runs: RavelSignal 0x51, ChangeDisplayName 0x52"
+              "detail": "activate spells of 25036 (Trapped Scanbot) have effect types no handler runs: ChangeDisplayName 0x52"
             }
           ],
           "type_name": "ActivateTargetGroupChecklist",
@@ -30863,14 +29043,12 @@
           "code": "activate_spell_unhandled_effect",
           "severity": "at_risk",
           "labels": [
-            "RavelSignal 0x51",
             "ChangeDisplayName 0x52"
           ],
           "types": [
-            81,
             82
           ],
-          "detail": "activate spells of 25036 (Trapped Scanbot) have effect types no handler runs: RavelSignal 0x51, ChangeDisplayName 0x52"
+          "detail": "activate spells of 25036 (Trapped Scanbot) have effect types no handler runs: ChangeDisplayName 0x52"
         }
       ],
       "factions": [
@@ -31024,7 +29202,7 @@
     },
     {
       "id": 5752,
-      "status": "at_risk",
+      "status": "ok",
       "level": 9,
       "title": "Breaking Eggs",
       "zone": "deradune",
@@ -31033,24 +29211,12 @@
           "count": 6,
           "data": 24388,
           "id": 8600,
-          "status": "at_risk",
+          "status": "ok",
           "type": 12,
           "text": "Detonate $m(creature=24388)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "SetBusy 0x6B"
-              ],
-              "types": [
-                107
-              ],
-              "detail": "activate spells of 24388 (Terminite Egg) have effect types no handler runs: SetBusy 0x6B"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 0
@@ -31062,19 +29228,7 @@
       "receivers": [
         24798
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "SetBusy 0x6B"
-          ],
-          "types": [
-            107
-          ],
-          "detail": "activate spells of 24388 (Terminite Egg) have effect types no handler runs: SetBusy 0x6B"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -31440,7 +29594,7 @@
     },
     {
       "id": 5514,
-      "status": "at_risk",
+      "status": "ok",
       "level": 10,
       "title": "Innovative Methods",
       "zone": "deradune",
@@ -31449,24 +29603,12 @@
           "count": 5,
           "data": 2522,
           "id": 8183,
-          "status": "at_risk",
+          "status": "ok",
           "type": 14,
           "text": "Call Orbital Strikes on the $m(creature=24005)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51"
-              ],
-              "types": [
-                81
-              ],
-              "detail": "activate spells of 24005 (Falkrin Hut) have effect types no handler runs: RavelSignal 0x51"
-            }
-          ],
+          "reasons": [],
           "type_name": "ActivateTargetGroupChecklist",
           "route": "event",
           "target_group": 0
@@ -31478,19 +29620,7 @@
       "receivers": [
         24004
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51"
-          ],
-          "types": [
-            81
-          ],
-          "detail": "activate spells of 24005 (Falkrin Hut) have effect types no handler runs: RavelSignal 0x51"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -33262,7 +31392,7 @@
     },
     {
       "id": 6052,
-      "status": "at_risk",
+      "status": "ok",
       "level": 12,
       "title": "Up in Flames",
       "zone": "deradune",
@@ -33271,24 +31401,12 @@
           "count": 5,
           "data": 26525,
           "id": 9212,
-          "status": "at_risk",
+          "status": "ok",
           "type": 12,
           "text": "Ignite $m(creature=26525)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "SetBusy 0x6B"
-              ],
-              "types": [
-                107
-              ],
-              "detail": "activate spells of 26525 (Fuel Drum) have effect types no handler runs: SetBusy 0x6B"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 4264
@@ -33300,19 +31418,7 @@
       "receivers": [
         26105
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "SetBusy 0x6B"
-          ],
-          "types": [
-            107
-          ],
-          "detail": "activate spells of 26525 (Fuel Drum) have effect types no handler runs: SetBusy 0x6B"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -34845,24 +32951,12 @@
           "count": 1,
           "data": 30662,
           "id": 10424,
-          "status": "optional",
+          "status": "ok",
           "type": 12,
           "text": "Collect the $(creature=30662)",
           "plan": "activate",
           "optional": true,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "SetBusy 0x6B"
-              ],
-              "types": [
-                107
-              ],
-              "detail": "activate spells of 30662 (Provisions) have effect types no handler runs: SetBusy 0x6B"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 0
@@ -34903,19 +32997,7 @@
       "receivers": [
         30238
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "SetBusy 0x6B"
-          ],
-          "types": [
-            107
-          ],
-          "detail": "activate spells of 30662 (Provisions) have effect types no handler runs: SetBusy 0x6B"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -34923,7 +33005,7 @@
     },
     {
       "id": 6607,
-      "status": "at_risk",
+      "status": "ok",
       "level": 6,
       "title": "Heightened Security",
       "zone": "ellevar",
@@ -34932,24 +33014,12 @@
           "count": 4,
           "data": 3437,
           "id": 10278,
-          "status": "at_risk",
+          "status": "ok",
           "type": 23,
           "text": "Activate the $m(creature=30470)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "SetBusy 0x6B"
-              ],
-              "types": [
-                107
-              ],
-              "detail": "activate spells of 30470 (Lightreach Defense Turret) have effect types no handler runs: SetBusy 0x6B"
-            }
-          ],
+          "reasons": [],
           "type_name": "ActivateTargetGroup",
           "route": "event",
           "target_group": 0
@@ -34975,19 +33045,7 @@
       "receivers": [
         30343
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "SetBusy 0x6B"
-          ],
-          "types": [
-            107
-          ],
-          "detail": "activate spells of 30470 (Lightreach Defense Turret) have effect types no handler runs: SetBusy 0x6B"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -35797,7 +33855,7 @@
     },
     {
       "id": 6593,
-      "status": "at_risk",
+      "status": "ok",
       "level": 7,
       "title": "Spirits To Tend",
       "zone": "ellevar",
@@ -35806,26 +33864,12 @@
           "count": 5,
           "data": 30493,
           "id": 10258,
-          "status": "at_risk",
+          "status": "ok",
           "type": 12,
           "text": "Summon spirits from $m(creature=30493)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "DespawnUnit 0x61",
-                "SetBusy 0x6B"
-              ],
-              "types": [
-                97,
-                107
-              ],
-              "detail": "activate spells of 30493 (Primal Water Vessel) have effect types no handler runs: DespawnUnit 0x61, SetBusy 0x6B"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 0
@@ -35837,21 +33881,7 @@
       "receivers": [
         30245
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "DespawnUnit 0x61",
-            "SetBusy 0x6B"
-          ],
-          "types": [
-            97,
-            107
-          ],
-          "detail": "activate spells of 30493 (Primal Water Vessel) have effect types no handler runs: DespawnUnit 0x61, SetBusy 0x6B"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -35859,7 +33889,7 @@
     },
     {
       "id": 6594,
-      "status": "at_risk",
+      "status": "ok",
       "level": 7,
       "title": "Hearts To Grow",
       "zone": "ellevar",
@@ -35896,26 +33926,12 @@
           "count": 1,
           "data": 0,
           "id": 10547,
-          "status": "at_risk",
+          "status": "ok",
           "type": 5,
           "text": "Kick Ball at Primal Water Vessel",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "DespawnUnit 0x61",
-                "SetBusy 0x6B"
-              ],
-              "types": [
-                97,
-                107
-              ],
-              "detail": "activate spells of 30493 (Primal Water Vessel) have effect types no handler runs: DespawnUnit 0x61, SetBusy 0x6B"
-            }
-          ],
+          "reasons": [],
           "type_name": "ActivateEntity",
           "route": "event",
           "target_group": 6507
@@ -35955,21 +33971,7 @@
       "receivers": [
         30246
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "DespawnUnit 0x61",
-            "SetBusy 0x6B"
-          ],
-          "types": [
-            97,
-            107
-          ],
-          "detail": "activate spells of 30493 (Primal Water Vessel) have effect types no handler runs: DespawnUnit 0x61, SetBusy 0x6B"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -36447,7 +34449,7 @@
     },
     {
       "id": 6580,
-      "status": "at_risk",
+      "status": "ok",
       "level": 8,
       "title": "More than Clay Jars",
       "zone": "ellevar",
@@ -36456,28 +34458,12 @@
           "count": 6,
           "data": 30839,
           "id": 10393,
-          "status": "at_risk",
+          "status": "ok",
           "type": 12,
           "text": "Destroy $m(creature=30839)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "Disguise 0x1F",
-                "DespawnUnit 0x61",
-                "SetBusy 0x6B"
-              ],
-              "types": [
-                31,
-                97,
-                107
-              ],
-              "detail": "activate spells of 30839 (Primal Phylax Jar) have effect types no handler runs: Disguise 0x1F, DespawnUnit 0x61, SetBusy 0x6B"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 0
@@ -36489,23 +34475,7 @@
       "receivers": [
         30614
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "Disguise 0x1F",
-            "DespawnUnit 0x61",
-            "SetBusy 0x6B"
-          ],
-          "types": [
-            31,
-            97,
-            107
-          ],
-          "detail": "activate spells of 30839 (Primal Phylax Jar) have effect types no handler runs: Disguise 0x1F, DespawnUnit 0x61, SetBusy 0x6B"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -37862,14 +35832,12 @@
               "code": "quest_ability_unhandled_effect",
               "severity": "at_risk",
               "labels": [
-                "SummonCreature 0x15",
-                "RavelSignal 0x51"
+                "SummonCreature 0x15"
               ],
               "types": [
-                21,
-                81
+                21
               ],
-              "detail": "quest ability spell 38224 (objective 13076) has effect types no handler runs: SummonCreature 0x15, RavelSignal 0x51",
+              "detail": "quest ability spell 38224 (objective 13076) has effect types no handler runs: SummonCreature 0x15",
               "spell": 38224
             }
           ],
@@ -37891,14 +35859,12 @@
               "code": "quest_ability_unhandled_effect",
               "severity": "at_risk",
               "labels": [
-                "SummonCreature 0x15",
-                "RavelSignal 0x51"
+                "SummonCreature 0x15"
               ],
               "types": [
-                21,
-                81
+                21
               ],
-              "detail": "quest ability spell 38222 (objective 13080) has effect types no handler runs: SummonCreature 0x15, RavelSignal 0x51",
+              "detail": "quest ability spell 38222 (objective 13080) has effect types no handler runs: SummonCreature 0x15",
               "spell": 38222
             }
           ],
@@ -37920,14 +35886,12 @@
               "code": "quest_ability_unhandled_effect",
               "severity": "at_risk",
               "labels": [
-                "SummonCreature 0x15",
-                "RavelSignal 0x51"
+                "SummonCreature 0x15"
               ],
               "types": [
-                21,
-                81
+                21
               ],
-              "detail": "quest ability spell 38223 (objective 13081) has effect types no handler runs: SummonCreature 0x15, RavelSignal 0x51",
+              "detail": "quest ability spell 38223 (objective 13081) has effect types no handler runs: SummonCreature 0x15",
               "spell": 38223
             }
           ],
@@ -37956,42 +35920,36 @@
           "code": "quest_ability_unhandled_effect",
           "severity": "at_risk",
           "labels": [
-            "SummonCreature 0x15",
-            "RavelSignal 0x51"
+            "SummonCreature 0x15"
           ],
           "types": [
-            21,
-            81
+            21
           ],
-          "detail": "quest ability spell 38224 (objective 13076) has effect types no handler runs: SummonCreature 0x15, RavelSignal 0x51",
+          "detail": "quest ability spell 38224 (objective 13076) has effect types no handler runs: SummonCreature 0x15",
           "spell": 38224
         },
         {
           "code": "quest_ability_unhandled_effect",
           "severity": "at_risk",
           "labels": [
-            "SummonCreature 0x15",
-            "RavelSignal 0x51"
+            "SummonCreature 0x15"
           ],
           "types": [
-            21,
-            81
+            21
           ],
-          "detail": "quest ability spell 38222 (objective 13080) has effect types no handler runs: SummonCreature 0x15, RavelSignal 0x51",
+          "detail": "quest ability spell 38222 (objective 13080) has effect types no handler runs: SummonCreature 0x15",
           "spell": 38222
         },
         {
           "code": "quest_ability_unhandled_effect",
           "severity": "at_risk",
           "labels": [
-            "SummonCreature 0x15",
-            "RavelSignal 0x51"
+            "SummonCreature 0x15"
           ],
           "types": [
-            21,
-            81
+            21
           ],
-          "detail": "quest ability spell 38223 (objective 13081) has effect types no handler runs: SummonCreature 0x15, RavelSignal 0x51",
+          "detail": "quest ability spell 38223 (objective 13081) has effect types no handler runs: SummonCreature 0x15",
           "spell": 38223
         }
       ],
@@ -38285,16 +36243,12 @@
               "code": "quest_ability_unhandled_effect",
               "severity": "at_risk",
               "labels": [
-                "FactionSet 0x9",
-                "RavelSignal 0x51",
-                "SetBusy 0x6B"
+                "FactionSet 0x9"
               ],
               "types": [
-                9,
-                81,
-                107
+                9
               ],
-              "detail": "quest ability spell 36212 (objective 12612) has effect types no handler runs: FactionSet 0x9, RavelSignal 0x51, SetBusy 0x6B",
+              "detail": "quest ability spell 36212 (objective 12612) has effect types no handler runs: FactionSet 0x9",
               "spell": 36212
             }
           ],
@@ -38342,16 +36296,12 @@
           "code": "quest_ability_unhandled_effect",
           "severity": "at_risk",
           "labels": [
-            "FactionSet 0x9",
-            "RavelSignal 0x51",
-            "SetBusy 0x6B"
+            "FactionSet 0x9"
           ],
           "types": [
-            9,
-            81,
-            107
+            9
           ],
-          "detail": "quest ability spell 36212 (objective 12612) has effect types no handler runs: FactionSet 0x9, RavelSignal 0x51, SetBusy 0x6B",
+          "detail": "quest ability spell 36212 (objective 12612) has effect types no handler runs: FactionSet 0x9",
           "spell": 36212
         }
       ],
@@ -38505,7 +36455,7 @@
     },
     {
       "id": 6885,
-      "status": "at_risk",
+      "status": "ok",
       "level": 11,
       "title": "Language of the Gods",
       "zone": "ellevar",
@@ -38514,24 +36464,12 @@
           "count": 1,
           "data": 33104,
           "id": 12786,
-          "status": "at_risk",
+          "status": "ok",
           "type": 12,
           "text": "Inspect the $(creature=33104)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51"
-              ],
-              "types": [
-                81
-              ],
-              "detail": "activate spells of 33104 (Decrepit Console) have effect types no handler runs: RavelSignal 0x51"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 0
@@ -38540,24 +36478,12 @@
           "count": 1,
           "data": 33106,
           "id": 12787,
-          "status": "at_risk",
+          "status": "ok",
           "type": 12,
           "text": "Find the second $(creature=33106)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51"
-              ],
-              "types": [
-                81
-              ],
-              "detail": "activate spells of 33106 (Decrepit Console) have effect types no handler runs: RavelSignal 0x51"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 0
@@ -38566,24 +36492,12 @@
           "count": 1,
           "data": 33107,
           "id": 12788,
-          "status": "at_risk",
+          "status": "ok",
           "type": 12,
           "text": "Find the third $(creature=33107)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51"
-              ],
-              "types": [
-                81
-              ],
-              "detail": "activate spells of 33107 (Decrepit Console) have effect types no handler runs: RavelSignal 0x51"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 0
@@ -38592,24 +36506,12 @@
           "count": 1,
           "data": 33108,
           "id": 12789,
-          "status": "at_risk",
+          "status": "ok",
           "type": 12,
           "text": "Find the fourth $(creature=33108)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51"
-              ],
-              "types": [
-                81
-              ],
-              "detail": "activate spells of 33108 (Decrepit Console) have effect types no handler runs: RavelSignal 0x51"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 0
@@ -38618,24 +36520,12 @@
           "count": 1,
           "data": 33109,
           "id": 12790,
-          "status": "at_risk",
+          "status": "ok",
           "type": 12,
           "text": "Find the fifth $(creature=33109)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51"
-              ],
-              "types": [
-                81
-              ],
-              "detail": "activate spells of 33109 (Decrepit Console) have effect types no handler runs: RavelSignal 0x51"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 0
@@ -38644,24 +36534,12 @@
           "count": 1,
           "data": 33110,
           "id": 12791,
-          "status": "at_risk",
+          "status": "ok",
           "type": 12,
           "text": "Find the sixth $(creature=33110)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51"
-              ],
-              "types": [
-                81
-              ],
-              "detail": "activate spells of 33110 (Decrepit Console) have effect types no handler runs: RavelSignal 0x51"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 0
@@ -38673,74 +36551,7 @@
       "receivers": [
         33128
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51"
-          ],
-          "types": [
-            81
-          ],
-          "detail": "activate spells of 33104 (Decrepit Console) have effect types no handler runs: RavelSignal 0x51"
-        },
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51"
-          ],
-          "types": [
-            81
-          ],
-          "detail": "activate spells of 33106 (Decrepit Console) have effect types no handler runs: RavelSignal 0x51"
-        },
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51"
-          ],
-          "types": [
-            81
-          ],
-          "detail": "activate spells of 33107 (Decrepit Console) have effect types no handler runs: RavelSignal 0x51"
-        },
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51"
-          ],
-          "types": [
-            81
-          ],
-          "detail": "activate spells of 33108 (Decrepit Console) have effect types no handler runs: RavelSignal 0x51"
-        },
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51"
-          ],
-          "types": [
-            81
-          ],
-          "detail": "activate spells of 33109 (Decrepit Console) have effect types no handler runs: RavelSignal 0x51"
-        },
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51"
-          ],
-          "types": [
-            81
-          ],
-          "detail": "activate spells of 33110 (Decrepit Console) have effect types no handler runs: RavelSignal 0x51"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -39241,7 +37052,7 @@
     },
     {
       "id": 6634,
-      "status": "at_risk",
+      "status": "ok",
       "level": 12,
       "title": "Unidentified Flying Object",
       "zone": "ellevar",
@@ -39250,24 +37061,12 @@
           "count": 1,
           "data": 34934,
           "id": 10313,
-          "status": "at_risk",
+          "status": "ok",
           "type": 12,
           "text": "Hijack a Transport Disc",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "SetBusy 0x6B"
-              ],
-              "types": [
-                107
-              ],
-              "detail": "activate spells of 34934 (Ikthian Transport Controls) have effect types no handler runs: SetBusy 0x6B"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 0
@@ -39293,19 +37092,7 @@
       "receivers": [
         30567
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "SetBusy 0x6B"
-          ],
-          "types": [
-            107
-          ],
-          "detail": "activate spells of 34934 (Ikthian Transport Controls) have effect types no handler runs: SetBusy 0x6B"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -39313,7 +37100,7 @@
     },
     {
       "id": 6635,
-      "status": "at_risk",
+      "status": "ok",
       "level": 12,
       "title": "Dead End",
       "zone": "ellevar",
@@ -39336,24 +37123,12 @@
           "count": 1,
           "data": 30844,
           "id": 10395,
-          "status": "at_risk",
+          "status": "ok",
           "type": 12,
           "text": "Access the Transport Disc Controls",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "SetBusy 0x6B"
-              ],
-              "types": [
-                107
-              ],
-              "detail": "activate spells of 30844 (Ikthian Transport Controls) have effect types no handler runs: SetBusy 0x6B"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 7644
@@ -39365,19 +37140,7 @@
       "receivers": [
         30567
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "SetBusy 0x6B"
-          ],
-          "types": [
-            107
-          ],
-          "detail": "activate spells of 30844 (Ikthian Transport Controls) have effect types no handler runs: SetBusy 0x6B"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -39751,7 +37514,7 @@
     },
     {
       "id": 6652,
-      "status": "at_risk",
+      "status": "ok",
       "level": 12,
       "title": "Planned Fallout",
       "zone": "ellevar",
@@ -39774,24 +37537,12 @@
           "count": 3,
           "data": 8013,
           "id": 10451,
-          "status": "at_risk",
+          "status": "ok",
           "type": 14,
           "text": "Sabotage the vents",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51"
-              ],
-              "types": [
-                81
-              ],
-              "detail": "activate spells of 52999 (Darkpool Poison Vent) have effect types no handler runs: RavelSignal 0x51"
-            }
-          ],
+          "reasons": [],
           "type_name": "ActivateTargetGroupChecklist",
           "route": "event",
           "target_group": 8013
@@ -39803,19 +37554,7 @@
       "receivers": [
         30775
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51"
-          ],
-          "types": [
-            81
-          ],
-          "detail": "activate spells of 52999 (Darkpool Poison Vent) have effect types no handler runs: RavelSignal 0x51"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -40498,24 +38237,12 @@
           "count": 1,
           "data": 31663,
           "id": 11538,
-          "status": "optional",
+          "status": "ok",
           "type": 12,
           "text": "Hijack the $(creature=31663)",
           "plan": "activate",
           "optional": true,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "SetBusy 0x6B"
-              ],
-              "types": [
-                107
-              ],
-              "detail": "activate spells of 31663 (Ikthian Transport Controls) have effect types no handler runs: SetBusy 0x6B"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "spell_effect",
           "target_group": 0
@@ -40541,19 +38268,7 @@
       "receivers": [
         30567
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "SetBusy 0x6B"
-          ],
-          "types": [
-            107
-          ],
-          "detail": "activate spells of 31663 (Ikthian Transport Controls) have effect types no handler runs: SetBusy 0x6B"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -40578,7 +38293,7 @@
     },
     {
       "id": 6647,
-      "status": "at_risk",
+      "status": "ok",
       "level": 13,
       "title": "Restore Default Settings",
       "zone": "ellevar",
@@ -40587,25 +38302,12 @@
           "count": 4,
           "data": 35436,
           "id": 11555,
-          "status": "at_risk",
+          "status": "ok",
           "type": 11,
           "text": "Reset $m(creature=31474)",
           "plan": "spell",
           "optional": false,
-          "reasons": [
-            {
-              "code": "quest_ability_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "DespawnUnit 0x61"
-              ],
-              "types": [
-                97
-              ],
-              "detail": "quest ability spell 35436 (objective 11555) has effect types no handler runs: DespawnUnit 0x61",
-              "spell": 35436
-            }
-          ],
+          "reasons": [],
           "type_name": "SpellSuccess",
           "route": "spell",
           "target_group": 3699
@@ -40617,20 +38319,7 @@
       "receivers": [
         30761
       ],
-      "reasons": [
-        {
-          "code": "quest_ability_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "DespawnUnit 0x61"
-          ],
-          "types": [
-            97
-          ],
-          "detail": "quest ability spell 35436 (objective 11555) has effect types no handler runs: DespawnUnit 0x61",
-          "spell": 35436
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -41003,7 +38692,7 @@
     },
     {
       "id": 4760,
-      "status": "at_risk",
+      "status": "ok",
       "level": 14,
       "title": "The Medical Station",
       "zone": "galeras",
@@ -41012,24 +38701,12 @@
           "count": 5,
           "data": 1987,
           "id": 7166,
-          "status": "at_risk",
+          "status": "ok",
           "type": 14,
           "text": "Treat patients at the Medical Station",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51"
-              ],
-              "types": [
-                81
-              ],
-              "detail": "activate spells of 19718 (Critical Patient), 17589 (Wounded Patient), 56190 (Wounded Patient) and 1 more have effect types no handler runs: RavelSignal 0x51"
-            }
-          ],
+          "reasons": [],
           "type_name": "ActivateTargetGroupChecklist",
           "route": "event",
           "target_group": 0
@@ -41041,19 +38718,7 @@
       "receivers": [
         17564
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51"
-          ],
-          "types": [
-            81
-          ],
-          "detail": "activate spells of 19718 (Critical Patient), 17589 (Wounded Patient), 56190 (Wounded Patient) and 1 more have effect types no handler runs: RavelSignal 0x51"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -42059,7 +39724,7 @@
     },
     {
       "id": 5101,
-      "status": "at_risk",
+      "status": "ok",
       "level": 14,
       "title": "A Sticky Situation",
       "zone": "galeras",
@@ -42082,26 +39747,12 @@
           "count": 1,
           "data": 0,
           "id": 7515,
-          "status": "at_risk",
+          "status": "ok",
           "type": 5,
           "text": "Clear the $(creature=20041)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "DespawnUnit 0x61",
-                "SetBusy 0x6B"
-              ],
-              "types": [
-                97,
-                107
-              ],
-              "detail": "activate spells of 20041 (Sticky Honey) have effect types no handler runs: DespawnUnit 0x61, SetBusy 0x6B"
-            }
-          ],
+          "reasons": [],
           "type_name": "ActivateEntity",
           "route": "event",
           "target_group": 7617
@@ -42128,21 +39779,7 @@
       "receivers": [
         20395
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "DespawnUnit 0x61",
-            "SetBusy 0x6B"
-          ],
-          "types": [
-            97,
-            107
-          ],
-          "detail": "activate spells of 20041 (Sticky Honey) have effect types no handler runs: DespawnUnit 0x61, SetBusy 0x6B"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -42597,7 +40234,7 @@
     },
     {
       "id": 4749,
-      "status": "at_risk",
+      "status": "ok",
       "level": 15,
       "title": "Deliver the Supplies",
       "zone": "galeras",
@@ -42606,24 +40243,12 @@
           "count": 1,
           "data": 17499,
           "id": 6604,
-          "status": "at_risk",
+          "status": "ok",
           "type": 12,
           "text": "Escort the $(creature=17499) to Tempest Refuge",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "SetBusy 0x6B"
-              ],
-              "types": [
-                107
-              ],
-              "detail": "activate spells of 17499 (Pack Kurg{p:Pack Kurg}) have effect types no handler runs: SetBusy 0x6B"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 0
@@ -42635,19 +40260,7 @@
       "receivers": [
         17434
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "SetBusy 0x6B"
-          ],
-          "types": [
-            107
-          ],
-          "detail": "activate spells of 17499 (Pack Kurg{p:Pack Kurg}) have effect types no handler runs: SetBusy 0x6B"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -42999,7 +40612,7 @@
     },
     {
       "id": 4961,
-      "status": "at_risk",
+      "status": "ok",
       "level": 15,
       "title": "Double Trouble",
       "zone": "galeras",
@@ -43008,24 +40621,12 @@
           "count": 1,
           "data": 22428,
           "id": 7397,
-          "status": "at_risk",
+          "status": "ok",
           "type": 12,
           "text": "Sabotage the $(creature=20302)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "SetBusy 0x6B"
-              ],
-              "types": [
-                107
-              ],
-              "detail": "activate spells of 22428 (Drill Configuration Panel) have effect types no handler runs: SetBusy 0x6B"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 0
@@ -43051,19 +40652,7 @@
       "receivers": [
         17946
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "SetBusy 0x6B"
-          ],
-          "types": [
-            107
-          ],
-          "detail": "activate spells of 22428 (Drill Configuration Panel) have effect types no handler runs: SetBusy 0x6B"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -43893,7 +41482,7 @@
     },
     {
       "id": 5641,
-      "status": "at_risk",
+      "status": "ok",
       "level": 14,
       "title": "Trial and Error",
       "zone": "auroria",
@@ -43972,24 +41561,12 @@
           "count": 1,
           "data": 24443,
           "id": 8339,
-          "status": "at_risk",
+          "status": "ok",
           "type": 12,
           "text": "Test the $(creature=25352)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "SetBusy 0x6B"
-              ],
-              "types": [
-                107
-              ],
-              "detail": "activate spells of 24443 (Plagued Lowborn) have effect types no handler runs: SetBusy 0x6B"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 0
@@ -44001,19 +41578,7 @@
       "receivers": [
         24429
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "SetBusy 0x6B"
-          ],
-          "types": [
-            107
-          ],
-          "detail": "activate spells of 24443 (Plagued Lowborn) have effect types no handler runs: SetBusy 0x6B"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -44021,7 +41586,7 @@
     },
     {
       "id": 5643,
-      "status": "at_risk",
+      "status": "ok",
       "level": 14,
       "title": "The Savior of Hycrest",
       "zone": "auroria",
@@ -44044,28 +41609,12 @@
           "count": 6,
           "data": 2584,
           "id": 8363,
-          "status": "at_risk",
+          "status": "ok",
           "type": 14,
           "text": "Administer the cure",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "RavelSignal 0x51",
-                "DespawnUnit 0x61",
-                "SetBusy 0x6B"
-              ],
-              "types": [
-                81,
-                97,
-                107
-              ],
-              "detail": "activate spells of 24451 (Infected Highborn), 24459 (Infected Highborn), 24460 (Infected Highborn) and 2 more have effect types no handler runs: RavelSignal 0x51, DespawnUnit 0x61, SetBusy 0x6B"
-            }
-          ],
+          "reasons": [],
           "type_name": "ActivateTargetGroupChecklist",
           "route": "event",
           "target_group": 0
@@ -44077,23 +41626,7 @@
       "receivers": [
         7030
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "RavelSignal 0x51",
-            "DespawnUnit 0x61",
-            "SetBusy 0x6B"
-          ],
-          "types": [
-            81,
-            97,
-            107
-          ],
-          "detail": "activate spells of 24451 (Infected Highborn), 24459 (Infected Highborn), 24460 (Infected Highborn) and 2 more have effect types no handler runs: RavelSignal 0x51, DespawnUnit 0x61, SetBusy 0x6B"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -45257,7 +42790,7 @@
     },
     {
       "id": 5652,
-      "status": "at_risk",
+      "status": "ok",
       "level": 15,
       "title": "Strangling Strangleweed",
       "zone": "auroria",
@@ -45266,26 +42799,12 @@
           "count": 8,
           "data": 13525,
           "id": 8386,
-          "status": "at_risk",
+          "status": "ok",
           "type": 12,
           "text": "Uproot clumps of $(creature=13525)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "DespawnUnit 0x61",
-                "SetBusy 0x6B"
-              ],
-              "types": [
-                97,
-                107
-              ],
-              "detail": "activate spells of 13525 (Strangleweed) have effect types no handler runs: DespawnUnit 0x61, SetBusy 0x6B"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 0
@@ -45297,21 +42816,7 @@
       "receivers": [
         13496
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "DespawnUnit 0x61",
-            "SetBusy 0x6B"
-          ],
-          "types": [
-            97,
-            107
-          ],
-          "detail": "activate spells of 13525 (Strangleweed) have effect types no handler runs: DespawnUnit 0x61, SetBusy 0x6B"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -45562,19 +43067,6 @@
               ],
               "detail": "objective 8434 needs 5 activations of distinct units, but 24666 (Captured Farmhand Egg Sac) have only 1 spawn(s)",
               "places": 1
-            },
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "DespawnUnit 0x61",
-                "SetBusy 0x6B"
-              ],
-              "types": [
-                97,
-                107
-              ],
-              "detail": "activate spells of 24666 (Captured Farmhand Egg Sac) have effect types no handler runs: DespawnUnit 0x61, SetBusy 0x6B"
             }
           ],
           "type_name": "SucceedCSI",
@@ -45597,19 +43089,6 @@
           ],
           "detail": "objective 8434 needs 5 activations of distinct units, but 24666 (Captured Farmhand Egg Sac) have only 1 spawn(s)",
           "places": 1
-        },
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "DespawnUnit 0x61",
-            "SetBusy 0x6B"
-          ],
-          "types": [
-            97,
-            107
-          ],
-          "detail": "activate spells of 24666 (Captured Farmhand Egg Sac) have effect types no handler runs: DespawnUnit 0x61, SetBusy 0x6B"
         }
       ],
       "factions": [
@@ -46682,7 +44161,7 @@
     },
     {
       "id": 8834,
-      "status": "at_risk",
+      "status": "ok",
       "level": 15,
       "title": "Sim Core: A Remarkable Discovery",
       "zone": "thayd",
@@ -46733,24 +44212,12 @@
           "count": 1,
           "data": 53480,
           "id": 15870,
-          "status": "at_risk",
+          "status": "ok",
           "type": 12,
           "text": "Activate the $(creature=53480)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "SetBusy 0x6B"
-              ],
-              "types": [
-                107
-              ],
-              "detail": "activate spells of 53480 (Transimulator Interface) have effect types no handler runs: SetBusy 0x6B"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 0
@@ -46776,19 +44243,7 @@
       "receivers": [
         53455
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "SetBusy 0x6B"
-          ],
-          "types": [
-            107
-          ],
-          "detail": "activate spells of 53480 (Transimulator Interface) have effect types no handler runs: SetBusy 0x6B"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -47789,7 +45244,7 @@
     },
     {
       "id": 8833,
-      "status": "at_risk",
+      "status": "ok",
       "level": 15,
       "title": "Sim Core: Marvelous Mimicry",
       "zone": "illium",
@@ -47840,24 +45295,12 @@
           "count": 1,
           "data": 53522,
           "id": 15866,
-          "status": "at_risk",
+          "status": "ok",
           "type": 12,
           "text": "Activate the $(creature=53522)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_spell_unhandled_effect",
-              "severity": "at_risk",
-              "labels": [
-                "SetBusy 0x6B"
-              ],
-              "types": [
-                107
-              ],
-              "detail": "activate spells of 53522 (Transimulator Interface) have effect types no handler runs: SetBusy 0x6B"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 0
@@ -47883,19 +45326,7 @@
       "receivers": [
         47398
       ],
-      "reasons": [
-        {
-          "code": "activate_spell_unhandled_effect",
-          "severity": "at_risk",
-          "labels": [
-            "SetBusy 0x6B"
-          ],
-          "types": [
-            107
-          ],
-          "detail": "activate spells of 53522 (Transimulator Interface) have effect types no handler runs: SetBusy 0x6B"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],

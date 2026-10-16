@@ -463,12 +463,90 @@ defmodule BezgelorWorld.Zone.Creatures do
               announced_target: nil,
               next_attack_at: nil,
               despawned: false,
+              busy: false,
+              busy_by: nil,
               incarnation: System.unique_integer([:positive, :monotonic]),
               casting_until: nil,
               fixate: nil
             }
           )
         )
+    end
+  end
+
+  @doc """
+  A DespawnUnit effect (`Spell.UnitEffects`): a living creature leaves. Its viewers are sent
+  ServerEntityDestroy and forget it, it drops out of every range query and it is dead to the AI
+  and to targeting; it comes back as a new incarnation (`respawn/2`) when its spawn's respawn
+  period has passed (`Zone.Respawn`, like a killed creature of its rank), and a spawn with no
+  respawn (a script's) is removed for good. A dead, despawned or unknown creature is left alone.
+  """
+  @spec despawn_unit(t(), non_neg_integer()) :: t()
+  def despawn_unit(%__MODULE__{} = cs, guid) do
+    case Map.get(cs.creatures, guid) do
+      %{} = creature_state ->
+        if AI.dead?(creature_state.ai) or Map.get(creature_state, :despawned, false),
+          do: cs,
+          else: do_despawn_unit(cs, guid, creature_state)
+
+      nil ->
+        cs
+    end
+  end
+
+  defp do_despawn_unit(cs, guid, creature_state) do
+    spawn_def = Map.get(creature_state, :spawn_def) || %{}
+
+    if spawn_def[:respawn_time_ms] == 0 do
+      remove(cs, guid)
+    else
+      if creature_state.respawn_timer, do: Process.cancel_timer(creature_state.respawn_timer)
+
+      respawn_ms =
+        BezgelorWorld.Zone.Respawn.delay(
+          spawn_def[:respawn_time_ms] || creature_state.template.respawn_time,
+          creature_difficulty(creature_state)
+        )
+
+      timer =
+        if is_integer(respawn_ms) and respawn_ms > 0,
+          do: Process.send_after(self(), {:respawn_creature, guid}, respawn_ms)
+
+      data = encode_packet(%BezgelorProtocol.Packets.World.ServerEntityDestroy{guid: guid})
+
+      for pid <- CreatureViewers.viewers(guid) do
+        BezgelorProtocol.Connection.send_packet(pid, :server_entity_destroy, data)
+        send(pid, {:forget_creature, guid})
+        CreatureViewers.remove(guid, pid)
+      end
+
+      put(
+        cs,
+        Map.merge(creature_state, %{
+          ai: AI.set_dead(creature_state.ai),
+          respawn_timer: timer,
+          despawned: true,
+          move: nil,
+          busy: false
+        })
+      )
+    end
+  end
+
+  @doc "A SetBusy effect: mark a creature busy with `by` (a player guid), or clear it."
+  @spec set_busy(t(), non_neg_integer(), boolean(), non_neg_integer() | nil) :: t()
+  def set_busy(%__MODULE__{} = cs, guid, busy?, by \\ nil),
+    do: update(cs, guid, &Map.merge(&1, %{busy: busy?, busy_by: if(busy?, do: by)}))
+
+  @doc """
+  Is the creature busy (SetBusy) with someone other than `player`? The player who set it can
+  press the unit again (their own use records decide what that counts); anyone else waits.
+  """
+  @spec busy?(t(), non_neg_integer(), non_neg_integer() | nil) :: boolean()
+  def busy?(%__MODULE__{} = cs, guid, player \\ nil) do
+    case Map.get(cs.creatures, guid) do
+      %{busy: true} = c -> player == nil or Map.get(c, :busy_by) != player
+      _ -> false
     end
   end
 

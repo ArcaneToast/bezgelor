@@ -14,7 +14,7 @@ defmodule BezgelorWorld.Spell.EffectCoverage do
   `:unhandled` (skipped, as NexusForever skips types it has no handler for).
   """
 
-  alias BezgelorWorld.Spell.{AuraEffects, SupportEffects}
+  alias BezgelorWorld.Spell.{AuraEffects, SupportEffects, UnitEffects}
 
   @table :bezgelor_spell_effect_stats
 
@@ -48,6 +48,8 @@ defmodule BezgelorWorld.Spell.EffectCoverage do
       AuraEffects.handles?(effect) and type in AuraEffects.visual_types() -> :visual
       AuraEffects.handles?(effect) -> :handled
       type == @fluff -> :visual
+      type in SupportEffects.client_only_types() -> :visual
+      type in UnitEffects.types() -> :handled
       type in SupportEffects.types() and not (type == 0x0A and AuraEffects.periodic?(effect)) -> :handled
       type in @core -> :handled
       true -> :unhandled
