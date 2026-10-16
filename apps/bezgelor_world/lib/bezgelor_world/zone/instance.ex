@@ -224,20 +224,25 @@ defmodule BezgelorWorld.Zone.Instance do
   A player used an inventory item whose ItemSpecial casts the Spell4 `request.spell4_id`
   (`BezgelorWorld.ItemUse`). Checks the special's prerequisite and casts through the
   normal path, refusing rather than queueing on the global cooldown. Returns
-  `:started | :prerequisite | :refused | :not_found`.
+  `:started | :prerequisite | :refused | :in_flight (a cast of this item is still going) | :not_found`.
+  `unit_extra` adds fields (achievements, titles) to the unit the prerequisite is read on.
   """
   @spec use_item(
           {non_neg_integer(), instance_id()},
           non_neg_integer(),
-          Caster.request(),
-          non_neg_integer()
-        ) :: :started | :prerequisite | :refused | :not_found
-  def use_item({zone_id, instance_id}, guid, request, prerequisite_id) do
+          map(),
+          non_neg_integer(),
+          map()
+        ) :: :started | :prerequisite | :refused | :in_flight | :not_found
+  def use_item({zone_id, instance_id}, guid, request, prerequisite_id, unit_extra \\ %{}) do
     GenServer.call(
       via_tuple(zone_id, instance_id),
-      {:use_item, guid, Map.put(request, :refuse_on_global_cooldown, true), prerequisite_id},
+      {:use_item, guid, Map.put(request, :refuse_on_global_cooldown, true), prerequisite_id, unit_extra},
       @call_timeout
     )
+  catch
+    # The zone is gone (a transfer in progress): nothing was cast.
+    :exit, _ -> :not_found
   end
 
   @doc """
@@ -1647,22 +1652,34 @@ defmodule BezgelorWorld.Zone.Instance do
   # `:started`, `:prerequisite` (nothing cast, nothing sent), `:refused` (the caster
   # sent its ServerSpellCastResult) or `:not_found`.
   @impl true
-  def handle_call({:use_item, guid, request, prerequisite_id}, _from, state) do
+  def handle_call({:use_item, guid, request, prerequisite_id, unit_extra}, _from, state) do
     with %{ghost: nil} = info <- Map.get(state.player_info, guid),
          %Entity{} = entity <- Map.get(state.entities, guid) do
-      if BezgelorWorld.Spell.Prerequisite.met?(prerequisite_id, spell_unit(state, entity, info)) do
-        now = System.monotonic_time(:millisecond)
-        state = dismount_player(state, guid)
+      unit =
+        info
+        |> PlayerQuests.prerequisite_unit(spell_unit(state, entity, info))
+        |> Map.merge(%{path: get_in(info, [:path, :active]), world_id: state.zone_id})
+        |> Map.merge(unit_extra)
 
-        {state, actions} =
-          update_caster_actions(state, guid, fn caster, unit, info ->
-            traced_cast(caster, SpecHooks.with_tier(request, info), unit, now)
-          end)
+      cond do
+        # A cast for this item is still going: a second press would cancel and restart it.
+        Caster.item_use_pending?(info.caster, get_in(request, [:item_use, :guid])) ->
+          {:reply, :in_flight, state}
 
-        refused? = Enum.any?(actions || [], &match?({:to_caster, :server_spell_cast_result, _}, &1))
-        {:reply, if(refused?, do: :refused, else: :started), state}
-      else
-        {:reply, :prerequisite, state}
+        not BezgelorWorld.Spell.Prerequisite.met?(prerequisite_id, unit) ->
+          {:reply, :prerequisite, state}
+
+        true ->
+          now = System.monotonic_time(:millisecond)
+          state = dismount_player(state, guid)
+
+          {state, actions} =
+            update_caster_actions(state, guid, fn caster, unit, info ->
+              traced_cast(caster, SpecHooks.with_tier(request, info), unit, now)
+            end)
+
+          refused? = Enum.any?(actions || [], &match?({:to_caster, :server_spell_cast_result, _}, &1))
+          {:reply, if(refused?, do: :refused, else: :started), state}
       end
     else
       _ -> {:reply, :not_found, state}
@@ -3883,6 +3900,13 @@ defmodule BezgelorWorld.Zone.Instance do
 
   defp perform_spell_action(_state, _guid, info, {:to_caster, opcode, data}),
     do: Connection.send_packet(info.connection, opcode, data)
+
+  # An item's cast executed: use the item up (off the zone's process; it reads and writes the database).
+  defp perform_spell_action(_state, _guid, info, {:item_used, use}) do
+    connection = info.connection
+    Task.start(fn -> BezgelorWorld.ItemUse.consume(use, connection) end)
+    :ok
+  end
 
   defp perform_spell_action(state, _guid, _info, {:to_all, opcode, data}),
     do: send_to_players(state, opcode, data, nil)

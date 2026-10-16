@@ -8,8 +8,12 @@ defmodule BezgelorWorld.Handler.ItemUseHandlerTest do
 
     * 18059 - quest food (Collected Food, stack 25), special 39101 "Small Heal", cooldown 1 s
     * 5735  - a quest clicky (no charges, stack 1), special 5642, cooldown 6 s: costs nothing
-    * 6081  - Q3222's explosive (3 charges), special 7782, a 2 s cast without cooldown
-    * 6991  - Q3842's item, its special has prerequisite 3716 (an InSubZone condition)
+    * 6081  - Q3222's explosive (3 charges), special 3614, spell 7782, a 2 s cast without cooldown
+    * 12402 - a quest item whose special needs prerequisite 624 (level at least 20)
+    * 1     - a shirt whose MaxCharges is 0xFFFFFFFF (not a charged item)
+
+  The item is used up when the cast executes, not when it starts: a double press during
+  the cast spends one charge, an interrupted cast none.
   """
   use BezgelorDb.DataCase
 
@@ -24,7 +28,7 @@ defmodule BezgelorWorld.Handler.ItemUseHandlerTest do
   @food 18059
   @clicky 5735
   @explosive 6081
-  @subzone_item 6991
+  @level_item 12402
 
   @cast_result_cooldown 0x0F
 
@@ -68,7 +72,7 @@ defmodule BezgelorWorld.Handler.ItemUseHandlerTest do
       food: item.(@food, 0, 5, 25),
       clicky: item.(@clicky, 1, 1, 1),
       explosive: item.(@explosive, 2, 1, 1),
-      subzone: item.(@subzone_item, 3, 1, 1)
+      levelled: item.(@level_item, 3, 1, 1)
     }
 
     world_id = 940_000 + System.unique_integer([:positive])
@@ -91,7 +95,7 @@ defmodule BezgelorWorld.Handler.ItemUseHandlerTest do
       session_data: %{character_id: character.id, world_id: world_id, instance_id: 1, entity_guid: guid}
     }
 
-    {:ok, character: character, items: items, state: state, guid: guid}
+    {:ok, character: character, items: items, state: state, zone: {world_id, 1}, guid: guid}
   end
 
   # Forwards every packet the zone sends the player to the test.
@@ -156,33 +160,59 @@ defmodule BezgelorWorld.Handler.ItemUseHandlerTest do
        ctx do
     %{items: items, state: state, character: character} = ctx
 
-    assert [:server_item_stack_count_update] = use_item(state, 101, 0)
-    assert %{quantity: 4} = Inventory.get_item(character.id, items.food.id)
+    assert [] = use_item(state, 101, 0)
     assert_receive {:sent, :server_spell_start, _}, 1_000
+    assert_receive {:sent, :server_item_stack_count_update, _}, 2_000
+    assert %{quantity: 4} = Inventory.get_item(character.id, items.food.id)
 
     # Spell4 39101 has a cooldown: the immediate second use is refused, nothing consumed
-    assert [] = use_item(state, 102, 0)
+    # (refused by the caster, or by the item's own cast still finishing: both ServerSpellCastResult)
+    case use_item(state, 102, 0) do
+      [] -> assert_cast_refused(102, @cast_result_cooldown)
+      [:server_spell_cast_result] -> :ok
+    end
+
+    refute_receive {:sent, :server_item_stack_count_update, _}, 300
     assert %{quantity: 4} = Inventory.get_item(character.id, items.food.id)
-    assert_cast_refused(102, @cast_result_cooldown)
   end
 
   test "a quest clicky (no charges, no stack) casts and costs nothing; on cooldown it is refused", ctx do
     %{items: items, state: state, character: character} = ctx
 
     assert [] = use_item(state, 201, 1)
-    assert %{quantity: 1} = Inventory.get_item(character.id, items.clicky.id)
     assert_receive {:sent, :server_spell_start, _}, 1_000
+    assert_receive {:sent, :server_spell_go, _}, 1_000
 
     assert [] = use_item(state, 202, 1)
     assert_cast_refused(202, @cast_result_cooldown)
     assert %{quantity: 1} = Inventory.get_item(character.id, items.clicky.id)
   end
 
-  test "an item with charges uses one per cast and is deleted with the last", ctx do
+  test "a double press during a cast spends one charge, not two", ctx do
     %{items: items, state: state, character: character} = ctx
 
-    assert [:server_item_add] = use_item(state, 301, 2)
+    assert [] = use_item(state, 301, 2)
+    assert_receive {:sent, :server_spell_start, _}, 1_000
+    # still casting (2 s): the second press is refused, the first cast goes on
+    assert [:server_spell_cast_result] = use_item(state, 302, 2)
+    assert %{charges: nil} = Inventory.get_item(character.id, items.explosive.id)
+
+    assert_receive {:sent, :server_spell_go, _}, 4_000
+    assert_receive {:sent, :server_item_add, _}, 2_000
     assert %{charges: 2} = Inventory.get_item(character.id, items.explosive.id)
+    refute_receive {:sent, :server_item_add, _}, 300
+  end
+
+  test "an interrupted cast leaves the charge", ctx do
+    %{items: items, state: state, character: character, zone: zone, guid: guid} = ctx
+
+    assert [] = use_item(state, 311, 2)
+    assert_receive {:sent, :server_spell_start, <<cast_id::little-32, _::bitstring>>}, 1_000
+    Instance.stop_cast(zone, guid, cast_id)
+
+    refute_receive {:sent, :server_spell_go, _}, 2_600
+    refute_receive {:sent, :server_item_add, _}, 100
+    assert %{charges: nil} = Inventory.get_item(character.id, items.explosive.id)
   end
 
   test "the last charge deletes the item", ctx do
@@ -202,19 +232,52 @@ defmodule BezgelorWorld.Handler.ItemUseHandlerTest do
       })
       |> Repo.insert()
 
-    assert [:server_item_delete] = use_item(state, 601, 4)
+    assert [] = use_item(state, 601, 4)
+    assert_receive {:sent, :server_item_delete, _}, 4_000
     assert Inventory.get_item(character.id, last.id) == nil
   end
 
-  test "an item whose prerequisite is not met answers GenericError and casts and consumes nothing", ctx do
+  test "the client is sent an unstored charge count as the item's MaxCharges, never 0" do
+    assert BezgelorProtocol.Packets.World.NetworkItem.default_charges(@explosive) == 3
+    assert %{charges: 3} = BezgelorProtocol.Packets.World.NetworkItem.from_db(%{id: 1, item_id: @explosive, container_type: :bag, slot: 0, quantity: 1, charges: nil, durability: 100})
+    # MaxCharges 0xFFFFFFFF is no charges
+    assert BezgelorProtocol.Packets.World.NetworkItem.default_charges(1) == 0
+  end
+
+  test "an item with MaxCharges 0xFFFFFFFF is not read as charged and costs nothing", ctx do
+    {:ok, shirt} =
+      %InventoryItem{}
+      |> InventoryItem.changeset(%{
+        character_id: ctx.character.id,
+        item_id: 1,
+        container_type: :bag,
+        bag_index: 0,
+        slot: 5,
+        quantity: 1,
+        max_stack: 1
+      })
+      |> Repo.insert()
+
+    model = BezgelorWorld.Inventory.load(ctx.character.id)
+    item = BezgelorWorld.Inventory.get_item_by_guid(model, shirt.id)
+    assert {:ok, %{packets: []}} = BezgelorWorld.Inventory.use_item(model, item)
+  end
+
+  test "an item whose prerequisite is not met answers GenericError and the cast result, and casts and consumes nothing",
+       ctx do
     %{items: items, state: state, character: character} = ctx
 
-    assert [:server_generic_error] = use_item(state, 401, 3)
-    assert %{quantity: 1} = Inventory.get_item(character.id, items.subzone.id)
+    assert [:server_generic_error, :server_spell_cast_result] = use_item(state, 401, 3)
+    assert %{quantity: 1} = Inventory.get_item(character.id, items.levelled.id)
     refute_receive {:sent, :server_spell_start, _}, 200
   end
 
   test "an empty slot is answered with a refused cast", ctx do
     assert [:server_spell_cast_result] = use_item(ctx.state, 501, 20)
+  end
+
+  test "a zone that is gone answers with a refused cast instead of crashing the connection", ctx do
+    state = %{ctx.state | session_data: %{ctx.state.session_data | world_id: 999_999_999}}
+    assert [:server_spell_cast_result] = use_item(state, 701, 1)
   end
 end

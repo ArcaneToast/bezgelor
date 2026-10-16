@@ -691,7 +691,7 @@ defmodule BezgelorWorld.Inventory do
         container_type: Enum.find_value(@containers, fn {loc, type} -> if loc == item.location, do: type end),
         slot: item.index,
         quantity: item.quantity,
-        charges: Map.get(stored, :charges) || 0,
+        charges: Map.get(stored, :charges),
         durability: Map.get(stored, :durability) || 100,
         circuit: Map.get(stored, :circuit),
         runes: Map.get(stored, :runes)

@@ -6,17 +6,22 @@ defmodule BezgelorWorld.Handler.ItemUseHandler do
 
     1. the item at the packet's location (any container the player may reach)
        and its ItemSpecial (`BezgelorData.Store.get_item_special/1`, Item2's
-       itemSpecialId00); an item or special that isn't there, or a special that
-       casts nothing on use, is answered with a refused cast (ServerSpellCastResult,
-       "spell unknown", carrying the client's CastingId so it drops the cast it made);
+       itemSpecialId00); an item or special that isn't there, a special that
+       casts nothing on use, or an item with nothing left is answered with a
+       refused cast (ServerSpellCastResult, "spell unknown", carrying the client's
+       CastingId so it drops the cast it made);
     2. the special's prerequisite (`BezgelorWorld.Spell.Prerequisite`), checked in
-       the player's zone; not met is NexusForever's GenericError UnlockItemFailed;
-    3. the item is used up as NexusForever `Inventory.ItemUse` does
-       (`BezgelorWorld.Inventory.use_item/2`: a charge or one of the stack; an item
-       with neither, a quest clicky, costs nothing), and its Spell4IdOnActivate is
-       cast through the zone's normal cast path (`Zone.Instance.use_item/4`) at the
-       packet's target. A cast the caster refuses (still on cooldown, global cooldown,
-       costs) consumes nothing and is answered by the caster with ServerSpellCastResult.
+       the player's zone; not met is NexusForever's GenericError UnlockItemFailed
+       plus the refused cast;
+    3. the Spell4IdOnActivate is cast through the zone's normal cast path
+       (`Zone.Instance.use_item/5`) at the packet's target. A cast the caster refuses
+       (still on cooldown, global cooldown, costs) is answered by the caster with
+       ServerSpellCastResult; a second press while a cast of the same item is going
+       is refused the same way (it would cancel and restart the cast).
+    4. the item is used up (`BezgelorWorld.ItemUse`, NexusForever `Inventory.ItemUse`:
+       a charge or one of the stack; an item with neither, a quest clicky, costs
+       nothing) when the cast executes, not when it starts: a cast that is
+       cancelled or interrupted (the player moves) first costs nothing.
 
   The cooldown is the cast spell's own (Spell4.cooldown); ItemSpecial has no cooldown
   or charge columns.
@@ -49,7 +54,7 @@ defmodule BezgelorWorld.Handler.ItemUseHandler do
                :ok <- check_usable(model, item) do
             cast(model, item, special, use, session)
           else
-            {:error, :no_special} -> {:error, cast_result(use, 0)}
+            {:error, reason} when reason in [:no_special, :nothing_left] -> {:error, cast_result(use, 0, :spell_unknown)}
             {:error, reason} -> {:ignore, reason}
           end
         end)
@@ -82,33 +87,60 @@ defmodule BezgelorWorld.Handler.ItemUseHandler do
       tier: 1,
       target_id: use.target_unit_id,
       client_cast_id: use.casting_id,
-      position: use.position
+      position: use.position,
+      item_use: %{
+        guid: item.id,
+        character_id: session[:character_id],
+        zone: {session[:world_id], session[:instance_id] || 1},
+        entity_guid: session[:entity_guid]
+      }
     }
 
     zone = {session[:world_id], session[:instance_id] || 1}
+    prerequisite = special.prerequisiteIdGeneric00
 
-    case ZoneInstance.use_item(zone, session[:entity_guid], request, special.prerequisiteIdGeneric00) do
+    case ZoneInstance.use_item(zone, session[:entity_guid], request, prerequisite, unit_extra(prerequisite, session)) do
+      # Used up when the cast executes (BezgelorWorld.ItemUse).
       :started ->
-        {:ok, model} = Inventory.use_item(model, item)
         {:ok, model}
 
       :prerequisite ->
-        {:error, %ServerGenericError{error: @unlock_item_failed}}
+        {:error, [%ServerGenericError{error: @unlock_item_failed}, cast_result(use, special.spell4IdOnActivate, :spell_unknown)]}
+
+      # A cast of this item is going on: the same answer as a spell still on cooldown.
+      :in_flight ->
+        {:error, cast_result(use, special.spell4IdOnActivate, :spell_cooldown)}
 
       # The caster has told the client why (ServerSpellCastResult).
       :refused ->
         {:ignore, :cast_refused}
 
       :not_found ->
-        {:ignore, :not_in_zone}
+        {:error, cast_result(use, special.spell4IdOnActivate, :spell_unknown)}
     end
   end
 
-  defp cast_result(use, spell4_id) do
+  # What a prerequisite reads that the zone's unit doesn't hold: completed achievements and owned titles.
+  defp unit_extra(0, _session), do: %{}
+
+  defp unit_extra(_prerequisite, session) do
+    case BezgelorWorld.Progress.state(session[:character_id]) do
+      {:ok, engine} ->
+        %{
+          achievements: MapSet.new(for({id, %{completed_at: %DateTime{}}} <- engine.achievements.rows, do: id)),
+          titles: MapSet.new(for({id, title} <- engine.titles.titles, not Map.get(title, :revoked, false), do: id))
+        }
+
+      _ ->
+        %{}
+    end
+  end
+
+  defp cast_result(use, spell4_id, result) do
     %ServerSpellCastResult{
       client_spell_cast_unique_id: use.casting_id,
       spell4_id: spell4_id,
-      cast_result: Caster.cast_results().spell_unknown
+      cast_result: Map.fetch!(Caster.cast_results(), result)
     }
   end
 end
