@@ -221,6 +221,26 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   @doc """
+  A player used an inventory item whose ItemSpecial casts the Spell4 `request.spell4_id`
+  (`BezgelorWorld.ItemUse`). Checks the special's prerequisite and casts through the
+  normal path, refusing rather than queueing on the global cooldown. Returns
+  `:started | :prerequisite | :refused | :not_found`.
+  """
+  @spec use_item(
+          {non_neg_integer(), instance_id()},
+          non_neg_integer(),
+          Caster.request(),
+          non_neg_integer()
+        ) :: :started | :prerequisite | :refused | :not_found
+  def use_item({zone_id, instance_id}, guid, request, prerequisite_id) do
+    GenServer.call(
+      via_tuple(zone_id, instance_id),
+      {:use_item, guid, Map.put(request, :refuse_on_global_cooldown, true), prerequisite_id},
+      @call_timeout
+    )
+  end
+
+  @doc """
   A player's default attack (ClientCastDefaultAttack): casts its class's
   default attack spell (`BezgelorWorld.Spell.DefaultAttack`) at its target.
   """
@@ -1621,6 +1641,34 @@ defmodule BezgelorWorld.Zone.Instance do
   def handle_cast({:path_mission, guid, request}, state),
     do: {:noreply, PathHooks.client(state, guid, request, &script_effect/2)}
 
+  # A player uses an item whose ItemSpecial casts `request` (BezgelorWorld.Handler.ItemUseHandler):
+  # the item special's prerequisite is checked on the player's spell unit, then the
+  # cast goes through the normal path (cooldowns, costs, global cooldown). Replies
+  # `:started`, `:prerequisite` (nothing cast, nothing sent), `:refused` (the caster
+  # sent its ServerSpellCastResult) or `:not_found`.
+  @impl true
+  def handle_call({:use_item, guid, request, prerequisite_id}, _from, state) do
+    with %{ghost: nil} = info <- Map.get(state.player_info, guid),
+         %Entity{} = entity <- Map.get(state.entities, guid) do
+      if BezgelorWorld.Spell.Prerequisite.met?(prerequisite_id, spell_unit(state, entity, info)) do
+        now = System.monotonic_time(:millisecond)
+        state = dismount_player(state, guid)
+
+        {state, actions} =
+          update_caster_actions(state, guid, fn caster, unit, info ->
+            traced_cast(caster, SpecHooks.with_tier(request, info), unit, now)
+          end)
+
+        refused? = Enum.any?(actions || [], &match?({:to_caster, :server_spell_cast_result, _}, &1))
+        {:reply, if(refused?, do: :refused, else: :started), state}
+      else
+        {:reply, :prerequisite, state}
+      end
+    else
+      _ -> {:reply, :not_found, state}
+    end
+  end
+
   @impl true
   def handle_call({:spec_admin, guid, action}, _from, state) do
     if Map.has_key?(state.player_info, guid),
@@ -2379,7 +2427,11 @@ defmodule BezgelorWorld.Zone.Instance do
 
   # Run a Caster function for a player (given its caster, and optionally its
   # spell unit and player info) and perform the resulting actions.
-  defp update_caster(state, guid, fun) do
+  defp update_caster(state, guid, fun), do: state |> update_caster_actions(guid, fun) |> elem(0)
+
+  # update_caster/3 that also returns the actions the Caster function produced
+  # (`nil` when the player isn't there or is a ghost).
+  defp update_caster_actions(state, guid, fun) do
     with %{caster: caster, ghost: nil} = info <- Map.get(state.player_info, guid),
          %Entity{} = entity <- Map.get(state.entities, guid) do
       unit = spell_unit(state, entity, info)
@@ -2391,12 +2443,13 @@ defmodule BezgelorWorld.Zone.Instance do
           {:arity, 3} -> fun.(caster, unit, info)
         end
 
+      all_actions = actions
       {state_actions, actions} = Enum.split_with(actions, &state_action?/1)
       Enum.each(actions, &perform_spell_action(state, guid, info, &1))
       state = %{state | player_info: Map.put(state.player_info, guid, %{info | caster: caster})}
-      Enum.reduce(state_actions, state, &apply_state_action(&2, guid, &1))
+      {Enum.reduce(state_actions, state, &apply_state_action(&2, guid, &1)), all_actions}
     else
-      _ -> state
+      _ -> {state, nil}
     end
   end
 

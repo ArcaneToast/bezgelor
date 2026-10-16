@@ -67,8 +67,8 @@ u32, `Spell4Id` 18 bits, `TargetUnitId` u32, a 96-bit position (client pack
 
 **Open (client).** Is the "Use quest ability" button drawn under the objective
 (reason 2, source = objective id)? Does the key cast, and does the 2 s cast of
-"Q6674 Releasing Critters" complete? ClientItemUse (0x0943) still has no handler
-(NexusForever casts `ItemSpecial.Spell4IdOnActivate`; ItemSpecial isn't
+"Q6674 Releasing Critters" complete? ClientItemUse (0x0943) was unhandled then (now built: 2026-10-16-item-use.md;
+NexusForever casts `ItemSpecial.Spell4IdOnActivate`; ItemSpecial is now
 extracted); none of these quests needs it.
 
 ## #102 Creatures with no spawn

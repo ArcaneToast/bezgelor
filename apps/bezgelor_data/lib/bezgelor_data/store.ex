@@ -249,6 +249,10 @@ defmodule BezgelorData.Store do
     # Item property calculation (ItemInfo): families, categories, slots, budgets,
     # stat layouts and support power splits
     :item_families,
+    # ItemSpecial rows and the items whose special casts a spell when used
+    # (tools/tbl_extractor/item_special.py)
+    :item_specials,
+    :item_special_links,
     :item_categories,
     :item_slots,
     :item_budgets,
@@ -1477,6 +1481,20 @@ defmodule BezgelorData.Store do
     end
   end
 
+  @doc """
+  The ItemSpecial row (`prerequisiteIdGeneric00`, `spell4IdOnActivate`, ...) of an
+  Item2 id whose special casts a spell when the item is used, else `nil`.
+  """
+  @spec get_item_special(non_neg_integer()) :: map() | nil
+  def get_item_special(item_id) do
+    with {:ok, %{itemSpecialId00: special_id}} <- get(:item_special_links, item_id),
+         {:ok, special} <- get(:item_specials, special_id) do
+      special
+    else
+      _ -> nil
+    end
+  end
+
   @doc "Cooldown time (ms) of a SpellCoolDown entry (e.g. a spell's global cooldown id)."
   @spec get_spell_cooldown_time(non_neg_integer()) :: non_neg_integer() | nil
   def get_spell_cooldown_time(id) do
@@ -2466,6 +2484,8 @@ defmodule BezgelorData.Store do
         load_client_table(:creature_overrides, "Creature2OverrideProperties.json", "creature2overrideproperties")
       end,
       fn -> load_client_table(:item_families, "Item2Family.json", "item2family") end,
+      fn -> load_client_table(:item_specials, "ItemSpecial.json", "itemspecial") end,
+      fn -> load_client_table(:item_special_links, "item_specials.json", "itemspecials") end,
       fn -> load_client_table(:item_categories, "Item2Category.json", "item2category") end,
       fn -> load_client_table(:item_slots, "ItemSlot.json", "itemslot") end,
       fn -> load_client_table(:item_budgets, "ItemBudget.json", "itembudget") end,

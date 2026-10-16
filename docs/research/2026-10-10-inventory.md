@@ -113,7 +113,7 @@ including a check that a truncated payload is rejected.
   It is not sent because the player's ServerEntityCreate carries only BaseHealth
   (200+50 x level). Sending NF's full property values would change the client's maximum
   health while the server's stays the same. This belongs with player stats.
-- Item use (ClientItemUse), and class, race and level requirements (NF has them
+- Item use is built (docs/research/2026-10-16-item-use.md). Class, race and level requirements (NF has them
   commented out too). The bank (location 2) is built: see
   `docs/research/2026-10-11-services.md` (access gate, bag slots, purchase).
   Equipped capacity is now 31 (NF's 30 leaves BankBag9 out of range).

@@ -247,7 +247,9 @@ defmodule BezgelorWorld.Spell.Caster do
           optional(:tier) => pos_integer(),
           optional(:target_id) => non_neg_integer(),
           optional(:client_cast_id) => non_neg_integer(),
-          optional(:confirm_cast) => boolean()
+          optional(:confirm_cast) => boolean(),
+          optional(:spell4_id) => non_neg_integer(),
+          optional(:refuse_on_global_cooldown) => boolean()
         }
 
   @type action ::
@@ -361,8 +363,15 @@ defmodule BezgelorWorld.Spell.Caster do
       :error ->
         release_parents(caster, [request], [cast_result(client_cast_id, 0, @cast_result_spell_unknown)])
 
+      # An item use is refused on the global cooldown, not queued: the item is
+      # consumed when the cast starts (BezgelorWorld.ItemUse).
       {:error, @cast_result_spell_global_cooldown, channel} ->
-        queue(caster, channel, request, now)
+        if Map.get(request, :refuse_on_global_cooldown, false) do
+          spell4_id = Map.get(request, :spell4_id, 0)
+          release_parents(caster, [request], [cast_result(client_cast_id, spell4_id, @cast_result_spell_global_cooldown)])
+        else
+          queue(caster, channel, request, now)
+        end
 
       {:error, result, spell4_id} ->
         release_parents(caster, [request], [cast_result(client_cast_id, spell4_id, result)])
