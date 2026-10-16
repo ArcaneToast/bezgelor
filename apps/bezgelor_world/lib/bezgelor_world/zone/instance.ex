@@ -221,6 +221,31 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   @doc """
+  A player used an inventory item whose ItemSpecial casts the Spell4 `request.spell4_id`
+  (`BezgelorWorld.ItemUse`). Checks the special's prerequisite and casts through the
+  normal path, refusing rather than queueing on the global cooldown. Returns
+  `:started | :prerequisite | :refused | :in_flight (a cast of this item is still going) | :not_found`.
+  `unit_extra` adds fields (achievements, titles) to the unit the prerequisite is read on.
+  """
+  @spec use_item(
+          {non_neg_integer(), instance_id()},
+          non_neg_integer(),
+          map(),
+          non_neg_integer(),
+          map()
+        ) :: :started | :prerequisite | :refused | :in_flight | :not_found
+  def use_item({zone_id, instance_id}, guid, request, prerequisite_id, unit_extra \\ %{}) do
+    GenServer.call(
+      via_tuple(zone_id, instance_id),
+      {:use_item, guid, Map.put(request, :refuse_on_global_cooldown, true), prerequisite_id, unit_extra},
+      @call_timeout
+    )
+  catch
+    # The zone is gone (a transfer in progress): nothing was cast.
+    :exit, _ -> :not_found
+  end
+
+  @doc """
   A player's default attack (ClientCastDefaultAttack): casts its class's
   default attack spell (`BezgelorWorld.Spell.DefaultAttack`) at its target.
   """
@@ -1621,6 +1646,46 @@ defmodule BezgelorWorld.Zone.Instance do
   def handle_cast({:path_mission, guid, request}, state),
     do: {:noreply, PathHooks.client(state, guid, request, &script_effect/2)}
 
+  # A player uses an item whose ItemSpecial casts `request` (BezgelorWorld.Handler.ItemUseHandler):
+  # the item special's prerequisite is checked on the player's spell unit, then the
+  # cast goes through the normal path (cooldowns, costs, global cooldown). Replies
+  # `:started`, `:prerequisite` (nothing cast, nothing sent), `:refused` (the caster
+  # sent its ServerSpellCastResult) or `:not_found`.
+  @impl true
+  def handle_call({:use_item, guid, request, prerequisite_id, unit_extra}, _from, state) do
+    with %{ghost: nil} = info <- Map.get(state.player_info, guid),
+         %Entity{} = entity <- Map.get(state.entities, guid) do
+      unit =
+        info
+        |> PlayerQuests.prerequisite_unit(spell_unit(state, entity, info))
+        |> Map.merge(%{path: get_in(info, [:path, :active]), world_id: state.zone_id})
+        |> Map.merge(unit_extra)
+
+      cond do
+        # A cast for this item is still going: a second press would cancel and restart it.
+        Caster.item_use_pending?(info.caster, get_in(request, [:item_use, :guid])) ->
+          {:reply, :in_flight, state}
+
+        not BezgelorWorld.Spell.Prerequisite.met?(prerequisite_id, unit) ->
+          {:reply, :prerequisite, state}
+
+        true ->
+          now = System.monotonic_time(:millisecond)
+          state = dismount_player(state, guid)
+
+          {state, actions} =
+            update_caster_actions(state, guid, fn caster, unit, info ->
+              traced_cast(caster, SpecHooks.with_tier(request, info), unit, now)
+            end)
+
+          refused? = Enum.any?(actions || [], &match?({:to_caster, :server_spell_cast_result, _}, &1))
+          {:reply, if(refused?, do: :refused, else: :started), state}
+      end
+    else
+      _ -> {:reply, :not_found, state}
+    end
+  end
+
   @impl true
   def handle_call({:spec_admin, guid, action}, _from, state) do
     if Map.has_key?(state.player_info, guid),
@@ -2379,7 +2444,11 @@ defmodule BezgelorWorld.Zone.Instance do
 
   # Run a Caster function for a player (given its caster, and optionally its
   # spell unit and player info) and perform the resulting actions.
-  defp update_caster(state, guid, fun) do
+  defp update_caster(state, guid, fun), do: state |> update_caster_actions(guid, fun) |> elem(0)
+
+  # update_caster/3 that also returns the actions the Caster function produced
+  # (`nil` when the player isn't there or is a ghost).
+  defp update_caster_actions(state, guid, fun) do
     with %{caster: caster, ghost: nil} = info <- Map.get(state.player_info, guid),
          %Entity{} = entity <- Map.get(state.entities, guid) do
       unit = spell_unit(state, entity, info)
@@ -2391,12 +2460,13 @@ defmodule BezgelorWorld.Zone.Instance do
           {:arity, 3} -> fun.(caster, unit, info)
         end
 
+      all_actions = actions
       {state_actions, actions} = Enum.split_with(actions, &state_action?/1)
       Enum.each(actions, &perform_spell_action(state, guid, info, &1))
       state = %{state | player_info: Map.put(state.player_info, guid, %{info | caster: caster})}
-      Enum.reduce(state_actions, state, &apply_state_action(&2, guid, &1))
+      {Enum.reduce(state_actions, state, &apply_state_action(&2, guid, &1)), all_actions}
     else
-      _ -> state
+      _ -> {state, nil}
     end
   end
 
@@ -3830,6 +3900,13 @@ defmodule BezgelorWorld.Zone.Instance do
 
   defp perform_spell_action(_state, _guid, info, {:to_caster, opcode, data}),
     do: Connection.send_packet(info.connection, opcode, data)
+
+  # An item's cast executed: use the item up (off the zone's process; it reads and writes the database).
+  defp perform_spell_action(_state, _guid, info, {:item_used, use}) do
+    connection = info.connection
+    Task.start(fn -> BezgelorWorld.ItemUse.consume(use, connection) end)
+    :ok
+  end
 
   defp perform_spell_action(state, _guid, _info, {:to_all, opcode, data}),
     do: send_to_players(state, opcode, data, nil)

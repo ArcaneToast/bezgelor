@@ -247,7 +247,9 @@ defmodule BezgelorWorld.Spell.Caster do
           optional(:tier) => pos_integer(),
           optional(:target_id) => non_neg_integer(),
           optional(:client_cast_id) => non_neg_integer(),
-          optional(:confirm_cast) => boolean()
+          optional(:confirm_cast) => boolean(),
+          optional(:spell4_id) => non_neg_integer(),
+          optional(:refuse_on_global_cooldown) => boolean()
         }
 
   @type action ::
@@ -271,6 +273,7 @@ defmodule BezgelorWorld.Spell.Caster do
           | {:consume_absorb, non_neg_integer(), non_neg_integer()}
           | {:forced_move, non_neg_integer(), tuple()}
           | {:delayed_cast, non_neg_integer(), map()}
+          | {:item_used, map()}
 
   @typedoc """
   How execution sees the world: `units_near.(position, radius)` returns candidate
@@ -304,6 +307,12 @@ defmodule BezgelorWorld.Spell.Caster do
   @spec remaining_cooldowns(t(), integer()) :: %{non_neg_integer() => pos_integer()}
   def remaining_cooldowns(%__MODULE__{cooldowns: cooldowns}, now) do
     for {id, until} <- cooldowns, until > now, into: %{}, do: {id, until - now}
+  end
+
+  @doc "Is a cast for the item use `key` (`%{guid: item guid, ...}`) still waiting to execute?"
+  @spec item_use_pending?(t(), term()) :: boolean()
+  def item_use_pending?(%__MODULE__{pending: pending}, key) do
+    Enum.any?(pending, fn {_id, cast} -> match?(%{guid: ^key}, Map.get(cast, :item_use)) end)
   end
 
   @doc "CastResult codes used by this module."
@@ -361,8 +370,15 @@ defmodule BezgelorWorld.Spell.Caster do
       :error ->
         release_parents(caster, [request], [cast_result(client_cast_id, 0, @cast_result_spell_unknown)])
 
+      # An item use is refused on the global cooldown, not queued: the item is
+      # consumed when the cast executes (BezgelorWorld.ItemUse).
       {:error, @cast_result_spell_global_cooldown, channel} ->
-        queue(caster, channel, request, now)
+        if Map.get(request, :refuse_on_global_cooldown, false) do
+          spell4_id = Map.get(request, :spell4_id, 0)
+          release_parents(caster, [request], [cast_result(client_cast_id, spell4_id, @cast_result_spell_global_cooldown)])
+        else
+          queue(caster, channel, request, now)
+        end
 
       {:error, result, spell4_id} ->
         release_parents(caster, [request], [cast_result(client_cast_id, spell4_id, result)])
@@ -806,6 +822,11 @@ defmodule BezgelorWorld.Spell.Caster do
 
         caster = %{caster | pending: pending}
 
+        # An item's cast uses the item up when it executes, not when it starts:
+        # a cast that is cancelled or interrupted first costs nothing.
+        item_actions =
+          if index == 0 and Map.get(cast, :item_use), do: [{:item_used, cast.item_use}], else: []
+
         # Threshold spells start their cooldown when their window closes;
         # others on their first execution.
         {caster, cooldown_actions} =
@@ -932,6 +953,7 @@ defmodule BezgelorWorld.Spell.Caster do
 
         {caster,
          cost_actions ++
+           item_actions ++
            cooldown_actions ++
            modify_actions ++
            effect_actions ++
@@ -1341,6 +1363,8 @@ defmodule BezgelorWorld.Spell.Caster do
       # ClientSideInteraction casts (castMethod 5): waiting for the client's answer.
       csi: if(csi?, do: :waiting),
       csi_unit: Map.get(request, :csi_unit),
+      # An item use (BezgelorWorld.ItemUse): the item is used up when the cast executes.
+      item_use: Map.get(request, :item_use),
       # The single cast that proxied this one (its ServerSpellFinish waits for this cast).
       parent_cast_id: Map.get(request, :parent_cast_id)
     }

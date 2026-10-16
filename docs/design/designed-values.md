@@ -2102,6 +2102,15 @@ stated.
 - **Account currencies (vendor ExtraCost type 3) aren't modelled**; those
   purchases are refused. Status: designed gap.
 
+- **Item use (ClientItemUse, `docs/research/2026-10-16-item-use.md`):** the item is used up
+  (a charge or one of the stack, NexusForever `ItemUse`) only when its ItemSpecial's spell starts
+  casting; a cast refused for cooldown, costs or the global cooldown consumes nothing and is
+  answered with ServerSpellCastResult (the global cooldown refuses rather than queues). A missing
+  item or a special without a spell is answered with a refused cast (NF throws). An item with no
+  stored charge count has its full `MaxCharges`; `MaxCharges` 0xFFFFFFFF counts as none. Where:
+  `handler/item_use_handler.ex`, `Zone.Instance.use_item/4`, `Inventory.use_item/2`. Status: NF
+  deviation (consume after the cast starts), guess (charge defaults).
+
 ## Bank, durability, repair, bind points and recall
 
 Basis: `docs/research/2026-10-11-services.md`. The client opens the bank,
