@@ -84,8 +84,12 @@ defmodule BezgelorAuth.Sts.Session do
       {:ok, server} ->
         {:ok, public_b, server} = SRP6.server_credentials(server)
 
-        # A restarted login (back at the login form after a refused code)
-        # starts from scratch: no proof, no second factor.
+        # A restarted login (back at the login form after a refused code, or
+        # after a later stage failed) starts from scratch: no proof, no second
+        # factor. The RC4 ciphers are NOT cleared here: the client sends the
+        # restarted LoginStart encrypted with the old key, and only re-arms
+        # after the new KeyData; the server follows the same order
+        # (init_encryption replaces the old state after the new exchange).
         session = %{session |
           state: :login_start,
           account: account,
