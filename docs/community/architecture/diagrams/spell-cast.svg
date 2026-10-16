@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 540" width="800" height="540" role="img" aria-labelledby="combat-title combat-desc" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <title id="combat-title">What happens when a player casts a spell</title>
+  <desc id="combat-desc">The client sends a cast; CastSpellHandler, running in the player's connection process, passes it to the Zone.Instance as a cast_spell message. The zone asks Spell.Caster, pure functions that check the cast, pick targets with telegraphs and work out the effects, and Caster returns a list of actions. The zone carries them out: packets to players (ServerSpellStart, ServerSpellGo, ServerCombatLog and others), damage and auras (health, shields, effects over time), and timers for cast times and delays. When damage kills a creature (Zone.Creatures), the zone hands out loot (Zone.Loot), experience (KillExperience) and quest credit (PlayerQuests). Creatures cast the same way: their AI runs on the zone's tick and calls the same Caster.</desc>
+  <defs>
+    <marker id="combat-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-tip" d="M0,0 L10,5 L0,10 z" fill="#00F0FF" fill-opacity="0.9"/></marker>
+    <marker id="combat-tip-alt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-tip-alt" d="M0,0 L10,5 L0,10 z" fill="#FF00AA" fill-opacity="0.9"/></marker>
+    <marker id="combat-tip-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-tip-dim" d="M0,0 L10,5 L0,10 z" fill="#FFFFFF" fill-opacity="0.5"/></marker>
+  </defs>
+  <rect class="dg-bg" x="0" y="0" width="800" height="540" fill="#050510"/>
+  <rect class="dg-box-ext" x="20" y="40" width="130" height="70" rx="8" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text class="dg-head" x="85" y="63.37" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">Client</text>
+  <text class="dg-sub" x="85" y="80.1" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">the player</text>
+  <text class="dg-sub" x="85" y="96.35" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">presses a key</text>
+  <rect class="dg-box" x="200" y="40" width="150" height="70" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="275" y="63.205" text-anchor="middle" font-size="13.5" fill="#00F0FF" font-weight="600">CastSpellHandler</text>
+  <text class="dg-sub" x="275" y="79.775" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">in the player's</text>
+  <text class="dg-sub" x="275" y="96.025" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">connection</text>
+  <rect class="dg-box" x="400" y="40" width="150" height="70" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="475" y="63.37" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">Zone.Instance</text>
+  <text class="dg-sub" x="475" y="80.1" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">cast_spell</text>
+  <text class="dg-sub" x="475" y="96.35" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">message</text>
+  <rect class="dg-box-alt" x="600" y="32" width="180" height="86" rx="8" fill="#12122A" stroke="#FF00AA" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head-alt" x="690" y="55.245" text-anchor="middle" font-size="14" fill="#FF00AA" font-weight="600">Spell.Caster</text>
+  <text class="dg-sub" x="690" y="71.975" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">pure functions: checks,</text>
+  <text class="dg-sub" x="690" y="88.225" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">targets (telegraphs),</text>
+  <text class="dg-sub" x="690" y="104.475" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">effects</text>
+  <polyline class="dg-arrow" points="150,75 200,75" fill="none" stroke="#00F0FF" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#combat-tip)"/>
+  <polyline class="dg-arrow" points="350,75 400,75" fill="none" stroke="#00F0FF" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#combat-tip)"/>
+  <polyline class="dg-arrow" points="550,60 600,60" fill="none" stroke="#00F0FF" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#combat-tip)"/>
+  <polyline class="dg-arrow-alt" points="600,92 550,92" fill="none" stroke="#FF00AA" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#combat-tip-alt)"/>
+  <text class="dg-sub" x="575" y="86" text-anchor="middle" font-size="11.5" fill="#FFFFFF" fill-opacity="0.68">actions</text>
+  <rect class="dg-box" x="200" y="200" width="170" height="76" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="285" y="226.37" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">Packets to players</text>
+  <text class="dg-sub" x="285" y="243.1" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">ServerSpellStart, Go,</text>
+  <text class="dg-sub" x="285" y="259.35" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">CombatLog...</text>
+  <rect class="dg-box" x="400" y="200" width="160" height="76" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="480" y="226.37" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">Damage, auras</text>
+  <text class="dg-sub" x="480" y="243.1" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">health, shields,</text>
+  <text class="dg-sub" x="480" y="259.35" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">effects over time</text>
+  <rect class="dg-box" x="590" y="200" width="170" height="76" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="675" y="226.37" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">Timers</text>
+  <text class="dg-sub" x="675" y="243.1" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">cast times, delays</text>
+  <text class="dg-sub" x="675" y="259.35" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">(send_after)</text>
+  <polyline class="dg-arrow" points="450,110 285,200" fill="none" stroke="#00F0FF" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#combat-tip)"/>
+  <polyline class="dg-arrow" points="475,110 480,200" fill="none" stroke="#00F0FF" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#combat-tip)"/>
+  <polyline class="dg-arrow" points="500,110 675,200" fill="none" stroke="#00F0FF" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#combat-tip)"/>
+  <rect class="dg-box-alt" x="400" y="320" width="160" height="60" rx="8" fill="#12122A" stroke="#FF00AA" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head-alt" x="480" y="346.495" text-anchor="middle" font-size="14" fill="#FF00AA" font-weight="600">Creature dies?</text>
+  <text class="dg-sub" x="480" y="363.225" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">Zone.Creatures</text>
+  <polyline class="dg-arrow-alt" points="480,276 480,320" fill="none" stroke="#FF00AA" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#combat-tip-alt)"/>
+  <rect class="dg-box" x="200" y="430" width="160" height="56" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="280" y="454.495" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">Loot</text>
+  <text class="dg-sub" x="280" y="471.225" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">Zone.Loot</text>
+  <polyline class="dg-arrow-alt" points="480,380 280,430" fill="none" stroke="#FF00AA" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#combat-tip-alt)"/>
+  <rect class="dg-box" x="400" y="430" width="160" height="56" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="480" y="454.495" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">Experience</text>
+  <text class="dg-sub" x="480" y="471.225" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">KillExperience</text>
+  <polyline class="dg-arrow-alt" points="480,380 480,430" fill="none" stroke="#FF00AA" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#combat-tip-alt)"/>
+  <rect class="dg-box" x="600" y="430" width="160" height="56" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="680" y="454.495" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">Quest credit</text>
+  <text class="dg-sub" x="680" y="471.225" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">PlayerQuests</text>
+  <polyline class="dg-arrow-alt" points="480,380 680,430" fill="none" stroke="#FF00AA" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#combat-tip-alt)"/>
+  <text class="dg-note" x="20" y="520" text-anchor="start" font-size="12.5" fill="#FFFFFF" fill-opacity="0.6" font-style="italic">Creatures cast the same way: their AI runs on the zone's tick and calls the same Caster.</text>
+</svg>

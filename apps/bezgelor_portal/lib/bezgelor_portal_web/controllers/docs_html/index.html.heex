@@ -15,18 +15,39 @@
   </section>
 
   <section class="section-gaming" style="background: var(--gaming-bg-dark);">
-    <div class="max-w-4xl mx-auto grid grid-cols-1 gap-6">
-      <a :for={page <- @pages} href={~p"/community/docs/#{page.slug}"} class="card-gaming p-6 block">
-        <h2 class="text-xl font-bold text-white mb-2">{page.title}</h2>
-        <p class="text-white/60">{page.summary}</p>
-      </a>
-      <a href={~p"/community/docs/test-reports"} class="card-gaming p-6 block">
-        <h2 class="text-xl font-bold text-white mb-2">Test reports</h2>
-        <p class="text-white/60">
-          Published, reproducible runs: the day-one levelling tests, combat and quest audits, soak and zone-tick
-          benchmarks and the encounter simulator reports. All data is synthetic.
-        </p>
-      </a>
+    <div class="max-w-4xl mx-auto">
+      <section
+        :for={{title, pages} <- @groups}
+        id={CommunityDocs.group_anchor(title)}
+        class="workshop-group grid grid-cols-1 gap-6 mb-14"
+        aria-labelledby={"#{CommunityDocs.group_anchor(title)}-title"}
+      >
+        <h2 id={"#{CommunityDocs.group_anchor(title)}-title"} class="workshop-group-title">{title}</h2>
+        <%= for page <- pages, page.series == nil or series_start?(page, pages) do %>
+          <div :if={page.series} class="card-gaming p-6">
+            <h3 class="text-xl font-bold text-white mb-2">
+              <a href={~p"/community/docs/#{page.slug}"} class="hover:text-[var(--gaming-cyan)]">{page.title}</a>
+            </h3>
+            <p class="text-white/60 mb-4">{page.summary}</p>
+            <ol class="workshop-series">
+              <li :for={part <- series_parts(page, pages)}>
+                <a href={~p"/community/docs/#{part.slug}"}>{part.title}</a>
+              </li>
+            </ol>
+          </div>
+          <a :if={!page.series} href={~p"/community/docs/#{page.slug}"} class="card-gaming p-6 block">
+            <h3 class="text-xl font-bold text-white mb-2">{page.title}</h3>
+            <p class="text-white/60">{page.summary}</p>
+          </a>
+        <% end %>
+        <a :if={title == "How we test"} href={~p"/community/docs/test-reports"} class="card-gaming p-6 block">
+          <h3 class="text-xl font-bold text-white mb-2">Test reports</h3>
+          <p class="text-white/60">
+            Published, reproducible runs: the day-one levelling tests, combat and quest audits, soak and zone-tick
+            benchmarks and the encounter simulator reports. All data is synthetic.
+          </p>
+        </a>
+      </section>
       <p class="text-white/50 text-sm">
         The full documentation, including the protocol and Lua API references, is in the
         <a class="underline" href="https://github.com/jrimmer/bezgelor/tree/main/docs/community" rel="noopener">repository</a>.

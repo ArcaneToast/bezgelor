@@ -21,7 +21,7 @@ defmodule BezgelorWorld.Zone.Creatures do
   alias BezgelorProtocol.CreatureMovement
   alias BezgelorWorld.{CreatureViewers, WorldManager}
   alias BezgelorWorld.Spell.{AuraPackets, Auras, InterruptArmor}
-  alias BezgelorWorld.Zone.{CreatureActivity, CreatureCombat}
+  alias BezgelorWorld.Zone.{CorpseFall, CreatureActivity, CreatureCombat, SpawnOverlap}
 
   @type creature_state :: %{
           entity: Entity.t(),
@@ -74,17 +74,46 @@ defmodule BezgelorWorld.Zone.Creatures do
   defp excluding(spawns, exclude), do: Enum.reject(spawns, &MapSet.member?(exclude, &1.creature_id))
 
   defp load_world_spawns(%__MODULE__{world_id: world_id} = cs, exclude) do
-    case Store.get_creature_spawns(world_id) do
-      {:ok, zone_data} ->
-        designed = BezgelorWorld.DesignedSpawns.for_world(world_id)
-        spawns = excluding(zone_data.creature_spawns ++ collectables(zone_data) ++ designed, exclude)
-        {count, cs} = spawn_from_definitions(cs, spawns)
+    case world_spawn_defs(world_id) do
+      {:ok, defs, designed} ->
+        # A designed spawn on a captured one of its creature, or a capture twice, would be two
+        # units in one place (SpawnOverlap): the data test keeps the files clean, this is the net.
+        {defs, overlaps} = SpawnOverlap.reject_overlapping(defs)
+
+        for {kept, dropped, distance} <- overlaps do
+          Logger.warning(
+            "[Spawns] world #{world_id}: creature #{dropped.creature_id} spawned twice " <>
+              "(#{Float.round(distance, 3)} m apart, #{if(dropped[:designed], do: "designed", else: "captured")} one dropped)",
+            creature_id: kept.creature_id
+          )
+        end
+
+        {count, cs} = spawn_from_definitions(cs, excluding(defs, exclude))
         Logger.info("Loaded #{count} creature spawns for world #{world_id} (#{length(designed)} designed)")
         {count, %{cs | loaded: true}}
 
       :error ->
         Logger.debug("No spawn data found for world #{world_id}")
         {0, %{cs | loaded: true}}
+    end
+  end
+
+  @doc """
+  Every spawn definition of the open world `world_id` as the zone spawns it, before the
+  overlap check: the captured creatures, the object spawns that become units
+  (collectables, mailboxes, Transmat Terminals, portals, nodes, crafting stations) and the
+  designed spawns. `{:ok, defs, designed}` (`designed` is the designed ones alone), or
+  `:error` when the world has no spawn data.
+  """
+  @spec world_spawn_defs(non_neg_integer()) :: {:ok, [map()], [map()]} | :error
+  def world_spawn_defs(world_id) do
+    case Store.get_creature_spawns(world_id) do
+      {:ok, zone_data} ->
+        designed = BezgelorWorld.DesignedSpawns.for_world(world_id)
+        {:ok, zone_data.creature_spawns ++ collectables(zone_data) ++ designed, designed}
+
+      :error ->
+        :error
     end
   end
 
@@ -371,7 +400,7 @@ defmodule BezgelorWorld.Zone.Creatures do
           {_auras, _events, procs} =
             BezgelorWorld.Spell.Procs.fire(Map.get(creature_state, :auras, %{}), :death, guid, attacker_guid, now)
 
-          {{:ok, :killed, Map.put(info, :procs, procs)}, put(cs, kill(creature_state, now))}
+          {{:ok, :killed, Map.put(info, :procs, procs)}, put(cs, kill(creature_state, cs.world_id, now))}
         else
           {{:ok, :damaged, info}, put(cs, creature_state)}
         end
@@ -452,19 +481,29 @@ defmodule BezgelorWorld.Zone.Creatures do
   end
 
   # A creature killed: dead AI (no more patrol or wandering), stopped where it
-  # is, ServerEntityDeathState to its viewers, respawn timer.
-  defp kill(creature_state, now) do
+  # is (a flyer falls to the terrain below, Zone.CorpseFall),
+  # ServerEntityDeathState to its viewers, respawn timer.
+  defp kill(creature_state, world_id, now) do
     guid = creature_state.entity.guid
-    position = CreatureCombat.current_position(creature_state, now)
+    died_at = CreatureCombat.current_position(creature_state, now)
 
-    # Stop it, and stop it turning to face its target (a corpse would keep
-    # following the player round).
-    if moving?(creature_state, now) or Map.get(creature_state, :announced_target) do
-      broadcast_entity_commands(
-        guid,
-        CreatureMovement.stop_commands(position) ++ [%{type: :set_rotation_defaults, blend: false}]
-      )
-    end
+    position =
+      case CorpseFall.landing(world_id, creature_state.entity.creature_id, died_at) do
+        {:fall, landing, fall_ms} ->
+          fall_corpse(creature_state, world_id, died_at, landing, fall_ms)
+
+        :stay ->
+          # Stop it, and stop it turning to face its target (a corpse would keep
+          # following the player round).
+          if moving?(creature_state, now) or Map.get(creature_state, :announced_target) do
+            broadcast_entity_commands(
+              guid,
+              CreatureMovement.stop_commands(died_at) ++ [%{type: :set_rotation_defaults, blend: false}]
+            )
+          end
+
+          died_at
+      end
 
     creature_state =
       creature_state
@@ -495,6 +534,20 @@ defmodule BezgelorWorld.Zone.Creatures do
     Process.send_after(self(), {:despawn_corpse, guid}, corpse_ms(respawn_ms))
 
     %{creature_state | ai: AI.set_dead(creature_state.ai), respawn_timer: timer}
+  end
+
+  # A flyer's corpse comes down to the terrain (Zone.CorpseFall); returns where it lands.
+  defp fall_corpse(%{entity: entity}, world_id, died_at, landing, fall_ms) do
+    drop = elem(died_at, 1) - elem(landing, 1)
+    broadcast_entity_commands(entity.guid, CorpseFall.commands(died_at, landing, fall_ms, entity.rotation || {0.0, 0.0, 0.0}))
+    Logger.debug("[CorpseFall] #{entity.name} (#{entity.guid}) falls #{Float.round(drop, 1)} m in #{fall_ms} ms to #{inspect(landing)}")
+
+    :telemetry.execute([:bezgelor, :corpse_fall, :fall], %{drop: drop, ms: fall_ms}, %{
+      creature_id: entity.creature_id,
+      world_id: world_id
+    })
+
+    landing
   end
 
   defp creature_difficulty(%{entity: %{creature_id: id}}) when is_integer(id) do

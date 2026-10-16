@@ -64,7 +64,7 @@ defmodule BezgelorWorld.Scripts.Sulak do
 
   @crew_faction 1233
   # The adds hit as hard as the boss's tuning (designed: the encounter's damage scale).
-  @add_scale 0.4
+  @add_scale 0.35
 
   @boss_name "Sulak the Xenophage"
   # Casts that go on the event stream (`encounter.mechanic`, outcome "cast").

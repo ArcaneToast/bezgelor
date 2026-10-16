@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" width="800" height="520" role="img" aria-labelledby="world-title world-desc" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <title id="world-title">The world server's processes</title>
+  <desc id="world-desc">BezgelorWorld.Supervisor supervises, among others: WorldManager (player sessions and the GUID counter); ZoneRegistry (finds a zone process by world and instance); InstanceSupervisor (one supervisor per world); Progress.Supervisor (one tracker per character); and the TcpListener on port 24000, through which Ranch starts one Connection process per player. InstanceSupervisor starts a WorldSupervisor for each running world, and each WorldSupervisor supervises that world's zone instances: world A has instance 1, world B has instances 1 and 2. A Connection and its Zone.Instance talk by messages. Grey arrows mean supervises: the parent restarts the child if it fails.</desc>
+  <defs>
+    <marker id="world-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-tip" d="M0,0 L10,5 L0,10 z" fill="#00F0FF" fill-opacity="0.9"/></marker>
+    <marker id="world-tip-alt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-tip-alt" d="M0,0 L10,5 L0,10 z" fill="#FF00AA" fill-opacity="0.9"/></marker>
+    <marker id="world-tip-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-tip-dim" d="M0,0 L10,5 L0,10 z" fill="#FFFFFF" fill-opacity="0.5"/></marker>
+  </defs>
+  <rect class="dg-bg" x="0" y="0" width="800" height="520" fill="#050510"/>
+  <rect class="dg-box" x="290" y="20" width="220" height="56" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="400" y="44.495" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">BezgelorWorld.Supervisor</text>
+  <text class="dg-sub" x="400" y="61.225" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">strategy: one_for_one</text>
+  <rect class="dg-box" x="15" y="120" width="145" height="68" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="87.5" y="142.04" text-anchor="middle" font-size="13" fill="#00F0FF" font-weight="600">WorldManager</text>
+  <text class="dg-sub" x="87.5" y="158.45" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">player sessions,</text>
+  <text class="dg-sub" x="87.5" y="174.7" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">GUID counter</text>
+  <polyline class="dg-arrow-dim" points="400,76 87.5,120" fill="none" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="1.6" marker-end="url(#world-tip-dim)"/>
+  <rect class="dg-box" x="170" y="120" width="145" height="68" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="242.5" y="142.04" text-anchor="middle" font-size="13" fill="#00F0FF" font-weight="600">ZoneRegistry</text>
+  <text class="dg-sub" x="242.5" y="158.45" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">finds a zone by</text>
+  <text class="dg-sub" x="242.5" y="174.7" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">{world, instance}</text>
+  <polyline class="dg-arrow-dim" points="400,76 242.5,120" fill="none" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="1.6" marker-end="url(#world-tip-dim)"/>
+  <rect class="dg-box" x="325" y="120" width="145" height="68" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="397.5" y="142.04" text-anchor="middle" font-size="13" fill="#00F0FF" font-weight="600">InstanceSupervisor</text>
+  <text class="dg-sub" x="397.5" y="158.45" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">one supervisor</text>
+  <text class="dg-sub" x="397.5" y="174.7" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">per world</text>
+  <polyline class="dg-arrow-dim" points="400,76 397.5,120" fill="none" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="1.6" marker-end="url(#world-tip-dim)"/>
+  <rect class="dg-box" x="480" y="120" width="145" height="68" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="552.5" y="142.04" text-anchor="middle" font-size="13" fill="#00F0FF" font-weight="600">Progress.Supervisor</text>
+  <text class="dg-sub" x="552.5" y="158.45" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">one tracker</text>
+  <text class="dg-sub" x="552.5" y="174.7" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">per character</text>
+  <polyline class="dg-arrow-dim" points="400,76 552.5,120" fill="none" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="1.6" marker-end="url(#world-tip-dim)"/>
+  <rect class="dg-box" x="635" y="120" width="145" height="68" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="707.5" y="142.04" text-anchor="middle" font-size="13" fill="#00F0FF" font-weight="600">TcpListener</text>
+  <text class="dg-sub" x="707.5" y="158.45" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">port 24000,</text>
+  <text class="dg-sub" x="707.5" y="174.7" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">via Ranch</text>
+  <polyline class="dg-arrow-dim" points="400,76 707.5,120" fill="none" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="1.6" marker-end="url(#world-tip-dim)"/>
+  <rect class="dg-box" x="250" y="240" width="130" height="56" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="315" y="264.495" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">World A</text>
+  <text class="dg-sub" x="315" y="281.225" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">WorldSupervisor</text>
+  <rect class="dg-box" x="410" y="240" width="130" height="56" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="475" y="264.495" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">World B</text>
+  <text class="dg-sub" x="475" y="281.225" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">WorldSupervisor</text>
+  <polyline class="dg-arrow-dim" points="397,188 315,240" fill="none" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="1.6" marker-end="url(#world-tip-dim)"/>
+  <polyline class="dg-arrow-dim" points="397,188 475,240" fill="none" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="1.6" marker-end="url(#world-tip-dim)"/>
+  <rect class="dg-box-alt" x="250" y="350" width="130" height="56" rx="8" fill="#12122A" stroke="#FF00AA" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head-alt" x="315" y="374.33" text-anchor="middle" font-size="13.5" fill="#FF00AA" font-weight="600">Zone.Instance</text>
+  <text class="dg-sub" x="315" y="390.9" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">instance 1</text>
+  <rect class="dg-box-alt" x="395" y="350" width="120" height="56" rx="8" fill="#12122A" stroke="#FF00AA" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head-alt" x="455" y="374.33" text-anchor="middle" font-size="13.5" fill="#FF00AA" font-weight="600">Zone.Instance</text>
+  <text class="dg-sub" x="455" y="390.9" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">instance 1</text>
+  <rect class="dg-box-alt" x="530" y="350" width="120" height="56" rx="8" fill="#12122A" stroke="#FF00AA" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head-alt" x="590" y="374.33" text-anchor="middle" font-size="13.5" fill="#FF00AA" font-weight="600">Zone.Instance</text>
+  <text class="dg-sub" x="590" y="390.9" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">instance 2</text>
+  <polyline class="dg-arrow-dim" points="315,296 315,350" fill="none" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="1.6" marker-end="url(#world-tip-dim)"/>
+  <polyline class="dg-arrow-dim" points="475,296 455,350" fill="none" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="1.6" marker-end="url(#world-tip-dim)"/>
+  <polyline class="dg-arrow-dim" points="475,296 590,350" fill="none" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="1.6" marker-end="url(#world-tip-dim)"/>
+  <rect class="dg-box" x="615" y="240" width="85" height="56" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="657.5" y="264.325" text-anchor="middle" font-size="12.5" fill="#00F0FF" font-weight="600">Connection</text>
+  <text class="dg-sub" x="657.5" y="280.085" text-anchor="middle" font-size="12" fill="#FFFFFF" fill-opacity="0.68">player A</text>
+  <rect class="dg-box" x="705" y="240" width="85" height="56" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="747.5" y="264.325" text-anchor="middle" font-size="12.5" fill="#00F0FF" font-weight="600">Connection</text>
+  <text class="dg-sub" x="747.5" y="280.085" text-anchor="middle" font-size="12" fill="#FFFFFF" fill-opacity="0.68">player B</text>
+  <polyline class="dg-arrow-dim" points="707,188 657,240" fill="none" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="1.6" marker-end="url(#world-tip-dim)"/>
+  <polyline class="dg-arrow-dim" points="707,188 747,240" fill="none" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="1.6" marker-end="url(#world-tip-dim)"/>
+  <polyline class="dg-arrow-alt" points="657,296 657,378 650,378" fill="none" stroke="#FF00AA" stroke-opacity="0.9" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#world-tip-alt)" marker-start="url(#world-tip-alt)"/>
+  <text class="dg-sub" x="664" y="330" text-anchor="start" font-size="12" fill="#FFFFFF" fill-opacity="0.68">messages</text>
+  <text class="dg-note" x="20" y="450" text-anchor="start" font-size="12.5" fill="#FFFFFF" fill-opacity="0.6" font-style="italic">Grey arrows: supervises (restarts the child if it fails). Pink dashed: messages.</text>
+  <text class="dg-note" x="20" y="472" text-anchor="start" font-size="12.5" fill="#FFFFFF" fill-opacity="0.6" font-style="italic">Not shown: eighteen more children (groups, guilds, mail, trade, chat, telemetry...).</text>
+</svg>

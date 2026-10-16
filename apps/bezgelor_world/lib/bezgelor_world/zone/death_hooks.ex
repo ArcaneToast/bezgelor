@@ -207,7 +207,10 @@ defmodule BezgelorWorld.Zone.DeathHooks do
     state = finish(state, guid, record, :holocrypt, revive, Death.values().holocrypt_health, %{forced: how == :forced, to: location && location.position})
 
     if location do
-      send(info.connection, {:teleport_to, Map.put(location, :source, :holocrypt)})
+      # The full world change, also within the same world: the in-place move
+      # (ServerLoadingScreen) right after the wake crashed the real client
+      # (docs/research/2026-10-14-death-ghost-and-holocrypt-wake.md).
+      send(info.connection, {:teleport_to, Map.merge(location, %{source: :holocrypt, world_change: true})})
     else
       Logger.warning("[Death] #{character_name(info)}: no Holo-Crypt in world #{state.zone_id}; woke where they fell")
     end
@@ -414,6 +417,23 @@ defmodule BezgelorWorld.Zone.DeathHooks do
 
   defp put_record(state, guid, record), do: Map.put(state, :death, Map.put(Map.get(state, :death, %{}), guid, record))
   defp drop_record(state, guid), do: Map.put(state, :death, Map.delete(Map.get(state, :death, %{}), guid))
+
+  @doc """
+  The player woke: ServerResurrectionShow with `dead` 0 (and no ghost). The client's
+  handler (0x1403c1080) then hands movement back to the player's own unit
+  (+0x6490 = +0x78), clears the target, and reports `bIsDead` false to the death
+  window (`GameLib.GetPlayerDeathState`), which closes it also when the player did
+  not press a button (auto-release, a GM revive). NexusForever sends the message only
+  with `dead` 1.
+  """
+  @spec send_alive(map(), non_neg_integer()) :: :ok
+  def send_alive(state, guid) do
+    with %{connection: connection} <- state.player_info[guid] do
+      send_struct(connection, %ServerResurrectionShow{ghost_id: 0, rez_cost: 0, dead: false, show_rez_flags: 0})
+    end
+
+    :ok
+  end
 
   defp send_show(state, guid, record, cooldown_left) do
     now = now()

@@ -1,0 +1,147 @@
+defmodule BezgelorPortalWeb.CommunityDocs.Pages do
+  @moduledoc false
+  # The allowlist of Workshop pages: which files below docs/community are
+  # published, at which slug, in which group, and with which summary. Read at
+  # compile time by BezgelorPortalWeb.CommunityDocs (to render the pages) and by
+  # BezgelorPortalWeb.CommunityDocs.Markdown (to rewrite links between them), so
+  # it is a module of its own, compiled before both.
+  #
+  # To publish a page: write the Markdown file and add an entry here. `nav`
+  # puts it in the Community menu of the site's top navigation; pages of a
+  # `series` get "previous / next" links in the order they are listed.
+
+  @groups [
+    {:built, "How Bezgelor works"},
+    {:fidelity, "How close to WildStar"},
+    {:testing, "How we test"}
+  ]
+
+  @pages [
+    %{
+      slug: "architecture",
+      file: "architecture/README.md",
+      group: :built,
+      series: :architecture,
+      nav: "Architecture walkthrough",
+      summary:
+        "A tour of the server, following a player from launching the client to fighting in a zone: the parts, how they talk, and where each one lives in the code."
+    },
+    %{
+      slug: "architecture-logging-in",
+      file: "architecture/1-logging-in.md",
+      group: :built,
+      series: :architecture,
+      summary: "Part 1 of the walkthrough: the login server, the realm server and character select."
+    },
+    %{
+      slug: "architecture-the-wire",
+      file: "architecture/2-the-wire.md",
+      group: :built,
+      series: :architecture,
+      summary:
+        "Part 2: how bytes become packets and packets become actions, and how the real client checks our packets."
+    },
+    %{
+      slug: "architecture-into-the-world",
+      file: "architecture/3-into-the-world.md",
+      group: :built,
+      series: :architecture,
+      summary: "Part 3: the world server, zone instances, entities and movement."
+    },
+    %{
+      slug: "architecture-fighting",
+      file: "architecture/4-fighting.md",
+      group: :built,
+      series: :architecture,
+      summary: "Part 4: spells, telegraphs, creatures, death, loot and quests."
+    },
+    %{
+      slug: "architecture-behind-the-scenes",
+      file: "architecture/5-behind-the-scenes.md",
+      group: :built,
+      series: :architecture,
+      summary:
+        "Part 5: the game data in memory, the database, the event system and the website with its admin pages."
+    },
+    %{
+      slug: "why-elixir",
+      file: "why-elixir.md",
+      group: :built,
+      nav: "Why Elixir & OTP",
+      summary:
+        "Why the server is written in Elixir: processes, message passing, supervision, binary pattern matching and in-memory tables, and how each shows up in Bezgelor."
+    },
+    %{
+      slug: "glossary",
+      file: "glossary.md",
+      group: :built,
+      nav: "Glossary",
+      summary:
+        "The words used on these pages, from Elixir and OTP (process, GenServer, supervisor, ETS) to WildStar and Bezgelor (realm, zone instance, opcode, telegraph)."
+    },
+    %{
+      slug: "fidelity-map",
+      file: "fidelity-map.md",
+      group: :fidelity,
+      nav: "Fidelity map",
+      summary:
+        "Every game system and zone rated on one scale (playable, faithful, checked against retail), with the evidence and what it takes to go further."
+    },
+    %{
+      slug: "wildstar-delta",
+      file: "wildstar-delta.md",
+      group: :fidelity,
+      nav: "Where we differ",
+      summary: "Where Bezgelor differs from retail WildStar, and how sure we are of each piece of data."
+    },
+    %{
+      slug: "ground-truth",
+      file: "ground-truth.md",
+      group: :fidelity,
+      nav: "Ground truth",
+      summary:
+        "What still exists of how retail WildStar behaved, what each source can settle, and how to help with footage, memory or a citation."
+    },
+    %{
+      slug: "ground-truth-reconciliation",
+      file: "ground-truth-reconciliation.md",
+      group: :fidelity,
+      nav: "Our data against retail",
+      summary:
+        "Our creature, vendor, drop and quest data compared with the facts harvested from archived retail sources: confirmed, contradicted, filled."
+    },
+    %{
+      slug: "semantic-registry",
+      file: "semantic-registry.md",
+      group: :fidelity,
+      nav: "Semantic registry",
+      summary:
+        "What each quest objective type and prerequisite field means, how sure we are, and how much of the real data our code handles without special cases."
+    },
+    %{
+      slug: "on-fidelity",
+      file: "on-fidelity.md",
+      group: :fidelity,
+      nav: "On fidelity",
+      summary:
+        "Our view of a community essay on AI and MMO emulation, where it applies to us, and what we are doing about fidelity."
+    },
+    %{
+      slug: "instance-testing",
+      file: "instance-testing.md",
+      group: :testing,
+      nav: "Instances and bosses",
+      summary:
+        "How instances and bosses are built, tested headless, tuned and compared with retail, and the results for every boss."
+    }
+  ]
+
+  @doc "The groups, in display order: `{key, title}`."
+  def groups, do: @groups
+
+  @doc "Every published page, in display order."
+  def all, do: @pages
+
+  @doc "File below docs/community => slug, for link rewriting."
+  def routes, do: Map.new(@pages, &{&1.file, &1.slug})
+end

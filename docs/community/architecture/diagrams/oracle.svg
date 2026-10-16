@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 290" width="800" height="290" role="img" aria-labelledby="oracle-title oracle-desc" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <title id="oracle-title">How the real client checks our packets</title>
+  <desc id="oracle-desc">Our packet bytes, from a test or from the headless TestClient, go to ClientOracle, test code with a pool of workers. Each worker is a Python program, oracle.py, that runs the Unicorn emulator and inside it the real client's own unpack function for that message, taken from WildStar64.exe. The verdict comes back to the test: the client read the whole packet, so it passes, or it stopped early or failed, so it fails. The TestClient is a headless player that logs in through the real protocol and sends every packet it receives through the oracle.</desc>
+  <defs>
+    <marker id="oracle-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-tip" d="M0,0 L10,5 L0,10 z" fill="#00F0FF" fill-opacity="0.9"/></marker>
+    <marker id="oracle-tip-alt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-tip-alt" d="M0,0 L10,5 L0,10 z" fill="#FF00AA" fill-opacity="0.9"/></marker>
+    <marker id="oracle-tip-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-tip-dim" d="M0,0 L10,5 L0,10 z" fill="#FFFFFF" fill-opacity="0.5"/></marker>
+  </defs>
+  <rect class="dg-bg" x="0" y="0" width="800" height="290" fill="#050510"/>
+  <rect class="dg-box" x="20" y="40" width="180" height="76" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="110" y="66.37" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">Our packet bytes</text>
+  <text class="dg-sub" x="110" y="83.1" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">from a test or</text>
+  <text class="dg-sub" x="110" y="99.35" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">the headless client</text>
+  <rect class="dg-box" x="240" y="40" width="170" height="76" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="325" y="66.37" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">ClientOracle</text>
+  <text class="dg-sub" x="325" y="83.1" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">test code,</text>
+  <text class="dg-sub" x="325" y="99.35" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">a pool of workers</text>
+  <rect class="dg-box-alt" x="450" y="40" width="150" height="76" rx="8" fill="#12122A" stroke="#FF00AA" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head-alt" x="525" y="66.37" text-anchor="middle" font-size="14" fill="#FF00AA" font-weight="600">oracle.py</text>
+  <text class="dg-sub" x="525" y="83.1" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">Python, Unicorn</text>
+  <text class="dg-sub" x="525" y="99.35" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">CPU emulator</text>
+  <rect class="dg-box-ext" x="640" y="40" width="140" height="76" rx="8" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text class="dg-head" x="710" y="66.37" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">WildStar64.exe</text>
+  <text class="dg-sub" x="710" y="83.1" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">the client's own</text>
+  <text class="dg-sub" x="710" y="99.35" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">unpack function</text>
+  <polyline class="dg-arrow" points="200,78 240,78" fill="none" stroke="#00F0FF" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#oracle-tip)"/>
+  <polyline class="dg-arrow" points="410,78 450,78" fill="none" stroke="#00F0FF" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#oracle-tip)"/>
+  <polyline class="dg-arrow-dim" points="600,78 640,78" fill="none" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#oracle-tip-dim)"/>
+  <rect class="dg-box" x="240" y="170" width="170" height="76" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="325" y="196.37" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">Verdict</text>
+  <text class="dg-sub" x="325" y="213.1" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">read it all: pass</text>
+  <text class="dg-sub" x="325" y="229.35" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">stopped early: fail</text>
+  <polyline class="dg-arrow-alt" points="525,116 525,208 410,208" fill="none" stroke="#FF00AA" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#oracle-tip-alt)"/>
+  <rect class="dg-box" x="20" y="170" width="180" height="76" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="110" y="196.37" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">TestClient</text>
+  <text class="dg-sub" x="110" y="213.1" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">a headless player,</text>
+  <text class="dg-sub" x="110" y="229.35" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">logs in for real</text>
+  <polyline class="dg-arrow" points="110,170 110,116" fill="none" stroke="#00F0FF" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#oracle-tip)"/>
+  <text class="dg-sub" x="118" y="150" text-anchor="start" font-size="12" fill="#FFFFFF" fill-opacity="0.68">every packet it receives</text>
+</svg>

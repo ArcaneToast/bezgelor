@@ -23,7 +23,9 @@ defmodule BezgelorPortalWeb.HelpControllerTest do
     html = conn |> get("/help/reporting-bugs") |> html_response(200)
     assert title(html) == "Reporting a bug · Help · Bezgelor"
     assert html =~ "doc-prose"
-    assert html =~ "<h1 id=\"reporting-a-bug\">"
+    # the title is in the page header now, with the id the Markdown heading had
+    assert html =~ ~s(<h1 id="reporting-a-bug")
+    refute html =~ "All help pages"
     assert html =~ ~s(<h2 id="what-happens-next">)
     assert html =~ "<table"
     assert html =~ "/c bug status"

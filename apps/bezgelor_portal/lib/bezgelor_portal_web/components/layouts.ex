@@ -564,8 +564,7 @@ defmodule BezgelorPortalWeb.Layouts do
         <a href="/features" class="navbar-gaming-link">Features</a>
         <a href="/news" class="navbar-gaming-link">News</a>
         <a href="/download" class="navbar-gaming-link">Download</a>
-        <a href="/community" class="navbar-gaming-link">Community</a>
-        <a href="/community/docs" class="navbar-gaming-link">Workshop</a>
+        <.community_menu />
       </div>
 
       <div class="flex items-center gap-4">
@@ -595,8 +594,8 @@ defmodule BezgelorPortalWeb.Layouts do
     </nav>
 
     <!-- Mobile menu -->
-    <div id="mobile-menu" class="mobile-menu fixed inset-0 z-50 bg-[var(--gaming-bg-dark)] md:hidden">
-      <div class="flex flex-col h-full p-6">
+    <div id="mobile-menu" class="mobile-menu fixed inset-0 z-50 bg-[var(--gaming-bg-dark)] md:hidden overflow-y-auto">
+      <div class="flex flex-col min-h-full p-6">
         <div class="flex justify-between items-center mb-8">
           <img src={~p"/images/bezgelor_logotype_b_squash.png"} alt="Bezgelor" class="h-10 w-auto" />
           <a href="#" aria-label="Close menu" data-menu-close>
@@ -607,8 +606,17 @@ defmodule BezgelorPortalWeb.Layouts do
           <a href="/features" class="text-xl text-white hover:text-[var(--gaming-cyan)]">Features</a>
           <a href="/news" class="text-xl text-white hover:text-[var(--gaming-cyan)]">News</a>
           <a href="/download" class="text-xl text-white hover:text-[var(--gaming-cyan)]">Download</a>
-          <a href="/community" class="text-xl text-white hover:text-[var(--gaming-cyan)]">Community</a>
-          <a href="/community/docs" class="text-xl text-white hover:text-[var(--gaming-cyan)]">Workshop</a>
+          <details class="mobile-nav-group" data-nav-dropdown>
+            <summary class="text-xl text-white hover:text-[var(--gaming-cyan)]">
+              Community <.icon name="hero-chevron-down" class="mobile-nav-chevron size-5" />
+            </summary>
+            <div class="mobile-nav-sections">
+              <div :for={{title, links} <- BezgelorPortalWeb.CommunityDocs.nav()} class="mobile-nav-section">
+                <p class="mobile-nav-heading">{title}</p>
+                <a :for={{label, href} <- links} href={href}>{label}</a>
+              </div>
+            </div>
+          </details>
           <hr class="border-[var(--gaming-cyan)]/30 my-4" />
           <%= if @current_account do %>
             <a href="/dashboard" class="btn-gaming btn-gaming-primary text-center">Dashboard</a>
@@ -619,6 +627,34 @@ defmodule BezgelorPortalWeb.Layouts do
         </nav>
       </div>
     </div>
+    """
+  end
+
+  @doc """
+  The Community menu of the top navigation: the community home, the player
+  help and the Workshop pages by group (`BezgelorPortalWeb.CommunityDocs.nav/0`).
+
+  A `<details>` disclosure, so it opens by click, tap, Enter or Space without
+  JavaScript, and screen readers announce it as expanded or collapsed. With
+  JavaScript (app.js `initNavDropdowns`), Escape and a click elsewhere close it.
+  """
+  def community_menu(assigns) do
+    assigns = assign(assigns, :groups, BezgelorPortalWeb.CommunityDocs.nav())
+
+    ~H"""
+    <details class="nav-dropdown" data-nav-dropdown>
+      <summary class="navbar-gaming-link nav-dropdown-toggle">
+        Community <.icon name="hero-chevron-down-mini" class="nav-dropdown-chevron size-4" />
+      </summary>
+      <div class="nav-dropdown-panel">
+        <div :for={{title, links} <- @groups} class="nav-dropdown-group">
+          <p class="nav-dropdown-heading">{title}</p>
+          <ul>
+            <li :for={{label, href} <- links}><a href={href} class="nav-dropdown-link">{label}</a></li>
+          </ul>
+        </div>
+      </div>
+    </details>
     """
   end
 

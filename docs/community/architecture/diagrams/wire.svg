@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" width="800" height="400" role="img" aria-labelledby="wire-title wire-desc" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <title id="wire-title">A packet's way in and out</title>
+  <desc id="wire-desc">Top: one frame on the wire is a 4-byte size, a 2-byte opcode and the payload, the packet's fields packed bit by bit. Middle row, client to server: the connection process buffers the bytes; framing cuts them into frames; the outer ClientEncrypted frame goes to EncryptedHandler, which decrypts it with PacketCrypt; the inner opcode is looked up in the PacketRegistry to find its handler; the handler reads the fields and acts. Bottom row, server to client: the reply is a packet struct written with PacketWriter, encrypted with PacketCrypt, framed with size and opcode, and sent on the socket.</desc>
+  <defs>
+    <marker id="wire-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-tip" d="M0,0 L10,5 L0,10 z" fill="#00F0FF" fill-opacity="0.9"/></marker>
+    <marker id="wire-tip-alt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-tip-alt" d="M0,0 L10,5 L0,10 z" fill="#FF00AA" fill-opacity="0.9"/></marker>
+    <marker id="wire-tip-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-tip-dim" d="M0,0 L10,5 L0,10 z" fill="#FFFFFF" fill-opacity="0.5"/></marker>
+  </defs>
+  <rect class="dg-bg" x="0" y="0" width="800" height="400" fill="#050510"/>
+  <text class="dg-note" x="40" y="26" text-anchor="start" font-size="12.5" fill="#FFFFFF" fill-opacity="0.6" font-style="italic">One frame on the wire</text>
+  <rect class="dg-box" x="40" y="36" width="170" height="50" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="125" y="57.495" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">size</text>
+  <text class="dg-sub" x="125" y="74.225" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">uint32 · 4 bytes</text>
+  <rect class="dg-box" x="210" y="36" width="150" height="50" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="285" y="57.495" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">opcode</text>
+  <text class="dg-sub" x="285" y="74.225" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">uint16 · 2 bytes</text>
+  <rect class="dg-box-alt" x="360" y="36" width="400" height="50" rx="8" fill="#12122A" stroke="#FF00AA" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head-alt" x="560" y="57.495" text-anchor="middle" font-size="14" fill="#FF00AA" font-weight="600">payload</text>
+  <text class="dg-sub" x="560" y="74.225" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">the packet's fields, packed bit by bit</text>
+  <text class="dg-note" x="20" y="138" text-anchor="start" font-size="12.5" fill="#FFFFFF" fill-opacity="0.6" font-style="italic">Client → server</text>
+  <rect class="dg-box" x="20" y="150" width="140" height="72" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="90" y="182.495" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">Connection</text>
+  <text class="dg-sub" x="90" y="199.225" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">buffers the bytes</text>
+  <rect class="dg-box" x="175" y="150" width="140" height="72" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="245" y="182.495" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">Framing</text>
+  <text class="dg-sub" x="245" y="199.225" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">cuts out frames</text>
+  <rect class="dg-box" x="330" y="150" width="140" height="72" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="400" y="174.37" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">Decrypt</text>
+  <text class="dg-sub" x="400" y="191.1" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">EncryptedHandler</text>
+  <text class="dg-sub" x="400" y="207.35" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">PacketCrypt</text>
+  <rect class="dg-box" x="485" y="150" width="140" height="72" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="555" y="182.495" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">PacketRegistry</text>
+  <text class="dg-sub" x="555" y="199.225" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">opcode → handler</text>
+  <rect class="dg-box" x="640" y="150" width="140" height="72" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="710" y="174.37" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">Handler</text>
+  <text class="dg-sub" x="710" y="191.1" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">reads the fields,</text>
+  <text class="dg-sub" x="710" y="207.35" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">acts, replies</text>
+  <polyline class="dg-arrow" points="160,186 175,186" fill="none" stroke="#00F0FF" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#wire-tip)"/>
+  <polyline class="dg-arrow" points="315,186 330,186" fill="none" stroke="#00F0FF" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#wire-tip)"/>
+  <polyline class="dg-arrow" points="470,186 485,186" fill="none" stroke="#00F0FF" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#wire-tip)"/>
+  <polyline class="dg-arrow" points="625,186 640,186" fill="none" stroke="#00F0FF" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#wire-tip)"/>
+  <text class="dg-note" x="175" y="278" text-anchor="start" font-size="12.5" fill="#FFFFFF" fill-opacity="0.6" font-style="italic">Server → client</text>
+  <rect class="dg-box-alt" x="640" y="290" width="140" height="72" rx="8" fill="#12122A" stroke="#FF00AA" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head-alt" x="710" y="314.37" text-anchor="middle" font-size="14" fill="#FF00AA" font-weight="600">Packet struct</text>
+  <text class="dg-sub" x="710" y="331.1" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">written with</text>
+  <text class="dg-sub" x="710" y="347.35" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">PacketWriter</text>
+  <rect class="dg-box" x="485" y="290" width="140" height="72" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="555" y="322.495" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">Encrypt</text>
+  <text class="dg-sub" x="555" y="339.225" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">PacketCrypt</text>
+  <rect class="dg-box" x="330" y="290" width="140" height="72" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="400" y="322.495" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">Frame</text>
+  <text class="dg-sub" x="400" y="339.225" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">size + opcode</text>
+  <rect class="dg-box" x="175" y="290" width="140" height="72" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="245" y="322.495" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">Socket</text>
+  <text class="dg-sub" x="245" y="339.225" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">back to the client</text>
+  <polyline class="dg-arrow" points="710,222 710,290" fill="none" stroke="#00F0FF" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#wire-tip)"/>
+  <polyline class="dg-arrow-alt" points="640,326 625,326" fill="none" stroke="#FF00AA" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#wire-tip-alt)"/>
+  <polyline class="dg-arrow-alt" points="485,326 470,326" fill="none" stroke="#FF00AA" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#wire-tip-alt)"/>
+  <polyline class="dg-arrow-alt" points="330,326 315,326" fill="none" stroke="#FF00AA" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#wire-tip-alt)"/>
+</svg>

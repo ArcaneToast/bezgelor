@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 320" width="800" height="320" role="img" aria-labelledby="crash-title crash-desc" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <title id="crash-title">A crash stays where it happens</title>
+  <desc id="crash-desc">Two worlds, each with its own WorldSupervisor. World A's supervisor has three zone instances; instance 2 crashes and the supervisor starts it again, while instances 1 and 3 keep running. World B and its instance are not affected. Only if an instance keeps crashing does world A's supervisor give up, and even then world B carries on.</desc>
+  <defs>
+    <marker id="crash-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-tip" d="M0,0 L10,5 L0,10 z" fill="#00F0FF" fill-opacity="0.9"/></marker>
+    <marker id="crash-tip-alt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-tip-alt" d="M0,0 L10,5 L0,10 z" fill="#FF00AA" fill-opacity="0.9"/></marker>
+    <marker id="crash-tip-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-tip-dim" d="M0,0 L10,5 L0,10 z" fill="#FFFFFF" fill-opacity="0.5"/></marker>
+  </defs>
+  <rect class="dg-bg" x="0" y="0" width="800" height="320" fill="#050510"/>
+  <rect class="dg-group" x="20" y="16" width="470" height="290" rx="10" fill="#00F0FF" fill-opacity="0.04" stroke="#00F0FF" stroke-opacity="0.3" stroke-dasharray="6 4"/>
+  <text class="dg-note" x="32" y="36" text-anchor="start" font-size="12.5" fill="#FFFFFF" fill-opacity="0.6" font-style="italic">World A</text>
+  <rect class="dg-group" x="510" y="16" width="270" height="290" rx="10" fill="#00F0FF" fill-opacity="0.04" stroke="#00F0FF" stroke-opacity="0.3" stroke-dasharray="6 4"/>
+  <text class="dg-note" x="522" y="36" text-anchor="start" font-size="12.5" fill="#FFFFFF" fill-opacity="0.6" font-style="italic">World B</text>
+  <rect class="dg-box" x="150" y="46" width="210" height="56" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="255" y="70.495" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">WorldSupervisor</text>
+  <text class="dg-sub" x="255" y="87.225" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">world A</text>
+  <rect class="dg-box" x="40" y="170" width="130" height="60" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="105" y="196.495" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">Instance 1</text>
+  <text class="dg-sub" x="105" y="213.225" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">running</text>
+  <polyline class="dg-arrow-dim" points="255,102 105,170" fill="none" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="1.6" marker-end="url(#crash-tip-dim)"/>
+  <rect class="dg-box-alt" x="190" y="170" width="130" height="60" rx="8" fill="#12122A" stroke="#FF00AA" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head-alt" x="255" y="196.495" text-anchor="middle" font-size="14" fill="#FF00AA" font-weight="600">Instance 2</text>
+  <text class="dg-sub" x="255" y="213.225" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">crashed → restarted</text>
+  <polyline class="dg-arrow-alt" points="255,102 255,170" fill="none" stroke="#FF00AA" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#crash-tip-alt)"/>
+  <rect class="dg-box" x="340" y="170" width="130" height="60" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="405" y="196.495" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">Instance 3</text>
+  <text class="dg-sub" x="405" y="213.225" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">running</text>
+  <polyline class="dg-arrow-dim" points="255,102 405,170" fill="none" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="1.6" marker-end="url(#crash-tip-dim)"/>
+  <rect class="dg-box" x="555" y="46" width="180" height="56" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="645" y="70.495" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">WorldSupervisor</text>
+  <text class="dg-sub" x="645" y="87.225" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">world B</text>
+  <rect class="dg-box" x="580" y="170" width="130" height="60" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="645" y="196.495" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">Instance 1</text>
+  <text class="dg-sub" x="645" y="213.225" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">not affected</text>
+  <polyline class="dg-arrow-dim" points="645,102 645,170" fill="none" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="1.6" marker-end="url(#crash-tip-dim)"/>
+  <text class="dg-note" x="40" y="270" text-anchor="start" font-size="12.5" fill="#FFFFFF" fill-opacity="0.6" font-style="italic">If one keeps crashing, only world A's supervisor gives up.</text>
+</svg>

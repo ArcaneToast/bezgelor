@@ -18,6 +18,7 @@ Requirements:
 
 import argparse
 import json
+import math
 import os
 import re
 import sys
@@ -71,8 +72,13 @@ class EntitySpawn:
         return [self.rx, self.ry, self.rz]
 
     def to_spawn_dict(self) -> Dict[str, Any]:
-        """Convert to Bezgelor spawn format."""
-        return {
+        """Convert to Bezgelor spawn format.
+
+        `active_prop_id` (only when the capture had one) is the prop of the client's
+        world the unit replaces; the server sends it as ServerEntityCreate's
+        WorldPlacement, without which prop and unit are drawn on top of each other.
+        """
+        spawn = {
             "id": self.id,
             "entity_type": self.entity_type,
             "creature_id": self.creature_id,
@@ -87,6 +93,9 @@ class EntitySpawn:
             "respawn_time_ms": 300000,  # Default 5 minute respawn
             "patrol_path_id": None
         }
+        if self.active_prop_id:
+            spawn["active_prop_id"] = self.active_prop_id
+        return spawn
 
 
 @dataclass
@@ -307,7 +316,15 @@ def convert_to_bezgelor_format(
         }
 
         # Process creature spawns
+        seen: Dict[Tuple[int, int], List[EntitySpawn]] = {}
         for entity in creatures:
+            # One unit captured twice (same creature and type within 5 cm): keep the first.
+            twins = seen.setdefault((entity.creature_id, entity.entity_type), [])
+            if any(math.dist(t.position, entity.position) < 0.05 for t in twins):
+                print(f"  World {world_id}: dropped duplicate capture of creature {entity.creature_id} (id {entity.id})", file=sys.stderr)
+                continue
+            twins.append(entity)
+
             spawn = entity.to_spawn_dict()
 
             # Add spline if present

@@ -219,6 +219,7 @@ defmodule BezgelorWorld.Quest.ZoneQuestTest do
       Instance.activate_unit(zone, guid, survivor)
       assert %{index: 0, completed: ^n} = receive_packet(:server_quest_objective_update)
     end
+
     assert %{quest_id: @quest, state: 2} = receive_packet(:server_quest_state_change)
 
     assert %{quests: %{@quest => %{state: 2, objectives: [3, 1000]}}} =
@@ -306,18 +307,159 @@ defmodule BezgelorWorld.Quest.ZoneQuestTest do
 
   # #91: "A Fiery Escape" (6671) asks to destroy the Fallen Trees (GatheResource
   # objectives 10356, 10360, 10361); they are HarvestUnit (5) objects, now spawned.
-  test "a Fallen Tree (HarvestUnit) counts its GatheResource objective", %{zone: zone, world_id: w} do
+  test "a Fallen Tree (HarvestUnit) counts its GatheResource objective", %{
+    zone: zone,
+    world_id: w
+  } do
     conn = fake_connection()
-    MemoryStore.save_quest(@character_id, %{id: 6671, state: 1, flags: 2, objectives: [0, 0, 0, 0, 0, 0], reset: nil})
+
+    MemoryStore.save_quest(@character_id, %{
+      id: 6671,
+      state: 1,
+      flags: 2,
+      objectives: [0, 0, 0, 0, 0, 0],
+      reset: nil
+    })
+
     {x, y, z} = @durek_pos
 
     tree =
-      spawn_creature(w, 30_796, @durek_pos, 1, %{entity_type: 5, creature_id: 30_796, position: [x, y, z]})
+      spawn_creature(w, 30_796, @durek_pos, 1, %{
+        entity_type: 5,
+        creature_id: 30_796,
+        position: [x, y, z]
+      })
 
     guid = enter(zone, conn, %{level: 6})
     Instance.activate_unit(zone, guid, tree, :plain)
 
-    assert %{quest_id: 6671, index: 0, completed: 1} = receive_packet(:server_quest_objective_update)
+    assert %{quest_id: 6671, index: 0, completed: 1} =
+             receive_packet(:server_quest_objective_update)
+
+    drain_and_check()
+  end
+
+  # bez-k03: the client's fallback interaction (ClientEntityInteract) also
+  # harvests a node, and that path must credit the quest too - the day-one bot
+  # with a spell-less, prompt-less tree sends nothing but the interact.
+  test "interacting with a Fallen Tree (no activate spell) counts its objective", %{
+    zone: zone,
+    world_id: w
+  } do
+    conn = fake_connection()
+
+    MemoryStore.save_quest(@character_id, %{
+      id: 6671,
+      state: 1,
+      flags: 2,
+      objectives: [0, 0, 0, 0, 0, 0],
+      reset: nil
+    })
+
+    {x, y, z} = @durek_pos
+
+    tree =
+      spawn_creature(w, 30_796, @durek_pos, 1, %{
+        entity_type: 5,
+        creature_id: 30_796,
+        position: [x, y, z]
+      })
+
+    guid = enter(zone, conn, %{level: 6})
+    Instance.entity_interact(zone, guid, tree)
+
+    assert %{quest_id: 6671, index: 0, completed: 1} =
+             receive_packet(:server_quest_objective_update)
+
+    drain_and_check()
+  end
+
+  # bez-k03: retail's patch note tells players to attack the Fallen Trees; a
+  # HarvestUnit with health is a valid attack target (Sim-Turret precedent).
+  test "destroying a Fallen Tree by damage counts its objective", %{zone: zone, world_id: w} do
+    conn = fake_connection()
+
+    MemoryStore.save_quest(@character_id, %{
+      id: 6671,
+      state: 1,
+      flags: 2,
+      objectives: [0, 0, 0, 0, 0, 0],
+      reset: nil
+    })
+
+    {x, y, z} = @durek_pos
+
+    tree =
+      spawn_creature(w, 30_796, @durek_pos, 200, %{
+        entity_type: 5,
+        creature_id: 30_796,
+        position: [x, y, z]
+      })
+
+    guid = enter(zone, conn, %{level: 6})
+    {:ok, :killed, _} = Instance.damage_creature(zone, tree, guid, 200)
+
+    assert %{quest_id: 6671, index: 0, completed: 1} =
+             receive_packet(:server_quest_objective_update)
+
+    drain_and_check()
+  end
+
+  # bez-n4e + bez-g3x: "Disarm $m(creature=24251) on Mondo's Beachhead"
+  # ("Mind the Mines, Scrap the Scrab" 5593, objective 8247: ActivateEntity
+  # type 5, count 3) credited the same mine on every activation, and the mine
+  # kept its interaction prompt after being disarmed. A unit now credits an
+  # ActivateEntity objective once per player, and goes from their view.
+  test "a zone mine credits its Disarm objective once and loses its prompt", %{
+    zone: zone,
+    world_id: w
+  } do
+    conn = fake_connection()
+    # Accepted 5593: objective 0 (8247, Disarm mines) at 0, objective 1 (8248) at 0.
+    MemoryStore.save_quest(@character_id, %{
+      id: 5593,
+      state: 1,
+      flags: 2,
+      objectives: [0, 0],
+      reset: nil
+    })
+
+    mine = spawn_creature(w, 24_251, @durek_pos, 100, %{faction1: 219, faction2: 219})
+    guid = enter(zone, conn)
+
+    # The mine's spend state hides it from the player that used it, as the
+    # creature view does for every real connection (CreatureView.enter_world).
+    BezgelorWorld.CreatureViewers.add(mine, conn)
+
+    # First disarm (ClientActivateUnitCast on the mine's activate spell 42303).
+    Instance.activate_unit(zone, guid, mine)
+
+    assert %{quest_id: 5593, index: 0, completed: 1} =
+             receive_packet(:server_quest_objective_update)
+
+    # bez-g3x: the mine is no longer interactive for this player - gone from
+    # their view, so its floating interaction prompt goes with it.
+    assert_receive {:sent, :server_entity_destroy, data}, 1_000
+
+    if ClientOracle.available?(),
+      do: assert(:ok = ClientOracle.accepts?(:server_entity_destroy, data))
+
+    refute conn in BezgelorWorld.CreatureViewers.viewers(mine)
+
+    # bez-n4e: F-spamming the same mine credits nothing further (still 1/3).
+    Instance.activate_unit(zone, guid, mine)
+    Instance.activate_unit(zone, guid, mine)
+    refute_receive {:sent, :server_quest_objective_update, _}, 200
+
+    assert %{quests: %{5593 => %{state: 1, objectives: [1, 0]}}} = MemoryStore.dump(@character_id)
+
+    # A different mine is its own disarm (2/3).
+    other = spawn_creature(w, 24_251, @durek_pos, 100, %{faction1: 219, faction2: 219})
+    Instance.activate_unit(zone, guid, other)
+
+    assert %{quest_id: 5593, index: 0, completed: 2} =
+             receive_packet(:server_quest_objective_update)
+
     drain_and_check()
   end
 end

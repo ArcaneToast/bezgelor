@@ -121,9 +121,13 @@ defmodule BezgelorWorld.BugReport.Triage do
       |> String.split("\n")
       |> Enum.with_index(1)
       |> Enum.reduce({[], %{section: "", guess_block: false, chosen: false, table: nil}}, fn {line, n}, {acc, st} ->
+        # Headings may be indented (the older bullet layout's pages were);
+        # the trim is free for the generated page, whose lines start at 0.
+        line = String.trim_leading(line)
+
         cond do
           String.starts_with?(line, "## ") ->
-            {acc, %{st | section: String.trim_leading(line, "# "), guess_block: false, chosen: false, table: nil}}
+            {acc, %{st | section: String.replace_prefix(line, "## ", "") |> String.trim_trailing(), guess_block: false, chosen: false, table: nil}}
 
           String.starts_with?(line, "### ") ->
             chosen = line |> String.downcase() |> String.contains?("chosen in code")

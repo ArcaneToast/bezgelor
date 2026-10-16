@@ -17,7 +17,7 @@ defmodule BezgelorPortalWeb.DocsController do
     )
     |> render(:index,
       current_account: conn.assigns[:current_account],
-      pages: CommunityDocs.pages()
+      groups: CommunityDocs.groups()
     )
   end
 
@@ -44,23 +44,36 @@ defmodule BezgelorPortalWeb.DocsController do
 
   def show(conn, %{"slug" => slug}) do
     case CommunityDocs.page(slug) do
-      nil -> not_found(conn)
-      page -> show_page(conn, page, "Workshop")
+      nil ->
+        not_found(conn)
+
+      page ->
+        trail = [{"Workshop", ~p"/community/docs"}, {CommunityDocs.group_title(page), CommunityDocs.group_path(page)}]
+        show_page(conn, page, "Workshop", trail, CommunityDocs.series(page))
     end
   end
 
   def report(conn, %{"name" => name}) do
     case CommunityDocs.report(name) do
-      nil -> not_found(conn)
-      page -> show_page(conn, page, "Test reports · Workshop")
+      nil ->
+        not_found(conn)
+
+      page ->
+        trail = [{"Workshop", ~p"/community/docs"}, {"Test reports", ~p"/community/docs/test-reports"}]
+        show_page(conn, page, "Test reports · Workshop", trail, nil)
     end
   end
 
-  defp show_page(conn, page, section) do
+  defp show_page(conn, page, section, trail, series) do
     conn
     |> assign(:page_title, "#{page.title} · #{section}")
     |> assign(:meta_description, page[:summary] || "#{page.title}, from the Bezgelor Workshop.")
-    |> render(:show, current_account: conn.assigns[:current_account], page: page)
+    |> render(:show,
+      current_account: conn.assigns[:current_account],
+      page: page,
+      trail: trail,
+      series: series
+    )
   end
 
   defp not_found(conn) do

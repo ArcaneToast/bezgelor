@@ -14,25 +14,12 @@ defmodule BezgelorPortalWeb.CommunityDocs do
 
   alias BezgelorPortalWeb.CommunityDocs.Markdown
 
+  alias BezgelorPortalWeb.CommunityDocs.Pages
+
   @root Path.expand("../../../../docs/community", __DIR__)
 
-  # slug, file below docs/community, summary for the index card
-  @pages [
-    {"fidelity-map", "fidelity-map.md",
-     "Every game system and zone rated on one scale (playable, faithful, checked against retail), with the evidence and what it takes to go further."},
-    {"instance-testing", "instance-testing.md",
-     "How instances and bosses are built, tested headless, tuned and compared with retail, and the results for every boss."},
-    {"wildstar-delta", "wildstar-delta.md",
-     "Where Bezgelor differs from retail WildStar, and how sure we are of each piece of data."},
-    {"on-fidelity", "on-fidelity.md",
-     "Our view of a community essay on AI and MMO emulation, where it applies to us, and what we are doing about fidelity."},
-    {"ground-truth", "ground-truth.md",
-     "What still exists of how retail WildStar behaved, what each source can settle, and how to help with footage, memory or a citation."},
-    {"semantic-registry", "semantic-registry.md",
-     "What each quest objective type and prerequisite field means, how sure we are, and how much of the real data our code handles without special cases."},
-    {"ground-truth-reconciliation", "ground-truth-reconciliation.md",
-     "Our creature, vendor, drop and quest data compared with the facts harvested from archived retail sources: confirmed, contradicted, filled."}
-  ]
+  # The allowlist (slug, file, group, summary, menu label): CommunityDocs.Pages.
+  @pages Pages.all()
 
   @report_files @root
                 |> Path.join("test-reports/*.md")
@@ -42,8 +29,11 @@ defmodule BezgelorPortalWeb.CommunityDocs do
   @index_file Path.join(@root, "test-reports/README.md")
   @report_slugs Enum.map(@report_files, &Path.basename(&1, ".md"))
 
+  @diagram_files @root |> Path.join("**/diagrams/*.svg") |> Path.wildcard() |> Enum.sort()
+
   for f <-
-        [@index_file | @report_files] ++ Enum.map(@pages, fn {_, f, _} -> Path.join(@root, f) end) do
+        [@index_file | @report_files] ++
+          Enum.map(@pages, &Path.join(@root, &1.file)) ++ @diagram_files do
     @external_resource f
   end
 
@@ -62,15 +52,17 @@ defmodule BezgelorPortalWeb.CommunityDocs do
     :erlang.md5(:erlang.term_to_binary(now)) != @hash
   end
 
-  @pages_data (for {slug, file, summary} <- @pages do
-                 path = Path.join(@root, file)
+  @pages_data (for page <- @pages do
+                 path = Path.join(@root, page.file)
+                 base = page.file |> Path.dirname() |> String.replace_prefix(".", "")
 
-                 %{
-                   slug: slug,
+                 page
+                 |> Map.put_new(:series, nil)
+                 |> Map.put_new(:nav, nil)
+                 |> Map.merge(%{
                    title: Markdown.title(path),
-                   summary: summary,
-                   html: Markdown.render(path, "", @report_slugs)
-                 }
+                   html: Markdown.render(path, base, @report_slugs)
+                 })
                end)
 
   @reports_data (for f <- @report_files do
@@ -86,11 +78,67 @@ defmodule BezgelorPortalWeb.CommunityDocs do
 
   @index_html Markdown.render(@index_file, "test-reports", @report_slugs)
 
-  @doc "The allowlisted pages: slug, title, summary and HTML."
+  @doc "The allowlisted pages: slug, title, summary, group, series, menu label and HTML."
   def pages, do: @pages_data
 
   @doc "A page by slug, or nil."
   def page(slug), do: Enum.find(@pages_data, &(&1.slug == slug))
+
+  @group_titles Map.new(Pages.groups())
+
+  @doc "The pages by group, in display order: `[{title, pages}]` (pages without HTML)."
+  def groups do
+    for {key, title} <- Pages.groups() do
+      {title, for(p <- @pages_data, p.group == key, do: Map.delete(p, :html))}
+    end
+  end
+
+  @doc "The title of a page's group (\"How Bezgelor works\", ...)."
+  def group_title(%{group: group}), do: Map.fetch!(@group_titles, group)
+
+  @doc "The anchor of a group's section on the Workshop index."
+  def group_anchor(title), do: Markdown.heading_slug(title)
+
+  @doc "The path of a page's group on the Workshop index (`/community/docs#how-bezgelor-works`)."
+  def group_path(page), do: "/community/docs#" <> group_anchor(group_title(page))
+
+  @doc """
+  The pages of the series a page belongs to, in order, with the page's place
+  and its neighbours: `%{pages: [...], index: i, prev: page | nil, next: page | nil}`
+  (pages without HTML), or `nil` for a page outside a series.
+  """
+  def series(%{series: nil}), do: nil
+
+  def series(%{series: series, slug: slug}) do
+    pages = for p <- @pages_data, p.series == series, do: Map.delete(p, :html)
+    i = Enum.find_index(pages, &(&1.slug == slug))
+
+    %{
+      pages: pages,
+      index: i,
+      prev: if(i > 0, do: Enum.at(pages, i - 1)),
+      next: Enum.at(pages, i + 1)
+    }
+  end
+
+  @doc """
+  The Community menu of the top navigation: `[{group title, [{label, path}]}]`.
+  The pages with a menu label, by group, then the test reports; the first group
+  is the community home and the player help. The Workshop index itself is not
+  in the menu: the groups link every page, and the index stays reachable from
+  the Community home, the page breadcrumbs and its URL.
+  """
+  def nav do
+    pages =
+      for {key, title} <- Pages.groups() do
+        links = for p <- @pages_data, p.group == key, p.nav, do: {p.nav, "/community/docs/" <> p.slug}
+        links = if key == :testing, do: links ++ [{"Test reports", "/community/docs/test-reports"}], else: links
+        {title, links}
+      end
+
+    [{"Community", [{"Community home", "/community"}, {"Help for players", "/help"}]}] ++
+      pages
+  end
 
   @doc "The test reports (without HTML)."
   def reports, do: Enum.map(@reports_data, &Map.delete(&1, :html))

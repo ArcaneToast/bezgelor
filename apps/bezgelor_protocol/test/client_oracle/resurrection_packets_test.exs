@@ -49,6 +49,15 @@ defmodule BezgelorProtocol.ClientOracle.ResurrectionPacketsTest do
     assert {:error, _} = ClientOracle.accepts?(:server_resurrection_show, cut(payload))
   end
 
+  test "ServerResurrectionShow with dead 0 (the wake: the client hands control back to the body)" do
+    payload =
+      ClientOracle.encode(ServerResurrectionShow, %ServerResurrectionShow{ghost_id: 0, rez_cost: 0, dead: false, show_rez_flags: 0})
+
+    assert {:ok, %{consumed_bits: 170}} = ClientOracle.unpack(:server_resurrection_show, payload)
+    assert :ok = ClientOracle.accepts?(:server_resurrection_show, payload)
+    assert {:error, _} = ClientOracle.accepts?(:server_resurrection_show, cut(payload))
+  end
+
   test "ServerResurrectionUpdate is 9 bits (client unpack 0x14008dfd0)" do
     payload =
       ClientOracle.encode(ServerResurrectionUpdate, %ServerResurrectionUpdate{show_rez_flags: 0x07, has_caster_rez_request: true})

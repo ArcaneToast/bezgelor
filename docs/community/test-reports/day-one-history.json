@@ -637,6 +637,29 @@
     {
       "date": "2026-10-14",
       "commit": "11203e63",
+      "class": "spellslinger",
+      "faction": "Exile",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 7200,
+      "runtime_s": 7203.0,
+      "result": "stopped",
+      "final_level": 10,
+      "deaths": 47,
+      "quests_completed": 88,
+      "quests_attempted": 105,
+      "blockers": 43,
+      "issues": [
+        102,
+        178
+      ],
+      "report": "day-one-spellslinger-strict-2026-10-14-exile-rerun-2h-main.json"
+    },
+    {
+      "date": "2026-10-14",
+      "commit": "11203e63",
       "class": "esper",
       "faction": "Exile",
       "race": "aurin",
@@ -655,6 +678,72 @@
         178
       ],
       "report": "day-one-esper-strict-2026-10-14-aurin-2h-arboretum.json"
+    },
+    {
+      "date": "2026-10-14",
+      "commit": "482a3a49",
+      "class": "esper",
+      "faction": "Exile",
+      "race": "aurin",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 7200,
+      "runtime_s": 7207.8,
+      "result": "stopped",
+      "final_level": 12,
+      "deaths": 27,
+      "quests_completed": 118,
+      "quests_attempted": 128,
+      "blockers": 30,
+      "issues": [
+        102,
+        178
+      ],
+      "report": "day-one-esper-strict-2026-10-14-aurin-2h-head.json"
+    },
+    {
+      "date": "2026-10-15",
+      "commit": "482a3a49",
+      "class": "warrior",
+      "faction": "Exile",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 7200,
+      "runtime_s": 7209.9,
+      "result": "stopped",
+      "final_level": 11,
+      "deaths": 44,
+      "quests_completed": 112,
+      "quests_attempted": 125,
+      "blockers": 34,
+      "issues": [
+        102,
+        178
+      ],
+      "report": "day-one-warrior-strict-2026-10-15-exile-csi-2h-head.json"
+    },
+    {
+      "date": "2026-10-15",
+      "commit": "bb9e0f27",
+      "class": "warrior",
+      "faction": "Dominion",
+      "race": "mechari",
+      "mode": "strict",
+      "start": "novice",
+      "target_level": 15,
+      "time_budget_s": 7200,
+      "runtime_s": 7260.3,
+      "result": "stopped",
+      "final_level": 11,
+      "deaths": 66,
+      "quests_completed": 114,
+      "quests_attempted": 121,
+      "blockers": 18,
+      "issues": [],
+      "report": "day-one-warrior-strict-2026-10-15-dominion-mechari-2h-main.json"
     }
   ]
 }

@@ -1,11 +1,12 @@
 <Layouts.gaming flash={@flash} current_account={@current_account}>
   <.doc_styles />
-  <section class="section-gaming" style="background: var(--gaming-bg-dark); padding-top: 6rem;">
+  <.doc_hero
+    title="Test reports"
+    trail={[{"Workshop", ~p"/community/docs"}, {"How we test", ~p"/community/docs" <> "#how-we-test"}]}
+  />
+  <section class="section-gaming" style="background: var(--gaming-bg-dark);">
     <div class="max-w-4xl mx-auto">
-      <p class="mb-6 text-sm">
-        <a class="text-[var(--gaming-cyan)] underline" href={~p"/community/docs"}>All community documents</a>
-      </p>
-      <article class="doc-prose">{raw(@intro)}</article>
+      <article class="doc-prose">{raw(without_title(@intro))}</article>
       <div :for={{group, reports} <- @groups} class="doc-prose mt-8">
         <h2>{group}</h2>
         <ul>

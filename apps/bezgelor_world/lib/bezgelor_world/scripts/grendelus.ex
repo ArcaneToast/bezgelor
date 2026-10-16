@@ -71,7 +71,7 @@ defmodule BezgelorWorld.Scripts.Grendelus do
 
   @boss_faction 302
   # The adds hit as hard as the boss's tuning (designed: the encounter's damage scale).
-  @add_scale 0.4
+  @add_scale 0.35
 
   @boss_name "Grendelus"
   # Casts that go on the event stream (`encounter.mechanic`, outcome "cast").

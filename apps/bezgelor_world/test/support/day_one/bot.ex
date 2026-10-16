@@ -28,6 +28,10 @@ defmodule BezgelorWorld.DayOne.Bot do
   alias BezgelorWorld.Zone.Instance
   alias BezgelorWorld.Quest.{QuestLog, Store}
 
+  # WorldZone -> teleporter creature of the Combat Training Room (used before
+  # travelling and when entering; defined up here for the early use).
+  @training_teleporters %{4819 => 71_124, 4821 => 71_123}
+
   # QuestState
   @accepted 1
   @achieved 2
@@ -91,6 +95,9 @@ defmodule BezgelorWorld.DayOne.Bot do
             # killed us), and whether we just woke.
             safe_pos: nil,
             woke: false,
+            # Public events joined (Prerequisite type 117 reads them: a quest
+            # gated on an event stays untried until the event is joined).
+            joined_events: MapSet.new(),
             packets: 0
 
   @type t :: %__MODULE__{}
@@ -139,19 +146,39 @@ defmodule BezgelorWorld.DayOne.Bot do
           IO.puts(trace)
           s = Process.get(:day_one_last) || s0
 
-          report = Report.blocker(s.report, :crash, detail: Exception.message(e) |> String.slice(0, 500), logs: [String.slice(trace, 0, 1500)] ++ LogCapture.problems(mark))
+          report =
+            Report.blocker(s.report, :crash,
+              detail: Exception.message(e) |> String.slice(0, 500),
+              logs: [String.slice(trace, 0, 1500)] ++ LogCapture.problems(mark)
+            )
+
           %{s | report: Report.note(report, "run stopped by an exception")}
       catch
         :throw, {:day_one_budget, s} ->
-          note(s, "time budget (#{s.config.time_budget_s} s) spent during a step at level #{current_level(s)}: stopped")
+          note(
+            s,
+            "time budget (#{s.config.time_budget_s} s) spent during a step at level #{current_level(s)}: stopped"
+          )
 
         kind, reason ->
           s = Process.get(:day_one_last) || s0
-          %{s | report: Report.blocker(s.report, :crash, detail: "#{kind}: #{inspect(reason) |> String.slice(0, 500)}", logs: LogCapture.problems(mark))}
+
+          %{
+            s
+            | report:
+                Report.blocker(s.report, :crash,
+                  detail: "#{kind}: #{inspect(reason) |> String.slice(0, 500)}",
+                  logs: LogCapture.problems(mark)
+                )
+          }
       end
 
     s = server_log_summary(s, mark)
-    content = safe(fn -> Knowledge.readiness(config.worlds, config.target_level, config.faction) end) || []
+
+    content =
+      safe(fn -> Knowledge.readiness(config.worlds, config.target_level, config.faction) end) ||
+        []
+
     s = %{s | report: %{s.report | content: content}}
     finish(s)
   end
@@ -181,7 +208,9 @@ defmodule BezgelorWorld.DayOne.Bot do
 
     report =
       Enum.reduce(alerts, report, fn {text, n}, report ->
-        Enum.reduce(1..n, report, fn _, r -> Report.blocker(r, :server_alert, detail: text, logs: []) end)
+        Enum.reduce(1..n, report, fn _, r ->
+          Report.blocker(r, :server_alert, detail: text, logs: [])
+        end)
       end)
 
     %{s | report: report}
@@ -204,7 +233,11 @@ defmodule BezgelorWorld.DayOne.Bot do
     report =
       %{s.report | character: character}
       |> Report.count(:client_packets_received, s.packets)
-      |> then(fn r -> Enum.reduce(Clock.snapshot(), r, fn {cat, secs}, r -> Report.count(r, String.to_atom("time_#{cat}_s"), secs) end) end)
+      |> then(fn r ->
+        Enum.reduce(Clock.snapshot(), r, fn {cat, secs}, r ->
+          Report.count(r, String.to_atom("time_#{cat}_s"), secs)
+        end)
+      end)
       |> Report.finish(result, elapsed_s(s))
 
     if s.client, do: TestClient.close(s.client)
@@ -241,7 +274,12 @@ defmodule BezgelorWorld.DayOne.Bot do
       {s, {_, data}} ->
         case Wire.character_created(data) do
           {id, world, 3} when id > 0 ->
-            report = Report.note(s.report, "created #{name} (character #{id}) from CharacterCreation #{c.creation_id}; ServerCharacterCreate world #{world}")
+            report =
+              Report.note(
+                s.report,
+                "created #{name} (character #{id}) from CharacterCreation #{c.creation_id}; ServerCharacterCreate world #{world}"
+              )
+
             %{s | character_id: id, guid: BezgelorCore.EntityId.player(id), report: report}
 
           other ->
@@ -299,13 +337,37 @@ defmodule BezgelorWorld.DayOne.Bot do
   defp scenario_start(%{config: %{start_at: {world, {x, y, z}, level}}} = s) do
     s = chat(s, "character level #{level}")
     {s, _} = pump(s, 1_500)
+
     # DAY_ONE_WEAR=<percent>: start with every worn item at that durability (exercises the repair trip).
-    s = if wear = Map.get(s.config, :wear), do: elem(pump(chat(chat(s, "currency character add credits 5000"), "durability set #{wear}"), 800), 0), else: s
+    s =
+      if wear = Map.get(s.config, :wear),
+        do:
+          elem(
+            pump(
+              chat(chat(s, "currency character add credits 5000"), "durability set #{wear}"),
+              800
+            ),
+            0
+          ),
+        else: s
+
     s = teleport(s, world, {x, y, z})
     s = %{s | level: current_level(s)}
     s = maybe_level_up(s)
-    s = if Map.has_key?(s.config, :grind), do: %{s | safe_pos: s.position, config: Map.put(s.config, :grind, Map.put(s.config.grind, :anchor, s.position))}, else: s
-    note(s, "scenario: level #{level} at world #{world} #{inspect(round_pos({x, y, z}))}, quests #{inspect(Map.get(s.config, :only_quests))}")
+
+    s =
+      if Map.has_key?(s.config, :grind),
+        do: %{
+          s
+          | safe_pos: s.position,
+            config: Map.put(s.config, :grind, Map.put(s.config.grind, :anchor, s.position))
+        },
+        else: s
+
+    note(
+      s,
+      "scenario: level #{level} at world #{world} #{inspect(round_pos({x, y, z}))}, quests #{inspect(Map.get(s.config, :only_quests))}"
+    )
   end
 
   defp scenario_start(s), do: s
@@ -322,7 +384,14 @@ defmodule BezgelorWorld.DayOne.Bot do
   defp entered(s) do
     {s, _} = pump(s, 1_500)
     {here, rest} = Enum.split_with(s.deferred, fn {_q, w} -> w == s.world end)
-    s = %{s | deferred: Map.new(rest), given_up: Enum.reduce(here, s.given_up, fn {q, _}, acc -> MapSet.delete(acc, {:turn_in, q}) end)}
+
+    s = %{
+      s
+      | deferred: Map.new(rest),
+        given_up:
+          Enum.reduce(here, s.given_up, fn {q, _}, acc -> MapSet.delete(acc, {:turn_in, q}) end)
+    }
+
     s = %{s | visited_worlds: Enum.uniq(s.visited_worlds ++ [s.world])}
     s = %{s | report: Report.world(s.report, s.world, elapsed_s(s), current_level(s))}
     refresh_abilities(s)
@@ -330,7 +399,8 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   # -- packets --------------------------------------------------------------------------
 
-  defp send_msg(s, opcode, payload), do: %{s | client: TestClient.send_packet(s.client, opcode, payload)}
+  defp send_msg(s, opcode, payload),
+    do: %{s | client: TestClient.send_packet(s.client, opcode, payload)}
 
   defp chat(s, text) do
     s = send_msg(s, :client_chat, Wire.chat("!" <> text))
@@ -359,7 +429,9 @@ defmodule BezgelorWorld.DayOne.Bot do
     s = %{s | client: client, packets: s.packets + length(packets)}
 
     {recent, seq} =
-      Enum.reduce(packets, {s.recent, s.pkt_seq}, fn {op, data}, {acc, n} -> {[{n + 1, op, data} | acc], n + 1} end)
+      Enum.reduce(packets, {s.recent, s.pkt_seq}, fn {op, data}, {acc, n} ->
+        {[{n + 1, op, data} | acc], n + 1}
+      end)
 
     s = %{s | recent: Enum.take(recent, 4000), pkt_seq: seq}
     s = Enum.reduce(failures, s, &oracle_failure(&2, &1))
@@ -370,16 +442,48 @@ defmodule BezgelorWorld.DayOne.Bot do
   end
 
   # DAY_ONE_TRACE=1: our spell traffic with times, as notes (what a fight really does).
-  @traced [:server_spell_start, :server_spell_confirm_cast, :server_spell_go, :server_spell_finish, :server_spell_interrupted1, :server_spell_cast_result, :server_spell_threshold_update, :server_spell_threshold_clear]
+  @traced [
+    :server_spell_start,
+    :server_spell_confirm_cast,
+    :server_spell_go,
+    :server_spell_finish,
+    :server_spell_interrupted1,
+    :server_spell_cast_result,
+    :server_spell_threshold_update,
+    :server_spell_threshold_clear
+  ]
 
   defp trace_packet(s, {op, data}) when op in @traced do
     if length(s.report.notes) < 600 do
-      cast = case data do <<id::little-32, _::bits>> -> id; _ -> nil end
+      cast =
+        case data do
+          <<id::little-32, _::bits>> -> id
+          _ -> nil
+        end
+
       extra =
         case op do
-          :server_spell_start -> with {:ok, sp, _} <- BezgelorProtocol.PacketReader.read_bits(BezgelorProtocol.PacketReader.new(binary_part(data, 4, byte_size(data) - 4)), 18), do: " spell4=#{sp}", else: (_ -> "")
-          :server_spell_cast_result -> with {:ok, _sp, r} <- BezgelorProtocol.PacketReader.read_bits(BezgelorProtocol.PacketReader.new(binary_part(data, 4, byte_size(data) - 4)), 18), {:ok, res, _} <- BezgelorProtocol.PacketReader.read_bits(r, 9), do: " result=0x#{Integer.to_string(res, 16)}", else: (_ -> "")
-          _ -> ""
+          :server_spell_start ->
+            with {:ok, sp, _} <-
+                   BezgelorProtocol.PacketReader.read_bits(
+                     BezgelorProtocol.PacketReader.new(binary_part(data, 4, byte_size(data) - 4)),
+                     18
+                   ),
+                 do: " spell4=#{sp}",
+                 else: (_ -> "")
+
+          :server_spell_cast_result ->
+            with {:ok, _sp, r} <-
+                   BezgelorProtocol.PacketReader.read_bits(
+                     BezgelorProtocol.PacketReader.new(binary_part(data, 4, byte_size(data) - 4)),
+                     18
+                   ),
+                 {:ok, res, _} <- BezgelorProtocol.PacketReader.read_bits(r, 9),
+                 do: " result=0x#{Integer.to_string(res, 16)}",
+                 else: (_ -> "")
+
+          _ ->
+            ""
         end
 
       note(s, "trace #{round(now_ms() - s.started_ms)} ms #{op} cast=#{cast}#{extra}")
@@ -406,7 +510,9 @@ defmodule BezgelorWorld.DayOne.Bot do
   end
 
   defp seen(s, since, pred) do
-    Enum.find_value(s.recent, fn {n, op, data} -> if n > since and pred.({op, data}), do: {op, data} end)
+    Enum.find_value(s.recent, fn {n, op, data} ->
+      if n > since and pred.({op, data}), do: {op, data}
+    end)
   end
 
   defp do_await(s, pred, deadline) do
@@ -460,18 +566,42 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   # A quest ability on, or off, the tracker (reason 2 = a quest objective).
   defp handle_packet(s, {:server_quest_spell_shortcut, data}) do
-    {:ok, spell, r} = BezgelorProtocol.PacketReader.read_bits(BezgelorProtocol.PacketReader.new(data), 18)
+    {:ok, spell, r} =
+      BezgelorProtocol.PacketReader.read_bits(BezgelorProtocol.PacketReader.new(data), 18)
+
     {:ok, _reason, r} = BezgelorProtocol.PacketReader.read_bits(r, 3)
     {:ok, source, r} = BezgelorProtocol.PacketReader.read_uint32(r)
     {:ok, add, _} = BezgelorProtocol.PacketReader.read_bits(r, 1)
     key = {spell, source}
-    s = %{s | report: Report.count(s.report, if(add == 1, do: :quest_abilities_granted, else: :quest_abilities_removed))}
-    %{s | quest_spells: if(add == 1, do: MapSet.put(s.quest_spells, key), else: MapSet.delete(s.quest_spells, key))}
+
+    s = %{
+      s
+      | report:
+          Report.count(
+            s.report,
+            if(add == 1, do: :quest_abilities_granted, else: :quest_abilities_removed)
+          )
+    }
+
+    %{
+      s
+      | quest_spells:
+          if(add == 1,
+            do: MapSet.put(s.quest_spells, key),
+            else: MapSet.delete(s.quest_spells, key)
+          )
+    }
   end
 
   defp handle_packet(s, {:server_spell_cast_result, data}) do
     <<cast_id::little-32, _::bits>> = data
-    {:ok, _spell, r} = BezgelorProtocol.PacketReader.read_bits(BezgelorProtocol.PacketReader.new(binary_part(data, 4, byte_size(data) - 4)), 18)
+
+    {:ok, _spell, r} =
+      BezgelorProtocol.PacketReader.read_bits(
+        BezgelorProtocol.PacketReader.new(binary_part(data, 4, byte_size(data) - 4)),
+        18
+      )
+
     {:ok, result, _} = BezgelorProtocol.PacketReader.read_bits(r, 9)
     s = %{s | report: Report.count(s.report, :"cast_refused_0x#{Integer.to_string(result, 16)}")}
 
@@ -481,11 +611,12 @@ defmodule BezgelorWorld.DayOne.Bot do
 
       {slot, rest} ->
         # Global cooldown: soon; spell cooldown or no charges: a while; resources and the rest: a little.
-        wait = case result do
-          0x0E -> 300
-          r when r in [0x0F, 0xB6] -> 4_000
-          _ -> 1_500
-        end
+        wait =
+          case result do
+            0x0E -> 300
+            r when r in [0x0F, 0xB6] -> 4_000
+            _ -> 1_500
+          end
 
         %{s | cast_slots: rest, ready_at: Map.put(s.ready_at, slot, now_ms() + wait)}
     end
@@ -493,8 +624,11 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   defp handle_packet(s, {:server_action_set, data}) do
     case Wire.action_set(data) do
-      %{spec: 0, result: 1, abilities: abilities} -> %{s | las: for({slot, id} <- abilities, slot < 8, do: id)}
-      _ -> s
+      %{spec: 0, result: 1, abilities: abilities} ->
+        %{s | las: for({slot, id} <- abilities, slot < 8, do: id)}
+
+      _ ->
+        s
     end
   end
 
@@ -515,7 +649,8 @@ defmodule BezgelorWorld.DayOne.Bot do
     %{s | report: report}
   end
 
-  defp handle_packet(s, {:server_loot_grant, _}), do: %{s | report: Report.count(s.report, :loot_granted)}
+  defp handle_packet(s, {:server_loot_grant, _}),
+    do: %{s | report: Report.count(s.report, :loot_granted)}
 
   # A cast of ours started: its ability is on cooldown (Spell4 cooldown) and
   # the next press waits for its cast time.
@@ -535,11 +670,17 @@ defmodule BezgelorWorld.DayOne.Bot do
          {:ok, spell} <- BezgelorData.Store.get(:spells, spell4),
          slot when is_integer(slot) <- Enum.find_index(s.abilities, &(&1 == spell.base_spell_id)) do
       now = now_ms()
-      %{s | ready_at: Map.put(s.ready_at, slot, now + (spell.cooldown || 0)), busy_until: now + max(spell.cast_time || 0, 600)}
+
+      %{
+        s
+        | ready_at: Map.put(s.ready_at, slot, now + (spell.cooldown || 0)),
+          busy_until: now + max(spell.cast_time || 0, 600)
+      }
     else
       _ -> s
     end
   end
+
   # Our own press, confirmed (ServerSpellConfirmCast, #393: client cast id, server cast id):
   # the pressed ability's spell started, as a ServerSpellStart of ours does above.
   defp handle_packet(s, {:server_spell_confirm_cast, <<client_cast_id::little-32, _::binary>>}) do
@@ -549,7 +690,12 @@ defmodule BezgelorWorld.DayOne.Bot do
          base when is_integer(base) <- Enum.at(s.abilities, slot),
          {:ok, spell} <- BezgelorData.Store.get_spell4_for_tier(base, 1) do
       now = now_ms()
-      %{s | ready_at: Map.put(s.ready_at, slot, now + (spell.cooldown || 0)), busy_until: now + max(spell.cast_time || 0, 600)}
+
+      %{
+        s
+        | ready_at: Map.put(s.ready_at, slot, now + (spell.cooldown || 0)),
+          busy_until: now + max(spell.cast_time || 0, 600)
+      }
     else
       _ -> s
     end
@@ -591,9 +737,15 @@ defmodule BezgelorWorld.DayOne.Bot do
   defp handle_packet(s, {:server_chat, data}) do
     case Wire.chat_text(data) do
       text when is_binary(text) ->
-        if String.contains?(text, ["Unknown command", "Usage", "permission", "not found", "not a valid"]),
-          do: blocker(s, :gm_command_refused, detail: text),
-          else: s
+        if String.contains?(text, [
+             "Unknown command",
+             "Usage",
+             "permission",
+             "not found",
+             "not a valid"
+           ]),
+           do: blocker(s, :gm_command_refused, detail: text),
+           else: s
 
       _ ->
         s
@@ -647,9 +799,14 @@ defmodule BezgelorWorld.DayOne.Bot do
     case parsed do
       {kind, caster, target, spell4, amount, result} ->
         cond do
-          caster == s.guid -> %{s | report: Report.hit(s.report, :dealt, kind, spell4, amount, result)}
-          target == s.guid -> %{s | report: Report.hit(s.report, :taken, kind, spell4, amount, result)}
-          true -> s
+          caster == s.guid ->
+            %{s | report: Report.hit(s.report, :dealt, kind, spell4, amount, result)}
+
+          target == s.guid ->
+            %{s | report: Report.hit(s.report, :taken, kind, spell4, amount, result)}
+
+          true ->
+            s
         end
 
       nil ->
@@ -680,7 +837,8 @@ defmodule BezgelorWorld.DayOne.Bot do
   # Which world the player is in now, and where.
   defp locate(s) do
     found =
-      Enum.find_value(BezgelorWorld.Zone.InstanceSupervisor.list_instances(), fn {world, instance, _pid} ->
+      Enum.find_value(BezgelorWorld.Zone.InstanceSupervisor.list_instances(), fn {world, instance,
+                                                                                  _pid} ->
         case safe(fn -> Instance.get_entity({world, instance}, s.guid) end) do
           {:ok, entity} -> {world, instance, entity.position}
           _ -> nil
@@ -734,7 +892,8 @@ defmodule BezgelorWorld.DayOne.Bot do
   end
 
   defp connection_session(s) do
-    with %{connection_pid: pid} when is_pid(pid) <- BezgelorWorld.WorldManager.get_session_by_character(s.character_id),
+    with %{connection_pid: pid} when is_pid(pid) <-
+           BezgelorWorld.WorldManager.get_session_by_character(s.character_id),
          %{session_data: session} <- :sys.get_state(pid, 5_000) do
       session
     else
@@ -765,7 +924,8 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   # Travel to a point, in this world or another (GM teleport for other worlds
   # and long distances; travel isn't content).
-  defp travel(s, world, position), do: Clock.within(:travel, fn -> travel_untimed(s, world, position) end)
+  defp travel(s, world, position),
+    do: Clock.within(:travel, fn -> travel_untimed(s, world, position) end)
 
   defp travel_untimed(s, world, position, tried \\ MapSet.new()) do
     s = settle_world_change(s)
@@ -800,7 +960,12 @@ defmodule BezgelorWorld.DayOne.Bot do
   # player is not tried twice in one journey.
   defp through_door(s, world, door, position, tried) do
     {x, y, z} = door.position
-    s = note(s, "door: #{door.name} (#{door.id}) from #{inspect(round_pos(s.position))} towards #{inspect(round_pos(position))}")
+
+    s =
+      note(
+        s,
+        "door: #{door.name} (#{door.id}) from #{inspect(round_pos(s.position))} towards #{inspect(round_pos(position))}"
+      )
 
     s =
       if Knowledge.distance(s.position, door.position) > 600,
@@ -847,9 +1012,19 @@ defmodule BezgelorWorld.DayOne.Bot do
   defp teleport(s, world, {x, y, z}) do
     s = %{s | report: Report.count(s.report, :teleports)}
     since = s.pkt_seq
-    s = send_msg(s, :client_chat, Wire.chat("!teleport coordinates #{f(x)} #{f(y + 1.0)} #{f(z)} #{world}"))
 
-    case await(s, &match?({op, _} when op in [:server_change_world, :server_loading_screen], &1), 45_000) do
+    s =
+      send_msg(
+        s,
+        :client_chat,
+        Wire.chat("!teleport coordinates #{f(x)} #{f(y + 1.0)} #{f(z)} #{world}")
+      )
+
+    case await(
+           s,
+           &match?({op, _} when op in [:server_change_world, :server_loading_screen], &1),
+           45_000
+         ) do
       # Within the open world it is in, the player is moved in place behind a loading screen.
       {s, {:server_loading_screen, _}} ->
         {s, _} = pump(s, 500)
@@ -860,15 +1035,29 @@ defmodule BezgelorWorld.DayOne.Bot do
         s = send_msg(s, :client_entered_world, Wire.entered_world(0))
         {s, _} = expect!(s, :server_player_entered_world, 300_000)
         s = %{s | world: world, instance: 1, position: {x, y + 1.0, z}}
-        s = if world in s.visited_worlds, do: refresh_abilities(elem(pump(s, 500), 0)), else: entered(s)
+
+        s =
+          if world in s.visited_worlds,
+            do: refresh_abilities(elem(pump(s, 500), 0)),
+            else: entered(s)
+
         zone_check(s)
 
       {s, nil} ->
         replies =
-          for {n, op, data} <- s.recent, n > since, op in [:server_chat, :server_generic_error],
-              do: if(op == :server_chat, do: Wire.chat_text(data), else: "ServerGenericError #{Base.encode16(data)}")
+          for {n, op, data} <- s.recent,
+              n > since,
+              op in [:server_chat, :server_generic_error],
+              do:
+                if(op == :server_chat,
+                  do: Wire.chat_text(data),
+                  else: "ServerGenericError #{Base.encode16(data)}"
+                )
 
-        blocker(s, :teleport_failed, detail: "no ServerChangeWorld or ServerLoadingScreen for world #{world} #{inspect({x, y, z})}; server said #{inspect(replies)}")
+        blocker(s, :teleport_failed,
+          detail:
+            "no ServerChangeWorld or ServerLoadingScreen for world #{world} #{inspect({x, y, z})}; server said #{inspect(replies)}"
+        )
     end
   end
 
@@ -937,14 +1126,23 @@ defmodule BezgelorWorld.DayOne.Bot do
       |> Enum.filter(fn c ->
         alive?(c) and abs(c.entity.level - s.level) <= s.config.grind.spread and
           not MapSet.member?(s.futile, c.entity.creature_id) and attackable_by_me?(s, c) and
-          not Enum.any?(BezgelorWorld.Scripts.CombatTrainingRoom.dummies(), &(&1 == c.entity.creature_id))
+          not Enum.any?(
+            BezgelorWorld.Scripts.CombatTrainingRoom.dummies(),
+            &(&1 == c.entity.creature_id)
+          )
       end)
 
     # Not the elites and bosses among them: more than 1.8 times the middle creature's health.
     candidates =
       case candidates |> Enum.map(& &1.entity.max_health) |> Enum.sort() do
-        [] -> candidates
-        healths -> Enum.filter(candidates, &(&1.entity.max_health <= 1.8 * Enum.at(healths, div(length(healths), 2))))
+        [] ->
+          candidates
+
+        healths ->
+          Enum.filter(
+            candidates,
+            &(&1.entity.max_health <= 1.8 * Enum.at(healths, div(length(healths), 2)))
+          )
       end
 
     candidates =
@@ -1006,8 +1204,56 @@ defmodule BezgelorWorld.DayOne.Bot do
     log
     |> active()
     |> Enum.filter(&(&1.state == @accepted and not MapSet.member?(s.given_up, &1.id)))
+    # A Support Training quest whose room portal is above the character's level
+    # (the Combat Training Room teleporters are minLevel 6) waits: attempting it
+    # would only collect wrong-level refusals and give the quest up for good.
+    |> Enum.reject(&portal_too_high?(s, &1.id))
+    # A quest whose only open objectives have quiet plans (CompleteQuest
+    # umbrellas such as Lightreach Mission 6603, The Protectors of Celestion
+    # 8860: their sub-quests do the work) is not workable: work_on would do
+    # nothing for it, and as the lowest-level accepted quest it would be
+    # picked again every step, wedging the run (bez-cb5: both 4h warriors
+    # idled from ~2400 s to the budget on exactly this loop). It is skipped
+    # here, not given up: it completes when its sub-quests do.
+    |> Enum.reject(&quiet_only?(s, &1))
     |> Enum.sort_by(fn q -> {quest_level_of(q.id), q.id} end)
     |> List.first()
+  end
+
+  # Whether every objective the quest still needs has a quiet plan (see
+  # attempt/5): nothing to work on, by design.
+  defp quiet_only?(s, quest) do
+    info = Knowledge.info(quest.id)
+
+    info.objectives
+    |> Enum.with_index()
+    |> Enum.reject(fn {o, i} ->
+      done?(o, Enum.at(quest.objectives, i, 0)) or optional?(o) or
+        MapSet.member?(s.given_up, {quest.id, i})
+    end)
+    |> Enum.all?(fn {o, _i} ->
+      plan = Knowledge.plan(o)
+      elem(plan, 0) in [:quest, :reputation, :follows_previous]
+    end)
+  end
+
+  defp portal_too_high?(s, quest_id) do
+    case Knowledge.support_room(quest_id) do
+      nil ->
+        false
+
+      zone_id ->
+        portal = Map.get(@training_teleporters, zone_id)
+
+        with {:ok, %{instancePortalId: id}} when id != nil <-
+               BezgelorData.Store.get_creature_full(portal),
+             {:ok, %{minLevel: min}} when min != nil and min > 0 <-
+               BezgelorData.Store.get_instance_portal(id) do
+          current_level(s) < min
+        else
+          _ -> false
+        end
+    end
   end
 
   defp quest_level_of(quest_id) do
@@ -1050,7 +1296,16 @@ defmodule BezgelorWorld.DayOne.Bot do
   end
 
   defp prerequisite_met?(s, id) do
-    BezgelorWorld.Spell.Prerequisite.met?(id, %{race: s.config.race, class: s.config.class, level: s.level, quests: quest_log(s)})
+    BezgelorWorld.Spell.Prerequisite.met?(
+      id,
+      %{
+        race: s.config.race,
+        class: s.config.class,
+        level: s.level,
+        quests: quest_log(s),
+        public_events: MapSet.to_list(s.joined_events)
+      }
+    )
   rescue
     _ -> true
   end
@@ -1087,24 +1342,49 @@ defmodule BezgelorWorld.DayOne.Bot do
     case find_unit(s, giver_cid, giver_pos, search_range(s, giver_cid, giver_pos)) do
       nil ->
         s
-        |> blocker(:no_spawn, quest: quest_id, quest_title: title, detail: "quest giver #{giver_cid} (#{Knowledge.creature_name(giver_cid)}) not found live near #{inspect(round_pos(giver_pos))}")
+        |> blocker(:no_spawn,
+          quest: quest_id,
+          quest_title: title,
+          detail:
+            "quest giver #{giver_cid} (#{Knowledge.creature_name(giver_cid)}) not found live near #{inspect(round_pos(giver_pos))}"
+        )
         |> give_up({:accept, quest_id})
 
       unit ->
         s = move_to(s, near(unit.entity.position, s.position, 3.0), unit.entity.position)
         s = send_msg(s, :client_entity_interact, Wire.interact(unit.entity.guid))
         {s, dialog} = await(s, &match?({:server_dialog_start, _}, &1), 12_000)
-        s = if dialog, do: s, else: blocker(s, :no_dialog, quest: quest_id, detail: "no ServerDialogStart from #{giver_cid}")
+
+        s =
+          if dialog,
+            do: s,
+            else:
+              blocker(s, :no_dialog,
+                quest: quest_id,
+                detail: "no ServerDialogStart from #{giver_cid}"
+              )
+
         s = send_msg(s, :client_quest_accept, Wire.quest_accept(quest_id))
 
         case await(s, &quest_state?(&1, quest_id, [@accepted, @achieved]), 15_000) do
           {s, {_, _}} ->
-            s = %{s | report: Report.quest(s.report, quest_id, :accepted), last_progress_ms: now_ms()}
+            s = %{
+              s
+              | report: Report.quest(s.report, quest_id, :accepted),
+                last_progress_ms: now_ms()
+            }
+
             maybe_auto_complete(s, quest_id, unit)
 
           {s, nil} ->
             s
-            |> blocker(:accept_refused, quest: quest_id, quest_title: title, detail: "no ServerQuestStateChange Accepted from #{Knowledge.creature_name(giver_cid)} (#{giver_cid})", logs: LogCapture.problems(mark))
+            |> blocker(:accept_refused,
+              quest: quest_id,
+              quest_title: title,
+              detail:
+                "no ServerQuestStateChange Accepted from #{Knowledge.creature_name(giver_cid)} (#{giver_cid})",
+              logs: LogCapture.problems(mark)
+            )
             |> give_up({:accept, quest_id})
         end
     end
@@ -1132,8 +1412,11 @@ defmodule BezgelorWorld.DayOne.Bot do
       :none ->
         others = BezgelorWorld.Quest.Relations.receivers(quest_id)
 
-        blocker(s, :no_receiver, quest: quest_id, quest_title: title,
-          detail: "receivers #{inspect(others)} (#{Enum.map_join(others, ", ", &inspect(Knowledge.creature_name(&1)))}) have no spawn in any world played (#{inspect(s.config.worlds)}) and the quest can't be turned in by communicator"
+        blocker(s, :no_receiver,
+          quest: quest_id,
+          quest_title: title,
+          detail:
+            "receivers #{inspect(others)} (#{Enum.map_join(others, ", ", &inspect(Knowledge.creature_name(&1)))}) have no spawn in any world played (#{inspect(s.config.worlds)}) and the quest can't be turned in by communicator"
         )
         |> give_up({:turn_in, quest_id})
 
@@ -1142,7 +1425,12 @@ defmodule BezgelorWorld.DayOne.Bot do
 
         case find_unit(s, cid, pos, search_range(s, cid, pos)) do
           nil ->
-            blocker(s, :no_spawn, quest: quest_id, quest_title: title, detail: "receiver #{cid} (#{Knowledge.creature_name(cid)}) not found live near #{inspect(round_pos(pos))}")
+            blocker(s, :no_spawn,
+              quest: quest_id,
+              quest_title: title,
+              detail:
+                "receiver #{cid} (#{Knowledge.creature_name(cid)}) not found live near #{inspect(round_pos(pos))}"
+            )
             |> give_up({:turn_in, quest_id})
 
           unit ->
@@ -1183,12 +1471,22 @@ defmodule BezgelorWorld.DayOne.Bot do
 
     case await(s, &quest_state?(&1, quest_id, [@completed]), 15_000) do
       {s, {_, _}} ->
-        s = %{s | report: Report.quest(s.report, quest_id, :completed, %{title: title}), last_progress_ms: now_ms()}
+        s = %{
+          s
+          | report: Report.quest(s.report, quest_id, :completed, %{title: title}),
+            last_progress_ms: now_ms()
+        }
+
         s = %{s | report: Report.count(s.report, :quests_completed)}
         s |> vacuum() |> equip_upgrades()
 
       {s, nil} ->
-        blocker(s, :turn_in_refused, quest: quest_id, quest_title: title, detail: "no ServerQuestStateChange Completed", logs: LogCapture.problems(mark))
+        blocker(s, :turn_in_refused,
+          quest: quest_id,
+          quest_title: title,
+          detail: "no ServerQuestStateChange Completed",
+          logs: LogCapture.problems(mark)
+        )
         |> give_up({:turn_in, quest_id})
     end
   end
@@ -1200,7 +1498,11 @@ defmodule BezgelorWorld.DayOne.Bot do
         0
 
       info ->
-        choices = info.rewards |> Map.values() |> Enum.filter(&(Map.get(&1, :flags, 0) != 0)) |> Enum.sort_by(& &1.id)
+        choices =
+          info.rewards
+          |> Map.values()
+          |> Enum.filter(&(Map.get(&1, :flags, 0) != 0))
+          |> Enum.sort_by(& &1.id)
 
         usable =
           Enum.find(choices, fn r ->
@@ -1221,7 +1523,8 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   defp quest_state?(_, _, _), do: false
 
-  defp report_quest(s, quest_id, event), do: %{s | report: Report.quest(s.report, quest_id, event)}
+  defp report_quest(s, quest_id, event),
+    do: %{s | report: Report.quest(s.report, quest_id, event)}
 
   # Work on the first objective of the quest that isn't done (in order: the
   # sequential ones gate the rest).
@@ -1238,11 +1541,36 @@ defmodule BezgelorWorld.DayOne.Bot do
     case open do
       [] ->
         # Only optional or given-up objectives left and still not achieved.
-        stuck = for {o, i} <- Enum.with_index(info.objectives), not done?(o, Enum.at(quest.objectives, i, 0)), do: {o, i}
+        stuck =
+          for {o, i} <- Enum.with_index(info.objectives),
+              not done?(o, Enum.at(quest.objectives, i, 0)),
+              do: {o, i}
 
-        s
-        |> blocker(:quest_not_achieved, quest: quest.id, quest_title: title, detail: "objectives left: #{Enum.map_join(stuck, ", ", fn {o, i} -> "##{i} #{o.id} (type #{o.type})" end)}")
-        |> give_up(quest.id)
+        # Plans the bot deliberately does nothing for (see attempt/5) complete on
+        # their own; a quest left with only those needs no blocker, it will be
+        # achieved once they do. (work_candidate skips such quests now, so this
+        # branch is a backstop: reaching it means work_on did nothing and must
+        # not be called for the same quest again in a tight loop - bez-cb5.)
+        quiet? = fn {o, _i} ->
+          plan = Knowledge.plan(o)
+          elem(plan, 0) in [:quest, :reputation, :follows_previous]
+        end
+
+        if Enum.all?(stuck, quiet?) do
+          note(
+            s,
+            "quest #{quest.id} #{inspect(title)} waits on its sub-quests; working on something else"
+          )
+        else
+          s
+          |> blocker(:quest_not_achieved,
+            quest: quest.id,
+            quest_title: title,
+            detail:
+              "objectives left: #{Enum.map_join(stuck, ", ", fn {o, i} -> "##{i} #{o.id} (type #{o.type})" end)}"
+          )
+          |> give_up(quest.id)
+        end
 
       [{objective, index} | _] ->
         _ = log
@@ -1254,11 +1582,26 @@ defmodule BezgelorWorld.DayOne.Bot do
   defp done?(o, progress), do: progress >= BezgelorWorld.Quest.Info.max_progress(o)
 
   # Try an objective once more; after three attempts without progress, give up on it.
+  # Plans the bot deliberately does nothing for (a CompleteQuest umbrella objective
+  # completes when its sub-quest does; reputation follows its own standing; a
+  # follows-previous step with the step before it) need no attempts: the objective
+  # is given up quietly, so the quest's other objectives and quests keep moving.
+  # The 2026-10-14 runs showed the noise without this: three no-op tries recorded
+  # objective_stuck even while the quest completed.
   defp attempt(s, quest, _info, title, objective, index) do
+    case Knowledge.plan(objective) do
+      plan when elem(plan, 0) in [:quest, :reputation, :follows_previous] ->
+        give_up(s, {quest.id, index})
+
+      plan ->
+        attempt_with_plan(s, quest, title, objective, index, plan)
+    end
+  end
+
+  defp attempt_with_plan(s, quest, title, objective, index, plan) do
     key = {quest.id, index}
     before = progress_of(s, quest.id, index)
     mark = LogCapture.mark()
-    plan = Knowledge.plan(objective)
     started = now_ms()
     s = do_objective(s, quest, objective, index, plan)
     after_progress = progress_of(s, quest.id, index)
@@ -1272,13 +1615,25 @@ defmodule BezgelorWorld.DayOne.Bot do
       s = %{s | attempts: Map.put(s.attempts, key, n)}
 
       if n >= 3 or match?({:unsupported, _}, plan) do
-        detail = "#{describe_plan(plan)}; objective text: #{Knowledge.objective_text(objective.id) |> inspect()}; progress #{after_progress}/#{BezgelorWorld.Quest.Info.max_progress(objective)} after #{n} attempts (#{div(now_ms() - started, 1000)} s last)"
-        kind = if match?({:unsupported, _}, plan), do: :unsupported_objective, else: :objective_stuck
+        detail =
+          "#{describe_plan(plan)}; objective text: #{Knowledge.objective_text(objective.id) |> inspect()}; progress #{after_progress}/#{BezgelorWorld.Quest.Info.max_progress(objective)} after #{n} attempts (#{div(now_ms() - started, 1000)} s last)"
+
+        kind =
+          if match?({:unsupported, _}, plan), do: :unsupported_objective, else: :objective_stuck
 
         s
-        |> blocker(kind, quest: quest.id, quest_title: title, objective: objective.id, objective_type: objective.type, detail: detail, logs: LogCapture.problems(mark))
+        |> blocker(kind,
+          quest: quest.id,
+          quest_title: title,
+          objective: objective.id,
+          objective_type: objective.type,
+          detail: detail,
+          logs: LogCapture.problems(mark)
+        )
         |> give_up(key)
-        |> then(fn s -> if Bitwise.band(objective.flags, 0x02) != 0, do: give_up(s, quest.id), else: s end)
+        |> then(fn s ->
+          if Bitwise.band(objective.flags, 0x02) != 0, do: give_up(s, quest.id), else: s
+        end)
       else
         s
       end
@@ -1293,16 +1648,21 @@ defmodule BezgelorWorld.DayOne.Bot do
     end
   end
 
-  defp describe_plan({kind, list}) when is_list(list), do: "#{kind} #{inspect(Enum.take(list, 8))}"
+  defp describe_plan({kind, list}) when is_list(list),
+    do: "#{kind} #{inspect(Enum.take(list, 8))}"
+
   defp describe_plan(plan), do: inspect(plan)
 
   # -- objectives ---------------------------------------------------------------------------
 
-  defp do_objective(s, quest, objective, index, {:kill, ids}), do: kill_for(s, quest, objective, index, ids)
+  defp do_objective(s, quest, objective, index, {:kill, ids}),
+    do: kill_for(s, quest, objective, index, ids)
 
-  defp do_objective(s, quest, objective, index, {:activate, ids}), do: use_for(s, quest, objective, index, ids, :activate)
+  defp do_objective(s, quest, objective, index, {:activate, ids}),
+    do: use_for(s, quest, objective, index, ids, :activate)
 
-  defp do_objective(s, quest, objective, index, {:talk, ids}), do: use_for(s, quest, objective, index, ids, :talk)
+  defp do_objective(s, quest, objective, index, {:talk, ids}),
+    do: use_for(s, quest, objective, index, ids, :talk)
 
   defp do_objective(s, _quest, _objective, _index, {:location, places}) do
     Enum.reduce(places, s, fn {world, pos}, s ->
@@ -1328,7 +1688,13 @@ defmodule BezgelorWorld.DayOne.Bot do
               {s, _} = await(s, &match?({:server_vendor_items_updated, _}, &1), 3_000)
               s = send_msg(s, :client_vendor_purchase, Wire.vendor_purchase(vendor_index, 1))
               {s, _} = pump(s, 1_200)
-              s = note(s, "bought item #{item_id} from #{inspect(Knowledge.creature_name(cid))} for quest #{quest.id}")
+
+              s =
+                note(
+                  s,
+                  "bought item #{item_id} from #{inspect(Knowledge.creature_name(cid))} for quest #{quest.id}"
+                )
+
               %{s | report: Report.count(s.report, :purchases)}
           end
 
@@ -1346,7 +1712,10 @@ defmodule BezgelorWorld.DayOne.Bot do
   defp do_objective(s, quest, objective, index, {:zone, zone_id}) do
     case zone_place(s, quest, objective, index, zone_id) do
       nil ->
-        blocker(s, :no_place, quest: quest.id, detail: "no marker, exit or spawn in WorldZone #{zone_id} of world #{s.world}")
+        blocker(s, :no_place,
+          quest: quest.id,
+          detail: "no marker, exit or spawn in WorldZone #{zone_id} of world #{s.world}"
+        )
 
       {pos, reported} ->
         s = travel(s, s.world, pos)
@@ -1355,7 +1724,6 @@ defmodule BezgelorWorld.DayOne.Bot do
         %{s | world_zone: reported}
     end
   end
-
 
   # SpellSuccess: the quest ability key (ClientCastObjectiveAbility) when the
   # server put the spell on the tracker for this objective; a class ability of
@@ -1373,7 +1741,14 @@ defmodule BezgelorWorld.DayOne.Bot do
       MapSet.member?(s.quest_spells, {spell4_id, objective.id}) ->
         s = if target != 0, do: approach(s, creature(s, target)), else: s
         s = %{s | report: Report.count(s.report, :quest_ability_casts)}
-        s = send_msg(s, :client_cast_objective_ability, Wire.cast_objective_ability(s.seq, spell4_id, target))
+
+        s =
+          send_msg(
+            s,
+            :client_cast_objective_ability,
+            Wire.cast_objective_ability(s.seq, spell4_id, target)
+          )
+
         {s, _} = pump(s, 2_600)
         s
 
@@ -1384,7 +1759,12 @@ defmodule BezgelorWorld.DayOne.Bot do
         s
 
       true ->
-        blocker(s, :spell_not_known, quest: quest.id, objective: objective.id, detail: "SpellSuccess needs Spell4 #{spell4_id} (base #{inspect(base)}): not on the quest tracker, not in the ability list")
+        blocker(s, :spell_not_known,
+          quest: quest.id,
+          objective: objective.id,
+          detail:
+            "SpellSuccess needs Spell4 #{spell4_id} (base #{inspect(base)}): not on the quest tracker, not in the ability list"
+        )
     end
   end
 
@@ -1397,11 +1777,22 @@ defmodule BezgelorWorld.DayOne.Bot do
   defp do_objective(s, _quest, _objective, _index, {:follows_previous, _data}), do: s
 
   defp do_objective(s, quest, objective, _index, {:event, data}),
-    do: blocker(s, :event_objective, quest: quest.id, objective: objective.id, detail: "CompleteEvent #{data}: public event objective")
+    do:
+      blocker(s, :event_objective,
+        quest: quest.id,
+        objective: objective.id,
+        detail: "CompleteEvent #{data}: public event objective"
+      )
 
   # An area objective with no marker of its own ("Enter Exo-Lab 78"): the quest's other marker is where it is
   # ("Go to the Terminite Mound Containing Exo-Lab 78"); the bot goes there and waits a moment.
-  defp do_objective(s, quest, _objective, _index, {:unsupported, "location objective without a map marker"}) do
+  defp do_objective(
+         s,
+         quest,
+         _objective,
+         _index,
+         {:unsupported, "location objective without a map marker"}
+       ) do
     case sibling_marker(s, quest) do
       nil ->
         s
@@ -1464,9 +1855,15 @@ defmodule BezgelorWorld.DayOne.Bot do
     progress = progress_of(s, quest.id, index)
 
     cond do
-      progress >= needed -> s
-      now_ms() > budget -> s
-      kills >= 30 -> s
+      progress >= needed ->
+        s
+
+      now_ms() > budget ->
+        s
+
+      kills >= 30 ->
+        s
+
       true ->
         case target_for(s, quest, objective, ids) do
           {:error, s} ->
@@ -1488,24 +1885,55 @@ defmodule BezgelorWorld.DayOne.Bot do
   end
 
   defp target_for_ids(s, quest, objective, ids) do
-
     case nearest_live(s, ids, 150.0) do
       nil ->
         {all_spawns, spawns} = live_spawns(s, ids)
         markers = for {w, p} <- Knowledge.locations(objective), w == s.world, do: p
 
+        # The marker is where the client points, not necessarily where the
+        # creature stands: captures put single elites hundreds of metres from
+        # their objective's marker (31654 is 335 m from 24552, 32491 175 m
+        # from 49400), so after the markers also try the recorded spawn
+        # positions, nearest to the first marker first.
         places =
           case markers do
-            [] -> spawns |> Enum.map(fn {_c, sp} -> sp.position end) |> Enum.sort_by(&Knowledge.distance(&1, s.position)) |> Enum.take(6)
-            _ -> markers
+            [] ->
+              spawns
+              |> Enum.map(fn {_c, sp} -> sp.position end)
+              |> Enum.sort_by(&Knowledge.distance(&1, s.position))
+              |> Enum.take(6)
+
+            [first | _] = markers ->
+              spawn_places =
+                spawns
+                |> Enum.map(fn {_c, sp} -> sp.position end)
+                |> Enum.sort_by(&Knowledge.distance(&1, first))
+                |> Enum.take(6)
+
+              markers ++ Enum.reject(spawn_places, &(&1 in markers))
           end
 
+        # An objective whose targets are of another world the quest chain
+        # leads to (Deadstar Annihilation 3780 is offered in the Northern
+        # Wilds but its Deadstar packs live in Algoroc's Deadstar Ravine):
+        # go where the objective's markers are, and look there.
         cond do
+          all_spawns == [] and markers == [] and objective_world(s, objective, ids) != nil ->
+            {w, p} = objective_world(s, objective, ids)
+            s = travel(s, w, p)
+            target_for_ids(s, quest, objective, ids)
+
           all_spawns != [] and spawns == [] ->
             {:error, not_spawned(s, quest, objective, all_spawns)}
 
           spawns == [] and markers == [] ->
-            {:error, blocker(s, :no_spawn, quest: quest.id, objective: objective.id, detail: "no spawn of #{inspect(Enum.take(ids, 8))} (#{Enum.map_join(Enum.take(ids, 3), ", ", &inspect(Knowledge.creature_name(&1)))}) in world #{s.world}")}
+            {:error,
+             blocker(s, :no_spawn,
+               quest: quest.id,
+               objective: objective.id,
+               detail:
+                 "no spawn of #{inspect(Enum.take(ids, 8))} (#{Enum.map_join(Enum.take(ids, 3), ", ", &inspect(Knowledge.creature_name(&1)))}) in world #{s.world}"
+             )}
 
           true ->
             search(s, places, ids, quest, objective)
@@ -1522,6 +1950,23 @@ defmodule BezgelorWorld.DayOne.Bot do
     {all, Enum.filter(all, fn {_c, sp} -> sp.live end)}
   end
 
+  # Another world this objective belongs to: one of its markers' worlds where
+  # the target creatures have live spawns. Nil when the objective is of this
+  # world or nowhere the creatures spawn.
+  defp objective_world(s, objective, ids) do
+    objective
+    |> Knowledge.locations()
+    |> Enum.reject(fn {w, _} -> w == s.world end)
+    |> Enum.uniq_by(&elem(&1, 0))
+    |> Enum.find(fn {w, _} ->
+      Knowledge.spawns_of(w, ids) |> Enum.any?(fn {_c, sp} -> sp.live end)
+    end)
+    |> case do
+      {w, p} -> {w, p}
+      nil -> nil
+    end
+  end
+
   defp not_spawned(s, quest, objective, all_spawns) do
     types = all_spawns |> Enum.map(fn {_c, sp} -> sp.entity_type end) |> Enum.uniq()
     ids = all_spawns |> Enum.map(&elem(&1, 0)) |> Enum.uniq()
@@ -1529,17 +1974,31 @@ defmodule BezgelorWorld.DayOne.Bot do
     blocker(s, :object_not_spawned,
       quest: quest.id,
       objective: objective.id,
-      detail: "#{inspect(ids)} (#{Enum.map_join(Enum.take(ids, 3), ", ", &inspect(Knowledge.creature_name(&1)))}) are only object spawns of entity types #{inspect(types)} (5 HarvestUnit, 10 Simple, ...), which the zone doesn't make"
+      detail:
+        "#{inspect(ids)} (#{Enum.map_join(Enum.take(ids, 3), ", ", &inspect(Knowledge.creature_name(&1)))}) are only object spawns of entity types #{inspect(types)} (5 HarvestUnit, 10 Simple, ...), which the zone doesn't make"
     )
   end
 
   defp search(s, [], ids, quest, objective) do
-    # All spawns dead or missing: wait a little for respawns once.
+    # All spawns dead or missing: wait for a respawn before giving up. The
+    # world's named quest targets are often single spawns with a 300 s
+    # respawn that something else (a public event's creatures) killed
+    # shortly before; the 2026-10-14 runs carried seven quests lost to that
+    # race, each within its 300 s window.
     {s, _} = pump(s, 5_000)
+    s = wait_for_respawn(s, ids)
 
     case nearest_live(s, ids, 150.0) do
-      nil -> {:error, blocker(s, :no_live_target, quest: quest.id, objective: objective.id, detail: "no live #{inspect(Enum.take(ids, 8))} near their spawns in world #{s.world}")}
-      c -> {:ok, s, c}
+      nil ->
+        {:error,
+         blocker(s, :no_live_target,
+           quest: quest.id,
+           objective: objective.id,
+           detail: "no live #{inspect(Enum.take(ids, 8))} near their spawns in world #{s.world}"
+         )}
+
+      c ->
+        {:ok, s, c}
     end
   end
 
@@ -1549,6 +2008,27 @@ defmodule BezgelorWorld.DayOne.Bot do
     case nearest_live(s, ids, 150.0) do
       nil -> search(s, rest, ids, quest, objective)
       c -> {:ok, s, c}
+    end
+  end
+
+  # Up to a respawn window (the spawn data's longest respawn of these
+  # creatures, at most 90 s) in 5 s steps, checking after each.
+  defp wait_for_respawn(s, ids) do
+    window = Knowledge.respawn_window(s.world, ids)
+
+    if window > 0 do
+      Enum.reduce_while(1..div(window, 5_000), s, fn _, s ->
+        case nearest_live(s, ids, 150.0) do
+          nil ->
+            {s, _} = pump(s, 5_000)
+            {:cont, s}
+
+          _ ->
+            {:halt, s}
+        end
+      end)
+    else
+      s
     end
   end
 
@@ -1600,12 +2080,24 @@ defmodule BezgelorWorld.DayOne.Bot do
             # Not an object and nothing moved: a creature to defeat ("free",
             # "rescue" and escort objectives also count kills).
             s =
-              if how == :activate and progress_of(s, quest.id, index) == progress and alive?(creature(s, c.entity.guid)) and
+              if how == :activate and progress_of(s, quest.id, index) == progress and
+                   alive?(creature(s, c.entity.guid)) and
                    not Knowledge.usable?(c.entity.creature_id),
-                 do: support_or_fight(s, c, fn s -> progress_of(s, quest.id, index) >= needed end),
+                 do:
+                   support_or_fight(s, c, fn s -> progress_of(s, quest.id, index) >= needed end),
                  else: s
 
-            use_loop(s, quest, objective, index, ids, how, needed, budget, MapSet.put(used, c.entity.guid))
+            use_loop(
+              s,
+              quest,
+              objective,
+              index,
+              ids,
+              how,
+              needed,
+              budget,
+              MapSet.put(used, c.entity.guid)
+            )
         end
     end
   end
@@ -1627,11 +2119,12 @@ defmodule BezgelorWorld.DayOne.Bot do
   end
 
   defp usable_target_in(s, quest, objective, ids, used, hops, set) do
-
     near =
       s
       |> creatures_near(s.position, 150.0)
-      |> Enum.filter(&(MapSet.member?(set, &1.entity.creature_id) and not MapSet.member?(used, &1.entity.guid)))
+      |> Enum.filter(
+        &(MapSet.member?(set, &1.entity.creature_id) and not MapSet.member?(used, &1.entity.guid))
+      )
       |> Enum.min_by(&Knowledge.distance(&1.entity.position, s.position), fn -> nil end)
 
     case near do
@@ -1649,7 +2142,13 @@ defmodule BezgelorWorld.DayOne.Bot do
             {:error, not_spawned(s, quest, objective, all_spawns)}
 
           spawns == [] ->
-            {:error, blocker(s, :no_spawn, quest: quest.id, objective: objective.id, detail: "no spawn of #{inspect(Enum.take(ids, 8))} (#{Enum.map_join(Enum.take(ids, 3), ", ", &inspect(Knowledge.creature_name(&1)))}) in world #{s.world}")}
+            {:error,
+             blocker(s, :no_spawn,
+               quest: quest.id,
+               objective: objective.id,
+               detail:
+                 "no spawn of #{inspect(Enum.take(ids, 8))} (#{Enum.map_join(Enum.take(ids, 3), ", ", &inspect(Knowledge.creature_name(&1)))}) in world #{s.world}"
+             )}
 
           far == nil or hops >= @max_hops ->
             {:error, s}
@@ -1670,7 +2169,12 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   defp approach_untimed(s, c) do
     target = c.entity.position
-    s = if Knowledge.distance(s.position, target) > 100, do: travel(s, s.world, near(target, s.position, 2.5)), else: s
+
+    s =
+      if Knowledge.distance(s.position, target) > 100,
+        do: travel(s, s.world, near(target, s.position, 2.5)),
+        else: s
+
     move_to(s, near(target, s.position, 2.5), target)
   end
 
@@ -1694,15 +2198,22 @@ defmodule BezgelorWorld.DayOne.Bot do
       # one without ("Collecting" a Murdered Aurin) by pressing F (ClientActivateUnit).
       s =
         cond do
-          Knowledge.activatable?(c.entity.creature_id) -> send_msg(s, :client_activate_unit_cast, Wire.activate_unit(s.seq, c.entity.guid))
-          Knowledge.usable?(c.entity.creature_id) -> send_msg(s, :client_activate_unit, Wire.activate_plain(c.entity.guid))
+          Knowledge.activatable?(c.entity.creature_id) ->
+            send_msg(s, :client_activate_unit_cast, Wire.activate_unit(s.seq, c.entity.guid))
+
+          Knowledge.usable?(c.entity.creature_id) ->
+            send_msg(s, :client_activate_unit, Wire.activate_plain(c.entity.guid))
+
           # No prompt to press: the client sends nothing (the interaction below is all there is).
-          true -> s
+          true ->
+            s
         end
 
       s = %{s | seq: s.seq + 1, report: Report.count(s.report, :activations)}
       # Activations have a cast time (Creature2 activateSpellCastTime).
-      cast_time = Map.get(Knowledge.creature(c.entity.creature_id) || %{}, :activateSpellCastTime, 0)
+      cast_time =
+        Map.get(Knowledge.creature(c.entity.creature_id) || %{}, :activateSpellCastTime, 0)
+
       {s, _} = pump(s, min(cast_time, 10_000) + 900)
       # Some objectives are talked through rather than used.
       s = send_msg(s, :client_entity_interact, Wire.interact(c.entity.guid))
@@ -1720,10 +2231,9 @@ defmodule BezgelorWorld.DayOne.Bot do
   # The Combat Training Room's teleporter of each room (Creature2): Tanking 4819 and
   # Healing 4821. The Celestion rooms (4820, 4822) have no teleporter spawn and no
   # room yet, so their quests are left alone (a finding, not worked on).
-  @training_teleporters %{4819 => 71_124, 4821 => 71_123}
-  @interaction_instance_portal 0x24
   # Training dummies: the Holo-Assailants hit and the M.A.C. healed, not defeated.
   @healing_dummies [70_966, 70_967]
+  @interaction_instance_portal 0x24
 
   defp support_training_feasible?(quest_id, ctx) do
     case Knowledge.support_room(quest_id) do
@@ -1743,14 +2253,22 @@ defmodule BezgelorWorld.DayOne.Bot do
         s
 
       portal == nil ->
-        blocker(s, :no_place, quest: quest.id, detail: "no Combat Training Room teleporter for WorldZone #{zone_id}")
+        blocker(s, :no_place,
+          quest: quest.id,
+          detail: "no Combat Training Room teleporter for WorldZone #{zone_id}"
+        )
 
       true ->
         {_all, spawns} = live_spawns(s, [portal])
 
-        case spawns |> Enum.map(fn {_c, sp} -> sp.position end) |> Enum.sort_by(&Knowledge.distance(&1, s.position)) do
+        case spawns
+             |> Enum.map(fn {_c, sp} -> sp.position end)
+             |> Enum.sort_by(&Knowledge.distance(&1, s.position)) do
           [] ->
-            blocker(s, :no_spawn, quest: quest.id, detail: "no spawn of teleporter #{portal} in world #{s.world}")
+            blocker(s, :no_spawn,
+              quest: quest.id,
+              detail: "no spawn of teleporter #{portal} in world #{s.world}"
+            )
 
           [position | _] ->
             s = travel(s, s.world, near(position, s.position, 3.0))
@@ -1758,11 +2276,21 @@ defmodule BezgelorWorld.DayOne.Bot do
 
             case find_unit(s, portal, position, 40.0) do
               nil ->
-                blocker(s, :no_place, quest: quest.id, detail: "teleporter #{portal} is not in the zone near #{inspect(round_pos(position))}")
+                blocker(s, :no_place,
+                  quest: quest.id,
+                  detail:
+                    "teleporter #{portal} is not in the zone near #{inspect(round_pos(position))}"
+                )
 
               unit ->
                 since = s.pkt_seq
-                s = send_msg(s, :client_entity_interact, Wire.interact(unit.entity.guid, @interaction_instance_portal))
+
+                s =
+                  send_msg(
+                    s,
+                    :client_entity_interact,
+                    Wire.interact(unit.entity.guid, @interaction_instance_portal)
+                  )
 
                 case await_since(s, since, &match?({:server_change_world, _}, &1), 20_000) do
                   {s, {_, _}} ->
@@ -1770,11 +2298,20 @@ defmodule BezgelorWorld.DayOne.Bot do
                     s = send_msg(s, :client_entered_world, Wire.entered_world(0))
                     {s, _} = expect!(s, :server_player_entered_world, 120_000)
                     s = locate(s)
-                    s = %{s | report: Report.count(s.report, :training_room_entries), world_zone: zone_id}
+
+                    s = %{
+                      s
+                      | report: Report.count(s.report, :training_room_entries),
+                        world_zone: zone_id
+                    }
+
                     entered(s)
 
                   {s, nil} ->
-                    blocker(s, :teleport_failed, quest: quest.id, detail: "interacting with teleporter #{portal} gave no ServerChangeWorld")
+                    blocker(s, :teleport_failed,
+                      quest: quest.id,
+                      detail: "interacting with teleporter #{portal} gave no ServerChangeWorld"
+                    )
                 end
             end
         end
@@ -1796,7 +2333,10 @@ defmodule BezgelorWorld.DayOne.Bot do
         i = Enum.find_index(s.abilities, &(&1 == base)),
         i != nil,
         {:ok, spell4} <- [BezgelorData.Store.get_spell4_for_tier(base, 1)],
-        Enum.any?(BezgelorData.Store.get_spell4_effects(spell4.id), &(Map.get(&1, :effectType) == 10)),
+        Enum.any?(
+          BezgelorData.Store.get_spell4_effects(spell4.id),
+          &(Map.get(&1, :effectType) == 10)
+        ),
         do: i
   end
 
@@ -1805,7 +2345,13 @@ defmodule BezgelorWorld.DayOne.Bot do
     heals = heal_bag_indices(s)
     s = approach(s, c)
     s = send_msg(s, :client_entity_select, Wire.entity_select(guid))
-    s = if heals == [], do: blocker(s, :no_heal, detail: "no healing ability in the action set #{inspect(s.las)}"), else: s
+
+    s =
+      if heals == [],
+        do:
+          blocker(s, :no_heal, detail: "no healing ability in the action set #{inspect(s.las)}"),
+        else: s
+
     heal_loop(s, guid, heals, now_ms() + 60_000, 0, until)
   end
 
@@ -1813,14 +2359,25 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   defp heal_loop(s, guid, heals, deadline, n, until) do
     cond do
-      now_ms() > deadline -> s
-      dead?(s) -> s
-      until.(s) -> s
+      now_ms() > deadline ->
+        s
+
+      dead?(s) ->
+        s
+
+      until.(s) ->
+        s
+
       true ->
         now = now_ms()
         ready = Enum.filter(heals, &(Map.get(s.ready_at, &1, now) <= now))
         busy? = is_integer(s.busy_until) and now < s.busy_until
-        s = if ready == [] or busy?, do: s, else: cast(s, Enum.at(ready, rem(n, length(ready))), guid)
+
+        s =
+          if ready == [] or busy?,
+            do: s,
+            else: cast(s, Enum.at(ready, rem(n, length(ready))), guid)
+
         {s, _} = pump(s, 400)
         heal_loop(s, guid, heals, deadline, n + 1, until)
     end
@@ -1845,8 +2402,27 @@ defmodule BezgelorWorld.DayOne.Bot do
     s = fight_loop(s, guid, started + fight_budget(s), 0, until)
     secs = div(now_ms() - started, 1000)
     s = %{s | report: Report.count(s.report, :fight_seconds, secs)}
-    s = fight_diagnosis(s, c0, creature(s, guid), secs, Map.get(s.report.counters, :casts, 0) - casts0, until)
-    s = fight_record(s, pre, c0, creature(s, guid), secs, Map.get(s.report.counters, :casts, 0) - casts0, until)
+
+    s =
+      fight_diagnosis(
+        s,
+        c0,
+        creature(s, guid),
+        secs,
+        Map.get(s.report.counters, :casts, 0) - casts0,
+        until
+      )
+
+    s =
+      fight_record(
+        s,
+        pre,
+        c0,
+        creature(s, guid),
+        secs,
+        Map.get(s.report.counters, :casts, 0) - casts0,
+        until
+      )
 
     if alive?(creature(s, guid)) do
       %{s | report: Report.count(s.report, :fights_unfinished)}
@@ -1874,7 +2450,9 @@ defmodule BezgelorWorld.DayOne.Bot do
     health = c.entity.health
 
     case Process.get(:day_one_fight_hp) do
-      {^health, since} -> now_ms() - since > @futile_ms
+      {^health, since} ->
+        now_ms() - since > @futile_ms
+
       _ ->
         Process.put(:day_one_fight_hp, {health, now_ms()})
         false
@@ -1893,7 +2471,11 @@ defmodule BezgelorWorld.DayOne.Bot do
 
     others =
       if c0 do
-        s |> creatures_near(c0.entity.position, 15) |> Enum.count(fn c -> c.entity.guid != c0.entity.guid and alive?(c) and BezgelorCore.AI.in_combat?(c.ai) end)
+        s
+        |> creatures_near(c0.entity.position, 15)
+        |> Enum.count(fn c ->
+          c.entity.guid != c0.entity.guid and alive?(c) and BezgelorCore.AI.in_combat?(c.ai)
+        end)
       else
         0
       end
@@ -1961,8 +2543,16 @@ defmodule BezgelorWorld.DayOne.Bot do
       s = %{s | killed_by: Map.put(s.killed_by, id, n)}
 
       if n >= 2 do
-        s = %{s | futile: MapSet.put(s.futile, id), report: Report.count(s.report, :creatures_avoided)}
-        note(s, "avoiding creature #{id} #{inspect(Knowledge.creature_name(id))} (L#{c0.entity.level}, #{c0.entity.max_health} health): it has killed us twice")
+        s = %{
+          s
+          | futile: MapSet.put(s.futile, id),
+            report: Report.count(s.report, :creatures_avoided)
+        }
+
+        note(
+          s,
+          "avoiding creature #{id} #{inspect(Knowledge.creature_name(id))} (L#{c0.entity.level}, #{c0.entity.max_health} health): it has killed us twice"
+        )
       else
         s
       end
@@ -1985,17 +2575,24 @@ defmodule BezgelorWorld.DayOne.Bot do
         true -> :timeout
       end
 
-    s = %{s | report: s.report |> Report.count(:"fights_#{outcome}") |> Report.count(:"fight_secs_#{outcome}", secs)}
+    s = %{
+      s
+      | report:
+          s.report
+          |> Report.count(:"fights_#{outcome}")
+          |> Report.count(:"fight_secs_#{outcome}", secs)
+    }
 
     # Not hurt at all in the whole fight: a target that can't be (an object's crystal,
     # an unattackable quest target). The first runs fought the same crystal 40 times.
     s =
       if outcome == :futile and c0 != nil and c1 != nil and c0.entity.health == c1.entity.health and
            c0.entity.creature_id not in BezgelorWorld.Scripts.CombatTrainingRoom.dummies(),
-        do: %{s | futile: MapSet.put(s.futile, c0.entity.creature_id)},
-        else: s
+         do: %{s | futile: MapSet.put(s.futile, c0.entity.creature_id)},
+         else: s
 
-    if outcome in [:timeout, :died, :futile] and Map.get(s.report.counters, :fight_notes, 0) < 40 and c0 != nil do
+    if outcome in [:timeout, :died, :futile] and Map.get(s.report.counters, :fight_notes, 0) < 40 and
+         c0 != nil do
       hp = fn c -> if c, do: "#{c.entity.health}/#{c.entity.max_health}", else: "gone" end
       me = me(s)
 
@@ -2023,15 +2620,29 @@ defmodule BezgelorWorld.DayOne.Bot do
     s = settle_world_change(s)
 
     cond do
-      not alive?(c) -> s
-      now_ms() > deadline -> s
-      dead?(s) -> s
-      is_function(until, 1) and until.(s) -> s
-      futile?(c) -> s
+      not alive?(c) ->
+        s
+
+      now_ms() > deadline ->
+        s
+
+      dead?(s) ->
+        s
+
+      is_function(until, 1) and until.(s) ->
+        s
+
+      futile?(c) ->
+        s
+
       true ->
         target = c.entity.position
         # Only move when the target got away (moving cancels a cast).
-        s = if Knowledge.distance(s.position, target) > 4.5, do: move_to(s, near(target, s.position, 2.5), target), else: s
+        s =
+          if Knowledge.distance(s.position, target) > 4.5,
+            do: move_to(s, near(target, s.position, 2.5), target),
+            else: s
+
         s = if v2?(s), do: face_target(s, target), else: s
         s = rotation_cast(s, guid, n)
         {s, _} = pump(s, 250)
@@ -2068,7 +2679,9 @@ defmodule BezgelorWorld.DayOne.Bot do
     slotted =
       for base <- s.las, i = Enum.find_index(s.abilities, &(&1 == base)), i != nil, do: i
 
-    slotted = if slotted == [], do: Enum.to_list(0..(min(length(s.abilities), 4) - 1)//1), else: slotted
+    slotted =
+      if slotted == [], do: Enum.to_list(0..(min(length(s.abilities), 4) - 1)//1), else: slotted
+
     now = now_ms()
     ready = Enum.filter(slotted, &(Map.get(s.ready_at, &1, now) <= now))
     ready = if is_integer(s.busy_until) and now < s.busy_until, do: [], else: ready
@@ -2139,7 +2752,11 @@ defmodule BezgelorWorld.DayOne.Bot do
     # A charged ability's stages are other spells (Spell4Thresholds: Vitality Burst heals in its C1).
     staged =
       if depth < 3,
-        do: Enum.flat_map(BezgelorData.Store.get_spell4_thresholds(spell4_id), &effect_types(&1.spell4IdToCast, depth + 1)),
+        do:
+          Enum.flat_map(
+            BezgelorData.Store.get_spell4_thresholds(spell4_id),
+            &effect_types(&1.spell4IdToCast, depth + 1)
+          ),
         else: []
 
     staged ++ own_effect_types(spell4_id, depth)
@@ -2178,7 +2795,12 @@ defmodule BezgelorWorld.DayOne.Bot do
   end
 
   defp rotation_cast_v2(s, guid, n) do
-    slotted = for base <- s.las, i = Enum.find_index(s.abilities, &(&1 == base)), i != nil, do: {i, ability_kind(base)}
+    slotted =
+      for base <- s.las,
+          i = Enum.find_index(s.abilities, &(&1 == base)),
+          i != nil,
+          do: {i, ability_kind(base)}
+
     now = now_ms()
     ready = Enum.filter(slotted, fn {i, _} -> Map.get(s.ready_at, i, now) <= now end)
     busy? = is_integer(s.busy_until) and now < s.busy_until
@@ -2223,7 +2845,10 @@ defmodule BezgelorWorld.DayOne.Bot do
   # Woke beside the pack: leave at once for the last place that was quiet (a person runs).
   defp retreat_after_wake(%{woke: true, safe_pos: {_, _, _} = safe} = s) do
     s = %{s | woke: false, report: Report.count(s.report, :retreats)}
-    if Knowledge.distance(s.position, safe) > 20, do: Clock.within(:recover, fn -> travel(s, s.world, safe) end), else: s
+
+    if Knowledge.distance(s.position, safe) > 20,
+      do: Clock.within(:recover, fn -> travel(s, s.world, safe) end),
+      else: s
   end
 
   defp retreat_after_wake(s), do: %{s | woke: false}
@@ -2239,7 +2864,8 @@ defmodule BezgelorWorld.DayOne.Bot do
     |> Enum.any?(fn c -> alive?(c) and attackable_by_me?(s, c) end)
   end
 
-  defp attackable_by_me?(s, c), do: BezgelorWorld.Faction.can_attack?(s.config.faction, c.entity.faction)
+  defp attackable_by_me?(s, c),
+    do: BezgelorWorld.Faction.can_attack?(s.config.faction, c.entity.faction)
 
   # How many other live hostile creatures stand within 18 of `c` (its pack: walking up to it
   # wakes them too). `all` is the creatures around.
@@ -2253,7 +2879,14 @@ defmodule BezgelorWorld.DayOne.Bot do
   # Targets by pack size (a lone creature first, a pack of 1 next, bigger packs last), then distance.
   defp pull_order(s, all, candidates) do
     Enum.sort_by(candidates, fn c ->
-      bucket = case pack_size(s, all, c) do 0 -> 0; 1 -> 1; n when n <= 3 -> 2; _ -> 3 end
+      bucket =
+        case pack_size(s, all, c) do
+          0 -> 0
+          1 -> 1
+          n when n <= 3 -> 2
+          _ -> 3
+        end
+
       {bucket, Knowledge.distance(c.entity.position, s.position)}
     end)
   end
@@ -2287,18 +2920,30 @@ defmodule BezgelorWorld.DayOne.Bot do
   @rest_until 0.92
 
   defp rest_up(s) do
-    if hp_fraction(s) < @rest_below and not dead?(s), do: Clock.within(:recover, fn -> rest_loop(s, hp_fraction(s), 0) end), else: s
+    if hp_fraction(s) < @rest_below and not dead?(s),
+      do: Clock.within(:recover, fn -> rest_loop(s, hp_fraction(s), 0) end),
+      else: s
   end
 
   defp rest_loop(s, last, n) do
     hp = hp_fraction(s)
 
     cond do
-      hp >= @rest_until -> s
-      n >= 90 -> s
-      dead?(s) -> s
-      n > 0 and hp < last - 0.01 -> s
-      attacker_of_mine(s) != nil -> s
+      hp >= @rest_until ->
+        s
+
+      n >= 90 ->
+        s
+
+      dead?(s) ->
+        s
+
+      n > 0 and hp < last - 0.01 ->
+        s
+
+      attacker_of_mine(s) != nil ->
+        s
+
       true ->
         s = rest_heal(s)
         {s, _} = pump(s, 1_000)
@@ -2332,7 +2977,9 @@ defmodule BezgelorWorld.DayOne.Bot do
   defp attacker_of_mine(s) do
     s
     |> creatures_near(s.position, 30)
-    |> Enum.filter(fn c -> alive?(c) and BezgelorCore.AI.in_combat?(c.ai) and c.ai.target_guid == s.guid end)
+    |> Enum.filter(fn c ->
+      alive?(c) and BezgelorCore.AI.in_combat?(c.ai) and c.ai.target_guid == s.guid
+    end)
     |> Enum.min_by(&Knowledge.distance(&1.entity.position, s.position), fn -> nil end)
   end
 
@@ -2340,7 +2987,9 @@ defmodule BezgelorWorld.DayOne.Bot do
   @repair_every_ms 120_000
 
   defp maybe_repair(s) do
-    if v2?(s) and (s.repair_at == nil or now_ms() - s.repair_at > @repair_every_ms) and worn?(s), do: repair_trip(s), else: s
+    if v2?(s) and (s.repair_at == nil or now_ms() - s.repair_at > @repair_every_ms) and worn?(s),
+      do: repair_trip(s),
+      else: s
   end
 
   defp worn?(s) do
@@ -2352,7 +3001,10 @@ defmodule BezgelorWorld.DayOne.Bot do
   # Any creature repairs on this server (an empty shop, designed); a person looks for the armorer or a merchant.
   defp repair_vendor?(cid) do
     match?({:ok, _}, BezgelorData.Store.get_entity_vendor(cid)) or
-      Regex.match?(~r/armorer|vendor|merchant|trader|quartermaster|weaponsmith|supplier/i, to_string(Knowledge.creature_name(cid)))
+      Regex.match?(
+        ~r/armorer|vendor|merchant|trader|quartermaster|weaponsmith|supplier/i,
+        to_string(Knowledge.creature_name(cid))
+      )
   end
 
   defp repair_trip(s), do: Clock.within(:housekeeping, fn -> repair_trip_untimed(s) end)
@@ -2381,9 +3033,35 @@ defmodule BezgelorWorld.DayOne.Bot do
             {s, _} = await(s, &match?({:server_vendor_items_updated, _}, &1), 3_000)
             s = send_msg(s, :client_repair_items, <<0::little-64, 0::little-64, 0::little-64>>)
 
-            {s, done} = await(s, &(elem(&1, 0) in [:server_repair_completed, :server_generic_error, :server_item_error]), 3_000)
-            s = %{s | report: Report.count(s.report, if(match?({:server_repair_completed, _}, done), do: :repairs, else: :repairs_refused))}
-            s = note(s, "repair at #{inspect(Knowledge.creature_name(cid))}: #{inspect(done && elem(done, 0))} #{done && Base.encode16(elem(done, 1))}")
+            {s, done} =
+              await(
+                s,
+                &(elem(&1, 0) in [
+                    :server_repair_completed,
+                    :server_generic_error,
+                    :server_item_error
+                  ]),
+                3_000
+              )
+
+            s = %{
+              s
+              | report:
+                  Report.count(
+                    s.report,
+                    if(match?({:server_repair_completed, _}, done),
+                      do: :repairs,
+                      else: :repairs_refused
+                    )
+                  )
+            }
+
+            s =
+              note(
+                s,
+                "repair at #{inspect(Knowledge.creature_name(cid))}: #{inspect(done && elem(done, 0))} #{done && Base.encode16(elem(done, 1))}"
+              )
+
             travel(s, world, home)
         end
     end
@@ -2392,7 +3070,13 @@ defmodule BezgelorWorld.DayOne.Bot do
   defp cast(s, bag_index, target) do
     s = send_msg(s, :client_cast_spell, Wire.cast_spell(s.seq, bag_index, target, true))
     s = send_msg(s, :client_cast_spell, Wire.cast_spell(s.seq, bag_index, target, false))
-    %{s | seq: s.seq + 1, cast_slots: Map.put(s.cast_slots, s.seq, bag_index), report: Report.count(s.report, :casts)}
+
+    %{
+      s
+      | seq: s.seq + 1,
+        cast_slots: Map.put(s.cast_slots, s.seq, bag_index),
+        report: Report.count(s.report, :casts)
+    }
   end
 
   # -- loot and items ------------------------------------------------------------------------
@@ -2409,8 +3093,11 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   defp usable_item?(s, item_id) do
     case BezgelorData.Store.get(:items, item_id) do
-      {:ok, item} -> item.class_required in [0, s.config.class] and (item.required_level || 0) <= s.level
-      :error -> false
+      {:ok, item} ->
+        item.class_required in [0, s.config.class] and (item.required_level || 0) <= s.level
+
+      :error ->
+        false
     end
   end
 
@@ -2431,15 +3118,25 @@ defmodule BezgelorWorld.DayOne.Bot do
         slot ->
           s = send_msg(s, :client_item_move, Wire.item_move({1, item.slot}, {0, slot}))
 
-          case await(s, &(elem(&1, 0) in [:server_item_move, :server_item_swap, :server_item_error]), 3_000) do
+          case await(
+                 s,
+                 &(elem(&1, 0) in [:server_item_move, :server_item_swap, :server_item_error]),
+                 3_000
+               ) do
             {s, {:server_item_error, data}} ->
-              blocker(s, :equip_refused, detail: "item #{item.item_id} (bag #{item.slot}) to equipped slot #{slot}: ServerItemError #{Base.encode16(data)}")
+              blocker(s, :equip_refused,
+                detail:
+                  "item #{item.item_id} (bag #{item.slot}) to equipped slot #{slot}: ServerItemError #{Base.encode16(data)}"
+              )
 
             {s, {_, _}} ->
               %{s | report: Report.count(s.report, :equipped_upgrades)}
 
             {s, nil} ->
-              blocker(s, :equip_refused, detail: "item #{item.item_id} (bag #{item.slot}) to equipped slot #{slot}: no answer")
+              blocker(s, :equip_refused,
+                detail:
+                  "item #{item.item_id} (bag #{item.slot}) to equipped slot #{slot}: no answer"
+              )
           end
       end
     end)
@@ -2447,8 +3144,10 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   defp upgrade_slot(s, item, equipped) do
     with {:ok, data} <- BezgelorData.Store.get(:items, item.item_id),
-         true <- data.class_required in [0, s.config.class] and (data.required_level || 0) <= s.level,
-         slot_type when is_integer(slot_type) and slot_type > 0 <- BezgelorData.Store.get_item_slot(item.item_id),
+         true <-
+           data.class_required in [0, s.config.class] and (data.required_level || 0) <= s.level,
+         slot_type when is_integer(slot_type) and slot_type > 0 <-
+           BezgelorData.Store.get_item_slot(item.item_id),
          [index | _] <- BezgelorProtocol.EquippedSlot.indexes(slot_type),
          %{item_id: worn_id} <- Map.get(equipped, index),
          {:ok, worn} <- BezgelorData.Store.get(:items, worn_id),
@@ -2469,7 +3168,10 @@ defmodule BezgelorWorld.DayOne.Bot do
 
     if free <= 2 do
       junk =
-        for i <- items, {:ok, d} <- [BezgelorData.Store.get(:items, i.item_id)], d.quality_id <= 1, do: i
+        for i <- items,
+            {:ok, d} <- [BezgelorData.Store.get(:items, i.item_id)],
+            d.quality_id <= 1,
+            do: i
 
       s = %{s | report: Report.count(s.report, :bags_full)}
 
@@ -2500,7 +3202,13 @@ defmodule BezgelorWorld.DayOne.Bot do
 
     s =
       if level > s.level do
-        s = %{s | level: level, report: Report.level(s.report, level, elapsed_s(s)), las_dirty: true}
+        s = %{
+          s
+          | level: level,
+            report: Report.level(s.report, level, elapsed_s(s)),
+            las_dirty: true
+        }
+
         refresh_abilities(s)
       else
         s
@@ -2524,26 +3232,47 @@ defmodule BezgelorWorld.DayOne.Bot do
     if las == s.las and tiers == s.tiers and new_amps == [] do
       %{s | las_dirty: false}
     else
-      s = send_msg(s, :client_request_action_set_changes, Wire.action_set_changes(las, 0, Map.to_list(tiers), new_amps))
+      s =
+        send_msg(
+          s,
+          :client_request_action_set_changes,
+          Wire.action_set_changes(las, 0, Map.to_list(tiers), new_amps)
+        )
 
       case await(s, &match?({:server_action_set, _}, &1), 5_000) do
         {s, {_, data}} ->
           case Wire.action_set(data) do
             %{result: 1} ->
               s = %{s | tiers: tiers, amps: s.amps ++ new_amps, las_dirty: false}
-              s = %{s | report: s.report |> Report.count(:action_set_updates) |> Report.count(:amps_taken, length(new_amps))}
-              note(s, "action set: #{inspect(las)}, tiers #{inspect(tiers)}, AMPs #{inspect(s.amps)}")
+
+              s = %{
+                s
+                | report:
+                    s.report
+                    |> Report.count(:action_set_updates)
+                    |> Report.count(:amps_taken, length(new_amps))
+              }
+
+              note(
+                s,
+                "action set: #{inspect(las)}, tiers #{inspect(tiers)}, AMPs #{inspect(s.amps)}"
+              )
 
             %{result: 0x1E} ->
               # In combat: the client wouldn't send it; try again later.
               %{s | report: Report.count(s.report, :action_set_in_combat)}
 
             %{result: result} ->
-              blocker(s, :action_set_refused, detail: "ClientRequestActionSetChanges refused (result 0x#{Integer.to_string(result, 16)}): las #{inspect(las)} tiers #{inspect(tiers)} amps #{inspect(new_amps)}")
+              blocker(s, :action_set_refused,
+                detail:
+                  "ClientRequestActionSetChanges refused (result 0x#{Integer.to_string(result, 16)}): las #{inspect(las)} tiers #{inspect(tiers)} amps #{inspect(new_amps)}"
+              )
           end
 
         {s, nil} ->
-          blocker(s, :action_set_refused, detail: "no ServerActionSet after ClientRequestActionSetChanges")
+          blocker(s, :action_set_refused,
+            detail: "no ServerActionSet after ClientRequestActionSetChanges"
+          )
       end
     end
   end
@@ -2562,7 +3291,9 @@ defmodule BezgelorWorld.DayOne.Bot do
   defp spend_tiers([], _level, tiers), do: tiers
 
   defp spend_tiers([first | _], level, tiers) do
-    points = BezgelorData.Abilities.tier_points(level) - BezgelorData.Abilities.spent_tier_points(tiers)
+    points =
+      BezgelorData.Abilities.tier_points(level) - BezgelorData.Abilities.spent_tier_points(tiers)
+
     raise_tier(first, Map.get(tiers, first, 1), points, level, tiers)
   end
 
@@ -2570,7 +3301,8 @@ defmodule BezgelorWorld.DayOne.Bot do
     next = tier + 1
     cost = BezgelorData.Abilities.tier_cost(base, next)
 
-    if next <= BezgelorData.Abilities.max_tier(base) and BezgelorData.Abilities.tier_level(next) <= level and cost <= points and cost > 0 do
+    if next <= BezgelorData.Abilities.max_tier(base) and
+         BezgelorData.Abilities.tier_level(next) <= level and cost <= points and cost > 0 do
       raise_tier(base, next, points - cost, level, Map.put(tiers, base, next))
     else
       tiers
@@ -2618,7 +3350,10 @@ defmodule BezgelorWorld.DayOne.Bot do
     next = Enum.find(worlds, &(&1 not in s.visited_worlds))
     s = if s.world not in worlds, do: start_world_done(s, log), else: s
 
-    back = Enum.find_value(s.deferred, fn {_q, w} -> if w != s.world and w in s.visited_worlds, do: w end)
+    back =
+      Enum.find_value(s.deferred, fn {_q, w} ->
+        if w != s.world and w in s.visited_worlds, do: w
+      end)
 
     cond do
       back != nil ->
@@ -2650,7 +3385,12 @@ defmodule BezgelorWorld.DayOne.Bot do
         {:ok, fast_forward(s, log)}
 
       true ->
-        {:done, note(s, "no quest left to accept, work on or turn in at level #{s.level} (worlds #{inspect(s.visited_worlds)})") |> list_unfinished(log)}
+        {:done,
+         note(
+           s,
+           "no quest left to accept, work on or turn in at level #{s.level} (worlds #{inspect(s.visited_worlds)})"
+         )
+         |> list_unfinished(log)}
     end
   end
 
@@ -2668,7 +3408,9 @@ defmodule BezgelorWorld.DayOne.Bot do
 
       s
       |> blocker(:npe_stalled, detail: detail)
-      |> note("the New Player Experience can't be played: going on to the faction's Nexus start, as Bon Voyage would")
+      |> note(
+        "the New Player Experience can't be played: going on to the faction's Nexus start, as Bon Voyage would"
+      )
     else
       s
     end
@@ -2699,8 +3441,11 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   defp zone_and_parents(zone_id) do
     case BezgelorData.Store.get(:zones, zone_id) do
-      {:ok, %{parent_zone_id: parent}} when is_integer(parent) and parent != zone_id -> [zone_id | zone_and_parents(parent)]
-      _ -> [zone_id]
+      {:ok, %{parent_zone_id: parent}} when is_integer(parent) and parent != zone_id ->
+        [zone_id | zone_and_parents(parent)]
+
+      _ ->
+        [zone_id]
     end
   end
 
@@ -2753,7 +3498,9 @@ defmodule BezgelorWorld.DayOne.Bot do
       s.visited_worlds
       |> Enum.flat_map(fn w -> Map.keys(Knowledge.quests_offered(w)) end)
       |> Enum.uniq()
-      |> Enum.filter(&(quest_state(log, &1) == nil and not MapSet.member?(s.given_up, {:accept, &1})))
+      |> Enum.filter(
+        &(quest_state(log, &1) == nil and not MapSet.member?(s.given_up, {:accept, &1}))
+      )
       |> Enum.map(&Knowledge.info/1)
       |> Enum.reject(&is_nil/1)
       |> Enum.filter(&QuestLog.meets_prerequisites?(log, &1, %{ctx | level: 50}))
@@ -2764,7 +3511,13 @@ defmodule BezgelorWorld.DayOne.Bot do
     level = min(next_level, s.config.target_level)
     s = chat(s, "character level #{level}")
     {s, _} = pump(s, 1_500)
-    s = note(s, "fast: levelled to #{level} with !character level (no quest available at #{s.level})")
+
+    s =
+      note(
+        s,
+        "fast: levelled to #{level} with !character level (no quest available at #{s.level})"
+      )
+
     # Quests whose level now fits can be tried again.
     %{s | given_up: MapSet.reject(s.given_up, &match?({:accept, _}, &1))}
   end
@@ -2778,7 +3531,9 @@ defmodule BezgelorWorld.DayOne.Bot do
       content =
         Knowledge.quests_offered(s.world)
         |> Map.keys()
-        |> Enum.filter(&(quest_state(log, &1) == nil and not MapSet.member?(s.given_up, {:accept, &1})))
+        |> Enum.filter(
+          &(quest_state(log, &1) == nil and not MapSet.member?(s.given_up, {:accept, &1}))
+        )
         |> Enum.filter(&eligible?(log, &1, ctx))
         |> Enum.map(&quest_level_of/1)
         |> Enum.min(fn -> 0 end)
@@ -2788,7 +3543,13 @@ defmodule BezgelorWorld.DayOne.Bot do
       if target > s.level do
         s = chat(s, "character level #{target}")
         {s, _} = pump(s, 1_500)
-        s = note(s, "fast: !character level #{target} (the world's next quests are level #{content})")
+
+        s =
+          note(
+            s,
+            "fast: !character level #{target} (the world's next quests are level #{content})"
+          )
+
         maybe_level_up(s)
       else
         s
@@ -2809,7 +3570,9 @@ defmodule BezgelorWorld.DayOne.Bot do
   defp next_event(s) do
     BezgelorWorld.PublicEvent.Definitions.for_world(s.world)
     |> Enum.filter(&proximity_event?/1)
-    |> Enum.filter(&(Map.get(&1, :anchor) != nil and not MapSet.member?(s.given_up, {:event, &1.id})))
+    |> Enum.filter(
+      &(Map.get(&1, :anchor) != nil and not MapSet.member?(s.given_up, {:event, &1.id}))
+    )
     |> Enum.sort_by(&Knowledge.distance(anchor(&1), s.position))
     |> List.first()
   end
@@ -2835,29 +3598,56 @@ defmodule BezgelorWorld.DayOne.Bot do
     {s, start} = await_since(s, since, &match?({:server_public_event_start, _}, &1), 8_000)
 
     # Already a member (the bot passed by the camp while questing): no new Start.
-    running? = match?(%{status: :active}, Map.get(safe(fn -> Instance.scripts(zone(s), :public_events) end) || %{}, d.id))
+    running? =
+      match?(
+        %{status: :active},
+        Map.get(safe(fn -> Instance.scripts(zone(s), :public_events) end) || %{}, d.id)
+      )
+
     start = start || if(running?, do: :already_joined)
 
     if start == nil do
       s = %{s | report: Report.count(s.report, :events_not_started)}
       units = event_units(d)
-      alive = for c <- creatures_near(s, anchor(d), (Map.get(d, :radius) || 100) * 1.0), c.entity.creature_id in units, alive?(c), do: c.entity.creature_id
+
+      alive =
+        for c <- creatures_near(s, anchor(d), (Map.get(d, :radius) || 100) * 1.0),
+            c.entity.creature_id in units,
+            alive?(c),
+            do: c.entity.creature_id
+
       running = safe(fn -> Instance.scripts(zone(s), :public_events) end)
-      detail = "public event #{d.id} (#{name}) didn't start on arrival: its units alive within the radius #{inspect(alive)} (of #{inspect(units)}); events in the zone #{inspect(running) |> String.slice(0, 300)}"
+
+      detail =
+        "public event #{d.id} (#{name}) didn't start on arrival: its units alive within the radius #{inspect(alive)} (of #{inspect(units)}); events in the zone #{inspect(running) |> String.slice(0, 300)}"
 
       if alive != [],
         do: blocker(s, :event_not_started, detail: detail),
         else: note(s, detail)
     else
-      s = %{s | report: Report.count(s.report, :events_joined)}
+      s = %{
+        s
+        | joined_events: MapSet.put(s.joined_events, d.id),
+          report: Report.count(s.report, :events_joined)
+      }
+
       units = event_units(d)
       started = now_ms()
       {s, outcome} = event_loop(s, d, units, started + 240_000, since)
       s = %{s | report: Report.count(s.report, :"events_#{outcome}")}
-      s = note(s, "public event #{d.id} (#{name}): #{outcome} after #{div(now_ms() - started, 1000)} s")
+
+      s =
+        note(
+          s,
+          "public event #{d.id} (#{name}): #{outcome} after #{div(now_ms() - started, 1000)} s"
+        )
 
       if outcome == :timeout,
-        do: blocker(s, :event_not_finished, detail: "public event #{d.id} (#{name}) joined but not finished in 4 minutes (units #{inspect(units)})"),
+        do:
+          blocker(s, :event_not_finished,
+            detail:
+              "public event #{d.id} (#{name}) joined but not finished in 4 minutes (units #{inspect(units)})"
+          ),
         else: s
     end
   end
@@ -2865,9 +3655,15 @@ defmodule BezgelorWorld.DayOne.Bot do
   defp event_units(d) do
     from_units = for u <- Map.get(d, :units) || [], id <- Map.get(u, :creature_ids) || [], do: id
     from_spawns = for sp <- Map.get(d, :spawns) || [], do: Map.get(sp, :creature_id)
+
     # (only the aggressive ones are fought: an event's clickable units, the generated definitions' activation targets,
     # are not killed by a bot that is after the event's kills)
-    from_objectives = for {_o, list} <- Map.get(d, :objective_spawns) || %{}, sp <- list, Map.get(sp, :aggro, true), do: Map.get(sp, :creature_id)
+    from_objectives =
+      for {_o, list} <- Map.get(d, :objective_spawns) || %{},
+          sp <- list,
+          Map.get(sp, :aggro, true),
+          do: Map.get(sp, :creature_id)
+
     Enum.uniq(Enum.reject(from_objectives ++ from_spawns ++ from_units, &is_nil/1))
   end
 
@@ -2900,13 +3696,16 @@ defmodule BezgelorWorld.DayOne.Bot do
     |> Knowledge.spawns()
     |> Enum.flat_map(fn {_c, spawns} -> spawns end)
     |> Enum.filter(&(&1.area_id != 0))
-    |> Enum.min_by(&Knowledge.distance(&1.position, s.position), fn -> %{area_id: s.world_zone} end)
+    |> Enum.min_by(&Knowledge.distance(&1.position, s.position), fn ->
+      %{area_id: s.world_zone}
+    end)
     |> Map.get(:area_id)
   end
 
   # The next open mission of the path episode of the zone the player is in.
   defp next_path_mission(s) do
-    with episode when not is_nil(episode) <- BezgelorData.Paths.episode_for_zone(s.config.path, current_area(s)) do
+    with episode when not is_nil(episode) <-
+           BezgelorData.Paths.episode_for_zone(s.config.path, current_area(s)) do
       state = BezgelorWorld.Path.Store.impl().load(s.character_id, s.config.path)
 
       BezgelorData.Paths.episode_missions(episode.id, s.config.faction)
@@ -2926,10 +3725,19 @@ defmodule BezgelorWorld.DayOne.Bot do
 
     s =
       case type do
-        0 -> holdout(s, m)
-        t when t in [4, 7] -> path_kill(s, m)
-        t when t in [5, 6, 17] -> path_activate(s, m)
-        _ -> blocker(s, :path_mission_unsupported, detail: "path mission #{m.id} type #{type}: the bot doesn't drive this type")
+        0 ->
+          holdout(s, m)
+
+        t when t in [4, 7] ->
+          path_kill(s, m)
+
+        t when t in [5, 6, 17] ->
+          path_activate(s, m)
+
+        _ ->
+          blocker(s, :path_mission_unsupported,
+            detail: "path mission #{m.id} type #{type}: the bot doesn't drive this type"
+          )
       end
 
     cond do
@@ -2937,7 +3745,9 @@ defmodule BezgelorWorld.DayOne.Bot do
         %{s | report: Report.count(s.report, :path_missions_completed)}
 
       type in [0, 4, 5, 6, 7, 17] ->
-        blocker(s, :path_mission_stuck, detail: "path mission #{m.id} (type #{type}, object #{m.objectId}) not completed")
+        blocker(s, :path_mission_stuck,
+          detail: "path mission #{m.id} (type #{type}, object #{m.objectId}) not completed"
+        )
 
       true ->
         s
@@ -2957,7 +3767,9 @@ defmodule BezgelorWorld.DayOne.Bot do
       row ->
         c = Map.get(row, :creature2Id, 0)
         tg = Map.get(row, :targetGroupId, 0)
-        Enum.reject([c], &(&1 == 0)) ++ if(tg != 0, do: BezgelorData.Paths.target_group_creatures(tg), else: [])
+
+        Enum.reject([c], &(&1 == 0)) ++
+          if(tg != 0, do: BezgelorData.Paths.target_group_creatures(tg), else: [])
     end
   end
 
@@ -3015,20 +3827,37 @@ defmodule BezgelorWorld.DayOne.Bot do
 
         case nearest_any(s, beacons, 80.0) do
           nil ->
-            blocker(s, :no_spawn, detail: "holdout #{m.id}: no beacon #{inspect(beacons)} near #{inspect(round_pos(pos))}")
+            blocker(s, :no_spawn,
+              detail:
+                "holdout #{m.id}: no beacon #{inspect(beacons)} near #{inspect(round_pos(pos))}"
+            )
 
           beacon ->
             since = s.pkt_seq
             s = s |> approach(beacon) |> use_unit(beacon, :activate)
-            {s, status} = await_since(s, since, &match?({:server_path_soldier_holdout_status, _}, &1), 15_000)
+
+            {s, status} =
+              await_since(s, since, &match?({:server_path_soldier_holdout_status, _}, &1), 15_000)
 
             if status == nil do
-              blocker(s, :holdout_not_started, detail: "holdout #{m.id}: activating beacon #{beacon.entity.creature_id} sent no ServerPathSoldierHoldoutStatus")
+              blocker(s, :holdout_not_started,
+                detail:
+                  "holdout #{m.id}: activating beacon #{beacon.entity.creature_id} sent no ServerPathSoldierHoldoutStatus"
+              )
             else
               attackers =
-                Enum.uniq(for(w <- Map.get(h, :waves) || [], {cid, _} <- spawns_of_wave(w), do: cid) ++ (Map.get(h, :boss) || []))
+                Enum.uniq(
+                  for(w <- Map.get(h, :waves) || [], {cid, _} <- spawns_of_wave(w), do: cid) ++
+                    (Map.get(h, :boss) || [])
+                )
 
-              holdout_loop(s, beacon.entity.position, attackers, now_ms() + (Map.get(h, :max_event_time) || 180_000) + 30_000, since)
+              holdout_loop(
+                s,
+                beacon.entity.position,
+                attackers,
+                now_ms() + (Map.get(h, :max_event_time) || 180_000) + 30_000,
+                since
+              )
             end
         end
 
@@ -3057,14 +3886,29 @@ defmodule BezgelorWorld.DayOne.Bot do
         r = BezgelorProtocol.PacketReader.new(data)
         {:ok, _event, r} = BezgelorProtocol.PacketReader.read_bits(r, 14)
         {:ok, reason, _} = BezgelorProtocol.PacketReader.read_bits(r, 32)
-        deaths = Enum.count(s.recent, fn {n, op, _} -> n > since and op == :server_path_soldier_holdout_death end)
-        waves = Enum.count(s.recent, fn {n, op, _} -> n > since and op == :server_path_soldier_hold_out_next_wave end)
+
+        deaths =
+          Enum.count(s.recent, fn {n, op, _} ->
+            n > since and op == :server_path_soldier_holdout_death
+          end)
+
+        waves =
+          Enum.count(s.recent, fn {n, op, _} ->
+            n > since and op == :server_path_soldier_hold_out_next_wave
+          end)
+
         s = %{s | report: Report.count(s.report, :holdouts_ended)}
+
         # PlayerPathSoldierResult: Success 9; 1 FailTimeOut, 2 FailDefenceDeath, 5 FailLeaveArea, 6 FailDeath ...
-        note(s, "holdout at #{inspect(round_pos(pos))} ended: PlayerPathSoldierResult #{reason} after #{waves} waves, #{deaths} participant deaths")
+        note(
+          s,
+          "holdout at #{inspect(round_pos(pos))} ended: PlayerPathSoldierResult #{reason} after #{waves} waves, #{deaths} participant deaths"
+        )
 
       now_ms() > deadline ->
-        blocker(s, :holdout_not_finished, detail: "holdout at #{inspect(round_pos(pos))} didn't end")
+        blocker(s, :holdout_not_finished,
+          detail: "holdout at #{inspect(round_pos(pos))} didn't end"
+        )
 
       true ->
         case nearest_live(%{s | position: pos}, attackers, 60.0) do
@@ -3083,18 +3927,26 @@ defmodule BezgelorWorld.DayOne.Bot do
     |> Enum.min_by(&Knowledge.distance(&1.entity.position, s.position), fn -> nil end)
   end
 
-
   # -- helpers ----------------------------------------------------------------------------------
 
   defp give_up(s, key), do: %{s | given_up: MapSet.put(s.given_up, key)}
 
   defp blocker(s, kind, attrs) do
     attrs = Keyword.put_new_lazy(attrs, :logs, fn -> LogCapture.problems(s.step_mark) end)
-    attrs = Keyword.put_new(attrs, :level, current_level(s)) |> Keyword.put_new(:world, s.world) |> Keyword.put_new(:at_s, Float.round(elapsed_s(s), 1))
+
+    attrs =
+      Keyword.put_new(attrs, :level, current_level(s))
+      |> Keyword.put_new(:world, s.world)
+      |> Keyword.put_new(:at_s, Float.round(elapsed_s(s), 1))
+
     %{s | report: Report.blocker(s.report, kind, attrs)}
   end
 
-  defp note(s, text), do: %{s | report: Report.note(s.report, "[#{round(elapsed_s(s))} s, level #{s.level}] " <> text)}
+  defp note(s, text),
+    do: %{
+      s
+      | report: Report.note(s.report, "[#{round(elapsed_s(s))} s, level #{s.level}] " <> text)
+    }
 
   # A point `d` units from `target` towards `from`.
   defp near({tx, ty, tz} = target, {fx, _fy, fz}, d) do

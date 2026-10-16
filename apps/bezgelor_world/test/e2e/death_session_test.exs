@@ -5,8 +5,9 @@ defmodule BezgelorWorld.E2E.DeathSessionTest do
   shows the gentle rules; the player dies (`!death kill`) and gets the dialog
   (ServerResurrectionShow with the countdown, the Wake Here cost and the auto-release timer);
   a choice during the countdown brings the dialog back; Wake Here without the money is
-  refused; "Wake at Holo-Crypt" wakes the player and moves it (ServerChangeWorld and the whole
-  map-entry sequence).
+  refused; "Wake at Holo-Crypt" wakes the player (the dialog told it is alive, control back to
+  the body, the ghost destroyed) and moves it with the full world change (ServerChangeWorld and
+  the whole map-entry sequence), also within the same world.
   """
   use BezgelorDb.DataCase
 
@@ -167,11 +168,19 @@ defmodule BezgelorWorld.E2E.DeathSessionTest do
     # Wake at Holo-Crypt: back at full health, then the move.
     client = TestClient.clear(client) |> accept(s.ghost, 0x02)
     {client, _} = TestClient.expect(client, :server_entity_death_state, 5_000)
-    # The Holo-Crypt is in the same world: moved in place behind a loading screen.
-    {client, _} = TestClient.expect(client, :server_loading_screen, 10_000)
-    {client, _} = TestClient.expect(client, :server_movement_control, 10_000)
+    # The dialog is told the player is alive (dead 0), control comes back to the body
+    # before the ghost is destroyed.
+    {client, alive} = TestClient.expect(client, :server_resurrection_show, 5_000)
+    assert show(alive).dead == 0
+    {client, _} = TestClient.expect(client, :server_movement_control, 5_000)
+    {client, _} = TestClient.expect(client, :server_entity_destroy, 5_000)
+    # The Holo-Crypt is in the same world, but a death wake takes the full world change
+    # (the in-place move behind ServerLoadingScreen crashed the real client right after a wake).
+    {client, _} = TestClient.expect(client, :server_change_world, 10_000)
+    client = TestClient.send_packet(client, :client_entered_world, <<0::little-16>>)
+    {client, _} = TestClient.expect(client, :server_player_entered_world, 90_000)
     {client, packets} = TestClient.collect(client, 500)
-    refute Enum.any?(packets, fn {op, _} -> op == :server_change_world end)
+    refute Enum.any?(packets, fn {op, _} -> op == :server_loading_screen end)
 
     TestClient.close(client)
   end

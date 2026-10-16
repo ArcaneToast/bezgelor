@@ -24,11 +24,15 @@ defmodule BezgelorAuth.Sts.Handler.AuthHandler do
   """
   @spec handle_login_start(Packet.t(), Session.t()) :: {:ok, binary(), Session.t()} | {:error, integer(), String.t(), Session.t()}
   def handle_login_start(packet, session) do
-    # :login_start / :key_exchanged: the client restarting the login on the
-    # same connection (back at its login form after a refused code).
-    if session.state not in [:connected, :login_start, :key_exchanged] do
-      {:error, 400, "Bad Request", session}
-    else
+  # :login_start / :key_exchanged / :authenticated: the client restarting the
+  # login on the same connection - back at its login form after a refused
+  # code, or after a later stage failed (the realm server refused it, a world
+  # connection broke) and it tries again on the connection it still holds.
+  # An authenticated session restarts from scratch: start_login/2 clears the
+  # SRP proof, the session key and any pending second factor.
+  if session.state not in [:connected, :login_start, :key_exchanged, :authenticated] do
+    {:error, 400, "Bad Request", session}
+  else
       # Parse the request body to get email
       case parse_login_start_request(packet.body) do
         {:ok, email} ->

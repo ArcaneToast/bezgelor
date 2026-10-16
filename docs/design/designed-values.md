@@ -716,6 +716,33 @@ Within each area the most gameplay-relevant entries come first.
   `zone/respawn.ex`. Status: designed from reference, to tune.
 - **Corpse despawn:** min(30 s, respawn / 2), so a corpse never visibly stands
   up. Where: `zone/creatures.ex` `@corpse_ms`, `corpse_ms/1`. Status: designed.
+- **A dead flyer falls to the terrain straight below it** (#405; retail: dying
+  flyers came down; the client never lowers a dead unit itself, and
+  NexusForever's OnDeath sends nothing about movement). The landing height is
+  the client's own terrain (`BezgelorData.Terrain`, from the map files).
+  Where: `zone/corpse_fall.ex`. Status: designed (behaviour reference, the
+  rest below guess).
+- **Who is a flyer: Creature2 flags 0x20 or 0x1000, not 0x200 (swimmers), not
+  archetype 29 (objects).** No table names a movement type; on the captured
+  spawns of three maps, non-object creatures with 0x20/0x1000 are more than
+  3 m above the terrain in 2,059 of 4,113 spawns, those without in 2,482 of
+  37,341; 0x200 is on the swimmers. Ground creatures never fall (a bridge or an
+  upper floor isn't in the terrain). Where: `CorpseFall.flyer_row?/1`.
+  Status: guess (derived from the capture).
+- **Falls only from more than 2 m above the terrain** (less is the client's
+  own ground correction with state bit 0x100). Where: `CorpseFall` `@min_drop`.
+  Status: derived (client movement tick 0x1405b5070).
+- **Fall time sqrt(2h / g), g = 9.8 m/s², at least 250 ms**, as one straight
+  path at constant speed; state 0x100 so the client puts it on its terrain at
+  the end; the corpse turns to its spawn facing. Where: `CorpseFall`
+  `@gravity`, `@min_fall_ms`, `commands/4`. Status: guess (no capture of a
+  retail fall).
+- **Swimmers stay where they die; objects (nests, crystals) too.** Where:
+  `CorpseFall.flyer_row?/1`. Status: guess.
+- **Terrain files are generated from the client (`tools/terrain/extract_terrain.py`),
+  not committed: `BEZGELOR_TERRAIN_DIR`, default `$XDG_DATA_HOME/bezgelor/terrain`;
+  without one, nothing falls** (as before, logged once per map). Where:
+  `BezgelorData.Terrain.dir/0`. Status: designed.
 - **Respawn re-introduction:** the creature is shown again to players within
   200 units. Where: `zone/instance.ex` `@view_range`. Status: designed.
 - **Death cancels the player's casts** (ServerSpellInterrupted1 with
@@ -1164,6 +1191,17 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   `quest/quest_log.ex` `complete/5`. Status: NF deviation.
 - **CollectItem progress is the bag count** and can fall while the quest is
   active. Status: designed.
+- **ActivateEntity counts a unit once per player** (bez-n4e): an activation
+  or interaction that credits an ActivateEntity objective spends that unit
+  guid for that objective (session state, `info.used_units`, like the path
+  missions' checked units); further activations of the same unit credit
+  nothing. Basis: "Disarm $m(creature=24251)" ("Mind the Mines, Scrap the
+  Scrab" 5593, objective 8247) disarmed the same mine on every press. The
+  spent unit is also removed from that player's view (ServerEntityDestroy,
+  bez-g3x), so its interaction prompt goes; other players still see it.
+  Where: `zone/player_quests.ex` `activated/3`, `interacted/3`,
+  `unit_spent?/2`, `zone/instance.ex` `hide_spent_unit/3`. Status: designed
+  (bez-n4e, bez-g3x).
 - **A 3-kill objective completes on the third kill** (progress
   `floor(kills x 1000 / count)`, exactly 1000 on the last). NF stops at 999
   per mille. Where: `quest/quest_log.ex`. Status: NF deviation.
@@ -1493,6 +1531,23 @@ its position.
 - **The Combat Training Room's creatures (M.A.C. 70967, Holo-Assailants 70975
   and 71386) are not placed in the open world**: they belong to the instance
   (see "Combat Training Room (#103)"). Status: designed.
+- **Two spawns of one creature at one spot are one too many** (2026-10-14,
+  the Field Assignment Terminal report): at load `Zone.Creatures` drops a
+  designed spawn that lands within 1 m of a spawn of the same creature in the
+  world data, and the later of two captures of the same creature and entity
+  type within 5 cm (`BezgelorWorld.Zone.SpawnOverlap`), and logs each under
+  `[Spawns]`; `test/semantics/spawn_overlap_test.exs` runs the same check over
+  every world so the data stays clean. Basis: a designed position comes from a
+  quest receiver location or map marker and is only good to a metre or so,
+  while 156 captured pairs 0.5 m apart exist and are separate units, and the
+  four pairs at 0 m (tutorial worlds 3404 and 3460) are one unit captured twice
+  (identical stats and spline). Radii are ours. Status: designed (1 m and 5 cm
+  to tune if a legitimate pair is ever lost).
+- **A unit whose capture has no ActivePropId is sent without a world
+  placement** (the Illium Field Assignment Terminal, 44700, whose capture
+  predates the column): we cannot know if it stands on a prop of the client's
+  world. Basis: none; NexusForever does the same. Status: basis unknown, to
+  check with a Dominion character at the Illium terminal.
 - **Still blocked after this:** 14 of 301 quests in the static check, none for
   want of a spawn: the Support Training quests until #103, six objectives of
   types 10/14 that name no creature, four location objectives without a map
@@ -6543,8 +6598,8 @@ the values are `Pvp.Rules.hold/0` (config `:pvp_hold` overrides each).
 `BezgelorWorld.Scripts.Kraggar` and the `kraggar` block of `world-bosses.json`; research doc
 `docs/research/2026-10-12-kraggar.md`.
 
-- `Damage scale 0.4 on every hit (properties 141-143 times 0.4, and the raid-wide pulses the script deals)` — the 20-bot simulated group (level 50, purple gear) kills him in 6:32 with 6 deaths; at 1.0 it dies in under 3 minutes, at 0.25 nobody dies; the real client formula matches retail at level 50 (Torrent about 20k), so this stands in for what the bots lack (shields, tiered abilities, defensive cooldowns, call-outs) — `world-bosses.json` (`kraggar.script.encounter.tuning`) — guess, to tune in the client
-- `Health: the creature formula's 16,781,287 (14,264,587 before the Stamina term of 2026-10-12), no tuning` — 20 bots deal about 40,000 damage a second together; at 14.3 M the kill took 5-7 minutes, at 16.8 M it should take about 18% longer (not yet re-simulated, #254); retail health is unpublished — `world-bosses.json` — derived, guess for the target
+- `Damage scale 0.35 on every hit (properties 141-143 times 0.35, and the raid-wide pulses the script deals)` — the 2026-10-12 20-bot group (level 50, purple gear) killed him in 6:32 with 6 deaths at 0.4; at 1.0 it dies in under 3 minutes, at 0.25 nobody dies; the real client formula matches retail at level 50 (Torrent about 20k), so this stands in for what the bots lack (shields, tiered abilities, defensive cooldowns, call-outs). The 2026-10-15 rerun at 0.4 — with the corrected health formula (+18%, #254) and the bots' 1 m hit radius (93fcd042) — wiped the 20 twice (31 deaths), so the scale came down to 0.35, about the 0.85 health ratio of the old kill with margin; confirmed the same day: 20 bots with 4 joining mid-fight killed him in 456.6 s with 0 deaths and 0 wipes — `world-bosses.json` (`kraggar.script.encounter.tuning`) — guess, to tune in the client
+- `Health: the creature formula's 16,781,287 (14,264,587 before the Stamina term of 2026-10-12), no tuning` — 20 bots deal about 40,000 damage a second together; at 14.3 M the kill took 5-7 minutes, at 16.8 M it should take about 18% longer (confirmed by the 2026-10-15 rerun: no kill in 585 s at 0.4); retail health is unpublished — `world-bosses.json` — derived, guess for the target
 - `Leash 100 (the generic encounter default is 60)` — a group dodging fields and telegraphs drew him 50-80 m from his spawn and the generic 60 reset him at 12% health; the event area is 44.2 m — `world-bosses.json` — guess
 - `Interrupt armor: infinite normally, 3 while an earthquake is cast, 5 while Boulder Collapse is cast` — the client gave these two casts their own Moment of Opportunity spells (83016, 83048), so they are interruptible; the numbers are not published — `Scripts.Kraggar:@quake_armor, @collapse_armor` — guess
 - `An interrupted earthquake or Collapse gives his Moment of Opportunity spell (83016 for 5 s, 83048 for 4 s), on top of the combat rules' generic one` — the client's spells name them "MoO - Earthquake" and "MoO - Collapse" — `Scripts.Kraggar.moment/3` — derived
@@ -6562,8 +6617,8 @@ the values are `Pvp.Rules.hold/0` (config `:pvp_hold` overrides each).
 derived from the client's tables; **cadences and thresholds are guesses** (no guide, post or video description gives
 one); what is below is what we chose.
 
-- `Damage scale 0.4 for all four, health untouched (16,781,287; Scorchwing 15,633,211)` — Kraggar is the same creature class (Raid Prime, tier 6; Scorchwing tier 5, level 50) and the simulator tuned him to 0.4 for a group of about 20; the official 2015 post says bosses are balanced for 20; these four are not simulated (#278) — `world-bosses.json` (`<slug>.script.encounter.tuning`) — guess, to tune in the client
-- `Their adds hit at 0.4 too (drones, pods, guardians, the vegetable)` — so that an add is tuned like the boss's own attack — `Scripts.*:@add_scale` — guess
+- `Damage scale 0.35 for all four, health untouched (16,781,287; Scorchwing 15,633,211)` — Kraggar is the same creature class (Raid Prime, tier 6; Scorchwing tier 5, level 50); his simulator tuning went from 0.4 (2026-10-12) to 0.35 (2026-10-15 rerun: corrected health formula, bots' 1 m hit radius) and these follow; the official 2015 post says bosses are balanced for 20; these four are not simulated (#278) — `world-bosses.json` (`<slug>.script.encounter.tuning`) — guess, to tune in the client
+- `Their adds hit at 0.35 too (drones, pods, guardians, the vegetable)` — so that an add is tuned like the boss's own attack (which went from 0.4 to 0.35 on 2026-10-15) — `Scripts.*:@add_scale` — guess
 - `Leash 100 for all four` — as Kraggar's: a group dodging lines and fields draws a boss far from its anchor — `world-bosses.json` — guess
 - `Every ability's first cast and repeat (Metal Maw: Thrust Blitz 25/45 s, Foot Stomp 15/40 s, Plasma Beam 30/55 s, Release Drones 45/75 s, Reckless Bombardment 70/100 s; Metal Maw Prime: 25/45, 18/40, 32/55, 40/80, 55/90, 45/100, 75/120 s; Scorchwing: 8/18, 14/35, 24/50, 38/60, 55/100 s; Dreamspore: 10/24, 20/45, 32/40, 40/60, 28/55 s)` — none is published — `world-bosses.json` — guess
 - `Metal Maw has one phase and no enrage; Dreamspore and Scorchwing no health phases; Metal Maw Prime has System Upgrade at 60% and 30%` — none is documented — `world-bosses.json` — guess
@@ -6598,8 +6653,8 @@ one); what is below is what we chose.
 derived from the client's tables; **cadences and thresholds are guesses** (no guide, post or video description gives
 one); the Jabbithole kit lists (Drop 5, before the final tables) and the Gaiscioch strategy lines are the reference.
 
-- `Damage scale 0.4 for all four, health untouched (16,781,287; King Honeygrave 14,264,586)` — the same creature class as Kraggar (Raid Prime, tier 6, level 50), tuned to 0.4 for about 20 players by the simulator; the official 2015 post says bosses are balanced for 20; these four are not simulated (#278) — `world-bosses.json` (`<slug>.script.encounter.tuning`) — guess, to tune in the client
-- `Their adds hit at 0.4 too (the bomb, probes, swarms, SubUnits, generators)` — so that an add is tuned like the boss's own attack — `Scripts.*:@add_scale` — guess
+- `Damage scale 0.35 for all four, health untouched (16,781,287; King Honeygrave 14,264,586)` — the same creature class as Kraggar (Raid Prime, tier 6, level 50); his simulator tuning went from 0.4 (2026-10-12) to 0.35 (2026-10-15 rerun) and these follow; the official 2015 post says bosses are balanced for 20; these four are not simulated (#278) — `world-bosses.json` (`<slug>.script.encounter.tuning`) — guess, to tune in the client
+- `Their adds hit at 0.35 too (the bomb, probes, swarms, SubUnits, generators)` — so that an add is tuned like the boss's own attack (which went from 0.4 to 0.35 on 2026-10-15) — `Scripts.*:@add_scale` — guess
 - `Leash 100 for all four` — as Kraggar's — `world-bosses.json` — guess
 - `Every ability's first cast and repeat (Gargantua: Neutralize 12/20 s, Upheaval 25/35, Forlorn Rage 30/45, Languid Spores 20/50, Contaminated Containment 45/120; Grendelus: Infuse Ground 8/22, Augmentation Bomb 20/45, Summon Probe 30/60, Empower Tower 50/90; King Honeygrave: Stinger Flurry 10/22, Honey Blast 18/40, Stir the Swarm 25/30, Wandering Swarms 35/60, Encircling Swarm 60/75; Mechathorn: Seismic Disturbance 20/50, Asteroid Smash 14/28, Deploy Field Generator 24/45, Reverse Polarity 40/100, Emergency Beacon 55/90)` — none is published — `world-bosses.json` — guess
 - `One health phase and no enrage for all four` — none is documented — `world-bosses.json` — guess
@@ -6632,7 +6687,7 @@ creatures are derived from the client's tables; **cadences, thresholds and how t
 (no guide, post or video description gives one for any of the four; for Sulak and Renhakul no description of the
 fight survives at all).
 
-- `Damage scale 0.4 for all four, health untouched (16,781,287 for King Plush and Zoetic, 13,215,140 for Renhakul, 9,659,956 for Sulak)` — the same creature class as Kraggar (Raid Prime, level 50), tuned to 0.4 for about 20 players by the simulator; the official 2015 post says bosses are balanced for 20; these four are not simulated (#278) — `world-bosses.json` (`<slug>.script.encounter.tuning`) — guess, to tune in the client
+- `Damage scale 0.35 for all four, health untouched (16,781,287 for King Plush and Zoetic, 13,215,140 for Renhakul, 9,659,956 for Sulak)` — the same creature class as Kraggar (Raid Prime, level 50); his simulator tuning went from 0.4 (2026-10-12) to 0.35 (2026-10-15 rerun) and these follow; the official 2015 post says bosses are balanced for 20; these four are not simulated (#278) — `world-bosses.json` (`<slug>.script.encounter.tuning`) — guess, to tune in the client
 - `Their adds hit at 0.4 too (Mossy Guardians, Engineered and Amplified Elementals, the crew and the captain)` — so that an add is tuned like the boss's own attack — `Scripts.*:@add_scale` — guess
 - `Leash 100, one health phase and no enrage for all four` — as Kraggar's; none is documented — `world-bosses.json` — guess
 - `Every ability's first cast and repeat (King Plush: Whirlwind Uppercut 10/20 s, Foul Weather 15/40 s in bursts of three 5 s apart, Windbreak 30/75 s, King Crusher 50/90 s; Zoetic: Flash Flood 20/55 s, Raging Storms 45/100 s, Thunderclap 25/40 s, Conduction 12/30 s, Rampant Growth 27/30 s; Renhakul: Icy Headwinds 15/35 s, Multiple Flash Freeze first at 25 s; Sulak: Triple Leap Stomp 15/40 s, Corruption Eruption 25/50 s, Sustained Life Drain 40/70 s, Call of the Mutated 20/60 s)` — no source gives a cadence — `world-bosses.json` — guess

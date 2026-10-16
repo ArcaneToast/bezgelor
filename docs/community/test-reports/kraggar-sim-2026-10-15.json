@@ -1,0 +1,1444 @@
+{
+  "command": "cd apps/bezgelor_world && SIM_SIZES=20 SIM_JOINS=90:4,200:3 SIM_ATTEMPTS=1 SIM_LIMIT_S=585 SIM_REPORT=<path> ../../scripts/limited.sh mix test test/encounter_sim/kraggar_sim_test.exs --include encounter_sim (one invocation per group size, each at most 10 minutes; SIM_PREVIOUS=<a.json>,<b.json> merges their reports into one document)",
+  "commit": "8d2df792",
+  "date": "2026-10-15",
+  "instance": "Kraggar the Earth-Render (open-world boss)",
+  "notes": [
+    "Bots: level 50, purple dungeon gear (Warrior: 46,000 health, 10,000 armor; EncounterSim.Kit), unlimited resources, 0.7 chance to step out of a telegraph whose cast gives 0.5 s or more, one interrupt each when his armor is finite.",
+    "The boss is summoned through his map script in a zone of its own (no instance); his health (the client formula's 14,264,587 before the 2026-10-12 Stamina term, 16,781,287 now) and damage scale (0.35) are the `tuning` of his encounter in world-bosses.json.",
+    "One pull of at most 585 s per run: a run that ends without a kill timed out.",
+    "A 'death' is a bot at 0 health; nobody is resurrected during the pull.",
+    "No retail kill time is published; the 5-15 minute range is a guess for a world boss balanced for 20."
+  ],
+  "runs": [
+    {
+      "attempts": [
+        {
+          "attempt": 1,
+          "boss_health_pct_at_end": 0.0,
+          "bot_actions": {
+            "cast": 28118,
+            "move": 2956
+          },
+          "bot_tick_ms": 403,
+          "bot_ticks": 1538,
+          "cast_failures": {
+            "44641/182": 553,
+            "52133/51": 66,
+            "36821/15": 11,
+            "58524/15": 10,
+            "34522/182": 236,
+            "36052/15": 11,
+            "41276/51": 1,
+            "41333/51": 1,
+            "41341/15": 1,
+            "41429/15": 6,
+            "29888/182": 44,
+            "29874/51": 9,
+            "43568/51": 157,
+            "41382/51": 5,
+            "32999/51": 78,
+            "30354/51": 10,
+            "57978/15": 4,
+            "33345/51": 17,
+            "41484/51": 23,
+            "38825/182": 126,
+            "33181/51": 49,
+            "39671/15": 1,
+            "34836/51": 7,
+            "41543/51": 25,
+            "54342/15": 1,
+            "43609/15": 17,
+            "39068/15": 3,
+            "38779/53": 3,
+            "38841/15": 2,
+            "32809/51": 61,
+            "35356/15": 3,
+            "48584/182": 301,
+            "70953/182": 10,
+            "32818/15": 1
+          },
+          "damage_taken_by_source": {
+            "26732": 4041437,
+            "26762": 85714
+          },
+          "deaths": 9,
+          "duration_s": 620.3,
+          "encounter_events": [
+            {
+              "at_s": 0.4,
+              "event": "engaged"
+            },
+            {
+              "at_s": 620.3,
+              "event": "defeated"
+            }
+          ],
+          "event": {
+            "objectives": {
+              "4997": 0,
+              "4998": 0,
+              "506": 1,
+              "507": 0
+            },
+            "status": "success",
+            "units": 0
+          },
+          "group": [
+            {
+              "class": "Warrior",
+              "damage_dealt": 640492,
+              "damage_taken": 230384,
+              "deaths": 0,
+              "dps": 1033,
+              "healing_received": 228508,
+              "join_at_s": null,
+              "role": "tank"
+            },
+            {
+              "class": "Stalker",
+              "damage_dealt": 819061,
+              "damage_taken": 240798,
+              "deaths": 0,
+              "dps": 1320,
+              "healing_received": 240798,
+              "join_at_s": null,
+              "role": "tank"
+            },
+            {
+              "class": "Medic",
+              "damage_dealt": 954910,
+              "damage_taken": 311663,
+              "deaths": 1,
+              "dps": 1539,
+              "healing_received": 265663,
+              "join_at_s": null,
+              "role": "healer"
+            },
+            {
+              "class": "Esper",
+              "damage_dealt": 565375,
+              "damage_taken": 167608,
+              "deaths": 0,
+              "dps": 911,
+              "healing_received": 167608,
+              "join_at_s": null,
+              "role": "healer"
+            },
+            {
+              "class": "Spellslinger",
+              "damage_dealt": 321902,
+              "damage_taken": 51095,
+              "deaths": 0,
+              "dps": 519,
+              "healing_received": 37447,
+              "join_at_s": null,
+              "role": "healer"
+            },
+            {
+              "class": "Stalker",
+              "damage_dealt": 673951,
+              "damage_taken": 279102,
+              "deaths": 1,
+              "dps": 1086,
+              "healing_received": 233102,
+              "join_at_s": null,
+              "role": "dps"
+            },
+            {
+              "class": "Spellslinger",
+              "damage_dealt": 831303,
+              "damage_taken": 382972,
+              "deaths": 1,
+              "dps": 1340,
+              "healing_received": 336972,
+              "join_at_s": null,
+              "role": "dps"
+            },
+            {
+              "class": "Engineer",
+              "damage_dealt": 677135,
+              "damage_taken": 22989,
+              "deaths": 0,
+              "dps": 1092,
+              "healing_received": 21113,
+              "join_at_s": null,
+              "role": "dps"
+            },
+            {
+              "class": "Esper",
+              "damage_dealt": 1196701,
+              "damage_taken": 129645,
+              "deaths": 0,
+              "dps": 1929,
+              "healing_received": 127789,
+              "join_at_s": null,
+              "role": "dps"
+            },
+            {
+              "class": "Warrior",
+              "damage_dealt": 589949,
+              "damage_taken": 278917,
+              "deaths": 0,
+              "dps": 951,
+              "healing_received": 274976,
+              "join_at_s": null,
+              "role": "dps"
+            },
+            {
+              "class": "Stalker",
+              "damage_dealt": 496756,
+              "damage_taken": 209544,
+              "deaths": 1,
+              "dps": 801,
+              "healing_received": 163544,
+              "join_at_s": null,
+              "role": "dps"
+            },
+            {
+              "class": "Spellslinger",
+              "damage_dealt": 872600,
+              "damage_taken": 45831,
+              "deaths": 0,
+              "dps": 1407,
+              "healing_received": 37655,
+              "join_at_s": null,
+              "role": "dps"
+            },
+            {
+              "class": "Engineer",
+              "damage_dealt": 631508,
+              "damage_taken": 42260,
+              "deaths": 0,
+              "dps": 1018,
+              "healing_received": 37788,
+              "join_at_s": null,
+              "role": "dps"
+            },
+            {
+              "class": "Esper",
+              "damage_dealt": 1137886,
+              "damage_taken": 100287,
+              "deaths": 0,
+              "dps": 1834,
+              "healing_received": 96270,
+              "join_at_s": null,
+              "role": "dps"
+            },
+            {
+              "class": "Warrior",
+              "damage_dealt": 710679,
+              "damage_taken": 299996,
+              "deaths": 1,
+              "dps": 1146,
+              "healing_received": 253996,
+              "join_at_s": null,
+              "role": "dps"
+            },
+            {
+              "class": "Stalker",
+              "damage_dealt": 882288,
+              "damage_taken": 184599,
+              "deaths": 0,
+              "dps": 1422,
+              "healing_received": 184599,
+              "join_at_s": null,
+              "role": "dps"
+            },
+            {
+              "class": "Spellslinger",
+              "damage_dealt": 880763,
+              "damage_taken": 269589,
+              "deaths": 0,
+              "dps": 1420,
+              "healing_received": 265819,
+              "join_at_s": null,
+              "role": "dps"
+            },
+            {
+              "class": "Engineer",
+              "damage_dealt": 681081,
+              "damage_taken": 31569,
+              "deaths": 0,
+              "dps": 1098,
+              "healing_received": 31569,
+              "join_at_s": null,
+              "role": "dps"
+            },
+            {
+              "class": "Esper",
+              "damage_dealt": 727599,
+              "damage_taken": 136048,
+              "deaths": 1,
+              "dps": 1173,
+              "healing_received": 90048,
+              "join_at_s": null,
+              "role": "dps"
+            },
+            {
+              "class": "Warrior",
+              "damage_dealt": 421863,
+              "damage_taken": 240301,
+              "deaths": 1,
+              "dps": 680,
+              "healing_received": 194301,
+              "join_at_s": null,
+              "role": "dps"
+            },
+            {
+              "class": "Stalker",
+              "damage_dealt": 498968,
+              "damage_taken": 160503,
+              "deaths": 1,
+              "dps": 941,
+              "healing_received": 114503,
+              "join_at_s": 90,
+              "role": "dps"
+            },
+            {
+              "class": "Spellslinger",
+              "damage_dealt": 788613,
+              "damage_taken": 137228,
+              "deaths": 0,
+              "dps": 1487,
+              "healing_received": 137228,
+              "join_at_s": 90,
+              "role": "dps"
+            },
+            {
+              "class": "Engineer",
+              "damage_dealt": 566772,
+              "damage_taken": 82354,
+              "deaths": 0,
+              "dps": 1069,
+              "healing_received": 82354,
+              "join_at_s": 90,
+              "role": "dps"
+            },
+            {
+              "class": "Esper",
+              "damage_dealt": 200500,
+              "damage_taken": 91869,
+              "deaths": 1,
+              "dps": 378,
+              "healing_received": 45869,
+              "join_at_s": 90,
+              "role": "dps"
+            }
+          ],
+          "group_size": 24,
+          "late_joiners": 4,
+          "mechanic_events": [
+            {
+              "at_s": 17.7,
+              "mechanic": "seized_earth",
+              "outcome": "formed"
+            },
+            {
+              "at_s": 30.7,
+              "mechanic": "quake",
+              "outcome": "interrupted"
+            },
+            {
+              "at_s": 44.1,
+              "mechanic": "seized_earth",
+              "outcome": "formed"
+            },
+            {
+              "at_s": 70.8,
+              "mechanic": "seized_earth",
+              "outcome": "formed"
+            },
+            {
+              "at_s": 80.5,
+              "mechanic": "quake",
+              "outcome": "interrupted"
+            },
+            {
+              "at_s": 95.8,
+              "mechanic": "seized_earth",
+              "outcome": "formed"
+            },
+            {
+              "at_s": 121.0,
+              "mechanic": "seized_earth",
+              "outcome": "formed"
+            },
+            {
+              "at_s": 131.5,
+              "mechanic": "quake",
+              "outcome": "interrupted"
+            },
+            {
+              "at_s": 142.8,
+              "mechanic": "quake",
+              "outcome": "interrupted"
+            },
+            {
+              "at_s": 144.4,
+              "mechanic": "seized_earth",
+              "outcome": "formed"
+            },
+            {
+              "at_s": 172.8,
+              "mechanic": "seized_earth",
+              "outcome": "formed"
+            },
+            {
+              "at_s": 192.3,
+              "mechanic": "quake",
+              "outcome": "interrupted"
+            },
+            {
+              "at_s": 198.8,
+              "mechanic": "seized_earth",
+              "outcome": "formed"
+            },
+            {
+              "at_s": 221.1,
+              "mechanic": "seized_earth",
+              "outcome": "formed"
+            },
+            {
+              "at_s": 242.2,
+              "mechanic": "quake",
+              "outcome": "interrupted"
+            },
+            {
+              "at_s": 247.4,
+              "mechanic": "seized_earth",
+              "outcome": "formed"
+            },
+            {
+              "at_s": 262.4,
+              "mechanic": "quake",
+              "outcome": "interrupted"
+            },
+            {
+              "at_s": 275.7,
+              "mechanic": "seized_earth",
+              "outcome": "formed"
+            },
+            {
+              "at_s": 300.0,
+              "mechanic": "seized_earth",
+              "outcome": "formed"
+            },
+            {
+              "at_s": 314.2,
+              "mechanic": "quake",
+              "outcome": "interrupted"
+            },
+            {
+              "at_s": 328.4,
+              "mechanic": "seized_earth",
+              "outcome": "formed"
+            },
+            {
+              "at_s": 354.3,
+              "mechanic": "seized_earth",
+              "outcome": "formed"
+            },
+            {
+              "at_s": 364.4,
+              "mechanic": "quake",
+              "outcome": "interrupted"
+            },
+            {
+              "at_s": 378.5,
+              "mechanic": "seized_earth",
+              "outcome": "formed"
+            },
+            {
+              "at_s": 402.8,
+              "mechanic": "seized_earth",
+              "outcome": "formed"
+            },
+            {
+              "at_s": 413.3,
+              "mechanic": "quake",
+              "outcome": "interrupted"
+            },
+            {
+              "at_s": 431.9,
+              "mechanic": "collapse",
+              "outcome": "interrupted"
+            },
+            {
+              "at_s": 436.3,
+              "mechanic": "seized_earth",
+              "outcome": "formed"
+            },
+            {
+              "at_s": 459.7,
+              "mechanic": "quake",
+              "outcome": "interrupted"
+            },
+            {
+              "at_s": 463.0,
+              "mechanic": "seized_earth",
+              "outcome": "formed"
+            },
+            {
+              "at_s": 472.6,
+              "mechanic": "collapse",
+              "outcome": "interrupted"
+            },
+            {
+              "at_s": 488.8,
+              "mechanic": "seized_earth",
+              "outcome": "formed"
+            },
+            {
+              "at_s": 504.5,
+              "mechanic": "quake",
+              "outcome": "interrupted"
+            },
+            {
+              "at_s": 510.6,
+              "mechanic": "collapse",
+              "outcome": "interrupted"
+            },
+            {
+              "at_s": 517.8,
+              "mechanic": "seized_earth",
+              "outcome": "formed"
+            },
+            {
+              "at_s": 546.5,
+              "mechanic": "seized_earth",
+              "outcome": "formed"
+            },
+            {
+              "at_s": 546.9,
+              "mechanic": "collapse",
+              "outcome": "interrupted"
+            },
+            {
+              "at_s": 549.7,
+              "mechanic": "quake",
+              "outcome": "interrupted"
+            },
+            {
+              "at_s": 569.5,
+              "mechanic": "seized_earth",
+              "outcome": "formed"
+            },
+            {
+              "at_s": 587.6,
+              "mechanic": "collapse",
+              "outcome": "interrupted"
+            },
+            {
+              "at_s": 592.0,
+              "mechanic": "seized_earth",
+              "outcome": "formed"
+            },
+            {
+              "at_s": 597.7,
+              "mechanic": "quake",
+              "outcome": "interrupted"
+            },
+            {
+              "at_s": 617.4,
+              "mechanic": "seized_earth",
+              "outcome": "formed"
+            }
+          ],
+          "mechanics": [
+            {
+              "caster_creature_id": 26732,
+              "casts": 60,
+              "hits": 280,
+              "name": "[WB] Algoroc - Kraggar - Boulderdash Proxy - Tier 1",
+              "players_hit": 22,
+              "spell4_id": 66706
+            },
+            {
+              "caster_creature_id": 26732,
+              "casts": 93,
+              "hits": 145,
+              "name": "[WB] Algoroc - Kraggar - Rock Toss Proxy - Tier 1",
+              "players_hit": 23,
+              "spell4_id": 64993
+            },
+            {
+              "caster_creature_id": 26732,
+              "casts": 103,
+              "hits": 133,
+              "name": "[WB] Algoroc - Kraggar-  Earth Surge - Tier 1",
+              "players_hit": 18,
+              "spell4_id": 66675
+            },
+            {
+              "caster_creature_id": 26732,
+              "casts": 61,
+              "hits": 132,
+              "name": "[WB] Algoroc - Kraggar - Pulverize - Tier 1",
+              "players_hit": 23,
+              "spell4_id": 64925
+            },
+            {
+              "caster_creature_id": 26732,
+              "casts": 96,
+              "hits": 105,
+              "name": "[WB] Algoroc - Kraggar - Rock Toss - Tier 1",
+              "players_hit": 20,
+              "spell4_id": 64967
+            },
+            {
+              "caster_creature_id": 26762,
+              "casts": 24,
+              "hits": 91,
+              "name": "[WB] Algoroc - Kraggar - Seized Earth - Rock Toss Field - Tier 1",
+              "players_hit": 24,
+              "spell4_id": 83070
+            },
+            {
+              "caster_creature_id": 26732,
+              "casts": 48,
+              "hits": 76,
+              "name": "[WB] Algoroc - Kraggar - Boulderdash - Tier 1",
+              "players_hit": 17,
+              "spell4_id": 66702
+            },
+            {
+              "caster_creature_id": 26732,
+              "casts": 75,
+              "hits": 75,
+              "name": "[AUTO-ATTACK](ct) Gronyx - Auto-Attack #1 - Tier 1",
+              "players_hit": 15,
+              "spell4_id": 7267
+            },
+            {
+              "caster_creature_id": 26732,
+              "casts": 74,
+              "hits": 74,
+              "name": "[AUTO-ATTACK](ct) Gronyx - Auto-Attack #2 - Tier 1",
+              "players_hit": 13,
+              "spell4_id": 7270
+            },
+            {
+              "caster_creature_id": 26732,
+              "casts": 21,
+              "hits": 33,
+              "name": "[WB] Algoroc - Kraggar - Collapse - Tier 1",
+              "players_hit": 17,
+              "spell4_id": 83021
+            },
+            {
+              "caster_creature_id": 26732,
+              "casts": 3,
+              "hits": 3,
+              "name": "[WB] Algoroc - Kraggar - Tectonic Fracture - Wave Destruction Phase Change Spell - Tier 1",
+              "players_hit": 3,
+              "spell4_id": 83073
+            }
+          ],
+          "moments_of_opportunity": 19,
+          "phases": [
+            {
+              "at_s": 135.9,
+              "name": "Kraggar the Earth-Render",
+              "phase": 2
+            },
+            {
+              "at_s": 255.5,
+              "name": "Kraggar the Earth-Render",
+              "phase": 3
+            },
+            {
+              "at_s": 406.5,
+              "name": "Kraggar the Earth-Render",
+              "phase": 4
+            }
+          ],
+          "result": "killed",
+          "timeline": [
+            {
+              "alive": 20,
+              "boss_from_anchor_m": 0.0,
+              "boss_health_pct": 100.0,
+              "players": 20,
+              "t_s": 0,
+              "units_health_pct": null
+            },
+            {
+              "alive": 20,
+              "boss_from_anchor_m": 29.3,
+              "boss_health_pct": 95.0,
+              "players": 20,
+              "t_s": 30,
+              "units_health_pct": null
+            },
+            {
+              "alive": 20,
+              "boss_from_anchor_m": 34.9,
+              "boss_health_pct": 88.4,
+              "players": 20,
+              "t_s": 60,
+              "units_health_pct": null
+            },
+            {
+              "alive": 24,
+              "boss_from_anchor_m": 29.6,
+              "boss_health_pct": 83.0,
+              "players": 24,
+              "t_s": 90,
+              "units_health_pct": null
+            },
+            {
+              "alive": 24,
+              "boss_from_anchor_m": 28.0,
+              "boss_health_pct": 77.7,
+              "players": 24,
+              "t_s": 120,
+              "units_health_pct": null
+            },
+            {
+              "alive": 24,
+              "boss_from_anchor_m": 14.0,
+              "boss_health_pct": 71.1,
+              "players": 24,
+              "t_s": 150,
+              "units_health_pct": null
+            },
+            {
+              "alive": 24,
+              "boss_from_anchor_m": 32.6,
+              "boss_health_pct": 65.5,
+              "players": 24,
+              "t_s": 180,
+              "units_health_pct": null
+            },
+            {
+              "alive": 23,
+              "boss_from_anchor_m": 31.7,
+              "boss_health_pct": 58.2,
+              "players": 24,
+              "t_s": 210,
+              "units_health_pct": null
+            },
+            {
+              "alive": 23,
+              "boss_from_anchor_m": 39.3,
+              "boss_health_pct": 52.4,
+              "players": 24,
+              "t_s": 240,
+              "units_health_pct": null
+            },
+            {
+              "alive": 23,
+              "boss_from_anchor_m": 50.2,
+              "boss_health_pct": 47.0,
+              "players": 24,
+              "t_s": 270,
+              "units_health_pct": null
+            },
+            {
+              "alive": 22,
+              "boss_from_anchor_m": 46.3,
+              "boss_health_pct": 41.6,
+              "players": 24,
+              "t_s": 300,
+              "units_health_pct": null
+            },
+            {
+              "alive": 22,
+              "boss_from_anchor_m": 59.0,
+              "boss_health_pct": 36.8,
+              "players": 24,
+              "t_s": 330,
+              "units_health_pct": null
+            },
+            {
+              "alive": 22,
+              "boss_from_anchor_m": 59.0,
+              "boss_health_pct": 32.2,
+              "players": 24,
+              "t_s": 360,
+              "units_health_pct": null
+            },
+            {
+              "alive": 21,
+              "boss_from_anchor_m": 57.8,
+              "boss_health_pct": 27.2,
+              "players": 24,
+              "t_s": 390,
+              "units_health_pct": null
+            },
+            {
+              "alive": 18,
+              "boss_from_anchor_m": 57.2,
+              "boss_health_pct": 22.7,
+              "players": 24,
+              "t_s": 420,
+              "units_health_pct": null
+            },
+            {
+              "alive": 18,
+              "boss_from_anchor_m": 57.2,
+              "boss_health_pct": 19.0,
+              "players": 24,
+              "t_s": 450,
+              "units_health_pct": null
+            },
+            {
+              "alive": 17,
+              "boss_from_anchor_m": 58.4,
+              "boss_health_pct": 15.4,
+              "players": 24,
+              "t_s": 480,
+              "units_health_pct": null
+            },
+            {
+              "alive": 17,
+              "boss_from_anchor_m": 60.7,
+              "boss_health_pct": 12.0,
+              "players": 24,
+              "t_s": 510,
+              "units_health_pct": null
+            },
+            {
+              "alive": 17,
+              "boss_from_anchor_m": 63.9,
+              "boss_health_pct": 8.1,
+              "players": 24,
+              "t_s": 540,
+              "units_health_pct": null
+            },
+            {
+              "alive": 16,
+              "boss_from_anchor_m": 88.6,
+              "boss_health_pct": 5.1,
+              "players": 24,
+              "t_s": 570,
+              "units_health_pct": null
+            },
+            {
+              "alive": 16,
+              "boss_from_anchor_m": 86.4,
+              "boss_health_pct": 1.8,
+              "players": 24,
+              "t_s": 600,
+              "units_health_pct": null
+            }
+          ]
+        }
+      ],
+      "boss_creature_id": 26732,
+      "boss_max_health": 16781287,
+      "difficulty": "normal",
+      "encounter": "kraggar-20+4",
+      "event": {
+        "objectives": {
+          "4997": 0,
+          "4998": 0,
+          "506": 1,
+          "507": 0
+        },
+        "status": "success",
+        "units": 0
+      },
+      "group": [
+        {
+          "abilities": {
+            "damage": 19,
+            "heal": 0,
+            "interrupt": 3
+          },
+          "armor": 10050,
+          "assault_rating": 11308,
+          "class": "Warrior",
+          "gear": [
+            92197,
+            92198,
+            92199,
+            92200,
+            92201,
+            92202,
+            92249
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "tank"
+        },
+        {
+          "abilities": {
+            "damage": 15,
+            "heal": 1,
+            "interrupt": 1
+          },
+          "armor": 8040,
+          "assault_rating": 11308,
+          "class": "Stalker",
+          "gear": [
+            92209,
+            92210,
+            92211,
+            92212,
+            92213,
+            92214,
+            92255
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "tank"
+        },
+        {
+          "abilities": {
+            "damage": 11,
+            "heal": 8,
+            "interrupt": 1
+          },
+          "armor": 8040,
+          "assault_rating": 11308,
+          "class": "Medic",
+          "gear": [
+            92209,
+            92210,
+            92211,
+            92212,
+            92213,
+            92214,
+            92253
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "healer"
+        },
+        {
+          "abilities": {
+            "damage": 13,
+            "heal": 7,
+            "interrupt": 3
+          },
+          "armor": 6030,
+          "assault_rating": 11308,
+          "class": "Esper",
+          "gear": [
+            92227,
+            92228,
+            92229,
+            92230,
+            92231,
+            92232,
+            92259
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "healer"
+        },
+        {
+          "abilities": {
+            "damage": 10,
+            "heal": 5,
+            "interrupt": 2
+          },
+          "armor": 6030,
+          "assault_rating": 11308,
+          "class": "Spellslinger",
+          "gear": [
+            92227,
+            92228,
+            92229,
+            92230,
+            92231,
+            92232,
+            92257
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "healer"
+        },
+        {
+          "abilities": {
+            "damage": 15,
+            "heal": 1,
+            "interrupt": 1
+          },
+          "armor": 8040,
+          "assault_rating": 11308,
+          "class": "Stalker",
+          "gear": [
+            92209,
+            92210,
+            92211,
+            92212,
+            92213,
+            92214,
+            92255
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "dps"
+        },
+        {
+          "abilities": {
+            "damage": 10,
+            "heal": 5,
+            "interrupt": 2
+          },
+          "armor": 6030,
+          "assault_rating": 11308,
+          "class": "Spellslinger",
+          "gear": [
+            92227,
+            92228,
+            92229,
+            92230,
+            92231,
+            92232,
+            92257
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "dps"
+        },
+        {
+          "abilities": {
+            "damage": 18,
+            "heal": 0,
+            "interrupt": 1
+          },
+          "armor": 10050,
+          "assault_rating": 11308,
+          "class": "Engineer",
+          "gear": [
+            92197,
+            92198,
+            92199,
+            92200,
+            92201,
+            92202,
+            92251
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "dps"
+        },
+        {
+          "abilities": {
+            "damage": 13,
+            "heal": 7,
+            "interrupt": 3
+          },
+          "armor": 6030,
+          "assault_rating": 11308,
+          "class": "Esper",
+          "gear": [
+            92227,
+            92228,
+            92229,
+            92230,
+            92231,
+            92232,
+            92259
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "dps"
+        },
+        {
+          "abilities": {
+            "damage": 19,
+            "heal": 0,
+            "interrupt": 3
+          },
+          "armor": 10050,
+          "assault_rating": 11308,
+          "class": "Warrior",
+          "gear": [
+            92197,
+            92198,
+            92199,
+            92200,
+            92201,
+            92202,
+            92249
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "dps"
+        },
+        {
+          "abilities": {
+            "damage": 15,
+            "heal": 1,
+            "interrupt": 1
+          },
+          "armor": 8040,
+          "assault_rating": 11308,
+          "class": "Stalker",
+          "gear": [
+            92209,
+            92210,
+            92211,
+            92212,
+            92213,
+            92214,
+            92255
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "dps"
+        },
+        {
+          "abilities": {
+            "damage": 10,
+            "heal": 5,
+            "interrupt": 2
+          },
+          "armor": 6030,
+          "assault_rating": 11308,
+          "class": "Spellslinger",
+          "gear": [
+            92227,
+            92228,
+            92229,
+            92230,
+            92231,
+            92232,
+            92257
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "dps"
+        },
+        {
+          "abilities": {
+            "damage": 18,
+            "heal": 0,
+            "interrupt": 1
+          },
+          "armor": 10050,
+          "assault_rating": 11308,
+          "class": "Engineer",
+          "gear": [
+            92197,
+            92198,
+            92199,
+            92200,
+            92201,
+            92202,
+            92251
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "dps"
+        },
+        {
+          "abilities": {
+            "damage": 13,
+            "heal": 7,
+            "interrupt": 3
+          },
+          "armor": 6030,
+          "assault_rating": 11308,
+          "class": "Esper",
+          "gear": [
+            92227,
+            92228,
+            92229,
+            92230,
+            92231,
+            92232,
+            92259
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "dps"
+        },
+        {
+          "abilities": {
+            "damage": 19,
+            "heal": 0,
+            "interrupt": 3
+          },
+          "armor": 10050,
+          "assault_rating": 11308,
+          "class": "Warrior",
+          "gear": [
+            92197,
+            92198,
+            92199,
+            92200,
+            92201,
+            92202,
+            92249
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "dps"
+        },
+        {
+          "abilities": {
+            "damage": 15,
+            "heal": 1,
+            "interrupt": 1
+          },
+          "armor": 8040,
+          "assault_rating": 11308,
+          "class": "Stalker",
+          "gear": [
+            92209,
+            92210,
+            92211,
+            92212,
+            92213,
+            92214,
+            92255
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "dps"
+        },
+        {
+          "abilities": {
+            "damage": 10,
+            "heal": 5,
+            "interrupt": 2
+          },
+          "armor": 6030,
+          "assault_rating": 11308,
+          "class": "Spellslinger",
+          "gear": [
+            92227,
+            92228,
+            92229,
+            92230,
+            92231,
+            92232,
+            92257
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "dps"
+        },
+        {
+          "abilities": {
+            "damage": 18,
+            "heal": 0,
+            "interrupt": 1
+          },
+          "armor": 10050,
+          "assault_rating": 11308,
+          "class": "Engineer",
+          "gear": [
+            92197,
+            92198,
+            92199,
+            92200,
+            92201,
+            92202,
+            92251
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "dps"
+        },
+        {
+          "abilities": {
+            "damage": 13,
+            "heal": 7,
+            "interrupt": 3
+          },
+          "armor": 6030,
+          "assault_rating": 11308,
+          "class": "Esper",
+          "gear": [
+            92227,
+            92228,
+            92229,
+            92230,
+            92231,
+            92232,
+            92259
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "dps"
+        },
+        {
+          "abilities": {
+            "damage": 19,
+            "heal": 0,
+            "interrupt": 3
+          },
+          "armor": 10050,
+          "assault_rating": 11308,
+          "class": "Warrior",
+          "gear": [
+            92197,
+            92198,
+            92199,
+            92200,
+            92201,
+            92202,
+            92249
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "dps"
+        },
+        {
+          "abilities": {
+            "damage": 15,
+            "heal": 1,
+            "interrupt": 1
+          },
+          "armor": 8040,
+          "assault_rating": 11308,
+          "class": "Stalker",
+          "gear": [
+            92209,
+            92210,
+            92211,
+            92212,
+            92213,
+            92214,
+            92255
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "dps"
+        },
+        {
+          "abilities": {
+            "damage": 10,
+            "heal": 5,
+            "interrupt": 2
+          },
+          "armor": 6030,
+          "assault_rating": 11308,
+          "class": "Spellslinger",
+          "gear": [
+            92227,
+            92228,
+            92229,
+            92230,
+            92231,
+            92232,
+            92257
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "dps"
+        },
+        {
+          "abilities": {
+            "damage": 18,
+            "heal": 0,
+            "interrupt": 1
+          },
+          "armor": 10050,
+          "assault_rating": 11308,
+          "class": "Engineer",
+          "gear": [
+            92197,
+            92198,
+            92199,
+            92200,
+            92201,
+            92202,
+            92251
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "dps"
+        },
+        {
+          "abilities": {
+            "damage": 13,
+            "heal": 7,
+            "interrupt": 3
+          },
+          "armor": 6030,
+          "assault_rating": 11308,
+          "class": "Esper",
+          "gear": [
+            92227,
+            92228,
+            92229,
+            92230,
+            92231,
+            92232,
+            92259
+          ],
+          "gear_tier": "dungeon",
+          "level": 50,
+          "max_health": 46000,
+          "role": "dps"
+        }
+      ],
+      "group_size": 20,
+      "joiners": 4,
+      "kill": true,
+      "name": "Kraggar, 20 players, 4 more joining mid-fight",
+      "open_world": true,
+      "result": "killed",
+      "roles": {
+        "dps": 15,
+        "healer": 3,
+        "tank": 2
+      },
+      "settings": {
+        "attempts": 1,
+        "dodge": 0.7,
+        "engage_delay_ms": 2000,
+        "gear": "dungeon",
+        "overrides": {
+          "boss_damage_scale": null,
+          "boss_health": null
+        },
+        "resources": "unlimited",
+        "seed": 1,
+        "strategy": "BezgelorWorld.EncounterSim.Strategies.Default",
+        "tick_ms": 400,
+        "time_limit_s": 900
+      },
+      "time_to_kill_s": 620.3,
+      "wipes": 0,
+      "world_id": 51
+    }
+  ],
+  "schema": "bezgelor.encounter_sim.v1",
+  "summary": [
+    {
+      "boss_max_health": 16781287,
+      "deaths": 9,
+      "encounter": "kraggar-20+4",
+      "kills": 1,
+      "max_time_to_kill_s": 620.3,
+      "median_time_to_kill_s": 620.3,
+      "min_time_to_kill_s": 620.3,
+      "name": "Kraggar, 20 players, 4 more joining mid-fight",
+      "reference": "none published; balanced for 20 (official 2015 post); 5-15 min is the guess",
+      "runs": 1,
+      "wipes": 0
+    }
+  ]
+}

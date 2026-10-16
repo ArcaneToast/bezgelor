@@ -113,8 +113,14 @@ config :bezgelor_realm,
 config :bezgelor_world,
   host: System.get_env("WORLD_HOST", "0.0.0.0"),
   port: String.to_integer(System.get_env("WORLD_PORT", "24000")),
-  # Public address clients connect to (defaults to host if not set)
-  public_address: System.get_env("WORLD_PUBLIC_ADDRESS", "127.0.0.1"),
+  # Public address clients connect to (defaults to 127.0.0.1; an empty or
+  # unset WORLD_PUBLIC_ADDRESS must not become an empty address - the realm
+  # server would hand the client a blank address and crash on it)
+  public_address:
+    (case String.trim(System.get_env("WORLD_PUBLIC_ADDRESS", "")) do
+       "" -> "127.0.0.1"
+       address -> address
+     end),
   # Chat moderation log (docs/research/2026-10-11-social.md, "Privacy and retention"):
   # lines are kept this many days and then deleted; 0 logs nothing.
   chat_log_retention_days: String.to_integer(System.get_env("CHAT_LOG_RETENTION_DAYS", "7")),
