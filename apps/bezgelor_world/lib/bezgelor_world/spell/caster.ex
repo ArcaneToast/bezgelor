@@ -804,7 +804,12 @@ defmodule BezgelorWorld.Spell.Caster do
   # can't run twice, and clicking five survivors doesn't start five casts that all finish.
   defp cancel_pending_activation(%__MODULE__{pending: pending} = caster, _unit_id) do
     {cancelled, kept} =
-      Enum.split_with(pending, fn {_id, cast} -> is_integer(Map.get(cast, :activate_unit)) end)
+      Enum.split_with(pending, fn {_id, cast} ->
+        # (An instant cast only waits for its own scheduling: a click right after it is
+        # another click, not a replacement.)
+        is_integer(Map.get(cast, :activate_unit)) and
+          (cast.spell4.cast_time > 0 or Map.get(cast, :csi) == :waiting)
+      end)
 
     actions = for {id, _cast} <- cancelled, do: interrupted(id, @cast_result_spell_cancelled)
     {%{caster | pending: Map.new(kept)}, actions}
