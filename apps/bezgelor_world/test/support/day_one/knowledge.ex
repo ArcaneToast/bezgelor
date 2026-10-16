@@ -138,22 +138,29 @@ defmodule BezgelorWorld.DayOne.Knowledge do
             }
           end)
           |> Map.merge(tutorial_spawns(world_id), fn _cid, a, b -> a ++ b end)
+          |> Map.merge(instance_spawns(world_id), fn _cid, a, b -> a ++ b end)
 
         # An instanced world: the spawns of its instance data (Combat Training Room).
         :error ->
-          case BezgelorData.Instances.for_world(world_id) do
-            nil ->
-              %{}
-
-            instance ->
-              instance
-              |> BezgelorData.Instances.spawns(:normal)
-              |> Enum.group_by(& &1.creature_id, fn s ->
-                %{position: s.position, area_id: 0, entity_type: 0, live: true}
-              end)
-          end
+          instance_spawns(world_id)
       end
     end)
+  end
+
+  # The spawns of a world's instance data (instances/*.json), also where captures exist: the
+  # Exile arkship's file places the quest creatures its capture lacks.
+  defp instance_spawns(world_id) do
+    case BezgelorData.Instances.for_world(world_id) do
+      nil ->
+        %{}
+
+      instance ->
+        instance
+        |> BezgelorData.Instances.spawns(:normal)
+        |> Enum.group_by(& &1.creature_id, fn s ->
+          %{position: s.position, area_id: 0, entity_type: 0, live: true}
+        end)
+    end
   end
 
   # The New Player Experience's own spawns (BezgelorWorld.Tutorial: the spec the server spawns

@@ -1502,17 +1502,19 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
 ## Designed spawns (#102)
 
 Quest creatures that the NexusForever world data (retail captures) doesn't
-have: 135 quests of the Exile start and levelling worlds (Northern Wilds 426,
-Everstar Grove 990, Alizar 51) and the Dominion ones (Levian Bay 1387, Crimson
-Isle 870, the Eastern continent 22; each world takes the quests of its own
-faction and of both), levels up to 15, name
-creatures with no spawn (quest NPCs, objects to use, monsters to kill,
-receivers). `tools/designed_spawns/generate.py` places them from the client
-tables into `apps/bezgelor_data/priv/data/designed_spawns.json` (checked in so
-each position can be read and edited; `BezgelorWorld.DesignedSpawns` loads it
-and `Zone.Creatures` spawns the entries with the captured ones). Re-run the
-tool after changing a rule below. Every entry's `label` says which rule gave
-its position.
+have: the level 1-15 quests of the Exile start and levelling worlds (Northern
+Wilds 426, Everstar Grove 990, Alizar 51) and the Dominion ones (Levian Bay
+1387, Crimson Isle 870, the Eastern continent 22; each world takes the quests
+of its own faction and of both), plus the few creatures of in-scope quests that
+stand in other worlds (the capitals and tutorial worlds the sweep reaches). A creature is named when it has no spawn (quest NPCs, objects to use,
+monsters to kill, receivers, path mission targets). `tools/designed_spawns/generate.py`
+places them from the client tables into
+`apps/bezgelor_data/priv/data/designed_spawns.json` (checked in so each
+position can be read and edited; `BezgelorWorld.DesignedSpawns` loads it and
+`Zone.Creatures` spawns the entries with the captured ones). Re-run the tool
+after changing a rule below. Every entry's `label` says which rule gave its
+position; the tool's `unplaced` list names the creatures it could not place
+and why.
 
 - **A creature is missing when it has no spawn in the quest's world.** The
   capture puts some on another continent (Frazzle and Frizz, the Trapped Aurin
@@ -1560,6 +1562,43 @@ its position.
   Alizar and Eastern continent missions). Basis: the mission's own location is
   where the client shows the event; nothing says the beacon stood exactly at
   its centre. Status: designed (guess for the exact spot).
+- **Givers, receivers and objective targets the captures lack get the client's
+  own pointer** (2026-10-16, the level 1-15 coverage audit): the sweep found
+  121 quest creatures and path mission targets no world data spawns. A receiver
+  stands at its quest's receiver location (Quest2 `WorldLocation2IdReceiver`,
+  else an alternate); a giver at the receiver location of the quest it is given
+  after (`preq_quest0`), else its own quest's receiver location when the giver
+  is the receiver too, else the first objective's map marker
+  (`worldLocationsIdIndicator00-03`); an objective target at that objective's
+  markers, spread over the marker's radius when the objective's `count` needs
+  several; a path mission target at the mission's own location
+  (PathMission `worldLocation2Id00-03`; Assassinate, Demolition, Rescue, SWAT
+  and Explorer ActivateChecklist). The audit's zones are covered, the levelling
+  zones and the capitals (the tool's `LEVELLING_ZONES` and `CAPITAL_ZONES`).
+  Only quests the coverage sweep covers are placed (their own zone, or a
+  giver or receiver spawned in one of its zones); the old arkship and other
+  worlds the release does not use get a spawn only through such a quest.
+  Instances with a spawn file of their own (`instances/*.json`: the Exile
+  arkship 1537, the New Player Experience 3460) get none: their file places
+  those creatures, and their quests are not listed unplaced.
+  Basis: the same pointers the client draws the quest and mission from; the
+  capture never saw these creatures. Status: designed. The audit counts fell
+  from giver 71 to 15, receiver 29 to 2, target activations 18 to 3, talk 7 to
+  0, kill 2 to 1 and path missions 11 to 0. Several spawns on one marker stand
+  on a ring 3 to 12 units from its centre (half the marker's radius, clamped to
+  that range), so where the marker's radius is under 6 the ring can sit a few
+  units outside it; the client radius is a generous hint, and the earlier
+  placements did the same.
+- **Creatures with no location of their own are listed unplaced, not guessed**
+  (`unplaced` in `designed_spawns.json`, each entry one creature in one role
+  with its reason; 25202, 56166 and 75865 appear in two roles, and 24982,
+  30903, 50949 and 67944 have a designed spawn in another role or quest). It
+  breaks down as: objectives that name no map marker in a spawned world (9799,
+  30903, 54707, 57065, 67944); givers of quests with no followed-quest receiver location,
+  not their own receiver and no objective marker (11285, 25088, 25202, 25811,
+  41336, 53655, 53656, 53715, 53716, 53725, 53726, 53849, 53851, 56166, 75865);
+  and receivers with no receiver location (13800, 24982, 25202, 26205, 31271,
+  46666, 50949, 56166, 57071, 57078, 71301, 71302). Status: basis none.
 - **Placed givers offer their quests**, so the tool repeats until nothing new
   is placed (a placed Safety Avatar offers "A Taste of Augmentation", whose
   receiver is placed in turn). Status: designed.
@@ -1568,25 +1607,29 @@ its position.
   (see "Combat Training Room (#103)"). Status: designed.
 - **Two spawns of one creature at one spot are one too many** (2026-10-14,
   the Field Assignment Terminal report): at load `Zone.Creatures` drops a
-  designed spawn that lands within 1 m of a spawn of the same creature in the
-  world data, and the later of two captures of the same creature and entity
-  type within 5 cm (`BezgelorWorld.Zone.SpawnOverlap`), and logs each under
-  `[Spawns]`; `test/semantics/spawn_overlap_test.exs` runs the same check over
-  every world so the data stays clean. Basis: a designed position comes from a
-  quest receiver location or map marker and is only good to a metre or so,
-  while 156 captured pairs 0.5 m apart exist and are separate units, and the
-  four pairs at 0 m (tutorial worlds 3404 and 3460) are one unit captured twice
+  designed spawn that lands within 1 m of a spawn of the same creature the
+  world makes (captured, or a designed one from the same run), and the later
+  of two captures of the same creature and entity type within 5 cm
+  (`BezgelorWorld.Zone.SpawnOverlap`), and logs each under `[Spawns]`;
+  `test/semantics/spawn_overlap_test.exs` runs the same check over every world
+  so the data stays clean. Basis: a designed position comes from a quest
+  receiver location or map marker and is only good to a metre or so, while 156
+  captured pairs 0.5 m apart exist and are separate units, and the four pairs
+  at 0 m (tutorial worlds 3404 and 3460) are one unit captured twice
   (identical stats and spline). Radii are ours. Status: designed (1 m and 5 cm
-  to tune if a legitimate pair is ever lost).
+  to tune if a legitimate pair is ever lost). The tool's own check only counts
+  live spawns: an object spawn the zone never makes (the Fire Suppressor 30875
+  is entity type 9) does not hold a designed one back.
 - **A unit whose capture has no ActivePropId is sent without a world
   placement** (the Illium Field Assignment Terminal, 44700, whose capture
   predates the column): we cannot know if it stands on a prop of the client's
   world. Basis: none; NexusForever does the same. Status: basis unknown, to
   check with a Dominion character at the Illium terminal.
-- **Still blocked after this:** 14 of 301 quests in the static check, none for
-  want of a spawn: the Support Training quests until #103, six objectives of
-  types 10/14 that name no creature, four location objectives without a map
-  marker, and "Primal Extraction" (CompleteEvent without a marker).
+- **Still blocked after this:** the audit's remaining quests and its 15 quest
+  items. Almost none is for want of a spawn any more: the quest item and
+  prerequisite gaps, the objectives that name no creature or have no map
+  marker, and the handful of givers, receivers and targets left `unplaced`
+  above. Status: designed values, tasks tracked in the coverage audit.
 
 ## Combat Training Room (#103)
 

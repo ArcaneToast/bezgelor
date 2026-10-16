@@ -15,12 +15,12 @@ repeatable or contract quests), both factions. Zones are listed in
 
 | | Count |
 |---|---|
-| Quests in scope | 810 (1392 objectives) |
-| Blocked | 105 (13%) |
-| At risk | 31 (4%) |
-| Ok | 674 (83%) |
-| Path missions | 464, 11 blocked |
-| Quest items | 14 (11 with a use spell), 0 blocked, 0 at risk |
+| Quests in scope | 817 (1397 objectives) |
+| Blocked | 53 (6%) |
+| At risk | 37 (5%) |
+| Ok | 727 (89%) |
+| Path missions | 464, 0 blocked |
+| Quest items | 15 (12 with a use spell), 0 blocked, 0 at risk |
 
 ## Top reasons
 
@@ -28,22 +28,21 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 
 | Reason | Severity | Quests | Missions | Items | Example |
 |---|---|---|---|---|---|
-| `giver_no_spawn` | blocked | 71 | 0 | 0 | givers 46505 (Avra Darkos) have no spawn |
-| `receiver_no_spawn` | blocked | 29 | 0 | 0 | receivers 71088 (Explorer Wennie) have no spawn |
-| `target_no_spawn: activate` | blocked | 18 | 0 | 0 | activate targets 74759 (Dominion Enemies: Aurin), 74760 (Dominion Enemies: Humans), 74761 (Dominion Enemies: Granok) and 5 more have no spawn |
 | `accept_prereq_unsatisfiable` | blocked | 15 | 0 | 0 | quest accept prerequisite 4106 is made of level conditions that no level 1-15 character meets: the quest is retired |
-| `no_giver` | blocked | 12 | 0 | 0 | no creature gives this quest (no questIdGiven), it is not communicator-received and no item starts it |
-| `path_no_spawn` | blocked | 0 | 11 | 0 | targets 53484 (Dead Explorer), 53504 (Dead Explorer), 53505 (Dead Explorer) and 1 more have no spawn |
-| `target_no_spawn: talk` | blocked | 7 | 0 | 0 | talk targets 47749 (Commander Durek) have no spawn |
+| `giver_no_spawn` | blocked | 15 | 0 | 0 | givers 25202 (Air Drop Crate) have no spawn |
+| `no_giver` | blocked | 13 | 0 | 0 | no creature gives this quest (no questIdGiven), it is not communicator-received and no item starts it |
 | `no_rule: ActivateEntity` | blocked | 5 | 0 | 0 | no ObjectiveRules / handler rule for ActivateEntity (type 5), data 0, TargetGroup 0; location objective without a map marker |
+| `target_no_spawn: activate` | blocked | 3 | 0 | 0 | activate targets 74759 (Dominion Enemies: Aurin), 74760 (Dominion Enemies: Humans), 74761 (Dominion Enemies: Granok) and 5 more have no spawn |
 | `no_rule: KillTargetGroups` | blocked | 2 | 0 | 0 | no ObjectiveRules / handler rule for KillTargetGroups (type 8), data 7804, TargetGroup 2278; it names no creature (no data, empty TargetGroup) |
 | `no_rule: VirtualCollect` | blocked | 2 | 0 | 0 | no ObjectiveRules / handler rule for VirtualCollect (type 32), data 907, TargetGroup 0; objective type 32, data 907, TargetGroup 0 |
-| `target_no_spawn: kill` | blocked | 2 | 0 | 0 | kill targets 9799 (Firewalker Jarrok) have no spawn |
+| `receiver_no_spawn` | blocked | 2 | 0 | 0 | receivers 25202 (Air Drop Crate) have no spawn |
+| `target_no_spawn: talk` | blocked | 2 | 0 | 0 | talk targets 47749 (Commander Durek) have no spawn |
 | `activate_prereq_unhandled` | blocked | 1 | 0 | 0 | activation prerequisites of 33548 (Eldan Security Mine) use unhandled prerequisite types 69, 160 |
 | `no_rule: ActivateTargetGroup` | blocked | 1 | 0 | 0 | no ObjectiveRules / handler rule for ActivateTargetGroup (type 23), data 0, TargetGroup 0; it names no creature (no data, empty TargetGroup) |
 | `no_rule: CollectItem` | blocked | 1 | 0 | 0 | no ObjectiveRules / handler rule for CollectItem (type 4), data 0, TargetGroup 0; CollectItem 0 without a TargetGroup (gathering, salvage or crafting) |
 | `no_rule: SucceedCSI` | blocked | 1 | 0 | 0 | no ObjectiveRules / handler rule for SucceedCSI (type 12), data 0, TargetGroup 0; objective type 12, data 0, TargetGroup 0 |
-| `target_too_few_spawns: activate` | at_risk | 34 | 0 | 0 | objective 21342 needs 11 activations of distinct units, but 73677 (Exile Allies: Aurin), 73678 (Exile Allies: Humans), 73679 (Exile Allies: Granok) and 5 more h |
+| `target_no_spawn: kill` | blocked | 1 | 0 | 0 | kill targets 9799 (Firewalker Jarrok) have no spawn |
+| `target_too_few_spawns: activate` | at_risk | 37 | 0 | 0 | objective 21342 needs 11 activations of distinct units, but 73677 (Exile Allies: Aurin), 73678 (Exile Allies: Humans), 73679 (Exile Allies: Granok) and 5 more h |
 | `quest_ability_unhandled_effect: SummonCreature 0x15` | at_risk | 2 | 0 | 0 | quest ability spell 36715 (objective 12879) has effect types no handler runs: SummonCreature 0x15 |
 | `activate_spell_unhandled_effect: ChangeDisplayName 0x52` | at_risk | 1 | 0 | 0 | activate spells of 25036 (Trapped Scanbot) have effect types no handler runs: ChangeDisplayName 0x52 |
 | `activate_spell_unhandled_effect: FacilityModification 0x47` | at_risk | 1 | 0 | 0 | activate spells of 32974 (Deactivated Zeta Agent) have effect types no handler runs: FacilityModification 0x47 |
@@ -55,18 +54,18 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | Zone | Quests | Ok | At risk | Blocked | Path missions | Missions blocked |
 |---|---|---|---|---|---|---|
 | Tutorial (New Player Experience) | 10 | 10 | 0 | 0 | 0 | 0 |
-| Northern Wilds | 36 | 24 | 1 | 11 | 13 | 0 |
-| Everstar Grove | 36 | 26 | 0 | 10 | 13 | 0 |
-| Crimson Isle | 37 | 29 | 0 | 8 | 14 | 0 |
-| Levian Bay | 36 | 24 | 1 | 11 | 13 | 0 |
-| Algoroc | 118 | 104 | 5 | 9 | 60 | 2 |
-| Celestion | 130 | 115 | 7 | 8 | 59 | 0 |
-| Deradune | 146 | 120 | 7 | 19 | 59 | 1 |
-| Ellevar | 116 | 102 | 6 | 8 | 59 | 4 |
-| Galeras (to level 15) | 56 | 50 | 2 | 4 | 79 | 1 |
-| Auroria (to level 15) | 48 | 43 | 2 | 3 | 79 | 2 |
-| Thayd | 23 | 16 | 0 | 7 | 8 | 1 |
-| Illium | 18 | 11 | 0 | 7 | 8 | 0 |
+| Northern Wilds | 36 | 28 | 1 | 7 | 13 | 0 |
+| Everstar Grove | 36 | 29 | 1 | 6 | 13 | 0 |
+| Crimson Isle | 37 | 32 | 0 | 5 | 14 | 0 |
+| Levian Bay | 36 | 29 | 1 | 6 | 13 | 0 |
+| Algoroc | 119 | 109 | 5 | 5 | 60 | 0 |
+| Celestion | 129 | 118 | 8 | 3 | 59 | 0 |
+| Deradune | 153 | 137 | 8 | 8 | 59 | 0 |
+| Ellevar | 116 | 103 | 9 | 4 | 59 | 0 |
+| Galeras (to level 15) | 56 | 54 | 2 | 0 | 79 | 0 |
+| Auroria (to level 15) | 48 | 43 | 2 | 3 | 79 | 0 |
+| Thayd | 23 | 19 | 0 | 4 | 8 | 0 |
+| Illium | 18 | 16 | 0 | 2 | 8 | 0 |
 
 ## Per-quest table
 
@@ -88,16 +87,16 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 3667 | The Tower | 3 | northern_wilds | E | 1 | ok | |
 | 3689 | Body in the Snow | 3 | northern_wilds | E | 0 | ok | |
 | 3895 | Frozen Trophy | 3 | northern_wilds | E | 0 | ok | |
-| 6759 | Base Drop | 3 | northern_wilds | E | 3 | blocked |givers 46505 (Avra Darkos) have no spawn; quest accept prerequisite 4106 is made of level conditions that no level 1-15 character meets: the quest is retired; t |
-| 6760 | Nexus, Ho! | 3 | northern_wilds | E | 4 | blocked |givers 47748 (Queen Myala Everstar) have no spawn; talk targets 62232 (Professor Rhoda Wellspring) have no spawn; activate targets 33710 (Departures Terminal: T |
+| 6759 | Base Drop | 3 | northern_wilds | E | 3 | blocked |quest accept prerequisite 4106 is made of level conditions that no level 1-15 character meets: the quest is retired; talk targets 47749 (Commander Durek) have n |
+| 6760 | Nexus, Ho! | 3 | northern_wilds | E | 4 | ok | |
 | 8961 | Wreckage Refuge | 3 | northern_wilds | E | 0 | ok | |
 | 9071 | Welcome to Northern Wilds | 3 | northern_wilds | E | 0 | blocked |quest accept prerequisite 4106 is made of level conditions that no level 1-15 character meets: the quest is retired |
 | 9112 | Welcome to Northern Wilds | 3 | northern_wilds | E | 0 | ok | |
 | 9116 | Welcome to Northern Wilds | 3 | northern_wilds | E | 0 | ok | |
 | 9125 | Welcome to Northern Wilds | 3 | northern_wilds | E | 0 | blocked |quest accept prerequisite 4106 is made of level conditions that no level 1-15 character meets: the quest is retired |
-| 10065 | Explorers Union | 3 | northern_wilds | E | 0 | blocked |givers 71088 (Explorer Wennie) have no spawn; receivers 71088 (Explorer Wennie) have no spawn |
-| 10066 | Exile Academy of Science | 3 | northern_wilds | E | 0 | blocked |givers 71086 (Scientist Mikael) have no spawn; receivers 71086 (Scientist Mikael) have no spawn |
-| 10067 | The Pioneering League | 3 | northern_wilds | E | 0 | blocked |givers 71085 (Settler Vales) have no spawn; receivers 71085 (Settler Vales) have no spawn |
+| 10065 | Explorers Union | 3 | northern_wilds | E | 0 | ok | |
+| 10066 | Exile Academy of Science | 3 | northern_wilds | E | 0 | ok | |
+| 10067 | The Pioneering League | 3 | northern_wilds | E | 0 | ok | |
 | 10068 | Free Companies of Nexus | 3 | northern_wilds | E | 0 | ok | |
 | 10100 | Treasures within Treasures | 3 | northern_wilds | E | 0 | blocked |quest accept prerequisite 4106 is made of level conditions that no level 1-15 character meets: the quest is retired |
 | 10101 | Treasures within Treasures | 3 | northern_wilds | E | 0 | blocked |quest accept prerequisite 4106 is made of level conditions that no level 1-15 character meets: the quest is retired |
@@ -111,7 +110,7 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 3797 | Securing the Area | 4 | northern_wilds | E | 1 | ok | |
 | 3886 | Fiery Distraction | 4 | northern_wilds | E | 2 | ok | |
 | 4526 | Spatial Anomaly | 4 | northern_wilds | E | 2 | ok | |
-| 8944 | Ability Training 101 | 4 | northern_wilds | E | 0 | blocked |givers 54658 (M.A.C.) have no spawn; receivers 54658 (M.A.C.), 54659 (M.A.C.) have no spawn; quest accept prerequisite 6232 is made of level conditions that no  |
+| 8944 | Ability Training 101 | 4 | northern_wilds | E | 0 | blocked |quest accept prerequisite 6232 is made of level conditions that no level 1-15 character meets: the quest is retired |
 | 8960 | Finding the Primal Disruptor | 4 | northern_wilds | E | 0 | ok | |
 | 3487 | Shellshock! | 5 | northern_wilds | E | 3 | ok | |
 | 3670 | Calm Before the Storm | 5 | northern_wilds | E | 0 | ok | |
@@ -124,8 +123,8 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 6301 | Root Resuscitation | 3 | everstar_grove | E | 2 | ok | |
 | 6302 | Waking Elderoot | 3 | everstar_grove | E | 2 | ok | |
 | 6438 | The Serum is the Life | 3 | everstar_grove | E | 3 | ok | |
-| 6761 | Everstar Grove | 3 | everstar_grove | E | 3 | blocked |givers 46505 (Avra Darkos) have no spawn; quest accept prerequisite 4106 is made of level conditions that no level 1-15 character meets: the quest is retired; t |
-| 6762 | The Ravenous Grove | 3 | everstar_grove | E | 3 | blocked |givers 46505 (Avra Darkos) have no spawn; quest accept prerequisite 4106 is made of level conditions that no level 1-15 character meets: the quest is retired; t |
+| 6761 | Everstar Grove | 3 | everstar_grove | E | 3 | blocked |quest accept prerequisite 4106 is made of level conditions that no level 1-15 character meets: the quest is retired |
+| 6762 | The Ravenous Grove | 3 | everstar_grove | E | 3 | blocked |quest accept prerequisite 4106 is made of level conditions that no level 1-15 character meets: the quest is retired; talk targets 47750 (Victor Lazarin) have no |
 | 7499 | The Arboretum | 3 | everstar_grove | E | 4 | ok | |
 | 8804 | The Arboretum | 3 | everstar_grove | E | 4 | ok | |
 | 8970 | Perils of Alchemy | 3 | everstar_grove | E | 0 | ok | |
@@ -134,16 +133,16 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 9113 | Welcome to Everstar Grove | 3 | everstar_grove | E | 0 | ok | |
 | 9115 | Welcome to Everstar Grove | 3 | everstar_grove | E | 0 | blocked |quest accept prerequisite 4106 is made of level conditions that no level 1-15 character meets: the quest is retired |
 | 9124 | Welcome to Everstar Grove | 3 | everstar_grove | E | 0 | blocked |quest accept prerequisite 4106 is made of level conditions that no level 1-15 character meets: the quest is retired |
-| 10075 | Explorers Union | 3 | everstar_grove | E | 0 | blocked |givers 71088 (Explorer Wennie) have no spawn; receivers 71088 (Explorer Wennie) have no spawn |
-| 10076 | Exile Academy of Science | 3 | everstar_grove | E | 0 | blocked |givers 71086 (Scientist Mikael) have no spawn; receivers 71086 (Scientist Mikael) have no spawn |
-| 10077 | The Pioneering League | 3 | everstar_grove | E | 0 | blocked |givers 71085 (Settler Vales) have no spawn; receivers 71085 (Settler Vales) have no spawn |
+| 10075 | Explorers Union | 3 | everstar_grove | E | 0 | ok | |
+| 10076 | Exile Academy of Science | 3 | everstar_grove | E | 0 | ok | |
+| 10077 | The Pioneering League | 3 | everstar_grove | E | 0 | ok | |
 | 10078 | Free Companies of Nexus | 3 | everstar_grove | E | 0 | ok | |
 | 10137 | Crazy Experiments | 3 | everstar_grove | E | 0 | ok | |
 | 6303 | A Plagued Forest | 4 | everstar_grove | E | 1 | ok | |
 | 6304 | Save the Keepers | 4 | everstar_grove | E | 1 | ok | |
 | 6305 | Queen of the Blight | 4 | everstar_grove | E | 2 | ok | |
 | 6306 | Mender Bender | 4 | everstar_grove | E | 3 | ok | |
-| 6308 | Replanting Campaign | 4 | everstar_grove | E | 1 | blocked |activate targets 46004 (Fertile Ground) have no spawn |
+| 6308 | Replanting Campaign | 4 | everstar_grove | E | 1 | at_risk |objective 9711 needs 3 activations of distinct units, but 46004 (Fertile Ground) have only 2 spawn(s) |
 | 6309 | A Lurking Threat | 4 | everstar_grove | E | 0 | ok | |
 | 7540 | Elderoot's Request | 4 | everstar_grove | E | 2 | ok | |
 | 8784 | Everything You Ever Wanted to Know | 4 | everstar_grove | E | 1 | ok | |
@@ -174,9 +173,9 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 9132 | Welcome to Crimson Isle | 3 | crimson_isle | D | 0 | blocked |givers 53715 (Engineer Zric) have no spawn |
 | 9134 | Welcome to Crimson Isle | 3 | crimson_isle | D | 0 | blocked |givers 53725 (Scout Naharra) have no spawn |
 | 10083 | The Dominion Legions | 3 | crimson_isle | D | 0 | ok | |
-| 10084 | The Royal Collegium | 3 | crimson_isle | D | 0 | blocked |givers 71137 (Scientist Trinix) have no spawn; receivers 71137 (Scientist Trinix) have no spawn |
-| 10085 | The Exploration Society | 3 | crimson_isle | D | 0 | blocked |givers 71138 (Explorer Grubozz) have no spawn; receivers 71138 (Explorer Grubozz) have no spawn |
-| 10086 | The Settlement Authority | 3 | crimson_isle | D | 0 | blocked |givers 71139 (Settler Decima) have no spawn; receivers 71139 (Settler Decima) have no spawn |
+| 10084 | The Royal Collegium | 3 | crimson_isle | D | 0 | ok | |
+| 10085 | The Exploration Society | 3 | crimson_isle | D | 0 | ok | |
+| 10086 | The Settlement Authority | 3 | crimson_isle | D | 0 | ok | |
 | 10139 | The Eldan Enigma | 3 | crimson_isle | D | 0 | ok | |
 | 5582 | Data Grab | 4 | crimson_isle | D | 1 | ok | |
 | 5597 | Dregs and Thieves | 4 | crimson_isle | D | 1 | ok | |
@@ -186,7 +185,7 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 5713 | Search and Seizure | 4 | crimson_isle | D | 1 | ok | |
 | 5728 | The Royal Maw | 4 | crimson_isle | D | 0 | ok | |
 | 6232 | It Smells Worse on the Inside | 4 | crimson_isle | D | 0 | ok | |
-| 9166 | Ability Training 101 | 4 | crimson_isle | D | 0 | blocked |givers 54661 (M.A.C.) have no spawn; receivers 29068 (M.A.C.), 54661 (M.A.C.) have no spawn; quest accept prerequisite 6232 is made of level conditions that no  |
+| 9166 | Ability Training 101 | 4 | crimson_isle | D | 0 | blocked |quest accept prerequisite 6232 is made of level conditions that no level 1-15 character meets: the quest is retired |
 | 5580 | Enforced Radio Silence | 5 | crimson_isle | D | 1 | ok | |
 | 5583 | Heavy Armor | 5 | crimson_isle | D | 2 | ok | |
 | 5594 | Last Resistance | 5 | crimson_isle | D | 3 | ok | |
@@ -201,7 +200,7 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 6171 | Stand and Deliver | 3 | levian_bay | D | 0 | ok | |
 | 6780 | Lighting the Way | 3 | levian_bay | D | 2 | ok | |
 | 6789 | Introduction to the Caretaker | 3 | levian_bay | D | 0 | ok | |
-| 7057 | Ready for the Big Time | 3 | levian_bay | D | 6 | blocked |givers 52557 (Axis Pheydra) have no spawn; talk targets 51117 (Artemis Zin) have no spawn; talk targets 62234 (Chancellor Juro Takigurian) have no spawn; activa |
+| 7057 | Ready for the Big Time | 3 | levian_bay | D | 6 | ok |no ObjectiveRules / handler rule for SucceedCSI (type 12), data 0, TargetGroup 0; objective type 12, data 0, TargetGroup 0 |
 | 8963 | Eldan Transmitter  | 3 | levian_bay | D | 0 | ok | |
 | 8967 | The Wealthy Bones | 3 | levian_bay | D | 0 | ok | |
 | 9126 | Welcome to Levian Bay | 3 | levian_bay | D | 0 | ok | |
@@ -209,9 +208,9 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 9133 | Welcome to Levian Bay | 3 | levian_bay | D | 0 | blocked |givers 53716 (Engineer Zric) have no spawn |
 | 9135 | Welcome to Levian Bay | 3 | levian_bay | D | 0 | blocked |givers 53726 (Scout Naharra) have no spawn |
 | 10087 | The Dominion Legions | 3 | levian_bay | D | 0 | ok | |
-| 10088 | The Royal Collegium | 3 | levian_bay | D | 0 | blocked |givers 71137 (Scientist Trinix) have no spawn; receivers 71137 (Scientist Trinix) have no spawn |
-| 10089 | The Exploration Society | 3 | levian_bay | D | 0 | blocked |givers 71138 (Explorer Grubozz) have no spawn; receivers 71138 (Explorer Grubozz) have no spawn |
-| 10090 | The Settlement Authority | 3 | levian_bay | D | 0 | blocked |givers 71139 (Settler Decima) have no spawn; receivers 71139 (Settler Decima) have no spawn |
+| 10088 | The Royal Collegium | 3 | levian_bay | D | 0 | ok | |
+| 10089 | The Exploration Society | 3 | levian_bay | D | 0 | ok | |
+| 10090 | The Settlement Authority | 3 | levian_bay | D | 0 | ok | |
 | 10140 | The Cube of Knowledge | 3 | levian_bay | D | 0 | ok | |
 | 10510 | Learning to Shop | 3 | levian_bay | D | 1 | blocked |no ObjectiveRules / handler rule for ActivateEntity (type 5), data 0, TargetGroup 0; location objective without a map marker |
 | 5859 | Seizing Control | 4 | levian_bay | D | 6 | ok | |
@@ -222,10 +221,10 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 5960 | Skeech Incursion  | 4 | levian_bay | D | 2 | at_risk |objective 9032 needs 5 activations of distinct units, but 26640 (Skeech Burrow) have only 3 spawn(s) |
 | 5967 | The Mysterious Construct | 4 | levian_bay | D | 0 | ok | |
 | 8826 | The Elder Cube | 4 | levian_bay | D | 1 | ok | |
-| 9034 | Ability Training 101 | 4 | levian_bay | D | 0 | blocked |givers 54662 (M.A.C.) have no spawn; receivers 54662 (M.A.C.) have no spawn; quest accept prerequisite 6232 is made of level conditions that no level 1-15 chara |
+| 9034 | Ability Training 101 | 4 | levian_bay | D | 0 | blocked |quest accept prerequisite 6232 is made of level conditions that no level 1-15 character meets: the quest is retired |
 | 5864 | Unwelcome Guests | 5 | levian_bay | D | 1 | ok | |
 | 5865 | Lost in the Fog | 5 | levian_bay | D | 2 | ok | |
-| 5866 | A Daring Escape | 5 | levian_bay | D | 2 | blocked |givers 50949 (Artemis Zin) have no spawn |
+| 5866 | A Daring Escape | 5 | levian_bay | D | 2 | ok | |
 | 8964 | Girrok Ate My Status Report | 5 | levian_bay | D | 0 | ok | |
 | 3777 | By Leaps and Bounds | 6 | algoroc | E | 3 | ok | |
 | 3780 | Deadstar Annihilation | 6 | algoroc | E | 3 | ok | |
@@ -278,14 +277,14 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 4109 | Stop the Drilling | 9 | algoroc | E | 4 | ok | |
 | 4703 | Gallow's Strife | 9 | algoroc | E | 0 | ok | |
 | 4705 | Vigilante Justice | 9 | algoroc | E | 1 | ok | |
-| 4707 | An Emergency of Granok Proportions | 9 | algoroc | E | 0 | blocked |givers 17635 (Justice Graybank) have no spawn |
+| 4707 | An Emergency of Granok Proportions | 9 | algoroc | E | 0 | ok | |
 | 4713 | Medical Mishap | 9 | algoroc | E | 1 | ok | |
 | 4714 | Miner Savior | 9 | algoroc | E | 2 | ok | |
 | 4764 | A Noble Deed | 9 | algoroc | E | 1 | ok | |
 | 4780 | Sizing Up the Situation | 9 | algoroc | E | 0 | ok | |
-| 4784 | The Justice Assembly | 9 | algoroc | E | 3 | blocked |givers 21348 (Judge Kain) have no spawn; receivers 34932 (Judge Kain's Arm) have no spawn; activate targets 17559 (Cartel Butcher), 17560 (Cartel Grifter), 1755 |
+| 4784 | The Justice Assembly | 9 | algoroc | E | 3 | ok | |
 | 4786 | An Explosive Disruption | 9 | algoroc | E | 4 | ok | |
-| 4789 | The Next Steps | 9 | algoroc | E | 0 | blocked |givers 34932 (Judge Kain's Arm) have no spawn |
+| 4789 | The Next Steps | 9 | algoroc | E | 0 | ok | |
 | 5021 | Fire and Forget | 9 | algoroc | E | 1 | ok | |
 | 5024 | Rotten Roan | 9 | algoroc | E | 1 | ok | |
 | 5234 | Alerting the Judge | 9 | algoroc | E | 0 | ok | |
@@ -299,9 +298,10 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 4785 | Emergency Extraction | 10 | algoroc | E | 3 | ok | |
 | 5034 | The Lurking Terror | 10 | algoroc | E | 1 | ok | |
 | 8857 | Crushing the Crowes | 10 | algoroc | E | 0 | ok | |
+| 9798 | [Dungeon] Academic Excellence | 10 | algoroc | E | 1 | ok | |
 | 3913 | WANTED: Blackpaw [GROUP 2+] | 11 | algoroc | E | 1 | ok | |
 | 3918 | Too Many Girrok! | 11 | algoroc | E | 1 | ok | |
-| 3930 | The Final Showdown | 11 | algoroc | E | 4 | blocked |givers 17635 (Justice Graybank) have no spawn |
+| 3930 | The Final Showdown | 11 | algoroc | E | 4 | ok | |
 | 3939 | Alpha Strike | 11 | algoroc | E | 4 | ok | |
 | 4029 | Choppin' Down Stumpkins | 11 | algoroc | E | 1 | ok | |
 | 4294 | A Call to Arm | 11 | algoroc | E | 1 | ok | |
@@ -379,7 +379,7 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 9025 | An Explorer's Delicacy | 7 | celestion | E | 0 | ok | |
 | 6622 | Preyfinder's Demise | 8 | celestion | E | 1 | ok | |
 | 6626 | End of the Elders | 8 | celestion | E | 2 | ok | |
-| 6627 | Back to Woodhaven | 8 | celestion | E | 0 | blocked |givers 31534 (Arwick Redleaf) have no spawn |
+| 6627 | Back to Woodhaven | 8 | celestion | E | 0 | ok | |
 | 6659 | A Visit to the Doctor | 8 | celestion | E | 0 | ok | |
 | 6660 | Information Extraction | 8 | celestion | E | 4 | ok | |
 | 6661 | Moodie Necropsy | 8 | celestion | E | 1 | ok | |
@@ -400,7 +400,7 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 7002 | Breaking Free | 9 | celestion | E | 3 | at_risk |objective 12801 needs 5 activations of distinct units, but 33127 (Bone Trap), 33255 (Bone Trap) have only 3 spawn(s) |
 | 7003 | Swapping Troubles | 9 | celestion | E | 2 | at_risk |objective 12729 needs 5 activations of distinct units, but 33159 (Burgaska Nest) have only 1 spawn(s) |
 | 7004 | Biting Back | 9 | celestion | E | 1 | ok | |
-| 7005 | Risky Riches | 9 | celestion | E | 1 | blocked |givers 33363 (Treasure Hunter Tuwawi) have no spawn; receivers 33363 (Treasure Hunter Tuwawi) have no spawn; objective 12793 needs 8 activations of distinct uni |
+| 7005 | Risky Riches | 9 | celestion | E | 1 | at_risk |objective 12793 needs 8 activations of distinct units, but 33119 (Loose Rocks) have only 6 spawn(s) |
 | 7006 | On to Sylvan Glade | 9 | celestion | E | 2 | ok | |
 | 7022 | Herbal Remedy | 9 | celestion | E | 1 | ok | |
 | 7023 | Sylvan Test of Spirit | 9 | celestion | E | 6 | at_risk |quest ability spell 36715 (objective 12879) has effect types no handler runs: SummonCreature 0x15 |
@@ -408,7 +408,7 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 7025 | Sylvan Test of Heart | 9 | celestion | E | 5 | ok | |
 | 7055 | Wayfarer's Passage | 9 | celestion | E | 2 | ok | |
 | 7357 | Trials of a Matria | 9 | celestion | E | 2 | ok | |
-| 8759 | Crowning Ceremony | 9 | celestion | E | 2 | blocked |givers 45267 (Consort Yaenna) have no spawn; receivers 45255 (Matria Yaenna) have no spawn |
+| 8759 | Crowning Ceremony | 9 | celestion | E | 2 | ok | |
 | 6968 | Gather the Crew | 10 | celestion | E | 4 | ok | |
 | 6969 | Making Contact | 10 | celestion | E | 6 | ok | |
 | 6970 | Follow the Data | 10 | celestion | E | 6 | ok | |
@@ -417,10 +417,9 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 6973 | Careful Pickings | 10 | celestion | E | 1 | ok | |
 | 6974 | Of Augmentation and Aggression | 10 | celestion | E | 1 | ok | |
 | 6975 | GOOPed! | 10 | celestion | E | 2 | ok | |
-| 7590 | Meet the Explorers Union | 10 | celestion | E | 0 | blocked |givers 45267 (Consort Yaenna), 53243 (Matria Yaenna) have no spawn |
-| 8813 | In Memory | 10 | celestion | E | 3 | blocked |activate targets 46633 (Fern Moonleaf) have no spawn; activate targets 46634 (Saefar Moonleaf) have no spawn |
+| 7590 | Meet the Explorers Union | 10 | celestion | E | 0 | ok | |
+| 8813 | In Memory | 10 | celestion | E | 3 | ok | |
 | 9763 | [Dungeon] Protogames Preparations | 10 | celestion | E | 0 | ok | |
-| 9798 | [Dungeon] Academic Excellence | 10 | celestion | E | 1 | ok | |
 | 6981 | Ghost Intel | 11 | celestion | E | 4 | ok | |
 | 6982 | Reprogramming Interrogation | 11 | celestion | E | 1 | at_risk |activate spells of 32974 (Deactivated Zeta Agent) have effect types no handler runs: FacilityModification 0x47 |
 | 6983 | Sum Zero Aggressor | 11 | celestion | E | 3 | ok | |
@@ -506,7 +505,7 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 10073 | Support Training: Healing | 6 | deradune | D | 2 | at_risk |objective 19176 needs 4 activations of distinct units, but 70966 (M.A.C.) have only 1 spawn(s) |
 | 3171 | The Aurin Enclave | 7 | deradune | D | 1 | ok | |
 | 3179 | Totem Raider | 7 | deradune | D | 2 | ok |no ObjectiveRules / handler rule for VirtualCollect (type 32), data 907, TargetGroup 0; objective type 32, data 907, TargetGroup 0 |
-| 3297 | Eaten! | 7 | deradune | D | 2 | blocked |givers 10278 (Scout Furlo) have no spawn; receivers 10278 (Scout Furlo), 23103 (Scout Furlo) have no spawn |
+| 3297 | Eaten! | 7 | deradune | D | 2 | ok | |
 | 3302 | Mojo Moodies | 7 | deradune | D | 2 | ok | |
 | 3304 | Tamolo's Necromojo | 7 | deradune | D | 1 | ok | |
 | 3316 | Blasphemous Moodies | 7 | deradune | D | 0 | ok | |
@@ -514,7 +513,7 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 5444 | Explosive Mammodin | 7 | deradune | D | 3 | ok | |
 | 5799 | The Staff and the Shaman | 7 | deradune | D | 0 | ok | |
 | 6334 | Surface-to-Air | 7 | deradune | D | 2 | ok | |
-| 6485 | Unstable Accelerite | 7 | deradune | D | 2 | blocked |givers 29576 (Unstable Accelerite) have no spawn; activate targets 29576 (Unstable Accelerite) have no spawn |
+| 6485 | Unstable Accelerite | 7 | deradune | D | 2 | ok | |
 | 6572 | Ability Training 101 [DEPRECATED] | 7 | deradune | D | 0 | blocked |no creature gives this quest (no questIdGiven), it is not communicator-received and no item starts it |
 | 3160 | Cornered Prey | 8 | deradune | D | 6 | at_risk |objective 4114 needs 2 activations of distinct units, but 9768 (Ship Engine) have only 1 spawn(s) |
 | 3162 | Communications Blackout | 8 | deradune | D | 1 | ok | |
@@ -551,8 +550,8 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 5752 | Breaking Eggs | 9 | deradune | D | 1 | ok | |
 | 5758 | Mitey Infestation | 9 | deradune | D | 3 | ok | |
 | 5766 | Caught in a Web | 9 | deradune | D | 1 | ok | |
-| 7016 |  | 9 | deradune | D | 0 | blocked |givers 24627 (Agent Lex) have no spawn |
-| 5509 | Hearts and Minds and Wings | 10 | deradune | D | 1 | blocked |givers 23998 (Lord Voricus) have no spawn |
+| 7016 |  | 9 | deradune | D | 0 | ok | |
+| 5509 | Hearts and Minds and Wings | 10 | deradune | D | 1 | ok | |
 | 5510 | Diplomatic Preparations | 10 | deradune | D | 3 | ok | |
 | 5511 | Hostile Negotiations | 10 | deradune | D | 2 | ok | |
 | 5512 | Rescue the Emissaries | 10 | deradune | D | 0 | ok | |
@@ -567,18 +566,25 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 5822 | Calling All Testers | 10 | deradune | D | 0 | blocked |givers 25811 (Mondo Zax) have no spawn |
 | 7026 | The Hillscourge Horror | 10 | deradune | D | 0 | ok | |
 | 3509 | An Aurin Infestation | 11 | deradune | D | 1 | ok | |
-| 3644 |  | 11 | deradune | D | 1 | blocked |givers 12042 (Risen Draken Warrior) have no spawn |
-| 3645 |  | 11 | deradune | D | 2 | blocked |givers 12210 (Nerid Egg Cluster) have no spawn; no ObjectiveRules / handler rule for CollectItem (type 4), data 0, TargetGroup 0; CollectItem 0 without a Target |
-| 3646 |  | 11 | deradune | D | 2 | blocked |givers 11921 (Agent Lex) have no spawn |
+| 3616 |  | 11 | deradune | D | 2 | ok | |
+| 3617 |  | 11 | deradune | D | 1 | ok | |
+| 3618 |  | 11 | deradune | D | 1 | ok | |
+| 3641 |  | 11 | deradune | D | 0 | ok | |
+| 3642 |  | 11 | deradune | D | 1 | ok | |
+| 3644 |  | 11 | deradune | D | 1 | ok | |
+| 3645 |  | 11 | deradune | D | 2 | blocked |no ObjectiveRules / handler rule for CollectItem (type 4), data 0, TargetGroup 0; CollectItem 0 without a TargetGroup (gathering, salvage or crafting); no Objec |
+| 3646 |  | 11 | deradune | D | 2 | ok | |
+| 3664 |  | 11 | deradune | D | 0 | ok | |
+| 3665 |  | 11 | deradune | D | 0 | blocked |no creature gives this quest (no questIdGiven), it is not communicator-received and no item starts it |
 | 5520 | Demoralize Them | 11 | deradune | D | 1 | ok | |
 | 5521 | Primal Air Energies | 11 | deradune | D | 1 | ok | |
 | 5633 | Into the Wild | 11 | deradune | D | 3 | ok | |
 | 5634 | Wildwood Terraformer | 11 | deradune | D | 4 | ok | |
 | 5650 | The Guardian of the Grove | 11 | deradune | D | 2 | ok | |
-| 7015 | Your Service is Required | 11 | deradune | D | 0 | blocked |givers 24627 (Agent Lex) have no spawn |
+| 7015 | Your Service is Required | 11 | deradune | D | 0 | ok | |
 | 3620 |  | 12 | deradune | D | 1 | ok | |
-| 3624 |  | 12 | deradune | D | 3 | blocked |givers 11904 (Fobo Gim) have no spawn; kill targets 12065 (Boneshiv Deathfist) have no spawn; kill targets 12064 (Boneshiv Techsmith) have no spawn; kill target |
-| 3626 |  | 12 | deradune | D | 3 | blocked |givers 11904 (Fobo Gim) have no spawn |
+| 3624 |  | 12 | deradune | D | 3 | ok | |
+| 3626 |  | 12 | deradune | D | 3 | ok | |
 | 5881 | Conservation Efforts | 12 | deradune | D | 3 | ok | |
 | 5911 | Lost Mammodin | 12 | deradune | D | 2 | ok | |
 | 5914 | Delivering the Bad News | 12 | deradune | D | 5 | ok | |
@@ -588,7 +594,7 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 5924 | A Shocking Solution | 12 | deradune | D | 2 | ok | |
 | 5937 | WANTED: Razorhorn [GROUP 2+]  | 12 | deradune | D | 1 | ok | |
 | 5939 | Razorhorn's Demise | 12 | deradune | D | 0 | ok | |
-| 6037 | Firewalker SOS | 12 | deradune | D | 2 | blocked |givers 33776 (Firewalker Captain) have no spawn; objective 9195 needs 7 activations of distinct units, but 26910 (Councilor Vaelen), 26932 (Vaelen's Holoproject |
+| 6037 | Firewalker SOS | 12 | deradune | D | 2 | at_risk |objective 9195 needs 7 activations of distinct units, but 26910 (Councilor Vaelen), 26932 (Vaelen's Holoprojector), 26953 (Cage Door) and 4 more have only 1 spa |
 | 6045 | Hunting the Mercenary | 12 | deradune | D | 4 | ok | |
 | 6047 | The Root of Treachery | 12 | deradune | D | 2 | ok | |
 | 6052 | Up in Flames | 12 | deradune | D | 1 | ok | |
@@ -602,7 +608,7 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 5905 | Organic Dismemberment | 13 | deradune | D | 3 | ok | |
 | 5907 | The Icing on the Cake | 13 | deradune | D | 1 | ok | |
 | 5908 | Cleaning Up the Lab | 13 | deradune | D | 1 | ok | |
-| 5916 | Emergency Support | 13 | deradune | D | 1 | blocked |givers 12015 (Scientist Gim) have no spawn |
+| 5916 | Emergency Support | 13 | deradune | D | 1 | ok | |
 | 5917 | Getting the Band Back Together | 13 | deradune | D | 3 | ok | |
 | 5918 | Eldan Decryption | 13 | deradune | D | 3 | ok | |
 | 5919 | Hostile Acquisitions | 13 | deradune | D | 1 | ok | |
@@ -618,7 +624,7 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 5988 | Swallowed Supplies | 13 | deradune | D | 1 | ok | |
 | 5992 | Security Sync | 13 | deradune | D | 3 | ok | |
 | 5993 | Fragmented Memory | 13 | deradune | D | 4 | ok | |
-| 6033 | Meet Me Inside | 13 | deradune | D | 0 | blocked |givers 26470 (Artemis Zin) have no spawn |
+| 6033 | Meet Me Inside | 13 | deradune | D | 0 | ok | |
 | 6426 | Expedition: The Steady Traveler | 13 | deradune | D | 1 | ok | |
 | 9129 | The Leg Bone of Shala-Boog | 13 | deradune | D | 1 | ok | |
 | 9165 | The Amenities of Lightreach | 5 | ellevar | D | 5 | ok | |
@@ -651,7 +657,7 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 6601 | Veggie Launcher | 7 | ellevar | D | 5 | ok | |
 | 6779 | No Refunds | 7 | ellevar | D | 5 | ok | |
 | 6807 | Before the Storm | 7 | ellevar | D | 0 | ok | |
-| 6575 | A Healing Hand | 8 | ellevar | D | 2 | blocked |givers 31918 (Guardian Zelcon) have no spawn; objective 10358 needs 6 activations of distinct units, but 34519 (Vigilant Treasure Digger), 30616 (Injured Radian |
+| 6575 | A Healing Hand | 8 | ellevar | D | 2 | at_risk |objective 10358 needs 6 activations of distinct units, but 34519 (Vigilant Treasure Digger), 30616 (Injured Radiant Guard), 30617 (Injured Radiant Guard) and 2  |
 | 6576 | The Storm's Power | 8 | ellevar | D | 1 | at_risk |objective 10373 needs 13 activations of distinct units, but 30817 (Primal Storm Emitter), 30818 (Primal Storm Emitter), 30819 (Primal Storm Emitter) and 2 more  |
 | 6577 | Unfortunate Force | 8 | ellevar | D | 1 | blocked |no ObjectiveRules / handler rule for KillTargetGroups (type 8), data 3513, TargetGroup 0; it names no creature (no data, empty TargetGroup) |
 | 6578 | The Wrath of the High Priest | 8 | ellevar | D | 1 | ok | |
@@ -664,7 +670,7 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 6599 | Shrine of the Masters | 8 | ellevar | D | 0 | ok | |
 | 8830 | WANTED: Unbound Hydroguard [GROUP 2+] | 8 | ellevar | D | 1 | ok | |
 | 6597 | Raving Ravenok | 9 | ellevar | D | 2 | ok | |
-| 6598 | A Bad Snog | 9 | ellevar | D | 1 | blocked |givers 33773 (Agent Varac) have no spawn; receivers 33773 (Agent Varac) have no spawn |
+| 6598 | A Bad Snog | 9 | ellevar | D | 1 | ok | |
 | 6794 | The Sunken Temple [GROUP 2+] | 9 | ellevar | D | 6 | ok | |
 | 6887 | Out For Lunch | 9 | ellevar | D | 1 | ok | |
 | 6888 | Kill Them All... for Science | 9 | ellevar | D | 1 | ok | |
@@ -672,7 +678,7 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 6890 | Lost In The Woods | 9 | ellevar | D | 3 | ok | |
 | 6891 | Bug Zapper | 9 | ellevar | D | 2 | ok | |
 | 6892 | Pincer Business | 9 | ellevar | D | 1 | ok | |
-| 6893 | Egg-Septional Coordination | 9 | ellevar | D | 2 | blocked |givers 32532 (Webwood Taskmaster) have no spawn; receivers 32532 (Webwood Taskmaster) have no spawn; activate targets 32560 (Webwood Larva) have no spawn; no Ob |
+| 6893 | Egg-Septional Coordination | 9 | ellevar | D | 2 | at_risk |objective 12589 needs 7 activations of distinct units, but 32560 (Webwood Larva) have only 1 spawn(s); no ObjectiveRules / handler rule for VirtualCollect (type |
 | 6894 | All Hail the Queen [GROUP 2+] | 9 | ellevar | D | 1 | ok | |
 | 7110 | Priority One Distress Call | 9 | ellevar | D | 2 | ok | |
 | 6908 | Exciting Discoveries | 10 | ellevar | D | 0 | ok | |
@@ -726,7 +732,7 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 6814 | Delayed Delivery | 12 | ellevar | D | 0 | ok | |
 | 6637 | Out of Your Depth | 13 | ellevar | D | 3 | ok | |
 | 6638 | Know Your Enemy | 13 | ellevar | D | 1 | ok | |
-| 6639 | The Collectors | 13 | ellevar | D | 1 | blocked |activate targets 30903 (Dismantled Eldan Component) have no spawn |
+| 6639 | The Collectors | 13 | ellevar | D | 1 | at_risk |objective 10436 needs 8 activations of distinct units, but 30903 (Dismantled Eldan Component) have only 1 spawn(s) |
 | 6640 | Advanced Science | 13 | ellevar | D | 5 | ok | |
 | 6641 | A Narrow Escape | 13 | ellevar | D | 3 | ok | |
 | 6642 | The Leviathan | 13 | ellevar | D | 0 | ok | |
@@ -752,13 +758,13 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 4947 | Crash Site Chaos | 14 | galeras | E | 6 | ok | |
 | 4950 | Change of Plans | 14 | galeras | E | 3 | ok | |
 | 4954 | Defend the Gate | 14 | galeras | E | 1 | ok | |
-| 4955 | Power Restoration | 14 | galeras | E | 5 | blocked |givers 19102 (Matthias Black) have no spawn; receivers 19102 (Matthias Black) have no spawn |
-| 4964 | Galeras Deployment | 14 | galeras | E | 0 | blocked |givers 19712 (Commander Durek) have no spawn |
+| 4955 | Power Restoration | 14 | galeras | E | 5 | ok | |
+| 4964 | Galeras Deployment | 14 | galeras | E | 0 | ok | |
 | 4967 | Battlefield Promotion | 14 | galeras | E | 2 | ok | |
 | 4998 | Cornered! | 14 | galeras | E | 0 | ok | |
 | 5014 | The Focus of Air | 14 | galeras | E | 1 | ok | |
 | 5101 | A Sticky Situation | 14 | galeras | E | 3 | ok | |
-| 5133 | Next of Kin | 14 | galeras | E | 0 | blocked |givers 20265 (Cordelia Bronson) have no spawn; receivers 20265 (Cordelia Bronson) have no spawn |
+| 5133 | Next of Kin | 14 | galeras | E | 0 | ok | |
 | 5182 | Dominion Crash Data | 14 | galeras | E | 1 | ok | |
 | 5183 | Out on a Whim | 14 | galeras | E | 1 | ok | |
 | 5187 | Ammunition Reloaded! | 14 | galeras | E | 1 | ok | |
@@ -790,7 +796,7 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 5205 | Secret Plans: Project Groundswell | 15 | galeras | E | 0 | ok | |
 | 5206 | Secret Plans: Potent Pesticide | 15 | galeras | E | 0 | ok | |
 | 5207 | Evacuate Tempest Refuge | 15 | galeras | E | 1 | ok | |
-| 5259 | Onward! | 15 | galeras | E | 0 | blocked |givers 17946 (Sergeant Kara) have no spawn; receivers 17744 (Sergeant Kara) have no spawn |
+| 5259 | Onward! | 15 | galeras | E | 0 | ok | |
 | 5307 | Delectable Drumsticks | 15 | galeras | E | 1 | ok | |
 | 7120 | WANTED: Stickypaw [GROUP 2+] | 15 | galeras | E | 1 | ok | |
 | 3751 | Citizen Concerns | 14 | auroria | D | 6 | ok | |
@@ -841,18 +847,18 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 5750 | WANTED: Spithra [GROUP 2+] | 15 | auroria | D | 1 | ok | |
 | 5787 | The Rightful Owner | 15 | auroria | D | 0 | ok | |
 | 5973 | Top Tier Taste | 15 | auroria | D | 1 | ok | |
-| 9442 | An Ancient Test | 1 | thayd | E | 4 | blocked |givers 58486 (The Caretaker) have no spawn; no ObjectiveRules / handler rule for ActivateEntity (type 5), data 0, TargetGroup 0; location objective without a ma |
+| 9442 | An Ancient Test | 1 | thayd | E | 4 | blocked |no ObjectiveRules / handler rule for ActivateEntity (type 5), data 0, TargetGroup 0; location objective without a map marker |
 | 9445 | Legend of Nexus | 1 | thayd | E | 1 | ok | |
 | 9153 | A Widow's Closure | 4 | thayd | E | 0 | ok | |
 | 9145 | Cryogenically Frozen Squirg | 6 | thayd | E | 1 | blocked |givers 53849 (Cryogenically Frozen Squirg) have no spawn |
 | 9147 | Genesis Prime Figurine  | 6 | thayd | E | 1 | blocked |givers 53851 (Genesis Prime Figurine) have no spawn |
 | 9717 | Pay Tribute! | 10 | thayd | E | 1 | ok | |
-| 9744 | The Scattered Pyre | 10 | thayd | E | 1 | blocked |givers 67347 (Flaming Gourd) have no spawn; receivers 67356 (Memory of the Burned) have no spawn; activate targets 67348 (Burning Doll) have no spawn |
+| 9744 | The Scattered Pyre | 10 | thayd | E | 1 | ok | |
 | 9760 | Jack Shade's Comin' | 10 | thayd | E | 0 | ok | |
 | 5270 | Travelin' to Thayd | 13 | thayd | E | 1 | ok | |
 | 8750 | To the City of Thayd | 13 | thayd | E | 1 | ok | |
 | 5181 | Exile Express | 14 | thayd | E | 4 | ok | |
-| 5312 | Thayd Awaits | 14 | thayd | E | 2 | blocked |givers 69953 (Tour Guide Jakke) have no spawn |
+| 5312 | Thayd Awaits | 14 | thayd | E | 2 | ok | |
 | 9083 | Chromatic Magnificence | 14 | thayd | E | 1 | ok | |
 | 9160 | Housing of the Future | 14 | thayd | E | 4 | ok | |
 | 9367 | Thayd Tours | 14 | thayd | E | 1 | ok | |
@@ -861,25 +867,25 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 9900 | Thayd Tour: Gate to Galeras | 14 | thayd | E | 2 | ok | |
 | 8834 | Sim Core: A Remarkable Discovery | 15 | thayd | E | 5 | ok | |
 | 9151 | Troubleshoot Sim Core H-01 [GROUP 5+] | 15 | thayd | E | 1 | ok | |
-| 10096 | Alpha Sanctum Expedition | 15 | thayd | E | 4 | blocked |activate targets 71609 (Mysterious Portal) have no spawn |
+| 10096 | Alpha Sanctum Expedition | 15 | thayd | E | 4 | ok | |
 | 10610 | Off to the Races | 15 | thayd | E | 0 | blocked |givers 75865 (Race Recruiter Octane) have no spawn |
 | 10611 | The Greatest Race | 15 | thayd | E | 6 | ok | |
-| 9439 | An Ancient Test | 1 | illium | D | 4 | blocked |givers 58486 (The Caretaker) have no spawn; talk targets 59041 (Artemis Zin) have no spawn; talk targets 58989 (The Caretaker) have no spawn |
+| 9439 | An Ancient Test | 1 | illium | D | 4 | ok | |
 | 9443 | Legend of Nexus | 1 | illium | D | 1 | ok | |
-| 9737 | Pay Tribute! | 10 | illium | D | 1 | blocked |givers 66258 (Effigy Engineer Barnard) have no spawn; receivers 66258 (Effigy Engineer Barnard) have no spawn |
-| 9970 | The Scattered Pyre | 10 | illium | D | 1 | blocked |givers 67347 (Flaming Gourd) have no spawn; receivers 67356 (Memory of the Burned) have no spawn; activate targets 70329 (Burning Doll) have no spawn |
+| 9737 | Pay Tribute! | 10 | illium | D | 1 | ok | |
+| 9970 | The Scattered Pyre | 10 | illium | D | 1 | ok | |
 | 9876 | Traveling to Illium | 13 | illium | D | 1 | ok | |
 | 9877 | To the City of Illium | 13 | illium | D | 1 | ok | |
 | 9102 | Chromatic Magnificence | 14 | illium | D | 1 | ok | |
 | 9159 | Housing of the Future | 14 | illium | D | 4 | ok | |
 | 9368 | Illium Tours | 14 | illium | D | 1 | blocked |activate targets 57065 (Illium Tour Holoprojector) have no spawn |
-| 9878 | Illium Awaits | 14 | illium | D | 2 | blocked |givers 69954 (Tour Guide Aexa) have no spawn |
+| 9878 | Illium Awaits | 14 | illium | D | 2 | ok | |
 | 9902 | Illium Tour: Travel and Trade | 14 | illium | D | 2 | ok | |
 | 9903 | Illium Tour: Equipment and Education | 14 | illium | D | 2 | ok | |
 | 9904 | Illium Tour: Seat of the Empire | 14 | illium | D | 2 | ok | |
 | 8833 | Sim Core: Marvelous Mimicry | 15 | illium | D | 5 | ok | |
 | 9150 | Troubleshoot Sim Core A-01 [GROUP 5+] | 15 | illium | D | 1 | ok | |
-| 10097 | Alpha Sanctum Expedition | 15 | illium | D | 4 | blocked |activate targets 71610 (Mysterious Portal) have no spawn |
+| 10097 | Alpha Sanctum Expedition | 15 | illium | D | 4 | ok | |
 | 10612 | Off to the Races | 15 | illium | D | 0 | blocked |givers 75865 (Race Recruiter Octane) have no spawn |
 | 10613 | The Greatest Race | 15 | illium | D | 6 | ok | |
 
@@ -887,17 +893,7 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 
 | Mission | Name | Zone | Path | Type | Status | Reasons |
 |---|---|---|---|---|---|---|
-| 3180 | OPERATIONS: Rockridge Recovery | algoroc | Explorer | Activate checklist | blocked | targets 53484 (Dead Explorer), 53504 (Dead Explorer), 53505 (Dead Explorer) and 1 more have no spawn |
-| 1029 | ASSASSINATION: Kill the Protector | algoroc | Soldier | Soldier assassinate | blocked | targets 23850 (Eldan Protector Mark II) have no spawn |
-| 1288 | OPERATIONS: Camera Conundrum | deradune | Explorer | Activate checklist | blocked | targets 26421 (Surveillance Camera Station) have no spawn |
-| 1697 | DEMOLITION: Clearing the Air | ellevar | Soldier | Soldier demolition | blocked | targets 30529 (Poisoned Supplies) have no spawn |
-| 1699 | RESCUE OP: All Tangled Up | ellevar | Soldier | Soldier rescue | blocked | targets 30881 (Suspicious Cocoon) have no spawn |
-| 1732 | ASSASSINATION: The Roboticist | ellevar | Soldier | Soldier assassinate | blocked | targets 31173 (Roboticist Anglefin) have no spawn |
-| 1811 | OPERATIONS: Shrine of the Masters | ellevar | Explorer | Activate checklist | blocked | targets 33113 (Logic Console), 33121 (Logic Console), 33122 (Logic Console) and 1 more have no spawn |
-| 3205 | OPERATIONS: Eyes on the Osun | galeras | Explorer | Activate checklist | blocked | targets 53771 (Stealthed Base Station) have no spawn |
-| 1093 | DEMOLITION: Blow up the Bugs | auroria | Soldier | Soldier demolition | blocked | targets 24701 (Listening Device) have no spawn |
-| 1734 | DEMOLITION: Mineral Mayhem | auroria | Soldier | Soldier demolition | blocked | targets 31218 (Load of Ore) have no spawn |
-| 3148 | SWAT: Hard to Swallow | thayd | Soldier | Soldier SWAT | blocked | targets 52638 (Mutated Carrot Sprout), 52636 (Mutated Celery Sprout), 52611 (Mutated Radish Sprout) have no spawn |
+
 
 ## Quest items
 
@@ -905,6 +901,7 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 |---|---|---|---|---|---|
 | 6752 | Eldan Security Shield Generator | 3626 | 23253 | ok |  |
 | 6753 | Exo-Lab042 Datacube | 3626 | 23192 | ok |  |
+| 6819 | Datachron Tracking Program | 3617 | 22990 | ok |  |
 | 6875 | Elemental Matrix | 3626 | 23256 | ok |  |
 | 6883 | Glop Gun | 3651 | 23229 | ok |  |
 | 6912 | Datachron Tracking Program | 3668 | 24037 | ok |  |

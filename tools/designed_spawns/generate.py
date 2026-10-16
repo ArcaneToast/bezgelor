@@ -10,9 +10,17 @@ where the quest says they are, from the client's own tables:
   * objective targets: the objective's map markers (QuestObjective
     worldLocationsIdIndicator00-03, WorldLocation2), one per marker, a ring of
     them around a marker when it needs several;
+  * givers: the receiver location of the quest it is given after (the chain
+    rule), else its own quest's receiver location when the giver is the receiver
+    too, else the first objective's marker;
+  * path mission targets (Assassinate, Demolition, Rescue, SWAT, Explorer
+    ActivateChecklist): the mission's own location rows (PathMission
+    worldLocation2Id00-03);
   * with neither: the quest giver's own spawn (labelled so).
 
-Every entry carries a `basis` (and a `provenance`) saying which of those it used. The result,
+A creature none of those source rows names is written to `unplaced` with the
+reason, never guessed. Every entry carries a `basis` (and a `provenance`) saying
+which of those it used. The result,
 `apps/bezgelor_data/priv/data/designed_spawns.json`, is checked in so that the
 placements can be read, argued with and edited; docs/design/designed-values.md
 ("Designed spawns") records the rules.
@@ -42,6 +50,8 @@ WORLDS = list(FACTION_ENUM_OF_WORLD)
 MAX_LEVEL = 15
 # The zones a character levels through (WorldZone names); chain quests of other zones are not placed.
 LEVELLING_ZONES = {'Northern Wilds', 'Algoroc', 'Celestion', 'Everstar Grove', 'Crimson Isle', 'Levian Bay', 'Deradune', 'Ellevar', 'Galeras', 'Auroria'}
+# The capital cities hold the same faction's low-level quests (the coverage sweep covers them).
+CAPITAL_ZONES = {'Thayd', 'Illium'}
 
 # Designed values (docs/design/designed-values.md "Designed spawns").
 RING_MIN, RING_MAX = 3.0, 12.0   # units from the marker for several spawns on one marker
@@ -59,6 +69,26 @@ ACTIVATE = (5, 9, 12)
 ACTIVATE_GROUP = (14, 23)
 
 
+def display_entries(client_db):
+    """Creature2DisplayGroupEntry rows by display group.
+
+    The first entry of a creature's group is the display info the spawn def carries. Read
+    from the client table when it is present; otherwise from the committed extraction
+    (`Creature2DisplayGroupEntry.json`), so the tool still runs (and is deterministic) on a
+    machine without the retail client tables.
+    """
+    from tbl_extractor import TblExtractor
+    path = os.path.join(client_db, 'Creature2DisplayGroupEntry.tbl')
+    entries = collections.defaultdict(list)
+    if os.path.exists(path):
+        for r in TblExtractor(path).extract():
+            entries[r['creature2DisplayGroupId']].append(r)
+        return entries
+    for g in load('Creature2DisplayGroupEntry.json'):
+        entries[g['ID']] = [{'id': i, 'creature2DisplayInfoId': e[0]} for i, e in enumerate(g.get('entries', []))]
+    return entries
+
+
 def load(name):
     d = json.load(open(DATA + name))
     ks = [k for k in d if k != '_comment']
@@ -71,10 +101,7 @@ def main():
     ap.add_argument('--out', default=DATA + 'designed_spawns.json')
     args = ap.parse_args()
 
-    from tbl_extractor import TblExtractor
-    entries = collections.defaultdict(list)
-    for r in TblExtractor(os.path.join(args.client_db, 'Creature2DisplayGroupEntry.tbl')).extract():
-        entries[r['creature2DisplayGroupId']].append(r)
+    entries = display_entries(args.client_db)
 
     creatures = {}
     for i in range(1, 5):
@@ -92,13 +119,17 @@ def main():
     # (per world: a creature the capture put on another continent is still missing here)
     spawned_ids = collections.defaultdict(set)
     in_world = collections.defaultdict(lambda: collections.defaultdict(list))
+    live_in_world = collections.defaultdict(lambda: collections.defaultdict(list))
+    spawn_areas = collections.defaultdict(list)
     for z in json.load(open(DATA + 'creature_spawns.json'))['zone_spawns']:
         for kind in ('creature_spawns', 'object_spawns', 'resource_spawns'):
             for s in z.get(kind, []):
                 cid = s['creature_id']
                 in_world[z['world_id']][cid].append(s['position'])
+                spawn_areas[cid].append((z['world_id'], s.get('area_id', 0)))
                 if kind == 'creature_spawns' or s.get('entity_type') in (8, 12, 19, 14, 5):
                     spawned_ids[z['world_id']].add(cid)
+                    live_in_world[z['world_id']][cid].append(s['position'])
 
     any_spawned = set().union(*spawned_ids.values())
 
@@ -196,13 +227,20 @@ def main():
         return es[0]['creature2DisplayInfoId'] if es else 0
 
     placed = collections.defaultdict(list)  # (world, cid) -> [position]
+    designed_ids = set()
     out = []
 
     def place(world, cid, pos, zone, quest_id, role, label, respawn):
+        # Never a second unit within a metre of a spawn the world already makes
+        # (captured or this world's designed): two spawns in one place are one too many.
+        for p in list(live_in_world[world].get(cid, [])) + placed[(world, cid)]:
+            if math.dist(tuple(p), tuple(pos)) < 1.0:
+                return
         for p in placed[(world, cid)]:
             if math.dist(p, pos) < NEARBY and role != 'kill':
                 return
         placed[(world, cid)].append(pos)
+        designed_ids.add(cid)
         spawned_ids[world].add(cid)
         in_world[world][cid].append(list(pos))
         c = creatures[cid]
@@ -315,6 +353,27 @@ def main():
             seen += 1
         return None
 
+    def sweep_zone_family(zid):
+        """The audit's zone family: the levelling zones and the capital cities it covers."""
+        seen = 0
+        while zid in zone_rows and seen < 12:
+            n = texts.get(str(zone_rows[zid]['name_text_id']))
+            if n in LEVELLING_ZONES or n in CAPITAL_ZONES:
+                return n
+            zid = zone_rows[zid].get('parent_zone_id')
+            seen += 1
+        return None
+
+    def quest_in_sweep_scope(qid, q):
+        """Is the quest one the coverage sweep covers? (own zone, or a giver/receiver spawn area.)"""
+        if sweep_zone_family(q.get('worldZoneId') or 0) is not None:
+            return True
+        for cid in givers.get(qid, []) + receivers.get(qid, []):
+            for _world, area in spawn_areas.get(cid, []):
+                if sweep_zone_family(area) is not None:
+                    return True
+        return False
+
     recv_of = collections.defaultdict(set)
     for cid, c in creatures.items():
         for q in ids_of(c, 'questIdReceive'):
@@ -332,8 +391,148 @@ def main():
             place(world, gs[0], (loc['position0'], loc['position1'], loc['position2']), loc['worldZoneId'], qid, 'giver',
                   'quest %d giver is its receiver and has no spawn: at the receiver location (WorldLocation2 %d), after quest %d' % (qid, loc['ID'], q['preq_quest0']), 0)
 
+    # Givers, receivers and objective targets no capture ever saw (#308). The static audit names
+    # them by code (`giver_no_spawn`, `receiver_no_spawn`, `target_no_spawn`); here they are found
+    # the same way: a creature of a levelling quest that has no spawn anywhere. Each is placed from
+    # the client's own pointer, in this order:
+    #
+    #   * a receiver: the quest's receiver location;
+    #   * a giver: the receiver location of the quest it is given after (the chain rule above),
+    #     else the quest's own receiver location when the giver is the receiver too, else the first
+    #     objective's map marker;
+    #   * an objective target: the objective's map markers, spread over the marker's radius when it
+    #     needs several (the `count`);
+    #   * a path mission target: the mission's own location (PathMission worldLocation2Id00-03).
+    #
+    # Nothing is guessed: a creature with none of these is listed as unplaced with its reason.
+    spawn_worlds = set(z['world_id'] for z in json.load(open(DATA + 'creature_spawns.json'))['zone_spawns'])
+    # An instance with a spawn file of its own (instances/*.json: the Exile arkship, the New
+    # Player Experience) is placed there, by hand; a designed spawn would stand beside it.
+    instance_worlds = set()
+    for f in sorted(os.listdir(DATA + 'instances')):
+        if f.endswith('.json'):
+            instance_worlds.add(json.load(open(DATA + 'instances/' + f)).get('world_id'))
+    spawn_worlds -= instance_worlds
+    unplaced = []
+
+    def receiver_locations(q):
+        locs = [wl.get(q.get('WorldLocation2IdReceiver', 0))]
+        locs += [wl.get(q.get('worldLocation2IdAltReceiver0%d' % i, 0)) for i in range(3)]
+        return [w for w in locs if w and w['worldId'] in spawn_worlds]
+
+    def objective_markers(o):
+        return [w for w in markers(o) if w['worldId'] in spawn_worlds]
+
+    def first_objective_markers(q):
+        for o in quest_objectives(q):
+            ms = objective_markers(o)
+            if ms:
+                return ms
+        return []
+
+    def in_instance(q):
+        # The quest's own pointers lead into an instance whose spawn file places its creatures.
+        locs = [wl.get(q.get('WorldLocation2IdReceiver', 0))]
+        locs += [w for o in quest_objectives(q) for w in markers(o)]
+        return any(w and w['worldId'] in instance_worlds for w in locs)
+
+    def mark_unplaced(cid, role, quest_id, reason):
+        if role != 'path' and quest_id in quests and in_instance(quests[quest_id]):
+            return
+        unplaced.append({'creature_id': cid, 'role': role, 'quest_id': quest_id, 'reason': reason})
+
+    def place_missing_creatures():
+        before = len(out)
+        # The audit names a quest when *none* of the creature it needs has a spawn, not when one
+        # of several is missing: only then is there nothing in the world to use.
+        def none_spawned(ids):
+            return not any(i in any_spawned or i in designed_ids for i in ids)
+
+        for qid in sorted(quests):
+            q = quests[qid]
+            if (q['conLevel'] > MAX_LEVEL or q['type'] == 5 or q.get('questRepeatPeriodEnum', 0) != 0
+                    or (q.get('flags', 0) & 0x80000)):
+                continue
+            recv_locs = receiver_locations(q)
+            if not quest_in_sweep_scope(qid, q):
+                continue
+            first_markers = first_objective_markers(q)
+
+            # Receivers: the quest's receiver location.
+            qrec = [c for c in receivers.get(qid, []) if c in creatures and c not in TRAINING_ROOM]
+            if qrec and none_spawned(qrec):
+                for cid in qrec:
+                    if cid in designed_ids:
+                        continue
+                    if recv_locs:
+                        w = recv_locs[0]
+                        place(w['worldId'], cid, (w['position0'], w['position1'], w['position2']), w['worldZoneId'], qid, 'receiver',
+                              'quest %d receiver location (WorldLocation2 %d)' % (qid, w['ID']), 0)
+                    else:
+                        mark_unplaced(cid, 'receiver', qid, 'no receiver location in Quest2, and no other source row')
+
+            # Givers: the chain location, the same-creature receiver location, else the first marker.
+            qgiv = [c for c in givers.get(qid, []) if c in creatures and c not in TRAINING_ROOM]
+            if qgiv and none_spawned(qgiv):
+                for cid in qgiv:
+                    if cid in designed_ids:
+                        continue
+                    preq = quests.get(q.get('preq_quest0') or 0)
+                    plocs = receiver_locations(preq) if preq else []
+                    if plocs:
+                        w = plocs[0]
+                        place(w['worldId'], cid, (w['position0'], w['position1'], w['position2']), w['worldZoneId'], qid, 'giver',
+                              'quest %d giver at the receiver location of the quest it follows, %d (WorldLocation2 %d)' % (qid, preq['ID'], w['ID']), 0)
+                    elif cid in receivers.get(qid, []) and recv_locs:
+                        w = recv_locs[0]
+                        place(w['worldId'], cid, (w['position0'], w['position1'], w['position2']), w['worldZoneId'], qid, 'giver',
+                              'quest %d giver is its receiver and has no spawn: at the receiver location (WorldLocation2 %d)' % (qid, w['ID']), 0)
+                    elif first_markers:
+                        w = first_markers[0]
+                        place(w['worldId'], cid, (w['position0'], w['position1'], w['position2']), w['worldZoneId'], qid, 'giver',
+                              'quest %d giver at the first objective marker (WorldLocation2 %d)' % (qid, w['ID']), 0)
+                    else:
+                        mark_unplaced(cid, 'giver', qid, 'no quest it follows with a receiver location, not its own receiver, no objective marker')
+
+            # Objective targets: the objective's markers.
+            for o in quest_objectives(q):
+                role, ids = targets(o)
+                if not role or not ids:
+                    continue
+                ids = [i for i in dict.fromkeys(ids) if i in creatures and i not in TRAINING_ROOM]
+                if not ids or not none_spawned(ids):
+                    continue
+                ids = [i for i in ids if i not in designed_ids]
+                if not ids:
+                    continue
+                mk = objective_markers(o)
+                if not mk:
+                    for cid in ids:
+                        mark_unplaced(cid, role, qid, 'objective %d has no map marker in a world the server spawns' % o['ID'])
+                    continue
+                count = max(o.get('count', 1), 1) if role != 'talk' else 1
+                n = max(min(count, MAX_SPAWNS_PER_OBJECTIVE), len(ids)) if role != 'talk' else len(ids)
+                respawn = 0 if role == 'talk' else RESPAWN_MS
+                for j in range(n):
+                    cid = ids[j % len(ids)]
+                    m = mk[j % len(mk)]
+                    per = sum(1 for k in range(n) if k % len(mk) == j % len(mk))
+                    slot = j // len(mk)
+                    pos = ring((m['position0'], m['position1'], m['position2']), m['radius'], slot, per)
+                    place(m['worldId'], cid, pos, m['worldZoneId'], qid, role,
+                          'objective %d marker WorldLocation2 %d (%s of %d)' % (o['ID'], m['ID'], role, n), respawn)
+        return len(out) - before
+
     # A placed quest giver offers quests of its own, whose receivers and targets
     # may be missing too: go on until nothing new is placed.
+    for _ in range(6):
+        if one_pass() == 0:
+            break
+
+    # The quest creatures no placed giver reaches (the audit's `giver_no_spawn`,
+    # `receiver_no_spawn` and `target_no_spawn`): place them now, and let another pass
+    # give the givers just placed a chance to offer their own quests' targets.
+    place_missing_creatures()
     for _ in range(6):
         if one_pass() == 0:
             break
@@ -352,17 +551,70 @@ def main():
         place(world, beacons[0], tuple(h['location']['position']), w.get('worldZoneId', 0), 0, 'beacon',
               'holdout path mission %s beacon at the mission location (WorldLocation2 %s)' % (mid, h['location'].get('id')), 0)
 
+    # Path mission targets the captures lack (audit `path_no_spawn`): Assassinate, Demolition,
+    # Rescue and SWAT (their target row names the creatures) and Explorer ActivateChecklist
+    # (PathExplorerActivate). The mission's own location rows (PathMission worldLocation2Id00-03)
+    # are where the client draws the mission; several targets spread over them. Only the missions
+    # of the sweep's zones (its episodes' WorldZone), as the audit covers.
+    path_mission_rows = {m['ID']: m for m in load('path_missions.json')}
+    path_episodes = {e['ID']: e for e in load('path_episodes.json')}
+    path_targets = {
+        4: {t['ID']: t for t in load('PathSoldierAssassinate.json')},
+        7: {t['ID']: t for t in load('PathSoldierSWAT.json')},
+        5: {t['ID']: t for t in load('PathSoldierActivate.json')},
+        6: {t['ID']: t for t in load('PathSoldierActivate.json')},
+        17: {t['ID']: t for t in load('PathExplorerActivate.json')},
+    }
+    for mid in sorted(path_mission_rows):
+        m = path_mission_rows[mid]
+        table = path_targets.get(m['pathMissionTypeEnum'])
+        if not table:
+            continue
+        row = table.get(m['objectId'])
+        if not row:
+            continue
+        episode = path_episodes.get(m.get('pathEpisodeId'))
+        if not episode or sweep_zone_family(episode.get('worldZoneId') or 0) is None:
+            continue
+        locs = [wl.get(m.get('worldLocation2Id0%d' % i, 0)) for i in range(4)]
+        locs = [w for w in locs if w and w['worldId'] in spawn_worlds]
+        ids = list(dict.fromkeys([row.get('creature2Id', 0)] + members(row.get('targetGroupId', 0))))
+        ids = [i for i in ids if i in creatures and i not in TRAINING_ROOM]
+        if not ids or any(i in any_spawned or i in designed_ids for i in ids):
+            continue
+        ids = [i for i in ids if i not in designed_ids]
+        if not ids:
+            continue
+        if not locs:
+            for cid in ids:
+                mark_unplaced(cid, 'path', mid, 'path mission %d has no location in a world the server spawns' % mid)
+            continue
+        count = max(row.get('count', 1), 1)
+        n = max(min(count, MAX_SPAWNS_PER_OBJECTIVE), len(ids))
+        for j in range(n):
+            cid = ids[j % len(ids)]
+            w = locs[j % len(locs)]
+            per = sum(1 for k in range(n) if k % len(locs) == j % len(locs))
+            slot = j // len(locs)
+            pos = ring((w['position0'], w['position1'], w['position2']), w['radius'], slot, per)
+            place(w['worldId'], cid, pos, w['worldZoneId'], 0, 'kill' if m['pathMissionTypeEnum'] in (4, 7) else 'activate',
+                  'path mission %d location WorldLocation2 %d (%s of %d)' % (mid, w['ID'], row.get('count'), n),
+                  RESPAWN_MS if m['pathMissionTypeEnum'] in (4, 7) else 0)
+
     out.sort(key=lambda e: (e['world_id'], e['quest_id'], e['creature_id'], e['position']))
+    unplaced.sort(key=lambda e: (e['creature_id'], e['role'], e['quest_id']))
     doc = {
         '_comment': ("Designed spawns for quest creatures the NexusForever world data lacks (#102): "
                      "generated by tools/designed_spawns/generate.py, checked in so the placements can be reviewed and edited. "
                      "Every entry is a designed value (docs/design/designed-values.md, 'Designed spawns'): "
                      "its `basis` says what the position comes from."),
-        'worlds': WORLDS, 'max_level': MAX_LEVEL, 'spawns': out,
+        'worlds': sorted(set(WORLDS) | set(s['world_id'] for s in out)), 'max_level': MAX_LEVEL, 'spawns': out,
+        'unplaced': unplaced,
     }
     json.dump(doc, open(args.out, 'w'), indent=1)
     by_quest = collections.Counter(e['quest_id'] for e in out)
     print('%d spawns for %d quests -> %s' % (len(out), len(by_quest), args.out))
+    print('%d creatures unplaced' % len(unplaced))
     print(collections.Counter(e['role'] for e in out), collections.Counter(e['basis'].split(':')[-1].strip()[:20] if 'guess' in e['basis'] else 'marker/location' for e in out))
 
 
