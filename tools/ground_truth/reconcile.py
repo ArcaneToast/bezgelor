@@ -699,7 +699,7 @@ def md(data):
          'This page compares what Bezgelor holds with the facts harvested from archived retail sources (Jabbithole pages, Dulfy\'s guides and patch notes, all kept by the Internet Archive, and the retail spawn captures of the NexusForever world database; see [ground-truth.md](ground-truth.md) for the sources and how far each can be trusted). '
          'Thank you to everyone who recorded this data while the game was live. Each comparison is **confirmed** (we agree with the source), **contradicted** (both values exist and differ), **filled** (we had nothing, the source has a value) or **no source** (the source says nothing). '
          'The fact store is `apps/bezgelor_data/priv/data/ground_truth/`; the machine-readable result is [ground-truth-reconciliation.json](ground-truth-reconciliation.json). '
-         'Rerun with `python3 -I tools/ground_truth/reconcile.py`.', '',
+         'Updated automatically from the data; see [how](../../tools/ground_truth/README.md).', '',
          '## Coverage', '', table(['What', 'Count'], [(k, '{:,}'.format(v) if isinstance(v, int) else v) for k, v in c.items()]), '',
          'Scope of this pass: every creature spawned in Northern Wilds, Algoroc, Celestion, Everstar Grove, Crimson Isle, Levian Bay and Whitevale, '
          'every creature of a built instance, the vendors among them, and the quests of those zones. '
