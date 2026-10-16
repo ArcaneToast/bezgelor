@@ -17,7 +17,7 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
 
   test "every designed spawn says where its position comes from and names a real creature" do
     for {world, spawns} <- DesignedSpawns.all(), s <- spawns do
-      assert world in [426, 51, 990, 1387, 870, 22]
+      assert world in [426, 51, 990, 1387, 870, 22, 1061, 1537, 1634, 3460]
       assert is_binary(s.label) and s.label != ""
       assert {:ok, _} = BezgelorData.Store.get_creature_full(s.creature_id)
       assert [_, _, _] = s.position
@@ -57,12 +57,18 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
     ids = DesignedSpawns.creature_ids(22)
     for id <- [10_334, 10_137, 31_269, 30_843], do: assert(id in ids, "creature #{id}")
     {_count, cs} = Creatures.load_spawns(Creatures.new(22), [])
-    assert Enum.any?(cs.creatures, fn {_g, c} -> c.entity.creature_id == 10_334 and c.spawn_def.designed end)
+
+    assert Enum.any?(cs.creatures, fn {_g, c} ->
+             c.entity.creature_id == 10_334 and c.spawn_def.designed
+           end)
   end
 
   test "a Soldier holdout's missing beacon stands at the mission's location (Levian Bay 1356: HOLDOUT: Unruly Sentries 26695)" do
     assert 26_695 in DesignedSpawns.creature_ids(1387)
-    assert [%{position: [x, _y, z], label: label}] = Enum.filter(DesignedSpawns.for_world(1387), &(&1.creature_id == 26_695))
+
+    assert [%{position: [x, _y, z], label: label}] =
+             Enum.filter(DesignedSpawns.for_world(1387), &(&1.creature_id == 26_695))
+
     assert_in_delta x, -1710.8, 0.01
     assert_in_delta z, -6054.7, 0.01
     assert label =~ "holdout path mission 1356"
@@ -70,7 +76,10 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
 
   test "a chain quest's giver the captures lack stands at the receiver location (Save the Keepers 6304: Queen Myala Everstar 28789, who then gives Mender Bender 6306)" do
     assert 28_789 in DesignedSpawns.creature_ids(990)
-    assert [%{label: label, quest_id: 6304}] = Enum.filter(DesignedSpawns.for_world(990), &(&1.creature_id == 28_789))
+
+    assert [%{label: label, quest_id: 6304}] =
+             Enum.filter(DesignedSpawns.for_world(990), &(&1.creature_id == 28_789))
+
     assert label =~ "giver is its receiver"
     assert 28_789 in Relations.givers(6306)
   end
@@ -78,5 +87,44 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
   test "the Combat Training Room's creatures are not in the open world (#103)" do
     placed = DesignedSpawns.creature_ids(51)
     for id <- [70_967, 70_975, 71_386], do: refute(id in placed)
+  end
+
+  test "level 1-15 givers, receivers and targets the captures lack get the client's own location (#308)" do
+    # Receiver locations (Quest2 WorldLocation2IdReceiver)
+    assert [%{world_id: 426, position: [x, _y, z]}] =
+             Enum.filter(DesignedSpawns.for_world(426), &(&1.creature_id == 71_088))
+
+    assert_in_delta x, 4111.07, 0.01
+    assert_in_delta z, -5253.89, 0.01
+
+    assert [%{world_id: 426, position: [x2, _y2, z2]}] =
+             Enum.filter(DesignedSpawns.for_world(426), &(&1.creature_id == 54_658))
+
+    assert_in_delta x2, 4334.99, 0.01
+    assert_in_delta z2, -5719.22, 0.01
+
+    # Objective marker (QuestObjective worldLocationsIdIndicator); 46004 gets one per marker
+    assert [%{world_id: 990, position: [x3, _y3, z3]} | _] =
+             Enum.filter(DesignedSpawns.for_world(990), &(&1.creature_id == 46_004))
+
+    assert_in_delta x3, -533.88, 0.01
+    assert_in_delta z3, -3572.42, 0.01
+
+    # Path mission locations (PathMission worldLocation2Id)
+    assert [%{world_id: 51, position: [x4, _y4, z4]}] =
+             Enum.filter(DesignedSpawns.for_world(51), &(&1.creature_id == 23_850))
+
+    assert_in_delta x4, 4837.36, 0.01
+    assert_in_delta z4, -4207.44, 0.01
+
+    assert [%{world_id: 51, position: [x5, _y5, z5]}] =
+             Enum.filter(DesignedSpawns.for_world(51), &(&1.creature_id == 53_484))
+
+    assert_in_delta x5, 3535.93, 0.01
+    assert_in_delta z5, -3143.07, 0.01
+
+    assert 52_611 in DesignedSpawns.creature_ids(51)
+    assert 33_803 in DesignedSpawns.creature_ids(1634)
+    assert 32_560 in DesignedSpawns.creature_ids(22)
   end
 end
