@@ -62,6 +62,10 @@ defmodule BezgelorWorld.Quest.ZoneQuestTest do
     guid
   end
 
+  # Units are told apart by creature and spawn position (the quest log's used-unit
+  # record): two of one creature in a test need two spots.
+  defp offset({x, y, z}, n), do: {x + n * 1.0, y, z}
+
   # A "connection" forwarding each packet the zone sends.
   defp fake_connection do
     test = self()
@@ -215,7 +219,7 @@ defmodule BezgelorWorld.Quest.ZoneQuestTest do
 
     # Free three Trapped Survivors (ClientActivateUnitCast on each: SucceedCSI).
     for n <- 1..3 do
-      survivor = spawn_creature(w, 11070, @yeti_pos, 100, %{faction1: 219, faction2: 219})
+      survivor = spawn_creature(w, 11070, offset(@yeti_pos, n), 100, %{faction1: 219, faction2: 219})
       Instance.activate_unit(zone, guid, survivor)
       assert %{index: 0, completed: ^n} = receive_packet(:server_quest_objective_update)
     end
@@ -454,7 +458,7 @@ defmodule BezgelorWorld.Quest.ZoneQuestTest do
     assert %{quests: %{5593 => %{state: 1, objectives: [1, 0]}}} = MemoryStore.dump(@character_id)
 
     # A different mine is its own disarm (2/3).
-    other = spawn_creature(w, 24_251, @durek_pos, 100, %{faction1: 219, faction2: 219})
+    other = spawn_creature(w, 24_251, offset(@durek_pos, 1), 100, %{faction1: 219, faction2: 219})
     Instance.activate_unit(zone, guid, other)
 
     assert %{quest_id: 5593, index: 0, completed: 2} =

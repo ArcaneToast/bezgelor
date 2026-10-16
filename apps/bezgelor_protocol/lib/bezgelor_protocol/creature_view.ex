@@ -45,6 +45,7 @@ defmodule BezgelorProtocol.CreatureView do
     session_data =
       session_data
       |> Map.put(:visible_creatures, guids)
+      |> Map.delete(:hidden_creatures)
       |> Map.put(:last_view_sync, {position, now()})
 
     {packets, session_data}
@@ -124,7 +125,11 @@ defmodule BezgelorProtocol.CreatureView do
 
     keep = MapSet.new(in_view, & &1.entity.guid)
 
-    entering = Enum.reject(near, fn {guid, _} -> MapSet.member?(known, guid) end)
+    hidden = session_data[:hidden_creatures] || MapSet.new()
+
+    # (A unit the zone hid from this player, a quest object they used up, stays out.)
+    entering =
+      Enum.reject(near, fn {guid, _} -> MapSet.member?(known, guid) or MapSet.member?(hidden, guid) end)
     leaving = Enum.reject(known, &MapSet.member?(keep, &1))
 
     Enum.each(entering, fn {guid, creature} ->

@@ -106,6 +106,15 @@ defmodule BezgelorWorld.Tutorial.NpeFlowTest do
              "the player: health #{me.health} at #{inspect(me.position)}"
   end
 
+  # ClientActivateUnitCast on a unit. The activation counts when its activate spell
+  # succeeds, so this waits for the cast (up to 2 s here) to end before the player
+  # moves on: moving cancels a cast with a cast time.
+  defp use_unit(zone, guid, unit) do
+    Instance.activate_unit(zone, guid, unit)
+    Process.sleep(2_300)
+    _ = Instance.info(zone)
+  end
+
   # A Departures Terminal's activate spell is a ClientSideInteraction (yes/no):
   # the activation starts the player's cast (ServerSpellStart opens the window),
   # nothing moves until the client answers; "no" fails the cast, "yes" departs.
@@ -162,9 +171,9 @@ defmodule BezgelorWorld.Tutorial.NpeFlowTest do
 
     # Part two: the jump platform, the hoverboard projector, the ride's end, the Combat Projector.
     move(zone, guid, {57.4, -847.1, -504.7})
-    Instance.activate_unit(zone, guid, unit(zone, 73_419, {55.9, -848.9, -501.2}))
+    use_unit(zone, guid, unit(zone, 73_419, {55.9, -848.9, -501.2}))
     move(zone, guid, {48.0, -830.3, 156.5})
-    Instance.activate_unit(zone, guid, unit(zone, 73_735, {48.0, -830.3, 156.5}))
+    use_unit(zone, guid, unit(zone, 73_735, {48.0, -830.3, 156.5}))
     await_state(id, 10_527, 3)
 
     # The combat simulation: teleport, the combat cinematic, "accept the quest from Dorian".
@@ -189,7 +198,7 @@ defmodule BezgelorWorld.Tutorial.NpeFlowTest do
     kill(zone, guid, 73_464, {-131.1, -875.2, 333.3}, 5)
     for {creature, at} <- [{73_463, {-70.4, -868.6, 383.6}}, {73_667, {-87.9, -868.7, 414.0}}, {73_668, {-119.4, -868.8, 425.0}}] do
       move(zone, guid, at)
-      Instance.activate_unit(zone, guid, unit(zone, creature, at, 10.0))
+      use_unit(zone, guid, unit(zone, creature, at, 10.0))
     end
 
     kill(zone, guid, 73_494, {-110.0, -864.7, 485.0}, 2)
@@ -200,7 +209,7 @@ defmodule BezgelorWorld.Tutorial.NpeFlowTest do
     move(zone, guid, dorian)
     Instance.quest_accept(zone, guid, 10_525)
     await_state(id, 10_525, 1)
-    Instance.activate_unit(zone, guid, unit(zone, 73_741, {-176.4, -848.0, 626.1}, 20.0))
+    use_unit(zone, guid, unit(zone, 73_741, {-176.4, -848.0, 626.1}, 20.0))
     skyplot = await_teleport()
     assert skyplot.position == {1399.85, -494.3, 238.02}
     move(zone, guid, skyplot.position)
@@ -224,7 +233,7 @@ defmodule BezgelorWorld.Tutorial.NpeFlowTest do
     Instance.quest_accept(zone, guid, 10_540)
     await_state(id, 10_540, 1)
     move(zone, guid, {1373.3, -494.3, 149.9})
-    Instance.activate_unit(zone, guid, unit(zone, 73_743, {1373.3, -494.3, 149.9}, 20.0))
+    use_unit(zone, guid, unit(zone, 73_743, {1373.3, -494.3, 149.9}, 20.0))
     solitude = await_teleport()
     move(zone, guid, solitude.position)
     await_state(id, 10_540, 2)
@@ -238,7 +247,7 @@ defmodule BezgelorWorld.Tutorial.NpeFlowTest do
 
     for {creature, at} <- [{73_498, {577.8, -426.0, 234.0}}, {74_745, {539.5, -426.0, 262.7}}, {74_746, {513.2, -426.0, 257.4}}] do
       move(zone, guid, at)
-      Instance.activate_unit(zone, guid, unit(zone, creature, at, 10.0))
+      use_unit(zone, guid, unit(zone, creature, at, 10.0))
     end
 
     await_state(id, 10_519, 2)
@@ -262,7 +271,7 @@ defmodule BezgelorWorld.Tutorial.NpeFlowTest do
     assert eventually(fn -> creatures_of(zone, 73_499, {429.3, -388.9, 253.8}, 60.0) != [] end, 2_000)
     kill(zone, guid, 73_499, {429.3, -388.9, 253.8}, 1)
     move(zone, guid, {389.0, -383.6, 251.6})
-    Instance.activate_unit(zone, guid, unit(zone, 73_745, {389.0, -383.7, 251.6}, 10.0))
+    use_unit(zone, guid, unit(zone, 73_745, {389.0, -383.7, 251.6}, 10.0))
     docking = await_teleport()
     move(zone, guid, docking.position)
     await_state(id, 10_520, 2)
@@ -290,7 +299,7 @@ defmodule BezgelorWorld.Tutorial.NpeFlowTest do
   test "the Hoverboard Projector's activation casts the hoverboard's SummonMount", %{id: id, zone: zone} do
     # Part two, at the projector: quest 10532 accepted with the jump steps done.
     MemoryStore.save_quest(id, %{id: 10_527, state: 3, flags: 0, objectives: [], reset: nil})
-    MemoryStore.save_quest(id, %{id: 10_532, state: 1, flags: 0, objectives: [], reset: nil})
+    MemoryStore.save_quest(id, %{id: 10_532, state: 1, flags: 0, objectives: [1, 1, 0, 0, 0], reset: nil})
 
     guid =
       enter(zone, connection(),
@@ -315,7 +324,7 @@ defmodule BezgelorWorld.Tutorial.NpeFlowTest do
                Enum.any?(collect_packets(0), fn {op, _} -> op == :server_vehicle_passenger_add end)
            end, 5_000)
 
-    assert eventually(fn -> get_in(quest(id, 10_532), [:objectives]) != nil end, 3_000)
+    assert eventually(fn -> Enum.at(quest(id, 10_532).objectives, 2) == 1 end, 3_000)
     _ = cast_id
   end
 
@@ -340,7 +349,7 @@ defmodule BezgelorWorld.Tutorial.NpeFlowTest do
 
     for {creature, at} <- [{73_463, {73.0, -872.1, 357.6}}, {73_667, {53.5, -872.1, 374.5}}, {73_668, {43.1, -872.1, 395.2}}] do
       move(zone, guid, at)
-      Instance.activate_unit(zone, guid, unit(zone, creature, at, 10.0))
+      use_unit(zone, guid, unit(zone, creature, at, 10.0))
     end
 
     kill(zone, guid, 74_862, {97.5, -864.2, 427.4}, 2)

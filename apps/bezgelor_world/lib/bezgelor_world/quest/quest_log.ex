@@ -122,14 +122,22 @@ defmodule BezgelorWorld.Quest.QuestLog do
           |> Enum.take(count)
           |> then(&(&1 ++ List.duplicate(0, count - length(&1))))
 
-        {id,
-         %{
-           id: id,
-           state: quest.state,
-           flags: Map.get(quest, :flags, 0),
-           objectives: objectives,
-           reset: Map.get(quest, :reset)
-         }}
+        normalised = %{
+          id: id,
+          state: quest.state,
+          flags: Map.get(quest, :flags, 0),
+          objectives: objectives,
+          reset: Map.get(quest, :reset)
+        }
+
+        # The units that advanced its objectives (`objective_update_by_unit/4`).
+        normalised =
+          case Map.get(quest, :used_units) do
+            [_ | _] = used -> Map.put(normalised, :used_units, used)
+            _ -> normalised
+          end
+
+        {id, normalised}
       end
 
     %__MODULE__{quests: quests}
@@ -141,6 +149,22 @@ defmodule BezgelorWorld.Quest.QuestLog do
     case Map.get(quests, quest_id) do
       nil -> nil
       quest -> quest.state
+    end
+  end
+
+  @doc """
+  Is objective `index` of the quest one the player can advance now: the quest is Accepted,
+  the objective unfinished and not waiting on a sequential step before it?
+  """
+  @spec objective_active?(t(), non_neg_integer(), non_neg_integer()) :: boolean()
+  def objective_active?(%__MODULE__{quests: quests}, quest_id, index) do
+    with %{state: @accepted} = quest <- Map.get(quests, quest_id),
+         {:ok, info} <- Info.get(quest_id),
+         %{} = objective <- Enum.at(info.objectives, index) do
+      not complete?(objective, Enum.at(quest.objectives, index, 0)) and
+        can_update?(quest, info, objective, index)
+    else
+      _ -> false
     end
   end
 
@@ -415,6 +439,76 @@ defmodule BezgelorWorld.Quest.QuestLog do
   end
 
   @doc """
+  `objective_update_matching/3` for an activation of the unit `unit_key`: an
+  objective that this unit already advanced for the player (`quest.used_units`)
+  is skipped, and every objective that moves records the unit, so pressing one
+  unit N times credits an N-count objective once while a later objective of the
+  same quest (Veggie Cannon, quest 2716: four steps on one unit) can still use
+  it. The record is part of the quest map, so it is saved with the progress and
+  goes with the quest when it is completed or abandoned.
+  """
+  @spec objective_update_by_unit(t(), (non_neg_integer(), map() -> boolean()), integer(), term()) ::
+          {:ok, t(), [event()]}
+  def objective_update_by_unit(log, match?, progress, unit_key) do
+    update_active(log, fn quest, info ->
+      quest_objective_update(
+        quest,
+        info,
+        fn o -> match?.(quest.id, o) and not unit_used?(quest, o.id, unit_key) end,
+        &apply_progress(&1, &2, progress),
+        unit_key
+      )
+    end)
+  end
+
+  @doc "Did `ref` already advance objective `objective_id` of `quest`, not longer ago than its period?"
+  @spec unit_used?(map(), non_neg_integer(), term()) :: boolean()
+  def unit_used?(quest, objective_id, ref) do
+    key = ref_key(ref)
+    now = System.system_time(:millisecond)
+
+    Enum.any?(Map.get(quest, :used_units, []), fn {o, k, at} ->
+      o == objective_id and k == key and live?(at, ref_period(ref), now)
+    end)
+  end
+
+  @doc "Does any record of `quest` hold `ref` (any objective), still within its period?"
+  @spec unit_recorded?(map(), term()) :: boolean()
+  def unit_recorded?(quest, ref) do
+    key = ref_key(ref)
+    now = System.system_time(:millisecond)
+
+    Enum.any?(Map.get(quest, :used_units, []), fn {_o, k, at} ->
+      k == key and live?(at, ref_period(ref), now)
+    end)
+  end
+
+  @doc "ms until the earliest live record of `ref` in `quest` runs out, or nil."
+  @spec unit_expires_in(map(), term()) :: non_neg_integer() | nil
+  def unit_expires_in(quest, ref) do
+    key = ref_key(ref)
+    now = System.system_time(:millisecond)
+    period = ref_period(ref)
+
+    times =
+      for {_o, k, at} <- Map.get(quest, :used_units, []),
+          k == key and period != :infinity and live?(at, period, now),
+          do: at + period - now
+
+    Enum.min(times, fn -> nil end)
+  end
+
+  # A unit reference is its key, or `{key, period_ms}`: a record holds for the unit's
+  # respawn period from the moment it was made (wall-clock ms, saved with the quest), then
+  # the unit counts again, as in retail where a used-up unit goes and comes back.
+  defp ref_key({key, period}) when is_integer(period), do: key
+  defp ref_key(key), do: key
+  defp ref_period({_key, period}) when is_integer(period), do: period
+  defp ref_period(_key), do: :infinity
+  defp live?(_at, :infinity, _now), do: true
+  defp live?(at, period, now), do: now - at < period
+
+  @doc """
   Set the progress of every matching active objective to `value` (capped at its
   count; it can go down while the quest is Accepted). For objectives that track
   something the player has, such as CollectItem's items in the inventory.
@@ -446,7 +540,9 @@ defmodule BezgelorWorld.Quest.QuestLog do
     |> then(fn {log, events} -> {:ok, log, events} end)
   end
 
-  defp quest_objective_update(%{state: @accepted} = quest, info, match?, progress_fun) do
+  defp quest_objective_update(quest, info, match?, progress_fun, unit_key \\ nil)
+
+  defp quest_objective_update(%{state: @accepted} = quest, info, match?, progress_fun, unit_key) do
     objectives = Enum.with_index(info.objectives)
 
     # Reverse index order, so that sequential steps aren't completed by the same action.
@@ -471,6 +567,7 @@ defmodule BezgelorWorld.Quest.QuestLog do
 
           true ->
             quest = %{quest | objectives: List.replace_at(quest.objectives, index, new)}
+            quest = if unit_key == nil, do: quest, else: use_unit(quest, objective.id, unit_key)
             {quest, events ++ [objective_packet(quest, index, new)]}
         end
       end)
@@ -490,7 +587,16 @@ defmodule BezgelorWorld.Quest.QuestLog do
   end
 
   # Achieved quests don't progress.
-  defp quest_objective_update(quest, _info, _match?, _progress_fun), do: {quest, []}
+  defp quest_objective_update(quest, _info, _match?, _progress_fun, _unit_key), do: {quest, []}
+
+  defp use_unit(quest, objective_id, ref) do
+    key = ref_key(ref)
+    entry = {objective_id, key, System.system_time(:millisecond)}
+
+    Map.update(quest, :used_units, [entry], fn used ->
+      Enum.reject(used, fn {o, k, _at} -> o == objective_id and k == key end) ++ [entry]
+    end)
+  end
 
   @doc """
   Whether objective `index` can progress: a sequential objective waits for the
@@ -591,7 +697,7 @@ defmodule BezgelorWorld.Quest.QuestLog do
       case Map.get(log.quests, quest_id) do
         %{state: state} = quest when state in @active_states or state in @inactive_states ->
           if can_abandon?(quest, info) do
-            quest = %{quest | objectives: Enum.map(quest.objectives, fn _ -> 0 end)}
+            quest = %{quest | objectives: Enum.map(quest.objectives, fn _ -> 0 end)} |> Map.delete(:used_units)
 
             # A quest a communicator call delivers goes back to Mentioned, so
             # it can be accepted again from the call (NexusForever QuestAbandon).
@@ -690,7 +796,7 @@ defmodule BezgelorWorld.Quest.QuestLog do
         for {item_id, count} <- Info.pushed_items(info) ++ collected,
             do: {:take_item, item_id, count}
 
-      quest = %{quest | state: @completed, reset: next_reset(Info.repeat_period(info), now(ctx))}
+      quest = %{quest | state: @completed, reset: next_reset(Info.repeat_period(info), now(ctx))} |> Map.delete(:used_units)
 
       {:ok, put_quest(log, quest),
        pre_events ++ reclaim ++ reward_events ++ [state_change(quest), {:complete, quest}]}

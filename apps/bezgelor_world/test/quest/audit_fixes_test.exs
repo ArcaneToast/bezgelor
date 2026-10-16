@@ -110,7 +110,9 @@ defmodule BezgelorWorld.Quest.AuditFixesTest do
     guid = enter(zone, @aurin_pos)
 
     for {creature_id, n} <- [{31009, 1}, {31010, 2}, {31009, 3}, {31010, 4}] do
-      aurin = spawn_creature(zone, creature_id, @aurin_pos, %{entity_type: 10})
+      # (Units are told apart by creature and spawn position: each at its own spot.)
+      {x, y, z} = @aurin_pos
+      aurin = spawn_creature(zone, creature_id, {x + n * 1.0, y, z}, %{entity_type: 10})
       Instance.activate_unit(zone, guid, aurin, :plain)
       assert {6623, 0, ^n} = objective_update()
     end

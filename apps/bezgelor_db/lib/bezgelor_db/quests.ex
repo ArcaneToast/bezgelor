@@ -199,9 +199,9 @@ defmodule BezgelorDb.Quests do
   Upsert a quest's state, objective progress and QuestStateFlags.
   `state` is :accepted, :complete or :failed.
   """
-  @spec save_quest_state(integer(), integer(), atom(), [non_neg_integer()], non_neg_integer()) ::
+  @spec save_quest_state(integer(), integer(), atom(), [non_neg_integer()], non_neg_integer(), [map()]) ::
           {:ok, Quest.t()} | {:error, term()}
-  def save_quest_state(character_id, quest_id, state, objectives, flags) do
+  def save_quest_state(character_id, quest_id, state, objectives, flags, used_units \\ []) do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     progress = %{
@@ -211,6 +211,9 @@ defmodule BezgelorDb.Quests do
         |> Enum.map(fn {current, index} -> %{"index" => index, "current" => current} end),
       "state_flags" => flags
     }
+
+    # The units that advanced objectives (JSON maps, `used_units` of the quest log).
+    progress = if used_units == [], do: progress, else: Map.put(progress, "used_units", used_units)
 
     case get_quest(character_id, quest_id) do
       nil ->

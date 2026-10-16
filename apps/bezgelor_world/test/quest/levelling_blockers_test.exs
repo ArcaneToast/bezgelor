@@ -319,6 +319,17 @@ defmodule BezgelorWorld.Quest.LevellingBlockersTest do
       {:ok, effect} = Store.get(:spell4_effects, 199_297)
       assert effect.dataBits00 == 6612 and effect.dataBits01 == 3
 
+      # The row's target prerequisite is IsObjectiveActive (43): the quest is at step 3,
+      # the three before it done (Mix-O-Matic).
+      {:ok, quest_info} = Info.get(6612)
+
+      progress =
+        quest_info.objectives
+        |> Enum.with_index()
+        |> Enum.map(fn {o, i} -> if i < 3, do: Info.max_progress(o), else: 0 end)
+
+      log = QuestLog.new([%{id: 6612, state: 1, flags: 0, objectives: progress, reset: nil}])
+
       unit = fn guid, type ->
         %{
           guid: guid,
@@ -329,7 +340,7 @@ defmodule BezgelorWorld.Quest.LevellingBlockersTest do
           max_health: 1000,
           alive?: true,
           position: {0.0, 0.0, 0.0},
-          quests: QuestLog.new(),
+          quests: log,
           vitals: %{},
           auras: [],
           spells: %{}

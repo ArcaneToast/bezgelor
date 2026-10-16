@@ -28,6 +28,14 @@ defmodule BezgelorWorld.Spell.Caster do
       multiphase phase) and was not interrupted; `target_guids` are the units that last
       execution hit. Sent after the `:spell_success` of that execution, only for
       creature casters (encounter scripts: `on_cast_completed`)
+    * `{:unit_activated, player_guid, unit_guid}` - an Activate effect (0x07) of a
+      player's spell hit a creature: the activation succeeded, so it counts (quest,
+      path and activity objectives, scripts, lore). Once per activation cast: a cast
+      started by ClientActivateUnitCast (`activate_unit` in the request) whose spell has
+      Activate row naming the unit emits it at the cast's first execution instead.
+    * `{:quest_advance_by_unit, target_guid, quest_id, objective_index, amount, unit_guid}` -
+      `:quest_advance_step` of an activation cast (below) that hits the player: the step
+      counts the activated unit once, as the activation's own credit does
     * `{:quest_advance_step, target_guid, quest_id, objective_index, amount}` - a
       QuestAdvanceObjective effect (0x2A) hit a unit: that player's quest objective at
       that index of the quest advances
@@ -164,6 +172,10 @@ defmodule BezgelorWorld.Spell.Caster do
   # a float (0.25 for the class resurrection spells 30330, 42838-42840).
   @effect_resurrect 0x10
   @effect_quest_advance_objective 0x2A
+  # Activate: on every activate spell of a unit (Spell4IdActivate00..03 of
+  # Creature2: 8,194 of 8,658 spells have the row, always on the primary target,
+  # targetFlags 2). When the spell succeeds on the unit, the unit was used.
+  @effect_activate 0x07
   @effect_teleport 0x41
   @effect_rapid_transport 0x8B
   # HousingTeleport (NexusForever SpellEffectType 0x16, no handler): Recall -
@@ -212,7 +224,8 @@ defmodule BezgelorWorld.Spell.Caster do
             queued: %{},
             thresholds: %{},
             charges: %{},
-            finishing: %{}
+            finishing: %{},
+            activated: []
 
   @type t :: %__MODULE__{
           global_cooldowns: %{channel() => integer()},
@@ -221,7 +234,8 @@ defmodule BezgelorWorld.Spell.Caster do
           queued: %{channel() => request()},
           thresholds: %{non_neg_integer() => map()},
           charges: %{non_neg_integer() => map()},
-          finishing: %{pos_integer() => finishing()}
+          finishing: %{pos_integer() => finishing()},
+          activated: [{pos_integer(), non_neg_integer()}]
         }
 
   @typedoc """
@@ -265,6 +279,9 @@ defmodule BezgelorWorld.Spell.Caster do
           | {:spell_success, non_neg_integer(), [non_neg_integer()]}
           | {:spell_completed, non_neg_integer(), [non_neg_integer()]}
           | {:quest_advance_step, non_neg_integer(), non_neg_integer(), non_neg_integer(), pos_integer()}
+          | {:quest_advance_by_unit, non_neg_integer(), non_neg_integer(), non_neg_integer(), pos_integer(),
+             non_neg_integer()}
+          | {:unit_activated, non_neg_integer(), non_neg_integer()}
           | {:title_grant, non_neg_integer(), non_neg_integer()}
           | {:appearance_effect, non_neg_integer(), atom(), non_neg_integer()}
           | {:schedule_recharge, non_neg_integer(), non_neg_integer()}
@@ -348,10 +365,15 @@ defmodule BezgelorWorld.Spell.Caster do
       # started too and the two ran concurrently - the client rendered the
       # half-second cast the player saw (bez-ykw).
       {caster, cancel_actions} =
-        if user_initiated?(cast_request) do
-          cancel_pending_of_base(caster, spell4.base_spell_id, now)
-        else
-          {caster, []}
+        cond do
+          user_initiated?(cast_request) ->
+            cancel_pending_of_base(caster, spell4.base_spell_id, now)
+
+          is_integer(Map.get(cast_request, :activate_unit)) ->
+            cancel_pending_activation(caster, cast_request.activate_unit)
+
+          true ->
+            {caster, []}
         end
 
       cast_id = next_cast_id()
@@ -777,14 +799,29 @@ defmodule BezgelorWorld.Spell.Caster do
     {caster, actions}
   end
 
+  # A new activation replaces the activation cast still in flight (or CSI window open),
+  # whatever its unit: one press can't count twice, a unit's effects (a summoned mount)
+  # can't run twice, and clicking five survivors doesn't start five casts that all finish.
+  defp cancel_pending_activation(%__MODULE__{pending: pending} = caster, _unit_id) do
+    {cancelled, kept} =
+      Enum.split_with(pending, fn {_id, cast} ->
+        # (An instant cast only waits for its own scheduling: a click right after it is
+        # another click, not a replacement.)
+        is_integer(Map.get(cast, :activate_unit)) and
+          (cast.spell4.cast_time > 0 or Map.get(cast, :csi) == :waiting)
+      end)
+
+    actions = for {id, _cast} <- cancelled, do: interrupted(id, @cast_result_spell_cancelled)
+    {%{caster | pending: Map.new(kept)}, actions}
+  end
+
   @doc """
   The client answered a ClientSideInteraction cast (castMethod 5:
   ClientSpellClientSideInteraction after the yes/no or minigame window that
   ServerSpellStart opened, client 0x14053dd00): on success the cast executes
-  (ServerSpellGo, its effects) and, when it was a unit's activate spell,
-  `{:csi_succeeded, unit_id, spell4_id}` follows for the zone (the activation
-  counts); otherwise it ends with ServerSpellInterrupted1
-  (ClientSideInteractionFail).
+  (ServerSpellGo, its effects; for a unit's activate spell its Activate effect
+  makes the activation count, `{:unit_activated, player, unit}`); otherwise it
+  ends with ServerSpellInterrupted1 (ClientSideInteractionFail).
   """
   @spec client_side_interaction(t(), pos_integer(), boolean(), map(), integer(), world()) :: {t(), [action()]}
   def client_side_interaction(%__MODULE__{} = caster, cast_id, success?, unit, now, world \\ %{}) do
@@ -792,8 +829,7 @@ defmodule BezgelorWorld.Spell.Caster do
       %{csi: :waiting} = cast when success? ->
         cast = %{cast | csi: :done}
         caster = %{caster | pending: Map.put(caster.pending, cast_id, cast)}
-        {caster, actions} = execute_step(caster, cast_id, cast, unit, now, world)
-        {caster, actions ++ if(cast.csi_unit, do: [{:csi_succeeded, cast.csi_unit, cast.spell4.id}], else: [])}
+        execute_step(caster, cast_id, cast, unit, now, world)
 
       %{csi: :waiting} = cast ->
         drop(caster, cast_id, cast, [interrupted(cast_id, @cast_result_csi_fail)])
@@ -854,6 +890,9 @@ defmodule BezgelorWorld.Spell.Caster do
             action -> action
           end)
 
+        effect_actions = activation_actions(effect_actions, cast, spell4, unit, index)
+        {caster, effect_actions} = dedupe_activations(caster, cast_id, cast, effect_actions)
+
         # ModifySpellCooldown effects change the caster's own cooldowns.
         {cooldown_mods, effect_actions} =
           Enum.split_with(effect_actions, &match?({:modify_cooldown, _, _, _}, &1))
@@ -912,7 +951,8 @@ defmodule BezgelorWorld.Spell.Caster do
               |> Map.merge(%{
                 user_initiated: false,
                 parent_spell4_id: spell4.id,
-                root_spell4_id: root_spell4_id(cast, spell4)
+                root_spell4_id: root_spell4_id(cast, spell4),
+                activate_root: Map.get(cast, :activate_root) || cast_id
               })
               |> Map.merge(parent)
               |> with_target_position(unit, world)
@@ -960,6 +1000,53 @@ defmodule BezgelorWorld.Spell.Caster do
            [{:to_all, :server_spell_go, go}, {:spell_success, spell4.id, hit}] ++
            completed_action(last?, unit, spell4, hit) ++ teleports ++ proxy_actions ++ next}
     end
+  end
+
+  # The cast of a unit's activate spell (ClientActivateUnitCast, `activate_unit`): the
+  # activation counts when the spell executes, not when the client asked. The quest steps
+  # it takes count the unit once (`:quest_advance_by_unit`); a spell with no Activate
+  # effect row (464 of the 8,658) credits the unit at its first execution instead.
+  defp activation_actions(actions, %{activate_unit: unit_id}, _spell4, unit, index)
+       when is_integer(unit_id) and unit_id > 0 do
+    actions =
+      Enum.map(actions, fn
+        {:quest_advance_step, target, quest_id, objective, amount} when target == unit.guid ->
+          {:quest_advance_by_unit, target, quest_id, objective, amount, unit_id}
+
+        action ->
+          action
+      end)
+
+    # The Activate row did not name the unit: the spell has none (464 of 8,658), or it
+    # targets "yourself or an ally" (169; the unit named by the client is not the
+    # spell's target then, `select_targets/4`).
+    if index == 0 and not Enum.any?(actions, &match?({:unit_activated, _, ^unit_id}, &1)),
+      do: actions ++ [{:unit_activated, unit.guid, unit_id}],
+      else: actions
+  end
+
+  defp activation_actions(actions, _cast, _spell4, _unit, _index), do: actions
+
+  # One cast credits a unit once: the casts a spell proxies (`activate_root`) and a
+  # channel's or multiphase cast's later executions repeat the Activate row (15 spells
+  # have it only in a proxied child while the parent falls back; 78980 has it in both).
+  @activated_kept 64
+
+  defp dedupe_activations(caster, cast_id, cast, actions) do
+    root = Map.get(cast, :activate_root) || cast_id
+
+    {kept, activated} =
+      Enum.reduce(actions, {[], caster.activated}, fn
+        {:unit_activated, _player, unit} = action, {acc, seen} ->
+          if {root, unit} in seen,
+            do: {acc, seen},
+            else: {[action | acc], [{root, unit} | seen]}
+
+        action, {acc, seen} ->
+          {[action | acc], seen}
+      end)
+
+    {%{caster | activated: Enum.take(activated, @activated_kept)}, Enum.reverse(kept)}
   end
 
   # -- ServerSpellFinish (#392) -------------------------------------------------------
@@ -1362,7 +1449,10 @@ defmodule BezgelorWorld.Spell.Caster do
       telegraphs: if(start_telegraphs == [], do: nil, else: start_telegraphs),
       # ClientSideInteraction casts (castMethod 5): waiting for the client's answer.
       csi: if(csi?, do: :waiting),
-      csi_unit: Map.get(request, :csi_unit),
+      # The unit a ClientActivateUnitCast named: the activation counts when this cast succeeds.
+      activate_unit: Map.get(request, :activate_unit),
+      # The cast that started the chain of casts this one proxies from (one credit per unit per chain).
+      activate_root: Map.get(request, :activate_root),
       # An item use (BezgelorWorld.ItemUse): the item is used up when the cast executes.
       item_use: Map.get(request, :item_use),
       # The single cast that proxied this one (its ServerSpellFinish waits for this cast).
@@ -1651,6 +1741,18 @@ defmodule BezgelorWorld.Spell.Caster do
               else: acc
           end)
 
+        # Activate (NexusForever has no handler): the player's spell succeeded on a
+        # unit, so the unit was used: `{:unit_activated, player, unit}` credits its
+        # quest, path and activity objectives (Zone.Instance.unit_activated/3). Only a
+        # player's cast on a creature counts; a creature's cast with the row does not.
+        type == @effect_activate and Map.get(caster_unit, :type) == :player ->
+          activations =
+            for t <- targets,
+                Bitwise.band(t.flags, flags) != 0 and Map.get(t.unit, :type) == :creature,
+                do: {:unit_activated, caster_unit.guid, t.unit.guid}
+
+          {targets, actions ++ activations, proxies}
+
         # QuestAdvanceObjective (NexusForever has no handler): dataBits00 the Quest2 id,
         # dataBits01 the 0-based index of the objective in the quest, dataBits02 the amount, for
         # each player it hits (PlayerQuests.objective_advanced/4 has the evidence).
@@ -1661,7 +1763,9 @@ defmodule BezgelorWorld.Spell.Caster do
           amount = max(Map.get(effect, :dataBits02, 1), 1)
 
           advances =
-            for t <- targets, Bitwise.band(t.flags, flags) != 0 and quest_id != 0,
+            for t <- targets,
+                Bitwise.band(t.flags, flags) != 0 and quest_id != 0 and
+                  Prerequisite.met?(Map.get(effect, :prerequisiteIdTargetApply, 0), t.unit),
                 do: {:quest_advance_step, t.unit.guid, quest_id, index, amount}
 
           {targets, actions ++ advances, proxies}

@@ -39,6 +39,7 @@ defmodule BezgelorWorld.Quest.DbStore do
           objectives: objectives,
           reset: nil
         }
+        |> put_used(progress["used_units"])
       end
 
     completed =
@@ -67,6 +68,32 @@ defmodule BezgelorWorld.Quest.DbStore do
       []
   end
 
+  # `{objective_id, unit_key}` of the quest log: a unit key is a Creature2 id with the
+  # spawn's position (`BezgelorWorld.Zone.Instance`, stable across sessions) or a plain
+  # unit id (tests).
+  # "t" is when the record was made (wall-clock ms: it must mean the same after a
+  # relog or a server restart); a record without it counts as long expired.
+  defp encode_used({objective_id, {creature_id, [_ | _] = key}, at}),
+    do: %{"o" => objective_id, "c" => creature_id, "p" => key, "t" => at}
+
+  defp encode_used({objective_id, unit_id, at}), do: %{"o" => objective_id, "u" => unit_id, "t" => at}
+
+  defp put_used(quest, [_ | _] = rows) do
+    used =
+      for %{"o" => o} = row <- rows do
+        at = row["t"] || 0
+
+        case row do
+          %{"c" => c, "p" => p} -> {o, {c, p}, at}
+          %{"u" => u} -> {o, u, at}
+        end
+      end
+
+    Map.put(quest, :used_units, used)
+  end
+
+  defp put_used(quest, _), do: quest
+
   # Botched, Mentioned and Ignored quests.
   defp inactive(character_id) do
     import Ecto.Query
@@ -81,7 +108,14 @@ defmodule BezgelorWorld.Quest.DbStore do
     case Map.fetch(@db_states, quest.state) do
       {:ok, state} ->
         safely("save quest #{quest.id}", fn ->
-          Quests.save_quest_state(character_id, quest.id, state, quest.objectives, quest.flags)
+          Quests.save_quest_state(
+            character_id,
+            quest.id,
+            state,
+            quest.objectives,
+            quest.flags,
+            quest |> Map.get(:used_units, []) |> Enum.map(&encode_used/1)
+          )
         end)
 
       :error ->
