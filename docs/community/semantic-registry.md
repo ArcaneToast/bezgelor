@@ -11,7 +11,7 @@ Statuses: **established** (the client's code or several independent sources agre
 | subsystem | values | established | probable | hypothesis | unknown | handled generically | special cases |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Quest objective types | 40 | 8 | 18 | 10 | 4 | 7770 of 10031 (77%) | 1 |
-| Prerequisites | 273 | 17 | 9 | 195 | 52 | 25549 of 49184 (52%) | 0 |
+| Prerequisites | 273 | 18 | 9 | 194 | 52 | 26458 of 49184 (54%) | 0 |
 | Spell effects | 151 | 15 | 29 | 16 | 91 | 106946 of 131010 (82%) | 2 |
 | Public event objectives | 33 | 11 | 16 | 6 | 0 | 1248 of 3703 (34%) | 156 |
 | Creature default properties (max health) | 2 | 2 | 0 | 0 | 0 | 8616 of 8734 (99%) | 0 |
@@ -127,14 +127,14 @@ Registry: [`apps/bezgelor_data/priv/semantics/prerequisites.json`](../../apps/be
 
 | | established | probable | hypothesis | unknown | total |
 |---|---:|---:|---:|---:|---:|
-| prerequisiteTypeId values | 17 | 9 | 195 | 52 | 273 |
+| prerequisiteTypeId values | 18 | 9 | 194 | 52 | 273 |
 | fields and flag values | 15 | 0 | 1 | 0 | 16 |
 
 Coverage (data conditions our implementation handles generically, from the generalisation test):
 
-* all conditions: **25549 of 49184** (52%);
-* conditions of established or probable values: **24990 of 25210** (99%);
-* special cases: **1** registered; the lint finds 0 per-id code paths in the implementation (0 unlisted).
+* all conditions: **26458 of 49184** (54%);
+* conditions of established or probable values: **25899 of 26119** (99%);
+* special cases: **2** registered; the lint finds 0 per-id code paths in the implementation (0 unlisted).
 
 Handled means our code has a generic route that could complete the condition; whether that route is right is what the status says (a hypothesis can be handled by a reading the evidence contradicts).
 
@@ -193,7 +193,7 @@ Handled means our code has a generic route that could complete the condition; wh
 | 54 | PlayerPathMission | hypothesis | 256 | 0% |  |
 | 55 | Unknown55 | unknown | 4 | 0% |  |
 | 56 | Unknown56 | unknown | 124 | 0% |  |
-| 59 | Spell59 | hypothesis | 909 | 0% |  |
+| 59 | SpellStack | established | 909 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 60 | Spell60 | hypothesis | 126 | 0% |  |
 | 61 | PathMissionCount | hypothesis | 25 | 0% |  |
 | 62 | ScanCreature | hypothesis | 4 | 0% |  |
@@ -388,6 +388,7 @@ The lint finds none in `apps/bezgelor_world/lib/bezgelor_world/spell/prerequisit
 Registered outside the linted files:
 
 * `apps/bezgelor_data/lib/bezgelor_data/abilities.ex` (`Map.get(entry, :prerequisiteTypeId0) == 177`), value 177: A second evaluator: reads type 177's value0 directly instead of going through Prerequisite.met?/2. (#221)
+* `apps/bezgelor_world/lib/bezgelor_world/spell/prerequisite.ex` (`aura_stacks`), value 59: The fallback for a unit whose view carries the aura list without stack counts (creatures): each listed aura counts as one stack (#221)
 
 ### Client differential
 
