@@ -272,6 +272,50 @@ defmodule BezgelorWorld.Handler.ItemUseHandlerTest do
     refute_receive {:sent, :server_spell_start, _}, 200
   end
 
+  # A quest item (Item2 5729) whose spell 5645 lands Activate (0x07) on the unit it is aimed at: the unit
+  # counts as activated for the player, like any other activate spell's success.
+  test "an item whose spell lands Activate on a quest unit gives the activation credit", ctx do
+    %{state: state, zone: {world_id, _} = zone, guid: guid} = ctx
+
+    {:ok, mine} = BezgelorWorld.CreatureManager.spawn_creature(1, {1.0, 0.0, 0.0}, world_id)
+
+    :ok =
+      Instance.update_creature(zone, mine, fn c ->
+        entity = %{c.entity | creature_id: 24_251, health: 100}
+
+        c
+        |> Map.put(:entity, entity)
+        |> Map.put(:spawn_def, %{faction1: 219, faction2: 219, entity_type: 0})
+      end)
+
+    # "Mind the Mines, Scrap the Scrab" accepted: ActivateEntity, the Disarm of creature 24251.
+    BezgelorWorld.Quest.Store.impl().save_quest(ctx.character.id, %{
+      id: 5593,
+      state: 1,
+      flags: 2,
+      objectives: [0, 0],
+      reset: nil
+    })
+
+    Instance.leave(zone, guid)
+
+    entity = %Entity{guid: guid, type: :player, name: ctx.character.name, level: 1, position: {0.0, 0.0, 0.0}}
+    :ok = Instance.enter(zone, entity, Map.put(ctx.character, :appearance, nil), fake_connection())
+
+    {:ok, _} =
+      %InventoryItem{}
+      |> InventoryItem.changeset(%{character_id: ctx.character.id, item_id: 5729, container_type: :bag, bag_index: 0, slot: 6, quantity: 1, max_stack: 1})
+      |> Repo.insert()
+
+    ItemUseHandler.handle(use_packet(801, 6, mine), state)
+    assert_receive {:sent, :server_spell_go, _}, 4_000
+    assert_receive {:sent, :server_quest_objective_update, data}, 2_000
+
+    {:ok, 5593, reader} = BezgelorProtocol.PacketReader.read_bits(BezgelorProtocol.PacketReader.new(data), 15)
+    {:ok, 0, reader} = BezgelorProtocol.PacketReader.read_uint32(reader)
+    assert {:ok, 1, _} = BezgelorProtocol.PacketReader.read_uint32(reader)
+  end
+
   test "an empty slot is answered with a refused cast", ctx do
     assert [:server_spell_cast_result] = use_item(ctx.state, 501, 20)
   end

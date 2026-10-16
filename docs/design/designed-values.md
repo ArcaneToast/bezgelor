@@ -1202,6 +1202,41 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   Where: `zone/player_quests.ex` `activated/3`, `interacted/3`,
   `unit_spent?/2`, `zone/instance.ex` `hide_spent_unit/3`. Status: designed
   (bez-n4e, bez-g3x).
+- **A unit advances an objective once per player, for every objective type**
+  (bez-n4e, widened): an activation or interaction that moves an objective
+  records the unit against that objective in the quest (`quest.used_units`,
+  saved with the progress in `quests.progress`, so it holds across relog and
+  zone change and goes when the quest is completed or abandoned); pressing it
+  again credits that objective nothing, while a later objective of the quest
+  (Veggie Cannon 2716, four steps on one unit) can still use it. Units are
+  told apart by Creature2, spawn position (rounded to 0.1) and the life of the
+  spawn (`incarnation`, new at every spawn and respawn). The record carries the
+  wall-clock time of the use and holds for the unit's respawn period (default
+  5 minutes) from then: a killed unit counts again at once, a used-up one a
+  full period after the use (retail: gone for everyone, then back); a server
+  restart counts too. Guids are no key (a respawn keeps the guid).
+  Path mission activation targets count a unit once per mission the same way.
+  Basis: VirtualCollect, the target-group
+  checklists, GatherResource and SucceedCSI objectives could be completed by
+  pressing one unit N times. Where: `quest/quest_log.ex`
+  `objective_update_by_unit/4`, `zone/player_quests.ex` `creature_event/3`.
+  Status: designed.
+- **A spent unit stays hidden for that player** (bez-g3x, widened): after an
+  activation (not a conversation) the unit is destroyed in the player's view
+  and the connection keeps it in a hidden set the creature view sync honours,
+  only while nothing can use it: no unfinished objective in their log, no open
+  path mission target, no quest it gives that they have not taken. It is shown
+  again when that changes (accept, abandon, complete) or its next life begins.
+  Relog or a
+  zone change shows it again until it is pressed. Where: `zone/instance.ex`
+  `hide_spent_unit/3`, `protocol/creature_view.ex`. Status: designed.
+- **A unit's activation counts when its activate spell succeeds** (not when
+  ClientActivateUnitCast arrives): the Activate effect (0x07) of a player's
+  spell on a creature credits it, whichever way the spell was cast (the
+  activate packet, a ClientSideInteraction, an item). An activation cast also
+  credits at its first execution when no Activate row names the unit. Such a
+  cast ignores the global cooldown, and a re-press replaces the cast in
+  flight. Where: `spell/caster.ex`. Status: designed.
 - **A 3-kill objective completes on the third kill** (progress
   `floor(kills x 1000 / count)`, exactly 1000 on the last). NF stops at 999
   per mille. Where: `quest/quest_log.ex`. Status: NF deviation.

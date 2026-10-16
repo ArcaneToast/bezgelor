@@ -11,7 +11,7 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
 
       %{active, entries: %{path => %{path, unlocked, total_xp, level_rewarded}},
         activated_at, missions: %{mission_id => progress}, episode, zone_id,
-        checked_units: %{mission_id => MapSet of unit guids},
+        checked_units: %{mission_id => [{unit key, checked_at_ms}]},
         shortcuts: MapSet of {spell4_id, mission_id} tool spells the client was sent}
 
   ## Episodes (designed from the client's handlers)
@@ -233,16 +233,22 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
     progress_missions(info, fn row, progress ->
       case Missions.driver(row) do
         {:activate, target} ->
-          if Missions.targets?(target, creature_id),
-            do: {:update, Missions.add_one(progress, target)},
-            else: :skip
-
-        {:activate_checklist, target} ->
-          checked = get_in(info, [:path, :checked_units, row.id]) || MapSet.new()
+          # A unit counts once per mission (`unit_guid` is the zone's unit key: the
+          # creature, its spawn and which life of it, so a respawn counts again).
+          checked = get_in(info, [:path, :checked_units, row.id]) || []
 
           cond do
             not Missions.targets?(target, creature_id) -> :skip
-            unit_guid && MapSet.member?(checked, unit_guid) -> :skip
+            unit_guid && checked?(checked, unit_guid) -> :skip
+            true -> {:update, Missions.add_one(progress, target), {:checked, unit_guid}}
+          end
+
+        {:activate_checklist, target} ->
+          checked = get_in(info, [:path, :checked_units, row.id]) || []
+
+          cond do
+            not Missions.targets?(target, creature_id) -> :skip
+            unit_guid && checked?(checked, unit_guid) -> :skip
             true -> {:update, Missions.add_check(progress, target), {:checked, unit_guid}}
           end
 
@@ -250,6 +256,44 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
           :skip
       end
     end)
+  end
+
+  # A unit reference is its key, or `{key, period_ms}` (`Zone.Instance.unit_key/3`): a
+  # checked unit counts again once its respawn period has passed since it was checked.
+  defp split_ref({key, period}) when is_integer(period), do: {key, period}
+  defp split_ref(key), do: {key, :infinity}
+
+  defp checked?(checked, ref) do
+    {key, period} = split_ref(ref)
+    now = System.system_time(:millisecond)
+
+    Enum.any?(checked, fn {k, at} -> k == key and (period == :infinity or now - at < period) end)
+  end
+
+  @doc """
+  Is `creature_id` the target of an open activation mission (Demolition, Rescue,
+  ActivateChecklist) of the player's current episode? The zone keeps such a unit in
+  view for the player even when their quests are done with it.
+  """
+  @spec uses_unit?(map(), non_neg_integer()) :: boolean()
+  def uses_unit?(info, creature_id) do
+    info = ensure_loaded(info)
+
+    case info.path.episode do
+      id when is_integer(id) and id > 0 ->
+        id
+        |> PathData.episode_missions(Map.get(info.character, :faction_id))
+        |> Enum.any?(fn row ->
+          progress = Map.get(info.path.missions, row.id) || Missions.new(row)
+
+          not progress.completed and
+            match?({kind, _} when kind in [:activate, :activate_checklist], Missions.driver(row)) and
+            Missions.targets?(elem(Missions.driver(row), 1), creature_id)
+        end)
+
+      _ ->
+        false
+    end
   end
 
   # Run `fun` over the current episode's open missions of the active path;
@@ -281,7 +325,12 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
                   if guid,
                     do:
                       update_in(info.path.checked_units, fn units ->
-                        Map.update(units, row.id, MapSet.new([guid]), &MapSet.put(&1, guid))
+                        {key, _period} = split_ref(guid)
+                        entry = {key, System.system_time(:millisecond)}
+
+                        Map.update(units, row.id, [entry], fn old ->
+                          Enum.reject(old, fn {k, _at} -> k == key end) ++ [entry]
+                        end)
                       end),
                     else: info
 

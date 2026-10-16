@@ -101,6 +101,7 @@ defmodule BezgelorWorld.Tutorial.ArkshipFlowTest do
     move(zone, guid, {1429.8, 72.0, 756.2})
     move(zone, guid, {1423.9, 73.2, 746.8})
     Instance.activate_unit(zone, guid, unit(zone, 54_818, {1423.9, 73.2, 746.8}, 10.0))
+    Process.sleep(2_300)
     kill(zone, guid, 70_943, {1510.0, 75.0, 710.0}, 3)
     move(zone, guid, {1550.2, 87.6, 669.9})
     teleported(zone, guid)
@@ -133,6 +134,8 @@ defmodule BezgelorWorld.Tutorial.ArkshipFlowTest do
     for {creature, near} <- [{49_039, {-956.7, -36.2, -1362.3}}, {49_051, {-879.5, -31.3, -1361.7}}, {49_052, {-956.7, -36.2, -1362.3}}] do
       c = unit(zone, creature, near, 20.0)
       Instance.activate_unit(zone, guid, c)
+      # (The credit comes when the activate spell succeeds; moving on would cancel a cast.)
+      Process.sleep(2_300)
     end
 
     move(zone, guid, {-980.1, -33.9, -1424.4})

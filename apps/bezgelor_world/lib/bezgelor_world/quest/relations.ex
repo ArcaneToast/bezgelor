@@ -53,6 +53,18 @@ defmodule BezgelorWorld.Quest.Relations do
   @receiver_keys for i <- 0..24,
                      do: :"questIdReceive#{String.pad_leading(Integer.to_string(i), 2, "0")}"
 
+  @doc "Quest ids that `creature_id` gives."
+  @spec given_by(non_neg_integer()) :: [non_neg_integer()]
+  def given_by(creature_id) do
+    case Store.get_creature_full(creature_id) do
+      {:ok, creature} ->
+        for key <- @giver_keys, (id = Map.get(creature, key)) not in [nil, 0], do: id
+
+      _ ->
+        []
+    end
+  end
+
   defp quest_relations do
     cached(:quests, fn ->
       {givers, receivers} =

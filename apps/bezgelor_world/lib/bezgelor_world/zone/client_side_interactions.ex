@@ -17,8 +17,10 @@ defmodule BezgelorWorld.Zone.ClientSideInteractions do
        objectives such as SucceedCSI, scripts' `on_activate`), otherwise the
        cast fails (ClientSideInteractionFail).
 
-  Before this, the activation counted at step 1 and the window never opened.
-  `config :bezgelor_world, :client_side_interactions, false` restores that
+  Before this, the window never opened. The activation counts when the spell
+  succeeds on the unit (its Activate effect, `BezgelorWorld.Spell.Caster`), never at step 1.
+  `config :bezgelor_world, :client_side_interactions, false` skips the window: a CSI
+  unit is then treated as having no castable activate spell and counts when pressed
   (a fallback while the flow awaits client verification).
 
   Response 2 is success (NexusForever: "value of 2 or 0"; the client's yes/no
@@ -67,10 +69,9 @@ defmodule BezgelorWorld.Zone.ClientSideInteractions do
   activation, so its effects run (the hoverboard's SummonMount proxy grants
   and summons the board).
 
-  Spells carrying a QuestAdvanceObjective effect (a mine's Disarm spell) are
-  excluded: the activation path (PlayerQuests.activated, once per player,
-  with the unit hidden once used) owns objective credit, and casting would
-  credit the objective twice.
+  The cast credits the activation itself when it succeeds (the spell's Activate
+  effect, `BezgelorWorld.Spell.Caster`), and a quest-advancing spell (a mine's
+  Disarm, QuestAdvanceObjective) counts the unit once with it.
   """
   @spec any_spell(Creatures.t(), non_neg_integer()) :: non_neg_integer() | nil
   def any_spell(zone_creatures, unit_id) do
@@ -78,7 +79,7 @@ defmodule BezgelorWorld.Zone.ClientSideInteractions do
            zone_creatures.creatures[unit_id],
          {:ok, creature} <- Store.get_creature_full(creature_id),
          id when id != nil <- first_activate_spell(creature),
-         false <- quest_crediting_spell?(id) do
+         false <- not enabled?() and csi_spell?(id) do
       id
     else
       _ -> nil
@@ -92,13 +93,21 @@ defmodule BezgelorWorld.Zone.ClientSideInteractions do
     end)
   end
 
-  # QuestAdvanceObjective is 0x2A: the spell credits a quest objective itself.
-  defp quest_crediting_spell?(spell4_id) do
-    Store.get_spell4_effects(spell4_id)
-    |> Enum.any?(&((Map.get(&1, :effectType) || 0) == 0x2A))
-  end
-
-  @doc "The cast request for a unit's CSI activate spell."
-  def request(spell4_id, unit_id),
-    do: %{spell4_id: spell4_id, target_id: unit_id, user_initiated: false, csi_unit: unit_id}
+  @doc """
+  The cast request for a unit's activate spell. `client_cast_id` is the id of the
+  client's own spell object (ClientActivateUnitCast's ClientSpellCastUniqueId), so a
+  refusal reaches it (ServerSpellCastResult). The activation counts when the cast
+  succeeds (`activate_unit`). Using a unit is not a player-pressed ability
+  (`user_initiated` false: the global cooldown does not queue it, so freeing
+  three survivors in a row works); a re-press of the same unit replaces the cast
+  in flight (`Caster.cast/4`).
+  """
+  def request(spell4_id, unit_id, client_cast_id \\ 0),
+    do: %{
+      spell4_id: spell4_id,
+      target_id: unit_id,
+      user_initiated: false,
+      activate_unit: unit_id,
+      client_cast_id: client_cast_id
+    }
 end

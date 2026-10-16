@@ -96,6 +96,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @type_race 2
   @type_class 3
   @type_quest_state 6
+  @type_objective_active 43
   @type_other_prerequisite 11
   @type_achievement_state 7
   @type_path 52
@@ -128,6 +129,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
                    @type_race,
                    @type_class,
                    @type_quest_state,
+                   @type_objective_active,
                    @type_achievement_state,
                    @type_other_prerequisite,
                    @type_under_spell,
@@ -417,6 +419,17 @@ defmodule BezgelorWorld.Spell.Prerequisite do
        when comparison in [@equal, @not_equal] do
     state = client_quest_state(BezgelorWorld.Quest.QuestLog.quest_state(log, quest_id))
     if comparison == @equal, do: state == value, else: state != value
+  end
+
+  # IsObjectiveActive (NexusForever names the type, no check): the quest (`object`) is
+  # Accepted and its objective at index `value` is the one the player is on - unfinished
+  # and not held back by a sequential step before it. The three QuestAdvanceObjective rows
+  # of Spell4 40566 (quest 7635, steps 1, 3 and 5; prerequisites 14623-14625, value
+  # 1, 3, 5) are told apart only by it.
+  defp condition_met?({@type_objective_active, comparison, quest_id, value}, %{quests: log})
+       when comparison in [@equal, @not_equal] do
+    active? = BezgelorWorld.Quest.QuestLog.objective_active?(log, quest_id, value)
+    if comparison == @equal, do: active?, else: not active?
   end
 
   # The checks achievements read (the unit is `BezgelorWorld.Progress.Engine`'s):
