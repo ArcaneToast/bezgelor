@@ -169,7 +169,9 @@ defmodule BezgelorWorld.Tutorial.NpeFlowTest do
 
     # The combat simulation: teleport, the combat cinematic, "accept the quest from Dorian".
     combat = await_teleport()
-    assert combat.world_id == 3460 and elem(combat.position, 0) < -150
+    # The Face of the Enemy objective area itself (51739): the old guess dropped the
+    # Exile player inside the Dominion camp (bez-mge).
+    assert combat.world_id == 3460 and elem(combat.position, 0) < -120
     assert_action(zone, {:cinematic, ^guid, BezgelorWorld.Cinematic.NoviceTutorialCombatProjector})
     await_state(id, 10_529, 1)
     dorian = {-167.5, -847.9, 625.6}
@@ -179,9 +181,12 @@ defmodule BezgelorWorld.Tutorial.NpeFlowTest do
     await_state(id, 10_518, 1)
     assert_action(zone, {:tutorial, ^guid, 363})
 
-    # The Face of the Enemy: beasts, mines, turrets, legionnaires (in order; the steps are sequential).
+    # The Face of the Enemy, in its sequential order: five Virtual Battle Beasts
+    # (objective 21286: the "virtual enemies" of the Exile simulation, Dominion-faction
+    # on purpose), then the mines, the Sim-Turrets, the Legionnaires. The combat
+    # teleport lands at the quest's own objective area 51739 (bez-mge: the old guess
+    # 51668 dropped the player at the camp's back entrance).
     kill(zone, guid, 73_464, {-131.1, -875.2, 333.3}, 5)
-
     for {creature, at} <- [{73_463, {-70.4, -868.6, 383.6}}, {73_667, {-87.9, -868.7, 414.0}}, {73_668, {-119.4, -868.8, 425.0}}] do
       move(zone, guid, at)
       Instance.activate_unit(zone, guid, unit(zone, creature, at, 10.0))
