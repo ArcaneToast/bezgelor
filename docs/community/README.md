@@ -35,3 +35,5 @@ have not opened issues or pull requests anywhere ourselves.
 - [ground-truth.md](ground-truth.md): what survives of how retail WildStar behaved, what each source
   can settle, and how to help with footage, memory or a citation.
 - [test-reports/](test-reports/README.md): published, reproducible test runs.
+- [how-we-work.md](how-we-work.md): how a change travels from a player's report through a written spec,
+  isolated branch, independent review and layered testing to a published result.

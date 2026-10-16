@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 250" width="800" height="250" role="img" aria-labelledby="path-title path-desc" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <title id="path-title">One change's path</title>
+  <desc id="path-desc">A change starts as a written spec, is built on its own branch and worktree, is tested, and goes to an independent reviewer. If the reviewer finds blockers the change goes back to be fixed and tested again. Once approved it is merged, then the coverage audit and sweep run, and the results are published as a report.</desc>
+  <defs>
+    <marker id="path-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-tip" d="M0,0 L10,5 L0,10 z" fill="#00F0FF" fill-opacity="0.9"/></marker>
+    <marker id="path-tip-alt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-tip-alt" d="M0,0 L10,5 L0,10 z" fill="#FF00AA" fill-opacity="0.9"/></marker>
+    <marker id="path-tip-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-tip-dim" d="M0,0 L10,5 L0,10 z" fill="#FFFFFF" fill-opacity="0.5"/></marker>
+  </defs>
+  <rect class="dg-bg" x="0" y="0" width="800" height="250" fill="#050510"/>
+  <rect class="dg-box" x="30" y="70" width="150" height="52" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="105.0" y="92.5" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">Spec</text>
+  <text class="dg-sub" x="105.0" y="109.0" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">problem, tests, done</text>
+  <rect class="dg-box" x="230" y="70" width="150" height="52" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="305.0" y="92.5" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">Branch</text>
+  <text class="dg-sub" x="305.0" y="109.0" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">own worktree, own DB</text>
+  <rect class="dg-box" x="430" y="70" width="150" height="52" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="505.0" y="92.5" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">Tests</text>
+  <text class="dg-sub" x="505.0" y="109.0" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">new test fails without fix</text>
+  <rect class="dg-box" x="630" y="70" width="150" height="52" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="705.0" y="92.5" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">Review</text>
+  <text class="dg-sub" x="705.0" y="109.0" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">reads diff against spec</text>
+  <rect class="dg-box" x="630" y="170" width="150" height="52" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="705.0" y="192.5" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">Merge</text>
+  <text class="dg-sub" x="705.0" y="209.0" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">only when approved</text>
+  <rect class="dg-box" x="430" y="170" width="150" height="52" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="505.0" y="192.5" text-anchor="middle" font-size="14" fill="#00F0FF" font-weight="600">Audit and sweep</text>
+  <text class="dg-sub" x="505.0" y="209.0" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">rerun on merged code</text>
+  <rect class="dg-box-alt" x="230" y="170" width="150" height="52" rx="8" fill="#12122A" stroke="#FF00AA" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head-alt" x="305.0" y="192.5" text-anchor="middle" font-size="14" fill="#FF00AA" font-weight="600">Report</text>
+  <text class="dg-sub" x="305.0" y="209.0" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">published in full</text>
+  <polyline class="dg-arrow" points="180,96 230,96" fill="none" stroke="#00F0FF" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#path-tip)"/>
+  <polyline class="dg-arrow" points="380,96 430,96" fill="none" stroke="#00F0FF" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#path-tip)"/>
+  <polyline class="dg-arrow" points="580,96 630,96" fill="none" stroke="#00F0FF" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#path-tip)"/>
+  <polyline class="dg-arrow" points="705,122 705,170" fill="none" stroke="#00F0FF" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#path-tip)"/>
+  <polyline class="dg-arrow" points="630,196 580,196" fill="none" stroke="#00F0FF" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#path-tip)"/>
+  <polyline class="dg-arrow" points="430,196 380,196" fill="none" stroke="#00F0FF" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#path-tip)"/>
+  <polyline class="dg-arrow-alt" points="705,70 705,38 505,38 505,70" fill="none" stroke="#FF00AA" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#path-tip-alt)"/>
+  <text class="dg-note" x="605" y="28" text-anchor="middle" font-size="12.5" fill="#FFFFFF" fill-opacity="0.6" font-style="italic">blockers: fix, then review again</text>
+</svg>
