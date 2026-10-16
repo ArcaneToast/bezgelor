@@ -201,6 +201,42 @@ defmodule BezgelorWorld.Spell.CasterTest do
     assert {_, []} = Caster.execute(caster, id, @unit, delay)
   end
 
+  # bez-ykw: a player's re-press of an ability already casting (a double-tap of
+  # the key) replaces the in-flight cast - the client shows the first cancelled
+  # and the second proceeding. Before the fix both casts ran concurrently and
+  # the client rendered a half-second cast that "cancels".
+  test "re-pressing an ability mid-cast cancels the first cast and starts the new one" do
+    spell =
+      Store.list(:spells)
+      |> Enum.find(&(&1.cast_time > 0 and &1.tier_index == 1 and BezgelorWorld.Spell.CastMethod.of(&1) == 0))
+
+    {caster, [_, {:schedule, _, first_id}]} =
+      Caster.cast(Caster.new(), %{spell4_base_id: spell.base_spell_id}, @unit, 0)
+
+    assert Caster.casting?(caster)
+
+    # the second press, before the first cast's time is up
+    {caster, actions} = Caster.cast(caster, %{spell4_base_id: spell.base_spell_id}, @unit, div(spell.cast_time, 2))
+
+    interrupted? = fn acts ->
+      Enum.any?(acts, fn
+        {:to_caster, :server_spell_interrupted1, payload} ->
+          <<id::little-32, _::binary>> = payload
+          id == first_id
+
+        _ ->
+          false
+      end)
+    end
+
+    assert interrupted?.(actions)
+    # exactly one pending cast of the base now: the new one
+    pending_of_base = for {_id, cast} <- caster.pending, cast.spell4.base_spell_id == spell.base_spell_id, do: cast
+    assert length(pending_of_base) == 1
+    # the cancelled cast's timer, if it fires, finds nothing: a no-op
+    assert {_, []} = Caster.execute(caster, first_id, @unit, spell.cast_time + 1)
+  end
+
   test "the player can cancel a pending cast (SpellCancelled); unknown casts are ignored" do
     # (A normal cast: ClientSideInteraction spells, castMethod 5, wait for the client instead.)
     spell =

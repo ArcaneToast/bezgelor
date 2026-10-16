@@ -332,12 +332,25 @@ defmodule BezgelorWorld.Spell.Caster do
          {:ok, spell4, cast_request, threshold} <- threshold_step(caster, spell4, request, now),
          :ok <- check_cast(caster, spell4, cast_request, unit, now) do
       cast_request = Map.put(cast_request, :confirm_cast, confirm_cast?(cast_request, pressed, spell4))
+
+      # A press of an ability already casting (a player's double-tap of its
+      # key) replaces the in-flight cast: the client shows the first cast
+      # cancelled and the second proceeding. Without this the second cast
+      # started too and the two ran concurrently - the client rendered the
+      # half-second cast the player saw (bez-ykw).
+      {caster, cancel_actions} =
+        if user_initiated?(cast_request) do
+          cancel_pending_of_base(caster, spell4.base_spell_id, now)
+        else
+          {caster, []}
+        end
+
       cast_id = next_cast_id()
       {caster, actions} = start(caster, spell4, cast_request, unit, now, cast_id)
       {caster, charge_actions} = use_charge(caster, spell4, cast_request)
       threshold = with {:open_charge, s, rows} <- threshold, do: {:open_charge, s, rows, cast_request}
       {caster, threshold_actions} = advance_threshold(caster, threshold, cast_id, now)
-      {caster, actions ++ charge_actions ++ threshold_actions}
+      {caster, cancel_actions ++ actions ++ charge_actions ++ threshold_actions}
     else
       # A press while a ChargeRelease spell charges (continuous casting resends
       # the held key): it keeps charging, and a release just before it (a
@@ -726,6 +739,26 @@ defmodule BezgelorWorld.Spell.Caster do
   defp drop(caster, cast_id, cast, actions) do
     {caster, release} = release_child(%{caster | pending: Map.delete(caster.pending, cast_id)}, Map.get(cast, :parent_cast_id))
     {caster, actions ++ release}
+  end
+
+  # Cancel the pending casts of one Spell4Base (a re-press of an ability
+  # already casting replaces it; see cast/4). The cancelled cast's cooldown
+  # does not start - it never ran - and its charge, if it used one, is lost
+  # (NexusForever: a cancelled cast's resources are spent). A spell with its
+  # threshold window open (RapidTap's next tap, ChargeRelease's release) is
+  # left alone: the window is the in-flight thing and threshold_step/3 owns
+  # its presses.
+  defp cancel_pending_of_base(%__MODULE__{pending: pending, thresholds: thresholds} = caster, base_spell_id, _now) do
+    window_bases = MapSet.new(for {_id, open} <- thresholds, do: Map.get(open.spell4, :base_spell_id))
+
+    {cancelled, kept} =
+      Enum.split_with(pending, fn {_id, cast} ->
+        Map.get(cast.spell4, :base_spell_id) == base_spell_id and base_spell_id not in window_bases
+      end)
+
+    actions = for {id, _cast} <- cancelled, do: interrupted(id, @cast_result_spell_cancelled)
+    caster = %{caster | pending: Map.new(kept)}
+    {caster, actions}
   end
 
   @doc """
