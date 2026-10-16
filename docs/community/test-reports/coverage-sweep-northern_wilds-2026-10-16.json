@@ -3,36 +3,25 @@
     "command": "cd apps/bezgelor_world && SWEEP_ZONE=northern_wilds LIMIT_HEAVY=1 ../../scripts/limited.sh mix test test/e2e/coverage_sweep_test.exs --include sweep",
     "scope": "northern_wilds",
     "date": "2026-10-16",
-    "oracle": "no (SWEEP_ORACLE=1 turns it on)",
-    "commit": "67db9674",
-    "budget_s": 240
+    "commit": "9614492b",
+    "budget_s": 240,
+    "oracle": "no (SWEEP_ORACLE=1 turns it on)"
   },
   "summary": {
-    "seconds": 381.3,
-    "pass": 17,
-    "fail": 5,
+    "seconds": 399.5,
+    "pass": 21,
+    "fail": 1,
     "skipped": 14,
     "runs": 36,
     "by_zone": {
       "northern_wilds": {
-        "pass": 17,
-        "fail": 5,
+        "pass": 21,
+        "fail": 1,
         "skipped": 14,
         "runs": 36
       }
     },
     "failure_reasons": [
-      {
-        "key": "objective activate: no_double_count",
-        "quests": 4,
-        "quest_ids": [
-          3480,
-          3673,
-          3741,
-          3886
-        ],
-        "example": "activating the same unit (11070) twice counted twice: 1 -> 2 of 3"
-      },
       {
         "key": "achieved",
         "quests": 1,
@@ -87,7 +76,11 @@
       "status": "skipped",
       "level": 3,
       "title": "From the Wreckage",
+      "zone": "northern_wilds",
+      "objectives": [],
+      "faction": "exile",
       "quest": 3479,
+      "duration_s": 0.0,
       "checks": [
         {
           "name": "setup",
@@ -95,43 +88,22 @@
           "detail": "statically blocked by the audit: accept_prereq_unsatisfiable"
         }
       ],
-      "objectives": [],
-      "notes": [],
       "seeded": [],
       "accept_method": null,
-      "faction": "exile",
-      "zone": "northern_wilds",
-      "duration_s": 0.0,
+      "notes": [],
       "server_problems": []
     },
     {
-      "status": "fail",
+      "status": "pass",
       "level": 3,
       "title": "Reporting for Duty",
-      "quest": 3480,
-      "checks": [
-        {
-          "name": "accept",
-          "status": "pass",
-          "detail": "accepted from Commander Durek (11061)"
-        },
-        {
-          "name": "achieved",
-          "status": "pass",
-          "detail": "every objective complete: the quest is achieved"
-        },
-        {
-          "name": "turn_in",
-          "status": "pass",
-          "detail": "quest turned in"
-        }
-      ],
+      "zone": "northern_wilds",
       "objectives": [
         {
           "count": 3,
           "id": 4470,
           "index": 0,
-          "status": "fail",
+          "status": "pass",
           "type": 12,
           "text": "Rescue $m(creature=11070)",
           "plan": "activate",
@@ -139,7 +111,7 @@
             {
               "name": "progress",
               "status": "pass",
-              "detail": "3 of 3 after 2 activates"
+              "detail": "3 of 3 after 3 activates"
             },
             {
               "name": "progress_update",
@@ -148,8 +120,8 @@
             },
             {
               "name": "no_double_count",
-              "status": "fail",
-              "detail": "activating the same unit (11070) twice counted twice: 1 -> 2 of 3"
+              "status": "pass",
+              "detail": "a second activation of the same unit (11070) did not count (1 -> 1)"
             }
           ]
         },
@@ -175,34 +147,14 @@
           ]
         }
       ],
-      "notes": [
-        "teleport to world 426 {4126, -687, -5246}: now at {4128, -686, -5246}, server said []",
-        "teleport to world 426 {4188, -706, -5317}: now at {4190, -705, -5317}, server said []",
-        "teleport to world 426 {4142, -722, -5381}: now at {4144, -721, -5381}, server said []",
-        "teleport to world 426 {4156, -729, -5418}: now at {4158, -728, -5418}, server said []",
-        "teleport to world 426 {4184, -724, -5369}: now at {4186, -723, -5369}, server said []",
-        "teleport to world 426 {4124, -716, -5345}: now at {4126, -715, -5345}, server said []",
-        "teleport to world 426 {4161, -718, -5342}: now at {4163, -717, -5342}, server said []",
-        "teleport to world 426 {4194, -723, -5363}: now at {4196, -722, -5363}, server said []",
-        "teleport to world 426 {4186, -723, -5695}: now at {4188, -722, -5695}, server said []"
-      ],
-      "seeded": [],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "faction": "exile",
-      "zone": "northern_wilds",
-      "duration_s": 39.9,
-      "server_problems": []
-    },
-    {
-      "status": "pass",
-      "level": 3,
-      "title": "Empowered Tower",
-      "quest": 3486,
+      "quest": 3480,
+      "duration_s": 43.1,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Master Control Panel (11194)"
+          "detail": "accepted from Commander Durek (11061)"
         },
         {
           "name": "achieved",
@@ -215,6 +167,26 @@
           "detail": "quest turned in"
         }
       ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 426 {4126, -687, -5246}: now at {4128, -686, -5246}, server said []",
+        "teleport to world 426 {4188, -706, -5317}: now at {4190, -705, -5317}, server said []",
+        "teleport to world 426 {4142, -722, -5381}: now at {4144, -721, -5381}, server said []",
+        "teleport to world 426 {4199, -725, -5379}: now at {4201, -724, -5379}, server said []",
+        "teleport to world 426 {4228, -719, -5409}: now at {4230, -718, -5409}, server said []",
+        "teleport to world 426 {4164, -730, -5401}: now at {4166, -729, -5401}, server said []",
+        "teleport to world 426 {4161, -718, -5342}: now at {4163, -717, -5342}, server said []",
+        "teleport to world 426 {4156, -729, -5418}: now at {4158, -728, -5418}, server said []",
+        "teleport to world 426 {4186, -723, -5695}: now at {4188, -722, -5695}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 3,
+      "title": "Empowered Tower",
+      "zone": "northern_wilds",
       "objectives": [
         {
           "count": 1,
@@ -259,34 +231,14 @@
           ]
         }
       ],
-      "notes": [
-        "teleport to world 426 {4147, -722, -5730}: now at {4149, -721, -5730}, server said []",
-        "teleport to world 426 {4109, -683, -5881}: now at {4111, -682, -5881}, server said []",
-        "teleport to world 426 {4148, -695, -5891}: now at {4150, -694, -5891}, server said []",
-        "teleport to world 426 {4064, -697, -5883}: now at {4066, -696, -5883}, server said []",
-        "teleport to world 426 {4151, -699, -5863}: now at {4153, -698, -5863}, server said []",
-        "teleport to world 426 {4089, -698, -5829}: now at {4091, -697, -5829}, server said []",
-        "teleport to world 426 {4147, -722, -5730}: now at {4149, -721, -5730}, server said []"
-      ],
-      "seeded": [
-        3667
-      ],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "faction": "exile",
-      "zone": "northern_wilds",
+      "quest": 3486,
       "duration_s": 23.7,
-      "server_problems": []
-    },
-    {
-      "status": "pass",
-      "level": 3,
-      "title": "The Tower",
-      "quest": 3667,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Deadeye Brightland (11063)"
+          "detail": "accepted from Master Control Panel (11194)"
         },
         {
           "name": "achieved",
@@ -299,6 +251,26 @@
           "detail": "quest turned in"
         }
       ],
+      "seeded": [
+        3667
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 426 {4147, -722, -5730}: now at {4149, -721, -5730}, server said []",
+        "teleport to world 426 {4109, -683, -5881}: now at {4111, -682, -5881}, server said []",
+        "teleport to world 426 {4148, -695, -5891}: now at {4150, -694, -5891}, server said []",
+        "teleport to world 426 {4064, -697, -5883}: now at {4066, -696, -5883}, server said []",
+        "teleport to world 426 {4151, -699, -5863}: now at {4153, -698, -5863}, server said []",
+        "teleport to world 426 {4089, -698, -5829}: now at {4091, -697, -5829}, server said []",
+        "teleport to world 426 {4147, -722, -5730}: now at {4149, -721, -5730}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 3,
+      "title": "The Tower",
+      "zone": "northern_wilds",
       "objectives": [
         {
           "count": 1,
@@ -322,25 +294,46 @@
           ]
         }
       ],
-      "notes": [
-        "teleport to world 426 {4186, -723, -5695}: now at {4188, -722, -5695}, server said []",
-        "teleport to world 426 {4147, -722, -5730}: now at {4149, -721, -5730}, server said []"
+      "faction": "exile",
+      "quest": 3667,
+      "duration_s": 10.0,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Deadeye Brightland (11063)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
       ],
       "seeded": [
         3479,
         3480
       ],
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
-      "faction": "exile",
-      "zone": "northern_wilds",
-      "duration_s": 10.0,
+      "notes": [
+        "teleport to world 426 {4186, -723, -5695}: now at {4188, -722, -5695}, server said []",
+        "teleport to world 426 {4147, -722, -5730}: now at {4149, -721, -5730}, server said []"
+      ],
       "server_problems": []
     },
     {
       "status": "pass",
       "level": 3,
       "title": "Body in the Snow",
+      "zone": "northern_wilds",
+      "objectives": [],
+      "faction": "exile",
       "quest": 3689,
+      "duration_s": 6.2,
       "checks": [
         {
           "name": "accept",
@@ -358,22 +351,22 @@
           "detail": "quest turned in"
         }
       ],
-      "objectives": [],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
         "teleport to world 426 {3993, -654, -5674}: now at {3995, -653, -5674}, server said []"
       ],
-      "seeded": [],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
-      "faction": "exile",
-      "zone": "northern_wilds",
-      "duration_s": 6.2,
       "server_problems": []
     },
     {
       "status": "skipped",
       "level": 3,
       "title": "Frozen Trophy",
+      "zone": "northern_wilds",
+      "objectives": [],
+      "faction": "exile",
       "quest": 3895,
+      "duration_s": 0.0,
       "checks": [
         {
           "name": "setup",
@@ -381,20 +374,20 @@
           "detail": "statically blocked by the audit: item_start_unhandled"
         }
       ],
-      "objectives": [],
-      "notes": [],
       "seeded": [],
       "accept_method": null,
-      "faction": "exile",
-      "zone": "northern_wilds",
-      "duration_s": 0.0,
+      "notes": [],
       "server_problems": []
     },
     {
       "status": "skipped",
       "level": 3,
       "title": "Base Drop",
+      "zone": "northern_wilds",
+      "objectives": [],
+      "faction": "exile",
       "quest": 6759,
+      "duration_s": 0.0,
       "checks": [
         {
           "name": "setup",
@@ -402,20 +395,20 @@
           "detail": "statically blocked by the audit: giver_no_spawn, accept_prereq_unsatisfiable, target_no_spawn"
         }
       ],
-      "objectives": [],
-      "notes": [],
       "seeded": [],
       "accept_method": null,
-      "faction": "exile",
-      "zone": "northern_wilds",
-      "duration_s": 0.0,
+      "notes": [],
       "server_problems": []
     },
     {
       "status": "skipped",
       "level": 3,
       "title": "Nexus, Ho!",
+      "zone": "northern_wilds",
+      "objectives": [],
+      "faction": "exile",
       "quest": 6760,
+      "duration_s": 0.0,
       "checks": [
         {
           "name": "setup",
@@ -423,20 +416,20 @@
           "detail": "statically blocked by the audit: giver_no_spawn, target_no_spawn"
         }
       ],
-      "objectives": [],
-      "notes": [],
       "seeded": [],
       "accept_method": null,
-      "faction": "exile",
-      "zone": "northern_wilds",
-      "duration_s": 0.0,
+      "notes": [],
       "server_problems": []
     },
     {
       "status": "pass",
       "level": 3,
       "title": "Wreckage Refuge",
+      "zone": "northern_wilds",
+      "objectives": [],
+      "faction": "exile",
       "quest": 8961,
+      "duration_s": 6.2,
       "checks": [
         {
           "name": "accept",
@@ -454,22 +447,22 @@
           "detail": "quest turned in"
         }
       ],
-      "objectives": [],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
         "teleport to world 426 {4209, -747, -5593}: now at {4211, -746, -5593}, server said []"
       ],
-      "seeded": [],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
-      "faction": "exile",
-      "zone": "northern_wilds",
-      "duration_s": 6.2,
       "server_problems": []
     },
     {
       "status": "skipped",
       "level": 3,
       "title": "Welcome to Northern Wilds",
+      "zone": "northern_wilds",
+      "objectives": [],
+      "faction": "exile",
       "quest": 9071,
+      "duration_s": 0.0,
       "checks": [
         {
           "name": "setup",
@@ -477,20 +470,20 @@
           "detail": "statically blocked by the audit: accept_prereq_unsatisfiable"
         }
       ],
-      "objectives": [],
-      "notes": [],
       "seeded": [],
       "accept_method": null,
-      "faction": "exile",
-      "zone": "northern_wilds",
-      "duration_s": 0.0,
+      "notes": [],
       "server_problems": []
     },
     {
       "status": "pass",
       "level": 3,
       "title": "Welcome to Northern Wilds",
+      "zone": "northern_wilds",
+      "objectives": [],
+      "faction": "exile",
       "quest": 9112,
+      "duration_s": 6.0,
       "checks": [
         {
           "name": "accept",
@@ -508,25 +501,25 @@
           "detail": "quest turned in"
         }
       ],
-      "objectives": [],
-      "notes": [
-        "teleport to world 426 {4126, -687, -5246}: now at {4128, -686, -5246}, server said []"
-      ],
       "seeded": [
         10528,
         6760
       ],
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
-      "faction": "exile",
-      "zone": "northern_wilds",
-      "duration_s": 6.0,
+      "notes": [
+        "teleport to world 426 {4126, -687, -5246}: now at {4128, -686, -5246}, server said []"
+      ],
       "server_problems": []
     },
     {
       "status": "pass",
       "level": 3,
       "title": "Welcome to Northern Wilds",
+      "zone": "northern_wilds",
+      "objectives": [],
+      "faction": "exile",
       "quest": 9116,
+      "duration_s": 8.0,
       "checks": [
         {
           "name": "accept",
@@ -544,25 +537,25 @@
           "detail": "quest turned in"
         }
       ],
-      "objectives": [],
-      "notes": [
-        "teleport to world 426 {3897, -697, -5307}: now at {3899, -696, -5307}, server said []",
-        "teleport to world 426 {3913, -700, -5336}: now at {3915, -699, -5336}, server said []"
-      ],
       "seeded": [
         6761
       ],
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
-      "faction": "exile",
-      "zone": "northern_wilds",
-      "duration_s": 8.0,
+      "notes": [
+        "teleport to world 426 {3897, -697, -5307}: now at {3899, -696, -5307}, server said []",
+        "teleport to world 426 {3913, -700, -5336}: now at {3915, -699, -5336}, server said []"
+      ],
       "server_problems": []
     },
     {
       "status": "skipped",
       "level": 3,
       "title": "Welcome to Northern Wilds",
+      "zone": "northern_wilds",
+      "objectives": [],
+      "faction": "exile",
       "quest": 9125,
+      "duration_s": 0.0,
       "checks": [
         {
           "name": "setup",
@@ -570,20 +563,20 @@
           "detail": "statically blocked by the audit: accept_prereq_unsatisfiable"
         }
       ],
-      "objectives": [],
-      "notes": [],
       "seeded": [],
       "accept_method": null,
-      "faction": "exile",
-      "zone": "northern_wilds",
-      "duration_s": 0.0,
+      "notes": [],
       "server_problems": []
     },
     {
       "status": "skipped",
       "level": 3,
       "title": "Explorers Union",
+      "zone": "northern_wilds",
+      "objectives": [],
+      "faction": "exile",
       "quest": 10065,
+      "duration_s": 0.0,
       "checks": [
         {
           "name": "setup",
@@ -591,20 +584,20 @@
           "detail": "statically blocked by the audit: giver_no_spawn, receiver_no_spawn, accept_prereq_unhandled"
         }
       ],
-      "objectives": [],
-      "notes": [],
       "seeded": [],
       "accept_method": null,
-      "faction": "exile",
-      "zone": "northern_wilds",
-      "duration_s": 0.0,
+      "notes": [],
       "server_problems": []
     },
     {
       "status": "skipped",
       "level": 3,
       "title": "Exile Academy of Science",
+      "zone": "northern_wilds",
+      "objectives": [],
+      "faction": "exile",
       "quest": 10066,
+      "duration_s": 0.0,
       "checks": [
         {
           "name": "setup",
@@ -612,20 +605,20 @@
           "detail": "statically blocked by the audit: giver_no_spawn, receiver_no_spawn, accept_prereq_unhandled"
         }
       ],
-      "objectives": [],
-      "notes": [],
       "seeded": [],
       "accept_method": null,
-      "faction": "exile",
-      "zone": "northern_wilds",
-      "duration_s": 0.0,
+      "notes": [],
       "server_problems": []
     },
     {
       "status": "skipped",
       "level": 3,
       "title": "The Pioneering League",
+      "zone": "northern_wilds",
+      "objectives": [],
+      "faction": "exile",
       "quest": 10067,
+      "duration_s": 0.0,
       "checks": [
         {
           "name": "setup",
@@ -633,20 +626,20 @@
           "detail": "statically blocked by the audit: giver_no_spawn, receiver_no_spawn, accept_prereq_unhandled"
         }
       ],
-      "objectives": [],
-      "notes": [],
       "seeded": [],
       "accept_method": null,
-      "faction": "exile",
-      "zone": "northern_wilds",
-      "duration_s": 0.0,
+      "notes": [],
       "server_problems": []
     },
     {
       "status": "skipped",
       "level": 3,
       "title": "Free Companies of Nexus",
+      "zone": "northern_wilds",
+      "objectives": [],
+      "faction": "exile",
       "quest": 10068,
+      "duration_s": 0.0,
       "checks": [
         {
           "name": "setup",
@@ -654,20 +647,20 @@
           "detail": "statically blocked by the audit: accept_prereq_unhandled"
         }
       ],
-      "objectives": [],
-      "notes": [],
       "seeded": [],
       "accept_method": null,
-      "faction": "exile",
-      "zone": "northern_wilds",
-      "duration_s": 0.0,
+      "notes": [],
       "server_problems": []
     },
     {
       "status": "skipped",
       "level": 3,
       "title": "Treasures within Treasures",
+      "zone": "northern_wilds",
+      "objectives": [],
+      "faction": "exile",
       "quest": 10100,
+      "duration_s": 0.0,
       "checks": [
         {
           "name": "setup",
@@ -675,20 +668,20 @@
           "detail": "statically blocked by the audit: accept_prereq_unsatisfiable"
         }
       ],
-      "objectives": [],
-      "notes": [],
       "seeded": [],
       "accept_method": null,
-      "faction": "exile",
-      "zone": "northern_wilds",
-      "duration_s": 0.0,
+      "notes": [],
       "server_problems": []
     },
     {
       "status": "skipped",
       "level": 3,
       "title": "Treasures within Treasures",
+      "zone": "northern_wilds",
+      "objectives": [],
+      "faction": "exile",
       "quest": 10101,
+      "duration_s": 0.0,
       "checks": [
         {
           "name": "setup",
@@ -696,20 +689,20 @@
           "detail": "statically blocked by the audit: accept_prereq_unsatisfiable"
         }
       ],
-      "objectives": [],
-      "notes": [],
       "seeded": [],
       "accept_method": null,
-      "faction": "exile",
-      "zone": "northern_wilds",
-      "duration_s": 0.0,
+      "notes": [],
       "server_problems": []
     },
     {
       "status": "pass",
       "level": 3,
       "title": "Stormy Weather",
+      "zone": "northern_wilds",
+      "objectives": [],
+      "faction": "exile",
       "quest": 10138,
+      "duration_s": 6.2,
       "checks": [
         {
           "name": "accept",
@@ -727,49 +720,18 @@
           "detail": "quest turned in"
         }
       ],
-      "objectives": [],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
         "teleport to world 426 {4301, -751, -5720}: now at {4303, -750, -5720}, server said []"
       ],
-      "seeded": [],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
-      "faction": "exile",
-      "zone": "northern_wilds",
-      "duration_s": 6.2,
       "server_problems": []
     },
     {
       "status": "fail",
       "level": 4,
       "title": "Indigenous Intelligence",
-      "quest": 3668,
-      "checks": [
-        {
-          "name": "accept",
-          "status": "pass",
-          "detail": "accepted from Deadeye Brightland (11063)"
-        },
-        {
-          "name": "pushed_item 6912",
-          "status": "skipped",
-          "detail": "Quest2 pushes count 0 of item 6912: the server gives nothing (audit: pushed_item_zero_count); the bag holds 0"
-        },
-        {
-          "name": "achieved",
-          "status": "fail",
-          "detail": "quest still in state 1 after the objectives (progress 1, 2, 1000)"
-        },
-        {
-          "name": "turn_in",
-          "status": "skipped",
-          "detail": "quest not achieved"
-        },
-        {
-          "name": "item_use 6912",
-          "status": "skipped",
-          "detail": "item 6912 is no longer in the bag (used up by the quest)"
-        }
-      ],
+      "zone": "northern_wilds",
       "objectives": [
         {
           "count": 1,
@@ -840,6 +802,40 @@
           ]
         }
       ],
+      "faction": "exile",
+      "quest": 3668,
+      "duration_s": 34.2,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Deadeye Brightland (11063)"
+        },
+        {
+          "name": "pushed_item 6912",
+          "status": "skipped",
+          "detail": "Quest2 pushes count 0 of item 6912: the server gives nothing (audit: pushed_item_zero_count); the bag holds 0"
+        },
+        {
+          "name": "achieved",
+          "status": "fail",
+          "detail": "quest still in state 1 after the objectives (progress 1, 2, 1000)"
+        },
+        {
+          "name": "turn_in",
+          "status": "skipped",
+          "detail": "quest not achieved"
+        },
+        {
+          "name": "item_use 6912",
+          "status": "skipped",
+          "detail": "item 6912 is no longer in the bag (used up by the quest)"
+        }
+      ],
+      "seeded": [
+        3671
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
         "teleport to world 426 {4186, -723, -5695}: now at {4188, -722, -5695}, server said []",
         "teleport to world 426 {4802, -711, -5652}: now at {4804, -710, -5652}, server said []",
@@ -849,20 +845,17 @@
         "teleport to world 426 {4991, -708, -5775}: now at {4993, -707, -5775}, server said []",
         "teleport to world 426 {4991, -707, -5677}: now at {4993, -706, -5677}, server said []"
       ],
-      "seeded": [
-        3671
-      ],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
-      "faction": "exile",
-      "zone": "northern_wilds",
-      "duration_s": 34.2,
       "server_problems": []
     },
     {
       "status": "pass",
       "level": 4,
       "title": "Setting Up Camp",
+      "zone": "northern_wilds",
+      "objectives": [],
+      "faction": "exile",
       "quest": 3671,
+      "duration_s": 6.2,
       "checks": [
         {
           "name": "accept",
@@ -879,48 +872,27 @@
           "status": "pass",
           "detail": "quest turned in"
         }
-      ],
-      "objectives": [],
-      "notes": [
-        "teleport to world 426 {4186, -723, -5695}: now at {4188, -722, -5695}, server said []"
       ],
       "seeded": [
         3486
       ],
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
-      "faction": "exile",
-      "zone": "northern_wilds",
-      "duration_s": 6.2,
+      "notes": [
+        "teleport to world 426 {4186, -723, -5695}: now at {4188, -722, -5695}, server said []"
+      ],
       "server_problems": []
     },
     {
-      "status": "fail",
+      "status": "pass",
       "level": 4,
       "title": "Contact with Thayd",
-      "quest": 3673,
-      "checks": [
-        {
-          "name": "accept",
-          "status": "pass",
-          "detail": "accepted from Deadeye Brightland (11063)"
-        },
-        {
-          "name": "achieved",
-          "status": "pass",
-          "detail": "every objective complete: the quest is achieved"
-        },
-        {
-          "name": "turn_in",
-          "status": "pass",
-          "detail": "quest turned in"
-        }
-      ],
+      "zone": "northern_wilds",
       "objectives": [
         {
           "count": 3,
           "id": 4748,
           "index": 0,
-          "status": "fail",
+          "status": "pass",
           "type": 14,
           "text": "Light the $m(creature=12521)",
           "plan": "activate",
@@ -928,7 +900,7 @@
             {
               "name": "progress",
               "status": "pass",
-              "detail": "3 of 3 after 2 activates"
+              "detail": "3 of 3 after 3 activates"
             },
             {
               "name": "progress_update",
@@ -937,8 +909,8 @@
             },
             {
               "name": "no_double_count",
-              "status": "fail",
-              "detail": "activating the same unit (13151) twice counted twice: 1 -> 2 of 3"
+              "status": "pass",
+              "detail": "a second activation of the same unit (13151) did not count (1 -> 1)"
             }
           ]
         },
@@ -1007,25 +979,47 @@
           ]
         }
       ],
-      "notes": [
-        "teleport to world 426 {4186, -723, -5695}: now at {4188, -722, -5695}, server said []",
-        "teleport to world 426 {4348, -745, -5637}: now at {4350, -744, -5637}, server said []",
-        "teleport to world 426 {4186, -723, -5695}: now at {4188, -722, -5695}, server said []"
+      "faction": "exile",
+      "quest": 3673,
+      "duration_s": 23.5,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Deadeye Brightland (11063)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
       ],
       "seeded": [
         3886
       ],
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
-      "faction": "exile",
-      "zone": "northern_wilds",
-      "duration_s": 19.0,
+      "notes": [
+        "teleport to world 426 {4186, -723, -5695}: now at {4188, -722, -5695}, server said []",
+        "teleport to world 426 {4348, -745, -5637}: now at {4350, -744, -5637}, server said []",
+        "teleport to world 426 {4386, -745, -5637}: now at {4388, -744, -5637}, server said []",
+        "teleport to world 426 {4186, -723, -5695}: now at {4188, -722, -5695}, server said []"
+      ],
       "server_problems": []
     },
     {
       "status": "pass",
       "level": 4,
       "title": "Final Farewell",
+      "zone": "northern_wilds",
+      "objectives": [],
+      "faction": "exile",
       "quest": 3712,
+      "duration_s": 6.2,
       "checks": [
         {
           "name": "accept",
@@ -1043,45 +1037,24 @@
           "detail": "quest turned in"
         }
       ],
-      "objectives": [],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
         "teleport to world 426 {4539, -732, -5724}: now at {4541, -731, -5724}, server said []"
       ],
-      "seeded": [],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
-      "faction": "exile",
-      "zone": "northern_wilds",
-      "duration_s": 6.1,
       "server_problems": []
     },
     {
-      "status": "fail",
+      "status": "pass",
       "level": 4,
       "title": "Scattered Supplies",
-      "quest": 3741,
-      "checks": [
-        {
-          "name": "accept",
-          "status": "pass",
-          "detail": "accepted from Commander Durek (11066)"
-        },
-        {
-          "name": "achieved",
-          "status": "pass",
-          "detail": "every objective complete: the quest is achieved"
-        },
-        {
-          "name": "turn_in",
-          "status": "pass",
-          "detail": "quest turned in"
-        }
-      ],
+      "zone": "northern_wilds",
       "objectives": [
         {
           "count": 6,
           "id": 4813,
           "index": 0,
-          "status": "fail",
+          "status": "pass",
           "type": 32,
           "text": "Gather $(vitem=363)",
           "plan": "activate",
@@ -1089,7 +1062,7 @@
             {
               "name": "progress",
               "status": "pass",
-              "detail": "6 of 6 after 5 activates"
+              "detail": "6 of 6 after 6 activates"
             },
             {
               "name": "progress_update",
@@ -1098,54 +1071,15 @@
             },
             {
               "name": "no_double_count",
-              "status": "fail",
-              "detail": "activating the same unit (12919) twice counted twice: 1 -> 2 of 6"
+              "status": "pass",
+              "detail": "a second activation of the same unit (12919) did not count (1 -> 1)"
             }
           ]
         }
       ],
-      "notes": [
-        "teleport to world 426 {4339, -752, -5679}: now at {4341, -751, -5679}, server said []",
-        "teleport to world 426 {4480, -740, -5620}: now at {4482, -739, -5620}, server said []",
-        "teleport to world 426 {4301, -733, -5526}: now at {4303, -732, -5526}, server said []",
-        "teleport to world 426 {4497, -741, -5714}: now at {4499, -740, -5714}, server said []",
-        "teleport to world 426 {4387, -742, -5518}: now at {4389, -741, -5518}, server said []",
-        "teleport to world 426 {4458, -744, -5547}: now at {4460, -743, -5547}, server said []",
-        "teleport to world 426 {4339, -752, -5679}: now at {4341, -751, -5679}, server said []"
-      ],
-      "seeded": [],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "faction": "exile",
-      "zone": "northern_wilds",
-      "duration_s": 37.7,
-      "server_problems": []
-    },
-    {
-      "status": "skipped",
-      "level": 4,
-      "title": "Off with Her Head!",
-      "quest": 3783,
-      "checks": [
-        {
-          "name": "setup",
-          "status": "skipped",
-          "detail": "statically blocked by the audit: item_start_unhandled"
-        }
-      ],
-      "objectives": [],
-      "notes": [],
-      "seeded": [],
-      "accept_method": null,
-      "faction": "exile",
-      "zone": "northern_wilds",
-      "duration_s": 0.0,
-      "server_problems": []
-    },
-    {
-      "status": "pass",
-      "level": 4,
-      "title": "Securing the Area",
-      "quest": 3797,
+      "quest": 3741,
+      "duration_s": 43.0,
       "checks": [
         {
           "name": "accept",
@@ -1163,6 +1097,46 @@
           "detail": "quest turned in"
         }
       ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 426 {4339, -752, -5679}: now at {4341, -751, -5679}, server said []",
+        "teleport to world 426 {4480, -740, -5620}: now at {4482, -739, -5620}, server said []",
+        "teleport to world 426 {4301, -733, -5526}: now at {4303, -732, -5526}, server said []",
+        "teleport to world 426 {4497, -741, -5714}: now at {4499, -740, -5714}, server said []",
+        "teleport to world 426 {4387, -742, -5518}: now at {4389, -741, -5518}, server said []",
+        "teleport to world 426 {4458, -744, -5547}: now at {4460, -743, -5547}, server said []",
+        "teleport to world 426 {4327, -735, -5504}: now at {4329, -734, -5504}, server said []",
+        "teleport to world 426 {4339, -752, -5679}: now at {4341, -751, -5679}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "skipped",
+      "level": 4,
+      "title": "Off with Her Head!",
+      "zone": "northern_wilds",
+      "objectives": [],
+      "faction": "exile",
+      "quest": 3783,
+      "duration_s": 0.0,
+      "checks": [
+        {
+          "name": "setup",
+          "status": "skipped",
+          "detail": "statically blocked by the audit: item_start_unhandled"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "notes": [],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 4,
+      "title": "Securing the Area",
+      "zone": "northern_wilds",
       "objectives": [
         {
           "count": 8,
@@ -1186,33 +1160,9 @@
           ]
         }
       ],
-      "notes": [
-        "teleport to world 426 {4339, -752, -5679}: now at {4341, -751, -5679}, server said []",
-        "teleport to world 426 {4416, -738, -5721}: now at {4418, -737, -5721}, server said []",
-        "teleport to world 426 {4420, -744, -5643}: now at {4422, -743, -5643}, server said []",
-        "teleport to world 426 {4432, -737, -5737}: now at {4434, -736, -5737}, server said []",
-        "teleport to world 426 {4450, -743, -5701}: now at {4452, -742, -5701}, server said []",
-        "teleport to world 426 {4423, -744, -5589}: now at {4425, -743, -5589}, server said []",
-        "teleport to world 426 {4398, -745, -5571}: now at {4400, -744, -5571}, server said []",
-        "teleport to world 426 {4456, -739, -5750}: now at {4458, -738, -5750}, server said []",
-        "teleport to world 426 {4339, -752, -5679}: now at {4341, -751, -5679}, server said []"
-      ],
-      "seeded": [
-        3486
-      ],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "faction": "exile",
-      "zone": "northern_wilds",
+      "quest": 3797,
       "duration_s": 29.3,
-      "server_problems": [
-        "[Challenge] Character 37 activate 105 refused: cooldown"
-      ]
-    },
-    {
-      "status": "fail",
-      "level": 4,
-      "title": "Fiery Distraction",
-      "quest": 3886,
       "checks": [
         {
           "name": "accept",
@@ -1230,6 +1180,30 @@
           "detail": "quest turned in"
         }
       ],
+      "seeded": [
+        3486
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 426 {4339, -752, -5679}: now at {4341, -751, -5679}, server said []",
+        "teleport to world 426 {4416, -738, -5721}: now at {4418, -737, -5721}, server said []",
+        "teleport to world 426 {4420, -744, -5643}: now at {4422, -743, -5643}, server said []",
+        "teleport to world 426 {4432, -737, -5737}: now at {4434, -736, -5737}, server said []",
+        "teleport to world 426 {4450, -743, -5701}: now at {4452, -742, -5701}, server said []",
+        "teleport to world 426 {4423, -744, -5589}: now at {4425, -743, -5589}, server said []",
+        "teleport to world 426 {4398, -745, -5571}: now at {4400, -744, -5571}, server said []",
+        "teleport to world 426 {4456, -739, -5750}: now at {4458, -738, -5750}, server said []",
+        "teleport to world 426 {4339, -752, -5679}: now at {4341, -751, -5679}, server said []"
+      ],
+      "server_problems": [
+        "[Challenge] Character 59 activate 105 refused: cooldown"
+      ]
+    },
+    {
+      "status": "pass",
+      "level": 4,
+      "title": "Fiery Distraction",
+      "zone": "northern_wilds",
       "objectives": [
         {
           "count": 1,
@@ -1256,7 +1230,7 @@
           "count": 3,
           "id": 5052,
           "index": 1,
-          "status": "fail",
+          "status": "pass",
           "type": 14,
           "text": "Burn $m(creature=13623)",
           "plan": "activate",
@@ -1264,7 +1238,7 @@
             {
               "name": "progress",
               "status": "pass",
-              "detail": "3 of 3 after 2 activates"
+              "detail": "3 of 3 after 3 activates"
             },
             {
               "name": "progress_update",
@@ -1273,36 +1247,20 @@
             },
             {
               "name": "no_double_count",
-              "status": "fail",
-              "detail": "activating the same unit (13623) twice counted twice: 1 -> 2 of 3"
+              "status": "pass",
+              "detail": "a second activation of the same unit (13623) did not count (1 -> 1)"
             }
           ]
         }
       ],
-      "notes": [
-        "teleport to world 426 {4339, -752, -5679}: now at {4341, -751, -5679}, server said []",
-        "teleport to world 426 {4560, -731, -5670}: now at {4562, -730, -5670}, server said []",
-        "teleport to world 426 {4622, -725, -5717}: now at {4624, -724, -5717}, server said []",
-        "teleport to world 426 {4660, -727, -5695}: now at {4662, -726, -5695}, server said []",
-        "teleport to world 426 {4339, -752, -5679}: now at {4341, -751, -5679}, server said []"
-      ],
-      "seeded": [],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "faction": "exile",
-      "zone": "northern_wilds",
-      "duration_s": 28.2,
-      "server_problems": []
-    },
-    {
-      "status": "pass",
-      "level": 4,
-      "title": "Spatial Anomaly",
-      "quest": 4526,
+      "quest": 3886,
+      "duration_s": 33.2,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Scientist Pristan (12560)"
+          "detail": "accepted from Commander Durek (11066)"
         },
         {
           "name": "achieved",
@@ -1315,6 +1273,23 @@
           "detail": "quest turned in"
         }
       ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 426 {4339, -752, -5679}: now at {4341, -751, -5679}, server said []",
+        "teleport to world 426 {4560, -731, -5670}: now at {4562, -730, -5670}, server said []",
+        "teleport to world 426 {4622, -725, -5717}: now at {4624, -724, -5717}, server said []",
+        "teleport to world 426 {4660, -727, -5695}: now at {4662, -726, -5695}, server said []",
+        "teleport to world 426 {4686, -729, -5630}: now at {4688, -728, -5630}, server said []",
+        "teleport to world 426 {4339, -752, -5679}: now at {4341, -751, -5679}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 4,
+      "title": "Spatial Anomaly",
+      "zone": "northern_wilds",
       "objectives": [
         {
           "count": 1,
@@ -1354,23 +1329,44 @@
           ]
         }
       ],
+      "faction": "exile",
+      "quest": 4526,
+      "duration_s": 11.2,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Scientist Pristan (12560)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
         "teleport to world 426 {4358, -752, -5717}: now at {4360, -751, -5717}, server said []",
         "teleport to world 426 {4536, -716, -5801}: now at {4538, -715, -5801}, server said []",
         "teleport to world 426 {4358, -752, -5717}: now at {4360, -751, -5717}, server said []"
       ],
-      "seeded": [],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
-      "faction": "exile",
-      "zone": "northern_wilds",
-      "duration_s": 11.2,
       "server_problems": []
     },
     {
       "status": "skipped",
       "level": 4,
       "title": "Ability Training 101",
+      "zone": "northern_wilds",
+      "objectives": [],
+      "faction": "exile",
       "quest": 8944,
+      "duration_s": 0.0,
       "checks": [
         {
           "name": "setup",
@@ -1378,20 +1374,20 @@
           "detail": "statically blocked by the audit: giver_no_spawn, receiver_no_spawn, accept_prereq_unsatisfiable"
         }
       ],
-      "objectives": [],
-      "notes": [],
       "seeded": [],
       "accept_method": null,
-      "faction": "exile",
-      "zone": "northern_wilds",
-      "duration_s": 0.0,
+      "notes": [],
       "server_problems": []
     },
     {
       "status": "pass",
       "level": 4,
       "title": "Finding the Primal Disruptor",
+      "zone": "northern_wilds",
+      "objectives": [],
+      "faction": "exile",
       "quest": 8960,
+      "duration_s": 6.2,
       "checks": [
         {
           "name": "accept",
@@ -1409,39 +1405,18 @@
           "detail": "quest turned in"
         }
       ],
-      "objectives": [],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
         "teleport to world 426 {4119, -689, -5931}: now at {4121, -688, -5931}, server said []"
       ],
-      "seeded": [],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
-      "faction": "exile",
-      "zone": "northern_wilds",
-      "duration_s": 6.1,
       "server_problems": []
     },
     {
       "status": "pass",
       "level": 5,
       "title": "Shellshock!",
-      "quest": 3487,
-      "checks": [
-        {
-          "name": "accept",
-          "status": "pass",
-          "detail": "accepted from Deadeye Brightland (12959)"
-        },
-        {
-          "name": "achieved",
-          "status": "pass",
-          "detail": "every objective complete: the quest is achieved"
-        },
-        {
-          "name": "turn_in",
-          "status": "pass",
-          "detail": "quest turned in"
-        }
-      ],
+      "zone": "northern_wilds",
       "objectives": [
         {
           "count": 4,
@@ -1507,6 +1482,28 @@
           ]
         }
       ],
+      "faction": "exile",
+      "quest": 3487,
+      "duration_s": 45.4,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Deadeye Brightland (12959)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
         "teleport to world 426 {4486, -725, -5391}: now at {4488, -724, -5391}, server said []",
         "teleport to world 426 {4461, -714, -5294}: now at {4463, -713, -5294}, server said []",
@@ -1522,18 +1519,17 @@
         "teleport to world 426 {4388, -699, -5131}: now at {4390, -698, -5131}, server said []",
         "teleport to world 426 {4486, -725, -5391}: now at {4488, -724, -5391}, server said []"
       ],
-      "seeded": [],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
-      "faction": "exile",
-      "zone": "northern_wilds",
-      "duration_s": 45.4,
       "server_problems": []
     },
     {
       "status": "pass",
       "level": 5,
       "title": "Calm Before the Storm",
+      "zone": "northern_wilds",
+      "objectives": [],
+      "faction": "exile",
       "quest": 3670,
+      "duration_s": 8.2,
       "checks": [
         {
           "name": "accept",
@@ -1551,42 +1547,21 @@
           "detail": "quest turned in"
         }
       ],
-      "objectives": [],
-      "notes": [
-        "teleport to world 426 {4186, -723, -5695}: now at {4188, -722, -5695}, server said []",
-        "teleport to world 426 {4486, -725, -5391}: now at {4488, -724, -5391}, server said []"
-      ],
       "seeded": [
         3673
       ],
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
-      "faction": "exile",
-      "zone": "northern_wilds",
-      "duration_s": 8.2,
+      "notes": [
+        "teleport to world 426 {4186, -723, -5695}: now at {4188, -722, -5695}, server said []",
+        "teleport to world 426 {4486, -725, -5391}: now at {4488, -724, -5391}, server said []"
+      ],
       "server_problems": []
     },
     {
       "status": "pass",
       "level": 5,
       "title": "Captives of the Dominion",
-      "quest": 3781,
-      "checks": [
-        {
-          "name": "accept",
-          "status": "pass",
-          "detail": "accepted from Dead Exile Soldier (50668)"
-        },
-        {
-          "name": "achieved",
-          "status": "pass",
-          "detail": "every objective complete: the quest is achieved"
-        },
-        {
-          "name": "turn_in",
-          "status": "pass",
-          "detail": "quest turned in"
-        }
-      ],
+      "zone": "northern_wilds",
       "objectives": [
         {
           "count": 3,
@@ -1615,30 +1590,14 @@
           ]
         }
       ],
-      "notes": [
-        "teleport to world 426 {4497, -723, -5338}: now at {4499, -722, -5338}, server said []",
-        "teleport to world 426 {4488, -721, -5291}: now at {4490, -720, -5291}, server said []",
-        "teleport to world 426 {4441, -723, -5337}: now at {4443, -722, -5337}, server said []",
-        "teleport to world 426 {4422, -720, -5298}: now at {4424, -719, -5298}, server said []",
-        "teleport to world 426 {4486, -725, -5391}: now at {4488, -724, -5391}, server said []"
-      ],
-      "seeded": [],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "faction": "exile",
-      "zone": "northern_wilds",
+      "quest": 3781,
       "duration_s": 25.2,
-      "server_problems": []
-    },
-    {
-      "status": "pass",
-      "level": 5,
-      "title": "More Important Than Revenge",
-      "quest": 3963,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Deadeye Brightland (12959)"
+          "detail": "accepted from Dead Exile Soldier (50668)"
         },
         {
           "name": "achieved",
@@ -1651,6 +1610,22 @@
           "detail": "quest turned in"
         }
       ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 426 {4497, -723, -5338}: now at {4499, -722, -5338}, server said []",
+        "teleport to world 426 {4488, -721, -5291}: now at {4490, -720, -5291}, server said []",
+        "teleport to world 426 {4441, -723, -5337}: now at {4443, -722, -5337}, server said []",
+        "teleport to world 426 {4422, -720, -5298}: now at {4424, -719, -5298}, server said []",
+        "teleport to world 426 {4486, -725, -5391}: now at {4488, -724, -5391}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 5,
+      "title": "More Important Than Revenge",
+      "zone": "northern_wilds",
       "objectives": [
         {
           "count": 1,
@@ -1674,25 +1649,46 @@
           ]
         }
       ],
-      "notes": [
-        "teleport to world 426 {4486, -725, -5391}: now at {4488, -724, -5391}, server said []",
-        "teleport to world 426 {4531, -694, -5196}: now at {4533, -693, -5196}, server said []",
-        "teleport to world 426 {4486, -725, -5391}: now at {4488, -724, -5391}, server said []"
+      "faction": "exile",
+      "quest": 3963,
+      "duration_s": 12.1,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Deadeye Brightland (12959)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
       ],
       "seeded": [
         3487
       ],
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
-      "faction": "exile",
-      "zone": "northern_wilds",
-      "duration_s": 12.1,
+      "notes": [
+        "teleport to world 426 {4486, -725, -5391}: now at {4488, -724, -5391}, server said []",
+        "teleport to world 426 {4531, -694, -5196}: now at {4533, -693, -5196}, server said []",
+        "teleport to world 426 {4486, -725, -5391}: now at {4488, -724, -5391}, server said []"
+      ],
       "server_problems": []
     },
     {
       "status": "pass",
       "level": 5,
       "title": "A Banner Day",
+      "zone": "northern_wilds",
+      "objectives": [],
+      "faction": "exile",
       "quest": 8962,
+      "duration_s": 6.2,
       "checks": [
         {
           "name": "accept",
@@ -1710,15 +1706,11 @@
           "detail": "quest turned in"
         }
       ],
-      "objectives": [],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
         "teleport to world 426 {4396, -693, -5183}: now at {4398, -692, -5183}, server said []"
       ],
-      "seeded": [],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
-      "faction": "exile",
-      "zone": "northern_wilds",
-      "duration_s": 6.2,
       "server_problems": []
     }
   ]
