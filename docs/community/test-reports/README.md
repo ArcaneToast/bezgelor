@@ -97,3 +97,46 @@ cd apps/bezgelor_world
 SIM_RUNS=2 SIM_REPORT=../../docs/community/test-reports/stormtalons-lair-sim-2026-10-13 \
   LIMIT_HEAVY=1 ../../scripts/limited.sh mix test test/encounter_sim/stormtalons_lair_sim_test.exs --include encounter_sim
 ```
+
+### Coverage audit and coverage sweep
+
+The audit and the sweep answer "does every level 1-15 quest, path mission and quest item work through the real
+server", per quest and per objective, as a generated worklist (zones in `BezgelorWorld.Sweep.Scope.zones/0`).
+
+* **Coverage audit** (static, no server, seconds): `coverage-audit-<date>.json` (schema
+  `bezgelor.coverage_audit.v1`) and `.md`. Every quest objective, path mission and quest item is checked
+  against the server's code paths. A quest is `blocked` (a player cannot finish it), `at_risk` (the
+  mechanism exists but something it relies on, such as a spell effect type, is missing) or `ok`. Every reason
+  has a `code` (`no_rule`, `target_no_spawn`, `giver_no_spawn`, `receiver_no_spawn`, `no_giver`,
+  `item_start_unhandled`, `accept_prereq_unhandled`, `activate_prereq_unhandled`,
+  `activate_spell_unhandled_effect`, `quest_ability_unhandled_effect`, `pushed_item_missing`,
+  `item_spell_unhandled_effect`, `path_no_plan`, `path_no_spawn`, ...), a `severity`, a `detail` and, where
+  useful, `labels` (objective type or effect type). JSON: `{schema, scope, quests, items, path_missions,
+  summary}`; `summary.reasons` ranks the reasons by quests affected.
+
+  ```bash
+  cd apps/bezgelor_world
+  ../../scripts/limited.sh mix test test/sweep/audit_test.exs --include audit
+  ```
+
+  `SWEEP_ZONE=algoroc,celestion` and `SWEEP_QUEST=4023,4024` narrow it; `SWEEP_REPORT` sets the output base name.
+
+* **Coverage sweep** (dynamic, through the real listeners): `coverage-sweep-<scope>-<date>.json` (schema
+  `bezgelor.coverage_sweep.v1`) and `.md`. Every quest the audit does not mark impossible is played by a fresh
+  headless character: accepted at a live giver (earlier quests the quest requires are written as completed first
+  and listed as `seeded`), each objective done beside its target (GM teleport for travel, GM kill for kills,
+  activation / talk / quest ability / marker by client message), then handed in. Per quest a `status`
+  (`pass`, `fail`, `skipped`), `checks` (`accept`, `pushed_item`, `achieved`, `turn_in`, `item_use ... cast` and
+  `consumed`) and per objective `checks` (`progress`, `progress_update` = the client was sent the objective update,
+  `no_double_count` = a second activation of the same unit did not count again). A fail says what was seen; a skip
+  says why. JSON: `{schema, meta, summary, results}`; `summary.failure_reasons` ranks the failing steps by quests.
+
+  ```bash
+  cd apps/bezgelor_world
+  SWEEP_ZONE=northern_wilds LIMIT_HEAVY=1 ../../scripts/limited.sh mix test test/e2e/coverage_sweep_test.exs --include sweep
+  ```
+
+  `SWEEP_ZONE` (comma list of zone keys), `SWEEP_QUEST` (ids), `SWEEP_FACTION`, `SWEEP_LIMIT`, `SWEEP_BUDGET_S`
+  (per quest, default 240), `SWEEP_ORACLE=1` (check every packet with the client's parser; slow) and
+  `SWEEP_REPORT` narrow or direct a run. The sweep and the audit are excluded from `mix test` by default
+  (tags `:sweep` and `:audit`).
