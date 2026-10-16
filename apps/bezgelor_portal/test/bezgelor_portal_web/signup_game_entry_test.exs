@@ -30,8 +30,8 @@ defmodule BezgelorPortalWeb.SignupGameEntryTest do
 
   import Phoenix.LiveViewTest
 
-  alias BezgelAuth.Test.StsClient
-  alias BezgelCrypto.PacketCrypt
+  alias BezgelorAuth.Test.StsClient
+  alias BezgelorCrypto.PacketCrypt
   alias BezgelorDb.Accounts
   alias BezgelorProtocol.{ClientPackets, Framing, Opcode, PacketReader, PacketWriter, TcpListener}
   alias BezgelorWorld.TestClient
@@ -120,6 +120,9 @@ defmodule BezgelorPortalWeb.SignupGameEntryTest do
     html = render_change(view, "validate", params)
     refute html =~ "must be accepted"
 
+    # The submit (phx-submit="register") creates the account and redirects.
+    _html = render_submit(view, "register", params)
+
     # Registration succeeds and pushes to the login page (its flash is a
     # signed token; the account itself is asserted below).
     assert_redirect(view, "/login")
@@ -135,9 +138,11 @@ defmodule BezgelorPortalWeb.SignupGameEntryTest do
     # Boundary: delivery is stubbed (Swoosh local adapter); the token is read
     # from the test mailbox instead of an inbox.
     [email_sent] = Swoosh.Adapters.Local.Storage.Memory.all()
-    assert email_sent.to == ctx.email
+    assert email_sent.to == [{"", ctx.email}]
 
-    [_, token] = Regex.run(~r{/verify/([A-Za-z0-9_-]+)}, email_sent.text_body)
+    # Phoenix tokens are base64url WITH dots (header.payload.signature), so the
+    # capture must include them.
+    [_, token] = Regex.run(~r{/verify/([A-Za-z0-9_.-]+)}, email_sent.text_body)
     conn = get(build_conn(), "/verify/#{token}")
     assert redirected_to(conn) == ~p"/login"
 
@@ -156,12 +161,11 @@ defmodule BezgelorPortalWeb.SignupGameEntryTest do
 
     [_, guid] = Regex.run(~r/<Token>([0-9a-f-]{36})<\/Token>/, token_reply)
     # The client sends the GUID's raw bytes; the server stores the raw hex.
-    <<guid_bin::16-bytes, _::binary>> =
-      guid |> String.split("-") |> Enum.map(&Base.decode16!/1) |> guid_to_raw()
+    <<guid_bin::16-bytes, _::binary>> = guid |> String.split("-") |> guid_to_raw()
 
     # -- 4. the realm server: game token in, world address out ------------------
     {:ok, socket} = :gen_tcp.connect(~c"localhost", ctx.realm_port, [:binary, active: false])
-    assert {:ok, :server_hello} = recv_plain(socket)
+    assert :server_hello = recv_plain(socket)
     auth = ClientPackets.client_hello_auth(email: ctx.email, game_token: guid_bin)
 
     :ok =
@@ -170,13 +174,14 @@ defmodule BezgelorPortalWeb.SignupGameEntryTest do
         Framing.frame_packet(Opcode.to_integer(:client_hello_auth_realm), auth)
       )
 
-    assert {:server_auth_accepted_realm, _} = recv_encrypted(socket)
+    assert {:server_auth_accepted, _} = recv_encrypted(socket)
     assert {:server_realm_messages, _} = recv_encrypted(socket)
     assert {:server_realm_info, info} = recv_encrypted(socket)
     :ok = :gen_tcp.close(socket)
 
     # Where the client should go, and the session key for the world handshake.
-    {:ok, world_port, r1} = PacketReader.read_uint16(PacketReader.new(info))
+    {:ok, _address, r0} = PacketReader.read_uint32(PacketReader.new(info))
+    {:ok, world_port, r1} = PacketReader.read_uint16(r0)
     {:ok, session_key, r2} = PacketReader.read_bytes(r1, 16)
     {:ok, account_id, _} = PacketReader.read_uint32(r2)
     assert account_id == account.id
@@ -255,10 +260,10 @@ defmodule BezgelorPortalWeb.SignupGameEntryTest do
   # (the STS server's own guid_to_raw_hex, mirrored on the client side).
   defp guid_to_raw([p1, p2, p3, p4, p5]) do
     reverse = fn hex ->
-      hex |> String.graphemes() |> Enum.chunk_every(2) |> Enum.reverse() |> List.flatten()
+      hex |> String.graphemes() |> Enum.chunk_every(2) |> Enum.reverse() |> Enum.join()
     end
 
-    (reverse.(p1) <> reverse.(p2) <> reverse.(p3) <> p4 <> p5) |> Base.decode16!()
+    (reverse.(p1) <> reverse.(p2) <> reverse.(p3) <> p4 <> p5) |> Base.decode16!(case: :mixed)
   end
 
   defp restore(app, key, saved) do
