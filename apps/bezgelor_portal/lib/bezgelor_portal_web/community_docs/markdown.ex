@@ -64,8 +64,16 @@ defmodule BezgelorPortalWeb.CommunityDocs.Markdown do
 
     nodes
     |> Earmark.Transform.transform()
+    |> tighten_image_links()
     |> put_diagrams(diagrams)
   end
+
+  # Earmark's output indents an image inside a link and puts a newline after it,
+  # so the link (and its underline) covers the whitespace around the image, and
+  # the space that follows `[![icon](...)](...)` in the source is part of the link.
+  # A link whose only content is an image keeps just the image.
+  defp tighten_image_links(html),
+    do: Regex.replace(~r/(<a [^>]*>)\s*(<img [^>]*>)\s*(<\/a>)/, html, "\\1\\2\\3")
 
   # Diagrams. A paragraph that is only an image of an `.svg` file in a
   # `diagrams/` folder below docs/community, written `![description](diagrams/x.svg)`,

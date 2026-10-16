@@ -72,6 +72,14 @@ defmodule BezgelorPortalWeb.CommunityDocs.Pages do
         "Why the server is written in Elixir: processes, message passing, supervision, binary pattern matching and in-memory tables, and how each shows up in Bezgelor."
     },
     %{
+      slug: "how-we-work",
+      file: "how-we-work.md",
+      group: :built,
+      nav: "How we work",
+      summary:
+        "How a change travels from a player's report to a published test result: written specs, isolated branches, independent review, seven layers of testing and honest labels."
+    },
+    %{
       slug: "glossary",
       file: "glossary.md",
       group: :built,

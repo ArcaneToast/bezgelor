@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 410" width="800" height="410" role="img" aria-labelledby="ladder-title ladder-desc" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+  <title id="ladder-title">Seven layers of testing</title>
+  <desc id="ladder-desc">A ladder of seven kinds of test, from cheap and fast at the top to slow and close to the real game at the bottom: unit tests of game rules, zone tests with fake connections, handler tests with real packet bytes, the client oracle that reads our packets with the real client's own parser, headless clients over the real network listeners, the static coverage audit of every level 1 to 15 quest, path mission and quest item, and playing in the real client together.</desc>
+  <defs>
+    <marker id="ladder-tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-tip" d="M0,0 L10,5 L0,10 z" fill="#00F0FF" fill-opacity="0.9"/></marker>
+    <marker id="ladder-tip-alt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-tip-alt" d="M0,0 L10,5 L0,10 z" fill="#FF00AA" fill-opacity="0.9"/></marker>
+    <marker id="ladder-tip-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="dg-tip-dim" d="M0,0 L10,5 L0,10 z" fill="#FFFFFF" fill-opacity="0.5"/></marker>
+  </defs>
+  <rect class="dg-bg" x="0" y="0" width="800" height="410" fill="#050510"/>
+  <text class="dg-note" x="20" y="26" text-anchor="start" font-size="12.5" fill="#FFFFFF" fill-opacity="0.6" font-style="italic">cheap and fast</text>
+  <rect class="dg-box" x="60" y="40" width="720" height="40" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="78" y="65" text-anchor="start" font-size="14" fill="#00F0FF" font-weight="600">1  Unit tests</text>
+  <text class="dg-sub" x="320" y="65" text-anchor="start" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">game rules as plain functions, no processes</text>
+  <rect class="dg-box" x="60" y="88" width="720" height="40" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="78" y="113" text-anchor="start" font-size="14" fill="#00F0FF" font-weight="600">2  Zone tests</text>
+  <text class="dg-sub" x="320" y="113" text-anchor="start" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">a real zone process with fake connections</text>
+  <rect class="dg-box" x="60" y="136" width="720" height="40" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="78" y="161" text-anchor="start" font-size="14" fill="#00F0FF" font-weight="600">3  Handler tests</text>
+  <text class="dg-sub" x="320" y="161" text-anchor="start" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">real packet bytes in, the packets out are checked</text>
+  <rect class="dg-box" x="60" y="184" width="720" height="40" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="78" y="209" text-anchor="start" font-size="14" fill="#00F0FF" font-weight="600">4  Client oracle</text>
+  <text class="dg-sub" x="320" y="209" text-anchor="start" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">our bytes read by the real client's own parser</text>
+  <rect class="dg-box" x="60" y="232" width="720" height="40" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="78" y="257" text-anchor="start" font-size="14" fill="#00F0FF" font-weight="600">5  Headless clients</text>
+  <text class="dg-sub" x="320" y="257" text-anchor="start" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">real listeners: end-to-end, levelling bot, sweep</text>
+  <rect class="dg-box" x="60" y="280" width="720" height="40" rx="8" fill="#12122A" stroke="#00F0FF" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head" x="78" y="305" text-anchor="start" font-size="14" fill="#00F0FF" font-weight="600">6  Coverage audit</text>
+  <text class="dg-sub" x="320" y="305" text-anchor="start" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">every level 1-15 quest, mission and item vs the code</text>
+  <rect class="dg-box-alt" x="60" y="328" width="720" height="40" rx="8" fill="#12122A" stroke="#FF00AA" stroke-opacity="0.6" stroke-width="1.5"/>
+  <text class="dg-head-alt" x="78" y="353" text-anchor="start" font-size="14" fill="#FF00AA" font-weight="600">7  Playing together</text>
+  <text class="dg-sub" x="320" y="353" text-anchor="start" font-size="12.5" fill="#FFFFFF" fill-opacity="0.68">the real client, with players</text>
+  <polyline class="dg-arrow" points="34,44 34,372" fill="none" stroke="#00F0FF" stroke-opacity="0.9" stroke-width="1.6" marker-end="url(#ladder-tip)"/>
+  <text class="dg-note" x="20" y="396" text-anchor="start" font-size="12.5" fill="#FFFFFF" fill-opacity="0.6" font-style="italic">slow, and close to the real game</text>
+</svg>

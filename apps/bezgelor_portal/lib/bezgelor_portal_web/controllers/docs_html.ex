@@ -116,6 +116,7 @@ defmodule BezgelorPortalWeb.DocsHTML do
       .doc-prose ol { list-style: decimal; padding-left: 1.5rem; }
       .doc-prose li { margin-bottom: 0.35rem; }
       .doc-prose a { color: var(--gaming-cyan); text-decoration: underline; }
+      .doc-prose img[src$="/images/github-mark.svg"] { display: inline; height: 1em; width: auto; vertical-align: -0.125em; opacity: 0.85; }
       .doc-prose code { background: rgb(255 255 255 / 0.08); padding: 0.1rem 0.35rem; border-radius: 4px; font-size: 0.9em; }
       .doc-prose pre { background: rgb(0 0 0 / 0.4); padding: 1rem; border-radius: 6px; overflow-x: auto; }
       .doc-prose pre code { background: none; padding: 0; }
