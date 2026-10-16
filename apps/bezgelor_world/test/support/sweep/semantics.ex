@@ -137,6 +137,7 @@ defmodule BezgelorWorld.Sweep.Semantics do
       world_id: 426,
       world_zone_id: 1,
       items: MapSet.new(),
+      random_roll: 1,
       quests: QuestLog.new(),
       achievements: [],
       titles: [],
