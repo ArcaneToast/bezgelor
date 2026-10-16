@@ -3979,4 +3979,88 @@ defmodule BezgelorWorld.DayOne.Bot do
   catch
     :exit, _ -> nil
   end
+
+  # -- handles for the coverage sweep (BezgelorWorld.Sweep.Player) ---------------------------
+  #
+  # The sweep drives one quest at a time through the same session code as the day-one bot
+  # (connect, character creation, world entry, packet pump, GM teleport, zone reads), so the
+  # wire behaviour is the same. These are thin public doors on the private functions.
+
+  @doc false
+  def sweep_new(config) do
+    now = now_ms()
+
+    Process.delete(:day_one_last)
+    Clock.reset()
+
+    %__MODULE__{
+      config: config,
+      report: Report.new(Map.drop(config, [:account, :session_key])),
+      account: config.account,
+      started_ms: now,
+      deadline_ms: now + config.time_budget_s * 1000,
+      last_progress_ms: now
+    }
+  end
+
+  @doc false
+  def sweep_connect(s), do: s |> connect() |> create_character()
+
+  @doc false
+  def sweep_enter(s), do: enter_world(s)
+
+  @doc false
+  def sweep_close(s), do: if(s.client, do: TestClient.close(s.client))
+
+  @doc false
+  def sweep_pump(s, ms), do: pump(s, ms)
+
+  @doc false
+  def sweep_await(s, pred, timeout), do: await(s, pred, timeout)
+
+  @doc false
+  def sweep_send(s, opcode, payload), do: send_msg(s, opcode, payload)
+
+  @doc false
+  def sweep_chat(s, text), do: chat(s, text)
+
+  @doc false
+  def sweep_teleport(s, world, position), do: teleport(s, world, position)
+
+  @doc false
+  def sweep_settle(s), do: settle_world_change(s)
+
+  @doc false
+  def sweep_move_to(s, position, face \\ nil), do: move_to(s, position, face)
+
+  @doc false
+  def sweep_zone_check(s), do: zone_check(s)
+
+  @doc false
+  def sweep_quest_log(s), do: quest_log(s)
+
+  @doc false
+  def sweep_creatures_near(s, position, range, include_dead \\ false),
+    do: creatures_near(s, position, range, include_dead)
+
+  @doc false
+  def sweep_creature(s, guid), do: creature(s, guid)
+
+  @doc false
+  def sweep_find_unit(s, creature_id, position, range), do: find_unit(s, creature_id, position, range)
+
+  @doc false
+  def sweep_alive?(c), do: alive?(c)
+
+  @doc false
+  def sweep_level(s), do: current_level(s)
+
+  @doc false
+  def sweep_answer_csi(s, cast, spell4), do: answer_csi(s, cast, spell4)
+
+  @doc false
+  def sweep_near(target, from, d), do: near(target, from, d)
+
+  @doc false
+  def sweep_now_ms, do: now_ms()
 end

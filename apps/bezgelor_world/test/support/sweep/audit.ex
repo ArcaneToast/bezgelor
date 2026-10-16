@@ -172,14 +172,49 @@ defmodule BezgelorWorld.Sweep.Audit do
   defp accept_prereq(info) do
     case Info.field(info, :prerequisiteId) do
       0 -> []
-      id -> prereq_reasons(id, "accept_prereq_unhandled", "quest accept prerequisite")
+      id -> prereq_reasons(id, "accept_prereq_unhandled", "quest accept prerequisite") ++ retired(id)
+    end
+  end
+
+  # A prerequisite made of level conditions only that no level 1-15 meets: the quest is retired
+  # (4106 and 6232 are "level < 1": 52 retired quests, see the semantic registry report).
+  defp retired(id) do
+    with {:ok, _flags, conditions} <- Prerequisite.trace(id, Semantics.full_unit()),
+         true <- conditions != [] and Enum.all?(conditions, fn {{type, _, _, _}, _} -> type == 1 end),
+         false <- Enum.any?(1..15, &Prerequisite.met?(id, %{Semantics.full_unit() | level: &1})) do
+      [reason("accept_prereq_unsatisfiable", "blocked", "quest accept prerequisite #{id} is made of level conditions that no level 1-15 character meets: the quest is retired", prerequisite: id)]
+    else
+      _ -> []
     end
   end
 
   defp pushed_item_reasons(info) do
-    for {item_id, _n} <- Info.pushed_items(info), not match?({:ok, _}, Store.get(:items, item_id)) do
-      reason("pushed_item_missing", "blocked", "pushed item #{item_id} is not an Item2 row", item: item_id)
-    end
+    Enum.flat_map(Info.pushed_items(info), fn {item_id, n} ->
+      cond do
+        not match?({:ok, _}, Store.get(:items, item_id)) ->
+          [reason("pushed_item_missing", "blocked", "pushed item #{item_id} is not an Item2 row", item: item_id)]
+
+        # Quest.ItemRewards ignores a count below 1: the item is never put in the bag.
+        n < 1 ->
+          [reason("pushed_item_zero_count", "at_risk", "pushed item #{item_id} (#{item_name(item_id)}) has count 0 in Quest2; Quest.ItemRewards gives nothing for a count below 1", item: item_id)]
+
+        true ->
+          []
+      end
+    end)
+  end
+
+  defp item_name(item_id) do
+    with {:ok, i} <- Store.get(:items, item_id), t when is_binary(t) <- Knowledge.text(Map.get(i, :name_text_id)), do: t, else: (_ -> "?")
+  end
+
+  # Activations of an objective count each unit once per player: it needs as many units as its count.
+  defp too_few_spawns(o, ids) do
+    places = ids |> Enum.map(&length(Scope.places(&1))) |> Enum.sum()
+
+    if o.count > 1 and places < o.count,
+      do: [reason("target_too_few_spawns", "at_risk", "objective #{o.id} needs #{o.count} activations of distinct units, but #{names(ids)} have only #{places} spawn(s)", places: places, labels: ["activate"])],
+      else: []
   end
 
   # A prerequisite row's unhandled condition types (Spell.Prerequisite.trace).
@@ -255,7 +290,7 @@ defmodule BezgelorWorld.Sweep.Audit do
         [reason("target_no_spawn", "blocked", "#{kind} targets #{names(ids)} have no spawn", targets: Enum.take(ids, 8), labels: [Atom.to_string(kind)])]
 
       kind == :activate ->
-        activation_reasons(o, spawned, ctx)
+        too_few_spawns(o, ids) ++ activation_reasons(o, spawned, ctx)
 
       true ->
         []

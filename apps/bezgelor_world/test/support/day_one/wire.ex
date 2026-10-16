@@ -143,6 +143,22 @@ defmodule BezgelorWorld.DayOne.Wire do
     |> PacketWriter.to_binary()
   end
 
+  @doc "ClientItemUse: CastingId u32, Location (9 bits, BagIndex u32; 1 = inventory), TargetUnitId u32, TargetLocation (none), Position 3 floats."
+  def item_use(casting_id, slot, target) do
+    PacketWriter.new()
+    |> PacketWriter.write_uint32(casting_id)
+    |> PacketWriter.write_bits(1, 9)
+    |> PacketWriter.write_uint32(slot)
+    |> PacketWriter.write_uint32(target)
+    |> PacketWriter.write_bits(0, 9)
+    |> PacketWriter.write_uint32(0)
+    |> PacketWriter.write_float32(0.0)
+    |> PacketWriter.write_float32(0.0)
+    |> PacketWriter.write_float32(0.0)
+    |> PacketWriter.flush_bits()
+    |> PacketWriter.to_binary()
+  end
+
   @doc "ClientItemDelete: ItemLocation (Location 9, BagIndex u32)."
   def item_delete({loc, index}),
     do: PacketWriter.new() |> PacketWriter.write_bits(loc, 9) |> PacketWriter.write_uint32(index) |> PacketWriter.to_binary()

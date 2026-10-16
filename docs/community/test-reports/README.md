@@ -120,3 +120,23 @@ server", per quest and per objective, as a generated worklist (zones in `Bezgelo
   ```
 
   `SWEEP_ZONE=algoroc,celestion` and `SWEEP_QUEST=4023,4024` narrow it; `SWEEP_REPORT` sets the output base name.
+
+* **Coverage sweep** (dynamic, through the real listeners): `coverage-sweep-<scope>-<date>.json` (schema
+  `bezgelor.coverage_sweep.v1`) and `.md`. Every quest the audit does not mark impossible is played by a fresh
+  headless character: accepted at a live giver (earlier quests the quest requires are written as completed first
+  and listed as `seeded`), each objective done beside its target (GM teleport for travel, GM kill for kills,
+  activation / talk / quest ability / marker by client message), then handed in. Per quest a `status`
+  (`pass`, `fail`, `skipped`), `checks` (`accept`, `pushed_item`, `achieved`, `turn_in`, `item_use ... cast` and
+  `consumed`) and per objective `checks` (`progress`, `progress_update` = the client was sent the objective update,
+  `no_double_count` = a second activation of the same unit did not count again). A fail says what was seen; a skip
+  says why. JSON: `{schema, meta, summary, results}`; `summary.failure_reasons` ranks the failing steps by quests.
+
+  ```bash
+  cd apps/bezgelor_world
+  SWEEP_ZONE=northern_wilds LIMIT_HEAVY=1 ../../scripts/limited.sh mix test test/e2e/coverage_sweep_test.exs --include sweep
+  ```
+
+  `SWEEP_ZONE` (comma list of zone keys), `SWEEP_QUEST` (ids), `SWEEP_FACTION`, `SWEEP_LIMIT`, `SWEEP_BUDGET_S`
+  (per quest, default 240), `SWEEP_ORACLE=1` (check every packet with the client's parser; slow) and
+  `SWEEP_REPORT` narrow or direct a run. The sweep and the audit are excluded from `mix test` by default
+  (tags `:sweep` and `:audit`).
