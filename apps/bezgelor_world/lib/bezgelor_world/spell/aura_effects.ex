@@ -26,7 +26,8 @@ defmodule BezgelorWorld.Spell.AuraEffects do
     * ModifyInterruptArmor (52): `interrupt_armor` dataBits00 points.
     * Stealth (83): `stealth: true`.
     * Visual lasting effects listed for the client: DisguiseOutfit (112),
-      Scale (18), FacilityModification (71), ChangePlane (133).
+      Scale (18), FacilityModification (71), ChangePlane (133), Disguise (31) and
+      FullScreenEffect (95) (client looks: the server keeps no display change).
 
   **Acting on auras** (`{:remove_auras, guid, selector, reason, opts}`):
 
@@ -62,6 +63,8 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   @effect_facility_modification 0x47
   @effect_spell_force_remove 0x50
   @effect_stealth 0x53
+  @effect_disguise 0x1F
+  @effect_full_screen_effect 0x5F
   @effect_remove_stealth 0x54
   @effect_summon_pet 0x62
   @effect_disguise_outfit 0x70
@@ -92,7 +95,15 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   ]
 
   @doc "Effect types whose visuals are all the server sends (listed in ServerSpellGo)."
-  def visual_types, do: [@effect_scale, @effect_facility_modification, @effect_disguise_outfit, @effect_change_plane]
+  def visual_types,
+    do: [
+      @effect_scale,
+      @effect_facility_modification,
+      @effect_disguise_outfit,
+      @effect_change_plane,
+      @effect_disguise,
+      @effect_full_screen_effect
+    ]
 
   @doc """
   Does this module handle `effect`? Lasting types when they last (a duration,
@@ -105,6 +116,7 @@ defmodule BezgelorWorld.Spell.AuraEffects do
     cond do
       type in [@effect_heal, @effect_proxy, @effect_vital_modifier, @effect_heal_shields] -> periodic?(effect)
       type == @effect_cc_state_set -> true
+      type in [@effect_disguise, @effect_full_screen_effect] -> true
       type in @lasting -> lasting?(effect)
       type in @instant -> true
       true -> false
@@ -257,6 +269,19 @@ defmodule BezgelorWorld.Spell.AuraEffects do
        when type in [@effect_fluff, @effect_scale, @effect_facility_modification, @effect_disguise_outfit,
                      @effect_change_plane],
        do: lasting(effect, effect_id, t, index, spell4, caster, acc, %{})
+
+  # Disguise (31) and FullScreenEffect (95): NexusForever's Disguise sets the target's display
+  # to Creature2 dataBits02's, FullScreenEffect is an empty handler (the client draws the
+  # screen effect for durationTime; dataBits00 is its FullScreenEffect row). Both are
+  # client-side looks: listed in ServerSpellGo so the client plays them, and an aura while
+  # the row lasts (the 544 Disguise and 136 FullScreenEffect rows nearly all have a duration or
+  # flag 0x2). The server does not change the unit's display.
+  defp run(type, effect, effect_id, t, index, spell4, caster, acc)
+       when type in [@effect_disguise, @effect_full_screen_effect] do
+    if lasting?(effect),
+      do: lasting(effect, effect_id, t, index, spell4, caster, acc, %{}),
+      else: listed(acc, t, index, effect, effect_id)
+  end
 
   # -- acting on auras --------------------------------------------------------------
 

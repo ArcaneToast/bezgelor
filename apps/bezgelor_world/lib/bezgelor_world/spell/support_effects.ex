@@ -30,6 +30,18 @@ defmodule BezgelorWorld.Spell.SupportEffects do
       Impale's -1500 on Punish).
     * Fluff (17): nothing, but listed in ServerSpellGo like NexusForever's
       empty Fluff handler (the client plays its visuals).
+    * RavelSignal (81): nothing, listed in ServerSpellGo for the client. The client has a
+      "Ravel" runtime of its own (a profile report string, `Spell4.ravelInstanceId`,
+      `SoundZoneKit.ravelInstanceId`) and the row is a signal into it: `dataBits00` a
+      mode (1 for 62% of the 5,262 rows, then 4, 5, 2, 3), `dataBits01` the signal
+      (3,503 distinct values), `dataBits02` and up rarely set. Evidence that the
+      server has nothing to do: NexusForever has no handler; `dataBits01` does not name
+      a quest objective (the spells whose objective it is, 9 rows checked, name another
+      quest's objectives) or a creature; the rows sit on spells whose credit comes from
+      other rows (a Departures Terminal's Activate, Q3222's cast at its map marker, a
+      quest ability's own SpellSuccess), so dropping the signal loses a visual, not
+      progress. 61 quest items and about 40 quests carry one; none of the server's credit
+      routes reads it.
   """
 
   alias BezgelorProtocol.PacketWriter
@@ -46,6 +58,7 @@ defmodule BezgelorWorld.Spell.SupportEffects do
   @effect_proxy_random_exclusive 0x60
   @effect_heal_shields 0x76
   @effect_modify_ability_charges 0x5A
+  @effect_ravel_signal 0x51
 
   @combat_result_hit 2
 
@@ -59,8 +72,12 @@ defmodule BezgelorWorld.Spell.SupportEffects do
       @effect_modify_spell_cooldown,
       @effect_proxy_random_exclusive,
       @effect_heal_shields,
-      @effect_modify_ability_charges
+      @effect_modify_ability_charges,
+      @effect_ravel_signal
     ]
+
+  @doc "Effect types the server only lists in ServerSpellGo (the client acts on them)."
+  def client_only_types, do: [@effect_ravel_signal]
 
   @doc """
   Heal `target` by `effect` from `caster` (an instant Heal or one HoT tick):
@@ -261,7 +278,8 @@ defmodule BezgelorWorld.Spell.SupportEffects do
     end
   end
 
-  def apply(@effect_fluff, effect, effect_id, t, index, _spell4, _caster_unit, _opts, acc) do
+  def apply(type, effect, effect_id, t, index, _spell4, _caster_unit, _opts, acc)
+      when type in [@effect_fluff, @effect_ravel_signal] do
     {targets, actions, proxies} = acc
     info = %{entry: effect, effect_unique_id: effect_id}
     {List.replace_at(targets, index, %{t | effects: t.effects ++ [info]}), actions, proxies}
