@@ -12,7 +12,7 @@ Statuses: **established** (the client's code or several independent sources agre
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Quest objective types | 40 | 8 | 18 | 10 | 4 | 7770 of 10031 (77%) | 1 |
 | Prerequisites | 273 | 18 | 9 | 194 | 52 | 26458 of 49184 (54%) | 0 |
-| Spell effects | 151 | 15 | 29 | 16 | 91 | 106946 of 131010 (82%) | 2 |
+| Spell effects | 151 | 15 | 29 | 16 | 91 | 109649 of 131010 (84%) | 2 |
 | Public event objectives | 33 | 11 | 16 | 6 | 0 | 1248 of 3703 (34%) | 156 |
 | Creature default properties (max health) | 2 | 2 | 0 | 0 | 0 | 8616 of 8734 (99%) | 0 |
 
@@ -439,7 +439,7 @@ Registry: [`apps/bezgelor_data/priv/semantics/spell_effects.json`](../../apps/be
 
 Coverage (data rows our implementation handles generically, from the generalisation test):
 
-* all rows: **106946 of 131010** (82%);
+* all rows: **109649 of 131010** (84%);
 * rows of established or probable values: **104662 of 109532** (96%);
 * special cases: **2** registered; the lint finds 2 per-id code paths in the implementation (0 unlisted).
 
@@ -454,7 +454,7 @@ Handled means our code has a generic route that could complete the row; whether 
 | 4 | CCStateSet | established | 7185 | 94% | `BezgelorWorld.Spell.AuraEffects`, `BezgelorWorld.Spell.InterruptArmor` |
 | 5 | Transference | established | 559 | 100% | `BezgelorWorld.Spell.Caster.run_effect/6`, `BezgelorWorld.Spell.DamageCalculator.base_value/3` |
 | 6 | SummonVehicle | unknown | 12 | 0% |  |
-| 7 | Activate | unknown | 2711 | 0% |  |
+| 7 | Activate | unknown | 2711 | 100% |  |
 | 8 | Damage | established | 29445 | 100% | `BezgelorWorld.Spell.Caster.run_effect/6`, `BezgelorWorld.Spell.DamageCalculator.calculate/4` +1 |
 | 9 | FactionSet | probable | 186 | 0% |  |
 | 10 | Heal | established | 3098 | 100% | `BezgelorWorld.Spell.SupportEffects.apply/9`, `BezgelorWorld.Spell.DamageCalculator.heal/4` +1 |
@@ -584,7 +584,7 @@ Handled means our code has a generic route that could complete the row; whether 
 
 Types in the client's SpellEffectType enum that no Spell4Effects row uses (17) are in the registry but not in this table.
 
-`EffectCoverage.outcome/1` (the classification telemetry and the portal use) calls 108310 of the 131010 rows handled or visual; the dispatch handles 106946. Where they differ the row's conditions stop it (self-targeted crowd control, damage to oneself, unmodelled ForcedMove kinds) or the classification is broader than the handler.
+`EffectCoverage.outcome/1` (the classification telemetry and the portal use) calls 111021 of the 131010 rows handled or visual; the dispatch handles 109649. Where they differ the row's conditions stop it (self-targeted crowd control, damage to oneself, unmodelled ForcedMove kinds) or the classification is broader than the handler.
 
 ### Per-type data columns: established or probable
 

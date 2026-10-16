@@ -229,7 +229,8 @@ defmodule BezgelorWorld.Quest.UnitUseTest do
       guid = enter(zone, connection())
       press(zone, guid, cannon)
       Process.sleep(300)
-      assert Enum.take(quest(2716).objectives, 3) == [1, 0, 0]
+      # (The first step is not credited twice; the cannon serves the next one.)
+      assert Enum.take(quest(2716).objectives, 3) == [1, 1, 0]
     end
 
     test "the database keeps the used units with the quest" do

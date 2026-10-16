@@ -45,6 +45,9 @@ defmodule BezgelorWorld.Quest.ObjectiveTypesTest do
   end
 
   defp spawn_creature({world_id, instance_id}, creature_id, position, health \\ 1000, overrides \\ %{}) do
+    # (Units are told apart by creature and spawn position: each at its own spot.)
+    {x, y, z} = position
+    position = {x + rem(System.unique_integer([:positive]), 200) * 0.1, y, z}
     {:ok, guid} = Instance.spawn_creature({world_id, instance_id}, 1, position)
 
     :ok =
@@ -264,7 +267,8 @@ defmodule BezgelorWorld.Quest.ObjectiveTypesTest do
     for n <- 1..5 do
       prisoner = spawn_creature(w, 14124, @durek_camp, 100, %{faction1: 219, faction2: 219})
       Instance.activate_unit(zone, guid, prisoner)
-      assert %{quest_id: 3668, index: 1, completed: ^n} = receive_packet(:server_quest_objective_update)
+      # (Their activate spell is a 2 s cast: the rescue counts when it completes.)
+      assert %{quest_id: 3668, index: 1, completed: ^n} = receive_packet(:server_quest_objective_update, 4_000)
     end
 
     drain_and_check()
