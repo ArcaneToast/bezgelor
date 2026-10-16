@@ -146,6 +146,19 @@ defmodule BezgelorProtocol.Packets.World.NetworkItem do
   end
 
   @doc """
+  The charges of an item that has no stored count: all its Item2 `maxCharges` (items are
+  created without one; the server counts them down from there). 0xFFFFFFFF (a uint32 -1,
+  e.g. gear) means no charges.
+  """
+  @spec default_charges(term()) :: non_neg_integer()
+  def default_charges(item_id) do
+    case BezgelorData.Store.get(:items, item_id) do
+      {:ok, %{max_charges: n}} when is_integer(n) and n != 0xFFFFFFFF -> n
+      _ -> 0
+    end
+  end
+
+  @doc """
   Item map for `write_item/2` from a stored inventory item (`BezgelorDb.Schema.InventoryItem`):
   the guid is its database id, the bag index its slot (EquippedItem index for
   equipped items, flat index otherwise).
@@ -158,7 +171,7 @@ defmodule BezgelorProtocol.Packets.World.NetworkItem do
       location: item.container_type,
       bag_index: item.slot,
       stack_count: item.quantity,
-      charges: item.charges || 0,
+      charges: item.charges || default_charges(item.item_id),
       durability: item.durability
     }
     |> Map.merge(circuit_fields(Map.get(item, :circuit)))

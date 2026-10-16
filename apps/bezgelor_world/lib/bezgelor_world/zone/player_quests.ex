@@ -721,6 +721,9 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
 
   # The player's spell unit with what quest prerequisites (Prerequisite.tbl)
   # also read: race, class and the quest log.
+  @doc "A player's spell unit with what Prerequisite.tbl also reads (race, class, quest log), for an item's prerequisite."
+  def prerequisite_unit(info, unit), do: quest_unit(info, unit)
+
   defp quest_unit(info, unit) do
     Map.merge(unit, %{
       race: Map.get(info.character, :race),

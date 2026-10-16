@@ -76,6 +76,7 @@ defmodule BezgelorWorld.HandlerRegistration do
     {:client_item_move, ItemMoveHandler},
     {:client_item_split, ItemSplitHandler},
     {:client_item_delete, ItemDeleteHandler},
+    {:client_item_use, BezgelorWorld.Handler.ItemUseHandler},
     # Vendors (NexusForever Handler/Vendor)
     {:client_vendor_purchase, VendorPurchaseHandler},
     {:client_sell_item_to_vendor, VendorSellHandler},

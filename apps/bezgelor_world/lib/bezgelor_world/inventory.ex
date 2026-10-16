@@ -91,6 +91,7 @@ defmodule BezgelorWorld.Inventory do
 
     %{
       max_stack: max_stack,
+      max_charges: Map.get(item, :max_charges) || 0,
       slot_flags: slot_flags,
       bag?: bag?,
       stackable?: not bag? and max_stack > 1
@@ -690,7 +691,7 @@ defmodule BezgelorWorld.Inventory do
         container_type: Enum.find_value(@containers, fn {loc, type} -> if loc == item.location, do: type end),
         slot: item.index,
         quantity: item.quantity,
-        charges: Map.get(stored, :charges) || 0,
+        charges: Map.get(stored, :charges),
         durability: Map.get(stored, :durability) || 100,
         circuit: Map.get(stored, :circuit),
         runes: Map.get(stored, :runes)
@@ -714,6 +715,52 @@ defmodule BezgelorWorld.Inventory do
     case get_item(model, location, index) do
       nil -> {:error, :no_item}
       item -> {:ok, model |> remove_item(item) |> delete_item(item, reason)}
+    end
+  end
+
+  # -- NexusForever Inventory.ItemUse -----------------------------------------------
+
+  @doc """
+  What using `item` costs, as NexusForever `Inventory.ItemUse`: an item with no
+  charges and no stack (a quest clicky) costs nothing; otherwise a charge (a
+  single item with charges) or one of the stack goes, and the item is deleted
+  (ServerItemDelete, ConsumeCharge) when the last one does. `{:ok, model}` or
+  `{:error, :nothing_left}` (NexusForever returns false).
+
+  An item with no stored charge count has all its `MaxCharges` (items are
+  created without one). MaxCharges 0xFFFFFFFF is read as no charges (a guess:
+  the column is a uint32 that is -1 on items that are not charged, e.g. gear).
+  """
+  @spec use_item(t(), map()) :: {:ok, t()} | {:error, :nothing_left}
+  def use_item(model, item) do
+    max_stack = item.info.max_stack
+    max_charges = if item.info.max_charges == 0xFFFFFFFF, do: 0, else: item.info.max_charges
+    charges = Map.get(item.stored, :charges) || max_charges
+
+    cond do
+      max_charges == 0 and max_stack == 1 ->
+        {:ok, model}
+
+      (charges <= 0 and max_charges > 1) or (item.quantity <= 0 and max_stack > 1) ->
+        {:error, :nothing_left}
+
+      true ->
+        charges_left = if charges >= 1 and max_stack == 1, do: charges - 1, else: charges
+        quantity_left = if max_stack > 1 and item.quantity > 0, do: item.quantity - 1, else: item.quantity
+
+        cond do
+          (quantity_left == 0 and max_stack > 1) or (charges_left == 0 and max_charges > 0) ->
+            {:ok, model |> remove_item(item) |> delete_item(item, :consume_charge)}
+
+          quantity_left != item.quantity ->
+            {:ok, stack_count_update(model, item, quantity_left)}
+
+          charges_left != charges ->
+            {:ok, set_attrs(model, item, %{charges: charges_left})}
+
+          true ->
+            {:ok, model}
+        end
     end
   end
 
@@ -771,7 +818,7 @@ defmodule BezgelorWorld.Inventory do
                 else: []
 
             attrs =
-              for key <- [:circuit, :runes], Map.get(now.stored, key) != Map.get(before.stored, key), into: %{} do
+              for key <- [:circuit, :runes, :charges], Map.get(now.stored, key) != Map.get(before.stored, key), into: %{} do
                 {key, Map.get(now.stored, key)}
               end
 

@@ -76,6 +76,10 @@ defmodule BezgelorWorld.Handler.InventoryHandler do
           {:error, %{__struct__: _} = error} ->
             reply(before ++ [error], state)
 
+          # or several, answered in order (an item use refused with a generic error and a cast result)
+          {:error, [%{__struct__: _} | _] = errors} ->
+            reply(before ++ errors, state)
+
           {:ignore, reason} ->
             Logger.warning("[Inventory] #{label} ignored: #{inspect(reason)}")
             reply(before, state)
