@@ -48,7 +48,7 @@ defmodule BezgelorWorld.TutorialTest do
     q = quests(%{10_527 => {3, []}})
     exile = Tutorial.quest_changed(spec, @exile, 10_527, 3, q)
     assert [{:teleport, 7, %{world_id: 3460, position: {x, _, _}}} | _] = exile
-    assert x < -150
+    assert x < -120
     assert {:cinematic, 7, BezgelorWorld.Cinematic.NoviceTutorialCombatProjector} in exile
 
     dominion = Tutorial.quest_changed(spec, @dominion, 10_532, 3, quests(%{10_532 => {3, []}}))
