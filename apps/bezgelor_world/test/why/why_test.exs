@@ -237,7 +237,7 @@ defmodule BezgelorWorld.WhyTest do
           pid = Map.get(q, :prerequisiteId, 0)
 
           pid != 0 and
-            case Prerequisite.trace(pid, %{level: 3, quests: QuestLog.new()}) do
+            case Prerequisite.trace(pid, snap().unit) do
               {:ok, _flags, results} -> Enum.any?(results, fn {_c, v} -> v == :unhandled end)
               _ -> false
             end

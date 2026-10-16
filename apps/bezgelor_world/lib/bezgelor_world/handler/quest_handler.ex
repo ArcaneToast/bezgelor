@@ -51,7 +51,7 @@ defmodule BezgelorWorld.Handler.QuestHandler do
     @impl true
     def handle(payload, state) do
       QuestHandler.dispatch(ClientQuestAccept, payload, state, fn zone, guid, packet ->
-        ZoneInstance.quest_accept(zone, guid, packet.quest_id, packet.location)
+        ZoneInstance.quest_accept(zone, guid, packet.quest_id, packet.location, packet.bag_index)
       end)
     end
   end

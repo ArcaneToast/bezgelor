@@ -23,6 +23,12 @@ defmodule BezgelorWorld.Handler.ItemUseHandler do
        nothing) when the cast executes, not when it starts: a cast that is
        cancelled or interrupted (the player moves) first costs nothing.
 
+  An item that starts a quest (Item2 `quest2IdActivation`; "Use to start quest" in its tooltip)
+  has no special: the client builds the offer from its own tables (there is no quest-offer
+  message; `DialogSys.IsItemQuestGiver` marks the dialog) and accepting it sends ClientQuestAccept
+  with the item's location (`BezgelorWorld.Zone.PlayerQuests.accept/5`). A ClientItemUse for it
+  is ignored, not refused, so the client has no cast to cancel.
+
   The cooldown is the cast spell's own (Spell4.cooldown); ItemSpecial has no cooldown
   or charge columns.
   """
@@ -65,11 +71,17 @@ defmodule BezgelorWorld.Handler.ItemUseHandler do
   end
 
   defp find(model, use) do
-    with %{} = item <- Inventory.get_item(model, use.location.location, use.location.bag_index),
-         %{spell4IdOnActivate: spell} = special when spell > 0 <- BezgelorData.Store.get_item_special(item.item_id) do
-      {:ok, item, special}
-    else
-      _ -> {:error, :no_special}
+    case Inventory.get_item(model, use.location.location, use.location.bag_index) do
+      %{item_id: item_id} = item ->
+        case BezgelorData.Store.get_item_special(item_id) do
+          %{spell4IdOnActivate: spell} = special when spell > 0 -> {:ok, item, special}
+          # An item that starts a quest (Item2 quest2IdActivation) casts nothing: the client opens the
+          # quest dialog itself and answers with ClientQuestAccept (an item location).
+          _ -> if BezgelorData.Store.item_quest_activation(item_id) > 0, do: {:error, :quest_item}, else: {:error, :no_special}
+        end
+
+      _ ->
+        {:error, :no_special}
     end
   end
 

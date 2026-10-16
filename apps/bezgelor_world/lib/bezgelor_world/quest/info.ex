@@ -213,12 +213,32 @@ defmodule BezgelorWorld.Quest.Info do
   @doc "QuestRepeatPeriod: 0 none, 1 daily, 2 weekly, 3 monthly, 4 yearly."
   def repeat_period(info), do: field(info, :questRepeatPeriodEnum)
 
-  @doc "Items pushed into the inventory on accept: `[{item_id, count}]`."
+  @doc """
+  Items pushed into the inventory on accept: `[{item_id, count}]`. A count of 0 is 1:
+  the four Quest2 rows with a pushed item and count 0 (2648 item 5668, 3510 item 6496,
+  3668 item 6912, 5127 item 12882) are tools the quest then needs (3668's Datachron
+  Tracking Program has a use spell that its objectives follow), and 113 of the other
+  rows say 1 or more, so 0 is "not filled in", not "none". NexusForever's
+  `ItemCreate(.., 0)` creates nothing.
+  """
   def pushed_items(info) do
     for {id_key, count_key} <- @pushed_item_keys,
         id = field(info, id_key),
         id != 0,
-        do: {id, field(info, count_key)}
+        do: {id, max(field(info, count_key), 1)}
+  end
+
+  @doc """
+  The item that starts the quest when used, as `[{item_id, 1}]`, or `[]`: Quest2 `preq_item` when
+  that item's Item2 `quest2IdActivation` is this quest (true for all 28 quests no creature gives;
+  34 other `preq_item`s name an item that does not start the quest).
+  """
+  @spec starter_items(t()) :: [{non_neg_integer(), pos_integer()}]
+  def starter_items(info) do
+    case field(info, :preq_item) do
+      0 -> []
+      item -> if BezgelorData.Store.item_quest_activation(item) == info.id, do: [{item, 1}], else: []
+    end
   end
 
   @doc """

@@ -368,9 +368,9 @@
     "path_missions": 464,
     "quests": 810,
     "objectives": 1392,
-    "quests_ok": 619,
-    "quests_at_risk": 30,
-    "quests_blocked": 161,
+    "quests_ok": 674,
+    "quests_at_risk": 31,
+    "quests_blocked": 105,
     "path_missions_blocked": 11,
     "reasons": [
       {
@@ -397,28 +397,6 @@
       },
       {
         "items": 0,
-        "key": "accept_prereq_unhandled",
-        "severity": "blocked",
-        "quests": 40,
-        "quest_ids": [
-          3304,
-          4761,
-          4955,
-          4969,
-          5136,
-          5504,
-          5505,
-          5506,
-          5507,
-          5671,
-          5920,
-          5960
-        ],
-        "missions": 0,
-        "example": "quest accept prerequisite 1960 uses prerequisite types 26 that the evaluator cannot evaluate"
-      },
-      {
-        "items": 0,
         "key": "receiver_no_spawn",
         "severity": "blocked",
         "quests": 29,
@@ -438,28 +416,6 @@
         ],
         "missions": 0,
         "example": "receivers 71088 (Explorer Wennie) have no spawn"
-      },
-      {
-        "items": 0,
-        "key": "item_start_unhandled",
-        "severity": "blocked",
-        "quests": 28,
-        "quest_ids": [
-          3166,
-          3783,
-          3895,
-          4877,
-          4970,
-          4990,
-          5307,
-          5421,
-          5422,
-          5423,
-          5601,
-          5610
-        ],
-        "missions": 0,
-        "example": "the quest is started by item 7099 (Frostbite's Frozen Skull) (Quest2.preq_item); no creature gives it and no code starts a quest from an item"
       },
       {
         "items": 0,
@@ -538,24 +494,6 @@
       },
       {
         "items": 0,
-        "key": "activate_prereq_unhandled",
-        "severity": "blocked",
-        "quests": 8,
-        "quest_ids": [
-          5604,
-          5616,
-          5860,
-          6778,
-          6880,
-          7047,
-          9159,
-          9160
-        ],
-        "missions": 0,
-        "example": "activation prerequisites of 24298 (Exile Anti-Air Cannon) use unhandled prerequisite types 102"
-      },
-      {
-        "items": 0,
         "key": "target_no_spawn: talk",
         "severity": "blocked",
         "quests": 7,
@@ -621,6 +559,17 @@
         ],
         "missions": 0,
         "example": "kill targets 9799 (Firewalker Jarrok) have no spawn"
+      },
+      {
+        "items": 0,
+        "key": "activate_prereq_unhandled",
+        "severity": "blocked",
+        "quests": 1,
+        "quest_ids": [
+          7047
+        ],
+        "missions": 0,
+        "example": "activation prerequisites of 33548 (Eldan Security Mine) use unhandled prerequisite types 69, 160"
       },
       {
         "items": 0,
@@ -713,17 +662,6 @@
       },
       {
         "items": 0,
-        "key": "pushed_item_zero_count",
-        "severity": "at_risk",
-        "quests": 1,
-        "quest_ids": [
-          3668
-        ],
-        "missions": 0,
-        "example": "pushed item 6912 (Datachron Tracking Program) has count 0 in Quest2; Quest.ItemRewards gives nothing for a count below 1"
-      },
-      {
-        "items": 0,
         "key": "quest_ability_unhandled_effect: ChangeDisplayName 0x52",
         "severity": "at_risk",
         "quests": 1,
@@ -760,9 +698,9 @@
         "at_risk": 0
       },
       {
-        "blocked": 14,
+        "blocked": 11,
         "name": "Northern Wilds",
-        "ok": 21,
+        "ok": 24,
         "zone": "northern_wilds",
         "path_missions": 13,
         "quests": 36,
@@ -770,9 +708,9 @@
         "at_risk": 1
       },
       {
-        "blocked": 13,
+        "blocked": 10,
         "name": "Everstar Grove",
-        "ok": 23,
+        "ok": 26,
         "zone": "everstar_grove",
         "path_missions": 13,
         "quests": 36,
@@ -780,9 +718,9 @@
         "at_risk": 0
       },
       {
-        "blocked": 12,
+        "blocked": 8,
         "name": "Crimson Isle",
-        "ok": 25,
+        "ok": 29,
         "zone": "crimson_isle",
         "path_missions": 14,
         "quests": 37,
@@ -790,19 +728,19 @@
         "at_risk": 0
       },
       {
-        "blocked": 16,
+        "blocked": 11,
         "name": "Levian Bay",
-        "ok": 20,
+        "ok": 24,
         "zone": "levian_bay",
         "path_missions": 13,
         "quests": 36,
         "path_missions_blocked": 0,
-        "at_risk": 0
+        "at_risk": 1
       },
       {
-        "blocked": 13,
+        "blocked": 9,
         "name": "Algoroc",
-        "ok": 100,
+        "ok": 104,
         "zone": "algoroc",
         "path_missions": 60,
         "quests": 118,
@@ -810,9 +748,9 @@
         "at_risk": 5
       },
       {
-        "blocked": 17,
+        "blocked": 8,
         "name": "Celestion",
-        "ok": 106,
+        "ok": 115,
         "zone": "celestion",
         "path_missions": 59,
         "quests": 130,
@@ -820,9 +758,9 @@
         "at_risk": 7
       },
       {
-        "blocked": 32,
+        "blocked": 19,
         "name": "Deradune",
-        "ok": 107,
+        "ok": 120,
         "zone": "deradune",
         "path_missions": 59,
         "quests": 146,
@@ -830,9 +768,9 @@
         "at_risk": 7
       },
       {
-        "blocked": 13,
+        "blocked": 8,
         "name": "Ellevar",
-        "ok": 97,
+        "ok": 102,
         "zone": "ellevar",
         "path_missions": 59,
         "quests": 116,
@@ -840,9 +778,9 @@
         "at_risk": 6
       },
       {
-        "blocked": 9,
+        "blocked": 4,
         "name": "Galeras (to level 15)",
-        "ok": 45,
+        "ok": 50,
         "zone": "galeras",
         "path_missions": 79,
         "quests": 56,
@@ -850,9 +788,9 @@
         "at_risk": 2
       },
       {
-        "blocked": 7,
+        "blocked": 3,
         "name": "Auroria (to level 15)",
-        "ok": 39,
+        "ok": 43,
         "zone": "auroria",
         "path_missions": 79,
         "quests": 48,
@@ -860,9 +798,9 @@
         "at_risk": 2
       },
       {
-        "blocked": 8,
+        "blocked": 7,
         "name": "Thayd",
-        "ok": 15,
+        "ok": 16,
         "zone": "thayd",
         "path_missions": 8,
         "quests": 23,
@@ -8115,7 +8053,7 @@
     },
     {
       "id": 3895,
-      "status": "blocked",
+      "status": "ok",
       "level": 3,
       "title": "Frozen Trophy",
       "zone": "northern_wilds",
@@ -8124,14 +8062,7 @@
       "receivers": [
         11066
       ],
-      "reasons": [
-        {
-          "code": "item_start_unhandled",
-          "item": 7099,
-          "severity": "blocked",
-          "detail": "the quest is started by item 7099 (Frostbite's Frozen Skull) (Quest2.preq_item); no creature gives it and no code starts a quest from an item"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -8589,15 +8520,6 @@
           "receivers": [
             71088
           ]
-        },
-        {
-          "code": "accept_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            26
-          ],
-          "detail": "quest accept prerequisite 1960 uses prerequisite types 26 that the evaluator cannot evaluate",
-          "prerequisite": 1960
         }
       ],
       "factions": [
@@ -8634,15 +8556,6 @@
           "receivers": [
             71086
           ]
-        },
-        {
-          "code": "accept_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            26
-          ],
-          "detail": "quest accept prerequisite 1960 uses prerequisite types 26 that the evaluator cannot evaluate",
-          "prerequisite": 1960
         }
       ],
       "factions": [
@@ -8679,15 +8592,6 @@
           "receivers": [
             71085
           ]
-        },
-        {
-          "code": "accept_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            26
-          ],
-          "detail": "quest accept prerequisite 1960 uses prerequisite types 26 that the evaluator cannot evaluate",
-          "prerequisite": 1960
         }
       ],
       "factions": [
@@ -8697,7 +8601,7 @@
     },
     {
       "id": 10068,
-      "status": "blocked",
+      "status": "ok",
       "level": 3,
       "title": "Free Companies of Nexus",
       "zone": "northern_wilds",
@@ -8708,17 +8612,7 @@
       "receivers": [
         71089
       ],
-      "reasons": [
-        {
-          "code": "accept_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            26
-          ],
-          "detail": "quest accept prerequisite 1960 uses prerequisite types 26 that the evaluator cannot evaluate",
-          "prerequisite": 1960
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -8863,12 +8757,6 @@
       ],
       "reasons": [
         {
-          "code": "pushed_item_zero_count",
-          "item": 6912,
-          "severity": "at_risk",
-          "detail": "pushed item 6912 (Datachron Tracking Program) has count 0 in Quest2; Quest.ItemRewards gives nothing for a count below 1"
-        },
-        {
           "code": "target_too_few_spawns",
           "severity": "at_risk",
           "labels": [
@@ -8884,7 +8772,7 @@
       "pushed_items": [
         [
           6912,
-          0
+          1
         ]
       ]
     },
@@ -9056,7 +8944,7 @@
     },
     {
       "id": 3783,
-      "status": "blocked",
+      "status": "ok",
       "level": 4,
       "title": "Off with Her Head!",
       "zone": "northern_wilds",
@@ -9065,14 +8953,7 @@
       "receivers": [
         11066
       ],
-      "reasons": [
-        {
-          "code": "item_start_unhandled",
-          "item": 6954,
-          "severity": "blocked",
-          "detail": "the quest is started by item 6954 (Xenobreeder's Head) (Quest2.preq_item); no creature gives it and no code starts a quest from an item"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -9711,7 +9592,7 @@
     },
     {
       "id": 6438,
-      "status": "blocked",
+      "status": "ok",
       "level": 3,
       "title": "The Serum is the Life",
       "zone": "everstar_grove",
@@ -9767,17 +9648,7 @@
         46153,
         46607
       ],
-      "reasons": [
-        {
-          "code": "accept_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            26
-          ],
-          "detail": "quest accept prerequisite 14313 uses prerequisite types 26 that the evaluator cannot evaluate",
-          "prerequisite": 14313
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -10359,15 +10230,6 @@
           "receivers": [
             71088
           ]
-        },
-        {
-          "code": "accept_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            26
-          ],
-          "detail": "quest accept prerequisite 15514 uses prerequisite types 26 that the evaluator cannot evaluate",
-          "prerequisite": 15514
         }
       ],
       "factions": [
@@ -10404,15 +10266,6 @@
           "receivers": [
             71086
           ]
-        },
-        {
-          "code": "accept_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            26
-          ],
-          "detail": "quest accept prerequisite 15514 uses prerequisite types 26 that the evaluator cannot evaluate",
-          "prerequisite": 15514
         }
       ],
       "factions": [
@@ -10449,15 +10302,6 @@
           "receivers": [
             71085
           ]
-        },
-        {
-          "code": "accept_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            26
-          ],
-          "detail": "quest accept prerequisite 15514 uses prerequisite types 26 that the evaluator cannot evaluate",
-          "prerequisite": 15514
         }
       ],
       "factions": [
@@ -10467,7 +10311,7 @@
     },
     {
       "id": 10078,
-      "status": "blocked",
+      "status": "ok",
       "level": 3,
       "title": "Free Companies of Nexus",
       "zone": "everstar_grove",
@@ -10478,17 +10322,7 @@
       "receivers": [
         71089
       ],
-      "reasons": [
-        {
-          "code": "accept_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            26
-          ],
-          "detail": "quest accept prerequisite 15514 uses prerequisite types 26 that the evaluator cannot evaluate",
-          "prerequisite": 15514
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -10751,7 +10585,7 @@
     },
     {
       "id": 6309,
-      "status": "blocked",
+      "status": "ok",
       "level": 4,
       "title": "A Lurking Threat",
       "zone": "everstar_grove",
@@ -10761,14 +10595,7 @@
         27725,
         46607
       ],
-      "reasons": [
-        {
-          "code": "item_start_unhandled",
-          "item": 15961,
-          "severity": "blocked",
-          "detail": "the quest is started by item 15961 (Barkblight Horror's Skull) (Quest2.preq_item); no creature gives it and no code starts a quest from an item"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -11764,7 +11591,7 @@
     },
     {
       "id": 10083,
-      "status": "blocked",
+      "status": "ok",
       "level": 3,
       "title": "The Dominion Legions",
       "zone": "crimson_isle",
@@ -11775,17 +11602,7 @@
       "receivers": [
         71136
       ],
-      "reasons": [
-        {
-          "code": "accept_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            26
-          ],
-          "detail": "quest accept prerequisite 8035 uses prerequisite types 26 that the evaluator cannot evaluate",
-          "prerequisite": 8035
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -11820,15 +11637,6 @@
           "receivers": [
             71137
           ]
-        },
-        {
-          "code": "accept_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            26
-          ],
-          "detail": "quest accept prerequisite 8035 uses prerequisite types 26 that the evaluator cannot evaluate",
-          "prerequisite": 8035
         }
       ],
       "factions": [
@@ -11865,15 +11673,6 @@
           "receivers": [
             71138
           ]
-        },
-        {
-          "code": "accept_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            26
-          ],
-          "detail": "quest accept prerequisite 8035 uses prerequisite types 26 that the evaluator cannot evaluate",
-          "prerequisite": 8035
         }
       ],
       "factions": [
@@ -11910,15 +11709,6 @@
           "receivers": [
             71139
           ]
-        },
-        {
-          "code": "accept_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            26
-          ],
-          "detail": "quest accept prerequisite 8035 uses prerequisite types 26 that the evaluator cannot evaluate",
-          "prerequisite": 8035
         }
       ],
       "factions": [
@@ -12016,7 +11806,7 @@
     },
     {
       "id": 5604,
-      "status": "blocked",
+      "status": "ok",
       "level": 4,
       "title": "Tactical Demolitions ",
       "zone": "crimson_isle",
@@ -12025,21 +11815,12 @@
           "count": 3,
           "data": 2546,
           "id": 8268,
-          "status": "blocked",
+          "status": "ok",
           "type": 14,
           "text": "Destroy the $m(creature=24298)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_prereq_unhandled",
-              "severity": "blocked",
-              "types": [
-                102
-              ],
-              "detail": "activation prerequisites of 24298 (Exile Anti-Air Cannon) use unhandled prerequisite types 102"
-            }
-          ],
+          "reasons": [],
           "type_name": "ActivateTargetGroupChecklist",
           "route": "event",
           "target_group": 0
@@ -12066,16 +11847,7 @@
         24187,
         24337
       ],
-      "reasons": [
-        {
-          "code": "activate_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            102
-          ],
-          "detail": "activation prerequisites of 24298 (Exile Anti-Air Cannon) use unhandled prerequisite types 102"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -12131,7 +11903,7 @@
     },
     {
       "id": 5610,
-      "status": "blocked",
+      "status": "ok",
       "level": 4,
       "title": "Dreg Mutations",
       "zone": "crimson_isle",
@@ -12142,14 +11914,7 @@
         24337,
         46873
       ],
-      "reasons": [
-        {
-          "code": "item_start_unhandled",
-          "item": 14007,
-          "severity": "blocked",
-          "detail": "the quest is started by item 14007 (Abomination's Skull) (Quest2.preq_item); no creature gives it and no code starts a quest from an item"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -12191,7 +11956,7 @@
     },
     {
       "id": 5728,
-      "status": "blocked",
+      "status": "ok",
       "level": 4,
       "title": "The Royal Maw",
       "zone": "crimson_isle",
@@ -12200,14 +11965,7 @@
       "receivers": [
         24208
       ],
-      "reasons": [
-        {
-          "code": "item_start_unhandled",
-          "item": 14241,
-          "severity": "blocked",
-          "detail": "the quest is started by item 14241 (Spider Queen's Mandibles{p:Spider Queen's Mandibles}) (Quest2.preq_item); no creature gives it and no code starts a quest from an item"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -13235,7 +12993,7 @@
     },
     {
       "id": 10087,
-      "status": "blocked",
+      "status": "ok",
       "level": 3,
       "title": "The Dominion Legions",
       "zone": "levian_bay",
@@ -13246,17 +13004,7 @@
       "receivers": [
         71136
       ],
-      "reasons": [
-        {
-          "code": "accept_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            26
-          ],
-          "detail": "quest accept prerequisite 15516 uses prerequisite types 26 that the evaluator cannot evaluate",
-          "prerequisite": 15516
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -13291,15 +13039,6 @@
           "receivers": [
             71137
           ]
-        },
-        {
-          "code": "accept_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            26
-          ],
-          "detail": "quest accept prerequisite 15516 uses prerequisite types 26 that the evaluator cannot evaluate",
-          "prerequisite": 15516
         }
       ],
       "factions": [
@@ -13336,15 +13075,6 @@
           "receivers": [
             71138
           ]
-        },
-        {
-          "code": "accept_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            26
-          ],
-          "detail": "quest accept prerequisite 15516 uses prerequisite types 26 that the evaluator cannot evaluate",
-          "prerequisite": 15516
         }
       ],
       "factions": [
@@ -13381,15 +13111,6 @@
           "receivers": [
             71139
           ]
-        },
-        {
-          "code": "accept_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            26
-          ],
-          "detail": "quest accept prerequisite 15516 uses prerequisite types 26 that the evaluator cannot evaluate",
-          "prerequisite": 15516
         }
       ],
       "factions": [
@@ -13576,7 +13297,7 @@
     },
     {
       "id": 5860,
-      "status": "blocked",
+      "status": "ok",
       "level": 4,
       "title": "Automated Repairs",
       "zone": "levian_bay",
@@ -13585,21 +13306,12 @@
           "count": 1,
           "data": 26173,
           "id": 8789,
-          "status": "blocked",
+          "status": "ok",
           "type": 12,
           "text": "Release the first $(creature=26166)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_prereq_unhandled",
-              "severity": "blocked",
-              "types": [
-                102
-              ],
-              "detail": "activation prerequisites of 26173 (Eldan Control Panel) use unhandled prerequisite types 102"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 0
@@ -13608,21 +13320,12 @@
           "count": 1,
           "data": 51051,
           "id": 16123,
-          "status": "blocked",
+          "status": "ok",
           "type": 12,
           "text": "Release the second $(creature=26166)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_prereq_unhandled",
-              "severity": "blocked",
-              "types": [
-                102
-              ],
-              "detail": "activation prerequisites of 51051 (Eldan Control Panel) use unhandled prerequisite types 102"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 0
@@ -13631,21 +13334,12 @@
           "count": 1,
           "data": 51052,
           "id": 16124,
-          "status": "blocked",
+          "status": "ok",
           "type": 12,
           "text": "Release the third $(creature=26166)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_prereq_unhandled",
-              "severity": "blocked",
-              "types": [
-                102
-              ],
-              "detail": "activation prerequisites of 51052 (Eldan Control Panel) use unhandled prerequisite types 102"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 0
@@ -13654,21 +13348,12 @@
           "count": 1,
           "data": 51053,
           "id": 16125,
-          "status": "blocked",
+          "status": "ok",
           "type": 12,
           "text": "Release the fourth $(creature=26166)",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_prereq_unhandled",
-              "severity": "blocked",
-              "types": [
-                102
-              ],
-              "detail": "activation prerequisites of 51053 (Eldan Control Panel) use unhandled prerequisite types 102"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 0
@@ -13677,21 +13362,12 @@
           "count": 4,
           "data": 3769,
           "id": 12561,
-          "status": "optional",
+          "status": "ok",
           "type": 14,
           "text": null,
           "plan": "activate",
           "optional": true,
-          "reasons": [
-            {
-              "code": "activate_prereq_unhandled",
-              "severity": "blocked",
-              "types": [
-                102
-              ],
-              "detail": "activation prerequisites of 26173 (Eldan Control Panel), 51051 (Eldan Control Panel), 51052 (Eldan Control Panel) and 1 more use unhandled prerequisite types 102"
-            }
-          ],
+          "reasons": [],
           "type_name": "ActivateTargetGroupChecklist",
           "route": "event",
           "target_group": 0
@@ -13703,48 +13379,7 @@
       "receivers": [
         26071
       ],
-      "reasons": [
-        {
-          "code": "activate_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            102
-          ],
-          "detail": "activation prerequisites of 26173 (Eldan Control Panel) use unhandled prerequisite types 102"
-        },
-        {
-          "code": "activate_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            102
-          ],
-          "detail": "activation prerequisites of 51051 (Eldan Control Panel) use unhandled prerequisite types 102"
-        },
-        {
-          "code": "activate_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            102
-          ],
-          "detail": "activation prerequisites of 51052 (Eldan Control Panel) use unhandled prerequisite types 102"
-        },
-        {
-          "code": "activate_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            102
-          ],
-          "detail": "activation prerequisites of 51053 (Eldan Control Panel) use unhandled prerequisite types 102"
-        },
-        {
-          "code": "activate_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            102
-          ],
-          "detail": "activation prerequisites of 26173 (Eldan Control Panel), 51051 (Eldan Control Panel), 51052 (Eldan Control Panel) and 1 more use unhandled prerequisite types 102"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -13774,7 +13409,7 @@
     },
     {
       "id": 5863,
-      "status": "blocked",
+      "status": "ok",
       "level": 4,
       "title": "Getting a Head",
       "zone": "levian_bay",
@@ -13785,14 +13420,7 @@
         32926,
         47076
       ],
-      "reasons": [
-        {
-          "code": "item_start_unhandled",
-          "item": 15028,
-          "severity": "blocked",
-          "detail": "the quest is started by item 15028 (Skeech Hag's Head) (Quest2.preq_item); no creature gives it and no code starts a quest from an item"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -13876,7 +13504,7 @@
     },
     {
       "id": 5960,
-      "status": "blocked",
+      "status": "at_risk",
       "level": 4,
       "title": "Skeech Incursion ",
       "zone": "levian_bay",
@@ -13928,15 +13556,6 @@
       ],
       "reasons": [
         {
-          "code": "accept_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            68
-          ],
-          "detail": "quest accept prerequisite 9138 uses prerequisite types 68 that the evaluator cannot evaluate",
-          "prerequisite": 9138
-        },
-        {
           "code": "target_too_few_spawns",
           "severity": "at_risk",
           "labels": [
@@ -13953,7 +13572,7 @@
     },
     {
       "id": 5967,
-      "status": "blocked",
+      "status": "ok",
       "level": 4,
       "title": "The Mysterious Construct",
       "zone": "levian_bay",
@@ -13964,14 +13583,7 @@
         32926,
         47076
       ],
-      "reasons": [
-        {
-          "code": "item_start_unhandled",
-          "item": 15031,
-          "severity": "blocked",
-          "detail": "the quest is started by item 15031 (Eldan AI Core) (Quest2.preq_item); no creature gives it and no code starts a quest from an item"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -14658,7 +14270,7 @@
     },
     {
       "id": 4969,
-      "status": "blocked",
+      "status": "ok",
       "level": 6,
       "title": "A Hidden Threat",
       "zone": "algoroc",
@@ -14684,17 +14296,7 @@
       "receivers": [
         16622
       ],
-      "reasons": [
-        {
-          "code": "accept_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            26
-          ],
-          "detail": "quest accept prerequisite 6792 uses prerequisite types 26 that the evaluator cannot evaluate",
-          "prerequisite": 6792
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -14788,7 +14390,7 @@
     },
     {
       "id": 7620,
-      "status": "blocked",
+      "status": "ok",
       "level": 6,
       "title": "The Soul of Gloomstone",
       "zone": "algoroc",
@@ -14797,14 +14399,7 @@
       "receivers": [
         16622
       ],
-      "reasons": [
-        {
-          "code": "item_start_unhandled",
-          "item": 20848,
-          "severity": "blocked",
-          "detail": "the quest is started by item 20848 (The Soul Stone of Gloomstone) (Quest2.preq_item); no creature gives it and no code starts a quest from an item"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -14955,7 +14550,7 @@
     },
     {
       "id": 9838,
-      "status": "blocked",
+      "status": "ok",
       "level": 6,
       "title": "Expedition: Lost in the Ring",
       "zone": "algoroc",
@@ -14981,17 +14576,7 @@
       "receivers": [
         71762
       ],
-      "reasons": [
-        {
-          "code": "accept_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            26
-          ],
-          "detail": "quest accept prerequisite 30122 uses prerequisite types 26 that the evaluator cannot evaluate",
-          "prerequisite": 30122
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -16049,7 +15634,7 @@
     },
     {
       "id": 4970,
-      "status": "blocked",
+      "status": "ok",
       "level": 8,
       "title": "A Miner's Trophy",
       "zone": "algoroc",
@@ -16058,14 +15643,7 @@
       "receivers": [
         20341
       ],
-      "reasons": [
-        {
-          "code": "item_start_unhandled",
-          "item": 20847,
-          "severity": "blocked",
-          "detail": "the quest is started by item 20847 (Chunk of Stalagmight{p:Chunks of Stalagmight}) (Quest2.preq_item); no creature gives it and no code starts a quest from an item"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -20321,7 +19899,7 @@
     },
     {
       "id": 9873,
-      "status": "blocked",
+      "status": "ok",
       "level": 6,
       "title": "Expedition: Lost in the Ring",
       "zone": "celestion",
@@ -20347,17 +19925,7 @@
       "receivers": [
         71762
       ],
-      "reasons": [
-        {
-          "code": "accept_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            26
-          ],
-          "detail": "quest accept prerequisite 799 uses prerequisite types 26 that the evaluator cannot evaluate",
-          "prerequisite": 799
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -20844,7 +20412,7 @@
     },
     {
       "id": 6624,
-      "status": "blocked",
+      "status": "ok",
       "level": 7,
       "title": "Composing a Toxoid",
       "zone": "celestion",
@@ -20884,17 +20452,7 @@
       "receivers": [
         30544
       ],
-      "reasons": [
-        {
-          "code": "accept_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            68
-          ],
-          "detail": "quest accept prerequisite 13632 uses prerequisite types 68 that the evaluator cannot evaluate",
-          "prerequisite": 13632
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -20902,7 +20460,7 @@
     },
     {
       "id": 6625,
-      "status": "blocked",
+      "status": "ok",
       "level": 7,
       "title": "Flush the Ambush",
       "zone": "celestion",
@@ -20942,17 +20500,7 @@
       "receivers": [
         30544
       ],
-      "reasons": [
-        {
-          "code": "accept_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            68
-          ],
-          "detail": "quest accept prerequisite 13632 uses prerequisite types 68 that the evaluator cannot evaluate",
-          "prerequisite": 13632
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -21070,7 +20618,7 @@
     },
     {
       "id": 6630,
-      "status": "blocked",
+      "status": "ok",
       "level": 7,
       "title": "Doom's Sting",
       "zone": "celestion",
@@ -21079,14 +20627,7 @@
       "receivers": [
         30547
       ],
-      "reasons": [
-        {
-          "code": "item_start_unhandled",
-          "item": 17621,
-          "severity": "blocked",
-          "detail": "the quest is started by item 17621 (Doomsting Stinger) (Quest2.preq_item); no creature gives it and no code starts a quest from an item"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -21131,15 +20672,6 @@
           "code": "no_giver",
           "severity": "blocked",
           "detail": "no creature gives this quest (no questIdGiven), it is not communicator-received and no item starts it"
-        },
-        {
-          "code": "accept_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            68
-          ],
-          "detail": "quest accept prerequisite 11664 uses prerequisite types 68 that the evaluator cannot evaluate",
-          "prerequisite": 11664
         }
       ],
       "factions": [
@@ -21269,15 +20801,6 @@
           "givers": [
             31534
           ]
-        },
-        {
-          "code": "accept_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            26
-          ],
-          "detail": "quest accept prerequisite 19943 uses prerequisite types 26 that the evaluator cannot evaluate",
-          "prerequisite": 19943
         }
       ],
       "factions": [
@@ -23955,7 +23478,7 @@
     },
     {
       "id": 6984,
-      "status": "blocked",
+      "status": "ok",
       "level": 11,
       "title": "Divert Attention",
       "zone": "celestion",
@@ -23995,17 +23518,7 @@
       "receivers": [
         32759
       ],
-      "reasons": [
-        {
-          "code": "accept_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            68
-          ],
-          "detail": "quest accept prerequisite 29876 uses prerequisite types 68 that the evaluator cannot evaluate",
-          "prerequisite": 29876
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -24199,7 +23712,7 @@
     },
     {
       "id": 6989,
-      "status": "blocked",
+      "status": "ok",
       "level": 11,
       "title": "Listen Like Shadows",
       "zone": "celestion",
@@ -24225,17 +23738,7 @@
       "receivers": [
         32761
       ],
-      "reasons": [
-        {
-          "code": "accept_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            68
-          ],
-          "detail": "quest accept prerequisite 12506 uses prerequisite types 68 that the evaluator cannot evaluate",
-          "prerequisite": 12506
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -24345,7 +23848,7 @@
     },
     {
       "id": 7385,
-      "status": "blocked",
+      "status": "ok",
       "level": 11,
       "title": "Mechanisms of War",
       "zone": "celestion",
@@ -24354,14 +23857,7 @@
       "receivers": [
         32759
       ],
-      "reasons": [
-        {
-          "code": "item_start_unhandled",
-          "item": 20476,
-          "severity": "blocked",
-          "detail": "the quest is started by item 20476 (Death Mechanism) (Quest2.preq_item); no creature gives it and no code starts a quest from an item"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -24899,7 +24395,7 @@
     },
     {
       "id": 6958,
-      "status": "blocked",
+      "status": "ok",
       "level": 12,
       "title": "An Ancient Sword",
       "zone": "celestion",
@@ -24908,14 +24404,7 @@
       "receivers": [
         34505
       ],
-      "reasons": [
-        {
-          "code": "item_start_unhandled",
-          "item": 18667,
-          "severity": "blocked",
-          "detail": "the quest is started by item 18667 (Cordemia's Sword) (Quest2.preq_item); no creature gives it and no code starts a quest from an item"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -26257,7 +25746,7 @@
     },
     {
       "id": 6907,
-      "status": "blocked",
+      "status": "ok",
       "level": 13,
       "title": "Grim Reality",
       "zone": "celestion",
@@ -26266,14 +25755,7 @@
       "receivers": [
         33058
       ],
-      "reasons": [
-        {
-          "code": "item_start_unhandled",
-          "item": 18064,
-          "severity": "blocked",
-          "detail": "the quest is started by item 18064 (Vosmara Family Heirloom) (Quest2.preq_item); no creature gives it and no code starts a quest from an item"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -27042,7 +26524,7 @@
     },
     {
       "id": 5504,
-      "status": "blocked",
+      "status": "ok",
       "level": 6,
       "title": "Vezaar's Sword",
       "zone": "deradune",
@@ -27053,17 +26535,7 @@
       "receivers": [
         23865
       ],
-      "reasons": [
-        {
-          "code": "accept_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            26
-          ],
-          "detail": "quest accept prerequisite 8984 uses prerequisite types 26 that the evaluator cannot evaluate",
-          "prerequisite": 8984
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -27071,7 +26543,7 @@
     },
     {
       "id": 5505,
-      "status": "blocked",
+      "status": "ok",
       "level": 6,
       "title": "Vezaar's Shield",
       "zone": "deradune",
@@ -27082,17 +26554,7 @@
       "receivers": [
         23865
       ],
-      "reasons": [
-        {
-          "code": "accept_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            26
-          ],
-          "detail": "quest accept prerequisite 8984 uses prerequisite types 26 that the evaluator cannot evaluate",
-          "prerequisite": 8984
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -27100,7 +26562,7 @@
     },
     {
       "id": 5506,
-      "status": "blocked",
+      "status": "ok",
       "level": 6,
       "title": "Vezaar's Datachron",
       "zone": "deradune",
@@ -27111,17 +26573,7 @@
       "receivers": [
         23865
       ],
-      "reasons": [
-        {
-          "code": "accept_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            26
-          ],
-          "detail": "quest accept prerequisite 8984 uses prerequisite types 26 that the evaluator cannot evaluate",
-          "prerequisite": 8984
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -27129,7 +26581,7 @@
     },
     {
       "id": 5507,
-      "status": "blocked",
+      "status": "ok",
       "level": 6,
       "title": "Vezaar's Fate",
       "zone": "deradune",
@@ -27140,17 +26592,7 @@
       "receivers": [
         23865
       ],
-      "reasons": [
-        {
-          "code": "accept_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            26
-          ],
-          "detail": "quest accept prerequisite 8984 uses prerequisite types 26 that the evaluator cannot evaluate",
-          "prerequisite": 8984
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -27206,7 +26648,7 @@
     },
     {
       "id": 5601,
-      "status": "blocked",
+      "status": "ok",
       "level": 6,
       "title": "Tracking Genetic Performance",
       "zone": "deradune",
@@ -27215,14 +26657,7 @@
       "receivers": [
         24290
       ],
-      "reasons": [
-        {
-          "code": "item_start_unhandled",
-          "item": 16109,
-          "severity": "blocked",
-          "detail": "the quest is started by item 16109 (Genetic Performance Tracker) (Quest2.preq_item); no creature gives it and no code starts a quest from an item"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -27484,7 +26919,7 @@
     },
     {
       "id": 9837,
-      "status": "blocked",
+      "status": "ok",
       "level": 6,
       "title": "Expedition: Lost in the Ring",
       "zone": "deradune",
@@ -27510,17 +26945,7 @@
       "receivers": [
         71762
       ],
-      "reasons": [
-        {
-          "code": "accept_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            26
-          ],
-          "detail": "quest accept prerequisite 30124 uses prerequisite types 26 that the evaluator cannot evaluate",
-          "prerequisite": 30124
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -28104,7 +27529,7 @@
     },
     {
       "id": 3304,
-      "status": "blocked",
+      "status": "ok",
       "level": 7,
       "title": "Tamolo's Necromojo",
       "zone": "deradune",
@@ -28130,17 +27555,7 @@
       "receivers": [
         9977
       ],
-      "reasons": [
-        {
-          "code": "accept_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            68
-          ],
-          "detail": "quest accept prerequisite 10659 uses prerequisite types 68 that the evaluator cannot evaluate",
-          "prerequisite": 10659
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -28167,7 +27582,7 @@
     },
     {
       "id": 5421,
-      "status": "blocked",
+      "status": "ok",
       "level": 7,
       "title": "Yihwa's Demise",
       "zone": "deradune",
@@ -28176,14 +27591,7 @@
       "receivers": [
         9611
       ],
-      "reasons": [
-        {
-          "code": "item_start_unhandled",
-          "item": 13230,
-          "severity": "blocked",
-          "detail": "the quest is started by item 13230 (Yihwa's Head) (Quest2.preq_item); no creature gives it and no code starts a quest from an item"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -28380,15 +27788,6 @@
           "givers": [
             29576
           ]
-        },
-        {
-          "code": "accept_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            68
-          ],
-          "detail": "quest accept prerequisite 10316 uses prerequisite types 68 that the evaluator cannot evaluate",
-          "prerequisite": 10316
         },
         {
           "code": "target_no_spawn",
@@ -28688,12 +28087,6 @@
       ],
       "reasons": [
         {
-          "code": "item_start_unhandled",
-          "item": 42365,
-          "severity": "blocked",
-          "detail": "the quest is started by item 42365 (Jagged Rock Cage Key) (Quest2.preq_item); no creature gives it and no code starts a quest from an item"
-        },
-        {
           "code": "target_no_spawn",
           "severity": "blocked",
           "labels": [
@@ -28770,7 +28163,7 @@
     },
     {
       "id": 5422,
-      "status": "blocked",
+      "status": "ok",
       "level": 8,
       "title": "Fuzzy Beheaded Ook",
       "zone": "deradune",
@@ -28779,14 +28172,7 @@
       "receivers": [
         9611
       ],
-      "reasons": [
-        {
-          "code": "item_start_unhandled",
-          "item": 13231,
-          "severity": "blocked",
-          "detail": "the quest is started by item 13231 (Head of Ook) (Quest2.preq_item); no creature gives it and no code starts a quest from an item"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -28794,7 +28180,7 @@
     },
     {
       "id": 5423,
-      "status": "blocked",
+      "status": "ok",
       "level": 8,
       "title": "Fine Kelfa Rug",
       "zone": "deradune",
@@ -28803,14 +28189,7 @@
       "receivers": [
         9611
       ],
-      "reasons": [
-        {
-          "code": "item_start_unhandled",
-          "item": 13232,
-          "severity": "blocked",
-          "detail": "the quest is started by item 13232 (Kelfa's Pelt) (Quest2.preq_item); no creature gives it and no code starts a quest from an item"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -29052,7 +28431,7 @@
     },
     {
       "id": 6519,
-      "status": "blocked",
+      "status": "ok",
       "level": 8,
       "title": "Polished Mursu Tusks",
       "zone": "deradune",
@@ -29061,14 +28440,7 @@
       "receivers": [
         9611
       ],
-      "reasons": [
-        {
-          "code": "item_start_unhandled",
-          "item": 16126,
-          "severity": "blocked",
-          "detail": "the quest is started by item 16126 (Mursu's Tusks{p:Mursu's Tusks}) (Quest2.preq_item); no creature gives it and no code starts a quest from an item"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -31803,7 +31175,7 @@
     },
     {
       "id": 5939,
-      "status": "blocked",
+      "status": "ok",
       "level": 12,
       "title": "Razorhorn's Demise",
       "zone": "deradune",
@@ -31812,14 +31184,7 @@
       "receivers": [
         26119
       ],
-      "reasons": [
-        {
-          "code": "item_start_unhandled",
-          "item": 14770,
-          "severity": "blocked",
-          "detail": "the quest is started by item 14770 (Razorhorn's Horn) (Quest2.preq_item); no creature gives it and no code starts a quest from an item"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -32611,7 +31976,7 @@
     },
     {
       "id": 5920,
-      "status": "blocked",
+      "status": "ok",
       "level": 13,
       "title": "Unlocking the Gate",
       "zone": "deradune",
@@ -32680,17 +32045,7 @@
         26199,
         26470
       ],
-      "reasons": [
-        {
-          "code": "accept_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            68
-          ],
-          "detail": "quest accept prerequisite 8939 uses prerequisite types 68 that the evaluator cannot evaluate",
-          "prerequisite": 8939
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -33910,7 +33265,7 @@
     },
     {
       "id": 6798,
-      "status": "blocked",
+      "status": "ok",
       "level": 6,
       "title": "Forgotten History",
       "zone": "ellevar",
@@ -33920,14 +33275,7 @@
         31508,
         33466
       ],
-      "reasons": [
-        {
-          "code": "item_start_unhandled",
-          "item": 17620,
-          "severity": "blocked",
-          "detail": "the quest is started by item 17620 (Eldan Relic) (Quest2.preq_item); no creature gives it and no code starts a quest from an item"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -34021,7 +33369,7 @@
     },
     {
       "id": 9874,
-      "status": "blocked",
+      "status": "ok",
       "level": 6,
       "title": "Expedition: Lost in the Ring",
       "zone": "ellevar",
@@ -34047,17 +33395,7 @@
       "receivers": [
         71762
       ],
-      "reasons": [
-        {
-          "code": "accept_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            26
-          ],
-          "detail": "quest accept prerequisite 11766 uses prerequisite types 26 that the evaluator cannot evaluate",
-          "prerequisite": 11766
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -36622,7 +35960,7 @@
     },
     {
       "id": 7037,
-      "status": "blocked",
+      "status": "ok",
       "level": 10,
       "title": "Logical Conclusion",
       "zone": "ellevar",
@@ -36631,14 +35969,7 @@
       "receivers": [
         33035
       ],
-      "reasons": [
-        {
-          "code": "item_start_unhandled",
-          "item": 18075,
-          "severity": "blocked",
-          "detail": "the quest is started by item 18075 (Logic Core) (Quest2.preq_item); no creature gives it and no code starts a quest from an item"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -36789,7 +36120,7 @@
     },
     {
       "id": 6880,
-      "status": "blocked",
+      "status": "ok",
       "level": 11,
       "title": "Fade from Black",
       "zone": "ellevar",
@@ -36812,21 +36143,12 @@
           "count": 4,
           "data": 3824,
           "id": 12602,
-          "status": "blocked",
+          "status": "ok",
           "type": 14,
           "text": "Inspect augmentation chambers",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_prereq_unhandled",
-              "severity": "blocked",
-              "types": [
-                68
-              ],
-              "detail": "activation prerequisites of 32827 (Holding Cell Monitor) use unhandled prerequisite types 68"
-            }
-          ],
+          "reasons": [],
           "type_name": "ActivateTargetGroupChecklist",
           "route": "event",
           "target_group": 0
@@ -36835,21 +36157,12 @@
           "count": 1,
           "data": 32827,
           "id": 12603,
-          "status": "blocked",
+          "status": "ok",
           "type": 12,
           "text": "Activate a chamber to release pressure",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_prereq_unhandled",
-              "severity": "blocked",
-              "types": [
-                68
-              ],
-              "detail": "activation prerequisites of 32827 (Holding Cell Monitor) use unhandled prerequisite types 68"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 0
@@ -36875,24 +36188,7 @@
       "receivers": [
         32509
       ],
-      "reasons": [
-        {
-          "code": "activate_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            68
-          ],
-          "detail": "activation prerequisites of 32827 (Holding Cell Monitor) use unhandled prerequisite types 68"
-        },
-        {
-          "code": "activate_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            68
-          ],
-          "detail": "activation prerequisites of 32827 (Holding Cell Monitor) use unhandled prerequisite types 68"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -38545,7 +37841,7 @@
     },
     {
       "id": 6778,
-      "status": "blocked",
+      "status": "ok",
       "level": 12,
       "title": "Prisoner to the Mordesh",
       "zone": "ellevar",
@@ -38582,21 +37878,12 @@
           "count": 1,
           "data": 31288,
           "id": 13484,
-          "status": "blocked",
+          "status": "ok",
           "type": 12,
           "text": "Unlock $p(creature=31234) Prison Cage with code 2657",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_prereq_unhandled",
-              "severity": "blocked",
-              "types": [
-                68
-              ],
-              "detail": "activation prerequisites of 31288 (Security Panel) use unhandled prerequisite types 68"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 0
@@ -38622,16 +37909,7 @@
       "receivers": [
         31234
       ],
-      "reasons": [
-        {
-          "code": "activate_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            68
-          ],
-          "detail": "activation prerequisites of 31288 (Security Panel) use unhandled prerequisite types 68"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -39448,7 +38726,7 @@
     },
     {
       "id": 4761,
-      "status": "blocked",
+      "status": "ok",
       "level": 14,
       "title": "Anti-Air Support",
       "zone": "galeras",
@@ -39488,17 +38766,7 @@
       "receivers": [
         19654
       ],
-      "reasons": [
-        {
-          "code": "accept_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            68
-          ],
-          "detail": "quest accept prerequisite 6256 uses prerequisite types 68 that the evaluator cannot evaluate",
-          "prerequisite": 6256
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -40318,15 +39586,6 @@
           "receivers": [
             19102
           ]
-        },
-        {
-          "code": "accept_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            68
-          ],
-          "detail": "quest accept prerequisite 5836 uses prerequisite types 68 that the evaluator cannot evaluate",
-          "prerequisite": 5836
         }
       ],
       "factions": [
@@ -41288,7 +40547,7 @@
     },
     {
       "id": 4877,
-      "status": "blocked",
+      "status": "ok",
       "level": 15,
       "title": "The Lost Bauble",
       "zone": "galeras",
@@ -41297,14 +40556,7 @@
       "receivers": [
         18328
       ],
-      "reasons": [
-        {
-          "code": "item_start_unhandled",
-          "item": 12539,
-          "severity": "blocked",
-          "detail": "the quest is started by item 12539 (Foriana's Brooch{p:Foriana's Brooches}) (Quest2.preq_item); no creature gives it and no code starts a quest from an item"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -41510,7 +40762,7 @@
     },
     {
       "id": 4990,
-      "status": "blocked",
+      "status": "ok",
       "level": 15,
       "title": "Kill Stickypaw [GROUP 2+]",
       "zone": "galeras",
@@ -41519,14 +40771,7 @@
       "receivers": [
         19548
       ],
-      "reasons": [
-        {
-          "code": "item_start_unhandled",
-          "item": 12760,
-          "severity": "blocked",
-          "detail": "the quest is started by item 12760 (Stickypaw's Paw) (Quest2.preq_item); no creature gives it and no code starts a quest from an item"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -41582,7 +40827,7 @@
     },
     {
       "id": 5136,
-      "status": "blocked",
+      "status": "ok",
       "level": 15,
       "title": "Check on Windward Notch",
       "zone": "galeras",
@@ -41622,17 +40867,7 @@
       "receivers": [
         17553
       ],
-      "reasons": [
-        {
-          "code": "accept_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            26
-          ],
-          "detail": "quest accept prerequisite 7228 uses prerequisite types 26 that the evaluator cannot evaluate",
-          "prerequisite": 7228
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -41782,7 +41017,7 @@
     },
     {
       "id": 5307,
-      "status": "blocked",
+      "status": "ok",
       "level": 15,
       "title": "Delectable Drumsticks",
       "zone": "galeras",
@@ -41806,14 +41041,7 @@
       "receivers": [
         19548
       ],
-      "reasons": [
-        {
-          "code": "item_start_unhandled",
-          "item": 13270,
-          "severity": "blocked",
-          "detail": "the quest is started by item 13270 (Ravenok Drumstick) (Quest2.preq_item); no creature gives it and no code starts a quest from an item"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -43099,7 +42327,7 @@
     },
     {
       "id": 5616,
-      "status": "blocked",
+      "status": "ok",
       "level": 15,
       "title": "The Poxbrew Enclave",
       "zone": "auroria",
@@ -43122,21 +42350,12 @@
           "count": 1,
           "data": 24936,
           "id": 8763,
-          "status": "blocked",
+          "status": "ok",
           "type": 12,
           "text": "Use Access Code 5440 to enter the Poxbrew Enclave",
           "plan": "activate",
           "optional": false,
-          "reasons": [
-            {
-              "code": "activate_prereq_unhandled",
-              "severity": "blocked",
-              "types": [
-                23
-              ],
-              "detail": "activation prerequisites of 24936 (Poxbrew Enclave Entrance) use unhandled prerequisite types 23"
-            }
-          ],
+          "reasons": [],
           "type_name": "SucceedCSI",
           "route": "event",
           "target_group": 0
@@ -43148,16 +42367,7 @@
       "receivers": [
         7167
       ],
-      "reasons": [
-        {
-          "code": "activate_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            23
-          ],
-          "detail": "activation prerequisites of 24936 (Poxbrew Enclave Entrance) use unhandled prerequisite types 23"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -43888,7 +43098,7 @@
     },
     {
       "id": 5671,
-      "status": "blocked",
+      "status": "ok",
       "level": 15,
       "title": "The Mother of All Spiders",
       "zone": "auroria",
@@ -43914,17 +43124,7 @@
       "receivers": [
         24661
       ],
-      "reasons": [
-        {
-          "code": "accept_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            68
-          ],
-          "detail": "quest accept prerequisite 12827 uses prerequisite types 68 that the evaluator cannot evaluate",
-          "prerequisite": 12827
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -43980,7 +43180,7 @@
     },
     {
       "id": 5678,
-      "status": "blocked",
+      "status": "ok",
       "level": 15,
       "title": "Vandarin Infamy",
       "zone": "auroria",
@@ -43989,14 +43189,7 @@
       "receivers": [
         24506
       ],
-      "reasons": [
-        {
-          "code": "item_start_unhandled",
-          "item": 14201,
-          "severity": "blocked",
-          "detail": "the quest is started by item 14201 (Vandarin Family Crest) (Quest2.preq_item); no creature gives it and no code starts a quest from an item"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -44038,7 +43231,7 @@
     },
     {
       "id": 5787,
-      "status": "blocked",
+      "status": "ok",
       "level": 15,
       "title": "The Rightful Owner",
       "zone": "auroria",
@@ -44047,14 +43240,7 @@
       "receivers": [
         13366
       ],
-      "reasons": [
-        {
-          "code": "item_start_unhandled",
-          "item": 14398,
-          "severity": "blocked",
-          "detail": "the quest is started by item 14398 (Pilfered Valuables{p:Pilfered Valuables}) (Quest2.preq_item); no creature gives it and no code starts a quest from an item"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
@@ -44470,7 +43656,7 @@
     },
     {
       "id": 9760,
-      "status": "blocked",
+      "status": "ok",
       "level": 10,
       "title": "Jack Shade's Comin'",
       "zone": "thayd",
@@ -44479,14 +43665,7 @@
       "receivers": [
         65407
       ],
-      "reasons": [
-        {
-          "code": "item_start_unhandled",
-          "item": 49483,
-          "severity": "blocked",
-          "detail": "the quest is started by item 49483 (Shade's Eve Gourd) (Quest2.preq_item); no creature gives it and no code starts a quest from an item"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -44752,21 +43931,12 @@
           "count": 1,
           "data": 8498,
           "id": 17643,
-          "status": "optional",
+          "status": "ok",
           "type": 5,
           "text": "Take the Protostar Tram",
           "plan": "activate",
           "optional": true,
-          "reasons": [
-            {
-              "code": "activate_prereq_unhandled",
-              "severity": "blocked",
-              "types": [
-                68
-              ],
-              "detail": "activation prerequisites of 54143 (Protostar Tram), 54179 (Protostar Tram), 54192 (Protostar Tram) and 1 more use unhandled prerequisite types 68"
-            }
-          ],
+          "reasons": [],
           "type_name": "ActivateEntity",
           "route": "spell_effect",
           "target_group": 8498
@@ -44807,16 +43977,7 @@
         54274,
         59724
       ],
-      "reasons": [
-        {
-          "code": "activate_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            68
-          ],
-          "detail": "activation prerequisites of 54143 (Protostar Tram), 54179 (Protostar Tram), 54192 (Protostar Tram) and 1 more use unhandled prerequisite types 68"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "exile"
       ],
@@ -45772,21 +44933,12 @@
           "count": 1,
           "data": 8499,
           "id": 17644,
-          "status": "optional",
+          "status": "ok",
           "type": 5,
           "text": "Take the Protostar Tram",
           "plan": "activate",
           "optional": true,
-          "reasons": [
-            {
-              "code": "activate_prereq_unhandled",
-              "severity": "blocked",
-              "types": [
-                68
-              ],
-              "detail": "activation prerequisites of 54251 (Protostar Tram), 54252 (Protostar Tram), 54254 (Protostar Tram) use unhandled prerequisite types 68"
-            }
-          ],
+          "reasons": [],
           "type_name": "ActivateEntity",
           "route": "spell_effect",
           "target_group": 8499
@@ -45827,16 +44979,7 @@
         54275,
         57062
       ],
-      "reasons": [
-        {
-          "code": "activate_prereq_unhandled",
-          "severity": "blocked",
-          "types": [
-            68
-          ],
-          "detail": "activation prerequisites of 54251 (Protostar Tram), 54252 (Protostar Tram), 54254 (Protostar Tram) use unhandled prerequisite types 68"
-        }
-      ],
+      "reasons": [],
       "factions": [
         "dominion"
       ],
