@@ -648,16 +648,26 @@ defmodule BezgelorWorld.Zone.Instance do
   A player activated (used) a unit: ClientActivateUnitCast (`:cast`, credits
   quest and path objectives and lore) or ClientActivateUnit (`:plain`: lore, the
   objectives of units without an activate spell, and path missions such as holdouts).
+
+  A `:cast` activation starts the unit's activate spell as the player's cast and counts
+  when that spell succeeds on the unit (`unit_activated/3`, from the spell's Activate
+  effect), not when the packet arrives. `client_cast_id` is the packet's
+  ClientSpellCastUniqueId, so a refusal reaches the client's own spell object.
   """
   @spec activate_unit(
           {non_neg_integer(), instance_id()},
           non_neg_integer(),
           non_neg_integer(),
-          :cast | :plain
+          :cast | :plain,
+          non_neg_integer()
         ) ::
           :ok
-  def activate_unit({zone_id, instance_id}, guid, unit_id, mode \\ :cast),
-    do: GenServer.cast(via_tuple(zone_id, instance_id), {:activate_unit, guid, unit_id, mode})
+  def activate_unit({zone_id, instance_id}, guid, unit_id, mode \\ :cast, client_cast_id \\ 0),
+    do:
+      GenServer.cast(
+        via_tuple(zone_id, instance_id),
+        {:activate_unit, guid, unit_id, mode, client_cast_id}
+      )
 
   @doc """
   ClientSpellClientSideInteraction: the player answered the client-side
@@ -1446,10 +1456,9 @@ defmodule BezgelorWorld.Zone.Instance do
      update_quests(state, guid, fn info, entity ->
        case visible_creature_id(state, entity, unit_id) do
          nil -> {info, []}
-         creature_id -> PlayerQuests.interacted(info, creature_id, unit_id)
+         creature_id -> PlayerQuests.interacted(info, creature_id, unit_key(state, unit_id, creature_id))
        end
      end)
-     |> hide_spent_unit(guid, unit_id)
      |> ActivityHooks.used(guid, :interact, unit_id, &script_effect/2)
      |> ScriptHooks.unit_used(guid, :interact, unit_id, &script_effect/2)
      |> path_unit(guid, unit_id)
@@ -1553,7 +1562,7 @@ defmodule BezgelorWorld.Zone.Instance do
     do: {:noreply, SpecHooks.grant(state, guid, grant)}
 
   @impl true
-  def handle_cast({:activate_unit, guid, unit_id, :plain}, state),
+  def handle_cast({:activate_unit, guid, unit_id, :plain, _client_cast_id}, state),
     do:
       {:noreply,
        state
@@ -1565,34 +1574,37 @@ defmodule BezgelorWorld.Zone.Instance do
        # other for a unit, never both, so this can't start a mission twice.
        |> path_unit(guid, unit_id)
        |> ScriptHooks.unit_used(guid, :plain, unit_id, &script_effect/2)
-       |> BezgelorWorld.Zone.Harvest.used(guid, unit_id, &unit_activated/3)}
+       |> BezgelorWorld.Zone.Harvest.used(guid, unit_id, &plain_harvest_credit/3)}
 
-  # A unit whose activate spell is a ClientSideInteraction: the player casts it
-  # (ServerSpellStart opens the client's window) and the activation counts when
-  # the client answers yes (Zone.ClientSideInteractions).
-  def handle_cast({:activate_unit, guid, unit_id, :cast}, state) do
+  # ClientActivateUnitCast. The unit's activate spell is cast as the player's own cast and the
+  # activation counts when it succeeds on the unit (its Activate effect, Spell.Caster ->
+  # `unit_activated/3`): a cast that is refused (cooldown, range), interrupted by moving or
+  # cancelled by a re-press credits nothing. A ClientSideInteraction spell additionally waits
+  # for the client's answer (ServerSpellStart opens its window, Zone.ClientSideInteractions).
+  def handle_cast({:activate_unit, guid, unit_id, :cast, client_cast_id}, state) do
     case ClientSideInteractions.spell(state.zone_creatures, unit_id) do
       nil ->
         case ClientSideInteractions.any_spell(state.zone_creatures, unit_id) do
+          # No activate spell: nothing to wait for.
           nil ->
             {:noreply,
              state |> unit_activated(guid, unit_id) |> BezgelorWorld.Zone.Harvest.used(guid, unit_id)}
 
-          # A unit whose activate spell is a normal cast (the Hoverboard
-          # Projector's 86744, castMethod 0, 1500 ms): the player casts it, so
-          # its effects run - the hoverboard's SummonMount proxy grants and
-          # summons the board (bez-ox4). The objective credit still flows at
-          # activation (PlayerQuests.activated, as before).
+          # A unit whose activate spell is a normal cast (the Hoverboard Projector's 86744,
+          # castMethod 0, 1500 ms): its effects run too - the hoverboard's SummonMount proxy
+          # grants and summons the board (bez-ox4). A harvest node is gathered at once (its
+          # own checks decide, and it credits the activation when they pass).
           spell4_id ->
-            state =
-              update_caster(state, guid, &Caster.cast(&1, %{spell4_id: spell4_id, target_id: unit_id}, &2, now()))
+            request = ClientSideInteractions.request(spell4_id, unit_id, client_cast_id)
 
             {:noreply,
-             state |> unit_activated(guid, unit_id) |> BezgelorWorld.Zone.Harvest.used(guid, unit_id)}
+             state
+             |> update_caster(guid, &Caster.cast(&1, request, &2, now()))
+             |> BezgelorWorld.Zone.Harvest.used(guid, unit_id, &unit_activated/3)}
         end
 
       spell4_id ->
-        request = ClientSideInteractions.request(spell4_id, unit_id)
+        request = ClientSideInteractions.request(spell4_id, unit_id, client_cast_id)
         {:noreply, update_caster(state, guid, &Caster.cast(&1, request, &2, now()))}
     end
   end
@@ -2433,7 +2445,8 @@ defmodule BezgelorWorld.Zone.Instance do
   defp state_action?({:absorb, _, _, _}), do: true
   defp state_action?({:consume_absorb, _, _}), do: true
   defp state_action?({:forced_move, _, _}), do: true
-  defp state_action?({:csi_succeeded, _, _}), do: true
+  defp state_action?({:unit_activated, _, _}), do: true
+  defp state_action?({:quest_advance_by_unit, _, _, _, _, _}), do: true
   defp state_action?(action) when is_tuple(action), do: elem(action, 0) in @aura_actions
 
   defp apply_state_action(state, _guid, {:modify_vital, target, vital, delta}),
@@ -2524,9 +2537,24 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
-  # A ClientSideInteraction activate spell answered yes: the activation counts.
-  defp apply_state_action(state, guid, {:csi_succeeded, unit_id, _spell4_id}),
-    do: unit_activated(state, guid, unit_id)
+  # The player's activate spell succeeded on a unit (an Activate effect, or the cast of a
+  # ClientSideInteraction answered yes): the activation counts.
+  defp apply_state_action(state, _guid, {:unit_activated, player, unit_id}),
+    do: unit_activated(state, player, unit_id)
+
+  # A QuestAdvanceObjective step of an activation cast: counts the unit once.
+  defp apply_state_action(state, _guid, {:quest_advance_by_unit, target, quest_id, index, amount, unit_id}) do
+    update_quests(state, target, fn info, entity ->
+      key =
+        case visible_creature_id(state, entity, unit_id) do
+          nil -> unit_id
+          creature_id -> unit_key(state, unit_id, creature_id)
+        end
+
+      PlayerQuests.objective_advanced(info, quest_id, index, amount, key)
+    end)
+    |> hide_spent_unit(target, unit_id)
+  end
 
   defp apply_state_action(state, _guid, {:forced_move, target, position}),
     do: forced_move(state, target, position)
@@ -4053,8 +4081,10 @@ defmodule BezgelorWorld.Zone.Instance do
     %{visible_creatures: visible, unit: unit}
   end
 
-  # The activation of a unit counts (ClientActivateUnitCast, or a
-  # ClientSideInteraction answered yes): lore, quests, paths, activities, scripts.
+  # The activation of a unit counts: the unit's activate spell succeeded on it (the Caster's
+  # `{:unit_activated, ...}` from the spell's Activate effect; a ClientSideInteraction answered
+  # yes is the same spell succeeding), or the unit has no activate spell. Lore, quests, paths,
+  # activities, scripts.
   defp unit_activated(state, guid, unit_id) do
     state = LoreHooks.activated(state, guid, unit_id, :cast)
 
@@ -4068,7 +4098,7 @@ defmodule BezgelorWorld.Zone.Instance do
     end
 
     state
-    |> update_quests(guid, activated.(&PlayerQuests.activated(&1, &2, unit_id)))
+    |> update_quests(guid, activated.(&PlayerQuests.activated(&1, &2, unit_key(state, unit_id, &2))))
     # Paths: Demolition / Rescue / ActivateChecklist missions. This is the credit for
     # units with an activate spell; spell-less units get it in plain_activation_credit.
     |> update_quests(guid, activated.(&PlayerPaths.activated(&1, &2, unit_id)))
@@ -4078,6 +4108,18 @@ defmodule BezgelorWorld.Zone.Instance do
     |> BezgelorWorld.Zone.HousingExit.used(guid, unit_id)
     |> BezgelorWorld.Zone.HousingDoors.used(guid, unit_id)
     |> path_unit(guid, unit_id)
+  end
+
+  # A harvest node pressed with ClientActivateUnit: a spell-less node was credited by
+  # `plain_activation_credit/3` already, any other counts when it is gathered.
+  defp plain_harvest_credit(state, guid, unit_id) do
+    with %Entity{} = entity <- state.entities[guid],
+         creature_id when is_integer(creature_id) <- visible_creature_id(state, entity, unit_id),
+         true <- BezgelorWorld.Quest.ObjectiveRules.spell_less?(creature_id) do
+      state
+    else
+      _ -> unit_activated(state, guid, unit_id)
+    end
   end
 
   # ClientActivateUnit (press F) is how a unit with no activate spell is used
@@ -4091,7 +4133,9 @@ defmodule BezgelorWorld.Zone.Instance do
       Logger.debug("[Quest] plain activation of creature #{creature_id} by #{guid}")
 
       state
-      |> update_quests(guid, fn info, _entity -> PlayerQuests.activated(info, creature_id, unit_id) end)
+      |> update_quests(guid, fn info, _entity ->
+        PlayerQuests.activated(info, creature_id, unit_key(state, unit_id, creature_id))
+      end)
       |> update_quests(guid, fn info, _entity ->
         PlayerPaths.activated(info, creature_id, unit_id)
       end)
@@ -4103,29 +4147,47 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
-  # bez-g3x: a unit whose activation credited an ActivateEntity objective
-  # (bez-n4e, `PlayerQuests.unit_spent?/2`) is no longer interactive for that
-  # player: it is removed from their view (ServerEntityDestroy, what a corpse
-  # despawn sends) and from the viewers, so the floating interaction prompt
-  # goes and the view sync does not reintroduce the unit. Other players still
-  # see it (per-player, not global: each questing player disarms their own).
+  # bez-g3x: a unit the player activated and that has served every objective of
+  # their log that can use it (`PlayerQuests.unit_spent?/3`) is no longer
+  # interactive for that player: it is removed from their view
+  # (ServerEntityDestroy, what a corpse despawn sends) and from the viewers, and
+  # the connection keeps it in its hidden set (`{:hide_creature, guid}`) so the
+  # view sync does not bring it back. Other players still see it (per player,
+  # not global: each questing player disarms their own). Called for activations
+  # only: an NPC credited by talking to it stays.
   defp hide_spent_unit(state, guid, unit_id) do
-    case Map.get(state.player_info, guid) do
-      %{connection: connection} = info ->
-        if PlayerQuests.unit_spent?(info, unit_id) and
-             connection in BezgelorWorld.CreatureViewers.viewers(unit_id) do
-          {:ok, writer} =
-            ServerEntityDestroy.write(%ServerEntityDestroy{guid: unit_id}, PacketWriter.new())
+    with %{connection: connection} = info <- Map.get(state.player_info, guid),
+         %Entity{} = entity <- Map.get(state.entities, guid),
+         creature_id when is_integer(creature_id) <- visible_creature_id(state, entity, unit_id),
+         true <- PlayerQuests.unit_spent?(info, creature_id, unit_key(state, unit_id, creature_id)) do
+      if connection in BezgelorWorld.CreatureViewers.viewers(unit_id) do
+        {:ok, writer} =
+          ServerEntityDestroy.write(%ServerEntityDestroy{guid: unit_id}, PacketWriter.new())
 
-          Connection.send_packet(connection, :server_entity_destroy, PacketWriter.to_binary(writer))
-          send(connection, {:forget_creature, unit_id})
-          BezgelorWorld.CreatureViewers.remove(unit_id, connection)
-        end
+        Connection.send_packet(connection, :server_entity_destroy, PacketWriter.to_binary(writer))
+        BezgelorWorld.CreatureViewers.remove(unit_id, connection)
+      end
 
-        state
+      send(connection, {:hide_creature, unit_id})
+      state
+    else
+      _ -> state
+    end
+  end
+
+  # What identifies a unit across sessions for the quest log's used-unit record
+  # (`quest.used_units`): its Creature2 and where it spawns. Guids are minted per
+  # zone instance and change on a restart; the spawn does not.
+  defp unit_key(state, unit_id, creature_id) do
+    case Creatures.get(state.zone_creatures, unit_id, now()) do
+      %{spawn_position: {x, y, z}} ->
+        {creature_id, Enum.map([x, y, z], &Float.round(&1 / 1, 1))}
+
+      %{entity: %{position: {x, y, z}}} ->
+        {creature_id, Enum.map([x, y, z], &Float.round(&1 / 1, 1))}
 
       _ ->
-        state
+        unit_id
     end
   end
 

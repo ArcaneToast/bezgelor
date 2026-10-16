@@ -290,7 +290,7 @@ defmodule BezgelorWorld.Tutorial.NpeFlowTest do
   test "the Hoverboard Projector's activation casts the hoverboard's SummonMount", %{id: id, zone: zone} do
     # Part two, at the projector: quest 10532 accepted with the jump steps done.
     MemoryStore.save_quest(id, %{id: 10_527, state: 3, flags: 0, objectives: [], reset: nil})
-    MemoryStore.save_quest(id, %{id: 10_532, state: 1, flags: 0, objectives: [], reset: nil})
+    MemoryStore.save_quest(id, %{id: 10_532, state: 1, flags: 0, objectives: [1, 1, 0, 0, 0], reset: nil})
 
     guid =
       enter(zone, connection(),
@@ -315,7 +315,7 @@ defmodule BezgelorWorld.Tutorial.NpeFlowTest do
                Enum.any?(collect_packets(0), fn {op, _} -> op == :server_vehicle_passenger_add end)
            end, 5_000)
 
-    assert eventually(fn -> get_in(quest(id, 10_532), [:objectives]) != nil end, 3_000)
+    assert eventually(fn -> Enum.at(quest(id, 10_532).objectives, 2) == 1 end, 3_000)
     _ = cast_id
   end
 

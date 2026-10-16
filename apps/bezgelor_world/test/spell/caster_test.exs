@@ -155,16 +155,23 @@ defmodule BezgelorWorld.Spell.CasterTest do
 
   describe "ClientSideInteraction casts (castMethod 5)" do
     # Spell4 34680 "Depart ... Arkship to Northern Wilds - Yes/No CSI".
-    @csi %{spell4_id: 34_680, target_id: 77, user_initiated: false, csi_unit: 77}
+    @csi %{spell4_id: 34_680, target_id: 77, user_initiated: false, activate_unit: 77}
+    @world %{unit: &__MODULE__.lookup/1}
+
+    def lookup(77),
+      do: %{guid: 77, type: :creature, position: {1.0, 2.0, 3.0}, rotation: {0.0, 0.0, 0.0}}
+
+    def lookup(_), do: nil
 
     test "the cast waits for the client's answer; yes executes it and the activation counts" do
       {caster, actions} = Caster.cast(Caster.new(), @csi, @unit, 0)
       assert [{:to_all, :server_spell_start, _}, {:schedule, 120_000, id}] = actions
       assert Caster.casting?(caster)
 
-      {caster, actions} = Caster.client_side_interaction(caster, id, true, @unit, 10)
+      player = Map.put(@unit, :type, :player)
+      {caster, actions} = Caster.client_side_interaction(caster, id, true, player, 10, @world)
       assert Enum.any?(actions, &match?({:to_all, :server_spell_go, _}, &1))
-      assert {:csi_succeeded, 77, 34_680} in actions
+      assert {:unit_activated, @unit.guid, 77} in actions
       refute Caster.casting?(caster)
       # The timeout coming later changes nothing.
       assert {_, []} = Caster.execute(caster, id, @unit, 120_000)
@@ -180,6 +187,83 @@ defmodule BezgelorWorld.Spell.CasterTest do
       {caster, actions} = Caster.execute(caster, id, @unit, 120_000)
       assert actions == [{:to_caster, :server_spell_interrupted1, encode_interrupted(id, 0x92)}]
       refute Caster.casting?(caster)
+    end
+  end
+
+  describe "unit activation casts (the Activate effect, 0x07)" do
+    @player %{guid: 0x2000_0001, type: :player, position: {1.0, 2.0, 3.0}, rotation: {1.5, 0.0, 0.0}}
+    @unit_77 %{guid: 77, type: :creature, position: {1.0, 2.0, 3.0}, rotation: {0.0, 0.0, 0.0}}
+    @act_world %{unit: &__MODULE__.act_lookup/1}
+
+    def act_lookup(77), do: @unit_77
+    def act_lookup(_), do: nil
+
+    defp activation(spell4_id), do: %{spell4_id: spell4_id, target_id: 77, user_initiated: false, activate_unit: 77}
+
+    defp run(spell4_id, now \\ 0) do
+      {caster, actions} = Caster.cast(Caster.new(), activation(spell4_id), @player, now)
+      {_, _, id} = List.last(actions)
+      {caster, id}
+    end
+
+    test "an instant activate spell credits the unit when it executes, not when it is cast" do
+      # Spell4 1817 "Generic Quest Spell - Instant Activate": one Activate row on the primary target.
+      {caster, actions} = Caster.cast(Caster.new(), activation(1817), @player, 0)
+      refute Enum.any?(actions, &match?({:unit_activated, _, _}, &1))
+
+      {_, _, id} = List.last(actions)
+      {_, actions} = Caster.execute(caster, id, @player, 0, @act_world)
+      guid = @player.guid
+      assert [{:unit_activated, ^guid, 77}] = Enum.filter(actions, &match?({:unit_activated, _, _}, &1))
+    end
+
+    test "an activate cast that the caster's movement cancels credits nothing" do
+      # Spell4 86744 (Hoverboard Projector): a 1500 ms cast.
+      {caster, id} = run(86_744)
+      {caster, actions} = Caster.moved(caster)
+      assert [{:to_caster, :server_spell_interrupted1, _}] = actions
+      assert {_, []} = Caster.execute(caster, id, @player, 1_500, @act_world)
+    end
+
+    test "a re-press of the unit replaces the cast in flight, so it credits once" do
+      {caster, first} = run(86_744)
+      {caster, actions} = Caster.cast(caster, activation(86_744), @player, 100)
+      assert Enum.any?(actions, &match?({:to_caster, :server_spell_interrupted1, _}, &1))
+
+      assert {_, []} = Caster.execute(caster, first, @player, 1_600, @act_world)
+    end
+
+    test "a spell with no Activate row credits the unit at its first execution" do
+      # Creature2 7174's activate spell 5455 has one effect row, of type 17.
+      {caster, id} = run(5455)
+      {_, actions} = Caster.execute(caster, id, @player, 0, @act_world)
+      assert {:unit_activated, @player.guid, 77} in actions
+    end
+
+    test "any player's spell landing Activate on a unit credits it, not only ClientActivateUnitCast (item casts)" do
+      # A plain request: no activate_unit, user-initiated, as an item's ItemSpecial spell is cast.
+      {caster, actions} = Caster.cast(Caster.new(), %{spell4_id: 1817, target_id: 77}, @player, 0)
+      {_, _, id} = List.last(actions)
+      {_, actions} = Caster.execute(caster, id, @player, 0, @act_world)
+      guid = @player.guid
+      assert [{:unit_activated, ^guid, 77}] = Enum.filter(actions, &match?({:unit_activated, _, _}, &1))
+    end
+
+    test "a creature's cast with an Activate row credits nothing" do
+      creature = Map.put(@player, :type, :creature)
+      {caster, actions} = Caster.cast(Caster.new(), %{spell4_id: 1817, target_id: 77}, creature, 0)
+      {_, _, id} = List.last(actions)
+      {_, actions} = Caster.execute(caster, id, creature, 0, @act_world)
+      refute Enum.any?(actions, &match?({:unit_activated, _, _}, &1))
+    end
+
+    test "the quest steps of a mine's activate spell count the unit once" do
+      # Spell4 42303: Activate on the target, QuestAdvanceObjective (5593) on the caster.
+      {caster, id} = run(42_303)
+      {_, actions} = Caster.execute(caster, id, @player, 0, @act_world)
+      assert {:unit_activated, @player.guid, 77} in actions
+      assert {:quest_advance_by_unit, @player.guid, 5593, 0, 1, 77} in actions
+      refute Enum.any?(actions, &match?({:quest_advance_step, _, _, _, _}, &1))
     end
   end
 

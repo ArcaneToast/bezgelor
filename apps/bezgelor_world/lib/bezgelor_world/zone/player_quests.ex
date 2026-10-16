@@ -29,7 +29,6 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
 
   # QuestObjectiveType (NexusForever)
   @collect_item 4
-  @activate_entity 5
   @enter_zone 17
   @complete_quest 24
   @spell_success_types [11, 13, 35, 36]
@@ -251,40 +250,26 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     run(info, :purchase, vendor_creature_id, QuestLog.objective_update_matching(log(info), match?, 1))
   end
 
-  # bez-n4e: an ActivateEntity (type 5) objective counts a unit once per player.
-  # `unit_guid` is spent for each objective the activation progressed, in
-  # `info.used_units` as {quest_id, objective_id, unit_guid} (the zone
-  # session's memory, like the path missions' checked units); only objectives
-  # that moved are spent, so sequential steps sharing a unit ("Use Prototype
-  # Veggie Cannon 2.0 ... 5.0", quest 2716) still chain on the same unit.
-  defp creature_event(info, {kind, creature_id} = event, unit_guid) do
+  # An activation or interaction counts a unit once per player and objective
+  # (bez-n4e; every objective type since the unit-use rework: VirtualCollect,
+  # the target-group checklists and GatherResource could all be completed by
+  # pressing one unit N times). The unit is recorded in the quest
+  # (`QuestLog.objective_update_by_unit/4`, `quest.used_units`) and saved with
+  # its progress, so it holds across a relog or a zone change for the life of
+  # the quest. Only objectives that moved record the unit, so sequential steps
+  # sharing a unit ("Use Prototype Veggie Cannon 2.0 ... 5.0", quest 2716) still
+  # chain on the same unit. `unit_key` nil (a caller without a unit, a test)
+  # keeps the every-activation-counts behaviour, and so do kills.
+  defp creature_event(info, {kind, creature_id} = event, unit_key) do
     groups = MapSet.new(Relations.target_groups(creature_id))
-    before_log = log(info)
-    spent = Map.get(info, :used_units) || MapSet.new()
+    match? = fn _quest_id, o -> ObjectiveRules.matches?(o, event, groups) end
 
-    match? = fn quest_id, o ->
-      ObjectiveRules.matches?(o, event, groups) and
-        (unit_guid == nil or o.type != @activate_entity or
-           not MapSet.member?(spent, {quest_id, o.id, unit_guid}))
-    end
+    result =
+      if unit_key == nil,
+        do: QuestLog.objective_update_matching(log(info), match?, 1),
+        else: QuestLog.objective_update_by_unit(log(info), match?, 1, unit_key)
 
-    {info, out} = run(info, kind, creature_id, QuestLog.objective_update_matching(before_log, match?, 1))
-
-    progressed =
-      for {quest, info_q} <- accepted_quests(before_log),
-          {o, index} <- Enum.with_index(info_q.objectives),
-          o.type == @activate_entity,
-          ObjectiveRules.matches?(o, event, groups),
-          after_quest = Map.get(log(info).quests, quest.id, quest),
-          Enum.at(after_quest.objectives, index, 0) > Enum.at(quest.objectives, index, 0),
-          do: {quest.id, o.id, unit_guid}
-
-    info =
-      if unit_guid == nil,
-        do: info,
-        else: Map.put(info, :used_units, MapSet.union(spent, MapSet.new(progressed)))
-
-    {info, out}
+    run(info, kind, creature_id, result)
   end
 
   @doc """
@@ -535,9 +520,9 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   + Advance" advances the Mix-O-Matic step (index 3) and the Boil-O-Matic step (4)). The spell's
   Prerequisite on the target (`prerequisiteIdTargetApply`) picks the step the quest is at.
   """
-  @spec objective_advanced(map(), non_neg_integer(), non_neg_integer(), non_neg_integer()) ::
+  @spec objective_advanced(map(), non_neg_integer(), non_neg_integer(), non_neg_integer(), term()) ::
           {map(), outbound()}
-  def objective_advanced(info, quest_id, index, amount) do
+  def objective_advanced(info, quest_id, index, amount, unit_key \\ nil) do
     objective_ids =
       with {:ok, info_q} <- Info.get(quest_id),
            %{id: id} <- Enum.at(info_q.objectives, index) do
@@ -547,7 +532,16 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
       end
 
     match? = fn q, o -> q == quest_id and o.id in objective_ids end
-    run(info, :advance, quest_id, QuestLog.objective_update_matching(log(info), match?, max(amount, 1)))
+
+    # A step taken on behalf of an activation (the activate spell of a unit that also
+    # advances the quest itself, a mine's Disarm) counts that unit once, like the
+    # activation's own credit does.
+    result =
+      if unit_key == nil,
+        do: QuestLog.objective_update_matching(log(info), match?, max(amount, 1)),
+        else: QuestLog.objective_update_by_unit(log(info), match?, max(amount, 1), unit_key)
+
+    run(info, :advance, quest_id, result)
   end
 
   # Accepted quests with their Info.
@@ -1007,16 +1001,43 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   end
 
   @doc """
-  bez-n4e: whether `unit_guid` already credited an ActivateEntity objective
-  for this player (`used_units`, set by `activated/3` and `interacted/3`).
-  The zone hides a spent unit from the player that used it, so its
-  interaction prompt goes (bez-g3x).
+  bez-n4e: whether the unit `unit_key` (a creature `creature_id`) is spent for
+  this player: it advanced an objective of an active quest
+  (`quest.used_units`, set by `activated/3` and `interacted/3`) and no
+  objective still unfinished could use it again (a later step of the same
+  quest, Veggie Cannon 2716, keeps the cannon). The zone hides a spent unit
+  from the player that used it, so its interaction prompt goes (bez-g3x).
   """
-  @spec unit_spent?(map(), non_neg_integer()) :: boolean()
-  def unit_spent?(info, unit_guid) do
-    case Map.get(info, :used_units) do
+  @spec unit_spent?(map(), non_neg_integer(), term()) :: boolean()
+  def unit_spent?(info, creature_id, unit_key) do
+    groups = MapSet.new(Relations.target_groups(creature_id))
+    quests = accepted_quests(log(info))
+
+    used? =
+      Enum.any?(log(info).quests, fn {_id, quest} ->
+        Enum.any?(Map.get(quest, :used_units, []), fn {_objective_id, key} -> key == unit_key end)
+      end)
+
+    usable? =
+      Enum.any?(quests, fn {quest, info_q} ->
+        info_q.objectives
+        |> Enum.with_index()
+        |> Enum.any?(fn {o, index} ->
+          Enum.at(quest.objectives, index, 0) < Info.max_progress(o) and
+            not QuestLog.unit_used?(quest, o.id, unit_key) and
+            ObjectiveRules.matches?(o, {:activate, creature_id}, groups)
+        end)
+      end)
+
+    used? and not usable?
+  end
+
+  @doc "Is `unit_key` recorded for objective `objective_id` of quest `quest_id`?"
+  @spec unit_used?(map(), non_neg_integer(), non_neg_integer(), term()) :: boolean()
+  def unit_used?(info, quest_id, objective_id, unit_key) do
+    case Map.get(log(info).quests, quest_id) do
       nil -> false
-      used -> Enum.any?(used, fn {_quest_id, _objective_id, guid} -> guid == unit_guid end)
+      quest -> QuestLog.unit_used?(quest, objective_id, unit_key)
     end
   end
 

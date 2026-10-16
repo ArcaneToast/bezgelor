@@ -210,6 +210,18 @@ defmodule BezgelorProtocol.Connection do
      update_in(state.session_data[:visible_creatures], &MapSet.delete(&1 || MapSet.new(), guid))}
   end
 
+  # The zone hid a unit this player has used up (a quest object that served every
+  # objective that could use it): it was destroyed on the client, and the view sync
+  # must not bring it back (`CreatureView.sync`). Cleared on a zone change.
+  def handle_info({:hide_creature, guid}, state) do
+    session =
+      state.session_data
+      |> update_in([:visible_creatures], &MapSet.delete(&1 || MapSet.new(), guid))
+      |> update_in([:hidden_creatures], &MapSet.put(&1 || MapSet.new(), guid))
+
+    {:noreply, %{state | session_data: session}}
+  end
+
   def handle_info({:remember_creature, guid}, state) do
     {:noreply,
      update_in(state.session_data[:visible_creatures], &MapSet.put(&1 || MapSet.new(), guid))}
@@ -878,6 +890,7 @@ defmodule BezgelorProtocol.Connection do
         :instance_id,
         :zone_key,
         :visible_creatures,
+        :hidden_creatures,
         :last_view_sync,
         :taxi_flight,
         :taxi_vendor
