@@ -1446,9 +1446,10 @@ defmodule BezgelorWorld.Zone.Instance do
      update_quests(state, guid, fn info, entity ->
        case visible_creature_id(state, entity, unit_id) do
          nil -> {info, []}
-         creature_id -> PlayerQuests.interacted(info, creature_id)
+         creature_id -> PlayerQuests.interacted(info, creature_id, unit_id)
        end
      end)
+     |> hide_spent_unit(guid, unit_id)
      |> ActivityHooks.used(guid, :interact, unit_id, &script_effect/2)
      |> ScriptHooks.unit_used(guid, :interact, unit_id, &script_effect/2)
      |> path_unit(guid, unit_id)
@@ -4051,14 +4052,14 @@ defmodule BezgelorWorld.Zone.Instance do
             PlayerPaths.activated(info, creature_id, unit_id)
 
           creature_id ->
-            PlayerQuests.activated(info, creature_id)
+            PlayerQuests.activated(info, creature_id, unit_id)
         end
       end
     end
 
     state
     |> update_quests(guid, activated.(PlayerQuests))
-    |> update_quests(guid, activated.(PlayerPaths))
+    |> hide_spent_unit(guid, unit_id)
     |> ActivityHooks.used(guid, :activate, unit_id, &script_effect/2)
     |> ScriptHooks.unit_used(guid, :activate, unit_id, &script_effect/2)
     |> BezgelorWorld.Zone.HousingExit.used(guid, unit_id)
@@ -4077,14 +4078,41 @@ defmodule BezgelorWorld.Zone.Instance do
       Logger.debug("[Quest] plain activation of creature #{creature_id} by #{guid}")
 
       state
-      |> update_quests(guid, fn info, _entity -> PlayerQuests.activated(info, creature_id) end)
+      |> update_quests(guid, fn info, _entity -> PlayerQuests.activated(info, creature_id, unit_id) end)
       |> update_quests(guid, fn info, _entity ->
         PlayerPaths.activated(info, creature_id, unit_id)
       end)
+      |> hide_spent_unit(guid, unit_id)
       # (public events and challenges count it too, as for an activation by spell: Zone.PublicEvents)
       |> ActivityHooks.used(guid, :activate, unit_id, &script_effect/2)
     else
       _ -> state
+    end
+  end
+
+  # bez-g3x: a unit whose activation credited an ActivateEntity objective
+  # (bez-n4e, `PlayerQuests.unit_spent?/2`) is no longer interactive for that
+  # player: it is removed from their view (ServerEntityDestroy, what a corpse
+  # despawn sends) and from the viewers, so the floating interaction prompt
+  # goes and the view sync does not reintroduce the unit. Other players still
+  # see it (per-player, not global: each questing player disarms their own).
+  defp hide_spent_unit(state, guid, unit_id) do
+    case Map.get(state.player_info, guid) do
+      %{connection: connection} = info ->
+        if PlayerQuests.unit_spent?(info, unit_id) and
+             connection in BezgelorWorld.CreatureViewers.viewers(unit_id) do
+          {:ok, writer} =
+            ServerEntityDestroy.write(%ServerEntityDestroy{guid: unit_id}, PacketWriter.new())
+
+          Connection.send_packet(connection, :server_entity_destroy, PacketWriter.to_binary(writer))
+          send(connection, {:forget_creature, unit_id})
+          BezgelorWorld.CreatureViewers.remove(unit_id, connection)
+        end
+
+        state
+
+      _ ->
+        state
     end
   end
 

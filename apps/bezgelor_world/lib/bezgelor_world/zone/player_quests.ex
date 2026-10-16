@@ -29,6 +29,7 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
 
   # QuestObjectiveType (NexusForever)
   @collect_item 4
+  @activate_entity 5
   @enter_zone 17
   @complete_quest 24
   @spell_success_types [11, 13, 35, 36]
@@ -187,7 +188,7 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   """
   @spec creature_killed(map(), non_neg_integer()) :: {map(), outbound()}
   def creature_killed(info, creature_id) do
-    {info, out} = creature_event(info, {:kill, creature_id})
+    {info, out} = creature_event(info, {:kill, creature_id}, nil)
     {info, drops} = give_drops(info, creature_id)
     {info, out ++ drops}
   end
@@ -205,9 +206,12 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   The player interacted with a visible creature (NexusForever
   `ClientEntityInteractionHandler`: ActivateEntity, TalkTo, TalkToTargetGroup),
   with the TargetGroup rules of `BezgelorWorld.Quest.ObjectiveRules`.
+  `unit_guid` (the used unit's guid) makes an ActivateEntity objective count
+  the unit once per player (bez-n4e, see `activated/3`).
   """
-  @spec interacted(map(), non_neg_integer()) :: {map(), outbound()}
-  def interacted(info, creature_id), do: creature_event(info, {:interact, creature_id})
+  @spec interacted(map(), non_neg_integer(), non_neg_integer() | nil) :: {map(), outbound()}
+  def interacted(info, creature_id, unit_guid \\ nil),
+    do: creature_event(info, {:interact, creature_id}, unit_guid)
 
   @doc """
   The player activated (used) a visible creature, e.g. freed a Trapped
@@ -217,10 +221,17 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   event", data = the creature, the second most common objective type, which
   NexusForever never updates), ActivateTargetGroupChecklist, VirtualCollect
   and the other rules of `BezgelorWorld.Quest.ObjectiveRules`.
+
+  An ActivateEntity objective counts the unit `unit_guid` once per player
+  (bez-n4e: "Disarm $m(creature=24251)", quest 5593 objective 8247, credited
+  the same mine on every press): the guid is spent for each objective it
+  progressed, in `info.used_units`, and a further activation of the same unit
+  credits nothing. `unit_guid` nil (a caller without a unit, a test) keeps the
+  old every-activation-counts behaviour, and so do kills (`creature_killed/2`).
   """
-  @spec activated(map(), non_neg_integer()) :: {map(), outbound()}
-  def activated(info, creature_id) do
-    {info, out} = creature_event(info, {:activate, creature_id})
+  @spec activated(map(), non_neg_integer(), non_neg_integer() | nil) :: {map(), outbound()}
+  def activated(info, creature_id, unit_guid \\ nil) do
+    {info, out} = creature_event(info, {:activate, creature_id}, unit_guid)
     # Collecting from a source is also a way to get its quest item: the
     # Loftite Crystals of "By Leaps and Bounds" (faction 219, not attackable)
     # are collected "by jumping through" them, never killed.
@@ -240,10 +251,40 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     run(info, :purchase, vendor_creature_id, QuestLog.objective_update_matching(log(info), match?, 1))
   end
 
-  defp creature_event(info, {kind, creature_id} = event) do
+  # bez-n4e: an ActivateEntity (type 5) objective counts a unit once per player.
+  # `unit_guid` is spent for each objective the activation progressed, in
+  # `info.used_units` as {quest_id, objective_id, unit_guid} (the zone
+  # session's memory, like the path missions' checked units); only objectives
+  # that moved are spent, so sequential steps sharing a unit ("Use Prototype
+  # Veggie Cannon 2.0 ... 5.0", quest 2716) still chain on the same unit.
+  defp creature_event(info, {kind, creature_id} = event, unit_guid) do
     groups = MapSet.new(Relations.target_groups(creature_id))
-    match? = fn _quest_id, o -> ObjectiveRules.matches?(o, event, groups) end
-    run(info, kind, creature_id, QuestLog.objective_update_matching(log(info), match?, 1))
+    before_log = log(info)
+    spent = Map.get(info, :used_units) || MapSet.new()
+
+    match? = fn quest_id, o ->
+      ObjectiveRules.matches?(o, event, groups) and
+        (unit_guid == nil or o.type != @activate_entity or
+           not MapSet.member?(spent, {quest_id, o.id, unit_guid}))
+    end
+
+    {info, out} = run(info, kind, creature_id, QuestLog.objective_update_matching(before_log, match?, 1))
+
+    progressed =
+      for {quest, info_q} <- accepted_quests(before_log),
+          {o, index} <- Enum.with_index(info_q.objectives),
+          o.type == @activate_entity,
+          ObjectiveRules.matches?(o, event, groups),
+          after_quest = Map.get(log(info).quests, quest.id, quest),
+          Enum.at(after_quest.objectives, index, 0) > Enum.at(quest.objectives, index, 0),
+          do: {quest.id, o.id, unit_guid}
+
+    info =
+      if unit_guid == nil,
+        do: info,
+        else: Map.put(info, :used_units, MapSet.union(spent, MapSet.new(progressed)))
+
+    {info, out}
   end
 
   @doc """
@@ -963,6 +1004,20 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   defp emit(info, name, attrs) do
     if id = character_id(info), do: Bezgelor.Events.emit(name, Map.put(attrs, :character_id, id))
     :ok
+  end
+
+  @doc """
+  bez-n4e: whether `unit_guid` already credited an ActivateEntity objective
+  for this player (`used_units`, set by `activated/3` and `interacted/3`).
+  The zone hides a spent unit from the player that used it, so its
+  interaction prompt goes (bez-g3x).
+  """
+  @spec unit_spent?(map(), non_neg_integer()) :: boolean()
+  def unit_spent?(info, unit_guid) do
+    case Map.get(info, :used_units) do
+      nil -> false
+      used -> Enum.any?(used, fn {_quest_id, _objective_id, guid} -> guid == unit_guid end)
+    end
   end
 
   defp player(%module{} = packet), do: {:player, module.opcode(), encode(packet)}

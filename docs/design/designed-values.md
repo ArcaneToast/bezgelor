@@ -1191,6 +1191,17 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   `quest/quest_log.ex` `complete/5`. Status: NF deviation.
 - **CollectItem progress is the bag count** and can fall while the quest is
   active. Status: designed.
+- **ActivateEntity counts a unit once per player** (bez-n4e): an activation
+  or interaction that credits an ActivateEntity objective spends that unit
+  guid for that objective (session state, `info.used_units`, like the path
+  missions' checked units); further activations of the same unit credit
+  nothing. Basis: "Disarm $m(creature=24251)" ("Mind the Mines, Scrap the
+  Scrab" 5593, objective 8247) disarmed the same mine on every press. The
+  spent unit is also removed from that player's view (ServerEntityDestroy,
+  bez-g3x), so its interaction prompt goes; other players still see it.
+  Where: `zone/player_quests.ex` `activated/3`, `interacted/3`,
+  `unit_spent?/2`, `zone/instance.ex` `hide_spent_unit/3`. Status: designed
+  (bez-n4e, bez-g3x).
 - **A 3-kill objective completes on the third kill** (progress
   `floor(kills x 1000 / count)`, exactly 1000 on the last). NF stops at 999
   per mille. Where: `quest/quest_log.ex`. Status: NF deviation.
