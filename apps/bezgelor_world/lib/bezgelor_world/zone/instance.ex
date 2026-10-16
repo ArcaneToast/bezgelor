@@ -4135,23 +4135,20 @@ defmodule BezgelorWorld.Zone.Instance do
   defp unit_activated(state, guid, unit_id) do
     state = LoreHooks.activated(state, guid, unit_id, :cast)
 
-    activated = fn module ->
+    activated = fn credit ->
       fn info, entity ->
         case visible_creature_id(state, entity, unit_id) do
-          nil ->
-            {info, []}
-
-          creature_id when module == PlayerPaths ->
-            PlayerPaths.activated(info, creature_id, unit_id)
-
-          creature_id ->
-            PlayerQuests.activated(info, creature_id, unit_id)
+          nil -> {info, []}
+          creature_id -> credit.(info, creature_id)
         end
       end
     end
 
     state
-    |> update_quests(guid, activated.(PlayerQuests))
+    |> update_quests(guid, activated.(&PlayerQuests.activated(&1, &2, unit_id)))
+    # Paths: Demolition / Rescue / ActivateChecklist missions. This is the credit for
+    # units with an activate spell; spell-less units get it in plain_activation_credit.
+    |> update_quests(guid, activated.(&PlayerPaths.activated(&1, &2, unit_id)))
     |> hide_spent_unit(guid, unit_id)
     |> ActivityHooks.used(guid, :activate, unit_id, &script_effect/2)
     |> ScriptHooks.unit_used(guid, :activate, unit_id, &script_effect/2)
