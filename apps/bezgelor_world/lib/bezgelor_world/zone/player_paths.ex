@@ -11,7 +11,7 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
 
       %{active, entries: %{path => %{path, unlocked, total_xp, level_rewarded}},
         activated_at, missions: %{mission_id => progress}, episode, zone_id,
-        checked_units: %{mission_id => MapSet of unit guids},
+        checked_units: %{mission_id => [{unit key, checked_at_ms}]},
         shortcuts: MapSet of {spell4_id, mission_id} tool spells the client was sent}
 
   ## Episodes (designed from the client's handlers)
@@ -235,20 +235,20 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
         {:activate, target} ->
           # A unit counts once per mission (`unit_guid` is the zone's unit key: the
           # creature, its spawn and which life of it, so a respawn counts again).
-          checked = get_in(info, [:path, :checked_units, row.id]) || MapSet.new()
+          checked = get_in(info, [:path, :checked_units, row.id]) || []
 
           cond do
             not Missions.targets?(target, creature_id) -> :skip
-            unit_guid && MapSet.member?(checked, unit_guid) -> :skip
+            unit_guid && checked?(checked, unit_guid) -> :skip
             true -> {:update, Missions.add_one(progress, target), {:checked, unit_guid}}
           end
 
         {:activate_checklist, target} ->
-          checked = get_in(info, [:path, :checked_units, row.id]) || MapSet.new()
+          checked = get_in(info, [:path, :checked_units, row.id]) || []
 
           cond do
             not Missions.targets?(target, creature_id) -> :skip
-            unit_guid && MapSet.member?(checked, unit_guid) -> :skip
+            unit_guid && checked?(checked, unit_guid) -> :skip
             true -> {:update, Missions.add_check(progress, target), {:checked, unit_guid}}
           end
 
@@ -256,6 +256,18 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
           :skip
       end
     end)
+  end
+
+  # A unit reference is its key, or `{key, period_ms}` (`Zone.Instance.unit_key/3`): a
+  # checked unit counts again once its respawn period has passed since it was checked.
+  defp split_ref({key, period}) when is_integer(period), do: {key, period}
+  defp split_ref(key), do: {key, :infinity}
+
+  defp checked?(checked, ref) do
+    {key, period} = split_ref(ref)
+    now = System.system_time(:millisecond)
+
+    Enum.any?(checked, fn {k, at} -> k == key and (period == :infinity or now - at < period) end)
   end
 
   @doc """
@@ -313,7 +325,12 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
                   if guid,
                     do:
                       update_in(info.path.checked_units, fn units ->
-                        Map.update(units, row.id, MapSet.new([guid]), &MapSet.put(&1, guid))
+                        {key, _period} = split_ref(guid)
+                        entry = {key, System.system_time(:millisecond)}
+
+                        Map.update(units, row.id, [entry], fn old ->
+                          Enum.reject(old, fn {k, _at} -> k == key end) ++ [entry]
+                        end)
                       end),
                     else: info
 

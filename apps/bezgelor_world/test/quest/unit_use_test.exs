@@ -31,7 +31,7 @@ defmodule BezgelorWorld.Quest.UnitUseTest do
 
   defp at(n), do: {elem(@pos, 0) + n * 1.0, elem(@pos, 1), elem(@pos, 2)}
 
-  defp spawn_creature(w, creature_id, position) do
+  defp spawn_creature(w, creature_id, position, overrides \\ %{}) do
     {:ok, guid} = CreatureManager.spawn_creature(1, position, w)
 
     :ok =
@@ -42,7 +42,7 @@ defmodule BezgelorWorld.Quest.UnitUseTest do
 
         c
         |> Map.put(:entity, entity)
-        |> Map.put(:spawn_def, %{faction1: 219, faction2: 219, entity_type: 0})
+        |> Map.put(:spawn_def, Map.merge(%{faction1: 219, faction2: 219, entity_type: 0}, overrides))
         |> Map.put(:spawn_position, position)
       end)
 
@@ -222,7 +222,8 @@ defmodule BezgelorWorld.Quest.UnitUseTest do
       reloaded = QuestLog.new(MemoryStore.load(@character_id))
       stored = quest(2716).used_units
       assert reloaded.quests[2716].used_units == stored
-      assert [{3355, {_, [_, _, _, _, _]}}] = stored
+      assert [{3355, {_, [_, _, _, _]}, at}] = stored
+      assert is_integer(at) and at > 1_700_000_000_000
 
       # A new session of the same character: the same cannon credits nothing again.
       Instance.leave(zone, guid)
@@ -235,9 +236,11 @@ defmodule BezgelorWorld.Quest.UnitUseTest do
 
     test "the database keeps the used units with the quest" do
       {_account, character} = account_with_character()
-      quest = %{id: 2716, state: 1, flags: 2, objectives: [1, 0, 0, 0], reset: nil, used_units: [{3355, {7821, [1.0, 2.0, 3.0]}}]}
+      used = [{3355, {7821, [1.0, 2.0, 3.0, 5]}, 1_700_000_000_123}]
+      quest = %{id: 2716, state: 1, flags: 2, objectives: [1, 0, 0, 0], reset: nil, used_units: used}
       DbStore.save_quest(character.id, quest)
-      assert [%{used_units: [{3355, {7821, [1.0, 2.0, 3.0]}}], objectives: [1, 0, 0, 0]}] = DbStore.load(character.id)
+      # (Wall-clock ms, through the JSON column and back.)
+      assert [%{used_units: ^used, objectives: [1, 0, 0, 0]}] = DbStore.load(character.id)
 
       # Progress saved without units (an abandoned and re-accepted quest) clears them.
       DbStore.save_quest(character.id, Map.delete(quest, :used_units))
@@ -263,6 +266,44 @@ defmodule BezgelorWorld.Quest.UnitUseTest do
       # (What a corpse's respawn does: the same guid, a new life.)
       send(GenServer.whereis(Instance.via_tuple(w, 1)), {:respawn_creature, mine})
       _ = Instance.info(zone)
+      press(zone, guid, mine)
+      assert eventually(fn -> progress.() == 2 end)
+    end
+
+    test "a record holds for the respawn period from the use, wherever a clock slot would end" do
+      key = {24_251, [1.0, 2.0, 3.0, 9]}
+      ref = {key, 60_000}
+      now = System.system_time(:millisecond)
+      quest = fn at -> %{id: 5593, used_units: [{8247, key, at}]} end
+
+      # Just inside the period (a use 59.9 s ago) the unit is still used, just outside it is not,
+      # however the wall clock sits against any 60 s boundary.
+      assert QuestLog.unit_used?(quest.(now - 59_900), 8247, ref)
+      refute QuestLog.unit_used?(quest.(now - 60_100), 8247, ref)
+      assert QuestLog.unit_expires_in(quest.(now - 59_900), ref) in 1..200
+      assert QuestLog.unit_expires_in(quest.(now - 60_100), ref) == nil
+      # A different life of the same spawn is another unit.
+      refute QuestLog.unit_used?(quest.(now), 8247, {{24_251, [1.0, 2.0, 3.0, 10]}, 60_000})
+    end
+
+    test "a used-up unit counts again only after a full respawn period", %{zone: zone, w: w} do
+      save(5593, [0, 0])
+      guid = enter(zone, connection())
+      mine = spawn_creature(w, 24_251, @pos, %{respawn_time_ms: 1_500})
+      progress = fn -> hd(quest(5593).objectives) end
+
+      press(zone, guid, mine)
+      assert eventually(fn -> progress.() == 1 end)
+      first_use = System.monotonic_time(:millisecond)
+
+      # Inside the period: nothing, however often it is pressed.
+      Process.sleep(500)
+      press(zone, guid, mine)
+      Process.sleep(200)
+      assert progress.() == 1
+
+      # A full period after the first use it is a unit again.
+      Process.sleep(max(1_700 - (System.monotonic_time(:millisecond) - first_use), 0))
       press(zone, guid, mine)
       assert eventually(fn -> progress.() == 2 end)
     end

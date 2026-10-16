@@ -1016,10 +1016,7 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     groups = MapSet.new(Relations.target_groups(creature_id))
     quests = accepted_quests(log(info))
 
-    used? =
-      Enum.any?(log(info).quests, fn {_id, quest} ->
-        Enum.any?(Map.get(quest, :used_units, []), fn {_objective_id, key} -> key == unit_key end)
-      end)
+    used? = Enum.any?(log(info).quests, fn {_id, quest} -> QuestLog.unit_recorded?(quest, unit_key) end)
 
     usable? =
       Enum.any?(quests, fn {quest, info_q} ->
@@ -1033,6 +1030,15 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
       end)
 
     used? and not usable?
+  end
+
+  @doc "ms until the player's earliest live record of the unit `unit_ref` runs out (nil: none)."
+  @spec unit_expires_in(map(), term()) :: non_neg_integer() | nil
+  def unit_expires_in(info, unit_ref) do
+    log(info).quests
+    |> Enum.map(fn {_id, quest} -> QuestLog.unit_expires_in(quest, unit_ref) end)
+    |> Enum.reject(&is_nil/1)
+    |> Enum.min(fn -> nil end)
   end
 
   @doc "Is `unit_key` recorded for objective `objective_id` of quest `quest_id`?"

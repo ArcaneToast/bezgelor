@@ -4260,7 +4260,11 @@ defmodule BezgelorWorld.Zone.Instance do
       end
 
       send(connection, {:hide_creature, unit_id})
-      Process.send_after(self(), {:recheck_hidden, guid}, ms_to_next_life(state, unit_id) + 100)
+      # (Shown again when its earliest record runs out: used_at + the respawn period.)
+      expires =
+        PlayerQuests.unit_expires_in(info, unit_key(state, unit_id, creature_id)) || ms_to_next_life(state, unit_id)
+
+      Process.send_after(self(), {:recheck_hidden, guid}, expires + 100)
       hidden = info |> Map.get(:hidden_units, MapSet.new()) |> MapSet.put(unit_id)
       %{state | player_info: Map.put(state.player_info, guid, Map.put(info, :hidden_units, hidden))}
     else
@@ -4334,12 +4338,8 @@ defmodule BezgelorWorld.Zone.Instance do
 
   defp ms_to_next_life(state, unit_id) do
     case Creatures.get(state.zone_creatures, unit_id, now()) do
-      %{} = creature ->
-        period = life_ms(creature)
-        period - rem(System.system_time(:millisecond), period)
-
-      nil ->
-        @unit_life_ms
+      %{} = creature -> life_ms(creature)
+      nil -> @unit_life_ms
     end
   end
 
@@ -4349,18 +4349,19 @@ defmodule BezgelorWorld.Zone.Instance do
 
   # What identifies a unit for the quest log's used-unit record (`quest.used_units`) and
   # the path missions' checked units: its Creature2, where it spawns, which life of it this
-  # is (`incarnation`, new at every spawn and respawn) and the time slot of its respawn
-  # period, so a unit used up comes back for the player after its respawn time and a
-  # killed one comes back at once. Guids are minted per zone instance and a respawn keeps
-  # the guid, so the guid is no key. A server restart gives new incarnations (records no
-  # longer match: the units count again). nil when the creature is not there.
+  # is (`incarnation`, new at every spawn and respawn): `{key, period_ms}`. A killed unit
+  # counts again at once; a used-up one when its respawn period has passed since the use
+  # (the record's own time, `QuestLog`), as in retail where it is gone and comes back.
+  # Guids are minted per zone instance and a respawn keeps the guid, so the guid is no
+  # key. A server restart gives new incarnations (records no longer match: the units
+  # count again). nil when the creature is not there.
   defp unit_key(state, unit_id, creature_id) do
     case Creatures.get(state.zone_creatures, unit_id, now()) do
       %{} = creature ->
         case Map.get(creature, :spawn_position) || get_in(creature, [:entity, :position]) do
           {x, y, z} ->
-            slot = div(System.system_time(:millisecond), life_ms(creature))
-            {creature_id, Enum.map([x, y, z], &Float.round(&1 / 1, 1)) ++ [Map.get(creature, :incarnation, 0), slot]}
+            key = {creature_id, Enum.map([x, y, z], &Float.round(&1 / 1, 1)) ++ [Map.get(creature, :incarnation, 0)]}
+            {key, life_ms(creature)}
 
           _ ->
             nil

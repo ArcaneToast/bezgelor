@@ -461,10 +461,52 @@ defmodule BezgelorWorld.Quest.QuestLog do
     end)
   end
 
-  @doc "Did `unit_key` already advance objective `objective_id` of `quest`?"
+  @doc "Did `ref` already advance objective `objective_id` of `quest`, not longer ago than its period?"
   @spec unit_used?(map(), non_neg_integer(), term()) :: boolean()
-  def unit_used?(quest, objective_id, unit_key),
-    do: {objective_id, unit_key} in Map.get(quest, :used_units, [])
+  def unit_used?(quest, objective_id, ref) do
+    key = ref_key(ref)
+    now = System.system_time(:millisecond)
+
+    Enum.any?(Map.get(quest, :used_units, []), fn {o, k, at} ->
+      o == objective_id and k == key and live?(at, ref_period(ref), now)
+    end)
+  end
+
+  @doc "Does any record of `quest` hold `ref` (any objective), still within its period?"
+  @spec unit_recorded?(map(), term()) :: boolean()
+  def unit_recorded?(quest, ref) do
+    key = ref_key(ref)
+    now = System.system_time(:millisecond)
+
+    Enum.any?(Map.get(quest, :used_units, []), fn {_o, k, at} ->
+      k == key and live?(at, ref_period(ref), now)
+    end)
+  end
+
+  @doc "ms until the earliest live record of `ref` in `quest` runs out, or nil."
+  @spec unit_expires_in(map(), term()) :: non_neg_integer() | nil
+  def unit_expires_in(quest, ref) do
+    key = ref_key(ref)
+    now = System.system_time(:millisecond)
+    period = ref_period(ref)
+
+    times =
+      for {_o, k, at} <- Map.get(quest, :used_units, []),
+          k == key and period != :infinity and live?(at, period, now),
+          do: at + period - now
+
+    Enum.min(times, fn -> nil end)
+  end
+
+  # A unit reference is its key, or `{key, period_ms}`: a record holds for the unit's
+  # respawn period from the moment it was made (wall-clock ms, saved with the quest), then
+  # the unit counts again, as in retail where a used-up unit goes and comes back.
+  defp ref_key({key, period}) when is_integer(period), do: key
+  defp ref_key(key), do: key
+  defp ref_period({_key, period}) when is_integer(period), do: period
+  defp ref_period(_key), do: :infinity
+  defp live?(_at, :infinity, _now), do: true
+  defp live?(at, period, now), do: now - at < period
 
   @doc """
   Set the progress of every matching active objective to `value` (capped at its
@@ -547,8 +589,14 @@ defmodule BezgelorWorld.Quest.QuestLog do
   # Achieved quests don't progress.
   defp quest_objective_update(quest, _info, _match?, _progress_fun, _unit_key), do: {quest, []}
 
-  defp use_unit(quest, objective_id, unit_key),
-    do: Map.update(quest, :used_units, [{objective_id, unit_key}], &Enum.uniq(&1 ++ [{objective_id, unit_key}]))
+  defp use_unit(quest, objective_id, ref) do
+    key = ref_key(ref)
+    entry = {objective_id, key, System.system_time(:millisecond)}
+
+    Map.update(quest, :used_units, [entry], fn used ->
+      Enum.reject(used, fn {o, k, _at} -> o == objective_id and k == key end) ++ [entry]
+    end)
+  end
 
   @doc """
   Whether objective `index` can progress: a sequential objective waits for the

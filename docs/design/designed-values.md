@@ -1209,11 +1209,12 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   zone change and goes when the quest is completed or abandoned); pressing it
   again credits that objective nothing, while a later objective of the quest
   (Veggie Cannon 2716, four steps on one unit) can still use it. Units are
-  told apart by Creature2, spawn position (rounded to 0.1), the life of the
-  spawn (`incarnation`, new at every spawn and respawn) and the slot of its
-  respawn period (default 5 minutes): a killed unit counts again at once, a
-  used-up one after its respawn time (retail: gone for everyone, then back),
-  a server restart counts too. Guids are no key (a respawn keeps the guid).
+  told apart by Creature2, spawn position (rounded to 0.1) and the life of the
+  spawn (`incarnation`, new at every spawn and respawn). The record carries the
+  wall-clock time of the use and holds for the unit's respawn period (default
+  5 minutes) from then: a killed unit counts again at once, a used-up one a
+  full period after the use (retail: gone for everyone, then back); a server
+  restart counts too. Guids are no key (a respawn keeps the guid).
   Path mission activation targets count a unit once per mission the same way.
   Basis: VirtualCollect, the target-group
   checklists, GatherResource and SucceedCSI objectives could be completed by
