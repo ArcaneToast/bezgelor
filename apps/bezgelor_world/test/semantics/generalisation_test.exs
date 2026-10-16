@@ -40,7 +40,7 @@ defmodule BezgelorWorld.Semantics.GeneralisationTest do
   alias BezgelorData.Store
   alias BezgelorWorld.PublicEvent
   alias BezgelorWorld.PublicEvent.Definitions
-  alias BezgelorWorld.Quest.{Info, ObjectiveRules, QuestLog, Relations}
+  alias BezgelorWorld.Quest.{Info, Relations}
   alias BezgelorWorld.Spell.{Caster, EffectCoverage, Prerequisite}
 
   @semantics Path.expand("../../../bezgelor_data/priv/semantics", __DIR__)
@@ -48,14 +48,6 @@ defmodule BezgelorWorld.Semantics.GeneralisationTest do
   @sample 25
 
   # QuestObjectiveType values with a non-event route (see the moduledoc).
-  @collect [4, 38]
-  @complete_quest 24
-  @enter_zone 17
-  @spell_success [11, 13, 35, 36]
-  @craft_schematic 33
-  @learn_tradeskill 37
-  @complete_event 25
-  @effect_quest_advance_objective 0x2A
 
   setup_all do
     Relations.warm()
@@ -88,113 +80,16 @@ defmodule BezgelorWorld.Semantics.GeneralisationTest do
     end
   end
 
-  defp group_members do
-    for creature <- Store.list(:creatures_full),
-        id = Map.get(creature, :ID) || Map.get(creature, :id),
-        group <- Relations.target_groups(id),
-        reduce: %{} do
-      acc -> Map.update(acc, group, [id], &[id | &1])
-    end
-  end
-
-  # QuestAdvanceObjective: dataBits00 the Quest2, dataBits01 the objective's index in it.
-  defp advanced_by_spell_effects do
-    for e <- Store.list(:spell4_effects),
-        Map.get(e, :effectType) == @effect_quest_advance_objective,
-        quest_id = Map.get(e, :dataBits00, 0),
-        quest_id != 0,
-        {:ok, info} <- [Info.get(quest_id)],
-        %{id: id} <- [Enum.at(info.objectives, Map.get(e, :dataBits01, 0))],
-        into: MapSet.new(),
-        do: id
-  end
-
-  # A vendor of the objective's TargetGroup sells the item that is the virtual item's twin.
-  defp purchasable?(%{type: 32, target_group: tg} = o, ctx) when tg != 0 do
-    Enum.any?(Map.get(ctx.members, tg, []), fn creature_id ->
-      stock =
-        with :error <- Store.get_entity_vendor(creature_id),
-             do: BezgelorWorld.Vendor.stock(creature_id)
-
-      case stock do
-        {:ok, %{items: items}} ->
-          groups = Relations.target_groups(creature_id)
-          Enum.any?(items, &ObjectiveRules.purchase_matches?(o, &1.item_id, groups))
-
-        _ ->
-          false
-      end
-    end)
-  end
-
-  defp purchasable?(_o, _ctx), do: false
-
-  defp exists?(table, id), do: id != 0 and match?({:ok, _}, Store.get(table, id))
-
-  defp route(o, ctx) do
-    cond do
-      Info.undriven?(o) ->
-        :undriven
-
-      MapSet.member?(ctx.effects, o.id) ->
-        :spell_effect
-
-      ObjectiveRules.reputation_objective?(o) ->
-        :reputation
-
-      o.type == @complete_event and
-          (Map.has_key?(ctx.events, o.data) or ObjectiveRules.event_stand_in?(o) or ObjectiveRules.paired_event?(o)) ->
-        :public_event
-
-      ObjectiveRules.location_objective?(o) and Enum.any?(o.locations, &exists?(:world_locations, &1)) ->
-        :location
-
-      o.type == 22 and Enum.any?(Map.get(o, :zones, []), &exists?(:zones, &1)) ->
-        :zone_area
-
-      purchasable?(o, ctx) ->
-        :purchase
-
-      o.type in @collect ->
-        if (item = Info.collect_item(o)) && exists?(:items, item), do: :item
-
-      o.type == @complete_quest ->
-        if exists?(:quests, o.data), do: :quest
-
-      o.type == @enter_zone ->
-        if exists?(:zones, o.data), do: :zone
-
-      o.type in @spell_success ->
-        if exists?(:spells, o.data), do: :spell
-
-      o.type == @craft_schematic ->
-        if BezgelorData.Tradeskills.schematic(o.data), do: :craft
-
-      o.type == @learn_tradeskill ->
-        :learn
-
-      true ->
-        event_route(o, ctx)
-    end
-  end
-
-  defp event_route(o, ctx) do
-    candidates =
-      ([o.data] ++ Map.get(ctx.members, o.data, []) ++ Map.get(ctx.members, Map.get(o, :target_group, 0), []))
-      |> Enum.reject(&(&1 == 0))
-      |> Enum.uniq()
-
-    if Enum.any?(candidates, fn c ->
-         groups = Relations.target_groups(c)
-         Enum.any?([:kill, :activate, :interact], &ObjectiveRules.matches?(o, {&1, c}, groups))
-       end),
-       do: :event
-  end
+  alias BezgelorWorld.Sweep.Semantics, as: Sem
+  defp group_members, do: Sem.group_members()
+  defp route(o, ctx), do: Sem.route(o, ctx)
+  defp full_unit, do: Sem.full_unit()
+  defp exists?(table, id), do: Sem.exists?(table, id)
 
   defp objective_coverage do
     ctx = %{
       members: group_members(),
-      effects: advanced_by_spell_effects(),
+      effects: Sem.advanced_by_spell_effects(),
       events: BezgelorWorld.PublicEvent.Definitions.all()
     }
 
@@ -237,33 +132,6 @@ defmodule BezgelorWorld.Semantics.GeneralisationTest do
   end
 
   # -- prerequisites --------------------------------------------------------------
-
-  # A unit with every key the evaluator reads.
-  defp full_unit do
-    %{
-      level: 20,
-      race: 1,
-      class: 1,
-      faction: 167,
-      path: 0,
-      world_id: 426,
-      quests: QuestLog.new(),
-      achievements: [],
-      titles: [],
-      abilities: [],
-      action_set: [],
-      auras: [],
-      amps: [],
-      vitals: %{},
-      tradeskills: %{},
-      in_combat?: false,
-      stealthed?: false,
-      creature_difficulty: nil,
-      public_events: MapSet.new(),
-      public_event_objectives: %{},
-      item: %{family_id: 0, category_id: 0, power_level: 0}
-    }
-  end
 
   defp prerequisite_coverage do
     unit = full_unit()

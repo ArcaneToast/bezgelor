@@ -97,3 +97,26 @@ cd apps/bezgelor_world
 SIM_RUNS=2 SIM_REPORT=../../docs/community/test-reports/stormtalons-lair-sim-2026-10-13 \
   LIMIT_HEAVY=1 ../../scripts/limited.sh mix test test/encounter_sim/stormtalons_lair_sim_test.exs --include encounter_sim
 ```
+
+### Coverage audit and coverage sweep
+
+The audit and the sweep answer "does every level 1-15 quest, path mission and quest item work through the real
+server", per quest and per objective, as a generated worklist (zones in `BezgelorWorld.Sweep.Scope.zones/0`).
+
+* **Coverage audit** (static, no server, seconds): `coverage-audit-<date>.json` (schema
+  `bezgelor.coverage_audit.v1`) and `.md`. Every quest objective, path mission and quest item is checked
+  against the server's code paths. A quest is `blocked` (a player cannot finish it), `at_risk` (the
+  mechanism exists but something it relies on, such as a spell effect type, is missing) or `ok`. Every reason
+  has a `code` (`no_rule`, `target_no_spawn`, `giver_no_spawn`, `receiver_no_spawn`, `no_giver`,
+  `item_start_unhandled`, `accept_prereq_unhandled`, `activate_prereq_unhandled`,
+  `activate_spell_unhandled_effect`, `quest_ability_unhandled_effect`, `pushed_item_missing`,
+  `item_spell_unhandled_effect`, `path_no_plan`, `path_no_spawn`, ...), a `severity`, a `detail` and, where
+  useful, `labels` (objective type or effect type). JSON: `{schema, scope, quests, items, path_missions,
+  summary}`; `summary.reasons` ranks the reasons by quests affected.
+
+  ```bash
+  cd apps/bezgelor_world
+  ../../scripts/limited.sh mix test test/sweep/audit_test.exs --include audit
+  ```
+
+  `SWEEP_ZONE=algoroc,celestion` and `SWEEP_QUEST=4023,4024` narrow it; `SWEEP_REPORT` sets the output base name.

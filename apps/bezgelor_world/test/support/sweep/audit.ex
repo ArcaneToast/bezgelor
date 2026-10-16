@@ -1,0 +1,541 @@
+defmodule BezgelorWorld.Sweep.Audit do
+  @moduledoc """
+  Part A of the coverage sweep: a static audit of every quest, path mission and quest item in scope
+  (`BezgelorWorld.Sweep.Scope`) against the server's code paths. No server, no database. Every
+  quest objective, mission and item gets a status and, where it cannot work, concrete reasons.
+
+  Statuses: `"ok"`, `"at_risk"` (the mechanism exists but something it depends on is missing or
+  unknown: a spell effect type no handler runs, an unproven stand-in) and `"blocked"` (a player cannot
+  complete it through this server as it stands). Reasons are `%{code, severity, detail, ...}`; the codes:
+
+    * `no_rule` - no `ObjectiveRules` / handler route for this objective type and data shape
+      (`BezgelorWorld.Sweep.Semantics.route/2`, the semantic registry's generalisation routing)
+    * `target_no_spawn` - the creatures (or TargetGroup members) it needs have no spawn
+      (creature_spawns.json + designed_spawns.json + the object spawns the zone makes + the tutorial's)
+    * `activate_spell_unhandled_effect` - every spawned target's activate spell (with the spells it
+      leads to) has effect types no handler runs (`Spell.EffectCoverage`)
+    * `activate_prereq_unhandled` - the activation prerequisite uses a type `Spell.Prerequisite` cannot evaluate
+    * `quest_ability_unhandled_effect` - the SpellSuccess objective's spell has unhandled effect types
+    * `giver_no_spawn` / `receiver_no_spawn` / `no_giver` - nobody to take the quest from or turn it in to
+    * `accept_prereq_unhandled` - the quest's own prerequisite uses an unhandled type
+    * `pushed_item_missing` - a pushed item is not an Item2 row
+    * `item_spell_unhandled_effect` / `item_prereq_unhandled` - a quest item's ItemSpecial spell or prerequisite
+    * `path_*` - path mission codes, see `audit_mission/2`
+
+  Unhandled spell effect types are `at_risk` unless the objective is credited by the spell cast alone
+  (activation credit) - the credit does not wait for the effects - so a missing effect means the visible
+  result (a signal, an animation, a state change) is missing, not the progress; the exact effect types are
+  named so a person can decide.
+  """
+
+  alias BezgelorData.Paths, as: PathData
+  alias BezgelorData.Store
+  alias BezgelorWorld.DayOne.Knowledge
+  alias BezgelorWorld.Path.Missions
+  alias BezgelorWorld.Quest.{Info, Relations}
+  alias BezgelorWorld.Spell.{EffectCoverage, Prerequisite}
+  alias BezgelorWorld.Sweep.{Scope, Semantics}
+
+  @schema "bezgelor.coverage_audit.v1"
+
+  # Effect types every activate spell carries (Activate 0x07 is on the generic instant activation 1817 and
+  # on nearly all object spells) and that the day-one runs complete quests without: not reported as a gap.
+  # The registry calls its meaning unknown (status "unknown"); the unit activation credit does not wait for it.
+  @benign_effects [0x07]
+
+  def schema, do: @schema
+
+  @doc "Run the audit over `Scope.selected_quests/0` and the zones' path missions."
+  def run do
+    Relations.warm()
+    ctx = %{sem: Semantics.context(), types: type_names(), effects: effect_names()}
+
+    quests = Enum.map(Scope.selected_quests(), &audit_quest(&1, ctx))
+    items = audit_items(quests, ctx)
+    missions = audit_missions(ctx)
+
+    # Quest status absorbs its items' status (an item the quest needs).
+    %{
+      schema: @schema,
+      scope: scope_description(),
+      quests: quests,
+      items: items,
+      path_missions: missions
+    }
+  end
+
+  defp scope_description do
+    %{
+      max_level: Scope.max_level(),
+      zones:
+        for z <- Scope.selected_zones() do
+          %{key: z.key, name: z.name, roots: z.roots, factions: z.factions, hubs: length(Scope.hubs(z))}
+        end
+    }
+  end
+
+  # -- names ---------------------------------------------------------------------------
+
+  defp registry(name) do
+    Path.join(Application.app_dir(:bezgelor_data, "priv/semantics"), name) |> File.read!() |> Jason.decode!()
+  end
+
+  defp type_names, do: for({k, v} <- registry("quest_objectives.json")["values"], into: %{}, do: {String.to_integer(k), v["name"]})
+  defp effect_names, do: for({k, v} <- registry("spell_effects.json")["values"], into: %{}, do: {String.to_integer(k), v["name"]})
+
+  defp effect_label(ctx, type), do: "#{Map.get(ctx.effects, type, "Effect")} 0x#{Integer.to_string(type, 16)}"
+
+  # -- quests --------------------------------------------------------------------------
+
+  defp audit_quest(q, ctx) do
+    info = q.info
+    comm? = Info.communicator_received?(info)
+
+    givers = Relations.givers(q.id)
+    receivers = Relations.receivers(q.id)
+
+    quest_reasons =
+      List.flatten([
+        giver_reasons(givers, comm?),
+        no_giver_reason(givers, comm?, info),
+        receiver_reasons(receivers, comm?),
+        accept_prereq(info),
+        pushed_item_reasons(info)
+      ])
+
+    objectives = Enum.map(info.objectives, &audit_objective(&1, ctx))
+
+    required = Enum.reject(objectives, & &1.optional)
+    reasons = quest_reasons ++ Enum.flat_map(objectives, & &1.reasons)
+
+    %{
+      id: q.id,
+      title: q.title,
+      level: q.level,
+      zone: q.zone,
+      factions: q.factions,
+      status: status(quest_reasons ++ Enum.flat_map(required, & &1.reasons)),
+      reasons: reasons,
+      givers: givers,
+      receivers: receivers,
+      pushed_items: Info.pushed_items(info),
+      objectives: objectives
+    }
+  end
+
+  defp status(reasons) do
+    cond do
+      Enum.any?(reasons, &(&1.severity == "blocked")) -> "blocked"
+      reasons != [] -> "at_risk"
+      true -> "ok"
+    end
+  end
+
+  defp giver_reasons([], true), do: []
+  defp giver_reasons([], false), do: []
+
+  defp giver_reasons(givers, comm?) do
+    if comm? or Scope.spawned_any?(givers),
+      do: [],
+      else: [reason("giver_no_spawn", "blocked", "givers #{names(givers)} have no spawn", givers: givers)]
+  end
+
+  # A quest nobody gives. Quest2.preq_item names an item whose use or pickup starts it in the client's design;
+  # no server code starts a quest from an item.
+  defp no_giver_reason([], false, info) do
+    case Info.field(info, :preq_item) do
+      0 ->
+        [reason("no_giver", "blocked", "no creature gives this quest (no questIdGiven), it is not communicator-received and no item starts it")]
+
+      item ->
+        name =
+          case Store.get(:items, item) do
+            {:ok, i} -> Knowledge.text(Map.get(i, :name_text_id))
+            _ -> nil
+          end
+
+        [reason("item_start_unhandled", "blocked", "the quest is started by item #{item} (#{name || "?"}) (Quest2.preq_item); no creature gives it and no code starts a quest from an item", item: item)]
+    end
+  end
+
+  defp no_giver_reason(_, _, _), do: []
+
+  defp receiver_reasons([], _), do: []
+
+
+  defp receiver_reasons(receivers, comm?) do
+    if comm? or Scope.spawned_any?(receivers),
+      do: [],
+      else: [reason("receiver_no_spawn", "blocked", "receivers #{names(receivers)} have no spawn", receivers: receivers)]
+  end
+
+  defp accept_prereq(info) do
+    case Info.field(info, :prerequisiteId) do
+      0 -> []
+      id -> prereq_reasons(id, "accept_prereq_unhandled", "quest accept prerequisite")
+    end
+  end
+
+  defp pushed_item_reasons(info) do
+    for {item_id, _n} <- Info.pushed_items(info), not match?({:ok, _}, Store.get(:items, item_id)) do
+      reason("pushed_item_missing", "blocked", "pushed item #{item_id} is not an Item2 row", item: item_id)
+    end
+  end
+
+  # A prerequisite row's unhandled condition types (Spell.Prerequisite.trace).
+  defp prereq_reasons(0, _, _), do: []
+
+  defp prereq_reasons(id, code, what) do
+    case Prerequisite.trace(id, Semantics.full_unit()) do
+      {:ok, _flags, conditions} ->
+        types = for {{type, _c, _o, _v}, :unhandled} <- conditions, uniq: true, do: type
+
+        if types == [],
+          do: [],
+          else: [reason(code, "blocked", "#{what} #{id} uses prerequisite types #{Enum.join(types, ", ")} that the evaluator cannot evaluate", prerequisite: id, types: types)]
+
+      :error ->
+        [reason(code, "blocked", "#{what} #{id} is not a Prerequisite row", prerequisite: id)]
+    end
+  end
+
+  # -- objectives ----------------------------------------------------------------------
+
+  defp audit_objective(o, ctx) do
+    optional = Info.optional?(o) or Info.hidden?(o)
+    type_name = Map.get(ctx.types, o.type, "Unknown#{o.type}")
+    route = Semantics.route(o, ctx.sem)
+    plan = Knowledge.plan(o)
+
+    reasons =
+      cond do
+        route == nil ->
+          [reason("no_rule", "blocked", no_rule_detail(o, type_name, plan), type: o.type, labels: [type_name])]
+
+        true ->
+          target_reasons(o, plan, ctx)
+      end
+
+    %{
+      id: o.id,
+      type: o.type,
+      type_name: type_name,
+      text: Knowledge.objective_text(o.id),
+      data: o.data,
+      target_group: o.target_group,
+      count: o.count,
+      optional: optional,
+      route: if(route, do: Atom.to_string(route)),
+      plan: plan_label(plan),
+      reasons: reasons,
+      status: if(optional and reasons != [], do: "optional", else: status(reasons))
+    }
+  end
+
+  defp no_rule_detail(o, type_name, plan) do
+    extra =
+      case plan do
+        {:unsupported, why} -> "; " <> why
+        {kind, []} when kind in [:kill, :activate, :talk] -> "; it names no creature (no data, empty TargetGroup)"
+        _ -> ""
+      end
+
+    "no ObjectiveRules / handler rule for #{type_name} (type #{o.type}), data #{o.data}, TargetGroup #{o.target_group}#{extra}"
+  end
+
+  defp plan_label({kind, _}) when is_atom(kind), do: Atom.to_string(kind)
+  defp plan_label({kind, _, _}) when is_atom(kind), do: Atom.to_string(kind)
+  defp plan_label(_), do: nil
+
+  defp target_reasons(o, {kind, ids}, ctx) when kind in [:kill, :activate, :talk] and ids != [] do
+    spawned = Enum.filter(ids, &Scope.spawned?/1)
+
+    cond do
+      spawned == [] ->
+        [reason("target_no_spawn", "blocked", "#{kind} targets #{names(ids)} have no spawn", targets: Enum.take(ids, 8), labels: [Atom.to_string(kind)])]
+
+      kind == :activate ->
+        activation_reasons(o, spawned, ctx)
+
+      true ->
+        []
+    end
+  end
+
+  defp target_reasons(o, {:spell, spell, _}, ctx) do
+    case effect_gaps([spell]) do
+      [] -> []
+      types -> [reason("quest_ability_unhandled_effect", "at_risk", "quest ability spell #{spell} (objective #{o.id}) has effect types no handler runs: #{labels(ctx, types)}", spell: spell, types: types, labels: Enum.map(types, &effect_label(ctx, &1)))]
+    end
+  end
+
+  defp target_reasons(_o, _plan, _ctx), do: []
+
+  # The player activates one of the spawned targets: at least one must have a clean activation.
+  defp activation_reasons(_o, spawned, ctx) do
+    checks = Enum.map(spawned, &{&1, activation_issues(&1)})
+
+    if Enum.any?(checks, fn {_c, %{prereq: p, effects: e}} -> p == [] and e == [] end) do
+      []
+    else
+      prereq = checks |> Enum.flat_map(fn {_, i} -> i.prereq end) |> Enum.uniq()
+      effects = checks |> Enum.flat_map(fn {_, i} -> i.effects end) |> Enum.uniq() |> Enum.sort()
+
+      List.flatten([
+        if(prereq != [],
+          do: [reason("activate_prereq_unhandled", "blocked", "activation prerequisites of #{names(spawned)} use unhandled prerequisite types #{Enum.join(prereq, ", ")}", types: prereq)],
+          else: []
+        ),
+        if(effects != [],
+          do: [reason("activate_spell_unhandled_effect", "at_risk", "activate spells of #{names(spawned)} have effect types no handler runs: #{labels(ctx, effects)}", types: effects, labels: Enum.map(effects, &effect_label(ctx, &1)))],
+          else: []
+        )
+      ])
+    end
+  end
+
+  defp activation_issues(creature_id) do
+    c = Knowledge.creature(creature_id) || %{}
+    spells = for i <- 0..3, s = Map.get(c, :"spell4IdActivate0#{i}", 0), s not in [0, nil], do: s
+
+    prereq_ids = for i <- 0..3, p = Map.get(c, :"prerequisiteIdActivateSpell0#{i}", 0), p not in [0, nil], do: p
+
+    prereq =
+      for p <- prereq_ids,
+          {:ok, _, conds} <- [Prerequisite.trace(p, Semantics.full_unit())],
+          {{type, _, _, _}, :unhandled} <- conds,
+          uniq: true,
+          do: type
+
+    %{effects: effect_gaps(spells), prereq: prereq}
+  end
+
+  # Unhandled effect types in the spells' closure.
+  defp effect_gaps([]), do: []
+
+  defp effect_gaps(spells) do
+    cov = EffectCoverage.coverage(EffectCoverage.closure(spells))
+
+    for {type, outcomes} <- cov.by_type, Map.get(outcomes, :unhandled, 0) > 0, type not in @benign_effects, do: type
+  end
+
+  defp labels(ctx, types), do: Enum.map_join(Enum.sort(types), ", ", &effect_label(ctx, &1))
+
+  defp names(ids) do
+    shown = ids |> Enum.take(3) |> Enum.map_join(", ", fn id -> "#{id} (#{Knowledge.creature_name(id) || "?"})" end)
+    if length(ids) > 3, do: shown <> " and #{length(ids) - 3} more", else: shown
+  end
+
+  defp reason(code, severity, detail, extra \\ []) do
+    Map.merge(%{code: code, severity: severity, detail: detail}, Map.new(extra))
+  end
+
+  # -- items ---------------------------------------------------------------------------
+
+  # Quest items: those a quest pushes on accept and those its CollectItem objectives want.
+  defp audit_items(quests, ctx) do
+    by_id = Map.new(Scope.quests(), &{&1.id, &1})
+    spell_items = spell_items()
+
+    uses =
+      for qr <- quests, q = by_id[qr.id], reduce: %{} do
+        acc ->
+          pushed = for {id, _} <- qr_pushed(qr), do: {id, :pushed}
+          collected = for o <- q.info.objectives, id = Info.collect_item(o), id not in [nil, 0], do: {id, :collect}
+
+          # Items whose use casts the spell of a SpellSuccess objective (the quest item for the objective).
+          cast =
+            for o <- q.info.objectives, o.type in [11, 13, 35, 36], id <- Map.get(spell_items, o.data, []), do: {id, :objective_spell}
+
+          Enum.reduce(pushed ++ collected ++ cast, acc, fn {id, how}, a -> Map.update(a, id, [{qr.id, how}], &[{qr.id, how} | &1]) end)
+      end
+
+    uses
+    |> Enum.map(fn {item_id, quests} -> audit_item(item_id, Enum.reverse(quests), ctx) end)
+    |> Enum.sort_by(& &1.item_id)
+  end
+
+  defp qr_pushed(qr), do: qr.pushed_items
+
+  # Spell4 id => Item2 ids whose ItemSpecial casts it on use.
+  defp spell_items do
+    specials = Map.new(Store.list(:item_specials), &{Map.get(&1, :id) || Map.get(&1, :ID), Map.get(&1, :spell4IdOnActivate, 0)})
+
+    for link <- Store.list(:item_special_links),
+        spell = Map.get(specials, Map.get(link, :itemSpecialId00), 0),
+        spell != 0,
+        reduce: %{} do
+      acc -> Map.update(acc, spell, [Map.get(link, :id) || Map.get(link, :ID)], &[Map.get(link, :id) || Map.get(link, :ID) | &1])
+    end
+  end
+
+  defp audit_item(item_id, quests, ctx) do
+    case Store.get(:items, item_id) do
+      {:ok, item} ->
+        special = Store.get_item_special(item_id)
+        spell = special && Map.get(special, :spell4IdOnActivate, 0)
+        prereq = (special && Map.get(special, :prerequisiteIdGeneric00, 0)) || 0
+
+        reasons =
+          if spell in [nil, 0] do
+            []
+          else
+            effects = effect_gaps([spell])
+
+            List.flatten([
+              if(effects != [],
+                do: [reason("item_spell_unhandled_effect", "at_risk", "ItemSpecial spell #{spell} has effect types no handler runs: #{labels(ctx, effects)}", spell: spell, types: effects, labels: Enum.map(effects, &effect_label(ctx, &1)))],
+                else: []
+              ),
+              prereq_reasons(prereq, "item_prereq_unhandled", "ItemSpecial prerequisite")
+            ])
+          end
+
+        %{
+          item_id: item_id,
+          name: Knowledge.text(Map.get(item, :name_text_id)),
+          usable: spell not in [nil, 0],
+          spell4_id: spell,
+          prerequisite: prereq,
+          quests: Enum.map(quests, fn {q, how} -> %{quest: q, how: Atom.to_string(how)} end),
+          status: status(reasons),
+          reasons: reasons
+        }
+
+      :error ->
+        r = reason("pushed_item_missing", "blocked", "item #{item_id} is not an Item2 row")
+
+        %{item_id: item_id, name: nil, usable: false, spell4_id: nil, prerequisite: 0, status: "blocked", reasons: [r],
+          quests: Enum.map(quests, fn {q, how} -> %{quest: q, how: Atom.to_string(how)} end)}
+    end
+  end
+
+  # -- path missions ----------------------------------------------------------------------
+
+  defp audit_missions(ctx) do
+    for zone <- Scope.selected_zones(),
+        faction <- zone.factions,
+        ep <- episodes(zone),
+        m <- PathData.episode_missions(ep.id, Scope.faction_id(faction)) do
+      audit_mission(m, zone, faction, ep, ctx)
+    end
+    |> Enum.uniq_by(&{&1.id, &1.zone})
+  end
+
+  defp episodes(zone) do
+    ids = Scope.zone_ids(zone)
+    Enum.filter(Store.list(:path_episodes), &MapSet.member?(ids, &1.worldZoneId))
+  end
+
+  @path_names %{0 => "Soldier", 1 => "Settler", 2 => "Scientist", 3 => "Explorer"}
+
+  @type_names %{
+    0 => "Holdout", 2 => "Scan", 3 => "Explorer area", 4 => "Soldier assassinate", 5 => "Soldier demolition",
+    6 => "Soldier rescue", 7 => "Soldier SWAT", 12 => "Explorer door", 13 => "Scavenger hunt", 14 => "Scan checklist",
+    15 => "Vista", 16 => "Cartography", 17 => "Activate checklist", 18 => "Power map", 19 => "Settler hub",
+    20 => "Field study", 21 => "Infrastructure", 22 => "Experimentation", 23 => "Specimen survey", 24 => "Datacube",
+    25 => "Mayor", 26 => "Sheriff", 27 => "Scout"
+  }
+
+  @doc "Audit one PathMission row. Reasons use the codes `path_no_rule`, `path_no_spawn`, `path_no_plan`, `path_prereq_unhandled`."
+  def audit_mission(m, zone, faction, ep, ctx) do
+    type = m.pathMissionTypeEnum
+
+    reasons =
+      List.flatten([
+        mission_type_reasons(m, type, ctx),
+        prereq_reasons(Map.get(m, :prerequisiteId, 0), "path_prereq_unhandled", "mission prerequisite")
+      ])
+
+    %{
+      id: m.id,
+      name: Knowledge.text(m.localizedTextIdName),
+      zone: zone.key,
+      faction: Atom.to_string(faction),
+      path: Map.get(@path_names, m.pathTypeEnum, "Path#{m.pathTypeEnum}"),
+      episode: ep.id,
+      type: type,
+      type_name: Map.get(@type_names, type, "Type #{type}"),
+      driven_by: driven_by(type),
+      reasons: reasons,
+      status: status(reasons)
+    }
+  end
+
+  defp driven_by(type) do
+    cond do
+      type in [4, 5, 6, 7, 17] -> "Zone.PlayerPaths (kill / activation credit)"
+      type == 0 -> "Scripts.PathHoldout (beacon)"
+      type in [2, 14, 20, 23] -> "Path.Scientist (scanbot)"
+      type in [24, 22] -> "Path.Scientist (activation)"
+      type in [3, 15, 16, 12, 13, 18, 27] -> "Path.Explorer"
+      true -> "Path.Settler"
+    end
+  end
+
+  defp mission_type_reasons(m, type, _ctx) when type in [4, 5, 6, 7, 17] do
+    case Missions.driver(m) do
+      :none ->
+        [reason("path_no_plan", "blocked", "no target row (objectId #{m.objectId}) for #{@type_names[type]} mission #{m.id}")]
+
+      {_kind, target} ->
+        ids = Enum.uniq([Map.get(target, :creature2Id, 0) | PathData.target_group_creatures(Map.get(target, :targetGroupId, 0))]) |> Enum.reject(&(&1 == 0))
+        soldier = PathData.soldier_mission(m.id)
+        beacons = (soldier && soldier.beacons) || []
+
+        List.flatten([
+          cond do
+            ids == [] -> [reason("path_no_plan", "blocked", "the target row names no creature")]
+            not Scope.spawned_any?(ids) -> [reason("path_no_spawn", "blocked", "targets #{names(ids)} have no spawn", targets: Enum.take(ids, 8))]
+            true -> []
+          end,
+          if(beacons != [] and not Scope.spawned_any?(beacons),
+            do: [reason("path_no_spawn", "blocked", "beacons #{names(beacons)} have no spawn (the mission waits for its beacon)", targets: beacons)],
+            else: []
+          )
+        ])
+    end
+  end
+
+  defp mission_type_reasons(m, 0, _ctx) do
+    case PathData.holdout(m.id) do
+      nil ->
+        [reason("path_no_plan", "blocked", "no holdout plan derived for mission #{m.id} (path_mission_targets.json)")]
+
+      %{beacons: beacons} ->
+        if beacons != [] and Scope.spawned_any?(beacons),
+          do: [],
+          else: [reason("path_no_spawn", "blocked", "holdout beacons #{names(beacons)} have no spawn", targets: beacons)]
+    end
+  end
+
+  defp mission_type_reasons(m, type, _ctx) when type in [2, 14, 20, 23] do
+    targets = PathData.scan_targets(m.id)
+
+    cond do
+      targets == [] -> [reason("path_no_plan", "blocked", "no scan targets derived for mission #{m.id}")]
+      not Scope.spawned_any?(targets) -> [reason("path_no_spawn", "blocked", "scan targets #{names(targets)} have no spawn", targets: Enum.take(targets, 8))]
+      true -> []
+    end
+  end
+
+  defp mission_type_reasons(m, 24, _ctx) do
+    if Enum.any?(PathData.datacube_creatures(), fn {cid, _} -> Scope.spawned?(cid) end),
+      do: [],
+      else: [reason("path_no_spawn", "blocked", "no datacube creature is spawned (mission #{m.id})")]
+  end
+
+  defp mission_type_reasons(m, 22, _ctx) do
+    if Enum.any?(Map.keys(Scope.spawn_places()), &(PathData.experimentation_for_creature(&1) == m.objectId)),
+      do: [],
+      else: [reason("path_no_spawn", "blocked", "no creature of experimentation #{m.objectId} is spawned")]
+  end
+
+  defp mission_type_reasons(m, type, _ctx) when type in [3, 15, 27] do
+    if BezgelorWorld.Path.Explorer.nodes(m) == [],
+      do: [reason("path_no_plan", "blocked", "explorer area #{m.objectId} has no node with a place")],
+      else: []
+  end
+
+  defp mission_type_reasons(_m, _type, _ctx), do: []
+end
