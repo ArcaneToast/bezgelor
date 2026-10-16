@@ -3262,6 +3262,13 @@ defmodule BezgelorWorld.DayOne.Bot do
               # In combat: the client wouldn't send it; try again later.
               %{s | report: Report.count(s.report, :action_set_in_combat)}
 
+            %{result: 0x1B} ->
+              # Dead (a level-up while the corpse waits for revival): keep the
+              # change dirty and retry after revival, like in-combat. The
+              # Dominion engineer run spent its late budget without updated
+              # abilities after this refusal (bez-2op).
+              %{s | report: Report.count(s.report, :action_set_dead_retry)}
+
             %{result: result} ->
               blocker(s, :action_set_refused,
                 detail:
