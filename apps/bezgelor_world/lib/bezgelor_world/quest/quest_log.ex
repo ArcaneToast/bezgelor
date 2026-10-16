@@ -168,6 +168,39 @@ defmodule BezgelorWorld.Quest.QuestLog do
     end
   end
 
+  @doc """
+  Is objective `index` of the quest complete, as the client's QuestObjective prerequisite (type 68)
+  reads it (FUN_1405510d0): a Completed quest has every objective complete; an Accepted or Achieved
+  quest has the objective's progress at its goal; a quest the player does not have, or an index the
+  quest does not have, is not complete.
+  """
+  @spec objective_complete?(t(), non_neg_integer(), non_neg_integer()) :: boolean()
+  def objective_complete?(%__MODULE__{quests: quests}, quest_id, index) do
+    with %{state: state} = quest when state in [@accepted, @achieved, @completed] <- Map.get(quests, quest_id),
+         {:ok, info} <- Info.get(quest_id),
+         %{} = objective <- Enum.at(info.objectives, index) do
+      state == @completed or complete?(objective, Enum.at(quest.objectives, index, 0))
+    else
+      _ -> false
+    end
+  end
+
+  @doc """
+  The progress of objective `index` of the quest as the client's QuestObjective0-5 prerequisites (types
+  22, 23, 33-36) read it (FUN_14049f4d0): the objective's goal once the quest is Completed (FUN_140551840),
+  else its current progress; 0 for a quest the player does not have or an index the quest does not have.
+  """
+  @spec objective_progress(t(), non_neg_integer(), non_neg_integer()) :: non_neg_integer()
+  def objective_progress(%__MODULE__{quests: quests}, quest_id, index) do
+    with %{state: state} = quest when state in [@accepted, @achieved, @completed] <- Map.get(quests, quest_id),
+         {:ok, info} <- Info.get(quest_id),
+         %{} = objective <- Enum.at(info.objectives, index) do
+      if state == @completed, do: Info.max_progress(objective), else: Enum.at(quest.objectives, index, 0)
+    else
+      _ -> 0
+    end
+  end
+
   @doc "Active (Accepted or Achieved) quests."
   def active(%__MODULE__{quests: quests}),
     do: quests |> Map.values() |> Enum.filter(&(&1.state in @active_states))
@@ -793,7 +826,7 @@ defmodule BezgelorWorld.Quest.QuestLog do
       collected = for o <- info.objectives, item = Info.collect_item(o), item != nil, do: {item, o.count}
 
       reclaim =
-        for {item_id, count} <- Info.pushed_items(info) ++ collected,
+        for {item_id, count} <- Info.pushed_items(info) ++ collected ++ Info.starter_items(info),
             do: {:take_item, item_id, count}
 
       quest = %{quest | state: @completed, reset: next_reset(Info.repeat_period(info), now(ctx))} |> Map.delete(:used_units)

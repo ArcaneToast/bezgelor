@@ -11,7 +11,7 @@ Statuses: **established** (the client's code or several independent sources agre
 | subsystem | values | established | probable | hypothesis | unknown | handled generically | special cases |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Quest objective types | 40 | 8 | 18 | 10 | 4 | 7770 of 10031 (77%) | 1 |
-| Prerequisites | 273 | 18 | 9 | 194 | 52 | 30089 of 49184 (61%) | 0 |
+| Prerequisites | 273 | 28 | 10 | 183 | 52 | 35201 of 49184 (72%) | 0 |
 | Spell effects | 151 | 15 | 29 | 16 | 91 | 109649 of 131010 (84%) | 2 |
 | Public event objectives | 33 | 11 | 16 | 6 | 0 | 1248 of 3703 (34%) | 156 |
 | Creature default properties (max health) | 2 | 2 | 0 | 0 | 0 | 8616 of 8734 (99%) | 0 |
@@ -127,13 +127,13 @@ Registry: [`apps/bezgelor_data/priv/semantics/prerequisites.json`](../../apps/be
 
 | | established | probable | hypothesis | unknown | total |
 |---|---:|---:|---:|---:|---:|
-| prerequisiteTypeId values | 18 | 9 | 194 | 52 | 273 |
+| prerequisiteTypeId values | 28 | 10 | 183 | 52 | 273 |
 | fields and flag values | 15 | 0 | 1 | 0 | 16 |
 
 Coverage (data conditions our implementation handles generically, from the generalisation test):
 
-* all conditions: **30089 of 49184** (61%);
-* conditions of established or probable values: **25899 of 26119** (99%);
+* all conditions: **35201 of 49184** (72%);
+* conditions of established or probable values: **31011 of 31231** (99%);
 * special cases: **2** registered; the lint finds 0 per-id code paths in the implementation (0 unlisted).
 
 Handled means our code has a generic route that could complete the condition; whether that route is right is what the status says (a hypothesis can be handled by a reading the evidence contradicts).
@@ -153,28 +153,28 @@ Handled means our code has a generic route that could complete the condition; wh
 | 11 | OtherPrerequisite | established | 3903 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 12 | DeadState | hypothesis | 168 | 0% |  |
 | 13 | ItemEquipped | hypothesis | 27 | 0% |  |
-| 14 | ItemOnCharacter | hypothesis | 493 | 0% |  |
+| 14 | ItemOnCharacter | established | 493 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 15 | UnderSpell | established | 3711 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 16 | DistanceToWorldLocation | hypothesis | 154 | 0% |  |
 | 18 | ScheduledEvent | hypothesis | 17 | 0% |  |
 | 19 | TradeSkillProfession | established | 268 | 100% | `BezgelorWorld.Spell.Prerequisite`, `BezgelorWorld.Zone.Harvest` |
 | 20 | GroupSize | hypothesis | 8 | 0% |  |
 | 21 | TradeSkillSchematicLevel | hypothesis | 2 | 0% |  |
-| 22 | QuestObjective0 | hypothesis | 597 | 0% |  |
-| 23 | QuestObjective1 | hypothesis | 379 | 0% |  |
+| 22 | QuestObjective0 | established | 597 | 100% | `BezgelorWorld.Spell.Prerequisite` |
+| 23 | QuestObjective1 | established | 379 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 24 | InPhase | unknown | 97 | 0% |  |
 | 25 | CanSeePhase | unknown | 48 | 0% |  |
-| 26 | InSubZone | hypothesis | 711 | 0% |  |
+| 26 | InSubZone | established | 711 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 27 | InTriggerVolume | hypothesis | 386 | 0% |  |
 | 28 | InCombat | established | 230 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 29 | TimeOfDay | hypothesis | 22 | 0% |  |
 | 30 | FacilityWithinDistance | hypothesis | 54 | 0% |  |
 | 31 | CreatureWithinDistance | hypothesis | 215 | 0% |  |
-| 33 | QuestObjective2 | hypothesis | 152 | 0% |  |
-| 34 | QuestObjective3 | hypothesis | 87 | 0% |  |
-| 35 | QuestObjective4 | hypothesis | 74 | 0% |  |
-| 36 | QuestObjective5 | hypothesis | 17 | 0% |  |
-| 37 | RandomPercent | hypothesis | 117 | 0% |  |
+| 33 | QuestObjective2 | established | 152 | 100% | `BezgelorWorld.Spell.Prerequisite` |
+| 34 | QuestObjective3 | established | 87 | 100% | `BezgelorWorld.Spell.Prerequisite` |
+| 35 | QuestObjective4 | established | 74 | 100% | `BezgelorWorld.Spell.Prerequisite` |
+| 36 | QuestObjective5 | established | 17 | 100% | `BezgelorWorld.Spell.Prerequisite` |
+| 37 | RandomPercent | established | 117 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 38 | IsCreature | hypothesis | 1182 | 0% |  |
 | 39 | IsPlayer | hypothesis | 200 | 0% |  |
 | 40 | Health | hypothesis | 406 | 0% |  |
@@ -200,7 +200,7 @@ Handled means our code has a generic route that could complete the condition; wh
 | 63 | Unknown63 | unknown | 4 | 0% |  |
 | 64 | Unknown64 | hypothesis | 107 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 67 | PathMissionRequirement | hypothesis | 191 | 0% |  |
-| 68 | QuestObjective | hypothesis | 2132 | 0% |  |
+| 68 | QuestObjective | established | 2132 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 69 | ChallengeRequirement | hypothesis | 396 | 0% |  |
 | 70 | ChallengeTier | hypothesis | 25 | 0% |  |
 | 71 | Unknown71 | unknown | 166 | 0% |  |
@@ -228,7 +228,7 @@ Handled means our code has a generic route that could complete the condition; wh
 | 99 | Unknown99 | unknown | 2 | 0% |  |
 | 100 | Unknown100 | unknown | 1 | 0% |  |
 | 101 | Unknown101 | unknown | 4 | 0% |  |
-| 102 | SpellEffect102 | hypothesis | 353 | 0% |  |
+| 102 | SpellEffect102 | probable | 353 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 103 | SpellEffect103 | hypothesis | 36 | 0% |  |
 | 104 | SpellEffect104 | hypothesis | 3 | 0% |  |
 | 105 | SpellEffect105 | hypothesis | 7 | 0% |  |

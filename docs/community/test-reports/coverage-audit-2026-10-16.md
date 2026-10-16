@@ -16,9 +16,9 @@ repeatable or contract quests), both factions. Zones are listed in
 | | Count |
 |---|---|
 | Quests in scope | 810 (1392 objectives) |
-| Blocked | 161 (20%) |
-| At risk | 92 (11%) |
-| Ok | 557 (69%) |
+| Blocked | 105 (13%) |
+| At risk | 94 (12%) |
+| Ok | 611 (75%) |
 | Path missions | 464, 11 blocked |
 | Quest items | 14 (11 with a use spell), 0 blocked, 1 at risk |
 
@@ -29,19 +29,17 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | Reason | Severity | Quests | Missions | Items | Example |
 |---|---|---|---|---|---|
 | `giver_no_spawn` | blocked | 71 | 0 | 0 | givers 46505 (Avra Darkos) have no spawn |
-| `accept_prereq_unhandled` | blocked | 40 | 0 | 0 | quest accept prerequisite 1960 uses prerequisite types 26 that the evaluator cannot evaluate |
 | `receiver_no_spawn` | blocked | 29 | 0 | 0 | receivers 71088 (Explorer Wennie) have no spawn |
-| `item_start_unhandled` | blocked | 28 | 0 | 0 | the quest is started by item 7099 (Frostbite's Frozen Skull) (Quest2.preq_item); no creature gives it and no code starts a quest from an item |
 | `target_no_spawn: activate` | blocked | 18 | 0 | 0 | activate targets 74759 (Dominion Enemies: Aurin), 74760 (Dominion Enemies: Humans), 74761 (Dominion Enemies: Granok) and 5 more have no spawn |
 | `accept_prereq_unsatisfiable` | blocked | 15 | 0 | 0 | quest accept prerequisite 4106 is made of level conditions that no level 1-15 character meets: the quest is retired |
 | `no_giver` | blocked | 12 | 0 | 0 | no creature gives this quest (no questIdGiven), it is not communicator-received and no item starts it |
 | `path_no_spawn` | blocked | 0 | 11 | 0 | targets 53484 (Dead Explorer), 53504 (Dead Explorer), 53505 (Dead Explorer) and 1 more have no spawn |
-| `activate_prereq_unhandled` | blocked | 8 | 0 | 0 | activation prerequisites of 24298 (Exile Anti-Air Cannon) use unhandled prerequisite types 102 |
 | `target_no_spawn: talk` | blocked | 7 | 0 | 0 | talk targets 47749 (Commander Durek) have no spawn |
 | `no_rule: ActivateEntity` | blocked | 5 | 0 | 0 | no ObjectiveRules / handler rule for ActivateEntity (type 5), data 0, TargetGroup 0; location objective without a map marker |
 | `no_rule: KillTargetGroups` | blocked | 2 | 0 | 0 | no ObjectiveRules / handler rule for KillTargetGroups (type 8), data 7804, TargetGroup 2278; it names no creature (no data, empty TargetGroup) |
 | `no_rule: VirtualCollect` | blocked | 2 | 0 | 0 | no ObjectiveRules / handler rule for VirtualCollect (type 32), data 907, TargetGroup 0; objective type 32, data 907, TargetGroup 0 |
 | `target_no_spawn: kill` | blocked | 2 | 0 | 0 | kill targets 9799 (Firewalker Jarrok) have no spawn |
+| `activate_prereq_unhandled` | blocked | 1 | 0 | 0 | activation prerequisites of 33548 (Eldan Security Mine) use unhandled prerequisite types 69, 160 |
 | `no_rule: ActivateTargetGroup` | blocked | 1 | 0 | 0 | no ObjectiveRules / handler rule for ActivateTargetGroup (type 23), data 0, TargetGroup 0; it names no creature (no data, empty TargetGroup) |
 | `no_rule: CollectItem` | blocked | 1 | 0 | 0 | no ObjectiveRules / handler rule for CollectItem (type 4), data 0, TargetGroup 0; CollectItem 0 without a TargetGroup (gathering, salvage or crafting) |
 | `no_rule: SucceedCSI` | blocked | 1 | 0 | 0 | no ObjectiveRules / handler rule for SucceedCSI (type 12), data 0, TargetGroup 0; objective type 12, data 0, TargetGroup 0 |
@@ -53,23 +51,25 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | `activate_spell_unhandled_effect: FullScreenEffect 0x5F` | at_risk | 6 | 0 | 0 | activate spells of 73745 (Cryo Projector) have effect types no handler runs: FullScreenEffect 0x5F |
 | `activate_spell_unhandled_effect: Disguise 0x1F` | at_risk | 2 | 0 | 0 | activate spells of 30920 (Aurin Transmorph Shroom) have effect types no handler runs: Disguise 0x1F |
 | `quest_ability_unhandled_effect: DespawnUnit 0x61` | at_risk | 2 | 0 | 0 | quest ability spell 45764 (objective 15851) has effect types no handler runs: RavelSignal 0x51, DespawnUnit 0x61 |
+| `quest_ability_unhandled_effect: SetBusy 0x6B` | at_risk | 2 | 0 | 0 | quest ability spell 34684 (objective 12521) has effect types no handler runs: SetBusy 0x6B |
+| `quest_ability_unhandled_effect: SummonCreature 0x15` | at_risk | 2 | 0 | 0 | quest ability spell 36715 (objective 12879) has effect types no handler runs: SummonCreature 0x15, RavelSignal 0x51 |
 
 ## By zone
 
 | Zone | Quests | Ok | At risk | Blocked | Path missions | Missions blocked |
 |---|---|---|---|---|---|---|
 | Tutorial (New Player Experience) | 10 | 3 | 7 | 0 | 0 | 0 |
-| Northern Wilds | 36 | 20 | 2 | 14 | 13 | 0 |
-| Everstar Grove | 36 | 19 | 4 | 13 | 13 | 0 |
-| Crimson Isle | 37 | 22 | 3 | 12 | 14 | 0 |
-| Levian Bay | 36 | 20 | 0 | 16 | 13 | 0 |
-| Algoroc | 118 | 96 | 9 | 13 | 60 | 2 |
-| Celestion | 130 | 87 | 26 | 17 | 59 | 0 |
-| Deradune | 146 | 101 | 13 | 32 | 59 | 1 |
-| Ellevar | 116 | 88 | 15 | 13 | 59 | 4 |
-| Galeras (to level 15) | 56 | 41 | 6 | 9 | 79 | 1 |
-| Auroria (to level 15) | 48 | 36 | 5 | 7 | 79 | 2 |
-| Thayd | 23 | 14 | 1 | 8 | 8 | 1 |
+| Northern Wilds | 36 | 23 | 2 | 11 | 13 | 0 |
+| Everstar Grove | 36 | 22 | 4 | 10 | 13 | 0 |
+| Crimson Isle | 37 | 25 | 4 | 8 | 14 | 0 |
+| Levian Bay | 36 | 24 | 1 | 11 | 13 | 0 |
+| Algoroc | 118 | 100 | 9 | 9 | 60 | 2 |
+| Celestion | 130 | 96 | 26 | 8 | 59 | 0 |
+| Deradune | 146 | 114 | 13 | 19 | 59 | 1 |
+| Ellevar | 116 | 93 | 15 | 8 | 59 | 4 |
+| Galeras (to level 15) | 56 | 46 | 6 | 4 | 79 | 1 |
+| Auroria (to level 15) | 48 | 40 | 5 | 3 | 79 | 2 |
+| Thayd | 23 | 15 | 1 | 7 | 8 | 1 |
 | Illium | 18 | 10 | 1 | 7 | 8 | 0 |
 
 ## Per-quest table
@@ -91,7 +91,7 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 3486 | Empowered Tower | 3 | northern_wilds | E | 2 | ok | |
 | 3667 | The Tower | 3 | northern_wilds | E | 1 | ok | |
 | 3689 | Body in the Snow | 3 | northern_wilds | E | 0 | ok | |
-| 3895 | Frozen Trophy | 3 | northern_wilds | E | 0 | blocked |the quest is started by item 7099 (Frostbite's Frozen Skull) (Quest2.preq_item); no creature gives it and no code starts a quest from an item |
+| 3895 | Frozen Trophy | 3 | northern_wilds | E | 0 | ok | |
 | 6759 | Base Drop | 3 | northern_wilds | E | 3 | blocked |givers 46505 (Avra Darkos) have no spawn; quest accept prerequisite 4106 is made of level conditions that no level 1-15 character meets: the quest is retired; t |
 | 6760 | Nexus, Ho! | 3 | northern_wilds | E | 4 | blocked |givers 47748 (Queen Myala Everstar) have no spawn; talk targets 62232 (Professor Rhoda Wellspring) have no spawn; activate targets 33710 (Departures Terminal: T |
 | 8961 | Wreckage Refuge | 3 | northern_wilds | E | 0 | ok | |
@@ -99,19 +99,19 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 9112 | Welcome to Northern Wilds | 3 | northern_wilds | E | 0 | ok | |
 | 9116 | Welcome to Northern Wilds | 3 | northern_wilds | E | 0 | ok | |
 | 9125 | Welcome to Northern Wilds | 3 | northern_wilds | E | 0 | blocked |quest accept prerequisite 4106 is made of level conditions that no level 1-15 character meets: the quest is retired |
-| 10065 | Explorers Union | 3 | northern_wilds | E | 0 | blocked |givers 71088 (Explorer Wennie) have no spawn; receivers 71088 (Explorer Wennie) have no spawn; quest accept prerequisite 1960 uses prerequisite types 26 that th |
-| 10066 | Exile Academy of Science | 3 | northern_wilds | E | 0 | blocked |givers 71086 (Scientist Mikael) have no spawn; receivers 71086 (Scientist Mikael) have no spawn; quest accept prerequisite 1960 uses prerequisite types 26 that  |
-| 10067 | The Pioneering League | 3 | northern_wilds | E | 0 | blocked |givers 71085 (Settler Vales) have no spawn; receivers 71085 (Settler Vales) have no spawn; quest accept prerequisite 1960 uses prerequisite types 26 that the ev |
-| 10068 | Free Companies of Nexus | 3 | northern_wilds | E | 0 | blocked |quest accept prerequisite 1960 uses prerequisite types 26 that the evaluator cannot evaluate |
+| 10065 | Explorers Union | 3 | northern_wilds | E | 0 | blocked |givers 71088 (Explorer Wennie) have no spawn; receivers 71088 (Explorer Wennie) have no spawn |
+| 10066 | Exile Academy of Science | 3 | northern_wilds | E | 0 | blocked |givers 71086 (Scientist Mikael) have no spawn; receivers 71086 (Scientist Mikael) have no spawn |
+| 10067 | The Pioneering League | 3 | northern_wilds | E | 0 | blocked |givers 71085 (Settler Vales) have no spawn; receivers 71085 (Settler Vales) have no spawn |
+| 10068 | Free Companies of Nexus | 3 | northern_wilds | E | 0 | ok | |
 | 10100 | Treasures within Treasures | 3 | northern_wilds | E | 0 | blocked |quest accept prerequisite 4106 is made of level conditions that no level 1-15 character meets: the quest is retired |
 | 10101 | Treasures within Treasures | 3 | northern_wilds | E | 0 | blocked |quest accept prerequisite 4106 is made of level conditions that no level 1-15 character meets: the quest is retired |
 | 10138 | Stormy Weather | 3 | northern_wilds | E | 0 | ok | |
-| 3668 | Indigenous Intelligence | 4 | northern_wilds | E | 3 | at_risk |pushed item 6912 (Datachron Tracking Program) has count 0 in Quest2; Quest.ItemRewards gives nothing for a count below 1; objective 4745 needs 5 activations of  |
+| 3668 | Indigenous Intelligence | 4 | northern_wilds | E | 3 | at_risk |objective 4745 needs 5 activations of distinct units, but 14124 (Imprisoned Survivor) have only 2 spawn(s); activate spells of 14124 (Imprisoned Survivor) have  |
 | 3671 | Setting Up Camp | 4 | northern_wilds | E | 0 | ok | |
 | 3673 | Contact with Thayd | 4 | northern_wilds | E | 5 | ok | |
 | 3712 | Final Farewell | 4 | northern_wilds | E | 0 | ok | |
 | 3741 | Scattered Supplies | 4 | northern_wilds | E | 1 | ok | |
-| 3783 | Off with Her Head! | 4 | northern_wilds | E | 0 | blocked |the quest is started by item 6954 (Xenobreeder's Head) (Quest2.preq_item); no creature gives it and no code starts a quest from an item |
+| 3783 | Off with Her Head! | 4 | northern_wilds | E | 0 | ok | |
 | 3797 | Securing the Area | 4 | northern_wilds | E | 1 | ok | |
 | 3886 | Fiery Distraction | 4 | northern_wilds | E | 2 | ok | |
 | 4526 | Spatial Anomaly | 4 | northern_wilds | E | 2 | ok | |
@@ -127,7 +127,7 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 6298 | Living Batteries | 3 | everstar_grove | E | 1 | ok | |
 | 6301 | Root Resuscitation | 3 | everstar_grove | E | 2 | ok | |
 | 6302 | Waking Elderoot | 3 | everstar_grove | E | 2 | ok | |
-| 6438 | The Serum is the Life | 3 | everstar_grove | E | 3 | blocked |quest accept prerequisite 14313 uses prerequisite types 26 that the evaluator cannot evaluate |
+| 6438 | The Serum is the Life | 3 | everstar_grove | E | 3 | ok | |
 | 6761 | Everstar Grove | 3 | everstar_grove | E | 3 | blocked |givers 46505 (Avra Darkos) have no spawn; quest accept prerequisite 4106 is made of level conditions that no level 1-15 character meets: the quest is retired; t |
 | 6762 | The Ravenous Grove | 3 | everstar_grove | E | 3 | blocked |givers 46505 (Avra Darkos) have no spawn; quest accept prerequisite 4106 is made of level conditions that no level 1-15 character meets: the quest is retired; t |
 | 7499 | The Arboretum | 3 | everstar_grove | E | 4 | ok | |
@@ -138,17 +138,17 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 9113 | Welcome to Everstar Grove | 3 | everstar_grove | E | 0 | ok | |
 | 9115 | Welcome to Everstar Grove | 3 | everstar_grove | E | 0 | blocked |quest accept prerequisite 4106 is made of level conditions that no level 1-15 character meets: the quest is retired |
 | 9124 | Welcome to Everstar Grove | 3 | everstar_grove | E | 0 | blocked |quest accept prerequisite 4106 is made of level conditions that no level 1-15 character meets: the quest is retired |
-| 10075 | Explorers Union | 3 | everstar_grove | E | 0 | blocked |givers 71088 (Explorer Wennie) have no spawn; receivers 71088 (Explorer Wennie) have no spawn; quest accept prerequisite 15514 uses prerequisite types 26 that t |
-| 10076 | Exile Academy of Science | 3 | everstar_grove | E | 0 | blocked |givers 71086 (Scientist Mikael) have no spawn; receivers 71086 (Scientist Mikael) have no spawn; quest accept prerequisite 15514 uses prerequisite types 26 that |
-| 10077 | The Pioneering League | 3 | everstar_grove | E | 0 | blocked |givers 71085 (Settler Vales) have no spawn; receivers 71085 (Settler Vales) have no spawn; quest accept prerequisite 15514 uses prerequisite types 26 that the e |
-| 10078 | Free Companies of Nexus | 3 | everstar_grove | E | 0 | blocked |quest accept prerequisite 15514 uses prerequisite types 26 that the evaluator cannot evaluate |
+| 10075 | Explorers Union | 3 | everstar_grove | E | 0 | blocked |givers 71088 (Explorer Wennie) have no spawn; receivers 71088 (Explorer Wennie) have no spawn |
+| 10076 | Exile Academy of Science | 3 | everstar_grove | E | 0 | blocked |givers 71086 (Scientist Mikael) have no spawn; receivers 71086 (Scientist Mikael) have no spawn |
+| 10077 | The Pioneering League | 3 | everstar_grove | E | 0 | blocked |givers 71085 (Settler Vales) have no spawn; receivers 71085 (Settler Vales) have no spawn |
+| 10078 | Free Companies of Nexus | 3 | everstar_grove | E | 0 | ok | |
 | 10137 | Crazy Experiments | 3 | everstar_grove | E | 0 | ok | |
 | 6303 | A Plagued Forest | 4 | everstar_grove | E | 1 | ok | |
 | 6304 | Save the Keepers | 4 | everstar_grove | E | 1 | at_risk |activate spells of 28092 (Livingroot Keeper) have effect types no handler runs: DespawnUnit 0x61, SetBusy 0x6B |
 | 6305 | Queen of the Blight | 4 | everstar_grove | E | 2 | ok | |
 | 6306 | Mender Bender | 4 | everstar_grove | E | 3 | at_risk |activate spells of 36125 (Livingroot Mender) have effect types no handler runs: RavelSignal 0x51; activate spells of 36124 (Livingroot Mender) have effect types |
 | 6308 | Replanting Campaign | 4 | everstar_grove | E | 1 | blocked |activate targets 46004 (Fertile Ground) have no spawn |
-| 6309 | A Lurking Threat | 4 | everstar_grove | E | 0 | blocked |the quest is started by item 15961 (Barkblight Horror's Skull) (Quest2.preq_item); no creature gives it and no code starts a quest from an item |
+| 6309 | A Lurking Threat | 4 | everstar_grove | E | 0 | ok | |
 | 7540 | Elderoot's Request | 4 | everstar_grove | E | 2 | ok | |
 | 8784 | Everything You Ever Wanted to Know | 4 | everstar_grove | E | 1 | ok | |
 | 6310 | Arwick's Revenge | 5 | everstar_grove | E | 1 | ok | |
@@ -177,18 +177,18 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 9131 | Welcome to Crimson Isle | 3 | crimson_isle | D | 0 | blocked |givers 53656 (Agent Infivan) have no spawn |
 | 9132 | Welcome to Crimson Isle | 3 | crimson_isle | D | 0 | blocked |givers 53715 (Engineer Zric) have no spawn |
 | 9134 | Welcome to Crimson Isle | 3 | crimson_isle | D | 0 | blocked |givers 53725 (Scout Naharra) have no spawn |
-| 10083 | The Dominion Legions | 3 | crimson_isle | D | 0 | blocked |quest accept prerequisite 8035 uses prerequisite types 26 that the evaluator cannot evaluate |
-| 10084 | The Royal Collegium | 3 | crimson_isle | D | 0 | blocked |givers 71137 (Scientist Trinix) have no spawn; receivers 71137 (Scientist Trinix) have no spawn; quest accept prerequisite 8035 uses prerequisite types 26 that  |
-| 10085 | The Exploration Society | 3 | crimson_isle | D | 0 | blocked |givers 71138 (Explorer Grubozz) have no spawn; receivers 71138 (Explorer Grubozz) have no spawn; quest accept prerequisite 8035 uses prerequisite types 26 that  |
-| 10086 | The Settlement Authority | 3 | crimson_isle | D | 0 | blocked |givers 71139 (Settler Decima) have no spawn; receivers 71139 (Settler Decima) have no spawn; quest accept prerequisite 8035 uses prerequisite types 26 that the  |
+| 10083 | The Dominion Legions | 3 | crimson_isle | D | 0 | ok | |
+| 10084 | The Royal Collegium | 3 | crimson_isle | D | 0 | blocked |givers 71137 (Scientist Trinix) have no spawn; receivers 71137 (Scientist Trinix) have no spawn |
+| 10085 | The Exploration Society | 3 | crimson_isle | D | 0 | blocked |givers 71138 (Explorer Grubozz) have no spawn; receivers 71138 (Explorer Grubozz) have no spawn |
+| 10086 | The Settlement Authority | 3 | crimson_isle | D | 0 | blocked |givers 71139 (Settler Decima) have no spawn; receivers 71139 (Settler Decima) have no spawn |
 | 10139 | The Eldan Enigma | 3 | crimson_isle | D | 0 | ok | |
 | 5582 | Data Grab | 4 | crimson_isle | D | 1 | ok | |
 | 5597 | Dregs and Thieves | 4 | crimson_isle | D | 1 | ok | |
-| 5604 | Tactical Demolitions  | 4 | crimson_isle | D | 2 | blocked |activation prerequisites of 24298 (Exile Anti-Air Cannon) use unhandled prerequisite types 102; activate spells of 24298 (Exile Anti-Air Cannon) have effect typ |
+| 5604 | Tactical Demolitions  | 4 | crimson_isle | D | 2 | at_risk |activate spells of 24298 (Exile Anti-Air Cannon) have effect types no handler runs: RavelSignal 0x51 |
 | 5609 | Fire and Brimstone | 4 | crimson_isle | D | 2 | ok | |
-| 5610 | Dreg Mutations | 4 | crimson_isle | D | 0 | blocked |the quest is started by item 14007 (Abomination's Skull) (Quest2.preq_item); no creature gives it and no code starts a quest from an item |
+| 5610 | Dreg Mutations | 4 | crimson_isle | D | 0 | ok | |
 | 5713 | Search and Seizure | 4 | crimson_isle | D | 1 | ok | |
-| 5728 | The Royal Maw | 4 | crimson_isle | D | 0 | blocked |the quest is started by item 14241 (Spider Queen's Mandibles{p:Spider Queen's Mandibles}) (Quest2.preq_item); no creature gives it and no code starts a quest fr |
+| 5728 | The Royal Maw | 4 | crimson_isle | D | 0 | ok | |
 | 6232 | It Smells Worse on the Inside | 4 | crimson_isle | D | 0 | ok | |
 | 9166 | Ability Training 101 | 4 | crimson_isle | D | 0 | blocked |givers 54661 (M.A.C.) have no spawn; receivers 29068 (M.A.C.), 54661 (M.A.C.) have no spawn; quest accept prerequisite 6232 is made of level conditions that no  |
 | 5580 | Enforced Radio Silence | 5 | crimson_isle | D | 1 | ok | |
@@ -212,19 +212,19 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 9130 | Welcome to Levian Bay | 3 | levian_bay | D | 0 | blocked |givers 53655 (Agent Infivan) have no spawn |
 | 9133 | Welcome to Levian Bay | 3 | levian_bay | D | 0 | blocked |givers 53716 (Engineer Zric) have no spawn |
 | 9135 | Welcome to Levian Bay | 3 | levian_bay | D | 0 | blocked |givers 53726 (Scout Naharra) have no spawn |
-| 10087 | The Dominion Legions | 3 | levian_bay | D | 0 | blocked |quest accept prerequisite 15516 uses prerequisite types 26 that the evaluator cannot evaluate |
-| 10088 | The Royal Collegium | 3 | levian_bay | D | 0 | blocked |givers 71137 (Scientist Trinix) have no spawn; receivers 71137 (Scientist Trinix) have no spawn; quest accept prerequisite 15516 uses prerequisite types 26 that |
-| 10089 | The Exploration Society | 3 | levian_bay | D | 0 | blocked |givers 71138 (Explorer Grubozz) have no spawn; receivers 71138 (Explorer Grubozz) have no spawn; quest accept prerequisite 15516 uses prerequisite types 26 that |
-| 10090 | The Settlement Authority | 3 | levian_bay | D | 0 | blocked |givers 71139 (Settler Decima) have no spawn; receivers 71139 (Settler Decima) have no spawn; quest accept prerequisite 15516 uses prerequisite types 26 that the |
+| 10087 | The Dominion Legions | 3 | levian_bay | D | 0 | ok | |
+| 10088 | The Royal Collegium | 3 | levian_bay | D | 0 | blocked |givers 71137 (Scientist Trinix) have no spawn; receivers 71137 (Scientist Trinix) have no spawn |
+| 10089 | The Exploration Society | 3 | levian_bay | D | 0 | blocked |givers 71138 (Explorer Grubozz) have no spawn; receivers 71138 (Explorer Grubozz) have no spawn |
+| 10090 | The Settlement Authority | 3 | levian_bay | D | 0 | blocked |givers 71139 (Settler Decima) have no spawn; receivers 71139 (Settler Decima) have no spawn |
 | 10140 | The Cube of Knowledge | 3 | levian_bay | D | 0 | ok | |
 | 10510 | Learning to Shop | 3 | levian_bay | D | 1 | blocked |no ObjectiveRules / handler rule for ActivateEntity (type 5), data 0, TargetGroup 0; location objective without a map marker |
 | 5859 | Seizing Control | 4 | levian_bay | D | 6 | ok | |
-| 5860 | Automated Repairs | 4 | levian_bay | D | 5 | blocked |activation prerequisites of 26173 (Eldan Control Panel) use unhandled prerequisite types 102; activation prerequisites of 51051 (Eldan Control Panel) use unhand |
+| 5860 | Automated Repairs | 4 | levian_bay | D | 5 | ok | |
 | 5861 | Unlocking Knowledge | 4 | levian_bay | D | 0 | ok | |
-| 5863 | Getting a Head | 4 | levian_bay | D | 0 | blocked |the quest is started by item 15028 (Skeech Hag's Head) (Quest2.preq_item); no creature gives it and no code starts a quest from an item |
+| 5863 | Getting a Head | 4 | levian_bay | D | 0 | ok | |
 | 5959 | The Key to Power | 4 | levian_bay | D | 4 | ok | |
-| 5960 | Skeech Incursion  | 4 | levian_bay | D | 2 | blocked |quest accept prerequisite 9138 uses prerequisite types 68 that the evaluator cannot evaluate; objective 9032 needs 5 activations of distinct units, but 26640 (S |
-| 5967 | The Mysterious Construct | 4 | levian_bay | D | 0 | blocked |the quest is started by item 15031 (Eldan AI Core) (Quest2.preq_item); no creature gives it and no code starts a quest from an item |
+| 5960 | Skeech Incursion  | 4 | levian_bay | D | 2 | at_risk |objective 9032 needs 5 activations of distinct units, but 26640 (Skeech Burrow) have only 3 spawn(s) |
+| 5967 | The Mysterious Construct | 4 | levian_bay | D | 0 | ok | |
 | 8826 | The Elder Cube | 4 | levian_bay | D | 1 | ok | |
 | 9034 | Ability Training 101 | 4 | levian_bay | D | 0 | blocked |givers 54662 (M.A.C.) have no spawn; receivers 54662 (M.A.C.) have no spawn; quest accept prerequisite 6232 is made of level conditions that no level 1-15 chara |
 | 5864 | Unwelcome Guests | 5 | levian_bay | D | 1 | ok | |
@@ -241,15 +241,15 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 4948 | Release the Hounds  | 6 | algoroc | E | 1 | ok | |
 | 4949 | Tree Hugger | 6 | algoroc | E | 1 | ok | |
 | 4968 | A Heart of Stone  | 6 | algoroc | E | 0 | blocked |no creature gives this quest (no questIdGiven), it is not communicator-received and no item starts it |
-| 4969 | A Hidden Threat | 6 | algoroc | E | 1 | blocked |quest accept prerequisite 6792 uses prerequisite types 26 that the evaluator cannot evaluate |
+| 4969 | A Hidden Threat | 6 | algoroc | E | 1 | ok | |
 | 5317 | An Eye for the Color | 6 | algoroc | E | 0 | ok | |
 | 5410 | Serve and Protect | 6 | algoroc | E | 0 | ok | |
 | 7361 | SETTLER: Building Infrastructure | 6 | algoroc | E | 2 | ok | |
-| 7620 | The Soul of Gloomstone | 6 | algoroc | E | 0 | blocked |the quest is started by item 20848 (The Soul Stone of Gloomstone) (Quest2.preq_item); no creature gives it and no code starts a quest from an item |
+| 7620 | The Soul of Gloomstone | 6 | algoroc | E | 0 | ok | |
 | 8953 | The Algoroc Accord | 6 | algoroc | E | 1 | ok | |
 | 9164 | Touring Tremor Ridge | 6 | algoroc | E | 5 | ok | |
 | 9452 | Venture into Algoroc! | 6 | algoroc | E | 0 | ok | |
-| 9838 | Expedition: Lost in the Ring | 6 | algoroc | E | 1 | blocked |quest accept prerequisite 30122 uses prerequisite types 26 that the evaluator cannot evaluate |
+| 9838 | Expedition: Lost in the Ring | 6 | algoroc | E | 1 | ok | |
 | 10043 | Support Training: Healing | 6 | algoroc | E | 2 | at_risk |objective 19143 needs 4 activations of distinct units, but 70967 (M.A.C.) have only 1 spawn(s) |
 | 10070 | Support Training: Tanking | 6 | algoroc | E | 3 | at_risk |objective 19170 needs 3 activations of distinct units, but 70975 (Holo-Assailant) have only 2 spawn(s); objective 19307 needs 3 activations of distinct units, b |
 | 3792 | Trapped | 7 | algoroc | E | 1 | ok | |
@@ -274,7 +274,7 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 4539 | Carcass Discovery | 8 | algoroc | E | 1 | ok | |
 | 4540 | Trouble in Tremor Ridge | 8 | algoroc | E | 0 | ok | |
 | 4952 | DRED Reckoning | 8 | algoroc | E | 2 | ok | |
-| 4970 | A Miner's Trophy | 8 | algoroc | E | 0 | blocked |the quest is started by item 20847 (Chunk of Stalagmight{p:Chunks of Stalagmight}) (Quest2.preq_item); no creature gives it and no code starts a quest from an i |
+| 4970 | A Miner's Trophy | 8 | algoroc | E | 0 | ok | |
 | 4971 | Marooned | 8 | algoroc | E | 1 | ok | |
 | 5284 | Mining Opportunity | 8 | algoroc | E | 0 | ok | |
 | 3912 | Roan Killers | 9 | algoroc | E | 2 | ok | |
@@ -365,7 +365,7 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 8860 | The Protectors of Celestion | 6 | celestion | E | 2 | ok | |
 | 9087 | Touring Woodhaven | 6 | celestion | E | 6 | ok | |
 | 9422 | Venture into Celestion | 6 | celestion | E | 0 | ok | |
-| 9873 | Expedition: Lost in the Ring | 6 | celestion | E | 1 | blocked |quest accept prerequisite 799 uses prerequisite types 26 that the evaluator cannot evaluate |
+| 9873 | Expedition: Lost in the Ring | 6 | celestion | E | 1 | ok | |
 | 10071 | Support Training: Tanking | 6 | celestion | E | 3 | at_risk |objective 19172 needs 3 activations of distinct units, but 70975 (Holo-Assailant) have only 2 spawn(s); objective 19308 needs 3 activations of distinct units, b |
 | 10072 | Support Training: Healing | 6 | celestion | E | 2 | at_risk |objective 19174 needs 4 activations of distinct units, but 70967 (M.A.C.) have only 1 spawn(s) |
 | 6618 | Sanctuary Enshrined | 7 | celestion | E | 4 | ok | |
@@ -373,17 +373,17 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 6620 | Predators and Prey | 7 | celestion | E | 5 | at_risk |activate spells of 30762 (Bonerazer Cage) have effect types no handler runs: SetBusy 0x6B |
 | 6621 | Tools of the Trade | 7 | celestion | E | 1 | ok | |
 | 6623 | Stitched Together | 7 | celestion | E | 3 | at_risk |activate spells of 31604 (Recombinator) have effect types no handler runs: RavelSignal 0x51 |
-| 6624 | Composing a Toxoid | 7 | celestion | E | 2 | blocked |quest accept prerequisite 13632 uses prerequisite types 68 that the evaluator cannot evaluate |
-| 6625 | Flush the Ambush | 7 | celestion | E | 2 | blocked |quest accept prerequisite 13632 uses prerequisite types 68 that the evaluator cannot evaluate; quest ability spell 34684 (objective 12521) has effect types no h |
+| 6624 | Composing a Toxoid | 7 | celestion | E | 2 | ok | |
+| 6625 | Flush the Ambush | 7 | celestion | E | 2 | ok |quest ability spell 34684 (objective 12521) has effect types no handler runs: SetBusy 0x6B |
 | 6628 | A Heralded Horn | 7 | celestion | E | 3 | ok | |
 | 6629 | Watcher's Warning | 7 | celestion | E | 2 | ok | |
-| 6630 | Doom's Sting | 7 | celestion | E | 0 | blocked |the quest is started by item 17621 (Doomsting Stinger) (Quest2.preq_item); no creature gives it and no code starts a quest from an item |
+| 6630 | Doom's Sting | 7 | celestion | E | 0 | ok | |
 | 6676 | A Failed Experiment | 7 | celestion | E | 0 | blocked |no creature gives this quest (no questIdGiven), it is not communicator-received and no item starts it |
-| 6819 | Making Amends | 7 | celestion | E | 0 | blocked |no creature gives this quest (no questIdGiven), it is not communicator-received and no item starts it; quest accept prerequisite 11664 uses prerequisite types 6 |
+| 6819 | Making Amends | 7 | celestion | E | 0 | blocked |no creature gives this quest (no questIdGiven), it is not communicator-received and no item starts it |
 | 9025 | An Explorer's Delicacy | 7 | celestion | E | 0 | ok | |
 | 6622 | Preyfinder's Demise | 8 | celestion | E | 1 | ok | |
 | 6626 | End of the Elders | 8 | celestion | E | 2 | ok | |
-| 6627 | Back to Woodhaven | 8 | celestion | E | 0 | blocked |givers 31534 (Arwick Redleaf) have no spawn; quest accept prerequisite 19943 uses prerequisite types 26 that the evaluator cannot evaluate |
+| 6627 | Back to Woodhaven | 8 | celestion | E | 0 | blocked |givers 31534 (Arwick Redleaf) have no spawn |
 | 6659 | A Visit to the Doctor | 8 | celestion | E | 0 | ok | |
 | 6660 | Information Extraction | 8 | celestion | E | 4 | at_risk |quest ability spell 34463 (objective 10369) has effect types no handler runs: RavelSignal 0x51; quest ability spell 34470 (objective 10370) has effect types no  |
 | 6661 | Moodie Necropsy | 8 | celestion | E | 1 | ok | |
@@ -428,15 +428,15 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 6981 | Ghost Intel | 11 | celestion | E | 4 | at_risk |activate spells of 32906 (Thayd Courier) have effect types no handler runs: RavelSignal 0x51 |
 | 6982 | Reprogramming Interrogation | 11 | celestion | E | 1 | at_risk |activate spells of 32974 (Deactivated Zeta Agent) have effect types no handler runs: FacilityModification 0x47, RavelSignal 0x51, SetBusy 0x6B |
 | 6983 | Sum Zero Aggressor | 11 | celestion | E | 3 | ok | |
-| 6984 | Divert Attention | 11 | celestion | E | 2 | blocked |quest accept prerequisite 29876 uses prerequisite types 68 that the evaluator cannot evaluate |
+| 6984 | Divert Attention | 11 | celestion | E | 2 | ok | |
 | 6985 | Going Out with a Blast | 11 | celestion | E | 3 | ok | |
 | 6986 | Shoot for the Stars | 11 | celestion | E | 2 | at_risk |activate spells of 33063 (Eldan Defense Laser) have effect types no handler runs: RavelSignal 0x51 |
 | 6987 | Invasive Intelligence | 11 | celestion | E | 4 | at_risk |activate spells of 33126 (ICI Aegis Interface) have effect types no handler runs: RavelSignal 0x51; activate spells of 33088 (Decryption Device) have effect typ |
-| 6989 | Listen Like Shadows | 11 | celestion | E | 1 | blocked |quest accept prerequisite 12506 uses prerequisite types 68 that the evaluator cannot evaluate |
+| 6989 | Listen Like Shadows | 11 | celestion | E | 1 | ok | |
 | 6990 | Research and Development | 11 | celestion | E | 2 | ok | |
 | 7051 | Covert Communications | 11 | celestion | E | 0 | ok | |
 | 7108 | WANTED: Darkbite [GROUP 2+] | 11 | celestion | E | 1 | ok | |
-| 7385 | Mechanisms of War | 11 | celestion | E | 0 | blocked |the quest is started by item 20476 (Death Mechanism) (Quest2.preq_item); no creature gives it and no code starts a quest from an item |
+| 7385 | Mechanisms of War | 11 | celestion | E | 0 | ok | |
 | 8816 | Unwinding Webs | 11 | celestion | E | 2 | ok | |
 | 8825 | Popping Spiders | 11 | celestion | E | 1 | at_risk |quest ability spell 45764 (objective 15851) has effect types no handler runs: RavelSignal 0x51, DespawnUnit 0x61 |
 | 8842 | Invading Arachnids | 11 | celestion | E | 2 | ok | |
@@ -448,7 +448,7 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 6955 | Seeking the Source | 12 | celestion | E | 2 | ok | |
 | 6956 | The Lifeblood Pool | 12 | celestion | E | 3 | ok | |
 | 6957 | Further Analysis | 12 | celestion | E | 2 | ok | |
-| 6958 | An Ancient Sword | 12 | celestion | E | 0 | blocked |the quest is started by item 18667 (Cordemia's Sword) (Quest2.preq_item); no creature gives it and no code starts a quest from an item |
+| 6958 | An Ancient Sword | 12 | celestion | E | 0 | ok | |
 | 6959 | Horizon | 12 | celestion | E | 5 | ok | |
 | 6960 | Revealing the Source | 12 | celestion | E | 2 | ok | |
 | 6961 | A Meeting of Minds | 12 | celestion | E | 1 | ok | |
@@ -472,7 +472,7 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 6904 | Tinder | 13 | celestion | E | 2 | ok | |
 | 6905 | Vital Recovery | 13 | celestion | E | 1 | ok | |
 | 6906 | WANTED: Drugaur the Rotted [GROUP 2+] | 13 | celestion | E | 1 | ok | |
-| 6907 | Grim Reality | 13 | celestion | E | 0 | blocked |the quest is started by item 18064 (Vosmara Family Heirloom) (Quest2.preq_item); no creature gives it and no code starts a quest from an item |
+| 6907 | Grim Reality | 13 | celestion | E | 0 | ok | |
 | 7064 | Desperate Times | 13 | celestion | E | 6 | at_risk |activate spells of 34044 (Doctor Petrich) have effect types no handler runs: RavelSignal 0x51 |
 | 7065 | The Reaper Beckons | 13 | celestion | E | 0 | ok | |
 | 7118 | Helping Hamhorn | 13 | celestion | E | 1 | ok | |
@@ -491,19 +491,19 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 3395 | A Skull Without a Home | 6 | deradune | D | 0 | ok | |
 | 5417 |  | 6 | deradune | D | 1 | blocked |no creature gives this quest (no questIdGiven), it is not communicator-received and no item starts it; no ObjectiveRules / handler rule for ActivateEntity (type |
 | 5420 | Fights of Passage | 6 | deradune | D | 1 | ok | |
-| 5504 | Vezaar's Sword | 6 | deradune | D | 0 | blocked |quest accept prerequisite 8984 uses prerequisite types 26 that the evaluator cannot evaluate |
-| 5505 | Vezaar's Shield | 6 | deradune | D | 0 | blocked |quest accept prerequisite 8984 uses prerequisite types 26 that the evaluator cannot evaluate |
-| 5506 | Vezaar's Datachron | 6 | deradune | D | 0 | blocked |quest accept prerequisite 8984 uses prerequisite types 26 that the evaluator cannot evaluate |
-| 5507 | Vezaar's Fate | 6 | deradune | D | 0 | blocked |quest accept prerequisite 8984 uses prerequisite types 26 that the evaluator cannot evaluate |
+| 5504 | Vezaar's Sword | 6 | deradune | D | 0 | ok | |
+| 5505 | Vezaar's Shield | 6 | deradune | D | 0 | ok | |
+| 5506 | Vezaar's Datachron | 6 | deradune | D | 0 | ok | |
+| 5507 | Vezaar's Fate | 6 | deradune | D | 0 | ok | |
 | 5600 | The Watchers of Deradune | 6 | deradune | D | 2 | ok | |
-| 5601 | Tracking Genetic Performance | 6 | deradune | D | 0 | blocked |the quest is started by item 16109 (Genetic Performance Tracker) (Quest2.preq_item); no creature gives it and no code starts a quest from an item |
+| 5601 | Tracking Genetic Performance | 6 | deradune | D | 0 | ok | |
 | 5796 | Enhanced Interrogation | 6 | deradune | D | 1 | ok | |
 | 6489 | Sanguine Sanctity | 6 | deradune | D | 0 | ok | |
 | 6549 | Prelude to the Hunt | 6 | deradune | D | 0 | ok | |
 | 7227 | SETTLER: Project Tutorial - Bloodfire Village | 6 | deradune | D | 2 | ok | |
 | 9170 | Touring Bloodfire Village | 6 | deradune | D | 5 | blocked |no creature gives this quest (no questIdGiven), it is not communicator-received and no item starts it; activate targets 54707 (Demydra) have no spawn |
 | 9453 | Venture into Deradune! | 6 | deradune | D | 0 | ok | |
-| 9837 | Expedition: Lost in the Ring | 6 | deradune | D | 1 | blocked |quest accept prerequisite 30124 uses prerequisite types 26 that the evaluator cannot evaluate |
+| 9837 | Expedition: Lost in the Ring | 6 | deradune | D | 1 | ok | |
 | 9875 | Bloodfire Village Amenities | 6 | deradune | D | 5 | ok | |
 | 10037 | Support Training: Tanking | 6 | deradune | D | 3 | at_risk |objective 19138 needs 3 activations of distinct units, but 70968 (Holo-Assailant) have only 1 spawn(s); objective 19304 needs 3 activations of distinct units, b |
 | 10069 | Support Training: Tanking | 6 | deradune | D | 3 | at_risk |objective 19168 needs 3 activations of distinct units, but 70968 (Holo-Assailant) have only 1 spawn(s); objective 19306 needs 3 activations of distinct units, b |
@@ -512,23 +512,23 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 3179 | Totem Raider | 7 | deradune | D | 2 | ok |no ObjectiveRules / handler rule for VirtualCollect (type 32), data 907, TargetGroup 0; objective type 32, data 907, TargetGroup 0 |
 | 3297 | Eaten! | 7 | deradune | D | 2 | blocked |givers 10278 (Scout Furlo) have no spawn; receivers 10278 (Scout Furlo), 23103 (Scout Furlo) have no spawn |
 | 3302 | Mojo Moodies | 7 | deradune | D | 2 | ok | |
-| 3304 | Tamolo's Necromojo | 7 | deradune | D | 1 | blocked |quest accept prerequisite 10659 uses prerequisite types 68 that the evaluator cannot evaluate |
+| 3304 | Tamolo's Necromojo | 7 | deradune | D | 1 | ok | |
 | 3316 | Blasphemous Moodies | 7 | deradune | D | 0 | ok | |
-| 5421 | Yihwa's Demise | 7 | deradune | D | 0 | blocked |the quest is started by item 13230 (Yihwa's Head) (Quest2.preq_item); no creature gives it and no code starts a quest from an item |
+| 5421 | Yihwa's Demise | 7 | deradune | D | 0 | ok | |
 | 5444 | Explosive Mammodin | 7 | deradune | D | 3 | ok | |
 | 5799 | The Staff and the Shaman | 7 | deradune | D | 0 | ok | |
 | 6334 | Surface-to-Air | 7 | deradune | D | 2 | ok | |
-| 6485 | Unstable Accelerite | 7 | deradune | D | 2 | blocked |givers 29576 (Unstable Accelerite) have no spawn; quest accept prerequisite 10316 uses prerequisite types 68 that the evaluator cannot evaluate; activate target |
+| 6485 | Unstable Accelerite | 7 | deradune | D | 2 | blocked |givers 29576 (Unstable Accelerite) have no spawn; activate targets 29576 (Unstable Accelerite) have no spawn |
 | 6572 | Ability Training 101 [DEPRECATED] | 7 | deradune | D | 0 | blocked |no creature gives this quest (no questIdGiven), it is not communicator-received and no item starts it |
 | 3160 | Cornered Prey | 8 | deradune | D | 6 | at_risk |objective 4114 needs 2 activations of distinct units, but 9768 (Ship Engine) have only 1 spawn(s) |
 | 3162 | Communications Blackout | 8 | deradune | D | 1 | ok | |
 | 3163 | A Captive Audience | 8 | deradune | D | 2 | ok | |
-| 3166 | Maintaining One's Honor | 8 | deradune | D | 2 | blocked |the quest is started by item 42365 (Jagged Rock Cage Key) (Quest2.preq_item); no creature gives it and no code starts a quest from an item; kill targets 9799 (F |
+| 3166 | Maintaining One's Honor | 8 | deradune | D | 2 | blocked |kill targets 9799 (Firewalker Jarrok) have no spawn |
 | 3347 | Arrival of the Luminai | 8 | deradune | D | 0 | ok | |
 | 3369 | Clanlord Makaza | 8 | deradune | D | 0 | ok | |
 | 3370 | Clanlord Makaza | 8 | deradune | D | 0 | ok | |
-| 5422 | Fuzzy Beheaded Ook | 8 | deradune | D | 0 | blocked |the quest is started by item 13231 (Head of Ook) (Quest2.preq_item); no creature gives it and no code starts a quest from an item |
-| 5423 | Fine Kelfa Rug | 8 | deradune | D | 0 | blocked |the quest is started by item 13232 (Kelfa's Pelt) (Quest2.preq_item); no creature gives it and no code starts a quest from an item |
+| 5422 | Fuzzy Beheaded Ook | 8 | deradune | D | 0 | ok | |
+| 5423 | Fine Kelfa Rug | 8 | deradune | D | 0 | ok | |
 | 5474 | WANTED: Chompy the Devourer [GROUP 2+] | 8 | deradune | D | 1 | ok | |
 | 5477 | Chompy the Devourer | 8 | deradune | D | 0 | ok | |
 | 5501 | Dark Moodie Magic | 8 | deradune | D | 2 | ok | |
@@ -536,7 +536,7 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 5607 | Capture the Mercenary | 8 | deradune | D | 2 | ok | |
 | 5608 | What's Mine is Mine | 8 | deradune | D | 1 | ok | |
 | 5943 | Scout Jagged Rock | 8 | deradune | D | 0 | ok | |
-| 6519 | Polished Mursu Tusks | 8 | deradune | D | 0 | blocked |the quest is started by item 16126 (Mursu's Tusks{p:Mursu's Tusks}) (Quest2.preq_item); no creature gives it and no code starts a quest from an item |
+| 6519 | Polished Mursu Tusks | 8 | deradune | D | 0 | ok | |
 | 3506 | Feralplain Collective | 9 | deradune | D | 0 | blocked |givers 11285 (Overseer Tongo) have no spawn |
 | 3507 | Chua Troubles | 9 | deradune | D | 0 | ok | |
 | 5625 | Small Modifications | 9 | deradune | D | 2 | at_risk |quest ability spell 30849 (objective 16486) has effect types no handler runs: RavelSignal 0x51 |
@@ -591,7 +591,7 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 5922 | What Must Be Done | 12 | deradune | D | 1 | ok | |
 | 5924 | A Shocking Solution | 12 | deradune | D | 2 | ok | |
 | 5937 | WANTED: Razorhorn [GROUP 2+]  | 12 | deradune | D | 1 | ok | |
-| 5939 | Razorhorn's Demise | 12 | deradune | D | 0 | blocked |the quest is started by item 14770 (Razorhorn's Horn) (Quest2.preq_item); no creature gives it and no code starts a quest from an item |
+| 5939 | Razorhorn's Demise | 12 | deradune | D | 0 | ok | |
 | 6037 | Firewalker SOS | 12 | deradune | D | 2 | blocked |givers 33776 (Firewalker Captain) have no spawn; objective 9195 needs 7 activations of distinct units, but 26910 (Councilor Vaelen), 26932 (Vaelen's Holoproject |
 | 6045 | Hunting the Mercenary | 12 | deradune | D | 4 | ok | |
 | 6047 | The Root of Treachery | 12 | deradune | D | 2 | ok | |
@@ -610,7 +610,7 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 5917 | Getting the Band Back Together | 13 | deradune | D | 3 | ok | |
 | 5918 | Eldan Decryption | 13 | deradune | D | 3 | ok | |
 | 5919 | Hostile Acquisitions | 13 | deradune | D | 1 | ok | |
-| 5920 | Unlocking the Gate | 13 | deradune | D | 4 | blocked |quest accept prerequisite 8939 uses prerequisite types 68 that the evaluator cannot evaluate |
+| 5920 | Unlocking the Gate | 13 | deradune | D | 4 | ok | |
 | 5925 | A Meeting in Darkness | 13 | deradune | D | 4 | ok | |
 | 5926 | Righteous Fury | 13 | deradune | D | 3 | ok | |
 | 5927 | A Violent End | 13 | deradune | D | 2 | ok | |
@@ -637,11 +637,11 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 6610 | Glitterfur Assistance | 6 | ellevar | D | 2 | ok | |
 | 6611 | Hunter and Shiny Gatherer | 6 | ellevar | D | 1 | ok | |
 | 6785 | Boon of Hydris | 6 | ellevar | D | 1 | ok | |
-| 6798 | Forgotten History | 6 | ellevar | D | 0 | blocked |the quest is started by item 17620 (Eldan Relic) (Quest2.preq_item); no creature gives it and no code starts a quest from an item |
+| 6798 | Forgotten History | 6 | ellevar | D | 0 | ok | |
 | 6811 | First Impressions | 6 | ellevar | D | 0 | ok | |
 | 8824 | SETTLER: Project TUTORIAL- Lightreach | 6 | ellevar | D | 2 | ok | |
 | 9454 | Venture into Ellevar! | 6 | ellevar | D | 0 | ok | |
-| 9874 | Expedition: Lost in the Ring | 6 | ellevar | D | 1 | blocked |quest accept prerequisite 11766 uses prerequisite types 26 that the evaluator cannot evaluate |
+| 9874 | Expedition: Lost in the Ring | 6 | ellevar | D | 1 | ok | |
 | 10074 | Support Training: Healing | 6 | ellevar | D | 2 | at_risk |objective 19178 needs 4 activations of distinct units, but 70966 (M.A.C.) have only 1 spawn(s) |
 | 6587 | All In Good Faith | 7 | ellevar | D | 6 | at_risk |objective 11564 needs 3 activations of distinct units, but 30307 (Dominion Supplies) have only 1 spawn(s); objective 16235 needs 3 activations of distinct units |
 | 6588 | Fair Trade | 7 | ellevar | D | 3 | ok | |
@@ -689,11 +689,11 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 6916 | Ultrasonic Barriers | 10 | ellevar | D | 1 | ok | |
 | 6917 | Power It Up | 10 | ellevar | D | 1 | ok | |
 | 6918 | Unnatural Selection | 10 | ellevar | D | 6 | at_risk |objective 13074 needs 10 activations of distinct units, but 34235 (Spotted Splorg{p:Spotted Splorg}) have only 3 spawn(s); quest ability spell 38224 (objective  |
-| 7037 | Logical Conclusion | 10 | ellevar | D | 0 | blocked |the quest is started by item 18075 (Logic Core) (Quest2.preq_item); no creature gives it and no code starts a quest from an item |
+| 7037 | Logical Conclusion | 10 | ellevar | D | 0 | ok | |
 | 9764 | [Dungeon] Protogames Preparations | 10 | ellevar | D | 0 | ok | |
 | 6878 | Deciphering the Unknown | 11 | ellevar | D | 3 | ok | |
 | 6879 | Blackout | 11 | ellevar | D | 3 | ok | |
-| 6880 | Fade from Black | 11 | ellevar | D | 4 | blocked |activation prerequisites of 32827 (Holding Cell Monitor) use unhandled prerequisite types 68 |
+| 6880 | Fade from Black | 11 | ellevar | D | 4 | ok | |
 | 6881 | An Eerie Eldan Glow | 11 | ellevar | D | 5 | at_risk |quest ability spell 36212 (objective 12612) has effect types no handler runs: FactionSet 0x9, RavelSignal 0x51, SetBusy 0x6B |
 | 6882 | Blinding Light | 11 | ellevar | D | 4 | ok | |
 | 6883 | Shimmer of Hope | 11 | ellevar | D | 0 | ok | |
@@ -725,7 +725,7 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 6681 | Rescue at Tideborn Station | 12 | ellevar | D | 1 | ok | |
 | 6734 | Knock Knock | 12 | ellevar | D | 2 | ok | |
 | 6737 | An Act of Aggression | 12 | ellevar | D | 1 | ok | |
-| 6778 | Prisoner to the Mordesh | 12 | ellevar | D | 4 | blocked |activation prerequisites of 31288 (Security Panel) use unhandled prerequisite types 68 |
+| 6778 | Prisoner to the Mordesh | 12 | ellevar | D | 4 | ok | |
 | 6806 | Quarantine Enforcement | 12 | ellevar | D | 1 | ok | |
 | 6814 | Delayed Delivery | 12 | ellevar | D | 0 | ok | |
 | 6637 | Out of Your Depth | 13 | ellevar | D | 3 | ok | |
@@ -743,7 +743,7 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 8785 | Undermining Operation | 14 | ellevar | D | 6 | ok | |
 | 4759 | Last-Second Support | 14 | galeras | E | 4 | ok | |
 | 4760 | The Medical Station | 14 | galeras | E | 1 | at_risk |activate spells of 19718 (Critical Patient), 17589 (Wounded Patient), 56190 (Wounded Patient) and 1 more have effect types no handler runs: RavelSignal 0x51 |
-| 4761 | Anti-Air Support | 14 | galeras | E | 2 | blocked |quest accept prerequisite 6256 uses prerequisite types 68 that the evaluator cannot evaluate |
+| 4761 | Anti-Air Support | 14 | galeras | E | 2 | ok | |
 | 4762 | This Little Land of Mines | 14 | galeras | E | 3 | at_risk |objective 6611 needs 5 activations of distinct units, but 17576 (Antitank Mine) have only 1 spawn(s) |
 | 4765 | Helping Hand | 14 | galeras | E | 1 | ok | |
 | 4766 | Show and Tell | 14 | galeras | E | 5 | ok | |
@@ -756,7 +756,7 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 4947 | Crash Site Chaos | 14 | galeras | E | 6 | ok | |
 | 4950 | Change of Plans | 14 | galeras | E | 3 | ok | |
 | 4954 | Defend the Gate | 14 | galeras | E | 1 | ok | |
-| 4955 | Power Restoration | 14 | galeras | E | 5 | blocked |givers 19102 (Matthias Black) have no spawn; receivers 19102 (Matthias Black) have no spawn; quest accept prerequisite 5836 uses prerequisite types 68 that the  |
+| 4955 | Power Restoration | 14 | galeras | E | 5 | blocked |givers 19102 (Matthias Black) have no spawn; receivers 19102 (Matthias Black) have no spawn |
 | 4964 | Galeras Deployment | 14 | galeras | E | 0 | blocked |givers 19712 (Commander Durek) have no spawn |
 | 4967 | Battlefield Promotion | 14 | galeras | E | 2 | ok | |
 | 4998 | Cornered! | 14 | galeras | E | 0 | ok | |
@@ -782,20 +782,20 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 4757 | Fire Brigade | 15 | galeras | E | 1 | at_risk |objective 6619 needs 5 activations of distinct units, but 20404 (Tempest Refuge Citizen), 20405 (Tempest Refuge Citizen) have only 2 spawn(s) |
 | 4758 | Target This | 15 | galeras | E | 1 | ok | |
 | 4816 | Last Moments | 15 | galeras | E | 0 | ok | |
-| 4877 | The Lost Bauble | 15 | galeras | E | 0 | blocked |the quest is started by item 12539 (Foriana's Brooch{p:Foriana's Brooches}) (Quest2.preq_item); no creature gives it and no code starts a quest from an item |
+| 4877 | The Lost Bauble | 15 | galeras | E | 0 | ok | |
 | 4926 | Calling the Arkship | 15 | galeras | E | 2 | ok | |
 | 4961 | Double Trouble | 15 | galeras | E | 2 | at_risk |activate spells of 22428 (Drill Configuration Panel) have effect types no handler runs: SetBusy 0x6B |
 | 4980 | In Memoriam | 15 | galeras | E | 1 | ok | |
 | 4985 | WANTED: The Canimid Problem [GROUP 2+] | 15 | galeras | E | 2 | ok |objective 7121 needs 12 activations of distinct units, but 1922 (?) have only 1 spawn(s) |
-| 4990 | Kill Stickypaw [GROUP 2+] | 15 | galeras | E | 0 | blocked |the quest is started by item 12760 (Stickypaw's Paw) (Quest2.preq_item); no creature gives it and no code starts a quest from an item |
+| 4990 | Kill Stickypaw [GROUP 2+] | 15 | galeras | E | 0 | ok | |
 | 5124 | Beyond the Barricades | 15 | galeras | E | 2 | ok | |
-| 5136 | Check on Windward Notch | 15 | galeras | E | 2 | blocked |quest accept prerequisite 7228 uses prerequisite types 26 that the evaluator cannot evaluate |
+| 5136 | Check on Windward Notch | 15 | galeras | E | 2 | ok | |
 | 5159 | Ravenous Ravenok | 15 | galeras | E | 1 | ok | |
 | 5205 | Secret Plans: Project Groundswell | 15 | galeras | E | 0 | ok | |
 | 5206 | Secret Plans: Potent Pesticide | 15 | galeras | E | 0 | ok | |
 | 5207 | Evacuate Tempest Refuge | 15 | galeras | E | 1 | ok | |
 | 5259 | Onward! | 15 | galeras | E | 0 | blocked |givers 17946 (Sergeant Kara) have no spawn; receivers 17744 (Sergeant Kara) have no spawn |
-| 5307 | Delectable Drumsticks | 15 | galeras | E | 1 | blocked |the quest is started by item 13270 (Ravenok Drumstick) (Quest2.preq_item); no creature gives it and no code starts a quest from an item |
+| 5307 | Delectable Drumsticks | 15 | galeras | E | 1 | ok | |
 | 7120 | WANTED: Stickypaw [GROUP 2+] | 15 | galeras | E | 1 | ok | |
 | 3751 | Citizen Concerns | 14 | auroria | D | 6 | ok | |
 | 3753 | The Truth Comes Out | 14 | auroria | D | 3 | at_risk |objective 4822 needs 9 activations of distinct units, but 25337 (Prisoner Rodaeus) have only 1 spawn(s) |
@@ -823,7 +823,7 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 5613 | Radio Silence | 15 | auroria | D | 0 | ok | |
 | 5614 | Self-Reliance | 15 | auroria | D | 1 | ok | |
 | 5615 | Search Party | 15 | auroria | D | 3 | ok | |
-| 5616 | The Poxbrew Enclave | 15 | auroria | D | 2 | blocked |activation prerequisites of 24936 (Poxbrew Enclave Entrance) use unhandled prerequisite types 23 |
+| 5616 | The Poxbrew Enclave | 15 | auroria | D | 2 | ok | |
 | 5618 | The New Plague | 15 | auroria | D | 5 | blocked |no ObjectiveRules / handler rule for ActivateEntity (type 5), data 0, TargetGroup 0; location objective without a map marker |
 | 5619 | Denial of Resources | 15 | auroria | D | 1 | ok | |
 | 5620 | Taking Ehlsa Alive | 15 | auroria | D | 1 | ok | |
@@ -839,11 +839,11 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 5662 | Person of Interest | 15 | auroria | D | 3 | ok | |
 | 5665 | From the Shadows | 15 | auroria | D | 2 | ok | |
 | 5666 | Keeping an Eye Out | 15 | auroria | D | 1 | at_risk |objective 8434 needs 5 activations of distinct units, but 24666 (Captured Farmhand Egg Sac) have only 1 spawn(s); activate spells of 24666 (Captured Farmhand Eg |
-| 5671 | The Mother of All Spiders | 15 | auroria | D | 1 | blocked |quest accept prerequisite 12827 uses prerequisite types 68 that the evaluator cannot evaluate |
+| 5671 | The Mother of All Spiders | 15 | auroria | D | 1 | ok | |
 | 5674 | The Evil Within | 15 | auroria | D | 2 | ok | |
-| 5678 | Vandarin Infamy | 15 | auroria | D | 0 | blocked |the quest is started by item 14201 (Vandarin Family Crest) (Quest2.preq_item); no creature gives it and no code starts a quest from an item |
+| 5678 | Vandarin Infamy | 15 | auroria | D | 0 | ok | |
 | 5750 | WANTED: Spithra [GROUP 2+] | 15 | auroria | D | 1 | ok | |
-| 5787 | The Rightful Owner | 15 | auroria | D | 0 | blocked |the quest is started by item 14398 (Pilfered Valuables{p:Pilfered Valuables}) (Quest2.preq_item); no creature gives it and no code starts a quest from an item |
+| 5787 | The Rightful Owner | 15 | auroria | D | 0 | ok | |
 | 5973 | Top Tier Taste | 15 | auroria | D | 1 | ok | |
 | 9442 | An Ancient Test | 1 | thayd | E | 4 | blocked |givers 58486 (The Caretaker) have no spawn; no ObjectiveRules / handler rule for ActivateEntity (type 5), data 0, TargetGroup 0; location objective without a ma |
 | 9445 | Legend of Nexus | 1 | thayd | E | 1 | ok | |
@@ -852,13 +852,13 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 9147 | Genesis Prime Figurine  | 6 | thayd | E | 1 | blocked |givers 53851 (Genesis Prime Figurine) have no spawn |
 | 9717 | Pay Tribute! | 10 | thayd | E | 1 | ok | |
 | 9744 | The Scattered Pyre | 10 | thayd | E | 1 | blocked |givers 67347 (Flaming Gourd) have no spawn; receivers 67356 (Memory of the Burned) have no spawn; activate targets 67348 (Burning Doll) have no spawn |
-| 9760 | Jack Shade's Comin' | 10 | thayd | E | 0 | blocked |the quest is started by item 49483 (Shade's Eve Gourd) (Quest2.preq_item); no creature gives it and no code starts a quest from an item |
+| 9760 | Jack Shade's Comin' | 10 | thayd | E | 0 | ok | |
 | 5270 | Travelin' to Thayd | 13 | thayd | E | 1 | ok | |
 | 8750 | To the City of Thayd | 13 | thayd | E | 1 | ok | |
 | 5181 | Exile Express | 14 | thayd | E | 4 | ok | |
 | 5312 | Thayd Awaits | 14 | thayd | E | 2 | blocked |givers 69953 (Tour Guide Jakke) have no spawn |
 | 9083 | Chromatic Magnificence | 14 | thayd | E | 1 | ok | |
-| 9160 | Housing of the Future | 14 | thayd | E | 4 | ok |activation prerequisites of 54143 (Protostar Tram), 54179 (Protostar Tram), 54192 (Protostar Tram) and 1 more use unhandled prerequisite types 68 |
+| 9160 | Housing of the Future | 14 | thayd | E | 4 | ok | |
 | 9367 | Thayd Tours | 14 | thayd | E | 1 | ok | |
 | 9898 | Thayd Tour: Spaceships and Science | 14 | thayd | E | 2 | ok | |
 | 9899 | Thayd Tour: Justice and Jungles | 14 | thayd | E | 2 | ok | |
@@ -875,7 +875,7 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 9876 | Traveling to Illium | 13 | illium | D | 1 | ok | |
 | 9877 | To the City of Illium | 13 | illium | D | 1 | ok | |
 | 9102 | Chromatic Magnificence | 14 | illium | D | 1 | ok | |
-| 9159 | Housing of the Future | 14 | illium | D | 4 | ok |activation prerequisites of 54251 (Protostar Tram), 54252 (Protostar Tram), 54254 (Protostar Tram) use unhandled prerequisite types 68 |
+| 9159 | Housing of the Future | 14 | illium | D | 4 | ok | |
 | 9368 | Illium Tours | 14 | illium | D | 1 | blocked |activate targets 57065 (Illium Tour Holoprojector) have no spawn |
 | 9878 | Illium Awaits | 14 | illium | D | 2 | blocked |givers 69954 (Tour Guide Aexa) have no spawn |
 | 9902 | Illium Tour: Travel and Trade | 14 | illium | D | 2 | ok | |

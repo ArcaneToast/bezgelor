@@ -135,6 +135,8 @@ defmodule BezgelorWorld.Sweep.Semantics do
       faction: 167,
       path: 0,
       world_id: 426,
+      world_zone_id: 1,
+      items: MapSet.new(),
       quests: QuestLog.new(),
       achievements: [],
       titles: [],

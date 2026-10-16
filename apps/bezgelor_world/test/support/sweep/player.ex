@@ -361,7 +361,6 @@ defmodule BezgelorWorld.Sweep.Player do
       have = bag_items(p) |> Enum.filter(&(&1.item_id == item_id)) |> Enum.map(& &1.quantity) |> Enum.sum()
 
       cond do
-        count < 1 -> add(p, "pushed_item #{item_id}", "skipped", "Quest2 pushes count 0 of item #{item_id}: the server gives nothing (audit: pushed_item_zero_count); the bag holds #{have}")
         have >= count -> add(p, "pushed_item #{item_id}", "pass", "#{have} in the bag")
         true -> add(p, "pushed_item #{item_id}", "fail", "pushed #{count} of item #{item_id}, the bag holds #{have}")
       end

@@ -279,6 +279,18 @@ TABLE_CONFIG = {
             for r in records if r.get('genericUnlockSetId')],
         'compact': True
     },
+    # Items that start a quest when used (Quest2IdActivation) and items that only
+    # appear to a player on a given quest (Quest2IdActivationRequired): Zone.PlayerQuests.accept
+    'Item2QuestActivation': {
+        'source': 'Item2.tbl',
+        'output': 'Item2QuestActivation.json',
+        'key': 'item2questactivation',
+        'transform': lambda records: [
+            {'ID': r['ID'], 'quest2IdActivation': r['quest2IdActivation'],
+             'quest2IdActivationRequired': r['quest2IdActivationRequired']}
+            for r in records if r.get('quest2IdActivation') or r.get('quest2IdActivationRequired')],
+        'compact': True
+    },
     'RewardProperty.tbl': {
         'output': 'RewardProperty.json',
         'key': 'rewardproperty',

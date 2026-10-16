@@ -74,17 +74,54 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   @doc """
   ClientQuestAccept. `ctx` has `:visible_creatures` (creature ids the player can
   see) and `:unit` (the player as a spell unit, for Prerequisite.tbl checks).
-  """
-  @spec accept(map(), non_neg_integer(), non_neg_integer(), map()) :: {map(), outbound()}
-  def accept(info, quest_id, location, ctx) do
-    # TODO(inventory): a quest started from an item (location != 300) needs the
-    # item's Quest2IdActivation; without inventory access it's checked like a
-    # quest giver quest.
-    if location != @no_item,
-      do:
-        Logger.debug("[Quest] #{quest_id} accepted from item location #{location} (not checked)")
 
-    run(info, :accept, quest_id, QuestLog.accept(log(info), quest_id, check_ctx(info, ctx)))
+  `location` is the packet's ItemLocation (`bag_index` its index): 300 means the
+  quest is offered by a quest giver or a communicator call. Any other location
+  is a quest started from an item (Item2 `quest2IdActivation`, NexusForever
+  `QuestManager.QuestAdd(questId, item)`): the item must be in the player's bags
+  (inventory, location 1) at that index and name this quest; no giver has to be
+  near, and the quest's other prerequisites are checked as for any accept.
+  A refusal sends nothing, as the client runs the same checks (a cheating
+  client, or an item that moved since the dialog opened).
+
+  The item is kept on accept and taken on completion (`Quest.QuestLog.complete/5`
+  reclaims it with the quest's other items): NexusForever leaves "consume
+  charge" as a TODO, every item of this kind has one stack of one and no
+  charges (`Inventory.ItemUse` treats that as a reusable quest item), and keeping
+  it lets a player who abandons the quest start it again. (A designed reading:
+  the client tables do not say.)
+  """
+  @spec accept(map(), non_neg_integer(), non_neg_integer(), map(), non_neg_integer()) :: {map(), outbound()}
+  def accept(info, quest_id, location, ctx, bag_index \\ 0)
+
+  def accept(info, quest_id, @no_item, ctx, _bag_index),
+    do: run(info, :accept, quest_id, QuestLog.accept(log(info), quest_id, check_ctx(info, ctx)))
+
+  def accept(info, quest_id, location, ctx, bag_index) do
+    case starter_item(info, location, bag_index) do
+      %{item_id: item_id} ->
+        item = %{item_id: item_id, quest2_id_activation: BezgelorData.Store.item_quest_activation(item_id)}
+        check = info |> check_ctx(ctx) |> Map.put(:item, item)
+        run(info, :accept, quest_id, QuestLog.accept(log(info), quest_id, check))
+
+      nil ->
+        Logger.warning(
+          "[Quest] Character #{character_id(info)} tried to start quest #{quest_id} from an item that isn't at " <>
+            "location #{location} index #{bag_index}"
+        )
+
+        {info, []}
+    end
+  end
+
+  # The item at the packet's location, from the player's saved bags.
+  defp starter_item(info, location, bag_index) do
+    with id when is_integer(id) <- character_id(info),
+         1 <- location do
+      Inventory.get_item(Inventory.load(id), location, bag_index)
+    else
+      _ -> nil
+    end
   end
 
   @doc """

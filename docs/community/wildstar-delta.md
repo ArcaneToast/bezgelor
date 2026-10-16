@@ -13,7 +13,7 @@ Of the **19,938** pieces of generated data on this page, **895** (4.5%) come str
 | **derived** | Worked out from client data by a rule we wrote | 11,164 | 56.0% |
 | **guess** | Nothing retail says; extrapolated or designed, with the reasoning given | 7,879 | 39.5% |
 
-Besides the data, 1,591 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 469 of them are guesses or still to be tuned.
+Besides the data, 1,595 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 470 of them are guesses or still to be tuned.
 
 ## Contents
 
@@ -90,17 +90,17 @@ The weakest areas are the ones with the most guesses. The last column counts the
 | Area | Reference | Derived | Guess | Guessed | Chosen in code (guess / all) |
 |---|---:|---:|---:|---:|---:|
 | [Combat and classes](#combat-and-classes) | 0 | 0 | 0 | - | 37 / 165 |
-| [Quests, paths and progression](#quests-paths-and-progression) | 86 | 160 | 283 | 53.5% | 18 / 129 |
+| [Quests, paths and progression](#quests-paths-and-progression) | 86 | 160 | 283 | 53.5% | 18 / 132 |
 | [New player experience](#new-player-experience) | 1 | 43 | 93 | 67.9% | 5 / 23 |
 | [Open world and spawns](#open-world-and-spawns) | 7 | 315 | 115 | 26.3% | 14 / 81 |
 | [Instances and bosses](#instances-and-bosses) | 568 | 10,180 | 6,701 | 38.4% | 31 / 190 |
 | [PvP](#pvp) | 4 | 23 | 30 | 52.6% | 24 / 63 |
-| [Economy and items](#economy-and-items) | 229 | 2 | 657 | 74.0% | 19 / 167 |
+| [Economy and items](#economy-and-items) | 229 | 2 | 657 | 74.0% | 20 / 168 |
 | [Crafting](#crafting) | 0 | 0 | 0 | - | 12 / 70 |
 | [Housing](#housing) | 0 | 440 | 0 | 0.0% | 3 / 37 |
 | [Social](#social) | 0 | 0 | 0 | - | 12 / 99 |
 | [Server and tooling](#server-and-tooling) | 0 | 1 | 0 | 0.0% | 294 / 567 |
-| **All** | 895 | 11,164 | 7,879 | 39.5% | 469 / 1,591 |
+| **All** | 895 | 11,164 | 7,879 | 39.5% | 470 / 1,595 |
 
 ## Combat and classes
 
@@ -346,7 +346,7 @@ The guesses, from `path_mission_targets.json`:
 
 ### Quests, paths and progression: chosen in code
 
-129 entries in the [designed-values register](../design/designed-values.md): 18 guess or to tune, 91 designed with a stated basis, 12 deviations from NexusForever, 8 taken from the client.
+132 entries in the [designed-values register](../design/designed-values.md): 18 guess or to tune, 94 designed with a stated basis, 12 deviations from NexusForever, 8 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
@@ -355,7 +355,7 @@ The guesses, from `path_mission_targets.json`:
 | Experience and progression | 6 | 0 | 3 | 3 | 0 |
 | Lore, exploration and tutorials | 14 | 1 | 10 | 3 | 0 |
 | Paths | 27 | 7 | 18 | 0 | 2 |
-| Quests | 47 | 5 | 36 | 4 | 2 |
+| Quests | 50 | 5 | 39 | 4 | 2 |
 
 The guesses and the values still to tune:
 
@@ -5796,14 +5796,14 @@ Vendor types, prices and stock. 883 records in 3 files: reference 229, derived 0
 
 ### Economy and items: chosen in code
 
-167 entries in the [designed-values register](../design/designed-values.md): 19 guess or to tune, 114 designed with a stated basis, 17 deviations from NexusForever, 17 taken from the client.
+168 entries in the [designed-values register](../design/designed-values.md): 20 guess or to tune, 114 designed with a stated basis, 17 deviations from NexusForever, 17 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
 | Account layer, costumes, dyes and pets | 26 | 2 | 17 | 6 | 1 |
 | Bank, durability, repair, bind points and recall | 26 | 3 | 16 | 1 | 6 |
 | Economy | 1 | 0 | 1 | 0 | 0 |
-| Inventory and vendors | 18 | 1 | 6 | 10 | 1 |
+| Inventory and vendors | 19 | 2 | 6 | 10 | 1 |
 | Loot | 21 | 4 | 14 | 0 | 3 |
 | Marketplace: commodity exchange (CX) and auction house (AH) | 23 | 2 | 19 | 0 | 2 |
 | Storefront, reward tracks and daily login | 31 | 5 | 23 | 0 | 3 |
@@ -5820,6 +5820,7 @@ The guesses and the values still to tune:
 | Bank, durability, repair, bind points and recall | Dying (to a creature or the world, not in a duel) costs every equipped durable item 10% of its maximum. | designed, to tune |
 | Bank, durability, repair, bind points and recall | Wear from use: a weapon loses 1% per 40 hits it lands; an armor piece loses 1% per 40 hits its wearer takes, the pieces in turn. | designed, to tune |
 | Inventory and vendors | A vendor with no archived page sells its filtered generated stock | guess (replaced vendor by vendor as pages are found) |
+| Inventory and vendors | Item use (ClientItemUse, `docs/research/2026-10-16-item-use.md`) | NF deviation (consume after the cast starts), guess (charge defaults) |
 | Loot | A ranked creature whose Creature2 row names no model (model_info_id 0) is a "humanoid" for loot; unranked objects still drop nothing. | guess |
 | Loot | Credits per kill | designed, to tune (replaces KillLoot's 2 + level^1.6 x 2 x weight) |
 | Loot | Per-tier chances | designed, to tune |

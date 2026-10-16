@@ -140,21 +140,20 @@ defmodule BezgelorWorld.Sweep.Audit do
       else: [reason("giver_no_spawn", "blocked", "givers #{names(givers)} have no spawn", givers: givers)]
   end
 
-  # A quest nobody gives. Quest2.preq_item names an item whose use or pickup starts it in the client's design;
-  # no server code starts a quest from an item.
+  # A quest nobody gives. Quest2.preq_item names an item whose use starts it (Item2 quest2IdActivation): the
+  # player accepts it from the bag (ClientQuestAccept with the item's location, Zone.PlayerQuests.accept/5).
+  # An item that does not name this quest does not start it.
   defp no_giver_reason([], false, info) do
     case Info.field(info, :preq_item) do
       0 ->
         [reason("no_giver", "blocked", "no creature gives this quest (no questIdGiven), it is not communicator-received and no item starts it")]
 
       item ->
-        name =
-          case Store.get(:items, item) do
-            {:ok, i} -> Knowledge.text(Map.get(i, :name_text_id))
-            _ -> nil
-          end
-
-        [reason("item_start_unhandled", "blocked", "the quest is started by item #{item} (#{name || "?"}) (Quest2.preq_item); no creature gives it and no code starts a quest from an item", item: item)]
+        if Store.item_quest_activation(item) == info.id do
+          []
+        else
+          [reason("item_start_unhandled", "blocked", "the quest's Quest2.preq_item #{item} (#{item_name(item)}) does not name it in Item2 quest2IdActivation; no creature gives it", item: item)]
+        end
     end
   end
 
@@ -189,14 +188,10 @@ defmodule BezgelorWorld.Sweep.Audit do
   end
 
   defp pushed_item_reasons(info) do
-    Enum.flat_map(Info.pushed_items(info), fn {item_id, n} ->
+    Enum.flat_map(Info.pushed_items(info), fn {item_id, _n} ->
       cond do
         not match?({:ok, _}, Store.get(:items, item_id)) ->
           [reason("pushed_item_missing", "blocked", "pushed item #{item_id} is not an Item2 row", item: item_id)]
-
-        # Quest.ItemRewards ignores a count below 1: the item is never put in the bag.
-        n < 1 ->
-          [reason("pushed_item_zero_count", "at_risk", "pushed item #{item_id} (#{item_name(item_id)}) has count 0 in Quest2; Quest.ItemRewards gives nothing for a count below 1", item: item_id)]
 
         true ->
           []

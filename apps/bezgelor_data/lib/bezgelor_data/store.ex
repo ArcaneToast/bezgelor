@@ -291,6 +291,7 @@ defmodule BezgelorData.Store do
     :generic_unlock_entries,
     :generic_unlock_sets,
     :item_generic_unlocks,
+    :item_quest_activations,
     :reward_properties,
     :reward_property_premium_modifiers,
     # Costumes, dyes and vanity pets (DyeColorRamp, ItemDisplay dye channels, PetFlair)
@@ -1681,6 +1682,30 @@ defmodule BezgelorData.Store do
     end
   end
 
+  @doc """
+  The quest `item_id` starts when used (Item2 `quest2IdActivation`; the client offers it
+  as a quest giver, NexusForever `QuestManager.QuestAdd(questId, item)`); 0 when it starts none.
+  """
+  @spec item_quest_activation(non_neg_integer()) :: non_neg_integer()
+  def item_quest_activation(item_id) do
+    case get(:item_quest_activations, item_id) do
+      {:ok, %{quest2IdActivation: id}} -> id
+      _ -> 0
+    end
+  end
+
+  @doc """
+  The quest `item_id` needs to be Accepted for its use (Item2 `quest2IdActivationRequired`); 0 when
+  it needs none.
+  """
+  @spec item_quest_activation_required(non_neg_integer()) :: non_neg_integer()
+  def item_quest_activation_required(item_id) do
+    case get(:item_quest_activations, item_id) do
+      {:ok, %{quest2IdActivationRequired: id}} -> id
+      _ -> 0
+    end
+  end
+
   @doc "DyeColorRamp row (`flags`, `rampIndex`, `costMultiplier`, `prerequisiteId`) by id."
   @spec get_dye_color_ramp(non_neg_integer()) :: {:ok, map()} | :error
   def get_dye_color_ramp(id), do: get(:dye_color_ramps, id)
@@ -2504,6 +2529,7 @@ defmodule BezgelorData.Store do
       fn -> load_client_table(:generic_unlock_entries, "GenericUnlockEntry.json", "genericunlockentry") end,
       fn -> load_client_table(:generic_unlock_sets, "GenericUnlockSet.json", "genericunlockset") end,
       fn -> load_client_table(:item_generic_unlocks, "Item2GenericUnlock.json", "item2genericunlock") end,
+      fn -> load_client_table(:item_quest_activations, "Item2QuestActivation.json", "item2questactivation") end,
       fn -> load_client_table(:reward_properties, "RewardProperty.json", "rewardproperty") end,
       fn ->
         load_client_table(

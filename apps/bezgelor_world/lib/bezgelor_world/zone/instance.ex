@@ -454,9 +454,9 @@ defmodule BezgelorWorld.Zone.Instance do
   # Quests (NexusForever QuestManager, see BezgelorWorld.Zone.PlayerQuests).
   # Non-blocking; results go to the player as quest packets.
 
-  @doc "ClientQuestAccept: accept `quest_id` (`location` 300 = not from an item)."
-  def quest_accept({zone_id, instance_id}, guid, quest_id, location \\ 300),
-    do: GenServer.cast(via_tuple(zone_id, instance_id), {:quest_accept, guid, quest_id, location})
+  @doc "ClientQuestAccept: accept `quest_id` (`location` 300 = not from an item, else the item at `location` / `bag_index`)."
+  def quest_accept({zone_id, instance_id}, guid, quest_id, location \\ 300, bag_index \\ 0),
+    do: GenServer.cast(via_tuple(zone_id, instance_id), {:quest_accept, guid, quest_id, location, bag_index})
 
   @doc "ClientQuestShare: offer `quest_id` to the player's group (BezgelorWorld.Group.QuestShare)."
   def quest_share({zone_id, instance_id}, guid, quest_id),
@@ -1402,10 +1402,10 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   @impl true
-  def handle_cast({:quest_accept, guid, quest_id, location}, state) do
+  def handle_cast({:quest_accept, guid, quest_id, location, bag_index}, state) do
     {:noreply,
      update_quests(state, guid, fn info, entity ->
-       PlayerQuests.accept(info, quest_id, location, quest_ctx(state, entity, info))
+       PlayerQuests.accept(info, quest_id, location, quest_ctx(state, entity, info), bag_index)
      end)}
   end
 
@@ -3749,6 +3749,10 @@ defmodule BezgelorWorld.Zone.Instance do
       max_shield: PlayerResources.shield_max(info)
     })
     |> Map.put(:stealthed?, PlayerAuras.stealthed?(info))
+    # InSubZone (26) reads the WorldZone the client last reported (ClientZoneChange, else the saved one);
+    # ItemOnCharacter (14) loads the saved inventory of the character when it is asked.
+    |> Map.put(:world_zone_id, info[:world_zone_id] || Map.get(info.character, :world_zone_id))
+    |> Map.put(:character_id, Map.get(info.character, :id))
   end
 
   # A VitalModifier on a player: store the new value and tell everyone (the
@@ -4126,6 +4130,8 @@ defmodule BezgelorWorld.Zone.Instance do
     |> ActivityHooks.zone_entered(guid, world_zone_id, &script_effect/2)
     |> PathHooks.zone_entered(guid, world_zone_id, &script_effect/2)
     |> update_quests(guid, fn info, entity ->
+      info = Map.put(info, :world_zone_id, world_zone_id)
+
       PlayerQuests.zone_entered(info, state.zone_id, world_zone_id, %{
         unit: player_unit(entity, info)
       })

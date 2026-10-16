@@ -80,6 +80,61 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       persists while 38825 holds: event 852 on team 1, in combat.
       119 and 200 are decoded in the registry but stay unhandled: what the
       client's objective objects return for them is not known.
+    * 14 ItemOnCharacter ("Inventory requirement not met") - the item `value` is on the
+      character (Equal) or is not (NotEqual); any other comparison is false. The
+      client's function (WildStar64.exe 0x14049d200, vtable slot 0x128 of the
+      manager) calls its inventory's `FUN_1403ac590(inventory, 0x303, item)`, which
+      scans the item containers selected by the flags (0x303: the first two
+      containers and containers 8 and 9) for the item id and answers a bool, and
+      reads `objectId` nowhere (it is 0 in the rows, `value` the item: 81325, 40685,
+      ...). NexusForever names it and has no check. The server reads the equipped items
+      and the bags (`:items`, or the unit's `:character_id`, whose saved inventory is
+      loaded when a condition of this type is evaluated); the bank is not counted.
+    * 22, 23, 33, 34, 35, 36 QuestObjective0 to QuestObjective5 ("Quest objective
+      requirements not met") - the progress of objective 0 to 5 of the quest `objectId`,
+      compared with `value` by any comparison. The client's function (0x14049f4d0, slot
+      0x408, the selector 0 to 5 passed by the switch cases 0x16, 0x17, 0x21-0x24) looks
+      the quest up, takes the objective's goal if the quest is Completed (state 3,
+      FUN_140551840) and its progress otherwise (FUN_1406113b0), 0 for a quest the
+      player does not have, and runs the generic compare. The data agrees: type 23
+      has 379 conditions, `value` 0 to 5, 291 of them Equal. Needs the quest log
+      (`:quests`).
+    * 26 InSubZone ("Incorrect zone") - the player is in WorldZone `value` or in a zone
+      inside it (Equal), or is not (NotEqual); `objectId` is 0 in every row. The client's
+      function (0x14049e680, slot 0x2a0) calls FUN_1403c92e0(value): true when the current
+      zone id (client state +0x74ec) is `value`, else it walks the current WorldZone row's
+      parent (field 2, `parentZoneId`) up until it meets `value`. Any other comparison is
+      false. The zone is the unit's `:world_zone_id` (ClientZoneChange's zone, set by the zone
+      instance); the parent chain is `BezgelorData.Store` `:zones` `parent_zone_id`.
+      NexusForever names the type and has no check.
+    * 37 RandomPercent ("Random check: Failed") - a roll of 1 to 100 compared with `value`
+      (the 117 rows are all comparison 6, "<=": a `value`% chance). The client (case 0x25 of
+      the switch) draws a double from its random source, multiplies it by the constant
+      -100.0 (0x140b7a280) and compares `1 - (int)` of that, which is 1 to 100, with
+      `value`. The roll is `:random_roll` on the unit (tests), else uniform. NexusForever
+      names it and has no check.
+    * 68 QuestObjective ("Quest objective requirement not met") - objective `value` (an
+      index) of the quest `objectId` is complete (Equal) or not (NotEqual); any other
+      comparison is false. The client's function (0x14049f460, slot 0x400) looks the quest up
+      and asks FUN_1405510d0(quest, index): true for a Completed quest, else the objective's
+      bit in the quest's progress record; no quest, or an index past the objectives, is false.
+      2,132 conditions, `value` 0 to 5, 1,431 Equal and 701 NotEqual. Needs the quest log
+      (`:quests`).
+    * 102 SpellEffect102 ("Spell effect requirements not met") - the unit has the spell
+      effect `objectId` active (Equal) or has not (NotEqual); any other comparison is false.
+      The client's function (case 0x66, FUN_1404a4fe0) walks the unit's list at +0x15d0 and
+      compares each entry's id (vtable +0x30) with `objectId`; `value` isn't read. The
+      ids are Spell4Effects ids, not Spell4 ids: 226 of the 290 distinct `objectId`s are
+      Spell4Effects rows, only 34 are Spell4 ids (chance overlap in the low range), and
+      where `value` is set it is the effect's own spell (row 5671: objectId 45137, a Spell4Effects
+      row of Spell4 27173, `value` 27173). The server reads "the unit is under the effect's
+      Spell4" (`:auras`), so an instant effect is never active.
+    * 27 InTriggerVolume, 69 ChallengeRequirement, 160 Challenge160 and 293 Unknown293
+      stay unhandled (see the registry entries): 27's slot in the client's manager is an
+      empty stub that returns 0 (0x140001ba0) and 224 of the 318 distinct values name no
+      WorldLocation2 row, so there is no volume table to test; 69 and 160 read fields of the
+      client's challenge objects (+0x30 and +0x14, FUN_14048d530 / FUN_14049fbe0) whose meaning
+      is not known; 293 reads a player statistic array by `objectId` (15 in the one row).
     * 133 Item2Family, 134 Item2Category and 137 item level (the item's power level)
       on a unit that carries an `:item` - the achievements for salvaging items of
       some family, category and level hold such a prerequisite as their objective.
@@ -92,6 +147,12 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   require Logger
 
   @type_level 1
+  @type_item_on_character 14
+  @type_quest_objective_progress [22, 23, 33, 34, 35, 36]
+  @type_in_sub_zone 26
+  @type_random_percent 37
+  @type_quest_objective 68
+  @type_spell_effect 102
   @type_tradeskill_profession 19
   @type_race 2
   @type_class 3
@@ -154,7 +215,12 @@ defmodule BezgelorWorld.Spell.Prerequisite do
                    @type_faction,
                    @type_base_faction,
                    @type_spell_stack,
-                 ])
+                   @type_item_on_character,
+                   @type_in_sub_zone,
+                   @type_random_percent,
+                   @type_quest_objective,
+                   @type_spell_effect
+                 ] ++ @type_quest_objective_progress)
 
   # PrerequisiteComparison as the client's evaluator reads it (WildStar64.exe
   # 1.7.8.16042, FUN_1404a2090 and its float twin FUN_1404a2010, called as
@@ -386,6 +452,73 @@ defmodule BezgelorWorld.Spell.Prerequisite do
     end
   end
 
+  # ItemOnCharacter (14): the item `value` is equipped or in the bags.
+  defp condition_met?({@type_item_on_character, comparison, _object_id, item_id}, unit) do
+    case item_ids(unit) do
+      nil ->
+        :unhandled
+
+      items ->
+        has? = item_id in items
+
+        case comparison do
+          @equal -> has?
+          @not_equal -> not has?
+          _ -> false
+        end
+    end
+  end
+
+  # InSubZone (26): the unit's WorldZone is `value` or inside it.
+  defp condition_met?({@type_in_sub_zone, comparison, _object_id, zone_id}, %{world_zone_id: current})
+       when is_integer(current) do
+    inside? = zone_id in zone_and_parents(current, 0)
+
+    case comparison do
+      @equal -> inside?
+      @not_equal -> not inside?
+      _ -> false
+    end
+  end
+
+  # RandomPercent (37): a roll of 1 to 100 against `value`.
+  defp condition_met?({@type_random_percent, comparison, _object_id, value}, unit),
+    do: compare_value(comparison, Map.get(unit, :random_roll) || :rand.uniform(100), value)
+
+  # QuestObjective (68): objective index `value` of quest `objectId` is complete.
+  defp condition_met?({@type_quest_objective, comparison, quest_id, index}, %{quests: log}) do
+    complete? = BezgelorWorld.Quest.QuestLog.objective_complete?(log, quest_id, index)
+
+    case comparison do
+      @equal -> complete?
+      @not_equal -> not complete?
+      _ -> false
+    end
+  end
+
+  # QuestObjective0-5 (22, 23, 33-36): the progress of objective 0-5 of quest `objectId`.
+  defp condition_met?({type, comparison, quest_id, value}, %{quests: log})
+       when type in @type_quest_objective_progress do
+    index = Enum.find_index(@type_quest_objective_progress, &(&1 == type))
+    compare_value(comparison, BezgelorWorld.Quest.QuestLog.objective_progress(log, quest_id, index), value)
+  end
+
+  # SpellEffect102: the Spell4Effects row `objectId` is active on the unit, that is its Spell4 is an
+  # aura of the unit.
+  defp condition_met?({@type_spell_effect, comparison, effect_id, _value}, unit) do
+    active? =
+      case Store.get(:spell4_effects, effect_id) do
+        {:ok, %{spellId: spell4_id}} -> spell4_id in Map.get(unit, :auras, [])
+        _ -> false
+      end
+
+    case comparison do
+      @equal -> active?
+      @not_equal -> not active?
+      _ -> false
+    end
+  end
+
   # NexusForever PrerequisiteCheckLevel / Race / Class (race and class are on
   # the units quest checks build, see Zone.PlayerQuests).
   defp condition_met?({@type_level, comparison, _object_id, value}, %{level: level})
@@ -464,6 +597,31 @@ defmodule BezgelorWorld.Spell.Prerequisite do
     Logger.debug("Unhandled prerequisite type #{type}")
     :unhandled
   end
+
+  # A WorldZone and the zones it is inside (parentZoneId), the zone itself first.
+  defp zone_and_parents(0, _depth), do: []
+  defp zone_and_parents(_zone_id, 16), do: []
+
+  defp zone_and_parents(zone_id, depth) do
+    case Store.get(:zones, zone_id) do
+      {:ok, %{parent_zone_id: parent}} when is_integer(parent) and parent > 0 ->
+        [zone_id | zone_and_parents(parent, depth + 1)]
+
+      _ ->
+        [zone_id]
+    end
+  end
+
+  # The item ids on the character: `:items` (a set), else the saved inventory of `:character_id`.
+  defp item_ids(%{items: items}), do: items
+
+  defp item_ids(%{character_id: id}) when is_integer(id) do
+    model = BezgelorWorld.Inventory.load(id)
+
+    for {location, bag} <- model.bags, location in [0, 1], {_index, item} <- bag.items, into: MapSet.new(), do: item.item_id
+  end
+
+  defp item_ids(_unit), do: nil
 
   # A unit without :aura_stacks: each aura it lists counts 1.
   defp stacks_from_auras(unit) do
