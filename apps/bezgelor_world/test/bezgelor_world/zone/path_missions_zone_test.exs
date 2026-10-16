@@ -285,6 +285,30 @@ defmodule BezgelorWorld.Zone.PathMissionsZoneTest do
       refute_receive {:sent, :server_path_mission_update, _, _}, 1_000
     end
 
+    test "ClientActivateUnitCast on a checklist unit counts it once (Demolition 3172, Algoroc)" do
+      # Units with an activate spell reach the zone as :cast (unit_activated), not :plain:
+      # their path credit must still flow, and a unit counts once for a checklist.
+      id = 9_101_015
+      {zone, guid} = start(0, id, 13)
+      beacon = spawn_beacon(zone, 53_241)
+      Instance.activate_unit(zone, guid, beacon, :plain)
+      assert %{completed: false, flags: 0, state: 1} = await_mission(3172)
+
+      first = spawn_beacon(zone, 53_242)
+      second = spawn_beacon(zone, 53_242)
+
+      Instance.activate_unit(zone, guid, first, :cast)
+      assert %{id: 3172, completed: false, flags: 0b1} = await_mission(3172)
+
+      # The same unit again: no progress, no update.
+      Instance.activate_unit(zone, guid, first, :cast)
+      refute_receive {:sent, :server_path_mission_update, _, _}, 1_000
+
+      Instance.activate_unit(zone, guid, second, :cast)
+      assert %{id: 3172, completed: false, flags: 0b11} = await_mission(3172)
+      assert MemoryStore.dump(id).missions[3172].objective_flags == 0b11
+    end
+
     test "a spiderbot killed before the beacon counts nothing and leaves the beacon usable" do
       # The tester's second case (2026-10-14): a kill first started the mission silently,
       # and the client took the beacon's activation away.
