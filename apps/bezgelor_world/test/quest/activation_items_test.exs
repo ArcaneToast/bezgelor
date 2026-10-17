@@ -32,11 +32,22 @@ defmodule BezgelorWorld.Quest.ActivationItemsTest do
 
   setup do
     {:ok, account} =
-      Accounts.create_account("activation#{System.unique_integer([:positive])}@test.com", "password123")
+      Accounts.create_account(
+        "activation#{System.unique_integer([:positive])}@test.com",
+        "password123"
+      )
 
     realm =
       List.first(Realms.list_realms()) ||
-        elem(Realms.create_realm(%{name: "Activation", address: "127.0.0.1", port: 24000, type: :pve}), 1)
+        elem(
+          Realms.create_realm(%{
+            name: "Activation",
+            address: "127.0.0.1",
+            port: 24000,
+            type: :pve
+          }),
+          1
+        )
 
     {:ok, character} =
       Characters.create_character(account.id, %{
@@ -83,7 +94,14 @@ defmodule BezgelorWorld.Quest.ActivationItemsTest do
     char = %{id: character.id, class: 1, race: 1, level: 11, total_xp: 0, faction_id: 167}
     :ok = Instance.enter({world_id, 1}, entity, char, fake_connection())
 
-    state = %{session_data: %{character_id: character.id, world_id: world_id, instance_id: 1, entity_guid: guid}}
+    state = %{
+      session_data: %{
+        character_id: character.id,
+        world_id: world_id,
+        instance_id: 1,
+        entity_guid: guid
+      }
+    }
 
     {:ok, character: character, state: state, zone: {world_id, 1}, guid: guid}
   end
@@ -127,7 +145,10 @@ defmodule BezgelorWorld.Quest.ActivationItemsTest do
   defp bag_items(character_id), do: BezgelorDb.Inventory.get_items(character_id, :bag)
 
   defp item_count(character_id, item_id) do
-    for i <- bag_items(character_id), i.item_id == item_id, reduce: 0, do: (acc -> acc + i.quantity)
+    for i <- bag_items(character_id),
+        i.item_id == item_id,
+        reduce: 0,
+        do: (acc -> acc + i.quantity)
   end
 
   defp objective(character_id, index) do
@@ -229,7 +250,9 @@ defmodule BezgelorWorld.Quest.ActivationItemsTest do
     Process.sleep(300)
     assert item_count(character.id, @item) == 1
 
-    shacks = for {creature_id, n} <- Enum.with_index(@shacks, 1), do: spawn_creature(zone, creature_id, offset(@pos, n))
+    shacks =
+      for {creature_id, n} <- Enum.with_index(@shacks, 1),
+          do: spawn_creature(zone, creature_id, offset(@pos, n))
 
     # The first shack: the grenade credits objective 0.
     use_on(state, character.id, Enum.at(shacks, 0))
@@ -244,7 +267,9 @@ defmodule BezgelorWorld.Quest.ActivationItemsTest do
 
     # The other two shacks complete the objective, and the quest.
     for index <- [1, 2] do
-      use_until(state, character.id, Enum.at(shacks, index), fn -> objective(character.id, 0) >= index + 1 end)
+      use_until(state, character.id, Enum.at(shacks, index), fn ->
+        objective(character.id, 0) >= index + 1
+      end)
     end
 
     assert objective(character.id, 0) == 3
