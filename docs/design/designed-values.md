@@ -1199,6 +1199,26 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   "By Leaps and Bounds", faction 219, collected "by jumping through" them;
   activation added after the day-one run). Where: `zone/player_quests.ex`
   `quest_drops/2`, `activated/2`. Status: designed.
+- **A quest-gated item nothing supplies is given on accept** (designed): an Item2 whose
+  `quest2IdActivationRequired` names a quest, whose ItemSpecial casts a spell when the
+  item is used (`spell4IdOnActivate`), and which no table hands the player any other way
+  (no quest's `pushed_itemId*`, no Quest2Reward of type Item, no CollectItem or
+  ObtainSchematic objective's item). The server gives one on accept, once: a player who
+  already has it gets no second one, and completion takes it with the quest's other
+  items. Basis: some quest units have no activation of their own, and the only way to use
+  them is an item the quest's own text names; 74 such items exist and the tables name no
+  source for any of them. "Fiery Vengeance" (4743, level 11) asks to burn three Cartel
+  Slaver Shacks (ActivateTargetGroupChecklist 6553, TargetGroup 2187 = 17397/17398/17399,
+  no activate spell); its text says to use incendiary grenades, Item2 12444, whose
+  ItemSpecial 4363 casts Spell4 26663 with one Activate (type 7) effect on the target -
+  the server path for that works (`ItemUseHandler` -> `Caster` -> `PlayerQuests.activated/3`),
+  but nothing gave the player the item. How many a quest needs, and whether retail handed
+  it out another way, the client tables do not say; one is enough because the quest's
+  objectives only need one unit used each, and the item is a clicky with no charges.
+  Where: `bezgelor_data/store.ex` `load_quest_activation_items/0` and
+  `quest_activation_items/1` (the set is computed once at load), `quest/quest_log.ex`
+  `add/2` (`{:supply_item, ...}`) and `complete/5`, `quest/item_rewards.ex`
+  `handle/4`. Status: designed.
 - **Turn-in takes the collected items** (NF doesn't). Where:
   `quest/quest_log.ex` `complete/5`. Status: NF deviation.
 - **CollectItem progress is the bag count** and can fall while the quest is

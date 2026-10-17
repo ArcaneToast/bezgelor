@@ -2670,6 +2670,16 @@ defmodule BezgelorData.Store do
     Logger.info("Game data loaded in #{total_time}ms: #{inspect(stats())}")
   end
 
+  @doc """
+  Recompute `quest_activation_items/1` from the loaded tables. Used at start-up; the
+  tests that check the rule with made-up rows call it too. Safe to call again.
+  """
+  @spec reload_quest_activation_items() :: :ok
+  def reload_quest_activation_items do
+    load_quest_activation_items()
+    :ok
+  end
+
   # Quest-gated items nothing else supplies (a design, see `quest_activation_items/1`):
   # an item whose Item2 `quest2IdActivationRequired` names a quest, whose ItemSpecial
   # casts a spell when it is used, and which no table gives the player any other way.
