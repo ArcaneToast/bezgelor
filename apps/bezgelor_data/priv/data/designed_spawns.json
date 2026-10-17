@@ -491,6 +491,31 @@
    "world_id": 22,
    "creature_id": 9768,
    "position": [
+    -5696.448,
+    -999.34,
+    120.746
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 490,
+   "display_info": 27794,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 8,
+   "respawn_time_ms": 60000,
+   "quest_id": 3160,
+   "role": "activate",
+   "name": "Ship Engine",
+   "basis": "top-up to count 2 for objective 4114 (marker WorldLocation2 6930)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 9768,
+   "position": [
     -5677.155,
     -999.34,
     120.746
@@ -1966,6 +1991,106 @@
    "world_id": 22,
    "creature_id": 24666,
    "position": [
+    -2633.767,
+    -919.288,
+    -1533.926
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1232,
+   "display_info": 26808,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 5666,
+   "role": "activate",
+   "name": "Captured Farmhand Egg Sac",
+   "basis": "top-up to count 5 for objective 8434 (marker WorldLocation2 18112)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 24666,
+   "position": [
+    -2633.767,
+    -919.288,
+    -1530.4
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1232,
+   "display_info": 26808,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 5666,
+   "role": "activate",
+   "name": "Captured Farmhand Egg Sac",
+   "basis": "top-up to count 5 for objective 8434 (marker WorldLocation2 18112)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 24666,
+   "position": [
+    -2630.413,
+    -919.288,
+    -1535.016
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1232,
+   "display_info": 26808,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 5666,
+   "role": "activate",
+   "name": "Captured Farmhand Egg Sac",
+   "basis": "top-up to count 5 for objective 8434 (marker WorldLocation2 18112)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 24666,
+   "position": [
+    -2630.413,
+    -919.288,
+    -1529.31
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1232,
+   "display_info": 26808,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 5666,
+   "role": "activate",
+   "name": "Captured Farmhand Egg Sac",
+   "basis": "top-up to count 5 for objective 8434 (marker WorldLocation2 18112)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 24666,
+   "position": [
     -2628.34,
     -919.288,
     -1532.163
@@ -2364,6 +2489,156 @@
   },
   {
    "world_id": 22,
+   "creature_id": 26910,
+   "position": [
+    -4427.73,
+    -968.342,
+    -618.158
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 637,
+   "display_info": 21574,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 10,
+   "respawn_time_ms": 60000,
+   "quest_id": 6037,
+   "role": "activate",
+   "name": "Councilor Vaelen",
+   "basis": "top-up to count 7 for objective 9195 (marker WorldLocation2 20338)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 26911,
+   "position": [
+    -4433.433,
+    -968.342,
+    -619.459
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 637,
+   "display_info": 26045,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 10,
+   "respawn_time_ms": 60000,
+   "quest_id": 6037,
+   "role": "activate",
+   "name": "Firewalker Guard",
+   "basis": "top-up to count 7 for objective 9195 (marker WorldLocation2 20338)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 26912,
+   "position": [
+    -4431.398,
+    -968.342,
+    -621.082
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 637,
+   "display_info": 30354,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 10,
+   "respawn_time_ms": 60000,
+   "quest_id": 6037,
+   "role": "activate",
+   "name": "Firewalker Guard",
+   "basis": "top-up to count 7 for objective 9195 (marker WorldLocation2 20338)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 26917,
+   "position": [
+    -4433.433,
+    -968.342,
+    -616.856
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 637,
+   "display_info": 26003,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 10,
+   "respawn_time_ms": 60000,
+   "quest_id": 6037,
+   "role": "activate",
+   "name": "Abandoned Coins",
+   "basis": "top-up to count 7 for objective 9195 (marker WorldLocation2 20338)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 26932,
+   "position": [
+    -4428.86,
+    -968.342,
+    -615.812
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 637,
+   "display_info": 26007,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 10,
+   "respawn_time_ms": 60000,
+   "quest_id": 6037,
+   "role": "activate",
+   "name": "Vaelen's Holoprojector",
+   "basis": "top-up to count 7 for objective 9195 (marker WorldLocation2 20338)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 26953,
+   "position": [
+    -4431.398,
+    -968.342,
+    -615.233
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 637,
+   "display_info": 26083,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 10,
+   "respawn_time_ms": 60000,
+   "quest_id": 6037,
+   "role": "activate",
+   "name": "Cage Door",
+   "basis": "top-up to count 7 for objective 9195 (marker WorldLocation2 20338)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
    "creature_id": 33776,
    "position": [
     -4424.764,
@@ -2564,6 +2839,106 @@
   },
   {
    "world_id": 22,
+   "creature_id": 30616,
+   "position": [
+    -3293.041,
+    -786.207,
+    -3823.222
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 388,
+   "display_info": 30354,
+   "faction1": 508,
+   "faction2": 508,
+   "level": 7,
+   "respawn_time_ms": 60000,
+   "quest_id": 6575,
+   "role": "activate",
+   "name": "Injured Radiant Guard",
+   "basis": "top-up to count 6 for objective 10358 (marker WorldLocation2 23637)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30617,
+   "position": [
+    -3192.31,
+    -807.462,
+    -3574.802
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 388,
+   "display_info": 30967,
+   "faction1": 508,
+   "faction2": 508,
+   "level": 7,
+   "respawn_time_ms": 60000,
+   "quest_id": 6575,
+   "role": "activate",
+   "name": "Injured Radiant Guard",
+   "basis": "top-up to count 6 for objective 10358 (marker WorldLocation2 23638)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30619,
+   "position": [
+    -3263.217,
+    -797.089,
+    -3690.496
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 388,
+   "display_info": 25691,
+   "faction1": 508,
+   "faction2": 508,
+   "level": 7,
+   "respawn_time_ms": 60000,
+   "quest_id": 6575,
+   "role": "activate",
+   "name": "Injured Radiant Guard",
+   "basis": "top-up to count 6 for objective 10358 (marker WorldLocation2 23639)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30621,
+   "position": [
+    -3317.041,
+    -786.207,
+    -3823.222
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 388,
+   "display_info": 26285,
+   "faction1": 508,
+   "faction2": 508,
+   "level": 7,
+   "respawn_time_ms": 60000,
+   "quest_id": 6575,
+   "role": "activate",
+   "name": "Injured Radiant Guard",
+   "basis": "top-up to count 6 for objective 10358 (marker WorldLocation2 23637)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
    "creature_id": 31918,
    "position": [
     -2412.221,
@@ -2616,6 +2991,31 @@
    "world_id": 22,
    "creature_id": 30817,
    "position": [
+    -3388.316,
+    -774.672,
+    -3266.293
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 396,
+   "display_info": 22054,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 6576,
+   "role": "activate",
+   "name": "Primal Storm Emitter",
+   "basis": "top-up to count 13 for objective 10373 (marker WorldLocation2 23694)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30817,
+   "position": [
     -3382.316,
     -774.672,
     -3255.901
@@ -2635,6 +3035,31 @@
    "role": "activate",
    "name": "Primal Storm Emitter",
    "basis": "objective 10373 marker WorldLocation2 23694 (activate of 12)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30818,
+   "position": [
+    -3579.688,
+    -766.049,
+    -3283.783
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 396,
+   "display_info": 22054,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 6576,
+   "role": "activate",
+   "name": "Primal Storm Emitter",
+   "basis": "top-up to count 13 for objective 10373 (marker WorldLocation2 23696)",
    "provenance": "derived"
   },
   {
@@ -2860,6 +3285,56 @@
    "role": "activate",
    "name": "Mistclaw's Trail",
    "basis": "objective 14166 marker WorldLocation2 23848 (activate of 1)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30307,
+   "position": [
+    -2551.736,
+    -800.194,
+    -3757.986
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1901,
+   "display_info": 22556,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 6587,
+   "role": "activate",
+   "name": "Dominion Supplies",
+   "basis": "top-up to count 3 for objective 11564 (marker WorldLocation2 24531)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30307,
+   "position": [
+    -2551.736,
+    -800.194,
+    -3752.79
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1901,
+   "display_info": 22556,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 6587,
+   "role": "activate",
+   "name": "Dominion Supplies",
+   "basis": "top-up to count 3 for objective 11564 (marker WorldLocation2 24531)",
    "provenance": "derived"
   },
   {
@@ -3816,6 +4291,156 @@
    "world_id": 22,
    "creature_id": 32560,
    "position": [
+    -2399.243,
+    -696.768,
+    -2503.459
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2508,
+   "display_info": 22265,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 6893,
+   "role": "activate",
+   "name": "Webwood Larva",
+   "basis": "top-up to count 7 for objective 12589 (marker WorldLocation2 25107)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 32560,
+   "position": [
+    -2399.243,
+    -696.768,
+    -2493.046
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2508,
+   "display_info": 22265,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 6893,
+   "role": "activate",
+   "name": "Webwood Larva",
+   "basis": "top-up to count 7 for objective 12589 (marker WorldLocation2 25107)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 32560,
+   "position": [
+    -2391.101,
+    -696.768,
+    -2509.951
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2508,
+   "display_info": 22265,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 6893,
+   "role": "activate",
+   "name": "Webwood Larva",
+   "basis": "top-up to count 7 for objective 12589 (marker WorldLocation2 25107)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 32560,
+   "position": [
+    -2391.101,
+    -696.768,
+    -2486.553
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2508,
+   "display_info": 22265,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 6893,
+   "role": "activate",
+   "name": "Webwood Larva",
+   "basis": "top-up to count 7 for objective 12589 (marker WorldLocation2 25107)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 32560,
+   "position": [
+    -2380.949,
+    -696.768,
+    -2507.634
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2508,
+   "display_info": 22265,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 6893,
+   "role": "activate",
+   "name": "Webwood Larva",
+   "basis": "top-up to count 7 for objective 12589 (marker WorldLocation2 25107)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 32560,
+   "position": [
+    -2380.949,
+    -696.768,
+    -2488.87
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2508,
+   "display_info": 22265,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 6893,
+   "role": "activate",
+   "name": "Webwood Larva",
+   "basis": "top-up to count 7 for objective 12589 (marker WorldLocation2 25107)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 32560,
+   "position": [
     -2376.431,
     -696.768,
     -2498.252
@@ -3866,6 +4491,56 @@
    "world_id": 22,
    "creature_id": 33043,
    "position": [
+    -3392.13,
+    -753.734,
+    -2998.315
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 389,
+   "display_info": 25351,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 6915,
+   "role": "activate",
+   "name": "Irradiated Bio-Mech Minerals",
+   "basis": "top-up to count 7 for objective 12741 (marker WorldLocation2 25247)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 33043,
+   "position": [
+    -3392.13,
+    -753.734,
+    -2977.531
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 389,
+   "display_info": 25351,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 6915,
+   "role": "activate",
+   "name": "Irradiated Bio-Mech Minerals",
+   "basis": "top-up to count 7 for objective 12741 (marker WorldLocation2 25247)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 33043,
+   "position": [
     -3374.13,
     -753.734,
     -2987.923
@@ -3885,6 +4560,81 @@
    "role": "activate",
    "name": "Irradiated Bio-Mech Minerals",
    "basis": "objective 12741 marker WorldLocation2 25247 (activate of 7)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 33043,
+   "position": [
+    -3072.651,
+    -778.208,
+    -2939.324
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 389,
+   "display_info": 25351,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 6915,
+   "role": "activate",
+   "name": "Irradiated Bio-Mech Minerals",
+   "basis": "top-up to count 7 for objective 12741 (marker WorldLocation2 25232)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 33043,
+   "position": [
+    -3060.651,
+    -778.208,
+    -2951.324
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 389,
+   "display_info": 25351,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 6915,
+   "role": "activate",
+   "name": "Irradiated Bio-Mech Minerals",
+   "basis": "top-up to count 7 for objective 12741 (marker WorldLocation2 25232)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 33043,
+   "position": [
+    -3060.651,
+    -778.208,
+    -2927.324
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 389,
+   "display_info": 25351,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 6915,
+   "role": "activate",
+   "name": "Irradiated Bio-Mech Minerals",
+   "basis": "top-up to count 7 for objective 12741 (marker WorldLocation2 25232)",
    "provenance": "derived"
   },
   {
@@ -3916,6 +4666,81 @@
    "world_id": 22,
    "creature_id": 34235,
    "position": [
+    -2823.512,
+    -799.745,
+    -3024.511
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 410,
+   "display_info": 21886,
+   "faction1": 1002,
+   "faction2": 1002,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 6918,
+   "role": "activate",
+   "name": "Spotted Splorg{p:Spotted Splorg}",
+   "basis": "top-up to count 10 for objective 13074 (marker WorldLocation2 26656)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 34235,
+   "position": [
+    -2811.512,
+    -799.745,
+    -3036.511
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 410,
+   "display_info": 21886,
+   "faction1": 1002,
+   "faction2": 1002,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 6918,
+   "role": "activate",
+   "name": "Spotted Splorg{p:Spotted Splorg}",
+   "basis": "top-up to count 10 for objective 13074 (marker WorldLocation2 26656)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 34235,
+   "position": [
+    -2811.512,
+    -799.745,
+    -3012.511
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 410,
+   "display_info": 21886,
+   "faction1": 1002,
+   "faction2": 1002,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 6918,
+   "role": "activate",
+   "name": "Spotted Splorg{p:Spotted Splorg}",
+   "basis": "top-up to count 10 for objective 13074 (marker WorldLocation2 26656)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 34235,
+   "position": [
     -2799.512,
     -799.745,
     -3024.511
@@ -3941,6 +4766,56 @@
    "world_id": 22,
    "creature_id": 34235,
    "position": [
+    -2678.471,
+    -788.783,
+    -3044.472
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1749,
+   "display_info": 21886,
+   "faction1": 1002,
+   "faction2": 1002,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 6918,
+   "role": "activate",
+   "name": "Spotted Splorg{p:Spotted Splorg}",
+   "basis": "top-up to count 10 for objective 13074 (marker WorldLocation2 26657)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 34235,
+   "position": [
+    -2678.471,
+    -788.783,
+    -3023.688
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1749,
+   "display_info": 21886,
+   "faction1": 1002,
+   "faction2": 1002,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 6918,
+   "role": "activate",
+   "name": "Spotted Splorg{p:Spotted Splorg}",
+   "basis": "top-up to count 10 for objective 13074 (marker WorldLocation2 26657)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 34235,
+   "position": [
     -2660.471,
     -788.783,
     -3034.08
@@ -3960,6 +4835,56 @@
    "role": "activate",
    "name": "Spotted Splorg{p:Spotted Splorg}",
    "basis": "objective 13074 marker WorldLocation2 26657 (activate of 10)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 34235,
+   "position": [
+    -2485.958,
+    -799.181,
+    -3093.325
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1749,
+   "display_info": 21886,
+   "faction1": 1002,
+   "faction2": 1002,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 6918,
+   "role": "activate",
+   "name": "Spotted Splorg{p:Spotted Splorg}",
+   "basis": "top-up to count 10 for objective 13074 (marker WorldLocation2 26658)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 34235,
+   "position": [
+    -2485.958,
+    -799.181,
+    -3072.541
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1749,
+   "display_info": 21886,
+   "faction1": 1002,
+   "faction2": 1002,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 6918,
+   "role": "activate",
+   "name": "Spotted Splorg{p:Spotted Splorg}",
+   "basis": "top-up to count 10 for objective 13074 (marker WorldLocation2 26658)",
    "provenance": "derived"
   },
   {
@@ -5764,6 +6689,81 @@
   },
   {
    "world_id": 51,
+   "creature_id": 16655,
+   "position": [
+    2961.434,
+    -815.135,
+    -4964.778
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 948,
+   "display_info": 24699,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 7,
+   "respawn_time_ms": 60000,
+   "quest_id": 4530,
+   "role": "activate",
+   "name": "Pure Loftite Vein",
+   "basis": "top-up to count 4 for objective 6170 (marker WorldLocation2 20373)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 16655,
+   "position": [
+    2964.434,
+    -815.135,
+    -4961.778
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 948,
+   "display_info": 24699,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 7,
+   "respawn_time_ms": 60000,
+   "quest_id": 4530,
+   "role": "activate",
+   "name": "Pure Loftite Vein",
+   "basis": "top-up to count 4 for objective 6170 (marker WorldLocation2 20373)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 16655,
+   "position": [
+    2967.434,
+    -815.135,
+    -4964.778
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 948,
+   "display_info": 24699,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 7,
+   "respawn_time_ms": 60000,
+   "quest_id": 4530,
+   "role": "activate",
+   "name": "Pure Loftite Vein",
+   "basis": "top-up to count 4 for objective 6170 (marker WorldLocation2 20373)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
    "creature_id": 16040,
    "position": [
     2978.994,
@@ -6366,6 +7366,56 @@
    "world_id": 51,
    "creature_id": 20404,
    "position": [
+    5056.01,
+    -903.398,
+    -2406.161
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1101,
+   "display_info": 25987,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 15,
+   "respawn_time_ms": 60000,
+   "quest_id": 4757,
+   "role": "activate",
+   "name": "Tempest Refuge Citizen",
+   "basis": "top-up to count 5 for objective 6619 (marker WorldLocation2 13444)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 20404,
+   "position": [
+    5069.426,
+    -903.398,
+    -2424.627
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1101,
+   "display_info": 25987,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 15,
+   "respawn_time_ms": 60000,
+   "quest_id": 4757,
+   "role": "activate",
+   "name": "Tempest Refuge Citizen",
+   "basis": "top-up to count 5 for objective 6619 (marker WorldLocation2 13444)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 20404,
+   "position": [
     5077.718,
     -903.398,
     -2413.215
@@ -6385,6 +7435,31 @@
    "role": "activate",
    "name": "Tempest Refuge Citizen",
    "basis": "objective 6619 marker WorldLocation2 13444 (activate of 5)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 20405,
+   "position": [
+    5056.01,
+    -903.398,
+    -2420.268
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1101,
+   "display_info": 26306,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 19,
+   "respawn_time_ms": 60000,
+   "quest_id": 4757,
+   "role": "activate",
+   "name": "Tempest Refuge Citizen",
+   "basis": "top-up to count 5 for objective 6619 (marker WorldLocation2 13444)",
    "provenance": "derived"
   },
   {
@@ -6435,6 +7510,106 @@
    "role": "talk",
    "name": "Daniel Bronson",
    "basis": "objective 6575 marker WorldLocation2 13587 (talk of 1)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 17576,
+   "position": [
+    4717.292,
+    -838.051,
+    -2662.62
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1104,
+   "display_info": 27794,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 4762,
+   "role": "activate",
+   "name": "Antitank Mine",
+   "basis": "top-up to count 5 for objective 6611 (marker WorldLocation2 12990)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 17576,
+   "position": [
+    4717.292,
+    -838.051,
+    -2656.154
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1104,
+   "display_info": 27794,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 4762,
+   "role": "activate",
+   "name": "Antitank Mine",
+   "basis": "top-up to count 5 for objective 6611 (marker WorldLocation2 12990)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 17576,
+   "position": [
+    4723.441,
+    -838.051,
+    -2664.618
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1104,
+   "display_info": 27794,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 4762,
+   "role": "activate",
+   "name": "Antitank Mine",
+   "basis": "top-up to count 5 for objective 6611 (marker WorldLocation2 12990)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 17576,
+   "position": [
+    4723.441,
+    -838.051,
+    -2654.156
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1104,
+   "display_info": 27794,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 4762,
+   "role": "activate",
+   "name": "Antitank Mine",
+   "basis": "top-up to count 5 for objective 6611 (marker WorldLocation2 12990)",
    "provenance": "derived"
   },
   {
@@ -7466,6 +8641,281 @@
    "world_id": 51,
    "creature_id": 1922,
    "position": [
+    4663.506,
+    -851.511,
+    -2806.095
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1110,
+   "display_info": 21373,
+   "faction1": 0,
+   "faction2": 0,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 4985,
+   "role": "activate",
+   "name": null,
+   "basis": "top-up to count 12 for objective 7121 (marker WorldLocation2 43543)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 1922,
+   "position": [
+    4665.114,
+    -851.511,
+    -2812.095
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1110,
+   "display_info": 21373,
+   "faction1": 0,
+   "faction2": 0,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 4985,
+   "role": "activate",
+   "name": null,
+   "basis": "top-up to count 12 for objective 7121 (marker WorldLocation2 43543)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 1922,
+   "position": [
+    4665.114,
+    -851.511,
+    -2800.095
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1110,
+   "display_info": 21373,
+   "faction1": 0,
+   "faction2": 0,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 4985,
+   "role": "activate",
+   "name": null,
+   "basis": "top-up to count 12 for objective 7121 (marker WorldLocation2 43543)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 1922,
+   "position": [
+    4669.506,
+    -851.511,
+    -2816.488
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1110,
+   "display_info": 21373,
+   "faction1": 0,
+   "faction2": 0,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 4985,
+   "role": "activate",
+   "name": null,
+   "basis": "top-up to count 12 for objective 7121 (marker WorldLocation2 43543)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 1922,
+   "position": [
+    4669.506,
+    -851.511,
+    -2795.703
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1110,
+   "display_info": 21373,
+   "faction1": 0,
+   "faction2": 0,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 4985,
+   "role": "activate",
+   "name": null,
+   "basis": "top-up to count 12 for objective 7121 (marker WorldLocation2 43543)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 1922,
+   "position": [
+    4675.506,
+    -851.511,
+    -2818.095
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1110,
+   "display_info": 21373,
+   "faction1": 0,
+   "faction2": 0,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 4985,
+   "role": "activate",
+   "name": null,
+   "basis": "top-up to count 12 for objective 7121 (marker WorldLocation2 43543)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 1922,
+   "position": [
+    4675.506,
+    -851.511,
+    -2794.095
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1110,
+   "display_info": 21373,
+   "faction1": 0,
+   "faction2": 0,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 4985,
+   "role": "activate",
+   "name": null,
+   "basis": "top-up to count 12 for objective 7121 (marker WorldLocation2 43543)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 1922,
+   "position": [
+    4681.506,
+    -851.511,
+    -2816.488
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1110,
+   "display_info": 21373,
+   "faction1": 0,
+   "faction2": 0,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 4985,
+   "role": "activate",
+   "name": null,
+   "basis": "top-up to count 12 for objective 7121 (marker WorldLocation2 43543)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 1922,
+   "position": [
+    4681.506,
+    -851.511,
+    -2795.703
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1110,
+   "display_info": 21373,
+   "faction1": 0,
+   "faction2": 0,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 4985,
+   "role": "activate",
+   "name": null,
+   "basis": "top-up to count 12 for objective 7121 (marker WorldLocation2 43543)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 1922,
+   "position": [
+    4685.899,
+    -851.511,
+    -2812.095
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1110,
+   "display_info": 21373,
+   "faction1": 0,
+   "faction2": 0,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 4985,
+   "role": "activate",
+   "name": null,
+   "basis": "top-up to count 12 for objective 7121 (marker WorldLocation2 43543)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 1922,
+   "position": [
+    4685.899,
+    -851.511,
+    -2800.095
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1110,
+   "display_info": 21373,
+   "faction1": 0,
+   "faction2": 0,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 4985,
+   "role": "activate",
+   "name": null,
+   "basis": "top-up to count 12 for objective 7121 (marker WorldLocation2 43543)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 1922,
+   "position": [
     4687.506,
     -851.511,
     -2806.095
@@ -7760,6 +9210,81 @@
    "role": "receiver",
    "name": "Sergeant Kara",
    "basis": "quest 5259 receiver location (WorldLocation2 13146)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 35249,
+   "position": [
+    4869.068,
+    -1063.542,
+    -4228.964
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 786,
+   "display_info": 24340,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 13,
+   "respawn_time_ms": 60000,
+   "quest_id": 5261,
+   "role": "activate",
+   "name": "Cage Panel",
+   "basis": "top-up to count 4 for objective 7647 (marker WorldLocation2 37190)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 35249,
+   "position": [
+    4872.068,
+    -1063.542,
+    -4231.964
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 786,
+   "display_info": 24340,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 13,
+   "respawn_time_ms": 60000,
+   "quest_id": 5261,
+   "role": "activate",
+   "name": "Cage Panel",
+   "basis": "top-up to count 4 for objective 7647 (marker WorldLocation2 37190)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 35249,
+   "position": [
+    4872.068,
+    -1063.542,
+    -4225.964
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 786,
+   "display_info": 24340,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 13,
+   "respawn_time_ms": 60000,
+   "quest_id": 5261,
+   "role": "activate",
+   "name": "Cage Panel",
+   "basis": "top-up to count 4 for objective 7647 (marker WorldLocation2 37190)",
    "provenance": "derived"
   },
   {
@@ -8741,6 +10266,31 @@
    "world_id": 51,
    "creature_id": 52872,
    "position": [
+    2479.82,
+    -784.776,
+    -3143.087
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1814,
+   "display_info": 37660,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 13,
+   "respawn_time_ms": 60000,
+   "quest_id": 6979,
+   "role": "activate",
+   "name": "Alchemist's Fire",
+   "basis": "top-up to count 2 for objective 16354 (marker WorldLocation2 41618)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 52872,
+   "position": [
     2494.506,
     -784.776,
     -3143.087
@@ -8814,6 +10364,56 @@
   },
   {
    "world_id": 51,
+   "creature_id": 33127,
+   "position": [
+    2187.603,
+    -869.392,
+    -1148.835
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1818,
+   "display_info": 26407,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 9,
+   "respawn_time_ms": 60000,
+   "quest_id": 7002,
+   "role": "activate",
+   "name": "Bone Trap",
+   "basis": "top-up to count 5 for objective 12801 (marker WorldLocation2 25426)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33255,
+   "position": [
+    2195.895,
+    -869.392,
+    -1160.248
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1818,
+   "display_info": 26407,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 9,
+   "respawn_time_ms": 60000,
+   "quest_id": 7002,
+   "role": "activate",
+   "name": "Bone Trap",
+   "basis": "top-up to count 5 for objective 12801 (marker WorldLocation2 25426)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
    "creature_id": 33093,
    "position": [
     2100.877,
@@ -8835,6 +10435,106 @@
    "role": "giver",
    "name": "Trader Lukadat",
    "basis": "quest 7003 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 25418), after quest 7000",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33159,
+   "position": [
+    2174.187,
+    -869.392,
+    -1167.301
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1818,
+   "display_info": 24404,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 9,
+   "respawn_time_ms": 60000,
+   "quest_id": 7003,
+   "role": "activate",
+   "name": "Burgaska Nest",
+   "basis": "top-up to count 5 for objective 12729 (marker WorldLocation2 25426)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33159,
+   "position": [
+    2174.187,
+    -869.392,
+    -1153.194
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1818,
+   "display_info": 24404,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 9,
+   "respawn_time_ms": 60000,
+   "quest_id": 7003,
+   "role": "activate",
+   "name": "Burgaska Nest",
+   "basis": "top-up to count 5 for objective 12729 (marker WorldLocation2 25426)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33159,
+   "position": [
+    2187.603,
+    -869.392,
+    -1171.66
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1818,
+   "display_info": 24404,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 9,
+   "respawn_time_ms": 60000,
+   "quest_id": 7003,
+   "role": "activate",
+   "name": "Burgaska Nest",
+   "basis": "top-up to count 5 for objective 12729 (marker WorldLocation2 25426)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33159,
+   "position": [
+    2187.603,
+    -869.392,
+    -1148.835
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1818,
+   "display_info": 24404,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 9,
+   "respawn_time_ms": 60000,
+   "quest_id": 7003,
+   "role": "activate",
+   "name": "Burgaska Nest",
+   "basis": "top-up to count 5 for objective 12729 (marker WorldLocation2 25426)",
    "provenance": "derived"
   },
   {
@@ -8885,6 +10585,56 @@
    "role": "activate",
    "name": "Cargo Lifter",
    "basis": "objective 12908 marker WorldLocation2 25990 (activate of 1)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33119,
+   "position": [
+    2140.636,
+    -869.066,
+    -1290.715
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 301,
+   "display_info": 27350,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 9,
+   "respawn_time_ms": 60000,
+   "quest_id": 7005,
+   "role": "activate",
+   "name": "Loose Rocks",
+   "basis": "top-up to count 8 for objective 12793 (marker WorldLocation2 25431)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33119,
+   "position": [
+    2189.96,
+    -881.607,
+    -1033.52
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 137,
+   "display_info": 27350,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 9,
+   "respawn_time_ms": 60000,
+   "quest_id": 7005,
+   "role": "activate",
+   "name": "Loose Rocks",
+   "basis": "top-up to count 8 for objective 12793 (marker WorldLocation2 25433)",
    "provenance": "derived"
   },
   {
@@ -9416,6 +11166,31 @@
    "world_id": 51,
    "creature_id": 51673,
    "position": [
+    4806.908,
+    -1157.772,
+    -3910.8
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 13,
+   "display_info": 26808,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8986,
+   "role": "activate",
+   "name": "Captured Scientist Egg Sac",
+   "basis": "top-up to count 5 for objective 16186 (marker WorldLocation2 41062)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 51673,
+   "position": [
     4830.908,
     -1157.772,
     -3910.8
@@ -9435,6 +11210,56 @@
    "role": "activate",
    "name": "Captured Scientist Egg Sac",
    "basis": "objective 16186 marker WorldLocation2 41062 (activate of 5)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 51673,
+   "position": [
+    4997.398,
+    -1176.805,
+    -3872.759
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2846,
+   "display_info": 26808,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8986,
+   "role": "activate",
+   "name": "Captured Scientist Egg Sac",
+   "basis": "top-up to count 5 for objective 16186 (marker WorldLocation2 41061)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 51673,
+   "position": [
+    4997.398,
+    -1176.805,
+    -3851.974
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2846,
+   "display_info": 26808,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8986,
+   "role": "activate",
+   "name": "Captured Scientist Egg Sac",
+   "basis": "top-up to count 5 for objective 16186 (marker WorldLocation2 41061)",
    "provenance": "derived"
   },
   {
@@ -10039,6 +11864,81 @@
   },
   {
    "world_id": 426,
+   "creature_id": 14124,
+   "position": [
+    4897.048,
+    -709.183,
+    -5672.279
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 609,
+   "display_info": 22572,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 3,
+   "respawn_time_ms": 60000,
+   "quest_id": 3668,
+   "role": "activate",
+   "name": "Imprisoned Survivor",
+   "basis": "top-up to count 5 for objective 4745 (marker WorldLocation2 8858)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 426,
+   "creature_id": 14124,
+   "position": [
+    4910.464,
+    -709.183,
+    -5667.92
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 609,
+   "display_info": 22572,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 3,
+   "respawn_time_ms": 60000,
+   "quest_id": 3668,
+   "role": "activate",
+   "name": "Imprisoned Survivor",
+   "basis": "top-up to count 5 for objective 4745 (marker WorldLocation2 8858)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 426,
+   "creature_id": 14124,
+   "position": [
+    4918.756,
+    -709.183,
+    -5679.333
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 609,
+   "display_info": 22572,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 3,
+   "respawn_time_ms": 60000,
+   "quest_id": 3668,
+   "role": "activate",
+   "name": "Imprisoned Survivor",
+   "basis": "top-up to count 5 for objective 4745 (marker WorldLocation2 8858)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 426,
    "creature_id": 12959,
    "position": [
     4486.465,
@@ -10566,6 +12466,31 @@
    "world_id": 990,
    "creature_id": 45535,
    "position": [
+    -451.462,
+    -950.668,
+    -2364.844
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1418,
+   "display_info": 29211,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 3,
+   "respawn_time_ms": 60000,
+   "quest_id": 6297,
+   "role": "activate",
+   "name": "Infected Alchemist",
+   "basis": "top-up to count 4 for objective 9666 (marker WorldLocation2 21385)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 990,
+   "creature_id": 45535,
+   "position": [
     -427.462,
     -950.668,
     -2364.844
@@ -10585,6 +12510,31 @@
    "role": "activate",
    "name": "Infected Alchemist",
    "basis": "objective 9666 marker WorldLocation2 21385 (activate of 4)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 990,
+   "creature_id": 45537,
+   "position": [
+    -484.389,
+    -960.937,
+    -2501.623
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1418,
+   "display_info": 29211,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 3,
+   "respawn_time_ms": 60000,
+   "quest_id": 6297,
+   "role": "activate",
+   "name": "Infected Alchemist",
+   "basis": "top-up to count 4 for objective 9666 (marker WorldLocation2 21386)",
    "provenance": "derived"
   },
   {
@@ -10735,6 +12685,31 @@
    "role": "giver",
    "name": "Livingroot Keeper",
    "basis": "quest 6308 giver at the first objective marker (WorldLocation2 21485)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 990,
+   "creature_id": 46004,
+   "position": [
+    -557.879,
+    -947.559,
+    -3572.422
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1416,
+   "display_info": 25573,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 6308,
+   "role": "activate",
+   "name": "Fertile Ground",
+   "basis": "top-up to count 3 for objective 9711 (marker WorldLocation2 21485)",
    "provenance": "derived"
   },
   {
@@ -11616,6 +13591,31 @@
    "world_id": 1387,
    "creature_id": 26640,
    "position": [
+    -1913.113,
+    -972.4,
+    -6251.859
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1346,
+   "display_info": 22844,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 6,
+   "respawn_time_ms": 60000,
+   "quest_id": 5960,
+   "role": "activate",
+   "name": "Skeech Burrow",
+   "basis": "top-up to count 5 for objective 9032 (marker WorldLocation2 20018)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1387,
+   "creature_id": 26640,
+   "position": [
     -1898.113,
     -972.4,
     -6251.859
@@ -11635,6 +13635,31 @@
    "role": "activate",
    "name": "Skeech Burrow",
    "basis": "objective 9032 marker WorldLocation2 20018 (activate of 5)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1387,
+   "creature_id": 26640,
+   "position": [
+    -1839.271,
+    -956.847,
+    -6235.227
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 3030,
+   "display_info": 22844,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 6,
+   "respawn_time_ms": 60000,
+   "quest_id": 5960,
+   "role": "activate",
+   "name": "Skeech Burrow",
+   "basis": "top-up to count 5 for objective 9032 (marker WorldLocation2 20019)",
    "provenance": "derived"
   },
   {
@@ -11858,6 +13883,12 @@
    "reason": "no receiver location in Quest2, and no other source row"
   },
   {
+   "creature_id": 18876,
+   "role": "activate",
+   "quest_id": 4944,
+   "reason": "objective 6989 needs a top-up to 3 but has no map marker in a world the server spawns"
+  },
+  {
    "creature_id": 24982,
    "role": "receiver",
    "quest_id": 5713,
@@ -11880,6 +13911,18 @@
    "role": "receiver",
    "quest_id": 8117,
    "reason": "no receiver location in Quest2, and no other source row"
+  },
+  {
+   "creature_id": 25248,
+   "role": "activate",
+   "quest_id": 5694,
+   "reason": "objective 8491 needs a top-up to 6 but has no map marker in a world the server spawns"
+  },
+  {
+   "creature_id": 25337,
+   "role": "activate",
+   "quest_id": 3753,
+   "reason": "objective 4822 needs a top-up to 9 but has no map marker in a world the server spawns"
   },
   {
    "creature_id": 25811,

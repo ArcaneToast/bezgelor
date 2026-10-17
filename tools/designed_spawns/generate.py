@@ -134,6 +134,15 @@ def main():
 
     any_spawned = set().union(*spawned_ids.values())
 
+    # How many live units the world data already has (captured live spawns), per creature:
+    # the audit's `too_few_spawns` counts a creature's spawn places the same way, one per
+    # captured live spawn plus one per designed spawn (the counter below).
+    captured_live_count = collections.Counter()
+    for _w in live_in_world:
+        for _cid, _ps in live_in_world[_w].items():
+            captured_live_count[_cid] += len(_ps)
+    designed_counts = collections.Counter()
+
     def name(cid):
         c = creatures.get(cid)
         return texts.get(str(c.get('localizedTextIdName'))) if c else None
@@ -231,17 +240,20 @@ def main():
     designed_ids = set()
     out = []
 
-    def place(world, cid, pos, zone, quest_id, role, label, respawn):
+    def place(world, cid, pos, zone, quest_id, role, label, respawn, repeat=False):
         # Never a second unit within a metre of a spawn the world already makes
         # (captured or this world's designed): two spawns in one place are one too many.
         for p in list(live_in_world[world].get(cid, [])) + placed[(world, cid)]:
             if math.dist(tuple(p), tuple(pos)) < 1.0:
-                return
+                return False
+        # A repeat (a top-up's second unit of the same creature) is meant to stand
+        # near the first; the 1 m check above is what keeps them apart.
         for p in placed[(world, cid)]:
-            if math.dist(p, pos) < NEARBY and role != 'kill':
-                return
+            if math.dist(p, pos) < NEARBY and role != 'kill' and not repeat:
+                return False
         placed[(world, cid)].append(pos)
         designed_ids.add(cid)
+        designed_counts[cid] += 1
         spawned_ids[world].add(cid)
         in_world[world][cid].append(list(pos))
         c = creatures[cid]
@@ -254,6 +266,7 @@ def main():
             'name': name(cid), 'basis': label,
             'provenance': 'guess' if label.endswith(': guess') else 'derived',
         })
+        return True
 
     def ring(center, radius, j, n):
         if n <= 1:
@@ -601,6 +614,82 @@ def main():
             place(w['worldId'], cid, pos, w['worldZoneId'], 0, 'kill' if m['pathMissionTypeEnum'] in (4, 7) else 'activate',
                   'path mission %d location WorldLocation2 %d (%s of %d)' % (mid, w['ID'], row.get('count'), n),
                   RESPAWN_MS if m['pathMissionTypeEnum'] in (4, 7) else 0)
+
+    # Activation objectives need `count` distinct units (a unit counts once until it
+    # respawns). The capture and the rules above may leave fewer live units than count;
+    # top the objective up on its own markers until it has count of them (at most
+    # MAX_SPAWNS_PER_OBJECTIVE; a longer count is covered by the respawn). Group members
+    # with no spawn yet go first, then members repeat in order. A top-up of a member that
+    # already stands nearby is allowed (the 1 m check still keeps units apart); the
+    # 40 m spacing only keeps unrelated units from piling up.
+    def live_count(cid):
+        return captured_live_count[cid] + designed_counts[cid]
+
+    def place_top_ups():
+        before = len(out)
+        for qid in sorted(quests):
+            q = quests[qid]
+            if (q['conLevel'] > MAX_LEVEL or q['type'] == 5 or q.get('questRepeatPeriodEnum', 0) != 0
+                    or (q.get('flags', 0) & 0x80000)):
+                continue
+            if not quest_in_sweep_scope(qid, q):
+                continue
+            for o in quest_objectives(q):
+                role, ids = targets(o)
+                if role != 'activate' or not ids:
+                    continue
+                count = max(o.get('count', 1), 1)
+                if count <= 1:
+                    continue
+                ids = [i for i in dict.fromkeys(ids) if i in creatures and i not in TRAINING_ROOM]
+                if not ids:
+                    continue
+                target = min(count, MAX_SPAWNS_PER_OBJECTIVE)
+                needed = target - sum(live_count(i) for i in ids)
+                if needed <= 0:
+                    continue
+                mk = objective_markers(o)
+                if not mk:
+                    fresh = [i for i in ids if live_count(i) == 0] or ids[:1]
+                    for cid in fresh:
+                        mark_unplaced(cid, role, qid, 'objective %d needs a top-up to %d but has no map marker in a world the server spawns' % (o['ID'], count))
+                    continue
+                # Members with no spawn yet first, then the rest in order.
+                ordered = [i for i in ids if live_count(i) == 0] + [i for i in ids if live_count(i) > 0]
+                # Ring slots the rules above already used for this objective (one unit of
+                # each member placed so far); the top-up continues after them so it does
+                # not land on the same spot and drop a unit to the 1 m check.
+                base = sum(designed_counts[i] for i in ids)
+                attempts = 0
+                added = 0
+                # A few more tries than units: a ring slot that lands within a metre of a
+                # spawn already there is skipped, and the next slot is tried.
+                while added < needed and attempts < needed * 4 + 8:
+                    cid = ordered[attempts % len(ordered)]
+                    p = base + attempts
+                    m = mk[p % len(mk)]
+                    per = sum(1 for k in range(target) if k % len(mk) == p % len(mk))
+                    slot = p // len(mk)
+                    pos = ring((m['position0'], m['position1'], m['position2']), m['radius'], slot, per)
+                    if place(m['worldId'], cid, pos, m['worldZoneId'], qid, role,
+                             'top-up to count %d for objective %d (marker WorldLocation2 %d)' % (count, o['ID'], m['ID']), RESPAWN_MS, repeat=True):
+                        added += 1
+                    attempts += 1
+        return len(out) - before
+
+    place_top_ups()
+
+    # One entry per creature in one role and quest: the first reason (the older rule)
+    # says why the world data has no spawn; the top-up reason is only added when the
+    # objective had none either.
+    seen_unplaced = set()
+    deduped = []
+    for u in unplaced:
+        key = (u['creature_id'], u['role'], u['quest_id'])
+        if key not in seen_unplaced:
+            seen_unplaced.add(key)
+            deduped.append(u)
+    unplaced = deduped
 
     out.sort(key=lambda e: (e['world_id'], e['quest_id'], e['creature_id'], e['position']))
     unplaced.sort(key=lambda e: (e['creature_id'], e['role'], e['quest_id']))
