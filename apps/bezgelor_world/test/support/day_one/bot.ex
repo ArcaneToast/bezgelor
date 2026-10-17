@@ -1664,6 +1664,21 @@ defmodule BezgelorWorld.DayOne.Bot do
   defp do_objective(s, quest, objective, index, {:talk, ids}),
     do: use_for(s, quest, objective, index, ids, :talk)
 
+  # VirtualCollect whose group holds both objects to use and creatures to
+  # fight (Knowledge.plan's {:mixed, use, fight}, the sweep's shape): the
+  # usable ones are activated, the rest fought, until the objective is full.
+  # The server credits {:kill, _} or {:activate, _} for type 32 alike, so
+  # either order works.
+  defp do_objective(s, quest, objective, index, {:mixed, use, fight}) do
+    s = if use == [], do: s, else: use_for(s, quest, objective, index, use, :activate)
+
+    if fight != [] and progress_of(s, quest.id, index) < Info.max_progress(objective) do
+      kill_for(s, quest, objective, index, fight)
+    else
+      s
+    end
+  end
+
   defp do_objective(s, _quest, _objective, _index, {:location, places}) do
     Enum.reduce(places, s, fn {world, pos}, s ->
       s = travel(s, world, pos)
