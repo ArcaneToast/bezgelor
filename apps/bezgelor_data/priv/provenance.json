@@ -233,6 +233,7 @@
    "gossip_entries.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
    "gossip_sets.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
    "items.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
+   "item_specials.json": "Extract of client tables (tools/tbl_extractor/item_special.py)",
    "mount_creatures.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
    "Creature2DisplayGroupEntry.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
    "Creature2OutfitGroupEntry.json": "Extract of client tables (tools/tbl_extractor/extract_game_data.py)",
