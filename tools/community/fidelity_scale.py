@@ -39,7 +39,8 @@ ZONE = {
          'least 80% of the quests they took.',
     '1+': 'Level 1, and at least 95% of its archived quest pages and of its creatures\' retail health '
           'captures agree with our data.',
-    '2': 'Level 1+, no quest the runs took stopped, and at least 80% of its vendors with an archived page '
+    '2': 'Level 1+; no quest the levelling runs took stopped; its newest coverage sweep played every quest the '
+         'game still offers to the hand-in, none failing; and at least 80% of its vendors with an archived page '
          'sell that list.',
     '2+': 'Level 2, and either 95% of its quest rewards agree with the archive or the client\'s message '
           'parser checked every packet of the runs.',
@@ -66,11 +67,12 @@ PLAYER = {
         '0+': 'built, but our test characters have not played it through yet',
         '1': 'our test characters have played its quests through to the end',
         '1+': 'played through, and its quests and creatures match the original game\'s records',
-        '2': 'played through with no quest that stops, and its quests, creatures and shops match the '
-             'original game\'s records',
-        '2+': 'played through with no quest that stops, matches the records, and is partly checked '
-              'against the original game itself',
-        '3': 'played through, matches the records, and is checked against the original game itself',
+        '2': 'our test characters have played every one of its quests to the end, and its quests, creatures '
+             'and shops match the original game\'s records',
+        '2+': 'every quest played to the end by our test characters, matches the records, and is partly '
+              'checked against the original game itself',
+        '3': 'every quest played to the end by our test characters, matches the records, and is checked '
+             'against the original game itself',
     },
     'instance': {
         '0': 'not built yet',

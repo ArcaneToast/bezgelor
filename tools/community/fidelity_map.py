@@ -61,11 +61,12 @@ HEALTH_TOL = 0.015  # as tools/ground_truth/reconcile.py
 # The rating of every zone, kept by hand: (top WorldZone name, kind, level, why, next level, issues).
 # Levels: '0' not built, '0+' built but nobody has played it through, '1', '1+', '2', '2+', '3'.
 ZONES = [
-    ('Northern Wilds', 'starting zone', '2',
+    ('Northern Wilds', 'starting zone', '1+',
      'Six headless characters played it start to finish over the real protocol; the 2026-10-15 runs also completed '
-     'Shellshock! (20 quests done, none stops). Quest facts agree with the archive, creature health with the retail '
-     'captures, vendors with an archived page sell that list.',
-     'Quest rewards from the archive (#239); the client tests #109 and #142.',
+     'Shellshock! (20 quests done, none stops). The 2026-10-17 sweep played 25 of its quests to the hand-in with none '
+     'failing, but could not try one (no live quest giver). Quest facts agree with the archive, creature health with the '
+     'retail captures, vendors with an archived page sell that list.',
+     'The quest the sweep could not try (Complete); quest rewards from the archive (#239); the client tests #109 and #142.',
      [239, 109, 142]),
     ('Algoroc', 'levelling zone', '1+',
      'The day-one runs levelled through it from 6 to 13 on its quests (52 completed); 12 quests they took still '
@@ -78,22 +79,29 @@ ZONES = [
      'The stopped quests and the Support Training rooms (#178, #158); then reward lists (#239) '
      'and drops (#233) from the archive.',
      [178, 158, 239, 233]),
-    ('Everstar Grove', 'starting zone', '2',
+    ('Everstar Grove', 'starting zone', '1+',
      'Aurin Esper runs from level 3 (two hours, strict) took the quest chain of the zone, from Nature\'s Uprising and The Arboretum '
-     'to Elderoot\'s Request and Arwick\'s Revenge, and none of the quests they took in the zone stops. Quest facts, creature health '
+     'to Elderoot\'s Request and Arwick\'s Revenge, and none of the quests they took in the zone stops. The 2026-10-17 sweep played '
+     '23 of its quests to the hand-in; Elderoot\'s Request failed there and 6 could not be tried (no place found for the quest, or a '
+     'prerequisite still unmet). Quest facts, creature health '
      'and vendors agree with the archive and the retail captures. One class, one race; two NPCs of the chain were placed by us.',
-     'Quest rewards agree with the archive (#239); other classes and the Mordesh; the two designed NPCs (Queen Myala Everstar, '
+     'The sweep\'s failure and the quests it could not try (Complete); quest rewards agree with the archive (#239); other classes and the Mordesh; the two designed NPCs (Queen Myala Everstar, '
      'Elderoot) checked in the client.',
      [239, 308]),
-    ('Crimson Isle', 'starting zone', '2',
-     'A Draken Stalker played it from level 3 in a 50-minute run: 16 quests completed, none stops. Quest facts, creature health and vendors '
+    ('Crimson Isle', 'starting zone', '1+',
+     'A Draken Stalker played it from level 3 in a 50-minute run: 16 quests completed, none stops. The 2026-10-17 sweep played 28 of its '
+     'quests to the hand-in with none failing, but could not try 8 (quest givers or receivers with no spawn, no place found for a '
+     'communicator quest). Quest facts, creature health and vendors '
      'agree with the archive and the retail captures. One character, one class.',
-     'Quest rewards agree with the archive (#239) and a run with the client parser on (this one had it off); other classes and races.',
+     'The 8 quests the sweep could not try (Complete); quest rewards agree with the archive (#239) and a run with the client parser on '
+     '(this one had it off); other classes and races.',
      [239, 308]),
-    ('Levian Bay', 'starting zone', '2',
-     'Dominion Mechari characters (Warrior, Engineer) played it, from the tutorial or from level 3: 20 quests completed, none stops. Quest facts, '
+    ('Levian Bay', 'starting zone', '1+',
+     'Dominion Mechari characters (Warrior, Engineer) played it, from the tutorial or from level 3: 20 quests completed, none stops. The '
+     '2026-10-17 sweep played 23 of its quests to the hand-in; 4 failed there and 6 could not be tried. Quest facts, '
      'creature health and vendors agree with the archive and the retail captures.',
-     'Quest rewards agree with the archive (#239); a Cassian and the other classes; the holdout waves are guesses.',
+     'The sweep\'s 4 failures and 6 untried quests (Complete); quest rewards agree with the archive (#239); a Cassian and the other '
+     'classes; the holdout waves are guesses.',
      [239, 308]),
     ('Deradune', 'levelling zone', '1',
      'Dominion Mechari characters levelled through it from 3 to 12 in the two-hour runs: 51 quests completed, 8 still stop (events of another kind, '
@@ -380,6 +388,8 @@ def measure():
         if quest_zone.get(qid) in m:
             m[quest_zone[qid]]['d1_stuck'] += 1
 
+    sweep_measure(m, quest_zone)
+
     for zn in names:
         lv = sorted(levels[zn])
         if lv:
@@ -390,6 +400,35 @@ def measure():
         if f and f.get(0, 0) and f.get(1, 0) and min(f[0], f[1]) > 0.2 * max(f[0], f[1]):
             m[zn]['faction'] = 2
     return m, date, [n for n, _ in runs]
+
+
+RETIRED = 'accept_prereq_unsatisfiable'
+
+
+def sweep_measure(m, quest_zone):
+    """The newest coverage sweep of each zone (coverage-sweep-<zone>-<date>.json): every quest played on its own to
+    the hand-in. Per quest of the zone: passed (every run passed), failed (a run failed), or not tried (skipped for a
+    reason other than the game itself no longer offering it: the audit's accept_prereq_unsatisfiable alone)."""
+    newest = {}
+    for p in glob.glob(os.path.join(REPORTS, 'coverage-sweep-*-*.json')):
+        mo = re.match(r'coverage-sweep-(.+)-(\d{4}-\d{2}-\d{2})\.json$', os.path.basename(p))
+        if mo and mo.group(2) > newest.get(mo.group(1), ('', ''))[0]:
+            newest[mo.group(1)] = (mo.group(2), p)
+    status = collections.defaultdict(set)
+    for _date, p in newest.values():
+        with open(p, encoding='utf8') as f:
+            for r in json.load(f)['results']:
+                if r['status'] == 'skipped':
+                    detail = ' '.join(c.get('detail') or '' for c in r.get('checks', []))
+                    codes = detail.split('statically blocked by the audit:', 1)[-1] if 'statically blocked' in detail else ''
+                    if [c.strip() for c in codes.split(',') if c.strip()] == [RETIRED]:
+                        continue
+                status[r['quest']].add(r['status'])
+    for qid, st in status.items():
+        zn = quest_zone.get(qid)
+        if zn in m:
+            key = 'sw_fail' if 'fail' in st else 'sw_untried' if 'pass' not in st else 'sw_pass'
+            m[zn][key] += 1
 
 
 def ceiling(c):
@@ -410,7 +449,10 @@ def ceiling(c):
     q_ok = c['q_fact'] and c['q_core_ok'] / c['q_fact'] >= 0.95
     hp_ok = c['hp_cap'] and c['hp_cap_ok'] / c['hp_cap'] >= 0.95
     vend_ok = c['vend'] and c['vend_ok'] / c['vend'] >= 0.8
-    if q_ok and hp_ok and vend_ok and c['d1_stuck'] == 0:
+    # "no quest stops": none the levelling runs took, and the zone's newest sweep played every quest the game still
+    # offers to the hand-in with none failing
+    swept = c['sw_pass'] > 0 and c['sw_fail'] == 0 and c['sw_untried'] == 0
+    if q_ok and hp_ok and vend_ok and c['d1_stuck'] == 0 and swept:
         # Level 3: checked by machine, the client's parser accepted every packet of the runs and the quest
         # rewards agree with the archive as well
         rew_ok = c['q_rew'] and c['q_rew_ok'] / c['q_rew'] >= 0.95
@@ -470,6 +512,9 @@ def render(m, date, runs):
     L.append('* **Day one**: quests the newest headless runs completed, quests they took and could not finish, '
              'and the level of the highest quest completed (the zone\'s level range is in the first table: '
              'the 10th to 90th percentile of its quest levels).')
+    L.append('* **Sweep**: the zone\'s newest coverage sweep, which plays each quest on its own to the hand-in: quests '
+             'that passed, failed, and were not tried (left out: quests the game itself no longer offers at these '
+             'levels). See [test-reports](test-reports/README.md).')
     L.append('* **Quest facts**: quests whose level, minimum level, giver, experience and credits agree with the '
              'archived quest page, of those with a page; **rewards** is the same for the reward items.')
     L.append('* **Health**: creatures whose maximum health equals the retail capture (within 1.5%).')
@@ -481,12 +526,14 @@ def render(m, date, runs):
              'completed by a map marker the server stands in for the event, follow the step before, or wait for a '
              'dungeon or adventure run (see `tools/community/event_quests.py`, [open-world-events](../research/2026-10-14-open-world-events.md)).')
     L.append('')
-    L.append('| Zone | Quests | Creatures (designed) | Day one: done / stuck (top level) | Quest facts | Rewards | Health | Vendors | Events | Event quests | Level |')
-    L.append('|---|---:|---|---|---|---|---|---|---|---|---|')
+    L.append('| Zone | Quests | Creatures (designed) | Day one: done / stuck (top level) | Sweep: passed / failed / not tried | Quest facts | Rewards | Health | Vendors | Events | Event quests | Level |')
+    L.append('|---|---:|---|---|---|---|---|---|---|---|---|---|')
     for name, *_ in ZONES:
         c = m[name]
-        L.append('| %s | %d | %d (%d) | %d / %d (%s) | %s | %s | %s | %s | %d of %d | %s | %s |' % (
-            name, c['quests'], c['spawns'], c['designed'], c['d1_done'], c['d1_stuck'], c['d1_top'] or '—',
+        sweep = '%d / %d / %d' % (c['sw_pass'], c['sw_fail'], c['sw_untried']) if (
+            c['sw_pass'] or c['sw_fail'] or c['sw_untried']) else '—'
+        L.append('| %s | %d | %d (%d) | %d / %d (%s) | %s | %s | %s | %s | %s | %d of %d | %s | %s |' % (
+            name, c['quests'], c['spawns'], c['designed'], c['d1_done'], c['d1_stuck'], c['d1_top'] or '—', sweep,
             pct(c['q_core_ok'], c['q_fact']), pct(c['q_rew_ok'], c['q_rew']),
             pct(c['hp_cap_ok'], c['hp_cap']), pct(c['vend_ok'], c['vend']),
             c['events_run'], c['events'],
