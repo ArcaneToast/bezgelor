@@ -66,8 +66,13 @@ OTEL_SERVICE_NAME=bezgelor_portal
 - [ ] Create initial super admin account manually
 
 ### Security
-- [ ] Generate production `SECRET_KEY_BASE`
-- [ ] Generate production `CLOAK_KEY`
+- [ ] Generate a new production `SECRET_KEY_BASE` for every new deployment. Never reuse a value from an
+      earlier server, and never the dev or test value in `config/` (those are public).
+- [ ] Generate a new production `CLOAK_KEY` the same way.
+- [ ] When restoring a database from an earlier server, rotate its Cloak key rather than reusing it: add the
+      new key as the default cipher, keep the old one as a second cipher only to read, re-encrypt the
+      2-Step Verification secrets (`Cloak.Ecto` migrator), then remove the old key. A new
+      `SECRET_KEY_BASE` signs everyone out, which is intended.
 - [ ] Ensure HTTPS is configured (reverse proxy or direct)
 - [ ] Review CORS settings if API is cross-origin
 
