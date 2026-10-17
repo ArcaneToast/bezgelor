@@ -239,6 +239,11 @@ defmodule BezgelorWorld.Quest.ActivationItemsTest do
     assert BezgelorData.Store.item_quest_activation_required(@item) == @quest
     assert %{spell4IdOnActivate: @spell} = BezgelorData.Store.get_item_special(@item)
 
+    # The bot's plan for the checklist objective uses the item on the shacks, since none
+    # of them can be activated.
+    objective = Enum.find(info.objectives, &(&1.type == 14))
+    assert BezgelorWorld.DayOne.Knowledge.plan(objective) == {:use_item, @item, @shacks}
+
     # A giver in view; accepting a second time is refused, so nothing stacks.
     spawn_creature(zone, @giver, offset(@pos, 1))
     Instance.quest_accept(zone, guid, @quest)
