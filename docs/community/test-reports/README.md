@@ -140,3 +140,6 @@ server", per quest and per objective, as a generated worklist (zones in `Bezgelo
   (per quest, default 240), `SWEEP_ORACLE=1` (check every packet with the client's parser; slow) and
   `SWEEP_REPORT` narrow or direct a run. The sweep and the audit are excluded from `mix test` by default
   (tags `:sweep` and `:audit`).
+
+  After committing a new audit or zone sweep, rebuild the Workshop's [status page](../status.md) from them:
+  `python -I tools/status/build.py` (the portal's docs test fails while it is stale).
