@@ -330,7 +330,7 @@ defmodule BezgelorWorld.Spell.CasterTest do
 
     {caster, actions} = Caster.moved(caster)
     assert [{:to_caster, :server_spell_interrupted1, payload}] = actions
-    assert payload == encode_interrupted(id, 0x16)
+    assert payload == encode_interrupted(id, 0x22)
     refute Caster.casting?(caster)
     assert {_, []} = Caster.execute(caster, id, @unit, delay)
   end

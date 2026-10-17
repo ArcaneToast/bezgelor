@@ -248,7 +248,7 @@ defmodule BezgelorWorld.Combat.ScenariosTest do
     move(ctx.zone, player, ahead(@pos, yaw, 1.0), yaw)
 
     results = for {:server_spell_interrupted1, d} <- collect(1_500, 5), do: interrupted(d)
-    assert {cast_id, 0x16} in results, "no CasterMovement interrupt: #{inspect(results)}"
+    assert {cast_id, 0x22} in results, "no CasterMovement interrupt: #{inspect(results)}"
 
     # Turning on the spot (rotation only) doesn't interrupt.
     Process.sleep(1_300)

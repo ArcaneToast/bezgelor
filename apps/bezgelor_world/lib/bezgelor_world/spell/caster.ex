@@ -152,7 +152,9 @@ defmodule BezgelorWorld.Spell.Caster do
   @cast_result_spell_already_casting 0x0D
   @cast_result_spell_global_cooldown 0x0E
   @cast_result_spell_cooldown 0x0F
-  @cast_result_caster_movement 0x16
+  # CasterMovement is 0x22 (WildStar64.exe 0x14053e1b0 removes all of a spell's telegraphs
+  # for this result only; 0x16 is ItemBad in the client's and NexusForever's lists).
+  @cast_result_caster_movement 0x22
   @cast_result_spell_no_charges 0xB6
   # CastResult ClientSideInteractionFail (NexusForever CastResult 0x92)
   @cast_result_csi_fail 0x92
