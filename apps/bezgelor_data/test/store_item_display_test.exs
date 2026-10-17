@@ -28,4 +28,17 @@ defmodule BezgelorData.StoreItemDisplayTest do
     # 30461 (source 77): the reward gloves.
     assert Store.get_item_display_id(30461) == 3706
   end
+
+  test "items carry item_source_id: a re-extract must not drop it" do
+    # transform_item must keep itemSourceId. If the extractor stops emitting
+    # it, get_item_display_id reads 0 and every level-scaled item falls back
+    # to its own display id (both sides read the same field here, so assert
+    # the stored row itself).
+    {:ok, item} = Store.get(:items, 81359)
+    assert Map.get(item, :item_source_id) == 75
+
+    # A sample of the committed file: 31,821 of 71,918 items have one.
+    nonzero = Enum.count(1..5000, fn id -> match?({:ok, %{item_source_id: s}} when s > 0, Store.get(:items, id)) end)
+    assert nonzero > 0
+  end
 end
