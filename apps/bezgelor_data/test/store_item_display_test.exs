@@ -38,7 +38,11 @@ defmodule BezgelorData.StoreItemDisplayTest do
     assert Map.get(item, :item_source_id) == 75
 
     # A sample of the committed file: 31,821 of 71,918 items have one.
-    nonzero = Enum.count(1..5000, fn id -> match?({:ok, %{item_source_id: s}} when s > 0, Store.get(:items, id)) end)
+    nonzero =
+      Enum.count(1..5000, fn id ->
+        match?({:ok, %{item_source_id: s}} when s > 0, Store.get(:items, id))
+      end)
+
     assert nonzero > 0
   end
 end
