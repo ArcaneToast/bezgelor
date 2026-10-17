@@ -34,6 +34,7 @@ defmodule BezgelorData.NamesTest do
 
   test "a stored name reference resolves a text id, its note, and our own string" do
     assert Names.resolve(%{"text_id" => 159_872}) == "Arsenax Severus"
+
     assert Names.resolve(%{"text_id" => 159_872, "note_text_id" => 432_825}) ==
              "Arsenax Severus (Priority Target)"
 

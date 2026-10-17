@@ -67,7 +67,8 @@ defmodule BezgelorData.Guesses do
   the plain test of docs/community/fidelity-map.md's scale (tools/community/fidelity_scale.py).
   """
   @spec level_meaning(String.t() | nil, :zone | :instance) :: String.t() | nil
-  def level_meaning(level, scope \\ :zone), do: get_in(index(), ["levels", Atom.to_string(scope), level])
+  def level_meaning(level, scope \\ :zone),
+    do: get_in(index(), ["levels", Atom.to_string(scope), level])
 
   @doc "The word of a fidelity level: Unbuilt, Working, Complete or Checked, with `+` partway to the next."
   @spec level_word(String.t() | nil) :: String.t() | nil
