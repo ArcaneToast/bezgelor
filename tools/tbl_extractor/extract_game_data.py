@@ -17,6 +17,7 @@ import os
 import sys
 from pathlib import Path
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from tbl_extractor import TblExtractor
 
 
@@ -1157,6 +1158,126 @@ TABLE_CONFIG = {
         'key': 'challengetier',
         'transform': lambda records: records
     },
+    # Raw dumps of one table, renamed to the name the server loads. They used
+    # to be produced by hand with tbl_extractor.py and a rename; they are
+    # config entries now so one run rebuilds them (see apps/bezgelor_data/priv/provenance.json
+    # section 4). `raw` writes whole rows unchanged; `split` divides the rows
+    # into N contiguous parts named <base>_partN.json (Creature2 and Spline2Node
+    # are split to keep each file under the size the repository accepts).
+    'BindPoint.tbl': {
+        'output': 'bind_points.json',
+        'key': 'bindpoint',
+        'raw': True
+    },
+    'CharacterCreation.tbl': {
+        'output': 'CharacterCreation.json',
+        'key': 'charactercreation',
+        'raw': True
+    },
+    'CharacterCreationArmorSet.tbl': {
+        'output': 'CharacterCreationArmorSet.json',
+        'key': 'charactercreationarmorset',
+        'raw': True
+    },
+    'CharacterCustomization.tbl': {
+        'output': 'CharacterCustomization.json',
+        'key': 'charactercustomization',
+        'raw': True
+    },
+    'Creature2Affiliation.tbl': {
+        'output': 'creature_affiliations.json',
+        'key': 'creature2affiliation',
+        'raw': True
+    },
+    'Creature2Parts': {
+        'source': 'Creature2.tbl',
+        'output': 'creatures',
+        'key': 'creature2',
+        'raw': True,
+        'split': 4
+    },
+    'GossipEntry.tbl': {
+        'output': 'gossip_entries.json',
+        'key': 'gossipentry',
+        'raw': True
+    },
+    'GossipSet.tbl': {
+        'output': 'gossip_sets.json',
+        'key': 'gossipset',
+        'raw': True
+    },
+    'Item2Type.tbl': {
+        'output': 'Item2Type.json',
+        'key': 'item2type',
+        'raw': True
+    },
+    'ItemDisplaySourceEntry.tbl': {
+        'output': 'ItemDisplaySourceEntry.json',
+        'key': 'itemdisplaysourceentry',
+        'raw': True
+    },
+    'PathEpisode.tbl': {
+        'output': 'path_episodes.json',
+        'key': 'pathepisode',
+        'raw': True
+    },
+    'PathMission.tbl': {
+        'output': 'path_missions.json',
+        'key': 'pathmission',
+        'raw': True
+    },
+    'PathReward.tbl': {
+        'output': 'path_rewards.json',
+        'key': 'pathreward',
+        'raw': True
+    },
+    'Prerequisite.tbl': {
+        'output': 'prerequisites.json',
+        'key': 'prerequisite',
+        'raw': True
+    },
+    'QuestCategory.tbl': {
+        'output': 'quest_categories.json',
+        'key': 'questcategory',
+        'raw': True
+    },
+    'QuestHub.tbl': {
+        'output': 'quest_hubs.json',
+        'key': 'questhub',
+        'raw': True
+    },
+    'QuestObjective.tbl': {
+        'output': 'quest_objectives.json',
+        'key': 'questobjective',
+        'raw': True
+    },
+    'Quest2Reward.tbl': {
+        'output': 'quest_rewards.json',
+        'key': 'quest2reward',
+        'raw': True
+    },
+    'Quest2.tbl': {
+        'output': 'quests.json',
+        'key': 'quest2',
+        'raw': True
+    },
+    'Spline2.tbl': {
+        'output': 'Spline2.json',
+        'key': 'spline2',
+        'raw': True
+    },
+    'Spline2NodeParts': {
+        'source': 'Spline2Node.tbl',
+        'output': 'Spline2Node',
+        'key': 'spline2node',
+        'raw': True,
+        'split': 4
+    },
+    'WorldLocation2.tbl': {
+        'output': 'world_locations.json',
+        'key': 'worldlocation2',
+        'raw': True
+    },
 }
 
 # Spell4Base columns the server uses (the full table is ~45k rows x 42 columns).
@@ -1300,8 +1421,7 @@ def transform_zone(record: dict) -> dict:
 # an empty `zones` list and trigger nowhere.
 def transform_zone_tutorials(records: list) -> list:
     import re
-    texts_path = Path(__file__).parent / '../../apps/bezgelor_data/priv/data/texts.json'
-    texts = json.load(open(texts_path.resolve(), encoding='utf-8'))['texts']
+    texts = json.load(open(TEXTS_PATH, encoding='utf-8'))['texts']
     by_name = {}
     for z in TblExtractor(str(TBL_DIR / 'WorldZone.tbl')).extract():
         name = texts.get(str(z['localizedTextIdName']), '').strip().lower()
@@ -1326,6 +1446,10 @@ def transform_zone_tutorials(records: list) -> list:
 
 # Set by main(): transforms that join other tables read them from here.
 TBL_DIR = None
+
+# Set by main(): where texts.json is read (transform_zone_tutorials joins zone
+# names with the English text table). Defaults to the committed data directory.
+TEXTS_PATH = Path(__file__).parent / '../../apps/bezgelor_data/priv/data/texts.json'
 
 # Creature model families whose folder name is spelled differently in the
 # spell descriptions.
@@ -1613,6 +1737,7 @@ def transform_item(record: dict) -> dict:
         'bind_flags': record.get('bindFlags', 0),
         'stat_id': record.get('itemStatId', 0),
         'budget_id': record.get('itemBudgetId', 0),
+        'item_source_id': record.get('itemSourceId', 0),
     }
 
 
@@ -1631,6 +1756,21 @@ def transform_ability_tiers(records):
             for base, tiers in sorted(by_base.items()) if len(tiers) > 1]
 
 
+def _write_json(path: Path, data: dict, fmt: str) -> None:
+    """Write one output file, matching the byte format of the committed data.
+
+    fmt is 'compact' (no whitespace after separators), 'spaced' (', ' and
+    ': ', used by the split raw dumps) or 'pretty' (indented, the rest).
+    """
+    with open(path, 'w', encoding='utf-8') as f:
+        if fmt == 'compact':
+            json.dump(data, f, separators=(',', ':'), ensure_ascii=False)
+        elif fmt == 'spaced':
+            json.dump(data, f, separators=(', ', ': '), ensure_ascii=False)
+        else:
+            json.dump(data, f, indent=2, ensure_ascii=False)
+
+
 def extract_table(tbl_path: Path, config: dict, output_dir: Path) -> bool:
     """Extract and transform a single table."""
     try:
@@ -1641,20 +1781,33 @@ def extract_table(tbl_path: Path, config: dict, output_dir: Path) -> bool:
 
         print(f"  Found {len(records)} raw records")
 
-        # Transform records
-        transformed = config['transform'](records)
+        # `raw` writes the whole rows unchanged; the raw dumps used to be made
+        # by hand, so their key is the lower-cased table name.
+        if config.get('raw'):
+            transformed = records
+        else:
+            transformed = config['transform'](records)
         print(f"  Transformed to {len(transformed)} records")
 
-        # Write output
+        split = config.get('split')
+        if split:
+            # Split the rows into `split` contiguous parts named after the base
+            # (`creatures` -> creatures_part1..4.json). The committed parts use
+            # separators=(', ', ': ') rather than the compact spelling.
+            total = len(transformed)
+            size = (total + split - 1) // split
+            for part in range(1, split + 1):
+                chunk = transformed[(part - 1) * size:part * size]
+                if not chunk and part > 1:
+                    break
+                output_path = output_dir / f"{config['output']}_part{part}.json"
+                _write_json(output_path, {config['key']: chunk}, fmt='spaced')
+                print(f"  Wrote {output_path} ({len(chunk)} rows)")
+            return True
+
         output_path = output_dir / config['output']
-        output_data = {config['key']: transformed}
-
-        with open(output_path, 'w', encoding='utf-8') as f:
-            if config.get('compact'):
-                json.dump(output_data, f, separators=(',', ':'), ensure_ascii=False)
-            else:
-                json.dump(output_data, f, indent=2, ensure_ascii=False)
-
+        fmt = 'compact' if config.get('compact') else 'pretty'
+        _write_json(output_path, {config['key']: transformed}, fmt=fmt)
         print(f"  Wrote {output_path}")
         return True
 
@@ -1682,12 +1835,19 @@ def main():
         metavar='TBL',
         help='Only extract these tables (e.g. --only Class.tbl SpellLevel.tbl)'
     )
+    parser.add_argument(
+        '--texts',
+        help='texts.json used by the joins that read English text '
+             '(default: the committed apps/bezgelor_data/priv/data/texts.json)'
+    )
 
     args = parser.parse_args()
 
     tbl_dir = Path(args.tbl_dir)
-    global TBL_DIR
+    global TBL_DIR, TEXTS_PATH
     TBL_DIR = tbl_dir
+    if args.texts:
+        TEXTS_PATH = Path(args.texts).resolve()
     if not tbl_dir.exists():
         print(f"Error: TBL directory not found: {tbl_dir}", file=sys.stderr)
         sys.exit(1)

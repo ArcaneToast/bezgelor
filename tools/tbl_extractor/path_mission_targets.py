@@ -3,7 +3,11 @@
 Derive the server-side data the client tables don't hold for path missions
 (writes apps/bezgelor_data/priv/data/path_mission_targets.json).
 
-Usage: python tools/tbl_extractor/path_mission_targets.py $XDG_DATA_HOME/bezgelor/client-data/DB
+Usage: python tools/tbl_extractor/path_mission_targets.py $XDG_DATA_HOME/bezgelor/client-data/DB [--out DIR]
+
+The input files (texts.json, world_locations.json, creature_spawns.json,
+items.json) are read from apps/bezgelor_data/priv/data; --out changes only where
+the result is written (default: the same directory).
 
 The client knows a mission's table row (PathMission objectId -> PathSoldierEvent,
 PathScientistCreatureInfo, ...) but not which creatures take part: in live that
@@ -36,9 +40,11 @@ came from server scripts and spawn data. What this derives, and from what:
   Soldier spell (Spell4SpellTypes 43) described "base" first, then the lowest
   id (guess when there was a choice).
 """
+import argparse
 import collections
 import json
 import math
+import os
 import re
 import sys
 from pathlib import Path
@@ -69,8 +75,8 @@ def tbl(db, name):
     return TblExtractor(str(Path(db) / f"{name}.tbl")).extract()
 
 
-def main():
-    db = Path(sys.argv[1]).expanduser()
+def main(db_dir, out_dir):
+    db = Path(db_dir).expanduser()
     texts = json.load(open(DATA / "texts.json"))["texts"]
     t = lambda i: texts.get(str(i), "")
     c2 = {r["ID"]: r for r in tbl(db, "Creature2")}
@@ -197,7 +203,7 @@ def main():
         "experimentation_creatures": {str(k): v for k, v in sorted(experiments.items())},
         "soldier_missions": {str(k): v for k, v in sorted(soldier.items())},
     }
-    path = DATA / "path_mission_targets.json"
+    path = out_dir / "path_mission_targets.json"
     json.dump(out, open(path, "w"), separators=(",", ":"))
     print(f"wrote {path}: {len(holdouts)} holdouts, {len(scans)} scan missions, "
           f"{len(resource_nodes)} resource items, {len(datacubes)} datacube creatures, "
@@ -250,4 +256,8 @@ def soldier_missions(db, missions, beacons, t):
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("db_dir", help="directory holding the .tbl files")
+    parser.add_argument("--out", default=str(DATA), help="output directory (default: apps/bezgelor_data/priv/data)")
+    args = parser.parse_args()
+    main(args.db_dir, Path(os.path.abspath(args.out)))

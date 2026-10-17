@@ -1,0 +1,92 @@
+# Extracting the game data from your own client
+
+Bezgelor does not ship any WildStar data. Everything it loads from the client (creatures, items, spells,
+zones, text, ...) has to be taken out of your own copy of the game. One command does all of it:
+
+```bash
+python3 -I tools/extract/extract_all.py --client-dir "<your install>/Patch" --out "$XDG_DATA_HOME/bezgelor/data"
+```
+
+If the tables are already unpacked, point at them instead (both paths are arguments; nothing here is
+hard-coded):
+
+```bash
+python3 -I tools/extract/extract_all.py --db-dir <unpacked>/DB --lang-file <unpacked>/en-US.bin --out DIR
+```
+
+## What you need
+
+* Your own WildStar client installation. The `Patch` folder holds `ClientData.index`/`.archive`
+  (the tables) and `ClientDataEN.index`/`.archive` (the English text). We do not provide these.
+* Python 3.8 or newer. Only the standard library is used.
+
+The output tables and text are the game's, so keep the result to yourself as you keep the client.
+
+## Step 0, when you pass `--client-dir`: unpack the archives
+
+With `--client-dir` the command first runs `tools/archive/unpack.py` into a temporary directory, then
+runs the extractors on that. It looks for `ClientData.index` and `ClientDataEN.index` next to each
+other; the matching `.archive` files must be beside them. If `ClientDataEN` is missing it says so and
+stops, because it cannot build `texts.json`; unpack the language archive or pass `--lang-file`.
+
+You can also unpack separately and then use `--db-dir`/`--lang-file`:
+
+```bash
+python3 tools/archive/unpack.py extract "<install>/Patch/ClientData.index"   'DB/*.tbl' out/DB   --flat
+python3 tools/archive/unpack.py extract "<install>/Patch/ClientDataEN.index" 'en-US.bin' out/lang --flat
+```
+
+## What the command does
+
+It runs these producers in order, into `--out`:
+
+1. `tools/tbl_extractor/language_extractor.py` writes `texts.json`. It runs first because two table
+   joins look English names up in it.
+2. `tools/tbl_extractor/extract_game_data.py` writes the 173 transformed tables and the 28 raw
+   dumps (Creature2 and Spline2Node are split into four parts each, as the server expects).
+3. `tools/tbl_extractor/item_special.py` writes `ItemSpecial.json` and `item_specials.json`.
+4. `tools/terrain/extract_terrain.py` writes the terrain height files, but only when you pass
+   `--terrain`. Those go to their own directory (see below), not into `--out`.
+
+Finally it writes `manifest.json` in `--out`: for every file it lists the name, its SHA-256 and size,
+the producer that made it and the client table it came from. The server does not read this file; it
+is there so you can tell one extraction from another.
+
+If you pass `--terrain`, terrain is written to `--terrain-out`, else to `BEZGELOR_TERRAIN_DIR`, else to
+`$XDG_DATA_HOME/bezgelor/terrain` — the directory `BezgelorData.Terrain` reads. Adding the terrain
+files needs the map `.area` files, which the archive unpacker also produces; the current terrain
+extractor reads them through `--terrain-areas`.
+
+## Where the output goes, and how the server finds it
+
+The default `--out` is `$XDG_DATA_HOME/bezgelor/data` (`~/.local/share/bezgelor/data` when
+`XDG_DATA_HOME` is not set).
+
+The server's loaders still read the committed `apps/bezgelor_data/priv/data` directory; pointing
+`BEZGELOR_DATA_DIR` at your extracted directory is a separate change. Until then, use `--out` to the
+committed directory to refresh it, or copy the result there:
+
+```bash
+python3 -I tools/extract/extract_all.py --db-dir <DB> --lang-file <en-US.bin> --out apps/bezgelor_data/priv/data
+```
+
+## Checking an extraction
+
+`--check DIR` compares a fresh extraction with an existing data directory and prints one line per
+file: `identical`, `differs` (with a short reason), or `missing`. It exits 1 when anything differs or
+is missing, so it works as a gate:
+
+```bash
+python3 -I tools/extract/extract_all.py --db-dir <DB> --lang-file <en-US.bin> --out /tmp/x \
+    --check apps/bezgelor_data/priv/data
+```
+
+Two runs over the same client give identical output.
+
+## Related
+
+* [Unpacking your WildStar client](../archive/README.md) — the archive format and the unpacker.
+* [WildStar data extraction tools](../tbl_extractor/README.md) — the table, language and transform
+  tools this command drives.
+* `apps/bezgelor_data/priv/provenance.json` — which committed files are extracted, captured, derived or designed.
+  Captured (NexusForever) and designed data are not rebuilt by this command.
