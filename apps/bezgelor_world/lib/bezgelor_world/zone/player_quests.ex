@@ -834,7 +834,8 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     log = log(info)
 
     match? = fn _quest_id, o ->
-      o.type == @complete_quest and QuestLog.quest_state(log, o.data) == QuestLog.state(:completed)
+      o.type == @complete_quest and
+        QuestLog.quest_state(log, o.data) == QuestLog.state(:completed)
     end
 
     case QuestLog.objective_update_matching(log, match?, 1) do
@@ -902,7 +903,8 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   defp perform(info, {:save, quest}) do
     case Map.get(log(info).quests, quest.id) do
       # Not in the log (abandoned in this run): store the event's copy.
-      nil -> store(info, &Store.impl().save_quest(&1, quest))
+      nil ->
+        store(info, &Store.impl().save_quest(&1, quest))
 
       %{state: state} = current ->
         if state == QuestLog.state(:completed),
