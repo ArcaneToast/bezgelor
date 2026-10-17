@@ -8,23 +8,15 @@ client, which we cannot change (no addons, no client patches).
 **Result:** the client has a built-in `/c` command that sends its text to the server as
 ClientCheat. Players now type `/c stuck`, `/c bug`, `/c teleport transmat Thayd`. `!` in chat
 still works. Everything below was read from the client (decompiled `WildStar64.exe`, addresses
-are VAs; the stock UI Lua in `wildstar-re/data/ui_addons/UI`).
+are VAs) and the client's stock UI Lua.
 
 ## What the chat box does with a line
 
-`ChatLog.lua` `OnChatInputReturn` (line 1519 onwards):
-
-```lua
-local tInput = ChatSystemLib.SplitInput(strText)
-local channelCurrent = tInput.channelCommand or tChatData.channelCurrent
-if channelCurrent:GetType() == ChatSystemLib.ChatChannel_Command then
-    if tInput.bValidCommand then ChatSystemLib.Command( strText )      -- good command
-    else ... ChatLog_UnknownCommand ... return end                        -- prints locally, sends nothing
-else
-    tChatData.channelCurrent = channelCurrent
-    bViewedChannel = self:VerifyChannelVisibility(channelCurrent, tInput, wndForm) -- channel:Send
-end
-```
+`OnChatInputReturn` in the stock `ChatLog.lua` (line 1519 onwards) splits the typed text with `ChatSystemLib.SplitInput`. If the line starts
+with a command that is not a chat channel, and the split says it is a valid command, the handler
+passes the whole line to `ChatSystemLib.Command`. If it is not valid, it prints "unknown
+command" locally and sends nothing. Anything else is sent to the current (or named) channel,
+after a check that some chat window shows that channel.
 
 `ChatSystemLib.SplitInput` (binding `0x140730dc0`, name table at `0x140b74740`):
 
@@ -90,19 +82,11 @@ than the next option, so it was not built.
 
 On entering the world the client runs `0x14053b4a0`, which registers two console commands:
 
-```c
-FUN_1400ec4b0(registry, L"c",  FUN_14063fb10, 0);   // DAT_1409f40cc
-FUN_1400ec4b0(registry, L"cc", FUN_14063fb10, 0);   // DAT_140b254b4
-```
+It registers the names `c` and `cc` in the console command registry (`0x1400ec4b0`), both with the
+same handler (`0x14063fb10`).
 
-and the handler sends the arguments to the server:
-
-```c
-void FUN_14063fb10(longlong args) {
-  local_res8[0] = *(undefined8 *)(args + 8);   // the text after the command
-  FUN_1403f4900(DAT_140c65898, 0x3e0, local_res8);   // send ClientCheat
-}
-```
+The handler takes the text after the command from its argument block and sends it to the server in a
+ClientCheat message (opcode `0x3e0`, through the send function `0x1403f4900`).
 
 ClientCheat (`0x03E0`) is one wide string (size `0x14007ae30`, pack `0x14007ae80` jumping to the
 shared wide-string writer `0x140336040`). Because `c` is in the console registry,

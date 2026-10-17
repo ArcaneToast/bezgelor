@@ -8,7 +8,8 @@ research docs in `docs/raids/` and `docs/world-bosses/` explain the joins.
    `tools/tbl_extractor`, and caches them in `.cache/tbl.pkl`.
    - `WILDSTAR_DATA` points at the extracted client data (default
      `$XDG_DATA_HOME/bezgelor/client-data`, containing `DB/` and `lang/`).
-   - `RESEARCH_CACHE` overrides the cache directory.
+   - `RESEARCH_CACHE` overrides the cache directory; `RESEARCH_CACHE_FALLBACK` names a cache to use when
+     this checkout has none (for example the main checkout's, from a worktree).
 2. `python3 gen_raid.py <raid-key> <out.json>` writes one raid's derived
    JSON (genetic-archives, datascape, redmoon-terror, initialization-core-y83).
    Then `python3 overlay.py <raid-key> <out.json>` merges in the reference and

@@ -19,7 +19,7 @@ ROOT = os.path.join(HERE, '..', '..')
 DATA = os.path.join(ROOT, 'apps', 'bezgelor_data', 'priv', 'data')
 DOC_PATH = os.path.join(DATA, 'instances', 'crimelords-of-whitevale.json')
 
-_main_cache = '<repo>/tools/research/.cache'
+_main_cache = os.environ.get('RESEARCH_CACHE_FALLBACK', '')  # e.g. the main checkout's cache, from a worktree
 if 'RESEARCH_CACHE' not in os.environ and not os.path.isdir(os.path.join(HERE, '.cache')) and os.path.isdir(_main_cache):
     os.environ['RESEARCH_CACHE'] = _main_cache
 try:

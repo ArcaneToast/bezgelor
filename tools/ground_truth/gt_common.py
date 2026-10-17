@@ -6,6 +6,7 @@ facts that tools/ground_truth/build_facts.py extracts.
 """
 import json
 import os
+DATA_HOME = os.path.join(os.environ.get('XDG_DATA_HOME') or os.path.expanduser('~/.local/share'), 'bezgelor')  # external inputs live here by default
 import random
 import re
 import sys
@@ -18,8 +19,8 @@ import urllib.robotparser
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 DATA = os.path.join(ROOT, 'apps', 'bezgelor_data', 'priv', 'data')
 FACTS = os.path.join(DATA, 'ground_truth')
-CACHE = os.path.expanduser(os.environ.get('GT_CACHE', '$XDG_DATA_HOME/bezgelor/re/ground-truth-cache'))
-UA = 'BezgelorGroundTruth/1.0 (research harvester for the Bezgelor WildStar emulator; contact https://github.com/jrimmer/bezgelor)'
+CACHE = os.path.expanduser(os.environ.get('GT_CACHE') or os.path.join(DATA_HOME, 're', 'ground-truth-cache'))
+UA = 'BezgelorGroundTruth/1.0 (research harvester for the Bezgelor WildStar emulator; https://github.com/jrimmer/bezgelor)'
 WAYBACK = 'https://web.archive.org'
 
 

@@ -14,11 +14,12 @@ from trace_client.py, used to resolve events fired one call deeper), OUT.
 Addresses below are RVAs for the shipped WildStar64.exe (build used by the community).
 """
 import json, os, re, sys
+DATA_HOME = os.path.join(os.environ.get('XDG_DATA_HOME') or os.path.expanduser('~/.local/share'), 'bezgelor')  # external inputs live here by default
 import pefile, capstone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-EXE = os.environ.get('WS_EXE', os.path.expanduser('$XDG_DATA_HOME/bezgelor/client/Client64/WildStar64.exe'))
-NFIT = os.environ.get('NF_INTERACTION_TYPES', os.path.expanduser('$XDG_DATA_HOME/bezgelor/nexusforever/Source/NexusForever.Game.Static/Entity/InteractionType.cs'))
+EXE = os.path.expanduser(os.environ.get('WS_EXE') or os.path.join(DATA_HOME, 'client', 'Client64', 'WildStar64.exe'))
+NFIT = os.path.expanduser(os.environ.get('NF_INTERACTION_TYPES') or os.path.join(DATA_HOME, 'nexusforever', 'Source', 'NexusForever.Game.Static', 'Entity', 'InteractionType.cs'))
 TRACE = os.environ.get('TRACE', os.path.join(HERE, 'data', 'trace.json'))
 OUT = os.environ.get('OUT', os.path.join(HERE, 'data', 'interactions.json'))
 

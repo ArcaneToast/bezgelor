@@ -16,7 +16,7 @@
 #   * runs with MIX_ENV=test; if PostgreSQL answers on POSTGRES_HOST:POSTGRES_PORT
 #     (default localhost:5433) the :database tests run. The apps that use the database
 #     create and migrate the test database themselves (bezgelor_test; a git worktree
-#     under worktrees gets bezgelor_test_<id>, see config/test.exs)
+#     under worktrees/agent-<id> gets bezgelor_test_<id>, see config/test.exs)
 #   * detects the client oracle (BezgelorProtocol.ClientOracle): the WildStar client
 #     binary and the reverse-engineering workspace. Tests tagged :client_oracle run when
 #     it is present and are skipped by the suites themselves when it is not. --no-oracle
@@ -31,7 +31,8 @@ set -u
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT" || exit 2
 # A full suite is a heavy job: take the machine-wide lock shared with other
-# sessions on this host (scripts/limited.sh, <LIMIT_LOCK_PREFIX>.lock).
+# sessions on this host (scripts/limited.sh; LIMIT_LOCK_PREFIX says where the
+# lock lives).
 export LIMIT_HEAVY="${LIMIT_HEAVY:-1}"
 
 # Dependency order; the world suite is last because it is by far the slowest.
@@ -92,7 +93,7 @@ fi
 # --- client oracle ----------------------------------------------------------------
 # Same files BezgelorProtocol.ClientOracle.available?/0 looks for.
 oracle_exe="${WILDSTAR_CLIENT_EXE:-$HOME/Work/NCSOFT/WildStar/Client64/WildStar64.exe}"
-oracle_dir="${WILDSTAR_ORACLE_DIR:-$HOME/Work/wildstar-re/ghidra}"
+oracle_dir="${WILDSTAR_ORACLE_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/bezgelor/re/ghidra}"
 oracle_status="NO - client or oracle workspace not found; :client_oracle tests are skipped"
 if [ "$use_oracle" = "no" ]; then
   export WILDSTAR_ORACLE_DIR=/nonexistent-oracle-dir

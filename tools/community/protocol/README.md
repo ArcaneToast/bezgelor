@@ -14,7 +14,7 @@ models for names and for the comparison in `layout-notes.md`, and the generated 
 | `WS_RE_DIR` | `$XDG_DATA_HOME/bezgelor/re/ghidra` | Ghidra workspace: `env.sh` (JAVA_HOME, GHIDRA_HOME), `project/` (analysed `WildStar64.exe`), `message_table.csv` (the client's message registration), `handler_switch.csv` (its dispatcher cases), `venv/` |
 | `WS_CLIENT_EXE` | `$XDG_DATA_HOME/bezgelor/client/Client64/WildStar64.exe` | Retail client (build 16042), used for emulation and string hints |
 | `NF_DIR` | `$XDG_DATA_HOME/bezgelor/nexusforever` | NexusForever checkout (names, comparison) |
-| `BEZGELOR_DIR` | `<repo>` | Bezgelor checkout (`client_oracle` tests mark messages oracle-verified) |
+| `BEZGELOR_DIR` | the checkout this tool is in | Bezgelor checkout (`client_oracle` tests mark messages oracle-verified) |
 | `WS_PROTO_BUILD` | `./build` | Scratch directory (Ghidra project copy, decompiled tree, intermediate JSON) |
 | `PYTHON` | `$WS_RE_DIR/venv/bin/python` | Python with `unicorn`, `pefile` and `capstone` |
 

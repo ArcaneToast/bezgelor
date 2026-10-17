@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run a command (usually `mix test ...`) as a good citizen on a shared machine:
 # in a systemd user scope with a memory ceiling and CPU quota, at low CPU and IO
-# priority, with fewer Erlang schedulers. Agents and scripts/test_all.sh use it.
+# priority, with fewer Erlang schedulers. scripts/test_all.sh uses it.
 #
 #   scripts/limited.sh mix test test/foo_test.exs
 #
@@ -12,25 +12,31 @@
 #   ORACLE_WORKERS client-oracle batch workers (default 1, ~1.4 GB each)
 #   LIMIT_HEAVY=1  a heavy job (full suite, e2e batch, soak): first take a
 #                  heavy-job slot shared with other sessions on this host.
-#                  Slot 1 is <LIMIT_LOCK_PREFIX>.lock (other sessions `flock` it
+#                  Slot 1 is <LIMIT_LOCK_PREFIX>.lock (other sessions may `flock` it
 #                  directly, so ours try it last); slots 2..LIMIT_SLOTS are <LIMIT_LOCK_PREFIX>.lock.N and
 #                  are only taken while the machine has room: at least
 #                  LIMIT_RESERVE plus LIMIT_EXPECT of memory available, and a
 #                  1-minute load under LIMIT_MAX_LOAD. Waiting jobs retry every
 #                  LIMIT_POLL seconds and print which slot they got.
 #   LIMIT_SLOTS    heavy-job slots (default 3)
+#   LIMIT_LOCK_PREFIX  where the slot locks live: <prefix>.lock, <prefix>.lock.N and
+#                  <prefix>.waiting/ (default ${XDG_STATE_HOME:-~/.local/state}/bezgelor/heavy).
+#                  Point it at a common path to share the slots with other tools or
+#                  checkouts on the same machine.
 #   LIMIT_RESERVE  memory to leave free for everyone else (default 8, GB)
 #   LIMIT_EXPECT   memory a heavy job really uses (default 3, GB; LIMIT_MEM is
 #                  only its ceiling)
 #   LIMIT_MAX_LOAD extra slots open only below this load (default 12)
 #   LIMIT_POLL     seconds between attempts while waiting (default 15)
+#   LIMIT_OURS_PREFIX  path prefix of the working directories that count as this
+#                  repo's jobs (default: the repository root, shared by its worktrees)
 #   LIMIT_OURS_MAX at most this many slots held by this repo's jobs at once
 #                  (default LIMIT_SLOTS - 1), so other sessions always have one;
 #                  exceeded only while no other session's job waits and there is room
 #   LIMIT_LIGHT_WAIT a light job waits at most this long (default 1800 s) for
 #                  LIMIT_RESERVE + 2 GB to be available before it starts
 #   LIMIT_TIMEOUT  heavy jobs are killed after this long (default 60m), so an
-#                  orphaned run (its agent gone) can't hold a slot forever
+#                  orphaned run (its caller gone) can't hold a slot forever
 #
 #   scripts/limited.sh --status   shows who holds each slot and who is waiting
 # The whole script is one function, read in full before it runs: editing this file
@@ -39,7 +45,19 @@
 main() {
 set -euo pipefail
 
-slot_file() { if [ "$1" = 1 ]; then echo "${HOME}/.heavy.lock"; else echo "${HOME}/.heavy.lock.$1"; fi; }
+lock_prefix="${LIMIT_LOCK_PREFIX:-${XDG_STATE_HOME:-${HOME}/.local/state}/bezgelor/heavy}"
+lock_tag="${lock_prefix##*/}"
+mkdir -p "${lock_prefix%/*}"
+if [ -n "${LIMIT_OURS_PREFIX:-}" ]; then
+  ours_prefix="$LIMIT_OURS_PREFIX"
+else
+  # The repository root: the parent of the common repository dir, so worktrees share it.
+  ours_prefix="$(git -C "$(dirname "$0")" rev-parse --path-format=absolute --git-common-dir 2>/dev/null || true)"
+  ours_prefix="${ours_prefix%/.git}"
+  [ -n "$ours_prefix" ] || ours_prefix="$(cd "$(dirname "$0")/.." && pwd)"
+fi
+
+slot_file() { if [ "$1" = 1 ]; then echo "${lock_prefix}.lock"; else echo "${lock_prefix}.lock.$1"; fi; }
 
 if [ "${1:-}" = "--status" ]; then
   for n in $(seq 1 "${LIMIT_SLOTS:-3}"); do
@@ -50,7 +68,7 @@ if [ "${1:-}" = "--status" ]; then
         echo "  $state  pid $pid  up $(ps -o etime= -p "$pid" | tr -d ' ')  $(readlink "/proc/$pid/cwd" 2>/dev/null)"
       done
   done
-  for f in "${HOME}"/.heavy.waiting/*; do
+  for f in "${lock_prefix}".waiting/*; do
     [ -e "$f" ] || continue
     pid="${f##*/}"
     if kill -0 "$pid" 2>/dev/null; then
@@ -84,26 +102,26 @@ room() {
 
 if [ "${LIMIT_HEAVY:-0}" = "1" ] && [ -z "${LIMIT_SLOT_HELD:-}" ]; then
   # Mark this job as waiting (slot pollers hold no lock, so lslocks can't see them).
-  mkdir -p "${HOME}/.heavy.waiting"
-  waiting_mark="${HOME}/.heavy.waiting/$$"
+  mkdir -p "${lock_prefix}.waiting"
+  waiting_mark="${lock_prefix}.waiting/$$"
   : > "$waiting_mark"
   trap 'rm -f "$waiting_mark"' EXIT
   waited=0
   # How many slots our own jobs (this repo and its worktrees) hold right now.
   ours_holding() {
-    lslocks -n -o PID,BLOCKER,PATH 2>/dev/null | awk 'NF == 2 && $2 ~ /heavy/ {print $1}' | sort -u |
-      while read -r pid; do readlink "/proc/$pid/cwd" 2>/dev/null; done | grep -c "^${LIMIT_OURS_PREFIX:-<repo>}" || true
+    lslocks -n -o PID,BLOCKER,PATH 2>/dev/null | awk -v tag="$lock_tag" 'NF == 2 && $2 ~ tag {print $1}' | sort -u |
+      while read -r pid; do readlink "/proc/$pid/cwd" 2>/dev/null; done | grep -c "^${ours_prefix}" || true
   }
   # How many jobs of other sessions wait for a slot right now: flock waiters on a
-  # slot (lslocks shows them with a blocker) and pollers marked in .heavy.waiting.
+  # slot (lslocks shows them with a blocker) and pollers marked in <prefix>.waiting.
   others_waiting() {
     {
-      lslocks -n -o PID,BLOCKER,PATH 2>/dev/null | awk 'NF == 3 && $3 ~ /heavy/ {print $1}'
-      ls "${HOME}/.heavy.waiting" 2>/dev/null
+      lslocks -n -o PID,BLOCKER,PATH 2>/dev/null | awk -v tag="$lock_tag" 'NF == 3 && $3 ~ tag {print $1}'
+      ls "${lock_prefix}.waiting" 2>/dev/null
     } | sort -u | while read -r pid; do
       [ -d "/proc/$pid" ] || continue
       readlink "/proc/$pid/cwd" 2>/dev/null
-    done | grep -vc "^${LIMIT_OURS_PREFIX:-<repo>}" || true
+    done | grep -vc "^${ours_prefix}" || true
   }
   while :; do
     # Leave at least one slot to the other sessions on this host: ours hold at
@@ -116,8 +134,8 @@ if [ "${LIMIT_HEAVY:-0}" = "1" ] && [ -z "${LIMIT_SLOT_HELD:-}" ]; then
       sleep "${LIMIT_POLL:-15}"; waited=$((waited + ${LIMIT_POLL:-15})); continue
     fi
     # Order: slot 2 first; then slot 1, which other sessions flock directly;
-    # then slot 3, which do2-3f's builds use exclusively, so it is ours only as
-    # a last resort.
+    # then slot 3, which another build on this machine may use exclusively, so it
+    # is ours only as a last resort.
     for n in 2 $(seq 4 "${LIMIT_SLOTS:-3}") 1 3; do
       [ "$n" -le "${LIMIT_SLOTS:-3}" ] || continue
       # A long job (timeout over 90 minutes) doesn't take slot 1 while another
@@ -144,7 +162,7 @@ fi
 # A light job (not LIMIT_HEAVY) takes no slot, but with the client oracle it still
 # uses 2-3 GB (beam plus an oracle worker). While the machine is short of memory
 # it waits, up to LIMIT_LIGHT_WAIT seconds (default 1800), until LIMIT_RESERVE
-# plus 2 GB is available, so several light runs can't push the host under the reserve.
+# plus 2 GB is available, so several light runs can't push the machine under the reserve.
 if [ "${LIMIT_HEAVY:-0}" != "1" ] && [ -z "${LIMIT_SLOT_HELD:-}" ] && [ -z "${LIMIT_LIGHT_ADMITTED:-}" ]; then
   export LIMIT_LIGHT_ADMITTED=1
   need_kb=$(( (${LIMIT_RESERVE:-8} + 2) * 1048576 ))

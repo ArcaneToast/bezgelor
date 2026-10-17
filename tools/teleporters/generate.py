@@ -31,6 +31,7 @@ import collections
 import json
 import math
 import os
+DATA_HOME = os.path.join(os.environ.get('XDG_DATA_HOME') or os.path.expanduser('~/.local/share'), 'bezgelor')  # external inputs live here by default
 import re
 import sys
 
@@ -68,7 +69,7 @@ def yaw(f):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--client-db', default=os.path.expanduser('$XDG_DATA_HOME/bezgelor/client-data/DB'))
+    ap.add_argument('--client-db', default=os.path.join(DATA_HOME, 'client-data', 'DB'))
     ap.add_argument('--out', default=DATA + 'eldan_teleporters.json')
     args = ap.parse_args()
 

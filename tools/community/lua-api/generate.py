@@ -15,10 +15,11 @@ Nothing from the client or the addons is copied except names, short signatures a
 descriptions that ship in data.xml.
 """
 import argparse, collections, glob, json, os, re, sys
+DATA_HOME = os.path.join(os.environ.get('XDG_DATA_HOME') or os.path.expanduser('~/.local/share'), 'bezgelor')  # external inputs live here by default
 import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RE = os.environ.get('WILDSTAR_RE', os.path.expanduser('$XDG_DATA_HOME/bezgelor/re'))
+RE = os.path.expanduser(os.environ.get('WILDSTAR_RE') or os.path.join(DATA_HOME, 're'))
 ap = argparse.ArgumentParser()
 ap.add_argument('--luadoc', default=os.environ.get('WS_LUADOC', RE + '/data/ui_addons/UI/LuaDocData/data.xml'))
 ap.add_argument('--ui-dir', default=os.environ.get('WS_UI_DIR', RE + '/data/ui_addons/UI'))
@@ -213,7 +214,7 @@ if trace:
             table_owner[tb['addr']] = best
 lua_trace = collections.defaultdict(lambda: dict(sends={}, events={}, ops={}))   # (ent, name) -> merged
 GUILD_OPS = {}
-_gop = os.environ.get('NF_GUILD_OPERATIONS', os.path.expanduser('$XDG_DATA_HOME/bezgelor/nexusforever/Source/NexusForever.Game.Static/Guild/GuildOperation.cs'))
+_gop = os.path.expanduser(os.environ.get('NF_GUILD_OPERATIONS') or os.path.join(DATA_HOME, 'nexusforever', 'Source', 'NexusForever.Game.Static', 'Guild', 'GuildOperation.cs'))
 if os.path.exists(_gop):
     for m in re.finditer(r'(\w+)\s*=\s*(\d+)', open(_gop).read()): GUILD_OPS[int(m.group(2))] = m.group(1)
 def ops_text(ops):

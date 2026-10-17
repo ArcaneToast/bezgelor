@@ -2,7 +2,6 @@
 
 **Status:** ✅ Complete
 
-
 **Goal:** Implement core game systems (Social, Inventory, Reputation, Quests, Achievements, Paths, Guilds, Mail) to create a functional MMO experience.
 
 **Architecture:** Each system follows the established pattern: Database schemas in `bezgelor_db`, core logic in `bezgelor_core`, packets in `bezgelor_protocol`, handlers in `bezgelor_world`. Systems are independent but share common patterns.

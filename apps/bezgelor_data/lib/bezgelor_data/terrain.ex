@@ -16,7 +16,8 @@ defmodule BezgelorData.Terrain do
 
   The files are generated from a client installation and are not part of the
   repository. Their directory is `config :bezgelor_data, :terrain_dir`, else
-  `BEZGELOR_TERRAIN_DIR`, else `$XDG_DATA_HOME/bezgelor/terrain`. Without a file
+  `BEZGELOR_TERRAIN_DIR`, else `$XDG_DATA_HOME/bezgelor/terrain`
+  (`~/.local/share/bezgelor/terrain`). Without a file
   for a map, `height/3` returns nil (and logs that once per map), and callers
   keep what they did without terrain.
 
@@ -41,7 +42,14 @@ defmodule BezgelorData.Terrain do
   def dir do
     Application.get_env(:bezgelor_data, :terrain_dir) ||
       System.get_env("BEZGELOR_TERRAIN_DIR") ||
-      Path.join([System.user_home!(), "Work", "wildstar-re", "terrain"])
+      Path.join([data_home(), "bezgelor", "terrain"])
+  end
+
+  defp data_home do
+    case System.get_env("XDG_DATA_HOME") do
+      dir when is_binary(dir) and dir != "" -> dir
+      _ -> Path.join([System.user_home!(), ".local", "share"])
+    end
   end
 
   @doc "The map name of a world (World.assetPath without `Map\\`), or nil."

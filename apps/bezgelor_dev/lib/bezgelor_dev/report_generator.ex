@@ -4,7 +4,7 @@ defmodule BezgelorDev.ReportGenerator do
   Generates markdown and JSON reports for captured packets.
 
   Reports include all captured context, player commentary, and
-  any the LLM analysis results for later reference.
+  any LLM analysis results for later reference.
   """
 
   alias BezgelorDev.PacketContext
@@ -220,7 +220,7 @@ defmodule BezgelorDev.ReportGenerator do
   defp format_llm_analysis(nil), do: ""
   defp format_llm_analysis(analysis) do
     """
-    ## the LLM Analysis
+    ## LLM Analysis
 
     ### Suggested Name
     **#{analysis["suggested_name"] || "Unknown"}** (Confidence: #{analysis["confidence"] || "unknown"})

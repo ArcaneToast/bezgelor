@@ -43,3 +43,6 @@ __pycache__/
 /tmp/day_one/
 /tmp/
 /_build_verify/
+
+# Machine-local mise configuration
+mise.local.toml
