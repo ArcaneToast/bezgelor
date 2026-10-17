@@ -3,25 +3,33 @@
     "command": "cd apps/bezgelor_world && SWEEP_ZONE=northern_wilds LIMIT_HEAVY=1 ../../scripts/limited.sh mix test test/e2e/coverage_sweep_test.exs --include sweep",
     "scope": "northern_wilds",
     "date": "2026-10-16",
-    "commit": "9614492b",
+    "commit": "9d54c352",
     "budget_s": 240,
     "oracle": "no (SWEEP_ORACLE=1 turns it on)"
   },
   "summary": {
-    "seconds": 399.5,
-    "pass": 21,
-    "fail": 1,
-    "skipped": 14,
+    "seconds": 441.4,
+    "pass": 25,
+    "fail": 2,
+    "skipped": 9,
     "runs": 36,
     "by_zone": {
       "northern_wilds": {
-        "pass": 21,
-        "fail": 1,
-        "skipped": 14,
+        "pass": 25,
+        "fail": 2,
+        "skipped": 9,
         "runs": 36
       }
     },
     "failure_reasons": [
+      {
+        "key": "accept",
+        "quests": 1,
+        "quest_ids": [
+          6760
+        ],
+        "example": "giver 47748 (Queen Myala Everstar) is not live near {-991, 85, 768} in world 1537"
+      },
       {
         "key": "achieved",
         "quests": 1,
@@ -29,6 +37,14 @@
           3668
         ],
         "example": "quest still in state 1 after the objectives (progress 1, 2, 1000)"
+      },
+      {
+        "key": "item_use N consumed",
+        "quests": 1,
+        "quest_ids": [
+          3668
+        ],
+        "example": "the item was neither used up nor put on cooldown ({1, nil}, second press not refused)"
       },
       {
         "key": "objective activate: progress",
@@ -42,30 +58,14 @@
     "skip_reasons": [
       {
         "reason": "statically blocked by the audit: accept_prereq_unsatisfiable",
-        "runs": 5
+        "runs": 6
       },
       {
-        "reason": "statically blocked by the audit: giver_no_spawn, receiver_no_spawn, accept_prereq_unhandled",
-        "runs": 3
-      },
-      {
-        "reason": "statically blocked by the audit: item_start_unhandled",
+        "reason": "no live quest giver and not a communicator quest",
         "runs": 2
       },
       {
-        "reason": "statically blocked by the audit: accept_prereq_unhandled",
-        "runs": 1
-      },
-      {
-        "reason": "statically blocked by the audit: giver_no_spawn, accept_prereq_unsatisfiable, target_no_spawn",
-        "runs": 1
-      },
-      {
-        "reason": "statically blocked by the audit: giver_no_spawn, receiver_no_spawn, accept_prereq_unsatisfiable",
-        "runs": 1
-      },
-      {
-        "reason": "statically blocked by the audit: giver_no_spawn, target_no_spawn",
+        "reason": "statically blocked by the audit: accept_prereq_unsatisfiable, target_no_spawn",
         "runs": 1
       }
     ]
@@ -149,7 +149,7 @@
       ],
       "faction": "exile",
       "quest": 3480,
-      "duration_s": 43.1,
+      "duration_s": 43.3,
       "checks": [
         {
           "name": "accept",
@@ -366,12 +366,12 @@
       "objectives": [],
       "faction": "exile",
       "quest": 3895,
-      "duration_s": 0.0,
+      "duration_s": 3.5,
       "checks": [
         {
-          "name": "setup",
+          "name": "accept",
           "status": "skipped",
-          "detail": "statically blocked by the audit: item_start_unhandled"
+          "detail": "no live quest giver and not a communicator quest"
         }
       ],
       "seeded": [],
@@ -392,7 +392,7 @@
         {
           "name": "setup",
           "status": "skipped",
-          "detail": "statically blocked by the audit: giver_no_spawn, accept_prereq_unsatisfiable, target_no_spawn"
+          "detail": "statically blocked by the audit: accept_prereq_unsatisfiable, target_no_spawn"
         }
       ],
       "seeded": [],
@@ -401,24 +401,28 @@
       "server_problems": []
     },
     {
-      "status": "skipped",
+      "status": "fail",
       "level": 3,
       "title": "Nexus, Ho!",
       "zone": "northern_wilds",
       "objectives": [],
       "faction": "exile",
       "quest": 6760,
-      "duration_s": 0.0,
+      "duration_s": 6.5,
       "checks": [
         {
-          "name": "setup",
-          "status": "skipped",
-          "detail": "statically blocked by the audit: giver_no_spawn, target_no_spawn"
+          "name": "accept",
+          "status": "fail",
+          "detail": "giver 47748 (Queen Myala Everstar) is not live near {-991, 85, 768} in world 1537"
         }
       ],
-      "seeded": [],
+      "seeded": [
+        8913
+      ],
       "accept_method": null,
-      "notes": [],
+      "notes": [
+        "teleport to world 1537 {-991, 85, 768}: now at {-989, 86, 768}, server said []"
+      ],
       "server_problems": []
     },
     {
@@ -429,7 +433,7 @@
       "objectives": [],
       "faction": "exile",
       "quest": 8961,
-      "duration_s": 6.2,
+      "duration_s": 6.1,
       "checks": [
         {
           "name": "accept",
@@ -569,87 +573,135 @@
       "server_problems": []
     },
     {
-      "status": "skipped",
+      "status": "pass",
       "level": 3,
       "title": "Explorers Union",
       "zone": "northern_wilds",
       "objectives": [],
       "faction": "exile",
       "quest": 10065,
-      "duration_s": 0.0,
+      "duration_s": 6.0,
       "checks": [
         {
-          "name": "setup",
-          "status": "skipped",
-          "detail": "statically blocked by the audit: giver_no_spawn, receiver_no_spawn, accept_prereq_unhandled"
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Explorer Wennie (71088)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
         }
       ],
       "seeded": [],
-      "accept_method": null,
-      "notes": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 426 {4111, -688, -5254}: now at {4113, -687, -5254}, server said []"
+      ],
       "server_problems": []
     },
     {
-      "status": "skipped",
+      "status": "pass",
       "level": 3,
       "title": "Exile Academy of Science",
       "zone": "northern_wilds",
       "objectives": [],
       "faction": "exile",
       "quest": 10066,
-      "duration_s": 0.0,
+      "duration_s": 5.9,
       "checks": [
         {
-          "name": "setup",
-          "status": "skipped",
-          "detail": "statically blocked by the audit: giver_no_spawn, receiver_no_spawn, accept_prereq_unhandled"
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Scientist Mikael (71086)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
         }
       ],
       "seeded": [],
-      "accept_method": null,
-      "notes": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 426 {4111, -688, -5254}: now at {4113, -687, -5254}, server said []"
+      ],
       "server_problems": []
     },
     {
-      "status": "skipped",
+      "status": "pass",
       "level": 3,
       "title": "The Pioneering League",
       "zone": "northern_wilds",
       "objectives": [],
       "faction": "exile",
       "quest": 10067,
-      "duration_s": 0.0,
+      "duration_s": 5.9,
       "checks": [
         {
-          "name": "setup",
-          "status": "skipped",
-          "detail": "statically blocked by the audit: giver_no_spawn, receiver_no_spawn, accept_prereq_unhandled"
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Settler Vales (71085)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
         }
       ],
       "seeded": [],
-      "accept_method": null,
-      "notes": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 426 {4111, -688, -5254}: now at {4113, -687, -5254}, server said []"
+      ],
       "server_problems": []
     },
     {
-      "status": "skipped",
+      "status": "pass",
       "level": 3,
       "title": "Free Companies of Nexus",
       "zone": "northern_wilds",
       "objectives": [],
       "faction": "exile",
       "quest": 10068,
-      "duration_s": 0.0,
+      "duration_s": 5.9,
       "checks": [
         {
-          "name": "setup",
-          "status": "skipped",
-          "detail": "statically blocked by the audit: accept_prereq_unhandled"
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Soldier Benzaga (71089)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
         }
       ],
       "seeded": [],
-      "accept_method": null,
-      "notes": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 426 {4111, -688, -5254}: now at {4113, -687, -5254}, server said []"
+      ],
       "server_problems": []
     },
     {
@@ -702,7 +754,7 @@
       "objectives": [],
       "faction": "exile",
       "quest": 10138,
-      "duration_s": 6.2,
+      "duration_s": 6.1,
       "checks": [
         {
           "name": "accept",
@@ -804,7 +856,7 @@
       ],
       "faction": "exile",
       "quest": 3668,
-      "duration_s": 34.2,
+      "duration_s": 39.1,
       "checks": [
         {
           "name": "accept",
@@ -813,8 +865,8 @@
         },
         {
           "name": "pushed_item 6912",
-          "status": "skipped",
-          "detail": "Quest2 pushes count 0 of item 6912: the server gives nothing (audit: pushed_item_zero_count); the bag holds 0"
+          "status": "pass",
+          "detail": "1 in the bag"
         },
         {
           "name": "achieved",
@@ -827,9 +879,14 @@
           "detail": "quest not achieved"
         },
         {
-          "name": "item_use 6912",
-          "status": "skipped",
-          "detail": "item 6912 is no longer in the bag (used up by the quest)"
+          "name": "item_use 6912 cast",
+          "status": "pass",
+          "detail": "ClientItemUse started spell 24037"
+        },
+        {
+          "name": "item_use 6912 consumed",
+          "status": "fail",
+          "detail": "the item was neither used up nor put on cooldown ({1, nil}, second press not refused)"
         }
       ],
       "seeded": [
@@ -855,7 +912,7 @@
       "objectives": [],
       "faction": "exile",
       "quest": 3671,
-      "duration_s": 6.2,
+      "duration_s": 6.1,
       "checks": [
         {
           "name": "accept",
@@ -1019,7 +1076,7 @@
       "objectives": [],
       "faction": "exile",
       "quest": 3712,
-      "duration_s": 6.2,
+      "duration_s": 6.1,
       "checks": [
         {
           "name": "accept",
@@ -1119,12 +1176,12 @@
       "objectives": [],
       "faction": "exile",
       "quest": 3783,
-      "duration_s": 0.0,
+      "duration_s": 3.5,
       "checks": [
         {
-          "name": "setup",
+          "name": "accept",
           "status": "skipped",
-          "detail": "statically blocked by the audit: item_start_unhandled"
+          "detail": "no live quest giver and not a communicator quest"
         }
       ],
       "seeded": [],
@@ -1196,7 +1253,7 @@
         "teleport to world 426 {4339, -752, -5679}: now at {4341, -751, -5679}, server said []"
       ],
       "server_problems": [
-        "[Challenge] Character 59 activate 105 refused: cooldown"
+        "[Challenge] Character 2377 activate 105 refused: cooldown"
       ]
     },
     {
@@ -1255,7 +1312,7 @@
       ],
       "faction": "exile",
       "quest": 3886,
-      "duration_s": 33.2,
+      "duration_s": 33.3,
       "checks": [
         {
           "name": "accept",
@@ -1371,7 +1428,7 @@
         {
           "name": "setup",
           "status": "skipped",
-          "detail": "statically blocked by the audit: giver_no_spawn, receiver_no_spawn, accept_prereq_unsatisfiable"
+          "detail": "statically blocked by the audit: accept_prereq_unsatisfiable"
         }
       ],
       "seeded": [],
@@ -1387,7 +1444,7 @@
       "objectives": [],
       "faction": "exile",
       "quest": 8960,
-      "duration_s": 6.2,
+      "duration_s": 6.1,
       "checks": [
         {
           "name": "accept",

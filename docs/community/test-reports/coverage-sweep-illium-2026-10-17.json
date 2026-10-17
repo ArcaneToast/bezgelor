@@ -1,0 +1,1408 @@
+{
+  "meta": {
+    "command": "cd apps/bezgelor_world && SWEEP_ZONE=illium LIMIT_HEAVY=1 ../../scripts/limited.sh mix test test/e2e/coverage_sweep_test.exs --include sweep",
+    "scope": "illium",
+    "date": "2026-10-17",
+    "commit": "9d54c352",
+    "budget_s": 240,
+    "oracle": "no (SWEEP_ORACLE=1 turns it on)"
+  },
+  "summary": {
+    "seconds": 263.0,
+    "pass": 11,
+    "fail": 5,
+    "skipped": 2,
+    "runs": 18,
+    "by_zone": {
+      "illium": {
+        "pass": 11,
+        "fail": 5,
+        "skipped": 2,
+        "runs": 18
+      }
+    },
+    "failure_reasons": [
+      {
+        "key": "achieved",
+        "quests": 3,
+        "quest_ids": [
+          9439,
+          9876,
+          10097
+        ],
+        "example": "quest still in state 1 after the objectives (progress 0, 0, 0, 0)"
+      },
+      {
+        "key": "accept",
+        "quests": 2,
+        "quest_ids": [
+          9737,
+          9970
+        ],
+        "example": "no ServerQuestStateChange Accepted from Effigy Engineer Barnard (66258); the quest log's own check says :prerequisites (level 10, prerequisite quests [], prerequisite 34169); the server logged: [Quest] Character 3097 accept 9737 refused: :prerequisites; the zone has the player at {-3491, -882, -1004}, the bot thinks {-3491, -882, -1004}, world 22; creatures within 200: 117, givers among them: [{66258, {-3493, -883, -1004}, nil}]; the giver stood at {-3493, -883, -1004} (spawn {-3493, -883, -1004}); packets since the interaction: server_dialog_startx1; teleport to world 22 {-3493, -883, -1004}: now at {-3491, -882, -1004}, server said []"
+      },
+      {
+        "key": "objective location: progress",
+        "quests": 2,
+        "quest_ids": [
+          9439,
+          10097
+        ],
+        "example": "0 of 1 after going to the map marker"
+      },
+      {
+        "key": "objective talk: progress",
+        "quests": 1,
+        "quest_ids": [
+          9439
+        ],
+        "example": "0 of 1 after 1 talks (ran out of targets: 1 spawn places, 1 had a live unit to use; each unit once)"
+      },
+      {
+        "key": "objective zone: progress",
+        "quests": 1,
+        "quest_ids": [
+          9439
+        ],
+        "example": "0 of 1 after entering zone 4250"
+      }
+    ],
+    "skip_reasons": [
+      {
+        "reason": "statically blocked by the audit: giver_no_spawn",
+        "runs": 1
+      },
+      {
+        "reason": "statically blocked by the audit: target_no_spawn",
+        "runs": 1
+      }
+    ]
+  },
+  "schema": "bezgelor.coverage_sweep.v1",
+  "results": [
+    {
+      "status": "fail",
+      "level": 1,
+      "title": "An Ancient Test",
+      "zone": "illium",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 18028,
+          "index": 0,
+          "status": "fail",
+          "type": 17,
+          "text": "Travel to the Forgotten Arena",
+          "plan": "zone",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "fail",
+              "detail": "0 of 1 after entering zone 4250"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 18066,
+          "index": 1,
+          "status": "fail",
+          "type": 3,
+          "text": "Talk to $(creature=59041)",
+          "plan": "talk",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "fail",
+              "detail": "0 of 1 after 1 talks (ran out of targets: 1 spawn places, 1 had a live unit to use; each unit once)"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 18044,
+          "index": 2,
+          "status": "fail",
+          "type": 5,
+          "text": "Complete the By Eldan Design quest",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "fail",
+              "detail": "0 of 1 after going to the map marker"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 18045,
+          "index": 3,
+          "status": "fail",
+          "type": 3,
+          "text": "Speak to the Caretaker",
+          "plan": "talk",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "fail",
+              "detail": "0 of 1 after 1 talks (ran out of targets: 1 spawn places, 1 had a live unit to use; each unit once)"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 9439,
+      "duration_s": 18.5,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from The Caretaker (58486)"
+        },
+        {
+          "name": "achieved",
+          "status": "fail",
+          "detail": "quest still in state 1 after the objectives (progress 0, 0, 0, 0)"
+        },
+        {
+          "name": "turn_in",
+          "status": "skipped",
+          "detail": "quest not achieved"
+        }
+      ],
+      "seeded": [
+        9299
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 1061 {1781, -876, 1359}: now at {1783, -875, 1359}, server said []",
+        "teleport to world 1061 {1746, -874, 1297}: now at {1748, -873, 1297}, server said []",
+        "teleport to world 1061 {1695, -870, 1255}: now at {1697, -869, 1255}, server said []",
+        "teleport to world 1061 {1781, -876, 1359}: now at {1783, -875, 1359}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 1,
+      "title": "Legend of Nexus",
+      "zone": "illium",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 18065,
+          "index": 0,
+          "status": "pass",
+          "type": 3,
+          "text": "Speak to Artemis Zin",
+          "plan": "talk",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 talks"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 9443,
+      "duration_s": 11.1,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Researcher Babbit (53609)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        9439
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-3456, -885, -462}: now at {-3454, -884, -462}, server said []",
+        "teleport to world 22 {-3360, -891, -700}: now at {-3358, -890, -700}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "fail",
+      "level": 10,
+      "title": "Pay Tribute!",
+      "zone": "illium",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 9737,
+      "duration_s": 18.9,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "fail",
+          "detail": "no ServerQuestStateChange Accepted from Effigy Engineer Barnard (66258); the quest log's own check says :prerequisites (level 10, prerequisite quests [], prerequisite 34169); the server logged: [Quest] Character 3097 accept 9737 refused: :prerequisites; the zone has the player at {-3491, -882, -1004}, the bot thinks {-3491, -882, -1004}, world 22; creatures within 200: 117, givers among them: [{66258, {-3493, -883, -1004}, nil}]; the giver stood at {-3493, -883, -1004} (spawn {-3493, -883, -1004}); packets since the interaction: server_dialog_startx1; teleport to world 22 {-3493, -883, -1004}: now at {-3491, -882, -1004}, server said []"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-3493, -883, -1004}: now at {-3491, -882, -1004}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "fail",
+      "level": 10,
+      "title": "The Scattered Pyre",
+      "zone": "illium",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 9970,
+      "duration_s": 19.4,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "fail",
+          "detail": "no ServerQuestStateChange Accepted from Flaming Gourd (67347); the quest log's own check says :prerequisites (level 10, prerequisite quests [], prerequisite 2967); the server logged: [Quest] Character 3098 accept 9970 refused: :prerequisites; the zone has the player at {4069, -794, -2329}, the bot thinks {4069, -794, -2329}, world 51; creatures within 200: 375, givers among them: [{67347, {4067, -795, -2329}, nil}]; the giver stood at {4067, -795, -2329} (spawn {4067, -795, -2329}); packets since the interaction: server_combat_logx15, server_dialog_startx1, server_entity_stat_update_integerx14, server_player_health_updatex13, server_spell_finishx15, server_spell_gox15, server_spell_startx15; teleport to world 51 {4067, -795, -2329}: now at {4069, -794, -2329}, server said []"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 51 {4067, -795, -2329}: now at {4069, -794, -2329}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "fail",
+      "level": 13,
+      "title": "Traveling to Illium",
+      "zone": "illium",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 18865,
+          "index": 0,
+          "status": "skipped",
+          "type": 17,
+          "text": "Use the $(creature=12373) to travel to Illium",
+          "plan": "zone",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "skipped",
+              "detail": "no place found in zone 2191"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 9876,
+      "duration_s": 5.9,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Artemis Zin (26199)"
+        },
+        {
+          "name": "achieved",
+          "status": "fail",
+          "detail": "quest still in state 1 after the objectives (progress 0)"
+        },
+        {
+          "name": "turn_in",
+          "status": "skipped",
+          "detail": "quest not achieved"
+        }
+      ],
+      "seeded": [
+        5907
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 1387 {-2710, -1326, -5986}: now at {-2708, -1325, -5986}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 13,
+      "title": "To the City of Illium",
+      "zone": "illium",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 18866,
+          "index": 0,
+          "status": "pass",
+          "type": 17,
+          "text": "Use the $(creature=62932) to travel to Illium",
+          "plan": "zone",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (entering zone 2191)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 9877,
+      "duration_s": 12.3,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Agent Cognosa (30567)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        6641
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-1538, -729, -3869}: now at {-1536, -728, -3869}, server said []",
+        "teleport to world 22 {-2672, -885, -1268}: now at {-2670, -884, -1268}, server said []",
+        "teleport to world 22 {-3364, -891, -674}: now at {-3362, -890, -674}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 14,
+      "title": "Chromatic Magnificence",
+      "zone": "illium",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 16446,
+          "index": 0,
+          "status": "pass",
+          "type": 4,
+          "text": "Find the $(creature=53310)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 9102,
+      "duration_s": 13.0,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Protostar Chromatics Promoter (53448)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-3396, -891, -680}: now at {-3394, -890, -680}, server said []",
+        "teleport to world 22 {-3362, -891, -746}: now at {-3360, -890, -746}, server said []",
+        "teleport to world 22 {1256, -717, -2019}: now at {1258, -716, -2019}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 14,
+      "title": "Housing of the Future",
+      "zone": "illium",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 16551,
+          "index": 0,
+          "status": "skipped",
+          "type": 3,
+          "text": "Speak to a Protostar Housing Representative",
+          "plan": "talk",
+          "checks": [
+            {
+              "name": "objective",
+              "status": "skipped",
+              "detail": "optional objective"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 17644,
+          "index": 1,
+          "status": "skipped",
+          "type": 5,
+          "text": "Take the Protostar Tram",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "objective",
+              "status": "skipped",
+              "detail": "optional objective"
+            }
+          ]
+        },
+        {
+          "count": 4,
+          "id": 17921,
+          "index": 2,
+          "status": "pass",
+          "type": 14,
+          "text": "Check out the Housing of the Future displays",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "4 of 4 after 4 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            },
+            {
+              "name": "no_double_count",
+              "status": "pass",
+              "detail": "a second activation of the same unit (65296) did not count (1 -> 1)"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 18081,
+          "index": 3,
+          "status": "pass",
+          "type": 12,
+          "text": "Activate the Housing Model hologram",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 9159,
+      "duration_s": 31.1,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Protostar Housing Specialist (57062)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-3266, -904, -824}: now at {-3264, -903, -824}, server said []",
+        "teleport to world 22 {-3309, -904, -860}: now at {-3307, -903, -860}, server said []",
+        "teleport to world 22 {-3287, -904, -883}: now at {-3285, -903, -883}, server said []",
+        "teleport to world 22 {-3330, -904, -879}: now at {-3328, -903, -879}, server said []",
+        "teleport to world 22 {-3308, -904, -902}: now at {-3306, -903, -902}, server said []",
+        "teleport to world 22 {-3269, -902, -824}: now at {-3267, -901, -824}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "skipped",
+      "level": 14,
+      "title": "Illium Tours",
+      "zone": "illium",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 9368,
+      "duration_s": 0.0,
+      "checks": [
+        {
+          "name": "setup",
+          "status": "skipped",
+          "detail": "statically blocked by the audit: target_no_spawn"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "notes": [],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 14,
+      "title": "Illium Awaits",
+      "zone": "illium",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 18867,
+          "index": 0,
+          "status": "pass",
+          "type": 17,
+          "text": "Travel to Illium",
+          "plan": "zone",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (entering zone 2191)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 18868,
+          "index": 1,
+          "status": "skipped",
+          "type": 17,
+          "text": "Use a Taxi Kiosk to fly to Illium",
+          "plan": "zone",
+          "checks": [
+            {
+              "name": "objective",
+              "status": "skipped",
+              "detail": "optional objective"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 9878,
+      "duration_s": 12.2,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Tour Guide Aexa (69954)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-3308, -890, -1142}: now at {-3306, -889, -1142}, server said []",
+        "teleport to world 22 {-2672, -885, -1268}: now at {-2670, -884, -1268}, server said []",
+        "teleport to world 22 {-3364, -891, -674}: now at {-3362, -890, -674}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 14,
+      "title": "Illium Tour: Travel and Trade",
+      "zone": "illium",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 18912,
+          "index": 0,
+          "status": "pass",
+          "type": 5,
+          "text": "Hop on $(creature=69791)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 18913,
+          "index": 1,
+          "status": "pass",
+          "type": 5,
+          "text": "Take the tour",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 9902,
+      "duration_s": 13.0,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Tour Guide Aexa (69645)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-3364, -891, -674}: now at {-3362, -890, -674}, server said []",
+        "teleport to world 22 {-3174, -913, -723}: now at {-3172, -912, -723}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 14,
+      "title": "Illium Tour: Equipment and Education",
+      "zone": "illium",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 18914,
+          "index": 0,
+          "status": "pass",
+          "type": 5,
+          "text": "Hop on $(creature=69795)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 18915,
+          "index": 1,
+          "status": "pass",
+          "type": 5,
+          "text": "Take the tour",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 9903,
+      "duration_s": 13.0,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Tour Guide Vector (69648)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        9902
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-3174, -913, -723}: now at {-3172, -912, -723}, server said []",
+        "teleport to world 22 {-2986, -896, -981}: now at {-2984, -895, -981}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 14,
+      "title": "Illium Tour: Seat of the Empire",
+      "zone": "illium",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 18916,
+          "index": 0,
+          "status": "pass",
+          "type": 5,
+          "text": "Hop on $(creature=69796)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 18917,
+          "index": 1,
+          "status": "pass",
+          "type": 5,
+          "text": "Take the tour",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 9904,
+      "duration_s": 13.0,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Tour Guide Crydax (69649)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        9903
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-2986, -896, -981}: now at {-2984, -895, -981}, server said []",
+        "teleport to world 22 {-3364, -891, -674}: now at {-3362, -890, -674}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 15,
+      "title": "Sim Core: Marvelous Mimicry",
+      "zone": "illium",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 15862,
+          "index": 0,
+          "status": "pass",
+          "type": 3,
+          "text": "Meet with $(creature=47364)",
+          "plan": "talk",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 talks"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 15865,
+          "index": 1,
+          "status": "pass",
+          "type": 3,
+          "text": "Report to $(creature=47391)",
+          "plan": "talk",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 talks"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 3,
+          "id": 16455,
+          "index": 2,
+          "status": "pass",
+          "type": 14,
+          "text": "Activate the $m(creature=53521)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "3 of 3 after 3 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            },
+            {
+              "name": "no_double_count",
+              "status": "pass",
+              "detail": "a second activation of the same unit (53521) did not count (1 -> 1)"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 15866,
+          "index": 3,
+          "status": "pass",
+          "type": 12,
+          "text": "Activate the $(creature=53522)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 3,
+          "id": 15863,
+          "index": 4,
+          "status": "pass",
+          "type": 8,
+          "text": "Destroy the $m(creature=47365)",
+          "plan": "kill",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "3 of 3 after 3 kills"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 8833,
+      "duration_s": 36.8,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Head Researcher Septimia (47366)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-2757, -867, -1201}: now at {-2755, -866, -1201}, server said []",
+        "teleport to world 22 {-2741, -955, -1182}: now at {-2739, -954, -1182}, server said []",
+        "teleport to world 22 {-2750, -867, -1194}: now at {-2748, -866, -1194}, server said []",
+        "teleport to world 22 {-2742, -953, -1186}: now at {-2740, -952, -1186}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 15,
+      "title": "Troubleshoot Sim Core A-01 [GROUP 5+]",
+      "zone": "illium",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 16521,
+          "index": 0,
+          "status": "pass",
+          "type": 5,
+          "text": "Complete the Riot in the Void adventure",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (going to the map marker)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 9150,
+      "duration_s": 8.2,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from The Caretaker (47398)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-2742, -953, -1186}: now at {-2740, -952, -1186}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "fail",
+      "level": 15,
+      "title": "Alpha Sanctum Expedition",
+      "zone": "illium",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 19315,
+          "index": 0,
+          "status": "pass",
+          "type": 22,
+          "text": "Locate the entrance to Alpha Sanctum",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (going to the map marker)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 19316,
+          "index": 1,
+          "status": "pass",
+          "type": 3,
+          "text": "Speak with the Collegium Researcher",
+          "plan": "talk",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 talks"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 19317,
+          "index": 2,
+          "status": "pass",
+          "type": 12,
+          "text": "Enter the Alpha Sanctum",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 19318,
+          "index": 3,
+          "status": "fail",
+          "type": 5,
+          "text": "Make your way through the Alpha Sanctum",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "fail",
+              "detail": "0 of 1 after going to the map marker"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 10097,
+      "duration_s": 12.1,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Chancellor Juro Takigurian (71075)"
+        },
+        {
+          "name": "achieved",
+          "status": "fail",
+          "detail": "quest still in state 1 after the objectives (progress 1, 1, 1, 0)"
+        },
+        {
+          "name": "turn_in",
+          "status": "skipped",
+          "detail": "quest not achieved"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-3681, -851, -1046}: now at {-3679, -850, -1046}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "skipped",
+      "level": 15,
+      "title": "Off to the Races",
+      "zone": "illium",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 10612,
+      "duration_s": 0.0,
+      "checks": [
+        {
+          "name": "setup",
+          "status": "skipped",
+          "detail": "statically blocked by the audit: giver_no_spawn"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "notes": [],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 15,
+      "title": "The Greatest Race",
+      "zone": "illium",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 21500,
+          "index": 0,
+          "status": "pass",
+          "type": 5,
+          "text": "Ride Cargo Racer to the Starting Line and wait for race to start",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (going to the map marker)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 21501,
+          "index": 1,
+          "status": "pass",
+          "type": 5,
+          "text": "Go to Checkpoint 1 on your Cargo Racer",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (going to the map marker)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 21502,
+          "index": 2,
+          "status": "pass",
+          "type": 5,
+          "text": "Go to Checkpoint 2 on your Cargo Racer",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (going to the map marker)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 21503,
+          "index": 3,
+          "status": "pass",
+          "type": 5,
+          "text": "Go to Checkpoint 3 on your Cargo Racer",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (going to the map marker)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 21504,
+          "index": 4,
+          "status": "pass",
+          "type": 5,
+          "text": "Go to Checkpoint 4 on your Cargo Racer",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (going to the map marker)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 21505,
+          "index": 5,
+          "status": "pass",
+          "type": 5,
+          "text": "Go to Finish Line on your Cargo Racer",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (going to the map marker)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 10613,
+      "duration_s": 24.5,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Throttle (75867)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-3658, -871, -534}: now at {-3656, -870, -534}, server said []",
+        "teleport to world 22 {-3358, -891, -721}: now at {-3356, -890, -721}, server said []",
+        "teleport to world 22 {-3186, -913, -732}: now at {-3184, -912, -732}, server said []",
+        "teleport to world 22 {-3104, -908, -578}: now at {-3102, -907, -578}, server said []",
+        "teleport to world 22 {-2926, -905, -594}: now at {-2924, -904, -594}, server said []",
+        "teleport to world 22 {-2840, -881, -707}: now at {-2838, -880, -707}, server said []",
+        "teleport to world 22 {-3658, -871, -534}: now at {-3656, -870, -534}, server said []"
+      ],
+      "server_problems": []
+    }
+  ]
+}

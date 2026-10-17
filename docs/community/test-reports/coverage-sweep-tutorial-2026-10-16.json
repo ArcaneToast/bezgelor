@@ -1,0 +1,245 @@
+{
+  "meta": {
+    "command": "cd apps/bezgelor_world && SWEEP_ZONE=tutorial LIMIT_HEAVY=1 ../../scripts/limited.sh mix test test/e2e/coverage_sweep_test.exs --include sweep",
+    "scope": "tutorial",
+    "date": "2026-10-16",
+    "commit": "9d54c352",
+    "oracle": "no (SWEEP_ORACLE=1 turns it on)",
+    "budget_s": 240
+  },
+  "summary": {
+    "seconds": 0.0,
+    "pass": 0,
+    "fail": 0,
+    "by_zone": {
+      "tutorial": {
+        "pass": 0,
+        "fail": 0,
+        "skipped": 10,
+        "runs": 10
+      }
+    },
+    "skipped": 10,
+    "runs": 10,
+    "failure_reasons": [],
+    "skip_reasons": [
+      {
+        "reason": "the New Player Experience is a scripted chain (see npe_session_test and the day-one novice start)",
+        "runs": 10
+      }
+    ]
+  },
+  "results": [
+    {
+      "status": "skipped",
+      "level": 2,
+      "title": "Servicing Circuitry",
+      "zone": "tutorial",
+      "quest": 10519,
+      "faction": "exile",
+      "objectives": [],
+      "duration_s": 0.0,
+      "notes": [],
+      "checks": [
+        {
+          "name": "setup",
+          "status": "skipped",
+          "detail": "the New Player Experience is a scripted chain (see npe_session_test and the day-one novice start)"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "server_problems": []
+    },
+    {
+      "status": "skipped",
+      "level": 2,
+      "title": "Deconstruct the Construct",
+      "zone": "tutorial",
+      "quest": 10520,
+      "faction": "exile",
+      "objectives": [],
+      "duration_s": 0.0,
+      "notes": [],
+      "checks": [
+        {
+          "name": "setup",
+          "status": "skipped",
+          "detail": "the New Player Experience is a scripted chain (see npe_session_test and the day-one novice start)"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "server_problems": []
+    },
+    {
+      "status": "skipped",
+      "level": 2,
+      "title": "Servicing Circuitry",
+      "zone": "tutorial",
+      "quest": 10522,
+      "faction": "dominion",
+      "objectives": [],
+      "duration_s": 0.0,
+      "notes": [],
+      "checks": [
+        {
+          "name": "setup",
+          "status": "skipped",
+          "detail": "the New Player Experience is a scripted chain (see npe_session_test and the day-one novice start)"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "server_problems": []
+    },
+    {
+      "status": "skipped",
+      "level": 2,
+      "title": "Deconstruct the Construct",
+      "zone": "tutorial",
+      "quest": 10523,
+      "faction": "dominion",
+      "objectives": [],
+      "duration_s": 0.0,
+      "notes": [],
+      "checks": [
+        {
+          "name": "setup",
+          "status": "skipped",
+          "detail": "the New Player Experience is a scripted chain (see npe_session_test and the day-one novice start)"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "server_problems": []
+    },
+    {
+      "status": "skipped",
+      "level": 2,
+      "title": "A Claim to Stake",
+      "zone": "tutorial",
+      "quest": 10525,
+      "faction": "exile",
+      "objectives": [],
+      "duration_s": 0.0,
+      "notes": [],
+      "checks": [
+        {
+          "name": "setup",
+          "status": "skipped",
+          "detail": "the New Player Experience is a scripted chain (see npe_session_test and the day-one novice start)"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "server_problems": []
+    },
+    {
+      "status": "skipped",
+      "level": 2,
+      "title": "A Claim to Stake",
+      "zone": "tutorial",
+      "quest": 10526,
+      "faction": "dominion",
+      "objectives": [],
+      "duration_s": 0.0,
+      "notes": [],
+      "checks": [
+        {
+          "name": "setup",
+          "status": "skipped",
+          "detail": "the New Player Experience is a scripted chain (see npe_session_test and the day-one novice start)"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "server_problems": []
+    },
+    {
+      "status": "skipped",
+      "level": 2,
+      "title": "Lots in Store!",
+      "zone": "tutorial",
+      "quest": 10540,
+      "faction": "exile",
+      "objectives": [],
+      "duration_s": 0.0,
+      "notes": [],
+      "checks": [
+        {
+          "name": "setup",
+          "status": "skipped",
+          "detail": "the New Player Experience is a scripted chain (see npe_session_test and the day-one novice start)"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "server_problems": []
+    },
+    {
+      "status": "skipped",
+      "level": 2,
+      "title": "Lots in Store!",
+      "zone": "tutorial",
+      "quest": 10541,
+      "faction": "dominion",
+      "objectives": [],
+      "duration_s": 0.0,
+      "notes": [],
+      "checks": [
+        {
+          "name": "setup",
+          "status": "skipped",
+          "detail": "the New Player Experience is a scripted chain (see npe_session_test and the day-one novice start)"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "server_problems": []
+    },
+    {
+      "status": "skipped",
+      "level": 3,
+      "title": "Bon Voyage",
+      "zone": "tutorial",
+      "quest": 10528,
+      "faction": "exile",
+      "objectives": [],
+      "duration_s": 0.0,
+      "notes": [],
+      "checks": [
+        {
+          "name": "setup",
+          "status": "skipped",
+          "detail": "the New Player Experience is a scripted chain (see npe_session_test and the day-one novice start)"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "server_problems": []
+    },
+    {
+      "status": "skipped",
+      "level": 3,
+      "title": "Bon Voyage",
+      "zone": "tutorial",
+      "quest": 10530,
+      "faction": "dominion",
+      "objectives": [],
+      "duration_s": 0.0,
+      "notes": [],
+      "checks": [
+        {
+          "name": "setup",
+          "status": "skipped",
+          "detail": "the New Player Experience is a scripted chain (see npe_session_test and the day-one novice start)"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "server_problems": []
+    }
+  ],
+  "schema": "bezgelor.coverage_sweep.v1"
+}

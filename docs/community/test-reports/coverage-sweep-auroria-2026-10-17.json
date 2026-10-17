@@ -1,0 +1,3412 @@
+{
+  "meta": {
+    "command": "cd apps/bezgelor_world && SWEEP_ZONE=auroria LIMIT_HEAVY=1 ../../scripts/limited.sh mix test test/e2e/coverage_sweep_test.exs --include sweep",
+    "scope": "auroria",
+    "date": "2026-10-17",
+    "commit": "9d54c352",
+    "budget_s": 240,
+    "oracle": "no (SWEEP_ORACLE=1 turns it on)"
+  },
+  "summary": {
+    "seconds": 1100.9,
+    "pass": 34,
+    "fail": 9,
+    "skipped": 5,
+    "runs": 48,
+    "by_zone": {
+      "auroria": {
+        "pass": 34,
+        "fail": 9,
+        "skipped": 5,
+        "runs": 48
+      }
+    },
+    "failure_reasons": [
+      {
+        "key": "achieved",
+        "quests": 7,
+        "quest_ids": [
+          3753,
+          5643,
+          9905,
+          2581,
+          5619,
+          5649,
+          5666
+        ],
+        "example": "quest still in state 1 after the objectives (progress 1, 1, 1)"
+      },
+      {
+        "key": "objective activate: progress",
+        "quests": 6,
+        "quest_ids": [
+          3753,
+          5643,
+          2581,
+          5619,
+          5649,
+          5666
+        ],
+        "example": "1 of 9 after 1 activates (ran out of targets: 1 spawn places, 1 had a live unit to use; each unit once)"
+      },
+      {
+        "key": "accept",
+        "quests": 2,
+        "quest_ids": [
+          5552,
+          5671
+        ],
+        "example": "no ServerQuestStateChange Accepted from Hermit Bilvus (13366); the quest log's own check says :prerequisites (level 15, prerequisite quests [], prerequisite 8226); the server logged: [Quest] Character 3048 accept 5552 refused: :prerequisites; the zone has the player at {-2380, -917, -1171}, the bot thinks {-2380, -917, -1171}, world 22; creatures within 200: 199, givers among them: [{13366, {-2382, -918, -1171}, nil}]; the giver stood at {-2382, -918, -1171} (spawn {-2382, -918, -1171}); packets since the interaction: server_dialog_startx1; teleport to world 22 {-2382, -918, -1171}: now at {-2380, -917, -1171}, server said []"
+      },
+      {
+        "key": "objective activate: progress_update",
+        "quests": 1,
+        "quest_ids": [
+          2581
+        ],
+        "example": "progress moved to 1 but the client got no ServerQuestObjectiveUpdate for it"
+      },
+      {
+        "key": "objective zone: progress",
+        "quests": 1,
+        "quest_ids": [
+          9905
+        ],
+        "example": "0 of 1 after entering zone 38"
+      }
+    ],
+    "skip_reasons": [
+      {
+        "reason": "no live quest giver and not a communicator quest",
+        "runs": 2
+      },
+      {
+        "reason": "statically blocked by the audit: giver_no_spawn",
+        "runs": 1
+      },
+      {
+        "reason": "statically blocked by the audit: giver_no_spawn, receiver_no_spawn",
+        "runs": 1
+      },
+      {
+        "reason": "statically blocked by the audit: no_rule",
+        "runs": 1
+      }
+    ]
+  },
+  "schema": "bezgelor.coverage_sweep.v1",
+  "results": [
+    {
+      "status": "pass",
+      "level": 14,
+      "title": "Citizen Concerns",
+      "zone": "auroria",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 4818,
+          "index": 0,
+          "status": "pass",
+          "type": 3,
+          "text": "Speak with $(creature=25277)",
+          "plan": "talk",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 talks"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 8613,
+          "index": 1,
+          "status": "pass",
+          "type": 5,
+          "text": "Repair the datachron",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 8614,
+          "index": 2,
+          "status": "pass",
+          "type": 3,
+          "text": "Speak with $(creature=25279)",
+          "plan": "talk",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 talks"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 8615,
+          "index": 3,
+          "status": "pass",
+          "type": 2,
+          "text": "Kill $(creature=25305)",
+          "plan": "kill",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 kills"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 8616,
+          "index": 4,
+          "status": "pass",
+          "type": 3,
+          "text": "Speak with $(creature=25280)",
+          "plan": "talk",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 talks"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 8617,
+          "index": 5,
+          "status": "pass",
+          "type": 22,
+          "text": "Deliver $p(creature=25280) Crate",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (going to the map marker)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 3751,
+      "duration_s": 31.3,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Agent Marcus (33929)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-2548, -875, -1872}: now at {-2546, -874, -1872}, server said []",
+        "teleport to world 22 {-2523, -880, -1829}: now at {-2521, -879, -1829}, server said []",
+        "teleport to world 22 {-2436, -879, -1801}: now at {-2434, -878, -1801}, server said []",
+        "teleport to world 22 {-2382, -910, -1752}: now at {-2380, -909, -1752}, server said []",
+        "teleport to world 22 {-2325, -869, -1965}: now at {-2323, -868, -1965}, server said []",
+        "teleport to world 22 {-2514, -880, -1840}: now at {-2512, -879, -1840}, server said []",
+        "teleport to world 22 {-2666, -880, -1730}: now at {-2664, -879, -1730}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "fail",
+      "level": 14,
+      "title": "The Truth Comes Out",
+      "zone": "auroria",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 8747,
+          "index": 0,
+          "status": "pass",
+          "type": 22,
+          "text": "Go to the Hycrest Barracks ",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (going to the map marker)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 4829,
+          "index": 1,
+          "status": "pass",
+          "type": 22,
+          "text": "Enter the Interrogation Room",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (going to the map marker)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 9,
+          "id": 4822,
+          "index": 2,
+          "status": "fail",
+          "type": 32,
+          "text": "Interrogate $(creature=25337)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "fail",
+              "detail": "1 of 9 after 1 activates (ran out of targets: 1 spawn places, 1 had a live unit to use; each unit once)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 3753,
+      "duration_s": 16.6,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Agent Marcus (24351)"
+        },
+        {
+          "name": "achieved",
+          "status": "fail",
+          "detail": "quest still in state 1 after the objectives (progress 1, 1, 1)"
+        },
+        {
+          "name": "turn_in",
+          "status": "skipped",
+          "detail": "quest not achieved"
+        }
+      ],
+      "seeded": [
+        5630
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-2666, -880, -1730}: now at {-2664, -879, -1730}, server said []",
+        "teleport to world 22 {-2374, -864, -1982}: now at {-2372, -863, -1982}, server said []",
+        "teleport to world 22 {-2476, -926, -1846}: now at {-2474, -925, -1846}, server said []",
+        "teleport to world 22 {-2656, -880, -1730}: now at {-2654, -879, -1730}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 14,
+      "title": "An Uninviting Situation",
+      "zone": "auroria",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 10263,
+          "index": 0,
+          "status": "skipped",
+          "type": 3,
+          "text": "Speak to $(creature=41301) in Illium",
+          "plan": "talk",
+          "checks": [
+            {
+              "name": "objective",
+              "status": "skipped",
+              "detail": "optional objective"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 8742,
+          "index": 1,
+          "status": "pass",
+          "type": 3,
+          "text": "Speak with $(creature=24351)",
+          "plan": "talk",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 talks"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 8305,
+          "index": 2,
+          "status": "pass",
+          "type": 3,
+          "text": "Speak with $(creature=7030)",
+          "plan": "talk",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 talks"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5622,
+      "duration_s": 14.7,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted by communicator"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-2440, -879, -1934}: now at {-2438, -878, -1934}, server said []",
+        "teleport to world 22 {-2598, -863, -1924}: now at {-2596, -862, -1924}, server said []",
+        "teleport to world 22 {-2548, -875, -1872}: now at {-2546, -874, -1872}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 14,
+      "title": "Gruesome Secrets",
+      "zone": "auroria",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 8313,
+          "index": 0,
+          "status": "pass",
+          "type": 22,
+          "text": "Meet $(creature=24351)",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (going to the map marker)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 8330,
+          "index": 1,
+          "status": "skipped",
+          "type": 12,
+          "text": "Investigate the corpse",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "objective",
+              "status": "skipped",
+              "detail": "optional objective"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 8314,
+          "index": 2,
+          "status": "skipped",
+          "type": 25,
+          "text": "Listen to $p(creature=24351)s findings",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "objective",
+              "status": "skipped",
+              "detail": "already complete (credited by an earlier step)"
+            }
+          ]
+        },
+        {
+          "count": 2,
+          "id": 8717,
+          "index": 3,
+          "status": "skipped",
+          "type": 5,
+          "text": "",
+          "plan": "unsupported",
+          "checks": [
+            {
+              "name": "objective",
+              "status": "skipped",
+              "detail": "optional objective"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5630,
+      "duration_s": 8.2,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Agent Marcus (24351)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        3751
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-2666, -880, -1730}: now at {-2664, -879, -1730}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 14,
+      "title": "Deadly Samples",
+      "zone": "auroria",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 8748,
+          "index": 0,
+          "status": "pass",
+          "type": 12,
+          "text": "Collect the Hycrest barracks sample",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 12968,
+          "index": 1,
+          "status": "pass",
+          "type": 12,
+          "text": "Collect the Hycrest church sample",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 12969,
+          "index": 2,
+          "status": "pass",
+          "type": 12,
+          "text": "Collect the Hycrest City Hall sample",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 12970,
+          "index": 3,
+          "status": "pass",
+          "type": 12,
+          "text": "Collect the Hycrest Governor's Residence sample",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5640,
+      "duration_s": 32.1,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Agent Marcus (24351)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        3753
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-2666, -880, -1730}: now at {-2664, -879, -1730}, server said []",
+        "teleport to world 22 {-2365, -868, -2002}: now at {-2363, -867, -2002}, server said []",
+        "teleport to world 22 {-2270, -872, -1906}: now at {-2268, -871, -1906}, server said []",
+        "teleport to world 22 {-2514, -886, -1800}: now at {-2512, -885, -1800}, server said []",
+        "teleport to world 22 {-2596, -866, -1935}: now at {-2594, -865, -1935}, server said []",
+        "teleport to world 22 {-2374, -864, -1982}: now at {-2372, -863, -1982}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 14,
+      "title": "Trial and Error",
+      "zone": "auroria",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 8336,
+          "index": 0,
+          "status": "pass",
+          "type": 12,
+          "text": "Create a test batch of $(creature=25350)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 8645,
+          "index": 1,
+          "status": "pass",
+          "type": 12,
+          "text": "Create a test batch of $(creature=25351)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 8646,
+          "index": 2,
+          "status": "pass",
+          "type": 12,
+          "text": "Create a test batch of $(creature=25352)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 8337,
+          "index": 3,
+          "status": "pass",
+          "type": 12,
+          "text": "Test the $(creature=25350)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 8338,
+          "index": 4,
+          "status": "pass",
+          "type": 12,
+          "text": "Test the $(creature=25351)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 8339,
+          "index": 5,
+          "status": "pass",
+          "type": 12,
+          "text": "Test the $(creature=25352)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5641,
+      "duration_s": 24.2,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Alchemist Pontinia (24429)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        5640
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-2374, -864, -1982}: now at {-2372, -863, -1982}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "fail",
+      "level": 14,
+      "title": "The Savior of Hycrest",
+      "zone": "auroria",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 8678,
+          "index": 0,
+          "status": "pass",
+          "type": 22,
+          "text": "Go to Hycrest Church",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (going to the map marker)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 6,
+          "id": 8363,
+          "index": 1,
+          "status": "fail",
+          "type": 14,
+          "text": "Administer the cure",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "fail",
+              "detail": "0 of 6 after 16 activates (ran out of targets: 16 spawn places, 16 had a live unit to use; each unit once)"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5643,
+      "duration_s": 30.0,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Agent Marcus (24351)"
+        },
+        {
+          "name": "achieved",
+          "status": "fail",
+          "detail": "quest still in state 1 after the objectives (progress 1, 0)"
+        },
+        {
+          "name": "turn_in",
+          "status": "skipped",
+          "detail": "quest not achieved"
+        }
+      ],
+      "seeded": [
+        5641
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-2666, -880, -1730}: now at {-2664, -879, -1730}, server said []",
+        "teleport to world 22 {-2291, -868, -1873}: now at {-2289, -867, -1873}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 14,
+      "title": "Ashes to Ashes",
+      "zone": "auroria",
+      "objectives": [
+        {
+          "count": 4,
+          "id": 8606,
+          "index": 0,
+          "status": "pass",
+          "type": 14,
+          "text": "Burn Dead Plague Victims",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "4 of 4 after 4 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            },
+            {
+              "name": "no_double_count",
+              "status": "pass",
+              "detail": "a second activation of the same unit (25266) did not count (1 -> 1)"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5754,
+      "duration_s": 37.4,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Watchman Decker (25257)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-2624, -876, -1809}: now at {-2622, -875, -1809}, server said []",
+        "teleport to world 22 {-2661, -880, -1781}: now at {-2659, -879, -1781}, server said []",
+        "teleport to world 22 {-2651, -880, -1750}: now at {-2649, -879, -1750}, server said []",
+        "teleport to world 22 {-2624, -876, -1809}: now at {-2622, -875, -1809}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 14,
+      "title": "A Repugnant Position",
+      "zone": "auroria",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 13845,
+          "index": 0,
+          "status": "pass",
+          "type": 3,
+          "text": "Speak with $(creature=24351)",
+          "plan": "talk",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 talks"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 13846,
+          "index": 1,
+          "status": "pass",
+          "type": 3,
+          "text": "Speak with $(creature=7030)",
+          "plan": "talk",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 talks"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 7597,
+      "duration_s": 14.7,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted by communicator"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        6641
+      ],
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-2440, -879, -1934}: now at {-2438, -878, -1934}, server said []",
+        "teleport to world 22 {-2598, -863, -1924}: now at {-2596, -862, -1924}, server said []",
+        "teleport to world 22 {-2548, -875, -1872}: now at {-2546, -874, -1872}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 14,
+      "title": "Warhammer of Ugreth Foe-Breaker",
+      "zone": "auroria",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 16499,
+          "index": 0,
+          "status": "pass",
+          "type": 12,
+          "text": "Take the Warhammer of Ugreth Foe-Breaker to the New Imperial Museum of Illium",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 9143,
+      "duration_s": 13.2,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Warhammer of Ugreth Foe-Breaker (53840)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-1841, -1266, -612}: now at {-1839, -1265, -612}, server said []",
+        "teleport to world 22 {-2223, -728, -2994}: now at {-2221, -727, -2994}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "skipped",
+      "level": 14,
+      "title": "Accidents Happen",
+      "zone": "auroria",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 9203,
+      "duration_s": 0.0,
+      "checks": [
+        {
+          "name": "setup",
+          "status": "skipped",
+          "detail": "statically blocked by the audit: giver_no_spawn, receiver_no_spawn"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "notes": [],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 14,
+      "title": "Venture into Auroria!",
+      "zone": "auroria",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 9455,
+      "duration_s": 9.4,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Venture Board (56160)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-3416, -891, -658}: now at {-3414, -890, -658}, server said []",
+        "teleport to world 22 {-2598, -863, -1924}: now at {-2596, -862, -1924}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "fail",
+      "level": 14,
+      "title": "Auroria Deployment",
+      "zone": "auroria",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 18949,
+          "index": 0,
+          "status": "fail",
+          "type": 17,
+          "text": "Take the Hot Rod to Hycrest",
+          "plan": "zone",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "fail",
+              "detail": "0 of 1 after entering zone 38"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 9905,
+      "duration_s": 9.7,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Agent Marcus (33929)"
+        },
+        {
+          "name": "achieved",
+          "status": "fail",
+          "detail": "quest still in state 1 after the objectives (progress 0)"
+        },
+        {
+          "name": "turn_in",
+          "status": "skipped",
+          "detail": "quest not achieved"
+        }
+      ],
+      "seeded": [
+        9904
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-2548, -875, -1872}: now at {-2546, -874, -1872}, server said []",
+        "teleport to world 22 {-2464, -873, -1952}: now at {-2462, -872, -1952}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "fail",
+      "level": 15,
+      "title": "Bringing in the Harvest",
+      "zone": "auroria",
+      "objectives": [
+        {
+          "count": 15,
+          "id": 3050,
+          "index": 0,
+          "status": "pass",
+          "type": 5,
+          "text": "Collect Bingberries using a $(creature=25167)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "15 of 15 after 17 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            },
+            {
+              "name": "no_double_count",
+              "status": "pass",
+              "detail": "a second activation of the same unit (25214) did not count (1 -> 1)"
+            }
+          ]
+        },
+        {
+          "count": 15,
+          "id": 14706,
+          "index": 1,
+          "status": "fail",
+          "type": 32,
+          "text": null,
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "fail",
+              "detail": "1 of 15 after 24 activates (ran out of targets: 24 spawn places, 24 had a live unit to use; each unit once)"
+            },
+            {
+              "name": "progress_update",
+              "status": "fail",
+              "detail": "progress moved to 1 but the client got no ServerQuestObjectiveUpdate for it"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 2581,
+      "duration_s": 79.5,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Momma Kestus (7295)"
+        },
+        {
+          "name": "achieved",
+          "status": "fail",
+          "detail": "quest still in state 1 after the objectives (progress 15, 1)"
+        },
+        {
+          "name": "turn_in",
+          "status": "skipped",
+          "detail": "quest not achieved"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-2489, -919, -1678}: now at {-2487, -918, -1678}, server said []",
+        "teleport to world 22 {-2449, -900, -1693}: now at {-2447, -899, -1693}, server said []",
+        "teleport to world 22 {-2427, -923, -1697}: now at {-2425, -922, -1697}, server said []",
+        "teleport to world 22 {-2426, -910, -1655}: now at {-2424, -909, -1655}, server said []",
+        "teleport to world 22 {-2433, -920, -1608}: now at {-2431, -919, -1608}, server said []",
+        "teleport to world 22 {-2390, -905, -1604}: now at {-2388, -904, -1604}, server said []",
+        "teleport to world 22 {-2426, -910, -1655}: now at {-2424, -909, -1655}, server said []",
+        "teleport to world 22 {-2391, -896, -1628}: now at {-2389, -895, -1628}, server said []",
+        "teleport to world 22 {-2367, -930, -1588}: now at {-2365, -929, -1588}, server said []",
+        "teleport to world 22 {-2437, -902, -1674}: now at {-2435, -901, -1674}, server said []",
+        "teleport to world 22 {-2374, -930, -1647}: now at {-2372, -929, -1647}, server said []",
+        "teleport to world 22 {-2423, -915, -1677}: now at {-2421, -914, -1677}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 15,
+      "title": "Emergency Broadcast",
+      "zone": "auroria",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 3074,
+          "index": 0,
+          "status": "pass",
+          "type": 12,
+          "text": "Upload the governor's message at Bingberry Orchard",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 3077,
+          "index": 1,
+          "status": "pass",
+          "type": 12,
+          "text": "Upload the governor's message at the Hycrest Corral",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 3076,
+          "index": 2,
+          "status": "pass",
+          "type": 12,
+          "text": "Upload the governor's message at Greenfield Estate",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 2599,
+      "duration_s": 24.9,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Governor Aluviel (7030)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        5646
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-2598, -863, -1924}: now at {-2596, -862, -1924}, server said []",
+        "teleport to world 22 {-2499, -920, -1672}: now at {-2497, -919, -1672}, server said []",
+        "teleport to world 22 {-2239, -929, -1578}: now at {-2237, -928, -1578}, server said []",
+        "teleport to world 22 {-2383, -929, -1509}: now at {-2381, -928, -1509}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "skipped",
+      "level": 15,
+      "title": "Research, Interrupted",
+      "zone": "auroria",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 5548,
+      "duration_s": 0.0,
+      "checks": [
+        {
+          "name": "setup",
+          "status": "skipped",
+          "detail": "statically blocked by the audit: giver_no_spawn"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "notes": [],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 15,
+      "title": "The Canimid Nuisance",
+      "zone": "auroria",
+      "objectives": [
+        {
+          "count": 8,
+          "id": 8376,
+          "index": 0,
+          "status": "pass",
+          "type": 8,
+          "text": "Kill Canimid",
+          "plan": "kill",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1000 of 1000 after 8 kills"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5549,
+      "duration_s": 30.1,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Director Kalea (24063)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        5548
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-2375, -918, -1167}: now at {-2373, -917, -1167}, server said []",
+        "teleport to world 22 {-2422, -922, -1169}: now at {-2420, -921, -1169}, server said []",
+        "teleport to world 22 {-2347, -906, -1117}: now at {-2345, -905, -1117}, server said []",
+        "teleport to world 22 {-2429, -919, -1146}: now at {-2427, -918, -1146}, server said []",
+        "teleport to world 22 {-2387, -906, -1106}: now at {-2385, -905, -1106}, server said []",
+        "teleport to world 22 {-2427, -914, -1130}: now at {-2425, -913, -1130}, server said []",
+        "teleport to world 22 {-2390, -906, -1104}: now at {-2388, -905, -1104}, server said []",
+        "teleport to world 22 {-2312, -906, -1131}: now at {-2310, -905, -1131}, server said []",
+        "teleport to world 22 {-2375, -918, -1167}: now at {-2373, -917, -1167}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 15,
+      "title": "The Hermit's Rotgut",
+      "zone": "auroria",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 5550,
+      "duration_s": 9.2,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Moonshine Barrel (24758)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-2445, -882, -823}: now at {-2443, -881, -823}, server said []",
+        "teleport to world 22 {-2382, -918, -1171}: now at {-2380, -917, -1171}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 15,
+      "title": "Re-Salvage Operation",
+      "zone": "auroria",
+      "objectives": [
+        {
+          "count": 12,
+          "id": 8442,
+          "index": 0,
+          "status": "pass",
+          "type": 14,
+          "text": "Gather $p(creature=13366)s Damaged Junk",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "12 of 12 after 13 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            },
+            {
+              "name": "no_double_count",
+              "status": "pass",
+              "detail": "a second activation of the same unit (24678) did not count (1 -> 1)"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5551,
+      "duration_s": 71.5,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Hermit Bilvus (13366)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-2382, -918, -1171}: now at {-2380, -917, -1171}, server said []",
+        "teleport to world 22 {-2448, -910, -1119}: now at {-2446, -909, -1119}, server said []",
+        "teleport to world 22 {-2431, -900, -1086}: now at {-2429, -899, -1086}, server said []",
+        "teleport to world 22 {-2473, -901, -1075}: now at {-2471, -900, -1075}, server said []",
+        "teleport to world 22 {-2476, -899, -1034}: now at {-2474, -898, -1034}, server said []",
+        "teleport to world 22 {-2524, -909, -1078}: now at {-2522, -908, -1078}, server said []",
+        "teleport to world 22 {-2428, -883, -994}: now at {-2426, -882, -994}, server said []",
+        "teleport to world 22 {-2511, -907, -1037}: now at {-2509, -906, -1037}, server said []",
+        "teleport to world 22 {-2474, -895, -990}: now at {-2472, -894, -990}, server said []",
+        "teleport to world 22 {-2521, -906, -995}: now at {-2519, -905, -995}, server said []",
+        "teleport to world 22 {-2382, -918, -1171}: now at {-2380, -917, -1171}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "fail",
+      "level": 15,
+      "title": "An Equivar Named Lucy",
+      "zone": "auroria",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 5552,
+      "duration_s": 18.9,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "fail",
+          "detail": "no ServerQuestStateChange Accepted from Hermit Bilvus (13366); the quest log's own check says :prerequisites (level 15, prerequisite quests [], prerequisite 8226); the server logged: [Quest] Character 3048 accept 5552 refused: :prerequisites; the zone has the player at {-2380, -917, -1171}, the bot thinks {-2380, -917, -1171}, world 22; creatures within 200: 199, givers among them: [{13366, {-2382, -918, -1171}, nil}]; the giver stood at {-2382, -918, -1171} (spawn {-2382, -918, -1171}); packets since the interaction: server_dialog_startx1; teleport to world 22 {-2382, -918, -1171}: now at {-2380, -917, -1171}, server said []"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-2382, -918, -1171}: now at {-2380, -917, -1171}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 15,
+      "title": "Seismic Instability",
+      "zone": "auroria",
+      "objectives": [
+        {
+          "count": 5,
+          "id": 8378,
+          "index": 0,
+          "status": "pass",
+          "type": 14,
+          "text": "Power down the $m(creature=24053)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "5 of 5 after 5 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            },
+            {
+              "name": "no_double_count",
+              "status": "pass",
+              "detail": "a second activation of the same unit (24053) did not count (1 -> 1)"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5553,
+      "duration_s": 50.3,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Director Kalea (24063)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        5549
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-2375, -918, -1167}: now at {-2373, -917, -1167}, server said []",
+        "teleport to world 22 {-2332, -937, -919}: now at {-2330, -936, -919}, server said []",
+        "teleport to world 22 {-2404, -938, -911}: now at {-2402, -937, -911}, server said []",
+        "teleport to world 22 {-2501, -951, -924}: now at {-2499, -950, -924}, server said []",
+        "teleport to world 22 {-2498, -952, -860}: now at {-2496, -951, -860}, server said []",
+        "teleport to world 22 {-2430, -937, -818}: now at {-2428, -936, -818}, server said []",
+        "teleport to world 22 {-2375, -918, -1167}: now at {-2373, -917, -1167}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 15,
+      "title": "Tools, Not Toys!",
+      "zone": "auroria",
+      "objectives": [
+        {
+          "count": 16,
+          "id": 8453,
+          "index": 0,
+          "status": "pass",
+          "type": 32,
+          "text": "Recover $m(vitem=266)",
+          "plan": "kill",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "16 of 16 after 16 kills"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5554,
+      "duration_s": 41.1,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Geologist Brooja (25421)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        5549
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-2360, -917, -1164}: now at {-2358, -916, -1164}, server said []",
+        "teleport to world 22 {-2369, -910, -1019}: now at {-2367, -909, -1019}, server said []",
+        "teleport to world 22 {-2348, -931, -959}: now at {-2346, -930, -959}, server said []",
+        "teleport to world 22 {-2336, -937, -911}: now at {-2334, -936, -911}, server said []",
+        "teleport to world 22 {-2401, -937, -908}: now at {-2399, -936, -908}, server said []",
+        "teleport to world 22 {-2496, -951, -904}: now at {-2494, -950, -904}, server said []",
+        "teleport to world 22 {-2429, -962, -879}: now at {-2427, -961, -879}, server said []",
+        "teleport to world 22 {-2504, -948, -904}: now at {-2502, -947, -904}, server said []",
+        "teleport to world 22 {-2481, -952, -872}: now at {-2479, -951, -872}, server said []",
+        "teleport to world 22 {-2406, -937, -826}: now at {-2404, -936, -826}, server said []",
+        "teleport to world 22 {-2360, -917, -1164}: now at {-2358, -916, -1164}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 15,
+      "title": "The Alpha Assassination ",
+      "zone": "auroria",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 8379,
+          "index": 0,
+          "status": "pass",
+          "type": 2,
+          "text": "Kill the $(creature=24257)",
+          "plan": "kill",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 kills"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5555,
+      "duration_s": 12.6,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Director Kalea (24063)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        5553
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-2375, -918, -1167}: now at {-2373, -917, -1167}, server said []",
+        "teleport to world 22 {-2487, -987, -783}: now at {-2485, -986, -783}, server said []",
+        "teleport to world 22 {-2375, -918, -1167}: now at {-2373, -917, -1167}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 15,
+      "title": "Radio Silence",
+      "zone": "auroria",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 5613,
+      "duration_s": 9.4,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Guard Captain Grachus (7167)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-2474, -879, -1841}: now at {-2472, -878, -1841}, server said []",
+        "teleport to world 22 {-2070, -906, -1507}: now at {-2068, -905, -1507}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 15,
+      "title": "Self-Reliance",
+      "zone": "auroria",
+      "objectives": [
+        {
+          "count": 8,
+          "id": 8433,
+          "index": 0,
+          "status": "pass",
+          "type": 8,
+          "text": "Kill $m(creature=24115)",
+          "plan": "kill",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1000 of 1000 after 8 kills"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5614,
+      "duration_s": 32.3,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Vetina Casca (24626)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        5613
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-2064, -907, -1474}: now at {-2062, -906, -1474}, server said []",
+        "teleport to world 22 {-1999, -890, -1469}: now at {-1997, -889, -1469}, server said []",
+        "teleport to world 22 {-2122, -914, -1510}: now at {-2120, -913, -1510}, server said []",
+        "teleport to world 22 {-2088, -908, -1545}: now at {-2086, -907, -1545}, server said []",
+        "teleport to world 22 {-1968, -889, -1524}: now at {-1966, -888, -1524}, server said []",
+        "teleport to world 22 {-1992, -894, -1559}: now at {-1990, -893, -1559}, server said []",
+        "teleport to world 22 {-2122, -911, -1580}: now at {-2120, -910, -1580}, server said []",
+        "teleport to world 22 {-2060, -903, -1623}: now at {-2058, -902, -1623}, server said []",
+        "teleport to world 22 {-1913, -884, -1494}: now at {-1911, -883, -1494}, server said []",
+        "teleport to world 22 {-2070, -906, -1507}: now at {-2068, -905, -1507}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 15,
+      "title": "Search Party",
+      "zone": "auroria",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 8413,
+          "index": 0,
+          "status": "pass",
+          "type": 12,
+          "text": "Find $(creature=24623)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 8414,
+          "index": 1,
+          "status": "pass",
+          "type": 2,
+          "text": "Find $(creature=24624)",
+          "plan": "kill",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 kills"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 8415,
+          "index": 2,
+          "status": "pass",
+          "type": 3,
+          "text": "Find $(creature=24625)",
+          "plan": "talk",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 talks"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5615,
+      "duration_s": 22.0,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Vetina Casca (24626)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        5614
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-2064, -907, -1474}: now at {-2062, -906, -1474}, server said []",
+        "teleport to world 22 {-2173, -916, -1663}: now at {-2171, -915, -1663}, server said []",
+        "teleport to world 22 {-2212, -897, -1811}: now at {-2210, -896, -1811}, server said []",
+        "teleport to world 22 {-2118, -886, -1820}: now at {-2116, -885, -1820}, server said []",
+        "teleport to world 22 {-2064, -907, -1474}: now at {-2062, -906, -1474}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 15,
+      "title": "The Poxbrew Enclave",
+      "zone": "auroria",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 8425,
+          "index": 0,
+          "status": "pass",
+          "type": 32,
+          "text": "Collect information from $m(creature=24305)",
+          "plan": "kill",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 kills"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 8763,
+          "index": 1,
+          "status": "pass",
+          "type": 12,
+          "text": "Use Access Code 5440 to enter the Poxbrew Enclave",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5616,
+      "duration_s": 19.6,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Guard Captain Grachus (7167)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        5615
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-2474, -879, -1841}: now at {-2472, -878, -1841}, server said []",
+        "teleport to world 22 {-2155, -900, -1761}: now at {-2153, -899, -1761}, server said []",
+        "teleport to world 22 {-2026, -883, -1696}: now at {-2024, -882, -1696}, server said []",
+        "teleport to world 22 {-2474, -879, -1841}: now at {-2472, -878, -1841}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "skipped",
+      "level": 15,
+      "title": "The New Plague",
+      "zone": "auroria",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 5618,
+      "duration_s": 0.0,
+      "checks": [
+        {
+          "name": "setup",
+          "status": "skipped",
+          "detail": "statically blocked by the audit: no_rule"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "notes": [],
+      "server_problems": []
+    },
+    {
+      "status": "fail",
+      "level": 15,
+      "title": "Denial of Resources",
+      "zone": "auroria",
+      "objectives": [
+        {
+          "count": 6,
+          "id": 8381,
+          "index": 0,
+          "status": "fail",
+          "type": 14,
+          "text": "Destroy $(creature=12996)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "fail",
+              "detail": "5 of 6 after 6 activates (ran out of targets: 6 spawn places, 6 had a live unit to use; each unit once)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            },
+            {
+              "name": "no_double_count",
+              "status": "pass",
+              "detail": "a second activation of the same unit (12996) did not count (1 -> 1)"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5619,
+      "duration_s": 41.5,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Black Hoods Alchemy Experiment (12994)"
+        },
+        {
+          "name": "achieved",
+          "status": "fail",
+          "detail": "quest still in state 1 after the objectives (progress 5)"
+        },
+        {
+          "name": "turn_in",
+          "status": "skipped",
+          "detail": "quest not achieved"
+        }
+      ],
+      "seeded": [
+        5616
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-2104, -1016, -1758}: now at {-2102, -1015, -1758}, server said []",
+        "teleport to world 22 {-2125, -1017, -1711}: now at {-2123, -1016, -1711}, server said []",
+        "teleport to world 22 {-2075, -1017, -1713}: now at {-2073, -1016, -1713}, server said []",
+        "teleport to world 22 {-2056, -1017, -1666}: now at {-2054, -1016, -1666}, server said []",
+        "teleport to world 22 {-2107, -1003, -1612}: now at {-2105, -1002, -1612}, server said []",
+        "teleport to world 22 {-2053, -1010, -1617}: now at {-2051, -1009, -1617}, server said []",
+        "teleport to world 22 {-2072, -1023, -1597}: now at {-2070, -1022, -1597}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 15,
+      "title": "Taking Ehlsa Alive",
+      "zone": "auroria",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 8429,
+          "index": 0,
+          "status": "pass",
+          "type": 2,
+          "text": "Capture $(creature=12930)",
+          "plan": "kill",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 kills"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5620,
+      "duration_s": 12.9,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Guard Captain Grachus (7167)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        5618
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-2474, -879, -1841}: now at {-2472, -878, -1841}, server said []",
+        "teleport to world 22 {-2059, -1017, -1469}: now at {-2057, -1016, -1469}, server said []",
+        "teleport to world 22 {-2474, -879, -1841}: now at {-2472, -878, -1841}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 15,
+      "title": "Forever Honored",
+      "zone": "auroria",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 8473,
+          "index": 0,
+          "status": "pass",
+          "type": 22,
+          "text": "Speak with $(creature=7030)",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (going to the map marker)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5621,
+      "duration_s": 11.9,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Governor Aluviel (7030)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        5620
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-2598, -863, -1924}: now at {-2596, -862, -1924}, server said []",
+        "teleport to world 22 {-2483, -878, -1837}: now at {-2481, -877, -1837}, server said []",
+        "teleport to world 22 {-2598, -863, -1924}: now at {-2596, -862, -1924}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 15,
+      "title": "Quarantine",
+      "zone": "auroria",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 8490,
+          "index": 0,
+          "status": "pass",
+          "type": 12,
+          "text": "Activate an AI Module Generator",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 4,
+          "id": 8369,
+          "index": 1,
+          "status": "pass",
+          "type": 23,
+          "text": "Scan Lowborn Citizens",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "4 of 4 after 4 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            },
+            {
+              "name": "no_double_count",
+              "status": "pass",
+              "detail": "a second activation of the same unit (24501) did not count (1 -> 1)"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5646,
+      "duration_s": 31.5,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Gate Guard Malik (24497)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        5647
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-2557, -888, -1805}: now at {-2555, -887, -1805}, server said []",
+        "teleport to world 22 {-2568, -908, -1724}: now at {-2566, -907, -1724}, server said []",
+        "teleport to world 22 {-2557, -888, -1805}: now at {-2555, -887, -1805}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 15,
+      "title": "Report to the Gates",
+      "zone": "auroria",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 5647,
+      "duration_s": 9.2,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Governor Aluviel (7030)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        5643
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-2598, -863, -1924}: now at {-2596, -862, -1924}, server said []",
+        "teleport to world 22 {-2557, -888, -1805}: now at {-2555, -887, -1805}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 15,
+      "title": "Carrier Eradication",
+      "zone": "auroria",
+      "objectives": [
+        {
+          "count": 10,
+          "id": 8374,
+          "index": 0,
+          "status": "pass",
+          "type": 8,
+          "text": "Kill Plagued wildlife",
+          "plan": "kill",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1000 of 1000 after 10 kills"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5648,
+      "duration_s": 36.6,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Lord Benevolo (24506)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        2599
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-2391, -928, -1496}: now at {-2389, -927, -1496}, server said []",
+        "teleport to world 22 {-2440, -928, -1525}: now at {-2438, -927, -1525}, server said []",
+        "teleport to world 22 {-2428, -923, -1422}: now at {-2426, -922, -1422}, server said []",
+        "teleport to world 22 {-2455, -927, -1441}: now at {-2453, -926, -1441}, server said []",
+        "teleport to world 22 {-2347, -930, -1576}: now at {-2345, -929, -1576}, server said []",
+        "teleport to world 22 {-2296, -925, -1533}: now at {-2294, -924, -1533}, server said []",
+        "teleport to world 22 {-2311, -929, -1575}: now at {-2309, -928, -1575}, server said []",
+        "teleport to world 22 {-2413, -930, -1604}: now at {-2411, -929, -1604}, server said []",
+        "teleport to world 22 {-2309, -929, -1576}: now at {-2307, -928, -1576}, server said []",
+        "teleport to world 22 {-2363, -929, -1614}: now at {-2361, -928, -1614}, server said []",
+        "teleport to world 22 {-2391, -928, -1496}: now at {-2389, -927, -1496}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "fail",
+      "level": 15,
+      "title": "Stopping the Spread",
+      "zone": "auroria",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 8375,
+          "index": 0,
+          "status": "fail",
+          "type": 12,
+          "text": "Ignite the $(creature=25116) at the first silo",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "fail",
+              "detail": "0 of 1 after 1 activates (ran out of targets: 1 spawn places, 1 had a live unit to use; each unit once)"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 8578,
+          "index": 1,
+          "status": "fail",
+          "type": 12,
+          "text": "Ignite the $(creature=25122) at the second silo",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "fail",
+              "detail": "0 of 1 after 1 activates (ran out of targets: 1 spawn places, 1 had a live unit to use; each unit once)"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 8579,
+          "index": 2,
+          "status": "fail",
+          "type": 12,
+          "text": "Ignite the $(creature=25123) at the third Silo",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "fail",
+              "detail": "0 of 1 after 1 activates (ran out of targets: 1 spawn places, 1 had a live unit to use; each unit once)"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5649,
+      "duration_s": 18.6,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Lord Benevolo (24506)"
+        },
+        {
+          "name": "achieved",
+          "status": "fail",
+          "detail": "quest still in state 1 after the objectives (progress 0, 0, 0)"
+        },
+        {
+          "name": "turn_in",
+          "status": "skipped",
+          "detail": "quest not achieved"
+        }
+      ],
+      "seeded": [
+        5658
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-2391, -928, -1496}: now at {-2389, -927, -1496}, server said []",
+        "teleport to world 22 {-2484, -925, -1440}: now at {-2482, -924, -1440}, server said []",
+        "teleport to world 22 {-2285, -924, -1266}: now at {-2283, -923, -1266}, server said []",
+        "teleport to world 22 {-2443, -925, -1226}: now at {-2441, -924, -1226}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 15,
+      "title": "Redsnout the Ravenous",
+      "zone": "auroria",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 8385,
+          "index": 0,
+          "status": "pass",
+          "type": 2,
+          "text": "Kill $(creature=13522)",
+          "plan": "kill",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 kills"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5651,
+      "duration_s": 12.5,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Farmer Pelus (13496)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-2060, -907, -1478}: now at {-2058, -906, -1478}, server said []",
+        "teleport to world 22 {-1955, -890, -1378}: now at {-1953, -889, -1378}, server said []",
+        "teleport to world 22 {-2070, -906, -1507}: now at {-2068, -905, -1507}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 15,
+      "title": "Strangling Strangleweed",
+      "zone": "auroria",
+      "objectives": [
+        {
+          "count": 8,
+          "id": 8386,
+          "index": 0,
+          "status": "pass",
+          "type": 12,
+          "text": "Uproot clumps of $(creature=13525)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "8 of 8 after 8 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5652,
+      "duration_s": 34.3,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Farmer Pelus (13496)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-2060, -907, -1478}: now at {-2058, -906, -1478}, server said []",
+        "teleport to world 22 {-2085, -909, -1528}: now at {-2083, -908, -1528}, server said []",
+        "teleport to world 22 {-2116, -916, -1449}: now at {-2114, -915, -1449}, server said []",
+        "teleport to world 22 {-2044, -901, -1543}: now at {-2042, -900, -1543}, server said []",
+        "teleport to world 22 {-2003, -891, -1445}: now at {-2001, -890, -1445}, server said []",
+        "teleport to world 22 {-2062, -904, -1546}: now at {-2060, -903, -1546}, server said []",
+        "teleport to world 22 {-2021, -896, -1538}: now at {-2019, -895, -1538}, server said []",
+        "teleport to world 22 {-1989, -888, -1477}: now at {-1987, -887, -1477}, server said []",
+        "teleport to world 22 {-2008, -894, -1534}: now at {-2006, -893, -1534}, server said []",
+        "teleport to world 22 {-2060, -907, -1478}: now at {-2058, -906, -1478}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 15,
+      "title": "Curing the Masses",
+      "zone": "auroria",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 8516,
+          "index": 0,
+          "status": "pass",
+          "type": 22,
+          "text": "Go to the Designated Plague Area",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (going to the map marker)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 4,
+          "id": 8402,
+          "index": 1,
+          "status": "pass",
+          "type": 5,
+          "text": "Cure Plague-Infected Lowborn",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "4 of 4 after 4 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            },
+            {
+              "name": "no_double_count",
+              "status": "pass",
+              "detail": "a second activation of the same unit (24529) did not count (1 -> 1)"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5653,
+      "duration_s": 39.0,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Agent Marcus (33929)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        5662
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-2548, -875, -1872}: now at {-2546, -874, -1872}, server said []",
+        "teleport to world 22 {-2266, -925, -1380}: now at {-2264, -924, -1380}, server said []",
+        "teleport to world 22 {-2548, -875, -1872}: now at {-2546, -874, -1872}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 15,
+      "title": "Consumer Beware",
+      "zone": "auroria",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 8406,
+          "index": 0,
+          "status": "pass",
+          "type": 5,
+          "text": "Examine the $(creature=24600) ",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 8407,
+          "index": 1,
+          "status": "pass",
+          "type": 5,
+          "text": "Examine the $(creature=24619)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 8408,
+          "index": 2,
+          "status": "pass",
+          "type": 5,
+          "text": "Examine crates of $(creature=24620)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5658,
+      "duration_s": 26.8,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Lord Benevolo (24506)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        2599
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-2391, -928, -1496}: now at {-2389, -927, -1496}, server said []",
+        "teleport to world 22 {-2303, -923, -1354}: now at {-2301, -922, -1354}, server said []",
+        "teleport to world 22 {-2377, -923, -1292}: now at {-2375, -922, -1292}, server said []",
+        "teleport to world 22 {-2515, -928, -1313}: now at {-2513, -927, -1313}, server said []",
+        "teleport to world 22 {-2391, -928, -1496}: now at {-2389, -927, -1496}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 15,
+      "title": "Person of Interest",
+      "zone": "auroria",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 8419,
+          "index": 0,
+          "status": "pass",
+          "type": 5,
+          "text": "Listen to $p(creature=33929)s intercepted comm call",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (going to the map marker)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 8420,
+          "index": 1,
+          "status": "pass",
+          "type": 22,
+          "text": "Travel to the Red Barn",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (going to the map marker)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 8421,
+          "index": 2,
+          "status": "pass",
+          "type": 2,
+          "text": "Kill $(creature=24651)",
+          "plan": "kill",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 kills"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5662,
+      "duration_s": 16.6,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Agent Marcus (33929)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        5649
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-2548, -875, -1872}: now at {-2546, -874, -1872}, server said []",
+        "teleport to world 22 {-2480, -927, -1231}: now at {-2478, -926, -1231}, server said []",
+        "teleport to world 22 {-2474, -926, -1178}: now at {-2472, -925, -1178}, server said []",
+        "teleport to world 22 {-2548, -875, -1872}: now at {-2546, -874, -1872}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 15,
+      "title": "From the Shadows",
+      "zone": "auroria",
+      "objectives": [
+        {
+          "count": 10,
+          "id": 8432,
+          "index": 0,
+          "status": "pass",
+          "type": 8,
+          "text": "Kill Grave Spiders",
+          "plan": "kill",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1000 of 1000 after 10 kills"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 13082,
+          "index": 1,
+          "status": "skipped",
+          "type": 8,
+          "text": null,
+          "plan": "kill",
+          "checks": [
+            {
+              "name": "objective",
+              "status": "skipped",
+              "detail": "optional objective"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5665,
+      "duration_s": 30.1,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Farmer Titus (24661)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-2591, -916, -1636}: now at {-2589, -915, -1636}, server said []",
+        "teleport to world 22 {-2615, -920, -1587}: now at {-2613, -919, -1587}, server said []",
+        "teleport to world 22 {-2580, -923, -1574}: now at {-2578, -922, -1574}, server said []",
+        "teleport to world 22 {-2655, -915, -1602}: now at {-2653, -914, -1602}, server said []",
+        "teleport to world 22 {-2637, -919, -1555}: now at {-2635, -918, -1555}, server said []",
+        "teleport to world 22 {-2671, -915, -1579}: now at {-2669, -914, -1579}, server said []",
+        "teleport to world 22 {-2642, -919, -1549}: now at {-2640, -918, -1549}, server said []",
+        "teleport to world 22 {-2591, -916, -1636}: now at {-2589, -915, -1636}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "fail",
+      "level": 15,
+      "title": "Keeping an Eye Out",
+      "zone": "auroria",
+      "objectives": [
+        {
+          "count": 5,
+          "id": 8434,
+          "index": 0,
+          "status": "fail",
+          "type": 12,
+          "text": "Rescue $m(creature=24671)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "fail",
+              "detail": "0 of 5 after 1 activates (ran out of targets: 1 spawn places, 1 had a live unit to use; each unit once)"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5666,
+      "duration_s": 10.7,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Farmer Titus (24661)"
+        },
+        {
+          "name": "achieved",
+          "status": "fail",
+          "detail": "quest still in state 1 after the objectives (progress 0)"
+        },
+        {
+          "name": "turn_in",
+          "status": "skipped",
+          "detail": "quest not achieved"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-2591, -916, -1636}: now at {-2589, -915, -1636}, server said []",
+        "teleport to world 22 {-2628, -919, -1532}: now at {-2626, -918, -1532}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "fail",
+      "level": 15,
+      "title": "The Mother of All Spiders",
+      "zone": "auroria",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 5671,
+      "duration_s": 18.9,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "fail",
+          "detail": "no ServerQuestStateChange Accepted from Farmer Titus (24661); the quest log's own check says :prerequisites (level 15, prerequisite quests [], prerequisite 12827); the server logged: [Quest] Character 3070 accept 5671 refused: :prerequisites; the zone has the player at {-2589, -915, -1636}, the bot thinks {-2589, -915, -1636}, world 22; creatures within 200: 242, givers among them: [{24661, {-2591, -916, -1636}, nil}]; the giver stood at {-2591, -916, -1636} (spawn {-2591, -916, -1636}); packets since the interaction: server_dialog_startx1; teleport to world 22 {-2591, -916, -1636}: now at {-2589, -915, -1636}, server said []"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-2591, -916, -1636}: now at {-2589, -915, -1636}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 15,
+      "title": "The Evil Within",
+      "zone": "auroria",
+      "objectives": [
+        {
+          "count": 10,
+          "id": 8447,
+          "index": 0,
+          "status": "pass",
+          "type": 8,
+          "text": "Kill Vandarin Farmhands",
+          "plan": "kill",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1000 of 1000 after 10 kills"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 3,
+          "id": 8448,
+          "index": 1,
+          "status": "pass",
+          "type": 23,
+          "text": "Rescue Kidnapped Lowborn",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "3 of 3 after 3 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            },
+            {
+              "name": "no_double_count",
+              "status": "pass",
+              "detail": "a second activation of the same unit (24684) did not count (1 -> 1)"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5674,
+      "duration_s": 43.9,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Farmhand Julia (24689)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-2517, -928, -1321}: now at {-2515, -927, -1321}, server said []",
+        "teleport to world 22 {-2542, -930, -1309}: now at {-2540, -929, -1309}, server said []",
+        "teleport to world 22 {-2557, -929, -1336}: now at {-2555, -928, -1336}, server said []",
+        "teleport to world 22 {-2567, -929, -1368}: now at {-2565, -928, -1368}, server said []",
+        "teleport to world 22 {-2580, -927, -1325}: now at {-2578, -926, -1325}, server said []",
+        "teleport to world 22 {-2596, -930, -1290}: now at {-2594, -929, -1290}, server said []",
+        "teleport to world 22 {-2636, -926, -1318}: now at {-2634, -925, -1318}, server said []",
+        "teleport to world 22 {-2517, -928, -1321}: now at {-2515, -927, -1321}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "skipped",
+      "level": 15,
+      "title": "Vandarin Infamy",
+      "zone": "auroria",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 5678,
+      "duration_s": 3.5,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "skipped",
+          "detail": "no live quest giver and not a communicator quest"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "notes": [],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 15,
+      "title": "WANTED: Spithra [GROUP 2+]",
+      "zone": "auroria",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 8596,
+          "index": 0,
+          "status": "pass",
+          "type": 2,
+          "text": "Kill $(creature=24126)",
+          "plan": "kill",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 kills"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5750,
+      "duration_s": 12.9,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Bounty Board (25241)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-2503, -882, -1822}: now at {-2501, -881, -1822}, server said []",
+        "teleport to world 22 {-2775, -833, -1776}: now at {-2773, -832, -1776}, server said []",
+        "teleport to world 22 {-2598, -863, -1924}: now at {-2596, -862, -1924}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "skipped",
+      "level": 15,
+      "title": "The Rightful Owner",
+      "zone": "auroria",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 5787,
+      "duration_s": 3.5,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "skipped",
+          "detail": "no live quest giver and not a communicator quest"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "notes": [],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 15,
+      "title": "Top Tier Taste",
+      "zone": "auroria",
+      "objectives": [
+        {
+          "count": 6,
+          "id": 9044,
+          "index": 0,
+          "status": "pass",
+          "type": 32,
+          "text": "Collect Necrohive Honey from Necrohive Buzzbings",
+          "plan": "kill",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "6 of 6 after 6 kills"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5973,
+      "duration_s": 23.1,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Protostar Purification Lead (26625)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-1303, -860, -2276}: now at {-1301, -859, -2276}, server said []",
+        "teleport to world 22 {-1225, -1033, -2020}: now at {-1223, -1032, -2020}, server said []",
+        "teleport to world 22 {-1321, -1026, -2005}: now at {-1319, -1025, -2005}, server said []",
+        "teleport to world 22 {-1222, -1034, -2015}: now at {-1220, -1033, -2015}, server said []",
+        "teleport to world 22 {-1273, -1032, -1998}: now at {-1271, -1031, -1998}, server said []",
+        "teleport to world 22 {-1303, -860, -2276}: now at {-1301, -859, -2276}, server said []"
+      ],
+      "server_problems": []
+    }
+  ]
+}

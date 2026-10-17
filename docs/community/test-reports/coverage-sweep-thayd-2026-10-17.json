@@ -1,0 +1,1587 @@
+{
+  "meta": {
+    "command": "cd apps/bezgelor_world && SWEEP_ZONE=thayd LIMIT_HEAVY=1 ../../scripts/limited.sh mix test test/e2e/coverage_sweep_test.exs --include sweep",
+    "scope": "thayd",
+    "date": "2026-10-17",
+    "commit": "9d54c352",
+    "budget_s": 240,
+    "oracle": "no (SWEEP_ORACLE=1 turns it on)"
+  },
+  "summary": {
+    "seconds": 342.6,
+    "pass": 15,
+    "fail": 3,
+    "skipped": 5,
+    "runs": 23,
+    "by_zone": {
+      "thayd": {
+        "pass": 15,
+        "fail": 3,
+        "skipped": 5,
+        "runs": 23
+      }
+    },
+    "failure_reasons": [
+      {
+        "key": "accept",
+        "quests": 2,
+        "quest_ids": [
+          9717,
+          9744
+        ],
+        "example": "no ServerQuestStateChange Accepted from Effigy Engineer Barney (66082); the quest log's own check says :prerequisites (level 10, prerequisite quests [], prerequisite 34015); the server logged: [Quest] Character 3078 accept 9717 refused: :prerequisites; the zone has the player at {3675, -841, -1710}, the bot thinks {3675, -841, -1710}, world 51; creatures within 200: 236, givers among them: [{66082, {3673, -842, -1710}, nil}]; the giver stood at {3673, -842, -1710} (spawn {3673, -842, -1710}); packets since the interaction: server_dialog_startx1; teleport to world 51 {3673, -842, -1710}: now at {3675, -841, -1710}, server said []"
+      },
+      {
+        "key": "achieved",
+        "quests": 1,
+        "quest_ids": [
+          10096
+        ],
+        "example": "quest still in state 1 after the objectives (progress 1, 1, 1, 0)"
+      },
+      {
+        "key": "objective location: progress",
+        "quests": 1,
+        "quest_ids": [
+          10096
+        ],
+        "example": "0 of 1 after going to the map marker"
+      }
+    ],
+    "skip_reasons": [
+      {
+        "reason": "statically blocked by the audit: giver_no_spawn",
+        "runs": 3
+      },
+      {
+        "reason": "no live quest giver and not a communicator quest",
+        "runs": 1
+      },
+      {
+        "reason": "statically blocked by the audit: no_rule",
+        "runs": 1
+      }
+    ]
+  },
+  "schema": "bezgelor.coverage_sweep.v1",
+  "results": [
+    {
+      "status": "skipped",
+      "level": 1,
+      "title": "An Ancient Test",
+      "zone": "thayd",
+      "objectives": [],
+      "faction": "exile",
+      "quest": 9442,
+      "duration_s": 0.0,
+      "checks": [
+        {
+          "name": "setup",
+          "status": "skipped",
+          "detail": "statically blocked by the audit: no_rule"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "notes": [],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 1,
+      "title": "Legend of Nexus",
+      "zone": "thayd",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 18058,
+          "index": 0,
+          "status": "pass",
+          "type": 3,
+          "text": "Talk to Dorian Walker",
+          "plan": "talk",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 talks"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "exile",
+      "quest": 9445,
+      "duration_s": 12.0,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Sera Melfield (53598)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        9442
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 51 {4345, -786, -1897}: now at {4347, -785, -1897}, server said []",
+        "teleport to world 51 {4162, -811, -2278}: now at {4164, -810, -2278}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 4,
+      "title": "A Widow's Closure",
+      "zone": "thayd",
+      "objectives": [],
+      "faction": "exile",
+      "quest": 9153,
+      "duration_s": 7.3,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Trooper Renzo's Wife (53909)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        3712
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 51 {4249, -803, -2333}: now at {4251, -802, -2333}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "skipped",
+      "level": 6,
+      "title": "Cryogenically Frozen Squirg",
+      "zone": "thayd",
+      "objectives": [],
+      "faction": "exile",
+      "quest": 9145,
+      "duration_s": 0.0,
+      "checks": [
+        {
+          "name": "setup",
+          "status": "skipped",
+          "detail": "statically blocked by the audit: giver_no_spawn"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "notes": [],
+      "server_problems": []
+    },
+    {
+      "status": "skipped",
+      "level": 6,
+      "title": "Genesis Prime Figurine ",
+      "zone": "thayd",
+      "objectives": [],
+      "faction": "exile",
+      "quest": 9147,
+      "duration_s": 0.0,
+      "checks": [
+        {
+          "name": "setup",
+          "status": "skipped",
+          "detail": "statically blocked by the audit: giver_no_spawn"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "notes": [],
+      "server_problems": []
+    },
+    {
+      "status": "fail",
+      "level": 10,
+      "title": "Pay Tribute!",
+      "zone": "thayd",
+      "objectives": [],
+      "faction": "exile",
+      "quest": 9717,
+      "duration_s": 18.9,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "fail",
+          "detail": "no ServerQuestStateChange Accepted from Effigy Engineer Barney (66082); the quest log's own check says :prerequisites (level 10, prerequisite quests [], prerequisite 34015); the server logged: [Quest] Character 3078 accept 9717 refused: :prerequisites; the zone has the player at {3675, -841, -1710}, the bot thinks {3675, -841, -1710}, world 51; creatures within 200: 236, givers among them: [{66082, {3673, -842, -1710}, nil}]; the giver stood at {3673, -842, -1710} (spawn {3673, -842, -1710}); packets since the interaction: server_dialog_startx1; teleport to world 51 {3673, -842, -1710}: now at {3675, -841, -1710}, server said []"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 51 {3673, -842, -1710}: now at {3675, -841, -1710}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "fail",
+      "level": 10,
+      "title": "The Scattered Pyre",
+      "zone": "thayd",
+      "objectives": [],
+      "faction": "exile",
+      "quest": 9744,
+      "duration_s": 18.9,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "fail",
+          "detail": "no ServerQuestStateChange Accepted from Flaming Gourd (67347); the quest log's own check says :prerequisites (level 10, prerequisite quests [], prerequisite 2967); the server logged: [Quest] Character 3079 accept 9744 refused: :prerequisites; the zone has the player at {4069, -794, -2329}, the bot thinks {4069, -794, -2329}, world 51; creatures within 200: 375, givers among them: [{67347, {4067, -795, -2329}, nil}]; the giver stood at {4067, -795, -2329} (spawn {4067, -795, -2329}); packets since the interaction: server_dialog_startx1; teleport to world 51 {4067, -795, -2329}: now at {4069, -794, -2329}, server said []"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 51 {4067, -795, -2329}: now at {4069, -794, -2329}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "skipped",
+      "level": 10,
+      "title": "Jack Shade's Comin'",
+      "zone": "thayd",
+      "objectives": [],
+      "faction": "exile",
+      "quest": 9760,
+      "duration_s": 3.5,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "skipped",
+          "detail": "no live quest giver and not a communicator quest"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "notes": [],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 13,
+      "title": "Travelin' to Thayd",
+      "zone": "thayd",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 18860,
+          "index": 0,
+          "status": "pass",
+          "type": 17,
+          "text": "Use the $(creature=3107) to travel to Thayd",
+          "plan": "zone",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (entering zone 122)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "exile",
+      "quest": 5270,
+      "duration_s": 12.3,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Belle Walker (18476)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        4829
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 51 {4427, -1105, -3928}: now at {4429, -1104, -3928}, server said []",
+        "teleport to world 51 {4085, -778, -2134}: now at {4087, -777, -2134}, server said []",
+        "teleport to world 51 {3930, -776, -2389}: now at {3932, -775, -2389}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 13,
+      "title": "To the City of Thayd",
+      "zone": "thayd",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 15659,
+          "index": 0,
+          "status": "pass",
+          "type": 17,
+          "text": "Use the $(creature=34678) to travel to Thayd",
+          "plan": "zone",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (entering zone 122)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "exile",
+      "quest": 8750,
+      "duration_s": 12.2,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Harrower Krimzon (32708)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        6901
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 51 {3109, -927, -2882}: now at {3111, -926, -2882}, server said []",
+        "teleport to world 51 {4085, -778, -2134}: now at {4087, -777, -2134}, server said []",
+        "teleport to world 51 {3930, -776, -2389}: now at {3932, -775, -2389}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 14,
+      "title": "Exile Express",
+      "zone": "thayd",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 7509,
+          "index": 0,
+          "status": "pass",
+          "type": 12,
+          "text": "Deliver the Scientist Package",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 7510,
+          "index": 1,
+          "status": "pass",
+          "type": 12,
+          "text": "Deliver the Merchant Package",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 7511,
+          "index": 2,
+          "status": "pass",
+          "type": 12,
+          "text": "Deliver the Military Package",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 7512,
+          "index": 3,
+          "status": "pass",
+          "type": 12,
+          "text": "Deliver the Explorer Package",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "exile",
+      "quest": 5181,
+      "duration_s": 24.5,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Coordinator Mills (20774)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 51 {3970, -788, -2384}: now at {3972, -787, -2384}, server said []",
+        "teleport to world 51 {4266, -814, -2448}: now at {4268, -813, -2448}, server said []",
+        "teleport to world 51 {4245, -803, -2339}: now at {4247, -802, -2339}, server said []",
+        "teleport to world 51 {4190, -811, -2233}: now at {4192, -810, -2233}, server said []",
+        "teleport to world 51 {4217, -811, -2160}: now at {4219, -810, -2160}, server said []",
+        "teleport to world 51 {3970, -788, -2384}: now at {3972, -787, -2384}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 14,
+      "title": "Thayd Awaits",
+      "zone": "thayd",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 18862,
+          "index": 0,
+          "status": "pass",
+          "type": 17,
+          "text": "Travel to Thayd",
+          "plan": "zone",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (entering zone 122)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 18863,
+          "index": 1,
+          "status": "skipped",
+          "type": 17,
+          "text": "Use a Taxi Kiosk to fly to Thayd",
+          "plan": "zone",
+          "checks": [
+            {
+              "name": "objective",
+              "status": "skipped",
+              "detail": "optional objective"
+            }
+          ]
+        }
+      ],
+      "faction": "exile",
+      "quest": 5312,
+      "duration_s": 12.2,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Tour Guide Jakke (69953)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 51 {3930, -776, -2389}: now at {3932, -775, -2389}, server said []",
+        "teleport to world 51 {4085, -778, -2134}: now at {4087, -777, -2134}, server said []",
+        "teleport to world 51 {3930, -776, -2389}: now at {3932, -775, -2389}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 14,
+      "title": "Chromatic Magnificence",
+      "zone": "thayd",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 16431,
+          "index": 0,
+          "status": "pass",
+          "type": 4,
+          "text": "Find the $(creature=53310)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "exile",
+      "quest": 9083,
+      "duration_s": 13.3,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Protostar Chromatics Promoter (53299)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 51 {4086, -803, -2368}: now at {4088, -802, -2368}, server said []",
+        "teleport to world 51 {4271, -815, -2450}: now at {4273, -814, -2450}, server said []",
+        "teleport to world 51 {4574, -916, -822}: now at {4576, -915, -822}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 14,
+      "title": "Housing of the Future",
+      "zone": "thayd",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 16550,
+          "index": 0,
+          "status": "skipped",
+          "type": 3,
+          "text": "Speak to a friendly Protostar Housing Representative",
+          "plan": "talk",
+          "checks": [
+            {
+              "name": "objective",
+              "status": "skipped",
+              "detail": "optional objective"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 17643,
+          "index": 1,
+          "status": "skipped",
+          "type": 5,
+          "text": "Take the Protostar Tram",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "objective",
+              "status": "skipped",
+              "detail": "optional objective"
+            }
+          ]
+        },
+        {
+          "count": 4,
+          "id": 17920,
+          "index": 2,
+          "status": "pass",
+          "type": 14,
+          "text": "Check out the Housing of the Future displays",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "4 of 4 after 4 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            },
+            {
+              "name": "no_double_count",
+              "status": "pass",
+              "detail": "a second activation of the same unit (54400) did not count (1 -> 1)"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 18082,
+          "index": 3,
+          "status": "pass",
+          "type": 12,
+          "text": "Activate the Housing Model Hologram",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "exile",
+      "quest": 9160,
+      "duration_s": 31.5,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Protostar Housing Specialist (59724)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 51 {4047, -821, -1697}: now at {4049, -820, -1697}, server said []",
+        "teleport to world 51 {4079, -819, -1653}: now at {4081, -818, -1653}, server said []",
+        "teleport to world 51 {4051, -819, -1637}: now at {4053, -818, -1637}, server said []",
+        "teleport to world 51 {4094, -819, -1630}: now at {4096, -818, -1630}, server said []",
+        "teleport to world 51 {4066, -819, -1614}: now at {4068, -818, -1614}, server said []",
+        "teleport to world 51 {4050, -820, -1698}: now at {4052, -819, -1698}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 14,
+      "title": "Thayd Tours",
+      "zone": "thayd",
+      "objectives": [
+        {
+          "count": 8,
+          "id": 17861,
+          "index": 0,
+          "status": "pass",
+          "type": 14,
+          "text": "Find Thayd Tours Holoprojectors",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "8 of 8 after 8 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            },
+            {
+              "name": "no_double_count",
+              "status": "pass",
+              "detail": "a second activation of the same unit (57063) did not count (1 -> 1)"
+            }
+          ]
+        }
+      ],
+      "faction": "exile",
+      "quest": 9367,
+      "duration_s": 51.3,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted by communicator"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
+      "notes": [
+        "teleport to world 51 {3884, -896, -3066}: now at {3886, -895, -3066}, server said []",
+        "teleport to world 51 {4210, -815, -2458}: now at {4212, -814, -2458}, server said []",
+        "teleport to world 51 {4336, -788, -2398}: now at {4338, -787, -2398}, server said []",
+        "teleport to world 51 {4055, -804, -2317}: now at {4057, -803, -2317}, server said []",
+        "teleport to world 51 {4262, -811, -2202}: now at {4264, -810, -2202}, server said []",
+        "teleport to world 51 {3672, -845, -1959}: now at {3674, -844, -1959}, server said []",
+        "teleport to world 51 {3887, -843, -1830}: now at {3889, -842, -1830}, server said []",
+        "teleport to world 51 {4012, -843, -1810}: now at {4014, -842, -1810}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 14,
+      "title": "Thayd Tour: Spaceships and Science",
+      "zone": "thayd",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 18895,
+          "index": 0,
+          "status": "pass",
+          "type": 5,
+          "text": "Hop on $(creature=69653)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 18896,
+          "index": 1,
+          "status": "pass",
+          "type": 5,
+          "text": "Take the tour",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "exile",
+      "quest": 9898,
+      "duration_s": 13.0,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Tour Guide Jakke (69644)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 51 {3930, -776, -2389}: now at {3932, -775, -2389}, server said []",
+        "teleport to world 51 {4339, -790, -2320}: now at {4341, -789, -2320}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 14,
+      "title": "Thayd Tour: Justice and Jungles",
+      "zone": "thayd",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 18897,
+          "index": 0,
+          "status": "pass",
+          "type": 5,
+          "text": "Hop on $(creature=69654)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 18898,
+          "index": 1,
+          "status": "pass",
+          "type": 5,
+          "text": "Take the tour",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "exile",
+      "quest": 9899,
+      "duration_s": 13.0,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Tour Guide Beraxa (69647)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        9898
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 51 {4339, -790, -2320}: now at {4341, -789, -2320}, server said []",
+        "teleport to world 51 {4084, -820, -1736}: now at {4086, -819, -1736}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 14,
+      "title": "Thayd Tour: Gate to Galeras",
+      "zone": "thayd",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 18899,
+          "index": 0,
+          "status": "pass",
+          "type": 5,
+          "text": "Hop on $(creature=69655)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 18900,
+          "index": 1,
+          "status": "pass",
+          "type": 5,
+          "text": "Take the tour",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "exile",
+      "quest": 9900,
+      "duration_s": 13.0,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Tour Guide Darak (69646)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        9899
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 51 {4084, -820, -1736}: now at {4086, -819, -1736}, server said []",
+        "teleport to world 51 {3930, -776, -2389}: now at {3932, -775, -2389}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 15,
+      "title": "Sim Core: A Remarkable Discovery",
+      "zone": "thayd",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 15864,
+          "index": 0,
+          "status": "pass",
+          "type": 3,
+          "text": "Speak with $(creature=53496)",
+          "plan": "talk",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 talks"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 15868,
+          "index": 1,
+          "status": "pass",
+          "type": 3,
+          "text": "Speak with $(creature=47369)",
+          "plan": "talk",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 talks"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 3,
+          "id": 15869,
+          "index": 2,
+          "status": "pass",
+          "type": 14,
+          "text": "Activate the $m(creature=47380)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "3 of 3 after 3 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            },
+            {
+              "name": "no_double_count",
+              "status": "pass",
+              "detail": "a second activation of the same unit (47380) did not count (1 -> 1)"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 15870,
+          "index": 3,
+          "status": "pass",
+          "type": 12,
+          "text": "Activate the $(creature=53480)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 3,
+          "id": 16453,
+          "index": 4,
+          "status": "pass",
+          "type": 8,
+          "text": "Destroy the Dominion Holograms",
+          "plan": "kill",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "3 of 3 after 3 kills"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "exile",
+      "quest": 8834,
+      "duration_s": 38.7,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Site Supervisor Mercy (47363)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 51 {4424, -832, -2104}: now at {4426, -831, -2104}, server said []",
+        "teleport to world 51 {4390, -954, -2106}: now at {4392, -953, -2106}, server said []",
+        "teleport to world 51 {4421, -954, -2125}: now at {4423, -953, -2125}, server said []",
+        "teleport to world 51 {4419, -832, -2112}: now at {4421, -831, -2112}, server said []",
+        "teleport to world 51 {4402, -952, -2120}: now at {4404, -951, -2120}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 15,
+      "title": "Troubleshoot Sim Core H-01 [GROUP 5+]",
+      "zone": "thayd",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 16522,
+          "index": 0,
+          "status": "pass",
+          "type": 5,
+          "text": "Complete the Hycrest Insurrection",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (going to the map marker)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "exile",
+      "quest": 9151,
+      "duration_s": 8.2,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from The Caretaker (53455)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 51 {4402, -952, -2120}: now at {4404, -951, -2120}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "fail",
+      "level": 15,
+      "title": "Alpha Sanctum Expedition",
+      "zone": "thayd",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 19311,
+          "index": 0,
+          "status": "pass",
+          "type": 22,
+          "text": "Locate the entrance to Alpha Sanctum",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (going to the map marker)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 19312,
+          "index": 1,
+          "status": "pass",
+          "type": 3,
+          "text": "Speak with the XAS Protector",
+          "plan": "talk",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 talks"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 19314,
+          "index": 2,
+          "status": "pass",
+          "type": 12,
+          "text": "Enter the Alpha Sanctum",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 19313,
+          "index": 3,
+          "status": "fail",
+          "type": 5,
+          "text": "Make your way through the Alpha Sanctum",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "fail",
+              "detail": "0 of 1 after going to the map marker"
+            }
+          ]
+        }
+      ],
+      "faction": "exile",
+      "quest": 10096,
+      "duration_s": 12.1,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Professor Rhoda Wellspring (71073)"
+        },
+        {
+          "name": "achieved",
+          "status": "fail",
+          "detail": "quest still in state 1 after the objectives (progress 1, 1, 1, 0)"
+        },
+        {
+          "name": "turn_in",
+          "status": "skipped",
+          "detail": "quest not achieved"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 51 {3956, -818, -2661}: now at {3958, -817, -2661}, server said []"
+      ],
+      "server_problems": []
+    },
+    {
+      "status": "skipped",
+      "level": 15,
+      "title": "Off to the Races",
+      "zone": "thayd",
+      "objectives": [],
+      "faction": "exile",
+      "quest": 10610,
+      "duration_s": 0.0,
+      "checks": [
+        {
+          "name": "setup",
+          "status": "skipped",
+          "detail": "statically blocked by the audit: giver_no_spawn"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "notes": [],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 15,
+      "title": "The Greatest Race",
+      "zone": "thayd",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 21494,
+          "index": 0,
+          "status": "pass",
+          "type": 5,
+          "text": "Ride Cargo Racer to the Starting Line and wait for race to start",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (going to the map marker)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 21495,
+          "index": 1,
+          "status": "pass",
+          "type": 5,
+          "text": "Go to Checkpoint 1 on your Cargo Racer",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (going to the map marker)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 21497,
+          "index": 2,
+          "status": "pass",
+          "type": 5,
+          "text": "Go to Checkpoint 2 on your Cargo Racer",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (going to the map marker)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 21498,
+          "index": 3,
+          "status": "pass",
+          "type": 5,
+          "text": "Go to Checkpoint 3 on your Cargo Racer",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (going to the map marker)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 21499,
+          "index": 4,
+          "status": "pass",
+          "type": 5,
+          "text": "Go to Checkpoint 4 on your Cargo Racer",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (going to the map marker)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 21496,
+          "index": 5,
+          "status": "pass",
+          "type": 5,
+          "text": "Go to Finish Line on your Cargo Racer",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (going to the map marker)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "exile",
+      "quest": 10611,
+      "duration_s": 26.7,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Crankshaft (75866)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 51 {3935, -776, -2336}: now at {3937, -775, -2336}, server said []",
+        "teleport to world 51 {3935, -777, -2368}: now at {3937, -776, -2368}, server said []",
+        "teleport to world 51 {4230, -810, -2250}: now at {4232, -809, -2250}, server said []",
+        "teleport to world 51 {4086, -803, -2151}: now at {4088, -802, -2151}, server said []",
+        "teleport to world 51 {3937, -822, -1957}: now at {3939, -821, -1957}, server said []",
+        "teleport to world 51 {3839, -843, -1784}: now at {3841, -842, -1784}, server said []",
+        "teleport to world 51 {3892, -859, -1607}: now at {3894, -858, -1607}, server said []",
+        "teleport to world 51 {3935, -776, -2336}: now at {3937, -775, -2336}, server said []"
+      ],
+      "server_problems": []
+    }
+  ]
+}
