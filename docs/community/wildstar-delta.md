@@ -13,7 +13,7 @@ Of the **21,030** pieces of generated data on this page, **895** (4.3%) come str
 | **derived** | Worked out from client data by a rule we wrote | 11,372 | 54.1% |
 | **guess** | Nothing retail says; extrapolated or designed, with the reasoning given | 8,763 | 41.7% |
 
-Besides the data, 1,599 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 470 of them are guesses or still to be tuned.
+Besides the data, 1,600 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 470 of them are guesses or still to be tuned.
 
 ## Contents
 
@@ -99,8 +99,8 @@ The weakest areas are the ones with the most guesses. The last column counts the
 | [Crafting](#crafting) | 0 | 0 | 0 | - | 12 / 70 |
 | [Housing](#housing) | 0 | 440 | 0 | 0.0% | 3 / 37 |
 | [Social](#social) | 0 | 0 | 0 | - | 12 / 99 |
-| [Server and tooling](#server-and-tooling) | 0 | 1 | 0 | 0.0% | 294 / 567 |
-| **All** | 895 | 11,372 | 8,763 | 41.7% | 470 / 1,599 |
+| [Server and tooling](#server-and-tooling) | 0 | 1 | 0 | 0.0% | 294 / 568 |
+| **All** | 895 | 11,372 | 8,763 | 41.7% | 470 / 1,600 |
 
 ## Combat and classes
 
@@ -5952,7 +5952,7 @@ Generated indexes used by the tools. 1 record in 1 file: reference 0, derived 1,
 
 ### Server and tooling: chosen in code
 
-567 entries in the [designed-values register](../design/designed-values.md): 294 guess or to tune, 237 designed with a stated basis, 1 deviation from NexusForever, 35 taken from the client.
+568 entries in the [designed-values register](../design/designed-values.md): 294 guess or to tune, 238 designed with a stated basis, 1 deviation from NexusForever, 35 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
@@ -5970,7 +5970,7 @@ Generated indexes used by the tools. 1 record in 1 file: reference 0, derived 1,
 | Login notices (character select and in game) | 12 | 2 | 10 | 0 | 0 |
 | Network and session | 8 | 2 | 6 | 0 | 0 |
 | Observability (F9) | 7 | 0 | 7 | 0 | 0 |
-| Player bug reports (`!bug`, the client windows, the br tracker) | 16 | 3 | 13 | 0 | 0 |
+| Player bug reports (`!bug`, the client windows, the br tracker) | 17 | 3 | 14 | 0 | 0 |
 | Player commands for everyone (`!remember`, `!stuck`, `!why`, `!progress`) | 14 | 5 | 9 | 0 | 0 |
 | Protogames Academy (dungeon, Level 1 and 2) | 21 | 13 | 7 | 0 | 1 |
 | Provenance and the WildStar delta | 4 | 0 | 4 | 0 | 0 |
