@@ -103,6 +103,38 @@ defmodule BezgelorWorld.E2E.NpeSessionTest do
 
   defp activate(client, unit), do: TestClient.send_packet(client, :client_activate_unit_cast, <<1::little-32, unit::little-32>>)
 
+  # Use a unit and stand still until its activate spell is cast, as a player
+  # watching the cast bar does: a unit whose activate spell has a cast time
+  # (the projectors, the sim-mines) credits when the cast succeeds, and moving
+  # before then cancels it. Waits for this player's ServerSpellStart of the
+  # unit's activate spell (Creature2 spell4IdActivate) and that cast's
+  # ServerSpellGo; the player's other casts and the zone's share the inbox.
+  defp press(client, player, %{entity: %{guid: unit, creature_id: creature_id}}) do
+    {:ok, creature} = BezgelorData.Store.get_creature_full(creature_id)
+    spell = Enum.find(for(i <- 0..3, do: Map.get(creature, :"spell4IdActivate0#{i}") || 0), &(&1 > 0))
+    client = %{client | inbox: Enum.reject(client.inbox, fn {op, _} -> op in [:server_spell_start, :server_spell_go] end)}
+    client = activate(client, unit)
+    {client, cast_id} = own_start(client, player, spell, System.monotonic_time(:millisecond) + 30_000)
+    own_go(client, cast_id, System.monotonic_time(:millisecond) + 30_000)
+  end
+
+  defp own_start(client, player, spell, deadline) do
+    {client, data} = TestClient.expect(client, :server_spell_start, max(deadline - System.monotonic_time(:millisecond), 0))
+    r = PacketReader.new(data)
+    {:ok, cast_id, r} = PacketReader.read_uint32(r)
+    {:ok, spell4_id, r} = PacketReader.read_bits(r, 18)
+    {:ok, _root_and_parent, r} = PacketReader.read_bits(r, 36)
+    {:ok, caster, _} = PacketReader.read_uint32(r)
+
+    if caster == player and spell4_id == spell, do: {client, cast_id}, else: own_start(client, player, spell, deadline)
+  end
+
+  defp own_go(client, cast_id, deadline) do
+    {client, data} = TestClient.expect(client, :server_spell_go, max(deadline - System.monotonic_time(:millisecond), 0))
+    {:ok, id, _} = PacketReader.read_uint32(PacketReader.new(data))
+    if id == cast_id, do: client, else: own_go(client, cast_id, deadline)
+  end
+
   defp talk(client, unit) do
     payload = PacketWriter.new() |> PacketWriter.write_uint32(unit) |> PacketWriter.write_bits(37, 7) |> PacketWriter.to_binary()
     TestClient.send_packet(client, :client_entity_interact, payload)
@@ -295,6 +327,8 @@ defmodule BezgelorWorld.E2E.NpeSessionTest do
     select = PacketWriter.new() |> PacketWriter.write_uint64(character_id) |> PacketWriter.to_binary()
     client = TestClient.send_packet(client, :client_character_select, select)
     {client, _} = TestClient.expect(client, :server_player_create, 30_000)
+    # The login's own ServerChangeWorld: taken here, so a later teleport's is the one followed.
+    {client, _} = TestClient.expect(client, :server_change_world, 30_000)
     client = TestClient.send_packet(client, :client_entered_world, <<6009::little-16>>)
     {client, _} = TestClient.expect(client, :server_player_entered_world, 120_000)
 
@@ -307,19 +341,19 @@ defmodule BezgelorWorld.E2E.NpeSessionTest do
     client = await_quest(client, navigate_1, 1)
     {client, _} = TestClient.expect(client, :server_tutorial)
     client = TestClient.send_packet(client, :client_cinematic_state, <<3, 0>>)
-    {navigate(client, zone, navigate), zone, guid}
+    {navigate(client, zone, guid, navigate), zone, guid}
   end
 
   # Navigating Nexus: the three circles (the server completes it and starts part
   # two), the jump, the Hoverboard and Combat Projectors, the teleport to the
   # combat simulation.
-  defp navigate(client, zone, {navigate_1, navigate_2}) do
+  defp navigate(client, zone, guid, {navigate_1, navigate_2}) do
     client = Enum.reduce([{32.6, -854.6, -544.8}, {54.1, -854.6, -540.2}, {48.8, -851.7, -519.4}], client, &move(&2, &1))
     client = await_quest(client, navigate_1, 3)
     client = await_quest(client, navigate_2, 1)
 
     client = move(client, {57.4, -847.1, -504.7})
-    client = activate(client, unit(zone, 73_419, {55.9, -848.9, -501.2}).entity.guid)
+    client = press(client, guid, unit(zone, 73_419, {55.9, -848.9, -501.2}))
     client = move(client, {48.0, -830.3, 156.5})
     client = activate(client, unit(zone, 73_735, {48.0, -830.3, 156.5}).entity.guid)
     client = await_quest(client, navigate_2, 3)
@@ -344,7 +378,7 @@ defmodule BezgelorWorld.E2E.NpeSessionTest do
     client =
       Enum.reduce([{73_463, {73.0, -872.1, 357.6}}, {73_667, {53.5, -872.1, 374.5}}, {73_668, {43.1, -872.1, 395.2}}], client, fn {id, at}, client ->
         client = move(client, at)
-        activate(client, unit(zone, id, at, 10.0).entity.guid)
+        press(client, guid, unit(zone, id, at, 10.0))
       end)
 
     client = kill_near(client, zone, guid, 74_862, {97.5, -864.2, 427.4}, 2)
@@ -357,7 +391,10 @@ defmodule BezgelorWorld.E2E.NpeSessionTest do
   test "Novice: created, the whole New Player Experience, landed in Northern Wilds", ctx do
     {client, zone, guid} = wake(ctx, "Novicea", @novice_exile_warrior, {10_513, 10_527})
 
-    # The combat simulation.
+    # The combat simulation, entered where the retail combat intro stands the player
+    # (WorldLocation2 51615), clear of the Virtual Battle Beasts (owner report: landed
+    # among them and killed at once).
+    assert {:ok, %{position: {-50.53, -861.4, 307.81}}} = Instance.get_entity(zone, guid)
     client = await_quest(client, 10_529, 1)
     dorian = {-167.5, -847.9, 625.6}
     client = move(client, dorian)
@@ -368,7 +405,7 @@ defmodule BezgelorWorld.E2E.NpeSessionTest do
     client =
       Enum.reduce([{73_463, {-70.4, -868.6, 383.6}}, {73_667, {-87.9, -868.7, 414.0}}, {73_668, {-119.4, -868.8, 425.0}}], client, fn {id, at}, client ->
         client = move(client, at)
-        activate(client, unit(zone, id, at, 10.0).entity.guid)
+        press(client, guid, unit(zone, id, at, 10.0))
       end)
 
     client = kill_near(client, zone, guid, 73_494, {-110.0, -864.7, 485.0}, 2)
@@ -413,7 +450,7 @@ defmodule BezgelorWorld.E2E.NpeSessionTest do
     client =
       Enum.reduce([{73_498, {577.8, -426.0, 234.0}}, {74_745, {539.5, -426.0, 262.7}}, {74_746, {513.2, -426.0, 257.4}}], client, fn {id, at}, client ->
         client = move(client, at)
-        activate(client, unit(zone, id, at, 10.0).entity.guid)
+        press(client, guid, unit(zone, id, at, 10.0))
       end)
 
     client = await_quest(client, 10_519, 2)
