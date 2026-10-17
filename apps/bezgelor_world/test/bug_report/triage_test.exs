@@ -1,6 +1,7 @@
 defmodule BezgelorWorld.BugReport.TriageTest do
   @moduledoc "Triage helper, pure parts: untriaged filter, duplicate grouping, guess index and matching."
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorDb.Schema.BugReport
   alias BezgelorWorld.BugReport.Triage

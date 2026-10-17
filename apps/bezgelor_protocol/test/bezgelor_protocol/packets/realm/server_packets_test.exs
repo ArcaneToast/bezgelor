@@ -1,5 +1,6 @@
 defmodule BezgelorProtocol.Packets.Realm.ServerPacketsTest do
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorProtocol.Packets.Realm.{
     ServerAuthAccepted,

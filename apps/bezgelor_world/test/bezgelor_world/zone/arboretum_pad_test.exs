@@ -8,6 +8,7 @@ defmodule BezgelorWorld.Zone.ArboretumPadTest do
   `PlayerQuests.moved/3`'s location watch.
   """
   use BezgelorWorld.ScriptCase, async: false
+  @moduletag :no_client_data
 
   alias BezgelorWorld.Quest.MemoryStore
   alias BezgelorWorld.Zone.Instance

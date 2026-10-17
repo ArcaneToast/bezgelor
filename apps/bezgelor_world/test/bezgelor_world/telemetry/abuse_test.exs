@@ -1,6 +1,7 @@
 defmodule BezgelorWorld.Telemetry.AbuseTest do
   @moduledoc "Gross abuse detectors on the event stream (F12)."
   use ExUnit.Case, async: false
+  @moduletag :no_client_data
 
   alias Bezgelor.Events
   alias BezgelorWorld.Telemetry.{Abuse, Alerts}

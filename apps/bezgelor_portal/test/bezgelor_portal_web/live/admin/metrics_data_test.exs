@@ -1,5 +1,6 @@
 defmodule BezgelorPortalWeb.Admin.MetricsDataTest do
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorPortalWeb.Admin.MetricsData
 

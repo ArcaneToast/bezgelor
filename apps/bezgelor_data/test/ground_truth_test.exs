@@ -5,6 +5,9 @@ defmodule BezgelorData.GroundTruthTest do
   # (tools/ground_truth). Each fact carries its citation: the archived page (a
   # Wayback URL that contains the snapshot time), the snapshot time, the game
   # version the source records, and provenance "reference". Keys are client ids.
+  # The public repository ships neither these pages nor the extracted tables:
+  # the tag is excluded when priv/data/ground_truth is absent.
+  @moduletag :ground_truth
 
   alias BezgelorData.Store
 

@@ -1,5 +1,6 @@
 defmodule BezgelorProtocol.Packets.Realm.ClientHelloAuthTest do
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorProtocol.Packets.Realm.ClientHelloAuth
   alias BezgelorProtocol.{PacketReader, PacketWriter}

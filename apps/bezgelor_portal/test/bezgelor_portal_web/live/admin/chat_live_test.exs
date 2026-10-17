@@ -1,5 +1,6 @@
 defmodule BezgelorPortalWeb.Admin.ChatLiveTest do
   use BezgelorPortalWeb.AdminLiveCase, async: false
+  @moduletag :no_client_data
 
   alias BezgelorDb.{Authorization, Characters, ChatModeration, Realms}
   alias BezgelorProtocol.Packets.World.Chat.ServerChat

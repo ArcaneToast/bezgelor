@@ -1,5 +1,6 @@
 defmodule BezgelorProtocol.PacketStatsTest do
   use ExUnit.Case, async: false
+  @moduletag :no_client_data
 
   alias BezgelorProtocol.PacketStats
 

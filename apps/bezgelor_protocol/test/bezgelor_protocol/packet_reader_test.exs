@@ -1,5 +1,6 @@
 defmodule BezgelorProtocol.PacketReaderTest do
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorProtocol.{PacketReader, PacketWriter}
 

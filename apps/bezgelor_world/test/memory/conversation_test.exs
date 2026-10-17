@@ -1,6 +1,7 @@
 defmodule BezgelorWorld.Memory.ConversationTest do
   @moduledoc "`!remember` as a state machine: help, recording, picking a quest, limits, expiry."
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorWorld.Memory.Conversation
 

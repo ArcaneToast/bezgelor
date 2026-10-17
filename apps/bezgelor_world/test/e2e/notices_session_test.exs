@@ -7,6 +7,7 @@ defmodule BezgelorWorld.E2E.NoticesSessionTest do
   `BezgelorRealm.Integration.RealmFlowTest`.)
   """
   use BezgelorDb.DataCase
+  @moduletag no_client_data: :database
 
   alias BezgelorDb.{Accounts, Characters, Notices, Realms, Repo}
   alias BezgelorDb.Schema.Notice

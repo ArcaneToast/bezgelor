@@ -1,5 +1,6 @@
 defmodule BezgelorWorld.Zone.InstanceSupervisorTest do
   use BezgelorDb.DataCase
+  @moduletag no_client_data: :database
 
   import BezgelorWorld.TestHelpers
 

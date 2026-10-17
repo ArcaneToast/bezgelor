@@ -1,6 +1,7 @@
 defmodule BezgelorPortalWeb.DiscordLinksTest do
   # Changes application config, so it must not run alongside the other page tests.
   use BezgelorPortalWeb.ConnCase, async: false
+  @moduletag :no_client_data
 
   alias BezgelorPortalWeb.Community
 

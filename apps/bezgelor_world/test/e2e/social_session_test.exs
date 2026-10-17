@@ -6,6 +6,7 @@ defmodule BezgelorWorld.E2E.SocialSessionTest do
   social messages are exercised on the way.
   """
   use ExUnit.Case, async: false
+  @moduletag no_client_data: :database
 
   import BezgelorWorld.SocialCase, only: [start_db: 0]
 

@@ -1,5 +1,6 @@
 defmodule BezgelorWorld.Social.Friends.CoreTest do
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorWorld.Social.Friends.Core
 

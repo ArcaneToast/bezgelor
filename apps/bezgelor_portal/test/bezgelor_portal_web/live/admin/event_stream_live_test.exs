@@ -1,6 +1,7 @@
 defmodule BezgelorPortalWeb.Admin.EventStreamLiveTest do
   @moduledoc "The event stream's admin pages (F12): explorer, export, insights, abuse, debug, timeline."
   use BezgelorPortalWeb.AdminLiveCase, async: false
+  @moduletag no_client_data: :database
 
   @moduletag permissions: ["stream.view"]
 

@@ -4,6 +4,7 @@ defmodule BezgelorWorld.Pvp.HoldTest do
   victory points, the rounds and their sides, the ejector panels, the end.
   """
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorWorld.Pvp.{Hold, Rules}
 

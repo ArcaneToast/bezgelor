@@ -1,5 +1,6 @@
 defmodule BezgelorApiTest do
   use ExUnit.Case
+  @moduletag :no_client_data
 
   import Plug.Test
   import Plug.Conn

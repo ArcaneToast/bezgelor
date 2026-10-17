@@ -1,5 +1,6 @@
 defmodule BezgelorWorld.Loot.RulesTest do
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorWorld.Loot.Rules
 

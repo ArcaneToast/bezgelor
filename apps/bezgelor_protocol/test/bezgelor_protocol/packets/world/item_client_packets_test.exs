@@ -1,6 +1,7 @@
 defmodule BezgelorProtocol.Packets.World.ItemClientPacketsTest do
   @moduledoc "Item client messages, read from bytes in NexusForever's bit-packed layout."
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorProtocol.{PacketReader, PacketWriter}
 

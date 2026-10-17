@@ -4,6 +4,7 @@ defmodule BezgelorAuth.Sts.LoginIntegrationTest do
   client does it: without and with 2-Step Verification (issue #21).
   """
   use BezgelorDb.DataCase, async: false
+  @moduletag no_client_data: :database
 
   alias BezgelorAuth.Test.StsClient
   alias BezgelorCrypto.Totp

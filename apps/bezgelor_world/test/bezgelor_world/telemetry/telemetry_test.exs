@@ -4,6 +4,7 @@ defmodule BezgelorWorld.TelemetryTest do
   the alert rules.
   """
   use BezgelorDb.DataCase
+  @moduletag no_client_data: :database
 
   alias BezgelorWorld.Telemetry, as: WorldTelemetry
   alias BezgelorWorld.Telemetry.{Alerts, Observe, Store}

@@ -8,6 +8,7 @@ defmodule BezgelorProtocol.Packets.World.ReportWindowsTest do
   string, 64 + 32 bits and a flag bit.
   """
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorProtocol.{PacketReader, PacketWriter}
   alias BezgelorProtocol.Packets.World.{ClientIncidentReport, ClientReportBug}

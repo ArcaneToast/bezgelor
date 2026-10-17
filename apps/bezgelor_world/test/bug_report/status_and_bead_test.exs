@@ -1,6 +1,7 @@
 defmodule BezgelorWorld.BugReport.StatusAndBeadTest do
   @moduledoc "The pure parts of the sync: bead to report status, and the report as a bead (no names in it)."
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorDb.Schema.BugReport
   alias BezgelorWorld.BugReport.{Bead, Replies, Status}

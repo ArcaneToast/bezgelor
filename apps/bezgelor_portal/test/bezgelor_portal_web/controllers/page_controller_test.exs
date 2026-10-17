@@ -1,5 +1,6 @@
 defmodule BezgelorPortalWeb.PageControllerTest do
   use BezgelorPortalWeb.ConnCase
+  @moduletag :no_client_data
 
   # The portal is a public website (since the "gaming website" redesign); the home
   # page needs no login. Account and admin pages are behind it.

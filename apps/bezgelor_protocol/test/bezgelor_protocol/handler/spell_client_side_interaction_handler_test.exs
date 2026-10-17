@@ -4,6 +4,7 @@ defmodule BezgelorProtocol.Handler.SpellClientSideInteractionHandlerTest do
   (0x1400943c0): ServerUniqueId u32, CSIResponse 3 bits, u32, bit-packed.
   """
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorProtocol.Handler.SpellClientSideInteractionHandler
   alias BezgelorProtocol.PacketWriter

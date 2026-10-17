@@ -6,6 +6,7 @@
 #   scripts/test_all.sh                    # everything available on this machine
 #   scripts/test_all.sh --no-db            # skip the :database tests
 #   scripts/test_all.sh --no-oracle        # skip :client_oracle tests (no WildStar client)
+#   scripts/test_all.sh --no-client-data   # run as if the extracted client tables were absent
 #   scripts/test_all.sh --only protocol,world
 #   scripts/test_all.sh --slowest 10       # list each suite's 10 slowest tests. ExUnit then
 #                                          # runs in trace mode, i.e. serially: much slower
@@ -21,6 +22,9 @@
 #     binary and the reverse-engineering workspace. Tests tagged :client_oracle run when
 #     it is present and are skipped by the suites themselves when it is not. --no-oracle
 #     forces them off.
+#   * detects the extracted client data (BezgelorData.DataDir): without it only the
+#     :no_client_data tests run and the rest are skipped. --no-client-data forces that
+#     (it sets BEZGELOR_NO_CLIENT_DATA=1).
 #   * keeps going after a failing suite; exits 1 if any suite failed or did not run.
 #
 # Full logs: $TEST_LOG_DIR (default _build/test_logs/<app>.log).
@@ -40,6 +44,7 @@ ALL_APPS=(core crypto data db protocol realm auth api portal dev world)
 
 use_db=auto
 use_oracle=auto
+use_client_data=auto
 only=""
 slowest=0
 mix_args=()
@@ -49,6 +54,7 @@ while [ $# -gt 0 ]; do
     --no-db) use_db=no ;;
     --db) use_db=yes ;;
     --no-oracle) use_oracle=no ;;
+    --no-client-data) use_client_data=no ;;
     --only) only="$2"; shift ;;
     --slowest) slowest="$2"; shift ;;
     --) shift; mix_args=("$@"); break ;;
@@ -103,8 +109,28 @@ elif [ -f "$oracle_exe" ] && [ -x "$oracle_dir/venv/bin/python" ] \
   oracle_status="yes ($oracle_exe)"
 fi
 
+# --- client data ------------------------------------------------------------------
+# The core files BezgelorData.DataDir.available?/0 checks, looked up in the extracted
+# directory and then in the app's committed priv/data (resolve/1's overlay).
+client_data_dir="${BEZGELOR_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/bezgelor/data}"
+designed_data_dir="$ROOT/apps/bezgelor_data/priv/data"
+has_core_files() { [ -f "$1/creatures.json" ] && [ -f "$1/quests.json" ] && [ -f "$1/Spell4Effects.json" ]; }
+
+client_data_status="NO - no extracted client tables in $client_data_dir; only :no_client_data tests run"
+if [ "$use_client_data" = "no" ]; then
+  export BEZGELOR_NO_CLIENT_DATA=1
+  client_data_status="skipped (--no-client-data)"
+elif [ -n "${BEZGELOR_NO_CLIENT_DATA:-}" ] && [ "${BEZGELOR_NO_CLIENT_DATA}" != "0" ]; then
+  client_data_status="NO - BEZGELOR_NO_CLIENT_DATA is set; only :no_client_data tests run"
+elif has_core_files "$client_data_dir"; then
+  client_data_status="yes ($client_data_dir)"
+elif has_core_files "$designed_data_dir"; then
+  client_data_status="yes ($designed_data_dir)"
+fi
+
 echo "database tests:  $db_status"
 echo "client oracle:   $oracle_status"
+echo "client data:     $client_data_status"
 echo
 
 test_flags=()
@@ -174,6 +200,7 @@ printf '%-18s %8s %9s %8ss\n' TOTAL "$total_t" "$total_f" "$total_s"
 echo
 echo "database tests: $db_status"
 echo "client oracle:  $oracle_status"
+echo "client data:    $client_data_status"
 
 # Failing test names, then the slowest tests of each suite.
 for i in "${!r_app[@]}"; do

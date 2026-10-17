@@ -1,6 +1,7 @@
 defmodule BezgelorData.InstancesTest do
   @moduledoc "The one instance data format (bezgelor.instance.v2, master plan F4b)."
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorData.Instances
 

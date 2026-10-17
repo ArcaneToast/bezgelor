@@ -1,5 +1,6 @@
 defmodule BezgelorWorld.Group.CoreTest do
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorWorld.Group.Core
 

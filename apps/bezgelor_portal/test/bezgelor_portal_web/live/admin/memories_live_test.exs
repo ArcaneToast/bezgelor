@@ -4,6 +4,7 @@ defmodule BezgelorPortalWeb.Admin.MemoriesLiveTest do
   needs `memories.review`), docs/design/player-commands.md.
   """
   use BezgelorPortalWeb.AdminLiveCase, async: false
+  @moduletag :no_client_data
 
   import Ecto.Query
 

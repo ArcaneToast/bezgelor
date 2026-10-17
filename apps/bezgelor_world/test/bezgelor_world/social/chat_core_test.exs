@@ -1,5 +1,6 @@
 defmodule BezgelorWorld.Social.Chat.CoreTest do
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorProtocol.Packets.World.Chat.ServerPackets, as: P
   alias BezgelorWorld.Social.Chat.Core

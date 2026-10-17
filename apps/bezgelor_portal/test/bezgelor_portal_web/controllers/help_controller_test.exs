@@ -1,5 +1,6 @@
 defmodule BezgelorPortalWeb.HelpControllerTest do
   use BezgelorPortalWeb.ConnCase, async: true
+  @moduletag :no_client_data
 
   alias BezgelorPortalWeb.PlayerDocs
 

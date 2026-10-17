@@ -5,6 +5,7 @@ defmodule BezgelorWorld.Combat.CreatureRulesTest do
   (`CreatureCombat.level_factor/2`).
   """
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
   use ExUnitProperties
 
   alias BezgelorWorld.Zone.{CreatureCombat, Respawn}

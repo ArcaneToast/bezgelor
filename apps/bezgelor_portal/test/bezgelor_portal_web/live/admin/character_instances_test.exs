@@ -5,6 +5,7 @@ defmodule BezgelorPortalWeb.Admin.CharacterInstancesTest do
   the player's read-only view.
   """
   use BezgelorPortalWeb.AdminLiveCase, async: false
+  @moduletag :no_client_data
 
   alias BezgelorDb.{Accounts, Authorization, Characters, Realms}
 

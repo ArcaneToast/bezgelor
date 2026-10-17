@@ -7,6 +7,7 @@ defmodule BezgelorWorld.MarketplaceConcurrencyTest do
   books balanced whichever way the race goes.
   """
   use ExUnit.Case, async: false
+  @moduletag no_client_data: :database
 
   import Ecto.Query, only: [from: 2]
 

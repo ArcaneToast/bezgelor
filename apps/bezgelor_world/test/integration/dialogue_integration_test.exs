@@ -1,5 +1,6 @@
 defmodule BezgelorWorld.Integration.DialogueIntegrationTest do
   use ExUnit.Case, async: false
+  @moduletag :no_client_data
 
   alias BezgelorWorld.Handler.NpcHandler
   alias BezgelorProtocol.Packets.World.{ClientEntityInteract, ServerDialogStart}

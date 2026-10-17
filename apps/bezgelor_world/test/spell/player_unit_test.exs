@@ -13,6 +13,7 @@ defmodule BezgelorWorld.Spell.PlayerUnitTest do
   salvage match and a precomputed bag carry).
   """
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorWorld.Spell.{Prerequisite, Unit}
 

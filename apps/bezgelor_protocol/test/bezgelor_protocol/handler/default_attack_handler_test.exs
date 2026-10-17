@@ -1,5 +1,6 @@
 defmodule BezgelorProtocol.Handler.DefaultAttackHandlerTest do
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorProtocol.Handler.DefaultAttackHandler
   alias BezgelorProtocol.PacketWriter

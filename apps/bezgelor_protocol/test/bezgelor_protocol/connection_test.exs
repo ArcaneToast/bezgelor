@@ -1,5 +1,6 @@
 defmodule BezgelorProtocol.ConnectionTest do
   use ExUnit.Case
+  @moduletag :no_client_data
 
   alias BezgelorProtocol.{Connection, TcpListener, Framing, Opcode}
 

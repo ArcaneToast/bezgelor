@@ -1,6 +1,7 @@
 defmodule BezgelorProtocol.NoticesTest do
   @moduledoc "Login notices as packets: the character select titles, the in-game tiers and text, the bytes."
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorDb.Schema.Notice
   alias BezgelorProtocol.{Notices, PacketReader, PacketWriter}

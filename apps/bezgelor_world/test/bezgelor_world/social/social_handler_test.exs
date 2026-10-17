@@ -4,6 +4,7 @@ defmodule BezgelorWorld.Handler.SocialHandlerTest do
   `handle(payload, state)` with the session data of a player in the world.
   """
   use ExUnit.Case, async: false
+  @moduletag no_client_data: :database
 
   import BezgelorWorld.SocialCase
 

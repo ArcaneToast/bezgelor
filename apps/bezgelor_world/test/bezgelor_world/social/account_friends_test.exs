@@ -1,6 +1,7 @@
 defmodule BezgelorWorld.Social.AccountFriendsTest do
   @moduledoc "Account friends, the account settings, and who-is-this answers."
   use ExUnit.Case, async: false
+  @moduletag no_client_data: :database
 
   import BezgelorWorld.SocialCase
 

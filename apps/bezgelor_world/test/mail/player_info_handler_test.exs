@@ -1,6 +1,7 @@
 defmodule BezgelorWorld.Handler.PlayerInfoHandlerTest do
   @moduledoc "Who is this identity? Characters and the names system mail comes from."
   use ExUnit.Case, async: false
+  @moduletag no_client_data: :database
 
   import BezgelorWorld.MailFixtures
 

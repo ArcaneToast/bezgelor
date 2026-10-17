@@ -1,5 +1,6 @@
 defmodule BezgelorProtocol.Packets.World.ClientHelloRealmTest do
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorProtocol.Packets.World.ClientHelloRealm
   alias BezgelorProtocol.{PacketReader, PacketWriter}

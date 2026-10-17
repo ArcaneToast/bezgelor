@@ -39,12 +39,28 @@ defmodule BezgelorDb.DataCase do
     * tests tagged `:database` run when PostgreSQL answers, and are excluded, with a
       loud notice, when it does not. Set `REQUIRE_DATABASE=1` to fail instead of
       excluding (CI). `mix test --exclude database` opts out.
+    * without the database, an `include: [:no_client_data]` (no client data, see
+      `BezgelorData.DataDir.test_tags/0`) narrows to `no_client_data: true`, leaving out
+      the modules tagged `no_client_data: :database`.
   """
   def start_exunit(opts \\ []) do
     excluded = Keyword.get(opts, :exclude, [])
-    excluded = if database_available?(), do: excluded, else: [:database | excluded]
+    database? = database_available?()
+    excluded = if database?, do: excluded, else: [:database | excluded]
     Ecto.Adapters.SQL.Sandbox.mode(Repo, :manual)
-    ExUnit.start(Keyword.put(opts, :exclude, excluded))
+
+    # An include overrides every exclude, so without client data (include :no_client_data)
+    # the database modules, tagged `no_client_data: :database`, would run without the
+    # database. Narrow the include to the modules that need neither.
+    included =
+      opts
+      |> Keyword.get(:include, [])
+      |> Enum.map(fn
+        :no_client_data when not database? -> {:no_client_data, true}
+        tag -> tag
+      end)
+
+    ExUnit.start(opts |> Keyword.put(:exclude, excluded) |> Keyword.put(:include, included))
   end
 
   @doc false

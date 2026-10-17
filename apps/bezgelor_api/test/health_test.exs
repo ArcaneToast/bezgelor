@@ -1,6 +1,7 @@
 defmodule BezgelorApi.HealthTest do
   @moduledoc "GET /health: listeners, database, zones, alerts (foundation F9)."
   use BezgelorDb.DataCase
+  @moduletag no_client_data: :database
 
   import Plug.Test
 

@@ -1,6 +1,7 @@
 defmodule BezgelorWorld.Zone.DuelsTest do
   @moduledoc "The duel state machine and rules (pure)."
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorWorld.Zone.Duels
 

@@ -1,5 +1,6 @@
 defmodule BezgelorProtocol.Packets.World.ClientGroupTest do
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorProtocol.PacketWriter
   alias BezgelorProtocol.Packets.World.ClientGroup

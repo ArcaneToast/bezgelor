@@ -1,5 +1,6 @@
 defmodule BezgelorProtocol.Packets.World.ClientMailTest do
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorProtocol.Packets.World.{ClientMail, ClientPlayerInfoRequest}
   alias BezgelorProtocol.{PacketReader, PacketWriter}

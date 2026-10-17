@@ -54,7 +54,7 @@ defmodule BezgelorData.Store do
 
   require Logger
 
-  alias BezgelorData.Compiler
+  alias BezgelorData.{Compiler, DataDir}
 
   @tables [
     :creatures,
@@ -2294,6 +2294,8 @@ defmodule BezgelorData.Store do
     start_time = System.monotonic_time(:millisecond)
     Logger.info("Loading game data...")
 
+    unless DataDir.available?(), do: DataDir.report_missing()
+
     # Compile all data files if needed
     compile_start = System.monotonic_time(:millisecond)
 
@@ -2660,7 +2662,7 @@ defmodule BezgelorData.Store do
     # Clear existing data
     :ets.delete_all_objects(table_name)
 
-    json_path = Path.join(data_directory(), json_file)
+    json_path = DataDir.resolve(json_file)
 
     case load_json_raw(json_path) do
       {:ok, data} ->
@@ -2691,7 +2693,7 @@ defmodule BezgelorData.Store do
     # Clear existing data
     :ets.delete_all_objects(table_name)
 
-    json_path = Path.join(data_directory(), json_file)
+    json_path = DataDir.resolve(json_file)
 
     case load_json_raw(json_path) do
       {:ok, data} ->
@@ -2721,7 +2723,7 @@ defmodule BezgelorData.Store do
     # Clear existing data
     :ets.delete_all_objects(table_name)
 
-    json_path = Path.join(data_directory(), "vendor_inventories.json")
+    json_path = DataDir.resolve("vendor_inventories.json")
 
     case load_json_raw(json_path) do
       {:ok, data} ->
@@ -2745,7 +2747,7 @@ defmodule BezgelorData.Store do
     # Clear existing data
     :ets.delete_all_objects(table_name)
 
-    json_path = Path.join(data_directory(), "mythic_affixes.json")
+    json_path = DataDir.resolve("mythic_affixes.json")
 
     case load_json_raw(json_path) do
       {:ok, data} ->
@@ -2790,7 +2792,7 @@ defmodule BezgelorData.Store do
 
   # Get the compiled/cached ETF directory path
   defp compiled_directory do
-    Application.app_dir(:bezgelor_data, "priv/compiled")
+    DataDir.cache_dir()
   end
 
   # Generate ETF cache path for a JSON file
@@ -2832,7 +2834,7 @@ defmodule BezgelorData.Store do
     # Clear existing data
     :ets.delete_all_objects(table_name)
 
-    json_path = Path.join(data_directory(), "warplot_plugs.json")
+    json_path = DataDir.resolve("warplot_plugs.json")
 
     case load_json_raw(json_path) do
       {:ok, data} ->
@@ -2884,7 +2886,7 @@ defmodule BezgelorData.Store do
       part_files
       |> Task.async_stream(
         fn filename ->
-          json_path = Path.join(data_directory(), filename)
+          json_path = DataDir.resolve(filename)
 
           case load_json_raw(json_path) do
             {:ok, data} ->
@@ -2914,7 +2916,7 @@ defmodule BezgelorData.Store do
     # Clear existing data
     :ets.delete_all_objects(table_name)
 
-    json_path = Path.join(data_directory(), "CharacterCustomization.json")
+    json_path = DataDir.resolve("CharacterCustomization.json")
 
     case load_json_raw(json_path) do
       {:ok, data} ->
@@ -2970,7 +2972,7 @@ defmodule BezgelorData.Store do
     :ets.delete_all_objects(table_name)
     :ets.delete_all_objects(index_name)
 
-    json_path = Path.join(data_directory(), "ItemDisplaySourceEntry.json")
+    json_path = DataDir.resolve("ItemDisplaySourceEntry.json")
 
     case load_json_raw(json_path) do
       {:ok, data} ->
@@ -3042,26 +3044,27 @@ defmodule BezgelorData.Store do
   # - creature_spawns.json (spawn positions)
   # - entity_splines.json (creature->spline mappings)
   # - Spline2.json (spline definitions)
-  # - Spline2Node.json (spline waypoints)
+  # - Spline2Node_part1..4.json (spline waypoints)
   defp enriched_etf_cache_fresh?(etf_path) do
-    data_dir = data_directory()
     Logger.debug("Checking enriched ETF cache freshness")
     Logger.debug("  ETF path: #{etf_path}")
-    Logger.debug("  Data dir: #{data_dir}")
 
-    json_path = Path.join(data_dir, "creature_spawns.json")
-    entity_splines_path = Path.join(data_dir, "entity_splines.json")
-    spline2_path = Path.join(data_dir, "Spline2.json")
-    spline2_nodes_path = Path.join(data_dir, "Spline2Node.json")
+    json_path = DataDir.resolve("creature_spawns.json")
+    entity_splines_path = DataDir.resolve("entity_splines.json")
+    spline2_path = DataDir.resolve("Spline2.json")
 
-    result = with {:ok, etf_stat} <- File.stat(etf_path),
-         {:ok, json_stat} <- File.stat(json_path),
-         true <- etf_stat.mtime >= json_stat.mtime,
-         # Check all optional source files
-         true <- file_not_newer?(entity_splines_path, etf_stat.mtime),
-         true <- file_not_newer?(spline2_path, etf_stat.mtime),
-         true <- file_not_newer?(spline2_nodes_path, etf_stat.mtime) do
-      true
+    spline2_nodes_paths =
+      for part <- 1..4, do: DataDir.resolve("Spline2Node_part#{part}.json")
+
+    result =
+      with {:ok, etf_stat} <- File.stat(etf_path),
+           {:ok, json_stat} <- File.stat(json_path),
+           true <- etf_stat.mtime >= json_stat.mtime,
+           # Check all optional source files
+           true <- file_not_newer?(entity_splines_path, etf_stat.mtime),
+           true <- file_not_newer?(spline2_path, etf_stat.mtime),
+           true <- Enum.all?(spline2_nodes_paths, &file_not_newer?(&1, etf_stat.mtime)) do
+        true
     else
       {:error, :enoent} ->
         Logger.debug("Enriched ETF cache check: file not found (#{etf_path})")
@@ -3136,7 +3139,7 @@ defmodule BezgelorData.Store do
 
   # Load creature spawns from JSON (non-enriched)
   defp load_creature_spawns_from_json(table_name) do
-    json_path = Path.join(data_directory(), "creature_spawns.json")
+    json_path = DataDir.resolve("creature_spawns.json")
 
     case load_json_raw(json_path) do
       {:ok, data} ->
@@ -3347,7 +3350,7 @@ defmodule BezgelorData.Store do
     # Clear existing data
     :ets.delete_all_objects(table_name)
 
-    json_path = Path.join(data_directory(), "patrol_paths.json")
+    json_path = DataDir.resolve("patrol_paths.json")
 
     case load_json_raw(json_path) do
       {:ok, data} ->
@@ -3395,7 +3398,7 @@ defmodule BezgelorData.Store do
     :ets.delete_all_objects(nodes_table)
 
     # Load Spline2 (spline definitions)
-    splines_path = Path.join(data_directory(), "Spline2.json")
+    splines_path = DataDir.resolve("Spline2.json")
 
     spline_count =
       case load_json_raw(splines_path) do
@@ -3422,7 +3425,7 @@ defmodule BezgelorData.Store do
     node_count =
       1..4
       |> Enum.map(fn part ->
-        nodes_path = Path.join(data_directory(), "Spline2Node_part#{part}.json")
+        nodes_path = DataDir.resolve("Spline2Node_part#{part}.json")
 
         case load_json_raw(nodes_path) do
           {:ok, data} ->
@@ -3468,7 +3471,7 @@ defmodule BezgelorData.Store do
     # Clear existing data
     :ets.delete_all_objects(table_name)
 
-    json_path = Path.join(data_directory(), "entity_splines.json")
+    json_path = DataDir.resolve("entity_splines.json")
 
     case load_json_raw(json_path) do
       {:ok, data} ->
@@ -3626,10 +3629,6 @@ defmodule BezgelorData.Store do
       end
     end)
     |> Enum.reject(&is_nil/1)
-  end
-
-  defp data_directory do
-    Application.app_dir(:bezgelor_data, "priv/data")
   end
 
   defp stats do

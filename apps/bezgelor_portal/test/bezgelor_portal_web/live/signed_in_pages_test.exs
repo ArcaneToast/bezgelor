@@ -1,6 +1,7 @@
 defmodule BezgelorPortalWeb.SignedInPagesTest do
   @moduledoc "Signed-in pages say only what is true: real currencies, real server status, legal links."
   use BezgelorPortalWeb.AdminLiveCase, async: false
+  @moduletag :no_client_data
 
   alias BezgelorDb.{Characters, Inventory, Realms}
 

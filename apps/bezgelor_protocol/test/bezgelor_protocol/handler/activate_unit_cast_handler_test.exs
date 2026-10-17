@@ -1,5 +1,6 @@
 defmodule BezgelorProtocol.Handler.ActivateUnitCastHandlerTest do
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorProtocol.Handler.ActivateUnitCastHandler
   alias BezgelorProtocol.PacketWriter

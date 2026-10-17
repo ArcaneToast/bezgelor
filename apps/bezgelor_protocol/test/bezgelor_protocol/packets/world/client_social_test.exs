@@ -5,6 +5,7 @@ defmodule BezgelorProtocol.Packets.World.ClientSocialTest do
   (`docs/community/protocol/families/{chat,friendship,social-info}.md`).
   """
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorProtocol.{PacketReader, PacketWriter}
   alias BezgelorProtocol.Packets.World.Chat.{ClientChat, ClientMessages, Formats}

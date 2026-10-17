@@ -4,6 +4,7 @@ defmodule BezgelorProtocol.Packets.World.ClientAppearanceTest do
   the way the client's pack functions lay them out (bit-packed).
   """
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorProtocol.PacketWriter
   alias BezgelorProtocol.Packets.World.{ClientAccount, ClientCostume, ClientPet}

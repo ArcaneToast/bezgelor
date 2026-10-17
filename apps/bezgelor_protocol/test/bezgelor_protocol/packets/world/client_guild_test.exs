@@ -5,6 +5,7 @@ defmodule BezgelorProtocol.Packets.World.ClientGuildTest do
   decompiled senders): each payload is written bit by bit here, then read.
   """
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorProtocol.PacketWriter, as: W
   alias BezgelorProtocol.Packets.World.ClientGuild

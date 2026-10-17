@@ -6,6 +6,7 @@ defmodule BezgelorWorld.Handler.LogoutHandlerTest do
   """
   # Uses the application's zone instances and CreatureViewers.
   use BezgelorDb.DataCase
+  @moduletag no_client_data: :database
 
   alias BezgelorCore.{Entity, EntityId}
   alias BezgelorProtocol.{Connection, CreatureView, PacketWriter}
