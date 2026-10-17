@@ -24,8 +24,8 @@ config :phoenix_live_view,
 config :phoenix,
   sort_verified_routes_query_params: true
 
-# Test database configuration. Each git worktree (parallel agents work in
-# worktrees/agent-<id>) gets its own test database, so concurrent test
+# Test database configuration. Each git worktree under
+# worktrees/agent-<id> (parallel checkouts) gets its own test database, so concurrent test
 # runs don't block on each other's sandbox transactions; `mix test` creates and
 # migrates it first (the per-app `test` aliases).
 worktree_suffix =

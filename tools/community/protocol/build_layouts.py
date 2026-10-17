@@ -13,6 +13,7 @@ import argparse
 import csv
 import json
 import os
+DATA_HOME = os.path.join(os.environ.get('XDG_DATA_HOME') or os.path.expanduser('~/.local/share'), 'bezgelor')  # external inputs live here by default
 import sys
 import time
 
@@ -23,8 +24,8 @@ from extract import Extractor  # noqa: E402
 from layout import Builder  # noqa: E402
 import verify  # noqa: E402
 
-RE_DIR = os.path.expanduser(os.environ.get('WS_RE_DIR', '$XDG_DATA_HOME/bezgelor/re/ghidra'))
-EXE = os.path.expanduser(os.environ.get('WS_CLIENT_EXE', '$XDG_DATA_HOME/bezgelor/client/Client64/WildStar64.exe'))
+RE_DIR = os.path.expanduser(os.environ.get('WS_RE_DIR') or os.path.join(DATA_HOME, 're', 'ghidra'))
+EXE = os.path.expanduser(os.environ.get('WS_CLIENT_EXE') or os.path.join(DATA_HOME, 'client', 'Client64', 'WildStar64.exe'))
 BUILD = os.path.expanduser(os.environ.get('WS_PROTO_BUILD', os.path.join(HERE, 'build')))
 
 # Messages whose (de)serializer is not a plain field list; documented by hand from the

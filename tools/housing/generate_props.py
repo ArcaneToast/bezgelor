@@ -17,6 +17,7 @@ import argparse
 import collections
 import json
 import os
+DATA_HOME = os.path.join(os.environ.get('XDG_DATA_HOME') or os.path.expanduser('~/.local/share'), 'bezgelor')  # external inputs live here by default
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -27,7 +28,7 @@ DATA = os.path.join(ROOT, 'apps', 'bezgelor_data', 'priv', 'data') + os.sep
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--client-db', default=os.path.expanduser('$XDG_DATA_HOME/bezgelor/client-data/DB'))
+    ap.add_argument('--client-db', default=os.path.join(DATA_HOME, 'client-data', 'DB'))
     ap.add_argument('--out', default=DATA + 'housing_props.json')
     args = ap.parse_args()
 

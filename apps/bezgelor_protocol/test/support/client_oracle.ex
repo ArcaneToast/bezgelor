@@ -12,7 +12,8 @@ defmodule BezgelorProtocol.ClientOracle do
   `:client_oracle` and skipped when the files aren't present.
 
   Configure with:
-    * `WILDSTAR_CLIENT_EXE` (default `$XDG_DATA_HOME/bezgelor/client/Client64/WildStar64.exe`)
+    * `WILDSTAR_CLIENT_EXE` (default
+      `$XDG_DATA_HOME/bezgelor/client/Client64/WildStar64.exe`)
     * `WILDSTAR_ORACLE_DIR` (default `$XDG_DATA_HOME/bezgelor/re/ghidra`; must contain
       `venv/bin/python` (with unicorn) and `message_table.csv`)
     * `ORACLE_WORKERS` (default 1): batch workers per test run (about 1.4 GB each)
@@ -82,10 +83,20 @@ defmodule BezgelorProtocol.ClientOracle do
     do:
       System.get_env(
         "WILDSTAR_CLIENT_EXE",
-        Path.expand("$XDG_DATA_HOME/bezgelor/client/Client64/WildStar64.exe")
+        Path.join(data_home(), "client/Client64/WildStar64.exe")
       )
 
-  defp dir, do: System.get_env("WILDSTAR_ORACLE_DIR", Path.expand("$XDG_DATA_HOME/bezgelor/re/ghidra"))
+  defp dir, do: System.get_env("WILDSTAR_ORACLE_DIR", Path.join(data_home(), "re/ghidra"))
+
+  defp data_home do
+    base =
+      case System.get_env("XDG_DATA_HOME") do
+        dir when is_binary(dir) and dir != "" -> dir
+        _ -> Path.expand("~/.local/share")
+      end
+
+    Path.join(base, "bezgelor")
+  end
   @doc false
   def python, do: Path.join(dir(), "venv/bin/python")
   @doc false

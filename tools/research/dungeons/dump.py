@@ -4,6 +4,7 @@ usage: dump.py <slug> <worldId> <creature/spell description regex> [extra name r
 Writes <scratch>/dump/<slug>.txt and <slug>.pkl (structured).
 """
 import os, sys, collections, re, pickle, os
+DATA_HOME = os.path.join(os.environ.get('XDG_DATA_HOME') or os.path.expanduser('~/.local/share'), 'bezgelor')  # external inputs live here by default
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ws import *
 
@@ -66,7 +67,7 @@ data['chunkBounds'] = cb
 # area files
 mapname = world['assetPath'].split('\\')[-1]
 areas = []
-for line in open(os.path.join(os.environ.get('WILDSTAR_DATA', os.path.expanduser('$XDG_DATA_HOME/bezgelor/client-data')), 'ClientData_listing.txt')):
+for line in open(os.path.join(os.path.expanduser(os.environ.get('WILDSTAR_DATA') or os.path.join(DATA_HOME, 'client-data')), 'ClientData_listing.txt')):
     if f'Map/{mapname}/' in line and line.strip().endswith('.area'):
         parts = line.split()
         areas.append((parts[-1].split('.')[-2], int(parts[0])))

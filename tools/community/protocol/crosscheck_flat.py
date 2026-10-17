@@ -6,10 +6,11 @@ Writes <build>/crosscheck.json. Env: WS_RE_DIR, WS_PROTO_BUILD."""
 import csv
 import json
 import os
+DATA_HOME = os.path.join(os.environ.get('XDG_DATA_HOME') or os.path.expanduser('~/.local/share'), 'bezgelor')  # external inputs live here by default
 import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RE_DIR = os.path.expanduser(os.environ.get('WS_RE_DIR', '$XDG_DATA_HOME/bezgelor/re/ghidra'))
+RE_DIR = os.path.expanduser(os.environ.get('WS_RE_DIR') or os.path.join(DATA_HOME, 're', 'ghidra'))
 BUILD = os.path.expanduser(os.environ.get('WS_PROTO_BUILD', os.path.join(HERE, 'build')))
 FIXED = {'14006c120': 64, '14006c1c0': 32, '14006bff0': 16, '14006bec0': 8, '1400a80f0': 32}
 VAR = {'14006c090', '14006bf60', '14006be30'}

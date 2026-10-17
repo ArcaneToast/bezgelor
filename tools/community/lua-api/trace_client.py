@@ -24,16 +24,17 @@ Method (no client code is copied into the output, only names/ids/addresses):
     and other cases), then the direct call graph is followed to a bounded depth.
 """
 import bisect, collections, csv, json, os, re, struct, sys
+DATA_HOME = os.path.join(os.environ.get('XDG_DATA_HOME') or os.path.expanduser('~/.local/share'), 'bezgelor')  # external inputs live here by default
 import xml.etree.ElementTree as ET
 import pefile, capstone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RE = os.environ.get('WILDSTAR_RE', os.path.expanduser('$XDG_DATA_HOME/bezgelor/re'))
-EXE = os.environ.get('WS_EXE', os.path.expanduser('$XDG_DATA_HOME/bezgelor/client/Client64/WildStar64.exe'))
+RE = os.path.expanduser(os.environ.get('WILDSTAR_RE') or os.path.join(DATA_HOME, 're'))
+EXE = os.path.expanduser(os.environ.get('WS_EXE') or os.path.join(DATA_HOME, 'client', 'Client64', 'WildStar64.exe'))
 LUADOC = os.environ.get('WS_LUADOC', RE + '/data/ui_addons/UI/LuaDocData/data.xml')
 MSGTAB = os.environ.get('WS_MESSAGE_TABLE', RE + '/ghidra/message_table.csv')
 SWITCH = os.environ.get('WS_HANDLER_SWITCH', RE + '/ghidra/handler_switch.csv')
-NFOPS = os.environ.get('NF_OPCODES', os.path.expanduser('$XDG_DATA_HOME/bezgelor/nexusforever/Source/NexusForever.Network/Message/GameMessageOpcode.cs'))
+NFOPS = os.path.expanduser(os.environ.get('NF_OPCODES') or os.path.join(DATA_HOME, 'nexusforever', 'Source', 'NexusForever.Network', 'Message', 'GameMessageOpcode.cs'))
 UIDIR = os.environ.get('WS_UI_DIR', RE + '/data/ui_addons/UI')
 OUT = os.environ.get('OUT', os.path.join(HERE, 'data', 'trace.json'))
 GUILD_OP_MSG = 0x4b1        # ClientGuildOperation: operation id is stored at [rsp+0x58] before Send
