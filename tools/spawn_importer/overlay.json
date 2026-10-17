@@ -1,0 +1,32 @@
+{
+  "comment": [
+    "The two worlds that exist only in the committed creature_spawns.json, not in",
+    "the NexusForever WorldDatabase SQL. They reproduce commit 231eb02d, which",
+    "added empty Arkship-tutorial placeholder zones so the server starts them;",
+    "commit a4a1c176 emptied their invented creature spawns (the real captures",
+    "went to the New Player Experience, world 3460) but kept the zones.",
+    "tools/spawn_importer/build_spawns.py copies each entry verbatim."
+  ],
+  "zone_spawns": [
+    {
+      "world_id": 1537,
+      "zone_name": "Destiny (Dominion Tutorial)",
+      "creature_spawns": [],
+      "sub_zones": [
+        "Cryo Awakening Protocol"
+      ],
+      "resource_spawns": [],
+      "object_spawns": []
+    },
+    {
+      "world_id": 1634,
+      "zone_name": "Gambler's Ruin (Exile Tutorial)",
+      "creature_spawns": [],
+      "sub_zones": [
+        "Cryo Awakening Protocol"
+      ],
+      "resource_spawns": [],
+      "object_spawns": []
+    }
+  ]
+}
