@@ -18,7 +18,6 @@ defmodule BezgelorWorld.Zone.SpeedPadsTest do
     position: {10.0, 0.0, 0.0},
     radius: 2.0,
     cooldown_ms: 1_000,
-    name: "Extra Booster",
     kind: "speed_boost"
   }
 

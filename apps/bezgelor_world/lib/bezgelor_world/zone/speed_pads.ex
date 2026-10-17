@@ -57,7 +57,6 @@ defmodule BezgelorWorld.Zone.SpeedPads do
           position: {float(), float(), float()},
           radius: float(),
           cooldown_ms: non_neg_integer(),
-          name: String.t() | nil,
           kind: String.t() | nil
         }
 
@@ -206,7 +205,6 @@ defmodule BezgelorWorld.Zone.SpeedPads do
         position: pad_position(creature),
         radius: radius(creature_id),
         cooldown_ms: cooldown(record[:spell4_id] || record[:spell4Id]),
-        name: Map.get(record, :name),
         kind: Map.get(record, :kind)
       }
     else
