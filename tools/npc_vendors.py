@@ -31,7 +31,11 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE / 'tbl_extractor'))
 DATA = ROOT / 'apps' / 'bezgelor_data' / 'priv' / 'data'
-DEFAULT_DB = Path.home() / 'Work' / 'wildstar-re' / 'data' / 'DB'
+# The unpacked client tables: $WILDSTAR_DATA/DB, else $XDG_DATA_HOME/bezgelor/client-data/DB
+# (the convention of the other generators; see AGENTS.md, "Machine-local configuration").
+DATA_HOME = Path(os.environ.get('XDG_DATA_HOME') or Path.home() / '.local' / 'share') / 'bezgelor'
+DEFAULT_DB = Path(os.environ['WILDSTAR_DATA']) / 'DB' if os.environ.get('WILDSTAR_DATA') \
+    else DATA_HOME / 'client-data' / 'DB'
 OUT = DATA / 'npc_vendors.json'
 
 # Creature2Affiliation id -> the vendor_type the server files it under (ours; see the module doc).

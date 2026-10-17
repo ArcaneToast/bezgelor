@@ -33,7 +33,6 @@
    "respawn_time_ms": 0,
    "quest_id": 0,
    "role": "activate",
-   "name": "Listening Device",
    "basis": "path mission 1093 location WorldLocation2 18189 (5 of 5)",
    "provenance": "derived"
   },
@@ -58,7 +57,6 @@
    "respawn_time_ms": 0,
    "quest_id": 0,
    "role": "activate",
-   "name": "Listening Device",
    "basis": "path mission 1093 location WorldLocation2 9438 (5 of 5)",
    "provenance": "derived"
   },
@@ -83,7 +81,6 @@
    "respawn_time_ms": 0,
    "quest_id": 0,
    "role": "activate",
-   "name": "Listening Device",
    "basis": "path mission 1093 location WorldLocation2 19193 (5 of 5)",
    "provenance": "derived"
   },
@@ -108,7 +105,6 @@
    "respawn_time_ms": 0,
    "quest_id": 0,
    "role": "activate",
-   "name": "Surveillance Camera Station",
    "basis": "path mission 1288 location WorldLocation2 19678 (5 of 5)",
    "provenance": "derived"
   },
@@ -133,7 +129,6 @@
    "respawn_time_ms": 0,
    "quest_id": 0,
    "role": "activate",
-   "name": "Surveillance Camera Station",
    "basis": "path mission 1288 location WorldLocation2 19677 (5 of 5)",
    "provenance": "derived"
   },
@@ -158,7 +153,6 @@
    "respawn_time_ms": 0,
    "quest_id": 0,
    "role": "activate",
-   "name": "Surveillance Camera Station",
    "basis": "path mission 1288 location WorldLocation2 19676 (5 of 5)",
    "provenance": "derived"
   },
@@ -183,7 +177,6 @@
    "respawn_time_ms": 0,
    "quest_id": 0,
    "role": "beacon",
-   "name": "SECURITY: Thieving Little Monkeys",
    "basis": "holdout path mission 1577 beacon at the mission location (WorldLocation2 22380)",
    "provenance": "derived"
   },
@@ -208,7 +201,6 @@
    "respawn_time_ms": 0,
    "quest_id": 0,
    "role": "beacon",
-   "name": "HOLDOUT: No Disturbances",
    "basis": "holdout path mission 1638 beacon at the mission location (WorldLocation2 22795)",
    "provenance": "derived"
   },
@@ -233,7 +225,6 @@
    "respawn_time_ms": 0,
    "quest_id": 0,
    "role": "activate",
-   "name": "Poisoned Supplies",
    "basis": "path mission 1697 location WorldLocation2 23402 (5 of 5)",
    "provenance": "derived"
   },
@@ -258,7 +249,6 @@
    "respawn_time_ms": 0,
    "quest_id": 0,
    "role": "activate",
-   "name": "Poisoned Supplies",
    "basis": "path mission 1697 location WorldLocation2 23377 (5 of 5)",
    "provenance": "derived"
   },
@@ -283,7 +273,6 @@
    "respawn_time_ms": 0,
    "quest_id": 0,
    "role": "activate",
-   "name": "Poisoned Supplies",
    "basis": "path mission 1697 location WorldLocation2 23378 (5 of 5)",
    "provenance": "derived"
   },
@@ -308,7 +297,6 @@
    "respawn_time_ms": 0,
    "quest_id": 0,
    "role": "activate",
-   "name": "Poisoned Supplies",
    "basis": "path mission 1697 location WorldLocation2 24226 (5 of 5)",
    "provenance": "derived"
   },
@@ -333,7 +321,6 @@
    "respawn_time_ms": 0,
    "quest_id": 0,
    "role": "activate",
-   "name": "Suspicious Cocoon",
    "basis": "path mission 1699 location WorldLocation2 23746 (10 of 10)",
    "provenance": "derived"
   },
@@ -358,7 +345,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 0,
    "role": "kill",
-   "name": "Roboticist Anglefin",
    "basis": "path mission 1732 location WorldLocation2 28327 (1 of 1)",
    "provenance": "derived"
   },
@@ -383,7 +369,6 @@
    "respawn_time_ms": 0,
    "quest_id": 0,
    "role": "activate",
-   "name": "Load of Ore",
    "basis": "path mission 1734 location WorldLocation2 24167 (6 of 6)",
    "provenance": "derived"
   },
@@ -408,7 +393,6 @@
    "respawn_time_ms": 0,
    "quest_id": 0,
    "role": "activate",
-   "name": "Load of Ore",
    "basis": "path mission 1734 location WorldLocation2 24165 (6 of 6)",
    "provenance": "derived"
   },
@@ -433,7 +417,6 @@
    "respawn_time_ms": 0,
    "quest_id": 0,
    "role": "activate",
-   "name": "Logic Console",
    "basis": "path mission 1811 location WorldLocation2 25422 (1 of 4)",
    "provenance": "derived"
   },
@@ -458,7 +441,6 @@
    "respawn_time_ms": 0,
    "quest_id": 0,
    "role": "activate",
-   "name": "Logic Console",
    "basis": "path mission 1811 location WorldLocation2 25422 (1 of 4)",
    "provenance": "derived"
   },
@@ -483,7 +465,6 @@
    "respawn_time_ms": 0,
    "quest_id": 0,
    "role": "activate",
-   "name": "Logic Console",
    "basis": "path mission 1811 location WorldLocation2 25422 (1 of 4)",
    "provenance": "derived"
   },
@@ -508,7 +489,6 @@
    "respawn_time_ms": 0,
    "quest_id": 0,
    "role": "activate",
-   "name": "Logic Console",
    "basis": "path mission 1811 location WorldLocation2 25422 (1 of 4)",
    "provenance": "derived"
   },
@@ -533,7 +513,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 3160,
    "role": "activate",
-   "name": "Ship Engine",
    "basis": "top-up to count 2 for objective 4114 (marker WorldLocation2 6930)",
    "provenance": "derived"
   },
@@ -558,7 +537,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 3160,
    "role": "activate",
-   "name": "Ship Engine",
    "basis": "objective 4114 marker WorldLocation2 6930 (activate of 2)",
    "provenance": "derived"
   },
@@ -583,7 +561,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 3160,
    "role": "activate",
-   "name": "Ship Cockpit",
    "basis": "objective 4307 marker WorldLocation2 7182 (activate of 1)",
    "provenance": "derived"
   },
@@ -608,7 +585,6 @@
    "respawn_time_ms": 0,
    "quest_id": 3170,
    "role": "talk",
-   "name": "Huntress Kezzia",
    "basis": "objective 4324 marker WorldLocation2 7267 (talk of 1)",
    "provenance": "derived"
   },
@@ -633,7 +609,6 @@
    "respawn_time_ms": 0,
    "quest_id": 3297,
    "role": "receiver",
-   "name": "Scout Furlo",
    "basis": "quest 3297 receiver location (WorldLocation2 16707)",
    "provenance": "derived"
   },
@@ -658,7 +633,6 @@
    "respawn_time_ms": 0,
    "quest_id": 3297,
    "role": "receiver",
-   "name": "Scout Furlo",
    "basis": "quest 3297 receiver location (WorldLocation2 16707)",
    "provenance": "derived"
   },
@@ -683,7 +657,6 @@
    "respawn_time_ms": 0,
    "quest_id": 3347,
    "role": "receiver",
-   "name": "Clanlord Makaza",
    "basis": "quest 3347 receiver location (WorldLocation2 7285)",
    "provenance": "derived"
   },
@@ -708,7 +681,6 @@
    "respawn_time_ms": 0,
    "quest_id": 3616,
    "role": "receiver",
-   "name": "Captured Dominion Guard",
    "basis": "beside the quest giver 11921 (no receiver location in Quest2): guess",
    "provenance": "guess"
   },
@@ -733,7 +705,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 3617,
    "role": "activate",
-   "name": null,
    "basis": "objective 4668 has no marker: around the quest giver 11923: guess",
    "provenance": "guess"
   },
@@ -758,7 +729,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 3620,
    "role": "kill",
-   "name": "Marauder Boss",
    "basis": "objective 4650 marker WorldLocation2 8406 (kill of 19)",
    "provenance": "derived"
   },
@@ -783,7 +753,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 3620,
    "role": "kill",
-   "name": "Settler's Reach Protector",
    "basis": "objective 4650 marker WorldLocation2 8407 (kill of 19)",
    "provenance": "derived"
   },
@@ -808,7 +777,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 3620,
    "role": "kill",
-   "name": "Settler's Reach Protector",
    "basis": "objective 4650 marker WorldLocation2 8408 (kill of 19)",
    "provenance": "derived"
   },
@@ -833,7 +801,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 3620,
    "role": "kill",
-   "name": "[STUB] Dagun [C42 Blade D7]",
    "basis": "objective 4650 marker WorldLocation2 8406 (kill of 19)",
    "provenance": "derived"
   },
@@ -858,7 +825,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 3620,
    "role": "kill",
-   "name": "[STUB] Dagun [C43 Fury D7]",
    "basis": "objective 4650 marker WorldLocation2 8407 (kill of 19)",
    "provenance": "derived"
   },
@@ -883,7 +849,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 3620,
    "role": "kill",
-   "name": "[STUB] Dagun [C43 Blade D5]",
    "basis": "objective 4650 marker WorldLocation2 8408 (kill of 19)",
    "provenance": "derived"
   },
@@ -908,7 +873,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 3620,
    "role": "kill",
-   "name": "[STUB] Dagun [C44 Paladin D7]",
    "basis": "objective 4650 marker WorldLocation2 8406 (kill of 19)",
    "provenance": "derived"
   },
@@ -933,7 +897,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 3620,
    "role": "kill",
-   "name": "[STUB] Dagun [C44 Blade D3]",
    "basis": "objective 4650 marker WorldLocation2 8407 (kill of 19)",
    "provenance": "derived"
   },
@@ -958,7 +921,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 3620,
    "role": "kill",
-   "name": "[STUB] Dagun [C45 Fury D5]",
    "basis": "objective 4650 marker WorldLocation2 8408 (kill of 19)",
    "provenance": "derived"
   },
@@ -983,7 +945,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 3620,
    "role": "kill",
-   "name": "[STUB] Dagun [C45 Paladin D6]",
    "basis": "objective 4650 marker WorldLocation2 8406 (kill of 19)",
    "provenance": "derived"
   },
@@ -1008,7 +969,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 3620,
    "role": "kill",
-   "name": "[STUB] Dagun [C46 Paladin D7]",
    "basis": "objective 4650 marker WorldLocation2 8407 (kill of 19)",
    "provenance": "derived"
   },
@@ -1033,7 +993,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 3620,
    "role": "kill",
-   "name": "[STUB] Dagun [C46 Fury D5]",
    "basis": "objective 4650 marker WorldLocation2 8408 (kill of 19)",
    "provenance": "derived"
   },
@@ -1058,7 +1017,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 3620,
    "role": "kill",
-   "name": "[STUB] Dagun [C46 Blade D5]",
    "basis": "objective 4650 marker WorldLocation2 8406 (kill of 19)",
    "provenance": "derived"
   },
@@ -1083,7 +1041,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 3620,
    "role": "kill",
-   "name": "[STUB] Dagun [C47 Paladin D6]",
    "basis": "objective 4650 marker WorldLocation2 8407 (kill of 19)",
    "provenance": "derived"
   },
@@ -1108,7 +1065,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 3620,
    "role": "kill",
-   "name": "[STUB] Dagun [C47 Fury D6]",
    "basis": "objective 4650 marker WorldLocation2 8408 (kill of 19)",
    "provenance": "derived"
   },
@@ -1133,7 +1089,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 3620,
    "role": "kill",
-   "name": "[STUB] Dagun [C48 Fury D7]",
    "basis": "objective 4650 marker WorldLocation2 8406 (kill of 19)",
    "provenance": "derived"
   },
@@ -1158,7 +1113,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 3620,
    "role": "kill",
-   "name": "[STUB] Dagun [C48 Blade D5]",
    "basis": "objective 4650 marker WorldLocation2 8407 (kill of 19)",
    "provenance": "derived"
   },
@@ -1183,7 +1137,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 3620,
    "role": "kill",
-   "name": "[STUB] Dagun [C49 Paladin D7]",
    "basis": "objective 4650 marker WorldLocation2 8408 (kill of 19)",
    "provenance": "derived"
   },
@@ -1208,7 +1161,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 3620,
    "role": "kill",
-   "name": "Settler's Reach Healer",
    "basis": "objective 4650 marker WorldLocation2 8406 (kill of 19)",
    "provenance": "derived"
   },
@@ -1233,7 +1185,6 @@
    "respawn_time_ms": 0,
    "quest_id": 3624,
    "role": "giver",
-   "name": "Fobo Gim",
    "basis": "quest 3624 giver at the first objective marker (WorldLocation2 8527)",
    "provenance": "derived"
   },
@@ -1258,7 +1209,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 3624,
    "role": "kill",
-   "name": "Sylas Boneshiv",
    "basis": "objective 4671 marker WorldLocation2 8527 (kill of 1)",
    "provenance": "derived"
   },
@@ -1283,7 +1233,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 3624,
    "role": "kill",
-   "name": "Boneshiv Techsmith",
    "basis": "objective 4689 marker WorldLocation2 8527 (kill of 1)",
    "provenance": "derived"
   },
@@ -1308,7 +1257,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 3624,
    "role": "kill",
-   "name": "Boneshiv Deathfist",
    "basis": "objective 4670 marker WorldLocation2 8527 (kill of 1)",
    "provenance": "derived"
   },
@@ -1333,7 +1281,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 3642,
    "role": "kill",
-   "name": "Mercenary Arkos",
    "basis": "objective 4743 marker WorldLocation2 8506 (kill of 1)",
    "provenance": "derived"
   },
@@ -1358,7 +1305,6 @@
    "respawn_time_ms": 0,
    "quest_id": 3644,
    "role": "giver",
-   "name": "Risen Draken Warrior",
    "basis": "quest 3644 giver at the first objective marker (WorldLocation2 8646)",
    "provenance": "derived"
   },
@@ -1383,7 +1329,6 @@
    "respawn_time_ms": 0,
    "quest_id": 3645,
    "role": "giver",
-   "name": "Nerid Egg Cluster",
    "basis": "quest 3645 giver at the first objective marker (WorldLocation2 8664)",
    "provenance": "derived"
   },
@@ -1408,7 +1353,6 @@
    "respawn_time_ms": 0,
    "quest_id": 3646,
    "role": "giver",
-   "name": "Agent Lex",
    "basis": "quest 3646 giver at the first objective marker (WorldLocation2 8573)",
    "provenance": "derived"
   },
@@ -1433,7 +1377,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 3753,
    "role": "activate",
-   "name": "Prisoner Rodaeus",
    "basis": "objective 4822 has no marker: around the quest giver 24351: guess",
    "provenance": "guess"
   },
@@ -1458,7 +1401,6 @@
    "respawn_time_ms": 0,
    "quest_id": 5509,
    "role": "giver",
-   "name": "Lord Voricus",
    "basis": "quest 5509 giver at the first objective marker (WorldLocation2 17633)",
    "provenance": "derived"
   },
@@ -1483,7 +1425,6 @@
    "respawn_time_ms": 0,
    "quest_id": 5513,
    "role": "giver",
-   "name": "Clanlord Makaza",
    "basis": "quest 5513 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 17691), after quest 5511",
    "provenance": "derived"
   },
@@ -1508,7 +1449,6 @@
    "respawn_time_ms": 0,
    "quest_id": 5514,
    "role": "giver",
-   "name": "Mondo Zax",
    "basis": "quest 5514 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 17692), after quest 5511",
    "provenance": "derived"
   },
@@ -1533,7 +1473,6 @@
    "respawn_time_ms": 0,
    "quest_id": 5517,
    "role": "giver",
-   "name": "Emissary Autarka's Head",
    "basis": "quest 5517 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 17701), after quest 5511",
    "provenance": "derived"
   },
@@ -1558,7 +1497,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5519,
    "role": "activate",
-   "name": "Mechari Torso",
    "basis": "objective 8180 marker WorldLocation2 17698 (activate of 1)",
    "provenance": "derived"
   },
@@ -1583,7 +1521,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5519,
    "role": "activate",
-   "name": "Mechari Legs",
    "basis": "objective 8181 marker WorldLocation2 17699 (activate of 1)",
    "provenance": "derived"
   },
@@ -1608,7 +1545,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5519,
    "role": "activate",
-   "name": "Mechari Arms",
    "basis": "objective 8182 marker WorldLocation2 17700 (activate of 1)",
    "provenance": "derived"
   },
@@ -1633,7 +1569,6 @@
    "respawn_time_ms": 0,
    "quest_id": 5521,
    "role": "giver",
-   "name": "Mondo Zax",
    "basis": "quest 5521 giver at the receiver location of the quest it follows, 5511 (WorldLocation2 17633)",
    "provenance": "derived"
   },
@@ -1658,7 +1593,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5607,
    "role": "activate",
-   "name": null,
    "basis": "objective 8295 marker WorldLocation2 6982 (activate of 1)",
    "provenance": "derived"
   },
@@ -1683,7 +1617,6 @@
    "respawn_time_ms": 0,
    "quest_id": 5628,
    "role": "talk",
-   "name": "Minion Togor",
    "basis": "objective 8394 marker WorldLocation2 18134 (talk of 1)",
    "provenance": "derived"
   },
@@ -1708,7 +1641,6 @@
    "respawn_time_ms": 0,
    "quest_id": 5630,
    "role": "giver",
-   "name": "Agent Marcus",
    "basis": "quest 5630 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 17937), after quest 3751",
    "provenance": "derived"
   },
@@ -1733,7 +1665,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5640,
    "role": "activate",
-   "name": "Slank Trap",
    "basis": "objective 8748 marker WorldLocation2 18005 (activate of 1)",
    "provenance": "derived"
   },
@@ -1758,7 +1689,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5640,
    "role": "activate",
-   "name": "Slank Trap",
    "basis": "objective 12968 marker WorldLocation2 18003 (activate of 1)",
    "provenance": "derived"
   },
@@ -1783,7 +1713,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5640,
    "role": "activate",
-   "name": "Slank Trap",
    "basis": "objective 12969 marker WorldLocation2 18002 (activate of 1)",
    "provenance": "derived"
   },
@@ -1808,7 +1737,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5640,
    "role": "activate",
-   "name": "Slank Trap",
    "basis": "objective 12970 marker WorldLocation2 18004 (activate of 1)",
    "provenance": "derived"
   },
@@ -1833,7 +1761,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5649,
    "role": "activate",
-   "name": "Hay Stack",
    "basis": "objective 8375 marker WorldLocation2 18026 (activate of 1)",
    "provenance": "derived"
   },
@@ -1858,7 +1785,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5649,
    "role": "activate",
-   "name": "Hay Stack",
    "basis": "objective 8578 marker WorldLocation2 18027 (activate of 1)",
    "provenance": "derived"
   },
@@ -1883,7 +1809,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5649,
    "role": "activate",
-   "name": "Hay Stack",
    "basis": "objective 8579 marker WorldLocation2 18028 (activate of 1)",
    "provenance": "derived"
   },
@@ -1908,7 +1833,6 @@
    "respawn_time_ms": 0,
    "quest_id": 5650,
    "role": "giver",
-   "name": "Agent Lex",
    "basis": "quest 5650 giver at the first objective marker (WorldLocation2 18036)",
    "provenance": "derived"
   },
@@ -1933,7 +1857,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5651,
    "role": "kill",
-   "name": "Redsnout the Ravenous",
    "basis": "objective 8385 marker WorldLocation2 9633 (kill of 1)",
    "provenance": "derived"
   },
@@ -1958,7 +1881,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5658,
    "role": "activate",
-   "name": "Fresh Fruit Basket",
    "basis": "objective 8406 marker WorldLocation2 18100 (activate of 1)",
    "provenance": "derived"
   },
@@ -1983,7 +1905,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5658,
    "role": "activate",
-   "name": "Hycrest Greens",
    "basis": "objective 8407 marker WorldLocation2 18101 (activate of 1)",
    "provenance": "derived"
   },
@@ -2008,7 +1929,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5658,
    "role": "activate",
-   "name": "Hycrest Foodstuffs",
    "basis": "objective 8408 marker WorldLocation2 18102 (activate of 1)",
    "provenance": "derived"
   },
@@ -2033,7 +1953,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5666,
    "role": "activate",
-   "name": "Captured Farmhand Egg Sac",
    "basis": "top-up to count 5 for objective 8434 (marker WorldLocation2 18112)",
    "provenance": "derived"
   },
@@ -2058,7 +1977,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5666,
    "role": "activate",
-   "name": "Captured Farmhand Egg Sac",
    "basis": "top-up to count 5 for objective 8434 (marker WorldLocation2 18112)",
    "provenance": "derived"
   },
@@ -2083,7 +2001,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5666,
    "role": "activate",
-   "name": "Captured Farmhand Egg Sac",
    "basis": "top-up to count 5 for objective 8434 (marker WorldLocation2 18112)",
    "provenance": "derived"
   },
@@ -2108,7 +2025,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5666,
    "role": "activate",
-   "name": "Captured Farmhand Egg Sac",
    "basis": "top-up to count 5 for objective 8434 (marker WorldLocation2 18112)",
    "provenance": "derived"
   },
@@ -2133,7 +2049,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5666,
    "role": "activate",
-   "name": "Captured Farmhand Egg Sac",
    "basis": "objective 8434 marker WorldLocation2 18112 (activate of 5)",
    "provenance": "derived"
   },
@@ -2158,7 +2073,6 @@
    "respawn_time_ms": 0,
    "quest_id": 5688,
    "role": "talk",
-   "name": "Researcher Zamm",
    "basis": "objective 8486 marker WorldLocation2 18271 (talk of 1)",
    "provenance": "derived"
   },
@@ -2183,7 +2097,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5694,
    "role": "activate",
-   "name": "DATACUBE: Fail-Safe Mechanism",
    "basis": "objective 8502 has no marker: around the quest giver 24797: guess",
    "provenance": "guess"
   },
@@ -2208,7 +2121,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5694,
    "role": "activate",
-   "name": "Eldan Datacube Fragment",
    "basis": "objective 8491 has no marker: around the quest giver 24797: guess",
    "provenance": "guess"
   },
@@ -2233,7 +2145,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5796,
    "role": "activate",
-   "name": "Captured Shadeleaf Weaver",
    "basis": "objective 8686 marker WorldLocation2 18974 (activate of 1)",
    "provenance": "derived"
   },
@@ -2258,7 +2169,6 @@
    "respawn_time_ms": 0,
    "quest_id": 5905,
    "role": "giver",
-   "name": "The Caretaker",
    "basis": "quest 5905 giver at the receiver location of the quest it follows, 5992 (WorldLocation2 20130)",
    "provenance": "derived"
   },
@@ -2283,7 +2193,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5907,
    "role": "activate",
-   "name": "DATACUBE: Skeletal Catalyst",
    "basis": "objective 8884 marker WorldLocation2 19452 (activate of 1)",
    "provenance": "derived"
   },
@@ -2308,7 +2217,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5911,
    "role": "activate",
-   "name": "Subject A43K",
    "basis": "objective 8877 marker WorldLocation2 19430 (activate of 1)",
    "provenance": "derived"
   },
@@ -2333,7 +2241,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5914,
    "role": "activate",
-   "name": "Goldfang Corpse",
    "basis": "objective 8888 marker WorldLocation2 19456 (activate of 1)",
    "provenance": "derived"
   },
@@ -2358,7 +2265,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5914,
    "role": "activate",
-   "name": "Dusktail Corpse",
    "basis": "objective 8887 marker WorldLocation2 19457 (activate of 1)",
    "provenance": "derived"
   },
@@ -2383,7 +2289,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5914,
    "role": "activate",
-   "name": "Rusthoof Corpse",
    "basis": "objective 8889 marker WorldLocation2 19458 (activate of 1)",
    "provenance": "derived"
   },
@@ -2408,7 +2313,6 @@
    "respawn_time_ms": 0,
    "quest_id": 5914,
    "role": "talk",
-   "name": "Conservationist Caius",
    "basis": "objective 9210 marker WorldLocation2 19417 (talk of 1)",
    "provenance": "derived"
   },
@@ -2433,7 +2337,6 @@
    "respawn_time_ms": 0,
    "quest_id": 5916,
    "role": "giver",
-   "name": "Scientist Gim",
    "basis": "quest 5916 giver at the first objective marker (WorldLocation2 19476)",
    "provenance": "derived"
   },
@@ -2458,7 +2361,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5918,
    "role": "activate",
-   "name": "A37 Augmentor",
    "basis": "objective 9002 marker WorldLocation2 19699 (activate of 1)",
    "provenance": "derived"
   },
@@ -2483,7 +2385,6 @@
    "respawn_time_ms": 0,
    "quest_id": 5940,
    "role": "giver",
-   "name": "Cairnguard Drakuz",
    "basis": "quest 5940 giver at the first objective marker (WorldLocation2 8410)",
    "provenance": "derived"
   },
@@ -2508,7 +2409,6 @@
    "respawn_time_ms": 0,
    "quest_id": 6033,
    "role": "giver",
-   "name": "Artemis Zin",
    "basis": "quest 6033 giver at the receiver location of the quest it follows, 5920 (WorldLocation2 19733)",
    "provenance": "derived"
   },
@@ -2533,7 +2433,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6037,
    "role": "activate",
-   "name": "Councilor Vaelen",
    "basis": "top-up to count 7 for objective 9195 (marker WorldLocation2 20338)",
    "provenance": "derived"
   },
@@ -2558,7 +2457,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6037,
    "role": "activate",
-   "name": "Firewalker Guard",
    "basis": "top-up to count 7 for objective 9195 (marker WorldLocation2 20338)",
    "provenance": "derived"
   },
@@ -2583,7 +2481,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6037,
    "role": "activate",
-   "name": "Firewalker Guard",
    "basis": "top-up to count 7 for objective 9195 (marker WorldLocation2 20338)",
    "provenance": "derived"
   },
@@ -2608,7 +2505,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6037,
    "role": "activate",
-   "name": "Abandoned Coins",
    "basis": "top-up to count 7 for objective 9195 (marker WorldLocation2 20338)",
    "provenance": "derived"
   },
@@ -2633,7 +2529,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6037,
    "role": "activate",
-   "name": "Vaelen's Holoprojector",
    "basis": "top-up to count 7 for objective 9195 (marker WorldLocation2 20338)",
    "provenance": "derived"
   },
@@ -2658,7 +2553,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6037,
    "role": "activate",
-   "name": "Cage Door",
    "basis": "top-up to count 7 for objective 9195 (marker WorldLocation2 20338)",
    "provenance": "derived"
   },
@@ -2683,7 +2577,6 @@
    "respawn_time_ms": 0,
    "quest_id": 6037,
    "role": "giver",
-   "name": "Firewalker Captain",
    "basis": "quest 6037 giver at the first objective marker (WorldLocation2 20330)",
    "provenance": "derived"
   },
@@ -2708,7 +2601,6 @@
    "respawn_time_ms": 0,
    "quest_id": 6045,
    "role": "giver",
-   "name": "Agent Lex",
    "basis": "quest 6045 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 20346), after quest 6037",
    "provenance": "derived"
   },
@@ -2733,7 +2625,6 @@
    "respawn_time_ms": 0,
    "quest_id": 6045,
    "role": "talk",
-   "name": "Injured ICI Tracker",
    "basis": "objective 9197 marker WorldLocation2 26021 (talk of 1)",
    "provenance": "derived"
   },
@@ -2758,7 +2649,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6045,
    "role": "activate",
-   "name": "Stolen ICI Speeder",
    "basis": "objective 9198 marker WorldLocation2 20346 (activate of 1)",
    "provenance": "derived"
   },
@@ -2783,7 +2673,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6045,
    "role": "activate",
-   "name": "Dominion Medical Kit",
    "basis": "objective 12920 marker WorldLocation2 26018 (activate of 1)",
    "provenance": "derived"
   },
@@ -2808,7 +2697,6 @@
    "respawn_time_ms": 0,
    "quest_id": 6045,
    "role": "talk",
-   "name": "Wounded Game Huntress",
    "basis": "objective 12921 marker WorldLocation2 26019 (talk of 1)",
    "provenance": "derived"
   },
@@ -2833,7 +2721,6 @@
    "respawn_time_ms": 0,
    "quest_id": 6426,
    "role": "receiver",
-   "name": "Captain Milo",
    "basis": "beside the quest giver 52800 (no receiver location in Quest2): guess",
    "provenance": "guess"
   },
@@ -2858,7 +2745,6 @@
    "respawn_time_ms": 0,
    "quest_id": 6485,
    "role": "giver",
-   "name": "Unstable Accelerite",
    "basis": "quest 6485 giver at the first objective marker (WorldLocation2 23130)",
    "provenance": "derived"
   },
@@ -2883,7 +2769,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6575,
    "role": "activate",
-   "name": "Injured Radiant Guard",
    "basis": "top-up to count 6 for objective 10358 (marker WorldLocation2 23637)",
    "provenance": "derived"
   },
@@ -2908,7 +2793,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6575,
    "role": "activate",
-   "name": "Injured Radiant Guard",
    "basis": "top-up to count 6 for objective 10358 (marker WorldLocation2 23638)",
    "provenance": "derived"
   },
@@ -2933,7 +2817,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6575,
    "role": "activate",
-   "name": "Injured Radiant Guard",
    "basis": "top-up to count 6 for objective 10358 (marker WorldLocation2 23639)",
    "provenance": "derived"
   },
@@ -2958,7 +2841,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6575,
    "role": "activate",
-   "name": "Injured Radiant Guard",
    "basis": "top-up to count 6 for objective 10358 (marker WorldLocation2 23637)",
    "provenance": "derived"
   },
@@ -2983,7 +2865,6 @@
    "respawn_time_ms": 0,
    "quest_id": 6575,
    "role": "giver",
-   "name": "Guardian Zelcon",
    "basis": "quest 6575 giver at the receiver location of the quest it follows, 6591 (WorldLocation2 23392)",
    "provenance": "derived"
   },
@@ -3008,7 +2889,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6576,
    "role": "activate",
-   "name": "Primal Storm Emitter",
    "basis": "objective 10373 marker WorldLocation2 23696 (activate of 12)",
    "provenance": "derived"
   },
@@ -3033,7 +2913,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6576,
    "role": "activate",
-   "name": "Primal Storm Emitter",
    "basis": "top-up to count 13 for objective 10373 (marker WorldLocation2 23694)",
    "provenance": "derived"
   },
@@ -3058,7 +2937,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6576,
    "role": "activate",
-   "name": "Primal Storm Emitter",
    "basis": "objective 10373 marker WorldLocation2 23694 (activate of 12)",
    "provenance": "derived"
   },
@@ -3083,7 +2961,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6576,
    "role": "activate",
-   "name": "Primal Storm Emitter",
    "basis": "top-up to count 13 for objective 10373 (marker WorldLocation2 23696)",
    "provenance": "derived"
   },
@@ -3108,7 +2985,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6576,
    "role": "activate",
-   "name": "Primal Storm Emitter",
    "basis": "objective 10373 marker WorldLocation2 23696 (activate of 12)",
    "provenance": "derived"
   },
@@ -3133,7 +3009,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6576,
    "role": "activate",
-   "name": "Primal Storm Emitter",
    "basis": "objective 10373 marker WorldLocation2 23694 (activate of 12)",
    "provenance": "derived"
   },
@@ -3158,7 +3033,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6576,
    "role": "activate",
-   "name": "Primal Storm Emitter",
    "basis": "objective 10373 marker WorldLocation2 23696 (activate of 12)",
    "provenance": "derived"
   },
@@ -3183,7 +3057,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6576,
    "role": "activate",
-   "name": "Primal Storm Emitter",
    "basis": "objective 10373 marker WorldLocation2 23694 (activate of 12)",
    "provenance": "derived"
   },
@@ -3208,7 +3081,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6576,
    "role": "activate",
-   "name": "Primal Storm Emitter",
    "basis": "objective 10373 marker WorldLocation2 23696 (activate of 12)",
    "provenance": "derived"
   },
@@ -3233,7 +3105,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6576,
    "role": "activate",
-   "name": "Primal Storm Emitter",
    "basis": "objective 10373 marker WorldLocation2 23694 (activate of 12)",
    "provenance": "derived"
   },
@@ -3258,7 +3129,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6576,
    "role": "activate",
-   "name": "Primal Storm Emitter",
    "basis": "objective 10373 marker WorldLocation2 23696 (activate of 12)",
    "provenance": "derived"
   },
@@ -3283,7 +3153,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6576,
    "role": "activate",
-   "name": "Primal Storm Emitter",
    "basis": "objective 10373 marker WorldLocation2 23694 (activate of 12)",
    "provenance": "derived"
   },
@@ -3308,7 +3177,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6584,
    "role": "activate",
-   "name": "Mistclaw's Trail",
    "basis": "objective 14166 marker WorldLocation2 23848 (activate of 1)",
    "provenance": "derived"
   },
@@ -3333,7 +3201,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6587,
    "role": "activate",
-   "name": "Dominion Supplies",
    "basis": "top-up to count 3 for objective 11564 (marker WorldLocation2 24531)",
    "provenance": "derived"
   },
@@ -3358,7 +3225,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6587,
    "role": "activate",
-   "name": "Dominion Supplies",
    "basis": "top-up to count 3 for objective 11564 (marker WorldLocation2 24531)",
    "provenance": "derived"
   },
@@ -3383,7 +3249,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6587,
    "role": "activate",
-   "name": "Dominion Supplies",
    "basis": "objective 11564 marker WorldLocation2 24531 (activate of 3)",
    "provenance": "derived"
   },
@@ -3408,7 +3273,6 @@
    "respawn_time_ms": 0,
    "quest_id": 6587,
    "role": "receiver",
-   "name": "Elder Spirit-Walker",
    "basis": "quest 6587 receiver location (WorldLocation2 23348)",
    "provenance": "derived"
   },
@@ -3433,7 +3297,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6588,
    "role": "activate",
-   "name": "Stormseeker Arcanist",
    "basis": "objective 10421 marker WorldLocation2 23733 (activate of 1)",
    "provenance": "derived"
   },
@@ -3458,7 +3321,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6588,
    "role": "kill",
-   "name": "Lifter",
    "basis": "objective 13428 has no marker: around the quest giver 30484: guess",
    "provenance": "guess"
   },
@@ -3483,7 +3345,6 @@
    "respawn_time_ms": 0,
    "quest_id": 6589,
    "role": "giver",
-   "name": "Poisoned Spirit-Walker",
    "basis": "quest 6589 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 23356), after quest 6588",
    "provenance": "derived"
   },
@@ -3508,7 +3369,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6590,
    "role": "activate",
-   "name": "Poisoned Stormseeker",
    "basis": "objective 10253 marker WorldLocation2 51375 (activate of 5)",
    "provenance": "derived"
   },
@@ -3533,7 +3393,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6590,
    "role": "activate",
-   "name": "Poisoned Stormseeker",
    "basis": "objective 10253 marker WorldLocation2 51376 (activate of 5)",
    "provenance": "derived"
   },
@@ -3558,7 +3417,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6590,
    "role": "activate",
-   "name": "Poisoned Supplies",
    "basis": "objective 10253 marker WorldLocation2 51375 (activate of 5)",
    "provenance": "derived"
   },
@@ -3583,7 +3441,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6590,
    "role": "activate",
-   "name": "Poisoned Supplies",
    "basis": "objective 10253 marker WorldLocation2 51376 (activate of 5)",
    "provenance": "derived"
   },
@@ -3608,7 +3465,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6590,
    "role": "activate",
-   "name": "Poisoned Oxian{p:Poisoned Oxian}",
    "basis": "objective 10253 marker WorldLocation2 51375 (activate of 5)",
    "provenance": "derived"
   },
@@ -3633,7 +3489,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6591,
    "role": "activate",
-   "name": "Pyrius Octavian",
    "basis": "objective 16170 marker WorldLocation2 40836 (activate of 1)",
    "provenance": "derived"
   },
@@ -3658,7 +3513,6 @@
    "respawn_time_ms": 0,
    "quest_id": 6597,
    "role": "giver",
-   "name": "Dio",
    "basis": "quest 6597 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 25806), after quest 6887",
    "provenance": "derived"
   },
@@ -3683,7 +3537,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6597,
    "role": "activate",
-   "name": "Goldy",
    "basis": "objective 12906 marker WorldLocation2 25955 (activate of 1)",
    "provenance": "derived"
   },
@@ -3708,7 +3561,6 @@
    "respawn_time_ms": 0,
    "quest_id": 6598,
    "role": "receiver",
-   "name": "Agent Varac",
    "basis": "quest 6598 receiver location (WorldLocation2 36863)",
    "provenance": "derived"
   },
@@ -3733,7 +3585,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6609,
    "role": "activate",
-   "name": "Eldan Artifact",
    "basis": "objective 10397 marker WorldLocation2 23956 (activate of 1)",
    "provenance": "derived"
   },
@@ -3758,7 +3609,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6612,
    "role": "activate",
-   "name": "Prayer Wine",
    "basis": "objective 10246 marker WorldLocation2 23601 (activate of 1)",
    "provenance": "derived"
   },
@@ -3783,7 +3633,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6612,
    "role": "activate",
-   "name": "Nap Nap Juice",
    "basis": "objective 10244 marker WorldLocation2 23600 (activate of 1)",
    "provenance": "derived"
   },
@@ -3808,7 +3657,6 @@
    "respawn_time_ms": 0,
    "quest_id": 6613,
    "role": "receiver",
-   "name": "Corrigan Doon",
    "basis": "quest 6613 receiver location (WorldLocation2 23597)",
    "provenance": "derived"
   },
@@ -3833,7 +3681,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6634,
    "role": "activate",
-   "name": "Ikthian Transport Controls",
    "basis": "objective 10313 marker WorldLocation2 23441 (activate of 1)",
    "provenance": "derived"
   },
@@ -3858,7 +3705,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6635,
    "role": "activate",
-   "name": "Ikthian Transport Controls",
    "basis": "objective 10395 marker WorldLocation2 24284 (activate of 1)",
    "provenance": "derived"
   },
@@ -3883,7 +3729,6 @@
    "respawn_time_ms": 0,
    "quest_id": 6639,
    "role": "giver",
-   "name": "Crate of Eldan Technology",
    "basis": "quest 6639 giver at the receiver location of the quest it follows, 6635 (WorldLocation2 27291)",
    "provenance": "derived"
   },
@@ -3908,7 +3753,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6639,
    "role": "activate",
-   "name": "Dismantled Eldan Component",
    "basis": "objective 10436 has no marker: around the quest giver 30899: guess",
    "provenance": "guess"
   },
@@ -3933,7 +3777,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6640,
    "role": "kill",
-   "name": "Cortex Breachscale",
    "basis": "objective 10444 has no marker: around the quest giver 30567: guess",
    "provenance": "guess"
   },
@@ -3958,7 +3801,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6640,
    "role": "activate",
-   "name": "Data Center: Eldan Tech",
    "basis": "objective 12554 has no marker: around the quest giver 30567: guess",
    "provenance": "guess"
   },
@@ -3983,7 +3825,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6640,
    "role": "activate",
-   "name": "Data Center: Ikthian Tech",
    "basis": "objective 12555 has no marker: around the quest giver 30567: guess",
    "provenance": "guess"
   },
@@ -4008,7 +3849,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6641,
    "role": "activate",
-   "name": "Ikthian Transport Controls",
    "basis": "objective 11538 has no marker: around the quest giver 30567: guess",
    "provenance": "guess"
   },
@@ -4033,7 +3873,6 @@
    "respawn_time_ms": 0,
    "quest_id": 6649,
    "role": "receiver",
-   "name": "Professor Cornelius",
    "basis": "quest 6649 receiver location (WorldLocation2 23633)",
    "provenance": "derived"
   },
@@ -4058,7 +3897,6 @@
    "respawn_time_ms": 0,
    "quest_id": 6653,
    "role": "talk",
-   "name": "Professor Cornelius",
    "basis": "objective 13613 marker WorldLocation2 24492 (talk of 1)",
    "provenance": "derived"
   },
@@ -4083,7 +3921,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6656,
    "role": "kill",
-   "name": "Raedon the Ox Snatcher",
    "basis": "objective 10544 marker WorldLocation2 24037 (kill of 1)",
    "provenance": "derived"
   },
@@ -4108,7 +3945,6 @@
    "respawn_time_ms": 0,
    "quest_id": 6681,
    "role": "giver",
-   "name": "Corrigan Doon",
    "basis": "quest 6681 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 23615), after quest 6644",
    "provenance": "derived"
   },
@@ -4133,7 +3969,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6734,
    "role": "kill",
-   "name": "Cortex Prime Whitewater",
    "basis": "objective 10438 has no marker: around the quest giver 31943: guess",
    "provenance": "guess"
   },
@@ -4158,7 +3993,6 @@
    "respawn_time_ms": 0,
    "quest_id": 6734,
    "role": "receiver",
-   "name": "Corrigan Doon",
    "basis": "beside the quest giver 31943 (no receiver location in Quest2): guess",
    "provenance": "guess"
   },
@@ -4183,7 +4017,6 @@
    "respawn_time_ms": 0,
    "quest_id": 6778,
    "role": "receiver",
-   "name": "Professor Cornelius",
    "basis": "quest 6778 receiver location (WorldLocation2 24211)",
    "provenance": "derived"
   },
@@ -4208,7 +4041,6 @@
    "respawn_time_ms": 0,
    "quest_id": 6779,
    "role": "talk",
-   "name": "Watti Mozz",
    "basis": "objective 10593 marker WorldLocation2 24194 (talk of 1)",
    "provenance": "derived"
   },
@@ -4233,7 +4065,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6881,
    "role": "kill",
-   "name": "Recombinated Canimid{p:Recombinated Canimid}",
    "basis": "objective 12614 has no marker: around the quest giver 32509: guess",
    "provenance": "guess"
   },
@@ -4258,7 +4089,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6890,
    "role": "activate",
-   "name": "The Highborn: Seduction of Honor",
    "basis": "objective 12703 marker WorldLocation2 25240 (activate of 1)",
    "provenance": "derived"
   },
@@ -4283,7 +4113,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6890,
    "role": "activate",
-   "name": "The Highborn: Lust for Power",
    "basis": "objective 12690 marker WorldLocation2 25241 (activate of 1)",
    "provenance": "derived"
   },
@@ -4308,7 +4137,6 @@
    "respawn_time_ms": 0,
    "quest_id": 6893,
    "role": "receiver",
-   "name": "Webwood Taskmaster",
    "basis": "quest 6893 receiver location (WorldLocation2 25108)",
    "provenance": "derived"
   },
@@ -4333,7 +4161,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6893,
    "role": "activate",
-   "name": "Webwood Larva",
    "basis": "top-up to count 7 for objective 12589 (marker WorldLocation2 25107)",
    "provenance": "derived"
   },
@@ -4358,7 +4185,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6893,
    "role": "activate",
-   "name": "Webwood Larva",
    "basis": "top-up to count 7 for objective 12589 (marker WorldLocation2 25107)",
    "provenance": "derived"
   },
@@ -4383,7 +4209,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6893,
    "role": "activate",
-   "name": "Webwood Larva",
    "basis": "top-up to count 7 for objective 12589 (marker WorldLocation2 25107)",
    "provenance": "derived"
   },
@@ -4408,7 +4233,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6893,
    "role": "activate",
-   "name": "Webwood Larva",
    "basis": "top-up to count 7 for objective 12589 (marker WorldLocation2 25107)",
    "provenance": "derived"
   },
@@ -4433,7 +4257,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6893,
    "role": "activate",
-   "name": "Webwood Larva",
    "basis": "top-up to count 7 for objective 12589 (marker WorldLocation2 25107)",
    "provenance": "derived"
   },
@@ -4458,7 +4281,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6893,
    "role": "activate",
-   "name": "Webwood Larva",
    "basis": "top-up to count 7 for objective 12589 (marker WorldLocation2 25107)",
    "provenance": "derived"
   },
@@ -4483,7 +4305,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6893,
    "role": "activate",
-   "name": "Webwood Larva",
    "basis": "objective 12589 marker WorldLocation2 25107 (activate of 7)",
    "provenance": "derived"
   },
@@ -4508,7 +4329,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6913,
    "role": "kill",
-   "name": "Shattercrag the Broken",
    "basis": "objective 12694 marker WorldLocation2 25287 (kill of 1)",
    "provenance": "derived"
   },
@@ -4533,7 +4353,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6915,
    "role": "activate",
-   "name": "Irradiated Bio-Mech Minerals",
    "basis": "top-up to count 7 for objective 12741 (marker WorldLocation2 25247)",
    "provenance": "derived"
   },
@@ -4558,7 +4377,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6915,
    "role": "activate",
-   "name": "Irradiated Bio-Mech Minerals",
    "basis": "top-up to count 7 for objective 12741 (marker WorldLocation2 25247)",
    "provenance": "derived"
   },
@@ -4583,7 +4401,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6915,
    "role": "activate",
-   "name": "Irradiated Bio-Mech Minerals",
    "basis": "objective 12741 marker WorldLocation2 25247 (activate of 7)",
    "provenance": "derived"
   },
@@ -4608,7 +4425,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6915,
    "role": "activate",
-   "name": "Irradiated Bio-Mech Minerals",
    "basis": "top-up to count 7 for objective 12741 (marker WorldLocation2 25232)",
    "provenance": "derived"
   },
@@ -4633,7 +4449,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6915,
    "role": "activate",
-   "name": "Irradiated Bio-Mech Minerals",
    "basis": "top-up to count 7 for objective 12741 (marker WorldLocation2 25232)",
    "provenance": "derived"
   },
@@ -4658,7 +4473,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6915,
    "role": "activate",
-   "name": "Irradiated Bio-Mech Minerals",
    "basis": "top-up to count 7 for objective 12741 (marker WorldLocation2 25232)",
    "provenance": "derived"
   },
@@ -4683,7 +4497,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6915,
    "role": "activate",
-   "name": "Irradiated Bio-Mech Minerals",
    "basis": "objective 12741 marker WorldLocation2 25232 (activate of 7)",
    "provenance": "derived"
   },
@@ -4708,7 +4521,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6918,
    "role": "activate",
-   "name": "Spotted Splorg{p:Spotted Splorg}",
    "basis": "top-up to count 10 for objective 13074 (marker WorldLocation2 26656)",
    "provenance": "derived"
   },
@@ -4733,7 +4545,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6918,
    "role": "activate",
-   "name": "Spotted Splorg{p:Spotted Splorg}",
    "basis": "top-up to count 10 for objective 13074 (marker WorldLocation2 26656)",
    "provenance": "derived"
   },
@@ -4758,7 +4569,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6918,
    "role": "activate",
-   "name": "Spotted Splorg{p:Spotted Splorg}",
    "basis": "top-up to count 10 for objective 13074 (marker WorldLocation2 26656)",
    "provenance": "derived"
   },
@@ -4783,7 +4593,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6918,
    "role": "activate",
-   "name": "Spotted Splorg{p:Spotted Splorg}",
    "basis": "objective 13074 marker WorldLocation2 26656 (activate of 10)",
    "provenance": "derived"
   },
@@ -4808,7 +4617,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6918,
    "role": "activate",
-   "name": "Spotted Splorg{p:Spotted Splorg}",
    "basis": "top-up to count 10 for objective 13074 (marker WorldLocation2 26657)",
    "provenance": "derived"
   },
@@ -4833,7 +4641,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6918,
    "role": "activate",
-   "name": "Spotted Splorg{p:Spotted Splorg}",
    "basis": "top-up to count 10 for objective 13074 (marker WorldLocation2 26657)",
    "provenance": "derived"
   },
@@ -4858,7 +4665,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6918,
    "role": "activate",
-   "name": "Spotted Splorg{p:Spotted Splorg}",
    "basis": "objective 13074 marker WorldLocation2 26657 (activate of 10)",
    "provenance": "derived"
   },
@@ -4883,7 +4689,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6918,
    "role": "activate",
-   "name": "Spotted Splorg{p:Spotted Splorg}",
    "basis": "top-up to count 10 for objective 13074 (marker WorldLocation2 26658)",
    "provenance": "derived"
   },
@@ -4908,7 +4713,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6918,
    "role": "activate",
-   "name": "Spotted Splorg{p:Spotted Splorg}",
    "basis": "top-up to count 10 for objective 13074 (marker WorldLocation2 26658)",
    "provenance": "derived"
   },
@@ -4933,7 +4737,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6918,
    "role": "activate",
-   "name": "Spotted Splorg{p:Spotted Splorg}",
    "basis": "objective 13074 marker WorldLocation2 26658 (activate of 10)",
    "provenance": "derived"
   },
@@ -4958,7 +4761,6 @@
    "respawn_time_ms": 0,
    "quest_id": 7031,
    "role": "receiver",
-   "name": "Xenobiologist Karizi",
    "basis": "quest 7031 receiver location (WorldLocation2 40802)",
    "provenance": "derived"
   },
@@ -4983,7 +4785,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 7227,
    "role": "activate",
-   "name": "Settler Project Resource",
    "basis": "objective 13199 marker WorldLocation2 27259 (activate of 1)",
    "provenance": "derived"
   },
@@ -5008,7 +4809,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 8785,
    "role": "kill",
-   "name": "Power Conduit",
    "basis": "objective 15744 marker WorldLocation2 47590 (kill of 3)",
    "provenance": "derived"
   },
@@ -5033,7 +4833,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 8785,
    "role": "kill",
-   "name": "Power Conduit",
    "basis": "objective 15744 marker WorldLocation2 47590 (kill of 3)",
    "provenance": "derived"
   },
@@ -5058,7 +4857,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 8785,
    "role": "kill",
-   "name": "Power Conduit",
    "basis": "objective 15744 marker WorldLocation2 47590 (kill of 3)",
    "provenance": "derived"
   },
@@ -5083,7 +4881,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 8785,
    "role": "kill",
-   "name": "Power Conduit",
    "basis": "objective 15761 marker WorldLocation2 47590 (kill of 3)",
    "provenance": "derived"
   },
@@ -5108,7 +4905,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 8785,
    "role": "kill",
-   "name": "Power Conduit",
    "basis": "objective 15761 marker WorldLocation2 47590 (kill of 3)",
    "provenance": "derived"
   },
@@ -5133,7 +4929,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 8785,
    "role": "kill",
-   "name": "Power Conduit",
    "basis": "objective 15761 marker WorldLocation2 47590 (kill of 3)",
    "provenance": "derived"
   },
@@ -5158,7 +4953,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 8833,
    "role": "kill",
-   "name": "Astrovoid Prisoner",
    "basis": "objective 15863 has no marker: around the quest giver 47366: guess",
    "provenance": "guess"
   },
@@ -5183,7 +4977,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 8833,
    "role": "kill",
-   "name": "Astrovoid Prisoner",
    "basis": "objective 15863 has no marker: around the quest giver 47366: guess",
    "provenance": "guess"
   },
@@ -5208,7 +5001,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 8833,
    "role": "kill",
-   "name": "Rioting Prisoner",
    "basis": "objective 15863 has no marker: around the quest giver 47366: guess",
    "provenance": "guess"
   },
@@ -5233,7 +5025,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 8833,
    "role": "kill",
-   "name": "Astrovoid Prisoner",
    "basis": "objective 15863 has no marker: around the quest giver 47366: guess",
    "provenance": "guess"
   },
@@ -5258,7 +5049,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 8833,
    "role": "kill",
-   "name": "Rioting Prisoner",
    "basis": "objective 15863 has no marker: around the quest giver 47366: guess",
    "provenance": "guess"
   },
@@ -5283,7 +5073,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 8833,
    "role": "kill",
-   "name": "Astrovoid Prisoner",
    "basis": "objective 15863 has no marker: around the quest giver 47366: guess",
    "provenance": "guess"
   },
@@ -5308,7 +5097,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 8833,
    "role": "kill",
-   "name": "Astrovoid Prisoner",
    "basis": "objective 15863 has no marker: around the quest giver 47366: guess",
    "provenance": "guess"
   },
@@ -5333,7 +5121,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 8833,
    "role": "kill",
-   "name": "Rioting Prisoner",
    "basis": "objective 15863 has no marker: around the quest giver 47366: guess",
    "provenance": "guess"
   },
@@ -5358,7 +5145,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 8858,
    "role": "kill",
-   "name": "Scaleborn Leviathan",
    "basis": "objective 15910 marker WorldLocation2 38580 (kill of 1)",
    "provenance": "derived"
   },
@@ -5383,7 +5169,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 9092,
    "role": "activate",
-   "name": "Stormseeker Tech-Tome Display",
    "basis": "objective 16485 has no marker: around the quest giver 53366: guess",
    "provenance": "guess"
   },
@@ -5408,7 +5193,6 @@
    "respawn_time_ms": 0,
    "quest_id": 9092,
    "role": "receiver",
-   "name": "Artemis Zin",
    "basis": "beside the quest giver 53366 (no receiver location in Quest2): guess",
    "provenance": "guess"
   },
@@ -5433,7 +5217,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 9129,
    "role": "activate",
-   "name": "Leg Bone of Shala-Boog Display",
    "basis": "objective 16488 has no marker: around the quest giver 53681: guess",
    "provenance": "guess"
   },
@@ -5458,7 +5241,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 9143,
    "role": "activate",
-   "name": "Warhammer of Ugreth Foe-Breaker Display",
    "basis": "objective 16499 has no marker: around the quest giver 53840: guess",
    "provenance": "guess"
   },
@@ -5483,7 +5265,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 9165,
    "role": "activate",
-   "name": "Vestry Main Power Crystal",
    "basis": "objective 16585 marker WorldLocation2 43060 (activate of 1)",
    "provenance": "derived"
   },
@@ -5508,7 +5289,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 9165,
    "role": "activate",
-   "name": "[STUB] Conjured Fire Elemental",
    "basis": "objective 16587 marker WorldLocation2 43065 (activate of 1)",
    "provenance": "derived"
   },
@@ -5533,7 +5313,6 @@
    "respawn_time_ms": 0,
    "quest_id": 9737,
    "role": "receiver",
-   "name": "Effigy Engineer Barnard",
    "basis": "quest 9737 receiver location (WorldLocation2 47820)",
    "provenance": "derived"
   },
@@ -5558,7 +5337,6 @@
    "respawn_time_ms": 0,
    "quest_id": 9837,
    "role": "receiver",
-   "name": "Freight Supervisor Lola",
    "basis": "beside the quest giver 68637 (no receiver location in Quest2): guess",
    "provenance": "guess"
   },
@@ -5583,7 +5361,6 @@
    "respawn_time_ms": 0,
    "quest_id": 9878,
    "role": "giver",
-   "name": "Tour Guide Aexa",
    "basis": "quest 9878 giver at the first objective marker (WorldLocation2 49394)",
    "provenance": "derived"
   },
@@ -5608,7 +5385,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 9902,
    "role": "activate",
-   "name": "Emperor Myrcalus",
    "basis": "objective 18912 marker WorldLocation2 49498 (activate of 9)",
    "provenance": "derived"
   },
@@ -5633,7 +5409,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 9902,
    "role": "activate",
-   "name": "Kezrek Warbringer",
    "basis": "objective 18912 marker WorldLocation2 49498 (activate of 9)",
    "provenance": "derived"
   },
@@ -5658,7 +5433,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 9902,
    "role": "activate",
-   "name": "Toric Antevian",
    "basis": "objective 18912 marker WorldLocation2 49498 (activate of 9)",
    "provenance": "derived"
   },
@@ -5683,7 +5457,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 9902,
    "role": "activate",
-   "name": "High Sentinel Varonia Cazalon",
    "basis": "objective 18912 marker WorldLocation2 49498 (activate of 9)",
    "provenance": "derived"
   },
@@ -5708,7 +5481,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 9902,
    "role": "activate",
-   "name": "Mondo Zax",
    "basis": "objective 18912 marker WorldLocation2 49498 (activate of 9)",
    "provenance": "derived"
   },
@@ -5733,7 +5505,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 9902,
    "role": "activate",
-   "name": "Artemis Zin",
    "basis": "objective 18912 marker WorldLocation2 49498 (activate of 9)",
    "provenance": "derived"
   },
@@ -5758,7 +5529,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 9902,
    "role": "activate",
-   "name": "Axis Pheydra",
    "basis": "objective 18912 marker WorldLocation2 49498 (activate of 9)",
    "provenance": "derived"
   },
@@ -5783,7 +5553,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 9902,
    "role": "activate",
-   "name": "Agent Lex",
    "basis": "objective 18912 marker WorldLocation2 49498 (activate of 9)",
    "provenance": "derived"
   },
@@ -5808,7 +5577,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 9902,
    "role": "activate",
-   "name": "Corrigan Doon",
    "basis": "objective 18912 marker WorldLocation2 49498 (activate of 9)",
    "provenance": "derived"
   },
@@ -5833,7 +5601,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 9903,
    "role": "activate",
-   "name": "Vector's Tour Hot Rod",
    "basis": "objective 18914 marker WorldLocation2 49500 (activate of 1)",
    "provenance": "derived"
   },
@@ -5858,7 +5625,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 9904,
    "role": "activate",
-   "name": "Crydax's Tour Hot Rod",
    "basis": "objective 18916 marker WorldLocation2 49502 (activate of 1)",
    "provenance": "derived"
   },
@@ -5883,7 +5649,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 9970,
    "role": "activate",
-   "name": "Burning Doll",
    "basis": "objective 19034 marker WorldLocation2 49858 (activate of 1)",
    "provenance": "derived"
   },
@@ -5908,7 +5673,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 10037,
    "role": "activate",
-   "name": "Holo-Assailant",
    "basis": "objective 19138 has no marker: around the quest giver 70963: guess",
    "provenance": "guess"
   },
@@ -5933,7 +5697,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 10037,
    "role": "activate",
-   "name": "Tenacious Holo-Assailant",
    "basis": "objective 19304 has no marker: around the quest giver 70963: guess",
    "provenance": "guess"
   },
@@ -5958,7 +5721,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 10073,
    "role": "activate",
-   "name": "M.A.C.",
    "basis": "objective 19176 has no marker: around the quest giver 70963: guess",
    "provenance": "guess"
   },
@@ -5983,7 +5745,6 @@
    "respawn_time_ms": 0,
    "quest_id": 10097,
    "role": "giver",
-   "name": "Chancellor Juro Takigurian",
    "basis": "quest 10097 giver at the first objective marker (WorldLocation2 50602)",
    "provenance": "derived"
   },
@@ -6008,7 +5769,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 10097,
    "role": "activate",
-   "name": "Mysterious Portal",
    "basis": "objective 19317 marker WorldLocation2 50602 (activate of 1)",
    "provenance": "derived"
   },
@@ -6033,7 +5793,6 @@
    "respawn_time_ms": 0,
    "quest_id": 0,
    "role": "beacon",
-   "name": "HOLDOUT: Pumera Standoff",
    "basis": "holdout path mission 885 beacon at the mission location (WorldLocation2 16716)",
    "provenance": "derived"
   },
@@ -6058,7 +5817,6 @@
    "respawn_time_ms": 0,
    "quest_id": 0,
    "role": "beacon",
-   "name": "HOLDOUT: Exile Raiders",
    "basis": "holdout path mission 886 beacon at the mission location (WorldLocation2 16715)",
    "provenance": "derived"
   },
@@ -6083,7 +5841,6 @@
    "respawn_time_ms": 0,
    "quest_id": 0,
    "role": "beacon",
-   "name": "HOLDOUT: Prisoner Pushback",
    "basis": "holdout path mission 893 beacon at the mission location (WorldLocation2 16756)",
    "provenance": "derived"
   },
@@ -6108,7 +5865,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 0,
    "role": "kill",
-   "name": "Eldan Protector Mark II",
    "basis": "path mission 1029 location WorldLocation2 28072 (1 of 1)",
    "provenance": "derived"
   },
@@ -6133,7 +5889,6 @@
    "respawn_time_ms": 0,
    "quest_id": 0,
    "role": "beacon",
-   "name": "HOLDOUT: Defend the Village",
    "basis": "holdout path mission 1318 beacon at the mission location (WorldLocation2 19777)",
    "provenance": "derived"
   },
@@ -6158,7 +5913,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 0,
    "role": "kill",
-   "name": "Mutated Radish Sprout",
    "basis": "path mission 3148 location WorldLocation2 41503 (6 of 6)",
    "provenance": "derived"
   },
@@ -6183,7 +5937,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 0,
    "role": "kill",
-   "name": "Mutated Radish Sprout",
    "basis": "path mission 3148 location WorldLocation2 41504 (6 of 6)",
    "provenance": "derived"
   },
@@ -6208,7 +5961,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 0,
    "role": "kill",
-   "name": "Mutated Celery Sprout",
    "basis": "path mission 3148 location WorldLocation2 41503 (6 of 6)",
    "provenance": "derived"
   },
@@ -6233,7 +5985,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 0,
    "role": "kill",
-   "name": "Mutated Celery Sprout",
    "basis": "path mission 3148 location WorldLocation2 41504 (6 of 6)",
    "provenance": "derived"
   },
@@ -6258,7 +6009,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 0,
    "role": "kill",
-   "name": "Mutated Carrot Sprout",
    "basis": "path mission 3148 location WorldLocation2 41503 (6 of 6)",
    "provenance": "derived"
   },
@@ -6283,7 +6033,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 0,
    "role": "kill",
-   "name": "Mutated Carrot Sprout",
    "basis": "path mission 3148 location WorldLocation2 41504 (6 of 6)",
    "provenance": "derived"
   },
@@ -6308,7 +6057,6 @@
    "respawn_time_ms": 0,
    "quest_id": 0,
    "role": "activate",
-   "name": "Dead Explorer",
    "basis": "path mission 3180 location WorldLocation2 42030 (4 of 4)",
    "provenance": "derived"
   },
@@ -6333,7 +6081,6 @@
    "respawn_time_ms": 0,
    "quest_id": 0,
    "role": "activate",
-   "name": "Dead Explorer",
    "basis": "path mission 3180 location WorldLocation2 42031 (4 of 4)",
    "provenance": "derived"
   },
@@ -6358,7 +6105,6 @@
    "respawn_time_ms": 0,
    "quest_id": 0,
    "role": "activate",
-   "name": "Dead Explorer",
    "basis": "path mission 3180 location WorldLocation2 42032 (4 of 4)",
    "provenance": "derived"
   },
@@ -6383,7 +6129,6 @@
    "respawn_time_ms": 0,
    "quest_id": 0,
    "role": "activate",
-   "name": "Dead Explorer",
    "basis": "path mission 3180 location WorldLocation2 42033 (4 of 4)",
    "provenance": "derived"
   },
@@ -6408,7 +6153,6 @@
    "respawn_time_ms": 0,
    "quest_id": 0,
    "role": "activate",
-   "name": "Stealthed Base Station",
    "basis": "path mission 3205 location WorldLocation2 42266 (6 of 6)",
    "provenance": "derived"
   },
@@ -6433,7 +6177,6 @@
    "respawn_time_ms": 0,
    "quest_id": 0,
    "role": "activate",
-   "name": "Stealthed Base Station",
    "basis": "path mission 3205 location WorldLocation2 42267 (6 of 6)",
    "provenance": "derived"
   },
@@ -6458,7 +6201,6 @@
    "respawn_time_ms": 0,
    "quest_id": 0,
    "role": "activate",
-   "name": "Stealthed Base Station",
    "basis": "path mission 3205 location WorldLocation2 42269 (6 of 6)",
    "provenance": "derived"
   },
@@ -6483,7 +6225,6 @@
    "respawn_time_ms": 0,
    "quest_id": 0,
    "role": "activate",
-   "name": "Stealthed Base Station",
    "basis": "path mission 3205 location WorldLocation2 42268 (6 of 6)",
    "provenance": "derived"
   },
@@ -6508,7 +6249,6 @@
    "respawn_time_ms": 0,
    "quest_id": 3769,
    "role": "giver",
-   "name": "Mercenary Grimdred",
    "basis": "quest 3769 giver at the first objective marker (WorldLocation2 48831)",
    "provenance": "derived"
   },
@@ -6533,7 +6273,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 3770,
    "role": "kill",
-   "name": "Captain Thokov",
    "basis": "objective 4869 has no marker: around the quest giver 16622: guess",
    "provenance": "guess"
   },
@@ -6558,7 +6297,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 3770,
    "role": "activate",
-   "name": "Skull's Eye Escape Pod Terminal",
    "basis": "objective 4871 has no marker: around the quest giver 16622: guess",
    "provenance": "guess"
   },
@@ -6583,7 +6321,6 @@
    "respawn_time_ms": 0,
    "quest_id": 3792,
    "role": "giver",
-   "name": "Miner Ganther",
    "basis": "quest 3792 giver at the first objective marker (WorldLocation2 9462)",
    "provenance": "derived"
   },
@@ -6608,7 +6345,6 @@
    "respawn_time_ms": 0,
    "quest_id": 3792,
    "role": "giver",
-   "name": "Miner Ganther",
    "basis": "quest 3792 giver at the first objective marker (WorldLocation2 9462)",
    "provenance": "derived"
   },
@@ -6633,7 +6369,6 @@
    "respawn_time_ms": 0,
    "quest_id": 3930,
    "role": "giver",
-   "name": "Justice Graybank",
    "basis": "quest 3930 giver at the receiver location of the quest it follows, 3939 (WorldLocation2 15773)",
    "provenance": "derived"
   },
@@ -6658,7 +6393,6 @@
    "respawn_time_ms": 0,
    "quest_id": 3939,
    "role": "giver",
-   "name": "Judge Kain",
    "basis": "quest 3939 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 15773), after quest 4785",
    "provenance": "derived"
   },
@@ -6683,7 +6417,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4294,
    "role": "activate",
-   "name": "Stolen Servomotor",
    "basis": "objective 5775 marker WorldLocation2 15741 (activate of 1)",
    "provenance": "derived"
   },
@@ -6708,7 +6441,6 @@
    "respawn_time_ms": 0,
    "quest_id": 4294,
    "role": "giver",
-   "name": "Botsmith Redfield",
    "basis": "quest 4294 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 12817), after quest 4785",
    "provenance": "derived"
   },
@@ -6733,7 +6465,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4530,
    "role": "activate",
-   "name": "Pure Loftite Vein",
    "basis": "top-up to count 4 for objective 6170 (marker WorldLocation2 20373)",
    "provenance": "derived"
   },
@@ -6758,7 +6489,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4530,
    "role": "activate",
-   "name": "Pure Loftite Vein",
    "basis": "top-up to count 4 for objective 6170 (marker WorldLocation2 20373)",
    "provenance": "derived"
   },
@@ -6783,7 +6513,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4530,
    "role": "activate",
-   "name": "Pure Loftite Vein",
    "basis": "top-up to count 4 for objective 6170 (marker WorldLocation2 20373)",
    "provenance": "derived"
   },
@@ -6808,7 +6537,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4536,
    "role": "kill",
-   "name": "Cave Entrance",
    "basis": "objective 6176 marker WorldLocation2 19404 (kill of 4)",
    "provenance": "derived"
   },
@@ -6833,7 +6561,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4536,
    "role": "kill",
-   "name": "Cave Entrance",
    "basis": "objective 6176 marker WorldLocation2 19404 (kill of 4)",
    "provenance": "derived"
   },
@@ -6858,7 +6585,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4536,
    "role": "kill",
-   "name": "Cave Entrance",
    "basis": "objective 6176 marker WorldLocation2 19404 (kill of 4)",
    "provenance": "derived"
   },
@@ -6883,7 +6609,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4536,
    "role": "kill",
-   "name": "Cave Entrance",
    "basis": "objective 6176 marker WorldLocation2 19404 (kill of 4)",
    "provenance": "derived"
   },
@@ -6908,7 +6633,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4536,
    "role": "kill",
-   "name": "Icemaw Alpha",
    "basis": "objective 6178 marker WorldLocation2 19404 (kill of 1)",
    "provenance": "derived"
   },
@@ -6933,7 +6657,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4705,
    "role": "kill",
-   "name": "Darkspur Brute",
    "basis": "objective 6486 marker WorldLocation2 12980 (kill of 14)",
    "provenance": "derived"
   },
@@ -6958,7 +6681,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4705,
    "role": "kill",
-   "name": "Darkspur Butcher",
    "basis": "objective 6486 marker WorldLocation2 12980 (kill of 14)",
    "provenance": "derived"
   },
@@ -6983,7 +6705,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4705,
    "role": "kill",
-   "name": "Darkspur Brawler",
    "basis": "objective 6486 marker WorldLocation2 12980 (kill of 14)",
    "provenance": "derived"
   },
@@ -7008,7 +6729,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4705,
    "role": "kill",
-   "name": "Darkspur Brawler",
    "basis": "objective 6486 marker WorldLocation2 12980 (kill of 14)",
    "provenance": "derived"
   },
@@ -7033,7 +6753,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4705,
    "role": "kill",
-   "name": "Darkspur Brawler",
    "basis": "objective 6486 marker WorldLocation2 12980 (kill of 14)",
    "provenance": "derived"
   },
@@ -7058,7 +6777,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4705,
    "role": "kill",
-   "name": "Darkspur Quickdraw",
    "basis": "objective 6486 marker WorldLocation2 12980 (kill of 14)",
    "provenance": "derived"
   },
@@ -7083,7 +6801,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4705,
    "role": "kill",
-   "name": "Darkspur Quickdraw",
    "basis": "objective 6486 marker WorldLocation2 12980 (kill of 14)",
    "provenance": "derived"
   },
@@ -7108,7 +6825,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4705,
    "role": "kill",
-   "name": "Darkspur Rifleman{p:Darkspur Riflemen}",
    "basis": "objective 6486 marker WorldLocation2 12980 (kill of 14)",
    "provenance": "derived"
   },
@@ -7133,7 +6849,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4705,
    "role": "kill",
-   "name": "Darkspur Rifleman{p:Darkspur Riflemen}",
    "basis": "objective 6486 marker WorldLocation2 12980 (kill of 14)",
    "provenance": "derived"
   },
@@ -7158,7 +6873,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4705,
    "role": "kill",
-   "name": "Darkspur Brute",
    "basis": "objective 6486 marker WorldLocation2 12980 (kill of 14)",
    "provenance": "derived"
   },
@@ -7183,7 +6897,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4705,
    "role": "kill",
-   "name": "Darkspur Quickdraw",
    "basis": "objective 6486 marker WorldLocation2 12980 (kill of 14)",
    "provenance": "derived"
   },
@@ -7208,7 +6921,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4705,
    "role": "kill",
-   "name": "Darkspur Striker",
    "basis": "objective 6486 marker WorldLocation2 12980 (kill of 14)",
    "provenance": "derived"
   },
@@ -7233,7 +6945,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4705,
    "role": "kill",
-   "name": "Darkspur Butcher",
    "basis": "objective 6486 marker WorldLocation2 12980 (kill of 14)",
    "provenance": "derived"
   },
@@ -7258,7 +6969,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4705,
    "role": "kill",
-   "name": "Darkspur Striker",
    "basis": "objective 6486 marker WorldLocation2 12980 (kill of 14)",
    "provenance": "derived"
   },
@@ -7283,7 +6993,6 @@
    "respawn_time_ms": 0,
    "quest_id": 4746,
    "role": "giver",
-   "name": "Mack Elkhart",
    "basis": "quest 4746 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 12899), after quest 4745",
    "provenance": "derived"
   },
@@ -7308,7 +7017,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4753,
    "role": "activate",
-   "name": "Chua Tunnel Entrance",
    "basis": "objective 6596 marker WorldLocation2 12925 (activate of 3)",
    "provenance": "derived"
   },
@@ -7333,7 +7041,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4753,
    "role": "activate",
-   "name": "Chua Tunnel Entrance",
    "basis": "objective 6596 marker WorldLocation2 12922 (activate of 3)",
    "provenance": "derived"
   },
@@ -7358,7 +7065,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4753,
    "role": "activate",
-   "name": "Chua Tunnel Entrance",
    "basis": "objective 6596 marker WorldLocation2 12923 (activate of 3)",
    "provenance": "derived"
   },
@@ -7383,7 +7089,6 @@
    "respawn_time_ms": 0,
    "quest_id": 4755,
    "role": "receiver",
-   "name": "Sergeant Kara",
    "basis": "quest 4755 receiver location (WorldLocation2 13029)",
    "provenance": "derived"
   },
@@ -7408,7 +7113,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4757,
    "role": "activate",
-   "name": "Tempest Refuge Citizen",
    "basis": "top-up to count 5 for objective 6619 (marker WorldLocation2 13444)",
    "provenance": "derived"
   },
@@ -7433,7 +7137,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4757,
    "role": "activate",
-   "name": "Tempest Refuge Citizen",
    "basis": "top-up to count 5 for objective 6619 (marker WorldLocation2 13444)",
    "provenance": "derived"
   },
@@ -7458,7 +7161,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4757,
    "role": "activate",
-   "name": "Tempest Refuge Citizen",
    "basis": "objective 6619 marker WorldLocation2 13444 (activate of 5)",
    "provenance": "derived"
   },
@@ -7483,7 +7185,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4757,
    "role": "activate",
-   "name": "Tempest Refuge Citizen",
    "basis": "top-up to count 5 for objective 6619 (marker WorldLocation2 13444)",
    "provenance": "derived"
   },
@@ -7508,7 +7209,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4757,
    "role": "activate",
-   "name": "Tempest Refuge Citizen",
    "basis": "objective 6619 marker WorldLocation2 13444 (activate of 5)",
    "provenance": "derived"
   },
@@ -7533,7 +7233,6 @@
    "respawn_time_ms": 0,
    "quest_id": 4759,
    "role": "talk",
-   "name": "Daniel Bronson",
    "basis": "objective 6575 marker WorldLocation2 13587 (talk of 1)",
    "provenance": "derived"
   },
@@ -7558,7 +7257,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4762,
    "role": "activate",
-   "name": "Antitank Mine",
    "basis": "top-up to count 5 for objective 6611 (marker WorldLocation2 12990)",
    "provenance": "derived"
   },
@@ -7583,7 +7281,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4762,
    "role": "activate",
-   "name": "Antitank Mine",
    "basis": "top-up to count 5 for objective 6611 (marker WorldLocation2 12990)",
    "provenance": "derived"
   },
@@ -7608,7 +7305,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4762,
    "role": "activate",
-   "name": "Antitank Mine",
    "basis": "top-up to count 5 for objective 6611 (marker WorldLocation2 12990)",
    "provenance": "derived"
   },
@@ -7633,7 +7329,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4762,
    "role": "activate",
-   "name": "Antitank Mine",
    "basis": "top-up to count 5 for objective 6611 (marker WorldLocation2 12990)",
    "provenance": "derived"
   },
@@ -7658,7 +7353,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4762,
    "role": "activate",
-   "name": "Antitank Mine",
    "basis": "objective 6611 marker WorldLocation2 12990 (activate of 5)",
    "provenance": "derived"
   },
@@ -7683,7 +7377,6 @@
    "respawn_time_ms": 0,
    "quest_id": 4762,
    "role": "giver",
-   "name": "Crate of Antitank Mines{p:Crates of Antitank Mines}",
    "basis": "quest 4762 giver at the first objective marker (WorldLocation2 12990)",
    "provenance": "derived"
   },
@@ -7708,7 +7401,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4762,
    "role": "activate",
-   "name": "Crimson Siege Tank",
    "basis": "objective 7116 marker WorldLocation2 12991 (activate of 1)",
    "provenance": "derived"
   },
@@ -7733,7 +7425,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4766,
    "role": "activate",
-   "name": "Captured Crimson Airman",
    "basis": "objective 6583 marker WorldLocation2 12972 (activate of 1)",
    "provenance": "derived"
   },
@@ -7758,7 +7449,6 @@
    "respawn_time_ms": 0,
    "quest_id": 4766,
    "role": "talk",
-   "name": "Mesmer Radu",
    "basis": "objective 6637 marker WorldLocation2 12971 (talk of 1)",
    "provenance": "derived"
   },
@@ -7783,7 +7473,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4767,
    "role": "activate",
-   "name": "Exile Stinger",
    "basis": "objective 6972 marker WorldLocation2 14423 (activate of 1)",
    "provenance": "derived"
   },
@@ -7808,7 +7497,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4784,
    "role": "activate",
-   "name": "Cartel Thug",
    "basis": "objective 6634 marker WorldLocation2 13034 (activate of 3)",
    "provenance": "derived"
   },
@@ -7833,7 +7521,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4784,
    "role": "activate",
-   "name": "Cartel Butcher",
    "basis": "objective 6634 marker WorldLocation2 13034 (activate of 3)",
    "provenance": "derived"
   },
@@ -7858,7 +7545,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4784,
    "role": "activate",
-   "name": "Cartel Grifter",
    "basis": "objective 6634 marker WorldLocation2 13034 (activate of 3)",
    "provenance": "derived"
   },
@@ -7883,7 +7569,6 @@
    "respawn_time_ms": 0,
    "quest_id": 4784,
    "role": "giver",
-   "name": "Judge Kain",
    "basis": "quest 4784 giver at the receiver location of the quest it follows, 5234 (WorldLocation2 16479)",
    "provenance": "derived"
   },
@@ -7908,7 +7593,6 @@
    "respawn_time_ms": 0,
    "quest_id": 4784,
    "role": "receiver",
-   "name": "Judge Kain's Arm",
    "basis": "quest 4784 receiver location (WorldLocation2 27217)",
    "provenance": "derived"
   },
@@ -7933,7 +7617,6 @@
    "respawn_time_ms": 0,
    "quest_id": 4785,
    "role": "talk",
-   "name": "Botsmith Redfield",
    "basis": "objective 7596 has no marker: around the quest giver 14392: guess",
    "provenance": "guess"
   },
@@ -7958,7 +7641,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4786,
    "role": "activate",
-   "name": "Darkspur Speeder",
    "basis": "objective 6648 marker WorldLocation2 13019 (activate of 1)",
    "provenance": "derived"
   },
@@ -7983,7 +7665,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4786,
    "role": "activate",
-   "name": "Darkspur Speeder",
    "basis": "objective 6649 marker WorldLocation2 13021 (activate of 1)",
    "provenance": "derived"
   },
@@ -8008,7 +7689,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4786,
    "role": "activate",
-   "name": "Darkspur Speeder",
    "basis": "objective 6650 marker WorldLocation2 13020 (activate of 1)",
    "provenance": "derived"
   },
@@ -8033,7 +7713,6 @@
    "respawn_time_ms": 0,
    "quest_id": 4825,
    "role": "giver",
-   "name": "Bolt",
    "basis": "quest 4825 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 16973), after quest 4987",
    "provenance": "derived"
   },
@@ -8058,7 +7737,6 @@
    "respawn_time_ms": 0,
    "quest_id": 4826,
    "role": "receiver",
-   "name": "Rusty",
    "basis": "quest 4826 receiver location (WorldLocation2 16973)",
    "provenance": "derived"
   },
@@ -8083,7 +7761,6 @@
    "respawn_time_ms": 0,
    "quest_id": 4828,
    "role": "giver",
-   "name": "The Caretaker",
    "basis": "quest 4828 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 13419), after quest 4899",
    "provenance": "derived"
   },
@@ -8108,7 +7785,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4828,
    "role": "activate",
-   "name": "Purifier Mark I",
    "basis": "objective 6883 marker WorldLocation2 37190 (activate of 2)",
    "provenance": "derived"
   },
@@ -8133,7 +7809,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4828,
    "role": "activate",
-   "name": "Purifier Mark II",
    "basis": "objective 6883 marker WorldLocation2 37190 (activate of 2)",
    "provenance": "derived"
   },
@@ -8158,7 +7833,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4828,
    "role": "activate",
-   "name": "Avatar Control Panel",
    "basis": "objective 7778 marker WorldLocation2 37190 (activate of 1)",
    "provenance": "derived"
   },
@@ -8183,7 +7857,6 @@
    "respawn_time_ms": 0,
    "quest_id": 4829,
    "role": "receiver",
-   "name": "Belle Walker",
    "basis": "quest 4829 receiver location (WorldLocation2 13201)",
    "provenance": "derived"
   },
@@ -8208,7 +7881,6 @@
    "respawn_time_ms": 0,
    "quest_id": 4853,
    "role": "receiver",
-   "name": "Belle Walker",
    "basis": "quest 4853 receiver location (WorldLocation2 13433)",
    "provenance": "derived"
   },
@@ -8233,7 +7905,6 @@
    "respawn_time_ms": 0,
    "quest_id": 4926,
    "role": "talk",
-   "name": "Technician Nanci",
    "basis": "objective 6960 marker WorldLocation2 13559 (talk of 1)",
    "provenance": "derived"
   },
@@ -8258,7 +7929,6 @@
    "respawn_time_ms": 0,
    "quest_id": 4926,
    "role": "receiver",
-   "name": "Sergeant Kara",
    "basis": "quest 4926 receiver location (WorldLocation2 13672)",
    "provenance": "derived"
   },
@@ -8283,7 +7953,6 @@
    "respawn_time_ms": 0,
    "quest_id": 4944,
    "role": "talk",
-   "name": "Sergeant Renzig",
    "basis": "objective 7039 marker WorldLocation2 13566 (talk of 1)",
    "provenance": "derived"
   },
@@ -8308,7 +7977,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4944,
    "role": "activate",
-   "name": "Potential Recruit",
    "basis": "objective 7038 marker WorldLocation2 13911 (activate of 3)",
    "provenance": "derived"
   },
@@ -8333,7 +8001,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4944,
    "role": "activate",
-   "name": "Potential Recruit",
    "basis": "objective 7038 marker WorldLocation2 13913 (activate of 3)",
    "provenance": "derived"
   },
@@ -8358,7 +8025,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4944,
    "role": "activate",
-   "name": "Potential Recruit",
    "basis": "objective 7038 marker WorldLocation2 13912 (activate of 3)",
    "provenance": "derived"
   },
@@ -8383,7 +8049,6 @@
    "respawn_time_ms": 0,
    "quest_id": 4944,
    "role": "receiver",
-   "name": "Sergeant Renzig",
    "basis": "quest 4944 receiver location (WorldLocation2 14254)",
    "provenance": "derived"
   },
@@ -8408,7 +8073,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4945,
    "role": "activate",
-   "name": "Exile Field Agent",
    "basis": "objective 7035 marker WorldLocation2 13693 (activate of 1)",
    "provenance": "derived"
   },
@@ -8433,7 +8097,6 @@
    "respawn_time_ms": 0,
    "quest_id": 4947,
    "role": "giver",
-   "name": "Daniel Bronson",
    "basis": "quest 4947 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 14227), after quest 4944",
    "provenance": "derived"
   },
@@ -8458,7 +8121,6 @@
    "respawn_time_ms": 0,
    "quest_id": 4949,
    "role": "receiver",
-   "name": "Explorer Rokgore",
    "basis": "quest 4949 receiver location (WorldLocation2 29793)",
    "provenance": "derived"
   },
@@ -8483,7 +8145,6 @@
    "respawn_time_ms": 0,
    "quest_id": 4955,
    "role": "receiver",
-   "name": "Matthias Black",
    "basis": "quest 4955 receiver location (WorldLocation2 14272)",
    "provenance": "derived"
   },
@@ -8508,7 +8169,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4961,
    "role": "kill",
-   "name": "Thundercall Channeler",
    "basis": "objective 7396 marker WorldLocation2 15061 (kill of 3)",
    "provenance": "derived"
   },
@@ -8533,7 +8193,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4961,
    "role": "kill",
-   "name": "Inventor Mogi",
    "basis": "objective 7396 marker WorldLocation2 15061 (kill of 3)",
    "provenance": "derived"
   },
@@ -8558,7 +8217,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4961,
    "role": "kill",
-   "name": "Inventor Migo",
    "basis": "objective 7396 marker WorldLocation2 15061 (kill of 3)",
    "provenance": "derived"
   },
@@ -8583,7 +8241,6 @@
    "respawn_time_ms": 0,
    "quest_id": 4964,
    "role": "giver",
-   "name": "Commander Durek",
    "basis": "quest 4964 giver at the receiver location of the quest it follows, 9900 (WorldLocation2 49373)",
    "provenance": "derived"
   },
@@ -8608,7 +8265,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4971,
    "role": "activate",
-   "name": "Protostar Battery Pack",
    "basis": "objective 7048 marker WorldLocation2 14029 (activate of 1)",
    "provenance": "derived"
   },
@@ -8633,7 +8289,6 @@
    "respawn_time_ms": 0,
    "quest_id": 4971,
    "role": "receiver",
-   "name": "Stranded Protostar Crash Survivor",
    "basis": "quest 4971 receiver location (WorldLocation2 14028)",
    "provenance": "derived"
   },
@@ -8658,7 +8313,6 @@
    "respawn_time_ms": 0,
    "quest_id": 4984,
    "role": "receiver",
-   "name": "Mercenary Terek",
    "basis": "quest 4984 receiver location (WorldLocation2 14355)",
    "provenance": "derived"
   },
@@ -8683,7 +8337,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4985,
    "role": "activate",
-   "name": null,
    "basis": "top-up to count 12 for objective 7121 (marker WorldLocation2 43543)",
    "provenance": "derived"
   },
@@ -8708,7 +8361,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4985,
    "role": "activate",
-   "name": null,
    "basis": "top-up to count 12 for objective 7121 (marker WorldLocation2 43543)",
    "provenance": "derived"
   },
@@ -8733,7 +8385,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4985,
    "role": "activate",
-   "name": null,
    "basis": "top-up to count 12 for objective 7121 (marker WorldLocation2 43543)",
    "provenance": "derived"
   },
@@ -8758,7 +8409,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4985,
    "role": "activate",
-   "name": null,
    "basis": "top-up to count 12 for objective 7121 (marker WorldLocation2 43543)",
    "provenance": "derived"
   },
@@ -8783,7 +8433,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4985,
    "role": "activate",
-   "name": null,
    "basis": "top-up to count 12 for objective 7121 (marker WorldLocation2 43543)",
    "provenance": "derived"
   },
@@ -8808,7 +8457,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4985,
    "role": "activate",
-   "name": null,
    "basis": "top-up to count 12 for objective 7121 (marker WorldLocation2 43543)",
    "provenance": "derived"
   },
@@ -8833,7 +8481,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4985,
    "role": "activate",
-   "name": null,
    "basis": "top-up to count 12 for objective 7121 (marker WorldLocation2 43543)",
    "provenance": "derived"
   },
@@ -8858,7 +8505,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4985,
    "role": "activate",
-   "name": null,
    "basis": "top-up to count 12 for objective 7121 (marker WorldLocation2 43543)",
    "provenance": "derived"
   },
@@ -8883,7 +8529,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4985,
    "role": "activate",
-   "name": null,
    "basis": "top-up to count 12 for objective 7121 (marker WorldLocation2 43543)",
    "provenance": "derived"
   },
@@ -8908,7 +8553,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4985,
    "role": "activate",
-   "name": null,
    "basis": "top-up to count 12 for objective 7121 (marker WorldLocation2 43543)",
    "provenance": "derived"
   },
@@ -8933,7 +8577,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4985,
    "role": "activate",
-   "name": null,
    "basis": "top-up to count 12 for objective 7121 (marker WorldLocation2 43543)",
    "provenance": "derived"
   },
@@ -8958,7 +8601,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 4985,
    "role": "activate",
-   "name": null,
    "basis": "objective 7121 marker WorldLocation2 43543 (activate of 12)",
    "provenance": "derived"
   },
@@ -8983,7 +8625,6 @@
    "respawn_time_ms": 0,
    "quest_id": 4987,
    "role": "giver",
-   "name": "Belle Walker",
    "basis": "quest 4987 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 27298), after quest 4989",
    "provenance": "derived"
   },
@@ -9008,7 +8649,6 @@
    "respawn_time_ms": 0,
    "quest_id": 5014,
    "role": "receiver",
-   "name": "Sera Melfield",
    "basis": "quest 5014 receiver location (WorldLocation2 16303)",
    "provenance": "derived"
   },
@@ -9033,7 +8673,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5101,
    "role": "activate",
-   "name": "Exile Tank",
    "basis": "objective 7305 marker WorldLocation2 15700 (activate of 1)",
    "provenance": "derived"
   },
@@ -9058,7 +8697,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5101,
    "role": "activate",
-   "name": "Sticky Honey",
    "basis": "objective 7515 marker WorldLocation2 15700 (activate of 1)",
    "provenance": "derived"
   },
@@ -9083,7 +8721,6 @@
    "respawn_time_ms": 0,
    "quest_id": 5101,
    "role": "receiver",
-   "name": "Corporal Zeke",
    "basis": "quest 5101 receiver location (WorldLocation2 14838)",
    "provenance": "derived"
   },
@@ -9108,7 +8745,6 @@
    "respawn_time_ms": 0,
    "quest_id": 5133,
    "role": "receiver",
-   "name": "Cordelia Bronson",
    "basis": "quest 5133 receiver location (WorldLocation2 15043)",
    "provenance": "derived"
   },
@@ -9133,7 +8769,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5181,
    "role": "activate",
-   "name": "Scientist Delivery Point",
    "basis": "objective 7509 marker WorldLocation2 15421 (activate of 1)",
    "provenance": "derived"
   },
@@ -9158,7 +8793,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5181,
    "role": "activate",
-   "name": "Merchant Delivery Point",
    "basis": "objective 7510 marker WorldLocation2 15420 (activate of 1)",
    "provenance": "derived"
   },
@@ -9183,7 +8817,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5181,
    "role": "activate",
-   "name": "Explorer Delivery Point",
    "basis": "objective 7512 marker WorldLocation2 15418 (activate of 1)",
    "provenance": "derived"
   },
@@ -9208,7 +8841,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5181,
    "role": "activate",
-   "name": "Military Delivery Point",
    "basis": "objective 7511 marker WorldLocation2 15419 (activate of 1)",
    "provenance": "derived"
   },
@@ -9233,7 +8865,6 @@
    "respawn_time_ms": 0,
    "quest_id": 5259,
    "role": "receiver",
-   "name": "Sergeant Kara",
    "basis": "quest 5259 receiver location (WorldLocation2 13146)",
    "provenance": "derived"
   },
@@ -9258,7 +8889,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5261,
    "role": "activate",
-   "name": "Cage Panel",
    "basis": "top-up to count 4 for objective 7647 (marker WorldLocation2 37190)",
    "provenance": "derived"
   },
@@ -9283,7 +8913,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5261,
    "role": "activate",
-   "name": "Cage Panel",
    "basis": "top-up to count 4 for objective 7647 (marker WorldLocation2 37190)",
    "provenance": "derived"
   },
@@ -9308,7 +8937,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5261,
    "role": "activate",
-   "name": "Cage Panel",
    "basis": "top-up to count 4 for objective 7647 (marker WorldLocation2 37190)",
    "provenance": "derived"
   },
@@ -9333,7 +8961,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5261,
    "role": "activate",
-   "name": "Cage Panel",
    "basis": "objective 7647 marker WorldLocation2 37190 (activate of 4)",
    "provenance": "derived"
   },
@@ -9358,7 +8985,6 @@
    "respawn_time_ms": 0,
    "quest_id": 5306,
    "role": "giver",
-   "name": "Kit Brinny",
    "basis": "quest 5306 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 13408), after quest 4759",
    "provenance": "derived"
   },
@@ -9383,7 +9009,6 @@
    "respawn_time_ms": 0,
    "quest_id": 5312,
    "role": "giver",
-   "name": "Tour Guide Jakke",
    "basis": "quest 5312 giver at the first objective marker (WorldLocation2 49373)",
    "provenance": "derived"
   },
@@ -9408,7 +9033,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6625,
    "role": "kill",
-   "name": "Bonerazer Ambusher",
    "basis": "objective 10299 marker WorldLocation2 24043 (kill of 5)",
    "provenance": "derived"
   },
@@ -9433,7 +9057,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6625,
    "role": "kill",
-   "name": "Bonerazer Ambusher",
    "basis": "objective 10299 marker WorldLocation2 24043 (kill of 5)",
    "provenance": "derived"
   },
@@ -9458,7 +9081,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6625,
    "role": "kill",
-   "name": "Bonerazer Ambusher",
    "basis": "objective 10299 marker WorldLocation2 24043 (kill of 5)",
    "provenance": "derived"
   },
@@ -9483,7 +9105,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6625,
    "role": "kill",
-   "name": "Bonerazer Ambusher",
    "basis": "objective 10299 marker WorldLocation2 24043 (kill of 5)",
    "provenance": "derived"
   },
@@ -9508,7 +9129,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6625,
    "role": "kill",
-   "name": "Bonerazer Ambusher",
    "basis": "objective 10299 marker WorldLocation2 24043 (kill of 5)",
    "provenance": "derived"
   },
@@ -9533,7 +9153,6 @@
    "respawn_time_ms": 0,
    "quest_id": 6627,
    "role": "giver",
-   "name": "Arwick Redleaf",
    "basis": "quest 6627 giver at the receiver location of the quest it follows, 6622 (WorldLocation2 23430)",
    "provenance": "derived"
   },
@@ -9558,7 +9177,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6663,
    "role": "kill",
-   "name": "Summoned Life and Death Essence",
    "basis": "objective 10504 marker WorldLocation2 23907 (kill of 1)",
    "provenance": "derived"
   },
@@ -9583,7 +9201,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6666,
    "role": "activate",
-   "name": "Life Force Anomaly",
    "basis": "objective 10581 marker WorldLocation2 23860 (activate of 1)",
    "provenance": "derived"
   },
@@ -9608,7 +9225,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6666,
    "role": "activate",
-   "name": "Life Force Anomaly",
    "basis": "objective 10582 marker WorldLocation2 23861 (activate of 1)",
    "provenance": "derived"
   },
@@ -9633,7 +9249,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6666,
    "role": "activate",
-   "name": "Life Force Anomaly",
    "basis": "objective 10583 marker WorldLocation2 23862 (activate of 1)",
    "provenance": "derived"
   },
@@ -9658,7 +9273,6 @@
    "respawn_time_ms": 0,
    "quest_id": 6671,
    "role": "talk",
-   "name": "Frazzle",
    "basis": "objective 11515 marker WorldLocation2 24392 (talk of 1)",
    "provenance": "derived"
   },
@@ -9683,7 +9297,6 @@
    "respawn_time_ms": 0,
    "quest_id": 6671,
    "role": "talk",
-   "name": "Frizz",
    "basis": "objective 11516 marker WorldLocation2 24393 (talk of 1)",
    "provenance": "derived"
   },
@@ -9708,7 +9321,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6673,
    "role": "activate",
-   "name": "Fire Suppressor",
    "basis": "objective 10422 marker WorldLocation2 23817 (activate of 1)",
    "provenance": "derived"
   },
@@ -9733,7 +9345,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6805,
    "role": "activate",
-   "name": "Greenbough Guardian",
    "basis": "objective 11578 marker WorldLocation2 24672 (activate of 1)",
    "provenance": "derived"
   },
@@ -9758,7 +9369,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6805,
    "role": "activate",
-   "name": "Greenbough Guardian",
    "basis": "objective 11579 marker WorldLocation2 24596 (activate of 1)",
    "provenance": "derived"
   },
@@ -9783,7 +9393,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6834,
    "role": "activate",
-   "name": "Settler Project Resource",
    "basis": "objective 12557 marker WorldLocation2 24914 (activate of 1)",
    "provenance": "derived"
   },
@@ -9808,7 +9417,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6898,
    "role": "activate",
-   "name": "Datachron",
    "basis": "objective 12923 marker WorldLocation2 28717 (activate of 1)",
    "provenance": "derived"
   },
@@ -9833,7 +9441,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6899,
    "role": "activate",
-   "name": "Plant Hellfire Explosives",
    "basis": "objective 12924 marker WorldLocation2 25473 (activate of 1)",
    "provenance": "derived"
   },
@@ -9858,7 +9465,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6899,
    "role": "activate",
-   "name": "Plant Hellfire Explosives",
    "basis": "objective 12925 marker WorldLocation2 25474 (activate of 1)",
    "provenance": "derived"
   },
@@ -9883,7 +9489,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6899,
    "role": "activate",
-   "name": "Plant Hellfire Explosives",
    "basis": "objective 12926 marker WorldLocation2 25475 (activate of 1)",
    "provenance": "derived"
   },
@@ -9908,7 +9513,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6899,
    "role": "activate",
-   "name": "Plant Hellfire Explosives",
    "basis": "objective 12927 marker WorldLocation2 25476 (activate of 1)",
    "provenance": "derived"
   },
@@ -9933,7 +9537,6 @@
    "respawn_time_ms": 0,
    "quest_id": 6900,
    "role": "receiver",
-   "name": "Grim Reaper Lukov",
    "basis": "quest 6900 receiver location (WorldLocation2 26042)",
    "provenance": "derived"
   },
@@ -9958,7 +9561,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6901,
    "role": "activate",
-   "name": null,
    "basis": "objective 12933 marker WorldLocation2 26072 (activate of 1)",
    "provenance": "derived"
   },
@@ -9983,7 +9585,6 @@
    "respawn_time_ms": 0,
    "quest_id": 6956,
    "role": "receiver",
-   "name": "Alchemist Polovic",
    "basis": "quest 6956 receiver location (WorldLocation2 25490)",
    "provenance": "derived"
   },
@@ -10008,7 +9609,6 @@
    "respawn_time_ms": 0,
    "quest_id": 6956,
    "role": "talk",
-   "name": "Alchemist Polovic",
    "basis": "objective 12902 marker WorldLocation2 25238 (talk of 1)",
    "provenance": "derived"
   },
@@ -10033,7 +9633,6 @@
    "respawn_time_ms": 0,
    "quest_id": 6959,
    "role": "receiver",
-   "name": "Alchemist Polovic",
    "basis": "quest 6959 receiver location (WorldLocation2 25919)",
    "provenance": "derived"
   },
@@ -10058,7 +9657,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6959,
    "role": "activate",
-   "name": "Building Teleporter",
    "basis": "objective 13760 marker WorldLocation2 28756 (activate of 1)",
    "provenance": "derived"
   },
@@ -10083,7 +9681,6 @@
    "respawn_time_ms": 0,
    "quest_id": 6961,
    "role": "talk",
-   "name": "Arwick Redleaf",
    "basis": "objective 12889 marker WorldLocation2 44189 (talk of 1)",
    "provenance": "derived"
   },
@@ -10108,7 +9705,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6963,
    "role": "activate",
-   "name": "Savage Coast Radar Dish",
    "basis": "objective 12893 marker WorldLocation2 25705 (activate of 1)",
    "provenance": "derived"
   },
@@ -10133,7 +9729,6 @@
    "respawn_time_ms": 0,
    "quest_id": 6969,
    "role": "talk",
-   "name": "Augmentation Avatar",
    "basis": "objective 12712 marker WorldLocation2 25322 (talk of 1)",
    "provenance": "derived"
   },
@@ -10158,7 +9753,6 @@
    "respawn_time_ms": 0,
    "quest_id": 6969,
    "role": "talk",
-   "name": "Augmentation Avatar",
    "basis": "objective 12715 has no marker: around the quest giver 32878: guess",
    "provenance": "guess"
   },
@@ -10183,7 +9777,6 @@
    "respawn_time_ms": 0,
    "quest_id": 6970,
    "role": "talk",
-   "name": "Safety Avatar",
    "basis": "objective 12771 has no marker: around the quest giver 32878: guess",
    "provenance": "guess"
   },
@@ -10208,7 +9801,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6970,
    "role": "activate",
-   "name": "Identity Module",
    "basis": "objective 12794 has no marker: around the quest giver 32878: guess",
    "provenance": "guess"
   },
@@ -10233,7 +9825,6 @@
    "respawn_time_ms": 0,
    "quest_id": 6971,
    "role": "receiver",
-   "name": "Safety Avatar",
    "basis": "quest 6971 receiver location (WorldLocation2 25471)",
    "provenance": "derived"
   },
@@ -10258,7 +9849,6 @@
    "respawn_time_ms": 0,
    "quest_id": 6972,
    "role": "talk",
-   "name": "Augmentation Avatar",
    "basis": "objective 12840 marker WorldLocation2 25544 (talk of 1)",
    "provenance": "derived"
   },
@@ -10283,7 +9873,6 @@
    "respawn_time_ms": 0,
    "quest_id": 6972,
    "role": "talk",
-   "name": "Safety Avatar",
    "basis": "objective 13061 marker WorldLocation2 26598 (talk of 1)",
    "provenance": "derived"
   },
@@ -10308,7 +9897,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6979,
    "role": "activate",
-   "name": "Alchemist's Fire",
    "basis": "top-up to count 2 for objective 16354 (marker WorldLocation2 41618)",
    "provenance": "derived"
   },
@@ -10333,7 +9921,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6979,
    "role": "activate",
-   "name": "Alchemist's Fire",
    "basis": "objective 16354 marker WorldLocation2 41618 (activate of 2)",
    "provenance": "derived"
   },
@@ -10358,7 +9945,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6982,
    "role": "activate",
-   "name": "Deactivated Zeta Agent",
    "basis": "objective 12709 marker WorldLocation2 25304 (activate of 1)",
    "provenance": "derived"
   },
@@ -10383,7 +9969,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6997,
    "role": "activate",
-   "name": "Hoverbike",
    "basis": "objective 12983 marker WorldLocation2 26434 (activate of 1)",
    "provenance": "derived"
   },
@@ -10408,7 +9993,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 7002,
    "role": "activate",
-   "name": "Bone Trap",
    "basis": "top-up to count 5 for objective 12801 (marker WorldLocation2 25426)",
    "provenance": "derived"
   },
@@ -10433,7 +10017,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 7002,
    "role": "activate",
-   "name": "Bone Trap",
    "basis": "top-up to count 5 for objective 12801 (marker WorldLocation2 25426)",
    "provenance": "derived"
   },
@@ -10458,7 +10041,6 @@
    "respawn_time_ms": 0,
    "quest_id": 7003,
    "role": "giver",
-   "name": "Trader Lukadat",
    "basis": "quest 7003 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 25418), after quest 7000",
    "provenance": "derived"
   },
@@ -10483,7 +10065,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 7003,
    "role": "activate",
-   "name": "Burgaska Nest",
    "basis": "top-up to count 5 for objective 12729 (marker WorldLocation2 25426)",
    "provenance": "derived"
   },
@@ -10508,7 +10089,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 7003,
    "role": "activate",
-   "name": "Burgaska Nest",
    "basis": "top-up to count 5 for objective 12729 (marker WorldLocation2 25426)",
    "provenance": "derived"
   },
@@ -10533,7 +10113,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 7003,
    "role": "activate",
-   "name": "Burgaska Nest",
    "basis": "top-up to count 5 for objective 12729 (marker WorldLocation2 25426)",
    "provenance": "derived"
   },
@@ -10558,7 +10137,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 7003,
    "role": "activate",
-   "name": "Burgaska Nest",
    "basis": "top-up to count 5 for objective 12729 (marker WorldLocation2 25426)",
    "provenance": "derived"
   },
@@ -10583,7 +10161,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 7003,
    "role": "activate",
-   "name": "Burgaska Nest",
    "basis": "objective 12729 marker WorldLocation2 25426 (activate of 5)",
    "provenance": "derived"
   },
@@ -10608,7 +10185,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 7003,
    "role": "activate",
-   "name": "Cargo Lifter",
    "basis": "objective 12908 marker WorldLocation2 25990 (activate of 1)",
    "provenance": "derived"
   },
@@ -10633,7 +10209,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 7005,
    "role": "activate",
-   "name": "Loose Rocks",
    "basis": "top-up to count 8 for objective 12793 (marker WorldLocation2 25431)",
    "provenance": "derived"
   },
@@ -10658,7 +10233,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 7005,
    "role": "activate",
-   "name": "Loose Rocks",
    "basis": "top-up to count 8 for objective 12793 (marker WorldLocation2 25433)",
    "provenance": "derived"
   },
@@ -10683,7 +10257,6 @@
    "respawn_time_ms": 0,
    "quest_id": 7005,
    "role": "receiver",
-   "name": "Treasure Hunter Tuwawi",
    "basis": "quest 7005 receiver location (WorldLocation2 25666)",
    "provenance": "derived"
   },
@@ -10708,7 +10281,6 @@
    "respawn_time_ms": 0,
    "quest_id": 7024,
    "role": "talk",
-   "name": "Consort Yaenna",
    "basis": "objective 12829 marker WorldLocation2 26516 (talk of 1)",
    "provenance": "derived"
   },
@@ -10733,7 +10305,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 7024,
    "role": "kill",
-   "name": "Spirit Guardian Bohumir",
    "basis": "objective 12886 marker WorldLocation2 26516 (kill of 1)",
    "provenance": "derived"
   },
@@ -10758,7 +10329,6 @@
    "respawn_time_ms": 0,
    "quest_id": 7025,
    "role": "talk",
-   "name": "Consort Yaenna",
    "basis": "objective 12832 marker WorldLocation2 25909 (talk of 1)",
    "provenance": "derived"
   },
@@ -10783,7 +10353,6 @@
    "respawn_time_ms": 0,
    "quest_id": 7051,
    "role": "giver",
-   "name": "Recruiter Emilija",
    "basis": "quest 7051 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 25991), after quest 6972",
    "provenance": "derived"
   },
@@ -10808,7 +10377,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 7055,
    "role": "activate",
-   "name": "Hoverbike",
    "basis": "objective 12985 marker WorldLocation2 26431 (activate of 1)",
    "provenance": "derived"
   },
@@ -10833,7 +10401,6 @@
    "respawn_time_ms": 0,
    "quest_id": 7357,
    "role": "receiver",
-   "name": "Consort Yaenna",
    "basis": "quest 7357 receiver location (WorldLocation2 25540)",
    "provenance": "derived"
   },
@@ -10858,7 +10425,6 @@
    "respawn_time_ms": 0,
    "quest_id": 7574,
    "role": "receiver",
-   "name": "Captain Milo",
    "basis": "beside the quest giver 23532 (no receiver location in Quest2): guess",
    "provenance": "guess"
   },
@@ -10883,7 +10449,6 @@
    "respawn_time_ms": 0,
    "quest_id": 7590,
    "role": "giver",
-   "name": "Consort Yaenna",
    "basis": "quest 7590 giver at the receiver location of the quest it follows, 7025 (WorldLocation2 25828)",
    "provenance": "derived"
   },
@@ -10908,7 +10473,6 @@
    "respawn_time_ms": 0,
    "quest_id": 7590,
    "role": "giver",
-   "name": "Matria Yaenna",
    "basis": "quest 7590 giver at the receiver location of the quest it follows, 7025 (WorldLocation2 25828)",
    "provenance": "derived"
   },
@@ -10933,7 +10497,6 @@
    "respawn_time_ms": 0,
    "quest_id": 7635,
    "role": "giver",
-   "name": "Bolt",
    "basis": "quest 7635 giver at the receiver location of the quest it follows, 4989 (WorldLocation2 13276)",
    "provenance": "derived"
   },
@@ -10958,7 +10521,6 @@
    "respawn_time_ms": 0,
    "quest_id": 8759,
    "role": "receiver",
-   "name": "Matria Yaenna",
    "basis": "quest 8759 receiver location (WorldLocation2 37131)",
    "provenance": "derived"
   },
@@ -10983,7 +10545,6 @@
    "respawn_time_ms": 0,
    "quest_id": 8813,
    "role": "giver",
-   "name": "Felis Gladedancer",
    "basis": "quest 8813 giver at the first objective marker (WorldLocation2 37958)",
    "provenance": "derived"
   },
@@ -11008,7 +10569,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 8813,
    "role": "activate",
-   "name": "Fern Moonleaf",
    "basis": "objective 15820 marker WorldLocation2 37956 (activate of 1)",
    "provenance": "derived"
   },
@@ -11033,7 +10593,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 8813,
    "role": "activate",
-   "name": "Saefar Moonleaf",
    "basis": "objective 15821 marker WorldLocation2 37957 (activate of 1)",
    "provenance": "derived"
   },
@@ -11058,7 +10617,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 8816,
    "role": "activate",
-   "name": "Myyn Longweed",
    "basis": "objective 15832 marker WorldLocation2 38007 (activate of 1)",
    "provenance": "derived"
   },
@@ -11083,7 +10641,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 8816,
    "role": "activate",
-   "name": "Webbed Victim",
    "basis": "objective 15829 marker WorldLocation2 37990 (activate of 1)",
    "provenance": "derived"
   },
@@ -11108,7 +10665,6 @@
    "respawn_time_ms": 0,
    "quest_id": 8816,
    "role": "receiver",
-   "name": "Myyn Longweed",
    "basis": "quest 8816 receiver location (WorldLocation2 38103)",
    "provenance": "derived"
   },
@@ -11133,7 +10689,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 8834,
    "role": "kill",
-   "name": "Dominion Tracker",
    "basis": "objective 16453 has no marker: around the quest giver 47363: guess",
    "provenance": "guess"
   },
@@ -11158,7 +10713,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 8834,
    "role": "kill",
-   "name": "Dominion Tracker",
    "basis": "objective 16453 has no marker: around the quest giver 47363: guess",
    "provenance": "guess"
   },
@@ -11183,7 +10737,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 8834,
    "role": "kill",
-   "name": "Dominion Tracking Lizard",
    "basis": "objective 16453 has no marker: around the quest giver 47363: guess",
    "provenance": "guess"
   },
@@ -11208,7 +10761,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 8986,
    "role": "activate",
-   "name": "Captured Scientist Egg Sac",
    "basis": "top-up to count 5 for objective 16186 (marker WorldLocation2 41062)",
    "provenance": "derived"
   },
@@ -11233,7 +10785,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 8986,
    "role": "activate",
-   "name": "Captured Scientist Egg Sac",
    "basis": "objective 16186 marker WorldLocation2 41062 (activate of 5)",
    "provenance": "derived"
   },
@@ -11258,7 +10809,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 8986,
    "role": "activate",
-   "name": "Captured Scientist Egg Sac",
    "basis": "top-up to count 5 for objective 16186 (marker WorldLocation2 41061)",
    "provenance": "derived"
   },
@@ -11283,7 +10833,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 8986,
    "role": "activate",
-   "name": "Captured Scientist Egg Sac",
    "basis": "top-up to count 5 for objective 16186 (marker WorldLocation2 41061)",
    "provenance": "derived"
   },
@@ -11308,7 +10857,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 8986,
    "role": "activate",
-   "name": "Captured Scientist Egg Sac",
    "basis": "objective 16186 marker WorldLocation2 41061 (activate of 5)",
    "provenance": "derived"
   },
@@ -11333,7 +10881,6 @@
    "respawn_time_ms": 0,
    "quest_id": 9744,
    "role": "giver",
-   "name": "Flaming Gourd",
    "basis": "quest 9744 giver at the first objective marker (WorldLocation2 49848)",
    "provenance": "derived"
   },
@@ -11358,7 +10905,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 9744,
    "role": "activate",
-   "name": "Burning Doll",
    "basis": "objective 18668 marker WorldLocation2 49848 (activate of 1)",
    "provenance": "derived"
   },
@@ -11383,7 +10929,6 @@
    "respawn_time_ms": 0,
    "quest_id": 9744,
    "role": "receiver",
-   "name": "Memory of the Burned",
    "basis": "quest 9744 receiver location (WorldLocation2 49856)",
    "provenance": "derived"
   },
@@ -11408,7 +10953,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 9798,
    "role": "kill",
-   "name": "Wrathbone",
    "basis": "objective 18782 has no marker: around the quest giver 68467: guess",
    "provenance": "guess"
   },
@@ -11433,7 +10977,6 @@
    "respawn_time_ms": 0,
    "quest_id": 9798,
    "role": "giver",
-   "name": "Protogames Recruiter",
    "basis": "quest 9798 giver at the receiver location of the quest it follows, 9763 (WorldLocation2 48518)",
    "provenance": "derived"
   },
@@ -11458,7 +11001,6 @@
    "respawn_time_ms": 0,
    "quest_id": 9838,
    "role": "receiver",
-   "name": "Freight Supervisor Lola",
    "basis": "beside the quest giver 68637 (no receiver location in Quest2): guess",
    "provenance": "guess"
   },
@@ -11483,7 +11025,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 9898,
    "role": "activate",
-   "name": "Jakke's Tour Grinder",
    "basis": "objective 18895 marker WorldLocation2 49460 (activate of 11)",
    "provenance": "derived"
   },
@@ -11508,7 +11049,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 9898,
    "role": "activate",
-   "name": "Durek Stonebreaker",
    "basis": "objective 18895 marker WorldLocation2 49460 (activate of 11)",
    "provenance": "derived"
   },
@@ -11533,7 +11073,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 9898,
    "role": "activate",
-   "name": "Dorian Walker",
    "basis": "objective 18895 marker WorldLocation2 49460 (activate of 11)",
    "provenance": "derived"
   },
@@ -11558,7 +11097,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 9898,
    "role": "activate",
-   "name": "Belle Walker",
    "basis": "objective 18895 marker WorldLocation2 49460 (activate of 11)",
    "provenance": "derived"
   },
@@ -11583,7 +11121,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 9898,
    "role": "activate",
-   "name": "Deadeye Brightland",
    "basis": "objective 18895 marker WorldLocation2 49460 (activate of 11)",
    "provenance": "derived"
   },
@@ -11608,7 +11145,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 9898,
    "role": "activate",
-   "name": "Judge Kain",
    "basis": "objective 18895 marker WorldLocation2 49460 (activate of 11)",
    "provenance": "derived"
   },
@@ -11633,7 +11169,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 9898,
    "role": "activate",
-   "name": "Avra Darkos",
    "basis": "objective 18895 marker WorldLocation2 49460 (activate of 11)",
    "provenance": "derived"
   },
@@ -11658,7 +11193,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 9898,
    "role": "activate",
-   "name": "Victor Lazarin",
    "basis": "objective 18895 marker WorldLocation2 49460 (activate of 11)",
    "provenance": "derived"
   },
@@ -11683,7 +11217,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 9898,
    "role": "activate",
-   "name": "Queen Myala Everstar",
    "basis": "objective 18895 marker WorldLocation2 49460 (activate of 11)",
    "provenance": "derived"
   },
@@ -11708,7 +11241,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 9898,
    "role": "activate",
-   "name": "Arwick Redleaf",
    "basis": "objective 18895 marker WorldLocation2 49460 (activate of 11)",
    "provenance": "derived"
   },
@@ -11733,7 +11265,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 9898,
    "role": "activate",
-   "name": "Sergeant Kara",
    "basis": "objective 18895 marker WorldLocation2 49460 (activate of 11)",
    "provenance": "derived"
   },
@@ -11758,7 +11289,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 9899,
    "role": "activate",
-   "name": "Beraxa's Tour Grinder",
    "basis": "objective 18897 marker WorldLocation2 49461 (activate of 1)",
    "provenance": "derived"
   },
@@ -11783,7 +11313,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 9900,
    "role": "activate",
-   "name": "Darak's Tour Grinder",
    "basis": "objective 18899 marker WorldLocation2 49463 (activate of 1)",
    "provenance": "derived"
   },
@@ -11808,7 +11337,6 @@
    "respawn_time_ms": 0,
    "quest_id": 10096,
    "role": "giver",
-   "name": "Professor Rhoda Wellspring",
    "basis": "quest 10096 giver at the first objective marker (WorldLocation2 50601)",
    "provenance": "derived"
   },
@@ -11833,7 +11361,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 10096,
    "role": "activate",
-   "name": "Mysterious Portal",
    "basis": "objective 19314 marker WorldLocation2 50601 (activate of 1)",
    "provenance": "derived"
   },
@@ -11858,7 +11385,6 @@
    "respawn_time_ms": 0,
    "quest_id": 3668,
    "role": "talk",
-   "name": "Scientist Lusk",
    "basis": "objective 4744 marker WorldLocation2 8857 (talk of 1)",
    "provenance": "derived"
   },
@@ -11883,7 +11409,6 @@
    "respawn_time_ms": 0,
    "quest_id": 3668,
    "role": "receiver",
-   "name": "Bartol Sunward",
    "basis": "quest 3668 receiver location (WorldLocation2 9121)",
    "provenance": "derived"
   },
@@ -11908,7 +11433,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 3668,
    "role": "activate",
-   "name": "Imprisoned Survivor",
    "basis": "top-up to count 5 for objective 4745 (marker WorldLocation2 8858)",
    "provenance": "derived"
   },
@@ -11933,7 +11457,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 3668,
    "role": "activate",
-   "name": "Imprisoned Survivor",
    "basis": "top-up to count 5 for objective 4745 (marker WorldLocation2 8858)",
    "provenance": "derived"
   },
@@ -11958,7 +11481,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 3668,
    "role": "activate",
-   "name": "Imprisoned Survivor",
    "basis": "top-up to count 5 for objective 4745 (marker WorldLocation2 8858)",
    "provenance": "derived"
   },
@@ -11983,7 +11505,6 @@
    "respawn_time_ms": 0,
    "quest_id": 3670,
    "role": "receiver",
-   "name": "Deadeye Brightland",
    "basis": "quest 3670 receiver location (WorldLocation2 29526)",
    "provenance": "derived"
   },
@@ -12008,7 +11529,6 @@
    "respawn_time_ms": 0,
    "quest_id": 3670,
    "role": "receiver",
-   "name": "Deadeye Brightland",
    "basis": "quest 3670 receiver location (WorldLocation2 29526)",
    "provenance": "derived"
   },
@@ -12033,7 +11553,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 3673,
    "role": "activate",
-   "name": "Signal Flare",
    "basis": "objective 4888 marker WorldLocation2 8867 (activate of 1)",
    "provenance": "derived"
   },
@@ -12058,7 +11577,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 3673,
    "role": "activate",
-   "name": "Signal Flare",
    "basis": "objective 4889 marker WorldLocation2 8868 (activate of 1)",
    "provenance": "derived"
   },
@@ -12083,7 +11601,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 3673,
    "role": "activate",
-   "name": "Signal Flare",
    "basis": "objective 4890 marker WorldLocation2 8869 (activate of 1)",
    "provenance": "derived"
   },
@@ -12108,7 +11625,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 3770,
    "role": "kill",
-   "name": "Captain Thokov",
    "basis": "objective 4869 has no marker: around the quest giver 16622: guess",
    "provenance": "guess"
   },
@@ -12133,7 +11649,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 3770,
    "role": "activate",
-   "name": "Skull's Eye Escape Pod Terminal",
    "basis": "objective 4871 has no marker: around the quest giver 16622: guess",
    "provenance": "guess"
   },
@@ -12158,7 +11673,6 @@
    "respawn_time_ms": 0,
    "quest_id": 3782,
    "role": "receiver",
-   "name": "Sergeant Kormak",
    "basis": "beside the quest giver 16622 (no receiver location in Quest2): guess",
    "provenance": "guess"
   },
@@ -12183,7 +11697,6 @@
    "respawn_time_ms": 0,
    "quest_id": 8944,
    "role": "receiver",
-   "name": "M.A.C.",
    "basis": "quest 8944 receiver location (WorldLocation2 43070)",
    "provenance": "derived"
   },
@@ -12208,7 +11721,6 @@
    "respawn_time_ms": 0,
    "quest_id": 8944,
    "role": "receiver",
-   "name": "M.A.C.",
    "basis": "quest 8944 receiver location (WorldLocation2 43070)",
    "provenance": "derived"
   },
@@ -12233,7 +11745,6 @@
    "respawn_time_ms": 0,
    "quest_id": 10065,
    "role": "receiver",
-   "name": "Explorer Wennie",
    "basis": "quest 10065 receiver location (WorldLocation2 50325)",
    "provenance": "derived"
   },
@@ -12258,7 +11769,6 @@
    "respawn_time_ms": 0,
    "quest_id": 10066,
    "role": "receiver",
-   "name": "Scientist Mikael",
    "basis": "quest 10066 receiver location (WorldLocation2 50325)",
    "provenance": "derived"
   },
@@ -12283,7 +11793,6 @@
    "respawn_time_ms": 0,
    "quest_id": 10067,
    "role": "receiver",
-   "name": "Settler Vales",
    "basis": "quest 10067 receiver location (WorldLocation2 50325)",
    "provenance": "derived"
   },
@@ -12308,7 +11817,6 @@
    "respawn_time_ms": 0,
    "quest_id": 5580,
    "role": "giver",
-   "name": "Kezrek Warbringer",
    "basis": "quest 5580 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 17902), after quest 5604",
    "provenance": "derived"
   },
@@ -12333,7 +11841,6 @@
    "respawn_time_ms": 0,
    "quest_id": 5623,
    "role": "giver",
-   "name": "Mondo Zax",
    "basis": "quest 5623 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 17901), after quest 5604",
    "provenance": "derived"
   },
@@ -12358,7 +11865,6 @@
    "respawn_time_ms": 0,
    "quest_id": 5713,
    "role": "giver",
-   "name": "Corporal Deraakh",
    "basis": "quest 5713 giver at the first objective marker (WorldLocation2 17896)",
    "provenance": "derived"
   },
@@ -12383,7 +11889,6 @@
    "respawn_time_ms": 0,
    "quest_id": 9166,
    "role": "receiver",
-   "name": "M.A.C.",
    "basis": "quest 9166 receiver location (WorldLocation2 43071)",
    "provenance": "derived"
   },
@@ -12408,7 +11913,6 @@
    "respawn_time_ms": 0,
    "quest_id": 9166,
    "role": "receiver",
-   "name": "M.A.C.",
    "basis": "quest 9166 receiver location (WorldLocation2 43071)",
    "provenance": "derived"
   },
@@ -12433,7 +11937,6 @@
    "respawn_time_ms": 0,
    "quest_id": 10084,
    "role": "receiver",
-   "name": "Scientist Trinix",
    "basis": "quest 10084 receiver location (WorldLocation2 50340)",
    "provenance": "derived"
   },
@@ -12458,7 +11961,6 @@
    "respawn_time_ms": 0,
    "quest_id": 10085,
    "role": "receiver",
-   "name": "Explorer Grubozz",
    "basis": "quest 10085 receiver location (WorldLocation2 50340)",
    "provenance": "derived"
   },
@@ -12483,7 +11985,6 @@
    "respawn_time_ms": 0,
    "quest_id": 10086,
    "role": "receiver",
-   "name": "Settler Decima",
    "basis": "quest 10086 receiver location (WorldLocation2 50340)",
    "provenance": "derived"
   },
@@ -12508,7 +12009,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6297,
    "role": "activate",
-   "name": "Infected Alchemist",
    "basis": "top-up to count 4 for objective 9666 (marker WorldLocation2 21385)",
    "provenance": "derived"
   },
@@ -12533,7 +12033,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6297,
    "role": "activate",
-   "name": "Infected Alchemist",
    "basis": "objective 9666 marker WorldLocation2 21385 (activate of 4)",
    "provenance": "derived"
   },
@@ -12558,7 +12057,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6297,
    "role": "activate",
-   "name": "Infected Alchemist",
    "basis": "top-up to count 4 for objective 9666 (marker WorldLocation2 21386)",
    "provenance": "derived"
   },
@@ -12583,7 +12081,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6297,
    "role": "activate",
-   "name": "Infected Alchemist",
    "basis": "objective 9666 marker WorldLocation2 21386 (activate of 4)",
    "provenance": "derived"
   },
@@ -12608,7 +12105,6 @@
    "respawn_time_ms": 0,
    "quest_id": 6304,
    "role": "giver",
-   "name": "Queen Myala Everstar",
    "basis": "quest 6304 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 22215), after quest 6302",
    "provenance": "derived"
   },
@@ -12633,7 +12129,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6306,
    "role": "activate",
-   "name": "Livingroot Mender",
    "basis": "objective 13587 marker WorldLocation2 21382 (activate of 1)",
    "provenance": "derived"
   },
@@ -12658,7 +12153,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6306,
    "role": "activate",
-   "name": "Livingroot Mender",
    "basis": "objective 13586 marker WorldLocation2 28342 (activate of 1)",
    "provenance": "derived"
   },
@@ -12683,7 +12177,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6306,
    "role": "activate",
-   "name": "Livingroot Mender",
    "basis": "objective 9685 marker WorldLocation2 28341 (activate of 1)",
    "provenance": "derived"
   },
@@ -12708,7 +12201,6 @@
    "respawn_time_ms": 0,
    "quest_id": 6308,
    "role": "giver",
-   "name": "Livingroot Keeper",
    "basis": "quest 6308 giver at the first objective marker (WorldLocation2 21485)",
    "provenance": "derived"
   },
@@ -12733,7 +12225,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6308,
    "role": "activate",
-   "name": "Fertile Ground",
    "basis": "top-up to count 3 for objective 9711 (marker WorldLocation2 21485)",
    "provenance": "derived"
   },
@@ -12758,7 +12249,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6308,
    "role": "activate",
-   "name": "Fertile Ground",
    "basis": "objective 9711 marker WorldLocation2 21485 (activate of 3)",
    "provenance": "derived"
   },
@@ -12783,7 +12273,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6308,
    "role": "activate",
-   "name": "Fertile Ground",
    "basis": "objective 9711 marker WorldLocation2 21486 (activate of 3)",
    "provenance": "derived"
   },
@@ -12808,7 +12297,6 @@
    "respawn_time_ms": 0,
    "quest_id": 6310,
    "role": "giver",
-   "name": "Arwick Redleaf",
    "basis": "quest 6310 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 21027), after quest 7540",
    "provenance": "derived"
   },
@@ -12833,7 +12321,6 @@
    "respawn_time_ms": 0,
    "quest_id": 6311,
    "role": "giver",
-   "name": "Victor Lazarin",
    "basis": "quest 6311 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 22268), after quest 7540",
    "provenance": "derived"
   },
@@ -12858,7 +12345,6 @@
    "respawn_time_ms": 0,
    "quest_id": 6312,
    "role": "receiver",
-   "name": "Queen Myala Everstar",
    "basis": "quest 6312 receiver location (WorldLocation2 21441)",
    "provenance": "derived"
   },
@@ -12883,7 +12369,6 @@
    "respawn_time_ms": 0,
    "quest_id": 7539,
    "role": "giver",
-   "name": "Vengeful Mender",
    "basis": "quest 7539 giver at the receiver location of the quest it follows, 8784 (WorldLocation2 22270)",
    "provenance": "derived"
   },
@@ -12908,7 +12393,6 @@
    "respawn_time_ms": 0,
    "quest_id": 7540,
    "role": "giver",
-   "name": "Elderoot",
    "basis": "quest 7540 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 40355), after quest 6302",
    "provenance": "derived"
   },
@@ -12933,7 +12417,6 @@
    "respawn_time_ms": 0,
    "quest_id": 8784,
    "role": "receiver",
-   "name": "Queen Myala Everstar",
    "basis": "quest 8784 receiver location (WorldLocation2 22270)",
    "provenance": "derived"
   },
@@ -12958,7 +12441,6 @@
    "respawn_time_ms": 0,
    "quest_id": 9439,
    "role": "giver",
-   "name": "The Caretaker",
    "basis": "quest 9439 giver at the first objective marker (WorldLocation2 45097)",
    "provenance": "derived"
   },
@@ -12983,7 +12465,6 @@
    "respawn_time_ms": 0,
    "quest_id": 9439,
    "role": "talk",
-   "name": "The Caretaker",
    "basis": "objective 18045 marker WorldLocation2 45097 (talk of 1)",
    "provenance": "derived"
   },
@@ -13008,7 +12489,6 @@
    "respawn_time_ms": 0,
    "quest_id": 9439,
    "role": "talk",
-   "name": "Artemis Zin",
    "basis": "objective 18066 marker WorldLocation2 45093 (talk of 1)",
    "provenance": "derived"
   },
@@ -13033,7 +12513,6 @@
    "respawn_time_ms": 0,
    "quest_id": 0,
    "role": "beacon",
-   "name": "HOLDOUT: Unruly Sentries",
    "basis": "holdout path mission 1356 beacon at the mission location (WorldLocation2 20068)",
    "provenance": "derived"
   },
@@ -13058,7 +12537,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5859,
    "role": "activate",
-   "name": "Eldan Security Node",
    "basis": "objective 8788 marker WorldLocation2 19961 (activate of 1)",
    "provenance": "derived"
   },
@@ -13083,7 +12561,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5859,
    "role": "activate",
-   "name": "Eldan Primary Access Hub",
    "basis": "objective 9019 marker WorldLocation2 19386 (activate of 1)",
    "provenance": "derived"
   },
@@ -13108,7 +12585,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5859,
    "role": "activate",
-   "name": "Eldan Security Node",
    "basis": "objective 16121 marker WorldLocation2 19384 (activate of 1)",
    "provenance": "derived"
   },
@@ -13133,7 +12609,6 @@
    "respawn_time_ms": 0,
    "quest_id": 5860,
    "role": "giver",
-   "name": "The Caretaker",
    "basis": "quest 5860 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 19614), after quest 5857",
    "provenance": "derived"
   },
@@ -13158,7 +12633,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5860,
    "role": "activate",
-   "name": "Eldan Control Panel",
    "basis": "objective 8789 marker WorldLocation2 19611 (activate of 1)",
    "provenance": "derived"
   },
@@ -13183,7 +12657,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5860,
    "role": "activate",
-   "name": "Eldan Control Panel",
    "basis": "objective 16123 marker WorldLocation2 19971 (activate of 1)",
    "provenance": "derived"
   },
@@ -13208,7 +12681,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5860,
    "role": "activate",
-   "name": "Eldan Control Panel",
    "basis": "objective 16124 marker WorldLocation2 19406 (activate of 1)",
    "provenance": "derived"
   },
@@ -13233,7 +12705,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5860,
    "role": "activate",
-   "name": "Eldan Control Panel",
    "basis": "objective 16125 marker WorldLocation2 19405 (activate of 1)",
    "provenance": "derived"
   },
@@ -13258,7 +12729,6 @@
    "respawn_time_ms": 0,
    "quest_id": 5861,
    "role": "receiver",
-   "name": "Artemis Zin",
    "basis": "quest 5861 receiver location (WorldLocation2 19615)",
    "provenance": "derived"
   },
@@ -13283,7 +12753,6 @@
    "respawn_time_ms": 0,
    "quest_id": 5861,
    "role": "receiver",
-   "name": "Artemis Zin",
    "basis": "quest 5861 receiver location (WorldLocation2 19615)",
    "provenance": "derived"
   },
@@ -13308,7 +12777,6 @@
    "respawn_time_ms": 0,
    "quest_id": 5861,
    "role": "receiver",
-   "name": "Artemis Zin",
    "basis": "quest 5861 receiver location (WorldLocation2 19615)",
    "provenance": "derived"
   },
@@ -13333,7 +12801,6 @@
    "respawn_time_ms": 0,
    "quest_id": 5861,
    "role": "receiver",
-   "name": "Artemis Zin",
    "basis": "quest 5861 receiver location (WorldLocation2 19615)",
    "provenance": "derived"
   },
@@ -13358,7 +12825,6 @@
    "respawn_time_ms": 0,
    "quest_id": 5865,
    "role": "giver",
-   "name": "Artemis Zin",
    "basis": "quest 5865 giver at the receiver location of the quest it follows, 8826 (WorldLocation2 19615)",
    "provenance": "derived"
   },
@@ -13383,7 +12849,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5907,
    "role": "activate",
-   "name": "DATACUBE: Skeletal Catalyst",
    "basis": "objective 8884 has no marker: around the quest giver 26199: guess",
    "provenance": "guess"
   },
@@ -13408,7 +12873,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5918,
    "role": "activate",
-   "name": "A37 Augmentor",
    "basis": "objective 9002 has no marker: around the quest giver 26200: guess",
    "provenance": "guess"
   },
@@ -13433,7 +12897,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5959,
    "role": "activate",
-   "name": "Skeech Brawler",
    "basis": "objective 9024 marker WorldLocation2 20018 (activate of 6)",
    "provenance": "derived"
   },
@@ -13458,7 +12921,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5959,
    "role": "activate",
-   "name": "Skeech Brawler",
    "basis": "objective 9024 marker WorldLocation2 20019 (activate of 6)",
    "provenance": "derived"
   },
@@ -13483,7 +12945,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5959,
    "role": "activate",
-   "name": "Skeech Shaman",
    "basis": "objective 9024 marker WorldLocation2 20020 (activate of 6)",
    "provenance": "derived"
   },
@@ -13508,7 +12969,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5959,
    "role": "activate",
-   "name": "Skeech Shaman",
    "basis": "objective 9024 marker WorldLocation2 20019 (activate of 6)",
    "provenance": "derived"
   },
@@ -13533,7 +12993,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5959,
    "role": "activate",
-   "name": "Eldan Chest",
    "basis": "objective 9023 marker WorldLocation2 19986 (activate of 1)",
    "provenance": "derived"
   },
@@ -13558,7 +13017,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5959,
    "role": "activate",
-   "name": "Skeech Hag",
    "basis": "objective 9024 marker WorldLocation2 20020 (activate of 6)",
    "provenance": "derived"
   },
@@ -13583,7 +13041,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5959,
    "role": "activate",
-   "name": "Eldan Access Key Fragment",
    "basis": "objective 9024 marker WorldLocation2 20018 (activate of 6)",
    "provenance": "derived"
   },
@@ -13608,7 +13065,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5960,
    "role": "activate",
-   "name": "Skeech Burrow",
    "basis": "objective 9032 marker WorldLocation2 20020 (activate of 5)",
    "provenance": "derived"
   },
@@ -13633,7 +13089,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5960,
    "role": "activate",
-   "name": "Skeech Burrow",
    "basis": "top-up to count 5 for objective 9032 (marker WorldLocation2 20018)",
    "provenance": "derived"
   },
@@ -13658,7 +13113,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5960,
    "role": "activate",
-   "name": "Skeech Burrow",
    "basis": "objective 9032 marker WorldLocation2 20018 (activate of 5)",
    "provenance": "derived"
   },
@@ -13683,7 +13137,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5960,
    "role": "activate",
-   "name": "Skeech Burrow",
    "basis": "top-up to count 5 for objective 9032 (marker WorldLocation2 20019)",
    "provenance": "derived"
   },
@@ -13708,7 +13161,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 5960,
    "role": "activate",
-   "name": "Skeech Burrow",
    "basis": "objective 9032 marker WorldLocation2 20019 (activate of 5)",
    "provenance": "derived"
   },
@@ -13733,7 +13185,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 6609,
    "role": "activate",
-   "name": "Eldan Artifact",
    "basis": "objective 10397 has no marker: around the quest giver 30240: guess",
    "provenance": "guess"
   },
@@ -13758,7 +13209,6 @@
    "respawn_time_ms": 0,
    "quest_id": 9034,
    "role": "receiver",
-   "name": "M.A.C.",
    "basis": "quest 9034 receiver location (WorldLocation2 43069)",
    "provenance": "derived"
   },
@@ -13783,7 +13233,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 7057,
    "role": "activate",
-   "name": "Departures Terminal: Crimson Isle",
    "basis": "objective 19192 marker WorldLocation2 26122 (activate of 2)",
    "provenance": "derived"
   },
@@ -13808,7 +13257,6 @@
    "respawn_time_ms": 60000,
    "quest_id": 7057,
    "role": "activate",
-   "name": "Departures Terminal: Levian Bay",
    "basis": "objective 19192 marker WorldLocation2 26123 (activate of 2)",
    "provenance": "derived"
   },
@@ -13833,7 +13281,6 @@
    "respawn_time_ms": 0,
    "quest_id": 7057,
    "role": "talk",
-   "name": "Artemis Zin",
    "basis": "objective 16131 marker WorldLocation2 40658 (talk of 1)",
    "provenance": "derived"
   },
@@ -13858,7 +13305,6 @@
    "respawn_time_ms": 0,
    "quest_id": 7057,
    "role": "giver",
-   "name": "Axis Pheydra",
    "basis": "quest 7057 giver at the receiver location of the quest it follows, 7018 (WorldLocation2 41413)",
    "provenance": "derived"
   },
@@ -13883,7 +13329,6 @@
    "respawn_time_ms": 0,
    "quest_id": 7057,
    "role": "talk",
-   "name": "Chancellor Juro Takigurian",
    "basis": "objective 19198 marker WorldLocation2 46190 (talk of 1)",
    "provenance": "derived"
   }

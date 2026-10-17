@@ -12,7 +12,12 @@ defmodule BezgelorWorld.GuessTest do
   @closing "Remember something different? /c remember <what you remember>"
 
   defp northern_wilds_zone do
-    {id, _} = Guesses.all()["zones"] |> Enum.find(fn {_id, name} -> name == "Northern Wilds" end)
+    {id, _} =
+      Guesses.all()["zones"]
+      |> Enum.find(fn {_id, rated_id} ->
+        BezgelorData.Names.name(:zone, rated_id) == "Northern Wilds"
+      end)
+
     String.to_integer(id)
   end
 

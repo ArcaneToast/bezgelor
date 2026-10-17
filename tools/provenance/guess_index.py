@@ -62,6 +62,42 @@ def load(path):
         return json.load(f)
 
 
+# The committed index must not carry the client's text: a name is stored as the text id
+# `texts.json` keys it by, and `BezgelorData.Names` resolves it at load. Our own text (a design
+# label, a basis/citation) is kept as the string. `ref(value)` is the one place that decides.
+_TEXTS = None
+_TEXT_IDS = None
+
+
+def texts():
+    global _TEXTS
+    if _TEXTS is None:
+        _TEXTS = load(os.path.join(DATA, 'texts.json'))['texts']
+    return _TEXTS
+
+
+def text_id(value):
+    """The text id whose string is `value`, or None when the client text has no such value."""
+    global _TEXT_IDS
+    if _TEXT_IDS is None:
+        _TEXT_IDS = {}
+        for k, v in texts().items():
+            if isinstance(v, str):
+                prev = _TEXT_IDS.get(v)
+                if prev is None or int(k) < prev:
+                    _TEXT_IDS[v] = int(k)  # several ids may share a string: the smallest is stable
+    return _TEXT_IDS.get(value)
+
+
+def ref(value):
+    """`value` as the index stores it: `{"text_id": N}` when it is the client's text, else the
+    string itself (our own label). `None` stays `None`."""
+    if value is None:
+        return None
+    tid = text_id(value)
+    return {'text_id': tid} if tid is not None else value
+
+
 def clip(s, n=MAX_BASIS):
     s = re.sub(r'\s+', ' ', s or '').strip()
     s = re.sub(r'\[[A-Z]{1,4}\]:?\s*', '', s)   # source keys such as [BW] mean nothing to a player
@@ -71,6 +107,15 @@ def clip(s, n=MAX_BASIS):
         if parts:
             s = ' '.join(parts)
     return s if len(s) <= n else s[:n - 3].rstrip() + '...'
+
+
+def own_basis(own, inherited):
+    """A record's own basis when it says something, else the inherited one. A basis that is only a
+    client string (a phase label such as "Opening", not a reason) is not a basis: the index must
+    carry no client text, so the inherited basis is used instead."""
+    if not (isinstance(own, str) and own.strip()):
+        return inherited
+    return inherited if text_id(own) is not None else own
 
 
 def ids_of(o):
@@ -272,12 +317,26 @@ def build():
     names = [z[0] for z in fm.ZONES]
     zone_of = fm.zone_resolver(ours, set(names))
 
+    def name_of(zid):
+        return ours.text(ours.zones[zid]['name_text_id']) if zid in ours.zones else None
+
+    # A rated zone is the fidelity map's ZONES entry, by name. The index stores its WorldZone id,
+    # not its name (the name is the client's text; `BezgelorData.Names.name(:zone, id)` resolves
+    # it). The canonical id is the smallest WorldZone named like the map's that is the outermost
+    # of its same-named chain (its parent has another name); a sub-zone maps to it.
+    rated_names = {z[0] for z in fm.ZONES}
+    canonical = {}
+    for zid in sorted(ours.zones):
+        n = name_of(zid)
+        if n in rated_names and name_of(ours.zones[zid].get('parent_zone_id')) != n:
+            canonical.setdefault(n, zid)
     zones = {}
     for zid in sorted(ours.zones):
         n = zone_of(zid)
-        if n:
-            zones[str(zid)] = n
-    rated = {z[0]: {'level': z[2], 'kind': z[1]} for z in fm.ZONES}
+        if n in canonical:
+            zones[str(zid)] = canonical[n]
+    rated = {str(canonical[z[0]]): {'level': z[2], 'kind': z[1]}
+             for z in fm.ZONES if z[0] in canonical}
 
     levels_by_slug = {e['slug']: e for e in ir.LEVELS + [ir.WORLD_BOSS]}
 
@@ -296,7 +355,9 @@ def build():
             if not slug:
                 continue
             meta = levels_by_slug.get(slug)
-            rec = {'name': inst.get('name'), 'kind': inst.get('kind'), 'world_id': inst.get('world_id')}
+            # The instance's name is client text (its World's localizedTextIdName or its own): store
+            # the text id, not the string (BezgelorData.Names resolves it).
+            rec = {'name': ref(inst.get('name')), 'kind': inst.get('kind'), 'world_id': inst.get('world_id')}
             if meta:
                 rec['level'] = instance_level(meta)
                 if meta.get('level_override'):
@@ -314,12 +375,12 @@ def build():
                     ids = own or ids
                     name = o.get('name') if isinstance(o.get('name'), str) else None
                     label = name or label
-                    b = o.get('basis') if isinstance(o.get('basis'), str) and o.get('basis').strip() else basis
+                    b = own_basis(o.get('basis'), basis)
                     if o.get('provenance') == 'guess' and ids and not in_spawns:
                         for cid in ids:
                             e = entry(cid)
                             e.setdefault('instance', slug)
-                            what = name or 'the fight as a whole'
+                            what = ref(name) if name else 'the fight as a whole'
                             e['guesses'].append({'what': what, 'basis': clip(b)})
                     for k, v in o.items():
                         walk(v, ids, label, b, in_spawns or k == 'spawns')
@@ -333,9 +394,9 @@ def build():
                 for cid in ids_of(e):
                     c = entry(cid)
                     c['instance'] = slug
-                    c['encounter'] = e.get('name') or e.get('id')
+                    c['encounter'] = ref(e.get('name')) if e.get('name') else e.get('id')
                     if e.get('name'):
-                        c['name'] = e['name']
+                        c['name'] = ref(e['name'])
 
     # quest spawns we placed ourselves
     for sp in load(os.path.join(DATA, 'designed_spawns.json'))['spawns']:
@@ -345,7 +406,7 @@ def build():
             placed[cid][0] += sp.get('provenance') == 'guess'
             if sp.get('provenance') == 'guess':
                 e = entry(cid)
-                e.setdefault('name', sp.get('name'))
+                e.setdefault('name', ref(sp.get('name')))
                 e.setdefault('quest_spawn', True)
 
     # the creatures that already had a purpose before the open-world pass (a fight, a quest spawn,
@@ -395,7 +456,7 @@ def build():
         e = creatures[cid]
         seen, kept = set(), []
         for g in e.pop('guesses'):
-            key = (g['what'], g.get('basis'))
+            key = (json.dumps(g['what'], sort_keys=True), g.get('basis'))
             if key in seen:
                 continue
             seen.add(key)
@@ -410,9 +471,9 @@ def build():
             e['placed'] = [n_guessed, n_total]
         if 'name' not in e and cid in pre_existing:
             cr = ours.creatures.get(cid)
-            name = cr and ours.text(cr.get('name_text_id'))
-            if name:
-                e['name'] = name
+            if cr and ours.text(cr.get('name_text_id')):
+                # the creature's own text: its id, so the file carries no client string
+                e['name'] = {'text_id': cr['name_text_id']}
         out_creatures[str(cid)] = e
 
     # vendors whose stock is our own choice: the records labelled guess (the others carry the list of an

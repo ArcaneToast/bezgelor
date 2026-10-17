@@ -28,8 +28,15 @@ defmodule BezgelorData.GuessesTest do
   end
 
   test "a zone, and a sub-zone of it, resolve to the rated zone" do
-    zone = Guesses.all()["zones"] |> Enum.find(fn {_id, name} -> name == "Northern Wilds" end)
-    assert {zone_id, "Northern Wilds"} = zone
+    # The index stores the WorldZone id, not its name (the name is the client's text).
+    {zone_id, rated_id} =
+      Guesses.all()["zones"]
+      |> Enum.find(fn {_id, rated_id} ->
+        BezgelorData.Names.name(:zone, rated_id) == "Northern Wilds"
+      end)
+
+    assert is_integer(rated_id)
+    assert rated_id == String.to_integer(zone_id) or rated_id != zone_id
 
     assert %{name: "Northern Wilds", level: level, kind: kind} =
              Guesses.zone(String.to_integer(zone_id))

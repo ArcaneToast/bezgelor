@@ -9,6 +9,12 @@ defmodule BezgelorData.Guesses do
   Markdown. It is read into `:persistent_term` when the data application starts (`load/0`) and
   read from there; a missing or broken file leaves an empty index and a warning, never a crash.
 
+  The committed index carries no client text: a name is stored as the text id
+  `texts.json` keys it by (`{"text_id": N}`) or as a zone id, and `BezgelorData.Names`
+  resolves it here, at load. So `zone/1`, `instance/1` and `creature/1` return the same
+  names as before whether or not the extracted client data is present (a placeholder when
+  it is absent).
+
   Maps keep their JSON (string) keys.
   """
 
@@ -76,9 +82,10 @@ defmodule BezgelorData.Guesses do
   def zone(nil), do: nil
 
   def zone(zone_id) do
-    with name when is_binary(name) <- Map.get(index()["zones"], to_string(zone_id)),
-         %{"level" => level, "kind" => kind} <- Map.get(index()["rated_zones"], name) do
-      %{name: name, level: level, kind: kind}
+    with rated_id when is_integer(rated_id) <- Map.get(index()["zones"], to_string(zone_id)),
+         %{"level" => level, "kind" => kind} <-
+           Map.get(index()["rated_zones"], to_string(rated_id)) do
+      %{name: BezgelorData.Names.name(:zone, rated_id), level: level, kind: kind}
     else
       _ -> nil
     end
@@ -87,7 +94,13 @@ defmodule BezgelorData.Guesses do
   @doc "A rated instance by slug: `%{name, kind, level, world_id, creature_levels}` (string keys), or nil."
   @spec instance(String.t() | nil) :: map() | nil
   def instance(nil), do: nil
-  def instance(slug), do: Map.get(index()["instances"], slug)
+
+  def instance(slug) do
+    case Map.get(index()["instances"], slug) do
+      nil -> nil
+      info -> Map.put(info, "name", resolve(info["name"]))
+    end
+  end
 
   @doc """
   The labelled guesses about a creature: `%{name, instance, encounter, guesses: [%{"what", "basis"}],
@@ -101,10 +114,33 @@ defmodule BezgelorData.Guesses do
 
   def creature(creature_id) do
     case Map.get(index()["creatures"], to_string(creature_id)) do
-      nil -> nil
-      info -> Map.put(info, "guesses", fill_basis(info["guesses"], index()["loot_basis"]))
+      nil ->
+        nil
+
+      info ->
+        info
+        |> Map.put(
+          "guesses",
+          info["guesses"] |> fill_basis(index()["loot_basis"]) |> resolve_what()
+        )
+        |> resolve_creature_names()
     end
   end
+
+  # The creature's own name (from the client's Creature2 text id) and its encounter's name
+  # (`name_ref` of the instance record, or a record id): resolved here, at load.
+  defp resolve_creature_names(info) do
+    info
+    |> maybe_put("name", resolve(info["name"]))
+    |> maybe_put("encounter", resolve(info["encounter"]))
+  end
+
+  defp maybe_put(map, _key, nil), do: map
+  defp maybe_put(map, key, value), do: Map.put(map, key, value)
+
+  # A stored name: `{"text_id": N}` resolves through the client's text; a plain string is our own.
+  defp resolve(%{"text_id" => text_id}), do: BezgelorData.Names.text(text_id)
+  defp resolve(value), do: value
 
   defp fill_basis(guesses, loot_basis) when is_list(guesses) do
     if loot_basis do
@@ -119,6 +155,13 @@ defmodule BezgelorData.Guesses do
   end
 
   defp fill_basis(guesses, _loot_basis), do: guesses
+
+  # Each guess names what it is about ("drops", a spell's name, the fight): a client spell name is
+  # stored as a text id and resolved here.
+  defp resolve_what(guesses) when is_list(guesses),
+    do: Enum.map(guesses, &Map.put(&1, "what", resolve(&1["what"])))
+
+  defp resolve_what(guesses), do: guesses
 
   @doc "Is what this vendor sells our own choice (not confirmed by an archived retail page)?"
   @spec vendor_guessed?(non_neg_integer() | nil) :: boolean()

@@ -4,161 +4,161 @@
   {
    "plug_item_id": 19,
    "residence_info_id": 1,
-   "name": "House Small Square Foundation",
+   "name_text_id": 61081,
    "provenance": "derived",
    "basis": "HousingResidenceInfo 1: its inside/outside WorldLocation2 is in world 666, one of the plug's worldIdPlug."
   },
   {
    "plug_item_id": 37,
    "residence_info_id": 7,
-   "name": "House Medium Turn Foundation",
+   "name_text_id": 65435,
    "provenance": "derived",
    "basis": "HousingResidenceInfo 7: its inside/outside WorldLocation2 is in world 685, one of the plug's worldIdPlug."
   },
   {
    "plug_item_id": 38,
    "residence_info_id": 8,
-   "name": "House Medium Turn 2-Story Foundation",
+   "name_text_id": 65436,
    "provenance": "derived",
    "basis": "HousingResidenceInfo 8: its inside/outside WorldLocation2 is in world 686, one of the plug's worldIdPlug."
   },
   {
    "plug_item_id": 80,
    "residence_info_id": 11,
-   "name": "Cozy Granok House",
+   "name_text_id": 191062,
    "provenance": "derived",
    "basis": "HousingResidenceInfo 11: its inside/outside WorldLocation2 is in world 1266, 1273, 1276, 1277, one of the plug's worldIdPlug."
   },
   {
    "plug_item_id": 83,
    "residence_info_id": 14,
-   "name": "Cozy Aurin House",
+   "name_text_id": 192395,
    "provenance": "derived",
    "basis": "HousingResidenceInfo 14: its inside/outside WorldLocation2 is in world 1274, 1275, 1281, 1294, one of the plug's worldIdPlug."
   },
   {
    "plug_item_id": 86,
    "residence_info_id": 17,
-   "name": "Spacious Exile Human House",
+   "name_text_id": 193187,
    "provenance": "derived",
    "basis": "HousingResidenceInfo 17: its inside/outside WorldLocation2 is in world 1279, 1282, 1283, 1284, one of the plug's worldIdPlug."
   },
   {
    "plug_item_id": 125,
    "residence_info_id": 11,
-   "name": "Granok House",
+   "name_text_id": 292861,
    "provenance": "derived",
    "basis": "HousingResidenceInfo 11: its inside/outside WorldLocation2 is in world 1266, 1273, 1276, 1277, one of the plug's worldIdPlug."
   },
   {
    "plug_item_id": 291,
    "residence_info_id": 27,
-   "name": "Spacious Granok House",
+   "name_text_id": 333261,
    "provenance": "derived",
    "basis": "HousingResidenceInfo 27: its inside/outside WorldLocation2 is in world 2131, one of the plug's worldIdPlug."
   },
   {
    "plug_item_id": 292,
    "residence_info_id": 28,
-   "name": "Cozy Exile Human House",
+   "name_text_id": 333399,
    "provenance": "derived",
    "basis": "HousingResidenceInfo 28: its inside/outside WorldLocation2 is in world 2138, one of the plug's worldIdPlug."
   },
   {
    "plug_item_id": 293,
    "residence_info_id": 22,
-   "name": "Cozy Cassian House",
+   "name_text_id": 334696,
    "provenance": "derived",
    "basis": "HousingResidenceInfo 22: its inside/outside WorldLocation2 is in world 1928, one of the plug's worldIdPlug."
   },
   {
    "plug_item_id": 294,
    "residence_info_id": 18,
-   "name": "Cozy Draken House",
+   "name_text_id": 334697,
    "provenance": "derived",
    "basis": "HousingResidenceInfo 18: its inside/outside WorldLocation2 is in world 1830, one of the plug's worldIdPlug."
   },
   {
    "plug_item_id": 295,
    "residence_info_id": 19,
-   "name": "Cozy Chua House",
+   "name_text_id": 334698,
    "provenance": "derived",
    "basis": "HousingResidenceInfo 19: its inside/outside WorldLocation2 is in world 1829, one of the plug's worldIdPlug."
   },
   {
    "plug_item_id": 296,
    "residence_info_id": 23,
-   "name": "Spacious Chua House",
+   "name_text_id": 334699,
    "provenance": "derived",
    "basis": "HousingResidenceInfo 23: its inside/outside WorldLocation2 is in world 1937, one of the plug's worldIdPlug."
   },
   {
    "plug_item_id": 297,
    "residence_info_id": 26,
-   "name": "Spacious Aurin House",
+   "name_text_id": 334701,
    "provenance": "derived",
    "basis": "HousingResidenceInfo 26: its inside/outside WorldLocation2 is in world 2121, one of the plug's worldIdPlug."
   },
   {
    "plug_item_id": 298,
    "residence_info_id": 20,
-   "name": "Spacious Cassian House",
+   "name_text_id": 334703,
    "provenance": "derived",
    "basis": "HousingResidenceInfo 20: its inside/outside WorldLocation2 is in world 1919, one of the plug's worldIdPlug."
   },
   {
    "plug_item_id": 299,
    "residence_info_id": 21,
-   "name": "Spacious Draken House",
+   "name_text_id": 334704,
    "provenance": "derived",
    "basis": "HousingResidenceInfo 21: its inside/outside WorldLocation2 is in world 1923, one of the plug's worldIdPlug."
   },
   {
    "plug_item_id": 367,
    "residence_info_id": 25,
-   "name": "Spaceship",
+   "name_text_id": 397214,
    "provenance": "derived",
    "basis": "HousingResidenceInfo 25: its inside/outside WorldLocation2 is in world 1995, one of the plug's worldIdPlug."
   },
   {
    "plug_item_id": 398,
    "residence_info_id": 28,
-   "name": "Small Human House",
+   "name_text_id": 411490,
    "provenance": "derived",
    "basis": "HousingResidenceInfo 28: its inside/outside WorldLocation2 is in world 2138, one of the plug's worldIdPlug."
   },
   {
    "plug_item_id": 530,
    "residence_info_id": 32,
-   "name": "Underground Bunker",
+   "name_text_id": 641350,
    "provenance": "derived",
    "basis": "HousingResidenceInfo 32: its inside/outside WorldLocation2 is in world 3175, one of the plug's worldIdPlug."
   },
   {
    "plug_item_id": 534,
    "residence_info_id": 34,
-   "name": "Black Hole",
+   "name_text_id": 680157,
    "provenance": "derived",
    "basis": "HousingResidenceInfo 34: its inside/outside WorldLocation2 is in world 3343, one of the plug's worldIdPlug."
   },
   {
    "plug_item_id": 543,
    "residence_info_id": 35,
-   "name": "Osun House",
+   "name_text_id": 700872,
    "provenance": "derived",
    "basis": "HousingResidenceInfo 35: its inside/outside WorldLocation2 is in world 3408, one of the plug's worldIdPlug."
   },
   {
    "plug_item_id": 554,
    "residence_info_id": 37,
-   "name": "Bird House",
+   "name_text_id": 748169,
    "provenance": "derived",
    "basis": "HousingResidenceInfo 37: its inside/outside WorldLocation2 is in world 3461, one of the plug's worldIdPlug."
   },
   {
    "plug_item_id": 557,
    "residence_info_id": 38,
-   "name": "Royal Piglet",
+   "name_text_id": 758971,
    "provenance": "derived",
    "basis": "HousingResidenceInfo 38: its inside/outside WorldLocation2 is in world 3509, one of the plug's worldIdPlug."
   }

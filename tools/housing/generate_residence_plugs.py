@@ -74,7 +74,6 @@ def main():
 
     records = []
     for p in sorted(plugs, key=lambda p: p['ID']):
-        name = texts.get(str(p['localizedTextIdName']), '')
         worlds = {p['worldIdPlug%02d' % i] for i in range(4)} - {0}
         linked = [r for r in infos if worlds & worlds_of_info(r)]
         if len(linked) != 1:
@@ -99,7 +98,8 @@ def main():
         f.write('\n')
     print('%d house plugs -> %s' % (len(records), args.out))
     for r in records:
-        print('  %4d %-28s -> %d (%s)' % (r['plug_item_id'], name, r['residence_info_id'], r['provenance']))
+        print('  %4d %-28s -> %d (%s)' % (r['plug_item_id'], texts.get(str(r['name_text_id']), ''),
+                                         r['residence_info_id'], r['provenance']))
 
 
 if __name__ == '__main__':
