@@ -1,0 +1,1964 @@
+{
+  "meta": {
+    "command": "cd apps/bezgelor_world && SWEEP_ZONE=everstar_grove LIMIT_HEAVY=1 ../../scripts/limited.sh mix test test/e2e/coverage_sweep_test.exs --include sweep",
+    "scope": "everstar_grove",
+    "date": "2026-10-17",
+    "commit": "e239e0a0",
+    "budget_s": 240,
+    "oracle": "no (SWEEP_ORACLE=1 turns it on)"
+  },
+  "summary": {
+    "seconds": 747.7,
+    "pass": 23,
+    "fail": 1,
+    "skipped": 12,
+    "runs": 36,
+    "by_zone": {
+      "everstar_grove": {
+        "pass": 23,
+        "fail": 1,
+        "skipped": 12,
+        "runs": 36
+      }
+    },
+    "failure_reasons": [
+      {
+        "key": "achieved",
+        "quests": 1,
+        "quest_ids": [
+          7540
+        ],
+        "example": "quest still in state 1 after the objectives (progress 0, 0)"
+      }
+    ],
+    "skip_reasons": [
+      {
+        "reason": "statically blocked by the audit: accept_prereq_unsatisfiable",
+        "runs": 5
+      },
+      {
+        "reason": "cannot plan: no place in zone N",
+        "runs": 3
+      },
+      {
+        "reason": "no place in zone N (no marker, exit or live spawn there)",
+        "runs": 3
+      },
+      {
+        "reason": "cannot plan: prerequisite N is still unmet after seeding its conditions",
+        "runs": 1
+      },
+      {
+        "reason": "no live quest giver and not a communicator quest",
+        "runs": 1
+      },
+      {
+        "reason": "statically blocked by the audit: accept_prereq_unsatisfiable, target_no_spawn",
+        "runs": 1
+      }
+    ]
+  },
+  "schema": "bezgelor.coverage_sweep.v1",
+  "results": [
+    {
+      "status": "pass",
+      "level": 3,
+      "title": "Nature's Uprising",
+      "zone": "everstar_grove",
+      "objectives": [
+        {
+          "count": 7,
+          "id": 9658,
+          "index": 0,
+          "status": "pass",
+          "type": 8,
+          "text": "Kill $m(creature=27876) and $m(creature=29976)",
+          "plan": "kill",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1000 of 1000 after 7 kills"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 4,
+          "id": 9659,
+          "index": 1,
+          "status": "pass",
+          "type": 12,
+          "text": "Rescue Exiles from $m(creature=27768)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "4 of 4 after 4 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            },
+            {
+              "name": "no_double_count",
+              "status": "pass",
+              "detail": "a second activation of the same unit (27768) did not count (1 -> 1)"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 16132,
+          "index": 2,
+          "status": "skipped",
+          "type": 5,
+          "text": null,
+          "plan": "unsupported",
+          "checks": [
+            {
+              "name": "objective",
+              "status": "skipped",
+              "detail": "undriven hidden objective: completes with the quest"
+            }
+          ]
+        }
+      ],
+      "faction": "exile",
+      "quest": 6296,
+      "duration_s": 73.5,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Fenra Skytree (27755)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 990 {-741, -908, -2290}: now at {-739, -907, -2290}, server said []",
+        "teleport to world 990 {-714, -902, -2268}: now at {-712, -901, -2268}, server said []",
+        "teleport to world 990 {-716, -901, -2261}: now at {-714, -900, -2261}, server said []",
+        "teleport to world 990 {-720, -901, -2257}: now at {-718, -900, -2257}, server said []",
+        "teleport to world 990 {-735, -919, -2349}: now at {-733, -918, -2349}, server said []",
+        "teleport to world 990 {-684, -899, -2257}: now at {-682, -898, -2257}, server said []",
+        "teleport to world 990 {-699, -917, -2348}: now at {-697, -916, -2348}, server said []",
+        "teleport to world 990 {-735, -913, -2322}: now at {-733, -912, -2322}, server said []",
+        "teleport to world 990 {-737, -932, -2421}: now at {-735, -931, -2421}, server said []",
+        "teleport to world 990 {-781, -929, -2440}: now at {-779, -928, -2440}, server said []",
+        "teleport to world 990 {-759, -939, -2483}: now at {-757, -938, -2483}, server said []",
+        "teleport to world 990 {-475, -989, -2717}: now at {-473, -988, -2717}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "skipped",
+      "level": 3,
+      "title": "Combating the Contagion",
+      "zone": "everstar_grove",
+      "objectives": [],
+      "faction": "exile",
+      "quest": 6297,
+      "duration_s": 0.0,
+      "checks": [
+        {
+          "name": "setup",
+          "status": "skipped",
+          "detail": "statically blocked by the audit: accept_prereq_unsatisfiable"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "notes": [],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 3,
+      "title": "Living Batteries",
+      "zone": "everstar_grove",
+      "objectives": [
+        {
+          "count": 4,
+          "id": 9670,
+          "index": 0,
+          "status": "pass",
+          "type": 32,
+          "text": "Collect $m(vitem=86)",
+          "plan": "mixed",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "4 of 4 after 4 kills"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "exile",
+      "quest": 6298,
+      "duration_s": 21.0,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted by communicator"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        7499,
+        8804
+      ],
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
+      "notes": [
+        "teleport to world 990 {29, -912, -3705}: now at {31, -911, -3705}, server said []",
+        "teleport to world 990 {4, -899, -3625}: now at {6, -898, -3625}, server said []",
+        "teleport to world 990 {-105, -921, -3609}: now at {-103, -920, -3609}, server said []",
+        "teleport to world 990 {-183, -914, -3619}: now at {-181, -913, -3619}, server said []",
+        "teleport to world 990 {-422, -893, -3267}: now at {-420, -892, -3267}, server said []"
+      ],
+      "server_problems": [
+        "[Challenge] Character 85 activate 400 refused: not at the start location"
+      ],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 3,
+      "title": "Root Resuscitation",
+      "zone": "everstar_grove",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 9673,
+          "index": 0,
+          "status": "pass",
+          "type": 14,
+          "text": "Power the $(creature=34415)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 9674,
+          "index": 1,
+          "status": "pass",
+          "type": 14,
+          "text": "Power the $(creature=34414)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "exile",
+      "quest": 6301,
+      "duration_s": 21.0,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Victor Lazarin (27725)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        6298
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 990 {-422, -893, -3267}: now at {-420, -892, -3267}, server said []",
+        "teleport to world 990 {-221, -911, -3184}: now at {-219, -910, -3184}, server said []",
+        "teleport to world 990 {-268, -912, -3112}: now at {-266, -911, -3112}, server said []",
+        "teleport to world 990 {-422, -893, -3267}: now at {-420, -892, -3267}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 3,
+      "title": "Waking Elderoot",
+      "zone": "everstar_grove",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 9675,
+          "index": 0,
+          "status": "pass",
+          "type": 12,
+          "text": "Access the $(creature=28080)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 15731,
+          "index": 1,
+          "status": "skipped",
+          "type": 5,
+          "text": null,
+          "plan": "unsupported",
+          "checks": [
+            {
+              "name": "objective",
+              "status": "skipped",
+              "detail": "undriven hidden objective: completes with the quest"
+            }
+          ]
+        }
+      ],
+      "faction": "exile",
+      "quest": 6302,
+      "duration_s": 15.3,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Victor Lazarin (27725)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        6301
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 990 {-422, -893, -3267}: now at {-420, -892, -3267}, server said []",
+        "teleport to world 990 {-395, -886, -3259}: now at {-393, -885, -3259}, server said []",
+        "teleport to world 990 {-366, -869, -3269}: now at {-364, -868, -3269}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 3,
+      "title": "The Serum is the Life",
+      "zone": "everstar_grove",
+      "objectives": [
+        {
+          "count": 3,
+          "id": 9908,
+          "index": 0,
+          "status": "pass",
+          "type": 32,
+          "text": "Extract $(vitem=108)",
+          "plan": "mixed",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "3 of 3 after 3 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            },
+            {
+              "name": "no_double_count",
+              "status": "pass",
+              "detail": "a second activation of the same unit (50876) did not count (1 -> 1)"
+            }
+          ]
+        },
+        {
+          "count": 3,
+          "id": 10022,
+          "index": 1,
+          "status": "skipped",
+          "type": 14,
+          "text": null,
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "objective",
+              "status": "skipped",
+              "detail": "already complete (credited by an earlier step)"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 16118,
+          "index": 2,
+          "status": "pass",
+          "type": 22,
+          "text": "Head toward Elderoot Refuge",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (going to the map marker)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "exile",
+      "quest": 6438,
+      "duration_s": 32.2,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Dead Alchemist (28944)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 990 {-242, -1119, -3012}: now at {-240, -1118, -3012}, server said []",
+        "teleport to world 990 {-214, -1122, -3050}: now at {-212, -1121, -3050}, server said []",
+        "teleport to world 990 {-222, -1122, -3098}: now at {-220, -1121, -3098}, server said []",
+        "teleport to world 990 {-147, -1122, -3090}: now at {-145, -1121, -3090}, server said []",
+        "teleport to world 990 {-499, -995, -2798}: now at {-497, -994, -2798}, server said []",
+        "teleport to world 990 {-422, -893, -3267}: now at {-420, -892, -3267}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "skipped",
+      "level": 3,
+      "title": "Everstar Grove",
+      "zone": "everstar_grove",
+      "objectives": [],
+      "faction": "exile",
+      "quest": 6761,
+      "duration_s": 0.0,
+      "checks": [
+        {
+          "name": "setup",
+          "status": "skipped",
+          "detail": "statically blocked by the audit: accept_prereq_unsatisfiable"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "notes": [],
+      "server_problems": []
+    },
+    {
+      "status": "skipped",
+      "level": 3,
+      "title": "The Ravenous Grove",
+      "zone": "everstar_grove",
+      "objectives": [],
+      "faction": "exile",
+      "quest": 6762,
+      "duration_s": 0.0,
+      "checks": [
+        {
+          "name": "setup",
+          "status": "skipped",
+          "detail": "statically blocked by the audit: accept_prereq_unsatisfiable, target_no_spawn"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "notes": [],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 3,
+      "title": "The Arboretum",
+      "zone": "everstar_grove",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 13594,
+          "index": 0,
+          "status": "pass",
+          "type": 17,
+          "text": "Gain access to Exo-Lab 71",
+          "plan": "zone",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (entering zone 1477)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 8,
+          "id": 13660,
+          "index": 1,
+          "status": "pass",
+          "type": 32,
+          "text": "Collect $m(vitem=383)",
+          "plan": "mixed",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "8 of 8 after 8 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            },
+            {
+              "name": "no_double_count",
+              "status": "pass",
+              "detail": "a second activation of the same unit (36254) did not count (1 -> 1)"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 16119,
+          "index": 2,
+          "status": "pass",
+          "type": 22,
+          "text": "Head towards Elderoot Refuge",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (going to the map marker)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 16167,
+          "index": 3,
+          "status": "pass",
+          "type": 3,
+          "text": "Check in with $(creature=27730)",
+          "plan": "talk",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 talks"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "exile",
+      "quest": 7499,
+      "duration_s": 59.4,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Lucy Lazarin (45639)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        6296
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 990 {-475, -989, -2717}: now at {-473, -988, -2717}, server said []",
+        "teleport to world 990 {-242, -1119, -3012}: now at {-240, -1118, -3012}, server said []",
+        "teleport to world 990 {-241, -1121, -3062}: now at {-239, -1120, -3062}, server said []",
+        "teleport to world 990 {-186, -1122, -3066}: now at {-184, -1121, -3066}, server said []",
+        "teleport to world 990 {-246, -1122, -3097}: now at {-244, -1121, -3097}, server said []",
+        "teleport to world 990 {-222, -1122, -3116}: now at {-220, -1121, -3116}, server said []",
+        "teleport to world 990 {-153, -1122, -3116}: now at {-151, -1121, -3116}, server said []",
+        "teleport to world 990 {-129, -1119, -3091}: now at {-127, -1118, -3091}, server said []",
+        "teleport to world 990 {-144, -1120, -3125}: now at {-142, -1119, -3125}, server said []",
+        "teleport to world 990 {-499, -995, -2798}: now at {-497, -994, -2798}, server said []",
+        "teleport to world 990 {-516, -905, -3314}: now at {-514, -904, -3314}, server said []",
+        "teleport to world 990 {-422, -893, -3267}: now at {-420, -892, -3267}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "skipped",
+      "level": 3,
+      "title": "The Arboretum",
+      "zone": "everstar_grove",
+      "objectives": [],
+      "faction": "exile",
+      "quest": 8804,
+      "duration_s": 0.0,
+      "checks": [
+        {
+          "name": "setup",
+          "status": "skipped",
+          "detail": "cannot plan: prerequisite 11405 is still unmet after seeding its conditions"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "notes": [],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 3,
+      "title": "Perils of Alchemy",
+      "zone": "everstar_grove",
+      "objectives": [],
+      "faction": "exile",
+      "quest": 8970,
+      "duration_s": 7.5,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Radioactive Remains (51198)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 990 {-792, -992, -3195}: now at {-790, -991, -3195}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 3,
+      "title": "Trampled Under Hoof",
+      "zone": "everstar_grove",
+      "objectives": [],
+      "faction": "exile",
+      "quest": 8978,
+      "duration_s": 7.5,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Tender Choshi (51355)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 990 {-511, -944, -3052}: now at {-509, -943, -3052}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "skipped",
+      "level": 3,
+      "title": "Welcome to Everstar Grove",
+      "zone": "everstar_grove",
+      "objectives": [],
+      "faction": "exile",
+      "quest": 9072,
+      "duration_s": 0.0,
+      "checks": [
+        {
+          "name": "setup",
+          "status": "skipped",
+          "detail": "statically blocked by the audit: accept_prereq_unsatisfiable"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "notes": [],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 3,
+      "title": "Welcome to Everstar Grove",
+      "zone": "everstar_grove",
+      "objectives": [],
+      "faction": "exile",
+      "quest": 9113,
+      "duration_s": 9.6,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Scout Frostfield (53533)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        6760,
+        10528
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 990 {-768, -905, -2275}: now at {-766, -904, -2275}, server said []",
+        "teleport to world 990 {-741, -908, -2290}: now at {-739, -907, -2290}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "skipped",
+      "level": 3,
+      "title": "Welcome to Everstar Grove",
+      "zone": "everstar_grove",
+      "objectives": [],
+      "faction": "exile",
+      "quest": 9115,
+      "duration_s": 0.0,
+      "checks": [
+        {
+          "name": "setup",
+          "status": "skipped",
+          "detail": "statically blocked by the audit: accept_prereq_unsatisfiable"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "notes": [],
+      "server_problems": []
+    },
+    {
+      "status": "skipped",
+      "level": 3,
+      "title": "Welcome to Everstar Grove",
+      "zone": "everstar_grove",
+      "objectives": [],
+      "faction": "exile",
+      "quest": 9124,
+      "duration_s": 0.0,
+      "checks": [
+        {
+          "name": "setup",
+          "status": "skipped",
+          "detail": "statically blocked by the audit: accept_prereq_unsatisfiable"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "notes": [],
+      "server_problems": []
+    },
+    {
+      "status": "skipped",
+      "level": 3,
+      "title": "Explorers Union",
+      "zone": "everstar_grove",
+      "objectives": [],
+      "faction": "exile",
+      "quest": 10075,
+      "duration_s": 3.5,
+      "checks": [
+        {
+          "name": "setup",
+          "status": "skipped",
+          "detail": "cannot plan: no place in zone 1414"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "notes": [],
+      "server_problems": []
+    },
+    {
+      "status": "skipped",
+      "level": 3,
+      "title": "Exile Academy of Science",
+      "zone": "everstar_grove",
+      "objectives": [],
+      "faction": "exile",
+      "quest": 10076,
+      "duration_s": 3.5,
+      "checks": [
+        {
+          "name": "setup",
+          "status": "skipped",
+          "detail": "cannot plan: no place in zone 1414"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "notes": [],
+      "server_problems": []
+    },
+    {
+      "status": "skipped",
+      "level": 3,
+      "title": "The Pioneering League",
+      "zone": "everstar_grove",
+      "objectives": [],
+      "faction": "exile",
+      "quest": 10077,
+      "duration_s": 3.5,
+      "checks": [
+        {
+          "name": "setup",
+          "status": "skipped",
+          "detail": "cannot plan: no place in zone 1414"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "notes": [],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 3,
+      "title": "Free Companies of Nexus",
+      "zone": "everstar_grove",
+      "objectives": [],
+      "faction": "exile",
+      "quest": 10078,
+      "duration_s": 10.4,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Soldier Benzaga (71089)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 990 {-789, -897, -2270}: now at {-787, -896, -2270}, server said []",
+        "teleport to world 990 {-761, -905, -2283}: now at {-759, -904, -2283}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 3,
+      "title": "Crazy Experiments",
+      "zone": "everstar_grove",
+      "objectives": [],
+      "faction": "exile",
+      "quest": 10137,
+      "duration_s": 7.5,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Professor Rhoda Wellspring (72022)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 990 {-572, -906, -3282}: now at {-570, -905, -3282}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 4,
+      "title": "A Plagued Forest",
+      "zone": "everstar_grove",
+      "objectives": [
+        {
+          "count": 5,
+          "id": 9684,
+          "index": 0,
+          "status": "pass",
+          "type": 32,
+          "text": "Collect $m(vitem=88)",
+          "plan": "mixed",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "5 of 5 after 5 kills"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "exile",
+      "quest": 6303,
+      "duration_s": 23.8,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted by communicator"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        6302,
+        7540
+      ],
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
+      "notes": [
+        "teleport to world 990 {-328, -1014, -3769}: now at {-326, -1013, -3769}, server said []",
+        "teleport to world 990 {-359, -1016, -3794}: now at {-357, -1015, -3794}, server said []",
+        "teleport to world 990 {-380, -1015, -3731}: now at {-378, -1014, -3731}, server said []",
+        "teleport to world 990 {-329, -1015, -3574}: now at {-327, -1014, -3574}, server said []",
+        "teleport to world 990 {-363, -1016, -3671}: now at {-361, -1015, -3671}, server said []",
+        "teleport to world 990 {-422, -893, -3267}: now at {-420, -892, -3267}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 4,
+      "title": "Save the Keepers",
+      "zone": "everstar_grove",
+      "objectives": [
+        {
+          "count": 5,
+          "id": 9678,
+          "index": 0,
+          "status": "pass",
+          "type": 12,
+          "text": "Rescue $m(creature=28092)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "5 of 5 after 5 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            },
+            {
+              "name": "no_double_count",
+              "status": "pass",
+              "detail": "a second activation of the same unit (28092) did not count (1 -> 1)"
+            }
+          ]
+        }
+      ],
+      "faction": "exile",
+      "quest": 6304,
+      "duration_s": 36.5,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted by communicator"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        6302,
+        7540
+      ],
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
+      "notes": [
+        "teleport to world 990 {-378, -1016, -3730}: now at {-376, -1015, -3730}, server said []",
+        "teleport to world 990 {-361, -1015, -3674}: now at {-359, -1014, -3674}, server said []",
+        "teleport to world 990 {-352, -1015, -3600}: now at {-350, -1014, -3600}, server said []",
+        "teleport to world 990 {-335, -1014, -3551}: now at {-333, -1013, -3551}, server said []",
+        "teleport to world 990 {-401, -1016, -3648}: now at {-399, -1015, -3648}, server said []",
+        "teleport to world 990 {-398, -886, -3263}: now at {-396, -885, -3263}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 4,
+      "title": "Queen of the Blight",
+      "zone": "everstar_grove",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 9679,
+          "index": 0,
+          "status": "pass",
+          "type": 2,
+          "text": "Kill the $(creature=27453)",
+          "plan": "kill",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 kills"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 13520,
+          "index": 1,
+          "status": "skipped",
+          "type": 32,
+          "text": "Collect the $(vitem=371)",
+          "plan": "mixed",
+          "checks": [
+            {
+              "name": "objective",
+              "status": "skipped",
+              "detail": "already complete (credited by an earlier step)"
+            }
+          ]
+        }
+      ],
+      "faction": "exile",
+      "quest": 6305,
+      "duration_s": 11.9,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted by communicator"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        6303
+      ],
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
+      "notes": [
+        "teleport to world 990 {-398, -1017, -3540}: now at {-396, -1016, -3540}, server said []",
+        "teleport to world 990 {-422, -893, -3267}: now at {-420, -892, -3267}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 4,
+      "title": "Mender Bender",
+      "zone": "everstar_grove",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 9685,
+          "index": 0,
+          "status": "pass",
+          "type": 12,
+          "text": "Awaken the first $(creature=36125)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 13586,
+          "index": 1,
+          "status": "pass",
+          "type": 12,
+          "text": "Awaken the second $(creature=36124)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 13587,
+          "index": 2,
+          "status": "pass",
+          "type": 12,
+          "text": "Awaken the final $(creature=28278)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "exile",
+      "quest": 6306,
+      "duration_s": 25.2,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted by communicator"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        6304
+      ],
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
+      "notes": [
+        "teleport to world 990 {-405, -1017, -3593}: now at {-403, -1016, -3593}, server said []",
+        "teleport to world 990 {-311, -1013, -3579}: now at {-309, -1012, -3579}, server said []",
+        "teleport to world 990 {-397, -1014, -3503}: now at {-395, -1013, -3503}, server said []",
+        "teleport to world 990 {-398, -886, -3263}: now at {-396, -885, -3263}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 4,
+      "title": "Replanting Campaign",
+      "zone": "everstar_grove",
+      "objectives": [
+        {
+          "count": 3,
+          "id": 9711,
+          "index": 0,
+          "status": "pass",
+          "type": 14,
+          "text": "Summon $m(creature=28179) at $(creature=46004)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "3 of 3 after 3 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            },
+            {
+              "name": "no_double_count",
+              "status": "pass",
+              "detail": "a second activation of the same unit (46004) did not count (1 -> 1)"
+            }
+          ]
+        }
+      ],
+      "faction": "exile",
+      "quest": 6308,
+      "duration_s": 34.5,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted by communicator"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        6306
+      ],
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
+      "notes": [
+        "teleport to world 990 {-534, -948, -3572}: now at {-532, -947, -3572}, server said []",
+        "teleport to world 990 {-513, -944, -3497}: now at {-511, -943, -3497}, server said []",
+        "teleport to world 990 {-558, -948, -3572}: now at {-556, -947, -3572}, server said []",
+        "teleport to world 990 {-398, -886, -3263}: now at {-396, -885, -3263}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "skipped",
+      "level": 4,
+      "title": "A Lurking Threat",
+      "zone": "everstar_grove",
+      "objectives": [],
+      "faction": "exile",
+      "quest": 6309,
+      "duration_s": 3.5,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "skipped",
+          "detail": "no live quest giver and not a communicator quest"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "notes": [],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "fail",
+      "level": 4,
+      "title": "Elderoot's Request",
+      "zone": "everstar_grove",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 13654,
+          "index": 0,
+          "status": "skipped",
+          "type": 24,
+          "text": "Help $(creature=27725)",
+          "plan": "quest",
+          "checks": [
+            {
+              "name": "objective",
+              "status": "skipped",
+              "detail": "CompleteQuest 6305: credited when that quest completes"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 13655,
+          "index": 1,
+          "status": "skipped",
+          "type": 24,
+          "text": "Help $(creature=28789)",
+          "plan": "quest",
+          "checks": [
+            {
+              "name": "objective",
+              "status": "skipped",
+              "detail": "CompleteQuest 6306: credited when that quest completes"
+            }
+          ]
+        }
+      ],
+      "faction": "exile",
+      "quest": 7540,
+      "duration_s": 7.2,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Elderoot (36247)"
+        },
+        {
+          "name": "achieved",
+          "status": "fail",
+          "detail": "quest still in state 1 after the objectives (progress 0, 0)"
+        },
+        {
+          "name": "turn_in",
+          "status": "skipped",
+          "detail": "quest not achieved"
+        }
+      ],
+      "seeded": [
+        6302,
+        6305,
+        6306
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 990 {-366, -869, -3269}: now at {-364, -868, -3269}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 4,
+      "title": "Everything You Ever Wanted to Know",
+      "zone": "everstar_grove",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 15740,
+          "index": 0,
+          "status": "pass",
+          "type": 5,
+          "text": "Listen to $(creature=36247)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "exile",
+      "quest": 8784,
+      "duration_s": 13.1,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Elderoot (36247)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        7540
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 990 {-366, -869, -3269}: now at {-364, -868, -3269}, server said []",
+        "teleport to world 990 {-516, -905, -3312}: now at {-514, -904, -3312}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 5,
+      "title": "Arwick's Revenge",
+      "zone": "everstar_grove",
+      "objectives": [
+        {
+          "count": 5,
+          "id": 9677,
+          "index": 0,
+          "status": "pass",
+          "type": 8,
+          "text": "Kill Firestorm forces",
+          "plan": "kill",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1000 of 1000 after 5 kills"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "exile",
+      "quest": 6310,
+      "duration_s": 24.2,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted by communicator"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        7540
+      ],
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
+      "notes": [
+        "teleport to world 990 {600, -949, -3504}: now at {602, -948, -3504}, server said []",
+        "teleport to world 990 {606, -948, -3486}: now at {608, -947, -3486}, server said []",
+        "teleport to world 990 {620, -948, -3428}: now at {622, -947, -3428}, server said []",
+        "teleport to world 990 {575, -948, -3472}: now at {577, -947, -3472}, server said []",
+        "teleport to world 990 {616, -946, -3381}: now at {618, -945, -3381}, server said []",
+        "teleport to world 990 {-116, -926, -3472}: now at {-114, -925, -3472}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 5,
+      "title": "No Escape",
+      "zone": "everstar_grove",
+      "objectives": [
+        {
+          "count": 2,
+          "id": 9676,
+          "index": 0,
+          "status": "pass",
+          "type": 14,
+          "text": "Use Gas Bombs on $m(creature=28086)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "2 of 2 after 2 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            },
+            {
+              "name": "no_double_count",
+              "status": "pass",
+              "detail": "a second activation of the same unit (28086) did not count (1 -> 1)"
+            }
+          ]
+        }
+      ],
+      "faction": "exile",
+      "quest": 6311,
+      "duration_s": 23.0,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted by communicator"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        7540
+      ],
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
+      "notes": [
+        "teleport to world 990 {598, -948, -3554}: now at {600, -947, -3554}, server said []",
+        "teleport to world 990 {487, -951, -3603}: now at {489, -950, -3603}, server said []",
+        "teleport to world 990 {-113, -926, -3476}: now at {-111, -925, -3476}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 5,
+      "title": "Dominion's Demise",
+      "zone": "everstar_grove",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 9680,
+          "index": 0,
+          "status": "pass",
+          "type": 2,
+          "text": "Destroy the $(creature=27575)",
+          "plan": "kill",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 kills"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "exile",
+      "quest": 6312,
+      "duration_s": 192.4,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Arwick Redleaf (27732)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        6310
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 990 {-116, -926, -3472}: now at {-114, -925, -3472}, server said []",
+        "teleport to world 990 {620, -948, -3428}: now at {622, -947, -3428}, server said []",
+        "waited 89 s for respawns",
+        "waited 89 s for respawns",
+        "teleport to world 990 {656, -958, -3299}: now at {658, -957, -3299}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 5,
+      "title": "Taking the Offensive",
+      "zone": "everstar_grove",
+      "objectives": [],
+      "faction": "exile",
+      "quest": 6335,
+      "duration_s": 9.8,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Queen Myala Everstar (27730)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        8784
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 990 {-516, -905, -3314}: now at {-514, -904, -3314}, server said []",
+        "teleport to world 990 {-116, -926, -3472}: now at {-114, -925, -3472}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 5,
+      "title": "By the Throat",
+      "zone": "everstar_grove",
+      "objectives": [
+        {
+          "count": 3,
+          "id": 13651,
+          "index": 0,
+          "status": "pass",
+          "type": 32,
+          "text": "Collect $m(vitem=382)",
+          "plan": "mixed",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "3 of 3 after 3 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            },
+            {
+              "name": "no_double_count",
+              "status": "pass",
+              "detail": "a second activation of the same unit (36246) did not count (1 -> 1)"
+            }
+          ]
+        },
+        {
+          "count": 3,
+          "id": 13652,
+          "index": 1,
+          "status": "pass",
+          "type": 14,
+          "text": "Deactivate $m(creature=36248)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "3 of 3 after 3 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            },
+            {
+              "name": "no_double_count",
+              "status": "pass",
+              "detail": "a second activation of the same unit (36248) did not count (1 -> 1)"
+            }
+          ]
+        }
+      ],
+      "faction": "exile",
+      "quest": 7539,
+      "duration_s": 52.5,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted by communicator"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        8784
+      ],
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
+      "notes": [
+        "teleport to world 990 {98, -928, -3523}: now at {100, -927, -3523}, server said []",
+        "teleport to world 990 {69, -925, -3443}: now at {71, -924, -3443}, server said []",
+        "teleport to world 990 {35, -925, -3449}: now at {37, -924, -3449}, server said []",
+        "teleport to world 990 {244, -942, -3474}: now at {246, -941, -3474}, server said []",
+        "teleport to world 990 {381, -942, -3458}: now at {383, -941, -3458}, server said []",
+        "teleport to world 990 {385, -942, -3520}: now at {387, -941, -3520}, server said []",
+        "teleport to world 990 {-116, -926, -3472}: now at {-114, -925, -3472}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 5,
+      "title": "For the Glory of the Dominion",
+      "zone": "everstar_grove",
+      "objectives": [],
+      "faction": "exile",
+      "quest": 8977,
+      "duration_s": 7.5,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Bee-Stung Scout (51354)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 990 {165, -919, -3424}: now at {167, -918, -3424}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "skipped",
+      "level": 6,
+      "title": "The Path to Celestion",
+      "zone": "everstar_grove",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 12559,
+          "index": 0,
+          "status": "skipped",
+          "type": 17,
+          "text": "Take the portal to Celestion",
+          "plan": "zone",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "skipped",
+              "detail": "no place found in zone 1558"
+            }
+          ]
+        }
+      ],
+      "faction": "exile",
+      "quest": 6844,
+      "duration_s": 7.2,
+      "checks": [
+        {
+          "name": "coverage",
+          "status": "skipped",
+          "detail": "no place in zone 1558 (no marker, exit or live spawn there)"
+        },
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Queen Myala Everstar (28869)"
+        },
+        {
+          "name": "achieved",
+          "status": "skipped",
+          "detail": "no place in zone 1558 (no marker, exit or live spawn there)"
+        },
+        {
+          "name": "turn_in",
+          "status": "skipped",
+          "detail": "no place in zone 1558 (no marker, exit or live spawn there)"
+        }
+      ],
+      "seeded": [
+        6312
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 990 {656, -958, -3299}: now at {658, -957, -3299}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": "no place in zone 1558 (no marker, exit or live spawn there)"
+    }
+  ]
+}

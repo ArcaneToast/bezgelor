@@ -1,0 +1,2260 @@
+{
+  "meta": {
+    "command": "cd apps/bezgelor_world && SWEEP_ZONE=levian_bay LIMIT_HEAVY=1 ../../scripts/limited.sh mix test test/e2e/coverage_sweep_test.exs --include sweep",
+    "scope": "levian_bay",
+    "date": "2026-10-17",
+    "commit": "e239e0a0",
+    "budget_s": 240,
+    "oracle": "no (SWEEP_ORACLE=1 turns it on)"
+  },
+  "summary": {
+    "seconds": 824.7,
+    "pass": 24,
+    "fail": 4,
+    "skipped": 8,
+    "runs": 36,
+    "by_zone": {
+      "levian_bay": {
+        "pass": 24,
+        "fail": 4,
+        "skipped": 8,
+        "runs": 36
+      }
+    },
+    "failure_reasons": [
+      {
+        "key": "accept",
+        "quests": 3,
+        "quest_ids": [
+          10088,
+          10089,
+          10090
+        ],
+        "example": "no ServerQuestStateChange Accepted from Scientist Trinix (71137); the quest log's own check says :prerequisites (level 3, prerequisite quests [], prerequisite 15516); the server logged: [Quest] Character 159 accept 10088 refused: :prerequisites; the zone has the player at {-8232, -996, -242}, the bot thinks {-8232, -996, -242}, world 870; creatures within 200: 69, givers among them: [{71137, {-8234, -997, -242}, nil}]; the giver stood at {-8234, -997, -242} (spawn {-8234, -997, -242}); packets since the interaction: server_dialog_startx1; teleport to world 870 {-8234, -997, -242}: now at {-8232, -996, -242}, server said []"
+      },
+      {
+        "key": "objective mixed: progress",
+        "quests": 1,
+        "quest_ids": [
+          5959
+        ],
+        "example": "1 of 6 after 6 activates (ran out of targets: 1 spawn places; each unit once)"
+      }
+    ],
+    "skip_reasons": [
+      {
+        "reason": "statically blocked by the audit: giver_no_spawn",
+        "runs": 3
+      },
+      {
+        "reason": "no live quest giver and not a communicator quest",
+        "runs": 2
+      },
+      {
+        "reason": "statically blocked by the audit: accept_prereq_unsatisfiable",
+        "runs": 1
+      },
+      {
+        "reason": "statically blocked by the audit: no_giver",
+        "runs": 1
+      },
+      {
+        "reason": "statically blocked by the audit: no_rule",
+        "runs": 1
+      }
+    ]
+  },
+  "schema": "bezgelor.coverage_sweep.v1",
+  "results": [
+    {
+      "status": "skipped",
+      "level": 3,
+      "title": "Lighting the Way",
+      "zone": "levian_bay",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 5855,
+      "duration_s": 0.0,
+      "checks": [
+        {
+          "name": "setup",
+          "status": "skipped",
+          "detail": "statically blocked by the audit: no_giver"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "notes": [],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 3,
+      "title": "Find Artemis Zin",
+      "zone": "levian_bay",
+      "objectives": [
+        {
+          "count": 6,
+          "id": 8783,
+          "index": 0,
+          "status": "pass",
+          "type": 8,
+          "text": "Kill malverines",
+          "plan": "kill",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1000 of 1000 after 6 kills"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 15835,
+          "index": 1,
+          "status": "pass",
+          "type": 32,
+          "text": "Retrieve $(creature=46803)",
+          "plan": "mixed",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 15856,
+          "index": 2,
+          "status": "pass",
+          "type": 32,
+          "text": "Retrieve $(creature=47148)",
+          "plan": "mixed",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5856,
+      "duration_s": 38.7,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Wingman Volaticus (26014)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        5855,
+        6780
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 1387 {-3493, -979, -6111}: now at {-3491, -978, -6111}, server said []",
+        "teleport to world 1387 {-3405, -977, -6120}: now at {-3403, -976, -6120}, server said []",
+        "teleport to world 1387 {-3402, -977, -6128}: now at {-3400, -976, -6128}, server said []",
+        "teleport to world 1387 {-3446, -975, -6011}: now at {-3444, -974, -6011}, server said []",
+        "teleport to world 1387 {-3439, -975, -6007}: now at {-3437, -974, -6007}, server said []",
+        "teleport to world 1387 {-3380, -976, -5973}: now at {-3378, -975, -5973}, server said []",
+        "teleport to world 1387 {-3318, -958, -6074}: now at {-3316, -957, -6074}, server said []",
+        "teleport to world 1387 {-3263, -961, -5964}: now at {-3261, -960, -5964}, server said []",
+        "teleport to world 1387 {-3217, -956, -6126}: now at {-3215, -955, -6126}, server said []",
+        "teleport to world 1387 {-3010, -961, -6069}: now at {-3008, -960, -6069}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 3,
+      "title": "Eldan Insecurity",
+      "zone": "levian_bay",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 9045,
+          "index": 0,
+          "status": "pass",
+          "type": 12,
+          "text": "Use the $(creature=26135)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 6,
+          "id": 8784,
+          "index": 1,
+          "status": "pass",
+          "type": 32,
+          "text": "Collect $m(vitem=20)",
+          "plan": "mixed",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "6 of 6 after 6 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            },
+            {
+              "name": "no_double_count",
+              "status": "pass",
+              "detail": "a second activation of the same unit (26132) did not count (1 -> 1)"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5857,
+      "duration_s": 47.8,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted by communicator"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        5856
+      ],
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
+      "notes": [
+        "teleport to world 1387 {-2779, -1037, -5971}: now at {-2777, -1036, -5971}, server said []",
+        "teleport to world 1387 {-2772, -1055, -5972}: now at {-2770, -1054, -5972}, server said []",
+        "teleport to world 1387 {-2743, -1052, -5966}: now at {-2741, -1051, -5966}, server said []",
+        "teleport to world 1387 {-2772, -1068, -5998}: now at {-2770, -1067, -5998}, server said []",
+        "teleport to world 1387 {-2724, -1063, -5986}: now at {-2722, -1062, -5986}, server said []",
+        "teleport to world 1387 {-2819, -1066, -6025}: now at {-2817, -1065, -6025}, server said []",
+        "teleport to world 1387 {-2703, -1068, -5970}: now at {-2701, -1067, -5970}, server said []",
+        "teleport to world 1387 {-3010, -961, -6069}: now at {-3008, -960, -6069}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 3,
+      "title": "Eldan Excavation",
+      "zone": "levian_bay",
+      "objectives": [
+        {
+          "count": 7,
+          "id": 8836,
+          "index": 0,
+          "status": "pass",
+          "type": 32,
+          "text": "Recover $m(vitem=21)",
+          "plan": "mixed",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "7 of 7 after 7 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            },
+            {
+              "name": "no_double_count",
+              "status": "pass",
+              "detail": "a second activation of the same unit (26257) did not count (1 -> 1)"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5858,
+      "duration_s": 44.5,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Eldan Artifact (27093)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 1387 {-3735, -995, -5962}: now at {-3733, -994, -5962}, server said []",
+        "teleport to world 1387 {-3755, -997, -5936}: now at {-3753, -996, -5936}, server said []",
+        "teleport to world 1387 {-3705, -998, -5966}: now at {-3703, -997, -5966}, server said []",
+        "teleport to world 1387 {-3724, -999, -5939}: now at {-3722, -998, -5939}, server said []",
+        "teleport to world 1387 {-3687, -991, -5985}: now at {-3685, -990, -5985}, server said []",
+        "teleport to world 1387 {-3753, -998, -5910}: now at {-3751, -997, -5910}, server said []",
+        "teleport to world 1387 {-3740, -999, -5918}: now at {-3738, -998, -5918}, server said []",
+        "teleport to world 1387 {-3014, -960, -6074}: now at {-3012, -959, -6074}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 3,
+      "title": "Rerouting Power",
+      "zone": "levian_bay",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 9202,
+          "index": 0,
+          "status": "pass",
+          "type": 22,
+          "text": "Jump through the first Eldan Power Pod",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (going to the map marker)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 9203,
+          "index": 1,
+          "status": "pass",
+          "type": 22,
+          "text": "Jump through the second Eldan Power Pod",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (going to the map marker)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 9204,
+          "index": 2,
+          "status": "pass",
+          "type": 22,
+          "text": "Jump through the third Eldan Power Pod",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (going to the map marker)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5867,
+      "duration_s": 16.1,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted by communicator"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        5856
+      ],
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
+      "notes": [
+        "teleport to world 1387 {-2729, -1066, -6024}: now at {-2727, -1065, -6024}, server said []",
+        "teleport to world 1387 {-2834, -1066, -5840}: now at {-2832, -1065, -5840}, server said []",
+        "teleport to world 1387 {-2537, -1066, -5909}: now at {-2535, -1065, -5909}, server said []",
+        "teleport to world 1387 {-3010, -961, -6069}: now at {-3008, -960, -6069}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 3,
+      "title": "Enter the Station",
+      "zone": "levian_bay",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 9205,
+          "index": 0,
+          "status": "pass",
+          "type": 12,
+          "text": "Activate the $(creature=26135)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 9206,
+          "index": 1,
+          "status": "pass",
+          "type": 22,
+          "text": "Use the Teleporter",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (going to the map marker)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 19084,
+          "index": 2,
+          "status": "skipped",
+          "type": 5,
+          "text": "CINEMATIC",
+          "plan": "unsupported",
+          "checks": [
+            {
+              "name": "objective",
+              "status": "skipped",
+              "detail": "optional objective"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5868,
+      "duration_s": 19.3,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Artemis Zin (26025)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 1387 {-3010, -961, -6069}: now at {-3008, -960, -6069}, server said []",
+        "teleport to world 1387 {-2779, -1037, -5971}: now at {-2777, -1036, -5971}, server said []",
+        "teleport to world 1387 {-2682, -1027, -5874}: now at {-2680, -1026, -5874}, server said []",
+        "teleport to world 1387 {-2710, -1326, -5986}: now at {-2708, -1325, -5986}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 3,
+      "title": "What Is Dead May Never Spy",
+      "zone": "levian_bay",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 6142,
+      "duration_s": 8.4,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Slain Exile Agent (27325)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 1387 {-3240, -968, -5900}: now at {-3238, -967, -5900}, server said []",
+        "teleport to world 1387 {-3010, -961, -6084}: now at {-3008, -960, -6084}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 3,
+      "title": "Stand and Deliver",
+      "zone": "levian_bay",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 6171,
+      "duration_s": 8.4,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Blood-Spattered Crate (27388)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 1387 {-3259, -957, -6095}: now at {-3257, -956, -6095}, server said []",
+        "teleport to world 1387 {-3020, -959, -6081}: now at {-3018, -958, -6081}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 3,
+      "title": "Lighting the Way",
+      "zone": "levian_bay",
+      "objectives": [
+        {
+          "count": 5,
+          "id": 10600,
+          "index": 0,
+          "status": "pass",
+          "type": 8,
+          "text": "Kill Seaspine or Stormcaller beasts",
+          "plan": "kill",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1000 of 1000 after 5 kills"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 5,
+          "id": 10601,
+          "index": 1,
+          "status": "pass",
+          "type": 14,
+          "text": "Light the $m(creature=26016)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "5 of 5 after 5 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            },
+            {
+              "name": "no_double_count",
+              "status": "pass",
+              "detail": "a second activation of the same unit (26016) did not count (1 -> 1)"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 6780,
+      "duration_s": 50.3,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Pilot Icarios (26024)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 1387 {-3805, -979, -6065}: now at {-3803, -978, -6065}, server said []",
+        "teleport to world 1387 {-3803, -979, -6075}: now at {-3801, -978, -6075}, server said []",
+        "teleport to world 1387 {-3860, -977, -6093}: now at {-3858, -976, -6093}, server said []",
+        "teleport to world 1387 {-3800, -979, -6008}: now at {-3798, -978, -6008}, server said []",
+        "teleport to world 1387 {-3792, -977, -6013}: now at {-3790, -976, -6013}, server said []",
+        "teleport to world 1387 {-3794, -980, -6056}: now at {-3792, -979, -6056}, server said []",
+        "teleport to world 1387 {-3729, -986, -6100}: now at {-3727, -985, -6100}, server said []",
+        "teleport to world 1387 {-3675, -983, -6137}: now at {-3673, -982, -6137}, server said []",
+        "teleport to world 1387 {-3635, -982, -6169}: now at {-3633, -981, -6169}, server said []",
+        "teleport to world 1387 {-3668, -982, -6232}: now at {-3666, -981, -6232}, server said []",
+        "teleport to world 1387 {-3493, -979, -6111}: now at {-3491, -978, -6111}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 3,
+      "title": "Introduction to the Caretaker",
+      "zone": "levian_bay",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 6789,
+      "duration_s": 8.4,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Artemis Zin (26072)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        5868
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 1387 {-2710, -1326, -5986}: now at {-2708, -1325, -5986}, server said []",
+        "teleport to world 1387 {-2703, -1326, -5990}: now at {-2701, -1325, -5990}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 3,
+      "title": "Ready for the Big Time",
+      "zone": "levian_bay",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 19189,
+          "index": 0,
+          "status": "pass",
+          "type": 17,
+          "text": "Take the teleporter to Departures Terminal B",
+          "plan": "zone",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (entering zone 2994)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 16131,
+          "index": 1,
+          "status": "pass",
+          "type": 3,
+          "text": "Speak with $(creature=51117)",
+          "plan": "talk",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 talks"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 19198,
+          "index": 2,
+          "status": "pass",
+          "type": 3,
+          "text": "Report to $(creature=62234)",
+          "plan": "talk",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 talks"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 19192,
+          "index": 3,
+          "status": "pass",
+          "type": 5,
+          "text": "Travel to Nexus",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 12936,
+          "index": 4,
+          "status": "skipped",
+          "type": 12,
+          "text": "Choose Levian Bay as Nexus landing point",
+          "plan": "unsupported",
+          "checks": [
+            {
+              "name": "objective",
+              "status": "skipped",
+              "detail": "optional objective"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 17992,
+          "index": 5,
+          "status": "skipped",
+          "type": 12,
+          "text": "Choose Crimson Isle as Nexus landing point",
+          "plan": "unsupported",
+          "checks": [
+            {
+              "name": "objective",
+              "status": "skipped",
+              "detail": "optional objective"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 7057,
+      "duration_s": 26.3,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Axis Pheydra (52557)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        7018
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 1634 {-1564, 243, -1097}: now at {-1562, 244, -1097}, server said []",
+        "teleport to world 1634 {-828, 82, 768}: now at {-826, 83, 768}, server said []",
+        "teleport to world 1634 {-747, 82, 768}: now at {-745, 83, 768}, server said []",
+        "teleport to world 1634 {-743, 81, 682}: now at {-741, 82, 682}, server said []",
+        "teleport to world 1634 {-699, 81, 688}: now at {-697, 82, 688}, server said []",
+        "teleport to world 1387 {-3836, -980, -6053}: now at {-3834, -979, -6053}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 3,
+      "title": "Eldan Transmitter ",
+      "zone": "levian_bay",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 8963,
+      "duration_s": 6.4,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Eldan Transmitter (50980)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 1387 {-3126, -911, -6404}: now at {-3124, -910, -6404}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 3,
+      "title": "The Wealthy Bones",
+      "zone": "levian_bay",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 8967,
+      "duration_s": 6.4,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Suspicious Pile of Rocks (51101)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 1387 {-4105, -981, -6297}: now at {-4103, -980, -6297}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 3,
+      "title": "Welcome to Levian Bay",
+      "zone": "levian_bay",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 9126,
+      "duration_s": 6.2,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Lieutenant Ticus (53619)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        7057,
+        10530
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 1387 {-3831, -980, -6068}: now at {-3829, -979, -6068}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "skipped",
+      "level": 3,
+      "title": "Welcome to Levian Bay",
+      "zone": "levian_bay",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 9130,
+      "duration_s": 0.0,
+      "checks": [
+        {
+          "name": "setup",
+          "status": "skipped",
+          "detail": "statically blocked by the audit: giver_no_spawn"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "notes": [],
+      "server_problems": []
+    },
+    {
+      "status": "skipped",
+      "level": 3,
+      "title": "Welcome to Levian Bay",
+      "zone": "levian_bay",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 9133,
+      "duration_s": 0.0,
+      "checks": [
+        {
+          "name": "setup",
+          "status": "skipped",
+          "detail": "statically blocked by the audit: giver_no_spawn"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "notes": [],
+      "server_problems": []
+    },
+    {
+      "status": "skipped",
+      "level": 3,
+      "title": "Welcome to Levian Bay",
+      "zone": "levian_bay",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 9135,
+      "duration_s": 0.0,
+      "checks": [
+        {
+          "name": "setup",
+          "status": "skipped",
+          "detail": "statically blocked by the audit: giver_no_spawn"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "notes": [],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 3,
+      "title": "The Dominion Legions",
+      "zone": "levian_bay",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 10087,
+      "duration_s": 6.2,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Soldier Akisa (71136)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 1387 {-3824, -980, -6056}: now at {-3822, -979, -6056}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "fail",
+      "level": 3,
+      "title": "The Royal Collegium",
+      "zone": "levian_bay",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 10088,
+      "duration_s": 19.1,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "fail",
+          "detail": "no ServerQuestStateChange Accepted from Scientist Trinix (71137); the quest log's own check says :prerequisites (level 3, prerequisite quests [], prerequisite 15516); the server logged: [Quest] Character 159 accept 10088 refused: :prerequisites; the zone has the player at {-8232, -996, -242}, the bot thinks {-8232, -996, -242}, world 870; creatures within 200: 69, givers among them: [{71137, {-8234, -997, -242}, nil}]; the giver stood at {-8234, -997, -242} (spawn {-8234, -997, -242}); packets since the interaction: server_dialog_startx1; teleport to world 870 {-8234, -997, -242}: now at {-8232, -996, -242}, server said []"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 870 {-8234, -997, -242}: now at {-8232, -996, -242}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "fail",
+      "level": 3,
+      "title": "The Exploration Society",
+      "zone": "levian_bay",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 10089,
+      "duration_s": 19.1,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "fail",
+          "detail": "no ServerQuestStateChange Accepted from Explorer Grubozz (71138); the quest log's own check says :prerequisites (level 3, prerequisite quests [], prerequisite 15516); the server logged: [Quest] Character 160 accept 10089 refused: :prerequisites; the zone has the player at {-8232, -996, -241}, the bot thinks {-8232, -996, -241}, world 870; creatures within 200: 69, givers among them: [{71138, {-8234, -997, -241}, nil}]; the giver stood at {-8234, -997, -241} (spawn {-8234, -997, -241}); packets since the interaction: server_dialog_startx1; teleport to world 870 {-8234, -997, -241}: now at {-8232, -996, -241}, server said []"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 870 {-8234, -997, -241}: now at {-8232, -996, -241}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "fail",
+      "level": 3,
+      "title": "The Settlement Authority",
+      "zone": "levian_bay",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 10090,
+      "duration_s": 19.1,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "fail",
+          "detail": "no ServerQuestStateChange Accepted from Settler Decima (71139); the quest log's own check says :prerequisites (level 3, prerequisite quests [], prerequisite 15516); the server logged: [Quest] Character 161 accept 10090 refused: :prerequisites; the zone has the player at {-8233, -996, -239}, the bot thinks {-8233, -996, -239}, world 870; creatures within 200: 67, givers among them: [{71139, {-8235, -997, -239}, nil}]; the giver stood at {-8235, -997, -239} (spawn {-8235, -997, -239}); packets since the interaction: server_dialog_startx1; teleport to world 870 {-8235, -997, -239}: now at {-8233, -996, -239}, server said []"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 870 {-8235, -997, -239}: now at {-8233, -996, -239}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 3,
+      "title": "The Cube of Knowledge",
+      "zone": "levian_bay",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 10140,
+      "duration_s": 6.4,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Chancellor Juro Takigurian (72024)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 1387 {-3473, -977, -6116}: now at {-3471, -976, -6116}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "skipped",
+      "level": 3,
+      "title": "Learning to Shop",
+      "zone": "levian_bay",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 10510,
+      "duration_s": 0.0,
+      "checks": [
+        {
+          "name": "setup",
+          "status": "skipped",
+          "detail": "statically blocked by the audit: no_rule"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "notes": [],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 4,
+      "title": "Seizing Control",
+      "zone": "levian_bay",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 9018,
+          "index": 0,
+          "status": "pass",
+          "type": 22,
+          "text": "Take the Eldan Teleporter to Security Hub Sigma",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (going to the map marker)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 5,
+          "id": 8787,
+          "index": 1,
+          "status": "pass",
+          "type": 32,
+          "text": "Collect $m(vitem=22) from Eldan Constructs",
+          "plan": "mixed",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "5 of 5 after 5 kills"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 8788,
+          "index": 2,
+          "status": "pass",
+          "type": 12,
+          "text": "Repair the eastern Eldan Security Node",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 16121,
+          "index": 3,
+          "status": "pass",
+          "type": 12,
+          "text": "Repair the western Eldan Security Node",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 9019,
+          "index": 4,
+          "status": "pass",
+          "type": 12,
+          "text": "Repair the Eldan Primary Access Hub",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 15842,
+          "index": 5,
+          "status": "pass",
+          "type": 22,
+          "text": "Use the Eldan Teleporter to return to the Elder Vault",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (going to the map marker)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5859,
+      "duration_s": 47.0,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from The Caretaker (26071)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        5857,
+        6789
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 1387 {-2703, -1326, -5990}: now at {-2701, -1325, -5990}, server said []",
+        "teleport to world 1387 {-2599, -1322, -5954}: now at {-2597, -1321, -5954}, server said []",
+        "teleport to world 1387 {-2690, -1331, -6054}: now at {-2688, -1330, -6054}, server said []",
+        "teleport to world 1387 {-2685, -1331, -6058}: now at {-2683, -1330, -6058}, server said []",
+        "teleport to world 1387 {-2734, -1330, -6053}: now at {-2732, -1329, -6053}, server said []",
+        "teleport to world 1387 {-2742, -1331, -6051}: now at {-2740, -1330, -6051}, server said []",
+        "teleport to world 1387 {-2689, -1330, -6115}: now at {-2687, -1329, -6115}, server said []",
+        "teleport to world 1387 {-1580, -1062, -5985}: now at {-1578, -1061, -5985}, server said []",
+        "teleport to world 1387 {-1952, -1063, -5985}: now at {-1950, -1062, -5985}, server said []",
+        "teleport to world 1387 {-1766, -1046, -5814}: now at {-1764, -1045, -5814}, server said []",
+        "teleport to world 1387 {-1767, -1047, -6025}: now at {-1765, -1046, -6025}, server said []",
+        "teleport to world 1387 {-2703, -1326, -5990}: now at {-2701, -1325, -5990}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 4,
+      "title": "Automated Repairs",
+      "zone": "levian_bay",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 8789,
+          "index": 0,
+          "status": "pass",
+          "type": 12,
+          "text": "Release the first $(creature=26166)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 16123,
+          "index": 1,
+          "status": "pass",
+          "type": 12,
+          "text": "Release the second $(creature=26166)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 16124,
+          "index": 2,
+          "status": "pass",
+          "type": 12,
+          "text": "Release the third $(creature=26166)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 16125,
+          "index": 3,
+          "status": "pass",
+          "type": 12,
+          "text": "Release the fourth $(creature=26166)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 4,
+          "id": 12561,
+          "index": 4,
+          "status": "skipped",
+          "type": 14,
+          "text": null,
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "objective",
+              "status": "skipped",
+              "detail": "optional objective"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5860,
+      "duration_s": 47.3,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from The Caretaker (26071)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        5857,
+        5859
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 1387 {-2703, -1326, -5990}: now at {-2701, -1325, -5990}, server said []",
+        "teleport to world 1387 {-1575, -1062, -5919}: now at {-1573, -1061, -5919}, server said []",
+        "teleport to world 1387 {-1603, -1062, -5890}: now at {-1601, -1061, -5890}, server said []",
+        "teleport to world 1387 {-1957, -1063, -5918}: now at {-1955, -1062, -5918}, server said []",
+        "teleport to world 1387 {-1930, -1061, -5890}: now at {-1928, -1060, -5890}, server said []",
+        "teleport to world 1387 {-2703, -1326, -5990}: now at {-2701, -1325, -5990}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 4,
+      "title": "Unlocking Knowledge",
+      "zone": "levian_bay",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 5861,
+      "duration_s": 8.4,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from The Caretaker (26071)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        5959
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 1387 {-2703, -1326, -5990}: now at {-2701, -1325, -5990}, server said []",
+        "teleport to world 1387 {-2710, -1326, -5986}: now at {-2708, -1325, -5986}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "skipped",
+      "level": 4,
+      "title": "Getting a Head",
+      "zone": "levian_bay",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 5863,
+      "duration_s": 3.5,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "skipped",
+          "detail": "no live quest giver and not a communicator quest"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "notes": [],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "fail",
+      "level": 4,
+      "title": "The Key to Power",
+      "zone": "levian_bay",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 9022,
+          "index": 0,
+          "status": "pass",
+          "type": 22,
+          "text": "Take the Eldan Teleporter to Engineering Sublevel Theta",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (going to the map marker)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 9023,
+          "index": 1,
+          "status": "pass",
+          "type": 12,
+          "text": "Retrieve the Cassian Access Key",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 6,
+          "id": 9024,
+          "index": 2,
+          "status": "fail",
+          "type": 32,
+          "text": "Collect $m(vitem=45)",
+          "plan": "mixed",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "fail",
+              "detail": "1 of 6 after 6 activates (ran out of targets: 1 spawn places; each unit once)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            },
+            {
+              "name": "no_double_count",
+              "status": "pass",
+              "detail": "a second activation of the same unit (26629) did not count (1 -> 1)"
+            },
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "6 of 6 after 10 kills"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 9025,
+          "index": 3,
+          "status": "pass",
+          "type": 22,
+          "text": "Use the Eldan Teleporter to return to the Elder Vault",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (going to the map marker)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5959,
+      "duration_s": 126.3,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from The Caretaker (26071)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        5859,
+        5860
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 1387 {-2703, -1326, -5990}: now at {-2701, -1325, -5990}, server said []",
+        "teleport to world 1387 {-2826, -1322, -5954}: now at {-2824, -1321, -5954}, server said []",
+        "teleport to world 1387 {-1869, -988, -6226}: now at {-1867, -987, -6226}, server said []",
+        "teleport to world 1387 {-1913, -972, -6252}: now at {-1911, -971, -6252}, server said []",
+        "teleport to world 1387 {-1898, -972, -6252}: now at {-1896, -971, -6252}, server said []",
+        "teleport to world 1387 {-1839, -957, -6235}: now at {-1837, -956, -6235}, server said []",
+        "teleport to world 1387 {-1945, -1005, -6192}: now at {-1943, -1004, -6192}, server said []",
+        "teleport to world 1387 {-1951, -1005, -6192}: now at {-1949, -1004, -6192}, server said []",
+        "teleport to world 1387 {-1829, -957, -6235}: now at {-1827, -956, -6235}, server said []",
+        "teleport to world 1387 {-1898, -972, -6252}: now at {-1896, -971, -6252}, server said []",
+        "teleport to world 1387 {-1839, -957, -6235}: now at {-1837, -956, -6235}, server said []",
+        "teleport to world 1387 {-1945, -1005, -6192}: now at {-1943, -1004, -6192}, server said []",
+        "teleport to world 1387 {-1951, -1005, -6192}: now at {-1949, -1004, -6192}, server said []",
+        "teleport to world 1387 {-1829, -957, -6235}: now at {-1827, -956, -6235}, server said []",
+        "teleport to world 1387 {-1898, -972, -6252}: now at {-1896, -971, -6252}, server said []",
+        "teleport to world 1387 {-1839, -957, -6235}: now at {-1837, -956, -6235}, server said []",
+        "teleport to world 1387 {-1945, -1005, -6192}: now at {-1943, -1004, -6192}, server said []",
+        "teleport to world 1387 {-1951, -1005, -6192}: now at {-1949, -1004, -6192}, server said []",
+        "teleport to world 1387 {-1829, -957, -6235}: now at {-1827, -956, -6235}, server said []",
+        "teleport to world 1387 {-1898, -972, -6252}: now at {-1896, -971, -6252}, server said []",
+        "teleport to world 1387 {-1839, -957, -6235}: now at {-1837, -956, -6235}, server said []",
+        "teleport to world 1387 {-1945, -1005, -6192}: now at {-1943, -1004, -6192}, server said []",
+        "teleport to world 1387 {-1951, -1005, -6192}: now at {-1949, -1004, -6192}, server said []",
+        "teleport to world 1387 {-1829, -957, -6235}: now at {-1827, -956, -6235}, server said []",
+        "teleport to world 1387 {-1898, -972, -6252}: now at {-1896, -971, -6252}, server said []",
+        "teleport to world 1387 {-1839, -957, -6235}: now at {-1837, -956, -6235}, server said []",
+        "teleport to world 1387 {-1945, -1005, -6192}: now at {-1943, -1004, -6192}, server said []",
+        "teleport to world 1387 {-1951, -1005, -6192}: now at {-1949, -1004, -6192}, server said []",
+        "teleport to world 1387 {-1829, -957, -6235}: now at {-1827, -956, -6235}, server said []",
+        "teleport to world 1387 {-1898, -972, -6252}: now at {-1896, -971, -6252}, server said []",
+        "teleport to world 1387 {-1764, -954, -6241}: now at {-1762, -953, -6241}, server said []",
+        "teleport to world 1387 {-2703, -1326, -5990}: now at {-2701, -1325, -5990}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 4,
+      "title": "Skeech Incursion ",
+      "zone": "levian_bay",
+      "objectives": [
+        {
+          "count": 7,
+          "id": 9027,
+          "index": 0,
+          "status": "pass",
+          "type": 8,
+          "text": "Kill Skeech",
+          "plan": "kill",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1000 of 1000 after 7 kills"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 5,
+          "id": 9032,
+          "index": 1,
+          "status": "pass",
+          "type": 14,
+          "text": "Collapse $m(creature=26640)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "5 of 5 after 5 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            },
+            {
+              "name": "no_double_count",
+              "status": "pass",
+              "detail": "a second activation of the same unit (26640) did not count (1 -> 1)"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5960,
+      "duration_s": 129.2,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted by communicator"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        5959
+      ],
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
+      "notes": [
+        "teleport to world 1387 {-1951, -1005, -6192}: now at {-1949, -1004, -6192}, server said []",
+        "teleport to world 1387 {-1898, -972, -6252}: now at {-1896, -971, -6252}, server said []",
+        "teleport to world 1387 {-1839, -957, -6235}: now at {-1837, -956, -6235}, server said []",
+        "teleport to world 1387 {-1829, -957, -6235}: now at {-1827, -956, -6235}, server said []",
+        "teleport to world 1387 {-1951, -1005, -6192}: now at {-1949, -1004, -6192}, server said []",
+        "teleport to world 1387 {-1898, -972, -6252}: now at {-1896, -971, -6252}, server said []",
+        "teleport to world 1387 {-1839, -957, -6235}: now at {-1837, -956, -6235}, server said []",
+        "teleport to world 1387 {-1829, -957, -6235}: now at {-1827, -956, -6235}, server said []",
+        "waited 59 s for respawns",
+        "teleport to world 1387 {-1951, -1005, -6192}: now at {-1949, -1004, -6192}, server said []",
+        "teleport to world 1387 {-1898, -972, -6252}: now at {-1896, -971, -6252}, server said []",
+        "teleport to world 1387 {-1830, -957, -6233}: now at {-1828, -956, -6233}, server said []",
+        "teleport to world 1387 {-1948, -1005, -6192}: now at {-1946, -1004, -6192}, server said []",
+        "teleport to world 1387 {-2703, -1326, -5990}: now at {-2701, -1325, -5990}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "skipped",
+      "level": 4,
+      "title": "The Mysterious Construct",
+      "zone": "levian_bay",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 5967,
+      "duration_s": 3.5,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "skipped",
+          "detail": "no live quest giver and not a communicator quest"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "notes": [],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 4,
+      "title": "The Elder Cube",
+      "zone": "levian_bay",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 15850,
+          "index": 0,
+          "status": "pass",
+          "type": 5,
+          "text": "Observe $(creature=26072)",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (going to the map marker)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 8826,
+      "duration_s": 7.3,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Artemis Zin (26072)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        5861
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 1387 {-2710, -1326, -5986}: now at {-2708, -1325, -5986}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "skipped",
+      "level": 4,
+      "title": "Ability Training 101",
+      "zone": "levian_bay",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 9034,
+      "duration_s": 0.0,
+      "checks": [
+        {
+          "name": "setup",
+          "status": "skipped",
+          "detail": "statically blocked by the audit: accept_prereq_unsatisfiable"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "notes": [],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 5,
+      "title": "Unwelcome Guests",
+      "zone": "levian_bay",
+      "objectives": [
+        {
+          "count": 8,
+          "id": 8791,
+          "index": 0,
+          "status": "pass",
+          "type": 8,
+          "text": "Kill Exile forces in Greyshore",
+          "plan": "kill",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1000 of 1000 after 9 kills"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5864,
+      "duration_s": 34.3,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted by communicator"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        5861
+      ],
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
+      "notes": [
+        "teleport to world 1387 {-2489, -981, -5181}: now at {-2487, -980, -5181}, server said []",
+        "teleport to world 1387 {-2541, -997, -5101}: now at {-2539, -996, -5101}, server said []",
+        "teleport to world 1387 {-2527, -991, -5117}: now at {-2525, -990, -5117}, server said []",
+        "teleport to world 1387 {-2577, -999, -5044}: now at {-2575, -998, -5044}, server said []",
+        "teleport to world 1387 {-2513, -991, -5129}: now at {-2511, -990, -5129}, server said []",
+        "teleport to world 1387 {-2506, -991, -5136}: now at {-2504, -990, -5136}, server said []",
+        "teleport to world 1387 {-2577, -997, -5039}: now at {-2575, -996, -5039}, server said []",
+        "teleport to world 1387 {-2471, -984, -5160}: now at {-2469, -983, -5160}, server said []",
+        "teleport to world 1387 {-2494, -990, -5117}: now at {-2492, -989, -5117}, server said []",
+        "teleport to world 1387 {-2324, -976, -5112}: now at {-2322, -975, -5112}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 5,
+      "title": "Lost in the Fog",
+      "zone": "levian_bay",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 9255,
+          "index": 0,
+          "status": "pass",
+          "type": 22,
+          "text": "Use the Eldan Teleporter to access the cave to the surface",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (going to the map marker)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 3,
+          "id": 8995,
+          "index": 1,
+          "status": "pass",
+          "type": 14,
+          "text": "Sabotage Exile Drop Pod Landing Beacons",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "3 of 3 after 3 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            },
+            {
+              "name": "no_double_count",
+              "status": "pass",
+              "detail": "a second activation of the same unit (26417) did not count (1 -> 1)"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5865,
+      "duration_s": 36.5,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted by communicator"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        8826
+      ],
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
+      "notes": [
+        "teleport to world 1387 {-2712, -1327, -6201}: now at {-2710, -1326, -6201}, server said []",
+        "teleport to world 1387 {-2529, -991, -5120}: now at {-2527, -990, -5120}, server said []",
+        "teleport to world 1387 {-2451, -987, -5128}: now at {-2449, -986, -5128}, server said []",
+        "teleport to world 1387 {-2455, -993, -5074}: now at {-2453, -992, -5074}, server said []",
+        "teleport to world 1387 {-2710, -1326, -5983}: now at {-2708, -1325, -5983}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 5,
+      "title": "A Daring Escape",
+      "zone": "levian_bay",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 8998,
+          "index": 0,
+          "status": "pass",
+          "type": 2,
+          "text": "Defeat the $(creature=25992)",
+          "plan": "kill",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 kills"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 8999,
+          "index": 1,
+          "status": "pass",
+          "type": 12,
+          "text": "Use the Exile ship's Navigation Controls",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5866,
+      "duration_s": 17.9,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Artemis Zin (50949)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        5864,
+        5865
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 1387 {-2710, -1326, -5983}: now at {-2708, -1325, -5983}, server said []",
+        "teleport to world 1387 {-2434, -972, -4911}: now at {-2432, -971, -4911}, server said []",
+        "teleport to world 1387 {-2544, -951, -4963}: now at {-2542, -950, -4963}, server said []",
+        "teleport to world 1387 {-2709, -1326, -5983}: now at {-2707, -1325, -5983}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 5,
+      "title": "Girrok Ate My Status Report",
+      "zone": "levian_bay",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 8964,
+      "duration_s": 6.4,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Girrok Vomit (51018)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 1387 {-2334, -952, -4951}: now at {-2332, -951, -4951}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    }
+  ]
+}

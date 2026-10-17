@@ -1,0 +1,2092 @@
+{
+  "meta": {
+    "command": "cd apps/bezgelor_world && SWEEP_ZONE=crimson_isle LIMIT_HEAVY=1 ../../scripts/limited.sh mix test test/e2e/coverage_sweep_test.exs --include sweep",
+    "scope": "crimson_isle",
+    "date": "2026-10-17",
+    "commit": "e239e0a0",
+    "budget_s": 240,
+    "oracle": "no (SWEEP_ORACLE=1 turns it on)"
+  },
+  "summary": {
+    "seconds": 728.1,
+    "pass": 28,
+    "fail": 0,
+    "skipped": 9,
+    "runs": 37,
+    "by_zone": {
+      "crimson_isle": {
+        "pass": 28,
+        "fail": 0,
+        "skipped": 9,
+        "runs": 37
+      }
+    },
+    "failure_reasons": [],
+    "skip_reasons": [
+      {
+        "reason": "no place in zone N (no marker, exit or live spawn there)",
+        "runs": 6
+      },
+      {
+        "reason": "statically blocked by the audit: giver_no_spawn",
+        "runs": 3
+      },
+      {
+        "reason": "no live quest giver and not a communicator quest",
+        "runs": 2
+      },
+      {
+        "reason": "statically blocked by the audit: accept_prereq_unsatisfiable",
+        "runs": 1
+      },
+      {
+        "reason": "statically blocked by the audit: giver_no_spawn, receiver_no_spawn",
+        "runs": 1
+      }
+    ]
+  },
+  "schema": "bezgelor.coverage_sweep.v1",
+  "results": [
+    {
+      "status": "skipped",
+      "level": 3,
+      "title": "Powering Down",
+      "zone": "crimson_isle",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 8524,
+          "index": 0,
+          "status": "skipped",
+          "type": 17,
+          "text": "Find the Megatech Shield Generator",
+          "plan": "zone",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "skipped",
+              "detail": "no place found in zone 1217"
+            }
+          ]
+        },
+        {
+          "count": 3,
+          "id": 8229,
+          "index": 1,
+          "status": "pass",
+          "type": 14,
+          "text": "Disable the $m(creature=24999)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "3 of 3 after 3 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            },
+            {
+              "name": "no_double_count",
+              "status": "pass",
+              "detail": "a second activation of the same unit (24999) did not count (1 -> 1)"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 12870,
+          "index": 2,
+          "status": "skipped",
+          "type": 5,
+          "text": null,
+          "plan": "unsupported",
+          "checks": [
+            {
+              "name": "objective",
+              "status": "skipped",
+              "detail": "undriven hidden objective: completes with the quest"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5573,
+      "duration_s": 24.8,
+      "checks": [
+        {
+          "name": "coverage",
+          "status": "skipped",
+          "detail": "no place in zone 1217 (no marker, exit or live spawn there)"
+        },
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted by communicator"
+        },
+        {
+          "name": "achieved",
+          "status": "skipped",
+          "detail": "no place in zone 1217 (no marker, exit or live spawn there)"
+        },
+        {
+          "name": "turn_in",
+          "status": "skipped",
+          "detail": "no place in zone 1217 (no marker, exit or live spawn there)"
+        }
+      ],
+      "seeded": [
+        5593
+      ],
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
+      "notes": [
+        "teleport to world 870 {-7711, -941, -400}: now at {-7709, -940, -400}, server said []",
+        "teleport to world 870 {-7743, -945, -323}: now at {-7741, -944, -323}, server said []",
+        "teleport to world 870 {-7836, -942, -372}: now at {-7834, -941, -372}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": "no place in zone 1217 (no marker, exit or live spawn there)"
+    },
+    {
+      "status": "skipped",
+      "level": 3,
+      "title": "Seizing Power",
+      "zone": "crimson_isle",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 8523,
+          "index": 0,
+          "status": "skipped",
+          "type": 17,
+          "text": "Find the Megatech Shield Generator",
+          "plan": "zone",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "skipped",
+              "detail": "no place found in zone 1217"
+            }
+          ]
+        },
+        {
+          "count": 3,
+          "id": 8371,
+          "index": 1,
+          "status": "pass",
+          "type": 14,
+          "text": "Disable the $m(creature=24999)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "3 of 3 after 3 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            },
+            {
+              "name": "no_double_count",
+              "status": "pass",
+              "detail": "a second activation of the same unit (24999) did not count (1 -> 1)"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 12871,
+          "index": 2,
+          "status": "skipped",
+          "type": 5,
+          "text": null,
+          "plan": "unsupported",
+          "checks": [
+            {
+              "name": "objective",
+              "status": "skipped",
+              "detail": "undriven hidden objective: completes with the quest"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5575,
+      "duration_s": 24.1,
+      "checks": [
+        {
+          "name": "coverage",
+          "status": "skipped",
+          "detail": "no place in zone 1217 (no marker, exit or live spawn there)"
+        },
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted by communicator"
+        },
+        {
+          "name": "achieved",
+          "status": "skipped",
+          "detail": "no place in zone 1217 (no marker, exit or live spawn there)"
+        },
+        {
+          "name": "turn_in",
+          "status": "skipped",
+          "detail": "no place in zone 1217 (no marker, exit or live spawn there)"
+        }
+      ],
+      "seeded": [
+        5595
+      ],
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
+      "notes": [
+        "teleport to world 870 {-7711, -941, -400}: now at {-7709, -940, -400}, server said []",
+        "teleport to world 870 {-7743, -945, -323}: now at {-7741, -944, -323}, server said []",
+        "teleport to world 870 {-7836, -942, -372}: now at {-7834, -941, -372}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": "no place in zone 1217 (no marker, exit or live spawn there)"
+    },
+    {
+      "status": "pass",
+      "level": 3,
+      "title": "Venomous Intent",
+      "zone": "crimson_isle",
+      "objectives": [
+        {
+          "count": 5,
+          "id": 8234,
+          "index": 0,
+          "status": "pass",
+          "type": 12,
+          "text": "Rescue the $m(creature=24215)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "5 of 5 after 5 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            },
+            {
+              "name": "no_double_count",
+              "status": "pass",
+              "detail": "a second activation of the same unit (24215) did not count (1 -> 1)"
+            }
+          ]
+        },
+        {
+          "count": 7,
+          "id": 8235,
+          "index": 1,
+          "status": "pass",
+          "type": 32,
+          "text": "Collect $m(item=13966)",
+          "plan": "mixed",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "7 of 7 after 7 kills"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5584,
+      "duration_s": 57.5,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Arachnologist Borango (24208)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 870 {-7343, -995, -627}: now at {-7341, -994, -627}, server said []",
+        "teleport to world 870 {-7306, -991, -568}: now at {-7304, -990, -568}, server said []",
+        "teleport to world 870 {-7287, -991, -527}: now at {-7285, -990, -527}, server said []",
+        "teleport to world 870 {-7332, -985, -512}: now at {-7330, -984, -512}, server said []",
+        "teleport to world 870 {-7312, -988, -489}: now at {-7310, -987, -489}, server said []",
+        "teleport to world 870 {-7269, -993, -505}: now at {-7267, -992, -505}, server said []",
+        "teleport to world 870 {-7271, -992, -512}: now at {-7269, -991, -512}, server said []",
+        "teleport to world 870 {-7261, -994, -522}: now at {-7259, -993, -522}, server said []",
+        "teleport to world 870 {-7284, -991, -486}: now at {-7282, -990, -486}, server said []",
+        "teleport to world 870 {-7285, -992, -527}: now at {-7283, -991, -527}, server said []",
+        "teleport to world 870 {-7277, -994, -533}: now at {-7275, -993, -533}, server said []",
+        "teleport to world 870 {-7287, -992, -531}: now at {-7285, -991, -531}, server said []",
+        "teleport to world 870 {-7343, -995, -627}: now at {-7341, -994, -627}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 3,
+      "title": "Mind the Mines, Scrap the Scrab",
+      "zone": "crimson_isle",
+      "objectives": [
+        {
+          "count": 3,
+          "id": 8247,
+          "index": 0,
+          "status": "pass",
+          "type": 5,
+          "text": "Disarm $m(creature=24251)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "3 of 3 after 3 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            },
+            {
+              "name": "no_double_count",
+              "status": "pass",
+              "detail": "a second activation of the same unit (24251) did not count (1 -> 1)"
+            }
+          ]
+        },
+        {
+          "count": 4,
+          "id": 8248,
+          "index": 1,
+          "status": "pass",
+          "type": 2,
+          "text": "Kill $m(creature=24054)",
+          "plan": "kill",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1000 of 1000 after 4 kills"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5593,
+      "duration_s": 39.1,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted by communicator"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
+      "notes": [
+        "teleport to world 870 {-7562, -970, -168}: now at {-7560, -969, -168}, server said []",
+        "teleport to world 870 {-7602, -968, -186}: now at {-7600, -967, -186}, server said []",
+        "teleport to world 870 {-7570, -972, -140}: now at {-7568, -971, -140}, server said []",
+        "teleport to world 870 {-7597, -973, -140}: now at {-7595, -972, -140}, server said []",
+        "teleport to world 870 {-7578, -974, -105}: now at {-7576, -973, -105}, server said []",
+        "teleport to world 870 {-7545, -971, -173}: now at {-7543, -970, -173}, server said []",
+        "teleport to world 870 {-7578, -967, -202}: now at {-7576, -966, -202}, server said []",
+        "teleport to world 870 {-7665, -943, -673}: now at {-7663, -942, -673}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 3,
+      "title": "Blood in the Sand",
+      "zone": "crimson_isle",
+      "objectives": [
+        {
+          "count": 3,
+          "id": 8250,
+          "index": 0,
+          "status": "pass",
+          "type": 5,
+          "text": "Disarm Exile Mines",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "3 of 3 after 3 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            },
+            {
+              "name": "no_double_count",
+              "status": "pass",
+              "detail": "a second activation of the same unit (24251) did not count (1 -> 1)"
+            }
+          ]
+        },
+        {
+          "count": 4,
+          "id": 8251,
+          "index": 1,
+          "status": "pass",
+          "type": 2,
+          "text": "Kill $m(creature=24054)",
+          "plan": "kill",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1000 of 1000 after 4 kills"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5595,
+      "duration_s": 37.7,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted by communicator"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
+      "notes": [
+        "teleport to world 870 {-8237, -996, -169}: now at {-8235, -995, -169}, server said []",
+        "teleport to world 870 {-8183, -997, -220}: now at {-8181, -996, -220}, server said []",
+        "teleport to world 870 {-8183, -997, -170}: now at {-8181, -996, -170}, server said []",
+        "teleport to world 870 {-8182, -996, -152}: now at {-8180, -995, -152}, server said []",
+        "teleport to world 870 {-8169, -996, -208}: now at {-8167, -995, -208}, server said []",
+        "teleport to world 870 {-8139, -995, -147}: now at {-8137, -994, -147}, server said []",
+        "teleport to world 870 {-8133, -995, -188}: now at {-8131, -994, -188}, server said []",
+        "teleport to world 870 {-7666, -943, -678}: now at {-7664, -942, -678}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 3,
+      "title": "Ordnance Recovery",
+      "zone": "crimson_isle",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 8255,
+          "index": 0,
+          "status": "pass",
+          "type": 22,
+          "text": "Find the blimp crash site",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (going to the map marker)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 3,
+          "id": 8468,
+          "index": 1,
+          "status": "pass",
+          "type": 14,
+          "text": "Search for Dead $m(creature=24703)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "3 of 3 after 3 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            },
+            {
+              "name": "no_double_count",
+              "status": "pass",
+              "detail": "a second activation of the same unit (24703) did not count (1 -> 1)"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5596,
+      "duration_s": 29.6,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted by communicator"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        5573,
+        5575
+      ],
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
+      "notes": [
+        "teleport to world 870 {-7363, -996, -684}: now at {-7361, -995, -684}, server said []",
+        "teleport to world 870 {-7386, -999, -688}: now at {-7384, -998, -688}, server said []",
+        "teleport to world 870 {-7329, -990, -681}: now at {-7327, -989, -681}, server said []",
+        "teleport to world 870 {-7388, -986, -707}: now at {-7386, -985, -707}, server said []",
+        "teleport to world 870 {-7665, -943, -673}: now at {-7663, -942, -673}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 3,
+      "title": "Spatial Anomaly ",
+      "zone": "crimson_isle",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 8476,
+          "index": 0,
+          "status": "pass",
+          "type": 22,
+          "text": "Follow the Spatial Anomaly",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (going to the map marker)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5684,
+      "duration_s": 12.7,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Strange Dirt Pile (25017)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 870 {-7659, -942, -457}: now at {-7657, -941, -457}, server said []",
+        "teleport to world 870 {-7691, -864, -597}: now at {-7689, -863, -597}, server said []",
+        "teleport to world 870 {-7688, -864, -601}: now at {-7686, -863, -601}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 3,
+      "title": "Forward March",
+      "zone": "crimson_isle",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 5814,
+      "duration_s": 7.5,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Mondo Zax (24187)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        5573,
+        7036
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 870 {-7665, -943, -673}: now at {-7663, -942, -673}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 3,
+      "title": "Introduction to the Zax",
+      "zone": "crimson_isle",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 7036,
+      "duration_s": 8.2,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted by communicator"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        5575
+      ],
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
+      "notes": [
+        "teleport to world 870 {-7665, -943, -673}: now at {-7663, -942, -673}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "skipped",
+      "level": 3,
+      "title": "Supply Drop",
+      "zone": "crimson_isle",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 8117,
+      "duration_s": 0.0,
+      "checks": [
+        {
+          "name": "setup",
+          "status": "skipped",
+          "detail": "statically blocked by the audit: giver_no_spawn, receiver_no_spawn"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "notes": [],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 3,
+      "title": "Stasis, Interrupted",
+      "zone": "crimson_isle",
+      "objectives": [
+        {
+          "count": 4,
+          "id": 15897,
+          "index": 0,
+          "status": "pass",
+          "type": 5,
+          "text": "Jump through stasis fields to free $m(creature=47687)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "4 of 4 after 4 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 8,
+          "id": 15906,
+          "index": 1,
+          "status": "pass",
+          "type": 8,
+          "text": "Destroy $m(creature=24099)",
+          "plan": "kill",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1000 of 1000 after 8 kills"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 8855,
+      "duration_s": 53.0,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted by communicator"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        5593
+      ],
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
+      "notes": [
+        "teleport to world 870 {-7756, -939, -433}: now at {-7754, -938, -433}, server said []",
+        "teleport to world 870 {-7719, -940, -377}: now at {-7717, -939, -377}, server said []",
+        "teleport to world 870 {-7799, -939, -420}: now at {-7797, -938, -420}, server said []",
+        "teleport to world 870 {-7692, -942, -332}: now at {-7690, -941, -332}, server said []",
+        "teleport to world 870 {-7695, -945, -351}: now at {-7693, -944, -351}, server said []",
+        "teleport to world 870 {-7691, -944, -373}: now at {-7689, -943, -373}, server said []",
+        "teleport to world 870 {-7731, -948, -324}: now at {-7729, -947, -324}, server said []",
+        "teleport to world 870 {-7730, -949, -308}: now at {-7728, -948, -308}, server said []",
+        "teleport to world 870 {-7684, -952, -281}: now at {-7682, -951, -281}, server said []",
+        "teleport to world 870 {-7755, -948, -321}: now at {-7753, -947, -321}, server said []",
+        "teleport to world 870 {-7691, -944, -399}: now at {-7689, -943, -399}, server said []",
+        "teleport to world 870 {-7737, -944, -404}: now at {-7735, -943, -404}, server said []",
+        "teleport to world 870 {-7665, -943, -673}: now at {-7663, -942, -673}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 3,
+      "title": "Stasis, Interrupted",
+      "zone": "crimson_isle",
+      "objectives": [
+        {
+          "count": 4,
+          "id": 15898,
+          "index": 0,
+          "status": "pass",
+          "type": 5,
+          "text": "Free $m(creature=47687) by jumping through stasis fields",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "4 of 4 after 4 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 8,
+          "id": 15907,
+          "index": 1,
+          "status": "pass",
+          "type": 8,
+          "text": "Destroy $m(creature=24099)",
+          "plan": "kill",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1000 of 1000 after 8 kills"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 8856,
+      "duration_s": 57.1,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted by communicator"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        5595
+      ],
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
+      "notes": [
+        "teleport to world 870 {-7756, -939, -433}: now at {-7754, -938, -433}, server said []",
+        "teleport to world 870 {-7719, -940, -377}: now at {-7717, -939, -377}, server said []",
+        "teleport to world 870 {-7799, -939, -420}: now at {-7797, -938, -420}, server said []",
+        "teleport to world 870 {-7692, -942, -332}: now at {-7690, -941, -332}, server said []",
+        "teleport to world 870 {-7695, -945, -351}: now at {-7693, -944, -351}, server said []",
+        "teleport to world 870 {-7691, -944, -373}: now at {-7689, -943, -373}, server said []",
+        "teleport to world 870 {-7731, -948, -324}: now at {-7729, -947, -324}, server said []",
+        "teleport to world 870 {-7730, -949, -308}: now at {-7728, -948, -308}, server said []",
+        "teleport to world 870 {-7684, -952, -281}: now at {-7682, -951, -281}, server said []",
+        "teleport to world 870 {-7755, -948, -321}: now at {-7753, -947, -321}, server said []",
+        "teleport to world 870 {-7691, -944, -399}: now at {-7689, -943, -399}, server said []",
+        "teleport to world 870 {-7737, -944, -404}: now at {-7735, -943, -404}, server said []",
+        "teleport to world 870 {-7713, -952, -243}: now at {-7711, -951, -243}, server said []",
+        "teleport to world 870 {-7784, -946, -345}: now at {-7782, -945, -345}, server said []",
+        "teleport to world 870 {-7666, -943, -678}: now at {-7664, -942, -678}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 3,
+      "title": "Look What the Eldan Dregged In",
+      "zone": "crimson_isle",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 8973,
+      "duration_s": 7.5,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Eldan Recycler Control Panel (25813)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 870 {-7050, -1051, -892}: now at {-7048, -1050, -892}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 3,
+      "title": "Death Before Dishonor",
+      "zone": "crimson_isle",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 8976,
+      "duration_s": 7.5,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Captain Zakara (51347)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 870 {-7659, -943, -1458}: now at {-7657, -942, -1458}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 3,
+      "title": "Don't Anger the Zax",
+      "zone": "crimson_isle",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 8980,
+      "duration_s": 7.5,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Surveillance Camera (51441)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 870 {-7080, -999, -431}: now at {-7078, -998, -431}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 3,
+      "title": "Welcome to Crimson Isle",
+      "zone": "crimson_isle",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 9127,
+      "duration_s": 9.8,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Lieutenant Ticus (53620)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        7057,
+        10530
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 870 {-8255, -995, -240}: now at {-8253, -994, -240}, server said []",
+        "teleport to world 870 {-7665, -943, -673}: now at {-7663, -942, -673}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "skipped",
+      "level": 3,
+      "title": "Welcome to Crimson Isle",
+      "zone": "crimson_isle",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 9131,
+      "duration_s": 0.0,
+      "checks": [
+        {
+          "name": "setup",
+          "status": "skipped",
+          "detail": "statically blocked by the audit: giver_no_spawn"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "notes": [],
+      "server_problems": []
+    },
+    {
+      "status": "skipped",
+      "level": 3,
+      "title": "Welcome to Crimson Isle",
+      "zone": "crimson_isle",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 9132,
+      "duration_s": 0.0,
+      "checks": [
+        {
+          "name": "setup",
+          "status": "skipped",
+          "detail": "statically blocked by the audit: giver_no_spawn"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "notes": [],
+      "server_problems": []
+    },
+    {
+      "status": "skipped",
+      "level": 3,
+      "title": "Welcome to Crimson Isle",
+      "zone": "crimson_isle",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 9134,
+      "duration_s": 0.0,
+      "checks": [
+        {
+          "name": "setup",
+          "status": "skipped",
+          "detail": "statically blocked by the audit: giver_no_spawn"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "notes": [],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 3,
+      "title": "The Dominion Legions",
+      "zone": "crimson_isle",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 10083,
+      "duration_s": 10.4,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Soldier Akisa (71136)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 870 {-8261, -995, -239}: now at {-8259, -994, -239}, server said []",
+        "teleport to world 870 {-8237, -997, -242}: now at {-8235, -996, -242}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 3,
+      "title": "The Royal Collegium",
+      "zone": "crimson_isle",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 10084,
+      "duration_s": 10.4,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Scientist Trinix (71137)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 870 {-8261, -995, -239}: now at {-8259, -994, -239}, server said []",
+        "teleport to world 870 {-8234, -997, -242}: now at {-8232, -996, -242}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 3,
+      "title": "The Exploration Society",
+      "zone": "crimson_isle",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 10085,
+      "duration_s": 10.4,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Explorer Grubozz (71138)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 870 {-8261, -995, -239}: now at {-8259, -994, -239}, server said []",
+        "teleport to world 870 {-8234, -997, -241}: now at {-8232, -996, -241}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 3,
+      "title": "The Settlement Authority",
+      "zone": "crimson_isle",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 10086,
+      "duration_s": 10.4,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Settler Decima (71139)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 870 {-8261, -995, -239}: now at {-8259, -994, -239}, server said []",
+        "teleport to world 870 {-8235, -997, -239}: now at {-8233, -996, -239}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 3,
+      "title": "The Eldan Enigma",
+      "zone": "crimson_isle",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 10139,
+      "duration_s": 7.5,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Chancellor Juro Takigurian (72025)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 870 {-7698, -941, -676}: now at {-7696, -940, -676}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 4,
+      "title": "Data Grab",
+      "zone": "crimson_isle",
+      "objectives": [
+        {
+          "count": 2,
+          "id": 8230,
+          "index": 0,
+          "status": "pass",
+          "type": 14,
+          "text": "Access $m(creature=24225)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "2 of 2 after 2 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            },
+            {
+              "name": "no_double_count",
+              "status": "pass",
+              "detail": "a second activation of the same unit (24225) did not count (1 -> 1)"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5582,
+      "duration_s": 21.7,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted by communicator"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
+      "notes": [
+        "teleport to world 870 {-7467, -953, -1259}: now at {-7465, -952, -1259}, server said []",
+        "teleport to world 870 {-7502, -953, -1162}: now at {-7500, -952, -1162}, server said []",
+        "teleport to world 870 {-7665, -943, -673}: now at {-7663, -942, -673}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 4,
+      "title": "Dregs and Thieves",
+      "zone": "crimson_isle",
+      "objectives": [
+        {
+          "count": 6,
+          "id": 8256,
+          "index": 0,
+          "status": "pass",
+          "type": 32,
+          "text": "Retrieve $(vitem=364)",
+          "plan": "mixed",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "6 of 6 after 6 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            },
+            {
+              "name": "no_double_count",
+              "status": "pass",
+              "detail": "a second activation of the same unit (24286) did not count (1 -> 1)"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5597,
+      "duration_s": 41.4,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted by communicator"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        5596
+      ],
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
+      "notes": [
+        "teleport to world 870 {-6991, -993, -1061}: now at {-6989, -992, -1061}, server said []",
+        "teleport to world 870 {-6994, -993, -1031}: now at {-6992, -992, -1031}, server said []",
+        "teleport to world 870 {-7032, -992, -1051}: now at {-7030, -991, -1051}, server said []",
+        "teleport to world 870 {-7031, -992, -1030}: now at {-7029, -991, -1030}, server said []",
+        "teleport to world 870 {-7004, -994, -1004}: now at {-7002, -993, -1004}, server said []",
+        "teleport to world 870 {-7124, -995, -1066}: now at {-7122, -994, -1066}, server said []",
+        "teleport to world 870 {-7665, -943, -673}: now at {-7663, -942, -673}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 4,
+      "title": "Tactical Demolitions ",
+      "zone": "crimson_isle",
+      "objectives": [
+        {
+          "count": 3,
+          "id": 8268,
+          "index": 0,
+          "status": "pass",
+          "type": 14,
+          "text": "Destroy the $m(creature=24298)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "3 of 3 after 3 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            },
+            {
+              "name": "no_double_count",
+              "status": "pass",
+              "detail": "a second activation of the same unit (24298) did not count (1 -> 1)"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 15918,
+          "index": 1,
+          "status": "skipped",
+          "type": 5,
+          "text": "",
+          "plan": "unsupported",
+          "checks": [
+            {
+              "name": "objective",
+              "status": "skipped",
+              "detail": "undriven hidden objective: completes with the quest"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5604,
+      "duration_s": 44.5,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Mondo Zax (24187)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        5597
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 870 {-7665, -943, -673}: now at {-7663, -942, -673}, server said []",
+        "teleport to world 870 {-7443, -954, -1079}: now at {-7441, -953, -1079}, server said []",
+        "teleport to world 870 {-7350, -937, -1085}: now at {-7348, -936, -1085}, server said []",
+        "teleport to world 870 {-7380, -932, -1148}: now at {-7378, -931, -1148}, server said []",
+        "teleport to world 870 {-7665, -943, -673}: now at {-7663, -942, -673}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 4,
+      "title": "Fire and Brimstone",
+      "zone": "crimson_isle",
+      "objectives": [
+        {
+          "count": 3,
+          "id": 8286,
+          "index": 0,
+          "status": "pass",
+          "type": 14,
+          "text": "Burn $m(creature=24312)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "3 of 3 after 3 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            },
+            {
+              "name": "no_double_count",
+              "status": "pass",
+              "detail": "a second activation of the same unit (24312) did not count (1 -> 1)"
+            }
+          ]
+        },
+        {
+          "count": 6,
+          "id": 8287,
+          "index": 1,
+          "status": "pass",
+          "type": 8,
+          "text": "Kill Scarhide Dreg Forces",
+          "plan": "kill",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1000 of 1000 after 7 kills"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5609,
+      "duration_s": 45.9,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted by communicator"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
+      "notes": [
+        "teleport to world 870 {-6999, -993, -1032}: now at {-6997, -992, -1032}, server said []",
+        "teleport to world 870 {-7002, -994, -1000}: now at {-7000, -993, -1000}, server said []",
+        "teleport to world 870 {-7011, -994, -984}: now at {-7009, -993, -984}, server said []",
+        "teleport to world 870 {-6994, -994, -993}: now at {-6992, -993, -993}, server said []",
+        "teleport to world 870 {-7040, -994, -980}: now at {-7038, -993, -980}, server said []",
+        "teleport to world 870 {-7024, -994, -1011}: now at {-7022, -993, -1011}, server said []",
+        "teleport to world 870 {-7034, -995, -956}: now at {-7032, -994, -956}, server said []",
+        "teleport to world 870 {-7010, -995, -942}: now at {-7008, -994, -942}, server said []",
+        "teleport to world 870 {-6994, -992, -1026}: now at {-6992, -991, -1026}, server said []",
+        "teleport to world 870 {-7665, -943, -673}: now at {-7663, -942, -673}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "skipped",
+      "level": 4,
+      "title": "Dreg Mutations",
+      "zone": "crimson_isle",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 5610,
+      "duration_s": 3.5,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "skipped",
+          "detail": "no live quest giver and not a communicator quest"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "notes": [],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 4,
+      "title": "Search and Seizure",
+      "zone": "crimson_isle",
+      "objectives": [
+        {
+          "count": 6,
+          "id": 8602,
+          "index": 0,
+          "status": "pass",
+          "type": 32,
+          "text": "Recover $(vitem=397) from Scarhide Dreg",
+          "plan": "mixed",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "6 of 6 after 6 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            },
+            {
+              "name": "no_double_count",
+              "status": "pass",
+              "detail": "a second activation of the same unit (25249) did not count (1 -> 1)"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5713,
+      "duration_s": 41.4,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted by communicator"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
+      "notes": [
+        "teleport to world 870 {-6991, -993, -1030}: now at {-6989, -992, -1030}, server said []",
+        "teleport to world 870 {-7034, -993, -1030}: now at {-7032, -992, -1030}, server said []",
+        "teleport to world 870 {-7083, -992, -1021}: now at {-7081, -991, -1021}, server said []",
+        "teleport to world 870 {-7059, -993, -972}: now at {-7057, -992, -972}, server said []",
+        "teleport to world 870 {-7063, -994, -954}: now at {-7061, -993, -954}, server said []",
+        "teleport to world 870 {-7141, -995, -993}: now at {-7139, -994, -993}, server said []",
+        "teleport to world 870 {-7133, -994, -857}: now at {-7131, -993, -857}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "skipped",
+      "level": 4,
+      "title": "The Royal Maw",
+      "zone": "crimson_isle",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 5728,
+      "duration_s": 3.5,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "skipped",
+          "detail": "no live quest giver and not a communicator quest"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "notes": [],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 4,
+      "title": "It Smells Worse on the Inside",
+      "zone": "crimson_isle",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 6232,
+      "duration_s": 7.5,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Bloated Oxian Corpse (27870)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 870 {-7478, -984, -842}: now at {-7476, -983, -842}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "skipped",
+      "level": 4,
+      "title": "Ability Training 101",
+      "zone": "crimson_isle",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 9166,
+      "duration_s": 0.0,
+      "checks": [
+        {
+          "name": "setup",
+          "status": "skipped",
+          "detail": "statically blocked by the audit: accept_prereq_unsatisfiable"
+        }
+      ],
+      "seeded": [],
+      "accept_method": null,
+      "notes": [],
+      "server_problems": []
+    },
+    {
+      "status": "pass",
+      "level": 5,
+      "title": "Enforced Radio Silence",
+      "zone": "crimson_isle",
+      "objectives": [
+        {
+          "count": 2,
+          "id": 8227,
+          "index": 0,
+          "status": "pass",
+          "type": 14,
+          "text": "Sabotage the $(creature=26559)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "2 of 2 after 2 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            },
+            {
+              "name": "no_double_count",
+              "status": "pass",
+              "detail": "a second activation of the same unit (26559) did not count (1 -> 1)"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5580,
+      "duration_s": 21.5,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted by communicator"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        5604
+      ],
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
+      "notes": [
+        "teleport to world 870 {-7594, -942, -1356}: now at {-7592, -941, -1356}, server said []",
+        "teleport to world 870 {-7702, -933, -1412}: now at {-7700, -932, -1412}, server said []",
+        "teleport to world 870 {-7588, -954, -1300}: now at {-7586, -953, -1300}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 5,
+      "title": "Heavy Armor",
+      "zone": "crimson_isle",
+      "objectives": [
+        {
+          "count": 2,
+          "id": 8231,
+          "index": 0,
+          "status": "pass",
+          "type": 8,
+          "text": "Sabotage Exile Tanks",
+          "plan": "kill",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "2 of 2 after 2 kills"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 6,
+          "id": 8372,
+          "index": 1,
+          "status": "pass",
+          "type": 8,
+          "text": "Kill Megatech Troopers and Bots",
+          "plan": "kill",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1000 of 1000 after 6 kills"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5583,
+      "duration_s": 32.0,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted by communicator"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        5604
+      ],
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
+      "notes": [
+        "teleport to world 870 {-7648, -956, -1392}: now at {-7646, -955, -1392}, server said []",
+        "teleport to world 870 {-7764, -950, -1447}: now at {-7762, -949, -1447}, server said []",
+        "teleport to world 870 {-7746, -950, -1445}: now at {-7744, -949, -1445}, server said []",
+        "teleport to world 870 {-7748, -950, -1430}: now at {-7746, -949, -1430}, server said []",
+        "teleport to world 870 {-7819, -941, -1425}: now at {-7817, -940, -1425}, server said []",
+        "teleport to world 870 {-7720, -950, -1399}: now at {-7718, -949, -1399}, server said []",
+        "teleport to world 870 {-7825, -942, -1440}: now at {-7823, -941, -1440}, server said []",
+        "teleport to world 870 {-7588, -954, -1300}: now at {-7586, -953, -1300}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 5,
+      "title": "Last Resistance",
+      "zone": "crimson_isle",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 8249,
+          "index": 0,
+          "status": "pass",
+          "type": 5,
+          "text": "Sabotage the $(creature=31856) and Kill $(creature=31792)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 8365,
+          "index": 1,
+          "status": "pass",
+          "type": 12,
+          "text": "Activate the $(creature=24482)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 8366,
+          "index": 2,
+          "status": "pass",
+          "type": 5,
+          "text": "Launch the Transport Ship",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 5594,
+      "duration_s": 25.0,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted by communicator"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        5580,
+        5583
+      ],
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
+      "notes": [
+        "teleport to world 870 {-7959, -941, -1347}: now at {-7957, -940, -1347}, server said []",
+        "teleport to world 870 {-7992, -932, -1363}: now at {-7990, -931, -1363}, server said []",
+        "teleport to world 870 {-8022, -921, -1275}: now at {-8020, -920, -1275}, server said []",
+        "teleport to world 870 {-7666, -943, -678}: now at {-7664, -942, -678}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 5,
+      "title": "Moving Up",
+      "zone": "crimson_isle",
+      "objectives": [],
+      "faction": "dominion",
+      "quest": 5623,
+      "duration_s": 7.5,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted from Mondo Zax (24337)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        5604
+      ],
+      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "notes": [
+        "teleport to world 870 {-7583, -954, -1292}: now at {-7581, -953, -1292}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    }
+  ]
+}

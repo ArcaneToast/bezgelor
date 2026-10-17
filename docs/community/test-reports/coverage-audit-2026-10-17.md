@@ -17,8 +17,8 @@ repeatable or contract quests), both factions. Zones are listed in
 |---|---|
 | Quests in scope | 817 (1397 objectives) |
 | Blocked | 53 (6%) |
-| At risk | 18 (2%) |
-| Ok | 746 (91%) |
+| At risk | 20 (2%) |
+| Ok | 744 (91%) |
 | Path missions | 464, 0 blocked |
 | Quest items | 15 (12 with a use spell), 0 blocked, 0 at risk |
 
@@ -42,7 +42,7 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | `no_rule: CollectItem` | blocked | 1 | 0 | 0 | no ObjectiveRules / handler rule for CollectItem (type 4), data 0, TargetGroup 0; CollectItem 0 without a TargetGroup (gathering, salvage or crafting) |
 | `no_rule: SucceedCSI` | blocked | 1 | 0 | 0 | no ObjectiveRules / handler rule for SucceedCSI (type 12), data 0, TargetGroup 0; objective type 12, data 0, TargetGroup 0 |
 | `target_no_spawn: kill` | blocked | 1 | 0 | 0 | kill targets 9799 (Firewalker Jarrok) have no spawn |
-| `target_too_few_spawns: activate` | at_risk | 15 | 0 | 0 | objective 21342 needs 11 activations of distinct units, but 73677 (Exile Allies: Aurin), 73678 (Exile Allies: Humans), 73679 (Exile Allies: Granok) and 5 more h |
+| `target_too_few_spawns: activate` | at_risk | 19 | 0 | 0 | objective 21342 needs 11 activations of distinct units, but 73677 (Exile Allies: Aurin), 73678 (Exile Allies: Humans), 73679 (Exile Allies: Granok) and 5 more h |
 | `quest_ability_unhandled_effect: SummonCreature 0x15` | at_risk | 2 | 0 | 0 | quest ability spell 36715 (objective 12879) has effect types no handler runs: SummonCreature 0x15 |
 | `activate_spell_unhandled_effect: ChangeDisplayName 0x52` | at_risk | 1 | 0 | 0 | activate spells of 25036 (Trapped Scanbot) have effect types no handler runs: ChangeDisplayName 0x52 |
 | `activate_spell_unhandled_effect: FacilityModification 0x47` | at_risk | 1 | 0 | 0 | activate spells of 32974 (Deactivated Zeta Agent) have effect types no handler runs: FacilityModification 0x47 |
@@ -57,12 +57,12 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | Northern Wilds | 36 | 29 | 0 | 7 | 13 | 0 |
 | Everstar Grove | 36 | 30 | 0 | 6 | 13 | 0 |
 | Crimson Isle | 37 | 32 | 0 | 5 | 14 | 0 |
-| Levian Bay | 36 | 30 | 0 | 6 | 13 | 0 |
+| Levian Bay | 36 | 29 | 1 | 6 | 13 | 0 |
 | Algoroc | 119 | 112 | 2 | 5 | 60 | 0 |
 | Celestion | 129 | 122 | 4 | 3 | 59 | 0 |
 | Deradune | 153 | 139 | 6 | 8 | 59 | 0 |
 | Ellevar | 116 | 107 | 5 | 4 | 59 | 0 |
-| Galeras (to level 15) | 56 | 56 | 0 | 0 | 79 | 0 |
+| Galeras (to level 15) | 56 | 55 | 1 | 0 | 79 | 0 |
 | Auroria (to level 15) | 48 | 44 | 1 | 3 | 79 | 0 |
 | Thayd | 23 | 19 | 0 | 4 | 8 | 0 |
 | Illium | 18 | 16 | 0 | 2 | 8 | 0 |
@@ -217,7 +217,7 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 5860 | Automated Repairs | 4 | levian_bay | D | 5 | ok | |
 | 5861 | Unlocking Knowledge | 4 | levian_bay | D | 0 | ok | |
 | 5863 | Getting a Head | 4 | levian_bay | D | 0 | ok | |
-| 5959 | The Key to Power | 4 | levian_bay | D | 4 | ok | |
+| 5959 | The Key to Power | 4 | levian_bay | D | 4 | at_risk |objective 9024 needs 6 activations of distinct units, but 26629 (Eldan Access Key Fragment) have only 1 spawn(s) |
 | 5960 | Skeech Incursion  | 4 | levian_bay | D | 2 | ok | |
 | 5967 | The Mysterious Construct | 4 | levian_bay | D | 0 | ok | |
 | 8826 | The Elder Cube | 4 | levian_bay | D | 1 | ok | |
@@ -767,7 +767,7 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 5133 | Next of Kin | 14 | galeras | E | 0 | ok | |
 | 5182 | Dominion Crash Data | 14 | galeras | E | 1 | ok | |
 | 5183 | Out on a Whim | 14 | galeras | E | 1 | ok | |
-| 5187 | Ammunition Reloaded! | 14 | galeras | E | 1 | ok | |
+| 5187 | Ammunition Reloaded! | 14 | galeras | E | 1 | at_risk |objective 7521 needs 15 activations of distinct units, but 21272 (Ammo Crate) have only 10 spawn(s) |
 | 5204 | Secret Plans: Taking Command | 14 | galeras | E | 0 | ok | |
 | 5306 | Breathing Room | 14 | galeras | E | 1 | ok | |
 | 9093 | Talon of Osiric | 14 | galeras | E | 1 | ok | |
@@ -812,7 +812,7 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 9203 | Accidents Happen | 14 | auroria | D | 0 | blocked |givers 56166 (ICI Agent) have no spawn; receivers 56166 (ICI Agent) have no spawn |
 | 9455 | Venture into Auroria! | 14 | auroria | D | 0 | ok | |
 | 9905 | Auroria Deployment | 14 | auroria | D | 1 | ok | |
-| 2581 | Bringing in the Harvest | 15 | auroria | D | 2 | ok | |
+| 2581 | Bringing in the Harvest | 15 | auroria | D | 2 | ok |objective 14706 needs 15 activations of distinct units, but 25167 (Gravitic Destabilizer) have only 7 spawn(s) |
 | 2599 | Emergency Broadcast | 15 | auroria | D | 3 | ok | |
 | 5548 | Research, Interrupted | 15 | auroria | D | 0 | blocked |givers 25088 (Director Kalea) have no spawn |
 | 5549 | The Canimid Nuisance | 15 | auroria | D | 1 | ok | |
@@ -826,7 +826,7 @@ Ranked by the number of quests (plus missions, items) they affect; blocking reas
 | 5614 | Self-Reliance | 15 | auroria | D | 1 | ok | |
 | 5615 | Search Party | 15 | auroria | D | 3 | ok | |
 | 5616 | The Poxbrew Enclave | 15 | auroria | D | 2 | ok | |
-| 5618 | The New Plague | 15 | auroria | D | 5 | blocked |no ObjectiveRules / handler rule for ActivateEntity (type 5), data 0, TargetGroup 0; location objective without a map marker |
+| 5618 | The New Plague | 15 | auroria | D | 5 | blocked |objective 8403 needs 7 activations of distinct units, but 25019 (Medical Components) have only 5 spawn(s); no ObjectiveRules / handler rule for ActivateEntity ( |
 | 5619 | Denial of Resources | 15 | auroria | D | 1 | ok | |
 | 5620 | Taking Ehlsa Alive | 15 | auroria | D | 1 | ok | |
 | 5621 | Forever Honored | 15 | auroria | D | 1 | ok | |
