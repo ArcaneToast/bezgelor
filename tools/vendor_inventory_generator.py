@@ -1,8 +1,17 @@
 #!/usr/bin/env python3
 """
-Generate vendor inventories: what each NPC vendor sells.
+Generate vendor stock in two layers: what each NPC vendor sells.
 
-This script creates vendor_inventories.json, which maps vendor IDs to lists of item IDs.
+The script writes two files from the same code and the same record shape:
+
+  * `vendor_stock.json` (committed, published): the rule layer. Its stock is built only from the client
+    tables (items, Item2VendorPrice, the item and vendor names), NexusForever's vendor rows
+    (`entity_vendors.json`, a capture of the retail server table) and the inference rules below. Every
+    record's `provenance` is `derived` (a vendor NexusForever captured) or `guess` (a list our rules
+    chose). It carries no archived page, no URL, no citation and no copied price list.
+  * `vendor_inventories.json` (private): the archived layer, as before. A vendor with an archived
+    Jabbithole page gets exactly that list, provenance `reference`, each item with the price the page
+    showed (`retail_price_copper`); every other vendor gets the guessed list.
 
 Where does a vendor's stock come from? The client has no stock table (the server sends the stock when a
 window opens), so the sources are ranked by authority:
@@ -18,6 +27,10 @@ window opens), so the sources are ranked by authority:
      (no client price and a calculated value of 0), are dropped, because nothing sold them at retail
      and the client cannot buy them. The remaining list is still a guess, not what retail sold.
 
+`build_stock` (the rule layer) takes no third-party input: it is called without the Jabbithole facts, so a
+record it writes cannot cite an archived page. `build_inventories` (the private layer) is the only function
+that reads them.
+
 Item prices come from the client: `client_price` is the item's own Item2 price (Item2VendorPrice) where the
 client names a currency for it; every other price is computed by the server from the item's value
 (BezgelorWorld.Vendor.buy_price/1, GameFormula 1078), so no price is copied into this file.
@@ -26,7 +39,7 @@ The item's value is computed here too, for the guessed lists only, with the same
 in single precision that `BezgelorWorld.Vendor.calculated_amount/1` uses; ``--selftest`` checks the two
 agree on a few shipped item rows.
 
-Run `python3 -I tools/vendor_inventory_generator.py`; `--check` exits 1 when the file would change;
+Run `python3 -I tools/vendor_inventory_generator.py`; `--check` exits 1 when either file would change;
 `--selftest` checks the value formula and the name filter against sample rows.
 """
 
@@ -43,6 +56,8 @@ DATA_DIR = os.path.join(os.path.dirname(__file__), '..', 'apps', 'bezgelor_data'
 ITEMS_FILE = os.path.join(DATA_DIR, 'items.json')
 VENDORS_FILE = os.path.join(DATA_DIR, 'npc_vendors.json')
 OUTPUT_FILE = os.path.join(DATA_DIR, 'vendor_inventories.json')
+STOCK_FILE = os.path.join(DATA_DIR, 'vendor_stock.json')
+ENTITY_VENDORS_FILE = os.path.join(DATA_DIR, 'entity_vendors.json')
 FACTS_FILE = os.path.join(DATA_DIR, 'ground_truth', 'jabbithole_vendors.json')
 PRICES_FILE = os.path.join(DATA_DIR, 'Item2VendorPrice.json')
 TEXTS_FILE = os.path.join(DATA_DIR, 'texts.json')
@@ -390,6 +405,24 @@ def guess_basis():
     return GUESS_BASIS + GUESS_FILTER_NOTE
 
 
+# The published rule layer cites no archived page: this basis stays usable without the third-party facts.
+PUBLIC_GUESS_BASIS = (
+    'No client table holds a vendor\'s stock (the server sends the window when it opens), and no archived page '
+    'was used: the list is chosen by the vendor_type and its item families (rules in '
+    'tools/vendor_inventory_generator.py) and is not what retail sold.')
+
+
+def public_guess_basis():
+    return PUBLIC_GUESS_BASIS + GUESS_FILTER_NOTE
+
+
+def entity_vendor_basis(vendor_name, count):
+    """The basis of a record whose stock is NexusForever's captured vendor row (no page, no URL)."""
+    return ('The stock of %s from the NexusForever world database capture (entity_vendor rows, imported by '
+            'tools/spawn_importer/nf_vendor_import.py): the %d items it lists, in its order. A capture of the '
+            'retail server table, not an archived page.' % (vendor_name, count))
+
+
 def retail_record(fact_rec, items_by_id, client_prices):
     """The items of a vendor with an archived page, in the order the page lists them (an item listed twice once),
     and the facts about them. Items our Item2 table does not have are dropped and counted."""
@@ -425,6 +458,73 @@ def explicit_client_prices(rows):
 def filter_guess_items(items, texts, client_prices, values):
     """The generated rows a guessed vendor may offer: name and a usable price both pass (see guess_item_ok)."""
     return [i for i in items if guess_item_ok(i, item_name(i, texts), client_prices, values)]
+
+
+def build_stock(items, vendors, entity_vendors, price_rows, texts, families, categories, types, formula):
+    """The published rule layer: client tables, NexusForever's vendor rows and our rules only.
+
+    Deliberately takes no Jabbithole facts (no `facts` parameter): nothing this function writes can cite an
+    archived page. A vendor NexusForever captured gets that captured list (`derived`); every other vendor gets
+    the list the rules choose (`guess`). The record shape is the one `build_inventories` writes, so the two
+    files overlay without a second reader.
+    """
+    items_by_id = {i['id']: i for i in items}
+    client_prices = explicit_client_prices(price_rows)
+    values = ItemValue(families, categories, types, formula)
+    entity_by_creature = {e['ID']: e for e in entity_vendors}
+
+    items_by_family = defaultdict(list)
+    for item in items:
+        items_by_family[item.get('family_id', 0)].append(item)
+
+    stock = []
+    for vendor in vendors:
+        record = {'vendor_id': vendor['id'], 'creature_id': vendor['creature_id'],
+                  'vendor_type': vendor['vendor_type']}
+        if vendor.get('name'):
+            record['name'] = vendor['name']
+
+        entity = entity_by_creature.get(vendor['creature_id'])
+        if entity:
+            offered = [entry['item_id'] for entry in entity['items'] if entry['item_id'] in items_by_id]
+            record['provenance'] = 'derived'
+            record['basis'] = entity_vendor_basis(vendor.get('name') or 'creature %d' % vendor['creature_id'],
+                                                  len(entity['items']))
+        else:
+            rule = VENDOR_TYPE_RULES.get(vendor['vendor_type'], DEFAULT_RULE)
+            candidate_items = []
+            for family_id in rule.get('families', []):
+                candidate_items.extend(items_by_family.get(family_id, []))
+            record['provenance'] = 'guess'
+            record['basis'] = public_guess_basis()
+            offered = [item['id'] for item in
+                       filter_guess_items(filter_items(candidate_items, rule), texts, client_prices, values)]
+
+        record['items'] = [{'item_id': item_id, 'quantity': -1, 'price_multiplier': 1.0}
+                           for item_id in offered]
+        stock.append(record)
+
+    by_prov = defaultdict(int)
+    for record in stock:
+        by_prov[record['provenance']] += 1
+        # The rule layer may not carry third-party material: no `reference` record, no citation, no URL.
+        assert record['provenance'] in ('derived', 'guess'), record['vendor_id']
+        assert 'http' not in json.dumps(record), record['vendor_id']
+
+    return {
+        'vendor_stock': stock,
+        'metadata': {
+            'total_vendors': len(vendors),
+            'total_items': len(items),
+            'generated_by': 'tools/vendor_inventory_generator.py',
+            'vendors_by_provenance': dict(sorted(by_prov.items())),
+            'source_ranking': [
+                'client tables (items, Item2VendorPrice, item and vendor name texts)',
+                'NexusForever world database vendor rows (entity_vendors.json, one captured vendor)',
+                'inference from vendor type (guess)',
+            ],
+        },
+    }
 
 
 def build_inventories(items, vendors, facts, price_rows, texts, families, categories, types, formula):
@@ -505,6 +605,7 @@ def main():
     items = load_json(ITEMS_FILE).get('items', [])
     vendors = load_json(VENDORS_FILE).get('npc_vendors', [])
     facts = load_json(FACTS_FILE).get('creatures', {})
+    entity_vendors = load_json(ENTITY_VENDORS_FILE).get('entity_vendors', [])
     price_rows = load_json(PRICES_FILE).get('item2vendorprice', [])
     texts = load_json(TEXTS_FILE).get('texts', {})
     families = load_json(FAMILIES_FILE).get('item2family', [])
@@ -518,27 +619,42 @@ def main():
 
     output, vendor_type_stats, dropped_unknown = build_inventories(
         items, vendors, facts, price_rows, texts, families, categories, types, formula)
+    stock_output = build_stock(
+        items, vendors, entity_vendors, price_rows, texts, families, categories, types, formula)
+
     text = json.dumps(output, indent=2)
+    stock_text = json.dumps(stock_output, indent=2)
 
     if check:
-        current = open(OUTPUT_FILE).read() if os.path.exists(OUTPUT_FILE) else ''
-        if current != text:
-            print('stale: apps/bezgelor_data/priv/data/vendor_inventories.json (run tools/vendor_inventory_generator.py)')
+        stale = []
+        if (open(OUTPUT_FILE).read() if os.path.exists(OUTPUT_FILE) else '') != text:
+            stale.append('vendor_inventories.json')
+        if (open(STOCK_FILE).read() if os.path.exists(STOCK_FILE) else '') != stock_text:
+            stale.append('vendor_stock.json')
+        if stale:
+            print('stale: %s (run tools/vendor_inventory_generator.py)' % ', '.join(
+                'apps/bezgelor_data/priv/data/' + name for name in stale))
             return 1
-        print('vendor inventories are up to date')
+        print('vendor inventories and vendor stock are up to date')
         return 0
 
     with open(OUTPUT_FILE, 'w') as f:
         f.write(text)
+    with open(STOCK_FILE, 'w') as f:
+        f.write(stock_text)
 
     invs = output['vendor_inventories']
+    stock = stock_output['vendor_stock']
     print('Vendor type statistics:')
     for vtype, count in sorted(vendor_type_stats.items(), key=lambda x: -x[1]):
         print('  %s: %d vendors' % (vtype, count))
     print('Wrote %d vendor inventories to %s' % (len(invs), OUTPUT_FILE))
     print('By provenance: %s' % output['metadata']['vendors_by_provenance'])
+    print('Wrote %d rule-built stock records to %s' % (len(stock), STOCK_FILE))
+    print('Rule stock by provenance: %s' % stock_output['metadata']['vendors_by_provenance'])
     print('Retail items our Item2 table does not have (dropped): %d' % dropped_unknown)
     print('%d/%d vendors have items' % (sum(1 for inv in invs if inv['items']), len(invs)))
+    print('%d/%d vendors have rule stock items' % (sum(1 for inv in stock if inv['items']), len(stock)))
     return 0
 
 

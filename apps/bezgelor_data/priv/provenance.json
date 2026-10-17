@@ -104,6 +104,12 @@
     "vendor_inventories"
    ]
   },
+  "vendor_stock.json": {
+   "area": "Economy: Vendors",
+   "sections": [
+    "vendor_stock"
+   ]
+  },
   "talking_heads.json": {
    "area": "Instances and bosses: Talking heads",
    "sections": [
