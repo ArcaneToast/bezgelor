@@ -335,40 +335,57 @@ defmodule BezgelorWorld.Spell.CasterTest do
     assert {_, []} = Caster.execute(caster, id, @unit, delay)
   end
 
-  # bez-ykw: a player's re-press of an ability already casting (a double-tap of
-  # the key) replaces the in-flight cast - the client shows the first cancelled
-  # and the second proceeding. Before the fix both casts ran concurrently and
-  # the client rendered a half-second cast that "cancels".
-  test "re-pressing an ability mid-cast cancels the first cast and starts the new one" do
-    spell =
-      Store.list(:spells)
-      |> Enum.find(&(&1.cast_time > 0 and &1.tier_index == 1 and BezgelorWorld.Spell.CastMethod.of(&1) == 0))
+  # A player's press of a spell it is still casting (a double-tap of its key) is
+  # refused with SpellAlreadyCasting and the cast goes on: a cast never interrupts
+  # itself. The owner double-tapped the Esper's Telekinetic Strike (19102: Normal,
+  # 1250 ms, global cooldown 1000 ms) and the hoverboard summon (23046: 1500 ms,
+  # global cooldown 1500 ms); the second press was queued behind the global
+  # cooldown the first started and, replayed, cancelled the first cast (bez-ykw's
+  # replacement), so the cast started and stopped.
+  describe "a re-press while the spell is being cast" do
+    @player Map.put(@unit, :type, :player)
 
-    {caster, [_, {:schedule, _, first_id}]} =
-      Caster.cast(Caster.new(), %{spell4_base_id: spell.base_spell_id}, @unit, 0)
+    for {name, base} <- [{"Telekinetic Strike", 19102}, {"the hoverboard summon", 23046}] do
+      test "of #{name} is refused and the first cast goes off" do
+        base = unquote(base)
+        press = fn caster, client_id, now ->
+          request = %{spell4_base_id: base, tier: 1, client_cast_id: client_id, confirm_cast: true}
+          Caster.cast(caster, request, @player, now)
+        end
 
-    assert Caster.casting?(caster)
+        {caster, actions} = press.(Caster.new(), 1, 0)
+        assert {:to_caster, :server_spell_confirm_cast, _} = List.keyfind(actions, :to_caster, 0)
+        {:schedule, delay, first_id} = List.keyfind(actions, :schedule, 0)
+        spell4_id = caster.pending[first_id].spell4.id
 
-    # the second press, before the first cast's time is up
-    {caster, actions} = Caster.cast(caster, %{spell4_base_id: spell.base_spell_id}, @unit, div(spell.cast_time, 2))
+        # The second press, 200 ms in: refused for its client object, nothing cancelled or queued.
+        {caster, actions} = press.(caster, 2, 200)
+        assert actions == [{:to_caster, :server_spell_cast_result, encode_result(2, spell4_id, 0x0D)}]
+        assert Map.keys(caster.pending) == [first_id]
+        assert caster.queued == %{}
 
-    interrupted? = fn acts ->
-      Enum.any?(acts, fn
-        {:to_caster, :server_spell_interrupted1, payload} ->
-          <<id::little-32, _::binary>> = payload
-          id == first_id
+        # A continuous-casting resend (no client object) is ignored without a word.
+        assert {^caster, []} = press.(caster, 0, 300)
 
-        _ ->
-          false
-      end)
+        # Up to the end of the cast bar presses are refused, never queued behind the
+        # global cooldown to replay later.
+        bar = caster.pending[first_id].spell4.cast_time
+        {caster, actions} = press.(caster, 3, bar - 1)
+        assert [{:to_caster, :server_spell_cast_result, _}] = actions
+        assert caster.queued == %{}
+
+        # The first cast runs to its end.
+        {caster, actions} = Caster.execute(caster, first_id, @player, delay)
+        assert List.keyfind(actions, :server_spell_go, 1)
+        refute Enum.any?(actions, &match?({_, :server_spell_interrupted1, _}, &1))
+        refute Caster.casting?(caster)
+
+        # Once it has gone off, the next press casts again (after the global cooldown).
+        later = max(delay, Caster.global_cooldown_until(caster) || 0)
+        {_caster, actions} = press.(caster, 4, later)
+        assert {:to_caster, :server_spell_confirm_cast, _} = List.keyfind(actions, :to_caster, 0)
+      end
     end
-
-    assert interrupted?.(actions)
-    # exactly one pending cast of the base now: the new one
-    pending_of_base = for {_id, cast} <- caster.pending, cast.spell4.base_spell_id == spell.base_spell_id, do: cast
-    assert length(pending_of_base) == 1
-    # the cancelled cast's timer, if it fires, finds nothing: a no-op
-    assert {_, []} = Caster.execute(caster, first_id, @unit, spell.cast_time + 1)
   end
 
   test "the player can cancel a pending cast (SpellCancelled); unknown casts are ignored" do

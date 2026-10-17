@@ -66,15 +66,10 @@ defmodule BezgelorWorld.Spell.SpellLifecycleTest do
       assert [{:schedule_queued, _, 0}] = actions
       {_caster, actions} = Caster.cast_queued(caster, 0, @unit, 9_000)
 
-      # The first press's threshold opener is still pending when the queued
-      # press replays (a window's opener stays until its spell finishes); the
-      # re-press replaces it (bez-ykw) and its confirmation follows. Cast ids
-      # are a global counter (unique across casters), so the interrupted id is
-      # whatever the first press drew - matched, not pinned.
-      assert [
-               {:to_caster, :server_spell_interrupted1, <<_::little-32, 6::little-32, 0, 2>>}
-               | [{:to_caster, :server_spell_confirm_cast, <<2::little-32, _::binary>>} | _]
-             ] = actions
+      # (The first press's threshold opener is still pending - this test never
+      # executes it - but a RapidTap press belongs to its spell, never refused
+      # as a re-press.)
+      assert [{:to_caster, :server_spell_confirm_cast, <<2::little-32, _::binary>>} | _] = actions
     end
   end
 

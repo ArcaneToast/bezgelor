@@ -74,6 +74,15 @@ defmodule BezgelorWorld.Spell.CastMethod do
 
   def of(_spell4), do: @normal
 
+  @doc """
+  Do further presses of the spell while it is cast belong to the spell itself?
+  RapidTap (the next tap), ChargeRelease (the held key, resent with continuous
+  casting) and PressHold. A press of any other spell while it is still cast is
+  refused (`BezgelorWorld.Spell.Caster`, SpellAlreadyCasting).
+  """
+  @spec repress_belongs_to_cast?(map()) :: boolean()
+  def repress_belongs_to_cast?(spell4), do: of(spell4) in [@rapid_tap, @charge_release, @press_hold]
+
   @doc "Is the cast interrupted when the caster moves (propertyFlags 0x40)?"
   @spec moving_interrupted?(map()) :: boolean()
   def moving_interrupted?(%{id: id}) do

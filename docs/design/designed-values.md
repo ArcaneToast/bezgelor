@@ -53,6 +53,18 @@ Within each area the most gameplay-relevant entries come first.
 - **A cast blocked only by the global cooldown is queued** (one slot per
   channel) rather than rejected. NF rejects. Where: `spell/caster.ex`
   `queue/4`. Status: NF deviation.
+- **A press of a spell whose cast bar is still running is refused**
+  (SpellAlreadyCasting 0x0D to the client's object for the press; a
+  continuous-casting resend without one is ignored) and the cast goes on:
+  a double-tap never cancels or repeats the cast. The check comes before the
+  global cooldown queue. Not for RapidTap, ChargeRelease and PressHold, whose
+  presses belong to the cast. Basis: the client's own check (WildStar64.exe
+  0x1403afb10) refuses a press with SpellAlreadyCasting while the current
+  cast has more time left than its queue window, and queues it within the
+  window; the window's length is not read yet, so the server treats it as 0.
+  NF starts a second cast. Where: `spell/caster.ex` `check_not_casting/5`,
+  `spell/cast_method.ex` `repress_belongs_to_cast?/1`. Status: designed
+  (client check read; window unread).
 - **Proxied casts are not blocked by the global cooldown**; only the cast the
   player started is. NF blocks them. Where: `spell/caster.ex`
   `check_global_cooldown/4`. Status: NF deviation.

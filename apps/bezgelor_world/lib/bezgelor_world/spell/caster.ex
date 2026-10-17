@@ -149,6 +149,7 @@ defmodule BezgelorWorld.Spell.Caster do
   # CastResult (NexusForever Game.Static/Spell/CastResult.cs)
   @cast_result_spell_unknown 0x04
   @cast_result_spell_cancelled 0x06
+  @cast_result_spell_already_casting 0x0D
   @cast_result_spell_global_cooldown 0x0E
   @cast_result_spell_cooldown 0x0F
   @cast_result_caster_movement 0x16
@@ -342,6 +343,7 @@ defmodule BezgelorWorld.Spell.Caster do
     %{
       spell_unknown: @cast_result_spell_unknown,
       spell_cancelled: @cast_result_spell_cancelled,
+      spell_already_casting: @cast_result_spell_already_casting,
       spell_global_cooldown: @cast_result_spell_global_cooldown,
       spell_cooldown: @cast_result_spell_cooldown,
       caster_movement: @cast_result_caster_movement,
@@ -361,25 +363,14 @@ defmodule BezgelorWorld.Spell.Caster do
     with {:ok, pressed} <- fetch_spell4(request, tier),
          {:ok, spell4} <- mechanic_alternate(pressed, unit, request),
          {:ok, spell4, cast_request, threshold} <- threshold_step(caster, spell4, request, now),
+         :ok <- check_not_casting(caster, spell4, cast_request, threshold, now),
          :ok <- check_cast(caster, spell4, cast_request, unit, now) do
       cast_request = Map.put(cast_request, :confirm_cast, confirm_cast?(cast_request, pressed, spell4))
 
-      # A press of an ability already casting (a player's double-tap of its
-      # key) replaces the in-flight cast: the client shows the first cast
-      # cancelled and the second proceeding. Without this the second cast
-      # started too and the two ran concurrently - the client rendered the
-      # half-second cast the player saw (bez-ykw).
       {caster, cancel_actions} =
-        cond do
-          user_initiated?(cast_request) ->
-            cancel_pending_of_base(caster, spell4.base_spell_id, now)
-
-          is_integer(Map.get(cast_request, :activate_unit)) ->
-            cancel_pending_activation(caster, cast_request.activate_unit)
-
-          true ->
-            {caster, []}
-        end
+        if not user_initiated?(cast_request) and is_integer(Map.get(cast_request, :activate_unit)),
+          do: cancel_pending_activation(caster, cast_request.activate_unit),
+          else: {caster, []}
 
       cast_id = next_cast_id()
       {caster, actions} = start(caster, spell4, cast_request, unit, now, cast_id)
@@ -393,6 +384,17 @@ defmodule BezgelorWorld.Spell.Caster do
       # resent press/release pair) is called off.
       {:ignore, spell4_id} ->
         {cancel_release(caster, spell4_id), []}
+
+      # A press of a spell the player is still casting (a double-tap of its key):
+      # the cast goes on. The client's object for the press, if it made one, is
+      # dropped by the refusal; a continuous-casting resend (no client id) is
+      # ignored without a word.
+      {:already_casting, spell4_id} when client_cast_id > 0 ->
+        result = cast_result(client_cast_id, spell4_id, @cast_result_spell_already_casting)
+        release_parents(caster, [request], [result])
+
+      {:already_casting, _spell4_id} ->
+        {caster, []}
 
       :error ->
         release_parents(caster, [request], [cast_result(client_cast_id, 0, @cast_result_spell_unknown)])
@@ -784,24 +786,38 @@ defmodule BezgelorWorld.Spell.Caster do
     {caster, actions ++ release}
   end
 
-  # Cancel the pending casts of one Spell4Base (a re-press of an ability
-  # already casting replaces it; see cast/4). The cancelled cast's cooldown
-  # does not start - it never ran - and its charge, if it used one, is lost
-  # (NexusForever: a cancelled cast's resources are spent). A spell with its
-  # threshold window open (RapidTap's next tap, ChargeRelease's release) is
-  # left alone: the window is the in-flight thing and threshold_step/3 owns
-  # its presses.
-  defp cancel_pending_of_base(%__MODULE__{pending: pending, thresholds: thresholds} = caster, base_spell_id, _now) do
-    window_bases = MapSet.new(for {_id, open} <- thresholds, do: Map.get(open.spell4, :base_spell_id))
+  # A player's press of a spell (Spell4Base) whose cast bar is still running
+  # doesn't cast it again, and never cancels the cast under way: a cast can't
+  # interrupt itself (bez-ykw, and the owner's double-tapped Telekinetic Strike
+  # and hoverboard summon). The client refuses such a press itself with
+  # SpellAlreadyCasting (WildStar64.exe 0x1403afb10: while the caster's current
+  # cast has more time left than the queue window, else Queued), so a press
+  # that reaches us mid-cast is refused the same way. Checked before the global
+  # cooldown, which the cast started: a press queued behind it would replay
+  # later and cast the spell a second time.
+  #
+  # Once the bar has run (an instant cast at once; a cast waiting only for its
+  # effect delay) the client counts the cast as done, and so does this check:
+  # the press goes on to the usual checks (the auto-attack's held-button
+  # resends queue behind its own global cooldown channel) and the earlier cast
+  # still lands.
+  #
+  # Not for the cast methods whose presses belong to the cast
+  # (`CastMethod.repress_belongs_to_cast?/1`: RapidTap's next tap, ChargeRelease's
+  # held key), a press that threshold_step/4 turned into a threshold step, or
+  # casts the player didn't start (proxies, procs, activations).
+  defp check_not_casting(caster, spell4, request, threshold, now) do
+    base = Map.get(spell4, :base_spell_id)
 
-    {cancelled, kept} =
-      Enum.split_with(pending, fn {_id, cast} ->
-        Map.get(cast.spell4, :base_spell_id) == base_spell_id and base_spell_id not in window_bases
-      end)
+    casting? =
+      user_initiated?(request) and is_nil(threshold) and is_integer(base) and
+        not CastMethod.repress_belongs_to_cast?(spell4) and
+        Enum.any?(caster.pending, fn {_id, cast} ->
+          Map.get(cast.spell4, :base_spell_id) == base and
+            Map.get(cast, :started_at, now) + CastMethod.duration(cast.spell4) > now
+        end)
 
-    actions = for {id, _cast} <- cancelled, do: interrupted(id, @cast_result_spell_cancelled)
-    caster = %{caster | pending: Map.new(kept)}
-    {caster, actions}
+    if casting?, do: {:already_casting, spell4.id}, else: :ok
   end
 
   # A new activation replaces the activation cast still in flight (or CSI window open),
