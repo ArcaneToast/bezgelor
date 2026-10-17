@@ -6,6 +6,7 @@ generated tables (apps/bezgelor_data/priv/data/loot). Run:
     python3 -I tools/loot/test_generate_loot_tables.py
 """
 import json
+import os
 import sys
 import unittest
 from collections import Counter
@@ -16,11 +17,23 @@ sys.path.insert(0, str(HERE))
 import generate_loot_tables as gen  # noqa: E402
 
 OUT = gen.DEFAULT_OUT
+# The unpacked client tables: $WILDSTAR_DATA/DB, else the generator's default (the tests that
+# need the client's item names read Item2 from here; they are skipped when it is absent).
+DB = Path(os.environ['WILDSTAR_DATA']) / 'DB' if os.environ.get('WILDSTAR_DATA') else gen.DEFAULT_DB
 
 
 def load(name):
     with open(OUT / f'{name}.json') as f:
         return json.load(f)
+
+
+def names(items):
+    """The client's name of each item: the tables carry the item id, not its text, and the
+    server resolves it through Item2.localizedTextIdName (BezgelorData.Names)."""
+    with open(gen.TEXTS) as f:
+        texts = json.load(f)['texts']
+    text_id = {i['ID']: i['localizedTextIdName'] for i in gen.load(DB, 'Item2')}
+    return [gen.clean_name(texts.get(str(text_id.get(i['id'], '')), '')) for i in items]
 
 
 class Helpers(unittest.TestCase):
@@ -48,6 +61,7 @@ class GeneratedTables(unittest.TestCase):
         self.assertTrue(owners)
         self.assertEqual([i for i, n in owners.items() if n > 1], [])
 
+    @unittest.skipUnless((DB / 'Item2.tbl').exists(), 'no client tables (WILDSTAR_DATA)')
     def test_family_junk_is_named_after_the_family_and_sorted(self):
         for key, f in self.families['families'].items():
             pls = [j['pl'] for j in f['junk']]
@@ -55,7 +69,7 @@ class GeneratedTables(unittest.TestCase):
             for j in f['junk']:
                 self.assertIn(j['q'], (1, 2), (key, j))
         yeti = self.families['families']['yeti']
-        self.assertTrue(all('Yeti' in j['name'] for j in yeti['junk']))
+        self.assertTrue(all('Yeti' in n for n in names(yeti['junk'])))
         self.assertEqual(yeti['body'], 'beast')
 
     def test_spawned_families_mostly_have_named_junk(self):
@@ -84,12 +98,14 @@ class GeneratedTables(unittest.TestCase):
                           if band <= g['rl'] < band + 5 and g['q'] == 3 and (g['prof'] == 0 or g['prof'] & mask)]
                 self.assertTrue(usable, (cls, band))
 
+    @unittest.skipUnless((DB / 'Item2.tbl').exists(), 'no client tables (WILDSTAR_DATA)')
     def test_material_tiers_rise_with_power_level(self):
         for kind, tiers in self.materials['tiers'].items():
             pls = [t['pl'] for t in tiers]
             self.assertEqual(pls, sorted(pls), kind)
-        self.assertIn('Tough Meat', [t['name'] for t in self.materials['tiers']['meat']])
-        self.assertNotIn('Mammodin Flank', [t['name'] for t in self.materials['tiers']['meat']])
+        meat = names(self.materials['tiers']['meat'])
+        self.assertIn('Tough Meat', meat)
+        self.assertNotIn('Mammodin Flank', meat)
 
     def test_pinatas(self):
         cash = self.pinata['cash']
