@@ -48,22 +48,59 @@ Bezgelor is an Elixir umbrella application that emulates WildStar game servers u
 
 ## Requirements
 
-- Elixir 1.15+
-- PostgreSQL 14+ (configured on port 5433)
-- Docker & Docker Compose (for database)
-- WildStar game client data files
+- Your own copy of the WildStar client (the final live build). Bezgelor ships no game data: you extract it from
+  your client.
+- Erlang 28 and Elixir 1.19 (exact versions in `mise.toml`; `mise install` sets them up).
+- PostgreSQL 14+. `docker compose up -d` starts one on port 5433; any other works through the `POSTGRES_*`
+  variables below.
+- Python 3.8+ (standard library only) for the extractors.
 
 ## Quick Start
 
-```bash
-# First time setup
-./scripts/setup.sh
+Bezgelor is a work in progress: see [where it stands](docs/community/status.md) before you start.
 
-# Start all servers
-./scripts/start.sh
-```
+1. **Get the code and the toolchain.**
 
-That's it! The portal is at **http://localhost:4000** and all game servers are running.
+   ```bash
+   git clone https://github.com/jrimmer/bezgelor.git
+   cd bezgelor
+   mise install
+   ```
+
+2. **Extract the game data from your client** (a few minutes; see [tools/extract](tools/extract/README.md)):
+
+   ```bash
+   python3 -I tools/extract/extract_all.py --client-dir "/path/to/WildStar/Patch" --out ~/.local/share/bezgelor/data
+   ```
+
+   The server reads that folder by default; set `BEZGELOR_DATA_DIR` to use another one.
+
+3. **Set up the database and dependencies.** If the game client will run on another machine, first set
+   `WORLD_PUBLIC_ADDRESS` to this machine's address: the realm list the client receives is seeded with it.
+
+   ```bash
+   ./scripts/setup.sh        # PostgreSQL in Docker, mix deps.get, create, migrate and seed the database
+   ```
+
+   With your own PostgreSQL instead: set the `POSTGRES_*` variables, then `mix deps.get && mix ecto.setup`.
+
+4. **Start the servers** and create an account at **http://localhost:4000/register**:
+
+   ```bash
+   ./scripts/start.sh
+   ```
+
+5. **Point the client at your server.** On the machine with the client, from its `Client64` folder (replace
+   `127.0.0.1` with the server's address when it runs elsewhere):
+
+   ```
+   WildStar64.exe /auth 127.0.0.1 /authNc 127.0.0.1 /lang en /patcher 127.0.0.1 /SettingsKey WildStar /realmDataCenterId 9
+   ```
+
+   Log in with the email and password of your account, pick the realm and create a character.
+
+Something wrong? Open an [issue](https://github.com/jrimmer/bezgelor/issues) with what you did and what
+happened, or type `/c bug` in game.
 
 ## Running the Server
 
@@ -147,13 +184,8 @@ Application.started_applications()
 
 ### Connecting a Game Client
 
-1. **Create an account** at http://localhost:4000/register (required before login)
-
-2. Download [`tools/Wildstar - Bezgelor.bat`](tools/Wildstar%20-%20Bezgelor.bat)
-
-3. Run the batch file to launch WildStar (can be run from anywhere)
-
-4. Log in with your Bezgelor account credentials
+See step 5 of the Quick Start. [`tools/Wildstar - Bezgelor.bat`](tools/Wildstar%20-%20Bezgelor.bat) launches a
+client installed in the default folder against `bezgelor.com` instead.
 
 ## Configuration
 
@@ -172,6 +204,8 @@ Application.started_applications()
 | `REALM_PORT` | 23115 | Realm server port |
 | `WORLD_HOST` | 0.0.0.0 | World server bind address |
 | `WORLD_PORT` | 24000 | World server port |
+| `WORLD_PUBLIC_ADDRESS` | 127.0.0.1 | Address the client is told to connect to for the world (also seeded into the realm list) |
+| `BEZGELOR_DATA_DIR` | `~/.local/share/bezgelor/data` | The data extracted from your client (`tools/extract/`) |
 | `DISCORD_INVITE_URL` | unset | Discord invite shown on the website; unset hides every Discord link |
 
 ### Config Files
@@ -185,15 +219,12 @@ Application.started_applications()
 ## Testing
 
 ```bash
-# Run all tests (excludes database tests)
-mix test
-
-# Run tests for a specific app
-mix test apps/bezgelor_core/test/
-
-# Include database tests
-mix test --include database
+scripts/test_all.sh                    # every app, with a summary table
+cd apps/bezgelor_world && mix test     # one app
 ```
+
+Tests that need the database, the extracted client data or a local client (the protocol oracle) run when those
+are present and are skipped, with a notice, when they are not. [AGENTS.md](AGENTS.md) has the details.
 
 ## Development Capture System
 
@@ -244,15 +275,9 @@ Role-based permissions (Player, GM, Admin, SuperAdmin) control access to feature
 
 ## Data Extraction
 
-Python tools in `tools/tbl_extractor/` extract WildStar game data:
-
-```bash
-# Extract .tbl files to JSON
-python tools/tbl_extractor/tbl_extractor.py Creature2.tbl
-
-# Extract localized text
-python tools/tbl_extractor/language_extractor.py en-US.bin
-```
+One command extracts everything the server reads from your own client; see
+[tools/extract/README.md](tools/extract/README.md). The individual extractors live in `tools/tbl_extractor/`
+and `tools/archive/` (the client's archive format).
 
 ## Acknowledgements
 

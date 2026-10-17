@@ -47,7 +47,8 @@ defmodule BezgelorDb.MixProject do
   defp aliases do
     [
       setup: ["deps.get", "ecto.setup"],
-      "ecto.setup": ["ecto.create", "ecto.migrate"],
+      # Seeds: roles, permissions and the realm list (idempotent).
+      "ecto.setup": ["ecto.create", "ecto.migrate", "run priv/repo/seeds.exs"],
       "ecto.reset": ["ecto.drop", "ecto.setup"],
       # Create and migrate this checkout's test database first.
       test: ["ecto.create --quiet", "ecto.migrate --quiet", "test"]
