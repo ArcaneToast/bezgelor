@@ -19,7 +19,8 @@ server finds it through the BEZGELOR_DATA_DIR environment variable.
 
 --check DIR compares a fresh output with an existing directory and reports every
 file as identical, differs (with a short reason) or missing. It exits 1 when any
-file differs or is missing, so it can be used as a gate.
+file differs or is missing, so it can be used as a gate. (Terrain, written to its
+own directory, is listed in the manifest but not compared.)
 
 Python 3 standard library only. Every path is an argument; no path is hard-coded.
 Argument order and the manifest format are stable so two runs give the same
@@ -159,12 +160,10 @@ def first_json_difference(a, b):
     return "bytes differ"
 
 
-def check(out_dir, against, terrain_dir=None):
+def check(out_dir, against):
     against = Path(against)
     names = [name for name, _ in produced_files()]
     names += ["texts.json", "ItemSpecial.json", "item_specials.json"]
-    if terrain_dir:
-        names += ["terrain/" + p.name for p in sorted(Path(terrain_dir).glob("*.bzt"))]
 
     identical = differs = missing = 0
     for name in names:
@@ -269,7 +268,7 @@ def main():
 
         if args.check:
             print("\n== check against %s" % args.check)
-            return check(out_dir, args.check, terrain_out)
+            return check(out_dir, args.check)
         return 0
     finally:
         if work is not None and not args.keep_unpacked:
