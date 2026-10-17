@@ -17,10 +17,19 @@ defmodule BezgelorWorld.Spell.Unit do
   id (nil for creatures; resolves class-specific vitals).
 
   `entity_type` is NexusForever's EntityType (0 NonPlayer, 20 Player, ...).
+
+  The unit also carries every player field `BezgelorWorld.Spell.Prerequisite`'s
+  clauses read: `:race`, `:path` (the character's active path), `:quests` (the
+  quest log), `:achievements` and `:titles` (from `Progress.PlayerCache`),
+  `:tradeskills`, `:world_id` and `:world_zone_id`. Callers that know more
+  (a zone's public events, combat state, auras) pass `extra` (or merge it) so a
+  check never falls through to `:unhandled` for want of data.
   """
 
   alias BezgelorData.Store
   alias BezgelorProtocol.Packets.World.ServerEntityCreate
+  alias BezgelorWorld.Progress.PlayerCache
+  alias BezgelorWorld.Quest.QuestLog
   alias BezgelorWorld.Spell.{Auras, PlayerProperties}
 
   @entity_type_non_player 0
@@ -36,10 +45,12 @@ defmodule BezgelorWorld.Spell.Unit do
   defaults to the base properties for the character's class and level (the
   zone passes `PlayerProperties.for_character/1`, which adds equipment).
   `spells` may give the player's `:abilities` and `:action_set`, `vitals` its
-  class resources.
+  class resources. `extra` holds the fields only a caller knows (the zone's
+  `:quests`, its `:in_combat?`, the public events it is in, ...); it is merged
+  last, so it can also override a character-derived field.
   """
-  @spec from_player(map(), map() | nil, map() | nil, map(), map()) :: map()
-  def from_player(entity, character, properties \\ nil, spells \\ %{}, vitals \\ %{}) do
+  @spec from_player(map(), map() | nil, map() | nil, map(), map(), map()) :: map()
+  def from_player(entity, character, properties \\ nil, spells \\ %{}, vitals \\ %{}, extra \\ %{}) do
     character = character || %{}
     level = entity.level || Map.get(character, :level) || 1
 
@@ -71,8 +82,55 @@ defmodule BezgelorWorld.Spell.Unit do
       vitals: vitals,
       auras: [],
       aura_stacks: %{},
-      class: Map.get(character, :class)
+      # Players have no Creature2Difficulty (179): present but nil, as for creatures.
+      creature_difficulty: nil,
+      # A unit the zone hasn't told otherwise is not in combat and not stealthed.
+      in_combat?: false,
+      stealthed?: false,
+      public_events: [],
+      public_event_objectives: %{},
+      public_event_teams: %{}
     }
+    # Every player field Prerequisite's clauses read (race, path, quest log,
+    # achievements, titles, tradeskills, world, ...). The entity's level and the
+    # default faction win over the character record's.
+    |> Map.merge(player_facts(character, %{level: level, faction: Map.get(character, :faction_id) || 166}))
+    |> Map.merge(extra)
+  end
+
+  @doc """
+  Every player field `BezgelorWorld.Spell.Prerequisite`'s clauses read, from a
+  character record and the online caches: `:level, :race, :class, :faction,
+  :path` (the active path), `:quests` (empty; a zone's log goes in `extra`),
+  `:achievements` and `:titles` (`Progress.PlayerCache`), `:tradeskills`,
+  `:world_id, :world_zone_id` and `:character_id` (for ItemOnCharacter).
+
+  `extra` (a zone's log, state and public-event views) is merged last. This is
+  the one place the player side of the unit is built, so a clause can't fall
+  through to `:unhandled` for want of a key; `from_player/6` layers the entity
+  fields on top and callers without an entity (account items, guild
+  achievements, a character's progression) merge it over their own map.
+  """
+  @spec player_facts(map() | nil, map()) :: map()
+  def player_facts(character, extra \\ %{}) do
+    character = character || %{}
+    facts = PlayerCache.get(Map.get(character, :id))
+
+    %{
+      level: Map.get(character, :level) || 1,
+      race: Map.get(character, :race),
+      class: Map.get(character, :class),
+      faction: Map.get(character, :faction_id),
+      path: Map.get(character, :active_path) || 0,
+      quests: QuestLog.new(),
+      achievements: facts.achievements,
+      titles: facts.titles,
+      tradeskills: Map.get(character, :tradeskills) || facts.tradeskills,
+      world_id: Map.get(character, :world_id),
+      world_zone_id: Map.get(character, :world_zone_id),
+      character_id: Map.get(character, :id)
+    }
+    |> Map.merge(extra)
   end
 
   @doc "A creature's unit from its CreatureManager state."

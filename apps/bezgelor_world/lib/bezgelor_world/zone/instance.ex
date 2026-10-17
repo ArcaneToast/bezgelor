@@ -1653,11 +1653,10 @@ defmodule BezgelorWorld.Zone.Instance do
   def handle_call({:use_item, guid, request, prerequisite_id, unit_extra}, _from, state) do
     with %{ghost: nil} = info <- Map.get(state.player_info, guid),
          %Entity{} = entity <- Map.get(state.entities, guid) do
-      unit =
-        info
-        |> PlayerQuests.prerequisite_unit(spell_unit(state, entity, info))
-        |> Map.merge(%{path: get_in(info, [:path, :active]), world_id: state.zone_id})
-        |> Map.merge(unit_extra)
+      # spell_unit carries every field the prerequisite reads (the player's
+      # path, quests, achievements, titles and the zone's world); unit_extra is
+      # anything the caller knows on top.
+      unit = Map.merge(spell_unit(state, entity, info), unit_extra)
 
       cond do
         # A cast for this item is still going: a second press would cancel and restart it.
@@ -3759,15 +3758,8 @@ defmodule BezgelorWorld.Zone.Instance do
     entity
     |> player_unit(info)
     |> Map.put(:in_combat?, MapSet.member?(state.players_in_combat, entity.guid))
+    |> Map.put(:world_id, state.zone_id)
     |> Map.merge(BezgelorWorld.Zone.PublicEvents.unit_view(state, entity.guid))
-    # The quest log, for QuestState prerequisites (a QuestAdvanceObjective row's
-    # prerequisiteIdTargetApply picks the step the quest is at).
-    |> then(fn unit ->
-      case Map.get(info, :quests) do
-        %QuestLog{} = log -> Map.put(unit, :quests, log)
-        _ -> unit
-      end
-    end)
   end
 
   defp player_unit(entity, info) do
@@ -3785,8 +3777,16 @@ defmodule BezgelorWorld.Zone.Instance do
         &BezgelorData.Store.unit_property_default/1
       )
 
+    # The quest log (QuestState and objective prerequisites) and the zone the client last reported
+    # (InSubZone, 26): the zone's own data, which the character record doesn't carry.
+    extra =
+      %{
+        quests: Map.get(info, :quests) || QuestLog.new(),
+        world_zone_id: info[:world_zone_id] || Map.get(info.character, :world_zone_id)
+      }
+
     entity
-    |> Unit.from_player(info.character, properties, info.spells, info.vitals)
+    |> Unit.from_player(info.character, properties, info.spells, info.vitals, extra)
     |> Map.put(:auras, Enum.map(auras, & &1.spell4_id))
     |> Map.put(:aura_stacks, BezgelorWorld.Spell.Auras.stack_counts(Map.get(info, :auras, %{})))
     |> Map.put(:cc_states, BezgelorWorld.Spell.Auras.cc_states(Map.get(info, :auras, %{})))
@@ -3799,10 +3799,6 @@ defmodule BezgelorWorld.Zone.Instance do
       max_shield: PlayerResources.shield_max(info)
     })
     |> Map.put(:stealthed?, PlayerAuras.stealthed?(info))
-    # InSubZone (26) reads the WorldZone the client last reported (ClientZoneChange, else the saved one);
-    # ItemOnCharacter (14) loads the saved inventory of the character when it is asked.
-    |> Map.put(:world_zone_id, info[:world_zone_id] || Map.get(info.character, :world_zone_id))
-    |> Map.put(:character_id, Map.get(info.character, :id))
   end
 
   # A VitalModifier on a player: store the new value and tell everyone (the

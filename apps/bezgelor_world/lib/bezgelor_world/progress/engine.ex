@@ -32,7 +32,7 @@ defmodule BezgelorWorld.Progress.Engine do
 
   alias BezgelorWorld.Lore.Events, as: LoreEvents
   alias BezgelorWorld.Progress.{Achievements, Reputation, Targets, Titles}
-  alias BezgelorWorld.Spell.Prerequisite
+  alias BezgelorWorld.Spell.{Prerequisite, Unit}
 
   @type t :: %{
           character_id: integer(),
@@ -314,21 +314,17 @@ defmodule BezgelorWorld.Progress.Engine do
 
   def probes(_event), do: []
 
-  # The unit Prerequisite.tbl entries are checked against.
+  # The unit Prerequisite.tbl entries are checked against: every player field a
+  # clause reads, from the character facts the engine tracks and its own
+  # achievements and titles (the guild leader's facts for a guild achievement).
   defp meets_fun(state) do
     character = state.character
 
-    unit = %{
-      level: character[:level] || 1,
-      race: character[:race],
-      class: character[:class],
-      faction: character[:faction_id],
-      path: character[:active_path],
-      world_id: character[:world_id],
-      tradeskills: character[:tradeskills] || %{},
-      achievements: MapSet.new(Achievements.completed_ids(state.achievements)),
-      titles: MapSet.new(Titles.owned_ids(state.titles))
-    }
+    unit =
+      Unit.player_facts(character, %{
+        achievements: MapSet.new(Achievements.completed_ids(state.achievements)),
+        titles: MapSet.new(Titles.owned_ids(state.titles))
+      })
 
     fn prerequisite_id -> Prerequisite.met?(prerequisite_id, unit) end
   end

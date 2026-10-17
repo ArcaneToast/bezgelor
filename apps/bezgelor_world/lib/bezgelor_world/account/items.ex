@@ -39,6 +39,7 @@ defmodule BezgelorWorld.Account.Items do
   alias BezgelorData.Store
   alias BezgelorDb.AccountItems, as: Db
   alias BezgelorProtocol.AbilityPackets
+  alias BezgelorWorld.Spell.Unit
 
   alias BezgelorProtocol.Packets.World.{
     ServerAccountItemAdd,
@@ -243,12 +244,7 @@ defmodule BezgelorWorld.Account.Items do
   defp unit(ctx) do
     character = ctx[:character] || %{}
 
-    %{
-      level: Map.get(character, :level) || 1,
-      race: Map.get(character, :race),
-      class: Map.get(character, :class),
-      abilities: abilities(character)
-    }
+    Unit.player_facts(character, %{abilities: abilities(character)})
   end
 
   defp abilities(%{id: _} = character) do

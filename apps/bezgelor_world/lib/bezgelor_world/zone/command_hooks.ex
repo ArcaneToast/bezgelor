@@ -29,6 +29,7 @@ defmodule BezgelorWorld.Zone.CommandHooks do
   alias BezgelorProtocol.Connection
   alias BezgelorProtocol.Packets.World.Chat.ServerChat
   alias BezgelorWorld.Quest.QuestLog
+  alias BezgelorWorld.Spell.Unit
   alias BezgelorWorld.Stuck
   alias BezgelorWorld.Stuck.Cooldowns
   alias BezgelorWorld.Zone.Creatures
@@ -253,7 +254,9 @@ defmodule BezgelorWorld.Zone.CommandHooks do
       ctx = Keyword.fetch!(opts, :quest_ctx).(state, entity, info)
       log = Map.get(info, :quests) || QuestLog.new()
 
-      unit = Map.merge(ctx.unit, %{race: Map.get(character, :race), class: Map.get(character, :class), quests: log})
+      # ctx.unit is a zone player unit with the quest log already; player_facts
+      # over the character fills any key that unit lacks (path, achievements).
+      unit = Map.merge(ctx.unit, Unit.player_facts(character, %{quests: log}))
       now = System.monotonic_time(:millisecond)
 
       {:ok,

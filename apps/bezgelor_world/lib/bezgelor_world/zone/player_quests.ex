@@ -23,7 +23,7 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
 
   alias BezgelorWorld.Inventory
   alias BezgelorWorld.Quest.{Abilities, Communicator, EarlyCalls, Experience, Info, ObjectiveRules, QuestLog, Relations, Store}
-  alias BezgelorWorld.Spell.{PlayerProperties, Prerequisite}
+  alias BezgelorWorld.Spell.{PlayerProperties, Prerequisite, Unit}
 
   require Logger
 
@@ -757,15 +757,25 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   end
 
   # The player's spell unit with what quest prerequisites (Prerequisite.tbl)
-  # also read: race, class and the quest log.
-  @doc "A player's spell unit with what Prerequisite.tbl also reads (race, class, quest log), for an item's prerequisite."
+  # also read: race, class, the quest log, the path, achievements and titles.
+  # A full zone-built unit (`Spell.Unit.from_player/6`) already carries them;
+  # this fills in what a pure/test-built unit is missing, so a clause never
+  # falls through for want of data (the path- and achievement-gated quests).
+  @doc "A player's spell unit with what Prerequisite.tbl also reads (race, class, path, quest log, achievements, titles)."
   def prerequisite_unit(info, unit), do: quest_unit(info, unit)
 
-  defp quest_unit(info, unit) do
-    Map.merge(unit, %{
-      race: Map.get(info.character, :race),
-      class: Map.get(info.character, :class),
-      quests: log(info)
+  # The player facts fill in what a unit built without a character record (a
+  # test) is missing; a full zone unit wins (it knows the zone's world and
+  # public events).
+  defp quest_unit(info, unit), do: Map.merge(player_facts(info), unit)
+
+  defp player_facts(info) do
+    character = Map.get(info, :character, %{})
+
+    Unit.player_facts(character, %{
+      # The zone's quest log, and the active path it tracks (Path's state).
+      quests: log(info),
+      path: get_in(info, [:path, :active]) || Map.get(character, :active_path) || 0
     })
   end
 

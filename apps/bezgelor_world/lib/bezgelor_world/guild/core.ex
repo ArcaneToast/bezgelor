@@ -52,7 +52,7 @@ defmodule BezgelorWorld.Guild.Core do
   alias BezgelorProtocol.Packets.World.ServerAchievementUpdate
   alias BezgelorWorld.Guild.{Permissions, Result, Rules, Types, View}
   alias BezgelorWorld.Progress.Achievements
-  alias BezgelorWorld.Spell.Prerequisite
+  alias BezgelorWorld.Spell.{Prerequisite, Unit}
 
   @invite_seconds 120
   @vote_seconds 86_400
@@ -1367,16 +1367,16 @@ defmodule BezgelorWorld.Guild.Core do
       %{type: 1} = guild ->
         facts = Map.get(state.chars, guild.leader_id, %{})
 
-        unit = %{
-          level: Map.get(facts, :level, 1),
-          race: nil,
-          class: Map.get(facts, :class),
-          faction: Map.get(facts, :faction),
-          path: Map.get(facts, :path),
-          world_id: nil,
-          achievements: MapSet.new(for({id, %{completed_at: %DateTime{}}} <- guild.achievements, do: id)),
-          titles: MapSet.new()
-        }
+        # The guild's own achievements are judged with the leader's facts; the completed ids
+        # are the guild's (already earned), so a check on them passes. The facts name
+        # `:path` and `:faction`, which Unit.player_facts reads from `:active_path`/`:faction_id`.
+        unit =
+          Unit.player_facts(facts, %{
+            path: Map.get(facts, :path),
+            faction: Map.get(facts, :faction),
+            achievements: MapSet.new(for({id, %{completed_at: %DateTime{}}} <- guild.achievements, do: id)),
+            titles: MapSet.new()
+          })
 
         meets? = fn prerequisite_id -> Prerequisite.met?(prerequisite_id, unit) end
 

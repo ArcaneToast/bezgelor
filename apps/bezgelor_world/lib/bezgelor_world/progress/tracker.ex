@@ -20,7 +20,7 @@ defmodule BezgelorWorld.Progress.Tracker do
 
   alias BezgelorProtocol.{Connection, PacketWriter}
   alias BezgelorProtocol.Packets.World.ServerAchievementList
-  alias BezgelorWorld.Progress.{Achievements, Effects, Engine, Store, Titles}
+  alias BezgelorWorld.Progress.{Achievements, Effects, Engine, PlayerCache, Store, Titles}
 
   require Logger
 
@@ -60,6 +60,7 @@ defmodule BezgelorWorld.Progress.Tracker do
 
     monitor = if is_pid(connection), do: Process.monitor(connection)
     BezgelorWorld.Progress.ReputationCache.put(character.id, engine.reputation)
+    PlayerCache.put(character.id, PlayerCache.facts(engine))
 
     state =
       schedule(%__MODULE__{
@@ -89,7 +90,7 @@ defmodule BezgelorWorld.Progress.Tracker do
     try do
       {engine, effects} = Engine.handle(state.engine, event, DateTime.utc_now() |> DateTime.truncate(:second))
       run(effects, state)
-      cache_reputation(state.engine, engine)
+      cache(state.engine, engine)
       # What a member does advances the guild's achievements too.
       BezgelorWorld.Guild.Manager.member_event(state.engine.character_id, event)
 
@@ -114,7 +115,7 @@ defmodule BezgelorWorld.Progress.Tracker do
     now = System.monotonic_time(:second)
     {engine, effects} = Engine.tick(state.engine, now - state.ticked_at, DateTime.utc_now())
     run(effects, state)
-    cache_reputation(state.engine, engine)
+    cache(state.engine, engine)
     {:noreply, schedule(%{state | engine: engine, ticked_at: now, timer: nil})}
   end
 
@@ -131,6 +132,7 @@ defmodule BezgelorWorld.Progress.Tracker do
   def terminate(_reason, state) do
     Registry.unregister(BezgelorWorld.Progress.Registry, state.engine.character_id)
     BezgelorWorld.Progress.ReputationCache.delete(state.engine.character_id)
+    PlayerCache.delete(state.engine.character_id)
     :ok
   end
 
@@ -156,16 +158,19 @@ defmodule BezgelorWorld.Progress.Tracker do
   def handle_call({:command, command}, _from, state) do
     {engine, result, effects} = Engine.command(state.engine, command, DateTime.utc_now() |> DateTime.truncate(:second))
     run(effects, state)
-    cache_reputation(state.engine, engine)
+    cache(state.engine, engine)
     {:reply, result, schedule(%{state | engine: engine})}
   end
 
   def handle_call(:state, _from, state), do: {:reply, state.engine, state}
 
   # A zone/connection is told through effects; the tracker only supplies its identity.
-  # The zones read the amounts from Progress.ReputationCache (faction checks).
-  defp cache_reputation(%{reputation: same}, %{reputation: same}), do: :ok
-  defp cache_reputation(_old, engine), do: BezgelorWorld.Progress.ReputationCache.put(engine.character_id, engine.reputation)
+  # The zones read the amounts from Progress.ReputationCache (faction checks) and the
+  # achievements, titles and tradeskill tiers from Progress.PlayerCache (player units).
+  defp cache(old, engine) do
+    if old.reputation != engine.reputation, do: BezgelorWorld.Progress.ReputationCache.put(engine.character_id, engine.reputation)
+    PlayerCache.put(engine.character_id, PlayerCache.facts(engine))
+  end
 
   defp run(effects, state) do
     engine = state.engine
