@@ -9,30 +9,39 @@ defmodule BezgelorWorld.Sweep.Planner do
   planner reads the same rows and works out what that means, without naming a quest, creature or
   spell id.
 
-  A Prerequisite entry holds up to three conditions combined AND (flags 0) or OR (bit 0), each
-  `{type, comparison, objectId, value}`. `plan/2` walks the tree (type 11 OtherPrerequisite is
-  another entry, recursively) and returns what to set up:
+  **Satisfaction is the server's own answer.** The planner builds the candidate character's spell
+  unit (`BezgelorWorld.Spell.Unit.player_facts/2`) from the class, race, path, quest log,
+  achievements, titles and zone it has planned and asks `BezgelorWorld.Spell.Prerequisite`
+  (`met?/2` and `trace/2`) whether each entry holds. It never decides a condition itself: a type
+  the evaluator handles is met or not exactly as the zone will see it, and the planner's own work
+  is only to *seed* the conditions the trace reports unmet (`:class`, `:race`, `:path`, quest
+  states and objective progress, achievements, titles, zone) and to give `{:cannot_plan, reason}`
+  for the ones no client action can reach (UnderSpell (15), public events (117/118), RandomPercent
+  (37), a faction/level/vital the sweep cannot choose, ...). An entry whose trace is `:unhandled`
+  is unmet for the server too, so it is seeded where possible and `cannot_plan` otherwise.
+
+  A Prerequisite entry holds up to three conditions combined AND (flags 0) or OR (bit 0). `plan/2`
+  walks the tree (type 11 OtherPrerequisite is another entry, recursively) and returns what to set
+  up:
 
     * `:class`, `:race` and `:path` - a `CharacterCreation` pair valid for the quest's faction
       (`BezgelorDb.Characters.valid_race_faction?/2`), plus the path a Path (52) condition wants;
     * `:quest_states` - earlier quests to write, `%{quest_id => 1 Accepted | 2 Achieved | 3 Completed}`;
     * `:objectives` - objective progress to write, `%{quest_id => %{index => progress}}` (the
       QuestObjective 68 and QuestObjective0-5 (22, 23, 33-36) conditions);
-    * `:achievements` - achievement ids the player must have completed (type 7);
+    * `:achievements` and `:titles` - ids the player must own (types 7 and 288);
     * `:complete_quests` - quests seeded Completed for the quest's own CompleteQuest (24) objectives;
     * `:reputations` - `{faction, amount}` the quest's reputation objectives need;
     * `:zone` - the WorldZone an InSubZone (26) condition wants the player standing in (or inside).
 
-  Conditions that need server-side state a client action cannot reach - UnderSpell (15), a public
-  event (117/118), RandomPercent (37) - make the whole answer `{:cannot_plan, reason}`, and so does
-  a class/race pair with no `CharacterCreation` row. An OR picks its first satisfiable branch; a
-  not-equal condition avoids the named value.
+  An OR picks its first satisfiable branch; a not-equal condition avoids the named value.
   """
 
   import Bitwise
 
   alias BezgelorData.Store
-  alias BezgelorWorld.Quest.{Info, ObjectiveRules}
+  alias BezgelorWorld.Quest.{Info, ObjectiveRules, QuestLog}
+  alias BezgelorWorld.Spell.{Prerequisite, Unit}
 
   @accepted 1
   @achieved 2
@@ -48,10 +57,12 @@ defmodule BezgelorWorld.Sweep.Planner do
   @type_quest_objective_progress [22, 23, 33, 34, 35, 36]
   @type_in_sub_zone 26
   @type_random_percent 37
+  @type_objective_active 43
   @type_path 52
   @type_quest_objective 68
   @type_public_event 117
   @type_public_event_objective 118
+  @type_purchased_title 288
 
   @equal 1
   @not_equal 2
@@ -64,18 +75,19 @@ defmodule BezgelorWorld.Sweep.Planner do
   def plan(quest_id, faction) do
     with {:ok, info} <- Info.get(quest_id) do
       faction_id = faction_id(faction)
+      root = Info.field(info, :prerequisiteId)
 
       state =
-        base_state(info)
+        info
+        |> base_state()
+        |> Map.put(:faction, faction_id)
 
-      case solve_entry(Info.field(info, :prerequisiteId), state) do
-        {:ok, state} ->
-          case pick_character(state, faction_id) do
-            {:ok, class, race} ->
-              {:ok, build(info, state, class, race)}
-
-            {:cannot_plan, reason} ->
-              {:cannot_plan, reason}
+      case solve_root(root, state, faction_id) do
+        {:ok, state, class, race} ->
+          if Prerequisite.met?(root, unit(state)) do
+            {:ok, build(info, state, class, race)}
+          else
+            {:cannot_plan, "the planned character does not meet prerequisite #{inspect(root)}"}
           end
 
         {:cannot_plan, reason} ->
@@ -83,6 +95,20 @@ defmodule BezgelorWorld.Sweep.Planner do
       end
     else
       :error -> {:cannot_plan, "quest #{quest_id} has no Quest2 row"}
+    end
+  end
+
+  # Solve the prerequisite tree and then choose a CharacterCreation pair the faction offers.
+  defp solve_root(root, state, faction_id) do
+    case solve_entry(root, state) do
+      {:ok, solved} ->
+        case pick_character(solved, faction_id) do
+          {:ok, class, race} -> {:ok, %{solved | class: class, race: race}, class, race}
+          {:cannot_plan, reason} -> {:cannot_plan, reason}
+        end
+
+      {:cannot_plan, reason} ->
+        {:cannot_plan, reason}
     end
   end
 
@@ -98,16 +124,29 @@ defmodule BezgelorWorld.Sweep.Planner do
       for q <- info.prerequisite_quests, into: %{}, do: {q, @completed}
 
     %{
-      race: nil_or(Info.field(info, :preq_race)),
-      class: nil_or(Info.field(info, :preq_class)),
-      level: nil_or(Info.field(info, :preq_level)),
+      empty_state()
+      | race: nil_or(Info.field(info, :preq_race)),
+        class: nil_or(Info.field(info, :preq_class)),
+        level: nil_or(Info.field(info, :preq_level)),
+        quests: quests
+    }
+  end
+
+  # A state with nothing planned: a faction the caller sets, no race, class, path or progress.
+  defp empty_state do
+    %{
+      race: nil,
+      class: nil,
+      level: nil,
       path: nil,
-      quests: quests,
+      quests: %{},
       objectives: %{},
       achievements: MapSet.new(),
+      titles: MapSet.new(),
       complete_quests: [],
       reputations: [],
-      zone: nil
+      zone: nil,
+      faction: nil
     }
   end
 
@@ -130,6 +169,7 @@ defmodule BezgelorWorld.Sweep.Planner do
       quest_states: quest_states,
       objectives: state.objectives,
       achievements: state.achievements |> MapSet.to_list() |> Enum.sort(),
+      titles: state.titles |> MapSet.to_list() |> Enum.sort(),
       complete_quests: complete_quests,
       reputations: reputations,
       zone: state.zone
@@ -154,183 +194,133 @@ defmodule BezgelorWorld.Sweep.Planner do
     |> then(fn {quests, reps} -> {Enum.uniq(quests), Enum.uniq(reps)} end)
   end
 
-  # -- solving the prerequisite tree --------------------------------------------------------
+  # -- the candidate character's unit ---------------------------------------------------------
+
+  # The spell unit the server would evaluate the prerequisite against: the planned class, race,
+  # path, quest log, achievements, titles and zone, built through `Spell.Unit.player_facts/2` so
+  # every field `Spell.Prerequisite` reads is present (a clause never falls through for want of
+  # data) and the evaluator, not the planner, decides each condition.
+  defp unit(state) do
+    character = %{
+      id: nil,
+      level: state.level || 1,
+      race: state.race,
+      class: state.class,
+      faction_id: state.faction,
+      active_path: state.path || 0
+    }
+
+    extra = %{
+      quests: quest_log(state),
+      achievements: state.achievements,
+      titles: state.titles,
+      world_zone_id: state.zone || 0,
+      items: MapSet.new(),
+      vitals: %{},
+      auras: [],
+      abilities: [],
+      action_set: [],
+      amps: [],
+      tradeskills: %{},
+      in_combat?: false,
+      stealthed?: false,
+      public_events: [],
+      public_event_objectives: %{},
+      public_event_teams: %{},
+      creature_difficulty: nil
+    }
+
+    Unit.player_facts(character, extra)
+  end
+
+  # The planned quest states and objective progress as a real quest log, the way the zone has it.
+  defp quest_log(state) do
+    quests =
+      for {q, st} <- state.quests, into: [] do
+        count = objective_count(q)
+        objectives = for index <- 0..(count - 1)//1, do: get_in(state.objectives, [q, index]) || 0
+        %{id: q, state: st, flags: 0, objectives: objectives, reset: nil}
+      end
+
+    QuestLog.new(quests)
+  end
+
+  defp objective_count(quest_id) do
+    with {:ok, info} <- Info.get(quest_id), do: length(info.objectives), else: (_ -> 0)
+  end
+
+  # -- solving the prerequisite tree ----------------------------------------------------------
 
   defp solve_entry(id, state) when id in [0, nil], do: {:ok, state}
 
   defp solve_entry(id, state) do
-    case Store.get_prerequisite(id) do
-      {:ok, entry} -> solve_conditions(conditions(entry), flags(entry), state, id)
-      :error -> {:cannot_plan, "prerequisite #{id} names no Prerequisite row"}
-    end
-  end
-
-  defp solve_conditions([], _flags, state, _id), do: {:ok, state}
-
-  defp solve_conditions(conds, 1, state, id) do
-    # OR: the first satisfiable branch.
-    Enum.reduce_while(conds, {:cannot_plan, "no branch of prerequisite #{id} is satisfiable"}, fn c,
-                                                                                                  _acc ->
-      case solve_condition(c, state) do
-        {:ok, next} -> {:halt, {:ok, next}}
-        {:cannot_plan, _} = no -> {:cont, no}
-      end
-    end)
-  end
-
-  defp solve_conditions(conds, _and, state, _id) do
-    Enum.reduce_while(conds, {:ok, state}, fn c, {:ok, acc} ->
-      case solve_condition(c, acc) do
-        {:ok, next} -> {:cont, {:ok, next}}
-        {:cannot_plan, _} = no -> {:halt, no}
-      end
-    end)
-  end
-
-  defp conditions(entry) do
-    for i <- 0..2,
-        type = Map.get(entry, :"prerequisiteTypeId#{i}", 0),
-        type != 0,
-        do:
-          {type, Map.get(entry, :"prerequisiteComparisonId#{i}", 0),
-           Map.get(entry, :"objectId#{i}", 0), Map.get(entry, :"value#{i}", 0)}
-  end
-
-  defp flags(entry), do: band(Map.get(entry, :flags, 0), 1)
-
-  # A condition already met by the planned state: no seed needed.
-  defp solve_condition(cond, state) do
-    if satisfied?(cond, state) do
-      {:ok, state}
-    else
-      seed(cond, state)
-    end
-  end
-
-  # -- what the planned state already meets (mirrors Spell.Prerequisite) --------------------
-
-  @doc false
-  def satisfied?({@type_other, @not_equal, id, _value}, state), do: not entry_met?(id, state)
-
-  def satisfied?({@type_other, _comparison, id, _value}, state), do: entry_met?(id, state)
-  def satisfied?({@type_quest_state, @equal, q, value}, state), do: client_state(q, state) == value
-  def satisfied?({@type_quest_state, @not_equal, q, value}, state), do: client_state(q, state) != value
-
-  def satisfied?({@type_race, @equal, _o, value}, state), do: state.race == value
-  def satisfied?({@type_race, @not_equal, _o, value}, state), do: state.race != value
-  def satisfied?({@type_class, @equal, _o, value}, state), do: state.class == value
-  def satisfied?({@type_class, @not_equal, _o, value}, state), do: state.class != value
-  def satisfied?({@type_path, @equal, _o, value}, state), do: state.path == value
-  def satisfied?({@type_path, @not_equal, _o, value}, state), do: state.path != value
-
-  def satisfied?({@type_level, comparison, _o, value}, state),
-    do: compare(comparison, state.level || 0, value)
-
-  def satisfied?({@type_achievement_state, @equal, id, _v}, state),
-    do: MapSet.member?(state.achievements, id)
-
-  def satisfied?({@type_achievement_state, @not_equal, id, _v}, state),
-    do: not MapSet.member?(state.achievements, id)
-
-  def satisfied?({@type_in_sub_zone, @equal, _o, zone}, state), do: zone_inside?(state.zone, zone)
-  def satisfied?({@type_in_sub_zone, @not_equal, _o, zone}, state), do: not zone_inside?(state.zone, zone)
-
-  def satisfied?({@type_quest_objective, @equal, q, index}, state),
-    do: objective_complete?(q, index, state)
-
-  def satisfied?({@type_quest_objective, @not_equal, q, index}, state),
-    do: not objective_complete?(q, index, state)
-
-  def satisfied?({type, comparison, q, value}, state) when type in @type_quest_objective_progress do
-    compare(comparison, objective_progress(q, progress_index(type), state), value)
-  end
-
-  def satisfied?(_cond, _state), do: false
-
-  defp entry_met?(id, _state) when id in [0, nil], do: false
-
-  defp entry_met?(id, state) do
-    case Store.get_prerequisite(id) do
-      {:ok, entry} ->
-        conds = conditions(entry)
-
-        case flags(entry) do
-          1 -> Enum.any?(conds, &satisfied?(&1, state))
-          _ -> conds != [] and Enum.all?(conds, &satisfied?(&1, state))
+    case Prerequisite.trace(id, unit(state)) do
+      {:ok, entry_flags, conditions} ->
+        if Prerequisite.met?(id, unit(state)) do
+          {:ok, state}
+        else
+          solve_unmet(id, flags(entry_flags), conditions, state)
         end
 
       :error ->
-        false
+        {:cannot_plan, "prerequisite #{id} names no Prerequisite row"}
     end
   end
 
-  defp client_state(q, state) do
-    case Map.get(state.quests, q) do
-      @completed -> 3
-      @achieved -> 2
-      @accepted -> 1
-      _ -> 0
+  defp flags(flags), do: band(flags, 1)
+
+  # OR: the first branch the planner can seed into a state that meets the whole entry.
+  defp solve_unmet(id, 1, conditions, state) do
+    Enum.reduce_while(
+      conditions,
+      {:cannot_plan, "no branch of prerequisite #{id} is satisfiable"},
+      fn {condition, _result}, _acc ->
+        case seed_condition(condition, state) do
+          {:ok, next} ->
+            if Prerequisite.met?(id, unit(next)),
+              do: {:halt, {:ok, next}},
+              else: {:cont, {:cannot_plan, "no branch of prerequisite #{id} is satisfiable"}}
+
+          {:cannot_plan, _} = no ->
+            {:cont, no}
+        end
+      end
+    )
+  end
+
+  # AND: seed every condition the trace reports unmet, then check the whole entry.
+  defp solve_unmet(id, _and, conditions, state) do
+    result =
+      conditions
+      |> Enum.with_index()
+      |> Enum.reduce_while({:ok, state}, fn {{condition, _result}, index}, {:ok, acc} ->
+        if condition_true?(id, index, acc) do
+          {:cont, {:ok, acc}}
+        else
+          case seed_condition(condition, acc) do
+            {:ok, next} -> {:cont, {:ok, next}}
+            {:cannot_plan, _} = no -> {:halt, no}
+          end
+        end
+      end)
+
+    case result do
+      {:ok, final} ->
+        if Prerequisite.met?(id, unit(final)),
+          do: {:ok, final},
+          else: {:cannot_plan, "prerequisite #{id} is still unmet after seeding its conditions"}
+
+      no ->
+        no
     end
   end
 
-  # objective_progress/3 of the quest log for the planned state.
-  defp objective_progress(q, index, state) do
-    case Map.get(state.quests, q) do
-      @completed ->
-        max_progress(q, index)
-
-      s when s in [@accepted, @achieved] ->
-        Map.get(state.objectives, q, %{}) |> Map.get(index, 0)
-
-      _ ->
-        0
-    end
-  end
-
-  defp objective_complete?(q, index, state) do
-    case Map.get(state.quests, q) do
-      @completed -> true
-      s when s in [@accepted, @achieved] -> objective_progress(q, index, state) >= max_progress(q, index)
-      _ -> false
-    end
-  end
-
-  defp max_progress(q, index) do
-    with {:ok, info} <- Info.get(q),
-         %{} = o <- Enum.at(info.objectives, index) do
-      Info.max_progress(o)
-    else
-      _ -> 0
-    end
-  end
-
-  defp progress_index(type), do: Enum.find_index(@type_quest_objective_progress, &(&1 == type))
-
-  defp compare(comparison, actual, value) do
-    case comparison do
-      @equal -> actual == value
-      @not_equal -> actual != value
-      3 -> actual > value
-      4 -> actual >= value
-      5 -> actual < value
-      6 -> actual <= value
-      _ -> false
-    end
-  end
-
-  defp zone_inside?(nil, _ancestor), do: false
-  defp zone_inside?(zone, ancestor), do: zone_inside?(zone, ancestor, 0)
-  defp zone_inside?(zone, ancestor, _d) when zone == ancestor, do: true
-  defp zone_inside?(zone, _a, _d) when zone in [0, nil], do: false
-  defp zone_inside?(_zone, _a, d) when d > 16, do: false
-
-  defp zone_inside?(zone, ancestor, depth) do
-    case Store.get(:zones, zone) do
-      {:ok, %{parent_zone_id: parent}} when is_integer(parent) and parent > 0 ->
-        zone_inside?(parent, ancestor, depth + 1)
-
-      _ ->
-        false
+  # The entry's current trace for condition `index` (re-read, since an earlier seed may have
+  # changed the unit a later condition is judged against).
+  defp condition_true?(id, index, state) do
+    case Prerequisite.trace(id, unit(state)) do
+      {:ok, _flags, fresh} -> match?({_, true}, Enum.at(fresh, index))
+      :error -> false
     end
   end
 
@@ -338,71 +328,125 @@ defmodule BezgelorWorld.Sweep.Planner do
 
   # A condition the planned state does not meet yet: change the plan to meet it, or give the reason
   # it cannot be met by a client action.
-  defp seed({@type_quest_state, comparison, q, value}, state) do
+  defp seed_condition({@type_quest_state, comparison, q, value}, state) do
     set_quest_state(state, q, comparison, value)
   end
 
-  defp seed({@type_quest_objective, @equal, q, index}, state) do
+  defp seed_condition({@type_quest_objective, @equal, q, index}, state) do
     {:ok, set_objective_complete(state, q, index)}
   end
 
-  defp seed({@type_quest_objective, @not_equal, q, index}, state) do
+  defp seed_condition({@type_quest_objective, @not_equal, q, index}, state) do
     # Avoid the objective: leave the quest absent unless something already completed it.
     if Map.get(state.quests, q) == @completed,
-      do: {:cannot_plan, "objective #{index} of quest #{q} must stay incomplete but is completed"},
+      do:
+        {:cannot_plan, "objective #{index} of quest #{q} must stay incomplete but is completed"},
       else: {:ok, state}
   end
 
-  defp seed({type, comparison, q, value}, state) when type in @type_quest_objective_progress do
+  defp seed_condition({type, comparison, q, value}, state)
+       when type in @type_quest_objective_progress do
     set_objective_progress(state, q, progress_index(type), comparison, value)
   end
 
-  defp seed({@type_race, @equal, _o, race}, state), do: set_field(state, :race, race, "race #{race}")
-  defp seed({@type_race, @not_equal, _o, _race}, state), do: {:ok, state}
-  defp seed({@type_class, @equal, _o, class}, state), do: set_field(state, :class, class, "class #{class}")
-  defp seed({@type_class, @not_equal, _o, _class}, state), do: {:ok, state}
-  defp seed({@type_path, @equal, _o, path}, state), do: set_field(state, :path, path, "path #{path}")
-  defp seed({@type_path, @not_equal, _o, _path}, state), do: {:ok, state}
+  defp seed_condition({@type_race, @equal, _o, race}, state),
+    do: set_field(state, :race, race, "race #{race}")
 
-  defp seed({@type_level, comparison, _o, value}, state) do
+  defp seed_condition({@type_race, @not_equal, _o, _race}, state), do: {:ok, state}
+
+  defp seed_condition({@type_class, @equal, _o, class}, state),
+    do: set_field(state, :class, class, "class #{class}")
+
+  defp seed_condition({@type_class, @not_equal, _o, _class}, state), do: {:ok, state}
+
+  defp seed_condition({@type_path, @equal, _o, path}, state),
+    do: set_field(state, :path, path, "path #{path}")
+
+  defp seed_condition({@type_path, @not_equal, _o, _path}, state), do: {:ok, state}
+
+  # Faction243 / BaseFaction250: the unit's faction compared with the value (the evaluator). Seed the
+  # faction when it differs, so a faction the evaluator reads is planned rather than refused.
+  defp seed_condition({type, @equal, _o, value}, state) when type in [243, 250],
+    do: set_field(state, :faction, value, "faction #{value}")
+
+  defp seed_condition({type, @not_equal, _o, _value}, state) when type in [243, 250],
+    do: {:ok, state}
+
+  defp seed_condition({@type_level, comparison, _o, value}, state) do
     want = level_target(comparison, state.level || 1, value)
     set_field(state, :level, want, "level #{value}")
   end
 
-  defp seed({@type_achievement_state, @equal, id, _v}, state),
+  defp seed_condition({@type_achievement_state, @equal, id, _v}, state),
     do: {:ok, %{state | achievements: MapSet.put(state.achievements, id)}}
 
-  defp seed({@type_achievement_state, @not_equal, id, _v}, state) do
+  defp seed_condition({@type_achievement_state, @not_equal, id, _v}, state) do
     if MapSet.member?(state.achievements, id),
       do: {:cannot_plan, "achievement #{id} must stay incomplete but is granted"},
       else: {:ok, state}
   end
 
-  defp seed({@type_in_sub_zone, @equal, _o, zone}, state) do
+  defp seed_condition({@type_purchased_title, @equal, id, _v}, state),
+    do: {:ok, %{state | titles: MapSet.put(state.titles, id)}}
+
+  defp seed_condition({@type_purchased_title, @not_equal, id, _v}, state) do
+    if MapSet.member?(state.titles, id),
+      do: {:cannot_plan, "title #{id} must not be owned but is granted"},
+      else: {:ok, state}
+  end
+
+  defp seed_condition({@type_in_sub_zone, @equal, _o, zone}, state) do
     set_field(state, :zone, zone, "WorldZone #{zone}")
   end
 
-  defp seed({@type_in_sub_zone, @not_equal, _o, zone}, state) do
+  defp seed_condition({@type_in_sub_zone, @not_equal, _o, zone}, state) do
     if zone_inside?(state.zone, zone),
       do: {:cannot_plan, "must not be inside WorldZone #{zone} but the plan enters it"},
       else: {:ok, state}
   end
 
-  defp seed({@type_other, _comparison, id, _value}, state), do: solve_entry(id, state)
+  # IsObjectiveActive (43): make the quest Accepted with its objective at index the one the player
+  # is on. The evaluator's `objective_active?` decides whether that seed is enough (a sequential
+  # step before it may still hold it back, in which case the whole plan is refused).
+  defp seed_condition({@type_objective_active, @equal, q, index}, state) do
+    case Map.get(state.quests, q) do
+      @completed ->
+        {:cannot_plan,
+         "objective #{index} of quest #{q} must be active but the quest is completed"}
 
-  defp seed({@type_under_spell, _c, _o, _v}, _state),
+      _ ->
+        state =
+          state
+          |> ensure_active(q)
+          |> put_active_objective(q, index)
+
+        {:ok, state}
+    end
+  end
+
+  defp seed_condition({@type_objective_active, @not_equal, q, index}, state) do
+    case Map.get(state.quests, q) do
+      @accepted -> {:ok, set_objective_complete(state, q, index)}
+      _ -> {:ok, state}
+    end
+  end
+
+  defp seed_condition({@type_other, _comparison, id, _value}, state), do: solve_entry(id, state)
+
+  defp seed_condition({@type_under_spell, _c, _o, _v}, _state),
     do: {:cannot_plan, "UnderSpell (15): an active aura has no client action"}
 
-  defp seed({@type_public_event, _c, id, _v}, _state),
+  defp seed_condition({@type_public_event, _c, id, _v}, _state),
     do: {:cannot_plan, "public event #{id} (117) is not run by the sweep"}
 
-  defp seed({@type_public_event_objective, _c, id, _v}, _state),
+  defp seed_condition({@type_public_event_objective, _c, id, _v}, _state),
     do: {:cannot_plan, "public event objective #{id} (118) is not run by the sweep"}
 
-  defp seed({@type_random_percent, _c, _o, value}, _state),
+  defp seed_condition({@type_random_percent, _c, _o, value}, _state),
     do: {:cannot_plan, "RandomPercent (37, #{value}%) is server-side state"}
 
-  defp seed({type, _c, _o, _v}, _state), do: {:cannot_plan, "prerequisite type #{type} has no client action"}
+  defp seed_condition({type, _c, _o, _v}, _state),
+    do: {:cannot_plan, "prerequisite type #{type} has no client action"}
 
   defp set_field(state, _field, nil, _what), do: {:ok, state}
 
@@ -432,9 +476,14 @@ defmodule BezgelorWorld.Sweep.Planner do
         raw = Map.get(state.quests, q)
 
         cond do
-          raw == @completed -> {:cannot_plan, "quest #{q} is completed but must be state #{value}"}
-          raw == @achieved and value == @accepted -> {:cannot_plan, "quest #{q} is achieved but must be accepted"}
-          true -> {:ok, %{state | quests: Map.put(state.quests, q, value)}}
+          raw == @completed ->
+            {:cannot_plan, "quest #{q} is completed but must be state #{value}"}
+
+          raw == @achieved and value == @accepted ->
+            {:cannot_plan, "quest #{q} is achieved but must be accepted"}
+
+          true ->
+            {:ok, %{state | quests: Map.put(state.quests, q, value)}}
         end
 
       value == 0 ->
@@ -448,7 +497,9 @@ defmodule BezgelorWorld.Sweep.Planner do
   defp set_quest_state(state, q, @not_equal, value) do
     case Map.get(state.quests, q) do
       nil ->
-        if value == 0, do: {:ok, %{state | quests: Map.put(state.quests, q, @accepted)}}, else: {:ok, state}
+        if value == 0,
+          do: {:ok, %{state | quests: Map.put(state.quests, q, @accepted)}},
+          else: {:ok, state}
 
       raw when raw == value ->
         other = avoid_state(value)
@@ -463,7 +514,17 @@ defmodule BezgelorWorld.Sweep.Planner do
   end
 
   defp set_quest_state(_state, q, comparison, value),
-    do: {:cannot_plan, "quest state #{q} with comparison #{comparison} value #{value} has no plan"}
+    do:
+      {:cannot_plan, "quest state #{q} with comparison #{comparison} value #{value} has no plan"}
+
+  defp client_state(q, state) do
+    case Map.get(state.quests, q) do
+      @completed -> 3
+      @achieved -> 2
+      @accepted -> 1
+      _ -> 0
+    end
+  end
 
   # A state different from `value` (the client's states: 0 absent, 1 accepted, 2 achieved, 3 completed).
   defp avoid_state(@accepted), do: @completed
@@ -474,7 +535,16 @@ defmodule BezgelorWorld.Sweep.Planner do
   defp set_objective_complete(state, q, index) do
     state = ensure_active(state, q)
     progress = Map.get(state.objectives, q, %{})
-    %{state | objectives: Map.put(state.objectives, q, Map.put(progress, index, max_progress(q, index)))}
+
+    %{
+      state
+      | objectives: Map.put(state.objectives, q, Map.put(progress, index, max_progress(q, index)))
+    }
+  end
+
+  defp put_active_objective(state, q, index) do
+    progress = Map.get(state.objectives, q, %{})
+    %{state | objectives: Map.put(state.objectives, q, Map.put(progress, index, 0))}
   end
 
   defp ensure_active(state, q) do
@@ -519,10 +589,19 @@ defmodule BezgelorWorld.Sweep.Planner do
 
         if target >= 0,
           do: {:ok, put_objective_progress(state, q, index, target)},
-          else: {:cannot_plan, "objective #{index} of quest #{q} cannot be under progress #{value}"}
+          else:
+            {:cannot_plan, "objective #{index} of quest #{q} cannot be under progress #{value}"}
 
       true ->
         {:cannot_plan, "objective progress comparison #{comparison} has no plan"}
+    end
+  end
+
+  defp objective_progress(q, index, state) do
+    case Map.get(state.quests, q) do
+      @completed -> max_progress(q, index)
+      s when s in [@accepted, @achieved] -> get_in(state.objectives, [q, index]) || 0
+      _ -> 0
     end
   end
 
@@ -539,17 +618,54 @@ defmodule BezgelorWorld.Sweep.Planner do
     %{state | objectives: Map.put(state.objectives, q, Map.put(objs, index, progress))}
   end
 
+  defp max_progress(q, index) do
+    with {:ok, info} <- Info.get(q),
+         %{} = o <- Enum.at(info.objectives, index) do
+      Info.max_progress(o)
+    else
+      _ -> 0
+    end
+  end
+
+  defp progress_index(type), do: Enum.find_index(@type_quest_objective_progress, &(&1 == type))
+
+  defp compare(comparison, actual, value) do
+    case comparison do
+      @equal -> actual == value
+      @not_equal -> actual != value
+      3 -> actual > value
+      4 -> actual >= value
+      5 -> actual < value
+      6 -> actual <= value
+      _ -> false
+    end
+  end
+
+  defp zone_inside?(nil, _ancestor), do: false
+  defp zone_inside?(zone, ancestor), do: zone_inside?(zone, ancestor, 0)
+  defp zone_inside?(zone, ancestor, _d) when zone == ancestor, do: true
+  defp zone_inside?(zone, _a, _d) when zone in [0, nil], do: false
+  defp zone_inside?(_zone, _a, d) when d > 16, do: false
+
+  defp zone_inside?(zone, ancestor, depth) do
+    case Store.get(:zones, zone) do
+      {:ok, %{parent_zone_id: parent}} when is_integer(parent) and parent > 0 ->
+        zone_inside?(parent, ancestor, depth + 1)
+
+      _ ->
+        false
+    end
+  end
+
   # -- a CharacterCreation pair --------------------------------------------------------------
 
   # A {race, class} the client offers for the faction (Veteran start, sex 0), narrowed by whatever
   # the prerequisites named; prefers Exile/Dominion Human Warrior when free.
   defp pick_character(state, faction_id) do
-    pairs = creation_pairs(faction_id)
-
     candidates =
-      for {race, class} <- pairs,
-          (state.race == nil or state.race == race),
-          (state.class == nil or state.class == class),
+      for {race, class} <- creation_pairs(faction_id),
+          state.race == nil or state.race == race,
+          state.class == nil or state.class == class,
           do: {race, class}
 
     case candidates do
