@@ -624,20 +624,9 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
         for o <- info_q.objectives, ObjectiveRules.reputation_objective?(o),
             do: publish(info, {:reputation_sync, o.reputation_faction})
 
-        done =
-          for o <- info_q.objectives,
-              o.type == @complete_quest,
-              QuestLog.quest_state(log(info), o.data) == QuestLog.state(:completed),
-              into: MapSet.new(),
-              do: o.id
-
-        if MapSet.size(done) == 0 do
-          {info, out}
-        else
-          match? = fn q, o -> q == quest_id and MapSet.member?(done, o.id) end
-          {info, more} = run(info, :objective, quest_id, QuestLog.objective_update_matching(log(info), match?, 1))
-          {info, out ++ more}
-        end
+        # CompleteQuest objectives are credited by `credit_completed_quests/1`
+        # once the accept is in the log, as for every other change.
+        {info, out}
 
       :error ->
         {info, []}
@@ -907,12 +896,19 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
 
   # A quest's stored state is always the log's current one: the events a change
   # emits carry the log as it was when they were built, and a later change in
-  # the same run (an accept credits the quest's CompleteQuest objectives, a
-  # CollectItem objective counts the bag at accept) must not be overwritten by
-  # an older snapshot.
+  # the same run (an accept credits the quest's CollectItem objectives from the
+  # bag) must not be overwritten by an older snapshot. A Completed quest is
+  # history, not a row, so its save is skipped.
   defp perform(info, {:save, quest}) do
-    quest = Map.get(log(info).quests, quest.id, quest)
-    store(info, &Store.impl().save_quest(&1, quest))
+    case Map.get(log(info).quests, quest.id) do
+      # Not in the log (abandoned in this run): store the event's copy.
+      nil -> store(info, &Store.impl().save_quest(&1, quest))
+
+      %{state: state} = current ->
+        if state == QuestLog.state(:completed),
+          do: {info, []},
+          else: store(info, &Store.impl().save_quest(&1, current))
+    end
   end
 
   defp perform(info, {:delete, quest_id}),
