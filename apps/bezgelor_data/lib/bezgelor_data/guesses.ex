@@ -108,7 +108,8 @@ defmodule BezgelorData.Guesses do
   more, placed: [guessed, total]}` (string-keyed lists), or nil when the data has none.
 
   A drop-pool guess stores no basis of its own (every open-world creature shares the top-level
-  `loot_basis` line), which this fills in so a caller always sees a `basis`.
+  `loot_basis` line), which this fills in so a caller always sees a `basis`. A guess's `what` and
+  `basis` are resolved here too: the index may store either as a text id.
   """
   @spec creature(non_neg_integer() | nil) :: map() | nil
   def creature(nil), do: nil
@@ -122,25 +123,29 @@ defmodule BezgelorData.Guesses do
         info
         |> Map.put(
           "guesses",
-          info["guesses"] |> fill_basis(index()["loot_basis"]) |> resolve_what()
+          info["guesses"]
+          |> fill_basis(index()["loot_basis"])
+          |> resolve_what()
+          |> resolve_basis()
         )
         |> resolve_creature_names()
     end
   end
 
-  # The creature's own name (from the client's Creature2 text id) and its encounter's name
-  # (`name_ref` of the instance record, or a record id): resolved here, at load.
+  # The creature's own name (from the client's Creature2 text id) and its encounter's name (a
+  # record id, or a stored name reference): resolved here, at load. A reference the client data
+  # cannot resolve is dropped, so a caller falls back to its own placeholder rather than show a map.
   defp resolve_creature_names(info) do
     info
-    |> maybe_put("name", resolve(info["name"]))
-    |> maybe_put("encounter", resolve(info["encounter"]))
+    |> put_resolved("name", resolve(info["name"]))
+    |> put_resolved("encounter", resolve(info["encounter"]))
   end
 
-  defp maybe_put(map, _key, nil), do: map
-  defp maybe_put(map, key, value), do: Map.put(map, key, value)
+  defp put_resolved(map, key, nil), do: Map.delete(map, key)
+  defp put_resolved(map, key, value), do: Map.put(map, key, value)
 
-  # A stored name: a text reference (`{"text_id": N}`, with an optional note) resolves through
-  # `BezgelorData.Names`; a plain string is our own label.
+  # A stored name or text: a text reference (`{"text_id": N}`, with an optional note) resolves
+  # through `BezgelorData.Names`; a plain string is our own label.
   defp resolve(value), do: BezgelorData.Names.resolve(value)
 
   defp fill_basis(guesses, loot_basis) when is_list(guesses) do
@@ -163,6 +168,13 @@ defmodule BezgelorData.Guesses do
     do: Enum.map(guesses, &Map.put(&1, "what", resolve(&1["what"])))
 
   defp resolve_what(guesses), do: guesses
+
+  # A basis that is a phase label ("Opening") is the client's text, stored as its text id and
+  # resolved here like a name; our own reason stays a string.
+  defp resolve_basis(guesses) when is_list(guesses),
+    do: Enum.map(guesses, &Map.put(&1, "basis", resolve(&1["basis"])))
+
+  defp resolve_basis(guesses), do: guesses
 
   @doc "Is what this vendor sells our own choice (not confirmed by an archived retail page)?"
   @spec vendor_guessed?(non_neg_integer() | nil) :: boolean()

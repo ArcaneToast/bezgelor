@@ -129,11 +129,29 @@ def clip(s, n=MAX_BASIS):
 
 def own_basis(own, inherited):
     """A record's own basis when it says something, else the inherited one. A basis that is only a
-    client string (a phase label such as "Opening", not a reason) is not a basis: the index must
-    carry no client text, so the inherited basis is used instead."""
+    client string (a phase label such as "Opening", not a reason) is kept as the text id that
+    spells it: the line reaches a player and the index carries no client text, since
+    `BezgelorData.Guesses` resolves it at load, as it resolves `what`."""
     if not (isinstance(own, str) and own.strip()):
         return inherited
-    return inherited if text_id(own) is not None else own
+    return basis_ref(own)
+
+
+def basis_ref(value):
+    """A basis as the index stores it: our own reason stays a string, a value that is exactly a
+    client string (a phase label) becomes the text id that spells it. Unlike a name, a basis is
+    not split at a trailing annotation: it is our sentence, not a client name."""
+    if isinstance(value, str):
+        tid = text_id(value)
+        return {'text_id': tid} if tid is not None else value
+    return value
+
+
+def clip_basis(value):
+    """`clip` of a basis that may already be a text reference (which is not clipped)."""
+    if isinstance(value, dict):
+        return value
+    return basis_ref(clip(value))
 
 
 def ids_of(o):
@@ -300,7 +318,7 @@ def event_guesses(ours, reg):
         for ev in load(os.path.join(DATA, fn)).get('events') or []:
             if ev.get('provenance') != 'guess':
                 continue
-            basis = clip(guess_basis(ev, file_class(reg, fn)[1] or ''))
+            basis = clip_basis(guess_basis(ev, file_class(reg, fn)[1] or ''))
             name = ev.get('name') or ('event %s' % ev.get('id'))
             named = record_ids(ev) & set(ours.creatures)
             for cid in sorted(named - instance_ids):
@@ -320,7 +338,7 @@ def patrol_guesses(ours, reg):
     if prov != 'guess':
         return {}
     named = load(os.path.join(DATA, 'patrol_paths.json'))['patrol_paths']
-    basis = clip(basis or 'the route is a hand-written placeholder')
+    basis = clip_basis(basis or 'the route is a hand-written placeholder')
     out = collections.defaultdict(list)
     for zs in load(os.path.join(DATA, 'creature_spawns.json'))['zone_spawns']:
         for s in zs['creature_spawns']:
@@ -399,7 +417,7 @@ def build():
                             e = entry(cid)
                             e.setdefault('instance', slug)
                             what = ref(name) if name else 'the fight as a whole'
-                            e['guesses'].append({'what': what, 'basis': clip(b)})
+                            e['guesses'].append({'what': what, 'basis': clip_basis(b)})
                     for k, v in o.items():
                         walk(v, ids, label, b, in_spawns or k == 'spawns')
                 elif isinstance(o, list):
@@ -440,7 +458,7 @@ def build():
     def open_add(cid, what, basis):
         g = {'what': what}
         if basis is not None:
-            g['basis'] = clip(basis)
+            g['basis'] = clip_basis(basis)
         open_guess[cid].append(g)
 
     # the drop pool: one line per lootable open-world creature, from the pool's own classification.
@@ -473,7 +491,7 @@ def build():
         e = creatures[cid]
         seen, kept = set(), []
         for g in e.pop('guesses'):
-            key = (json.dumps(g['what'], sort_keys=True), g.get('basis'))
+            key = (json.dumps(g['what'], sort_keys=True), json.dumps(g.get('basis'), sort_keys=True))
             if key in seen:
                 continue
             seen.add(key)
@@ -508,7 +526,7 @@ def build():
         ('schema', 'bezgelor.guess_index.v1'),
         ('generated_by', 'tools/provenance/guess_index.py'),
         ('levels', LEVELS),
-        ('loot_basis', clip(loot_basis) if loot_prov == 'guess' else None),
+        ('loot_basis', clip_basis(loot_basis) if loot_prov == 'guess' else None),
         ('rated_zones', rated),
         ('zones', zones),
         ('instances', instances),

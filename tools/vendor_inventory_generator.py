@@ -347,6 +347,11 @@ def item_name(item, texts):
     return clean_text(texts.get(str(item.get('name_text_id')))) or ''
 
 
+def vendor_name(vendor, texts):
+    """A vendor's name from the text id `npc_vendors.json` keeps (it stores ids, not strings)."""
+    return texts.get(str(vendor.get('name_text_id')), '')
+
+
 def guess_item_ok(item, name, client_prices, values):
     """A generated row is offered only if retail sold it and the client can price it: the name is not a
     placeholder and some buy price exists (a client buy price above zero, or a calculated value above zero)."""
@@ -481,14 +486,17 @@ def build_stock(items, vendors, entity_vendors, price_rows, texts, families, cat
     for vendor in vendors:
         record = {'vendor_id': vendor['id'], 'creature_id': vendor['creature_id'],
                   'vendor_type': vendor['vendor_type']}
-        if vendor.get('name'):
-            record['name'] = vendor['name']
+        # The vendor's name is the client's text: resolve it from the text id the vendor record
+        # keeps (npc_vendors.json stores ids, not strings), as build_inventories does.
+        name = vendor_name(vendor, texts)
+        if name:
+            record['name'] = name
 
         entity = entity_by_creature.get(vendor['creature_id'])
         if entity:
             offered = [entry['item_id'] for entry in entity['items'] if entry['item_id'] in items_by_id]
             record['provenance'] = 'derived'
-            record['basis'] = entity_vendor_basis(vendor.get('name') or 'creature %d' % vendor['creature_id'],
+            record['basis'] = entity_vendor_basis(name or 'creature %d' % vendor['creature_id'],
                                                   len(entity['items']))
         else:
             rule = VENDOR_TYPE_RULES.get(vendor['vendor_type'], DEFAULT_RULE)
@@ -554,7 +562,7 @@ def build_inventories(items, vendors, facts, price_rows, texts, families, catego
         }
         # The vendor's name is the client's text: resolve it from the text id the
         # vendor record keeps (npc_vendors.json stores ids, not strings).
-        name = texts.get(str(vendor.get('name_text_id')), '')
+        name = vendor_name(vendor, texts)
         if name:
             inventory['name'] = name
         if fact_rec and fact_rec.get('stock', {}).get('value'):

@@ -88,19 +88,26 @@ def creature_text_ids():
     return _CREATURES
 
 
+def ref_text(ref):
+    """A stored name reference as text, as `BezgelorData.Names.resolve/1` reads it: a text id, its
+    text-id or own-text note, and our own name when the client has no text for the thing."""
+    name = client_texts().get(str(ref.get('text_id'))) or ref.get('name')
+    if not isinstance(name, str) or not name:
+        return None
+    note = client_texts().get(str(ref.get('note_text_id'))) or ref.get('note')
+    return name + (' (%s)' % note if note else '')
+
+
 def own_name(m):
     for k in ('name', 'ability', 'id', 'text', 'title'):
         v = m.get(k)
         if isinstance(v, (str, int)) and not isinstance(v, bool):
             return str(v)
-    # A name that is a text id (`{"text_id": N}` with an optional note), a `name_text_id` or a
-    # creature id: the client's text, as the server resolves it.
-    ref = m.get('name_ref')
-    if isinstance(ref, dict):
-        name = client_texts().get(str(ref.get('text_id')))
-        note = client_texts().get(str(ref.get('note_text_id'))) or ref.get('note')
-        if name:
-            return name + (' (%s)' % note if note else '')
+        if isinstance(v, dict):
+            name = ref_text(v)
+            if name:
+                return name
+    # A record that names a thing by its text id: the client's text, as the server resolves it.
     if isinstance(m.get('name_text_id'), int) and m['name_text_id']:
         name = client_texts().get(str(m['name_text_id']))
         if name:

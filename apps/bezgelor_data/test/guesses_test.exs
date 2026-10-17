@@ -82,6 +82,23 @@ defmodule BezgelorData.GuessesTest do
     assert Guesses.creature(1) == nil
   end
 
+  test "a phase label stored as a text id resolves, and our own basis stays a string" do
+    # Captain Onghr's fight: one line's basis is the client's phase label ("Opening"), stored as
+    # its text id, and a later line's basis is our own sentence.
+    info = Guesses.creature(23_832)
+    assert info["name"] == "Captain Onghr (I, Captain)"
+
+    bases = Enum.map(info["guesses"], & &1["basis"])
+    assert "Opening" in bases
+
+    assert Enum.any?(bases, &(&1 =~ "the thresholds are ours"))
+
+    for g <- info["guesses"] do
+      assert is_binary(g["what"]) and g["what"] != ""
+      assert is_binary(g["basis"]) and g["basis"] != ""
+    end
+  end
+
   test "an open-world creature with a guessed drop pool has its own guess line" do
     # Snowstep Stag, a Whitevale beast with a Creature2ModelInfo family and a rank, not in an instance
     info = Guesses.creature(15_382)

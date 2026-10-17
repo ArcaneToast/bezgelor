@@ -73,6 +73,24 @@ defmodule BezgelorData.VendorStockTest do
     assert Path.dirname(@stock) == DataDir.designed()
   end
 
+  test "the committed stock is current: vendor_inventory_generator.py --check" do
+    # The generator reads the committed client tables in priv/data, so a clone can regenerate and
+    # check the published file without the extracted ones.
+    if python = System.find_executable("python3") do
+      root = Path.expand("../../..", __DIR__)
+
+      {out, status} =
+        System.cmd(python, ["-I", Path.join(root, "tools/vendor_inventory_generator.py"), "--check"],
+          stderr_to_stdout: true,
+          cd: root
+        )
+
+      assert status == 0, out
+    else
+      IO.puts("python3 not found: skipping the vendor stock check")
+    end
+  end
+
   test "the Store reads vendor_stock.json when vendor_inventories.json is absent" do
     isolate_designed()
 
