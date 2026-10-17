@@ -830,8 +830,42 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
         {info, out ++ more}
       end)
 
+    {info, credited} = credit_completed_quests(info)
     {info, shortcuts} = sync_quest_abilities(info)
-    {info, out ++ shortcuts}
+    {info, out ++ credited ++ shortcuts}
+  end
+
+  # CompleteQuest (24) objectives of an Accepted quest whose quest is already
+  # Completed. They are credited when the quest is accepted (`state_changed/3`),
+  # but a sequential one waits for the steps before it, which may finish later
+  # ("All In Good Faith" 6587: the trust of one Pell was gained before the quest
+  # was taken). Every change of the log re-offers them, so one that became
+  # updateable is credited, and QuestLog's own checks keep the others back.
+  defp credit_completed_quests(info) do
+    log = log(info)
+
+    match? = fn _quest_id, o ->
+      o.type == @complete_quest and QuestLog.quest_state(log, o.data) == QuestLog.state(:completed)
+    end
+
+    case QuestLog.objective_update_matching(log, match?, 1) do
+      {:ok, ^log, []} ->
+        {info, []}
+
+      {:ok, new_log, events} ->
+        info = Map.put(info, :quests, new_log)
+
+        {info, credited} =
+          Enum.reduce(events, {info, []}, fn event, {info, out} ->
+            {info, more} = perform(info, event)
+            {info, out ++ more}
+          end)
+
+        {info, credited}
+
+      {:error, _reason} ->
+        {info, []}
+    end
   end
 
   # ServerQuestSpellShortcut for the change in the quest abilities the log
@@ -871,7 +905,15 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
 
   defp perform(info, {:send, packet}), do: {info, [player(packet)]}
 
-  defp perform(info, {:save, quest}), do: store(info, &Store.impl().save_quest(&1, quest))
+  # A quest's stored state is always the log's current one: the events a change
+  # emits carry the log as it was when they were built, and a later change in
+  # the same run (an accept credits the quest's CompleteQuest objectives, a
+  # CollectItem objective counts the bag at accept) must not be overwritten by
+  # an older snapshot.
+  defp perform(info, {:save, quest}) do
+    quest = Map.get(log(info).quests, quest.id, quest)
+    store(info, &Store.impl().save_quest(&1, quest))
+  end
 
   defp perform(info, {:delete, quest_id}),
     do: store(info, &Store.impl().delete_quest(&1, quest_id))
