@@ -315,7 +315,7 @@ defmodule BezgelorDev.InteractivePrompt do
   defp prompt_action_menu do
     IO.puts """
     ───────────────────────────────────────────────────────────────
-      [A]nalyze with the LLM  [L]og for later  [S]kip  [Q]uit dev mode
+      [A]nalyze with an LLM  [L]og for later  [S]kip  [Q]uit dev mode
     """
 
     case IO.gets("  > ") |> String.trim() |> String.downcase() do
@@ -393,7 +393,7 @@ end
 
 ### 6. BezgelorDev.StubGenerator
 
-Auto-generate code from the LLM analysis:
+Auto-generate code from LLM analysis:
 
 ```elixir
 defmodule BezgelorDev.StubGenerator do
@@ -628,7 +628,7 @@ end
 │     │   What were you doing when this happened?           │     │
 │     │   > I opened my inventory and clicked an item_      │     │
 │     │ ─────────────────────────────────────────────────── │     │
-│     │   [A]nalyze with the LLM  [L]og  [S]kip  [Q]uit      │     │
+│     │   [A]nalyze with an LLM  [L]og  [S]kip  [Q]uit      │     │
 │     └─────────────────────────────────────────────────────┘     │
 │     │                                                            │
 │     ├─── User presses 'A' ───┐                                  │

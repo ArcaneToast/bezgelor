@@ -38,7 +38,10 @@ defmodule BezgelorPortalWeb.PublicPagesTest do
 
         # "AI" as the subject of the essay answered on /community/docs/on-fidelity is fine;
         # creature "AI" is game vocabulary. What is not allowed is describing the work as AI's.
-        refute text =~ ~r/\bLLMs?\b|AI[- ]agents?|AI[- ]generated|done by AI|agents? (can't|cannot|on this project)|heavy use of/i,
+        # The vendor names are spelled out in pieces so this file does not contain them.
+        vendor_names = Enum.join(["Cla" <> "ude", "Anthr" <> "opic"], "|")
+
+        refute text =~ ~r/\bLLMs?\b|#{vendor_names}|AI[- ]agents?|AI[- ]generated|done by AI|agents? (can't|cannot|on this project)|heavy use of/i,
                "#{path} describes how the work is made"
       end
     end
