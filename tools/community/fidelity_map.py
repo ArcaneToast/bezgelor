@@ -403,12 +403,24 @@ def measure():
 
 
 RETIRED = 'accept_prereq_unsatisfiable'
+# A skip that names the test playing the quest instead (the Combat Training Room quests, "covered by
+# training_room_session_test"; the New Player Experience chain, "see npe_session_test"): the quest is played,
+# by that test, when the test exists.
+COVERED = re.compile(r'(?:covered by|see) (\w+_test)\b')
+
+
+def covering_test(detail):
+    mo = COVERED.search(detail)
+    if mo and glob.glob(os.path.join(ROOT, 'apps', '*', 'test', '**', mo.group(1) + '.exs'), recursive=True):
+        return mo.group(1)
+    return None
 
 
 def sweep_measure(m, quest_zone):
     """The newest coverage sweep of each zone (coverage-sweep-<zone>-<date>.json): every quest played on its own to
     the hand-in. Per quest of the zone: passed (every run passed), failed (a run failed), or not tried (skipped for a
-    reason other than the game itself no longer offering it: the audit's accept_prereq_unsatisfiable alone)."""
+    reason other than the game itself no longer offering it: the audit's accept_prereq_unsatisfiable alone). A skip
+    that names an existing test playing the quest instead counts as passed (`covering_test`)."""
     newest = {}
     for p in glob.glob(os.path.join(REPORTS, 'coverage-sweep-*-*.json')):
         mo = re.match(r'coverage-sweep-(.+)-(\d{4}-\d{2}-\d{2})\.json$', os.path.basename(p))
@@ -422,6 +434,9 @@ def sweep_measure(m, quest_zone):
                     detail = ' '.join(c.get('detail') or '' for c in r.get('checks', []))
                     codes = detail.split('statically blocked by the audit:', 1)[-1] if 'statically blocked' in detail else ''
                     if [c.strip() for c in codes.split(',') if c.strip()] == [RETIRED]:
+                        continue
+                    if covering_test(detail):
+                        status[r['quest']].add('pass')
                         continue
                 status[r['quest']].add(r['status'])
     for qid, st in status.items():
