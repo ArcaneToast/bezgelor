@@ -825,11 +825,11 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   end
 
   # CompleteQuest (24) objectives of an Accepted quest whose quest is already
-  # Completed. They are credited when the quest is accepted (`state_changed/3`),
-  # but a sequential one waits for the steps before it, which may finish later
-  # ("All In Good Faith" 6587: the trust of one Pell was gained before the quest
-  # was taken). Every change of the log re-offers them, so one that became
-  # updateable is credited, and QuestLog's own checks keep the others back.
+  # Completed. A sequential one waits for the steps before it, which may finish
+  # after the accept ("All In Good Faith" 6587: the trust of one Pell was gained
+  # before the quest was taken). Every change of the log re-offers them, so one
+  # that is or became updateable is credited, and QuestLog's own checks keep the
+  # others back.
   defp credit_completed_quests(info) do
     log = log(info)
 
