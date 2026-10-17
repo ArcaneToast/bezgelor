@@ -29,20 +29,30 @@ defmodule BezgelorData.GuessesTest do
 
   test "a zone, and a sub-zone of it, resolve to the rated zone" do
     # The index stores the WorldZone id, not its name (the name is the client's text).
-    {zone_id, rated_id} =
-      Guesses.all()["zones"]
-      |> Enum.find(fn {_id, rated_id} ->
-        BezgelorData.Names.name(:zone, rated_id) == "Northern Wilds"
+    zones = Guesses.all()["zones"]
+
+    rated_id =
+      Enum.find_value(zones, fn {_id, rated_id} ->
+        if BezgelorData.Names.name(:zone, rated_id) == "Northern Wilds", do: rated_id
       end)
 
     assert is_integer(rated_id)
-    assert rated_id == String.to_integer(zone_id) or rated_id != zone_id
 
-    assert %{name: "Northern Wilds", level: level, kind: kind} =
-             Guesses.zone(String.to_integer(zone_id))
+    # The zone itself resolves to its rated entry...
+    assert %{name: "Northern Wilds", level: level, kind: kind} = Guesses.zone(rated_id)
 
     assert level in ~w(0 0+ 1 1+ 2 2+ 3)
     assert is_binary(kind)
+
+    # ...and so does a sub-zone of it, whose own WorldZone is not the rated one.
+    sub_zones = for {id, ^rated_id} <- zones, String.to_integer(id) != rated_id, do: String.to_integer(id)
+    assert sub_zones != [], "no sub-zone of the rated zone #{rated_id} in the index"
+
+    for sub_zone <- sub_zones do
+      assert %{name: "Northern Wilds"} = Guesses.zone(sub_zone),
+             "sub-zone #{sub_zone} does not resolve to the rated zone #{rated_id}"
+    end
+
     assert Guesses.zone(nil) == nil
     assert Guesses.zone(999_999_999) == nil
   end

@@ -90,12 +90,30 @@ def text_id(value):
 
 
 def ref(value):
-    """`value` as the index stores it: `{"text_id": N}` when it is the client's text, else the
-    string itself (our own label). `None` stays `None`."""
+    """`value` as the index stores it, so that the committed file carries no client string.
+
+    A value that is the client's text becomes `{"text_id": N}`. An annotation in the instance
+    data of the shape `name (note)` is split, so a name and its note each become a text id
+    (`{"text_id": N, "note_text_id": M}`) rather than one copied string. A note of our own
+    stays a string (`{"text_id": N, "note": "..."}`). Our own text (a design label, a
+    citation) and `None` are kept as they are; `BezgelorData.Names.resolve/1` resolves all of
+    these when the index is read."""
     if value is None:
         return None
     tid = text_id(value)
-    return {'text_id': tid} if tid is not None else value
+    if tid is not None:
+        return {'text_id': tid}
+    m = re.match(r'^(.*) \((.*)\)$', value)
+    if m:
+        name, note = m.group(1), m.group(2)
+        name_id, note_id = text_id(name), text_id(note)
+        if name_id is not None and note_id is not None:
+            return {'text_id': name_id, 'note_text_id': note_id}
+        if name_id is not None:
+            return {'text_id': name_id, 'note': note}
+        if note_id is not None:
+            return {'name': name, 'note_text_id': note_id}
+    return value
 
 
 def clip(s, n=MAX_BASIS):
@@ -406,7 +424,6 @@ def build():
             placed[cid][0] += sp.get('provenance') == 'guess'
             if sp.get('provenance') == 'guess':
                 e = entry(cid)
-                e.setdefault('name', ref(sp.get('name')))
                 e.setdefault('quest_spawn', True)
 
     # the creatures that already had a purpose before the open-world pass (a fight, a quest spawn,

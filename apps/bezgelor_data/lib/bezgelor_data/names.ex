@@ -11,16 +11,16 @@ defmodule BezgelorData.Names do
   `name/2` reads the id's own table to find its text id (`Creature2`'s
   `localizedTextIdName`, `Item2`'s, `WorldZone`'s, ...), so a caller needs to
   know only the kind and the id. `text/1` resolves a text id a record already
-  holds. Neither raises: without the extracted client data every call returns a
-  placeholder such as `"creature 12345"`.
+  holds, and `resolve/1` resolves a record's stored name reference (see
+  `resolve/1`). Neither raises: without the extracted client data every call
+  returns a placeholder such as `"creature 12345"`.
 
   Readers that once showed a name copied into a data file call `name/2` when
   they load that file (or when they show it), so the file and the display agree
   whether or not the client data is present.
   """
 
-  # Store's named ETS tables (:bezgelor_data_<table>, store.ex table_name/1).
-  @store_table_prefix "bezgelor_data_"
+  alias BezgelorData.Store
 
   @type kind ::
           :creature
@@ -32,6 +32,19 @@ defmodule BezgelorData.Names do
           | :housing_plug
           | :spell
           | :quest
+
+  # kind -> {Store table, the row field holding its name text id}.
+  @sources %{
+    creature: {:creatures, :name_text_id},
+    item: {:items, :name_text_id},
+    zone: {:zones, :name_text_id},
+    world: {:worlds, :localizedTextIdName},
+    path_mission: {:path_missions, :localizedTextIdName},
+    affiliation: {:creature_affiliations, :localizedTextIdTitle},
+    housing_plug: {:housing_plug_items, :localizedTextIdName},
+    spell: {:spell4_bases, :localizedTextIdName},
+    quest: {:quests, :localizedTextIdTitle}
+  }
 
   @doc """
   The English name of `id` of `kind`, or a placeholder (`"creature 12345"`)
@@ -59,15 +72,9 @@ defmodule BezgelorData.Names do
   def text(0), do: nil
 
   def text(text_id) when is_integer(text_id) do
-    case table(:texts) do
-      nil ->
-        nil
-
-      ets ->
-        case :ets.lookup(ets, text_id) do
-          [{^text_id, value}] when is_binary(value) and value != "" -> value
-          _ -> nil
-        end
+    case BezgelorData.get_text(text_id) do
+      {:ok, value} when is_binary(value) and value != "" -> value
+      _ -> nil
     end
   rescue
     _ -> nil
@@ -87,14 +94,59 @@ defmodule BezgelorData.Names do
     end
   end
 
+  @doc """
+  A stored name reference as text.
+
+  A data file that names something stores one of:
+
+    * `{"text_id": N}` - the client's text `N`;
+    * `{"text_id": N, "note_text_id": M}` - a client name with a client
+      annotation, shown as `"name (annotation)"`;
+    * `{"text_id": N, "note": "..."}` - a client name with our own annotation;
+    * `{"name": "...", "note_text_id": M}` - our own name with a client
+      annotation;
+    * a plain string - our own text (a slug, a rule label, a citation).
+
+  A reference whose text is missing (no client data) resolves to `nil`, so the
+  caller can fall back to its own label; a plain string is returned as it is.
+  """
+  @spec resolve(term()) :: String.t() | nil
+  def resolve(nil), do: nil
+  def resolve(value) when is_binary(value), do: value
+
+  def resolve(%{} = ref) do
+    with name when is_binary(name) <- part(ref["text_id"], ref["name"]) do
+      case note(ref) do
+        nil -> name
+        note -> "#{name} (#{note})"
+      end
+    else
+      _ -> nil
+    end
+  end
+
+  def resolve(_value), do: nil
+
+  defp part(text_id, _own) when is_integer(text_id), do: text(text_id)
+  defp part(_text_id, own) when is_binary(own), do: own
+  defp part(_text_id, _own), do: nil
+
+  defp note(%{"note_text_id" => note_id}), do: text(note_id)
+  defp note(%{"note" => note}) when is_binary(note), do: note
+  defp note(_ref), do: nil
+
   @doc "The text id a row of `kind` names itself with, or nil."
   @spec text_id(kind(), non_neg_integer()) :: non_neg_integer() | nil
   def text_id(kind, id) when is_integer(id) do
-    with table when not is_nil(table) <- table(table_of(kind)),
-         [{^id, row}] <- :ets.lookup(table, id) do
-      text_field(kind, row)
-    else
-      _ -> nil
+    case Map.fetch(@sources, kind) do
+      {:ok, {table, field}} ->
+        case Store.get(table, id) do
+          {:ok, row} -> Map.get(row, field)
+          _ -> nil
+        end
+
+      :error ->
+        nil
     end
   rescue
     _ -> nil
@@ -104,50 +156,7 @@ defmodule BezgelorData.Names do
 
   @doc "The kinds `name/2` knows (the data files use these)."
   @spec kinds() :: [kind()]
-  def kinds,
-    do: [
-      :creature,
-      :item,
-      :zone,
-      :world,
-      :path_mission,
-      :affiliation,
-      :housing_plug,
-      :spell,
-      :quest
-    ]
-
-  defp text_field(:creature, row), do: Map.get(row, :name_text_id)
-  defp text_field(:item, row), do: Map.get(row, :name_text_id)
-  defp text_field(:zone, row), do: Map.get(row, :name_text_id)
-  defp text_field(:quest, row), do: Map.get(row, :name_text_id)
-  defp text_field(:world, row), do: Map.get(row, :localizedTextIdName)
-  defp text_field(:path_mission, row), do: Map.get(row, :localizedTextIdName)
-  defp text_field(:affiliation, row), do: Map.get(row, :localizedTextIdTitle)
-  defp text_field(:housing_plug, row), do: Map.get(row, :localizedTextIdName)
-  defp text_field(:spell, row), do: Map.get(row, :localizedTextIdName)
-  defp text_field(_kind, _row), do: nil
-
-  defp table_of(:creature), do: :creatures
-  defp table_of(:item), do: :items
-  defp table_of(:zone), do: :zones
-  defp table_of(:quest), do: :quests
-  defp table_of(:world), do: :worlds
-  defp table_of(:path_mission), do: :path_missions
-  defp table_of(:affiliation), do: :creature_affiliations
-  defp table_of(:housing_plug), do: :housing_plug_items
-  defp table_of(:spell), do: :spell4_bases
-  defp table_of(_kind), do: nil
-
-  # The named ETS table of a Store table, when the Store has created it. The
-  # Store names them :bezgelor_data_<table> (store.ex table_name/1).
-  defp table(store_table) do
-    name = String.to_atom(@store_table_prefix <> Atom.to_string(store_table))
-
-    if :ets.whereis(name) != :undefined, do: name, else: nil
-  rescue
-    _ -> nil
-  end
+  def kinds, do: @sources |> Map.keys() |> Enum.sort()
 
   defp placeholder(kind, id), do: "#{kind} #{id}"
 end

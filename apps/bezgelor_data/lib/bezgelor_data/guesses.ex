@@ -138,9 +138,9 @@ defmodule BezgelorData.Guesses do
   defp maybe_put(map, _key, nil), do: map
   defp maybe_put(map, key, value), do: Map.put(map, key, value)
 
-  # A stored name: `{"text_id": N}` resolves through the client's text; a plain string is our own.
-  defp resolve(%{"text_id" => text_id}), do: BezgelorData.Names.text(text_id)
-  defp resolve(value), do: value
+  # A stored name: a text reference (`{"text_id": N}`, with an optional note) resolves through
+  # `BezgelorData.Names`; a plain string is our own label.
+  defp resolve(value), do: BezgelorData.Names.resolve(value)
 
   defp fill_basis(guesses, loot_basis) when is_list(guesses) do
     if loot_basis do
