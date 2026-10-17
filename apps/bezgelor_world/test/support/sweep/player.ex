@@ -104,6 +104,9 @@ defmodule BezgelorWorld.Sweep.Player do
             :throw, {:sweep_budget, reason} ->
               %{checks: [check("run", "fail", reason)], objectives: [], seeded: [], accept_method: nil, notes: []}
 
+            :throw, {:sweep_skip, reason} ->
+              %{checks: [check("setup", "skipped", reason)], objectives: [], seeded: [], accept_method: nil, notes: []}
+
             kind, reason ->
               %{checks: [check("run", "fail", "#{kind}: #{inspect(reason) |> String.slice(0, 300)}")], objectives: [], seeded: [], accept_method: nil, notes: []}
           end
@@ -436,7 +439,9 @@ defmodule BezgelorWorld.Sweep.Player do
   defp enter_plan_zone(p, zone) do
     case plan_zone_place(p, zone) do
       nil ->
-        p
+        # The planned zone has no place the sweep can stand in (no marker, exit or live spawn):
+        # the prerequisite cannot be met, so the run is skipped, not taken to a refused accept.
+        throw({:sweep_skip, "cannot plan: no place in zone #{zone}"})
 
       {world, pos, reported} ->
         p = go(p, world, pos)
