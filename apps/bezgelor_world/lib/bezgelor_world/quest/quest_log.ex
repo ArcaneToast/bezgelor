@@ -290,7 +290,14 @@ defmodule BezgelorWorld.Quest.QuestLog do
   # communicator call (NexusForever: "in range of a quest giver or eligible for
   # a communicator message that starts the quest"): the quest is Mentioned, or
   # `ctx.communicator_offers?` says a delivering call meets the player.
-  defp check_starter(info, ctx) do
+  # A task quest (type 11) is shown by the client's own zone UI (the map's
+  # task list, from the quest's WorldZone and QuestDirection data), never by
+  # a giver conversation: 533 of the 1,578 tasks have no Creature2 giver and
+  # no communicator call delivers them ("The Dominion Legions" 8928, Mondo's
+  # Beachhead; bez-996), so the client's direct ClientQuestAccept was refused
+  # with :no_quest_giver. The prerequisites still gate it (a task shown greyed
+  # out isn't acceptable; meets_prerequisites? runs after this).
+  defp check_starter(%{__struct__: Info} = info, ctx) do
     visible = Map.get(ctx, :visible_creatures, MapSet.new())
     offers? = Map.get(ctx, :communicator_offers?, fn _ -> false end)
 
@@ -298,6 +305,7 @@ defmodule BezgelorWorld.Quest.QuestLog do
       Enum.any?(Relations.givers(info.id), &(&1 in visible)) -> :ok
       Map.get(ctx, :mentioned?, false) -> :ok
       offers?.(info.id) -> :ok
+      Info.field(info, :type) == 11 and Info.starter_items(info) == [] -> :ok
       true -> {:error, :no_quest_giver}
     end
   end

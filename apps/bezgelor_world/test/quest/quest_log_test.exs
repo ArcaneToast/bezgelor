@@ -9,7 +9,7 @@ defmodule BezgelorWorld.Quest.QuestLogTest do
   use ExUnit.Case, async: true
 
   alias BezgelorProtocol.Packets.World.{ServerQuestObjectiveUpdate, ServerQuestStateChange}
-  alias BezgelorWorld.Quest.{Experience, Info, QuestLog, Relations}
+  alias BezgelorWorld.Quest.{Communicator, Experience, Info, QuestLog, Relations}
 
   @quest 3480
   @durek 11061
@@ -58,9 +58,23 @@ defmodule BezgelorWorld.Quest.QuestLogTest do
   end
 
   describe "accept (QuestAdd)" do
-    test "needs a visible quest giver" do
+    test "a conversation quest needs a visible quest giver" do
+      # 3486 is a type 0 quest with a giver; @quest itself is a task (type 11),
+      # which the client offers from its zone list and never needs one (below).
       assert {:error, :no_quest_giver} =
-               QuestLog.accept(QuestLog.new(), @quest, ctx(%{visible_creatures: MapSet.new()}))
+               QuestLog.accept(QuestLog.new(), 3486, ctx(%{visible_creatures: MapSet.new(), level: 3}))
+    end
+
+    test "a task quest (type 11) needs no giver: the client offers it itself (8928, bez-996)" do
+      # "The Dominion Legions" (Mondo's Beachhead): no Creature2 gives it and
+      # no communicator call delivers it; the client's zone task list shows
+      # it and the player accepts directly.
+      assert {:ok, info} = Info.get(8928)
+      assert [] = Relations.givers(8928)
+      assert false == Communicator.delivered?(8928)
+
+      assert {:ok, log, _} = QuestLog.accept(QuestLog.new(), 8928, ctx(%{visible_creatures: MapSet.new(), faction: @dominion, level: 3}))
+      assert QuestLog.quest_state(log, 8928) in [QuestLog.state(:accepted), QuestLog.state(:achieved)]
     end
 
     test "checks the faction prerequisite" do
