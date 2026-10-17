@@ -6,11 +6,11 @@ It builds on the work of the [NexusForever](https://github.com/NexusForever/Nexu
 
 ## What we build, and how sure we are
 
-Every instance and world boss is built in three levels (master plan, section 11):
+Every instance and world boss is built in three levels (master plan, section 11). They are the instance tests of the one scale on [the fidelity map](fidelity-map.md#the-scale) (0 Unbuilt, 1 Working, 2 Complete, 3 Checked; a + is partway to the next level):
 
-1. **Level 1, playable.** Spawns and trash, bosses using their real abilities, phases, an enrage where there is one, loot, entry and exit, lockouts.
-2. **Level 2, faithful.** Every documented mechanic: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides.
-3. **Level 3, tuned.** Timings checked against video, positions refined, health and damage balanced by simulating a group, and headless-group tests end to end.
+1. **Level 1, Working.** Spawns and trash, bosses using their real abilities, phases, an enrage where there is one, loot, entry and exit, lockouts.
+2. **Level 2, Complete.** Every documented mechanic: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides.
+3. **Level 3, Checked (tuned).** Timings checked against video, positions refined, health and damage balanced by simulating a group, and headless-group tests end to end.
 
 Every instance and world boss is aimed at Level 2. Level 3 is only for the flagships (Stormtalon's Lair, Genetic Archives and one world boss), because they build the tooling the rest reuse. The **stopping rule** keeps this honest: we stop on a detail when the only evidence left is guesswork, or when it needs a check in the real client. That detail stays labelled **guess**. There is also a time box of about two hours per instance beyond Level 1, so Level 2 means "everything we could document", not "everything".
 
@@ -124,7 +124,7 @@ Updated automatically from the instance data files and the newest simulator repo
 
 How to read the columns:
 
-* **Level**: the fidelity level reached (1 playable, 2 faithful, 3 tuned; see above).
+* **Level**: the fidelity level reached (1 Working, 2 Complete, 3 Checked, which for an instance means tuned; see above).
 * **Health (data)** and **Damage scale**: the `tuning` of the encounter in the data file, normal difficulty. "(formula)" means no override: the server's creature formula (the final build's tables, BaseHealth' + 14 x Stamina'; [semantic registry](semantic-registry.md)) at the instance's normal level. A damage scale of 0.08 means a boss deals 8% of the damage the client formula gives (see how tuning is done).
 * **Simulated kill**: median and range over the simulator runs of the newest report, and how many of the runs killed the boss. The bots are not players: read it as a relative measure, not a prediction.
 * **Wipes / deaths**: totals over all runs.

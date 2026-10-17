@@ -93,7 +93,7 @@ defmodule BezgelorPortalWeb.CommunityDocs.Pages do
       group: :fidelity,
       nav: "Fidelity map",
       summary:
-        "Every game system and zone rated on one scale (playable, faithful, checked against retail), with the evidence and what it takes to go further."
+        "Every game system and zone rated on one scale (Unbuilt, Working, Complete, Checked), with the evidence and what it takes to go further."
     },
     %{
       slug: "wildstar-delta",

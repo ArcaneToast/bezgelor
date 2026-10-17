@@ -147,7 +147,7 @@ defmodule BezgelorWorld.E2E.PlayerCommandsSessionTest do
 
     # -- !progress ---------------------------------------------------------------------------
     {client, lines} = say(client, "!progress")
-    assert Enum.any?(lines, &(&1 =~ "You are in Northern Wilds: playable")), inspect(lines)
+    assert Enum.any?(lines, &(&1 =~ "You are in Northern Wilds: ")), inspect(lines)
     assert List.last(lines) == "Remember something different? /c remember <what you remember>"
     assert_receive {:event, :guess_asked, %{scope: :zone}}, 2_000
 
@@ -247,7 +247,7 @@ defmodule BezgelorWorld.E2E.PlayerCommandsSessionTest do
 
     # A player command: the same answer as !progress, and the closing line names /c remember.
     {client, lines} = slash(client, "progress")
-    assert Enum.any?(lines, &(&1 =~ "You are in Northern Wilds: playable")), inspect(lines)
+    assert Enum.any?(lines, &(&1 =~ "You are in Northern Wilds: ")), inspect(lines)
     assert List.last(lines) == "Remember something different? /c remember <what you remember>"
     assert_receive {:event, :guess_asked, %{scope: :zone}}, 2_000
 

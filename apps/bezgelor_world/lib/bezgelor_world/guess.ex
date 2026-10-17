@@ -44,34 +44,26 @@ defmodule BezgelorWorld.Guess do
 
     cond do
       rated && rated["level"] ->
-        {["You are in #{rated["name"]}: " <> level_phrase(rated["level"]) <> "."], rated["level"], :instance}
+        {["You are in #{rated["name"]}: " <> level_phrase(rated["level"], :instance) <> "."], rated["level"],
+         :instance}
 
       zone = Guesses.zone(snap.zone_id) ->
-        {["You are in #{zone.name}: " <> level_phrase(zone.level) <> "."], zone.level, :zone}
+        {["You are in #{zone.name}: " <> level_phrase(zone.level, :zone) <> "."], zone.level, :zone}
 
       true ->
         {["We have not rated this place yet, so there is nothing to compare it with."], nil, :none}
     end
   end
 
-  @level_phrases %{
-    "0" => "not built yet",
-    "0+" => "built, not yet played through",
-    "1" => "playable from start to finish",
-    "1+" => "playable, and partly checked against the original",
-    "2" => "faithful: every rule we could document is in",
-    "2+" => "faithful, and partly checked against the original",
-    "3" => "checked against the original game"
-  }
-
   @doc """
-  The plain phrase for a fidelity level. The level may be a range ("1 to 2"): the phrase of its
-  first value is used. An unknown level falls back to the raw label.
+  The plain phrase for a fidelity level in a `:zone` or an `:instance`, from the scale the guess index
+  carries (`BezgelorData.Guesses.level_meaning/2`). The level may be a range ("1 to 2"): the phrase of
+  its first value is used. An unknown level falls back to the raw label.
   """
-  @spec level_phrase(String.t()) :: String.t()
-  def level_phrase(level) do
+  @spec level_phrase(String.t(), :zone | :instance) :: String.t()
+  def level_phrase(level, scope \\ :zone) do
     first = level |> String.split(" to ") |> hd()
-    Map.get(@level_phrases, first, level)
+    Guesses.level_meaning(first, scope) || level
   end
 
   # -- the creature --------------------------------------------------------------------------

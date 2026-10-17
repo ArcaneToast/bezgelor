@@ -16,12 +16,14 @@ defmodule BezgelorData.GuessesTest do
     assert map_size(Guesses.all()["zones"]) > 100
   end
 
-  test "the fidelity scale has a one-line meaning for each level" do
-    for level <- ~w(0 0+ 1 1+ 2 2+ 3) do
-      assert is_binary(Guesses.level_meaning(level)), "no meaning for level #{level}"
+  test "the fidelity scale has a word, and a meaning in a zone and an instance, for each level" do
+    for level <- ~w(0 0+ 1 1+ 2 2+ 3), scope <- [:zone, :instance] do
+      assert is_binary(Guesses.level_meaning(level, scope)), "no #{scope} meaning for level #{level}"
     end
 
-    assert Guesses.level_meaning("3") =~ "checked"
+    assert Guesses.level_word("2") == "Complete"
+    assert Guesses.level_word("1+") == "Working+"
+    assert Guesses.level_meaning("3", :instance) =~ "tuned"
     assert Guesses.level_meaning("9") == nil
   end
 

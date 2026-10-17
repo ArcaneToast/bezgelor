@@ -33,30 +33,34 @@ defmodule BezgelorWorld.GuessTest do
       )
 
   test "an open-world zone: its level on the fidelity scale with the plain phrase" do
+    # The zone's level moves with its evidence (tools/community/fidelity_map.py); the phrase follows it.
     {lines, meta} = Guess.lines(snap(%{zone_id: northern_wilds_zone()}))
-    assert hd(lines) == "You are in Northern Wilds: playable, and partly checked against the original."
     assert meta.scope == :zone and meta.level in ~w(0 0+ 1 1+ 2 2+ 3)
+    assert hd(lines) == "You are in Northern Wilds: #{Guesses.level_meaning(meta.level, :zone)}."
     assert List.last(lines) == @closing
   end
 
   test "an instance: the instance's level, not the zone's" do
     {lines, meta} = Guess.lines(snap(%{world_id: 382, zone_id: 271}))
-    assert hd(lines) == "You are in Stormtalon's Lair: checked against the original game."
+    assert hd(lines) == "You are in Stormtalon's Lair: tuned against recorded fights and the guides' numbers."
     assert meta.scope == :instance and meta.level == "3"
   end
 
   test "a range level takes the phrase of its first value" do
-    assert Guess.level_phrase("1 to 2") == "playable from start to finish"
+    assert Guess.level_phrase("1 to 2") == Guess.level_phrase("1")
   end
 
-  test "every fidelity value has its plain phrase; an unknown one falls back to the raw label" do
-    assert Guess.level_phrase("0") == "not built yet"
-    assert Guess.level_phrase("0+") == "built, not yet played through"
-    assert Guess.level_phrase("1") == "playable from start to finish"
-    assert Guess.level_phrase("1+") == "playable, and partly checked against the original"
-    assert Guess.level_phrase("2") == "faithful: every rule we could document is in"
-    assert Guess.level_phrase("2+") == "faithful, and partly checked against the original"
-    assert Guess.level_phrase("3") == "checked against the original game"
+  test "every fidelity value has its plain phrase, by zone or instance; an unknown one falls back to the raw label" do
+    assert Guess.level_phrase("0") == "not built yet: no creatures are placed here"
+    assert Guess.level_phrase("1") == "our test characters have played its quests through to the end"
+    assert Guess.level_phrase("2") =~ "no quest that stops"
+    assert Guess.level_phrase("1", :instance) =~ "playable from start to finish"
+    assert Guess.level_phrase("2", :instance) =~ "every mechanic we could document"
+
+    for level <- ~w(0 0+ 1 1+ 2 2+ 3), scope <- [:zone, :instance] do
+      assert Guess.level_phrase(level, scope) == Guesses.level_meaning(level, scope)
+    end
+
     assert Guess.level_phrase("9") == "9"
     assert Guess.level_phrase("not a level") == "not a level"
   end

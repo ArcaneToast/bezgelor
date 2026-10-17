@@ -56,9 +56,16 @@ defmodule BezgelorData.Guesses do
     end
   end
 
-  @doc "The fidelity scale: level (`\"0\"` .. `\"3\"` with `+`) to its one-line meaning."
-  @spec level_meaning(String.t() | nil) :: String.t() | nil
-  def level_meaning(level), do: Map.get(index()["levels"], level)
+  @doc """
+  What a fidelity level (`"0"` .. `"3"`, with `+`) means for a player in a `:zone` or an `:instance`:
+  the plain test of docs/community/fidelity-map.md's scale (tools/community/fidelity_scale.py).
+  """
+  @spec level_meaning(String.t() | nil, :zone | :instance) :: String.t() | nil
+  def level_meaning(level, scope \\ :zone), do: get_in(index(), ["levels", Atom.to_string(scope), level])
+
+  @doc "The word of a fidelity level: Unbuilt, Working, Complete or Checked, with `+` partway to the next."
+  @spec level_word(String.t() | nil) :: String.t() | nil
+  def level_word(level), do: get_in(index(), ["levels", "words", level])
 
   @doc """
   The rated zone a WorldZone id belongs to (the id may be a sub-zone), as

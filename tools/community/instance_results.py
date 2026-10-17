@@ -474,7 +474,7 @@ def render_section():
     w('')
     w('How to read the columns:')
     w('')
-    w('* **Level**: the fidelity level reached (1 playable, 2 faithful, 3 tuned; see above).')
+    w('* **Level**: the fidelity level reached (1 Working, 2 Complete, 3 Checked, which for an instance means tuned; see above).')
     w('* **Health (data)** and **Damage scale**: the `tuning` of the encounter in the data file, normal '
       'difficulty. "(formula)" means no override: the server\'s creature formula (the final build\'s tables, '
       'BaseHealth\' + 14 x Stamina\'; [semantic registry](semantic-registry.md)) at the instance\'s normal level. '

@@ -38,6 +38,7 @@ sys.path.insert(0, os.path.join(ROOT, 'tools', 'community'))
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'provenance'))
 
 import fidelity_map as fm  # noqa: E402
+import fidelity_scale as fs  # noqa: E402
 import instance_results as ir  # noqa: E402
 import report  # noqa: E402
 from scope import Ours  # noqa: E402
@@ -51,16 +52,9 @@ MAX_EVENTS = 2       # public-event lines kept per creature
 MAX_PATROLS = 1      # patrol lines kept per creature
 SIZE_LIMIT = 1_500_000   # bytes; loaded into ETS at start-up, so it stays small (raised from 1 MB when vendor and open-world guesses combined)
 
-# The scale of docs/community/fidelity-map.md, one line each (what a player is told).
-LEVELS = {
-    '0': 'not built yet',
-    '0+': 'built, but nobody has played it through yet',
-    '1': 'playable from start to finish, not yet checked against the original',
-    '1+': 'playable, and partly checked against the original',
-    '2': 'faithful: every documented rule is in and the guesses are labelled',
-    '2+': 'faithful, and partly checked against retail evidence',
-    '3': 'checked against retail evidence',
-}
+# The scale of docs/community/fidelity-map.md (tools/community/fidelity_scale.py): the word of each level and
+# what a player is told in a zone or an instance.
+LEVELS = {'words': fs.NAMES, 'zone': fs.PLAYER['zone'], 'instance': fs.PLAYER['instance']}
 
 
 def load(path):
