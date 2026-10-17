@@ -14,7 +14,7 @@ A quest that passes both should work for you. One that fails either is on our li
 * **804 quests** in the release zones; the data check finds everything needed for **744** of them.
 * 13 more quests are left out: the game itself stopped offering them to characters of these levels.
 * **464 path missions**; the data check finds everything needed for **464** of them.
-* The play-through covered **817** quests: **584** played to the end, 132 stopped part way and 101 were not tried (the data check had already found a gap, or another test plays them, as for the tutorial).
+* The play-through covered **817** quests: **660** played to the end, 37 stopped part way and 120 were not tried (the data check had already found a gap, or another test plays them, as for the tutorial).
 
 ## Zone by zone
 
@@ -26,13 +26,13 @@ A quest that passes both should work for you. One that fails either is on our li
 | Crimson Isle | Dominion | 36 | 32 | 28 | 0 | 9 | [2026-10-17](test-reports/coverage-sweep-crimson_isle-2026-10-17.md) |
 | Levian Bay | Dominion | 35 | 29 | 24 | 4 | 8 | [2026-10-17](test-reports/coverage-sweep-levian_bay-2026-10-17.md) |
 | Algoroc | Exile | 119 | 112 | 104 | 4 | 11 | [2026-10-17](test-reports/coverage-sweep-algoroc-2026-10-17.md) |
-| Celestion | Exile | 129 | 122 | 91 | 31 | 7 | [2026-10-17](test-reports/coverage-sweep-celestion-2026-10-17.md) |
-| Deradune | Dominion | 153 | 139 | 105 | 34 | 14 | [2026-10-17](test-reports/coverage-sweep-deradune-2026-10-17.md) |
-| Ellevar | Dominion | 116 | 107 | 85 | 25 | 6 | [2026-10-17](test-reports/coverage-sweep-ellevar-2026-10-17.md) |
-| Galeras (to level 15) | Exile | 56 | 55 | 38 | 15 | 3 | [2026-10-17](test-reports/coverage-sweep-galeras-2026-10-17.md) |
-| Auroria (to level 15) | Dominion | 48 | 44 | 34 | 9 | 5 | [2026-10-17](test-reports/coverage-sweep-auroria-2026-10-17.md) |
-| Thayd | Exile | 23 | 19 | 15 | 3 | 5 | [2026-10-17](test-reports/coverage-sweep-thayd-2026-10-17.md) |
-| Illium | Dominion | 18 | 16 | 11 | 5 | 2 | [2026-10-17](test-reports/coverage-sweep-illium-2026-10-17.md) |
+| Celestion | Exile | 129 | 122 | 113 | 3 | 13 | [2026-10-17](test-reports/coverage-sweep-celestion-2026-10-17.md) |
+| Deradune | Dominion | 153 | 139 | 124 | 9 | 20 | [2026-10-17](test-reports/coverage-sweep-deradune-2026-10-17.md) |
+| Ellevar | Dominion | 116 | 107 | 97 | 10 | 9 | [2026-10-17](test-reports/coverage-sweep-ellevar-2026-10-17.md) |
+| Galeras (to level 15) | Exile | 56 | 55 | 50 | 2 | 4 | [2026-10-17](test-reports/coverage-sweep-galeras-2026-10-17.md) |
+| Auroria (to level 15) | Dominion | 48 | 44 | 41 | 2 | 5 | [2026-10-17](test-reports/coverage-sweep-auroria-2026-10-17.md) |
+| Thayd | Exile | 23 | 19 | 16 | 1 | 6 | [2026-10-17](test-reports/coverage-sweep-thayd-2026-10-17.md) |
+| Illium | Dominion | 18 | 16 | 14 | 0 | 4 | [2026-10-17](test-reports/coverage-sweep-illium-2026-10-17.md) |
 
 ## What is not done yet
 
@@ -45,9 +45,10 @@ What the data check found, by kind. A quest can be in more than one line.
 
 Where the play-through stopped:
 
-* An objective did not count when it was done: 67 quests.
-* The objectives were done but the quest did not become ready to hand in: 66 quests.
-* The quest could not be accepted: 65 quests.
+* An objective did not count when it was done: 20 quests.
+* The objectives were done but the quest did not become ready to hand in: 18 quests.
+* The quest could not be accepted: 10 quests.
+* Something else went wrong (see the zone report): 3 quests.
 * A quest item was not used up as it should be: 1 quests.
 
 Each zone report lists the quests one by one, with what the test character did and saw.

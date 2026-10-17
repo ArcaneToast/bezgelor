@@ -3,34 +3,25 @@
     "command": "cd apps/bezgelor_world && SWEEP_ZONE=thayd LIMIT_HEAVY=1 ../../scripts/limited.sh mix test test/e2e/coverage_sweep_test.exs --include sweep",
     "scope": "thayd",
     "date": "2026-10-17",
-    "commit": "9d54c352",
+    "commit": "8ef3b798",
     "budget_s": 240,
     "oracle": "no (SWEEP_ORACLE=1 turns it on)"
   },
   "summary": {
-    "seconds": 342.6,
-    "pass": 15,
-    "fail": 3,
-    "skipped": 5,
+    "seconds": 371.6,
+    "pass": 16,
+    "fail": 1,
+    "skipped": 6,
     "runs": 23,
     "by_zone": {
       "thayd": {
-        "pass": 15,
-        "fail": 3,
-        "skipped": 5,
+        "pass": 16,
+        "fail": 1,
+        "skipped": 6,
         "runs": 23
       }
     },
     "failure_reasons": [
-      {
-        "key": "accept",
-        "quests": 2,
-        "quest_ids": [
-          9717,
-          9744
-        ],
-        "example": "no ServerQuestStateChange Accepted from Effigy Engineer Barney (66082); the quest log's own check says :prerequisites (level 10, prerequisite quests [], prerequisite 34015); the server logged: [Quest] Character 3078 accept 9717 refused: :prerequisites; the zone has the player at {3675, -841, -1710}, the bot thinks {3675, -841, -1710}, world 51; creatures within 200: 236, givers among them: [{66082, {3673, -842, -1710}, nil}]; the giver stood at {3673, -842, -1710} (spawn {3673, -842, -1710}); packets since the interaction: server_dialog_startx1; teleport to world 51 {3673, -842, -1710}: now at {3675, -841, -1710}, server said []"
-      },
       {
         "key": "achieved",
         "quests": 1,
@@ -52,6 +43,10 @@
       {
         "reason": "statically blocked by the audit: giver_no_spawn",
         "runs": 3
+      },
+      {
+        "reason": "cannot plan: public event objective N (N) is not run by the sweep",
+        "runs": 1
       },
       {
         "reason": "no live quest giver and not a communicator quest",
@@ -116,7 +111,7 @@
       ],
       "faction": "exile",
       "quest": 9445,
-      "duration_s": 12.0,
+      "duration_s": 12.7,
       "checks": [
         {
           "name": "accept",
@@ -142,7 +137,8 @@
         "teleport to world 51 {4345, -786, -1897}: now at {4347, -785, -1897}, server said []",
         "teleport to world 51 {4162, -811, -2278}: now at {4164, -810, -2278}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -152,7 +148,7 @@
       "objectives": [],
       "faction": "exile",
       "quest": 9153,
-      "duration_s": 7.3,
+      "duration_s": 7.5,
       "checks": [
         {
           "name": "accept",
@@ -177,7 +173,8 @@
       "notes": [
         "teleport to world 51 {4249, -803, -2333}: now at {4251, -802, -2333}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "skipped",
@@ -222,50 +219,82 @@
       "server_problems": []
     },
     {
-      "status": "fail",
+      "status": "skipped",
       "level": 10,
       "title": "Pay Tribute!",
       "zone": "thayd",
       "objectives": [],
       "faction": "exile",
       "quest": 9717,
-      "duration_s": 18.9,
+      "duration_s": 0.0,
       "checks": [
         {
-          "name": "accept",
-          "status": "fail",
-          "detail": "no ServerQuestStateChange Accepted from Effigy Engineer Barney (66082); the quest log's own check says :prerequisites (level 10, prerequisite quests [], prerequisite 34015); the server logged: [Quest] Character 3078 accept 9717 refused: :prerequisites; the zone has the player at {3675, -841, -1710}, the bot thinks {3675, -841, -1710}, world 51; creatures within 200: 236, givers among them: [{66082, {3673, -842, -1710}, nil}]; the giver stood at {3673, -842, -1710} (spawn {3673, -842, -1710}); packets since the interaction: server_dialog_startx1; teleport to world 51 {3673, -842, -1710}: now at {3675, -841, -1710}, server said []"
+          "name": "setup",
+          "status": "skipped",
+          "detail": "cannot plan: public event objective 3265 (118) is not run by the sweep"
         }
       ],
       "seeded": [],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
-      "notes": [
-        "teleport to world 51 {3673, -842, -1710}: now at {3675, -841, -1710}, server said []"
-      ],
+      "accept_method": null,
+      "notes": [],
       "server_problems": []
     },
     {
-      "status": "fail",
+      "status": "pass",
       "level": 10,
       "title": "The Scattered Pyre",
       "zone": "thayd",
-      "objectives": [],
+      "objectives": [
+        {
+          "count": 1,
+          "id": 18668,
+          "index": 0,
+          "status": "pass",
+          "type": 12,
+          "text": "Collect a $(creature=67348)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
       "faction": "exile",
       "quest": 9744,
-      "duration_s": 18.9,
+      "duration_s": 13.3,
       "checks": [
         {
           "name": "accept",
-          "status": "fail",
-          "detail": "no ServerQuestStateChange Accepted from Flaming Gourd (67347); the quest log's own check says :prerequisites (level 10, prerequisite quests [], prerequisite 2967); the server logged: [Quest] Character 3079 accept 9744 refused: :prerequisites; the zone has the player at {4069, -794, -2329}, the bot thinks {4069, -794, -2329}, world 51; creatures within 200: 375, givers among them: [{67347, {4067, -795, -2329}, nil}]; the giver stood at {4067, -795, -2329} (spawn {4067, -795, -2329}); packets since the interaction: server_dialog_startx1; teleport to world 51 {4067, -795, -2329}: now at {4069, -794, -2329}, server said []"
+          "status": "pass",
+          "detail": "accepted from Flaming Gourd (67347)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
         }
       ],
       "seeded": [],
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
-        "teleport to world 51 {4067, -795, -2329}: now at {4069, -794, -2329}, server said []"
+        "teleport to world 51 {4067, -795, -2329}: now at {4069, -794, -2329}, server said []",
+        "teleport to world 51 {3731, -831, -1740}: now at {3733, -830, -1740}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "skipped",
@@ -286,7 +315,8 @@
       "seeded": [],
       "accept_method": null,
       "notes": [],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -318,7 +348,7 @@
       ],
       "faction": "exile",
       "quest": 5270,
-      "duration_s": 12.3,
+      "duration_s": 12.9,
       "checks": [
         {
           "name": "accept",
@@ -345,7 +375,8 @@
         "teleport to world 51 {4085, -778, -2134}: now at {4087, -777, -2134}, server said []",
         "teleport to world 51 {3930, -776, -2389}: now at {3932, -775, -2389}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -377,7 +408,7 @@
       ],
       "faction": "exile",
       "quest": 8750,
-      "duration_s": 12.2,
+      "duration_s": 12.9,
       "checks": [
         {
           "name": "accept",
@@ -404,7 +435,8 @@
         "teleport to world 51 {4085, -778, -2134}: now at {4087, -777, -2134}, server said []",
         "teleport to world 51 {3930, -776, -2389}: now at {3932, -775, -2389}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -499,12 +531,12 @@
       ],
       "faction": "exile",
       "quest": 5181,
-      "duration_s": 24.5,
+      "duration_s": 30.8,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Coordinator Mills (20774)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -518,16 +550,16 @@
         }
       ],
       "seeded": [],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 51 {3970, -788, -2384}: now at {3972, -787, -2384}, server said []",
         "teleport to world 51 {4266, -814, -2448}: now at {4268, -813, -2448}, server said []",
         "teleport to world 51 {4245, -803, -2339}: now at {4247, -802, -2339}, server said []",
         "teleport to world 51 {4190, -811, -2233}: now at {4192, -810, -2233}, server said []",
         "teleport to world 51 {4217, -811, -2160}: now at {4219, -810, -2160}, server said []",
         "teleport to world 51 {3970, -788, -2384}: now at {3972, -787, -2384}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -575,7 +607,7 @@
       ],
       "faction": "exile",
       "quest": 5312,
-      "duration_s": 12.2,
+      "duration_s": 12.9,
       "checks": [
         {
           "name": "accept",
@@ -596,11 +628,12 @@
       "seeded": [],
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
-        "teleport to world 51 {3930, -776, -2389}: now at {3932, -775, -2389}, server said []",
+        "teleport to world 51 {3933, -776, -2387}: now at {3935, -775, -2387}, server said []",
         "teleport to world 51 {4085, -778, -2134}: now at {4087, -777, -2134}, server said []",
         "teleport to world 51 {3930, -776, -2389}: now at {3932, -775, -2389}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -632,7 +665,7 @@
       ],
       "faction": "exile",
       "quest": 9083,
-      "duration_s": 13.3,
+      "duration_s": 15.6,
       "checks": [
         {
           "name": "accept",
@@ -657,7 +690,8 @@
         "teleport to world 51 {4271, -815, -2450}: now at {4273, -814, -2450}, server said []",
         "teleport to world 51 {4574, -916, -822}: now at {4576, -915, -822}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -747,12 +781,12 @@
       ],
       "faction": "exile",
       "quest": 9160,
-      "duration_s": 31.5,
+      "duration_s": 46.9,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Protostar Housing Specialist (59724)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -766,16 +800,16 @@
         }
       ],
       "seeded": [],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 51 {4047, -821, -1697}: now at {4049, -820, -1697}, server said []",
         "teleport to world 51 {4079, -819, -1653}: now at {4081, -818, -1653}, server said []",
         "teleport to world 51 {4051, -819, -1637}: now at {4053, -818, -1637}, server said []",
         "teleport to world 51 {4094, -819, -1630}: now at {4096, -818, -1630}, server said []",
         "teleport to world 51 {4066, -819, -1614}: now at {4068, -818, -1614}, server said []",
         "teleport to world 51 {4050, -820, -1698}: now at {4052, -819, -1698}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -812,7 +846,7 @@
       ],
       "faction": "exile",
       "quest": 9367,
-      "duration_s": 51.3,
+      "duration_s": 50.0,
       "checks": [
         {
           "name": "accept",
@@ -842,7 +876,8 @@
         "teleport to world 51 {3887, -843, -1830}: now at {3889, -842, -1830}, server said []",
         "teleport to world 51 {4012, -843, -1810}: now at {4014, -842, -1810}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -875,27 +910,22 @@
           "count": 1,
           "id": 18896,
           "index": 1,
-          "status": "pass",
+          "status": "skipped",
           "type": 5,
           "text": "Take the tour",
           "plan": "activate",
           "checks": [
             {
-              "name": "progress",
-              "status": "pass",
-              "detail": "1 of 1 after 1 activates"
-            },
-            {
-              "name": "progress_update",
-              "status": "pass",
-              "detail": "ServerQuestObjectiveUpdate received"
+              "name": "objective",
+              "status": "skipped",
+              "detail": "already complete (credited by an earlier step)"
             }
           ]
         }
       ],
       "faction": "exile",
       "quest": 9898,
-      "duration_s": 13.0,
+      "duration_s": 13.3,
       "checks": [
         {
           "name": "accept",
@@ -919,7 +949,8 @@
         "teleport to world 51 {3930, -776, -2389}: now at {3932, -775, -2389}, server said []",
         "teleport to world 51 {4339, -790, -2320}: now at {4341, -789, -2320}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -952,27 +983,22 @@
           "count": 1,
           "id": 18898,
           "index": 1,
-          "status": "pass",
+          "status": "skipped",
           "type": 5,
           "text": "Take the tour",
           "plan": "activate",
           "checks": [
             {
-              "name": "progress",
-              "status": "pass",
-              "detail": "1 of 1 after 1 activates"
-            },
-            {
-              "name": "progress_update",
-              "status": "pass",
-              "detail": "ServerQuestObjectiveUpdate received"
+              "name": "objective",
+              "status": "skipped",
+              "detail": "already complete (credited by an earlier step)"
             }
           ]
         }
       ],
       "faction": "exile",
       "quest": 9899,
-      "duration_s": 13.0,
+      "duration_s": 13.3,
       "checks": [
         {
           "name": "accept",
@@ -998,7 +1024,8 @@
         "teleport to world 51 {4339, -790, -2320}: now at {4341, -789, -2320}, server said []",
         "teleport to world 51 {4084, -820, -1736}: now at {4086, -819, -1736}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -1031,32 +1058,27 @@
           "count": 1,
           "id": 18900,
           "index": 1,
-          "status": "pass",
+          "status": "skipped",
           "type": 5,
           "text": "Take the tour",
           "plan": "activate",
           "checks": [
             {
-              "name": "progress",
-              "status": "pass",
-              "detail": "1 of 1 after 1 activates"
-            },
-            {
-              "name": "progress_update",
-              "status": "pass",
-              "detail": "ServerQuestObjectiveUpdate received"
+              "name": "objective",
+              "status": "skipped",
+              "detail": "already complete (credited by an earlier step)"
             }
           ]
         }
       ],
       "faction": "exile",
       "quest": 9900,
-      "duration_s": 13.0,
+      "duration_s": 14.0,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Tour Guide Darak (69646)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -1072,12 +1094,13 @@
       "seeded": [
         9899
       ],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 51 {4084, -820, -1736}: now at {4086, -819, -1736}, server said []",
+        "teleport to world 51 {4094, -820, -1730}: now at {4096, -819, -1730}, server said []",
         "teleport to world 51 {3930, -776, -2389}: now at {3932, -775, -2389}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -1198,7 +1221,7 @@
       ],
       "faction": "exile",
       "quest": 8834,
-      "duration_s": 38.7,
+      "duration_s": 56.3,
       "checks": [
         {
           "name": "accept",
@@ -1220,12 +1243,18 @@
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
         "teleport to world 51 {4424, -832, -2104}: now at {4426, -831, -2104}, server said []",
+        "teleport to world 51 {4406, -837, -2096}: now at {4408, -836, -2096}, server said []",
         "teleport to world 51 {4390, -954, -2106}: now at {4392, -953, -2106}, server said []",
+        "teleport to world 51 {4375, -954, -2125}: now at {4377, -953, -2125}, server said []",
         "teleport to world 51 {4421, -954, -2125}: now at {4423, -953, -2125}, server said []",
+        "teleport to world 51 {4402, -953, -2120}: now at {4404, -952, -2120}, server said []",
         "teleport to world 51 {4419, -832, -2112}: now at {4421, -831, -2112}, server said []",
+        "teleport to world 51 {4419, -832, -2095}: now at {4421, -831, -2095}, server said []",
+        "teleport to world 51 {4434, -832, -2104}: now at {4436, -831, -2104}, server said []",
         "teleport to world 51 {4402, -952, -2120}: now at {4404, -951, -2120}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -1257,7 +1286,7 @@
       ],
       "faction": "exile",
       "quest": 9151,
-      "duration_s": 8.2,
+      "duration_s": 12.6,
       "checks": [
         {
           "name": "accept",
@@ -1278,9 +1307,12 @@
       "seeded": [],
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
+        "teleport to world 51 {4402, -952, -2120}: now at {4404, -951, -2120}, server said []",
+        "teleport to world 51 {4398, -952, -2127}: now at {4400, -951, -2127}, server said []",
         "teleport to world 51 {4402, -952, -2120}: now at {4404, -951, -2120}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "fail",
@@ -1370,12 +1402,12 @@
       ],
       "faction": "exile",
       "quest": 10096,
-      "duration_s": 12.1,
+      "duration_s": 14.7,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Professor Rhoda Wellspring (71073)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -1389,11 +1421,12 @@
         }
       ],
       "seeded": [],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
         "teleport to world 51 {3956, -818, -2661}: now at {3958, -817, -2661}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "skipped",
@@ -1551,7 +1584,7 @@
       ],
       "faction": "exile",
       "quest": 10611,
-      "duration_s": 26.7,
+      "duration_s": 28.4,
       "checks": [
         {
           "name": "accept",
@@ -1581,7 +1614,8 @@
         "teleport to world 51 {3892, -859, -1607}: now at {3894, -858, -1607}, server said []",
         "teleport to world 51 {3935, -776, -2336}: now at {3937, -775, -2336}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     }
   ]
 }

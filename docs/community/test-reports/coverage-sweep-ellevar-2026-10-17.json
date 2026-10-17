@@ -3,90 +3,62 @@
     "command": "cd apps/bezgelor_world && SWEEP_ZONE=ellevar LIMIT_HEAVY=1 ../../scripts/limited.sh mix test test/e2e/coverage_sweep_test.exs --include sweep",
     "scope": "ellevar",
     "date": "2026-10-17",
-    "commit": "9d54c352",
+    "commit": "8ef3b798",
     "budget_s": 240,
     "oracle": "no (SWEEP_ORACLE=1 turns it on)"
   },
   "summary": {
-    "seconds": 2531.7,
-    "pass": 85,
-    "fail": 25,
-    "skipped": 6,
+    "seconds": 3987.6,
+    "pass": 97,
+    "fail": 10,
+    "skipped": 9,
     "runs": 116,
     "by_zone": {
       "ellevar": {
-        "pass": 85,
-        "fail": 25,
-        "skipped": 6,
+        "pass": 97,
+        "fail": 10,
+        "skipped": 9,
         "runs": 116
       }
     },
     "failure_reasons": [
       {
         "key": "achieved",
-        "quests": 15,
+        "quests": 5,
         "quest_ids": [
           6603,
-          9874,
           6587,
-          6575,
-          6576,
           6794,
-          6893,
-          6915,
-          6918,
-          6882
+          6882,
+          6639
         ],
         "example": "quest still in state 1 after the objectives (progress 0, 0, 0)"
       },
       {
-        "key": "accept",
-        "quests": 10,
-        "quest_ids": [
-          6606,
-          6607,
-          6608,
-          6609,
-          8824,
-          10074,
-          6888,
-          6892,
-          6656,
-          6638
-        ],
-        "example": "no ServerQuestStateChange Accepted from Toric Antevian (30238); the quest log's own check says :prerequisites (level 6, prerequisite quests [], prerequisite 10968); the server logged: [Quest] Character 2868 accept 6606 refused: :prerequisites; the zone has the player at {-2411, -779, -3533}, the bot thinks {-2411, -779, -3533}, world 22; creatures within 200: 426, givers among them: [{30238, {-2413, -780, -3533}, nil}]; the giver stood at {-2413, -780, -3533} (spawn {-2413, -780, -3533}); packets since the interaction: server_dialog_startx1; teleport to world 22 {-2413, -780, -3533}: now at {-2411, -779, -3533}, server said []"
-      },
-      {
         "key": "objective activate: progress",
-        "quests": 8,
-        "quest_ids": [
-          6587,
-          6575,
-          6576,
-          6893,
-          6915,
-          6918,
-          6652,
-          6639
-        ],
-        "example": "1 of 3 after 1 activates (ran out of targets: 1 spawn places, 1 had a live unit to use; each unit once)"
-      },
-      {
-        "key": "objective spell: progress",
         "quests": 2,
         "quest_ids": [
-          6918,
-          6647
+          6911,
+          6637
         ],
-        "example": "0 of 1 after 1 casts of quest ability spell 38224"
+        "example": "0 of 1 after 6 activates (ran out of targets: 1 spawn places; each unit once)"
       },
       {
-        "key": "objective kill: progress",
+        "key": "turn_in",
+        "quests": 2,
+        "quest_ids": [
+          6650,
+          6656
+        ],
+        "example": "no ServerQuestStateChange Completed after ClientQuestComplete"
+      },
+      {
+        "key": "objective buy: progress_update",
         "quests": 1,
         "quest_ids": [
-          8832
+          6612
         ],
-        "example": "no live kill target of [47027] found near its spawn (1 places)"
+        "example": "progress moved to 1 but the client got no ServerQuestObjectiveUpdate"
       },
       {
         "key": "objective location: progress",
@@ -97,15 +69,19 @@
         "example": "0 of 1 after going to the map marker"
       },
       {
-        "key": "objective talk: progress",
+        "key": "objective mixed: progress",
         "quests": 1,
         "quest_ids": [
-          6587
+          6639
         ],
-        "example": "0 of 1 after 1 talks (ran out of targets: 1 spawn places, 1 had a live unit to use; each unit once)"
+        "example": "1 of 8 after 6 activates (ran out of targets: 1 spawn places; each unit once)"
       }
     ],
     "skip_reasons": [
+      {
+        "reason": "no place in zone N (no marker, exit or live spawn there)",
+        "runs": 6
+      },
       {
         "reason": "no live quest giver and not a communicator quest",
         "runs": 2
@@ -113,6 +89,10 @@
       {
         "reason": "statically blocked by the audit: no_giver",
         "runs": 2
+      },
+      {
+        "reason": "Combat Training Room N: covered by training_room_session_test",
+        "runs": 1
       },
       {
         "reason": "statically blocked by the audit: activate_prereq_unhandled",
@@ -240,12 +220,12 @@
       ],
       "faction": "dominion",
       "quest": 9165,
-      "duration_s": 27.3,
+      "duration_s": 32.5,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Patiria Adecus (54656)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -259,17 +239,17 @@
         }
       ],
       "seeded": [],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 22 {-2526, -789, -3551}: now at {-2524, -788, -3551}, server said []",
-        "teleport to world 22 {-2542, -784, -3523}: now at {-2540, -783, -3523}, server said []",
+        "teleport to world 22 {-2539, -784, -3523}: now at {-2537, -783, -3523}, server said []",
         "teleport to world 22 {-2598, -863, -1924}: now at {-2596, -862, -1924}, server said []",
         "teleport to world 22 {-2527, -763, -3419}: now at {-2525, -762, -3419}, server said []",
         "teleport to world 22 {-2519, -797, -3620}: now at {-2517, -796, -3620}, server said []",
         "teleport to world 22 {-2411, -776, -3505}: now at {-2409, -775, -3505}, server said []",
         "teleport to world 22 {-2526, -789, -3551}: now at {-2524, -788, -3551}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -279,7 +259,7 @@
       "objectives": [],
       "faction": "dominion",
       "quest": 6602,
-      "duration_s": 9.4,
+      "duration_s": 9.9,
       "checks": [
         {
           "name": "accept",
@@ -300,10 +280,11 @@
       "seeded": [],
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
-        "teleport to world 1387 {-2710, -1326, -5986}: now at {-2708, -1325, -5986}, server said []",
+        "teleport to world 1387 {-2709, -1326, -5983}: now at {-2707, -1325, -5983}, server said []",
         "teleport to world 22 {-2413, -780, -3533}: now at {-2411, -779, -3533}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "fail",
@@ -362,7 +343,7 @@
       ],
       "faction": "dominion",
       "quest": 6603,
-      "duration_s": 7.0,
+      "duration_s": 7.2,
       "checks": [
         {
           "name": "accept",
@@ -382,6 +363,9 @@
       ],
       "seeded": [
         6602,
+        6607,
+        6608,
+        6609,
         6811,
         9454
       ],
@@ -389,7 +373,8 @@
       "notes": [
         "teleport to world 22 {-2413, -780, -3533}: now at {-2411, -779, -3533}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -526,12 +511,12 @@
       ],
       "faction": "dominion",
       "quest": 6604,
-      "duration_s": 25.1,
+      "duration_s": 30.0,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Guardian Villos (30343)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -547,15 +532,17 @@
       "seeded": [
         6603
       ],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 22 {-2505, -799, -3638}: now at {-2503, -798, -3638}, server said []",
         "teleport to world 22 {-2416, -780, -3529}: now at {-2414, -779, -3529}, server said []",
+        "teleport to world 22 {-2407, -778, -3522}: now at {-2405, -777, -3522}, server said []",
         "teleport to world 22 {-2497, -804, -3662}: now at {-2495, -803, -3662}, server said []",
         "teleport to world 22 {-2370, -772, -3484}: now at {-2368, -771, -3484}, server said []",
+        "teleport to world 22 {-2354, -772, -3506}: now at {-2352, -771, -3506}, server said []",
         "teleport to world 22 {-2505, -799, -3638}: now at {-2503, -798, -3638}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -608,7 +595,7 @@
       ],
       "faction": "dominion",
       "quest": 6605,
-      "duration_s": 16.2,
+      "duration_s": 18.7,
       "checks": [
         {
           "name": "accept",
@@ -636,99 +623,380 @@
         "teleport to world 22 {-2413, -780, -3533}: now at {-2411, -779, -3533}, server said []",
         "teleport to world 22 {-2505, -799, -3638}: now at {-2503, -798, -3638}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
-      "status": "fail",
+      "status": "pass",
       "level": 6,
       "title": "Recognition of Faith",
       "zone": "ellevar",
-      "objectives": [],
+      "objectives": [
+        {
+          "count": 1,
+          "id": 10424,
+          "index": 0,
+          "status": "skipped",
+          "type": 12,
+          "text": "Collect the $(creature=30662)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "objective",
+              "status": "skipped",
+              "detail": "optional objective"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 10425,
+          "index": 1,
+          "status": "pass",
+          "type": 25,
+          "text": "Protect the $(creature=30662) from enraged wildlife",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (going to the map marker)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 10472,
+          "index": 2,
+          "status": "pass",
+          "type": 22,
+          "text": "Meet $(creature=30238)",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (going to the map marker)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
       "faction": "dominion",
       "quest": 6606,
-      "duration_s": 18.9,
+      "duration_s": 13.9,
       "checks": [
         {
           "name": "accept",
-          "status": "fail",
-          "detail": "no ServerQuestStateChange Accepted from Toric Antevian (30238); the quest log's own check says :prerequisites (level 6, prerequisite quests [], prerequisite 10968); the server logged: [Quest] Character 2868 accept 6606 refused: :prerequisites; the zone has the player at {-2411, -779, -3533}, the bot thinks {-2411, -779, -3533}, world 22; creatures within 200: 426, givers among them: [{30238, {-2413, -780, -3533}, nil}]; the giver stood at {-2413, -780, -3533} (spawn {-2413, -780, -3533}); packets since the interaction: server_dialog_startx1; teleport to world 22 {-2413, -780, -3533}: now at {-2411, -779, -3533}, server said []"
+          "status": "pass",
+          "detail": "accepted from Toric Antevian (30238)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
         }
       ],
-      "seeded": [],
+      "seeded": [
+        6605
+      ],
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
-        "teleport to world 22 {-2413, -780, -3533}: now at {-2411, -779, -3533}, server said []"
+        "teleport to world 22 {-2413, -780, -3533}: now at {-2411, -779, -3533}, server said []",
+        "teleport to world 22 {-2629, -757, -3998}: now at {-2627, -756, -3998}, server said []",
+        "teleport to world 22 {-2412, -780, -3532}: now at {-2410, -779, -3532}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
-      "status": "fail",
+      "status": "pass",
       "level": 6,
       "title": "Heightened Security",
       "zone": "ellevar",
-      "objectives": [],
+      "objectives": [
+        {
+          "count": 4,
+          "id": 10278,
+          "index": 0,
+          "status": "pass",
+          "type": 23,
+          "text": "Activate the $m(creature=30470)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "4 of 4 after 4 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            },
+            {
+              "name": "no_double_count",
+              "status": "pass",
+              "detail": "a second activation of the same unit (30470) did not count (1 -> 1)"
+            }
+          ]
+        },
+        {
+          "count": 4,
+          "id": 10279,
+          "index": 1,
+          "status": "pass",
+          "type": 8,
+          "text": "Kill Highland Dagun",
+          "plan": "kill",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1000 of 1000 after 4 kills"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
       "faction": "dominion",
       "quest": 6607,
-      "duration_s": 18.9,
+      "duration_s": 46.8,
       "checks": [
         {
           "name": "accept",
-          "status": "fail",
-          "detail": "no ServerQuestStateChange Accepted from Guardian Villos (30343); the quest log's own check says :prerequisites (level 6, prerequisite quests [], prerequisite 10914); the server logged: [Quest] Character 2869 accept 6607 refused: :prerequisites; the zone has the player at {-2503, -798, -3638}, the bot thinks {-2503, -798, -3638}, world 22; creatures within 200: 397, givers among them: [{30343, {-2505, -799, -3638}, nil}]; the giver stood at {-2505, -799, -3638} (spawn {-2505, -799, -3638}); packets since the interaction: server_dialog_startx1; teleport to world 22 {-2505, -799, -3638}: now at {-2503, -798, -3638}, server said []"
+          "status": "pass",
+          "detail": "accepted from Guardian Villos (30343)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
         }
       ],
-      "seeded": [],
+      "seeded": [
+        6603
+      ],
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
+        "teleport to world 22 {-2505, -799, -3638}: now at {-2503, -798, -3638}, server said []",
+        "teleport to world 22 {-2515, -798, -3756}: now at {-2513, -797, -3756}, server said []",
+        "teleport to world 22 {-2508, -797, -3766}: now at {-2506, -796, -3766}, server said []",
+        "teleport to world 22 {-2491, -795, -3768}: now at {-2489, -794, -3768}, server said []",
+        "teleport to world 22 {-2450, -791, -3772}: now at {-2448, -790, -3772}, server said []",
+        "teleport to world 22 {-2478, -779, -3865}: now at {-2476, -778, -3865}, server said []",
+        "teleport to world 22 {-2481, -780, -3865}: now at {-2479, -779, -3865}, server said []",
+        "teleport to world 22 {-2539, -789, -3814}: now at {-2537, -788, -3814}, server said []",
+        "teleport to world 22 {-2341, -777, -3798}: now at {-2339, -776, -3798}, server said []",
         "teleport to world 22 {-2505, -799, -3638}: now at {-2503, -798, -3638}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
-      "status": "fail",
+      "status": "pass",
       "level": 6,
       "title": "Building Up the Mission",
       "zone": "ellevar",
-      "objectives": [],
+      "objectives": [
+        {
+          "count": 1,
+          "id": 13424,
+          "index": 0,
+          "status": "pass",
+          "type": 22,
+          "text": "Head to the Eastern Highlands",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (going to the map marker)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 8,
+          "id": 10280,
+          "index": 1,
+          "status": "pass",
+          "type": 32,
+          "text": "Collect Larallen Wood",
+          "plan": "mixed",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "8 of 8 after 8 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            },
+            {
+              "name": "no_double_count",
+              "status": "pass",
+              "detail": "a second activation of the same unit (30557) did not count (1 -> 1)"
+            }
+          ]
+        },
+        {
+          "count": 8,
+          "id": 16143,
+          "index": 2,
+          "status": "pass",
+          "type": 8,
+          "text": "Kill Snoglugs",
+          "plan": "kill",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1000 of 1000 after 8 kills"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
       "faction": "dominion",
       "quest": 6608,
-      "duration_s": 18.9,
+      "duration_s": 80.5,
       "checks": [
         {
           "name": "accept",
-          "status": "fail",
-          "detail": "no ServerQuestStateChange Accepted from Woodworker Lucus (30457); the quest log's own check says :prerequisites (level 6, prerequisite quests [], prerequisite 10914); the server logged: [Quest] Character 2870 accept 6608 refused: :prerequisites; the zone has the player at {-2534, -801, -3687}, the bot thinks {-2534, -801, -3687}, world 22; creatures within 200: 347, givers among them: [{30457, {-2536, -802, -3687}, nil}]; the giver stood at {-2536, -802, -3687} (spawn {-2536, -802, -3687}); packets since the interaction: server_dialog_startx1; teleport to world 22 {-2536, -802, -3687}: now at {-2534, -801, -3687}, server said []"
+          "status": "pass",
+          "detail": "accepted from Woodworker Lucus (30457)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
         }
       ],
-      "seeded": [],
+      "seeded": [
+        6603
+      ],
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
+        "teleport to world 22 {-2536, -802, -3687}: now at {-2534, -801, -3687}, server said []",
+        "teleport to world 22 {-2332, -769, -3876}: now at {-2330, -768, -3876}, server said []",
+        "teleport to world 22 {-2312, -766, -3851}: now at {-2310, -765, -3851}, server said []",
+        "teleport to world 22 {-2361, -780, -3855}: now at {-2359, -779, -3855}, server said []",
+        "teleport to world 22 {-2349, -768, -3920}: now at {-2347, -767, -3920}, server said []",
+        "teleport to world 22 {-2394, -782, -3866}: now at {-2392, -781, -3866}, server said []",
+        "teleport to world 22 {-2274, -749, -3901}: now at {-2272, -748, -3901}, server said []",
+        "teleport to world 22 {-2341, -777, -3800}: now at {-2339, -776, -3800}, server said []",
+        "teleport to world 22 {-2401, -772, -3911}: now at {-2399, -771, -3911}, server said []",
+        "teleport to world 22 {-2276, -764, -3820}: now at {-2274, -763, -3820}, server said []",
+        "teleport to world 22 {-2312, -767, -3848}: now at {-2310, -766, -3848}, server said []",
+        "teleport to world 22 {-2309, -773, -3776}: now at {-2307, -772, -3776}, server said []",
+        "teleport to world 22 {-2220, -749, -3799}: now at {-2218, -748, -3799}, server said []",
+        "teleport to world 22 {-2275, -769, -3754}: now at {-2273, -768, -3754}, server said []",
+        "teleport to world 22 {-2196, -736, -3849}: now at {-2194, -735, -3849}, server said []",
+        "teleport to world 22 {-2361, -780, -3828}: now at {-2359, -779, -3828}, server said []",
+        "teleport to world 22 {-2318, -765, -3899}: now at {-2316, -764, -3899}, server said []",
+        "teleport to world 22 {-2332, -775, -3751}: now at {-2330, -774, -3751}, server said []",
         "teleport to world 22 {-2536, -802, -3687}: now at {-2534, -801, -3687}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
-      "status": "fail",
+      "status": "pass",
       "level": 6,
       "title": "Mysteries from the Lake",
       "zone": "ellevar",
-      "objectives": [],
+      "objectives": [
+        {
+          "count": 1,
+          "id": 10397,
+          "index": 0,
+          "status": "pass",
+          "type": 32,
+          "text": "Collect an $(vitem=131)",
+          "plan": "mixed",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
       "faction": "dominion",
       "quest": 6609,
-      "duration_s": 17.8,
+      "duration_s": 13.3,
       "checks": [
         {
           "name": "accept",
-          "status": "fail",
-          "detail": "no ServerQuestStateChange Accepted from Artemis Zin (30240); the quest log's own check says :prerequisites (level 6, prerequisite quests [], prerequisite 10914); the server logged: [Quest] Character 2871 accept 6609 refused: :prerequisites; the zone has the player at {-2708, -1325, -5986}, the bot thinks {-2708, -1325, -5986}, world 1387; creatures within 200: 96, givers among them: [{30240, {-2710, -1326, -5986}, nil}]; the giver stood at {-2710, -1326, -5986} (spawn {-2710, -1326, -5986}); packets since the interaction: server_dialog_startx1; teleport to world 1387 {-2710, -1326, -5986}: now at {-2708, -1325, -5986}, server said []"
+          "status": "pass",
+          "detail": "accepted from Artemis Zin (30240)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
         }
       ],
-      "seeded": [],
+      "seeded": [
+        6603
+      ],
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
-        "teleport to world 1387 {-2710, -1326, -5986}: now at {-2708, -1325, -5986}, server said []"
+        "teleport to world 1387 {-2709, -1326, -5983}: now at {-2707, -1325, -5983}, server said []",
+        "teleport to world 22 {-2588, -790, -3585}: now at {-2586, -789, -3585}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -743,7 +1011,7 @@
           "status": "pass",
           "type": 32,
           "text": "Collect $m(vitem=177)",
-          "plan": "kill",
+          "plan": "mixed",
           "checks": [
             {
               "name": "progress",
@@ -776,7 +1044,7 @@
       ],
       "faction": "dominion",
       "quest": 6610,
-      "duration_s": 33.6,
+      "duration_s": 37.8,
       "checks": [
         {
           "name": "accept",
@@ -806,9 +1074,11 @@
         "teleport to world 22 {-2478, -779, -3865}: now at {-2476, -778, -3865}, server said []",
         "teleport to world 22 {-2501, -771, -3909}: now at {-2499, -770, -3909}, server said []",
         "teleport to world 22 {-2593, -755, -3968}: now at {-2591, -754, -3968}, server said []",
+        "teleport to world 22 {-2464, -772, -3898}: now at {-2462, -771, -3898}, server said []",
         "teleport to world 22 {-2628, -793, -3767}: now at {-2626, -792, -3767}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -823,7 +1093,7 @@
           "status": "pass",
           "type": 32,
           "text": "Collect $m(vitem=178)",
-          "plan": "activate",
+          "plan": "mixed",
           "checks": [
             {
               "name": "progress",
@@ -845,7 +1115,7 @@
       ],
       "faction": "dominion",
       "quest": 6611,
-      "duration_s": 36.8,
+      "duration_s": 43.2,
       "checks": [
         {
           "name": "accept",
@@ -875,7 +1145,8 @@
         "teleport to world 22 {-2478, -792, -3809}: now at {-2476, -791, -3809}, server said []",
         "teleport to world 22 {-2648, -792, -3771}: now at {-2646, -791, -3771}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -907,7 +1178,7 @@
       ],
       "faction": "dominion",
       "quest": 6785,
-      "duration_s": 15.0,
+      "duration_s": 15.3,
       "checks": [
         {
           "name": "accept",
@@ -932,7 +1203,8 @@
         "teleport to world 22 {-2649, -864, -3147}: now at {-2647, -863, -3147}, server said []",
         "teleport to world 22 {-2515, -860, -2903}: now at {-2513, -859, -2903}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "skipped",
@@ -953,7 +1225,8 @@
       "seeded": [],
       "accept_method": null,
       "notes": [],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -963,7 +1236,7 @@
       "objectives": [],
       "faction": "dominion",
       "quest": 6811,
-      "duration_s": 9.4,
+      "duration_s": 9.8,
       "checks": [
         {
           "name": "accept",
@@ -986,33 +1259,90 @@
       ],
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
-        "teleport to world 1387 {-2710, -1326, -5986}: now at {-2708, -1325, -5986}, server said []",
+        "teleport to world 1387 {-2709, -1326, -5983}: now at {-2707, -1325, -5983}, server said []",
         "teleport to world 22 {-2413, -780, -3533}: now at {-2411, -779, -3533}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
-      "status": "fail",
+      "status": "pass",
       "level": 6,
       "title": "SETTLER: Project TUTORIAL- Lightreach",
       "zone": "ellevar",
-      "objectives": [],
+      "objectives": [
+        {
+          "count": 1,
+          "id": 15844,
+          "index": 0,
+          "status": "pass",
+          "type": 12,
+          "text": "Collect the Resource",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 15845,
+          "index": 1,
+          "status": "pass",
+          "type": 22,
+          "text": "Take the Resource to Builder Lana",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (going to the map marker)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
       "faction": "dominion",
       "quest": 8824,
-      "duration_s": 18.9,
+      "duration_s": 16.7,
       "checks": [
         {
           "name": "accept",
-          "status": "fail",
-          "detail": "no ServerQuestStateChange Accepted from Settlement Authority Representative (46943); the quest log's own check says :prerequisites (level 6, prerequisite quests [], prerequisite 2968); the server logged: [Quest] Character 2877 accept 8824 refused: :prerequisites; the zone has the player at {-2557, -796, -3587}, the bot thinks {-2557, -796, -3587}, world 22; creatures within 200: 380, givers among them: [{46943, {-2559, -797, -3587}, nil}]; the giver stood at {-2559, -797, -3587} (spawn {-2559, -797, -3587}); packets since the interaction: server_dialog_startx1; teleport to world 22 {-2559, -797, -3587}: now at {-2557, -796, -3587}, server said []"
+          "status": "pass",
+          "detail": "accepted by communicator"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
         }
       ],
       "seeded": [],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
+        "teleport to world 22 {-2547, -785, -3520}: now at {-2545, -784, -3520}, server said []",
+        "teleport to world 22 {-2543, -771, -3462}: now at {-2541, -770, -3462}, server said []",
         "teleport to world 22 {-2559, -797, -3587}: now at {-2557, -796, -3587}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -1022,7 +1352,7 @@
       "objectives": [],
       "faction": "dominion",
       "quest": 9454,
-      "duration_s": 9.4,
+      "duration_s": 9.8,
       "checks": [
         {
           "name": "accept",
@@ -1046,10 +1376,11 @@
         "teleport to world 22 {-3416, -891, -658}: now at {-3414, -890, -658}, server said []",
         "teleport to world 22 {-2413, -780, -3533}: now at {-2411, -779, -3533}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
-      "status": "fail",
+      "status": "skipped",
       "level": 6,
       "title": "Expedition: Lost in the Ring",
       "zone": "ellevar",
@@ -1073,8 +1404,13 @@
       ],
       "faction": "dominion",
       "quest": 9874,
-      "duration_s": 7.0,
+      "duration_s": 10.4,
       "checks": [
+        {
+          "name": "coverage",
+          "status": "skipped",
+          "detail": "no place in zone 4618 (no marker, exit or live spawn there)"
+        },
         {
           "name": "accept",
           "status": "pass",
@@ -1082,43 +1418,43 @@
         },
         {
           "name": "achieved",
-          "status": "fail",
-          "detail": "quest still in state 1 after the objectives (progress 0)"
+          "status": "skipped",
+          "detail": "no place in zone 4618 (no marker, exit or live spawn there)"
         },
         {
           "name": "turn_in",
           "status": "skipped",
-          "detail": "quest not achieved"
+          "detail": "no place in zone 4618 (no marker, exit or live spawn there)"
         }
       ],
       "seeded": [],
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
+        "teleport to world 22 {-822, -641, -3562}: now at {-820, -640, -3562}, server said []",
         "teleport to world 22 {-2583, -780, -3475}: now at {-2581, -779, -3475}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": "no place in zone 4618 (no marker, exit or live spawn there)"
     },
     {
-      "status": "fail",
+      "status": "skipped",
       "level": 6,
       "title": "Support Training: Healing",
       "zone": "ellevar",
       "objectives": [],
       "faction": "dominion",
       "quest": 10074,
-      "duration_s": 18.9,
+      "duration_s": 0.0,
       "checks": [
         {
-          "name": "accept",
-          "status": "fail",
-          "detail": "no ServerQuestStateChange Accepted from M.A.C. (71110); the quest log's own check says :prerequisites (level 6, prerequisite quests [], prerequisite 37982); the server logged: [Quest] Character 2880 accept 10074 refused: :prerequisites; the zone has the player at {-2602, -781, -3478}, the bot thinks {-2602, -781, -3478}, world 22; creatures within 200: 315, givers among them: [{71110, {-2604, -782, -3478}, nil}]; the giver stood at {-2604, -782, -3478} (spawn {-2604, -782, -3478}); packets since the interaction: server_dialog_startx1; teleport to world 22 {-2604, -782, -3478}: now at {-2602, -781, -3478}, server said []"
+          "name": "setup",
+          "status": "skipped",
+          "detail": "Combat Training Room 4822: covered by training_room_session_test"
         }
       ],
       "seeded": [],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
-      "notes": [
-        "teleport to world 22 {-2604, -782, -3478}: now at {-2602, -781, -3478}, server said []"
-      ],
+      "accept_method": null,
+      "notes": [],
       "server_problems": []
     },
     {
@@ -1131,15 +1467,15 @@
           "count": 3,
           "id": 11564,
           "index": 0,
-          "status": "fail",
+          "status": "pass",
           "type": 32,
           "text": "Pick up $(creature=30307)",
-          "plan": "activate",
+          "plan": "mixed",
           "checks": [
             {
               "name": "progress",
-              "status": "fail",
-              "detail": "1 of 3 after 1 activates (ran out of targets: 1 spawn places, 1 had a live unit to use; each unit once)"
+              "status": "pass",
+              "detail": "3 of 3 after 3 activates"
             },
             {
               "name": "progress_update",
@@ -1157,15 +1493,20 @@
           "count": 1,
           "id": 10271,
           "index": 1,
-          "status": "fail",
+          "status": "pass",
           "type": 3,
           "text": "Deliver $(creature=30307) to the $(creature=30224)",
           "plan": "talk",
           "checks": [
             {
               "name": "progress",
-              "status": "fail",
-              "detail": "0 of 1 after 1 talks (ran out of targets: 1 spawn places, 1 had a live unit to use; each unit once)"
+              "status": "pass",
+              "detail": "1 of 1 after 1 talks"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
             }
           ]
         },
@@ -1197,7 +1538,7 @@
             {
               "name": "objective",
               "status": "skipped",
-              "detail": "CompleteQuest 6592: credited when that quest completes"
+              "detail": "already complete (credited by an earlier step)"
             }
           ]
         },
@@ -1213,7 +1554,7 @@
             {
               "name": "objective",
               "status": "skipped",
-              "detail": "CompleteQuest 6594: credited when that quest completes"
+              "detail": "already complete (credited by an earlier step)"
             }
           ]
         },
@@ -1236,7 +1577,7 @@
       ],
       "faction": "dominion",
       "quest": 6587,
-      "duration_s": 19.7,
+      "duration_s": 27.5,
       "checks": [
         {
           "name": "accept",
@@ -1246,7 +1587,7 @@
         {
           "name": "achieved",
           "status": "fail",
-          "detail": "quest still in state 1 after the objectives (progress 1, 0, 0, 0, 0, 1)"
+          "detail": "quest still in state 1 after the objectives (progress 3, 1, 0, 1, 1, 3)"
         },
         {
           "name": "turn_in",
@@ -1255,15 +1596,20 @@
         }
       ],
       "seeded": [
+        6592,
+        6593,
+        6594,
         6606
       ],
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
         "teleport to world 22 {-2470, -762, -3435}: now at {-2468, -761, -3435}, server said []",
-        "teleport to world 22 {-2547, -800, -3755}: now at {-2545, -799, -3755}, server said []",
+        "teleport to world 22 {-2552, -800, -3753}: now at {-2550, -799, -3753}, server said []",
+        "teleport to world 22 {-2552, -800, -3758}: now at {-2550, -799, -3758}, server said []",
         "teleport to world 22 {-2892, -820, -3486}: now at {-2890, -819, -3486}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -1327,12 +1673,12 @@
       ],
       "faction": "dominion",
       "quest": 6588,
-      "duration_s": 13.1,
+      "duration_s": 14.0,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Elder Spirit-Walker (30484)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -1348,13 +1694,13 @@
       "seeded": [
         6587
       ],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 22 {-2892, -820, -3486}: now at {-2890, -819, -3486}, server said []",
         "teleport to world 22 {-2953, -819, -3689}: now at {-2951, -818, -3689}, server said []",
         "teleport to world 22 {-2470, -762, -3435}: now at {-2468, -761, -3435}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -1386,7 +1732,7 @@
       ],
       "faction": "dominion",
       "quest": 6589,
-      "duration_s": 8.2,
+      "duration_s": 8.5,
       "checks": [
         {
           "name": "accept",
@@ -1411,7 +1757,8 @@
       "notes": [
         "teleport to world 22 {-2948, -819, -3661}: now at {-2946, -818, -3661}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -1448,12 +1795,12 @@
       ],
       "faction": "dominion",
       "quest": 6590,
-      "duration_s": 33.0,
+      "duration_s": 36.6,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Poisoned Spirit-Walker (30561)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -1469,14 +1816,17 @@
       "seeded": [
         6589
       ],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 22 {-2948, -819, -3661}: now at {-2946, -818, -3661}, server said []",
         "teleport to world 22 {-2919, -822, -3598}: now at {-2917, -821, -3598}, server said []",
+        "teleport to world 22 {-2895, -822, -3598}: now at {-2893, -821, -3598}, server said []",
         "teleport to world 22 {-2960, -822, -3504}: now at {-2958, -821, -3504}, server said []",
+        "teleport to world 22 {-2942, -822, -3494}: now at {-2940, -821, -3494}, server said []",
+        "teleport to world 22 {-2960, -822, -3483}: now at {-2958, -821, -3483}, server said []",
         "teleport to world 22 {-2413, -780, -3533}: now at {-2411, -779, -3533}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -1566,12 +1916,12 @@
       ],
       "faction": "dominion",
       "quest": 6591,
-      "duration_s": 15.7,
+      "duration_s": 16.4,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Toric Antevian (30238)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -1587,13 +1937,13 @@
       "seeded": [
         6590
       ],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 22 {-2413, -780, -3533}: now at {-2411, -779, -3533}, server said []",
         "teleport to world 22 {-2807, -773, -4022}: now at {-2805, -772, -4022}, server said []",
         "teleport to world 22 {-2413, -780, -3533}: now at {-2411, -779, -3533}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -1608,7 +1958,7 @@
           "status": "pass",
           "type": 32,
           "text": "Collect meat from Highland birds",
-          "plan": "kill",
+          "plan": "mixed",
           "checks": [
             {
               "name": "progress",
@@ -1625,7 +1975,7 @@
       ],
       "faction": "dominion",
       "quest": 6592,
-      "duration_s": 23.1,
+      "duration_s": 28.4,
       "checks": [
         {
           "name": "accept",
@@ -1648,12 +1998,15 @@
       "notes": [
         "teleport to world 22 {-2954, -820, -3506}: now at {-2952, -819, -3506}, server said []",
         "teleport to world 22 {-3021, -811, -3656}: now at {-3019, -810, -3656}, server said []",
+        "teleport to world 22 {-3025, -815, -3661}: now at {-3023, -814, -3661}, server said []",
         "teleport to world 22 {-3016, -816, -3703}: now at {-3014, -815, -3703}, server said []",
         "teleport to world 22 {-3075, -812, -3695}: now at {-3073, -811, -3695}, server said []",
+        "teleport to world 22 {-3069, -813, -3700}: now at {-3067, -812, -3700}, server said []",
         "teleport to world 22 {-3004, -808, -3755}: now at {-3002, -807, -3755}, server said []",
         "teleport to world 22 {-2954, -820, -3506}: now at {-2952, -819, -3506}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -1690,7 +2043,7 @@
       ],
       "faction": "dominion",
       "quest": 6593,
-      "duration_s": 36.9,
+      "duration_s": 38.2,
       "checks": [
         {
           "name": "accept",
@@ -1712,13 +2065,15 @@
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
         "teleport to world 22 {-2995, -816, -3472}: now at {-2993, -815, -3472}, server said []",
+        "teleport to world 22 {-3021, -817, -3481}: now at {-3019, -816, -3481}, server said []",
         "teleport to world 22 {-3008, -813, -3424}: now at {-3006, -812, -3424}, server said []",
         "teleport to world 22 {-2994, -818, -3533}: now at {-2992, -817, -3533}, server said []",
         "teleport to world 22 {-2961, -811, -3415}: now at {-2959, -810, -3415}, server said []",
         "teleport to world 22 {-2920, -821, -3447}: now at {-2918, -820, -3447}, server said []",
         "teleport to world 22 {-2995, -816, -3472}: now at {-2993, -815, -3472}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -1834,7 +2189,7 @@
       ],
       "faction": "dominion",
       "quest": 6594,
-      "duration_s": 21.6,
+      "duration_s": 33.5,
       "checks": [
         {
           "name": "accept",
@@ -1856,10 +2211,14 @@
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
         "teleport to world 22 {-2832, -815, -3534}: now at {-2830, -814, -3534}, server said []",
+        "teleport to world 22 {-2834, -819, -3514}: now at {-2832, -818, -3514}, server said []",
+        "teleport to world 22 {-2814, -816, -3547}: now at {-2812, -815, -3547}, server said []",
+        "teleport to world 22 {-2834, -817, -3522}: now at {-2832, -816, -3522}, server said []",
         "teleport to world 22 {-2782, -828, -3473}: now at {-2780, -827, -3473}, server said []",
         "teleport to world 22 {-2832, -815, -3534}: now at {-2830, -814, -3534}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -1869,7 +2228,7 @@
       "objectives": [],
       "faction": "dominion",
       "quest": 6600,
-      "duration_s": 7.3,
+      "duration_s": 7.5,
       "checks": [
         {
           "name": "accept",
@@ -1892,7 +2251,8 @@
       "notes": [
         "teleport to world 22 {-3016, -815, -3961}: now at {-3014, -814, -3961}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -2008,7 +2368,7 @@
       ],
       "faction": "dominion",
       "quest": 6601,
-      "duration_s": 21.5,
+      "duration_s": 24.8,
       "checks": [
         {
           "name": "accept",
@@ -2036,9 +2396,11 @@
         "teleport to world 22 {-2515, -784, -3874}: now at {-2513, -783, -3874}, server said []",
         "teleport to world 22 {-2552, -784, -3844}: now at {-2550, -783, -3844}, server said []",
         "teleport to world 22 {-2591, -786, -3819}: now at {-2589, -785, -3819}, server said []",
-        "teleport to world 22 {-2623, -793, -3782}: now at {-2621, -792, -3782}, server said []"
+        "teleport to world 22 {-2623, -793, -3782}: now at {-2621, -792, -3782}, server said []",
+        "teleport to world 22 {-2618, -793, -3778}: now at {-2616, -792, -3778}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -2139,7 +2501,7 @@
       ],
       "faction": "dominion",
       "quest": 6779,
-      "duration_s": 13.9,
+      "duration_s": 16.5,
       "checks": [
         {
           "name": "accept",
@@ -2163,10 +2525,12 @@
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
         "teleport to world 22 {-2618, -793, -3778}: now at {-2616, -792, -3778}, server said []",
-        "teleport to world 22 {-2610, -798, -3733}: now at {-2608, -797, -3733}, server said []",
+        "teleport to world 22 {-2607, -798, -3733}: now at {-2605, -797, -3733}, server said []",
+        "teleport to world 22 {-2620, -799, -3723}: now at {-2618, -798, -3723}, server said []",
         "teleport to world 22 {-2618, -793, -3778}: now at {-2616, -792, -3778}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -2176,7 +2540,7 @@
       "objectives": [],
       "faction": "dominion",
       "quest": 6807,
-      "duration_s": 9.4,
+      "duration_s": 9.8,
       "checks": [
         {
           "name": "accept",
@@ -2202,10 +2566,11 @@
         "teleport to world 22 {-2413, -780, -3533}: now at {-2411, -779, -3533}, server said []",
         "teleport to world 22 {-2470, -762, -3435}: now at {-2468, -761, -3435}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
-      "status": "fail",
+      "status": "pass",
       "level": 8,
       "title": "A Healing Hand",
       "zone": "ellevar",
@@ -2235,15 +2600,15 @@
           "count": 6,
           "id": 10358,
           "index": 1,
-          "status": "fail",
+          "status": "pass",
           "type": 5,
           "text": "Heal $m(creature=30616) ",
           "plan": "activate",
           "checks": [
             {
               "name": "progress",
-              "status": "fail",
-              "detail": "2 of 6 after 2 activates (ran out of targets: 2 spawn places, 2 had a live unit to use; each unit once)"
+              "status": "pass",
+              "detail": "6 of 6 after 5 activates"
             },
             {
               "name": "progress_update",
@@ -2253,14 +2618,14 @@
             {
               "name": "no_double_count",
               "status": "pass",
-              "detail": "a second activation of the same unit (34519) did not count (1 -> 1)"
+              "detail": "a second activation of the same unit (30619) did not count (1 -> 1)"
             }
           ]
         }
       ],
       "faction": "dominion",
       "quest": 6575,
-      "duration_s": 16.3,
+      "duration_s": 41.5,
       "checks": [
         {
           "name": "accept",
@@ -2269,29 +2634,35 @@
         },
         {
           "name": "achieved",
-          "status": "fail",
-          "detail": "quest still in state 1 after the objectives (progress 1, 2)"
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
         },
         {
           "name": "turn_in",
-          "status": "skipped",
-          "detail": "quest not achieved"
+          "status": "pass",
+          "detail": "quest turned in"
         }
       ],
       "seeded": [
-        6591,
-        6589
+        6589,
+        6591
       ],
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
         "teleport to world 22 {-2412, -780, -3532}: now at {-2410, -779, -3532}, server said []",
         "teleport to world 22 {-3175, -793, -3671}: now at {-3173, -792, -3671}, server said []",
-        "teleport to world 22 {-2872, -734, -2530}: now at {-2870, -733, -2530}, server said []"
+        "teleport to world 22 {-3263, -797, -3690}: now at {-3261, -796, -3690}, server said []",
+        "teleport to world 22 {-3192, -807, -3575}: now at {-3190, -806, -3575}, server said []",
+        "teleport to world 22 {-3293, -786, -3823}: now at {-3291, -785, -3823}, server said []",
+        "teleport to world 22 {-3317, -786, -3823}: now at {-3315, -785, -3823}, server said []",
+        "teleport to world 22 {-2872, -734, -2530}: now at {-2870, -733, -2530}, server said []",
+        "teleport to world 22 {-3175, -793, -3671}: now at {-3173, -792, -3671}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
-      "status": "fail",
+      "status": "pass",
       "level": 8,
       "title": "The Storm's Power",
       "zone": "ellevar",
@@ -2300,15 +2671,15 @@
           "count": 13,
           "id": 10373,
           "index": 0,
-          "status": "fail",
+          "status": "pass",
           "type": 14,
           "text": "Disable Primal Storm Emitters",
           "plan": "activate",
           "checks": [
             {
               "name": "progress",
-              "status": "fail",
-              "detail": "10 of 13 after 10 activates (ran out of targets: 10 spawn places, 10 had a live unit to use; each unit once)"
+              "status": "pass",
+              "detail": "13 of 13 after 13 activates"
             },
             {
               "name": "progress_update",
@@ -2318,41 +2689,53 @@
             {
               "name": "no_double_count",
               "status": "pass",
-              "detail": "a second activation of the same unit (30820) did not count (1 -> 1)"
+              "detail": "a second activation of the same unit (30821) did not count (1 -> 1)"
             }
           ]
         }
       ],
       "faction": "dominion",
       "quest": 6576,
-      "duration_s": 46.9,
+      "duration_s": 76.2,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Guardian Zelcon (30609)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
-          "status": "fail",
-          "detail": "quest still in state 1 after the objectives (progress 10)"
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
         },
         {
           "name": "turn_in",
-          "status": "skipped",
-          "detail": "quest not achieved"
+          "status": "pass",
+          "detail": "quest turned in"
         }
       ],
       "seeded": [
         6575
       ],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 22 {-3175, -793, -3671}: now at {-3173, -792, -3671}, server said []",
+        "teleport to world 22 {-3592, -766, -3284}: now at {-3590, -765, -3284}, server said []",
+        "teleport to world 22 {-3580, -766, -3284}: now at {-3578, -765, -3284}, server said []",
+        "teleport to world 22 {-3598, -766, -3273}: now at {-3596, -765, -3273}, server said []",
+        "teleport to world 22 {-3574, -766, -3273}: now at {-3572, -765, -3273}, server said []",
+        "teleport to world 22 {-3592, -766, -3263}: now at {-3590, -765, -3263}, server said []",
+        "teleport to world 22 {-3580, -766, -3263}: now at {-3578, -765, -3263}, server said []",
         "teleport to world 22 {-3400, -775, -3266}: now at {-3398, -774, -3266}, server said []",
-        "teleport to world 22 {-3574, -766, -3273}: now at {-3572, -765, -3273}, server said []"
+        "teleport to world 22 {-3388, -775, -3266}: now at {-3386, -774, -3266}, server said []",
+        "teleport to world 22 {-3406, -775, -3256}: now at {-3404, -774, -3256}, server said []",
+        "teleport to world 22 {-3382, -775, -3256}: now at {-3380, -774, -3256}, server said []",
+        "teleport to world 22 {-3400, -775, -3246}: now at {-3398, -774, -3246}, server said []",
+        "teleport to world 22 {-3388, -775, -3246}: now at {-3386, -774, -3246}, server said []",
+        "teleport to world 22 {-3592, -766, -3284}: now at {-3590, -765, -3284}, server said []",
+        "teleport to world 22 {-3175, -793, -3671}: now at {-3173, -792, -3671}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "skipped",
@@ -2405,7 +2788,7 @@
       ],
       "faction": "dominion",
       "quest": 6578,
-      "duration_s": 13.0,
+      "duration_s": 13.6,
       "checks": [
         {
           "name": "accept",
@@ -2433,7 +2816,8 @@
         "teleport to world 22 {-3442, -759, -3424}: now at {-3440, -758, -3424}, server said []",
         "teleport to world 22 {-2413, -780, -3533}: now at {-2411, -779, -3533}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -2448,7 +2832,7 @@
           "status": "pass",
           "type": 32,
           "text": "Collect $m(vitem=130) from $m(creature=30506)",
-          "plan": "kill",
+          "plan": "mixed",
           "checks": [
             {
               "name": "progress",
@@ -2465,12 +2849,12 @@
       ],
       "faction": "dominion",
       "quest": 6579,
-      "duration_s": 22.6,
+      "duration_s": 22.0,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Priestess Trania Lavus (30610)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -2486,16 +2870,16 @@
       "seeded": [
         6575
       ],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 22 {-3173, -792, -3690}: now at {-3171, -791, -3690}, server said []",
+        "teleport to world 22 {-3471, -787, -3709}: now at {-3469, -786, -3709}, server said []",
         "teleport to world 22 {-3345, -793, -3656}: now at {-3343, -792, -3656}, server said []",
+        "teleport to world 22 {-3445, -784, -3637}: now at {-3443, -783, -3637}, server said []",
         "teleport to world 22 {-3316, -802, -3532}: now at {-3314, -801, -3532}, server said []",
-        "teleport to world 22 {-3211, -806, -3456}: now at {-3209, -805, -3456}, server said []",
-        "teleport to world 22 {-3264, -805, -3456}: now at {-3262, -804, -3456}, server said []",
         "teleport to world 22 {-3173, -792, -3690}: now at {-3171, -791, -3690}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -2532,12 +2916,12 @@
       ],
       "faction": "dominion",
       "quest": 6580,
-      "duration_s": 33.0,
+      "duration_s": 41.5,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Tani Bril (30614)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -2553,18 +2937,18 @@
       "seeded": [
         6575
       ],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 22 {-3162, -793, -3675}: now at {-3160, -792, -3675}, server said []",
-        "teleport to world 22 {-3339, -787, -3711}: now at {-3337, -786, -3711}, server said []",
-        "teleport to world 22 {-3358, -792, -3652}: now at {-3356, -791, -3652}, server said []",
-        "teleport to world 22 {-3318, -799, -3553}: now at {-3316, -798, -3553}, server said []",
-        "teleport to world 22 {-3382, -795, -3623}: now at {-3380, -794, -3623}, server said []",
-        "teleport to world 22 {-3158, -819, -3417}: now at {-3156, -818, -3417}, server said []",
+        "teleport to world 22 {-3414, -782, -3813}: now at {-3412, -781, -3813}, server said []",
         "teleport to world 22 {-3405, -783, -3786}: now at {-3403, -782, -3786}, server said []",
+        "teleport to world 22 {-3434, -785, -3770}: now at {-3432, -784, -3770}, server said []",
+        "teleport to world 22 {-3482, -784, -3760}: now at {-3480, -783, -3760}, server said []",
+        "teleport to world 22 {-3423, -786, -3758}: now at {-3421, -785, -3758}, server said []",
+        "teleport to world 22 {-3510, -785, -3693}: now at {-3508, -784, -3693}, server said []",
         "teleport to world 22 {-3162, -793, -3675}: now at {-3160, -792, -3675}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -2579,7 +2963,7 @@
           "status": "pass",
           "type": 32,
           "text": "Collect Herbs and Vegetables",
-          "plan": "activate",
+          "plan": "mixed",
           "checks": [
             {
               "name": "progress",
@@ -2601,12 +2985,12 @@
       ],
       "faction": "dominion",
       "quest": 6581,
-      "duration_s": 53.9,
+      "duration_s": 51.4,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Priestess Trania Lavus (30610)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -2620,20 +3004,20 @@
         }
       ],
       "seeded": [],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 22 {-3173, -792, -3690}: now at {-3171, -791, -3690}, server said []",
-        "teleport to world 22 {-3238, -801, -3629}: now at {-3236, -800, -3629}, server said []",
-        "teleport to world 22 {-3227, -790, -3763}: now at {-3225, -789, -3763}, server said []",
-        "teleport to world 22 {-3106, -808, -3753}: now at {-3104, -807, -3753}, server said []",
-        "teleport to world 22 {-3262, -799, -3624}: now at {-3260, -798, -3624}, server said []",
-        "teleport to world 22 {-3067, -814, -3729}: now at {-3065, -813, -3729}, server said []",
-        "teleport to world 22 {-3192, -809, -3572}: now at {-3190, -808, -3572}, server said []",
-        "teleport to world 22 {-3060, -816, -3648}: now at {-3058, -815, -3648}, server said []",
-        "teleport to world 22 {-3153, -808, -3821}: now at {-3151, -807, -3821}, server said []",
+        "teleport to world 22 {-3201, -771, -3992}: now at {-3199, -770, -3992}, server said []",
+        "teleport to world 22 {-3433, -770, -3914}: now at {-3431, -769, -3914}, server said []",
+        "teleport to world 22 {-3363, -770, -3915}: now at {-3361, -769, -3915}, server said []",
+        "teleport to world 22 {-3184, -778, -3957}: now at {-3182, -777, -3957}, server said []",
+        "teleport to world 22 {-3228, -778, -3918}: now at {-3226, -777, -3918}, server said []",
+        "teleport to world 22 {-3395, -775, -3872}: now at {-3393, -774, -3872}, server said []",
+        "teleport to world 22 {-3195, -782, -3918}: now at {-3193, -781, -3918}, server said []",
+        "teleport to world 22 {-3111, -791, -3944}: now at {-3109, -790, -3944}, server said []",
         "teleport to world 22 {-3173, -792, -3690}: now at {-3171, -791, -3690}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -2665,12 +3049,12 @@
       ],
       "faction": "dominion",
       "quest": 6582,
-      "duration_s": 43.4,
+      "duration_s": 47.0,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Guardian Zelcon (30609)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -2684,24 +3068,25 @@
         }
       ],
       "seeded": [],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 22 {-3175, -793, -3671}: now at {-3173, -792, -3671}, server said []",
-        "teleport to world 22 {-3232, -796, -3717}: now at {-3230, -795, -3717}, server said []",
-        "teleport to world 22 {-3193, -807, -3599}: now at {-3191, -806, -3599}, server said []",
-        "teleport to world 22 {-3150, -811, -3597}: now at {-3148, -810, -3597}, server said []",
-        "teleport to world 22 {-3242, -796, -3724}: now at {-3240, -795, -3724}, server said []",
-        "teleport to world 22 {-3114, -812, -3598}: now at {-3112, -811, -3598}, server said []",
-        "teleport to world 22 {-3262, -796, -3716}: now at {-3260, -795, -3716}, server said []",
-        "teleport to world 22 {-3075, -812, -3695}: now at {-3073, -811, -3695}, server said []",
-        "teleport to world 22 {-3107, -812, -3594}: now at {-3105, -811, -3594}, server said []",
-        "teleport to world 22 {-3251, -802, -3598}: now at {-3249, -801, -3598}, server said []",
-        "teleport to world 22 {-3069, -813, -3700}: now at {-3067, -812, -3700}, server said []",
-        "teleport to world 22 {-3281, -795, -3712}: now at {-3279, -794, -3712}, server said []",
-        "teleport to world 22 {-3117, -809, -3774}: now at {-3115, -808, -3774}, server said []",
+        "teleport to world 22 {-2955, -710, -4116}: now at {-2953, -709, -4116}, server said []",
+        "teleport to world 22 {-3382, -764, -3956}: now at {-3380, -763, -3956}, server said []",
+        "teleport to world 22 {-3224, -764, -3984}: now at {-3222, -763, -3984}, server said []",
+        "teleport to world 22 {-3405, -768, -3928}: now at {-3403, -767, -3928}, server said []",
+        "teleport to world 22 {-3258, -770, -3952}: now at {-3256, -769, -3952}, server said []",
+        "teleport to world 22 {-3340, -770, -3914}: now at {-3338, -769, -3914}, server said []",
+        "teleport to world 22 {-3187, -778, -3952}: now at {-3185, -777, -3952}, server said []",
+        "teleport to world 22 {-3000, -813, -4009}: now at {-2998, -812, -4009}, server said []",
+        "teleport to world 22 {-3566, -772, -3865}: now at {-3564, -771, -3865}, server said []",
+        "teleport to world 22 {-3371, -771, -3895}: now at {-3369, -770, -3895}, server said []",
+        "teleport to world 22 {-3267, -773, -3919}: now at {-3265, -772, -3919}, server said []",
+        "teleport to world 22 {-3299, -778, -3901}: now at {-3297, -777, -3901}, server said []",
+        "teleport to world 22 {-3526, -775, -3854}: now at {-3524, -774, -3854}, server said []",
         "teleport to world 22 {-3175, -793, -3671}: now at {-3173, -792, -3671}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -2716,7 +3101,7 @@
           "status": "pass",
           "type": 32,
           "text": "Use De-Toothing Beam on $m(creature=30944)",
-          "plan": "kill",
+          "plan": "mixed",
           "checks": [
             {
               "name": "progress",
@@ -2733,12 +3118,12 @@
       ],
       "faction": "dominion",
       "quest": 6583,
-      "duration_s": 26.8,
+      "duration_s": 27.3,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Tani Bril (30614)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -2752,18 +3137,18 @@
         }
       ],
       "seeded": [],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 22 {-3162, -793, -3675}: now at {-3160, -792, -3675}, server said []",
-        "teleport to world 22 {-3109, -808, -3667}: now at {-3107, -807, -3667}, server said []",
-        "teleport to world 22 {-3129, -808, -3632}: now at {-3127, -807, -3632}, server said []",
-        "teleport to world 22 {-3200, -804, -3611}: now at {-3198, -803, -3611}, server said []",
-        "teleport to world 22 {-3068, -815, -3639}: now at {-3066, -814, -3639}, server said []",
-        "teleport to world 22 {-3130, -807, -3779}: now at {-3128, -806, -3779}, server said []",
-        "teleport to world 22 {-3138, -813, -3568}: now at {-3136, -812, -3568}, server said []",
+        "teleport to world 22 {-3360, -772, -3887}: now at {-3358, -771, -3887}, server said []",
+        "teleport to world 22 {-3463, -780, -3830}: now at {-3461, -779, -3830}, server said []",
+        "teleport to world 22 {-3382, -779, -3839}: now at {-3380, -778, -3839}, server said []",
+        "teleport to world 22 {-3020, -814, -3920}: now at {-3018, -813, -3920}, server said []",
+        "teleport to world 22 {-2977, -822, -3924}: now at {-2975, -821, -3924}, server said []",
+        "teleport to world 22 {-3090, -808, -3878}: now at {-3088, -807, -3878}, server said []",
         "teleport to world 22 {-3162, -793, -3675}: now at {-3160, -792, -3675}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -2816,12 +3201,12 @@
       ],
       "faction": "dominion",
       "quest": 6584,
-      "duration_s": 13.9,
+      "duration_s": 14.9,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Mistclaw's Fresh Kill (30937)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -2835,13 +3220,14 @@
         }
       ],
       "seeded": [],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 22 {-3298, -788, -3784}: now at {-3296, -787, -3784}, server said []",
         "teleport to world 22 {-3300, -774, -3949}: now at {-3298, -773, -3949}, server said []",
+        "teleport to world 22 {-3312, -773, -3954}: now at {-3310, -772, -3954}, server said []",
         "teleport to world 22 {-3175, -793, -3671}: now at {-3173, -792, -3671}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -2851,7 +3237,7 @@
       "objectives": [],
       "faction": "dominion",
       "quest": 6599,
-      "duration_s": 7.3,
+      "duration_s": 7.6,
       "checks": [
         {
           "name": "accept",
@@ -2874,7 +3260,8 @@
       "notes": [
         "teleport to world 22 {-3141, -816, -3395}: now at {-3139, -815, -3395}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -2906,12 +3293,12 @@
       ],
       "faction": "dominion",
       "quest": 8830,
-      "duration_s": 13.0,
+      "duration_s": 101.6,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Bounty Board (30981)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -2925,13 +3312,14 @@
         }
       ],
       "seeded": [],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 22 {-1546, -728, -3879}: now at {-1544, -727, -3879}, server said []",
         "teleport to world 22 {-3481, -782, -3843}: now at {-3479, -781, -3843}, server said []",
+        "waited 89 s for respawns",
         "teleport to world 22 {-2446, -786, -3576}: now at {-2444, -785, -3576}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -2989,7 +3377,7 @@
       ],
       "faction": "dominion",
       "quest": 6597,
-      "duration_s": 28.7,
+      "duration_s": 43.9,
       "checks": [
         {
           "name": "accept",
@@ -3015,12 +3403,14 @@
         "teleport to world 22 {-2480, -764, -2936}: now at {-2478, -763, -2936}, server said []",
         "teleport to world 22 {-2531, -793, -3056}: now at {-2529, -792, -3056}, server said []",
         "teleport to world 22 {-2393, -784, -3056}: now at {-2391, -783, -3056}, server said []",
+        "teleport to world 22 {-2408, -787, -3070}: now at {-2406, -786, -3070}, server said []",
         "teleport to world 22 {-2581, -799, -3053}: now at {-2579, -798, -3053}, server said []",
         "teleport to world 22 {-2552, -799, -3074}: now at {-2550, -798, -3074}, server said []",
         "teleport to world 22 {-2336, -745, -2975}: now at {-2334, -744, -2975}, server said []",
         "teleport to world 22 {-2480, -764, -2936}: now at {-2478, -763, -2936}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -3035,7 +3425,7 @@
           "status": "pass",
           "type": 32,
           "text": "Collect $m(vitem=249)",
-          "plan": "kill",
+          "plan": "mixed",
           "checks": [
             {
               "name": "progress",
@@ -3052,7 +3442,7 @@
       ],
       "faction": "dominion",
       "quest": 6598,
-      "duration_s": 40.1,
+      "duration_s": 44.7,
       "checks": [
         {
           "name": "accept",
@@ -3084,9 +3474,11 @@
         "teleport to world 22 {-2661, -785, -2975}: now at {-2659, -784, -2975}, server said []",
         "teleport to world 22 {-2556, -809, -3109}: now at {-2554, -808, -3109}, server said []",
         "teleport to world 22 {-2643, -777, -3067}: now at {-2641, -776, -3067}, server said []",
+        "teleport to world 22 {-2649, -776, -3071}: now at {-2647, -775, -3071}, server said []",
         "teleport to world 22 {-2513, -761, -2971}: now at {-2511, -760, -2971}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "fail",
@@ -3213,7 +3605,7 @@
       ],
       "faction": "dominion",
       "quest": 6794,
-      "duration_s": 27.2,
+      "duration_s": 26.7,
       "checks": [
         {
           "name": "accept",
@@ -3240,7 +3632,8 @@
         "teleport to world 22 {-2414, -861, -2907}: now at {-2412, -860, -2907}, server said []",
         "teleport to world 22 {-2649, -858, -3147}: now at {-2647, -857, -3147}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -3266,18 +3659,13 @@
               "name": "progress_update",
               "status": "pass",
               "detail": "ServerQuestObjectiveUpdate received"
-            },
-            {
-              "name": "no_double_count",
-              "status": "pass",
-              "detail": "a second activation of the same unit (32512) did not count (1 -> 1)"
             }
           ]
         }
       ],
       "faction": "dominion",
       "quest": 6887,
-      "duration_s": 27.9,
+      "duration_s": 38.2,
       "checks": [
         {
           "name": "accept",
@@ -3306,30 +3694,89 @@
         "teleport to world 22 {-2398, -727, -2857}: now at {-2396, -726, -2857}, server said []",
         "teleport to world 22 {-2515, -765, -2930}: now at {-2513, -764, -2930}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
-      "status": "fail",
+      "status": "pass",
       "level": 9,
       "title": "Kill Them All... for Science",
       "zone": "ellevar",
-      "objectives": [],
+      "objectives": [
+        {
+          "count": 25,
+          "id": 12585,
+          "index": 0,
+          "status": "pass",
+          "type": 32,
+          "text": "Collect $m(vitem=189)",
+          "plan": "mixed",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "25 of 25 after 25 kills"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
       "faction": "dominion",
       "quest": 6888,
-      "duration_s": 19.0,
+      "duration_s": 78.9,
       "checks": [
         {
           "name": "accept",
-          "status": "fail",
-          "detail": "no ServerQuestStateChange Accepted from Ringo Hax (32517); the quest log's own check says :prerequisites (level 9, prerequisite quests [], prerequisite 12852); the server logged: [Quest] Character 2908 accept 6888 refused: :prerequisites; the zone has the player at {-2510, -764, -2931}, the bot thinks {-2510, -764, -2931}, world 22; creatures within 200: 264, givers among them: [{32517, {-2512, -765, -2931}, nil}]; the giver stood at {-2512, -765, -2931} (spawn {-2512, -765, -2931}); packets since the interaction: server_dialog_startx1; teleport to world 22 {-2512, -765, -2931}: now at {-2510, -764, -2931}, server said []"
+          "status": "pass",
+          "detail": "accepted from Ringo Hax (32517)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
         }
       ],
-      "seeded": [],
+      "seeded": [
+        6887
+      ],
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
+        "teleport to world 22 {-2512, -765, -2931}: now at {-2510, -764, -2931}, server said []",
+        "teleport to world 22 {-2601, -767, -2875}: now at {-2599, -766, -2875}, server said []",
+        "teleport to world 22 {-2498, -734, -2817}: now at {-2496, -733, -2817}, server said []",
+        "teleport to world 22 {-2611, -766, -2869}: now at {-2609, -765, -2869}, server said []",
+        "teleport to world 22 {-2567, -743, -2828}: now at {-2565, -742, -2828}, server said []",
+        "teleport to world 22 {-2627, -774, -2900}: now at {-2625, -773, -2900}, server said []",
+        "teleport to world 22 {-2578, -745, -2832}: now at {-2576, -744, -2832}, server said []",
+        "teleport to world 22 {-2492, -733, -2813}: now at {-2490, -732, -2813}, server said []",
+        "teleport to world 22 {-2630, -772, -2900}: now at {-2628, -771, -2900}, server said []",
+        "teleport to world 22 {-2570, -743, -2821}: now at {-2568, -742, -2821}, server said []",
+        "teleport to world 22 {-2400, -728, -2859}: now at {-2398, -727, -2859}, server said []",
+        "teleport to world 22 {-2399, -725, -2848}: now at {-2397, -724, -2848}, server said []",
+        "teleport to world 22 {-2392, -726, -2856}: now at {-2390, -725, -2856}, server said []",
+        "teleport to world 22 {-2628, -755, -2832}: now at {-2626, -754, -2832}, server said []",
+        "teleport to world 22 {-2434, -722, -2803}: now at {-2432, -721, -2803}, server said []",
+        "teleport to world 22 {-2632, -756, -2836}: now at {-2630, -755, -2836}, server said []",
+        "teleport to world 22 {-2355, -726, -2875}: now at {-2353, -725, -2875}, server said []",
+        "teleport to world 22 {-2416, -718, -2797}: now at {-2414, -717, -2797}, server said []",
+        "teleport to world 22 {-2575, -742, -2775}: now at {-2573, -741, -2775}, server said []",
+        "teleport to world 22 {-2353, -725, -2873}: now at {-2351, -724, -2873}, server said []",
+        "teleport to world 22 {-2566, -741, -2771}: now at {-2564, -740, -2771}, server said []",
+        "teleport to world 22 {-2346, -723, -2869}: now at {-2344, -722, -2869}, server said []",
+        "teleport to world 22 {-2646, -748, -2815}: now at {-2644, -747, -2815}, server said []",
         "teleport to world 22 {-2512, -765, -2931}: now at {-2510, -764, -2931}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -3382,7 +3829,7 @@
       ],
       "faction": "dominion",
       "quest": 6889,
-      "duration_s": 17.1,
+      "duration_s": 21.3,
       "checks": [
         {
           "name": "accept",
@@ -3401,16 +3848,18 @@
         }
       ],
       "seeded": [
-        6888,
-        6887
+        6887,
+        6888
       ],
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
         "teleport to world 22 {-2512, -765, -2931}: now at {-2510, -764, -2931}, server said []",
+        "teleport to world 22 {-2490, -764, -2932}: now at {-2488, -763, -2932}, server said []",
         "teleport to world 22 {-2522, -695, -2491}: now at {-2520, -694, -2491}, server said []",
         "teleport to world 22 {-2512, -765, -2931}: now at {-2510, -764, -2931}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -3484,7 +3933,7 @@
       ],
       "faction": "dominion",
       "quest": 6890,
-      "duration_s": 23.7,
+      "duration_s": 24.1,
       "checks": [
         {
           "name": "accept",
@@ -3511,7 +3960,8 @@
         "teleport to world 22 {-2752, -731, -2728}: now at {-2750, -730, -2728}, server said []",
         "teleport to world 22 {-2515, -765, -2930}: now at {-2513, -764, -2930}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -3564,7 +4014,7 @@
       ],
       "faction": "dominion",
       "quest": 6891,
-      "duration_s": 18.9,
+      "duration_s": 21.1,
       "checks": [
         {
           "name": "accept",
@@ -3593,33 +4043,70 @@
         "teleport to world 22 {-2566, -766, -2976}: now at {-2564, -765, -2976}, server said []",
         "teleport to world 22 {-2515, -765, -2930}: now at {-2513, -764, -2930}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
-      "status": "fail",
+      "status": "pass",
       "level": 9,
       "title": "Pincer Business",
       "zone": "ellevar",
-      "objectives": [],
+      "objectives": [
+        {
+          "count": 1,
+          "id": 12588,
+          "index": 0,
+          "status": "pass",
+          "type": 5,
+          "text": "Withstand the spiders' Pincer Flurry attacks",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
       "faction": "dominion",
       "quest": 6892,
-      "duration_s": 19.0,
+      "duration_s": 13.9,
       "checks": [
         {
           "name": "accept",
-          "status": "fail",
-          "detail": "no ServerQuestStateChange Accepted from Ringo Hax (32517); the quest log's own check says :prerequisites (level 9, prerequisite quests [], prerequisite 12021); the server logged: [Quest] Character 2912 accept 6892 refused: :prerequisites; the zone has the player at {-2510, -764, -2931}, the bot thinks {-2510, -764, -2931}, world 22; creatures within 200: 271, givers among them: [{32517, {-2512, -765, -2931}, nil}]; the giver stood at {-2512, -765, -2931} (spawn {-2512, -765, -2931}); packets since the interaction: server_dialog_startx1; teleport to world 22 {-2512, -765, -2931}: now at {-2510, -764, -2931}, server said []"
+          "status": "pass",
+          "detail": "accepted by communicator"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
         }
       ],
-      "seeded": [],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "seeded": [
+        6888
+      ],
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
+        "teleport to world 22 {-2746, -768, -2910}: now at {-2744, -767, -2910}, server said []",
         "teleport to world 22 {-2512, -765, -2931}: now at {-2510, -764, -2931}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
-      "status": "fail",
+      "status": "pass",
       "level": 9,
       "title": "Egg-Septional Coordination",
       "zone": "ellevar",
@@ -3628,15 +4115,15 @@
           "count": 7,
           "id": 12589,
           "index": 0,
-          "status": "fail",
+          "status": "pass",
           "type": 5,
           "text": "Retrieve Webwood Larvae",
           "plan": "activate",
           "checks": [
             {
               "name": "progress",
-              "status": "fail",
-              "detail": "1 of 7 after 1 activates (ran out of targets: 1 spawn places, 1 had a live unit to use; each unit once)"
+              "status": "pass",
+              "detail": "7 of 7 after 7 activates"
             },
             {
               "name": "progress_update",
@@ -3669,7 +4156,7 @@
       ],
       "faction": "dominion",
       "quest": 6893,
-      "duration_s": 16.1,
+      "duration_s": 48.1,
       "checks": [
         {
           "name": "accept",
@@ -3678,25 +4165,33 @@
         },
         {
           "name": "achieved",
-          "status": "fail",
-          "detail": "quest still in state 1 after the objectives (progress 1, 0)"
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
         },
         {
           "name": "turn_in",
-          "status": "skipped",
-          "detail": "quest not achieved"
+          "status": "pass",
+          "detail": "quest turned in"
         }
       ],
       "seeded": [
-        6888,
-        6887
+        6887,
+        6888
       ],
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
         "teleport to world 22 {-2517, -698, -2650}: now at {-2515, -697, -2650}, server said []",
-        "teleport to world 22 {-2376, -697, -2498}: now at {-2374, -696, -2498}, server said []"
+        "teleport to world 22 {-2399, -697, -2503}: now at {-2397, -696, -2503}, server said []",
+        "teleport to world 22 {-2391, -697, -2510}: now at {-2389, -696, -2510}, server said []",
+        "teleport to world 22 {-2399, -697, -2493}: now at {-2397, -696, -2493}, server said []",
+        "teleport to world 22 {-2381, -697, -2508}: now at {-2379, -696, -2508}, server said []",
+        "teleport to world 22 {-2391, -697, -2487}: now at {-2389, -696, -2487}, server said []",
+        "teleport to world 22 {-2376, -697, -2498}: now at {-2374, -696, -2498}, server said []",
+        "teleport to world 22 {-2381, -697, -2489}: now at {-2379, -696, -2489}, server said []",
+        "teleport to world 22 {-2517, -698, -2650}: now at {-2515, -697, -2650}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -3728,12 +4223,12 @@
       ],
       "faction": "dominion",
       "quest": 6894,
-      "duration_s": 13.0,
+      "duration_s": 12.0,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Nerissa Artan (32518)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -3749,13 +4244,13 @@
       "seeded": [
         6889
       ],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 22 {-2515, -765, -2930}: now at {-2513, -764, -2930}, server said []",
         "teleport to world 22 {-2522, -695, -2491}: now at {-2520, -694, -2491}, server said []",
         "teleport to world 22 {-2515, -765, -2930}: now at {-2513, -764, -2930}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -3803,7 +4298,7 @@
       ],
       "faction": "dominion",
       "quest": 7110,
-      "duration_s": 10.2,
+      "duration_s": 12.7,
       "checks": [
         {
           "name": "accept",
@@ -3827,9 +4322,11 @@
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
         "teleport to world 22 {-2413, -780, -3533}: now at {-2411, -779, -3533}, server said []",
-        "teleport to world 22 {-2512, -765, -2931}: now at {-2510, -764, -2931}, server said []"
+        "teleport to world 22 {-2512, -765, -2931}: now at {-2510, -764, -2931}, server said []",
+        "teleport to world 22 {-2515, -765, -2930}: now at {-2513, -764, -2930}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -3839,7 +4336,7 @@
       "objectives": [],
       "faction": "dominion",
       "quest": 6908,
-      "duration_s": 9.4,
+      "duration_s": 9.8,
       "checks": [
         {
           "name": "accept",
@@ -3865,7 +4362,8 @@
         "teleport to world 22 {-2515, -765, -2930}: now at {-2513, -764, -2930}, server said []",
         "teleport to world 22 {-2944, -766, -2835}: now at {-2942, -765, -2835}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -3918,7 +4416,7 @@
       ],
       "faction": "dominion",
       "quest": 6910,
-      "duration_s": 25.9,
+      "duration_s": 31.2,
       "checks": [
         {
           "name": "accept",
@@ -3943,13 +4441,16 @@
         "teleport to world 22 {-3116, -790, -2922}: now at {-3114, -789, -2922}, server said []",
         "teleport to world 22 {-3091, -781, -2949}: now at {-3089, -780, -2949}, server said []",
         "teleport to world 22 {-3091, -784, -2894}: now at {-3089, -783, -2894}, server said []",
+        "teleport to world 22 {-3093, -785, -2887}: now at {-3091, -784, -2887}, server said []",
+        "teleport to world 22 {-3071, -768, -2903}: now at {-3069, -767, -2903}, server said []",
         "teleport to world 22 {-3105, -791, -2984}: now at {-3103, -790, -2984}, server said []",
         "teleport to world 22 {-2944, -766, -2835}: now at {-2942, -765, -2835}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
-      "status": "pass",
+      "status": "fail",
       "level": 10,
       "title": "Creepy Origins",
       "zone": "ellevar",
@@ -3958,20 +4459,15 @@
           "count": 1,
           "id": 12675,
           "index": 0,
-          "status": "pass",
+          "status": "skipped",
           "type": 17,
           "text": "Find where test subjects were held",
           "plan": "zone",
           "checks": [
             {
               "name": "progress",
-              "status": "pass",
-              "detail": "1 of 1 (entering zone 1737)"
-            },
-            {
-              "name": "progress_update",
-              "status": "pass",
-              "detail": "ServerQuestObjectiveUpdate received"
+              "status": "skipped",
+              "detail": "no place found in zone 1737"
             }
           ]
         },
@@ -3979,20 +4475,15 @@
           "count": 1,
           "id": 12676,
           "index": 1,
-          "status": "pass",
+          "status": "fail",
           "type": 5,
           "text": "Inspect the Genetic Amplification Holodisplay",
           "plan": "activate",
           "checks": [
             {
               "name": "progress",
-              "status": "pass",
-              "detail": "1 of 1 after 1 activates"
-            },
-            {
-              "name": "progress_update",
-              "status": "pass",
-              "detail": "ServerQuestObjectiveUpdate received"
+              "status": "fail",
+              "detail": "0 of 1 after 6 activates (ran out of targets: 1 spawn places; each unit once)"
             }
           ]
         },
@@ -4008,41 +4499,45 @@
             {
               "name": "objective",
               "status": "skipped",
-              "detail": "already complete (credited by an earlier step)"
+              "detail": "event 312 completes with the step before it"
             }
           ]
         }
       ],
       "faction": "dominion",
       "quest": 6911,
-      "duration_s": 14.1,
+      "duration_s": 43.9,
       "checks": [
+        {
+          "name": "coverage",
+          "status": "skipped",
+          "detail": "no place in zone 1737 (no marker, exit or live spawn there)"
+        },
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Lead Excavator Radek Villius (32600)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
-          "status": "pass",
-          "detail": "every objective complete: the quest is achieved"
+          "status": "skipped",
+          "detail": "no place in zone 1737 (no marker, exit or live spawn there)"
         },
         {
           "name": "turn_in",
-          "status": "pass",
-          "detail": "quest turned in"
+          "status": "skipped",
+          "detail": "no place in zone 1737 (no marker, exit or live spawn there)"
         }
       ],
       "seeded": [
         6910
       ],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 22 {-2944, -766, -2835}: now at {-2942, -765, -2835}, server said []",
-        "teleport to world 22 {-3097, -889, -3152}: now at {-3095, -888, -3152}, server said []",
-        "teleport to world 22 {-2944, -766, -2835}: now at {-2942, -765, -2835}, server said []"
+        "teleport to world 22 {-3097, -887, -3152}: now at {-3095, -886, -3152}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": "no place in zone 1737 (no marker, exit or live spawn there)"
     },
     {
       "status": "pass",
@@ -4137,12 +4632,12 @@
       ],
       "faction": "dominion",
       "quest": 6912,
-      "duration_s": 32.5,
+      "duration_s": 42.9,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Lead Excavator Radek Villius (32600)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -4158,16 +4653,16 @@
       "seeded": [
         6911
       ],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 22 {-2944, -766, -2835}: now at {-2942, -765, -2835}, server said []",
         "teleport to world 22 {-3097, -890, -3170}: now at {-3095, -889, -3170}, server said []",
         "teleport to world 22 {-3140, -787, -3001}: now at {-3138, -786, -3001}, server said []",
         "teleport to world 22 {-3183, -771, -2995}: now at {-3181, -770, -2995}, server said []",
         "teleport to world 22 {-3272, -762, -2982}: now at {-3270, -761, -2982}, server said []",
         "teleport to world 22 {-2944, -766, -2835}: now at {-2942, -765, -2835}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -4182,7 +4677,7 @@
           "status": "pass",
           "type": 32,
           "text": "Collect $m(vitem=205)",
-          "plan": "activate",
+          "plan": "mixed",
           "checks": [
             {
               "name": "progress",
@@ -4246,7 +4741,7 @@
       ],
       "faction": "dominion",
       "quest": 6913,
-      "duration_s": 47.1,
+      "duration_s": 52.2,
       "checks": [
         {
           "name": "accept",
@@ -4273,12 +4768,15 @@
         "teleport to world 22 {-3315, -760, -2997}: now at {-3313, -759, -2997}, server said []",
         "teleport to world 22 {-3358, -741, -2887}: now at {-3356, -740, -2887}, server said []",
         "teleport to world 22 {-3329, -760, -3005}: now at {-3327, -759, -3005}, server said []",
+        "teleport to world 22 {-3341, -760, -3017}: now at {-3339, -759, -3017}, server said []",
         "teleport to world 22 {-3375, -758, -2904}: now at {-3373, -757, -2904}, server said []",
+        "teleport to world 22 {-3387, -757, -2891}: now at {-3385, -756, -2891}, server said []",
         "teleport to world 22 {-3455, -743, -2949}: now at {-3453, -742, -2949}, server said []",
-        "teleport to world 22 {-3367, -753, -2964}: now at {-3365, -752, -2964}, server said []",
+        "teleport to world 22 {-3364, -753, -2964}: now at {-3362, -752, -2964}, server said []",
         "teleport to world 22 {-2944, -766, -2835}: now at {-2942, -765, -2835}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -4293,7 +4791,7 @@
           "status": "pass",
           "type": 32,
           "text": "Collect $(vitem=213) from Bio-Mech Constructs",
-          "plan": "kill",
+          "plan": "mixed",
           "checks": [
             {
               "name": "progress",
@@ -4310,7 +4808,7 @@
       ],
       "faction": "dominion",
       "quest": 6914,
-      "duration_s": 25.9,
+      "duration_s": 31.5,
       "checks": [
         {
           "name": "accept",
@@ -4333,16 +4831,19 @@
       "notes": [
         "teleport to world 22 {-2951, -766, -2825}: now at {-2949, -765, -2825}, server said []",
         "teleport to world 22 {-3028, -768, -2873}: now at {-3026, -767, -2873}, server said []",
+        "teleport to world 22 {-3048, -768, -2891}: now at {-3046, -767, -2891}, server said []",
         "teleport to world 22 {-3047, -767, -2897}: now at {-3045, -766, -2897}, server said []",
         "teleport to world 22 {-3023, -768, -2924}: now at {-3021, -767, -2924}, server said []",
         "teleport to world 22 {-3051, -767, -2898}: now at {-3049, -766, -2898}, server said []",
         "teleport to world 22 {-3025, -768, -2928}: now at {-3023, -767, -2928}, server said []",
+        "teleport to world 22 {-3031, -768, -2926}: now at {-3029, -767, -2926}, server said []",
         "teleport to world 22 {-2951, -766, -2825}: now at {-2949, -765, -2825}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
-      "status": "fail",
+      "status": "pass",
       "level": 10,
       "title": "Antiquities Below the Soil",
       "zone": "ellevar",
@@ -4351,15 +4852,15 @@
           "count": 7,
           "id": 12741,
           "index": 0,
-          "status": "fail",
+          "status": "pass",
           "type": 32,
           "text": "Collect $m(vitem=214)",
-          "plan": "activate",
+          "plan": "mixed",
           "checks": [
             {
               "name": "progress",
-              "status": "fail",
-              "detail": "2 of 7 after 2 activates (ran out of targets: 2 spawn places, 2 had a live unit to use; each unit once)"
+              "status": "pass",
+              "detail": "7 of 7 after 8 activates"
             },
             {
               "name": "progress_update",
@@ -4376,7 +4877,7 @@
       ],
       "faction": "dominion",
       "quest": 6915,
-      "duration_s": 21.2,
+      "duration_s": 97.6,
       "checks": [
         {
           "name": "accept",
@@ -4385,13 +4886,13 @@
         },
         {
           "name": "achieved",
-          "status": "fail",
-          "detail": "quest still in state 1 after the objectives (progress 2)"
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
         },
         {
           "name": "turn_in",
-          "status": "skipped",
-          "detail": "quest not achieved"
+          "status": "pass",
+          "detail": "quest turned in"
         }
       ],
       "seeded": [],
@@ -4399,9 +4900,17 @@
       "notes": [
         "teleport to world 22 {-2937, -766, -2829}: now at {-2935, -765, -2829}, server said []",
         "teleport to world 22 {-3049, -778, -2939}: now at {-3047, -777, -2939}, server said []",
-        "teleport to world 22 {-3374, -754, -2988}: now at {-3372, -753, -2988}, server said []"
+        "teleport to world 22 {-3061, -778, -2927}: now at {-3059, -777, -2927}, server said []",
+        "teleport to world 22 {-3061, -778, -2951}: now at {-3059, -777, -2951}, server said []",
+        "teleport to world 22 {-3073, -778, -2939}: now at {-3071, -777, -2939}, server said []",
+        "teleport to world 22 {-3374, -754, -2988}: now at {-3071, -777, -2939}, server said [\"\"]",
+        "teleport to world 22 {-3392, -754, -2978}: now at {-3390, -753, -2978}, server said []",
+        "teleport to world 22 {-3392, -754, -2998}: now at {-3390, -753, -2998}, server said []",
+        "teleport to world 22 {-3049, -778, -2939}: now at {-3047, -777, -2939}, server said []",
+        "teleport to world 22 {-2937, -766, -2829}: now at {-2935, -765, -2829}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -4438,12 +4947,12 @@
       ],
       "faction": "dominion",
       "quest": 6916,
-      "duration_s": 28.1,
+      "duration_s": 40.2,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Scientist Hrezz (33034)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -4459,17 +4968,17 @@
       "seeded": [
         6910
       ],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 22 {-2951, -766, -2825}: now at {-2949, -765, -2825}, server said []",
-        "teleport to world 22 {-3224, -755, -2849}: now at {-3222, -754, -2849}, server said []",
-        "teleport to world 22 {-3229, -764, -2945}: now at {-3227, -763, -2945}, server said []",
-        "teleport to world 22 {-3264, -749, -2903}: now at {-3262, -748, -2903}, server said []",
-        "teleport to world 22 {-3333, -745, -2905}: now at {-3331, -744, -2905}, server said []",
+        "teleport to world 22 {-3413, -752, -3092}: now at {-3411, -751, -3092}, server said []",
+        "teleport to world 22 {-3460, -748, -3058}: now at {-3458, -747, -3058}, server said []",
+        "teleport to world 22 {-3300, -752, -3064}: now at {-3298, -751, -3064}, server said []",
         "teleport to world 22 {-3303, -749, -3058}: now at {-3301, -748, -3058}, server said []",
+        "teleport to world 22 {-3495, -738, -3006}: now at {-3493, -737, -3006}, server said []",
         "teleport to world 22 {-2951, -766, -2825}: now at {-2949, -765, -2825}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -4506,12 +5015,12 @@
       ],
       "faction": "dominion",
       "quest": 6917,
-      "duration_s": 43.8,
+      "duration_s": 41.5,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Maxinux (33036)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -4527,21 +5036,21 @@
       "seeded": [
         6910
       ],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 22 {-2935, -767, -2834}: now at {-2933, -766, -2834}, server said []",
-        "teleport to world 22 {-2992, -768, -2839}: now at {-2990, -767, -2839}, server said []",
-        "teleport to world 22 {-2991, -771, -2917}: now at {-2989, -770, -2917}, server said []",
-        "teleport to world 22 {-3049, -776, -2867}: now at {-3047, -775, -2867}, server said []",
-        "teleport to world 22 {-3125, -781, -2893}: now at {-3123, -780, -2893}, server said []",
+        "teleport to world 22 {-3059, -802, -3109}: now at {-3057, -801, -3109}, server said []",
+        "teleport to world 22 {-3091, -803, -3045}: now at {-3089, -802, -3045}, server said []",
         "teleport to world 22 {-3064, -801, -3016}: now at {-3062, -800, -3016}, server said []",
         "teleport to world 22 {-3139, -785, -2977}: now at {-3137, -784, -2977}, server said []",
+        "teleport to world 22 {-3125, -781, -2893}: now at {-3123, -780, -2893}, server said []",
+        "teleport to world 22 {-2991, -771, -2917}: now at {-2989, -770, -2917}, server said []",
         "teleport to world 22 {-2935, -767, -2834}: now at {-2933, -766, -2834}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
-      "status": "fail",
+      "status": "pass",
       "level": 10,
       "title": "Unnatural Selection",
       "zone": "ellevar",
@@ -4553,7 +5062,7 @@
           "status": "pass",
           "type": 32,
           "text": "Kill Snoglugs",
-          "plan": "kill",
+          "plan": "mixed",
           "checks": [
             {
               "name": "progress",
@@ -4571,15 +5080,15 @@
           "count": 10,
           "id": 13074,
           "index": 1,
-          "status": "fail",
+          "status": "pass",
           "type": 32,
           "text": "Collect Spotted Splorg",
-          "plan": "activate",
+          "plan": "mixed",
           "checks": [
             {
               "name": "progress",
-              "status": "fail",
-              "detail": "3 of 10 after 3 activates (ran out of targets: 3 spawn places, 3 had a live unit to use; each unit once)"
+              "status": "pass",
+              "detail": "10 of 10 after 10 activates"
             },
             {
               "name": "progress_update",
@@ -4618,15 +5127,20 @@
           "count": 1,
           "id": 13076,
           "index": 3,
-          "status": "fail",
+          "status": "pass",
           "type": 11,
           "text": "Feed Chick Veggie Mash",
           "plan": "spell",
           "checks": [
             {
               "name": "progress",
-              "status": "fail",
-              "detail": "0 of 1 after 1 casts of quest ability spell 38224"
+              "status": "pass",
+              "detail": "1 of 1 (1 casts of quest ability spell 38224)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
             }
           ]
         },
@@ -4634,15 +5148,20 @@
           "count": 1,
           "id": 13080,
           "index": 4,
-          "status": "fail",
+          "status": "pass",
           "type": 11,
           "text": "Feed Chick Snoglugs",
           "plan": "spell",
           "checks": [
             {
               "name": "progress",
-              "status": "fail",
-              "detail": "0 of 1 after 1 casts of quest ability spell 38222"
+              "status": "pass",
+              "detail": "1 of 1 (1 casts of quest ability spell 38222)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
             }
           ]
         },
@@ -4650,22 +5169,27 @@
           "count": 1,
           "id": 13081,
           "index": 5,
-          "status": "fail",
+          "status": "pass",
           "type": 11,
           "text": "Feed Chick Splotted Splorg",
           "plan": "spell",
           "checks": [
             {
               "name": "progress",
-              "status": "fail",
-              "detail": "0 of 1 after 1 casts of quest ability spell 38223"
+              "status": "pass",
+              "detail": "1 of 1 (1 casts of quest ability spell 38223)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
             }
           ]
         }
       ],
       "faction": "dominion",
       "quest": 6918,
-      "duration_s": 65.3,
+      "duration_s": 106.3,
       "checks": [
         {
           "name": "accept",
@@ -4674,19 +5198,20 @@
         },
         {
           "name": "achieved",
-          "status": "fail",
-          "detail": "quest still in state 1 after the objectives (progress 10, 3, 1, 0, 0, 0)"
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
         },
         {
           "name": "turn_in",
-          "status": "skipped",
-          "detail": "quest not achieved"
+          "status": "pass",
+          "detail": "quest turned in"
         }
       ],
       "seeded": [],
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
         "teleport to world 22 {-2913, -815, -3050}: now at {-2911, -814, -3050}, server said []",
+        "teleport to world 22 {-2894, -819, -3054}: now at {-2892, -818, -3054}, server said []",
         "teleport to world 22 {-2910, -816, -3111}: now at {-2908, -815, -3111}, server said []",
         "teleport to world 22 {-2922, -819, -3142}: now at {-2920, -818, -3142}, server said []",
         "teleport to world 22 {-2824, -792, -3009}: now at {-2822, -791, -3009}, server said []",
@@ -4695,16 +5220,21 @@
         "teleport to world 22 {-2702, -821, -3066}: now at {-2700, -820, -3066}, server said []",
         "teleport to world 22 {-2696, -787, -2999}: now at {-2694, -786, -2999}, server said []",
         "teleport to world 22 {-2653, -776, -3072}: now at {-2651, -775, -3072}, server said []",
+        "teleport to world 22 {-2678, -789, -3044}: now at {-2676, -788, -3044}, server said []",
         "teleport to world 22 {-2660, -789, -3034}: now at {-2658, -788, -3034}, server said []",
+        "teleport to world 22 {-2678, -789, -3024}: now at {-2676, -788, -3024}, server said []",
         "teleport to world 22 {-2800, -800, -3025}: now at {-2798, -799, -3025}, server said []",
+        "teleport to world 22 {-2812, -800, -3037}: now at {-2810, -799, -3037}, server said []",
+        "teleport to world 22 {-2486, -799, -3073}: now at {-2484, -798, -3073}, server said []",
+        "teleport to world 22 {-2486, -799, -3093}: now at {-2484, -798, -3093}, server said []",
+        "teleport to world 22 {-2812, -800, -3013}: now at {-2810, -799, -3013}, server said []",
+        "teleport to world 22 {-2824, -800, -3025}: now at {-2822, -799, -3025}, server said []",
         "teleport to world 22 {-2468, -799, -3083}: now at {-2466, -798, -3083}, server said []",
-        "teleport to world 22 {-2954, -765, -2828}: now at {-2952, -764, -2828}, server said []"
+        "teleport to world 22 {-2954, -765, -2828}: now at {-2952, -764, -2828}, server said []",
+        "teleport to world 22 {-2913, -815, -3050}: now at {-2911, -814, -3050}, server said []"
       ],
-      "server_problems": [
-        "[Quest] Player 536873837 cast 38224 as a quest ability but no objective or path mission calls for it",
-        "[Quest] Player 536873837 cast 38222 as a quest ability but no objective or path mission calls for it",
-        "[Quest] Player 536873837 cast 38223 as a quest ability but no objective or path mission calls for it"
-      ]
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "skipped",
@@ -4725,7 +5255,8 @@
       "seeded": [],
       "accept_method": null,
       "notes": [],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -4735,7 +5266,7 @@
       "objectives": [],
       "faction": "dominion",
       "quest": 9764,
-      "duration_s": 7.3,
+      "duration_s": 7.5,
       "checks": [
         {
           "name": "accept",
@@ -4758,7 +5289,8 @@
       "notes": [
         "teleport to world 22 {-2518, -802, -3687}: now at {-2516, -801, -3687}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -4827,7 +5359,7 @@
       ],
       "faction": "dominion",
       "quest": 6878,
-      "duration_s": 14.1,
+      "duration_s": 16.3,
       "checks": [
         {
           "name": "accept",
@@ -4852,7 +5384,8 @@
         "teleport to world 22 {-2938, -855, -2620}: now at {-2936, -854, -2620}, server said []",
         "teleport to world 22 {-2928, -745, -2600}: now at {-2926, -744, -2600}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -4867,7 +5400,7 @@
           "status": "pass",
           "type": 32,
           "text": "Collect $m(vitem=202)",
-          "plan": "activate",
+          "plan": "mixed",
           "checks": [
             {
               "name": "progress",
@@ -4904,6 +5437,11 @@
               "name": "progress_update",
               "status": "pass",
               "detail": "ServerQuestObjectiveUpdate received"
+            },
+            {
+              "name": "no_double_count",
+              "status": "pass",
+              "detail": "a second activation of the same unit (32795) did not count (1 -> 1)"
             }
           ]
         },
@@ -4931,12 +5469,12 @@
       ],
       "faction": "dominion",
       "quest": 6879,
-      "duration_s": 47.7,
+      "duration_s": 72.8,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Calidor Antevian (32509)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -4952,19 +5490,21 @@
       "seeded": [
         6878
       ],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 22 {-2928, -745, -2600}: now at {-2926, -744, -2600}, server said []",
-        "teleport to world 22 {-2922, -837, -2551}: now at {-2920, -836, -2551}, server said []",
         "teleport to world 22 {-2960, -837, -2555}: now at {-2958, -836, -2555}, server said []",
-        "teleport to world 22 {-2918, -837, -2544}: now at {-2916, -836, -2544}, server said []",
+        "teleport to world 22 {-2957, -858, -2554}: now at {-2955, -857, -2554}, server said []",
+        "teleport to world 22 {-2976, -837, -2547}: now at {-2974, -836, -2547}, server said []",
         "teleport to world 22 {-2954, -837, -2550}: now at {-2952, -836, -2550}, server said []",
-        "teleport to world 22 {-2979, -856, -2503}: now at {-2977, -855, -2503}, server said []",
+        "teleport to world 22 {-2981, -858, -2540}: now at {-2979, -857, -2540}, server said []",
+        "teleport to world 22 {-2922, -837, -2551}: now at {-2920, -836, -2551}, server said []",
         "teleport to world 22 {-2896, -856, -2503}: now at {-2894, -855, -2503}, server said []",
+        "teleport to world 22 {-2979, -856, -2503}: now at {-2977, -855, -2503}, server said []",
         "teleport to world 22 {-2938, -853, -2466}: now at {-2936, -852, -2466}, server said []",
         "teleport to world 22 {-2928, -745, -2600}: now at {-2926, -744, -2600}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -5011,6 +5551,11 @@
               "name": "progress_update",
               "status": "pass",
               "detail": "ServerQuestObjectiveUpdate received"
+            },
+            {
+              "name": "no_double_count",
+              "status": "pass",
+              "detail": "a second activation of the same unit (32827) did not count (1 -> 1)"
             }
           ]
         },
@@ -5059,7 +5604,7 @@
       ],
       "faction": "dominion",
       "quest": 6880,
-      "duration_s": 31.1,
+      "duration_s": 68.1,
       "checks": [
         {
           "name": "accept",
@@ -5084,9 +5629,15 @@
       "notes": [
         "teleport to world 22 {-2928, -745, -2600}: now at {-2926, -744, -2600}, server said []",
         "teleport to world 22 {-3053, -852, -2373}: now at {-3051, -851, -2373}, server said []",
+        "teleport to world 22 {-3049, -852, -2364}: now at {-3047, -851, -2364}, server said []",
+        "teleport to world 22 {-3049, -852, -2382}: now at {-3047, -851, -2382}, server said []",
+        "teleport to world 22 {-3040, -852, -2389}: now at {-3038, -851, -2389}, server said []",
+        "teleport to world 22 {-3040, -852, -2357}: now at {-3038, -851, -2357}, server said []",
+        "teleport to world 22 {-3043, -852, -2350}: now at {-3041, -851, -2350}, server said []",
         "teleport to world 22 {-2928, -745, -2600}: now at {-2926, -744, -2600}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -5122,7 +5673,7 @@
           "status": "pass",
           "type": 32,
           "text": "Kill an $(creature=32521) and take its Capturing Device",
-          "plan": "kill",
+          "plan": "mixed",
           "checks": [
             {
               "name": "progress",
@@ -5202,7 +5753,7 @@
       ],
       "faction": "dominion",
       "quest": 6881,
-      "duration_s": 23.2,
+      "duration_s": 32.0,
       "checks": [
         {
           "name": "accept",
@@ -5227,9 +5778,14 @@
       "notes": [
         "teleport to world 22 {-2928, -745, -2600}: now at {-2926, -744, -2600}, server said []",
         "teleport to world 22 {-2909, -952, -2576}: now at {-2907, -951, -2576}, server said []",
-        "teleport to world 22 {-2922, -745, -2600}: now at {-2920, -744, -2600}, server said []"
+        "teleport to world 22 {-2897, -952, -2566}: now at {-2895, -951, -2566}, server said []",
+        "teleport to world 22 {-2921, -952, -2566}: now at {-2919, -951, -2566}, server said []",
+        "teleport to world 22 {-2934, -952, -2559}: now at {-2932, -951, -2559}, server said []",
+        "teleport to world 22 {-2922, -745, -2600}: now at {-2920, -744, -2600}, server said []",
+        "teleport to world 22 {-2928, -745, -2600}: now at {-2926, -744, -2600}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "fail",
@@ -5319,12 +5875,12 @@
       ],
       "faction": "dominion",
       "quest": 6882,
-      "duration_s": 19.4,
+      "duration_s": 18.3,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Calidor Antevian (32509)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -5340,14 +5896,14 @@
       "seeded": [
         6881
       ],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 22 {-2928, -745, -2600}: now at {-2926, -744, -2600}, server said []",
         "teleport to world 22 {-2810, -956, -2343}: now at {-2808, -955, -2343}, server said []",
         "teleport to world 22 {-2912, -1092, -2535}: now at {-2910, -1091, -2535}, server said []",
         "teleport to world 22 {-3006, -1082, -2434}: now at {-3004, -1081, -2434}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -5357,7 +5913,7 @@
       "objectives": [],
       "faction": "dominion",
       "quest": 6883,
-      "duration_s": 7.3,
+      "duration_s": 7.5,
       "checks": [
         {
           "name": "accept",
@@ -5382,7 +5938,8 @@
       "notes": [
         "teleport to world 22 {-2413, -780, -3533}: now at {-2411, -779, -3533}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -5435,12 +5992,12 @@
       ],
       "faction": "dominion",
       "quest": 6884,
-      "duration_s": 34.0,
+      "duration_s": 42.0,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Calidor Antevian (32509)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -5456,19 +6013,23 @@
       "seeded": [
         6879
       ],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 22 {-2928, -745, -2600}: now at {-2926, -744, -2600}, server said []",
+        "teleport to world 22 {-2897, -952, -2566}: now at {-2895, -951, -2566}, server said []",
+        "teleport to world 22 {-2888, -952, -2562}: now at {-2886, -951, -2562}, server said []",
         "teleport to world 22 {-2912, -951, -2555}: now at {-2910, -950, -2555}, server said []",
-        "teleport to world 22 {-2906, -854, -2383}: now at {-2904, -853, -2383}, server said []",
-        "teleport to world 22 {-2927, -854, -2405}: now at {-2925, -853, -2405}, server said []",
-        "teleport to world 22 {-2916, -854, -2340}: now at {-2914, -853, -2340}, server said []",
-        "teleport to world 22 {-2954, -854, -2397}: now at {-2952, -853, -2397}, server said []",
-        "teleport to world 22 {-2946, -854, -2353}: now at {-2944, -853, -2353}, server said []",
-        "teleport to world 22 {-2832, -852, -2396}: now at {-2830, -851, -2396}, server said []",
+        "teleport to world 22 {-3113, -944, -2465}: now at {-3111, -943, -2465}, server said []",
+        "teleport to world 22 {-3029, -944, -2449}: now at {-3027, -943, -2449}, server said []",
+        "teleport to world 22 {-3057, -944, -2453}: now at {-3055, -943, -2453}, server said []",
+        "teleport to world 22 {-3023, -944, -2415}: now at {-3021, -943, -2415}, server said []",
+        "teleport to world 22 {-3081, -944, -2428}: now at {-3079, -943, -2428}, server said []",
+        "teleport to world 22 {-3092, -944, -2455}: now at {-3090, -943, -2455}, server said []",
+        "teleport to world 22 {-3082, -943, -2404}: now at {-3080, -942, -2404}, server said []",
+        "teleport to world 22 {-3043, -852, -2396}: now at {-3041, -851, -2396}, server said []",
         "teleport to world 22 {-2960, -856, -2612}: now at {-2958, -855, -2612}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -5605,12 +6166,12 @@
       ],
       "faction": "dominion",
       "quest": 6885,
-      "duration_s": 30.3,
+      "duration_s": 42.4,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Xenoarchaeologist Volios (33128)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -5624,9 +6185,9 @@
         }
       ],
       "seeded": [],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 22 {-2960, -856, -2612}: now at {-2958, -855, -2612}, server said []",
+        "teleport to world 22 {-2964, -854, -2614}: now at {-2962, -853, -2614}, server said []",
         "teleport to world 22 {-2894, -856, -2531}: now at {-2892, -855, -2531}, server said []",
         "teleport to world 22 {-2888, -852, -2325}: now at {-2886, -851, -2325}, server said []",
         "teleport to world 22 {-3110, -941, -2475}: now at {-3108, -940, -2475}, server said []",
@@ -5634,7 +6195,8 @@
         "teleport to world 22 {-2783, -959, -2342}: now at {-2781, -958, -2342}, server said []",
         "teleport to world 22 {-2960, -856, -2612}: now at {-2958, -855, -2612}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "skipped",
@@ -5685,7 +6247,7 @@
             {
               "name": "no_double_count",
               "status": "pass",
-              "detail": "a second activation of the same unit (61520) did not count (1 -> 1)"
+              "detail": "a second activation of the same unit (32524) did not count (1 -> 1)"
             }
           ]
         },
@@ -5708,12 +6270,12 @@
       ],
       "faction": "dominion",
       "quest": 7031,
-      "duration_s": 34.7,
+      "duration_s": 48.1,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Xenobiologist Karizi (33650)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -5727,20 +6289,21 @@
         }
       ],
       "seeded": [],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 22 {-2951, -859, -2490}: now at {-2949, -858, -2490}, server said []",
-        "teleport to world 22 {-2927, -854, -2405}: now at {-2925, -853, -2405}, server said []",
-        "teleport to world 22 {-2982, -854, -2399}: now at {-2980, -853, -2399}, server said []",
-        "teleport to world 22 {-2894, -852, -2383}: now at {-2892, -851, -2383}, server said []",
-        "teleport to world 22 {-2977, -853, -2372}: now at {-2975, -852, -2372}, server said []",
-        "teleport to world 22 {-3023, -944, -2415}: now at {-3021, -943, -2415}, server said []",
-        "teleport to world 22 {-2946, -854, -2353}: now at {-2944, -853, -2353}, server said []",
+        "teleport to world 22 {-3092, -944, -2455}: now at {-3090, -943, -2455}, server said []",
         "teleport to world 22 {-3057, -944, -2453}: now at {-3055, -943, -2453}, server said []",
-        "teleport to world 22 {-2916, -854, -2340}: now at {-2914, -853, -2340}, server said []",
+        "teleport to world 22 {-3081, -944, -2428}: now at {-3079, -943, -2428}, server said []",
+        "teleport to world 22 {-3082, -943, -2404}: now at {-3080, -942, -2404}, server said []",
+        "teleport to world 22 {-3023, -944, -2415}: now at {-3021, -943, -2415}, server said []",
+        "teleport to world 22 {-2982, -854, -2399}: now at {-2980, -853, -2399}, server said []",
+        "teleport to world 22 {-2927, -854, -2405}: now at {-2925, -853, -2405}, server said []",
+        "teleport to world 22 {-2954, -854, -2397}: now at {-2952, -853, -2397}, server said []",
+        "teleport to world 22 {-2977, -853, -2372}: now at {-2975, -852, -2372}, server said []",
         "teleport to world 22 {-2951, -859, -2490}: now at {-2949, -858, -2490}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "skipped",
@@ -5771,7 +6334,7 @@
       "objectives": [],
       "faction": "dominion",
       "quest": 7066,
-      "duration_s": 7.3,
+      "duration_s": 7.5,
       "checks": [
         {
           "name": "accept",
@@ -5796,10 +6359,11 @@
       "notes": [
         "teleport to world 22 {-2928, -745, -2600}: now at {-2926, -744, -2600}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
-      "status": "fail",
+      "status": "pass",
       "level": 11,
       "title": "WANTED: Larallen Sentinel [GROUP 2+]",
       "zone": "ellevar",
@@ -5808,49 +6372,57 @@
           "count": 1,
           "id": 15861,
           "index": 0,
-          "status": "fail",
+          "status": "pass",
           "type": 2,
           "text": "Kill the $(creature=47027)",
           "plan": "kill",
           "checks": [
             {
               "name": "progress",
-              "status": "fail",
-              "detail": "no live kill target of [47027] found near its spawn (1 places)"
+              "status": "pass",
+              "detail": "1 of 1 after 1 kills"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
             }
           ]
         }
       ],
       "faction": "dominion",
       "quest": 8832,
-      "duration_s": 9.7,
+      "duration_s": 191.0,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Bounty Board (47317)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
-          "status": "fail",
-          "detail": "quest still in state 1 after the objectives (progress 0)"
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
         },
         {
           "name": "turn_in",
-          "status": "skipped",
-          "detail": "quest not achieved"
+          "status": "pass",
+          "detail": "quest turned in"
         }
       ],
       "seeded": [],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 22 {-2936, -766, -2838}: now at {-2934, -765, -2838}, server said []",
-        "teleport to world 22 {-3271, -735, -2659}: now at {-3269, -734, -2659}, server said []"
+        "teleport to world 22 {-3271, -735, -2659}: now at {-3269, -734, -2659}, server said []",
+        "waited 89 s for respawns",
+        "waited 89 s for respawns",
+        "teleport to world 22 {-2944, -766, -2835}: now at {-2942, -765, -2835}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
-      "status": "pass",
+      "status": "fail",
       "level": 12,
       "title": "Sobering Up",
       "zone": "ellevar",
@@ -5862,7 +6434,7 @@
           "status": "pass",
           "type": 32,
           "text": "Collect a bottle of Nap Nap Juice",
-          "plan": "activate",
+          "plan": "mixed",
           "checks": [
             {
               "name": "progress",
@@ -5880,7 +6452,7 @@
           "count": 1,
           "id": 10245,
           "index": 1,
-          "status": "pass",
+          "status": "fail",
           "type": 32,
           "text": "Buy a bottle of Oxian Oil",
           "plan": "buy",
@@ -5892,8 +6464,8 @@
             },
             {
               "name": "progress_update",
-              "status": "pass",
-              "detail": "ServerQuestObjectiveUpdate received"
+              "status": "fail",
+              "detail": "progress moved to 1 but the client got no ServerQuestObjectiveUpdate"
             }
           ]
         },
@@ -5904,7 +6476,7 @@
           "status": "pass",
           "type": 32,
           "text": "Acquire a bottle of Prayer Wine",
-          "plan": "activate",
+          "plan": "mixed",
           "checks": [
             {
               "name": "progress",
@@ -5963,7 +6535,7 @@
       ],
       "faction": "dominion",
       "quest": 6612,
-      "duration_s": 27.0,
+      "duration_s": 34.8,
       "checks": [
         {
           "name": "accept",
@@ -5990,9 +6562,11 @@
         "teleport to world 22 {-2570, -779, -3489}: now at {-2568, -778, -3489}, server said []",
         "teleport to world 22 {-2581, -793, -3556}: now at {-2579, -792, -3556}, server said []",
         "teleport to world 22 {-2460, -761, -3440}: now at {-2458, -760, -3440}, server said []",
-        "teleport to world 22 {-2346, -768, -3483}: now at {-2344, -767, -3483}, server said []"
+        "teleport to world 22 {-2346, -768, -3483}: now at {-2344, -767, -3483}, server said []",
+        "teleport to world 22 {-2345, -770, -3478}: now at {-2343, -769, -3478}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -6129,7 +6703,7 @@
       ],
       "faction": "dominion",
       "quest": 6613,
-      "duration_s": 29.5,
+      "duration_s": 35.4,
       "checks": [
         {
           "name": "accept",
@@ -6156,9 +6730,10 @@
         "teleport to world 22 {-2176, -738, -3415}: now at {-2174, -737, -3415}, server said []",
         "teleport to world 22 {-2150, -744, -3608}: now at {-2148, -743, -3608}, server said []",
         "teleport to world 22 {-2053, -744, -3770}: now at {-2051, -743, -3770}, server said []",
-        "teleport to world 22 {-2345, -770, -3478}: now at {-2343, -769, -3478}, server said []"
+        "teleport to world 22 {-2342, -770, -3478}: now at {-2340, -769, -3478}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -6190,12 +6765,12 @@
       ],
       "faction": "dominion",
       "quest": 6615,
-      "duration_s": 27.0,
+      "duration_s": 31.1,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Adalno (30444)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -6211,17 +6786,19 @@
       "seeded": [
         6612
       ],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 22 {-2344, -770, -3482}: now at {-2342, -769, -3482}, server said []",
-        "teleport to world 22 {-2253, -725, -3484}: now at {-2251, -724, -3484}, server said []",
-        "teleport to world 22 {-2281, -786, -3577}: now at {-2279, -785, -3577}, server said []",
-        "teleport to world 22 {-2214, -736, -3423}: now at {-2212, -735, -3423}, server said []",
-        "teleport to world 22 {-2199, -736, -3501}: now at {-2197, -735, -3501}, server said []",
+        "teleport to world 22 {-1877, -695, -4018}: now at {-1875, -694, -4018}, server said []",
+        "teleport to world 22 {-1868, -698, -4009}: now at {-1866, -697, -4009}, server said []",
+        "teleport to world 22 {-1808, -700, -4057}: now at {-1806, -699, -4057}, server said []",
+        "teleport to world 22 {-2278, -780, -3629}: now at {-2276, -779, -3629}, server said []",
         "teleport to world 22 {-2286, -782, -3623}: now at {-2284, -781, -3623}, server said []",
+        "teleport to world 22 {-2276, -779, -3629}: now at {-2274, -778, -3629}, server said []",
+        "teleport to world 22 {-2212, -762, -3650}: now at {-2210, -761, -3650}, server said []",
         "teleport to world 22 {-2344, -770, -3482}: now at {-2342, -769, -3482}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -6247,23 +6824,18 @@
               "name": "progress_update",
               "status": "pass",
               "detail": "ServerQuestObjectiveUpdate received"
-            },
-            {
-              "name": "no_double_count",
-              "status": "pass",
-              "detail": "a second activation of the same unit (30146) did not count (1 -> 1)"
             }
           ]
         }
       ],
       "faction": "dominion",
       "quest": 6616,
-      "duration_s": 31.4,
+      "duration_s": 47.8,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Emergency Supply Kit (30640)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -6279,17 +6851,18 @@
       "seeded": [
         6613
       ],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 22 {-2033, -738, -3780}: now at {-2031, -737, -3780}, server said []",
-        "teleport to world 22 {-2011, -735, -3810}: now at {-2009, -734, -3810}, server said []",
-        "teleport to world 22 {-1964, -739, -3777}: now at {-1962, -738, -3777}, server said []",
+        "teleport to world 22 {-2012, -703, -3952}: now at {-2010, -702, -3952}, server said []",
+        "teleport to world 22 {-2018, -703, -3946}: now at {-2016, -702, -3946}, server said []",
+        "teleport to world 22 {-2061, -703, -3899}: now at {-2059, -702, -3899}, server said []",
+        "teleport to world 22 {-2151, -733, -3798}: now at {-2149, -732, -3798}, server said []",
+        "teleport to world 22 {-2094, -721, -3829}: now at {-2092, -720, -3829}, server said []",
         "teleport to world 22 {-2090, -723, -3824}: now at {-2088, -722, -3824}, server said []",
-        "teleport to world 22 {-2003, -724, -3868}: now at {-2001, -723, -3868}, server said []",
-        "teleport to world 22 {-1952, -728, -3847}: now at {-1950, -727, -3847}, server said []",
         "teleport to world 22 {-2446, -786, -3576}: now at {-2444, -785, -3576}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -6326,7 +6899,7 @@
       ],
       "faction": "dominion",
       "quest": 6617,
-      "duration_s": 48.4,
+      "duration_s": 71.0,
       "checks": [
         {
           "name": "accept",
@@ -6349,15 +6922,19 @@
       ],
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
-        "teleport to world 22 {-2345, -770, -3478}: now at {-2343, -769, -3478}, server said []",
+        "teleport to world 22 {-2342, -770, -3478}: now at {-2340, -769, -3478}, server said []",
         "teleport to world 22 {-2030, -736, -3800}: now at {-2028, -735, -3800}, server said []",
         "teleport to world 22 {-2065, -722, -3830}: now at {-2063, -721, -3830}, server said []",
+        "teleport to world 22 {-2049, -722, -3833}: now at {-2047, -721, -3833}, server said []",
         "teleport to world 22 {-2006, -734, -3816}: now at {-2004, -733, -3816}, server said []",
+        "teleport to world 22 {-1985, -735, -3802}: now at {-1983, -734, -3802}, server said []",
         "teleport to world 22 {-2035, -718, -3852}: now at {-2033, -717, -3852}, server said []",
         "teleport to world 22 {-2059, -704, -3898}: now at {-2057, -703, -3898}, server said []",
-        "teleport to world 22 {-2345, -770, -3478}: now at {-2343, -769, -3478}, server said []"
+        "teleport to world 22 {-1999, -726, -3859}: now at {-1997, -725, -3859}, server said []",
+        "teleport to world 22 {-2342, -770, -3478}: now at {-2340, -769, -3478}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -6367,7 +6944,7 @@
       "objectives": [],
       "faction": "dominion",
       "quest": 6632,
-      "duration_s": 9.4,
+      "duration_s": 9.8,
       "checks": [
         {
           "name": "accept",
@@ -6393,7 +6970,8 @@
         "teleport to world 22 {-1981, -650, -4162}: now at {-1979, -649, -4162}, server said []",
         "teleport to world 22 {-1538, -729, -3869}: now at {-1536, -728, -3869}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -6446,12 +7024,12 @@
       ],
       "faction": "dominion",
       "quest": 6634,
-      "duration_s": 19.2,
+      "duration_s": 17.1,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Agent Cognosa (30567)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -6467,14 +7045,14 @@
       "seeded": [
         6636
       ],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 22 {-1538, -729, -3869}: now at {-1536, -728, -3869}, server said []",
         "teleport to world 22 {-1373, -741, -3823}: now at {-1371, -740, -3823}, server said []",
         "teleport to world 22 {-1115, -748, -3786}: now at {-1113, -747, -3786}, server said []",
         "teleport to world 22 {-1538, -729, -3869}: now at {-1536, -728, -3869}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -6527,12 +7105,12 @@
       ],
       "faction": "dominion",
       "quest": 6635,
-      "duration_s": 31.8,
+      "duration_s": 35.9,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Agent Cognosa (30567)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -6548,18 +7126,20 @@
       "seeded": [
         6634
       ],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 22 {-1538, -729, -3869}: now at {-1536, -728, -3869}, server said []",
+        "teleport to world 22 {-2036, -640, -4203}: now at {-2034, -639, -4203}, server said []",
+        "teleport to world 22 {-1929, -652, -4146}: now at {-1927, -651, -4146}, server said []",
         "teleport to world 22 {-1530, -724, -3935}: now at {-1528, -723, -3935}, server said []",
-        "teleport to world 22 {-1417, -737, -3818}: now at {-1415, -736, -3818}, server said []",
+        "teleport to world 22 {-1529, -729, -3867}: now at {-1527, -728, -3867}, server said []",
         "teleport to world 22 {-1385, -735, -3867}: now at {-1383, -734, -3867}, server said []",
-        "teleport to world 22 {-1382, -750, -3763}: now at {-1380, -749, -3763}, server said []",
-        "teleport to world 22 {-1345, -746, -3846}: now at {-1343, -745, -3846}, server said []",
-        "teleport to world 22 {-1125, -739, -3567}: now at {-1123, -738, -3567}, server said []",
+        "teleport to world 22 {-1417, -737, -3818}: now at {-1415, -736, -3818}, server said []",
+        "teleport to world 22 {-1334, -742, -3877}: now at {-1332, -741, -3877}, server said []",
+        "teleport to world 22 {-1122, -739, -3567}: now at {-1120, -738, -3567}, server said []",
         "teleport to world 22 {-1538, -729, -3869}: now at {-1536, -728, -3869}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -6595,7 +7175,7 @@
           "status": "pass",
           "type": 32,
           "text": "Kill Slenderskin Ikthian to obtain Genetic Sample",
-          "plan": "kill",
+          "plan": "mixed",
           "checks": [
             {
               "name": "progress",
@@ -6633,7 +7213,7 @@
       ],
       "faction": "dominion",
       "quest": 6636,
-      "duration_s": 30.3,
+      "duration_s": 24.7,
       "checks": [
         {
           "name": "accept",
@@ -6659,13 +7239,11 @@
         "teleport to world 22 {-1538, -729, -3869}: now at {-1536, -728, -3869}, server said []",
         "teleport to world 22 {-1435, -723, -3907}: now at {-1433, -722, -3907}, server said []",
         "teleport to world 22 {-1385, -735, -3867}: now at {-1383, -734, -3867}, server said []",
-        "teleport to world 22 {-1417, -737, -3818}: now at {-1415, -736, -3818}, server said []",
-        "teleport to world 22 {-1530, -724, -3935}: now at {-1528, -723, -3935}, server said []",
-        "teleport to world 22 {-1334, -742, -3877}: now at {-1332, -741, -3877}, server said []",
         "teleport to world 22 {-1435, -723, -3907}: now at {-1433, -722, -3907}, server said []",
         "teleport to world 22 {-1538, -729, -3869}: now at {-1536, -728, -3869}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -6802,7 +7380,7 @@
       ],
       "faction": "dominion",
       "quest": 6644,
-      "duration_s": 29.1,
+      "duration_s": 35.6,
       "checks": [
         {
           "name": "accept",
@@ -6825,14 +7403,16 @@
       ],
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
-        "teleport to world 22 {-2345, -770, -3478}: now at {-2343, -769, -3478}, server said []",
+        "teleport to world 22 {-2342, -770, -3478}: now at {-2340, -769, -3478}, server said []",
         "teleport to world 22 {-1789, -734, -3821}: now at {-1787, -733, -3821}, server said []",
         "teleport to world 22 {-1862, -733, -3792}: now at {-1860, -732, -3792}, server said []",
         "teleport to world 22 {-1842, -726, -3849}: now at {-1840, -725, -3849}, server said []",
         "teleport to world 22 {-1760, -708, -4018}: now at {-1758, -707, -4018}, server said []",
+        "teleport to world 22 {-1761, -706, -4031}: now at {-1759, -705, -4031}, server said []",
         "teleport to world 22 {-1985, -650, -4166}: now at {-1983, -649, -4166}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -6906,7 +7486,7 @@
       ],
       "faction": "dominion",
       "quest": 6648,
-      "duration_s": 18.3,
+      "duration_s": 19.6,
       "checks": [
         {
           "name": "accept",
@@ -6928,10 +7508,12 @@
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
         "teleport to world 22 {-2255, -744, -3241}: now at {-2253, -743, -3241}, server said []",
+        "teleport to world 22 {-2230, -743, -3237}: now at {-2228, -742, -3237}, server said []",
         "teleport to world 22 {-2192, -734, -3229}: now at {-2190, -733, -3229}, server said []",
         "teleport to world 22 {-2255, -744, -3241}: now at {-2253, -743, -3241}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -7026,7 +7608,7 @@
       ],
       "faction": "dominion",
       "quest": 6649,
-      "duration_s": 25.2,
+      "duration_s": 25.6,
       "checks": [
         {
           "name": "accept",
@@ -7055,10 +7637,11 @@
         "teleport to world 22 {-2065, -717, -3071}: now at {-2063, -716, -3071}, server said []",
         "teleport to world 22 {-1931, -719, -3217}: now at {-1929, -718, -3217}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
-      "status": "pass",
+      "status": "fail",
       "level": 12,
       "title": "Scientific Method",
       "zone": "ellevar",
@@ -7096,7 +7679,7 @@
           "status": "pass",
           "type": 32,
           "text": "Gather Branches from Toxic Stumpkins",
-          "plan": "kill",
+          "plan": "mixed",
           "checks": [
             {
               "name": "progress",
@@ -7139,7 +7722,7 @@
       ],
       "faction": "dominion",
       "quest": 6650,
-      "duration_s": 74.8,
+      "duration_s": 161.7,
       "checks": [
         {
           "name": "accept",
@@ -7153,8 +7736,8 @@
         },
         {
           "name": "turn_in",
-          "status": "pass",
-          "detail": "quest turned in"
+          "status": "fail",
+          "detail": "no ServerQuestStateChange Completed after ClientQuestComplete"
         }
       ],
       "seeded": [
@@ -7163,26 +7746,34 @@
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
         "teleport to world 22 {-1931, -719, -3217}: now at {-1929, -718, -3217}, server said []",
+        "teleport to world 22 {-1933, -723, -3207}: now at {-1931, -722, -3207}, server said []",
+        "teleport to world 22 {-1902, -722, -3223}: now at {-1900, -721, -3223}, server said []",
         "teleport to world 22 {-1962, -726, -3203}: now at {-1960, -725, -3203}, server said []",
         "teleport to world 22 {-1898, -721, -3194}: now at {-1896, -720, -3194}, server said []",
         "teleport to world 22 {-1876, -720, -3220}: now at {-1874, -719, -3220}, server said []",
-        "teleport to world 22 {-1882, -714, -3251}: now at {-1880, -713, -3251}, server said []",
+        "teleport to world 22 {-1884, -715, -3247}: now at {-1882, -714, -3247}, server said []",
         "teleport to world 22 {-1852, -709, -3189}: now at {-1850, -708, -3189}, server said []",
+        "teleport to world 22 {-1845, -708, -3189}: now at {-1843, -707, -3189}, server said []",
         "teleport to world 22 {-1891, -707, -3172}: now at {-1889, -706, -3172}, server said []",
+        "teleport to world 22 {-1897, -707, -3171}: now at {-1895, -706, -3171}, server said []",
         "teleport to world 22 {-1924, -713, -3179}: now at {-1922, -712, -3179}, server said []",
         "teleport to world 22 {-1964, -722, -3212}: now at {-1962, -721, -3212}, server said []",
+        "teleport to world 22 {-1966, -719, -3231}: now at {-1964, -718, -3231}, server said []",
         "teleport to world 22 {-2006, -723, -3269}: now at {-2004, -722, -3269}, server said []",
         "teleport to world 22 {-1978, -724, -3286}: now at {-1976, -723, -3286}, server said []",
         "teleport to world 22 {-2051, -733, -3303}: now at {-2049, -732, -3303}, server said []",
         "teleport to world 22 {-2073, -732, -3284}: now at {-2071, -731, -3284}, server said []",
         "teleport to world 22 {-2095, -733, -3230}: now at {-2093, -732, -3230}, server said []",
+        "teleport to world 22 {-2098, -733, -3223}: now at {-2096, -732, -3223}, server said []",
+        "teleport to world 22 {-2104, -733, -3227}: now at {-2102, -732, -3227}, server said []",
         "teleport to world 22 {-1918, -721, -3366}: now at {-1916, -720, -3366}, server said []",
-        "teleport to world 22 {-1717, -699, -3195}: now at {-1715, -698, -3195}, server said []"
+        "teleport to world 22 {-1717, -699, -3195}: now at {-1916, -720, -3366}, server said [\"\"]"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
-      "status": "fail",
+      "status": "pass",
       "level": 12,
       "title": "Planned Fallout",
       "zone": "ellevar",
@@ -7217,56 +7808,67 @@
           "count": 3,
           "id": 10451,
           "index": 1,
-          "status": "fail",
+          "status": "pass",
           "type": 14,
           "text": "Sabotage the vents",
           "plan": "activate",
           "checks": [
             {
               "name": "progress",
-              "status": "fail",
-              "detail": "2 of 3 after 4 activates (ran out of targets: 4 spawn places, 4 had a live unit to use; each unit once)"
+              "status": "pass",
+              "detail": "3 of 3 after 3 activates"
             },
             {
               "name": "progress_update",
               "status": "pass",
               "detail": "ServerQuestObjectiveUpdate received"
+            },
+            {
+              "name": "no_double_count",
+              "status": "pass",
+              "detail": "a second activation of the same unit (52999) did not count (1 -> 1)"
             }
           ]
         }
       ],
       "faction": "dominion",
       "quest": 6652,
-      "duration_s": 58.4,
+      "duration_s": 60.4,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Professor Cornelius (31234)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
-          "status": "fail",
-          "detail": "quest still in state 1 after the objectives (progress 6, 2)"
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
         },
         {
           "name": "turn_in",
-          "status": "skipped",
-          "detail": "quest not achieved"
+          "status": "pass",
+          "detail": "quest turned in"
         }
       ],
       "seeded": [
         6778
       ],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 22 {-1717, -699, -3195}: now at {-1715, -698, -3195}, server said []",
-        "teleport to world 22 {-1684, -696, -3200}: now at {-1682, -695, -3200}, server said []",
+        "teleport to world 22 {-1792, -706, -3223}: now at {-1790, -705, -3223}, server said []",
+        "teleport to world 22 {-1762, -704, -3232}: now at {-1760, -703, -3232}, server said []",
         "teleport to world 22 {-1741, -697, -3231}: now at {-1739, -696, -3231}, server said []",
         "teleport to world 22 {-1697, -696, -3236}: now at {-1695, -695, -3236}, server said []",
-        "teleport to world 22 {-1735, -692, -3159}: now at {-1733, -691, -3159}, server said []"
+        "teleport to world 22 {-1722, -699, -3191}: now at {-1720, -698, -3191}, server said []",
+        "teleport to world 22 {-1683, -698, -3216}: now at {-1681, -697, -3216}, server said []",
+        "teleport to world 22 {-1735, -692, -3159}: now at {-1733, -691, -3159}, server said []",
+        "teleport to world 22 {-1733, -692, -3148}: now at {-1731, -691, -3148}, server said []",
+        "teleport to world 22 {-1731, -692, -3141}: now at {-1729, -691, -3141}, server said []",
+        "teleport to world 22 {-2231, -743, -3239}: now at {-2229, -742, -3239}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -7340,7 +7942,7 @@
       ],
       "faction": "dominion",
       "quest": 6653,
-      "duration_s": 17.8,
+      "duration_s": 20.7,
       "checks": [
         {
           "name": "accept",
@@ -7366,9 +7968,11 @@
         "teleport to world 22 {-2231, -743, -3239}: now at {-2229, -742, -3239}, server said []",
         "teleport to world 22 {-1700, -692, -3133}: now at {-1698, -691, -3133}, server said []",
         "teleport to world 22 {-1925, -718, -3225}: now at {-1923, -717, -3225}, server said []",
-        "teleport to world 22 {-2230, -743, -3236}: now at {-2228, -742, -3236}, server said []"
+        "teleport to world 22 {-2230, -743, -3236}: now at {-2228, -742, -3236}, server said []",
+        "teleport to world 22 {-2255, -744, -3241}: now at {-2253, -743, -3241}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -7398,19 +8002,19 @@
             {
               "name": "no_double_count",
               "status": "pass",
-              "detail": "a second activation of the same unit (31105) did not count (1 -> 1)"
+              "detail": "a second activation of the same unit (32250) did not count (1 -> 1)"
             }
           ]
         }
       ],
       "faction": "dominion",
       "quest": 6654,
-      "duration_s": 28.6,
+      "duration_s": 26.7,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Merchant Sani (30336)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -7424,38 +8028,88 @@
         }
       ],
       "seeded": [],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 22 {-1683, -692, -3415}: now at {-1681, -691, -3415}, server said []",
-        "teleport to world 22 {-1724, -704, -3398}: now at {-1722, -703, -3398}, server said []",
-        "teleport to world 22 {-1718, -708, -3481}: now at {-1716, -707, -3481}, server said []",
         "teleport to world 22 {-1782, -712, -3447}: now at {-1780, -711, -3447}, server said []",
+        "teleport to world 22 {-1718, -708, -3481}: now at {-1716, -707, -3481}, server said []",
+        "teleport to world 22 {-1724, -704, -3398}: now at {-1722, -703, -3398}, server said []",
         "teleport to world 22 {-1683, -692, -3415}: now at {-1681, -691, -3415}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "fail",
       "level": 12,
       "title": "Baiting the Giant",
       "zone": "ellevar",
-      "objectives": [],
+      "objectives": [
+        {
+          "count": 1,
+          "id": 10543,
+          "index": 0,
+          "status": "skipped",
+          "type": 12,
+          "text": "Activate the $(creature=31060)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "objective",
+              "status": "skipped",
+              "detail": "optional objective"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 10544,
+          "index": 1,
+          "status": "pass",
+          "type": 2,
+          "text": "Kill $(creature=31056)",
+          "plan": "kill",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 kills"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
       "faction": "dominion",
       "quest": 6656,
-      "duration_s": 6.7,
+      "duration_s": 11.7,
       "checks": [
         {
           "name": "accept",
+          "status": "pass",
+          "detail": "accepted by communicator"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
           "status": "fail",
-          "detail": "giver 30319 (Farmer Horato) is not live near {-2290, -741, -2985} in world 22"
+          "detail": "receiver 30319 (Farmer Horato) not live near {-2290, -741, -2985}"
         }
       ],
       "seeded": [],
-      "accept_method": null,
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
+        "teleport to world 22 {-2037, -663, -2906}: now at {-2035, -662, -2906}, server said []",
         "teleport to world 22 {-2290, -741, -2985}: now at {-2288, -740, -2985}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -7465,7 +8119,7 @@
       "objectives": [],
       "faction": "dominion",
       "quest": 6664,
-      "duration_s": 9.2,
+      "duration_s": 9.7,
       "checks": [
         {
           "name": "accept",
@@ -7489,7 +8143,8 @@
         "teleport to world 22 {-2446, -786, -3576}: now at {-2444, -785, -3576}, server said []",
         "teleport to world 22 {-2345, -770, -3478}: now at {-2343, -769, -3478}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -7515,13 +8170,18 @@
               "name": "progress_update",
               "status": "pass",
               "detail": "ServerQuestObjectiveUpdate received"
+            },
+            {
+              "name": "no_double_count",
+              "status": "pass",
+              "detail": "a second activation of the same unit (30741) did not count (1 -> 1)"
             }
           ]
         }
       ],
       "faction": "dominion",
       "quest": 6681,
-      "duration_s": 50.3,
+      "duration_s": 71.3,
       "checks": [
         {
           "name": "accept",
@@ -7545,6 +8205,7 @@
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
         "teleport to world 22 {-1985, -650, -4166}: now at {-1983, -649, -4166}, server said []",
+        "teleport to world 22 {-1964, -653, -4149}: now at {-1962, -652, -4149}, server said []",
         "teleport to world 22 {-2004, -653, -4142}: now at {-2002, -652, -4142}, server said []",
         "teleport to world 22 {-1964, -643, -4208}: now at {-1962, -642, -4208}, server said []",
         "teleport to world 22 {-2029, -646, -4179}: now at {-2027, -645, -4179}, server said []",
@@ -7552,7 +8213,8 @@
         "teleport to world 22 {-2020, -640, -4208}: now at {-2018, -639, -4208}, server said []",
         "teleport to world 22 {-1985, -650, -4166}: now at {-1983, -649, -4166}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -7605,7 +8267,7 @@
       ],
       "faction": "dominion",
       "quest": 6734,
-      "duration_s": 9.7,
+      "duration_s": 16.1,
       "checks": [
         {
           "name": "accept",
@@ -7628,9 +8290,13 @@
       ],
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
-        "teleport to world 22 {-1985, -650, -4166}: now at {-1983, -649, -4166}, server said []"
+        "teleport to world 22 {-1985, -650, -4166}: now at {-1983, -649, -4166}, server said []",
+        "teleport to world 22 {-1981, -649, -4177}: now at {-1979, -648, -4177}, server said []",
+        "teleport to world 22 {-1979, -650, -4166}: now at {-1977, -649, -4166}, server said []",
+        "teleport to world 22 {-1981, -650, -4162}: now at {-1979, -649, -4162}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -7662,12 +8328,12 @@
       ],
       "faction": "dominion",
       "quest": 6737,
-      "duration_s": 25.9,
+      "duration_s": 23.6,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Lord Horacos (30138)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -7681,17 +8347,16 @@
         }
       ],
       "seeded": [],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 22 {-2446, -786, -3576}: now at {-2444, -785, -3576}, server said []",
-        "teleport to world 22 {-2057, -651, -4109}: now at {-2055, -650, -4109}, server said []",
-        "teleport to world 22 {-2018, -653, -4129}: now at {-2016, -652, -4129}, server said []",
-        "teleport to world 22 {-1932, -671, -4063}: now at {-1930, -670, -4063}, server said []",
-        "teleport to world 22 {-2021, -653, -4138}: now at {-2019, -652, -4138}, server said []",
-        "teleport to world 22 {-2051, -646, -4160}: now at {-2049, -645, -4160}, server said []",
+        "teleport to world 22 {-2048, -635, -4237}: now at {-2046, -634, -4237}, server said []",
+        "teleport to world 22 {-2014, -635, -4238}: now at {-2012, -634, -4238}, server said []",
+        "teleport to world 22 {-2036, -640, -4203}: now at {-2034, -639, -4203}, server said []",
+        "teleport to world 22 {-2020, -638, -4215}: now at {-2018, -637, -4215}, server said []",
         "teleport to world 22 {-2446, -786, -3576}: now at {-2444, -785, -3576}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -7727,7 +8392,7 @@
           "status": "pass",
           "type": 32,
           "text": "Kill Darkpool Mordesh and find the Access Code",
-          "plan": "kill",
+          "plan": "mixed",
           "checks": [
             {
               "name": "progress",
@@ -7781,7 +8446,7 @@
       ],
       "faction": "dominion",
       "quest": 6778,
-      "duration_s": 15.1,
+      "duration_s": 21.9,
       "checks": [
         {
           "name": "accept",
@@ -7805,9 +8470,13 @@
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
         "teleport to world 22 {-2255, -744, -3241}: now at {-2253, -743, -3241}, server said []",
+        "teleport to world 22 {-1717, -699, -3195}: now at {-1715, -698, -3195}, server said []",
+        "teleport to world 22 {-1726, -699, -3186}: now at {-1724, -698, -3186}, server said []",
+        "teleport to world 22 {-1714, -696, -3190}: now at {-1712, -695, -3190}, server said []",
         "teleport to world 22 {-1717, -699, -3195}: now at {-1715, -698, -3195}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -7839,12 +8508,12 @@
       ],
       "faction": "dominion",
       "quest": 6806,
-      "duration_s": 22.6,
+      "duration_s": 30.9,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Radiant Medic Vacuna (31660)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -7860,15 +8529,19 @@
       "seeded": [
         6648
       ],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 22 {-2230, -743, -3237}: now at {-2228, -742, -3237}, server said []",
-        "teleport to world 22 {-2189, -736, -3254}: now at {-2187, -735, -3254}, server said []",
-        "teleport to world 22 {-2268, -747, -3219}: now at {-2266, -746, -3219}, server said []",
-        "teleport to world 22 {-2204, -741, -3277}: now at {-2202, -740, -3277}, server said []",
+        "teleport to world 22 {-1896, -739, -3663}: now at {-1894, -738, -3663}, server said []",
+        "teleport to world 22 {-1855, -739, -3683}: now at {-1853, -738, -3683}, server said []",
+        "teleport to world 22 {-1913, -741, -3620}: now at {-1911, -740, -3620}, server said []",
+        "teleport to world 22 {-1908, -740, -3624}: now at {-1906, -739, -3624}, server said []",
+        "teleport to world 22 {-1964, -738, -3570}: now at {-1962, -737, -3570}, server said []",
+        "teleport to world 22 {-1864, -736, -3647}: now at {-1862, -735, -3647}, server said []",
+        "teleport to world 22 {-2023, -741, -3496}: now at {-2021, -740, -3496}, server said []",
         "teleport to world 22 {-2230, -743, -3237}: now at {-2228, -742, -3237}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -7878,7 +8551,7 @@
       "objectives": [],
       "faction": "dominion",
       "quest": 6814,
-      "duration_s": 9.4,
+      "duration_s": 9.8,
       "checks": [
         {
           "name": "accept",
@@ -7904,10 +8577,11 @@
         "teleport to world 22 {-1683, -692, -3415}: now at {-1681, -691, -3415}, server said []",
         "teleport to world 22 {-2265, -745, -3236}: now at {-2263, -744, -3236}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
-      "status": "pass",
+      "status": "fail",
       "level": 13,
       "title": "Out of Your Depth",
       "zone": "ellevar",
@@ -7916,20 +8590,15 @@
           "count": 1,
           "id": 10418,
           "index": 0,
-          "status": "pass",
+          "status": "skipped",
           "type": 17,
           "text": "Enter the Diluvian Depths",
           "plan": "zone",
           "checks": [
             {
               "name": "progress",
-              "status": "pass",
-              "detail": "1 of 1 (entering zone 400)"
-            },
-            {
-              "name": "progress_update",
-              "status": "pass",
-              "detail": "ServerQuestObjectiveUpdate received"
+              "status": "skipped",
+              "detail": "no place found in zone 400"
             }
           ]
         },
@@ -7937,20 +8606,15 @@
           "count": 1,
           "id": 10419,
           "index": 1,
-          "status": "pass",
+          "status": "fail",
           "type": 12,
           "text": "Activate the $(creature=34972)",
           "plan": "activate",
           "checks": [
             {
               "name": "progress",
-              "status": "pass",
-              "detail": "1 of 1 after 1 activates"
-            },
-            {
-              "name": "progress_update",
-              "status": "pass",
-              "detail": "ServerQuestObjectiveUpdate received"
+              "status": "fail",
+              "detail": "0 of 1 after 6 activates (ran out of targets: 1 spawn places; each unit once)"
             }
           ]
         },
@@ -7958,15 +8622,97 @@
           "count": 4,
           "id": 10420,
           "index": 2,
-          "status": "pass",
+          "status": "fail",
           "type": 14,
           "text": "Destroy the Ikthian Biological Experiments",
           "plan": "activate",
           "checks": [
             {
               "name": "progress",
+              "status": "fail",
+              "detail": "0 of 4 after 24 activates (ran out of targets: 4 spawn places; each unit once)"
+            }
+          ]
+        }
+      ],
+      "faction": "dominion",
+      "quest": 6637,
+      "duration_s": 242.5,
+      "checks": [
+        {
+          "name": "coverage",
+          "status": "skipped",
+          "detail": "no place in zone 400 (no marker, exit or live spawn there)"
+        },
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted by communicator"
+        },
+        {
+          "name": "achieved",
+          "status": "skipped",
+          "detail": "no place in zone 400 (no marker, exit or live spawn there)"
+        },
+        {
+          "name": "turn_in",
+          "status": "skipped",
+          "detail": "no place in zone 400 (no marker, exit or live spawn there)"
+        }
+      ],
+      "seeded": [
+        6635
+      ],
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
+      "notes": [
+        "teleport to world 22 {-776, -641, -3478}: now at {-774, -640, -3478}, server said []",
+        "teleport to world 22 {-837, -623, -3514}: now at {-835, -622, -3514}, server said []",
+        "teleport to world 22 {-794, -641, -3578}: now at {-792, -640, -3578}, server said []",
+        "teleport to world 22 {-840, -641, -3598}: now at {-838, -640, -3598}, server said []",
+        "teleport to world 22 {-843, -639, -3611}: now at {-841, -638, -3611}, server said []",
+        "teleport to world 22 {-837, -623, -3514}: now at {-835, -622, -3514}, server said []",
+        "teleport to world 22 {-794, -641, -3578}: now at {-792, -640, -3578}, server said []",
+        "teleport to world 22 {-840, -641, -3598}: now at {-838, -640, -3598}, server said []",
+        "teleport to world 22 {-843, -639, -3611}: now at {-841, -638, -3611}, server said []",
+        "teleport to world 22 {-837, -623, -3514}: now at {-835, -622, -3514}, server said []",
+        "teleport to world 22 {-794, -641, -3578}: now at {-792, -640, -3578}, server said []",
+        "teleport to world 22 {-840, -641, -3598}: now at {-838, -640, -3598}, server said []",
+        "teleport to world 22 {-843, -639, -3611}: now at {-841, -638, -3611}, server said []",
+        "teleport to world 22 {-837, -623, -3514}: now at {-835, -622, -3514}, server said []",
+        "teleport to world 22 {-794, -641, -3578}: now at {-792, -640, -3578}, server said []",
+        "teleport to world 22 {-840, -641, -3598}: now at {-838, -640, -3598}, server said []",
+        "teleport to world 22 {-843, -639, -3611}: now at {-841, -638, -3611}, server said []",
+        "teleport to world 22 {-837, -623, -3514}: now at {-835, -622, -3514}, server said []",
+        "teleport to world 22 {-794, -641, -3578}: now at {-792, -640, -3578}, server said []",
+        "teleport to world 22 {-840, -641, -3598}: now at {-838, -640, -3598}, server said []",
+        "teleport to world 22 {-843, -639, -3611}: now at {-841, -638, -3611}, server said []",
+        "teleport to world 22 {-837, -623, -3514}: now at {-835, -622, -3514}, server said []",
+        "teleport to world 22 {-794, -641, -3578}: now at {-792, -640, -3578}, server said []",
+        "teleport to world 22 {-840, -641, -3598}: now at {-838, -640, -3598}, server said []",
+        "teleport to world 22 {-843, -639, -3611}: now at {-841, -638, -3611}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": "no place in zone 400 (no marker, exit or live spawn there)"
+    },
+    {
+      "status": "pass",
+      "level": 13,
+      "title": "Know Your Enemy",
+      "zone": "ellevar",
+      "objectives": [
+        {
+          "count": 10,
+          "id": 10435,
+          "index": 0,
+          "status": "pass",
+          "type": 8,
+          "text": "Kill Slenderskin Ikthians",
+          "plan": "kill",
+          "checks": [
+            {
+              "name": "progress",
               "status": "pass",
-              "detail": "4 of 4 after 4 activates"
+              "detail": "1000 of 1000 after 10 kills"
             },
             {
               "name": "progress_update",
@@ -7977,13 +8723,13 @@
         }
       ],
       "faction": "dominion",
-      "quest": 6637,
-      "duration_s": 29.1,
+      "quest": 6638,
+      "duration_s": 39.8,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Agent Cognosa (30567)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -7997,44 +8743,25 @@
         }
       ],
       "seeded": [
-        6635
+        6635,
+        6637
       ],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 22 {-1538, -729, -3869}: now at {-1536, -728, -3869}, server said []",
-        "teleport to world 22 {-872, -642, -3438}: now at {-870, -641, -3438}, server said []",
-        "teleport to world 22 {-776, -641, -3478}: now at {-774, -640, -3478}, server said []",
-        "teleport to world 22 {-837, -623, -3514}: now at {-835, -622, -3514}, server said []",
-        "teleport to world 22 {-794, -641, -3578}: now at {-792, -640, -3578}, server said []",
-        "teleport to world 22 {-840, -641, -3598}: now at {-838, -640, -3598}, server said []",
+        "teleport to world 22 {-2036, -640, -4203}: now at {-2034, -639, -4203}, server said []",
+        "teleport to world 22 {-1929, -652, -4146}: now at {-1927, -651, -4146}, server said []",
+        "teleport to world 22 {-1530, -724, -3935}: now at {-1528, -723, -3935}, server said []",
+        "teleport to world 22 {-1529, -729, -3867}: now at {-1527, -728, -3867}, server said []",
+        "teleport to world 22 {-1385, -735, -3867}: now at {-1383, -734, -3867}, server said []",
+        "teleport to world 22 {-1417, -737, -3818}: now at {-1415, -736, -3818}, server said []",
+        "teleport to world 22 {-1334, -742, -3877}: now at {-1332, -741, -3877}, server said []",
+        "teleport to world 22 {-1345, -746, -3846}: now at {-1343, -745, -3846}, server said []",
+        "teleport to world 22 {-1346, -750, -3828}: now at {-1344, -749, -3828}, server said []",
+        "teleport to world 22 {-1382, -750, -3763}: now at {-1380, -749, -3763}, server said []",
         "teleport to world 22 {-1538, -729, -3869}: now at {-1536, -728, -3869}, server said []"
       ],
-      "server_problems": []
-    },
-    {
-      "status": "fail",
-      "level": 13,
-      "title": "Know Your Enemy",
-      "zone": "ellevar",
-      "objectives": [],
-      "faction": "dominion",
-      "quest": 6638,
-      "duration_s": 18.9,
-      "checks": [
-        {
-          "name": "accept",
-          "status": "fail",
-          "detail": "no ServerQuestStateChange Accepted from Agent Cognosa (30567); the quest log's own check says :prerequisites (level 13, prerequisite quests [6635], prerequisite 13192); the server logged: [Quest] Character 2964 accept 6638 refused: :prerequisites; the zone has the player at {-1536, -728, -3869}, the bot thinks {-1536, -728, -3869}, world 22; creatures within 200: 205, givers among them: [{30567, {-1538, -729, -3869}, nil}]; the giver stood at {-1538, -729, -3869} (spawn {-1538, -729, -3869}); packets since the interaction: server_combat_logx5, server_dialog_startx1, server_entity_stat_update_integerx13, server_player_health_updatex5, server_spell_finishx5, server_spell_gox5, server_spell_startx5; teleport to world 22 {-1538, -729, -3869}: now at {-1536, -728, -3869}, server said []"
-        }
-      ],
-      "seeded": [
-        6635
-      ],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
-      "notes": [
-        "teleport to world 22 {-1538, -729, -3869}: now at {-1536, -728, -3869}, server said []"
-      ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "fail",
@@ -8049,12 +8776,12 @@
           "status": "fail",
           "type": 32,
           "text": "Collect $(vitem=138)",
-          "plan": "activate",
+          "plan": "mixed",
           "checks": [
             {
               "name": "progress",
               "status": "fail",
-              "detail": "1 of 8 after 1 activates (ran out of targets: 1 spawn places, 1 had a live unit to use; each unit once)"
+              "detail": "1 of 8 after 6 activates (ran out of targets: 1 spawn places; each unit once)"
             },
             {
               "name": "progress_update",
@@ -8071,12 +8798,12 @@
       ],
       "faction": "dominion",
       "quest": 6639,
-      "duration_s": 14.1,
+      "duration_s": 28.9,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Crate of Eldan Technology (30899)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -8092,11 +8819,12 @@
       "seeded": [
         6635
       ],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 22 {-1561, -724, -3608}: now at {-1559, -723, -3608}, server said []"
+        "teleport to world 22 {-1551, -724, -3608}: now at {-1549, -723, -3608}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -8212,12 +8940,12 @@
       ],
       "faction": "dominion",
       "quest": 6640,
-      "duration_s": 29.5,
+      "duration_s": 30.3,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Agent Cognosa (30567)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -8233,15 +8961,16 @@
       "seeded": [
         6637
       ],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 22 {-1538, -729, -3869}: now at {-1536, -728, -3869}, server said []",
         "teleport to world 22 {-777, -641, -3488}: now at {-775, -640, -3488}, server said []",
         "teleport to world 22 {-1532, -729, -3869}: now at {-1530, -728, -3869}, server said []",
         "teleport to world 22 {-611, -654, -3633}: now at {-609, -653, -3633}, server said []",
-        "teleport to world 22 {-1532, -729, -3869}: now at {-1530, -728, -3869}, server said []"
+        "teleport to world 22 {-1529, -729, -3867}: now at {-1527, -728, -3867}, server said []",
+        "teleport to world 22 {-1538, -729, -3869}: now at {-1536, -728, -3869}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -8305,7 +9034,7 @@
       ],
       "faction": "dominion",
       "quest": 6641,
-      "duration_s": 16.0,
+      "duration_s": 18.2,
       "checks": [
         {
           "name": "accept",
@@ -8332,7 +9061,8 @@
         "teleport to world 51 {1759, -933, -2635}: now at {1761, -932, -2635}, server said []",
         "teleport to world 22 {-1538, -729, -3869}: now at {-1536, -728, -3869}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -8342,7 +9072,7 @@
       "objectives": [],
       "faction": "dominion",
       "quest": 6642,
-      "duration_s": 8.0,
+      "duration_s": 8.2,
       "checks": [
         {
           "name": "accept",
@@ -8365,10 +9095,11 @@
       "notes": [
         "teleport to world 22 {-1538, -729, -3869}: now at {-1536, -728, -3869}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
-      "status": "fail",
+      "status": "pass",
       "level": 13,
       "title": "Restore Default Settings",
       "zone": "ellevar",
@@ -8377,54 +9108,65 @@
           "count": 4,
           "id": 11555,
           "index": 0,
-          "status": "fail",
+          "status": "pass",
           "type": 11,
           "text": "Reset $m(creature=31474)",
           "plan": "spell",
           "checks": [
             {
               "name": "progress",
-              "status": "fail",
-              "detail": "1 of 4 after 2 casts of quest ability spell 35436; casts refused: 0xFx1"
+              "status": "pass",
+              "detail": "4 of 4 (4 casts of quest ability spell 35436)"
             },
             {
               "name": "progress_update",
               "status": "pass",
               "detail": "ServerQuestObjectiveUpdate received"
+            },
+            {
+              "name": "respawns",
+              "status": "pass",
+              "detail": "waited 89 s for respawns"
             }
           ]
         }
       ],
       "faction": "dominion",
       "quest": 6647,
-      "duration_s": 15.6,
+      "duration_s": 134.0,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Researcher Makum (30761)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
-          "status": "fail",
-          "detail": "quest still in state 1 after the objectives (progress 1)"
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
         },
         {
           "name": "turn_in",
-          "status": "skipped",
-          "detail": "quest not achieved"
+          "status": "pass",
+          "detail": "quest turned in"
         }
       ],
       "seeded": [
         6635
       ],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 22 {-1536, -729, -3871}: now at {-1534, -728, -3871}, server said []",
         "teleport to world 22 {-819, -638, -3541}: now at {-817, -637, -3541}, server said []",
-        "teleport to world 22 {-842, -642, -3450}: now at {-840, -641, -3450}, server said []"
+        "teleport to world 22 {-842, -642, -3450}: now at {-840, -641, -3450}, server said []",
+        "teleport to world 22 {-819, -638, -3541}: now at {-817, -637, -3541}, server said []",
+        "teleport to world 22 {-842, -642, -3450}: now at {-840, -641, -3450}, server said []",
+        "waited 89 s for respawns",
+        "teleport to world 22 {-819, -638, -3541}: now at {-817, -637, -3541}, server said []",
+        "teleport to world 22 {-842, -642, -3450}: now at {-840, -641, -3450}, server said []",
+        "teleport to world 22 {-1536, -729, -3871}: now at {-1534, -728, -3871}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -8439,7 +9181,7 @@
           "status": "pass",
           "type": 32,
           "text": "Find and collect $(creature=31779)",
-          "plan": "activate",
+          "plan": "mixed",
           "checks": [
             {
               "name": "progress",
@@ -8460,7 +9202,7 @@
           "status": "pass",
           "type": 32,
           "text": "Find and collect $(creature=31780)",
-          "plan": "activate",
+          "plan": "mixed",
           "checks": [
             {
               "name": "progress",
@@ -8481,7 +9223,7 @@
           "status": "pass",
           "type": 32,
           "text": "Find and collect $(creature=31781)",
-          "plan": "activate",
+          "plan": "mixed",
           "checks": [
             {
               "name": "progress",
@@ -8498,7 +9240,7 @@
       ],
       "faction": "dominion",
       "quest": 6658,
-      "duration_s": 21.6,
+      "duration_s": 25.3,
       "checks": [
         {
           "name": "accept",
@@ -8524,7 +9266,8 @@
         "teleport to world 22 {-1873, -715, -3381}: now at {-1871, -714, -3381}, server said []",
         "teleport to world 22 {-2265, -745, -3236}: now at {-2263, -744, -3236}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -8556,12 +9299,12 @@
       ],
       "faction": "dominion",
       "quest": 8858,
-      "duration_s": 13.0,
+      "duration_s": 11.9,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Bounty Board (47861)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -8575,16 +9318,16 @@
         }
       ],
       "seeded": [],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 22 {-1801, -736, -3808}: now at {-1799, -735, -3808}, server said []",
         "teleport to world 22 {-944, -641, -3421}: now at {-942, -640, -3421}, server said []",
         "teleport to world 22 {-1538, -729, -3869}: now at {-1536, -728, -3869}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
-      "status": "fail",
+      "status": "skipped",
       "level": 13,
       "title": "Expedition: The Steady Traveler",
       "zone": "ellevar",
@@ -8608,8 +9351,13 @@
       ],
       "faction": "dominion",
       "quest": 8989,
-      "duration_s": 7.1,
+      "duration_s": 7.3,
       "checks": [
+        {
+          "name": "coverage",
+          "status": "skipped",
+          "detail": "no place in zone 1582 (no marker, exit or live spawn there)"
+        },
         {
           "name": "accept",
           "status": "pass",
@@ -8617,13 +9365,13 @@
         },
         {
           "name": "achieved",
-          "status": "fail",
-          "detail": "quest still in state 1 after the objectives (progress 0)"
+          "status": "skipped",
+          "detail": "no place in zone 1582 (no marker, exit or live spawn there)"
         },
         {
           "name": "turn_in",
           "status": "skipped",
-          "detail": "quest not achieved"
+          "detail": "no place in zone 1582 (no marker, exit or live spawn there)"
         }
       ],
       "seeded": [],
@@ -8631,7 +9379,8 @@
       "notes": [
         "teleport to world 22 {-2374, -771, -3390}: now at {-2372, -770, -3390}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": "no place in zone 1582 (no marker, exit or live spawn there)"
     },
     {
       "status": "skipped",
@@ -8684,7 +9433,7 @@
       ],
       "faction": "dominion",
       "quest": 9092,
-      "duration_s": 11.1,
+      "duration_s": 11.0,
       "checks": [
         {
           "name": "accept",
@@ -8707,7 +9456,8 @@
       "notes": [
         "teleport to world 22 {-2227, -728, -2998}: now at {-2225, -727, -2998}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -8796,7 +9546,7 @@
           "status": "pass",
           "type": 32,
           "text": "Apprehend the culprit, and find the code",
-          "plan": "kill",
+          "plan": "mixed",
           "checks": [
             {
               "name": "progress",
@@ -8834,7 +9584,7 @@
       ],
       "faction": "dominion",
       "quest": 8785,
-      "duration_s": 23.3,
+      "duration_s": 32.0,
       "checks": [
         {
           "name": "accept",
@@ -8857,10 +9607,14 @@
       "notes": [
         "teleport to world 22 {-2827, -1175, -2716}: now at {-2825, -1174, -2716}, server said []",
         "teleport to world 22 {-2058, -658, -2822}: now at {-2056, -657, -2822}, server said []",
+        "teleport to world 22 {-2058, -658, -2827}: now at {-2056, -657, -2827}, server said []",
+        "teleport to world 22 {-2055, -658, -2822}: now at {-2053, -657, -2822}, server said []",
         "teleport to world 22 {-2767, -1156, -2804}: now at {-2765, -1155, -2804}, server said []",
+        "teleport to world 22 {-2768, -1155, -2797}: now at {-2766, -1154, -2797}, server said []",
         "teleport to world 22 {-2827, -1175, -2716}: now at {-2825, -1174, -2716}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     }
   ]
 }

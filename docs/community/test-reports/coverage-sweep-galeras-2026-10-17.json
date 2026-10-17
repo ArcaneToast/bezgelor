@@ -3,65 +3,33 @@
     "command": "cd apps/bezgelor_world && SWEEP_ZONE=galeras LIMIT_HEAVY=1 ../../scripts/limited.sh mix test test/e2e/coverage_sweep_test.exs --include sweep",
     "scope": "galeras",
     "date": "2026-10-17",
-    "commit": "9d54c352",
+    "commit": "8ef3b798",
     "budget_s": 240,
     "oracle": "no (SWEEP_ORACLE=1 turns it on)"
   },
   "summary": {
-    "seconds": 1338.5,
-    "pass": 38,
-    "fail": 15,
-    "skipped": 3,
+    "seconds": 1663.1,
+    "pass": 50,
+    "fail": 2,
+    "skipped": 4,
     "runs": 56,
     "by_zone": {
       "galeras": {
-        "pass": 38,
-        "fail": 15,
-        "skipped": 3,
+        "pass": 50,
+        "fail": 2,
+        "skipped": 4,
         "runs": 56
       }
     },
     "failure_reasons": [
       {
-        "key": "accept",
-        "quests": 9,
-        "quest_ids": [
-          4761,
-          4954,
-          4955,
-          4998,
-          5133,
-          5183,
-          4758,
-          5136,
-          7120
-        ],
-        "example": "no ServerQuestStateChange Accepted from Daniel Bronson (19654); the quest log's own check says :prerequisites (level 14, prerequisite quests [], prerequisite 6256); the server logged: [Quest] Character 2977 accept 4761 refused: :prerequisites; the zone has the player at {4589, -793, -2466}, the bot thinks {4589, -793, -2466}, world 51; creatures within 200: 267, givers among them: [{19654, {4587, -794, -2466}, nil}]; the giver stood at {4587, -794, -2466} (spawn {4587, -794, -2466}); packets since the interaction: server_dialog_startx1; teleport to world 51 {4587, -794, -2466}: now at {4589, -793, -2466}, server said []"
-      },
-      {
         "key": "achieved",
-        "quests": 6,
+        "quests": 2,
         "quest_ids": [
           4759,
-          4762,
-          4767,
-          4944,
-          5187,
-          4757
+          4944
         ],
         "example": "quest still in state 1 after the objectives (progress 0, 0, 0, 0)"
-      },
-      {
-        "key": "objective activate: progress",
-        "quests": 5,
-        "quest_ids": [
-          4762,
-          4767,
-          4944,
-          5187,
-          4757
-        ],
-        "example": "1 of 5 after 1 activates (ran out of targets: 1 spawn places, 1 had a live unit to use; each unit once)"
       },
       {
         "key": "objective talk: progress",
@@ -70,21 +38,25 @@
           4759,
           4944
         ],
-        "example": "0 of 1 after 1 talks (ran out of targets: 1 spawn places, 1 had a live unit to use; each unit once)"
+        "example": "0 of 1 after 6 talks (ran out of targets: 1 spawn places; each unit once)"
       },
       {
-        "key": "objective location: progress",
+        "key": "objective activate: progress",
         "quests": 1,
         "quest_ids": [
-          4762
+          4944
         ],
-        "example": "0 of 1 after going to the map marker"
+        "example": "0 of 3 after 18 activates (ran out of targets: 3 spawn places; each unit once)"
       }
     ],
     "skip_reasons": [
       {
         "reason": "no live quest giver and not a communicator quest",
         "runs": 3
+      },
+      {
+        "reason": "cannot plan: UnderSpell (N): an active aura has no client action",
+        "runs": 1
       }
     ]
   },
@@ -140,7 +112,7 @@
             {
               "name": "progress",
               "status": "fail",
-              "detail": "0 of 1 after 1 talks (ran out of targets: 1 spawn places, 1 had a live unit to use; each unit once)"
+              "detail": "0 of 1 after 6 talks (ran out of targets: 1 spawn places; each unit once)"
             }
           ]
         },
@@ -163,7 +135,7 @@
       ],
       "faction": "exile",
       "quest": 4759,
-      "duration_s": 11.4,
+      "duration_s": 16.6,
       "checks": [
         {
           "name": "accept",
@@ -182,6 +154,9 @@
         }
       ],
       "seeded": [
+        4761,
+        4954,
+        4955,
         4967
       ],
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
@@ -189,7 +164,8 @@
         "teleport to world 51 {4600, -847, -2340}: now at {4602, -846, -2340}, server said []",
         "teleport to world 51 {4587, -794, -2466}: now at {4589, -793, -2466}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -226,7 +202,7 @@
       ],
       "faction": "exile",
       "quest": 4760,
-      "duration_s": 15.2,
+      "duration_s": 42.1,
       "checks": [
         {
           "name": "accept",
@@ -247,35 +223,92 @@
       "seeded": [],
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
+        "teleport to world 51 {4551, -832, -2431}: now at {4553, -831, -2431}, server said []",
+        "teleport to world 51 {4548, -831, -2427}: now at {4550, -830, -2427}, server said []",
+        "teleport to world 51 {4545, -831, -2425}: now at {4547, -830, -2425}, server said []",
+        "teleport to world 51 {4559, -831, -2419}: now at {4561, -830, -2419}, server said []",
+        "teleport to world 51 {4556, -831, -2416}: now at {4558, -830, -2416}, server said []",
         "teleport to world 51 {4551, -832, -2431}: now at {4553, -831, -2431}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
-      "status": "fail",
+      "status": "pass",
       "level": 14,
       "title": "Anti-Air Support",
       "zone": "galeras",
-      "objectives": [],
+      "objectives": [
+        {
+          "count": 1,
+          "id": 6605,
+          "index": 0,
+          "status": "pass",
+          "type": 12,
+          "text": "Activate the $(creature=19709)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 7821,
+          "index": 1,
+          "status": "skipped",
+          "type": 5,
+          "text": "",
+          "plan": "unsupported",
+          "checks": [
+            {
+              "name": "objective",
+              "status": "skipped",
+              "detail": "undriven hidden objective: completes with the quest"
+            }
+          ]
+        }
+      ],
       "faction": "exile",
       "quest": 4761,
-      "duration_s": 18.9,
+      "duration_s": 11.0,
       "checks": [
         {
           "name": "accept",
-          "status": "fail",
-          "detail": "no ServerQuestStateChange Accepted from Daniel Bronson (19654); the quest log's own check says :prerequisites (level 14, prerequisite quests [], prerequisite 6256); the server logged: [Quest] Character 2977 accept 4761 refused: :prerequisites; the zone has the player at {4589, -793, -2466}, the bot thinks {4589, -793, -2466}, world 51; creatures within 200: 267, givers among them: [{19654, {4587, -794, -2466}, nil}]; the giver stood at {4587, -794, -2466} (spawn {4587, -794, -2466}); packets since the interaction: server_dialog_startx1; teleport to world 51 {4587, -794, -2466}: now at {4589, -793, -2466}, server said []"
+          "status": "pass",
+          "detail": "accepted from Daniel Bronson (19654)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
         }
       ],
-      "seeded": [],
+      "seeded": [
+        4759
+      ],
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
         "teleport to world 51 {4587, -794, -2466}: now at {4589, -793, -2466}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
-      "status": "fail",
+      "status": "pass",
       "level": 14,
       "title": "This Little Land of Mines",
       "zone": "galeras",
@@ -284,15 +317,15 @@
           "count": 5,
           "id": 6611,
           "index": 0,
-          "status": "fail",
+          "status": "pass",
           "type": 14,
           "text": "Plant $m(creature=18720)",
           "plan": "activate",
           "checks": [
             {
               "name": "progress",
-              "status": "fail",
-              "detail": "1 of 5 after 1 activates (ran out of targets: 1 spawn places, 1 had a live unit to use; each unit once)"
+              "status": "pass",
+              "detail": "5 of 5 after 5 activates"
             },
             {
               "name": "progress_update",
@@ -310,15 +343,20 @@
           "count": 1,
           "id": 7114,
           "index": 1,
-          "status": "fail",
+          "status": "pass",
           "type": 22,
           "text": "Take cover on the nearby Cliffs",
           "plan": "location",
           "checks": [
             {
               "name": "progress",
-              "status": "fail",
-              "detail": "0 of 1 after going to the map marker"
+              "status": "pass",
+              "detail": "1 of 1 (going to the map marker)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
             }
           ]
         },
@@ -326,46 +364,51 @@
           "count": 1,
           "id": 7116,
           "index": 2,
-          "status": "fail",
+          "status": "skipped",
           "type": 5,
           "text": "Wait for a $(creature=19387) to arrive",
           "plan": "activate",
           "checks": [
             {
-              "name": "progress",
-              "status": "fail",
-              "detail": "0 of 1 after 1 activates (ran out of targets: 1 spawn places, 1 had a live unit to use; each unit once)"
+              "name": "objective",
+              "status": "skipped",
+              "detail": "already complete (credited by an earlier step)"
             }
           ]
         }
       ],
       "faction": "exile",
       "quest": 4762,
-      "duration_s": 18.8,
+      "duration_s": 37.7,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Crate of Antitank Mines{p:Crates of Antitank Mines} (18936)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
-          "status": "fail",
-          "detail": "quest still in state 1 after the objectives (progress 1, 0, 0)"
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
         },
         {
           "name": "turn_in",
-          "status": "skipped",
-          "detail": "quest not achieved"
+          "status": "pass",
+          "detail": "quest turned in"
         }
       ],
       "seeded": [],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 51 {4722, -838, -2659}: now at {4724, -837, -2659}, server said []",
-        "teleport to world 51 {4650, -801, -2665}: now at {4652, -800, -2665}, server said []"
+        "teleport to world 51 {4723, -838, -2665}: now at {4725, -837, -2665}, server said []",
+        "teleport to world 51 {4717, -838, -2663}: now at {4719, -837, -2663}, server said []",
+        "teleport to world 51 {4727, -838, -2659}: now at {4729, -837, -2659}, server said []",
+        "teleport to world 51 {4717, -838, -2656}: now at {4719, -837, -2656}, server said []",
+        "teleport to world 51 {4650, -801, -2665}: now at {4652, -800, -2665}, server said []",
+        "teleport to world 51 {4600, -847, -2340}: now at {4602, -846, -2340}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -395,19 +438,19 @@
             {
               "name": "no_double_count",
               "status": "pass",
-              "detail": "a second activation of the same unit (56370) did not count (1 -> 1)"
+              "detail": "a second activation of the same unit (56369) did not count (1 -> 1)"
             }
           ]
         }
       ],
       "faction": "exile",
       "quest": 4765,
-      "duration_s": 50.8,
+      "duration_s": 41.5,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Commander Kriton (17404)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -423,18 +466,18 @@
       "seeded": [
         4759
       ],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 51 {4600, -847, -2340}: now at {4602, -846, -2340}, server said []",
-        "teleport to world 51 {4660, -853, -2443}: now at {4662, -852, -2443}, server said []",
-        "teleport to world 51 {4710, -874, -2287}: now at {4712, -873, -2287}, server said []",
-        "teleport to world 51 {4613, -841, -2467}: now at {4615, -840, -2467}, server said []",
-        "teleport to world 51 {4695, -856, -2434}: now at {4697, -855, -2434}, server said []",
+        "teleport to world 51 {4619, -835, -2523}: now at {4621, -834, -2523}, server said []",
+        "teleport to world 51 {4589, -831, -2512}: now at {4591, -830, -2512}, server said []",
+        "teleport to world 51 {4660, -845, -2502}: now at {4662, -844, -2502}, server said []",
         "teleport to world 51 {4647, -843, -2481}: now at {4649, -842, -2481}, server said []",
-        "teleport to world 51 {4677, -853, -2476}: now at {4679, -852, -2476}, server said []",
+        "teleport to world 51 {4696, -850, -2491}: now at {4698, -849, -2491}, server said []",
+        "teleport to world 51 {4613, -841, -2467}: now at {4615, -840, -2467}, server said []",
         "teleport to world 51 {4600, -847, -2340}: now at {4602, -846, -2340}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -550,7 +593,7 @@
       ],
       "faction": "exile",
       "quest": 4766,
-      "duration_s": 23.0,
+      "duration_s": 33.6,
       "checks": [
         {
           "name": "accept",
@@ -574,15 +617,18 @@
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
         "teleport to world 51 {4600, -847, -2340}: now at {4602, -846, -2340}, server said []",
-        "teleport to world 51 {4553, -857, -2265}: now at {4555, -856, -2265}, server said []",
+        "teleport to world 51 {4556, -857, -2265}: now at {4558, -856, -2265}, server said []",
+        "teleport to world 51 {4553, -858, -2255}: now at {4555, -857, -2255}, server said []",
         "teleport to world 51 {4557, -851, -2201}: now at {4559, -850, -2201}, server said []",
+        "teleport to world 51 {4556, -857, -2265}: now at {4558, -856, -2265}, server said []",
         "teleport to world 51 {4553, -857, -2265}: now at {4555, -856, -2265}, server said []",
         "teleport to world 51 {4600, -847, -2340}: now at {4602, -846, -2340}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
-      "status": "fail",
+      "status": "pass",
       "level": 14,
       "title": "Pack Your Bags",
       "zone": "galeras",
@@ -591,22 +637,27 @@
           "count": 1,
           "id": 6972,
           "index": 0,
-          "status": "fail",
+          "status": "pass",
           "type": 12,
           "text": "Get in the Stinger",
           "plan": "activate",
           "checks": [
             {
               "name": "progress",
-              "status": "fail",
-              "detail": "0 of 1 after 1 activates (ran out of targets: 1 spawn places, 1 had a live unit to use; each unit once)"
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
             }
           ]
         }
       ],
       "faction": "exile",
       "quest": 4767,
-      "duration_s": 10.7,
+      "duration_s": 15.3,
       "checks": [
         {
           "name": "accept",
@@ -615,25 +666,27 @@
         },
         {
           "name": "achieved",
-          "status": "fail",
-          "detail": "quest still in state 1 after the objectives (progress 0)"
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
         },
         {
           "name": "turn_in",
-          "status": "skipped",
-          "detail": "quest not achieved"
+          "status": "pass",
+          "detail": "quest turned in"
         }
       ],
       "seeded": [
-        4950,
-        4766
+        4766,
+        4950
       ],
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
         "teleport to world 51 {4600, -847, -2340}: now at {4602, -846, -2340}, server said []",
-        "teleport to world 51 {4620, -846, -2291}: now at {4622, -845, -2291}, server said []"
+        "teleport to world 51 {4620, -846, -2291}: now at {4622, -845, -2291}, server said []",
+        "teleport to world 51 {5183, -888, -2302}: now at {5185, -887, -2302}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -665,12 +718,12 @@
       ],
       "faction": "exile",
       "quest": 4814,
-      "duration_s": 19.7,
+      "duration_s": 27.2,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Severed Cable (17821)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -684,14 +737,18 @@
         }
       ],
       "seeded": [],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 51 {4658, -783, -2736}: now at {4660, -782, -2736}, server said []",
-        "teleport to world 51 {4675, -747, -2777}: now at {4677, -746, -2777}, server said []",
-        "teleport to world 51 {4725, -786, -2758}: now at {4727, -785, -2758}, server said []",
+        "teleport to world 51 {4714, -746, -2871}: now at {4716, -745, -2871}, server said []",
+        "teleport to world 51 {4732, -750, -2867}: now at {4734, -749, -2867}, server said []",
+        "teleport to world 51 {4678, -745, -2852}: now at {4680, -744, -2852}, server said []",
+        "teleport to world 51 {4711, -752, -2845}: now at {4713, -751, -2845}, server said []",
+        "teleport to world 51 {4712, -755, -2829}: now at {4714, -754, -2829}, server said []",
+        "teleport to world 51 {4731, -763, -2827}: now at {4733, -762, -2827}, server said []",
         "teleport to world 51 {4600, -847, -2340}: now at {4602, -846, -2340}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -723,12 +780,12 @@
       ],
       "faction": "exile",
       "quest": 4876,
-      "duration_s": 18.7,
+      "duration_s": 24.5,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Corporal Brooks (18679)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -742,14 +799,17 @@
         }
       ],
       "seeded": [],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 51 {4596, -847, -2343}: now at {4598, -846, -2343}, server said []",
-        "teleport to world 51 {4561, -770, -1904}: now at {4563, -769, -1904}, server said []",
         "teleport to world 51 {4499, -776, -1904}: now at {4501, -775, -1904}, server said []",
+        "teleport to world 51 {4561, -770, -1904}: now at {4563, -769, -1904}, server said []",
+        "teleport to world 51 {4488, -778, -1894}: now at {4490, -777, -1894}, server said []",
+        "teleport to world 51 {4565, -770, -1899}: now at {4567, -769, -1899}, server said []",
+        "teleport to world 51 {4501, -779, -1879}: now at {4503, -778, -1879}, server said []",
         "teleport to world 51 {4596, -847, -2343}: now at {4598, -846, -2343}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -781,7 +841,7 @@
       ],
       "faction": "exile",
       "quest": 4925,
-      "duration_s": 13.0,
+      "duration_s": 13.7,
       "checks": [
         {
           "name": "accept",
@@ -809,7 +869,8 @@
         "teleport to world 51 {4737, -877, -2235}: now at {4739, -876, -2235}, server said []",
         "teleport to world 51 {4600, -847, -2340}: now at {4602, -846, -2340}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "fail",
@@ -887,7 +948,7 @@
             {
               "name": "progress",
               "status": "fail",
-              "detail": "0 of 3 after 3 activates (ran out of targets: 3 spawn places, 3 had a live unit to use; each unit once)"
+              "detail": "0 of 3 after 18 activates (ran out of targets: 3 spawn places; each unit once)"
             }
           ]
         },
@@ -903,7 +964,7 @@
             {
               "name": "progress",
               "status": "fail",
-              "detail": "0 of 1 after 1 talks (ran out of targets: 1 spawn places, 1 had a live unit to use; each unit once)"
+              "detail": "0 of 1 after 6 talks (ran out of targets: 1 spawn places; each unit once)"
             }
           ]
         },
@@ -919,19 +980,19 @@
             {
               "name": "progress",
               "status": "fail",
-              "detail": "0 of 1 after 1 activates (ran out of targets: 1 spawn places, 1 had a live unit to use; each unit once)"
+              "detail": "0 of 1 after 6 activates (ran out of targets: 1 spawn places; each unit once)"
             }
           ]
         }
       ],
       "faction": "exile",
       "quest": 4944,
-      "duration_s": 35.3,
+      "duration_s": 116.1,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Sergeant Renzig (19263)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -945,16 +1006,19 @@
         }
       ],
       "seeded": [],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 51 {4108, -803, -2337}: now at {4110, -802, -2337}, server said []",
+        "teleport to world 51 {4257, -803, -2283}: now at {4259, -802, -2283}, server said []",
         "teleport to world 51 {4212, -807, -2269}: now at {4214, -806, -2269}, server said []",
         "teleport to world 51 {4191, -811, -2226}: now at {4193, -810, -2226}, server said []",
-        "teleport to world 51 {4257, -803, -2283}: now at {4259, -802, -2283}, server said []",
+        "teleport to world 51 {4302, -813, -2162}: now at {4304, -812, -2162}, server said []",
+        "teleport to world 51 {4297, -811, -2158}: now at {4299, -810, -2158}, server said []",
+        "teleport to world 51 {4294, -811, -2161}: now at {4296, -810, -2161}, server said []",
         "teleport to world 51 {4302, -813, -2162}: now at {4304, -812, -2162}, server said []",
         "teleport to world 51 {4350, -822, -2146}: now at {4352, -821, -2146}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -1007,12 +1071,12 @@
       ],
       "faction": "exile",
       "quest": 4945,
-      "duration_s": 16.8,
+      "duration_s": 17.7,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Commander Kriton (17404)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -1028,14 +1092,14 @@
       "seeded": [
         4765
       ],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 51 {4600, -847, -2340}: now at {4602, -846, -2340}, server said []",
         "teleport to world 51 {4910, -898, -2343}: now at {4912, -897, -2343}, server said []",
         "teleport to world 51 {4821, -852, -2618}: now at {4823, -851, -2618}, server said []",
         "teleport to world 51 {4600, -847, -2340}: now at {4602, -846, -2340}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -1055,7 +1119,7 @@
             {
               "name": "progress",
               "status": "pass",
-              "detail": "8 of 8 after 8 kills"
+              "detail": "8 of 8 after 9 kills"
             },
             {
               "name": "progress_update",
@@ -1086,7 +1150,7 @@
             {
               "name": "no_double_count",
               "status": "pass",
-              "detail": "a second activation of the same unit (19761) did not count (1 -> 1)"
+              "detail": "a second activation of the same unit (19330) did not count (1 -> 1)"
             }
           ]
         },
@@ -1157,7 +1221,7 @@
       ],
       "faction": "exile",
       "quest": 4947,
-      "duration_s": 46.8,
+      "duration_s": 110.0,
       "checks": [
         {
           "name": "accept",
@@ -1181,16 +1245,23 @@
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
         "teleport to world 51 {4462, -831, -2321}: now at {4464, -830, -2321}, server said []",
+        "teleport to world 51 {4454, -828, -2323}: now at {4456, -827, -2323}, server said []",
+        "teleport to world 51 {4451, -827, -2321}: now at {4453, -826, -2321}, server said []",
+        "teleport to world 51 {4444, -824, -2323}: now at {4446, -823, -2323}, server said []",
+        "teleport to world 51 {4477, -832, -2338}: now at {4479, -831, -2338}, server said []",
         "teleport to world 51 {4481, -844, -2298}: now at {4483, -843, -2298}, server said []",
         "teleport to world 51 {4434, -824, -2297}: now at {4436, -823, -2297}, server said []",
         "teleport to world 51 {4498, -840, -2344}: now at {4500, -839, -2344}, server said []",
         "teleport to world 51 {4437, -827, -2288}: now at {4439, -826, -2288}, server said []",
+        "teleport to world 51 {4453, -838, -2276}: now at {4455, -837, -2276}, server said []",
         "teleport to world 51 {4472, -846, -2262}: now at {4474, -845, -2262}, server said []",
+        "teleport to world 51 {4438, -826, -2294}: now at {4440, -825, -2294}, server said []",
         "teleport to world 51 {4482, -845, -2292}: now at {4484, -844, -2292}, server said []",
         "teleport to world 51 {4450, -841, -2243}: now at {4452, -840, -2243}, server said []",
-        "teleport to world 51 {4462, -831, -2321}: now at {4464, -830, -2321}, server said []"
+        "teleport to world 51 {4462, -831, -2321}: now at {4452, -840, -2243}, server said [\"\"]"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -1205,7 +1276,7 @@
           "status": "pass",
           "type": 32,
           "text": "Retrieve the $(vitem=306)",
-          "plan": "kill",
+          "plan": "mixed",
           "checks": [
             {
               "name": "progress",
@@ -1264,7 +1335,7 @@
       ],
       "faction": "exile",
       "quest": 4950,
-      "duration_s": 25.5,
+      "duration_s": 37.8,
       "checks": [
         {
           "name": "accept",
@@ -1290,57 +1361,211 @@
         "teleport to world 51 {4600, -847, -2340}: now at {4602, -846, -2340}, server said []",
         "teleport to world 51 {4774, -839, -2612}: now at {4776, -838, -2612}, server said []",
         "teleport to world 51 {4775, -840, -2563}: now at {4777, -839, -2563}, server said []",
+        "teleport to world 51 {4761, -840, -2563}: now at {4763, -839, -2563}, server said []",
+        "teleport to world 51 {4759, -840, -2561}: now at {4761, -839, -2561}, server said []",
         "teleport to world 51 {4807, -851, -2552}: now at {4809, -850, -2552}, server said []",
         "teleport to world 51 {4754, -844, -2538}: now at {4756, -843, -2538}, server said []",
+        "teleport to world 51 {4743, -839, -2554}: now at {4745, -838, -2554}, server said []",
         "teleport to world 51 {4600, -847, -2340}: now at {4602, -846, -2340}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
-      "status": "fail",
+      "status": "pass",
       "level": 14,
       "title": "Defend the Gate",
       "zone": "galeras",
-      "objectives": [],
+      "objectives": [
+        {
+          "count": 1,
+          "id": 7260,
+          "index": 0,
+          "status": "pass",
+          "type": 25,
+          "text": "Repel Crimson Legion soldiers",
+          "plan": "location",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (going to the map marker)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
       "faction": "exile",
       "quest": 4954,
-      "duration_s": 18.9,
+      "duration_s": 12.6,
       "checks": [
         {
           "name": "accept",
-          "status": "fail",
-          "detail": "no ServerQuestStateChange Accepted from Kit Brinny (19203); the quest log's own check says :prerequisites (level 14, prerequisite quests [], prerequisite 5320); the server logged: [Quest] Character 2989 accept 4954 refused: :prerequisites; the zone has the player at {4631, -847, -2367}, the bot thinks {4631, -847, -2367}, world 51; creatures within 200: 366, givers among them: [{19203, {4629, -848, -2367}, nil}]; the giver stood at {4629, -848, -2367} (spawn {4629, -848, -2367}); packets since the interaction: server_dialog_startx1; teleport to world 51 {4629, -848, -2367}: now at {4631, -847, -2367}, server said []"
+          "status": "pass",
+          "detail": "accepted from Kit Brinny (19203)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
         }
       ],
-      "seeded": [],
+      "seeded": [
+        4759
+      ],
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
+        "teleport to world 51 {4629, -848, -2367}: now at {4631, -847, -2367}, server said []",
+        "teleport to world 51 {4660, -855, -2377}: now at {4662, -854, -2377}, server said []",
         "teleport to world 51 {4629, -848, -2367}: now at {4631, -847, -2367}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
-      "status": "fail",
+      "status": "pass",
       "level": 14,
       "title": "Power Restoration",
       "zone": "galeras",
-      "objectives": [],
+      "objectives": [
+        {
+          "count": 1,
+          "id": 7012,
+          "index": 0,
+          "status": "pass",
+          "type": 12,
+          "text": "Activate the primary $(creature=19022)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 7013,
+          "index": 1,
+          "status": "pass",
+          "type": 12,
+          "text": "Activate the secondary $(creature=19022)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 7014,
+          "index": 2,
+          "status": "pass",
+          "type": 12,
+          "text": "Activate the tertiary $(creature=19022)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 3,
+          "id": 7187,
+          "index": 3,
+          "status": "skipped",
+          "type": 5,
+          "text": "",
+          "plan": "unsupported",
+          "checks": [
+            {
+              "name": "objective",
+              "status": "skipped",
+              "detail": "undriven hidden objective: completes with the quest"
+            }
+          ]
+        },
+        {
+          "count": 1,
+          "id": 7188,
+          "index": 4,
+          "status": "skipped",
+          "type": 5,
+          "text": "",
+          "plan": "unsupported",
+          "checks": [
+            {
+              "name": "objective",
+              "status": "skipped",
+              "detail": "undriven hidden objective: completes with the quest"
+            }
+          ]
+        }
+      ],
       "faction": "exile",
       "quest": 4955,
-      "duration_s": 18.9,
+      "duration_s": 41.2,
       "checks": [
         {
           "name": "accept",
-          "status": "fail",
-          "detail": "no ServerQuestStateChange Accepted from Matthias Black (19102); the quest log's own check says :prerequisites (level 14, prerequisite quests [], prerequisite 5836); the server logged: [Quest] Character 2990 accept 4955 refused: :prerequisites; the zone has the player at {4545, -827, -2440}, the bot thinks {4545, -827, -2440}, world 51; creatures within 200: 289, givers among them: [{19102, {4543, -828, -2440}, nil}]; the giver stood at {4543, -828, -2440} (spawn {4543, -828, -2440}); packets since the interaction: server_dialog_startx1; teleport to world 51 {4543, -828, -2440}: now at {4545, -827, -2440}, server said []"
+          "status": "pass",
+          "detail": "accepted from Matthias Black (19102)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
         }
       ],
-      "seeded": [],
+      "seeded": [
+        4759
+      ],
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
+        "teleport to world 51 {4543, -828, -2440}: now at {4545, -827, -2440}, server said []",
+        "teleport to world 51 {4533, -826, -2433}: now at {4535, -825, -2433}, server said []",
+        "teleport to world 51 {4527, -826, -2439}: now at {4529, -825, -2439}, server said []",
+        "teleport to world 51 {4534, -826, -2447}: now at {4536, -825, -2447}, server said []",
         "teleport to world 51 {4543, -828, -2440}: now at {4545, -827, -2440}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -1350,7 +1575,7 @@
       "objectives": [],
       "faction": "exile",
       "quest": 4964,
-      "duration_s": 9.4,
+      "duration_s": 9.8,
       "checks": [
         {
           "name": "accept",
@@ -1373,10 +1598,11 @@
       ],
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
-        "teleport to world 51 {3930, -776, -2389}: now at {3932, -775, -2389}, server said []",
+        "teleport to world 51 {3933, -776, -2389}: now at {3935, -775, -2389}, server said []",
         "teleport to world 51 {4108, -803, -2337}: now at {4110, -802, -2337}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -1424,7 +1650,7 @@
       ],
       "faction": "exile",
       "quest": 4967,
-      "duration_s": 10.9,
+      "duration_s": 11.3,
       "checks": [
         {
           "name": "accept",
@@ -1450,29 +1676,28 @@
         "teleport to world 51 {4462, -831, -2321}: now at {4464, -830, -2321}, server said []",
         "teleport to world 51 {4596, -847, -2343}: now at {4598, -846, -2343}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
-      "status": "fail",
+      "status": "skipped",
       "level": 14,
       "title": "Cornered!",
       "zone": "galeras",
       "objectives": [],
       "faction": "exile",
       "quest": 4998,
-      "duration_s": 18.9,
+      "duration_s": 0.0,
       "checks": [
         {
-          "name": "accept",
-          "status": "fail",
-          "detail": "no ServerQuestStateChange Accepted from Explorer Yorin Threeleaf (19536); the quest log's own check says :prerequisites (level 14, prerequisite quests [], prerequisite 6152); the server logged: [Quest] Character 2993 accept 4998 refused: :prerequisites; the zone has the player at {4565, -770, -1964}, the bot thinks {4565, -770, -1964}, world 51; creatures within 200: 116, givers among them: [{19536, {4563, -771, -1964}, nil}]; the giver stood at {4563, -771, -1964} (spawn {4563, -771, -1964}); packets since the interaction: server_dialog_startx1; teleport to world 51 {4563, -771, -1964}: now at {4565, -770, -1964}, server said []"
+          "name": "setup",
+          "status": "skipped",
+          "detail": "cannot plan: UnderSpell (15): an active aura has no client action"
         }
       ],
       "seeded": [],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
-      "notes": [
-        "teleport to world 51 {4563, -771, -1964}: now at {4565, -770, -1964}, server said []"
-      ],
+      "accept_method": null,
+      "notes": [],
       "server_problems": []
     },
     {
@@ -1505,7 +1730,7 @@
       ],
       "faction": "exile",
       "quest": 5014,
-      "duration_s": 11.2,
+      "duration_s": 13.3,
       "checks": [
         {
           "name": "accept",
@@ -1529,7 +1754,8 @@
         "teleport to world 51 {4181, -804, -2365}: now at {4183, -803, -2365}, server said []",
         "teleport to world 51 {4232, -815, -2414}: now at {4234, -814, -2414}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -1583,32 +1809,27 @@
           "count": 1,
           "id": 7305,
           "index": 2,
-          "status": "pass",
+          "status": "skipped",
           "type": 5,
           "text": "Escort the $(creature=20063)",
           "plan": "activate",
           "checks": [
             {
-              "name": "progress",
-              "status": "pass",
-              "detail": "1 of 1 after 1 activates"
-            },
-            {
-              "name": "progress_update",
-              "status": "pass",
-              "detail": "ServerQuestObjectiveUpdate received"
+              "name": "objective",
+              "status": "skipped",
+              "detail": "already complete (credited by an earlier step)"
             }
           ]
         }
       ],
       "faction": "exile",
       "quest": 5101,
-      "duration_s": 15.8,
+      "duration_s": 21.9,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Exile Tank (20063)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -1622,36 +1843,50 @@
         }
       ],
       "seeded": [],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
         "teleport to world 51 {4590, -878, -2090}: now at {4592, -877, -2090}, server said []",
         "teleport to world 51 {4587, -877, -2127}: now at {4589, -876, -2127}, server said []",
         "teleport to world 51 {4692, -861, -2095}: now at {4694, -860, -2095}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
-      "status": "fail",
+      "status": "pass",
       "level": 14,
       "title": "Next of Kin",
       "zone": "galeras",
       "objectives": [],
       "faction": "exile",
       "quest": 5133,
-      "duration_s": 19.0,
+      "duration_s": 7.5,
       "checks": [
         {
           "name": "accept",
-          "status": "fail",
-          "detail": "no ServerQuestStateChange Accepted from Cordelia Bronson (20265); the quest log's own check says :prerequisites (level 14, prerequisite quests [], prerequisite 6495); the server logged: [Quest] Character 2996 accept 5133 refused: :prerequisites; the zone has the player at {4258, -802, -2282}, the bot thinks {4258, -802, -2282}, world 51; creatures within 200: 546, givers among them: [{20265, {4256, -803, -2282}, nil}]; the giver stood at {4256, -803, -2282} (spawn {4256, -803, -2282}); packets since the interaction: server_dialog_startx1; teleport to world 51 {4256, -803, -2282}: now at {4258, -802, -2282}, server said []"
+          "status": "pass",
+          "detail": "accepted from Cordelia Bronson (20265)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
         }
       ],
-      "seeded": [],
+      "seeded": [
+        4759
+      ],
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
-        "teleport to world 51 {4256, -803, -2282}: now at {4258, -802, -2282}, server said []"
+        "teleport to world 51 {4259, -803, -2282}: now at {4261, -802, -2282}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -1666,12 +1901,12 @@
           "status": "pass",
           "type": 32,
           "text": "Collect $m(vitem=283)",
-          "plan": "kill",
+          "plan": "mixed",
           "checks": [
             {
               "name": "progress",
               "status": "pass",
-              "detail": "8 of 8 after 8 kills"
+              "detail": "8 of 8 after 9 kills"
             },
             {
               "name": "progress_update",
@@ -1683,12 +1918,12 @@
       ],
       "faction": "exile",
       "quest": 5182,
-      "duration_s": 21.0,
+      "duration_s": 31.6,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Broken Dominion Spiderbot (20782)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -1702,40 +1937,88 @@
         }
       ],
       "seeded": [],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 51 {4489, -850, -2233}: now at {4491, -849, -2233}, server said []",
-        "teleport to world 51 {4516, -855, -2251}: now at {4518, -854, -2251}, server said []",
-        "teleport to world 51 {4468, -845, -2255}: now at {4470, -844, -2255}, server said []",
+        "teleport to world 51 {4436, -815, -2434}: now at {4438, -814, -2434}, server said []",
+        "teleport to world 51 {4444, -818, -2424}: now at {4446, -817, -2424}, server said []",
+        "teleport to world 51 {4447, -818, -2417}: now at {4449, -817, -2417}, server said []",
+        "teleport to world 51 {4477, -820, -2421}: now at {4479, -819, -2421}, server said []",
+        "teleport to world 51 {4416, -814, -2410}: now at {4418, -813, -2410}, server said []",
+        "teleport to world 51 {4431, -817, -2402}: now at {4433, -816, -2402}, server said []",
+        "teleport to world 51 {4471, -821, -2399}: now at {4473, -820, -2399}, server said []",
         "teleport to world 51 {4553, -857, -2265}: now at {4555, -856, -2265}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
-      "status": "fail",
+      "status": "pass",
       "level": 14,
       "title": "Out on a Whim",
       "zone": "galeras",
-      "objectives": [],
+      "objectives": [
+        {
+          "count": 8,
+          "id": 7517,
+          "index": 0,
+          "status": "pass",
+          "type": 5,
+          "text": "Jump through flying Whimfibers",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "8 of 8 after 8 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
       "faction": "exile",
       "quest": 5183,
-      "duration_s": 18.9,
+      "duration_s": 48.9,
       "checks": [
         {
           "name": "accept",
-          "status": "fail",
-          "detail": "no ServerQuestStateChange Accepted from Sera Melfield (19728); the quest log's own check says :prerequisites (level 14, prerequisite quests [], prerequisite 35894); the server logged: [Quest] Character 2998 accept 5183 refused: :prerequisites; the zone has the player at {4234, -814, -2414}, the bot thinks {4234, -814, -2414}, world 51; creatures within 200: 474, givers among them: [{19728, {4232, -815, -2414}, nil}]; the giver stood at {4232, -815, -2414} (spawn {4232, -815, -2414}); packets since the interaction: server_dialog_startx1; teleport to world 51 {4232, -815, -2414}: now at {4234, -814, -2414}, server said []"
+          "status": "pass",
+          "detail": "accepted by communicator"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
         }
       ],
-      "seeded": [],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "seeded": [
+        4944
+      ],
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
+        "teleport to world 51 {5190, -725, -4007}: now at {5192, -724, -4007}, server said []",
+        "teleport to world 51 {5199, -743, -3979}: now at {5201, -742, -3979}, server said []",
+        "teleport to world 51 {4733, -905, -3518}: now at {4735, -904, -3518}, server said []",
+        "teleport to world 51 {4700, -907, -3445}: now at {4702, -906, -3445}, server said []",
+        "teleport to world 51 {4707, -889, -3422}: now at {4709, -888, -3422}, server said []",
+        "teleport to world 51 {4726, -879, -3413}: now at {4728, -878, -3413}, server said []",
+        "teleport to world 51 {4671, -868, -3383}: now at {4673, -867, -3383}, server said []",
+        "teleport to world 51 {4770, -870, -3400}: now at {4772, -869, -3400}, server said []",
         "teleport to world 51 {4232, -815, -2414}: now at {4234, -814, -2414}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
-      "status": "fail",
+      "status": "pass",
       "level": 14,
       "title": "Ammunition Reloaded!",
       "zone": "galeras",
@@ -1744,15 +2027,15 @@
           "count": 15,
           "id": 7521,
           "index": 0,
-          "status": "fail",
+          "status": "pass",
           "type": 32,
           "text": "Collect $m(vitem=394)",
-          "plan": "activate",
+          "plan": "mixed",
           "checks": [
             {
               "name": "progress",
-              "status": "fail",
-              "detail": "3 of 15 after 24 activates (ran out of targets: 24 spawn places, 24 had a live unit to use; each unit once)"
+              "status": "pass",
+              "detail": "15 of 15 after 27 activates"
             },
             {
               "name": "progress_update",
@@ -1769,7 +2052,7 @@
       ],
       "faction": "exile",
       "quest": 5187,
-      "duration_s": 169.2,
+      "duration_s": 148.2,
       "checks": [
         {
           "name": "accept",
@@ -1778,40 +2061,50 @@
         },
         {
           "name": "achieved",
-          "status": "fail",
-          "detail": "quest still in state 1 after the objectives (progress 3)"
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
         },
         {
           "name": "turn_in",
-          "status": "skipped",
-          "detail": "quest not achieved"
+          "status": "pass",
+          "detail": "quest turned in"
         }
       ],
       "seeded": [],
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
         "teleport to world 51 {4690, -859, -2128}: now at {4692, -858, -2128}, server said []",
-        "teleport to world 51 {4718, -866, -2205}: now at {4720, -865, -2205}, server said []",
-        "teleport to world 51 {4691, -831, -2043}: now at {4693, -830, -2043}, server said []",
-        "teleport to world 51 {4771, -869, -2083}: now at {4773, -868, -2083}, server said []",
-        "teleport to world 51 {4725, -870, -2216}: now at {4727, -869, -2216}, server said []",
-        "teleport to world 51 {4742, -872, -2039}: now at {4744, -871, -2039}, server said []",
-        "teleport to world 51 {4724, -872, -2225}: now at {4726, -871, -2225}, server said []",
-        "teleport to world 51 {4775, -871, -2056}: now at {4777, -870, -2056}, server said []",
-        "teleport to world 51 {4720, -874, -2233}: now at {4722, -873, -2233}, server said []",
-        "teleport to world 51 {4788, -868, -2066}: now at {4722, -873, -2233}, server said [\"\"]",
-        "teleport to world 51 {4758, -874, -2035}: now at {4760, -873, -2035}, server said []",
         "teleport to world 51 {4791, -868, -2068}: now at {4793, -867, -2068}, server said []",
         "teleport to world 51 {4777, -874, -2030}: now at {4779, -873, -2030}, server said []",
-        "teleport to world 51 {4801, -874, -2199}: now at {4803, -873, -2199}, server said []",
         "teleport to world 51 {4765, -875, -2020}: now at {4767, -874, -2020}, server said []",
-        "teleport to world 51 {4799, -875, -2203}: now at {4801, -874, -2203}, server said []",
-        "teleport to world 51 {4768, -875, -2019}: now at {4770, -874, -2019}, server said []",
-        "teleport to world 51 {4739, -878, -2254}: now at {4770, -874, -2019}, server said [\"\"]",
-        "teleport to world 51 {4791, -877, -2231}: now at {4793, -876, -2231}, server said []",
-        "teleport to world 51 {4739, -877, -2263}: now at {4741, -876, -2263}, server said []"
+        "teleport to world 51 {4739, -878, -2254}: now at {4741, -877, -2254}, server said []",
+        "teleport to world 51 {4797, -869, -2027}: now at {4799, -868, -2027}, server said []",
+        "teleport to world 51 {4751, -858, -2303}: now at {4753, -857, -2303}, server said []",
+        "teleport to world 51 {4736, -857, -2313}: now at {4738, -856, -2313}, server said []",
+        "teleport to world 51 {4775, -855, -2313}: now at {4777, -854, -2313}, server said []",
+        "teleport to world 51 {4742, -852, -2339}: now at {4744, -851, -2339}, server said []",
+        "teleport to world 51 {4777, -850, -2335}: now at {4779, -849, -2335}, server said []",
+        "teleport to world 51 {4791, -868, -2068}: now at {4793, -867, -2068}, server said []",
+        "teleport to world 51 {4777, -874, -2030}: now at {4779, -873, -2030}, server said []",
+        "teleport to world 51 {4765, -875, -2020}: now at {4767, -874, -2020}, server said []",
+        "teleport to world 51 {4739, -878, -2254}: now at {4741, -877, -2254}, server said []",
+        "teleport to world 51 {4797, -869, -2027}: now at {4799, -868, -2027}, server said []",
+        "teleport to world 51 {4751, -858, -2303}: now at {4753, -857, -2303}, server said []",
+        "teleport to world 51 {4736, -857, -2313}: now at {4738, -856, -2313}, server said []",
+        "teleport to world 51 {4775, -855, -2313}: now at {4777, -854, -2313}, server said []",
+        "teleport to world 51 {4742, -852, -2339}: now at {4744, -851, -2339}, server said []",
+        "teleport to world 51 {4777, -850, -2335}: now at {4779, -849, -2335}, server said []",
+        "teleport to world 51 {4791, -868, -2068}: now at {4793, -867, -2068}, server said []",
+        "teleport to world 51 {4777, -874, -2030}: now at {4779, -873, -2030}, server said []",
+        "teleport to world 51 {4765, -875, -2020}: now at {4767, -874, -2020}, server said []",
+        "teleport to world 51 {4739, -878, -2254}: now at {4741, -877, -2254}, server said []",
+        "teleport to world 51 {4797, -869, -2027}: now at {4799, -868, -2027}, server said []",
+        "teleport to world 51 {4751, -858, -2303}: now at {4753, -857, -2303}, server said []",
+        "teleport to world 51 {4736, -857, -2313}: now at {4738, -856, -2313}, server said []",
+        "teleport to world 51 {4690, -859, -2128}: now at {4692, -858, -2128}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -1821,7 +2114,7 @@
       "objectives": [],
       "faction": "exile",
       "quest": 5204,
-      "duration_s": 7.3,
+      "duration_s": 7.5,
       "checks": [
         {
           "name": "accept",
@@ -1844,7 +2137,8 @@
       "notes": [
         "teleport to world 51 {4774, -834, -2607}: now at {4776, -833, -2607}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -1876,12 +2170,12 @@
       ],
       "faction": "exile",
       "quest": 5306,
-      "duration_s": 21.2,
+      "duration_s": 26.9,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Kit Brinny (19203)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -1897,15 +2191,18 @@
       "seeded": [
         4759
       ],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 51 {4629, -848, -2367}: now at {4631, -847, -2367}, server said []",
-        "teleport to world 51 {4522, -836, -2369}: now at {4524, -835, -2369}, server said []",
-        "teleport to world 51 {4737, -856, -2320}: now at {4739, -855, -2320}, server said []",
-        "teleport to world 51 {4513, -830, -2393}: now at {4515, -829, -2393}, server said []",
+        "teleport to world 51 {4907, -922, -3416}: now at {4909, -921, -3416}, server said []",
+        "teleport to world 51 {4879, -922, -3403}: now at {4881, -921, -3403}, server said []",
+        "teleport to world 51 {4932, -909, -3405}: now at {4934, -908, -3405}, server said []",
+        "teleport to world 51 {4938, -914, -3386}: now at {4940, -913, -3386}, server said []",
+        "teleport to world 51 {4985, -897, -3405}: now at {4987, -896, -3405}, server said []",
+        "teleport to world 51 {4965, -909, -3370}: now at {4967, -908, -3370}, server said []",
         "teleport to world 51 {4629, -848, -2367}: now at {4631, -847, -2367}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -1937,7 +2234,7 @@
       ],
       "faction": "exile",
       "quest": 9093,
-      "duration_s": 13.2,
+      "duration_s": 15.3,
       "checks": [
         {
           "name": "accept",
@@ -1959,9 +2256,11 @@
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
         "teleport to world 51 {6280, -867, -3086}: now at {6282, -866, -3086}, server said []",
-        "teleport to world 51 {4297, -664, -1644}: now at {4299, -663, -1644}, server said []"
+        "teleport to world 51 {4297, -664, -1644}: now at {4299, -663, -1644}, server said []",
+        "teleport to world 51 {4323, -667, -1639}: now at {4325, -666, -1639}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -1971,7 +2270,7 @@
       "objectives": [],
       "faction": "exile",
       "quest": 9459,
-      "duration_s": 9.4,
+      "duration_s": 9.8,
       "checks": [
         {
           "name": "accept",
@@ -1995,7 +2294,8 @@
         "teleport to world 51 {3979, -788, -2348}: now at {3981, -787, -2348}, server said []",
         "teleport to world 51 {4108, -803, -2337}: now at {4110, -802, -2337}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -2005,7 +2305,7 @@
       "objectives": [],
       "faction": "exile",
       "quest": 4744,
-      "duration_s": 9.4,
+      "duration_s": 9.8,
       "checks": [
         {
           "name": "accept",
@@ -2031,7 +2331,8 @@
         "teleport to world 51 {5194, -886, -2324}: now at {5196, -885, -2324}, server said []",
         "teleport to world 51 {5135, -909, -2018}: now at {5137, -908, -2018}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -2087,7 +2388,7 @@
             {
               "name": "no_double_count",
               "status": "pass",
-              "detail": "a second activation of the same unit (17420) did not count (1 -> 1)"
+              "detail": "a second activation of the same unit (17419) did not count (1 -> 1)"
             }
           ]
         },
@@ -2110,7 +2411,7 @@
       ],
       "faction": "exile",
       "quest": 4745,
-      "duration_s": 48.0,
+      "duration_s": 56.1,
       "checks": [
         {
           "name": "accept",
@@ -2133,11 +2434,17 @@
       "notes": [
         "teleport to world 51 {5135, -909, -2018}: now at {5137, -908, -2018}, server said []",
         "teleport to world 51 {5106, -910, -2023}: now at {5108, -909, -2023}, server said []",
+        "teleport to world 51 {5098, -909, -2002}: now at {5100, -908, -2002}, server said []",
+        "teleport to world 51 {5091, -911, -2041}: now at {5093, -910, -2041}, server said []",
+        "teleport to world 51 {5085, -908, -2019}: now at {5087, -907, -2019}, server said []",
+        "teleport to world 51 {5085, -908, -2012}: now at {5087, -907, -2012}, server said []",
+        "teleport to world 51 {5098, -910, -2022}: now at {5100, -909, -2022}, server said []",
         "teleport to world 51 {5073, -908, -2036}: now at {5075, -907, -2036}, server said []",
-        "teleport to world 51 {5086, -909, -1990}: now at {5088, -908, -1990}, server said []",
+        "teleport to world 51 {5070, -908, -2001}: now at {5072, -907, -2001}, server said []",
         "teleport to world 51 {5144, -906, -1984}: now at {5146, -905, -1984}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -2169,7 +2476,7 @@
       ],
       "faction": "exile",
       "quest": 4746,
-      "duration_s": 22.2,
+      "duration_s": 25.5,
       "checks": [
         {
           "name": "accept",
@@ -2194,12 +2501,14 @@
       "notes": [
         "teleport to world 51 {5053, -906, -2037}: now at {5055, -905, -2037}, server said []",
         "teleport to world 51 {4984, -888, -2106}: now at {4986, -887, -2106}, server said []",
+        "teleport to world 51 {4975, -887, -2100}: now at {4977, -886, -2100}, server said []",
         "teleport to world 51 {4953, -885, -2059}: now at {4955, -884, -2059}, server said []",
         "teleport to world 51 {5174, -897, -1955}: now at {5176, -896, -1955}, server said []",
         "teleport to world 51 {4912, -876, -2043}: now at {4914, -875, -2043}, server said []",
         "teleport to world 51 {5053, -906, -2037}: now at {5055, -905, -2037}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -2214,12 +2523,12 @@
           "status": "pass",
           "type": 32,
           "text": "Collect $(vitem=305)",
-          "plan": "activate",
+          "plan": "mixed",
           "checks": [
             {
               "name": "progress",
               "status": "pass",
-              "detail": "8 of 8 after 24 activates"
+              "detail": "8 of 8 after 8 activates"
             },
             {
               "name": "progress_update",
@@ -2236,7 +2545,7 @@
       ],
       "faction": "exile",
       "quest": 4747,
-      "duration_s": 132.7,
+      "duration_s": 97.3,
       "checks": [
         {
           "name": "accept",
@@ -2260,25 +2569,18 @@
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
         "teleport to world 51 {5109, -908, -1961}: now at {5111, -907, -1961}, server said []",
-        "teleport to world 51 {5144, -897, -1913}: now at {5146, -896, -1913}, server said []",
-        "teleport to world 51 {5174, -897, -1955}: now at {5176, -896, -1955}, server said []",
         "teleport to world 51 {5189, -902, -1894}: now at {5191, -901, -1894}, server said []",
+        "teleport to world 51 {5203, -898, -1904}: now at {5205, -897, -1904}, server said []",
         "teleport to world 51 {5225, -888, -1953}: now at {5227, -887, -1953}, server said []",
-        "teleport to world 51 {5160, -901, -1852}: now at {5162, -900, -1852}, server said []",
         "teleport to world 51 {5199, -899, -1878}: now at {5201, -898, -1878}, server said []",
         "teleport to world 51 {5225, -895, -1920}: now at {5227, -894, -1920}, server said []",
-        "teleport to world 51 {5200, -892, -1876}: now at {5202, -891, -1876}, server said []",
-        "teleport to world 51 {5223, -894, -1901}: now at {5225, -893, -1901}, server said []",
-        "teleport to world 51 {5172, -899, -1846}: now at {5225, -893, -1901}, server said [\"\"]",
-        "teleport to world 51 {4992, -896, -2030}: now at {4994, -895, -2030}, server said []",
-        "teleport to world 51 {5249, -887, -1965}: now at {5251, -886, -1965}, server said []",
+        "teleport to world 51 {5233, -894, -1905}: now at {5235, -893, -1905}, server said []",
         "teleport to world 51 {5219, -898, -1868}: now at {5221, -897, -1868}, server said []",
-        "teleport to world 51 {5240, -893, -1899}: now at {5242, -892, -1899}, server said []",
-        "teleport to world 51 {5214, -897, -1861}: now at {5216, -896, -1861}, server said []",
         "teleport to world 51 {5241, -894, -1895}: now at {5243, -893, -1895}, server said []",
-        "teleport to world 51 {5109, -908, -1961}: now at {5111, -907, -1961}, server said []"
+        "teleport to world 51 {5109, -908, -1961}: now at {5243, -893, -1895}, server said [\"\"]"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -2315,7 +2617,7 @@
       ],
       "faction": "exile",
       "quest": 4748,
-      "duration_s": 24.9,
+      "duration_s": 38.2,
       "checks": [
         {
           "name": "accept",
@@ -2343,9 +2645,11 @@
         "teleport to world 51 {5164, -905, -1931}: now at {5166, -904, -1931}, server said []",
         "teleport to world 51 {5212, -891, -1948}: now at {5214, -890, -1948}, server said []",
         "teleport to world 51 {5116, -905, -1912}: now at {5118, -904, -1912}, server said []",
+        "teleport to world 51 {5125, -905, -1909}: now at {5127, -904, -1909}, server said []",
         "teleport to world 51 {5135, -909, -2018}: now at {5137, -908, -2018}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -2377,7 +2681,7 @@
       ],
       "faction": "exile",
       "quest": 4749,
-      "duration_s": 13.2,
+      "duration_s": 15.4,
       "checks": [
         {
           "name": "accept",
@@ -2402,9 +2706,11 @@
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
         "teleport to world 51 {5135, -909, -2018}: now at {5137, -908, -2018}, server said []",
+        "teleport to world 51 {5126, -910, -2039}: now at {5128, -909, -2039}, server said []",
         "teleport to world 51 {5194, -886, -2324}: now at {5196, -885, -2324}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -2478,7 +2784,7 @@
       ],
       "faction": "exile",
       "quest": 4753,
-      "duration_s": 36.7,
+      "duration_s": 49.5,
       "checks": [
         {
           "name": "accept",
@@ -2503,14 +2809,17 @@
       "notes": [
         "teleport to world 51 {5183, -888, -2302}: now at {5185, -887, -2302}, server said []",
         "teleport to world 51 {5097, -893, -2528}: now at {5099, -892, -2528}, server said []",
+        "teleport to world 51 {5093, -894, -2551}: now at {5095, -893, -2551}, server said []",
         "teleport to world 51 {5212, -1028, -2528}: now at {5214, -1027, -2528}, server said []",
         "teleport to world 51 {5101, -1036, -2514}: now at {5103, -1035, -2514}, server said []",
+        "teleport to world 51 {5104, -1040, -2523}: now at {5106, -1039, -2523}, server said []",
         "teleport to world 51 {5070, -901, -2433}: now at {5072, -900, -2433}, server said []",
         "teleport to world 51 {5073, -903, -2335}: now at {5075, -902, -2335}, server said []",
         "teleport to world 51 {5127, -896, -2325}: now at {5129, -895, -2325}, server said []",
         "teleport to world 51 {5183, -888, -2302}: now at {5185, -887, -2302}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -2589,12 +2898,12 @@
       ],
       "faction": "exile",
       "quest": 4755,
-      "duration_s": 34.6,
+      "duration_s": 38.2,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Sergeant Kara (18843)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -2610,14 +2919,17 @@
       "seeded": [
         4926
       ],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 51 {5195, -886, -2320}: now at {5197, -885, -2320}, server said []",
         "teleport to world 51 {5128, -893, -2620}: now at {5130, -892, -2620}, server said []",
+        "teleport to world 51 {5123, -892, -2619}: now at {5125, -891, -2619}, server said []",
+        "teleport to world 51 {5115, -891, -2615}: now at {5117, -890, -2615}, server said []",
         "teleport to world 51 {5098, -894, -2589}: now at {5100, -893, -2589}, server said []",
+        "teleport to world 51 {5118, -894, -2594}: now at {5120, -893, -2594}, server said []",
         "teleport to world 51 {5211, -884, -2336}: now at {5213, -883, -2336}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -2675,12 +2987,12 @@
       ],
       "faction": "exile",
       "quest": 4756,
-      "duration_s": 39.3,
+      "duration_s": 45.1,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Sergeant Kara (17946)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -2694,19 +3006,23 @@
         }
       ],
       "seeded": [],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 51 {5211, -884, -2336}: now at {5213, -883, -2336}, server said []",
-        "teleport to world 51 {5103, -894, -2564}: now at {5105, -893, -2564}, server said []",
-        "teleport to world 51 {5119, -893, -2626}: now at {5121, -892, -2626}, server said []",
-        "teleport to world 51 {5121, -893, -2594}: now at {5123, -892, -2594}, server said []",
-        "teleport to world 51 {5098, -894, -2658}: now at {5100, -893, -2658}, server said []",
+        "teleport to world 51 {5051, -897, -2679}: now at {5053, -896, -2679}, server said []",
+        "teleport to world 51 {5083, -895, -2658}: now at {5085, -894, -2658}, server said []",
+        "teleport to world 51 {5058, -896, -2646}: now at {5060, -895, -2646}, server said []",
+        "teleport to world 51 {5116, -894, -2667}: now at {5118, -893, -2667}, server said []",
+        "teleport to world 51 {5129, -896, -2668}: now at {5131, -895, -2668}, server said []",
+        "teleport to world 51 {5099, -894, -2660}: now at {5101, -893, -2660}, server said []",
+        "teleport to world 51 {5106, -899, -2696}: now at {5108, -898, -2696}, server said []",
+        "teleport to world 51 {5102, -899, -2695}: now at {5104, -898, -2695}, server said []",
         "teleport to world 51 {5211, -884, -2336}: now at {5213, -883, -2336}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
-      "status": "fail",
+      "status": "pass",
       "level": 15,
       "title": "Fire Brigade",
       "zone": "galeras",
@@ -2715,15 +3031,15 @@
           "count": 5,
           "id": 6619,
           "index": 0,
-          "status": "fail",
+          "status": "pass",
           "type": 5,
           "text": "Extinguish fires on citizens and buildings",
           "plan": "activate",
           "checks": [
             {
               "name": "progress",
-              "status": "fail",
-              "detail": "2 of 5 after 2 activates (ran out of targets: 2 spawn places, 2 had a live unit to use; each unit once)"
+              "status": "pass",
+              "detail": "5 of 5 after 5 activates"
             },
             {
               "name": "progress_update",
@@ -2740,7 +3056,7 @@
       ],
       "faction": "exile",
       "quest": 4757,
-      "duration_s": 13.1,
+      "duration_s": 37.8,
       "checks": [
         {
           "name": "accept",
@@ -2749,13 +3065,13 @@
         },
         {
           "name": "achieved",
-          "status": "fail",
-          "detail": "quest still in state 1 after the objectives (progress 2)"
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
         },
         {
           "name": "turn_in",
-          "status": "skipped",
-          "detail": "quest not achieved"
+          "status": "pass",
+          "detail": "quest turned in"
         }
       ],
       "seeded": [
@@ -2764,32 +3080,84 @@
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
         "teleport to world 51 {5169, -887, -2326}: now at {5171, -886, -2326}, server said []",
-        "teleport to world 51 {5069, -903, -2402}: now at {5071, -902, -2402}, server said []"
+        "teleport to world 51 {5069, -903, -2402}: now at {5071, -902, -2402}, server said []",
+        "teleport to world 51 {5078, -903, -2413}: now at {5080, -902, -2413}, server said []",
+        "teleport to world 51 {5056, -903, -2406}: now at {5058, -902, -2406}, server said []",
+        "teleport to world 51 {5069, -903, -2425}: now at {5071, -902, -2425}, server said []",
+        "teleport to world 51 {5056, -903, -2420}: now at {5058, -902, -2420}, server said []",
+        "teleport to world 51 {5169, -887, -2326}: now at {5171, -886, -2326}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
-      "status": "fail",
+      "status": "pass",
       "level": 15,
       "title": "Target This",
       "zone": "galeras",
-      "objectives": [],
+      "objectives": [
+        {
+          "count": 6,
+          "id": 6628,
+          "index": 0,
+          "status": "pass",
+          "type": 14,
+          "text": "Plant $m(creature=20228)",
+          "plan": "activate",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "6 of 6 after 6 activates"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            },
+            {
+              "name": "no_double_count",
+              "status": "pass",
+              "detail": "a second activation of the same unit (20227) did not count (1 -> 1)"
+            }
+          ]
+        }
+      ],
       "faction": "exile",
       "quest": 4758,
-      "duration_s": 18.9,
+      "duration_s": 41.5,
       "checks": [
         {
           "name": "accept",
-          "status": "fail",
-          "detail": "no ServerQuestStateChange Accepted from Target Dummy (20228); the quest log's own check says :prerequisites (level 15, prerequisite quests [], prerequisite 6600); the server logged: [Quest] Character 3014 accept 4758 refused: :prerequisites; the zone has the player at {5289, -866, -2352}, the bot thinks {5289, -866, -2352}, world 51; creatures within 200: 198, givers among them: [{20228, {5283, -866, -2369}, nil}, {20228, {5287, -867, -2352}, nil}, {20228, {5297, -866, -2337}, nil}, {20228, {5304, -866, -2389}, nil}]; the giver stood at {5287, -867, -2352} (spawn {5287, -867, -2352}); packets since the interaction: server_dialog_startx1; teleport to world 51 {5287, -867, -2352}: now at {5289, -866, -2352}, server said []"
+          "status": "pass",
+          "detail": "accepted by communicator"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
         }
       ],
-      "seeded": [],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
-      "notes": [
-        "teleport to world 51 {5287, -867, -2352}: now at {5289, -866, -2352}, server said []"
+      "seeded": [
+        4926
       ],
-      "server_problems": []
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
+      "notes": [
+        "teleport to world 51 {5202, -793, -2506}: now at {5204, -792, -2506}, server said []",
+        "teleport to world 51 {5240, -802, -2520}: now at {5242, -801, -2520}, server said []",
+        "teleport to world 51 {5145, -819, -2477}: now at {5147, -818, -2477}, server said []",
+        "teleport to world 51 {5221, -793, -2494}: now at {5223, -792, -2494}, server said []",
+        "teleport to world 51 {5302, -826, -2523}: now at {5304, -825, -2523}, server said []",
+        "teleport to world 51 {5285, -797, -2504}: now at {5287, -796, -2504}, server said []",
+        "teleport to world 51 {5183, -888, -2302}: now at {5185, -887, -2302}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -2799,7 +3167,7 @@
       "objectives": [],
       "faction": "exile",
       "quest": 4816,
-      "duration_s": 9.4,
+      "duration_s": 9.8,
       "checks": [
         {
           "name": "accept",
@@ -2823,7 +3191,8 @@
         "teleport to world 51 {5319, -888, -1796}: now at {5321, -887, -1796}, server said []",
         "teleport to world 51 {5196, -885, -2313}: now at {5198, -884, -2313}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "skipped",
@@ -2844,7 +3213,8 @@
       "seeded": [],
       "accept_method": null,
       "notes": [],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -2897,7 +3267,7 @@
       ],
       "faction": "exile",
       "quest": 4926,
-      "duration_s": 18.8,
+      "duration_s": 19.3,
       "checks": [
         {
           "name": "accept",
@@ -2921,11 +3291,12 @@
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
         "teleport to world 51 {5183, -888, -2302}: now at {5185, -887, -2302}, server said []",
-        "teleport to world 51 {5245, -882, -2349}: now at {5247, -881, -2349}, server said []",
+        "teleport to world 51 {5248, -882, -2349}: now at {5250, -881, -2349}, server said []",
         "teleport to world 51 {5236, -771, -2410}: now at {5238, -770, -2410}, server said []",
         "teleport to world 51 {5195, -886, -2320}: now at {5197, -885, -2320}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -2978,12 +3349,12 @@
       ],
       "faction": "exile",
       "quest": 4961,
-      "duration_s": 16.8,
+      "duration_s": 17.5,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Sergeant Kara (17946)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -2997,13 +3368,14 @@
         }
       ],
       "seeded": [],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 51 {5211, -884, -2336}: now at {5213, -883, -2336}, server said []",
         "teleport to world 51 {5100, -891, -2639}: now at {5102, -890, -2639}, server said []",
+        "teleport to world 51 {5114, -893, -2641}: now at {5116, -892, -2641}, server said []",
         "teleport to world 51 {5211, -884, -2336}: now at {5213, -883, -2336}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -3018,7 +3390,7 @@
           "status": "pass",
           "type": 32,
           "text": "Collect $m(vitem=402)",
-          "plan": "activate",
+          "plan": "mixed",
           "checks": [
             {
               "name": "progress",
@@ -3040,7 +3412,7 @@
       ],
       "faction": "exile",
       "quest": 4980,
-      "duration_s": 38.7,
+      "duration_s": 38.2,
       "checks": [
         {
           "name": "accept",
@@ -3069,7 +3441,8 @@
         "teleport to world 51 {5269, -810, -2513}: now at {5271, -809, -2513}, server said []",
         "teleport to world 51 {5320, -868, -2358}: now at {5322, -867, -2358}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -3117,7 +3490,7 @@
       ],
       "faction": "exile",
       "quest": 4985,
-      "duration_s": 13.0,
+      "duration_s": 13.6,
       "checks": [
         {
           "name": "accept",
@@ -3142,7 +3515,8 @@
         "teleport to world 51 {4621, -856, -2737}: now at {4623, -855, -2737}, server said []",
         "teleport to world 51 {5183, -888, -2302}: now at {5185, -887, -2302}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "skipped",
@@ -3163,7 +3537,8 @@
       "seeded": [],
       "accept_method": null,
       "notes": [],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -3216,7 +3591,91 @@
       ],
       "faction": "exile",
       "quest": 5124,
-      "duration_s": 21.1,
+      "duration_s": 24.7,
+      "checks": [
+        {
+          "name": "accept",
+          "status": "pass",
+          "detail": "accepted by communicator"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
+        }
+      ],
+      "seeded": [
+        5207
+      ],
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
+      "notes": [
+        "teleport to world 51 {5077, -904, -2281}: now at {5079, -903, -2281}, server said []",
+        "teleport to world 51 {5050, -903, -2292}: now at {5052, -902, -2292}, server said []",
+        "teleport to world 51 {5043, -903, -2286}: now at {5045, -902, -2286}, server said []",
+        "teleport to world 51 {5042, -901, -2276}: now at {5044, -900, -2276}, server said []",
+        "teleport to world 51 {5036, -906, -2329}: now at {5038, -905, -2329}, server said []",
+        "teleport to world 51 {5183, -888, -2302}: now at {5185, -887, -2302}, server said []"
+      ],
+      "server_problems": [],
+      "coverage_skip": null
+    },
+    {
+      "status": "pass",
+      "level": 15,
+      "title": "Check on Windward Notch",
+      "zone": "galeras",
+      "objectives": [
+        {
+          "count": 1,
+          "id": 7392,
+          "index": 0,
+          "status": "pass",
+          "type": 17,
+          "text": "Travel to Windward Notch",
+          "plan": "zone",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 (entering zone 1037)"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        },
+        {
+          "count": 5,
+          "id": 7393,
+          "index": 1,
+          "status": "pass",
+          "type": 32,
+          "text": "Retrieve Stolen Goods from Dominion forces in Windward Notch",
+          "plan": "mixed",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "5 of 5 after 5 kills"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
+      "faction": "exile",
+      "quest": 5136,
+      "duration_s": 24.2,
       "checks": [
         {
           "name": "accept",
@@ -3235,40 +3694,19 @@
         }
       ],
       "seeded": [
-        5207
+        4926
       ],
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
         "teleport to world 51 {5183, -888, -2302}: now at {5185, -887, -2302}, server said []",
-        "teleport to world 51 {5077, -904, -2281}: now at {5079, -903, -2281}, server said []",
-        "teleport to world 51 {5050, -903, -2292}: now at {5052, -902, -2292}, server said []",
-        "teleport to world 51 {5036, -906, -2329}: now at {5038, -905, -2329}, server said []",
+        "teleport to world 51 {5221, -921, -2640}: now at {5223, -920, -2640}, server said []",
+        "teleport to world 51 {5241, -921, -2641}: now at {5243, -920, -2641}, server said []",
+        "teleport to world 51 {5232, -921, -2657}: now at {5234, -920, -2657}, server said []",
+        "teleport to world 51 {5207, -921, -2626}: now at {5209, -920, -2626}, server said []",
         "teleport to world 51 {5183, -888, -2302}: now at {5185, -887, -2302}, server said []"
       ],
-      "server_problems": []
-    },
-    {
-      "status": "fail",
-      "level": 15,
-      "title": "Check on Windward Notch",
-      "zone": "galeras",
-      "objectives": [],
-      "faction": "exile",
-      "quest": 5136,
-      "duration_s": 18.9,
-      "checks": [
-        {
-          "name": "accept",
-          "status": "fail",
-          "detail": "no ServerQuestStateChange Accepted from Mayor Crofton (17553); the quest log's own check says :prerequisites (level 15, prerequisite quests [], prerequisite 7228); the server logged: [Quest] Character 3023 accept 5136 refused: :prerequisites; the zone has the player at {5185, -887, -2302}, the bot thinks {5185, -887, -2302}, world 51; creatures within 200: 228, givers among them: [{17553, {5183, -888, -2302}, nil}]; the giver stood at {5183, -888, -2302} (spawn {5183, -888, -2302}); packets since the interaction: server_dialog_startx1; teleport to world 51 {5183, -888, -2302}: now at {5185, -887, -2302}, server said []"
-        }
-      ],
-      "seeded": [],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
-      "notes": [
-        "teleport to world 51 {5183, -888, -2302}: now at {5185, -887, -2302}, server said []"
-      ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -3300,12 +3738,12 @@
       ],
       "faction": "exile",
       "quest": 5159,
-      "duration_s": 23.1,
+      "duration_s": 24.9,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Jed Nibben (17424)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -3321,16 +3759,17 @@
       "seeded": [
         4745
       ],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 51 {5135, -909, -2018}: now at {5137, -908, -2018}, server said []",
-        "teleport to world 51 {5183, -887, -2050}: now at {5185, -886, -2050}, server said []",
-        "teleport to world 51 {5157, -889, -2100}: now at {5159, -888, -2100}, server said []",
-        "teleport to world 51 {5205, -887, -2070}: now at {5207, -886, -2070}, server said []",
-        "teleport to world 51 {5183, -889, -2119}: now at {5185, -888, -2119}, server said []",
+        "teleport to world 51 {4863, -884, -2267}: now at {4865, -883, -2267}, server said []",
+        "teleport to world 51 {4914, -894, -2276}: now at {4916, -893, -2276}, server said []",
+        "teleport to world 51 {4933, -889, -2238}: now at {4935, -888, -2238}, server said []",
+        "teleport to world 51 {5007, -883, -2227}: now at {5009, -882, -2227}, server said []",
+        "teleport to world 51 {5021, -880, -2225}: now at {5023, -879, -2225}, server said []",
         "teleport to world 51 {5135, -909, -2018}: now at {5137, -908, -2018}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -3340,7 +3779,7 @@
       "objectives": [],
       "faction": "exile",
       "quest": 5205,
-      "duration_s": 7.3,
+      "duration_s": 7.6,
       "checks": [
         {
           "name": "accept",
@@ -3363,7 +3802,8 @@
       "notes": [
         "teleport to world 51 {5117, -892, -2610}: now at {5119, -891, -2610}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -3373,7 +3813,7 @@
       "objectives": [],
       "faction": "exile",
       "quest": 5206,
-      "duration_s": 7.3,
+      "duration_s": 7.6,
       "checks": [
         {
           "name": "accept",
@@ -3396,7 +3836,8 @@
       "notes": [
         "teleport to world 51 {4695, -829, -2044}: now at {4697, -828, -2044}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -3426,19 +3867,19 @@
             {
               "name": "no_double_count",
               "status": "pass",
-              "detail": "a second activation of the same unit (21039) did not count (1 -> 1)"
+              "detail": "a second activation of the same unit (21053) did not count (1 -> 1)"
             }
           ]
         }
       ],
       "faction": "exile",
       "quest": 5207,
-      "duration_s": 24.5,
+      "duration_s": 36.6,
       "checks": [
         {
           "name": "accept",
           "status": "pass",
-          "detail": "accepted from Mayor Crofton (17553)"
+          "detail": "accepted by communicator"
         },
         {
           "name": "achieved",
@@ -3452,16 +3893,17 @@
         }
       ],
       "seeded": [],
-      "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
+      "accept_method": "communicator ClientCommunicatorAction + ClientQuestAccept",
       "notes": [
-        "teleport to world 51 {5183, -888, -2302}: now at {5185, -887, -2302}, server said []",
-        "teleport to world 51 {5115, -898, -2323}: now at {5117, -897, -2323}, server said []",
-        "teleport to world 51 {5135, -899, -2358}: now at {5137, -898, -2358}, server said []",
-        "teleport to world 51 {5093, -902, -2331}: now at {5095, -901, -2331}, server said []",
-        "teleport to world 51 {5112, -899, -2371}: now at {5114, -898, -2371}, server said []",
+        "teleport to world 51 {5085, -895, -2475}: now at {5087, -894, -2475}, server said []",
+        "teleport to world 51 {5079, -901, -2450}: now at {5081, -900, -2450}, server said []",
+        "teleport to world 51 {5077, -901, -2444}: now at {5079, -900, -2444}, server said []",
+        "teleport to world 51 {5103, -899, -2443}: now at {5105, -898, -2443}, server said []",
+        "teleport to world 51 {5040, -903, -2407}: now at {5042, -902, -2407}, server said []",
         "teleport to world 51 {5183, -888, -2302}: now at {5185, -887, -2302}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "pass",
@@ -3471,7 +3913,7 @@
       "objectives": [],
       "faction": "exile",
       "quest": 5259,
-      "duration_s": 9.4,
+      "duration_s": 9.8,
       "checks": [
         {
           "name": "accept",
@@ -3497,7 +3939,8 @@
         "teleport to world 51 {5211, -884, -2336}: now at {5213, -883, -2336}, server said []",
         "teleport to world 51 {5085, -875, -2919}: now at {5087, -874, -2919}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
       "status": "skipped",
@@ -3518,30 +3961,68 @@
       "seeded": [],
       "accept_method": null,
       "notes": [],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     },
     {
-      "status": "fail",
+      "status": "pass",
       "level": 15,
       "title": "WANTED: Stickypaw [GROUP 2+]",
       "zone": "galeras",
-      "objectives": [],
+      "objectives": [
+        {
+          "count": 1,
+          "id": 13115,
+          "index": 0,
+          "status": "pass",
+          "type": 32,
+          "text": "Kill $(creature=17660)",
+          "plan": "mixed",
+          "checks": [
+            {
+              "name": "progress",
+              "status": "pass",
+              "detail": "1 of 1 after 1 kills"
+            },
+            {
+              "name": "progress_update",
+              "status": "pass",
+              "detail": "ServerQuestObjectiveUpdate received"
+            }
+          ]
+        }
+      ],
       "faction": "exile",
       "quest": 7120,
-      "duration_s": 18.9,
+      "duration_s": 13.8,
       "checks": [
         {
           "name": "accept",
-          "status": "fail",
-          "detail": "no ServerQuestStateChange Accepted from Bounty Board (19438); the quest log's own check says :prerequisites (level 15, prerequisite quests [], prerequisite 30601); the server logged: [Quest] Character 3030 accept 7120 refused: :prerequisites; the zone has the player at {5147, -904, -2001}, the bot thinks {5147, -904, -2001}, world 51; creatures within 200: 287, givers among them: [{19438, {5145, -905, -2001}, nil}]; the giver stood at {5145, -905, -2001} (spawn {5145, -905, -2001}); packets since the interaction: server_dialog_startx1; teleport to world 51 {5145, -905, -2001}: now at {5147, -904, -2001}, server said []"
+          "status": "pass",
+          "detail": "accepted from Bounty Board (19438)"
+        },
+        {
+          "name": "achieved",
+          "status": "pass",
+          "detail": "every objective complete: the quest is achieved"
+        },
+        {
+          "name": "turn_in",
+          "status": "pass",
+          "detail": "quest turned in"
         }
       ],
-      "seeded": [],
+      "seeded": [
+        4744
+      ],
       "accept_method": "giver ClientEntityInteract + ClientQuestAccept",
       "notes": [
-        "teleport to world 51 {5145, -905, -2001}: now at {5147, -904, -2001}, server said []"
+        "teleport to world 51 {5145, -905, -2001}: now at {5147, -904, -2001}, server said []",
+        "teleport to world 51 {5085, -906, -1857}: now at {5087, -905, -1857}, server said []",
+        "teleport to world 51 {5109, -908, -1961}: now at {5111, -907, -1961}, server said []"
       ],
-      "server_problems": []
+      "server_problems": [],
+      "coverage_skip": null
     }
   ]
 }
