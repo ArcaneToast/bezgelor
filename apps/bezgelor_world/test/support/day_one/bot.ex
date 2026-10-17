@@ -1672,7 +1672,7 @@ defmodule BezgelorWorld.DayOne.Bot do
   defp do_objective(s, quest, objective, index, {:mixed, use, fight}) do
     s = if use == [], do: s, else: use_for(s, quest, objective, index, use, :activate)
 
-    if fight != [] and progress_of(s, quest.id, index) < Info.max_progress(objective) do
+    if fight != [] and progress_of(s, quest.id, index) < BezgelorWorld.Quest.Info.max_progress(objective) do
       kill_for(s, quest, objective, index, fight)
     else
       s
