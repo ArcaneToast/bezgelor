@@ -115,7 +115,10 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
 
     # Objective marker (QuestObjective worldLocationsIdIndicator); 46004 gets one per marker
     assert [%{world_id: 990, position: [x3, _y3, z3]} | _] =
-             Enum.filter(DesignedSpawns.for_world(990), &(&1.creature_id == 46_004 and &1.label =~ "objective 9711 marker"))
+             Enum.filter(
+               DesignedSpawns.for_world(990),
+               &(&1.creature_id == 46_004 and &1.label =~ "objective 9711 marker")
+             )
 
     assert_in_delta x3, -533.88, 0.01
     assert_in_delta z3, -3572.42, 0.01
@@ -159,7 +162,12 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
     # six units go to the six members that had none, leaving the seventh to the captured spawn.
     members = [26_910, 26_932, 26_953, 26_917, 26_919, 26_911, 26_912]
 
-    placed = Enum.filter(DesignedSpawns.for_world(22), &(&1.quest_id == 6037 and &1.creature_id in members))
+    placed =
+      Enum.filter(
+        DesignedSpawns.for_world(22),
+        &(&1.quest_id == 6037 and &1.creature_id in members)
+      )
+
     assert length(placed) == 6
 
     unspawned = members -- [26_919]
