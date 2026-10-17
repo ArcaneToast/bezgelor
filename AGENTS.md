@@ -79,7 +79,7 @@ mix test apps/bezgelor_world/test/quest/zone_quest_test.exs:170   # one test
   Never hard-code a port.
 * **Global state.** Tests that look at all running zone instances clean up with
   `BezgelorWorld.TestHelpers.stop_all_instances/0` and poll with `wait_until/1` instead of sleeping.
-* **Parallel checkouts.** A git worktree under `worktrees/agent-<id>` gets its own test database
+* **Parallel checkouts.** A git worktree under `worktrees/agent-<id>` (any parent directory) gets its own test database
   (`bezgelor_test_<id>`, see `config/test.exs`); `MIX_TEST_PARTITION=_x` adds a further suffix. Concurrent runs
   on one database block each other's sandbox transactions.
 * **Timing.** Every app except `bezgelor_world` finishes in about a minute. The world suite takes minutes (many

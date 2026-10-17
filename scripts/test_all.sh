@@ -16,7 +16,7 @@
 #   * runs with MIX_ENV=test; if PostgreSQL answers on POSTGRES_HOST:POSTGRES_PORT
 #     (default localhost:5433) the :database tests run. The apps that use the database
 #     create and migrate the test database themselves (bezgelor_test; a git worktree
-#     under worktrees gets bezgelor_test_<id>, see config/test.exs)
+#     under worktrees/agent-<id> gets bezgelor_test_<id>, see config/test.exs)
 #   * detects the client oracle (BezgelorProtocol.ClientOracle): the WildStar client
 #     binary and the reverse-engineering workspace. Tests tagged :client_oracle run when
 #     it is present and are skipped by the suites themselves when it is not. --no-oracle

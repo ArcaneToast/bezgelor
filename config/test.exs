@@ -29,7 +29,7 @@ config :phoenix,
 # runs don't block on each other's sandbox transactions; `mix test` creates and
 # migrates it first (the per-app `test` aliases).
 worktree_suffix =
-  case Regex.run(~r{/\worktrees/agent-([0-9a-f]+)}, __DIR__) do
+  case Regex.run(~r{/worktrees/agent-([0-9a-f]+)}, __DIR__) do
     [_, id] -> "_" <> String.slice(id, 0, 10)
     _ -> ""
   end
