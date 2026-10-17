@@ -66,11 +66,55 @@ def nonempty(v):
 
 # -- data files ----------------------------------------------------------------------
 
+# The client's text, for a record that carries an id or a text id instead of a name: the data
+# files committed to the repository name a thing by its id (`name_text_id`, a creature id), and
+# BezgelorData.Names resolves it at load. Read lazily: the report needs the extracted tables.
+_TEXTS = None
+_CREATURES = None
+
+
+def client_texts():
+    global _TEXTS
+    if _TEXTS is None:
+        _TEXTS = json.load(open(os.path.join(DATA, 'texts.json')))['texts']
+    return _TEXTS
+
+
+def creature_text_ids():
+    global _CREATURES
+    if _CREATURES is None:
+        _CREATURES = {c['id']: c.get('name_text_id') for c in
+                      json.load(open(os.path.join(DATA, 'creatures.json')))['creatures']}
+    return _CREATURES
+
+
 def own_name(m):
     for k in ('name', 'ability', 'id', 'text', 'title'):
         v = m.get(k)
         if isinstance(v, (str, int)) and not isinstance(v, bool):
             return str(v)
+    # A name that is a text id (`{"text_id": N}` with an optional note), a `name_text_id` or a
+    # creature id: the client's text, as the server resolves it.
+    ref = m.get('name_ref')
+    if isinstance(ref, dict):
+        name = client_texts().get(str(ref.get('text_id')))
+        note = client_texts().get(str(ref.get('note_text_id'))) or ref.get('note')
+        if name:
+            return name + (' (%s)' % note if note else '')
+    if isinstance(m.get('name_text_id'), int) and m['name_text_id']:
+        name = client_texts().get(str(m['name_text_id']))
+        if name:
+            return name
+    return None
+
+
+def creature_name(m):
+    """The name of the creature a record places, from its `creature_id` (a designed spawn names its
+    creature only by that id); an inherited name still wins, so this is the walk's last resort."""
+    cid = m.get('creature_id')
+    if isinstance(cid, int) and not isinstance(cid, bool):
+        tid = creature_text_ids().get(cid)
+        return client_texts().get(str(tid)) if tid else None
     return None
 
 
@@ -81,7 +125,7 @@ def citation(m):
 
 def walk(o, path, name, basis, out):
     if isinstance(o, dict):
-        name = own_name(o) or name
+        name = own_name(o) or name or creature_name(o)
         for b in (o.get('basis'), citation(o)):
             if nonempty(b):
                 basis = b
