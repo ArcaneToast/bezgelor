@@ -1641,6 +1641,21 @@ and why.
   to tune if a legitimate pair is ever lost). The tool's own check only counts
   live spawns: an object spawn the zone never makes (the Fire Suppressor 30875
   is entity type 9) does not hold a designed one back.
+- **No designed unit stands within a metre of any other unit, of whatever
+  creature** (2026-10-17): the generator's 1 m rule used to see only the same
+  creature, so units of different creatures could share a spot (69 designed
+  pairs and 44 designed-on-captured in the committed file, e.g. quests
+  7002/7003 in Alizar and 5959/5960 in Levian Bay). `place()` now refuses a
+  position within a metre of any unit the world has, the captured live spawns
+  of every creature and the designed units of every creature; the 40 m
+  same-creature spacing is unchanged. A refusal moves the unit to the next ring
+  slot of its own marker or location (`place_on`, one helper every rule uses),
+  and a single-point placement offsets onto a small ring around its point once
+  the point is taken, so no rule loses its unit to a taken spot. Basis: two
+  units in one place is wrong for any pair; a designed position is only good to
+  a metre. Status: designed. The file gains one top-up unit (activate 303 to
+  304); no quest loses its last designed unit for an objective, and the
+  coverage audit is unchanged (ok 746, blocked 53).
 - **A unit whose capture has no ActivePropId is sent without a world
   placement** (the Illium Field Assignment Terminal, 44700, whose capture
   predates the column): we cannot know if it stands on a prop of the client's
