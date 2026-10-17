@@ -1589,12 +1589,31 @@ and why.
   that range), so where the marker's radius is under 6 the ring can sit a few
   units outside it; the client radius is a generous hint, and the earlier
   placements did the same.
+- **An activation objective is topped up to its `count` on its own markers**
+  (2026-10-17, the coverage audit's `target_too_few_spawns`): a used unit
+  counts once until it respawns, so to have `count` distinct units alive the
+  world needs `count` live spawns of the objective's creatures. The capture (and
+  the rules above) may leave fewer than `count`; the tool places the missing
+  ones on the objective's markers (`worldLocationsIdIndicator00-03`), spread on
+  the same 3-to-12-unit ring, up to `count` in all (at most
+  **`MAX_SPAWNS_PER_OBJECTIVE`** = 12; a longer count is covered by the 60 s
+  respawn). Group members with no spawn yet go first, then members repeat in
+  order. A top-up is allowed near a spawn of the same creature (the 1 m check
+  still keeps the units apart); the 40 m spacing is for unrelated units. Only
+  objectives with a marker are topped up; one without is listed under
+  `unplaced` instead of guessing a position. Only the sweep's quests and worlds
+  without an instance spawn file, and only activate objectives (a kill target
+  respawns and is fought, not used once). Basis: the markers are where the
+  client draws the objective. Status: designed. The audit's
+  `target_too_few_spawns: activate` fell from 37 quests to 15 (the rest name no
+  marker in a spawned world or are instances the top-up cannot reach).
 - **Creatures with no location of their own are listed unplaced, not guessed**
   (`unplaced` in `designed_spawns.json`, each entry one creature in one role
   with its reason; 25202, 56166 and 75865 appear in two roles, and 24982,
   30903, 50949 and 67944 have a designed spawn in another role or quest). It
   breaks down as: objectives that name no map marker in a spawned world (9799,
-  30903, 54707, 57065, 67944); givers of quests with no followed-quest receiver location,
+  30903, 54707, 57065, 67944); activation objectives needing a top-up with no
+  marker either (18876, 25248, 25337); givers of quests with no followed-quest receiver location,
   not their own receiver and no objective marker (11285, 25088, 25202, 25811,
   41336, 53655, 53656, 53715, 53716, 53725, 53726, 53849, 53851, 56166, 75865);
   and receivers with no receiver location (13800, 24982, 25202, 26205, 31271,
@@ -1612,7 +1631,9 @@ and why.
   of two captures of the same creature and entity type within 5 cm
   (`BezgelorWorld.Zone.SpawnOverlap`), and logs each under `[Spawns]`;
   `test/semantics/spawn_overlap_test.exs` runs the same check over every world
-  so the data stays clean. Basis: a designed position comes from a quest
+  so the data stays clean. A top-up (above) is the one case a designed spawn
+  may stand near a captured or designed spawn of the same creature: only the
+  1 m rule applies to it, not the 40 m spacing. Basis: a designed position comes from a quest
   receiver location or map marker and is only good to a metre or so, while 156
   captured pairs 0.5 m apart exist and are separate units, and the four pairs
   at 0 m (tutorial worlds 3404 and 3460) are one unit captured twice

@@ -8,6 +8,7 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
 
   alias BezgelorWorld.DesignedSpawns
   alias BezgelorWorld.Quest.{Info, Relations}
+  alias BezgelorWorld.Sweep.Scope
   alias BezgelorWorld.Zone.Creatures
 
   test "Northern Wilds gets Scientist Lusk (12484), Bartol Sunward (12737) and the Signal Flares" do
@@ -26,11 +27,20 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
     end
   end
 
-  test "a designed spawn is never one the capture already has" do
+  test "a designed spawn never stands on a captured spawn of the same creature" do
     for {world, spawns} <- DesignedSpawns.all(), s <- spawns do
       {:ok, data} = BezgelorData.Store.get_creature_spawns(world)
-      captured = MapSet.new(data.creature_spawns, & &1.creature_id)
-      refute s.creature_id in captured, "creature #{s.creature_id} is captured in world #{world}"
+
+      near =
+        for sp <- data.creature_spawns, sp.creature_id == s.creature_id, do: sp.position
+
+      refute Enum.any?(near, fn p ->
+               Enum.zip(p, s.position)
+               |> Enum.map(fn {a, b} -> (a - b) * (a - b) end)
+               |> Enum.sum()
+               |> :math.sqrt() < 1.0
+             end),
+             "creature #{s.creature_id} is within a metre of a captured spawn in world #{world}"
     end
   end
 
@@ -105,7 +115,10 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
 
     # Objective marker (QuestObjective worldLocationsIdIndicator); 46004 gets one per marker
     assert [%{world_id: 990, position: [x3, _y3, z3]} | _] =
-             Enum.filter(DesignedSpawns.for_world(990), &(&1.creature_id == 46_004))
+             Enum.filter(
+               DesignedSpawns.for_world(990),
+               &(&1.creature_id == 46_004 and &1.label =~ "objective 9711 marker")
+             )
 
     assert_in_delta x3, -533.88, 0.01
     assert_in_delta z3, -3572.42, 0.01
@@ -126,5 +139,46 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
     assert 52_611 in DesignedSpawns.creature_ids(51)
     assert 33_803 in DesignedSpawns.creature_ids(1634)
     assert 32_560 in DesignedSpawns.creature_ids(22)
+  end
+
+  test "an activation objective is topped up to its count on its own marker (6170: 4 units of 16655)" do
+    # One captured unit of Pure Loftite Vein (16655) plus the three designed on objective 6170's
+    # single marker (WorldLocation2 20373); together the four distinct units the count needs.
+    assert length(Scope.places(16_655)) == 4
+
+    designed = Enum.filter(DesignedSpawns.for_world(51), &(&1.creature_id == 16_655))
+    assert length(designed) == 3
+
+    for s <- designed do
+      assert s.label =~ "top-up to count 4 for objective 6170"
+      # within the marker's own radius (12 units is the ring's cap)
+      assert_in_delta s.position |> Enum.at(0), 2964.434, 12.0
+      assert_in_delta s.position |> Enum.at(2), -4964.778, 12.0
+    end
+  end
+
+  test "a top-up places group members without a spawn first (9195: 7 units, unspawned members first)" do
+    # TargetGroup 4005 names seven members; only 26919 already had a spawn (one), so the top-up's
+    # six units go to the six members that had none, leaving the seventh to the captured spawn.
+    members = [26_910, 26_932, 26_953, 26_917, 26_919, 26_911, 26_912]
+
+    placed =
+      Enum.filter(
+        DesignedSpawns.for_world(22),
+        &(&1.quest_id == 6037 and &1.creature_id in members)
+      )
+
+    assert length(placed) == 6
+
+    unspawned = members -- [26_919]
+    assert Enum.map(placed, & &1.creature_id) |> Enum.sort() == Enum.sort(unspawned)
+    refute Enum.any?(placed, &(&1.creature_id == 26_919)), "the member that already had a spawn"
+
+    for s <- placed do
+      assert s.label =~ "top-up to count 7 for objective 9195"
+    end
+
+    # every member now has at least one live unit: the count needs seven distinct units
+    assert Enum.all?(members, fn cid -> Scope.places(cid) != [] end)
   end
 end
