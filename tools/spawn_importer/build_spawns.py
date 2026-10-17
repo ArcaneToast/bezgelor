@@ -34,9 +34,10 @@ Usage (from the repository root):
 
     python3 -I tools/spawn_importer/build_spawns.py [--out FILE] [--check [FILE]]
 
-`--nf-dir` says where the NexusForever checkout (or its WorldDatabase SQL) is;
-it defaults to `$NF_DIR` / `$XDG_DATA_HOME/bezgelor/nexusforever`, and the tool
-falls back to the committed SQL when that has no `.sql` files. Python 3.8+
+It reads the committed SQL (the pinned revision). `--nf-dir DIR` reads the
+WorldDatabase `.sql` files under DIR instead, for a re-import from a newer
+revision; it is never taken from the environment, because a NexusForever
+checkout at another revision would silently give a different file. Python 3.8+
 standard library only. Two runs give the same bytes.
 """
 
@@ -323,19 +324,12 @@ def check(data, against):
     return 1
 
 
-def default_nf_dir():
-    return os.environ.get("NF_DIR") or os.path.join(
-        os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share"),
-        "bezgelor", "nexusforever")
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--nf-dir", default=None,
-                        help="NexusForever checkout or WorldDatabase SQL dir "
-                             "(default $NF_DIR, else $XDG_DATA_HOME/bezgelor/nexusforever, "
-                             "else the committed tools/spawn_importer/nexusforever_sql)")
+                        help="WorldDatabase SQL dir for a re-import "
+                             "(default: the committed tools/spawn_importer/nexusforever_sql)")
     parser.add_argument("--out", default=str(DEFAULT_OUT),
                         help="output JSON (default: the committed creature_spawns.json)")
     parser.add_argument("--check", nargs="?", const=str(DEFAULT_OUT), default=None,
@@ -343,7 +337,7 @@ def main():
                              "and exit 1 on any difference")
     args = parser.parse_args()
 
-    sql_dir = sql_directory(args.nf_dir or default_nf_dir())
+    sql_dir = sql_directory(args.nf_dir)
     data = build(sql_dir)
 
     if args.check is not None:

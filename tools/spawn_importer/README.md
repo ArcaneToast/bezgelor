@@ -33,9 +33,9 @@ the JSON the server loads; the conversion, not the data, is ours.
 
 ## Where the SQL comes from
 
-`--nf-dir` is a NexusForever checkout or a directory of the WorldDatabase `.sql`
-files; it defaults to `$NF_DIR`, else `$XDG_DATA_HOME/bezgelor/nexusforever`,
-else the committed `nexusforever_sql/`. `nexusforever_converter.py download`
+The tool reads the committed `nexusforever_sql/` (revision 7397e7f). `--nf-dir DIR` reads the WorldDatabase
+`.sql` files under DIR instead, for a re-import from a newer revision (only when given: a checkout found through
+the environment could be at another revision). `nexusforever_converter.py download`
 fetches a fresh copy into an output directory of your choice.
 
 ## What each step does, in order
