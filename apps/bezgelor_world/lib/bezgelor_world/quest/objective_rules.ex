@@ -68,6 +68,10 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   @activate_target_group_checklist 14
   @unknown15 15
   @kill_target_group 16
+  # "Enter using the teleporter / vehicle / taxi": an EnterArea by riding
+  # something ("Enter Exo-Lab 79 using the Eldan Teleporter", "Use a Taxi
+  # Kiosk in Gallow to fly to Thayd"); credited like EnterArea, by arrival.
+  @enter_by_teleporter 17
   @talk_to_target_group 18
   @gather_resource 21
   @enter_area 22
@@ -212,7 +216,7 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   """
   def location_objective?(objective) do
     Map.get(objective, :locations, []) != [] and
-      (objective.type == @enter_area or
+      (objective.type in [@enter_area, @enter_by_teleporter] or
          (objective.type == @activate_entity and objective.data == 0 and
             Map.get(objective, :target_group, 0) == 0 and not reputation_objective?(objective)) or
          event_stand_in?(objective) or trail?(objective))

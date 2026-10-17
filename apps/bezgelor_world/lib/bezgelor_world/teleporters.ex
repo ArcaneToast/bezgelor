@@ -204,11 +204,25 @@ defmodule BezgelorWorld.Teleporters do
   defp to_rotation([x, y, z]), do: {x * 1.0, y * 1.0, z * 1.0}
   defp to_rotation(_), do: nil
 
+  # The trigger is horizontal proximity within a vertical standing band: a
+  # pad's captured position is at the prop's base, 4-5 units below where a
+  # character stands on it (the Exo-Lab 71 pad: from -942.26, its marker
+  # -937.60), so a plain 3D distance misses a player standing dead-center
+  # on the pad (bez-s40). The band keeps a player on the hillside ABOVE a
+  # lab's inner pad (60+ units up, "the labs lie under the hillside") from
+  # dropping in - "Increased trigger volume size for teleporters" (Carbine
+  # patch notes) says retail fought the same thing.
+  @standing_band 8.0
+
   defp distance2({x1, y1, z1}, {x2, y2, z2}) do
-    dx = x1 - x2
-    dy = y1 - y2
-    dz = z1 - z2
-    dx * dx + dy * dy + dz * dz
+    if abs(y1 - y2) > @standing_band,
+      do: :infinity,
+      else:
+        (
+          dx = x1 - x2
+          dz = z1 - z2
+          dx * dx + dz * dz
+        )
   end
 
   defp rearm_radius2 do
