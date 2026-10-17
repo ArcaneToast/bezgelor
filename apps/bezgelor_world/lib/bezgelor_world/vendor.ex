@@ -236,7 +236,7 @@ defmodule BezgelorWorld.Vendor do
   end
 
   @doc """
-  The stock of a vendor from `vendor_inventories.json`, as a shop (`{:ok, vendor}`), or `:error`
+  The stock of a vendor from `vendor_inventories.json` (or `vendor_stock.json`), as a shop (`{:ok, vendor}`), or `:error`
   when the vendor has no usable list. The archived retail pages (`reference`) and their derivatives
   (`derived`) are offered as they are, and a `guess` record offers its filtered generated stock: the
   generator has dropped the client rows retail never sold ("Deprecated", "zz", "TEST", "[PH]") and

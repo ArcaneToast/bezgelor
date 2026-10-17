@@ -1204,7 +1204,8 @@ defmodule BezgelorData.Store do
   def get_vendor_inventory(vendor_id), do: get(:vendor_inventories, vendor_id)
 
   @doc """
-  The stock record of the vendor standing for a creature (`vendor_inventories.json`): its items and the
+  The stock record of the vendor standing for a creature (`vendor_inventories.json`, or the rule-built
+  `vendor_stock.json` when that is absent): its items and the
   `provenance` / `basis` of the list (`reference`: an archived retail page; `guess`: chosen by vendor type).
   """
   @spec get_vendor_inventory_for_creature(non_neg_integer()) :: {:ok, map()} | :error

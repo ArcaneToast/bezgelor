@@ -604,7 +604,9 @@ def main():
     selftest = '--selftest' in sys.argv[1:]
     items = load_json(ITEMS_FILE).get('items', [])
     vendors = load_json(VENDORS_FILE).get('npc_vendors', [])
-    facts = load_json(FACTS_FILE).get('creatures', {})
+    # The archived retail pages stay in the private repository; without them only the public rule layer is built.
+    private = os.path.exists(FACTS_FILE)
+    facts = load_json(FACTS_FILE).get('creatures', {}) if private else None
     entity_vendors = load_json(ENTITY_VENDORS_FILE).get('entity_vendors', [])
     price_rows = load_json(PRICES_FILE).get('item2vendorprice', [])
     texts = load_json(TEXTS_FILE).get('texts', {})
@@ -617,17 +619,18 @@ def main():
     if selftest:
         return selftest_filter(items, texts, price_rows, families, categories, types, formula)
 
-    output, vendor_type_stats, dropped_unknown = build_inventories(
-        items, vendors, facts, price_rows, texts, families, categories, types, formula)
+    if private:
+        output, vendor_type_stats, dropped_unknown = build_inventories(
+            items, vendors, facts, price_rows, texts, families, categories, types, formula)
+        text = json.dumps(output, indent=2)
     stock_output = build_stock(
         items, vendors, entity_vendors, price_rows, texts, families, categories, types, formula)
 
-    text = json.dumps(output, indent=2)
     stock_text = json.dumps(stock_output, indent=2)
 
     if check:
         stale = []
-        if (open(OUTPUT_FILE).read() if os.path.exists(OUTPUT_FILE) else '') != text:
+        if private and (open(OUTPUT_FILE).read() if os.path.exists(OUTPUT_FILE) else '') != text:
             stale.append('vendor_inventories.json')
         if (open(STOCK_FILE).read() if os.path.exists(STOCK_FILE) else '') != stock_text:
             stale.append('vendor_stock.json')
@@ -638,23 +641,26 @@ def main():
         print('vendor inventories and vendor stock are up to date')
         return 0
 
-    with open(OUTPUT_FILE, 'w') as f:
-        f.write(text)
     with open(STOCK_FILE, 'w') as f:
         f.write(stock_text)
-
-    invs = output['vendor_inventories']
     stock = stock_output['vendor_stock']
+    print('Wrote %d rule-built stock records to %s' % (len(stock), STOCK_FILE))
+    print('Rule stock by provenance: %s' % stock_output['metadata']['vendors_by_provenance'])
+    print('%d/%d vendors have rule stock items' % (sum(1 for inv in stock if inv['items']), len(stock)))
+    if not private:
+        print('ground_truth/jabbithole_vendors.json is absent: vendor_inventories.json left as it is')
+        return 0
+
+    with open(OUTPUT_FILE, 'w') as f:
+        f.write(text)
+    invs = output['vendor_inventories']
     print('Vendor type statistics:')
     for vtype, count in sorted(vendor_type_stats.items(), key=lambda x: -x[1]):
         print('  %s: %d vendors' % (vtype, count))
     print('Wrote %d vendor inventories to %s' % (len(invs), OUTPUT_FILE))
     print('By provenance: %s' % output['metadata']['vendors_by_provenance'])
-    print('Wrote %d rule-built stock records to %s' % (len(stock), STOCK_FILE))
-    print('Rule stock by provenance: %s' % stock_output['metadata']['vendors_by_provenance'])
     print('Retail items our Item2 table does not have (dropped): %d' % dropped_unknown)
     print('%d/%d vendors have items' % (sum(1 for inv in invs if inv['items']), len(invs)))
-    print('%d/%d vendors have rule stock items' % (sum(1 for inv in stock if inv['items']), len(stock)))
     return 0
 
 
