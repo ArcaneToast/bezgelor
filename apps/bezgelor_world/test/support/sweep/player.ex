@@ -32,7 +32,7 @@ defmodule BezgelorWorld.Sweep.Player do
   alias BezgelorWorld.DayOne.{Bot, Knowledge, LogCapture, Wire}
   alias BezgelorWorld.Quest.{Info, QuestLog, Relations}
   alias BezgelorWorld.Quest.Store, as: QuestStore
-  alias BezgelorWorld.Sweep.Scope
+  alias BezgelorWorld.Sweep.{Planner, Scope}
   alias BezgelorWorld.Zone.Instance
 
   @accepted 1
@@ -49,9 +49,8 @@ defmodule BezgelorWorld.Sweep.Player do
 
   # CharacterCreation start: Nexus (veteran).
   @veteran 3
-  @races %{human: 1, granok: 3, aurin: 4, draken: 5, mechari: 12, chua: 13, mordesh: 16}
 
-  defstruct [:quest, :s, :deadline, :mark, checks: [], objectives: [], notes: [], seeded: [], accept_method: nil, coverage_skip: nil]
+  defstruct [:quest, :s, :deadline, :mark, :plan, checks: [], objectives: [], notes: [], seeded: [], accept_method: nil, coverage_skip: nil]
 
   # -- one quest ---------------------------------------------------------------------------
 
@@ -79,6 +78,9 @@ defmodule BezgelorWorld.Sweep.Player do
             case prepare(quest, faction, opts) do
               {:skip, reason} ->
                 %{checks: [check("setup", "skipped", reason)], objectives: [], seeded: [], accept_method: nil, notes: []}
+
+              {:cannot_plan, reason} ->
+                %{checks: [check("setup", "skipped", "cannot plan: " <> reason)], objectives: [], seeded: [], accept_method: nil, notes: []}
 
               {:ok, p} ->
                 p = %{p | deadline: started + budget, mark: mark}
@@ -157,53 +159,59 @@ defmodule BezgelorWorld.Sweep.Player do
 
   defp prepare(quest, faction, opts) do
     info = quest.info
-    race_pref = Info.field(info, :preq_race)
-    class = if (c = Info.field(info, :preq_class)) != 0, do: c, else: 1
-    faction_id = Scope.faction_id(faction)
 
-    race = if race_pref != 0, do: race_pref, else: Map.fetch!(@races, :human)
+    case Planner.plan(quest.id, faction) do
+      {:cannot_plan, reason} ->
+        {:cannot_plan, reason}
 
-    case creation(class, faction_id, race) do
-      nil ->
-        {:skip, "no CharacterCreation row for race #{race}, class #{class}, faction #{faction_id}"}
+      {:ok, plan} ->
+        race = plan.race
+        class = plan.class
+        faction_id = Scope.faction_id(faction)
 
-      {creation_id, race} ->
-        email = "sweep#{System.unique_integer([:positive])}@test.com"
-        {:ok, account} = Accounts.create_account(email, "password123")
-        key = :crypto.strong_rand_bytes(16)
-        {:ok, account} = Accounts.update_session_key(account, Base.encode16(key))
+        case creation(class, faction_id, race) do
+          nil ->
+            {:skip, "no CharacterCreation row for race #{race}, class #{class}, faction #{faction_id}"}
 
-        config = %{
-          port: Keyword.fetch!(opts, :port),
-          account: account,
-          email: email,
-          session_key: key,
-          creation_id: creation_id,
-          class: class,
-          class_name: "sweep",
-          race: race,
-          race_name: "race#{race}",
-          faction: faction_id,
-          faction_name: Atom.to_string(faction),
-          start: @veteran,
-          path: 0,
-          mode: :fast,
-          target_level: 15,
-          time_budget_s: 3600,
-          worlds: [],
-          oracle: Keyword.get(opts, :oracle, false),
-          name: "Sw" <> Integer.to_string(rem(System.unique_integer([:positive]), 10_000_000_000))
-        }
+          {creation_id, race} ->
+            email = "sweep#{System.unique_integer([:positive])}@test.com"
+            {:ok, account} = Accounts.create_account(email, "password123")
+            key = :crypto.strong_rand_bytes(16)
+            {:ok, account} = Accounts.update_session_key(account, Base.encode16(key))
 
-        s = Bot.sweep_new(config) |> Bot.sweep_connect()
-        seeded = seed_prerequisites(s.character_id, info)
-        s = Bot.sweep_enter(s)
+            config = %{
+              port: Keyword.fetch!(opts, :port),
+              account: account,
+              email: email,
+              session_key: key,
+              creation_id: creation_id,
+              class: class,
+              class_name: "sweep",
+              race: race,
+              race_name: "race#{race}",
+              faction: faction_id,
+              faction_name: Atom.to_string(faction),
+              start: @veteran,
+              path: plan.path || 0,
+              mode: :fast,
+              target_level: 15,
+              time_budget_s: 3600,
+              worlds: [],
+              oracle: Keyword.get(opts, :oracle, false),
+              name: "Sw" <> Integer.to_string(rem(System.unique_integer([:positive]), 10_000_000_000))
+            }
 
-        level = Enum.max([Info.field(info, :conLevel), Info.field(info, :preq_level), 1])
-        s = Bot.sweep_chat(s, "character level #{level}")
-        {s, _} = Bot.sweep_pump(s, 1_500)
+            s = Bot.sweep_new(config) |> Bot.sweep_connect()
+            seeded = seed_plan(s.character_id, plan)
+            s = Bot.sweep_enter(s)
 
-        {:ok, %__MODULE__{quest: quest, s: s, seeded: seeded}}
+            level = Enum.max([Info.field(info, :conLevel), Info.field(info, :preq_level), plan.level || 0, 1])
+            s = Bot.sweep_chat(s, "character level #{level}")
+            {s, _} = Bot.sweep_pump(s, 1_500)
+            s = grant_reputations(s, plan.reputations)
+
+            {:ok, %__MODULE__{quest: quest, s: s, seeded: seeded, plan: plan}}
+        end
     end
   end
 
@@ -221,12 +229,66 @@ defmodule BezgelorWorld.Sweep.Player do
     end
   end
 
-  # Earlier quests the quest requires, written as completed before the character enters the world.
-  defp seed_prerequisites(character_id, info) do
-    for q <- info.prerequisite_quests do
-      QuestStore.impl().complete_quest(character_id, %{id: q, state: @completed, flags: 0, objectives: [], reset: nil})
+  # The plan's setup, written before the character enters the world through the same stores the game
+  # writes quest state and achievements: earlier quests as Accepted/Achieved/Completed with their
+  # planned objective progress, achievements completed. Zone and reputation are applied after entry.
+  defp seed_plan(character_id, plan) do
+    seeded = seed_quests(character_id, plan)
+    seed_achievements(character_id, plan.achievements)
+    seeded
+  end
+
+  defp seed_quests(character_id, plan) do
+    normalized =
+      Map.new(plan.quest_states, fn {q, state} -> {q, %{state: state, objectives: %{}}} end)
+
+    wanted =
+      Enum.reduce(plan.objectives, normalized, fn {q, objectives}, acc ->
+        Map.update(acc, q, %{state: @accepted, objectives: objectives}, fn entry ->
+          Map.update(entry, :objectives, objectives, &Map.merge(&1, objectives))
+        end)
+      end)
+
+    for {q, entry} <- wanted do
+      state = Map.get(entry, :state, @accepted)
+      objectives = write_objectives(q, Map.get(entry, :objectives, %{}), state)
+
+      if state == @completed do
+        QuestStore.impl().complete_quest(character_id, %{id: q, state: @completed, flags: 0, objectives: objectives, reset: nil})
+      else
+        QuestStore.impl().save_quest(character_id, %{id: q, state: state, flags: 0, objectives: objectives, reset: nil})
+      end
+
       q
     end
+  end
+
+  # The objective vector for a quest, with the planned progress at its indexes (0 elsewhere).
+  defp write_objectives(quest_id, planned, state) do
+    count = if state == @completed, do: 0, else: objective_count(quest_id)
+
+    Enum.map(0..(count - 1)//1, fn index -> Map.get(planned, index, 0) end)
+  end
+
+  defp objective_count(quest_id) do
+    with {:ok, info} <- Info.get(quest_id), do: length(info.objectives), else: (_ -> 0)
+  end
+
+  defp seed_achievements(_character_id, []), do: :ok
+
+  defp seed_achievements(character_id, ids) do
+    rows = for id <- ids, do: %{achievement_id: id, data0: 0, data1: 0, date_completed: DateTime.utc_now()}
+    BezgelorWorld.Progress.Store.impl().save_achievements(character_id, rows)
+  end
+
+  # Reputation objectives are the standing itself: set it by GM command (the same the reputation
+  # session test uses), one per faction.
+  defp grant_reputations(s, reputations) do
+    Enum.reduce(reputations, s, fn {faction, amount}, s ->
+      s = Bot.sweep_chat(s, "reputation set #{faction} #{amount}")
+      {s, _} = Bot.sweep_pump(s, 800)
+      s
+    end)
   end
 
   # -- time ------------------------------------------------------------------------------------
@@ -276,7 +338,18 @@ defmodule BezgelorWorld.Sweep.Player do
     place =
       for cid <- givers, pl <- Scope.places(cid), do: {cid, pl}
 
+    # A prerequisite that needs a zone (InSubZone) is met by standing in it and reporting it with a
+    # real ClientZoneChange, as a client does; do that before looking for the giver.
+    p = ensure_plan_zone(p)
+    visible = if place == [], do: nil, else: giver_in_view(p, givers)
+
     cond do
+      visible != nil ->
+        accept_from_giver(p, visible)
+
+      Info.communicator_received?(q.info) ->
+        accept_by_communicator(p)
+
       place != [] ->
         {cid, pl} = Enum.find(place, hd(place), fn {_c, pl} -> pl.world == p.s.world end)
         p = go(p, pl.world, pl.position)
@@ -286,30 +359,118 @@ defmodule BezgelorWorld.Sweep.Player do
             add(p, "accept", "fail", "giver #{cid} (#{Knowledge.creature_name(cid)}) is not live near #{inspect(round_pos(pl.position))} in world #{pl.world}")
 
           unit ->
-            p = %{p | accept_method: "giver ClientEntityInteract + ClientQuestAccept"}
-            since = p.s.pkt_seq
-            s = Bot.sweep_send(p.s, :client_entity_interact, Wire.interact(unit.entity.guid))
-            {s, _} = Bot.sweep_await(s, &match?({:server_dialog_start, _}, &1), 8_000)
-            s = Bot.sweep_send(s, :client_quest_accept, Wire.quest_accept(q.id))
-            {s, got} = Bot.sweep_await(s, &quest_state?(&1, q.id, [@accepted, @achieved]), 12_000)
-            p = %{p | s: s}
-
-            if got,
-              do: add(p, "accept", "pass", "accepted from #{Knowledge.creature_name(cid)} (#{cid})"),
-              else: add(p, "accept", "fail", "no ServerQuestStateChange Accepted from #{Knowledge.creature_name(cid)} (#{cid}); #{refusal_reason(p)}; the giver stood at #{inspect(round_pos(unit.entity.position))} (spawn #{inspect(round_pos(pl.position))}); packets since the interaction: #{ops_since(p, since)}; #{Enum.join(Enum.take(p.notes, 2), " | ")}")
+            accept_from_unit(p, cid, unit, pl)
         end
-
-      Info.communicator_received?(q.info) ->
-        p = %{p | accept_method: "communicator ClientCommunicatorAction + ClientQuestAccept"}
-        s = Bot.sweep_send(p.s, :client_communicator_action, Wire.communicator_action(q.id, true))
-        {s, _} = Bot.sweep_pump(s, 800)
-        s = Bot.sweep_send(s, :client_quest_accept, Wire.quest_accept(q.id))
-        {s, got} = Bot.sweep_await(s, &quest_state?(&1, q.id, [@accepted, @achieved]), 12_000)
-        p = %{p | s: s}
-        if got, do: add(p, "accept", "pass", "accepted by communicator"), else: add(p, "accept", "fail", "communicator accept refused; #{refusal_reason(p)}")
 
       true ->
         add(p, "accept", "skipped", "no live quest giver and not a communicator quest")
+    end
+  end
+
+  defp accept_from_giver(p, {cid, unit}) do
+    accept_from_unit(p, cid, unit, nil)
+  end
+
+  defp accept_from_unit(p, cid, unit, pl) do
+    q = p.quest
+    p = %{p | accept_method: "giver ClientEntityInteract + ClientQuestAccept"}
+    since = p.s.pkt_seq
+    s = Bot.sweep_send(p.s, :client_entity_interact, Wire.interact(unit.entity.guid))
+    {s, _} = Bot.sweep_await(s, &match?({:server_dialog_start, _}, &1), 8_000)
+    s = Bot.sweep_send(s, :client_quest_accept, Wire.quest_accept(q.id))
+    {s, got} = Bot.sweep_await(s, &quest_state?(&1, q.id, [@accepted, @achieved]), 12_000)
+    p = %{p | s: s}
+
+    where = if pl, do: " (spawn #{inspect(round_pos(pl.position))})", else: ""
+
+    if got,
+      do: add(p, "accept", "pass", "accepted from #{Knowledge.creature_name(cid)} (#{cid})"),
+      else: add(p, "accept", "fail", "no ServerQuestStateChange Accepted from #{Knowledge.creature_name(cid)} (#{cid}); #{refusal_reason(p)}; the giver stood at #{inspect(round_pos(unit.entity.position))}#{where}; packets since the interaction: #{ops_since(p, since)}; #{Enum.join(Enum.take(p.notes, 2), " | ")}")
+  end
+
+  defp accept_by_communicator(p) do
+    q = p.quest
+    p = %{p | accept_method: "communicator ClientCommunicatorAction + ClientQuestAccept"}
+    s = Bot.sweep_send(p.s, :client_communicator_action, Wire.communicator_action(q.id, true))
+    {s, _} = Bot.sweep_pump(s, 800)
+    s = Bot.sweep_send(s, :client_quest_accept, Wire.quest_accept(q.id))
+    {s, got} = Bot.sweep_await(s, &quest_state?(&1, q.id, [@accepted, @achieved]), 12_000)
+    p = %{p | s: s}
+    if got, do: add(p, "accept", "pass", "accepted by communicator"), else: add(p, "accept", "fail", "communicator accept refused; #{refusal_reason(p)}")
+  end
+
+  # A giver visible from where the character stands now (the plan may have placed it in a zone).
+  defp giver_in_view(p, givers) do
+    p.s
+    |> Bot.sweep_creatures_near(p.s.position, 200.0, false)
+    |> Enum.filter(&(&1.entity.creature_id in givers and Bot.sweep_alive?(&1)))
+    |> Enum.min_by(&Knowledge.distance(&1.entity.position, p.s.position), fn -> nil end)
+    |> case do
+      nil -> nil
+      unit -> {unit.entity.creature_id, unit}
+    end
+  end
+
+  # Ensure the prerequisite's zone, if any: stand in it and report it with ClientZoneChange.
+  defp ensure_plan_zone(%{plan: %{zone: zone}} = p) when is_integer(zone) do
+    if in_zone?(p.s.world_zone, zone), do: p, else: enter_plan_zone(p, zone)
+  end
+
+  defp ensure_plan_zone(p), do: p
+
+  defp in_zone?(nil, _zone), do: false
+  defp in_zone?(current, zone), do: zone_inside?(current, zone, 0)
+  defp zone_inside?(current, zone, _d) when current == zone, do: true
+  defp zone_inside?(_current, _zone, d) when d > 16, do: false
+
+  defp zone_inside?(current, zone, depth) do
+    case BezgelorData.Store.get(:zones, current) do
+      {:ok, %{parent_zone_id: parent}} when is_integer(parent) and parent > 0 ->
+        zone_inside?(parent, zone, depth + 1)
+
+      _ ->
+        false
+    end
+  end
+
+  defp enter_plan_zone(p, zone) do
+    case plan_zone_place(p, zone) do
+      nil ->
+        p
+
+      {world, pos, reported} ->
+        p = go(p, world, pos)
+        s = Bot.sweep_send(p.s, :client_zone_change, Wire.zone_change(p.s.world_zone || 0, reported))
+        pump(%{p | s: %{s | world_zone: reported}}, 800)
+    end
+  end
+
+  # A place in `zone` in a world the quest's givers stand in (else any world), preferring one a giver
+  # is visible from so the quest can then be taken from it.
+  defp plan_zone_place(p, zone) do
+    worlds =
+      case for(cid <- Relations.givers(p.quest.id), pl <- Scope.places(cid), do: pl.world) do
+        [] -> Scope.worlds()
+        ws -> Enum.uniq(ws)
+      end
+
+    for world <- worlds,
+        {pos, reported} <- [Knowledge.place_in_zone(world, zone, %{})],
+        is_tuple(pos) do
+      {world, pos, reported}
+    end
+    |> Enum.sort_by(&place_preference(p, &1))
+    |> List.first()
+  end
+
+  # Nearer givers first, so a giver is visible from the place when possible.
+  defp place_preference(p, {world, pos, _reported}) do
+    givers =
+      for cid <- Relations.givers(p.quest.id), pl <- Scope.places(cid), pl.world == world, do: pl.position
+
+    case givers do
+      [] -> 1.0e12
+      _ -> givers |> Enum.map(&Knowledge.distance(&1, pos)) |> Enum.min()
     end
   end
 
@@ -505,6 +666,20 @@ defmodule BezgelorWorld.Sweep.Player do
   end
 
   defp drive(p, o, idx, {:location, places}, max), do: drive_location(p, o, idx, places, max)
+
+  # VirtualCollect whose group holds both objects to use and creatures to fight: the usable ones are
+  # activated, the rest fought, until the objective is full. The server credits {:kill, _} or
+  # {:activate, _} for type 32 alike, so a mixed group works in either order.
+  defp drive(p, o, idx, {:mixed, use, fight}, max) do
+    {p, use_checks} = if use == [], do: {p, []}, else: drive(p, o, idx, {:activate, use}, max)
+
+    if progress(p, idx) >= max or fight == [] do
+      {p, use_checks}
+    else
+      {p, fight_checks} = drive(p, o, idx, {:kill, fight}, max)
+      {p, use_checks ++ fight_checks}
+    end
+  end
 
   defp drive(p, o, idx, {:zone, zone_id}, max) do
     case Knowledge.place_in_zone(p.s.world, zone_id, o) do
@@ -874,8 +1049,13 @@ defmodule BezgelorWorld.Sweep.Player do
         s = p.s
         Process.delete(:day_one_relocated)
         Process.delete(:day_one_change_world)
+        # A world change starts the zone unknown until the client reports it (0, the server's
+        # WorldEntryHandler): reset the remembered zone so the next place reports it with a real
+        # ClientZoneChange, as a client does after a teleport.
+        s = %{s | world_zone: 0}
         # The client reports where it landed (ClientEntityCommand), as it does after a teleport.
         s = Bot.sweep_move_to(s, s.position)
+        s = Bot.sweep_zone_check(s)
         pump(%{p | s: s}, 600)
     end
   end

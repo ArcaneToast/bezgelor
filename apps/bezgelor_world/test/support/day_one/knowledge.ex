@@ -494,13 +494,15 @@ defmodule BezgelorWorld.DayOne.Knowledge do
     end
   end
 
-  # VirtualCollect: from a vendor (buy), objects (activate) or monsters (kill), whichever the group holds.
+  # VirtualCollect: from a vendor (buy), objects (activate) or monsters (kill). A group can hold
+  # both kinds ("The Truth Comes Out": the Crowe to fight and the Slush Keg to use): the usable
+  # members are activated and the rest fought, in one plan.
   defp virtual_collect(o, tg) do
     members = group_members(tg)
 
     case purchases(o, members) do
       [_ | _] = buys -> {:buy, buys}
-      [] -> if Enum.any?(members, &usable?/1), do: {:activate, members}, else: {:kill, members}
+      [] -> {:mixed, Enum.filter(members, &usable?/1), Enum.reject(members, &usable?/1)}
     end
   end
 
