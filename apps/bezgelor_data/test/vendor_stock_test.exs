@@ -76,13 +76,15 @@ defmodule BezgelorData.VendorStockTest do
   test "the Store reads vendor_stock.json when vendor_inventories.json is absent" do
     isolate_designed()
 
-    # A private checkout has only the archived file there.
-    File.cp!(@inventories, Path.join(@scratch, "vendor_inventories.json"))
-    assert {:ok, path} = Store.vendor_inventory_source()
-    assert Path.basename(path) == "vendor_inventories.json"
+    # A private checkout has the archived file there: it wins over the rule stock.
+    if File.exists?(@inventories) do
+      File.cp!(@inventories, Path.join(@scratch, "vendor_inventories.json"))
+      assert {:ok, path} = Store.vendor_inventory_source()
+      assert Path.basename(path) == "vendor_inventories.json"
+      File.rm!(Path.join(@scratch, "vendor_inventories.json"))
+    end
 
     # The public one ships the rule stock; the Store then serves that, through the same reader.
-    File.rm!(Path.join(@scratch, "vendor_inventories.json"))
     File.cp!(@stock, Path.join(@scratch, "vendor_stock.json"))
 
     assert {:ok, path} = Store.vendor_inventory_source()
