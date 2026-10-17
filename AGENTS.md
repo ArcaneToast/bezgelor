@@ -76,8 +76,8 @@ mix test apps/bezgelor_world/test/quest/zone_quest_test.exs:170   # one test
   `tools/extract/README.md`). Without them only the modules tagged `@moduletag :no_client_data` run, with a notice;
   `REQUIRE_CLIENT_DATA=1` makes that an error. Tag a new test module `:no_client_data` only when it passes with the
   extracted tables absent (`no_client_data: :database` when it uses the database, so it stays out without one), and
-  never a module with oracle, soak, sweep or other opt-in tests: the include would run them too. Tests of archived third-party pages (`:ground_truth`) and vendor stock (`:vendor_data`)
-  skip when those files are absent.
+  never a module with oracle, soak, sweep or other opt-in tests: the include would run them too. Tests of archived third-party pages (`:ground_truth`), vendor stock (`:vendor_data`) and the
+  generated terrain heights (`:terrain`, `BEZGELOR_TERRAIN_DIR`) skip when those files are absent.
 * **Database fixtures.** `use BezgelorDb.DataCase` gives each test its own sandbox owner, shared with the processes
   the test starts. Do not call `Sandbox.checkout/allow/mode` yourself. Fixtures: `create_account/1`,
   `create_character!/2`, `account_with_character/1`, `ensure_realm/0`. A character needs a realm and a valid

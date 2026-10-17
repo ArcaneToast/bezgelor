@@ -96,17 +96,14 @@ defmodule BezgelorData.TerrainTest do
   end
 
   describe "the generated Eastern terrain" do
+    # Needs the height files of tools/terrain/extract_terrain.py; the test helper
+    # excludes :terrain when they are absent (BezgelorData.DataDir.test_tags/0).
+    @describetag :terrain
     setup do
-      dir =
-        System.get_env("BEZGELOR_TERRAIN_DIR") ||
-          Path.join([System.user_home!(), "Work", "wildstar-re", "terrain"])
-
-      if File.exists?(Path.join(dir, "Eastern.bzt")) do
-        Application.put_env(:bezgelor_data, :terrain_dir, dir)
-        :ok
-      else
-        {:skip, "no Eastern.bzt (tools/terrain/extract_terrain.py)"}
-      end
+      # The module's setup points at its temporary maps; read the real ones here
+      # (the module's on_exit restores the setting).
+      Application.delete_env(:bezgelor_data, :terrain_dir)
+      :ok
     end
 
     # Ground creatures stand on the terrain; the Pollinating Buzzbings of
