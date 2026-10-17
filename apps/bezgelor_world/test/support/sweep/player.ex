@@ -354,7 +354,9 @@ defmodule BezgelorWorld.Sweep.Player do
         accept_by_communicator(p)
 
       place != [] ->
-        {cid, pl} = Enum.find(place, hd(place), fn {_c, pl} -> pl.world == p.s.world end)
+        # A giver with spawns in several zones (an expedition's Freight Supervisor Lola stands in
+        # each zone): the one inside the prerequisite's zone, then one in this world.
+        {cid, pl} = Enum.min_by(place, fn {_c, pl} -> {not in_plan_zone?(p, pl.area_id), pl.world != p.s.world} end)
         p = go(p, pl.world, pl.position)
 
         case live_unit(p, cid, pl.position) do
@@ -420,6 +422,9 @@ defmodule BezgelorWorld.Sweep.Player do
   end
 
   defp ensure_plan_zone(p), do: p
+
+  defp in_plan_zone?(%{plan: %{zone: zone}}, area) when is_integer(zone), do: in_zone?(area, zone)
+  defp in_plan_zone?(_p, _area), do: false
 
   defp in_zone?(nil, _zone), do: false
   defp in_zone?(current, zone), do: zone_inside?(current, zone, 0)
