@@ -292,6 +292,13 @@ defmodule BezgelorWorld.Sweep.Audit do
     end
   end
 
+  # VirtualCollect whose group holds both objects to use and creatures to fight: both lists are
+  # checked, as the activate and kill shapes are (the usable members need an activation, the rest a
+  # kill).
+  defp target_reasons(o, {:mixed, use, fight}, ctx) do
+    target_reasons(o, {:activate, use}, ctx) ++ target_reasons(o, {:kill, fight}, ctx)
+  end
+
   defp target_reasons(o, {:spell, spell, _}, ctx) do
     case effect_gaps([spell]) do
       [] -> []
