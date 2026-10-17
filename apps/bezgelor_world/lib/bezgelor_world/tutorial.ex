@@ -386,7 +386,11 @@ defmodule BezgelorWorld.Tutorial do
     quest_id = f.quests[role]
     zone_id = p.zone_id || f.zone_docking
 
-    with true <- state(quests, quest_id) == @accepted,
+    # Achieved counts too: an EnterArea-by-teleporter objective (17) credits by
+    # ARRIVAL (ObjectiveRules' location watch - the same way the Arboretum's pad
+    # does), so the walk to the projector can achieve the quest's last objective
+    # before the right-click; the departure gate below reads achieved the same way.
+    with true <- state(quests, quest_id) in [@accepted, @achieved],
          {:ok, index} <- enter_zone_index(quest_id, zone_id),
          true <- ready_for?(quests, quest_id, index) do
       to = if p.to == "docking", do: f.docking_location, else: p.to
