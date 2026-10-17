@@ -1,0 +1,195 @@
+"""Tests for extract_all.py.
+
+    python3 -I -m unittest discover -s tools/extract
+
+No client is needed: the table extractor is replaced by a stub, so the tests
+cover the mechanism (which files are produced, the raw/split writing format,
+the manifest and the --check comparison), not the client tables themselves.
+"""
+
+import json
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import extract_all  # noqa: E402
+import extract_game_data  # noqa: E402
+
+
+class TransformItem(unittest.TestCase):
+    def test_item_source_id_is_emitted(self):
+        # The item display lookup (Store.get_item_display_id) reads this field;
+        # the committed items.json has it and the producer had dropped it.
+        item = extract_game_data.transform_item({"ID": 7, "itemSourceId": 75})
+        self.assertEqual(item["item_source_id"], 75)
+        self.assertEqual(item["id"], 7)
+
+    def test_item_source_id_defaults_to_zero(self):
+        self.assertEqual(extract_game_data.transform_item({"ID": 7})["item_source_id"], 0)
+
+
+class ProducedFiles(unittest.TestCase):
+    def test_raw_dumps_have_their_renamed_outputs(self):
+        names = {name for name, _ in extract_all.produced_files()}
+        # The 28 files that were hand-renamed dumps before they were config entries.
+        for name in ("bind_points.json", "CharacterCreation.json", "gossip_entries.json",
+                     "Item2Type.json", "path_missions.json", "prerequisites.json", "quests.json",
+                     "Spline2.json", "world_locations.json", "creature_affiliations.json",
+                     "ItemDisplaySourceEntry.json"):
+            self.assertIn(name, names, name)
+
+    def test_split_tables_produce_numbered_parts(self):
+        names = {name for name, _ in extract_all.produced_files()}
+        for part in range(1, 5):
+            self.assertIn("creatures_part%d.json" % part, names)
+            self.assertIn("Spline2Node_part%d.json" % part, names)
+
+    def test_every_entry_names_a_source_table(self):
+        for name, table in extract_all.produced_files():
+            self.assertTrue(table.startswith("ClientDB "), "%s: %r" % (name, table))
+
+
+class RawAndSplit(unittest.TestCase):
+    """extract_table with a stubbed table reader."""
+
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp(prefix="extract-all-test-"))
+        self.addCleanup(shutil.rmtree, self.dir, True)
+        self.original = extract_game_data.TblExtractor
+
+        class Stub:
+            def __init__(self, path):
+                self.path = path
+
+            def extract(self):
+                return [{"ID": i, "value": "row %d" % i} for i in range(1, 11)]
+
+        extract_game_data.TblExtractor = Stub
+        self.addCleanup(setattr, extract_game_data, "TblExtractor", self.original)
+        self.tbl = self.dir / "Fake.tbl"
+        self.tbl.write_bytes(b"")
+
+    def test_split_writes_contiguous_parts_with_spaced_separators(self):
+        config = {"source": "Fake.tbl", "output": "fake", "key": "fake", "raw": True, "split": 3}
+        self.assertTrue(extract_game_data.extract_table(self.tbl, config, self.dir))
+        sizes = []
+        for part in range(1, 4):
+            text = (self.dir / ("fake_part%d.json" % part)).read_text()
+            self.assertIn(": ", text)  # separators=(', ', ': ')
+            self.assertNotIn(":  ", text)
+            sizes.append(len(json.loads(text)["fake"]))
+        self.assertEqual(sizes, [4, 4, 2])
+
+    def test_raw_without_split_writes_pretty_json(self):
+        config = {"source": "Fake.tbl", "output": "plain.json", "key": "fake", "raw": True}
+        self.assertTrue(extract_game_data.extract_table(self.tbl, config, self.dir))
+        text = (self.dir / "plain.json").read_text()
+        self.assertIn('\n  "fake"', text)
+
+    def test_transform_config_still_applies(self):
+        config = {"source": "Fake.tbl", "output": "transformed.json", "key": "fake",
+                  "transform": lambda rows: [{"ID": r["ID"]} for r in rows]}
+        self.assertTrue(extract_game_data.extract_table(self.tbl, config, self.dir))
+        rows = json.loads((self.dir / "transformed.json").read_text())["fake"]
+        self.assertEqual(rows, [{"ID": i} for i in range(1, 11)])
+
+
+class Check(unittest.TestCase):
+    def setUp(self):
+        self.fresh = Path(tempfile.mkdtemp(prefix="extract-all-fresh-"))
+        self.against = Path(tempfile.mkdtemp(prefix="extract-all-against-"))
+        self.addCleanup(shutil.rmtree, self.fresh, True)
+        self.addCleanup(shutil.rmtree, self.against, True)
+
+    def _touch_every(self, root):
+        for name, _ in extract_all.produced_files():
+            (root / name).write_text('{"x": []}')
+        for name in ("texts.json", "ItemSpecial.json", "item_specials.json"):
+            (root / name).write_text('{"x": []}')
+
+    def test_identical_when_files_match(self):
+        self._touch_every(self.fresh)
+        self._touch_every(self.against)
+        import contextlib, io
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(extract_all.check(self.fresh, self.against), 0)
+
+    def test_differs_and_missing_are_reported(self):
+        self._touch_every(self.fresh)
+        self._touch_every(self.against)
+        (self.fresh / "items.json").write_text('{"items": [{"id": 1}]}')
+        (self.against / "items.json").write_text('{"items": [{"id": 2}]}')
+        (self.fresh / "texts.json").unlink()
+        import contextlib, io
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = extract_all.check(self.fresh, self.against)
+        self.assertEqual(rc, 1)
+        self.assertIn("differs   items.json", out.getvalue())
+        self.assertIn("missing   texts.json", out.getvalue())
+
+
+class Manifest(unittest.TestCase):
+    def test_manifest_lists_every_produced_file_with_a_hash(self):
+        out = Path(tempfile.mkdtemp(prefix="extract-all-manifest-"))
+        self.addCleanup(shutil.rmtree, out, True)
+        for name, _ in extract_all.produced_files():
+            (out / name).write_text('{"x": []}')
+        (out / "texts.json").write_text('{"texts": {}}')
+        (out / "ItemSpecial.json").write_text('{"itemspecial": []}')
+        (out / "item_specials.json").write_text('{"itemspecials": []}')
+        manifest = extract_all.build_manifest(out, None)
+        files = {e["file"] for e in manifest["files"]}
+        self.assertEqual(files, {name for name, _ in extract_all.produced_files()}
+                         | {"texts.json", "ItemSpecial.json", "item_specials.json"})
+        for entry in manifest["files"]:
+            self.assertEqual(len(entry["sha256"]), 64)
+            self.assertGreater(entry["size"], 0)
+            self.assertTrue(entry["producer"].startswith("tools/"))
+
+
+class UnpackWiring(unittest.TestCase):
+    """--client-dir runs the unpacker into a temp dir and uses its output."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="extract-all-client-"))
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+
+    def test_db_dir_picks_up_the_unpacked_tables(self):
+        patch = self.tmp / "Patch"
+        patch.mkdir()
+        (patch / "ClientData.index").write_bytes(b"index")
+        (patch / "ClientDataEN.index").write_bytes(b"index")
+        calls = []
+
+        def fake_run(cmd, **kwargs):
+            args = [str(c) for c in cmd]
+            calls.append(args)
+            # The unpacker would write DB/*.tbl; do it here so the caller's
+            # paths are tested end to end.
+            if "DB/*.tbl" in args:
+                (self.tmp / "unpacked" / "DB").mkdir(parents=True, exist_ok=True)
+            elif "en-US.bin" in args:
+                (self.tmp / "unpacked" / "lang").mkdir(parents=True, exist_ok=True)
+                (self.tmp / "unpacked" / "lang" / "en-US.bin").write_bytes(b"lang")
+
+        original = extract_all.run
+        extract_all.run = fake_run
+        self.addCleanup(setattr, extract_all, "run", original)
+        db, lang = extract_all.unpack_client(patch, self.tmp / "unpacked")
+        self.assertEqual(db, self.tmp / "unpacked" / "DB")
+        self.assertEqual(lang, self.tmp / "unpacked" / "lang" / "en-US.bin")
+        self.assertTrue(any("ClientData.index" in " ".join(c) for c in calls))
+
+    def test_missing_table_index_is_an_error(self):
+        with self.assertRaises(SystemExit):
+            extract_all.unpack_client(self.tmp, self.tmp / "unpacked")
+
+
+if __name__ == "__main__":
+    unittest.main()

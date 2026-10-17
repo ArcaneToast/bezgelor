@@ -17,15 +17,19 @@ row: it is a bank of LocalizedText lines (656103-656110, "Oh! Another one for th
 holo-crypt!") that no client table references, so the server sent it; it is played
 here with ServerStoryTextCommunicator and the announcer's portrait.
 
-Usage: python3 -I tools/talking_heads/build.py
+Usage: python3 -I tools/talking_heads/build.py [--out DIR]
+
+The client tables are read from apps/bezgelor_data/priv/data (CommunicatorMessages.json,
+texts.json); --out changes only where talking_heads.json is written (default: the
+same directory).
 """
+import argparse
 import json
 import os
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DATA = os.path.join(ROOT, 'apps', 'bezgelor_data', 'priv', 'data')
-OUT = os.path.join(DATA, 'talking_heads.json')
 
 # Phineas A. Rotostar, the Ultimate Protogames announcer (Creature2 65788, the speaker
 # of its CommunicatorMessages rows 7327-7371).
@@ -188,7 +192,7 @@ def load(name, key):
         return json.load(f)[key]
 
 
-def main():
+def main(out_dir):
     rows = {r['ID']: r for r in load('CommunicatorMessages.json', 'communicatormessages')}
     texts = load('texts.json', 'texts')
     text = lambda i: (texts.get(str(i)) or '').strip()
@@ -223,11 +227,15 @@ def main():
                     '(BezgelorWorld.TalkingHeads). Research: docs/research/2026-10-14-death-and-flavour.md.',
         'triggers': triggers,
     }
-    with open(OUT, 'w') as f:
+    path = os.path.join(out_dir, 'talking_heads.json')
+    with open(path, 'w') as f:
         json.dump(doc, f, indent=1, ensure_ascii=False)
         f.write('\n')
-    print('wrote %d triggers to %s' % (len(triggers), os.path.relpath(OUT, ROOT)))
+    print('wrote %d triggers to %s' % (len(triggers), os.path.relpath(path, ROOT)))
 
 
 if __name__ == '__main__':
-    main()
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('--out', default=DATA, help='output directory (default: apps/bezgelor_data/priv/data)')
+    args = parser.parse_args()
+    main(os.path.abspath(args.out))
