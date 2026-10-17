@@ -12,6 +12,8 @@ defmodule BezgelorWorld.DayOne.Knowledge do
       named kills, VirtualCollect and CollectItem from monsters)
     * `{:activate, creature_ids}` - use one of these (ActivateEntity, SucceedCSI,
       ActivateTargetGroup(Checklist), Unknown10, VirtualCollect objects, GatheResource)
+    * `{:use_item, item_id, creature_ids}` - use the quest's item on one of these, when the
+      units have no activation of their own (a quest-gated item given on accept supplies it)
     * `{:talk, creature_ids}` - interact (TalkTo, TalkToTargetGroup)
     * `{:location, [{world, position}]}` - go there (EnterArea, marker objectives)
     * `{:zone, world_zone_id}` - enter a WorldZone (EnterZone)
@@ -403,28 +405,34 @@ defmodule BezgelorWorld.DayOne.Knowledge do
 
       # ActivateEntity also counts its TargetGroup (as the client's marker matcher).
       type == 5 and tg != 0 ->
-        {:activate, Enum.uniq(named ++ group_members(tg))}
+        activate(Enum.uniq(named ++ group_members(tg)), o)
 
       type in @activate_types and named != [] ->
-        {:activate, named}
+        activate(named, o)
 
       type in @activate_group_types ->
-        {:activate, group_members(data)}
+        activate(group_members(data), o)
 
       type == 10 ->
-        {:activate,
-         if(creature(data), do: [data], else: group_members(if(data == 0, do: tg, else: data)))}
+        activate(
+          if(creature(data), do: [data], else: group_members(if(data == 0, do: tg, else: data))),
+          o
+        )
 
       # A GatherResource the client can use is activated; one it can't (the Fallen
-      # Tree: no spell, no prompt) is destroyed by damage, so fight it.
+      # Tree: no spell, no prompt) is destroyed by damage, so fight it - unless the
+      # quest supplies an item that activates it (see `activate/2`).
       type == 21 and usable?(data) ->
         {:activate, [data]}
+
+      type == 21 and activation_item(o) != nil ->
+        {:use_item, activation_item(o), [data]}
 
       type == 21 ->
         {:kill, [data]}
 
       type == 28 and tg != 0 ->
-        {:activate, group_members(tg)}
+        activate(group_members(tg), o)
 
       type == 32 and tg != 0 ->
         virtual_collect(o, tg)
@@ -459,7 +467,7 @@ defmodule BezgelorWorld.DayOne.Knowledge do
       # CollectItem: use the source (activation gives the item; a creature that
       # isn't used is fought, see Bot.use_loop).
       type == 4 and tg != 0 ->
-        {:activate, group_members(tg)}
+        activate(group_members(tg), o)
 
       type == 4 ->
         {:unsupported,
@@ -482,6 +490,36 @@ defmodule BezgelorWorld.DayOne.Knowledge do
 
       true ->
         {:unsupported, "objective type #{type}, data #{data}, TargetGroup #{tg}"}
+    end
+  end
+
+  # How to use `targets` for an objective: activate them when the client can (an
+  # activate spell or a prompt), else the item the quest supplies for exactly this
+  # kind of unit (`{:use_item, item_id, targets}`, see `activation_item/1`), else
+  # activate them anyway (a unit that can be used in no other way is fought).
+  defp activate([], _o), do: {:activate, []}
+
+  defp activate(targets, o) do
+    cond do
+      Enum.any?(targets, &usable?/1) -> {:activate, targets}
+      (item = activation_item(o)) != nil -> {:use_item, item, targets}
+      true -> {:activate, targets}
+    end
+  end
+
+  # The item a quest supplies to activate the units of an objective: one of the
+  # quest-gated items nothing else supplies (`BezgelorData.Store.quest_activation_items/1`,
+  # given on accept; a design, docs/design/designed-values.md, Quests).
+  defp activation_item(o) do
+    case Map.get(o, :quest_id) do
+      id when is_integer(id) ->
+        case Store.quest_activation_items(id) do
+          [item | _] -> item
+          [] -> nil
+        end
+
+      _ ->
+        nil
     end
   end
 
@@ -548,6 +586,14 @@ defmodule BezgelorWorld.DayOne.Knowledge do
         nil -> false
         c -> Map.get(c, :localizedTextIdActivateSpellText, 0) != 0
       end
+  end
+
+  @doc "The Spell4 an item casts when used (its ItemSpecial's `spell4IdOnActivate`), or nil."
+  def item_use_spell(item_id) do
+    case Store.get_item_special(item_id) do
+      %{spell4IdOnActivate: spell} when is_integer(spell) and spell > 0 -> spell
+      _ -> nil
+    end
   end
 
   @doc "Does the creature have an activate spell (an object to use)?"

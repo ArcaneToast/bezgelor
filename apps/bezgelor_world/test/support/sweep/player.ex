@@ -620,6 +620,7 @@ defmodule BezgelorWorld.Sweep.Player do
     do: %{p: p, entry: Map.merge(entry, %{checks: [check("objective", "skipped", reason)], status: "skipped"})}
 
   defp kind_label({:spell, _}), do: "cast"
+  defp kind_label({:item, item_id}), do: "use of item #{item_id}"
   defp kind_label(kind), do: Atom.to_string(kind)
 
   defp plan_name({kind, _}) when is_atom(kind), do: Atom.to_string(kind)
@@ -659,6 +660,38 @@ defmodule BezgelorWorld.Sweep.Player do
             if(reached >= max,
               do: check("progress", "pass", "#{reached} of #{max} after #{acted} #{kind_label(kind)}s"),
               else: check("progress", "fail", "#{reached} of #{max} after #{acted} #{kind_label(kind)}s" <> stats_text(acted, stats))
+            )
+        )
+      ] ++
+        if(reached > 0,
+          do: [
+            if(update_seen?(p, since, idx),
+              do: check("progress_update", "pass", "ServerQuestObjectiveUpdate received"),
+              else: check("progress_update", "fail", "progress moved to #{reached} but the client got no ServerQuestObjectiveUpdate for it")
+            )
+          ],
+          else: []
+        ) ++ double
+
+    {p, checks}
+  end
+
+  # The units have no activation of their own: the quest's item is used on each of them
+  # (Knowledge.plan's {:use_item, item, ids}; the item a quest-gated objective gets on accept).
+  defp drive(p, o, idx, {:use_item, item_id, ids}, max) do
+    since = p.s.pkt_seq
+    {p, acted, double, stats} = loop_units(p, o, idx, {:item, item_id}, ids, max)
+    p = pump(p, 600)
+    reached = progress(p, idx)
+
+    checks =
+      [
+        if(acted == 0,
+          do: check("progress", "fail", "no live target of #{inspect(Enum.take(ids, 4))} found near its spawn (#{stats.places} places)"),
+          else:
+            if(reached >= max,
+              do: check("progress", "pass", "#{reached} of #{max} after #{acted} uses of item #{item_id}"),
+              else: check("progress", "fail", "#{reached} of #{max} after #{acted} uses of item #{item_id}" <> stats_text(acted, stats))
             )
         )
       ] ++
@@ -885,14 +918,15 @@ defmodule BezgelorWorld.Sweep.Player do
             after1 = progress(p, idx)
 
             {p, double} =
-              if kind == :activate and o.count > 1 and after1 > before and after1 < max and double == [] do
-                p2 = act(p, :activate, unit)
+              if (kind in [:activate] or match?({:item, _}, kind)) and o.count > 1 and
+                   after1 > before and after1 < max and double == [] do
+                p2 = act(p, kind, unit)
                 after2 = progress(p2, idx)
 
                 result =
                   if after2 > after1,
-                    do: check("no_double_count", "fail", "activating the same unit (#{cid}) twice counted twice: #{after1} -> #{after2} of #{max}"),
-                    else: check("no_double_count", "pass", "a second activation of the same unit (#{cid}) did not count (#{after1} -> #{after2})")
+                    do: check("no_double_count", "fail", "using the same unit (#{cid}) twice counted twice: #{after1} -> #{after2} of #{max}"),
+                    else: check("no_double_count", "pass", "a second use of the same unit (#{cid}) did not count (#{after1} -> #{after2})")
 
                 {p2, [result]}
               else
@@ -948,6 +982,21 @@ defmodule BezgelorWorld.Sweep.Player do
   defp act(p, :talk, unit) do
     s = Bot.sweep_send(p.s, :client_entity_interact, Wire.interact(unit.entity.guid))
     pump(%{p | s: s}, 900)
+  end
+
+  defp act(p, {:item, item_id}, unit) do
+    case bag_items(p) |> Enum.find(&(&1.item_id == item_id)) do
+      nil ->
+        add(p, "item #{item_id}", "fail", "the quest's item #{item_id} is not in the bags")
+
+      item ->
+        since = p.s.pkt_seq
+        s = Bot.sweep_send(p.s, :client_item_use, Wire.item_use(p.s.seq, item.slot, unit.entity.guid))
+        p = %{p | s: %{s | seq: s.seq + 1}}
+        p = pump(p, min(spell_field(Knowledge.item_use_spell(item_id), :cooldown, 0), 10_000) + 1_800)
+        _ = since
+        p
+    end
   end
 
   defp act(p, :activate, unit) do

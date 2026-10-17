@@ -88,6 +88,9 @@ defmodule BezgelorWorld.Quest.Info do
             {:ok, o} <- [Store.get_quest_objective(id)] do
           %{
             id: o.id,
+            # The quest this objective belongs to, for rules that read the quest
+            # (the accepted quest's items, a plan for the objective).
+            quest_id: quest_id,
             type: Map.get(o, :type, 0),
             data: Map.get(o, :data, 0),
             count: Map.get(o, :count, 0),
@@ -200,6 +203,16 @@ defmodule BezgelorWorld.Quest.Info do
 
   @doc "A Quest2 column (0 when absent)."
   def field(%__MODULE__{entry: entry}, key), do: Map.get(entry, key, 0)
+
+  @doc """
+  Quest-gated items to give on accept: the Item2 ids whose
+  `quest2IdActivationRequired` is this quest, whose ItemSpecial casts a spell when
+  used, and which no quest pushes or rewards and no CollectItem objective asks for
+  (`BezgelorData.Store.quest_activation_items/1`; the rule is a design,
+  docs/design/designed-values.md, Quests).
+  """
+  @spec activation_items(t()) :: [non_neg_integer()]
+  def activation_items(%__MODULE__{id: id}), do: BezgelorData.Store.quest_activation_items(id)
 
   def auto_complete?(info), do: flag?(info, @flag_auto_complete)
   @doc "The quest can be accepted and completed via the communicator."

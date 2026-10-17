@@ -12,6 +12,8 @@ defmodule BezgelorWorld.Quest.QuestLog do
     * `{:item, item_id, count}` - reward an item
     * `{:push_item, item_id, count}` / `{:take_item, item_id, count}` - quest items
       given on accept and reclaimed on completion
+    * `{:supply_item, item_id, count}` - a quest-gated item nothing else supplies,
+      given on accept when the player doesn't have it (see `Store.quest_activation_items/1`)
 
   Failures that NexusForever raises as `QuestException` (a client that can only
   get there by cheating, so nothing is sent back) are `{:error, reason}`.
@@ -425,6 +427,13 @@ defmodule BezgelorWorld.Quest.QuestLog do
     # when there's no room for the pushed items; the inventory isn't visible here.
     pushed = for {item_id, count} <- Info.pushed_items(info), do: {:push_item, item_id, count}
 
+    # A quest-gated item nothing else supplies is given on accept (a design, see
+    # docs/design/designed-values.md, Quests): an item whose Item2
+    # quest2IdActivationRequired is this quest, which casts a spell when used, and
+    # which no quest pushes or rewards and no CollectItem objective asks for. The
+    # zone gives it only when the player doesn't have it already.
+    supplied = for item_id <- Store.quest_activation_items(info.id), do: {:supply_item, item_id, 1}
+
     previous = Map.get(log.quests, info.id)
 
     quest = %{
@@ -435,7 +444,7 @@ defmodule BezgelorWorld.Quest.QuestLog do
       reset: nil
     }
 
-    events = pushed ++ [state_change(quest)]
+    events = pushed ++ supplied ++ [state_change(quest)]
 
     # Deviation: a quest without objectives is Achieved straight away (and so
     # is one whose objectives are all optional or undriven, once they're filled).
@@ -833,8 +842,10 @@ defmodule BezgelorWorld.Quest.QuestLog do
       # to be brought, and they're quest items).
       collected = for o <- info.objectives, item = Info.collect_item(o), item != nil, do: {item, o.count}
 
+      supplied = for item_id <- Store.quest_activation_items(info.id), do: {item_id, 1}
+
       reclaim =
-        for {item_id, count} <- Info.pushed_items(info) ++ collected ++ Info.starter_items(info),
+        for {item_id, count} <- Info.pushed_items(info) ++ collected ++ Info.starter_items(info) ++ supplied,
             do: {:take_item, item_id, count}
 
       quest = %{quest | state: @completed, reset: next_reset(Info.repeat_period(info), now(ctx))} |> Map.delete(:used_units)

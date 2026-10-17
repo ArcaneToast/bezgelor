@@ -7,6 +7,8 @@ defmodule BezgelorWorld.Quest.ItemRewards do
     * `:push_item` - Quest2 pushed items on accept: the same
     * `:take_item` - pushed items (and CollectItem items) reclaimed on completion:
     `Inventory.ItemDelete(id, count)`
+    * `:supply_item` - a quest-gated item nothing else supplies, given on accept
+    only when the player doesn't have it already (a design, docs/design/designed-values.md, Quests)
   * `:quest_drop` - a quest item a kill dropped (`Zone.PlayerQuests.quest_drops/2`),
     reason Loot
 
@@ -22,10 +24,19 @@ defmodule BezgelorWorld.Quest.ItemRewards do
   alias BezgelorProtocol.Packets.World.ServerItemError
   alias BezgelorWorld.Inventory
 
-  @spec handle(:item | :push_item | :take_item | :quest_drop, integer() | nil, non_neg_integer(), non_neg_integer()) ::
+  @spec handle(:item | :push_item | :take_item | :quest_drop | :supply_item, integer() | nil, non_neg_integer(), non_neg_integer()) ::
           [struct()]
   def handle(_kind, nil, _item_id, _count), do: []
   def handle(_kind, _character_id, _item_id, count) when count < 1, do: []
+
+  # A supplied quest item is given once: the player keeps the one they have.
+  def handle(:supply_item, character_id, item_id, count) do
+    if Inventory.item_count(Inventory.load(character_id), item_id) > 0 do
+      []
+    else
+      handle(:push_item, character_id, item_id, count)
+    end
+  end
 
   def handle(kind, character_id, item_id, count) do
     model = Inventory.load(character_id)

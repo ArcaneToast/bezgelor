@@ -124,6 +124,8 @@ defmodule BezgelorData.Store do
     :quest_rewards,
     :quest_categories,
     :quest_hubs,
+    # Quest-gated items nothing supplies, by the quest that makes them usable
+    :quest_activation_items,
     # NPC/Vendor data
     :npc_vendors,
     :vendor_inventories,
@@ -1732,6 +1734,22 @@ defmodule BezgelorData.Store do
     end
   end
 
+  @doc """
+  Quest-gated items nothing else supplies, for the quest that makes them usable: the
+  Item2 ids whose `quest2IdActivationRequired` is `quest_id`, whose ItemSpecial casts a
+  spell when the item is used, and which no table gives the player some other way (no
+  quest pushes or rewards it, and no CollectItem objective asks for it). Sorted, `[]`
+  when the quest has none. Computed once at load (`load_quest_activation_items/0`), not
+  per accept; the rule is a design (docs/design/designed-values.md, Quests).
+  """
+  @spec quest_activation_items(non_neg_integer()) :: [non_neg_integer()]
+  def quest_activation_items(quest_id) do
+    case get(:quest_activation_items, quest_id) do
+      {:ok, %{item_ids: item_ids}} -> item_ids
+      _ -> []
+    end
+  end
+
   @doc "DyeColorRamp row (`flags`, `rampIndex`, `costMultiplier`, `prerequisiteId`) by id."
   @spec get_dye_color_ramp(non_neg_integer()) :: {:ok, map()} | :error
   def get_dye_color_ramp(id), do: get(:dye_color_ramps, id)
@@ -2632,6 +2650,9 @@ defmodule BezgelorData.Store do
     index_time = System.monotonic_time(:millisecond) - index_start
     Logger.info("Built indexes in #{index_time}ms")
 
+    # Quest-gated items nothing else supplies, for the quest that makes them usable
+    load_quest_activation_items()
+
     # Enrich creature spawns with pre-computed spline data
     # This must happen AFTER indexes are built because get_spline_nodes requires spline_nodes_by_spline index
     enrich_start = System.monotonic_time(:millisecond)
@@ -2647,6 +2668,70 @@ defmodule BezgelorData.Store do
 
     total_time = System.monotonic_time(:millisecond) - start_time
     Logger.info("Game data loaded in #{total_time}ms: #{inspect(stats())}")
+  end
+
+  # Quest-gated items nothing else supplies (a design, see `quest_activation_items/1`):
+  # an item whose Item2 `quest2IdActivationRequired` names a quest, whose ItemSpecial
+  # casts a spell when it is used, and which no table gives the player any other way.
+  # The "supplied" set is computed once here from the quests, their rewards and their
+  # CollectItem objectives, and the rest is stored by quest.
+  defp load_quest_activation_items do
+    table = table_name(:quest_activation_items)
+    :ets.delete_all_objects(table)
+
+    supplied =
+      MapSet.new(
+        pushed_item_ids() ++ reward_item_ids() ++ collect_item_ids()
+      )
+
+    by_quest =
+      for {item_id, activation} <- :ets.tab2list(table_name(:item_quest_activations)),
+          quest_id = Map.get(activation, :quest2IdActivationRequired, 0),
+          quest_id != 0,
+          not MapSet.member?(supplied, item_id),
+          used_special?(item_id),
+          reduce: %{} do
+        acc -> Map.update(acc, quest_id, [item_id], &[item_id | &1])
+      end
+
+    tuples = for {quest_id, item_ids} <- by_quest, do: {quest_id, %{item_ids: Enum.sort(item_ids)}}
+    :ets.insert(table, tuples)
+    Logger.debug("Quest activation items for #{length(tuples)} quests")
+  end
+
+  # Items a quest pushes into the bags on accept (Quest2 pushed_itemId0..05).
+  defp pushed_item_ids do
+    for {_id, quest} <- :ets.tab2list(table_name(:quests)),
+        key <- ~w(pushed_itemId0 pushed_itemId01 pushed_itemId02 pushed_itemId03 pushed_itemId04 pushed_itemId05)a,
+        item_id = Map.get(quest, key, 0),
+        item_id != 0,
+        do: item_id
+  end
+
+  # Items a Quest2Reward of type Item (1) pays out.
+  defp reward_item_ids do
+    for {_id, reward} <- :ets.tab2list(table_name(:quest_rewards)),
+        Map.get(reward, :quest2RewardTypeId) == 1,
+        item_id = Map.get(reward, :objectId, 0),
+        item_id != 0,
+        do: item_id
+  end
+
+  # Items a CollectItem (QuestObjectiveType 4) objective asks the player to hold.
+  defp collect_item_ids do
+    for {_id, objective} <- :ets.tab2list(table_name(:quest_objectives)),
+        Map.get(objective, :type) == 4,
+        item_id = Map.get(objective, :data, 0),
+        item_id != 0,
+        do: item_id
+  end
+
+  # Whether using the item casts a spell (its ItemSpecial's spell4IdOnActivate).
+  defp used_special?(item_id) do
+    case get_item_special(item_id) do
+      %{spell4IdOnActivate: spell} when is_integer(spell) and spell > 0 -> true
+      _ -> false
+    end
   end
 
   defp load_table(table, json_file, key) do

@@ -299,6 +299,19 @@ defmodule BezgelorWorld.Sweep.Audit do
     target_reasons(o, {:activate, use}, ctx) ++ target_reasons(o, {:kill, fight}, ctx)
   end
 
+  # The quest's item is used on the targets: they must spawn, and the item must exist.
+  defp target_reasons(o, {:use_item, _item_id, ids}, _ctx) do
+    spawned = Enum.filter(ids, &Scope.spawned?/1)
+
+    cond do
+      spawned == [] ->
+        [reason("target_no_spawn", "blocked", "use targets #{names(ids)} have no spawn", targets: Enum.take(ids, 8), labels: ["use_item"])]
+
+      true ->
+        too_few_spawns(o, ids)
+    end
+  end
+
   defp target_reasons(o, {:spell, spell, _}, ctx) do
     case effect_gaps([spell]) do
       [] -> []

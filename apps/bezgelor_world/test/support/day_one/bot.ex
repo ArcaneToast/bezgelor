@@ -1661,6 +1661,12 @@ defmodule BezgelorWorld.DayOne.Bot do
   defp do_objective(s, quest, objective, index, {:activate, ids}),
     do: use_for(s, quest, objective, index, ids, :activate)
 
+  # The units have no activation of their own: use the quest's item on each of them
+  # (Knowledge.plan's {:use_item, item_id, ids}, the item a quest-gated objective gets
+  # on accept, see Store.quest_activation_items/1).
+  defp do_objective(s, quest, objective, index, {:use_item, item_id, ids}),
+    do: use_for(s, quest, objective, index, ids, {:item, item_id})
+
   defp do_objective(s, quest, objective, index, {:talk, ids}),
     do: use_for(s, quest, objective, index, ids, :talk)
 
@@ -2203,6 +2209,42 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   defp use_unit_untimed(s, c, :activate) do
     begin_use(s, c)
+  end
+
+  # Use the quest's item (`item_id`) on the unit: ClientItemUse with the unit as its
+  # target, which casts the item's ItemSpecial spell on it.
+  defp use_unit_untimed(s, c, {:item, item_id}) do
+    case bag_item(s, item_id) do
+      nil ->
+        blocker(s, :quest_item_missing,
+          detail: "the quest's item #{item_id} is not in the bags, so the unit #{c.entity.creature_id} cannot be used"
+        )
+
+      item ->
+        s = send_msg(s, :client_item_use, Wire.item_use(s.seq, item.slot, c.entity.guid))
+        s = %{s | seq: s.seq + 1, report: Report.count(s.report, :item_uses)}
+        # The item's spell has its own cooldown (Spell4.cooldown): wait it out so the
+        # next use on another unit isn't refused.
+        {s, _} = pump(s, min(item_cooldown(s, item_id), 10_000) + 900)
+        send_unit_interact(s, c)
+    end
+  end
+
+  # The cooldown of the item's use spell (0 when it has none).
+  defp item_cooldown(_s, item_id) do
+    with %{spell4IdOnActivate: spell} when is_integer(spell) and spell > 0 <-
+           BezgelorData.Store.get_item_special(item_id),
+         {:ok, %{cooldown: cooldown}} when is_integer(cooldown) <- BezgelorData.Store.get(:spells, spell) do
+      cooldown
+    else
+      _ -> 0
+    end
+  end
+
+  defp bag_item(s, item_id) do
+    s.character_id
+    |> BezgelorDb.Inventory.get_items(:bag)
+    |> Enum.find(&(&1.item_id == item_id))
   end
 
   defp begin_use(s, c) do
