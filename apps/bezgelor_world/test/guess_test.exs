@@ -47,7 +47,10 @@ defmodule BezgelorWorld.GuessTest do
 
   test "an instance: the instance's level, not the zone's" do
     {lines, meta} = Guess.lines(snap(%{world_id: 382, zone_id: 271}))
-    assert hd(lines) == "You are in Stormtalon's Lair: tuned against recorded fights and the guides' numbers."
+
+    assert hd(lines) ==
+             "You are in Stormtalon's Lair: tuned against recorded fights and the guides' numbers."
+
     assert meta.scope == :instance and meta.level == "3"
   end
 
@@ -57,7 +60,10 @@ defmodule BezgelorWorld.GuessTest do
 
   test "every fidelity value has its plain phrase, by zone or instance; an unknown one falls back to the raw label" do
     assert Guess.level_phrase("0") == "not built yet: no creatures are placed here"
-    assert Guess.level_phrase("1") == "our test characters have played its quests through to the end"
+
+    assert Guess.level_phrase("1") ==
+             "our test characters have played its quests through to the end"
+
     assert Guess.level_phrase("2") =~ "every one of its quests to the end"
     assert Guess.level_phrase("1", :instance) =~ "playable from start to finish"
     assert Guess.level_phrase("2", :instance) =~ "every mechanic we could document"

@@ -18,7 +18,8 @@ defmodule BezgelorData.GuessesTest do
 
   test "the fidelity scale has a word, and a meaning in a zone and an instance, for each level" do
     for level <- ~w(0 0+ 1 1+ 2 2+ 3), scope <- [:zone, :instance] do
-      assert is_binary(Guesses.level_meaning(level, scope)), "no #{scope} meaning for level #{level}"
+      assert is_binary(Guesses.level_meaning(level, scope)),
+             "no #{scope} meaning for level #{level}"
     end
 
     assert Guesses.level_word("2") == "Complete"
@@ -45,7 +46,9 @@ defmodule BezgelorData.GuessesTest do
     assert is_binary(kind)
 
     # ...and so does a sub-zone of it, whose own WorldZone is not the rated one.
-    sub_zones = for {id, ^rated_id} <- zones, String.to_integer(id) != rated_id, do: String.to_integer(id)
+    sub_zones =
+      for {id, ^rated_id} <- zones, String.to_integer(id) != rated_id, do: String.to_integer(id)
+
     assert sub_zones != [], "no sub-zone of the rated zone #{rated_id} in the index"
 
     for sub_zone <- sub_zones do
