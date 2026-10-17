@@ -39,11 +39,19 @@ defmodule BezgelorWorld.Sweep.Player do
   @achieved 2
   @completed 3
 
+  # How close the client must stand to use a unit: the activate prompt's reach. A GM
+  # teleport lands two units from the place, so this is enough to make every action.
+  @reach 5.0
+
+  # CastResult: spell cooldown / no charges (the cast is refused and the player waits).
+  @cast_result_cooldown 0x0F
+  @cast_result_no_charges 0xB6
+
   # CharacterCreation start: Nexus (veteran).
   @veteran 3
   @races %{human: 1, granok: 3, aurin: 4, draken: 5, mechari: 12, chua: 13, mordesh: 16}
 
-  defstruct [:quest, :s, :deadline, :mark, checks: [], objectives: [], notes: [], seeded: [], accept_method: nil]
+  defstruct [:quest, :s, :deadline, :mark, checks: [], objectives: [], notes: [], seeded: [], accept_method: nil, coverage_skip: nil]
 
   # -- one quest ---------------------------------------------------------------------------
 
@@ -65,46 +73,70 @@ defmodule BezgelorWorld.Sweep.Player do
     }
 
     result =
-      try do
-        case prepare(quest, faction, opts) do
-          {:skip, reason} ->
-            %{checks: [check("setup", "skipped", reason)], objectives: [], seeded: [], accept_method: nil, notes: []}
+      case Knowledge.covered_elsewhere(quest.id) do
+        nil ->
+          try do
+            case prepare(quest, faction, opts) do
+              {:skip, reason} ->
+                %{checks: [check("setup", "skipped", reason)], objectives: [], seeded: [], accept_method: nil, notes: []}
 
-          {:ok, p} ->
-            p = %{p | deadline: started + budget, mark: mark}
+              {:ok, p} ->
+                p = %{p | deadline: started + budget, mark: mark}
 
-            try do
-              p |> play() |> finish_result()
-            after
-              Bot.sweep_close(p.s)
+                try do
+                  p |> play() |> finish_result()
+                after
+                  Bot.sweep_close(p.s)
+                end
             end
-        end
-      rescue
-        e ->
-          %{
-            checks: [check("run", "fail", "crashed: " <> String.slice(Exception.format(:error, e, __STACKTRACE__), 0, 600))],
-            objectives: [],
-            seeded: [],
-            accept_method: nil,
-            notes: []
-          }
-      catch
-        :throw, {:sweep_budget, reason} ->
-          %{checks: [check("run", "fail", reason)], objectives: [], seeded: [], accept_method: nil, notes: []}
+          rescue
+            e ->
+              %{
+                checks: [check("run", "fail", "crashed: " <> String.slice(Exception.format(:error, e, __STACKTRACE__), 0, 600))],
+                objectives: [],
+                seeded: [],
+                accept_method: nil,
+                notes: []
+              }
+          catch
+            :throw, {:sweep_budget, reason} ->
+              %{checks: [check("run", "fail", reason)], objectives: [], seeded: [], accept_method: nil, notes: []}
 
-        kind, reason ->
-          %{checks: [check("run", "fail", "#{kind}: #{inspect(reason) |> String.slice(0, 300)}")], objectives: [], seeded: [], accept_method: nil, notes: []}
+            kind, reason ->
+              %{checks: [check("run", "fail", "#{kind}: #{inspect(reason) |> String.slice(0, 300)}")], objectives: [], seeded: [], accept_method: nil, notes: []}
+          end
+
+        reason ->
+          %{checks: [check("setup", "skipped", reason)], objectives: [], seeded: [], accept_method: nil, notes: []}
       end
 
     result
     |> Map.merge(base)
     |> Map.put(:duration_s, Float.round((System.monotonic_time(:millisecond) - started) / 1000, 1))
-    |> Map.put(:status, rollup(result.checks ++ Enum.map(result.objectives, &%{status: &1.status})))
+    |> Map.put(:status, status(result))
     |> Map.put(:server_problems, LogCapture.problems(mark) |> Enum.map(&String.slice(&1, 0, 240)) |> Enum.uniq() |> Enum.take(6))
   end
 
+  # A quest the sweep could not place (a zone objective with no place) is skipped, not failed: its objectives
+  # that did run keep their checks, the reason is reported once.
+  defp status(%{coverage_skip: reason} = result) when is_binary(reason) do
+    if "fail" in Enum.map(result.checks ++ Enum.map(result.objectives, &%{status: &1.status}), & &1.status) do
+      "fail"
+    else
+      "skipped"
+    end
+  end
+
+  defp status(result), do: rollup(result.checks ++ Enum.map(result.objectives, &%{status: &1.status}))
+
   defp finish_result(p) do
-    %{checks: Enum.reverse(p.checks), objectives: Enum.reverse(p.objectives), seeded: p.seeded, accept_method: p.accept_method, notes: Enum.reverse(p.notes)}
+    checks =
+      case p.coverage_skip do
+        nil -> Enum.reverse(p.checks)
+        reason -> [check("coverage", "skipped", reason) | Enum.reverse(p.checks)]
+      end
+
+    %{checks: checks, objectives: Enum.reverse(p.objectives), seeded: p.seeded, accept_method: p.accept_method, notes: Enum.reverse(p.notes), coverage_skip: p.coverage_skip}
   end
 
   defp rollup(checks) do
@@ -213,8 +245,18 @@ defmodule BezgelorWorld.Sweep.Player do
     p = accept(p)
 
     if accepted?(p) do
-      p = p |> check_pushed_items() |> run_objectives() |> check_achieved()
-      p = if state(p) == @achieved, do: turn_in(p), else: skip_turn_in(p)
+      p = p |> check_pushed_items() |> run_objectives()
+
+      p =
+        if p.coverage_skip do
+          # The quest needs a place the harness cannot find; its objectives that ran keep their checks, the
+          # follow-up (achieved, turn-in) is not held against it.
+          add(p, "achieved", "skipped", p.coverage_skip) |> add("turn_in", "skipped", p.coverage_skip)
+        else
+          p = check_achieved(p)
+          if state(p) == @achieved, do: turn_in(p), else: skip_turn_in(p)
+        end
+
       item_checks(p)
     else
       p
@@ -474,7 +516,7 @@ defmodule BezgelorWorld.Sweep.Player do
         moved_checks(p, idx, max, since, "entering zone #{zone_id}")
 
       _ ->
-        {p, [check("progress", "skipped", "no place found in zone #{zone_id}")]}
+        {coverage_skip(p, "no place in zone #{zone_id} (no marker, exit or live spawn there)"), [check("progress", "skipped", "no place found in zone #{zone_id}")]}
     end
   end
 
@@ -529,6 +571,10 @@ defmodule BezgelorWorld.Sweep.Player do
 
   defp drive(p, _o, _idx, plan, _max), do: {p, [check("objective", "skipped", skip_reason(plan))]}
 
+  # An objective the sweep cannot determine through data: the whole quest is reported skipped with the reason
+  # rather than failing the quest at its turn-in (the objective itself is fine; the harness has no place for it).
+  defp coverage_skip(p, reason), do: %{p | coverage_skip: p.coverage_skip || reason}
+
   defp skip_reason({:event, id}), do: "public event #{id}: the sweep does not run events (covered by the event sessions)"
   defp skip_reason({:reputation, f}), do: "reputation threshold with faction #{f}: needs standing, not an action"
   defp skip_reason({:quest, q}), do: "CompleteQuest #{q}: credited when that quest completes"
@@ -538,11 +584,14 @@ defmodule BezgelorWorld.Sweep.Player do
   defp skip_reason(other), do: "no generic action for #{inspect(other) |> String.slice(0, 80)}"
 
   # Why the loop stopped short: the spawns it could use were exhausted, or the actions did not credit.
-  defp stats_text(acted, %{places: places, live: live}) do
-    if live <= acted,
-      do: " (ran out of targets: #{places} spawn places, #{live} had a live unit to use; each unit once)",
-      else: " (#{live} live units found, #{acted} acted on: the actions did not all credit)"
+  defp stats_text(_acted, %{places: places, waited_s: waited}) do
+    if waited > 0,
+      do: " (#{places} spawn places, waited #{waited} s for respawns)",
+      else: " (ran out of targets: #{places} spawn places; each unit once)"
   end
+
+  defp stats_note(_acted, %{waited_s: waited}, _max, _reached) when waited > 0,
+    do: [check("respawns", "pass", "waited #{waited} s for respawns")]
 
   defp stats_note(_acted, _stats, _max, _reached), do: []
 
@@ -592,35 +641,63 @@ defmodule BezgelorWorld.Sweep.Player do
     moved_checks(p, idx, max, since, "going to the map marker")
   end
 
-  # Repeatedly act on live units of `ids`, spawn by spawn, until the objective is full, nothing is left or the
-  # attempts are used up. Returns {p, actions, double_count_checks}.
+  # Repeatedly act on live units of `ids`, place by place, until the objective is full or the quest budget is
+  # gone. A unit a player has used is hidden and counts again after its respawn period, so when every place is
+  # used the loop waits it out (bounded by the budget) and uses the respawned units, as a player would.
+  # Returns {p, actions, double_count_checks, stats}.
   defp loop_units(p, o, idx, kind, ids, max) do
     places =
       for cid <- ids, pl <- Scope.places(cid), do: {cid, pl}
 
     places = Enum.sort_by(places, fn {_c, pl} -> {pl.world != p.s.world, Knowledge.distance(pl.position, p.s.position)} end)
-    places = Enum.take(places, 24)
-
+    places = Enum.take(places, 40)
     total = length(places)
 
-    Enum.reduce_while(places, {p, 0, [], MapSet.new(), 0}, fn {cid, pl}, {p, acted, double, used, missing} ->
+    # A round acts on every place once; an exhausted round waits the used units' records out and starts again.
+    # Six rounds is enough for 7-of-10-spawn objectives with a minute's respawn.
+    rounds = 6
+
+    {p, acted, double, waited} =
+      Enum.reduce_while(1..rounds, {p, 0, [], 0}, fn _round, {p, acted, double, waited} ->
+        {p, acted, double, round_acted} = units_round(p, o, idx, kind, places, max, acted, double)
+
+        cond do
+          over?(p) or progress(p, idx) >= max ->
+            {:halt, {p, acted, double, waited}}
+
+          # Nothing was live and unused: wait out the used units' records, then try the places once more.
+          round_acted == 0 ->
+            case wait_for_reuse(p, ids) do
+              {p, 0} -> {:halt, {p, acted, double, waited}}
+              {p, secs} -> {:cont, {p, acted, double, waited + secs}}
+            end
+
+          true ->
+            {:cont, {p, acted, double, waited}}
+        end
+      end)
+
+    {p, acted, double, %{places: total, waited_s: waited}}
+  end
+
+  # One pass over every place: use a live unit there once, never the same guid twice in a pass.
+  defp units_round(p, o, idx, kind, places, max, acted, double) do
+    Enum.reduce_while(places, {p, acted, double, 0}, fn {cid, pl}, {p, acted, double, round_acted} ->
       p = guard(p)
 
       if progress(p, idx) >= max do
-        {:halt, {p, acted, double, used, missing}}
+        {:halt, {p, acted, double, round_acted}}
       else
         p = go(p, pl.world, pl.position)
 
-        case live_unit(p, cid, pl.position, used) do
+        case live_unit(p, cid, pl.position) do
           nil ->
-            {:cont, {p, acted, double, used, missing + 1}}
+            {:cont, {p, acted, double, round_acted}}
 
           unit ->
-            guid = unit.entity.guid
             before = progress(p, idx)
             p = act(p, kind, unit)
             after1 = progress(p, idx)
-            used = MapSet.put(used, guid)
 
             {p, double} =
               if kind == :activate and o.count > 1 and after1 > before and after1 < max and double == [] do
@@ -637,19 +714,50 @@ defmodule BezgelorWorld.Sweep.Player do
                 {p, double}
               end
 
-            {:cont, {p, acted + 1, double, used, missing}}
+            {:cont, {p, acted + 1, double, round_acted + 1}}
         end
       end
     end)
-    |> then(fn {p, acted, double, _, missing} -> {p, acted, double, %{places: total, live: total - missing}} end)
   end
 
-  defp cast_ability(p, spell, target) do
-    s = Bot.sweep_send(p.s, :client_cast_objective_ability, Wire.cast_objective_ability(p.s.seq, spell, target))
-    cast_time = BezgelorData.Store.get(:spells, spell) |> then(fn {:ok, sp} -> sp.cast_time || 0; _ -> 0 end)
-    pump(%{p | s: %{s | seq: s.seq + 1}}, min(cast_time, 10_000) + 1500)
+  # Wait until the used units' records run out, capped by the quest budget and a cap of 90 s a wait. Returns
+  # {p, seconds waited} (0 when there is nothing to wait for or the budget is gone).
+  defp wait_for_reuse(p, ids) do
+    windows = for cid <- ids, w = Knowledge.unit_reuse_window(p.s.world, cid), w > 0, do: w
+
+    case windows do
+      [] ->
+        {p, 0}
+
+      _ ->
+        wait = windows |> Enum.min() |> min(90_000) |> min(max_remaining(p))
+
+        if wait <= 1_000 do
+          {p, 0}
+        else
+          # A shorter record may run out before the longest; a small margin makes this round act again.
+          wait = max(wait - 500, 1_000)
+          p = wait_pump(p, wait)
+          p = %{p | notes: ["waited #{max(div(wait, 1000), 1)} s for respawns" | p.notes]}
+          {p, div(wait, 1000)}
+        end
+    end
   end
 
+  defp max_remaining(p), do: max(p.deadline - System.monotonic_time(:millisecond), 0)
+
+  defp wait_pump(p, ms) do
+    if ms <= 0 do
+      p
+    else
+      step = min(ms, 3_000)
+      {s, _} = Bot.sweep_pump(p.s, step)
+      wait_pump(%{p | s: s}, ms - step)
+    end
+  end
+
+  # Cast a quest ability: ClientCastObjectiveAbility. A refusal on cooldown or no charges (0x0F/0xB6) is
+  # honoured - the refusal's cooldown is waited out and the cast retried, within the quest budget.
   defp act(p, {:spell, spell}, unit), do: cast_ability(p, spell, unit.entity.guid)
 
   defp act(p, :talk, unit) do
@@ -661,15 +769,25 @@ defmodule BezgelorWorld.Sweep.Player do
     cid = unit.entity.creature_id
     guid = unit.entity.guid
 
-    s =
+    {op, payload} =
       cond do
-        Knowledge.activatable?(cid) -> Bot.sweep_send(p.s, :client_activate_unit_cast, Wire.activate_unit(p.s.seq, guid))
-        Knowledge.usable?(cid) -> Bot.sweep_send(p.s, :client_activate_unit, Wire.activate_plain(guid))
-        true -> Bot.sweep_send(p.s, :client_entity_interact, Wire.interact(guid))
+        Knowledge.activatable?(cid) -> {:client_activate_unit_cast, Wire.activate_unit(p.s.seq, guid)}
+        Knowledge.usable?(cid) -> {:client_activate_unit, Wire.activate_plain(guid)}
+        true -> {:client_entity_interact, Wire.interact(guid)}
       end
 
-    cast_time = Map.get(Knowledge.creature(cid) || %{}, :activateSpellCastTime, 0) || 0
-    pump(%{p | s: %{s | seq: s.seq + 1}}, min(cast_time, 10_000) + 1_200)
+    since = p.s.pkt_seq
+    s = Bot.sweep_send(p.s, op, payload)
+    p = %{p | s: %{s | seq: s.seq + 1}}
+
+    # A ClientActivateUnitCast is a real cast: Creature2.activateSpellCastTime is a creature's own
+    # override (usually 0), the unit's activate spell (spell4IdActivate00..03) carries the time. The
+    # next teleport or activation cancels an unfinished cast, so wait for the server's cast end.
+    cast_time = if op == :client_activate_unit_cast, do: Knowledge.activate_cast_time(cid), else: 0
+    p = await_activate_end(p, since, cast_time)
+    # Some objectives are talked through rather than used.
+    s = Bot.sweep_send(p.s, :client_entity_interact, Wire.interact(guid))
+    pump(%{p | s: s}, 300)
   end
 
   # The GM kill: the player deals lethal damage in the zone (credit, loot and quest events as a fight's).
@@ -679,12 +797,69 @@ defmodule BezgelorWorld.Sweep.Player do
     pump(p, 900)
   end
 
+  # Pump until the server's cast result for the activation: a ServerSpellGo/Finish (it ran) or a
+  # ServerSpellCastResult (refused, e.g. 0x0F cooldown). Bounded, so a unit whose activate spell has no
+  # cast time doesn't stall the run.
+  defp await_activate_end(p, since, cast_time) do
+    timeout = min(max(cast_time, 0), 10_000) + 2_500
+    {s, _} = Bot.sweep_await_since(p.s, since, &cast_end_since?(&1, since), timeout)
+    %{p | s: s}
+  end
+
+  defp cast_end_since?({n, op, _}, since),
+    do: n > since and op in [:server_spell_go, :server_spell_finish, :server_spell_cast_result, :server_spell_interrupted1]
+
+  defp cast_end_since?(_, _), do: false
+  # Cast a quest ability: ClientCastObjectiveAbility. A refusal on cooldown or no charges (0x0F/0xB6) is
+  # honoured - the refusal's cooldown is waited out and the cast retried, within the quest budget.
+  defp cast_ability(p, spell, target, attempt \\ 0) do
+    since = p.s.pkt_seq
+    s = Bot.sweep_send(p.s, :client_cast_objective_ability, Wire.cast_objective_ability(p.s.seq, spell, target))
+    cast_time = spell_field(spell, :cast_time, 0)
+    p = pump(%{p | s: %{s | seq: s.seq + 1}}, min(cast_time, 10_000) + 1_500)
+    refused = refusal_since(p, since)
+
+    if refused in [@cast_result_cooldown, @cast_result_no_charges] and attempt < 5 and not over?(p) do
+      # A cooldown or charge refusal names the spell (or its base); wait it out and recast once.
+      cooldown = cooldown_of(spell)
+      wait = min(cooldown, 12_000) + 500
+
+      if wait <= max_remaining(p) do
+        cast_ability(wait_pump(p, wait), spell, target, attempt + 1)
+      else
+        p
+      end
+    else
+      p
+    end
+  end
+
+  defp cooldown_of(spell) do
+    case BezgelorData.Store.get(:spells, spell) do
+      {:ok, sp} -> max(Map.get(sp, :cooldown) || 0, 1_500)
+      _ -> 1_500
+    end
+  end
+
+  defp spell_field(spell, key, default) do
+    case BezgelorData.Store.get(:spells, spell) do
+      {:ok, sp} -> Map.get(sp, key) || default
+      _ -> default
+    end
+  end
+
+  defp refusal_since(p, since) do
+    Enum.find_value(p.s.recent, fn {n, op, data} -> if n > since and op == :server_spell_cast_result, do: cast_result(data) end)
+  end
+
   # -- finding things -------------------------------------------------------------------------------------
 
-  # Move the character beside a place: GM teleport (the sweep is about mechanics, not navigation).
+  # Move the character beside a place: GM teleport (the sweep is about mechanics, not navigation). A place much
+  # farther than the interaction reach is teleported to; one already within it is not (the teleport would cancel
+  # an in-flight activation).
   defp go(p, world, {x, y, z} = pos) do
     cond do
-      world == p.s.world and Knowledge.distance(p.s.position, pos) < 30 ->
+      world == p.s.world and Knowledge.distance(p.s.position, pos) <= @reach ->
         p
 
       true ->

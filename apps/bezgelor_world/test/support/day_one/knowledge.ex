@@ -215,6 +215,46 @@ defmodule BezgelorWorld.DayOne.Knowledge do
   end
 
   @doc """
+  The cast time (ms) of the unit's activate spell: the spell the client casts on
+  ClientActivateUnitCast. A Creature2's `activateSpellCastTime` is usually 0; the
+  unit's activate spell (the first of `spell4IdActivate00..03`) carries the real
+  time (2-8 s for quest objects). The client's own cast replaces an in-flight one of
+  the same base spell, so a harness must wait this long before it acts again.
+  """
+  def activate_cast_time(creature_id) do
+    with c when c != nil <- creature(creature_id),
+         id when id not in [0, nil] <- first_activate_spell(c) do
+      BezgelorData.Store.get(:spells, id) |> then(fn {:ok, sp} -> Map.get(sp, :cast_time) || 0; _ -> 0 end)
+    else
+      _ -> 0
+    end
+  end
+
+  @doc """
+  How long a used unit stays spent for the player before it can be used again: the
+  used-unit record lasts the spawn's respawn period from the use (`QuestLog`,
+  `Zone.Instance.hide_spent_unit`), a designed 5 minutes when the spawn has no
+  timer. `0` when the creature has no spawn here (nothing to wait for).
+  """
+  def unit_reuse_window(world_id, creature_id) do
+    case Enum.map(spawns_of(world_id, [creature_id]), &unit_record_ms/1) do
+      [] -> 0
+      windows -> Enum.max(windows)
+    end
+  end
+
+  defp unit_record_ms({_cid, sp}) do
+    if is_integer(sp.respawn_ms) and sp.respawn_ms > 0, do: sp.respawn_ms, else: 300_000
+  end
+
+  defp first_activate_spell(creature) do
+    Enum.find_value(0..3, fn i ->
+      id = Map.get(creature, :"spell4IdActivate0#{i}", 0)
+      if id not in [0, nil], do: id
+    end)
+  end
+
+  @doc """
   Quests offered by creatures spawned in this world:
   `%{quest_id => [{giver creature id, position}]}`.
   """
@@ -483,6 +523,20 @@ defmodule BezgelorWorld.DayOne.Knowledge do
   end
 
   @doc """
+  A reason this whole quest is covered elsewhere and the sweep doesn't drive it, or nil. Data, not
+  ids: a quest whose objectives enter a Combat Training Room (an EnterZone into one of its rooms)
+  is played by the room's own session test, and its other objectives only work inside the instance.
+  """
+  def covered_elsewhere(quest_id) do
+    with %{} = info <- info(quest_id),
+         {:training_room, zone} <- Enum.find_value(info.objectives, fn o -> match?({:training_room, _}, plan(o)) && plan(o) end) do
+      "Combat Training Room #{zone}: covered by training_room_session_test"
+    else
+      _ -> nil
+    end
+  end
+
+  @doc """
   Can the creature be used, with or without an activate spell? A unit with
   activation text but no spell ("Collecting" on a Murdered Aurin) is pressed F on.
   """
@@ -551,12 +605,27 @@ defmodule BezgelorWorld.DayOne.Knowledge do
   end
 
   defp spawn_in_zone(world_id, zone_id) do
-    Enum.find_value(spawns(world_id), fn {_cid, spawns} ->
-      Enum.find_value(spawns, fn sp ->
-        if sp.area_id not in [0, nil] and within_zone?(sp.area_id, zone_id),
+    live =
+      for {_cid, spawns} <- spawns(world_id),
+          sp <- spawns,
+          sp.live,
+          sp.area_id not in [0, nil],
+          within_zone?(sp.area_id, zone_id),
           do: {sp.position, sp.area_id}
-      end)
-    end)
+
+    case live do
+      [place | _] ->
+        place
+
+      [] ->
+        # A designed spawn the zone makes, even if its row is not marked live here.
+        Enum.find_value(spawns(world_id), fn {_cid, spawns} ->
+          Enum.find_value(spawns, fn sp ->
+            if sp.area_id not in [0, nil] and within_zone?(sp.area_id, zone_id),
+              do: {sp.position, sp.area_id}
+          end)
+        end)
+    end
   end
 
   # WorldLocation2 markers of the world that are in `zone_id` or a zone inside it, nearest the zone first.
