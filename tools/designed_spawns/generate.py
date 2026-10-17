@@ -280,7 +280,10 @@ def main():
             'rotation': [0.0, 0.0, 0.0], 'area_id': zone, 'display_info': display_info(cid),
             'faction1': c.get('factionId', 0), 'faction2': c.get('factionId', 0),
             'level': level, 'respawn_time_ms': respawn, 'quest_id': quest_id, 'role': role,
-            'name': name(cid), 'basis': label,
+            # The name is the client's text (Creature2.localizedTextIdName); the
+            # creature id is enough (BezgelorData.Names resolves it at load), and
+            # `name` below is only the generator's filter for template rows.
+            'basis': label,
             'provenance': 'guess' if label.endswith(': guess') else 'derived',
         })
         return True

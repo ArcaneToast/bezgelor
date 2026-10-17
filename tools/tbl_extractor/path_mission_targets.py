@@ -248,7 +248,7 @@ def soldier_missions(db, missions, beacons, t):
             basis = ("Beacons: Creature2.pathMissionIdSoldier. Tool spell picked among %d Spell4 tagged M%d "
                      "(Path - Soldier type, 'base' first, then lowest id): %s." % (len(ranked), mid, ranked[0]["description"]))
             provenance = "guess"
-        out[mid] = {"type": ty, "type_name": SOLDIER_TYPES[ty], "name": t(m["localizedTextIdName"]),
+        out[mid] = {"type": ty, "type_name": SOLDIER_TYPES[ty], "name_text_id": m["localizedTextIdName"],
                     "beacons": sorted(beacons.get(mid, [])), "spell": spell,
                     "other_spells": [r["ID"] for r in ranked[1:]],
                     "provenance": provenance, "basis": basis}

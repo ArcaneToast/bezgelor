@@ -176,8 +176,11 @@ def build_families(db, texts, items):
             name = clean_name(T(i['localizedTextIdName']))
             if not name or 'deprecat' in name.lower() or name.startswith('['):
                 continue
-            junk.append({'id': i['ID'], 'name': name, 'q': i['itemQualityId'],
-                         'pl': i['powerLevel'], 'type': t, 'stack': i['maxStackCount']})
+            # The item id, not its name: the client's text stays in the client
+            # (BezgelorData.Names resolves it at load). `_name` groups and filters
+            # the rows here and is stripped before the file is written.
+            junk.append({'id': i['ID'], 'q': i['itemQualityId'],
+                         'pl': i['powerLevel'], 'type': t, 'stack': i['maxStackCount'], '_name': name})
 
     # Family key per model.
     model_family = {}
@@ -209,7 +212,7 @@ def build_families(db, texts, items):
         best = None
         for key, pats in patterns.items():
             for p, exact in pats:
-                m = p.search(j['name'])
+                m = p.search(j['_name'])
                 rank = (len(norm(m.group(0))), exact) if m else None
                 if m and (best is None or rank > best[1]):
                     best = (key, rank)
@@ -237,7 +240,7 @@ def build_families(db, texts, items):
         families[key] = {
             'display': family_display.get(key, key),
             'body': body,
-            'junk': [{'id': j['id'], 'q': j['q'], 'pl': j['pl'], 'type': j['type'], 'name': j['name']} for j in own],
+            'junk': [{'id': j['id'], 'q': j['q'], 'pl': j['pl'], 'type': j['type']} for j in own],
         }
 
     # Generic junk per body type: grey junk not named after any family
@@ -248,12 +251,12 @@ def build_families(db, texts, items):
     generic = defaultdict(list)
     for j in unowned:
         body = JUNK_TYPE_BODY.get(j['type'])
-        if body and body != 'humanoid' and len(j['name'].split()) > 2:
+        if body and body != 'humanoid' and len(j['_name'].split()) > 2:
             continue
         if body and j['q'] == 1:
-            generic[body].append({'id': j['id'], 'q': j['q'], 'pl': j['pl'], 'type': j['type'], 'name': j['name']})
+            generic[body].append({'id': j['id'], 'q': j['q'], 'pl': j['pl'], 'type': j['type'], '_name': j['_name']})
         elif j['type'] == JUNK_TYPE_TREASURE and j['q'] == 1:
-            generic['treasure'].append({'id': j['id'], 'q': j['q'], 'pl': j['pl'], 'type': j['type'], 'name': j['name']})
+            generic['treasure'].append({'id': j['id'], 'q': j['q'], 'pl': j['pl'], 'type': j['type'], '_name': j['_name']})
     for body in generic:
         generic[body].sort(key=lambda j: (j['pl'], j['id']))
 
@@ -281,7 +284,7 @@ def build_materials(texts, items, families):
         name = clean_name(T(i['localizedTextIdName']))
         if not name or name.startswith('[') or 'deprecat' in name.lower():
             continue
-        entry = {'id': i['ID'], 'q': i['itemQualityId'], 'pl': i['powerLevel'], 'name': name}
+        entry = {'id': i['ID'], 'q': i['itemQualityId'], 'pl': i['powerLevel'], '_name': name}
         if i['item2CategoryId'] == CATEGORY_SURVIVALIST:
             kind = next((k for k, t in MATERIAL_TYPES.items() if t == i['item2TypeId']), None)
             if kind is None or i['itemQualityId'] > 3:
@@ -332,7 +335,7 @@ def build_gear(db, texts, items):
             'rl': i['requiredLevel'] or i['powerLevel'],
             'family': i['item2FamilyId'], 'category': i['item2CategoryId'], 'type': i['item2TypeId'],
             'prof': proficiency.get(category.get('itemProficiencyId', 0), 0),
-            'class': i['classRequired'], 'name': name,
+            'class': i['classRequired'],
         })
     gear.sort(key=lambda g: (g['rl'], g['q'], g['id']))
     return {'class_proficiency': {str(k): v for k, v in sorted(classes.items())}, 'items': gear}
@@ -368,10 +371,21 @@ def build_pinata(db, texts):
 
 # --- main -------------------------------------------------------------------------
 
+def strip_private(value):
+    """Drop the `_name` keys the builder used to group rows: the name is the
+    client's text and stays out of the committed file (BezgelorData.Names
+    resolves it from the item id at load)."""
+    if isinstance(value, dict):
+        return {k: strip_private(v) for k, v in value.items() if not (isinstance(k, str) and k.startswith('_'))}
+    if isinstance(value, list):
+        return [strip_private(v) for v in value]
+    return value
+
+
 def write(out_dir, name, data):
     path = Path(out_dir) / name
     with open(path, 'w') as f:
-        json.dump(data, f, indent=None, separators=(',', ':'), sort_keys=False)
+        json.dump(strip_private(data), f, indent=None, separators=(',', ':'), sort_keys=False)
         f.write('\n')
     return path
 

@@ -346,8 +346,9 @@ defmodule BezgelorData.Paths do
 
   @doc """
   A non-holdout Soldier mission (Assassinate, Demolition, Rescue, SWAT):
-  `%{type, beacons, spell, other_spells, provenance, basis}` - its beacons
-  (Creature2.pathMissionIdSoldier) and its tool spell (derived from the
+  `%{type, type_name, name, beacons, spell, other_spells, provenance, basis}` -
+  its name (from the mission's `name_text_id` in the client's text), its
+  beacons (Creature2.pathMissionIdSoldier) and its tool spell (derived from the
   Spell4 tagged with the mission; nil when there is none), or nil.
   """
   @spec soldier_mission(non_neg_integer()) :: map() | nil
@@ -381,6 +382,8 @@ defmodule BezgelorData.Paths do
             {String.to_integer(k),
              %{
                type: v["type"],
+               type_name: v["type_name"],
+               name: BezgelorData.Names.text(v["name_text_id"]) || "",
                beacons: v["beacons"] || [],
                spell: v["spell"],
                other_spells: v["other_spells"] || [],

@@ -552,8 +552,11 @@ def build_inventories(items, vendors, facts, price_rows, texts, families, catego
             'creature_id': vendor['creature_id'],
             'vendor_type': vendor_type,
         }
-        if vendor.get('name'):
-            inventory['name'] = vendor['name']
+        # The vendor's name is the client's text: resolve it from the text id the
+        # vendor record keeps (npc_vendors.json stores ids, not strings).
+        name = texts.get(str(vendor.get('name_text_id')), '')
+        if name:
+            inventory['name'] = name
         if fact_rec and fact_rec.get('stock', {}).get('value'):
             stock = fact_rec['stock']
             inv_items, unknown = retail_record(fact_rec, items_by_id, client_prices)

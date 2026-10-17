@@ -17,7 +17,12 @@ defmodule BezgelorData.Loot do
   @key {__MODULE__, :tables}
   @files ~w(families materials gear pinata meta)
 
-  @type item :: %{optional(atom()) => term(), id: pos_integer(), q: pos_integer(), pl: non_neg_integer()}
+  @type item :: %{
+          optional(atom()) => term(),
+          id: pos_integer(),
+          q: pos_integer(),
+          pl: non_neg_integer()
+        }
 
   # -- families -------------------------------------------------------------------
 
@@ -171,26 +176,41 @@ defmodule BezgelorData.Loot do
     gear = raw["gear"]
     pinata = raw["pinata"]
 
-    gear_items = Enum.map(Map.get(gear, "items", []), &atomize/1)
+    gear_items = Enum.map(Map.get(gear, "items", []), &named(atomize(&1)))
 
     %{
-      models: Map.new(Map.get(families, "models", %{}), fn {k, v} -> {String.to_integer(k), v} end),
+      models:
+        Map.new(Map.get(families, "models", %{}), fn {k, v} -> {String.to_integer(k), v} end),
       families:
         Map.new(Map.get(families, "families", %{}), fn {k, f} ->
-          {k, %{display: f["display"], body: f["body"], junk: Enum.map(f["junk"], &atomize/1)}}
+          {k,
+           %{
+             display: f["display"],
+             body: f["body"],
+             junk: Enum.map(f["junk"], &named(atomize(&1)))
+           }}
         end),
       generic_junk:
-        Map.new(Map.get(families, "generic_junk", %{}), fn {k, v} -> {k, Enum.map(v, &atomize/1)} end),
+        Map.new(Map.get(families, "generic_junk", %{}), fn {k, v} ->
+          {k, Enum.map(v, &named(atomize(&1)))}
+        end),
       materials: %{
-        tiers: Map.new(Map.get(materials, "tiers", %{}), fn {k, v} -> {k, Enum.map(v, &atomize/1)} end),
+        tiers:
+          Map.new(Map.get(materials, "tiers", %{}), fn {k, v} ->
+            {k, Enum.map(v, &named(atomize(&1)))}
+          end),
         family_meat:
-          Map.new(Map.get(materials, "family_meat", %{}), fn {k, v} -> {k, Enum.map(v, &atomize/1)} end),
-        signs: Enum.map(Map.get(materials, "signs", []), &atomize/1),
+          Map.new(Map.get(materials, "family_meat", %{}), fn {k, v} ->
+            {k, Enum.map(v, &named(atomize(&1)))}
+          end),
+        signs: Enum.map(Map.get(materials, "signs", []), &named(atomize(&1))),
         body_materials: Map.get(materials, "body_materials", %{})
       },
       gear: %{
         class_proficiency:
-          Map.new(Map.get(gear, "class_proficiency", %{}), fn {k, v} -> {String.to_integer(k), v} end),
+          Map.new(Map.get(gear, "class_proficiency", %{}), fn {k, v} ->
+            {String.to_integer(k), v}
+          end),
         by_quality:
           gear_items
           |> Enum.group_by(& &1.q)
@@ -232,4 +252,8 @@ defmodule BezgelorData.Loot do
   defp only?(row, :family), do: row.item_id == 0 and row.type == 0 and row.category == 0
 
   defp atomize(map) when is_map(map), do: Map.new(map, fn {k, v} -> {String.to_atom(k), v} end)
+
+  # The committed tables carry the item id; its name comes from the client's
+  # text at load (BezgelorData.Names). The id is enough when the text is absent.
+  defp named(%{id: id} = item), do: Map.put(item, :name, BezgelorData.Names.name(:item, id))
 end

@@ -17,7 +17,11 @@ Plugs without a match (the Starter Tent, the Construction Yard, the Large
 Granok House and the unnamed plot-type-42 plugs) get no record: ResidenceInfoId 0, the plug's
 model as it is. Writes `apps/bezgelor_data/priv/data/housing_residence_plugs.json`:
 
-    {"plugs": [{"plug_item_id", "residence_info_id", "name", "provenance", "basis"}]}
+    {"plugs": [{"plug_item_id", "residence_info_id", "name_text_id", "provenance", "basis"}]}
+
+The plug's name is the client's text (HousingPlugItem.localizedTextIdName): the
+record keeps its id, and `BezgelorData.Names.name(:housing_plug, plug_item_id)`
+resolves it from the extracted tables when the server loads.
 
 Usage (from the repository root):
 
@@ -80,7 +84,9 @@ def main():
         records.append({
             'plug_item_id': p['ID'],
             'residence_info_id': r['ID'],
-            'name': name,
+            # The plug's name is the client's text (HousingPlugItem.localizedTextIdName);
+            # keep its id, not the string (BezgelorData.Names resolves it at load).
+            'name_text_id': p['localizedTextIdName'],
             'provenance': 'derived',
             'basis': 'HousingResidenceInfo %d: its inside/outside WorldLocation2 is in world %s, '
                      'one of the plug\'s worldIdPlug.' % (r['ID'], shared),
@@ -93,7 +99,7 @@ def main():
         f.write('\n')
     print('%d house plugs -> %s' % (len(records), args.out))
     for r in records:
-        print('  %4d %-28s -> %d (%s)' % (r['plug_item_id'], r['name'], r['residence_info_id'], r['provenance']))
+        print('  %4d %-28s -> %d (%s)' % (r['plug_item_id'], name, r['residence_info_id'], r['provenance']))
 
 
 if __name__ == '__main__':
