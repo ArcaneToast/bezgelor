@@ -45,6 +45,25 @@ defmodule BezgelorPortalWeb.DocsControllerTest do
              ~s(href="/community/docs/fidelity-map")
   end
 
+  test "the status page has its zone table, links its reports on the site and is current", %{conn: conn} do
+    html = conn |> get("/community/docs/status") |> html_response(200)
+    assert html =~ "<table"
+    assert html =~ "Northern Wilds"
+    assert html =~ ~s(href="/community/docs/reports/coverage-audit-)
+
+    if python = System.find_executable("python3") do
+      root = Path.expand("../../../../..", __DIR__)
+
+      {out, status} =
+        System.cmd(python, ["-I", Path.join(root, "tools/status/build.py"), "--check"],
+          stderr_to_stdout: true,
+          cd: root
+        )
+
+      assert status == 0, out
+    end
+  end
+
   test "the semantic registry page has its tables, and on-fidelity links to it", %{conn: conn} do
     html = conn |> get("/community/docs/semantic-registry") |> html_response(200)
     assert html =~ "<table"

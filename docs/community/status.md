@@ -1,0 +1,59 @@
+# Where Bezgelor stands
+
+Bezgelor is a work in progress. This page is rebuilt from our automated tests each time they are published, so it says what the tests saw, not what we hope. It covers the first release: levels 1 to 15, both factions, every class and every path.
+
+Two kinds of test feed it:
+
+* **The data check** reads every quest in these zones and asks whether the server has everything the quest needs: the person who gives it, the creatures and objects of each objective, a rule for each kind of objective and the spell effects it uses.
+* **The play-through** starts a real server, makes a test character of the right faction, class and path, takes it to the quest giver and plays the quest to the hand-in, the way the game client would.
+
+A quest that passes both should work for you. One that fails either is on our list below.
+
+## In numbers
+
+* **804 quests** in the release zones; the data check finds everything needed for **746** of them.
+* 13 more quests are left out: the game itself stopped offering them to characters of these levels.
+* **464 path missions**; the data check finds everything needed for **464** of them.
+* The play-through covered **817** quests: **560** played to the end, 167 stopped part way and 90 were not tried (the data check had already found a gap, or another test plays them, as for the tutorial).
+
+## Zone by zone
+
+| Zone | Faction | Quests | Data check finds all it needs | Played to the end | Stopped part way | Not tried | Play-through |
+|---|---|---:|---:|---:|---:|---:|---|
+| Tutorial (New Player Experience) | Exile and Dominion | 10 | 10 | 0 | 0 | 10 | [2026-10-16](test-reports/coverage-sweep-tutorial-2026-10-16.md) |
+| Northern Wilds | Exile | 30 | 29 | 25 | 2 | 9 | [2026-10-16](test-reports/coverage-sweep-northern_wilds-2026-10-16.md) |
+| Everstar Grove | Exile | 31 | 30 | 18 | 11 | 7 | [2026-10-16](test-reports/coverage-sweep-everstar_grove-2026-10-16.md) |
+| Crimson Isle | Dominion | 36 | 32 | 26 | 4 | 7 | [2026-10-16](test-reports/coverage-sweep-crimson_isle-2026-10-16.md) |
+| Levian Bay | Dominion | 35 | 30 | 20 | 8 | 8 | [2026-10-16](test-reports/coverage-sweep-levian_bay-2026-10-16.md) |
+| Algoroc | Exile | 119 | 112 | 92 | 20 | 7 | [2026-10-16](test-reports/coverage-sweep-algoroc-2026-10-16.md) |
+| Celestion | Exile | 129 | 122 | 91 | 31 | 7 | [2026-10-17](test-reports/coverage-sweep-celestion-2026-10-17.md) |
+| Deradune | Dominion | 153 | 139 | 105 | 34 | 14 | [2026-10-17](test-reports/coverage-sweep-deradune-2026-10-17.md) |
+| Ellevar | Dominion | 116 | 107 | 85 | 25 | 6 | [2026-10-17](test-reports/coverage-sweep-ellevar-2026-10-17.md) |
+| Galeras (to level 15) | Exile | 56 | 56 | 38 | 15 | 3 | [2026-10-17](test-reports/coverage-sweep-galeras-2026-10-17.md) |
+| Auroria (to level 15) | Dominion | 48 | 44 | 34 | 9 | 5 | [2026-10-17](test-reports/coverage-sweep-auroria-2026-10-17.md) |
+| Thayd | Exile | 23 | 19 | 15 | 3 | 5 | [2026-10-17](test-reports/coverage-sweep-thayd-2026-10-17.md) |
+| Illium | Dominion | 18 | 16 | 11 | 5 | 2 | [2026-10-17](test-reports/coverage-sweep-illium-2026-10-17.md) |
+
+## What is not done yet
+
+What the data check found, by kind. A quest can be in more than one line.
+
+* Someone or something the quest needs is not placed in the world yet: 32 quests.
+* An objective of a kind the server does not understand yet: 8 quests.
+* Too few of the creatures or objects to use, so it can take a while: 12 quests.
+* A spell effect the quest relies on that the server does not run yet: 7 quests.
+
+Where the play-through stopped:
+
+* An objective did not count when it was done: 87 quests.
+* The objectives were done but the quest did not become ready to hand in: 84 quests.
+* The quest could not be accepted: 83 quests.
+* A quest item was not used up as it should be: 2 quests.
+
+Each zone report lists the quests one by one, with what the test character did and saw.
+
+## Help us find the rest
+
+The tests only find what they know to look for. If something in the game does not work as you remember it, or as the quest text says, please open an issue on [GitHub](https://github.com/jrimmer/bezgelor/issues): where you were, what you did and what happened. Every report helps.
+
+All published reports: [test reports](test-reports/README.md). Data check of 2026-10-17: [report](test-reports/coverage-audit-2026-10-17.md).

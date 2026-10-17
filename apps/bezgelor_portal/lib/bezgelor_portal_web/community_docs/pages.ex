@@ -135,6 +135,14 @@ defmodule BezgelorPortalWeb.CommunityDocs.Pages do
         "Our view of a community essay on AI and MMO emulation, where it applies to us, and what we are doing about fidelity."
     },
     %{
+      slug: "status",
+      file: "status.md",
+      group: :testing,
+      nav: "Where we stand",
+      summary:
+        "How much of the first release works today, zone by zone, rebuilt from the published quest tests: what is ready, what stopped and what is not done yet."
+    },
+    %{
       slug: "instance-testing",
       file: "instance-testing.md",
       group: :testing,
