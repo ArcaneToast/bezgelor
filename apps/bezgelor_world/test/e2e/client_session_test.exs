@@ -344,7 +344,11 @@ defmodule BezgelorWorld.E2E.ClientSessionTest do
         client
       end)
 
-    assert BezgelorDb.Inventory.get_currency(ctx.character.id, :gold) == credits + cash.amount
+    # Everything is picked up: the corpse's loot beacon ('v') must go too — the client
+    # only clears its loot manager's owner entries on ServerLootRemove (bez-3wt).
+    {client, remove} = TestClient.expect(client, :server_loot_remove)
+    <<owner_removed::little-32>> = remove
+    assert owner_removed == owner
 
     # Where an item goes follows its kind (#166): a crafting material goes to the supply satchel
     # (Zone.Loot, "gathering and looting fill the satchel"), the rest to the bags. The yeti's loot is

@@ -660,14 +660,16 @@ defmodule BezgelorWorld.Zone.Loot do
           item: %{loot_item(entry, recipient) | can_loot: true}
         })
 
-        :telemetry.execute([:bezgelor, :loot, :pickup], %{count: entry.drop.count}, %{
-          how: how,
-          quality: entry.drop.quality,
-          kind: entry.drop.kind,
-          zone_id: state.zone_id
-        })
-
-        state
+        # The owner's last drop is gone: tell the client its loot manager has
+        # nothing left for that corpse, or the loot 'v' beacon stays on
+        # (bez-3wt; the client only clears it on ServerLootRemove — see the
+        # ServerLootRemove doc, and despawn/1 for the matching case).
+        if Enum.any?(Map.values(loot(state).drops), &(&1.owner == entry.owner)) do
+          state
+        else
+          broadcast(state, entry.members, %ServerLootRemove{owner_unit_id: entry.owner})
+          state
+        end
 
       {:error, reason} ->
         refuse(state, recipient, how, reason)
