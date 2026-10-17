@@ -1,0 +1,103 @@
+# NexusForever spawn import
+
+`apps/bezgelor_data/priv/data/creature_spawns.json` is the captured world data
+of the server: every NPC, mob, world object and gathering node that NexusForever
+recorded from retail WildStar. One command rebuilds the committed file from the
+committed SQL:
+
+```bash
+python3 -I tools/spawn_importer/build_spawns.py --out /tmp/creature_spawns.json
+```
+
+By default `--out` is the committed file itself, and `--check` compares the
+result with it and exits 1 on any difference:
+
+```bash
+python3 -I tools/spawn_importer/build_spawns.py          # refresh the committed file
+python3 -I tools/spawn_importer/build_spawns.py --check  # gate: identical or not
+```
+
+Two runs over the same SQL give byte-identical output. As of this writing the
+build is byte-identical to the committed file: 13 worlds, 67,684 creature
+spawns and 29,504 object spawns.
+
+## Credit
+
+The rows are [NexusForever](https://github.com/NexusForever/NexusForever)'s
+captures of the retail game, from the
+[NexusForever.WorldDatabase](https://github.com/NexusForever/NexusForever.WorldDatabase)
+repository (AGPL-3.0, the same licence as this repository); the underlying game
+content is Carbine's. The committed SQL under `nexusforever_sql/` is the
+`7397e7f` revision the file header names. Bezgelor converts those captures into
+the JSON the server loads; the conversion, not the data, is ours.
+
+## Where the SQL comes from
+
+`--nf-dir` is a NexusForever checkout or a directory of the WorldDatabase `.sql`
+files; it defaults to `$NF_DIR`, else `$XDG_DATA_HOME/bezgelor/nexusforever`,
+else the committed `nexusforever_sql/`. `nexusforever_converter.py download`
+fetches a fresh copy into an output directory of your choice.
+
+## What each step does, in order
+
+The file was built by hand over several commits; the tool performs those steps in
+the order they happened. Every step is a rule here or a committed overlay.
+
+1. **Creature merge** (`nexusforever_converter.py merge`). Every `entity` row
+   whose type is a unit model (NonPlayer 0, Simple 10, AiTurret 13,
+   SimpleCollidable 32) becomes a creature spawn, with its spline, stat
+   overrides, factions and `QuestChecklistIdx`; the world of each SQL file is
+   `SET @WORLD`. Zones that share a world id (a continent's zones) are merged,
+   the world taking the first zone's name and a `(+N more)` count. This is the
+   67,684 creature spawns the data map already found reproducible (commit
+   cff4c84e uses the patrols it carries).
+2. **Legacy object import.** Every other `entity` row with a creature id becomes
+   an object spawn. This is `extract_spawns.py` (commit 843a6d81, since deleted
+   from the tree), restored here as `legacy_objects`. It is what produced the
+   29,504 object spawns, and the 5,015 HarvestUnit (type 5) nodes among them: the
+   `resource_spawns` block of commit 9055054c was dropped at the next
+   regeneration and the nodes stayed as objects (the "the real gathering nodes
+   are the HarvestUnit object spawns" note in commit 4308fc28). The import skips
+   `Instance/Tutorial`: the New Player Experience capture arrived after it
+   (commit a4a1c176) and is imported as creature spawns, so its objects are not
+   duplicated. See `resource_spawns` below.
+3. **Placeholder worlds** (`overlay.json`). Worlds 1537 and 1634 exist only in
+   the committed file. Commit 231eb02d added them (with invented spawns);
+   commit a4a1c176 left them as empty zones so the server still starts the two
+   Arkship tutorials. The overlay holds them verbatim, key order included.
+4. **Active props** (`add_active_props.py patch`). Some units replace a prop of
+   the client's world (mailboxes, terminals, doors); the capture's
+   `ActivePropId` tells the server which, and `ServerEntityCreate`'s
+   WorldPlacement needs it or the prop and the unit are drawn on top of each
+   other (commit cb54ae62). The patch matches each spawn to its SQL entity by
+   world, creature, entity type and position and appends `active_prop_id` after
+   the other keys.
+
+## `resource_spawns` is empty on purpose
+
+Committing to the SQL does not give a `resource_spawns` block. Commit 9055054c
+wrote the 5,015 HarvestUnit captures there with `node_type_id`, `source_zone`
+and a 60 s respawn of their own; the next regeneration (231eb02d) dropped the
+block, and a4a1c176 says the resource/object spawns are "left unchanged until
+their entity models exist". They never came back: the HarvestUnit rows are the
+entity-type-5 object spawns step 2 writes, and commit 4308fc28 later gave that
+HarvestUnit object model its reader. `build_spawns.py` therefore writes
+`"resource_spawns": []` and keeps the nodes in `object_spawns`, matching the
+committed file. `harvest_spawns.json`, the other file 9055054c added, was
+removed in 4308fc28.
+
+## Output format
+
+`json.dumps(..., indent=2)` with no trailing newline, exactly what the committed
+file holds. `--check` reports `identical`, `missing`, or `differs` with a
+structural diff (records added, removed and changed per world and kind) when the
+bytes differ but the records do not.
+
+## Tests
+
+```bash
+python3 -I -m unittest discover -s tools/spawn_importer -p 'test_*.py'
+```
+
+They build from small synthetic SQL files on a temporary directory and need no
+NexusForever checkout.

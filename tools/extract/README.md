@@ -88,5 +88,7 @@ Two runs over the same client give identical output.
 * [Unpacking your WildStar client](../archive/README.md) — the archive format and the unpacker.
 * [WildStar data extraction tools](../tbl_extractor/README.md) — the table, language and transform
   tools this command drives.
+* [NexusForever spawn import](../spawn_importer/README.md) — `creature_spawns.json`, the captured
+  (NexusForever) world data, rebuilt by its own one command. Not part of this extraction.
 * `apps/bezgelor_data/priv/provenance.json` — which committed files are extracted, captured, derived or designed.
   Captured (NexusForever) and designed data are not rebuilt by this command.
