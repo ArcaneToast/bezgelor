@@ -10,7 +10,7 @@ Statuses: **established** (the client's code or several independent sources agre
 
 | subsystem | values | established | probable | hypothesis | unknown | handled generically | special cases |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Quest objective types | 40 | 8 | 18 | 10 | 4 | 7770 of 10031 (77%) | 1 |
+| Quest objective types | 40 | 8 | 18 | 10 | 4 | 7771 of 10031 (77%) | 1 |
 | Prerequisites | 273 | 28 | 10 | 183 | 52 | 35201 of 49184 (72%) | 0 |
 | Spell effects | 151 | 15 | 33 | 17 | 86 | 116671 of 131010 (89%) | 2 |
 | Public event objectives | 33 | 11 | 16 | 6 | 0 | 1248 of 3703 (34%) | 156 |
@@ -29,8 +29,8 @@ Registry: [`apps/bezgelor_data/priv/semantics/quest_objectives.json`](../../apps
 
 Coverage (data rows our implementation handles generically, from the generalisation test):
 
-* all rows: **7770 of 10031** (77%);
-* rows of established or probable values: **7688 of 9648** (80%);
+* all rows: **7771 of 10031** (77%);
+* rows of established or probable values: **7689 of 9648** (80%);
 * special cases: **1** registered; the lint finds 1 per-id code path in the implementation (0 unlisted).
 
 Handled means our code has a generic route that could complete the row; whether that route is right is what the status says (a hypothesis can be handled by a reading the evidence contradicts).
@@ -92,7 +92,7 @@ Handled means our code has a generic route that could complete the row; whether 
 | 12 | SucceedCSI | 33 of 1187 | 0 | 2880, 3460, 3612, 3738, 3777, 3805, 3970, 5808 |
 | 14 | ActivateTargetGroupChecklist | 12 of 426 | 0 | 1915, 2889, 2901, 3801, 5316, 6080, 6095, 6298 |
 | 16 | KillTargetGroup | 10 of 55 | 0 | 1892, 3791, 4497, 4499, 4501, 4973, 5905, 6135 |
-| 17 | EnterZone | 2 of 199 | 0 | 6375, 6389 |
+| 17 | EnterZone | 1 of 199 | 0 | 6375 |
 | 18 | TalkToTargetGroup | 3 of 35 | 0 | 3673, 4061, 13114 |
 | 21 | GatheResource | 1 of 10 | 0 | 8774 |
 | 22 | EnterArea | 3 of 511 | 0 | 6652, 6656, 13975 |
@@ -110,7 +110,7 @@ Handled means our code has a generic route that could complete the row; whether 
 
 | where | kind | ids | issue |
 |---|---|---|---|
-| `apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex:82` | id list attribute `@scripted_dummies` | 70_966, 70_967, 70_968, 70_975, 71_382, 71_386 | #220 |
+| `apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex:86` | id list attribute `@scripted_dummies` | 70_966, 70_967, 70_968, 70_975, 71_382, 71_386 | #220 |
 
 ### Open questions: values the data uses whose meaning is unknown
 
