@@ -31,7 +31,7 @@ defmodule BezgelorWorld.Rewards.Tracks do
   alias BezgelorWorld.Account.{Delivery, Items}
   alias BezgelorWorld.Inventory
   alias BezgelorWorld.Rewards.TrackRules
-  alias BezgelorWorld.Spell.Prerequisite
+  alias BezgelorWorld.Spell.{Prerequisite, Unit}
 
   require Logger
 
@@ -394,12 +394,7 @@ defmodule BezgelorWorld.Rewards.Tracks do
   defp unit(ctx) do
     character = ctx[:character] || character_of(ctx) || %{}
 
-    %{
-      level: Map.get(character, :level) || 1,
-      race: Map.get(character, :race),
-      class: Map.get(character, :class),
-      abilities: []
-    }
+    Unit.player_facts(character, %{abilities: []})
   end
 
   defp character_of(%{account_id: account_id, character_id: character_id}) when is_integer(character_id),

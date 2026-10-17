@@ -111,7 +111,7 @@ defmodule BezgelorWorld.Handler.ItemUseHandler do
     zone = {session[:world_id], session[:instance_id] || 1}
     prerequisite = special.prerequisiteIdGeneric00
 
-    case ZoneInstance.use_item(zone, session[:entity_guid], request, prerequisite, unit_extra(prerequisite, session)) do
+    case ZoneInstance.use_item(zone, session[:entity_guid], request, prerequisite, %{}) do
       # Used up when the cast executes (BezgelorWorld.ItemUse).
       :started ->
         {:ok, model}
@@ -129,22 +129,6 @@ defmodule BezgelorWorld.Handler.ItemUseHandler do
 
       :not_found ->
         {:error, cast_result(use, special.spell4IdOnActivate, :spell_unknown)}
-    end
-  end
-
-  # What a prerequisite reads that the zone's unit doesn't hold: completed achievements and owned titles.
-  defp unit_extra(0, _session), do: %{}
-
-  defp unit_extra(_prerequisite, session) do
-    case BezgelorWorld.Progress.state(session[:character_id]) do
-      {:ok, engine} ->
-        %{
-          achievements: MapSet.new(for({id, %{completed_at: %DateTime{}}} <- engine.achievements.rows, do: id)),
-          titles: MapSet.new(for({id, title} <- engine.titles.titles, not Map.get(title, :revoked, false), do: id))
-        }
-
-      _ ->
-        %{}
     end
   end
 

@@ -27,6 +27,7 @@ defmodule BezgelorWorld.Ability.Loadout do
 
   alias BezgelorData.{Abilities, Amps, Store}
   alias BezgelorDb.ActionSets
+  alias BezgelorWorld.Spell.Unit
 
   @type ctx :: %{
           required(:level) => pos_integer(),
@@ -342,7 +343,7 @@ defmodule BezgelorWorld.Ability.Loadout do
   def stances(class, level) do
     case Store.get_class(class) do
       {:ok, row} ->
-        unit = %{level: level, class: class}
+        unit = Unit.player_facts(%{class: class, level: level})
 
         for i <- 0..2,
             Map.get(row, :"spell4IdInnateAbilityActive0#{i}", 0) > 0 or Map.get(row, :"spell4IdInnateAbilityPassive0#{i}", 0) > 0,

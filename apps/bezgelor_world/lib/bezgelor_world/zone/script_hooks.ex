@@ -1355,7 +1355,7 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
 
     for guid <- units(state, key, who),
         %{character: character} <- [state.player_info[guid]],
-        packet <- BezgelorWorld.TalkingHeads.packets(lines, %{faction: Map.get(character, :faction_id)}) do
+        packet <- BezgelorWorld.TalkingHeads.packets(lines, BezgelorWorld.Spell.Unit.player_facts(character)) do
       send_packet(state, guid, packet)
     end
 

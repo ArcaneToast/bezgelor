@@ -177,10 +177,11 @@ defmodule BezgelorWorld.TalkingHeads do
   def resolve(_other, _pick), do: []
 
   @doc """
-  The packets for one player (`%{faction: faction_id}`) of resolved lines: a
-  CommunicatorMessages row is skipped when the row is unknown, is not
-  server-started (Flags & 1) or its faction prerequisite (the faction lines'
-  18 or 19) is not met; a row with another prerequisite is sent with
+  The packets for one player of resolved lines. `player` is the player unit
+  (`BezgelorWorld.Spell.Unit.from_player/6` or `player_facts/2`); the faction
+  lines' prerequisite (18 or 19) is read from its `:faction`. A CommunicatorMessages
+  row is skipped when the row is unknown, is not server-started (Flags & 1) or
+  that prerequisite is not met; a row with another prerequisite is sent with
   CheckConditions for the client to judge.
   """
   @spec packets([tuple()], map()) :: [struct()]
