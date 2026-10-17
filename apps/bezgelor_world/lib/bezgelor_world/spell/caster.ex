@@ -1652,6 +1652,16 @@ defmodule BezgelorWorld.Spell.Caster do
          do: {Bitwise.bor(@target_caster, @target_primary), []},
          else: {@target_caster, primary}
 
+    # A cast that names its own caster as the primary target (a pad's boost cast
+    # on the rider, a self-buff the client aimed at itself): the caster is also
+    # the primary target, so effect rows aimed at the primary target (the pad
+    # boosts' UnitPropertyModifier with targetFlags 2) land on it. Without the
+    # flag those rows had no target and were dropped.
+    caster_flags =
+      if Map.get(cast, :target_id) == unit.guid,
+        do: Bitwise.bor(caster_flags, @target_primary),
+        else: caster_flags
+
     [target(caster_flags, unit) | primary] ++ telegraphed
   end
 

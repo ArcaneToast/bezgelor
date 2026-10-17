@@ -1,0 +1,53 @@
+{
+  "_comment": "The creatures that are hoverboard speed pads and holorings, and the boost spell each casts on a rider who crosses it. A designed value (docs/design/designed-values.md, 'Speed pads'): the pad creatures carry no activate spell and the client has no touch message, so the server detects the crossing. Each record's basis is the shared tag in the pad's and the spell's names or descriptions. The direction arrows (Creature2 72051, 'Hoverboard Race Direction Arrow') are not pads and are not listed.",
+  "speed_pads": [
+    {
+      "creature_id": 73461,
+      "spell4_id": 85424,
+      "name": "Extra Booster - NPEU - Part 1 - Coralus",
+      "kind": "speed_boost",
+      "provenance": "derived",
+      "basis": "Creature2 73461 'Extra Booster - NPEU - Part 1 - Coralus' (display PRP_Racing_SpeedBoost_000) and Spell4 85424 'Extra Gas - NPEU - Part 1 - Coralus': the same 'NPEU - Part 1 - Coralus' tag; the spell's UnitPropertyModifier on MountSpeedMultiplier (191) x1.5 for 1000 ms is a mount boost, which the pad creature itself cannot use (it has no activate spell: spell4IdActivate00-03 are 0)."
+    },
+    {
+      "creature_id": 71695,
+      "spell4_id": 82500,
+      "name": "HA15 - Hoverboard Speed Boost (Single) - Platform",
+      "kind": "speed_boost",
+      "provenance": "derived",
+      "basis": "Creature2 71695 'HA15 - Hoverboard Speed Boost (Single) - Platform - Hoverboard Race - MLB13' and Spell4 82500 'HA15 - Big Speed Boost - Via Speed Boost Platforms - MLB13': the same 'HA15 ... - MLB13' tag and 'Speed Boost'; 'Via Speed Boost Platforms' names the kind of unit the creature is. The spell's MountSpeedMultiplier (191) x2.0 for 3000 ms is the boost."
+    },
+    {
+      "creature_id": 72038,
+      "spell4_id": 82500,
+      "name": "HA15 - Hoverboard Speed Boost (Double) - Platform",
+      "kind": "speed_boost",
+      "provenance": "derived",
+      "basis": "Creature2 72038 'HA15 - Hoverboard Speed Boost (Double) - Platform - Hoverboard Race - MLB13/DJU', the same pad family and tag as 71695, and Spell4 82500 'HA15 - Big Speed Boost - Via Speed Boost Platforms - MLB13' with its MountSpeedMultiplier (191) x2.0 for 3000 ms."
+    },
+    {
+      "creature_id": 72039,
+      "spell4_id": 82500,
+      "name": "HA15 - Hoverboard Speed Boost (Triple) - Platform",
+      "kind": "speed_boost",
+      "provenance": "derived",
+      "basis": "Creature2 72039 'HA15 - Hoverboard Speed Boost (Triple) - Platform - Hoverboard Race - MLB13/DJU', the same pad family and tag as 71695, and Spell4 82500 'HA15 - Big Speed Boost - Via Speed Boost Platforms - MLB13' with its MountSpeedMultiplier (191) x2.0 for 3000 ms."
+    },
+    {
+      "creature_id": 75868,
+      "spell4_id": 88618,
+      "name": "Q10611 - Hoverboard Speed Boost (Double) - Platform - Lifty Mount",
+      "kind": "speed_boost",
+      "provenance": "derived",
+      "basis": "Creature2 75868 'Q10611 - Hoverboard Speed Boost (Double) - Platform - Lifty Mount - KDM' and Spell4 88618 'Lifty Q10611/Q10613 - Big Speed Boost - Via Speed Boost Platforms - KDM': the same 'Q10611' and 'Lifty' tags and 'Big Speed Boost - Via Speed Boost Platforms'; the spell's MountSpeedMultiplier (191) x6.0 for 5000 ms is the boost."
+    },
+    {
+      "creature_id": 73416,
+      "spell4_id": 85483,
+      "name": "Holoring - NPEU - Part 1 - Coralus",
+      "kind": "holoring",
+      "provenance": "derived",
+      "basis": "Creature2 73416 'Holoring - NPEU - Part 1 - Coralus' and Spell4 85483 'Power Boost Tier Proxy - NPEU - Part 1 - JBN': the same 'NPEU - Part 1' tag. The spell casts the Power Boost tiers 84387 x1.3, 85479 x1.5, 85480 x1.7 and 85482 x2.0 (MountSpeedMultiplier 191, 6000 ms each) in order, each gated on the tier before it (prerequisites 39067, 41732, 41733 and 41735 on Spell4 group 671)."
+    }
+  ]
+}

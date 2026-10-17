@@ -112,6 +112,8 @@ defmodule BezgelorData.Store do
     :mythic_affixes,
     # PvP data
     :warplot_plugs,
+    # The hoverboard speed pads and holorings, and the boost each casts (designed)
+    :speed_pads,
     # Spawn data
     :creature_spawns,
     # Quest data (extracted from client)
@@ -614,6 +616,17 @@ defmodule BezgelorData.Store do
   """
   @spec get_all_warplot_plugs() :: [map()]
   def get_all_warplot_plugs, do: list(:warplot_plugs)
+
+  # Speed pads and holorings (designed, `priv/data/speed_pads.json`; see
+  # `BezgelorWorld.Zone.SpeedPads`)
+
+  @doc "The boost record of speed-pad creature `creature_id`, or `:error`."
+  @spec get_speed_pad(non_neg_integer()) :: {:ok, map()} | :error
+  def get_speed_pad(creature_id), do: get(:speed_pads, creature_id)
+
+  @doc "Every speed pad and holoring record."
+  @spec list_speed_pads() :: [map()]
+  def list_speed_pads, do: list(:speed_pads)
 
   @doc """
   Get warplot plugs by category.
@@ -2386,6 +2399,8 @@ defmodule BezgelorData.Store do
       fn -> load_mythic_affixes() end,
       # PvP data
       fn -> load_warplot_plugs() end,
+      # Hoverboard speed pads and holorings (designed, BezgelorWorld.Zone.SpeedPads)
+      fn -> load_speed_pads() end,
       # Spawn data
       fn -> load_creature_spawns() end,
       # Quest data
@@ -2910,6 +2925,22 @@ defmodule BezgelorData.Store do
 
       {:error, reason} ->
         Logger.warning("Failed to load warplot plugs: #{inspect(reason)}")
+    end
+  end
+
+  # The speed pads and holorings (designed): creature id -> pad record.
+  defp load_speed_pads do
+    table_name = table_name(:speed_pads)
+    :ets.delete_all_objects(table_name)
+
+    case load_json_raw(DataDir.resolve("speed_pads.json")) do
+      {:ok, data} ->
+        pads = Map.get(data, :speed_pads, [])
+        :ets.insert(table_name, Enum.map(pads, &{Map.get(&1, :creature_id), &1}))
+        Logger.debug("Loaded #{length(pads)} speed pads")
+
+      {:error, reason} ->
+        Logger.warning("Failed to load speed pads: #{inspect(reason)}")
     end
   end
 

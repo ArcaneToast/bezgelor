@@ -115,6 +115,12 @@
    "sections": [
     "triggers"
    ]
+  },
+  "speed_pads.json": {
+   "area": "Open world and spawns: Speed pads",
+   "sections": [
+    "speed_pads"
+   ]
   }
  },
  "files": {

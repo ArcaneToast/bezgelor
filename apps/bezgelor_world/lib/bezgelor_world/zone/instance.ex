@@ -61,6 +61,7 @@ defmodule BezgelorWorld.Zone.Instance do
   alias BezgelorWorld.Zone.{Mounts, Pets, PlayerAuras, PlayerQuests, PlayerResources}
   alias BezgelorWorld.Zone.Mobility
   alias BezgelorWorld.Zone.PlayerPaths
+  alias BezgelorWorld.Zone.SpeedPads
   alias BezgelorWorld.Quest.ObjectiveRules
   alias BezgelorWorld.Quest.{QuestLog, Relations}
   alias BezgelorWorld.Zone.PathHooks
@@ -1071,6 +1072,9 @@ defmodule BezgelorWorld.Zone.Instance do
       zone_creatures: Creatures.new(zone_id),
       creature_casters: %{},
       players_in_combat: MapSet.new(),
+      # The zone's hoverboard speed pads and holorings (Zone.SpeedPads), indexed
+      # once its spawns are loaded.
+      speed_pads: [],
       duels: BezgelorWorld.Zone.Duels.new(),
       services: ServiceHooks.new(),
       loot: Loot.new()
@@ -1093,6 +1097,7 @@ defmodule BezgelorWorld.Zone.Instance do
 
     # Zone scripts (map, creature, quest, spell, player): BezgelorWorld.Script.
     state = index_inert_units(%{state | zone_creatures: zone_creatures})
+    state = %{state | speed_pads: SpeedPads.index(zone_creatures)}
     state = ActivityHooks.zone_loaded(state)
     # A residence's instance loads its residence (BezgelorWorld.Zone.HousingHooks).
     state = BezgelorWorld.Zone.HousingHooks.zone_loaded(state)
@@ -1394,6 +1399,9 @@ defmodule BezgelorWorld.Zone.Instance do
               |> LoreHooks.moved(guid, position)
               |> CommandHooks.moved(guid, position)
               |> TeleporterHooks.moved(guid, position)
+              |> SpeedPads.moved(guid, entity.position, position, fn state, spell4_id ->
+                speed_pad_cast(state, guid, spell4_id)
+              end)
               |> inert_units_moved(guid, position),
             else: state
 
@@ -3597,6 +3605,16 @@ defmodule BezgelorWorld.Zone.Instance do
             )
         end)
     end
+  end
+
+  # A hoverboard speed pad (or holoring) the player crossed casts its boost on
+  # it (`Zone.SpeedPads`): the rider casts the pad's spell on itself, through the
+  # ordinary path, so its MountSpeedMultiplier modifier lands as an aura and the
+  # client gets the usual property update. Not user initiated: no global
+  # cooldown, no dismount (the boost is the point of riding over it).
+  defp speed_pad_cast(state, guid, spell4_id) do
+    Logger.debug("[SpeedPad] #{guid} boosted by spell #{spell4_id}")
+    cast_for(state, guid, %{spell4_id: spell4_id, target_id: guid, user_initiated: false}, now())
   end
 
   defp send_packet_to_players(state, %module{} = packet, exclude_guid \\ nil) do

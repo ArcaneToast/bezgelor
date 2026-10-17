@@ -1,0 +1,214 @@
+defmodule BezgelorWorld.Zone.SpeedPadsZoneTest do
+  @moduledoc """
+  A hoverboard speed pad in the New Player Experience, end to end in a zone
+  instance: a mounted player crossing pad creature 73461 gets its boost spell
+  85424's aura (MountSpeedMultiplier x1.5 for 1000 ms), the client sees the
+  new speed, and the boost expires after 1 s.
+  """
+  use BezgelorDb.DataCase
+
+  alias BezgelorCore.{Entity, EntityId}
+  alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
+
+  # The New Player Experience's riding course.
+  @world 3460
+  @pad 73_461
+  # "Extra Gas - NPEU - Part 1 - Coralus": MountSpeedMultiplier x1.5 for 1000 ms.
+  @boost 85_424
+  @mount_speed 191
+
+  # Pad spawn 40 of world 3460 (`creature_spawns.json`): the first 73461 pad.
+  @pad_position {-56.15104, -873.442, -272.94214}
+  @before_pad {-70.0, -873.442, -272.94214}
+  @after_pad {0.0, -873.442, -272.94214}
+  # 12 units to the side: the segment misses the pad's 2 m radius.
+  @miss_before {-70.0, -885.0, -272.94214}
+  @miss_after {0.0, -885.0, -272.94214}
+
+  @rider EntityId.player(71)
+  @character %{id: 71, name: "Rider", race: 1, sex: 0, class: 1, level: 3, faction_id: 167}
+
+  setup do
+    {:ok, _pid} =
+      InstanceSupervisor.start_instance(@world, 1, %{id: @world, name: "Rider's Reef"})
+
+    on_exit(fn -> InstanceSupervisor.stop_instance(@world, 1) end)
+    {:ok, zone: {@world, 1}}
+  end
+
+  defp connection do
+    test = self()
+
+    spawn_link(fn ->
+      loop = fn loop ->
+        receive do
+          {:"$gen_cast", {:send_packet, opcode, data}} -> send(test, {:sent, opcode, data})
+          _ -> :ok
+        end
+
+        loop.(loop)
+      end
+
+      loop.(loop)
+    end)
+  end
+
+  defp enter(zone, conn, position, mounted?) do
+    player = %Entity{
+      guid: @rider,
+      type: :player,
+      name: "Rider",
+      level: 3,
+      position: position,
+      rotation: {0.0, 0.0, 0.0},
+      health: 100,
+      max_health: 100
+    }
+
+    :ok = Instance.enter(zone, player, @character, conn)
+    if mounted?, do: put_mount(zone, position)
+  end
+
+  # Ride a hoverboard: `info.mount` is what `Zone.SpeedPads` reads (a summoned
+  # mount would do the same through the riding spells).
+  defp put_mount(_zone, position) do
+    mount = %{
+      guid: 1_000_071,
+      owner: @rider,
+      spell4_id: 28_223,
+      creature_id: 8_725,
+      vehicle_id: 411,
+      item_display_id: 0,
+      display_info: 0,
+      position: position,
+      rotation: {0.0, 0.0, 0.0},
+      faction: 167
+    }
+
+    :sys.replace_state(Instance.via_tuple(@world, 1), fn s ->
+      put_in(s.player_info[@rider].mount, mount)
+    end)
+  end
+
+  defp auras(zone), do: Instance.spell_state(zone, @rider)[:auras] || []
+
+  defp boost_auras(zone), do: Enum.filter(auras(zone), &(&1.spell4_id == @boost))
+
+  # ServerEntityPropertiesUpdate with only MountSpeedMultiplier (191): unit 32 bits,
+  # one entry, property, base float32, value float32.
+  defp mount_speed(
+         {:server_entity_properties_update,
+          <<_unit::little-32, 1, @mount_speed, _base::little-float-32, value::little-float-32,
+            _::binary>>}
+       ),
+       do: value
+
+  defp mount_speed(_packet), do: nil
+
+  test "a mounted rider crossing a pad gets its boost aura; MountSpeedMultiplier rises and expires after 1 s",
+       %{zone: zone} do
+    conn = connection()
+    enter(zone, conn, @before_pad, true)
+
+    # The segment passes through the pad (both ends are off it, the pad midway).
+    Instance.player_moved(zone, @rider, @after_pad, {0.0, 0.0, 0.0})
+
+    # The boost's aura, with the spell's own x1.5 modifier, lasts 1000 ms.
+    assert [aura] = wait_for_boost(zone, 3_000)
+    assert_in_delta aura.remaining_ms, 1_000, 1_000
+
+    spell_boost =
+      for effect <- BezgelorData.Store.get_spell4_effects(@boost),
+          effect.effectType == 0x0B,
+          do: BezgelorWorld.Spell.PropertyModifiers.from_effect(effect)
+
+    assert [%{property: @mount_speed, percentage: 1.5}] = spell_boost
+
+    # The client is told the new MountSpeedMultiplier: the riding spells' 1.5
+    # times the boost's 1.5 (both are UnitPropertyModifiers on property 191).
+    assert wait_for_property(conn, 2.25, 3_000), "no MountSpeedMultiplier update from the boost"
+
+    # It expires after its second.
+    assert wait_until(fn -> boost_auras(zone) == [] end, 3_000)
+
+    assert wait_for_property(conn, 1.5, 3_000),
+           "MountSpeedMultiplier did not fall back when the boost expired"
+  end
+
+  test "an unmounted player crossing a pad gets nothing", %{zone: zone} do
+    conn = connection()
+    enter(zone, conn, @before_pad, false)
+
+    Instance.player_moved(zone, @rider, @after_pad, {0.0, 0.0, 0.0})
+    refute_receive {:sent, :server_spell_start, _}, 500
+    assert boost_auras(zone) == []
+  end
+
+  test "a mounted rider whose movement misses the pad gets nothing", %{zone: zone} do
+    enter(zone, connection(), @miss_before, true)
+
+    Instance.player_moved(zone, @rider, @miss_after, {0.0, 0.0, 0.0})
+    assert boost_auras(zone) == []
+  end
+
+  test "the pad's radius and its spawn are as the data says" do
+    assert BezgelorWorld.Zone.SpeedPads.radius(@pad) == 2.0
+    assert {_x, _y, _z} = @pad_position
+    assert BezgelorData.Store.get_speed_pad(@pad) |> elem(0) == :ok
+  end
+
+  defp wait_for_boost(zone, timeout) do
+    if boost_auras(zone) != [] do
+      boost_auras(zone)
+    else
+      case wait_until(fn -> boost_auras(zone) != [] end, timeout) do
+        true -> boost_auras(zone)
+        false -> []
+      end
+    end
+  end
+
+  defp wait_for_property(conn, expected, timeout) do
+    deadline = System.monotonic_time(:millisecond) + timeout
+    do_wait_property(conn, expected, deadline)
+  end
+
+  defp do_wait_property(conn, expected, deadline) do
+    remaining = max(deadline - System.monotonic_time(:millisecond), 0)
+
+    receive do
+      {:sent, :server_entity_properties_update, data} ->
+        if match = mount_speed({:server_entity_properties_update, data}) do
+          if Float.round(match / 1, 2) == expected,
+            do: true,
+            else: do_wait_property(conn, expected, deadline)
+        else
+          do_wait_property(conn, expected, deadline)
+        end
+
+      {:sent, _op, _data} ->
+        do_wait_property(conn, expected, deadline)
+    after
+      remaining -> false
+    end
+  end
+
+  defp wait_until(fun, timeout) do
+    deadline = System.monotonic_time(:millisecond) + timeout
+    do_wait(fun, deadline)
+  end
+
+  defp do_wait(fun, deadline) do
+    cond do
+      fun.() ->
+        true
+
+      System.monotonic_time(:millisecond) > deadline ->
+        false
+
+      true ->
+        Process.sleep(20)
+        do_wait(fun, deadline)
+    end
+  end
+end
