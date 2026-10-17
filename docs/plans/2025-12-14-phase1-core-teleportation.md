@@ -615,7 +615,7 @@ git commit -m "feat: add core teleportation system
 - Convert world location quaternion to euler angles for rotation
 
 Phase 1 of tutorial zone systems implementation.
-Ref: docs/plans/2025-12-14-tutorial-zone-systems-design.md
+Ref: docs/plans/2025-12-14-tutorial-zone-systems-design.md"
 ```
 
 ---

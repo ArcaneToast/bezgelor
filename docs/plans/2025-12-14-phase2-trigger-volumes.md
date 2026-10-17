@@ -474,7 +474,7 @@ git commit -m "feat: add trigger volume detection system (Phase 2)
 - Track active triggers in session to prevent re-firing
 
 Phase 2 of tutorial zone systems implementation.
-Ref: docs/plans/2025-12-14-tutorial-zone-systems-design.md
+Ref: docs/plans/2025-12-14-tutorial-zone-systems-design.md"
 ```
 
 ---
