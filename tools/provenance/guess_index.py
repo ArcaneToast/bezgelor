@@ -421,9 +421,15 @@ def build():
                 e['name'] = name
         out_creatures[str(cid)] = e
 
-    # vendors whose stock is our own choice: the records of vendor_inventories.json labelled guess (the others
-    # carry the list of an archived retail page, tools/vendor_inventory_generator.py)
-    inv = load(os.path.join(DATA, 'vendor_inventories.json')).get('vendor_inventories') or []
+    # vendors whose stock is our own choice: the records labelled guess (the others carry the list of an
+    # archived retail page, tools/vendor_inventory_generator.py). The private repository ships
+    # vendor_inventories.json; a checkout without it (and its third-party pages) uses the published rule
+    # stock vendor_stock.json, the file the Store then serves.
+    inv_path = os.path.join(DATA, 'vendor_inventories.json')
+    if not os.path.exists(inv_path):
+        inv_path = os.path.join(DATA, 'vendor_stock.json')
+    inv_doc = load(inv_path)
+    inv = (inv_doc.get('vendor_inventories') or inv_doc.get('vendor_stock')) or []
     vendors = sorted({v['creature_id'] for v in inv if v.get('provenance') == 'guess'})
 
     return collections.OrderedDict([
