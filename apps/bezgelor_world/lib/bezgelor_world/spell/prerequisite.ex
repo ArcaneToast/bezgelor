@@ -293,6 +293,52 @@ defmodule BezgelorWorld.Spell.Prerequisite do
     end
   end
 
+  @doc """
+  The unit keys the clauses above read, as `%{required: keys, optional: keys}`:
+  `required` are the keys a clause pattern-matches (a unit without one falls
+  through to `:unhandled`), `optional` the keys read with a default. Kept
+  beside the clauses and checked against them by a test, so a clause that asks
+  for a key the player unit does not provide fails the build's tests; every
+  required key is on `BezgelorWorld.Spell.Unit.player_facts/2`'s player unit.
+  """
+  @spec read_keys() :: %{required: [atom()], optional: [atom()]}
+  def read_keys do
+    %{
+      required: [
+        :level,
+        :race,
+        :class,
+        :quests,
+        :achievements,
+        :titles,
+        :world_id,
+        :world_zone_id,
+        :path,
+        :item
+      ],
+      optional: [
+        :abilities,
+        :action_set,
+        :amps,
+        :auras,
+        :aura_stacks,
+        :class,
+        :vitals,
+        :tradeskills,
+        :in_combat?,
+        :stealthed?,
+        :public_events,
+        :public_event_objectives,
+        :public_event_teams,
+        :creature_difficulty,
+        :faction,
+        :items,
+        :character_id,
+        :random_roll
+      ]
+    }
+  end
+
   @doc "The prerequisite types this module has a rule for."
   @spec handled_types() :: [pos_integer()]
   def handled_types, do: @handled_types
