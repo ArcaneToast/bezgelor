@@ -1160,8 +1160,7 @@ TABLE_CONFIG = {
     },
     # Raw dumps of one table, renamed to the name the server loads. They used
     # to be produced by hand with tbl_extractor.py and a rename; they are
-    # config entries now so one run rebuilds them (see apps/bezgelor_data/priv/provenance.json
-    # section 4). `raw` writes whole rows unchanged; `split` divides the rows
+    # config entries now so one run rebuilds them. `raw` writes whole rows unchanged; `split` divides the rows
     # into N contiguous parts named <base>_partN.json (Creature2 and Spline2Node
     # are split to keep each file under the size the repository accepts).
     'BindPoint.tbl': {

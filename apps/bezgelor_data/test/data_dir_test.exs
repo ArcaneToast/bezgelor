@@ -104,8 +104,7 @@ defmodule BezgelorData.DataDirTest do
   end
 
   test "the extracted and designed file sets do not overlap" do
-    # The data map (apps/bezgelor_data/priv/provenance.json) classifies every file under
-    # priv/data: the extracted client tables are the PascalCase TblExtractor
+    # priv/provenance.json classifies every file under priv/data: the extracted client tables are the PascalCase TblExtractor
     # outputs and the lower-case files listed as excluded in priv/provenance.json.
     # The designed set is the registry's record and whole-file entries. Names in
     # the two sets must not collide, or resolve/1 could pick the wrong one.

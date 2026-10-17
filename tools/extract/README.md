@@ -90,5 +90,6 @@ Two runs over the same client give identical output.
   tools this command drives.
 * [NexusForever spawn import](../spawn_importer/README.md) — `creature_spawns.json`, the captured
   (NexusForever) world data, rebuilt by its own one command. Not part of this extraction.
-* `apps/bezgelor_data/priv/provenance.json` — which committed files are extracted, captured, derived or designed.
-  Captured (NexusForever) and designed data are not rebuilt by this command.
+* `apps/bezgelor_data/priv/provenance.json` and [docs/design/provenance.md](../../docs/design/provenance.md) —
+  which committed files are extracted, captured, derived or designed. Captured (NexusForever) and designed data
+  are not rebuilt by this command.
