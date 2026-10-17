@@ -66,6 +66,9 @@ defmodule BezgelorData.Names do
   @doc """
   The text `text_id` names, or nil when the text table has no entry (including
   when the extracted client data is absent).
+
+  The client's plural markup (`Battery{p:Batteries}`) is removed: it is markup,
+  not part of the name.
   """
   @spec text(non_neg_integer() | nil) :: String.t() | nil
   def text(nil), do: nil
@@ -73,7 +76,7 @@ defmodule BezgelorData.Names do
 
   def text(text_id) when is_integer(text_id) do
     case BezgelorData.get_text(text_id) do
-      {:ok, value} when is_binary(value) and value != "" -> value
+      {:ok, value} when is_binary(value) and value != "" -> strip_markup(value)
       _ -> nil
     end
   rescue
@@ -81,6 +84,9 @@ defmodule BezgelorData.Names do
   end
 
   def text(_text_id), do: nil
+
+  # The client's in-line markup: `{p:plural}` (the key's case varies), `{s:...}`.
+  defp strip_markup(value), do: Regex.replace(~r/\{[pPsS]:[^}]*\}/, value, "")
 
   @doc """
   The name a record holds: its `text_id` when it has one, else `fallback` (an
@@ -103,8 +109,8 @@ defmodule BezgelorData.Names do
     * `{"text_id": N, "note_text_id": M}` - a client name with a client
       annotation, shown as `"name (annotation)"`;
     * `{"text_id": N, "note": "..."}` - a client name with our own annotation;
-    * `{"name": "...", "note_text_id": M}` - our own name with a client
-      annotation;
+    * `{"name": "...", "note_text_id": M}` - our own name (the client has no
+      text for it) with a client annotation;
     * a plain string - our own text (a slug, a rule label, a citation).
 
   A reference whose text is missing (no client data) resolves to `nil`, so the
@@ -115,13 +121,15 @@ defmodule BezgelorData.Names do
   def resolve(value) when is_binary(value), do: value
 
   def resolve(%{} = ref) do
-    with name when is_binary(name) <- part(ref["text_id"], ref["name"]) do
-      case note(ref) do
-        nil -> name
-        note -> "#{name} (#{note})"
-      end
-    else
-      _ -> nil
+    case part(ref["text_id"], ref["name"]) do
+      nil ->
+        nil
+
+      name ->
+        case note(ref) do
+          nil -> name
+          note -> "#{name} (#{note})"
+        end
     end
   end
 
