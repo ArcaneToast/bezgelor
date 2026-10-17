@@ -337,7 +337,10 @@ defmodule BezgelorWorld.Zone.CreatureCombatTest do
 
     # Wake Here: back with half health, alive, the ghost gone, control back.
     Instance.resurrect(zone, @player, 0x01)
-    sent = collect_until(:server_movement_control)
+    # Control comes back to the body before the ghost goes (the client's
+    # movement control handler must never see a destroyed unit), so collect
+    # until the ghost's destroy, not the control.
+    sent = collect_until(:server_entity_destroy)
     assert Enum.any?(
              sent,
              &match?({:server_player_health_update, <<@player::little-32, 300::little-32, _::binary>>}, &1)
@@ -349,8 +352,9 @@ defmodule BezgelorWorld.Zone.CreatureCombatTest do
               %BezgelorProtocol.Packets.World.ServerEntityDeathState{unit_id: @player, dead: false, rez_health: 300}
             )} in sent
 
-    assert {:server_entity_destroy, _} = List.keyfind(sent, :server_entity_destroy, 0)
-    assert {:server_movement_control, <<1::little-32, _::bits>>} = List.last(sent)
+    assert {:server_resurrection_show, _} = List.keyfind(sent, :server_resurrection_show, 0)
+    assert {:server_movement_control, <<1::little-32, _::bits>>} = List.keyfind(sent, :server_movement_control, 0)
+    assert {:server_entity_destroy, _} = List.last(sent)
     # (No health check after this: the hostile creature 4 units away may
     # aggro again and land a hit. Regeneration has its own test.)
     CreatureViewers.remove(guid, conn)

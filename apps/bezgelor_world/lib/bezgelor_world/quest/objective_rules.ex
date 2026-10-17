@@ -254,6 +254,27 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   end
 
   @doc """
+  Is `creature_id` inert activatable scenery: no activate spell, no
+  activation prompt, and no auto attack (a non-combatant object, so a live
+  client can neither press, cast at, nor target it)? The client's only
+  interaction with such a unit is movement — "Jump through stasis fields to
+  free the Dominion soldiers" (8855, the soldiers 47687/47688; their Exile
+  Stasis Fields 47684 are the same shape of unit). See
+  `BezgelorWorld.Zone.Instance` (`inert_units_moved/3`; bez-6t8).
+  """
+  @spec inert_scenery?(non_neg_integer()) :: boolean()
+  def inert_scenery?(creature_id) do
+    case Store.get_creature_full(creature_id) do
+      {:ok, creature} ->
+        inert?(creature) and
+          (Store.get_creature_auto_attack(Map.get(creature, :creature2ModelInfoId) || 0) || 0) == 0
+
+      _ ->
+        false
+    end
+  end
+
+  @doc """
   CompleteEvent (25) objective whose public event the server doesn't run: the
   seven Exile 1-15 quests that name one ("Gallow's Departed" 4023 event 92,
   "Rowsdower at Stake" 316, "Ghost Intel" 314, "Coming in Hot!" 99, "The

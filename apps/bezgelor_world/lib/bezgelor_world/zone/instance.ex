@@ -38,7 +38,7 @@ defmodule BezgelorWorld.Zone.Instance do
 
   use GenServer
 
-  alias BezgelorCore.{Entity, SpatialGrid}
+  alias BezgelorCore.{AI, Entity, SpatialGrid}
   alias BezgelorProtocol.{AbilityPackets, Connection, PacketWriter}
 
   alias BezgelorProtocol.Packets.World.{
@@ -61,6 +61,7 @@ defmodule BezgelorWorld.Zone.Instance do
   alias BezgelorWorld.Zone.{Mounts, Pets, PlayerAuras, PlayerQuests, PlayerResources}
   alias BezgelorWorld.Zone.Mobility
   alias BezgelorWorld.Zone.PlayerPaths
+  alias BezgelorWorld.Quest.ObjectiveRules
   alias BezgelorWorld.Quest.{QuestLog, Relations}
   alias BezgelorWorld.Zone.PathHooks
   alias BezgelorWorld.Zone.DuelHooks
@@ -1091,7 +1092,8 @@ defmodule BezgelorWorld.Zone.Instance do
     Process.send_after(self(), {:creature_tick, 0}, @creature_tick_ms)
 
     # Zone scripts (map, creature, quest, spell, player): BezgelorWorld.Script.
-    state = ActivityHooks.zone_loaded(%{state | zone_creatures: zone_creatures})
+    state = index_inert_units(%{state | zone_creatures: zone_creatures})
+    state = ActivityHooks.zone_loaded(state)
     # A residence's instance loads its residence (BezgelorWorld.Zone.HousingHooks).
     state = BezgelorWorld.Zone.HousingHooks.zone_loaded(state)
     {:noreply, ScriptHooks.zone_loaded(state, &script_effect/2)}
@@ -1391,7 +1393,8 @@ defmodule BezgelorWorld.Zone.Instance do
               |> PathHooks.moved(guid, position, &script_effect/2)
               |> LoreHooks.moved(guid, position)
               |> CommandHooks.moved(guid, position)
-              |> TeleporterHooks.moved(guid, position),
+              |> TeleporterHooks.moved(guid, position)
+              |> inert_units_moved(guid, position),
             else: state
 
         {:noreply, state}
@@ -4282,6 +4285,46 @@ defmodule BezgelorWorld.Zone.Instance do
     |> BezgelorWorld.Zone.HousingExit.used(guid, unit_id)
     |> BezgelorWorld.Zone.HousingDoors.used(guid, unit_id)
     |> path_unit(guid, unit_id)
+  end
+
+  # A player who came within a few units of an inert scenery unit (no
+  # activate spell, no prompt, Faction2 219; `ObjectiveRules.inert_scenery?/1`)
+  # passed through it: "Jump through stasis fields to free the Dominion
+  # soldiers" (8855, the soldiers 47687/47688 inside Exile Stasis Fields 47684)
+  # is the client's mechanic — the field pops, the objective counts, and no
+  # press or cast exists to drive it server-side. Credited like an activation,
+  # once per unit per player (bez-6t8; a designed reading,
+  # docs/design/designed-values.md, Quests).
+  @inert_unit_radius 5.0
+
+  defp inert_units_moved(state, guid, position) do
+    # Cheap exit: most zones have no inert scenery at all.
+    if Map.get(state, :inert_units) == nil, do: state, else: inert_units_credit(state, guid, position)
+  end
+
+  defp inert_units_credit(state, guid, position) do
+    state.inert_units
+    |> Enum.filter(fn {unit_position, _} -> AI.distance(unit_position, position) <= @inert_unit_radius end)
+    |> Enum.reduce(state, fn {_unit_position, {unit_id, creature_id}}, state ->
+      Logger.debug("[Quest] #{guid} passed through the inert unit #{unit_id} (creature #{creature_id})")
+
+      state
+      |> update_quests(guid, &PlayerQuests.activated(&1, creature_id, unit_key(state, unit_id, creature_id)))
+      |> update_quests(guid, &PlayerPaths.activated(&1, creature_id, unit_key(state, unit_id, creature_id)))
+    end)
+  end
+
+  # The zone's inert scenery units (spawn position + the unit they belong to),
+  # built once at zone load. These units never move (no AI, no auto attack).
+  defp index_inert_units(state) do
+    inert =
+      for {_guid, c} <- state.zone_creatures.creatures,
+          %Entity{creature_id: creature_id, guid: unit_id, position: position} = c.entity,
+          ObjectiveRules.inert_scenery?(creature_id),
+          spawn_position = Map.get(c, :spawn_position) || position,
+          do: {spawn_position, {unit_id, creature_id}}
+
+    Map.put(state, :inert_units, inert)
   end
 
   # A harvest node pressed with ClientActivateUnit: a spell-less node was credited by
