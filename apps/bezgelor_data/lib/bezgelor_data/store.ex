@@ -2723,21 +2723,66 @@ defmodule BezgelorData.Store do
     # Clear existing data
     :ets.delete_all_objects(table_name)
 
-    json_path = DataDir.resolve("vendor_inventories.json")
+    case vendor_inventory_source() do
+      :none ->
+        Logger.warning(
+          "No vendor stock file (vendor_inventories.json or vendor_stock.json): no vendor sells anything"
+        )
 
-    case load_json_raw(json_path) do
-      {:ok, data} ->
-        inventories = Map.get(data, :vendor_inventories, [])
+      {:ok, json_path} ->
+        case read_vendor_inventories(json_path) do
+          {:ok, inventories} ->
+            # Bulk insert indexed by vendor_id
+            tuples = Enum.map(inventories, fn inv -> {inv.vendor_id, inv} end)
+            :ets.insert(table_name, tuples)
 
-        # Bulk insert indexed by vendor_id
-        tuples = Enum.map(inventories, fn inv -> {inv.vendor_id, inv} end)
-        :ets.insert(table_name, tuples)
+            total_items = Enum.reduce(inventories, 0, fn inv, acc -> acc + length(inv.items) end)
 
-        total_items = Enum.reduce(inventories, 0, fn inv, acc -> acc + length(inv.items) end)
-        Logger.debug("Loaded #{length(inventories)} vendor inventories (#{total_items} total items)")
+            Logger.info(
+              "Loaded #{length(inventories)} vendor inventories (#{total_items} total items) from " <>
+                Path.basename(json_path)
+            )
 
-      {:error, reason} ->
-        Logger.warning("Failed to load vendor inventories: #{inspect(reason)}")
+          {:error, reason} ->
+            Logger.warning("Failed to load vendor inventories from #{json_path}: #{inspect(reason)}")
+        end
+    end
+  end
+
+  @doc """
+  Load the vendor stock table from the file `vendor_inventory_source/0` picks. Used at start-up and by
+  the tests that check the fallback; the table is cleared first, so it is safe to call again.
+  """
+  @spec reload_vendor_inventories() :: :ok
+  def reload_vendor_inventories do
+    load_vendor_inventories()
+  end
+
+  @doc """
+  The vendor stock file the Store reads: the private `vendor_inventories.json` (archived stock plus
+  guesses) when present, else the published `vendor_stock.json` (the same record shape, rules only).
+  `:none` when neither is there. Both live in the designed directory, never the extracted one.
+  """
+  @spec vendor_inventory_source() :: {:ok, String.t()} | :none
+  def vendor_inventory_source do
+    private = Path.join(DataDir.designed(), "vendor_inventories.json")
+    published = Path.join(DataDir.designed(), "vendor_stock.json")
+
+    cond do
+      File.exists?(private) -> {:ok, private}
+      File.exists?(published) -> {:ok, published}
+      true -> :none
+    end
+  end
+
+  @doc """
+  The stock records of a stock file, whichever top-level key it uses (`vendor_inventories` for the
+  private layer, `vendor_stock` for the published one). The one place the two shapes are unified.
+  """
+  @spec read_vendor_inventories(String.t()) :: {:ok, [map()]} | {:error, term()}
+  def read_vendor_inventories(path) do
+    with {:ok, data} <- load_json_raw(path) do
+      {:ok, Map.get(data, :vendor_inventories) || Map.get(data, :vendor_stock) || []}
     end
   end
 
