@@ -23,7 +23,13 @@ counts once until it respawns). When fewer live units exist, the tool tops the
 objective up on those same markers, group members with no spawn yet first, up
 to `count`. A creature none of those source rows names is written to `unplaced` with the
 reason, never guessed. Every entry carries a `basis` (and a `provenance`) saying
-which of those it used. The result,
+which of those it used.
+
+No two units stand in one place: a position within 1 m of any spawn the world
+already has (a captured live spawn or a designed unit, of whatever creature) is
+refused, and the placement moves to the next ring slot of the same marker
+(`place_on`), so a rule does not lose its unit to a taken spot. Only the 40 m
+same-creature spacing keeps unrelated units apart. The result,
 `apps/bezgelor_data/priv/data/designed_spawns.json`, is checked in so that the
 placements can be read, argued with and edited; docs/design/designed-values.md
 ("Designed spawns") records the rules.
@@ -62,6 +68,7 @@ RING_MIN, RING_MAX = 3.0, 12.0   # units from the marker for several spawns on o
 MAX_SPAWNS_PER_OBJECTIVE = 12
 RESPAWN_MS = 60_000              # kill targets and objects to use
 NEARBY = 40.0                    # the same creature isn't placed twice this close
+PLACE_ATTEMPTS = 24              # ring slots tried before a unit is dropped for want of a free spot
 
 # Creatures of the Combat Training Room (an instanced map, #103): placed by its
 # instance definition, not in the open world.
@@ -124,6 +131,10 @@ def main():
     spawned_ids = collections.defaultdict(set)
     in_world = collections.defaultdict(lambda: collections.defaultdict(list))
     live_in_world = collections.defaultdict(lambda: collections.defaultdict(list))
+    # Every live spawn of a world, whatever its creature: the 1 m rule below keeps a
+    # designed unit off any of them, and every designed unit off any other.
+    live_all = collections.defaultdict(list)
+    placed_all = collections.defaultdict(list)
     spawn_areas = collections.defaultdict(list)
     for z in json.load(open(DATA + 'creature_spawns.json'))['zone_spawns']:
         for kind in ('creature_spawns', 'object_spawns', 'resource_spawns'):
@@ -134,6 +145,7 @@ def main():
                 if kind == 'creature_spawns' or s.get('entity_type') in (8, 12, 19, 14, 5):
                     spawned_ids[z['world_id']].add(cid)
                     live_in_world[z['world_id']][cid].append(s['position'])
+                    live_all[z['world_id']].append(s['position'])
 
     any_spawned = set().union(*spawned_ids.values())
 
@@ -244,9 +256,10 @@ def main():
     out = []
 
     def place(world, cid, pos, zone, quest_id, role, label, respawn, repeat=False):
-        # Never a second unit within a metre of a spawn the world already makes
-        # (captured or this world's designed): two spawns in one place are one too many.
-        for p in list(live_in_world[world].get(cid, [])) + placed[(world, cid)]:
+        # Never a second unit within a metre of any spawn the world already makes, of
+        # whatever creature (a captured live spawn, or a designed unit this run): two
+        # spawns in one place are one too many, and the two may be different creatures.
+        for p in live_all[world] + placed_all[world]:
             if math.dist(tuple(p), tuple(pos)) < 1.0:
                 return False
         # A repeat (a top-up's second unit of the same creature) is meant to stand
@@ -255,6 +268,7 @@ def main():
             if math.dist(p, pos) < NEARBY and role != 'kill' and not repeat:
                 return False
         placed[(world, cid)].append(pos)
+        placed_all[world].append(list(pos))
         designed_ids.add(cid)
         designed_counts[cid] += 1
         spawned_ids[world].add(cid)
@@ -277,6 +291,47 @@ def main():
         r = max(RING_MIN, min(RING_MAX, radius * 0.5))
         a = 2 * math.pi * j / n
         return [center[0] + r * math.cos(a), center[1], center[2] + r * math.sin(a)]
+
+    def marker_slot(markers, slot, count, attempt):
+        """(position, marker) for the unit at `slot` of `count` across `markers`, after
+        `attempt` earlier positions for that unit were refused.
+
+        The first attempt is the unit's own ring slot on its marker; a refusal tries
+        the next ring slot of the same marker, so the next slot is always tried rather
+        than the unit dropped. A single unit on a point (no ring) offsets onto a small
+        ring around it once the point is taken.
+        """
+        m = markers[slot % len(markers)]
+        center = (m['position0'], m['position1'], m['position2'])
+        share = (sum(1 for k in range(count) if k % len(markers) == slot % len(markers))
+                 if count > 1 else 1)
+        if attempt == 0:
+            if share > 1:
+                return ring(center, m['radius'], slot // len(markers), share), m
+            return list(center), m
+        if share > 1:
+            return ring(center, m['radius'], attempt, PLACE_ATTEMPTS), m
+        return ring(center, 0.0, attempt - 1, PLACE_ATTEMPTS), m
+
+    def point_marker(center, radius=0.0, zone=0):
+        """A stand-in WorldLocation2 row for a placement that has only a point (a spawn
+        position, a mission's location): the same triangle marker_slot reads."""
+        return {'ID': 0, 'position0': center[0], 'position1': center[1], 'position2': center[2],
+                'radius': radius, 'worldZoneId': zone}
+
+    def place_on(world, cid, markers, slot, count, quest_id, role, label, respawn, repeat=False):
+        """Place a unit on the marker or location its rule gives it, at the first slot no
+        other unit (any creature) already holds. `label` is a string or a
+        `marker -> string` callable naming the position actually used. Returns True when
+        the unit is placed; a rule never loses a unit to a taken spot while a free slot
+        on its own marker remains.
+        """
+        for attempt in range(PLACE_ATTEMPTS):
+            pos, m = marker_slot(markers, slot, count, attempt)
+            text = label(m) if callable(label) else label
+            if place(m.get('worldId', world), cid, pos, m.get('worldZoneId', 0), quest_id, role, text, respawn, repeat):
+                return True
+        return False
 
     def one_pass():
         before = len(out)
@@ -305,14 +360,13 @@ def main():
                     for cid in rec:
                         if locs:
                             w = locs[0]
-                            place(world, cid, (w['position0'], w['position1'], w['position2']), w['worldZoneId'], qid, 'receiver',
-                                  'quest %d receiver location (WorldLocation2 %d)' % (qid, w['ID']), 0)
+                            place_on(world, cid, [w], 0, 1, qid, 'receiver',
+                                     'quest %d receiver location (WorldLocation2 %d)' % (qid, w['ID']), 0)
                         elif cid in any_spawned:
                             continue  # handed in on another continent, where it stands
                         else:
-                            pos = (giver_pos[0] + 4.0, giver_pos[1], giver_pos[2] + 4.0)
-                            place(world, cid, pos, 0, qid, 'receiver',
-                                  "beside the quest giver %d (no receiver location in Quest2): guess" % giver_cid, 0)
+                            place_on(world, cid, [point_marker((giver_pos[0] + 4.0, giver_pos[1], giver_pos[2] + 4.0))], 0, 1, qid, 'receiver',
+                                     "beside the quest giver %d (no receiver location in Quest2): guess" % giver_cid, 0)
 
                 # objectives: those with a marker first, so that an objective without
                 # one (a checklist of the same creatures) doesn't place them again
@@ -341,17 +395,13 @@ def main():
                     for j in range(n):
                         cid = ids[j % len(ids)]
                         if mk:
-                            m = mk[j % len(mk)]
-                            per = sum(1 for k in range(n) if k % len(mk) == j % len(mk))
-                            slot = j // len(mk)
-                            pos = ring((m['position0'], m['position1'], m['position2']), m['radius'], slot, per)
-                            zone = m['worldZoneId']
-                            label = 'objective %d marker WorldLocation2 %d (%s of %d)' % (o['ID'], m['ID'], role, n)
+                            place_on(world, cid, mk, j, n, qid, role,
+                                     lambda m, o=o, role=role, n=n: 'objective %d marker WorldLocation2 %d (%s of %d)' % (o['ID'], m['ID'], role, n),
+                                     respawn)
                         else:
-                            pos = ring((giver_pos[0], giver_pos[1], giver_pos[2]), 20.0, j, n) if n > 1 else (giver_pos[0] + 6.0, giver_pos[1], giver_pos[2])
-                            zone = 0
-                            label = 'objective %d has no marker: around the quest giver %d: guess' % (o['ID'], giver_cid)
-                        place(world, cid, pos, zone, qid, role, label, respawn)
+                            point = (giver_pos[0] + 6.0, giver_pos[1], giver_pos[2]) if n == 1 else (giver_pos[0], giver_pos[1], giver_pos[2])
+                            place_on(world, cid, [point_marker(point, 20.0)], j, n, qid, role,
+                                     'objective %d has no marker: around the quest giver %d: guess' % (o['ID'], giver_cid), respawn)
         return len(out) - before
 
     # Chain quests whose giver is also their receiver and has no spawn in the world (the capture
@@ -405,8 +455,8 @@ def main():
             loc = wl.get(q.get('WorldLocation2IdReceiver', 0))
             if not gs or not loc or loc['worldId'] != world or any(g in spawned_ids[world] or g in any_spawned for g in givers.get(qid, [])):
                 continue
-            place(world, gs[0], (loc['position0'], loc['position1'], loc['position2']), loc['worldZoneId'], qid, 'giver',
-                  'quest %d giver is its receiver and has no spawn: at the receiver location (WorldLocation2 %d), after quest %d' % (qid, loc['ID'], q['preq_quest0']), 0)
+            place_on(world, gs[0], [loc], 0, 1, qid, 'giver',
+                     'quest %d giver is its receiver and has no spawn: at the receiver location (WorldLocation2 %d), after quest %d' % (qid, loc['ID'], q['preq_quest0']), 0)
 
     # Givers, receivers and objective targets no capture ever saw (#308). The static audit names
     # them by code (`giver_no_spawn`, `receiver_no_spawn`, `target_no_spawn`); here they are found
@@ -483,8 +533,8 @@ def main():
                         continue
                     if recv_locs:
                         w = recv_locs[0]
-                        place(w['worldId'], cid, (w['position0'], w['position1'], w['position2']), w['worldZoneId'], qid, 'receiver',
-                              'quest %d receiver location (WorldLocation2 %d)' % (qid, w['ID']), 0)
+                        place_on(w['worldId'], cid, [w], 0, 1, qid, 'receiver',
+                                 'quest %d receiver location (WorldLocation2 %d)' % (qid, w['ID']), 0)
                     else:
                         mark_unplaced(cid, 'receiver', qid, 'no receiver location in Quest2, and no other source row')
 
@@ -498,16 +548,15 @@ def main():
                     plocs = receiver_locations(preq) if preq else []
                     if plocs:
                         w = plocs[0]
-                        place(w['worldId'], cid, (w['position0'], w['position1'], w['position2']), w['worldZoneId'], qid, 'giver',
-                              'quest %d giver at the receiver location of the quest it follows, %d (WorldLocation2 %d)' % (qid, preq['ID'], w['ID']), 0)
+                        place_on(w['worldId'], cid, [w], 0, 1, qid, 'giver',
+                                 'quest %d giver at the receiver location of the quest it follows, %d (WorldLocation2 %d)' % (qid, preq['ID'], w['ID']), 0)
                     elif cid in receivers.get(qid, []) and recv_locs:
                         w = recv_locs[0]
-                        place(w['worldId'], cid, (w['position0'], w['position1'], w['position2']), w['worldZoneId'], qid, 'giver',
-                              'quest %d giver is its receiver and has no spawn: at the receiver location (WorldLocation2 %d)' % (qid, w['ID']), 0)
+                        place_on(w['worldId'], cid, [w], 0, 1, qid, 'giver',
+                                 'quest %d giver is its receiver and has no spawn: at the receiver location (WorldLocation2 %d)' % (qid, w['ID']), 0)
                     elif first_markers:
-                        w = first_markers[0]
-                        place(w['worldId'], cid, (w['position0'], w['position1'], w['position2']), w['worldZoneId'], qid, 'giver',
-                              'quest %d giver at the first objective marker (WorldLocation2 %d)' % (qid, w['ID']), 0)
+                        place_on(first_markers[0]['worldId'], cid, [first_markers[0]], 0, 1, qid, 'giver',
+                                 'quest %d giver at the first objective marker (WorldLocation2 %d)' % (qid, first_markers[0]['ID']), 0)
                     else:
                         mark_unplaced(cid, 'giver', qid, 'no quest it follows with a receiver location, not its own receiver, no objective marker')
 
@@ -532,12 +581,8 @@ def main():
                 respawn = 0 if role == 'talk' else RESPAWN_MS
                 for j in range(n):
                     cid = ids[j % len(ids)]
-                    m = mk[j % len(mk)]
-                    per = sum(1 for k in range(n) if k % len(mk) == j % len(mk))
-                    slot = j // len(mk)
-                    pos = ring((m['position0'], m['position1'], m['position2']), m['radius'], slot, per)
-                    place(m['worldId'], cid, pos, m['worldZoneId'], qid, role,
-                          'objective %d marker WorldLocation2 %d (%s of %d)' % (o['ID'], m['ID'], role, n), respawn)
+                    place_on(mk[j % len(mk)]['worldId'], cid, mk, j, n, qid, role,
+                             lambda m, o=o, role=role, n=n: 'objective %d marker WorldLocation2 %d (%s of %d)' % (o['ID'], m['ID'], role, n), respawn)
         return len(out) - before
 
     # A placed quest giver offers quests of its own, whose receivers and targets
@@ -565,8 +610,9 @@ def main():
         if world not in WORLDS or not beacons or any(b in spawned_ids[world] for b in beacons):
             continue
         w = wl.get(h['location'].get('id', 0)) or {}
-        place(world, beacons[0], tuple(h['location']['position']), w.get('worldZoneId', 0), 0, 'beacon',
-              'holdout path mission %s beacon at the mission location (WorldLocation2 %s)' % (mid, h['location'].get('id')), 0)
+        center = tuple(h['location']['position'])
+        place_on(world, beacons[0], [point_marker(center, 0.0, w.get('worldZoneId', 0))], 0, 1, 0, 'beacon',
+                 'holdout path mission %s beacon at the mission location (WorldLocation2 %s)' % (mid, h['location'].get('id')), 0)
 
     # Path mission targets the captures lack (audit `path_no_spawn`): Assassinate, Demolition,
     # Rescue and SWAT (their target row names the creatures) and Explorer ActivateChecklist
@@ -610,13 +656,9 @@ def main():
         n = max(min(count, MAX_SPAWNS_PER_OBJECTIVE), len(ids))
         for j in range(n):
             cid = ids[j % len(ids)]
-            w = locs[j % len(locs)]
-            per = sum(1 for k in range(n) if k % len(locs) == j % len(locs))
-            slot = j // len(locs)
-            pos = ring((w['position0'], w['position1'], w['position2']), w['radius'], slot, per)
-            place(w['worldId'], cid, pos, w['worldZoneId'], 0, 'kill' if m['pathMissionTypeEnum'] in (4, 7) else 'activate',
-                  'path mission %d location WorldLocation2 %d (%s of %d)' % (mid, w['ID'], row.get('count'), n),
-                  RESPAWN_MS if m['pathMissionTypeEnum'] in (4, 7) else 0)
+            place_on(locs[j % len(locs)]['worldId'], cid, locs, j, n, 0, 'kill' if m['pathMissionTypeEnum'] in (4, 7) else 'activate',
+                     lambda w, mid=mid, row=row, n=n: 'path mission %d location WorldLocation2 %d (%s of %d)' % (mid, w['ID'], row.get('count'), n),
+                     RESPAWN_MS if m['pathMissionTypeEnum'] in (4, 7) else 0)
 
     # Activation objectives need `count` distinct units (a unit counts once until it
     # respawns). The capture and the rules above may leave fewer live units than count;
@@ -665,17 +707,12 @@ def main():
                 base = sum(designed_counts[i] for i in ids)
                 attempts = 0
                 added = 0
-                # A few more tries than units: a ring slot that lands within a metre of a
-                # spawn already there is skipped, and the next slot is tried.
-                while added < needed and attempts < needed * 4 + 8:
+                # A taken ring slot moves on to the next slot of the same marker (place_on),
+                # and a few tries beyond the units cover a marker already full of spawns.
+                while added < needed and attempts < needed * 4 + PLACE_ATTEMPTS:
                     cid = ordered[attempts % len(ordered)]
-                    p = base + attempts
-                    m = mk[p % len(mk)]
-                    per = sum(1 for k in range(target) if k % len(mk) == p % len(mk))
-                    slot = p // len(mk)
-                    pos = ring((m['position0'], m['position1'], m['position2']), m['radius'], slot, per)
-                    if place(m['worldId'], cid, pos, m['worldZoneId'], qid, role,
-                             'top-up to count %d for objective %d (marker WorldLocation2 %d)' % (count, o['ID'], m['ID']), RESPAWN_MS, repeat=True):
+                    if place_on(mk[0]['worldId'], cid, mk, base + attempts, target, qid, role,
+                                lambda m, o=o, count=count: 'top-up to count %d for objective %d (marker WorldLocation2 %d)' % (count, o['ID'], m['ID']), RESPAWN_MS, repeat=True):
                         added += 1
                     attempts += 1
         return len(out) - before
