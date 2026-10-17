@@ -108,12 +108,12 @@ defmodule BezgelorWorld.Zone.SpeedPadsTest do
     end
 
     test "a boost's cooldown is its longest effect duration, at least 1 s" do
-      # 85_424 lasts 1 s and proxies 82501 (the safe-fall aura, 3 s).
-      assert SpeedPads.cooldown(85_424) == 3_000
+      # 85_424's modifier lasts 1 s (its 3 s proxy is the safe-fall aura).
+      assert SpeedPads.cooldown(85_424) == 1_000
       assert SpeedPads.cooldown(82_500) == 3_000
       assert SpeedPads.cooldown(88_618) == 5_000
-      # The holoring's tiers last 6 s and proxy the hidden safe-fall spell (8.8 s).
-      assert SpeedPads.cooldown(85_483) == 8_800
+      # The holoring proxy has no effects of its own: the 1 s floor applies.
+      assert SpeedPads.cooldown(85_483) == 1_000
     end
 
     test "the feature switch turns the pads off" do

@@ -47,7 +47,7 @@ defmodule BezgelorWorld.Zone.SpeedPads do
   # `Spell.Unit`'s default hit radius for a creature whose model is unknown.
   @default_hit_radius 1.0
   # The shortest interval between two casts of one pad on one player, for a
-  # spell whose effects name no duration (the holoring's tier proxy).
+  # spell whose own effects name no duration (the holoring's tier proxy).
   @default_cooldown_ms 1_000
 
   @type pad :: %{
@@ -114,35 +114,18 @@ defmodule BezgelorWorld.Zone.SpeedPads do
 
   @doc """
   The shortest interval between two casts of the pad's spell on one player: the
-  longest Spell4Effects duration of the spell (its proxy spells' too: the
-  holoring's tier proxy has no duration of its own), at least
-  `#{@default_cooldown_ms}` ms (a boost that lasts 3 s can't be stacked by
-  stopping on its pad).
+  longest Spell4Effects duration the spell puts on the rider, at least
+  `#{@default_cooldown_ms}` ms. A boost that lasts 3 s can't be stacked by
+  stopping on its pad; the holoring's tier proxy has no duration of its own, so
+  a rider who crosses it again after the tiers' 6 s can raise the tier.
   """
   @spec cooldown(non_neg_integer()) :: non_neg_integer()
-  def cooldown(spell4_id),
-    do: spell4_id |> durations(MapSet.new()) |> Enum.max(fn -> 0 end) |> max(@default_cooldown_ms)
-
-  # The effect durations of a spell and of every spell it proxies.
-  defp durations(spell4_id, seen) do
-    if MapSet.member?(seen, spell4_id) do
-      []
-    else
-      seen = MapSet.put(seen, spell4_id)
-      effects = Store.get_spell4_effects(spell4_id)
-
-      own = Enum.map(effects, &(Map.get(&1, :durationTime) || 0))
-
-      proxied =
-        for effect <- effects,
-            Map.get(effect, :effectType) == 0x1A,
-            id = Map.get(effect, :dataBits00),
-            is_integer(id) and id > 0,
-            duration <- durations(id, seen),
-            do: duration
-
-      own ++ proxied
-    end
+  def cooldown(spell4_id) do
+    spell4_id
+    |> Store.get_spell4_effects()
+    |> Enum.map(&(Map.get(&1, :durationTime) || 0))
+    |> Enum.max(fn -> 0 end)
+    |> max(@default_cooldown_ms)
   end
 
   @doc """

@@ -7132,3 +7132,45 @@ Convention in `docs/design/provenance.md`; report `docs/community/wildstar-delta
   listed in the delta document as "chosen in code".** Basis: those statuses say
   nothing retail supports the value. Where: `tools/provenance/report.py`.
   Status: designed.
+
+## Speed pads
+
+Hoverboard speed pads and holorings (bez-wb7). The pads are ordinary captured creatures with no activate
+spell, and the client has no touch/collide message, so the server detects the crossing, as retail did for the
+Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
+`apps/bezgelor_data/priv/data/speed_pads.json`, `BezgelorWorld.Zone.SpeedPads`,
+`Zone.Instance` (`speed_pad_cast/3`); tests `test/bezgelor_world/zone/speed_pads_test.exs` and
+`speed_pads_zone_test.exs`.
+
+- **The pad -> boost pairs are designed data, provenance derived.** Six pads: 73461 "Extra Booster - NPEU -
+  Part 1 - Coralus" x31 -> 85424 "Extra Gas - NPEU - Part 1 - Coralus"; 71695 / 72038 / 72039 "HA15 - Hoverboard
+  Speed Boost (Single / Double / Triple) - Platform" -> 82500 "HA15 - Big Speed Boost - Via Speed Boost
+  Platforms"; 75868 "Q10611 - Hoverboard Speed Boost (Double) - Platform - Lifty Mount" -> 88618 "Lifty
+  Q10611/Q10613 - Big Speed Boost - Via Speed Boost Platforms"; the holoring 73416 -> 85483 "Power Boost Tier
+  Proxy". Each record's basis is the shared tag in the pad's and the spell's names ("NPEU - Part 1 - Coralus",
+  "HA15 ... MLB13", "Q10611 ... Lifty"), and each boost's MountSpeedMultiplier modifier is one the pad creature
+  itself could never use (it has no activate spell). Direction arrows (72051 "Hoverboard Race Direction Arrow",
+  x29 in the NPE, x3 in Deradune) are not pads and are not in the file. Where:
+  `apps/bezgelor_data/priv/data/speed_pads.json`. Status: derived.
+- **A pad fires when a mounted player's movement segment passes within its radius, not only when the movement
+  ends on it.** A boosted board crosses a 2 m pad in about 0.1 s, so a point test would miss most crossings.
+  The pad's radius is its model hit radius times its model scale (Creature2ModelInfo.hitRadius x
+  Creature2.modelScale, the same rule as `Spell.Unit`; a creature with no model uses the unit default 1.0,
+  scaled: 73461 is 2.0). Where: `SpeedPads.crossed/3`, `SpeedPads.radius/1`. Status: designed (the crossing
+  test), derived (the radius).
+- **The pad's spell is cast by the rider on itself, not by the pad.** The boosts' rows target the caster
+  (targetFlags 1: 82500, 88618, the holoring's tiers) or the caster as primary target (targetFlags 2: 85424), so
+  the rider is the caster; the cast goes through the ordinary path (no global cooldown, no dismount, since it
+  is not user initiated) and its MountSpeedMultiplier modifier lands as an aura the client sees as the usual
+  property update. A cast that names its own caster as the primary target lets targetFlags 2 rows land on it
+  (`Spell.Caster.select_targets/4`). Where: `SpeedPads.moved/5`, `Zone.Instance.speed_pad_cast/3`. Status:
+  designed.
+- **A pad fires at most once per the boost's own duration per player, at least 1 s.** The cooldown is the
+  longest Spell4Effects duration of the pad's spell (85424 1 s, 82500 3 s, 88618 5 s), so stopping on a pad
+  doesn't get a cast per movement packet while a fast crossing still casts once. The holoring's tier proxy has
+  no duration of its own: its 1 s floor lets a rider who crosses it again after the tiers' 6 s raise the tier,
+  as the spell data's prerequisites intend. Where: `SpeedPads.cooldown/1`. Status: designed.
+- **Only mounted players are boosted.** The pads are a mount course; an unmounted player crossing one gets
+  nothing (the boost's MountSpeedMultiplier would not move it anyway). Where: `SpeedPads.moved/5`. Status:
+  designed.
+- **Feature switch:** `config :bezgelor_world, :speed_pads, false` turns every pad off. Status: designed.

@@ -301,4 +301,26 @@ defmodule BezgelorWorld.Spell.AuraEffectsTest do
     actions = run(%{spell4_id: 36155}, player(3))
     assert [%{effect: %{dataBits00: 32944, durationTime: 15_000}}] = for({:summon_pet, _, spec} <- actions, do: spec)
   end
+
+  # A pad's boost is cast by the rider on itself (Zone.SpeedPads): the spell's
+  # modifier row aims at the primary target (targetFlags 2), so the cast has to
+  # mark its own caster as the primary target.
+  test "a cast that names its own caster as primary target lands a primary-target modifier on it" do
+    rider = player(3)
+    actions = run(%{spell4_id: 85_424, target_id: rider.guid, user_initiated: false}, rider)
+
+    assert [{guid, %{modifier: %{property: 191, percentage: 1.5}, duration: 1_000}}] =
+             for({g, %{spell4_id: 85_424} = aura} <- auras(actions), do: {g, aura})
+
+    assert guid == rider.guid
+  end
+
+  test "the same spell without a target keeps its primary-target row off the caster" do
+    # 85_424's modifier row is targetFlags 2; with no primary target there is
+    # nothing for it to land on, so the rider is not boosted.
+    rider = player(3)
+    actions = run(%{spell4_id: 85_424, user_initiated: false}, rider)
+    # Only the proxy's safe-fall (FallingDamageMultiplier, 134) lands, not the boost.
+    assert [%{property: 134}] = for({_g, aura} <- auras(actions), do: aura.modifier)
+  end
 end
