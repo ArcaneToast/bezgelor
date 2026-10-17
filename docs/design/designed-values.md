@@ -4118,13 +4118,18 @@ stored, the conversation, the tracker, the replies) is our design.
   to crafting, UI/Quest Tracker to quest, UI/Action Bar to combat, everything about art,
   audio, technical issues and the other UI panels to other). Why: so both doors give the
   same labels. Where: `Categories` (`@client`). Status: designed.
-- **A bare yes or no before the confirm step is not a description** (`!bug yes`, `ok`,
+- **A bare yes or no is not a description** (`!bug yes`, `ok`,
   `send`, `y`, `no`, `n` at the area, quest, problem, ability or description step): the
   words already kept stay, and the question is asked again with "Nothing is sent yet".
   Other text at those steps still replaces the description. Why: bug report 5 said only
   "yes": the player's `!bug yes` at the ability list had replaced their description, and
   the following answers sent it. Where: `BezgelorWorld.BugReport.Conversation`
   (`keep_text/3`, `confirmation?/1`). Status: designed.
+- **No confirm step**: the report is sent as soon as the player's words are in and every
+  question is answered; the reply shows the summary with the thanks. Why: the owner's call
+  (2026-10-17): the extra `!bug yes` was one step too many, and the description is already the
+  player's deliberate act. `!bug cancel` stops at any step before that. Where:
+  `BezgelorWorld.BugReport.Conversation` (`submit/1`). Status: designed.
 - **Conversation idle time: 10 minutes**, then the half-made report is dropped with a
   note. Why: the state is only in the connection; a quest log lookup an hour later would
   describe a different moment. Where: `BezgelorWorld.BugReport.Conversation` (`@ttl_ms`).

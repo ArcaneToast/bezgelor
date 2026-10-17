@@ -8,7 +8,7 @@ defmodule BezgelorWorld.BugReport.Conversation do
 
       {conversation_or_nil, lines, events}
 
-  with events `{:submit, draft}` (the player confirmed: file the report) and
+  with events `{:submit, draft}` (the player has described the problem: file the report) and
   `{:cancelled, reason, step}` (`:cancelled` or `:expired`).
 
   Steps, in order (each is skipped when it has nothing to ask):
@@ -17,12 +17,15 @@ defmodule BezgelorWorld.BugReport.Conversation do
       area -> ability_pick                       (combat or ability: recent abilities + target)
       area -> describe                           (item, NPC, housing, crafting, PvP, other;
                                                   the NPC step also shows the target)
-      ... -> describe -> confirm -> submit
+      ... -> describe -> submit
 
+  There is no confirm step: as soon as the player's own words are in (given at the start, kept
+  from a numbered step or answered at `describe`) and every question is answered, the report is
+  sent and its summary shown with the thanks.
   A player answers with `/c bug 2` (a number from the list shown) or `/c bug <text>`. Text at a
   numbered step is kept as the description (and the options are shown again), so
-  `/c bug the quest ate my herbs` at any point is never lost. A bare yes or no before the
-  confirm step is not taken as a description (it would replace the kept words); the
+  `/c bug the quest ate my herbs` at any point is never lost. A bare yes or no is never taken as
+  a description (it would replace the kept words, or send a report that says only "yes"); the
   question is asked again. `/c bug cancel` stops. A conversation
   nobody touches for #{div(600_000, 60_000)} minutes expires (`ttl_ms/0`).
 
@@ -79,7 +82,7 @@ defmodule BezgelorWorld.BugReport.Conversation do
             options: [],
             at: 0
 
-  @type step :: :area | :quest_pick | :quest_issue | :ability_pick | :describe | :confirm
+  @type step :: :area | :quest_pick | :quest_issue | :ability_pick | :describe
   @type t :: %__MODULE__{}
   @type event :: {:submit, map()} | {:cancelled, :cancelled | :expired, step()}
 
@@ -188,21 +191,7 @@ defmodule BezgelorWorld.BugReport.Conversation do
       {touch(conv, now), ["Nothing is sent yet: first tell me what happened."] ++ prompt(conv),
        []}
     else
-      to_confirm(%{touch(conv, now) | description: truncate(input)})
-    end
-  end
-
-  defp advance(%__MODULE__{step: :confirm} = conv, input, _ctx, now) do
-    case downcase(input) do
-      yes when yes in ["yes", "y", "send", "ok", "1"] ->
-        {nil, [], [{:submit, draft(conv)}]}
-
-      no when no in ["no", "n", "2"] ->
-        cancel(conv)
-
-      _ ->
-        conv = %{touch(conv, now) | description: truncate(input)}
-        {conv, ["Updated."] ++ prompt(conv), []}
+      submit(%{touch(conv, now) | description: truncate(input)})
     end
   end
 
@@ -254,14 +243,12 @@ defmodule BezgelorWorld.BugReport.Conversation do
       conv = %{conv | step: :describe, options: []}
       {conv, prompt(conv), []}
     else
-      to_confirm(conv)
+      submit(conv)
     end
   end
 
-  defp to_confirm(conv) do
-    conv = %{conv | step: :confirm, options: []}
-    {conv, prompt(conv), []}
-  end
+  # Every question answered and the player's words in: send it, and show what was sent.
+  defp submit(conv), do: {nil, summary(conv), [{:submit, draft(conv)}]}
 
   defp prepend({conv, lines, events}, nil), do: {conv, lines, events}
   defp prepend({conv, lines, events}, line), do: {conv, [line | lines], events}
@@ -318,11 +305,7 @@ defmodule BezgelorWorld.BugReport.Conversation do
   def prompt(%__MODULE__{step: :describe}),
     do: ["Now tell me what happened in your own words, in one message: /c bug <your words>"]
 
-  def prompt(%__MODULE__{step: :confirm} = conv) do
-    summary(conv) ++ ["The developers will read it. Send it? /c bug yes to send, /c bug cancel to stop. (Type /c bug <new words> to change the text.)"]
-  end
-
-  @doc "The lines that sum up the report, shown before sending."
+  @doc "The lines that sum up the report, shown when it is sent."
   @spec summary(t()) :: [String.t()]
   def summary(%__MODULE__{} = c) do
     area = "About: " <> Categories.area_label(c.area || :other)
@@ -335,7 +318,7 @@ defmodule BezgelorWorld.BugReport.Conversation do
 
   defp issue_label(key), do: @issues |> List.keyfind(key, 0) |> elem(1)
 
-  @doc "The report fields the confirmed conversation produced."
+  @doc "The report fields the finished conversation produced."
   @spec draft(t()) :: map()
   def draft(%__MODULE__{} = c) do
     %{

@@ -33,7 +33,7 @@ defmodule BezgelorWorld.BugReport.ChatTest do
   end
 
   test "a player files a quest bug through a few short answers", ctx do
-    {lines, session} = say(ctx.session, ctx.offers, ["", "1", "1", "1", "Killed Nex, still 2 of 10", "yes"])
+    {lines, session} = say(ctx.session, ctx.offers, ["", "1", "1", "1", "Killed Nex, still 2 of 10"])
 
     assert Enum.join(lines, " ") =~ "Your report (number"
     refute Map.has_key?(session, :bug_conversation)
@@ -65,7 +65,7 @@ defmodule BezgelorWorld.BugReport.ChatTest do
   end
 
   test "the rate limit is checked when a report is started, with the time to wait", ctx do
-    {_, session} = say(ctx.session, ctx.offers, ["", "8", "first", "yes"])
+    {_, session} = say(ctx.session, ctx.offers, ["", "8", "first"])
     {lines, _} = say(session, ctx.offers, [""])
     assert Enum.join(lines, " ") =~ ~r/You can send another report in \d+ seconds/
     assert length(BugReports.list_for_account(ctx.account.id)) == 1
@@ -76,12 +76,12 @@ defmodule BezgelorWorld.BugReport.ChatTest do
     on_exit(fn -> Application.put_env(:bezgelor_world, :bug_reports, previous || []) end)
     Application.put_env(:bezgelor_world, :bug_reports, min_gap_s: 0, max_per_hour: 20)
 
-    # Start a report while allowed, then another report fills the limit before it is sent.
-    {_, session} = say(ctx.session, ctx.offers, ["", "8", "kept one"])
+    # Start a report while allowed, then another report fills the limit before its words are in.
+    {_, session} = say(ctx.session, ctx.offers, ["", "8"])
     Application.put_env(:bezgelor_world, :bug_reports, min_gap_s: 3600, max_per_hour: 20)
     assert {:ok, _} = Reports.file(ctx.session, %{area: :other, description: "meanwhile"}, context: %{})
 
-    {lines, session} = say(session, ctx.offers, ["yes"])
+    {lines, session} = say(session, ctx.offers, ["kept one"])
     assert Enum.join(lines, " ") =~ "Your report is kept"
     assert length(BugReports.list_for_account(ctx.account.id)) == 1
 
@@ -135,7 +135,7 @@ defmodule BezgelorWorld.BugReport.ChatTest do
 
   test "!bug status lists the player's reports in plain words; help explains the commands", ctx do
     assert {["You have not sent any reports yet. Type /c bug to send one."], _} = Chat.run("status", ctx.session)
-    {_, session} = say(ctx.session, ctx.offers, ["", "1", "1", "1", "text", "yes"])
+    {_, session} = say(ctx.session, ctx.offers, ["", "1", "1", "1", "text"])
     {lines, _} = Chat.run("status", session)
     assert Enum.join(lines, "\n") =~ "Quest #{ctx.title}: received"
 

@@ -57,13 +57,14 @@ is per player and ends with the connection. The server asks short questions; the
 | `!bug 2` (after the quest list) | What went wrong: 1 An objective didn't count, 2 The quest didn't appear or I can't get it, 3 I can't hand it in, 4 Something else |
 | `!bug 2` (combat) | Shows the current target and the last abilities used; the player picks the one that went wrong (0 = none or all) |
 | `!bug the vendor ate my money` | Free text: kept as the description (at any step, also first thing) |
-| `!bug yes` | After the summary: send it |
+| `!bug yes` | Sends a report the rate limit held back, once the wait is over |
 | `!bug cancel` | Stop; nothing is sent |
 | `!bug status` | The player's latest reports and where they stand |
 | `!bug help` | A four-line reminder |
 
-One free-text description (500 characters, the same limit as the client's window), then a summary
-and a confirmation. Text where a number was expected is not lost: it becomes the description and
+One free-text description (500 characters, the same limit as the client's window). There is no
+confirm step: once the words are in and every question is answered the report is sent, and the
+reply shows its summary with the thanks (`/c bug status` and the mail follow it up). Text where a number was expected is not lost: it becomes the description and
 the options are shown again. A conversation idle for 10 minutes is closed with a note.
 
 A quest report looks like this to the player:
@@ -86,8 +87,6 @@ Now tell me what happened in your own words, in one message: !bug <your words>
 Here is your report.
 About: Quest / Quest: Reporting for Duty / Problem: An objective didn't count
 You wrote: I killed three yetis and the tracker still says 0
-The developers will read it. Send it? !bug yes to send, !bug cancel to stop.
-> !bug yes
 Thank you! Your report (number 12) was sent to the developers.
 We will send you a mail when we have looked at it. !bug status shows where it stands.
 ```

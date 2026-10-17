@@ -156,10 +156,8 @@ defmodule BezgelorWorld.E2E.BugReportSessionTest do
     assert Enum.any?(lines, &(&1 =~ "in your own words"))
 
     {client, lines} = say(client, "!bug I killed three yetis and the tracker still says 0")
+    # No confirm step: the words send the report, and the reply shows what was sent.
     assert Enum.any?(lines, &(&1 =~ "Quest: Reporting for Duty"))
-    assert Enum.any?(lines, &(&1 =~ "/c bug yes"))
-
-    {client, lines} = say(client, "!bug yes")
     assert Enum.any?(lines, &(&1 =~ "Your report (number"))
 
     [report] = BugReports.list_for_account(ctx.account.id)

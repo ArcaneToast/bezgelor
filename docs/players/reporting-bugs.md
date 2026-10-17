@@ -32,9 +32,8 @@ Game: What went wrong?
 You:  /c bug 1
 Game: Now tell me what happened in your own words, in one message.
 You:  /c bug I killed three yetis and the tracker still says 0
-Game: Here is your report. ... Send it? /c bug yes to send, /c bug cancel to stop.
-You:  /c bug yes
-Game: Thank you! Your report (number 12) was sent to the developers.
+Game: Here is your report. ... You wrote: I killed three yetis and the tracker still says 0
+      Thank you! Your report (number 12) was sent to the developers.
 ```
 
 ### Everything you can type
@@ -44,12 +43,14 @@ Game: Thank you! Your report (number 12) was sent to the developers.
 | `/c bug` | Start a report |
 | `/c bug 3` | Pick option 3 from the list the game just showed you |
 | `/c bug` and your own words | Describe the problem (up to 500 characters). You can do this at any step, even first. |
-| `/c bug yes` | Send the report after you've checked the summary |
+| `/c bug yes` | Send a report the game held back because you'd reached the limit (see below) |
 | `/c bug cancel` | Stop. Nothing is sent. |
 | `/c bug status` | See your recent reports and where each one stands |
 | `/c bug help` | A short reminder of these commands |
 
-If you walk away in the middle, the report is cancelled after 10 minutes.
+Your report is sent as soon as you've described the problem and answered the questions, and the
+game shows you what was sent. To stop before that, type `/c bug cancel`. If you walk away in the
+middle, the report is cancelled after 10 minutes.
 
 ### Tips for a useful report
 

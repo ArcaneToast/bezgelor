@@ -1,7 +1,7 @@
 defmodule BezgelorWorld.BugReport.ConversationTest do
   @moduledoc """
   The `!bug` conversation as a state machine: every step, every kind of answer, cancel, expiry and
-  what the confirmed draft holds (docs/design/bug-reports.md).
+  what the sent draft holds (docs/design/bug-reports.md).
   """
   use ExUnit.Case, async: true
   @moduletag :no_client_data
@@ -73,19 +73,16 @@ defmodule BezgelorWorld.BugReport.ConversationTest do
       assert text(lines) =~ "Something else"
     end
 
-    test "quest, problem, one description, confirm, submit" do
+    test "quest, problem, one description: sent at once, with its summary" do
       {conv, lines, []} = talk(["", "1", "1", "1"])
       assert conv.step == :describe
       assert text(lines) =~ "in your own words"
 
-      {conv, lines, []} = talk(["I killed five Nex and it still says 0 of 10"], ctx(), conv)
-      assert conv.step == :confirm
+      {nil, lines, [{:submit, draft}]} = talk(["I killed five Nex and it still says 0 of 10"], ctx(), conv)
       assert text(lines) =~ "Quest: Hunting Nex"
       assert text(lines) =~ "Problem: An objective didn't count"
       assert text(lines) =~ "You wrote: I killed five Nex and it still says 0 of 10"
-      assert text(lines) =~ "/c bug yes"
-
-      {nil, [], [{:submit, draft}]} = Conversation.handle(conv, "yes", ctx(), 1_000)
+      refute text(lines) =~ "/c bug yes"
 
       assert draft == %{
                area: :quest,
@@ -98,8 +95,8 @@ defmodule BezgelorWorld.BugReport.ConversationTest do
 
     test "each problem maps to its key" do
       for {n, key} <- [{"1", :didnt_count}, {"2", :didnt_appear}, {"3", :cant_hand_in}, {"4", :other}] do
-        {conv, _, _} = talk(["", "1", "1", n, "words"])
-        assert conv.issue == key
+        {nil, _, [{:submit, draft}]} = talk(["", "1", "1", n, "words"])
+        assert draft.issue == key
       end
     end
 
@@ -126,10 +123,9 @@ defmodule BezgelorWorld.BugReport.ConversationTest do
       assert text(lines) =~ "1. Rapid Strike"
       assert text(lines) =~ "2. Kick"
 
-      {conv, _, []} = talk(["2", "Kick did no damage to the dummy"], ctx(), conv)
-      assert conv.ability_id == 11
-      assert conv.step == :confirm
-      assert text(Conversation.summary(conv)) =~ "Ability: Kick"
+      {nil, lines, [{:submit, draft}]} = talk(["2", "Kick did no damage to the dummy"], ctx(), conv)
+      assert draft.ability_id == 11
+      assert text(lines) =~ "Ability: Kick"
     end
 
     test "without recent abilities it asks for the description (and still shows the target)" do
@@ -167,8 +163,8 @@ defmodule BezgelorWorld.BugReport.ConversationTest do
       assert conv.description == "the vendor ate my money"
       assert text(lines) =~ "I kept your words"
 
-      {conv, lines, []} = talk(["3"], ctx(), conv)
-      assert conv.step == :confirm
+      {nil, lines, [{:submit, draft}]} = talk(["3"], ctx(), conv)
+      assert draft.area == :item
       assert text(lines) =~ "You wrote: the vendor ate my money"
     end
 
@@ -194,8 +190,8 @@ defmodule BezgelorWorld.BugReport.ConversationTest do
         assert text(lines) =~ "1. Rapid Strike"
       end
 
-      # The real flow afterwards: pick an ability, confirm, and the words are the ones sent.
-      {nil, _, [{:submit, draft}]} = talk(["yes", "1", "yes"], ctx(), conv)
+      # The real flow afterwards: pick an ability, and the words sent are the player's.
+      {nil, _, [{:submit, draft}]} = talk(["yes", "1"], ctx(), conv)
       assert draft.description == "my combo stopped after the second hit"
       assert draft.ability_id == 10
     end
@@ -218,24 +214,18 @@ defmodule BezgelorWorld.BugReport.ConversationTest do
       assert text(lines) =~ "Nothing is sent yet"
     end
 
-    test "text at the confirm step replaces the description" do
-      {conv, lines, []} = talk(["", "8", "first", "second try"])
-      assert conv.description == "second try"
-      assert text(lines) =~ "Updated"
-      assert text(lines) =~ "You wrote: second try"
-    end
 
     test "the description is cut at the client window's 500 characters and cleaned of control characters" do
-      {conv, _, _} = talk(["", "8", String.duplicate("a", 600) <> "\n\tb"])
-      assert String.length(conv.description) == 500
-      {conv, _, _} = talk(["", "8", "line one\nline\ttwo"])
-      assert conv.description == "line one line two"
+      {nil, _, [{:submit, draft}]} = talk(["", "8", String.duplicate("a", 600) <> "\n\tb"])
+      assert String.length(draft.description) == 500
+      {nil, _, [{:submit, draft}]} = talk(["", "8", "line one\nline\ttwo"])
+      assert draft.description == "line one line two"
     end
   end
 
   describe "ending it" do
     test "cancel stops at any step, says nothing was sent, and reports the step" do
-      for steps <- [[""], ["", "1"], ["", "1", "1", "1"], ["", "8", "text"]] do
+      for steps <- [[""], ["", "1"], ["", "1", "1", "1"], ["", "2"]] do
         {conv, _, _} = talk(steps)
         {nil, lines, [{:cancelled, :cancelled, step}]} = Conversation.handle(conv, "cancel", ctx(), 1_000)
         assert text(lines) =~ "Nothing was sent"
@@ -247,10 +237,6 @@ defmodule BezgelorWorld.BugReport.ConversationTest do
       assert {nil, ["There is no report in progress."], []} = Conversation.handle(nil, "cancel", ctx(), 1)
     end
 
-    test "'no' at the confirm step cancels" do
-      {conv, _, _} = talk(["", "8", "text"])
-      assert {nil, _, [{:cancelled, :cancelled, :confirm}]} = Conversation.handle(conv, "no", ctx(), 1)
-    end
 
     test "'yes' with nothing to send does not file anything" do
       assert {nil, [line], []} = Conversation.handle(nil, "yes", ctx(), 1)
