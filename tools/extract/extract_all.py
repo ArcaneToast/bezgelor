@@ -153,7 +153,7 @@ def first_json_difference(a, b):
                 keys = sorted(set(ra_i) | set(rb_i)) if isinstance(ra_i, dict) and isinstance(rb_i, dict) else []
                 for k in keys:
                     if ra_i.get(k) != rb_i.get(k):
-                        return "row %d field %r: %r vs %r" % (i, k, ra_i.get(k), rb.get(k) if False else rb_i.get(k))
+                        return "row %d field %r: %r vs %r" % (i, k, ra_i.get(k), rb_i.get(k))
                 return "row %d differs" % i
         return "bytes differ but JSON is equal"
     return "bytes differ"

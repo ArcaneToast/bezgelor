@@ -21,6 +21,18 @@ import extract_all  # noqa: E402
 import extract_game_data  # noqa: E402
 
 
+class TransformItem(unittest.TestCase):
+    def test_item_source_id_is_emitted(self):
+        # The item display lookup (Store.get_item_display_id) reads this field;
+        # the committed items.json has it and the producer had dropped it.
+        item = extract_game_data.transform_item({"ID": 7, "itemSourceId": 75})
+        self.assertEqual(item["item_source_id"], 75)
+        self.assertEqual(item["id"], 7)
+
+    def test_item_source_id_defaults_to_zero(self):
+        self.assertEqual(extract_game_data.transform_item({"ID": 7})["item_source_id"], 0)
+
+
 class ProducedFiles(unittest.TestCase):
     def test_raw_dumps_have_their_renamed_outputs(self):
         names = {name for name, _ in extract_all.produced_files()}
@@ -139,6 +151,44 @@ class Manifest(unittest.TestCase):
             self.assertEqual(len(entry["sha256"]), 64)
             self.assertGreater(entry["size"], 0)
             self.assertTrue(entry["producer"].startswith("tools/"))
+
+
+class UnpackWiring(unittest.TestCase):
+    """--client-dir runs the unpacker into a temp dir and uses its output."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="extract-all-client-"))
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+
+    def test_db_dir_picks_up_the_unpacked_tables(self):
+        patch = self.tmp / "Patch"
+        patch.mkdir()
+        (patch / "ClientData.index").write_bytes(b"index")
+        (patch / "ClientDataEN.index").write_bytes(b"index")
+        calls = []
+
+        def fake_run(cmd, **kwargs):
+            args = [str(c) for c in cmd]
+            calls.append(args)
+            # The unpacker would write DB/*.tbl; do it here so the caller's
+            # paths are tested end to end.
+            if "DB/*.tbl" in args:
+                (self.tmp / "unpacked" / "DB").mkdir(parents=True, exist_ok=True)
+            elif "en-US.bin" in args:
+                (self.tmp / "unpacked" / "lang").mkdir(parents=True, exist_ok=True)
+                (self.tmp / "unpacked" / "lang" / "en-US.bin").write_bytes(b"lang")
+
+        original = extract_all.run
+        extract_all.run = fake_run
+        self.addCleanup(setattr, extract_all, "run", original)
+        db, lang = extract_all.unpack_client(patch, self.tmp / "unpacked")
+        self.assertEqual(db, self.tmp / "unpacked" / "DB")
+        self.assertEqual(lang, self.tmp / "unpacked" / "lang" / "en-US.bin")
+        self.assertTrue(any("ClientData.index" in " ".join(c) for c in calls))
+
+    def test_missing_table_index_is_an_error(self):
+        with self.assertRaises(SystemExit):
+            extract_all.unpack_client(self.tmp, self.tmp / "unpacked")
 
 
 if __name__ == "__main__":
