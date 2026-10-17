@@ -2196,30 +2196,55 @@ defmodule BezgelorWorld.DayOne.Bot do
     else
       # A unit with an activate spell is used by casting it (ClientActivateUnitCast);
       # one without ("Collecting" a Murdered Aurin) by pressing F (ClientActivateUnit).
-      s =
+      {s, cast?} =
         cond do
           Knowledge.activatable?(c.entity.creature_id) ->
-            send_msg(s, :client_activate_unit_cast, Wire.activate_unit(s.seq, c.entity.guid))
+            {send_msg(s, :client_activate_unit_cast, Wire.activate_unit(s.seq, c.entity.guid)), true}
 
           Knowledge.usable?(c.entity.creature_id) ->
-            send_msg(s, :client_activate_unit, Wire.activate_plain(c.entity.guid))
+            {send_msg(s, :client_activate_unit, Wire.activate_plain(c.entity.guid)), false}
 
           # No prompt to press: the client sends nothing (the interaction below is all there is).
           true ->
-            s
+            {s, false}
         end
 
       s = %{s | seq: s.seq + 1, report: Report.count(s.report, :activations)}
-      # Activations have a cast time (Creature2 activateSpellCastTime).
-      cast_time =
-        Map.get(Knowledge.creature(c.entity.creature_id) || %{}, :activateSpellCastTime, 0)
 
-      {s, _} = pump(s, min(cast_time, 10_000) + 900)
-      # Some objectives are talked through rather than used.
-      s = send_msg(s, :client_entity_interact, Wire.interact(c.entity.guid))
-      {s, _} = pump(s, 300)
-      s
+      # A ClientActivateUnitCast is a real cast: Creature2.activateSpellCastTime is the creature's
+      # own override (usually 0); the unit's activate spell carries the time. Wait for the server's
+      # cast end so the next action doesn't cancel it (`Caster.cancel_pending_activation`).
+      if cast? do
+        cast_time = Knowledge.activate_cast_time(c.entity.creature_id)
+        since = s.pkt_seq
+        {s, _} = pump(s, min(cast_time, 10_000) + 900)
+        s = await_activate_end(s, since, cast_time)
+        send_unit_interact(s, c)
+      else
+        {s, _} = pump(s, 900)
+        send_unit_interact(s, c)
+      end
     end
+  end
+
+  # Some objectives are talked through rather than used.
+  defp send_unit_interact(s, c) do
+    s = send_msg(s, :client_entity_interact, Wire.interact(c.entity.guid))
+    {s, _} = pump(s, 300)
+    s
+  end
+
+  # The server's own word that the activation's cast ended: ServerSpellGo (it ran) or
+  # ServerSpellCastResult (refused). Bounded by the cast time so an instant activate spell doesn't stall.
+  defp await_activate_end(s, since, cast_time) do
+    timeout = min(max(cast_time, 0), 10_000) + 2_500
+
+    {s, _} =
+      await_since(s, since, fn {op, _} ->
+        op in [:server_spell_go, :server_spell_finish, :server_spell_cast_result, :server_spell_interrupted1]
+      end, timeout)
+
+    s
   end
 
   defp objective_budget(s), do: if(s.config.mode == :fast, do: 90_000, else: 180_000)
@@ -4017,6 +4042,9 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   @doc false
   def sweep_await(s, pred, timeout), do: await(s, pred, timeout)
+
+  @doc false
+  def sweep_await_since(s, since, pred, timeout), do: await_since(s, since, pred, timeout)
 
   @doc false
   def sweep_send(s, opcode, payload), do: send_msg(s, opcode, payload)
