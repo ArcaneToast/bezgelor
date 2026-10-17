@@ -1,5 +1,6 @@
 defmodule BezgelorPortalWeb.CommunityDocs.MarkdownTest do
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorPortalWeb.CommunityDocs.Markdown
 

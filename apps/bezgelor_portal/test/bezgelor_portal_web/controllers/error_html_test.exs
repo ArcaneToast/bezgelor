@@ -1,5 +1,6 @@
 defmodule BezgelorPortalWeb.ErrorHTMLTest do
   use BezgelorPortalWeb.ConnCase, async: true
+  @moduletag :no_client_data
 
   import Phoenix.Template, only: [render_to_string: 4]
 

@@ -1,3 +1,7 @@
+# Client-data and third-party tests skip themselves when their files are absent
+# (BezgelorData.DataDir); only the :no_client_data tests then run.
+{client_exclude, client_include} = BezgelorData.DataDir.test_tags()
+
 # Client-oracle tests need the local WildStar client; see BezgelorProtocol.ClientOracle.
 oracle_exclude = if BezgelorProtocol.ClientOracle.available?(), do: [], else: [:client_oracle]
 
@@ -17,4 +21,8 @@ Application.put_env(:bezgelor_world, :ability_store, :memory)
 # `mix test test/combat/soak_test.exs --include soak` (SOAK_SECONDS sets its length).
 # Spell effects land after their Spell4Effects delayTime (Kick: 166 ms).
 # The encounter simulator's published runs (real-time boss fights): `--include encounter_sim`.
-BezgelorDb.DataCase.start_exunit(exclude: oracle_exclude ++ [:soak, :encounter_sim], assert_receive_timeout: 1_000)
+BezgelorDb.DataCase.start_exunit(
+  exclude: client_exclude ++ oracle_exclude ++ [:soak, :encounter_sim],
+  include: client_include,
+  assert_receive_timeout: 1_000
+)

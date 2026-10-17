@@ -3,6 +3,7 @@ defmodule BezgelorWorld.Integration.CreatureAttackTest do
   Integration tests for creature AI attacks on players.
   """
   use BezgelorDb.DataCase
+  @moduletag no_client_data: :database
 
   alias BezgelorWorld.WorldManager
   alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}

@@ -1,6 +1,7 @@
 defmodule BezgelorWorld.Memory.TriageTest do
   @moduledoc "`mix bezgelor.memories` pure parts: grouping by creature, quest and zone; flagging labelled guesses."
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorDb.Schema.PlayerMemory
   alias BezgelorWorld.Memory.Triage

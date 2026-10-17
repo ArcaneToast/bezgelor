@@ -6,6 +6,7 @@ defmodule BezgelorWorld.Zone.CommandHooksTest do
   `e2e/player_commands_session_test.exs`.
   """
   use ExUnit.Case, async: false
+  @moduletag :no_client_data
 
   import Bezgelor.Events.TestHelpers
 

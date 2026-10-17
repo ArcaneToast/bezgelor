@@ -1,5 +1,6 @@
 defmodule BezgelorPortal.MailViewTest do
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorDb.Schema.Mail
   alias BezgelorPortal.MailView

@@ -1,6 +1,7 @@
 defmodule BezgelorPortalWeb.Admin.NoticesLiveTest do
   @moduledoc "Staff page for login notices (`events.broadcast_message`, audited), with the player preview."
   use BezgelorPortalWeb.AdminLiveCase, async: false
+  @moduletag :no_client_data
 
   alias BezgelorDb.{Authorization, Notices, Repo}
   alias BezgelorDb.Schema.Notice

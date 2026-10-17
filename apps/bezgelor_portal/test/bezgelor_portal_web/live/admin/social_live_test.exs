@@ -1,5 +1,6 @@
 defmodule BezgelorPortalWeb.Admin.SocialLiveTest do
   use BezgelorPortalWeb.AdminLiveCase, async: false
+  @moduletag :no_client_data
 
   alias BezgelorDb.{Authorization, Characters, ChatChannels, Friendships, Realms}
   alias BezgelorWorld.Social.{Moderation, Presence}

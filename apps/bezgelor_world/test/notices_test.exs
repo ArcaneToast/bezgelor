@@ -5,6 +5,7 @@ defmodule BezgelorWorld.NoticesTest do
   The connection here is the test process.
   """
   use BezgelorDb.DataCase, async: false
+  @moduletag no_client_data: :database
 
   alias BezgelorDb.{Notices, Repo}
   alias BezgelorDb.Schema.Notice

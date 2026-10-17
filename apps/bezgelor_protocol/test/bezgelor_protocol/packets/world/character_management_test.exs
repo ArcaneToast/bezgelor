@@ -6,6 +6,7 @@ defmodule BezgelorProtocol.Packets.World.CharacterManagementTest do
   parser in test/client_oracle/pregame_packets_test.exs.
   """
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorProtocol.Packets.World.{
     ClientCharacterCreate,

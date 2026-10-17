@@ -1,6 +1,7 @@
 defmodule BezgelorProtocol.Packets.World.ClientMatchingTest do
   @moduledoc "Reader tests for the matching family's client messages, built from the client's pack layouts."
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorProtocol.PacketWriter
   alias BezgelorProtocol.Packets.World.ClientMatching

@@ -1,6 +1,7 @@
 defmodule BezgelorProtocol.ConnectionSessionMessagesTest do
   @moduledoc "Session updates the zone instance sends a player's connection."
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorProtocol.Connection
 

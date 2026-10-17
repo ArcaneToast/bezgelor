@@ -8,6 +8,7 @@ defmodule BezgelorWorld.Telemetry.EventNamesTest do
   as a metric nobody charts.
   """
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   @apps_glob Path.expand("../*/lib/**/*.ex", File.cwd!())
 

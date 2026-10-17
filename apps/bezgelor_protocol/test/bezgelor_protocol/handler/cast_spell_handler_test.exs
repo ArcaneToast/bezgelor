@@ -1,5 +1,6 @@
 defmodule BezgelorProtocol.Handler.CastSpellHandlerTest do
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorProtocol.Handler.CastSpellHandler
   alias BezgelorProtocol.PacketWriter

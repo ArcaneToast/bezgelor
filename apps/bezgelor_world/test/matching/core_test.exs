@@ -6,6 +6,7 @@ defmodule BezgelorWorld.Matching.CoreTest do
   replacements and votes.
   """
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   import Bitwise, only: [|||: 2]
 

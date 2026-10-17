@@ -4,6 +4,7 @@ defmodule BezgelorPortalWeb.Admin.MarketplaceLiveTest do
   event stream, the switches, and the audited GM cancels with their refunds.
   """
   use BezgelorPortalWeb.AdminLiveCase, async: false
+  @moduletag no_client_data: :database
 
   import Ecto.Query
 

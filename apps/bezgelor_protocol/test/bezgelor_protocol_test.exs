@@ -1,5 +1,6 @@
 defmodule BezgelorProtocolTest do
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
   doctest BezgelorProtocol
 
   describe "BezgelorProtocol" do

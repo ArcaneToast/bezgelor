@@ -1,5 +1,6 @@
 defmodule BezgelorWorld.TriggerManagerIntegrationTest do
   use ExUnit.Case, async: false
+  @moduletag :no_client_data
 
   alias BezgelorWorld.TriggerManager
 

@@ -4,6 +4,7 @@ defmodule BezgelorProtocol.Packets.World.QuestClientPacketsTest do
   layout (bit-packed, no alignment between fields).
   """
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorProtocol.{PacketReader, PacketWriter}
 

@@ -1,6 +1,7 @@
 defmodule BezgelorWorld.Group.ZoneHooksTest do
   # Uses the application's Group.Manager (membership comes from its ETS table).
   use ExUnit.Case, async: false
+  @moduletag :no_client_data
 
   alias BezgelorCore.{Entity, EntityId}
   alias BezgelorWorld.Group.{Manager, ZoneHooks}

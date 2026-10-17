@@ -5,6 +5,7 @@ defmodule BezgelorProtocol.Packets.World.P2PTradeTest do
   SetMoney 64 bits, the rest nothing.
   """
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorProtocol.Packets.World.{
     ClientP2PTrading,

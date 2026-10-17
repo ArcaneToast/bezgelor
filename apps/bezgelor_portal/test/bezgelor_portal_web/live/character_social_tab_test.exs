@@ -1,6 +1,7 @@
 defmodule BezgelorPortalWeb.CharacterSocialTabTest do
   @moduledoc "The player's own read-only view of their character's friends."
   use BezgelorPortalWeb.AdminLiveCase, async: false
+  @moduletag :no_client_data
 
   alias BezgelorDb.{Characters, Friendships, Realms}
 

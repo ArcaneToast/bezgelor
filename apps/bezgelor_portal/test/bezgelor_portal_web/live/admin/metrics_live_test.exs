@@ -1,6 +1,7 @@
 defmodule BezgelorPortalWeb.Admin.MetricsLiveTest do
   @moduledoc "The /admin/metrics page, its permission, the dashboard alert banner and LiveDashboard (foundation F9)."
   use BezgelorPortalWeb.AdminLiveCase, async: false
+  @moduletag :no_client_data
 
   @moduletag permissions: ["server.view_metrics"]
 

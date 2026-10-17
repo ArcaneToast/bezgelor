@@ -1,5 +1,6 @@
 defmodule BezgelorWorld.Zone.InstanceTest do
   use BezgelorDb.DataCase
+  @moduletag no_client_data: :database
 
   alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
   alias BezgelorCore.Entity

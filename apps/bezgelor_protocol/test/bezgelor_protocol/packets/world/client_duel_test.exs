@@ -6,6 +6,7 @@ defmodule BezgelorProtocol.Packets.World.ClientDuelTest do
   (`ClientFriendshipBlock`'s pack function, shared).
   """
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorProtocol.Packets.World.ClientDuel
 

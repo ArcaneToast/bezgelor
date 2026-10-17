@@ -33,7 +33,8 @@ defmodule BezgelorData.DataDir do
   @doc "The directory holding the data committed to this repository."
   @spec designed() :: String.t()
   def designed do
-    Application.app_dir(:bezgelor_data, "priv/data")
+    Application.get_env(:bezgelor_data, :designed_dir) ||
+      Application.app_dir(:bezgelor_data, "priv/data")
   end
 
   @doc """
@@ -92,6 +93,12 @@ defmodule BezgelorData.DataDir do
     File.dir?(Path.join(designed(), "ground_truth"))
   end
 
+  @doc "Whether the archived vendor stock (`priv/data/vendor_inventories.json`) is present."
+  @spec vendor_data?() :: boolean()
+  def vendor_data? do
+    File.exists?(Path.join(designed(), "vendor_inventories.json"))
+  end
+
   @doc "Logs one clear error when the extracted data is missing (called at start)."
   @spec report_missing() :: :ok
   def report_missing do
@@ -106,32 +113,23 @@ defmodule BezgelorData.DataDir do
   end
 
   @doc """
-  Tags for an app's `test_helper.exs`: `{exclude, include}` (both `[]` when the
-  extracted data is present). Without it, only the `:no_client_data` tests run,
-  with a notice; `REQUIRE_CLIENT_DATA=1` raises instead.
+  ExUnit options for an app's `test_helper.exs`, as `{exclude, include}`.
 
-  Tests tagged `:ground_truth` are excluded when the archived third-party pages
-  (`priv/data/ground_truth`) are absent, with their own notice: the public
-  repository ships neither them nor the extracted client tables.
+    * when the extracted client data is absent, `include` is `[:no_client_data]`
+      (and `exclude` gains `:test`): only the tests that say they need no client
+      data run, with a loud notice. Set `REQUIRE_CLIENT_DATA=1` to fail instead of
+      skipping (CI).
+    * `exclude` names the tags whose data is absent: `:ground_truth` when the
+      archived third-party pages are gone and `:vendor_data` when
+      `vendor_inventories.json` is gone. The public repository ships neither the
+      third-party pages nor that file.
+
+  Both are empty when everything is present.
   """
   @spec test_tags() :: {[atom()], [atom()]}
   def test_tags do
-    {exclude, include} = client_data_tags()
-
-    ground_truth_exclude =
-      if ground_truth?() do
-        []
-      else
-        IO.puts(
-          :stderr,
-          "\n*** No archived third-party pages in #{Path.join(designed(), "ground_truth")}: " <>
-            "the :ground_truth tests are skipped. ***\n"
-        )
-
-        [:ground_truth]
-      end
-
-    {exclude ++ ground_truth_exclude, include}
+    {client_data_exclude, client_data_include} = client_data_tags()
+    {client_data_exclude ++ third_party_exclude(), client_data_include}
   end
 
   defp client_data_tags do
@@ -146,14 +144,35 @@ defmodule BezgelorData.DataDir do
       IO.puts(
         :stderr,
         "\n*** No extracted client data in #{extracted()}: only the :no_client_data " <>
-          "tests run, everything else is skipped. Extract your own client with the " <>
-          "commands in tools/extract/README.md. ***\n"
+          "tests run, everything else is skipped. Provide it with BEZGELOR_DATA_DIR, " <>
+          "extracted by the commands in tools/extract/. ***\n"
       )
 
-      # Every test carries the implicit :test tag, so excluding it excludes everything
-      # and the include brings back the modules that say they need no client data.
+      # Every test carries the implicit :test tag, so excluding it leaves nothing
+      # and the include brings back only the modules that need no client data.
       {[:test], [:no_client_data]}
     end
+  end
+
+  defp third_party_exclude do
+    missing =
+      [
+        {ground_truth?(), :ground_truth, "priv/data/ground_truth"},
+        {vendor_data?(), :vendor_data, "vendor_inventories.json"}
+      ]
+      |> Enum.reject(&elem(&1, 0))
+
+    if missing != [] do
+      names = Enum.map_join(missing, ", ", &elem(&1, 2))
+      tags = Enum.map_join(missing, ", ", &":" <> Atom.to_string(elem(&1, 1)))
+
+      IO.puts(
+        :stderr,
+        "\n*** Third-party data is absent (#{names}): the #{tags} tests are skipped. ***\n"
+      )
+    end
+
+    Enum.map(missing, &elem(&1, 1))
   end
 
   defp no_client_data_env? do

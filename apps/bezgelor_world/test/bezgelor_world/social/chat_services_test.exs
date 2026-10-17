@@ -4,6 +4,7 @@ defmodule BezgelorWorld.Social.ChatServicesTest do
   whispers through the running services (real characters, fake connections).
   """
   use ExUnit.Case, async: false
+  @moduletag no_client_data: :database
 
   import BezgelorWorld.SocialCase
 

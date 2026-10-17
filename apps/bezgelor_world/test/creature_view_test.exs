@@ -1,6 +1,7 @@
 defmodule BezgelorWorld.CreatureViewTest do
   # Not async: uses the shared viewer registry and fixed world ids.
   use BezgelorDb.DataCase
+  @moduletag no_client_data: :database
 
   alias BezgelorProtocol.CreatureView
   alias BezgelorWorld.{CreatureManager, CreatureViewers}

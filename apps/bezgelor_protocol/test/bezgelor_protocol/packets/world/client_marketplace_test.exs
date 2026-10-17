@@ -5,6 +5,7 @@ defmodule BezgelorProtocol.Packets.World.ClientMarketplaceTest do
   the bytes are written here the way the client writes them.
   """
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorProtocol.PacketWriter
   alias BezgelorProtocol.Packets.World.ClientMarketplace

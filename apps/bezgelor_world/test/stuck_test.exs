@@ -1,6 +1,7 @@
 defmodule BezgelorWorld.StuckTest do
   @moduledoc "`!stuck`: the rules, the destination chain, the cooldown and the chat replies (docs/design/player-commands.md)."
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorWorld.BindPoint
   alias BezgelorWorld.Stuck

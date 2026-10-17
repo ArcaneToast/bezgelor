@@ -1,5 +1,6 @@
 defmodule BezgelorPortalWeb.ArchitectureDocsTest do
   use BezgelorPortalWeb.ConnCase, async: true
+  @moduletag :no_client_data
 
   alias BezgelorPortalWeb.CommunityDocs
   alias BezgelorPortalWeb.CommunityDocs.Markdown

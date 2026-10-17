@@ -6,6 +6,7 @@ defmodule BezgelorWorld.Handler.CharacterListHandlerTest do
   network message ... #2348").
   """
   use BezgelorDb.DataCase
+  @moduletag no_client_data: :database
 
   alias BezgelorProtocol.Handler.CharacterListHandler
 

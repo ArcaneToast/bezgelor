@@ -1,6 +1,7 @@
 defmodule BezgelorPortalWeb.Admin.LoggingLiveTest do
   @moduledoc "Per-subsystem log levels from the portal, with audit (foundation F9)."
   use BezgelorPortalWeb.AdminLiveCase, async: false
+  @moduletag :no_client_data
 
   @moduletag permissions: ["server.view_metrics", "server.set_log_levels"]
 

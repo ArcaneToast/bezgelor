@@ -11,6 +11,7 @@ defmodule BezgelorWorld.MarketplacePropertiesTest do
   next sweep must finish the job.
   """
   use ExUnit.Case, async: false
+  @moduletag no_client_data: :database
   use ExUnitProperties
 
   alias BezgelorDb.{MarketLedger, Marketplace}

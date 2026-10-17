@@ -1,5 +1,6 @@
 defmodule BezgelorPortalWeb.Admin.TeleportersLiveTest do
   use BezgelorPortalWeb.AdminLiveCase, async: false
+  @moduletag :no_client_data
 
   @moduletag permissions: ["server.view_logs"]
 

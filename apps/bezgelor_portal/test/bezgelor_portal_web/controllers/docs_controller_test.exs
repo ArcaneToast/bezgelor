@@ -1,5 +1,6 @@
 defmodule BezgelorPortalWeb.DocsControllerTest do
   use BezgelorPortalWeb.ConnCase
+  @moduletag :no_client_data
 
   alias BezgelorPortalWeb.CommunityDocs
 

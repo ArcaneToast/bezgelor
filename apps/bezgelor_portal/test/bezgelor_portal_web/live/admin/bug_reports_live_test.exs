@@ -4,6 +4,7 @@ defmodule BezgelorPortalWeb.Admin.BugReportsLiveTest do
   dashboard (docs/design/bug-reports.md).
   """
   use BezgelorPortalWeb.AdminLiveCase, async: false
+  @moduletag :no_client_data
 
   import Ecto.Query
 

@@ -4,6 +4,7 @@ defmodule BezgelorWorld.Social.FriendsTest do
   running services, with real database characters and fake connections.
   """
   use ExUnit.Case, async: false
+  @moduletag no_client_data: :database
 
   import BezgelorWorld.SocialCase
 

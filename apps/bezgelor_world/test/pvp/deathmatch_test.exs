@@ -1,6 +1,7 @@
 defmodule BezgelorWorld.Pvp.DeathmatchTest do
   @moduledoc "The arena's respawn pool rules, pure (docs/research/2026-10-12-slaughterdome.md)."
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
   use ExUnitProperties
 
   alias BezgelorWorld.Pvp.Deathmatch, as: DM

@@ -1,5 +1,6 @@
 defmodule BezgelorProtocol.TcpListenerTest do
   use ExUnit.Case
+  @moduletag :no_client_data
 
   alias BezgelorProtocol.TcpListener
 

@@ -6,6 +6,7 @@ defmodule BezgelorProtocol.ConnectionWorldEncryptionTest do
   Connection must wrap them.
   """
   use ExUnit.Case
+  @moduletag :no_client_data
 
   alias BezgelorCrypto.PacketCrypt
   alias BezgelorProtocol.{Connection, Framing, Opcode, PacketRegistry, TcpListener}

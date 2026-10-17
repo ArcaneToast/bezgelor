@@ -6,6 +6,7 @@ defmodule BezgelorProtocol.Packets.World.ServerCharacterListTest do
   `from_characters/3` mapping.
   """
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorProtocol.Packets.World.ServerCharacterList
   alias BezgelorProtocol.Packets.World.ServerCharacterList.CharacterEntry

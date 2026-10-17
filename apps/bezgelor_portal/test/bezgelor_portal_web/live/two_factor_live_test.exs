@@ -6,6 +6,7 @@ defmodule BezgelorPortalWeb.TwoFactorLiveTest do
   reset.
   """
   use BezgelorPortalWeb.AdminLiveCase, async: false
+  @moduletag :no_client_data
 
   @moduletag permissions: ["users.view", "users.reset_2fa"]
 

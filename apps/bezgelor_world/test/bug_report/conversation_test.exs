@@ -4,6 +4,7 @@ defmodule BezgelorWorld.BugReport.ConversationTest do
   what the confirmed draft holds (docs/design/bug-reports.md).
   """
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorWorld.BugReport.Conversation
 

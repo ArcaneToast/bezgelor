@@ -1,6 +1,7 @@
 defmodule BezgelorWorld.Zone.ScriptsTimersTest do
   @moduledoc "Script timers and their hold (`Scripts.hold_timers/3`, for tests that fire hooks by hand)."
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorWorld.Zone.Scripts
 

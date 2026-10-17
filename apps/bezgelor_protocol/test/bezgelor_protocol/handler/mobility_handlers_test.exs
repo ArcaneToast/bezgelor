@@ -5,6 +5,7 @@ defmodule BezgelorProtocol.Handler.MobilityHandlersTest do
   0x14007d010: 32 bits).
   """
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorProtocol.Handler.{DashHandler, MovementSpeedUpdateHandler, SprintStateHandler}
   alias BezgelorProtocol.PacketWriter

@@ -1,5 +1,6 @@
 defmodule BezgelorWorld.Pvp.MaskTest do
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorWorld.Pvp.Mask
 

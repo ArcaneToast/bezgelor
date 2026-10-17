@@ -1,5 +1,6 @@
 defmodule BezgelorPortalWeb.Admin.InstancesLiveTest do
   use BezgelorPortalWeb.AdminLiveCase, async: false
+  @moduletag :no_client_data
 
   alias BezgelorDb.Authorization
   alias BezgelorWorld.{Instances, WorldManager}

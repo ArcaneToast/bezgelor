@@ -4,6 +4,9 @@ defmodule BezgelorData.VendorInventoriesTest do
   # vendor_inventories.json (tools/vendor_inventory_generator.py): a vendor with an archived
   # retail page has exactly that list (provenance reference); every other vendor keeps a filtered
   # list chosen by vendor type (provenance guess) that the server now offers.
+  # The file is quoted third-party material and is absent from the public repository:
+  # the tag is excluded when it is not there.
+  @moduletag :vendor_data
 
   alias BezgelorData.Store
 

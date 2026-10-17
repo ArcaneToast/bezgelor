@@ -5,6 +5,7 @@ defmodule BezgelorWorld.BugReport.SyncTest do
   Skipped when the `br` command is not installed.
   """
   use BezgelorDb.DataCase, async: false
+  @moduletag no_client_data: :database
 
   import Ecto.Query, only: [from: 2]
 

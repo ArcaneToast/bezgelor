@@ -6,6 +6,7 @@ defmodule BezgelorProtocol.Packets.World.PublicEventChallengeReadersTest do
   0x06FA, ClientChallengeChoice 0x00C5 from pack function 0x14008a210).
   """
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorProtocol.PacketWriter
   alias BezgelorProtocol.Packets.World.{ClientChallengeChoice, ClientPublicEvent}

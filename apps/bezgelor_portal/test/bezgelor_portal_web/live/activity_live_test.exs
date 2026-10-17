@@ -1,6 +1,7 @@
 defmodule BezgelorPortalWeb.ActivityLiveTest do
   @moduledoc "A player's own event stream data (F12): dashboard, timeline, export, privacy, authorisation."
   use BezgelorPortalWeb.AdminLiveCase, async: false
+  @moduletag no_client_data: :database
 
   alias Bezgelor.Events.{Event, Taxonomy}
   alias Bezgelor.Events.Sink.Postgres

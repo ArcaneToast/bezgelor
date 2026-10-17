@@ -6,6 +6,7 @@ defmodule BezgelorProtocol.Packets.World.ClientCheatTest do
   characters, 1 + 15 above, then 16 bits a character).
   """
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorProtocol.{PacketReader, PacketWriter}
   alias BezgelorProtocol.Packets.World.Chat.ClientCheat

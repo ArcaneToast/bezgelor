@@ -1,5 +1,6 @@
 defmodule BezgelorData.StoreQuestTest do
   use ExUnit.Case
+  @moduletag :no_client_data
 
   alias BezgelorData.Store
 

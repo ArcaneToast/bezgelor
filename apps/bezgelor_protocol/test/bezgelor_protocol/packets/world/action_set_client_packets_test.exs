@@ -5,6 +5,7 @@ defmodule BezgelorProtocol.Packets.World.ActionSetClientPacketsTest do
   fields are bit-packed with no byte alignment.
   """
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorProtocol.{PacketReader, PacketWriter}
 

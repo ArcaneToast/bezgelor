@@ -1,5 +1,6 @@
 defmodule BezgelorAuth.Sts.PacketTest do
   use ExUnit.Case, async: true
+  @moduletag :no_client_data
 
   alias BezgelorAuth.Sts.Packet
 
