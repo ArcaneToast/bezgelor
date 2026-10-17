@@ -2,8 +2,10 @@ defmodule BezgelorData.Compiler do
   @moduledoc """
   Compiles JSON data files to ETF (Erlang Term Format) for faster loading.
 
-  JSON files in priv/data/ are the source of truth and kept in git.
-  ETF files in priv/compiled/ are generated on first load and gitignored.
+  JSON files in the extracted data directory (see `BezgelorData.DataDir`) or
+  priv/data/ are the source of truth and kept outside git (the extracted ones)
+  or in it (the designed ones). ETF files in the cache directory are generated on
+  first load and gitignored.
 
   Compilation strategy:
   - Compare mtimes of JSON source and ETF output
@@ -12,6 +14,8 @@ defmodule BezgelorData.Compiler do
   """
 
   require Logger
+
+  alias BezgelorData.DataDir
 
   @data_files [
     {"creatures.json", "creatures", "creatures.etf"},
@@ -27,7 +31,6 @@ defmodule BezgelorData.Compiler do
   """
   @spec compile_all() :: :ok | {:error, term()}
   def compile_all do
-    data_dir = data_directory()
     compiled_dir = compiled_directory()
 
     # Ensure compiled directory exists
@@ -35,7 +38,7 @@ defmodule BezgelorData.Compiler do
 
     results =
       for {json_file, _key, etf_file} <- @data_files do
-        json_path = Path.join(data_dir, json_file)
+        json_path = DataDir.resolve(json_file)
         etf_path = Path.join(compiled_dir, etf_file)
         compile_if_stale(json_path, etf_path)
       end
@@ -115,11 +118,10 @@ defmodule BezgelorData.Compiler do
   """
   @spec load_data(String.t(), String.t()) :: {:ok, map()} | {:error, term()}
   def load_data(json_file, key) do
-    data_dir = data_directory()
     compiled_dir = compiled_directory()
 
     etf_file = String.replace_suffix(json_file, ".json", ".etf")
-    json_path = Path.join(data_dir, json_file)
+    json_path = DataDir.resolve(json_file)
     etf_path = Path.join(compiled_dir, etf_file)
 
     # Ensure compiled directory exists
@@ -175,11 +177,7 @@ defmodule BezgelorData.Compiler do
     end
   end
 
-  defp data_directory do
-    Application.app_dir(:bezgelor_data, "priv/data")
-  end
-
   defp compiled_directory do
-    Application.app_dir(:bezgelor_data, "priv/compiled")
+    DataDir.cache_dir()
   end
 end
