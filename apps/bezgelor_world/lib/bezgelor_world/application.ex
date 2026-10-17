@@ -32,6 +32,9 @@ defmodule BezgelorWorld.Application do
     BezgelorWorld.HandlerRegistration.register_all()
     # Online characters' reputation for the zones' faction checks (Progress.ReputationCache).
     BezgelorWorld.Progress.ReputationCache.init()
+    # Online characters' achievements, titles and tradeskill tiers for the player spell unit
+    # (Progress.PlayerCache).
+    BezgelorWorld.Progress.PlayerCache.init()
 
     # Realm-wide processes; each zone instance owns its own players and creatures.
     base_children = [
