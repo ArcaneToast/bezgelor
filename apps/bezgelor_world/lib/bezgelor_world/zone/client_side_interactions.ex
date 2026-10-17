@@ -110,4 +110,38 @@ defmodule BezgelorWorld.Zone.ClientSideInteractions do
       activate_unit: unit_id,
       client_cast_id: client_cast_id
     }
+
+  @doc """
+  The unit's OTHER activate spell - not the ClientSideInteraction window one
+  - when it is a normal cast worth showing: a yes to the window decides the
+  action, the second spell's cast plays what the unit does (the Bramble Trap's
+  break: window 33673, break 56669, a 4 s cast whose property-modifier effect
+  is the animation the client plays; bez-nek). Its own Activate effect credits
+  nothing new - the unit is already used, once per player.
+  """
+  @spec follow_up_spell(Creatures.t(), non_neg_integer()) :: non_neg_integer() | nil
+  def follow_up_spell(zone_creatures, unit_id) do
+    with %{entity: %{creature_id: creature_id}} when is_integer(creature_id) <-
+           zone_creatures.creatures[unit_id],
+         {:ok, creature} <- Store.get_creature_full(creature_id) do
+      ids =
+        for i <- 0..3,
+            id = Map.get(creature, String.to_atom("spell4IdActivate0#{i}")) || 0,
+            id > 0,
+            do: id
+
+      ids
+      |> Enum.reject(&csi_spell?/1)
+      |> Enum.find(&normal_cast?/1)
+    else
+      _ -> nil
+    end
+  end
+
+  defp normal_cast?(spell4_id) do
+    case Store.get(:spells, spell4_id) do
+      {:ok, spell4} -> CastMethod.of(spell4) == CastMethod.normal()
+      :error -> false
+    end
+  end
 end

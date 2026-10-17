@@ -1622,11 +1622,38 @@ defmodule BezgelorWorld.Zone.Instance do
 
   def handle_cast({:client_side_interaction, guid, cast_id, response}, state) do
     success? = ClientSideInteractions.success?(response)
+    # Read the cast's unit before the update runs it (an instant cast leaves
+    # the pending table when it executes).
+    unit_id = if success?, do: pending_activation_unit(state, guid, cast_id)
 
-    {:noreply,
-     update_caster(state, guid, fn caster, unit ->
-       Caster.client_side_interaction(caster, cast_id, success?, unit, now(), spell_world(state))
-     end)}
+    state =
+      update_caster(state, guid, fn caster, unit ->
+        Caster.client_side_interaction(caster, cast_id, success?, unit, now(), spell_world(state))
+      end)
+
+    # A yes to a unit's window is followed by the unit's OTHER activate spell's
+    # cast - the Bramble Trap's break (56669, a 4 s cast whose property-modifier
+    # effect is the animation the client plays; bez-nek): the window spell
+    # decides, the second spell shows. Not user-initiated (no client cast id to
+    # confirm), and its own Activate effect credits nothing new (the unit is
+    # already used - once per player).
+    state =
+      case follow_up_spell_for(unit_id, state) do
+        nil ->
+          state
+
+        {unit_id, spell4_id} ->
+          update_caster(state, guid, fn caster, unit ->
+            Caster.cast(
+              caster,
+              ClientSideInteractions.request(spell4_id, unit_id, 0),
+              unit,
+              now()
+            )
+          end)
+      end
+
+    {:noreply, state}
   end
 
   @impl true
@@ -1643,6 +1670,28 @@ defmodule BezgelorWorld.Zone.Instance do
 
   def handle_cast({:path_mission, guid, request}, state),
     do: {:noreply, PathHooks.client(state, guid, request, &script_effect/2)}
+
+  # The unit's follow-up spell after a yes to its window, or nil.
+  defp follow_up_spell_for(unit_id, state) when is_integer(unit_id) do
+    case ClientSideInteractions.follow_up_spell(state.zone_creatures, unit_id) do
+      nil -> nil
+      spell4_id -> {unit_id, spell4_id}
+    end
+  end
+
+  defp follow_up_spell_for(_, _), do: nil
+
+  # The unit a pending cast was started from (`activate_unit` in its request):
+  # the follow-up spell after a ClientSideInteraction answer is cast on it.
+  defp pending_activation_unit(state, guid, cast_id) do
+    with %{caster: caster} <- Map.get(state.player_info, guid),
+         cast when is_map(cast) <- Map.get(caster.pending, cast_id),
+         unit_id when is_integer(unit_id) <- Map.get(cast, :activate_unit) do
+      unit_id
+    else
+      _ -> nil
+    end
+  end
 
   # A player uses an item whose ItemSpecial casts `request` (BezgelorWorld.Handler.ItemUseHandler):
   # the item special's prerequisite is checked on the player's spell unit, then the
