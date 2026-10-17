@@ -6,6 +6,7 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
   """
   use ExUnit.Case, async: true
 
+  alias BezgelorData.Store
   alias BezgelorWorld.DesignedSpawns
   alias BezgelorWorld.Quest.{Info, Relations}
   alias BezgelorWorld.Sweep.Scope
@@ -27,21 +28,45 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
     end
   end
 
-  test "a designed spawn never stands on a captured spawn of the same creature" do
-    for {world, spawns} <- DesignedSpawns.all(), s <- spawns do
-      {:ok, data} = BezgelorData.Store.get_creature_spawns(world)
+  test "no designed unit stands within a metre of any other unit, whatever the creature" do
+    # Two units in one place are wrong for any pair of creatures, not only the same one:
+    # a designed unit must stay a metre from every captured spawn (a creature, or an
+    # object the zone spawns) and from every other designed unit, of whatever creature.
+    offenders =
+      for zone <- Store.get_all_spawn_zones(),
+          world = zone.world_id,
+          {:ok, defs, _designed} <- [Creatures.world_spawn_defs(world)],
+          {a, b} <- overlaps_within(defs, 1.0),
+          Map.get(a, :designed, false) or Map.get(b, :designed, false) do
+        {world, a.creature_id, Map.get(a, :designed, false), b.creature_id,
+         Map.get(b, :designed, false), Float.round(distance(a.position, b.position), 3)}
+      end
 
-      near =
-        for sp <- data.creature_spawns, sp.creature_id == s.creature_id, do: sp.position
+    assert offenders == [],
+           "designed spawns within a metre of another unit: #{inspect(offenders, limit: 20)}"
+  end
 
-      refute Enum.any?(near, fn p ->
-               Enum.zip(p, s.position)
-               |> Enum.map(fn {a, b} -> (a - b) * (a - b) end)
-               |> Enum.sum()
-               |> :math.sqrt() < 1.0
-             end),
-             "creature #{s.creature_id} is within a metre of a captured spawn in world #{world}"
-    end
+  defp overlaps_within(defs, radius) do
+    defs
+    |> Enum.sort_by(fn d -> hd(d.position) end)
+    |> scan(radius, [])
+  end
+
+  defp scan([], _radius, acc), do: acc
+
+  defp scan([d | rest], radius, acc) do
+    [x | _] = d.position
+
+    found =
+      rest
+      |> Enum.take_while(fn o -> hd(o.position) - x <= radius end)
+      |> Enum.filter(fn o -> distance(d.position, o.position) < radius end)
+
+    scan(rest, radius, Enum.reverse(found, acc))
+  end
+
+  defp distance([x1, y1, z1], [x2, y2, z2]) do
+    :math.sqrt((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2) + (z1 - z2) * (z1 - z2))
   end
 
   test "the zone spawns them with the captured creatures" do
@@ -100,11 +125,12 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
   end
 
   test "level 1-15 givers, receivers and targets the captures lack get the client's own location (#308)" do
-    # Receiver locations (Quest2 WorldLocation2IdReceiver)
+    # Receiver locations (Quest2 WorldLocation2IdReceiver). Creature 71089 is captured a
+    # metre off WorldLocation2 50325, so the receiver 71088 offsets onto the ring around it.
     assert [%{world_id: 426, position: [x, _y, z]}] =
              Enum.filter(DesignedSpawns.for_world(426), &(&1.creature_id == 71_088))
 
-    assert_in_delta x, 4111.07, 0.01
+    assert_in_delta x, 4114.07, 0.01
     assert_in_delta z, -5253.89, 0.01
 
     assert [%{world_id: 426, position: [x2, _y2, z2]}] =
@@ -127,7 +153,7 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
     assert [%{world_id: 51, position: [x4, _y4, z4]}] =
              Enum.filter(DesignedSpawns.for_world(51), &(&1.creature_id == 23_850))
 
-    assert_in_delta x4, 4837.36, 0.01
+    assert_in_delta x4, 4840.36, 0.01
     assert_in_delta z4, -4207.44, 0.01
 
     assert [%{world_id: 51, position: [x5, _y5, z5]}] =
