@@ -2,8 +2,9 @@ defmodule BezgelorWorld.Zone.SpeedPadsZoneTest do
   @moduledoc """
   A hoverboard speed pad in the New Player Experience, end to end in a zone
   instance: a mounted player crossing pad creature 73461 gets its boost spell
-  85424's aura (MountSpeedMultiplier x1.5 for 1000 ms), the client sees the
-  new speed, and the boost expires after 1 s.
+  85424's aura (MountSpeedMultiplier x1.5; 3000 ms, a designed change to the
+  client's 1000 ms in spell_effect_overrides.json), the client sees the new
+  speed, and the boost expires after 3 s.
   """
   use BezgelorDb.DataCase
 
@@ -13,7 +14,7 @@ defmodule BezgelorWorld.Zone.SpeedPadsZoneTest do
   # The New Player Experience's riding course.
   @world 3460
   @pad 73_461
-  # "Extra Gas - NPEU - Part 1 - Coralus": MountSpeedMultiplier x1.5 for 1000 ms.
+  # The pads' boost: MountSpeedMultiplier x1.5 for 3000 ms (designed; the client row says 1000).
   @boost 85_424
   @mount_speed 191
 
@@ -105,7 +106,7 @@ defmodule BezgelorWorld.Zone.SpeedPadsZoneTest do
 
   defp mount_speed(_packet), do: nil
 
-  test "a mounted rider crossing a pad gets its boost aura; MountSpeedMultiplier rises and expires after 1 s",
+  test "a mounted rider crossing a pad gets its boost aura; MountSpeedMultiplier rises and expires after 3 s",
        %{zone: zone} do
     conn = connection()
     enter(zone, conn, @before_pad, true)
@@ -113,9 +114,9 @@ defmodule BezgelorWorld.Zone.SpeedPadsZoneTest do
     # The segment passes through the pad (both ends are off it, the pad midway).
     Instance.player_moved(zone, @rider, @after_pad, {0.0, 0.0, 0.0})
 
-    # The boost's aura, with the spell's own x1.5 modifier, lasts 1000 ms.
+    # The boost's aura, with the spell's own x1.5 modifier, lasts 3000 ms.
     assert [aura] = wait_for_boost(zone, 3_000)
-    assert_in_delta aura.remaining_ms, 1_000, 1_000
+    assert_in_delta aura.remaining_ms, 3_000, 1_000
 
     spell_boost =
       for effect <- BezgelorData.Store.get_spell4_effects(@boost),
@@ -128,8 +129,8 @@ defmodule BezgelorWorld.Zone.SpeedPadsZoneTest do
     # times the boost's 1.5 (both are UnitPropertyModifiers on property 191).
     assert wait_for_property(conn, 2.25, 3_000), "no MountSpeedMultiplier update from the boost"
 
-    # It expires after its second.
-    assert wait_until(fn -> boost_auras(zone) == [] end, 3_000)
+    # It expires after its three seconds.
+    assert wait_until(fn -> boost_auras(zone) == [] end, 5_000)
 
     assert wait_for_property(conn, 1.5, 3_000),
            "MountSpeedMultiplier did not fall back when the boost expired"

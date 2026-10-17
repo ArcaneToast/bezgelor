@@ -114,6 +114,8 @@ defmodule BezgelorData.Store do
     :warplot_plugs,
     # The hoverboard speed pads and holorings, and the boost each casts (designed)
     :speed_pads,
+    # Designed changes to single Spell4Effects rows (merged in get_spell4_effects/1)
+    :spell_effect_overrides,
     # Spawn data
     :creature_spawns,
     # Quest data (extracted from client)
@@ -1530,7 +1532,17 @@ defmodule BezgelorData.Store do
     :effects_by_spell
     |> lookup_index(spell4_id)
     |> then(&fetch_by_ids(:spell4_effects, &1))
+    |> Enum.map(&override_effect/1)
     |> Enum.sort_by(&{Map.get(&1, :orderIndex, 0), &1.id})
+  end
+
+  # A designed change to the row (`priv/data/spell_effect_overrides.json`): its
+  # fields replace the client's.
+  defp override_effect(effect) do
+    case get(:spell_effect_overrides, effect.id) do
+      {:ok, %{fields: fields}} -> Map.merge(effect, fields)
+      _ -> effect
+    end
   end
 
   @doc "TelegraphDamage entries (shapes) a Spell4 uses."
@@ -2401,6 +2413,7 @@ defmodule BezgelorData.Store do
       fn -> load_warplot_plugs() end,
       # Hoverboard speed pads and holorings (designed, BezgelorWorld.Zone.SpeedPads)
       fn -> load_speed_pads() end,
+      fn -> load_spell_effect_overrides() end,
       # Spawn data
       fn -> load_creature_spawns() end,
       # Quest data
@@ -2929,6 +2942,21 @@ defmodule BezgelorData.Store do
   end
 
   # The speed pads and holorings (designed): creature id -> pad record.
+  # Designed changes to single Spell4Effects rows: effect id -> override record.
+  defp load_spell_effect_overrides do
+    table_name = table_name(:spell_effect_overrides)
+    :ets.delete_all_objects(table_name)
+
+    case load_json_raw(DataDir.resolve("spell_effect_overrides.json")) do
+      {:ok, data} ->
+        overrides = Map.get(data, :overrides, [])
+        :ets.insert(table_name, Enum.map(overrides, &{Map.get(&1, :effect_id), &1}))
+
+      {:error, reason} ->
+        Logger.warning("Failed to load spell effect overrides: #{inspect(reason)}")
+    end
+  end
+
   defp load_speed_pads do
     table_name = table_name(:speed_pads)
     :ets.delete_all_objects(table_name)

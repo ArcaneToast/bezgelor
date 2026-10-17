@@ -7142,6 +7142,11 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
 `Zone.Instance` (`speed_pad_cast/3`); tests `test/bezgelor_world/zone/speed_pads_test.exs` and
 `speed_pads_zone_test.exs`.
 
+- **The New Player Experience pads' boost lasts 3000 ms, not the client's 1000 ms (a guess).** Spell4 85424's
+  MountSpeedMultiplier row (effect 224499) says 1000 ms, but the pads stand 31 to 56 m from the nearest holoring and a
+  playtest found the boost gone before the ring. 3000 ms is the same spell's companion effect (82501) and the other
+  pads' boost (82500); `apps/bezgelor_data/priv/data/spell_effect_overrides.json`, merged over the client row by
+  `BezgelorData.Store.get_spell4_effects/1`.
 - **The pad -> boost pairs are designed data, provenance derived.** Six pads: 73461 "Extra Booster - NPEU -
   Part 1 - Coralus" x31 -> 85424 "Extra Gas - NPEU - Part 1 - Coralus"; 71695 / 72038 / 72039 "HA15 - Hoverboard
   Speed Boost (Single / Double / Triple) - Platform" -> 82500 "HA15 - Big Speed Boost - Via Speed Boost

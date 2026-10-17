@@ -1,0 +1,14 @@
+{
+  "_comment": "Designed changes to single Spell4Effects rows, merged over the client row wherever the server reads a spell's effects (BezgelorData.Store.get_spell4_effects/1). Each is a designed value (docs/design/designed-values.md names the section): the client row stays the reference, and `basis` says why the server departs from it.",
+  "overrides": [
+    {
+      "effect_id": 224499,
+      "spell4_id": 85424,
+      "fields": {
+        "durationTime": 3000
+      },
+      "provenance": "guess",
+      "basis": "The New Player Experience speed pads' boost (Spell4 85424, MountSpeedMultiplier x1.5) lasts 1000 ms in the client row, too short to reach the holoring after a pad: the pads stand 31 to 56 m from the nearest ring (creature_spawns.json, world 3460), and a playtest found the boost gone before it. 3000 ms is the duration of the same spell's own companion effect (Spell4 82501 through effect 224511) and of the other pads' boosts (82500 3000 ms, 88618 5000 ms). See docs/design/designed-values.md, 'Speed pads'."
+    }
+  ]
+}

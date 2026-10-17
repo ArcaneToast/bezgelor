@@ -309,7 +309,8 @@ defmodule BezgelorWorld.Spell.AuraEffectsTest do
     rider = player(3)
     actions = run(%{spell4_id: 85_424, target_id: rider.guid, user_initiated: false}, rider)
 
-    assert [{guid, %{modifier: %{property: 191, percentage: 1.5}, duration: 1_000}}] =
+    # 3000 ms: the designed duration (spell_effect_overrides.json; the client row says 1000).
+    assert [{guid, %{modifier: %{property: 191, percentage: 1.5}, duration: 3_000}}] =
              for({g, %{spell4_id: 85_424} = aura} <- auras(actions), do: {g, aura})
 
     assert guid == rider.guid

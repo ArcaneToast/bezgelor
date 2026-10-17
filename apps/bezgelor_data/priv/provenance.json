@@ -121,6 +121,12 @@
    "sections": [
     "speed_pads"
    ]
+  },
+  "spell_effect_overrides.json": {
+   "area": "Open world and spawns: Speed pads",
+   "sections": [
+    "overrides"
+   ]
   }
  },
  "files": {
