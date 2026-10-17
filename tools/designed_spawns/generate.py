@@ -18,7 +18,10 @@ where the quest says they are, from the client's own tables:
     worldLocation2Id00-03);
   * with neither: the quest giver's own spawn (labelled so).
 
-A creature none of those source rows names is written to `unplaced` with the
+An activation objective needs its `count` in distinct live units (a used unit
+counts once until it respawns). When fewer live units exist, the tool tops the
+objective up on those same markers, group members with no spawn yet first, up
+to `count`. A creature none of those source rows names is written to `unplaced` with the
 reason, never guessed. Every entry carries a `basis` (and a `provenance`) saying
 which of those it used. The result,
 `apps/bezgelor_data/priv/data/designed_spawns.json`, is checked in so that the
