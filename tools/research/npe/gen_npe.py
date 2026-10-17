@@ -31,10 +31,11 @@ def pos(w):
     return [round(w['position0'], 2), round(w['position1'], 2), round(w['position2'], 2)]
 
 
-def loc(wl_id, label, source, basis, zone=None):
+def loc(wl_id, label, source, basis, zone=None, yaw=None):
     w = WL[wl_id]
     return {'label': label, 'world_id': w['worldId'], 'zone_id': zone if zone is not None else w['worldZoneId'],
-            'world_location_id': wl_id, 'position': pos(w), 'yaw': yaw_deg(w), 'source': source, 'basis': basis}
+            'world_location_id': wl_id, 'position': pos(w), 'yaw': yaw if yaw is not None else yaw_deg(w),
+            'source': source, 'basis': basis}
 
 
 def spawn(sid, label, creature_id, at, source, basis, faction='both', group='always', yaw=None, role='flavour'):
@@ -60,9 +61,11 @@ def ability(spell4_id, first_ms, every_ms, target='target', jitter_ms=1000):
 LOCATIONS = {
     'start': loc(51596, 'Rider\'s Reef cryo start (new characters)', 'derived',
                  'NF character_create (creationStart 4, every race) = WorldLocation2 51596, zone 6009'),
-    'combat_exile': loc(51668, 'Warfare Woods, Exile lane start', 'guess',
-                        'Unreferenced WorldLocation2 in zone 5967 beside the six Target Dummies (75108) and 80 units '
-                        'from the Virtual Battle Beast objective area (51739); its Dominion mirror is 52853'),
+    'combat_exile': loc(51615, 'Warfare Woods, Exile simulation start', 'reference',
+                        'WorldLocation2 51615, where the retail capture of the combat intro (NF NoviceTutorialCombatProjector) '
+                        'stands the player actor and the camera, facing up the field (angle pi); 43 units from the nearest '
+                        'Virtual Battle Beast. 51668 (a guess) and then 51739 (the kill-five area itself, bez-mge) dropped '
+                        'the player among the 27 Dominion-faction (1441) beasts (73464), which attacked at once', yaw=180.0),
     'combat_dominion': loc(52853, 'Warfare Woods, Dominion lane start', 'guess',
                            'Unreferenced WorldLocation2 in zone 5967 at the same offset from the Virtual Defense Dagun '
                            'objective area (52898) as 51668 is from the Exile one'),

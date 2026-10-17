@@ -834,6 +834,12 @@ docs/research/2026-10-14-death-and-flavour.md.
   Lair 4867 "Enable the Invoker's Holocrypt"); the place of every boss the group defeated` — patch
   notes: Datascape holocrypts unlocked after mini-bosses (2014-07-01), Skullcano's outside
   Mordechai's room (2014-07-31) — `HoloCrypt.instance/2` — derived (named), guess (boss places)
+- `Tutorial Holo-Crypts: in a tutorial instance (the New Player Experience) the arrival of each
+  stage the player's faction uses (the instance data's tutorial.locations: the cryo start, the
+  faction's combat lane, the skyplot, the Solitude of Secrets, the faction's docking bay) is also a
+  Holo-Crypt; the nearest wins` — no source says where a retail player woke in the tutorial; with
+  only the instance start, a death in the combat simulation sent the player back to the cryo bay
+  of Rider's Reef, before the hoverboard course — `HoloCrypt.tutorial_arrivals/2` — guess
 - `Another player's resurrection: ClientResurrectRequest casts the requester's class spell
   (Warrior 42839, Engineer 42838, Esper 32935, Medic 30330, Stalker 42840, Spellslinger 39079) at
   its target, within 40 units; the first request stands` — the "Class Res" Spell4 rows;

@@ -13,7 +13,7 @@ Of the **21,037** pieces of generated data on this page, **895** (4.3%) come str
 | **derived** | Worked out from client data by a rule we wrote | 11,378 | 54.1% |
 | **guess** | Nothing retail says; extrapolated or designed, with the reasoning given | 8,764 | 41.7% |
 
-Besides the data, 1,607 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 470 of them are guesses or still to be tuned.
+Besides the data, 1,610 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 471 of them are guesses or still to be tuned.
 
 ## Contents
 
@@ -90,8 +90,8 @@ The weakest areas are the ones with the most guesses. The last column counts the
 
 | Area | Reference | Derived | Guess | Guessed | Chosen in code (guess / all) |
 |---|---:|---:|---:|---:|---:|
-| [Combat and classes](#combat-and-classes) | 0 | 0 | 0 | - | 37 / 165 |
-| [Quests, paths and progression](#quests-paths-and-progression) | 86 | 160 | 283 | 53.5% | 18 / 132 |
+| [Combat and classes](#combat-and-classes) | 0 | 0 | 0 | - | 38 / 167 |
+| [Quests, paths and progression](#quests-paths-and-progression) | 86 | 160 | 283 | 53.5% | 18 / 133 |
 | [New player experience](#new-player-experience) | 1 | 43 | 93 | 67.9% | 5 / 23 |
 | [Open world and spawns](#open-world-and-spawns) | 7 | 528 | 120 | 18.3% | 14 / 85 |
 | [Instances and bosses](#instances-and-bosses) | 568 | 10,180 | 6,701 | 38.4% | 31 / 190 |
@@ -101,7 +101,7 @@ The weakest areas are the ones with the most guesses. The last column counts the
 | [Housing](#housing) | 0 | 440 | 0 | 0.0% | 3 / 37 |
 | [Social](#social) | 0 | 0 | 0 | - | 12 / 99 |
 | [Server and tooling](#server-and-tooling) | 0 | 1 | 0 | 0.0% | 294 / 575 |
-| **All** | 895 | 11,378 | 8,764 | 41.7% | 470 / 1,607 |
+| **All** | 895 | 11,378 | 8,764 | 41.7% | 471 / 1,610 |
 
 ## Combat and classes
 
@@ -109,16 +109,16 @@ How fights, spells, abilities and classes behave. The client gives us the spell,
 
 ### Combat and classes: chosen in code
 
-165 entries in the [designed-values register](../design/designed-values.md): 37 guess or to tune, 99 designed with a stated basis, 16 deviations from NexusForever, 13 taken from the client.
+167 entries in the [designed-values register](../design/designed-values.md): 38 guess or to tune, 100 designed with a stated basis, 16 deviations from NexusForever, 13 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
 | Abilities: action sets, tiers, AMPs, stance | 17 | 3 | 9 | 2 | 3 |
 | Classes and resources | 7 | 2 | 5 | 0 | 0 |
 | Combat: creatures | 32 | 8 | 21 | 0 | 3 |
-| Combat: player | 26 | 2 | 14 | 8 | 2 |
+| Combat: player | 27 | 2 | 15 | 8 | 2 |
 | Death, corpses, respawn | 13 | 5 | 5 | 2 | 1 |
-| Death: the dialog, Holo-Crypts and two rule sets (#100, #346) | 14 | 7 | 4 | 2 | 1 |
+| Death: the dialog, Holo-Crypts and two rule sets (#100, #346) | 15 | 8 | 4 | 2 | 1 |
 | Movement: sprint and dash | 11 | 1 | 10 | 0 | 0 |
 | Spells: auras and effects | 45 | 9 | 31 | 2 | 3 |
 
@@ -154,6 +154,7 @@ The guesses and the values still to tune:
 | Death: the dialog, Holo-Crypts and two rule sets (#100, #346) | Options by place: open world Wake Here + Holo-Crypt; dungeons, adventures, expeditions and raids Holo-Crypt + Exit Instance, no Wake Here; tutorials as the o... | derived (open world), guess (instances), NF deviation |
 | Death: the dialog, Holo-Crypts and two rule sets (#100, #346) | Open-world Holo-Crypts: the Holo-Crypt units of the retail spawn capture (Creature2 rows named "Holo-Crypt"; two in Auroria), else the Transmat Terminals the... | reference (units), guess (terminals) |
 | Death: the dialog, Holo-Crypts and two rule sets (#100, #346) | Instance Holo-Crypts: the start; a Holo-Crypt an objective names once it succeeded (Stormtalon's Lair 4867 "Enable the Invoker's Holocrypt"); the place of ev... | derived (named), guess (boss places) |
+| Death: the dialog, Holo-Crypts and two rule sets (#100, #346) | Tutorial Holo-Crypts: in a tutorial instance (the New Player Experience) the arrival of each stage the player's faction uses (the instance data's tutorial.lo... | guess |
 | Movement: sprint and dash | Regeneration rates read as a share of the maximum per second | NF-default (rates), designed (reading), to tune against retail memory (a dash every 5-10 s?) |
 | Spells: auras and effects | ServerSpellFinish for a single cast after its effects ran their course, its auras are gone and its threshold window closed | derived (when), guess (cap, margin, re-check, waiting for proxied casts) |
 | Spells: auras and effects | A player's own ability press is answered with ServerSpellConfirmCast, not ServerSpellStart | derived, to tune in the client (#396) |
@@ -347,7 +348,7 @@ The guesses, from `path_mission_targets.json`:
 
 ### Quests, paths and progression: chosen in code
 
-132 entries in the [designed-values register](../design/designed-values.md): 18 guess or to tune, 94 designed with a stated basis, 12 deviations from NexusForever, 8 taken from the client.
+133 entries in the [designed-values register](../design/designed-values.md): 18 guess or to tune, 95 designed with a stated basis, 12 deviations from NexusForever, 8 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
@@ -356,7 +357,7 @@ The guesses, from `path_mission_targets.json`:
 | Experience and progression | 6 | 0 | 3 | 3 | 0 |
 | Lore, exploration and tutorials | 14 | 1 | 10 | 3 | 0 |
 | Paths | 27 | 7 | 18 | 0 | 2 |
-| Quests | 50 | 5 | 39 | 4 | 2 |
+| Quests | 51 | 5 | 40 | 4 | 2 |
 
 The guesses and the values still to tune:
 

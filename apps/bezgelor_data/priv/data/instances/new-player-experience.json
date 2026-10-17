@@ -1554,17 +1554,17 @@
     "provenance": "derived"
    },
    "combat_exile": {
-    "label": "Warfare Woods, Exile lane start (Face of the Enemy objective area)",
+    "label": "Warfare Woods, Exile simulation start",
     "world_id": 3460,
     "zone_id": 5967,
-    "world_location_id": 51739,
+    "world_location_id": 51615,
     "position": [
-     -131.13,
-     -875.24,
-     333.32
+     -50.53,
+     -861.4,
+     307.81
     ],
-    "yaw": 201.6,
-    "basis": "WorldLocation2 51739 - quest 10518 'Face of the Enemy' objective 21290's own kill-five area (radius 55), where its targets stand (the Virtual Legionnaire TargetGroup 14356, the 73494 Sim-Turrets at z 470-502, the 73463 mine at 383). The old guess 51668 dropped the Exile player inside the Dominion camp: the base zone data stands 28 Dominion-faction (1441) Virtual Battle Beasts (73464) across x -84..-178, z 296-383, which attacked on sight (bez-mge)",
+    "yaw": 180.0,
+    "basis": "WorldLocation2 51615, where the retail capture of the combat intro (NF NoviceTutorialCombatProjector) stands the player actor and the camera, facing up the field (angle pi); 43 units from the nearest Virtual Battle Beast. 51668 (a guess) and then 51739 (the kill-five area itself, bez-mge) dropped the player among the 27 Dominion-faction (1441) beasts (73464), which attacked at once",
     "provenance": "reference"
    },
    "combat_dominion": {

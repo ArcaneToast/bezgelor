@@ -113,8 +113,43 @@ defmodule BezgelorWorld.HoloCrypt do
           [x, y, z] <- [o["position"]],
           do: {{x / 1, y / 1, z / 1}, location(ctx.world_id, {x / 1, y / 1, z / 1}, 0.0), "a Holo-Crypt of this place"}
 
-    nearest(start ++ checkpoints, ctx.position)
+    nearest(start ++ checkpoints ++ tutorial_arrivals(doc, ctx), ctx.position)
   end
+
+  @doc """
+  The arrival places of a tutorial instance's stages (the `tutorial.locations`
+  of its instance data) the player's faction uses: a location a faction's side
+  names (`combat_location: "combat_exile"`) belongs to that faction only. A
+  player who dies in a later stage of the New Player Experience wakes at that
+  stage's arrival, not back at the cryo start (the stages are separate places
+  of one map, so the nearest arrival is the stage's own).
+  """
+  @spec tutorial_arrivals(map() | nil, map()) :: [{tuple(), map(), String.t()}]
+  def tutorial_arrivals(%{"tutorial" => %{"locations" => %{} = locations} = t}, ctx) do
+    own = BezgelorWorld.Tutorial.faction_key(ctx[:faction_id])
+    named = Map.new(t["factions"] || %{}, fn {key, side} -> {key, side_locations(side)} end)
+    mine = Map.get(named, own, MapSet.new())
+
+    others =
+      named |> Map.delete(own) |> Map.values() |> Enum.reduce(MapSet.new(), &MapSet.union/2)
+
+    for {key, %{"position" => [x, y, z]} = l} <- locations,
+        l["world_id"] in [nil, ctx.world_id],
+        MapSet.member?(mine, key) or not MapSet.member?(others, key) do
+      position = {x / 1, y / 1, z / 1}
+      yaw = (l["yaw"] || 0) * :math.pi() / 180
+      arrival = Map.put(location(ctx.world_id, position, yaw), :zone_id, l["zone_id"] || 0)
+      {position, arrival, "the start of #{l["label"] || key}"}
+    end
+  end
+
+  def tutorial_arrivals(_doc, _ctx), do: []
+
+  # The location keys a faction's side of the tutorial names (its string values).
+  defp side_locations(side) when is_map(side),
+    do: for({_, v} <- side, is_binary(v), into: MapSet.new(), do: v)
+
+  defp side_locations(_), do: MapSet.new()
 
   @doc "Is this instance objective a Holo-Crypt checkpoint (named, or a defeated boss)?"
   @spec checkpoint?(map()) :: boolean()
