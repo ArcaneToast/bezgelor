@@ -60,6 +60,15 @@ defmodule BezgelorAuth.Sts.LoginIntegrationTest do
       assert body =~ ~s(code="3002")
     end
 
+    # bez-k91: an unknown email is refused with the 3002 code too (the client
+    # shows "Invalid account name or password"); 400 carries no code and the
+    # client shows "Unhandled NC Platform Error 15".
+    test "an unknown email is refused with 3002, not an unhandled error", %{port: port} do
+      c = StsClient.connect(port)
+      {_c, 401, body} = StsClient.request(c, "/Auth/LoginStart", "<Request>\n<LoginName>nobody@nowhere.test</LoginName>\n</Request>\n")
+      assert body =~ ~s(code="3002")
+    end
+
     test "LoginFinish without the password proof gets no game token", %{port: port, email: email, account: account} do
       c = StsClient.connect(port)
       {c, 200, _} = StsClient.request(c, "/Auth/LoginStart", "<Request>\n<LoginName>#{email}</LoginName>\n</Request>\n")

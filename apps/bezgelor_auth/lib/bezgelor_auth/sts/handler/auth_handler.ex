@@ -42,7 +42,12 @@ defmodule BezgelorAuth.Sts.Handler.AuthHandler do
             nil ->
               Logger.debug("[STS] Account not found: #{email}")
               failed(session, :unknown_account, %{email_hash: Bezgelor.Events.Ip.hash_value(email)})
-              {:error, 400, "Invalid credentials", session}
+              # 401 (not 400): Packet.error_response maps it to STS error code
+              # 3002, the only refusal LoginStart's error may carry (the client
+              # shows "Invalid account name or password"); 400 maps to no error
+              # code and the client shows "Unhandled NC Platform Error 15"
+              # (bez-k91).
+              {:error, 401, "Invalid credentials", session}
 
             account ->
               # Check if account is banned or suspended
