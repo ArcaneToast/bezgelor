@@ -61,6 +61,7 @@ defmodule BezgelorWorld.Zone.Creatures do
   def load_spawns(%__MODULE__{} = cs, opts) when is_list(opts) do
     case Keyword.fetch(opts, :spawns) do
       {:ok, spawns} ->
+        spawns = BezgelorWorld.Quest.ChecklistIndex.assign(spawns)
         {count, cs} = spawn_from_definitions(cs, excluding(spawns, opts[:exclude]))
         Logger.info("Loaded #{count} instance spawns for world #{cs.world_id}")
         {count, %{cs | loaded: true}}
@@ -110,7 +111,9 @@ defmodule BezgelorWorld.Zone.Creatures do
     case Store.get_creature_spawns(world_id) do
       {:ok, zone_data} ->
         designed = BezgelorWorld.DesignedSpawns.for_world(world_id)
-        {:ok, zone_data.creature_spawns ++ collectables(zone_data) ++ designed, designed}
+        # Checklist units without a captured QuestChecklistIdx get distinct ones.
+        defs = BezgelorWorld.Quest.ChecklistIndex.assign(zone_data.creature_spawns ++ collectables(zone_data) ++ designed)
+        {:ok, defs, designed}
 
       :error ->
         :error

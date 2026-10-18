@@ -7,7 +7,9 @@ defmodule BezgelorProtocol.Packets.World.ServerQuestObjectiveUpdate do
   ```
   quest_id        : 15 bits
   objective_index : uint32 - index in the quest's objective list (not a QuestObjective id)
-  completed       : uint32 - progress: a count, or 0..1000 for "dynamic" kill objectives
+  completed       : uint32 - progress: a count, 0..1000 for "dynamic" kill objectives, or a
+                             bitmask for checklist objectives (one bit per unit's
+                             QuestChecklistIdx; the client shows the number of set bits)
   ```
   """
   @behaviour BezgelorProtocol.Packet.Writable

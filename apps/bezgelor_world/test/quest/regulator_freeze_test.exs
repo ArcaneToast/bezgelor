@@ -148,7 +148,10 @@ defmodule BezgelorWorld.Quest.RegulatorFreezeTest do
     seed(@quest, 1, [1, 0, 0])
 
     guid = entered_and_settled(zone)
-    regulator = spawn_creature(zone, @regulator, @regulator_pos)
+    # (The three regulators carry the checklist indices the zone gives them,
+    # Quest.ChecklistIndex: 0, 1, 2. The checklist's progress on the wire is a
+    # bitmask of the done units' indices; the client counts its bits.)
+    regulator = spawn_creature(zone, @regulator, @regulator_pos, %{quest_checklist_idx: 0})
 
     # First disable: the type-14 checklist objective 8229 (TargetGroup 2541
     # holds 24999) goes to 1/3. Timed: the cast plus the blocking drain of
@@ -160,12 +163,12 @@ defmodule BezgelorWorld.Quest.RegulatorFreezeTest do
     assert total < 1_000_000,
            "activating a Power Regulator blocked the zone for #{total} us (bez-9w4)"
 
-    assert {@quest, 1, 1} = objective_update()
+    assert {@quest, 1, 0b1} = objective_update()
     drain()
 
     # Second disable on a fresh regulator (the player could disable more
     # than one; the freeze came after one of them): still quick.
-    other = spawn_creature(zone, @regulator, @regulator_pos)
+    other = spawn_creature(zone, @regulator, @regulator_pos, %{quest_checklist_idx: 1})
 
     {micros2, :ok} = :timer.tc(fn -> Instance.activate_unit(zone, guid, other, :cast) end)
     {drain2, _} = :timer.tc(fn -> :sys.get_state(zone_pid(zone)) end)
@@ -174,14 +177,14 @@ defmodule BezgelorWorld.Quest.RegulatorFreezeTest do
     assert total2 < 1_000_000,
            "the second regulator blocked the zone for #{total2} us (bez-9w4)"
 
-    assert {@quest, 1, 2} = objective_update()
+    assert {@quest, 1, 0b11} = objective_update()
     drain()
 
     assert %{quests: %{@quest => %{objectives: [1, 2, 0]}}} = MemoryStore.dump(@character_id)
 
     # Third disable: the checklist completes, the hidden companion 12870
     # completes with it (required objectives done) and the quest is Achieved.
-    third = spawn_creature(zone, @regulator, @regulator_pos)
+    third = spawn_creature(zone, @regulator, @regulator_pos, %{quest_checklist_idx: 2})
     {micros3, :ok} = :timer.tc(fn -> Instance.activate_unit(zone, guid, third, :cast) end)
     {drain3, _} = :timer.tc(fn -> :sys.get_state(zone_pid(zone)) end)
     total3 = micros3 + drain3
@@ -189,7 +192,7 @@ defmodule BezgelorWorld.Quest.RegulatorFreezeTest do
     assert total3 < 1_000_000,
            "the third regulator blocked the zone for #{total3} us (bez-9w4)"
 
-    assert {@quest, 1, 3} = objective_update()
+    assert {@quest, 1, 0b111} = objective_update()
     assert {@quest, 2, 1} = objective_update()
     assert_receive {:sent, :server_quest_state_change, _}, 1_000
     drain()

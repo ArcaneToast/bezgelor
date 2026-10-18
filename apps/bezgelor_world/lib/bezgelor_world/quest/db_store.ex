@@ -27,10 +27,8 @@ defmodule BezgelorWorld.Quest.DbStore do
       for row <- Quests.get_active_quests(character_id) ++ inactive(character_id) do
         progress = row.progress || %{}
 
-        objectives =
-          (progress["objectives"] || [])
-          |> Enum.sort_by(& &1["index"])
-          |> Enum.map(&(&1["current"] || 0))
+        entries = Enum.sort_by(progress["objectives"] || [], & &1["index"])
+        objectives = Enum.map(entries, &(&1["current"] || 0))
 
         %{
           id: row.quest_id,
@@ -40,6 +38,7 @@ defmodule BezgelorWorld.Quest.DbStore do
           reset: nil
         }
         |> put_used(progress["used_units"])
+        |> put_checklist(entries)
       end
 
     completed =
@@ -94,6 +93,14 @@ defmodule BezgelorWorld.Quest.DbStore do
 
   defp put_used(quest, _), do: quest
 
+  # The checklist bits of the units that advanced an objective (`QuestLog.wire_progress/3`).
+  defp put_checklist(quest, entries) do
+    case for(%{"index" => i, "checklist" => mask} <- entries, is_integer(mask), into: %{}, do: {i, mask}) do
+      empty when map_size(empty) == 0 -> quest
+      checklist -> Map.put(quest, :checklist, checklist)
+    end
+  end
+
   # Botched, Mentioned and Ignored quests.
   defp inactive(character_id) do
     import Ecto.Query
@@ -114,7 +121,8 @@ defmodule BezgelorWorld.Quest.DbStore do
             state,
             quest.objectives,
             quest.flags,
-            quest |> Map.get(:used_units, []) |> Enum.map(&encode_used/1)
+            quest |> Map.get(:used_units, []) |> Enum.map(&encode_used/1),
+            Map.get(quest, :checklist, %{})
           )
         end)
 

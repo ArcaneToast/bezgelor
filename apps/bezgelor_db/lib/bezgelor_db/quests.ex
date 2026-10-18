@@ -197,18 +197,35 @@ defmodule BezgelorDb.Quests do
 
   @doc """
   Upsert a quest's state, objective progress and QuestStateFlags.
-  `state` is :accepted, :complete or :failed.
+  `state` is :accepted, :complete or :failed. `checklist` maps an objective index to the
+  bits of the units that advanced it (a checklist objective's progress as the client
+  reads it, `BezgelorWorld.Quest.QuestLog.wire_progress/3`); saved as "checklist" on the
+  objective's entry.
   """
-  @spec save_quest_state(integer(), integer(), atom(), [non_neg_integer()], non_neg_integer(), [map()]) ::
-          {:ok, Quest.t()} | {:error, term()}
-  def save_quest_state(character_id, quest_id, state, objectives, flags, used_units \\ []) do
+  @spec save_quest_state(
+          integer(),
+          integer(),
+          atom(),
+          [non_neg_integer()],
+          non_neg_integer(),
+          [map()],
+          %{non_neg_integer() => non_neg_integer()}
+        ) :: {:ok, Quest.t()} | {:error, term()}
+  def save_quest_state(character_id, quest_id, state, objectives, flags, used_units \\ [], checklist \\ %{}) do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
 
     progress = %{
       "objectives" =>
         objectives
         |> Enum.with_index()
-        |> Enum.map(fn {current, index} -> %{"index" => index, "current" => current} end),
+        |> Enum.map(fn {current, index} ->
+          entry = %{"index" => index, "current" => current}
+
+          case Map.get(checklist, index, 0) do
+            0 -> entry
+            mask -> Map.put(entry, "checklist", mask)
+          end
+        end),
       "state_flags" => flags
     }
 

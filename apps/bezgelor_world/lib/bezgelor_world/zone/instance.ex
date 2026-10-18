@@ -1493,7 +1493,8 @@ defmodule BezgelorWorld.Zone.Instance do
      update_quests(state, guid, fn info, entity ->
        case visible_creature_id(state, entity, unit_id) do
          nil -> {info, []}
-         creature_id -> PlayerQuests.interacted(info, creature_id, unit_key(state, unit_id, creature_id))
+         creature_id ->
+           PlayerQuests.interacted(info, creature_id, unit_key(state, unit_id, creature_id), checklist_bit(state, unit_id))
        end
      end)
      |> ActivityHooks.used(guid, :interact, unit_id, &script_effect/2)
@@ -2726,7 +2727,7 @@ defmodule BezgelorWorld.Zone.Instance do
           creature_id -> unit_key(state, unit_id, creature_id)
         end
 
-      PlayerQuests.objective_advanced(info, quest_id, index, amount, key)
+      PlayerQuests.objective_advanced(info, quest_id, index, amount, key, checklist_bit(state, unit_id))
     end)
     |> hide_spent_unit(target, unit_id)
   end
@@ -4337,8 +4338,10 @@ defmodule BezgelorWorld.Zone.Instance do
       end
     end
 
+    bit = checklist_bit(state, unit_id)
+
     state
-    |> update_quests(guid, activated.(&PlayerQuests.activated(&1, &2, unit_key(state, unit_id, &2))))
+    |> update_quests(guid, activated.(&PlayerQuests.activated(&1, &2, unit_key(state, unit_id, &2), bit)))
     # Paths: Demolition / Rescue / ActivateChecklist missions. This is the credit for
     # units with an activate spell; spell-less units get it in plain_activation_credit.
     |> update_quests(guid, activated.(&PlayerPaths.activated(&1, &2, unit_key(state, unit_id, &2))))
@@ -4372,7 +4375,10 @@ defmodule BezgelorWorld.Zone.Instance do
       Logger.debug("[Quest] #{guid} passed through the inert unit #{unit_id} (creature #{creature_id})")
 
       state
-      |> update_quests(guid, &PlayerQuests.activated(&1, creature_id, unit_key(state, unit_id, creature_id)))
+      |> update_quests(
+        guid,
+        &PlayerQuests.activated(&1, creature_id, unit_key(state, unit_id, creature_id), checklist_bit(state, unit_id))
+      )
       |> update_quests(guid, &PlayerPaths.activated(&1, creature_id, unit_key(state, unit_id, creature_id)))
     end)
   end
@@ -4414,7 +4420,7 @@ defmodule BezgelorWorld.Zone.Instance do
 
       state
       |> update_quests(guid, fn info, _entity ->
-        PlayerQuests.activated(info, creature_id, unit_key(state, unit_id, creature_id))
+        PlayerQuests.activated(info, creature_id, unit_key(state, unit_id, creature_id), checklist_bit(state, unit_id))
       end)
       |> update_quests(guid, fn info, _entity ->
         PlayerPaths.activated(info, creature_id, unit_key(state, unit_id, creature_id))
@@ -4463,15 +4469,35 @@ defmodule BezgelorWorld.Zone.Instance do
 
   # Nothing left for this player in the unit: it served all it can in their quest log
   # (`PlayerQuests.unit_spent?/3`), no open path mission targets it, and it does not
-  # give a quest they could take.
+  # give a quest they could take. A unit the client already shows as done for the player
+  # is not hidden either: its checklist bit is set in their progress, which the client
+  # reads for the unit's look and to stop offering it (`PlayerQuests.checklist_shown?/3`,
+  # the lit Signal Flare of "Lighting the Way").
   defp unit_done?(state, guid, unit_id, creature_id) do
     with %{} = info <- Map.get(state.player_info, guid),
          key when key != nil <- unit_key(state, unit_id, creature_id) do
       PlayerQuests.unit_spent?(info, creature_id, key) and
         not PlayerPaths.uses_unit?(info, creature_id) and
-        not gives_quest?(info, creature_id)
+        not gives_quest?(info, creature_id) and
+        not PlayerQuests.checklist_shown?(info, creature_id, checklist_bit(state, unit_id))
     else
       _ -> false
+    end
+  end
+
+  # The unit's QuestChecklistIdx as ServerEntityCreate sends it (its spawn's, 0 when the
+  # spawn has none) and the client reads it: the unit's bit in a checklist objective's
+  # progress. nil for 32 and up (the data's 255 is "none") or no such unit.
+  defp checklist_bit(state, unit_id) do
+    case Creatures.get(state.zone_creatures, unit_id, now()) do
+      %{} = creature ->
+        case Map.get(Map.get(creature, :spawn_def) || %{}, :quest_checklist_idx) || 0 do
+          idx when is_integer(idx) and idx >= 0 and idx < 32 -> idx
+          _ -> nil
+        end
+
+      nil ->
+        nil
     end
   end
 

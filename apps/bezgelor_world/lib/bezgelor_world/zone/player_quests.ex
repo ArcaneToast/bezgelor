@@ -245,9 +245,9 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   `unit_guid` (the used unit's guid) makes an ActivateEntity objective count
   the unit once per player (bez-n4e, see `activated/3`).
   """
-  @spec interacted(map(), non_neg_integer(), non_neg_integer() | nil) :: {map(), outbound()}
-  def interacted(info, creature_id, unit_guid \\ nil),
-    do: creature_event(info, {:interact, creature_id}, unit_guid)
+  @spec interacted(map(), non_neg_integer(), term(), non_neg_integer() | nil) :: {map(), outbound()}
+  def interacted(info, creature_id, unit_guid \\ nil, checklist_bit \\ nil),
+    do: creature_event(info, {:interact, creature_id}, unit_guid, checklist_bit)
 
   @doc """
   The player activated (used) a visible creature, e.g. freed a Trapped
@@ -264,10 +264,15 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   progressed, in `info.used_units`, and a further activation of the same unit
   credits nothing. `unit_guid` nil (a caller without a unit, a test) keeps the
   old every-activation-counts behaviour, and so do kills (`creature_killed/2`).
+
+  `checklist_bit` is the unit's QuestChecklistIdx (its spawn's, sent in ServerEntityCreate):
+  a checklist objective (`Info.checklist?/1`) records that bit, which is how the client
+  knows this unit is done (`QuestLog.wire_progress/3`), and a unit whose bit is set
+  credits it nothing more.
   """
-  @spec activated(map(), non_neg_integer(), non_neg_integer() | nil) :: {map(), outbound()}
-  def activated(info, creature_id, unit_guid \\ nil) do
-    {info, out} = creature_event(info, {:activate, creature_id}, unit_guid)
+  @spec activated(map(), non_neg_integer(), term(), non_neg_integer() | nil) :: {map(), outbound()}
+  def activated(info, creature_id, unit_guid \\ nil, checklist_bit \\ nil) do
+    {info, out} = creature_event(info, {:activate, creature_id}, unit_guid, checklist_bit)
     # Collecting from a source is also a way to get its quest item: the
     # Loftite Crystals of "By Leaps and Bounds" (faction 219, not attackable)
     # are collected "by jumping through" them, never killed.
@@ -297,14 +302,14 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   # sharing a unit ("Use Prototype Veggie Cannon 2.0 ... 5.0", quest 2716) still
   # chain on the same unit. `unit_key` nil (a caller without a unit, a test)
   # keeps the every-activation-counts behaviour, and so do kills.
-  defp creature_event(info, {kind, creature_id} = event, unit_key) do
+  defp creature_event(info, {kind, creature_id} = event, unit_key, checklist_bit \\ nil) do
     groups = MapSet.new(Relations.target_groups(creature_id))
     match? = fn _quest_id, o -> ObjectiveRules.matches?(o, event, groups) end
 
     result =
       if unit_key == nil,
         do: QuestLog.objective_update_matching(log(info), match?, 1),
-        else: QuestLog.objective_update_by_unit(log(info), match?, 1, unit_key)
+        else: QuestLog.objective_update_by_unit(log(info), match?, 1, unit_key, checklist_bit)
 
     run(info, kind, creature_id, result)
   end
@@ -557,9 +562,9 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   + Advance" advances the Mix-O-Matic step (index 3) and the Boil-O-Matic step (4)). The spell's
   Prerequisite on the target (`prerequisiteIdTargetApply`) picks the step the quest is at.
   """
-  @spec objective_advanced(map(), non_neg_integer(), non_neg_integer(), non_neg_integer(), term()) ::
+  @spec objective_advanced(map(), non_neg_integer(), non_neg_integer(), non_neg_integer(), term(), term()) ::
           {map(), outbound()}
-  def objective_advanced(info, quest_id, index, amount, unit_key \\ nil) do
+  def objective_advanced(info, quest_id, index, amount, unit_key \\ nil, checklist_bit \\ nil) do
     objective_ids =
       with {:ok, info_q} <- Info.get(quest_id),
            %{id: id} <- Enum.at(info_q.objectives, index) do
@@ -576,7 +581,7 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     result =
       if unit_key == nil,
         do: QuestLog.objective_update_matching(log(info), match?, max(amount, 1)),
-        else: QuestLog.objective_update_by_unit(log(info), match?, max(amount, 1), unit_key)
+        else: QuestLog.objective_update_by_unit(log(info), match?, max(amount, 1), unit_key, checklist_bit)
 
     run(info, :advance, quest_id, result)
   end
@@ -1117,6 +1122,37 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
       end)
 
     used? and not usable?
+  end
+
+  @doc """
+  Does the client show the unit (a `creature_id` with checklist index `checklist_bit`) as
+  done for this player by itself: a checklist objective of an active quest that the
+  creature serves has the unit's bit set (`QuestLog.checklist_bit?/4`)? The client reads that
+  bit (prerequisite type 94) for the unit's look and its interaction: the Signal Flare of
+  "Lighting the Way" (26016) plays its lit sequence (modelSequenceIdAnimationPriority00
+  1122 under prerequisiteIdPriority00 11689) and stops offering itself
+  (prerequisiteIdAnimState 11686 needs the bit clear).
+  """
+  @spec checklist_shown?(map(), non_neg_integer(), term()) :: boolean()
+  def checklist_shown?(info, creature_id, checklist_bit) do
+    groups = MapSet.new(Relations.target_groups(creature_id))
+
+    Enum.any?(log(info).quests, fn {_id, quest} ->
+      quest.state in [QuestLog.state(:accepted), QuestLog.state(:achieved)] and
+        case Info.get(quest.id) do
+          {:ok, info_q} ->
+            info_q.objectives
+            |> Enum.with_index()
+            |> Enum.any?(fn {o, index} ->
+              Info.checklist?(o) and QuestLog.checklist_bit?(quest, o, index, checklist_bit) and
+                (ObjectiveRules.matches?(o, {:activate, creature_id}, groups) or
+                   ObjectiveRules.matches?(o, {:interact, creature_id}, groups))
+            end)
+
+          :error ->
+            false
+        end
+    end)
   end
 
   @doc "ms until the player's earliest live record of the unit `unit_ref` runs out (nil: none)."

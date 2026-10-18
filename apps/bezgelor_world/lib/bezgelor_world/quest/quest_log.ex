@@ -139,6 +139,13 @@ defmodule BezgelorWorld.Quest.QuestLog do
             _ -> normalised
           end
 
+        # The checklist bits of the units that advanced them (`wire_progress/3`).
+        normalised =
+          case Map.get(quest, :checklist) do
+            %{} = checklist when map_size(checklist) > 0 -> Map.put(normalised, :checklist, checklist)
+            _ -> normalised
+          end
+
         {id, normalised}
       end
 
@@ -496,19 +503,88 @@ defmodule BezgelorWorld.Quest.QuestLog do
   same quest (Veggie Cannon, quest 2716: four steps on one unit) can still use
   it. The record is part of the quest map, so it is saved with the progress and
   goes with the quest when it is completed or abandoned.
+
+  `checklist_bit` is the unit's QuestChecklistIdx: a checklist objective
+  (`Info.checklist?/1`) that moves records it (`quest.checklist`), so the client sees
+  that unit done (`wire_progress/3`). Two units that share an index (spawn data
+  without indices, a script's spawn) still count apart: the count is the server's,
+  and the mask carries it with a high bit.
   """
-  @spec objective_update_by_unit(t(), (non_neg_integer(), map() -> boolean()), integer(), term()) ::
-          {:ok, t(), [event()]}
-  def objective_update_by_unit(log, match?, progress, unit_key) do
+  @spec objective_update_by_unit(
+          t(),
+          (non_neg_integer(), map() -> boolean()),
+          integer(),
+          term(),
+          non_neg_integer() | nil
+        ) :: {:ok, t(), [event()]}
+  def objective_update_by_unit(log, match?, progress, unit_key, checklist_bit \\ nil) do
     update_active(log, fn quest, info ->
       quest_objective_update(
         quest,
         info,
         fn o -> match?.(quest.id, o) and not unit_used?(quest, o.id, unit_key) end,
         &apply_progress(&1, &2, progress),
-        unit_key
+        unit_key,
+        checklist_bit
       )
     end)
+  end
+
+  @doc """
+  The progress of objective `index` (`objective`, its info) as the client reads it: the
+  count for most objectives, a bitmask for a checklist (`Info.checklist?/1`). The mask
+  holds the bits of the units that advanced it (their QuestChecklistIdx, `quest.checklist`)
+  and, for progress that came without such a unit (a script, an objective completed with
+  the quest, a unit without an index), as many more bits from bit 31 down as the count
+  needs, so the client counts the same number and the units' own low bits stay clear.
+  """
+  @spec wire_progress(map(), Info.objective(), non_neg_integer()) :: non_neg_integer()
+  def wire_progress(quest, objective, index) do
+    progress = Enum.at(quest.objectives, index) || 0
+
+    if Info.checklist?(objective) do
+      quest |> Map.get(:checklist, %{}) |> Map.get(index, 0) |> checklist_mask(progress)
+    else
+      progress
+    end
+  end
+
+  @doc "A checklist mask holding `recorded` and `count` set bits in all (the rest from bit 31 down)."
+  @spec checklist_mask(non_neg_integer(), non_neg_integer()) :: non_neg_integer()
+  def checklist_mask(recorded, count), do: fill_mask(recorded, 31, count - popcount(recorded))
+
+  defp fill_mask(mask, _bit, missing) when missing <= 0, do: mask
+  defp fill_mask(mask, bit, _missing) when bit < 0, do: mask
+
+  defp fill_mask(mask, bit, missing) do
+    if (mask &&& 1 <<< bit) != 0,
+      do: fill_mask(mask, bit - 1, missing),
+      else: fill_mask(mask ||| 1 <<< bit, bit - 1, missing - 1)
+  end
+
+  defp popcount(0), do: 0
+  defp popcount(n), do: (n &&& 1) + popcount(n >>> 1)
+
+  @doc """
+  Is the checklist bit `bit` of objective `index` of `quest` set, as the client sees it
+  (`wire_progress/3`)? False for an objective that is no checklist and for a unit without
+  an index (nil, or 32 and up: the spawn data's 255 is "none", -1 to the client).
+  """
+  @spec checklist_bit?(map(), Info.objective(), non_neg_integer(), term()) :: boolean()
+  def checklist_bit?(quest, objective, index, bit) do
+    valid_bit?(bit) and Info.checklist?(objective) and
+      (wire_progress(quest, objective, index) &&& 1 <<< bit) != 0
+  end
+
+  defp valid_bit?(bit), do: is_integer(bit) and bit >= 0 and bit < 32
+
+  defp record_checklist_bit(quest, objective, index, bit) do
+    if valid_bit?(bit) and Info.checklist?(objective) do
+      checklist = Map.get(quest, :checklist, %{})
+      Map.put(quest, :checklist, Map.update(checklist, index, 1 <<< bit, &(&1 ||| 1 <<< bit)))
+    else
+      quest
+    end
   end
 
   @doc "Did `ref` already advance objective `objective_id` of `quest`, not longer ago than its period?"
@@ -590,9 +666,9 @@ defmodule BezgelorWorld.Quest.QuestLog do
     |> then(fn {log, events} -> {:ok, log, events} end)
   end
 
-  defp quest_objective_update(quest, info, match?, progress_fun, unit_key \\ nil)
+  defp quest_objective_update(quest, info, match?, progress_fun, unit_key \\ nil, checklist_bit \\ nil)
 
-  defp quest_objective_update(%{state: @accepted} = quest, info, match?, progress_fun, unit_key) do
+  defp quest_objective_update(%{state: @accepted} = quest, info, match?, progress_fun, unit_key, checklist_bit) do
     objectives = Enum.with_index(info.objectives)
 
     # Reverse index order, so that sequential steps aren't completed by the same action.
@@ -618,7 +694,8 @@ defmodule BezgelorWorld.Quest.QuestLog do
           true ->
             quest = %{quest | objectives: List.replace_at(quest.objectives, index, new)}
             quest = if unit_key == nil, do: quest, else: use_unit(quest, objective.id, unit_key)
-            {quest, events ++ [objective_packet(quest, index, new)]}
+            quest = record_checklist_bit(quest, objective, index, checklist_bit)
+            {quest, events ++ [objective_packet(quest, objective, index)]}
         end
       end)
 
@@ -637,7 +714,7 @@ defmodule BezgelorWorld.Quest.QuestLog do
   end
 
   # Achieved quests don't progress.
-  defp quest_objective_update(quest, _info, _match?, _progress_fun, _unit_key), do: {quest, []}
+  defp quest_objective_update(quest, _info, _match?, _progress_fun, _unit_key, _checklist_bit), do: {quest, []}
 
   defp use_unit(quest, objective_id, ref) do
     key = ref_key(ref)
@@ -685,7 +762,7 @@ defmodule BezgelorWorld.Quest.QuestLog do
         if follows?.(o) and not complete?(o, Enum.at(quest.objectives, i)) do
           max = Info.max_progress(o)
           quest = %{quest | objectives: List.replace_at(quest.objectives, i, max)}
-          {quest, events ++ [objective_packet(quest, i, max)]}
+          {quest, events ++ [objective_packet(quest, o, i)]}
         else
           {quest, events}
         end
@@ -710,7 +787,7 @@ defmodule BezgelorWorld.Quest.QuestLog do
       if previous_done? and ObjectiveRules.paired_event?(o) and not complete?(o, Enum.at(quest.objectives, i)) do
         max = Info.max_progress(o)
         quest = %{quest | objectives: List.replace_at(quest.objectives, i, max)}
-        {quest, events ++ [objective_packet(quest, i, max)]}
+        {quest, events ++ [objective_packet(quest, o, i)]}
       else
         {quest, events}
       end
@@ -1005,7 +1082,7 @@ defmodule BezgelorWorld.Quest.QuestLog do
         for(q <- sorted, q.state in @inactive_states, do: %{quest_id: q.id, state: q.state}),
       active:
         for q <- sorted, q.state in @active_states do
-          %{quest_id: q.id, state: q.state, flags: q.flags, objectives: q.objectives, timer: 0}
+          %{quest_id: q.id, state: q.state, flags: q.flags, objectives: wire_objectives(q), timer: 0}
         end
     }
   end
@@ -1026,12 +1103,30 @@ defmodule BezgelorWorld.Quest.QuestLog do
   defp state_change(quest),
     do: {:send, %ServerQuestStateChange{quest_id: quest.id, state: quest.state}}
 
-  defp objective_packet(quest, index, progress),
+  # The progress the client reads (a checklist's is a bitmask, `wire_progress/3`).
+  defp objective_packet(quest, objective, index),
     do:
       {:send,
        %ServerQuestObjectiveUpdate{
          quest_id: quest.id,
          objective_index: index,
-         completed: progress
+         completed: wire_progress(quest, objective, index)
        }}
+
+  defp wire_objectives(quest) do
+    case Info.get(quest.id) do
+      {:ok, info} ->
+        quest.objectives
+        |> Enum.with_index()
+        |> Enum.map(fn {progress, index} ->
+          case Enum.at(info.objectives, index) do
+            nil -> progress
+            objective -> wire_progress(quest, objective, index)
+          end
+        end)
+
+      :error ->
+        quest.objectives
+    end
+  end
 end

@@ -397,6 +397,26 @@ defmodule BezgelorWorld.Quest.Info do
   @doc "The progress at which the objective is complete."
   def max_progress(objective), do: if(dynamic?(objective), do: 1000, else: objective.count)
 
+  # QuestObjectiveType values the client keeps as a checklist (WildStar64.exe 1.7.8.16042,
+  # FUN_1405517a0: types 10, 13, 14 ActivateTargetGroupChecklist and 18 TalkToTargetGroup
+  # always; 27 and 28 only for some data, left out here).
+  @checklist_types [10, 13, 14, 18]
+
+  @doc """
+  Does the client read this objective's progress as a checklist: a bitmask with one bit
+  per unit, the unit's `QuestChecklistIdx` (ServerEntityCreate)? For these objectives the
+  client shows the number of set bits as the progress (FUN_1406113b0 calls the objective's
+  vtable +0x48, which counts the bits of the value at +0x1c, 0x140575a90) and a unit's own
+  bit says whether that unit is done (prerequisite type 94, FUN_14049f5b0 ->
+  FUN_140611680: `progress & (1 << idx)` for `idx` < 32). A plain count of 1 sets bit 0:
+  every unit with index 0 looks done.
+  """
+  @spec checklist?(objective()) :: boolean()
+  def checklist?(objective), do: objective.type in @checklist_types
+
+  @doc false
+  def checklist_types, do: @checklist_types
+
   # Round a float to single precision (C# float arithmetic).
   defp f32(value) do
     <<f::float-32>> = <<value::float-32>>

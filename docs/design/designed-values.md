@@ -1266,8 +1266,31 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   path mission target, no quest it gives that they have not taken. It is shown
   again when that changes (accept, abandon, complete) or its next life begins.
   Relog or a
-  zone change shows it again until it is pressed. Where: `zone/instance.ex`
+  zone change shows it again until it is pressed. A unit whose checklist bit
+  is set in the player's progress is not hidden: the client shows it done by
+  itself (below). Where: `zone/instance.ex`
   `hide_spent_unit/3`, `protocol/creature_view.ex`. Status: designed.
+- **A checklist objective's progress is a bitmask on the wire** (reports 20
+  and 21, "Lighting the Way" 6780): for QuestObjectiveType 10, 13, 14 and 18
+  the client keeps the progress as one bit per unit, the unit's
+  QuestChecklistIdx from ServerEntityCreate (WildStar64.exe 1.7.8.16042:
+  FUN_1405517a0 picks the types; prerequisite type 94, FUN_14049f5b0 ->
+  FUN_140611680, tests `progress & (1 << idx)` on the unit; the display count
+  is the number of set bits, objective vtable +0x48 = 0x140575a90). The
+  server keeps its count and sends the mask of the units that advanced the
+  objective; progress without such a unit (a script, completion with the
+  quest) adds bits from 31 down. Two units with the same index still count
+  apart (the high-bit fill keeps the client's count right). Where:
+  `quest/quest_log.ex` `wire_progress/3`, `zone/player_quests.ex`
+  `checklist_shown?/3`. Status: reference (client) for the mask; designed
+  for the fill and for units that share an index.
+- **Checklist units without a captured index get distinct ones**: where every
+  spawn of a checklist objective's units in a world reads index 0 (imported
+  zones without the column, e.g. the twelve Signal Flares 26016 of Levian
+  Bay), the zone numbers them 0, 1, 2, ... in spawn id order (255, "none",
+  past 32). Which unit had which bit in retail is unknown; any distinct
+  numbering behaves the same. Where: `quest/checklist_index.ex`,
+  `zone/creatures.ex` `world_spawn_defs/1`. Status: derived.
 - **A unit's activation counts when its activate spell succeeds** (not when
   ClientActivateUnitCast arrives): the Activate effect (0x07) of a player's
   spell on a creature credits it, whichever way the spell was cast (the
