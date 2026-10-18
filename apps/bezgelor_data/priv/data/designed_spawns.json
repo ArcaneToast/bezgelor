@@ -8750,6 +8750,30 @@
   },
   {
    "world_id": 51,
+   "creature_id": 17553,
+   "position": [
+    5221.381,
+    -921.113,
+    -2639.588
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1037,
+   "display_info": 26104,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 15,
+   "respawn_time_ms": 0,
+   "quest_id": 5136,
+   "role": "giver",
+   "basis": "quest 5136 giver inside WorldZone 1037 (accept prerequisite 7228): at the first objective marker inside it (WorldLocation2 13331)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
    "creature_id": 20787,
    "position": [
     4266.375,
@@ -12421,6 +12445,78 @@
    "provenance": "derived"
   },
   {
+   "world_id": 990,
+   "creature_id": 71088,
+   "position": [
+    -758.414,
+    -904.556,
+    -2282.9
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1417,
+   "display_info": 25810,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 5,
+   "respawn_time_ms": 0,
+   "quest_id": 10075,
+   "role": "giver",
+   "basis": "quest 10075 giver inside WorldZone 1414 (accept prerequisite 15514): at the receiver location (WorldLocation2 50334)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 990,
+   "creature_id": 71086,
+   "position": [
+    -758.816,
+    -904.556,
+    -2281.4
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1417,
+   "display_info": 29211,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 5,
+   "respawn_time_ms": 0,
+   "quest_id": 10076,
+   "role": "giver",
+   "basis": "quest 10076 giver inside WorldZone 1414 (accept prerequisite 15514): at the receiver location (WorldLocation2 50334)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 990,
+   "creature_id": 71085,
+   "position": [
+    -759.914,
+    -904.556,
+    -2280.302
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1417,
+   "display_info": 29463,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 5,
+   "respawn_time_ms": 0,
+   "quest_id": 10077,
+   "role": "giver",
+   "basis": "quest 10077 giver inside WorldZone 1414 (accept prerequisite 15514): at the receiver location (WorldLocation2 50334)",
+   "provenance": "derived"
+  },
+  {
    "world_id": 1061,
    "creature_id": 58486,
    "position": [
@@ -13213,6 +13309,78 @@
    "provenance": "derived"
   },
   {
+   "world_id": 1387,
+   "creature_id": 71137,
+   "position": [
+    -3820.92,
+    -980.217,
+    -6055.97
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1411,
+   "display_info": 30058,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 5,
+   "respawn_time_ms": 0,
+   "quest_id": 10088,
+   "role": "giver",
+   "basis": "quest 10088 giver inside WorldZone 1304 (accept prerequisite 15516): at the receiver location (WorldLocation2 50341)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1387,
+   "creature_id": 71138,
+   "position": [
+    -3821.799,
+    -980.217,
+    -6053.849
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1411,
+   "display_info": 30060,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 5,
+   "respawn_time_ms": 0,
+   "quest_id": 10089,
+   "role": "giver",
+   "basis": "quest 10089 giver inside WorldZone 1304 (accept prerequisite 15516): at the receiver location (WorldLocation2 50341)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1387,
+   "creature_id": 71139,
+   "position": [
+    -3823.143,
+    -980.217,
+    -6053.072
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1411,
+   "display_info": 30061,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 5,
+   "respawn_time_ms": 0,
+   "quest_id": 10090,
+   "role": "giver",
+   "basis": "quest 10090 giver inside WorldZone 1304 (accept prerequisite 15516): at the receiver location (WorldLocation2 50341)",
+   "provenance": "derived"
+  },
+  {
    "world_id": 1634,
    "creature_id": 33803,
    "position": [
@@ -13353,10 +13521,40 @@
    "reason": "no receiver location in Quest2, and no other source row"
   },
   {
+   "creature_id": 16622,
+   "role": "giver",
+   "quest_id": 4969,
+   "reason": "no place inside zone 1083 the accept prerequisite names"
+  },
+  {
    "creature_id": 18876,
    "role": "activate",
    "quest_id": 4944,
    "reason": "objective 6989 needs a top-up to 3 but has no map marker in a world the server spawns"
+  },
+  {
+   "creature_id": 23896,
+   "role": "giver",
+   "quest_id": 5504,
+   "reason": "no place inside zone 1321 the accept prerequisite names"
+  },
+  {
+   "creature_id": 23897,
+   "role": "giver",
+   "quest_id": 5505,
+   "reason": "no place inside zone 1321 the accept prerequisite names"
+  },
+  {
+   "creature_id": 23898,
+   "role": "giver",
+   "quest_id": 5506,
+   "reason": "no place inside zone 1321 the accept prerequisite names"
+  },
+  {
+   "creature_id": 23904,
+   "role": "giver",
+   "quest_id": 5507,
+   "reason": "no place inside zone 1321 the accept prerequisite names"
   },
   {
    "creature_id": 24982,
@@ -13405,6 +13603,12 @@
    "role": "receiver",
    "quest_id": 5905,
    "reason": "no receiver location in Quest2, and no other source row"
+  },
+  {
+   "creature_id": 28944,
+   "role": "giver",
+   "quest_id": 6438,
+   "reason": "no place inside zone 1477 the accept prerequisite names"
   },
   {
    "creature_id": 30903,

@@ -13,6 +13,11 @@ where the quest says they are, from the client's own tables:
   * givers: the receiver location of the quest it is given after (the chain
     rule), else its own quest's receiver location when the giver is the receiver
     too, else the first objective's marker;
+  * a giver whose quest's accept prerequisite is an InSubZone (type 26, Equal)
+    condition on a zone the giver does not stand in: a second spawn inside that
+    zone, at the quest's receiver location (when it is the receiver too), else
+    the receiver location of the quest it follows, else the first objective's
+    marker there;
   * path mission targets (Assassinate, Demolition, Rescue, SWAT, Explorer
     ActivateChecklist): the mission's own location rows (PathMission
     worldLocation2Id00-03);
@@ -123,6 +128,7 @@ def main():
     objectives = {o['ID']: o for o in load('quest_objectives.json')}
     groups = {g['ID']: g for g in load('TargetGroup.json')}
     wl = {w['ID']: w for w in load('world_locations.json')}
+    prerequisites = {p['ID']: p for p in load('prerequisites.json')}
 
     # Spawns the server makes: creatures, and the object kinds Zone.Creatures
     # spawns (8, 12, 19, 14, and HarvestUnits quests are about, which count as
@@ -511,6 +517,16 @@ def main():
             return
         unplaced.append({'creature_id': cid, 'role': role, 'quest_id': quest_id, 'reason': reason})
 
+    def zone_inside(area, zone_id):
+        """Is WorldZone `area` `zone_id` or one of its descendants (through parent_zone_id)?"""
+        seen = 0
+        while area in zone_rows and seen < 12:
+            if area == zone_id:
+                return True
+            area = zone_rows[area].get('parent_zone_id')
+            seen += 1
+        return area == zone_id
+
     def place_missing_creatures():
         before = len(out)
         # The audit names a quest when *none* of the creature it needs has a spawn, not when one
@@ -601,6 +617,66 @@ def main():
     for _ in range(6):
         if one_pass() == 0:
             break
+
+    # The giver must stand in the zone the quest's accept prerequisite names (#qzc). A quest
+    # can be offered in more than one zone (the Crimson Isle and Levian Bay copies of the same
+    # quest, which exclude each other): its giver's spawn in the other zone leaves the player
+    # unable to meet an InSubZone (type 26, Equal) condition on the zone the copy is in. When
+    # none of a quest's givers has a spawn (captured or designed) whose WorldZone is Z or inside
+    # Z, each giver that lacks one gets a second spawn inside Z: at the quest's receiver
+    # location (when the giver is the receiver too), else at the receiver location of the quest
+    # it follows, else at the quest's first objective marker there; with none of those, the
+    # giver is listed unplaced. The client's Prerequisite rows are read like the other tables
+    # (prerequisites.json).
+    def prerequisite_zones(q):
+        p = prerequisites.get(q.get('prerequisiteId') or 0)
+        if not p:
+            return []
+        return list(dict.fromkeys(
+            p.get('value%d' % i) for i in range(3)
+            if p.get('prerequisiteTypeId%d' % i) == 26 and p.get('prerequisiteComparisonId%d' % i) == 1 and p.get('value%d' % i)))
+
+    def giver_spawn_areas(cid):
+        # The captured spawns and the designed ones this run has made so far, per world.
+        return list(spawn_areas.get(cid, [])) + [(e['world_id'], e['area_id']) for e in out if e['creature_id'] == cid]
+
+    def place_zone_givers():
+        before = len(out)
+        for qid in sorted(quests):
+            q = quests[qid]
+            if (q['conLevel'] > MAX_LEVEL or q['type'] == 5 or q.get('questRepeatPeriodEnum', 0) != 0
+                    or (q.get('flags', 0) & 0x80000) or not quest_in_sweep_scope(qid, q)):
+                continue
+            qgiv = [c for c in givers.get(qid, []) if c in creatures and c not in TRAINING_ROOM]
+            if not qgiv:
+                continue
+            for zone in prerequisite_zones(q):
+                if any(zone_inside(area, zone) for c in qgiv for _w, area in giver_spawn_areas(c)):
+                    continue
+                for cid in qgiv:
+                    if any(zone_inside(area, zone) for _w, area in giver_spawn_areas(cid)):
+                        continue
+                    sources = []
+                    recv = wl.get(q.get('WorldLocation2IdReceiver', 0))
+                    if cid in receivers.get(qid, []) and recv and zone_inside(recv['worldZoneId'], zone):
+                        sources.append((recv, 'at the receiver location (WorldLocation2 %d)' % recv['ID']))
+                    preq = quests.get(q.get('preq_quest0') or 0)
+                    if preq:
+                        ploc = wl.get(preq.get('WorldLocation2IdReceiver', 0))
+                        if ploc and zone_inside(ploc['worldZoneId'], zone):
+                            sources.append((ploc, 'at the receiver location of the quest it follows, %d (WorldLocation2 %d)' % (preq['ID'], ploc['ID'])))
+                    marker = next((m for o in quest_objectives(q) for m in markers(o) if zone_inside(m['worldZoneId'], zone)), None)
+                    if marker:
+                        sources.append((marker, 'at the first objective marker inside it (WorldLocation2 %d)' % marker['ID']))
+                    if not sources:
+                        mark_unplaced(cid, 'giver', qid, 'no place inside zone %d the accept prerequisite names' % zone)
+                        continue
+                    m, where = sources[0]
+                    place_on(m['worldId'], cid, [m], 0, 1, qid, 'giver',
+                             'quest %d giver inside WorldZone %d (accept prerequisite %d): %s' % (qid, zone, q['prerequisiteId'], where), 0)
+        return len(out) - before
+
+    place_zone_givers()
 
     # Soldier holdouts whose beacon (the unit the player presses F on to start the
     # event) the captures lack: the beacon stands at the mission's location

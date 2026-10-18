@@ -1650,6 +1650,24 @@ and why.
   that range), so where the marker's radius is under 6 the ring can sit a few
   units outside it; the client radius is a generous hint, and the earlier
   placements did the same.
+- **A giver must stand in the zone its quest's accept prerequisite names**
+  (2026-10-17, `:prerequisites` at accept for Levian Bay 10088-10090): some
+  quests exist as per-zone copies that exclude each other (Crimson Isle's 10084
+  and Levian Bay's 10088-10090 share the giver Scientist Trinix 71137), so a
+  giver placed for the copy in one zone leaves the player unable to meet the
+  copy's InSubZone condition (Prerequisite type 26, comparison 1 Equal, `value`
+  the WorldZone) in the other. When no giver of a quest has a spawn (captured
+  or designed) whose area is the prerequisite's zone or inside it (through
+  `parent_zone_id`), each giver that lacks one gets a second spawn inside that
+  zone, at the first of: the quest's receiver location when the giver is the
+  receiver too and that WorldLocation2's `worldZoneId` is inside the zone; the
+  receiver location of the quest it follows (`preq_quest0`) when inside; the
+  quest's first objective marker inside; with none, the giver is listed under
+  `unplaced` (`no place inside zone Z the accept prerequisite names`). The new
+  spawn's `area_id` is the WorldLocation2's `worldZoneId`. Basis: the server's
+  own InSubZone check (`spell/prerequisite.ex`) reads the unit's WorldZone
+  through the parent chain, so that is where the client lets the quest be
+  accepted. Status: designed.
 - **An activation objective is topped up to its `count` on its own markers**
   (2026-10-17, the coverage audit's `target_too_few_spawns`): a used unit
   counts once until it respawns, so to have `count` distinct units alive the

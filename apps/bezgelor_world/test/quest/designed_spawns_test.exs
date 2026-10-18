@@ -167,6 +167,41 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
     assert 32_560 in DesignedSpawns.creature_ids(22)
   end
 
+  test "a giver stands in the zone its quest's accept prerequisite names (Levian Bay 10088-10090: Trinix 71137 at WorldLocation2 50341)" do
+    # Quest 10088's prerequisite 15516 is InSubZone (26, Equal) on WorldZone 1304 (Levian Bay);
+    # Trinix's only other spawn is the Crimson Isle copy's (10084) receiver location.
+    levian = Enum.filter(DesignedSpawns.for_world(1387), &(&1.creature_id == 71_137))
+    assert [%{label: label, position: [x, _y, z]}] = levian
+    assert label =~ "giver inside WorldZone 1304 (accept prerequisite 15516)"
+    assert label =~ "receiver location (WorldLocation2 50341)"
+    assert_in_delta x, -3820.92, 0.01
+    assert_in_delta z, -6055.97, 0.01
+
+    # still on Crimson Isle for its own copy
+    assert [%{world_id: 870}] =
+             Enum.filter(DesignedSpawns.for_world(870), &(&1.creature_id == 71_137))
+
+    # the new spawn's area is inside the prerequisite's zone (through parent_zone_id)
+    assert {:ok, %{parent_zone_id: 1305}} = Store.get(:zones, 1411)
+    assert {:ok, %{parent_zone_id: 1304}} = Store.get(:zones, 1305)
+  end
+
+  test "a giver the accept prerequisite's zone has no place for is listed unplaced, not guessed" do
+    unplaced = designed_unplaced()
+
+    # 4969 (Algoroc) names WorldZone 1083, and 16622 stands only in worlds 51 and 426;
+    # neither its receiver location, the quest it follows nor an objective marker lies in 1083.
+    assert %{"creature_id" => 16_622, "role" => "giver", "quest_id" => 4969, "reason" => reason} =
+             Enum.find(unplaced, &(&1["creature_id"] == 16_622 and &1["quest_id"] == 4969))
+
+    assert reason =~ "no place inside zone 1083"
+  end
+
+  defp designed_unplaced do
+    path = Path.join(:code.priv_dir(:bezgelor_data), "data/designed_spawns.json")
+    path |> File.read!() |> Jason.decode!() |> Map.fetch!("unplaced")
+  end
+
   test "an activation objective is topped up to its count on its own marker (6170: 4 units of 16655)" do
     # One captured unit of Pure Loftite Vein (16655) plus the three designed on objective 6170's
     # single marker (WorldLocation2 20373); together the four distinct units the count needs.
