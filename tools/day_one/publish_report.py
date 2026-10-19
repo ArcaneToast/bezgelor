@@ -172,7 +172,6 @@ def convert(run, date, command, commit):
         "time_budget_s": config.get("time_budget_s"),
         "oracle": config.get("oracle"),
         "config": {"oracle": config.get("oracle"), "bot_revision": config.get("bot_revision")},
-        "bot_revision": config.get("bot_revision"),
         "runtime_s": run.get("runtime_s"),
         "result": run.get("result"),
         "final_level": character.get("level"),
