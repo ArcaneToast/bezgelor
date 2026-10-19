@@ -54,6 +54,12 @@
     "areas"
    ]
   },
+  "quest_starter_drops.json": {
+   "area": "Quests: Starter item drops",
+   "sections": [
+    "drops"
+   ]
+  },
   "eldan_teleporters.json": {
    "area": "Open world and spawns: Eldan Teleporters",
    "sections": [

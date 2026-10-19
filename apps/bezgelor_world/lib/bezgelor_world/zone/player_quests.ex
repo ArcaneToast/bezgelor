@@ -326,22 +326,84 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   faster quest progression", Carbine patch 02/03/2015): the creature's
   XpMultiplier rounded (a Superior 2, a Prime 3), never more than the
   objective still needs.
+
+  A kill also drops a quest's starter item when the creature is one of its
+  droppers (`BezgelorData.Store.quest_starter_drops/1`): the item that starts a
+  quest with no giver is a trophy the creature carries (a designed value,
+  docs/design/designed-values.md, "Quest starter drops"). It drops once, only
+  while the player has neither the item in the bags nor the quest in the log
+  (a Completed quest counts as in the log unless it is repeatable).
   """
   @spec quest_drops(map(), non_neg_integer()) :: [{non_neg_integer(), pos_integer()}]
   def quest_drops(info, creature_id) do
     groups = Relations.target_groups(creature_id)
 
-    for {quest, info_q} <- accepted_quests(log(info)),
-        {o, index} <- Enum.with_index(info_q.objectives),
-        o.type == @collect_item and o.target_group != 0 and o.target_group in groups,
-        Enum.at(quest.objectives, index, 0) < o.count,
-        uniq: true,
-        do: {o.data, min(drop_count(creature_id), o.count - Enum.at(quest.objectives, index, 0))}
+    collect =
+      for {quest, info_q} <- accepted_quests(log(info)),
+          {o, index} <- Enum.with_index(info_q.objectives),
+          o.type == @collect_item and o.target_group != 0 and o.target_group in groups,
+          Enum.at(quest.objectives, index, 0) < o.count,
+          uniq: true,
+          do: {o.data, min(drop_count(creature_id), o.count - Enum.at(quest.objectives, index, 0))}
+
+    Enum.uniq(collect ++ starter_drops(info, creature_id))
+  end
+
+  # The starter items of the quests creature `creature_id` drops (one of each).
+  defp starter_drops(info, creature_id) do
+    case BezgelorData.Store.quest_starter_drops(creature_id) do
+      [] ->
+        []
+
+      starter ->
+        log = log(info)
+        held = held_items(info)
+
+        for {quest_id, item_id} <- starter,
+            starter_wanted?(log, quest_id),
+            not MapSet.member?(held, item_id),
+            do: {item_id, 1}
+    end
+  end
+
+  # The player can still take the quest: it is not in the log, or it is Completed and repeatable.
+  defp starter_wanted?(log, quest_id) do
+    case QuestLog.quest_state(log, quest_id) do
+      nil ->
+        true
+
+      state ->
+        state == QuestLog.state(:completed) and repeatable?(quest_id)
+    end
+  end
+
+  defp repeatable?(quest_id) do
+    case Info.get(quest_id) do
+      {:ok, info_q} -> Info.repeat_period(info_q) != 0
+      :error -> false
+    end
   end
 
   # 1 for creatures of ordinary rank, more for the tougher ones (see `quest_drops/2`).
   defp drop_count(creature_id) do
     max(1, round(BezgelorWorld.CreatureProperties.property(creature_id, 1, 131)))
+  end
+
+  # Whether the player holds `item_id` in the bags (read only when an accept asks: a quest with a
+  # starter item, `QuestLog.check_starter/2`).
+  defp holds_item?(info, item_id) do
+    case character_id(info) do
+      nil -> false
+      id -> Inventory.item_count(Inventory.load(id), item_id) > 0
+    end
+  end
+
+  # The item ids in the player's bags.
+  defp held_items(info) do
+    case character_id(info) do
+      nil -> MapSet.new()
+      id -> id |> Inventory.load() |> Inventory.items() |> MapSet.new(& &1.item_id)
+    end
   end
 
   @doc """
@@ -743,6 +805,8 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
       faction: Map.get(character, :faction_id),
       meets_prerequisite: &Prerequisite.met?(&1, unit),
       communicator_offers?: &Communicator.offers?(&1, communicator_player(info, unit)),
+      # Whether the player holds an item in the bags: a quest started by an item is accepted with it held.
+      holds_item?: &holds_item?(info, &1),
       item: nil,
       # Accepted from another player's share (no quest giver needed).
       shared: Map.get(ctx, :shared, false),

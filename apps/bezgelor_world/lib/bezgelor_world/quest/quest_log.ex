@@ -252,6 +252,9 @@ defmodule BezgelorWorld.Quest.QuestLog do
     * `:level`, `:race`, `:class`, `:faction` - the player
     * `:meets_prerequisite` - `fn prerequisite_id -> boolean end`
     * `:item` - the item the quest was started from (`%{quest2_id_activation: id}`), or nil
+    * `:holds_item?` - `fn item_id -> boolean end`: whether the player holds the item in the bags. A
+      quest with starter items (`Info.starter_items/1`) is accepted while one of them is held, with
+      no giver near
     * `:shared` - accepted from another player's share (no quest giver needed)
     * `:now` - `DateTime`
   """
@@ -295,6 +298,21 @@ defmodule BezgelorWorld.Quest.QuestLog do
   # Shared by another player (BezgelorWorld.Group.QuestShare): no giver needed.
   defp check_starter(_info, %{shared: true}), do: :ok
 
+  # A quest started by an item (Item2 `quest2IdActivation`, `Info.starter_items/1`) has no
+  # Creature2 giver: the player who holds the item has it (`ctx.holds_item?`, the bags). The
+  # client opens the quest dialog itself when the item is used (`ItemUseHandler` answers
+  # `:quest_item`) and then sends ClientQuestAccept; the prerequisites still gate it below.
+  defp check_starter(%{__struct__: Info} = info, ctx) do
+    if starter_held?(info, ctx), do: :ok, else: check_giver(info, ctx)
+  end
+
+  defp check_starter(info, ctx), do: check_giver(info, ctx)
+
+  defp starter_held?(info, ctx) do
+    holds? = Map.get(ctx, :holds_item?, fn _ -> false end)
+    Enum.any?(Info.starter_items(info), fn {item_id, _count} -> holds?.(item_id) end)
+  end
+
   # The player must see a quest giver, or have been offered the quest by a
   # communicator call (NexusForever: "in range of a quest giver or eligible for
   # a communicator message that starts the quest"): the quest is Mentioned, or
@@ -306,7 +324,7 @@ defmodule BezgelorWorld.Quest.QuestLog do
   # Beachhead; bez-996), so the client's direct ClientQuestAccept was refused
   # with :no_quest_giver. The prerequisites still gate it (a task shown greyed
   # out isn't acceptable; meets_prerequisites? runs after this).
-  defp check_starter(%{__struct__: Info} = info, ctx) do
+  defp check_giver(%{__struct__: Info} = info, ctx) do
     visible = Map.get(ctx, :visible_creatures, MapSet.new())
     offers? = Map.get(ctx, :communicator_offers?, fn _ -> false end)
 

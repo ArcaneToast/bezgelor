@@ -1147,6 +1147,20 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
 
 ## Quests
 
+- **Quest starter drops: an item that starts a quest drops from the creature the quest names or an archived
+  page sees dropping it, once, while the quest is not taken.** 131 quests have a starter item (Quest2
+  `preq_item` whose Item2 `quest2IdActivation` is the quest) and no creature gives them; the item is the
+  trophy the quest text describes ("You've recovered a Soul Stone from Gloomstone's pile of rubble"). No
+  client table says what drops it, so `tools/quest_starter_drops.py` writes
+  `apps/bezgelor_data/priv/data/quest_starter_drops.json`: an archived Jabbithole NPC page's drop list holds the
+  item (provenance `reference`, the page in `basis`), else the `$(creature=N)` ids in the quest's text minus its
+  givers and receivers (`derived`); the rest are `unplaced` with the reason. A kill of a listed creature gives
+  the item (count 1, whatever the creature's rank) when the player has neither the item in the bags nor the
+  quest in the log, a Completed quest counting as in the log unless it repeats. Where:
+  `zone/player_quests.ex` `quest_drops/2`, `starter_drops/2`; `quest/quest_log.ex` `check_starter/2` accepts
+  such a quest while its starter item is held (`ctx.held_items`); `BezgelorData.Store.quest_starter_drops/1`.
+  Status: designed (to tune: whether retail made every trophy a guaranteed drop the first time).
+
 - **An account currency quest reward (Quest2Reward type 7) is added to the account's balance when the quest is
   turned in, inside the turn-in's database transaction, and told to the client by ServerAccountCurrencyGrant**
   (#384). Retail's amounts are the table's (`objectId` an AccountCurrencyType, `objectAmount` the amount); what is

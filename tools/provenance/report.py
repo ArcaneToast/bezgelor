@@ -330,6 +330,7 @@ SUB_INTRO = {
     'Retail facts (ground truth)': 'Facts harvested from archived retail sources; see [ground-truth-reconciliation.md](ground-truth-reconciliation.md).',
     'Path missions': 'Soldier holdouts, Scientist scans and Soldier missions.',
     'Area objectives': 'Quest objectives whose area we placed.',
+    'Starter item drops': 'The creature that drops the item which starts a quest with no giver.',
     'Battlegrounds': 'Public events of the battlegrounds.',
     'Warplots and arenas': 'The plug lists of warplots.',
     'Loot': 'Drop pools.',

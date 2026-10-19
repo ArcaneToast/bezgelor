@@ -126,6 +126,8 @@ defmodule BezgelorData.Store do
     :quest_hubs,
     # Quest-gated items nothing supplies, by the quest that makes them usable
     :quest_activation_items,
+    # The creature that drops a quest's starter item, by creature (designed)
+    :quest_starter_drops,
     # NPC/Vendor data
     :npc_vendors,
     :vendor_inventories,
@@ -631,6 +633,20 @@ defmodule BezgelorData.Store do
   @doc "Every speed pad and holoring record."
   @spec list_speed_pads() :: [map()]
   def list_speed_pads, do: list(:speed_pads)
+
+  @doc """
+  The quest starter items creature `creature_id` drops, as `[{quest_id, item_id}]`, sorted: the
+  quests whose item starts them (`Quest.Info.starter_items/1`) and whose dropping creature this
+  creature is. `[]` when it drops none. A designed set (`priv/data/quest_starter_drops.json`;
+  docs/design/designed-values.md, "Quest starter drops").
+  """
+  @spec quest_starter_drops(non_neg_integer()) :: [{non_neg_integer(), non_neg_integer()}]
+  def quest_starter_drops(creature_id) do
+    case get(:quest_starter_drops, creature_id) do
+      {:ok, %{drops: drops}} -> drops
+      _ -> []
+    end
+  end
 
   @doc """
   Get warplot plugs by category.
@@ -2432,6 +2448,8 @@ defmodule BezgelorData.Store do
       # Hoverboard speed pads and holorings (designed, BezgelorWorld.Zone.SpeedPads)
       fn -> load_speed_pads() end,
       fn -> load_spell_effect_overrides() end,
+      # The creature that drops a quest's starter item (designed)
+      fn -> load_quest_starter_drops() end,
       # Spawn data
       fn -> load_creature_spawns() end,
       # Quest data
@@ -3064,6 +3082,32 @@ defmodule BezgelorData.Store do
 
       {:error, reason} ->
         Logger.warning("Failed to load speed pads: #{inspect(reason)}")
+    end
+  end
+
+  # Quest starter drops (designed): creature id -> [{quest_id, item_id}]. One creature can drop the
+  # starter item of several quests, so the table is keyed by the creature and holds the list.
+  defp load_quest_starter_drops do
+    table_name = table_name(:quest_starter_drops)
+    :ets.delete_all_objects(table_name)
+
+    case load_json_raw(DataDir.resolve("quest_starter_drops.json")) do
+      {:ok, data} ->
+        drops =
+          for entry <- Map.get(data, :drops, []),
+              creature_id <- Map.get(entry, :creature_ids, []),
+              quest_id = Map.get(entry, :quest_id),
+              item_id = Map.get(entry, :item_id),
+              reduce: %{} do
+            acc -> Map.update(acc, creature_id, [{quest_id, item_id}], &[{quest_id, item_id} | &1])
+          end
+
+        tuples = for {creature_id, list} <- drops, do: {creature_id, %{drops: Enum.sort(list)}}
+        :ets.insert(table_name, tuples)
+        Logger.debug("Loaded quest starter drops for #{length(tuples)} creatures")
+
+      {:error, reason} ->
+        Logger.warning("Failed to load quest starter drops: #{inspect(reason)}")
     end
   end
 
