@@ -138,8 +138,35 @@ Within each area the most gameplay-relevant entries come first.
   (data value, behaviour ours).
 - **ProxyRandomExclusive:** weighted pick, so the Spellslinger auto-attack is
   50/50 Pistol Shot 1 / 2. Where: `spell/support_effects.ex`. Status: designed.
-- **ModifySpellCooldown** modes: 0 sets remaining cooldown to value x full, 2
-  adds value ms. Where: `spell/support_effects.ex`. Status: designed.
+- **ModifySpellCooldown** modes and selectors, as the client applies the effect
+  (WildStar64.exe 1.7.8.16042: factory 0x140718120 case 0x49, init 0x1405d9850
+  copying dataBits00-03, apply 0x1405d9930 -> 0x14046b7f0 -> 0x14046b920; the
+  action bar's copy 0x1405a7380). Each of the unit's running cooldowns that the
+  selector (dataBits00, with dataBits01) matches gets a new remaining time from
+  the mode (dataBits02) and the float dataBits03 `v`. Selector 0 its Spell4Base
+  (any tier), 1 its Spell4 id (the two fields Lua `Spell:GetBaseSpellId`
+  0x1405e96a0 and `Spell:GetId` 0x1405e95f0 read), 2 a spell group it is in, 3
+  one of its shared cooldown ids (Spell4 spellCoolDownId00-02; that the three
+  values the client reads are these columns is derived from the data: of the 68
+  rows, 46 name ids only spellCoolDownId00-02 use, 17 ids only
+  spellCoolDownIdGlobal uses and 5 ids used as both; every row naming a global
+  one has a duration or flags 0x2, and all 13 rows with neither name ids of the
+  00-02 columns). Mode
+  0 `remaining x v` but never longer, 1 `remaining x v`, 2 `remaining + v` (at
+  least 0), 3 `v` ms. The developers' test spells agree: 29213 "Reduces Spell
+  Group by 50%" (2, mode 1, 0.5), 29214 "Reduces 29212 by 30 seconds" (1, 2,
+  -30000), 29215 "Sets 29212 to 5s" (1, 3, 5000), 29216 "Reduce GCD by 50%" (3,
+  0, 0.5, for 10 s). Surged Charged Shot: C1 sets 0 s, the second stage 4 s. Rows
+  (selector, mode): 0/0 53, 0/2 37, 0/3 178, 1/0 11, 1/2 22, 1/3 47, 2/0 10,
+  2/1 13, 2/2 76, 2/3 6, 3/0 26, 3/2 10, 3/3 32, and one malformed row (29191,
+  mode 219). The new cooldowns are sent after ServerSpellGo, since the client
+  applies the effect itself when the Go lists it. Not yet modelled: a row with a
+  duration or Spell4Effects flags 0x2 (Well Equipped, Stalwart, Technician,
+  timed GCD reductions) also stays on the unit while it lasts and changes
+  cooldowns as they start (0x14046a890, also used by `Spell:GetCooldownTime`);
+  global cooldowns aren't matched by selector 3. Where:
+  `spell/cooldown_modifier.ex`, `spell/caster.ex` `modify_cooldowns/3`. Status:
+  from the client (modes, selectors 0-2), derived (selector 3's columns).
 - **Spell search margin: 20 units** beyond a telegraph's radius when
   collecting candidate targets. Where: `spell/caster.ex` `@search_margin`.
   Status: designed, to tune.

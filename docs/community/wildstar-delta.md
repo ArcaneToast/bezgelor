@@ -110,14 +110,14 @@ How fights, spells, abilities and classes behave. The client gives us the spell,
 
 ### Combat and classes: chosen in code
 
-169 entries in the [designed-values register](../design/designed-values.md): 39 guess or to tune, 100 designed with a stated basis, 16 deviations from NexusForever, 14 taken from the client.
+169 entries in the [designed-values register](../design/designed-values.md): 39 guess or to tune, 99 designed with a stated basis, 16 deviations from NexusForever, 15 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
 | Abilities: action sets, tiers, AMPs, stance | 17 | 3 | 9 | 2 | 3 |
 | Classes and resources | 8 | 3 | 5 | 0 | 0 |
 | Combat: creatures | 33 | 8 | 21 | 0 | 4 |
-| Combat: player | 27 | 2 | 15 | 8 | 2 |
+| Combat: player | 27 | 2 | 14 | 8 | 3 |
 | Death, corpses, respawn | 13 | 5 | 5 | 2 | 1 |
 | Death: the dialog, Holo-Crypts and two rule sets (#100, #346) | 15 | 8 | 4 | 2 | 1 |
 | Movement: sprint and dash | 11 | 1 | 10 | 0 | 0 |
