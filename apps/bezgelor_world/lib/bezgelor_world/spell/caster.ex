@@ -134,6 +134,8 @@ defmodule BezgelorWorld.Spell.Caster do
     Vital
   }
 
+  require Logger
+
   alias BezgelorProtocol.Packets.World.{
     ServerCombatLog,
     ServerSpellCastResult,
@@ -175,6 +177,8 @@ defmodule BezgelorWorld.Spell.Caster do
   # SpellEffectType
   @effect_vital_modifier 0x01
   @effect_damage 0x08
+  # Heal (Spell.SupportEffects): a cast's damage or heal effect that selected no target is logged.
+  @effect_heal 0x0A
   @effect_transference 0x05
   @effect_proxy 0x1A
   # Resurrect (NexusForever HandleEffectResurrect): the dead player it hits is
@@ -973,6 +977,8 @@ defmodule BezgelorWorld.Spell.Caster do
         # second, Thunder Cross's X growing outwards).
         telegraphs = Enum.filter(telegraphs, &CastMethod.in_phase?(&1.telegraph_damage, step.phase))
         targets = select_targets(cast, unit, telegraphs, world)
+
+        log_zero_targets(spell4, unit, targets, step.phase, emm)
 
         params = %{taxi_node: Map.get(cast, :taxi_node), phase: step.phase, emm: emm}
         {targets, effect_actions, proxies} = execute_effects(spell4, unit, targets, world, params)
@@ -1783,6 +1789,39 @@ defmodule BezgelorWorld.Spell.Caster do
     end
   end
 
+  # A player's cast that selected no target for one of its damage or heal effects: the debug log
+  # then says the spell4 id and how many targets each effect of that execution selected (0
+  # included), which tells a cast that went off at nothing from one whose damage was dropped
+  # later.
+  defp log_zero_targets(spell4, unit, targets, phase, emm) do
+    if Map.get(unit, :type) == :player do
+      counts =
+        spell4.id
+        |> Store.get_spell4_effects()
+        |> Enum.filter(&(CastMethod.in_phase?(&1, phase) and Vital.emm_applies?(&1, emm)))
+        |> Enum.map(fn effect ->
+          selected =
+            Enum.count(targets, &(Bitwise.band(&1.flags, Map.get(effect, :targetFlags, 0)) != 0))
+
+          {effect, selected}
+        end)
+
+      if Enum.any?(counts, fn {effect, selected} ->
+           selected == 0 and Map.get(effect, :effectType) in [@effect_damage, @effect_heal]
+         end) do
+        per_effect =
+          Enum.map_join(counts, ", ", fn {effect, selected} ->
+            "#{Map.get(effect, :id, 0)}:#{Map.get(effect, :effectType, 0)}:#{selected}"
+          end)
+
+        Logger.debug(
+          "[Spell] spell4 #{spell4.id} selected no target for a damage or heal effect " <>
+            "(effect:id:type:targets #{per_effect})"
+        )
+      end
+    end
+  end
+
   # Run every effect row on its targets. Returns the targets with their effect
   # results, the actions (combat logs, damage) and the spells proxied to the caster.
   defp execute_effects(spell4, caster_unit, targets, world, params) do
@@ -2347,6 +2386,8 @@ defmodule BezgelorWorld.Spell.Caster do
 
         consumed = if absorbed > 0, do: [{:consume_absorb, victim.guid, absorbed}], else: []
 
+        log_creature_hit(caster_unit, victim, d, dealt)
+
         # The shield took its part (DamageCalculator: ShieldMitigationMax).
         consumed =
           if d.shield_absorb_amount > 0,
@@ -2356,6 +2397,25 @@ defmodule BezgelorWorld.Spell.Caster do
         {Map.put(info, :damage, d),
          [{:to_all, :server_combat_log, log} | consumed] ++
            [{:damage, victim.guid, dealt}] ++ threat(victim, caster_unit, effect, dealt)}
+    end
+  end
+
+  # A creature's hit on a player, at debug: the numbers the combat log carries (dealt after the
+  # absorb and shield, absorbed, shield-mitigated) and where the player was left, so a report of
+  # "the mob isn't damaging me" can be read against what the server actually applied.
+  defp log_creature_hit(caster_unit, victim, d, dealt) do
+    if Map.get(caster_unit, :type) == :creature and Map.get(victim, :type) == :player do
+      health = max((Map.get(victim, :health, 0) || 0) - dealt, 0)
+      shield = max((Map.get(victim, :shield, 0) || 0) - Map.get(d, :shield_absorb_amount, 0), 0)
+      absorb = max((Map.get(victim, :absorb, 0) || 0) - Map.get(d, :absorbed_amount, 0), 0)
+
+      Logger.debug(
+        "[Combat] creature #{caster_unit.guid} hit player #{victim.guid} for #{dealt} " <>
+          "(absorbed #{Map.get(d, :absorbed_amount, 0)}, " <>
+          "shield-mitigated #{Map.get(d, :shield_absorb_amount, 0)}, " <>
+          "mitigated #{Map.get(d, :adjusted_damage, 0)}); " <>
+          "player health #{health}/#{Map.get(victim, :max_health, 0)}, shield #{shield}, absorb #{absorb}"
+      )
     end
   end
 
