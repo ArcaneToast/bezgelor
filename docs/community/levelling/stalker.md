@@ -6,29 +6,34 @@ Every run of the stalker in the day-one test, and what its latest runs did. Only
 
 ## Current bot in levels 1–15
 
-No runs of the current bot yet.
+Totals across 1 run of the current bot.
+
+| Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
+|---|---:|---:|---|---:|---:|---:|---:|
+| Exile | 1 | 1 | 3 h 13 min | 35 | 192 | 365 | 3.2 h |
+| Dominion | 0 | — | — | — | — | — | — |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
-| 3 | 4 s | 6 s |
+| 3 | 5 s | 6 s |
 | 4 | 6 min | 2 min |
 | 5 | 10 min | 14 min |
 | 6 | 12 min | 23 min |
 | 7 | 26 min | 27 min |
 | 8 | 32 min | 32 min |
-| 9 | 46 min | 48 min |
-| 10 | 1 h 6 min | 1 h 3 min |
-| 11 | 1 h 15 min | 1 h 19 min |
-| 12 | 1 h 41 min | 1 h 34 min |
-| 13 | 3 h 22 min | 2 h 15 min |
-| 14 | — | 2 h 33 min |
-| 15 | — | 2 h 54 min |
+| 9 | 51 min | 48 min |
+| 10 | 1 h 4 min | 1 h 3 min |
+| 11 | 1 h 14 min | 1 h 19 min |
+| 12 | 1 h 24 min | 1 h 34 min |
+| 13 | 1 h 45 min | 2 h 15 min |
+| 14 | 2 h 15 min | 2 h 33 min |
+| 15 | 3 h 13 min | 2 h 54 min |
 
 ## What stopped it
 
-**Exile.** An objective would not count: 12 times (By Leaps and Bounds, Flush the Ambush, WANTED: Grevitch the Gruesome [GROUP 2+]). A quest ability was missing: 3 times (quest 6667). A teleport failed: 3 times. Accept refused: 1 time (Mining Opportunity). A kind of objective the bot can't do yet: 1 time (They're Back!).
+**Exile.** A quest item never arrived: 163 times. An objective would not count: 18 times (By Leaps and Bounds, Support Training: Tanking, Weapons of War). No spawn: 3 times (quest 10070). A quest ability was missing: 3 times (quest 6667). Accept refused: 1 time (Mining Opportunity). A teleport failed: 1 time (quest 10070). A kind of objective the bot can't do yet: 1 time (They're Back!).
 
 **Dominion.** An objective would not count: 14 times (WANTED: Unbound Hydroguard [GROUP 2+], WANTED: Chompy the Devourer [GROUP 2+], Fragments of the Past). A teleport failed: 14 times. A path mission would not finish: 2 times. A kind of objective the bot can't do yet: 2 times (quest 3645, Blinding Light).
 
@@ -38,21 +43,21 @@ No runs of the current bot yet.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Frenzy - Damage Proxy | damage | 1172 | 5% | 113624 |
-| Impale - Normal Damage | damage | 366 | 5% | 88146 |
-| Impale - Stealthed or Behind Damage | damage | 328 | 5% | 86905 |
-| Whiplash - Slash 1 - Proxy | damage | 1543 | 4% | 66240 |
-| Whiplash - Slash 2 - Proxy | damage | 1411 | 5% | 60366 |
-| Punish | damage | 206 | 4% | 48986 |
-| Shred - Damage 1 | damage | 1807 | 6% | 45581 |
-| Shred - Damage 2 | damage | 1488 | 5% | 35324 |
-| Shred - Damage 1 | damage | 676 | 6% | 31151 |
-| Razor Storm - AE Taunt | damage | 287 | 5% | 28806 |
+| Frenzy - Damage Proxy | damage | 1559 | 5% | 160933 |
+| Punish | damage | 424 | 3% | 126843 |
+| Impale - Normal Damage | damage | 442 | 4% | 116677 |
+| Impale - Stealthed or Behind Damage | damage | 395 | 4% | 116030 |
+| Whiplash - Slash 1 - Proxy | damage | 2170 | 5% | 101353 |
+| Whiplash - Slash 2 - Proxy | damage | 1997 | 4% | 92513 |
+| Shred - Damage 1 | damage | 1323 | 7% | 63777 |
+| Shred - Damage 1 | damage | 1797 | 5% | 43192 |
+| Shred - Damage 2 | damage | 1494 | 6% | 34007 |
+| Shred - Damage 2 | damage | 680 | 6% | 33046 |
 | Q6982 - Mechari Detonate - Celestion T2E3 - JGP/DJU | damage | 1 | 0% | 28346 |
-| Stagger - Damage | damage | 692 | 4% | 17442 |
-| Shred - Damage 2 | damage | 200 | 6% | 8801 |
-| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 32 | 3% | 6900 |
-| Q6975 - GOOP Cannon - Celestion T2E2 - Proxy | damage | 55 | 4% | 6697 |
+| Razor Storm - AE Taunt | damage | 279 | 9% | 28010 |
+| Stagger - Damage | damage | 814 | 4% | 21140 |
+| Q6975 - GOOP Cannon - Celestion T2E2 - Proxy | damage | 42 | 0% | 5356 |
+| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 15 | 0% | 2922 |
 
 **Dominion**
 
@@ -75,6 +80,7 @@ No runs of the current bot yet.
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
+| 2026-10-19 | bot 1 | cfbf50ec | Exile | human | strict | 4 h | reached 15 in 3 h 13 min | 15 | 35 | 192 | 37 | [report](../test-reports/day-one-stalker-strict-2026-10-19-exile-human-4h-main.md) |
 | 2026-10-17 | older bot | 4e15f7c8 | Exile | human | strict | 4 h | stopped at level 13 | 13 | 178 | 154 | 17 | [report](../test-reports/day-one-stalker-strict-2026-10-17-exile-human-4h-main.md) |
 | 2026-10-17 | older bot | 4e15f7c8 | Dominion | human | strict | 4 h | reached 15 in 2 h 54 min | 15 | 154 | 185 | 21 | [report](../test-reports/day-one-stalker-strict-2026-10-17-dominion-human-4h-main.md) |
 | 2026-10-14 | older bot | 11203e63 | Exile | human | strict | 2 h | stopped at level 13 | 13 | 85 | 124 | 62 | [report](../test-reports/day-one-stalker-strict-2026-10-14-exile-rerun-2h-main.md) |
@@ -83,10 +89,11 @@ No runs of the current bot yet.
 
 ## Records
 
-No runs of the current bot, so no records yet.
+* **Best time to 15:** Stalker (Exile) on 2026-10-19, in 3 h 13 min. [report](../test-reports/day-one-stalker-strict-2026-10-19-exile-human-4h-main.md)
+* **Best level when it never reached 15:** every run of the current bot reached it.
 
 ## What keeps coming back
 
-No runs of the current bot, so nothing has come back yet.
+Nothing has come back in two runs of the current bot yet.
 
 [All classes and their leaderboards](../levelling.md)
