@@ -271,7 +271,7 @@ def build_item_drop_file(ours):
         rows = []
         for d in p['droppers']:
             cids, how = matches.get((d['npc_slug'], d['zone']), ([], None))
-            row = {'npc': d['name'], 'npc_slug': d['npc_slug'], 'zone': d['zone'], 'level': d['level'],
+            row = {'npc_slug': d['npc_slug'], 'zone': d['zone'], 'level': d['level'],
                    'recorded': d['recorded'], 'of': d['of'], 'creature_ids': cids}
             if how:
                 row['match'] = how
