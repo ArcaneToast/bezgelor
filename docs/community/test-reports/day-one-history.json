@@ -788,6 +788,28 @@
         178
       ],
       "report": "day-one-spellslinger-strict-2026-10-19-exile-human-4h-main.json"
+    },
+    {
+      "date": "2026-10-19",
+      "commit": "cfbf50ec",
+      "class": "spellslinger",
+      "faction": "Dominion",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 14400,
+      "runtime_s": 12672.0,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 26,
+      "quests_completed": 183,
+      "quests_attempted": 194,
+      "blockers": 17,
+      "issues": [
+        92
+      ],
+      "report": "day-one-spellslinger-strict-2026-10-19-dominion-human-4h-main.json"
     }
   ]
 }

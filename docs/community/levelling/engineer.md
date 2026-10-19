@@ -12,27 +12,25 @@ No runs of the current bot yet.
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
-| 1 | — | 3 s |
-| 2 | — | 2 min |
-| 3 | 4 s | 3 min |
-| 4 | 4 min | 6 min |
-| 5 | 9 min | 14 min |
-| 6 | 12 min | 22 min |
+| 3 | 4 s | 6 s |
+| 4 | 4 min | 2 min |
+| 5 | 9 min | 13 min |
+| 6 | 12 min | 24 min |
 | 7 | 27 min | 27 min |
-| 8 | 33 min | 32 min |
-| 9 | 50 min | 47 min |
-| 10 | 1 h 7 min | 1 h 20 min |
-| 11 | 1 h 25 min | 2 h 58 min |
-| 12 | 1 h 50 min | — |
-| 13 | 2 h 11 min | — |
-| 14 | 2 h 35 min | — |
-| 15 | 2 h 46 min | — |
+| 8 | 33 min | 33 min |
+| 9 | 50 min | 40 min |
+| 10 | 1 h 7 min | 56 min |
+| 11 | 1 h 25 min | 1 h 12 min |
+| 12 | 1 h 50 min | 1 h 26 min |
+| 13 | 2 h 11 min | 1 h 50 min |
+| 14 | 2 h 35 min | 2 h 13 min |
+| 15 | 2 h 46 min | 2 h 33 min |
 
 ## What stopped it
 
 **Exile.** An objective would not count: 11 times (Indigenous Intelligence, By Leaps and Bounds, Greenbough Guardian). A teleport failed: 1 time. A kind of objective the bot can't do yet: 1 time (They're Back!).
 
-**Dominion.** An objective would not count: 5 times (WANTED: Unbound Hydroguard [GROUP 2+], WANTED: Chompy the Devourer [GROUP 2+], The Sunken Temple [GROUP 2+]). Action set refused: 3 times. A path mission would not finish: 2 times. A teleport failed: 1 time.
+**Dominion.** An objective would not count: 13 times (The Face of Justice, WANTED: Unbound Hydroguard [GROUP 2+], WANTED: Chompy the Devourer [GROUP 2+]). A path mission would not finish: 2 times. A kind of objective the bot can't do yet: 2 times (quest 3645, Blinding Light).
 
 ## Abilities
 
@@ -53,18 +51,13 @@ No runs of the current bot yet.
 
 **Dominion**
 
-| Spell | Kind | Hits | Crit rate | Total |
-|---|---|---:|---:|---:|
-| Pulse Blast - Damage | damage | 4055 | 6% | 281698 |
-| Electrocute | damage | 799 | 8% | 49757 |
-| Particle Ejector | damage | 747 | 7% | 46304 |
-| Zap | damage | 125 | 4% | 10187 |
-| Hyper Wave | damage | 129 | 7% | 7515 |
+This run recorded no ability use.
 
 ## History
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
+| 2026-10-19 | older bot | cfbf50ec | Dominion | human | strict | 4 h | reached 15 in 2 h 33 min | 15 | 14 | 183 | 17 | [report](../test-reports/day-one-engineer-strict-2026-10-19-dominion-human-4h-main.md) |
 | 2026-10-16 | older bot | 001bed21 | Exile | human | strict | 4 h | reached 15 in 2 h 46 min | 15 | 78 | 175 | 13 | [report](../test-reports/day-one-engineer-strict-2026-10-16-exile-4h-main.md) |
 | 2026-10-16 | older bot | 001bed21 | Dominion | mechari | strict | 4 h | stopped at level 11 | 11 | 56 | 111 | 10 | [report](../test-reports/day-one-engineer-strict-2026-10-16-dominion-mechari-4h-main.md) |
 | 2026-10-14 | older bot | bf570185 | Exile | human | strict | 2 h | stopped at level 13 | 13 | 79 | 125 | 64 | [report](../test-reports/day-one-engineer-strict-2026-10-14-exile-rerun-2h.md) |

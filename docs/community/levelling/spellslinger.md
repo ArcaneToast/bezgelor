@@ -6,30 +6,36 @@ Every run of the spellslinger in the day-one test, and what its latest runs did.
 
 ## Current bot in levels 1–15
 
-No runs of the current bot yet.
+Totals across 2 runs of the current bot.
+
+| Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
+|---|---:|---:|---|---:|---:|---:|---:|
+| Exile | 1 | 1 | 3 h 31 min | 35 | 193 | 347 | 3.5 h |
+| Dominion | 1 | 1 | 3 h 31 min | 26 | 183 | 390 | 3.5 h |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
-| 3 | 4 s | 5 s |
-| 4 | 13 min | 3 min |
-| 5 | 24 min | 24 min |
-| 6 | 30 min | 33 min |
-| 7 | 39 min | 41 min |
-| 8 | 47 min | 51 min |
-| 9 | 1 h 10 min | 1 h 6 min |
-| 10 | 1 h 34 min | 1 h 29 min |
-| 11 | 1 h 45 min | 1 h 49 min |
-| 12 | 1 h 57 min | 2 h 12 min |
-| 13 | 3 h 16 min | 3 h 11 min |
-| 14 | — | 3 h 34 min |
+| 3 | 6 s | 8 s |
+| 4 | 10 min | 4 min |
+| 5 | 20 min | 22 min |
+| 6 | 28 min | 38 min |
+| 7 | 46 min | 46 min |
+| 8 | 52 min | 54 min |
+| 9 | 1 h 11 min | 1 h 5 min |
+| 10 | 1 h 34 min | 1 h 26 min |
+| 11 | 1 h 51 min | 1 h 45 min |
+| 12 | 2 h 3 min | 2 h 2 min |
+| 13 | 2 h 38 min | 2 h 40 min |
+| 14 | 3 h 1 min | 3 h 4 min |
+| 15 | 3 h 31 min | 3 h 31 min |
 
 ## What stopped it
 
-**Exile.** A quest item never arrived: 163 times. An objective would not count: 16 times (Support Training: Healing, Weapons of War, WANTED: Grevitch the Gruesome [GROUP 2+]). No heal to hand: 3 times. A quest ability was missing: 3 times (quest 6667). A teleport failed: 3 times. A kind of objective the bot can't do yet: 1 time (They're Back!).
+**Exile.** A quest item never arrived: 190 times. An objective would not count: 19 times (By Leaps and Bounds, Support Training: Healing, Weapons of War). No heal to hand: 3 times. No live target: 3 times (quest 4987). A quest ability was missing: 3 times (quest 6667). Accept refused: 1 time (Mining Opportunity). A kind of objective the bot can't do yet: 1 time (They're Back!).
 
-**Dominion.** An objective would not count: 20 times (The Face of Justice, WANTED: Unbound Hydroguard [GROUP 2+], WANTED: Chompy the Devourer [GROUP 2+]). A teleport failed: 9 times. A path mission would not finish: 3 times. A quest ability was missing: 3 times (quest 6918). A kind of objective the bot can't do yet: 2 times (quest 3645, Blinding Light).
+**Dominion.** An objective would not count: 12 times (The Face of Justice, WANTED: Chompy the Devourer [GROUP 2+], Fragments of the Past). A quest ability was missing: 3 times (quest 6918). A path mission would not finish: 2 times. A kind of objective the bot can't do yet: 2 times (quest 3645, Blinding Light).
 
 ## Abilities
 
@@ -37,43 +43,44 @@ No runs of the current bot yet.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Vitality Burst - C1 | heal | 835 | 8% | 122539 |
-| Flame Burst | damage | 422 | 6% | 115251 |
-| Ignite - Final Tick | damage | 817 | 7% | 91718 |
-| Quick Draw - Impact Right | damage | 1355 | 8% | 79230 |
-| Quick Draw - Impact Right | damage | 2419 | 5% | 76710 |
-| Ignite | damage | 3170 | 6% | 70217 |
-| Quick Draw - Impact Left | damage | 1949 | 5% | 60485 |
-| Quick Draw - Impact Left | damage | 835 | 9% | 48720 |
-| Charged Shot - C1 | damage | 448 | 7% | 48330 |
-| Q6982 - Mechari Detonate - Celestion T2E3 - JGP/DJU | damage | 1 | 0% | 28410 |
-| Charged Shot - C4 | damage | 28 | 11% | 16415 |
-| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 31 | 0% | 6297 |
-| Q6975 - GOOP Cannon - Celestion T2E2 - Proxy | damage | 36 | 11% | 5141 |
-| Vitality Burst - C2 | heal | 1 | 0% | 232 |
-| Runic Healing | heal | 1138 | 7% | 0 |
+| Quick Draw - Impact Right | damage | 2957 | 8% | 187891 |
+| Flame Burst | damage | 571 | 9% | 170545 |
+| Quick Draw - Impact Left | damage | 2080 | 9% | 132651 |
+| Vitality Burst - C1 | heal | 870 | 7% | 132380 |
+| Ignite - Final Tick | damage | 1058 | 8% | 122622 |
+| Ignite | damage | 4307 | 7% | 100664 |
+| Quick Draw - Impact Right | damage | 3159 | 5% | 99791 |
+| Quick Draw - Impact Left | damage | 2651 | 5% | 82762 |
+| Charged Shot - C1 | damage | 543 | 6% | 63175 |
+| Q6982 - Mechari Detonate - Celestion T2E3 - JGP/DJU | damage | 1 | 0% | 28129 |
+| Charged Shot - C4 | damage | 40 | 10% | 24952 |
+| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 39 | 10% | 8261 |
+| Q6975 - GOOP Cannon - Celestion T2E2 - Proxy | damage | 42 | 5% | 5473 |
+| Vitality Burst - C2 | heal | 4 | 0% | 1306 |
+| Runic Healing | heal | 57 | 5% | 0 |
 
 **Dominion**
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Flame Burst | damage | 654 | 5% | 185847 |
-| Quick Draw - Impact Right | damage | 2780 | 8% | 170128 |
-| Ignite - Final Tick | damage | 1352 | 6% | 143099 |
-| Vitality Burst - C1 | heal | 877 | 8% | 138645 |
-| Quick Draw - Impact Left | damage | 1876 | 8% | 118012 |
-| Ignite | damage | 5285 | 7% | 115090 |
-| Quick Draw - Impact Right | damage | 2544 | 5% | 81397 |
-| Charged Shot - C1 | damage | 630 | 9% | 73416 |
-| Quick Draw - Impact Left | damage | 1835 | 4% | 57847 |
-| Charged Shot - C4 | damage | 32 | 3% | 17530 |
-| Runic Healing | heal | 671 | 8% | 7545 |
-| Vitality Burst - C3 | heal | 2 | 0% | 721 |
+| Quick Draw - Impact Right | damage | 3253 | 8% | 206803 |
+| Flame Burst | damage | 591 | 8% | 174985 |
+| Quick Draw - Impact Left | damage | 2274 | 8% | 147000 |
+| Ignite - Final Tick | damage | 1321 | 7% | 144085 |
+| Vitality Burst - C1 | heal | 775 | 8% | 118294 |
+| Ignite | damage | 4896 | 7% | 107091 |
+| Quick Draw - Impact Right | damage | 2618 | 5% | 83038 |
+| Charged Shot - C1 | damage | 557 | 6% | 66042 |
+| Quick Draw - Impact Left | damage | 2014 | 5% | 63517 |
+| Charged Shot - C4 | damage | 31 | 6% | 16936 |
+| Runic Healing | heal | 39 | 5% | 279 |
 
 ## History
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
+| 2026-10-19 | bot 1 | cfbf50ec | Exile | human | strict | 4 h | reached 15 in 3 h 31 min | 15 | 35 | 193 | 39 | [report](../test-reports/day-one-spellslinger-strict-2026-10-19-exile-human-4h-main.md) |
+| 2026-10-19 | bot 1 | cfbf50ec | Dominion | human | strict | 4 h | reached 15 in 3 h 31 min | 15 | 26 | 183 | 17 | [report](../test-reports/day-one-spellslinger-strict-2026-10-19-dominion-human-4h-main.md) |
 | 2026-10-17 | older bot | 0b5c426d | Exile | human | strict | 4 h | stopped at level 13 | 13 | 242 | 170 | 35 | [report](../test-reports/day-one-spellslinger-strict-2026-10-17-exile-human-4h-main.md) |
 | 2026-10-17 | older bot | 0b5c426d | Dominion | human | strict | 4 h | stopped at level 14 | 14 | 284 | 171 | 30 | [report](../test-reports/day-one-spellslinger-strict-2026-10-17-dominion-human-4h-main.md) |
 | 2026-10-14 | older bot | 11203e63 | Exile | human | strict | 2 h | stopped at level 10 | 10 | 47 | 88 | 43 | [report](../test-reports/day-one-spellslinger-strict-2026-10-14-exile-rerun-2h-main.md) |
@@ -81,10 +88,11 @@ No runs of the current bot yet.
 
 ## Records
 
-No runs of the current bot, so no records yet.
+* **Best time to 15:** Spellslinger (Dominion) on 2026-10-19, in 3 h 31 min. [report](../test-reports/day-one-spellslinger-strict-2026-10-19-dominion-human-4h-main.md)
+* **Best level when it never reached 15:** every run of the current bot reached it.
 
 ## What keeps coming back
 
-No runs of the current bot, so nothing has come back yet.
+Nothing has come back in two runs of the current bot yet.
 
 [All classes and their leaderboards](../levelling.md)
