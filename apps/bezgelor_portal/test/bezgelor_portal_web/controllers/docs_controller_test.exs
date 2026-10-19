@@ -65,6 +65,40 @@ defmodule BezgelorPortalWeb.DocsControllerTest do
     end
   end
 
+  test "every levelling page renders, and the generated pages are current", %{conn: conn} do
+    slugs = ~w(levelling levelling-warrior levelling-engineer levelling-esper levelling-medic
+               levelling-spellslinger levelling-stalker)
+
+    for slug <- slugs do
+      html = conn |> get("/community/docs/#{slug}") |> html_response(200)
+      assert html =~ "doc-prose"
+      assert html =~ "<table"
+    end
+
+    html = conn |> get("/community/docs/levelling") |> html_response(200)
+    assert html =~ "Latest runs"
+    assert html =~ "Fun facts from the latest runs"
+    assert html =~ ~s(href="/community/docs/levelling-warrior")
+    assert html =~ ~s(href="/community/docs/reports/day-one-)
+
+    html = conn |> get("/community/docs/levelling-medic") |> html_response(200)
+    assert html =~ "What stopped it"
+    assert html =~ "What keeps coming back"
+    assert html =~ ~s(href="/community/docs/levelling")
+
+    if python = System.find_executable("python3") do
+      root = Path.expand("../../../../..", __DIR__)
+
+      {out, status} =
+        System.cmd(python, ["-I", Path.join(root, "tools/day_one/levelling_pages.py"), "--check"],
+          stderr_to_stdout: true,
+          cd: root
+        )
+
+      assert status == 0, out
+    end
+  end
+
   test "the semantic registry page has its tables, and on-fidelity links to it", %{conn: conn} do
     html = conn |> get("/community/docs/semantic-registry") |> html_response(200)
     assert html =~ "<table"

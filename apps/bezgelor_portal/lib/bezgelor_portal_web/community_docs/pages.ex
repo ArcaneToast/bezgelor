@@ -149,6 +149,56 @@ defmodule BezgelorPortalWeb.CommunityDocs.Pages do
       nav: "Instances and bosses",
       summary:
         "How instances and bosses are built, tested headless, tuned and compared with retail, and the results for every boss."
+    },
+    %{
+      slug: "levelling",
+      file: "levelling.md",
+      group: :testing,
+      nav: "Levelling tests",
+      summary:
+        "How we test levelling: the headless day-one runs, their leaderboards, records and fun facts, rebuilt from the published reports."
+    },
+    %{
+      slug: "levelling-warrior",
+      file: "levelling/warrior.md",
+      group: :testing,
+      series: :levelling,
+      summary: "Every day-one run of the warrior: its latest results, its abilities and what stops it."
+    },
+    %{
+      slug: "levelling-engineer",
+      file: "levelling/engineer.md",
+      group: :testing,
+      series: :levelling,
+      summary: "Every day-one run of the engineer: its latest results, its abilities and what stops it."
+    },
+    %{
+      slug: "levelling-esper",
+      file: "levelling/esper.md",
+      group: :testing,
+      series: :levelling,
+      summary: "Every day-one run of the esper: its latest results, its abilities and what stops it."
+    },
+    %{
+      slug: "levelling-medic",
+      file: "levelling/medic.md",
+      group: :testing,
+      series: :levelling,
+      summary: "Every day-one run of the medic: its latest results, its abilities and what stops it."
+    },
+    %{
+      slug: "levelling-spellslinger",
+      file: "levelling/spellslinger.md",
+      group: :testing,
+      series: :levelling,
+      summary: "Every day-one run of the spellslinger: its latest results, its abilities and what stops it."
+    },
+    %{
+      slug: "levelling-stalker",
+      file: "levelling/stalker.md",
+      group: :testing,
+      series: :levelling,
+      summary: "Every day-one run of the stalker: its latest results, its abilities and what stops it."
     }
   ]
 
