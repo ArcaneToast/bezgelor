@@ -730,7 +730,12 @@ defmodule BezgelorWorld.DayOne.Bot do
     s =
       if s.death_counted,
         do: s,
-        else: %{s | deaths: s.deaths + 1, death_counted: true, report: Report.count(s.report, :deaths)}
+        else: %{
+          s
+          | deaths: s.deaths + 1,
+            death_counted: true,
+            report: Report.count(s.report, :deaths)
+        }
 
     cond do
       not v2?(s) -> send_msg(s, :client_resurrect_accept, Wire.resurrect_accept(s.guid, 1))
@@ -1703,7 +1708,8 @@ defmodule BezgelorWorld.DayOne.Bot do
   defp do_objective(s, quest, objective, index, {:mixed, use, fight}) do
     s = if use == [], do: s, else: use_for(s, quest, objective, index, use, :activate)
 
-    if fight != [] and progress_of(s, quest.id, index) < BezgelorWorld.Quest.Info.max_progress(objective) do
+    if fight != [] and
+         progress_of(s, quest.id, index) < BezgelorWorld.Quest.Info.max_progress(objective) do
       kill_for(s, quest, objective, index, fight)
     else
       s
@@ -2242,7 +2248,8 @@ defmodule BezgelorWorld.DayOne.Bot do
     case bag_item(s, item_id) do
       nil ->
         blocker(s, :quest_item_missing,
-          detail: "the quest's item #{item_id} is not in the bags, so the unit #{c.entity.creature_id} cannot be used"
+          detail:
+            "the quest's item #{item_id} is not in the bags, so the unit #{c.entity.creature_id} cannot be used"
         )
 
       item ->
@@ -2259,7 +2266,8 @@ defmodule BezgelorWorld.DayOne.Bot do
   defp item_cooldown(_s, item_id) do
     with %{spell4IdOnActivate: spell} when is_integer(spell) and spell > 0 <-
            BezgelorData.Store.get_item_special(item_id),
-         {:ok, %{cooldown: cooldown}} when is_integer(cooldown) <- BezgelorData.Store.get(:spells, spell) do
+         {:ok, %{cooldown: cooldown}} when is_integer(cooldown) <-
+           BezgelorData.Store.get(:spells, spell) do
       cooldown
     else
       _ -> 0
@@ -2281,7 +2289,8 @@ defmodule BezgelorWorld.DayOne.Bot do
       {s, cast?} =
         cond do
           Knowledge.activatable?(c.entity.creature_id) ->
-            {send_msg(s, :client_activate_unit_cast, Wire.activate_unit(s.seq, c.entity.guid)), true}
+            {send_msg(s, :client_activate_unit_cast, Wire.activate_unit(s.seq, c.entity.guid)),
+             true}
 
           Knowledge.usable?(c.entity.creature_id) ->
             {send_msg(s, :client_activate_unit, Wire.activate_plain(c.entity.guid)), false}
@@ -2322,9 +2331,19 @@ defmodule BezgelorWorld.DayOne.Bot do
     timeout = min(max(cast_time, 0), 10_000) + 2_500
 
     {s, _} =
-      await_since(s, since, fn {op, _} ->
-        op in [:server_spell_go, :server_spell_finish, :server_spell_cast_result, :server_spell_interrupted1]
-      end, timeout)
+      await_since(
+        s,
+        since,
+        fn {op, _} ->
+          op in [
+            :server_spell_go,
+            :server_spell_finish,
+            :server_spell_cast_result,
+            :server_spell_interrupted1
+          ]
+        end,
+        timeout
+      )
 
     s
   end
@@ -4197,7 +4216,8 @@ defmodule BezgelorWorld.DayOne.Bot do
   def sweep_creature(s, guid), do: creature(s, guid)
 
   @doc false
-  def sweep_find_unit(s, creature_id, position, range), do: find_unit(s, creature_id, position, range)
+  def sweep_find_unit(s, creature_id, position, range),
+    do: find_unit(s, creature_id, position, range)
 
   @doc false
   def sweep_alive?(c), do: alive?(c)
