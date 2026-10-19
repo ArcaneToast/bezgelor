@@ -1794,7 +1794,7 @@ defmodule BezgelorWorld.Spell.Caster do
   # included), which tells a cast that went off at nothing from one whose damage was dropped
   # later.
   defp log_zero_targets(spell4, unit, targets, phase, emm) do
-    if Map.get(unit, :type) == :player do
+    if Map.get(unit, :type) == :player and Logger.compare_levels(Logger.level(), :debug) != :gt do
       counts =
         spell4.id
         |> Store.get_spell4_effects()
