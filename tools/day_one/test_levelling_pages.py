@@ -229,9 +229,6 @@ class SpellNames(unittest.TestCase):
                          'AUTO-ATTACK Humanoid Shared 1H Sword - Auto-Attack #1')
         self.assertEqual(gen.spell_name('Esper - Mind Burst - Tier 1', 'esper'), 'Mind Burst')
 
-    def test_the_pages_show_the_short_name(self):
-        self.assertEqual(gen.spell_name('Esper - Mind Burst - Tier 1', 'esper'), 'Mind Burst')
-
 
 class ClassPages(Fixtures):
     def test_history_marks_older_bot_runs_and_shows_their_deaths(self):
