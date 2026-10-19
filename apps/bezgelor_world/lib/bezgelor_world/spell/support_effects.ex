@@ -23,11 +23,10 @@ defmodule BezgelorWorld.Spell.SupportEffects do
     * ProxyRandomExclusive (96): casts one of up to five spells (dataBits00,
       02, 04, ...), each with a weight (01, 03, 05, ...): the Spellslinger's
       auto-attack picks Pistol Shot 1 or 2 at 50/50.
-    * ModifySpellCooldown (73) on the caster: `{:modify_cooldown, spell4_base_id,
-      mode, value}` for the caster to apply (dataBits01 is the Spell4Base,
-      dataBits03 a float; dataBits02 0 sets the remaining cooldown to that
-      share of the full one, Charged Shot C1 = 0 s; 2 adds that many ms,
-      Impale's -1500 on Punish).
+    * ModifySpellCooldown (73) on the caster: `{:modify_cooldown, selector, id,
+      mode, value}` for the caster to apply (dataBits00 the selector, 01 the id it
+      selects by, 02 the mode, 03 a float; `Spell.CooldownModifier` says what each
+      means): Charged Shot C1 clears its cooldown, Impale takes 1.5 s off Punish's.
     * Fluff (17): nothing, but listed in ServerSpellGo like NexusForever's
       empty Fluff handler (the client plays its visuals).
     * RavelSignal (81): nothing, listed in ServerSpellGo for the client. The client has a
@@ -292,8 +291,8 @@ defmodule BezgelorWorld.Spell.SupportEffects do
       info = %{entry: effect, effect_unique_id: effect_id}
 
       action =
-        {:modify_cooldown, Map.get(effect, :dataBits01, 0), Map.get(effect, :dataBits02, 0),
-         bits_to_float(Map.get(effect, :dataBits03, 0))}
+        {:modify_cooldown, Map.get(effect, :dataBits00) || 0, Map.get(effect, :dataBits01) || 0,
+         Map.get(effect, :dataBits02) || 0, bits_to_float(Map.get(effect, :dataBits03) || 0)}
 
       {List.replace_at(targets, index, %{t | effects: t.effects ++ [info]}), actions ++ [action],
        proxies}

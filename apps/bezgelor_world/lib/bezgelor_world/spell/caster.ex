@@ -123,6 +123,7 @@ defmodule BezgelorWorld.Spell.Caster do
     AuraEffects,
     CastMethod,
     Charges,
+    CooldownModifier,
     DamageCalculator,
     DesignedLinks,
     EffectCoverage,
@@ -1013,11 +1014,14 @@ defmodule BezgelorWorld.Spell.Caster do
         effect_actions = activation_actions(effect_actions, cast, spell4, unit, index)
         {caster, effect_actions} = dedupe_activations(caster, cast_id, cast, effect_actions)
 
-        # ModifySpellCooldown effects change the caster's own cooldowns.
+        # ModifySpellCooldown effects change the caster's own cooldowns. The
+        # client applies the effect itself when ServerSpellGo lists it
+        # (Spell.CooldownModifier), so the new cooldowns are sent after the Go:
+        # sent before, the client would apply a reduction twice.
         {cooldown_mods, effect_actions} =
-          Enum.split_with(effect_actions, &match?({:modify_cooldown, _, _, _}, &1))
+          Enum.split_with(effect_actions, &match?({:modify_cooldown, _, _, _, _}, &1))
 
-        {caster, modify_actions} = modify_cooldowns(caster, cooldown_mods, now)
+        {caster, cooldown_changes} = modify_cooldowns(caster, cooldown_mods, now)
 
         # ModifyAbilityCharges effects change the caster's own charges.
         {charge_mods, effect_actions} =
@@ -1035,7 +1039,7 @@ defmodule BezgelorWorld.Spell.Caster do
             end
           end)
 
-        modify_actions = modify_actions ++ charge_actions
+        modify_actions = charge_actions
 
         # Teleports go after ServerSpellGo: NexusForever's TeleportTo only
         # queues the map change, which happens after the cast has finished;
@@ -1117,7 +1121,9 @@ defmodule BezgelorWorld.Spell.Caster do
            cooldown_actions ++
            modify_actions ++
            effect_actions ++
-           [{:to_all, :server_spell_go, go}, {:spell_success, spell4.id, hit}] ++
+           [{:to_all, :server_spell_go, go}] ++
+           cooldown_changes ++
+           [{:spell_success, spell4.id, hit}] ++
            completed_action(last?, unit, spell4, hit) ++ teleports ++ proxy_actions ++ next}
     end
   end
@@ -1369,43 +1375,32 @@ defmodule BezgelorWorld.Spell.Caster do
     |> Enum.any?(&(Map.get(&1, :effectType, 0) != @fluff and CastMethod.in_phase?(&1, phase)))
   end
 
-  # ModifySpellCooldown (SupportEffects): mode 0 sets the remaining cooldown to
-  # `value` times the spell's full cooldown, mode 2 adds `value` ms.
+  # ModifySpellCooldown (SupportEffects, Spell.CooldownModifier): each of the
+  # caster's running cooldowns the selector matches, whatever tier it was
+  # cast at, gets the mode's new remaining time.
   defp modify_cooldowns(caster, mods, now) do
-    Enum.reduce(mods, {caster, []}, fn {:modify_cooldown, base_id, mode, value}, {caster, acc} ->
-      with {:ok, spell4} <- Store.get_spell4_for_tier(base_id, 1),
-           remaining when is_integer(remaining) <- modified_cooldown(caster, spell4, mode, value, now) do
-        cooldowns =
-          if remaining > 0,
-            do: Map.put(caster.cooldowns, spell4.id, now + remaining),
-            else: Map.delete(caster.cooldowns, spell4.id)
+    Enum.reduce(mods, {caster, []}, fn {:modify_cooldown, selector, id, mode, value}, {caster, acc} ->
+      changes =
+        for {spell4_id, until} <- Enum.sort(caster.cooldowns),
+            until > now,
+            CooldownModifier.matches?(selector, id, spell4_id),
+            do: {spell4_id, CooldownModifier.remaining(mode, until - now, value)}
 
-        packet =
-          {:to_caster, :server_spell_cooldown_start,
-           encode(%ServerSpellCooldownStart{spell4_id: spell4.id, time_remaining_ms: remaining})}
+      cooldowns =
+        Enum.reduce(changes, caster.cooldowns, fn
+          {spell4_id, 0}, cooldowns -> Map.delete(cooldowns, spell4_id)
+          {spell4_id, remaining}, cooldowns -> Map.put(cooldowns, spell4_id, now + remaining)
+        end)
 
-        {%{caster | cooldowns: cooldowns}, acc ++ [packet]}
-      else
-        _ -> {caster, acc}
-      end
+      packets =
+        for {spell4_id, remaining} <- changes,
+            do:
+              {:to_caster, :server_spell_cooldown_start,
+               encode(%ServerSpellCooldownStart{spell4_id: spell4_id, time_remaining_ms: remaining})}
+
+      {%{caster | cooldowns: cooldowns}, acc ++ packets}
     end)
   end
-
-  defp modified_cooldown(caster, spell4, 0, value, _now),
-    do: max(round((Map.get(spell4, :cooldown, 0) || 0) * value), 0) |> keep_if_running(caster, spell4)
-
-  defp modified_cooldown(caster, spell4, 2, value, now) do
-    case Map.get(caster.cooldowns, spell4.id) do
-      until when is_integer(until) and until > now -> max(round(until - now + value), 0)
-      _ -> nil
-    end
-  end
-
-  defp modified_cooldown(_caster, _spell4, _mode, _value, _now), do: nil
-
-  # Setting a cooldown only matters while it's running.
-  defp keep_if_running(remaining, caster, spell4),
-    do: if(Map.has_key?(caster.cooldowns, spell4.id), do: remaining)
 
   @doc """
   The caster moved. A cast still in its cast time is cancelled (NexusForever

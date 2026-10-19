@@ -151,6 +151,13 @@ defmodule BezgelorWorld.Spell.ClassMechanicsTest do
 
   defp check(_action), do: :ok
 
+  defp cooldown_start(spell4, remaining),
+    do:
+      ClientOracle.encode(
+        BezgelorProtocol.Packets.World.ServerSpellCooldownStart,
+        %BezgelorProtocol.Packets.World.ServerSpellCooldownStart{spell4_id: spell4, time_remaining_ms: remaining}
+      )
+
   defp cast_result(client_id, spell4, result),
     do:
       ClientOracle.encode(
@@ -406,6 +413,104 @@ defmodule BezgelorWorld.Spell.ClassMechanicsTest do
                    time_remaining_ms: 0
                  }
                )
+    end
+
+    # Spell Surge's buff (47439) and 100 Spell Power: 34719, stages 79679
+    # (C1), 34766 (after 600 ms), 34767 (after 800 ms more).
+    defp surged_release(charge_ms) do
+      target = creature(1, ahead(10.0))
+      unit = player(7, %{9 => 100.0}) |> Map.put(:auras, [47439])
+      {c, _} = Caster.cast(Caster.new(), %{spell4_base_id: @charged_shot}, unit, 0)
+      {c, _} = if charge_ms >= 600, do: Caster.threshold_expired(c, 34719, unit, 600), else: {c, []}
+      {c, _} = Caster.release(c, @charged_shot, unit, charge_ms)
+      at = charge_ms + 200
+      {c, actions} = Caster.threshold_expired(c, 34719, unit, at)
+      assert c.cooldowns[34719] == at + 10_000
+      [{:schedule, delay, id}] = for {:schedule, _, _} = a <- actions, do: a
+      [stage] = stage_casts(c, 34719)
+      {c, actions} = Caster.execute(c, id, unit, at + delay, world([target]))
+      Enum.each(actions, &check/1)
+      {stage, c, actions, at + delay}
+    end
+
+    test "surged, released at once, C1's ModifySpellCooldown (mode 3, 0 ms) clears the cooldown" do
+      {stage, c, actions, _now} = surged_release(100)
+      assert stage == 79679
+      assert c.cooldowns == %{}
+      assert [cooldown_start(34719, 0)] == for({_, :server_spell_cooldown_start, bin} <- actions, do: bin)
+    end
+
+    test "surged, released at the second stage, its ModifySpellCooldown sets 4 s, after the Go" do
+      {stage, c, actions, now} = surged_release(700)
+      assert stage == 34766
+      assert c.cooldowns == %{34719 => now + 4_000}
+
+      # The client applies the effect itself when the Go lists it: the new
+      # cooldown follows the Go, so it is what the client ends with.
+      ops = for a <- actions, tuple_size(a) == 3, is_binary(elem(a, 2)), do: elem(a, 1)
+      go = Enum.find_index(ops, &(&1 == :server_spell_go))
+      start = Enum.find_index(ops, &(&1 == :server_spell_cooldown_start))
+      assert go < start
+      assert cooldown_start(34719, 4_000) in for({_, :server_spell_cooldown_start, bin} <- actions, do: bin)
+    end
+
+    test "a tier-2 Charged Shot's cooldown is cleared by its own C1 (selector 0 names the Spell4Base)" do
+      target = creature(1, ahead(10.0))
+      unit = player(7, %{})
+      {c, _} = Caster.cast(Caster.new(), %{spell4_base_id: @charged_shot, tier: 2}, unit, 0)
+      {c, _} = Caster.release(c, @charged_shot, unit, 100)
+      {c, actions} = Caster.threshold_expired(c, 48940, unit, 300)
+      assert c.cooldowns == %{48940 => 10_300}
+      assert stage_casts(c, 48940) == [48958]
+      [{:schedule, delay, id}] = for {:schedule, _, _} = a <- actions, do: a
+
+      {c, actions} = Caster.execute(c, id, unit, 300 + delay, world([target]))
+      Enum.each(actions, &check/1)
+      assert c.cooldowns == %{}
+      assert [cooldown_start(48940, 0)] == for({_, :server_spell_cooldown_start, bin} <- actions, do: bin)
+    end
+  end
+
+  describe "ModifySpellCooldown selectors (dataBits00) and modes (dataBits02)" do
+    # The developers' test spells: 29212 "Spell with a long cooldown" (60 s,
+    # spell group 219); 29213 "Reduces Spell Group by 50%" (selector 2, mode
+    # 1, 0.5); 29214 "Reduces 29212 by 30 seconds" (1, 2, -30000); 29215
+    # "Sets 29212 to 5s" (1, 3, 5000).
+    @long_cooldown 29212
+
+    defp modify(cooldowns, spell4_id, now) do
+      unit = player(7, %{})
+      caster = Caster.with_cooldowns(Caster.new(), cooldowns, 0)
+      {c, _unit, timed} = run(caster, %{spell4_id: spell4_id}, unit, now, world([]))
+      starts = for {_t, {_, :server_spell_cooldown_start, bin}} <- timed, do: bin
+      {c.cooldowns, starts}
+    end
+
+    test "selector 1 (a Spell4), mode 2 adds ms to the remaining cooldown" do
+      {cooldowns, starts} = modify(%{@long_cooldown => 60_000, 34718 => 10_000}, 29214, 1_000)
+      assert cooldowns == %{@long_cooldown => 30_000, 34718 => 10_000}
+      assert starts == [cooldown_start(@long_cooldown, 29_000)]
+    end
+
+    test "selector 1, mode 3 sets the remaining cooldown" do
+      {cooldowns, _} = modify(%{@long_cooldown => 60_000}, 29215, 1_000)
+      assert cooldowns == %{@long_cooldown => 6_000}
+    end
+
+    test "selector 1 leaves a cooldown that isn't running" do
+      assert {%{}, []} = modify(%{}, 29215, 1_000)
+    end
+
+    test "selector 2 (a spell group), mode 1 multiplies the remaining cooldown" do
+      {cooldowns, _} = modify(%{@long_cooldown => 60_000, 34718 => 10_000}, 29213, 20_000)
+      assert cooldowns == %{@long_cooldown => 40_000, 34718 => 10_000}
+    end
+
+    test "selector 3 (a shared cooldown id), mode 2: Runes of Protection takes 1 s off cooldown 165" do
+      # 70250's row 177900: selector 3, cooldown 165, -1000 ms; 39092 lists
+      # spellCoolDownId00 165, 29212 doesn't.
+      {cooldowns, _} = modify(%{39092 => 18_000, @long_cooldown => 60_000}, 70250, 2_000)
+      assert cooldowns == %{39092 => 17_000, @long_cooldown => 60_000}
     end
   end
 
