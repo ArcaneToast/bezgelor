@@ -6,29 +6,34 @@ Every run of the engineer in the day-one test, and what its latest runs did. Onl
 
 ## Current bot in levels 1–15
 
-No runs of the current bot yet.
+Totals across 1 run of the current bot.
+
+| Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
+|---|---:|---:|---|---:|---:|---:|---:|
+| Exile | 1 | 0 | — | 39 | 193 | 362 | 4.0 h |
+| Dominion | 0 | — | — | — | — | — | — |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
-| 3 | 4 s | 6 s |
-| 4 | 4 min | 2 min |
+| 3 | 5 s | 6 s |
+| 4 | 5 min | 2 min |
 | 5 | 9 min | 13 min |
-| 6 | 12 min | 24 min |
-| 7 | 27 min | 27 min |
-| 8 | 33 min | 33 min |
-| 9 | 50 min | 40 min |
-| 10 | 1 h 7 min | 56 min |
-| 11 | 1 h 25 min | 1 h 12 min |
-| 12 | 1 h 50 min | 1 h 26 min |
-| 13 | 2 h 11 min | 1 h 50 min |
-| 14 | 2 h 35 min | 2 h 13 min |
-| 15 | 2 h 46 min | 2 h 33 min |
+| 6 | 11 min | 24 min |
+| 7 | 24 min | 27 min |
+| 8 | 29 min | 33 min |
+| 9 | 41 min | 40 min |
+| 10 | 56 min | 56 min |
+| 11 | 1 h 6 min | 1 h 12 min |
+| 12 | 1 h 15 min | 1 h 26 min |
+| 13 | 2 h 10 min | 1 h 50 min |
+| 14 | 3 h 13 min | 2 h 13 min |
+| 15 | — | 2 h 33 min |
 
 ## What stopped it
 
-**Exile.** An objective would not count: 11 times (Indigenous Intelligence, By Leaps and Bounds, Greenbough Guardian). A teleport failed: 1 time. A kind of objective the bot can't do yet: 1 time (They're Back!).
+**Exile.** A quest item never arrived: 163 times. An objective would not count: 17 times (By Leaps and Bounds, Support Training: Tanking, Weapons of War). No spawn: 3 times (quest 10070). A quest ability was missing: 3 times (quest 6667). A teleport failed: 2 times (quest 10070). A kind of objective the bot can't do yet: 1 time (They're Back!).
 
 **Dominion.** An objective would not count: 13 times (The Face of Justice, WANTED: Unbound Hydroguard [GROUP 2+], WANTED: Chompy the Devourer [GROUP 2+]). A path mission would not finish: 2 times. A kind of objective the bot can't do yet: 2 times (quest 3645, Blinding Light).
 
@@ -38,16 +43,16 @@ No runs of the current bot yet.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Pulse Blast - Damage | damage | 3546 | 8% | 402149 |
-| Pulse Blast - Damage | damage | 3599 | 9% | 226099 |
-| Electrocute | damage | 1757 | 8% | 134083 |
-| Particle Ejector | damage | 1118 | 8% | 72734 |
-| Flak Cannon - Damage | damage | 1126 | 7% | 37870 |
-| Q6982 - Mechari Detonate - Celestion T2E3 - JGP/DJU | damage | 1 | 0% | 28065 |
-| Zap | damage | 195 | 6% | 16962 |
-| Hyper Wave | damage | 233 | 6% | 14217 |
-| Q6975 - GOOP Cannon - Celestion T2E2 - Proxy | damage | 37 | 11% | 5086 |
-| Q6903 - Flare Explosion - Celestion T3E3 | damage | 10 | 10% | 3816 |
+| Pulse Blast - Damage | damage | 3126 | 8% | 471822 |
+| Pulse Blast - Damage | damage | 2993 | 10% | 232327 |
+| Electrocute | damage | 812 | 9% | 73918 |
+| Particle Ejector | damage | 656 | 9% | 48932 |
+| Q6982 - Mechari Detonate - Celestion T2E3 - JGP/DJU | damage | 1 | 0% | 27784 |
+| Flak Cannon - Damage | damage | 538 | 7% | 21561 |
+| Zap | damage | 191 | 9% | 21095 |
+| Hyper Wave | damage | 218 | 6% | 15846 |
+| Q6975 - GOOP Cannon - Celestion T2E2 - Proxy | damage | 64 | 2% | 7600 |
+| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 30 | 13% | 6739 |
 
 **Dominion**
 
@@ -57,6 +62,7 @@ This run recorded no ability use.
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
+| 2026-10-19 | bot 1 | cfbf50ec | Exile | human | strict | 4 h | stopped at level 14 | 14 | 39 | 193 | 36 | [report](../test-reports/day-one-engineer-strict-2026-10-19-exile-human-4h-main.md) |
 | 2026-10-19 | older bot | cfbf50ec | Dominion | human | strict | 4 h | reached 15 in 2 h 33 min | 15 | 14 | 183 | 17 | [report](../test-reports/day-one-engineer-strict-2026-10-19-dominion-human-4h-main.md) |
 | 2026-10-16 | older bot | 001bed21 | Exile | human | strict | 4 h | reached 15 in 2 h 46 min | 15 | 78 | 175 | 13 | [report](../test-reports/day-one-engineer-strict-2026-10-16-exile-4h-main.md) |
 | 2026-10-16 | older bot | 001bed21 | Dominion | mechari | strict | 4 h | stopped at level 11 | 11 | 56 | 111 | 10 | [report](../test-reports/day-one-engineer-strict-2026-10-16-dominion-mechari-4h-main.md) |
@@ -67,10 +73,11 @@ This run recorded no ability use.
 
 ## Records
 
-No runs of the current bot, so no records yet.
+* **Best time to 15:** no run of the current bot has reached it yet.
+* **Best level when it never reached 15:** 14 (Exile) on 2026-10-19. [report](../test-reports/day-one-engineer-strict-2026-10-19-exile-human-4h-main.md)
 
 ## What keeps coming back
 
-No runs of the current bot, so nothing has come back yet.
+Nothing has come back in two runs of the current bot yet.
 
 [All classes and their leaderboards](../levelling.md)

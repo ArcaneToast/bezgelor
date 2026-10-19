@@ -118,7 +118,7 @@ The latest round of the current bot, class against class.
 |---:|---|---|---|---:|---:|
 | 1 | Spellslinger | 15 in 3 h 31 min | 15 in 3 h 31 min | 61 | 376 |
 | 2 | Stalker | 15 in 3 h 13 min | stopped at 14 | 74 | 353 |
-| 3 | Engineer | not run yet | not run yet | — | — |
+| 3 | Engineer | stopped at 14 | not run yet | 39 | 193 |
 | 4 | Esper | not run yet | not run yet | — | — |
 | 5 | Medic | not run yet | not run yet | — | — |
 | 6 | Warrior | not run yet | not run yet | — | — |
@@ -129,19 +129,19 @@ The latest round of the current bot, class against class.
 * **Most kills:** Spellslinger (Dominion), 390 kills. [report](test-reports/day-one-spellslinger-strict-2026-10-19-dominion-human-4h-main.md)
 * **Fewest deaths (on a run that reached 15):** Spellslinger (Dominion), 26 deaths. [report](test-reports/day-one-spellslinger-strict-2026-10-19-dominion-human-4h-main.md)
 * **Quest machine:** Spellslinger (Exile), 193 quests completed. [report](test-reports/day-one-spellslinger-strict-2026-10-19-exile-human-4h-main.md)
-* **Hardest hitter:** Spellslinger (Dominion), Quick Draw - Impact Right, 206803 damage. [report](test-reports/day-one-spellslinger-strict-2026-10-19-dominion-human-4h-main.md)
+* **Hardest hitter:** Engineer (Exile), Pulse Blast - Damage, 471822 damage. [report](test-reports/day-one-engineer-strict-2026-10-19-exile-human-4h-main.md)
 * **Healer of the round:** Spellslinger (Exile), 133686 healing done. [report](test-reports/day-one-spellslinger-strict-2026-10-19-exile-human-4h-main.md)
 * **Unluckiest:** Stalker (Dominion), 39 deaths. [report](test-reports/day-one-stalker-strict-2026-10-19-dominion-human-4h-main.md)
 
 ### Fun facts from the latest runs
 
 The ability that hit the most times was Ignite, with 9203 hits.
-The ability that did the most damage in total was Quick Draw - Impact Right, with 394694 damage.
-The best critical-hit rate was Spellslinger, at 7% of 35003 hits.
-Yihwa won the most fights against the bots, 5 of them.
+The ability that did the most damage in total was Pulse Blast - Damage, with 471822 damage.
+The best critical-hit rate was Engineer, at 9% of 8629 hits.
+Wrathbone won the most fights against the bots, 6 of them.
 The quest that took longest was Weapons of War, at 32 min (Spellslinger, Exile).
 The fastest level-up was Stalker (Exile), from level 5 to 6 in 2 min.
-Across these runs: 729 quests completed, 1471 creatures killed, 14.3 h played.
+Across these runs: 922 quests completed, 1833 creatures killed, 18.3 h played.
 
 ## Levels 15–30
 
@@ -160,7 +160,7 @@ No runs yet: this band comes after the first release.
 | Class | Page | Latest report |
 |---|---|---|
 | Warrior | [Warrior](levelling/warrior.md) | [report](test-reports/day-one-warrior-strict-2026-10-15-exile-csi-2h-head.md) |
-| Engineer | [Engineer](levelling/engineer.md) | [report](test-reports/day-one-engineer-strict-2026-10-19-dominion-human-4h-main.md) |
+| Engineer | [Engineer](levelling/engineer.md) | [report](test-reports/day-one-engineer-strict-2026-10-19-exile-human-4h-main.md) |
 | Esper | [Esper](levelling/esper.md) | [report](test-reports/day-one-esper-strict-2026-10-17-exile-4h-main.md) |
 | Medic | [Medic](levelling/medic.md) | [report](test-reports/day-one-medic-strict-2026-10-17-dominion-mechari-4h-main.md) |
 | Spellslinger | [Spellslinger](levelling/spellslinger.md) | [report](test-reports/day-one-spellslinger-strict-2026-10-19-exile-human-4h-main.md) |
