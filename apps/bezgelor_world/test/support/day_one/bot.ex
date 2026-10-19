@@ -105,7 +105,7 @@ defmodule BezgelorWorld.DayOne.Bot do
             # refused option and sends it with `dead` 0 when the player wakes.
             death_counted: false,
             # The last place nothing hostile was near (where to go after waking beside the pack that
-            # killed us), and whether we just woke.
+            # killed us), and where we just woke ({world, position}, or false).
             safe_pos: nil,
             woke: false,
             # Public events joined (Prerequisite type 117 reads them: a quest
@@ -2957,12 +2957,25 @@ defmodule BezgelorWorld.DayOne.Bot do
   end
 
   # Woke beside the pack: leave at once for the last place that was quiet (a person runs).
-  defp retreat_after_wake(%{woke: true, safe_pos: {_, _, _} = safe} = s) do
-    s = %{s | woke: false, report: Report.count(s.report, :retreats)}
+  # Only while still where we woke (within the 30 a pack is looked for in): a Soldier who
+  # died in one holdout and walked on to the next was sent back to the last quiet place by
+  # the next fight, out of the second holdout's area as its first wave came (FailLeaveArea,
+  # bez-450).
+  defp retreat_after_wake(%{woke: {world, {_, _, _} = at}, safe_pos: {_, _, _} = safe} = s)
+       when world == s.world and is_tuple(s.position) do
+    s = %{s | woke: false}
 
-    if Knowledge.distance(s.position, safe) > 20,
-      do: Clock.within(:recover, fn -> travel(s, s.world, safe) end),
-      else: s
+    cond do
+      Knowledge.distance(s.position, at) > 30 ->
+        s
+
+      Knowledge.distance(s.position, safe) > 20 ->
+        s = %{s | report: Report.count(s.report, :retreats)}
+        Clock.within(:recover, fn -> travel(s, s.world, safe) end)
+
+      true ->
+        %{s | report: Report.count(s.report, :retreats)}
+    end
   end
 
   defp retreat_after_wake(s), do: %{s | woke: false}
@@ -3022,14 +3035,20 @@ defmodule BezgelorWorld.DayOne.Bot do
     cond do
       # Nothing hostile left beside the body: Wake Here, half the health, on the spot.
       not hostile_near_body?(s) ->
-        s = %{s | rez_since: nil, woke: true}
+        s = %{s | rez_since: nil, woke: {s.world, s.position}}
         send_msg(s, :client_resurrect_accept, Wire.resurrect_accept(s.guid, @rez_wake_here))
 
       # Still something hostile there after the wait: the Holo-Crypt, away from it. Waking at the
       # body beside a creature that had only gone home to its spawn, at half health, was a death
       # every ten seconds (a level 4 spellslinger and a Skeech Shaman, 2026-10-18).
       waited >= @wake_wait_ms ->
-        s = %{s | rez_since: nil, woke: true, report: Report.count(s.report, :holocrypt_wakes)}
+        s = %{
+          s
+          | rez_since: nil,
+            woke: {s.world, s.position},
+            report: Report.count(s.report, :holocrypt_wakes)
+        }
+
         send_msg(s, :client_resurrect_accept, Wire.resurrect_accept(s.guid, @rez_holocrypt))
 
       true ->
@@ -3965,8 +3984,11 @@ defmodule BezgelorWorld.DayOne.Bot do
             )
 
           beacon ->
+            # Heal first, as a person would: the first wave comes seconds after the press,
+            # and a Soldier who just woke from the last holdout has half its health.
+            s = s |> await_alive() |> approach(beacon) |> rest_up()
             since = s.pkt_seq
-            s = s |> approach(beacon) |> use_unit(beacon, :activate)
+            s = use_unit(s, beacon, :activate)
 
             {s, status} =
               await_since(s, since, &match?({:server_path_soldier_holdout_status, _}, &1), 15_000)
