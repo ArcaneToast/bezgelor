@@ -1864,8 +1864,13 @@ defmodule BezgelorWorld.DayOne.Bot do
       # creature of another source): one cast at whatever is near.
       spawns == [] ->
         case nearest_live(s, ids, 400.0) do
-          nil -> cast_objective_spell(s, caster, spell4_id, 0)
-          c -> s |> approach(c) |> cast_objective_spell(caster, spell4_id, c.entity.guid)
+          nil ->
+            cast_objective_spell(s, caster, spell4_id, 0)
+
+          c ->
+            s
+            |> approach(c, spell_reach(spell4_id))
+            |> cast_objective_spell(caster, spell4_id, c.entity.guid)
         end
 
       # Each target counts once ("Use the Glop Gun on tar pit creatures" 3651: the glopped
@@ -1933,6 +1938,10 @@ defmodule BezgelorWorld.DayOne.Bot do
       progress_of(s, quest.id, index) >= needed or now_ms() > budget or casts >= 25 ->
         s
 
+      # A dead player's casts go nowhere (the step after recovers).
+      dead?(s) ->
+        s
+
       true ->
         case usable_target(s, quest, objective, ids, used_units(s, quest, objective)) do
           {:error, s} ->
@@ -1940,7 +1949,11 @@ defmodule BezgelorWorld.DayOne.Bot do
 
           {:ok, s, c} ->
             before = progress_of(s, quest.id, index)
-            s = s |> approach(c) |> cast_objective_spell(caster, spell4_id, c.entity.guid)
+
+            s =
+              s
+              |> approach(c, spell_reach(spell4_id))
+              |> cast_objective_spell(caster, spell4_id, c.entity.guid)
 
             s =
               trace(
@@ -1989,6 +2002,16 @@ defmodule BezgelorWorld.DayOne.Bot do
     s = cast(s, bag_index, target)
     {s, _} = pump(s, 2_000)
     s
+  end
+
+  # How near to stand to cast at a target: 5 inside the spell's range (the Glop Gun's is 30), not
+  # beside the creature, which pulled the tar pit creatures of 3651 onto the bot (3 deaths in a
+  # scenario); beside it when the range is unknown.
+  defp spell_reach(spell4_id) do
+    case BezgelorData.Store.get(:spells, spell4_id) do
+      {:ok, %{max_range: range}} when is_number(range) and range > 7.5 -> range - 5.0
+      _ -> 2.5
+    end
   end
 
   # A spell's Spell4 cooldown in ms (at least 1.5 s, the global cooldown).
@@ -2396,19 +2419,22 @@ defmodule BezgelorWorld.DayOne.Bot do
     end
   end
 
-  defp approach(s, nil), do: s
+  # Go to within `reach` of the unit (beside it, to use or talk to it), facing it.
+  defp approach(s, c, reach \\ 2.5)
 
-  defp approach(s, c), do: Clock.within(:travel, fn -> approach_untimed(s, c) end)
+  defp approach(s, nil, _reach), do: s
 
-  defp approach_untimed(s, c) do
+  defp approach(s, c, reach), do: Clock.within(:travel, fn -> approach_untimed(s, c, reach) end)
+
+  defp approach_untimed(s, c, reach) do
     target = c.entity.position
 
     s =
       if Knowledge.distance(s.position, target) > 100,
-        do: travel(s, s.world, near(target, s.position, 2.5)),
+        do: travel(s, s.world, near(target, s.position, reach)),
         else: s
 
-    move_to(s, near(target, s.position, 2.5), target)
+    move_to(s, near(target, s.position, reach), target)
   end
 
   defp use_unit(s, c, how), do: Clock.within(:using, fn -> use_unit_untimed(s, c, how) end)
