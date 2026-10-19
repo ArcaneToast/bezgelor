@@ -117,7 +117,7 @@ The latest round of the current bot, class against class.
 | Rank | Class | Exile | Dominion | Deaths | Quests completed |
 |---:|---|---|---|---:|---:|
 | 1 | Spellslinger | 15 in 3 h 31 min | 15 in 3 h 31 min | 61 | 376 |
-| 2 | Stalker | 15 in 3 h 13 min | not run yet | 35 | 192 |
+| 2 | Stalker | 15 in 3 h 13 min | stopped at 14 | 74 | 353 |
 | 3 | Engineer | not run yet | not run yet | — | — |
 | 4 | Esper | not run yet | not run yet | — | — |
 | 5 | Medic | not run yet | not run yet | — | — |
@@ -131,17 +131,17 @@ The latest round of the current bot, class against class.
 * **Quest machine:** Spellslinger (Exile), 193 quests completed. [report](test-reports/day-one-spellslinger-strict-2026-10-19-exile-human-4h-main.md)
 * **Hardest hitter:** Spellslinger (Dominion), Quick Draw - Impact Right, 206803 damage. [report](test-reports/day-one-spellslinger-strict-2026-10-19-dominion-human-4h-main.md)
 * **Healer of the round:** Spellslinger (Exile), 133686 healing done. [report](test-reports/day-one-spellslinger-strict-2026-10-19-exile-human-4h-main.md)
-* **Unluckiest:** Stalker (Exile), 35 deaths. [report](test-reports/day-one-stalker-strict-2026-10-19-exile-human-4h-main.md)
+* **Unluckiest:** Stalker (Dominion), 39 deaths. [report](test-reports/day-one-stalker-strict-2026-10-19-dominion-human-4h-main.md)
 
 ### Fun facts from the latest runs
 
 The ability that hit the most times was Ignite, with 9203 hits.
 The ability that did the most damage in total was Quick Draw - Impact Right, with 394694 damage.
 The best critical-hit rate was Spellslinger, at 7% of 35003 hits.
-Wrathbone won the most fights against the bots, 4 of them.
+Yihwa won the most fights against the bots, 5 of them.
 The quest that took longest was Weapons of War, at 32 min (Spellslinger, Exile).
 The fastest level-up was Stalker (Exile), from level 5 to 6 in 2 min.
-Across these runs: 568 quests completed, 1102 creatures killed, 10.3 h played.
+Across these runs: 729 quests completed, 1471 creatures killed, 14.3 h played.
 
 ## Levels 15–30
 
