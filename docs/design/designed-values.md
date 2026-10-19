@@ -640,13 +640,23 @@ Within each area the most gameplay-relevant entries come first.
   Status: designed.
 - **Creature template fallbacks** (only when a spawn lacks its own): respawn
   60 s, level random within the tier's band (tier 1: 1-10, 2: 10-20, 3: 20-35,
-  4: 35-50), health `(50 + 20 x level)` x tier x difficulty multipliers, damage
+  4: 35-50) only for the 306 Creature2 rows that name no level (below),
+  health `(50 + 20 x level)` x tier x difficulty multipliers, damage
   `(5 + level) .. (10 + 2 x level)`, aggro 15 and leash 40 for aggressive AI.
   The real health and level come from CreatureLevel/properties and the
   spawn's level stat; only the respawn time and the unused damage numbers are
   live. Where: `zone/creatures.ex` `build_template_from_data/3`,
   `tier_to_level/1`, `calculate_max_health/3`, `calculate_damage/2`. Status:
   designed placeholders.
+- **A spawn without a captured Level stat takes its Creature2 row's level**
+  (`minLevel`, or one at random up to `maxLevel` when the row names a range;
+  the random pick within the range is ours). Basis: 48,061 of the 48,065
+  captured NonPlayer spawns with a Level stat (NexusForever world database,
+  final live era) have it within their row's range. Before, the tier band
+  gave a captured holdout beacon (no Level stat) a random 1-10, and its
+  attackers took it. Where: `creature_properties.ex` `level/1`,
+  `zone/creatures.ex` `build_template_from_data/3`. Status: derived (bug fix,
+  bez-450).
 - **A creature spawned without a faction takes its Creature2 row's `factionId`**
   (a script's wave, an event's units, a holdout's attackers); only with no row
   either does it fall back to the template's. Before, faction 0 became 219
@@ -1894,6 +1904,10 @@ messages; everything below is ours.
   difficulty, the boss in the last wave; the wave count is the event's
   PathSoldierEventWave rows. Where: `tools/tbl_extractor/path_mission_targets.py`,
   `path_mission_targets.json`. Status: derived (creatures), guess (sizes).
+  They and the defend units fight at their own Creature2 level, never the
+  beacon's (a scripted spawn otherwise takes its owner's): the beacon is a world
+  object. Where: `scripts/path_holdout.ex` `own_level/2`. Status: derived
+  (bez-450: Levian Bay's level 3-5 holdouts had level 9-10 attackers).
 - **Holdout rules:** timed kinds (Timed, TimedDefend, WhackAMoleTimed,
   StopTheThievesTimed) are won by lasting maxEventTime; the others by killing
   every wave (next wave at maxTimeBetweenWaves or 3 s after a clear), failed

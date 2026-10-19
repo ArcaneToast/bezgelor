@@ -34,6 +34,17 @@ defmodule BezgelorWorld.Zone.PathMissionsZoneTest do
   @scan_vitalium 160
   @vitalium_crystal 15_888
 
+  # Levian Bay (world 1387, zone 1304): Dominion Soldier episode 226. HOLDOUT:
+  # Fray in the Fog (1261, PathSoldierEvent 183) at WorldLocation2 19380,
+  # beacon 26129; its attackers are level 3 in Creature2. Fire in the Sky's
+  # beacon 26715 is level 4 there.
+  @levian_bay 1304
+  @dominion 166
+  @fray_in_the_fog 1261
+  @fray_place {-3613.92, -981.22, -6242.2}
+  @fray_beacon 26_129
+  @sky_beacon 26_715
+
   setup do
     previous = Application.get_env(:bezgelor_world, :holdout_time_scale)
     Application.put_env(:bezgelor_world, :holdout_time_scale, 0.02)
@@ -47,21 +58,29 @@ defmodule BezgelorWorld.Zone.PathMissionsZoneTest do
     :ok
   end
 
-  # A holdout beacon unit at the Yeti holdout's place.
-  defp spawn_beacon(zone, creature_id) do
-    position = {4157.45, -744.21, -5536.05}
+  # A holdout beacon unit at a holdout's place (the Yeti holdout's by default), at `level`.
+  defp spawn_beacon(zone, creature_id, position \\ {4157.45, -744.21, -5536.05}, level \\ 1) do
     {:ok, guid} = Instance.spawn_creature(zone, 1, position)
 
     :ok =
       Instance.update_creature(zone, guid, fn c ->
-        entity = %{c.entity | creature_id: creature_id, health: 100, position: position}
-        c |> Map.put(:entity, entity) |> Map.put(:spawn_def, %{faction1: 171, faction2: 171, entity_type: 10})
+        entity = %{
+          c.entity
+          | creature_id: creature_id,
+            health: 100,
+            position: position,
+            level: level
+        }
+
+        c
+        |> Map.put(:entity, entity)
+        |> Map.put(:spawn_def, %{faction1: 171, faction2: 171, entity_type: 10})
       end)
 
     guid
   end
 
-  defp start(path, id, world_zone_id \\ @northern_wilds) do
+  defp start(path, id, world_zone_id \\ @northern_wilds, opts \\ []) do
     MemoryStore.reset(id)
     on_exit(fn -> MemoryStore.reset(id) end)
     world_id = 961_000 + System.unique_integer([:positive])
@@ -71,8 +90,10 @@ defmodule BezgelorWorld.Zone.PathMissionsZoneTest do
     guid =
       enter(zone, conn,
         id: id,
-        position: {4157.0, -744.0, -5536.0},
-        character: [active_path: path, world_zone_id: world_zone_id]
+        position: Keyword.get(opts, :position, {4157.0, -744.0, -5536.0}),
+        character:
+          [active_path: path, world_zone_id: world_zone_id] ++
+            Keyword.take(opts, [:faction_id, :level])
       )
 
     _ = collect_packets(300)
@@ -108,31 +129,46 @@ defmodule BezgelorWorld.Zone.PathMissionsZoneTest do
     end
   end
 
-  # Kill whatever the holdout spawned around its place until it ends.
-  defp fight(zone, guid, position, deadline, seen \\ []) do
+  # Kill whatever the holdout spawned around its place (not its beacon) until it
+  # ends: the ServerPathSoldierHoldoutEnd payload and `{creature_id, level}` of
+  # every unit hit.
+  defp fight(zone, guid, position, deadline, seen \\ [], hit \\ MapSet.new()) do
     if System.monotonic_time(:millisecond) > deadline do
       flunk(
         "the holdout never ended: #{inspect(script_errors(zone))} #{inspect(Enum.frequencies(seen))}"
       )
     else
-      for c <- Instance.creatures_in_range(zone, position, 60.0),
-          c.entity.creature_id not in [nil, 0],
-          (c.entity.health || 0) > 0 do
-        Instance.damage_creature(zone, c.entity.guid, guid, 1_000_000)
-      end
+      targets =
+        for c <- Instance.creatures_in_range(zone, position, 60.0),
+            c.entity.creature_id not in [nil, 0],
+            BezgelorData.Paths.holdout_for_beacon(c.entity.creature_id) == nil,
+            (c.entity.health || 0) > 0 do
+          Instance.damage_creature(zone, c.entity.guid, guid, 1_000_000)
+          {c.entity.creature_id, c.entity.level}
+        end
+
+      hit = MapSet.union(hit, MapSet.new(targets))
 
       receive do
         {:sent, :server_path_soldier_holdout_end, data, verdict} ->
           assert verdict == :ok
-          data
+          {data, hit}
 
         {:sent, op, _data, verdict} ->
           assert verdict == :ok, "#{op} rejected: #{inspect(verdict)}"
-          fight(zone, guid, position, deadline, [op | seen])
+          fight(zone, guid, position, deadline, [op | seen], hit)
       after
-        200 -> fight(zone, guid, position, deadline, seen)
+        200 -> fight(zone, guid, position, deadline, seen, hit)
       end
     end
+  end
+
+  # ServerPathSoldierHoldoutEnd: {PathSoldierEvent, PlayerPathSoldierResult}.
+  defp ending_reason(data) do
+    r = PacketReader.new(data)
+    {:ok, event, r} = PacketReader.read_bits(r, 14)
+    {:ok, reason, _} = PacketReader.read_bits(r, 32)
+    {event, reason}
   end
 
   describe "Soldier holdouts (Scripts.PathHoldout)" do
@@ -145,7 +181,7 @@ defmodule BezgelorWorld.Zone.PathMissionsZoneTest do
 
       _ = await_packet(:server_path_soldier_hold_out_next_wave, 30_000)
 
-      ending =
+      {ending, _hit} =
         fight(
           zone,
           guid,
@@ -211,6 +247,83 @@ defmodule BezgelorWorld.Zone.PathMissionsZoneTest do
       assert {:ok, 8, _} = PacketReader.read_bits(r, 32)
     end
   end
+
+  # bez-450: Dominion Soldiers of every class found Levian Bay's holdouts 1261,
+  # 1356 and 1361 started and ended but never completed. Every such end was a
+  # failure (FailDeath 6, FailLeaveArea 5; the runs that won, 9, completed the
+  # mission): the attackers took the beacon's level, and a captured beacon has no
+  # Level stat, so it had the template's random 1-10 (level 9 and 10 attackers
+  # against level 4 Soldiers in a level 5 holdout).
+  describe "Levian Bay holdouts: levels, win and loss (bez-450)" do
+    test "Fray in the Fog: the attackers fight at their Creature2 level, not the beacon's; the win completes the mission" do
+      {zone, guid} = start_fray(9_101_050)
+      # A level the random placeholder could give a captured beacon.
+      beacon = spawn_beacon(zone, @fray_beacon, @fray_place, 10)
+      Instance.activate_unit(zone, guid, beacon, :plain)
+
+      _ = await_packet(:server_path_soldier_holdout_status, 30_000)
+      _ = await_packet(:server_path_soldier_hold_out_next_wave, 30_000)
+
+      {ending, hit} =
+        fight(zone, guid, @fray_place, System.monotonic_time(:millisecond) + 120_000)
+
+      assert ending_reason(ending) == {183, 9}
+
+      plan = BezgelorData.Paths.holdout(@fray_in_the_fog)
+      attackers = MapSet.new(for w <- plan.waves, {c, _} <- w.spawns, do: c)
+      assert MapSet.subset?(attackers, MapSet.new(hit, &elem(&1, 0)))
+      assert Enum.all?(hit, fn {_creature, level} -> level == 3 end), inspect(hit)
+
+      assert %{completed: true} = await_mission(@fray_in_the_fog)
+      assert MemoryStore.dump(9_101_050).missions[@fray_in_the_fog].completed
+      assert eventually(fn -> script(zone, "PathHoldout") == nil end, 2_000)
+    end
+
+    test "Fray in the Fog: the only Soldier dying fails it (FailDeath) and the mission stays open" do
+      {zone, guid} = start_fray(9_101_051)
+      beacon = spawn_beacon(zone, @fray_beacon, @fray_place, 10)
+      Instance.activate_unit(zone, guid, beacon, :plain)
+      _ = await_packet(:server_path_soldier_holdout_status, 30_000)
+
+      assert {:ok, :killed} = Instance.death_admin(zone, guid, :kill)
+      _ = await_packet(:server_path_soldier_holdout_death, 30_000)
+      assert ending_reason(await_packet(:server_path_soldier_holdout_end, 30_000)) == {183, 6}
+
+      refute Map.get(MemoryStore.dump(9_101_051).missions, @fray_in_the_fog, %{completed: false}).completed
+
+      assert eventually(fn -> script(zone, "PathHoldout") == nil end, 2_000)
+    end
+
+    test "a unit spawned without a Level stat takes its Creature2 level" do
+      {zone, _guid} = start_fray(9_101_052)
+      [%{id: spawner}] = for s <- script_list(zone), s.name == "PathTestSpawner", do: s
+      {x, y, z} = @fray_place
+
+      # Several: the template's random 1-10 could give one of them 4 by chance.
+      for i <- 1..6,
+          do:
+            Instance.scripts(
+              zone,
+              {:trigger, spawner, :on_signal, [{:spawn, @sky_beacon, {x + i, y, z}}, nil]}
+            )
+
+      units =
+        eventually(
+          fn ->
+            case creatures_of(zone, @sky_beacon, @fray_place, 10.0) do
+              units when length(units) == 6 -> units
+              _ -> nil
+            end
+          end,
+          2_000
+        )
+
+      assert Enum.map(units, & &1.entity.level) == List.duplicate(4, 6)
+    end
+  end
+
+  defp start_fray(id),
+    do: start(0, id, @levian_bay, position: @fray_place, faction_id: @dominion, level: 4)
 
   describe "Soldier beacons: Assassinate, Demolition, Rescue, SWAT (PathHooks)" do
     # Galeras (WorldZone 29): Soldier episode 51. "SWAT: EMP-athizing with

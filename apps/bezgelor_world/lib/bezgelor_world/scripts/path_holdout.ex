@@ -25,6 +25,7 @@ defmodule BezgelorWorld.Scripts.PathHoldout do
     ServerPathSoldierHoldoutStatus
   }
 
+  alias BezgelorWorld.CreatureProperties
   alias BezgelorWorld.Path.Holdout
   alias BezgelorWorld.Script.Context
 
@@ -57,7 +58,11 @@ defmodule BezgelorWorld.Scripts.PathHoldout do
 
     defend =
       if Holdout.defend?(plan),
-        do: for(c <- plan.defend, do: {:spawn, c, offset(position, 4.0), %{tag: :defend}}),
+        do:
+          for(
+            c <- plan.defend,
+            do: {:spawn, c, offset(position, 4.0), own_level(%{tag: :defend}, c)}
+          ),
         else: []
 
     limit =
@@ -220,7 +225,7 @@ defmodule BezgelorWorld.Scripts.PathHoldout do
 
       spawns =
         for {creature, pos} <- Enum.zip(creatures, positions),
-            do: {:spawn, creature, pos, %{tag: :wave, aggro: true}}
+            do: {:spawn, creature, pos, own_level(%{tag: :wave, aggro: true}, creature)}
 
       boss = Holdout.boss_wave?(s.plan, s.wave)
       s = %{s | wave: s.wave + 1, mode: :active}
@@ -303,4 +308,16 @@ defmodule BezgelorWorld.Scripts.PathHoldout do
   end
 
   defp offset({x, y, z}, d), do: {x + d, y, z}
+
+  # The event's units fight at their own Creature2 level, not the beacon's (a
+  # scripted spawn otherwise takes its owner's): the beacon is a world object
+  # whose level means nothing. A captured beacon has no Level stat, so it had
+  # the template's random placeholder, and Fire in the Sky's (1361) level 5
+  # attackers came at 9 and 10 against level 4 Soldiers (bez-450).
+  defp own_level(opts, creature_id) do
+    case CreatureProperties.level(creature_id) do
+      nil -> opts
+      level -> Map.put(opts, :level, level)
+    end
+  end
 end

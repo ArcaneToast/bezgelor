@@ -9,6 +9,8 @@ defmodule BezgelorWorld.Path.Holdout do
       initialSpawnTime) and its number of waves (PathSoldierEventWave rows);
     * the beacon that starts it (the Creature2 whose pathMissionIdSoldier is
       the mission, activated with spell 1817);
+    * the level of its attackers and defend units: their own Creature2
+      minLevel..maxLevel, never the beacon's;
     * the messages and their enums (PlayerPathSoldierEventMode: Inactive 0,
       Setup 1, InitialDelay 2, Active 3; PlayerPathSoldierResult: FailTimeOut 1,
       FailDefenceDeath 2, FailNoParticipants 4, FailLeaveArea 5, FailDeath 6,

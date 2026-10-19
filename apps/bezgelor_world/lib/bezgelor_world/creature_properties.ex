@@ -105,6 +105,31 @@ defmodule BezgelorWorld.CreatureProperties do
     end
   end
 
+  @doc """
+  The level a Creature2 row gives its unit: `minLevel`, or one at random up to
+  `maxLevel` when the row names a range; nil when it names none (306 of 53,137
+  rows). Retail spawned at these: 48,061 of the 48,065 captured NonPlayer spawns
+  with a Level stat (NexusForever world database, final live era) have it
+  within their row's range.
+  """
+  @spec level(non_neg_integer()) :: pos_integer() | nil
+  def level(creature_id) do
+    case Store.get_creature_full(creature_id) do
+      {:ok, %{minLevel: lo, maxLevel: hi}}
+      when is_integer(lo) and is_integer(hi) and lo > 0 and hi > lo ->
+        Enum.random(lo..hi)
+
+      {:ok, %{minLevel: lo}} when is_integer(lo) and lo > 0 ->
+        lo
+
+      {:ok, %{maxLevel: hi}} when is_integer(hi) and hi > 0 ->
+        hi
+
+      _ ->
+        nil
+    end
+  end
+
   @doc "Max health (BaseHealth) of a Creature2 id at a level, as an integer."
   @spec max_health(non_neg_integer(), non_neg_integer()) :: non_neg_integer()
   def max_health(creature_id, level), do: trunc(property(creature_id, level, @base_health))

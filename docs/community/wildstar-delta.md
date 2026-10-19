@@ -13,7 +13,7 @@ Of the **22,192** pieces of generated data on this page, **984** (4.4%) come str
 | **derived** | Worked out from client data by a rule we wrote | 11,396 | 51.4% |
 | **guess** | Nothing retail says; extrapolated or designed, with the reasoning given | 9,812 | 44.2% |
 
-Besides the data, 1,617 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 474 of them are guesses or still to be tuned.
+Besides the data, 1,618 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 474 of them are guesses or still to be tuned.
 
 ## Contents
 
@@ -91,7 +91,7 @@ The weakest areas are the ones with the most guesses. The last column counts the
 
 | Area | Reference | Derived | Guess | Guessed | Chosen in code (guess / all) |
 |---|---:|---:|---:|---:|---:|
-| [Combat and classes](#combat-and-classes) | 0 | 0 | 0 | - | 39 / 168 |
+| [Combat and classes](#combat-and-classes) | 0 | 0 | 0 | - | 39 / 169 |
 | [Quests, paths and progression](#quests-paths-and-progression) | 160 | 171 | 283 | 46.1% | 19 / 136 |
 | [New player experience](#new-player-experience) | 1 | 43 | 93 | 67.9% | 5 / 23 |
 | [Open world and spawns](#open-world-and-spawns) | 8 | 535 | 120 | 18.1% | 14 / 86 |
@@ -102,7 +102,7 @@ The weakest areas are the ones with the most guesses. The last column counts the
 | [Housing](#housing) | 0 | 440 | 0 | 0.0% | 3 / 37 |
 | [Social](#social) | 0 | 0 | 0 | - | 12 / 99 |
 | [Server and tooling](#server-and-tooling) | 0 | 1 | 0 | 0.0% | 294 / 575 |
-| **All** | 984 | 11,396 | 9,812 | 44.2% | 474 / 1,617 |
+| **All** | 984 | 11,396 | 9,812 | 44.2% | 474 / 1,618 |
 
 ## Combat and classes
 
@@ -110,13 +110,13 @@ How fights, spells, abilities and classes behave. The client gives us the spell,
 
 ### Combat and classes: chosen in code
 
-168 entries in the [designed-values register](../design/designed-values.md): 39 guess or to tune, 100 designed with a stated basis, 16 deviations from NexusForever, 13 taken from the client.
+169 entries in the [designed-values register](../design/designed-values.md): 39 guess or to tune, 100 designed with a stated basis, 16 deviations from NexusForever, 14 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
 | Abilities: action sets, tiers, AMPs, stance | 17 | 3 | 9 | 2 | 3 |
 | Classes and resources | 8 | 3 | 5 | 0 | 0 |
-| Combat: creatures | 32 | 8 | 21 | 0 | 3 |
+| Combat: creatures | 33 | 8 | 21 | 0 | 4 |
 | Combat: player | 27 | 2 | 15 | 8 | 2 |
 | Death, corpses, respawn | 13 | 5 | 5 | 2 | 1 |
 | Death: the dialog, Holo-Crypts and two rule sets (#100, #346) | 15 | 8 | 4 | 2 | 1 |
@@ -378,7 +378,7 @@ The guesses and the values still to tune:
 | Lore, exploration and tutorials | Datacube pickup range 40 units | designed, to tune |
 | Paths | Mission reward | designed, to tune |
 | Paths | Never-activated path age -365 days | basis unknown |
-| Paths | Holdout attackers | derived (creatures), guess (sizes) |
+| Paths | Holdout attackers | derived (creatures), guess (sizes). They and the defend units fight at their own Creature2 level, never the beacon's... |
 | Paths | Scan targets | derived / guess per mission (labelled in the JSON) |
 | Paths | A Soldier mission's beacon starts it. | derived (client); that retail sent nothing else at the start is a guess |
 | Paths | A SWAT mission's tool spell | derived (one candidate), guess (picked among several; 45 of 181 rows) |

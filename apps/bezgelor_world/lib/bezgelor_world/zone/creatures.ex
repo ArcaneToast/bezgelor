@@ -1466,13 +1466,17 @@ defmodule BezgelorWorld.Zone.Creatures do
     end
   end
 
-  # A CreatureTemplate-compatible struct from BezgelorData. Its level, health
-  # and damage are placeholders: the spawn's level and CreatureLevel-based
-  # properties are what the client sees and spells use.
+  # A CreatureTemplate-compatible struct from BezgelorData. Its health and
+  # damage are placeholders: the spawn's level and CreatureLevel-based
+  # properties are what the client sees and spells use. Its level is what a
+  # spawn without a captured Level stat gets: the Creature2 row's
+  # minLevel..maxLevel (`CreatureProperties.level/1`), the tier's band only for
+  # a row that names none. The band alone made a level 5 holdout's attackers
+  # level 9 and 10 (bez-450).
   defp build_template_from_data(creature_id, creature_data, spawn_def) do
     tier_id = Map.get(creature_data, :tier_id, 1)
     difficulty_id = Map.get(creature_data, :difficulty_id, 1)
-    level = tier_to_level(tier_id)
+    level = BezgelorWorld.CreatureProperties.level(creature_id) || tier_to_level(tier_id)
     {damage_min, damage_max} = calculate_damage(level, difficulty_id)
     ai_type = archetype_to_ai_type(Map.get(creature_data, :archetype_id, 0))
 
