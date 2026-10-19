@@ -16,9 +16,11 @@ defmodule BezgelorApi.Application do
   Configure in `config/config.exs` or environment variables:
 
       config :bezgelor_api,
-        port: 4002
+        port: 4002,
+        # optional: the address to listen on (default: every interface)
+        ip: {127, 0, 0, 1}
 
-  Or set `API_PORT` environment variable.
+  In production `API_PORT` and `API_IP` set them (config/runtime.exs).
   """
 
   use Application
@@ -28,6 +30,7 @@ defmodule BezgelorApi.Application do
   @impl true
   def start(_type, _args) do
     port = Application.get_env(:bezgelor_api, :port, 4002)
+    ip = Application.get_env(:bezgelor_api, :ip)
     start_server = Application.get_env(:bezgelor_api, :start_server, true)
 
     children =
@@ -35,7 +38,10 @@ defmodule BezgelorApi.Application do
         Logger.info("Starting API Server on port #{port}")
 
         [
-          {Plug.Cowboy, scheme: :http, plug: BezgelorApi.Router, options: [port: port]}
+          {Plug.Cowboy,
+           scheme: :http,
+           plug: BezgelorApi.Router,
+           options: [port: port] ++ if(ip, do: [ip: ip], else: [])}
         ]
       else
         Logger.info("API Server disabled (start_server: false)")

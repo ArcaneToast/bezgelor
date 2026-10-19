@@ -81,11 +81,19 @@ if config_env() == :prod do
   config :bezgelor_portal, BezgelorPortalWeb.Endpoint,
     url: [host: host, port: 443, scheme: "https"],
     http: [
-      # Enable IPv6 and bind on all interfaces.
-      # Set it to  {0, 0, 0, 0, 0, 0, 0, 1} for local network only access.
-      # See the documentation on https://hexdocs.pm/bandit/Bandit.html#t:options/0
-      # for details about using IPv6 vs IPv4 and loopback vs public addresses.
-      ip: {0, 0, 0, 0, 0, 0, 0, 0}
+      # PHX_IP: the address the portal listens on. Unset: every interface (IPv6 and IPv4).
+      # Behind a reverse proxy on the same host (deploy/), set PHX_IP=127.0.0.1.
+      ip:
+        case System.get_env("PHX_IP", "") do
+          "" ->
+            {0, 0, 0, 0, 0, 0, 0, 0}
+
+          ip ->
+            case :inet.parse_address(String.to_charlist(ip)) do
+              {:ok, address} -> address
+              {:error, _} -> raise "PHX_IP is not an IP address: #{inspect(ip)}"
+            end
+        end
     ],
     secret_key_base: secret_key_base
 
@@ -130,6 +138,7 @@ if config_env() == :prod do
   config :bezgelor_db, BezgelorDb.Repo,
     url: database_url,
     pool_size: String.to_integer(System.get_env("POOL_SIZE") || "10")
+
   # TOTP secrets (portal and game 2-Step Verification) are encrypted with
   # CLOAK_KEY: refuse to start with the public dev key or a malformed key.
   cloak_key =
@@ -146,4 +155,81 @@ if config_env() == :prod do
 
   config :bezgelor_db, BezgelorDb.Vault,
     ciphers: [default: {Cloak.Ciphers.AES.GCM, tag: "AES.GCM.V1", key: cloak_key}]
+end
+
+if config_env() == :prod do
+  # The game servers and the health API. config/config.exs reads the same variables, but in a
+  # release config.exs is evaluated when the release is built, so the values that differ per
+  # server are read again here, when the release starts. deploy/env.example lists them all.
+  port = fn name, default ->
+    case System.get_env(name, "") do
+      "" ->
+        default
+
+      value ->
+        case Integer.parse(value) do
+          {n, ""} when n in 1..65_535 -> n
+          _ -> raise "#{name} is not a port number: #{inspect(value)}"
+        end
+    end
+  end
+
+  ip = fn name, default ->
+    value = System.get_env(name, "")
+    value = if value == "", do: default, else: value
+
+    case :inet.parse_address(String.to_charlist(value)) do
+      {:ok, address} -> address
+      {:error, _} -> raise "#{name} is not an IP address: #{inspect(value)}"
+    end
+  end
+
+  config :bezgelor_auth,
+    host: System.get_env("AUTH_HOST", "0.0.0.0"),
+    port: port.("AUTH_PORT", 6600)
+
+  config :bezgelor_realm,
+    host: System.get_env("REALM_HOST", "0.0.0.0"),
+    port: port.("REALM_PORT", 23115),
+    realm_id: String.to_integer(System.get_env("REALM_ID", "1")),
+    realm_name: System.get_env("REALM_NAME", "Bezgelor")
+
+  # WORLD_PUBLIC_ADDRESS: the IPv4 address the realm server hands to clients for the world
+  # server (the protocol carries it as four bytes, so it must be an IPv4 address, not a name).
+  # Required in production: the 127.0.0.1 default would send every remote player to their own
+  # machine.
+  public_address =
+    case String.trim(System.get_env("WORLD_PUBLIC_ADDRESS", "")) do
+      "" ->
+        raise """
+        environment variable WORLD_PUBLIC_ADDRESS is missing: set it to the server's public
+        IPv4 address (the address players' clients reach the world server on).
+        """
+
+      address ->
+        case :inet.parse_ipv4strict_address(String.to_charlist(address)) do
+          {:ok, _} -> address
+          {:error, _} -> raise "WORLD_PUBLIC_ADDRESS must be an IPv4 address: #{inspect(address)}"
+        end
+    end
+
+  config :bezgelor_world,
+    host: System.get_env("WORLD_HOST", "0.0.0.0"),
+    port: port.("WORLD_PORT", 24000),
+    public_address: public_address
+
+  # The REST API with GET /health (BezgelorApi). API_IP=127.0.0.1 keeps it on the host.
+  config :bezgelor_api,
+    port: port.("API_PORT", 4002),
+    ip: ip.("API_IP", "0.0.0.0")
+
+  # Email: Resend (https://resend.com) through Swoosh. The sending domain's DNS records come
+  # from Resend's dashboard (docs/deploy/README.md).
+  config :bezgelor_portal, BezgelorPortal.Mailer,
+    api_key:
+      System.get_env("RESEND_API_KEY") ||
+        raise("""
+        environment variable RESEND_API_KEY is missing (the Resend API key the portal
+        sends its account emails with).
+        """)
 end

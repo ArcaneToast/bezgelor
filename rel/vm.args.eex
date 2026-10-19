@@ -1,0 +1,3 @@
+## Flags for the Erlang VM of the bezgelor release (`mix release` copies this file to
+## releases/<version>/vm.args). Distribution listens on loopback only (see env.sh.eex).
+-kernel inet_dist_use_interface {127,0,0,1}

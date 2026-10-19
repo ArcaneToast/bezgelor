@@ -25,3 +25,11 @@ config :logger, level: :info
 # of environment variables, is done on config/runtime.exs.
 
 # Production config loaded from environment variables at runtime
+
+# Email goes through Resend in production; the API key is read at runtime (RESEND_API_KEY,
+# config/runtime.exs). Development and tests keep the local adapter (config/config.exs): dev
+# shows mail at /dev/mailbox, tests read its in-memory storage.
+config :bezgelor_portal, BezgelorPortal.Mailer, adapter: Swoosh.Adapters.Resend
+
+# Resend is called over HTTP with hackney (a portal dependency); no local mailbox in production.
+config :swoosh, api_client: Swoosh.ApiClient.Hackney, local: false

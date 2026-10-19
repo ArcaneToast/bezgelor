@@ -6,12 +6,9 @@ defmodule BezgelorPortal.Mailer do
 
   In development, emails are stored locally and can be viewed at `/dev/mailbox`.
 
-  In production, configure SMTP settings via environment variables:
-  - `SMTP_HOST` - SMTP server hostname
-  - `SMTP_PORT` - SMTP server port (default: 587)
-  - `SMTP_USERNAME` - SMTP username
-  - `SMTP_PASSWORD` - SMTP password
-  - `MAIL_FROM` - Default sender email address
+  In production mail goes through Resend (`Swoosh.Adapters.Resend`, config/prod.exs) with the API
+  key from `RESEND_API_KEY` (config/runtime.exs). The sender is `noreply@bezgelor.com`
+  (`BezgelorPortal.Notifier`), so bezgelor.com must be a verified domain in Resend.
 
   ## Usage
 
