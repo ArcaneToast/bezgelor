@@ -623,14 +623,7 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   defp handle_packet(s, {:server_spell_cast_result, data}) do
     <<cast_id::little-32, _::bits>> = data
-
-    {:ok, _spell, r} =
-      BezgelorProtocol.PacketReader.read_bits(
-        BezgelorProtocol.PacketReader.new(binary_part(data, 4, byte_size(data) - 4)),
-        18
-      )
-
-    {:ok, result, _} = BezgelorProtocol.PacketReader.read_bits(r, 9)
+    result = cast_result_code(data)
     s = %{s | report: Report.count(s.report, :"cast_refused_0x#{Integer.to_string(result, 16)}")}
 
     case Map.pop(s.cast_slots, cast_id) do
@@ -798,6 +791,18 @@ defmodule BezgelorWorld.DayOne.Bot do
   end
 
   defp handle_packet(s, _), do: s
+
+  # ServerSpellCastResult: the CastResult (after the cast id and the 18-bit spell).
+  defp cast_result_code(data) do
+    {:ok, _spell, r} =
+      BezgelorProtocol.PacketReader.read_bits(
+        BezgelorProtocol.PacketReader.new(binary_part(data, 4, byte_size(data) - 4)),
+        18
+      )
+
+    {:ok, result, _} = BezgelorProtocol.PacketReader.read_bits(r, 9)
+    result
+  end
 
   # Damage and heal entries of the combat log (CombatLogDamage 3, CombatLogHeal 12) by spell,
   # for what we dealt and what we took: where a class's damage and a creature's come from.
@@ -1947,7 +1952,13 @@ defmodule BezgelorWorld.DayOne.Bot do
     end
   end
 
-  defp cast_objective_spell(s, :quest_ability, spell4_id, target) do
+  # A quest ability refused on cooldown or for want of charges (0x0F, 0xB6) is cast again at the same
+  # target once its Spell4 cooldown has run, as the coverage sweep does: the Glop Gun's (23229) is
+  # longer than the pause after a cast, and without the wait the casts between were refused.
+  defp cast_objective_spell(s, caster, spell4_id, target, retries \\ 0)
+
+  defp cast_objective_spell(s, :quest_ability, spell4_id, target, retries) do
+    since = s.pkt_seq
     s = %{s | report: Report.count(s.report, :quest_ability_casts)}
 
     s =
@@ -1958,13 +1969,32 @@ defmodule BezgelorWorld.DayOne.Bot do
       )
 
     {s, _} = pump(s, 2_600)
-    s
+
+    refused? =
+      seen(s, since, fn {op, data} ->
+        op == :server_spell_cast_result and cast_result_code(data) in [0x0F, 0xB6]
+      end) != nil
+
+    if refused? and retries < 5 and now_ms() < s.deadline_ms do
+      {s, _} = pump(s, min(spell_cooldown(spell4_id), 12_000) + 500)
+      cast_objective_spell(s, :quest_ability, spell4_id, target, retries + 1)
+    else
+      s
+    end
   end
 
-  defp cast_objective_spell(s, {:ability, bag_index}, _spell4_id, target) do
+  defp cast_objective_spell(s, {:ability, bag_index}, _spell4_id, target, _retries) do
     s = cast(s, bag_index, target)
     {s, _} = pump(s, 2_000)
     s
+  end
+
+  # A spell's Spell4 cooldown in ms (at least 1.5 s, the global cooldown).
+  defp spell_cooldown(spell4_id) do
+    case BezgelorData.Store.get(:spells, spell4_id) do
+      {:ok, sp} -> max(Map.get(sp, :cooldown) || 0, 1_500)
+      _ -> 1_500
+    end
   end
 
   defp sibling_marker(s, quest) do
