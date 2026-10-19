@@ -878,6 +878,28 @@
         178
       ],
       "report": "day-one-engineer-strict-2026-10-19-exile-human-4h-main.json"
+    },
+    {
+      "date": "2026-10-19",
+      "commit": "cfbf50ec",
+      "class": "medic",
+      "faction": "Exile",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 14400,
+      "runtime_s": 5108.2,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 6,
+      "quests_completed": 197,
+      "quests_attempted": 207,
+      "blockers": 28,
+      "issues": [
+        178
+      ],
+      "report": "day-one-medic-strict-2026-10-19-exile-human-4h-main.json"
     }
   ]
 }

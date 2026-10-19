@@ -6,29 +6,34 @@ Every run of the medic in the day-one test, and what its latest runs did. Only s
 
 ## Current bot in levels 1–15
 
-No runs of the current bot yet.
+Totals across 1 run of the current bot.
+
+| Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
+|---|---:|---:|---|---:|---:|---:|---:|
+| Exile | 1 | 1 | 1 h 25 min | 6 | 197 | 369 | 1.4 h |
+| Dominion | 0 | — | — | — | — | — | — |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
-| 3 | 3 s | 4 s |
-| 4 | 11 min | 2 min |
-| 5 | 16 min | 11 min |
-| 6 | 29 min | 17 min |
-| 7 | 34 min | 20 min |
-| 8 | 39 min | 23 min |
-| 9 | 50 min | 29 min |
-| 10 | 1 h 1 min | 38 min |
-| 11 | 1 h 14 min | 46 min |
-| 12 | 1 h 28 min | 56 min |
-| 13 | 1 h 37 min | 1 h 7 min |
-| 14 | 1 h 49 min | 1 h 21 min |
-| 15 | — | 1 h 32 min |
+| 3 | 4 s | 4 s |
+| 4 | 6 min | 2 min |
+| 5 | 9 min | 11 min |
+| 6 | 11 min | 17 min |
+| 7 | 22 min | 20 min |
+| 8 | 26 min | 23 min |
+| 9 | 32 min | 29 min |
+| 10 | 43 min | 38 min |
+| 11 | 47 min | 46 min |
+| 12 | 55 min | 56 min |
+| 13 | 1 h 5 min | 1 h 7 min |
+| 14 | 1 h 15 min | 1 h 21 min |
+| 15 | 1 h 25 min | 1 h 32 min |
 
 ## What stopped it
 
-**Exile.** An objective would not count: 31 times (Shellshock!, Deadstar Annihilation, By Leaps and Bounds). No live target: 18 times (quest 3487, quest 4952, quest 3765). Quest not achieved: 14 times (The Protectors of Celestion, DRED Reckoning, He's the Brains). No spawn: 7 times (quest 3780, This Little Land of Mines). No heal to hand: 3 times. A path mission would not finish: 2 times. A kind of objective the bot can't do yet: 1 time (Corrupted Reconnaissance).
+**Exile.** A quest item never arrived: 163 times. An objective would not count: 10 times (By Leaps and Bounds, Support Training: Healing, Weapons of War). No heal to hand: 3 times. A quest ability was missing: 3 times (quest 6667). Accept refused: 1 time (Mining Opportunity). A kind of objective the bot can't do yet: 1 time (They're Back!).
 
 **Dominion.** An objective would not count: 16 times (All In Good Faith, Cornered Prey, WANTED: Chompy the Devourer [GROUP 2+]). A path mission would not finish: 3 times. A quest ability was missing: 3 times (quest 6918). A kind of objective the bot can't do yet: 2 times (quest 3645, Blinding Light).
 
@@ -36,7 +41,27 @@ No runs of the current bot yet.
 
 **Exile**
 
-This run recorded no ability use.
+| Spell | Kind | Hits | Crit rate | Total |
+|---|---|---:|---:|---:|
+| Gamma Rays | damage | 1596 | 5% | 190271 |
+| Atomize | damage | 564 | 5% | 99552 |
+| Devastator Probes - T. Detonate | damage | 441 | 5% | 76863 |
+| Devastator Probes - T. Detonate | damage | 391 | 6% | 69994 |
+| Devastator Probes - T. Detonate | damage | 342 | 8% | 62541 |
+| Discharge | damage | 1180 | 5% | 60478 |
+| Gamma Rays - Left Line | damage | 485 | 4% | 57705 |
+| Devastator Probes - T. Detonate | damage | 298 | 5% | 53812 |
+| Gamma Rays - Right Line | damage | 444 | 5% | 53726 |
+| Devastator Probes - T. Detonate | damage | 270 | 8% | 49777 |
+| Fissure - Proxy | damage | 459 | 7% | 43280 |
+| Discharge | damage | 1343 | 4% | 32245 |
+| Q6982 - Mechari Detonate - Celestion T2E3 - JGP/DJU | damage | 1 | 0% | 28065 |
+| Mending Probes - HoT | heal | 743 | 6% | 26031 |
+| Paralytic Surge | damage | 312 | 5% | 21403 |
+| Crisis Wave | heal | 90 | 7% | 21199 |
+| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 32 | 9% | 7336 |
+| Q6975 - GOOP Cannon - Celestion T2E2 - Proxy | damage | 41 | 5% | 5903 |
+| Emission | heal | 69 | 3% | 2899 |
 
 **Dominion**
 
@@ -63,16 +88,18 @@ This run recorded no ability use.
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
+| 2026-10-19 | bot 1 | cfbf50ec | Exile | human | strict | 4 h | reached 15 in 1 h 25 min | 15 | 6 | 197 | 28 | [report](../test-reports/day-one-medic-strict-2026-10-19-exile-human-4h-main.md) |
 | 2026-10-17 | older bot | 514d61e1 | Dominion | mechari | strict | 4 h | reached 15 in 1 h 32 min | 15 | 24 | 179 | 22 | [report](../test-reports/day-one-medic-strict-2026-10-17-dominion-mechari-4h-main.md) |
 | 2026-10-14 | older bot | 11203e63 | Exile | human | strict | 2 h | stopped at level 14 | 14 | 25 | 158 | 58 | [report](../test-reports/day-one-medic-strict-2026-10-14-exile-rerun-2h-main.md) |
 | 2026-10-13 | older bot | 316a4a4d | Exile | human | strict | 2 h | reached 15 in 1 h 39 min | 15 | 54 | 161 | 59 | [report](../test-reports/day-one-medic-strict-2026-10-13-waveb-strict-2h.md) |
 
 ## Records
 
-No runs of the current bot, so no records yet.
+* **Best time to 15:** Medic (Exile) on 2026-10-19, in 1 h 25 min. [report](../test-reports/day-one-medic-strict-2026-10-19-exile-human-4h-main.md)
+* **Best level when it never reached 15:** every run of the current bot reached it.
 
 ## What keeps coming back
 
-No runs of the current bot, so nothing has come back yet.
+Nothing has come back in two runs of the current bot yet.
 
 [All classes and their leaderboards](../levelling.md)
