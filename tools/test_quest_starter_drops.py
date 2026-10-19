@@ -12,7 +12,11 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE / 'ground_truth'))
 import quest_starter_drops as gen  # noqa: E402
+import build_facts as bf  # noqa: E402
+import jabbithole as jh  # noqa: E402
+import scope  # noqa: E402
 
 OUT = gen.OUT
 
@@ -80,12 +84,90 @@ class Output(unittest.TestCase):
         self.assertIn('gloomstone-the-stranded-17', entry['basis'])
 
     def test_derived_from_the_quest_text(self):
-        # 6630 "the deadly stinger from $(creature=30321)": the text names the creature, the
-        # receiver (30547) does not become a dropper.
-        entry = self.entries[6630]
-        self.assertEqual(entry['item_id'], 17621)
+        # 6386 (item 15996): no archived page lists the item; the quest text names creature 28433.
+        entry = self.entries[6386]
+        self.assertEqual(entry['item_id'], 15996)
         self.assertEqual(entry['provenance'], 'derived')
-        self.assertEqual(entry['creature_ids'], [30321])
+        self.assertEqual(entry['creature_ids'], [28433])
+
+    def test_item_page_reference(self):
+        # Items whose archived Jabbithole ITEM page has a Dropped-by table (no NPC page lists them).
+        skeech = self.entries[5863]
+        self.assertEqual((skeech['item_id'], skeech['creature_ids'], skeech['provenance']), (15028, [26620], 'reference'))
+        self.assertIn('Jabbithole item page skeech-hags-head-15028', skeech['basis'])
+        self.assertIn('snapshot 2017', skeech['basis'])
+        self.assertEqual(self.entries[5967]['creature_ids'], [25989])  # Eldan Augmentor
+        self.assertEqual(self.entries[5601]['creature_ids'], [28163, 28479, 28480, 28518])  # the airdropped family
+        self.assertEqual(self.entries[5307]['creature_ids'], [18934, 19184, 19185, 61655, 61731, 61733])  # Razorbeak
+        self.assertEqual(self.entries[5939]['creature_ids'], [26099])
+        self.assertEqual(self.entries[6798]['creature_ids'], [31260])
+
+    def test_unspawned_dropper_is_still_listed(self):
+        # Erudion Bit 33672 (item 18075, quest 7037) has no spawn anywhere: listed all the same.
+        doc, spawned = gen.build()
+        self.assertEqual(self.entries[7037]['creature_ids'], [33672])
+        self.assertNotIn(33672, spawned)
+        self.assertIn(26620, spawned)
+        self.assertEqual(doc, self.doc)
+
+    def test_known_non_goals_stay_unplaced_with_a_reason(self):
+        self.assertIn('probably cut content', self.unplaced[3895]['reason'])
+        self.assertIn('mail', self.unplaced[9760]['reason'])
+        self.assertIn('mail', self.unplaced[9761]['reason'])
+
+
+ITEM_PAGE = '''<html><body><h1 class="q1">Skeech Hag's Head <span>&#8249;&#8249;</span> <a href="/items">Items</a></h1>
+<ul><li><a href="#tab-vdrop">Dropped by</a></li><li><a href="#tab-q">Starts quest (1)</a></li></ul>
+<div class="tabcontents">    <div id="tab-vdrop">
+  Show drops since <select class="drop-versions-list"><option>Drop 5</option><option>launch</option></select>
+<table class="datalist"><tbody>
+  <tr><td><a href="/npcs/skeech-hag-59">Skeech Hag</a></td><td class="center">5<br><span class="small">Superior</span></td>
+      <td><a href="/zones/engineering-sublevel-theta-59">Engineering Sublevel Theta</a></td><td></td><td></td>
+      <td class="center">51.72%<br><span class="small">(75/145)</span></td></tr>
+</tbody></table>
+<table class="datalist dataTableHidden"><tbody>
+  <tr><td><a href="/npcs/skeech-hag-59">Skeech Hag</a></td><td class="center">5</td>
+      <td><a href="/zones/engineering-sublevel-theta-59">Engineering Sublevel Theta</a></td><td></td><td></td>
+      <td class="center">50.00%<br><span class="small">(100/200)</span></td></tr>
+  <tr><td><a href="/npcs/razorbeak-chick-16">Razorbeak Chick &lt;Flock&gt;</a></td><td class="center">14 - 15</td>
+      <td><a href="/zones/galeras-16">Galeras</a></td><td></td><td></td>
+      <td class="center">7.0%<br><span class="small">(514/7303)</span></td></tr>
+</tbody></table>
+    </div>
+    <div id="tab-q"><a href="/quests/skeech-5863">x</a></div>
+</div></body></html>'''
+
+
+class ItemPage(unittest.TestCase):
+    def test_parse_keeps_the_largest_sample(self):
+        p = jh.parse_item(ITEM_PAGE)
+        self.assertEqual(p['since'], 'launch')
+        self.assertEqual([(d['npc_slug'], d['zone'], d['level'], d['recorded'], d['of']) for d in p['droppers']],
+                         [('skeech-hag-59', 'Engineering Sublevel Theta', [5, 5], 100, 200),
+                          ('razorbeak-chick-16', 'Galeras', [14, 15], 514, 7303)])
+
+    def test_page_without_a_dropped_by_tab(self):
+        p = jh.parse_item('<h1 class="q1">X <span>y</span></h1><div id="tab-q">z</div>')
+        self.assertEqual(p['droppers'], [])
+        self.assertIsNone(jh.parse_item('<html></html>'))
+
+    def test_guild_tag_is_not_part_of_the_name(self):
+        self.assertEqual(bf.dropper_name('Crimson Supply Operator <Crimson Legion>'), 'Crimson Supply Operator')
+
+    def test_dropper_maps_to_a_creature_id(self):
+        ours = scope.Ours()
+        p = jh.parse_item(ITEM_PAGE)
+        p['slug'] = 'skeech-hags-head-15028'
+        res = bf.match_droppers({p['slug']: p}, ours)
+        self.assertEqual(res[('skeech-hag-59', 'Engineering Sublevel Theta')], ([26620], 'name-unique'))
+        self.assertEqual(res[('razorbeak-chick-16', 'Galeras')][0], [19184])
+
+    def test_reference_basis_from_item_facts(self):
+        facts = {'items': {'15028': {'page': 'skeech-hags-head-15028', 'droppers': {
+            'snapshot': '2017-09-02T12:23:07Z',
+            'value': {'since': 'launch', 'rows': [{'creature_ids': [26620]}, {'creature_ids': []}, {'creature_ids': [26620, 5]}]}}},
+            '99': {'page': 'x-99', 'droppers': {'snapshot': 's', 'value': {'rows': [{'creature_ids': []}]}}}}}
+        self.assertEqual(gen.item_page_droppers(facts), {15028: ('skeech-hags-head-15028', '2017-09-02T12:23:07Z', [5, 26620])})
 
 
 class Sources(unittest.TestCase):

@@ -11,11 +11,16 @@ from the best source available:
     Creature2 id by the ground-truth pass (`tools/ground_truth/build_facts.py`, its name+zone matcher);
     `ground_truth/jabbithole_drops.json` is that result, keyed by Creature2 id, and is read here.
     `basis` names the page (its slug and snapshot).
+  * `reference` (item page) - no NPC page lists the item, but the archived Jabbithole ITEM page has a "Dropped by"
+    table. `ground_truth/jabbithole_item_drops.json` holds those droppers, already mapped to Creature2 ids by
+    the same conservative matcher (`build_facts.match_droppers`); `basis` names the item page (slug and
+    snapshot). A dropper that has no spawn anywhere in our spawn data is still listed, but the summary counts
+    those quests apart ("placed but no dropper spawns"): the item is named, yet still unobtainable.
   * `derived` - the quest's own text (`Quest2.localizedTextIdText`) names the creature with
     `$(creature=N)`, minus the quest's givers and receivers (`Creature2` `questIdGiven`/`questIdReceive`),
     which are the people the item is taken to, not the thing it came from. Several ids are kept; the
     creature may have no spawn anywhere (that is a placement question, not this one).
-  * neither - the quest is listed under `unplaced` with the reason.
+  * none of these - the quest is listed under `unplaced` with the reason.
 
 The file carries ids only: no client text (the data files name things by id; `BezgelorData.Names`
 resolves a name). Every entry is a designed value (docs/design/designed-values.md, "Quest starter
@@ -92,6 +97,56 @@ def drop_pages(drops_facts):
     return by_item
 
 
+def item_page_droppers(item_facts):
+    """item id -> (item page slug, snapshot, [Creature2 ids, sorted]) from `ground_truth/jabbithole_item_drops.json`.
+    Droppers the matcher could not map (no ids) are skipped; an item with none is absent."""
+    out = {}
+    for item_id, rec in item_facts.get('items', {}).items():
+        ids = []
+        for row in rec['droppers']['value']['rows']:
+            for cid in row['creature_ids']:
+                if cid not in ids:
+                    ids.append(cid)
+        if ids:
+            out[int(item_id)] = (rec['page'], rec['droppers'].get('snapshot', ''), sorted(ids))
+    return out
+
+
+def spawned_creatures():
+    """Every Creature2 id that stands somewhere in our spawn data: the sniffed spawns, the designed spawns and the
+    creatures the instance definitions place."""
+    ids = set()
+    for zs in load('creature_spawns.json')['zone_spawns']:
+        ids.update(sp['creature_id'] for sp in zs['creature_spawns'])
+    ids.update(sp['creature_id'] for sp in load('designed_spawns.json')['spawns'])
+
+    def walk(o):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if k in ('creature_id', 'boss_creature_id') and isinstance(v, int):
+                    ids.add(v)
+                elif k == 'creature_ids' and isinstance(v, list):
+                    ids.update(x for x in v if isinstance(x, int))
+                else:
+                    walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+
+    for path in sorted((DATA / 'instances').glob('*.json')):
+        with open(path, encoding='utf8') as f:
+            walk(json.load(f))
+    return ids
+
+
+# Starter quests left unplaced on purpose; the reason is added to the generator's `unplaced` text.
+KNOWN_UNPLACED = {
+    3895: 'probably cut content: the item (7099) has no dropper on any archived page and no creature in the quest text',
+    9760: "a Shade's Eve holiday gourd, which arrives by mail rather than from a creature",
+    9761: "a Shade's Eve holiday gourd, which arrives by mail rather than from a creature",
+}
+
+
 def derived_creatures(text, giver_ids, receiver_ids):
     """The creatures the text names that are not the quest's givers or receivers, in text order."""
     seen = []
@@ -102,7 +157,7 @@ def derived_creatures(text, giver_ids, receiver_ids):
     return seen
 
 
-def build(texts=None):
+def build(texts=None, spawned=None):
     quests = table('quests.json', 'quest2')
     activations = table('Item2QuestActivation.json', 'item2questactivation')
     creatures = []
@@ -110,6 +165,9 @@ def build(texts=None):
         creatures.extend(table('creatures_part%d.json' % part, 'creature2'))
     givers, receivers = relations(creatures)
     by_item = drop_pages(load('ground_truth/jabbithole_drops.json'))
+    by_item_page = item_page_droppers(load('ground_truth/jabbithole_item_drops.json'))
+    if spawned is None:
+        spawned = spawned_creatures()
     if texts is None:
         texts = table('texts.json', 'texts')
 
@@ -121,6 +179,14 @@ def build(texts=None):
             first = pages[0]
             basis = ('Jabbithole NPC page %s (snapshot %s) lists item %d among its drops'
                      % (first[1], first[2], item_id))
+            entries.append({'quest_id': quest_id, 'item_id': item_id, 'creature_ids': creature_ids,
+                            'basis': basis, 'provenance': 'reference'})
+            continue
+
+        if item_id in by_item_page:
+            slug, snapshot, creature_ids = by_item_page[item_id]
+            basis = ('Jabbithole item page %s (snapshot %s) lists %s in its Dropped-by table'
+                     % (slug, snapshot, ', '.join('creature %d' % c for c in creature_ids)))
             entries.append({'quest_id': quest_id, 'item_id': item_id, 'creature_ids': creature_ids,
                             'basis': basis, 'provenance': 'reference'})
             continue
@@ -138,12 +204,14 @@ def build(texts=None):
             continue
 
         if not text:
-            reason = 'no Jabbithole page lists item %d, and Quest2 has no text (localizedTextIdText %d)' % (
+            reason = 'no Jabbithole NPC or item page lists item %d, and Quest2 has no text (localizedTextIdText %d)' % (
                 item_id, row.get('localizedTextIdText', 0))
         else:
-            reason = ('no Jabbithole page lists item %d, and the quest text names no creature besides its '
+            reason = ('no Jabbithole NPC or item page lists item %d, and the quest text names no creature besides its '
                       'givers %s and receivers %s' % (item_id, sorted(givers[quest_id]) or 'none',
                                                       sorted(receivers[quest_id]) or 'none'))
+        if quest_id in KNOWN_UNPLACED:
+            reason += '; ' + KNOWN_UNPLACED[quest_id]
         unplaced.append({'quest_id': quest_id, 'item_id': item_id, 'reason': reason})
 
     doc = {
@@ -151,12 +219,12 @@ def build(texts=None):
                      'quest2IdActivation is the quest): generated by tools/quest_starter_drops.py, checked in so '
                      'each dropper can be reviewed and edited. Every entry is a designed value '
                      '(docs/design/designed-values.md, "Quest starter drops"): it drops once while the quest is not '
-                     'taken, and `basis` says where the creature comes from (an archived Jabbithole drop list, or the '
+                     'taken, and `basis` says where the creature comes from (an archived Jabbithole NPC or item page, or the '
                      "quest's own text)."),
         'drops': entries,
         'unplaced': unplaced,
     }
-    return doc
+    return doc, spawned
 
 
 def main():
@@ -165,12 +233,15 @@ def main():
     ap.add_argument('--check', action='store_true', help='exit 1 when the committed file would change')
     args = ap.parse_args()
 
-    doc = build()
+    doc, spawned = build()
     body = json.dumps(doc, indent=1) + '\n'
 
     counts = collections.Counter(e['provenance'] for e in doc['drops'])
     print('%d quest starter drops (%d reference, %d derived), %d unplaced'
           % (len(doc['drops']), counts['reference'], counts['derived'], len(doc['unplaced'])))
+    unspawned = [e for e in doc['drops'] if not spawned.intersection(e['creature_ids'])]
+    print('%d placed but no dropper spawns (still unobtainable): quests %s'
+          % (len(unspawned), sorted(e['quest_id'] for e in unspawned)))
 
     if args.check:
         current = Path(args.out).read_text(encoding='utf8') if Path(args.out).exists() else None
