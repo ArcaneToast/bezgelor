@@ -111,6 +111,8 @@ defmodule BezgelorWorld.DayOne.Bot do
             # Public events joined (Prerequisite type 117 reads them: a quest
             # gated on an event stays untried until the event is joined).
             joined_events: MapSet.new(),
+            # Group quests (Quest2 groupSize 2 or more) passed over: a lone player doesn't take them.
+            group_skipped: MapSet.new(),
             packets: 0
 
   @type t :: %__MODULE__{}
@@ -1129,6 +1131,7 @@ defmodule BezgelorWorld.DayOne.Bot do
     s = maybe_repair(s)
 
     s = if s.config.mode == :fast, do: fast_catch_up(s, log), else: s
+    s = skip_group_quests(s, log)
 
     cond do
       (q = turn_in_candidate(s, log)) != nil -> {:ok, turn_in(s, q)}
@@ -1340,7 +1343,42 @@ defmodule BezgelorWorld.DayOne.Bot do
     _ -> true
   end
 
-  defp eligible?(log, quest_id, ctx) do
+  # A group quest ("WANTED: Razorhorn [GROUP 2+]") is never taken: a lone player wouldn't, and
+  # a lone bot only collects objective_stuck on its elite. The quests passed over are counted
+  # (group_quests_skipped), not recorded as blockers.
+  defp eligible?(log, quest_id, ctx),
+    do: not group_quest?(quest_id) and eligible_alone?(log, quest_id, ctx)
+
+  defp group_quest?(quest_id) do
+    case Knowledge.info(quest_id) do
+      nil -> false
+      info -> BezgelorWorld.Quest.Info.field(info, :groupSize) >= 2
+    end
+  end
+
+  # Group quests of this world the character could otherwise take, each counted once.
+  defp skip_group_quests(s, log) do
+    ctx = prerequisite_ctx(s)
+
+    Knowledge.quests_offered(s.world)
+    |> Map.keys()
+    |> Enum.filter(fn quest_id ->
+      not MapSet.member?(s.group_skipped, quest_id) and group_quest?(quest_id) and
+        quest_state(log, quest_id) in [nil, 5, 6] and eligible_alone?(log, quest_id, ctx)
+    end)
+    |> Enum.sort()
+    |> Enum.reduce(s, fn quest_id, s ->
+      s = %{
+        s
+        | group_skipped: MapSet.put(s.group_skipped, quest_id),
+          report: Report.count(s.report, :group_quests_skipped)
+      }
+
+      note(s, "quest #{quest_id} #{inspect(Knowledge.title(quest_id))} is a group quest: skipped")
+    end)
+  end
+
+  defp eligible_alone?(log, quest_id, ctx) do
     case Knowledge.info(quest_id) do
       nil ->
         false
@@ -3671,6 +3709,7 @@ defmodule BezgelorWorld.DayOne.Bot do
       |> Enum.filter(
         &(quest_state(log, &1) == nil and not MapSet.member?(s.given_up, {:accept, &1}))
       )
+      |> Enum.reject(&group_quest?/1)
       |> Enum.map(&Knowledge.info/1)
       |> Enum.reject(&is_nil/1)
       |> Enum.filter(&QuestLog.meets_prerequisites?(log, &1, %{ctx | level: 50}))
