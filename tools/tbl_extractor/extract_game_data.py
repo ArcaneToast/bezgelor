@@ -576,8 +576,9 @@ TABLE_CONFIG = {
     # Aura rules kept apart from spells.json (Spell.Auras, Spell.AuraEffects):
     # stack group and priority, the stealth change a cast makes, the class
     # mechanic's alternate spell (Spell Surge), the pet switch spell, the spell
-    # group list (SpellForceRemove by group) and the persistence prerequisites.
-    # Only rows with a value that differs from the default (stack group 2,
+    # group list (SpellForceRemove by group), the persistence prerequisites and
+    # the shared cooldown ids (spellCoolDownId00-02, ModifySpellCooldown by
+    # cooldown). Only rows with a value that differs from the default (stack group 2,
     # priority 100, zero).
     'Spell4Aura': {
         'source': 'Spell4.tbl',
@@ -1325,7 +1326,8 @@ def select_fields(record: dict, fields: list) -> dict:
 
 SPELL4_AURA_FIELDS = ['spell4StackGroupId', 'stackPriority', 'spellCastStealthChange',
                       'spell4IdMechanicAlternateSpell', 'spell4IdPetSwitch', 'spell4GroupListId',
-                      'prerequisiteIdCasterPersistence', 'prerequisiteIdTargetPersistence', 'uiFlags']
+                      'prerequisiteIdCasterPersistence', 'prerequisiteIdTargetPersistence', 'uiFlags',
+                      'spellCoolDownId00', 'spellCoolDownId01', 'spellCoolDownId02']
 
 
 def spell4_aura(record: dict) -> dict:

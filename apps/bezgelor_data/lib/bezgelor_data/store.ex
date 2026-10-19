@@ -1910,6 +1910,17 @@ defmodule BezgelorData.Store do
   @spec get_spell4_stack_group(non_neg_integer()) :: {:ok, map()} | :error
   def get_spell4_stack_group(id), do: get(:spell4_stack_groups, id)
 
+  @doc "A Spell4's shared cooldown ids (Spell4 spellCoolDownId00-02, SpellCoolDown rows)."
+  @spec get_spell4_cooldown_ids(non_neg_integer()) :: [pos_integer()]
+  def get_spell4_cooldown_ids(spell4_id) do
+    row = get_spell4_aura(spell4_id)
+
+    for key <- [:spellCoolDownId00, :spellCoolDownId01, :spellCoolDownId02],
+        id = Map.get(row, key),
+        is_integer(id) and id > 0,
+        do: id
+  end
+
   @doc "The spell groups (Spell4GroupList) a Spell4 belongs to."
   @spec get_spell4_groups(non_neg_integer()) :: [non_neg_integer()]
   def get_spell4_groups(spell4_id) do
