@@ -18,7 +18,8 @@ import levelling_pages as gen  # noqa: E402
 
 def run(cls, faction, date, mode='strict', target=15, level=None, deaths=0,
         reached_at=None, quests=None, kills=0, runtime_s=600.0, commit='abc1234',
-        levels=None, extra=None):
+        levels=None, bot_revision=1, oracle=True, start='veteran',
+        time_budget_s=7200, extra=None, config=True):
     """A day-one report: only the fields the pages read."""
     if levels is None:
         levels = [{'level': 3, 'at_s': 5.0}]
@@ -32,9 +33,10 @@ def run(cls, faction, date, mode='strict', target=15, level=None, deaths=0,
         'faction': faction,
         'race': 'human',
         'mode': mode,
-        'start': 'veteran',
+        'start': start,
         'target_level': target,
-        'time_budget_s': 7200,
+        'time_budget_s': time_budget_s,
+        'oracle': oracle,
         'runtime_s': runtime_s,
         'result': 'reached_target' if reached_at is not None else 'stopped',
         'level_reached': level if level is not None else (target if reached_at is not None else 5),
@@ -49,6 +51,10 @@ def run(cls, faction, date, mode='strict', target=15, level=None, deaths=0,
         'quests': [],
         'notes': [],
     }
+    if config:
+        r['config'] = {'oracle': oracle}
+        if bot_revision is not None:
+            r['config']['bot_revision'] = bot_revision
     r.update(extra or {})
     return r
 
@@ -72,79 +78,228 @@ class Fixtures(unittest.TestCase):
         return gen.load_runs(str(self.dir))
 
 
-class Ranking(Fixtures):
-    def test_runs_that_reached_the_target_come_first_by_time(self):
+class Rounds(Fixtures):
+    def test_older_bots_are_left_out_of_the_latest_round(self):
         self.write(
-            run('warrior', 'Exile', '2026-10-17', level=14, deaths=3),
-            run('esper', 'Exile', '2026-10-17', level=13, deaths=1),
-            run('medic', 'Exile', '2026-10-17', reached_at=5000.0, deaths=9),
-            run('engineer', 'Exile', '2026-10-17', reached_at=3000.0, deaths=7),
+            run('warrior', 'Exile', '2026-10-20', level=14, deaths=1,
+                extra={'config': {'oracle': True}}),
+            run('warrior', 'Exile', '2026-10-18', level=9, deaths=1, bot_revision=1),
+            run('esper', 'Exile', '2026-10-19', reached_at=3000.0, deaths=2, bot_revision=2),
         )
-        rows = gen.ranked_latest(self.load())
-        self.assertEqual([(r['class'], gen.result_words(r)) for r in rows], [
-            ('engineer', 'reached 15 in 50 min'),
-            ('medic', 'reached 15 in 1 h 23 min'),
-            ('warrior', 'stopped at level 14'),
-            ('esper', 'stopped at level 13'),
-        ])
+        round_runs = gen.latest_round_runs(self.load())
+        self.assertEqual([(r['class'], gen.bot_revision(r)) for r in round_runs],
+                         [('esper', 2)])
+        self.assertEqual(gen.leaderboard_rows(self.load())[0][0], 'esper')
 
-    def test_the_latest_run_of_each_class_and_faction_is_the_one_shown(self):
+    def test_a_run_without_the_newer_revision_does_not_join_the_round(self):
         self.write(
-            run('warrior', 'Exile', '2026-10-14', level=9, deaths=1),
-            run('warrior', 'Exile', '2026-10-17', level=12, deaths=1),
-            run('warrior', 'Dominion', '2026-10-16', level=11, deaths=1),
+            run('medic', 'Exile', '2026-10-19', reached_at=3000.0, bot_revision=2),
+            run('medic', 'Dominion', '2026-10-18', reached_at=4000.0, bot_revision=1),
         )
-        rows = gen.ranked_latest(self.load())
-        self.assertEqual([(r['class'], gen.faction_name(r), gen.level_of(r)) for r in rows],
-                         [('warrior', 'Exile', 12), ('warrior', 'Dominion', 11)])
+        rows = gen.round_latest_runs(self.load())
+        self.assertEqual([(r['class'], gen.faction_name(r)) for r in rows], [('medic', 'Exile')])
 
-    def test_the_all_runs_table_ranks_by_reached_rate_then_best_time(self):
+    def test_no_bot_revision_means_the_first_round_is_under_way(self):
         self.write(
-            run('warrior', 'Exile', '2026-10-15', level=10),
-            run('warrior', 'Exile', '2026-10-16', level=11),
-            run('esper', 'Exile', '2026-10-17', reached_at=9000.0),
-            run('esper', 'Exile', '2026-10-16', level=8),
-            run('medic', 'Exile', '2026-10-17', reached_at=4000.0),
-            run('medic', 'Exile', '2026-10-16', reached_at=6000.0),
+            run('warrior', 'Exile', '2026-10-11', level=5, bot_revision=None),
+            run('esper', 'Exile', '2026-10-17', reached_at=3000.0, bot_revision=None),
         )
-        groups = gen.ranked_groups(self.load())
-        # medic: 2 of 2 reached, best 4000 s; esper: 1 of 2, best 9000 s; warrior: 0 of 2.
-        self.assertEqual([key for key, _rs in groups],
-                         [('medic', 'Exile'), ('esper', 'Exile'), ('warrior', 'Exile')])
+        block = gen.generated_block(self.load())
+        self.assertIn('the first round of the current bot is under way', block.lower())
+        self.assertNotIn('Leaderboard', block)
+        self.assertNotIn('Fastest to', block)
+        self.assertIn('[Warrior](levelling/warrior.md)', block)
+        self.assertIn('[Medic](levelling/medic.md)', block)
 
 
-class Deaths(Fixtures):
-    def test_deaths_before_the_fix_get_a_star_and_are_left_out_of_totals(self):
+class Leaderboard(Fixtures):
+    def test_class_ranking_order_including_a_class_with_one_faction(self):
         self.write(
-            run('warrior', 'Exile', '2026-10-18', reached_at=4000.0, deaths=60),
-            run('medic', 'Exile', '2026-10-19', reached_at=3000.0, deaths=7),
+            # Medic: both factions reached, mean 3500 s.
+            run('medic', 'Exile', '2026-10-18', reached_at=3000.0, deaths=2),
+            run('medic', 'Dominion', '2026-10-18', reached_at=4000.0, deaths=3),
+            # Engineer: one faction only, reached in 2000 s.
+            run('engineer', 'Exile', '2026-10-18', reached_at=2000.0, deaths=9),
+            # Esper: one reached, one stopped.
+            run('esper', 'Exile', '2026-10-18', reached_at=5000.0, deaths=1),
+            run('esper', 'Dominion', '2026-10-18', level=12, deaths=1),
+            # Stalker: neither reached; mean level 14 beats Warrior's mean 12.
+            run('stalker', 'Exile', '2026-10-18', level=13, deaths=1),
+            run('stalker', 'Dominion', '2026-10-18', level=15 - 1, deaths=1),
+            run('warrior', 'Exile', '2026-10-18', level=12, deaths=1),
+            run('warrior', 'Dominion', '2026-10-18', level=12, deaths=1),
         )
-        rows = gen.ranked_latest(self.load())
-        cells = {r['class']: gen.death_cell(r) for r in rows}
-        self.assertEqual(cells, {'warrior': '60*', 'medic': '7'})
+        rows = gen.leaderboard_rows(self.load())
+        self.assertEqual([cls for cls, _ in rows], [
+            'medic', 'engineer', 'esper', 'stalker', 'warrior', 'spellslinger'])
 
-        table = '\n'.join(gen.all_runs_table(self.load()))
-        self.assertIn('Counted about twice', table)
-        # The medic group is counted; the warrior group has no counted runs.
-        medic = [line for line in table.splitlines() if '| Medic |' in line][0]
-        warrior = [line for line in table.splitlines() if '| Warrior |' in line][0]
-        self.assertTrue(medic.rstrip().endswith('| 7 |'), medic)
-        self.assertTrue(warrior.rstrip().endswith('| \u2014 |'), warrior)
+        table = '\n'.join(gen.leaderboard_table(self.load()))
+        self.assertIn('| Rank | Class | Exile | Dominion | Deaths | Quests completed |', table)
+        self.assertIn('| 2 | Engineer | 15 in 33 min | not run yet | 9 | 10 |', table)
+        self.assertIn('| 3 | Esper | 15 in 1 h 23 min | stopped at 12 | 2 | 20 |', table)
+        self.assertIn('| 6 | Spellslinger | not run yet | not run yet | \u2014 | \u2014 |', table)
 
-    def test_fewest_deaths_record_ignores_the_old_counts(self):
+    def test_the_round_uses_the_newest_run_of_each_class_and_faction(self):
         self.write(
-            run('warrior', 'Exile', '2026-10-18', reached_at=3000.0, deaths=1),
-            run('medic', 'Exile', '2026-10-19', reached_at=5000.0, deaths=8),
+            run('warrior', 'Exile', '2026-10-14', level=9),
+            run('warrior', 'Exile', '2026-10-17', level=12),
+            run('warrior', 'Dominion', '2026-10-16', level=11),
         )
-        records = '\n'.join(gen.records_lines(self.load()))
-        line = [l for l in records.splitlines() if 'Fewest deaths' in l][0]
-        self.assertIn('Medic', line)
-        self.assertIn('8 deaths', line)
+        rows = gen.round_latest_runs(self.load())
+        self.assertEqual([(gen.faction_name(r), gen.level_of(r)) for r in rows],
+                         [('Exile', 12), ('Dominion', 11)])
+        self.assertIn('stopped at 12', '\n'.join(gen.leaderboard_table(self.load())))
 
-    def test_a_page_with_no_old_deaths_has_no_footnote(self):
-        self.write(run('medic', 'Exile', '2026-10-19', reached_at=3000.0, deaths=2))
-        table = '\n'.join(gen.latest_table(self.load()))
-        self.assertNotIn('Counted about twice', table)
+    def test_ties_break_on_fewer_deaths(self):
+        self.write(
+            run('medic', 'Exile', '2026-10-18', level=13, deaths=4),
+            run('esper', 'Exile', '2026-10-18', level=13, deaths=2),
+        )
+        rows = gen.leaderboard_rows(self.load())
+        self.assertEqual([cls for cls, _ in rows][:2], ['esper', 'medic'])
+
+    def test_the_oracle_rule_takes_the_newest_run_with_the_rounds_setting(self):
+        self.write(
+            # The newest run in the round was made without the oracle.
+            run('medic', 'Exile', '2026-10-21', reached_at=3000.0, oracle=False),
+            # The warrior's newest run at that setting is older than its oracle run.
+            run('warrior', 'Exile', '2026-10-20', level=8, oracle=False),
+            run('warrior', 'Exile', '2026-10-18', level=14, oracle=True),
+            # A Dominion medic at the other setting is not the round's run either.
+            run('medic', 'Dominion', '2026-10-19', reached_at=2000.0, oracle=True),
+        )
+        runs = self.load()
+        self.assertFalse(gen.round_oracle(runs))
+        rows = {(r['class'], gen.faction_name(r)): r for r in gen.round_latest_runs(runs)}
+        self.assertEqual(set(rows), {('medic', 'Exile'), ('warrior', 'Exile')})
+        self.assertEqual(gen.level_of(rows[('warrior', 'Exile')]), 8)
+        self.assertEqual(gen.level_of(rows[('medic', 'Exile')]), 15)
+
+
+class Awards(Fixtures):
+    def test_each_award_names_its_faction_and_a_missing_one_is_skipped(self):
+        self.write(
+            run('medic', 'Exile', '2026-10-18', reached_at=3000.0, deaths=2, quests=40,
+                kills=100, extra={'damage': [
+                    {'dir': 'dealt', 'kind': 'damage', 'spell': 'Medic - Discharge - Tier 1',
+                     'hits': 10, 'crits': 1, 'total': 500},
+                    {'dir': 'dealt', 'kind': 'heal', 'spell': 'Medic - Healing Salve - Tier 1',
+                     'hits': 5, 'crits': 0, 'total': 900},
+                ]}),
+            run('medic', 'Dominion', '2026-10-18', reached_at=4000.0, deaths=5, quests=30,
+                kills=80, extra={'damage': [
+                    {'dir': 'dealt', 'kind': 'damage', 'spell': 'Medic - Discharge - Tier 1',
+                     'hits': 20, 'crits': 2, 'total': 700},
+                ]}),
+            run('esper', 'Exile', '2026-10-18', level=12, deaths=1, quests=50, kills=120),
+        )
+        awards = '\n'.join(gen.awards_lines(self.load()))
+        self.assertIn('Fastest to 15:** Medic (Exile)', awards)
+        self.assertIn('Most kills:** Esper (Exile)', awards)
+        self.assertIn('Fewest deaths (on a run that reached 15):** Medic (Exile)', awards)
+        self.assertIn('Quest machine:** Esper (Exile)', awards)
+        self.assertIn('Hardest hitter:** Medic (Dominion), Discharge, 700 damage', awards)
+        self.assertIn('Healer of the round:** Medic (Exile)', awards)
+        self.assertIn('Unluckiest:** Medic (Dominion)', awards)
+
+    def test_an_award_is_skipped_when_no_run_qualifies(self):
+        self.write(run('esper', 'Exile', '2026-10-18', level=12, deaths=1, kills=0))
+        awards = '\n'.join(gen.awards_lines(self.load()))
+        self.assertNotIn('Fastest to', awards)
+        self.assertNotIn('Most kills', awards)
+        self.assertNotIn('Fewest deaths', awards)
+        self.assertNotIn('Hardest hitter', awards)
+        self.assertNotIn('Healer of the round', awards)
+        self.assertIn('Quest machine', awards)
+        self.assertIn('Unluckiest', awards)
+
+    def test_no_longest_fight_record(self):
+        self.write(run('medic', 'Exile', '2026-10-18', reached_at=3000.0))
+        block = gen.generated_block(self.load())
+        self.assertNotIn('Longest single fight', block)
+
+
+class SpellNames(unittest.TestCase):
+    def test_the_short_name_drops_the_class_tier_and_internal_tags(self):
+        self.assertEqual(gen.spell_name('Spellslinger - Ignite - Normal - DoT - Tier 1'), 'Ignite')
+        self.assertEqual(gen.spell_name('Esper - Mind Burst - Tier 1'), 'Mind Burst')
+        self.assertEqual(gen.spell_name('Warrior - Whirlwind - Damage Proxy - Norm - Tier 1'), 'Whirlwind - Damage Proxy - Norm')
+        self.assertEqual(gen.spell_name('Warrior - Shield Burst - Base - Proc - Hidden - Tier 2'), 'Shield Burst')
+        self.assertEqual(gen.spell_name('[AUTO-ATTACK](ct) Humanoid Shared 1H Sword - Auto-Attack #1 - Tier 1'),
+                         'AUTO-ATTACK Humanoid Shared 1H Sword - Auto-Attack #1')
+        self.assertEqual(gen.spell_name('Esper - Mind Burst - Tier 1', 'esper'), 'Mind Burst')
+
+    def test_the_pages_show_the_short_name(self):
+        self.assertEqual(gen.spell_name('Esper - Mind Burst - Tier 1', 'esper'), 'Mind Burst')
+
+
+class ClassPages(Fixtures):
+    def test_history_marks_older_bot_runs_and_shows_their_deaths(self):
+        self.write(
+            run('warrior', 'Exile', '2026-10-18', level=14, deaths=60, bot_revision=None),
+            run('warrior', 'Exile', '2026-10-19', level=15, deaths=8, reached_at=3000.0,
+                bot_revision=1),
+        )
+        history = '\n'.join(gen.history_table(self.load(), 'warrior'))
+        self.assertIn('| Date | Bot |', history)
+        old = [line for line in history.splitlines() if '2026-10-18' in line][0]
+        new = [line for line in history.splitlines() if '2026-10-19' in line][0]
+        self.assertIn('| older bot |', old)
+        self.assertTrue(old.rstrip().endswith('| 60 | 10 | 0 | [report](../test-reports/%s.md) |' %
+                                                'day-one-warrior-strict-2026-10-18-0'))
+        self.assertIn('| bot 1 |', new)
+        self.assertNotIn('Counted about twice', history)
+
+    def test_totals_cover_only_the_newest_bot_with_the_same_budget_and_start(self):
+        self.write(
+            run('medic', 'Exile', '2026-10-17', reached_at=3000.0, bot_revision=None,
+                time_budget_s=14400),
+            run('medic', 'Exile', '2026-10-18', reached_at=4000.0, bot_revision=1,
+                time_budget_s=14400),
+            run('medic', 'Dominion', '2026-10-19', reached_at=5000.0, bot_revision=1,
+                time_budget_s=14400),
+            run('medic', 'Exile', '2026-10-16', reached_at=6000.0, bot_revision=1,
+                time_budget_s=7200),
+            run('medic', 'Dominion', '2026-10-15', reached_at=7000.0, bot_revision=2,
+                start='novice', time_budget_s=14400),
+        )
+        runs = self.load()
+        current = gen.class_current_runs(runs, 'medic')
+        self.assertEqual(len(current), 2)
+        self.assertEqual({gen.bot_revision(r) for r in current}, {1})
+        totals = '\n'.join(gen.totals_table(runs, 'medic'))
+        self.assertIn('across 2 runs of the current bot', totals)
+
+    def test_totals_say_plainly_when_there_are_no_current_bot_runs(self):
+        self.write(run('medic', 'Exile', '2026-10-19', reached_at=3000.0, bot_revision=None))
+        self.assertEqual(gen.totals_table(self.load(), 'medic'), ['No runs of the current bot yet.'])
+        self.assertEqual(gen.class_records_lines(self.load(), 'medic'),
+                         ['No runs of the current bot, so no records yet.'])
+        self.assertEqual(gen.recurring_lines(self.load(), 'medic'),
+                         ['No runs of the current bot, so nothing has come back yet.'])
+
+    def test_records_and_recurring_blockers_use_the_current_bot_only(self):
+        self.write(
+            run('medic', 'Exile', '2026-10-18', reached_at=2000.0, bot_revision=None),
+            run('medic', 'Exile', '2026-10-19', reached_at=4000.0, bot_revision=1),
+            run('medic', 'Dominion', '2026-10-19', level=13, bot_revision=1,
+                extra={'blockers': [{'kind': 'objective_stuck', 'quest': 1,
+                                     'quest_title': 'Stuck Together'}]}),
+        )
+        records = '\n'.join(gen.class_records_lines(self.load(), 'medic'))
+        self.assertIn('Best time to 15:** Medic (Exile) on 2026-10-19, in 1 h 6 min.', records)
+        self.assertNotIn('2000', records)
+
+    def test_abilities_show_only_what_the_class_dealt_and_with_short_names(self):
+        self.write(run('esper', 'Exile', '2026-10-19', reached_at=3000.0, extra={'damage': [
+            {'dir': 'dealt', 'kind': 'damage', 'spell': 'Esper - Mind Burst - Tier 1',
+             'hits': 10, 'crits': 1, 'total': 500},
+            {'dir': 'taken', 'kind': 'damage', 'spell': 'Skeech - Bite - Tier 1',
+             'hits': 7, 'crits': 0, 'total': 300},
+        ]}))
+        abilities = '\n'.join(gen.ability_tables(self.load(), 'esper'))
+        self.assertIn('| Mind Burst | damage |', abilities)
+        self.assertNotIn('Bite', abilities)
 
 
 class Modes(Fixtures):
@@ -154,24 +309,13 @@ class Modes(Fixtures):
             run('warrior', 'Exile', '2026-10-17', mode='strict', level=12, deaths=3),
         )
         runs = self.load()
-        rows = gen.ranked_latest(runs)
+        rows = gen.round_latest_runs(runs)
         self.assertEqual([r['mode'] for r in rows], ['strict'])
-
-        table = '\n'.join(gen.all_runs_table(runs))
-        self.assertIn('| Warrior | Exile | 1 |', table)
+        self.assertNotIn('15 in 8 min', '\n'.join(gen.leaderboard_table(runs)))
 
         history = '\n'.join(gen.history_table(runs, 'warrior'))
         self.assertIn('| fast |', history)
         self.assertIn('| strict |', history)
-
-    def test_the_leaderboard_does_not_pick_a_fast_run_as_latest(self):
-        self.write(
-            run('esper', 'Exile', '2026-10-17', mode='fast', reached_at=500.0, deaths=0),
-            run('esper', 'Exile', '2026-10-12', mode='strict', level=6, deaths=4),
-        )
-        rows = gen.ranked_latest(self.load())
-        self.assertEqual(len(rows), 1)
-        self.assertEqual(rows[0]['mode'], 'strict')
 
 
 class FunFacts(Fixtures):
@@ -184,11 +328,12 @@ class FunFacts(Fixtures):
         self.assertNotIn('quest that took longest', facts)
         self.assertIn('Across these runs', facts)
 
-    def test_the_facts_come_from_the_latest_strict_runs(self):
+    def test_the_facts_come_from_the_latest_round_only(self):
         latest = run('medic', 'Exile', '2026-10-19', reached_at=3000.0, deaths=2, kills=40,
                      extra={
                          'damage': [
-                             {'dir': 'dealt', 'kind': 'damage', 'spell': 'Medic - Discharge',
+                             {'dir': 'dealt', 'kind': 'damage',
+                              'spell': 'Medic - Discharge - Normal - Tier 1',
                               'hits': 700, 'crits': 70, 'total': 9000},
                          ],
                          'fights': [{'creature': 42, 'outcome': 'died', 'secs': 30},
@@ -197,12 +342,14 @@ class FunFacts(Fixtures):
                          'quests': [{'title': 'The Long One', 'duration_s': 1234.0}],
                      })
         old = run('esper', 'Exile', '2026-10-12', mode='fast', reached_at=500.0, deaths=0,
+                  bot_revision=None,
                   extra={'damage': [{'dir': 'dealt', 'kind': 'damage', 'spell': 'Esper - Old',
                                      'hits': 9000, 'crits': 9000, 'total': 1}]})
         self.write(latest, old)
         facts = '\n'.join(gen.fun_facts_lines(self.load()))
-        self.assertIn('Medic - Discharge', facts)
+        self.assertIn('Discharge', facts)
         self.assertNotIn('Esper - Old', facts)
+        self.assertNotIn('Esper Old', facts)
         self.assertIn('Skeech Shaman won the most fights', facts)
         self.assertIn('The Long One', facts)
         self.assertIn('10% of 700 hits', facts)
@@ -220,7 +367,7 @@ class Block(Fixtures):
         self.assertTrue(text.startswith('# How we test levelling\n\nHand-written words.\n\n'))
         self.assertIn(gen.START, text)
         self.assertIn(gen.END, text)
-        self.assertIn('Latest runs', text)
+        self.assertIn('Fun facts from the latest runs', text)
         self.assertNotIn('old', text.split(gen.START)[1].split(gen.END)[0])
         self.assertTrue(text.rstrip().endswith('tail'))
 

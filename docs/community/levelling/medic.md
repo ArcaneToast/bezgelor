@@ -2,16 +2,11 @@
 
 # Medic
 
-Every run of the medic in the day-one test, and what its latest runs did. Only strict runs count for the leaderboards; fast runs, which use a test command to raise the level, are listed in the history and never ranked.
+Every run of the medic in the day-one test, and what its latest runs did. Only strict runs count for the leaderboards; fast runs, which use a test command to raise the level, are listed in the history and never ranked. The totals and records use the current bot only; older runs stay in the history, marked "older bot".
 
-## Latest runs in levels 1–15
+## Current bot in levels 1–15
 
-| Faction | Result | Deaths | Quests completed | Quests attempted |
-|---|---|---:|---:|---:|
-| Exile | stopped at level 14 | 25* | 158 | 184 |
-| Dominion | reached 15 in 1 h 32 min | 24* | 179 | 193 |
-
-* Counted about twice before 19 October 2026: an old counting error in the test bot. Those runs are left out of death rankings and death totals.
+No runs of the current bot yet.
 
 ## Time to each level
 
@@ -47,136 +42,37 @@ This run recorded no ability use.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Medic - Gamma Rays - Base - Tier 1 | damage | 1682 | 4% | 214716 |
-| Medic - Atomize - Base - Tier 1 | damage | 552 | 5% | 103203 |
-| Medic - Discharge - Base - Tier 2 | damage | 1932 | 6% | 94659 |
-| Medic - Devastator Probes - T. Detonate - Tier 1 | damage | 406 | 4% | 74627 |
-| Medic - Devastator Probes - T. Detonate - Tier 2 | damage | 367 | 2% | 67506 |
-| Medic - Gamma Rays - Left Line - Tier 1 | damage | 527 | 5% | 67378 |
-| Medic - Gamma Rays - Right Line - Tier 1 | damage | 507 | 5% | 64264 |
-| Medic - Devastator Probes - T. Detonate - Tier 3 | damage | 320 | 4% | 59095 |
-| Medic - Devastator Probes - T. Detonate - Tier 4 | damage | 281 | 5% | 52815 |
-| Medic - Devastator Probes - T. Detonate - Tier 5 | damage | 240 | 5% | 45074 |
-| Medic - Fissure - Proxy - Tier 1 | damage | 435 | 7% | 43262 |
-| Medic - Discharge - Base - Tier 1 | damage | 1394 | 5% | 38087 |
-| Medic - Mending Probes - HoT - Tier 1 | heal | 1026 | 5% | 30761 |
-| Medic - Paralytic Surge - Tier 1 | damage | 269 | 4% | 19616 |
-| AUTO-ATTACK Humanoid Shared 1H Sword - Auto-Attack #1 - Tier 1 | damage | 123 | 4% | 18354 |
-| AUTO-ATTACK Humanoid Shared Claws - Auto-Attack #1 - Tier 1 | damage | 111 | 3% | 16778 |
-| AUTO-ATTACK Humanoid Shared Claws - Auto-Attack #2 - Tier 1 | damage | 87 | 3% | 14313 |
-| AUTO-ATTACK Humanoid Shared 1H Sword - Auto-Attack #2 - Tier 1 | damage | 79 | 3% | 12139 |
-| Medic - Crisis Wave - Tier 1 | heal | 65 | 6% | 11622 |
-| AUTO-ATTACK Terminite - Auto-Attack #1 - Tier 1 | damage | 65 | 5% | 10678 |
-| AUTO-ATTACK Skeech - Unarmed - Auto-Attack #1 - Tier 1 | damage | 85 | 2% | 10648 |
-| AUTO-ATTACK Dagun - Auto-Attack #1 - Tier 1 | damage | 100 | 6% | 10063 |
-| AUTO-ATTACK Canimid - Auto-Attack #1 - Tier 1 | damage | 50 | 4% | 9597 |
-| AUTO-ATTACK Terminite - Auto-Attack #2 - Tier 1 | damage | 52 | 8% | 8805 |
-| AUTO-ATTACK Snoglug - Auto-Attack #1 - Tier 1 | damage | 64 | 0% | 7954 |
-| AUTO-ATTACK Spider - Auto-Attack #1 - Tier 1 | damage | 54 | 6% | 6830 |
-| AUTO-ATTACK Dagun - Auto-Attack #2 - Tier 1 | damage | 64 | 8% | 6513 |
-| AUTO-ATTACK Falkrin Male Unarmed (Claws) - Auto-Attack #1 - Tier 1 | damage | 33 | 0% | 6196 |
-| Medic - Emission - Base - Tier 1 | heal | 161 | 4% | 6171 |
-| AUTO-ATTACK Snoglug - Auto-Attack #2 - Tier 1 | damage | 48 | 2% | 6155 |
-| AUTO-ATTACK Spider - Auto-Attack #2 - Tier 1 | damage | 42 | 2% | 5416 |
-| AUTO-ATTACK Gronyx - Auto-Attack #1 - Tier 1 | damage | 22 | 0% | 4126 |
-| AUTO-ATTACK Pumera - Auto-Attack #1 - Tier 1 | damage | 25 | 12% | 4053 |
-| AUTO-ATTACK Falkrin Male Unarmed (Claws) - Auto-Attack #2 - Tier 1 | damage | 19 | 5% | 3739 |
-| AUTO-ATTACK Garr/Ash Hen - Auto-Attack #1 - Tier 1 | damage | 16 | 6% | 2385 |
-| AUTO-ATTACK Gronyx - Auto-Attack #2 - Tier 1 | damage | 14 | 0% | 2283 |
-| AUTO-ATTACK Pumera - Auto-Attack #2 - Tier 1 | damage | 14 | 7% | 2129 |
-| AUTO-ATTACK Razortail - Auto-Attack #1 - Tier 1 | damage | 8 | 12% | 1656 |
-| AUTO-ATTACK Chompacabra - Auto-Attack #1 - Tier 1 | damage | 7 | 29% | 1614 |
-| AUTO-ATTACK Garr/Ash Hen - Auto-Attack #2 - Tier 1 | damage | 10 | 0% | 1499 |
-| AUTO-ATTACK Razortail - Auto-Attack #2 - Tier 1 | damage | 7 | 14% | 1415 |
-| AUTO-ATTACK Witch Giant - Auto Attack #1 - Tier 1 | damage | 6 | 0% | 1300 |
-| AUTO-ATTACK Girrok - Auto-Attack #1 - Tier 1 | damage | 13 | 0% | 1243 |
-| AUTO-ATTACK Gribbon/Vulcarrion - Auto-Attack #1 - Tier 1 | damage | 10 | 10% | 1213 |
-| AUTO-ATTACK Roan - Auto-Attack #1 - Tier 1 | damage | 10 | 10% | 1175 |
-| AUTO-ATTACK Chompacabra - Auto-Attack #2 - Tier 1 | damage | 5 | 0% | 1083 |
-| AUTO-ATTACK Malverine - Auto-Attack #1 - Tier 1 | damage | 11 | 9% | 974 |
-| AUTO-ATTACK Gribbon/Vulcarrion - Auto-Attack #2 - Tier 1 | damage | 6 | 0% | 728 |
-| AUTO-ATTACK Malverine - Auto-Attack #2 - Tier 1 | damage | 9 | 0% | 700 |
-| AUTO-ATTACK Girrok - Auto-Attack #2 - Tier 1 | damage | 7 | 14% | 697 |
-| AUTO-ATTACK Roan - Auto-Attack #2 - Tier 1 | damage | 6 | 0% | 663 |
-| AUTO-ATTACK Rootbrute - Auto-Attack #1 - Tier 1 | damage | 2 | 0% | 260 |
-| AUTO-ATTACK Warbot - Auto-Attack #1 - Tier 1 | damage | 2 | 0% | 190 |
-| AUTO-ATTACK Warbot - Auto-Attack #2 - Tier 1 | damage | 2 | 0% | 190 |
-| AUTO-ATTACK Rootbrute - Auto-Attack #2 - Tier 1 | damage | 1 | 0% | 138 |
-| AUTO-ATTACK Spikehorde - Auto-Attack #2 - Tier 1 | damage | 1 | 0% | 126 |
-| AUTO-ATTACK Spikehorde - Auto-Attack #1 - Tier 1 | damage | 1 | 0% | 123 |
-| Grund Unarmed - Auto-Attack #1 - Tier 1 | damage | 12 | 0% | 0 |
-| Grund Unarmed - Auto-Attack #2 - Tier 1 | damage | 6 | 17% | 0 |
-| Ikthian Claws - Auto-Attack #1 - Tier 1 | damage | 2 | 0% | 0 |
-| Ikthian Claws - Auto-Attack #2 - Tier 1 | damage | 2 | 0% | 0 |
-| Moodie 2H - Auto-Attack #1 - Tier 1 | damage | 28 | 0% | 0 |
-| Moodie 2H - Auto-Attack #2 - Tier 1 | damage | 16 | 6% | 0 |
-| Murgh 2H - Auto-Attack #1 - Tier 1 | damage | 3 | 0% | 0 |
-| Murgh 2H - Auto-Attack #2 - Tier 1 | damage | 3 | 0% | 0 |
-| Oghra 1H - Auto-Attack #1 - Tier 1 | damage | 8 | 0% | 0 |
-| Oghra 1H - Auto-Attack #2 - Tier 1 | damage | 1 | 0% | 0 |
-| Osun_M Unarmed - Auto Attack #1 - Tier 1 | damage | 10 | 0% | 0 |
-| Protostar 1H - Auto Attack #1 - Tier 1 | damage | 6 | 0% | 0 |
+| Gamma Rays | damage | 1682 | 4% | 214716 |
+| Atomize | damage | 552 | 5% | 103203 |
+| Discharge | damage | 1932 | 6% | 94659 |
+| Devastator Probes - T. Detonate | damage | 406 | 4% | 74627 |
+| Devastator Probes - T. Detonate | damage | 367 | 2% | 67506 |
+| Gamma Rays - Left Line | damage | 527 | 5% | 67378 |
+| Gamma Rays - Right Line | damage | 507 | 5% | 64264 |
+| Devastator Probes - T. Detonate | damage | 320 | 4% | 59095 |
+| Devastator Probes - T. Detonate | damage | 281 | 5% | 52815 |
+| Devastator Probes - T. Detonate | damage | 240 | 5% | 45074 |
+| Fissure - Proxy | damage | 435 | 7% | 43262 |
+| Discharge | damage | 1394 | 5% | 38087 |
+| Mending Probes - HoT | heal | 1026 | 5% | 30761 |
+| Paralytic Surge | damage | 269 | 4% | 19616 |
+| Crisis Wave | heal | 65 | 6% | 11622 |
+| Emission | heal | 161 | 4% | 6171 |
 
 ## History
 
-| Date | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
-|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
-| 2026-10-17 | 514d61e1 | Dominion | mechari | strict | 4 h | reached 15 in 1 h 32 min | 15 | 24* | 179 | 22 | [report](../test-reports/day-one-medic-strict-2026-10-17-dominion-mechari-4h-main.md) |
-| 2026-10-14 | 11203e63 | Exile | human | strict | 2 h | stopped at level 14 | 14 | 25* | 158 | 58 | [report](../test-reports/day-one-medic-strict-2026-10-14-exile-rerun-2h-main.md) |
-| 2026-10-13 | 316a4a4d | Exile | human | strict | 2 h | reached 15 in 1 h 39 min | 15 | 54* | 161 | 59 | [report](../test-reports/day-one-medic-strict-2026-10-13-waveb-strict-2h.md) |
-
-* Counted about twice before 19 October 2026: an old counting error in the test bot. Those runs are left out of death rankings and death totals.
+| Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
+|---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
+| 2026-10-17 | older bot | 514d61e1 | Dominion | mechari | strict | 4 h | reached 15 in 1 h 32 min | 15 | 24 | 179 | 22 | [report](../test-reports/day-one-medic-strict-2026-10-17-dominion-mechari-4h-main.md) |
+| 2026-10-14 | older bot | 11203e63 | Exile | human | strict | 2 h | stopped at level 14 | 14 | 25 | 158 | 58 | [report](../test-reports/day-one-medic-strict-2026-10-14-exile-rerun-2h-main.md) |
+| 2026-10-13 | older bot | 316a4a4d | Exile | human | strict | 2 h | reached 15 in 1 h 39 min | 15 | 54 | 161 | 59 | [report](../test-reports/day-one-medic-strict-2026-10-13-waveb-strict-2h.md) |
 
 ## Records
 
-* **Best time to 15:** Medic (Dominion) on 2026-10-17, in 1 h 32 min. [report](../test-reports/day-one-medic-strict-2026-10-17-dominion-mechari-4h-main.md)
-* **Best level when it never reached 15:** 14 (Exile) on 2026-10-14. [report](../test-reports/day-one-medic-strict-2026-10-14-exile-rerun-2h-main.md)
+No runs of the current bot, so no records yet.
 
 ## What keeps coming back
 
-| Blocker | Quest | Runs |
-|---|---|---:|
-| no live target | quest 3487 | 2 |
-| no live target | quest 3765 | 2 |
-| no live target | quest 4802 | 2 |
-| no live target | quest 4952 | 2 |
-| no live target | quest 4985 | 2 |
-| no spawn | This Little Land of Mines | 2 |
-| no spawn | quest 3780 | 2 |
-| an objective would not count | A Fiery Escape | 2 |
-| an objective would not count | By Leaps and Bounds | 2 |
-| an objective would not count | Chromatic Magnificence | 2 |
-| an objective would not count | Coming in Hot! | 2 |
-| an objective would not count | Corrupted Reconnaissance | 2 |
-| an objective would not count | DRED Reckoning | 2 |
-| an objective would not count | Deadstar Annihilation | 2 |
-| an objective would not count | Expedition: Outpost M-13 | 2 |
-| an objective would not count | Fiery Vengeance | 2 |
-| an objective would not count | Gather the Crew | 2 |
-| an objective would not count | Grave Robbery | 2 |
-| an objective would not count | He's the Brains | 2 |
-| an objective would not count | Herbal Remedy | 2 |
-| an objective would not count | Hijunga Defenses | 2 |
-| an objective would not count | Moodoo Voodoo | 2 |
-| an objective would not count | Primal Extraction | 2 |
-| an objective would not count | Shellshock! | 2 |
-| an objective would not count | Stone Compatriot Rescue | 2 |
-| an objective would not count | Support Training: Healing | 2 |
-| an objective would not count | The Protectors of Celestion | 2 |
-| an objective would not count | The Warden | 2 |
-| an objective would not count | Unlikely Heroes | 2 |
-| an objective would not count | WANTED: The Canimid Problem [GROUP 2+] | 2 |
-| quest not achieved | Chromatic Magnificence | 2 |
-| quest not achieved | DRED Reckoning | 2 |
-| quest not achieved | Fiery Vengeance | 2 |
-| quest not achieved | He's the Brains | 2 |
-| quest not achieved | Herbal Remedy | 2 |
-| quest not achieved | Hijunga Defenses | 2 |
-| quest not achieved | Primal Extraction | 2 |
-| quest not achieved | Stone Compatriot Rescue | 2 |
-| quest not achieved | The Protectors of Celestion | 2 |
-| quest not achieved | The Warden | 2 |
-| quest not achieved | WANTED: The Canimid Problem [GROUP 2+] | 2 |
-| a kind of objective the bot can't do yet | Corrupted Reconnaissance | 2 |
+No runs of the current bot, so nothing has come back yet.
 
 [All classes and their leaderboards](../levelling.md)

@@ -9,9 +9,11 @@ only the block between its markers is replaced) and one page per class under
 docs/community/levelling/. The generator only counts and ranks the runs in
 docs/community/test-reports/day-one-*.json; it does no analysis of its own.
 
-Only strict runs count for leaderboards and records. Deaths before 2026-10-19 were
-counted about twice by the bot; they are shown with a `*` and left out of death
-rankings and totals. The same reports and the same files give the same bytes.
+Only strict runs count for the leaderboards. Each run records the bot's revision
+in config.bot_revision; reports without one come from older bots. A band's latest
+round is the strict runs in that band with the highest revision present, and only
+those runs are ranked, awarded or totalled. Older runs stay in the class histories.
+The same reports and the same files give the same bytes.
 """
 import glob
 import json
@@ -28,12 +30,14 @@ CLASS_DIR = os.path.join(DOCS, 'levelling')
 SCHEMA = 'bezgelor.day_one.v1'
 START = '<!-- levelling:generated:start -->'
 END = '<!-- levelling:generated:end -->'
-DEATH_FIX_DATE = '2026-10-19'
 
 CLASSES = ['warrior', 'engineer', 'esper', 'medic', 'spellslinger', 'stalker']
 FACTIONS = ['Exile', 'Dominion']
 BANDS = [(1, 15), (15, 30), (30, 45), (45, 50)]
 DEFAULT_BAND = (1, 15)
+
+# Tags the client puts between the words of a spell name; they are not the ability.
+SPELL_TAGS = {'normal', 'dot', 'base', 'proc', 'hidden'}
 
 BLOCKER_LABELS = {
     'quest_item_missing': 'a quest item never arrived',
@@ -105,6 +109,21 @@ def is_strict(r):
     return (r.get('mode') or '').lower() == 'strict'
 
 
+def bot_revision(r):
+    """The bot revision that made the run, or None for a run of an older bot."""
+    config = r.get('config') or {}
+    v = config.get('bot_revision')
+    if v is None:
+        v = r.get('bot_revision')
+    return v if isinstance(v, int) and not isinstance(v, bool) else None
+
+
+def run_oracle(r):
+    """The run's oracle setting (`config.oracle`, or the top-level field in old reports)."""
+    config = r.get('config') or {}
+    return config.get('oracle') if 'oracle' in config else r.get('oracle')
+
+
 def level_at(r, level):
     """The first time the run reached `level`, in seconds, or None."""
     times = [l['at_s'] for l in r.get('levels') or [] if l.get('level') == level and l.get('at_s') is not None]
@@ -121,21 +140,14 @@ def reached_target(r):
     return level is not None and target is not None and level >= target
 
 
-def counted_deaths(r):
-    """Whether the run's death count can be compared with the others."""
-    return report_date(r) >= DEATH_FIX_DATE
-
-
 def deaths_value(r):
     d = r.get('deaths')
-    return d if isinstance(d, int) else None
+    return d if isinstance(d, int) and not isinstance(d, bool) else None
 
 
 def death_cell(r):
     d = deaths_value(r)
-    if d is None:
-        return '\u2014'
-    return '%d*' % d if not counted_deaths(r) else str(d)
+    return '\u2014' if d is None else str(d)
 
 
 def quests_completed(r):
@@ -203,6 +215,24 @@ def plain_spell(name):
     return re.sub(r'\[([^\]]*)\](\([^)]*\))?', r'\1', name or '')
 
 
+def spell_name(name, cls=None):
+    """An ability's short name: no class prefix, tier or internal client tags.
+
+    The reports name abilities like "Spellslinger - Ignite - Normal - DoT - Tier 1"
+    or "Esper - Mind Burst - Tier 1"; those become "Ignite" and "Mind Burst".
+    """
+    parts = plain_spell(name).split(' - ')
+    known = {class_title(c).lower() for c in CLASSES}
+    if parts:
+        first = parts[0].strip().lower()
+        if (cls and first == class_title(cls).lower()) or (not cls and first in known):
+            parts = parts[1:]
+    parts = [p for p in parts if p.strip().lower() not in SPELL_TAGS]
+    while parts and re.match(r'^Tier \d+$', parts[-1].strip(), re.I):
+        parts = parts[:-1]
+    return ' - '.join(parts).strip() or plain_spell(name)
+
+
 def result_words(r):
     target = target_of(r)
     if reached_target(r):
@@ -212,6 +242,23 @@ def result_words(r):
         return 'reached %d' % target
     level = level_of(r)
     return 'stopped at level %s' % (level if level is not None else '?')
+
+
+def leaderboard_result(r):
+    """A result for the class-against-class table: '15 in 3 h 14 min' or 'stopped at 13'."""
+    if r is None:
+        return 'not run yet'
+    target = target_of(r)
+    if reached_target(r):
+        at = target_at(r)
+        return '%d in %s' % (target, fmt_span(at)) if at is not None else str(target)
+    level = level_of(r)
+    return 'stopped at %s' % (level if level is not None else '?')
+
+
+def bot_label(r):
+    rev = bot_revision(r)
+    return 'older bot' if rev is None else 'bot %d' % rev
 
 
 def blocker_label(kind):
@@ -257,56 +304,84 @@ def runs_in(runs, band=None, cls=None):
     return out
 
 
-def latest_runs(runs, band=DEFAULT_BAND):
-    """The most recent strict run of each class and faction in `band`."""
+def newest_run(rs):
+    return max(rs, key=lambda r: (report_date(r), r['_file'])) if rs else None
+
+
+def latest_round_runs(runs, band=DEFAULT_BAND):
+    """The strict runs of the newest bot revision present in `band`."""
+    rs = runs_in(runs, band)
+    revisions = [bot_revision(r) for r in rs if bot_revision(r) is not None]
+    if not revisions:
+        return []
+    newest = max(revisions)
+    return [r for r in rs if bot_revision(r) == newest]
+
+
+def round_newest(runs, band=DEFAULT_BAND):
+    return newest_run(latest_round_runs(runs, band))
+
+
+def round_oracle(runs, band=DEFAULT_BAND):
+    r = round_newest(runs, band)
+    return run_oracle(r) if r else None
+
+
+def round_runs(runs, band=DEFAULT_BAND):
+    """Every run of the round that has the newest run's oracle setting."""
+    rr = latest_round_runs(runs, band)
+    newest = newest_run(rr)
+    if newest is None:
+        return []
+    oracle = run_oracle(newest)
+    return [r for r in rr if run_oracle(r) == oracle]
+
+
+def round_latest_runs(runs, band=DEFAULT_BAND):
+    """The newest run of each class and faction at the round's oracle setting."""
     latest = {}
-    for r in runs_in(runs, band):
+    for r in round_runs(runs, band):
         key = (r.get('class'), faction_name(r))
         cur = latest.get(key)
         if cur is None or (report_date(r), r['_file']) > (report_date(cur), cur['_file']):
             latest[key] = r
-    return [latest[k] for k in sorted(latest)]
+    order = {f: i for i, f in enumerate(FACTIONS)}
+    return [latest[k] for k in sorted(latest, key=lambda k: (k[0] or '', order.get(k[1], len(order))))]
 
 
-def latest_sort_key(r):
-    if reached_target(r):
-        at = target_at(r)
-        return (0, at if at is not None else float('inf'),
-                -(level_of(r) or 0), report_date(r), r.get('class') or '', faction_name(r))
-    level = level_of(r) or 0
-    at = level_at(r, level)
-    return (1, -level, at if at is not None else float('inf'),
-            report_date(r), r.get('class') or '', faction_name(r))
-
-
-def ranked_latest(runs, band=DEFAULT_BAND):
-    return sorted(latest_runs(runs, band), key=latest_sort_key)
-
-
-def class_groups(runs, band=DEFAULT_BAND):
-    """Every class and faction with a strict run in the band, with its runs."""
-    groups = {}
-    for r in runs_in(runs, band):
-        groups.setdefault((r.get('class'), faction_name(r)), []).append(r)
+def class_round_runs(runs, band=DEFAULT_BAND):
+    """{class: {faction: the round's newest run}} for every class."""
+    groups = {cls: {} for cls in CLASSES}
+    for r in round_latest_runs(runs, band):
+        groups.setdefault(r.get('class'), {})[faction_name(r)] = r
     return groups
 
 
-def group_best_time(rs):
-    reached = [(target_at(r), report_date(r), r) for r in rs if reached_target(r) and target_at(r) is not None]
-    return min(reached) if reached else None
+def ranking_key(item):
+    cls, by_faction = item
+    rs = list(by_faction.values())
+    reached = [r for r in rs if reached_target(r)]
+    if reached:
+        times = [target_at(r) for r in reached if target_at(r) is not None]
+        mean_time = sum(times) / float(len(times)) if times else float('inf')
+        level_key = 0.0
+    else:
+        levels = [level_of(r) for r in rs if level_of(r) is not None]
+        mean_level = sum(levels) / float(len(levels)) if levels else None
+        mean_time = float('inf')
+        level_key = -mean_level if mean_level is not None else float('inf')
+    deaths = sum(deaths_value(r) or 0 for r in rs)
+    return (-len(reached), mean_time, level_key, deaths, cls or '')
 
 
-def group_sort_key(item):
-    (_key, rs) = item
-    reached = sum(1 for r in rs if reached_target(r))
-    best = group_best_time(rs)
-    return (-reached / float(len(rs)) if rs else 0.0,
-            best[0] if best else float('inf'),
-            _key[0] or '', _key[1] or '')
+def leaderboard_rows(runs, band=DEFAULT_BAND):
+    """Every class, ranked; a class with no run in the round is listed with 'not run yet'."""
+    groups = class_round_runs(runs, band)
+    return sorted(groups.items(), key=ranking_key)
 
 
-def ranked_groups(runs, band=DEFAULT_BAND):
-    return sorted(class_groups(runs, band).items(), key=group_sort_key)
+def round_has_runs(runs, band=DEFAULT_BAND):
+    return bool(latest_round_runs(runs, band))
 
 
 # ---------------------------------------------------------------- pieces
@@ -319,108 +394,104 @@ def report_link(r, prefix=''):
     return '[report](%stest-reports/%s.md)' % (prefix, name)
 
 
-def footnote():
-    return ('* Counted about twice before 19 October 2026: an old counting error in the test bot. '
-            'Those runs are left out of death rankings and death totals.')
-
-
-def latest_table(runs, band=DEFAULT_BAND, prefix=''):
-    rows = ranked_latest(runs, band)
+def leaderboard_table(runs, band=DEFAULT_BAND):
     lines = [
-        '| Rank | Class | Faction | Race | Result | Deaths | Quests completed | Date | Report |',
-        '|---:|---|---|---|---|---:|---:|---|---|',
+        '| Rank | Class | Exile | Dominion | Deaths | Quests completed |',
+        '|---:|---|---|---|---:|---:|',
     ]
-    for i, r in enumerate(rows, 1):
-        lines.append('| %d | %s | %s | %s | %s | %s | %d | %s | %s |' % (
-            i, class_title(r.get('class') or ''), faction_name(r), race_name(r), result_words(r),
-            death_cell(r), quests_completed(r), report_date(r), report_link(r, prefix)))
-    if any(not counted_deaths(r) for r in rows):
-        lines += ['', footnote()]
+    for i, (cls, by_faction) in enumerate(leaderboard_rows(runs, band), 1):
+        rs = list(by_faction.values())
+        deaths = sum(deaths_value(r) or 0 for r in rs)
+        quests = sum(quests_completed(r) for r in rs)
+        lines.append('| %d | %s | %s | %s | %s | %s |' % (
+            i, class_title(cls or ''), leaderboard_result(by_faction.get('Exile')),
+            leaderboard_result(by_faction.get('Dominion')),
+            str(deaths) if rs else '\u2014', str(quests) if rs else '\u2014'))
     return lines
 
 
-def all_runs_table(runs, band=DEFAULT_BAND):
-    lines = [
-        '| Rank | Class | Faction | Runs | Reached the target | Best time to the target | Quests completed | Kills | Hours played | Deaths |',
-        '|---:|---|---|---:|---:|---|---:|---:|---:|---:|',
-    ]
-    for i, ((cls, faction), rs) in enumerate(ranked_groups(runs, band), 1):
-        reached = sum(1 for r in rs if reached_target(r))
-        best = group_best_time(rs)
-        best_text = '%s on %s' % (fmt_span(best[0]), best[1]) if best else '\u2014'
-        counted = [r for r in rs if counted_deaths(r)]
-        deaths = sum(deaths_value(r) or 0 for r in counted if deaths_value(r) is not None)
-        deaths_text = str(deaths) if counted else '\u2014'
-        lines.append('| %d | %s | %s | %d | %d | %s | %d | %d | %s | %s |' % (
-            i, class_title(cls or ''), faction, len(rs), reached, best_text,
-            sum(quests_completed(r) for r in rs), sum(kills(r) for r in rs),
-            fmt_hours(sum(runtime(r) for r in rs)), deaths_text))
-    if any(not counted_deaths(r) for r in runs_in(runs, band)):
-        lines += ['', footnote()]
-    return lines
+def award_entry(label, r, detail):
+    return '* **%s:** %s (%s), %s. %s' % (
+        label, class_title(r.get('class') or ''), faction_name(r), detail, report_link(r))
 
 
-def records_lines(runs, band=DEFAULT_BAND, prefix=''):
-    rs = runs_in(runs, band)
+def awards_lines(runs, band=DEFAULT_BAND):
+    rs = round_latest_runs(runs, band)
     lines = []
 
-    def add(label, entry, detail):
-        r, when = entry
-        lines.append('* **%s:** %s (%s) on %s, %s. %s' % (
-            label, class_title(r.get('class') or ''), faction_name(r), when, detail, report_link(r, prefix)))
-
-    fastest = [(r, report_date(r)) for r in rs if reached_target(r) and target_at(r) is not None]
+    fastest = [r for r in rs if reached_target(r) and target_at(r) is not None]
     if fastest:
-        r = min(fastest, key=lambda e: (target_at(e[0]), e[1], e[0].get('class') or '', faction_name(e[0])))[0]
-        add('Fastest to %d' % target_of(r), (r, report_date(r)), 'in %s' % fmt_span(target_at(r)))
-    else:
-        lines.append('* **Fastest to 15:** no run has reached it yet.')
+        r = min(fastest, key=lambda r: (target_at(r), r.get('class') or '', faction_name(r),
+                                       report_date(r), r['_file']))
+        lines.append(award_entry('Fastest to %d' % target_of(r), r, 'in %s' % fmt_span(target_at(r))))
 
-    fewest = [r for r in rs if reached_target(r) and counted_deaths(r) and deaths_value(r) is not None]
+    killers = [r for r in rs if kills(r) > 0]
+    if killers:
+        r = max(killers, key=lambda r: (kills(r), r.get('class') or '', faction_name(r),
+                                        report_date(r), r['_file']))
+        lines.append(award_entry('Most kills', r, '%d kills' % kills(r)))
+
+    fewest = [r for r in rs if reached_target(r) and deaths_value(r) is not None]
     if fewest:
-        r = min(fewest, key=lambda r: (deaths_value(r), target_at(r) or float('inf'),
-                                       report_date(r), r.get('class') or '', faction_name(r)))
-        add('Fewest deaths on a run that reached %d' % target_of(r), (r, report_date(r)),
-            '%d deaths' % deaths_value(r))
-    else:
-        lines.append('* **Fewest deaths on a run that reached 15:** no counted run has reached it yet.')
+        r = min(fewest, key=lambda r: (deaths_value(r), target_at(r) if target_at(r) is not None else float('inf'),
+                                       r.get('class') or '', faction_name(r), report_date(r), r['_file']))
+        lines.append(award_entry('Fewest deaths (on a run that reached %d)' % target_of(r), r,
+                                 '%d deaths' % deaths_value(r)))
 
     if rs:
-        r = min(rs, key=lambda r: (-quests_completed(r), report_date(r), r.get('class') or '', faction_name(r)))
-        add('Most quests completed on a run', (r, report_date(r)), '%d quests' % quests_completed(r))
-    else:
-        lines.append('* **Most quests completed on a run:** no run yet.')
+        r = max(rs, key=lambda r: (quests_completed(r), r.get('class') or '', faction_name(r)))
+        lines.append(award_entry('Quest machine', r, '%d quests completed' % quests_completed(r)))
 
-    fights = [(f.get('secs'), r) for r in rs for f in r.get('fights') or []
-              if isinstance(f.get('secs'), (int, float))]
-    if fights:
-        secs, r = min(fights, key=lambda e: (-e[0], report_date(e[1]), e[1].get('class') or '',
-                                             faction_name(e[1]), e[1]['_file']))
-        add('Longest single fight', (r, report_date(r)), '%s' % fmt_span(secs))
-    else:
-        lines.append('* **Longest single fight:** no fight was recorded yet.')
+    hitters = []
+    for r in rs:
+        for d in r.get('damage') or []:
+            if d.get('dir') == 'dealt' and d.get('kind') == 'damage' and isinstance(d.get('total'), (int, float)):
+                hitters.append((d['total'], d.get('spell') or '', r))
+    if hitters:
+        total, spell, r = max(hitters, key=lambda e: (e[0], e[1], e[2].get('class') or '',
+                                                      faction_name(e[2]), e[2]['_file']))
+        detail = '%s, %d damage' % (spell_name(spell, r.get('class')), total)
+        lines.append(award_entry('Hardest hitter', r, detail))
+
+    healers = []
+    for r in rs:
+        healing = sum(d.get('total') or 0 for d in r.get('damage') or []
+                      if d.get('dir') == 'dealt' and d.get('kind') == 'heal')
+        if healing > 0:
+            healers.append((healing, r))
+    if healers:
+        healing, r = max(healers, key=lambda e: (e[0], e[1].get('class') or '', faction_name(e[1])))
+        lines.append(award_entry('Healer of the round', r, '%d healing done' % healing))
+
+    unlucky = [r for r in rs if deaths_value(r) is not None]
+    if unlucky:
+        r = max(unlucky, key=lambda r: (deaths_value(r), r.get('class') or '', faction_name(r),
+                                        report_date(r), r['_file']))
+        lines.append(award_entry('Unluckiest', r, '%d deaths' % deaths_value(r)))
     return lines
 
 
 def fun_facts_lines(runs, band=DEFAULT_BAND, prefix=''):
-    rows = latest_runs(runs, band)
+    rows = round_latest_runs(runs, band)
     lines = []
     if not rows:
-        return ['No runs yet, so no facts to tell.']
+        return ['No runs of the current bot yet, so no facts to tell.']
 
-    damage = [d for r in rows for d in r.get('damage') or []
+    damage = [(r.get('class'), d) for r in rows for d in r.get('damage') or []
               if d.get('dir') == 'dealt' and d.get('kind') == 'damage' and d.get('spell')]
     if damage:
         hits = {}
         totals = {}
-        for d in damage:
-            name = d['spell']
-            hits[name] = hits.get(name, 0) + (d.get('hits') or 0)
-            totals[name] = totals.get(name, 0) + (d.get('total') or 0)
-        spell = max(hits.items(), key=lambda kv: (kv[1], kv[0]))[0]
-        lines.append('The ability that hit the most times was %s, with %d hits.' % (plain_spell(spell), hits[spell]))
-        spell = max(totals.items(), key=lambda kv: (kv[1], kv[0]))[0]
-        lines.append('The ability that did the most damage in total was %s, with %d damage.' % (plain_spell(spell), totals[spell]))
+        for cls, d in damage:
+            key = (cls, d['spell'])
+            hits[key] = hits.get(key, 0) + (d.get('hits') or 0)
+            totals[key] = totals.get(key, 0) + (d.get('total') or 0)
+        key = max(hits.items(), key=lambda kv: (kv[1], kv[0][1]))[0]
+        lines.append('The ability that hit the most times was %s, with %d hits.' % (
+            spell_name(key[1], key[0]), hits[key]))
+        key = max(totals.items(), key=lambda kv: (kv[1], kv[0][1]))[0]
+        lines.append('The ability that did the most damage in total was %s, with %d damage.' % (
+            spell_name(key[1], key[0]), totals[key]))
 
     rates = {}
     for r in rows:
@@ -494,12 +565,19 @@ def band_section(runs, band):
         lines += ['No runs yet: this band comes after the first release.', '']
         return lines
 
-    lines += ['### Latest runs', '']
-    lines += latest_table(runs, band)
-    lines += ['', '### All runs', '']
-    lines += all_runs_table(runs, band)
-    lines += ['', '### Records', '']
-    lines += records_lines(runs, band)
+    if not round_has_runs(runs, band):
+        lines += ['### Latest runs', '']
+        lines += ['The first round of the current bot is under way: no run has recorded a bot revision yet.', '']
+        lines += ['### Fun facts from the latest runs', '']
+        lines += ['No runs of the current bot yet, so no facts to tell.', '']
+        return lines
+
+    lines += ['### Leaderboard', '']
+    lines += ['Latest runs, class against class, on the latest round of the current bot.', '']
+    lines += leaderboard_table(runs, band)
+    lines += ['', '### Awards', '']
+    awards = awards_lines(runs, band)
+    lines += awards if awards else ['No run of the current bot qualifies for an award yet.']
     lines += ['', '### Fun facts from the latest runs', '']
     lines += fun_facts_lines(runs, band)
     lines += ['']
@@ -511,8 +589,11 @@ def generated_block(runs):
     for band in BANDS:
         lines += band_section(runs, band)
     lines += ['## The classes', '']
+    lines += ['| Class | Page | Latest report |', '|---|---|---|']
     for cls in CLASSES:
-        lines.append('* [%s](levelling/%s.md)' % (class_title(cls), cls))
+        latest = newest_run([r for r in runs if r.get('class') == cls])
+        lines.append('| %s | [%s](levelling/%s.md) | %s |' % (
+            class_title(cls), class_title(cls), cls, report_link(latest) if latest else '\u2014'))
     lines.append('')
     return '\n'.join(lines)
 
@@ -521,37 +602,64 @@ def generated_block(runs):
 
 def faction_latest(runs, cls, faction, band=DEFAULT_BAND):
     rs = [r for r in runs_in(runs, band, cls) if faction_name(r) == faction]
-    if not rs:
-        return None
-    return max(rs, key=lambda r: (report_date(r), r['_file']))
+    return newest_run(rs)
 
 
-def latest_summary(runs, cls, band=DEFAULT_BAND):
-    lines = [
-        '| Faction | Result | Deaths | Quests completed | Quests attempted |',
-        '|---|---|---:|---:|---:|',
+def class_latest(runs, cls, band=DEFAULT_BAND):
+    return newest_run(runs_in(runs, band, cls))
+
+
+def class_current_runs(runs, cls, band=DEFAULT_BAND):
+    """The class's runs of the newest bot revision with its latest run's budget and start."""
+    latest = class_latest(runs, cls, band)
+    if latest is None:
+        return []
+    matching = [r for r in runs_in(runs, band, cls)
+                if r.get('time_budget_s') == latest.get('time_budget_s')
+                and r.get('start') == latest.get('start')]
+    revisions = [bot_revision(r) for r in matching if bot_revision(r) is not None]
+    if not revisions:
+        return []
+    rev = max(revisions)
+    return [r for r in matching if bot_revision(r) == rev]
+
+
+def totals_table(runs, cls, band=DEFAULT_BAND):
+    current = class_current_runs(runs, cls, band)
+    if not current:
+        return ['No runs of the current bot yet.']
+    lines = ['Totals across %d %s of the current bot.' % (
+        len(current), 'run' if len(current) == 1 else 'runs'), '']
+    lines += [
+        '| Faction | Runs | Reached %s | Mean time to it | Deaths | Quests completed | Kills | Hours played |' % (
+            target_of(current[0])),
+        '|---|---:|---:|---|---:|---:|---:|---:|',
     ]
-    starred = False
     for faction in FACTIONS:
-        r = faction_latest(runs, cls, faction, band)
-        if r is None:
-            lines.append('| %s | no strict run yet | \u2014 | \u2014 | \u2014 |' % faction)
+        rs = [r for r in current if faction_name(r) == faction]
+        if not rs:
+            lines.append('| %s | 0 | \u2014 | \u2014 | \u2014 | \u2014 | \u2014 | \u2014 |' % faction)
             continue
-        starred = starred or not counted_deaths(r)
-        lines.append('| %s | %s | %s | %d | %d |' % (
-            faction, result_words(r), death_cell(r), quests_completed(r), quests_attempted(r)))
-    if starred:
-        lines += ['', footnote()]
+        reached = [target_at(r) for r in rs if reached_target(r) and target_at(r) is not None]
+        mean = fmt_span(sum(reached) / float(len(reached))) if reached else '\u2014'
+        deaths = [deaths_value(r) for r in rs if deaths_value(r) is not None]
+        lines.append('| %s | %d | %d | %s | %s | %d | %d | %s |' % (
+            faction, len(rs), len([r for r in rs if reached_target(r)]), mean,
+            str(sum(deaths)) if deaths else '\u2014',
+            sum(quests_completed(r) for r in rs), sum(kills(r) for r in rs),
+            fmt_hours(sum(runtime(r) for r in rs))))
     return lines
 
 
 def level_times_table(runs, cls, band=DEFAULT_BAND):
     latest = {f: faction_latest(runs, cls, f, band) for f in FACTIONS}
+    if not any(latest.values()):
+        return ['No strict run yet.']
     levels = sorted({l.get('level') for r in latest.values() if r for l in r.get('levels') or []
                      if l.get('level') is not None})
     lines = ['| Level | %s | %s |' % (FACTIONS[0], FACTIONS[1]), '|---:|---:|---:|']
     for level in levels:
-        cells = [fmt_span(level_at(latest[f], level)) if latest[f] else '\u2014' for f in FACTIONS]
+        cells = [fmt_span(level_at(latest[f], level)) if latest.get(f) else '\u2014' for f in FACTIONS]
         lines.append('| %d | %s | %s |' % (level, cells[0], cells[1]))
     return lines
 
@@ -594,7 +702,8 @@ def ability_tables(runs, cls, band=DEFAULT_BAND):
         r = faction_latest(runs, cls, faction, band)
         if r is None:
             continue
-        entries = [d for d in r.get('damage') or [] if d.get('kind') in ('damage', 'heal') and d.get('spell')]
+        entries = [d for d in r.get('damage') or []
+                   if d.get('dir') == 'dealt' and d.get('kind') in ('damage', 'heal') and d.get('spell')]
         lines.append('**%s**' % faction)
         lines.append('')
         if not entries:
@@ -605,7 +714,7 @@ def ability_tables(runs, cls, band=DEFAULT_BAND):
         lines.append('|---|---|---:|---:|---:|')
         for d in sorted(entries, key=lambda d: (-(d.get('total') or 0), d.get('spell') or '')):
             lines.append('| %s | %s | %d | %s | %d |' % (
-                cell(plain_spell(d.get('spell'))), 'heal' if d.get('kind') == 'heal' else 'damage',
+                cell(spell_name(d.get('spell'), cls)), 'heal' if d.get('kind') == 'heal' else 'damage',
                 d.get('hits') or 0, fmt_crit(d.get('crits') or 0, d.get('hits') or 0),
                 d.get('total') or 0))
         lines.append('')
@@ -616,45 +725,46 @@ def history_table(runs, cls, prefix='../'):
     rs = [r for r in runs if r.get('class') == cls]
     rs = sorted(rs, key=lambda r: (report_date(r), r['_file']), reverse=True)
     lines = [
-        '| Date | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |',
-        '|---|---|---|---|---|---|---|---:|---:|---:|---:|---|',
+        '| Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |',
+        '|---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|',
     ]
-    starred = False
     for r in rs:
-        starred = starred or not counted_deaths(r)
-        lines.append('| %s | %s | %s | %s | %s | %s | %s | %s | %s | %d | %d | %s |' % (
-            report_date(r), cell((r.get('commit') or '')[:8]), faction_name(r), race_name(r),
+        lines.append('| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %d | %d | %s |' % (
+            report_date(r), bot_label(r), cell((r.get('commit') or '')[:8]), faction_name(r), race_name(r),
             r.get('mode') or '', fmt_span(r.get('time_budget_s')), result_words(r),
             fmt_number(level_of(r)), death_cell(r), quests_completed(r),
             len(r.get('blockers') or []), report_link(r, prefix)))
-    if starred:
-        lines += ['', footnote()]
     return lines
 
 
 def class_records_lines(runs, cls, band=DEFAULT_BAND):
-    rs = runs_in(runs, band, cls)
+    rs = class_current_runs(runs, cls, band)
+    if not rs:
+        return ['No runs of the current bot, so no records yet.']
     reached = [r for r in rs if reached_target(r) and target_at(r) is not None]
-    lines = ['* **Best time to %d:** ' % target_of(rs[0]) if rs else '* **Best time to 15:** ']
+    target = target_of(rs[0])
+    lines = ['* **Best time to %d:** ' % target]
     if reached:
         r = min(reached, key=lambda r: (target_at(r), report_date(r), faction_name(r), r['_file']))
         lines[0] += '%s (%s) on %s, in %s. %s' % (
             class_title(cls), faction_name(r), report_date(r), fmt_span(target_at(r)), report_link(r, '../'))
     else:
-        lines[0] += 'no strict run has reached it yet.'
+        lines[0] += 'no run of the current bot has reached it yet.'
 
     missed = [r for r in rs if not reached_target(r) and level_of(r) is not None]
     if missed:
-        r = max(missed, key=lambda r: (level_of(r), -1 * len(r['_file']), report_date(r), faction_name(r)))
+        r = max(missed, key=lambda r: (level_of(r), report_date(r), faction_name(r), r['_file']))
         lines.append('* **Best level when it never reached %d:** %d (%s) on %s. %s' % (
             target_of(r), level_of(r), faction_name(r), report_date(r), report_link(r, '../')))
-    elif rs:
-        lines.append('* **Best level when it never reached %d:** every strict run reached it.' % target_of(rs[0]))
+    else:
+        lines.append('* **Best level when it never reached %d:** every run of the current bot reached it.' % target)
     return lines
 
 
 def recurring_lines(runs, cls, band=DEFAULT_BAND):
-    rs = runs_in(runs, band, cls)
+    rs = class_current_runs(runs, cls, band)
+    if not rs:
+        return ['No runs of the current bot, so nothing has come back yet.']
     seen = {}
     for r in rs:
         keys = set()
@@ -664,9 +774,9 @@ def recurring_lines(runs, cls, band=DEFAULT_BAND):
                 keys.add((b.get('kind') or 'other', name))
         for key in keys:
             seen.setdefault(key, []).append(r)
-    recurring = [(key, rs) for key, rs in seen.items() if len(rs) >= 2]
+    recurring = [(key, rs2) for key, rs2 in seen.items() if len(rs2) >= 2]
     if not recurring:
-        return ['Nothing has come back in two strict runs yet.']
+        return ['Nothing has come back in two runs of the current bot yet.']
     recurring.sort(key=lambda item: (-len(item[1]), item[0][0], item[0][1]))
     lines = ['| Blocker | Quest | Runs |', '|---|---|---:|']
     for (kind, name), rs2 in recurring:
@@ -682,12 +792,13 @@ def class_page(runs, cls, band=DEFAULT_BAND):
         '',
         'Every run of the %s in the day-one test, and what its latest runs did. Only strict runs count '
         'for the leaderboards; fast runs, which use a test command to raise the level, are listed in the '
-        'history and never ranked.' % class_title(cls).lower(),
+        'history and never ranked. The totals and records use the current bot only; older runs stay in the '
+        'history, marked "older bot".' % class_title(cls).lower(),
         '',
-        '## Latest runs in levels %s' % band_label(band),
+        '## Current bot in levels %s' % band_label(band),
         '',
     ]
-    lines += latest_summary(runs, cls, band)
+    lines += totals_table(runs, cls, band)
     lines += ['', '## Time to each level', '']
     lines += level_times_table(runs, cls, band)
     lines += ['', '## What stopped it', '']
