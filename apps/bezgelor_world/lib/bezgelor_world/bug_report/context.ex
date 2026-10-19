@@ -12,11 +12,16 @@ defmodule BezgelorWorld.BugReport.Context do
   | `position` | x, y, z |
   | `server` | client build, server version, git commit when known |
   | `quest` | the chosen quest: id, title, state, objectives with progress (nil if none chosen) |
-  | `target` | the current target: GUID, kind, creature id, name, level, health |
+  | `target` | the current target: GUID, kind, ids and, for a creature, its state |
   | `recent_casts` | the last casts: seconds ago, ability id and name, target GUID |
   | `events` | game events of this character from the 60 seconds before (`Bezgelor.Events`) |
   | `log` | server log lines of this character, and server warnings, from the 60 seconds before |
   | `unhandled` | "Unhandled message" warnings and `packet.unhandled` events from the last 5 minutes |
+
+  A target the instance knows only as a player is read from the entity lookup. Anything else
+  (a creature, a pet, a prop) is read from the zone's creature state (`Instance.get_creature/2`):
+  its health, AI state, combat, leash and the top of its threat list (guids only), position and
+  distance to the reporter, with no names. `gone: true` only when neither lookup finds it.
 
   Not captured, on purpose: chat contents (the report text itself is the only text), whispers,
   e-mail and IP addresses (`LogBuffer.redact/1`; event attributes with ip, email, token or key in
@@ -24,10 +29,11 @@ defmodule BezgelorWorld.BugReport.Context do
   character's own action says.
 
   The collaborators are replaceable through `opts` so tests need no running zone:
-  `:entity_lookup` (`fn guid -> {:ok, entity} | :error end`), `:now` (a `DateTime`).
+  `:entity_lookup` (`fn guid -> {:ok, entity} | :error end`), `:creature_lookup`
+  (`fn guid -> creature_state | nil end`), `:now` (a `DateTime`).
   """
 
-  alias BezgelorCore.Entity
+  alias BezgelorCore.{AI, Entity}
   alias BezgelorData.Store
   alias BezgelorWorld.BugReport.{Activity, LogBuffer}
   alias BezgelorWorld.Quest.{Info, QuestLog}
@@ -42,8 +48,23 @@ defmodule BezgelorWorld.BugReport.Context do
   @max_events 40
   @max_log 60
 
-  @classes %{1 => "Warrior", 2 => "Engineer", 3 => "Esper", 4 => "Medic", 5 => "Stalker", 7 => "Spellslinger"}
-  @states %{1 => "accepted", 2 => "achieved", 3 => "completed", 4 => "botched", 5 => "mentioned", 6 => "abandoned", 7 => "ignored"}
+  @classes %{
+    1 => "Warrior",
+    2 => "Engineer",
+    3 => "Esper",
+    4 => "Medic",
+    5 => "Stalker",
+    7 => "Spellslinger"
+  }
+  @states %{
+    1 => "accepted",
+    2 => "achieved",
+    3 => "completed",
+    4 => "botched",
+    5 => "mentioned",
+    6 => "abandoned",
+    7 => "ignored"
+  }
   @dropped_event_prefixes ["chat.", "login.", "session.login", "session.connected"]
   @dropped_key ~r/ip|email|token|key|pass/i
 
@@ -57,6 +78,7 @@ defmodule BezgelorWorld.BugReport.Context do
     character_id = session[:character_id]
     character = session[:character] || %{}
     lookup = Keyword.get(opts, :entity_lookup, entity_lookup(session))
+    creature_lookup = Keyword.get(opts, :creature_lookup, creature_lookup(session))
     player = with {:ok, e} <- lookup.(session[:entity_guid]), do: e, else: (_ -> nil)
     activity = Activity.get(character_id)
     zone = with w when not is_nil(w) <- session[:world_id], do: {w, session[:instance_id] || 1}
@@ -69,7 +91,7 @@ defmodule BezgelorWorld.BugReport.Context do
       "position" => position(session, player),
       "server" => server_info(),
       "quest" => quest_info(character_id, Keyword.get(opts, :quest_id)),
-      "target" => target_info(activity, player, lookup),
+      "target" => target_info(activity, player, lookup, creature_lookup),
       "recent_casts" => casts(activity, now),
       "events" => events(character_id, now),
       "log" => log_lines(character_id, zone, now),
@@ -88,6 +110,7 @@ defmodule BezgelorWorld.BugReport.Context do
     now = Keyword.get_lazy(opts, :now, &DateTime.utc_now/0)
     character = session[:character] || %{}
     lookup = Keyword.get(opts, :entity_lookup, entity_lookup(session))
+    creature_lookup = Keyword.get(opts, :creature_lookup, creature_lookup(session))
     player = with {:ok, e} <- lookup.(session[:entity_guid]), do: e, else: (_ -> nil)
 
     %{
@@ -98,7 +121,8 @@ defmodule BezgelorWorld.BugReport.Context do
       "position" => position(session, player),
       "server" => server_info(),
       "quest" => quest_info(session[:character_id], Keyword.get(opts, :quest_id)),
-      "target" => target_info(Activity.get(session[:character_id]), player, lookup)
+      "target" =>
+        target_info(Activity.get(session[:character_id]), player, lookup, creature_lookup)
     }
     |> json_safe()
   end
@@ -290,40 +314,100 @@ defmodule BezgelorWorld.BugReport.Context do
   @spec current_target(map(), keyword()) :: map() | nil
   def current_target(session, opts \\ []) do
     lookup = Keyword.get(opts, :entity_lookup, entity_lookup(session))
+    creature_lookup = Keyword.get(opts, :creature_lookup, creature_lookup(session))
     activity = Activity.get(session[:character_id])
     player = with {:ok, e} <- lookup.(session[:entity_guid]), do: e, else: (_ -> nil)
-    target_info(activity, player, lookup)
+    target_info(activity, player, lookup, creature_lookup)
   end
 
-  defp target_info(activity, player, lookup) do
+  defp target_info(activity, player, lookup, creature_lookup) do
     guid = (player && player.target_guid) || activity.target_guid
 
-    with guid when is_integer(guid) and guid > 0 <- guid,
-         {:ok, entity} <- lookup.(guid) do
-      %{
-        guid: guid,
-        kind: entity.type,
-        creature_id: entity.creature_id,
-        name: entity.name || creature_name(entity.creature_id),
-        level: entity.level,
-        health: entity.health,
-        max_health: entity.max_health,
-        dead: entity.is_dead
-      }
+    with guid when is_integer(guid) and guid > 0 <- guid do
+      case lookup.(guid) do
+        {:ok, entity} ->
+          entity_target(guid, entity)
+
+        _ ->
+          case creature_lookup.(guid) do
+            %{} = creature ->
+              if Map.get(creature, :despawned, false),
+                do: gone_target(guid),
+                else: creature_target(guid, creature, player)
+
+            _ ->
+              gone_target(guid)
+          end
+      end
     else
-      _ ->
-        case activity.target_guid do
-          guid when is_integer(guid) and guid > 0 -> %{guid: guid, name: nil, gone: true}
-          _ -> nil
-        end
+      _ -> nil
     end
   end
+
+  defp entity_target(guid, entity) do
+    %{
+      guid: guid,
+      kind: entity.type,
+      creature_id: entity.creature_id,
+      name: entity.name || creature_name(entity.creature_id),
+      level: entity.level,
+      health: entity.health,
+      max_health: entity.max_health,
+      dead: entity.is_dead
+    }
+  end
+
+  # A creature target: the instance's live state, without its name. `leashing` is the fight
+  # holding a leash point (combat began there) while it is still fighting or running home;
+  # `evading` is the running-home AI state itself.
+  defp creature_target(guid, %{entity: entity, ai: ai} = creature, player) do
+    state = AI.get_state(ai)
+
+    %{
+      guid: guid,
+      kind: :creature,
+      creature_id: entity.creature_id,
+      level: entity.level,
+      health: entity.health,
+      max_health: entity.max_health,
+      dead: AI.dead?(ai),
+      ai_state: state,
+      in_combat: AI.in_combat?(ai),
+      evading: state == :evade,
+      leashing: Map.get(creature, :leash_position) != nil and state in [:combat, :evade],
+      threat: threat_guids(ai),
+      position: coordinates(entity.position),
+      distance: distance_to(player, entity.position),
+      gone: false
+    }
+  end
+
+  defp gone_target(guid), do: %{guid: guid, name: nil, gone: true}
+
+  defp threat_guids(ai) do
+    ai.threat_table
+    |> Enum.sort_by(fn {_guid, threat} -> -threat end)
+    |> Enum.map(&elem(&1, 0))
+    |> Enum.take(3)
+  end
+
+  defp coordinates({x, y, z}), do: [round1(x), round1(y), round1(z)]
+
+  defp distance_to(%{position: {x1, y1, z1}}, {x2, y2, z2}) do
+    Float.round(
+      :math.sqrt((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2) + (z1 - z2) * (z1 - z2)),
+      1
+    )
+  end
+
+  defp distance_to(_player, _position), do: nil
 
   defp creature_name(nil), do: nil
 
   defp creature_name(creature_id) do
     with {:ok, creature} <- BezgelorData.get_creature(creature_id),
-         id when is_integer(id) and id > 0 <- Map.get(creature, :localizedTextIdName) || Map.get(creature, :name_text_id),
+         id when is_integer(id) and id > 0 <-
+           Map.get(creature, :localizedTextIdName) || Map.get(creature, :name_text_id),
          {:ok, name} <- BezgelorData.get_text(id) do
       name
     else
@@ -380,11 +464,15 @@ defmodule BezgelorWorld.BugReport.Context do
     Bezgelor.Events.Query.list(%{involving: character_id, from: since}, limit: 100)
   rescue
     error ->
-      Logger.warning("[BugReport] events for the report could not be read: #{Exception.message(error)}")
+      Logger.warning(
+        "[BugReport] events for the report could not be read: #{Exception.message(error)}"
+      )
+
       []
   end
 
-  defp dropped_event?(row), do: Enum.any?(@dropped_event_prefixes, &String.starts_with?(row.type, &1))
+  defp dropped_event?(row),
+    do: Enum.any?(@dropped_event_prefixes, &String.starts_with?(row.type, &1))
 
   defp event_map(row) do
     %{
@@ -405,7 +493,7 @@ defmodule BezgelorWorld.BugReport.Context do
   defp scrub(other), do: other
 
   defp log_lines(character_id, zone, now) do
-    since = (DateTime.to_unix(now, :microsecond)) - @window_s * 1_000_000
+    since = DateTime.to_unix(now, :microsecond) - @window_s * 1_000_000
 
     character_id
     |> LogBuffer.lines(since_us: since, zone: zone, limit: @max_log)
@@ -443,6 +531,28 @@ defmodule BezgelorWorld.BugReport.Context do
 
           _ ->
             :error
+        end
+    end
+  end
+
+  defp creature_lookup(session) do
+    case {session[:world_id], session[:instance_id]} do
+      {nil, _} ->
+        fn _guid -> nil end
+
+      {world_id, instance_id} ->
+        zone = {world_id, instance_id || 1}
+
+        fn
+          guid when is_integer(guid) ->
+            try do
+              Instance.get_creature(zone, guid)
+            catch
+              :exit, _ -> nil
+            end
+
+          _ ->
+            nil
         end
     end
   end

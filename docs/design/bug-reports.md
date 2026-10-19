@@ -158,7 +158,11 @@ Built once, in the reporting player's connection, when the report is filed
   commit when known;
 * **quest**: the chosen quest's state and every objective with its progress (also for a quest the
   player does not have: then "not in the quest log");
-* **target**: GUID, creature id, name, level, health;
+* **target**: a player from the entity lookup (GUID, kind, creature id, name, level, health);
+  anything else from the zone's creature state (`Instance.get_creature/2`): GUID, creature id,
+  level, health / max health, AI state, in combat, evading / leashing, the top of its threat
+  list (guids only), its position and its distance to the reporter, no name. `gone: true` only
+  when neither lookup finds the unit;
 * **recent_casts**: the last ten casts (ability, seconds ago, target), from
   `BugReport.Activity`, written by the cast handler with one ETS insert;
 * **events**: this character's game events from the 60 s before (`Bezgelor.Events`; the
