@@ -1158,7 +1158,7 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   the item (count 1, whatever the creature's rank) when the player has neither the item in the bags nor the
   quest in the log, a Completed quest counting as in the log unless it repeats. Where:
   `zone/player_quests.ex` `quest_drops/2`, `starter_drops/2`; `quest/quest_log.ex` `check_starter/2` accepts
-  such a quest while its starter item is held (`ctx.held_items`); `BezgelorData.Store.quest_starter_drops/1`.
+  such a quest while its starter item is held (`ctx.holds_item?`); `BezgelorData.Store.quest_starter_drops/1`.
   Status: designed (to tune: whether retail made every trophy a guaranteed drop the first time).
 
 - **An account currency quest reward (Quest2Reward type 7) is added to the account's balance when the quest is
