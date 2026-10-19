@@ -113,6 +113,10 @@ defmodule BezgelorWorld.DayOne.Bot do
             joined_events: MapSet.new(),
             # Group quests (Quest2 groupSize 2 or more) passed over: a lone player doesn't take them.
             group_skipped: MapSet.new(),
+            # Units already used (activated, talked to, given an item, cast at) for an objective:
+            # %{{quest_id, objective_id} => MapSet of guids}, kept across its attempts (such an
+            # objective counts each unit once) and dropped when the quest completes.
+            used_units: %{},
             packets: 0
 
   @type t :: %__MODULE__{}
@@ -508,6 +512,13 @@ defmodule BezgelorWorld.DayOne.Bot do
   end
 
   defp trace_packet(s, _), do: s
+
+  # DAY_ONE_TRACE: a note on how an objective's targets were chosen (which unit, why none).
+  defp trace(s, text) do
+    if Map.get(s.config, :trace) && length(s.report.notes) < 600,
+      do: note(s, "trace #{round(now_ms() - s.started_ms)} ms " <> text),
+      else: s
+  end
 
   # Pump until a packet matches `pred` (also among the ones just taken).
   defp await(s, pred, timeout) do
@@ -1542,7 +1553,8 @@ defmodule BezgelorWorld.DayOne.Bot do
         s = %{
           s
           | report: Report.quest(s.report, quest_id, :completed, %{title: title}),
-            last_progress_ms: now_ms()
+            last_progress_ms: now_ms(),
+            used_units: Map.reject(s.used_units, fn {{q, _o}, _} -> q == quest_id end)
         }
 
         s = %{s | report: Report.count(s.report, :quests_completed)}
@@ -2144,22 +2156,39 @@ defmodule BezgelorWorld.DayOne.Bot do
     |> Enum.min_by(&Knowledge.distance(&1.entity.position, position), fn -> nil end)
   end
 
-  # Use (activate) or talk to creatures of `ids` until the objective moves.
+  # Use (activate) or talk to creatures of `ids` until the objective moves. The units used stay
+  # used across the objective's attempts (`used_units`): the objective counts each one once, so
+  # a fresh set every attempt went back to the units it had used ("Destroy" 5520 stuck at 3/5).
   defp use_for(s, quest, objective, index, ids, how) do
     budget = now_ms() + objective_budget(s)
     needed = BezgelorWorld.Quest.Info.max_progress(objective)
-    use_loop(s, quest, objective, index, ids, how, needed, budget, MapSet.new())
+    use_loop(s, quest, objective, index, ids, how, needed, budget, 0)
   end
 
-  defp use_loop(s, quest, objective, index, ids, how, needed, budget, used) do
+  defp used_units(s, quest, objective),
+    do: Map.get(s.used_units, {quest.id, objective.id}, MapSet.new())
+
+  defp mark_used(s, quest, objective, guid),
+    do: %{
+      s
+      | used_units:
+          Map.update(
+            s.used_units,
+            {quest.id, objective.id},
+            MapSet.new([guid]),
+            &MapSet.put(&1, guid)
+          )
+    }
+
+  defp use_loop(s, quest, objective, index, ids, how, needed, budget, uses) do
     progress = progress_of(s, quest.id, index)
 
     cond do
-      progress >= needed or now_ms() > budget or MapSet.size(used) >= 25 ->
+      progress >= needed or now_ms() > budget or uses >= 25 ->
         s
 
       true ->
-        case usable_target(s, quest, objective, ids, used) do
+        case usable_target(s, quest, objective, ids, used_units(s, quest, objective)) do
           {:error, s} ->
             s
 
@@ -2177,38 +2206,40 @@ defmodule BezgelorWorld.DayOne.Bot do
                    support_or_fight(s, c, fn s -> progress_of(s, quest.id, index) >= needed end),
                  else: s
 
-            use_loop(
-              s,
-              quest,
-              objective,
-              index,
-              ids,
-              how,
-              needed,
-              budget,
-              MapSet.put(used, c.entity.guid)
-            )
+            s =
+              trace(
+                s,
+                "use #{inspect(how)} #{c.entity.creature_id} guid #{c.entity.guid} at #{inspect(round_pos(c.entity.position))}: progress #{progress} -> #{progress_of(s, quest.id, index)}"
+              )
+
+            s = mark_used(s, quest, objective, c.entity.guid)
+            use_loop(s, quest, objective, index, ids, how, needed, budget, uses + 1)
         end
     end
   end
 
-  # Looks for a target near, then walks to the nearest spawn more than 100 away, at
-  # most four times: with every target of the nearest cluster used (or dead), walking
-  # back and forth between two clusters went on for 2,000 s of the first Warrior run
-  # of this audit ("Shellshock!", the Dominion cannons of Camp Icefury).
+  # Looks for a target near, then walks to the nearest spawn more than 100 from every
+  # place already searched, at most four times: with every target of the nearest cluster
+  # used (or dead), walking back and forth between two clusters went on for 2,000 s of
+  # the first Warrior run of this audit ("Shellshock!", the Dominion cannons of Camp
+  # Icefury). The nearest spawn more than 100 from where the bot stood was not enough:
+  # two spawns of used units 116 apart ("Destroy $m(creature=24006)", 5520) took all four
+  # hops in turn, and the unused units 130 to 270 away were never reached.
   @max_hops 4
 
-  defp usable_target(s, quest, objective, ids, used, hops \\ 0) do
+  defp usable_target(s, quest, objective, ids, used, searched \\ []) do
     set = MapSet.new(Enum.reject(ids, &MapSet.member?(s.futile, &1)))
 
     if MapSet.size(set) == 0 do
       {:error, s}
     else
-      usable_target_in(s, quest, objective, ids, used, hops, set)
+      usable_target_in(s, quest, objective, ids, used, [s.position | searched], set)
     end
   end
 
-  defp usable_target_in(s, quest, objective, ids, used, hops, set) do
+  defp usable_target_in(s, quest, objective, ids, used, searched, set) do
+    hops = length(searched) - 1
+
     near =
       s
       |> creatures_near(s.position, 150.0)
@@ -2225,7 +2256,7 @@ defmodule BezgelorWorld.DayOne.Bot do
           spawns
           |> Enum.map(fn {_c, sp} -> sp.position end)
           |> Enum.sort_by(&Knowledge.distance(&1, s.position))
-          |> Enum.find(fn p -> Knowledge.distance(p, s.position) > 100 end)
+          |> Enum.find(fn p -> Enum.all?(searched, &(Knowledge.distance(p, &1) > 100)) end)
 
         cond do
           all_spawns != [] and spawns == [] ->
@@ -2241,11 +2272,23 @@ defmodule BezgelorWorld.DayOne.Bot do
              )}
 
           far == nil or hops >= @max_hops ->
+            s =
+              trace(
+                s,
+                "no unused #{inspect(Enum.take(ids, 4))} within 150 of #{inspect(round_pos(s.position))} (#{MapSet.size(used)} used), hop #{hops}: none left"
+              )
+
             {:error, s}
 
           true ->
+            s =
+              trace(
+                s,
+                "no unused #{inspect(Enum.take(ids, 4))} within 150 of #{inspect(round_pos(s.position))} (#{MapSet.size(used)} used), hop #{hops + 1} to #{inspect(round_pos(far))}"
+              )
+
             s = travel(s, s.world, far)
-            usable_target(s, quest, objective, ids, used, hops + 1)
+            usable_target(s, quest, objective, ids, used, searched)
         end
 
       c ->
