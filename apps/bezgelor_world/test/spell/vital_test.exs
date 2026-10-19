@@ -112,4 +112,33 @@ defmodule BezgelorWorld.Spell.VitalTest do
     # drains); only the sprint meter and Dash.
     assert Vital.initial(BezgelorWorld.Spell.PlayerProperties.base(1, 3)) == full
   end
+
+  # Client text 500710 (the Medic resource): Actuators "start full and
+  # regenerate while out of combat". Vital 6 is Resource1 for every class; only
+  # a Medic's Resource1 is the Actuator (Class.vitalEnumResource01 = 18).
+  test "a Medic's Actuators start full and come back out of combat, not in it" do
+    medic = BezgelorWorld.Spell.PlayerProperties.base(4, 1)
+    assert Vital.initial(medic, 4)[6] == 4.0
+    # Without the class id it is just Resource1, which starts at 0, and so do
+    # the other classes' Resource1 builders.
+    refute Map.has_key?(Vital.initial(medic), 6)
+    refute Map.has_key?(Vital.initial(BezgelorWorld.Spell.PlayerProperties.base(1, 1), 1), 6)
+    refute Map.has_key?(Vital.initial(BezgelorWorld.Spell.PlayerProperties.base(3, 1), 3), 6)
+
+    actuators = fn vitals, in_combat, ms, class ->
+      for {6, delta} <- Vital.regen(vitals, medic, in_combat, ms, [], class), do: delta
+    end
+
+    # One Actuator per 1.5 s out of combat (a designed rate), none in combat.
+    assert actuators.(%{6 => 0.0}, false, 1_500, 4) == [1.0]
+    assert [delta] = actuators.(%{6 => 0.0}, false, 1_000, 4)
+    assert_in_delta delta, 2 / 3, 0.001
+    # Stops at the maximum.
+    assert actuators.(%{6 => 3.0}, false, 1_500, 4) == [1.0]
+    assert actuators.(%{6 => 4.0}, false, 1_500, 4) == []
+    assert actuators.(%{6 => 1.0}, true, 1_500, 4) == []
+    # Another class's Resource1 does not regenerate.
+    warrior = BezgelorWorld.Spell.PlayerProperties.base(1, 1)
+    assert [] = for({6, delta} <- Vital.regen(%{6 => 1.0}, warrior, false, 1_500, [], 1), do: delta)
+  end
 end

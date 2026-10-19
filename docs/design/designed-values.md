@@ -1085,9 +1085,20 @@ table or NF data has drop rates) and **to tune**.
   19). **Starting full** for Suit Power, Spell Power and Focus is ours; NF has
   no vitals. Where: `spell/vital.ex` `@regenerating`, `initial/1`. Status:
   NF-default (rate), designed (start full).
-- **Kinetic Energy, Volatility, Psi Points, Actuators start at 0 and never
+- **Kinetic Energy, Volatility and Psi Points start at 0 and never
   regenerate**; NF's "Warrior kinetic regen 1.0" seed (property 17) is ignored.
   Where: `spell/vital.ex`. Status: designed.
+- **Actuators (Medic) start full and regenerate while out of combat**, one per
+  1.5 s, and not at all in combat. Basis: the Medic resource's own text (client
+  text 500710) says Actuators "start full and regenerate while out of combat";
+  the client and NF give no rate, so 1.5 s per Actuator is ours (the pool is 4,
+  about 6 s from empty) and **to tune**. Resource1 (vital 6) is also the other
+  classes' builder resource (Kinetic Energy, Volatility, Psi Points), so the
+  pool is found through the class's own resource mapping (for the Medic
+  `Class.vitalEnumResource01` is Vital Actuator, 18; for the others it is 4, 26
+  or 0), not an id table; the other classes still start at 0 and do
+  not regenerate. Where: `spell/vital.ex` `@actuator`, `@actuator_regen_ms`,
+  `initial/2`, `regen/6`, `actuator_max/2`. Status: designed, to tune.
 - **Resource decay out of combat:** Kinetic Energy (Warrior), Volatility
   (Engineer) and Psi Points (Esper) drain at 10% of their maximum per second
   once the player has been out of combat (and without gaining any) for 3 s.

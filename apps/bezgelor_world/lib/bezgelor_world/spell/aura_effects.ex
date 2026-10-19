@@ -139,10 +139,14 @@ defmodule BezgelorWorld.Spell.AuraEffects do
     effect = bounded(effect, spell4)
 
     # Nothing from other players lands on a duellist (Zone.Duels.interferes?/2).
+    # The caster's persistence prerequisite is a gate on lasting effects only
+    # (Power Charge's 903, in combat): an instant row that carries one still
+    # runs, because nothing of it lasts to persist.
     if Prerequisite.met?(Map.get(effect, :prerequisiteIdTargetApply, 0), t.unit) and
+         caster_persistence_holds?(effect, caster_unit) and
          not BezgelorWorld.Zone.Duels.interferes?(t.unit, caster_unit),
-      do: run(type, effect, effect_id, t, index, spell4, caster_unit, acc),
-      else: acc
+       do: run(type, effect, effect_id, t, index, spell4, caster_unit, acc),
+       else: acc
   end
 
   # An until-removed effect (flag 0x2, no durationTime) of a spell with a
@@ -371,15 +375,32 @@ defmodule BezgelorWorld.Spell.AuraEffects do
     )
   end
 
-  # The prerequisites the target must keep meeting (Spell4
-  # prerequisiteIdTargetPersistence / CasterPersistence for an aura on the
-  # caster itself, Spell4Effects prerequisiteIdTargetPersistence); checked by
-  # the zone every tick (Spell Surge's buff needs more than 25 Spell Power).
+  # A lasting effect whose caster-persistence prerequisite the caster doesn't
+  # meet doesn't land (Power Charge's 903: a Medic's builder builds only "if
+  # used while in combat").
+  defp caster_persistence_holds?(effect, caster_unit) do
+    if lasting?(effect),
+      do:
+        Prerequisite.met?(
+          Map.get(effect, :prerequisiteIdCasterPersistence, 0),
+          caster_unit
+        ),
+      else: true
+  end
+
+  # The prerequisites a lasting effect must keep meeting, checked by the zone
+  # every tick (`Zone.PlayerAuras.check_persistence/3`): Spell4Effects
+  # prerequisiteIdTargetPersistence and prerequisiteIdCasterPersistence, and
+  # the Spell4 slot's own target and caster persistence rows. An aura on the
+  # caster itself tests both against that unit, so Power Charge's combat gate
+  # (903, prerequisite type 28) removes its stacks when the player leaves
+  # combat, as Spell Surge's buff goes below 25 Spell Power (36425).
   defp persistence(effect, spell4) do
     row = BezgelorData.Store.get_spell4_aura(spell4.id)
 
     [
       Map.get(effect, :prerequisiteIdTargetPersistence, 0),
+      Map.get(effect, :prerequisiteIdCasterPersistence, 0),
       Map.get(row, :prerequisiteIdTargetPersistence, 0),
       Map.get(row, :prerequisiteIdCasterPersistence, 0)
     ]

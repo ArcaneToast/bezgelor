@@ -518,9 +518,12 @@ defmodule BezgelorWorld.Spell.ClassMechanicsTest do
   describe "Medic resource building" do
     @discharge 38201
 
+    # Power Charge's Spell4Effects row carries 903 as its caster-persistence
+    # prerequisite (Prerequisite type 28: InCombat), so a builder only builds
+    # while its caster is in combat, as the Medic tooltips say.
     test "Discharge builds an Actuator every three pulses (Power Charge, bez-dwi)" do
       target = creature(1, ahead(5.0))
-      unit = player(4, %{})
+      unit = player(4, %{}) |> Map.put(:in_combat?, true)
 
       {_c, unit, timed} =
         run(Caster.new(), %{spell4_base_id: @discharge, target_id: target.guid}, unit, 0, world([target]), 3_000)
@@ -530,6 +533,13 @@ defmodule BezgelorWorld.Spell.ClassMechanicsTest do
       charges = for {t, {:apply_aura, _, %{spell4_id: 42569}}} <- timed, do: t
       assert length(charges) == 2
 
+      # Each stack keeps the gate that landed it, so leaving combat removes it
+      # (Zone.PlayerAuras.check_persistence/3).
+      assert Enum.all?(timed, fn
+               {_t, {:apply_aura, _, %{spell4_id: 42569} = aura}} -> 903 in aura.persistence
+               _ -> true
+             end)
+
       removed = for {_t, {:remove_auras, g, {:spell4, 42569}, :removed, []}} <- timed, do: g
       assert [guid] = removed
 
@@ -538,6 +548,18 @@ defmodule BezgelorWorld.Spell.ClassMechanicsTest do
                for {_t, {:modify_vital, _g, _v, _d} = a} <- timed, do: a
 
       assert unit.vitals[6] == 1
+    end
+
+    test "Discharge out of combat builds no Power Charge and spends no Actuator" do
+      target = creature(1, ahead(5.0))
+      unit = player(4, %{}) |> Map.put(:in_combat?, false)
+
+      {_c, unit, timed} =
+        run(Caster.new(), %{spell4_base_id: @discharge, target_id: target.guid}, unit, 0, world([target]), 3_000)
+
+      refute Enum.any?(timed, &match?({_t, {:apply_aura, _, %{spell4_id: 42569}}}, &1))
+      assert for({_t, {:modify_vital, _g, _v, _d} = a} <- timed, do: a) == []
+      assert Map.get(unit.vitals, 6, 0) == 0
     end
   end
 end

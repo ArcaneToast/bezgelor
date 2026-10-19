@@ -247,6 +247,17 @@ defmodule BezgelorWorld.Spell.Vital do
   @endurance 5
   @regenerating [{@focus, {107, 108}}, {8, {19, 19}}, {9, {20, 20}}, {@endurance, {16, 16}}, {@dash, {39, 39}}]
 
+  # The Medic's Actuators (Vital Actuator, 18) start full and regenerate while
+  # out of combat, as the Medic resource's own text says (client text 500710).
+  # The pool is the Medic's Resource1 (`canonical(@actuator, class_id)` says
+  # which slot a class's Actuator is, and `:error` for a class without one), so
+  # no id table is needed to tell the Medic from the other classes' Resource1
+  # builders. The rate is designed: the client and NexusForever give none.
+  @actuator 18
+  @actuator_regen_ms 1_500
+  # Resource1 (vital 6), the slot every class's builder resource lives in.
+  @builder 6
+
   @doc "Vital Resource0: Endurance, the sprint meter (Stat 2, max property 9)."
   def endurance, do: @endurance
 
@@ -263,37 +274,74 @@ defmodule BezgelorWorld.Spell.Vital do
   end
 
   @doc """
-  Starting vitals for a player: regenerating resources (Focus, Suit Power,
-  Spell Power, Endurance, Dash) full, the rest 0. Returns `%{vital => value}`
-  with only the resources the player has (a positive maximum).
+  Starting vitals for a player of `class_id`: regenerating resources (Focus,
+  Suit Power, Spell Power, Endurance, Dash) full, and a Medic's Actuators full
+  too, the rest 0. Returns `%{vital => value}` with only the resources the
+  player has (a positive maximum).
   """
-  @spec initial(map()) :: %{non_neg_integer() => float()}
-  def initial(properties) do
-    for {vital, _} <- @regenerating,
-        {:ok, _v, _stat, max_property} = resource(vital),
-        max = Map.get(properties, max_property, 0.0),
-        max > 0,
-        into: %{},
-        do: {vital, max / 1}
+  @spec initial(map(), non_neg_integer() | nil) :: %{non_neg_integer() => float()}
+  def initial(properties, class_id \\ nil) do
+    regenerating =
+      for {vital, _} <- @regenerating,
+          {:ok, _v, _stat, max_property} = resource(vital),
+          max = Map.get(properties, max_property, 0.0),
+          max > 0,
+          into: %{},
+          do: {vital, max / 1}
+
+    case actuator_max(properties, class_id) do
+      {:ok, max} -> Map.put(regenerating, @builder, max / 1)
+      :error -> regenerating
+    end
   end
 
   @doc """
   Regenerate over `ms` milliseconds: `[{vital, delta}]` for the regenerating
   resources that aren't full, except the `blocked` ones (Endurance while
-  sprinting, `BezgelorWorld.Zone.Mobility.regen_blocked/1`).
+  sprinting, `BezgelorWorld.Zone.Mobility.regen_blocked/1`), and a Medic's
+  Actuators (one per #{@actuator_regen_ms} ms) out of combat only.
   """
-  @spec regen(map(), map(), boolean(), non_neg_integer(), [non_neg_integer()]) :: [{non_neg_integer(), float()}]
-  def regen(vitals, properties, in_combat?, ms, blocked \\ []) do
-    for {vital, {in_combat, out_of_combat}} <- @regenerating,
-        vital not in blocked,
-        {:ok, _v, _stat, max_property} = resource(vital),
-        max = Map.get(properties, max_property, 0.0),
-        max > 0,
-        current = Map.get(vitals, vital, 0.0),
-        current < max,
-        rate = Map.get(properties, if(in_combat?, do: in_combat, else: out_of_combat), 0.0),
-        rate > 0,
-        do: {vital, rate * max * ms / 1000}
+  @spec regen(map(), map(), boolean(), non_neg_integer(), [non_neg_integer()], non_neg_integer() | nil) ::
+          [{non_neg_integer(), float()}]
+  def regen(vitals, properties, in_combat?, ms, blocked \\ [], class_id \\ nil) do
+    regenerating =
+      for {vital, {in_combat, out_of_combat}} <- @regenerating,
+          vital not in blocked,
+          {:ok, _v, _stat, max_property} = resource(vital),
+          max = Map.get(properties, max_property, 0.0),
+          max > 0,
+          current = Map.get(vitals, vital, 0.0),
+          current < max,
+          rate = Map.get(properties, if(in_combat?, do: in_combat, else: out_of_combat), 0.0),
+          rate > 0,
+          do: {vital, rate * max * ms / 1000}
+
+    regenerating ++ actuators(vitals, properties, in_combat?, ms, blocked, class_id)
+  end
+
+  # A Medic's Actuators come back one per @actuator_regen_ms out of combat.
+  defp actuators(_vitals, _properties, true, _ms, _blocked, _class_id), do: []
+
+  defp actuators(vitals, properties, _in_combat?, ms, blocked, class_id) do
+    with true <- @builder not in blocked,
+         {:ok, max} <- actuator_max(properties, class_id),
+         current = Map.get(vitals, @builder, 0.0),
+         true <- current < max do
+      [{@builder, min(max - current, ms / @actuator_regen_ms)}]
+    else
+      _ -> []
+    end
+  end
+
+  # The slot a class's Actuators are, and their maximum (Resource1's
+  # ResourceMax_1), or `:error` for a class without Actuators.
+  defp actuator_max(properties, class_id) do
+    with {:ok, @builder, _stat, max_property} <- resource(@actuator, class_id),
+         max when max > 0 <- Map.get(properties, max_property, 0.0) do
+      {:ok, max}
+    else
+      _ -> :error
+    end
   end
 
   # Builder resources that drain out of combat (designed: the client and
@@ -303,7 +351,6 @@ defmodule BezgelorWorld.Spell.Vital do
   # (vital 6). Out of combat for @decay_delay_ms, each loses @decay_rate of
   # its maximum per second. The Medic's Actuators are left alone.
   @decaying_classes [1, 2, 3]
-  @builder 6
   @decay_delay_ms 3_000
   @decay_rate 0.1
 

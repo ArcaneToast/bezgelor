@@ -6,17 +6,19 @@ defmodule BezgelorWorld.Zone.PlayerResources do
   player in the zone) or `{:to_player, opcode, binary}`.
 
     * Entry (`enter/2`): the resources that start full (Focus, Suit Power,
-      Spell Power, Endurance, Dash; `BezgelorWorld.Spell.Vital.initial/1`) and
-      the abilities with charges (ServerSpellAbilityCharges at their maximum, as
-      NexusForever `CharacterSpell.InitialiseAbilityCharges` sends when the
-      ability is set up).
+      Spell Power, Endurance, Dash, and a Medic's Actuators;
+      `BezgelorWorld.Spell.Vital.initial/2`) and the abilities with charges
+      (ServerSpellAbilityCharges at their maximum, as NexusForever
+      `CharacterSpell.InitialiseAbilityCharges` sends when the ability is set
+      up).
     * `modify_vital/5`: a VitalModifier or a cost; the Stat update goes to
       everyone, except Endurance and Dash (Stats 2 and 9), which only the
       player's own sprint meter shows (the SprintMeter addon): to the player.
-    * `regen/4`: Focus, Suit Power, Spell Power, Endurance and Dash refilling
-      over time. Maximums and rates are the player's properties with its
-      aura modifiers (`effective_properties/1`: a Walatiki carrier's -200 Dash
-      maximum), and `clamp/2` lowers a resource whose maximum dropped.
+    * `regen/5`: Focus, Suit Power, Spell Power, Endurance and Dash refilling
+      over time, and a Medic's Actuators out of combat. Maximums and rates are
+      the player's properties with its aura modifiers
+      (`effective_properties/1`: a Walatiki carrier's -200 Dash maximum), and
+      `clamp/2` lowers a resource whose maximum dropped.
     * Absorb shields (`add_absorb/4`, `consume_absorb/3`, `absorb_left/2`):
       one pool per player, the largest unexpired grant (refreshing Phantasmal
       Armor replaces rather than stacks; WildStar absorbs from one spell don't
@@ -33,7 +35,7 @@ defmodule BezgelorWorld.Zone.PlayerResources do
   @doc "Starting resources and charges for a player entering the zone."
   @spec enter(map(), non_neg_integer()) :: {map(), outbound()}
   def enter(info, guid) do
-    vitals = Vital.initial(info.properties)
+    vitals = Vital.initial(info.properties, player_class(info))
     stats = for {vital, value} <- vitals, do: stat_update(guid, Vital.stat(vital), value)
 
     charges =
@@ -99,21 +101,33 @@ defmodule BezgelorWorld.Zone.PlayerResources do
   end
 
   @doc """
+  The player's class id (nil when the info carries no character).
+  """
+  @spec player_class(map()) :: non_neg_integer() | nil
+  def player_class(info), do: info |> Map.get(:character, %{}) |> Map.get(:class)
+
+  @doc """
   Regenerate over `ms`, and out of combat for `out_of_combat_ms` let builder
   resources drain (`Vital.decay/5`); only changed resources are sent.
   """
   @spec regen(map(), non_neg_integer(), boolean(), non_neg_integer(), non_neg_integer()) :: {map(), outbound()}
   def regen(info, guid, in_combat?, ms, out_of_combat_ms \\ 0) do
     properties = effective_properties(info)
+    class = player_class(info)
 
     decay =
       if in_combat?,
         do: [],
-        else:
-          Vital.decay(info.vitals, properties, info |> Map.get(:character, %{}) |> Map.get(:class), out_of_combat_ms, ms)
+        else: Vital.decay(info.vitals, properties, class, out_of_combat_ms, ms)
 
     info.vitals
-    |> Vital.regen(properties, in_combat?, ms, BezgelorWorld.Zone.Mobility.regen_blocked(info))
+    |> Vital.regen(
+      properties,
+      in_combat?,
+      ms,
+      BezgelorWorld.Zone.Mobility.regen_blocked(info),
+      class
+    )
     |> Kernel.++(decay)
     |> Enum.reduce({info, []}, fn {vital, delta}, {info, out} ->
       {info, more} = modify_vital(info, guid, vital, delta, nil, properties)

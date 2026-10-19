@@ -64,6 +64,9 @@ defmodule BezgelorWorld.Zone.PlayerAuras do
   @doc """
   Auras whose persistence prerequisites (`aura.persistence`) the player no
   longer meets (`unit` is its spell unit), removed with reason `:persistence`.
+  The caster-persistence prerequisites are in the same list, and for a player's
+  aura on itself the caster is the player: a Power Charge stack (gate 903, in
+  combat) goes when the player leaves combat.
   """
   @spec check_persistence(map(), non_neg_integer(), map()) :: {map(), outbound(), map()}
   def check_persistence(info, guid, unit) do

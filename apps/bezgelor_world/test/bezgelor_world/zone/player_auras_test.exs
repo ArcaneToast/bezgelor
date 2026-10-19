@@ -120,6 +120,42 @@ defmodule BezgelorWorld.Zone.PlayerAurasTest do
     end
   end
 
+  test "a Medic's Actuators start full and refill out of combat, not in it" do
+    {info, out} = PlayerResources.enter(info(4), @guid)
+    assert info.vitals[6] == 4.0
+    assert Enum.any?(check(out), &match?({:to_all, :server_entity_stat_update_float, _}, &1))
+
+    {info, out} = PlayerResources.modify_vital(info, @guid, 6, -4, 4)
+    check(out)
+    assert info.vitals[6] == 0.0
+
+    assert {^info, []} = PlayerResources.regen(info, @guid, true, 1_500)
+    {info, out} = PlayerResources.regen(info, @guid, false, 1_500)
+    assert Enum.any?(check(out), &match?({:to_all, :server_entity_stat_update_float, _}, &1))
+    assert info.vitals[6] == 1.0
+
+    # A Warrior's Resource1 (Kinetic Energy) still starts empty and doesn't refill.
+    {warrior, _} = PlayerResources.enter(info(1), @guid)
+    refute Map.has_key?(warrior.vitals, 6)
+    assert {^warrior, []} = PlayerResources.regen(warrior, @guid, false, 1_500)
+  end
+
+  test "a Power Charge stack is removed when its caster-persistence gate stops holding" do
+    {info, _, _} =
+      PlayerAuras.apply(info(4), @guid, aura(42_569, 1, %{duration: 0, persistence: [903]}), 0)
+
+    fighting = %{in_combat?: true, vitals: %{6 => 1.0}, class: 4}
+    calm = %{in_combat?: false, vitals: %{6 => 1.0}, class: 4}
+
+    {kept, [], _} = PlayerAuras.check_persistence(info, @guid, fighting)
+    assert map_size(kept.auras) == 1
+
+    {gone, out, changes} = PlayerAuras.check_persistence(info, @guid, calm)
+    assert gone.auras == %{}
+    assert [{:to_all, :server_spell_buff_remove, _}] = check(out)
+    assert [{:removed, %{spell4_id: 42_569}, :persistence}] = changes.events
+  end
+
   test "builder resources drain out of combat after 3 s, not for Medics" do
     props = PlayerProperties.base(1, 6)
     assert [] = Vital.decay(%{6 => 500.0}, props, 1, 2_000, 1_000)
