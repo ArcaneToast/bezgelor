@@ -711,11 +711,11 @@ def class_page(runs, cls, band=DEFAULT_BAND):
 def render_levelling(existing, block):
     """`existing` with the text between the markers replaced by `block`."""
     if existing is None:
-        existing = ('# How we test levelling\n\n%s\n\n%s\n%s\n' % (PLACEHOLDER, START, END))
+        existing = ('# How we test levelling\n\n%s\n\n%s\n\n%s\n' % (PLACEHOLDER, START, END))
     pattern = re.compile(r'(%s)(.*?)(%s)' % (re.escape(START), re.escape(END)), re.S)
     if not pattern.search(existing):
-        existing = existing.rstrip('\n') + '\n\n' + START + '\n' + END + '\n'
-    replacement = START + '\n' + block.strip('\n') + '\n' + END
+        existing = existing.rstrip('\n') + '\n\n' + START + '\n\n' + END + '\n'
+    replacement = START + '\n\n' + block.strip('\n') + '\n\n' + END
     return pattern.sub(lambda _m: replacement, existing, count=1)
 
 

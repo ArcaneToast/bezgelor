@@ -27,6 +27,7 @@ published, so they always show the newest results. Each report says how far the 
 level took, what stopped it and what it fought.
 
 <!-- levelling:generated:start -->
+
 ## Levels 1–15
 
 ### Latest runs
@@ -104,4 +105,5 @@ No runs yet: this band comes after the first release.
 * [Medic](levelling/medic.md)
 * [Spellslinger](levelling/spellslinger.md)
 * [Stalker](levelling/stalker.md)
+
 <!-- levelling:generated:end -->
