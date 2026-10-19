@@ -568,14 +568,14 @@ def band_section(runs, band):
         return lines
 
     if not round_has_runs(runs, band):
-        lines += ['### Latest runs', '']
+        lines += ['### Class against class', '']
         lines += ['The first round of the current bot is under way: no run has recorded a bot revision yet.', '']
         lines += ['### Fun facts from the latest runs', '']
         lines += ['No runs of the current bot yet, so no facts to tell.', '']
         return lines
 
     lines += ['### Leaderboard', '']
-    lines += ['Latest runs, class against class, on the latest round of the current bot.', '']
+    lines += ['The latest round of the current bot, class against class.', '']
     lines += leaderboard_table(runs, band)
     lines += ['', '### Awards', '']
     awards = awards_lines(runs, band)
@@ -593,7 +593,7 @@ def generated_block(runs):
     lines += ['## The classes', '']
     lines += ['| Class | Page | Latest report |', '|---|---|---|']
     for cls in CLASSES:
-        latest = newest_run([r for r in runs if r.get('class') == cls])
+        latest = newest_run(runs_in(runs, cls=cls))
         lines.append('| %s | [%s](levelling/%s.md) | %s |' % (
             class_title(cls), class_title(cls), cls, report_link(latest) if latest else '\u2014'))
     lines.append('')

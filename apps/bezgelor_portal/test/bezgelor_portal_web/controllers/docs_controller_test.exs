@@ -76,7 +76,7 @@ defmodule BezgelorPortalWeb.DocsControllerTest do
     end
 
     html = conn |> get("/community/docs/levelling") |> html_response(200)
-    assert html =~ "Latest runs"
+    assert html =~ "Class against class"
     assert html =~ "Fun facts from the latest runs"
     assert html =~ ~s(href="/community/docs/levelling-warrior")
     assert html =~ ~s(href="/community/docs/reports/day-one-)

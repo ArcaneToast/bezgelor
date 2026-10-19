@@ -110,7 +110,7 @@ more detail, the report format and the commands are in the [test reports](test-r
 
 ## Levels 1–15
 
-### Latest runs
+### Class against class
 
 The first round of the current bot is under way: no run has recorded a bot revision yet.
 
