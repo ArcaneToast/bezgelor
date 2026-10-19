@@ -1,24 +1,30 @@
 # Bezgelor Portal - Production Deployment Checklist
 
+The production deployment (server provisioning, the release, deploys, rollback, backups) is described in
+[deploy/README.md](deploy/README.md); [deploy/env.example](../deploy/env.example) lists every variable the
+release reads. This page keeps the portal-specific checks.
+
 ## Environment Variables
 
 ### Required
 
 ```bash
-# Database (inherited from bezgelor_db)
-POSTGRES_DB=bezgelor
-POSTGRES_USER=bezgelor
-POSTGRES_PASSWORD=<secure-password>
-POSTGRES_HOST=localhost
-POSTGRES_PORT=5433
+# Database (config/runtime.exs; the POSTGRES_* variables are for development only)
+DATABASE_URL=ecto://bezgelor:<password>@127.0.0.1:5432/bezgelor
 
 # Phoenix
 SECRET_KEY_BASE=<generate with: mix phx.gen.secret>
-PHX_HOST=portal.yourdomain.com
-PORT=4001
+PHX_HOST=bezgelor.com
+PORT=4000
 
 # Encryption (TOTP secrets)
 CLOAK_KEY=<generate with: :crypto.strong_rand_bytes(32) |> Base.encode64()>
+
+# Email (Resend)
+RESEND_API_KEY=<from Resend's dashboard>
+
+# The game servers' public IPv4 address, handed to clients by the realm server
+WORLD_PUBLIC_ADDRESS=<server IPv4>
 ```
 
 ### Discord invite link
@@ -37,17 +43,11 @@ DISCORD_CLIENT_ID=<from Discord Developer Portal>
 DISCORD_CLIENT_SECRET=<from Discord Developer Portal>
 ```
 
-### Optional - Email (#25)
+### Email (#25)
 
-```bash
-# SMTP (generic)
-SMTP_HOST=smtp.example.com
-SMTP_PORT=587
-SMTP_USER=apikey
-SMTP_PASSWORD=<api-key>
-
-# Or use SendGrid/Mailgun/Postmark specific config
-```
+Production mail goes through Resend (`Swoosh.Adapters.Resend`, config/prod.exs) with `RESEND_API_KEY`
+(required, above). Mail is sent from `noreply@bezgelor.com`, so the domain must be verified in Resend with
+the DNS records its dashboard shows (deploy/README.md, DNS).
 
 ### Optional - OpenTelemetry (#25)
 
@@ -61,9 +61,11 @@ OTEL_SERVICE_NAME=bezgelor_portal
 ## Pre-Deployment Checklist
 
 ### Database
-- [ ] Run migrations: `mix ecto.migrate`
-- [ ] Seed permissions and roles: `mix run priv/repo/seeds.exs`
-- [ ] Create initial super admin account manually
+- [ ] Run migrations: `bin/bezgelor eval "BezgelorDb.Release.migrate()"` (each deploy does it)
+- [ ] Seed permissions, roles and the realm: `bin/bezgelor eval "BezgelorDb.Release.seed()"` (each deploy
+      does it)
+- [ ] Make the first administrator after they sign up:
+      `bin/bezgelor eval 'BezgelorDb.Release.grant_role("you@example.com", "Super Admin")'`
 
 ### Security
 - [ ] Generate a new production `SECRET_KEY_BASE` for every new deployment. Never reuse a value from an
@@ -79,8 +81,8 @@ OTEL_SERVICE_NAME=bezgelor_portal
 ### Phoenix
 - [ ] Set `PHX_HOST` to production domain
 - [ ] Disable `dev_routes` (automatic in prod)
-- [ ] Build assets: `mix assets.deploy`
-- [ ] Compile release: `MIX_ENV=prod mix release`
+- [ ] Build assets and the release: `deploy/build-release.sh` (runs `mix assets.deploy` and
+      `MIX_ENV=prod mix release`)
 
 ---
 
