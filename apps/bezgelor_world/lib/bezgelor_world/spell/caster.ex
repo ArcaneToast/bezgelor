@@ -1781,13 +1781,16 @@ defmodule BezgelorWorld.Spell.Caster do
     # on the rider, a self-buff the client aimed at itself): the caster is also
     # the primary target, so effect rows aimed at the primary target (the pad
     # boosts' UnitPropertyModifier with targetFlags 2) land on it. Without the
-    # flag those rows had no target and were dropped.
-    caster_flags =
-      if Map.get(cast, :target_id) == unit.guid,
-        do: Bitwise.bor(caster_flags, @target_primary),
-        else: caster_flags
+    # flag those rows had no target and were dropped. The flag only selects
+    # rows: the client names its own guid on nearly every press (a Discharge
+    # at a mob too), so it must not reach the wire, where 0x4 plays the
+    # spell's hit reactions on the caster (`target_info_flags/3`).
+    caster_target =
+      if Map.get(cast, :target_id) == unit.guid and Bitwise.band(caster_flags, @target_primary) == 0,
+        do: Map.put(target(Bitwise.bor(caster_flags, @target_primary), unit), :self_named, true),
+        else: target(caster_flags, unit)
 
-    [target(caster_flags, unit) | primary] ++ telegraphed
+    [caster_target | primary] ++ telegraphed
   end
 
   @target_mechanic_self_or_ally 4
@@ -2623,7 +2626,11 @@ defmodule BezgelorWorld.Spell.Caster do
   NexusForever writes 1 for every entry, which the client never plays target visuals for.
   """
   @spec target_info_flags(map(), non_neg_integer(), boolean()) :: non_neg_integer()
-  def target_info_flags(%{flags: role, unit: %{guid: guid}}, caster_guid, self_target?) do
+  def target_info_flags(%{flags: role, unit: %{guid: guid}} = t, caster_guid, self_target?) do
+    # A caster that is primary only because the press named it (`self_named`) isn't the
+    # spell's target on the wire.
+    role = if Map.get(t, :self_named, false), do: Bitwise.band(role, Bitwise.bnot(@target_primary)), else: role
+
     cond do
       guid != caster_guid -> Bitwise.bor(role, @target_telegraph)
       self_target? or Bitwise.band(role, @target_primary) != 0 -> Bitwise.bor(role, @target_primary + @target_telegraph)

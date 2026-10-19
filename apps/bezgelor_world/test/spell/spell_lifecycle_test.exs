@@ -195,5 +195,14 @@ defmodule BezgelorWorld.Spell.SpellLifecycleTest do
       assert Caster.target_info_flags(caster, 1, true) == 7
       assert Caster.target_info_flags(self_or_ally, 1, false) == 7
     end
+
+    test "a caster primary only because the press named it plays no hit reactions (reports 27, 28)" do
+      # The client names its own guid on a Discharge or Charged Shot at a mob; the
+      # primary flag selects the caster's rows but stays off the wire.
+      self_named = %{flags: 3, unit: %{guid: 1}, self_named: true}
+      assert Caster.target_info_flags(self_named, 1, false) == 1
+      # A spell whose every row aims at the caster still plays them.
+      assert Caster.target_info_flags(self_named, 1, true) == 7
+    end
   end
 end
