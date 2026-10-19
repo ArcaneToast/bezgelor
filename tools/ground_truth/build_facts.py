@@ -57,7 +57,7 @@ def load_pages(kind):
             latest[slug] = ts
     for slug, ts in sorted(latest.items()):
         t = open(os.path.join(d, '%s@%s.html' % (slug, ts)), encoding='utf8', errors='replace').read()
-        p = jh.parse_npc(t) if kind == 'npcs' else jh.parse_quest(t)
+        p = {'npcs': jh.parse_npc, 'quests': jh.parse_quest, 'items': jh.parse_item}[kind](t)
         if not p:
             continue
         p['slug'] = slug
@@ -189,6 +189,98 @@ def match_creatures(npc_pages, ours, sc):
     return res, stats
 
 
+# ---------------------------------------------------------------------------------------------
+# item pages: the "Dropped by" table of a quest starter item, mapped to Creature2 ids
+# ---------------------------------------------------------------------------------------------
+
+GUILD_TAG = re.compile(r'\s*<[^>]*>\s*$')  # "Crimson Supply Operator <Crimson Legion>": the tag is not part of the name
+
+
+def dropper_name(name):
+    return GUILD_TAG.sub('', name or '').strip()
+
+
+def match_droppers(item_pages, ours):
+    """(npc_slug, zone) -> ([creature ids], how) for every dropper named on the item pages. Conservative, three steps:
+
+    1. `match_creatures` (name plus zone or instance, then level plausibility), run from the creature side over every
+       Creature2 row of that name, so a family of rows that share a name and a zone all match their one page;
+    2. no zone match (Jabbithole zones such as a dungeon wing are not our zones): the SPAWNED rows of the name whose
+       sniffed level lies in the page's level range, when there are at most MAX_LEVEL_MATCHES of them;
+    3. no row of the name is spawned anywhere: the name alone, when exactly one Creature2 row carries it.
+    Anything else is left out (ambiguous)."""
+    MAX_LEVEL_MATCHES = 3
+    by_name = collections.defaultdict(list)
+    for cid in ours.creatures:
+        n = ours.creature_name(cid)
+        if n:
+            by_name[g.slugify(n)].append(cid)
+    inst_c = scope.instance_creatures()
+    sp = ours.spawns()
+    wanted = {}
+    for ip in item_pages.values():
+        for d in ip['droppers']:
+            stem = g.slugify(dropper_name(d['name']))
+            key = (d['npc_slug'], d['zone'])
+            wanted[key] = (stem, d)
+    # step 1, one page per (name, zone) so that the stem is the dropper's name
+    sc = {}
+    for cid in {c for stem, _ in wanted.values() for c in by_name.get(stem, [])}:
+        zones = sorted(sp[cid]['zones']) if cid in sp else []
+        insts = sorted({s for s, _ in inst_c.get(cid, [])})
+        if zones or insts:
+            sc[cid] = {'zones': zones, 'instances': insts}
+    res = {}
+    for key, (stem, d) in sorted(wanted.items(), key=lambda kv: kv[0]):
+        cand = by_name.get(stem, [])
+        page = {'slug': stem + '-0', 'zone': d['zone'], 'level': d['level']}
+        hit = {}
+        m, _ = match_creatures({stem + '-0': page}, ours, {c: sc[c] for c in cand if c in sc})
+        for cid, (_p, how) in m.items():
+            hit[cid] = how
+        how_all = None
+        if hit:
+            how_all = sorted(set(hit.values()))[0] if len(set(hit.values())) == 1 else '+'.join(sorted(set(hit.values())))
+        elif d['level']:
+            fit = [c for c in cand if c in sp and any(d['level'][0] <= lv <= d['level'][1] for lv in sp[c]['levels'])]
+            if 0 < len(fit) <= MAX_LEVEL_MATCHES:
+                hit = {c: 'name+level' for c in fit}
+                how_all = 'name+level'
+        if not hit and cand and not any(c in sp or c in inst_c for c in cand) and len(cand) == 1:
+            hit = {cand[0]: 'name-unique'}
+            how_all = 'name-unique'
+        if hit:
+            res[key] = (sorted(hit), how_all)
+    return res
+
+
+def build_item_drop_file(ours):
+    """item id -> the item page's dropper table with Creature2 ids; only items whose page lists at least one dropper."""
+    pages = load_pages('items')
+    best = {}
+    for slug, p in pages.items():
+        iid = plan_scope.split_slug(slug)[1]
+        if iid not in ours.items or not p['droppers']:
+            continue
+        # an index may hold an odd duplicate slug of the same id ("...-18667-xvvow"): keep the plain one
+        if iid not in best or (len(slug), slug) < (len(best[iid]['slug']), best[iid]['slug']):
+            best[iid] = p
+    matches = match_droppers({p['slug']: p for p in best.values()}, ours)
+    items = {}
+    for iid, p in sorted(best.items()):
+        rows = []
+        for d in p['droppers']:
+            cids, how = matches.get((d['npc_slug'], d['zone']), ([], None))
+            row = {'npc': d['name'], 'npc_slug': d['npc_slug'], 'zone': d['zone'], 'level': d['level'],
+                   'recorded': d['recorded'], 'of': d['of'], 'creature_ids': cids}
+            if how:
+                row['match'] = how
+            rows.append(row)
+        items[str(iid)] = {'page': p['slug'],
+                           'droppers': fact({'since': p['since'], 'rows': rows}, p['page'])}
+    return items, len(pages)
+
+
 def build_creature_files(ours):
     sc = scope.scope_creatures(ours)
     npc_pages = load_pages('npcs')
@@ -278,7 +370,7 @@ HEADER = {
 
 def write(path, obj):
     """JSON with one record per line (the big maps `creatures` and `quests`), everything else indented."""
-    big = [k for k in ('creatures', 'quests') if isinstance(obj.get(k), dict)]
+    big = [k for k in ('creatures', 'quests', 'items') if isinstance(obj.get(k), dict)]
     if not big:
         return path, json.dumps(obj, indent=1, sort_keys=True, ensure_ascii=False) + '\n'
     key = big[0]
@@ -305,6 +397,7 @@ def main():
     ours = scope.Ours()
     creatures, drops, vendors, stats, npages = build_creature_files(ours)
     quests, qpages = build_quest_file(ours)
+    item_drops, ipages = build_item_drop_file(ours)
     guides, dropped = build_guide_file(ours)
     for d in dropped:
         print('guide fact dropped (anchor not found on the cached page): %s' % (d,))
@@ -312,6 +405,10 @@ def main():
         'jabbithole_creatures.json': dict(HEADER, kind='creatures', keyed_by='Creature2 id', creatures=creatures),
         'jabbithole_drops.json': dict(HEADER, kind='drops', keyed_by='Creature2 id', creatures=drops),
         'jabbithole_vendors.json': dict(HEADER, kind='vendor stock', keyed_by='Creature2 id', creatures=vendors),
+        'jabbithole_item_drops.json': dict(HEADER, kind='item droppers', keyed_by='Item2 id', items=item_drops,
+                                           item_note=('The "Dropped by" table of a Jabbithole item page (quest starter items): per dropper the NPC '
+                                                      'name, its page slug, the Jabbithole zone, the recorded share of drops and the Creature2 ids '
+                                                      'it maps to (`match`: how; none when ambiguous). Fetched only for items that start a quest.')),
         'jabbithole_quests.json': dict(HEADER, kind='quests', keyed_by='Quest2 id', quests=quests),
         'guide_facts.json': {
             'schema': 'bezgelor.ground_truth.v1', 'generated_by': 'tools/ground_truth/build_facts.py',
@@ -333,10 +430,10 @@ def main():
         else:
             os.makedirs(g.FACTS, exist_ok=True)
             open(path, 'w', encoding='utf8').write(s)
-    print('pages parsed: %d npcs, %d quests' % (npages, qpages))
+    print('pages parsed: %d npcs, %d quests, %d items' % (npages, qpages, ipages))
     print('creature matches: %s' % dict(stats))
     print('guide facts: %d' % len(guides))
-    print('facts: %d creatures, %d with drops, %d vendors with stock, %d quests' % (len(creatures), len(drops), len(vendors), len(quests)))
+    print('facts: %d creatures, %d with drops, %d vendors with stock, %d quests, %d items with droppers' % (len(creatures), len(drops), len(vendors), len(quests), len(item_drops)))
     return 0
 
 

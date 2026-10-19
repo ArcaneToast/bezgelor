@@ -69,10 +69,13 @@ def build():
             for s in qby.get(g.slugify(title), []):
                 quests.add(s)
     plan['quests'] = sorted(quests)
-    plan['items'] = []
+    # the item pages of the quest starter items: the 'Dropped by' table names what drops an item that starts a quest
+    iidx = harvest.load_index('items')
+    plan['items'] = sorted(s for s in iidx if split_slug(s)[1] in scope.starter_items(ours))
     # fetch order: boss pages, vendor pages, then quests, then the rest
     order = [('npcs', x) for x in plan['npcs'] if plan['npc_tiers'][x] <= 1]
     order += [('quests', x) for x in plan['quests']]
+    order += [('items', x) for x in plan['items']]
     order += [('npcs', x) for x in plan['npcs'] if plan['npc_tiers'][x] > 1]
     plan['order'] = order
     return plan

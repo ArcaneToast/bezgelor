@@ -207,3 +207,15 @@ def scope_quests(ours):
         if zn in SCOPE_ZONES:
             out[qid] = zn
     return out
+
+
+def starter_items(ours):
+    """item id -> [quest ids]: Item2 rows whose `quest2IdActivation` is a quest that names the item as its `preq_item`
+    (the quests that start from an item in the bags rather than from a giver)."""
+    act = {r['ID']: r.get('quest2IdActivation', 0) for r in g.jload('Item2QuestActivation.json')['item2questactivation']}
+    out = collections.defaultdict(list)
+    for qid, q in ours.quests.items():
+        item = q.get('preq_item')
+        if item and act.get(item) == qid:
+            out[item].append(qid)
+    return dict(out)

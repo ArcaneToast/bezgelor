@@ -184,3 +184,39 @@ def parse_quest(t):
             rewards['reputation'].append({'faction': fac, 'amount': int(amt)})
     out['rewards'] = rewards
     return out
+
+
+def parse_item(t):
+    """Item page facts: the 'Dropped by' table (tab-vdrop). Returns None when the page has no item block, else
+    {'name', 'droppers': [{'name','npc_slug','zone','zone_slug','level','recorded','of'}], 'since'}.
+    The tab holds one table per "Show drops since" option (nested samples, newest first); the largest sample is kept,
+    as parse_npc does. A dropper's chance is a share of recorded drops, not a per-kill rate."""
+    m = re.search(r'<h1[^>]*>(.*?)<span>', t, re.S)
+    if not m:
+        return None
+    out = {'name': _text(m.group(1)), 'droppers': [], 'since': None}
+    seg = _tab(t, 'tab-vdrop')
+    if not seg:
+        return out
+    opts = [_text(o) for o in re.findall(r'<option>(.*?)</option>', seg, re.S)]
+    tables = re.findall(r'<table.*?</table>', seg, re.S)
+    parsed = []
+    for k, tb in enumerate(tables):
+        rows = []
+        for r in _rows(tb):
+            nm = re.search(r'<a href="/npcs/([^"]+)">(.*?)</a>', r, re.S)
+            cm = re.search(r'\((\d+)/(\d+)\)', r)
+            if not (nm and cm):
+                continue
+            zm = re.search(r'<a href="/zones/([^"]+)">(.*?)</a>', r, re.S)
+            cells = re.findall(r'<td[^>]*>(.*?)</td>', r, re.S)
+            lv = _range(_text(re.sub(r'<span.*?</span>', '', cells[1], flags=re.S))) if len(cells) > 1 else None
+            rows.append({'name': _text(nm.group(2)), 'npc_slug': nm.group(1),
+                         'zone': _text(zm.group(2)) if zm else None, 'zone_slug': zm.group(1) if zm else None,
+                         'level': lv, 'recorded': int(cm.group(1)), 'of': int(cm.group(2))})
+        if rows:
+            parsed.append((max(x['of'] for x in rows), opts[k] if len(opts) == len(tables) else None, rows))
+    if parsed:
+        best = max(parsed, key=lambda x: x[0])
+        out['droppers'], out['since'] = best[2], best[1]
+    return out
