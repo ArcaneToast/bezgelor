@@ -91,6 +91,9 @@ defmodule BezgelorWorld.DayOne.Bot do
             # When the resurrection offer arrived and has not been taken (bot version 2 waits for the
             # creatures that killed it to leave).
             rez_since: nil,
+            # Whether this death was counted: the server shows the death window again after a
+            # refused option and sends it with `dead` 0 when the player wakes.
+            death_counted: false,
             # The last place nothing hostile was near (where to go after waking beside the pack that
             # killed us), and whether we just woke.
             safe_pos: nil,
@@ -706,12 +709,24 @@ defmodule BezgelorWorld.DayOne.Bot do
     log_entry(s, data)
   end
 
-  defp handle_packet(s, {:server_resurrection_show, _}) do
-    s = %{s | deaths: s.deaths + 1, report: Report.count(s.report, :deaths)}
+  # ServerResurrectionShow: ghost, cost and countdown (uint32 each), then the `dead` bit. One death
+  # is counted once: not again for the window reopened after a refused option, nor for the
+  # `dead` 0 message that closes it when the player wakes.
+  defp handle_packet(s, {:server_resurrection_show, <<_::binary-size(12), flags, _::binary>>})
+       when Bitwise.band(flags, 1) == 0,
+       do: %{s | death_counted: false}
 
-    if v2?(s),
-      do: %{s | rez_since: now_ms()},
-      else: send_msg(s, :client_resurrect_accept, Wire.resurrect_accept(s.guid, 1))
+  defp handle_packet(s, {:server_resurrection_show, _}) do
+    s =
+      if s.death_counted,
+        do: s,
+        else: %{s | deaths: s.deaths + 1, death_counted: true, report: Report.count(s.report, :deaths)}
+
+    cond do
+      not v2?(s) -> send_msg(s, :client_resurrect_accept, Wire.resurrect_accept(s.guid, 1))
+      s.rez_since == nil -> %{s | rez_since: now_ms()}
+      true -> s
+    end
   end
 
   defp handle_packet(s, {:server_change_world, _}) do
