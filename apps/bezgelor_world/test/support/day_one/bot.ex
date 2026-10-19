@@ -515,9 +515,11 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   defp trace_packet(s, _), do: s
 
-  # DAY_ONE_TRACE: a note on how an objective's targets were chosen (which unit, why none).
+  # DAY_ONE_TRACE: a note on how an objective's targets were chosen (which unit, why none). These
+  # go on to 1200 notes, past the packet traces' 600: a few fights fill those (a 5520 scenario's
+  # had none left by the time it reached the objective).
   defp trace(s, text) do
-    if Map.get(s.config, :trace) && length(s.report.notes) < 600,
+    if Map.get(s.config, :trace) && length(s.report.notes) < 1200,
       do: note(s, "trace #{round(now_ms() - s.started_ms)} ms " <> text),
       else: s
   end
