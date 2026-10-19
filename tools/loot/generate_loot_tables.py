@@ -382,7 +382,9 @@ def build_path_drops(db, texts, items):
     `ground_truth/jabbithole_drops.json` is keyed by Creature2 id and holds each
     page's `[item id, recorded count]` rows with `of`, the page's total recorded
     drops (the share is count / of). Every row of a path resource item is a
-    reference drop from that creature at that share; `basis` names the page.
+    drop from that creature; `basis` names the page. The share is an item's
+    part of the drops players recorded, not a per-kill rate, and using it as
+    the chance per kill is a conversion, so the row's rate is a guess.
 
     Returns `{'items': {item_id: {...}}, 'creatures': {creature_id: [row, ...]},
     'unplaced': [item_id, ...]}`. An item no page lists is `unplaced`: the hub
@@ -414,10 +416,11 @@ def build_path_drops(db, texts, items):
                 'category': item.get('item2CategoryId'),
                 'family': item.get('item2FamilyId'),
                 'quality': item.get('itemQualityId'),
-                'provenance': 'reference',
+                'provenance': 'guess',
                 'basis': (
                     'Jabbithole NPC page %s (snapshot %s, %s) lists item %d with %d of %s '
-                    'recorded drops: drop chance count / of' % (
+                    'recorded drops; that share of recorded drops (not a per-kill rate) is '
+                    'used as the chance per kill' % (
                         slug, page.get('snapshot', ''), page.get('game_version', ''),
                         item_id, count, total)),
             }

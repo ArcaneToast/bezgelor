@@ -167,16 +167,17 @@ defmodule BezgelorWorld.Loot.RollerTest do
 
     got =
       for ds <- drops, d <- ds, d.source == :path_resource, d.item_id == @settler_resource, do: d
-    # 342/2845 = 12.0% per kill.
+    # The page's share, 342/2845 = 12.0%, used as the chance per kill.
     assert_in_delta length(got) / n, 342 / 2845, 0.03
     assert Enum.all?(got, &(&1.kind == :item and &1.count == 1 and &1.quality == 2))
   end
 
-  test "path resources are in the table with a reference basis" do
+  test "path resources are in the table: the source is a reference, the per-kill rate a guess" do
     rows = Loot.path_resource_drops(@elderoot)
     row = Enum.find(rows, &(&1.item_id == @settler_resource))
     assert row.count == 342 and row.of == 2845
-    assert row.provenance == "reference"
+    # A share of recorded drops, not of kills.
+    assert row.provenance == "guess"
     assert row.basis =~ "elderoot-deathcap-27"
     assert Loot.path_resource_item(@settler_resource).provenance == "reference"
   end

@@ -1058,10 +1058,13 @@ table or NF data has drop rates) and **to tune**.
   (Everstar Grove) resource. The archive lists 14 of the 27 items; 13 have no
   page (`loot/path.json` `unplaced`) and 3 more are listed only for creatures
   with no world-data spawn. The shares are each item's share of a page's
-  recorded drops, not a per-kill rate (see `loot/families.json`); it is the
-  page's own figure. Where: `tools/loot/generate_loot_tables.py`
-  `build_path_drops`, `Loot.Roller.path_resource_drops/2`. Status: reference
-  (page) / derived (the drop rule).
+  recorded drops, not a per-kill rate (see `loot/families.json`). One kill
+  can drop several items or none, so the real per-kill chance may be higher or
+  lower; we use the share as the chance per kill. Retest whether a Settler
+  gathers parts fast enough (a tier-0 build needs 5) and tune. Where:
+  `tools/loot/generate_loot_tables.py` `build_path_drops`,
+  `Loot.Roller.path_resource_drops/2`. Status: reference (which creatures drop
+  it) / guess (the rate per kill, to tune).
 - **Path resources are not path-gated:** Item2 has no requirement field for a
   player path (14400's row has only family 29 "Path", category 111 and the
   tooltip "Path Settler"), and the archived pages carry no path marker, so the

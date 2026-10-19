@@ -122,7 +122,7 @@ class PathResources(unittest.TestCase):
         self.assertEqual(resources[14401]['hubs'], resources[14402]['hubs'])
 
     @unittest.skipUnless((DB / 'Item2.tbl').exists(), 'no client tables (WILDSTAR_DATA)')
-    def test_an_archived_page_lists_14400_at_its_recorded_share(self):
+    def test_an_archived_page_lists_14400_at_its_recorded_share_as_a_guessed_rate(self):
         with open(gen.TEXTS) as f:
             texts = json.load(f)['texts']
         path = gen.build_path_drops(DB, texts, gen.load(DB, 'Item2'))
@@ -132,7 +132,9 @@ class PathResources(unittest.TestCase):
         row = next(r for r in rows if r['item_id'] == 14400)
         self.assertEqual((row['count'], row['of']), (342, 2845))
         self.assertEqual(row['chance'], round(342 / 2845, 6))
-        self.assertEqual(row['provenance'], 'reference')
+        # The share is of recorded drops, not kills: using it per kill is a guess.
+        self.assertEqual(row['provenance'], 'guess')
+        self.assertIn('not a per-kill rate', row['basis'])
         self.assertIn('elderoot-deathcap-27', row['basis'])
         self.assertIn('342 of 2845', row['basis'])
 
