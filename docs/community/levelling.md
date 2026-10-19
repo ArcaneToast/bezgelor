@@ -1,30 +1,110 @@
 # How we test levelling
 
-Levelling is the first thing a new player does, so it is the first thing we test. The day-one test creates a
-new character through the real game protocol and plays it headless from its starting zone towards level 15:
-quests, combat with the class's own abilities, loot, equipment, public events and path missions. Every packet
-the server sends is checked by the WildStar client's own message parser. The character is a bot on a test
-server, so nothing here comes from a real player.
+Before anyone plays a new build, test bots play it first. Each bot is a new character, made the way you would
+make one. It levels from its starting zone towards level 15, playing as a person would: it takes quests, fights,
+loots, equips upgrades, repairs and hands quests in. A round is twelve runs, every class on both factions, four
+hours each. It's how we find out what works before people spend their evenings on it.
 
-A run has one of two modes:
+This page explains how the bots play and how to read their results. At the end, the classes go head to head:
+a leaderboard of the latest round, some awards and a page for each class, rebuilt every time a run is
+published.
 
-* **strict**: the bot plays the game as a player would. The only test command it may use is a teleport, to get
-  back to a quest giver.
-* **fast**: the bot may also raise the level with a test command when content runs out. Fast runs show what
-  breaks, but not how long levelling takes, so they are never ranked.
+## Why bots
 
-Only strict runs count for the leaderboards and records. Fast runs appear in a class's history, marked "fast".
+A bot doesn't get bored and doesn't skip the dull quest. Run after run, it plays the same content the same way,
+so when a result changes, something in the game changed. Twelve runs a round cover every class and both
+factions. That's about two days of play per round, more than we could ever test by hand.
 
-Runs are grouped in bands of 15 levels: 1 to 15, 15 to 30, 30 to 45 and 45 to 50. A run belongs to the band of
-the level it was aiming for. Today only levels 1 to 15 have runs, the levels of the first release; the later
-bands are waiting.
+The bots also play honestly. They use no shortcuts: no level-ups, no spawned items, no god mode. The one
+exception is teleporting between distant places, which saves walking time and changes nothing else. They talk
+to the server with the real game protocol, the same messages your client sends, and every message the server
+sends back is checked by the WildStar client's own message reader. A message the real client would reject is
+counted as a failure, even if the bot could have coped with it.
 
-Deaths before 19 October 2026 were counted about twice by the test bot. They are shown with a `*` and left out
-of death rankings and death totals; newer runs are counted once.
+## Fifteen levels at a time
 
-The tables below are rebuilt from the published [test reports](test-reports/README.md) whenever a run is
-published, so they always show the newest results. Each report says how far the character got, how long each
-level took, what stopped it and what it fought.
+We test in bands of fifteen levels: 1–15, 15–30, 30–45 and 45–50. A band is a stretch of the game a new player
+can get through in an evening or two, and it is also how we plan the work. The first release is 1–15, on both
+factions, for every class and path, so that's the band the bots play today. When 1–15 is solid we move on to
+15–30, and the leaderboards below get a new section.
+
+## How a bot plays
+
+One bot plays every class. It doesn't know which class is "supposed" to be strong: it reads its abilities from
+the game data and uses them as written. So when a class does worse, that says something real about the class
+as we have built it, or about the content it ran into.
+
+**The day.** The bot creates a character (Human, Soldier path) at the faction's level 3 start. It plays the
+starting zone and then the faction's levelling zones: on Alizar for the Exiles, on Olyssia for the Dominion.
+Over and over, it does whichever comes first:
+
+1. hands in a quest that is done;
+2. works on a quest it has, lowest level first;
+3. accepts the nearest quest it is offered, lowest level first;
+4. tries a public event or a path mission nearby;
+5. moves on to the next zone when this one has nothing left.
+
+**Quests.** Each objective has a plan: kill these creatures, use this item on that one, press F on these objects,
+talk to someone, go to a place, collect things. The plan comes from the quest's own data, never from a list we
+wrote by hand. If an objective makes no progress after three tries, the bot gives up on it, writes down why,
+and moves on, as a frustrated player would.
+
+**Fights.** The bot picks lone creatures before packs and nearest before far. If something is already attacking
+it, it fights that instead. It stands close, faces its target and uses its abilities as they come off cooldown:
+a heal below half health, a shield below three quarters, damage the rest of the time. Before a fight it rests if
+it is below 70% health. When it has a heal, it uses it to rest faster. A creature that has killed it twice is
+left alone from then on.
+
+**Dying.** The bot waits until the creatures that killed it have gone, then wakes where it fell with half its
+health. If something hostile is still standing over the body after 40 seconds, it uses the Holo-Crypt instead
+and walks back.
+
+**Gear.** It loots everything, wears any upgrade its class can use, picks quest rewards for its class, repairs
+at a vendor when its gear wears down and throws away junk when its bags fill up.
+
+**What a bot doesn't do.** It's a fair test of the content and the server, but not of skill:
+
+* It knows more than you do. It reads the server's state directly: where the creatures are, its exact health,
+  what is in its quest log.
+* It walks in straight lines and doesn't use taxis.
+* It doesn't dodge telegraphs, interrupt or use crowd control on purpose.
+* It spends its points crudely: every tier point in one ability, the cheapest AMPs first.
+* Mini-game windows (keypads, rescues) are answered as if won, not played.
+* It skips gathering, crafting, dailies and contracts, and tries each public event and path mission only once.
+
+A person who dodges and interrupts will do better than the bots, so read their deaths as an upper bound.
+
+## Reading the results
+
+A run ends one of two ways:
+
+* **Reached 15:** the character got to level 15 inside its four hours. The time it took is the headline
+  number: faster is smoother content.
+* **Stopped:** the time ran out, or the bot had nothing left it could do. The report says where it stopped and
+  why.
+
+Each place the bot got stuck is a **blocker**: a quest item that never arrived, an objective that wouldn't
+count, a path mission that wouldn't finish, a teleport that failed. Every blocker gets looked at:
+
+* most are bugs in the game, and become fixes;
+* some are things the bot can't do yet, and become work on the bot;
+* a few turn out to be quests that work exactly as the retail game did and were simply hard.
+
+That's why a stopped run is useful: it points at the next thing to fix.
+
+Numbers to keep in mind:
+
+* **Deaths** count each time the bot died. Before 19 October 2026 the bot counted each death about twice;
+  those older numbers are marked in the class histories.
+* **Quests** count those handed in, not just accepted.
+* A run's **commit** says which version of Bezgelor it played. The bot has versions too: when we change how it
+  plays, older runs are no longer comparable, so the leaderboard only ever shows the latest round of the current
+  bot. Older runs stay in each class's history.
+
+Every run's full report is published, with its command, so anyone can run it again and check us. The method in
+more detail, the report format and the commands are in the [test reports](test-reports/README.md).
+
+## The runs
 
 <!-- levelling:generated:start -->
 
