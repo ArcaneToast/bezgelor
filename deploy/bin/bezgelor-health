@@ -1,0 +1,110 @@
+#!/usr/bin/env bash
+# One health check of the Bezgelor release, run every minute by bezgelor-health.timer
+# (installed to /usr/local/sbin by deploy/provision.sh).
+#
+# Checks GET /health on the health API (BezgelorApi.Health: the auth, realm and world
+# listeners, the database, zone ticks and the active alert rules) and the website's front page
+# on the portal. Every result goes to the journal (journalctl -u bezgelor-health); a change of
+# state (ok, degraded, down) is logged as a warning or error and handed to the notifier.
+#
+# A failure counts as "down" only on the second check in a row, so a deploy's restart does not
+# page anyone. While the release is stopped on purpose (systemctl stop bezgelor) nothing is
+# reported.
+#
+# Settings: /etc/bezgelor/env (API_PORT, PORT) and the optional /etc/bezgelor/alert.env:
+#   ALERT_COMMAND   TODO for the operator: the notifier. Run on every change of state with three
+#                   arguments: the new state (ok, degraded, down), the previous state and a
+#                   one-line summary. For example a script that posts to a Discord webhook,
+#                   ntfy.sh, or mails through Resend's API. Unset: the journal is the only record.
+set -uo pipefail
+
+ENV_FILE="${ENV_FILE:-/etc/bezgelor/env}"
+ALERT_FILE="${ALERT_FILE:-/etc/bezgelor/alert.env}"
+STATE_DIR="${STATE_DIRECTORY:-/var/lib/bezgelor-health}"
+ALERT_COMMAND="${ALERT_COMMAND:-}"
+
+setting() { # name default: a value from the env file without sourcing all of it
+  local value
+  value="$(sed -n "s/^$1=//p" "$ENV_FILE" 2>/dev/null | tail -n1)"
+  printf '%s' "${value:-$2}"
+}
+
+if [ -f "$ALERT_FILE" ]; then
+  # shellcheck disable=SC1090
+  . "$ALERT_FILE"
+fi
+
+api_port="$(setting API_PORT 4002)"
+portal_port="$(setting PORT 4000)"
+mkdir -p "$STATE_DIR"
+state_file="$STATE_DIR/state"
+fails_file="$STATE_DIR/consecutive_failures"
+previous="$(cat "$state_file" 2>/dev/null || echo unknown)"
+fails="$(cat "$fails_file" 2>/dev/null || echo 0)"
+
+if [ "$(systemctl show -p ActiveState --value bezgelor)" = inactive ]; then
+  # Stopped by an operator (or never started): not an outage to report. A crash loop shows as
+  # activating or failed, and is checked.
+  echo "bezgelor is stopped; skipping"
+  exit 0
+fi
+
+summary=""
+status="ok"
+
+body="$(curl -sS --max-time 10 -w '\n%{http_code}' "http://127.0.0.1:$api_port/health" 2>&1)"
+code="$(printf '%s' "$body" | tail -n1)"
+json="$(printf '%s' "$body" | sed '$d')"
+if [ "$code" = 200 ] || [ "$code" = 503 ]; then
+  api_status="$(printf '%s' "$json" | jq -r '.status // "unknown"' 2>/dev/null || echo unknown)"
+  case "$api_status" in
+    ok) ;;
+    degraded)
+      status=degraded
+      summary="degraded: $(printf '%s' "$json" | jq -c '{alerts: [.alerts[].rule], stalled: .zones.stalled}' 2>/dev/null)"
+      ;;
+    *)
+      status=down
+      summary="health API reports $api_status: $(printf '%s' "$json" | jq -c '{listeners, database}' 2>/dev/null)"
+      ;;
+  esac
+else
+  status=down
+  summary="health API unreachable (HTTP $code)"
+fi
+
+portal_code="$(curl -sS -o /dev/null --max-time 10 -w '%{http_code}' "http://127.0.0.1:$portal_port/" 2>/dev/null)"
+if [ "$portal_code" != 200 ]; then
+  status=down
+  summary="${summary:+$summary; }website front page answered HTTP ${portal_code:-000}"
+fi
+
+if [ "$status" = down ]; then
+  fails=$((fails + 1))
+  echo "$fails" >"$fails_file"
+  if [ "$fails" -lt 2 ]; then
+    echo "check failed once ($summary); confirming on the next run"
+    exit 0
+  fi
+else
+  echo 0 >"$fails_file"
+fi
+
+echo "$status" >"$state_file"
+line="bezgelor health: $status${summary:+ ($summary)}"
+
+if [ "$status" = "$previous" ]; then
+  echo "$line"
+  exit 0
+fi
+
+case "$status" in
+  ok) echo "<5>$line (was $previous)" ;;
+  degraded) echo "<4>$line (was $previous)" ;;
+  down) echo "<3>$line (was $previous)" ;;
+esac
+
+if [ -n "$ALERT_COMMAND" ] && ! { [ "$previous" = unknown ] && [ "$status" = ok ]; }; then
+  $ALERT_COMMAND "$status" "$previous" "$line" || echo "<4>bezgelor health: ALERT_COMMAND failed"
+fi
+exit 0

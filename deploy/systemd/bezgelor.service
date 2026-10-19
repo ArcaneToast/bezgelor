@@ -1,0 +1,48 @@
+# The Bezgelor release: the website (portal), the auth, realm and world servers and the health
+# API, in one Erlang VM. Installed by deploy/provision.sh; the release under
+# /opt/bezgelor/current is switched by bezgelor-release (docs/deploy/README.md).
+[Unit]
+Description=Bezgelor (website, auth, realm and world servers)
+Documentation=https://github.com/jrimmer/bezgelor/blob/main/docs/deploy/README.md
+Wants=network-online.target postgresql.service
+After=network-online.target postgresql.service
+# Give up after 5 failed starts in 10 minutes (a broken release, a bad env file) instead of
+# looping; `systemctl reset-failed bezgelor` and start it again after the fix.
+StartLimitIntervalSec=600
+StartLimitBurst=5
+ConditionPathExists=/opt/bezgelor/current/bin/bezgelor
+
+[Service]
+Type=exec
+User=bezgelor
+Group=bezgelor
+WorkingDirectory=/var/lib/bezgelor
+EnvironmentFile=/etc/bezgelor/env
+Environment=LANG=C.UTF-8
+ExecStart=/opt/bezgelor/current/bin/bezgelor start
+# The VM shuts down cleanly on SIGTERM (players are told, listeners close); give it time.
+KillSignal=SIGTERM
+TimeoutStopSec=60
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=65536
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=bezgelor
+
+# Hardening: the release and the system are read-only to the service; it writes only its
+# home (/var/lib/bezgelor: RELEASE_TMP, data directories).
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ReadWritePaths=/var/lib/bezgelor
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

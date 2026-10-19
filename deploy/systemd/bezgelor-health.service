@@ -1,0 +1,10 @@
+# One health check of the running release (bezgelor-health.timer). docs/deploy/README.md,
+# "Health and alerts".
+[Unit]
+Description=Bezgelor health check
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/bezgelor-health
+StateDirectory=bezgelor-health
+SyslogIdentifier=bezgelor-health

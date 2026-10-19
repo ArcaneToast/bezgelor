@@ -1,0 +1,12 @@
+[Unit]
+Description=Nightly Bezgelor database backup
+
+[Timer]
+# 03:30 server time (UTC on a fresh Hetzner image), within 15 minutes; a run missed while the
+# server was off happens at the next boot.
+OnCalendar=*-*-* 03:30:00
+RandomizedDelaySec=15min
+Persistent=true
+
+[Install]
+WantedBy=timers.target
