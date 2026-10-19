@@ -1050,6 +1050,23 @@ table or NF data has drop rates) and **to tune**.
   ServerItemAdd / ServerItemStackCountUpdate. Status: designed.
 - **Recent drops log:** the last 500 hand-outs in memory (ETS), not persisted.
   Where: `Loot.DropLog`, `Loot.Config` `drop_log_size`. Status: designed.
+- **Settler hub resource drops:** every item a Settler hub names in
+  `PathSettlerHub` `item2IdResource00-02` (27 items over 96 hubs) drops from
+  each creature whose archived Jabbithole NPC page lists it, at that page's
+  recorded share (count / of, e.g. item 14400 "Salvaged Machine Parts" from
+  Elderoot Deathcap 36173 at 342/2845 = 12.0%). Item 14400 is the hub 153-155
+  (Everstar Grove) resource. The archive lists 14 of the 27 items; 13 have no
+  page (`loot/path.json` `unplaced`) and 3 more are listed only for creatures
+  with no world-data spawn. The shares are each item's share of a page's
+  recorded drops, not a per-kill rate (see `loot/families.json`); it is the
+  page's own figure. Where: `tools/loot/generate_loot_tables.py`
+  `build_path_drops`, `Loot.Roller.path_resource_drops/2`. Status: reference
+  (page) / derived (the drop rule).
+- **Path resources are not path-gated:** Item2 has no requirement field for a
+  player path (14400's row has only family 29 "Path", category 111 and the
+  tooltip "Path Settler"), and the archived pages carry no path marker, so the
+  drop rolls for every looter. Basis: no `Prerequisite` row references these
+  items. Status: derived (absence of evidence).
 - **Quest items unchanged:** CollectItem drops still go straight into the bag
   (`PlayerQuests.quest_drops/2`), not as pinatas. Status: designed.
 
@@ -1909,7 +1926,9 @@ messages; everything below is ours.
   at each hub's resource map places, or 6 in a 35-unit ring around each depot
   when it has none; one item per activation, back after 60 s; spawned once
   per zone when a Settler enters an episode with hubs. Where:
-  `path/settler.ex`, `zone/path_hooks.ex`. Status: designed.
+  `path/settler.ex`, `zone/path_hooks.ex`. Status: designed. Still the only
+  source for the 16 hub resource items no world-data spawn drops (see Loot,
+  "Settler hub resource drops"); redundant for the 11 the archive places.
 - **Settler builds:** a tier's resource costs taken from the bags; it stands
   durationPerBundleMs (300 s when 0) per bundle, rebuilding adds a bundle up to
   maxBundleCount; its spell4IdDisplay is cast on players within 30 units of

@@ -133,6 +133,13 @@
    "sections": [
     "overrides"
    ]
+  },
+  "loot/path.json": {
+   "area": "Economy: Loot",
+   "sections": [
+    "items",
+    "creatures"
+   ]
   }
  },
  "files": {
@@ -220,6 +227,11 @@
    "area": "Open world and spawns: Retail facts (ground truth)",
    "provenance": "reference",
    "basis": "Recorded drops per creature from archived Jabbithole NPC pages: item id, how many of the recorded drops were that item, and the total recorded. Shares of recorded drops, not per-kill rates (tools/ground_truth/build_facts.py)."
+  },
+  "ground_truth/jabbithole_item_drops.json": {
+   "area": "Open world and spawns: Retail facts (ground truth)",
+   "provenance": "reference",
+   "basis": "The Dropped-by table of each quest starter item's archived Jabbithole item page: the dropping NPC's page, its zone and level range, the recorded counts, and the Creature2 ids it maps to by name, zone and level (tools/ground_truth/build_facts.py)."
   },
   "ground_truth/jabbithole_vendors.json": {
    "area": "Open world and spawns: Retail facts (ground truth)",

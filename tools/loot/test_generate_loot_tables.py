@@ -107,11 +107,73 @@ class GeneratedTables(unittest.TestCase):
         self.assertIn('Tough Meat', meat)
         self.assertNotIn('Mammodin Flank', meat)
 
+class PathResources(unittest.TestCase):
+    """The Settler hub resource drops (PathSettlerHub item2IdResource00-02) from
+    the archived Jabbithole pages (ground_truth/jabbithole_drops.json)."""
+
+    def test_hub_resource_items_are_read_from_every_resource_column(self):
+        resources = gen.load_path_resources()
+        self.assertIn(14400, resources)
+        # Hubs 153-155 (Mystwood Forest, Elderoot Refuge, Bloodbloom Vale).
+        self.assertEqual(resources[14400]['column'], 'item2IdResource00')
+        self.assertIn(153, resources[14400]['hubs'])
+        # The other two columns are read too, and one item may be named by many hubs.
+        self.assertEqual({r['column'] for r in resources.values()}, {'item2IdResource00', 'item2IdResource01', 'item2IdResource02'})
+        self.assertEqual(resources[14401]['hubs'], resources[14402]['hubs'])
+
+    @unittest.skipUnless((DB / 'Item2.tbl').exists(), 'no client tables (WILDSTAR_DATA)')
+    def test_an_archived_page_lists_14400_at_its_recorded_share(self):
+        with open(gen.TEXTS) as f:
+            texts = json.load(f)['texts']
+        path = gen.build_path_drops(DB, texts, gen.load(DB, 'Item2'))
+
+        # Elderoot Deathcap (Creature2 36173): 342 of 2845 recorded drops = 12.0%.
+        rows = path['creatures'][36173]
+        row = next(r for r in rows if r['item_id'] == 14400)
+        self.assertEqual((row['count'], row['of']), (342, 2845))
+        self.assertEqual(row['chance'], round(342 / 2845, 6))
+        self.assertEqual(row['provenance'], 'reference')
+        self.assertIn('elderoot-deathcap-27', row['basis'])
+        self.assertIn('342 of 2845', row['basis'])
+
+        # The item's own record names the hubs and the page set, with a reference basis.
+        item = path['items'][14400]
+        self.assertEqual(item['provenance'], 'reference')
+        self.assertIn(36173, item['sources'])
+        self.assertEqual(row['quality'], 2)
+
+    def test_items_no_archived_page_lists_are_reported_as_unplaced(self):
+        with open(OUT / 'path.json') as f:
+            path = json.load(f)
+        self.assertIn('14400', path['items'])
+        self.assertFalse(set(path['items']) & set(path['unplaced']))
+        # 6894 is a hub 4/5 resource with no page in the archive.
+        self.assertIn(6894, path['unplaced'])
+        # Every hub item is either placed or listed as unplaced.
+        self.assertEqual({int(k) for k in path['items']} | set(path['unplaced']), set(gen.load_path_resources()))
+
+    @unittest.skipUnless((DB / 'Item2.tbl').exists(), 'no client tables (WILDSTAR_DATA)')
+    def test_every_placed_item_is_a_hub_resource_with_a_page(self):
+        with open(gen.TEXTS) as f:
+            texts = json.load(f)['texts']
+        path = gen.build_path_drops(DB, texts, gen.load(DB, 'Item2'))
+        resources = gen.load_path_resources()
+        for item_id, item in path['items'].items():
+            # The rule is general: every item is a hub resource column, category 111, family 29.
+            self.assertIn(item_id, resources)
+            self.assertEqual(item['category'], gen.CATEGORY_SETTLER_RESOURCE)
+            self.assertEqual(item['family'], 29)
+            self.assertTrue(item['sources'])
+            for cid in item['sources']:
+                self.assertIn(item_id, [r['item_id'] for r in path['creatures'][cid]])
+
+
+class Pinatas(unittest.TestCase):
     def test_pinatas(self):
-        cash = self.pinata['cash']
+        cash = load('pinata')['cash']
         self.assertEqual(set(cash), {'copper', 'silver', 'gold', 'platinum'})
-        self.assertEqual(self.pinata['default'], 17512)
-        rows = {r['id']: r for r in self.pinata['rows']}
+        self.assertEqual(load('pinata')['default'], 17512)
+        rows = {r['id']: r for r in load('pinata')['rows']}
         self.assertEqual(rows[70]['type'], 225)  # Trash - Claw
 
 

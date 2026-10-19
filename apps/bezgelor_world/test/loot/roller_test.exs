@@ -17,6 +17,10 @@ defmodule BezgelorWorld.Loot.RollerTest do
   @stormtalon 17163
   # Amylee Silverstand: a humanoid NPC.
   @amylee 312
+  # Elderoot Deathcap: a level 3-4 standard creature in Everstar Grove whose archived
+  # Jabbithole page lists item 14400 (Salvaged Machine Parts) at 342 of 2845 drops.
+  @elderoot 36_173
+  @settler_resource 14_400
 
   @warrior 1
   @esper 3
@@ -151,6 +155,30 @@ defmodule BezgelorWorld.Loot.RollerTest do
     refute Enum.any?(List.flatten(all), &(&1.source in [:material, :sign]))
     greens = all |> List.flatten() |> Enum.count(&(&1.source == :gear and &1.quality == 3))
     assert_in_delta greens / 5_000, 0.12, 0.02
+  end
+
+  test "path resources drop at the archived page's share" do
+    p = Profile.for_creature(@elderoot, 4)
+    cfg = config()
+    rand = seeded(17)
+    n = 2_000
+
+    drops = for _ <- 1..n, do: Roller.roll(p, config: cfg, rand: rand)
+
+    got =
+      for ds <- drops, d <- ds, d.source == :path_resource, d.item_id == @settler_resource, do: d
+    # 342/2845 = 12.0% per kill.
+    assert_in_delta length(got) / n, 342 / 2845, 0.03
+    assert Enum.all?(got, &(&1.kind == :item and &1.count == 1 and &1.quality == 2))
+  end
+
+  test "path resources are in the table with a reference basis" do
+    rows = Loot.path_resource_drops(@elderoot)
+    row = Enum.find(rows, &(&1.item_id == @settler_resource))
+    assert row.count == 342 and row.of == 2845
+    assert row.provenance == "reference"
+    assert row.basis =~ "elderoot-deathcap-27"
+    assert Loot.path_resource_item(@settler_resource).provenance == "reference"
   end
 
   test "objects and unknown creatures drop nothing" do

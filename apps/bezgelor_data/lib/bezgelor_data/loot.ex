@@ -3,10 +3,13 @@ defmodule BezgelorData.Loot do
   The generated loot tables (`priv/data/loot/*.json`, written by
   `tools/loot/generate_loot_tables.py` from the client tables): creature
   model families and their junk, survivalist material tiers, runecrafting
-  signs, the open-world gear pool (Item2.itemSourceId 77) and the loot pinata
-  creatures (LootPinataInfo).
+  signs, the open-world gear pool (Item2.itemSourceId 77), the loot pinata
+  creatures (LootPinataInfo) and the Settler hub resource drops the archived
+  Jabbithole pages record (PathSettlerHub item2IdResource00-02).
 
-  Rates are not here: they are config (`BezgelorWorld.Loot.Config`).
+  Rates are not here: they are config (`BezgelorWorld.Loot.Config`), except
+  the path resource drops, whose chance is the archived page's recorded share
+  (count / of) and is committed with its citation.
 
   Loaded once into `:persistent_term` on first use (read-mostly, shared by
   every zone process); `reload/0` re-reads the files.
@@ -15,7 +18,7 @@ defmodule BezgelorData.Loot do
   require Logger
 
   @key {__MODULE__, :tables}
-  @files ~w(families materials gear pinata meta)
+  @files ~w(families materials gear pinata path meta)
 
   @type item :: %{
           optional(atom()) => term(),
@@ -126,6 +129,35 @@ defmodule BezgelorData.Loot do
   @spec pinata_rows() :: [map()]
   def pinata_rows, do: tables().pinata.rows
 
+  # -- path resources ------------------------------------------------------------------
+
+  @doc """
+  The Settler hub resource items every hub names (`PathSettlerHub`
+  item2IdResource00-02): item id -> `%{item_id, column, hubs, category, family,
+  quality, provenance, basis, sources}`. `sources` are the Creature2 ids the
+  archived Jabbithole pages show dropping it.
+  """
+  @spec path_resource_items() :: %{non_neg_integer() => map()}
+  def path_resource_items, do: tables().path.items
+
+  @doc "The path resource item row of an Item2 id, or nil."
+  @spec path_resource_item(non_neg_integer()) :: map() | nil
+  def path_resource_item(item_id), do: Map.get(tables().path.items, item_id)
+
+  @doc """
+  The path resource drops of a Creature2 id: `[%{item_id, count, of, chance,
+  category, family, quality, provenance, basis}]`, `chance` the archived page's
+  recorded share (count / of). Empty when no archived page lists one for the
+  creature.
+  """
+  @spec path_resource_drops(non_neg_integer() | nil) :: [map()]
+  def path_resource_drops(nil), do: []
+  def path_resource_drops(creature_id), do: Map.get(tables().path.by_creature, creature_id, [])
+
+  @doc "The path resource items no archived page lists as a drop (the archive has no source for them)."
+  @spec path_resources_unplaced() :: [non_neg_integer()]
+  def path_resources_unplaced, do: tables().path.unplaced
+
   @doc "The generator's meta (version, source checksums, counts)."
   @spec meta() :: map()
   def meta, do: tables().meta
@@ -218,7 +250,26 @@ defmodule BezgelorData.Loot do
         by_id: Map.new(gear_items, &{&1.id, &1})
       },
       pinata: pinata_index(pinata),
+      path: path_index(raw["path"]),
       meta: Map.get(raw, "meta", %{})
+    }
+  end
+
+  defp path_index(path) do
+    items =
+      Map.new(Map.get(path, "items", %{}), fn {k, v} ->
+        {String.to_integer(k), atomize(v)}
+      end)
+
+    by_creature =
+      Map.new(Map.get(path, "creatures", %{}), fn {k, rows} ->
+        {String.to_integer(k), Enum.map(rows, &atomize/1)}
+      end)
+
+    %{
+      items: items,
+      by_creature: by_creature,
+      unplaced: Map.get(path, "unplaced", [])
     }
   end
 

@@ -20,7 +20,12 @@ defmodule BezgelorWorld.Loot.Roller do
     * **gear**: open-world drops (Item2.itemSourceId 77) of the rolled quality
       whose required level is within the band below the creature's level,
       usable by the looter's class (`:classes`) - armor weight and weapon by
-      ItemProficiency - for the `smart_loot` share of rolls.
+      ItemProficiency - for the `smart_loot` share of rolls;
+    * **path resources**: the Settler hub resource items (PathSettlerHub
+      item2IdResource00-02) an archived Jabbithole page lists for this
+      creature, each at that page's recorded share (count / of). These are
+      reference drops, not a designed rate; Item2 has no field that requires
+      a player path, so any looter can get one.
 
   Quest items aren't rolled here: `BezgelorWorld.Zone.PlayerQuests.quest_drops/2`.
   """
@@ -33,7 +38,7 @@ defmodule BezgelorWorld.Loot.Roller do
           item_id: non_neg_integer(),
           count: pos_integer(),
           quality: non_neg_integer(),
-          source: :credits | :junk | :material | :sign | :gear
+          source: :credits | :junk | :material | :sign | :gear | :path_resource
         }
 
   @doc """
@@ -57,7 +62,8 @@ defmodule BezgelorWorld.Loot.Roller do
         junk(profile, config, tier, m, rand),
         materials(profile, config, tier, m, rand),
         sign(profile, tier, m, rand),
-        gear(profile, config, tier, m, classes, rand)
+        gear(profile, config, tier, m, classes, rand),
+        path_resource_drops(profile, rand)
       ])
     else
       []
@@ -232,6 +238,21 @@ defmodule BezgelorWorld.Loot.Roller do
       end
 
     if candidates == [], do: nil, else: pick(candidates, rand)
+  end
+
+  # -- path resources ----------------------------------------------------------------
+
+  @doc """
+  The path resource drops of a creature: the Settler hub resource items an
+  archived Jabbithole page lists for it, each an independent draw at the
+  page's recorded share (count / of). Item2 carries no path requirement, so
+  the roll does not depend on the looter's path.
+  """
+  @spec path_resource_drops(Profile.t(), (-> float())) :: [drop()]
+  def path_resource_drops(%Profile{creature_id: creature_id}, rand) do
+    for row <- Loot.path_resource_drops(creature_id),
+        rand.() < row.chance,
+        do: item_drop(%{id: row.item_id, q: row.quality}, 1, :path_resource)
   end
 
   # -- helpers -----------------------------------------------------------------------

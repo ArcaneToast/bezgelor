@@ -66,6 +66,134 @@ defmodule BezgelorData.LootTest do
     assert Loot.cash_pinata_creature(5_000_000) == 19_831
   end
 
+  test "every hub resource item is either a drop in its hubs' world, unplaced, or listed only for unspawned creatures" do
+    hubs = BezgelorData.Paths.rows(:settler_hub)
+    items = BezgelorData.Loot.path_resource_items()
+    unplaced = BezgelorData.Loot.path_resources_unplaced()
+
+    resources =
+      hubs
+      |> Enum.flat_map(fn hub ->
+        for k <- 0..2, id = Map.get(hub, :"item2IdResource0#{k}") || 0, id != 0, do: {id, hub}
+      end)
+      |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
+
+    assert map_size(resources) == 27
+
+    # A zone's world is its own or an ancestor's: WorldLocation2 rows carry both
+    # worldZoneId and worldId.
+    zone_worlds = fn zone_id ->
+      Stream.iterate(zone_id, &zone_parent/1)
+      |> Enum.take_while(&(&1 not in [nil, 0]))
+      |> Enum.flat_map(fn z ->
+        Enum.map(BezgelorData.Store.get_world_locations_for_zone(z), & &1.worldId)
+      end)
+      |> MapSet.new()
+    end
+
+    # The worlds each Creature2 id stands in (creature_spawns.json).
+    creature_worlds =
+      for zone <- BezgelorData.Store.list(:creature_spawns),
+          spawn <- zone.creature_spawns,
+          reduce: %{} do
+        acc ->
+          Map.update(
+            acc,
+            spawn.creature_id,
+            MapSet.new([zone.world_id]),
+            &MapSet.put(&1, zone.world_id)
+          )
+      end
+
+    classify = fn id, rows ->
+      hub_worlds =
+        rows
+        |> Enum.map(& &1.worldZoneId)
+        |> Enum.reduce(MapSet.new(), &MapSet.union(&2, zone_worlds.(&1)))
+
+      sources =
+        items |> Map.get(id, %{}) |> Map.get(:sources, [])
+
+      source_worlds =
+        Enum.reduce(
+          sources,
+          MapSet.new(),
+          &MapSet.union(&2, Map.get(creature_worlds, &1, MapSet.new()))
+        )
+
+      cond do
+        MapSet.size(MapSet.intersection(hub_worlds, source_worlds)) > 0 ->
+          :in_hub_world
+
+        id in unplaced ->
+          :no_archive_page
+
+        sources != [] and
+            Enum.all?(sources, &(Map.get(creature_worlds, &1, MapSet.new()) == MapSet.new())) ->
+          :sources_unspawned
+
+        true ->
+          :gap
+      end
+    end
+
+    by_kind = Enum.group_by(resources, fn {id, rows} -> classify.(id, rows) end, &elem(&1, 0))
+
+    # The archive attests 11 items in a world their hubs stand in.
+    assert Enum.sort(by_kind[:in_hub_world]) ==
+             Enum.sort([
+               14_400,
+               14_401,
+               14_402,
+               14_403,
+               14_404,
+               14_407,
+               14_409,
+               14_410,
+               14_411,
+               14_421,
+               14_423
+             ])
+
+    # The archive has no page for these: the generator reports them as unplaced, and the
+    # designed resource nodes remain their only source. 6894/6895/12834 are the hub 4/5
+    # resources; the rest belong to Farside, Wilderrun, Arcterra and the Halon Ring hubs.
+    assert Enum.sort(by_kind[:no_archive_page]) ==
+             Enum.sort([
+               6_894,
+               6_895,
+               12_834,
+               14_122,
+               14_406,
+               14_412,
+               14_413,
+               14_414,
+               14_418,
+               14_419,
+               14_420,
+               47_967,
+               74_275
+             ])
+
+    # Pages list these three, but none of their creatures has a world-data spawn (the
+    # Darkspur Commando, 49213/69273, stands nowhere in creature_spawns.json).
+    assert Enum.sort(by_kind[:sources_unspawned]) == [14_415, 14_417, 14_422]
+
+    # Nothing else: every remaining hub item is one of the three cases above.
+    assert by_kind[:gap] == nil
+
+    # The Everstar Grove hubs 153-155 build with 14400, and Elderoot Deathcap drops it.
+    assert Enum.any?(resources[14_400], &(&1.id in [153, 154, 155]))
+    assert 36_173 in items[14_400].sources
+  end
+
+  defp zone_parent(zone_id) do
+    case BezgelorData.Store.get(:zones, zone_id) do
+      {:ok, zone} -> Map.get(zone, :parent_zone_id)
+      :error -> nil
+    end
+  end
+
   test "the generator's meta records its sources" do
     meta = Loot.meta()
     assert meta["generator"] == "tools/loot/generate_loot_tables.py"

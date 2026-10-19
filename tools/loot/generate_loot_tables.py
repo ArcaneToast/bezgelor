@@ -22,14 +22,21 @@ that drop the right things:
   * LootPinataInfo maps an item (id, type, category, family), a currency
     denomination or an account currency to the Creature2 the loot pinata
     shows as.
+  * PathSettlerHub.item2IdResource00-02 name the resource items a Settler hub
+    is built from (Item2Category 111, family 29 "Path"). The client has no
+    drop table for them, but the archived Jabbithole NPC pages record which
+    creatures dropped them and how often (ground_truth/jabbithole_drops.json,
+    built by tools/ground_truth/build_facts.py). Those rows are reference
+    drops at their recorded share.
 
 Rates are not generated: they live in config (`config :bezgelor_world, :loot`)
 and are documented in docs/design/designed-values.md.
 
 Usage:
     python3 tools/loot/generate_loot_tables.py [--db DIR] [--out DIR] [--report]
+    python3 tools/loot/generate_loot_tables.py --check   # exit 1 when --out is stale
 
-Writes apps/bezgelor_data/priv/data/loot/{families,materials,gear,pinata,meta}.json.
+Writes apps/bezgelor_data/priv/data/loot/{families,materials,gear,pinata,path,meta}.json.
 """
 
 import argparse
@@ -37,7 +44,9 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import sys
+import tempfile
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -47,9 +56,11 @@ from tbl_extractor import TblExtractor  # noqa: E402
 
 DEFAULT_DB = Path.home() / 'Work' / 'wildstar-re' / 'data' / 'DB'
 DEFAULT_OUT = ROOT / 'apps' / 'bezgelor_data' / 'priv' / 'data' / 'loot'
-TEXTS = ROOT / 'apps' / 'bezgelor_data' / 'priv' / 'data' / 'texts.json'
+DATA = ROOT / 'apps' / 'bezgelor_data' / 'priv' / 'data'
+TEXTS = DATA / 'texts.json'
+DROPS_FACTS = DATA / 'ground_truth' / 'jabbithole_drops.json'
 
-GENERATOR_VERSION = 1
+GENERATOR_VERSION = 2
 
 # --- client constants ------------------------------------------------------
 
@@ -58,6 +69,10 @@ CATEGORY_JUNK = 94
 CATEGORY_SURVIVALIST = 110
 CATEGORY_RUNECRAFTING = 177
 ITEM_SOURCE_WORLD_DROP = 77
+# Item2Category 111 is the Settler path resource ("Tier N Settler Resource"); its
+# family (Item2Family 29) is "Path". These are the only item fields that mark the
+# items as path resources: Item2 has no field that requires a player path.
+CATEGORY_SETTLER_RESOURCE = 111
 # Item2.bindFlags 16: bind on equip (the world-drop pool); 8 is bind on pickup
 # (quest rewards and starting gear).
 BIND_ON_EQUIP = 16
@@ -341,6 +356,102 @@ def build_gear(db, texts, items):
     return {'class_proficiency': {str(k): v for k, v in sorted(classes.items())}, 'items': gear}
 
 
+# --- path resources (Settler hubs) ------------------------------------------------
+
+def load_path_resources():
+    """The hub resource items: item id -> its hub table column and the hubs that name it.
+
+    `{item_id: {'column': 'item2IdResource00', 'hubs': [hub id, ...]}}`, in item id
+    order. The drops themselves come from the archived pages (build_path_drops)."""
+    hubs = json.load(open(DATA / 'PathSettlerHub.json'))['pathsettlerhub']
+    out = {}
+    for h in hubs:
+        for k in range(3):
+            column = f'item2IdResource0{k}'
+            item = h.get(column, 0)
+            if not item:
+                continue
+            entry = out.setdefault(item, {'column': column, 'hubs': []})
+            entry['hubs'].append(h['ID'])
+    return {k: out[k] for k in sorted(out)}
+
+
+def build_path_drops(db, texts, items):
+    """The archived Jabbithole drop list of every Settler path resource item.
+
+    `ground_truth/jabbithole_drops.json` is keyed by Creature2 id and holds each
+    page's `[item id, recorded count]` rows with `of`, the page's total recorded
+    drops (the share is count / of). Every row of a path resource item is a
+    reference drop from that creature at that share; `basis` names the page.
+
+    Returns `{'items': {item_id: {...}}, 'creatures': {creature_id: [row, ...]},
+    'unplaced': [item_id, ...]}`. An item no page lists is `unplaced`: the hub
+    still needs it, but the archive has no drop source for it.
+    """
+    resources = load_path_resources()
+    by_id = {i['ID']: i for i in items}
+
+    facts = json.load(open(DROPS_FACTS))['creatures']
+    items_out = {}
+    creatures = defaultdict(list)
+    placed = set()
+
+    for cid, rec in sorted(facts.items(), key=lambda kv: int(kv[0])):
+        page = rec['drops']
+        rows = page['value']['items']
+        total = page['value'].get('of') or 0
+        slug = page['source'].rstrip('/').rsplit('/', 1)[-1]
+        for item_id, count in rows:
+            if item_id not in resources or total <= 0 or count <= 0:
+                continue
+            item = by_id.get(item_id, {})
+            rate = round(count / total, 6)
+            row = {
+                'item_id': item_id,
+                'count': count,
+                'of': total,
+                'chance': rate,
+                'category': item.get('item2CategoryId'),
+                'family': item.get('item2FamilyId'),
+                'quality': item.get('itemQualityId'),
+                'provenance': 'reference',
+                'basis': (
+                    'Jabbithole NPC page %s (snapshot %s, %s) lists item %d with %d of %s '
+                    'recorded drops: drop chance count / of' % (
+                        slug, page.get('snapshot', ''), page.get('game_version', ''),
+                        item_id, count, total)),
+            }
+            creatures[int(cid)].append(row)
+            entry = items_out.setdefault(item_id, {
+                'item_id': item_id,
+                'column': resources[item_id]['column'],
+                'hubs': resources[item_id]['hubs'],
+                'category': item.get('item2CategoryId'),
+                'family': item.get('item2FamilyId'),
+                'quality': item.get('itemQualityId'),
+                'provenance': 'reference',
+                'basis': (
+                    '%s names item %d as a hub resource item (Item2Category %s, Item2Family %s); '
+                    'the archived Jabbithole pages list it as a drop. Item2 has no field that '
+                    'requires a player path, so the drop is unrestricted.' % (
+                        resources[item_id]['column'], item_id,
+                        item.get('item2CategoryId'), item.get('item2FamilyId'))),
+            })
+            entry.setdefault('sources', []).append(int(cid))
+            placed.add(item_id)
+
+    for entry in items_out.values():
+        entry['sources'] = sorted(set(entry['sources']))
+    for cid in creatures:
+        creatures[cid].sort(key=lambda r: (-r['chance'], r['item_id']))
+
+    return {
+        'items': {k: items_out[k] for k in sorted(items_out)},
+        'creatures': {k: creatures[k] for k in sorted(creatures)},
+        'unplaced': sorted(set(resources) - placed),
+    }
+
+
 # --- pinatas ---------------------------------------------------------------------
 
 # LootPinataInfo money rows (their Creature2 descriptions: "Loot Pinata Icon -
@@ -390,11 +501,18 @@ def write(out_dir, name, data):
     return path
 
 
+def same_file(a, b):
+    """Whether two generated files hold the same bytes (a missing one is stale)."""
+    return a.exists() and b.exists() and a.read_bytes() == b.read_bytes()
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--db', default=str(DEFAULT_DB), help='directory of client .tbl files')
     ap.add_argument('--out', default=str(DEFAULT_OUT))
     ap.add_argument('--report', action='store_true', help='print coverage for spawned creatures')
+    ap.add_argument('--check', action='store_true',
+                    help='write to a temporary directory and exit 1 when --out differs')
     args = ap.parse_args()
 
     texts = json.load(open(TEXTS))['texts']
@@ -403,14 +521,19 @@ def main():
     materials = build_materials(texts, items, families['families'])
     gear = build_gear(args.db, texts, items)
     pinata = build_pinata(args.db, texts)
+    path = build_path_drops(args.db, texts, items)
 
-    os.makedirs(args.out, exist_ok=True)
-    write(args.out, 'families.json', families)
-    write(args.out, 'materials.json', materials)
-    write(args.out, 'gear.json', gear)
-    write(args.out, 'pinata.json', pinata)
+    out = args.out
+    if args.check:
+        out = tempfile.mkdtemp(prefix='loot-check-')
+    os.makedirs(out, exist_ok=True)
+    write(out, 'families.json', families)
+    write(out, 'materials.json', materials)
+    write(out, 'gear.json', gear)
+    write(out, 'pinata.json', pinata)
+    write(out, 'path.json', path)
     sources = ['Item2', 'Item2Category', 'ItemProficiency', 'Class', 'Quest2Reward',
-               'Creature2', 'Creature2ModelInfo', 'LootPinataInfo']
+               'Creature2', 'Creature2ModelInfo', 'LootPinataInfo', 'PathSettlerHub']
     meta = {
         'generator': 'tools/loot/generate_loot_tables.py',
         'version': GENERATOR_VERSION,
@@ -425,13 +548,27 @@ def main():
             'family_meats': len(materials['family_meat']),
             'signs': len(materials['signs']),
             'pinata_rows': len(pinata['rows']),
+            'path_items': len(path['items']),
+            'path_items_unplaced': len(path['unplaced']),
+            'path_drop_creatures': len(path['creatures']),
         },
     }
-    write(args.out, 'meta.json', meta)
+    write(out, 'meta.json', meta)
     print(json.dumps(meta['counts'], indent=2))
+
+    if args.check:
+        stale = [name for name in ('families', 'materials', 'gear', 'pinata', 'path', 'meta')
+                 if not same_file(Path(out) / f'{name}.json', Path(args.out) / f'{name}.json')]
+        shutil.rmtree(out)
+        if stale:
+            print('%s is stale: re-run tools/loot/generate_loot_tables.py (%s)'
+                  % (args.out, ', '.join(stale)))
+            return 1
+        return 0
 
     if args.report:
         report(args.db, families)
+    return 0
 
 
 def report(db, families):
@@ -456,4 +593,4 @@ def report(db, families):
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())
