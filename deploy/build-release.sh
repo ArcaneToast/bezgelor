@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Build the production release from this checkout: prod dependencies, the portal's assets
+# (minified and digested) and the `bezgelor` release (root mix.exs). Prints the tarball's path.
+#
+#   deploy/build-release.sh
+#
+# deploy/deploy.sh runs it on the server (the default) or on the operator's machine (--local).
+# Needs Elixir and Erlang (mise.toml) and the network for the first deps.get and the
+# tailwind/esbuild downloads. The portal renders docs/community and docs/players at compile
+# time, so they must be in the checkout.
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$root"
+
+for dir in docs/community docs/players apps/bezgelor_portal/assets; do
+  if [ ! -d "$dir" ]; then
+    echo "build-release: $dir is missing; build from a full checkout" >&2
+    exit 1
+  fi
+done
+
+export MIX_ENV=prod
+
+mix local.hex --if-missing --force >/dev/null
+mix local.rebar --if-missing --force >/dev/null
+mix deps.get --only prod
+mix compile
+(
+  cd apps/bezgelor_portal
+  mix assets.setup
+  mix assets.deploy
+)
+mix release bezgelor --overwrite
+
+version="$(sed -n 's/^ *version: "\(.*\)",$/\1/p' mix.exs | head -n1)"
+tarball="$root/_build/prod/bezgelor-$version.tar.gz"
+if [ ! -f "$tarball" ]; then
+  echo "build-release: expected $tarball after mix release" >&2
+  exit 1
+fi
+echo "$tarball"

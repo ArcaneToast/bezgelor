@@ -1,0 +1,265 @@
+#!/usr/bin/env bash
+# Build, install, switch and roll back Bezgelor releases on the server (installed to
+# /usr/local/sbin by deploy/provision.sh; run as root). deploy/deploy.sh drives it over SSH;
+# docs/deploy/README.md describes the whole procedure.
+#
+#   bezgelor-release receive-source ID   read a source tree (tar, from `git archive`) on stdin
+#   bezgelor-release build ID            build release ID from the received source, as the
+#                                        build user, and install it under releases/ID
+#   bezgelor-release receive-tarball ID  install release ID from a release tarball on stdin
+#                                        (one built elsewhere for this OS)
+#   bezgelor-release activate ID         migrate and seed the database with release ID, make it
+#                                        current, restart the service and wait for /health
+#   bezgelor-release rollback            make the previous release current again and restart
+#   bezgelor-release status              the releases, the service and the health report
+#   bezgelor-release prune [KEEP]        delete all but the newest KEEP releases (default 5),
+#                                        never the current or previous one
+#   bezgelor-release eval EXPR           run EXPR in the current release with the server's
+#                                        environment (e.g. 'BezgelorDb.Release.migrate()')
+#   bezgelor-release remote              an IEx shell attached to the running server
+#
+# Layout: /opt/bezgelor/releases/<ID>/ (root-owned, read-only to the service), the symlinks
+# /opt/bezgelor/current and /opt/bezgelor/previous, the settings in /etc/bezgelor/env.
+# IDs look like 20261019T120000Z-1a2b3c4d5e (UTC time and commit).
+set -euo pipefail
+
+RELEASES_ROOT="${RELEASES_ROOT:-/opt/bezgelor}"
+ENV_FILE="${ENV_FILE:-/etc/bezgelor/env}"
+APP_USER="${APP_USER:-bezgelor}"
+APP_HOME="${APP_HOME:-/var/lib/bezgelor}"
+BUILD_USER="${BUILD_USER:-bezbuild}"
+BUILD_HOME="${BUILD_HOME:-/var/lib/bezbuild}"
+SERVICE="${SERVICE:-bezgelor}"
+SYSTEMCTL="${SYSTEMCTL:-systemctl}"
+HEALTH_WAIT="${HEALTH_WAIT:-300}"
+KEEP="${KEEP:-5}"
+
+releases="$RELEASES_ROOT/releases"
+
+die() {
+  echo "bezgelor-release: $*" >&2
+  exit 1
+}
+log() { printf -- '--> %s\n' "$*"; }
+
+valid_id() {
+  [[ "$1" =~ ^[0-9A-Za-z._-]+$ ]] || die "invalid release id: ${1:-<none>}"
+}
+
+as_user() { # user command...: run as user (directly when we already are that user)
+  local user="$1"
+  shift
+  if [ "$(id -un)" = "$user" ]; then
+    "$@"
+  else
+    runuser -u "$user" -- "$@"
+  fi
+}
+
+# Run a release's bin/bezgelor as the service user with the server's environment.
+run_release() { # release-dir args...
+  local dir="$1"
+  shift
+  [ -r "$ENV_FILE" ] || [ "$(id -u)" -eq 0 ] || die "cannot read $ENV_FILE"
+  # shellcheck disable=SC2016 # expanded by the inner shell, from its arguments
+  as_user "$APP_USER" bash -c '
+    set -a
+    . "$1"
+    set +a
+    cd "$2"
+    shift 2
+    exec "$@"
+  ' run_release "$ENV_FILE" "$APP_HOME" "$dir/bin/bezgelor" "$@"
+}
+
+env_value() { sed -n "s/^$1=//p" "$ENV_FILE" | tail -n1; }
+
+link_target() { # symlink: the release id it points at, or nothing
+  if [ -L "$1" ]; then basename "$(readlink "$1")"; fi
+}
+
+switch_link() { # name id: atomically point RELEASES_ROOT/name at releases/id
+  ln -sfn "releases/$2" "$RELEASES_ROOT/.$1.new"
+  mv -T "$RELEASES_ROOT/.$1.new" "$RELEASES_ROOT/$1"
+}
+
+wait_healthy() {
+  local port url deadline body code status
+  port="$(env_value API_PORT)"
+  url="http://127.0.0.1:${port:-4002}/health"
+  deadline=$((SECONDS + HEALTH_WAIT))
+  log "waiting up to ${HEALTH_WAIT}s for $url"
+  while [ "$SECONDS" -lt "$deadline" ]; do
+    body="$(curl -sS --max-time 5 -w '\n%{http_code}' "$url" 2>/dev/null || true)"
+    code="$(printf '%s' "$body" | tail -n1)"
+    if [ "$code" = 200 ]; then
+      status="$(printf '%s' "$body" | sed '$d' | jq -r .status 2>/dev/null || echo "?")"
+      log "healthy: $status"
+      return 0
+    fi
+    sleep 3
+  done
+  echo "bezgelor-release: no healthy /health within ${HEALTH_WAIT}s; recent log:" >&2
+  journalctl -u "$SERVICE" -n 40 --no-pager >&2 2>/dev/null || true
+  return 1
+}
+
+restart_service() {
+  "$SYSTEMCTL" reset-failed "$SERVICE" 2>/dev/null || true
+  "$SYSTEMCTL" restart "$SERVICE"
+}
+
+install_tarball() { # id tarball
+  local id="$1" tarball="$2" dest="$releases/$1"
+  [ ! -e "$dest" ] || die "release $id already exists"
+  install -d -m 0755 "$releases"
+  local tmp="$releases/.$id.partial"
+  rm -rf "$tmp"
+  install -d -m 0755 "$tmp"
+  tar -xzf "$tarball" -C "$tmp" --no-same-owner
+  [ -x "$tmp/bin/bezgelor" ] || die "$tarball holds no bin/bezgelor"
+  echo "$id" >"$tmp/BEZGELOR_RELEASE_ID"
+  chmod -R go-w "$tmp"
+  mv -T "$tmp" "$dest"
+  log "installed $dest"
+}
+
+cmd_receive_source() {
+  local id="$1" dir="$BUILD_HOME/incoming/$1"
+  valid_id "$id"
+  as_user "$BUILD_USER" rm -rf "$dir"
+  as_user "$BUILD_USER" mkdir -p "$dir"
+  as_user "$BUILD_USER" tar -x -C "$dir"
+  log "received source $id"
+}
+
+cmd_build() {
+  local id="$1" incoming="$BUILD_HOME/incoming/$1" work="$BUILD_HOME/work" out tarball
+  valid_id "$id"
+  [ -d "$incoming" ] || die "no source received for $id"
+  [ ! -e "$releases/$id" ] || die "release $id already exists"
+  # One persistent working tree, so deps and _build are reused between deploys and only what
+  # changed is compiled again.
+  as_user "$BUILD_USER" mkdir -p "$work"
+  as_user "$BUILD_USER" rsync -a --delete --exclude=/_build/ --exclude=/deps/ "$incoming/" "$work/"
+  log "building $id in $work (the first build also installs Erlang and Elixir)"
+  out="$BUILD_HOME/build-$id.log"
+  # shellcheck disable=SC2016 # expanded by the inner shell, from its arguments
+  if ! as_user "$BUILD_USER" env HOME="$BUILD_HOME" MISE_YES=1 \
+    KERL_CONFIGURE_OPTIONS="--without-javac --without-wx --without-odbc --without-debugger --without-observer --without-et" \
+    KERL_BUILD_DOCS=no \
+    bash -c 'cd "$1" && mise trust mise.toml >/dev/null && mise install && mise exec -- deploy/build-release.sh' \
+    build "$work" 2>&1 | as_user "$BUILD_USER" tee "$out"; then
+    die "build failed; log: $out"
+  fi
+  tarball="$(tail -n1 "$out")"
+  [ -f "$tarball" ] || die "build printed no tarball; log: $out"
+  install_tarball "$id" "$tarball"
+  as_user "$BUILD_USER" rm -rf "$incoming"
+}
+
+cmd_receive_tarball() {
+  local id="$1" tmp
+  valid_id "$id"
+  tmp="$(mktemp)"
+  trap 'rm -f "$tmp"' RETURN
+  cat >"$tmp"
+  install_tarball "$id" "$tmp"
+}
+
+cmd_activate() {
+  local id="$1" dir="$releases/$1" current
+  valid_id "$id"
+  [ -x "$dir/bin/bezgelor" ] || die "release $id is not installed"
+  local name value
+  for name in DATABASE_URL SECRET_KEY_BASE CLOAK_KEY PHX_HOST WORLD_PUBLIC_ADDRESS RESEND_API_KEY; do
+    value="$(env_value "$name")"
+    if [ -z "$value" ] || [[ "$value" == *REPLACE_ME* ]]; then
+      die "$name in $ENV_FILE is empty or still REPLACE_ME; edit it first"
+    fi
+  done
+  log "migrating the database with $id"
+  run_release "$dir" eval "BezgelorDb.Release.migrate()"
+  log "seeding permissions, roles and the realm row"
+  run_release "$dir" eval "BezgelorDb.Release.seed()"
+  current="$(link_target "$RELEASES_ROOT/current")"
+  switch_link current "$id"
+  if [ -n "$current" ] && [ "$current" != "$id" ]; then
+    switch_link previous "$current"
+  fi
+  log "current: $id${current:+ (previous: $current)}"
+  restart_service
+  if ! wait_healthy; then
+    die "release $id is current but not healthy; to go back: bezgelor-release rollback"
+  fi
+}
+
+cmd_rollback() {
+  local current previous
+  current="$(link_target "$RELEASES_ROOT/current")"
+  previous="$(link_target "$RELEASES_ROOT/previous")"
+  [ -n "$previous" ] && [ -d "$releases/$previous" ] || die "no previous release to roll back to"
+  switch_link current "$previous"
+  if [ -n "$current" ]; then switch_link previous "$current"; fi
+  log "rolled back: current $previous (previous: $current)"
+  echo "note: database migrations are not undone; see docs/deploy/README.md, Rollback" >&2
+  restart_service
+  wait_healthy
+}
+
+cmd_status() {
+  local current previous id mark port
+  current="$(link_target "$RELEASES_ROOT/current")"
+  previous="$(link_target "$RELEASES_ROOT/previous")"
+  echo "releases in $releases:"
+  for id in $(find "$releases" -mindepth 1 -maxdepth 1 -type d ! -name '.*' -printf '%f\n' 2>/dev/null | sort); do
+    mark="  "
+    [ "$id" = "$current" ] && mark="* "
+    [ "$id" = "$previous" ] && mark="- "
+    echo "  $mark$id"
+  done
+  echo "  (* current, - previous)"
+  echo
+  "$SYSTEMCTL" --no-pager status "$SERVICE" 2>/dev/null | head -n 5 || true
+  echo
+  port="$(env_value API_PORT)"
+  curl -sS --max-time 5 "http://127.0.0.1:${port:-4002}/health" 2>/dev/null | jq . 2>/dev/null ||
+    echo "health: no answer"
+}
+
+cmd_prune() {
+  local keep="${1:-$KEEP}" current previous id
+  current="$(link_target "$RELEASES_ROOT/current")"
+  previous="$(link_target "$RELEASES_ROOT/previous")"
+  find "$releases" -mindepth 1 -maxdepth 1 -type d ! -name '.*' -printf '%f\n' | sort -r |
+    tail -n +"$((keep + 1))" | while read -r id; do
+    if [ "$id" != "$current" ] && [ "$id" != "$previous" ]; then
+      rm -rf "${releases:?}/$id"
+      log "pruned $id"
+    fi
+  done
+  find "$BUILD_HOME" -maxdepth 1 -name 'build-*.log' -mtime +30 -delete 2>/dev/null || true
+}
+
+current_dir() {
+  [ -L "$RELEASES_ROOT/current" ] || die "no current release"
+  echo "$RELEASES_ROOT/current"
+}
+
+command="${1:-}"
+shift || true
+case "$command" in
+  receive-source) cmd_receive_source "${1:-}" ;;
+  build) cmd_build "${1:-}" ;;
+  receive-tarball) cmd_receive_tarball "${1:-}" ;;
+  activate) cmd_activate "${1:-}" ;;
+  rollback) cmd_rollback ;;
+  status) cmd_status ;;
+  prune) cmd_prune "${1:-}" ;;
+  eval) run_release "$(current_dir)" eval "$@" ;;
+  remote) run_release "$(current_dir)" remote ;;
+  *)
+    sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'
+    exit 2
+    ;;
+esac
