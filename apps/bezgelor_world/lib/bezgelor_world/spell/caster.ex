@@ -624,7 +624,8 @@ defmodule BezgelorWorld.Spell.Caster do
       expires_at: now + spell4.threshold_time,
       request: Map.take(request, [:target_id, :client_cast_id]),
       base_spell4_id: Map.get(request, :spell4_base_id),
-      cast_id: cast_id
+      cast_id: cast_id,
+      caster_guid: Map.get(unit, :guid)
     }
 
     caster = hold(caster, cast_id)
@@ -649,14 +650,15 @@ defmodule BezgelorWorld.Spell.Caster do
        ] ++ next_stage ++ [{:schedule_threshold, spell4.threshold_time, spell4.id}]}
   end
 
-  defp advance_threshold(caster, {:open, spell4, rows}, cast_id, _unit, now) do
+  defp advance_threshold(caster, {:open, spell4, rows}, cast_id, unit, now) do
     open = %{
       kind: :tap,
       spell4: spell4,
       rows: rows,
       index: 0,
       expires_at: now + spell4.threshold_time,
-      cast_id: cast_id
+      cast_id: cast_id,
+      caster_guid: Map.get(unit, :guid)
     }
 
     caster = hold(caster, cast_id)
@@ -762,6 +764,10 @@ defmodule BezgelorWorld.Spell.Caster do
 
   # Close a window: ThresholdClear (ProcessCooldown) and the spell's cooldown,
   # which threshold spells start here rather than on their first execution.
+  # The root cast's own auras last while the window is open: Charged Shot's
+  # until-removed Fluff on the caster (34718, flag 0x2, no duration) would
+  # otherwise hold its Finish for good, and the client stays in the charge
+  # pose until the Finish (which ends the buffs its ServerSpellGo listed).
   defp close_threshold(caster, open, now) do
     spell4 = open.spell4
     caster = %{caster | thresholds: Map.delete(caster.thresholds, spell4.id)}
@@ -772,8 +778,23 @@ defmodule BezgelorWorld.Spell.Caster do
 
     {caster, cooldown_actions} = start_cooldown(caster, spell4, now)
     {caster, finish} = release_hold(caster, Map.get(open, :cast_id))
-    {caster, [clear | cooldown_actions] ++ finish}
+    {caster, [clear | cooldown_actions] ++ end_window_auras(caster, open) ++ finish}
   end
+
+  # Remove the root cast's auras from the caster and check its Finish at once
+  # (otherwise the next check is up to @aura_recheck_ms away).
+  defp end_window_auras(caster, %{cast_id: cast_id, caster_guid: guid})
+       when is_integer(cast_id) and is_integer(guid) do
+    case Map.get(caster.finishing, cast_id) do
+      %{aura_targets: [_ | _]} ->
+        [{:remove_auras, guid, {:cast_id, cast_id}, :removed, []}, {:schedule_finish, 0, cast_id}]
+
+      _ ->
+        []
+    end
+  end
+
+  defp end_window_auras(_caster, _open), do: []
 
   defp start_cooldown(caster, %{cooldown: cooldown} = spell4, now)
        when is_integer(cooldown) and cooldown > 0 do

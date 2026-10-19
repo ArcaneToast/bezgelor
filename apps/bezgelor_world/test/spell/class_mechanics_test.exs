@@ -162,6 +162,14 @@ defmodule BezgelorWorld.Spell.ClassMechanicsTest do
         }
       )
 
+  # Run the executions a cast scheduled; their actions together.
+  defp execute_scheduled(c, actions, unit, world) do
+    Enum.reduce(for({:schedule, delay, id} <- actions, do: {delay, id}), {c, []}, fn {delay, id}, {c, acc} ->
+      {c, more} = Caster.execute(c, id, unit, delay, world)
+      {c, acc ++ more}
+    end)
+  end
+
   defp stage_casts(c, root), do: for(%{root_spell4_id: ^root} = p <- Map.values(c.pending), do: p.spell4.id)
 
   defp ops(timed), do: for({_t, a} <- timed, is_binary(elem(a, tuple_size(a) - 1)), do: elem(a, 1))
@@ -349,6 +357,30 @@ defmodule BezgelorWorld.Spell.ClassMechanicsTest do
       {c, actions} = Caster.cast(Caster.new(), %{spell4_base_id: @charged_shot}, unit, 0)
       assert [{:to_caster, :server_spell_cast_result, _}] = actions
       assert c.thresholds == %{}
+    end
+
+    test "the window's close ends the root's until-removed aura, so the root cast finishes" do
+      # 34718's one effect is an until-removed Fluff on the caster (flag 0x2,
+      # no duration): it lasts while the charge does, not after.
+      unit = player(7, %{})
+      {c, actions} = Caster.cast(Caster.new(), %{spell4_base_id: @charged_shot}, unit, 0)
+      {c, actions} = execute_scheduled(c, actions, unit, world([]))
+      assert [{guid, {:apply_aura, guid, aura}}] = for({:apply_aura, g, _} = a <- actions, do: {g, a})
+      assert guid == unit.guid
+      [{root, %{held: true, aura_targets: [^guid]}}] = Map.to_list(c.finishing)
+
+      # While charging, the aura holds the Finish.
+      {c, [{:schedule_finish, _, ^root}]} = Caster.finish_due(c, root, fn _ -> :indefinite end, 100)
+
+      {c, _} = Caster.release(c, @charged_shot, unit, 100)
+      {c, actions} = Caster.threshold_expired(c, 34718, unit, 300)
+      assert {:remove_auras, unit.guid, {:cast_id, root}, :removed, []} in actions
+      assert {:schedule_finish, 0, root} in actions
+      assert aura.cast_id == root
+
+      # With the aura gone, the root cast finishes.
+      {_c, actions} = Caster.finish_due(c, root, fn _ -> :none end, 300)
+      assert Enum.any?(actions, &match?({:to_all, :server_spell_finish, _}, &1))
     end
 
     test "released at once, C1 fires and its ModifySpellCooldown clears the cooldown" do
