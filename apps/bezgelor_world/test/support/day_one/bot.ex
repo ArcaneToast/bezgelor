@@ -1830,43 +1830,42 @@ defmodule BezgelorWorld.DayOne.Bot do
   # SpellSuccess: the quest ability key (ClientCastObjectiveAbility) when the
   # server put the spell on the tracker for this objective; a class ability of
   # the action set otherwise (the Spell4 may be one of the player's own).
-  defp do_objective(s, quest, objective, _index, {:spell, spell4_id, ids}) do
+  defp do_objective(s, quest, objective, index, {:spell, spell4_id, ids}) do
     base = spell_base(spell4_id)
 
-    target =
-      case nearest_live(s, ids, 400.0) do
-        nil -> 0
-        c -> c.entity.guid
+    caster =
+      cond do
+        MapSet.member?(s.quest_spells, {spell4_id, objective.id}) -> :quest_ability
+        bag_index = Enum.find_index(s.abilities, &(&1 == base)) -> {:ability, bag_index}
+        true -> nil
       end
 
+    {_all, spawns} = live_spawns(s, ids)
+
     cond do
-      MapSet.member?(s.quest_spells, {spell4_id, objective.id}) ->
-        s = if target != 0, do: approach(s, creature(s, target)), else: s
-        s = %{s | report: Report.count(s.report, :quest_ability_casts)}
-
-        s =
-          send_msg(
-            s,
-            :client_cast_objective_ability,
-            Wire.cast_objective_ability(s.seq, spell4_id, target)
-          )
-
-        {s, _} = pump(s, 2_600)
-        s
-
-      bag_index = Enum.find_index(s.abilities, &(&1 == base)) ->
-        s = if target != 0, do: approach(s, creature(s, target)), else: s
-        s = cast(s, bag_index, target)
-        {s, _} = pump(s, 2_000)
-        s
-
-      true ->
+      caster == nil ->
         blocker(s, :spell_not_known,
           quest: quest.id,
           objective: objective.id,
           detail:
             "SpellSuccess needs Spell4 #{spell4_id} (base #{inspect(base)}): not on the quest tracker, not in the ability list"
         )
+
+      # No targets the spawn list knows of (a spell cast on oneself or the ground, or at a
+      # creature of another source): one cast at whatever is near.
+      spawns == [] ->
+        case nearest_live(s, ids, 400.0) do
+          nil -> cast_objective_spell(s, caster, spell4_id, 0)
+          c -> s |> approach(c) |> cast_objective_spell(caster, spell4_id, c.entity.guid)
+        end
+
+      # Each target counts once ("Use the Glop Gun on tar pit creatures" 3651: the glopped
+      # creature stays alive and nearest, and casting at it again credited nothing): cast at
+      # distinct live targets, nearest first, as use_for uses distinct units.
+      true ->
+        budget = now_ms() + objective_budget(s)
+        needed = BezgelorWorld.Quest.Info.max_progress(objective)
+        spell_loop(s, quest, objective, index, ids, {caster, spell4_id}, needed, budget, 0)
     end
   end
 
@@ -1907,6 +1906,64 @@ defmodule BezgelorWorld.DayOne.Bot do
   end
 
   defp do_objective(s, _quest, _objective, _index, {:unsupported, _}), do: s
+
+  # Cast the objective's spell at live targets of `ids` not cast at before (`used_units`), nearest
+  # first, until the objective is full, its budget is spent or no unused target is left.
+  defp spell_loop(
+         s,
+         quest,
+         objective,
+         index,
+         ids,
+         {caster, spell4_id} = spell,
+         needed,
+         budget,
+         casts
+       ) do
+    cond do
+      progress_of(s, quest.id, index) >= needed or now_ms() > budget or casts >= 25 ->
+        s
+
+      true ->
+        case usable_target(s, quest, objective, ids, used_units(s, quest, objective)) do
+          {:error, s} ->
+            s
+
+          {:ok, s, c} ->
+            before = progress_of(s, quest.id, index)
+            s = s |> approach(c) |> cast_objective_spell(caster, spell4_id, c.entity.guid)
+
+            s =
+              trace(
+                s,
+                "spell #{spell4_id} at #{c.entity.creature_id} guid #{c.entity.guid}: progress #{before} -> #{progress_of(s, quest.id, index)}"
+              )
+
+            s = mark_used(s, quest, objective, c.entity.guid)
+            spell_loop(s, quest, objective, index, ids, spell, needed, budget, casts + 1)
+        end
+    end
+  end
+
+  defp cast_objective_spell(s, :quest_ability, spell4_id, target) do
+    s = %{s | report: Report.count(s.report, :quest_ability_casts)}
+
+    s =
+      send_msg(
+        s,
+        :client_cast_objective_ability,
+        Wire.cast_objective_ability(s.seq, spell4_id, target)
+      )
+
+    {s, _} = pump(s, 2_600)
+    s
+  end
+
+  defp cast_objective_spell(s, {:ability, bag_index}, _spell4_id, target) do
+    s = cast(s, bag_index, target)
+    {s, _} = pump(s, 2_000)
+    s
+  end
 
   defp sibling_marker(s, quest) do
     case Knowledge.info(quest.id) do
