@@ -21,6 +21,16 @@ defmodule BezgelorWorld.DayOne.Bot do
       level the next quests need, `!character level` when nothing is left.
   """
 
+  # The bot's revision, recorded in every run's config (`bot_revision`). Raise it with any change
+  # that alters how the bot plays or what it counts, so that runs of different bots are never
+  # compared: the levelling pages rank only the runs of the newest revision. Reports without it
+  # are older bots. 1: each death counted once (they were counted about twice), and the
+  # Holo-Crypt when something hostile stays beside the body.
+  @revision 1
+
+  @doc "The bot's revision (see the comment above `@revision`)."
+  def revision, do: @revision
+
   require Logger
 
   alias BezgelorWorld.DayOne.{Clock, Knowledge, LogCapture, Report, Wire}
@@ -2487,6 +2497,12 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   defp fight_untimed(s, c, until) do
     s = await_alive(s)
+
+    # Still dead (the wake took longer than the wait): no fight to record, the next step wakes first.
+    if dead?(s), do: s, else: fight_alive(s, c, until)
+  end
+
+  defp fight_alive(s, c, until) do
     {s, c} = if v2?(s), do: prepare_fight(s, c), else: {s, c}
     guid = c.entity.guid
     s = approach(s, c)
@@ -2750,8 +2766,9 @@ defmodule BezgelorWorld.DayOne.Bot do
   # Dead: the resurrection offer comes with ServerResurrectionShow (answered in
   # handle_packet); wait for it to take. Without this a dead bot spent each of
   # its next fights ending at once (30 in the same second in the first run).
+  # Long enough for the Holo-Crypt: the bot waits up to @wake_wait_ms at the body first.
   defp await_alive(s, waited \\ 0) do
-    if dead?(s) and waited < 40_000 and now_ms() < s.deadline_ms + 60_000 do
+    if dead?(s) and waited < 90_000 and now_ms() < s.deadline_ms + 60_000 do
       {s, _} = Clock.within(:recover, fn -> pump(s, 500) end)
       await_alive(s, waited + 500)
     else
@@ -2988,30 +3005,41 @@ defmodule BezgelorWorld.DayOne.Bot do
     end)
   end
 
-  # Wake Here (the only resurrection the server offers, at the body with half the health) once the
-  # creatures that killed us have gone home - they drop the threat on their next tick - or after
-  # 40 s whatever is there. Waking at once beside the pack that just won was most of the first
-  # strict runs' deaths (a death every few seconds, each wearing the equipment down).
+  # Wake Here (at the body with half the health) once no hostile creature is left beside the
+  # body, else the Holo-Crypt after 40 s. Waking at once beside the pack that just won was most of
+  # the first strict runs' deaths (a death every few seconds, each wearing the equipment down).
   @wake_wait_ms 40_000
+
+  # ClientResurrectAccept options (BezgelorWorld.Death flags).
+  @rez_wake_here 0x01
+  @rez_holocrypt 0x02
 
   defp maybe_wake(%{rez_since: nil} = s), do: s
 
   defp maybe_wake(s) do
     waited = now_ms() - s.rez_since
 
-    if waited >= @wake_wait_ms or not hostile_near_body?(s) do
-      s = %{s | rez_since: nil, woke: true}
-      send_msg(s, :client_resurrect_accept, Wire.resurrect_accept(s.guid, 1))
-    else
-      s
+    cond do
+      # Nothing hostile left beside the body: Wake Here, half the health, on the spot.
+      not hostile_near_body?(s) ->
+        s = %{s | rez_since: nil, woke: true}
+        send_msg(s, :client_resurrect_accept, Wire.resurrect_accept(s.guid, @rez_wake_here))
+
+      # Still something hostile there after the wait: the Holo-Crypt, away from it. Waking at the
+      # body beside a creature that had only gone home to its spawn, at half health, was a death
+      # every ten seconds (a level 4 spellslinger and a Skeech Shaman, 2026-10-18).
+      waited >= @wake_wait_ms ->
+        s = %{s | rez_since: nil, woke: true, report: Report.count(s.report, :holocrypt_wakes)}
+        send_msg(s, :client_resurrect_accept, Wire.resurrect_accept(s.guid, @rez_holocrypt))
+
+      true ->
+        s
     end
   end
 
-  defp hostile_near_body?(s) do
-    s
-    |> creatures_near(s.position, 30)
-    |> Enum.any?(fn c -> alive?(c) and BezgelorCore.AI.in_combat?(c.ai) end)
-  end
+  # Any live hostile creature near the body, fighting or not: one that went home to a spawn this
+  # close pulls the player again as soon as they stand up.
+  defp hostile_near_body?(s), do: hostile_near?(s, s.position, 30)
 
   @rest_below 0.7
   @rest_until 0.92

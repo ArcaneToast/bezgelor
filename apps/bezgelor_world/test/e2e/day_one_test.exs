@@ -187,6 +187,7 @@ defmodule BezgelorWorld.E2E.DayOneTest do
 
         # DAY_ONE_BOT=basic: the first bot (every ability in turn, no resting or repairs).
         config = Map.put(config, :bot, if(System.get_env("DAY_ONE_BOT") == "basic", do: :basic, else: :v2))
+        config = Map.put(config, :bot_revision, BezgelorWorld.DayOne.Bot.revision())
         config = Map.merge(config, scenario())
         # DAY_ONE_CSI=0: leave ClientSideInteraction windows unanswered (the first bots did).
         config = if System.get_env("DAY_ONE_CSI") == "0", do: Map.put(config, :csi, false), else: config
