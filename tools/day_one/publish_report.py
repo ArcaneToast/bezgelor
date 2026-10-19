@@ -295,6 +295,9 @@ def main():
     json.dump(history, open(history_path, "w"), indent=2, ensure_ascii=False)
     print(history_path)
 
+    # The levelling pages are built from the reports, so every published run updates them.
+    subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "levelling_pages.py")], check=True)
+
 
 if __name__ == "__main__":
     sys.exit(main())
