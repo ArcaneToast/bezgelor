@@ -438,8 +438,10 @@ def awards_lines(runs, band=DEFAULT_BAND):
         lines.append(award_entry('Fewest deaths (on a run that reached %d)' % target_of(r), r,
                                  '%d deaths' % deaths_value(r)))
 
-    if rs:
-        r = max(rs, key=lambda r: (quests_completed(r), r.get('class') or '', faction_name(r)))
+    questers = [r for r in rs if quests_completed(r) > 0]
+    if questers:
+        r = max(questers, key=lambda r: (quests_completed(r), r.get('class') or '', faction_name(r),
+                                         report_date(r), r['_file']))
         lines.append(award_entry('Quest machine', r, '%d quests completed' % quests_completed(r)))
 
     hitters = []
