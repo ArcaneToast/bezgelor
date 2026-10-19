@@ -171,6 +171,8 @@ def convert(run, date, command, commit):
         "target_level": config.get("target_level"),
         "time_budget_s": config.get("time_budget_s"),
         "oracle": config.get("oracle"),
+        "config": {"oracle": config.get("oracle"), "bot_revision": config.get("bot_revision")},
+        "bot_revision": config.get("bot_revision"),
         "runtime_s": run.get("runtime_s"),
         "result": run.get("result"),
         "final_level": character.get("level"),
@@ -182,6 +184,8 @@ def convert(run, date, command, commit):
         "quests": quests,
         "blockers": blockers,
         "counters": counters,
+        "damage": run.get("damage", []),
+        "fights": run.get("fights", []),
         "notes": run.get("notes", []),
         "command": command,
     }
