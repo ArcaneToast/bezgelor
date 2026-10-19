@@ -6,7 +6,6 @@ directory. Run:
     python3 -I tools/day_one/test_levelling_pages.py
 """
 import json
-import os
 import sys
 import tempfile
 import unittest
