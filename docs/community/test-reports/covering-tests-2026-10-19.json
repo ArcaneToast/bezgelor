@@ -1,0 +1,20 @@
+{
+ "meta": {
+  "commit": "fa9f748d",
+  "date": "2026-10-19"
+ },
+ "results": {
+  "npe_session_test": {
+   "failures": 0,
+   "file": "apps/bezgelor_world/test/e2e/npe_session_test.exs",
+   "status": "pass",
+   "tests": 2
+  },
+  "training_room_session_test": {
+   "failures": 0,
+   "file": "apps/bezgelor_world/test/e2e/training_room_session_test.exs",
+   "status": "pass",
+   "tests": 1
+  }
+ }
+}
