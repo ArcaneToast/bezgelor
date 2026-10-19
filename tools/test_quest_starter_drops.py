@@ -173,15 +173,22 @@ class ItemPage(unittest.TestCase):
 class Sources(unittest.TestCase):
     def test_creature_text_markup(self):
         text = 'a $p(creature= 1), $m(creature=2 ) and $(creature=3 ) walk in'
-        self.assertEqual(gen.derived_creatures(text, set(), set()), [1, 2, 3])
+        self.assertEqual(gen.derived_creatures(text, set()), [1, 2, 3])
 
-    def test_givers_and_receivers_are_dropped(self):
+    def test_quest_npcs_are_dropped(self):
+        # A creature that gives or receives any quest is someone the item is taken to.
         text = '$(creature=1) sent you to $(creature=2)'
-        self.assertEqual(gen.derived_creatures(text, {1}, {2}), [])
-        self.assertEqual(gen.derived_creatures(text, {1}, set()), [2])
+        self.assertEqual(gen.derived_creatures(text, {1, 2}), [])
+        self.assertEqual(gen.derived_creatures(text, {1}), [2])
+
+    def test_the_housing_deed_names_no_dropper(self):
+        # 6013's text names the Housing Specialist 3090, who receives the Exile deed quest 1177.
+        drops, _spawned = gen.build()
+        self.assertNotIn(6013, [e['quest_id'] for e in drops['drops']])
+        self.assertIn(6013, [u['quest_id'] for u in drops['unplaced']])
 
     def test_repeats_keep_one_id_in_text_order(self):
-        self.assertEqual(gen.derived_creatures('$(creature=2) $(creature=1) $(creature=2)', set(), set()), [2, 1])
+        self.assertEqual(gen.derived_creatures('$(creature=2) $(creature=1) $(creature=2)', set()), [2, 1])
 
 
 if __name__ == '__main__':

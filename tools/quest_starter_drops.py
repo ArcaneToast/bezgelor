@@ -17,8 +17,9 @@ from the best source available:
     snapshot). A dropper that has no spawn anywhere in our spawn data is still listed, but the summary counts
     those quests apart ("placed but no dropper spawns"): the item is named, yet still unobtainable.
   * `derived` - the quest's own text (`Quest2.localizedTextIdText`) names the creature with
-    `$(creature=N)`, minus the quest's givers and receivers (`Creature2` `questIdGiven`/`questIdReceive`),
-    which are the people the item is taken to, not the thing it came from. Several ids are kept; the
+    `$(creature=N)`, minus every creature that gives or receives any quest (`Creature2`
+    `questIdGiven`/`questIdReceive`, or a description marking a quest giver or receiver): those are the people an item is taken to, not the thing it came from
+    (6013's text names the Protostar Housing Specialist 3090, who receives the Exile deed quest 1177). Several ids are kept; the
     creature may have no spawn anywhere (that is a placement question, not this one).
   * none of these - the quest is listed under `unplaced` with the reason.
 
@@ -142,17 +143,29 @@ def spawned_creatures():
 # Starter quests left unplaced on purpose; the reason is added to the generator's `unplaced` text.
 KNOWN_UNPLACED = {
     3895: 'probably cut content: the item (7099) has no dropper on any archived page and no creature in the quest text',
+    6013: "the Dominion housing deed (Settle Nexus Deed); its archived item page lists no source and the quest "
+          "text speaks of Protostar's housing offer, so it most likely arrived by mail",
     9760: "a Shade's Eve holiday gourd, which arrives by mail rather than from a creature",
     9761: "a Shade's Eve holiday gourd, which arrives by mail rather than from a creature",
 }
 
 
-def derived_creatures(text, giver_ids, receiver_ids):
-    """The creatures the text names that are not the quest's givers or receivers, in text order."""
+QUEST_NPC_DESCRIPTION = re.compile(r'Quest (Giver|Receiver)')
+
+
+def described_quest_npcs(creatures):
+    """Creatures whose Creature2 description marks a quest giver or receiver. Many have no
+    questIdGiven/questIdReceive link (3090, 'Q1177 - Quest Receiver - Protostar Housing Specialist');
+    no archived page records one as a dropper."""
+    return {c['ID'] for c in creatures if QUEST_NPC_DESCRIPTION.search(c.get('description') or '')}
+
+
+def derived_creatures(text, quest_npcs):
+    """The creatures the text names that give or receive no quest, in text order."""
     seen = []
     for m in CREATURE.finditer(text or ''):
         cid = int(m.group(1))
-        if cid not in seen and cid not in giver_ids and cid not in receiver_ids:
+        if cid not in seen and cid not in quest_npcs:
             seen.append(cid)
     return seen
 
@@ -164,6 +177,7 @@ def build(texts=None, spawned=None):
     for part in range(1, 5):
         creatures.extend(table('creatures_part%d.json' % part, 'creature2'))
     givers, receivers = relations(creatures)
+    quest_npcs = set().union(*givers.values(), *receivers.values()) | described_quest_npcs(creatures)
     by_item = drop_pages(load('ground_truth/jabbithole_drops.json'))
     by_item_page = item_page_droppers(load('ground_truth/jabbithole_item_drops.json'))
     if spawned is None:
@@ -193,12 +207,11 @@ def build(texts=None, spawned=None):
 
         row = next(q for q in quests if q['ID'] == quest_id)
         text = texts.get(str(row.get('localizedTextIdText')))
-        ids = derived_creatures(text, givers[quest_id], receivers[quest_id])
+        ids = derived_creatures(text, quest_npcs)
         if ids:
-            basis = ('Quest2 %d localizedTextIdText %d names %s; its givers %s and receivers %s are excluded'
+            basis = ('Quest2 %d localizedTextIdText %d names %s; creatures that give or receive a quest are excluded'
                      % (quest_id, row.get('localizedTextIdText', 0),
-                        ', '.join('creature %d' % i for i in ids),
-                        sorted(givers[quest_id]) or 'none', sorted(receivers[quest_id]) or 'none'))
+                        ', '.join('creature %d' % i for i in ids)))
             entries.append({'quest_id': quest_id, 'item_id': item_id, 'creature_ids': ids,
                             'basis': basis, 'provenance': 'derived'})
             continue
@@ -207,9 +220,9 @@ def build(texts=None, spawned=None):
             reason = 'no Jabbithole NPC or item page lists item %d, and Quest2 has no text (localizedTextIdText %d)' % (
                 item_id, row.get('localizedTextIdText', 0))
         else:
-            reason = ('no Jabbithole NPC or item page lists item %d, and the quest text names no creature besides its '
-                      'givers %s and receivers %s' % (item_id, sorted(givers[quest_id]) or 'none',
-                                                      sorted(receivers[quest_id]) or 'none'))
+            reason = ('no Jabbithole NPC or item page lists item %d, and the quest text names no creature that '
+                      'gives or receives no quest (its givers %s and receivers %s)'
+                      % (item_id, sorted(givers[quest_id]) or 'none', sorted(receivers[quest_id]) or 'none'))
         if quest_id in KNOWN_UNPLACED:
             reason += '; ' + KNOWN_UNPLACED[quest_id]
         unplaced.append({'quest_id': quest_id, 'item_id': item_id, 'reason': reason})

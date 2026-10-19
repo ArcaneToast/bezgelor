@@ -101,7 +101,7 @@
     19277,
     22413
    ],
-   "basis": "Quest2 4975 localizedTextIdText 167820 names creature 19277, creature 22413; its givers none and receivers [18435, 21780, 21844] are excluded",
+   "basis": "Quest2 4975 localizedTextIdText 167820 names creature 19277, creature 22413; creatures that give or receive a quest are excluded",
    "provenance": "derived"
   },
   {
@@ -268,21 +268,12 @@
    "provenance": "reference"
   },
   {
-   "quest_id": 6013,
-   "item_id": 17201,
-   "creature_ids": [
-    3090
-   ],
-   "basis": "Quest2 6013 localizedTextIdText 232422 names creature 3090; its givers none and receivers none are excluded",
-   "provenance": "derived"
-  },
-  {
    "quest_id": 6146,
    "item_id": 15521,
    "creature_ids": [
     27358
    ],
-   "basis": "Quest2 6146 localizedTextIdText 238582 names creature 27358; its givers none and receivers [26908] are excluded",
+   "basis": "Quest2 6146 localizedTextIdText 238582 names creature 27358; creatures that give or receive a quest are excluded",
    "provenance": "derived"
   },
   {
@@ -349,7 +340,7 @@
    "creature_ids": [
     28433
    ],
-   "basis": "Quest2 6386 localizedTextIdText 245702 names creature 28433; its givers none and receivers [29531] are excluded",
+   "basis": "Quest2 6386 localizedTextIdText 245702 names creature 28433; creatures that give or receive a quest are excluded",
    "provenance": "derived"
   },
   {
@@ -370,7 +361,7 @@
    "creature_ids": [
     28250
    ],
-   "basis": "Quest2 6510 localizedTextIdText 252742 names creature 28250; its givers none and receivers [29531] are excluded",
+   "basis": "Quest2 6510 localizedTextIdText 252742 names creature 28250; creatures that give or receive a quest are excluded",
    "provenance": "derived"
   },
   {
@@ -388,7 +379,7 @@
    "creature_ids": [
     45654
    ],
-   "basis": "Quest2 6547 localizedTextIdText 255185 names creature 45654; its givers none and receivers [29531] are excluded",
+   "basis": "Quest2 6547 localizedTextIdText 255185 names creature 45654; creatures that give or receive a quest are excluded",
    "provenance": "derived"
   },
   {
@@ -561,7 +552,7 @@
    "creature_ids": [
     39644
    ],
-   "basis": "Quest2 7678 localizedTextIdText 469518 names creature 39644; its givers none and receivers [37860] are excluded",
+   "basis": "Quest2 7678 localizedTextIdText 469518 names creature 39644; creatures that give or receive a quest are excluded",
    "provenance": "derived"
   },
   {
@@ -651,7 +642,7 @@
    "creature_ids": [
     38455
    ],
-   "basis": "Quest2 8088 localizedTextIdText 371068 names creature 38455; its givers none and receivers [40623] are excluded",
+   "basis": "Quest2 8088 localizedTextIdText 371068 names creature 38455; creatures that give or receive a quest are excluded",
    "provenance": "derived"
   },
   {
@@ -660,7 +651,7 @@
    "creature_ids": [
     29978
    ],
-   "basis": "Quest2 8120 localizedTextIdText 376080 names creature 29978; its givers none and receivers [29981] are excluded",
+   "basis": "Quest2 8120 localizedTextIdText 376080 names creature 29978; creatures that give or receive a quest are excluded",
    "provenance": "derived"
   },
   {
@@ -726,7 +717,7 @@
    "creature_ids": [
     53918
    ],
-   "basis": "Quest2 9230 localizedTextIdText 533165 names creature 53918; its givers none and receivers [59722] are excluded",
+   "basis": "Quest2 9230 localizedTextIdText 533165 names creature 53918; creatures that give or receive a quest are excluded",
    "provenance": "derived"
   },
   {
@@ -736,7 +727,7 @@
     52031,
     54239
    ],
-   "basis": "Quest2 9231 localizedTextIdText 533216 names creature 52031, creature 54239; its givers none and receivers [63640] are excluded",
+   "basis": "Quest2 9231 localizedTextIdText 533216 names creature 52031, creature 54239; creatures that give or receive a quest are excluded",
    "provenance": "derived"
   },
   {
@@ -763,7 +754,7 @@
    "creature_ids": [
     56829
    ],
-   "basis": "Quest2 9293 localizedTextIdText 537848 names creature 56829; its givers none and receivers [56885] are excluded",
+   "basis": "Quest2 9293 localizedTextIdText 537848 names creature 56829; creatures that give or receive a quest are excluded",
    "provenance": "derived"
   },
   {
@@ -957,7 +948,7 @@
   {
    "quest_id": 3895,
    "item_id": 7099,
-   "reason": "no Jabbithole NPC or item page lists item 7099, and the quest text names no creature besides its givers none and receivers [11066]; probably cut content: the item (7099) has no dropper on any archived page and no creature in the quest text"
+   "reason": "no Jabbithole NPC or item page lists item 7099, and the quest text names no creature that gives or receives no quest (its givers none and receivers [11066]); probably cut content: the item (7099) has no dropper on any archived page and no creature in the quest text"
   },
   {
    "quest_id": 4123,
@@ -980,29 +971,34 @@
    "reason": "no Jabbithole NPC or item page lists item 12298, and Quest2 has no text (localizedTextIdText 151126)"
   },
   {
+   "quest_id": 6013,
+   "item_id": 17201,
+   "reason": "no Jabbithole NPC or item page lists item 17201, and the quest text names no creature that gives or receives no quest (its givers none and receivers none); the Dominion housing deed (Settle Nexus Deed); its archived item page lists no source and the quest text speaks of Protostar's housing offer, so it most likely arrived by mail"
+  },
+  {
    "quest_id": 6284,
    "item_id": 15987,
-   "reason": "no Jabbithole NPC or item page lists item 15987, and the quest text names no creature besides its givers none and receivers [28060]"
+   "reason": "no Jabbithole NPC or item page lists item 15987, and the quest text names no creature that gives or receives no quest (its givers none and receivers [28060])"
   },
   {
    "quest_id": 6658,
    "item_id": 17391,
-   "reason": "no Jabbithole NPC or item page lists item 17391, and the quest text names no creature besides its givers none and receivers [31156]"
+   "reason": "no Jabbithole NPC or item page lists item 17391, and the quest text names no creature that gives or receives no quest (its givers none and receivers [31156])"
   },
   {
    "quest_id": 7844,
    "item_id": 21360,
-   "reason": "no Jabbithole NPC or item page lists item 21360, and the quest text names no creature besides its givers none and receivers [40159]"
+   "reason": "no Jabbithole NPC or item page lists item 21360, and the quest text names no creature that gives or receives no quest (its givers none and receivers [40159])"
   },
   {
    "quest_id": 7973,
    "item_id": 31668,
-   "reason": "no Jabbithole NPC or item page lists item 31668, and the quest text names no creature besides its givers none and receivers [52017]"
+   "reason": "no Jabbithole NPC or item page lists item 31668, and the quest text names no creature that gives or receives no quest (its givers none and receivers [52017])"
   },
   {
    "quest_id": 7987,
    "item_id": 21452,
-   "reason": "no Jabbithole NPC or item page lists item 21452, and the quest text names no creature besides its givers none and receivers [39775]"
+   "reason": "no Jabbithole NPC or item page lists item 21452, and the quest text names no creature that gives or receives no quest (its givers none and receivers [39775])"
   },
   {
    "quest_id": 8023,
@@ -1017,7 +1013,7 @@
   {
    "quest_id": 8272,
    "item_id": 26877,
-   "reason": "no Jabbithole NPC or item page lists item 26877, and the quest text names no creature besides its givers none and receivers none"
+   "reason": "no Jabbithole NPC or item page lists item 26877, and the quest text names no creature that gives or receives no quest (its givers none and receivers none)"
   },
   {
    "quest_id": 8487,
@@ -1032,27 +1028,27 @@
   {
    "quest_id": 8595,
    "item_id": 26878,
-   "reason": "no Jabbithole NPC or item page lists item 26878, and the quest text names no creature besides its givers none and receivers none"
+   "reason": "no Jabbithole NPC or item page lists item 26878, and the quest text names no creature that gives or receives no quest (its givers none and receivers none)"
   },
   {
    "quest_id": 9581,
    "item_id": 45900,
-   "reason": "no Jabbithole NPC or item page lists item 45900, and the quest text names no creature besides its givers none and receivers [37613]"
+   "reason": "no Jabbithole NPC or item page lists item 45900, and the quest text names no creature that gives or receives no quest (its givers none and receivers [37613])"
   },
   {
    "quest_id": 9582,
    "item_id": 45901,
-   "reason": "no Jabbithole NPC or item page lists item 45901, and the quest text names no creature besides its givers none and receivers [62990]"
+   "reason": "no Jabbithole NPC or item page lists item 45901, and the quest text names no creature that gives or receives no quest (its givers none and receivers [62990])"
   },
   {
    "quest_id": 9760,
    "item_id": 49483,
-   "reason": "no Jabbithole NPC or item page lists item 49483, and the quest text names no creature besides its givers none and receivers [65407]; a Shade's Eve holiday gourd, which arrives by mail rather than from a creature"
+   "reason": "no Jabbithole NPC or item page lists item 49483, and the quest text names no creature that gives or receives no quest (its givers none and receivers [65407]); a Shade's Eve holiday gourd, which arrives by mail rather than from a creature"
   },
   {
    "quest_id": 9761,
    "item_id": 49484,
-   "reason": "no Jabbithole NPC or item page lists item 49484, and the quest text names no creature besides its givers none and receivers [65406]; a Shade's Eve holiday gourd, which arrives by mail rather than from a creature"
+   "reason": "no Jabbithole NPC or item page lists item 49484, and the quest text names no creature that gives or receives no quest (its givers none and receivers [65406]); a Shade's Eve holiday gourd, which arrives by mail rather than from a creature"
   },
   {
    "quest_id": 9793,
@@ -1062,7 +1058,7 @@
   {
    "quest_id": 10609,
    "item_id": 92551,
-   "reason": "no Jabbithole NPC or item page lists item 92551, and the quest text names no creature besides its givers none and receivers [75865]"
+   "reason": "no Jabbithole NPC or item page lists item 92551, and the quest text names no creature that gives or receives no quest (its givers none and receivers [75865])"
   }
  ]
 }
