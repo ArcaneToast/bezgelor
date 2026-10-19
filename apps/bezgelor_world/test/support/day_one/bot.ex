@@ -2276,6 +2276,15 @@ defmodule BezgelorWorld.DayOne.Bot do
       progress >= needed or now_ms() > budget or uses >= 25 ->
         s
 
+      # Without the quest's item no unit can be used with it ("Weapons of War" 4951, item 12635):
+      # none is tried, so none is marked used for the attempts after the item arrives.
+      match?({:item, _}, how) and bag_item(s, elem(how, 1)) == nil ->
+        blocker(s, :quest_item_missing,
+          quest: quest.id,
+          objective: objective.id,
+          detail: "the quest's item #{elem(how, 1)} is not in the bags"
+        )
+
       true ->
         case usable_target(s, quest, objective, ids, used_units(s, quest, objective)) do
           {:error, s} ->
