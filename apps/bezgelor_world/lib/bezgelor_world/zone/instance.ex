@@ -4145,7 +4145,9 @@ defmodule BezgelorWorld.Zone.Instance do
             player_unit(Map.fetch!(state.entities, guid), info)
 
           nil ->
+            # A despawned creature (DespawnUnit, waiting for its respawn) is not in the world.
             case Creatures.get(state.zone_creatures, guid, now) do
+              %{despawned: true} -> nil
               %{entity: _} = creature -> Unit.from_creature(creature)
               nil -> nil
             end

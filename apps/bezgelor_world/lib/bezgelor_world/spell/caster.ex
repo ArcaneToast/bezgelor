@@ -155,6 +155,8 @@ defmodule BezgelorWorld.Spell.Caster do
   # CasterMovement is 0x22 (WildStar64.exe 0x14053e1b0 removes all of a spell's telegraphs
   # for this result only; 0x16 is ItemBad in the client's and NexusForever's lists).
   @cast_result_caster_movement 0x22
+  # TargetUnknown (NexusForever CastResult 0x5A): the unit the cast names is not in the world.
+  @cast_result_target_unknown 0x5A
   @cast_result_spell_no_charges 0xB6
   # CastResult ClientSideInteractionFail (NexusForever CastResult 0x92)
   @cast_result_csi_fail 0x92
@@ -869,6 +871,31 @@ defmodule BezgelorWorld.Spell.Caster do
     step = Enum.at(steps, index)
     last? = index >= length(steps) - 1
 
+    cond do
+      index == 0 and target_gone?(cast, unit, world) ->
+        drop(caster, cast_id, cast, [interrupted(cast_id, @cast_result_target_unknown)])
+
+      true ->
+        execute_paid_step(caster, cast_id, cast, unit, now, world, spell4, steps, index, step, last?)
+    end
+  end
+
+  # The unit the cast was aimed at is no longer in the world (it despawned, left or was removed
+  # while the cast went off): the cast fails with TargetUnknown and none of its effects run, not
+  # even those aimed at the caster (a quest item's QuestAdvanceObjective on the player counted a
+  # Dominion Analyst the railgun had already despawned, Q3769). Without a world lookup (pure
+  # tests) the target is taken as there.
+  defp target_gone?(cast, unit, world) do
+    with id when is_integer(id) and id != 0 <- Map.get(cast, :target_id),
+         false <- id == unit.guid,
+         lookup when is_function(lookup, 1) <- Map.get(world, :unit) do
+      lookup.(id) == nil
+    else
+      _ -> false
+    end
+  end
+
+  defp execute_paid_step(caster, cast_id, cast, unit, now, world, spell4, steps, index, step, last?) do
     case pay(cast, step, unit) do
       {:error, vital} ->
         drop(caster, cast_id, cast, [interrupted(cast_id, Vital.cast_result(vital, Map.get(unit, :class)))])

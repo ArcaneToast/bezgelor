@@ -230,6 +230,33 @@ defmodule BezgelorWorld.Spell.UnitEffectsZoneTest do
     end
   end
 
+  describe "DespawnUnit from an item cast at a unit" do
+    # Q3769 "Up, Up, and Away": the Experimental Loftite Railgun (item 6938, spell 24501) credits
+    # the objective (QuestAdvanceObjective on the caster) and despawns its target 6 s later
+    # (DespawnUnit, targetFlags 2, delayTime 6000), so one Dominion Analyst counts once.
+    @tag timeout: 30_000
+    test "the railgun's target leaves 6 s after the hit, so it cannot count twice", %{zone: zone, w: w} do
+      {:ok, info} = Info.get(3769)
+      save(3769, Enum.map(info.objectives, fn _ -> 0 end))
+      watcher = connection(:watcher)
+      guid = enter(zone, connection(:player))
+      analyst = spawn_creature(w, 20_795, @pos)
+      BezgelorWorld.CreatureViewers.add(analyst, watcher)
+
+      request = %{spell4_id: 24_501, tier: 1, target_id: analyst, client_cast_id: 0, position: @pos}
+      assert :started = Instance.use_item(zone, guid, request, 0, %{})
+      assert eventually(fn -> Enum.at(quest(3769).objectives, 0) == 1 end, 8_000)
+      assert_receive {:watcher, :sent, :server_entity_destroy, _}, 8_000
+      assert Map.get(creature(zone, analyst), :despawned, false)
+
+      # Aimed at the gone analyst again (after the item's 10 s cooldown): no target, no credit.
+      Process.sleep(4_500)
+      _ = Instance.use_item(zone, guid, request, 0, %{})
+      Process.sleep(1_000)
+      assert Enum.at(quest(3769).objectives, 0) == 1
+    end
+  end
+
   describe "RavelSignal" do
     test "the Departures Terminal's activation credits Q10530 and its signal counts as a client-side effect",
          %{zone: zone, w: w} do
