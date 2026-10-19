@@ -25,8 +25,10 @@ defmodule BezgelorWorld.DayOne.Bot do
   # that alters how the bot plays or what it counts, so that runs of different bots are never
   # compared: the levelling pages rank only the runs of the newest revision. Reports without it
   # are older bots. 1: each death counted once (they were counted about twice), and the
-  # Holo-Crypt when something hostile stays beside the body.
-  @revision 1
+  # Holo-Crypt when something hostile stays beside the body. 2: group quests skipped
+  # (group_quests_skipped); spell objectives cast at distinct targets; use objectives keep their
+  # used units across attempts and search past the spawns already searched.
+  @revision 2
 
   @doc "The bot's revision (see the comment above `@revision`)."
   def revision, do: @revision
