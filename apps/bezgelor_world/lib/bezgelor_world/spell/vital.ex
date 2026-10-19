@@ -143,6 +143,21 @@ defmodule BezgelorWorld.Spell.Vital do
         }
   end
 
+  @doc """
+  A Spell4Thresholds row's vital costs (`vitalEnumCostType00/01`,
+  `vitalCostValue00/01`) as `[%{vital, amount}]`: the row's non-zero costs. A
+  threshold stage spends the row's costs when the stage is reached.
+  """
+  @spec threshold_costs(map()) :: [map()]
+  def threshold_costs(row) do
+    for i <- 0..1,
+        vital = Map.get(row, :"vitalEnumCostType0#{i}", 0),
+        vital > 0,
+        amount = Map.get(row, :"vitalCostValue0#{i}", 0),
+        amount > 0,
+        do: %{vital: vital, amount: amount}
+  end
+
   @doc "Can `unit` pay `costs`? `:ok` or `{:error, vital}`."
   @spec check_costs(map(), [map()]) :: :ok | {:error, non_neg_integer()}
   def check_costs(unit, costs) do

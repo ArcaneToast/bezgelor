@@ -103,10 +103,12 @@ defmodule BezgelorWorld.Spell.Caster do
   Costs: Spell4 innate costs (`Vital.costs/1`) are checked when the cast starts
   and spent when it executes (each pulse of a channel, each phase of a
   multiphase cast that runs an effect); an EMM cost spends extra and picks the
-  effects (Mind Burst). Ability charges (`BezgelorWorld.Spell.Charges`) are
-  used when a player starts the cast. Heal, Absorption, ForcedMove,
-  ProxyRandomExclusive, ModifySpellCooldown and Fluff effects are in
-  `BezgelorWorld.Spell.SupportEffects`.
+  effects (Mind Burst). A ChargeRelease stage's Spell4Thresholds row also
+  carries vital costs (`Vital.threshold_costs/1`), checked when the press
+  opens the window and spent as each stage is reached. Ability charges
+  (`BezgelorWorld.Spell.Charges`) are used when a player starts the cast.
+  Heal, Absorption, ForcedMove, ProxyRandomExclusive, ModifySpellCooldown and
+  Fluff effects are in `BezgelorWorld.Spell.SupportEffects`.
 
   Not yet modelled: PressHold, auras (buffs, DoTs, HoTs, crowd control),
   cast prerequisites.
@@ -367,6 +369,7 @@ defmodule BezgelorWorld.Spell.Caster do
     with {:ok, pressed} <- fetch_spell4(request, tier),
          {:ok, spell4} <- mechanic_alternate(pressed, unit, request),
          {:ok, spell4, cast_request, threshold} <- threshold_step(caster, spell4, request, now),
+         :ok <- check_threshold_costs(threshold, unit),
          :ok <- check_not_casting(caster, spell4, cast_request, threshold, now),
          :ok <- check_cast(caster, spell4, cast_request, unit, now) do
       cast_request = Map.put(cast_request, :confirm_cast, confirm_cast?(cast_request, pressed, spell4))
@@ -380,7 +383,7 @@ defmodule BezgelorWorld.Spell.Caster do
       {caster, actions} = start(caster, spell4, cast_request, unit, now, cast_id)
       {caster, charge_actions} = use_charge(caster, spell4, cast_request)
       threshold = with {:open_charge, s, rows} <- threshold, do: {:open_charge, s, rows, cast_request}
-      {caster, threshold_actions} = advance_threshold(caster, threshold, cast_id, now)
+      {caster, threshold_actions} = advance_threshold(caster, threshold, cast_id, unit, now)
       {caster, cancel_actions ++ actions ++ charge_actions ++ threshold_actions}
     else
       # A press while a ChargeRelease spell charges (continuous casting resends
@@ -443,7 +446,7 @@ defmodule BezgelorWorld.Spell.Caster do
         if unit, do: fire_charge(caster, open, unit, now), else: close_threshold(caster, open, now)
 
       %{kind: :charge} = open ->
-        charge_tick(caster, open, now)
+        charge_tick(caster, open, unit, now)
 
       %{expires_at: expires_at} = open when expires_at <= now ->
         close_threshold(caster, open, now)
@@ -459,7 +462,9 @@ defmodule BezgelorWorld.Spell.Caster do
   The player let go of an ability's key (a cast packet with ButtonPressed
   false). A charging ChargeRelease spell of that Spell4Base fires at its
   current stage `@release_grace` ms later, unless a press of it comes first;
-  anything else ignores it (NexusForever ignores releases).
+  anything else ignores it (NexusForever ignores releases). The base is the
+  one the press named (the action bar's, which a Spell Surge alternate does
+  not change), falling back to the cast spell's own base.
 
   The grace is a guard: with continuous casting the client resends a held key
   as press/release pairs about 100 ms apart (seen for Relentless Strikes,
@@ -469,7 +474,7 @@ defmodule BezgelorWorld.Spell.Caster do
   @spec release(t(), non_neg_integer(), map(), integer()) :: {t(), [action()]}
   def release(%__MODULE__{} = caster, spell4_base_id, _unit, now) do
     case Enum.find(caster.thresholds, fn {_id, open} ->
-           Map.get(open, :kind) == :charge and open.spell4.base_spell_id == spell4_base_id
+           Map.get(open, :kind) == :charge and charge_base(open) == spell4_base_id
          end) do
       {id, open} ->
         open = Map.put(open, :release_at, now + @release_grace)
@@ -480,6 +485,12 @@ defmodule BezgelorWorld.Spell.Caster do
       nil ->
         {caster, []}
     end
+  end
+
+  # The Spell4Base a charge was pressed with (the bar's): a Spell Surge
+  # alternate has a base of its own, but the release names the pressed one.
+  defp charge_base(open) do
+    Map.get(open, :base_spell4_id) || Map.get(open.spell4, :base_spell_id)
   end
 
   defp cancel_release(caster, spell4_id) do
@@ -573,13 +584,33 @@ defmodule BezgelorWorld.Spell.Caster do
 
   defp thresholds(_spell4), do: []
 
-  defp advance_threshold(caster, nil, _cast_id, _now), do: {caster, []}
+  # A ChargeRelease press spends its first stage's Spell4Thresholds costs, so it
+  # can't open a window it can't pay for (an innate cost's refusal).
+  defp check_threshold_costs({:open_charge, spell4, [row | _]}, unit) do
+    case Vital.check_costs(unit, Vital.threshold_costs(row)) do
+      :ok -> :ok
+      {:error, vital} -> {:error, Vital.cast_result(vital, Map.get(unit, :class)), spell4.id}
+    end
+  end
+
+  defp check_threshold_costs(_threshold, _unit), do: :ok
+
+  # What reaching a threshold stage costs its caster (nothing without the
+  # caster: a window closed by a timer alone spends no costs).
+  defp spend_threshold_row(nil, _row), do: []
+
+  defp spend_threshold_row(unit, row) do
+    for %{vital: vital, amount: amount} <- Vital.threshold_costs(row),
+        do: {:modify_vital, unit.guid, vital, -amount}
+  end
+
+  defp advance_threshold(caster, nil, _cast_id, _unit, _now), do: {caster, []}
 
   # ChargeRelease (Charged Shot 34718: stages after 0, 1000 and 1400 ms more,
   # 8200 ms at most): the window opens at stage 0 and a timer runs for each
   # later stage and for its end. The client counts the rows as its stages for
   # castMethod 7 and restarts its stage timer on each Update (0x1403bea90).
-  defp advance_threshold(caster, {:open_charge, spell4, rows, request}, cast_id, now) do
+  defp advance_threshold(caster, {:open_charge, spell4, rows, request}, cast_id, unit, now) do
     open = %{
       kind: :charge,
       spell4: spell4,
@@ -588,10 +619,13 @@ defmodule BezgelorWorld.Spell.Caster do
       opened_at: now,
       expires_at: now + spell4.threshold_time,
       request: Map.take(request, [:target_id, :client_cast_id]),
+      base_spell4_id: Map.get(request, :spell4_base_id),
       cast_id: cast_id
     }
 
     caster = hold(caster, cast_id)
+
+    cost_actions = spend_threshold_row(unit, hd(rows))
 
     next_stage =
       case stage_at(open, 1) do
@@ -600,17 +634,18 @@ defmodule BezgelorWorld.Spell.Caster do
       end
 
     {%{caster | thresholds: Map.put(caster.thresholds, spell4.id, open)},
-     [
-       {:to_caster, :server_spell_threshold_start,
-        encode(%ServerSpellThresholdStart{
-          spell4_id: spell4.id,
-          root_spell4_id: spell4.id,
-          server_unique_id: cast_id
-        })}
-     ] ++ next_stage ++ [{:schedule_threshold, spell4.threshold_time, spell4.id}]}
+     cost_actions ++
+       [
+         {:to_caster, :server_spell_threshold_start,
+          encode(%ServerSpellThresholdStart{
+            spell4_id: spell4.id,
+            root_spell4_id: spell4.id,
+            server_unique_id: cast_id
+          })}
+       ] ++ next_stage ++ [{:schedule_threshold, spell4.threshold_time, spell4.id}]}
   end
 
-  defp advance_threshold(caster, {:open, spell4, rows}, cast_id, now) do
+  defp advance_threshold(caster, {:open, spell4, rows}, cast_id, _unit, now) do
     open = %{
       kind: :tap,
       spell4: spell4,
@@ -635,7 +670,7 @@ defmodule BezgelorWorld.Spell.Caster do
   end
 
   # The client shows threshold `index + 1` (stage 2 after the first tap).
-  defp advance_threshold(caster, {:advance, open}, _cast_id, now) do
+  defp advance_threshold(caster, {:advance, open}, _cast_id, _unit, now) do
     index = open.index + 1
 
     update =
@@ -662,7 +697,8 @@ defmodule BezgelorWorld.Spell.Caster do
 
   # Advance a charging window to the stages it has reached by `now`
   # (ServerSpellThresholdUpdate with the stage index; the client shows index + 1).
-  defp charge_tick(caster, open, now) do
+  # Each stage it passes spends that row's costs.
+  defp charge_tick(caster, open, unit, now) do
     index =
       Enum.reduce_while((open.index + 1)..(length(open.rows) - 1)//1, open.index, fn i, acc ->
         case stage_at(open, i) do
@@ -674,6 +710,12 @@ defmodule BezgelorWorld.Spell.Caster do
     if index == open.index do
       {caster, []}
     else
+      cost_actions =
+        for i <- (open.index + 1)..index,
+            row = Enum.at(open.rows, i),
+            action <- spend_threshold_row(unit, row),
+            do: action
+
       open = %{open | index: index}
 
       next =
@@ -683,10 +725,11 @@ defmodule BezgelorWorld.Spell.Caster do
         end
 
       {%{caster | thresholds: Map.put(caster.thresholds, open.spell4.id, open)},
-       [
-         {:to_caster, :server_spell_threshold_update,
-          encode(%ServerSpellThresholdUpdate{spell4_id: open.spell4.id, current_threshold: index})}
-       ] ++ next}
+       cost_actions ++
+         [
+           {:to_caster, :server_spell_threshold_update,
+            encode(%ServerSpellThresholdUpdate{spell4_id: open.spell4.id, current_threshold: index})}
+         ] ++ next}
     end
   end
 
@@ -694,7 +737,7 @@ defmodule BezgelorWorld.Spell.Caster do
   # the root, without a global cooldown of its own: the press had it), then
   # close the window (ThresholdClear + the root's cooldown).
   defp fire_charge(caster, open, unit, now) do
-    {caster, stage_actions} = charge_tick(caster, open, now)
+    {caster, stage_actions} = charge_tick(caster, open, unit, now)
     open = Map.get(caster.thresholds, open.spell4.id, open)
     row = Enum.at(open.rows, open.index)
 
@@ -1581,12 +1624,23 @@ defmodule BezgelorWorld.Spell.Caster do
 
   # A cast the player's client predicted, as the server casts it: from a ClientCastSpell
   # with a client cast id (the handler sets `confirm_cast`), user-initiated, and the very
-  # spell pressed. A threshold tap, a ChargeRelease stage, a Spell Surge alternate or a
-  # proxy is another spell than the one the client made its object for: those get
+  # spell pressed or its class mechanic's alternate (a Spell Surge press casts the surged
+  # spell, but the client's object is still the one it made for the press). A threshold
+  # tap, a ChargeRelease stage or a proxy is another spell than that one: those get
   # ServerSpellStart, as before.
   defp confirm_cast?(request, pressed, spell4) do
     Map.get(request, :confirm_cast, false) == true and Map.get(request, :client_cast_id, 0) > 0 and
-      user_initiated?(request) and not Map.has_key?(request, :spell4_id) and pressed.id == spell4.id
+      user_initiated?(request) and not Map.has_key?(request, :spell4_id) and
+      (pressed.id == spell4.id or spell4.id == mechanic_alternate_id(pressed))
+  end
+
+  # Spell4.spell4IdMechanicAlternateSpell: the spell a class mechanic (Spell
+  # Surge) turns a press into.
+  defp mechanic_alternate_id(spell4) do
+    case Map.get(Store.get_spell4_aura(spell4.id), :spell4IdMechanicAlternateSpell) do
+      id when is_integer(id) and id > 0 -> id
+      _ -> nil
+    end
   end
 
   # Spell4Effects delayTime: the effects land that long after the cast goes off
@@ -1615,8 +1669,7 @@ defmodule BezgelorWorld.Spell.Caster do
 
   defp mechanic_alternate(spell4, unit, %{spell4_base_id: _} = request) do
     with true <- user_initiated?(request),
-         alt when is_integer(alt) and alt > 0 <-
-           Map.get(Store.get_spell4_aura(spell4.id), :spell4IdMechanicAlternateSpell),
+         alt when is_integer(alt) and alt > 0 <- mechanic_alternate_id(spell4),
          true <- Enum.any?(Map.get(unit, :auras, []), &(@spell_surge_group in Store.get_spell4_groups(&1))),
          {:ok, surged} <- Store.get(:spells, alt) do
       {:ok, surged}

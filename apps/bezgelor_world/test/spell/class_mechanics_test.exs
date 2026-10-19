@@ -325,6 +325,32 @@ defmodule BezgelorWorld.Spell.ClassMechanicsTest do
       assert c.thresholds == %{}
     end
 
+    test "a surged press spends its first stage's Spell Power and releases its stage" do
+      # Spell Surge's buff (47439) and 100 Spell Power (vital 19, Resource4).
+      unit = player(7, %{9 => 100.0}) |> Map.put(:auras, [47439])
+
+      {c, actions} = Caster.cast(Caster.new(), %{spell4_base_id: @charged_shot}, unit, 0)
+      Enum.each(actions, &check/1)
+      # 20684's surged version is 34719; its first row (129) costs 25 Spell Power.
+      assert %{kind: :charge, index: 0, spell4: %{id: 34719}} = c.thresholds[34719]
+      assert {:modify_vital, unit.guid, 19, -25} in actions
+
+      # The release names the bar's base (20684), not the surged spell's (20685).
+      {c, [{:schedule_threshold, 200, 34719}]} = Caster.release(c, @charged_shot, unit, 100)
+      {c, actions} = Caster.threshold_expired(c, 34719, unit, 300)
+      Enum.each(actions, &check/1)
+      # Released at once, the first stage fires: row 129's spell.
+      assert stage_casts(c, 34719) == [79679]
+    end
+
+    test "a surged press without the Spell Power is refused and opens no window" do
+      unit = player(7, %{9 => 10.0}) |> Map.put(:auras, [47439])
+
+      {c, actions} = Caster.cast(Caster.new(), %{spell4_base_id: @charged_shot}, unit, 0)
+      assert [{:to_caster, :server_spell_cast_result, _}] = actions
+      assert c.thresholds == %{}
+    end
+
     test "released at once, C1 fires and its ModifySpellCooldown clears the cooldown" do
       target = creature(1, ahead(10.0))
       unit = player(7, %{})

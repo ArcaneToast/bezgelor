@@ -254,6 +254,22 @@ defmodule BezgelorWorld.Spell.AuraEffectsTest do
     assert [<<_::little-32, 43468::little-32, _::binary>>] = for({:to_all, :server_spell_start, bin} <- plain, do: bin)
   end
 
+  test "a surged press is confirmed to the caster, as the press it made an object for" do
+    slinger = player(7, auras: [47439], vitals: %{15 => 1000.0, 9 => 100.0})
+
+    {_c, actions} =
+      Caster.cast(Caster.new(), %{spell4_base_id: 27638, client_cast_id: 7, confirm_cast: true}, slinger, 0)
+
+    # The client's object is the one it made when the player pressed (client id 7),
+    # although the cast is the surged 76002: ConfirmCast binds that object instead of
+    # leaving it pending in a ServerSpellStart's shadow.
+    assert [{:to_caster, :server_spell_confirm_cast, confirm}] =
+             for({:to_caster, :server_spell_confirm_cast, _} = action <- actions, do: action)
+
+    assert <<7::little-32, _server_id::little-32, _::binary>> = confirm
+    refute Enum.any?(actions, &match?({:to_all, :server_spell_start, _}, &1))
+  end
+
   test "Volatile Injection casts its Volatility gain (designed link from its tooltip)" do
     actions = run(%{spell4_base_id: 25951}, player(2))
     assert Enum.any?(auras(actions), fn {_, a} -> a.spell4_id == 78061 and a.periodic.kind == :proxy end)

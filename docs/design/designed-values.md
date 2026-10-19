@@ -249,10 +249,11 @@ Within each area the most gameplay-relevant entries come first.
   margin, re-check, waiting for proxied casts).
 - **A player's own ability press is answered with ServerSpellConfirmCast, not
   ServerSpellStart** (#393): a ClientCastSpell with a client cast id, cast as the
-  very spell pressed, gets ServerSpellConfirmCast to the caster (client id, cast
+  very spell pressed or its class mechanic's alternate (a Spell Surge press), gets
+  ServerSpellConfirmCast to the caster (client id, cast
   id, primary target, position, yaw, initial and telegraph positions) and
-  ServerSpellStart to everyone else. Threshold taps, ChargeRelease stages, Spell
-  Surge alternates, ClientCastSpellContinuous and all other casts keep
+  ServerSpellStart to everyone else. Threshold taps, ChargeRelease stages,
+  ClientCastSpellContinuous and all other casts keep
   ServerSpellStart. Basis: the client makes its own spell object when it sends the
   cast (0x1403988d0 -> 0x140561780, id from its local counter set in 0x14053c500)
   and ConfirmCast binds and starts it (0x1405a4e60 -> 0x14055de80, 0x14053dd00);

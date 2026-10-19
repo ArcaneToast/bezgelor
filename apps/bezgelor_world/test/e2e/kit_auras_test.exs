@@ -239,10 +239,12 @@ defmodule BezgelorWorld.E2E.KitAurasTest do
   defp await_cast(client, n, wanted, deadline, seen) do
     {client, packets} = TestClient.collect(client, 500)
     seen = seen ++ packets
-    # The press's own spell comes as ServerSpellConfirmCast (#393), a surged one as ServerSpellStart.
+    # The press's own spell comes as ServerSpellConfirmCast (#393), and so does a
+    # surged one (the client's object is the one it made for the press, so the
+    # confirmation names the surged spell).
     started =
       for({:server_spell_start, p} <- seen, do: start_spell(p)) ++
-        for({:server_spell_confirm_cast, <<^n::little-32, _::binary>>} <- seen, do: hd(wanted))
+        for({:server_spell_confirm_cast, <<^n::little-32, _::binary>>} <- seen, do: List.last(wanted))
 
     results = for {:server_spell_cast_result, p} <- packets, {^n, _s, r} <- [cast_result(p)], do: r
 
