@@ -667,7 +667,7 @@ Every type's used columns have an entry in the registry (with the data's statist
 | where | kind | ids | issue |
 |---|---|---|---|
 | `apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex:26` | id list attribute `@links` | 26468, 42148, 25951, 78061 | #238 |
-| `apps/bezgelor_world/lib/bezgelor_world/zone/mounts.ex:62` | id list attribute `@riding_spells` | 52539, 80530 | #238 |
+| `apps/bezgelor_world/lib/bezgelor_world/zone/mounts.ex:59` | id list attribute `@riding_spells` | 52539, 80530 | #238 |
 
 ### Client differential
 

@@ -2,7 +2,8 @@ defmodule BezgelorWorld.Zone.Mounts do
   @moduledoc """
   A player's mount in a zone instance, ported from NexusForever's
   `SpellHandler.HandleEffectSummonMount`, `MountEntity`, `VehicleEntity`
-  (PassengerAdd / PassengerRemove) and `Player.Dismount`.
+  (PassengerAdd / PassengerRemove, shared with taxis in
+  `BezgelorWorld.Zone.Vehicles`) and `Player.Dismount`.
 
   The zone keeps the mount in the pilot's player info (`info.mount`); these
   functions build it and the packets, which the instance sends. Outbound items
@@ -36,18 +37,14 @@ defmodule BezgelorWorld.Zone.Mounts do
   alias BezgelorData.Store
 
   alias BezgelorProtocol.Packets.World.{
-    Server089B,
     ServerCombatLog,
     ServerEntityCommand,
     ServerEntityCreate,
-    ServerEntityDestroy,
     ServerEntityFaction,
-    ServerInteractionChange,
-    ServerMovementControl,
-    ServerPathScientistUnitScanParameters,
-    ServerVehiclePassengerAdd,
-    ServerVehiclePassengerRemove
+    ServerMovementControl
   }
+
+  alias BezgelorWorld.Zone.Vehicles
 
   # VehicleSeatType.Pilot, seat 0.
   @pilot 0
@@ -123,39 +120,17 @@ defmodule BezgelorWorld.Zone.Mounts do
     {mount, [{:all, create} | board(mount)]}
   end
 
-  # NexusForever VehicleEntity.PassengerAdd for the pilot.
+  # NexusForever VehicleEntity.PassengerAdd for the pilot (Zone.Vehicles), with
+  # the pilot's movement control of the mount and its faction.
   defp board(mount) do
-    player = mount.owner
-
-    [
-      {:player,
-       %ServerPathScientistUnitScanParameters{unit_id: mount.guid, scan_reward_flags: 0, scannable: true}},
-      {:player, %ServerInteractionChange{unit_id: 0}},
-      {:player, %Server089B{self: player, vehicle: mount.guid, seat_type: @pilot, seat_position: 0}},
-      {:all,
-       %ServerVehiclePassengerAdd{self: mount.guid, seat_type: @pilot, seat_position: 0, unit_id: player}},
+    Vehicles.board(mount.guid, mount.owner, @pilot, 0, [
       {:player, %ServerMovementControl{ticket: 1, immediate: true, unit_id: mount.guid}},
-      {:all, %ServerEntityFaction{unit_id: mount.guid, faction: mount.faction}},
-      # The pilot stands on the mount; while it rides, the server controls
-      # the pilot's own unit, so the pilot is told too.
-      {:all, on_mount_command(mount)}
-    ]
+      {:all, %ServerEntityFaction{unit_id: mount.guid, faction: mount.faction}}
+    ])
   end
 
-  # The pilot's entity commands while it rides: SetPlatform(mount), position
-  # and rotation reset (relative to the mount).
-  defp on_mount_command(mount) do
-    %ServerEntityCommand{
-      guid: mount.owner,
-      time: BezgelorCore.EntityClock.now(),
-      server_controlled: true,
-      commands: [
-        %{type: :set_platform, unit_id: mount.guid},
-        %{type: :set_position, position: {0.0, 0.0, 0.0}, blend: false},
-        %{type: :set_rotation, rotation: {0.0, 0.0, 0.0}, blend: false}
-      ]
-    }
-  end
+  # The pilot's entity commands while it rides: on the mount.
+  defp on_mount_command(mount), do: Vehicles.on_vehicle_command(mount.guid, mount.owner)
 
   @doc """
   The packets that take the pilot off `mount` and remove it (NexusForever
@@ -172,11 +147,8 @@ defmodule BezgelorWorld.Zone.Mounts do
         do: [{:all, combat_log(mount, true)}],
         else: []
 
-    [
-      {:player, %ServerMovementControl{ticket: 1, immediate: true, unit_id: player}},
-      {:all, %ServerVehiclePassengerRemove{self: mount.guid, passenger: player}},
-      {:all, %ServerEntityDestroy{guid: mount.guid}}
-    ] ++
+    [{:player, %ServerMovementControl{ticket: 1, immediate: true, unit_id: player}}] ++
+      Vehicles.leave(mount.guid, player) ++
       log ++
       [
         {:others,
