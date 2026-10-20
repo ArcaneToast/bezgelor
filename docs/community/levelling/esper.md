@@ -6,29 +6,34 @@ Every run of the esper in the day-one test, and what its latest runs did. Only s
 
 ## Current bot in levels 1–15
 
-No runs of the current bot yet.
+Totals across 1 run of the current bot.
+
+| Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
+|---|---:|---:|---|---:|---:|---:|---:|
+| Exile | 1 | 1 | 2 h 52 min | 13 | 194 | 343 | 2.9 h |
+| Dominion | 0 | — | — | — | — | — | — |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
 | 3 | 4 s | 5 s |
-| 4 | 6 min | 13 min |
-| 5 | 14 min | 20 min |
-| 6 | 26 min | 25 min |
-| 7 | 34 min | 30 min |
-| 8 | 51 min | 34 min |
+| 4 | 10 min | 13 min |
+| 5 | 16 min | 20 min |
+| 6 | 20 min | 25 min |
+| 7 | 35 min | 30 min |
+| 8 | 42 min | 34 min |
 | 9 | 1 h 8 min | 44 min |
-| 10 | 1 h 23 min | 59 min |
-| 11 | 1 h 39 min | 1 h 14 min |
-| 12 | 2 h | 1 h 30 min |
-| 13 | 2 h 24 min | 1 h 53 min |
-| 14 | 2 h 47 min | 2 h 10 min |
-| 15 | 3 h 13 min | 2 h 28 min |
+| 10 | 1 h 22 min | 59 min |
+| 11 | 1 h 33 min | 1 h 14 min |
+| 12 | 1 h 46 min | 1 h 30 min |
+| 13 | 2 h 6 min | 1 h 53 min |
+| 14 | 2 h 26 min | 2 h 10 min |
+| 15 | 2 h 52 min | 2 h 28 min |
 
 ## What stopped it
 
-**Exile.** An objective would not count: 32 times (Indigenous Intelligence, By Leaps and Bounds, Local Loftite Discoveries). A quest ability was missing: 3 times (quest 6667). Accept refused: 1 time (Mining Opportunity). A kind of objective the bot can't do yet: 1 time (They're Back!).
+**Exile.** A quest item never arrived: 163 times. An objective would not count: 12 times (By Leaps and Bounds, Support Training: Healing, Weapons of War). No spawn: 3 times (quest 10043). A quest ability was missing: 3 times (quest 6667). Accept refused: 1 time (Mining Opportunity). A teleport failed: 1 time (quest 10043). A kind of objective the bot can't do yet: 1 time (They're Back!).
 
 **Dominion.** An objective would not count: 25 times (Eldan Insecurity, Enter the Station, All In Good Faith). A path mission would not finish: 3 times. A quest ability was missing: 3 times (quest 6918). A kind of objective the bot can't do yet: 2 times (quest 3645, Blinding Light).
 
@@ -38,16 +43,17 @@ No runs of the current bot yet.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Mind Burst | damage | 1107 | 5% | 383807 |
-| Telekinetic Strike | damage | 1718 | 6% | 350751 |
-| Mind Over Body | heal | 804 | 4% | 168144 |
-| Reap | damage | 552 | 4% | 146089 |
-| Telekinetic Strike | damage | 1280 | 7% | 129178 |
-| Concentrated Blade Proxy | damage | 511 | 6% | 93674 |
+| Mind Burst | damage | 887 | 5% | 330760 |
+| Telekinetic Strike | damage | 1360 | 4% | 275903 |
+| Mind Over Body | heal | 864 | 5% | 177077 |
+| Telekinetic Strike | damage | 1359 | 6% | 135441 |
+| Reap | damage | 507 | 4% | 127181 |
+| Concentrated Blade Proxy | damage | 526 | 5% | 92441 |
 | Q6982 - Mechari Detonate - Celestion T2E3 - JGP/DJU | damage | 1 | 0% | 28065 |
-| Crush - Proxy | damage | 175 | 6% | 13720 |
-| Q6975 - GOOP Cannon - Celestion T2E2 - Proxy | damage | 53 | 2% | 6386 |
-| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 31 | 3% | 5844 |
+| Crush - Proxy | damage | 174 | 5% | 13262 |
+| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 29 | 17% | 6403 |
+| Q6975 - GOOP Cannon - Celestion T2E2 - Proxy | damage | 39 | 13% | 5388 |
+| Reverie - 1 Point Proxy | heal | 3 | 0% | 124 |
 
 **Dominion**
 
@@ -65,6 +71,7 @@ No runs of the current bot yet.
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
+| 2026-10-19 | bot 1 | cfbf50ec | Exile | human | strict | 4 h | reached 15 in 2 h 52 min | 15 | 13 | 194 | 31 | [report](../test-reports/day-one-esper-strict-2026-10-19-exile-human-4h-main.md) |
 | 2026-10-17 | older bot | 27912f63 | Exile | human | strict | 4 h | reached 15 in 3 h 13 min | 15 | 40 | 171 | 35 | [report](../test-reports/day-one-esper-strict-2026-10-17-exile-4h-main.md) |
 | 2026-10-17 | older bot | ef304ed4 | Dominion | mechari | strict | 4 h | reached 15 in 2 h 28 min | 15 | 12 | 162 | 31 | [report](../test-reports/day-one-esper-strict-2026-10-17-dominion-mechari-4h-main.md) |
 | 2026-10-14 | older bot | ace437ff | Exile | human | strict | 2 h | stopped at level 11 | 11 | 28 | 102 | 47 | [report](../test-reports/day-one-esper-strict-2026-10-14-exile-rerun-2h-main.md) |
@@ -81,10 +88,11 @@ No runs of the current bot yet.
 
 ## Records
 
-No runs of the current bot, so no records yet.
+* **Best time to 15:** Esper (Exile) on 2026-10-19, in 2 h 52 min. [report](../test-reports/day-one-esper-strict-2026-10-19-exile-human-4h-main.md)
+* **Best level when it never reached 15:** every run of the current bot reached it.
 
 ## What keeps coming back
 
-No runs of the current bot, so nothing has come back yet.
+Nothing has come back in two runs of the current bot yet.
 
 [All classes and their leaderboards](../levelling.md)

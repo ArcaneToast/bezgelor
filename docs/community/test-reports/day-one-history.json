@@ -900,6 +900,29 @@
         178
       ],
       "report": "day-one-medic-strict-2026-10-19-exile-human-4h-main.json"
+    },
+    {
+      "date": "2026-10-19",
+      "commit": "cfbf50ec",
+      "class": "esper",
+      "faction": "Exile",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 14400,
+      "runtime_s": 10363.3,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 13,
+      "quests_completed": 194,
+      "quests_attempted": 206,
+      "blockers": 31,
+      "issues": [
+        102,
+        178
+      ],
+      "report": "day-one-esper-strict-2026-10-19-exile-human-4h-main.json"
     }
   ]
 }
