@@ -1050,6 +1050,28 @@
       "blockers": 10,
       "issues": [],
       "report": "day-one-spellslinger-strict-2026-10-19-dominion-human-4h-bot2.json"
+    },
+    {
+      "date": "2026-10-19",
+      "commit": "eb46f339",
+      "class": "stalker",
+      "faction": "Dominion",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 14400,
+      "runtime_s": 7683.6,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 8,
+      "quests_completed": 182,
+      "quests_attempted": 189,
+      "blockers": 9,
+      "issues": [
+        92
+      ],
+      "report": "day-one-stalker-strict-2026-10-19-dominion-human-4h-bot2.json"
     }
   ]
 }

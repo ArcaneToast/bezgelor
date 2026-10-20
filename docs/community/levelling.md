@@ -119,18 +119,18 @@ The latest round of the current bot, class against class.
 
 | Rank | Class | Exile | Dominion | Deaths | Quests completed |
 |---:|---|---|---|---:|---:|
-| 1 | Spellslinger | not run yet | 15 in 3 h 38 min | 20 | 187 |
-| 2 | Warrior | 15 in 3 h 55 min | not run yet | 32 | 199 |
-| 3 | Engineer | not run yet | not run yet | — | — |
-| 4 | Esper | not run yet | not run yet | — | — |
-| 5 | Medic | not run yet | not run yet | — | — |
-| 6 | Stalker | not run yet | not run yet | — | — |
+| 1 | Stalker | not run yet | 15 in 2 h 8 min | 8 | 182 |
+| 2 | Spellslinger | not run yet | 15 in 3 h 38 min | 20 | 187 |
+| 3 | Warrior | 15 in 3 h 55 min | not run yet | 32 | 199 |
+| 4 | Engineer | not run yet | not run yet | — | — |
+| 5 | Esper | not run yet | not run yet | — | — |
+| 6 | Medic | not run yet | not run yet | — | — |
 
 ### Awards
 
-* **Fastest to 15:** Spellslinger (Dominion), in 3 h 38 min. [report](test-reports/day-one-spellslinger-strict-2026-10-19-dominion-human-4h-bot2.md)
-* **Most kills:** Spellslinger (Dominion), 386 kills. [report](test-reports/day-one-spellslinger-strict-2026-10-19-dominion-human-4h-bot2.md)
-* **Fewest deaths (on a run that reached 15):** Spellslinger (Dominion), 20 deaths. [report](test-reports/day-one-spellslinger-strict-2026-10-19-dominion-human-4h-bot2.md)
+* **Fastest to 15:** Stalker (Dominion), in 2 h 8 min. [report](test-reports/day-one-stalker-strict-2026-10-19-dominion-human-4h-bot2.md)
+* **Most kills:** Stalker (Dominion), 412 kills. [report](test-reports/day-one-stalker-strict-2026-10-19-dominion-human-4h-bot2.md)
+* **Fewest deaths (on a run that reached 15):** Stalker (Dominion), 8 deaths. [report](test-reports/day-one-stalker-strict-2026-10-19-dominion-human-4h-bot2.md)
 * **Quest machine:** Warrior (Exile), 199 quests completed. [report](test-reports/day-one-warrior-strict-2026-10-19-exile-human-4h-bot2.md)
 * **Hardest hitter:** Warrior (Exile), Whirlwind - Damage Proxy - Norm, 393357 damage. [report](test-reports/day-one-warrior-strict-2026-10-19-exile-human-4h-bot2.md)
 * **Healer of the round:** Spellslinger (Dominion), 143924 healing done. [report](test-reports/day-one-spellslinger-strict-2026-10-19-dominion-human-4h-bot2.md)
@@ -141,10 +141,10 @@ The latest round of the current bot, class against class.
 The ability that hit the most times was Quick Draw - Impact Right, with 4754 hits.
 The ability that did the most damage in total was Whirlwind - Damage Proxy - Norm, with 393357 damage.
 The best critical-hit rate was Warrior, at 11% of 8331 hits.
-Torine Lifebringer won the most fights against the bots, 2 of them.
+Yihwa won the most fights against the bots, 5 of them.
 The quest that took longest was Further Analysis, at 19 min (Warrior, Exile).
-The fastest level-up was Warrior (Exile), from level 5 to 6 in 2 min.
-Across these runs: 386 quests completed, 726 creatures killed, 7.6 h played.
+The fastest level-up was Stalker (Dominion), from level 3 to 4 in 2 min.
+Across these runs: 568 quests completed, 1138 creatures killed, 9.7 h played.
 
 ## Levels 15–30
 
