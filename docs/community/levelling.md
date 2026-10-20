@@ -120,9 +120,9 @@ The latest round of the current bot, class against class.
 | Rank | Class | Exile | Dominion | Deaths | Quests completed |
 |---:|---|---|---|---:|---:|
 | 1 | Medic | 15 in 1 h 26 min | 15 in 1 h 24 min | 5 | 370 |
-| 2 | Stalker | not run yet | 15 in 2 h 8 min | 8 | 182 |
-| 3 | Engineer | stopped at 14 | 15 in 2 h 26 min | 48 | 349 |
-| 4 | Esper | 15 in 3 h 4 min | not run yet | 26 | 189 |
+| 2 | Esper | 15 in 3 h 4 min | 15 in 3 h 7 min | 51 | 375 |
+| 3 | Stalker | not run yet | 15 in 2 h 8 min | 8 | 182 |
+| 4 | Engineer | stopped at 14 | 15 in 2 h 26 min | 48 | 349 |
 | 5 | Spellslinger | stopped at 11 | 15 in 3 h 38 min | 63 | 313 |
 | 6 | Warrior | 15 in 3 h 55 min | stopped at 12 | 61 | 319 |
 
@@ -144,7 +144,7 @@ The best critical-hit rate was Warrior, at 9% of 15105 hits.
 Yihwa won the most fights against the bots, 7 of them.
 The quest that took longest was Weapons of War, at 1 h 2 min (Spellslinger, Exile).
 The fastest level-up was Medic (Dominion), from level 6 to 7 in 2 min.
-Across these runs: 1722 quests completed, 3485 creatures killed, 30.1 h played.
+Across these runs: 1908 quests completed, 3879 creatures killed, 33.2 h played.
 
 ## Levels 15–30
 
