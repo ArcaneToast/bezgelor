@@ -116,9 +116,9 @@ The latest round of the current bot, class against class.
 
 | Rank | Class | Exile | Dominion | Deaths | Quests completed |
 |---:|---|---|---|---:|---:|
-| 1 | Spellslinger | 15 in 3 h 31 min | 15 in 3 h 31 min | 61 | 376 |
-| 2 | Medic | 15 in 1 h 25 min | not run yet | 6 | 197 |
-| 3 | Esper | 15 in 2 h 52 min | not run yet | 13 | 194 |
+| 1 | Esper | 15 in 2 h 52 min | 15 in 2 h 37 min | 20 | 375 |
+| 2 | Spellslinger | 15 in 3 h 31 min | 15 in 3 h 31 min | 61 | 376 |
+| 3 | Medic | 15 in 1 h 25 min | not run yet | 6 | 197 |
 | 4 | Stalker | 15 in 3 h 13 min | stopped at 14 | 74 | 353 |
 | 5 | Engineer | stopped at 14 | not run yet | 39 | 193 |
 | 6 | Warrior | not run yet | not run yet | — | — |
@@ -136,12 +136,12 @@ The latest round of the current bot, class against class.
 ### Fun facts from the latest runs
 
 The ability that hit the most times was Ignite, with 9203 hits.
-The ability that did the most damage in total was Pulse Blast - Damage, with 471822 damage.
+The ability that did the most damage in total was Mind Burst, with 650820 damage.
 The best critical-hit rate was Engineer, at 9% of 8629 hits.
 Wrathbone won the most fights against the bots, 10 of them.
 The quest that took longest was Weapons of War, at 34 min (Esper, Exile).
 The fastest level-up was Medic (Exile), from level 5 to 6 in 1 min.
-Across these runs: 1313 quests completed, 2545 creatures killed, 22.6 h played.
+Across these runs: 1494 quests completed, 2912 creatures killed, 25.2 h played.
 
 ## Levels 15–30
 
