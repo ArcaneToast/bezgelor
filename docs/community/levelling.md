@@ -122,7 +122,7 @@ The latest round of the current bot, class against class.
 | 1 | Stalker | not run yet | 15 in 2 h 8 min | 8 | 182 |
 | 2 | Spellslinger | not run yet | 15 in 3 h 38 min | 20 | 187 |
 | 3 | Warrior | 15 in 3 h 55 min | not run yet | 32 | 199 |
-| 4 | Engineer | not run yet | not run yet | — | — |
+| 4 | Engineer | stopped at 14 | not run yet | 40 | 168 |
 | 5 | Esper | not run yet | not run yet | — | — |
 | 6 | Medic | not run yet | not run yet | — | — |
 
@@ -132,19 +132,19 @@ The latest round of the current bot, class against class.
 * **Most kills:** Stalker (Dominion), 412 kills. [report](test-reports/day-one-stalker-strict-2026-10-19-dominion-human-4h-bot2.md)
 * **Fewest deaths (on a run that reached 15):** Stalker (Dominion), 8 deaths. [report](test-reports/day-one-stalker-strict-2026-10-19-dominion-human-4h-bot2.md)
 * **Quest machine:** Warrior (Exile), 199 quests completed. [report](test-reports/day-one-warrior-strict-2026-10-19-exile-human-4h-bot2.md)
-* **Hardest hitter:** Warrior (Exile), Whirlwind - Damage Proxy - Norm, 393357 damage. [report](test-reports/day-one-warrior-strict-2026-10-19-exile-human-4h-bot2.md)
+* **Hardest hitter:** Engineer (Exile), Pulse Blast - Damage, 393489 damage. [report](test-reports/day-one-engineer-strict-2026-10-19-exile-human-4h-bot2.md)
 * **Healer of the round:** Spellslinger (Dominion), 143924 healing done. [report](test-reports/day-one-spellslinger-strict-2026-10-19-dominion-human-4h-bot2.md)
-* **Unluckiest:** Warrior (Exile), 32 deaths. [report](test-reports/day-one-warrior-strict-2026-10-19-exile-human-4h-bot2.md)
+* **Unluckiest:** Engineer (Exile), 40 deaths. [report](test-reports/day-one-engineer-strict-2026-10-19-exile-human-4h-bot2.md)
 
 ### Fun facts from the latest runs
 
 The ability that hit the most times was Quick Draw - Impact Right, with 4754 hits.
-The ability that did the most damage in total was Whirlwind - Damage Proxy - Norm, with 393357 damage.
+The ability that did the most damage in total was Pulse Blast - Damage, with 393489 damage.
 The best critical-hit rate was Warrior, at 11% of 8331 hits.
 Yihwa won the most fights against the bots, 5 of them.
 The quest that took longest was Further Analysis, at 19 min (Warrior, Exile).
 The fastest level-up was Stalker (Dominion), from level 3 to 4 in 2 min.
-Across these runs: 568 quests completed, 1138 creatures killed, 9.7 h played.
+Across these runs: 736 quests completed, 1471 creatures killed, 13.7 h played.
 
 ## Levels 15–30
 

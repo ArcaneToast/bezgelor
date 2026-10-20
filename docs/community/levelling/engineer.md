@@ -10,7 +10,7 @@ Totals across 1 run of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
-| Exile | 1 | 0 | — | 39 | 193 | 362 | 4.0 h |
+| Exile | 1 | 0 | — | 40 | 168 | 333 | 4.0 h |
 | Dominion | 0 | — | — | — | — | — | — |
 
 ## Time to each level
@@ -63,6 +63,7 @@ This run recorded no ability use.
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
 | 2026-10-19 | bot 1 | cfbf50ec | Exile | human | strict | 4 h | stopped at level 14 | 14 | 39 | 193 | 36 | [report](../test-reports/day-one-engineer-strict-2026-10-19-exile-human-4h-main.md) |
+| 2026-10-19 | bot 2 | eb46f339 | Exile | human | strict | 4 h | stopped at level 14 | 14 | 40 | 168 | 21 | [report](../test-reports/day-one-engineer-strict-2026-10-19-exile-human-4h-bot2.md) |
 | 2026-10-19 | older bot | cfbf50ec | Dominion | human | strict | 4 h | reached 15 in 2 h 33 min | 15 | 14 | 183 | 17 | [report](../test-reports/day-one-engineer-strict-2026-10-19-dominion-human-4h-main.md) |
 | 2026-10-16 | older bot | 001bed21 | Exile | human | strict | 4 h | reached 15 in 2 h 46 min | 15 | 78 | 175 | 13 | [report](../test-reports/day-one-engineer-strict-2026-10-16-exile-4h-main.md) |
 | 2026-10-16 | older bot | 001bed21 | Dominion | mechari | strict | 4 h | stopped at level 11 | 11 | 56 | 111 | 10 | [report](../test-reports/day-one-engineer-strict-2026-10-16-dominion-mechari-4h-main.md) |
@@ -74,7 +75,7 @@ This run recorded no ability use.
 ## Records
 
 * **Best time to 15:** no run of the current bot has reached it yet.
-* **Best level when it never reached 15:** 14 (Exile) on 2026-10-19. [report](../test-reports/day-one-engineer-strict-2026-10-19-exile-human-4h-main.md)
+* **Best level when it never reached 15:** 14 (Exile) on 2026-10-19. [report](../test-reports/day-one-engineer-strict-2026-10-19-exile-human-4h-bot2.md)
 
 ## What keeps coming back
 
