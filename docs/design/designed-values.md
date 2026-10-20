@@ -1695,6 +1695,19 @@ and why.
 - **Kill targets and objects to use respawn after 60 s; NPCs don't.** The
   same creature is not placed twice within **40 units** (a creature that is
   both a receiver and a talk target). Status: designed.
+- **A kill target that hides in another unit stands beside that unit's
+  spawns** (2026-10-20, bez-3pc): when a kill objective's
+  `targetGroupIdRewardPane` names creatures besides its targets and those have
+  captured spawns within the objective's markers, the targets stand **2 units**
+  beside them, one per spawn, nearest the first marker first, instead of on the
+  marker's ring. Flush the Ambush (6625): "Kill $m(creature=30600) hiding in
+  $m(creature=31054)", group 3570 = the Suspicious Bushes, 20 spawns 33 to 66
+  units apart in a marker 186 units wide; on the ring the five Bonerazer
+  Ambushers stood within 12 units of each other and were fought four at a time,
+  which killed the level 8 bots and stopped the objective. Basis: the client's
+  quest pane names the bushes as the objective's units; in retail the ambusher
+  came out of the bush the grenade hit, which the server does not script.
+  Status: designed (the ambushers stand beside the bushes from the start).
 - **Faction and level come from Creature2** (`factionId` for both factions;
   the level stat is `maxLevel`, else `minLevel`, else the quest level); display
   id is the first entry of the creature's display group; no outfit. Entity type

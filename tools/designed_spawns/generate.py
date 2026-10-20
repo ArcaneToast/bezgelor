@@ -9,7 +9,9 @@ where the quest says they are, from the client's own tables:
   * receivers: Quest2 WorldLocation2IdReceiver (and the alternate receivers);
   * objective targets: the objective's map markers (QuestObjective
     worldLocationsIdIndicator00-03, WorldLocation2), one per marker, a ring of
-    them around a marker when it needs several;
+    them around a marker when it needs several; a kill target that hides in
+    another unit (the objective's targetGroupIdRewardPane names that unit too)
+    beside that unit's captured spawns within the markers, one per spawn;
   * givers: the receiver location of the quest it is given after (the chain
     rule), else its own quest's receiver location when the giver is the receiver
     too, else the first objective's marker;
@@ -73,6 +75,7 @@ RING_MIN, RING_MAX = 3.0, 12.0   # units from the marker for several spawns on o
 MAX_SPAWNS_PER_OBJECTIVE = 12
 RESPAWN_MS = 60_000              # kill targets and objects to use
 NEARBY = 40.0                    # the same creature isn't placed twice this close
+HIDE_OFFSET = 2.0                # a kill target that hides in another unit stands this far beside it
 PLACE_ATTEMPTS = 24              # ring slots tried before a unit is dropped for want of a free spot
 
 # Creatures of the Combat Training Room (an instanced map, #103): placed by its
@@ -342,6 +345,40 @@ def main():
                 return True
         return False
 
+    def hiding_places(world, o, ids, mk):
+        """Captured spawns, within the objective's markers, of the creatures a kill objective's
+        targets hide in: the objective's targetGroupIdRewardPane names them beside the targets
+        ("Kill $m(creature=30600) hiding in $m(creature=31054)", Flush the Ambush 6625, group
+        3570 = the Suspicious Bushes). Nearest the first marker first."""
+        tg = o.get('targetGroupIdRewardPane', 0)
+        if not tg:
+            return []
+        others = [m for m in dict.fromkeys(members(tg)) if m not in ids]
+        areas = [((m['position0'], m['position1'], m['position2']), m['radius']) for m in mk]
+        found = [(cid, tuple(p)) for cid in others for p in live_in_world[world].get(cid, [])
+                 if any(math.dist(tuple(p), c) <= r for c, r in areas)]
+        first = areas[0][0]
+        return sorted(found, key=lambda e: (math.dist(e[1], first), e[0], e[1]))
+
+    def place_hiding(world, o, role, ids, mk, n, qid, respawn):
+        """A kill objective whose targets hide in other units (`hiding_places`): one target beside
+        each hiding place in turn, rather than a ring on the marker. The ring put the five
+        Bonerazer Ambushers of 6625 within 12 units of each other in a marker 186 units wide,
+        where they were fought four at a time; the bushes stand 33 to 66 units apart. True when
+        the rule applied."""
+        if role != 'kill':
+            return False
+        hides = hiding_places(world, o, ids, mk)
+        if not hides:
+            return False
+        zone = mk[0].get('worldZoneId', 0)
+        for j in range(n):
+            hid, (x, y, z) = hides[j % len(hides)]
+            place_on(world, ids[j % len(ids)], [point_marker((x + HIDE_OFFSET, y, z), 0.0, zone)], 0, 1, qid, role,
+                     'objective %d: beside a spawn of %d it hides in (targetGroupIdRewardPane %d, %s of %d)'
+                     % (o['ID'], hid, o['targetGroupIdRewardPane'], role, n), respawn)
+        return True
+
     def one_pass():
         before = len(out)
         for world in WORLDS:
@@ -401,6 +438,8 @@ def main():
                     count = max(o.get('count', 1), 1) if role != 'talk' else 1
                     n = max(min(count, MAX_SPAWNS_PER_OBJECTIVE), len(ids)) if role != 'talk' else len(ids)
                     respawn = 0 if role == 'talk' else RESPAWN_MS
+                    if mk and place_hiding(world, o, role, ids, mk, n, qid, respawn):
+                        continue
                     for j in range(n):
                         cid = ids[j % len(ids)]
                         if mk:
@@ -598,6 +637,8 @@ def main():
                 count = max(o.get('count', 1), 1) if role != 'talk' else 1
                 n = max(min(count, MAX_SPAWNS_PER_OBJECTIVE), len(ids)) if role != 'talk' else len(ids)
                 respawn = 0 if role == 'talk' else RESPAWN_MS
+                if place_hiding(mk[0]['worldId'], o, role, ids, [m for m in mk if m['worldId'] == mk[0]['worldId']], n, qid, respawn):
+                    continue
                 for j in range(n):
                     cid = ids[j % len(ids)]
                     place_on(mk[j % len(mk)]['worldId'], cid, mk, j, n, qid, role,

@@ -218,6 +218,35 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
     end
   end
 
+  test "kill targets that hide in other units stand beside them, apart (6625: the Bonerazer Ambushers in the Suspicious Bushes)" do
+    # "Kill $m(creature=30600) hiding in $m(creature=31054)": the objective's targetGroupIdRewardPane
+    # (3570) names the bushes. On the marker's ring the five ambushers stood within 12 units of each
+    # other and were fought four at a time (bez-3pc); beside the bushes each is fought alone.
+    {:ok, store} = BezgelorData.Store.get_creature_spawns(51)
+
+    bushes =
+      for s <- store.creature_spawns,
+          s.creature_id == 31_054,
+          do: Enum.map(s.position, &(&1 * 1.0))
+
+    ambushers = Enum.filter(DesignedSpawns.for_world(51), &(&1.creature_id == 30_600))
+
+    assert length(ambushers) == 5
+
+    for a <- ambushers do
+      assert a.label =~ "beside a spawn of 31054 it hides in (targetGroupIdRewardPane 3570"
+
+      assert Enum.any?(bushes, &(distance(&1, a.position) <= 2.5)),
+             "#{inspect(a.position)} beside no bush"
+    end
+
+    # The creatures' aggro reach is 10-20 units: no two ambushers within 20 of each other.
+    for a <- ambushers,
+        b <- ambushers,
+        a != b,
+        do: assert(distance(a.position, b.position) > 20.0)
+  end
+
   test "a top-up places group members without a spawn first (9195: 7 units, unspawned members first)" do
     # TargetGroup 4005 names seven members; only 26919 already had a spawn (one), so the top-up's
     # six units go to the six members that had none, leaving the seventh to the captured spawn.

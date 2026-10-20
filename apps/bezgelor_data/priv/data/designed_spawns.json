@@ -9040,9 +9040,9 @@
    "world_id": 51,
    "creature_id": 30600,
    "position": [
-    1351.532,
-    -897.056,
-    -1916.332
+    1271.971,
+    -906.817,
+    -1906.467
    ],
    "rotation": [
     0.0,
@@ -9057,16 +9057,16 @@
    "respawn_time_ms": 60000,
    "quest_id": 6625,
    "role": "kill",
-   "basis": "objective 10299 marker WorldLocation2 24043 (kill of 5)",
+   "basis": "objective 10299: beside a spawn of 31054 it hides in (targetGroupIdRewardPane 3570, kill of 5)",
    "provenance": "derived"
   },
   {
    "world_id": 51,
    "creature_id": 30600,
    "position": [
-    1351.532,
-    -897.056,
-    -1902.225
+    1294.418,
+    -903.961,
+    -1877.787
    ],
    "rotation": [
     0.0,
@@ -9081,16 +9081,16 @@
    "respawn_time_ms": 60000,
    "quest_id": 6625,
    "role": "kill",
-   "basis": "objective 10299 marker WorldLocation2 24043 (kill of 5)",
+   "basis": "objective 10299: beside a spawn of 31054 it hides in (targetGroupIdRewardPane 3570, kill of 5)",
    "provenance": "derived"
   },
   {
    "world_id": 51,
    "creature_id": 30600,
    "position": [
-    1364.948,
-    -897.056,
-    -1920.691
+    1381.4,
+    -895.088,
+    -1919.342
    ],
    "rotation": [
     0.0,
@@ -9105,16 +9105,16 @@
    "respawn_time_ms": 60000,
    "quest_id": 6625,
    "role": "kill",
-   "basis": "objective 10299 marker WorldLocation2 24043 (kill of 5)",
+   "basis": "objective 10299: beside a spawn of 31054 it hides in (targetGroupIdRewardPane 3570, kill of 5)",
    "provenance": "derived"
   },
   {
    "world_id": 51,
    "creature_id": 30600,
    "position": [
-    1364.948,
-    -897.056,
-    -1897.866
+    1381.942,
+    -899.544,
+    -1982.962
    ],
    "rotation": [
     0.0,
@@ -9129,16 +9129,16 @@
    "respawn_time_ms": 60000,
    "quest_id": 6625,
    "role": "kill",
-   "basis": "objective 10299 marker WorldLocation2 24043 (kill of 5)",
+   "basis": "objective 10299: beside a spawn of 31054 it hides in (targetGroupIdRewardPane 3570, kill of 5)",
    "provenance": "derived"
   },
   {
    "world_id": 51,
    "creature_id": 30600,
    "position": [
-    1373.24,
-    -897.056,
-    -1909.279
+    1448.557,
+    -899.436,
+    -1928.43
    ],
    "rotation": [
     0.0,
@@ -9153,7 +9153,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 6625,
    "role": "kill",
-   "basis": "objective 10299 marker WorldLocation2 24043 (kill of 5)",
+   "basis": "objective 10299: beside a spawn of 31054 it hides in (targetGroupIdRewardPane 3570, kill of 5)",
    "provenance": "derived"
   },
   {
