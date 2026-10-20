@@ -1269,6 +1269,29 @@
         178
       ],
       "report": "day-one-stalker-strict-2026-10-19-exile-human-4h-bot2.json"
+    },
+    {
+      "date": "2026-10-20",
+      "commit": "9aae214e",
+      "class": "spellslinger",
+      "faction": "Exile",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 14400,
+      "runtime_s": 12798.0,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 35,
+      "quests_completed": 185,
+      "quests_attempted": 196,
+      "blockers": 22,
+      "issues": [
+        102,
+        178
+      ],
+      "report": "day-one-spellslinger-strict-2026-10-20-exile-human-4h-bot2b.json"
     }
   ]
 }
