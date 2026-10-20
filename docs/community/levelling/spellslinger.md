@@ -6,12 +6,12 @@ Every run of the spellslinger in the day-one test, and what its latest runs did.
 
 ## Current bot in levels 1–15
 
-Totals across 2 runs of the current bot.
+Totals across 1 run of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
-| Exile | 1 | 1 | 3 h 31 min | 35 | 193 | 347 | 3.5 h |
-| Dominion | 1 | 1 | 3 h 31 min | 26 | 183 | 390 | 3.5 h |
+| Exile | 0 | — | — | — | — | — | — |
+| Dominion | 1 | 1 | 3 h 38 min | 20 | 187 | 386 | 3.6 h |
 
 ## Time to each level
 
@@ -81,6 +81,7 @@ Totals across 2 runs of the current bot.
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
 | 2026-10-19 | bot 1 | cfbf50ec | Exile | human | strict | 4 h | reached 15 in 3 h 31 min | 15 | 35 | 193 | 39 | [report](../test-reports/day-one-spellslinger-strict-2026-10-19-exile-human-4h-main.md) |
 | 2026-10-19 | bot 1 | cfbf50ec | Dominion | human | strict | 4 h | reached 15 in 3 h 31 min | 15 | 26 | 183 | 17 | [report](../test-reports/day-one-spellslinger-strict-2026-10-19-dominion-human-4h-main.md) |
+| 2026-10-19 | bot 2 | eb46f339 | Dominion | human | strict | 4 h | reached 15 in 3 h 38 min | 15 | 20 | 187 | 10 | [report](../test-reports/day-one-spellslinger-strict-2026-10-19-dominion-human-4h-bot2.md) |
 | 2026-10-17 | older bot | 0b5c426d | Exile | human | strict | 4 h | stopped at level 13 | 13 | 242 | 170 | 35 | [report](../test-reports/day-one-spellslinger-strict-2026-10-17-exile-human-4h-main.md) |
 | 2026-10-17 | older bot | 0b5c426d | Dominion | human | strict | 4 h | stopped at level 14 | 14 | 284 | 171 | 30 | [report](../test-reports/day-one-spellslinger-strict-2026-10-17-dominion-human-4h-main.md) |
 | 2026-10-14 | older bot | 11203e63 | Exile | human | strict | 2 h | stopped at level 10 | 10 | 47 | 88 | 43 | [report](../test-reports/day-one-spellslinger-strict-2026-10-14-exile-rerun-2h-main.md) |
@@ -88,7 +89,7 @@ Totals across 2 runs of the current bot.
 
 ## Records
 
-* **Best time to 15:** Spellslinger (Dominion) on 2026-10-19, in 3 h 31 min. [report](../test-reports/day-one-spellslinger-strict-2026-10-19-dominion-human-4h-main.md)
+* **Best time to 15:** Spellslinger (Dominion) on 2026-10-19, in 3 h 38 min. [report](../test-reports/day-one-spellslinger-strict-2026-10-19-dominion-human-4h-bot2.md)
 * **Best level when it never reached 15:** every run of the current bot reached it.
 
 ## What keeps coming back

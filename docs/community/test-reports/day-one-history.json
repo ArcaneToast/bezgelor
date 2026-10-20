@@ -1030,6 +1030,26 @@
         178
       ],
       "report": "day-one-warrior-strict-2026-10-19-exile-human-4h-bot2.json"
+    },
+    {
+      "date": "2026-10-19",
+      "commit": "eb46f339",
+      "class": "spellslinger",
+      "faction": "Dominion",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 14400,
+      "runtime_s": 13099.5,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 20,
+      "quests_completed": 187,
+      "quests_attempted": 193,
+      "blockers": 10,
+      "issues": [],
+      "report": "day-one-spellslinger-strict-2026-10-19-dominion-human-4h-bot2.json"
     }
   ]
 }
