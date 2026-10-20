@@ -399,6 +399,26 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   @doc """
+  A player turned without moving (`BezgelorProtocol.Handler.EntityCommandHandler`): a
+  ClientEntityCommand whose facing came without a SetPosition. `facing` is
+  `{:rotation, rotation}` (SetRotation), `{:face_unit, unit_guid}` (SetRotationFaceUnit:
+  the client keeps facing that unit and sends no SetRotation while it does,
+  WildStar64.exe 0x14046bb00 and 0x1403a25c0) or `{:face_position, position}`
+  (SetRotationFacePosition). The position stays; nothing that watches movement runs.
+  Non-blocking.
+  """
+  @spec player_turned(
+          {non_neg_integer(), instance_id()},
+          non_neg_integer(),
+          {:rotation, Entity.rotation()}
+          | {:face_unit, non_neg_integer()}
+          | {:face_position, Entity.position()}
+        ) :: :ok
+  def player_turned({zone_id, instance_id}, guid, facing) do
+    GenServer.cast(via_tuple(zone_id, instance_id), {:player_turned, guid, facing})
+  end
+
+  @doc """
   The player was carried within this zone by a teleport (`BezgelorProtocol.Teleport`,
   no world change): a move that arrives the way a world entry would (it starts
   disarmed in an Eldan Teleporter pad it lands on).
@@ -1369,11 +1389,15 @@ defmodule BezgelorWorld.Zone.Instance do
     case Map.get(state.entities, guid) do
       # A dead player's movement moves its ghost; its body stays where it died.
       %Entity{type: :player} when ghost != nil ->
-        {:noreply,
-         put_in(state.player_info[guid].ghost, %{ghost | position: position, rotation: rotation})}
+        ghost = %{ghost | position: position, rotation: rotation || ghost.rotation}
+        {:noreply, put_in(state.player_info[guid].ghost, ghost)}
 
       %Entity{type: :player} = entity ->
-        updated = %{entity | position: position, rotation: rotation || entity.rotation}
+        # A SetRotation ends a facing lock on a unit; without one, a locked player
+        # keeps facing its unit from where it is now.
+        state = if rotation, do: set_face_unit(state, guid, nil), else: state
+        rotation = rotation || locked_rotation(state, guid, position) || entity.rotation
+        updated = %{entity | position: position, rotation: rotation}
 
         state = %{
           state
@@ -1406,6 +1430,36 @@ defmodule BezgelorWorld.Zone.Instance do
             else: state
 
         {:noreply, state}
+
+      _ ->
+        {:noreply, state}
+    end
+  end
+
+  def handle_cast({:player_turned, guid, facing}, state) do
+    ghost = get_in(state.player_info, [guid, :ghost])
+
+    case {Map.get(state.entities, guid), facing} do
+      {%Entity{type: :player}, {:rotation, rotation}} when ghost != nil ->
+        {:noreply, put_in(state.player_info[guid].ghost, %{ghost | rotation: rotation})}
+
+      {%Entity{type: :player}, _} when ghost != nil ->
+        {:noreply, state}
+
+      {%Entity{type: :player} = entity, facing} ->
+        # SetRotationFaceUnit locks the facing on its unit; any other facing ends the lock.
+        unit = with {:face_unit, unit} <- facing, do: unit, else: (_ -> nil)
+        state = set_face_unit(state, guid, unit)
+
+        case facing_rotation(state, entity.position, facing) do
+          nil ->
+            {:noreply, state}
+
+          rotation ->
+            state = put_in(state.entities[guid], %{entity | rotation: rotation})
+            # A pilot turns its mount (the client steers the mount).
+            {:noreply, move_mount(state, guid, entity.position, rotation)}
+        end
 
       _ ->
         {:noreply, state}
@@ -4749,6 +4803,57 @@ defmodule BezgelorWorld.Zone.Instance do
 
       _ ->
         state
+    end
+  end
+
+  # A player's facing lock on a unit (SetRotationFaceUnit), until its next SetRotation.
+  defp set_face_unit(state, guid, unit) do
+    case state.player_info[guid] do
+      %{} = info when unit == nil and not is_map_key(info, :face_unit) -> state
+      %{} = info -> put_in(state.player_info[guid], Map.put(info, :face_unit, unit))
+      nil -> state
+    end
+  end
+
+  # The rotation of a player locked on a unit, from `position`; nil without a lock or
+  # when the unit is gone.
+  defp locked_rotation(state, guid, position) do
+    case get_in(state.player_info, [guid, :face_unit]) do
+      nil -> nil
+      unit -> facing_rotation(state, position, {:face_unit, unit})
+    end
+  end
+
+  # A facing resolved to a rotation (yaw first, as `BezgelorCore.Telegraph` reads it)
+  # for a unit standing at `position`.
+  defp facing_rotation(_state, _position, {:rotation, rotation}), do: rotation
+
+  defp facing_rotation(state, position, {:face_unit, unit}) do
+    case unit_position(state, unit) do
+      nil -> nil
+      at -> facing_rotation(state, position, {:face_position, at})
+    end
+  end
+
+  defp facing_rotation(_state, position, {:face_position, {_, _, _} = at}) do
+    if BezgelorCore.Telegraph.distance(position, at) > 0.0,
+      do: {BezgelorCore.Telegraph.angle_to(position, at), 0.0, 0.0},
+      else: nil
+  end
+
+  defp facing_rotation(_state, _position, _facing), do: nil
+
+  # Where a unit of the zone is now (a creature at its current point of its path).
+  defp unit_position(state, guid) do
+    case Creatures.get(state.zone_creatures, guid, now()) do
+      %{entity: %{position: position}} ->
+        position
+
+      _ ->
+        case Map.get(state.entities, guid) do
+          %Entity{position: position} -> position
+          _ -> nil
+        end
     end
   end
 

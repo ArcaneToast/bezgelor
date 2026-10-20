@@ -93,30 +93,62 @@ defmodule BezgelorProtocol.Handler.EntityCommandHandler do
   # While a teleport is pending the player controls nothing (NexusForever
   # SetControl(null)): movement the client still sends is ignored, so it can't
   # overwrite the destination.
+  #
+  # The client sends only the commands whose value changed since its last packet
+  # (its queue drops a command equal to the last one sent in its group,
+  # WildStar64.exe 0x140799e80 / 0x140799880), so turning on the spot sends
+  # SetRotation without SetPosition, and facing a unit (0x14039daf0) a SetRotation
+  # of its own: a packet with only a facing still turns the player.
   defp apply_position(_packet, %{session_data: %{pending_teleport: _}} = state), do: state
 
   defp apply_position(packet, state) do
-    case ClientEntityCommand.position(packet) do
-      nil ->
-        state
+    position = ClientEntityCommand.position(packet)
+    facing = ClientEntityCommand.facing(packet)
+    rotation = with {:rotation, r} <- facing, do: r
 
-      position ->
-        rotation = ClientEntityCommand.rotation(packet)
+    # The zone instance owns the authoritative position; the connection keeps
+    # its own copy for trigger volumes, its creature view and periodic saves.
+    with world_id when not is_nil(world_id) <- state.session_data[:world_id],
+         guid when not is_nil(guid) <- state.session_data[:entity_guid] do
+      zone = {world_id, state.session_data[:instance_id] || 1}
 
-        # The zone instance owns the authoritative position; the connection keeps
-        # its own copy for trigger volumes, its creature view and periodic saves.
-        with world_id when not is_nil(world_id) <- state.session_data[:world_id],
-             guid when not is_nil(guid) <- state.session_data[:entity_guid] do
-          ZoneInstance.player_moved(
-            {world_id, state.session_data[:instance_id] || 1},
-            guid,
-            position,
-            rotation
-          )
-        end
+      cond do
+        position != nil -> ZoneInstance.player_moved(zone, guid, position, rotation)
+        facing != nil -> ZoneInstance.player_turned(zone, guid, facing)
+        true -> :ok
+      end
 
-        MovementHandler.apply_movement(state, position, rotation)
+      # A facing on a unit or a point (SetRotationFaceUnit, SetRotationFacePosition)
+      # beside a SetPosition: the zone resolves it against the new position.
+      if position != nil and match?({kind, _} when kind in [:face_unit, :face_position], facing),
+        do: ZoneInstance.player_turned(zone, guid, facing)
     end
+
+    cond do
+      position != nil -> MovementHandler.apply_movement(state, position, rotation)
+      rotation != nil -> state |> MovementHandler.apply_rotation(rotation) |> note_turn(packet)
+      facing != nil -> note_turn(state, packet)
+      true -> state
+    end
+  end
+
+  # The first facing-only packet of a session, logged at debug with its commands: the
+  # wire evidence that the client turns without a SetPosition.
+  defp note_turn(%{session_data: %{turn_seen: true}} = state, _packet), do: state
+
+  defp note_turn(state, packet) do
+    commands =
+      Enum.map(packet.commands, fn
+        {:other, id} -> id
+        {tag, _} -> tag
+      end)
+
+    Logger.debug(
+      "[EntityCommand] #{state.session_data[:entity_guid]} turned without moving " <>
+        "(#{inspect(ClientEntityCommand.facing(packet))}; commands #{inspect(commands)})"
+    )
+
+    put_in(state, [Access.key(:session_data), :turn_seen], true)
   end
 
   # Relay player movement to other players in the same zone.

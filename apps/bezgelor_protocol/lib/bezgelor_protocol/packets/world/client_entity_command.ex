@@ -26,6 +26,7 @@ defmodule BezgelorProtocol.Packets.World.ClientEntityCommand do
   @set_rotation 14
   @set_rotation_keys 15
   @set_rotation_face_unit 18
+  @set_rotation_face_position 19
   @set_rotation_defaults 21
   @set_scale 22
   @set_state 24
@@ -37,6 +38,8 @@ defmodule BezgelorProtocol.Packets.World.ClientEntityCommand do
   @type command ::
           {:set_position, {float(), float(), float()}}
           | {:set_rotation, {float(), float(), float()}}
+          | {:set_rotation_face_unit, non_neg_integer()}
+          | {:set_rotation_face_position, {float(), float(), float()}}
           | {:other, non_neg_integer()}
 
   @type t :: %__MODULE__{
@@ -68,6 +71,27 @@ defmodule BezgelorProtocol.Packets.World.ClientEntityCommand do
   @spec rotation(t()) :: {float(), float(), float()} | nil
   def rotation(%__MODULE__{commands: commands}), do: last(commands, :set_rotation)
 
+  @doc """
+  The packet's last facing command: `{:rotation, {yaw, pitch, roll}}` (SetRotation),
+  `{:face_unit, unit_id}` (SetRotationFaceUnit) or `{:face_position, {x, y, z}}`
+  (SetRotationFacePosition), or nil. They are one group on the client (its command
+  queue keeps the latest of the group, WildStar64.exe 0x140799e80 with the group
+  table at 0x140b50f70), so the last one is the facing that holds.
+  """
+  @spec facing(t()) ::
+          {:rotation, {float(), float(), float()}}
+          | {:face_unit, non_neg_integer()}
+          | {:face_position, {float(), float(), float()}}
+          | nil
+  def facing(%__MODULE__{commands: commands}) do
+    Enum.reduce(commands, nil, fn
+      {:set_rotation, r}, _ -> {:rotation, r}
+      {:set_rotation_face_unit, id}, _ -> {:face_unit, id}
+      {:set_rotation_face_position, p}, _ -> {:face_position, p}
+      _, acc -> acc
+    end)
+  end
+
   defp last(commands, tag) do
     Enum.reduce(commands, nil, fn
       {^tag, value}, _ -> value
@@ -98,12 +122,26 @@ defmodule BezgelorProtocol.Packets.World.ClientEntityCommand do
     end
   end
 
+  # SetRotationFaceUnit: UnitId uint32, Blend bit.
+  defp read_model(@set_rotation_face_unit, r) do
+    with {:ok, id, r} <- PacketReader.read_uint32(r),
+         {:ok, _blend, r} <- PacketReader.read_bit(r) do
+      {:ok, {:set_rotation_face_unit, id}, r}
+    end
+  end
+
+  # SetRotationFacePosition: Position Vector3, Blend bit.
+  defp read_model(@set_rotation_face_position, r) do
+    with {:ok, v, r} <- read_vector3(r), {:ok, _blend, r} <- PacketReader.read_bit(r) do
+      {:ok, {:set_rotation_face_position, v}, r}
+    end
+  end
+
   # Fixed-size models: {id, bits}
   defp read_model(id, r) when id in [@set_time, @set_platform, @set_state, @set_mode],
     do: skip(id, r, 32)
 
   defp read_model(id, r) when id in [@set_velocity, @set_move], do: skip(id, r, 48 + 1)
-  defp read_model(@set_rotation_face_unit, r), do: skip(@set_rotation_face_unit, r, 32 + 1)
   defp read_model(@set_scale, r), do: skip(@set_scale, r, 16 + 1)
 
   defp read_model(id, r)

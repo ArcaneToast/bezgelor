@@ -81,6 +81,22 @@ defmodule BezgelorProtocol.Handler.MovementHandler do
     end
   end
 
+  @doc """
+  The player turned without moving (a ClientEntityCommand with a SetRotation and no
+  SetPosition): only the connection's copy of its facing changes, so the next periodic
+  save and the creature view use it. Nothing that depends on position runs.
+  """
+  @spec apply_rotation(map(), {float(), float(), float()}) :: map()
+  def apply_rotation(state, rotation) do
+    case state.session_data[:entity] do
+      %{} = entity ->
+        put_in(state, [Access.key(:session_data), :entity], %{entity | rotation: rotation})
+
+      _ ->
+        state
+    end
+  end
+
   # The event stream's debug tier: a position sample at most every 2 s while the
   # character's debug recording is on (one :persistent_term read otherwise).
   @debug_sample_ms 2_000

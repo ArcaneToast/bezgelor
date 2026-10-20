@@ -73,6 +73,71 @@ defmodule BezgelorProtocol.Packets.World.ClientEntityCommandTest do
     assert ClientEntityCommand.position(packet) == {1.0, 2.0, 3.0}
   end
 
+  # Turning on the spot: the client's queue drops the unchanged SetPosition
+  # (WildStar64.exe 0x140799e80), so the packet is SetTime + SetRotation, 26 bytes
+  # (8 + ceil((37 + 102) / 8)) - the size seen in the dev log right before the misses
+  # of bez-vnq.
+  defp turn_payload(rotation) do
+    PacketWriter.new()
+    |> PacketWriter.write_uint32(77)
+    |> PacketWriter.write_uint32(2)
+    |> PacketWriter.write_bits(0, 5)
+    |> PacketWriter.write_uint32(77)
+    |> PacketWriter.write_bits(14, 5)
+    |> vec3(rotation)
+    |> PacketWriter.write_bits(0, 1)
+    |> PacketWriter.flush_bits()
+    |> PacketWriter.to_binary()
+  end
+
+  test "a turn on the spot carries a facing and no position" do
+    payload = turn_payload({1.25, 0.0, 0.0})
+    assert byte_size(payload) == 26
+
+    {:ok, packet} = ClientEntityCommand.read(payload)
+    assert packet.complete
+    assert ClientEntityCommand.position(packet) == nil
+    assert ClientEntityCommand.rotation(packet) == {1.25, 0.0, 0.0}
+    assert ClientEntityCommand.facing(packet) == {:rotation, {1.25, 0.0, 0.0}}
+  end
+
+  test "SetRotationFaceUnit and SetRotationFacePosition decode, and the last facing holds" do
+    payload =
+      PacketWriter.new()
+      |> PacketWriter.write_uint32(5)
+      |> PacketWriter.write_uint32(3)
+      # SetRotation, then SetRotationFaceUnit (unit id, blend)
+      |> PacketWriter.write_bits(14, 5)
+      |> vec3({0.5, 0.0, 0.0})
+      |> PacketWriter.write_bits(0, 1)
+      |> PacketWriter.write_bits(18, 5)
+      |> PacketWriter.write_uint32(0x4000_0123)
+      |> PacketWriter.write_bits(1, 1)
+      # SetState after it still decodes (the face-unit model is 33 bits)
+      |> PacketWriter.write_bits(24, 5)
+      |> PacketWriter.write_uint32(0x02)
+      |> PacketWriter.flush_bits()
+      |> PacketWriter.to_binary()
+
+    {:ok, packet} = ClientEntityCommand.read(payload)
+    assert packet.complete
+    assert ClientEntityCommand.facing(packet) == {:face_unit, 0x4000_0123}
+
+    face_position =
+      PacketWriter.new()
+      |> PacketWriter.write_uint32(5)
+      |> PacketWriter.write_uint32(1)
+      |> PacketWriter.write_bits(19, 5)
+      |> vec3({10.0, 2.0, -30.0})
+      |> PacketWriter.write_bits(0, 1)
+      |> PacketWriter.flush_bits()
+      |> PacketWriter.to_binary()
+
+    {:ok, packet} = ClientEntityCommand.read(face_position)
+    assert packet.complete
+    assert ClientEntityCommand.facing(packet) == {:face_position, {10.0, 2.0, -30.0}}
+  end
+
   test "relay continues the client's commands at bit 71 of ServerEntityCommand" do
     payload = movement_payload({10.0, 20.0, 30.0}, {0.5, 0.0, 0.0})
     {:ok, packet} = ClientEntityCommand.read(payload)
