@@ -124,7 +124,7 @@ The latest round of the current bot, class against class.
 | 3 | Esper | 15 in 3 h 4 min | 15 in 3 h 7 min | 51 | 375 |
 | 4 | Spellslinger | 15 in 3 h 33 min | 15 in 3 h 38 min | 55 | 372 |
 | 5 | Engineer | stopped at 14 | 15 in 2 h 26 min | 48 | 349 |
-| 6 | Warrior | stopped at 14 | stopped at 12 | 75 | 292 |
+| 6 | Warrior | stopped at 14 | stopped at 12 | 68 | 298 |
 
 ### Awards
 
@@ -140,11 +140,11 @@ The latest round of the current bot, class against class.
 
 The ability that hit the most times was Ignite, with 8783 hits.
 The ability that did the most damage in total was Pulse Blast - Damage, with 817085 damage.
-The best critical-hit rate was Warrior, at 9% of 14988 hits.
+The best critical-hit rate was Warrior, at 9% of 14334 hits.
 Augmented Slateform Charger won the most fights against the bots, 8 of them.
-The quest that took longest was Kill Them All... for Science, at 42 min (Warrior, Dominion).
+The quest that took longest was Kill Them All... for Science, at 37 min (Warrior, Dominion).
 The fastest level-up was Stalker (Exile), from level 5 to 6 in 2 min.
-Across these runs: 2130 quests completed, 4307 creatures killed, 36.6 h played.
+Across these runs: 2136 quests completed, 4325 creatures killed, 36.6 h played.
 
 ## Levels 15–30
 

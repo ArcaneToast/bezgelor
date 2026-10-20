@@ -6,35 +6,35 @@ Every run of the warrior in the day-one test, and what its latest runs did. Only
 
 ## Current bot in levels 1–15
 
-Totals across 3 runs of the current bot.
+Totals across 4 runs of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
 | Exile | 2 | 1 | 3 h 55 min | 78 | 371 | 654 | 7.9 h |
-| Dominion | 1 | 0 | — | 29 | 120 | 275 | 4.0 h |
+| Dominion | 2 | 0 | — | 51 | 246 | 568 | 8.0 h |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
 | 3 | 4 s | 6 s |
-| 4 | 10 min | 3 min |
-| 5 | 16 min | 18 min |
-| 6 | 19 min | 28 min |
-| 7 | 31 min | 31 min |
-| 8 | 36 min | 36 min |
-| 9 | 47 min | 42 min |
-| 10 | 1 h 1 min | 59 min |
-| 11 | 1 h 14 min | 1 h 18 min |
-| 12 | 1 h 40 min | 1 h 37 min |
-| 13 | 2 h 42 min | 2 h 29 min |
+| 4 | 10 min | 4 min |
+| 5 | 16 min | 21 min |
+| 6 | 19 min | 31 min |
+| 7 | 31 min | 34 min |
+| 8 | 36 min | 40 min |
+| 9 | 47 min | 47 min |
+| 10 | 1 h 1 min | 1 h 1 min |
+| 11 | 1 h 14 min | 1 h 53 min |
+| 12 | 1 h 40 min | 3 h 24 min |
+| 13 | 2 h 42 min | — |
 | 14 | 3 h 45 min | — |
 
 ## What stopped it
 
 **Exile.** An objective would not count: 12 times (By Leaps and Bounds, Weapons of War, Moodoo Voodoo). A quest item never arrived: 12 times (quest 4951, quest 3769, quest 4743). No live target: 3 times (quest 4987). A quest ability was missing: 3 times (quest 6667). A kind of objective the bot can't do yet: 1 time (They're Back!).
 
-**Dominion.** An objective would not count: 16 times (The Face of Justice, WANTED: Unbound Hydroguard [GROUP 2+], WANTED: Chompy the Devourer [GROUP 2+]). A quest ability was missing: 3 times (quest 6918). A kind of objective the bot can't do yet: 2 times (quest 3645, Blinding Light). Turn in refused: 1 time (Scientific Method).
+**Dominion.** An objective would not count: 3 times (The Face of Justice, Fragments of the Past). Turn in refused: 1 time (Power It Up).
 
 ## Abilities
 
@@ -65,26 +65,27 @@ Totals across 3 runs of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Whirlwind - Damage Proxy - Norm | damage | 2354 | 11% | 366211 |
-| Shield Burst | damage | 454 | 12% | 74361 |
-| Menacing Strike | damage | 1545 | 10% | 72423 |
-| Rampage - Wound L2R | damage | 342 | 8% | 54083 |
-| Relentless Strikes - Damage 1 | damage | 466 | 11% | 52948 |
-| Relentless Strikes - Damage 1 | damage | 622 | 8% | 33492 |
-| Relentless Strikes - Damage 2 | damage | 277 | 7% | 30916 |
-| Relentless Strikes - Damage 2 | damage | 589 | 8% | 30498 |
-| Leap - AE Damage | damage | 283 | 14% | 29348 |
-| Relentless Strikes - Damage 2 | damage | 486 | 11% | 23311 |
-| Kick | damage | 307 | 9% | 13862 |
-| Relentless Strikes - Damage 2 | damage | 116 | 11% | 12478 |
-| Atomic Surge | damage | 155 | 11% | 4396 |
-| Atomic Surge | damage | 361 | 11% | 2474 |
+| Whirlwind - Damage Proxy - Norm | damage | 1974 | 8% | 282981 |
+| Menacing Strike | damage | 932 | 9% | 44588 |
+| Rampage - Wound L2R | damage | 276 | 10% | 40595 |
+| Shield Burst | damage | 251 | 10% | 39046 |
+| Relentless Strikes - Damage 1 | damage | 617 | 9% | 33574 |
+| Relentless Strikes - Damage 2 | damage | 585 | 5% | 29804 |
+| Relentless Strikes - Damage 2 | damage | 490 | 7% | 23302 |
+| Relentless Strikes - Damage 1 | damage | 210 | 5% | 22637 |
+| Relentless Strikes - Damage 2 | damage | 165 | 8% | 18036 |
+| Leap - AE Damage | damage | 189 | 7% | 15630 |
+| Kick | damage | 248 | 10% | 10320 |
+| Relentless Strikes - Damage 2 | damage | 34 | 3% | 3704 |
+| Atomic Surge | damage | 46 | 9% | 1268 |
+| Atomic Surge | damage | 103 | 8% | 695 |
 
 ## History
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
 | 2026-10-20 | bot 2 | 9aae214e | Exile | human | strict | 4 h | stopped at level 14 | 14 | 46 | 172 | 19 | [report](../test-reports/day-one-warrior-strict-2026-10-20-exile-human-4h-bot2b.md) |
+| 2026-10-20 | bot 2 | 9aae214e | Dominion | human | strict | 4 h | stopped at level 12 | 12 | 22 | 126 | 4 | [report](../test-reports/day-one-warrior-strict-2026-10-20-dominion-human-4h-bot2b.md) |
 | 2026-10-19 | bot 1 | cfbf50ec | Exile | human | strict | 4 h | stopped at level 13 | 13 | 43 | 171 | 36 | [report](../test-reports/day-one-warrior-strict-2026-10-19-exile-human-4h-main.md) |
 | 2026-10-19 | bot 2 | eb46f339 | Exile | human | strict | 4 h | reached 15 in 3 h 55 min | 15 | 32 | 199 | 21 | [report](../test-reports/day-one-warrior-strict-2026-10-19-exile-human-4h-bot2.md) |
 | 2026-10-19 | bot 1 | cfbf50ec | Dominion | human | strict | 4 h | stopped at level 13 | 13 | 30 | 147 | 20 | [report](../test-reports/day-one-warrior-strict-2026-10-19-dominion-human-4h-main.md) |
@@ -114,9 +115,11 @@ Totals across 3 runs of the current bot.
 | an objective would not count | Automated Demolition | 2 |
 | an objective would not count | By Leaps and Bounds | 2 |
 | an objective would not count | Fiery Vengeance | 2 |
+| an objective would not count | Fragments of the Past | 2 |
 | an objective would not count | Invasive Intelligence | 2 |
 | an objective would not count | Moodoo Voodoo | 2 |
 | an objective would not count | Rummage for Clues | 2 |
+| an objective would not count | The Face of Justice | 2 |
 | an objective would not count | Up, Up, and Away | 2 |
 | an objective would not count | Weapons of War | 2 |
 | a quest item never arrived | quest 3769 | 2 |
