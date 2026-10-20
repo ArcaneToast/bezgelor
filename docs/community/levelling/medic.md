@@ -6,36 +6,36 @@ Every run of the medic in the day-one test, and what its latest runs did. Only s
 
 ## Current bot in levels 1–15
 
-Totals across 3 runs of the current bot.
+Totals across 4 runs of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
 | Exile | 2 | 2 | 1 h 24 min | 7 | 376 | 694 | 2.8 h |
-| Dominion | 1 | 1 | 1 h 24 min | 3 | 182 | 399 | 1.4 h |
+| Dominion | 2 | 2 | 1 h 26 min | 9 | 368 | 786 | 2.9 h |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
-| 3 | 5 s | 6 s |
+| 3 | 5 s | 7 s |
 | 4 | 6 min | 2 min |
 | 5 | 9 min | 10 min |
 | 6 | 11 min | 19 min |
 | 7 | 19 min | 22 min |
 | 8 | 23 min | 25 min |
-| 9 | 32 min | 29 min |
-| 10 | 38 min | 37 min |
+| 9 | 32 min | 30 min |
+| 10 | 38 min | 36 min |
 | 11 | 43 min | 45 min |
-| 12 | 50 min | 52 min |
-| 13 | 1 h | 1 h 6 min |
-| 14 | 1 h 11 min | 1 h 16 min |
-| 15 | 1 h 21 min | 1 h 27 min |
+| 12 | 50 min | 53 min |
+| 13 | 1 h | 1 h 4 min |
+| 14 | 1 h 11 min | 1 h 15 min |
+| 15 | 1 h 21 min | 1 h 28 min |
 
 ## What stopped it
 
 **Exile.** A quest item never arrived: 15 times (quest 4951, quest 3769, quest 4743). An objective would not count: 12 times (By Leaps and Bounds, Support Training: Healing, Weapons of War). A quest ability was missing: 3 times (quest 6667). No heal to hand: 1 time. A kind of objective the bot can't do yet: 1 time (They're Back!).
 
-**Dominion.** An objective would not count: 9 times (The Face of Justice, WANTED: Chompy the Devourer [GROUP 2+], Fragments of the Past). A kind of objective the bot can't do yet: 2 times (quest 3645, Blinding Light).
+**Dominion.** An objective would not count: 6 times (Skeech Incursion , The Face of Justice, Fragments of the Past). A kind of objective the bot can't do yet: 2 times (quest 3645, Blinding Light).
 
 ## Abilities
 
@@ -67,28 +67,29 @@ Totals across 3 runs of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Gamma Rays | damage | 1559 | 5% | 197246 |
-| Atomize | damage | 544 | 5% | 99679 |
-| Devastator Probes - T. Detonate | damage | 483 | 5% | 84677 |
-| Devastator Probes - T. Detonate | damage | 422 | 4% | 74169 |
-| Discharge | damage | 1466 | 5% | 71103 |
-| Devastator Probes - T. Detonate | damage | 391 | 5% | 68771 |
-| Devastator Probes - T. Detonate | damage | 351 | 6% | 63022 |
-| Gamma Rays - Left Line | damage | 472 | 6% | 60300 |
-| Gamma Rays - Right Line | damage | 458 | 4% | 58204 |
-| Devastator Probes - T. Detonate | damage | 291 | 5% | 52386 |
-| Fissure - Proxy | damage | 510 | 6% | 48373 |
-| Discharge | damage | 1059 | 3% | 27356 |
-| Mending Probes - HoT | heal | 694 | 5% | 22036 |
-| Crisis Wave | heal | 101 | 10% | 21336 |
-| Paralytic Surge | damage | 272 | 5% | 19549 |
-| Emission | heal | 72 | 6% | 3414 |
+| Gamma Rays | damage | 1552 | 5% | 197084 |
+| Atomize | damage | 535 | 6% | 99771 |
+| Devastator Probes - T. Detonate | damage | 441 | 4% | 78820 |
+| Discharge | damage | 1455 | 5% | 71826 |
+| Devastator Probes - T. Detonate | damage | 391 | 6% | 70237 |
+| Devastator Probes - T. Detonate | damage | 357 | 4% | 63781 |
+| Gamma Rays - Left Line | damage | 472 | 6% | 59800 |
+| Gamma Rays - Right Line | damage | 462 | 3% | 57844 |
+| Devastator Probes - T. Detonate | damage | 286 | 5% | 52530 |
+| Devastator Probes - T. Detonate | damage | 232 | 7% | 43595 |
+| Fissure - Proxy | damage | 453 | 6% | 43517 |
+| Discharge | damage | 1069 | 6% | 27984 |
+| Paralytic Surge | damage | 272 | 6% | 19608 |
+| Mending Probes - HoT | heal | 630 | 5% | 17565 |
+| Crisis Wave | heal | 82 | 5% | 15266 |
+| Emission | heal | 39 | 8% | 1575 |
 
 ## History
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
 | 2026-10-20 | bot 2 | 9aae214e | Exile | human | strict | 4 h | reached 15 in 1 h 21 min | 15 | 5 | 188 | 20 | [report](../test-reports/day-one-medic-strict-2026-10-20-exile-human-4h-bot2b.md) |
+| 2026-10-20 | bot 2 | 9aae214e | Dominion | human | strict | 4 h | reached 15 in 1 h 28 min | 15 | 6 | 186 | 8 | [report](../test-reports/day-one-medic-strict-2026-10-20-dominion-human-4h-bot2b.md) |
 | 2026-10-19 | bot 1 | cfbf50ec | Exile | human | strict | 4 h | reached 15 in 1 h 25 min | 15 | 6 | 197 | 28 | [report](../test-reports/day-one-medic-strict-2026-10-19-exile-human-4h-main.md) |
 | 2026-10-19 | bot 2 | eb46f339 | Exile | human | strict | 4 h | reached 15 in 1 h 26 min | 15 | 2 | 188 | 19 | [report](../test-reports/day-one-medic-strict-2026-10-19-exile-human-4h-bot2.md) |
 | 2026-10-19 | bot 1 | cfbf50ec | Dominion | human | strict | 4 h | reached 15 in 1 h 27 min | 15 | 3 | 182 | 11 | [report](../test-reports/day-one-medic-strict-2026-10-19-dominion-human-4h-main.md) |
@@ -110,9 +111,13 @@ Totals across 3 runs of the current bot.
 | an objective would not count | By Leaps and Bounds | 2 |
 | an objective would not count | Fiery Vengeance | 2 |
 | an objective would not count | Following Orders | 2 |
+| an objective would not count | Fragments of the Past | 2 |
 | an objective would not count | Invasive Intelligence | 2 |
+| an objective would not count | Lost in Translation | 2 |
 | an objective would not count | Moodoo Voodoo | 2 |
+| an objective would not count | Skeech Incursion | 2 |
 | an objective would not count | Support Training: Healing | 2 |
+| an objective would not count | The Face of Justice | 2 |
 | an objective would not count | Up, Up, and Away | 2 |
 | an objective would not count | Weapons of War | 2 |
 | a quest item never arrived | quest 3769 | 2 |
@@ -121,6 +126,8 @@ Totals across 3 runs of the current bot.
 | a quest item never arrived | quest 4951 | 2 |
 | a quest item never arrived | quest 4982 | 2 |
 | a quest ability was missing | quest 6667 | 2 |
+| a kind of objective the bot can't do yet | Blinding Light | 2 |
 | a kind of objective the bot can't do yet | They're Back! | 2 |
+| a kind of objective the bot can't do yet | quest 3645 | 2 |
 
 [All classes and their leaderboards](../levelling.md)
