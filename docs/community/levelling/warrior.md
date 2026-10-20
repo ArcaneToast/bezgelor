@@ -6,7 +6,12 @@ Every run of the warrior in the day-one test, and what its latest runs did. Only
 
 ## Current bot in levels 1–15
 
-No runs of the current bot yet.
+Totals across 1 run of the current bot.
+
+| Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
+|---|---:|---:|---|---:|---:|---:|---:|
+| Exile | 1 | 0 | — | 43 | 171 | 317 | 4.0 h |
+| Dominion | 0 | — | — | — | — | — | — |
 
 ## Time to each level
 
@@ -14,22 +19,22 @@ No runs of the current bot yet.
 |---:|---:|---:|
 | 1 | — | 3 s |
 | 2 | — | 5 min |
-| 3 | 3 s | 6 min |
-| 4 | 8 min | 11 min |
-| 5 | 14 min | 24 min |
-| 6 | 20 min | 33 min |
-| 7 | 34 min | 37 min |
-| 8 | 41 min | 43 min |
-| 9 | 56 min | 58 min |
-| 10 | 1 h 21 min | 1 h 19 min |
-| 11 | 1 h 32 min | 1 h 33 min |
-| 12 | — | 2 h 8 min |
-| 13 | — | 2 h 39 min |
+| 3 | 4 s | 6 min |
+| 4 | 10 min | 11 min |
+| 5 | 17 min | 24 min |
+| 6 | 19 min | 33 min |
+| 7 | 32 min | 37 min |
+| 8 | 37 min | 43 min |
+| 9 | 47 min | 58 min |
+| 10 | 1 h 12 min | 1 h 19 min |
+| 11 | 1 h 24 min | 1 h 33 min |
+| 12 | 1 h 40 min | 2 h 8 min |
+| 13 | 2 h 40 min | 2 h 39 min |
 | 14 | — | 3 h 7 min |
 
 ## What stopped it
 
-**Exile.** An objective would not count: 16 times (Deadstar Annihilation, By Leaps and Bounds, Support Training: Tanking). No live target: 9 times (quest 4952, quest 3765). No spawn: 9 times (quest 3780, quest 10070). Quest not achieved: 8 times (The Protectors of Celestion, WANTED: Grevitch the Gruesome [GROUP 2+], DRED Reckoning). A teleport failed: 4 times (quest 10070). A quest ability was missing: 3 times (quest 6667). Accept refused: 1 time (Mining Opportunity).
+**Exile.** A quest item never arrived: 170 times. An objective would not count: 15 times (By Leaps and Bounds, Support Training: Tanking, Weapons of War). No spawn: 3 times (quest 10070). A quest ability was missing: 3 times (quest 6667). A teleport failed: 2 times (quest 10070). Accept refused: 1 time (Mining Opportunity). Turn in refused: 1 time (Rummage for Clues). A kind of objective the bot can't do yet: 1 time (They're Back!).
 
 **Dominion.** An objective would not count: 12 times (WANTED: Unbound Hydroguard [GROUP 2+], WANTED: Chompy the Devourer [GROUP 2+], The Sunken Temple [GROUP 2+]). Action set refused: 6 times. A teleport failed: 5 times. A kind of objective the bot can't do yet: 1 time (Blinding Light).
 
@@ -37,7 +42,25 @@ No runs of the current bot yet.
 
 **Exile**
 
-This run recorded no ability use.
+| Spell | Kind | Hits | Crit rate | Total |
+|---|---|---:|---:|---:|
+| Whirlwind - Damage Proxy - Norm | damage | 2719 | 10% | 368712 |
+| Shield Burst | damage | 472 | 8% | 71435 |
+| Menacing Strike | damage | 1409 | 9% | 62005 |
+| Rampage - Wound L2R | damage | 326 | 11% | 46073 |
+| Relentless Strikes - Damage 1 | damage | 369 | 12% | 39793 |
+| Relentless Strikes - Damage 1 | damage | 672 | 11% | 35768 |
+| Relentless Strikes - Damage 2 | damage | 629 | 10% | 31915 |
+| Q6982 - Mechari Detonate - Celestion T2E3 - JGP/DJU | damage | 1 | 0% | 26722 |
+| Leap - AE Damage | damage | 264 | 11% | 25622 |
+| Relentless Strikes - Damage 2 | damage | 216 | 12% | 23362 |
+| Relentless Strikes - Damage 2 | damage | 491 | 8% | 23222 |
+| Kick | damage | 276 | 9% | 11403 |
+| Relentless Strikes - Damage 2 | damage | 72 | 10% | 7466 |
+| Q6975 - GOOP Cannon - Celestion T2E2 - Proxy | damage | 42 | 5% | 5473 |
+| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 24 | 12% | 5238 |
+| Atomic Surge | damage | 157 | 16% | 4531 |
+| Atomic Surge | damage | 324 | 8% | 2229 |
 
 **Dominion**
 
@@ -62,6 +85,7 @@ This run recorded no ability use.
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
+| 2026-10-19 | bot 1 | cfbf50ec | Exile | human | strict | 4 h | stopped at level 13 | 13 | 43 | 171 | 36 | [report](../test-reports/day-one-warrior-strict-2026-10-19-exile-human-4h-main.md) |
 | 2026-10-15 | older bot | 482a3a49 | Exile | human | strict | 2 h | stopped at level 11 | 11 | 44 | 112 | 34 | [report](../test-reports/day-one-warrior-strict-2026-10-15-exile-csi-2h-head.md) |
 | 2026-10-15 | older bot | 0246e730 | Exile | human | strict | 4 h | stopped at level 11 | 11 | 152 | 118 | 17 | [report](../test-reports/day-one-warrior-strict-2026-10-15-exile-4h-main.md) |
 | 2026-10-15 | older bot | 0246e730 | Dominion | mechari | strict | 4 h | stopped at level 14 | 14 | 126 | 166 | 18 | [report](../test-reports/day-one-warrior-strict-2026-10-15-dominion-mechari-4h-main.md) |
@@ -77,10 +101,11 @@ This run recorded no ability use.
 
 ## Records
 
-No runs of the current bot, so no records yet.
+* **Best time to 15:** no run of the current bot has reached it yet.
+* **Best level when it never reached 15:** 13 (Exile) on 2026-10-19. [report](../test-reports/day-one-warrior-strict-2026-10-19-exile-human-4h-main.md)
 
 ## What keeps coming back
 
-No runs of the current bot, so nothing has come back yet.
+Nothing has come back in two runs of the current bot yet.
 
 [All classes and their leaderboards](../levelling.md)
