@@ -598,6 +598,26 @@ defmodule BezgelorWorld.DayOne.Knowledge do
   end
 
   @doc """
+  The earlier objective a sequential objective (QuestObjective flags 0x02) still waits for, as
+  `{index, objective}`, or nil. The client reads the same flag; the server counts a sequential
+  objective only once every required (not optional) objective before it is done
+  (`BezgelorWorld.Quest.QuestLog.can_update?/4`), and puts its quest ability on the tracker only
+  then (`BezgelorWorld.Quest.Abilities.wanted/1`). `progress` is the quest's progress list.
+  """
+  def waits_on(info, progress, index) do
+    objective = Enum.at(info.objectives, index)
+
+    if objective != nil and Info.sequential?(objective) do
+      info.objectives
+      |> Enum.take(index)
+      |> Enum.with_index()
+      |> Enum.find_value(fn {o, i} ->
+        if not Info.optional?(o) and Enum.at(progress, i, 0) < Info.max_progress(o), do: {i, o}
+      end)
+    end
+  end
+
+  @doc """
   Can the creature be used, with or without an activate spell? A unit with
   activation text but no spell ("Collecting" on a Murdered Aurin) is pressed F on.
   """

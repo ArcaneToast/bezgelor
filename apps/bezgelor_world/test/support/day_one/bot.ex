@@ -1668,8 +1668,33 @@ defmodule BezgelorWorld.DayOne.Bot do
 
       [{objective, index} | _] ->
         _ = log
-        attempt(s, quest, info, title, objective, index)
+
+        case Knowledge.waits_on(info, quest.objectives, index) do
+          # A sequential objective behind one the bot gave up on (its blocker says why) can't
+          # move, and its quest ability never reaches the tracker: the quest is given up here,
+          # not reported as an ability never granted (Unnatural Selection 6918: "Feed Chick
+          # Veggie Mash" waits on "Collect Spotted Splorg", stuck at 7/10; bez-wts). One behind
+          # a quiet step (a sub-quest, a standing: it completes on its own) is tried as before.
+          {wait_index, waited} ->
+            if quiet_plan?(waited),
+              do: attempt(s, quest, info, title, objective, index),
+              else: leave_waiting(s, quest, title, objective, index, wait_index, waited)
+
+          nil ->
+            attempt(s, quest, info, title, objective, index)
+        end
     end
+  end
+
+  defp quiet_plan?(objective),
+    do: elem(Knowledge.plan(objective), 0) in [:quest, :reputation, :follows_previous]
+
+  defp leave_waiting(s, quest, title, objective, index, wait_index, waited) do
+    s
+    |> note(
+      "quest #{quest.id} #{inspect(title)}: objective ##{index} #{objective.id} waits on ##{wait_index} #{waited.id}, given up; leaving the quest"
+    )
+    |> give_up(quest.id)
   end
 
   defp optional?(o), do: Bitwise.band(o.flags, 0x20) != 0
@@ -1846,10 +1871,21 @@ defmodule BezgelorWorld.DayOne.Bot do
   # the action set otherwise (the Spell4 may be one of the player's own).
   defp do_objective(s, quest, objective, index, {:spell, spell4_id, ids}) do
     base = spell_base(spell4_id)
+    key = {spell4_id, objective.id}
+
+    # The quest log is read from the store, the tracker from packets: a step the server credited
+    # after the last pump (a ClientSideInteraction cast is credited once the bot's answer, sent
+    # while handling that pump's packets, arrives: "Construct the Moodie Fear Fetish" 34608 in
+    # Moodoo Voodoo 6667) is already done in the log while the next objective's
+    # ServerQuestSpellShortcut, sent in the same burst, is still unread. Read it first (bez-wts).
+    s =
+      if MapSet.member?(s.quest_spells, key) or Enum.member?(s.abilities, base),
+        do: s,
+        else: await_quest_ability(s, key, 3_000)
 
     caster =
       cond do
-        MapSet.member?(s.quest_spells, {spell4_id, objective.id}) -> :quest_ability
+        MapSet.member?(s.quest_spells, key) -> :quest_ability
         bag_index = Enum.find_index(s.abilities, &(&1 == base)) -> {:ability, bag_index}
         true -> nil
       end
@@ -1970,6 +2006,26 @@ defmodule BezgelorWorld.DayOne.Bot do
             spell_loop(s, quest, objective, index, ids, spell, needed, budget, casts + 1)
         end
     end
+  end
+
+  # Pump until the quest ability `key` ({spell4_id, objective_id}) is on the tracker, for at most `ms`.
+  defp await_quest_ability(s, key, ms) do
+    deadline = now_ms() + ms
+
+    Stream.repeatedly(fn -> nil end)
+    |> Enum.reduce_while(s, fn _, s ->
+      cond do
+        MapSet.member?(s.quest_spells, key) ->
+          {:halt, %{s | report: Report.count(s.report, :quest_ability_awaited)}}
+
+        now_ms() >= deadline ->
+          {:halt, s}
+
+        true ->
+          {s, _} = pump(s, 250)
+          {:cont, s}
+      end
+    end)
   end
 
   # A quest ability refused on cooldown or for want of charges (0x0F, 0xB6) is cast again at the same
