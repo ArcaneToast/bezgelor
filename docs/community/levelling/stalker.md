@@ -6,11 +6,11 @@ Every run of the stalker in the day-one test, and what its latest runs did. Only
 
 ## Current bot in levels 1–15
 
-Totals across 1 run of the current bot.
+Totals across 2 runs of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
-| Exile | 0 | — | — | — | — | — | — |
+| Exile | 1 | 1 | 3 h 46 min | 39 | 190 | 358 | 3.8 h |
 | Dominion | 1 | 1 | 2 h 8 min | 8 | 182 | 412 | 2.1 h |
 
 ## Time to each level
@@ -81,6 +81,7 @@ Totals across 1 run of the current bot.
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
 | 2026-10-19 | bot 1 | cfbf50ec | Exile | human | strict | 4 h | reached 15 in 3 h 13 min | 15 | 35 | 192 | 37 | [report](../test-reports/day-one-stalker-strict-2026-10-19-exile-human-4h-main.md) |
+| 2026-10-19 | bot 2 | eb46f339 | Exile | human | strict | 4 h | reached 15 in 3 h 46 min | 15 | 39 | 190 | 21 | [report](../test-reports/day-one-stalker-strict-2026-10-19-exile-human-4h-bot2.md) |
 | 2026-10-19 | bot 1 | cfbf50ec | Dominion | human | strict | 4 h | stopped at level 14 | 14 | 39 | 161 | 16 | [report](../test-reports/day-one-stalker-strict-2026-10-19-dominion-human-4h-main.md) |
 | 2026-10-19 | bot 2 | eb46f339 | Dominion | human | strict | 4 h | reached 15 in 2 h 8 min | 15 | 8 | 182 | 9 | [report](../test-reports/day-one-stalker-strict-2026-10-19-dominion-human-4h-bot2.md) |
 | 2026-10-17 | older bot | 4e15f7c8 | Exile | human | strict | 4 h | stopped at level 13 | 13 | 178 | 154 | 17 | [report](../test-reports/day-one-stalker-strict-2026-10-17-exile-human-4h-main.md) |
