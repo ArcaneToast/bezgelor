@@ -1100,9 +1100,32 @@ defmodule BezgelorWorld.Quest.QuestLog do
         for(q <- sorted, q.state in @inactive_states, do: %{quest_id: q.id, state: q.state}),
       active:
         for q <- sorted, q.state in @active_states do
-          %{quest_id: q.id, state: q.state, flags: q.flags, objectives: wire_objectives(q), timer: 0}
+          %{quest_id: q.id, state: q.state, flags: init_flags(q), objectives: wire_objectives(q), timer: 0}
         end
     }
+  end
+
+  # QuestStateFlags as ServerQuestInit sends them: the quest's own (Tracked) and an
+  # ObjectiveNComplete bit (0x04 << N, objectives 0-5) for each objective that is done.
+  # The client takes Flags as its record's completion mask as it stands (ServerQuestInit
+  # handler 0x1405fb350, `record+0x44 = Flags`) and derives the bits from the progress only
+  # when a ServerQuestObjectiveUpdate arrives (0x1406115a0). That mask is what it asks
+  # whether an objective is done (0x1405510d0): with the bit clear, the objective's targets
+  # keep their quest marker (Unit reward info 0x140655100) after a relog, though its
+  # progress is full. NexusForever never sets these bits.
+  defp init_flags(quest) do
+    case Info.get(quest.id) do
+      {:ok, info} ->
+        info.objectives
+        |> Enum.with_index()
+        |> Enum.take(6)
+        |> Enum.reduce(quest.flags || 0, fn {o, i}, flags ->
+          if complete?(o, Enum.at(quest.objectives, i) || 0), do: flags ||| (0x04 <<< i), else: flags
+        end)
+
+      :error ->
+        quest.flags || 0
+    end
   end
 
   # ---------------------------------------------------------------------------

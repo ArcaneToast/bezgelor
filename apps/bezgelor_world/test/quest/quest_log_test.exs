@@ -8,6 +8,8 @@ defmodule BezgelorWorld.Quest.QuestLogTest do
   """
   use ExUnit.Case, async: true
 
+  import Bitwise
+
   alias BezgelorProtocol.Packets.World.{ServerQuestObjectiveUpdate, ServerQuestStateChange}
   alias BezgelorWorld.Quest.{Communicator, Experience, Info, QuestLog, Relations}
 
@@ -260,6 +262,23 @@ defmodule BezgelorWorld.Quest.QuestLogTest do
     assert packet.active == [
              %{quest_id: 3480, state: 1, flags: 2, objectives: [1, 375], timer: 0}
            ]
+  end
+
+  test "ServerQuestInit flags carry an ObjectiveNComplete bit for each objective that is done" do
+    # Report 33: after a relog the client took Flags as the objectives' completion mask, so a
+    # done kill objective (full progress, bit clear) kept its targets' quest marker.
+    flags = fn objectives ->
+      [%{flags: flags}] = QuestLog.init_packet(QuestLog.new([%{id: 3480, state: 1, flags: 2, objectives: objectives}])).active
+      flags
+    end
+
+    assert flags.([1, 375]) == 0x02
+    assert flags.([3, 375]) == (0x02 ||| 0x04)
+    assert flags.([1, 1000]) == (0x02 ||| 0x08)
+    assert flags.([3, 1000]) == (0x02 ||| 0x04 ||| 0x08)
+
+    [%{flags: achieved}] = QuestLog.init_packet(QuestLog.new([%{id: 3480, state: 2, flags: 0, objectives: [3, 1000]}])).active
+    assert achieved == (0x04 ||| 0x08)
   end
 
   test "daily and weekly resets at 10:00 UTC" do
