@@ -6,12 +6,12 @@ Every run of the engineer in the day-one test, and what its latest runs did. Onl
 
 ## Current bot in levels 1–15
 
-Totals across 3 runs of the current bot.
+Totals across 4 runs of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
 | Exile | 2 | 0 | — | 76 | 340 | 684 | 8.0 h |
-| Dominion | 1 | 1 | 2 h 26 min | 8 | 181 | 414 | 2.4 h |
+| Dominion | 2 | 1 | 2 h 26 min | 40 | 299 | 718 | 6.5 h |
 
 ## Time to each level
 
@@ -20,22 +20,21 @@ Totals across 3 runs of the current bot.
 | 3 | 4 s | 6 s |
 | 4 | 6 min | 2 min |
 | 5 | 10 min | 13 min |
-| 6 | 13 min | 24 min |
-| 7 | 26 min | 27 min |
-| 8 | 32 min | 33 min |
-| 9 | 41 min | 40 min |
-| 10 | 57 min | 56 min |
-| 11 | 1 h 5 min | 1 h 12 min |
-| 12 | 1 h 29 min | 1 h 26 min |
-| 13 | 2 h 28 min | 1 h 50 min |
-| 14 | 3 h 28 min | 2 h 13 min |
-| 15 | — | 2 h 33 min |
+| 6 | 13 min | 25 min |
+| 7 | 26 min | 29 min |
+| 8 | 32 min | 37 min |
+| 9 | 41 min | 44 min |
+| 10 | 57 min | 1 h 3 min |
+| 11 | 1 h 5 min | 2 h 8 min |
+| 12 | 1 h 29 min | 3 h 44 min |
+| 13 | 2 h 28 min | — |
+| 14 | 3 h 28 min | — |
 
 ## What stopped it
 
 **Exile.** A quest item never arrived: 12 times (quest 4951, quest 3769, quest 4743). An objective would not count: 10 times (By Leaps and Bounds, Weapons of War, Moodoo Voodoo). No live target: 3 times (quest 4987). A quest ability was missing: 3 times (quest 6667). Accept refused: 1 time (Mining Opportunity). Turn in refused: 1 time (Rummage for Clues). A kind of objective the bot can't do yet: 1 time (They're Back!).
 
-**Dominion.** An objective would not count: 13 times (The Face of Justice, WANTED: Unbound Hydroguard [GROUP 2+], WANTED: Chompy the Devourer [GROUP 2+]). A path mission would not finish: 2 times. A kind of objective the bot can't do yet: 2 times (quest 3645, Blinding Light).
+**Dominion.** An objective would not count: 6 times (Skeech Incursion , The Face of Justice, Fragments of the Past). A path mission would not finish: 2 times.
 
 ## Abilities
 
@@ -55,13 +54,20 @@ Totals across 3 runs of the current bot.
 
 **Dominion**
 
-This run recorded no ability use.
+| Spell | Kind | Hits | Crit rate | Total |
+|---|---|---:|---:|---:|
+| Pulse Blast - Damage | damage | 4459 | 7% | 326565 |
+| Electrocute | damage | 1118 | 7% | 73473 |
+| Particle Ejector | damage | 1058 | 7% | 68924 |
+| Zap | damage | 173 | 6% | 14372 |
+| Hyper Wave | damage | 178 | 5% | 10774 |
 
 ## History
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
 | 2026-10-20 | bot 2 | 9aae214e | Exile | human | strict | 4 h | stopped at level 14 | 14 | 36 | 172 | 19 | [report](../test-reports/day-one-engineer-strict-2026-10-20-exile-human-4h-bot2b.md) |
+| 2026-10-20 | bot 2 | 9aae214e | Dominion | human | strict | 4 h | stopped at level 12 | 12 | 32 | 118 | 8 | [report](../test-reports/day-one-engineer-strict-2026-10-20-dominion-human-4h-bot2b.md) |
 | 2026-10-19 | bot 1 | cfbf50ec | Exile | human | strict | 4 h | stopped at level 14 | 14 | 39 | 193 | 36 | [report](../test-reports/day-one-engineer-strict-2026-10-19-exile-human-4h-main.md) |
 | 2026-10-19 | bot 2 | eb46f339 | Exile | human | strict | 4 h | stopped at level 14 | 14 | 40 | 168 | 21 | [report](../test-reports/day-one-engineer-strict-2026-10-19-exile-human-4h-bot2.md) |
 | 2026-10-19 | older bot | cfbf50ec | Dominion | human | strict | 4 h | reached 15 in 2 h 33 min | 15 | 14 | 183 | 17 | [report](../test-reports/day-one-engineer-strict-2026-10-19-dominion-human-4h-main.md) |
@@ -87,8 +93,12 @@ This run recorded no ability use.
 | an objective would not count | Emergency Extraction | 2 |
 | an objective would not count | Fiery Vengeance | 2 |
 | an objective would not count | Following Orders | 2 |
+| an objective would not count | Fragments of the Past | 2 |
 | an objective would not count | Invasive Intelligence | 2 |
+| an objective would not count | Lost in Translation | 2 |
 | an objective would not count | Moodoo Voodoo | 2 |
+| an objective would not count | Skeech Incursion | 2 |
+| an objective would not count | The Face of Justice | 2 |
 | an objective would not count | Up, Up, and Away | 2 |
 | an objective would not count | Weapons of War | 2 |
 | a quest item never arrived | quest 3769 | 2 |

@@ -1422,6 +1422,26 @@
         178
       ],
       "report": "day-one-engineer-strict-2026-10-20-exile-human-4h-bot2b.json"
+    },
+    {
+      "date": "2026-10-20",
+      "commit": "9aae214e",
+      "class": "engineer",
+      "faction": "Dominion",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 14400,
+      "runtime_s": 14460.7,
+      "result": "stopped",
+      "final_level": 12,
+      "deaths": 32,
+      "quests_completed": 118,
+      "quests_attempted": 124,
+      "blockers": 8,
+      "issues": [],
+      "report": "day-one-engineer-strict-2026-10-20-dominion-human-4h-bot2b.json"
     }
   ]
 }
