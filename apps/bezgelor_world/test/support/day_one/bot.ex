@@ -27,8 +27,10 @@ defmodule BezgelorWorld.DayOne.Bot do
   # are older bots. 1: each death counted once (they were counted about twice), and the
   # Holo-Crypt when something hostile stays beside the body. 2: group quests skipped
   # (group_quests_skipped); spell objectives cast at distinct targets; use objectives keep their
-  # used units across attempts and search past the spawns already searched.
-  @revision 2
+  # used units across attempts and search past the spawns already searched. 3: an activation
+  # waits out its activate spell's cooldown, a refused or interrupted one is made again, and a
+  # used unit counts again once its respawn period has run (bez-3pc).
+  @revision 3
 
   @doc "The bot's revision (see the comment above `@revision`)."
   def revision, do: @revision
@@ -116,9 +118,12 @@ defmodule BezgelorWorld.DayOne.Bot do
             # Group quests (Quest2 groupSize 2 or more) passed over: a lone player doesn't take them.
             group_skipped: MapSet.new(),
             # Units already used (activated, talked to, given an item, cast at) for an objective:
-            # %{{quest_id, objective_id} => MapSet of guids}, kept across its attempts (such an
-            # objective counts each unit once) and dropped when the quest completes.
+            # %{{quest_id, objective_id} => %{guid => {used_at_ms, creature_id}}}, kept across its
+            # attempts (such an objective counts each unit once until its respawn period has run)
+            # and dropped when the quest completes.
             used_units: %{},
+            # When each activate spell (Spell4 id) may be cast again: its cooldown from the last cast.
+            activate_ready: %{},
             packets: 0
 
   @type t :: %__MODULE__{}
@@ -1961,7 +1966,7 @@ defmodule BezgelorWorld.DayOne.Bot do
                 "spell #{spell4_id} at #{c.entity.creature_id} guid #{c.entity.guid}: progress #{before} -> #{progress_of(s, quest.id, index)}"
               )
 
-            s = mark_used(s, quest, objective, c.entity.guid)
+            s = mark_used(s, quest, objective, c)
             spell_loop(s, quest, objective, index, ids, spell, needed, budget, casts + 1)
         end
     end
@@ -2280,19 +2285,83 @@ defmodule BezgelorWorld.DayOne.Bot do
   end
 
   defp used_units(s, quest, objective),
-    do: Map.get(s.used_units, {quest.id, objective.id}, MapSet.new())
+    do: Map.get(s.used_units, {quest.id, objective.id}, %{})
 
-  defp mark_used(s, quest, objective, guid),
+  defp mark_used(s, quest, objective, c),
     do: %{
       s
       | used_units:
           Map.update(
             s.used_units,
             {quest.id, objective.id},
-            MapSet.new([guid]),
-            &MapSet.put(&1, guid)
+            %{c.entity.guid => {now_ms(), c.entity.creature_id}},
+            &Map.put(&1, c.entity.guid, {now_ms(), c.entity.creature_id})
           )
     }
+
+  # A used unit counts again for the objective once its respawn period has run since the use, as
+  # the server keeps the record (`QuestLog.unit_used?/3`, `Knowledge.unit_reuse_window/2`): the five
+  # designed Skeech Burrows of "Collapse $m(creature=26640)" (Skeech Incursion 5960) are exactly the
+  # count, so one press that failed left the objective short for good. A unit with no spawn to
+  # take a period from stays used.
+  defp spent?(s, used, c) do
+    case Map.get(used, c.entity.guid) do
+      nil -> false
+      {at, creature_id} -> now_ms() - at < reuse_window(s, creature_id)
+    end
+  end
+
+  defp reuse_window(s, creature_id) do
+    case Knowledge.unit_reuse_window(s.world, creature_id) do
+      0 -> :infinity
+      ms -> ms
+    end
+  end
+
+  # ms until the first used unit of `ids` counts again, or nil.
+  defp next_reuse_in(s, used, ids) do
+    set = MapSet.new(ids)
+
+    used
+    |> Enum.filter(fn {_guid, {_at, cid}} -> MapSet.member?(set, cid) end)
+    |> Enum.map(fn {_guid, {at, cid}} ->
+      case reuse_window(s, cid) do
+        :infinity -> nil
+        window -> max(at + window - now_ms(), 0)
+      end
+    end)
+    |> Enum.reject(&is_nil/1)
+    |> Enum.min(fn -> nil end)
+  end
+
+  # No unused unit left: wait (in 5 s steps) for a used one to count again when that comes within
+  # the objective's budget, then carry on; otherwise the objective is left as it is.
+  defp wait_for_reuse(s, quest, objective, ids, budget) do
+    case next_reuse_in(s, used_units(s, quest, objective), ids) do
+      ms when is_integer(ms) and ms > 0 ->
+        if now_ms() + ms + 1_000 < budget do
+          s =
+            trace(
+              s,
+              "all #{inspect(Enum.take(ids, 4))} used: waiting #{ms} ms for one to count again"
+            )
+
+          {:ok, pump_steps(s, ms + 500)}
+        else
+          {:error, s}
+        end
+
+      _ ->
+        {:error, s}
+    end
+  end
+
+  defp pump_steps(s, ms) when ms <= 0, do: s
+
+  defp pump_steps(s, ms) do
+    {s, _} = pump(s, min(ms, 5_000))
+    pump_steps(s, ms - 5_000)
+  end
 
   defp use_loop(s, quest, objective, index, ids, how, needed, budget, uses) do
     progress = progress_of(s, quest.id, index)
@@ -2313,7 +2382,10 @@ defmodule BezgelorWorld.DayOne.Bot do
       true ->
         case usable_target(s, quest, objective, ids, used_units(s, quest, objective)) do
           {:error, s} ->
-            s
+            case wait_for_reuse(s, quest, objective, ids, budget) do
+              {:ok, s} -> use_loop(s, quest, objective, index, ids, how, needed, budget, uses + 1)
+              {:error, s} -> s
+            end
 
           {:ok, s, c} ->
             s = approach(s, c)
@@ -2335,7 +2407,7 @@ defmodule BezgelorWorld.DayOne.Bot do
                 "use #{inspect(how)} #{c.entity.creature_id} guid #{c.entity.guid} at #{inspect(round_pos(c.entity.position))}: progress #{progress} -> #{progress_of(s, quest.id, index)}"
               )
 
-            s = mark_used(s, quest, objective, c.entity.guid)
+            s = mark_used(s, quest, objective, c)
             use_loop(s, quest, objective, index, ids, how, needed, budget, uses + 1)
         end
     end
@@ -2366,9 +2438,7 @@ defmodule BezgelorWorld.DayOne.Bot do
     near =
       s
       |> creatures_near(s.position, 150.0)
-      |> Enum.filter(
-        &(MapSet.member?(set, &1.entity.creature_id) and not MapSet.member?(used, &1.entity.guid))
-      )
+      |> Enum.filter(&(MapSet.member?(set, &1.entity.creature_id) and not spent?(s, used, &1)))
       |> Enum.min_by(&Knowledge.distance(&1.entity.position, s.position), fn -> nil end)
 
     case near do
@@ -2398,7 +2468,7 @@ defmodule BezgelorWorld.DayOne.Bot do
             s =
               trace(
                 s,
-                "no unused #{inspect(Enum.take(ids, 4))} within 150 of #{inspect(round_pos(s.position))} (#{MapSet.size(used)} used), hop #{hops}: none left"
+                "no unused #{inspect(Enum.take(ids, 4))} within 150 of #{inspect(round_pos(s.position))} (#{map_size(used)} used), hop #{hops}: none left"
               )
 
             {:error, s}
@@ -2407,7 +2477,7 @@ defmodule BezgelorWorld.DayOne.Bot do
             s =
               trace(
                 s,
-                "no unused #{inspect(Enum.take(ids, 4))} within 150 of #{inspect(round_pos(s.position))} (#{MapSet.size(used)} used), hop #{hops + 1} to #{inspect(round_pos(far))}"
+                "no unused #{inspect(Enum.take(ids, 4))} within 150 of #{inspect(round_pos(s.position))} (#{map_size(used)} used), hop #{hops + 1} to #{inspect(round_pos(far))}"
               )
 
             s = travel(s, s.world, far)
@@ -2488,40 +2558,88 @@ defmodule BezgelorWorld.DayOne.Bot do
   end
 
   defp begin_use(s, c) do
-    if false do
-      s
-    else
+    cond do
       # A unit with an activate spell is used by casting it (ClientActivateUnitCast);
       # one without ("Collecting" a Murdered Aurin) by pressing F (ClientActivateUnit).
-      {s, cast?} =
-        cond do
-          Knowledge.activatable?(c.entity.creature_id) ->
-            {send_msg(s, :client_activate_unit_cast, Wire.activate_unit(s.seq, c.entity.guid)),
-             true}
+      Knowledge.activatable?(c.entity.creature_id) ->
+        s |> activate_cast(c, 0) |> send_unit_interact(c)
 
-          Knowledge.usable?(c.entity.creature_id) ->
-            {send_msg(s, :client_activate_unit, Wire.activate_plain(c.entity.guid)), false}
-
-          # No prompt to press: the client sends nothing (the interaction below is all there is).
-          true ->
-            {s, false}
-        end
-
-      s = %{s | seq: s.seq + 1, report: Report.count(s.report, :activations)}
-
-      # A ClientActivateUnitCast is a real cast: Creature2.activateSpellCastTime is the creature's
-      # own override (usually 0); the unit's activate spell carries the time. Wait for the server's
-      # cast end so the next action doesn't cancel it (`Caster.cancel_pending_activation`).
-      if cast? do
-        cast_time = Knowledge.activate_cast_time(c.entity.creature_id)
-        since = s.pkt_seq
-        {s, _} = pump(s, min(cast_time, 10_000) + 900)
-        s = await_activate_end(s, since, cast_time)
-        send_unit_interact(s, c)
-      else
+      Knowledge.usable?(c.entity.creature_id) ->
+        s = send_msg(s, :client_activate_unit, Wire.activate_plain(c.entity.guid))
+        s = %{s | seq: s.seq + 1, report: Report.count(s.report, :activations)}
         {s, _} = pump(s, 900)
         send_unit_interact(s, c)
-      end
+
+      # No prompt to press: the client sends nothing (the interaction below is all there is).
+      true ->
+        s = %{s | seq: s.seq + 1, report: Report.count(s.report, :activations)}
+        {s, _} = pump(s, 900)
+        send_unit_interact(s, c)
+    end
+  end
+
+  # A ClientActivateUnitCast is a real cast: Creature2.activateSpellCastTime is the creature's
+  # own override (usually 0); the unit's activate spell carries the time. Wait for the server's
+  # cast end so the next action doesn't cancel it (`Caster.cancel_pending_activation`).
+  #
+  # The activate spell has a cooldown of its own (Spell4 cooldown, `Knowledge.activate_cooldown/1`):
+  # the next press waits it out, as a client's does, and a press refused all the same (cooldown,
+  # global cooldown, no charges) is made again once it has run. A cast that was interrupted is
+  # made once more. Pressed 1.2 s apart, every second ICI Aegis Interface (activate spell 53454,
+  # 2 s cooldown) was refused with 0x0F and taken for used, and "Hack $m(creature=33126)" (6987)
+  # stopped at 3/4 with six consoles, in every Exile run of 2026-10-20.
+  @activate_retries 3
+
+  defp activate_cast(s, c, tries) do
+    creature_id = c.entity.creature_id
+    spell4_id = Knowledge.activate_spell(creature_id)
+    s = wait_activate_ready(s, spell4_id)
+    cast_id = s.seq
+    since = s.pkt_seq
+    s = send_msg(s, :client_activate_unit_cast, Wire.activate_unit(cast_id, c.entity.guid))
+    s = %{s | seq: s.seq + 1, report: Report.count(s.report, :activations)}
+
+    cast_time = Knowledge.activate_cast_time(creature_id)
+    {s, _} = pump(s, min(cast_time, 10_000) + 900)
+    {s, outcome} = await_activation(s, since, cast_id, spell4_id, cast_time)
+
+    case outcome do
+      {:refused, code} when code in [0x0E, 0x0F, 0xB6] and tries < @activate_retries ->
+        s =
+          trace(
+            s,
+            "activate #{creature_id} guid #{c.entity.guid} refused 0x#{Integer.to_string(code, 16)}: again after the cooldown"
+          )
+
+        wait =
+          if code == 0x0E, do: 1_500, else: max(Knowledge.activate_cooldown(creature_id), 1_500)
+
+        {s, _} = pump(s, min(wait, 12_000) + 500)
+        activate_cast(s, c, tries + 1)
+
+      :interrupted when tries < 1 ->
+        s = trace(s, "activate #{creature_id} guid #{c.entity.guid} interrupted: once more")
+        {s, _} = pump(s, 1_000)
+        activate_cast(s, c, tries + 1)
+
+      _ ->
+        cooldown = Knowledge.activate_cooldown(creature_id)
+
+        if spell4_id != nil and cooldown > 0,
+          do: %{s | activate_ready: Map.put(s.activate_ready, spell4_id, now_ms() + cooldown)},
+          else: s
+    end
+  end
+
+  defp wait_activate_ready(s, nil), do: s
+
+  defp wait_activate_ready(s, spell4_id) do
+    case Map.get(s.activate_ready, spell4_id) do
+      at when is_integer(at) ->
+        if at > now_ms(), do: elem(pump(s, min(at - now_ms(), 12_000) + 100), 0), else: s
+
+      _ ->
+        s
     end
   end
 
@@ -2532,27 +2650,79 @@ defmodule BezgelorWorld.DayOne.Bot do
     s
   end
 
-  # The server's own word that the activation's cast ended: ServerSpellGo (it ran) or
-  # ServerSpellCastResult (refused). Bounded by the cast time so an instant activate spell doesn't stall.
-  defp await_activate_end(s, since, cast_time) do
-    timeout = min(max(cast_time, 0), 10_000) + 2_500
+  # The server's own word on this activation: ServerSpellCastResult for our cast id (refused, with its
+  # code), or our ServerSpellStart of the activate spell and then its ServerSpellGo/Finish (it ran) or
+  # ServerSpellInterrupted1 (interrupted). Only our own cast's packets count: another unit's spell
+  # going off nearby (a creature's attack) ended the wait while ours still cast. Bounded by the cast
+  # time so an instant activate spell doesn't stall; `:unknown` when nothing came.
+  defp await_activation(s, since, cast_id, spell4_id, cast_time) do
+    deadline = now_ms() + min(max(cast_time, 0), 10_000) + 2_500
+    activation_outcome(s, since, cast_id, spell4_id, deadline)
+  end
 
-    {s, _} =
-      await_since(
-        s,
-        since,
-        fn {op, _} ->
-          op in [
-            :server_spell_go,
-            :server_spell_finish,
-            :server_spell_cast_result,
-            :server_spell_interrupted1
-          ]
-        end,
-        timeout
-      )
+  defp activation_outcome(s, since, cast_id, spell4_id, deadline) do
+    case read_activation(s, since, cast_id, spell4_id) do
+      nil ->
+        if now_ms() >= deadline do
+          {s, :unknown}
+        else
+          {s, _} = pump(s, 150)
+          activation_outcome(s, since, cast_id, spell4_id, deadline)
+        end
 
-    s
+      outcome ->
+        {s, outcome}
+    end
+  end
+
+  defp read_activation(s, since, cast_id, spell4_id) do
+    s.recent
+    |> Enum.filter(fn {n, _op, _data} -> n > since end)
+    |> Enum.reverse()
+    |> Enum.map(fn {_n, op, data} -> {op, data} end)
+    |> activation_of(s.guid, cast_id, spell4_id)
+  end
+
+  @doc false
+  # The outcome of the activation `cast_id` (ClientActivateUnitCast's cast id) of `spell4_id` by
+  # the player `guid` in `packets` (oldest first): `{:refused, code}`, `:done`, `:interrupted`,
+  # or nil while none of them came. Public for the tests of the outcome.
+  def activation_of(packets, guid, cast_id, spell4_id),
+    do: activation_in(packets, guid, cast_id, spell4_id, nil)
+
+  defp activation_in([], _guid, _cast_id, _spell4_id, _server_id), do: nil
+
+  defp activation_in([{op, data} | rest], guid, cast_id, spell4_id, server_id) do
+    first = with <<id::little-32, _::bits>> <- data, do: id, else: (_ -> nil)
+
+    cond do
+      op == :server_spell_cast_result and first == cast_id ->
+        {:refused, cast_result_code(data)}
+
+      op == :server_spell_start and server_id == nil ->
+        activation_in(rest, guid, cast_id, spell4_id, own_cast_start(data, guid, spell4_id))
+
+      server_id != nil and first == server_id and op in [:server_spell_go, :server_spell_finish] ->
+        :done
+
+      server_id != nil and first == server_id and op == :server_spell_interrupted1 ->
+        :interrupted
+
+      true ->
+        activation_in(rest, guid, cast_id, spell4_id, server_id)
+    end
+  end
+
+  # The server cast id of a ServerSpellStart by `guid` casting `spell4_id` (as the spell or its
+  # root; any spell when unknown), or nil.
+  defp own_cast_start(data, guid, spell4_id) do
+    r = BezgelorProtocol.PacketReader.new(data)
+    {:ok, server_id, r} = BezgelorProtocol.PacketReader.read_uint32(r)
+    {:ok, spell, r} = BezgelorProtocol.PacketReader.read_bits(r, 18)
+    {:ok, root, r} = BezgelorProtocol.PacketReader.read_bits(r, 18)
+    {:ok, _parent, r} = BezgelorProtocol.PacketReader.read_bits(r, 18)
+    {:ok, caster, _} = BezgelorProtocol.PacketReader.read_uint32(r)
+    if caster == guid and (spell4_id == nil or spell4_id in [spell, root]), do: server_id
   end
 
   defp objective_budget(s), do: if(s.config.mode == :fast, do: 90_000, else: 180_000)

@@ -223,10 +223,31 @@ defmodule BezgelorWorld.DayOne.Knowledge do
   time (2-8 s for quest objects). The client's own cast replaces an in-flight one of
   the same base spell, so a harness must wait this long before it acts again.
   """
-  def activate_cast_time(creature_id) do
-    with c when c != nil <- creature(creature_id),
-         id when id not in [0, nil] <- first_activate_spell(c) do
-      BezgelorData.Store.get(:spells, id) |> then(fn {:ok, sp} -> Map.get(sp, :cast_time) || 0; _ -> 0 end)
+  def activate_cast_time(creature_id), do: activate_spell_field(creature_id, :cast_time)
+
+  @doc """
+  The unit's activate spell (Spell4 id, the first of `spell4IdActivate00..03`), or nil.
+  """
+  def activate_spell(creature_id) do
+    case creature(creature_id) do
+      nil -> nil
+      c -> first_activate_spell(c)
+    end
+  end
+
+  @doc """
+  The Spell4 cooldown (ms) of the unit's activate spell, from its last cast. The client
+  offers the unit again only when it has run, and the server refuses a press inside it
+  (CastResult 0x0F): the ICI Aegis Interfaces' 53454 ("Hack $m(creature=33126)",
+  Invasive Intelligence 6987) has 2 s, longer than the bot took from one console to the
+  next. `0` when the spell has none.
+  """
+  def activate_cooldown(creature_id), do: activate_spell_field(creature_id, :cooldown)
+
+  defp activate_spell_field(creature_id, field) do
+    with id when id not in [0, nil] <- activate_spell(creature_id),
+         {:ok, sp} <- BezgelorData.Store.get(:spells, id) do
+      Map.get(sp, field) || 0
     else
       _ -> 0
     end
