@@ -1203,6 +1203,29 @@
         92
       ],
       "report": "day-one-medic-strict-2026-10-19-dominion-human-4h-bot2.json"
+    },
+    {
+      "date": "2026-10-19",
+      "commit": "eb46f339",
+      "class": "esper",
+      "faction": "Exile",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 14400,
+      "runtime_s": 11042.2,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 26,
+      "quests_completed": 189,
+      "quests_attempted": 208,
+      "blockers": 26,
+      "issues": [
+        92,
+        178
+      ],
+      "report": "day-one-esper-strict-2026-10-19-exile-human-4h-bot2.json"
     }
   ]
 }

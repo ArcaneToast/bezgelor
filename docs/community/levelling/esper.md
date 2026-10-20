@@ -6,12 +6,12 @@ Every run of the esper in the day-one test, and what its latest runs did. Only s
 
 ## Current bot in levels 1–15
 
-Totals across 2 runs of the current bot.
+Totals across 1 run of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
-| Exile | 1 | 1 | 2 h 52 min | 13 | 194 | 343 | 2.9 h |
-| Dominion | 1 | 1 | 2 h 37 min | 7 | 181 | 367 | 2.6 h |
+| Exile | 1 | 1 | 3 h 4 min | 26 | 189 | 336 | 3.1 h |
+| Dominion | 0 | — | — | — | — | — | — |
 
 ## Time to each level
 
@@ -75,6 +75,7 @@ Totals across 2 runs of the current bot.
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
 | 2026-10-19 | bot 1 | cfbf50ec | Exile | human | strict | 4 h | reached 15 in 2 h 52 min | 15 | 13 | 194 | 31 | [report](../test-reports/day-one-esper-strict-2026-10-19-exile-human-4h-main.md) |
+| 2026-10-19 | bot 2 | eb46f339 | Exile | human | strict | 4 h | reached 15 in 3 h 4 min | 15 | 26 | 189 | 26 | [report](../test-reports/day-one-esper-strict-2026-10-19-exile-human-4h-bot2.md) |
 | 2026-10-19 | bot 1 | cfbf50ec | Dominion | human | strict | 4 h | reached 15 in 2 h 37 min | 15 | 7 | 181 | 15 | [report](../test-reports/day-one-esper-strict-2026-10-19-dominion-human-4h-main.md) |
 | 2026-10-17 | older bot | 27912f63 | Exile | human | strict | 4 h | reached 15 in 3 h 13 min | 15 | 40 | 171 | 35 | [report](../test-reports/day-one-esper-strict-2026-10-17-exile-4h-main.md) |
 | 2026-10-17 | older bot | ef304ed4 | Dominion | mechari | strict | 4 h | reached 15 in 2 h 28 min | 15 | 12 | 162 | 31 | [report](../test-reports/day-one-esper-strict-2026-10-17-dominion-mechari-4h-main.md) |
@@ -92,7 +93,7 @@ Totals across 2 runs of the current bot.
 
 ## Records
 
-* **Best time to 15:** Esper (Dominion) on 2026-10-19, in 2 h 37 min. [report](../test-reports/day-one-esper-strict-2026-10-19-dominion-human-4h-main.md)
+* **Best time to 15:** Esper (Exile) on 2026-10-19, in 3 h 4 min. [report](../test-reports/day-one-esper-strict-2026-10-19-exile-human-4h-bot2.md)
 * **Best level when it never reached 15:** every run of the current bot reached it.
 
 ## What keeps coming back
