@@ -6,11 +6,11 @@ Every run of the spellslinger in the day-one test, and what its latest runs did.
 
 ## Current bot in levels 1–15
 
-Totals across 1 run of the current bot.
+Totals across 2 runs of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
-| Exile | 0 | — | — | — | — | — | — |
+| Exile | 1 | 0 | — | 43 | 126 | 240 | 4.0 h |
 | Dominion | 1 | 1 | 3 h 38 min | 20 | 187 | 386 | 3.6 h |
 
 ## Time to each level
@@ -80,6 +80,7 @@ Totals across 1 run of the current bot.
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
 | 2026-10-19 | bot 1 | cfbf50ec | Exile | human | strict | 4 h | reached 15 in 3 h 31 min | 15 | 35 | 193 | 39 | [report](../test-reports/day-one-spellslinger-strict-2026-10-19-exile-human-4h-main.md) |
+| 2026-10-19 | bot 2 | eb46f339 | Exile | human | strict | 4 h | stopped at level 11 | 11 | 43 | 126 | 15 | [report](../test-reports/day-one-spellslinger-strict-2026-10-19-exile-human-4h-bot2.md) |
 | 2026-10-19 | bot 1 | cfbf50ec | Dominion | human | strict | 4 h | reached 15 in 3 h 31 min | 15 | 26 | 183 | 17 | [report](../test-reports/day-one-spellslinger-strict-2026-10-19-dominion-human-4h-main.md) |
 | 2026-10-19 | bot 2 | eb46f339 | Dominion | human | strict | 4 h | reached 15 in 3 h 38 min | 15 | 20 | 187 | 10 | [report](../test-reports/day-one-spellslinger-strict-2026-10-19-dominion-human-4h-bot2.md) |
 | 2026-10-17 | older bot | 0b5c426d | Exile | human | strict | 4 h | stopped at level 13 | 13 | 242 | 170 | 35 | [report](../test-reports/day-one-spellslinger-strict-2026-10-17-exile-human-4h-main.md) |
@@ -90,7 +91,7 @@ Totals across 1 run of the current bot.
 ## Records
 
 * **Best time to 15:** Spellslinger (Dominion) on 2026-10-19, in 3 h 38 min. [report](../test-reports/day-one-spellslinger-strict-2026-10-19-dominion-human-4h-bot2.md)
-* **Best level when it never reached 15:** every run of the current bot reached it.
+* **Best level when it never reached 15:** 11 (Exile) on 2026-10-19. [report](../test-reports/day-one-spellslinger-strict-2026-10-19-exile-human-4h-bot2.md)
 
 ## What keeps coming back
 
