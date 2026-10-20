@@ -108,10 +108,10 @@ As Exile Warrior "Tester" (Northern Wilds). Before: `mix ecto.migrate` on the de
 1. Portal `/admin/notices`: three notices; "Release notes (draft)" is a draft, the other two are
    published and "live now". The previews show two character select lines and two chat lines.
 2. Log in. At **character select**, the yellow realm message box at the top left shows two lines:
-   "Found a bug? Type !bug in chat" and "Be excellent to each other".
+   "Found a bug? Type /c bug in chat" and "Be excellent to each other".
 3. Enter the world as Tester. The Welcome window opens on Overview; the Live Events box shows the
    client's "no events" text (expected). About 5 s after the loading screen, the **chat** shows two
-   lines: "Found a bug? Type !bug in chat: Type !bug in chat and answer a few short questions. ..."
+   lines: "Found a bug? Type /c bug in chat: You'll answer a few short questions. ..."
    and "Be excellent to each other: Bezgelor is a small community ...".
 4. In the portal, edit the release notes: a real title and text, status published. Log out to
    character select: the box now starts with the release notes title (three lines). Enter the
