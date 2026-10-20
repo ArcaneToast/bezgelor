@@ -103,9 +103,13 @@ def build():
       'quest needs: the person who gives it, the creatures and objects of each objective, a rule for each kind '
       'of objective and the spell effects it uses.')
     w('* **The play-through** starts a real server, makes a test character of the right faction, class and '
-      'path, takes it to the quest giver and plays the quest to the hand-in, the way the game client would.')
+      'path, takes it to the quest giver and plays the quest to the hand-in, sending the messages the game '
+      'client would.')
     w('')
-    w('A quest that passes both should work for you. One that fails either is on our list below.')
+    w('A quest that fails either is on our list below. Passing both shows that the server can run the quest, '
+      'not yet that you can: the game client makes its own checks before it sends anything (whether it lets you '
+      'talk to someone, click an object or use an ability), and the test character skips them. Only people '
+      'playing find those, so if something in a quest won\'t respond, please tell us.')
     w('')
 
     ok = sum(1 for q in live if q['status'] == 'ok')

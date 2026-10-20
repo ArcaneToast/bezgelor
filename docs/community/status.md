@@ -5,9 +5,9 @@ Bezgelor is a work in progress. This page is rebuilt from our automated tests ea
 Two kinds of test feed it:
 
 * **The data check** reads every quest in these zones and asks whether the server has everything the quest needs: the person who gives it, the creatures and objects of each objective, a rule for each kind of objective and the spell effects it uses.
-* **The play-through** starts a real server, makes a test character of the right faction, class and path, takes it to the quest giver and plays the quest to the hand-in, the way the game client would.
+* **The play-through** starts a real server, makes a test character of the right faction, class and path, takes it to the quest giver and plays the quest to the hand-in, sending the messages the game client would.
 
-A quest that passes both should work for you. One that fails either is on our list below.
+A quest that fails either is on our list below. Passing both shows that the server can run the quest, not yet that you can: the game client makes its own checks before it sends anything (whether it lets you talk to someone, click an object or use an ability), and the test character skips them. Only people playing find those, so if something in a quest won't respond, please tell us.
 
 ## In numbers
 

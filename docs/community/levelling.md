@@ -67,6 +67,9 @@ at a vendor when its gear wears down and throws away junk when its bags fill up.
 * It knows more than you do. It reads the server's state directly: where the creatures are, its exact health,
   what is in its quest log.
 * It walks in straight lines and doesn't use taxis.
+* It sends the game's messages straight to the server, so it skips the checks the game client makes before
+  sending them: whether it lets you talk to someone, click an object or use an ability. A quest a bot
+  finishes can still be blocked for you, and only people playing find those.
 * It doesn't dodge telegraphs, interrupt or use crowd control on purpose.
 * It spends its points crudely: every tier point in one ability, the cheapest AMPs first.
 * Mini-game windows (keypads, rescues) are answered as if won, not played.
