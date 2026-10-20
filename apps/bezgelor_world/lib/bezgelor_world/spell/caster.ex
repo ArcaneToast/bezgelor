@@ -1000,7 +1000,7 @@ defmodule BezgelorWorld.Spell.Caster do
         telegraphs = Enum.filter(telegraphs, &CastMethod.in_phase?(&1.telegraph_damage, step.phase))
         targets = select_targets(cast, unit, telegraphs, world)
 
-        log_zero_targets(spell4, unit, targets, step.phase, emm)
+        log_zero_targets(spell4, unit, targets, step.phase, emm, {telegraphs, world})
 
         params = %{taxi_node: Map.get(cast, :taxi_node), phase: step.phase, emm: emm}
         {targets, effect_actions, proxies} = execute_effects(spell4, unit, targets, world, params)
@@ -1812,7 +1812,7 @@ defmodule BezgelorWorld.Spell.Caster do
   # then says the spell4 id and how many targets each effect of that execution selected (0
   # included), which tells a cast that went off at nothing from one whose damage was dropped
   # later.
-  defp log_zero_targets(spell4, unit, targets, phase, emm) do
+  defp log_zero_targets(spell4, unit, targets, phase, emm, {telegraphs, world}) do
     if Map.get(unit, :type) == :player and Logger.compare_levels(Logger.level(), :debug) != :gt do
       counts =
         spell4.id
@@ -1835,11 +1835,43 @@ defmodule BezgelorWorld.Spell.Caster do
 
         Logger.debug(
           "[Spell] spell4 #{spell4.id} selected no target for a damage or heal effect " <>
-            "(effect:id:type:targets #{per_effect})"
+            "(effect:id:type:targets #{per_effect}); #{aim_note(unit, telegraphs, world)}"
         )
       end
     end
   end
+
+  # Where the caster stood and faced, and the nearest unit it could have hurt within
+  # the search radius of the execution's shapes, with its distance and its angle off
+  # the caster's facing (bez-vnq: a cone that missed because the server's yaw was stale).
+  defp aim_note(unit, telegraphs, world) do
+    {x, y, z} = unit.position
+    yaw = yaw(unit)
+    radius = Enum.reduce(telegraphs, 0.0, &max(&2, Telegraph.search_radius(&1))) + @search_margin
+
+    nearest =
+      world
+      |> units_near(unit.position, radius)
+      |> Enum.filter(&(&1.guid != unit.guid and can_damage?(&1, unit)))
+      |> Enum.min_by(&Telegraph.distance(unit.position, &1.position), fn -> nil end)
+
+    where = "caster at (#{fmt(x)}, #{fmt(y)}, #{fmt(z)}) yaw #{fmt(yaw)}"
+
+    case nearest do
+      nil ->
+        where <> ", no hostile unit within #{fmt(radius)} m"
+
+      target ->
+        off = Telegraph.angle_to(unit.position, target.position) - yaw
+        degrees = :math.atan2(:math.sin(off), :math.cos(off)) * 180 / :math.pi()
+
+        where <>
+          ", nearest hostile #{target.guid} at #{fmt(Telegraph.distance(unit.position, target.position))} m, " <>
+          "#{fmt(degrees)} deg off facing"
+    end
+  end
+
+  defp fmt(n), do: :erlang.float_to_binary(n / 1, decimals: 1)
 
   # Run every effect row on its targets. Returns the targets with their effect
   # results, the actions (combat logs, damage) and the spells proxied to the caster.
