@@ -409,6 +409,87 @@ defmodule BezgelorWorld.Spell.CasterTest do
     assert {^caster, []} = Caster.moved(caster)
   end
 
+  # A stationary channel (propertyFlags 0x40) pressed while running goes off (bez-vzd, the
+  # owner's call): movement in its first 1000 ms, and drift within 1.0 m (horizontal) of
+  # where the caster stood when that grace ended, don't cancel it. Discharge's pulse spell
+  # 58832 (propertyFlags 0x4000042): a channel pulsing at 410, 820 and 1230 ms.
+  describe "a stationary channel and movement" do
+    @pulse 58_832
+    @at {10.0, 2.0, 10.0}
+
+    defp discharge_pulse do
+      {caster, actions} = Caster.cast(Caster.new(), %{spell4_id: @pulse}, @unit, 0)
+      {:schedule, _delay, id} = List.keyfind(actions, :schedule, 0)
+      {caster, id}
+    end
+
+    defp east(m), do: {10.0 + m, 2.0, 10.0}
+
+    test "movement within the grace doesn't cancel it, and every pulse goes off" do
+      assert BezgelorWorld.Spell.CastMethod.moving_interrupted?(%{id: @pulse})
+      {caster, id} = discharge_pulse()
+
+      # The run the player was in when it pressed: 0.7 m every 100 ms up to 900 ms.
+      caster =
+        Enum.reduce(1..9, caster, fn n, caster ->
+          {caster, actions} = Caster.moved(caster, nil, {n * 100, east((n - 1) * 0.7), east(n * 0.7)})
+          assert actions == []
+          caster
+        end)
+
+      {caster, gos} =
+        Enum.reduce([410, 820, 1230], {caster, 0}, fn at, {caster, gos} ->
+          {caster, actions} = Caster.execute(caster, id, @unit, at)
+          {caster, gos + Enum.count(actions, &match?({_, :server_spell_go, _}, &1))}
+        end)
+
+      assert gos == 3
+      refute Map.has_key?(caster.pending, id)
+    end
+
+    test "after the grace small drift keeps it and real movement cancels it" do
+      {caster, id} = discharge_pulse()
+      {caster, _} = Caster.execute(caster, id, @unit, 410)
+      {caster, _} = Caster.execute(caster, id, @unit, 820)
+
+      # Measured from where the caster stood when the grace ended (@at), horizontally.
+      assert {caster, []} = Caster.moved(caster, nil, {1_050, @at, east(0.5)})
+      assert {caster, []} = Caster.moved(caster, nil, {1_080, east(0.5), east(0.9)})
+      assert {caster, []} = Caster.moved(caster, nil, {1_100, east(0.9), {10.5, 5.0, 10.0}})
+      assert Map.has_key?(caster.pending, id)
+
+      # (The pulses' proxied casts are instant: movement leaves them alone.)
+      {caster, actions} = Caster.moved(caster, nil, {1_150, {10.5, 5.0, 10.0}, east(3.0)})
+      assert actions == [{:to_caster, :server_spell_interrupted1, encode_interrupted(id, 0x22)}]
+      refute Map.has_key?(caster.pending, id)
+    end
+
+    test "the first move past the grace is measured from where the caster stood until then" do
+      {caster, _id} = discharge_pulse()
+      assert {caster, []} = Caster.moved(caster, nil, {500, @at, east(2.0)})
+      # Stood at 2 m when the grace ended; 2.8 m is 0.8 m from there.
+      assert {caster, []} = Caster.moved(caster, nil, {1_100, east(2.0), east(2.8)})
+      assert {_caster, [_interrupted]} = Caster.moved(caster, nil, {1_150, east(2.8), east(3.2)})
+    end
+
+    test "without a clock or positions any movement cancels it, as before" do
+      {caster, _id} = discharge_pulse()
+      assert {_caster, [{:to_caster, :server_spell_interrupted1, _}]} = Caster.moved(caster)
+    end
+
+    test "a cast-time cast is still cancelled by any movement, grace or not" do
+      spell =
+        Store.list(:spells)
+        |> Enum.find(&(&1.cast_time > 0 and &1.tier_index == 1 and BezgelorWorld.Spell.CastMethod.of(&1) == 0))
+
+      {caster, [_, {:schedule, _, id}]} =
+        Caster.cast(Caster.new(), %{spell4_base_id: spell.base_spell_id}, @unit, 0)
+
+      {_caster, actions} = Caster.moved(caster, nil, {100, @at, east(0.1)})
+      assert actions == [{:to_caster, :server_spell_interrupted1, encode_interrupted(id, 0x22)}]
+    end
+  end
+
   test "works with negative monotonic clocks (the BEAM's usual range)" do
     now = -576_460_000_000
     {caster, actions} = Caster.cast(Caster.new(), %{spell4_base_id: @kick}, @unit, now)

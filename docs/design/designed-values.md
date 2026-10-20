@@ -205,6 +205,17 @@ Within each area the most gameplay-relevant entries come first.
 
 ## Spells: auras and effects
 
+- **A stationary cast pressed while moving goes off:** a channel or multiphase
+  cast interrupted by movement (Spell4Casting propertyFlags 0x40, the tooltip's
+  "Stationary": Discharge's pulse spell 58832) is not cancelled by movement in
+  its first **1000 ms**, nor afterwards by drift that keeps the caster within
+  **1.0 m** (horizontal) of where it stood when that grace ended; moving further
+  cancels it as before. Cast-time casts (cast bars) are still cancelled by any
+  movement. Basis: the owner's call (2026-10-19, bez-vzd): a press made while
+  running died on the next movement packet with its global cooldown spent; the
+  game leans towards the fight, so no refusal and no stop-start. Where:
+  `stationary_cast_grace_ms` and `stationary_cast_drift_m` (config,
+  `spell/caster.ex` `moved/3`). Status: designed, to tune.
 - **Stack types (Spell4StackGroup.stackTypeEnum):** 0 and 2 count a group's
   applications per caster, 1 and 3 across casters; 4 and 5 (and group 2, the
   default for 26,699 spells) don't group. The same spell again replaces its

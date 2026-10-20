@@ -1445,7 +1445,10 @@ defmodule BezgelorWorld.Zone.Instance do
           if position != entity.position,
             do:
               state
-              |> update_caster(guid, fn caster -> Caster.moved(caster, guid) end)
+              |> update_caster(guid, fn caster ->
+                motion = {System.monotonic_time(:millisecond), entity.position, position}
+                Caster.moved(caster, guid, motion)
+              end)
               |> quest_event(guid, {:moved, position})
               |> duel_hook(&DuelHooks.moved(&1, guid, position))
               |> PathHooks.moved(guid, position, &script_effect/2)
