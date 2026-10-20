@@ -325,6 +325,7 @@ SUB_INTRO = {
     'World bosses': 'Bosses that stand in the open world for a group to fight.',
     'Creature spawns': 'Where open-world creatures stand and walk: NexusForever imports and hand-written placeholders, each labelled as a whole file.',
     'Eldan Teleporters': 'The teleporters of the Eldan ruins and the Exo-Lab doors.',
+    'Taxi vehicles': 'The vehicle a flight-path taxi seats the player in.',
     'Public events': 'Open-world public events the server runs.',
     'Quest spawns': 'Creatures we placed for quest objectives the client names but does not locate.',
     'Retail facts (ground truth)': 'Facts harvested from archived retail sources; see [ground-truth-reconciliation.md](ground-truth-reconciliation.md).',

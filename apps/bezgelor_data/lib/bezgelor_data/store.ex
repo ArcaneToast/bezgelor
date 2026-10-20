@@ -114,6 +114,8 @@ defmodule BezgelorData.Store do
     :warplot_plugs,
     # The hoverboard speed pads and holorings, and the boost each casts (designed)
     :speed_pads,
+    # The taxi vehicle a flight-path taxi seats the player in (designed)
+    :taxi_vehicles,
     # Designed changes to single Spell4Effects rows (merged in get_spell4_effects/1)
     :spell_effect_overrides,
     # Spawn data
@@ -622,6 +624,19 @@ defmodule BezgelorData.Store do
   """
   @spec get_all_warplot_plugs() :: [map()]
   def get_all_warplot_plugs, do: list(:warplot_plugs)
+
+  @doc """
+  The taxi vehicle record for flights within `world_id` (designed,
+  `priv/data/taxi_vehicles.json`: `creature_id`, `passenger_spell4_id`): the
+  world's own, else the default; `:error` when the file has neither.
+  """
+  @spec get_taxi_vehicle(non_neg_integer() | nil) :: {:ok, map()} | :error
+  def get_taxi_vehicle(world_id) do
+    case get(:taxi_vehicles, {:world, world_id}) do
+      {:ok, record} -> {:ok, record}
+      :error -> get(:taxi_vehicles, :default)
+    end
+  end
 
   # Speed pads and holorings (designed, `priv/data/speed_pads.json`; see
   # `BezgelorWorld.Zone.SpeedPads`)
@@ -2458,6 +2473,8 @@ defmodule BezgelorData.Store do
       fn -> load_warplot_plugs() end,
       # Hoverboard speed pads and holorings (designed, BezgelorWorld.Zone.SpeedPads)
       fn -> load_speed_pads() end,
+      # The taxi vehicle of a flight (designed, BezgelorWorld.Taxi.vehicle/1)
+      fn -> load_taxi_vehicles() end,
       fn -> load_spell_effect_overrides() end,
       # The creature that drops a quest's starter item (designed)
       fn -> load_quest_starter_drops() end,
@@ -3078,6 +3095,31 @@ defmodule BezgelorData.Store do
 
       {:error, reason} ->
         Logger.warning("Failed to load spell effect overrides: #{inspect(reason)}")
+    end
+  end
+
+  # Keyed :default, or {:world, world_id}.
+  defp load_taxi_vehicles do
+    table_name = table_name(:taxi_vehicles)
+    :ets.delete_all_objects(table_name)
+
+    case load_json_raw(DataDir.resolve("taxi_vehicles.json")) do
+      {:ok, data} ->
+        records = Map.get(data, :taxi_vehicles, [])
+
+        rows =
+          for record <- records do
+            case Map.get(record, :key) do
+              "world" -> {{:world, Map.get(record, :world_id)}, record}
+              _ -> {:default, record}
+            end
+          end
+
+        :ets.insert(table_name, rows)
+        Logger.debug("Loaded #{length(rows)} taxi vehicles")
+
+      {:error, reason} ->
+        Logger.warning("Failed to load taxi vehicles: #{inspect(reason)}")
     end
   end
 

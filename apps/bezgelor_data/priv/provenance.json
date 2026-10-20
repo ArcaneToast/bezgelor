@@ -128,6 +128,12 @@
     "speed_pads"
    ]
   },
+  "taxi_vehicles.json": {
+   "area": "Open world and spawns: Taxi vehicles",
+   "sections": [
+    "taxi_vehicles"
+   ]
+  },
   "spell_effect_overrides.json": {
    "area": "Open world and spawns: Speed pads",
    "sections": [

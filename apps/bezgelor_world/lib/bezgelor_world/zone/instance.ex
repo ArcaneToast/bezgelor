@@ -58,7 +58,7 @@ defmodule BezgelorWorld.Zone.Instance do
   alias BezgelorWorld.Zone.HealThreat
   alias BezgelorWorld.Group.ZoneHooks, as: GroupHooks
   alias BezgelorWorld.Social.ZoneHooks, as: SocialHooks
-  alias BezgelorWorld.Zone.{Mounts, Pets, PlayerAuras, PlayerQuests, PlayerResources}
+  alias BezgelorWorld.Zone.{Mounts, Pets, PlayerAuras, PlayerQuests, PlayerResources, TaxiVehicle}
   alias BezgelorWorld.Zone.Mobility
   alias BezgelorWorld.Zone.PlayerPaths
   alias BezgelorWorld.Zone.SpeedPads
@@ -980,6 +980,33 @@ defmodule BezgelorWorld.Zone.Instance do
   def pvp_info({zone_id, instance_id}),
     do: GenServer.call(via_tuple(zone_id, instance_id), {:pvp, :info}, @call_timeout)
 
+  @doc """
+  A taxi flight starts (`BezgelorProtocol.TaxiFlight`): the taxi `vehicle`
+  (`BezgelorWorld.Taxi.vehicle/1`) appears at the player, who boards it as its
+  passenger (a mounted player dismounts first) and gets the vehicle's
+  passenger spell. Returns the taxi's unit id, or `:error` when the player
+  isn't here or already rides a taxi (`BezgelorWorld.Zone.TaxiVehicle`).
+  """
+  @spec board_taxi({non_neg_integer(), instance_id()}, non_neg_integer(), map()) ::
+          {:ok, non_neg_integer()} | :error
+  def board_taxi({zone_id, instance_id}, guid, vehicle),
+    do:
+      GenServer.call(via_tuple(zone_id, instance_id), {:board_taxi, guid, vehicle}, @call_timeout)
+
+  @doc """
+  The taxi flight landed: the player leaves its taxi at `position` facing
+  `rotation`, the taxi goes and the player's movement control comes back.
+  """
+  @spec land_taxi({non_neg_integer(), instance_id()}, non_neg_integer(), tuple(), tuple() | nil) ::
+          :ok
+  def land_taxi({zone_id, instance_id}, guid, position, rotation),
+    do:
+      GenServer.call(
+        via_tuple(zone_id, instance_id),
+        {:land_taxi, guid, position, rotation},
+        @call_timeout
+      )
+
   @doc "ClientVehicleDisembark: the player leaves its mount (ignored when not mounted)."
   @spec dismount({non_neg_integer(), instance_id()}, non_neg_integer()) :: :ok
   def dismount({zone_id, instance_id}, guid),
@@ -1407,6 +1434,8 @@ defmodule BezgelorWorld.Zone.Instance do
 
         # A pilot's movement is its mount's (the client moves the mount).
         state = move_mount(state, guid, position, rotation)
+        # A taxi passenger's is its taxi's (the flight moves both).
+        state = move_taxi(state, guid, position, rotation)
 
         # Its vanity pet follows.
         state = AppearanceHooks.moved(state, guid, position)
@@ -1865,6 +1894,8 @@ defmodule BezgelorWorld.Zone.Instance do
       ghost: nil,
       # While riding: its mount (BezgelorWorld.Zone.Mounts).
       mount: nil,
+      # On a taxi flight: the taxi it rides (BezgelorWorld.Zone.TaxiVehicle).
+      taxi: nil,
       # Its vanity pet (BezgelorWorld.Zone.VanityPets), if one is out.
       vanity_pet: nil,
       guid: entity.guid,
@@ -1909,8 +1940,12 @@ defmodule BezgelorWorld.Zone.Instance do
         end
       end)
 
-      # Their mounts, with them aboard.
-      for {_guid, %{mount: %{} = mount}} <- others, packet <- Mounts.introduce(mount) do
+      # Their mounts and taxis, with them aboard.
+      mounts = for {_guid, %{mount: %{} = mount}} <- others, do: Mounts.introduce(mount)
+      taxis = for {_guid, %{taxi: %{} = taxi}} <- others, do: TaxiVehicle.introduce(taxi)
+      riding = List.flatten(mounts ++ taxis)
+
+      for packet <- riding do
         {:ok, writer} = packet.__struct__.write(packet, PacketWriter.new())
 
         Connection.send_packet(
@@ -2154,6 +2189,14 @@ defmodule BezgelorWorld.Zone.Instance do
 
   def handle_call({:duels, :list}, _from, state), do: {:reply, DuelHooks.list(state), state}
   def handle_call({:pvp, :info}, _from, state), do: {:reply, PvpHooks.info(state), state}
+
+  def handle_call({:board_taxi, guid, vehicle}, _from, state) do
+    {reply, state} = board_taxi_vehicle(state, guid, vehicle)
+    {:reply, reply, state}
+  end
+
+  def handle_call({:land_taxi, guid, position, rotation}, _from, state),
+    do: {:reply, :ok, land_taxi_vehicle(state, guid, position, rotation)}
 
   # The chat commands every player can use (BezgelorWorld.Zone.CommandHooks).
   def handle_call({:stuck_start, guid, req}, _from, state) do
@@ -2520,6 +2563,8 @@ defmodule BezgelorWorld.Zone.Instance do
 
         # NexusForever Player.OnRemoveFromMap -> Dismount: its mount goes too.
         if info[:mount], do: send_mount_outbound(state, guid, Mounts.dismount(info.mount))
+        # So does its taxi (a logout mid-flight lands it at the destination).
+        if info[:taxi], do: send_mount_outbound(state, guid, TaxiVehicle.removed(info.taxi))
 
         # ... and its vanity pet (DestroyDependents).
         AppearanceHooks.left(state, guid, info)
@@ -4864,6 +4909,72 @@ defmodule BezgelorWorld.Zone.Instance do
     case state.player_info[guid] do
       %{mount: %{} = mount} ->
         put_in(state.player_info[guid].mount, Mounts.moved(mount, position, rotation))
+
+      _ ->
+        state
+    end
+  end
+
+  # -- taxis (BezgelorWorld.Zone.TaxiVehicle) ----------------------------------------
+
+  # A taxi flight's vehicle appears at the player, who boards it as its
+  # passenger; a mount is left first (the client takes one vehicle at a time).
+  # The passenger spell (the ride's random driver lines) lasts until the landing.
+  defp board_taxi_vehicle(state, guid, vehicle) do
+    state = dismount_player(state, guid)
+
+    with %{taxi: nil, ghost: nil} <- state.player_info[guid],
+         %Entity{} = entity <- state.entities[guid] do
+      player = %{guid: guid, position: entity.position, rotation: entity.rotation}
+      {taxi, outbound} = TaxiVehicle.board(player, vehicle, WorldManager.generate_guid(:vehicle))
+      send_mount_outbound(state, guid, outbound)
+      state = put_in(state.player_info[guid].taxi, taxi)
+      Logger.info("Player #{guid} boarded taxi #{taxi.guid} (creature #{taxi.creature_id})")
+
+      state =
+        case taxi.passenger_spell4_id do
+          spell4_id when is_integer(spell4_id) and spell4_id > 0 ->
+            # Its effect aims at the primary target (targetFlags 2): the passenger.
+            request = %{spell4_id: spell4_id, target_id: guid, user_initiated: false}
+            update_caster(state, guid, &Caster.cast(&1, request, &2, now()))
+
+          _ ->
+            state
+        end
+
+      {{:ok, taxi.guid}, state}
+    else
+      _ -> {:error, state}
+    end
+  end
+
+  defp land_taxi_vehicle(state, guid, position, rotation) do
+    case state.player_info[guid] do
+      %{taxi: %{} = taxi} ->
+        send_mount_outbound(state, guid, TaxiVehicle.land(taxi, position, rotation))
+        state = put_in(state.player_info[guid].taxi, nil)
+        spell4_id = taxi.passenger_spell4_id
+
+        state =
+          if is_integer(spell4_id),
+            do:
+              change_player_auras(state, guid, fn info ->
+                PlayerAuras.remove(info, guid, &(&1.spell4_id == spell4_id), :removed)
+              end),
+            else: state
+
+        Logger.info("Player #{guid} left taxi #{taxi.guid}")
+        state
+
+      _ ->
+        state
+    end
+  end
+
+  defp move_taxi(state, guid, position, rotation) do
+    case state.player_info[guid] do
+      %{taxi: %{} = taxi} ->
+        put_in(state.player_info[guid].taxi, TaxiVehicle.moved(taxi, position, rotation))
 
       _ ->
         state

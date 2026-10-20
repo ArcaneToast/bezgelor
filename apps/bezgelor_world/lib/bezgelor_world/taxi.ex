@@ -216,14 +216,19 @@ defmodule BezgelorWorld.Taxi do
   @doc """
   The flight along a plan: for each hop the Spline2 to follow (`BezgelorCore.Spline`
   at the taxi speed, one-shot), then the destination node's WorldLocation2
-  (`%{world_id, zone_id, position, rotation}`). `{:error, {:no_spline, route_id}}`
-  when a hop has no usable spline (GenericError EmbarkNoSplineForTaxi).
+  (`%{world_id, zone_id, position, rotation}`), and the taxi vehicle that
+  carries the player (`vehicle/1`, nil when there is none).
+  `{:error, {:no_spline, route_id}}` when a hop has no usable spline
+  (GenericError EmbarkNoSplineForTaxi).
   """
-  @spec flight(plan()) :: {:ok, %{splines: [Spline.t()], destination: map()}} | {:error, term()}
-  def flight(%{hops: hops, destination: destination}) do
+  @spec flight(plan()) ::
+          {:ok, %{splines: [Spline.t()], destination: map(), vehicle: map() | nil}}
+          | {:error, term()}
+  def flight(%{hops: hops, destination: destination} = plan) do
     with {:ok, splines} <- splines(hops, []),
          {:ok, location} <- destination_location(destination) do
-      {:ok, %{splines: splines, destination: location}}
+      {:ok,
+       %{splines: splines, destination: location, vehicle: vehicle(Map.get(plan, :world_id))}}
     end
   end
 
@@ -261,6 +266,34 @@ defmodule BezgelorWorld.Taxi do
       {:ok, location}
     else
       _ -> {:error, {:no_location, node_id}}
+    end
+  end
+
+  @doc """
+  The taxi vehicle for flights within `world_id` (`priv/data/taxi_vehicles.json`,
+  a designed choice: no client table links a route to a creature): the
+  creature, its own UnitVehicle (Creature2.unitVehicleId), display info (its
+  display group's entry), faction (Creature2.factionId) and the spell cast on
+  the passenger for the ride. `nil` without a usable record (the flight then
+  moves the player's own unit).
+  """
+  @spec vehicle(non_neg_integer() | nil) :: map() | nil
+  def vehicle(world_id) do
+    with {:ok, %{creature_id: creature_id} = record} <- Store.get_taxi_vehicle(world_id),
+         {:ok, creature} <- Store.get_creature_full(creature_id),
+         vehicle_id when is_integer(vehicle_id) and vehicle_id > 0 <-
+           Map.get(creature, :unitVehicleId) do
+      group = Map.get(creature, :creature2DisplayGroupId) || 0
+
+      %{
+        creature_id: creature_id,
+        vehicle_id: vehicle_id,
+        display_info: Store.display_info_for_group(group) || 0,
+        faction: Map.get(creature, :factionId) || 0,
+        passenger_spell4_id: Map.get(record, :passenger_spell4_id)
+      }
+    else
+      _ -> nil
     end
   end
 

@@ -5,23 +5,29 @@ defmodule BezgelorProtocol.TaxiFlight do
 
   Each hop of the route has a client Spline2 (matched to its TaxiRoute at
   extraction). The server takes movement control from the client
-  (ServerMovementControlRemove, as NexusForever's `SetControl(null)`), then
-  sends the player's own unit a SetPositionSpline entity command, the same
-  command creatures patrol with: the client flies the unit along the spline
-  by itself. The state has Move without the ground bit 0x100, so the unit is
-  drawn at the spline's height instead of being snapped to the terrain
-  (`BezgelorProtocol.CreatureMovement`). Other players get the same command.
+  (ServerMovementControlRemove, as NexusForever's `SetControl(null)`) and
+  seats the player in a taxi vehicle: an EntityType 9 (Taxi) unit created at
+  the player, the player in its passenger seat (the zone instance builds it,
+  `BezgelorWorld.Zone.TaxiVehicle`). The taxi then gets a SetPositionSpline
+  entity command, the same command creatures patrol with: the client flies
+  it along the spline by itself, the player riding on its platform. The state
+  has Move without the ground bit 0x100, so the taxi is drawn at the spline's
+  height instead of being snapped to the terrain
+  (`BezgelorProtocol.CreatureMovement`). Every player in the zone, the rider
+  included, gets the taxi's commands from the zone, in order after the
+  taxi's creation.
 
-  While flying, the server's idea of the player's position follows the spline
-  (`BezgelorCore.Spline`, the client's own timing) once a second, so the zone,
-  creature views and saves stay in step. At the end of a hop the next hop's
-  spline starts; after the last, the unit is put on the destination node's
-  WorldLocation2 (SetPosition, state back to default) and control is given
-  back (ServerMovementControl).
+  While flying, the server's idea of the player's position (and the taxi's)
+  follows the spline (`BezgelorCore.Spline`, the client's own timing) once a
+  second, so the zone, creature views and saves stay in step. At the end of a
+  hop the next hop's spline starts, for the same taxi; after the last, the
+  player leaves the taxi at the destination node's WorldLocation2, the taxi
+  goes and control is given back (ServerMovementControl).
 
-  Retail most likely seated the player on a taxi vehicle (GenericError
-  Embark* codes, `GameLib.GetPlayerTaxiUnit`); which vehicle creature isn't in
-  the client tables, so the player's own unit flies.
+  Without a taxi vehicle (none in `priv/data/taxi_vehicles.json`, or
+  `config :bezgelor_world, taxi_flight: :spline`) the player's own unit flies
+  the splines instead, as before the taxi vehicle was built: the commands go
+  to the player's unit, the landing puts it down with SetPosition.
 
   A disconnect while flying lands the player at the destination (`land/1`).
 
@@ -45,7 +51,11 @@ defmodule BezgelorProtocol.TaxiFlight do
   # NexusForever StateFlags.Move, without Unknown100 (ground snapping)
   @state_flying 0x0002
 
-  @type flight :: %{splines: [Spline.t()], destination: map()}
+  @type flight :: %{
+          required(:splines) => [Spline.t()],
+          required(:destination) => map(),
+          optional(:vehicle) => map() | nil
+        }
   @type packets :: [{atom(), binary()}]
 
   @doc "Is the session's player on a taxi?"
@@ -53,11 +63,12 @@ defmodule BezgelorProtocol.TaxiFlight do
   def flying?(session_data), do: Map.has_key?(session_data, :taxi_flight)
 
   @doc """
-  Start flying `flight` (`BezgelorWorld.Taxi.flight/1`). Returns the packets for
-  the player's client and the new state.
+  Start flying `flight` (`BezgelorWorld.Taxi.flight/1`): in its `vehicle` when
+  it has one, else on the player's own unit. Returns the packets for the
+  player's client and the new state.
   """
   @spec start(map(), flight()) :: {packets(), map()}
-  def start(state, %{splines: [_ | _] = splines, destination: destination}) do
+  def start(state, %{splines: [_ | _] = splines, destination: destination} = flight) do
     session = state.session_data
 
     taxi = %{
@@ -69,8 +80,13 @@ defmodule BezgelorProtocol.TaxiFlight do
       guid: session[:entity_guid]
     }
 
+    # The unit that flies: the taxi vehicle, or the player's own.
+    taxi = Map.put(taxi, :vehicle, board(taxi, flight[:vehicle]))
+    taxi = Map.put(taxi, :unit, taxi.vehicle || taxi.guid)
+
     Logger.info(
-      "Taxi flight for unit #{taxi.guid}: splines #{inspect(Enum.map(splines, & &1.spline_id))}, " <>
+      "Taxi flight for unit #{taxi.guid} (#{if taxi.vehicle, do: "in taxi #{taxi.vehicle}", else: "own unit"}): " <>
+        "splines #{inspect(Enum.map(splines, & &1.spline_id))}, " <>
         "#{round(Enum.sum(Enum.map(splines, & &1.cycle_ms)) / 1000)} s to #{inspect(destination.position)}"
     )
 
@@ -100,11 +116,44 @@ defmodule BezgelorProtocol.TaxiFlight do
       nil ->
         state
 
+      # The zone removes the taxi with its passenger when the player leaves it.
       taxi ->
         state
         |> move_to(taxi, taxi.destination.position, taxi.destination[:rotation])
         |> drop_flight()
     end
+  end
+
+  # -- the taxi vehicle --------------------------------------------------------------
+
+  # Seat the player in `vehicle` (the zone creates it): its unit id, or nil
+  # to fly the player's own unit (no vehicle, or the zone refused).
+  defp board(_taxi, nil), do: nil
+  defp board(%{world_id: nil}, _vehicle), do: nil
+
+  defp board(taxi, vehicle) do
+    case BezgelorWorld.Zone.Instance.board_taxi(
+           {taxi.world_id, taxi.instance_id},
+           taxi.guid,
+           vehicle
+         ) do
+      {:ok, vehicle_guid} ->
+        vehicle_guid
+
+      other ->
+        Logger.warning(
+          "Taxi for unit #{taxi.guid} not boarded (#{inspect(other)}): flying its own unit"
+        )
+
+        nil
+    end
+  catch
+    :exit, reason ->
+      Logger.warning(
+        "Taxi for unit #{taxi.guid} not boarded (#{inspect(reason)}): flying its own unit"
+      )
+
+      nil
   end
 
   # -- events ----------------------------------------------------------------------
@@ -128,17 +177,12 @@ defmodule BezgelorProtocol.TaxiFlight do
   defp begin_hop(%{splines: [spline | _]} = taxi) do
     taxi = Map.put(taxi, :hop_started, now())
     schedule(taxi.ref, :hop_end, round(spline.cycle_ms))
-    {[entity_command(taxi, hop_commands(spline))], taxi}
+    {List.wrap(entity_command(taxi, hop_commands(spline))), taxi}
   end
 
   defp finish(taxi, state) do
     %{position: position} = destination = taxi.destination
-
-    packets = [
-      entity_command(taxi, landing_commands(position)),
-      {:server_movement_control,
-       encode(%ServerMovementControl{ticket: 1, immediate: true, unit_id: taxi.guid})}
-    ]
+    packets = landing(taxi, position, destination[:rotation])
 
     Logger.info("Taxi flight for unit #{taxi.guid} landed at #{inspect(position)}")
 
@@ -150,6 +194,29 @@ defmodule BezgelorProtocol.TaxiFlight do
 
     {packets, state}
   end
+
+  # In the taxi: the zone lands the player and removes the taxi, in order with
+  # the taxi's other packets (TaxiVehicle.land/3).
+  defp landing(%{vehicle: vehicle} = taxi, position, rotation) when is_integer(vehicle) do
+    BezgelorWorld.Zone.Instance.land_taxi(
+      {taxi.world_id, taxi.instance_id},
+      taxi.guid,
+      position,
+      rotation
+    )
+
+    []
+  catch
+    :exit, _ -> [control_back(taxi)]
+  end
+
+  defp landing(taxi, position, _rotation),
+    do: [entity_command(taxi, landing_commands(position)), control_back(taxi)]
+
+  defp control_back(taxi),
+    do:
+      {:server_movement_control,
+       encode(%ServerMovementControl{ticket: 1, immediate: true, unit_id: taxi.guid})}
 
   # -- entity commands -------------------------------------------------------------
 
@@ -185,23 +252,46 @@ defmodule BezgelorProtocol.TaxiFlight do
     ]
   end
 
-  # The player's own client and the other players in the zone get the same command.
-  defp entity_command(taxi, commands) do
-    payload = CreatureMovement.encode(taxi.guid, commands)
-    broadcast(taxi, payload)
-    {:server_entity_command, payload}
+  @doc """
+  Commands for a passenger leaving its taxi at `position` facing `rotation`:
+  off the platform (positions are the world's again), the default state, at
+  the destination.
+  """
+  @spec off_vehicle_commands({float(), float(), float()}, {float(), float(), float()} | nil) :: [
+          map()
+        ]
+  def off_vehicle_commands(position, rotation) do
+    [
+      %{type: :set_platform, unit_id: 0},
+      %{type: :set_state_default},
+      %{type: :set_move_defaults, blend: false},
+      %{type: :set_position, position: position, blend: false},
+      %{type: :set_rotation, rotation: rotation || {0.0, 0.0, 0.0}, blend: false}
+    ]
   end
 
-  defp broadcast(%{world_id: world_id} = taxi, payload) when not is_nil(world_id) do
-    BezgelorWorld.Zone.Instance.broadcast(
-      {world_id, taxi.instance_id},
-      {:server_entity_command, payload, taxi.guid}
-    )
+  # The flying unit's commands. The player's own unit: its client directly and
+  # the other players through the zone. The taxi: everyone through the zone, so
+  # they follow the taxi's creation there.
+  defp entity_command(taxi, commands) do
+    payload = CreatureMovement.encode(taxi.unit, commands)
+
+    if taxi.vehicle do
+      broadcast(taxi, {:server_entity_command, payload})
+      nil
+    else
+      broadcast(taxi, {:server_entity_command, payload, taxi.guid})
+      {:server_entity_command, payload}
+    end
+  end
+
+  defp broadcast(%{world_id: world_id} = taxi, message) when not is_nil(world_id) do
+    BezgelorWorld.Zone.Instance.broadcast({world_id, taxi.instance_id}, message)
   catch
     :exit, _ -> :ok
   end
 
-  defp broadcast(_taxi, _payload), do: :ok
+  defp broadcast(_taxi, _message), do: :ok
 
   # -- position bookkeeping --------------------------------------------------------
 

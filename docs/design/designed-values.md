@@ -2102,20 +2102,48 @@ See `docs/research/2026-10-14-soldier-beacons-swat.md`.
   entry (ServerChangeWorld resets the shortcuts). Where: `WorldEntryHandler` `quest_init/2`.
   Status: client rule (to confirm in the client).
 
-- **Taxi flight:** the player's own unit flies the route's spline at
+- **Taxi flight:** the taxi flies the route's spline at
   **30 u/s** (from the "Generic Speeder - Settler Mini-Taxi - Exile - Speed
   30" creature's name; the tables have no speed). Server position updates once
   a second. Where: `taxi.ex` `@flight_speed`; config
   `taxi_flight_speed`; `bezgelor_protocol/taxi_flight.ex` `@tick_ms`. Status:
   designed (already configurable).
-- **Taxi fallback:** `config :bezgelor_world, taxi_flight: :teleport`
-  teleports to the node at once after charging. Default `:spline`. Where:
-  `handler/taxi_handler.ex`. Status: designed.
-- **Fly the player's own unit, not a taxi vehicle** (retail seated the player
-  on a vehicle creature that isn't in any table); ClientEntityCommand is
-  ignored and teleports refused while flying; logout mid-flight lands the
-  player at the destination. Where: `bezgelor_protocol/taxi_flight.ex`.
-  Status: designed.
+- **Taxi vehicle: Creature2 37280 for every flight (Halon Ring flights: 46580),
+  a guess.** The player rides an EntityType 9 (Taxi) unit in its passenger seat
+  (VehicleSeatType 1, seat 0) while the server flies the taxi along the hop
+  splines. No client table links a TaxiNode or TaxiRoute to a creature; 37280
+  is the one taxi creature whose internal name gives it to the whole world
+  ("WORLD - Taxi - Taxi Mount - Speeder", CreationTypeEnum 9), and its
+  UnitVehicle 335 has no pilot seat, one passenger seat and the taxi greeting
+  and goodbye lines as takeoff and landing sounds. 46580 (Halon Ring) and
+  48688 (Wilderrun) are the same creature in every field the client uses; 48688
+  isn't used (Wilderrun is a zone of world 1061, the data is keyed by world).
+  Settler taxis (TaxiNode flags 0x4) use the same vehicle, not the settler
+  mini-taxi creatures. The UnitVehicle, display and faction come from the
+  creature's own row. Where: `apps/bezgelor_data/priv/data/taxi_vehicles.json`,
+  `BezgelorWorld.Taxi.vehicle/1`, `BezgelorWorld.Zone.TaxiVehicle`. Status:
+  designed (guess).
+- **The taxi passenger gets Spell4 72257 for the ride, removed at the landing**
+  ("Taxi Sound Passenger Spell": a lasting Fluff effect whose visual plays the
+  random taxi-ride line 8 s after it starts and stops it when it ends; its
+  effect aims at the primary target, so the passenger casts it on itself). The
+  link from the taxi to the spell is its name. Where: `taxi_vehicles.json`
+  `passenger_spell4_id`, `Zone.Instance` `board_taxi_vehicle/3`. Status: designed
+  (guess).
+- **Boarding a taxi dismounts a mounted player** (the purchase is no longer
+  refused as if the player were dead). Where: `handler/taxi_handler.ex`
+  `check_free/1`, `Zone.Instance` `board_taxi_vehicle/3`. Status: designed.
+- **A player who arrives mid-flight sees the taxi where it was last reported,
+  until its next hop starts** (the SetPositionSpline of the current hop isn't
+  repeated for newcomers). Where: `Zone.TaxiVehicle.introduce/1`. Status:
+  designed.
+- **Taxi fallbacks:** `config :bezgelor_world, taxi_flight: :spline` flies the
+  player's own unit along the splines (the flight before the taxi vehicle);
+  `:teleport` teleports to the node at once after charging. Default
+  `:vehicle`. Where: `handler/taxi_handler.ex`. Status: designed.
+- **While flying** ClientEntityCommand is ignored and teleports refused; logout
+  mid-flight lands the player at the destination (the taxi leaves the zone with
+  it). Where: `bezgelor_protocol/taxi_flight.ex`. Status: designed.
 - **Price: what the client shows**, not `TaxiRoute.price`. Where:
   `handler/taxi_handler.ex`. Status: designed.
 - **Taxi vendor range: 30 units** (VendorTooFar). NF has the error code and no

@@ -3,8 +3,8 @@ defmodule BezgelorWorld.Travel.TaxiTest do
   Flight-path taxis through the real handlers in a zone instance: the taxi
   interaction with Flight Master Markus in Gallow (Algoroc, world 51, Creature2
   3107, TaxiNode 5), the purchase (route check, price, credits), the flight
-  along the route's splines and the landing. The test process is the
-  player's connection.
+  in the taxi vehicle along the route's splines and the landing. The test
+  process is the player's connection: the zone's packets arrive as casts.
   """
   use BezgelorDb.DataCase
 
@@ -120,6 +120,44 @@ defmodule BezgelorWorld.Travel.TaxiTest do
 
   defp credits(character), do: BezgelorDb.Inventory.money(character.id)[1]
 
+  # The packets the zone sent this connection, up to (and including) the first
+  # that `match?` accepts.
+  defp zone_packets_until(match?, timeout \\ 5_000) do
+    receive do
+      {:"$gen_cast", {:send_packet, op, data}} ->
+        if match?.({op, data}),
+          do: [{op, data}],
+          else: [{op, data} | zone_packets_until(match?, timeout)]
+    after
+      timeout -> flunk("the expected zone packet didn't come within #{timeout} ms")
+    end
+  end
+
+  defp zone_packets_for(ms) do
+    receive do
+      {:"$gen_cast", {:send_packet, op, data}} -> [{op, data} | zone_packets_for(ms)]
+    after
+      ms -> []
+    end
+  end
+
+  defp unit({_op, <<guid::little-32, _::binary>>}), do: guid
+
+  # ServerEntityCreate of an EntityType 9 (Taxi) unit: its guid, else nil.
+  defp taxi_create({:server_entity_create, <<guid::little-32, rest::bitstring>>}) do
+    case PacketReader.read_bits(PacketReader.new(rest), 6) do
+      {:ok, 9, _} -> guid
+      _ -> nil
+    end
+  end
+
+  defp taxi_create(_packet), do: nil
+
+  defp command_for?({:server_entity_command, <<guid::little-32, _::binary>>}, unit),
+    do: guid == unit
+
+  defp command_for?(_packet, _unit), do: false
+
   defp u32s(data, n) do
     {values, _} =
       Enum.map_reduce(1..n, PacketReader.new(data), fn _, r ->
@@ -139,7 +177,7 @@ defmodule BezgelorWorld.Travel.TaxiTest do
     refute Map.has_key?(state.session_data, :taxi_vendor)
   end
 
-  test "buy Gallow -> Tremor Ridge: charged, map closed, flying, landed", ctx do
+  test "buy Gallow -> Tremor Ridge: charged, map closed, riding the taxi, landed", ctx do
     state = open_map(ctx.state, ctx.markus)
 
     assert {:reply_multi_world_encrypted, packets, state} =
@@ -148,20 +186,25 @@ defmodule BezgelorWorld.Travel.TaxiTest do
     assert [
              :server_combat_reward,
              :server_interaction_change,
-             :server_movement_control_remove,
-             :server_entity_command
+             :server_movement_control_remove
            ] = Enum.map(packets, &elem(&1, 0))
 
     assert credits(ctx.character) == @credits - 531
     {:server_interaction_change, close} = Enum.at(packets, 1)
     assert u32s(close, 1) == [ctx.markus]
 
-    # The player's own unit follows the route's spline (unit id, then the commands).
-    {:server_entity_command, command} = List.last(packets)
-    assert [guid] = u32s(command, 1)
-    assert guid == ctx.guid
+    # The zone: the taxi (EntityType 9) appears, the player boards it as its
+    # passenger, then the taxi follows the route's spline (unit id, then the commands).
+    assert %{ref: ref, vehicle: taxi, splines: [%{spline_id: 10458} = spline]} =
+             state.session_data.taxi_flight
+    assert is_integer(taxi) and taxi != ctx.guid
+    boarding = zone_packets_until(&command_for?(&1, taxi))
+    assert taxi in Enum.map(boarding, &taxi_create/1)
+    assert :server089b in Enum.map(boarding, &elem(&1, 0))
+    assert :server_vehicle_passenger_add in Enum.map(boarding, &elem(&1, 0))
+    assert Enum.any?(boarding, &command_for?(&1, ctx.guid))
+    refute :server_movement_control in Enum.map(boarding, &elem(&1, 0))
 
-    assert %{ref: ref, splines: [%{spline_id: 10458} = spline]} = state.session_data.taxi_flight
     assert spline.speed == 30.0
     assert spline.cycle_ms > 10_000
 
@@ -176,15 +219,23 @@ defmodule BezgelorWorld.Travel.TaxiTest do
     assert {:reply_multi_world_encrypted, [{:server_generic_error, <<0x34>>}], _} =
              TaxiHandler.handle(purchase([@to_tremor_ridge]), state)
 
-    # Position ticks follow the spline.
+    # Position ticks follow the spline: the player's and the taxi's.
     {[], state} = TaxiFlight.handle({:taxi_flight, ref, :tick}, state)
     {:ok, mid} = Instance.get_entity({@gallow, 1}, ctx.guid)
     assert mid.position != @position
+    zone = GenServer.call(Instance.via_tuple(@gallow, 1), :get_state)
+    assert zone.player_info[ctx.guid].taxi.position == mid.position
 
-    # The hop ends: put down at Tremor Ridge, control given back.
-    {landing, state} = TaxiFlight.handle({:taxi_flight, ref, :hop_end}, state)
-    assert [:server_entity_command, :server_movement_control] = Enum.map(landing, &elem(&1, 0))
+    # The hop ends: the goodbye line, off the taxi at Tremor Ridge, the taxi
+    # gone, control given back - all from the zone.
+    {[], state} = TaxiFlight.handle({:taxi_flight, ref, :hop_end}, state)
     refute Map.has_key?(state.session_data, :taxi_flight)
+    landing = zone_packets_until(&match?({:server_movement_control, _}, &1))
+    ops = Enum.map(landing, &elem(&1, 0))
+    assert :server_taxi_landing in ops
+    assert taxi in for({:server_entity_destroy, _} = p <- landing, do: unit(p))
+    assert Enum.find_index(ops, &(&1 == :server_taxi_landing)) <
+             Enum.find_index(ops, &(&1 == :server_vehicle_passenger_remove))
 
     {:ok, entity} = Instance.get_entity({@gallow, 1}, ctx.guid)
     {x, _, z} = entity.position
@@ -204,14 +255,51 @@ defmodule BezgelorWorld.Travel.TaxiTest do
              TaxiHandler.handle(purchase([@to_prosperity, @prosperity_to_sylvan_glade]), state)
 
     assert credits(ctx.character) == @credits - 132 - 531
-    assert %{ref: ref, splines: [%{spline_id: 1435}, %{spline_id: 10512}]} = state.session_data.taxi_flight
+    assert %{ref: ref, vehicle: taxi, splines: [%{spline_id: 1435}, %{spline_id: 10512}]} =
+             state.session_data.taxi_flight
+    zone_packets_until(&command_for?(&1, taxi))
 
-    # First hop ends: the second spline starts.
-    {[{:server_entity_command, _}], state} = TaxiFlight.handle({:taxi_flight, ref, :hop_end}, state)
-    assert %{splines: [%{spline_id: 10512}]} = state.session_data.taxi_flight
+    # First hop ends: the second spline starts, for the same taxi.
+    {[], state} = TaxiFlight.handle({:taxi_flight, ref, :hop_end}, state)
+    assert %{vehicle: ^taxi, splines: [%{spline_id: 10512}]} = state.session_data.taxi_flight
+    second = zone_packets_until(&command_for?(&1, taxi))
+    refute Enum.any?(second, &taxi_create/1)
+    refute :server_entity_destroy in Enum.map(second, &elem(&1, 0))
 
-    {landing, _state} = TaxiFlight.handle({:taxi_flight, ref, :hop_end}, state)
+    {[], _state} = TaxiFlight.handle({:taxi_flight, ref, :hop_end}, state)
+    landing = zone_packets_until(&match?({:server_movement_control, _}, &1))
+    assert taxi in for({:server_entity_destroy, _} = p <- landing, do: unit(p))
+  end
+
+  test "with taxi_flight: :spline the player's own unit flies, without a taxi", ctx do
+    Application.put_env(:bezgelor_world, :taxi_flight, :spline)
+    on_exit(fn -> Application.delete_env(:bezgelor_world, :taxi_flight) end)
+    state = open_map(ctx.state, ctx.markus)
+
+    assert {:reply_multi_world_encrypted, packets, state} =
+             TaxiHandler.handle(purchase([@to_tremor_ridge]), state)
+
+    assert [
+             :server_combat_reward,
+             :server_interaction_change,
+             :server_movement_control_remove,
+             :server_entity_command
+           ] = Enum.map(packets, &elem(&1, 0))
+
+    # The player's own unit follows the route's spline.
+    {:server_entity_command, command} = List.last(packets)
+    assert u32s(command, 1) == [ctx.guid]
+    assert %{ref: ref, vehicle: nil} = state.session_data.taxi_flight
+    refute Enum.any?(zone_packets_for(300), &taxi_create/1)
+
+    {landing, state} = TaxiFlight.handle({:taxi_flight, ref, :hop_end}, state)
     assert [:server_entity_command, :server_movement_control] = Enum.map(landing, &elem(&1, 0))
+    refute Map.has_key?(state.session_data, :taxi_flight)
+    {:ok, entity} = Instance.get_entity({@gallow, 1}, ctx.guid)
+    {x, _, z} = entity.position
+    {wx, _, wz} = @tremor_ridge_wl
+    assert_in_delta x, wx, 0.01
+    assert_in_delta z, wz, 0.01
   end
 
   test "not enough credits: VendorNotEnoughCash and nothing charged", ctx do
@@ -259,9 +347,14 @@ defmodule BezgelorWorld.Travel.TaxiTest do
   test "logging out mid-flight lands at the destination", ctx do
     state = open_map(ctx.state, ctx.markus)
     {:reply_multi_world_encrypted, _, state} = TaxiHandler.handle(purchase([@to_tremor_ridge]), state)
+    assert %{vehicle: taxi} = state.session_data.taxi_flight
+    assert is_integer(taxi)
 
     state = Connection.leave_world(state)
     refute Map.has_key?(state.session_data, :taxi_flight)
+    # The taxi left the zone with its passenger.
+    zone = GenServer.call(Instance.via_tuple(@gallow, 1), :get_state)
+    refute Map.has_key?(zone.player_info, ctx.guid)
 
     character = Characters.get_character(ctx.state.session_data.account_id, ctx.character.id)
     {wx, _, wz} = @tremor_ridge_wl

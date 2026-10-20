@@ -1,0 +1,328 @@
+defmodule BezgelorWorld.Zone.TaxiVehicleTest do
+  @moduledoc """
+  The taxi vehicle of a flight-path taxi flight in a zone instance
+  (`BezgelorWorld.Zone.TaxiVehicle`): boarding (the taxi appears, the player
+  sits in its passenger seat and gets the passenger spell), the flight moving
+  both, the landing, what other players see, and a passenger who leaves the
+  zone mid-flight. Every packet sent to either player is checked against the
+  client's parser.
+  """
+  use BezgelorDb.DataCase
+
+  alias BezgelorCore.{Entity, EntityId}
+  alias BezgelorProtocol.{ClientOracle, PacketReader, PacketWriter}
+  alias BezgelorWorld.Taxi
+  alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
+
+  alias BezgelorProtocol.Packets.World.{
+    Server089B,
+    ServerMovementControl,
+    ServerVehiclePassengerAdd,
+    ServerVehiclePassengerRemove
+  }
+
+  @rider EntityId.player(91)
+  @watcher EntityId.player(92)
+  @pos {1000.0, 10.0, 1000.0}
+  @landing {1200.0, 12.0, 900.0}
+  @passenger_spell 72257
+
+  setup do
+    world_id = 951_000 + System.unique_integer([:positive])
+
+    {:ok, _zone_pid} =
+      InstanceSupervisor.start_instance(world_id, 1, %{id: world_id, name: "Test"})
+
+    on_exit(fn -> InstanceSupervisor.stop_instance(world_id, 1) end)
+    # The world taxi (taxi_vehicles.json default): Creature2 37280, UnitVehicle 335.
+    vehicle = Taxi.vehicle(world_id)
+    {:ok, zone: {world_id, 1}, vehicle: vehicle}
+  end
+
+  # A fake connection: every packet sent to it is reported (with the client's
+  # verdict) as {:sent, tag, opcode, data, verdict}.
+  defp connection(tag) do
+    test = self()
+
+    spawn_link(fn ->
+      loop = fn loop ->
+        receive do
+          {:"$gen_cast", {:send_packet, opcode, data}} ->
+            send(
+              test,
+              {:sent, tag, opcode, data,
+               if(ClientOracle.available?(), do: ClientOracle.accepts?(opcode, data), else: :ok)}
+            )
+
+          _ ->
+            :ok
+        end
+
+        loop.(loop)
+      end
+
+      loop.(loop)
+    end)
+  end
+
+  defp enter(zone, conn, guid, id) do
+    player = %Entity{
+      guid: guid,
+      type: :player,
+      name: "P#{id}",
+      level: 3,
+      position: @pos,
+      rotation: {0.5, 0.0, 0.0},
+      health: 100,
+      max_health: 100
+    }
+
+    character = %{id: id, name: "P#{id}", race: 1, sex: 0, class: 1, level: 3, faction_id: 167}
+    :ok = Instance.enter(zone, player, character, conn)
+  end
+
+  defp collect_until(tag, match?, timeout \\ 6_000)
+
+  defp collect_until(tag, opcode, timeout) when is_atom(opcode),
+    do: collect_until(tag, &match?({^opcode, _}, &1), timeout)
+
+  defp collect_until(tag, match?, timeout) do
+    receive do
+      {:sent, ^tag, op, data, verdict} ->
+        assert verdict == :ok, "#{op} rejected by the client: #{inspect(verdict)}"
+
+        if match?.({op, data}),
+          do: [{op, data}],
+          else: [{op, data} | collect_until(tag, match?, timeout)]
+    after
+      timeout -> flunk("#{tag}: the expected packet didn't come within #{timeout} ms")
+    end
+  end
+
+  defp collect_for(tag, ms) do
+    receive do
+      {:sent, ^tag, op, data, verdict} ->
+        assert verdict == :ok, "#{op} rejected by the client: #{inspect(verdict)}"
+        [{op, data} | collect_for(tag, ms)]
+    after
+      ms -> []
+    end
+  end
+
+  defp encode(%module{} = packet) do
+    {:ok, writer} = module.write(packet, PacketWriter.new())
+    PacketWriter.to_binary(writer)
+  end
+
+  defp ops(packets), do: Enum.map(packets, &elem(&1, 0))
+
+  defp info(zone, guid) do
+    {world_id, instance_id} = zone
+    GenServer.call(Instance.via_tuple(world_id, instance_id), :get_state).player_info[guid]
+  end
+
+  # The unit and entity type of a ServerEntityCreate.
+  defp created({:server_entity_create, <<guid::little-32, rest::bitstring>>}) do
+    {:ok, type, _} = PacketReader.read_bits(PacketReader.new(rest), 6)
+    {guid, type}
+  end
+
+  defp created(_packet), do: nil
+
+  # The rider's own entity command: SetPlatform, last of the boarding packets.
+  defp rider_command?(packet),
+    do: match?({:server_entity_command, <<@rider::little-32, _::binary>>}, packet)
+
+  # Board: the packets to the rider up to its platform command.
+  defp board(zone, vehicle) do
+    assert {:ok, taxi} = Instance.board_taxi(zone, @rider, vehicle)
+    {taxi, collect_until(:rider, &rider_command?/1)}
+  end
+
+  test "Taxi.vehicle: the world taxi from the data and its creature" do
+    assert %{
+             creature_id: 37280,
+             vehicle_id: 335,
+             display_info: 27805,
+             faction: 219,
+             passenger_spell4_id: 72257
+           } =
+             Taxi.vehicle(51)
+
+    # Halon Ring's own taxi creature (same vehicle and display).
+    assert %{creature_id: 46580, vehicle_id: 335, display_info: 27805} = Taxi.vehicle(1068)
+  end
+
+  test "boarding: the taxi appears at the player, who sits in its passenger seat", %{
+    zone: zone,
+    vehicle: vehicle
+  } do
+    rider = connection(:rider)
+    watcher = connection(:watcher)
+    enter(zone, rider, @rider, 91)
+    enter(zone, watcher, @watcher, 92)
+    collect_for(:rider, 300)
+    collect_for(:watcher, 300)
+
+    {taxi, sent} = board(zone, vehicle)
+
+    # An EntityType 9 (Taxi) unit, then NexusForever's PassengerAdd for a
+    # passenger: no movement control, no faction change.
+    assert {taxi, 9} in Enum.map(sent, &created/1)
+
+    assert Enum.take(ops(sent), -5) == [
+             :server_path_scientist_unit_scan_parameters,
+             :server_interaction_change,
+             :server089b,
+             :server_vehicle_passenger_add,
+             :server_entity_command
+           ]
+
+    assert {:server089b,
+            encode(%Server089B{self: @rider, vehicle: taxi, seat_type: 1, seat_position: 0})} in sent
+
+    refute :server_movement_control in ops(sent)
+    refute :server_entity_faction in ops(sent)
+
+    assert %{guid: ^taxi, passenger: @rider, creature_id: 37280, vehicle_id: 335, position: @pos} =
+             info(zone, @rider).taxi
+
+    # The passenger spell lasts for the ride.
+    collect_for(:rider, 300)
+    assert Enum.any?(Map.values(info(zone, @rider).auras), &(&1.spell4_id == @passenger_spell))
+
+    # The watcher sees the taxi and its passenger, not the passenger-only packets.
+    seen = collect_until(:watcher, &rider_command?/1)
+    assert {taxi, 9} in Enum.map(seen, &created/1)
+
+    assert {:server_vehicle_passenger_add,
+            encode(%ServerVehiclePassengerAdd{
+              self: taxi,
+              seat_type: 1,
+              seat_position: 0,
+              unit_id: @rider
+            })} in seen
+
+    refute :server089b in ops(seen)
+
+    # A second boarding while on the taxi is refused.
+    assert :error = Instance.board_taxi(zone, @rider, vehicle)
+  end
+
+  test "the flight moves the taxi and the player; the landing removes it", %{
+    zone: zone,
+    vehicle: vehicle
+  } do
+    rider = connection(:rider)
+    watcher = connection(:watcher)
+    enter(zone, rider, @rider, 91)
+    enter(zone, watcher, @watcher, 92)
+    {taxi, _} = board(zone, vehicle)
+    collect_for(:rider, 300)
+    collect_until(:watcher, &rider_command?/1)
+
+    # The flight (BezgelorProtocol.TaxiFlight) reports the passenger's position.
+    Instance.player_moved(zone, @rider, {1100.0, 40.0, 950.0}, nil)
+    assert %{position: {1100.0, 40.0, 950.0}} = info(zone, @rider).taxi
+    {:ok, entity} = Instance.get_entity(zone, @rider)
+    assert entity.position == {1100.0, 40.0, 950.0}
+
+    :ok = Instance.land_taxi(zone, @rider, @landing, {1.0, 0.0, 0.0})
+    sent = collect_until(:rider, :server_movement_control)
+
+    # The goodbye line while still seated, the passenger leaves, the taxi goes,
+    # the player stands at the destination and moves itself again.
+    landing_ops = [
+      :server_taxi_landing,
+      :server_vehicle_passenger_remove,
+      :server_entity_destroy,
+      :server_entity_command,
+      :server_movement_control
+    ]
+
+    assert Enum.filter(ops(sent), &(&1 in landing_ops)) == landing_ops
+
+    assert {:server_movement_control,
+            encode(%ServerMovementControl{ticket: 1, immediate: true, unit_id: @rider})} in sent
+
+    assert info(zone, @rider).taxi == nil
+
+    refute Enum.any?(
+             Map.values(info(zone, @rider).auras || %{}),
+             &(&1.spell4_id == @passenger_spell)
+           )
+
+    seen =
+      collect_until(
+        :watcher,
+        &match?({:server_entity_destroy, <<^taxi::little-32, _::binary>>}, &1)
+      )
+
+    assert {:server_vehicle_passenger_remove,
+            encode(%ServerVehiclePassengerRemove{self: taxi, passenger: @rider})} in seen
+
+    refute :server_taxi_landing in ops(seen)
+
+    # Landing again does nothing.
+    :ok = Instance.land_taxi(zone, @rider, @landing, nil)
+    refute :server_entity_destroy in ops(collect_for(:rider, 300))
+  end
+
+  test "a player arriving mid-flight sees the taxi with its passenger", %{
+    zone: zone,
+    vehicle: vehicle
+  } do
+    rider = connection(:rider)
+    enter(zone, rider, @rider, 91)
+    {taxi, _} = board(zone, vehicle)
+
+    watcher = connection(:watcher)
+    enter(zone, watcher, @watcher, 92)
+    seen = collect_until(:watcher, &rider_command?/1)
+    creates = seen |> Enum.map(&created/1) |> Enum.reject(&is_nil/1)
+    assert {@rider, 20} in creates
+    assert {taxi, 9} in creates
+  end
+
+  test "a passenger leaving the zone mid-flight takes the taxi away", %{
+    zone: zone,
+    vehicle: vehicle
+  } do
+    rider = connection(:rider)
+    watcher = connection(:watcher)
+    enter(zone, rider, @rider, 91)
+    enter(zone, watcher, @watcher, 92)
+    {taxi, _} = board(zone, vehicle)
+    collect_until(:watcher, &rider_command?/1)
+
+    Instance.leave(zone, @rider)
+
+    seen =
+      collect_until(
+        :watcher,
+        &match?({:server_entity_destroy, <<^taxi::little-32, _::binary>>}, &1)
+      )
+
+    assert {:server_vehicle_passenger_remove,
+            encode(%ServerVehiclePassengerRemove{self: taxi, passenger: @rider})} in seen
+  end
+
+  test "a mounted player leaves its mount to board", %{zone: zone, vehicle: vehicle} do
+    rider = connection(:rider)
+    enter(zone, rider, @rider, 91)
+    # Equivar (Spell4 2823): 1.5 s cast, then the mount.
+    Instance.cast_spell(zone, @rider, %{spell4_id: 2823})
+    # (Up to the mount's platform command, then the riding spells.)
+    collect_until(:rider, &rider_command?/1)
+    collect_for(:rider, 500)
+    mount = info(zone, @rider).mount.guid
+
+    {taxi, sent} = board(zone, vehicle)
+    assert info(zone, @rider).mount == nil
+
+    assert {:server_vehicle_passenger_remove,
+            encode(%ServerVehiclePassengerRemove{self: mount, passenger: @rider})} in sent
+
+    assert {taxi, 9} in Enum.map(sent, &created/1)
+  end
+end

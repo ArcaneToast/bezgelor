@@ -5,7 +5,8 @@ defmodule BezgelorWorld.Handler.TaxiHandler do
   the client (docs/research/2026-10-10-taxis.md).
 
     1. Refused while dead, teleporting or already on a taxi
-       (GenericError EmbarkCannotDoWhileOnTaxi for the latter).
+       (GenericError EmbarkCannotDoWhileOnTaxi for the latter). A mounted
+       player may buy: boarding the taxi dismounts it.
     2. The vendor is the unit of the last taxi interaction
        (`BezgelorWorld.Handler.NpcHandler`, session `:taxi_vendor`): a creature
        of the player's zone instance with a Creature2.taxiNodeId, within
@@ -17,9 +18,12 @@ defmodule BezgelorWorld.Handler.TaxiHandler do
     5. Credits: GenericError VendorNotEnoughCash when short; otherwise the price
        is taken (ServerCombatReward with the new total).
     6. The taxi map closes (ServerInteractionChange for the vendor) and the
-       flight starts (`BezgelorProtocol.TaxiFlight`), or - with
-       `config :bezgelor_world, taxi_flight: :teleport` - the player is
-       teleported to the destination node instead (`BezgelorProtocol.Teleport`).
+       flight starts (`BezgelorProtocol.TaxiFlight`): the player rides a taxi
+       vehicle along the route (`BezgelorWorld.Zone.TaxiVehicle`). Fallbacks
+       in `config :bezgelor_world, taxi_flight:` - `:spline` flies the
+       player's own unit along the route instead (the flight before the taxi
+       vehicle), `:teleport` teleports the player to the destination node at
+       once (`BezgelorProtocol.Teleport`).
 
   Invalid routes (a client wouldn't send them) are logged and dropped without
   a reply, like NexusForever's InvalidPacketValueException.
@@ -104,7 +108,8 @@ defmodule BezgelorWorld.Handler.TaxiHandler do
   defp check_free(session) do
     cond do
       not Map.get(session, :in_world, false) -> {:invalid, :not_in_world}
-      session[:control_guid] != nil -> {:invalid, :dead}
+      # A ghost (a mount is left when the taxi is boarded).
+      session[:control_guid] != nil and session[:control_guid] != session[:mount_guid] -> {:invalid, :dead}
       session[:pending_teleport] -> {:invalid, :teleporting}
       TaxiFlight.flying?(session) -> {:refuse, :on_taxi, ServerGenericError.embark_cannot_do_while_on_taxi()}
       true -> :ok
@@ -167,14 +172,18 @@ defmodule BezgelorWorld.Handler.TaxiHandler do
   defp charge(character_id, price), do: BezgelorWorld.Vendor.apply_currency(character_id, [{@credits, -price}], :taxi)
 
   defp depart(state, flight) do
-    case Application.get_env(:bezgelor_world, :taxi_flight, :spline) do
+    case Application.get_env(:bezgelor_world, :taxi_flight, :vehicle) do
       :teleport ->
         case Teleport.teleport_to(state, Map.put(flight.destination, :source, :taxi)) do
           {:ok, packets, state} -> {packets, state}
           {:error, _reason, packets, state} -> {packets, state}
         end
 
-      _spline ->
+      # The player's own unit along the splines, without a taxi vehicle.
+      :spline ->
+        TaxiFlight.start(state, Map.put(flight, :vehicle, nil))
+
+      _vehicle ->
         TaxiFlight.start(state, flight)
     end
   end

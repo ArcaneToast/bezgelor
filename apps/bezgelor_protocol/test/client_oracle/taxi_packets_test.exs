@@ -8,11 +8,19 @@ defmodule BezgelorProtocol.ClientOracle.TaxiPacketsTest do
 
   alias BezgelorProtocol.Packets.World.{
     ClientPurchaseFlightPath,
+    Server089B,
+    ServerEntityCommand,
+    ServerEntityCreate,
     ServerFlightPathAdd,
     ServerFlightPathClear,
     ServerFlightPathUpdate,
-    ServerInteractionChange
+    ServerInteractionChange,
+    ServerTaxiLanding,
+    ServerVehiclePassengerAdd
   }
+
+  @player 0x2000_0001
+  @taxi 0x6000_0007
 
   defp cut(payload), do: binary_part(payload, 0, byte_size(payload) - 1)
 
@@ -85,6 +93,110 @@ defmodule BezgelorProtocol.ClientOracle.TaxiPacketsTest do
 
       assert :ok = ClientOracle.accepts?(:server_entity_command, payload)
       assert {:error, _} = ClientOracle.accepts?(:server_entity_command, cut(payload))
+    end
+  end
+
+  describe "the taxi vehicle (BezgelorWorld.Zone.TaxiVehicle)" do
+    # The world taxi: Creature2 37280, UnitVehicle 335, display 27805, faction 219.
+    defp taxi(opts) do
+      ServerEntityCreate.taxi(%{
+        guid: @taxi,
+        creature_id: 37280,
+        vehicle_id: 335,
+        display_info: 27805,
+        faction: 219,
+        position: {4203.1, -1044.3, -4006.7},
+        rotation: {1.2, 0.0, 0.0},
+        passengers: Keyword.get(opts, :passengers, []),
+        create_flags: Keyword.get(opts, :create_flags, 0x01)
+      })
+    end
+
+    defp whole(opcode, payload) do
+      assert :ok = ClientOracle.accepts?(opcode, payload)
+      assert {:error, _} = ClientOracle.accepts?(opcode, cut(payload))
+      # Every bit is read: the layout ends where ours does.
+      assert {:ok, %{consumed_bits: bits}} = ClientOracle.unpack(opcode, payload)
+      assert bits > byte_size(payload) * 8 - 8
+    end
+
+    test "ServerEntityCreate, entity type 9 with the Vehicle model (no owner)" do
+      payload = ClientOracle.encode(ServerEntityCreate, taxi([]))
+      # Guid, entity type 9 (6 bits), CreatureId 37280 (18 bits), UnitVehicleId 335 (14 bits).
+      <<guid::little-32, rest::bitstring>> = payload
+      assert guid == @taxi
+      reader = BezgelorProtocol.PacketReader.new(rest)
+      {:ok, 9, reader} = BezgelorProtocol.PacketReader.read_bits(reader, 6)
+      {:ok, 37280, reader} = BezgelorProtocol.PacketReader.read_bits(reader, 18)
+      {:ok, 335, _} = BezgelorProtocol.PacketReader.read_bits(reader, 14)
+      whole(:server_entity_create, payload)
+    end
+
+    test "ServerEntityCreate with its passenger, as a later viewer sees it" do
+      passengers = [%{seat_type: 1, seat_position: 0, unit_id: @player}]
+
+      whole(
+        :server_entity_create,
+        ClientOracle.encode(ServerEntityCreate, taxi(passengers: passengers, create_flags: 0x02))
+      )
+    end
+
+    test "Server089B and ServerVehiclePassengerAdd: the player in the passenger seat (1, 0)" do
+      whole(
+        :server089b,
+        ClientOracle.encode(Server089B, %Server089B{
+          self: @player,
+          vehicle: @taxi,
+          seat_type: 1,
+          seat_position: 0
+        })
+      )
+
+      whole(
+        :server_vehicle_passenger_add,
+        ClientOracle.encode(ServerVehiclePassengerAdd, %ServerVehiclePassengerAdd{
+          self: @taxi,
+          seat_type: 1,
+          seat_position: 0,
+          unit_id: @player
+        })
+      )
+    end
+
+    test "the vehicle's hop: flying state, defaults, SetPositionSpline" do
+      nodes =
+        for i <- 0..4,
+            do: %{
+              position: {4200.0 + i * 10, -1020.0, -4010.0 - i * 10},
+              delay: 0.0,
+              frame_time: 0.0
+            }
+
+      {:ok, spline} = BezgelorCore.Spline.new(10458, nodes, 1, 0, 30.0)
+      payload = BezgelorProtocol.CreatureMovement.encode(@taxi, TaxiFlight.hop_commands(spline))
+      assert :ok = ClientOracle.accepts?(:server_entity_command, payload)
+      assert {:error, _} = ClientOracle.accepts?(:server_entity_command, cut(payload))
+    end
+
+    test "the passenger leaving: off the platform, at the destination" do
+      packet = %ServerEntityCommand{
+        guid: @player,
+        time: 123_456,
+        time_reset: false,
+        server_controlled: true,
+        commands: TaxiFlight.off_vehicle_commands({3801.665, -998.535, -4550.24}, {0.5, 0.0, 0.0})
+      }
+
+      payload = ClientOracle.encode(ServerEntityCommand, packet)
+      assert :ok = ClientOracle.accepts?(:server_entity_command, payload)
+      assert {:error, _} = ClientOracle.accepts?(:server_entity_command, cut(payload))
+    end
+
+    test "ServerTaxiLanding (0x083A) has no fields" do
+      payload = ClientOracle.encode(ServerTaxiLanding, %ServerTaxiLanding{})
+      assert payload == <<>>
+      assert {:ok, %{consumed_bits: 0}} = ClientOracle.unpack(:server_taxi_landing, payload)
+      assert :ok = ClientOracle.accepts?(:server_taxi_landing, payload)
     end
   end
 

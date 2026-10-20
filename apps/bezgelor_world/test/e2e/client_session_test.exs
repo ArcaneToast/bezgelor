@@ -438,7 +438,7 @@ defmodule BezgelorWorld.E2E.ClientSessionTest do
 
   # Gallow is busy: every creature's ServerEntityCreate goes through the oracle.
   @tag timeout: 300_000
-  test "fly a taxi from Gallow to Tremor Ridge, over the wire", ctx do
+  test "ride a taxi from Gallow to Tremor Ridge, over the wire", ctx do
     # Fly fast so the flight lands within the test.
     Application.put_env(:bezgelor_world, :taxi_flight_speed, 3_000.0)
     on_exit(fn -> Application.delete_env(:bezgelor_world, :taxi_flight_speed) end)
@@ -485,12 +485,23 @@ defmodule BezgelorWorld.E2E.ClientSessionTest do
     {client, _} = TestClient.expect(client, :server_combat_reward)
     {client, _} = TestClient.expect(client, :server_interaction_change)
     {client, _} = TestClient.expect(client, :server_movement_control_remove)
+
+    # The taxi (EntityType 9) appears and the player sits in its passenger seat
+    # (Server089B: player, taxi, seat type 1); the taxi then follows the spline.
+    player = BezgelorCore.EntityId.player(character.id)
+    {client, seat} = TestClient.expect(client, :server089b)
+    assert <<^player::little-32, taxi::little-32, _::binary>> = seat
+    {client, _} = TestClient.expect(client, :server_vehicle_passenger_add)
     {client, _} = TestClient.expect(client, :server_entity_command)
-    # Landed: control comes back.
+
+    # Landed: the driver's goodbye, off the taxi, the taxi gone, control back.
+    {client, _} = TestClient.expect(client, :server_taxi_landing, 15_000)
+    {client, _} = TestClient.expect(client, :server_vehicle_passenger_remove)
+    # (Creatures leaving view are destroyed too: the taxi's own.)
+    {client, _} = expect_destroy(client, taxi)
     {client, _} = TestClient.expect(client, :server_movement_control, 15_000)
 
     assert BezgelorDb.Inventory.money(character.id)[1] == 1_000 - 531
-    player = BezgelorCore.EntityId.player(character.id)
     {:ok, entity} = BezgelorWorld.Zone.Instance.get_entity({51, 1}, player)
     {px, _, pz} = entity.position
     assert_in_delta px, 3801.7, 1.0

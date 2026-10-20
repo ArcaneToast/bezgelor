@@ -1,0 +1,22 @@
+{
+  "_comment": "The taxi vehicle a flight-path taxi seats the player in (BezgelorWorld.Taxi.vehicle/1, BezgelorWorld.Zone.TaxiVehicle). A designed value (docs/design/designed-values.md, 'Taxi vehicle'): no client table links a TaxiNode or TaxiRoute to a creature, so the server picks one. The record with key `default` is used everywhere; a record with key `world` names another creature for the flights within its `world_id`. The UnitVehicle, display and faction come from the creature's own Creature2 row; `passenger_spell4_id` is cast on the passenger for the ride and removed at the landing. See docs/research/2026-10-10-taxis.md.",
+  "taxi_vehicles": [
+    {
+      "name": "Every taxi flight",
+      "key": "default",
+      "creature_id": 37280,
+      "passenger_spell4_id": 72257,
+      "provenance": "guess",
+      "basis": "Creature2 37280 is the one taxi creature its internal name gives to the whole world (EntityType 9 Taxi in CreationTypeEnum, UnitVehicle 335: no pilot, one passenger seat, the taxi greeting and goodbye lines as its takeoff and landing sounds, the taxi model). Spell4 72257's internal name makes it the taxi passenger's sound spell (a lasting Fluff effect whose visual plays the random taxi-ride line). Which creature retail used per route is not in the client."
+    },
+    {
+      "name": "Halon Ring flights",
+      "key": "world",
+      "world_id": 1068,
+      "creature_id": 46580,
+      "passenger_spell4_id": 72257,
+      "provenance": "guess",
+      "basis": "Creature2 46580 is 37280 with Halon Ring in its internal name (world 1068); every field the client uses (UnitVehicle 335, display group 30212, model, faction) is the same."
+    }
+  ]
+}
