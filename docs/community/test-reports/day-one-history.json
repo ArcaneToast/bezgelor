@@ -1008,6 +1008,28 @@
         92
       ],
       "report": "day-one-warrior-strict-2026-10-19-dominion-human-4h-main.json"
+    },
+    {
+      "date": "2026-10-19",
+      "commit": "eb46f339",
+      "class": "warrior",
+      "faction": "Exile",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 14400,
+      "runtime_s": 14150.9,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 32,
+      "quests_completed": 199,
+      "quests_attempted": 212,
+      "blockers": 21,
+      "issues": [
+        178
+      ],
+      "report": "day-one-warrior-strict-2026-10-19-exile-human-4h-bot2.json"
     }
   ]
 }

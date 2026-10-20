@@ -119,32 +119,31 @@ The latest round of the current bot, class against class.
 
 | Rank | Class | Exile | Dominion | Deaths | Quests completed |
 |---:|---|---|---|---:|---:|
-| 1 | Medic | 15 in 1 h 25 min | 15 in 1 h 27 min | 9 | 379 |
-| 2 | Esper | 15 in 2 h 52 min | 15 in 2 h 37 min | 20 | 375 |
-| 3 | Spellslinger | 15 in 3 h 31 min | 15 in 3 h 31 min | 61 | 376 |
-| 4 | Stalker | 15 in 3 h 13 min | stopped at 14 | 74 | 353 |
-| 5 | Engineer | stopped at 14 | not run yet | 39 | 193 |
-| 6 | Warrior | stopped at 13 | stopped at 13 | 73 | 318 |
+| 1 | Warrior | 15 in 3 h 55 min | not run yet | 32 | 199 |
+| 2 | Engineer | not run yet | not run yet | — | — |
+| 3 | Esper | not run yet | not run yet | — | — |
+| 4 | Medic | not run yet | not run yet | — | — |
+| 5 | Spellslinger | not run yet | not run yet | — | — |
+| 6 | Stalker | not run yet | not run yet | — | — |
 
 ### Awards
 
-* **Fastest to 15:** Medic (Exile), in 1 h 25 min. [report](test-reports/day-one-medic-strict-2026-10-19-exile-human-4h-main.md)
-* **Most kills:** Medic (Dominion), 392 kills. [report](test-reports/day-one-medic-strict-2026-10-19-dominion-human-4h-main.md)
-* **Fewest deaths (on a run that reached 15):** Medic (Dominion), 3 deaths. [report](test-reports/day-one-medic-strict-2026-10-19-dominion-human-4h-main.md)
-* **Quest machine:** Medic (Exile), 197 quests completed. [report](test-reports/day-one-medic-strict-2026-10-19-exile-human-4h-main.md)
-* **Hardest hitter:** Engineer (Exile), Pulse Blast - Damage, 471822 damage. [report](test-reports/day-one-engineer-strict-2026-10-19-exile-human-4h-main.md)
-* **Healer of the round:** Esper (Exile), 177201 healing done. [report](test-reports/day-one-esper-strict-2026-10-19-exile-human-4h-main.md)
-* **Unluckiest:** Warrior (Exile), 43 deaths. [report](test-reports/day-one-warrior-strict-2026-10-19-exile-human-4h-main.md)
+* **Fastest to 15:** Warrior (Exile), in 3 h 55 min. [report](test-reports/day-one-warrior-strict-2026-10-19-exile-human-4h-bot2.md)
+* **Most kills:** Warrior (Exile), 340 kills. [report](test-reports/day-one-warrior-strict-2026-10-19-exile-human-4h-bot2.md)
+* **Fewest deaths (on a run that reached 15):** Warrior (Exile), 32 deaths. [report](test-reports/day-one-warrior-strict-2026-10-19-exile-human-4h-bot2.md)
+* **Quest machine:** Warrior (Exile), 199 quests completed. [report](test-reports/day-one-warrior-strict-2026-10-19-exile-human-4h-bot2.md)
+* **Hardest hitter:** Warrior (Exile), Whirlwind - Damage Proxy - Norm, 393357 damage. [report](test-reports/day-one-warrior-strict-2026-10-19-exile-human-4h-bot2.md)
+* **Unluckiest:** Warrior (Exile), 32 deaths. [report](test-reports/day-one-warrior-strict-2026-10-19-exile-human-4h-bot2.md)
 
 ### Fun facts from the latest runs
 
-The ability that hit the most times was Ignite, with 9203 hits.
-The ability that did the most damage in total was Whirlwind - Damage Proxy - Norm, with 734923 damage.
-The best critical-hit rate was Warrior, at 10% of 16820 hits.
-Wrathbone won the most fights against the bots, 12 of them.
-The quest that took longest was Weapons of War, at 34 min (Esper, Exile).
-The fastest level-up was Medic (Exile), from level 5 to 6 in 1 min.
-Across these runs: 1994 quests completed, 3974 creatures killed, 34.7 h played.
+The ability that hit the most times was Whirlwind - Damage Proxy - Norm, with 2607 hits.
+The ability that did the most damage in total was Whirlwind - Damage Proxy - Norm, with 393357 damage.
+The best critical-hit rate was Warrior, at 11% of 8331 hits.
+Torine Lifebringer won the most fights against the bots, 2 of them.
+The quest that took longest was Further Analysis, at 19 min (Warrior, Exile).
+The fastest level-up was Warrior (Exile), from level 5 to 6 in 2 min.
+Across these runs: 199 quests completed, 340 creatures killed, 3.9 h played.
 
 ## Levels 15–30
 
