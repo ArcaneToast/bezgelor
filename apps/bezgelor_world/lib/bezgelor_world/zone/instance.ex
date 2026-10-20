@@ -1372,7 +1372,7 @@ defmodule BezgelorWorld.Zone.Instance do
   @impl true
   def handle_cast({:stop_cast, guid, cast_id}, state) do
     state = run_mobility(state, guid, {:stop_cast, cast_id})
-    {:noreply, update_caster(state, guid, fn caster -> Caster.stop(caster, cast_id) end)}
+    {:noreply, update_caster(state, guid, fn caster -> Caster.stop(caster, cast_id, guid) end)}
   end
 
   def handle_cast({:mobility, guid, request}, state),
@@ -1416,7 +1416,7 @@ defmodule BezgelorWorld.Zone.Instance do
           if position != entity.position,
             do:
               state
-              |> update_caster(guid, fn caster -> Caster.moved(caster) end)
+              |> update_caster(guid, fn caster -> Caster.moved(caster, guid) end)
               |> quest_event(guid, {:moved, position})
               |> duel_hook(&DuelHooks.moved(&1, guid, position))
               |> PathHooks.moved(guid, position, &script_effect/2)
@@ -3326,7 +3326,7 @@ defmodule BezgelorWorld.Zone.Instance do
   defp interrupt_player_cast(state, guid) do
     case Map.get(state.player_info, guid) do
       %{caster: caster} = info ->
-        {caster, actions} = Caster.interrupt(caster, @cast_result_cc_interrupt)
+        {caster, actions} = Caster.interrupt(caster, @cast_result_cc_interrupt, guid)
         Enum.each(actions, &perform_spell_action(state, guid, info, &1))
         put_in(state.player_info[guid].caster, caster)
 
@@ -3343,7 +3343,7 @@ defmodule BezgelorWorld.Zone.Instance do
   defp cancel_casts_on_death(state, guid) do
     case Map.get(state.player_info, guid) do
       %{caster: caster} = info ->
-        {caster, actions} = Caster.interrupt(caster, @cast_result_caster_dead)
+        {caster, actions} = Caster.interrupt(caster, @cast_result_caster_dead, guid)
         Enum.each(actions, &perform_spell_action(state, guid, info, &1))
         put_in(state.player_info[guid].caster, %{caster | queued: %{}})
 
@@ -4096,9 +4096,12 @@ defmodule BezgelorWorld.Zone.Instance do
 
     queued? = request in Map.values(new_caster.queued)
 
+    # A press the caster takes no action on (a resent press of a spell still being
+    # cast, a held ChargeRelease key) starts nothing: it was logged as "started".
     outcome =
       case for({:to_caster, :server_spell_cast_result, bin} <- actions, do: bin) do
         [] when queued? -> "queued"
+        [] when actions == [] -> "ignored (already casting or charging it)"
         [] -> "started"
         [bin | _] -> "rejected (ServerSpellCastResult #{Base.encode16(bin)})"
       end

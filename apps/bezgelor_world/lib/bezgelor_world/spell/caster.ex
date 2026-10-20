@@ -381,7 +381,7 @@ defmodule BezgelorWorld.Spell.Caster do
 
       {caster, cancel_actions} =
         if not user_initiated?(cast_request) and is_integer(Map.get(cast_request, :activate_unit)),
-          do: cancel_pending_activation(caster, cast_request.activate_unit),
+          do: cancel_pending_activation(caster, cast_request.activate_unit, unit),
           else: {caster, []}
 
       cast_id = next_cast_id()
@@ -838,6 +838,7 @@ defmodule BezgelorWorld.Spell.Caster do
 
       # A client-side interaction nobody answered: it fails.
       %{csi: :waiting} = cast ->
+        log_ended(unit, cast_id, cast, "its client-side interaction got no answer")
         drop(caster, cast_id, cast, [interrupted(cast_id, @cast_result_csi_fail)])
 
       # A creature that died or gave up the fight (evading) while casting:
@@ -896,7 +897,7 @@ defmodule BezgelorWorld.Spell.Caster do
   # A new activation replaces the activation cast still in flight (or CSI window open),
   # whatever its unit: one press can't count twice, a unit's effects (a summoned mount)
   # can't run twice, and clicking five survivors doesn't start five casts that all finish.
-  defp cancel_pending_activation(%__MODULE__{pending: pending} = caster, _unit_id) do
+  defp cancel_pending_activation(%__MODULE__{pending: pending} = caster, _unit_id, unit) do
     {cancelled, kept} =
       Enum.split_with(pending, fn {_id, cast} ->
         # (An instant cast only waits for its own scheduling: a click right after it is
@@ -904,6 +905,8 @@ defmodule BezgelorWorld.Spell.Caster do
         is_integer(Map.get(cast, :activate_unit)) and
           (cast.spell4.cast_time > 0 or Map.get(cast, :csi) == :waiting)
       end)
+
+    for {id, cast} <- cancelled, do: log_ended(unit, id, cast, "a new activation replaced it")
 
     actions = for {id, _cast} <- cancelled, do: interrupted(id, @cast_result_spell_cancelled)
     {%{caster | pending: Map.new(kept)}, actions}
@@ -926,6 +929,7 @@ defmodule BezgelorWorld.Spell.Caster do
         execute_step(caster, cast_id, cast, unit, now, world)
 
       %{csi: :waiting} = cast ->
+        log_ended(unit, cast_id, cast, "its client-side interaction failed")
         drop(caster, cast_id, cast, [interrupted(cast_id, @cast_result_csi_fail)])
 
       _ ->
@@ -942,6 +946,7 @@ defmodule BezgelorWorld.Spell.Caster do
 
     cond do
       index == 0 and target_gone?(cast, unit, world) ->
+        log_ended(unit, cast_id, cast, "its target #{cast.target_id} is gone")
         drop(caster, cast_id, cast, [interrupted(cast_id, @cast_result_target_unknown)])
 
       true ->
@@ -967,6 +972,7 @@ defmodule BezgelorWorld.Spell.Caster do
   defp execute_paid_step(caster, cast_id, cast, unit, now, world, spell4, steps, index, step, last?) do
     case pay(cast, step, unit) do
       {:error, vital} ->
+        log_ended(unit, cast_id, cast, "the caster can't pay vital #{vital}")
         drop(caster, cast_id, cast, [interrupted(cast_id, Vital.cast_result(vital, Map.get(unit, :class)))])
 
       {:ok, cost_actions, emm} ->
@@ -1409,8 +1415,8 @@ defmodule BezgelorWorld.Spell.Caster do
   is interrupted by movement (Spell4 propertyFlags 0x40, the client's
   Spell:IsMovingInterrupted).
   """
-  @spec moved(t()) :: {t(), [action()]}
-  def moved(%__MODULE__{} = caster) do
+  @spec moved(t(), non_neg_integer() | nil) :: {t(), [action()]}
+  def moved(%__MODULE__{} = caster, guid \\ nil) do
     {cancelled, kept} =
       Enum.split_with(caster.pending, fn {_id, cast} ->
         case Map.get(cast, :kind, :single) do
@@ -1418,6 +1424,15 @@ defmodule BezgelorWorld.Spell.Caster do
           _ -> CastMethod.moving_interrupted?(cast.spell4)
         end
       end)
+
+    for {id, cast} <- cancelled do
+      why =
+        if Map.get(cast, :kind, :single) == :single,
+          do: "the caster moved during its cast time",
+          else: "the caster moved and the spell is interrupted by movement (propertyFlags 0x40)"
+
+      log_ended(guid, id, cast, why)
+    end
 
     actions =
       Enum.map(cancelled, fn {id, _cast} -> interrupted(id, @cast_result_caster_movement) end)
@@ -1438,13 +1453,14 @@ defmodule BezgelorWorld.Spell.Caster do
   `UnitEntity.CancelSpellCast` cancels it with SpellCancelled. Casts that already
   executed (or don't exist) are ignored.
   """
-  @spec stop(t(), non_neg_integer()) :: {t(), [action()]}
-  def stop(%__MODULE__{} = caster, cast_id) do
+  @spec stop(t(), non_neg_integer(), non_neg_integer() | nil) :: {t(), [action()]}
+  def stop(%__MODULE__{} = caster, cast_id, guid \\ nil) do
     case Map.pop(caster.pending, cast_id) do
       {nil, _} ->
         {caster, []}
 
       {cast, pending} ->
+        log_ended(guid, cast_id, cast, "the client cancelled it (ClientSpellStopCast)")
         release_parents(%{caster | pending: pending}, [cast], [interrupted(cast_id, @cast_result_spell_cancelled)])
     end
   end
@@ -1453,8 +1469,11 @@ defmodule BezgelorWorld.Spell.Caster do
   An interrupting crowd control landed on the caster: every pending cast is
   cancelled with `cast_result` (CCInterrupt) and ServerSpellInterrupted1.
   """
-  @spec interrupt(t(), non_neg_integer()) :: {t(), [action()]}
-  def interrupt(%__MODULE__{pending: pending} = caster, cast_result) do
+  @spec interrupt(t(), non_neg_integer(), non_neg_integer() | nil) :: {t(), [action()]}
+  def interrupt(%__MODULE__{pending: pending} = caster, cast_result, guid \\ nil) do
+    why = "interrupted (CastResult 0x#{Integer.to_string(cast_result, 16)})"
+    for {id, cast} <- pending, do: log_ended(guid, id, cast, why)
+
     actions = Enum.map(pending, fn {id, _cast} -> interrupted(id, cast_result) end)
     release_parents(%{caster | pending: %{}}, Map.values(pending), actions)
   end
@@ -2714,6 +2733,28 @@ defmodule BezgelorWorld.Spell.Caster do
   end
 
   # NexusForever Spell.CancelCast: to the caster only, CasterUnitId left 0.
+  # A player's cast that ends before its last execution has run, logged at debug with
+  # why: a Discharge pressed while running died on the next movement packet and the
+  # log only said it had started (bez-vzd). `who` is the player's guid or the caster's
+  # unit (nothing is logged for a creature, or with nil).
+  defp log_ended(nil, _cast_id, _cast, _why), do: :ok
+
+  defp log_ended(%{} = unit, cast_id, cast, why),
+    do: log_ended(player_guid(unit), cast_id, cast, why)
+
+  defp log_ended(guid, cast_id, cast, why) do
+    ran = Map.get(cast, :step, 0)
+    steps = length(Map.get(cast, :steps, [nil]))
+
+    Logger.debug(
+      "[Cast] #{guid} cast #{cast_id} (spell4 #{cast.spell4.id}) ended after #{ran} of " <>
+        "#{steps} execution(s): #{why}"
+    )
+  end
+
+  defp player_guid(%{type: :player, guid: guid}), do: guid
+  defp player_guid(_unit), do: nil
+
   defp interrupted(cast_id, result) do
     {:to_caster, :server_spell_interrupted1,
      encode(%ServerSpellInterrupted1{

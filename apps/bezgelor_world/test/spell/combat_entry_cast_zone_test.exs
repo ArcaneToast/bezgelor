@@ -1,0 +1,91 @@
+defmodule BezgelorWorld.Spell.CombatEntryCastZoneTest do
+  @moduledoc """
+  A press made as combat begins (bez-vzd, report 31).
+
+  The report's dead presses were not caused by the sprint stopping on entering
+  combat: in all six cases in the dev log (20:51:54 to 20:54:58) the press came
+  while the player's ClientEntityCommand stream showed it still running, and
+  Discharge's pulse spell 58832 is interrupted by movement (Spell4Casting
+  propertyFlags 0x4000042 has 0x40; the client's tooltip calls it Stationary), so
+  the next movement packet cancelled it (`Caster.moved/2`). The press after the
+  player stopped always pulsed. These tests pin both halves: entering combat (and
+  losing the free sprint) during a cast leaves the cast alone, and a cast that
+  movement cancels now says so in the debug log.
+  """
+  use BezgelorDb.DataCase
+
+  import BezgelorWorld.CombatCase
+  import ExUnit.CaptureLog
+
+  alias BezgelorWorld.Zone.Instance
+
+  require Logger
+
+  @pos {1000.0, 10.0, 1000.0}
+  @discharge 38_201
+  @power_charge 42_569
+  # Sprint - Tier 2: Sprint mode's free sprint out of combat (Zone.Mobility).
+  @free_sprint 80_529
+
+  @moduletag timeout: 120_000
+
+  setup do
+    {zone, world_id} = start_zone(975_000)
+    previous = Logger.level()
+    on_exit(fn -> Logger.configure(level: previous) end)
+    {:ok, zone: zone, world_id: world_id}
+  end
+
+  defp auras(zone, guid),
+    do: zone |> Instance.spell_state(guid) |> Map.get(:auras, []) |> Enum.map(& &1.spell4_id)
+
+  defp in_combat?(zone, guid), do: MapSet.member?(zone_state(zone).players_in_combat, guid)
+
+  test "a sprinting player presses Discharge as it enters combat: the cast pulses and the sprint stops",
+       ctx do
+    guid = enter_player(ctx.zone, 1, class: 4, position: @pos, health: 100_000)
+    creature = spawn_creature(ctx.world_id, ahead(@pos, 0.0, 6.0), health: 1_000_000)
+
+    # Sprint mode out of combat: the free sprint is on.
+    Instance.mobility(ctx.zone, guid, {:move_speed, 2})
+    eventually(fn -> @free_sprint in auras(ctx.zone, guid) end, 3_000, "no free sprint")
+    refute in_combat?(ctx.zone, guid)
+
+    # The press and the creature's attack together: the player enters combat on the
+    # zone's next tick, before the channel's first pulse (410 ms).
+    cast(ctx.zone, guid, @discharge, guid, 1)
+    Instance.creature_enter_combat(ctx.zone, creature, guid)
+
+    eventually(fn -> in_combat?(ctx.zone, guid) end, 2_000, "never entered combat")
+
+    eventually(
+      fn -> @free_sprint not in auras(ctx.zone, guid) end,
+      2_000,
+      "the sprint didn't stop"
+    )
+
+    # Power Charge is proxied by a pulse only in combat: the cast pulsed.
+    eventually(fn -> @power_charge in auras(ctx.zone, guid) end, 2_000, "Discharge never pulsed")
+  end
+
+  test "moving during Discharge cancels it, and the debug log says why", ctx do
+    guid = enter_player(ctx.zone, 2, class: 4, position: @pos, health: 100_000)
+    Logger.configure(level: :debug)
+
+    log =
+      capture_log([level: :debug], fn ->
+        cast(ctx.zone, guid, @discharge, guid, 1)
+        _ = zone_state(ctx.zone)
+        {x, y, z} = @pos
+        move(ctx.zone, guid, {x + 1.0, y, z})
+        _ = zone_state(ctx.zone)
+      end)
+
+    Logger.configure(level: :warning)
+
+    assert log =~
+             ~r/\[Cast\] #{guid} cast \d+ \(spell4 58832\) ended after 0 of 3 execution\(s\): the caster moved/
+
+    assert log =~ "interrupted by movement (propertyFlags 0x40)"
+  end
+end
