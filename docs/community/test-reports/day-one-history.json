@@ -943,6 +943,26 @@
       "blockers": 15,
       "issues": [],
       "report": "day-one-esper-strict-2026-10-19-dominion-human-4h-main.json"
+    },
+    {
+      "date": "2026-10-19",
+      "commit": "cfbf50ec",
+      "class": "medic",
+      "faction": "Dominion",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 14400,
+      "runtime_s": 5228.1,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 3,
+      "quests_completed": 182,
+      "quests_attempted": 192,
+      "blockers": 11,
+      "issues": [],
+      "report": "day-one-medic-strict-2026-10-19-dominion-human-4h-main.json"
     }
   ]
 }

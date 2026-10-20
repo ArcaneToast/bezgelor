@@ -116,9 +116,9 @@ The latest round of the current bot, class against class.
 
 | Rank | Class | Exile | Dominion | Deaths | Quests completed |
 |---:|---|---|---|---:|---:|
-| 1 | Esper | 15 in 2 h 52 min | 15 in 2 h 37 min | 20 | 375 |
-| 2 | Spellslinger | 15 in 3 h 31 min | 15 in 3 h 31 min | 61 | 376 |
-| 3 | Medic | 15 in 1 h 25 min | not run yet | 6 | 197 |
+| 1 | Medic | 15 in 1 h 25 min | 15 in 1 h 27 min | 9 | 379 |
+| 2 | Esper | 15 in 2 h 52 min | 15 in 2 h 37 min | 20 | 375 |
+| 3 | Spellslinger | 15 in 3 h 31 min | 15 in 3 h 31 min | 61 | 376 |
 | 4 | Stalker | 15 in 3 h 13 min | stopped at 14 | 74 | 353 |
 | 5 | Engineer | stopped at 14 | not run yet | 39 | 193 |
 | 6 | Warrior | not run yet | not run yet | — | — |
@@ -126,8 +126,8 @@ The latest round of the current bot, class against class.
 ### Awards
 
 * **Fastest to 15:** Medic (Exile), in 1 h 25 min. [report](test-reports/day-one-medic-strict-2026-10-19-exile-human-4h-main.md)
-* **Most kills:** Spellslinger (Dominion), 390 kills. [report](test-reports/day-one-spellslinger-strict-2026-10-19-dominion-human-4h-main.md)
-* **Fewest deaths (on a run that reached 15):** Medic (Exile), 6 deaths. [report](test-reports/day-one-medic-strict-2026-10-19-exile-human-4h-main.md)
+* **Most kills:** Medic (Dominion), 392 kills. [report](test-reports/day-one-medic-strict-2026-10-19-dominion-human-4h-main.md)
+* **Fewest deaths (on a run that reached 15):** Medic (Dominion), 3 deaths. [report](test-reports/day-one-medic-strict-2026-10-19-dominion-human-4h-main.md)
 * **Quest machine:** Medic (Exile), 197 quests completed. [report](test-reports/day-one-medic-strict-2026-10-19-exile-human-4h-main.md)
 * **Hardest hitter:** Engineer (Exile), Pulse Blast - Damage, 471822 damage. [report](test-reports/day-one-engineer-strict-2026-10-19-exile-human-4h-main.md)
 * **Healer of the round:** Esper (Exile), 177201 healing done. [report](test-reports/day-one-esper-strict-2026-10-19-exile-human-4h-main.md)
@@ -141,7 +141,7 @@ The best critical-hit rate was Engineer, at 9% of 8629 hits.
 Wrathbone won the most fights against the bots, 10 of them.
 The quest that took longest was Weapons of War, at 34 min (Esper, Exile).
 The fastest level-up was Medic (Exile), from level 5 to 6 in 1 min.
-Across these runs: 1494 quests completed, 2912 creatures killed, 25.2 h played.
+Across these runs: 1676 quests completed, 3304 creatures killed, 26.7 h played.
 
 ## Levels 15–30
 

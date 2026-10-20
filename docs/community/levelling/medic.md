@@ -6,36 +6,36 @@ Every run of the medic in the day-one test, and what its latest runs did. Only s
 
 ## Current bot in levels 1–15
 
-Totals across 1 run of the current bot.
+Totals across 2 runs of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
 | Exile | 1 | 1 | 1 h 25 min | 6 | 197 | 369 | 1.4 h |
-| Dominion | 0 | — | — | — | — | — | — |
+| Dominion | 1 | 1 | 1 h 27 min | 3 | 182 | 392 | 1.5 h |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
-| 3 | 4 s | 4 s |
+| 3 | 4 s | 6 s |
 | 4 | 6 min | 2 min |
-| 5 | 9 min | 11 min |
-| 6 | 11 min | 17 min |
-| 7 | 22 min | 20 min |
-| 8 | 26 min | 23 min |
+| 5 | 9 min | 10 min |
+| 6 | 11 min | 19 min |
+| 7 | 22 min | 22 min |
+| 8 | 26 min | 25 min |
 | 9 | 32 min | 29 min |
-| 10 | 43 min | 38 min |
-| 11 | 47 min | 46 min |
-| 12 | 55 min | 56 min |
-| 13 | 1 h 5 min | 1 h 7 min |
-| 14 | 1 h 15 min | 1 h 21 min |
-| 15 | 1 h 25 min | 1 h 32 min |
+| 10 | 43 min | 37 min |
+| 11 | 47 min | 45 min |
+| 12 | 55 min | 52 min |
+| 13 | 1 h 5 min | 1 h 6 min |
+| 14 | 1 h 15 min | 1 h 16 min |
+| 15 | 1 h 25 min | 1 h 27 min |
 
 ## What stopped it
 
 **Exile.** A quest item never arrived: 163 times. An objective would not count: 10 times (By Leaps and Bounds, Support Training: Healing, Weapons of War). No heal to hand: 3 times. A quest ability was missing: 3 times (quest 6667). Accept refused: 1 time (Mining Opportunity). A kind of objective the bot can't do yet: 1 time (They're Back!).
 
-**Dominion.** An objective would not count: 16 times (All In Good Faith, Cornered Prey, WANTED: Chompy the Devourer [GROUP 2+]). A path mission would not finish: 3 times. A quest ability was missing: 3 times (quest 6918). A kind of objective the bot can't do yet: 2 times (quest 3645, Blinding Light).
+**Dominion.** An objective would not count: 9 times (The Face of Justice, WANTED: Chompy the Devourer [GROUP 2+], Fragments of the Past). A kind of objective the bot can't do yet: 2 times (quest 3645, Blinding Light).
 
 ## Abilities
 
@@ -67,28 +67,29 @@ Totals across 1 run of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Gamma Rays | damage | 1682 | 4% | 214716 |
-| Atomize | damage | 552 | 5% | 103203 |
-| Discharge | damage | 1932 | 6% | 94659 |
-| Devastator Probes - T. Detonate | damage | 406 | 4% | 74627 |
-| Devastator Probes - T. Detonate | damage | 367 | 2% | 67506 |
-| Gamma Rays - Left Line | damage | 527 | 5% | 67378 |
-| Gamma Rays - Right Line | damage | 507 | 5% | 64264 |
-| Devastator Probes - T. Detonate | damage | 320 | 4% | 59095 |
-| Devastator Probes - T. Detonate | damage | 281 | 5% | 52815 |
-| Devastator Probes - T. Detonate | damage | 240 | 5% | 45074 |
-| Fissure - Proxy | damage | 435 | 7% | 43262 |
-| Discharge | damage | 1394 | 5% | 38087 |
-| Mending Probes - HoT | heal | 1026 | 5% | 30761 |
-| Paralytic Surge | damage | 269 | 4% | 19616 |
-| Crisis Wave | heal | 65 | 6% | 11622 |
-| Emission | heal | 161 | 4% | 6171 |
+| Gamma Rays | damage | 1559 | 5% | 197246 |
+| Atomize | damage | 544 | 5% | 99679 |
+| Devastator Probes - T. Detonate | damage | 483 | 5% | 84677 |
+| Devastator Probes - T. Detonate | damage | 422 | 4% | 74169 |
+| Discharge | damage | 1466 | 5% | 71103 |
+| Devastator Probes - T. Detonate | damage | 391 | 5% | 68771 |
+| Devastator Probes - T. Detonate | damage | 351 | 6% | 63022 |
+| Gamma Rays - Left Line | damage | 472 | 6% | 60300 |
+| Gamma Rays - Right Line | damage | 458 | 4% | 58204 |
+| Devastator Probes - T. Detonate | damage | 291 | 5% | 52386 |
+| Fissure - Proxy | damage | 510 | 6% | 48373 |
+| Discharge | damage | 1059 | 3% | 27356 |
+| Mending Probes - HoT | heal | 694 | 5% | 22036 |
+| Crisis Wave | heal | 101 | 10% | 21336 |
+| Paralytic Surge | damage | 272 | 5% | 19549 |
+| Emission | heal | 72 | 6% | 3414 |
 
 ## History
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
 | 2026-10-19 | bot 1 | cfbf50ec | Exile | human | strict | 4 h | reached 15 in 1 h 25 min | 15 | 6 | 197 | 28 | [report](../test-reports/day-one-medic-strict-2026-10-19-exile-human-4h-main.md) |
+| 2026-10-19 | bot 1 | cfbf50ec | Dominion | human | strict | 4 h | reached 15 in 1 h 27 min | 15 | 3 | 182 | 11 | [report](../test-reports/day-one-medic-strict-2026-10-19-dominion-human-4h-main.md) |
 | 2026-10-17 | older bot | 514d61e1 | Dominion | mechari | strict | 4 h | reached 15 in 1 h 32 min | 15 | 24 | 179 | 22 | [report](../test-reports/day-one-medic-strict-2026-10-17-dominion-mechari-4h-main.md) |
 | 2026-10-14 | older bot | 11203e63 | Exile | human | strict | 2 h | stopped at level 14 | 14 | 25 | 158 | 58 | [report](../test-reports/day-one-medic-strict-2026-10-14-exile-rerun-2h-main.md) |
 | 2026-10-13 | older bot | 316a4a4d | Exile | human | strict | 2 h | reached 15 in 1 h 39 min | 15 | 54 | 161 | 59 | [report](../test-reports/day-one-medic-strict-2026-10-13-waveb-strict-2h.md) |
