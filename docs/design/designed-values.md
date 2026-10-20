@@ -1478,9 +1478,12 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   takes it off when the objective is done or the quest ends; sequential
   objectives show theirs when those before are done. ClientCastObjectiveAbility
   (the `CastObjectiveAbility` key) casts it, and only if an objective calls for
-  it. Basis: no client table says how the player gets these spells (none of
-  the 123 SpellSuccess spells is in a Creature2, Item2, ItemSpecial or Quest2
-  column; few are in an ActionBarShortcutSet), but the client's handler for
+  it. Basis: for most of these spells no client table says how the player gets
+  them (of the 140 SpellSuccess objectives, 93 have no link; 31 are cast by an
+  item's ItemSpecial, 5 of them by an item gated to the quest itself, 6 are a
+  Proxy child, 6 are in an ActionBarShortcutSet, 4 are a unit's activate spell;
+  in the level 1-15 quests 19 of 28 have none:
+  docs/research/2026-10-20-quest-ability-links.md), but the client's handler for
   0x0176 (0x1403b9fb0) files the spell under (spell, reason, source), fires
   `AddSpellShortcut`, and the quest tracker draws the "Use quest ability"
   button with that key; reason 1/2 are a quest/objective by the handler's

@@ -4,10 +4,13 @@ defmodule BezgelorWorld.Quest.Abilities do
   ("Release Saved critters in a safe place": Spell4 34448 "Q6674 Releasing
   Critters").
 
-  No client table says how the player gets them (no Creature2, Item2,
-  ItemSpecial or Quest2 column holds these Spell4 ids; 12 of the 13 in the
-  Exile 1-15 quests are in no ActionBarShortcutSet either), but the client
-  has a message for it: ServerQuestSpellShortcut (0x0176). Its handler
+  For most of them no client table says how the player gets them: of the 28
+  SpellSuccess objectives of the level 1-15 quests, 19 have no link at all; 3
+  are the Proxy of a spell nothing grants (Moodoo Voodoo's 46291, cast by
+  34610), 3 are in an ActionBarShortcutSet, 2 are cast by the quest's own item
+  (A Freebot Puzzle: ItemSpecial `spell4IdOnActivate` 25306) and 1 by another
+  item (docs/research/2026-10-20-quest-ability-links.md). But the client has a
+  message for it: ServerQuestSpellShortcut (0x0176). Its handler
   (0x1403b9fb0) files the spell under (spell, reason, source), fires
   `AddSpellShortcut`, and the quest tracker draws "Use quest ability" with the
   `CastObjectiveAbility` key on the quest (reason 1, source = quest id) or on
