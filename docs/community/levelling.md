@@ -120,7 +120,7 @@ The latest round of the current bot, class against class.
 | Rank | Class | Exile | Dominion | Deaths | Quests completed |
 |---:|---|---|---|---:|---:|
 | 1 | Medic | 15 in 1 h 26 min | 15 in 1 h 24 min | 5 | 370 |
-| 2 | Stalker | 15 in 2 h 5 min | 15 in 2 h 8 min | 19 | 371 |
+| 2 | Stalker | 15 in 2 h 5 min | 15 in 2 h 12 min | 19 | 371 |
 | 3 | Esper | 15 in 3 h 4 min | 15 in 3 h 7 min | 51 | 375 |
 | 4 | Spellslinger | 15 in 3 h 33 min | 15 in 3 h 38 min | 55 | 372 |
 | 5 | Engineer | stopped at 14 | 15 in 2 h 26 min | 48 | 349 |
@@ -129,7 +129,7 @@ The latest round of the current bot, class against class.
 ### Awards
 
 * **Fastest to 15:** Medic (Dominion), in 1 h 24 min. [report](test-reports/day-one-medic-strict-2026-10-19-dominion-human-4h-bot2.md)
-* **Most kills:** Engineer (Dominion), 414 kills. [report](test-reports/day-one-engineer-strict-2026-10-19-dominion-human-4h-bot2.md)
+* **Most kills:** Stalker (Dominion), 415 kills. [report](test-reports/day-one-stalker-strict-2026-10-20-dominion-human-4h-bot2b.md)
 * **Fewest deaths (on a run that reached 15):** Medic (Exile), 2 deaths. [report](test-reports/day-one-medic-strict-2026-10-19-exile-human-4h-bot2.md)
 * **Quest machine:** Stalker (Exile), 189 quests completed. [report](test-reports/day-one-stalker-strict-2026-10-20-exile-human-4h-bot2b.md)
 * **Hardest hitter:** Engineer (Dominion), Pulse Blast - Damage, 423596 damage. [report](test-reports/day-one-engineer-strict-2026-10-19-dominion-human-4h-bot2.md)
@@ -144,7 +144,7 @@ The best critical-hit rate was Warrior, at 9% of 14334 hits.
 Augmented Slateform Charger won the most fights against the bots, 7 of them.
 The quest that took longest was Kill Them All... for Science, at 37 min (Warrior, Dominion).
 The fastest level-up was Stalker (Exile), from level 5 to 6 in 2 min.
-Across these runs: 2135 quests completed, 4307 creatures killed, 34.9 h played.
+Across these runs: 2135 quests completed, 4310 creatures killed, 35.0 h played.
 
 ## Levels 15–30
 
