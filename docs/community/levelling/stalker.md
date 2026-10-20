@@ -6,34 +6,34 @@ Every run of the stalker in the day-one test, and what its latest runs did. Only
 
 ## Current bot in levels 1–15
 
-Totals across 2 runs of the current bot.
+Totals across 3 runs of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
-| Exile | 1 | 1 | 3 h 46 min | 39 | 190 | 358 | 3.8 h |
+| Exile | 2 | 2 | 2 h 56 min | 50 | 379 | 698 | 5.9 h |
 | Dominion | 1 | 1 | 2 h 8 min | 8 | 182 | 412 | 2.1 h |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
-| 3 | 5 s | 6 s |
+| 3 | 4 s | 6 s |
 | 4 | 6 min | 2 min |
 | 5 | 10 min | 13 min |
 | 6 | 12 min | 20 min |
-| 7 | 26 min | 23 min |
-| 8 | 32 min | 29 min |
-| 9 | 51 min | 40 min |
-| 10 | 1 h 4 min | 53 min |
-| 11 | 1 h 14 min | 1 h 7 min |
-| 12 | 1 h 24 min | 1 h 21 min |
-| 13 | 1 h 45 min | 2 h 15 min |
-| 14 | 2 h 15 min | 3 h 50 min |
-| 15 | 3 h 13 min | — |
+| 7 | 24 min | 23 min |
+| 8 | 29 min | 29 min |
+| 9 | 44 min | 40 min |
+| 10 | 58 min | 53 min |
+| 11 | 1 h 5 min | 1 h 7 min |
+| 12 | 1 h 14 min | 1 h 21 min |
+| 13 | 1 h 31 min | 2 h 15 min |
+| 14 | 1 h 48 min | 3 h 50 min |
+| 15 | 2 h 5 min | — |
 
 ## What stopped it
 
-**Exile.** A quest item never arrived: 163 times. An objective would not count: 18 times (By Leaps and Bounds, Support Training: Tanking, Weapons of War). No spawn: 3 times (quest 10070). A quest ability was missing: 3 times (quest 6667). Accept refused: 1 time (Mining Opportunity). A teleport failed: 1 time (quest 10070). A kind of objective the bot can't do yet: 1 time (They're Back!).
+**Exile.** A quest item never arrived: 15 times (quest 4951, quest 3769, quest 4743). An objective would not count: 10 times (By Leaps and Bounds, Weapons of War, Flush the Ambush). A quest ability was missing: 3 times (quest 6667). Accept refused: 1 time (Mining Opportunity). A kind of objective the bot can't do yet: 1 time (They're Back!).
 
 **Dominion.** An objective would not count: 12 times (The Face of Justice, WANTED: Unbound Hydroguard [GROUP 2+], WANTED: Chompy the Devourer [GROUP 2+]). A path mission would not finish: 2 times. A kind of objective the bot can't do yet: 2 times (quest 3645, Blinding Light).
 
@@ -43,21 +43,21 @@ Totals across 2 runs of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Frenzy - Damage Proxy | damage | 1559 | 5% | 160933 |
-| Punish | damage | 424 | 3% | 126843 |
-| Impale - Normal Damage | damage | 442 | 4% | 116677 |
-| Impale - Stealthed or Behind Damage | damage | 395 | 4% | 116030 |
-| Whiplash - Slash 1 - Proxy | damage | 2170 | 5% | 101353 |
-| Whiplash - Slash 2 - Proxy | damage | 1997 | 4% | 92513 |
-| Shred - Damage 1 | damage | 1323 | 7% | 63777 |
-| Shred - Damage 1 | damage | 1797 | 5% | 43192 |
-| Shred - Damage 2 | damage | 1494 | 6% | 34007 |
-| Shred - Damage 2 | damage | 680 | 6% | 33046 |
-| Q6982 - Mechari Detonate - Celestion T2E3 - JGP/DJU | damage | 1 | 0% | 28346 |
-| Razor Storm - AE Taunt | damage | 279 | 9% | 28010 |
-| Stagger - Damage | damage | 814 | 4% | 21140 |
-| Q6975 - GOOP Cannon - Celestion T2E2 - Proxy | damage | 42 | 0% | 5356 |
-| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 15 | 0% | 2922 |
+| Frenzy - Damage Proxy | damage | 1371 | 5% | 145049 |
+| Punish | damage | 331 | 5% | 99215 |
+| Impale - Normal Damage | damage | 388 | 6% | 97822 |
+| Impale - Stealthed or Behind Damage | damage | 340 | 3% | 95574 |
+| Whiplash - Slash 1 - Proxy | damage | 1656 | 5% | 81038 |
+| Whiplash - Slash 2 - Proxy | damage | 1515 | 4% | 73955 |
+| Shred - Damage 1 | damage | 1327 | 6% | 63208 |
+| Shred - Damage 1 | damage | 1671 | 5% | 41554 |
+| Shred - Damage 2 | damage | 1410 | 4% | 33139 |
+| Shred - Damage 2 | damage | 673 | 5% | 31533 |
+| Q6982 - Mechari Detonate - Celestion T2E3 - JGP/DJU | damage | 1 | 0% | 28065 |
+| Razor Storm - AE Taunt | damage | 251 | 4% | 25569 |
+| Stagger - Damage | damage | 670 | 4% | 17547 |
+| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 37 | 8% | 6717 |
+| Q6975 - GOOP Cannon - Celestion T2E2 - Proxy | damage | 10 | 0% | 1218 |
 
 **Dominion**
 
@@ -80,6 +80,7 @@ Totals across 2 runs of the current bot.
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
+| 2026-10-20 | bot 2 | 9aae214e | Exile | human | strict | 4 h | reached 15 in 2 h 5 min | 15 | 11 | 189 | 18 | [report](../test-reports/day-one-stalker-strict-2026-10-20-exile-human-4h-bot2b.md) |
 | 2026-10-19 | bot 1 | cfbf50ec | Exile | human | strict | 4 h | reached 15 in 3 h 13 min | 15 | 35 | 192 | 37 | [report](../test-reports/day-one-stalker-strict-2026-10-19-exile-human-4h-main.md) |
 | 2026-10-19 | bot 2 | eb46f339 | Exile | human | strict | 4 h | reached 15 in 3 h 46 min | 15 | 39 | 190 | 21 | [report](../test-reports/day-one-stalker-strict-2026-10-19-exile-human-4h-bot2.md) |
 | 2026-10-19 | bot 1 | cfbf50ec | Dominion | human | strict | 4 h | stopped at level 14 | 14 | 39 | 161 | 16 | [report](../test-reports/day-one-stalker-strict-2026-10-19-dominion-human-4h-main.md) |
@@ -92,11 +93,29 @@ Totals across 2 runs of the current bot.
 
 ## Records
 
-* **Best time to 15:** Stalker (Dominion) on 2026-10-19, in 2 h 8 min. [report](../test-reports/day-one-stalker-strict-2026-10-19-dominion-human-4h-bot2.md)
+* **Best time to 15:** Stalker (Exile) on 2026-10-20, in 2 h 5 min. [report](../test-reports/day-one-stalker-strict-2026-10-20-exile-human-4h-bot2b.md)
 * **Best level when it never reached 15:** every run of the current bot reached it.
 
 ## What keeps coming back
 
-Nothing has come back in two runs of the current bot yet.
+| Blocker | Quest | Runs |
+|---|---|---:|
+| accept refused | Mining Opportunity | 2 |
+| an objective would not count | Automated Demolition | 2 |
+| an objective would not count | By Leaps and Bounds | 2 |
+| an objective would not count | Fiery Vengeance | 2 |
+| an objective would not count | Flush the Ambush | 2 |
+| an objective would not count | Following Orders | 2 |
+| an objective would not count | Invasive Intelligence | 2 |
+| an objective would not count | Moodoo Voodoo | 2 |
+| an objective would not count | Up, Up, and Away | 2 |
+| an objective would not count | Weapons of War | 2 |
+| a quest item never arrived | quest 3769 | 2 |
+| a quest item never arrived | quest 4743 | 2 |
+| a quest item never arrived | quest 4771 | 2 |
+| a quest item never arrived | quest 4951 | 2 |
+| a quest item never arrived | quest 4982 | 2 |
+| a quest ability was missing | quest 6667 | 2 |
+| a kind of objective the bot can't do yet | They're Back! | 2 |
 
 [All classes and their leaderboards](../levelling.md)
