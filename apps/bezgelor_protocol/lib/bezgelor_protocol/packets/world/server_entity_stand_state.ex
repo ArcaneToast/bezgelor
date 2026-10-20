@@ -22,6 +22,9 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityStandState do
   @doc "StandState State0: standing idle."
   def state0, do: 3
 
+  @doc "StandState State1: an animated prop's second state (a taxi flying)."
+  def state1, do: 4
+
   @impl true
   def opcode, do: :server_entity_stand_state
 

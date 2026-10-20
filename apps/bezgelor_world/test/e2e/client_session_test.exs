@@ -493,13 +493,20 @@ defmodule BezgelorWorld.E2E.ClientSessionTest do
     assert <<^player::little-32, taxi::little-32, _::binary>> = seat
     {client, _} = TestClient.expect(client, :server_vehicle_passenger_add)
     {client, _} = TestClient.expect(client, :server_entity_command)
+    # It takes off: StandState State1 (4).
+    {client, takeoff} = TestClient.expect(client, :server_entity_stand_state)
+    assert takeoff == <<taxi::little-32, 4::little-24>>
 
-    # Landed: the driver's goodbye, off the taxi, the taxi gone, control back.
+    # Landed: the driver's goodbye and the landing (State0, 3), off the taxi,
+    # control back, then the taxi's exit and the taxi gone.
     {client, _} = TestClient.expect(client, :server_taxi_landing, 15_000)
+    {client, landing} = TestClient.expect(client, :server_entity_stand_state)
+    assert landing == <<taxi::little-32, 3::little-24>>
     {client, _} = TestClient.expect(client, :server_vehicle_passenger_remove)
+    {client, _} = TestClient.expect(client, :server_entity_death_state)
+    {client, _} = TestClient.expect(client, :server_movement_control, 15_000)
     # (Creatures leaving view are destroyed too: the taxi's own.)
     {client, _} = expect_destroy(client, taxi)
-    {client, _} = TestClient.expect(client, :server_movement_control, 15_000)
 
     assert BezgelorDb.Inventory.money(character.id)[1] == 1_000 - 531
     {:ok, entity} = BezgelorWorld.Zone.Instance.get_entity({51, 1}, player)

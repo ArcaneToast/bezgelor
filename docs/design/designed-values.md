@@ -2141,6 +2141,19 @@ See `docs/research/2026-10-14-soldier-beacons-swat.md`.
   link from the taxi to the spell is its name. Where: `taxi_vehicles.json`
   `passenger_spell4_id`, `Zone.Instance` `board_taxi_vehicle/3`. Status: designed
   (guess).
+- **The taxi's takeoff, landing and exit, and the waits between them.** The
+  taxi is created on the ground (StandState State0) and set to State1 once the
+  passenger sits (the model's takeoff); at the end of the route it is set to
+  State0 (its landing), the passenger gets off **3.4 s** later (the model's
+  AP_State1_State0 runs 3.33 s), the taxi is killed (its Default_Death, the
+  exit) and destroyed **1.3 s** after that (Default_Death runs 1.23 s). The
+  sequences and their lengths are the client's (Mount_Taxi.m3); sending them
+  at these moments, the death as the exit and the ~70 ms margins are ours.
+  Retail's splines mark the takeoff and the landing with Spline2Node eventId
+  98 and 99, which the client's spline movement doesn't read; when those
+  nodes are reached is not used. Where: `Zone.TaxiVehicle` `@landing_ms`,
+  `@vanish_ms`; config `taxi_landing_ms`, `taxi_vanish_ms`. Status: designed
+  (to check in the client).
 - **Boarding a taxi dismounts a mounted player** (the purchase is no longer
   refused as if the player were dead). Where: `handler/taxi_handler.ex`
   `check_free/1`, `Zone.Instance` `board_taxi_vehicle/3`. Status: designed.

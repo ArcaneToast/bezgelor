@@ -994,8 +994,11 @@ defmodule BezgelorWorld.Zone.Instance do
       GenServer.call(via_tuple(zone_id, instance_id), {:board_taxi, guid, vehicle}, @call_timeout)
 
   @doc """
-  The taxi flight landed: the player leaves its taxi at `position` facing
-  `rotation`, the taxi goes and the player's movement control comes back.
+  The taxi flight reached its destination: the driver's goodbye and the
+  taxi's landing; once that has played the player leaves its taxi at
+  `position` facing `rotation` and gets its movement control back, and the
+  taxi goes after its exit (`BezgelorWorld.Zone.TaxiVehicle`). A second call
+  while landing does nothing.
   """
   @spec land_taxi({non_neg_integer(), instance_id()}, non_neg_integer(), tuple(), tuple() | nil) ::
           :ok
@@ -2521,6 +2524,14 @@ defmodule BezgelorWorld.Zone.Instance do
   # The death dialog's auto-release timer (Zone.DeathHooks).
   def handle_info({:death, msg}, state),
     do: {:noreply, DeathHooks.info(state, msg, &revive_fraction/4)}
+
+  def handle_info({:taxi_off, guid, taxi_guid}, state),
+    do: {:noreply, taxi_off(state, guid, taxi_guid)}
+
+  def handle_info({:taxi_vanish, taxi_guid}, state) do
+    send_mount_outbound(state, nil, TaxiVehicle.vanish(taxi_guid))
+    {:noreply, state}
+  end
 
   def handle_info(_msg, state), do: {:noreply, state}
 
@@ -4951,10 +4962,31 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
+  # The flight reached the end of its route: the goodbye and the landing; the
+  # passenger gets off once the landing has played (:taxi_off), and the taxi
+  # goes after its exit (:taxi_vanish).
   defp land_taxi_vehicle(state, guid, position, rotation) do
     case state.player_info[guid] do
       %{taxi: %{} = taxi} ->
-        send_mount_outbound(state, guid, TaxiVehicle.land(taxi, position, rotation))
+        if TaxiVehicle.landing?(taxi) do
+          state
+        else
+          {taxi, outbound} = TaxiVehicle.touchdown(taxi, position, rotation)
+          send_mount_outbound(state, guid, outbound)
+          Process.send_after(self(), {:taxi_off, guid, taxi.guid}, TaxiVehicle.landing_ms())
+          put_in(state.player_info[guid].taxi, taxi)
+        end
+
+      _ ->
+        state
+    end
+  end
+
+  defp taxi_off(state, guid, taxi_guid) do
+    case state.player_info[guid] do
+      %{taxi: %{guid: ^taxi_guid} = taxi} ->
+        send_mount_outbound(state, guid, TaxiVehicle.land(taxi))
+        Process.send_after(self(), {:taxi_vanish, taxi_guid}, TaxiVehicle.vanish_ms())
         state = put_in(state.player_info[guid].taxi, nil)
         spell4_id = taxi.passenger_spell4_id
 

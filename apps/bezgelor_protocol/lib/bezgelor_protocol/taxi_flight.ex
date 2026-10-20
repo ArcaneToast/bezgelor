@@ -21,8 +21,9 @@ defmodule BezgelorProtocol.TaxiFlight do
   follows the spline (`BezgelorCore.Spline`, the client's own timing) once a
   second, so the zone, creature views and saves stay in step. At the end of a
   hop the next hop's spline starts, for the same taxi; after the last, the
-  player leaves the taxi at the destination node's WorldLocation2, the taxi
-  goes and control is given back (ServerMovementControl).
+  zone lands the taxi (its landing animation), then the player leaves it at
+  the destination node's WorldLocation2 and gets control back
+  (ServerMovementControl), and the taxi goes (`Zone.TaxiVehicle`).
 
   Without a taxi vehicle (none in `priv/data/taxi_vehicles.json`, or
   `config :bezgelor_world, taxi_flight: :spline`) the player's own unit flies
@@ -195,8 +196,8 @@ defmodule BezgelorProtocol.TaxiFlight do
     {packets, state}
   end
 
-  # In the taxi: the zone lands the player and removes the taxi, in order with
-  # the taxi's other packets (TaxiVehicle.land/3).
+  # In the taxi: the zone lands the taxi, then the player, and removes the
+  # taxi, in order with the taxi's other packets (Zone.TaxiVehicle).
   defp landing(%{vehicle: vehicle} = taxi, position, rotation) when is_integer(vehicle) do
     BezgelorWorld.Zone.Instance.land_taxi(
       {taxi.world_id, taxi.instance_id},

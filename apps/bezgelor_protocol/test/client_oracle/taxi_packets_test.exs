@@ -11,6 +11,8 @@ defmodule BezgelorProtocol.ClientOracle.TaxiPacketsTest do
     Server089B,
     ServerEntityCommand,
     ServerEntityCreate,
+    ServerEntityDeathState,
+    ServerEntityStandState,
     ServerFlightPathAdd,
     ServerFlightPathClear,
     ServerFlightPathUpdate,
@@ -190,6 +192,40 @@ defmodule BezgelorProtocol.ClientOracle.TaxiPacketsTest do
       payload = ClientOracle.encode(ServerEntityCommand, packet)
       assert :ok = ClientOracle.accepts?(:server_entity_command, payload)
       assert {:error, _} = ClientOracle.accepts?(:server_entity_command, cut(payload))
+    end
+
+    test "the taxi's StandState: State1 (4) takes off, State0 (3) lands" do
+      for {stand_state, field} <- [{4, "04000000"}, {3, "03000000"}] do
+        payload =
+          ClientOracle.encode(ServerEntityStandState, %ServerEntityStandState{
+            unit_id: @taxi,
+            stand_state: stand_state
+          })
+
+        whole(:server_entity_stand_state, payload)
+        # The handler (0x14045bf30) takes the unit at +0 and the stand state at +4.
+        {:ok, %{struct: struct}} = ClientOracle.unpack(:server_entity_stand_state, payload)
+        assert String.contains?(String.upcase(struct), "07000060" <> field)
+      end
+    end
+
+    test "the taxi's exit: ServerEntityDeathState, dead" do
+      payload =
+        ClientOracle.encode(ServerEntityDeathState, %ServerEntityDeathState{
+          unit_id: @taxi,
+          dead: true
+        })
+
+      assert :ok = ClientOracle.accepts?(:server_entity_death_state, payload)
+      assert {:error, _} = ClientOracle.accepts?(:server_entity_death_state, cut(payload))
+    end
+
+    test "ServerEntityCreate on the ground and flying (StandState stat)" do
+      for stand_state <- [3, 4] do
+        packet = %{taxi([]) | stats: List.keyreplace(taxi([]).stats, 12, 0, {12, 2, stand_state})}
+        assert {12, 2, _} = List.keyfind(taxi([]).stats, 12, 0)
+        whole(:server_entity_create, ClientOracle.encode(ServerEntityCreate, packet))
+      end
     end
 
     test "ServerTaxiLanding (0x083A) has no fields" do

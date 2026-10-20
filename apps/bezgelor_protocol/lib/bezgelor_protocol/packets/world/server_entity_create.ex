@@ -931,9 +931,13 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   placeholders). Its commands are explicit (state 0, not lowered onto the
   ground): it is created at the passenger and then flown along a spline.
 
+  Its StandState (Stat 12) is the taxi model's animated-prop state: State0 (3)
+  on the ground, State1 (4) flying (`BezgelorWorld.Zone.TaxiVehicle`).
+
   `taxi` has `:guid, :creature_id, :vehicle_id, :display_info, :faction,
-  :position, :rotation` and optionally `:passengers` and `:create_flags`
-  (UseDefaultBirthSequence 0x01 when it appears, Immediate 0x02 for later viewers).
+  :position, :rotation` and optionally `:passengers`, `:create_flags`
+  (UseDefaultBirthSequence 0x01 when it appears, Immediate 0x02 for later viewers)
+  and `:stand_state` (State1, flying, by default).
   """
   @spec taxi(map()) :: t()
   def taxi(taxi) do
@@ -946,7 +950,8 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
       create_flags: Map.get(taxi, :create_flags, 0x01),
       stats: [
         {@stat_health, @stat_type_integer, 800},
-        {@stat_level, @stat_type_integer, 3}
+        {@stat_level, @stat_type_integer, 3},
+        {@stat_stand_state, @stat_type_data, Map.get(taxi, :stand_state, 4)}
       ],
       properties: [{@property_base_health, 800.0, 800.0}],
       time: BezgelorCore.EntityClock.now(),

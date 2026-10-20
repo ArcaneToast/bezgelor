@@ -10,12 +10,16 @@ defmodule BezgelorWorld.Zone.TaxiVehicleTest do
   use BezgelorDb.DataCase
 
   alias BezgelorCore.{Entity, EntityId}
-  alias BezgelorProtocol.{ClientOracle, PacketReader, PacketWriter}
+  alias BezgelorProtocol.{ClientOracle, PacketReader, PacketWriter, TaxiFlight}
   alias BezgelorWorld.Taxi
-  alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
+  alias BezgelorWorld.Zone.{Instance, InstanceSupervisor, TaxiVehicle}
 
   alias BezgelorProtocol.Packets.World.{
     Server089B,
+    ServerEntityCommand,
+    ServerEntityCreate,
+    ServerEntityDeathState,
+    ServerEntityStandState,
     ServerMovementControl,
     ServerVehiclePassengerAdd,
     ServerVehiclePassengerRemove
@@ -227,46 +231,127 @@ defmodule BezgelorWorld.Zone.TaxiVehicleTest do
     {:ok, entity} = Instance.get_entity(zone, @rider)
     assert entity.position == {1100.0, 40.0, 950.0}
 
+    # (Long enough a landing to look at the taxi while it lands.)
+    Application.put_env(:bezgelor_world, :taxi_landing_ms, 1_500)
+    on_exit(fn -> Application.put_env(:bezgelor_world, :taxi_landing_ms, 60) end)
     :ok = Instance.land_taxi(zone, @rider, @landing, {1.0, 0.0, 0.0})
-    sent = collect_until(:rider, :server_movement_control)
 
-    # The goodbye line while still seated, the passenger leaves, the taxi goes,
-    # the player stands at the destination and moves itself again.
-    landing_ops = [
-      :server_taxi_landing,
-      :server_vehicle_passenger_remove,
-      :server_entity_destroy,
-      :server_entity_command,
-      :server_movement_control
-    ]
+    # The goodbye line while still seated, and the landing (StandState
+    # State1 -> State0 plays the model's AP_State1_State0).
+    touchdown = collect_until(:rider, :server_entity_stand_state)
 
-    assert Enum.filter(ops(sent), &(&1 in landing_ops)) == landing_ops
+    assert Enum.filter(ops(touchdown), &(&1 in landing_ops())) == [
+             :server_taxi_landing,
+             :server_entity_stand_state
+           ]
+
+    assert {:server_entity_stand_state,
+            encode(%ServerEntityStandState{unit_id: taxi, stand_state: 3})} in touchdown
+
+    assert %{guid: ^taxi, landing: %{position: @landing}} = info(zone, @rider).taxi
+
+    # Landing again while landing does nothing.
+    :ok = Instance.land_taxi(zone, @rider, @landing, nil)
+
+    # Once it has landed: the player off the platform at the destination
+    # before anything else (Zone.Vehicles), out of its seat, the taxi's exit,
+    # control back; then the taxi goes, nobody standing on it.
+    sent = collect_until(:rider, &destroy_of?(&1, taxi))
+
+    assert Enum.filter(ops(sent), &(&1 in landing_ops())) == [
+             :server_entity_command,
+             :server_vehicle_passenger_remove,
+             :server_entity_death_state,
+             :server_movement_control,
+             :server_entity_destroy
+           ]
+
+    off =
+      encode(%ServerEntityCommand{
+        guid: @rider,
+        time: 0,
+        server_controlled: true,
+        commands: TaxiFlight.off_vehicle_commands(@landing, {1.0, 0.0, 0.0})
+      })
+
+    {:server_entity_command, sent_off} = Enum.find(sent, &rider_command?/1)
+    # (All but the time, the 32 bits after the unit id.)
+    assert binary_part(sent_off, 8, byte_size(sent_off) - 8) ==
+             binary_part(off, 8, byte_size(off) - 8)
+
+    assert {:server_entity_death_state,
+            encode(%ServerEntityDeathState{unit_id: taxi, dead: true})} in sent
 
     assert {:server_movement_control,
             encode(%ServerMovementControl{ticket: 1, immediate: true, unit_id: @rider})} in sent
 
     assert info(zone, @rider).taxi == nil
+    refute :server_taxi_landing in ops(sent)
 
     refute Enum.any?(
              Map.values(info(zone, @rider).auras || %{}),
              &(&1.spell4_id == @passenger_spell)
            )
 
-    seen =
-      collect_until(
-        :watcher,
-        &match?({:server_entity_destroy, <<^taxi::little-32, _::binary>>}, &1)
-      )
+    # The watcher: the same, without the passenger-only packets (after the
+    # takeoff's StandState, still unread).
+    seen = collect_until(:watcher, &destroy_of?(&1, taxi))
+
+    assert Enum.filter(ops(seen), &(&1 in landing_ops())) == [
+             :server_entity_stand_state,
+             :server_entity_stand_state,
+             :server_entity_command,
+             :server_vehicle_passenger_remove,
+             :server_entity_death_state,
+             :server_entity_destroy
+           ]
 
     assert {:server_vehicle_passenger_remove,
             encode(%ServerVehiclePassengerRemove{self: taxi, passenger: @rider})} in seen
 
-    refute :server_taxi_landing in ops(seen)
-
-    # Landing again does nothing.
+    # Landing after it has gone does nothing.
     :ok = Instance.land_taxi(zone, @rider, @landing, nil)
     refute :server_entity_destroy in ops(collect_for(:rider, 300))
   end
+
+  test "the taxi's stand state: created on the ground, takes off, seen flying or landed", %{
+    vehicle: vehicle
+  } do
+    player = %{guid: @rider, position: @pos, rotation: {0.0, 0.0, 0.0}}
+    {taxi, outbound} = TaxiVehicle.board(player, vehicle, 0x6000_0001)
+
+    # Created in State0 (on the ground), then State1 after the passenger sits:
+    # the model's AP_State0_State1, its takeoff.
+    [{:all, %ServerEntityCreate{stats: stats}} | _] = outbound
+    assert {12, 2, 3} in stats
+
+    assert List.last(outbound) ==
+             {:all, %ServerEntityStandState{unit_id: taxi.guid, stand_state: 4}}
+
+    # A later viewer: flying, or on the ground once it lands.
+    [%ServerEntityCreate{stats: flying} | _] = TaxiVehicle.introduce(taxi)
+    assert {12, 2, 4} in flying
+
+    {landing, _} = TaxiVehicle.touchdown(taxi, @landing, nil)
+    [%ServerEntityCreate{stats: landed} | _] = TaxiVehicle.introduce(landing)
+    assert {12, 2, 3} in landed
+  end
+
+  defp landing_ops,
+    do: [
+      :server_taxi_landing,
+      :server_entity_stand_state,
+      :server_entity_command,
+      :server_vehicle_passenger_remove,
+      :server_entity_death_state,
+      :server_movement_control,
+      :server_entity_destroy
+    ]
+
+  defp destroy_of?({:server_entity_destroy, <<guid::little-32, _::bitstring>>}, unit),
+    do: guid == unit
+
+  defp destroy_of?(_packet, _unit), do: false
 
   test "a player arriving mid-flight sees the taxi with its passenger", %{
     zone: zone,

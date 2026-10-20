@@ -226,16 +226,40 @@ defmodule BezgelorWorld.Travel.TaxiTest do
     zone = GenServer.call(Instance.via_tuple(@gallow, 1), :get_state)
     assert zone.player_info[ctx.guid].taxi.position == mid.position
 
-    # The hop ends: the goodbye line, off the taxi at Tremor Ridge, the taxi
-    # gone, control given back - all from the zone.
+    # The hop ends: the goodbye line and the landing, then off the taxi at
+    # Tremor Ridge (off its platform first), control given back, and the taxi
+    # gone - all from the zone.
     {[], state} = TaxiFlight.handle({:taxi_flight, ref, :hop_end}, state)
     refute Map.has_key?(state.session_data, :taxi_flight)
     landing = zone_packets_until(&match?({:server_movement_control, _}, &1))
     ops = Enum.map(landing, &elem(&1, 0))
-    assert :server_taxi_landing in ops
-    assert taxi in for({:server_entity_destroy, _} = p <- landing, do: unit(p))
-    assert Enum.find_index(ops, &(&1 == :server_taxi_landing)) <
+
+    assert Enum.filter(
+             ops,
+             &(&1 in [
+                 :server_taxi_landing,
+                 :server_entity_stand_state,
+                 :server_vehicle_passenger_remove,
+                 :server_entity_death_state,
+                 :server_movement_control
+               ])
+           ) == [
+             :server_taxi_landing,
+             :server_entity_stand_state,
+             :server_vehicle_passenger_remove,
+             :server_entity_death_state,
+             :server_movement_control
+           ]
+
+    assert Enum.find_index(landing, &command_for?(&1, ctx.guid)) <
              Enum.find_index(ops, &(&1 == :server_vehicle_passenger_remove))
+
+    refute taxi in for({:server_entity_destroy, _} = p <- landing, do: unit(p))
+
+    gone =
+      zone_packets_until(&match?({:server_entity_destroy, <<^taxi::little-32, _::bits>>}, &1))
+
+    assert taxi in for({:server_entity_destroy, _} = p <- gone, do: unit(p))
 
     {:ok, entity} = Instance.get_entity({@gallow, 1}, ctx.guid)
     {x, _, z} = entity.position
@@ -267,8 +291,12 @@ defmodule BezgelorWorld.Travel.TaxiTest do
     refute :server_entity_destroy in Enum.map(second, &elem(&1, 0))
 
     {[], _state} = TaxiFlight.handle({:taxi_flight, ref, :hop_end}, state)
-    landing = zone_packets_until(&match?({:server_movement_control, _}, &1))
-    assert taxi in for({:server_entity_destroy, _} = p <- landing, do: unit(p))
+    zone_packets_until(&match?({:server_movement_control, _}, &1))
+
+    gone =
+      zone_packets_until(&match?({:server_entity_destroy, <<^taxi::little-32, _::bits>>}, &1))
+
+    assert taxi in for({:server_entity_destroy, _} = p <- gone, do: unit(p))
   end
 
   test "with taxi_flight: :spline the player's own unit flies, without a taxi", ctx do
