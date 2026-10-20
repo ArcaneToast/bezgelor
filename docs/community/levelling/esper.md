@@ -6,11 +6,11 @@ Every run of the esper in the day-one test, and what its latest runs did. Only s
 
 ## Current bot in levels 1–15
 
-Totals across 2 runs of the current bot.
+Totals across 3 runs of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
-| Exile | 1 | 1 | 3 h 4 min | 26 | 189 | 336 | 3.1 h |
+| Exile | 2 | 2 | 2 h 58 min | 46 | 374 | 687 | 5.9 h |
 | Dominion | 1 | 1 | 3 h 7 min | 25 | 186 | 394 | 3.1 h |
 
 ## Time to each level
@@ -18,22 +18,22 @@ Totals across 2 runs of the current bot.
 | Level | Exile | Dominion |
 |---:|---:|---:|
 | 3 | 4 s | 6 s |
-| 4 | 10 min | 4 min |
-| 5 | 16 min | 17 min |
-| 6 | 20 min | 26 min |
-| 7 | 35 min | 32 min |
-| 8 | 42 min | 38 min |
-| 9 | 1 h 8 min | 49 min |
-| 10 | 1 h 22 min | 1 h 5 min |
-| 11 | 1 h 33 min | 1 h 19 min |
-| 12 | 1 h 46 min | 1 h 32 min |
-| 13 | 2 h 6 min | 1 h 57 min |
-| 14 | 2 h 26 min | 2 h 17 min |
+| 4 | 13 min | 4 min |
+| 5 | 20 min | 17 min |
+| 6 | 25 min | 26 min |
+| 7 | 40 min | 32 min |
+| 8 | 47 min | 38 min |
+| 9 | 1 h 4 min | 49 min |
+| 10 | 1 h 17 min | 1 h 5 min |
+| 11 | 1 h 25 min | 1 h 19 min |
+| 12 | 1 h 37 min | 1 h 32 min |
+| 13 | 2 h 3 min | 1 h 57 min |
+| 14 | 2 h 28 min | 2 h 17 min |
 | 15 | 2 h 52 min | 2 h 37 min |
 
 ## What stopped it
 
-**Exile.** A quest item never arrived: 163 times. An objective would not count: 12 times (By Leaps and Bounds, Support Training: Healing, Weapons of War). No spawn: 3 times (quest 10043). A quest ability was missing: 3 times (quest 6667). Accept refused: 1 time (Mining Opportunity). A teleport failed: 1 time (quest 10043). A kind of objective the bot can't do yet: 1 time (They're Back!).
+**Exile.** A quest item never arrived: 15 times (quest 4951, quest 3769, quest 4743). An objective would not count: 12 times (By Leaps and Bounds, Support Training: Healing, Weapons of War). A quest ability was missing: 3 times (quest 6667). A kind of objective the bot can't do yet: 1 time (They're Back!).
 
 **Dominion.** An objective would not count: 10 times (The Face of Justice, WANTED: Unbound Hydroguard [GROUP 2+], WANTED: Chompy the Devourer [GROUP 2+]). A path mission would not finish: 3 times. A kind of objective the bot can't do yet: 2 times (quest 3645, Blinding Light).
 
@@ -43,17 +43,17 @@ Totals across 2 runs of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Mind Burst | damage | 887 | 5% | 330760 |
-| Telekinetic Strike | damage | 1360 | 4% | 275903 |
-| Mind Over Body | heal | 864 | 5% | 177077 |
-| Telekinetic Strike | damage | 1359 | 6% | 135441 |
-| Reap | damage | 507 | 4% | 127181 |
-| Concentrated Blade Proxy | damage | 526 | 5% | 92441 |
-| Q6982 - Mechari Detonate - Celestion T2E3 - JGP/DJU | damage | 1 | 0% | 28065 |
-| Crush - Proxy | damage | 174 | 5% | 13262 |
-| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 29 | 17% | 6403 |
-| Q6975 - GOOP Cannon - Celestion T2E2 - Proxy | damage | 39 | 13% | 5388 |
-| Reverie - 1 Point Proxy | heal | 3 | 0% | 124 |
+| Mind Burst | damage | 820 | 4% | 324937 |
+| Telekinetic Strike | damage | 1249 | 6% | 258498 |
+| Mind Over Body | heal | 735 | 4% | 159149 |
+| Telekinetic Strike | damage | 1259 | 5% | 125632 |
+| Reap | damage | 439 | 7% | 115942 |
+| Concentrated Blade Proxy | damage | 424 | 4% | 76697 |
+| Q6982 - Mechari Detonate - Celestion T2E3 - JGP/DJU | damage | 1 | 0% | 28626 |
+| Crush - Proxy | damage | 154 | 5% | 12104 |
+| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 34 | 6% | 5335 |
+| Q6975 - GOOP Cannon - Celestion T2E2 - Proxy | damage | 7 | 14% | 897 |
+| Reverie - 1 Point Proxy | heal | 8 | 12% | 288 |
 
 **Dominion**
 
@@ -74,6 +74,7 @@ Totals across 2 runs of the current bot.
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
+| 2026-10-20 | bot 2 | 9aae214e | Exile | human | strict | 4 h | reached 15 in 2 h 52 min | 15 | 20 | 185 | 19 | [report](../test-reports/day-one-esper-strict-2026-10-20-exile-human-4h-bot2b.md) |
 | 2026-10-19 | bot 1 | cfbf50ec | Exile | human | strict | 4 h | reached 15 in 2 h 52 min | 15 | 13 | 194 | 31 | [report](../test-reports/day-one-esper-strict-2026-10-19-exile-human-4h-main.md) |
 | 2026-10-19 | bot 2 | eb46f339 | Exile | human | strict | 4 h | reached 15 in 3 h 4 min | 15 | 26 | 189 | 26 | [report](../test-reports/day-one-esper-strict-2026-10-19-exile-human-4h-bot2.md) |
 | 2026-10-19 | bot 1 | cfbf50ec | Dominion | human | strict | 4 h | reached 15 in 2 h 37 min | 15 | 7 | 181 | 15 | [report](../test-reports/day-one-esper-strict-2026-10-19-dominion-human-4h-main.md) |
@@ -94,11 +95,29 @@ Totals across 2 runs of the current bot.
 
 ## Records
 
-* **Best time to 15:** Esper (Exile) on 2026-10-19, in 3 h 4 min. [report](../test-reports/day-one-esper-strict-2026-10-19-exile-human-4h-bot2.md)
+* **Best time to 15:** Esper (Exile) on 2026-10-20, in 2 h 52 min. [report](../test-reports/day-one-esper-strict-2026-10-20-exile-human-4h-bot2b.md)
 * **Best level when it never reached 15:** every run of the current bot reached it.
 
 ## What keeps coming back
 
-Nothing has come back in two runs of the current bot yet.
+| Blocker | Quest | Runs |
+|---|---|---:|
+| an objective would not count | Automated Demolition | 2 |
+| an objective would not count | By Leaps and Bounds | 2 |
+| an objective would not count | Fiery Vengeance | 2 |
+| an objective would not count | Flush the Ambush | 2 |
+| an objective would not count | Following Orders | 2 |
+| an objective would not count | Invasive Intelligence | 2 |
+| an objective would not count | Moodoo Voodoo | 2 |
+| an objective would not count | Support Training: Healing | 2 |
+| an objective would not count | Up, Up, and Away | 2 |
+| an objective would not count | Weapons of War | 2 |
+| a quest item never arrived | quest 3769 | 2 |
+| a quest item never arrived | quest 4743 | 2 |
+| a quest item never arrived | quest 4771 | 2 |
+| a quest item never arrived | quest 4951 | 2 |
+| a quest item never arrived | quest 4982 | 2 |
+| a quest ability was missing | quest 6667 | 2 |
+| a kind of objective the bot can't do yet | They're Back! | 2 |
 
 [All classes and their leaderboards](../levelling.md)

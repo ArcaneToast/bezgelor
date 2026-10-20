@@ -1442,6 +1442,28 @@
       "blockers": 8,
       "issues": [],
       "report": "day-one-engineer-strict-2026-10-20-dominion-human-4h-bot2b.json"
+    },
+    {
+      "date": "2026-10-20",
+      "commit": "9aae214e",
+      "class": "esper",
+      "faction": "Exile",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 14400,
+      "runtime_s": 10323.7,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 20,
+      "quests_completed": 185,
+      "quests_attempted": 198,
+      "blockers": 19,
+      "issues": [
+        178
+      ],
+      "report": "day-one-esper-strict-2026-10-20-exile-human-4h-bot2b.json"
     }
   ]
 }
