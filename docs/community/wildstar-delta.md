@@ -13,7 +13,7 @@ Of the **22,195** pieces of generated data on this page, **984** (4.4%) come str
 | **derived** | Worked out from client data by a rule we wrote | 11,397 | 51.3% |
 | **guess** | Nothing retail says; extrapolated or designed, with the reasoning given | 9,814 | 44.2% |
 
-Besides the data, 1,626 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 477 of them are guesses or still to be tuned.
+Besides the data, 1,627 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 478 of them are guesses or still to be tuned.
 
 ## Contents
 
@@ -95,7 +95,7 @@ The weakest areas are the ones with the most guesses. The last column counts the
 | [Combat and classes](#combat-and-classes) | 0 | 0 | 0 | - | 40 / 170 |
 | [Quests, paths and progression](#quests-paths-and-progression) | 160 | 171 | 283 | 46.1% | 19 / 136 |
 | [New player experience](#new-player-experience) | 1 | 43 | 93 | 67.9% | 5 / 23 |
-| [Open world and spawns](#open-world-and-spawns) | 8 | 536 | 122 | 18.3% | 16 / 91 |
+| [Open world and spawns](#open-world-and-spawns) | 8 | 536 | 122 | 18.3% | 17 / 92 |
 | [Instances and bosses](#instances-and-bosses) | 568 | 10,180 | 6,701 | 38.4% | 31 / 190 |
 | [PvP](#pvp) | 4 | 23 | 30 | 52.6% | 24 / 63 |
 | [Economy and items](#economy-and-items) | 243 | 3 | 2,585 | 91.3% | 21 / 170 |
@@ -103,7 +103,7 @@ The weakest areas are the ones with the most guesses. The last column counts the
 | [Housing](#housing) | 0 | 440 | 0 | 0.0% | 3 / 37 |
 | [Social](#social) | 0 | 0 | 0 | - | 12 / 99 |
 | [Server and tooling](#server-and-tooling) | 0 | 1 | 0 | 0.0% | 294 / 577 |
-| **All** | 984 | 11,397 | 9,814 | 44.2% | 477 / 1,626 |
+| **All** | 984 | 11,397 | 9,814 | 44.2% | 478 / 1,627 |
 
 ## Combat and classes
 
@@ -717,14 +717,14 @@ The guesses, from `taxi_vehicles.json`:
 
 ### Open world and spawns: chosen in code
 
-91 entries in the [designed-values register](../design/designed-values.md): 16 guess or to tune, 63 designed with a stated basis, 7 deviations from NexusForever, 5 taken from the client.
+92 entries in the [designed-values register](../design/designed-values.md): 17 guess or to tune, 63 designed with a stated basis, 7 deviations from NexusForever, 5 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
 | Designed spawns (#102) | 17 | 3 | 14 | 0 | 0 |
 | Mounts | 6 | 0 | 4 | 2 | 0 |
 | Public events | 38 | 8 | 23 | 4 | 3 |
-| Travel and taxis | 19 | 2 | 14 | 1 | 2 |
+| Travel and taxis | 20 | 3 | 14 | 1 | 2 |
 | Travel: Eldan Teleporters and the Exo-Lab doors (#383) | 11 | 3 | 8 | 0 | 0 |
 
 The guesses and the values still to tune:
@@ -745,6 +745,7 @@ The guesses and the values still to tune:
 | Public events | An event named after a WorldZone with no area of its own (Hidden Cavern, Beast Den) starts when a player enters the zone and takes every player in it (scope ... | guess |
 | Travel and taxis | Taxi vehicle: Creature2 37280 for every flight (Halon Ring flights: 46580), a guess. | designed (guess) |
 | Travel and taxis | The taxi passenger gets Spell4 72257 for the ride, removed at the landing | designed (guess) |
+| Travel and taxis | The taxi takes off from the pad and lands on it: 2 s on the pad, then straight up and down at 5 u/s, a guess. | designed (guess; to check in the client) |
 | Travel: Eldan Teleporters and the Exo-Lab doors (#383) | A pad is a trigger sphere that fires on stepping into it; no click, no activate spell. | designed, to tune (client test: does stepping on it carry you, and does anything need a click?) |
 | Travel: Eldan Teleporters and the Exo-Lab doors (#383) | Trigger radius 4.0 units | designed, to tune |
 | Travel: Eldan Teleporters and the Exo-Lab doors (#383) | The pairs: three rules, each record says its own provenance | derived / guess |
