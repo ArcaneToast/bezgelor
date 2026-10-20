@@ -120,6 +120,7 @@ defmodule BezgelorWorld.Scripts.TutorialMap do
       {actions, passed} =
         Enum.reduce(players, {[], s.passed}, fn player, {actions, passed} ->
           q = quests(ctx, player.guid)
+          actions = actions ++ guide(spec, player, q, ctx)
 
           if Tutorial.manifestations_pending?(spec, player, q) do
             mine = Map.get(passed, player.guid, MapSet.new())
@@ -133,6 +134,16 @@ defmodule BezgelorWorld.Scripts.TutorialMap do
       if actions == [], do: :ok, else: {actions, %{s | passed: passed}}
     else
       _ -> :ok
+    end
+  end
+
+  # "Accept the quest from the guide": met by coming near her (the client can't talk to her then).
+  defp guide(spec, player, q, ctx) do
+    if Tutorial.guide_pending?(spec, player, q) do
+      units = Enum.flat_map(Tutorial.guides(spec, player), &Context.creatures(ctx, &1))
+      Tutorial.guide(spec, player, units, q)
+    else
+      []
     end
   end
 

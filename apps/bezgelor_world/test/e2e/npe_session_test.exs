@@ -449,12 +449,14 @@ defmodule BezgelorWorld.E2E.NpeSessionTest do
        ctx do
     {client, zone, guid} = wake(ctx, "Novicedom", @novice_dominion_warrior, {10_521, 10_532})
 
-    # Artemis Zin gives The Face of the Enemy (10524) in the Dominion lane.
+    # Artemis Zin gives The Face of the Enemy (10524) in the Dominion lane. Accepting it
+    # from her is The Simulation's objective (21358, SucceedCSI on 74861). The client
+    # can't talk to her then (Quest.ClientActivation; report 32), so nothing is sent:
+    # walking up to her does it.
     client = await_quest(client, 10_533, 1)
     artemis = {142.5, -849.5, 544.8}
+    _ = unit(zone, 74_861, artemis)
     client = move(client, artemis)
-    client = talk(client, unit(zone, 74_861, artemis).entity.guid)
-    # Accepting it from Artemis is The Simulation's objective (21358, SucceedCSI on 74861).
     client = await_quests(client, %{10_524 => [1], 10_533 => [2, 3]})
 
     # Virtual Defense Daguns (1442), the mines, the Sim-Turrets (219), the Elite Exiles (171).
@@ -495,8 +497,9 @@ defmodule BezgelorWorld.E2E.NpeSessionTest do
     assert {:ok, %{position: {-50.53, -861.4, 307.81}}} = Instance.get_entity(zone, guid)
     client = await_quest(client, 10_529, 1)
     dorian = {-167.5, -847.9, 625.6}
+    # As for Artemis: the client can't talk to Dorian at this step; coming up to him does it.
+    _ = unit(zone, 73_491, dorian)
     client = move(client, dorian)
-    client = talk(client, unit(zone, 73_491, dorian).entity.guid)
     client = await_quest(client, 10_518, 1)
     client = kill_near(client, zone, guid, 73_464, {-131.1, -875.2, 333.3}, 5)
 

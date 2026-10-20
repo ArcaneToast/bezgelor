@@ -5033,16 +5033,23 @@ Research: `docs/research/2026-10-11-npe.md`. Data: `apps/bezgelor_data/priv/data
   completion; re-checked on every arrival (relog, crash). Where:
   `BezgelorWorld.Tutorial` (`pushed_chain/0`, `server_completed/0`,
   `resume/3`). Status: designed (basis: the Quest2/Creature2 tables).
-- **"Accept the Quest from Dorian Walker" (SucceedCSI on the guide) completes
-  when the player talks to the guide (ClientEntityInteract).** The objective
-  names the guide creature; there is no CSI on him. Where:
-  `Tutorial.activated/5`. Status: designed.
+- **"Accept the Quest from Dorian Walker / Artemis Zin" (10529/10533, SucceedCSI
+  on the guide) completes when the player comes within 6 units of the guide,
+  checked each zone tick.** The client can't talk to the guide at that step:
+  every quest the guide gives or receives in Creature2 waits on later quests,
+  the guide has no activate spell, and a SucceedCSI objective gives a unit
+  nothing to use, so a right-click sends nothing (report 32;
+  `Quest.ClientActivation` cites the client functions). 6 units is the
+  client's own dialog range (activation type 0x25). A ClientEntityInteract on
+  the guide (bots, tests) still counts. Where: `Tutorial.guide/4`,
+  `Scripts.TutorialMap.update/2`, `Tutorial.activated/5`. Status: designed
+  (retail's trigger is not known; no capture).
 - **A projector ("Right-click the X Projector to continue to <zone>")
   teleports the player into that zone, only once the quest's objectives before
   that EnterZone step are done, and credits the EnterZone objective at once.**
   Arrival points are WorldLocation2 rows chosen per sub-zone (labelled guesses
   in the JSON). Where: `Tutorial.projector/5`. Status: designed.
-- **Use range of projectors, terminals and the guide: 15 units.** Where:
+- **Use range of projectors and terminals (and of a talk to the guide): 15 units.** Where:
   `Tutorial` `@use_range`. Status: designed.
 - **The combat projector's cinematic (NF `NoviceTutorialCombatProjector`)
   plays for Exiles when the second Navigating Nexus completes; Dominion players

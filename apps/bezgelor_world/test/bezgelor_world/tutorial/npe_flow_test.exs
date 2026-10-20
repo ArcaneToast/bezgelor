@@ -183,9 +183,10 @@ defmodule BezgelorWorld.Tutorial.NpeFlowTest do
     assert combat.world_id == 3460 and combat.position == {-50.53, -861.4, 307.81}
     assert_action(zone, {:cinematic, ^guid, BezgelorWorld.Cinematic.NoviceTutorialCombatProjector})
     await_state(id, 10_529, 1)
+    # The client can't talk to Dorian at this step (Quest.ClientActivation): coming up to
+    # him does it.
     dorian = {-167.5, -847.9, 625.6}
     move(zone, guid, dorian)
-    Instance.entity_interact(zone, guid, unit(zone, 73_491, dorian, 20.0))
     await_state(id, 10_529, 3)
     await_state(id, 10_518, 1)
     assert_action(zone, {:tutorial, ^guid, 363})

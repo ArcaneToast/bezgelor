@@ -2,6 +2,7 @@ defmodule BezgelorWorld.TutorialTest do
   @moduledoc "The New Player Experience's pure rules (`BezgelorWorld.Tutorial`) on the real spec."
   use ExUnit.Case, async: true
 
+  alias BezgelorWorld.Quest.ClientActivation
   alias BezgelorWorld.Tutorial
 
   @exile %{guid: 7, name: "Ex", faction: 167, position: {0.0, 0.0, 0.0}}
@@ -78,6 +79,25 @@ defmodule BezgelorWorld.TutorialTest do
   test "the guide's talk completes 'accept the quest from Dorian Walker'", %{spec: spec} do
     dorian = %{creature_id: 73_491, position: {1.0, 0.0, 0.0}}
     assert [{:quest_objective, 7, 12, 73_491, 1}] = Tutorial.activated(spec, @exile, dorian, :interact, quests(%{10_529 => {1, [0]}}))
+  end
+
+  test "the client can't talk to the guide at 'accept the quest': coming within dialog range does it", %{spec: spec} do
+    # Report 32: in the combat simulation with 10533 accepted, a right-click on Artemis
+    # sends nothing. Everything she gives or receives waits on later quests, and the
+    # SucceedCSI objective on her gives the client nothing to use.
+    log = %{10_521 => {3, []}, 10_532 => {3, []}, 10_533 => {1, [0]}}
+    assert ClientActivation.dialog(74_861, log) == []
+    assert ClientActivation.dialog(73_491, %{10_513 => {3, []}, 10_527 => {3, []}, 10_529 => {1, [0]}}) == []
+
+    artemis = %{creature_id: 74_861, position: {0.0, 0.0, 5.0}}
+    assert {:quest_objective, 8, 12, 74_861, 1} in Tutorial.guide(spec, @dominion, [artemis], quests(log))
+    assert Tutorial.guide(spec, @dominion, [%{artemis | position: {0.0, 0.0, 7.0}}], quests(log)) == []
+    assert Tutorial.guide(spec, @dominion, [artemis], quests(%{log | 10_533 => {3, [1]}})) == []
+    # The other side's guide doesn't count.
+    assert Tutorial.guide(spec, @exile, [artemis], quests(%{10_529 => {1, [0]}})) == []
+
+    # Once The Face of the Enemy is done she offers A Claim to Stake: a dialog the client opens.
+    assert ClientActivation.dialog(74_861, Map.merge(log, %{10_533 => {3, [1]}, 10_524 => {3, []}})) == [{:new, 10_526}]
   end
 
   test "manifestations credit once each within range, with their buffs in order", %{spec: spec} do

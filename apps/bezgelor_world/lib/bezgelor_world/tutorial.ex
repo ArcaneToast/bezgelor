@@ -29,7 +29,9 @@ defmodule BezgelorWorld.Tutorial do
       EnterZone objective names, once the objectives before it are done.
     * **Scripted moments**: the barrier opens after the movement lesson; the
       Primal Manifestations credit the player who jumps through them (within
-      4 units) and give their Primal Power buff; the Eldan Defense Construct
+      4 units) and give their Primal Power buff; "accept the quest from the
+      guide" is done by coming within the client's dialog range (6 units) of
+      the guide, whom the client can't talk to then; the Eldan Defense Construct
       appears when the player reaches its platform; the sim-mines credit the
       objective whose data the table has wrong.
     * **Departure**: a Departures Terminal, once the briefing is done, takes
@@ -51,6 +53,10 @@ defmodule BezgelorWorld.Tutorial do
   @succeed_csi 12
   # How near a player must be to use a projector or terminal (designed).
   @use_range 15.0
+  # How near the guide the player must come for the meet-the-guide step: the
+  # client's own range for a dialog (TalkTo, activation type 0x25: 6.0 at
+  # 0x140c48160 + 0x25 * 0x48).
+  @talk_range 6.0
 
   @type quests :: (non_neg_integer() -> nil | {non_neg_integer(), [non_neg_integer()]})
 
@@ -357,7 +363,8 @@ defmodule BezgelorWorld.Tutorial do
         []
 
       id in f.guide and kind == :interact and state(quests, f.quests.meet_guide) == @accepted ->
-        # "Accept the Quest from Dorian Walker" (SucceedCSI on the guide): talking to him.
+        # "Accept the Quest from Dorian Walker" (SucceedCSI on the guide). The
+        # client never sends this talk (see guide/4); a bot or a test can.
         [{:quest_objective, player.guid, @succeed_csi, id, 1}]
 
       projector = Enum.find(spec.projectors, &(&1.creature_id == id)) ->
@@ -439,6 +446,46 @@ defmodule BezgelorWorld.Tutorial do
       {[], passed}
     end
   end
+
+  # -- the guide ----------------------------------------------------------------------
+
+  @doc """
+  The tick's proximity check for "Accept the Quest from Dorian Walker / Artemis
+  Zin" (10529/10533, one SucceedCSI objective on the guide): the player within
+  `talk_range/0` of a live guide (`units`: `creature_id`, `position`) while the
+  quest is Accepted. The client can't start that step: every quest the guide
+  gives or receives in Creature2 is still out of reach then (each waits on The
+  Face of the Enemy or later), she has no activate spell, and a SucceedCSI
+  objective gives a unit nothing to use, so a right-click on her sends nothing
+  (`BezgelorWorld.Quest.ClientActivation`).
+  """
+  @spec guide(map(), map(), [map()], quests()) :: [tuple()]
+  def guide(spec, player, units, quests) do
+    f = side(spec, player)
+
+    with true <- state(quests, f.quests.meet_guide) == @accepted,
+         %{creature_id: id} <-
+           Enum.find(units, &(&1.creature_id in f.guide and distance(player.position, &1.position) <= @talk_range)) do
+      [
+        {:log, :info, "[Tutorial] #{player.name} reached the guide #{id}"},
+        {:quest_objective, player.guid, @succeed_csi, id, 1}
+      ]
+    else
+      _ -> []
+    end
+  end
+
+  @doc "Whether the player is at the meet-the-guide step (the tick's cheap guard)."
+  def guide_pending?(%{factions: _} = spec, player, quests),
+    do: state(quests, side(spec, player).quests.meet_guide) == @accepted
+
+  def guide_pending?(_spec, _player, _quests), do: false
+
+  @doc "The guide creature ids of the player's side."
+  def guides(spec, player), do: side(spec, player).guide
+
+  @doc "How near the guide the player must come to meet her: the client's dialog range."
+  def talk_range, do: @talk_range
 
   @doc "Whether the player has a pending manifestation objective (the tick's cheap guard)."
   def manifestations_pending?(%{manifestations: nil}, _player, _quests), do: false
