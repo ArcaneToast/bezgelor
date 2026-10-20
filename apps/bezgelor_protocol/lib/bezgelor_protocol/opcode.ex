@@ -62,6 +62,8 @@ defmodule BezgelorProtocol.Opcode do
     {:client_purchase_flight_path, 0x00FF, "ClientPurchaseFlightPath"},
     {:server_flight_path_add, 0x0186, "ServerFlightPathAdd"},
     {:server_flight_path_clear, 0x0187, "ServerFlightPathClear"},
+    # The taxi's landing sound (UnitVehicle.soundEventIdLanding of the player's taxi).
+    {:server_taxi_landing, 0x083A, "ServerTaxiLanding"},
     # Services (docs/research/2026-10-11-services.md), from the client's pack and
     # unpack functions: the repair request (Global RepairItemVendor /
     # RepairAllItemsVendor, three u64), its confirmation (RepairItemCompleted),

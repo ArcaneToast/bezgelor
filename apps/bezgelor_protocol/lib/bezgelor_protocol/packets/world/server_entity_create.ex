@@ -79,6 +79,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   @entity_type_door 4
   @entity_type_harvest_unit 5
   @entity_type_mount 7
+  @entity_type_taxi 9
   @entity_type_collectable_unit 8
   @entity_type_simple 10
   @entity_type_mailbox 12
@@ -469,6 +470,26 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
       |> PacketWriter.write_bits(packet.creature_id, 18)
       |> PacketWriter.write_bits(packet.unit_vehicle_id, 14)
       |> PacketWriter.write_bits(packet.owner_id, 32)
+      |> PacketWriter.write_bits(length(packet.passengers), 3)
+
+    Enum.reduce(packet.passengers, writer, fn p, w ->
+      w
+      |> PacketWriter.write_bits(p.seat_type, 2)
+      |> PacketWriter.write_bits(p.seat_position, 3)
+      |> PacketWriter.write_bits(p.unit_id, 32)
+    end)
+  end
+
+  # A taxi (EntityType 9): the client reads it with its Vehicle model reader
+  # (ServerEntityCreate unpack 0x140096fa0, model table 0x140c1ea30: types 3
+  # and 9 -> 0x140096750): CreatureId 18 bits, UnitVehicleId 14 bits, passenger
+  # count 3 bits and the passengers. No OwnerId: NexusForever's TaxiEntityModel
+  # has one, the client doesn't read it.
+  defp write_entity_model(writer, %{entity_type: @entity_type_taxi} = packet) do
+    writer =
+      writer
+      |> PacketWriter.write_bits(packet.creature_id, 18)
+      |> PacketWriter.write_bits(packet.unit_vehicle_id, 14)
       |> PacketWriter.write_bits(length(packet.passengers), 3)
 
     Enum.reduce(packet.passengers, writer, fn p, w ->
@@ -900,6 +921,41 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
       position: mount.position,
       rotation: mount.rotation,
       initial_commands: :client_defaults
+    }
+  end
+
+  @doc """
+  A taxi vehicle (EntityType 9, `BezgelorWorld.Zone.TaxiVehicle`): its creature,
+  UnitVehicle and passengers, with the creature's display info and faction;
+  Health 800, Level 3 and BaseHealth 800 like a mount (NexusForever's vehicle
+  placeholders). Its commands are explicit (state 0, not lowered onto the
+  ground): it is created at the passenger and then flown along a spline.
+
+  `taxi` has `:guid, :creature_id, :vehicle_id, :display_info, :faction,
+  :position, :rotation` and optionally `:passengers` and `:create_flags`
+  (UseDefaultBirthSequence 0x01 when it appears, Immediate 0x02 for later viewers).
+  """
+  @spec taxi(map()) :: t()
+  def taxi(taxi) do
+    %__MODULE__{
+      guid: taxi.guid,
+      entity_type: @entity_type_taxi,
+      creature_id: taxi.creature_id,
+      unit_vehicle_id: taxi.vehicle_id,
+      passengers: Map.get(taxi, :passengers, []),
+      create_flags: Map.get(taxi, :create_flags, 0x01),
+      stats: [
+        {@stat_health, @stat_type_integer, 800},
+        {@stat_level, @stat_type_integer, 3}
+      ],
+      properties: [{@property_base_health, 800.0, 800.0}],
+      time: BezgelorCore.EntityClock.now(),
+      faction1: Map.get(taxi, :faction, 0),
+      faction2: Map.get(taxi, :faction, 0),
+      display_info: Map.get(taxi, :display_info, 0),
+      position: taxi.position,
+      rotation: taxi.rotation,
+      initial_commands: :explicit
     }
   end
 
