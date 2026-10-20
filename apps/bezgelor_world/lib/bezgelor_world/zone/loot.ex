@@ -24,7 +24,8 @@ defmodule BezgelorWorld.Zone.Loot do
     * The client picks up **cash** by itself when the player walks within
       2 x radius of it (GameFormula 428), and **items** when the player clicks
       a pinata or presses the Vacuum key (ClientLootVacuum, enabled while a
-      lootable pinata is within 30 units, GameFormula 326). Both send
+      lootable item pinata is within 30 units, GameFormula 326, or a lootable
+      cash pinata is anywhere, so the vacuum takes cash at any distance). Both send
       ClientLootItem (or ClientLootVacuum); the server decides.
     * ServerLootGrant removes the pinata (the client destroys the unit and
       fires LootTakenBy); the item itself arrives as ServerItemAdd, credits as
@@ -535,9 +536,13 @@ defmodule BezgelorWorld.Zone.Loot do
     |> Enum.filter(&(guid in &1.members))
     |> Enum.sort_by(& &1.id)
     |> Enum.reduce(state, fn entry, state ->
-      case check_take(state, guid, entry.id, config) do
-        {:ok, entry} -> grant(state, entry, guid, :vacuum)
-        {:error, _} -> state
+      case check_take(state, guid, entry.id, config, :vacuum) do
+        {:ok, entry} ->
+          grant(state, entry, guid, :vacuum)
+
+        {:error, reason} ->
+          Logger.debug("[Loot] vacuum by #{guid} skipped #{entry.id} (#{describe(entry.drop)}): #{inspect(reason)}")
+          state
       end
     end)
   end
@@ -591,12 +596,12 @@ defmodule BezgelorWorld.Zone.Loot do
 
   def request(state, _guid, _other), do: state
 
-  defp check_take(state, guid, loot_id, config) do
+  defp check_take(state, guid, loot_id, config, how \\ :pickup) do
     with {:ok, entry} <- fetch(state, loot_id),
          true <- guid in entry.members || {:error, :not_in_party},
          %{ghost: nil} <- state.player_info[guid] || {:error, :not_here},
          %Entity{position: p, health: h} when is_integer(h) and h > 0 <- state.entities[guid] || {:error, :dead},
-         true <- distance(p, entry.position) <= config.loot_range || {:error, :out_of_range},
+         true <- in_reach?(entry, p, config, how) || {:error, :out_of_range},
          true <- entry.state == :open || {:error, entry.state},
          true <- MapSet.member?(entry.can_loot, guid) || {:error, :not_yours} do
       {:ok, entry}
@@ -606,6 +611,14 @@ defmodule BezgelorWorld.Zone.Loot do
       _ -> {:error, :dead}
     end
   end
+
+  # Within the client's vacuum radius (GameFormula 326, 30 m) of the pinata. A cash pinata
+  # is in reach of the Vacuum key anywhere: the client offers the key (CanVacuum) for a
+  # lootable cash pinata with no range check, an item only within 30 m (0x1403a64f0:
+  # LootItemType 2 skips the GameFormula 326 test 0x14039d230). Refusing cash further off
+  # left "V - loot" on screen with nothing the key would take (report 34) until it expired.
+  defp in_reach?(%{drop: %{kind: :cash}}, _position, _config, :vacuum), do: true
+  defp in_reach?(entry, position, config, _how), do: distance(position, entry.position) <= config.loot_range
 
   defp fetch(state, loot_id) do
     case Map.fetch(loot(state).drops, loot_id) do

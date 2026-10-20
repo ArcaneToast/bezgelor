@@ -241,6 +241,35 @@ defmodule BezgelorWorld.Loot.ZoneLootTest do
     assert drops(ctx.pid) == []
   end
 
+  test "vacuum takes the player's cash at any distance and items only within 30 m", ctx do
+    # Report 34: the client offers the Vacuum key for a lootable cash pinata wherever it is
+    # (0x1403a64f0), so a player who walked off left "V - loot" up that the key never cleared.
+    p = player("Wanderer", level: 10)
+    a = join(ctx.zone, p, :a)
+    creature = spawn_creature(ctx.world_id, @snowstalker)
+    flush(:a)
+    kill(ctx.world_id, creature, a)
+    [cash] = Enum.filter(drops(ctx.pid), &(&1.drop.kind == :cash))
+    flush(:a)
+
+    {x, y, z} = @position
+    :ok = Instance.update_entity_position(ctx.zone, a.guid, {x + 80.0, y, z})
+    credits_before = DbInventory.get_currency(p.character.id, :gold)
+    Instance.loot(ctx.zone, a.guid, :vacuum)
+
+    grant = packet(:a, :server_loot_grant)
+    assert <<_owner::little-32, _looter::little-32, loot_unit_id::little-32, _::binary>> = grant
+    assert loot_unit_id == cash.id
+    refute_packet(:a, :server_loot_grant)
+    assert DbInventory.get_currency(p.character.id, :gold) == credits_before + cash.drop.count
+    assert length(drops(ctx.pid)) == 2 and Enum.all?(drops(ctx.pid), &(&1.drop.kind == :item))
+
+    # A click on a far pinata is still out of reach.
+    [item | _] = drops(ctx.pid)
+    Instance.loot(ctx.zone, a.guid, {:loot_item, item.id})
+    refute_packet(:a, :server_loot_grant)
+  end
+
   test "group need before greed: both roll, the need wins, everyone hears the rolls", ctx do
     p1 = player("Needy", level: 10)
     p2 = player("Greedy", level: 10)
