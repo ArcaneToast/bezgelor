@@ -2143,8 +2143,9 @@ See `docs/research/2026-10-14-soldier-beacons-swat.md`.
   (guess).
 - **The taxi's takeoff, landing and exit, and the waits between them.** The
   taxi is created on the ground (StandState State0) and set to State1 once the
-  passenger sits (the model's takeoff); at the end of the route it is set to
-  State0 (its landing), the passenger gets off **3.4 s** later (the model's
+  passenger sits (the model's takeoff); as it comes down onto the destination
+  pad it is set to State0 (its landing, timed to end at the touchdown: next
+  entry), the passenger gets off **3.4 s** later (the model's
   AP_State1_State0 runs 3.33 s), the taxi is killed (its Default_Death, the
   exit) and destroyed **1.3 s** after that (Default_Death runs 1.23 s). The
   sequences and their lengths are the client's (Mount_Taxi.m3); sending them
@@ -2154,12 +2155,32 @@ See `docs/research/2026-10-14-soldier-beacons-swat.md`.
   nodes are reached is not used. Where: `Zone.TaxiVehicle` `@landing_ms`,
   `@vanish_ms`; config `taxi_landing_ms`, `taxi_vanish_ms`. Status: designed
   (to check in the client).
+- **The taxi takes off from the pad and lands on it: 2 s on the pad, then
+  straight up and down at 5 u/s, a guess.** The taxi is created on the origin
+  node's pad (its WorldLocation2, on the ground: a median 0.1 above the
+  terrain), stays there **2 s** while its takeoff plays (the model's
+  Default_Takeoff runs 2.0 s), then climbs straight up to the height of the
+  first spline's start and across to it; at the end it goes across from the
+  last spline's end to above the destination pad and straight down onto it.
+  Both at **5 u/s** (no speed in the tables; the splines start and end a
+  median 8.8 and 8.5 above the pads, so ~2 s, and Gallow -> Tremor Ridge's
+  15.7 m drop takes about the landing's 3.3 s). The landing (StandState State0)
+  is sent so that it ends as the taxi touches down (at once for a shorter
+  descent), the passenger gets off when both are done. Legs (and the across
+  part) shorter than **0.5** are left out. Between the hops of a multi-stop
+  route a straight path at the flight speed joins one spline's end to the
+  next one's start (a median 3.6 apart): the taxi flies through the stop.
+  Retail's climb and drop are from a video of the live game; their speed and
+  the hold are ours. Where: `bezgelor_protocol/taxi_flight.ex` `@takeoff_ms`,
+  `@vertical_speed`, `@min_leg`, `legs/2`; config `taxi_takeoff_ms`,
+  `taxi_vertical_speed`; `Zone.TaxiVehicle.landing_waits/1`. Status: designed
+  (guess; to check in the client).
 - **Boarding a taxi dismounts a mounted player** (the purchase is no longer
   refused as if the player were dead). Where: `handler/taxi_handler.ex`
   `check_free/1`, `Zone.Instance` `board_taxi_vehicle/3`. Status: designed.
 - **A player who arrives mid-flight sees the taxi where it was last reported,
-  until its next hop starts** (the SetPositionSpline of the current hop isn't
-  repeated for newcomers). Where: `Zone.TaxiVehicle.introduce/1`. Status:
+  until its next leg starts** (the SetPositionSpline or SetPositionPath of the
+  current leg isn't repeated for newcomers). Where: `Zone.TaxiVehicle.introduce/1`. Status:
   designed.
 - **Taxi fallbacks:** `config :bezgelor_world, taxi_flight: :spline` flies the
   player's own unit along the splines (the flight before the taxi vehicle);
