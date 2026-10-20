@@ -6,34 +6,34 @@ Every run of the medic in the day-one test, and what its latest runs did. Only s
 
 ## Current bot in levels 1–15
 
-Totals across 2 runs of the current bot.
+Totals across 3 runs of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
-| Exile | 1 | 1 | 1 h 26 min | 2 | 188 | 350 | 1.4 h |
+| Exile | 2 | 2 | 1 h 24 min | 7 | 376 | 694 | 2.8 h |
 | Dominion | 1 | 1 | 1 h 24 min | 3 | 182 | 399 | 1.4 h |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
-| 3 | 4 s | 6 s |
+| 3 | 5 s | 6 s |
 | 4 | 6 min | 2 min |
 | 5 | 9 min | 10 min |
 | 6 | 11 min | 19 min |
-| 7 | 22 min | 22 min |
-| 8 | 26 min | 25 min |
+| 7 | 19 min | 22 min |
+| 8 | 23 min | 25 min |
 | 9 | 32 min | 29 min |
-| 10 | 43 min | 37 min |
-| 11 | 47 min | 45 min |
-| 12 | 55 min | 52 min |
-| 13 | 1 h 5 min | 1 h 6 min |
-| 14 | 1 h 15 min | 1 h 16 min |
-| 15 | 1 h 25 min | 1 h 27 min |
+| 10 | 38 min | 37 min |
+| 11 | 43 min | 45 min |
+| 12 | 50 min | 52 min |
+| 13 | 1 h | 1 h 6 min |
+| 14 | 1 h 11 min | 1 h 16 min |
+| 15 | 1 h 21 min | 1 h 27 min |
 
 ## What stopped it
 
-**Exile.** A quest item never arrived: 163 times. An objective would not count: 10 times (By Leaps and Bounds, Support Training: Healing, Weapons of War). No heal to hand: 3 times. A quest ability was missing: 3 times (quest 6667). Accept refused: 1 time (Mining Opportunity). A kind of objective the bot can't do yet: 1 time (They're Back!).
+**Exile.** A quest item never arrived: 15 times (quest 4951, quest 3769, quest 4743). An objective would not count: 12 times (By Leaps and Bounds, Support Training: Healing, Weapons of War). A quest ability was missing: 3 times (quest 6667). No heal to hand: 1 time. A kind of objective the bot can't do yet: 1 time (They're Back!).
 
 **Dominion.** An objective would not count: 9 times (The Face of Justice, WANTED: Chompy the Devourer [GROUP 2+], Fragments of the Past). A kind of objective the bot can't do yet: 2 times (quest 3645, Blinding Light).
 
@@ -43,25 +43,25 @@ Totals across 2 runs of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Gamma Rays | damage | 1596 | 5% | 190271 |
-| Atomize | damage | 564 | 5% | 99552 |
-| Devastator Probes - T. Detonate | damage | 441 | 5% | 76863 |
-| Devastator Probes - T. Detonate | damage | 391 | 6% | 69994 |
-| Devastator Probes - T. Detonate | damage | 342 | 8% | 62541 |
-| Discharge | damage | 1180 | 5% | 60478 |
-| Gamma Rays - Left Line | damage | 485 | 4% | 57705 |
-| Devastator Probes - T. Detonate | damage | 298 | 5% | 53812 |
-| Gamma Rays - Right Line | damage | 444 | 5% | 53726 |
-| Devastator Probes - T. Detonate | damage | 270 | 8% | 49777 |
-| Fissure - Proxy | damage | 459 | 7% | 43280 |
-| Discharge | damage | 1343 | 4% | 32245 |
+| Gamma Rays | damage | 1428 | 5% | 171789 |
+| Atomize | damage | 519 | 8% | 95203 |
+| Devastator Probes - T. Detonate | damage | 458 | 5% | 85113 |
+| Devastator Probes - T. Detonate | damage | 415 | 4% | 77729 |
+| Devastator Probes - T. Detonate | damage | 362 | 4% | 68170 |
+| Discharge | damage | 1264 | 6% | 62203 |
+| Devastator Probes - T. Detonate | damage | 328 | 3% | 62013 |
+| Devastator Probes - T. Detonate | damage | 276 | 6% | 53324 |
+| Gamma Rays - Left Line | damage | 436 | 4% | 52090 |
+| Gamma Rays - Right Line | damage | 422 | 3% | 50593 |
+| Fissure - Proxy | damage | 485 | 5% | 48225 |
+| Mending Probes - HoT | heal | 1002 | 6% | 30720 |
+| Discharge | damage | 1179 | 4% | 29804 |
 | Q6982 - Mechari Detonate - Celestion T2E3 - JGP/DJU | damage | 1 | 0% | 28065 |
-| Mending Probes - HoT | heal | 743 | 6% | 26031 |
-| Paralytic Surge | damage | 312 | 5% | 21403 |
-| Crisis Wave | heal | 90 | 7% | 21199 |
-| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 32 | 9% | 7336 |
-| Q6975 - GOOP Cannon - Celestion T2E2 - Proxy | damage | 41 | 5% | 5903 |
-| Emission | heal | 69 | 3% | 2899 |
+| Crisis Wave | heal | 86 | 5% | 21500 |
+| Paralytic Surge | damage | 278 | 4% | 18880 |
+| Emission | heal | 194 | 6% | 8307 |
+| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 24 | 0% | 4405 |
+| Q6975 - GOOP Cannon - Celestion T2E2 - Proxy | damage | 7 | 14% | 883 |
 
 **Dominion**
 
@@ -88,6 +88,7 @@ Totals across 2 runs of the current bot.
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
+| 2026-10-20 | bot 2 | 9aae214e | Exile | human | strict | 4 h | reached 15 in 1 h 21 min | 15 | 5 | 188 | 20 | [report](../test-reports/day-one-medic-strict-2026-10-20-exile-human-4h-bot2b.md) |
 | 2026-10-19 | bot 1 | cfbf50ec | Exile | human | strict | 4 h | reached 15 in 1 h 25 min | 15 | 6 | 197 | 28 | [report](../test-reports/day-one-medic-strict-2026-10-19-exile-human-4h-main.md) |
 | 2026-10-19 | bot 2 | eb46f339 | Exile | human | strict | 4 h | reached 15 in 1 h 26 min | 15 | 2 | 188 | 19 | [report](../test-reports/day-one-medic-strict-2026-10-19-exile-human-4h-bot2.md) |
 | 2026-10-19 | bot 1 | cfbf50ec | Dominion | human | strict | 4 h | reached 15 in 1 h 27 min | 15 | 3 | 182 | 11 | [report](../test-reports/day-one-medic-strict-2026-10-19-dominion-human-4h-main.md) |
@@ -98,11 +99,28 @@ Totals across 2 runs of the current bot.
 
 ## Records
 
-* **Best time to 15:** Medic (Dominion) on 2026-10-19, in 1 h 24 min. [report](../test-reports/day-one-medic-strict-2026-10-19-dominion-human-4h-bot2.md)
+* **Best time to 15:** Medic (Exile) on 2026-10-20, in 1 h 21 min. [report](../test-reports/day-one-medic-strict-2026-10-20-exile-human-4h-bot2b.md)
 * **Best level when it never reached 15:** every run of the current bot reached it.
 
 ## What keeps coming back
 
-Nothing has come back in two runs of the current bot yet.
+| Blocker | Quest | Runs |
+|---|---|---:|
+| an objective would not count | Automated Demolition | 2 |
+| an objective would not count | By Leaps and Bounds | 2 |
+| an objective would not count | Fiery Vengeance | 2 |
+| an objective would not count | Following Orders | 2 |
+| an objective would not count | Invasive Intelligence | 2 |
+| an objective would not count | Moodoo Voodoo | 2 |
+| an objective would not count | Support Training: Healing | 2 |
+| an objective would not count | Up, Up, and Away | 2 |
+| an objective would not count | Weapons of War | 2 |
+| a quest item never arrived | quest 3769 | 2 |
+| a quest item never arrived | quest 4743 | 2 |
+| a quest item never arrived | quest 4771 | 2 |
+| a quest item never arrived | quest 4951 | 2 |
+| a quest item never arrived | quest 4982 | 2 |
+| a quest ability was missing | quest 6667 | 2 |
+| a kind of objective the bot can't do yet | They're Back! | 2 |
 
 [All classes and their leaderboards](../levelling.md)

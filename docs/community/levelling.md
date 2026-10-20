@@ -119,7 +119,7 @@ The latest round of the current bot, class against class.
 
 | Rank | Class | Exile | Dominion | Deaths | Quests completed |
 |---:|---|---|---|---:|---:|
-| 1 | Medic | 15 in 1 h 26 min | 15 in 1 h 24 min | 5 | 370 |
+| 1 | Medic | 15 in 1 h 21 min | 15 in 1 h 24 min | 8 | 370 |
 | 2 | Stalker | 15 in 2 h 5 min | 15 in 2 h 12 min | 19 | 371 |
 | 3 | Esper | 15 in 2 h 52 min | 15 in 3 h 12 min | 42 | 366 |
 | 4 | Spellslinger | 15 in 3 h 33 min | stopped at 14 | 66 | 365 |
@@ -128,9 +128,9 @@ The latest round of the current bot, class against class.
 
 ### Awards
 
-* **Fastest to 15:** Medic (Dominion), in 1 h 24 min. [report](test-reports/day-one-medic-strict-2026-10-19-dominion-human-4h-bot2.md)
+* **Fastest to 15:** Medic (Exile), in 1 h 21 min. [report](test-reports/day-one-medic-strict-2026-10-20-exile-human-4h-bot2b.md)
 * **Most kills:** Stalker (Dominion), 415 kills. [report](test-reports/day-one-stalker-strict-2026-10-20-dominion-human-4h-bot2b.md)
-* **Fewest deaths (on a run that reached 15):** Medic (Exile), 2 deaths. [report](test-reports/day-one-medic-strict-2026-10-19-exile-human-4h-bot2.md)
+* **Fewest deaths (on a run that reached 15):** Medic (Dominion), 3 deaths. [report](test-reports/day-one-medic-strict-2026-10-19-dominion-human-4h-bot2.md)
 * **Quest machine:** Stalker (Exile), 189 quests completed. [report](test-reports/day-one-stalker-strict-2026-10-20-exile-human-4h-bot2b.md)
 * **Hardest hitter:** Engineer (Exile), Pulse Blast - Damage, 414037 damage. [report](test-reports/day-one-engineer-strict-2026-10-20-exile-human-4h-bot2b.md)
 * **Healer of the round:** Spellslinger (Dominion), 191024 healing done. [report](test-reports/day-one-spellslinger-strict-2026-10-20-dominion-human-4h-bot2b.md)
@@ -143,8 +143,8 @@ The ability that did the most damage in total was Mind Burst, with 668649 damage
 The best critical-hit rate was Warrior, at 9% of 14334 hits.
 Yihwa won the most fights against the bots, 8 of them.
 The quest that took longest was Kill Them All... for Science, at 37 min (Warrior, Dominion).
-The fastest level-up was Stalker (Exile), from level 5 to 6 in 2 min.
-Across these runs: 2060 quests completed, 4230 creatures killed, 36.8 h played.
+The fastest level-up was Medic (Exile), from level 5 to 6 in 1 min.
+Across these runs: 2060 quests completed, 4224 creatures killed, 36.8 h played.
 
 ## Levels 15–30
 
@@ -165,7 +165,7 @@ No runs yet: this band comes after the first release.
 | Warrior | [Warrior](levelling/warrior.md) | [report](test-reports/day-one-warrior-strict-2026-10-20-exile-human-4h-bot2b.md) |
 | Engineer | [Engineer](levelling/engineer.md) | [report](test-reports/day-one-engineer-strict-2026-10-20-exile-human-4h-bot2b.md) |
 | Esper | [Esper](levelling/esper.md) | [report](test-reports/day-one-esper-strict-2026-10-20-exile-human-4h-bot2b.md) |
-| Medic | [Medic](levelling/medic.md) | [report](test-reports/day-one-medic-strict-2026-10-19-exile-human-4h-main.md) |
+| Medic | [Medic](levelling/medic.md) | [report](test-reports/day-one-medic-strict-2026-10-20-exile-human-4h-bot2b.md) |
 | Spellslinger | [Spellslinger](levelling/spellslinger.md) | [report](test-reports/day-one-spellslinger-strict-2026-10-20-exile-human-4h-bot2b.md) |
 | Stalker | [Stalker](levelling/stalker.md) | [report](test-reports/day-one-stalker-strict-2026-10-20-exile-human-4h-bot2b.md) |
 
