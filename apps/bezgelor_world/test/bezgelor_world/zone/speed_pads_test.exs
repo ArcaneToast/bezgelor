@@ -53,6 +53,14 @@ defmodule BezgelorWorld.Zone.SpeedPadsTest do
       assert [_] = SpeedPads.crossed([@pad], p(10.0, 0.0, 0.0), p(10.0, 0.0, 0.0))
     end
 
+    test "a segment 2 m from a ring's centre crosses the ring's radius, not the old 1 m one" do
+      ring = %{@pad | creature_id: 73_416, spell4_id: 85_483, radius: 8.8, kind: "holoring"}
+      assert [_] = SpeedPads.crossed([ring], p(10.0, 2.0, -20.0), p(10.0, 2.0, 20.0))
+
+      assert [] =
+               SpeedPads.crossed([%{ring | radius: 1.0}], p(10.0, 2.0, -20.0), p(10.0, 2.0, 20.0))
+    end
+
     test "several pads on one path all fire" do
       other = %{@pad | guid: 901, position: {18.0, 0.0, 0.0}}
 
@@ -60,6 +68,20 @@ defmodule BezgelorWorld.Zone.SpeedPadsTest do
                [@pad, other]
                |> SpeedPads.crossed(p(1.0, 0.0, 0.0), p(20.0, 0.0, 0.0))
                |> Enum.map(& &1.guid)
+    end
+  end
+
+  describe "near_misses/3" do
+    test "a segment within three radii of a pad, not crossing it, is a near miss with its closest distance" do
+      assert [{%{guid: 900}, d}] =
+               SpeedPads.near_misses([@pad], p(0.0, 5.0, 0.0), p(20.0, 5.0, 0.0))
+
+      assert_in_delta d, 5.0, 1.0e-9
+    end
+
+    test "a crossing is not a near miss, nor is a segment beyond three radii" do
+      assert [] = SpeedPads.near_misses([@pad], p(0.0, 1.0, 0.0), p(20.0, 1.0, 0.0))
+      assert [] = SpeedPads.near_misses([@pad], p(0.0, 6.1, 0.0), p(20.0, 6.1, 0.0))
     end
   end
 
@@ -102,8 +124,19 @@ defmodule BezgelorWorld.Zone.SpeedPadsTest do
     test "the pad radius is the creature's model hit radius times its model scale" do
       # 73461 names no model (model_info_id 0), scale 2.0: the unit default of 1.0, scaled.
       assert SpeedPads.radius(73_461) == 2.0
-      # 73416 has model 3344 (hitRadius 1.0) and scale 1.0.
-      assert SpeedPads.radius(73_416) == 1.0
+      assert SpeedPads.center_height(73_461) == 0.0
+      refute Map.has_key?(SpeedPads.record(73_461), :trigger)
+    end
+
+    test "the holoring's trigger is the ring it shows, not its generic 1 m model" do
+      # Model 3344 (hitRadius 1.0) at scale 1.0 would be 1 m; the record's
+      # trigger is the ring of display 31528: outer edge 1.764 x scale 5.0,
+      # centred on the spawn point.
+      assert %{trigger: %{radius: 8.8, center_height: +0.0, provenance: "derived"}} =
+               SpeedPads.record(73_416)
+
+      assert SpeedPads.radius(73_416) == 8.8
+      assert SpeedPads.center_height(73_416) == 0.0
     end
 
     test "a boost's cooldown is its longest effect duration, at least 1 s" do

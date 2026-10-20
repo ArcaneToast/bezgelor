@@ -41,7 +41,13 @@
       "spell4_id": 85483,
       "kind": "holoring",
       "provenance": "derived",
-      "basis": "Creature2 73416 and Spell4 85483: the same tag in their internal names. The spell casts the Power Boost tiers 84387 x1.3, 85479 x1.5, 85480 x1.7 and 85482 x2.0 (MountSpeedMultiplier 191, 6000 ms each) in order, each gated on the tier before it (prerequisites 39067, 41732, 41733 and 41735 on Spell4 group 671)."
+      "basis": "Creature2 73416 and Spell4 85483: the same tag in their internal names. The spell casts the Power Boost tiers 84387 x1.3, 85479 x1.5, 85480 x1.7 and 85482 x2.0 (MountSpeedMultiplier 191, 6000 ms each) in order, each gated on the tier before it (prerequisites 39067, 41732, 41733 and 41735 on Spell4 group 671).",
+      "trigger": {
+        "radius": 8.8,
+        "center_height": 0.0,
+        "provenance": "derived",
+        "basis": "The ring the player sees, not the creature's generic model (Creature2ModelInfo 3344, hitRadius 1.0, a dust-devil effect). The spawns' display (Creature2DisplayGroup 33310 -> Creature2DisplayInfo 31528) is Art/Prop/Constructed/Quest/PRP_Quest_Puzzle_Upright_000.m3 at scale 5.0, hitRadius 9.0. The model's 532 vertices form an upright ring centred on the model origin: x and y (up) both -1.764 to +1.764, z (thickness) -0.358 to +0.039, every vertex 1.271 to 1.764 from the ring's axis; the file's header box says the same. At scale 5.0 the ring's hole is 6.4 m in radius and its outer edge 8.8 m, which is the radius chosen (the display's own hitRadius 9.0 agrees), and its centre is the spawn point (center_height 0). A sphere, not the ring's plane: the rings stand 60 m or more apart, so one sphere never overlaps the next."
+      }
     }
   ]
 }
