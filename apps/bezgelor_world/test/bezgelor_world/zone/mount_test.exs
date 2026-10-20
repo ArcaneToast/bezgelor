@@ -264,20 +264,35 @@ defmodule BezgelorWorld.Zone.MountTest do
     assert_receive {:control, :rider, nil}, 1_000
     assert mount_of(zone, @rider) == nil
 
-    # The watcher: passenger gone, mount gone, the pilot standing where the mount was.
+    # The watcher: the pilot standing where the mount was (off the platform
+    # before the platform goes, Zone.Vehicles), passenger gone, mount gone.
     seen =
       collect_until(
         :watcher,
-        &match?({:server_entity_command, <<@rider::little-32, _::binary>>}, &1)
+        &match?({:server_entity_destroy, <<^mount::little-32, _::binary>>}, &1)
       )
 
-    assert {:server_vehicle_passenger_remove,
-            encode(%ServerVehiclePassengerRemove{self: mount, passenger: @rider})} in seen
+    assert Enum.filter(
+             ops(seen),
+             &(&1 in [
+                 :server_entity_command,
+                 :server_vehicle_passenger_remove,
+                 :server_entity_destroy
+               ])
+           )
+           |> Enum.take(-3) == [
+             :server_entity_command,
+             :server_vehicle_passenger_remove,
+             :server_entity_destroy
+           ]
 
     assert Enum.any?(
              seen,
-             &match?({:server_entity_destroy, <<^mount::little-32, _::binary>>}, &1)
+             &match?({:server_entity_command, <<@rider::little-32, _::binary>>}, &1)
            )
+
+    assert {:server_vehicle_passenger_remove,
+            encode(%ServerVehiclePassengerRemove{self: mount, passenger: @rider})} in seen
 
     # A second disembark (the client sends two when swapping mounts) does nothing.
     Instance.dismount(zone, @rider)

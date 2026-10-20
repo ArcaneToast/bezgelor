@@ -26,9 +26,11 @@ defmodule BezgelorWorld.Zone.Mounts do
        and the pilot's entity commands to everyone: SetPlatform(mount) with
        its position and rotation reset (now relative to the mount).
 
-  Dismounting: ServerMovementControl back to the pilot, ServerVehiclePassengerRemove
-  and the mount's ServerEntityDestroy to everyone, then the pilot's commands to
-  the others: no platform, standing where the mount was.
+  Dismounting: ServerMovementControl back to the pilot (its client then puts
+  it back in the world itself when the mount goes), the pilot's commands to
+  the others (no platform, standing where the mount was), then
+  ServerVehiclePassengerRemove and the mount's ServerEntityDestroy to
+  everyone: off the platform before the platform goes (`Zone.Vehicles`).
 
   While mounted the client moves the mount (ClientEntityCommand, relayed as the
   mount's movement); the pilot's position follows it.
@@ -147,22 +149,22 @@ defmodule BezgelorWorld.Zone.Mounts do
         do: [{:all, combat_log(mount, true)}],
         else: []
 
+    off_platform =
+      {:others,
+       %ServerEntityCommand{
+         guid: player,
+         time: BezgelorCore.EntityClock.now(),
+         server_controlled: false,
+         commands: [
+           %{type: :set_platform, unit_id: 0},
+           %{type: :set_position, position: mount.position, blend: false},
+           %{type: :set_rotation, rotation: mount.rotation, blend: false}
+         ]
+       }}
+
     [{:player, %ServerMovementControl{ticket: 1, immediate: true, unit_id: player}}] ++
-      Vehicles.leave(mount.guid, player) ++
-      log ++
-      [
-        {:others,
-         %ServerEntityCommand{
-           guid: player,
-           time: BezgelorCore.EntityClock.now(),
-           server_controlled: false,
-           commands: [
-             %{type: :set_platform, unit_id: 0},
-             %{type: :set_position, position: mount.position, blend: false},
-             %{type: :set_rotation, rotation: mount.rotation, blend: false}
-           ]
-         }}
-      ]
+      Vehicles.leave(mount.guid, player, off_platform) ++
+      log
   end
 
   @doc """
