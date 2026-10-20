@@ -124,27 +124,27 @@ The latest round of the current bot, class against class.
 | 3 | Esper | 15 in 3 h 4 min | 15 in 3 h 7 min | 51 | 375 |
 | 4 | Spellslinger | 15 in 3 h 33 min | 15 in 3 h 38 min | 55 | 372 |
 | 5 | Engineer | stopped at 14 | 15 in 2 h 26 min | 48 | 349 |
-| 6 | Warrior | 15 in 3 h 55 min | stopped at 12 | 61 | 319 |
+| 6 | Warrior | stopped at 14 | stopped at 12 | 75 | 292 |
 
 ### Awards
 
 * **Fastest to 15:** Medic (Dominion), in 1 h 24 min. [report](test-reports/day-one-medic-strict-2026-10-19-dominion-human-4h-bot2.md)
 * **Most kills:** Engineer (Dominion), 414 kills. [report](test-reports/day-one-engineer-strict-2026-10-19-dominion-human-4h-bot2.md)
 * **Fewest deaths (on a run that reached 15):** Medic (Exile), 2 deaths. [report](test-reports/day-one-medic-strict-2026-10-19-exile-human-4h-bot2.md)
-* **Quest machine:** Warrior (Exile), 199 quests completed. [report](test-reports/day-one-warrior-strict-2026-10-19-exile-human-4h-bot2.md)
+* **Quest machine:** Stalker (Exile), 190 quests completed. [report](test-reports/day-one-stalker-strict-2026-10-19-exile-human-4h-bot2.md)
 * **Hardest hitter:** Engineer (Dominion), Pulse Blast - Damage, 423596 damage. [report](test-reports/day-one-engineer-strict-2026-10-19-dominion-human-4h-bot2.md)
 * **Healer of the round:** Spellslinger (Exile), 156301 healing done. [report](test-reports/day-one-spellslinger-strict-2026-10-20-exile-human-4h-bot2b.md)
-* **Unluckiest:** Engineer (Exile), 40 deaths. [report](test-reports/day-one-engineer-strict-2026-10-19-exile-human-4h-bot2.md)
+* **Unluckiest:** Warrior (Exile), 46 deaths. [report](test-reports/day-one-warrior-strict-2026-10-20-exile-human-4h-bot2b.md)
 
 ### Fun facts from the latest runs
 
 The ability that hit the most times was Ignite, with 8783 hits.
 The ability that did the most damage in total was Pulse Blast - Damage, with 817085 damage.
-The best critical-hit rate was Warrior, at 9% of 15105 hits.
-Augmented Slateform Slammer won the most fights against the bots, 7 of them.
+The best critical-hit rate was Warrior, at 9% of 14988 hits.
+Augmented Slateform Charger won the most fights against the bots, 8 of them.
 The quest that took longest was Kill Them All... for Science, at 42 min (Warrior, Dominion).
 The fastest level-up was Stalker (Exile), from level 5 to 6 in 2 min.
-Across these runs: 2157 quests completed, 4333 creatures killed, 36.5 h played.
+Across these runs: 2130 quests completed, 4307 creatures killed, 36.6 h played.
 
 ## Levels 15–30
 
@@ -162,7 +162,7 @@ No runs yet: this band comes after the first release.
 
 | Class | Page | Latest report |
 |---|---|---|
-| Warrior | [Warrior](levelling/warrior.md) | [report](test-reports/day-one-warrior-strict-2026-10-19-exile-human-4h-main.md) |
+| Warrior | [Warrior](levelling/warrior.md) | [report](test-reports/day-one-warrior-strict-2026-10-20-exile-human-4h-bot2b.md) |
 | Engineer | [Engineer](levelling/engineer.md) | [report](test-reports/day-one-engineer-strict-2026-10-19-exile-human-4h-main.md) |
 | Esper | [Esper](levelling/esper.md) | [report](test-reports/day-one-esper-strict-2026-10-19-exile-human-4h-main.md) |
 | Medic | [Medic](levelling/medic.md) | [report](test-reports/day-one-medic-strict-2026-10-19-exile-human-4h-main.md) |
