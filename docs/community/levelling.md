@@ -121,7 +121,7 @@ The latest round of the current bot, class against class.
 | 3 | Spellslinger | 15 in 3 h 31 min | 15 in 3 h 31 min | 61 | 376 |
 | 4 | Stalker | 15 in 3 h 13 min | stopped at 14 | 74 | 353 |
 | 5 | Engineer | stopped at 14 | not run yet | 39 | 193 |
-| 6 | Warrior | stopped at 13 | not run yet | 43 | 171 |
+| 6 | Warrior | stopped at 13 | stopped at 13 | 73 | 318 |
 
 ### Awards
 
@@ -136,12 +136,12 @@ The latest round of the current bot, class against class.
 ### Fun facts from the latest runs
 
 The ability that hit the most times was Ignite, with 9203 hits.
-The ability that did the most damage in total was Mind Burst, with 650820 damage.
-The best critical-hit rate was Warrior, at 10% of 8463 hits.
+The ability that did the most damage in total was Whirlwind - Damage Proxy - Norm, with 734923 damage.
+The best critical-hit rate was Warrior, at 10% of 16820 hits.
 Wrathbone won the most fights against the bots, 12 of them.
 The quest that took longest was Weapons of War, at 34 min (Esper, Exile).
 The fastest level-up was Medic (Exile), from level 5 to 6 in 1 min.
-Across these runs: 1847 quests completed, 3621 creatures killed, 30.7 h played.
+Across these runs: 1994 quests completed, 3974 creatures killed, 34.7 h played.
 
 ## Levels 15–30
 

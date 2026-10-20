@@ -6,37 +6,34 @@ Every run of the warrior in the day-one test, and what its latest runs did. Only
 
 ## Current bot in levels 1–15
 
-Totals across 1 run of the current bot.
+Totals across 2 runs of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
 | Exile | 1 | 0 | — | 43 | 171 | 317 | 4.0 h |
-| Dominion | 0 | — | — | — | — | — | — |
+| Dominion | 1 | 0 | — | 30 | 147 | 353 | 4.0 h |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
-| 1 | — | 3 s |
-| 2 | — | 5 min |
-| 3 | 4 s | 6 min |
-| 4 | 10 min | 11 min |
-| 5 | 17 min | 24 min |
-| 6 | 19 min | 33 min |
-| 7 | 32 min | 37 min |
-| 8 | 37 min | 43 min |
-| 9 | 47 min | 58 min |
-| 10 | 1 h 12 min | 1 h 19 min |
-| 11 | 1 h 24 min | 1 h 33 min |
-| 12 | 1 h 40 min | 2 h 8 min |
-| 13 | 2 h 40 min | 2 h 39 min |
-| 14 | — | 3 h 7 min |
+| 3 | 4 s | 6 s |
+| 4 | 10 min | 3 min |
+| 5 | 17 min | 18 min |
+| 6 | 19 min | 28 min |
+| 7 | 32 min | 31 min |
+| 8 | 37 min | 36 min |
+| 9 | 47 min | 42 min |
+| 10 | 1 h 12 min | 59 min |
+| 11 | 1 h 24 min | 1 h 18 min |
+| 12 | 1 h 40 min | 1 h 37 min |
+| 13 | 2 h 40 min | 2 h 29 min |
 
 ## What stopped it
 
 **Exile.** A quest item never arrived: 170 times. An objective would not count: 15 times (By Leaps and Bounds, Support Training: Tanking, Weapons of War). No spawn: 3 times (quest 10070). A quest ability was missing: 3 times (quest 6667). A teleport failed: 2 times (quest 10070). Accept refused: 1 time (Mining Opportunity). Turn in refused: 1 time (Rummage for Clues). A kind of objective the bot can't do yet: 1 time (They're Back!).
 
-**Dominion.** An objective would not count: 12 times (WANTED: Unbound Hydroguard [GROUP 2+], WANTED: Chompy the Devourer [GROUP 2+], The Sunken Temple [GROUP 2+]). Action set refused: 6 times. A teleport failed: 5 times. A kind of objective the bot can't do yet: 1 time (Blinding Light).
+**Dominion.** An objective would not count: 16 times (The Face of Justice, WANTED: Unbound Hydroguard [GROUP 2+], WANTED: Chompy the Devourer [GROUP 2+]). A quest ability was missing: 3 times (quest 6918). A kind of objective the bot can't do yet: 2 times (quest 3645, Blinding Light). Turn in refused: 1 time (Scientific Method).
 
 ## Abilities
 
@@ -66,26 +63,27 @@ Totals across 1 run of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Whirlwind - Damage Proxy - Norm | damage | 2533 | 9% | 377308 |
-| Shield Burst | damage | 591 | 9% | 96121 |
-| Menacing Strike | damage | 1759 | 9% | 85154 |
-| Relentless Strikes - Damage 1 | damage | 532 | 10% | 61546 |
-| Rampage - Wound L2R | damage | 367 | 10% | 58875 |
-| Leap - AE Damage | damage | 343 | 10% | 37820 |
-| Relentless Strikes - Damage 1 | damage | 693 | 6% | 36477 |
-| Relentless Strikes - Damage 2 | damage | 285 | 11% | 33030 |
-| Relentless Strikes - Damage 2 | damage | 634 | 7% | 31910 |
-| Relentless Strikes - Damage 2 | damage | 532 | 8% | 24341 |
-| Relentless Strikes - Damage 2 | damage | 136 | 11% | 15605 |
-| Kick | damage | 333 | 8% | 14800 |
-| Atomic Surge | damage | 219 | 7% | 6287 |
-| Atomic Surge | damage | 563 | 11% | 4103 |
+| Whirlwind - Damage Proxy - Norm | damage | 2354 | 11% | 366211 |
+| Shield Burst | damage | 454 | 12% | 74361 |
+| Menacing Strike | damage | 1545 | 10% | 72423 |
+| Rampage - Wound L2R | damage | 342 | 8% | 54083 |
+| Relentless Strikes - Damage 1 | damage | 466 | 11% | 52948 |
+| Relentless Strikes - Damage 1 | damage | 622 | 8% | 33492 |
+| Relentless Strikes - Damage 2 | damage | 277 | 7% | 30916 |
+| Relentless Strikes - Damage 2 | damage | 589 | 8% | 30498 |
+| Leap - AE Damage | damage | 283 | 14% | 29348 |
+| Relentless Strikes - Damage 2 | damage | 486 | 11% | 23311 |
+| Kick | damage | 307 | 9% | 13862 |
+| Relentless Strikes - Damage 2 | damage | 116 | 11% | 12478 |
+| Atomic Surge | damage | 155 | 11% | 4396 |
+| Atomic Surge | damage | 361 | 11% | 2474 |
 
 ## History
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
 | 2026-10-19 | bot 1 | cfbf50ec | Exile | human | strict | 4 h | stopped at level 13 | 13 | 43 | 171 | 36 | [report](../test-reports/day-one-warrior-strict-2026-10-19-exile-human-4h-main.md) |
+| 2026-10-19 | bot 1 | cfbf50ec | Dominion | human | strict | 4 h | stopped at level 13 | 13 | 30 | 147 | 20 | [report](../test-reports/day-one-warrior-strict-2026-10-19-dominion-human-4h-main.md) |
 | 2026-10-15 | older bot | 482a3a49 | Exile | human | strict | 2 h | stopped at level 11 | 11 | 44 | 112 | 34 | [report](../test-reports/day-one-warrior-strict-2026-10-15-exile-csi-2h-head.md) |
 | 2026-10-15 | older bot | 0246e730 | Exile | human | strict | 4 h | stopped at level 11 | 11 | 152 | 118 | 17 | [report](../test-reports/day-one-warrior-strict-2026-10-15-exile-4h-main.md) |
 | 2026-10-15 | older bot | 0246e730 | Dominion | mechari | strict | 4 h | stopped at level 14 | 14 | 126 | 166 | 18 | [report](../test-reports/day-one-warrior-strict-2026-10-15-dominion-mechari-4h-main.md) |
