@@ -7331,6 +7331,22 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   Creature2.modelScale, the same rule as `Spell.Unit`; a creature with no model uses the unit default 1.0,
   scaled: 73461 is 2.0). Where: `SpeedPads.crossed/3`, `SpeedPads.radius/1`. Status: designed (the crossing
   test), derived (the radius).
+- **A holoring fires on a rider who flies through the ring: a sphere of radius 8.8 m centred on the spawn
+  point, not the generic 1 m of its model.** The holoring creature (73416) names model 3344 (hitRadius 1.0, a
+  dust-devil effect) at scale 1.0, but its spawns show display 31528,
+  `Art/Prop/Constructed/Quest/PRP_Quest_Puzzle_Upright_000.m3` at scale 5.0 (Creature2DisplayInfo hitRadius
+  9.0). The model's vertices form an upright ring centred on the model origin (x and y, which is up, -1.764
+  to +1.764; z, its thickness, -0.358 to +0.039; every vertex 1.271 to 1.764 from the axis), so at scale 5.0
+  the hole is 6.4 m in radius and the outer edge 8.8 m, and the centre is the spawn point. A playtest of
+  2026-10-19 logged four pad crossings and no ring crossing although the rider flew through the rings. The
+  record's `trigger` (`radius`, `center_height`) in `speed_pads.json` carries it, with the model evidence in
+  its basis; a pad without one keeps the model rule. A sphere is enough: the rings stand 60 m or more apart.
+  Where: `SpeedPads.radius/1`, `SpeedPads.center_height/1`. Status: derived (from the model's bounds; the
+  outer edge rather than the hole is our choice).
+- **A near miss is logged.** A mounted rider whose segment passes within 3 times a pad's radius without firing
+  it logs `[SpeedPad] <guid> near miss <creature> at <distance> m (radius <r>)` at debug level, once per the
+  pad's cooldown per player, so a client test can tune a radius from the log. Where:
+  `SpeedPads.near_misses/3`, `SpeedPads.moved/5`. Status: designed.
 - **The pad's spell is cast by the rider on itself, not by the pad.** The boosts' rows target the caster
   (targetFlags 1: 82500, 88618, the holoring's tiers) or the caster as primary target (targetFlags 2: 85424), so
   the rider is the caster; the cast goes through the ordinary path (no global cooldown, no dismount, since it
