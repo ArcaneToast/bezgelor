@@ -6,12 +6,12 @@ Every run of the medic in the day-one test, and what its latest runs did. Only s
 
 ## Current bot in levels 1–15
 
-Totals across 1 run of the current bot.
+Totals across 2 runs of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
 | Exile | 1 | 1 | 1 h 26 min | 2 | 188 | 350 | 1.4 h |
-| Dominion | 0 | — | — | — | — | — | — |
+| Dominion | 1 | 1 | 1 h 24 min | 3 | 182 | 399 | 1.4 h |
 
 ## Time to each level
 
@@ -91,13 +91,14 @@ Totals across 1 run of the current bot.
 | 2026-10-19 | bot 1 | cfbf50ec | Exile | human | strict | 4 h | reached 15 in 1 h 25 min | 15 | 6 | 197 | 28 | [report](../test-reports/day-one-medic-strict-2026-10-19-exile-human-4h-main.md) |
 | 2026-10-19 | bot 2 | eb46f339 | Exile | human | strict | 4 h | reached 15 in 1 h 26 min | 15 | 2 | 188 | 19 | [report](../test-reports/day-one-medic-strict-2026-10-19-exile-human-4h-bot2.md) |
 | 2026-10-19 | bot 1 | cfbf50ec | Dominion | human | strict | 4 h | reached 15 in 1 h 27 min | 15 | 3 | 182 | 11 | [report](../test-reports/day-one-medic-strict-2026-10-19-dominion-human-4h-main.md) |
+| 2026-10-19 | bot 2 | eb46f339 | Dominion | human | strict | 4 h | reached 15 in 1 h 24 min | 15 | 3 | 182 | 8 | [report](../test-reports/day-one-medic-strict-2026-10-19-dominion-human-4h-bot2.md) |
 | 2026-10-17 | older bot | 514d61e1 | Dominion | mechari | strict | 4 h | reached 15 in 1 h 32 min | 15 | 24 | 179 | 22 | [report](../test-reports/day-one-medic-strict-2026-10-17-dominion-mechari-4h-main.md) |
 | 2026-10-14 | older bot | 11203e63 | Exile | human | strict | 2 h | stopped at level 14 | 14 | 25 | 158 | 58 | [report](../test-reports/day-one-medic-strict-2026-10-14-exile-rerun-2h-main.md) |
 | 2026-10-13 | older bot | 316a4a4d | Exile | human | strict | 2 h | reached 15 in 1 h 39 min | 15 | 54 | 161 | 59 | [report](../test-reports/day-one-medic-strict-2026-10-13-waveb-strict-2h.md) |
 
 ## Records
 
-* **Best time to 15:** Medic (Exile) on 2026-10-19, in 1 h 26 min. [report](../test-reports/day-one-medic-strict-2026-10-19-exile-human-4h-bot2.md)
+* **Best time to 15:** Medic (Dominion) on 2026-10-19, in 1 h 24 min. [report](../test-reports/day-one-medic-strict-2026-10-19-dominion-human-4h-bot2.md)
 * **Best level when it never reached 15:** every run of the current bot reached it.
 
 ## What keeps coming back
