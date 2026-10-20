@@ -121,7 +121,7 @@ The latest round of the current bot, class against class.
 |---:|---|---|---|---:|---:|
 | 1 | Stalker | not run yet | 15 in 2 h 8 min | 8 | 182 |
 | 2 | Spellslinger | stopped at 11 | 15 in 3 h 38 min | 63 | 313 |
-| 3 | Warrior | 15 in 3 h 55 min | not run yet | 32 | 199 |
+| 3 | Warrior | 15 in 3 h 55 min | stopped at 12 | 61 | 319 |
 | 4 | Engineer | stopped at 14 | not run yet | 40 | 168 |
 | 5 | Esper | not run yet | not run yet | — | — |
 | 6 | Medic | not run yet | not run yet | — | — |
@@ -139,12 +139,12 @@ The latest round of the current bot, class against class.
 ### Fun facts from the latest runs
 
 The ability that hit the most times was Quick Draw - Impact Right, with 8591 hits.
-The ability that did the most damage in total was Pulse Blast - Damage, with 393489 damage.
-The best critical-hit rate was Warrior, at 11% of 8331 hits.
-Yihwa won the most fights against the bots, 5 of them.
+The ability that did the most damage in total was Whirlwind - Damage Proxy - Norm, with 614558 damage.
+The best critical-hit rate was Warrior, at 9% of 15105 hits.
+Yihwa won the most fights against the bots, 7 of them.
 The quest that took longest was Weapons of War, at 1 h 2 min (Spellslinger, Exile).
 The fastest level-up was Stalker (Dominion), from level 3 to 4 in 2 min.
-Across these runs: 862 quests completed, 1711 creatures killed, 17.7 h played.
+Across these runs: 982 quests completed, 1986 creatures killed, 21.7 h played.
 
 ## Levels 15–30
 

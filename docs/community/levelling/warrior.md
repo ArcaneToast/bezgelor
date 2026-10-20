@@ -6,12 +6,12 @@ Every run of the warrior in the day-one test, and what its latest runs did. Only
 
 ## Current bot in levels 1–15
 
-Totals across 1 run of the current bot.
+Totals across 2 runs of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
 | Exile | 1 | 1 | 3 h 55 min | 32 | 199 | 340 | 3.9 h |
-| Dominion | 0 | — | — | — | — | — | — |
+| Dominion | 1 | 0 | — | 29 | 120 | 275 | 4.0 h |
 
 ## Time to each level
 
@@ -85,6 +85,7 @@ Totals across 1 run of the current bot.
 | 2026-10-19 | bot 1 | cfbf50ec | Exile | human | strict | 4 h | stopped at level 13 | 13 | 43 | 171 | 36 | [report](../test-reports/day-one-warrior-strict-2026-10-19-exile-human-4h-main.md) |
 | 2026-10-19 | bot 2 | eb46f339 | Exile | human | strict | 4 h | reached 15 in 3 h 55 min | 15 | 32 | 199 | 21 | [report](../test-reports/day-one-warrior-strict-2026-10-19-exile-human-4h-bot2.md) |
 | 2026-10-19 | bot 1 | cfbf50ec | Dominion | human | strict | 4 h | stopped at level 13 | 13 | 30 | 147 | 20 | [report](../test-reports/day-one-warrior-strict-2026-10-19-dominion-human-4h-main.md) |
+| 2026-10-19 | bot 2 | eb46f339 | Dominion | human | strict | 4 h | stopped at level 12 | 12 | 29 | 120 | 3 | [report](../test-reports/day-one-warrior-strict-2026-10-19-dominion-human-4h-bot2.md) |
 | 2026-10-15 | older bot | 482a3a49 | Exile | human | strict | 2 h | stopped at level 11 | 11 | 44 | 112 | 34 | [report](../test-reports/day-one-warrior-strict-2026-10-15-exile-csi-2h-head.md) |
 | 2026-10-15 | older bot | 0246e730 | Exile | human | strict | 4 h | stopped at level 11 | 11 | 152 | 118 | 17 | [report](../test-reports/day-one-warrior-strict-2026-10-15-exile-4h-main.md) |
 | 2026-10-15 | older bot | 0246e730 | Dominion | mechari | strict | 4 h | stopped at level 14 | 14 | 126 | 166 | 18 | [report](../test-reports/day-one-warrior-strict-2026-10-15-dominion-mechari-4h-main.md) |
@@ -101,7 +102,7 @@ Totals across 1 run of the current bot.
 ## Records
 
 * **Best time to 15:** Warrior (Exile) on 2026-10-19, in 3 h 55 min. [report](../test-reports/day-one-warrior-strict-2026-10-19-exile-human-4h-bot2.md)
-* **Best level when it never reached 15:** every run of the current bot reached it.
+* **Best level when it never reached 15:** 12 (Dominion) on 2026-10-19. [report](../test-reports/day-one-warrior-strict-2026-10-19-dominion-human-4h-bot2.md)
 
 ## What keeps coming back
 
