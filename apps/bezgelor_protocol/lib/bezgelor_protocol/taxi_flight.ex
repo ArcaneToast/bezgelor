@@ -6,29 +6,45 @@ defmodule BezgelorProtocol.TaxiFlight do
   Each hop of the route has a client Spline2 (matched to its TaxiRoute at
   extraction). The server takes movement control from the client
   (ServerMovementControlRemove, as NexusForever's `SetControl(null)`) and
-  seats the player in a taxi vehicle: an EntityType 9 (Taxi) unit created at
-  the player, the player in its passenger seat (the zone instance builds it,
-  `BezgelorWorld.Zone.TaxiVehicle`). The taxi then gets a SetPositionSpline
-  entity command, the same command creatures patrol with: the client flies
-  it along the spline by itself, the player riding on its platform. The state
-  has Move without the ground bit 0x100, so the taxi is drawn at the spline's
-  height instead of being snapped to the terrain
+  seats the player in a taxi vehicle: an EntityType 9 (Taxi) unit created on
+  the origin node's pad (its WorldLocation2), the player in its passenger seat
+  (the zone instance builds it, `BezgelorWorld.Zone.TaxiVehicle`).
+
+  The flight is a list of legs (`legs/2`), each one entity command for the
+  taxi that the client plays by itself:
+
+    1. **on the pad** (`taxi_takeoff_ms`): the taxi's takeoff plays (its
+       StandState State1, sent at boarding);
+    2. **the climb**: a linear SetPositionPath straight up from the pad to
+       the height of the first spline's start, then across to it, at
+       `taxi_vertical_speed`. The splines start above the pad (a median 8.9
+       units) and are level there, so the vertical part is the server's;
+    3. **the hops**: SetPositionSpline along each hop's spline, the same
+       command creatures patrol with; between two hops a short straight path
+       from one spline's end to the next one's start (a median 3.6 units
+       apart, both above the stop): a multi-stop route flies through;
+    4. **the descent**: across from the last spline's end to above the
+       destination pad, then straight down onto it, at `taxi_vertical_speed`.
+       When it starts the zone lands the taxi (`Zone.Instance.land_taxi/5`:
+       the driver's goodbye, the landing animation timed to end at the
+       touchdown, then the player off and the taxi gone).
+
+  A leg's state has Move without the ground bit 0x100, so the taxi is drawn at
+  the command's height instead of being snapped to the terrain
   (`BezgelorProtocol.CreatureMovement`). Every player in the zone, the rider
   included, gets the taxi's commands from the zone, in order after the
   taxi's creation.
 
   While flying, the server's idea of the player's position (and the taxi's)
-  follows the spline (`BezgelorCore.Spline`, the client's own timing) once a
-  second, so the zone, creature views and saves stay in step. At the end of a
-  hop the next hop's spline starts, for the same taxi; after the last, the
-  zone lands the taxi (its landing animation), then the player leaves it at
-  the destination node's WorldLocation2 and gets control back
-  (ServerMovementControl), and the taxi goes (`Zone.TaxiVehicle`).
+  follows the legs (`BezgelorCore.Spline` for a hop, the client's own timing;
+  linear for a path) once a second, so the zone, creature views and saves stay
+  in step. After the last leg the player is at the destination node's
+  WorldLocation2.
 
   Without a taxi vehicle (none in `priv/data/taxi_vehicles.json`, or
   `config :bezgelor_world, taxi_flight: :spline`) the player's own unit flies
-  the splines instead, as before the taxi vehicle was built: the commands go
-  to the player's unit, the landing puts it down with SetPosition.
+  the splines instead, as before the taxi vehicle was built: no pad legs, the
+  commands go to the player's unit, the landing puts it down with SetPosition.
 
   A disconnect while flying lands the player at the destination (`land/1`).
 
@@ -52,12 +68,52 @@ defmodule BezgelorProtocol.TaxiFlight do
   # NexusForever StateFlags.Move, without Unknown100 (ground snapping)
   @state_flying 0x0002
 
+  # The taxi model's Default_Takeoff (AP_State0_State1) runs 6667-8667 ms of
+  # Mount_Taxi.m3's timeline: it plays on the pad before the climb.
+  @takeoff_ms 2_000
+  # Climb and descent speed, units/s (designed: docs/design/designed-values.md).
+  @vertical_speed 5.0
+  # Shorter legs (and the across part of a climb or a descent) are left out.
+  @min_leg 0.5
+
+  @type position :: {float(), float(), float()}
+
+  @typedoc """
+  One leg of a flight: on the pad (`:hold`), a straight path (`:path`, the
+  climb, a connection between hops or the descent: `landing: true`) or a hop's
+  spline (`:spline`). `ms` is how long it lasts.
+  """
+  @type leg ::
+          %{kind: :hold, ms: non_neg_integer(), position: position()}
+          | %{
+              kind: :path,
+              ms: number(),
+              points: [position()],
+              speed: float(),
+              rotation: position() | nil,
+              landing: boolean()
+            }
+          | %{kind: :spline, ms: number(), spline: Spline.t()}
+
   @type flight :: %{
           required(:splines) => [Spline.t()],
           required(:destination) => map(),
+          optional(:origin) => map() | nil,
           optional(:vehicle) => map() | nil
         }
   @type packets :: [{atom(), binary()}]
+
+  @doc """
+  How long the taxi stays on the pad after boarding while its takeoff plays
+  (config `taxi_takeoff_ms`; the model's takeoff lasts 2 s).
+  """
+  @spec takeoff_ms() :: non_neg_integer()
+  def takeoff_ms, do: Application.get_env(:bezgelor_world, :taxi_takeoff_ms, @takeoff_ms)
+
+  @doc "Climb and descent speed in units/s (config `taxi_vertical_speed`)."
+  @spec vertical_speed() :: float()
+  def vertical_speed,
+    do: Application.get_env(:bezgelor_world, :taxi_vertical_speed, @vertical_speed) / 1
 
   @doc "Is the session's player on a taxi?"
   @spec flying?(map()) :: boolean()
@@ -65,8 +121,8 @@ defmodule BezgelorProtocol.TaxiFlight do
 
   @doc """
   Start flying `flight` (`BezgelorWorld.Taxi.flight/1`): in its `vehicle` when
-  it has one, else on the player's own unit. Returns the packets for the
-  player's client and the new state.
+  it has one, from the origin's pad, else on the player's own unit. Returns
+  the packets for the player's client and the new state.
   """
   @spec start(map(), flight()) :: {packets(), map()}
   def start(state, %{splines: [_ | _] = splines, destination: destination} = flight) do
@@ -81,21 +137,97 @@ defmodule BezgelorProtocol.TaxiFlight do
       guid: session[:entity_guid]
     }
 
+    # The pad: the origin node's WorldLocation2, else where the player stands.
+    pad = pad(flight[:origin], session[:entity], splines)
+
     # The unit that flies: the taxi vehicle, or the player's own.
-    taxi = Map.put(taxi, :vehicle, board(taxi, flight[:vehicle]))
+    taxi = Map.put(taxi, :vehicle, board(taxi, flight[:vehicle], pad))
     taxi = Map.put(taxi, :unit, taxi.vehicle || taxi.guid)
+
+    legs =
+      if taxi.vehicle,
+        do: legs(Map.put(flight, :pad, pad.position), takeoff_ms()),
+        else: Enum.map(splines, &spline_leg/1)
+
+    taxi = Map.put(taxi, :legs, legs)
 
     Logger.info(
       "Taxi flight for unit #{taxi.guid} (#{if taxi.vehicle, do: "in taxi #{taxi.vehicle}", else: "own unit"}): " <>
-        "splines #{inspect(Enum.map(splines, & &1.spline_id))}, " <>
-        "#{round(Enum.sum(Enum.map(splines, & &1.cycle_ms)) / 1000)} s to #{inspect(destination.position)}"
+        "splines #{inspect(Enum.map(splines, & &1.spline_id))}, legs: #{describe(legs)}; " <>
+        "#{round(Enum.sum(Enum.map(legs, & &1.ms)) / 1000)} s to #{inspect(destination.position)}"
     )
 
-    {hop_packets, taxi} = begin_hop(taxi)
+    # In the taxi the player is on the pad (the taxi's seat) from now on.
+    state = if taxi.vehicle, do: move_to(state, taxi, pad.position, nil), else: state
+    {leg_packets, taxi} = begin_leg(taxi)
     schedule(taxi.ref, :tick, @tick_ms)
     state = put_in(state.session_data[:taxi_flight], taxi)
-    {[control_remove() | hop_packets], state}
+    {[control_remove() | leg_packets], state}
   end
+
+  @doc """
+  The legs of a taxi flight from `flight.pad` (a position): `hold_ms` on the
+  pad, the climb to the first spline, each hop's spline (with a straight
+  connection between hops), and the descent onto the destination's pad
+  (`flight.destination.position`). Legs shorter than #{@min_leg} units are
+  left out.
+  """
+  @spec legs(map(), non_neg_integer()) :: [leg()]
+  def legs(%{splines: [first | _] = splines, destination: %{position: dest}, pad: pad}, hold_ms) do
+    last = List.last(splines)
+    start = hd(first.points)
+    finish = List.last(last.points)
+
+    climb = vertical_path(pad, start, :up, heading(first.points))
+    descent = vertical_path(finish, dest, :down, heading(Enum.reverse(last.points), :backward))
+
+    hops =
+      splines
+      |> Enum.chunk_every(2, 1)
+      |> Enum.flat_map(fn
+        [a, b] -> [spline_leg(a), connection(List.last(a.points), hd(b.points), b.speed)]
+        [a] -> [spline_leg(a)]
+      end)
+
+    ([%{kind: :hold, ms: hold_ms, position: pad}, climb] ++
+       hops ++ [descent && %{descent | landing: true}])
+    |> Enum.reject(&is_nil/1)
+  end
+
+  @doc "The commands of a path leg (`legs/2`): flying state, the facing, the path."
+  @spec path_commands(map()) :: [map()]
+  def path_commands(%{kind: :path, points: points, speed: speed} = leg) do
+    facing =
+      case leg[:rotation] do
+        nil -> %{type: :set_rotation_defaults, blend: false}
+        rotation -> %{type: :set_rotation, rotation: rotation, blend: true}
+      end
+
+    [
+      %{type: :set_state, state: @state_flying},
+      %{type: :set_move_defaults, blend: false},
+      facing,
+      %{
+        type: :set_position_path,
+        positions: points,
+        speed: speed,
+        spline_type: :linear,
+        spline_mode: :one_shot,
+        offset: 0,
+        blend: false
+      }
+    ]
+  end
+
+  @doc "Where a leg puts the flying unit `elapsed_ms` after it starts."
+  @spec leg_position(leg(), number()) :: position()
+  def leg_position(%{kind: :hold, position: position}, _elapsed), do: position
+
+  def leg_position(%{kind: :spline, spline: spline}, elapsed),
+    do: Spline.position_at(spline, min(elapsed, spline.cycle_ms))
+
+  def leg_position(%{kind: :path, points: points, speed: speed}, elapsed),
+    do: along(points, max(elapsed, 0) / 1000 * speed)
 
   @doc "Handle a flight timer message. Returns packets for the client and the new state."
   @spec handle({:taxi_flight, reference(), atom()}, map()) :: {packets(), map()}
@@ -129,14 +261,15 @@ defmodule BezgelorProtocol.TaxiFlight do
 
   # Seat the player in `vehicle` (the zone creates it): its unit id, or nil
   # to fly the player's own unit (no vehicle, or the zone refused).
-  defp board(_taxi, nil), do: nil
-  defp board(%{world_id: nil}, _vehicle), do: nil
+  defp board(_taxi, nil, _pad), do: nil
+  defp board(%{world_id: nil}, _vehicle, _pad), do: nil
 
-  defp board(taxi, vehicle) do
+  defp board(taxi, vehicle, pad) do
     case BezgelorWorld.Zone.Instance.board_taxi(
            {taxi.world_id, taxi.instance_id},
            taxi.guid,
-           vehicle
+           vehicle,
+           pad
          ) do
       {:ok, vehicle_guid} ->
         vehicle_guid
@@ -159,31 +292,54 @@ defmodule BezgelorProtocol.TaxiFlight do
 
   # -- events ----------------------------------------------------------------------
 
-  defp on_event(:tick, %{splines: [spline | _]} = taxi, state) do
-    elapsed = now() - taxi.hop_started
-    position = Spline.position_at(spline, min(elapsed, spline.cycle_ms))
+  defp on_event(:tick, %{legs: [leg | _]} = taxi, state) do
+    position = leg_position(leg, now() - taxi.leg_started)
     schedule(taxi.ref, :tick, @tick_ms)
     {[], state |> move_to(taxi, position, nil) |> CreatureView.maybe_sync()}
   end
 
-  defp on_event(:hop_end, %{splines: [_done | []]} = taxi, state), do: finish(taxi, state)
+  defp on_event(:leg_end, %{legs: [_done]} = taxi, state), do: finish(taxi, state)
 
-  defp on_event(:hop_end, %{splines: [_done | rest]} = taxi, state) do
-    {packets, taxi} = begin_hop(%{taxi | splines: rest})
+  defp on_event(:leg_end, %{legs: [_done | rest]} = taxi, state) do
+    {packets, taxi} = begin_leg(%{taxi | legs: rest})
     {packets, put_in(state.session_data[:taxi_flight], taxi)}
   end
 
   defp on_event(_event, _taxi, state), do: {[], state}
 
-  defp begin_hop(%{splines: [spline | _]} = taxi) do
-    taxi = Map.put(taxi, :hop_started, now())
-    schedule(taxi.ref, :hop_end, round(spline.cycle_ms))
-    {List.wrap(entity_command(taxi, hop_commands(spline))), taxi}
+  defp begin_leg(%{legs: [leg | _]} = taxi) do
+    taxi = Map.put(taxi, :leg_started, now())
+    schedule(taxi.ref, :leg_end, round(leg.ms))
+    {leg_packets(taxi, leg), taxi}
   end
 
-  defp finish(taxi, state) do
+  defp leg_packets(_taxi, %{kind: :hold}), do: []
+
+  defp leg_packets(taxi, %{kind: :spline, spline: spline}),
+    do: List.wrap(entity_command(taxi, hop_commands(spline)))
+
+  defp leg_packets(taxi, %{kind: :path} = leg) do
+    packets = List.wrap(entity_command(taxi, path_commands(leg)))
+
+    # The descent: the zone lands the taxi as it comes down.
+    if leg.landing do
+      %{position: position} = destination = taxi.destination
+      packets ++ landing(taxi, position, destination[:rotation], round(leg.ms))
+    else
+      packets
+    end
+  end
+
+  # The last leg has ended: the player is at the destination.
+  defp finish(%{legs: [last]} = taxi, state) do
     %{position: position} = destination = taxi.destination
-    packets = landing(taxi, position, destination[:rotation])
+
+    # Landed as the descent leg began, else (no descent: the spline ends on
+    # the pad, or the player's own unit flew) now.
+    packets =
+      if Map.get(last, :landing),
+        do: [],
+        else: landing(taxi, position, destination[:rotation], 0)
 
     Logger.info("Taxi flight for unit #{taxi.guid} landed at #{inspect(position)}")
 
@@ -198,12 +354,14 @@ defmodule BezgelorProtocol.TaxiFlight do
 
   # In the taxi: the zone lands the taxi, then the player, and removes the
   # taxi, in order with the taxi's other packets (Zone.TaxiVehicle).
-  defp landing(%{vehicle: vehicle} = taxi, position, rotation) when is_integer(vehicle) do
+  defp landing(%{vehicle: vehicle} = taxi, position, rotation, descent_ms)
+       when is_integer(vehicle) do
     BezgelorWorld.Zone.Instance.land_taxi(
       {taxi.world_id, taxi.instance_id},
       taxi.guid,
       position,
-      rotation
+      rotation,
+      descent_ms
     )
 
     []
@@ -211,7 +369,7 @@ defmodule BezgelorProtocol.TaxiFlight do
     :exit, _ -> [control_back(taxi)]
   end
 
-  defp landing(taxi, position, _rotation),
+  defp landing(taxi, position, _rotation, _descent_ms),
     do: [entity_command(taxi, landing_commands(position)), control_back(taxi)]
 
   defp control_back(taxi),
@@ -293,6 +451,113 @@ defmodule BezgelorProtocol.TaxiFlight do
   end
 
   defp broadcast(_taxi, _message), do: :ok
+
+  # -- legs ------------------------------------------------------------------------
+
+  defp spline_leg(spline), do: %{kind: :spline, ms: spline.cycle_ms, spline: spline}
+
+  # The pad the taxi appears on, facing along the first spline: the origin's
+  # WorldLocation2, else the player's position.
+  defp pad(origin, entity, [first | _]) do
+    position =
+      case {origin, entity} do
+        {%{position: {_, _, _} = position}, _} -> position
+        {_, %{position: {_, _, _} = position}} -> position
+        _ -> hd(first.points)
+      end
+
+    %{
+      position: position,
+      rotation: heading(first.points) || (entity && Map.get(entity, :rotation))
+    }
+  end
+
+  # A climb (:up: straight up, then across) or a descent (:down: across, then
+  # straight down) from `from` to `to`, facing `rotation`. nil when too short.
+  defp vertical_path({fx, fy, fz} = from, {tx, ty, tz} = to, order, rotation) do
+    corner =
+      case order do
+        :up -> {fx, ty, fz}
+        :down -> {tx, fy, tz}
+      end
+
+    corner =
+      if horizontal(from, to) > @min_leg and abs(ty - fy) > @min_leg, do: [corner], else: []
+
+    path([from] ++ corner ++ [to], vertical_speed(), rotation)
+  end
+
+  # Between two hops: straight from one spline's end to the next one's start,
+  # at the flight speed, facing along it.
+  defp connection(from, to, speed), do: path([from, to], speed, nil)
+
+  defp path(points, speed, rotation) do
+    length = polyline_length(points)
+
+    if length > @min_leg and speed > 0 do
+      %{
+        kind: :path,
+        ms: length / speed * 1000,
+        points: points,
+        speed: speed,
+        rotation: rotation,
+        landing: false
+      }
+    end
+  end
+
+  # The facing along the first horizontal step of `points` (NexusForever's
+  # spline facing, Spline.cs GetRotation: yaw = atan2(-dx, -dz), the model's
+  # forward is -Z); `:backward` for points given end first.
+  defp heading(points, direction \\ :forward)
+
+  defp heading([a, b | rest], direction) do
+    if horizontal(a, b) > 0.1 do
+      {{ax, _, az}, {bx, _, bz}} = if direction == :forward, do: {a, b}, else: {b, a}
+      {:math.atan2(-(bx - ax), -(bz - az)), 0.0, 0.0}
+    else
+      heading([a | rest], direction)
+    end
+  end
+
+  defp heading(_points, _direction), do: nil
+
+  defp horizontal({ax, _, az}, {bx, _, bz}), do: :math.sqrt((bx - ax) ** 2 + (bz - az) ** 2)
+
+  defp distance({ax, ay, az}, {bx, by, bz}),
+    do: :math.sqrt((bx - ax) ** 2 + (by - ay) ** 2 + (bz - az) ** 2)
+
+  defp polyline_length(points) do
+    points
+    |> Enum.chunk_every(2, 1, :discard)
+    |> Enum.map(fn [a, b] -> distance(a, b) end)
+    |> Enum.sum()
+  end
+
+  # The point `travelled` units along `points` (its end once past it).
+  defp along([point], _travelled), do: point
+
+  defp along([a, b | rest], travelled) do
+    step = distance(a, b)
+
+    if travelled < step do
+      {ax, ay, az} = a
+      {bx, by, bz} = b
+      s = travelled / step
+      {ax + (bx - ax) * s, ay + (by - ay) * s, az + (bz - az) * s}
+    else
+      along([b | rest], travelled - step)
+    end
+  end
+
+  defp describe(legs) do
+    Enum.map_join(legs, ", ", fn
+      %{kind: :hold, ms: ms} -> "pad #{ms} ms"
+      %{kind: :spline, spline: spline} -> "spline #{spline.spline_id}"
+      %{kind: :path, landing: true} = leg -> "descent #{Float.round(leg.ms / 1000, 1)} s"
+      %{kind: :path} = leg -> "path #{Float.round(leg.ms / 1000, 1)} s"
+    end)
+  end
 
   # -- position bookkeeping --------------------------------------------------------
 

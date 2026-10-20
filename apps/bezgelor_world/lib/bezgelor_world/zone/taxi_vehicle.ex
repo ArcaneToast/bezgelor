@@ -15,7 +15,8 @@ defmodule BezgelorWorld.Zone.TaxiVehicle do
   0x14045bf30, keeps the old one in +0x1bc). A dead taxi plays the model's
   Default_Death (1.2 s), its exit.
 
-  **Boarding**, at the player's position:
+  **Boarding**, on the origin's pad (`BezgelorProtocol.TaxiFlight` gives it;
+  else at the player's position):
 
     1. to everyone: ServerEntityCreate of an EntityType 9 (Taxi) unit, the
        creature and its UnitVehicle (`BezgelorWorld.Taxi.vehicle/1`), with its
@@ -27,20 +28,24 @@ defmodule BezgelorWorld.Zone.TaxiVehicle do
        control: the server flies the taxi. Seated in a Taxi unit, the client
        plays the UnitVehicle's takeoff sound on the player by itself
        (0x14039e4d0 -> 0x14039e9f7): the driver's greeting;
-    3. to everyone: StandState State1, the takeoff.
+    3. to everyone: StandState State1, the takeoff, which plays on the pad
+       before the flight climbs (`TaxiFlight.takeoff_ms/0`).
 
-  **Landing**, at the end of the last hop (the spline ends above the pad):
+  **Landing**, as the taxi comes down from the last hop's end onto the
+  destination pad (a descent of `descent_ms`, `landing_waits/1`):
 
-    1. `touchdown/1`: ServerTaxiLanding (0x083A) to the player while it still
-       sits in the taxi (the client plays the UnitVehicle's landing sound: the
-       driver's goodbye), and StandState State0 to everyone: the landing;
-    2. `land/3`, once the landing has played (`landing_ms/0`): the player's
+    1. `touchdown/3`, as the descent starts: ServerTaxiLanding (0x083A) to the
+       player while it still sits in the taxi (the client plays the
+       UnitVehicle's landing sound: the driver's goodbye);
+    2. `set_down/1`, `landing_ms/0` before the touchdown (at once for a
+       shorter descent): StandState State0 to everyone, the landing;
+    3. `land/1`, once it is down and the landing has played: the player's
        commands put it at the destination off the platform (to everyone: the
        player's own client moves it by the server's commands until it gets
        control back), the passenger leaves (ServerVehiclePassengerRemove), the
        taxi dies (ServerEntityDeathState: its exit) and the player's movement
        control comes back (ServerMovementControl);
-    3. `vanish/1`, once the exit has played (`vanish_ms/0`): the taxi's
+    4. `vanish/1`, once the exit has played (`vanish_ms/0`): the taxi's
        ServerEntityDestroy, nobody standing on it any more.
 
   A player who arrives mid-flight gets the taxi with its passenger
@@ -75,6 +80,7 @@ defmodule BezgelorWorld.Zone.TaxiVehicle do
           required(:passenger_spell4_id) => non_neg_integer() | nil,
           required(:position) => {float(), float(), float()},
           required(:rotation) => {float(), float(), float()},
+          required(:stand_state) => non_neg_integer(),
           optional(:landing) => %{position: tuple(), rotation: tuple() | nil}
         }
 
@@ -110,7 +116,9 @@ defmodule BezgelorWorld.Zone.TaxiVehicle do
       faction: Map.get(vehicle, :faction) || 0,
       passenger_spell4_id: Map.get(vehicle, :passenger_spell4_id),
       position: player.position,
-      rotation: player.rotation || {0.0, 0.0, 0.0}
+      rotation: player.rotation || {0.0, 0.0, 0.0},
+      # The takeoff below.
+      stand_state: ServerEntityStandState.state1()
     }
 
     {taxi,
@@ -120,17 +128,36 @@ defmodule BezgelorWorld.Zone.TaxiVehicle do
   end
 
   @doc """
-  The taxi reached the end of its route: the driver's goodbye to the
-  passenger, still seated, and the landing for everyone. The taxi remembers
-  where its passenger gets off (`position`, `rotation`) for `land/1`.
+  The taxi starts down onto the end of its route: the driver's goodbye to the
+  passenger, still seated. The taxi remembers where its passenger gets off
+  (`position`, `rotation`) for `land/1`. Its landing is `set_down/1`.
   """
   @spec touchdown(t(), tuple(), tuple() | nil) :: {t(), outbound()}
   def touchdown(taxi, position, rotation) do
     {Map.put(taxi, :landing, %{position: position, rotation: rotation}),
-     [
-       {:player, %ServerTaxiLanding{}},
-       {:all, stand_state(taxi, ServerEntityStandState.state0())}
-     ]}
+     [{:player, %ServerTaxiLanding{}}]}
+  end
+
+  @doc """
+  The landing for everyone: StandState State0 on the flying taxi plays the
+  model's AP_State1_State0 (the jets turn down).
+  """
+  @spec set_down(t()) :: {t(), outbound()}
+  def set_down(taxi) do
+    state0 = ServerEntityStandState.state0()
+    {%{taxi | stand_state: state0}, [{:all, stand_state(taxi, state0)}]}
+  end
+
+  @doc """
+  For a descent of `descent_ms` from the route's end onto the pad: when to
+  send `set_down/1` after `touchdown/3` (so the landing ends as the taxi
+  touches down; at once for a descent shorter than the landing), and when
+  the passenger gets off (`land/1`: down, and the landing played).
+  """
+  @spec landing_waits(non_neg_integer()) :: {non_neg_integer(), non_neg_integer()}
+  def landing_waits(descent_ms) do
+    landing = landing_ms()
+    {max(descent_ms - landing, 0), max(descent_ms, landing)}
   end
 
   @doc "Is the taxi landing (`touchdown/3` done)?"
@@ -178,21 +205,16 @@ defmodule BezgelorWorld.Zone.TaxiVehicle do
   @doc """
   The packets for a player who arrives while `taxi` flies: the taxi with its
   passenger (Immediate, flying or landed) and the passenger's platform
-  command. It stands where it was last seen until its next hop starts.
+  command. It stands where it was last seen until its next leg starts.
   """
   @spec introduce(t()) :: [struct()]
   def introduce(taxi) do
-    stand_state =
-      if landing?(taxi),
-        do: ServerEntityStandState.state0(),
-        else: ServerEntityStandState.state1()
-
     [
       create_packet(
         taxi,
         [%{seat_type: Vehicles.passenger(), seat_position: 0, unit_id: taxi.passenger}],
         0x02,
-        stand_state
+        Map.get(taxi, :stand_state, ServerEntityStandState.state1())
       ),
       Vehicles.on_vehicle_command(taxi.guid, taxi.passenger)
     ]

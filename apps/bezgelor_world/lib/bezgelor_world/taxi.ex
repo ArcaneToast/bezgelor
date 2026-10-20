@@ -216,19 +216,32 @@ defmodule BezgelorWorld.Taxi do
   @doc """
   The flight along a plan: for each hop the Spline2 to follow (`BezgelorCore.Spline`
   at the taxi speed, one-shot), then the destination node's WorldLocation2
-  (`%{world_id, zone_id, position, rotation}`), and the taxi vehicle that
+  (`%{world_id, zone_id, position, rotation}`), the origin node's (`origin`, the
+  pad the taxi takes off from; nil when unknown), and the taxi vehicle that
   carries the player (`vehicle/1`, nil when there is none).
   `{:error, {:no_spline, route_id}}` when a hop has no usable spline
   (GenericError EmbarkNoSplineForTaxi).
   """
   @spec flight(plan()) ::
-          {:ok, %{splines: [Spline.t()], destination: map(), vehicle: map() | nil}}
+          {:ok,
+           %{splines: [Spline.t()], destination: map(), origin: map() | nil, vehicle: map() | nil}}
           | {:error, term()}
   def flight(%{hops: hops, destination: destination} = plan) do
     with {:ok, splines} <- splines(hops, []),
          {:ok, location} <- destination_location(destination) do
+      origin =
+        case destination_location(Map.get(plan, :origin)) do
+          {:ok, origin} -> origin
+          _ -> nil
+        end
+
       {:ok,
-       %{splines: splines, destination: location, vehicle: vehicle(Map.get(plan, :world_id))}}
+       %{
+         splines: splines,
+         destination: location,
+         origin: origin,
+         vehicle: vehicle(Map.get(plan, :world_id))
+       }}
     end
   end
 
@@ -259,6 +272,9 @@ defmodule BezgelorWorld.Taxi do
       Spline.new(id, nodes, spline.spline_type || 1, @spline_one_shot, flight_speed())
     end
   end
+
+  # A node's WorldLocation2 (the pad: the taxi lands there and takes off from it).
+  defp destination_location(nil), do: {:error, {:no_location, nil}}
 
   defp destination_location(node_id) do
     with {:ok, node} <- taxi_node(node_id),

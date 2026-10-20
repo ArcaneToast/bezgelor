@@ -982,31 +982,42 @@ defmodule BezgelorWorld.Zone.Instance do
 
   @doc """
   A taxi flight starts (`BezgelorProtocol.TaxiFlight`): the taxi `vehicle`
-  (`BezgelorWorld.Taxi.vehicle/1`) appears at the player, who boards it as its
-  passenger (a mounted player dismounts first) and gets the vehicle's
-  passenger spell. Returns the taxi's unit id, or `:error` when the player
-  isn't here or already rides a taxi (`BezgelorWorld.Zone.TaxiVehicle`).
+  (`BezgelorWorld.Taxi.vehicle/1`) appears on the pad `at` (`%{position,
+  rotation}`, the origin node's; nil: at the player), and the player boards
+  it as its passenger (a mounted player dismounts first) and gets the
+  vehicle's passenger spell. Returns the taxi's unit id, or `:error` when the
+  player isn't here or already rides a taxi (`BezgelorWorld.Zone.TaxiVehicle`).
   """
-  @spec board_taxi({non_neg_integer(), instance_id()}, non_neg_integer(), map()) ::
+  @spec board_taxi({non_neg_integer(), instance_id()}, non_neg_integer(), map(), map() | nil) ::
           {:ok, non_neg_integer()} | :error
-  def board_taxi({zone_id, instance_id}, guid, vehicle),
-    do:
-      GenServer.call(via_tuple(zone_id, instance_id), {:board_taxi, guid, vehicle}, @call_timeout)
-
-  @doc """
-  The taxi flight reached its destination: the driver's goodbye and the
-  taxi's landing; once that has played the player leaves its taxi at
-  `position` facing `rotation` and gets its movement control back, and the
-  taxi goes after its exit (`BezgelorWorld.Zone.TaxiVehicle`). A second call
-  while landing does nothing.
-  """
-  @spec land_taxi({non_neg_integer(), instance_id()}, non_neg_integer(), tuple(), tuple() | nil) ::
-          :ok
-  def land_taxi({zone_id, instance_id}, guid, position, rotation),
+  def board_taxi({zone_id, instance_id}, guid, vehicle, at \\ nil),
     do:
       GenServer.call(
         via_tuple(zone_id, instance_id),
-        {:land_taxi, guid, position, rotation},
+        {:board_taxi, guid, vehicle, at},
+        @call_timeout
+      )
+
+  @doc """
+  The taxi flight is coming down onto its destination, a descent of
+  `descent_ms` (0: it is there): the driver's goodbye now, the taxi's landing
+  animation timed to end as it touches down; once both are done the player
+  leaves its taxi at `position` facing `rotation` and gets its movement
+  control back, and the taxi goes after its exit
+  (`BezgelorWorld.Zone.TaxiVehicle`). A second call while landing does nothing.
+  """
+  @spec land_taxi(
+          {non_neg_integer(), instance_id()},
+          non_neg_integer(),
+          tuple(),
+          tuple() | nil,
+          non_neg_integer()
+        ) :: :ok
+  def land_taxi({zone_id, instance_id}, guid, position, rotation, descent_ms \\ 0),
+    do:
+      GenServer.call(
+        via_tuple(zone_id, instance_id),
+        {:land_taxi, guid, position, rotation, descent_ms},
         @call_timeout
       )
 
@@ -2196,13 +2207,13 @@ defmodule BezgelorWorld.Zone.Instance do
   def handle_call({:duels, :list}, _from, state), do: {:reply, DuelHooks.list(state), state}
   def handle_call({:pvp, :info}, _from, state), do: {:reply, PvpHooks.info(state), state}
 
-  def handle_call({:board_taxi, guid, vehicle}, _from, state) do
-    {reply, state} = board_taxi_vehicle(state, guid, vehicle)
+  def handle_call({:board_taxi, guid, vehicle, at}, _from, state) do
+    {reply, state} = board_taxi_vehicle(state, guid, vehicle, at)
     {:reply, reply, state}
   end
 
-  def handle_call({:land_taxi, guid, position, rotation}, _from, state),
-    do: {:reply, :ok, land_taxi_vehicle(state, guid, position, rotation)}
+  def handle_call({:land_taxi, guid, position, rotation, descent_ms}, _from, state),
+    do: {:reply, :ok, land_taxi_vehicle(state, guid, position, rotation, descent_ms)}
 
   # The chat commands every player can use (BezgelorWorld.Zone.CommandHooks).
   def handle_call({:stuck_start, guid, req}, _from, state) do
@@ -2524,6 +2535,9 @@ defmodule BezgelorWorld.Zone.Instance do
   # The death dialog's auto-release timer (Zone.DeathHooks).
   def handle_info({:death, msg}, state),
     do: {:noreply, DeathHooks.info(state, msg, &revive_fraction/4)}
+
+  def handle_info({:taxi_set_down, guid, taxi_guid}, state),
+    do: {:noreply, taxi_set_down(state, guid, taxi_guid)}
 
   def handle_info({:taxi_off, guid, taxi_guid}, state),
     do: {:noreply, taxi_off(state, guid, taxi_guid)}
@@ -4931,15 +4945,22 @@ defmodule BezgelorWorld.Zone.Instance do
 
   # -- taxis (BezgelorWorld.Zone.TaxiVehicle) ----------------------------------------
 
-  # A taxi flight's vehicle appears at the player, who boards it as its
-  # passenger; a mount is left first (the client takes one vehicle at a time).
-  # The passenger spell (the ride's random driver lines) lasts until the landing.
-  defp board_taxi_vehicle(state, guid, vehicle) do
+  # A taxi flight's vehicle appears on its pad (else at the player), and the
+  # player boards it as its passenger; a mount is left first (the client takes
+  # one vehicle at a time). The passenger spell (the ride's random driver
+  # lines) lasts until the landing.
+  defp board_taxi_vehicle(state, guid, vehicle, at) do
     state = dismount_player(state, guid)
 
     with %{taxi: nil, ghost: nil} <- state.player_info[guid],
          %Entity{} = entity <- state.entities[guid] do
-      player = %{guid: guid, position: entity.position, rotation: entity.rotation}
+      at = at || %{}
+
+      player = %{
+        guid: guid,
+        position: Map.get(at, :position) || entity.position,
+        rotation: Map.get(at, :rotation) || entity.rotation
+      }
       {taxi, outbound} = TaxiVehicle.board(player, vehicle, WorldManager.generate_guid(:vehicle))
       send_mount_outbound(state, guid, outbound)
       state = put_in(state.player_info[guid].taxi, taxi)
@@ -4962,20 +4983,45 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
-  # The flight reached the end of its route: the goodbye and the landing; the
-  # passenger gets off once the landing has played (:taxi_off), and the taxi
-  # goes after its exit (:taxi_vanish).
-  defp land_taxi_vehicle(state, guid, position, rotation) do
+  # The flight comes down onto its destination (a descent of `descent_ms`): the
+  # goodbye now, the landing animation so that it ends at the touchdown
+  # (:taxi_set_down); the passenger gets off once both are done (:taxi_off),
+  # and the taxi goes after its exit (:taxi_vanish).
+  defp land_taxi_vehicle(state, guid, position, rotation, descent_ms) do
     case state.player_info[guid] do
       %{taxi: %{} = taxi} ->
         if TaxiVehicle.landing?(taxi) do
           state
         else
           {taxi, outbound} = TaxiVehicle.touchdown(taxi, position, rotation)
+          {set_down_ms, off_ms} = TaxiVehicle.landing_waits(descent_ms)
+
+          {taxi, outbound} =
+            if set_down_ms == 0 do
+              {taxi, set_down} = TaxiVehicle.set_down(taxi)
+              {taxi, outbound ++ set_down}
+            else
+              Process.send_after(self(), {:taxi_set_down, guid, taxi.guid}, set_down_ms)
+              {taxi, outbound}
+            end
+
           send_mount_outbound(state, guid, outbound)
-          Process.send_after(self(), {:taxi_off, guid, taxi.guid}, TaxiVehicle.landing_ms())
+          Process.send_after(self(), {:taxi_off, guid, taxi.guid}, off_ms)
           put_in(state.player_info[guid].taxi, taxi)
         end
+
+      _ ->
+        state
+    end
+  end
+
+  # The landing animation, part-way down the descent.
+  defp taxi_set_down(state, guid, taxi_guid) do
+    case state.player_info[guid] do
+      %{taxi: %{guid: ^taxi_guid} = taxi} ->
+        {taxi, outbound} = TaxiVehicle.set_down(taxi)
+        send_mount_outbound(state, guid, outbound)
+        put_in(state.player_info[guid].taxi, taxi)
 
       _ ->
         state

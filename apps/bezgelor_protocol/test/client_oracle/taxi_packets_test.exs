@@ -86,6 +86,28 @@ defmodule BezgelorProtocol.ClientOracle.TaxiPacketsTest do
       assert {:error, _} = ClientOracle.accepts?(:server_entity_command, cut(payload))
     end
 
+    test "the climb, a join between hops and the descent: flying state, facing, SetPositionPath",
+         %{spline: spline} do
+      flight = %{
+        splines: [spline, spline],
+        pad: {4203.1, -1044.3, -4006.7},
+        destination: %{position: {4245.0, -1040.0, -4052.0}}
+      }
+
+      assert [%{kind: :hold}, climb, _, join, _, descent] = TaxiFlight.legs(flight, 2_000)
+      assert %{kind: :path, rotation: {_, _, _}, landing: false} = climb
+      assert %{kind: :path, rotation: nil, landing: false} = join
+      assert %{kind: :path, rotation: {_, _, _}, landing: true} = descent
+
+      for leg <- [climb, join, descent] do
+        payload =
+          BezgelorProtocol.CreatureMovement.encode(0x2000_0001, TaxiFlight.path_commands(leg))
+
+        assert :ok = ClientOracle.accepts?(:server_entity_command, payload)
+        assert {:error, _} = ClientOracle.accepts?(:server_entity_command, cut(payload))
+      end
+    end
+
     test "the landing: default state, SetPosition" do
       payload =
         BezgelorProtocol.CreatureMovement.encode(

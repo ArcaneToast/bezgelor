@@ -28,6 +28,8 @@ defmodule BezgelorWorld.Travel.TaxiTest do
   # has contentTier 2: 2 * 132.75 * 2 = 531 credits.
   @to_tremor_ridge 114
   @tremor_ridge_wl {3801.665283, -998.535278, -4550.239746}
+  # Gallow's pad: TaxiNode 5's WorldLocation2, on the terrain.
+  @gallow_wl {4203.118164, -1044.34436, -4006.735107}
   # TaxiRoute 7: Gallow -> Thayd Prosperity (6, tier 1: 132); 124: Prosperity ->
   # Sylvan Glade (88, tier 2: 531).
   @to_prosperity 7
@@ -158,6 +160,23 @@ defmodule BezgelorWorld.Travel.TaxiTest do
 
   defp command_for?(_packet, _unit), do: false
 
+  # The flight's next leg: as when the current one's timer fires.
+  defp leg_end(state) do
+    %{ref: ref} = state.session_data.taxi_flight
+    TaxiFlight.handle({:taxi_flight, ref, :leg_end}, state)
+  end
+
+  defp leg_kinds(state), do: Enum.map(state.session_data.taxi_flight.legs, & &1.kind)
+
+  # A ServerEntityCommand payload is `commands` for `unit` (all but its time).
+  defp command_is?({:server_entity_command, data}, unit, commands) do
+    expected = BezgelorProtocol.CreatureMovement.encode(unit, commands)
+    binary_part(data, 8, byte_size(data) - 8) == binary_part(expected, 8, byte_size(expected) - 8)
+  end
+
+  defp close_to?({ax, ay, az}, {bx, by, bz}),
+    do: abs(ax - bx) < 0.01 and abs(ay - by) < 0.01 and abs(az - bz) < 0.01
+
   defp u32s(data, n) do
     {values, _} =
       Enum.map_reduce(1..n, PacketReader.new(data), fn _, r ->
@@ -193,17 +212,45 @@ defmodule BezgelorWorld.Travel.TaxiTest do
     {:server_interaction_change, close} = Enum.at(packets, 1)
     assert u32s(close, 1) == [ctx.markus]
 
-    # The zone: the taxi (EntityType 9) appears, the player boards it as its
-    # passenger, then the taxi follows the route's spline (unit id, then the commands).
-    assert %{ref: ref, vehicle: taxi, splines: [%{spline_id: 10458} = spline]} =
+    # The zone: the taxi (EntityType 9) appears on Gallow's pad and the player
+    # boards it as its passenger; the taxi stays there while it takes off.
+    assert %{vehicle: taxi, splines: [%{spline_id: 10458} = spline]} =
              state.session_data.taxi_flight
+
     assert is_integer(taxi) and taxi != ctx.guid
-    boarding = zone_packets_until(&command_for?(&1, taxi))
+    boarding = zone_packets_until(&command_for?(&1, ctx.guid))
     assert taxi in Enum.map(boarding, &taxi_create/1)
     assert :server089b in Enum.map(boarding, &elem(&1, 0))
     assert :server_vehicle_passenger_add in Enum.map(boarding, &elem(&1, 0))
-    assert Enum.any?(boarding, &command_for?(&1, ctx.guid))
     refute :server_movement_control in Enum.map(boarding, &elem(&1, 0))
+    refute Enum.any?(zone_packets_for(200), &command_for?(&1, taxi))
+
+    zone = GenServer.call(Instance.via_tuple(@gallow, 1), :get_state)
+    assert zone.player_info[ctx.guid].taxi.position == @gallow_wl
+    {:ok, on_pad} = Instance.get_entity({@gallow, 1}, ctx.guid)
+    assert on_pad.position == @gallow_wl
+
+    # The legs: on the pad, the climb, the route's spline, the descent.
+    assert [:hold, :path, :spline, :path] = leg_kinds(state)
+    [_pad, climb, _hop, descent] = state.session_data.taxi_flight.legs
+    {sx, sy, sz} = start = hd(spline.points)
+    {px, py, pz} = @gallow_wl
+
+    # The climb: straight up from the pad to the spline's height, then across
+    # to its start, facing along the spline.
+    assert [@gallow_wl, {^px, ^sy, ^pz}, ^start] = climb.points
+    assert sy - py > 15.0
+    assert climb.speed == TaxiFlight.vertical_speed()
+    assert {yaw, 0.0, 0.0} = climb.rotation
+    assert is_float(yaw)
+
+    # The descent: across to above Tremor Ridge's pad, then straight down.
+    {ex, ey, ez} = finish = List.last(spline.points)
+    {tx, ty, tz} = @tremor_ridge_wl
+    assert [^finish, {^tx, ^ey, ^tz}, @tremor_ridge_wl] = descent.points
+    assert ey - ty > 15.0
+    assert descent.landing
+    assert {ex, ez} != {tx, tz}
 
     assert spline.speed == 30.0
     assert spline.cycle_ms > 10_000
@@ -219,20 +266,41 @@ defmodule BezgelorWorld.Travel.TaxiTest do
     assert {:reply_multi_world_encrypted, [{:server_generic_error, <<0x34>>}], _} =
              TaxiHandler.handle(purchase([@to_tremor_ridge]), state)
 
+    # Taken off: the climb, for everyone (the rider included).
+    {[], state} = leg_end(state)
+    [up] = zone_packets_until(&command_for?(&1, taxi)) |> Enum.filter(&command_for?(&1, taxi))
+    assert command_is?(up, taxi, TaxiFlight.path_commands(climb))
+
+    # Position ticks follow the climb: straight up over the pad, then across.
+    halfway_up = (sy - py) / 2 / climb.speed * 1000
+    assert {^px, ry, ^pz} = TaxiFlight.leg_position(climb, halfway_up)
+    assert_in_delta ry, (py + sy) / 2, 0.01
+    assert TaxiFlight.leg_position(climb, climb.ms + 1_000) == start
+
+    # At the top: the route's spline.
+    {[], state} = leg_end(state)
+    [hop] = zone_packets_until(&command_for?(&1, taxi)) |> Enum.filter(&command_for?(&1, taxi))
+    assert command_is?(hop, taxi, TaxiFlight.hop_commands(spline))
+    %{ref: ref} = state.session_data.taxi_flight
+
     # Position ticks follow the spline: the player's and the taxi's.
     {[], state} = TaxiFlight.handle({:taxi_flight, ref, :tick}, state)
     {:ok, mid} = Instance.get_entity({@gallow, 1}, ctx.guid)
     assert mid.position != @position
     zone = GenServer.call(Instance.via_tuple(@gallow, 1), :get_state)
     assert zone.player_info[ctx.guid].taxi.position == mid.position
+    assert {sx, sz} != {px, pz}
 
-    # The hop ends: the goodbye line and the landing, then off the taxi at
-    # Tremor Ridge (off its platform first), control given back, and the taxi
-    # gone - all from the zone.
-    {[], state} = TaxiFlight.handle({:taxi_flight, ref, :hop_end}, state)
-    refute Map.has_key?(state.session_data, :taxi_flight)
+    # The spline ends above Tremor Ridge: the descent onto the pad, the
+    # goodbye line, the landing during the descent, then off the taxi at
+    # Tremor Ridge (off its platform first), control given back, and the
+    # taxi gone - all from the zone.
+    {[], state} = leg_end(state)
+    assert [:path] = leg_kinds(state)
     landing = zone_packets_until(&match?({:server_movement_control, _}, &1))
     ops = Enum.map(landing, &elem(&1, 0))
+    down = Enum.find_index(landing, &command_for?(&1, taxi))
+    assert command_is?(Enum.at(landing, down), taxi, TaxiFlight.path_commands(descent))
 
     assert Enum.filter(
              ops,
@@ -251,6 +319,8 @@ defmodule BezgelorWorld.Travel.TaxiTest do
              :server_movement_control
            ]
 
+    assert down < Enum.find_index(ops, &(&1 == :server_taxi_landing))
+
     assert Enum.find_index(landing, &command_for?(&1, ctx.guid)) <
              Enum.find_index(ops, &(&1 == :server_vehicle_passenger_remove))
 
@@ -261,15 +331,50 @@ defmodule BezgelorWorld.Travel.TaxiTest do
 
     assert taxi in for({:server_entity_destroy, _} = p <- gone, do: unit(p))
 
+    # The descent's end: the flight is over, the player on Tremor Ridge's pad.
+    {[], state} = leg_end(state)
+    refute Map.has_key?(state.session_data, :taxi_flight)
     {:ok, entity} = Instance.get_entity({@gallow, 1}, ctx.guid)
-    {x, _, z} = entity.position
-    {wx, _, wz} = @tremor_ridge_wl
-    assert_in_delta x, wx, 0.01
-    assert_in_delta z, wz, 0.01
+    assert close_to?(entity.position, @tremor_ridge_wl)
     assert state.session_data.entity.position == entity.position
 
     # Stale timers of the finished flight do nothing.
-    assert {[], ^state} = TaxiFlight.handle({:taxi_flight, ref, :hop_end}, state)
+    assert {[], ^state} = TaxiFlight.handle({:taxi_flight, ref, :leg_end}, state)
+    assert {[], ^state} = TaxiFlight.handle({:taxi_flight, ref, :tick}, state)
+  end
+
+  test "the landing animation comes during the descent, timed to end at the touchdown", ctx do
+    # A descent of ~3.6 s (18 units at 5 u/s) and a 1 s landing.
+    Application.put_env(:bezgelor_world, :taxi_vertical_speed, 5.0)
+    Application.put_env(:bezgelor_world, :taxi_landing_ms, 1_000)
+
+    on_exit(fn ->
+      Application.put_env(:bezgelor_world, :taxi_vertical_speed, 100.0)
+      Application.put_env(:bezgelor_world, :taxi_landing_ms, 60)
+    end)
+
+    state = open_map(ctx.state, ctx.markus)
+    {:reply_multi_world_encrypted, _, state} = TaxiHandler.handle(purchase([@to_tremor_ridge]), state)
+    %{vehicle: taxi} = state.session_data.taxi_flight
+    {[], state} = leg_end(state)
+    {[], state} = leg_end(state)
+    zone_packets_until(&command_for?(&1, taxi))
+    zone_packets_until(&command_for?(&1, taxi))
+    # (Across 2.3 units, then down 15.7.)
+    [%{kind: :spline}, %{landing: true, ms: descent_ms}] = state.session_data.taxi_flight.legs
+    assert_in_delta descent_ms, 3_600, 100
+
+    {[], _state} = leg_end(state)
+    started = System.monotonic_time(:millisecond)
+    zone_packets_until(&match?({:server_taxi_landing, _}, &1))
+    zone_packets_until(&match?({:server_entity_stand_state, _}, &1))
+    set_down = System.monotonic_time(:millisecond) - started
+    zone_packets_until(&match?({:server_vehicle_passenger_remove, _}, &1))
+    off = System.monotonic_time(:millisecond) - started
+
+    # State0 one landing (1 s) before the touchdown; off at the touchdown.
+    assert_in_delta set_down, descent_ms - 1_000, 300
+    assert_in_delta off, descent_ms, 300
   end
 
   test "a two-hop route flies both splines and charges both hops", ctx do
@@ -279,19 +384,39 @@ defmodule BezgelorWorld.Travel.TaxiTest do
              TaxiHandler.handle(purchase([@to_prosperity, @prosperity_to_sylvan_glade]), state)
 
     assert credits(ctx.character) == @credits - 132 - 531
-    assert %{ref: ref, vehicle: taxi, splines: [%{spline_id: 1435}, %{spline_id: 10512}]} =
+    assert %{vehicle: taxi, splines: [%{spline_id: 1435} = a, %{spline_id: 10512} = b]} =
              state.session_data.taxi_flight
+
+    # Through Thayd Prosperity without landing: the two splines joined by a
+    # straight path from the first one's end to the second one's start.
+    assert [:hold, :path, :spline, :path, :spline, :path] = leg_kinds(state)
+    [_, _, _, join, _, %{landing: true}] = state.session_data.taxi_flight.legs
+    assert join.points == [List.last(a.points), hd(b.points)]
+    refute join.landing
+    zone_packets_until(&command_for?(&1, ctx.guid))
+
+    # The pad, the climb, the first spline.
+    {[], state} = leg_end(state)
+    zone_packets_until(&command_for?(&1, taxi))
+    {[], state} = leg_end(state)
     zone_packets_until(&command_for?(&1, taxi))
 
-    # First hop ends: the second spline starts, for the same taxi.
-    {[], state} = TaxiFlight.handle({:taxi_flight, ref, :hop_end}, state)
-    assert %{vehicle: ^taxi, splines: [%{spline_id: 10512}]} = state.session_data.taxi_flight
+    # First hop ends: the join, then the second spline, for the same taxi.
+    {[], state} = leg_end(state)
+    [joining] = zone_packets_until(&command_for?(&1, taxi)) |> Enum.filter(&command_for?(&1, taxi))
+    assert command_is?(joining, taxi, TaxiFlight.path_commands(join))
+    {[], state} = leg_end(state)
     second = zone_packets_until(&command_for?(&1, taxi))
+    assert command_is?(List.last(second), taxi, TaxiFlight.hop_commands(b))
     refute Enum.any?(second, &taxi_create/1)
     refute :server_entity_destroy in Enum.map(second, &elem(&1, 0))
+    refute :server_taxi_landing in Enum.map(second, &elem(&1, 0))
 
-    {[], _state} = TaxiFlight.handle({:taxi_flight, ref, :hop_end}, state)
+    # The descent onto Sylvan Glade.
+    {[], state} = leg_end(state)
     zone_packets_until(&match?({:server_movement_control, _}, &1))
+    {[], state} = leg_end(state)
+    refute Map.has_key?(state.session_data, :taxi_flight)
 
     gone =
       zone_packets_until(&match?({:server_entity_destroy, <<^taxi::little-32, _::bits>>}, &1))
@@ -320,7 +445,9 @@ defmodule BezgelorWorld.Travel.TaxiTest do
     assert %{ref: ref, vehicle: nil} = state.session_data.taxi_flight
     refute Enum.any?(zone_packets_for(300), &taxi_create/1)
 
-    {landing, state} = TaxiFlight.handle({:taxi_flight, ref, :hop_end}, state)
+    # No pad legs: the spline only.
+    assert [:spline] = leg_kinds(state)
+    {landing, state} = TaxiFlight.handle({:taxi_flight, ref, :leg_end}, state)
     assert [:server_entity_command, :server_movement_control] = Enum.map(landing, &elem(&1, 0))
     refute Map.has_key?(state.session_data, :taxi_flight)
     {:ok, entity} = Instance.get_entity({@gallow, 1}, ctx.guid)

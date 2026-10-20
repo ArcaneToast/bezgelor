@@ -21,6 +21,7 @@ defmodule BezgelorWorld.Zone.TaxiVehicleTest do
     ServerEntityDeathState,
     ServerEntityStandState,
     ServerMovementControl,
+    ServerTaxiLanding,
     ServerVehiclePassengerAdd,
     ServerVehiclePassengerRemove
   }
@@ -328,13 +329,71 @@ defmodule BezgelorWorld.Zone.TaxiVehicleTest do
     assert List.last(outbound) ==
              {:all, %ServerEntityStandState{unit_id: taxi.guid, stand_state: 4}}
 
-    # A later viewer: flying, or on the ground once it lands.
+    # A later viewer: flying, still flying as it starts down (the goodbye
+    # only), on the ground once it lands.
     [%ServerEntityCreate{stats: flying} | _] = TaxiVehicle.introduce(taxi)
     assert {12, 2, 4} in flying
 
-    {landing, _} = TaxiVehicle.touchdown(taxi, @landing, nil)
-    [%ServerEntityCreate{stats: landed} | _] = TaxiVehicle.introduce(landing)
-    assert {12, 2, 3} in landed
+    {coming_down, [{:player, %ServerTaxiLanding{}}]} = TaxiVehicle.touchdown(taxi, @landing, nil)
+    [%ServerEntityCreate{stats: descending} | _] = TaxiVehicle.introduce(coming_down)
+    assert {12, 2, 4} in descending
+
+    {landed, [{:all, %ServerEntityStandState{stand_state: 3}}]} = TaxiVehicle.set_down(coming_down)
+    [%ServerEntityCreate{stats: on_ground} | _] = TaxiVehicle.introduce(landed)
+    assert {12, 2, 3} in on_ground
+  end
+
+  test "the landing's waits: the landing ends at the touchdown, then the passenger gets off" do
+    # (Test config: a 60 ms landing.)
+    assert TaxiVehicle.landing_waits(1_000) == {940, 1_000}
+    # A descent shorter than the landing: the landing at once, off after it.
+    assert TaxiVehicle.landing_waits(20) == {0, 60}
+    assert TaxiVehicle.landing_waits(0) == {0, 60}
+  end
+
+  test "boarding on a pad: the taxi appears there, facing the departure", %{
+    zone: zone,
+    vehicle: vehicle
+  } do
+    rider = connection(:rider)
+    enter(zone, rider, @rider, 91)
+    collect_for(:rider, 300)
+    pad = {1010.0, 9.5, 1004.0}
+
+    assert {:ok, taxi} =
+             Instance.board_taxi(zone, @rider, vehicle, %{position: pad, rotation: {2.0, 0.0, 0.0}})
+
+    sent = collect_until(:rider, &rider_command?/1)
+    assert {taxi, 9} in Enum.map(sent, &created/1)
+    assert %{guid: ^taxi, position: ^pad, rotation: {2.0, 0.0, 0.0}} = info(zone, @rider).taxi
+  end
+
+  test "a descent: the goodbye as it starts, the landing during it, then off", %{
+    zone: zone,
+    vehicle: vehicle
+  } do
+    rider = connection(:rider)
+    enter(zone, rider, @rider, 91)
+    {taxi, _} = board(zone, vehicle)
+    collect_for(:rider, 300)
+
+    :ok = Instance.land_taxi(zone, @rider, @landing, nil, 400)
+    started = System.monotonic_time(:millisecond)
+    goodbye = collect_until(:rider, :server_taxi_landing)
+    refute :server_entity_stand_state in ops(goodbye)
+
+    collect_until(:rider, :server_entity_stand_state)
+    # The 60 ms landing ends at the touchdown, 400 ms in.
+    assert System.monotonic_time(:millisecond) - started >= 300
+    sent = collect_until(:rider, &destroy_of?(&1, taxi))
+
+    assert Enum.filter(ops(sent), &(&1 in landing_ops())) == [
+             :server_entity_command,
+             :server_vehicle_passenger_remove,
+             :server_entity_death_state,
+             :server_movement_control,
+             :server_entity_destroy
+           ]
   end
 
   defp landing_ops,

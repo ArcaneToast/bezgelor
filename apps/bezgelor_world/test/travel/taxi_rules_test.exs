@@ -96,10 +96,18 @@ defmodule BezgelorWorld.Travel.TaxiRulesTest do
     assert_in_delta a.cycle_ms, 3083 / 30 * 1000, 5_000
     assert %{world_id: 51, position: {x, _, _}} = destination
     assert_in_delta x, 2618.4, 0.1
+    # The pad the taxi takes off from: Gallow's WorldLocation2.
+    assert {:ok, %{origin: %{world_id: 51, position: {4203.118164, -1044.34436, -4006.735107}}}} =
+             Taxi.flight(plan)
   end
 
   test "flight/1: a hop without a spline is EmbarkNoSplineForTaxi" do
     plan = %{hops: [%{route_id: 44, spline_id: 0}], destination: 29}
     assert {:error, {:no_spline, 44}} = Taxi.flight(plan)
+  end
+
+  test "flight/1: without an origin node there is no pad" do
+    plan = %{hops: [%{route_id: 114, spline_id: 10458}], destination: 80}
+    assert {:ok, %{origin: nil, splines: [%{spline_id: 10458}]}} = Taxi.flight(plan)
   end
 end

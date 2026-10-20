@@ -73,9 +73,14 @@ config :bezgelor_world, guild_autoload: false
 config :bezgelor_world, guild_registrar_required: false
 config :bezgelor_world, guild_bank_requires_banker: false
 
-# A taxi's landing and exit animations (3.4 s and 1.3 s in the game) are
-# waited for in a few milliseconds; the tests check the packets' order.
-config :bezgelor_world, taxi_landing_ms: 60, taxi_vanish_ms: 60
+# A taxi's takeoff, landing and exit animations (2 s, 3.4 s and 1.3 s in the
+# game) are waited for in a few milliseconds, and it climbs and comes down 20
+# times faster; the tests check the packets' order.
+config :bezgelor_world,
+  taxi_takeoff_ms: 60,
+  taxi_landing_ms: 60,
+  taxi_vanish_ms: 60,
+  taxi_vertical_speed: 100.0
 
 config :logger, level: :warning
 

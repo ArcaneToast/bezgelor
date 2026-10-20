@@ -493,12 +493,32 @@ defmodule BezgelorWorld.E2E.ClientSessionTest do
     assert <<^player::little-32, taxi::little-32, _::binary>> = seat
     {client, _} = TestClient.expect(client, :server_vehicle_passenger_add)
     {client, _} = TestClient.expect(client, :server_entity_command)
-    # It takes off: StandState State1 (4).
+    # It takes off on Gallow's pad: StandState State1 (4).
     {client, takeoff} = TestClient.expect(client, :server_entity_stand_state)
     assert takeoff == <<taxi::little-32, 4::little-24>>
 
-    # Landed: the driver's goodbye and the landing (State0, 3), off the taxi,
-    # control back, then the taxi's exit and the taxi gone.
+    # Its legs, as the server planned them: straight up from the pad, the
+    # route's spline, then down onto Tremor Ridge's pad.
+    {:ok, flight} =
+      BezgelorWorld.Taxi.flight(%{
+        hops: [%{route_id: 114, spline_id: 10458}],
+        destination: 80,
+        origin: 5,
+        world_id: 51
+      })
+
+    assert [_pad, climb, hop, descent] =
+             BezgelorProtocol.TaxiFlight.legs(Map.put(flight, :pad, flight.origin.position), 0)
+
+    {client, up} = expect_command(client, taxi)
+    assert same_commands?(up, taxi, BezgelorProtocol.TaxiFlight.path_commands(climb))
+    {client, along} = expect_command(client, taxi)
+    assert same_commands?(along, taxi, BezgelorProtocol.TaxiFlight.hop_commands(hop.spline))
+    {client, down} = expect_command(client, taxi)
+    assert same_commands?(down, taxi, BezgelorProtocol.TaxiFlight.path_commands(descent))
+
+    # Coming down: the driver's goodbye and the landing (State0, 3), off the
+    # taxi, control back, then the taxi's exit and the taxi gone.
     {client, _} = TestClient.expect(client, :server_taxi_landing, 15_000)
     {client, landing} = TestClient.expect(client, :server_entity_stand_state)
     assert landing == <<taxi::little-32, 3::little-24>>
@@ -894,6 +914,22 @@ defmodule BezgelorWorld.E2E.ClientSessionTest do
       <<^guid::little-32, _::bits>> -> {client, destroy}
       _other -> expect_destroy(client, guid)
     end
+  end
+
+  # The next ServerEntityCommand for `guid` (others are skipped).
+  defp expect_command(client, guid) do
+    {client, command} = TestClient.expect(client, :server_entity_command, 15_000)
+
+    case command do
+      <<^guid::little-32, _::bits>> -> {client, command}
+      _other -> expect_command(client, guid)
+    end
+  end
+
+  # A ServerEntityCommand payload is `commands` for `guid` (all but its time).
+  defp same_commands?(payload, guid, commands) do
+    expected = BezgelorProtocol.CreatureMovement.encode(guid, commands)
+    binary_part(payload, 8, byte_size(payload) - 8) == binary_part(expected, 8, byte_size(expected) - 8)
   end
 
   defp near?({a, b, c}, {x, y, z}), do: abs(a - x) + abs(b - y) + abs(c - z) < 0.01
