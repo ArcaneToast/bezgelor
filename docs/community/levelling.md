@@ -119,18 +119,18 @@ The latest round of the current bot, class against class.
 
 | Rank | Class | Exile | Dominion | Deaths | Quests completed |
 |---:|---|---|---|---:|---:|
-| 1 | Stalker | not run yet | 15 in 2 h 8 min | 8 | 182 |
-| 2 | Engineer | stopped at 14 | 15 in 2 h 26 min | 48 | 349 |
-| 3 | Spellslinger | stopped at 11 | 15 in 3 h 38 min | 63 | 313 |
-| 4 | Warrior | 15 in 3 h 55 min | stopped at 12 | 61 | 319 |
-| 5 | Esper | not run yet | not run yet | — | — |
-| 6 | Medic | not run yet | not run yet | — | — |
+| 1 | Medic | 15 in 1 h 26 min | not run yet | 2 | 188 |
+| 2 | Stalker | not run yet | 15 in 2 h 8 min | 8 | 182 |
+| 3 | Engineer | stopped at 14 | 15 in 2 h 26 min | 48 | 349 |
+| 4 | Spellslinger | stopped at 11 | 15 in 3 h 38 min | 63 | 313 |
+| 5 | Warrior | 15 in 3 h 55 min | stopped at 12 | 61 | 319 |
+| 6 | Esper | not run yet | not run yet | — | — |
 
 ### Awards
 
-* **Fastest to 15:** Stalker (Dominion), in 2 h 8 min. [report](test-reports/day-one-stalker-strict-2026-10-19-dominion-human-4h-bot2.md)
+* **Fastest to 15:** Medic (Exile), in 1 h 26 min. [report](test-reports/day-one-medic-strict-2026-10-19-exile-human-4h-bot2.md)
 * **Most kills:** Engineer (Dominion), 414 kills. [report](test-reports/day-one-engineer-strict-2026-10-19-dominion-human-4h-bot2.md)
-* **Fewest deaths (on a run that reached 15):** Stalker (Dominion), 8 deaths. [report](test-reports/day-one-stalker-strict-2026-10-19-dominion-human-4h-bot2.md)
+* **Fewest deaths (on a run that reached 15):** Medic (Exile), 2 deaths. [report](test-reports/day-one-medic-strict-2026-10-19-exile-human-4h-bot2.md)
 * **Quest machine:** Warrior (Exile), 199 quests completed. [report](test-reports/day-one-warrior-strict-2026-10-19-exile-human-4h-bot2.md)
 * **Hardest hitter:** Engineer (Dominion), Pulse Blast - Damage, 423596 damage. [report](test-reports/day-one-engineer-strict-2026-10-19-dominion-human-4h-bot2.md)
 * **Healer of the round:** Spellslinger (Dominion), 143924 healing done. [report](test-reports/day-one-spellslinger-strict-2026-10-19-dominion-human-4h-bot2.md)
@@ -144,7 +144,7 @@ The best critical-hit rate was Warrior, at 9% of 15105 hits.
 Yihwa won the most fights against the bots, 7 of them.
 The quest that took longest was Weapons of War, at 1 h 2 min (Spellslinger, Exile).
 The fastest level-up was Engineer (Dominion), from level 3 to 4 in 2 min.
-Across these runs: 1163 quests completed, 2400 creatures killed, 24.2 h played.
+Across these runs: 1351 quests completed, 2750 creatures killed, 25.6 h played.
 
 ## Levels 15–30
 
