@@ -1252,7 +1252,10 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   does not, and no client text says retail mailed a quest reward; its only mailing text is for store items). Fit
   is counted after the pushed quest items are taken back, stacking onto existing stacks first. Where:
   `Zone.PlayerQuests` `turn_in/4`, event `quest.turn_in_refused`. Rewards given outside a turn-in (script rewards,
-  gathering starter tools) are still mailed when the bags are full. Status: designed.
+  gathering starter tools) are still mailed when the bags are full. Status: designed, a guess: what retail did is
+  not known (refused, or mailed the reward). Settles it: footage, an archived guide or forum post, or a player who
+  remembers. If retail mailed, the alternative is to mail the reward and say "Your bags are full: <item> was sent
+  to your mailbox" (bez-8yc).
 
 - **Quest starter drops: an item that starts a quest drops from the creature the quest names or an archived
   page sees dropping it, once, while the quest is not taken.** 131 quests have a starter item (Quest2
