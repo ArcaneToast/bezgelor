@@ -17,7 +17,7 @@ defmodule BezgelorWorld.DeathZoneTest do
   @level 3
 
   setup do
-    saved = for key <- [:death_penalty, :death_overrides, :ability_store], do: {key, Application.get_env(:bezgelor_world, key)}
+    saved = for key <- [:death_penalty, :death_overrides, :ability_store, :death_ghost], do: {key, Application.get_env(:bezgelor_world, key)}
     Application.put_env(:bezgelor_world, :ability_store, :memory)
 
     on_exit(fn ->
@@ -100,7 +100,8 @@ defmodule BezgelorWorld.DeathZoneTest do
       assert s.flags == Death.flag(:wake_here) + Death.flag(:holocrypt)
       assert s.wake_here_ms == 0
       assert s.force_ms == 600_000
-      assert s.ghost != 0
+      # It stays its corpse: no ghost unit (Zone.Instance `ghost_unit?/0`).
+      assert s.ghost == 0
 
       # During the countdown every choice is refused, and the dialog comes back.
       Instance.resurrect(zone, guid, Death.flag(:wake_here))
@@ -108,8 +109,9 @@ defmodule BezgelorWorld.DeathZoneTest do
       assert health(zone, guid) == 0
     end
 
-    test "waking: the dialog told the player is alive, control back to the body, then the ghost goes" do
+    test "with a ghost unit (config :death_ghost): the dialog told the player is alive, control back to the body, then the ghost goes" do
       rules(:gentle, %{countdown_ms: 0})
+      Application.put_env(:bezgelor_world, :death_ghost, true)
       zone = open_world()
       Wallet.set_memory(7_701, 1_000)
       guid = enter(zone, connection(), character: [level: @level])

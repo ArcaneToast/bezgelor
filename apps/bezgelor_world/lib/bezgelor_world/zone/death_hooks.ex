@@ -4,7 +4,7 @@ defmodule BezgelorWorld.Zone.DeathHooks do
   (the rules: `BezgelorWorld.Death`; places: `BezgelorWorld.HoloCrypt`). One call
   per event, like `BezgelorWorld.Zone.ServiceHooks`:
 
-    * `died/3`: the player's ghost exists; open its death record, send the
+    * `died/3`: the player died (its corpse lies where it fell); open its death record, send the
       dialog (ServerResurrectionShow: countdown, Wake Here cost and cooldown,
       auto-release timer, the options), start the auto-release timer and show
       the Death tutorial (Tutorial 289: "You have died! ... revive at a nearby
@@ -62,7 +62,7 @@ defmodule BezgelorWorld.Zone.DeathHooks do
 
   # -- dying ----------------------------------------------------------------------
 
-  @doc "Player `guid` died and controls ghost `ghost_guid` (0 when there is none)."
+  @doc "Player `guid` died; it controls ghost unit `ghost_guid`, 0 when it stays its corpse (the default)."
   @spec died(map(), non_neg_integer(), non_neg_integer()) :: map()
   def died(state, guid, ghost_guid) do
     case state.player_info[guid] do

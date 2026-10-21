@@ -6,7 +6,8 @@ original game can be switched on later (the numbers for both are at the end).
 
 ## What happens when you die
 
-1. Your character falls, and you become a ghost you can move around.
+1. Your character falls, and lies where it fell until you come back. Everyone
+   around you sees it lying there too.
 2. A short **countdown** runs (5 seconds). Until it ends, the buttons stay hidden.
 3. Then you choose how to come back.
 

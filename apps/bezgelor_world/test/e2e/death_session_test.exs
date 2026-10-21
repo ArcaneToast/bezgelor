@@ -5,9 +5,10 @@ defmodule BezgelorWorld.E2E.DeathSessionTest do
   shows the gentle rules; the player dies (`!death kill`) and gets the dialog
   (ServerResurrectionShow with the countdown, the Wake Here cost and the auto-release timer);
   a choice during the countdown brings the dialog back; Wake Here without the money is
-  refused; "Wake at Holo-Crypt" wakes the player (the dialog told it is alive, control back to
-  the body, the ghost destroyed) and moves it with the full world change (ServerChangeWorld and
-  the whole map-entry sequence), also within the same world.
+  refused; "Wake at Holo-Crypt" wakes the player (its corpse stands up with the alive death
+  state, the dialog is told it is alive; there is no ghost unit to take control back from) and
+  moves it with the full world change (ServerChangeWorld and the whole map-entry sequence), also
+  within the same world.
   """
   use BezgelorDb.DataCase
 
@@ -153,6 +154,8 @@ defmodule BezgelorWorld.E2E.DeathSessionTest do
     s = show(payload)
     assert s.dead == 1 and s.flags == 0x03 and s.cost == 30 and s.force_ms == 600_000
     assert s.countdown in 900..1_000
+    # The player stays its corpse: no ghost unit in the dialog.
+    assert s.ghost == 0
 
     # During the countdown: refused, the dialog comes back.
     client = TestClient.clear(client) |> accept(s.ghost, 0x02)
@@ -168,12 +171,9 @@ defmodule BezgelorWorld.E2E.DeathSessionTest do
     # Wake at Holo-Crypt: back at full health, then the move.
     client = TestClient.clear(client) |> accept(s.ghost, 0x02)
     {client, _} = TestClient.expect(client, :server_entity_death_state, 5_000)
-    # The dialog is told the player is alive (dead 0), control comes back to the body
-    # before the ghost is destroyed.
+    # The dialog is told the player is alive (dead 0); control never left the body.
     {client, alive} = TestClient.expect(client, :server_resurrection_show, 5_000)
     assert show(alive).dead == 0
-    {client, _} = TestClient.expect(client, :server_movement_control, 5_000)
-    {client, _} = TestClient.expect(client, :server_entity_destroy, 5_000)
     # The Holo-Crypt is in the same world, but a death wake takes the full world change
     # (the in-place move behind ServerLoadingScreen crashed the real client right after a wake).
     {client, _} = TestClient.expect(client, :server_change_world, 10_000)

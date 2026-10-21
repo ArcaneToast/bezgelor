@@ -827,6 +827,16 @@ Within each area the most gameplay-relevant entries come first.
   pending cast stayed in the caster and a queued cast could fire after the
   wake-up. Where: `zone/instance.ex` `cancel_casts_on_death/2`. Status:
   designed.
+- **Death: the corpse. A dead player stays in control of its own body, which lies
+  as a corpse from its death until it wakes; there is no ghost unit.** The owner,
+  2026-10-21: "when I'm dead a zombie stands in my place. I should just be the
+  corpse on the ground." NexusForever's `Player.OnDeath` adds a GhostEntity (the
+  owner's name, race, sex and gear, at the body) and gives it control; the client
+  builds a ghost's model as a player's and never gives it the dead pose, so it
+  stood on the corpse (docs/research/2026-10-21-dead-pose.md). How retail drew
+  its ghost is not settled. `config :bezgelor_world, :death_ghost, true` brings
+  NexusForever's ghost back. Where: `zone/instance.ex` `ghost_unit?/0`. Status:
+  user decision, NF deviation.
 - **Resurrection (superseded 2026-10-14 by "Death: the dialog" below):** Wake Here
   was free, in place, at 50% health with no cooldown (NF). It keeps the 50% health.
 - **Out-of-combat health regeneration: MaxHealth / 200 every 0.25 s tick
@@ -838,8 +848,8 @@ Within each area the most gameplay-relevant entries come first.
   NF, in-combat suppression ours). *Corrected from the seed: the 2% is NF's
   formula, not our own, and the combat gate was missing.*
 - **Dead players can't teleport** ("You can't teleport while dead."); NF would
-  keep them dead across the teleport, here the ghost lives in the zone
-  being left. Where: `bezgelor_protocol/teleport.ex`. Status: NF deviation.
+  keep them dead across the teleport, here the death record lives in the
+  zone being left. Where: `bezgelor_protocol/teleport.ex`. Status: NF deviation.
 
 ## Death: the dialog, Holo-Crypts and two rule sets (#100, #346)
 

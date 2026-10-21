@@ -1949,7 +1949,8 @@ defmodule BezgelorWorld.Zone.Instance do
       # starts at 0 too.
       vitals: %{},
       caster: Caster.with_cooldowns(Caster.new(), cooldowns, System.monotonic_time(:millisecond)),
-      # While dead: the ghost it controls (%{guid, position, rotation}).
+      # While dead: %{guid, position, rotation}; guid is the ghost unit it controls,
+      # nil when it stays its corpse (the default, `ghost_unit?/0`).
       ghost: nil,
       # While riding: its mount (BezgelorWorld.Zone.Mounts).
       mount: nil,
@@ -3897,12 +3898,11 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
-  # Dead (NexusForever Player.OnDeath): everyone sees it (ServerEntityDeathState);
-  # a ghost appears where it died and the player controls it
-  # (ServerMovementControl), and it is offered resurrection (Zone.DeathHooks:
-  # the countdown, Wake Here with its cost and cooldown, Holo-Crypt, Exit
-  # Instance, the auto-release timer). Creatures drop it from their threat
-  # lists on their next tick.
+  # Dead (NexusForever Player.OnDeath): everyone sees it fall (ServerEntityDeathState),
+  # and it is offered resurrection (Zone.DeathHooks: the countdown, Wake Here with
+  # its cost and cooldown, Holo-Crypt, Exit Instance, the auto-release timer). It
+  # stays in control of its corpse, which lies until it wakes (`ghost_unit?/0`).
+  # Creatures drop it from their threat lists on their next tick.
   defp player_died(state, guid, attacker) do
     Logger.info("Player #{guid} died in zone #{state.zone_id}")
     BezgelorWorld.Zone.EventHooks.died(state, guid, attacker)
@@ -3936,18 +3936,21 @@ defmodule BezgelorWorld.Zone.Instance do
 
     with %{character: character, connection: connection} <- state.player_info[guid],
          %Entity{} = entity <- state.entities[guid] do
-      # Without a ghost (its create packet failed) the player can still wake up.
+      # The dead player stays its corpse (`ghost_unit?/0`); with a ghost unit, one
+      # whose create packet failed leaves it without one, and it can still wake up.
       ghost_guid =
-        case ghost_create_packet(entity, character, WorldManager.generate_guid(:object)) do
-          {:ok, ghost_guid, create} ->
-            send_to_players(state, :server_entity_create, create, nil)
-            set_control(state, guid, connection, ghost_guid)
-            ghost_guid
-
-          :error ->
-            nil
+        with true <- ghost_unit?(),
+             {:ok, ghost_guid, create} <-
+               ghost_create_packet(entity, character, WorldManager.generate_guid(:object)) do
+          send_to_players(state, :server_entity_create, create, nil)
+          set_control(state, guid, connection, ghost_guid)
+          ghost_guid
+        else
+          _ -> nil
         end
 
+      # The death record every "is it dead?" check reads; its position follows any
+      # movement the client sends while dead (the body stays where it fell).
       ghost = %{guid: ghost_guid, position: entity.position, rotation: entity.rotation}
       state = put_in(state.player_info[guid].ghost, ghost)
 
@@ -3963,8 +3966,8 @@ defmodule BezgelorWorld.Zone.Instance do
     do: revive(state, guid, :pvp_wave, fn entity -> max(entity.max_health || 1, 1) end)
 
   # Zone.DeathHooks brings the player back where it lies with a fraction of its
-  # health (NexusForever ResurrectionManager.Resurrect: Wake Here at half); the
-  # ghost goes and control returns.
+  # health (NexusForever ResurrectionManager.Resurrect: Wake Here at half): the
+  # alive death state stands the corpse up; a ghost unit goes and control returns.
   defp revive_fraction(state, guid, method, fraction),
     do:
       revive(state, guid, method, fn entity ->
@@ -4019,6 +4022,17 @@ defmodule BezgelorWorld.Zone.Instance do
 
     send(connection, {:control_unit, if(unit_guid == guid, do: nil, else: unit_guid)})
   end
+
+  # Whether a dead player gets a ghost unit to control (NexusForever's GhostEntity:
+  # EntityType Ghost, the owner's name, race, sex and gear, at the body, made the
+  # controlled unit). Designed: no (`config :bezgelor_world, :death_ghost`,
+  # docs/design/designed-values.md "Death: the corpse"). The client builds a ghost's
+  # model as a player's (create 0x140456960, case 0x17) and never gives it the dead
+  # pose (0x14045ec90 skips the types of mask 0x1042ce5d12, Ghost among them), so it
+  # stood on the corpse with the camera on it: the "zombie" of the owner's report
+  # (2026-10-21). The body alone keeps the dead pose from ServerEntityDeathState
+  # until the alive one (docs/research/2026-10-21-dead-pose.md).
+  defp ghost_unit?, do: Application.get_env(:bezgelor_world, :death_ghost, false) == true
 
   defp ghost_create_packet(entity, character, ghost_guid) do
     packet =
