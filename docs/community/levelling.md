@@ -119,32 +119,32 @@ The latest round of the current bot, class against class.
 
 | Rank | Class | Exile | Dominion | Deaths | Quests completed |
 |---:|---|---|---|---:|---:|
-| 1 | Spellslinger | not run yet | 15 in 3 h 57 min | 31 | 186 |
-| 2 | Engineer | not run yet | not run yet | — | — |
-| 3 | Esper | not run yet | not run yet | — | — |
-| 4 | Medic | not run yet | not run yet | — | — |
-| 5 | Stalker | not run yet | not run yet | — | — |
+| 1 | Stalker | 15 in 3 h 42 min | not run yet | 40 | 203 |
+| 2 | Spellslinger | not run yet | 15 in 3 h 57 min | 31 | 186 |
+| 3 | Engineer | not run yet | not run yet | — | — |
+| 4 | Esper | not run yet | not run yet | — | — |
+| 5 | Medic | not run yet | not run yet | — | — |
 | 6 | Warrior | not run yet | not run yet | — | — |
 
 ### Awards
 
-* **Fastest to 15:** Spellslinger (Dominion), in 3 h 57 min. [report](test-reports/day-one-spellslinger-strict-2026-10-20-dominion-human-4h-bot2c.md)
+* **Fastest to 15:** Stalker (Exile), in 3 h 42 min. [report](test-reports/day-one-stalker-strict-2026-10-20-exile-human-4h-bot2c.md)
 * **Most kills:** Spellslinger (Dominion), 379 kills. [report](test-reports/day-one-spellslinger-strict-2026-10-20-dominion-human-4h-bot2c.md)
 * **Fewest deaths (on a run that reached 15):** Spellslinger (Dominion), 31 deaths. [report](test-reports/day-one-spellslinger-strict-2026-10-20-dominion-human-4h-bot2c.md)
-* **Quest machine:** Spellslinger (Dominion), 186 quests completed. [report](test-reports/day-one-spellslinger-strict-2026-10-20-dominion-human-4h-bot2c.md)
+* **Quest machine:** Stalker (Exile), 203 quests completed. [report](test-reports/day-one-stalker-strict-2026-10-20-exile-human-4h-bot2c.md)
 * **Hardest hitter:** Spellslinger (Dominion), Quick Draw - Impact Right, 163891 damage. [report](test-reports/day-one-spellslinger-strict-2026-10-20-dominion-human-4h-bot2c.md)
 * **Healer of the round:** Spellslinger (Dominion), 132818 healing done. [report](test-reports/day-one-spellslinger-strict-2026-10-20-dominion-human-4h-bot2c.md)
-* **Unluckiest:** Spellslinger (Dominion), 31 deaths. [report](test-reports/day-one-spellslinger-strict-2026-10-20-dominion-human-4h-bot2c.md)
+* **Unluckiest:** Stalker (Exile), 40 deaths. [report](test-reports/day-one-stalker-strict-2026-10-20-exile-human-4h-bot2c.md)
 
 ### Fun facts from the latest runs
 
 The ability that hit the most times was Ignite, with 4295 hits.
 The ability that did the most damage in total was Quick Draw - Impact Right, with 163891 damage.
 The best critical-hit rate was Spellslinger, at 7% of 14950 hits.
-Bio-Mech Guardian won the most fights against the bots, 2 of them.
-The quest that took longest was Skeech Incursion , at 10 min (Spellslinger, Dominion).
-The fastest level-up was Spellslinger (Dominion), from level 3 to 4 in 4 min.
-Across these runs: 186 quests completed, 379 creatures killed, 4.0 h played.
+Razorbeak Screecher won the most fights against the bots, 2 of them.
+The quest that took longest was Weapons of War, at 19 min (Stalker, Exile).
+The fastest level-up was Stalker (Exile), from level 5 to 6 in 2 min.
+Across these runs: 389 quests completed, 711 creatures killed, 7.7 h played.
 
 ## Levels 15–30
 
@@ -167,6 +167,6 @@ No runs yet: this band comes after the first release.
 | Esper | [Esper](levelling/esper.md) | [report](test-reports/day-one-esper-strict-2026-10-20-exile-human-4h-bot2b.md) |
 | Medic | [Medic](levelling/medic.md) | [report](test-reports/day-one-medic-strict-2026-10-20-exile-human-4h-bot2b.md) |
 | Spellslinger | [Spellslinger](levelling/spellslinger.md) | [report](test-reports/day-one-spellslinger-strict-2026-10-20-exile-human-4h-bot2c.md) |
-| Stalker | [Stalker](levelling/stalker.md) | [report](test-reports/day-one-stalker-strict-2026-10-20-exile-human-4h-bot2b.md) |
+| Stalker | [Stalker](levelling/stalker.md) | [report](test-reports/day-one-stalker-strict-2026-10-20-exile-human-4h-bot2c.md) |
 
 <!-- levelling:generated:end -->
