@@ -38,7 +38,15 @@ defmodule BezgelorWorld.Pvp.WalatikiZoneTest do
     Application.put_env(:bezgelor_world, :pvp_mask, to_win: 2)
     on_exit(fn -> Application.delete_env(:bezgelor_world, :pvp_mask) end)
 
-    zone = start_zone(scripts: [{:map, :all, WalatikiTemple, nil}, {:map, :all, Helper, nil}])
+    # World 797 itself: the carrier spells last only there (prerequisite 12893,
+    # WorldRequirement 109 = 797). A fresh instance id keeps the zone the test's own.
+    zone =
+      start_zone(
+        world_id: 797,
+        instance_id: 700_000 + System.unique_integer([:positive]),
+        scripts: [{:map, :all, WalatikiTemple, nil}, {:map, :all, Helper, nil}]
+      )
+
     red = enter(zone, connection(), id: @red_cid, position: @mask_pos, health: 1000, character: [faction_id: 166])
     blue = enter(zone, connection(), id: @blue_cid, position: @mask_pos, health: 1000, character: [faction_id: 167])
     %{zone: zone, red: red, blue: blue}
