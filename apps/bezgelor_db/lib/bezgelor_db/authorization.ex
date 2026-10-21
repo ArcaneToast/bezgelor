@@ -482,6 +482,33 @@ defmodule BezgelorDb.Authorization do
   end
 
   @doc """
+  Record a privileged chat command in the admin audit log (docs/design/roles-and-permissions.md):
+  the action is `gm_command.<verb>`, the target the character that typed it, and `details` holds
+  the command line, its arguments, the permission it needs and the outcome (`"ran"`, `"denied"`
+  or `"failed"`). Does nothing for an account that does not exist; never raises.
+  """
+  @spec log_gm_command(integer() | nil, map()) :: {:ok, AdminAuditLog.t()} | :skipped
+  def log_gm_command(account_id, %{verb: verb} = details) when is_integer(account_id) do
+    if Repo.exists?(from(a in Account, where: a.id == ^account_id)) do
+      details = Map.new(details, fn {k, v} -> {to_string(k), v} end)
+      action = "gm_command.#{verb}"
+
+      case log_action(%{id: account_id}, action, "character", details["character_id"], details) do
+        {:ok, entry} -> {:ok, entry}
+        {:error, _} -> :skipped
+      end
+    else
+      :skipped
+    end
+  rescue
+    _ -> :skipped
+  catch
+    :exit, _ -> :skipped
+  end
+
+  def log_gm_command(_account_id, _details), do: :skipped
+
+  @doc """
   Query audit log entries with filters.
 
   ## Options

@@ -143,6 +143,7 @@ defmodule BezgelorWorld.Quest.QuestCommandHandlerTest do
     {packets, _state} = run(state, "quest prep skeech incursion")
     assert [completed, heard, offered] = texts(packets)
     assert completed =~ ~r/^Completed 8 earlier quests: 5855 '.+', 5856/
+
     # 5960 is offered only after the Caretaker's call (2624), which the skipped steps of 5959 would have rung.
     assert heard =~ ~r/^Counted as heard the communicator calls .+ 5960 'Skeech Incursion'\.$/
     assert offered =~ "is now offered by The Caretaker"
@@ -180,7 +181,8 @@ defmodule BezgelorWorld.Quest.QuestCommandHandlerTest do
           "quest list"
         ] do
       {packets, _state} = run(state, line)
-      assert ["You don't have permission to use this command."] = texts(packets)
+      assert [denied] = texts(packets)
+      assert denied =~ "You don't have permission to use this command"
     end
 
     assert get_in(MemoryStore.dump(character.id), [:quests, 5960]) == nil

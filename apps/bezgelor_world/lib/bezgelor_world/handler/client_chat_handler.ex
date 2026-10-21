@@ -36,9 +36,12 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
     * `/c quest list` - the active quests
 
   `/c teleport name <zone>` (a localized text search in NexusForever) isn't
-  ported. NexusForever gates commands by RBAC permission; here the account
-  needs the portal's `characters.teleport` permission unless
-  `config :bezgelor_world, gm_commands_for_all: true` (set in dev).
+  ported. NexusForever gates commands by RBAC permission; so does this: each
+  command form needs its own permission (`BezgelorWorld.CommandPermissions`,
+  docs/design/roles-and-permissions.md) unless
+  `config :bezgelor_world, gm_commands_for_all: true` (set in dev). Privileged
+  commands, run or refused, are written to the admin audit log
+  (`BezgelorDb.Authorization.log_gm_command/2`).
   """
   @behaviour BezgelorProtocol.Handler
 
@@ -271,8 +274,10 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
   """
   @spec run_command(String.t(), :chat | :slash, map()) :: {[{atom(), binary()}], map()}
   def run_command(line, via, state) do
-    verb = line |> String.split() |> List.first()
+    parts = String.split(line)
+    verb = List.first(parts)
     player? = verb in BezgelorWorld.PlayerCommands.verbs()
+    access = access(parts, state)
 
     Logger.debug("[Commands] #{inspect(verb)} via #{via}",
       character_id: state.session_data[:character_id]
@@ -285,23 +290,99 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
         character_id: state.session_data[:character_id],
         account_id: state.session_data[:account_id],
         command: verb,
-        allowed: allowed?(state),
+        allowed: not match?({:denied, _}, access),
         via: via
       })
     end
 
-    :telemetry.execute([:bezgelor, :chat_command, :run], %{count: 1}, %{via: via, player_command: player?})
+    :telemetry.execute([:bezgelor, :chat_command, :run], %{count: 1}, %{
+      via: via,
+      player_command: player?
+    })
 
-    command(line, state)
+    execute(parts, access, via, state)
   end
 
   @doc """
-  Run a command line (without the `!` or `/c`). Returns the packets to send and the
-  new connection state.
+  Run a command line (without the `!` or `/c`), with the same permission check and audit log as
+  `run_command/3`. Returns the packets to send and the new connection state.
   """
   @spec command(String.t(), map()) :: {[{atom(), binary()}], map()}
   def command(line, state) do
-    case String.split(line) do
+    parts = String.split(line)
+    execute(parts, access(parts, state), nil, state)
+  end
+
+  @doc """
+  Whether the connection's account may run a command (its words): `:public` for the forms anyone may
+  use and unknown verbs, `{:granted, key}` or `{:denied, key}` by the account's roles, `{:switch, key}`
+  when the development switch `gm_commands_for_all` lets everything through without looking at the
+  account. Each form's key is in `BezgelorWorld.CommandPermissions` (declared in
+  `BezgelorDb.Authorization.Registry`).
+  """
+  @spec access([String.t()], map()) ::
+          :public | {:granted | :denied | :switch, String.t()}
+  def access(parts, state) do
+    case BezgelorWorld.CommandPermissions.required(parts) do
+      key when key in [:public, :unknown] ->
+        :public
+
+      key ->
+        cond do
+          gm_switch?() -> {:switch, key}
+          has_permission?(state.session_data[:account_id], key) -> {:granted, key}
+          true -> {:denied, key}
+        end
+    end
+  end
+
+  # A privileged command is written to the admin audit log (who, the character, the command line,
+  # the permission and the outcome) whether it ran or was refused. Commands let through only by the
+  # development switch are not: on such a server everyone is an administrator.
+  defp execute(parts, access, via, state) do
+    case access do
+      :public ->
+        dispatch(parts, state)
+
+      {:switch, _key} ->
+        dispatch(parts, state)
+
+      {:granted, key} ->
+        result =
+          try do
+            dispatch(parts, state)
+          rescue
+            error ->
+              audit(parts, key, "failed", via, state)
+              reraise error, __STACKTRACE__
+          end
+
+        audit(parts, key, "ran", via, state)
+        result
+
+      {:denied, key} ->
+        audit(parts, key, "denied", via, state)
+        denied(state, key)
+    end
+  end
+
+  defp audit(parts, key, outcome, via, state) do
+    session = state.session_data
+
+    BezgelorDb.Authorization.log_gm_command(session[:account_id], %{
+      character_id: session[:character_id],
+      character: session[:character_name],
+      command: Enum.join(parts, " "),
+      verb: BezgelorWorld.CommandPermissions.canonical(hd(parts)),
+      args: tl(parts),
+      permission: key,
+      outcome: outcome,
+      via: via && to_string(via)
+    })
+  end
+
+  defp dispatch(parts, state) do
+    case parts do
       # Player bug reports (everyone; BezgelorWorld.BugReport.Chat): a guided conversation.
       ["bug" | args] ->
         bug_report(Enum.join(args, " "), state)
@@ -327,166 +408,132 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
 
       # The death flow (GM; BezgelorWorld.Death.Commands).
       ["death" | args] ->
-        if allowed?(state),
-          do: {Enum.flat_map(BezgelorWorld.Death.Commands.run(args, state.session_data), &system/1), state},
-          else: denied(state)
+        {Enum.flat_map(BezgelorWorld.Death.Commands.run(args, state.session_data), &system/1),
+         state}
 
       [category | args] when category in ["teleport", "port", "tele", "tp"] ->
-        if allowed?(state), do: teleport(args, state), else: denied(state)
+        teleport(args, state)
 
       ["character" | args] ->
-        if allowed?(state), do: character(args, state), else: denied(state)
+        character(args, state)
 
       ["item" | args] ->
-        if allowed?(state), do: item(args, state), else: denied(state)
+        item(args, state)
 
       # Testers take, skip, finish and reset quests (BezgelorWorld.QuestShortcuts).
       ["quest" | args] ->
-        if allowed?(state), do: quest(args, state), else: denied(state)
+        quest(args, state)
 
       # The storefront economy (BezgelorWorld.Storefront.Commands): account currencies,
       # the store, reward tracks and the daily login.
       ["currency", "account" | _] = parts ->
-        if allowed?(state), do: economy_command("currency", tl(parts), state), else: denied(state)
+        economy_command("currency", tl(parts), state)
 
       [category | args] when category in ["store", "rewardtrack", "dailylogin"] ->
-        if allowed?(state), do: economy_command(category, args, state), else: denied(state)
+        economy_command(category, args, state)
 
       ["currency" | args] ->
-        if allowed?(state), do: currency(args, state), else: denied(state)
+        currency(args, state)
 
       # The event stream's debug tier (F12): BezgelorWorld.EventStreamCommands.
       ["events" | args] ->
-        if allowed?(state),
-          do: reply(state, BezgelorWorld.EventStreamCommands.run(args, state.session_data)),
-          else: denied(state)
+        reply(state, BezgelorWorld.EventStreamCommands.run(args, state.session_data))
 
       ["mount" | args] ->
-        if allowed?(state), do: mount(args, state), else: denied(state)
+        mount(args, state)
 
       # Instanced maps (F4): enter, join, leave, reset, list (BezgelorWorld.Instances.Commands)
       ["instance" | args] ->
-        if allowed?(state),
-          do: BezgelorWorld.Instances.Commands.run(args, state),
-          else: denied(state)
+        BezgelorWorld.Instances.Commands.run(args, state)
 
       # The group finder: queue, accept, force, close (BezgelorWorld.Matching.Commands)
       ["matching" | args] ->
-        if allowed?(state),
-          do: BezgelorWorld.Matching.Commands.run(args, state),
-          else: denied(state)
+        BezgelorWorld.Matching.Commands.run(args, state)
 
       # Housing: residences, decor, privacy, plugs, neighbours (BezgelorWorld.Housing.Commands)
       ["house" | args] ->
-        if allowed?(state),
-          do: BezgelorWorld.Housing.Commands.run(args, state),
-          else: denied(state)
+        BezgelorWorld.Housing.Commands.run(args, state)
 
       # Tradeskills: learn, XP, schematics, satchel (BezgelorWorld.Tradeskills.Commands)
       ["tradeskill" | args] ->
-        if allowed?(state),
-          do: BezgelorWorld.Tradeskills.Commands.run(args, state),
-          else: denied(state)
+        BezgelorWorld.Tradeskills.Commands.run(args, state)
 
       # Loot pinata test aids and the pinata switch (BezgelorWorld.Loot.Commands).
       ["loot" | args] ->
-        if allowed?(state),
-          do:
-            reply(
-              state,
-              BezgelorWorld.Loot.Commands.run(
-                args,
-                zone(state),
-                state.session_data[:entity_guid],
-                state.session_data[:account_id]
-              )
-            ),
-          else: denied(state)
+        reply(
+          state,
+          BezgelorWorld.Loot.Commands.run(
+            args,
+            zone(state),
+            state.session_data[:entity_guid],
+            state.session_data[:account_id]
+          )
+        )
 
       ["creature", "attack", id] ->
-        if allowed?(state), do: creature_attack(id, state), else: denied(state)
+        creature_attack(id, state)
 
       ["path" | args] ->
-        if allowed?(state), do: path(args, state), else: denied(state)
+        path(args, state)
 
       ["script" | args] ->
-        if allowed?(state),
-          do:
-            reply(
-              state,
-              BezgelorWorld.Script.Commands.run(
-                args,
-                zone(state),
-                state.session_data[:entity_guid]
-              )
-            ),
-          else: denied(state)
+        reply(
+          state,
+          BezgelorWorld.Script.Commands.run(
+            args,
+            zone(state),
+            state.session_data[:entity_guid]
+          )
+        )
 
       ["event" | args] ->
-        if allowed?(state),
-          do:
-            reply(
-              state,
-              BezgelorWorld.PublicEvent.Commands.event(
-                args,
-                zone(state),
-                state.session_data[:entity_guid]
-              )
-            ),
-          else: denied(state)
+        reply(
+          state,
+          BezgelorWorld.PublicEvent.Commands.event(
+            args,
+            zone(state),
+            state.session_data[:entity_guid]
+          )
+        )
 
       ["challenge" | args] ->
-        if allowed?(state),
-          do:
-            reply(
-              state,
-              BezgelorWorld.PublicEvent.Commands.challenge(
-                args,
-                zone(state),
-                state.session_data[:entity_guid]
-              )
-            ),
-          else: denied(state)
+        reply(
+          state,
+          BezgelorWorld.PublicEvent.Commands.challenge(
+            args,
+            zone(state),
+            state.session_data[:entity_guid]
+          )
+        )
 
       [category | args] when category in ["achievement", "title", "reputation"] ->
-        if allowed?(state),
-          do:
-            reply(
-              state,
-              BezgelorWorld.Progress.Commands.run(
-                category,
-                args,
-                state.session_data[:character_id]
-              )
-            ),
-          else: denied(state)
+        reply(
+          state,
+          BezgelorWorld.Progress.Commands.run(
+            category,
+            args,
+            state.session_data[:character_id]
+          )
+        )
 
       ["guild" | args] ->
-        if allowed?(state),
-          do:
-            reply(
-              state,
-              BezgelorWorld.Guild.Commands.run(args, state.session_data[:character_id])
-            ),
-          else: denied(state)
+        reply(
+          state,
+          BezgelorWorld.Guild.Commands.run(args, state.session_data[:character_id])
+        )
 
       [category | args] when category in ["bank", "durability", "bindpoint", "recall"] ->
-        if allowed?(state) or BezgelorWorld.Services.Commands.public?(category, args),
-          do: BezgelorWorld.Services.Commands.run(category, args, state),
-          else: denied(state)
+        BezgelorWorld.Services.Commands.run(category, args, state)
 
       [category | args] when category in ["account", "costume", "dye", "pet"] ->
-        if allowed?(state), do: appearance_command(category, args, state), else: denied(state)
+        appearance_command(category, args, state)
 
       [category | args]
       when category in ["datacube", "archive", "map", "tutorial", "zonecompletion"] ->
-        if allowed?(state),
-          do:
-            reply(
-              state,
-              BezgelorWorld.Lore.Commands.run(category, args, lore_session(state), self())
-            ),
-          else: denied(state)
+        reply(
+          state,
+          BezgelorWorld.Lore.Commands.run(category, args, lore_session(state), self())
+        )
 
       ["help" | _] ->
         reply(
@@ -621,7 +668,8 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
     end
   end
 
-  defp currency(_args, state), do: reply(state, "Usage: /c currency character add credits <amount>")
+  defp currency(_args, state),
+    do: reply(state, "Usage: /c currency character add credits <amount>")
 
   # Mounts (no NexusForever command): unlock a mount spell as its UnlockMount
   # item would, cast it, or get off. E.g. 2823 "[PMOUNT] Summon Spell - Ground
@@ -653,7 +701,10 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
 
   defp mount(_args, state),
     do:
-      reply(state, "Usage: /c mount unlock <spell4Id> | /c mount summon <spell4Id> | /c mount dismount")
+      reply(
+        state,
+        "Usage: /c mount unlock <spell4Id> | /c mount summon <spell4Id> | /c mount dismount"
+      )
 
   defp mount_spell?(spell4_id) do
     spell4_id
@@ -713,8 +764,12 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
     case Integer.parse(id) do
       {n, ""} when n > 0 ->
         zone_cast(state, &Instance.path(&1, &2, {:reset_mission, n}))
+
         # The client has no "un-start"; a fresh path log mid-session crashed it (PlayerPaths.reset_mission/2).
-        reply(state, "Resetting path mission #{n}. Your client shows it after you relog or change zone.")
+        reply(
+          state,
+          "Resetting path mission #{n}. Your client shows it after you relog or change zone."
+        )
 
       _ ->
         reply(state, @path_usage)
@@ -829,7 +884,8 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
     {Enum.flat_map(lines, &system/1), %{state | session_data: session}}
   end
 
-  defp denied(state), do: reply(state, "You don't have permission to use this command.")
+  defp denied(state, key),
+    do: reply(state, "You don't have permission to use this command (it needs #{key}).")
 
   # -- teleport -----------------------------------------------------------------
 
@@ -988,18 +1044,15 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
 
   # -- helpers -----------------------------------------------------------------
 
-  defp allowed?(state) do
-    Application.get_env(:bezgelor_world, :gm_commands_for_all, false) or
-      has_permission?(state.session_data[:account_id])
-  end
+  defp gm_switch?, do: Application.get_env(:bezgelor_world, :gm_commands_for_all, false) == true
 
-  defp has_permission?(account_id) when is_integer(account_id) do
-    Authorization.has_permission?(account_id, "characters.teleport")
+  defp has_permission?(account_id, key) when is_integer(account_id) do
+    Authorization.has_permission?(account_id, key)
   rescue
     _ -> false
   end
 
-  defp has_permission?(_), do: false
+  defp has_permission?(_, _), do: false
 
   defp reply(state, text), do: {system(text), state}
 

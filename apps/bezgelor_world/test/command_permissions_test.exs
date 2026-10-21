@@ -1,0 +1,277 @@
+defmodule BezgelorWorld.CommandPermissionsTest do
+  @moduledoc """
+  Each chat command form needs its own permission (docs/design/roles-and-permissions.md): the
+  registry covers every verb the handler dispatches, each built-in role gets the commands its rule
+  says, the public forms stay open, and a privileged command is written to the audit log.
+  """
+  use BezgelorDb.DataCase, async: false
+  @moduletag no_client_data: :database
+
+  alias BezgelorDb.{Accounts, Authorization}
+  alias BezgelorDb.Authorization.{Registry, Sync}
+  alias BezgelorWorld.CommandPermissions
+  alias BezgelorWorld.Handler.ClientChatHandler
+
+  @handler Path.expand("../lib/bezgelor_world/handler/client_chat_handler.ex", __DIR__)
+
+  setup do
+    saved = Application.get_env(:bezgelor_world, :gm_commands_for_all)
+    Application.put_env(:bezgelor_world, :gm_commands_for_all, false)
+
+    on_exit(fn ->
+      if is_nil(saved),
+        do: Application.delete_env(:bezgelor_world, :gm_commands_for_all),
+        else: Application.put_env(:bezgelor_world, :gm_commands_for_all, saved)
+    end)
+
+    :ok
+  end
+
+  # The verbs the handler's dispatch matches, read from its source.
+  defp dispatched_verbs do
+    source = File.read!(@handler)
+    [_, body] = String.split(source, "defp dispatch(parts, state) do", parts: 2)
+    [dispatch | _] = String.split(body, ~s(["help" | _]), parts: 2)
+
+    single =
+      for [verb] <- Regex.scan(~r/^\s+\["(\w+)"/m, dispatch, capture: :all_but_first), do: verb
+
+    grouped =
+      for [list] <- Regex.scan(~r/category in \[([^\]]+)\]/, dispatch, capture: :all_but_first),
+          [verb] <- Regex.scan(~r/"(\w+)"/, list, capture: :all_but_first),
+          do: verb
+
+    Enum.uniq(single ++ grouped ++ ["help"])
+  end
+
+  describe "the registry" do
+    test "every dispatched verb has an entry, and every entry is dispatched" do
+      verbs = dispatched_verbs()
+      assert length(verbs) > 40
+
+      for verb <- verbs do
+        assert verb in CommandPermissions.verbs(),
+               "/c #{verb} has no entry in BezgelorWorld.CommandPermissions"
+      end
+
+      for {verb, _default, _forms} <- CommandPermissions.commands() do
+        assert verb in verbs,
+               "BezgelorWorld.CommandPermissions lists /c #{verb}, which the handler does not dispatch"
+      end
+    end
+
+    test "every key a command names is declared" do
+      for key <- CommandPermissions.keys(), do: assert(Registry.declared?(key), key)
+    end
+
+    test "forms: the longest match wins, :end is the end of the line, the default covers the rest" do
+      assert CommandPermissions.required(~w(tp next)) == "characters.teleport"
+      assert CommandPermissions.required(~w(teleport coordinates 1 2 3)) == "characters.teleport"
+      assert CommandPermissions.required(~w(loot pinatas)) == "loot.view"
+      assert CommandPermissions.required(~w(loot pinatas on)) == "loot.manage"
+      assert CommandPermissions.required(~w(loot pinata 10)) == "loot.pinata"
+      assert CommandPermissions.required(~w(death)) == "characters.view"
+      assert CommandPermissions.required(~w(death revive)) == "characters.revive"
+      assert CommandPermissions.required(~w(death mode retail)) == "world.death_rules"
+      assert CommandPermissions.required(~w(death whatever)) == "world.death_rules"
+      assert CommandPermissions.required(~w(account item list)) == "users.view"
+      assert CommandPermissions.required(~w(account item add 5)) == "economy.grant_items"
+      assert CommandPermissions.required(~w(store mode)) == "store.view"
+      assert CommandPermissions.required(~w(store mode free)) == "store.manage"
+      assert CommandPermissions.required(~w(nosuchverb)) == :unknown
+    end
+
+    test "the public forms are exactly the player commands and the service forms that are public" do
+      for verb <- BezgelorWorld.PlayerCommands.verbs() ++ ["help"] do
+        assert CommandPermissions.required([verb]) == :public, verb
+      end
+
+      for {category, args} <- [
+            {"bank", []},
+            {"bank", ["buyslot"]},
+            {"durability", []},
+            {"bindpoint", []}
+          ] do
+        assert BezgelorWorld.Services.Commands.public?(category, args)
+        assert CommandPermissions.required([category | args]) == :public
+      end
+
+      for {category, args} <- [
+            {"bank", ["slots", "2"]},
+            {"durability", ["repair"]},
+            {"bindpoint", ["clear"]},
+            {"recall", ["reset"]}
+          ] do
+        refute BezgelorWorld.Services.Commands.public?(category, args)
+        assert is_binary(CommandPermissions.required([category | args]))
+      end
+    end
+  end
+
+  describe "each role, per command" do
+    setup do
+      ExUnit.CaptureIO.capture_io(fn -> Sync.run() end)
+
+      accounts =
+        for role <- ["Player", "Moderator", "Game Master", "Senior GM", "Admin", "Super Admin"],
+            into: %{} do
+          {:ok, account} =
+            Accounts.create_account(
+              "perm#{System.unique_integer([:positive])}@test.local",
+              "password"
+            )
+
+          # create_account gives every account the Player role
+          if role != "Player",
+            do:
+              {:ok, _} = Authorization.assign_role(account, Authorization.get_role_by_name(role))
+
+          {role, account}
+        end
+
+      {:ok, accounts: accounts}
+    end
+
+    defp may?(account, line) do
+      state = %{session_data: %{account_id: account.id}}
+
+      case ClientChatHandler.access(String.split(line), state) do
+        :public -> true
+        {:granted, _} -> true
+        {:denied, _} -> false
+      end
+    end
+
+    test "a Moderator can mute but not teleport", %{accounts: a} do
+      assert Authorization.has_permission?(a["Moderator"], "chat.mute")
+      refute may?(a["Moderator"], "tp next")
+      assert may?(a["Moderator"], "quest list")
+      refute may?(a["Moderator"], "character level 10")
+    end
+
+    test "a Game Master can teleport and set a level but not grant currency", %{accounts: a} do
+      gm = a["Game Master"]
+      assert may?(gm, "tp next")
+      assert may?(gm, "teleport location 100")
+      assert may?(gm, "character level 10")
+      assert may?(gm, "quest prep 5960")
+      assert may?(gm, "death revive")
+      refute may?(gm, "currency character add credits 100")
+      refute may?(gm, "currency account add omnibits 100")
+      refute may?(gm, "item add 1")
+      refute may?(gm, "event start 1")
+    end
+
+    test "a Senior GM can grant currency and change the world, not the server's settings", %{
+      accounts: a
+    } do
+      sgm = a["Senior GM"]
+      assert may?(sgm, "currency character add credits 100")
+      assert may?(sgm, "item add 1")
+      assert may?(sgm, "event start 1")
+      assert may?(sgm, "death mode retail")
+      refute may?(sgm, "events debug global on")
+      refute may?(sgm, "script reload")
+    end
+
+    test "Admin and Super Admin can use every command", %{accounts: a} do
+      for role <- ["Admin", "Super Admin"],
+          {verb, _, forms} <- CommandPermissions.commands(),
+          words <- [
+            [verb] | Enum.map(forms, fn {w, _} -> [verb | Enum.reject(w, &(&1 == :end))] end)
+          ] do
+        assert may?(a[role], Enum.join(words ++ ["x"], " ")),
+               "#{role}: /c #{Enum.join(words, " ")}"
+      end
+    end
+
+    test "a Player can do none of them; the public forms work for all", %{accounts: a} do
+      for line <- [
+            "tp next",
+            "character level 10",
+            "currency character add credits 1",
+            "quest list",
+            "events status"
+          ] do
+        refute may?(a["Player"], line), line
+      end
+
+      for {_role, account} <- a,
+          line <- [
+            "bank",
+            "bank buyslot",
+            "durability",
+            "bindpoint",
+            "stuck",
+            "why",
+            "bug",
+            "help"
+          ] do
+        assert may?(account, line), line
+      end
+    end
+
+    test "the development switch lets everything through", %{accounts: a} do
+      Application.put_env(:bezgelor_world, :gm_commands_for_all, true)
+      state = %{session_data: %{account_id: a["Player"].id}}
+
+      assert {:switch, "economy.grant_currency"} =
+               ClientChatHandler.access(~w(currency account add omnibits 1), state)
+    end
+  end
+
+  describe "the audit log" do
+    setup do
+      ExUnit.CaptureIO.capture_io(fn -> Sync.run() end)
+      :ok
+    end
+
+    test "a privileged command writes who, the target, the command and the outcome" do
+      {:ok, account} =
+        Accounts.create_account(
+          "audit#{System.unique_integer([:positive])}@test.local",
+          "password"
+        )
+
+      {:ok, _} = Authorization.assign_role(account, Authorization.get_role_by_name("Game Master"))
+
+      state = %{
+        session_data: %{account_id: account.id, character_id: 4242, character_name: "Auditor"}
+      }
+
+      {_packets, _state} = ClientChatHandler.command("events status", state)
+
+      assert [entry] = Authorization.list_audit_log(admin_id: account.id)
+      assert entry.action == "gm_command.events"
+      assert entry.target_type == "character" and entry.target_id == 4242
+
+      assert %{
+               "command" => "events status",
+               "args" => ["status"],
+               "permission" => "stream.view",
+               "outcome" => "ran",
+               "character" => "Auditor"
+             } = entry.details
+
+      # Refused: Game Masters may not grant currency.
+      {packets, _state} = ClientChatHandler.command("currency character add credits 100", state)
+      assert length(packets) == 1
+
+      entries = Authorization.list_audit_log(admin_id: account.id)
+      assert length(entries) == 2
+      denied = Enum.find(entries, &(&1.action == "gm_command.currency"))
+      assert %{"outcome" => "denied", "permission" => "economy.grant_currency"} = denied.details
+    end
+
+    test "public commands are not audited" do
+      {:ok, account} =
+        Accounts.create_account(
+          "audit#{System.unique_integer([:positive])}@test.local",
+          "password"
+        )
+
+      ClientChatHandler.command("help", %{session_data: %{account_id: account.id}})
+      assert Authorization.list_audit_log(admin_id: account.id) == []
+    end
+  end
+end

@@ -195,7 +195,8 @@ defmodule BezgelorWorld.Travel.TeleportShortcutsHandlerTest do
 
     for line <- ["tp npc 30526", "tp quest 6667", "tp next"] do
       {packets, state} = run(state, line)
-      assert ["You don't have permission to use this command."] = texts(packets)
+      assert [denied] = texts(packets)
+      assert denied =~ "You don't have permission to use this command"
       refute List.keymember?(packets, :server_world_enter, 0)
       refute state.session_data[:pending_teleport]
     end
