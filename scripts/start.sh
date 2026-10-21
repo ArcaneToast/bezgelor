@@ -22,7 +22,7 @@ if ! docker compose ps postgres 2>&1 | grep -q "running"; then
 fi
 
 echo "==> Starting Bezgelor servers..."
-echo "    Portal:  http://localhost:4000  (localhost only)"
+echo "    Portal:  0.0.0.0:4000           (all interfaces, see config/dev.exs; http://localhost:4000 here)"
 echo "    Auth:    0.0.0.0:6600           (all interfaces)"
 echo "    Realm:   0.0.0.0:23115          (all interfaces)"
 echo "    World:   0.0.0.0:24000          (all interfaces)"
