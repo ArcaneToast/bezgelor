@@ -27,8 +27,10 @@ defmodule BezgelorProtocol.Teleport do
   world without the teardown of ServerChangeWorld. The server takes control, sends the
   player's own unit an entity command that puts it at the destination,
   ServerLoadingScreen (the client's loading screen for the world it is in, without
-  the world change), and gives control back (`relocate/2`). Instanced worlds and a
-  mounted player keep the full world change.
+  the world change), and gives control back (`relocate/2`). The client's movement is
+  then ignored until it acknowledges that control (0x0635,
+  `BezgelorProtocol.Handler.MovementControlAckHandler`): what it sent before came from
+  where it stood. Instanced worlds and a mounted player keep the full world change.
 
   A world change after login sends the map entry **without ServerPlayerCreate**
   (NexusForever sends it on every map entry): the client keeps the character across
@@ -322,10 +324,16 @@ defmodule BezgelorProtocol.Teleport do
 
     character = session |> reload_character() |> save_location(spawn)
 
+    # The client's movement until it acknowledges the control given back (0x0635,
+    # `Handler.MovementControlAckHandler`) was sent from where it stood before: ignored, or it
+    # would put the player back where it came from (and on the pad it just left).
+    hold_until = System.monotonic_time(:millisecond) + relocate_hold_ms()
+
     state =
       state
       |> MovementHandler.apply_movement(position, rotation)
       |> put_in([Access.key(:session_data), :zone_id], zone_id)
+      |> put_in([Access.key(:session_data), :relocating], hold_until)
       |> CreatureView.maybe_sync()
 
     Logger.info(
@@ -348,6 +356,14 @@ defmodule BezgelorProtocol.Teleport do
        {:server_movement_control, encode(%ServerMovementControl{ticket: 1, immediate: true, unit_id: guid})}
      ], state}
   end
+
+  @doc """
+  How long after an in-world teleport the client's movement is ignored at most, waiting for
+  its acknowledgement of the control (ms; `config :bezgelor_world, :relocate_hold_ms`). A
+  client that never acknowledges moves again after it.
+  """
+  @spec relocate_hold_ms() :: non_neg_integer()
+  def relocate_hold_ms, do: Application.get_env(:bezgelor_world, :relocate_hold_ms, 5_000)
 
   @doc """
   The entity commands that put the player's own unit at `position` facing

@@ -2141,6 +2141,14 @@ See `docs/research/2026-10-14-soldier-beacons-swat.md`.
   taxi's teleport fallback and spell teleports. Where: `BezgelorProtocol.Teleport.in_world?/2`,
   `relocate/2`; `config :bezgelor_world, in_world_teleport: false` restores the full world
   change. Status: designed (client behaviour read from the binary; to confirm in the client).
+- **After an in-world teleport the client's movement is ignored until it acknowledges the
+  control, at most 5 s.** The client answers ServerMovementControl with 0x0635 carrying its
+  ticket (its handler 0x14057a630, the message switch's case at 0x1403ec7c9; NexusForever names it
+  Server0635 and ignores it); what it sent before was sent from where it stood, and put the player
+  back on the Eldan Teleporter pad it had left, which fired a second time (owner report 45, each
+  step carried twice). Where: `Teleport.relocate/2` (`:relocating`), `relocate_hold_ms/0` (config
+  `:relocate_hold_ms`), `Handler.EntityCommandHandler`, `Handler.MovementControlAckHandler`.
+  Status: derived (the acknowledgement) / designed (the 5 s ceiling).
 - **A mounted player, instanced worlds and other worlds keep the full world change**
   (ServerChangeWorld, the map entry, ClientEnteredWorld). Why: the mount is its own unit
   that the in-place move would leave behind; instance entry, exit and resets are built on the

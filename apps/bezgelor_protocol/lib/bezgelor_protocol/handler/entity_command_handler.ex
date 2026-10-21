@@ -64,6 +64,17 @@ defmodule BezgelorProtocol.Handler.EntityCommandHandler do
   # applied.
   def handle(_payload, %{session_data: %{taxi_flight: _}} = state), do: {:ok, state}
 
+  # After an in-world teleport, until the client acknowledges the control given back
+  # (0x0635, `MovementControlAckHandler`): what it still sends is from before the teleport,
+  # where it stood (report 45: it put the player back on the pad it had left, which fired
+  # again). Neither relayed nor applied; a client that never acknowledges moves again
+  # after `BezgelorProtocol.Teleport.relocate_hold_ms/0`.
+  def handle(payload, %{session_data: %{relocating: until}} = state) do
+    if System.monotonic_time(:millisecond) < until,
+      do: {:ok, state},
+      else: handle(payload, %{state | session_data: Map.delete(state.session_data, :relocating)})
+  end
+
   def handle(payload, state) do
     case ClientEntityCommand.read(payload) do
       {:ok, packet} ->

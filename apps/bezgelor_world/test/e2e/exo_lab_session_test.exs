@@ -245,9 +245,12 @@ defmodule BezgelorWorld.E2E.ExoLabSessionTest do
     assert {5758, 0, 1} = Wire.objective_update(update)
 
     # The door's marker is 14 units from the pad: standing there is not "entering".
-    client = walk(client, @mound_78, @door_78)
-    # Within the world: moved in place behind a loading screen (no world change).
+    client = client |> TestClient.clear() |> walk(@mound_78, @door_78)
+
+    # Within the world: moved in place behind a loading screen (no world change). The client moves again once it
+    # has the control back (and has acknowledged it: what it sent before is ignored).
     {client, _} = TestClient.expect(client, :server_loading_screen, 30_000)
+    {client, _} = TestClient.expect(client, :server_movement_control, 30_000)
 
     assert eventually(fn ->
              with p when p != nil <- safe_position(ctx), true <- distance(p, @pad_78) < 6.0, do: p

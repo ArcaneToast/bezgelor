@@ -209,8 +209,16 @@ defmodule BezgelorWorld.TestClient do
     rejected = for {name, payload, result} <- results, result != :ok, do: :erlang.phash2({name, payload})
     checked = Enum.reduce(rejected, checked, &MapSet.delete(&2, &1))
 
-    %{client | buffer: rest, inbox: client.inbox ++ packets, checked: checked}
+    client = %{client | buffer: rest, inbox: client.inbox ++ packets, checked: checked}
+    Enum.reduce(packets, client, &acknowledge/2)
   end
+
+  # Like the real client (WildStar64.exe 0x14057a630): a ServerMovementControl is answered with
+  # 0x0635 (Server0635 in NexusForever) carrying its ticket, before the unit is moved again.
+  defp acknowledge({:server_movement_control, <<ticket::little-32, _::binary>>}, client),
+    do: send_packet(client, :server0635, <<ticket::little-32>>)
+
+  defp acknowledge(_packet, client), do: client
 
   defp sampled_out?(nil, _n), do: false
   defp sampled_out?({first, every}, n), do: n > first and rem(n, every) != 0
