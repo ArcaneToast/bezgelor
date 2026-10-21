@@ -33,6 +33,12 @@ defmodule BezgelorWorld.Handler.NpcHandler do
       auctioneer) open the client's exchange windows by themselves; the server records
       the unit as the session's `:market_unit` once it is a broker of that kind within
       reach (`BezgelorWorld.Marketplace.Access`), which listing, buying and selling need;
+    * None (0x65, unit 0) is the client closing an interaction window (the vendor's
+      `Event_CancelVending`, the taxi map, the bank): the remembered units above go and
+      nothing is sent. The client's interaction prompt ("F") is its own: it follows the
+      client's target at any range, so a vendor still targeted after its window closes
+      keeps the prompt (WildStar64.exe 1.7.8.16042, 0x1403971c0: the mouse-over unit, then
+      the nearest unit in a 6 m cone, then the target, which has no range check; bez-nsq);
     * other interaction types aren't handled yet, as in NexusForever.
   """
 
@@ -103,6 +109,12 @@ defmodule BezgelorWorld.Handler.NpcHandler do
           connection_pid,
           {:send_packet, %ServerFlightPathUpdate{nodes: Taxi.unlocked_nodes(session_data)}}
         )
+
+      # A window closed: the session's remembered taxi, bank, guild bank and market units
+      # go in `handle/2`, and nothing is sent. (The client's F prompt is not ours to clear: it
+      # follows the client's own target, bez-nsq.)
+      packet.type == ClientEntityInteract.closed() ->
+        Logger.debug("[Interact] interaction window closed")
 
       true ->
         Logger.debug("Unhandled interaction type #{packet.type} with unit #{packet.unit_id}")

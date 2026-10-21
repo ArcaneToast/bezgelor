@@ -36,6 +36,17 @@ defmodule BezgelorProtocol.Packets.World.ClientEntityInteract do
   @doc "InteractionType Mail (a mailbox; the client opens the window itself)."
   def mail, do: @mail
 
+  # InteractionType None (0x65), sent with unit 0.
+  @closed 0x65
+
+  @doc """
+  InteractionType None (0x65) with unit 0: the client closed an interaction window. The
+  vendor window sends it on close (Vendor.lua `OnWindowClosed` -> `Event_CancelVending`,
+  "deselects [the interact target] and fires the CloseVendorWindow event"), and so do the
+  taxi map, the bank and the other windows. Nothing is to be answered.
+  """
+  def closed, do: @closed
+
   @impl true
   def opcode, do: :client_entity_interact
 
