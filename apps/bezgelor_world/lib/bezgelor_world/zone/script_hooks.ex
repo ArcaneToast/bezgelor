@@ -699,6 +699,12 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
     end
   end
 
+  @doc "Is a spell script bound to `spell4_id` loaded in this zone?"
+  def spell_scripted?(state, spell4_id) do
+    s = scripts(state)
+    Scripts.any?(s, :spell) and MapSet.member?(Scripts.bound_ids(s, :spell), spell4_id)
+  end
+
   @doc "A player's cast of `spell4_id` executed: the spell's scripts' `on_cast`."
   def spell_cast(state, caster, spell4_id, hit, effect) do
     s = scripts(state)
@@ -1224,6 +1230,13 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
         state,
         &effect.(&2, {:quest_advance, &1, objective_id, amount})
       )
+
+  defp apply_action(state, key, {:use_unit, player, unit}, effect) do
+    case one(state, key, unit) do
+      nil -> state
+      unit_id -> Enum.reduce(units(state, key, player), state, &effect.(&2, {:use_unit, &1, unit_id}))
+    end
+  end
 
   defp apply_action(state, key, {:quest_push, player, quest_id}, effect),
     do:

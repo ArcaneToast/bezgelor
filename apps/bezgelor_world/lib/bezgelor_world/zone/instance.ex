@@ -51,6 +51,7 @@ defmodule BezgelorWorld.Zone.Instance do
     ServerMovementControl,
     ServerPlayerHealthUpdate,
     ServerResurrectionState,
+    ServerSpellCastResult,
     ServerUnitEnteredCombat
   }
 
@@ -108,6 +109,11 @@ defmodule BezgelorWorld.Zone.Instance do
 
   # ResurrectionType
   @rez_spell_caster_location 0x04
+
+  # CastResult SpellPreRequisites (0x11, Spell4CastResult "Spell prerequisites not met"): a zone
+  # ability pressed with none of its units in reach (its prerequisite, "You must be near a
+  # Catapult in Point Firestorm", as the server judges it; `refuse_cast/4`).
+  @cast_result_spell_prerequisites 0x11
 
   # Per-player data the instance needs besides the entity.
   @type player_info :: %{
@@ -1590,20 +1596,37 @@ defmodule BezgelorWorld.Zone.Instance do
         (PlayerQuests.quest_ability?(info, spell4_id) or
            PlayerPaths.mission_ability?(info, spell4_id))
 
+    # A zone ability (Quest.ZoneAbilities) is for one of its objective's units in reach; the
+    # client checks only the subzone, so a press with none in reach is refused here, before the
+    # cast bar runs.
+    in_reach = not allowed or zone_ability_in_reach?(state, guid, spell4_id)
+
     Bezgelor.Events.emit(:quest_ability_cast, %{
       character_id: info && Map.get(info.character, :id),
       spell4_id: spell4_id,
-      allowed: allowed
+      allowed: allowed,
+      in_reach: in_reach
     })
 
-    if allowed do
-      handle_cast({:cast_spell, guid, request}, state)
-    else
-      Logger.warning(
-        "[Quest] Player #{guid} cast #{spell4_id} as a quest ability but no objective or path mission calls for it"
-      )
+    cond do
+      allowed and in_reach ->
+        handle_cast({:cast_spell, guid, request}, state)
 
-      {:noreply, state}
+      allowed ->
+        Logger.info(
+          "[Quest] Player #{guid}'s quest ability #{spell4_id} refused: none of its units within " <>
+            "#{BezgelorWorld.Quest.ZoneAbilities.radius(spell4_id)} m"
+        )
+
+        refuse_cast(state, guid, request, @cast_result_spell_prerequisites)
+        {:noreply, state}
+
+      true ->
+        Logger.warning(
+          "[Quest] Player #{guid} cast #{spell4_id} as a quest ability but no objective or path mission calls for it"
+        )
+
+        {:noreply, state}
     end
   end
 
@@ -2820,8 +2843,7 @@ defmodule BezgelorWorld.Zone.Instance do
 
     state
     |> update_quests(guid, &PlayerQuests.spell_succeeded(&1, spell4_id, creature_ids))
-    |> zone_ability_used(guid, spell4_id)
-    |> ScriptHooks.spell_cast(guid, spell4_id, hit, &script_effect/2)
+    |> spell_cast_hooks(guid, spell4_id, hit)
     |> ActivityHooks.cast(guid, spell4_id, &script_effect/2)
   end
 
@@ -4769,34 +4791,81 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
-  # A quest's zone ability cast (BezgelorWorld.Quest.ZoneAbilities: "Call a Greenbough Guardian
+  # A player's cast executed: the spell's scripts' on_cast (ScriptHooks.spell_cast) with the units
+  # it hit. A quest's zone ability (BezgelorWorld.Quest.ZoneAbilities: "Call a Greenbough Guardian
   # in Point Firestorm to destroy Firestorm Flingatron catapults", 6672, Spell4 34493, whose only
-  # effect is a RavelSignal to retail's script): the nearest unit within @zone_ability_radius of
-  # the player that an activation of it would advance one of the spell's unfinished objectives
-  # with, and that the player has not used up, is used: the guardian destroyed that catapult.
-  # The radius is ours (the cast's own prerequisite only asks for the subzone; the guardian's
-  # Unearthing Smash, Spell4 45917, reaches 25 m). Designed, docs/design/designed-values.md,
-  # "Quest abilities".
-  @zone_ability_radius 25.0
+  # effect is a RavelSignal to retail's script) is for the nearest unit in its reach
+  # (`zone_ability_unit/3`). With a script bound to the spell, the script hears that unit as the
+  # cast's target and uses it when its own sequence says (`{:use_unit, player, unit}`:
+  # BezgelorWorld.Scripts.CallOfTheGuardian, the guardian's smash); without one, it is used now
+  # and goes from the player's view unless the client shows it done. Designed,
+  # docs/design/designed-values.md, "Quest abilities".
+  defp spell_cast_hooks(state, guid, spell4_id, hit) do
+    case zone_ability_unit(state, guid, spell4_id) do
+      {unit_id, creature_id} ->
+        Logger.debug("[Quest] #{guid}'s quest ability #{spell4_id} is for unit #{unit_id} (creature #{creature_id})")
 
-  defp zone_ability_used(state, guid, spell4_id) do
+        if ScriptHooks.spell_scripted?(state, spell4_id),
+          do: ScriptHooks.spell_cast(state, guid, spell4_id, [unit_id], &script_effect/2),
+          else: state |> use_unit(guid, unit_id) |> hide_spent_unit(guid, unit_id)
+
+      nil ->
+        ScriptHooks.spell_cast(state, guid, spell4_id, hit, &script_effect/2)
+    end
+  end
+
+  # The unit a cast of zone ability `spell4_id` by `guid` is for: the nearest within its reach
+  # (ZoneAbilities.radius/1, the ring the unit wears) that an activation would advance one of the
+  # spell's unfinished objectives with and that the player has not used up, as
+  # `{unit_id, creature_id}`; nil when there is none or the spell is no zone ability.
+  defp zone_ability_unit(state, guid, spell4_id) do
     with [_ | _] = objective_ids <- BezgelorWorld.Quest.ZoneAbilities.objectives_of(spell4_id),
          %{} = info <- state.player_info[guid],
          %Entity{position: position} <- state.entities[guid],
          log = Map.get(info, :quests) || QuestLog.new(),
          wanted = for({^spell4_id, id} <- BezgelorWorld.Quest.Abilities.wanted(log), id in objective_ids, do: id),
-         [_ | _] = objectives <- objective_infos(log, wanted),
-         {unit_id, creature_id} <- nearest_zone_ability_unit(state, guid, position, objectives) do
-      Logger.debug("[Quest] #{guid}'s quest ability #{spell4_id} used unit #{unit_id} (creature #{creature_id})")
+         [_ | _] = objectives <- objective_infos(log, wanted) do
+      radius = BezgelorWorld.Quest.ZoneAbilities.radius(spell4_id)
+      nearest_zone_ability_unit(state, guid, position, radius, objectives)
+    else
+      _ -> nil
+    end
+  end
 
-      state
-      |> update_quests(guid, fn info, _entity ->
+  # May `guid` press zone ability `spell4_id` here? True for any other spell.
+  defp zone_ability_in_reach?(state, guid, spell4_id),
+    do: BezgelorWorld.Quest.ZoneAbilities.objectives_of(spell4_id) == [] or zone_ability_unit(state, guid, spell4_id) != nil
+
+  # The player used unit `unit_id` as an activation would: the objectives that count its
+  # activation count it, once per unit (PlayerQuests.activated/4). The script action `:use_unit`.
+  defp use_unit(state, guid, unit_id) do
+    with %Entity{} = entity <- state.entities[guid],
+         creature_id when is_integer(creature_id) <- visible_creature_id(state, entity, unit_id) do
+      update_quests(state, guid, fn info, _entity ->
         PlayerQuests.activated(info, creature_id, unit_key(state, unit_id, creature_id), checklist_bit(state, unit_id))
       end)
-      |> hide_spent_unit(guid, unit_id)
     else
       _ -> state
     end
+  end
+
+  # A refused press: ServerSpellCastResult `result` to the player (the client drops its cast).
+  defp refuse_cast(state, guid, request, result) do
+    with %{connection: connection} <- state.player_info[guid] do
+      {:ok, writer} =
+        ServerSpellCastResult.write(
+          %ServerSpellCastResult{
+            client_spell_cast_unique_id: Map.get(request, :client_cast_id, 0) || 0,
+            spell4_id: request.spell4_id,
+            cast_result: result
+          },
+          PacketWriter.new()
+        )
+
+      Connection.send_packet(connection, :server_spell_cast_result, PacketWriter.to_binary(writer))
+    end
+
+    :ok
   end
 
   # The objectives (BezgelorWorld.Quest.Info) of the log's quests with these ids.
@@ -4810,14 +4879,16 @@ defmodule BezgelorWorld.Zone.Instance do
         do: o
   end
 
-  defp nearest_zone_ability_unit(state, guid, position, objectives) do
-    hidden = get_in(state.player_info, [guid, :hidden_units]) || MapSet.new()
+  defp nearest_zone_ability_unit(state, guid, position, radius, objectives) do
+    info = state.player_info[guid]
+    hidden = Map.get(info, :hidden_units) || MapSet.new()
 
     state.zone_creatures
-    |> Creatures.in_range(position, @zone_ability_radius, false, now())
+    |> Creatures.in_range(position, radius, false, now())
     |> Enum.filter(fn %{entity: %Entity{guid: unit_id, creature_id: creature_id}} ->
       is_integer(creature_id) and not MapSet.member?(hidden, unit_id) and
-        Enum.any?(objectives, &ObjectiveRules.matches?(&1, {:activate, creature_id}, Relations.target_groups(creature_id)))
+        Enum.any?(objectives, &ObjectiveRules.matches?(&1, {:activate, creature_id}, Relations.target_groups(creature_id))) and
+        not PlayerQuests.unit_spent?(info, creature_id, unit_key(state, unit_id, creature_id))
     end)
     |> Enum.min_by(&distance(&1.entity.position, position), fn -> nil end)
     |> case do
@@ -5135,6 +5206,8 @@ defmodule BezgelorWorld.Zone.Instance do
     introduce_creature(state, guid)
     state
   end
+
+  defp script_effect(state, {:use_unit, player, unit_id}), do: use_unit(state, player, unit_id)
 
   defp script_effect(state, {:quest_advance, player, objective_id, amount}),
     do: update_quests(state, player, &PlayerQuests.objective_advanced(&1, objective_id, amount))

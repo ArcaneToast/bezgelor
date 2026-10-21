@@ -95,7 +95,10 @@ defmodule BezgelorWorld.Script do
   the zone's players (the tutorials).
 
   Spell (NF ISpellScript, which has no hooks yet): `on_cast(caster_guid,
-  spell4_id, target_guids, ctx)` when a player's cast of the spell executes.
+  spell4_id, target_guids, ctx)` when a player's cast of the spell executes. For a
+  quest's zone ability (`BezgelorWorld.Quest.ZoneAbilities`) whose cast found its unit,
+  `target_guids` is that unit, and the script uses it (`{:use_unit, ...}`) when its
+  sequence says; otherwise they are the units the cast hit.
 
   Public event (NF IPublicEventScript): `on_public_event_status(status, ctx)`,
   `on_public_event_phase(phase, ctx)`, `on_objective_status(objective_id,

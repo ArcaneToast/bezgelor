@@ -1651,31 +1651,63 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   (`sync_quest_abilities`), `handler/quest_handler.ex` `CastObjectiveAbility`.
   Status: designed, client check pending (is the button drawn, does the key
   cast?).
-- **Quest abilities a zone calls for (bez-c57): a quest-tagged spell nothing
-  grants is the ability of the objective whose marker zone its cast
-  prerequisite names, and a cast uses the nearest of the objective's units
-  within 25 m.** "Call a Greenbough Guardian in Point Firestorm to destroy
-  Firestorm Flingatron catapults" (6672, QuestObjective 10392, Unknown10 on the
-  Flingatrons 30840, units with nothing to press) gets Spell4 34493 "Call of the
-  Guardian" on the tracker while it is open; a successful cast counts the
-  nearest Flingatron within 25 m of the player that they have not used up as
-  activated (once per unit), and it goes from their view (the guardian
-  destroyed it). Basis: retail's text "use a spirit stone near the flingatrons.
-  Call forth a Greenbough Guardian to destroy their siege equipment" (Jabbithole
-  quest page, 2017); the quest pushes the virtual item 942 "Spirit Stone"
-  ("Calls a Greenbough guardian to your aid."); 34493 ("Q6672- Summoning
-  Witchgiant", a 2 s cast, tooltip "Calls a Greenbough Guardian to destroy
-  Dominion Catapults") has a RavelSignal as its only effect and the cast
-  prerequisite 22289 InSubZone 2840 Point Firestorm ("You must be near a
-  Catapult in Point Firestorm"), the zone of the objective's marker 23816; no
+- **Quest abilities a zone calls for (bez-c57, bez-tk6): a quest-tagged spell
+  nothing grants is the ability of the objective whose marker zone its cast
+  prerequisite names; a cast is for the nearest of the objective's units within
+  the ring that unit wears, and a press with none in reach is refused.** "Call a
+  Greenbough Guardian in Point Firestorm to destroy Firestorm Flingatron
+  catapults" (6672, QuestObjective 10392, Unknown10 on the Flingatrons 30840,
+  units with nothing to press) gets Spell4 34493 "Call of the Guardian" on the
+  tracker while it is open. Basis: retail's text "use a spirit stone near the
+  flingatrons. Call forth a Greenbough Guardian to destroy their siege
+  equipment" (Jabbithole quest page, 2017); the quest pushes the virtual item
+  942 "Spirit Stone" ("Calls a Greenbough guardian to your aid."); 34493 ("Q6672-
+  Summoning Witchgiant", a 2 s cast, tooltip "Calls a Greenbough Guardian to
+  destroy Dominion Catapults") has a RavelSignal (10742) as its only effect and
+  the cast prerequisite 22289 InSubZone 2840 Point Firestorm ("You must be near
+  a Catapult in Point Firestorm"), the zone of the objective's marker 23816; no
   item, unit, objective, action bar set or other spell names it. The rule
   (`tools/quest_zone_abilities.py`: tagged with the quest, a player tooltip,
   granted by nothing, RavelSignals only, an InSubZone cast prerequisite on an
-  objective's marker zone) finds this one link in all quests. The 25 m radius is
-  ours (the guardian's Unearthing Smash, Spell4 45917, reaches 25 m); the
-  guardian (51696) is not summoned and no smash is shown. Where:
-  `quest/zone_abilities.ex`, `quest/abilities.ex`, `zone/instance.ex`
-  `zone_ability_used/3`. Status: designed, client check pending.
+  objective's marker zone) finds this one link in all quests.
+  - *Reach (derived): 9.95 m.* The client checks only the subzone: 34493
+    targets its caster (Spell4TargetMechanics 1, targetType 0 Self; the server
+    logs the cast's target as the caster), so its targetMaxRange of 5 m (the
+    value of 16,635 Spell4 rows) never measures the distance to a Flingatron.
+    Each Flingatron wears a ring while the quest is open (Creature2
+    spell4VisualGroupIdAttached 21239 -> Spell4Visual 49510 -> VisualEffect
+    45913, PRP_Quest_SymbolicItems_AOIRing_000.m3 at modelScale 0.5, under
+    prerequisite 36660); the ring mesh has a radius of 19.9 m (its
+    submeshes' bounds in the .m3), so 9.95 m on the ground. The tool writes it
+    into `quest_zone_abilities.json` (`radius`). The first version used 25 m,
+    the smash's range.
+  - *A press out of reach is refused (designed).* The client lets the player
+    press anywhere in Point Firestorm; the server refuses a press with no unused
+    Flingatron within the ring with CastResult SpellPreRequisites (0x11,
+    "Spell prerequisites not met") before the cast bar runs, so a cast that goes
+    off always has its Flingatron. Which message retail showed is not known.
+  - *The guardian (derived and designed, `BezgelorWorld.Scripts.CallOfTheGuardian`).*
+    Creature2 51696 "Q6672 - Stationary Greenbough Guardian" (its name text 473687
+    was written with the prerequisite's and the tooltips' texts, 473451 and
+    474118-474120; action set 2759 "Attacks random test"), rather than the
+    earlier 30831; neither has a spawn. Its smash is Spell4 45917 "Unearthing
+    Smash" (Multiphase: SpellPhase 1000, 466, 34 ms; the ground explosion on the
+    target is phase 1's, Spell4Visual 13996). Designed: it appears 6 m from the
+    Flingatron, square to the player's line to it, facing it; 1 s later it casts
+    the smash at the Flingatron; when phase 1 lands (1466 ms) the use counts;
+    2 s after that it despawns. Everyone nearby sees it (no world phasing).
+  - *The wreck (derived).* The use sets the Flingatron's checklist bit (type 10
+    is a checklist objective), and the client draws that Flingatron as
+    AP_State1_Idle under prerequisite 11343 (type 94, the unit's own bit; or the
+    quest achieved or completed), with the AP_State0_State1 transition
+    (ModelSequenceTransition 1). So the wreck stays in view; without the
+    script, the use is immediate and a unit the client does not show as done
+    goes from view as before.
+  Where: `quest/zone_abilities.ex`, `quest/abilities.ex`, `zone/instance.ex`
+  (`spell_cast_hooks/4`, `zone_ability_unit/3`, the CastObjectiveAbility
+  handler), `scripts/call_of_the_guardian.ex`. Status: designed, client check
+  pending (the guardian's model and swing, the wreck's transition, the refusal
+  message).
 - **Reputation objectives (#94):** an ActivateEntity objective with no data, no
   TargetGroup, count **1000 or more** and flag **0x400** is a reputation
   threshold for the faction the quest rewards reputation with
