@@ -41,7 +41,7 @@ defmodule BezgelorWorld.E2E.TrainingRoomSessionTest do
     :ok
   end
 
-  defp player do
+  defp player(opts \\ []) do
     email = "e2e#{System.unique_integer([:positive])}@test.com"
     {:ok, account} = Accounts.create_account(email, "password123")
     session_key = :crypto.strong_rand_bytes(16)
@@ -52,7 +52,7 @@ defmodule BezgelorWorld.E2E.TrainingRoomSessionTest do
         elem(Realms.create_realm(%{name: "E2E", address: "127.0.0.1", port: 24000, type: :pve}), 1)
 
     suffix = System.unique_integer([:positive]) |> Integer.to_string() |> String.to_charlist() |> Enum.map(&(&1 + 49)) |> to_string()
-    {x, y, z} = @position
+    {x, y, z} = Keyword.get(opts, :position, @position)
 
     {:ok, character} =
       Characters.create_character(account.id, %{
@@ -62,9 +62,9 @@ defmodule BezgelorWorld.E2E.TrainingRoomSessionTest do
         race: 1,
         class: 1,
         level: 8,
-        faction_id: 167,
-        world_id: 51,
-        world_zone_id: 23,
+        faction_id: Keyword.get(opts, :faction_id, 167),
+        world_id: Keyword.get(opts, :world_id, 51),
+        world_zone_id: Keyword.get(opts, :world_zone_id, 23),
         location_x: x,
         location_y: y,
         location_z: z
@@ -133,6 +133,38 @@ defmodule BezgelorWorld.E2E.TrainingRoomSessionTest do
     client = loaded(client)
 
     assert {:ok, _} = Instance.get_entity({51, 1}, guid)
+    TestClient.close(client)
+  end
+
+  test "the Dominion Tanking teleporter takes a player with 10037 into room 4820, the room's teleporter out", %{port: port} do
+    # Deradune, beside the teleporter the client's quest arrow points at (WorldLocation2 50307).
+    position = {-5630.0, -982.0, -871.0}
+
+    p = player(position: position, faction_id: 166, world_id: 22, world_zone_id: 484)
+    {:ok, _} = BezgelorDb.Quests.accept_quest(p.character.id, 10_037)
+    client = enter(port, p)
+    guid = BezgelorCore.EntityId.player(p.character.id)
+
+    teleporter = unit_near({22, 1}, 71_103, position)
+    assert teleporter, "Teleporter to Combat Training Room (Dominion Tanking) is not spawned in Deradune"
+
+    client = TestClient.send_packet(client, :client_entity_interact, Wire.interact(teleporter.entity.guid, @interaction_instance_portal))
+    {client, 3406} = change_world(client)
+    client = loaded(client)
+
+    [%{key: {3406, instance_id}}] = Instances.list() |> Enum.filter(&Map.has_key?(&1.occupants, p.character.id))
+    assert {:ok, %{position: {x, _y, z}}} = Instance.get_entity({3406, instance_id}, guid)
+    # The Dominion Tanking room (WorldZone 4820, exit location 50335).
+    assert_in_delta x, -282.182, 1.0
+    assert_in_delta z, 445.852, 1.0
+
+    exit_portal = unit_near({3406, instance_id}, 70_970, {-282.182, -118.071, 445.852})
+    assert exit_portal, "the Dominion Tanking room has no exit teleporter"
+    client = TestClient.send_packet(client, :client_entity_interact, Wire.interact(exit_portal.entity.guid, @interaction_instance_portal))
+    {client, 22} = change_world(client)
+    client = loaded(client)
+
+    assert {:ok, _} = Instance.get_entity({22, 1}, guid)
     TestClient.close(client)
   end
 end

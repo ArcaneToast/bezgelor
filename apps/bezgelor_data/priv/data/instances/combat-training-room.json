@@ -84,7 +84,7 @@
    "creature_id": 71103,
    "instance_portal_id": 232,
    "dialog": false,
-   "basis": "Creature2 71103 'Combat Training Room Teleporter - Dominion Tanking' (instancePortalId 232); the world database has no object spawn of it, so no position (the Exile pair stands 10 units apart); no game mode dialog (guess)",
+   "basis": "Creature2 71103 'Combat Training Room Teleporter - Dominion Tanking' (instancePortalId 232); the world database has no object spawn of it, so no position here: tools/designed_spawns/generate.py places it (designed_spawns.json) at the QuestDirection locations of quests 10037 and 10069, about 9 units from its sibling 71122; no game mode dialog (guess)",
    "provenance": "derived"
   },
   {

@@ -74,8 +74,12 @@ defmodule BezgelorWorld.DesignedSpawns do
   # The generator gives each entry the entity type its Creature2 CreationTypeEnum names, as
   # the captures carry it (a Simple quest object such as 5960's Skeech Burrow 26640 is not a
   # NonPlayer combatant); only the unit kinds the creature pipeline spawns, else NonPlayer.
+  # An InstancePortal (14) is the one other kind: the way into an instanced map, as the captured
+  # object spawns of a portal carry it (a training room's entrance teleporter, `role` "entrance").
+  @instance_portal 14
+
   defp entity_type(type) do
-    if type in BezgelorProtocol.Packets.World.ServerEntityCreate.unit_model_types(),
+    if type in BezgelorProtocol.Packets.World.ServerEntityCreate.unit_model_types() or type == @instance_portal,
       do: type,
       else: 0
   end

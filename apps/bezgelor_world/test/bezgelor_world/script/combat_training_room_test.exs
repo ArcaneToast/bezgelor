@@ -52,6 +52,25 @@ defmodule BezgelorWorld.CombatTrainingRoomTest do
       assert Enum.any?(creatures, &(&1.creature_id == 70_962))
     end
 
+    test "the Dominion Tanking teleporter 71103 stands in Deradune and Ellevar beside its sibling 71122" do
+      {:ok, %{object_spawns: objects}} = BezgelorData.Store.get_creature_spawns(22)
+      sibling = for o <- objects, o.creature_id == 71_122 and o.entity_type == 14, do: List.to_tuple(o.position)
+      assert length(sibling) == 2
+
+      # The captured data has no spawn of 71103: the designed spawns place it (where the quests
+      # 10037 and 10069 point the player), as portals, one beside each sibling.
+      refute Enum.any?(objects, &(&1.creature_id == 71_103))
+      designed = for d <- BezgelorWorld.DesignedSpawns.for_world(22), d.creature_id == 71_103, do: d
+      assert length(designed) == 2
+      assert Enum.all?(designed, &(&1.entity_type == 14 and &1.designed))
+      assert Enum.sort(Enum.map(designed, & &1.quest_id)) == [10_037, 10_069]
+
+      for d <- designed do
+        near = Enum.min(for s <- sibling, do: BezgelorCore.AI.distance(List.to_tuple(d.position), s))
+        assert near > 1.0 and near < 15.0, "71103 stands #{near} from its sibling"
+      end
+    end
+
     test "the instance's spawns carry the creatures' display and faction" do
       defs = BezgelorWorld.Zone.InstanceHooks.spawn_defs(Data.for_world(3406), :normal)
       mac = Enum.find(defs, &(&1.creature_id == 70_967))

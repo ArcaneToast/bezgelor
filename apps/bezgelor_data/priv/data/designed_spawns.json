@@ -6564,6 +6564,56 @@
   },
   {
    "world_id": 22,
+   "creature_id": 71103,
+   "entity_type": 14,
+   "position": [
+    -5629.34,
+    -982.012,
+    -870.078
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 484,
+   "display_info": 27559,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 10037,
+   "role": "entrance",
+   "basis": "quest 10037 shows this training room entrance (Creature2 prerequisiteIdVisibility 38061); its objective 19138 has QuestDirection 2421, whose location in world 22 (WorldLocation2 50307) is where the client points the player; the world database has no object spawn of it",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 71103,
+   "entity_type": 14,
+   "position": [
+    -2609.13,
+    -780.961,
+    -3475.31
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 327,
+   "display_info": 27559,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 10069,
+   "role": "entrance",
+   "basis": "quest 10069 shows this training room entrance (Creature2 prerequisiteIdVisibility 38061); its objective 19168 has QuestDirection 2423, whose location in world 22 (WorldLocation2 50310) is where the client points the player; the world database has no object spawn of it",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
    "creature_id": 71075,
    "entity_type": 10,
    "position": [

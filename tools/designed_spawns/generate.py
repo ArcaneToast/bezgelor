@@ -101,6 +101,10 @@ CAPTURED_ENTITY_TYPE = {20: 32, 18: 19}
 UNIT_ENTITY_TYPES = (0, 8, 10, 13, 32)
 
 
+# Creature2 CreationTypeEnum 14, InstancePortal: a training-room entrance (`place_training_entrances`).
+INSTANCE_PORTAL = 14
+
+
 def entity_type(creature):
     t = creature.get('CreationTypeEnum', 0) or 0
     t = CAPTURED_ENTITY_TYPE.get(t, t)
@@ -378,7 +382,8 @@ def main():
         c = creatures[cid]
         level = c.get('maxLevel') or c.get('minLevel') or (quests[quest_id]['conLevel'] if quest_id in quests else 1)
         out.append({
-            'world_id': world, 'creature_id': cid, 'entity_type': entity_type(c), 'position': [round(v, 3) for v in pos],
+            'world_id': world, 'creature_id': cid,
+            'entity_type': INSTANCE_PORTAL if role == 'entrance' else entity_type(c), 'position': [round(v, 3) for v in pos],
             'rotation': [0.0, 0.0, 0.0], 'area_id': zone, 'display_info': display_info(cid),
             'faction1': c.get('factionId', 0), 'faction2': c.get('factionId', 0),
             'level': level, 'respawn_time_ms': respawn, 'quest_id': quest_id, 'role': role,
@@ -983,6 +988,44 @@ def main():
             seen_unplaced.add(key)
             deduped.append(u)
     unplaced = deduped
+
+    # The entrance teleporter of a training room that no capture saw (71103, "Combat Training Room
+    # Teleporter - Dominion Tanking": the world database has 71122, its Healing sibling, at both
+    # M.A.C. givers like the Exile pair, but nothing of it). The instance definition
+    # (instances/*.json) lists the entrance without a position; the creature's visibility
+    # prerequisite names the quests that show it (QuestState, type 6: 10037 and 10069), and an
+    # objective of each quest has a QuestDirection whose location in the entrance's world is where
+    # the client's own arrow sends the player: the teleporter stands there, one for each quest, as
+    # the sibling stands at both M.A.C. givers (about 9 units from the arrow).
+    def place_training_entrances():
+        for f in sorted(os.listdir(DATA + 'instances')):
+            if not f.endswith('.json'):
+                continue
+            for e in json.load(open(DATA + 'instances/' + f)).get('entrances', []):
+                cid, world = e.get('creature_id'), e.get('world_id')
+                if (e.get('kind') != 'open_world_portal' or e.get('position') or cid not in creatures
+                        or creatures[cid].get('CreationTypeEnum') != INSTANCE_PORTAL or in_world[world].get(cid)):
+                    continue
+                prereq = prerequisites.get(creatures[cid].get('prerequisiteIdVisibility') or 0) or {}
+                shown_by = sorted(prereq['objectId%d' % i] for i in range(3)
+                                  if prereq.get('prerequisiteTypeId%d' % i) == 6 and prereq.get('objectId%d' % i) in quests)
+                placed_any = False
+                for qid in shown_by:
+                    markers_of = [(o, m) for o in quest_objectives(quests[qid]) for m in direction_markers(o, {world})]
+                    if not markers_of:
+                        continue
+                    o, m = markers_of[0]
+                    point = point_marker((m['position0'], m['position1'], m['position2']), 0.0, m.get('worldZoneId', 0))
+                    placed_any = place_on(
+                        world, cid, [point], 0, 1, qid, 'entrance',
+                        'quest %d shows this training room entrance (Creature2 prerequisiteIdVisibility %d); its objective %d has QuestDirection %d, '
+                        'whose location in world %d (WorldLocation2 %d) is where the client points the player; the world database has no object spawn of it'
+                        % (qid, creatures[cid]['prerequisiteIdVisibility'], o['ID'], m['_direction'][0], world, m['ID']), 0) or placed_any
+                if not placed_any:
+                    unplaced.append({'creature_id': cid, 'role': 'entrance', 'quest_id': 0,
+                                     'reason': 'no quest direction in world %d leads to this training room entrance' % world})
+
+    place_training_entrances()
 
     # A receiver that only receives, placed at a hand-in where another receiver of the same
     # quest stands (one a later rule placed as the quest's giver): two copies of one NPC side
