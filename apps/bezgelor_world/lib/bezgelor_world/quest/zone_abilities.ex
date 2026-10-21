@@ -8,26 +8,40 @@ defmodule BezgelorWorld.Quest.ZoneAbilities do
   prerequisite is InSubZone Point Firestorm and whose only effect is a RavelSignal.
 
   `BezgelorWorld.Quest.Abilities` puts the spell on the quest tracker for the objective while it
-  is unfinished. A successful cast stands for what retail's script did: the guardian destroys the
-  nearest of the objective's units around the player, which counts as using it
-  (`BezgelorWorld.Zone.Instance`; designed, docs/design/designed-values.md, "Quest abilities").
+  is unfinished. A cast is for the nearest of the objective's units within `radius/1` of the
+  player that they have not used up (`BezgelorWorld.Zone.Instance`): a press with none in reach is
+  refused before the cast bar runs, and a cast that goes off uses that unit, or hands it to the
+  spell's script (`BezgelorWorld.Scripts.CallOfTheGuardian`: the guardian smashes it, and the use
+  counts when the smash lands). Designed, docs/design/designed-values.md, "Quest abilities".
   """
 
   require Logger
 
   @file_name "quest_zone_abilities.json"
+  # A link whose objective unit wears no ring (none so far): the reach the first version used.
+  @default_radius 25.0
 
   @doc "`%{objective_id => spell4_id}` for every linked objective."
   @spec all() :: %{non_neg_integer() => non_neg_integer()}
-  def all do
-    case :persistent_term.get({__MODULE__, :all}, nil) do
-      nil ->
-        links = load()
-        :persistent_term.put({__MODULE__, :all}, links)
-        links
+  def all, do: data().links
 
-      links ->
-        links
+  @doc """
+  How near (metres) one of its objective's units a cast of Spell4 `spell4_id` must be: the ring
+  the unit wears while the objective is open (`radius` in the file, derived by the tool: 9.95 m
+  for the Flingatrons), else #{@default_radius}.
+  """
+  @spec radius(non_neg_integer()) :: float()
+  def radius(spell4_id), do: Map.get(data().radii, spell4_id, @default_radius)
+
+  defp data do
+    case :persistent_term.get({__MODULE__, :data}, nil) do
+      nil ->
+        data = load()
+        :persistent_term.put({__MODULE__, :data}, data)
+        data
+
+      data ->
+        data
     end
   end
 
@@ -40,10 +54,14 @@ defmodule BezgelorWorld.Quest.ZoneAbilities do
   def objectives_of(spell4_id), do: for({o, ^spell4_id} <- all(), do: o)
 
   @doc false
-  def parse(%{"abilities" => abilities}),
-    do: Map.new(abilities, fn a -> {a["objective_id"], a["spell4_id"]} end)
+  def parse(%{"abilities" => abilities}) do
+    %{
+      links: Map.new(abilities, fn a -> {a["objective_id"], a["spell4_id"]} end),
+      radii: for(%{"radius" => r} = a when is_number(r) <- abilities, into: %{}, do: {a["spell4_id"], r / 1})
+    }
+  end
 
-  def parse(_), do: %{}
+  def parse(_), do: %{links: %{}, radii: %{}}
 
   defp load do
     path = Path.join(:code.priv_dir(:bezgelor_data), "data/" <> @file_name)
@@ -54,7 +72,7 @@ defmodule BezgelorWorld.Quest.ZoneAbilities do
     else
       error ->
         Logger.warning("[Quest] No zone abilities (#{path}): #{inspect(error)}")
-        %{}
+        parse(nil)
     end
   end
 end

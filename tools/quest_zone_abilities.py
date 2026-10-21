@@ -27,10 +27,22 @@ quest's objective when
 The server then puts it on the quest tracker for that objective while the objective is unfinished,
 as for SpellSuccess objectives (`BezgelorWorld.Quest.Abilities`); what a cast does is designed there.
 
+The reach (`radius`, derived): how near one of the objective's units a cast must be. The client's
+own check is only the InSubZone prerequisite: the spell targets its caster (Spell4TargetMechanics
+1, targetType 0 Self), so its targetMaxRange (5 m for 34493, the value of 16,635 Spell4 rows)
+never measures the distance to a unit. What shows the player where to stand is the ring the unit
+wears while the objective is open: Creature2 30840 spell4VisualGroupIdAttached 21239 -> Spell4Visual
+49510 -> VisualEffect 45913, the model PRP_Quest_SymbolicItems_AOIRing_000.m3 at modelScale 0.5
+(under prerequisite 36660, quest 6672 in progress). The ring mesh is 19.9 m in radius (the bounds
+of its submeshes in the .m3: x and z within +-19.915), so the ring on the ground is 19.9 x 0.5 x
+the visual's and the creature's model scales (1.0) = 9.95 m. An objective whose unit wears no
+known ring gets no radius (the server's default applies).
+
     python3 -I tools/quest_zone_abilities.py [--client-db DIR] [--out FILE] [--check]
 
 `--client-db` defaults to $WILDSTAR_DB, else $XDG_DATA_HOME/bezgelor/client-data/DB. `--check` exits
-1 when the committed file would change (2 without the client tables). The file holds ids only.
+1 when the committed file would change (2 without the client tables). The file holds ids and the
+derived radius only.
 """
 import argparse
 import json
@@ -53,6 +65,13 @@ GRANTING_EFFECTS = {0x39, 0x13, 0x19, 0x1A, 0x5E, 0x60}
 IN_SUB_ZONE = 26
 SPELL_SUCCESS = {11, 13, 35, 36}
 OBJECTIVE_KEYS = ['objective0'] + ['objective0%d' % i for i in range(1, 6)]
+
+# Rings the designers drew around a quest unit: the model's radius in metres at scale 1, measured
+# from the model's own bounds (in the client's archive): every submesh of AOIRing_000 lies within
+# +-19.915 in x and z.
+RING_MODELS = {
+    'art\\prop\\constructed\\quest\\symbolicitems\\prp_quest_symbolicitems_aoiring_000.m3': 19.9,
+}
 
 
 def load(db, name):
@@ -93,8 +112,30 @@ def within(zone, root, parents):
     return False
 
 
+def ring_radius(creature, groups, visuals, effects):
+    """The radius of the ring Creature2 `creature` wears (see the docstring), with how: (m, basis) or None."""
+    group = groups.get((creature or {}).get('spell4VisualGroupIdAttached') or 0)
+    if not group:
+        return None
+    for i in range(32):
+        visual = visuals.get(group.get('spell4VisualIdVisual%02d' % i) or 0)
+        effect = effects.get((visual or {}).get('visualEffectId') or 0)
+        model = RING_MODELS.get(((effect or {}).get('modelAssetPath') or '').lower())
+        if model:
+            scale = effect['modelScale'] * (visual.get('modelScale') or 1.0) * (creature.get('modelScale') or 1.0)
+            return round(model * scale, 2), (
+                'Creature2 %d wears VisualEffect %d (spell4VisualGroupIdAttached %d, Spell4Visual %d): %s, a %.1f m '
+                'ring at scale 1, drawn at %g' % (creature['ID'], effect['ID'], group['ID'], visual['ID'],
+                                                   effect['modelAssetPath'].split('\\')[-1], model, scale))
+    return None
+
+
 def build(db):
     effects = load(db, 'Spell4Effects')
+    creatures = by_id(load(db, 'Creature2'))
+    visual_groups = by_id(load(db, 'Spell4VisualGroup'))
+    visuals = by_id(load(db, 'Spell4Visual'))
+    visual_effects = by_id(load(db, 'VisualEffect'))
     effects_of = {}
     for e in effects:
         effects_of.setdefault(e['spellId'], []).append(e)
@@ -127,7 +168,7 @@ def build(db):
             marker_zones = [locations[w]['worldZoneId'] for w in markers if w in locations]
             hits = sorted({z for z in zones for mz in marker_zones if within(mz, z, parents)})
             if hits:
-                abilities.append({
+                ability = {
                     'quest_id': quest['ID'],
                     'objective_id': objective['ID'],
                     'spell4_id': spell['ID'],
@@ -136,14 +177,20 @@ def build(db):
                               'sends RavelSignals; its cast prerequisite %d is InSubZone %s, the WorldZone of '
                               'objective %d\'s map marker' % (spell['ID'], quest['ID'], prerequisite['ID'],
                                                               ', '.join(map(str, hits)), objective['ID'])),
-                })
+                }
+                ring = ring_radius(creatures.get(objective['data']), visual_groups, visuals, visual_effects)
+                if ring:
+                    ability['radius'] = ring[0]
+                    ability['radius_basis'] = ring[1]
+                abilities.append(ability)
 
     abilities.sort(key=lambda a: (a['quest_id'], a['objective_id'], a['spell4_id']))
     return {
         '_comment': ('Quest abilities a zone calls for: generated by tools/quest_zone_abilities.py from the '
                      'client tables (the rule is in its docstring). Each entry puts `spell4_id` on the quest '
-                     'tracker for `objective_id` while it is unfinished; what a cast does is designed '
-                     '(docs/design/designed-values.md, "Quest abilities").'),
+                     'tracker for `objective_id` while it is unfinished; a cast counts for the nearest of the '
+                     'objective\'s units within `radius` metres (the ring that unit wears); what a cast does '
+                     'is designed (docs/design/designed-values.md, "Quest abilities").'),
         'abilities': abilities,
     }
 
