@@ -1,0 +1,157 @@
+# Roles and permissions
+
+How the server decides who may run a GM chat command or open an admin page, and how a server owner hands out
+those powers. The community page for server owners is
+[Admin commands](../community/self-hosting/admin-commands.md#roles-and-permissions); this page is the design.
+
+## The model
+
+**Every permission declares three things,** in one place, `BezgelorDb.Authorization.Registry`
+(`apps/bezgelor_db/lib/bezgelor_db/authorization/registry.ex`):
+
+* a **key**, `area.action` (`characters.teleport`, `economy.grant_currency`);
+* a **domain**, the part of the game it touches;
+* a **risk tier**, how much harm it can do in the wrong hands.
+
+| Tier | What it covers |
+|---|---|
+| `read` | look only: accounts, reports, logs, positions, the read-only forms of commands |
+| `assist` | help a player without changing game state: teleport, revive, enter an instance, whisper, kick |
+| `character` | change one character: level, XP, quests, titles, reputation, paths, lore, mutes |
+| `economy` | create value: currency, items from nothing, mounts and costumes, the store, reward tracks |
+| `world` | change everyone's world: public events, scripts, instances, loot pinatas, the death rules, guilds |
+| `admin` | accounts, bans, server settings, the event stream's debug and export |
+
+The domains are `accounts`, `characters`, `quests`, `items`, `economy`, `world`, `housing`, `guilds`, `social`,
+`mail`, `server` and `portal`. A key's first part is a name, not its domain: `users.ban` is in `social`, because
+banning is moderation.
+
+A permission can also be **restricted**. Tiers and domains never match a restricted key; only a rule that grants
+everything, or one that names the key in its include list, does:
+
+* `super_admin`: role management (`admin.manage_roles`, `admin.assign_roles`, `roles.*`), view-only
+  impersonation, rolling back transactions, system mail to everyone, maintenance mode and zone restarts.
+* `entitlement`: `account.signature`, the Signature tier account features. It is not a staff power; every account
+  has it through the Player role.
+
+In all there are 105 permissions: 24 `read`, 9 `assist`, 24 `character`, 14 `economy`, 12 `world` and 22 `admin`.
+
+## Roles are rules
+
+A role is a rule, stored on the role (`roles.rule`, a JSON map) and evaluated by `BezgelorDb.Authorization.Rules`:
+
+* `tiers`: the tiers it gets in every domain;
+* `domains`: the domains it gets at every tier;
+* `include`: keys it gets whatever the tiers and domains say (the only way, short of `all`, to give a restricted
+  key);
+* `exclude`: keys it never gets; an exclude beats everything;
+* `all`: everything, restricted keys included.
+
+A key is in the role's effective set when its tier or its domain is in the rule (and it is not restricted), or it
+is included, and it is not excluded.
+
+The server seeds six roles. They are protected (they cannot be deleted, and the portal shows their rule without
+editing it):
+
+| Role | Rule | Permissions |
+|---|---|---|
+| Player | include `account.signature` | 1 |
+| Moderator | tier `read`, domain `social` | 34 |
+| Game Master | tiers `read`, `assist`, `character` | 57 |
+| Senior GM | tiers `read`, `assist`, `character`, `economy`, `world` | 80 |
+| Admin | all six tiers | 94 |
+| Super Admin | all | 105 |
+
+So a Moderator can look at everything and do everything in the social domain (mute, kick, ban, chat logs,
+announcements, bug reports and player memories), but cannot teleport. A Game Master can teleport, revive, set
+levels and run quests, but cannot create currency or items or change the world. A Senior GM can. An Admin can do
+everything except manage roles and the few super-admin switches.
+
+## Where the keys are checked
+
+* **Chat commands.** `BezgelorWorld.CommandPermissions` names the key of every verb the chat handler dispatches
+  and of the forms that need another one (`/c death` is `read`, `/c death revive` is `assist`, `/c death mode` is
+  `world`). A verb's default is its most powerful key, so a new or misspelt sub-command never needs less than the
+  rest. `ClientChatHandler.access/2` checks the key; the forms anyone may use (the player commands, `/c bank`,
+  `/c bank buyslot`, `/c durability`, `/c bindpoint`) need none. Keys are checked when the command is typed, so a
+  new role works at once.
+* **Admin pages.** `BezgelorPortalWeb.AdminPages` names the key each route under `/admin` needs (a page with tabs
+  can take any of several keys); the `:require_admin_page` hook enforces it. Any staff permission (every key but
+  the entitlement) opens the panel itself. The pages check their finer actions (a teleport button,
+  `characters.teleport`) against the same keys.
+* Both tables name keys from the registry; a key that is not declared fails the compile.
+
+The development switch `config :bezgelor_world, gm_commands_for_all: true` still lets every account run every
+command, in development only; a release refuses to start with it on (`BezgelorWorld.GmGuard`).
+
+## Adding a permission
+
+1. Declare it in `BezgelorDb.Authorization.Registry`: key, domain, tier, description (and `:super_admin` if only
+   the Super Admin should have it).
+2. Name it where it is checked: a form in `BezgelorWorld.CommandPermissions`, a page in
+   `BezgelorPortalWeb.AdminPages`, or the page's own check.
+3. Document a new command in `docs/community/self-hosting/admin-commands.md`, with its permission.
+
+Nothing else: at the next boot (or `BezgelorDb.Release.seed/0`) the permission is written to the database and every
+role whose rule matches its tier or domain gets it. Tests fail when a dispatched command or an admin route has no
+declared key, when a key the portal checks is not declared, or when the command reference shows a different key
+from the registry.
+
+## Seeding and boot
+
+`BezgelorDb.Authorization.Sync` writes the registry and the rules to the database:
+
+1. every declared permission is upserted, with its domain as the `category`;
+2. the six built-in roles are created or brought up to date (description, protected, rule);
+3. every role with a rule gets exactly its effective permissions in `role_permissions` (only the differences are
+   written).
+
+`priv/repo/seeds/permissions.exs` and `roles.exs` (and so `BezgelorDb.Release.seed/0`, which every deploy runs)
+call it, and a task started with `bezgelor_db` runs it at every boot, so a new permission reaches the roles
+without a seed run. `config :bezgelor_db, sync_permissions_at_boot: false` turns the boot task off (the tests do).
+Both are idempotent. Permission checks still read `role_permissions`, so a check is one query.
+
+## The audit log
+
+Every privileged chat command, run or refused, is written to the admin audit log (`admin_audit_log`, the table the
+portal's own actions already use) by `BezgelorDb.Authorization.log_gm_command/2`:
+
+* `admin_account_id`: who typed it;
+* `action`: `gm_command.<verb>` (`gm_command.teleport` for `/c tp`);
+* `target_type` and `target_id`: `character` and the character that typed it;
+* `details`: the command line, its arguments, the character's name, the permission it needs, how it came
+  (`chat` or `slash`) and the outcome: `ran`, `denied` or `failed` (it raised).
+
+The Audit Log page (`/admin/audit-log`, filter `gm_command.*`) shows them to anyone with
+`admin.view_audit_log`, which is `read`: moderators and game masters can see what the staff did. Exporting needs
+`admin.export_audit_log` (`admin`). Commands let through only by the development switch are not audited (everyone
+is an administrator there), and neither are the public forms. The event stream keeps its own `gm.command` event
+(the verb only, never the arguments, and whether it was allowed).
+
+The audit log was chosen over the event stream because it is where the portal's own GM actions already are, with
+the arguments: the event stream deliberately records no command arguments.
+
+## Migration from the roles before
+
+Before this, one key, `characters.teleport`, gated every chat command, and the four seeded roles (Player,
+Moderator, Admin, Super Admin) were hand-written lists in `roles.exs`. The `20261025090000_add_role_rule`
+migration adds `roles.rule`; the next seed (or boot):
+
+* gives the four roles their rules, adds Game Master and Senior GM, and rewrites each role's permissions from its
+  rule. Who holds which role does not change.
+* re-files the permissions under their domains (the `category` column) and adds the new keys (`quests.modify`,
+  `characters.revive`, `characters.kill`, `characters.set_resources`, `characters.manage_challenges`,
+  `instances.enter`, `matching.queue`, `loot.pinata`, `world.scripts`, `world.creatures`, `world.death_rules`,
+  `economy.grant_rewards`, `accounts.grant_entitlements`, `users.delete`, `users.restore`).
+* leaves a role made by hand on the portal (no rule) with its list. Editing it on the portal turns the list into
+  the rule's include list.
+
+What changes for people:
+
+* An **Admin** keeps every command, and gains the `pvp`, event stream debug and export, log level and audit export
+  keys, which the old list left out; role management stays with the Super Admin.
+* A **Moderator** gains the `read` keys it lacked and the social domain's `bugs.manage`, `memories.review`,
+  `pvp.*`; it still has no chat commands but the read-only forms.
+* An account that had `characters.teleport` through a custom role now has only the teleport commands (and
+  `/c house` travel), not every command. Give it Game Master, or add keys to its rule.
+* Admin pages that any staff member could open now need their own key (the one the sidebar already used).

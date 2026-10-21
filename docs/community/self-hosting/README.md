@@ -113,10 +113,12 @@ In the shell that `./scripts/start.sh` opened, with your account's email:
 BezgelorDb.Release.grant_role("you@example.com", "Super Admin")
 ```
 
-That gives your account every permission, including `characters.teleport`, which the in-game admin commands
-check. The website's admin pages (`/admin`) also ask you to turn on 2-Step Verification first (Settings).
-[Who can use admin commands](admin-commands.md#who-can-use-admin-commands) explains the check, the development
-switch that makes everyone an admin, and how to give the rights to someone else.
+That gives your account every permission: every in-game admin command, every admin page, and giving roles to
+other people. The website's admin pages (`/admin`) also ask you to turn on 2-Step Verification first (Settings).
+For the people who help you run the server, pick a smaller role: **Moderator** (chat, mutes, kicks, bans and
+reports), **Game Master** (helps players: teleports, levels, quests) or **Senior GM** (also currency, items and
+events), or make your own. [Roles and permissions](admin-commands.md#roles-and-permissions) explains the roles,
+how to give one to someone else, how to make your own, and the development switch that makes everyone an admin.
 
 ## Development or a release
 

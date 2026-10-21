@@ -12,6 +12,7 @@ defmodule BezgelorPortalWeb.SelfHostingDocsTest do
                   @repo,
                   "apps/bezgelor_world/lib/bezgelor_world/handler/client_chat_handler.ex"
                 )
+  @reference Path.join(@repo, "docs/community/self-hosting/admin-commands.md")
   @series ~w(self-hosting self-hosting-admin-commands)
 
   test "both pages render as a series in their own group, with menu entries", %{conn: conn} do
@@ -52,7 +53,7 @@ defmodule BezgelorPortalWeb.SelfHostingDocsTest do
     html = CommunityDocs.page("self-hosting-admin-commands").html
     source = File.read!(@chat_handler)
 
-    [_, body] = String.split(source, "def command(line, state) do", parts: 2)
+    [_, body] = String.split(source, "defp dispatch(parts, state) do", parts: 2)
     [dispatch | _] = String.split(body, ~s(["help" | _]), parts: 2)
 
     single =
@@ -91,6 +92,67 @@ defmodule BezgelorPortalWeb.SelfHostingDocsTest do
     assert html =~ "gm_commands_for_all"
   end
 
+  # A command table row: `/c ...` in the first cell, its permission in the second.
+  defp documented_rows do
+    for line <- @reference |> File.read!() |> String.split("\n"),
+        String.starts_with?(line, "| `/c "),
+        do:
+          line
+          |> String.trim_trailing("|")
+          |> String.split(" | ")
+          |> Enum.map(&String.trim(&1, "| "))
+  end
+
+  # The words of a documented form, with a stand-in for each <value> and the [optional] parts left out.
+  defp form_words("`/c " <> rest) do
+    rest
+    |> String.trim_trailing("`")
+    |> String.replace(~r/<[^>]*>/, "x")
+    |> String.replace(~r/\[[^\]]*\]/, "")
+    |> String.split()
+  end
+
+  test "every documented command shows its permission, the one the registry gives it" do
+    rows = documented_rows()
+    assert length(rows) > 150
+
+    for [command, permission | _] <- rows do
+      expected =
+        case BezgelorWorld.CommandPermissions.required(form_words(command)) do
+          :public -> "anyone"
+          key when is_binary(key) -> "`#{key}`"
+          other -> flunk("#{command} is documented, but the registry says #{inspect(other)}")
+        end
+
+      assert permission == expected,
+             "#{command} is documented as needing #{permission}; BezgelorWorld.CommandPermissions says #{expected}"
+
+      if expected != "anyone" do
+        assert BezgelorDb.Authorization.Registry.declared?(String.trim(expected, "`"))
+      end
+    end
+
+    # Every verb with an entry is documented (the player commands are in the player guide).
+    documented = MapSet.new(rows, fn [command | _] -> hd(form_words(command)) end)
+    player = BezgelorWorld.PlayerCommands.verbs() ++ ~w(help)
+
+    for {verb, _, _} <- BezgelorWorld.CommandPermissions.commands(), verb not in player do
+      assert MapSet.member?(documented, verb),
+             "/c #{verb} has no row in the admin command reference"
+    end
+  end
+
+  test "the roles section names the tiers and every built-in role", %{conn: _conn} do
+    html = CommunityDocs.page("self-hosting-admin-commands").html
+    assert html =~ ~s(id="roles-and-permissions")
+
+    for tier <- BezgelorDb.Authorization.Registry.tiers(),
+        do: assert(html =~ ~s(<code class="inline">#{tier}</code>), tier)
+
+    for %{name: name} <- BezgelorDb.Authorization.Rules.builtin(),
+        do: assert(html =~ "<strong>#{name}</strong>", name)
+  end
+
   test "links go to the player guide and the repository; named files exist", %{conn: _conn} do
     running = CommunityDocs.page("self-hosting").html
     commands = CommunityDocs.page("self-hosting-admin-commands").html
@@ -99,7 +161,7 @@ defmodule BezgelorPortalWeb.SelfHostingDocsTest do
     assert commands =~ ~s(href="/community/docs/self-hosting#development-or-a-release")
 
     assert running =~
-             ~s(href="/community/docs/self-hosting-admin-commands#who-can-use-admin-commands")
+             ~s(href="/community/docs/self-hosting-admin-commands#roles-and-permissions")
 
     assert running =~ "https://github.com/jrimmer/bezgelor/blob/main/tools/extract/README.md"
     assert running =~ "https://github.com/jrimmer/bezgelor/blob/main/docs/deploy/README.md"

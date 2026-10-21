@@ -37,7 +37,8 @@ defmodule BezgelorDb.Release do
   end
 
   @doc """
-  The idempotent production seeds: the permissions and roles (`priv/repo/seeds/`) and this
+  The idempotent production seeds: the permissions and roles (`priv/repo/seeds/`, through
+  `BezgelorDb.Authorization.Sync`; docs/design/roles-and-permissions.md) and this
   server's realm row, whose address and port come from the world server's configuration
   (`WORLD_PUBLIC_ADDRESS`, `WORLD_PORT`, `REALM_ID`, `REALM_NAME`). Unlike `priv/repo/seeds.exs`
   it adds no second (test) realm, which would show players an unreachable realm.
@@ -63,9 +64,10 @@ defmodule BezgelorDb.Release do
   end
 
   @doc """
-  Give the account with `email` the role `role_name` ("Player", "Moderator", "Admin" or
-  "Super Admin"; see `priv/repo/seeds/roles.exs`). Used once for the first administrator after
-  they have signed up on the website.
+  Give the account with `email` the role `role_name` (a built-in role: "Player", "Moderator",
+  "Game Master", "Senior GM", "Admin" or "Super Admin", see `BezgelorDb.Authorization.Rules`; or
+  one made on the website). Used once for the first administrator after they have signed up on the
+  website.
   """
   @spec grant_role(String.t(), String.t()) :: :ok | {:error, term()}
   def grant_role(email, role_name) do
