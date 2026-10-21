@@ -5610,17 +5610,18 @@
   "quest_objectives": {
     "10": {
       "errors": [],
-      "handled": 33,
+      "handled": 32,
       "routes": {
-        "event": 22,
+        "event": 21,
         "undriven": 11
       },
       "rows": 52,
-      "unhandled_count": 19,
+      "unhandled_count": 20,
       "unhandled_sample": [
         6217,
         7784,
         9007,
+        10392,
         12869,
         17738,
         17767,
@@ -5657,24 +5658,28 @@
     },
     "12": {
       "errors": [],
-      "handled": 1154,
+      "handled": 1127,
       "routes": {
-        "event": 1093,
+        "event": 1066,
         "location": 5,
         "spell_effect": 56
       },
       "rows": 1187,
-      "unhandled_count": 33,
+      "unhandled_count": 60,
       "unhandled_sample": [
         2880,
         3460,
         3612,
+        3632,
         3738,
         3777,
         3805,
         3970,
+        4481,
+        5236,
         5808,
         6094,
+        6202,
         6251,
         6252,
         6253,
@@ -5686,11 +5691,7 @@
         6273,
         6274,
         6831,
-        7344,
-        7345,
-        7346,
-        7347,
-        7348
+        6913
       ]
     },
     "13": {
@@ -5705,26 +5706,33 @@
     },
     "14": {
       "errors": [],
-      "handled": 414,
+      "handled": 407,
       "routes": {
-        "event": 409,
+        "event": 402,
         "spell_effect": 1,
         "undriven": 4
       },
       "rows": 426,
-      "unhandled_count": 12,
+      "unhandled_count": 19,
       "unhandled_sample": [
         1915,
         2889,
         2901,
         3801,
+        4478,
         5316,
         6080,
         6095,
         6298,
         6428,
+        7032,
         8559,
+        12698,
+        13987,
+        15894,
+        15895,
         15952,
+        16307,
         18154
       ]
     },
@@ -5884,18 +5892,21 @@
     },
     "23": {
       "errors": [],
-      "handled": 92,
+      "handled": 89,
       "routes": {
-        "event": 84,
+        "event": 81,
         "spell_effect": 8
       },
       "rows": 96,
-      "unhandled_count": 4,
+      "unhandled_count": 7,
       "unhandled_sample": [
         6653,
         6657,
         8323,
-        9393
+        9393,
+        9819,
+        12978,
+        12979
       ]
     },
     "24": {

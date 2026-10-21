@@ -10,7 +10,7 @@ Statuses: **established** (the client's code or several independent sources agre
 
 | subsystem | values | established | probable | hypothesis | unknown | handled generically | special cases |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Quest objective types | 40 | 8 | 18 | 10 | 4 | 7771 of 10031 (77%) | 1 |
+| Quest objective types | 40 | 8 | 18 | 10 | 4 | 7733 of 10031 (77%) | 1 |
 | Prerequisites | 273 | 28 | 10 | 183 | 52 | 35201 of 49184 (72%) | 0 |
 | Spell effects | 151 | 15 | 33 | 17 | 86 | 116329 of 131010 (89%) | 2 |
 | Public event objectives | 33 | 11 | 16 | 6 | 0 | 1248 of 3703 (34%) | 156 |
@@ -29,8 +29,8 @@ Registry: [`apps/bezgelor_data/priv/semantics/quest_objectives.json`](../../apps
 
 Coverage (data rows our implementation handles generically, from the generalisation test):
 
-* all rows: **7771 of 10031** (77%);
-* rows of established or probable values: **7689 of 9648** (80%);
+* all rows: **7733 of 10031** (77%);
+* rows of established or probable values: **7652 of 9648** (79%);
 * special cases: **1** registered; the lint finds 1 per-id code path in the implementation (0 unlisted).
 
 Handled means our code has a generic route that could complete the row; whether that route is right is what the status says (a hypothesis can be handled by a reading the evidence contradicts).
@@ -43,11 +43,11 @@ Handled means our code has a generic route that could complete the row; whether 
 | 5 | ActivateEntity | probable | 1556 | 68% | `BezgelorWorld.Quest.ObjectiveRules.matches?/3`, `BezgelorWorld.Quest.Info` +2 |
 | 8 | KillTargetGroups | established | 498 | 95% | `BezgelorWorld.Quest.ObjectiveRules.matches?/3`, `BezgelorWorld.Quest.Info.dynamic?/1` |
 | 9 | ActivateEntity2 | probable | 18 | 94% | `BezgelorWorld.Quest.ObjectiveRules.matches?/3` |
-| 10 | Unknown10 | hypothesis | 52 | 63% | `BezgelorWorld.Quest.ObjectiveRules.matches?/3` |
+| 10 | Unknown10 | hypothesis | 52 | 62% | `BezgelorWorld.Quest.ObjectiveRules.matches?/3` |
 | 11 | SpellSuccess | probable | 128 | 97% | `BezgelorWorld.Zone.PlayerQuests.spell_succeeded/4`, `BezgelorWorld.Quest.Abilities` |
-| 12 | SucceedCSI | established | 1187 | 97% | `BezgelorWorld.Quest.ObjectiveRules.matches?/3`, `BezgelorWorld.Tutorial` +1 |
+| 12 | SucceedCSI | established | 1187 | 95% | `BezgelorWorld.Quest.ObjectiveRules.matches?/3`, `BezgelorWorld.Tutorial` +1 |
 | 13 | SpellSuccess2 | hypothesis | 3 | 100% | `BezgelorWorld.Zone.PlayerQuests.spell_succeeded/4`, `BezgelorWorld.Quest.Abilities` |
-| 14 | ActivateTargetGroupChecklist | probable | 426 | 97% | `BezgelorWorld.Quest.ObjectiveRules.matches?/3` |
+| 14 | ActivateTargetGroupChecklist | probable | 426 | 96% | `BezgelorWorld.Quest.ObjectiveRules.matches?/3` |
 | 15 | Unknown15 | hypothesis | 26 | 100% | `BezgelorWorld.Quest.ObjectiveRules.matches?/3`, `BezgelorWorld.Quest.Info.dynamic?/1` |
 | 16 | KillTargetGroup | established | 55 | 82% | `BezgelorWorld.Quest.ObjectiveRules.matches?/3`, `BezgelorWorld.Quest.Info.dynamic?/1` |
 | 17 | EnterZone | established | 199 | 99% | `BezgelorWorld.Zone.PlayerQuests.zone_entered/3`, `BezgelorWorld.Tutorial` |
@@ -56,7 +56,7 @@ Handled means our code has a generic route that could complete the row; whether 
 | 20 | Unknown20 | hypothesis | 11 | 0% |  |
 | 21 | GatheResource | probable | 10 | 90% | `BezgelorWorld.Quest.ObjectiveRules.matches?/3` |
 | 22 | EnterArea | probable | 511 | 99% | `BezgelorWorld.Quest.ObjectiveRules.location_objective?/1`, `BezgelorWorld.Zone.PlayerQuests.moved/3` +1 |
-| 23 | ActivateTargetGroup | established | 96 | 96% | `BezgelorWorld.Quest.ObjectiveRules.matches?/3` |
+| 23 | ActivateTargetGroup | established | 96 | 93% | `BezgelorWorld.Quest.ObjectiveRules.matches?/3` |
 | 24 | CompleteQuest | established | 39 | 100% | `BezgelorWorld.Zone.PlayerQuests` |
 | 25 | CompleteEvent | probable | 152 | 100% | `BezgelorWorld.Zone.PublicEvents`, `BezgelorWorld.Quest.ObjectiveRules.event_stand_in?/1` +2 |
 | 27 | Unknown27 | unknown | 1 | 0% |  |
@@ -89,14 +89,14 @@ Handled means our code has a generic route that could complete the row; whether 
 | 8 | KillTargetGroups | 27 of 498 | 0 | 1891, 4112, 4183, 4187, 4189, 4191, 4220, 7656 |
 | 9 | ActivateEntity2 | 1 of 18 | 0 | 2365 |
 | 11 | SpellSuccess | 4 of 128 | 0 | 9882, 15816, 16525, 16577 |
-| 12 | SucceedCSI | 33 of 1187 | 0 | 2880, 3460, 3612, 3738, 3777, 3805, 3970, 5808 |
-| 14 | ActivateTargetGroupChecklist | 12 of 426 | 0 | 1915, 2889, 2901, 3801, 5316, 6080, 6095, 6298 |
+| 12 | SucceedCSI | 60 of 1187 | 0 | 2880, 3460, 3612, 3632, 3738, 3777, 3805, 3970 |
+| 14 | ActivateTargetGroupChecklist | 19 of 426 | 0 | 1915, 2889, 2901, 3801, 4478, 5316, 6080, 6095 |
 | 16 | KillTargetGroup | 10 of 55 | 0 | 1892, 3791, 4497, 4499, 4501, 4973, 5905, 6135 |
 | 17 | EnterZone | 1 of 199 | 0 | 6375 |
 | 18 | TalkToTargetGroup | 3 of 35 | 0 | 3673, 4061, 13114 |
 | 21 | GatheResource | 1 of 10 | 0 | 8774 |
 | 22 | EnterArea | 3 of 511 | 0 | 6652, 6656, 13975 |
-| 23 | ActivateTargetGroup | 4 of 96 | 0 | 6653, 6657, 8323, 9393 |
+| 23 | ActivateTargetGroup | 7 of 96 | 0 | 6653, 6657, 8323, 9393, 9819, 12978, 12979 |
 | 32 | VirtualCollect | 116 of 709 | 0 | 6807, 8037, 8584, 8832, 9554, 10046, 10078, 12626 |
 | 33 | CraftSchematic | 141 of 215 | 0 | 8054, 8055, 8056, 8057, 8058, 8059, 8062, 8063 |
 | 38 | ObtainSchematic | 972 of 2520 | 0 | 10615, 10616, 10617, 10618, 10619, 10620, 10621, 10622 |

@@ -120,11 +120,29 @@ defmodule BezgelorWorld.Sweep.Semantics do
 
     if Enum.any?(candidates, fn c ->
          groups = Relations.target_groups(c)
-         Enum.any?([:kill, :activate, :interact], &ObjectiveRules.matches?(o, {&1, c}, groups))
+
+         Enum.any?(
+           [:kill, :activate, :interact],
+           &(possible?(&1, c) and ObjectiveRules.matches?(o, {&1, c}, groups))
+         )
        end),
        do: :event
   end
 
+  # Whether a player can cause the event on the creature. An inert unit (no activate spell, no
+  # activation prompt, no auto attack: `ObjectiveRules.inert_scenery?/1`) has nothing to press or
+  # cast at, so it is activated only by passing through it, when an objective says so
+  # (`ObjectiveRules.pass_through_unit?/1`), or, a harvest node (Creature2 CreationTypeEnum 5), by
+  # gathering it (`BezgelorWorld.Zone.Harvest`). Before bez-ie6 the zone credited every inert unit
+  # a player came near, and this counted all of them.
+  @harvest_node 5
+
+  defp possible?(:activate, c) do
+    not ObjectiveRules.inert_scenery?(c) or ObjectiveRules.pass_through_unit?(c) or
+      match?({:ok, %{CreationTypeEnum: @harvest_node}}, Store.get_creature_full(c))
+  end
+
+  defp possible?(_kind, _c), do: true
 
   # A unit with every key the evaluator reads.
   def full_unit do
