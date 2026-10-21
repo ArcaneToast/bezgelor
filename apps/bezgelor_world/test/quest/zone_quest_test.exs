@@ -453,9 +453,10 @@ defmodule BezgelorWorld.Quest.ZoneQuestTest do
     refute conn in BezgelorWorld.CreatureViewers.viewers(mine)
 
     # bez-n4e: F-spamming the same mine credits nothing further (still 1/3).
+    # (Past the 2 s cast of the press that is left.)
     Instance.activate_unit(zone, guid, mine)
     Instance.activate_unit(zone, guid, mine)
-    refute_receive {:sent, :server_quest_objective_update, _}, 200
+    refute_receive {:sent, :server_quest_objective_update, _}, 2_500
 
     assert %{quests: %{5593 => %{state: 1, objectives: [1, 0]}}} = MemoryStore.dump(@character_id)
 
@@ -464,7 +465,7 @@ defmodule BezgelorWorld.Quest.ZoneQuestTest do
     Instance.activate_unit(zone, guid, other)
 
     assert %{quest_id: 5593, index: 0, completed: 2} =
-             receive_packet(:server_quest_objective_update)
+             receive_packet(:server_quest_objective_update, 4_000)
 
     drain_and_check()
   end
