@@ -1730,19 +1730,26 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   `quest/communicator.ex` (`in_progress_deliveries/3`), `zone/player_quests.ex`
   (`mention_missed_calls/3`), `zone/quest_commands.ex`. Status: designed
   (a tester command).
-- **Flag-0x400 quests that no call delivers are left undelivered: 8944, 7016,
-  3618 and 3664** (in levels 1-15). The server sends no Mention for them, so a
-  real client's giver offers none of them. Only a call, ServerQuestStateChange
-  or ServerQuestInit sets a quest Mentioned in the client (FUN_1405fbdc0 and
-  its five callers), and no client table delivers these four. 8944 "Ability
-  Training 101" (the M.A.C. at Settler's Reach) came from a Northern Wilds
-  call in retail (Jabbithole: "Started by: Call in Northern Wilds"), and our
-  client has no such row; its three siblings 9018, 9034 and 9166 each have
-  one. 7016, 3618 and 3664 have no text in the client and are taken to be cut
-  content. What retail's final servers did for 8944 is not known. Basis:
-  docs/research/2026-10-10-quest-objectives.md, "Flag-0x400 quests that no
-  call delivers". Where: nothing is built; `quest/client_activation.ex` models
-  the gate. Status: guess (8944's route, and that the other three were cut).
+- **8944 "Ability Training 101" is Mentioned by a designed call** (an Exile of level 4 or more in Northern Wilds,
+  WorldZone 35, who does not have the quest). Its Quest2 flag 0x400 hides it at its giver (the M.A.C. 54658 at
+  Settler's Reach) until the client holds it as Mentioned. Retail Mentioned it with a Northern Wilds call
+  (Jabbithole: "Started by: Call in Northern Wilds"), and our client has no such row (ID 5109, between 5108 and
+  5110, is missing); its three siblings 9018, 9034 and 9166 each have one (5110, 5130, 5417). The server now
+  does what that call did: `designed_calls.json` holds the record, with the fields of a CommunicatorMessages row
+  modelled on 5417 (WorldZone, level 4, the quest not yet taken, Exile), and the server sends
+  ServerQuestStateChange Mentioned and stores it, so a relog's ServerQuestInit carries it. It is checked on zone
+  entry, level up and every quest change, and rings once. The quest's own Prerequisite 6232 ("level < 1") is not
+  read for a designed call, as a Mentioned quest is taken without it. The zone and the level are a guess, and the
+  owner can remove the record at any time (decision 2026-10-21). Basis: the record's `basis`,
+  docs/research/2026-10-10-quest-objectives.md, "Flag-0x400 quests that no call delivers". Where:
+  `quest/designed_calls.ex`, `zone/player_quests.ex` (`designed_calls/2`), `zone/instance.ex`
+  (`update_quests`). Status: guess (8944's zone and level).
+- **Flag-0x400 quests that no call delivers are left undelivered: 7016, 3618 and 3664** (in levels 1-15). The
+  server sends no Mention for them, so a real client's giver offers none of them. Only a call,
+  ServerQuestStateChange or ServerQuestInit sets a quest Mentioned in the client (FUN_1405fbdc0 and its five
+  callers), and no client table delivers these three; they have no text in the client and are taken to be cut
+  content. Basis: docs/research/2026-10-10-quest-objectives.md, "Flag-0x400 quests that no call delivers".
+  Where: nothing is built; `quest/client_activation.ex` models the gate. Status: guess (that they were cut).
 - **ServerQuestInit goes out with the login map entry, right after
   ServerPlayerCreate** (NexusForever's place in SendPacketsAfterAddToMap), not
   after ClientEnteredWorld: the client rings communicator calls from the quest

@@ -320,6 +320,10 @@ What the data and the archives say about each quest:
   - Without the row, neither the client nor a server-started
     ServerCommunicatorMessage can ring it: the handler (0x14043b7b0) plays
     only rows the client has.
+  - The server rings the call itself: `designed_calls.json` holds a record
+    modelled on 5417 (Northern Wilds, level 4, the quest not yet taken, Exile)
+    and the server sends ServerQuestStateChange Mentioned (a guess; the owner
+    may remove it).
 - **7016, 3618 and 3664 have no text.** Their titles (293353, 109614,
   113256) and every other text id they carry have no string in the client's
   en-US language file. Jabbithole has no page for them.

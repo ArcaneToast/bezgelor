@@ -54,6 +54,12 @@
     "areas"
    ]
   },
+  "designed_calls.json": {
+   "area": "Quests: Designed calls",
+   "sections": [
+    "calls"
+   ]
+  },
   "quest_starter_drops.json": {
    "area": "Quests: Starter item drops",
    "sections": [

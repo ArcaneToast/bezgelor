@@ -4696,6 +4696,10 @@ defmodule BezgelorWorld.Zone.Instance do
           {:arity, 2} -> fun.(info, entity)
         end
 
+      # Designed calls: the zone, the level or a quest changed.
+      {info, designed} = PlayerQuests.designed_calls(info)
+      outbound = outbound ++ designed
+
       level = Map.get(info.character, :level) || entity.level
       old_quests = get_in(state.player_info, [guid, :quests])
 

@@ -23,7 +23,7 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   }
 
   alias BezgelorWorld.Inventory
-  alias BezgelorWorld.Quest.{Abilities, Communicator, EarlyCalls, Experience, Info, ObjectiveRules, QuestLog, Relations, Store}
+  alias BezgelorWorld.Quest.{Abilities, Communicator, DesignedCalls, EarlyCalls, Experience, Info, ObjectiveRules, QuestLog, Relations, Store}
   alias BezgelorWorld.Spell.{PlayerProperties, Prerequisite, Unit}
 
   require Logger
@@ -618,7 +618,46 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
         player(%ServerCommunicatorMessage{communicator_messages_id: id, check_conditions: true})
       end
 
-    {Map.put(info, :rung_calls, MapSet.union(rung, MapSet.new(ids))), out ++ calls}
+    info = Map.put(info, :rung_calls, MapSet.union(rung, MapSet.new(ids)))
+    {info, mentions} = designed_calls(Map.put(info, :world_zone_id, zone_id), Map.get(ctx, :unit, %{}))
+
+    {info, out ++ calls ++ mentions}
+  end
+
+  @doc """
+  Ring the designed calls (`BezgelorWorld.Quest.DesignedCalls`) the player now meets: each quest they
+  deliver is Mentioned as a ClientCommunicatorAction would make it (`QuestLog.mention/2`: stored, and
+  sent as ServerQuestStateChange), so its giver offers it now and after a relog. The player's WorldZone
+  is the one the last ClientZoneChange set (`:world_zone_id`). Checked on zone entry, and after every
+  quest change and level up; once Mentioned (or taken) the record's own quest condition fails, so a
+  call rings once. `unit` is the player's spell unit (the delivered quests' prerequisites read it).
+  """
+  @spec designed_calls(map(), map()) :: {map(), outbound()}
+  def designed_calls(info, unit \\ %{}) do
+    case Map.get(info, :world_zone_id) do
+      zone when is_integer(zone) and zone > 0 ->
+        zones = zone_and_parents(zone)
+
+        Enum.reduce(DesignedCalls.all(), {info, []}, fn call, {info, out} ->
+          # Cheap checks first: this runs after every quest change of every player.
+          player =
+            if QuestLog.quest_state(log(info), call.questIdDelivered) == nil,
+              do: info |> designed_player(unit) |> Map.put(:zones, zones)
+
+          if player && Communicator.meets?(call, player) do
+            quest_id = call.questIdDelivered
+            {info, more} = run(info, :mention, quest_id, QuestLog.mention(log(info), quest_id))
+            Logger.info("[Quest] Character #{Map.get(info.character, :id)} designed call #{call.id}: #{quest_id} Mentioned")
+            emit(info, :communicator_call, %{call_id: call.id, world_zone_id: zone})
+            {info, out ++ more}
+          else
+            {info, out}
+          end
+        end)
+
+      _ ->
+        {info, []}
+    end
   end
 
   @doc """
@@ -967,6 +1006,27 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
       with nil <- QuestLog.quest_state(log, quest_id),
            {:ok, info_q} <- Info.get(quest_id) do
         QuestLog.meets_prerequisites?(log, info_q, player)
+      else
+        _ -> false
+      end
+    end
+
+    Map.put(player, :deliverable?, deliverable?)
+  end
+
+  # The player for a designed call. The delivered quest's own Prerequisite row is not read: a
+  # Mentioned quest is taken without it (`QuestLog.accept/3`), and the quest a call exists for may carry
+  # one no player meets (8944's 6232 reads "level < 1"); its faction, race, class, level, prerequisite
+  # quests and exclusions still are.
+  defp designed_player(info, unit) do
+    player = communicator_player(info, unit)
+    log = log(info)
+    open = %{player | meets_prerequisite: fn _ -> true end}
+
+    deliverable? = fn quest_id ->
+      with nil <- QuestLog.quest_state(log, quest_id),
+           {:ok, info_q} <- Info.get(quest_id) do
+        QuestLog.meets_prerequisites?(log, info_q, open)
       else
         _ -> false
       end
