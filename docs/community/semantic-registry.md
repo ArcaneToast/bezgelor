@@ -12,7 +12,7 @@ Statuses: **established** (the client's code or several independent sources agre
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Quest objective types | 40 | 8 | 18 | 10 | 4 | 7771 of 10031 (77%) | 1 |
 | Prerequisites | 273 | 28 | 10 | 183 | 52 | 35201 of 49184 (72%) | 0 |
-| Spell effects | 151 | 15 | 33 | 17 | 86 | 116671 of 131010 (89%) | 2 |
+| Spell effects | 151 | 15 | 33 | 17 | 86 | 116329 of 131010 (89%) | 2 |
 | Public event objectives | 33 | 11 | 16 | 6 | 0 | 1248 of 3703 (34%) | 156 |
 | Creature default properties (max health) | 2 | 2 | 0 | 0 | 0 | 8616 of 8734 (99%) | 0 |
 
@@ -439,8 +439,8 @@ Registry: [`apps/bezgelor_data/priv/semantics/spell_effects.json`](../../apps/be
 
 Coverage (data rows our implementation handles generically, from the generalisation test):
 
-* all rows: **116671 of 131010** (89%);
-* rows of established or probable values: **106422 of 111638** (95%);
+* all rows: **116329 of 131010** (89%);
+* rows of established or probable values: **106091 of 111638** (95%);
 * special cases: **2** registered; the lint finds 2 per-id code paths in the implementation (0 unlisted).
 
 Handled means our code has a generic route that could complete the row; whether that route is right is what the status says (a hypothesis can be handled by a reading the evidence contradicts).
@@ -458,14 +458,14 @@ Handled means our code has a generic route that could complete the row; whether 
 | 8 | Damage | established | 29445 | 100% | `BezgelorWorld.Spell.Caster.run_effect/6`, `BezgelorWorld.Spell.DamageCalculator.calculate/4` +1 |
 | 9 | FactionSet | probable | 186 | 0% |  |
 | 10 | Heal | established | 3098 | 100% | `BezgelorWorld.Spell.SupportEffects.apply/9`, `BezgelorWorld.Spell.DamageCalculator.heal/4` +1 |
-| 11 | UnitPropertyModifier | established | 20105 | 100% | `BezgelorWorld.Spell.AuraEffects`, `BezgelorWorld.Spell.PropertyModifiers` |
+| 11 | UnitPropertyModifier | established | 20105 | 99% | `BezgelorWorld.Spell.AuraEffects`, `BezgelorWorld.Spell.PropertyModifiers` |
 | 12 | DistanceDependentDamage | probable | 10 | 0% | `BezgelorWorld.Spell.DamageCalculator.base_value/3` |
 | 13 | Script | unknown | 104 | 0% |  |
-| 14 | Proc | probable | 3498 | 100% | `BezgelorWorld.Spell.AuraEffects`, `BezgelorWorld.Spell.Procs` |
+| 14 | Proc | probable | 3498 | 99% | `BezgelorWorld.Spell.AuraEffects`, `BezgelorWorld.Spell.Procs` |
 | 15 | UnitStateSet | unknown | 752 | 0% |  |
 | 16 | Resurrect | unknown | 20 | 90% |  |
-| 17 | Fluff | probable | 10790 | 100% | `BezgelorWorld.Spell.SupportEffects`, `BezgelorWorld.Spell.AuraEffects` |
-| 18 | Scale | hypothesis | 531 | 100% | `BezgelorWorld.Spell.AuraEffects` |
+| 17 | Fluff | probable | 10790 | 99% | `BezgelorWorld.Spell.SupportEffects`, `BezgelorWorld.Spell.AuraEffects` |
+| 18 | Scale | hypothesis | 531 | 99% | `BezgelorWorld.Spell.AuraEffects` |
 | 19 | ProxyLinearAE | probable | 521 | 0% | `BezgelorWorld.Spell.EffectCoverage.closure/1` |
 | 20 | UnlockActionBar | probable | 4 | 100% | `BezgelorWorld.Zone.SpecHooks` |
 | 21 | SummonCreature | probable | 1951 | 0% |  |
@@ -497,7 +497,7 @@ Handled means our code has a generic route that could complete the row; whether 
 | 49 | CraftItem | unknown | 1 | 0% |  |
 | 50 | RewardPropertyModifier | probable | 197 | 0% | `BezgelorWorld.Account.EntitlementEffects`, `BezgelorWorld.Housing.Buffs` |
 | 51 | SpellForceRemoveChanneled | unknown | 175 | 0% |  |
-| 52 | ModifyInterruptArmor | probable | 38 | 100% | `BezgelorWorld.Spell.AuraEffects`, `BezgelorWorld.Spell.InterruptArmor` |
+| 52 | ModifyInterruptArmor | probable | 38 | 87% | `BezgelorWorld.Spell.AuraEffects`, `BezgelorWorld.Spell.InterruptArmor` |
 | 53 | SpellDispel | hypothesis | 168 | 100% | `BezgelorWorld.Spell.AuraEffects` |
 | 55 | ModifySpell | unknown | 255 | 0% |  |
 | 56 | ModifySpellEffect | unknown | 82 | 0% |  |
@@ -512,7 +512,7 @@ Handled means our code has a generic route that could complete the row; whether 
 | 67 | TitleRevoke | unknown | 1 | 0% |  |
 | 68 | VendorPriceModifier | unknown | 3 | 0% |  |
 | 69 | ApplyLASChanges | unknown | 1 | 0% |  |
-| 71 | FacilityModification | hypothesis | 771 | 64% | `BezgelorWorld.Spell.AuraEffects` |
+| 71 | FacilityModification | hypothesis | 771 | 63% | `BezgelorWorld.Spell.AuraEffects` |
 | 73 | ModifySpellCooldown | probable | 522 | 93% | `BezgelorWorld.Spell.SupportEffects` |
 | 75 | ChangeIcon | unknown | 23 | 0% |  |
 | 76 | ItemVisualSwap | hypothesis | 1542 | 0% |  |
@@ -533,7 +533,7 @@ Handled means our code has a generic route that could complete the row; whether 
 | 92 | AchievementAdvance | probable | 48 | 0% |  |
 | 93 | PathXpModify | unknown | 5 | 0% |  |
 | 94 | ProxyChannelVariableTime | probable | 86 | 0% | `BezgelorWorld.Spell.EffectCoverage.closure/1` |
-| 95 | FullScreenEffect | probable | 136 | 100% | `BezgelorWorld.Spell.AuraEffects.apply/7`, `BezgelorWorld.Spell.EffectCoverage.outcome/1` |
+| 95 | FullScreenEffect | probable | 136 | 99% | `BezgelorWorld.Spell.AuraEffects.apply/7`, `BezgelorWorld.Spell.EffectCoverage.outcome/1` |
 | 96 | ProxyRandomExclusive | probable | 195 | 100% | `BezgelorWorld.Spell.SupportEffects` |
 | 97 | DespawnUnit | probable | 855 | 62% | `BezgelorWorld.Spell.UnitEffects.actions/2`, `BezgelorWorld.Zone.Instance.apply_state_action/3` +1 |
 | 98 | SummonPet | hypothesis | 152 | 95% | `BezgelorWorld.Spell.AuraEffects`, `BezgelorWorld.Zone.Pets` |
@@ -547,11 +547,11 @@ Handled means our code has a generic route that could complete the row; whether 
 | 109 | RestedXpDecorBonus | unknown | 25 | 0% |  |
 | 110 | LearnDyeColor | probable | 223 | 100% | `BezgelorWorld.Zone.AppearanceHooks` |
 | 111 | PetCastSpell | probable | 191 | 0% | `BezgelorWorld.Spell.EffectCoverage.closure/1` |
-| 112 | DisguiseOutfit | hypothesis | 358 | 99% | `BezgelorWorld.Spell.AuraEffects` |
+| 112 | DisguiseOutfit | hypothesis | 358 | 98% | `BezgelorWorld.Spell.AuraEffects` |
 | 113 | RewardBuffModifier | unknown | 3 | 0% |  |
 | 116 | HousingEscape | hypothesis | 1 | 100% | `BezgelorWorld.Zone.HousingHooks` |
 | 117 | NPCForceAIMovement | unknown | 1 | 0% |  |
-| 118 | HealShields | established | 262 | 100% | `BezgelorWorld.Spell.SupportEffects.heal_shield_target/6` |
+| 118 | HealShields | established | 262 | 96% | `BezgelorWorld.Spell.SupportEffects.heal_shield_target/6` |
 | 119 | PathMissionIncrement | unknown | 2 | 0% |  |
 | 120 | GrantLevelScaledXP | unknown | 11 | 0% |  |
 | 121 | DelayDeath | unknown | 25 | 0% |  |
@@ -584,7 +584,7 @@ Handled means our code has a generic route that could complete the row; whether 
 
 Types in the client's SpellEffectType enum that no Spell4Effects row uses (17) are in the registry but not in this table.
 
-`EffectCoverage.outcome/1` (the classification telemetry and the portal use) calls 118389 of the 131010 rows handled or visual; the dispatch handles 116671. Where they differ the row's conditions stop it (self-targeted crowd control, damage to oneself, unmodelled ForcedMove kinds) or the classification is broader than the handler.
+`EffectCoverage.outcome/1` (the classification telemetry and the portal use) calls 118389 of the 131010 rows handled or visual; the dispatch handles 116329. Where they differ the row's conditions stop it (self-targeted crowd control, damage to oneself, unmodelled ForcedMove kinds) or the classification is broader than the handler.
 
 ### Per-type data columns: established or probable
 
@@ -637,27 +637,35 @@ Every type's used columns have an entry in the registry (with the data's statist
 
 | effectType | name | unhandled | errors | sample ids |
 |---:|---|---:|---:|---|
+| 1 | VitalModifier | 1 of 2049 | 0 | 147780 |
 | 3 | ForcedMove | 735 of 4645 | 0 | 1536, 1611, 1613, 1615, 1619, 1621, 1623, 1627 |
-| 4 | CCStateSet | 442 of 7185 | 0 | 2087, 2408, 2409, 4199, 4523, 5797, 7533, 7817 |
+| 4 | CCStateSet | 466 of 7185 | 0 | 2087, 2408, 2409, 4199, 4523, 5797, 7533, 7817 |
 | 8 | Damage | 39 of 29445 | 0 | 852, 3138, 6512, 9960, 42958, 48887, 50037, 50097 |
 | 9 | FactionSet | 186 of 186 | 0 | 429, 1323, 1432, 1529, 1766, 2796, 3259, 6741 |
+| 10 | Heal | 1 of 3098 | 0 | 147773 |
+| 11 | UnitPropertyModifier | 163 of 20105 | 0 | 2404, 2405, 2406, 61539, 61540, 61541, 61856, 61858 |
 | 12 | DistanceDependentDamage | 10 of 10 | 0 | 48592, 53306, 53743, 53746, 55227, 55689, 65180, 81233 |
-| 14 | Proc | 10 of 3498 | 0 | 4435, 35478, 53791, 92542, 115276, 117192, 117193, 144096 |
+| 14 | Proc | 31 of 3498 | 0 | 4435, 35478, 53791, 92542, 106000, 115276, 117192, 117193 |
+| 17 | Fluff | 74 of 10790 | 0 | 2272, 2273, 2279, 3848, 47738, 47739, 55557, 83649 |
 | 19 | ProxyLinearAE | 521 of 521 | 0 | 45566, 45567, 45605, 45606, 45607, 45628, 45633, 45635 |
 | 21 | SummonCreature | 1951 of 1951 | 0 | 3008, 3037, 3142, 3147, 3325, 3326, 3587, 3588 |
-| 26 | Proxy | 3 of 16929 | 0 | 56946, 119103, 119104 |
+| 26 | Proxy | 31 of 16929 | 0 | 56946, 91343, 91344, 92627, 102265, 102370, 107666, 112387 |
+| 31 | Disguise | 2 of 544 | 0 | 192730, 224745 |
 | 33 | DistributedDamage | 123 of 123 | 0 | 2581, 2600, 4888, 4896, 5921, 6042, 6043, 6044 |
 | 37 | ReputationModify | 70 of 70 | 0 | 5376, 7484, 7654, 44081, 44805, 45016, 46528, 46530 |
 | 43 | GiveItemToPlayer | 38 of 38 | 0 | 7497, 7816, 36844, 37018, 37019, 45698, 66071, 66204 |
 | 47 | ThreatTransfer | 32 of 32 | 0 | 6520, 6521, 6522, 65067, 67420, 67425, 67853, 70782 |
 | 50 | RewardPropertyModifier | 197 of 197 | 0 | 6131, 6132, 6133, 9719, 9724, 10900, 10934, 10951 |
+| 52 | ModifyInterruptArmor | 5 of 38 | 0 | 125840, 127966, 127967, 127968, 127969 |
 | 65 | Teleport | 1 of 389 | 0 | 15653 |
 | 73 | ModifySpellCooldown | 34 of 522 | 0 | 125955, 125969, 179929, 179932, 192334, 207203, 207204, 207205 |
 | 92 | AchievementAdvance | 48 of 48 | 0 | 125982, 126234, 131694, 133317, 148835, 148840, 148844, 148866 |
 | 94 | ProxyChannelVariableTime | 86 of 86 | 0 | 35137, 48688, 49051, 49052, 49053, 49054, 49055, 49059 |
+| 95 | FullScreenEffect | 2 of 136 | 0 | 176759, 226958 |
 | 97 | DespawnUnit | 328 of 855 | 0 | 51664, 52679, 56929, 64568, 67800, 68292, 68758, 70520 |
 | 107 | SetBusy | 18 of 571 | 0 | 57281, 61306, 74691, 75082, 89986, 90026, 107602, 110632 |
 | 111 | PetCastSpell | 191 of 191 | 0 | 70632, 72575, 72576, 72577, 72578, 72611, 72612, 72613 |
+| 118 | HealShields | 10 of 262 | 0 | 89656, 105816, 127174, 127175, 127176, 127177, 127178, 127179 |
 | 123 | UnlockPetFlair | 3 of 338 | 0 | 217918, 217919, 217920 |
 | 138 | DamageShields | 5 of 5 | 0 | 216605, 216612, 216620, 216649, 217698 |
 | 151 | PersonalDmgHealMod | 145 of 145 | 0 | 209687, 229586, 229593, 229625, 229626, 229627, 229639, 229640 |
@@ -667,7 +675,7 @@ Every type's used columns have an entry in the registry (with the data's statist
 | where | kind | ids | issue |
 |---|---|---|---|
 | `apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex:26` | id list attribute `@links` | 26468, 42148, 25951, 78061 | #238 |
-| `apps/bezgelor_world/lib/bezgelor_world/zone/mounts.ex:59` | id list attribute `@riding_spells` | 52539, 80530 | #238 |
+| `apps/bezgelor_world/lib/bezgelor_world/zone/mounts.ex:61` | id list attribute `@riding_spells` | 52539, 80530 | #238 |
 
 ### Client differential
 
