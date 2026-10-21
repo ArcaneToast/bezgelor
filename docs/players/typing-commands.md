@@ -59,3 +59,20 @@ quest step without typing coordinates.
 
 The answer tells you where you went, for example "To Apprentice Laveka (Celestion, Celestial River)".
 If you are in the same area as more than one match, the nearest one is chosen.
+
+## For testers: taking, skipping and finishing quests
+
+With the same permission, `/c quest` lets you try a quest without playing the ones before it. Name a quest by
+its number or by words from its title. If several quests match, you get a short numbered list; type the same
+command with the number to pick one (for example `/c quest add 2`).
+
+| Type | What it does |
+|---|---|
+| `/c quest add Skeech Incursion` | Gives you the quest now, whatever its earlier quests, level or side. It behaves like a quest you picked up yourself: it appears in your log and tracker. The answer says what it skipped, for example "Skipped: finish 'The Key to Power' first." |
+| `/c quest prep Skeech Incursion` | Marks every earlier quest in its chain as done (no rewards), and nothing else. The quest giver then offers the quest the normal way. The answer lists what it completed and who gives the quest; `/c tp quest 5960` takes you there. |
+| `/c quest complete 5960` | Fills in all the steps of a quest you have, so it is ready to hand in. |
+| `/c quest finish 5960` | Hands the quest in and gives its rewards. If it offers a choice of reward, none is picked. |
+| `/c quest reset 5960` | Takes the quest out of your log and your history, so you can take it again. If the quest log still shows it as done, log out and in once. |
+| `/c quest list` | Your active quests, with their numbers and how far along each one is. |
+
+Everything is saved, so it is all still there after you log out and in.
