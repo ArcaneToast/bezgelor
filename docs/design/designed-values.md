@@ -3252,6 +3252,48 @@ Research and evidence: `docs/research/2026-10-11-social.md`. Tunables are
 - **One instance per zone** for the open world, instance 1. Where:
   `bezgelor_protocol/handler/world_entry_handler.ex`. Status: designed.
 
+## Persistence: the client first, the database after (bez-7pn)
+
+- **Loot, loot credits, supply-satchel materials, experience (character and
+  path), path missions and quest progress are written behind:** the zone tells the client once its in-memory
+  state has changed and queues the write on the character's writer, one
+  process per character that runs that character's writes in order. A slow
+  disk (2026-10-20: single writes 0.4-2.6 s, loot 7 s late) then delays the
+  database, not the player. NexusForever keeps characters in memory and saves
+  them on a timer; ours is per change, in order, with retries. Where:
+  `bezgelor_db/write_behind.ex`; callers `Zone.Loot` (`Inventory.commit/2`
+  with `write_behind: true`, `BezgelorDb.Inventory.add_currency_behind/3`,
+  `SupplySatchel.save/4`), `Quest.DbStore`, `Path.DbStore`. Status:
+  designed, NF deviation.
+- **What stays synchronous** (confirmed before the next action): trades,
+  mail (sending, taking, cash on delivery), the marketplace, vendor buy, sell
+  and repair, every spend of currency, crafting and salvage, quest turn-ins
+  (one transaction with their rewards), bag moves and splits. Each first waits
+  for the character's queued writes (`WriteBehind.flush/2`), so it sees them.
+  Status: designed.
+- **What a crash can lose:** a node crash loses the writes still queued: in
+  normal operation the last few hundred milliseconds of a character's loot,
+  credits, experience and quest progress; under heavy disk contention up to
+  the write latency of the moment (seconds). Logout and a zone change wait for
+  the queue first, so a released character is fully written. Status: user
+  decision (bez-7pn: a crash may lose the last few hundred ms of these writes
+  and a few telemetry events).
+- **A failed write is retried 5 times**, backoff 200 ms doubling to 5 s, then
+  dropped and logged as an error (`[:bezgelor_db, :write_behind, :dropped]`).
+  Where: `config :bezgelor_db, :write_behind` (`max_attempts`,
+  `base_backoff_ms`, `max_backoff_ms`). Status: designed, to tune.
+- **An idle writer stops after 30 s; a flush waits at most 15 s** (then logs
+  and goes on). Where: `config :bezgelor_db, :write_behind` (`idle_ms`,
+  `flush_timeout`). Status: designed.
+- **Write-behind can be switched off** (`config :bezgelor_db, :write_behind,
+  enabled: false`): every write is then made at once, in the caller, as before.
+  Status: designed.
+- **Telemetry (`game_events`, `event_rollups`) is never on a gameplay
+  process or in its transaction:** `Bezgelor.Events.emit/2` only sends to the
+  stream's buffer (batched every 1 s or 500 events) and bumps ETS counters
+  (rollups, written every 10 s); a crash loses at most that much telemetry.
+  Where: `bezgelor_events`. Status: designed.
+
 ## Account security: 2-Step Verification (#21)
 
 Design and evidence: `docs/research/2026-10-11-game-2fa.md`. NF has no
