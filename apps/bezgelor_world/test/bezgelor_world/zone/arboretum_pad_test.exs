@@ -18,7 +18,9 @@ defmodule BezgelorWorld.Zone.ArboretumPadTest do
   @outside {-210.769, -942.257, -3011.136}
   # A spot beside the pad, outside its trigger sphere (radius 4).
   @beside {-196.0, -942.0, -3011.1}
-  @inside {-241.691, -1123.169, -3012.247}
+  # Where the player lands inside: the marker on the inner pad (WorldLocation2 21760), 4.1 units above the
+  # pad unit (-241.691, -1123.169, -3012.247), which stands at the pad's foot (report 45).
+  @inside {-241.692, -1119.053, -3012.171}
 
   setup do
     id = 70_000 + System.unique_integer([:positive])
@@ -61,8 +63,7 @@ defmodule BezgelorWorld.Zone.ArboretumPadTest do
     Instance.player_moved(zone, guid, @outside, nil)
 
     assert_receive {:teleport_to, location}, 3_000
-    assert {elem(@inside, 0), elem(@inside, 2)} ==
-             {elem(location.position, 0), elem(location.position, 2)},
+    assert location.position == @inside,
            "carried to #{inspect(location.position)} instead of the lab inside"
 
     # (The quest has no "enter the lab" objective to credit: the pad is the
