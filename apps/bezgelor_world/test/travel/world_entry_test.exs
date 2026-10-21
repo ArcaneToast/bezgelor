@@ -62,6 +62,13 @@ defmodule BezgelorWorld.Travel.WorldEntryTest do
     # Others see the zone's current vitals (a wounded player).
     wounded = ServerEntityCreate.from_character(character, Map.merge(spawn, %{health: 10}))
     assert {0, _, 10} = List.keyfind(wounded.stats, 0, 0)
+
+    # A dead one is created dead (Health 0: the client puts it in the dead pose), but a
+    # health of 0 without `dead` is no reason to (the fallback stays).
+    dead = ServerEntityCreate.from_character(character, Map.merge(spawn, %{health: 0, dead: true}))
+    assert {0, _, 0} = List.keyfind(dead.stats, 0, 0)
+    unknown = ServerEntityCreate.from_character(character, Map.merge(spawn, %{health: 0}))
+    assert {0, _, ^expected} = List.keyfind(unknown.stats, 0, 0)
   end
 
   test "entering twice, and teleporting within the world, leaves one registration", %{character: character, state: state} do

@@ -2710,6 +2710,8 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   # ServerEntityCreate for a player as other players see it, at its current position.
+  # A dead one is created dead (health 0), so a player who arrives later sees the
+  # corpse lying, not standing.
   defp player_create_packet(entity, character) do
     packet =
       character
@@ -2717,7 +2719,8 @@ defmodule BezgelorWorld.Zone.Instance do
         position: entity.position,
         rotation: entity.rotation,
         health: entity.health,
-        max_health: entity.max_health
+        max_health: entity.max_health,
+        dead: entity.health == 0
       })
       |> Map.put(:group_id, GroupHooks.group_id(character))
 

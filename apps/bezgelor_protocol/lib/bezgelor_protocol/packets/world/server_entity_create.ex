@@ -769,6 +769,10 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   - rotation: {rx, ry, rz} tuple
   - max_health, health (optional): the player's vitals (PlayerProperties'
     BaseHealth); without them a 200 + 50 per level placeholder
+  - dead (optional): true for a dead player, created with health 0. The client
+    derives a unit's dead state from that stat alone (create 0x140456960: dead
+    when Health is 0, then the unit death 0x14045e740 puts it in the dead pose),
+    so a player who comes into view later sees the corpse lying
   """
   @spec from_character(map(), map()) :: t()
   def from_character(character, spawn) do
@@ -787,13 +791,15 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
         _ -> []
       end
 
-    # Health must be > 0 or the player spawns dead. The caller gives the
-    # player's real vitals in `spawn` (`:max_health` from PlayerProperties'
-    # BaseHealth, and `:health`, BezgelorProtocol.MapEntry and the zone);
-    # 200 + 50 per level is only a fallback for callers that don't know them.
+    # Health must be > 0 or the player spawns dead (wanted only with `:dead`).
+    # The caller gives the player's real vitals in `spawn` (`:max_health` from
+    # PlayerProperties' BaseHealth, and `:health`, BezgelorProtocol.MapEntry and
+    # the zone); 200 + 50 per level is only a fallback for callers that don't
+    # know them.
     level = character.level || 1
     max_health = vital(spawn[:max_health]) || 200 + level * 50
-    health = min(vital(spawn[:health]) || max_health, max_health)
+    health =
+      if spawn[:dead] == true, do: 0, else: min(vital(spawn[:health]) || max_health, max_health)
 
     # Endurance (Stat Resource0) and Dash start full (NexusForever
     # Player.Initialise sets Dash 200 and Resource0 500): the sprint meter

@@ -9,6 +9,7 @@ defmodule BezgelorProtocol.ClientOracle.ResurrectionPacketsTest do
   alias BezgelorProtocol.Packets.World.{
     ClientResurrectAccept,
     ServerEntityCreate,
+    ServerEntityDeathState,
     ServerResurrectRequest,
     ServerResurrectionShow,
     ServerResurrectionState,
@@ -133,6 +134,34 @@ defmodule BezgelorProtocol.ClientOracle.ResurrectionPacketsTest do
 
     assert :ok = ClientOracle.accepts?(:server_entity_create, payload)
     assert {:error, _} = ClientOracle.accepts?(:server_entity_create, cut(payload))
+  end
+
+  test "a dead player as a later arrival sees it (ServerEntityCreate with Health 0), its death and its wake" do
+    corpse = %ServerEntityCreate{
+      guid: 0x2000_0001,
+      entity_type: 20,
+      character_id: 1,
+      name: "Tester",
+      race: 1,
+      class: 1,
+      stats: [{0, 0, 0}, {10, 0, 3}, {15, 0, 1}],
+      properties: [{7, 500.0, 500.0}],
+      visible_items: [{24, 5, 0, 0}, {25, 135, 0, 0}],
+      faction1: 167,
+      faction2: 167,
+      position: {61.8, -848.5, -500.3},
+      rotation: {-2.75, 0.0, 0.0}
+    }
+
+    payload = ClientOracle.encode(ServerEntityCreate, corpse)
+    assert :ok = ClientOracle.accepts?(:server_entity_create, payload)
+    assert {:error, _} = ClientOracle.accepts?(:server_entity_create, cut(payload))
+
+    for {dead, rez} <- [{true, 0}, {false, 250}] do
+      state = ClientOracle.encode(ServerEntityDeathState, %ServerEntityDeathState{unit_id: 0x2000_0001, dead: dead, rez_health: rez})
+      assert {:ok, %{consumed_bits: 70}} = ClientOracle.unpack(:server_entity_death_state, state)
+      assert :ok = ClientOracle.accepts?(:server_entity_death_state, state)
+    end
   end
 
   test "ClientResurrectAccept reads NexusForever's layout" do
