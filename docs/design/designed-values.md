@@ -1268,6 +1268,23 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
 
 ## Quests
 
+- **Quest-state copies of an NPC: a player sees only the copy their quest state shows** (2026-10-21, report 52,
+  bez-95d). Creature2 `prerequisiteIdVisibility` names the quest state a unit is for: Artemis Zin of the Levian
+  Bay Exo-Lab is 26072 until "The Elder Cube" (8826) and 50949 ("Post Q8826") from then on, whose prerequisite
+  19189 is 8826 achieved, completed, or its objective done. The owner, with 8826 not taken, saw 50949 beside
+  26072, so the client does not hide such a unit by itself (an earlier note, 2026-10-13 player commands, said it
+  did). The zone keeps a unit out of a player's view while their quest log does not meet its gate, and brings it
+  back when it does (`Zone.VisibilityGates`, `Zone.Instance` `refresh_gates/2`, `CreatureView.enter_world/3`).
+  Only gates of quest conditions are applied (QuestState 6, QuestObjective 68, IsObjectiveActive 43, the
+  objective progress types 22, 23, 33-36, and nested prerequisites of those); a gate with any other condition
+  (a level, a faction, a public event) is not, and its unit stays in view as before. In the levelling worlds
+  that is 2,186 captured spawns of 473 creatures and 180 designed spawns of 148. Units spawned after the zone
+  loads (scripts) are not gated unless their creature has a spawn at load. Basis: the client table (derived);
+  that the server, not the client, hides them is inferred from the report. Open: 26072 has no gate, so once 8826
+  is achieved both copies stand there (what retail did with the earlier copy is not
+  in the tables). Status: derived; client test: the owner sees one Artemis Zin at the Exo-Lab before taking 8826,
+  and 50949 appears beside her once it is achieved.
+
 - **A quest turn-in whose item rewards do not fit the bags is refused with ServerGenericError ItemInventoryFull
   ("Your inventory is full"); the quest stays Achieved and nothing is given, taken or mailed.** From the client:
   it does not check the bags before ClientQuestComplete (`WildStar64.exe` 0x140557000, the turn-in sender, only
@@ -1937,6 +1954,19 @@ and why.
   world); with none, **4 units beside the quest giver's spawn**. Basis: the
   client's own pointer to where the turn-in is; the fallback is a guess
   (labelled). Status: designed.
+- **One receiver per hand-in** (2026-10-21, report 52, bez-95d). A quest's
+  receivers (Creature2 `questIdReceive`) are alternatives: any of them takes the
+  hand-in, so one stands at the receiver location: one with no captured spawn
+  anywhere (the others stand where the capture saw them), else one whose
+  visibility prerequisite names the quest (the copy the client shows for this
+  hand-in), else the lowest id. A receiver that only receives is dropped when
+  another receiver of the quest, placed by another rule (as its giver), stands
+  within **5 units**. "Unlocking Knowledge" (5861) names four Artemis Zins: 26072
+  of Levian Bay and the Deradune and Ellevar copies 26199, 26200 and 30240, which
+  the capture has in world 22; all four stood at the Levian Bay Exo-Lab, and the
+  Deradune and Ellevar quests they give placed three more objects around them.
+  Basis: the client table (several receivers per quest); which copy stands is a
+  designed rule. Status: designed.
 - **Objective targets stand at the objective's map markers** (QuestObjective
   `worldLocationsIdIndicator00-03`, WorldLocation2) in the world of the quest:
   one creature per marker in turn, the objective's count of them (at most

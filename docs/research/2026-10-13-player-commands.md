@@ -34,7 +34,8 @@ is it?](../players/how-complete-is-it.md).
   10 s cast with a 20 minute cooldown). `!stuck` is separate: it needs no bind point and works from
   a place the recall spell may not.
 * The server does not enforce Creature2 `prerequisiteIdActivateSpell00..03` or
-  `prerequisiteIdVisibility` (the client does); `!why` explains the first with the same
+  `prerequisiteIdVisibility` (the client does; for visibility it does not, report 52, and the
+  zone now applies the quest gates: designed-values.md, Quests); `!why` explains the first with the same
   Prerequisite evaluator and says what the client is waiting for.
 * `!why` is consistent with quest acceptance over every quest in the data: a test asserts that
   whenever `QuestLog.accept/3`'s prerequisites refuse, `!why` has a reason ("a condition we don't
