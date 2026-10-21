@@ -13,7 +13,7 @@ Of the **22,293** pieces of generated data on this page, **984** (4.4%) come str
 | **derived** | Worked out from client data by a rule we wrote | 11,475 | 51.5% |
 | **guess** | Nothing retail says; extrapolated or designed, with the reasoning given | 9,834 | 44.1% |
 
-Besides the data, 1,673 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 487 of them are guesses or still to be tuned.
+Besides the data, 1,680 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 487 of them are guesses or still to be tuned.
 
 ## Contents
 
@@ -105,8 +105,8 @@ The weakest areas are the ones with the most guesses. The last column counts the
 | [Crafting](#crafting) | 0 | 0 | 0 | - | 12 / 70 |
 | [Housing](#housing) | 0 | 440 | 0 | 0.0% | 3 / 37 |
 | [Social](#social) | 0 | 0 | 0 | - | 12 / 99 |
-| [Server and tooling](#server-and-tooling) | 0 | 1 | 0 | 0.0% | 295 / 585 |
-| **All** | 984 | 11,475 | 9,834 | 44.1% | 487 / 1,673 |
+| [Server and tooling](#server-and-tooling) | 0 | 1 | 0 | 0.0% | 295 / 592 |
+| **All** | 984 | 11,475 | 9,834 | 44.1% | 487 / 1,680 |
 
 ## Combat and classes
 
@@ -7094,7 +7094,7 @@ Generated indexes used by the tools. 1 record in 1 file: reference 0, derived 1,
 
 ### Server and tooling: chosen in code
 
-585 entries in the [designed-values register](../design/designed-values.md): 295 guess or to tune, 251 designed with a stated basis, 2 deviations from NexusForever, 37 taken from the client.
+592 entries in the [designed-values register](../design/designed-values.md): 295 guess or to tune, 258 designed with a stated basis, 2 deviations from NexusForever, 37 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
@@ -7118,6 +7118,7 @@ Generated indexes used by the tools. 1 record in 1 file: reference 0, derived 1,
 | Protogames Academy (dungeon, Level 1 and 2) | 21 | 13 | 7 | 0 | 1 |
 | Provenance and the WildStar delta | 4 | 0 | 4 | 0 | 0 |
 | Redmoon Terror (raid, Levels 1-3) | 31 | 18 | 13 | 0 | 0 |
+| Roles and permissions | 7 | 0 | 7 | 0 | 0 |
 | Sanctuary of the Swordmaiden (dungeon, Level 1 and 2) | 17 | 2 | 14 | 0 | 1 |
 | Shiphands (Fragment Zero, Infestation, Rage Logic, Space Madness, Deep Space Exploration, The Gauntlet: Level 1; Space Madness 1+; Fragment Zero and Infestation: Level 2) | 17 | 15 | 1 | 0 | 1 |
 | Skullcano (dungeon, Level 1 and 2) | 17 | 1 | 16 | 0 | 0 |
