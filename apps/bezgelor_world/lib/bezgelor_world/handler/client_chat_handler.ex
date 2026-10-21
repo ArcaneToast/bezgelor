@@ -499,7 +499,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
             "/c character resource <vital> <amount> | /c item add <id> [quantity] | " <>
             "/c currency character add credits <amount> | /c path [xp <n> | mission complete|reset <id> | holdout <id> | scanbot | " <>
             "activate <path> | unlock <path>] | /c mount unlock|summon <spell4Id> | /c mount dismount | " <>
-            "/c achievement grant|revoke|progress|info | /c title add|revoke|set|clear|all|none|list | " <>
+            "/c achievement grant|revoke|progress|info|list | /c title add|revoke|set|clear|all|none|list | " <>
             "/c reputation add|set|reset|list | " <>
             "/c account currency|item|entitlement ... | /c currency account add|remove|set <currency> <amount> | " <>
             "/c store mode|list|info|on|off|price|reset|buy ... | /c rewardtrack list|points|reset | /c dailylogin [set|claim|reset] | " <>
@@ -508,13 +508,22 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
             "/c loot pinata [nodisplay|unit|notify|faction] [copper]|pinata kill|pinatas [on|off] | " <>
             "/c event list|start <id>|stop <id>|advance <id> <obj> [n]|activate <id> <obj> | " <>
             "/c challenge list|unlock|start|abandon|cooldown <id>|advance <id> [n] | " <>
-            "/c guild [create <name>|circle <name>|influence <n>|money <n>|give <tab> <item> [n]|perk <id>|disband|leader <name>] | " <>
+            "/c guild [create <name>|circle <name>|influence <n>|money <n>|give <tab> <item> [n]|perk <id>|forcerename|disband|leader <name>] | " <>
             "/c bank [buyslot|slots <n>|give <id> [n]] | " <>
             "/c durability [set <pct>|repair] | /c bindpoint [set <id>|clear] | /c recall reset | " <>
             "/c death [kill|revive|cooldown|mode gentle|retail] | " <>
             "/c instance enter <world> [veteran] [prime]|join <world> <id>|leave|reset [all|<world>]|kill|list|info | " <>
-            "/c datacube grant|volume|revoke|list | /c archive unlock|revoke|list | /c map reveal|hide|info | " <>
-            "/c tutorial send|reset|list | /c zonecompletion"
+            "/c datacube grant|volume|revoke|revokevolume|list | /c archive unlock|revoke|list | /c map reveal|hide|info | " <>
+            "/c tutorial send|reset|list | /c zonecompletion | " <>
+            "/c matching status|queue <mapId> [group] [solo]|random <matchType> [group] [veteran]|maps [matchType]|" <>
+            "role <tank|healer|dps>|accept|decline|leave|exit|enter|force <mapId> [fast] [name ...]|close | " <>
+            "/c house [home]|visit <name>|leave|info|decor add <id> [count]|decor lookup <text>|" <>
+            "privacy public|neighbours|roommates|private|plug <plot> <plug> [facing]|unplug <plot>|" <>
+            "decay <plot> [seconds]|here|neighbour <name> [roommate]|reset [keep] | " <>
+            "/c tradeskill [info]|learn <id> [dropId]|xp <id> <xp>|schematic <id>|satchel <itemId> <count>|" <>
+            "points <id> <n>|cooldown|vouchers <n>|salvage <itemId> | " <>
+            "/c events debug on|off [hours]|debug <name> on|off [hours]|debug global on|off|status | " <>
+            "/c creature attack <spell4Id> (0 restores it)"
         )
 
       [] ->
