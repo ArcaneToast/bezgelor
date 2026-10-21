@@ -1466,6 +1466,20 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   (two per login, 10 ms before ClientEnteredWorld); the cap is ours. Where:
   `quest/early_calls.ex`, `handler/quest_handler.ex`, `zone/player_quests.ex`
   (`load/2`). Status: designed.
+- **Communicator: `/c quest prep` counts as heard the calls its skipped steps
+  would have rung.** For each quest of the chain, the rows that deliver a quest
+  and wait on it are checked against each step: Accepted, each objective done in
+  order, Achieved. The player's level, faction, race and class are as they are
+  now, and the location is not checked. The quest each row delivers is
+  Mentioned (stored, ServerQuestStateChange 5) when the player does not have
+  it. Without this, a quest with Quest2 flag 0x400 whose call waits on an
+  objective was never offered by its giver: 5960 "Skeech Incursion", call 2624,
+  objective 0 of 5959. Basis: the client's call conditions (0x14043d870) and
+  giver check (FUN_140552550 bit 9, docs/research/2026-10-10-quest-objectives.md).
+  The step order and the use of the current level are ours. Where:
+  `quest/communicator.ex` (`in_progress_deliveries/3`), `zone/player_quests.ex`
+  (`mention_missed_calls/3`), `zone/quest_commands.ex`. Status: designed
+  (a tester command).
 - **ServerQuestInit goes out with the login map entry, right after
   ServerPlayerCreate** (NexusForever's place in SendPacketsAfterAddToMap), not
   after ClientEnteredWorld: the client rings communicator calls from the quest

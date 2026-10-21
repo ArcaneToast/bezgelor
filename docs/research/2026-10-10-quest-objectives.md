@@ -147,6 +147,121 @@ All of these live in `BezgelorWorld.Quest.ObjectiveRules` (matching) and
 - **Objective target markers** (0x1405a92c0) only show for objectives with
   QuestObjective Flags & 0x80.
 
+## Calls that wait on an objective, and quests offered only after a call (2026-10-20)
+
+The owner's report: after `/c quest prep 5960` (character 4, Dominion level 6,
+Levian Bay) the Caretaker (26071) offered "Unlocking Knowledge" (5861) but not
+"Skeech Incursion" (5960), before and after a relog. 5960 carries Prerequisite
+9138 (type 68, "objective 0 of 5959 complete"). That prerequisite is not what
+hides it. Client 1.7.8.16042:
+
+- **Type 68 reads Completed quests correctly.** The prerequisite's function
+  (0x14049f460) asks FUN_1405510d0(quest, index). That returns 1 at once when
+  the manager's state for the quest (FUN_1405fbc40) is 3. The state comes, in
+  order, from:
+  - the active map at manager +0x8 (record at node +0x28, state at record
+    +0x8; an Accepted quest reads as 2 once every non-optional objective has
+    its bit in the completion mask at record +0x44);
+  - the completed set at +0x70 (3);
+  - the inactive map at +0x28 (its state);
+  - otherwise 0.
+  Only an Accepted or Achieved quest uses the mask (`record+0x44 & (4 << i)`).
+  An unknown quest, or an index at or past the objective count (quest +0x10),
+  gives 0.
+- **Where the client gets that state.**
+  - ServerQuestInit (handler 0x1405fb350) puts every entry of the completed
+    list in the completed set. A non-repeatable quest, or one completed today,
+    goes through FUN_1405fbdc0(…, 3). A repeatable one done on an earlier day
+    is inserted directly (FUN_1405a96f0), so it reads as 3 too.
+  - The inactive list goes through FUN_1405fbdc0 with its state. States 4-7
+    land in the +0x28 map, and also in +0x48 when Quest2 flag 0x4 is set.
+  - The active list fills the records, and their mask comes from the packet's
+    Flags.
+  - ServerQuestStateChange (0x1405fb670) calls FUN_1405fbdc0 with the new
+    state. Case 3 removes the record and adds the quest to the completed set.
+  - ServerQuestObjectiveUpdate (0x1405fb830) updates the record
+    (0x1406115a0).
+  - So for 5959 Completed, we send it in the completed list at login and as
+    state 3 after prep (`QuestLog.mark_completed/3`). Both read as 3, and
+    type 68 holds.
+- **What hides 5960 is Quest2 flag 0x400.**
+  - The giver's quest list (0x1405a8d40) runs the availability check
+    FUN_140552550 with mask 0xffffdfff. Bit 9 of that mask fails a quest with
+    flag 0x400 (reason 0xb) unless one of two things holds:
+    - FUN_140552fd0 finds the quest in the inactive map (Botched, Mentioned,
+      Abandoned, Ignored);
+    - it is Completed with flag 0x20 or a repeat period.
+  - For such a quest the list shows neither a marker nor a dialog.
+  - 5960's flags are 0x40C.
+- **The Mention comes from a call.**
+  - CommunicatorMessages 2624 (creature 26071, `quest00` 5959, `state00` 5)
+    delivers 5960.
+  - `state` is not a QuestState. The client's quest condition (0x14043d870)
+    reads it as follows:
+    - 5-10: objective `state - 5` is complete.
+    - 14-19: objective `state - 14` is not complete.
+    - Both of these hold only while the quest is in the active map.
+    - 11: the quest can be taken. 12: Accepted or Achieved. 13: Achieved or
+      Completed.
+    - Anything else is compared with the state. Mentioned, Abandoned and
+      Ignored read as 0.
+  - So 2624 rings only while 5959 is in progress with objective 0 done.
+  - The client re-checks a quest's calls on every ServerQuestStateChange and
+    ServerQuestObjectiveUpdate for it (0x14043b4e0).
+  - A call that is shown Mentions its quest. 0x1405fca00 sets state 5 and
+    sends ClientCommunicatorAction (0x0360).
+  - After every QuestInit and state change, FUN_1405fccb0 withdraws a Mention
+    whose quest fails the availability check (mask 0xfffffdff, which includes
+    the prerequisite). 9138 holds once 5959 is Completed, so the Mention
+    stays.
+- **Why prep lost it.**
+  - Prep sends 5959 Accepted, Achieved, Completed with no objective updates.
+    The mask is never set, so 2624 never rang.
+  - Once 5959 is Completed the condition is false for good. A relog cannot
+    bring the call back.
+  - Bots got 5960 because the server accepts a quest when its giver is in
+    view. It has no flag-0x400 check.
+- **Our side, before this change.** `Communicator.meets?/2` compared every
+  `state` with the QuestState. That is wrong for 1,026 of the 2,528 quest
+  conditions in CommunicatorMessages (values 5-19).
+
+What changed:
+
+- `Communicator.quest_condition?/3` is the client's condition, and `meets?/2`
+  uses it.
+- `/c quest prep` counts as heard the calls that a skipped step of the chain
+  would have rung (`Communicator.in_progress_deliveries/3` and
+  `PlayerQuests.mention_missed_calls/3`).
+  - Each step is checked: Accepted, each objective done in turn, Achieved
+    (`QuestLog.progress_views/2`).
+  - The quest a call delivers is Mentioned as a ClientCommunicatorAction would
+    make it. It is stored and sent as ServerQuestStateChange 5 at once, and a
+    relog sends it in ServerQuestInit's inactive list.
+  - A second prep mends a chain prepped earlier.
+  - Prep of 5960 now Mentions 5867 (call 2678, while 5857 is in progress)
+    and 5960.
+- `Info.needs_mention?/1` gives flag 0x400 a name. `ClientActivation` (the
+  model of what a real client can talk to) offers such a quest only once it
+  is inactive (Mentioned, Botched or Ignored).
+
+In levels 1-15 (`Sweep.Scope`, 817 quests):
+
+- 12 are gated by type 68: 5960, 6624, 6625, 6819, 6984, 6989, 3304, 6485,
+  5920, 4761, 4955, 5671.
+- 2 are gated by type 43, which also reads FUN_1405510d0 (0x14049f3d0): 6957,
+  6964.
+- None are gated by types 22, 23 or 33-36, which read the same record's
+  progress.
+- 128 carry flag 0x400, and 126 of them have a Creature2 giver. Of those 126:
+  - 13 are delivered by a call that waits on a quest in progress, which prep
+    skipped: 3886, 8855, 8856, 5597, 5604, 5867, 5960, 6624, 5520, 6647, 4961,
+    9151, 9150.
+  - 109 are delivered only by calls whose condition holds once the quest
+    they wait on is finished, or before it is taken. The client rings those
+    itself, on the state changes prep sends or on a zone change.
+  - 4 have no call at all: 8944, 7016, 3618, 3664. No client giver can offer
+    them until something else makes them inactive. Open question 5.
+
 ## Other changes
 
 - CollectableUnit (entity type 8) uses the creature entity model (NF
@@ -202,6 +317,11 @@ All of these live in `BezgelorWorld.Quest.ObjectiveRules` (matching) and
 4. **The Crystal Guardians.** They are tank-difficulty creatures (difficulty 4)
    for a level 3 quest. Frostbite (11924, the other half of the group) has no
    spawns in the NexusForever world data.
+5. **Flag-0x400 quests that no call delivers.** 8944, 7016, 3618 and 3664 have
+   a giver and Quest2 flag 0x400, and no CommunicatorMessages row delivers
+   them. A real client's giver shows nothing for them (see "Calls that wait on
+   an objective"). Something else must have Mentioned them in retail, perhaps a
+   server script. Check with the client whether their givers offer them.
 
 ## CLIENT TEST CHECKLIST
 

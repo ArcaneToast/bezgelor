@@ -214,7 +214,7 @@ when several quests match you get a numbered list, and `/c quest <form> <number>
 | Command | What it does |
 |---|---|
 | `/c quest add <id or title>` | Gives you the quest now, whatever its requirements, through the normal accept, and says what it skipped |
-| `/c quest prep <id or title>` | Marks every earlier quest in its chain as done, so its giver offers it the normal way, and says who the giver is |
+| `/c quest prep <id or title>` | Marks every earlier quest in its chain as done, and counts as heard the communicator calls those quests would have rung, so its giver offers it the normal way. Says who the giver is |
 | `/c quest complete <id or title>` | Finishes all its objectives, ready to hand in |
 | `/c quest finish <id or title>` | Hands it in with its rewards (finishing the objectives first if needed) |
 | `/c quest reset <id or title>` | Takes it out of your quest log and history so it can be taken again |
