@@ -17,9 +17,9 @@
    "creature_id": 24701,
    "entity_type": 10,
    "position": [
-    -2378.024,
+    -2378.033,
     -928.506,
-    -1493.056
+    -1493.059
    ],
    "rotation": [
     0.0,
@@ -1242,9 +1242,9 @@
    "creature_id": 12062,
    "entity_type": 0,
    "position": [
-    -5175.314,
+    -5176.552,
     -996.448,
-    363.414
+    357.828
    ],
    "rotation": [
     0.0,
@@ -1267,9 +1267,9 @@
    "creature_id": 12064,
    "entity_type": 0,
    "position": [
-    -5174.216,
+    -5179.027,
     -996.448,
-    362.316
+    362.843
    ],
    "rotation": [
     0.0,
@@ -3917,9 +3917,9 @@
    "creature_id": 31000,
    "entity_type": 0,
    "position": [
-    -1529.058,
+    -1533.868,
     -728.96,
-    -3867.495
+    -3866.969
    ],
    "rotation": [
     0.0,
@@ -3992,9 +3992,9 @@
    "creature_id": 31663,
    "entity_type": 10,
    "position": [
-    -1530.156,
+    -1531.394,
     -728.96,
-    -3866.397
+    -3871.984
    ],
    "rotation": [
     0.0,
@@ -5067,9 +5067,9 @@
    "creature_id": 52384,
    "entity_type": 0,
    "position": [
-    -2056.663,
+    -2059.383,
     -658.265,
-    -2821.752
+    -2823.485
    ],
    "rotation": [
     0.0,
@@ -5092,9 +5092,9 @@
    "creature_id": 52384,
    "entity_type": 0,
    "position": [
-    -2055.163,
+    -2056.401,
     -658.265,
-    -2822.154
+    -2827.74
    ],
    "rotation": [
     0.0,
@@ -5117,9 +5117,9 @@
    "creature_id": 52384,
    "entity_type": 0,
    "position": [
-    -2054.065,
+    -2054.206,
     -658.265,
-    -2823.252
+    -2823.03
    ],
    "rotation": [
     0.0,
@@ -5917,9 +5917,9 @@
    "creature_id": 71382,
    "entity_type": 0,
    "position": [
-    -5624.701,
+    -5641.734,
     -982.092,
-    -866.42
+    -862.253
    ],
    "rotation": [
     0.0,
@@ -5942,9 +5942,9 @@
    "creature_id": 70966,
    "entity_type": 0,
    "position": [
-    -5625.7,
+    -5633.486,
     -982.092,
-    -864.008
+    -878.97
    ],
    "rotation": [
     0.0,
@@ -9267,6 +9267,31 @@
    "creature_id": 35249,
    "entity_type": 10,
    "position": [
+    4869.856,
+    -1063.542,
+    -4226.937
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 786,
+   "display_info": 24340,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 13,
+   "respawn_time_ms": 60000,
+   "quest_id": 5261,
+   "role": "activate",
+   "basis": "objective 7647 marker WorldLocation2 37190 (activate of 4)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 35249,
+   "entity_type": 10,
+   "position": [
     4872.068,
     -1063.542,
     -4231.964
@@ -9317,9 +9342,9 @@
    "creature_id": 35249,
    "entity_type": 10,
    "position": [
-    4873.568,
+    4874.28,
     -1063.542,
-    -4226.366
+    -4230.99
    ],
    "rotation": [
     0.0,
@@ -9335,31 +9360,6 @@
    "quest_id": 5261,
    "role": "activate",
    "basis": "top-up to count 4 for objective 7647 (marker WorldLocation2 37190)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 51,
-   "creature_id": 35249,
-   "entity_type": 10,
-   "position": [
-    4874.666,
-    -1063.542,
-    -4227.464
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 786,
-   "display_info": 24340,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 13,
-   "respawn_time_ms": 60000,
-   "quest_id": 5261,
-   "role": "activate",
-   "basis": "objective 7647 marker WorldLocation2 37190 (activate of 4)",
    "provenance": "derived"
   },
   {
@@ -9392,9 +9392,9 @@
    "creature_id": 69953,
    "entity_type": 10,
    "position": [
-    3932.989,
+    3928.179,
     -776.291,
-    -2387.414
+    -2386.887
    ],
    "rotation": [
     0.0,
@@ -10192,9 +10192,9 @@
    "creature_id": 33078,
    "entity_type": 0,
    "position": [
-    2667.87,
+    2663.06,
     -931.555,
-    -2506.45
+    -2505.924
    ],
    "rotation": [
     0.0,
@@ -10442,9 +10442,9 @@
    "creature_id": 33255,
    "entity_type": 0,
    "position": [
-    2195.486,
+    2175.047,
     -869.392,
-    -1157.142
+    -1152.142
    ],
    "rotation": [
     0.0,
@@ -10485,6 +10485,31 @@
    "quest_id": 7003,
    "role": "giver",
    "basis": "quest 7003 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 25418), after quest 7000",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 33159,
+   "entity_type": 10,
+   "position": [
+    2173.452,
+    -869.392,
+    -1166.158
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1818,
+   "display_info": 24404,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 9,
+   "respawn_time_ms": 60000,
+   "quest_id": 7003,
+   "role": "activate",
+   "basis": "top-up to count 5 for objective 12729 (marker WorldLocation2 25426)",
    "provenance": "derived"
   },
   {
@@ -10545,31 +10570,6 @@
     2187.603,
     -869.392,
     -1171.66
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 1818,
-   "display_info": 24404,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 9,
-   "respawn_time_ms": 60000,
-   "quest_id": 7003,
-   "role": "activate",
-   "basis": "top-up to count 5 for objective 12729 (marker WorldLocation2 25426)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 51,
-   "creature_id": 33159,
-   "entity_type": 10,
-   "position": [
-    2194.287,
-    -869.392,
-    -1154.248
    ],
    "rotation": [
     0.0,
@@ -10917,9 +10917,9 @@
    "creature_id": 53243,
    "entity_type": 0,
    "position": [
-    2774.275,
+    2769.464,
     -931.458,
-    -2448.722
+    -2448.195
    ],
    "rotation": [
     0.0,
@@ -12267,9 +12267,9 @@
    "creature_id": 71086,
    "entity_type": 0,
    "position": [
-    4113.668,
+    4108.858,
     -688.171,
-    -5252.39
+    -5251.864
    ],
    "rotation": [
     0.0,
@@ -12292,9 +12292,9 @@
    "creature_id": 71085,
    "entity_type": 0,
    "position": [
-    4112.57,
+    4111.332,
     -688.171,
-    -5251.292
+    -5256.879
    ],
    "rotation": [
     0.0,
@@ -12467,9 +12467,9 @@
    "creature_id": 71138,
    "entity_type": 0,
    "position": [
-    -8234.042,
+    -8238.852,
     -996.671,
-    -240.523
+    -239.997
    ],
    "rotation": [
     0.0,
@@ -12492,9 +12492,9 @@
    "creature_id": 71139,
    "entity_type": 0,
    "position": [
-    -8235.14,
+    -8236.377,
     -996.671,
-    -239.425
+    -245.012
    ],
    "rotation": [
     0.0,
@@ -12992,9 +12992,9 @@
    "creature_id": 71086,
    "entity_type": 0,
    "position": [
-    -758.816,
+    -763.626,
     -904.556,
-    -2281.4
+    -2280.873
    ],
    "rotation": [
     0.0,
@@ -13017,9 +13017,9 @@
    "creature_id": 71085,
    "entity_type": 0,
    "position": [
-    -759.914,
+    -761.152,
     -904.556,
-    -2280.302
+    -2285.888
    ],
    "rotation": [
     0.0,
@@ -13139,6 +13139,81 @@
   },
   {
    "world_id": 1387,
+   "creature_id": 25986,
+   "entity_type": 0,
+   "position": [
+    -1763.777,
+    -1054.525,
+    -5922.517
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1310,
+   "display_info": 23881,
+   "faction1": 893,
+   "faction2": 893,
+   "level": 6,
+   "respawn_time_ms": 60000,
+   "quest_id": 5859,
+   "role": "kill",
+   "basis": "top-up to count 5 for objective 8787 (marker WorldLocation2 19383)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1387,
+   "creature_id": 25988,
+   "entity_type": 0,
+   "position": [
+    -1763.777,
+    -1054.525,
+    -5945.342
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1310,
+   "display_info": 24399,
+   "faction1": 893,
+   "faction2": 893,
+   "level": 6,
+   "respawn_time_ms": 60000,
+   "quest_id": 5859,
+   "role": "kill",
+   "basis": "top-up to count 5 for objective 8787 (marker WorldLocation2 19383)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1387,
+   "creature_id": 25988,
+   "entity_type": 0,
+   "position": [
+    -1755.485,
+    -1054.525,
+    -5933.929
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1310,
+   "display_info": 24399,
+   "faction1": 893,
+   "faction2": 893,
+   "level": 6,
+   "respawn_time_ms": 60000,
+   "quest_id": 5859,
+   "role": "kill",
+   "basis": "top-up to count 5 for objective 8787 (marker WorldLocation2 19383)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1387,
    "creature_id": 26134,
    "entity_type": 10,
    "position": [
@@ -13164,6 +13239,31 @@
   },
   {
    "world_id": 1387,
+   "creature_id": 28883,
+   "entity_type": 0,
+   "position": [
+    -1777.194,
+    -1054.525,
+    -5926.876
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1310,
+   "display_info": 29734,
+   "faction1": 893,
+   "faction2": 893,
+   "level": 6,
+   "respawn_time_ms": 60000,
+   "quest_id": 5859,
+   "role": "kill",
+   "basis": "top-up to count 5 for objective 8787 (marker WorldLocation2 19383)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1387,
    "creature_id": 46850,
    "entity_type": 10,
    "position": [
@@ -13185,6 +13285,31 @@
    "quest_id": 5859,
    "role": "activate",
    "basis": "objective 9019 marker WorldLocation2 19386 (activate of 1)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1387,
+   "creature_id": 50920,
+   "entity_type": 0,
+   "position": [
+    -1777.194,
+    -1054.525,
+    -5940.983
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1310,
+   "display_info": 23881,
+   "faction1": 893,
+   "faction2": 893,
+   "level": 6,
+   "respawn_time_ms": 60000,
+   "quest_id": 5859,
+   "role": "kill",
+   "basis": "top-up to count 5 for objective 8787 (marker WorldLocation2 19383)",
    "provenance": "derived"
   },
   {
@@ -13392,9 +13517,9 @@
    "creature_id": 26200,
    "entity_type": 0,
    "position": [
-    -2707.849,
+    -2712.66,
     -1326.285,
-    -5984.144
+    -5983.617
    ],
    "rotation": [
     0.0,
@@ -13417,9 +13542,9 @@
    "creature_id": 30240,
    "entity_type": 0,
    "position": [
-    -2708.948,
+    -2710.185,
     -1326.285,
-    -5983.045
+    -5988.632
    ],
    "rotation": [
     0.0,
@@ -13442,9 +13567,9 @@
    "creature_id": 50949,
    "entity_type": 0,
    "position": [
-    -2710.448,
+    -2708.622,
     -1326.285,
-    -5982.644
+    -5983.263
    ],
    "rotation": [
     0.0,
@@ -13492,9 +13617,9 @@
    "creature_id": 26436,
    "entity_type": 0,
    "position": [
-    -2701.849,
+    -2706.66,
     -1326.285,
-    -5984.144
+    -5983.617
    ],
    "rotation": [
     0.0,
@@ -13689,6 +13814,56 @@
   },
   {
    "world_id": 1387,
+   "creature_id": 26047,
+   "entity_type": 0,
+   "position": [
+    -1946.238,
+    -1004.736,
+    -6193.878
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1346,
+   "display_info": 23132,
+   "faction1": 1399,
+   "faction2": 1399,
+   "level": 5,
+   "respawn_time_ms": 60000,
+   "quest_id": 5960,
+   "role": "kill",
+   "basis": "top-up to count 7 for objective 9027 (marker WorldLocation2 20020)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1387,
+   "creature_id": 26049,
+   "entity_type": 0,
+   "position": [
+    -1909.363,
+    -972.4,
+    -6258.355
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1346,
+   "display_info": 22974,
+   "faction1": 1399,
+   "faction2": 1399,
+   "level": 5,
+   "respawn_time_ms": 60000,
+   "quest_id": 5960,
+   "role": "kill",
+   "basis": "top-up to count 7 for objective 9027 (marker WorldLocation2 20018)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1387,
    "creature_id": 26640,
    "entity_type": 10,
    "position": [
@@ -13717,34 +13892,9 @@
    "creature_id": 26640,
    "entity_type": 10,
    "position": [
-    -1899.118,
+    -1911.144,
     -972.4,
-    -6248.109
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 1346,
-   "display_info": 22844,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 6,
-   "respawn_time_ms": 60000,
-   "quest_id": 5960,
-   "role": "activate",
-   "basis": "top-up to count 5 for objective 9032 (marker WorldLocation2 20018)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 1387,
-   "creature_id": 26640,
-   "entity_type": 10,
-   "position": [
-    -1898.369,
-    -972.4,
-    -6249.918
+    -6246.793
    ],
    "rotation": [
     0.0,
@@ -13767,16 +13917,16 @@
    "creature_id": 26640,
    "entity_type": 10,
    "position": [
-    -1829.941,
-    -956.847,
-    -6232.727
+    -1900.083,
+    -972.4,
+    -6256.926
    ],
    "rotation": [
     0.0,
     0.0,
     0.0
    ],
-   "area_id": 3030,
+   "area_id": 1346,
    "display_info": 22844,
    "faction1": 219,
    "faction2": 219,
@@ -13784,7 +13934,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 5960,
    "role": "activate",
-   "basis": "top-up to count 5 for objective 9032 (marker WorldLocation2 20019)",
+   "basis": "top-up to count 5 for objective 9032 (marker WorldLocation2 20018)",
    "provenance": "derived"
   },
   {
@@ -13792,9 +13942,9 @@
    "creature_id": 26640,
    "entity_type": 10,
    "position": [
-    -1829.442,
+    -1837.958,
     -956.847,
-    -6233.932
+    -6231.849
    ],
    "rotation": [
     0.0,
@@ -13814,12 +13964,37 @@
   },
   {
    "world_id": 1387,
+   "creature_id": 26640,
+   "entity_type": 10,
+   "position": [
+    -1830.585,
+    -956.847,
+    -6238.604
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 3030,
+   "display_info": 22844,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 6,
+   "respawn_time_ms": 60000,
+   "quest_id": 5960,
+   "role": "activate",
+   "basis": "top-up to count 5 for objective 9032 (marker WorldLocation2 20019)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1387,
    "creature_id": 30843,
    "entity_type": 8,
    "position": [
-    -2702.948,
+    -2704.185,
     -1326.285,
-    -5983.045
+    -5988.632
    ],
    "rotation": [
     0.0,
@@ -13892,9 +14067,9 @@
    "creature_id": 71138,
    "entity_type": 0,
    "position": [
-    -3821.799,
+    -3826.132,
     -980.217,
-    -6053.849
+    -6053.944
    ],
    "rotation": [
     0.0,
@@ -13917,9 +14092,9 @@
    "creature_id": 71139,
    "entity_type": 0,
    "position": [
-    -3823.143,
+    -3823.658,
     -980.217,
-    -6053.072
+    -6058.959
    ],
    "rotation": [
     0.0,

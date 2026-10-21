@@ -1857,11 +1857,24 @@ and why.
   still keeps the units apart); the 40 m spacing is for unrelated units. Only
   objectives with a marker are topped up; one without is listed under
   `unplaced` instead of guessing a position. Only the sweep's quests and worlds
-  without an instance spawn file, and only activate objectives (a kill target
-  respawns and is fought, not used once). Basis: the markers are where the
+  without an instance spawn file. Basis: the markers are where the
   client draws the objective. Status: designed. The audit's
   `target_too_few_spawns: activate` fell from 37 quests to 15 (the rest name no
   marker in a spawned world or are instances the top-up cannot reach).
+- **A kill objective in an area the capture never saw is topped up to its
+  `count` too** (2026-10-21, owner report 50): where no captured creature
+  (NonPlayer) stands within 40 units of the edge of any of the objective's
+  markers, nothing tells us retail's density, so the tool places the
+  objective's targets on its markers until `count` of them (at most 12) stand
+  there, counting the designed ones already on the markers. Elsewhere the
+  capture's own spawns are retail's density and the objective is left alone (a
+  kill target respawns and is fought, not used once). Skeech Incursion (5960):
+  "Kill Skeech" (9027, count 7, 1000/7 per kill) had only the five Skeech that
+  "Collect Eldan Access Key Fragments from Skeech" (5959, 9024) placed on the
+  same three markers of Engineering Sublevel Theta, and the owner found three of
+  them; now seven. Seizing Control (5859, 8787: count 5, the remains of Eldan
+  Constructs in Security Hub Sigma) had none in Sigma at all and gets five.
+  Status: designed.
 - **Creatures with no location of their own are listed unplaced, not guessed**
   (`unplaced` in `designed_spawns.json`, each entry one creature in one role
   with its reason; 25202, 56166 and 75865 appear in two roles, and 24982,
@@ -1903,10 +1916,14 @@ and why.
   7002/7003 in Alizar and 5959/5960 in Levian Bay). `place()` now refuses a
   position within a metre of any unit the world has, the captured live spawns
   of every creature and the designed units of every creature; the 40 m
-  same-creature spacing is unchanged. A refusal moves the unit to the next ring
-  slot of its own marker or location (`place_on`, one helper every rule uses),
-  and a single-point placement offsets onto a small ring around its point once
-  the point is taken, so no rule loses its unit to a taken spot. Basis: two
+  same-creature spacing is unchanged. A refusal moves the unit to another place
+  on the ring of its own marker or location (`place_on`, one helper every rule
+  uses), and a single-point placement offsets onto a small ring around its point
+  once the point is taken, so no rule loses its unit to a taken spot. Each retry
+  turns by the golden angle (137.5 degrees) from the place before (2026-10-21,
+  owner report 50: the next of 24 slots stood 2 units from the taken one, so
+  two of 5960's Skeech Burrows stood side by side on each of two markers and
+  read as one; now 10 and 15 units apart; 35 of 569 units moved). Basis: two
   units in one place is wrong for any pair; a designed position is only good to
   a metre. Status: designed. The file gains one top-up unit (activate 303 to
   304); no quest loses its last designed unit for an objective, and the

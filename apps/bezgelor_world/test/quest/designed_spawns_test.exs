@@ -301,4 +301,49 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
       assert BezgelorWorld.Spell.Unit.attackable?(BezgelorWorld.Spell.Unit.from_creature(c))
     end
   end
+
+  # Report 50: "only 3 mobs and two burrows" in Engineering Sublevel Theta. No capture ever saw the
+  # sublevel; "Kill Skeech" (9027, count 7: 1000/7 per kill) had only the five Skeech 5959's
+  # "Collect fragments from Skeech" (9024) placed on the same three markers, and the second burrow on
+  # each of two markers stood 2 units from the first (the next ring slot after a refusal).
+  @theta_markers [
+    {-1905.6, -972.4, -6251.9, 15.0},
+    {-1834.3, -956.8, -6235.2, 10.0},
+    {-1948.4, -1004.7, -6191.9, 5.0}
+  ]
+
+  test "a kill objective in an area the capture never saw is topped up to its count (5960: seven Skeech on Theta's markers)" do
+    on_markers = fn s ->
+      [x, y, z] = s.position
+
+      Enum.any?(@theta_markers, fn {mx, my, mz, r} ->
+        distance([x, y, z], [mx, my, mz]) <= r + 12.0
+      end)
+    end
+
+    skeech =
+      DesignedSpawns.for_world(1387)
+      |> Enum.filter(&(&1.creature_id in [26_047, 26_049, 26_620] and on_markers.(&1)))
+
+    assert length(skeech) >= 7
+    assert Enum.all?(skeech, &(&1.respawn_time_ms == 60_000))
+    assert Enum.count(skeech, &(&1.label =~ "top-up to count 7 for objective 9027")) == 2
+
+    # the five burrows stand apart, not side by side
+    burrows = Enum.filter(DesignedSpawns.for_world(1387), &(&1.creature_id == 26_640))
+    assert length(burrows) == 5
+
+    for a <- burrows, b <- burrows, a != b do
+      assert distance(a.position, b.position) > 8.0
+    end
+
+    # Security Hub Sigma (Seizing Control 5859, "Collect from the remains of Eldan Constructs", 8787,
+    # count 5), as uncaptured, had no construct at all
+    assert DesignedSpawns.for_world(1387)
+           |> Enum.count(&(&1.label =~ "top-up to count 5 for objective 8787")) == 5
+
+    # where the capture saw creatures on the markers, its density stands: Exo-Site 14's scientists
+    # (5318, 16224) are not topped up
+    refute Enum.any?(DesignedSpawns.for_world(51), &(&1.label =~ "objective 16224"))
+  end
 end

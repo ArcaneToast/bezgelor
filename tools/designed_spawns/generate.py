@@ -28,7 +28,8 @@ where the quest says they are, from the client's own tables:
 An activation objective needs its `count` in distinct live units (a used unit
 counts once until it respawns). When fewer live units exist, the tool tops the
 objective up on those same markers, group members with no spawn yet first, up
-to `count`. A creature none of those source rows names is written to `unplaced` with the
+to `count`; a kill objective too where the capture saw no creature on its
+markers. A creature none of those source rows names is written to `unplaced` with the
 reason, never guessed. Every entry carries a `basis` (and a `provenance`) saying
 which of those it used.
 
@@ -76,7 +77,8 @@ MAX_SPAWNS_PER_OBJECTIVE = 12
 RESPAWN_MS = 60_000              # kill targets and objects to use
 NEARBY = 40.0                    # the same creature isn't placed twice this close
 HIDE_OFFSET = 2.0                # a kill target that hides in another unit stands this far beside it
-PLACE_ATTEMPTS = 24              # ring slots tried before a unit is dropped for want of a free spot
+PLACE_ATTEMPTS = 24              # ring places tried before a unit is dropped for want of a free spot
+GOLDEN_ANGLE = math.pi * (3 - math.sqrt(5))   # a retry turns this far round the ring from the place before
 
 # Creatures of the Combat Training Room (an instanced map, #103): placed by its
 # instance definition, not in the open world.
@@ -162,6 +164,7 @@ def main():
     # designed unit off any of them, and every designed unit off any other.
     live_all = collections.defaultdict(list)
     placed_all = collections.defaultdict(list)
+    captured_creatures = collections.defaultdict(list)   # captured NonPlayer spawns: where the capture saw a creature
     spawn_areas = collections.defaultdict(list)
     for z in json.load(open(DATA + 'creature_spawns.json'))['zone_spawns']:
         for kind in ('creature_spawns', 'object_spawns', 'resource_spawns'):
@@ -173,6 +176,8 @@ def main():
                     spawned_ids[z['world_id']].add(cid)
                     live_in_world[z['world_id']][cid].append(s['position'])
                     live_all[z['world_id']].append(s['position'])
+                if kind == 'creature_spawns' and s.get('entity_type', 0) == 0:
+                    captured_creatures[z['world_id']].append(s['position'])
 
     any_spawned = set().union(*spawned_ids.values())
 
@@ -322,14 +327,21 @@ def main():
         a = 2 * math.pi * j / n
         return [center[0] + r * math.cos(a), center[1], center[2] + r * math.sin(a)]
 
+    def ring_at(center, radius, a):
+        r = max(RING_MIN, min(RING_MAX, radius * 0.5))
+        return [center[0] + r * math.cos(a), center[1], center[2] + r * math.sin(a)]
+
     def marker_slot(markers, slot, count, attempt):
         """(position, marker) for the unit at `slot` of `count` across `markers`, after
         `attempt` earlier positions for that unit were refused.
 
         The first attempt is the unit's own ring slot on its marker; a refusal tries
-        the next ring slot of the same marker, so the next slot is always tried rather
-        than the unit dropped. A single unit on a point (no ring) offsets onto a small
-        ring around it once the point is taken.
+        another place on the same ring, so a place is always tried rather than the unit
+        dropped. Each retry turns by the golden angle from the slot before (report 50:
+        the next of 24 slots stood 2 units from a taken one, and two Skeech Burrows of
+        5960 stood side by side on each marker), so the units of a crowded marker spread
+        around it. A single unit on a point (no ring) offsets onto a small ring around
+        it once the point is taken.
         """
         m = markers[slot % len(markers)]
         center = (m['position0'], m['position1'], m['position2'])
@@ -340,8 +352,9 @@ def main():
                 return ring(center, m['radius'], slot // len(markers), share), m
             return list(center), m
         if share > 1:
-            return ring(center, m['radius'], attempt, PLACE_ATTEMPTS), m
-        return ring(center, 0.0, attempt - 1, PLACE_ATTEMPTS), m
+            planned = 2 * math.pi * (slot // len(markers)) / share
+            return ring_at(center, m['radius'], planned + attempt * GOLDEN_ANGLE), m
+        return ring_at(center, 0.0, (attempt - 1) * GOLDEN_ANGLE), m
 
     def point_marker(center, radius=0.0, zone=0):
         """A stand-in WorldLocation2 row for a placement that has only a point (a spawn
@@ -804,9 +817,15 @@ def main():
     # MAX_SPAWNS_PER_OBJECTIVE; a longer count is covered by the respawn). Group members
     # with no spawn yet go first, then members repeat in order. A top-up of a member that
     # already stands nearby is allowed (the 1 m check still keeps units apart); the
-    # 40 m spacing only keeps unrelated units from piling up.
+    # 40 m spacing only keeps unrelated units from piling up. A kill objective is topped
+    # up the same way, but only in an area the capture never saw a creature in, and
+    # counting only the units on its markers (report 50: "Kill Skeech", 9027).
     def live_count(cid):
         return captured_live_count[cid] + designed_counts[cid]
+
+    def in_marker_area(p, mk):
+        return any(math.dist(tuple(p), (m['position0'], m['position1'], m['position2'])) <= m['radius'] + NEARBY
+                   for m in mk if m['worldId'] == mk[0]['worldId'])
 
     def place_top_ups():
         before = len(out)
@@ -819,7 +838,7 @@ def main():
                 continue
             for o in quest_objectives(q):
                 role, ids = targets(o)
-                if role != 'activate' or not ids:
+                if role not in ('activate', 'kill') or not ids:
                     continue
                 count = max(o.get('count', 1), 1)
                 if count <= 1:
@@ -828,10 +847,21 @@ def main():
                 if not ids:
                     continue
                 target = min(count, MAX_SPAWNS_PER_OBJECTIVE)
-                needed = target - sum(live_count(i) for i in ids)
+                mk = objective_markers(o)
+                if role == 'kill':
+                    # A kill objective is topped up only in an area the capture never saw a creature
+                    # in (no captured NonPlayer spawn on its markers: elsewhere the capture's density
+                    # is retail's), counting the designed units of its targets there.
+                    if not mk:
+                        continue
+                    world = mk[0]['worldId']
+                    if any(in_marker_area(p, mk) for p in captured_creatures[world]):
+                        continue
+                    needed = target - sum(1 for i in ids for p in placed[(world, i)] if in_marker_area(p, mk))
+                else:
+                    needed = target - sum(live_count(i) for i in ids)
                 if needed <= 0:
                     continue
-                mk = objective_markers(o)
                 if not mk:
                     fresh = [i for i in ids if live_count(i) == 0] or ids[:1]
                     for cid in fresh:
