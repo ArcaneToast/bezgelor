@@ -137,9 +137,9 @@ defmodule BezgelorWorld.Zone.VisibilityGates do
       for %{id: quest_id, state: @accepted} <- active,
           {:ok, info} <- [Info.get(quest_id)],
           {objective, index} <- Enum.with_index(info.objectives),
+          QuestLog.objective_active?(log, quest_id, index),
           needed = Enum.filter(hidden_ids, &names?(objective, &1)),
           needed != [],
-          QuestLog.objective_active?(log, quest_id, index),
           not Enum.any?(shown_ids, &names?(objective, &1)),
           id <- needed,
           do: id
