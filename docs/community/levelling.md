@@ -119,7 +119,7 @@ The latest round of the current bot, class against class.
 
 | Rank | Class | Exile | Dominion | Deaths | Quests completed |
 |---:|---|---|---|---:|---:|
-| 1 | Stalker | 15 in 3 h 42 min | not run yet | 40 | 203 |
+| 1 | Stalker | 15 in 3 h 42 min | stopped at 11 | 67 | 303 |
 | 2 | Spellslinger | not run yet | 15 in 3 h 57 min | 31 | 186 |
 | 3 | Engineer | not run yet | not run yet | — | — |
 | 4 | Esper | not run yet | not run yet | — | — |
@@ -139,12 +139,12 @@ The latest round of the current bot, class against class.
 ### Fun facts from the latest runs
 
 The ability that hit the most times was Ignite, with 4295 hits.
-The ability that did the most damage in total was Quick Draw - Impact Right, with 163891 damage.
+The ability that did the most damage in total was Impale - Normal Damage, with 195020 damage.
 The best critical-hit rate was Spellslinger, at 7% of 14950 hits.
-Razorbeak Screecher won the most fights against the bots, 2 of them.
-The quest that took longest was Weapons of War, at 19 min (Stalker, Exile).
-The fastest level-up was Stalker (Exile), from level 5 to 6 in 2 min.
-Across these runs: 389 quests completed, 711 creatures killed, 7.7 h played.
+Yihwa won the most fights against the bots, 4 of them.
+The quest that took longest was Dangerous Highlands, at 23 min (Stalker, Dominion).
+The fastest level-up was Stalker (Dominion), from level 3 to 4 in 2 min.
+Across these runs: 489 quests completed, 933 creatures killed, 11.7 h played.
 
 ## Levels 15–30
 
