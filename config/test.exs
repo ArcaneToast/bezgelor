@@ -102,6 +102,10 @@ config :bezgelor_events,
 
 config :bezgelor_world, send_archive_updates: true
 
+# The permission registry and role rules are written by the tests that need them (the sandbox
+# is not there yet when the application boots).
+config :bezgelor_db, sync_permissions_at_boot: false
+
 # Player bug reports: tests never touch the repository's own `.beads` tracker. The sync job is off
 # and the workspace does not exist; the tests that sync use a temporary `br` workspace of their own.
 config :bezgelor_world, :bug_reports,

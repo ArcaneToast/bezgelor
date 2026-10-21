@@ -10,6 +10,8 @@ defmodule BezgelorDb.Schema.Role do
   - `name` - Unique role name (e.g., "Moderator", "Admin")
   - `description` - Human-readable description of the role
   - `protected` - If true, role cannot be deleted (system roles)
+  - `rule` - The rule its permissions come from (`BezgelorDb.Authorization.Rules`); nil for a
+    role made before rules, which keeps its hand-picked list until it is edited
   """
 
   use Ecto.Schema
@@ -20,6 +22,7 @@ defmodule BezgelorDb.Schema.Role do
           name: String.t() | nil,
           description: String.t() | nil,
           protected: boolean(),
+          rule: map() | nil,
           inserted_at: DateTime.t() | nil,
           updated_at: DateTime.t() | nil
         }
@@ -28,6 +31,7 @@ defmodule BezgelorDb.Schema.Role do
     field :name, :string
     field :description, :string
     field :protected, :boolean, default: false
+    field :rule, :map
 
     has_many :role_permissions, BezgelorDb.Schema.RolePermission
     many_to_many :permissions, BezgelorDb.Schema.Permission, join_through: "role_permissions"
@@ -42,7 +46,7 @@ defmodule BezgelorDb.Schema.Role do
   @spec changeset(t(), map()) :: Ecto.Changeset.t()
   def changeset(role, attrs) do
     role
-    |> cast(attrs, [:name, :description, :protected])
+    |> cast(attrs, [:name, :description, :protected, :rule])
     |> validate_required([:name])
     |> validate_length(:name, min: 1, max: 100)
     |> unique_constraint(:name)
