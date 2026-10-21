@@ -1527,7 +1527,10 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   takes it off when the objective is done or the quest ends; sequential
   objectives show theirs when those before are done. ClientCastObjectiveAbility
   (the `CastObjectiveAbility` key) casts it, and only if an objective calls for
-  it. Basis: for most of these spells no client table says how the player gets
+  it. When the objective's spell is the child of a Proxy effect and no item
+  casts the parent, the shortcut is the parent (Moodoo Voodoo: 34610 "Fear
+  Fetish Mojo", which proxies 46291 on each target), as the parent has the
+  caster's visual and the child's SpellSuccess credits one per target. Basis: for most of these spells no client table says how the player gets
   them (of the 140 SpellSuccess objectives, 93 have no link; 31 are cast by an
   item's ItemSpecial, 5 of them by an item gated to the quest itself, 6 are a
   Proxy child, 6 are in an ActionBarShortcutSet, 4 are a unit's activate spell;

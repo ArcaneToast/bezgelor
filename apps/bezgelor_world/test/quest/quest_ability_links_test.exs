@@ -98,10 +98,11 @@ defmodule BezgelorWorld.Quest.QuestAbilityLinksTest do
 
       assert [
                %{spell4_id: @fetish_creation, source_id: @construct, add: false},
-               %{spell4_id: @fear_fetish, reason: 2, source_id: @scare, add: true}
+               %{spell4_id: @fear_fetish_mojo, reason: 2, source_id: @scare, add: true}
              ] = shortcuts(out)
 
-      assert PlayerQuests.quest_ability?(info, @fear_fetish)
+      assert PlayerQuests.quest_ability?(info, @fear_fetish_mojo)
+      refute PlayerQuests.quest_ability?(info, @fear_fetish)
       refute PlayerQuests.quest_ability?(info, @fetish_creation)
     end
 
@@ -110,7 +111,7 @@ defmodule BezgelorWorld.Quest.QuestAbilityLinksTest do
       assert BezgelorWorld.Spell.CastMethod.of(spell) == 5
     end
 
-    test "46291 is the Proxy of 34610 \"Fear Fetish Mojo\"; the tracker carries 46291 itself" do
+    test "46291 is the Proxy of 34610 \"Fear Fetish Mojo\"; the tracker carries 34610, the parent" do
       proxies =
         for e <- Store.get_spell4_effects(@fear_fetish_mojo),
             e.effectType == 0x1A,
@@ -119,10 +120,24 @@ defmodule BezgelorWorld.Quest.QuestAbilityLinksTest do
       assert @fear_fetish in proxies
 
       log = QuestLog.new([quest(@moodoo, [16, 3, 1, 0])])
-      assert Abilities.wanted(log) == MapSet.new([{@fear_fetish, @scare}])
+      assert Abilities.wanted(log) == MapSet.new([{@fear_fetish_mojo, @scare}])
     end
 
-    test "casting it at Moodies credits; the fifth cast takes it off the tracker" do
+    test "the parent is the quest ability: it casts the effect on up to 5 targets (dataBits04)" do
+      assert Abilities.tracked_spell(@fear_fetish) == @fear_fetish_mojo
+      # A spell nothing proxies is its own quest ability.
+      assert Abilities.tracked_spell(@fetish_creation) == @fetish_creation
+
+      [proxy] = for e <- Store.get_spell4_effects(@fear_fetish_mojo), e.effectType == 0x1A, do: e
+      assert proxy.dataBits04 == 5
+
+      # The parent carries the caster's visual and no cast time; the child is only the effect.
+      {:ok, mojo} = Store.get(:spells, @fear_fetish_mojo)
+      assert mojo.cast_time == 0
+      assert mojo.base_spell_id == 20_580
+    end
+
+    test "the child's SpellSuccess at Moodies credits; the fifth takes the parent off the tracker" do
       info = %{info(@exile, 8) | quests: QuestLog.new([quest(@moodoo, [16, 3, 1, 0])])}
 
       # A cast that hits nothing of TargetGroup 9131 doesn't count.
@@ -136,14 +151,14 @@ defmodule BezgelorWorld.Quest.QuestAbilityLinksTest do
           {info, acc ++ out}
         end)
 
-      assert [%{spell4_id: @fear_fetish, source_id: @scare, add: false}] = shortcuts(all)
-      refute PlayerQuests.quest_ability?(info, @fear_fetish)
+      assert [%{spell4_id: @fear_fetish_mojo, source_id: @scare, add: false}] = shortcuts(all)
+      refute PlayerQuests.quest_ability?(info, @fear_fetish_mojo)
     end
 
     test "abandoning the quest takes it off" do
       info = %{info(@exile, 8) | quests: QuestLog.new([quest(@moodoo, [16, 3, 1, 0])])}
       {_info, out} = PlayerQuests.abandon(info, @moodoo)
-      assert [%{spell4_id: @fear_fetish, source_id: @scare, add: false}] = shortcuts(out)
+      assert [%{spell4_id: @fear_fetish_mojo, source_id: @scare, add: false}] = shortcuts(out)
     end
   end
 
@@ -248,7 +263,7 @@ defmodule BezgelorWorld.Quest.QuestAbilityLinksTest do
 
       assert [
                %{spell4_id: @fetish_creation, source_id: @construct, add: false},
-               %{spell4_id: @fear_fetish, source_id: @scare, add: true}
+               %{spell4_id: @fear_fetish_mojo, source_id: @scare, add: true}
              ] = added
 
       if ClientOracle.available?() do
@@ -259,6 +274,81 @@ defmodule BezgelorWorld.Quest.QuestAbilityLinksTest do
       # ... and the store, which the bot reads its quest log from, already says so.
       assert %{objectives: [16, 3, 1, 0]} =
                Enum.find(MemoryStore.load(@character_id), &(&1.id == @moodoo))
+    end
+
+    defp spawn_moodie(zone, dx) do
+      {x, y, z} = {100.0 + dx, 0.0, 100.0}
+      {:ok, guid} = Instance.spawn_creature(zone, 1, {x, y, z})
+
+      :ok =
+        Instance.update_creature(zone, guid, fn c ->
+          entity =
+            %{c.entity | creature_id: @moodie, health: 1000, max_health: 1000, position: {x, y, z}}
+            |> Map.put(:properties, %{33 => 0.0, 101 => 0.0, 58 => 0.0, 164 => 0.0})
+
+          c
+          |> Map.put(:entity, entity)
+          |> Map.put(:spawn_def, %{faction1: 171, faction2: 171, entity_type: 0})
+        end)
+
+      guid
+    end
+
+    defp objective_updates(burst) do
+      for {:server_quest_objective_update, data} <- burst, do: decode_objective_update(data)
+    end
+
+    test "casting the Fear Fetish Mojo near two Moodies casts the proxy on each (not on the one out of reach) and credits 2",
+         %{zone: zone} do
+      MemoryStore.save_quest(@character_id, quest(@moodoo, [16, 3, 1, 0]))
+      guid = enter(zone)
+      # (Its area is a 5 m circle round the caster: Spell4Telegraph 11182.)
+      moodies = [spawn_moodie(zone, 2.0), spawn_moodie(zone, 3.0), spawn_moodie(zone, 30.0)]
+      _ = collect()
+
+      Instance.cast_objective_ability(zone, guid, %{
+        spell4_id: @fear_fetish_mojo,
+        target_id: 0,
+        client_cast_id: 7
+      })
+
+      burst = collect()
+
+      # The parent is the cast the client sees (its start and go packets, with the caster's visual);
+      # its Proxy casts the child on each Moodie, and each child's SpellSuccess credits one.
+      assert Enum.any?(burst, &match?({:server_spell_start, _}, &1))
+      assert Enum.any?(burst, &match?({:server_spell_go, _}, &1))
+
+      assert [{@moodoo, 3, 1}, {@moodoo, 3, 2}] = objective_updates(burst)
+      assert %{objectives: [16, 3, 1, 2]} = Enum.find(MemoryStore.load(@character_id), &(&1.id == @moodoo))
+      assert length(moodies) == 3
+    end
+
+    test "casting it with no Moodie near credits nothing", %{zone: zone} do
+      MemoryStore.save_quest(@character_id, quest(@moodoo, [16, 3, 1, 0]))
+      guid = enter(zone)
+      _ = collect()
+
+      Instance.cast_objective_ability(zone, guid, %{
+        spell4_id: @fear_fetish_mojo,
+        target_id: 0,
+        client_cast_id: 7
+      })
+
+      burst = collect()
+      assert objective_updates(burst) == []
+      assert %{objectives: [16, 3, 1, 0]} = Enum.find(MemoryStore.load(@character_id), &(&1.id == @moodoo))
+    end
+
+    # The child itself is no longer a quest ability: the client has no button for it.
+    test "the Proxy child is not cast on its own", %{zone: zone} do
+      MemoryStore.save_quest(@character_id, quest(@moodoo, [16, 3, 1, 0]))
+      guid = enter(zone)
+      _moodie = spawn_moodie(zone, 2.0)
+      _ = collect()
+
+      Instance.cast_objective_ability(zone, guid, %{spell4_id: @fear_fetish, target_id: 0, client_cast_id: 8})
+      assert objective_updates(collect()) == []
     end
 
     # The Fetish's window (ClientSideInteraction 345, RapidTappingInverse) starts as it opens:
@@ -318,6 +408,35 @@ defmodule BezgelorWorld.Quest.QuestAbilityLinksTest do
       # The client's own late 0 (its window gone with the cast) changes nothing.
       Instance.client_side_interaction(zone, guid, cast_id, 0)
       refute_receive {:sent, :server_spell_interrupted1, _}, 300
+    end
+  end
+
+  describe "the same shape in two other quests" do
+    # 6904 "Flamethrower" (39991, a channel) proxies 39992; 6975 "GOOP Cannon" (36528) proxies 69964.
+    # Their objectives credit the child's SpellSuccess on a creature of their TargetGroup.
+    test "6904: the Flamethrower is on the tracker; the proxy's hit on a creature of its group credits" do
+      log = QuestLog.new([quest(6904, [1, 0])])
+      assert Abilities.wanted(log) == MapSet.new([{39_991, 12_798}])
+      assert Abilities.tracked_spell(39_992) == 39_991
+
+      info = %{info(@exile, 8) | quests: log}
+      {info, _} = PlayerQuests.spell_succeeded(info, 39_992, [])
+      assert Enum.at(info.quests.quests[6904].objectives, 1) == 0
+
+      {info, out} = PlayerQuests.spell_succeeded(info, 39_992, [33_157])
+      assert Enum.at(info.quests.quests[6904].objectives, 1) == 1
+      assert [{6904, 1, 1}] = for({:player, :server_quest_objective_update, d} <- out, do: decode_objective_update(d))
+    end
+
+    test "6975: the GOOP Cannon is on the tracker; the proxy's hit on its target credits" do
+      log = QuestLog.new([quest(6975, [0, 0])])
+      assert Abilities.wanted(log) == MapSet.new([{36_528, 12_855}])
+      assert Abilities.tracked_spell(69_964) == 36_528
+
+      info = %{info(@exile, 8) | quests: log}
+      {info, out} = PlayerQuests.spell_succeeded(info, 69_964, [32_683])
+      assert Enum.at(info.quests.quests[6975].objectives, 0) == 1
+      assert [{6975, 0, 1}] = for({:player, :server_quest_objective_update, d} <- out, do: decode_objective_update(d))
     end
   end
 

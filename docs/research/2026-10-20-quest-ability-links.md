@@ -38,13 +38,21 @@ ActionBarShortcutSet and 4 are a unit's activate spell.
 
 The client's own link is the quest tracker: ServerQuestSpellShortcut (0x0176), whose handler (0x1403b9fb0)
 files the spell under (spell, reason, source) and draws the "Use quest ability" button
-(`BezgelorWorld.Quest.Abilities`). We put every unfinished SpellSuccess objective's own spell there, whatever
-its link (a design, `docs/design/designed-values.md`, "Quest abilities"), so all 28 are granted. Two
-inferences we did not act on:
+(`BezgelorWorld.Quest.Abilities`). We put every unfinished SpellSuccess objective's spell there, whatever
+its link (a design, `docs/design/designed-values.md`, "Quest abilities"), so all 28 are granted. One
+inference is acted on and one is not:
 
-* For a Proxy child the retail button was probably the parent (34610 "Fear Fetish Mojo", whose Spell4Base
-  20580 has `targetGroupIdAoeGroup` 9131, objective 10488's own TargetGroup): derived. Casting the child
-  itself credits the objective here, so the tracker keeps the child.
+* For a Proxy child the retail button was the parent (34610 "Fear Fetish Mojo", whose Spell4Base
+  20580 has `targetGroupIdAoeGroup` 9131, objective 10488's own TargetGroup): derived. The parent holds the
+  caster's visual (Spell4VisualGroup 9688: an EyeGlow on the caster, cast time 0, Spell4Telegraph 11182 a 5 m
+  circle round the caster) and its Proxy (Spell4Effects 108390, `dataBits04` 5, the objective's count) casts the
+  child (46291: the Moodie's fear, 10 s) on each target hit. Casting the child by itself showed nothing on the
+  caster, which the owner reported ("nothing visually occurs ... my character's not doing anything"). So when
+  the objective's spell is the child of a Proxy and no ItemSpecial casts the parent, the tracker carries the
+  parent (`BezgelorWorld.Quest.Abilities.tracked_spell/1`, from the Spell4Effects rows, not from ids); the
+  child's SpellSuccess, cast through the Proxy for each target, still credits one per target. This is
+  the case for 6 objectives of 6 quests: 6667 10488, 6904 12798, 6975 12855 (this section), and 6585 10231
+  (34169 by 34168), 7829 14174 and 7830 14201 (40941 by 40940).
 * For a quest item the retail way was the item (it is given on accept here when nothing else supplies it,
   `BezgelorData.Store.quest_activation_items/1`); the tracker button is an extra.
 

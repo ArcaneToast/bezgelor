@@ -25,14 +25,28 @@ defmodule BezgelorWorld.Quest.Abilities do
   done); the shortcut goes when the objective is done or the quest ends.
   ClientCastObjectiveAbility casts the spell only if it is one of those.
 
+  The shortcut carries the spell the player casts, which is not always the
+  objective's: when the objective's spell is the child of a Proxy effect
+  (Spell4Effects type 0x1A, `dataBits00` the child) and no table grants the
+  parent (no ItemSpecial casts it), the parent is the quest ability and the
+  child is what its Proxy casts. The parent holds the caster's visual and
+  animation and its area; the child is the effect on each target
+  (Moodoo Voodoo: 34610 "Fear Fetish Mojo" proxies 46291 "Moodie Fear Proxy
+  Effect" on up to 5 targets, `dataBits04`), and it is the child's
+  SpellSuccess, cast by the player through the Proxy, that credits the
+  objective, once per target. `tracked_spell/1` is that rule.
+
   Pure: `wanted/1` is the set of `{spell4_id, objective_id}` a quest log
   calls for; `packets/2` turns a change of that set into packets.
   """
 
+  alias BezgelorData.Store
   alias BezgelorProtocol.Packets.World.ServerQuestSpellShortcut
   alias BezgelorWorld.Quest.{Info, QuestLog}
 
   @spell_success_types [11, 13, 35, 36]
+
+  @proxy_effect 0x1A
 
   @type shortcut :: {spell4_id :: non_neg_integer(), objective_id :: non_neg_integer()}
 
@@ -52,12 +66,67 @@ defmodule BezgelorWorld.Quest.Abilities do
         Enum.at(quest.objectives, index, 0) < Info.max_progress(o),
         QuestLog.can_update?(quest, info, o, index),
         into: MapSet.new(),
-        do: {o.data, o.id}
+        do: {tracked_spell(o.data), o.id}
+  end
+
+  @doc """
+  The spell the player casts for an objective whose SpellSuccess spell is `spell4_id`:
+  `spell4_id` itself, or the parent that Proxies it when no table grants that parent
+  (an ItemSpecial's `spell4IdOnActivate`). Followed up the chain; with several parents
+  the lowest id (the rows are the same quest's own tiers).
+  """
+  @spec tracked_spell(non_neg_integer()) :: non_neg_integer()
+  def tracked_spell(spell4_id), do: tracked_spell(spell4_id, [spell4_id])
+
+  defp tracked_spell(spell4_id, seen) do
+    index = index()
+
+    parents =
+      index.parents
+      |> Map.get(spell4_id, [])
+      |> Enum.reject(&(&1 in seen or MapSet.member?(index.item_spells, &1)))
+
+    case Enum.min(parents, fn -> nil end) do
+      nil -> spell4_id
+      parent -> tracked_spell(parent, [parent | seen])
+    end
+  end
+
+  # child spell => the spells whose Proxy effect casts it, and the spells items cast. Built
+  # once from the client tables (a Proxy row with dataBits08 = 1 names a Spell4Base, not a spell).
+  defp index do
+    case :persistent_term.get({__MODULE__, :index}, nil) do
+      nil ->
+        parents =
+          for e <- Store.list(:spell4_effects),
+              Map.get(e, :effectType) == @proxy_effect,
+              Map.get(e, :dataBits08, 0) != 1,
+              child = Map.get(e, :dataBits00, 0),
+              child > 0 and child != e.spellId,
+              reduce: %{} do
+            acc -> Map.update(acc, child, [e.spellId], &[e.spellId | &1])
+          end
+
+        item_spells =
+          for s <- Store.list(:item_specials),
+              spell = Map.get(s, :spell4IdOnActivate, 0),
+              is_integer(spell) and spell > 0,
+              into: MapSet.new(),
+              do: spell
+
+        index = %{parents: parents, item_spells: item_spells}
+        :persistent_term.put({__MODULE__, :index}, index)
+        index
+
+      index ->
+        index
+    end
   end
 
   @doc "Whether the player may cast quest spell `spell4_id` now."
   @spec allowed?(QuestLog.t(), non_neg_integer()) :: boolean()
-  def allowed?(log, spell4_id), do: Enum.any?(wanted(log), fn {spell, _} -> spell == spell4_id end)
+  def allowed?(log, spell4_id),
+    do: Enum.any?(wanted(log), fn {spell, _} -> spell == spell4_id end)
 
   @doc """
   ServerQuestSpellShortcut packets (`{:player, opcode, binary}`, as
