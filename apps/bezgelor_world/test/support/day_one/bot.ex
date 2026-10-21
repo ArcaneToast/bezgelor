@@ -577,15 +577,19 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   # A ClientSideInteraction window (castMethod 5: the activate spell of a rescue, a
   # keypad, a yes/no prompt) opened by our activation: a player answers it, and the
-  # activation counts only then (Zone.ClientSideInteractions). The bot answers success
-  # (response 2) at once; the minigames' skill is not played. `DAY_ONE_CSI=0` leaves
-  # the windows open, as the first bots did.
+  # activation counts only then (Zone.ClientSideInteractions). The bot answers as the
+  # client does: 3 when the interaction starts, then 1 for its success, both at once;
+  # the minigames' skill is not played. `DAY_ONE_CSI=0` leaves the windows open, as the
+  # first bots did.
   defp answer_csi(s, cast, spell4) do
     with true <- Map.get(s.config, :csi, true),
          {:ok, spell} <- BezgelorData.Store.get(:spells, spell4),
          5 <- BezgelorWorld.Spell.CastMethod.of(spell) do
       base = Map.get(spell, :base_spell_id) || 0
-      s = send_msg(s, :client_spell_client_side_interaction, Wire.csi_response(cast, 2, base + 1))
+      started = BezgelorWorld.Zone.ClientSideInteractions.code(:started)
+      succeeded = BezgelorWorld.Zone.ClientSideInteractions.code(:succeeded)
+      s = send_msg(s, :client_spell_client_side_interaction, Wire.csi_response(cast, started, base + 1))
+      s = send_msg(s, :client_spell_client_side_interaction, Wire.csi_response(cast, succeeded, base + 1))
       %{s | report: Report.count(s.report, :csi_answered)}
     else
       _ -> s
