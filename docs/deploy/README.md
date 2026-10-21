@@ -140,6 +140,10 @@ built with them stay on the server; they are never published or offered for down
 * **Status:** `deploy/deploy.sh --host <server> status` lists the releases (current and previous marked),
   the service state and the health report.
 * **Settings only:** edit `/etc/bezgelor/env`, then `systemctl restart bezgelor`.
+* **Stop and restart** only with `systemctl stop|restart bezgelor`, never `kill -9`: a clean stop logs players
+  out and saves the queued player progress first, and can take up to the unit's `TimeoutStopSec` (three
+  minutes) on a slow disk. What a crash costs, and the settings:
+  [Stopping the server](../community/self-hosting/README.md#stopping-the-server-and-what-a-crash-costs).
 * **Logs:** `journalctl -u bezgelor -f` (Caddy's access log: `/var/log/caddy/`).
 * **A shell in the running server:** `bezgelor-release remote` (on the server; IEx attached to the node).
 * **Rollback:** `deploy/deploy.sh --host <server> rollback` makes `previous` current again and restarts.
@@ -190,13 +194,14 @@ out, which is intended.
 ## 6. Health and alerts
 
 The health API answers `GET http://127.0.0.1:4002/health` on the server ([observability.md](../observability.md#health)):
-the auth, realm and world listeners, the database, zone ticks and the active alert rules; HTTP 503 when
-down. It is not exposed to the internet.
+the auth, realm and world listeners, the database, zone ticks, saving player progress (`write_behind`) and
+the active alert rules; HTTP 503 when down. It is not exposed to the internet. A lag in saving player progress
+or a dropped save is an alert, so the report is "degraded".
 
 `bezgelor-health.timer` runs `bezgelor-health` every minute. It checks `/health` and the website's front
 page, writes the result to the journal (`journalctl -u bezgelor-health`), and on a change of state (ok,
 degraded, down) logs a warning or error. A failure counts as down only when the next check fails too, so a
-deploy's restart is not reported, and nothing is reported while the service is stopped on purpose.
+deploy's restart is not reported, and nothing is reported while the service is stopped or stopping on purpose.
 Crashes are restarted by systemd (`Restart=on-failure`); after five failed starts in ten minutes it stops
 trying (`systemctl reset-failed bezgelor` after the fix).
 

@@ -58,6 +58,7 @@ Settings come from environment variables. The ones that matter for a server of y
 | `AUTH_PORT`, `REALM_PORT`, `WORLD_PORT` | 6600, 23115, 24000 | The game servers' ports |
 | `STOREFRONT_MODE` | paid | `free` shows every store price as 0 |
 | `DISCORD_INVITE_URL` | unset | A Discord invite shown on the website; unset hides the Discord links |
+| `WRITE_BEHIND`, `WRITE_BEHIND_ASYNC_COMMIT` | on, on | How player progress is saved; see [Stopping the server](#stopping-the-server-and-what-a-crash-costs) |
 
 **The world's public address.** The client first logs in on port 6600, then the realm server tells it which
 address to find the world server on. That address is `WORLD_PUBLIC_ADDRESS`, and it is written into the realm
@@ -139,6 +140,48 @@ anywhere else.
 Two things are not finished for other hosts yet. A release sends its account emails through Resend only, and
 needs a Resend key even if you would rather use another mail service. The deployment scripts assume Ubuntu
 24.04; elsewhere you build and run the release yourself.
+
+## Stopping the server and what a crash costs
+
+Loot, experience, credits and quest progress reach the player first and are saved to the database a moment
+later, by one writer per character: a slow disk then slows the saving, not the game. Until a change is saved it
+waits in a queue in the server's memory. A clean stop saves the whole queue; killing the program loses it.
+
+**Stop it properly.** With our deployment scripts, `systemctl stop bezgelor` (or `restart`). For a release you
+run yourself, `bin/bezgelor stop`. In development, `./scripts/stop.sh`, or `System.stop()` in the server's
+shell. Each of these logs every player out and saves everything queued before the database connection closes.
+It usually takes a few seconds; with a slow disk it can take longer, and systemd waits up to three minutes
+(`TimeoutStopSec`), which covers the slowest case. Let it finish.
+
+**Never `kill -9` the server**, and don't end the development shell with Ctrl+C twice or Ctrl+C then `a`:
+those end the program at once, without saving the queue. A normal reboot is fine: systemd stops the service
+first and waits for it.
+
+**What a crash costs players.** If the program dies anyway (killed, out of memory, the machine loses power),
+players lose what was still queued: normally less than a second of loot, experience and quest progress. If
+PostgreSQL or the machine itself crashes, up to about the last half second of saved progress can go too, because
+those saves don't wait for the disk (`WRITE_BEHIND_ASYNC_COMMIT`); the database is never corrupted by it. Trades,
+mail, the marketplace, vendors, crafting and quest turn-ins always save first and wait for the disk, so a crash
+can roll a player back a little but never duplicates an item or credits.
+
+**Watching it.** The admin metrics page (`/admin/metrics`, permission `server.view_metrics`) has a "Saving
+player progress" card: how many saves are queued and for which characters, how old the oldest is, how far
+behind the saving was over the last five minutes, retries, and dropped saves. The health check
+(`http://127.0.0.1:4002/health`) reports the same in its `write_behind` section, and the server is reported
+"degraded" while the saving lags more than five seconds or a save was dropped in the last ten minutes.
+
+**A dropped save** is one that failed five times in a row and was given up: the player was told about a change
+(an item, experience, a quest step) that the database never got, and it will be missing at their next login.
+The log line starts with `[WriteBehind]` and says what it was, for which character, and why (most often the
+database was unreachable or the disk full). Fix the cause; if it matters to the player, give the item or
+progress back with an admin command.
+
+**Settings** (in `/etc/bezgelor/env`, or the environment):
+
+| Variable | Default | What |
+|---|---|---|
+| `WRITE_BEHIND` | on | `off` saves each change before the player is told, as older versions did: nothing waits in a queue, but a slow disk makes loot and experience slow to arrive |
+| `WRITE_BEHIND_ASYNC_COMMIT` | on | `off` makes the queued saves wait for the disk: a crash of PostgreSQL or the machine then loses none of them, at some cost in speed |
 
 ## When something goes wrong
 

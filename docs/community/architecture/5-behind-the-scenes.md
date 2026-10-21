@@ -51,6 +51,40 @@ marketplace, housing) is stored in PostgreSQL, through [Ecto](../glossary.md#ect
 When a world system saves depends on the system: quests, experience and currencies are written as they change,
 a player's position at most every five seconds and on logout.
 
+## Saving player progress
+
+A disk can be slow. On a busy day a single write took up to two and a half seconds while reads took a few
+milliseconds, and when the zone waited for each write, loot reached the player seven seconds after they picked it
+up. So loot, experience, credits and quest progress are **written behind**: the zone tells the client at once, and
+the database catches up a moment later (`BezgelorDb.WriteBehind`, `apps/bezgelor_db/lib/bezgelor_db/write_behind.ex`).
+
+- **A queue per character.** The zone puts the write in a queue, an [ETS](../glossary.md#ets) table, and each
+  character has a writer [process](../glossary.md#process) that works through its queue in order. The queue
+  doesn't belong to the writer, so a writer that crashes is restarted and picks up where it stopped.
+- **What the client was told.** Until a write lands, the state the client was told is kept next to the queue
+  (the overlay), so a zone that reloads the character's bags sees them as they will be, not as the database has
+  them yet. Anything that reads a character from the database first waits for that character's queue.
+- **Batches.** A writer takes what is queued, up to 50 writes or a quarter of a second of work, and saves it in
+  one database transaction: one wait for the disk instead of fifty. If one write fails, the batch is undone and
+  its writes are tried again one at a time, so one bad write never holds up the others. A write that still fails
+  after five tries is dropped, logged and shown to the admins.
+- **Trades, mail and the rest wait.** Anything that moves items or credits between characters or out of the game
+  (trades, mail, the marketplace, vendors, salvage, crafting, the guild bank, housing plugs, quest turn-ins) first
+  waits for the queues of the characters involved, then saves at once and for certain. That is why a crash can
+  roll a player back a little but can never copy an item or credits.
+
+What a crash costs:
+
+| What happens | What is lost |
+|---|---|
+| A clean stop (`systemctl stop bezgelor`) | Nothing: players are logged out and every queued write is saved before the database connection closes |
+| The server program is killed (`kill -9`, out of memory) | What was still queued, normally less than a second of each player's loot, experience and quest progress |
+| The database or the machine crashes | Also up to about the last half second of saved progress (the database confirms these writes before they reach the disk, which is what makes them fast); never trades or mail, and nothing is corrupted |
+
+The admin metrics page shows how much is queued, how old the oldest write is and how far behind the writers
+are; `docs/architecture.md` has the details, and the [self-hosting guide](../self-hosting/README.md#stopping-the-server-and-what-a-crash-costs)
+has what a server operator needs to know.
+
 ## The event system
 
 `bezgelor_events` keeps one record of what happens in the game: logins, kills, quest completions, trades, admin
@@ -102,7 +136,7 @@ page being reloaded.
 
 `bezgelor_api` is a much smaller web service on port 4002 (`apps/bezgelor_api/lib/bezgelor_api/router.ex`): the
 server's status, its zones and the players online, and health checks (`/health`) that check the three game
-listeners, the database, the zone tick and the active alerts.
+listeners, the database, the zone tick, saving player progress and the active alerts.
 
 ## Tests
 
@@ -116,7 +150,8 @@ packet they receive. Interesting runs are published as [test reports](../test-re
 ## Where to look
 
 - `apps/bezgelor_data/lib/bezgelor_data/store.ex` and `tools/tbl_extractor/`: the game data.
-- `apps/bezgelor_db/lib/bezgelor_db/`: contexts; `schema/`: tables; `priv/repo/migrations/`: changes.
+- `apps/bezgelor_db/lib/bezgelor_db/`: contexts; `schema/`: tables; `priv/repo/migrations/`: changes;
+  `write_behind.ex` and `write_behind/`: saving player progress.
 - `apps/bezgelor_events/lib/bezgelor/events.ex` and `events/`: the event system.
 - `apps/bezgelor_world/lib/bezgelor_world/telemetry.ex`: metrics and alerts.
 - `apps/bezgelor_portal/lib/bezgelor_portal_web/`: the website (`router.ex`, `live/admin/`).

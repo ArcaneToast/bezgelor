@@ -51,6 +51,21 @@ case System.get_env("STOREFRONT_MODE") do
   _ -> :ok
 end
 
+# Saving player progress (BezgelorDb.WriteBehind; docs/architecture.md, "Saving Player Progress").
+# WRITE_BEHIND=off writes loot, experience and quest progress before the player is told (nothing
+# is queued, but a slow disk slows the game); WRITE_BEHIND_ASYNC_COMMIT=off makes those writes wait
+# for the disk (a crash of Postgres or the host then loses none of them; a little slower). Unset:
+# both on. The trades, mail and other synchronous writes always wait for the disk.
+write_behind =
+  for {name, key} <- [{"WRITE_BEHIND", :enabled}, {"WRITE_BEHIND_ASYNC_COMMIT", :async_commit}],
+      value = System.get_env(name, "") |> String.trim() |> String.downcase(),
+      value in ~w(on off true false 1 0),
+      do: {key, value in ~w(on true 1)}
+
+if write_behind != [] do
+  config :bezgelor_db, :write_behind, write_behind
+end
+
 # The event stream's IP hash salt (docs/research/2026-10-11-event-stream.md). Unset: a
 # random salt generated once and kept in the event_settings table.
 if salt = System.get_env("EVENTS_IP_SALT") do

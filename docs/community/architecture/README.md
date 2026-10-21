@@ -61,7 +61,7 @@ run through every part of this walkthrough.
 2. [The wire](2-the-wire.md): how bytes become packets and packets become actions, and how the real client checks our packets.
 3. [Into the world](3-into-the-world.md): the world server's processes, zone instances, entities and movement.
 4. [Fighting](4-fighting.md): spells, telegraphs, creatures, death, loot, experience and quests.
-5. [Behind the scenes](5-behind-the-scenes.md): the game data in memory, the database, the event system, the website and its admin pages, and the tests.
+5. [Behind the scenes](5-behind-the-scenes.md): the game data in memory, the database and how player progress is saved, the event system, the website and its admin pages, and the tests.
 
 ## Finding your way in the code
 

@@ -12,6 +12,7 @@ A comprehensive guide to the Bezgelor server architecture for engineers unfamili
 6. [Message Passing](#message-passing)
 7. [Packet Flow](#packet-flow)
 8. [Data Architecture](#data-architecture)
+   - [Saving Player Progress (Write-Behind)](#saving-player-progress-write-behind)
 9. [Player Session Lifecycle](#player-session-lifecycle)
 10. [Key Design Patterns](#key-design-patterns)
 
@@ -667,6 +668,116 @@ The protocol layer needs to dispatch to world handlers, but the world layer depe
 │         Always go through Context modules                           │
 └─────────────────────────────────────────────────────────────────────┘
 ```
+
+### Saving Player Progress (Write-Behind)
+
+Loot, experience, credits, quest and path progress and the supply satchel are
+**written behind**: the zone tells the client at once and the database follows
+a moment later (`BezgelorDb.WriteBehind`, `apps/bezgelor_db/lib/bezgelor_db/write_behind.ex`).
+Under disk pressure on 2026-10-20 single writes took 0.4-2.6 s while reads took
+1-4 ms; with the zone waiting on each write, loot reached the client 7 s after
+the Vacuum key. Now the player never waits for the disk.
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│ WRITE-BEHIND                                                        │
+│                                                                     │
+│   Zone.Instance (a kill, a pickup, a quest step)                    │
+│     1. packets to the client, now                                   │
+│     2. WriteBehind.put_overlay(cid, key, state the client was told) │
+│     3. WriteBehind.enqueue(cid, tag, fun, key: ..., after: ...)     │
+│          │                                                          │
+│          ▼                                                          │
+│   ┌──────────────────────┐        ┌──────────────────────────────┐  │
+│   │ jobs (ETS, ordered)  │        │ Writer (one per character)   │  │
+│   │ owned by             │───────►│ a batch: up to 50 jobs or    │  │
+│   │ WriteBehind.Tables   │        │ 250 ms of work, in ONE       │  │
+│   │ {{cid, seq}, tag,    │        │ Repo.transaction,            │  │
+│   │  key, job}           │        │ SET LOCAL synchronous_commit │  │
+│   └──────────────────────┘        │ TO OFF                       │  │
+│                                   └──────────────┬───────────────┘  │
+│                                                  ▼                  │
+│   after the commit: job off the queue, :after (overlay cleared),    │
+│   [:bezgelor_db, :write_behind, :written], flush/3 callers answered │
+│                                                                     │
+│   Readers: WriteBehind.flush(cid, tags) waits for that character's  │
+│   queued jobs of those tags; Inventory.load/1 reads the overlay.    │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+**The flow.**
+
+- **Client first.** The zone builds the packets and sends them, records the state
+  it told the client in an **overlay** (ETS, `put_overlay/3`), and queues the
+  write with `enqueue/4`. `enqueue/4` never waits for the database.
+- **One writer per character** (`BezgelorDb.WriteBehind.Writer`, under a
+  `DynamicSupervisor`, found through a `Registry`) runs that character's jobs in
+  the order they were queued. The jobs live in an ETS table owned by
+  `BezgelorDb.WriteBehind.Tables`, not in the writer, so a writer that crashes is
+  restarted and carries on. A job with a `:key` is a "latest value" write (a
+  quest's state, the experience): a queued one is skipped when a later one has
+  the same key.
+- **The overlay.** While a write is queued, readers that rebuild a character's
+  state from the database read the overlay instead
+  (`BezgelorWorld.Inventory.load/1` returns the bags as they will be). The job's
+  `:after` callback clears it after the commit.
+- **Flush before reads and synchronous paths.** `WriteBehind.flush(cid, tags)`
+  waits until nothing with those tags is queued or running for the character.
+  Login, a zone change, the quest log and currency reads flush first; so does
+  every path that moves value (below), before it opens its transaction
+  (`WriteBehind.transaction/3` does both).
+
+**Batches and asynchronous commit.** A writer takes its queued jobs a batch at
+a time (`batch_max_jobs`, 50, or `batch_max_ms`, 250 ms of work) and runs them in
+one transaction, so a slow disk flushes once per batch instead of once per
+write. Each job runs in a nested transaction, so its own `Repo.transaction`
+joins the batch's and a job that rolls back its own transaction is caught at
+once. If any job fails (an error, a raise, an exit or a rollback), the batch is
+rolled back and its jobs run again one at a time, each in its own transaction,
+the failed one with retries (5 attempts, backoff from 200 ms to 5 s): one bad
+write never blocks or drops the others. Callbacks, removal from the queue, the
+`:written` telemetry and the replies to `flush/3` come after the commit; a
+`clear_overlay/3` called from inside a job waits for the commit too, so a reader
+never sees the old row without the overlay. Every write-behind transaction
+starts with `SET LOCAL synchronous_commit TO OFF`: Postgres confirms the commit
+before its WAL reaches the disk. The synchronous paths keep the full guarantee.
+
+**What each failure loses.**
+
+| Failure | What is lost | Why |
+|---|---|---|
+| A writer crashes | Nothing | The queue is in ETS owned by `Tables`; the writer restarts and carries on |
+| A write keeps failing | That one write, after 5 attempts, logged as an error, counted and shown on the admin metrics page; an alert (`write_behind_dropped`) | The player was told of a change the database never got; nothing is lost silently |
+| Clean stop (`systemctl stop bezgelor`, the release's `stop`) | Nothing | The world stops first and logs every player out; then `bezgelor_db` stops its writers, which write what is queued (up to 30 s, in parallel), before the Repo. `TimeoutStopSec` (180 s) covers the worst case of every step (`BezgelorWorld.Application.stop_budget/0`) |
+| The game server's VM dies (`kill -9`, out of memory) | What was still queued: normally a few hundred milliseconds of a character's loot, experience, credits and quest progress | The ETS tables die with the VM. Batching keeps the queue short even when the disk is slow |
+| Postgres or the host crashes | At most about 3 × `wal_writer_delay` (200 ms by default, about 0.6 s) of committed write-behind work, plus the queue if the VM died too | Asynchronous commit. No corruption: the database comes back as it was at an earlier commit |
+
+**No duplicates.** Anything that moves value between characters or out of the
+game (trades, mail with items or credits, auction listings, bids and commodity
+orders, vendor buy and sell, salvage, crafting, guild bank deposits and
+withdrawals, the guild registration fee, housing plug payments, quest
+turn-ins) flushes the giver's (and, where it matters, the receiver's) queue and
+then writes synchronously, in one transaction with full durability. A crash can
+therefore roll a player back by up to a second, but an item or credits never
+end up in two places. `apps/bezgelor_world/test/write_behind/no_duplicate_test.exs`
+checks each path: loot queued behind a slow write, the path, then a simulated
+crash (the queue deleted), and the item or credits exist exactly once.
+
+**Settings** (`config :bezgelor_db, :write_behind, ...`): `enabled` (default
+true; false runs every write at once in the caller), `async_commit` (true),
+`batch_max_jobs` (50), `batch_max_ms` (250), `max_attempts` (5),
+`base_backoff_ms` (200), `max_backoff_ms` (5000), `idle_ms` (a writer with
+nothing to do stops after 30 s), `flush_timeout` (15 s).
+
+**Telemetry.** `[:bezgelor_db, :write_behind, :written]` (per job:
+`duration_ms`, `lag_ms` from queued to committed; `tag`, `character_id`, `what`,
+`batch_size`), `:retried`, `:dropped` (with `reason`) and `:flush` (time a flush
+waited). `BezgelorDb.WriteBehind.Stats` keeps the queue depth, the oldest queued
+job, the worst and p95 lag of the last 5 minutes, retries, dropped writes and
+the last drops; the admin metrics page shows them ("Saving player progress"),
+`/health` reports them (`write_behind`), and the alert rules `write_behind_lag`
+and `write_behind_dropped` make the health report `degraded`
+(`docs/observability.md`).
 
 ---
 

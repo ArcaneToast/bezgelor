@@ -3332,16 +3332,33 @@ Research and evidence: `docs/research/2026-10-11-social.md`. Tunables are
 - **What stays synchronous** (confirmed before the next action): trades,
   mail (sending, taking, cash on delivery), the marketplace, vendor buy, sell
   and repair, every spend of currency, crafting and salvage, quest turn-ins
-  (one transaction with their rewards), bag moves and splits. Each first waits
-  for the character's queued writes (`WriteBehind.flush/2`), so it sees them.
-  Status: designed.
+  (one transaction with their rewards), bag moves and splits, the guild bank
+  and the guild registration fee. Each first waits for the character's queued
+  writes (`WriteBehind.flush/2`), before it opens its transaction, so it sees
+  them and a crash never leaves an item or credits in two places
+  (`BezgelorWorld.WriteBehind.NoDuplicateTest`). Status: designed.
 - **What a crash can lose:** a node crash loses the writes still queued: in
   normal operation the last few hundred milliseconds of a character's loot,
-  credits, experience and quest progress; under heavy disk contention up to
-  the write latency of the moment (seconds). Logout and a zone change wait for
-  the queue first, so a released character is fully written. Status: user
-  decision (bez-7pn: a crash may lose the last few hundred ms of these writes
-  and a few telemetry events).
+  credits, experience and quest progress; under heavy disk contention more,
+  but batching (below) keeps the queue short. A crash of Postgres or the host
+  also loses up to about 3 x `wal_writer_delay` (about 0.6 s) of committed
+  write-behind work (asynchronous commit, below); never a synchronous write.
+  Logout and a zone change wait for the queue first, so a released character
+  is fully written; a clean stop writes the whole queue. Status: user decision
+  (bez-7pn: a crash may lose the last few hundred ms of these writes and a few
+  telemetry events; bez-jio: asynchronous commit for write-behind only).
+- **One transaction per batch: up to 50 jobs or 250 ms of work.** A writer
+  runs its queued jobs in one `Repo.transaction`, so a slow disk flushes once
+  per batch; a failed job rolls the batch back and its jobs run again one at
+  a time. 50 and 250 ms keep a batch's transaction (and the locks it holds)
+  short while one flush covers a burst of loot. Where: `config :bezgelor_db,
+  :write_behind` (`batch_max_jobs`, `batch_max_ms`). Status: designed, to tune
+  (bez-jio).
+- **Write-behind transactions commit asynchronously** (`SET LOCAL
+  synchronous_commit TO OFF`): Postgres confirms before the WAL is on disk.
+  Where: `config :bezgelor_db, :write_behind` (`async_commit`, default true;
+  `WRITE_BEHIND_ASYNC_COMMIT=off` in a release). Status: user decision
+  (bez-jio).
 - **A failed write is retried 5 times**, backoff 200 ms doubling to 5 s, then
   dropped and logged as an error (`[:bezgelor_db, :write_behind, :dropped]`).
   Where: `config :bezgelor_db, :write_behind` (`max_attempts`,
@@ -3350,8 +3367,14 @@ Research and evidence: `docs/research/2026-10-11-social.md`. Tunables are
   and goes on). Where: `config :bezgelor_db, :write_behind` (`idle_ms`,
   `flush_timeout`). Status: designed.
 - **Write-behind can be switched off** (`config :bezgelor_db, :write_behind,
-  enabled: false`): every write is then made at once, in the caller, as before.
-  Status: designed.
+  enabled: false`, or `WRITE_BEHIND=off` in a release): every write is then
+  made at once, in the caller, as before. Status: designed.
+- **A clean stop may take up to 180 s** (`TimeoutStopSec` in
+  `deploy/systemd/bezgelor.service`): the sum of the worst case of each step
+  (`BezgelorWorld.Application.stop_budget/0`, about 150 s; the write-behind
+  drain is 30 s of it, `Writer.shutdown_ms/0`), so systemd never kills the VM
+  while it writes the queue. A test keeps the unit file above the budget.
+  Status: designed (bez-jio).
 - **Telemetry (`game_events`, `event_rollups`) is never on a gameplay
   process or in its transaction:** `Bezgelor.Events.emit/2` only sends to the
   stream's buffer (batched every 1 s or 500 events) and bumps ETS counters
@@ -5627,6 +5650,13 @@ rules**; everything below is ours.
   that fails repeatedly is disabled by `Zone.Scripts`, so a few per minute is
   already a pattern — `BezgelorWorld.Telemetry.Alerts` (`config :bezgelor_world,
   :alerts`) — designed.
+- **Alert rules for saving player progress: a lag over 5 s (the oldest queued
+  write, or the p95 lag of the last 5 minutes), and any dropped write, kept up
+  for 10 minutes** — normal lag is a few hundred milliseconds, and 5 s is where
+  players would notice a rollback after a crash; a dropped write is lost player
+  progress, and 10 minutes outlasts the one-minute health check —
+  `BezgelorWorld.Telemetry.Alerts` (`write_behind_lag_ms`,
+  `write_behind_drop_window_ms`) — designed (bez-jio).
 - **Tick statistics over the last 256 ticks per zone (about 64 s); history of
   360 samples taken every 5 s (30 minutes), 120 shown** — enough to see a spike
   and its aftermath without memory growth — `Telemetry.Store`
