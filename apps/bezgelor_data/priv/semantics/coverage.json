@@ -5610,18 +5610,18 @@
   "quest_objectives": {
     "10": {
       "errors": [],
-      "handled": 32,
+      "handled": 33,
       "routes": {
         "event": 21,
+        "quest_ability": 1,
         "undriven": 11
       },
       "rows": 52,
-      "unhandled_count": 20,
+      "unhandled_count": 19,
       "unhandled_sample": [
         6217,
         7784,
         9007,
-        10392,
         12869,
         17738,
         17767,
@@ -5658,14 +5658,14 @@
     },
     "12": {
       "errors": [],
-      "handled": 1127,
+      "handled": 1131,
       "routes": {
-        "event": 1066,
+        "event": 1070,
         "location": 5,
         "spell_effect": 56
       },
       "rows": 1187,
-      "unhandled_count": 60,
+      "unhandled_count": 56,
       "unhandled_sample": [
         2880,
         3460,
