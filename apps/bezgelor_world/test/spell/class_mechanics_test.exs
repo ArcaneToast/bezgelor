@@ -134,6 +134,11 @@ defmodule BezgelorWorld.Spell.ClassMechanicsTest do
         queue = Enum.sort_by(rest ++ Enum.map(more, &{t + delay, &1}), &elem(&1, 0))
         drain(caster, unit, queue, [{t, action} | done], world, until)
 
+      # A hit timed by the spell's missile lands when it arrives (Spell.Missile), as the zone does it.
+      {:impact, delay, _target, landed} when t + delay <= until ->
+        queue = Enum.sort_by(rest ++ Enum.map(landed, &{t + delay, &1}), &elem(&1, 0))
+        drain(caster, unit, queue, [{t, action} | done], world, until)
+
       _ ->
         drain(caster, unit, rest, [{t, action} | done], world, until)
     end

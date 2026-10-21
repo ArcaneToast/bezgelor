@@ -2480,6 +2480,33 @@ defmodule BezgelorWorld.Zone.Instance do
     {:noreply, update_caster(state, guid, &Caster.cast(&1, request, &2, now))}
   end
 
+  # A player's missile reached its target (Spell.Caster `{:impact, ...}`): the hit lands now on a
+  # target still in the zone and alive (the client shows it on a unit it still has, 0x1405d79f0;
+  # a dead one takes nothing, designed). A caster who left the zone lands nothing.
+  def handle_info({:spell_impact, guid, target, landed}, state) do
+    state =
+      with true <- impact_target?(state, target),
+           %{} = info <- Map.get(state.player_info, guid) do
+        {state_actions, actions} = Enum.split_with(landed, &state_action?/1)
+        Enum.each(actions, &perform_spell_action(state, guid, info, &1))
+        Enum.reduce(state_actions, state, &apply_state_action(&2, guid, &1))
+      else
+        _ -> state
+      end
+
+    {:noreply, state}
+  end
+
+  # A creature's missile reached its target: as for a player's, from a creature still in the zone.
+  def handle_info({:creature_spell_impact, guid, target, landed}, state) do
+    state =
+      if impact_target?(state, target) and is_map_key(state.zone_creatures.creatures, guid),
+        do: perform_creature_actions(state, guid, landed),
+        else: state
+
+    {:noreply, state}
+  end
+
   # The lasting spells of a player's action sets: the augment spells of the
   # active set's AMPs and the chosen stance's passive (Class
   # spell4IdInnateAbilityPassive00..02: the Stalker's Nano Skin, the
@@ -3205,6 +3232,20 @@ defmodule BezgelorWorld.Zone.Instance do
     :ok
   end
 
+  # A missile's target is still there to be hit: a player of the zone with health, or a creature
+  # of the zone that is not dead.
+  defp impact_target?(state, guid) do
+    if is_map_key(state.player_info, guid) do
+      match?(%Entity{health: health} when is_integer(health) and health > 0, Map.get(state.entities, guid))
+    else
+      case Map.get(state.zone_creatures.creatures, guid) do
+        nil -> false
+        %{ai: %{state: :dead}} -> false
+        _ -> true
+      end
+    end
+  end
+
   # The zone's players as creature combat sees them.
   defp combat_players(state) do
     for {guid, info} <- state.player_info,
@@ -3232,59 +3273,69 @@ defmodule BezgelorWorld.Zone.Instance do
         caster = Map.get(state.creature_casters, guid) || Caster.new()
         {caster, actions} = fun.(caster, Unit.from_creature(creature))
         state = %{state | creature_casters: Map.put(state.creature_casters, guid, caster)}
-
-        Enum.reduce(actions, state, fn
-          {:to_all, opcode, data}, state ->
-            send_to_players(state, opcode, data, nil)
-            state
-
-          {:schedule, delay_ms, cast_id}, state ->
-            Process.send_after(self(), {:creature_spell_execute, guid, cast_id}, max(delay_ms, 0))
-            state
-
-          {:schedule_finish, delay_ms, cast_id}, state ->
-            Process.send_after(self(), {:creature_spell_finish, guid, cast_id}, max(delay_ms, 0))
-            state
-
-          # A proxied spell with its own delay (a creature that opted in, `delay_proxies`).
-          {:delayed_cast, delay_ms, request}, state ->
-            Process.send_after(self(), {:creature_delayed_cast, guid, request}, max(delay_ms, 0))
-            state
-
-          {:damage, _target, _amount} = action, state ->
-            # A pet's damage is its owner's (threat, kill credit; Zone.Pets).
-            apply_state_action(state, Pets.owner(state, guid) || guid, action)
-
-          {:apply_aura, _target, _aura} = action, state ->
-            apply_state_action(state, guid, action)
-
-          {:consume_absorb, _target, _amount} = action, state ->
-            apply_state_action(state, guid, action)
-
-          # Encounter scripts and the simulator: which units a creature's spell hit.
-          {:spell_success, spell4_id, hit}, state ->
-            ScriptHooks.creature_spell(state, guid, spell4_id, hit, &script_effect/2)
-
-          # The cast ran to its end, not interrupted: the creature's scripts' on_cast_completed.
-          {:spell_completed, spell4_id, hit}, state ->
-            ScriptHooks.creature_cast_completed(state, guid, spell4_id, hit, &script_effect/2)
-
-          action, state when elem(action, 0) in @aura_actions ->
-            apply_state_action(state, guid, action)
-
-          {:set_busy, _, _, _} = action, state ->
-            apply_state_action(state, guid, action)
-
-          {:despawn_unit, _, _} = action, state ->
-            apply_state_action(state, guid, action)
-
-          _other, state ->
-            state
-        end)
+        perform_creature_actions(state, guid, actions)
 
       nil ->
         state
     end
+  end
+
+  # The actions of a creature's cast (update_creature_caster/3), and the hits its missiles land
+  # later (`{:creature_spell_impact, ...}`).
+  defp perform_creature_actions(state, guid, actions) do
+    Enum.reduce(actions, state, fn
+      {:to_all, opcode, data}, state ->
+        send_to_players(state, opcode, data, nil)
+        state
+
+      {:schedule, delay_ms, cast_id}, state ->
+        Process.send_after(self(), {:creature_spell_execute, guid, cast_id}, max(delay_ms, 0))
+        state
+
+      {:schedule_finish, delay_ms, cast_id}, state ->
+        Process.send_after(self(), {:creature_spell_finish, guid, cast_id}, max(delay_ms, 0))
+        state
+
+      # A proxied spell with its own delay (a creature that opted in, `delay_proxies`).
+      {:delayed_cast, delay_ms, request}, state ->
+        Process.send_after(self(), {:creature_delayed_cast, guid, request}, max(delay_ms, 0))
+        state
+
+      # A hit timed by the spell's missile (Spell.Missile): it lands when the missile arrives.
+      {:impact, delay_ms, target, landed}, state ->
+        Process.send_after(self(), {:creature_spell_impact, guid, target, landed}, max(delay_ms, 0))
+        state
+
+      {:damage, _target, _amount} = action, state ->
+        # A pet's damage is its owner's (threat, kill credit; Zone.Pets).
+        apply_state_action(state, Pets.owner(state, guid) || guid, action)
+
+      {:apply_aura, _target, _aura} = action, state ->
+        apply_state_action(state, guid, action)
+
+      {:consume_absorb, _target, _amount} = action, state ->
+        apply_state_action(state, guid, action)
+
+      # Encounter scripts and the simulator: which units a creature's spell hit.
+      {:spell_success, spell4_id, hit}, state ->
+        ScriptHooks.creature_spell(state, guid, spell4_id, hit, &script_effect/2)
+
+      # The cast ran to its end, not interrupted: the creature's scripts' on_cast_completed.
+      {:spell_completed, spell4_id, hit}, state ->
+        ScriptHooks.creature_cast_completed(state, guid, spell4_id, hit, &script_effect/2)
+
+      action, state when elem(action, 0) in @aura_actions ->
+        apply_state_action(state, guid, action)
+
+      {:set_busy, _, _, _} = action, state ->
+        apply_state_action(state, guid, action)
+
+      {:despawn_unit, _, _} = action, state ->
+        apply_state_action(state, guid, action)
+
+      _other, state ->
+        state
+    end)
   end
 
   # -- auras (Spell.Auras, Zone.PlayerAuras, Zone.Creatures) -------------------
@@ -4397,6 +4448,10 @@ defmodule BezgelorWorld.Zone.Instance do
   # A Proxy effect with its own delay (Leap's landing hit): cast when it runs out.
   defp perform_spell_action(_state, guid, _info, {:delayed_cast, delay_ms, request}),
     do: Process.send_after(self(), {:spell_delayed_cast, guid, request}, max(delay_ms, 0))
+
+  # A hit timed by the spell's missile (Spell.Missile): it lands when the missile arrives.
+  defp perform_spell_action(_state, guid, _info, {:impact, delay_ms, target, landed}),
+    do: Process.send_after(self(), {:spell_impact, guid, target, landed}, max(delay_ms, 0))
 
   defp perform_spell_action(_state, guid, _info, {:schedule_queued, delay_ms, channel}),
     do: Process.send_after(self(), {:spell_queued, guid, channel}, max(delay_ms, 0))

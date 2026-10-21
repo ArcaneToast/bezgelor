@@ -50,6 +50,20 @@ Within each area the most gameplay-relevant entries come first.
   land with the animation (Kick 166 ms, Relentless Strikes 266 ms). NF ignores
   delayTime. Later delays are not staggered further. Where: `spell/caster.ex`
   `effect_delay/1`. Status: NF deviation.
+- **A missile's hit lands when the missile arrives**: a Damage, Heal,
+  DistanceDependentDamage, DistributedDamage, HealShields or DamageShields row
+  with Spell4Effects flags 0x1, of a spell with a first client missile, takes
+  its health (with the combat log and threat) after the client's flight time:
+  clientDelay + birthDuration (castStage 0) + 3D distance / speedMps x 1000 +
+  Spell4 minMissileSpeed; ServerSpellGo still goes out at the Go and lists the
+  result (Mind Burst at 15 m: 99 + 500 + 85 ms). Basis: the client's SpellGo
+  effect setup 0x1405d77a0 and flight time 0x140543460
+  (docs/research/2026-10-21-missile-timing.md); NF applies every effect at the
+  Go. Designed: a target that died or left the zone meanwhile takes nothing; a
+  player caster who left the zone lands nothing; the caster's animation event a
+  missile can wait for (modelEventIdDelayedBy) is not added. Where:
+  `spell/missile.ex`, `spell/caster.ex` `on_impact/5`, `zone/instance.ex`
+  `{:spell_impact, ...}`. Status: derived (timing), designed (cancel rules).
 - **A cast blocked only by the global cooldown is queued** (one slot per
   channel) rather than rejected. NF rejects. Where: `spell/caster.ex`
   `queue/4`. Status: NF deviation.

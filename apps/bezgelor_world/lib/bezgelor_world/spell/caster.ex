@@ -64,6 +64,10 @@ defmodule BezgelorWorld.Spell.Caster do
     * `{:delayed_cast, delay_ms, request}` - call `cast/4` with `request` after the
       delay: a Proxy effect with its own delayTime (Leap's landing hit 700 ms after
       the jump), for players and for creatures that opt in (`delay_proxies`)
+    * `{:impact, delay_ms, target_guid, actions}` - a hit the client times by the spell's
+      missile (`BezgelorWorld.Spell.Missile`): perform `actions` (the damage or heal, its
+      combat log, the threat) after the delay, when the missile reaches `target_guid`, and
+      only if that unit is still there and alive
 
   Threshold (multi-tap) spells, castMethod 6 with a `thresholdTime` and
   Spell4Thresholds rows (e.g. Relentless Strikes 32078 -> 32079 -> 32080): the
@@ -128,6 +132,7 @@ defmodule BezgelorWorld.Spell.Caster do
     DamageCalculator,
     DesignedLinks,
     EffectCoverage,
+    Missile,
     Prerequisite,
     SupportEffects,
     TelegraphRows,
@@ -318,6 +323,7 @@ defmodule BezgelorWorld.Spell.Caster do
           | {:consume_absorb, non_neg_integer(), non_neg_integer()}
           | {:forced_move, non_neg_integer(), tuple()}
           | {:delayed_cast, non_neg_integer(), map()}
+          | {:impact, pos_integer(), non_neg_integer(), [tuple()]}
           | {:item_used, map()}
 
   @typedoc """
@@ -1325,8 +1331,10 @@ defmodule BezgelorWorld.Spell.Caster do
       |> Map.get(cast_id, new_finishing())
       |> Map.merge(%{due: false, aura_targets: aura_targets, children: children, parent: Map.get(cast, :parent_cast_id)})
 
-    {%{caster | finishing: Map.put(caster.finishing, cast_id, entry)},
-     [{:schedule_finish, finish_hold(spell4), cast_id}]}
+    # A missile still in flight (Spell.Missile) holds the cast until it lands.
+    hold = Enum.max([finish_hold(spell4) | for({:impact, ms, _, _} <- effect_actions, do: min(ms, @max_finish_hold))])
+
+    {%{caster | finishing: Map.put(caster.finishing, cast_id, entry)}, [{:schedule_finish, hold, cast_id}]}
   end
 
   defp new_finishing, do: %{due: false, held: false, children: 0, parent: nil}
@@ -2320,22 +2328,29 @@ defmodule BezgelorWorld.Spell.Caster do
         type in [@effect_vital_modifier, @effect_damage, @effect_proxy, @effect_transference] and
             Prerequisite.met?(Map.get(effect, :prerequisiteIdCasterApply, 0), caster_unit) ->
           effect_id = next_effect_id(world)
+          missile = Missile.timing(effect, spell4)
 
           targets
           |> Enum.with_index()
           |> Enum.reduce({targets, actions, proxies}, fn {t, index}, acc ->
             if Bitwise.band(t.flags, flags) != 0,
               do:
-                apply_effect(
-                  type,
-                  effect,
-                  effect_id,
+                on_impact(
+                  acc,
+                  apply_effect(
+                    type,
+                    effect,
+                    effect_id,
+                    t,
+                    index,
+                    spell4,
+                    caster_unit,
+                    calc_opts,
+                    acc
+                  ),
+                  missile,
                   t,
-                  index,
-                  spell4,
-                  caster_unit,
-                  calc_opts,
-                  acc
+                  caster_unit
                 ),
               else: acc
           end)
@@ -2343,22 +2358,29 @@ defmodule BezgelorWorld.Spell.Caster do
         type in support_effects and
             Prerequisite.met?(Map.get(effect, :prerequisiteIdCasterApply, 0), caster_unit) ->
           effect_id = next_effect_id(world)
+          missile = Missile.timing(effect, spell4)
 
           targets
           |> Enum.with_index()
           |> Enum.reduce({targets, actions, proxies}, fn {t, index}, acc ->
             if Bitwise.band(t.flags, flags) != 0,
               do:
-                SupportEffects.apply(
-                  type,
-                  effect,
-                  effect_id,
-                  current_target(acc, index),
-                  index,
-                  spell4,
-                  caster_unit,
-                  calc_opts,
-                  acc
+                on_impact(
+                  acc,
+                  SupportEffects.apply(
+                    type,
+                    effect,
+                    effect_id,
+                    current_target(acc, index),
+                    index,
+                    spell4,
+                    caster_unit,
+                    calc_opts,
+                    acc
+                  ),
+                  missile,
+                  t,
+                  caster_unit
                 ),
               else: acc
           end)
@@ -2367,6 +2389,32 @@ defmodule BezgelorWorld.Spell.Caster do
           {targets, actions, proxies}
       end
   end
+
+  # A hit the client times by the spell's missile (Spell.Missile) lands when the missile arrives:
+  # what the row did to the unit (the health it took or gained, its combat log, the threat) waits
+  # in `{:impact, ms, unit_guid, actions}`. ServerSpellGo lists the result at once, as the client
+  # expects (it holds the number back itself). `before` is the accumulator the row started from.
+  defp on_impact(_before, acc, nil, _t, _caster_unit), do: acc
+
+  defp on_impact({_, before, _}, {targets, actions, proxies} = acc, missile, t, caster_unit) do
+    landed = Enum.drop(actions, length(before))
+    ms = Missile.impact_ms(missile, caster_unit.position, impact_position(targets, t, caster_unit))
+
+    if landed == [] or ms == 0,
+      do: acc,
+      else: {targets, before ++ [{:impact, ms, t.unit.guid, landed}], proxies}
+  end
+
+  # Where the missile flies to: the unit hit, or the spell's primary target when the unit hit is
+  # the caster (0x140543460).
+  defp impact_position(targets, %{unit: %{guid: guid}}, %{guid: guid} = caster_unit) do
+    case Enum.find(targets, &(&1.unit.guid != guid and Bitwise.band(&1.flags, @target_primary) != 0)) do
+      %{unit: unit} -> unit.position
+      nil -> caster_unit.position
+    end
+  end
+
+  defp impact_position(_targets, t, _caster_unit), do: t.unit.position
 
   # The target at `index` as the effects so far left it.
   defp current_target({targets, _actions, _proxies}, index), do: Enum.at(targets, index)
