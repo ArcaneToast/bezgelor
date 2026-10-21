@@ -62,9 +62,32 @@ defmodule BezgelorWorld.BugReport.TargetTest do
     refute Map.has_key?(target, "name")
   end
 
+  # A player in the zone, beside the creature. A creature's combat lasts only while its threat
+  # is on a live player of the zone: each zone tick drops the rest and the creature evades.
+  defp enter_player(zone, character) do
+    conn = spawn_link(fn -> Process.sleep(:infinity) end)
+    guid = BezgelorCore.EntityId.player(character.id)
+
+    player = %BezgelorCore.Entity{
+      guid: guid,
+      type: :player,
+      name: character.name,
+      level: 1,
+      position: @position,
+      rotation: {0.0, 0.0, 0.0},
+      health: 100_000,
+      max_health: 100_000
+    }
+
+    info = Map.take(character, [:id, :name, :class, :race, :level, :faction_id])
+    info = Map.merge(info, %{total_xp: 0, active_path: 0, world_id: elem(zone, 0), world_zone_id: 0, title: 0})
+    :ok = Instance.enter(zone, player, info, conn)
+    guid
+  end
+
   test "a creature in combat records its state, its leash and the top of its threat list", ctx do
     guid = spawn_creature(ctx.world_id, 250)
-    player_guid = 0x2000_0001
+    player_guid = enter_player(ctx.zone, ctx.character)
     Instance.creature_enter_combat(ctx.zone, guid, player_guid)
     Activity.target(ctx.character.id, guid)
 
