@@ -5,12 +5,13 @@ defmodule BezgelorWorld.Spell.TetherMineZoneTest do
   (`Spell.FieldUnit`, Creature2 16623), and its SummonTrap row (Spell4Effects 84108) places the
   mine, Creature2 26850, at the field unit for 30 s (`Spell.Traps`, `Zone.Traps`). The first foe
   within 5.2 m sets it off: the player casts 38861 at it, whose Tether (CCStateSet 20, 7.5 s)
-  takes one unit within 5 m of the mine (Spell4AoeTargetConstraints 108, `Spell.AoeTargets`), and
-  the mine is gone.
+  takes one unit within 5 m of the mine (Spell4AoeTargetConstraints 108, `Spell.AoeTargets`). The
+  Tether holds that unit within 3 m of the mine (CCStateAdditionalData 193, `Spell.Tether`); the
+  spent mine stays while it lasts, its anchor.
   """
   use BezgelorDb.DataCase
 
-  alias BezgelorCore.{Entity, EntityId}
+  alias BezgelorCore.{AI, Entity, EntityId}
   alias BezgelorProtocol.ClientOracle
   alias BezgelorWorld.Spell.Traps
   alias BezgelorWorld.Test.SpellPacketDecode, as: Decode
@@ -22,6 +23,8 @@ defmodule BezgelorWorld.Spell.TetherMineZoneTest do
   @tether 38_861
   @mine 26_850
   @cc_tether 20
+  # A Moodie (Moodoo Voodoo's), a creature in no pet group.
+  @moodie 30_233
 
   @pos {100.0, 0.0, 100.0}
   # 12 m east of the player: within the mine's 20 m range.
@@ -133,6 +136,21 @@ defmodule BezgelorWorld.Spell.TetherMineZoneTest do
 
     assert_in_delta radius, 5.2, 0.001
 
+    # dataBits05: who may set it off. 29445: in none of the class pets' TargetGroups (Prerequisite
+    # type 44, NotEqual): an Esper's Geist (32944, group 9023) or a Stalker's clone (35141, 9019)
+    # does not; another creature, or a player, does.
+    assert %{prerequisite: 29_445} =
+             Traps.trap(row, %{position: @point}, %{guid: 1}, %{id: @tether_mine})
+
+    for pet <- [32_944, 35_141, 28_514],
+        do:
+          refute(
+            BezgelorWorld.Spell.Prerequisite.met?(29_445, %{type: :creature, creature_id: pet})
+          )
+
+    assert BezgelorWorld.Spell.Prerequisite.met?(29_445, %{type: :creature, creature_id: @moodie})
+    assert BezgelorWorld.Spell.Prerequisite.met?(29_445, %{type: :player})
+
     constraints = BezgelorData.Store.spell4_aoe_target_constraints(@tether)
 
     assert {constraints.angle, constraints.targetCount, constraints.minRange,
@@ -199,7 +217,8 @@ defmodule BezgelorWorld.Spell.TetherMineZoneTest do
     assert %{entity: %{creature_id: @mine}} = Instance.get_creature(zone, mine)
   end
 
-  test "a foe that walks into the mine is tethered, and the mine is gone; one out of reach is not",
+  @tag timeout: 60_000
+  test "a foe that walks into the mine is tethered to it; one out of reach is not; the mine goes with the tether",
        %{zone: zone} do
     guid = enter(zone)
     far = spawn_foe(zone, {130.0, 0.0, 100.0})
@@ -229,17 +248,21 @@ defmodule BezgelorWorld.Spell.TetherMineZoneTest do
     assert start.caster_id == guid
     assert start.field_position == @point
 
-    assert {:server_entity_destroy, <<^mine::little-32, _::bits>>} =
-             List.keyfind(burst, :server_entity_destroy, 0)
-
-    assert Instance.get_creature(zone, mine) == nil
+    # The mine is spent, not gone: the tether is measured from it.
+    refute List.keyfind(burst, :server_entity_destroy, 0)
+    assert Instance.get_creature(zone, mine)
+    assert %{^mine => %{spent: true}} = :sys.get_state(via(zone)).traps
 
     tethered = Instance.get_creature(zone, foe)
 
-    assert Enum.any?(
-             Map.values(tethered.auras),
-             &(&1.cc_state == @cc_tether and &1.spell4_id == @tether)
-           )
+    assert [%{tether: tether}] =
+             for(
+               a <- Map.values(tethered.auras),
+               a.cc_state == @cc_tether and a.spell4_id == @tether,
+               do: a
+             )
+
+    assert %{anchor_id: ^mine, anchor_position: @point, length: 3.0} = tether
 
     assert Map.get(Instance.get_creature(zone, far), :auras, %{})
            |> Map.values()
@@ -247,10 +270,26 @@ defmodule BezgelorWorld.Spell.TetherMineZoneTest do
 
     if ClientOracle.available?() do
       for {op, bin} <- burst,
-          op in [:server_spell_start, :server_spell_go, :server_entity_destroy],
+          op in [:server_spell_start, :server_spell_go, :server_entity_cc_state_set],
           do: assert({^op, :ok} = {op, ClientOracle.accepts?(op, bin)})
     end
+
+    # It goes after the player, 14 m west of it: no farther than 3 m from the mine while tethered.
+    :ok = Instance.update_creature(zone, foe, &%{&1 | ai: AI.enter_combat(&1.ai, guid)})
+    _ = collect([], 2_000)
+    {x, _, _} = position = Instance.get_creature(zone, foe).entity.position
+    assert distance(position, @point) <= 3.0 + 0.01
+    assert x < 113.0
+
+    # The Tether's 7.5 s run out: the mine goes, and the foe is free to close in.
+    assert_receive {:sent, :server_entity_destroy, <<^mine::little-32, _::bits>>}, 7_000
+    assert Instance.get_creature(zone, mine) == nil
+    _ = collect([], 2_000)
+    assert distance(Instance.get_creature(zone, foe).entity.position, @point) > 3.5
   end
+
+  defp distance({x1, _, z1}, {x2, _, z2}),
+    do: :math.sqrt((x1 - x2) * (x1 - x2) + (z1 - z2) * (z1 - z2))
 
   test "the mine goes when its 30 s are up" do
     cs = Creatures.new(1)
@@ -271,7 +310,7 @@ defmodule BezgelorWorld.Spell.TetherMineZoneTest do
       BezgelorWorld.Zone.Traps.summon(state, 7, trap, now: 0, faction: @exile, level: 12)
 
     assert mine
-    no_foe = fn _owner, _pos, _radius -> nil end
+    no_foe = fn _owner, _pos, _radius, _prerequisite -> nil end
 
     {state, []} = BezgelorWorld.Zone.Traps.tick(state, 29_999, no_foe)
     assert Map.has_key?(state.zone_creatures.creatures, mine)

@@ -3,7 +3,8 @@ defmodule BezgelorWorld.Zone.PlayerAuras do
   A player's auras as its zone instance keeps them (player info `:auras`, a
   `BezgelorWorld.Spell.Auras` container), as pure functions. Each returns the
   new player info, what to send (`{:to_all, opcode, binary}`, as
-  `Zone.PlayerResources`) and a `changes` map the zone acts on:
+  `Zone.PlayerResources`, and `{:to_player, ...}` for the player alone: a Tether's
+  ServerEntityCCTetherUnit) and a `changes` map the zone acts on:
 
     * `:properties` - properties a modifier aura changed (send the player
       its new values);
@@ -21,12 +22,12 @@ defmodule BezgelorWorld.Zone.PlayerAuras do
   require Logger
 
   alias BezgelorProtocol.PacketWriter
-  alias BezgelorProtocol.Packets.World.ServerEntityStatUpdateInteger
+  alias BezgelorProtocol.Packets.World.{ServerEntityCCTetherUnit, ServerEntityStatUpdateInteger}
   alias BezgelorWorld.Spell.{AuraPackets, Auras, InterruptArmor, Prerequisite}
 
   @stat_interrupt_armor 21
 
-  @type outbound :: [{:to_all, atom(), binary()}]
+  @type outbound :: [{:to_all | :to_player, atom(), binary()}]
 
   @doc "An aura lands on the player."
   @spec apply(map(), non_neg_integer(), map(), integer()) :: {map(), outbound(), map()}
@@ -138,6 +139,8 @@ defmodule BezgelorWorld.Zone.PlayerAuras do
   defp finish(info, guid, before, after_auras, events) do
     info = Map.put(info, :auras, after_auras)
     packets = for {opcode, bin} <- AuraPackets.for_events(guid, events, after_auras), do: {:to_all, opcode, bin}
+    # A Tether: the player's own client holds it to the anchor (Spell.Tether).
+    packets = packets ++ for({:added, %{tether: %{anchor_id: anchor}}} <- events, do: tether_unit(anchor))
     changes = changes(before, after_auras, events)
 
     armor =
@@ -191,5 +194,17 @@ defmodule BezgelorWorld.Zone.PlayerAuras do
       )
 
     {:to_all, :server_entity_stat_update_integer, PacketWriter.to_binary(writer)}
+  end
+
+  @doc "ServerEntityCCTetherUnit to the tethered player: the unit its Tether is measured from."
+  @spec tether_unit(non_neg_integer()) :: {:to_player, atom(), binary()}
+  def tether_unit(anchor) do
+    {:ok, writer} =
+      ServerEntityCCTetherUnit.write(
+        %ServerEntityCCTetherUnit{unit_id: anchor},
+        PacketWriter.new()
+      )
+
+    {:to_player, ServerEntityCCTetherUnit.opcode(), PacketWriter.to_binary(writer)}
   end
 end

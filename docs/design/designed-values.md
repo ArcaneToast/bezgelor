@@ -429,18 +429,31 @@ Within each area the most gameplay-relevant entries come first.
   arc of the caster's facing that the caster may hurt, nearest first, at most `targetCount`; the
   row's `targetSelection` is not read, and casts without a point keep the strict reading (no
   telegraph, no telegraph targets). Basis: the rows and the tooltips ("The first foe that walks
-  into the mine will be Tethered"). Where: `spell/aoe_targets.ex`. Status: designed.
+  into the mine will be Tethered"); Tether's constraints (108) have `targetSelection` 1, as 457 of
+  the 690 rows, and its base names no AoE TargetGroup. Where: `spell/aoe_targets.ex`. Status:
+  designed.
 - **A SummonTrap's mine waits at the point and its owner casts its spell at the first foe**:
   SummonTrap (0x6A, no NexusForever handler) places dataBits00's Creature2 where the row lands
   (the field unit) for durationTime (Tether Mine: 26850 for 30 s), armed after dataBits02 ms,
   noticing the nearest unit its owner may hurt within dataBits04 (a float: 5.2 m); then the
-  **owner** casts dataBits01 (38861) at that unit, placed at the trap, and the trap is **gone**
-  (one foe per mine, from the tooltip). It also goes when its owner leaves the zone. dataBits03,
-  dataBits05 (a Prerequisite) to dataBits08 are not read; the trap's duration does not hold its
-  cast's ServerSpellFinish. Tether's leash (CCState 20: no moving farther than a distance from
-  the tether object) is not enforced on creature movement; the state lands and the client shows
-  it. Basis: the 64 SummonTrap rows and Tether Mine's tooltip (311984). Where: `spell/traps.ex`,
-  `zone/traps.ex`. Status: designed.
+  **owner** casts dataBits01 (38861) at that unit, placed at the trap and from it (the cast's
+  `origin_unit`), and the trap is **spent** (one foe per mine, from the tooltip): it stays, set
+  off no more, for the **longest durationTime of its spell's effects** (Tether Mine: the 7.5 s
+  Tether, so the tether keeps its anchor), then goes. It also goes when its owner leaves the
+  zone. dataBits05 is read (from the data: a Prerequisite the unit that sets it off must meet;
+  Tether Mine's 29445 keeps class pets out, Prerequisite type 44 InTargetGroup); dataBits03 and
+  dataBits06 to dataBits08 (flags, none set on Tether Mine) are not read; the trap's duration does
+  not hold its cast's ServerSpellFinish. Basis: the 64 SummonTrap rows and Tether Mine's tooltip
+  (311984). Where: `spell/traps.ex`, `zone/traps.ex`. Status: designed.
+- **A Tether is anchored on the unit its cast comes from, and cuts a creature's moves at its
+  circle**: from the client, CCState 20's length is the CCStateSet row's CCStateAdditionalData
+  (dataBits07) `dataFloat00`, else GameFormula 988 (10 m; 0x45de60), and the client holds its own
+  player within it of the unit ServerEntityCCTetherUnit names (0x1403ed870, 0x3a5583). Ours: the
+  anchor is the trap that set the cast off (Tether Mine's mine, 3 m), else the caster, at its
+  position **when the tether lands**; the tethered player is sent ServerEntityCCTetherUnit; a
+  tethered creature's combat, evade and scripted moves end at the circle (measured on the ground),
+  so one caught outside it can only move inwards. Basis: `spell/tether.ex`'s evidence. Where:
+  `spell/tether.ex`, `zone/creature_combat.ex` `move/5`, `zone/player_auras.ex`. Status: designed.
 - **SpellEffectImmunity (79) does not stop the holder's own effects**: rows
   from other casters of the type in dataBits00 leave it out, a Damage row with
   CombatLogImmune; its own spells still land on it (a boss's "Immune to

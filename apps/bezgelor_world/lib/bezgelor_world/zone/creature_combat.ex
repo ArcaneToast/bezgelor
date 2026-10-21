@@ -41,7 +41,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   alias BezgelorData.Store
   alias BezgelorProtocol.{Connection, CreatureMovement, PacketWriter}
   alias BezgelorWorld.{CreatureViewers, Faction}
-  alias BezgelorWorld.Spell.Unit
+  alias BezgelorWorld.Spell.{Tether, Unit}
 
   alias BezgelorProtocol.Packets.World.{
     ServerEntityAggroSwitch,
@@ -53,6 +53,8 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   }
 
   @leash_range 40.0
+  # A tethered creature's leg shorter than this (m) is not taken (Spell.Tether).
+  @tether_min_leg 0.1
   @aggro_range 15.0
   # Re-path a chase when its destination would move this far.
   @repath_distance 1.5
@@ -681,7 +683,34 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   @spec script_stop(map(), integer()) :: map()
   def script_stop(c, now), do: held(c, now)
 
+  # A tethered creature (CCState 20, Spell.Tether) goes no farther than its tether's length from
+  # the anchor: the leg ends at the circle, and a leg that would not move it is no leg.
   defp move(c, from, to, speed, now) do
+    case Tether.active(Map.get(c, :auras), now) do
+      nil ->
+        leg(c, from, to, speed, now)
+
+      tether ->
+        to = Tether.clamp(to, tether)
+
+        if distance(from, to) < @tether_min_leg,
+          do: hold(c, from),
+          else: leg(c, from, to, speed, now)
+    end
+  end
+
+  defp hold(c, position) do
+    case Map.get(c, :move) do
+      nil ->
+        c
+
+      _ ->
+        send_commands(c, CreatureMovement.stop_commands(position))
+        c |> Map.put(:move, nil) |> then(&%{&1 | entity: %{&1.entity | position: position}})
+    end
+  end
+
+  defp leg(c, from, to, speed, now) do
     send_commands(c, CreatureMovement.path_commands([from, to], speed))
     duration = trunc(distance(from, to) / speed * 1000)
 

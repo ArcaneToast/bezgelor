@@ -144,6 +144,7 @@ defmodule BezgelorWorld.Spell.Caster do
     Prerequisite,
     SupportEffects,
     TelegraphRows,
+    Tether,
     Traps,
     Unit,
     UnitEffects,
@@ -303,7 +304,11 @@ defmodule BezgelorWorld.Spell.Caster do
           optional(:confirm_cast) => boolean(),
           optional(:spell4_id) => non_neg_integer(),
           optional(:refuse_on_global_cooldown) => boolean(),
-          optional(:ground_position) => {number(), number(), number()}
+          optional(:ground_position) => {number(), number(), number()},
+          optional(:origin_unit) => %{
+            guid: non_neg_integer(),
+            position: {number(), number(), number()}
+          }
         }
 
   @type action ::
@@ -1116,8 +1121,12 @@ defmodule BezgelorWorld.Spell.Caster do
 
         effect_actions =
           Enum.map(effect_actions, fn
-            {:apply_aura, target, aura} -> {:apply_aura, target, Map.put(aura, :cast_id, cast_id)}
-            action -> action
+            {:apply_aura, target, aura} ->
+              {:apply_aura, target,
+               aura |> Map.put(:cast_id, cast_id) |> Tether.anchored(Map.get(cast, :origin_unit))}
+
+            action ->
+              action
           end)
 
         effect_actions = activation_actions(effect_actions, cast, spell4, unit, index)
@@ -1190,6 +1199,7 @@ defmodule BezgelorWorld.Spell.Caster do
               |> Map.merge(parent)
               |> with_target_position(unit, world)
               |> with_ground_position(cast, unit)
+              |> with_origin_unit(cast)
 
             if delay > 0 and delays_proxies?(unit) do
               {caster, acc ++ [{:delayed_cast, delay, request}], children + 1}
@@ -1775,7 +1785,10 @@ defmodule BezgelorWorld.Spell.Caster do
       # An item use (BezgelorWorld.ItemUse): the item is used up when the cast executes.
       item_use: Map.get(request, :item_use),
       # The single cast that proxied this one (its ServerSpellFinish waits for this cast).
-      parent_cast_id: Map.get(request, :parent_cast_id)
+      parent_cast_id: Map.get(request, :parent_cast_id),
+      # The unit the cast comes from when that is not the caster (`%{guid, position}`): the trap
+      # that set it off (Zone.Traps). A Tether it lands is anchored there (Spell.Tether).
+      origin_unit: Map.get(request, :origin_unit)
     }
 
     channel = starting_channel(spell4)
@@ -3265,6 +3278,12 @@ defmodule BezgelorWorld.Spell.Caster do
   end
 
   defp with_ground_position(request, _cast, _unit), do: request
+
+  # The unit a cast comes from (a trap, Zone.Traps) is passed on to the casts it proxies.
+  defp with_origin_unit(request, %{origin_unit: %{} = origin}),
+    do: Map.put_new(request, :origin_unit, origin)
+
+  defp with_origin_unit(request, _cast), do: request
 
   defp telegraph_position(%BezgelorCore.Telegraph{} = t, unit) do
     %{

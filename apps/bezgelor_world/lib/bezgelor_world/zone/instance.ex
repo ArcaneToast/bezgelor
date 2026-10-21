@@ -2548,7 +2548,7 @@ defmodule BezgelorWorld.Zone.Instance do
     {state, pet_casts} = Pets.tick(state, now)
 
     # Players' traps go off (Zone.Traps): their owners cast the traps' spells.
-    {state, trap_casts} = Traps.tick(state, now, &trap_foe(state, &1, &2, &3))
+    {state, trap_casts} = Traps.tick(state, now, &trap_foe(state, &1, &2, &3, &4))
 
     state =
       Enum.reduce(trap_casts, state, fn {owner, request}, state ->
@@ -3315,8 +3315,9 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
-  # The nearest unit within `radius` of a trap at `position` that its owner may hurt (Zone.Traps).
-  defp trap_foe(state, owner, position, radius) do
+  # The nearest unit within `radius` of a trap at `position` that its owner may hurt and that
+  # meets the trap's prerequisite (Zone.Traps).
+  defp trap_foe(state, owner, position, radius, prerequisite) do
     with %{} = info <- Map.get(state.player_info, owner),
          %Entity{} = entity <- Map.get(state.entities, owner) do
       owner_unit = spell_unit(state, entity, info)
@@ -3328,7 +3329,8 @@ defmodule BezgelorWorld.Zone.Instance do
       |> Enum.filter(fn u ->
         u.guid != owner and not FieldUnit.field_unit?(u) and
           distance(u.position, position) <= radius + (Map.get(u, :hit_radius) || 1.0) and
-          Caster.damageable?(u, owner_unit)
+          Caster.damageable?(u, owner_unit) and
+          BezgelorWorld.Spell.Prerequisite.met?(prerequisite, u)
       end)
       |> Enum.min_by(&distance(&1.position, position), fn -> nil end)
       |> case do

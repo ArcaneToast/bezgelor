@@ -50,7 +50,7 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   """
 
   alias BezgelorWorld.Faction
-  alias BezgelorWorld.Spell.{InterruptArmor, Prerequisite, PropertyModifiers, SupportEffects}
+  alias BezgelorWorld.Spell.{InterruptArmor, Prerequisite, PropertyModifiers, SupportEffects, Tether}
 
   @effect_vital_modifier 0x01
   @effect_heal_shields 0x76
@@ -187,7 +187,13 @@ defmodule BezgelorWorld.Spell.AuraEffects do
         {targets, actions ++ [{:interrupt_armor_hit, t.unit.guid, caster.guid, spell4.id, cc}], proxies}
 
       lasting?(effect) ->
-        aura = aura(effect, effect_id, spell4, caster, %{cc_state: cc})
+        # A Tether holds the unit to its anchor (Spell.Tether).
+        extra =
+          if cc == Tether.cc_state(),
+            do: %{cc_state: cc, tether: Tether.for_effect(effect, caster)},
+            else: %{cc_state: cc}
+
+        aura = aura(effect, effect_id, spell4, caster, extra)
         acc |> listed(t, index, effect, effect_id) |> add_action({:apply_aura, t.unit.guid, aura})
 
       # An instant CC (no duration: Interrupt 22, the Pull 18 of a grab): it

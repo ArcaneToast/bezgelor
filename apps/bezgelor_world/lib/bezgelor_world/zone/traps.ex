@@ -8,9 +8,15 @@ defmodule BezgelorWorld.Zone.Traps do
       it never wanders, aggroes or comes back.
     * **Armed** after the row's delay, it watches its reach every creature tick (`tick/3`): the
       first unit the owner may hurt within it (`Spell.Caster.damageable?/2`, the nearest) sets it
-      off. The owner casts the trap's spell at that unit, placed at the trap
-      (`ground_position`), parented to the spell that placed it; the trap is gone.
-    * **Gone** when its duration runs out, when it goes off, and when its owner leaves the zone.
+      off, when it meets the trap's prerequisite (`dataBits05`: not a class pet, for Tether Mine).
+      The owner casts the trap's spell at that unit, placed at the trap
+      (`ground_position`), from the trap (`origin_unit`: a Tether it lands is anchored on it,
+      `Spell.Tether`), parented to the spell that placed it.
+    * **Spent** once it went off: it goes off no more, and stays while what its spell put on the
+      unit lasts (the longest `durationTime` of the spell's effects: Tether Mine's 7.5 s Tether),
+      so the tether has its anchor.
+    * **Gone** when its duration runs out, when it is spent and its spell's effects ran out, and
+      when its owner leaves the zone.
 
   Kept in the zone's state under `:traps` (`%{guid => trap}`). Designed where the data is silent
   (docs/design/designed-values.md, "Spells: auras and effects").
@@ -76,11 +82,12 @@ defmodule BezgelorWorld.Zone.Traps do
 
   @doc """
   Every trap's tick: an expired trap goes; an armed one whose reach holds a foe of its owner goes
-  off. `foe.(owner, position, radius)` is the guid of the nearest unit the owner may hurt within
-  `radius` of `position`, or nil. Returns the state and the casts (`{owner_guid, request}`) for the
-  zone to run with the owners' casters.
+  off. `foe.(owner, position, radius, prerequisite)` is the guid of the nearest unit the owner may
+  hurt within `radius` of `position` that meets the trap's `prerequisite`, or nil. Returns the
+  state and the casts (`{owner_guid, request}`) for the zone to run with the owners' casters.
   """
-  @spec tick(map(), integer(), (non_neg_integer(), tuple(), float() -> non_neg_integer() | nil)) ::
+  @spec tick(map(), integer(), (non_neg_integer(), tuple(), float(), non_neg_integer() ->
+                                  non_neg_integer() | nil)) ::
           {map(), [{non_neg_integer(), map()}]}
   def tick(state, now, foe) do
     Enum.reduce(traps(state), {state, []}, fn {guid, trap}, {state, casts} ->
@@ -88,17 +95,40 @@ defmodule BezgelorWorld.Zone.Traps do
         is_integer(trap.expires_at) and trap.expires_at <= now ->
           {remove(state, guid), casts}
 
-        trap.armed_at > now ->
+        trap.armed_at > now or Map.get(trap, :spent, false) ->
           {state, casts}
 
-        target = foe.(trap.owner, trap.position, trap.radius) ->
+        target = foe.(trap.owner, trap.position, trap.radius, Map.get(trap, :prerequisite, 0)) ->
           Logger.debug("[Traps] trap #{guid} of #{trap.owner} went off on #{target}")
-          {remove(state, guid), casts ++ [{trap.owner, request(trap, target)}]}
+          {spent(state, guid, now), casts ++ [{trap.owner, request(trap, target)}]}
 
         true ->
           {state, casts}
       end
     end)
+  end
+
+  # It went off: it stays, spent, while its spell's effects last (none: it goes now).
+  defp spent(state, guid, now) do
+    trap = Map.fetch!(traps(state), guid)
+
+    case lingers_ms(trap.spell4_id) do
+      0 ->
+        remove(state, guid)
+
+      ms ->
+        until = if is_integer(trap.expires_at), do: min(trap.expires_at, now + ms), else: now + ms
+        trap = trap |> Map.put(:expires_at, until) |> Map.put(:spent, true)
+        Map.put(state, :traps, Map.put(traps(state), guid, trap))
+    end
+  end
+
+  # The longest duration of the effects of the spell a trap casts.
+  defp lingers_ms(spell4_id) do
+    spell4_id
+    |> BezgelorData.Store.get_spell4_effects()
+    |> Enum.map(&(Map.get(&1, :durationTime) || 0))
+    |> Enum.max(fn -> 0 end)
   end
 
   @doc "The cast a trap that went off on `target` makes its owner cast."
@@ -108,6 +138,7 @@ defmodule BezgelorWorld.Zone.Traps do
       spell4_id: trap.spell4_id,
       target_id: target,
       ground_position: trap.position,
+      origin_unit: %{guid: trap.guid, position: trap.position},
       user_initiated: false,
       parent_spell4_id: trap.source_spell4_id,
       root_spell4_id: trap.source_spell4_id
