@@ -122,9 +122,9 @@ The latest round of the current bot, class against class.
 | 1 | Medic | 15 in 1 h 21 min | 15 in 1 h 28 min | 11 | 374 |
 | 2 | Stalker | 15 in 2 h 5 min | 15 in 2 h 12 min | 19 | 371 |
 | 3 | Esper | 15 in 2 h 52 min | 15 in 3 h 12 min | 42 | 366 |
-| 4 | Spellslinger | 15 in 3 h 33 min | stopped at 14 | 66 | 365 |
-| 5 | Engineer | stopped at 14 | stopped at 12 | 68 | 290 |
-| 6 | Warrior | stopped at 14 | stopped at 12 | 68 | 298 |
+| 4 | Warrior | stopped at 14 | 15 in 3 h 14 min | 65 | 357 |
+| 5 | Spellslinger | 15 in 3 h 33 min | stopped at 14 | 66 | 365 |
+| 6 | Engineer | stopped at 14 | stopped at 12 | 68 | 290 |
 
 ### Awards
 
@@ -139,12 +139,12 @@ The latest round of the current bot, class against class.
 ### Fun facts from the latest runs
 
 The ability that hit the most times was Ignite, with 9218 hits.
-The ability that did the most damage in total was Mind Burst, with 668649 damage.
-The best critical-hit rate was Warrior, at 9% of 14334 hits.
-Yihwa won the most fights against the bots, 8 of them.
-The quest that took longest was Kill Them All... for Science, at 37 min (Warrior, Dominion).
+The ability that did the most damage in total was Whirlwind - Damage Proxy - Norm, with 756334 damage.
+The best critical-hit rate was Warrior, at 9% of 17885 hits.
+Yihwa won the most fights against the bots, 7 of them.
+The quest that took longest was Weapons of War, at 30 min (Spellslinger, Exile).
 The fastest level-up was Medic (Exile), from level 5 to 6 in 1 min.
-Across these runs: 2064 quests completed, 4212 creatures killed, 36.8 h played.
+Across these runs: 2123 quests completed, 4302 creatures killed, 36.1 h played.
 
 ## Levels 15–30
 
