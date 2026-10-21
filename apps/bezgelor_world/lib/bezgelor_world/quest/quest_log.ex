@@ -28,7 +28,9 @@ defmodule BezgelorWorld.Quest.QuestLog do
       event of any kind.
     * Communicator calls follow the client (see `BezgelorWorld.Quest.Communicator`):
       Mentioned comes from ClientCommunicatorAction, not from server-side
-      triggers on state changes (the client runs those itself).
+      triggers on state changes (the client runs those itself). The one
+      exception is the tester command `/c quest prep`, whose skipped steps
+      ring no calls (`BezgelorWorld.Zone.PlayerQuests.mention_missed_calls/3`).
     * Quest timers (MaxTimeAllowedMS) aren't run.
   """
 
@@ -207,6 +209,28 @@ defmodule BezgelorWorld.Quest.QuestLog do
       if state == @completed, do: Info.max_progress(objective), else: Enum.at(quest.objectives, index, 0)
     else
       _ -> 0
+    end
+  end
+
+  @doc """
+  The log as it stood, step by step, while the quest was being done: the quest Accepted with no
+  progress, then with its objectives done one by one in their order, then Achieved; the other quests
+  as in `log`. For a quest completed without those steps (the tester command `/c quest prep`):
+  `BezgelorWorld.Quest.Communicator.in_progress_deliveries/3` asks which calls they would have rung.
+  """
+  @spec progress_views(t(), non_neg_integer()) :: [t()]
+  def progress_views(log, quest_id) do
+    case Info.get(quest_id) do
+      {:ok, info} ->
+        goals = Enum.map(info.objectives, &Info.max_progress/1)
+        count = length(goals)
+        view = fn state, progress -> put_quest(log, %{id: quest_id, state: state, flags: 0, objectives: progress, reset: nil}) end
+
+        for(done <- 0..count, do: view.(@accepted, Enum.take(goals, done) ++ List.duplicate(0, count - done))) ++
+          [view.(@achieved, goals)]
+
+      :error ->
+        []
     end
   end
 

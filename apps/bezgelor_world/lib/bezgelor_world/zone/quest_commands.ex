@@ -10,7 +10,11 @@ defmodule BezgelorWorld.Zone.QuestCommands do
     * `{:add, id}` - give the quest, whatever its prerequisites, level, faction or giver say
       (`QuestLog.force_accept/2`). The reply lists what was skipped, from `BezgelorWorld.Why.Quest`.
     * `{:prep, id}` - mark every quest of its chain done (`BezgelorWorld.Quest.Chain`, no rewards,
-      `QuestLog.mark_completed/3`); the quest itself is left for the giver.
+      `QuestLog.mark_completed/3`); the quest itself is left for the giver. The communicator calls
+      that the chain's skipped steps would have rung are counted as heard
+      (`PlayerQuests.mention_missed_calls/3`): the quests they deliver are Mentioned, which a giver
+      needs before it offers a quest with Quest2 flag 0x400 ("Skeech Incursion" 5960, from call 2624
+      while objective 0 of 5959 is done).
     * `{:complete, id}` - fill the objectives (`QuestLog.achieve/2`): ready to hand in.
     * `{:finish, id}` - hand it in with its rewards (`PlayerQuests.finish/2`; the objectives are filled
       first when they are not). A quest with a choice of rewards gets none of the choices.
@@ -56,19 +60,25 @@ defmodule BezgelorWorld.Zone.QuestCommands do
   def run({:prep, id}, snap, info) do
     case Chain.required(id) do
       {:ok, chain, truncated?} ->
-        {info, out, done} =
-          Enum.reduce(chain, {info, [], []}, fn quest_id, {info, out, done} ->
-            case QuestLog.mark_completed(PlayerQuests.quest_log(info), quest_id) do
-              {:ok, _log, []} ->
-                {info, out, done}
+        {info, out, done, mentioned} =
+          Enum.reduce(chain, {info, [], [], []}, fn quest_id, {info, out, done, mentioned} ->
+            {info, out, done} =
+              case QuestLog.mark_completed(PlayerQuests.quest_log(info), quest_id) do
+                {:ok, _log, []} ->
+                  {info, out, done}
 
-              {:ok, _log, _events} = result ->
-                {info, more} = PlayerQuests.command(info, :gm_prep, quest_id, result)
-                {info, out ++ more, [quest_id | done]}
+                {:ok, _log, _events} = result ->
+                  {info, more} = PlayerQuests.command(info, :gm_prep, quest_id, result)
+                  {info, out ++ more, [quest_id | done]}
 
-              {:error, _} ->
-                {info, out, done}
-            end
+                {:error, _} ->
+                  {info, out, done}
+              end
+
+            # The calls its skipped steps would have rung (also for a quest done before, so a
+            # second prep mends a chain the first one left without them).
+            {info, more, heard} = PlayerQuests.mention_missed_calls(info, quest_id, snap.unit)
+            {info, out ++ more, done, mentioned ++ heard}
           end)
 
         log = PlayerQuests.quest_log(info)
@@ -76,7 +86,7 @@ defmodule BezgelorWorld.Zone.QuestCommands do
 
         {info, out,
          {:prepped, id, Enum.reverse(done), truncated?, remaining(id, after_snap),
-          standing(log, id)}}
+          standing(log, id), mentioned}}
 
       :error ->
         {info, [], {:error, :invalid_quest}}

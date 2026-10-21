@@ -8,7 +8,8 @@ defmodule BezgelorWorld.QuestShortcuts do
     * `add <id or title words>` - give the quest now, whatever its prerequisites, level or faction, through
       the normal accept (tracker, objectives, items, quest abilities). Says what it skipped.
     * `prep <id or title words>` - mark every earlier quest of its chain done, then leave the quest for its
-      giver: the real accept is tested. Says what it completed and where the giver is.
+      giver: the real accept is tested. The communicator calls those quests' skipped steps would have rung
+      count as heard (some givers wait for one). Says what it completed and where the giver is.
     * `complete <id or title words>` - finish all objectives of a quest you have: ready to hand in.
     * `finish <id or title words>` - hand it in with its rewards.
     * `reset <id or title words>` - take it out of the log and the history, to take it again.
@@ -103,7 +104,7 @@ defmodule BezgelorWorld.QuestShortcuts do
       "You already have #{named(id)}. /c quest reset #{id} takes it away so you can take it again."
     ]
 
-  defp words({:prepped, id, done, truncated?, remaining, standing}) do
+  defp words({:prepped, id, done, truncated?, remaining, standing, mentioned}) do
     completed =
       case done do
         [] -> "No earlier quest was left to complete."
@@ -115,7 +116,13 @@ defmodule BezgelorWorld.QuestShortcuts do
         do: [" (The chain is long; I stopped early. Run it again to go further.)"],
         else: []
 
-    [completed <> Enum.join(cut)] ++ prep_outcome(id, remaining, standing)
+    heard =
+      case mentioned do
+        [] -> []
+        _ -> ["Counted as heard the communicator calls the skipped steps would have rung, offering #{list_quests(mentioned)}."]
+      end
+
+    [completed <> Enum.join(cut)] ++ heard ++ prep_outcome(id, remaining, standing)
   end
 
   defp words({:ready, id}),

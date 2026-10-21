@@ -17,7 +17,9 @@ defmodule BezgelorWorld.Quest.ClientActivation do
     * the creature's Creature2 `questIdGiven`: a quest in the player's log as
       Accepted or Achieved ("QuestGiving"), or one the player may take
       ("QuestNew"); a given quest the player can't take yet is
-      "QuestNewSoon", an overhead icon with no handler (FUN_1405a8d40);
+      "QuestNewSoon", an overhead icon with no handler (FUN_1405a8d40),
+      and one with Quest2 flag 0x400 that no call has offered yet
+      (`Info.needs_mention?/1`) shows nothing at all;
     * its Creature2 `questIdReceive`: a quest in the log as Accepted or
       Achieved (FUN_1405a8d40);
     * an unfinished TalkTo (3) objective naming the creature, or a
@@ -32,7 +34,8 @@ defmodule BezgelorWorld.Quest.ClientActivation do
   spell. So a SucceedCSI objective on an NPC with no activate spell (the NPE
   guides) can't be done by the client.
 
-  "May take" is read here as: not in the log and every prerequisite quest
+  "May take" is read here as: not in the log (or Mentioned, Botched or
+  Ignored; a flag-0x400 quest only so) and every prerequisite quest
   completed. The client's own check (FUN_140552550) also reads level, faction,
   race and class; the NPE and the quest chains the tests use don't depend on
   those.
@@ -44,6 +47,8 @@ defmodule BezgelorWorld.Quest.ClientActivation do
   @accepted 1
   @achieved 2
   @completed 3
+  # Botched, Mentioned, Ignored: the inactive quests the server keeps
+  @inactive [4, 5, 7]
   # QuestObjectiveType
   @talk_to 3
   @activate_entity2 9
@@ -87,15 +92,21 @@ defmodule BezgelorWorld.Quest.ClientActivation do
   defp give_reason(quest_id, quests) do
     case state(quests, quest_id) do
       s when s in [@accepted, @achieved] -> :gives
-      nil -> if may_take?(quest_id, quests), do: :new
+      s when s in [nil | @inactive] -> if may_take?(quest_id, s, quests), do: :new
       _ -> nil
     end
   end
 
-  defp may_take?(quest_id, quests) do
+  # A quest with Quest2 flag 0x400 needs a call's offer first (`Info.needs_mention?/1`): the client
+  # offers it only from its map of inactive quests (Botched, Mentioned, Ignored here).
+  defp may_take?(quest_id, state, quests) do
     case Info.get(quest_id) do
-      {:ok, info} -> Enum.all?(info.prerequisite_quests, &(state(quests, &1) == @completed))
-      _ -> false
+      {:ok, info} ->
+        (state != nil or not Info.needs_mention?(info)) and
+          Enum.all?(info.prerequisite_quests, &(state(quests, &1) == @completed))
+
+      _ ->
+        false
     end
   end
 

@@ -561,6 +561,32 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   def communicator_action(info, quest_id, false),
     do: run(info, :unmention, quest_id, QuestLog.unmention(log(info), quest_id))
 
+  @doc """
+  Count as heard the communicator calls that would have rung while `quest_id` was in progress, for a
+  quest completed without its steps (the tester command `/c quest prep`;
+  `BezgelorWorld.Quest.Communicator.in_progress_deliveries/3`): each quest they deliver is Mentioned
+  as a ClientCommunicatorAction would make it (`QuestLog.mention/2`: stored, and sent as
+  ServerQuestStateChange), so its giver offers it now and after a relog (ServerQuestInit's inactive
+  list). `unit` is the player's spell unit (the delivered quests' prerequisites read it). Returns the
+  info, the packets and the quests Mentioned.
+  """
+  @spec mention_missed_calls(map(), non_neg_integer(), map()) :: {map(), outbound(), [non_neg_integer()]}
+  def mention_missed_calls(info, quest_id, unit \\ %{}) do
+    player_for = fn view -> communicator_player(Map.put(info, :quests, view), Map.put(unit, :quests, view)) end
+
+    Enum.reduce(Communicator.in_progress_deliveries(quest_id, log(info), player_for), {info, [], []}, fn
+      delivered, {info, out, mentioned} ->
+        {info, more} = run(info, :mention, delivered, QuestLog.mention(log(info), delivered))
+
+        if QuestLog.quest_state(log(info), delivered) == QuestLog.state(:mentioned) do
+          Logger.info("[Quest] Character #{Map.get(info.character, :id)} #{delivered} Mentioned (a call that waits on #{quest_id})")
+          {info, out ++ more, mentioned ++ [delivered]}
+        else
+          {info, out ++ more, mentioned}
+        end
+    end)
+  end
+
   defp zone_and_parents(zone_id, depth \\ 0)
   defp zone_and_parents(0, _depth), do: []
   defp zone_and_parents(_zone_id, 16), do: []

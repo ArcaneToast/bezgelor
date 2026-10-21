@@ -27,6 +27,12 @@ defmodule BezgelorWorld.Quest.Communicator do
   starting zones). NexusForever's `Meets` compares MinLevel against MaxLevel
   and reads every quest condition as a QuestState; both differ from the client
   and aren't copied.
+
+  A quest with Quest2 flag 0x400 (`Info.needs_mention?/1`) is offered by its
+  giver only once a call has made it Mentioned. When the tester command
+  `/c quest prep` completes a quest without its steps, the calls those steps
+  would have rung are counted as heard (`in_progress_deliveries/3`,
+  `BezgelorWorld.Zone.PlayerQuests.mention_missed_calls/3`).
   """
 
   import Bitwise
@@ -154,6 +160,38 @@ defmodule BezgelorWorld.Quest.Communicator do
     end
   end
 
+  @doc """
+  The quests that calls would have delivered while `quest_id` was in progress, for a quest completed
+  without those steps (the tester command `/c quest prep`): the rows that deliver a quest and wait on
+  `quest_id`, checked (`meets?/2`, the player's location aside) against each step of the quest
+  (`QuestLog.progress_views/2`). `player_for` builds the player for a step's log (the delivered quest's
+  prerequisites are read against it too). Quests already in `log` are left out.
+
+  In play the client rings these itself: it re-checks the rows that wait on a quest whenever a
+  ServerQuestStateChange (0x1405fb670) or ServerQuestObjectiveUpdate (0x1405fb830) for it arrives
+  (0x14043b4e0), and a call it shows marks its quest Mentioned (0x1405fca00, ClientCommunicatorAction).
+  Prep jumps the quest from Accepted to Achieved to Completed with no objective updates, so a call that
+  waits on an objective never rings, and a quest with Quest2 flag 0x400 (`Info.needs_mention?/1`) is
+  then never offered by its giver.
+  """
+  @spec in_progress_deliveries(non_neg_integer(), QuestLog.t(), (QuestLog.t() -> map())) :: [non_neg_integer()]
+  def in_progress_deliveries(quest_id, log, player_for) do
+    case Map.get(index().by_quest, quest_id, []) do
+      [] ->
+        []
+
+      rows ->
+        players = for view <- QuestLog.progress_views(log, quest_id), do: view |> player_for.() |> Map.drop([:world_id, :zones])
+
+        for m <- rows,
+            delivered = f(m, :questIdDelivered),
+            QuestLog.quest_state(log, delivered) == nil,
+            Enum.any?(players, &meets?(m, &1)),
+            uniq: true,
+            do: delivered
+    end
+  end
+
   defp f(m, key), do: Map.get(m, key, 0)
 
   @doc "Drop the cached index (after reloading static data)."
@@ -168,6 +206,10 @@ defmodule BezgelorWorld.Quest.Communicator do
 
         index = %{
           delivers: Enum.group_by(delivering, &f(&1, :questIdDelivered)),
+          # Rows that deliver a quest, by each quest they wait on.
+          by_quest:
+            for(m <- delivering, {q, _} <- @quest_conditions, f(m, q) != 0, uniq: true, do: {f(m, q), m})
+            |> Enum.group_by(&elem(&1, 0), &elem(&1, 1)),
           server_by_zone:
             rows
             |> Enum.filter(&((f(&1, :flags) &&& @server_triggered) != 0 and f(&1, :worldZoneId) != 0))

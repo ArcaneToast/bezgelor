@@ -9,7 +9,7 @@ defmodule BezgelorWorld.Quest.CommunicatorCallsTest do
   """
   use ExUnit.Case, async: true
 
-  alias BezgelorWorld.Quest.{Communicator, EarlyCalls, QuestLog}
+  alias BezgelorWorld.Quest.{ClientActivation, Communicator, EarlyCalls, QuestLog}
   alias BezgelorWorld.Zone.PlayerQuests
 
   @exile 167
@@ -106,6 +106,11 @@ defmodule BezgelorWorld.Quest.CommunicatorCallsTest do
     # 5959's chain, done.
     @before_5959 [5855, 5856, 5857, 5868, 6789, 5859, 5860]
 
+    defp dominion_info(quests) do
+      character = %{id: 4, level: 6, race: 1, class: 1, faction_id: @dominion}
+      %{character: character, quests: QuestLog.new(quests)}
+    end
+
     defp done(ids), do: for(id <- ids, do: %{id: id, state: 3})
 
     defp row(id), do: Enum.find(BezgelorData.Store.list(:communicator_messages), &(&1.id == id))
@@ -142,6 +147,34 @@ defmodule BezgelorWorld.Quest.CommunicatorCallsTest do
       refute Communicator.meets?(m, player.(QuestLog.new(done(@before_5959 ++ [5959]))))
     end
 
+    test "a 5959 completed without its steps would have rung 2624: prep mentions 5960" do
+      info = dominion_info(done(@before_5959 ++ [5959]))
+
+      {info, out, mentioned} = PlayerQuests.mention_missed_calls(info, 5959)
+      assert mentioned == [5960]
+      assert QuestLog.quest_state(info.quests, 5960) == 5
+      assert Enum.any?(out, &match?({:player, :server_quest_state_change, _}, &1))
+
+      # The ServerQuestInit of a relog carries it (inactive, Mentioned).
+      assert %{quest_id: 5960, state: 5} in QuestLog.init_packet(info.quests).inactive
+
+      # Once Mentioned (or in the log at all) there is nothing more to hear.
+      assert {_, [], []} = PlayerQuests.mention_missed_calls(info, 5959)
+    end
+
+    test "a player who does not meet the delivered quest's conditions hears nothing" do
+      # An Exile character: 5960 is Dominion only, so call 2624 would not have offered it.
+      info = %{dominion_info(done(@before_5959 ++ [5959])) | character: %{id: 1, level: 6, race: 1, class: 1, faction_id: @exile}}
+      assert {_, [], []} = PlayerQuests.mention_missed_calls(info, 5959)
+    end
+
+    test "the giver offers a flag-0x400 quest only once it is Mentioned (ClientActivation)" do
+      quests = Map.new(@before_5959 ++ [5959], &{&1, {3, []}})
+      refute {:new, 5960} in ClientActivation.dialog(26_071, quests)
+      assert {:new, 5960} in ClientActivation.dialog(26_071, Map.put(quests, 5960, {5, []}))
+      # 5861 has no flag 0x400: its giver offers it once 5959 is done.
+      assert {:new, 5861} in ClientActivation.dialog(26_071, quests)
+    end
   end
 
   describe "answering a missed call (a Mentioned quest)" do

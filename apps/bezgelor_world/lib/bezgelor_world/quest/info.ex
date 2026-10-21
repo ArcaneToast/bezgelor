@@ -57,8 +57,9 @@ defmodule BezgelorWorld.Quest.Info do
   # QuestFlags / Quest2 flags tested by NexusForever QuestInfo.
   @flag_auto_complete 0x0001
   @flag_communicator_received 0x0008
-  # Not in NexusForever: read by the client (see retakeable?/1).
+  # Not in NexusForever: read by the client (see needs_mention?/1 and retakeable?/1).
   @flag_retakeable 0x0020
+  @flag_needs_mention 0x0400
   @flag_cannot_abandon 0x4000
   @flag_cannot_abandon_when_achieved 0x8000
   @flag_contract 0x80000
@@ -222,6 +223,15 @@ defmodule BezgelorWorld.Quest.Info do
   def cannot_abandon?(info), do: flag?(info, @flag_cannot_abandon)
   def cannot_abandon_when_achieved?(info), do: flag?(info, @flag_cannot_abandon_when_achieved)
   def contract?(info), do: flag?(info, @flag_contract)
+
+  @doc """
+  Quest2 flag 0x400: the client offers the quest only once a communicator call has offered it. Its
+  availability check (FUN_140552550, mask bit 9, reason 0xb) fails such a quest unless the client
+  holds it in its map of inactive quests (manager +0x28, FUN_140552fd0: Botched, Mentioned, Abandoned
+  or Ignored, filled by FUN_1405fbdc0) or holds it Completed with flag 0x20 or a repeat period. The
+  givers' list (0x1405a8d40, mask 0xffffdfff) then shows no marker and no dialog for it.
+  """
+  def needs_mention?(info), do: flag?(info, @flag_needs_mention)
 
   @doc "Quest2 flag 0x20: a Completed quest can be taken again (the client's checks above and 0x14043d870)."
   def retakeable?(info), do: flag?(info, @flag_retakeable)

@@ -10,8 +10,10 @@ defmodule BezgelorWorld.Quest.QuestCommandTest do
 
   alias BezgelorCore.{Entity, EntityId}
   alias BezgelorProtocol.{ClientOracle, PacketReader}
+  alias BezgelorProtocol.Packets.World.ServerQuestList
   alias BezgelorWorld.CreatureManager
-  alias BezgelorWorld.Quest.{Experience, Info, MemoryStore, QuestLog, Relations}
+  alias BezgelorWorld.Quest.{ClientActivation, Communicator, Experience, Info, MemoryStore, QuestLog, Relations}
+  alias BezgelorWorld.Spell.Prerequisite
   alias BezgelorWorld.Zone.{Instance, InstanceSupervisor, PlayerQuests}
 
   @character_id 4343
@@ -19,6 +21,9 @@ defmodule BezgelorWorld.Quest.QuestCommandTest do
   @caretaker 26071
   # The chain of 5960 (Quest.Chain): preq_quest fields and Prerequisite rows, earlier quests first.
   @chain [5855, 5856, 5857, 5868, 6789, 5859, 5860, 5959]
+  # The quests the calls of the chain's skipped steps deliver: 5867 (call 2678, while 5857 is in
+  # progress) and 5960 (call 2624, while objective 0 of 5959 is done). Both have Quest2 flag 0x400.
+  @heard [5867, 5960]
   # Levian Bay, near the Caretaker (creature_spawns.json).
   @position {1000.0, -500.0, -1000.0}
 
@@ -142,7 +147,7 @@ defmodule BezgelorWorld.Quest.QuestCommandTest do
     assert flush() == []
     assert stored(@quest) == nil
 
-    assert {:prepped, @quest, done, false, [], nil} = cmd(zone, guid, {:prep, @quest})
+    assert {:prepped, @quest, done, false, [], nil, @heard} = cmd(zone, guid, {:prep, @quest})
     assert done == @chain
     packets = flush()
 
@@ -150,21 +155,118 @@ defmodule BezgelorWorld.Quest.QuestCommandTest do
     changes = state_changes(packets)
     assert Enum.filter(changes, &(elem(&1, 0) == 5959)) == [{5959, 1}, {5959, 2}, {5959, 3}]
     assert Enum.uniq(for {id, 3} <- changes, do: id) == @chain
-    refute Enum.any?(changes, &(elem(&1, 0) == @quest))
 
-    # Stored as real completions, and the log a relog loads has them.
+    # 5960 (Quest2 flag 0x400) is offered only after a call: 2624, the Caretaker's, rings while
+    # objective 0 of 5959 is done. The skipped steps rang none, so prep counts it as heard: Mentioned,
+    # right after 5959's completion, as the client's ClientCommunicatorAction would have made it.
+    assert Enum.filter(changes, &(elem(&1, 0) == @quest)) == [{@quest, 5}]
+    assert Enum.find_index(changes, &(&1 == {@quest, 5})) > Enum.find_index(changes, &(&1 == {5959, 3}))
+
+    # Stored as real completions, and the log a relog loads has them, and the Mention.
     for id <- @chain, do: assert(%{state: 3} = stored(id))
+    assert %{state: 5} = stored(@quest)
     log = reloaded()
     for id <- @chain, do: assert(QuestLog.quest_state(log, id) == 3)
-    assert QuestLog.quest_state(log, @quest) == nil
+    assert QuestLog.quest_state(log, @quest) == 5
 
-    # Prep again: nothing left to complete.
-    assert {:prepped, @quest, [], false, [], nil} = cmd(zone, guid, {:prep, @quest})
+    # Prep again: nothing left to complete or to hear.
+    assert {:prepped, @quest, [], false, [], nil, []} = cmd(zone, guid, {:prep, @quest})
 
     # The real accept path takes it now.
     Instance.quest_accept(zone, guid, @quest)
     assert [{@quest, 1}] = Enum.filter(state_changes(flush()), &(elem(&1, 0) == @quest))
     assert %{state: 1} = stored(@quest)
+  end
+
+  # The log as `ClientActivation` reads it: %{quest_id => {state, progress}}.
+  defp client_quests(log), do: Map.new(log.quests, fn {id, q} -> {id, {q.state, q.objectives}} end)
+
+  defp caretaker_offers?(log), do: {:new, @quest} in ClientActivation.dialog(@caretaker, client_quests(log))
+
+  # The client's ServerQuestInit structure (0x1405fb350 reads it): the counts of the completed,
+  # inactive and active lists, at +0, +0x10 and +0x20.
+  defp client_init_counts(log) do
+    payload = ClientOracle.encode(ServerQuestList, QuestLog.init_packet(log))
+    assert :ok = ClientOracle.accepts?(ServerQuestList.opcode(), payload)
+    {:ok, %{struct: hex}} = ClientOracle.unpack(ServerQuestList.opcode(), payload)
+
+    <<completed::little-32, _::binary-size(12), inactive::little-32, _::binary-size(12), active::little-32,
+      _::binary>> = Base.decode16!(hex, case: :mixed)
+
+    {completed, inactive, active}
+  end
+
+  test "done the normal way, 5959 opens call 2624's window; the client's Mention is what the Caretaker needs",
+       %{zone: zone, guid: guid} do
+    # The quests before 5959, then 5959 taken and its objectives done through objective updates.
+    assert {:prepped, 5959, _, false, [], nil, _} = cmd(zone, guid, {:prep, 5959})
+    {:added, 5959, _} = cmd(zone, guid, {:add, 5959})
+    flush()
+    log = reloaded()
+    refute Communicator.quest_condition?(log, 5959, 5)
+
+    assert {:ready, 5959} = cmd(zone, guid, {:complete, 5959})
+    packets = flush()
+    {:ok, info} = Info.get(5959)
+    goal = Info.max_progress(hd(info.objectives))
+    assert {5959, 0, goal} in objective_updates(packets)
+    assert [{5959, 2}] = state_changes(packets)
+
+    # While 5959 is in progress with objective 0 done, call 2624's condition holds (the client's
+    # 0x14043d870, state 5 = "objective 0 complete"); so does 5960's prerequisite 9138 (type 68).
+    log = reloaded()
+    assert Communicator.quest_condition?(log, 5959, 5)
+    assert Prerequisite.met?(9138, %{quests: log})
+    # No call has rung yet: the Caretaker does not offer 5960 to a real client.
+    refute caretaker_offers?(log)
+
+    # The client rings the call and says so (ClientCommunicatorAction, Engaged).
+    Instance.communicator_action(zone, guid, @quest, true)
+    assert [{@quest, 5}] = state_changes(flush())
+
+    assert {:finished, 5959, _} = cmd(zone, guid, {:finish, 5959})
+    assert {5959, 3} in state_changes(flush())
+
+    # After the turn-in the call's window is shut (5959 reads as Completed), the prerequisite still
+    # holds (a Completed quest has every objective done, FUN_1405510d0), and a relog keeps the Mention.
+    log = reloaded()
+    refute Communicator.quest_condition?(log, 5959, 5)
+    assert Prerequisite.met?(9138, %{quests: log})
+    assert QuestLog.quest_state(log, 5959) == 3
+    assert QuestLog.quest_state(log, @quest) == 5
+    assert caretaker_offers?(log)
+
+    init = QuestLog.init_packet(log)
+    assert %{quest_id: 5959, completed_today: false} in init.completed
+    assert %{quest_id: @quest, state: 5} in init.inactive
+
+    if ClientOracle.available?() do
+      {completed, inactive, 0} = client_init_counts(log)
+      assert completed == length(init.completed)
+      assert inactive == length(init.inactive)
+    end
+  end
+
+  test "prep mends a chain whose call was never heard (prepped before, 5960 not Mentioned)", %{
+    zone: zone,
+    guid: guid
+  } do
+    {:prepped, @quest, _, false, [], nil, @heard} = cmd(zone, guid, {:prep, @quest})
+    # As the owner's character was: the chain done, 5960 never Mentioned.
+    Instance.communicator_action(zone, guid, @quest, false)
+    flush()
+    assert stored(@quest) == nil
+    refute caretaker_offers?(reloaded())
+    assert {:no_trace, @quest} = cmd(zone, guid, {:reset, @quest})
+
+    assert {:prepped, @quest, [], false, [], nil, [@quest]} = cmd(zone, guid, {:prep, @quest})
+    assert [{@quest, 5}] = state_changes(flush())
+    assert %{state: 5} = stored(@quest)
+    assert caretaker_offers?(reloaded())
+
+    if ClientOracle.available?() do
+      assert {8, 2, 0} = client_init_counts(reloaded())
+    end
   end
 
   test "add gives 5960 at once, with its tracker and objectives, and says what it skipped", %{
@@ -288,6 +390,7 @@ defmodule BezgelorWorld.Quest.QuestCommandPersistenceTest do
 
   @quest 5960
   @chain [5855, 5856, 5857, 5868, 6789, 5859, 5860, 5959]
+  @heard [5867, 5960]
 
   setup do
     saved = Application.fetch_env(:bezgelor_world, :quest_store)
@@ -353,11 +456,11 @@ defmodule BezgelorWorld.Quest.QuestCommandPersistenceTest do
     guid: guid,
     character_id: id
   } do
-    assert {:prepped, @quest, done, false, [], nil} = cmd(zone, guid, {:prep, @quest})
+    assert {:prepped, @quest, done, false, [], nil, @heard} = cmd(zone, guid, {:prep, @quest})
     assert done == @chain
     log = relog(id)
     for quest_id <- @chain, do: assert(QuestLog.quest_state(log, quest_id) == 3)
-    assert QuestLog.quest_state(log, @quest) == nil
+    assert QuestLog.quest_state(log, @quest) == 5
 
     assert {:added, @quest, _} = cmd(zone, guid, {:add, @quest})
     assert QuestLog.quest_state(relog(id), @quest) == 1

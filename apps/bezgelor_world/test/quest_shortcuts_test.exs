@@ -137,7 +137,7 @@ defmodule BezgelorWorld.QuestShortcutsTest do
     done = [5857, 5859, 5860, 5959]
 
     assert {:say, [completed, offered], _} =
-             run(["prep", "5960"], session(), {:prepped, 5960, done, false, [], nil})
+             run(["prep", "5960"], session(), {:prepped, 5960, done, false, [], nil, []})
 
     assert completed =~
              ~r/^Completed 4 earlier quests: 5857 '.+', 5859 '.+', 5860 '.+', 5959 '.+'\.$/
@@ -146,7 +146,7 @@ defmodule BezgelorWorld.QuestShortcutsTest do
              "'Skeech Incursion' (quest 5960) is now offered by The Caretaker. /c tp quest 5960 takes you there."
 
     assert {:say, [none, _], _} =
-             run(["prep", "5960"], session(), {:prepped, 5960, [], false, [], nil})
+             run(["prep", "5960"], session(), {:prepped, 5960, [], false, [], nil, []})
 
     assert none == "No earlier quest was left to complete."
 
@@ -154,14 +154,20 @@ defmodule BezgelorWorld.QuestShortcutsTest do
              run(
                ["prep", "5960"],
                session(),
-               {:prepped, 5960, [], false, ["needs level 40"], nil}
+               {:prepped, 5960, [], false, ["needs level 40"], nil, []}
              )
 
     assert still =~ "is still not offered: needs level 40. /c quest add 5960 gives it anyway."
 
     assert {:say, [_, had], _} =
-             run(["prep", "5960"], session(), {:prepped, 5960, [], false, [], 1})
+             run(["prep", "5960"], session(), {:prepped, 5960, [], false, [], 1, []})
 
     assert had =~ "You already have"
+
+    assert {:say, [_, heard, _], _} =
+             run(["prep", "5960"], session(), {:prepped, 5960, done, false, [], nil, [5960]})
+
+    assert heard ==
+             "Counted as heard the communicator calls the skipped steps would have rung, offering 5960 'Skeech Incursion'."
   end
 end

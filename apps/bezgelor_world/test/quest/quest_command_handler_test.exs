@@ -141,12 +141,16 @@ defmodule BezgelorWorld.Quest.QuestCommandHandlerTest do
     character: character
   } do
     {packets, _state} = run(state, "quest prep skeech incursion")
-    assert [completed, offered] = texts(packets)
+    assert [completed, heard, offered] = texts(packets)
     assert completed =~ ~r/^Completed 8 earlier quests: 5855 '.+', 5856/
+    # 5960 is offered only after the Caretaker's call (2624), which the skipped steps of 5959 would have rung.
+    assert heard =~ ~r/^Counted as heard the communicator calls .+ 5960 'Skeech Incursion'\.$/
     assert offered =~ "is now offered by The Caretaker"
 
     for id <- [5857, 5859, 5860, 5959],
         do: assert(%{state: 3} = get_in(MemoryStore.dump(character.id), [:quests, id]))
+
+    assert %{state: 5} = get_in(MemoryStore.dump(character.id), [:quests, 5960])
   end
 
   test "help and usage name the forms", %{state: state} do
