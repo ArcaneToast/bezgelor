@@ -114,8 +114,8 @@ Nobody remembers a two-word command, so it works out what is being asked:
 
 | Typed | Answer |
 |---|---|
-| `!why`, a target selected | what is known about the target: a quest giver's quests that cannot be taken (and why), quests of the log it receives that cannot be handed in, a creature that cannot be attacked (friendly to the player's faction, evading), a unit that cannot be used (the Prerequisite.tbl entries the client checks before activating it), a dead creature with no loot for the player (tagged by someone else) |
-| `!why`, nothing selected | the quests offered by creatures within 120 units that cannot be taken yet, and the quests of the log whose receiver is near but that cannot be handed in, each with the first reason, numbered |
+| `!why`, a target selected | what is known about the target: a quest giver's quests that cannot be taken (and why), quests of the log it receives that cannot be handed in, a creature that cannot be attacked (friendly to the player's faction, evading), a unit that cannot be used (the Prerequisite.tbl entries the client checks before activating it), a dead creature with no loot for the player (tagged by someone else), a target the player's quest state hides ("is hidden from you until ...") |
+| `!why`, nothing selected | the quests offered by creatures within 120 units that cannot be taken yet, and the quests of the log whose receiver is near but that cannot be handed in, each with the first reason, numbered; then the quest units nearby that the player's quest state hides, each with what it waits for ("Artemis Zin is hidden from you until you finish ... in 'The Elder Cube'") |
 | `!why 2` | detail for the second thing the last answer listed |
 | `!why Reporting for Duty` | a quest by name first (the log first, then the nearby givers): why it cannot be taken or handed in |
 | `!why Rapid Strike` | an ability of the player's class: not learned (and at which level), not on the action bar, on cooldown |
@@ -140,6 +140,12 @@ It invents no rule:
   not check is not mentioned.
 * **Items** use `Marketplace.Rules.equippable_by?/5` (the level, class, race and faction columns,
   the same the client reads). Binding is no reason an item cannot be used and is not mentioned.
+* **Hidden units**: a unit whose Creature2 visibility prerequisite the player's quest log does not
+  meet is kept out of their view (`Zone.VisibilityGates`). `Why.Hidden` reads that entry with the
+  same evaluator and says what would make it hold: take a quest, reach or finish one of its steps,
+  finish it or hand it in ("until"), or a state that holds now ("while"); a nested entry that must
+  not hold is turned round, and of several ways to one quest the nearest is named. The givers it
+  hides offer the player nothing, so their quests are not listed as ones they cannot take.
 * **Units** with activation prerequisites: the server does not enforce
   `prerequisiteIdActivateSpell00..03` (the client does), but the evaluator is the same, so the
   player is told what the client is waiting for.

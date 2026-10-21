@@ -1375,6 +1375,31 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   in the tables). Status: derived; client test: the owner sees one Artemis Zin at the Exo-Lab before taking 8826,
   and 50949 appears beside her once it is achieved.
 
+  **Our choice: where the zone has no copy for the player's step, the copy it has stands in** (2026-10-21,
+  bez-95d audit). The audit of the release scope (`test/quest/visibility_gates_audit_test.exs`, 817 quests,
+  2,931 spawned givers, targets and receivers of which 325 are gated) found five roles that a gate alone hides
+  at the moment the quest needs them, each because the copy the game shows then has no spawn here: Sergeant
+  Kormak 21263 (takes in "He's the Brains" 3765 once achieved; 16664 is hidden then), Botsmith Redfield 34936
+  ("A Call to Arm" 4294), Sera Melfield 19720 (the copy to follow in "The Focus of Air" 5014), Conservationist
+  Caius (his eavesdropping step in "Delivering the Bad News" 5914 names 26119, hidden while the vignette copy
+  26997 plays) and Rogum 53295 (the optional tour of "Touring Woodhaven" 9087). A gated-out creature stays in
+  view while the player needs it and no other creature of the zone can serve: a receiver of a quest they have
+  achieved (unless the communicator takes it in), or a creature an open objective names
+  (`VisibilityGates.stand_ins/3`, `Quest.ObjectiveRules.matches?/3`). That is how those units stood before the
+  gates were applied; where the zone has the right copy (Artemis Zin) the gate decides as before. Basis: none
+  in retail, which had the copies; a stand-in until they are placed (designed spawns at the spawned copy's
+  place would be the fuller answer). Status: designed; client test: hand in 3765 to Sergeant Kormak at Tremor
+  Ridge, and eavesdrop on Caius in 5914.
+
+  **`/c quest prep` reaches the step a quest's own units are shown at.** A gate is a prerequisite in all but
+  name: Arwick Redleaf, the only giver of "Arwick's Revenge" (6310), is shown once 8784 is achieved or
+  completed, which neither 6310's quest fields nor its Prerequisite entry name. `Quest.Chain` reads the quest's
+  givers, receivers and objective creatures at their moments and, where every unit of one is gated and the
+  chain so far shows none, follows the quests the first satisfiable gate asks for (6310, 6311, 7003, 7016 and
+  6598 in the release scope). The audit also settled what the gates read: IsObjectiveActive (43) is the
+  client's (0x14049f3d0, now established in the semantic registry), and no hidden role is left that a copy
+  does not explain. Status: derived.
+
 - **A quest turn-in whose item rewards do not fit the bags is refused with ServerGenericError ItemInventoryFull
   ("Your inventory is full"); the quest stays Achieved and nothing is given, taken or mailed.** From the client:
   it does not check the bags before ClientQuestComplete (`WildStar64.exe` 0x140557000, the turn-in sender, only
