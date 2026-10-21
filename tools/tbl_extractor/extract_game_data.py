@@ -731,6 +731,15 @@ TABLE_CONFIG = {
         'transform': lambda records: [select_fields(r, SPELL4BASE_FIELDS) for r in records],
         'compact': True
     },
+    # How a spell is aimed (Spell4Base spell4TargetMechanicId): targetType and flags. The client
+    # sends a spell whose targetType is 4 with the ground point the player placed
+    # (ClientMoveToCast, ClientCastObjectiveAbility).
+    'Spell4TargetMechanics.tbl': {
+        'output': 'Spell4TargetMechanics.json',
+        'key': 'spell4targetmechanics',
+        'transform': lambda records: records,
+        'compact': True
+    },
     # The client-side interactions (castMethod 5 windows: yes/no, keypad, tapping and memory
     # minigames): type, threshold, time limit (`duration`, ms), flags. Spell4Base
     # clientSideInteractionId names the row.

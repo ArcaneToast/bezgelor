@@ -224,6 +224,8 @@ defmodule BezgelorData.Store do
     :classes,
     :spell_levels,
     :spell4_bases,
+    # How a spell is aimed (Spell4TargetMechanics: targetType, flags), by Spell4Base spell4TargetMechanicId
+    :spell4_target_mechanics,
     # Client-side interaction windows (ClientSideInteraction: type, time limit), by Spell4Base clientSideInteractionId
     :client_side_interactions,
     # Vehicles (UnitVehicle: pilot, passenger and gunner seats), by Creature2 unitVehicleId
@@ -1523,6 +1525,24 @@ defmodule BezgelorData.Store do
   def get_spell4_base(id), do: get(:spell4_bases, id)
 
   @doc """
+  The Spell4TargetMechanics `targetType` of a Spell4 row's base (Spell4Base
+  `spell4TargetMechanicId`): how the client aims the spell. 4 is a point on the ground the player
+  places (sent with ClientMoveToCast or ClientCastObjectiveAbility). `nil` when a table or row is
+  missing.
+  """
+  @spec spell4_target_type(map()) :: non_neg_integer() | nil
+  def spell4_target_type(%{base_spell_id: base}) do
+    with {:ok, %{spell4TargetMechanicId: id}} <- get_spell4_base(base),
+         {:ok, %{targetType: type}} <- get(:spell4_target_mechanics, id) do
+      type
+    else
+      _ -> nil
+    end
+  end
+
+  def spell4_target_type(_spell4), do: nil
+
+  @doc """
   Client ClientSideInteraction row (the window of a castMethod 5 spell, named by its Spell4Base
   `clientSideInteractionId`): `interactionType`, `threshold`, `duration` (ms), `flags`, ...
   """
@@ -2587,6 +2607,9 @@ defmodule BezgelorData.Store do
       fn -> load_client_table(:classes, "Class.json", "class") end,
       fn -> load_client_table(:spell_levels, "SpellLevel.json", "spelllevel") end,
       fn -> load_client_table(:spell4_bases, "Spell4Base.json", "spell4base") end,
+      fn ->
+        load_client_table(:spell4_target_mechanics, "Spell4TargetMechanics.json", "spell4targetmechanics")
+      end,
       fn ->
         load_client_table(:client_side_interactions, "ClientSideInteraction.json", "clientsideinteraction")
       end,
