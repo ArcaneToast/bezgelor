@@ -81,6 +81,34 @@ defmodule BezgelorWorld.TeleportersTest do
       assert elem(door.to.position, 1) - -1326.3 > 3.0
     end
 
+    # Report 48: the quest arrow of Skeech Incursion (5960) led from the Caretaker to the Elder Vault's west pad
+    # and it did nothing. Direction 11 of the "Kill Skeech" objective names WorldLocation2 19932 (on the pad unit
+    # 26007 "Eldan Teleporter - Surface") as the way to Engineering Sublevel Theta (zone 1346, exit marker 20475);
+    # no objective of that direction names a teleporter and the exit has radius 1.0, so the strict reading left the
+    # pad out. Security Hub Sigma's pad on the east side (20560, zone 1310's exit 20474) is the same case.
+    test "the Elder Vault's pads to Engineering Sublevel Theta and Security Hub Sigma carry a player" do
+      pads = Teleporters.for_world(1387)
+
+      for {marker, exit, zone, quest} <- [{19932, 20475, 1346, 5960}, {20560, 20474, 1310, 5859}] do
+        door = Enum.find(pads, &(&1.from_marker == marker and &1.to_marker == exit))
+        assert door, "no pad from WorldLocation2 #{marker} to #{exit}"
+        assert door.rule == "quest_direction" and door.provenance == "derived"
+        assert quest in door.quests
+        assert door.to.world_zone == zone
+
+        {:ok, inside} = BezgelorProtocol.Teleport.world_location(exit)
+        assert close?(door.to.position, inside.position, 0.01)
+        {:ok, outside} = BezgelorProtocol.Teleport.world_location(marker)
+        assert close?(door.position, outside.position, 3.0)
+      end
+
+      # where the owner stood in report 48, walking onto the pad from the vault's hall
+      {nil, state} = Teleporters.step(pads, {-2812.0, -1321.8, -5954.0}, nil)
+
+      assert {%{id: "wl19932-wl20475:in", to_marker: 20475}, _} =
+               Teleporters.step(pads, {-2826.4, -1321.8, -5953.9}, state)
+    end
+
     test "every teleporter lands on top of its destination pad: never below the pad, and on it" do
       for t <- all() do
         {px, py, pz} = t.to_pad

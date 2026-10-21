@@ -48,13 +48,14 @@ out) with `from`, `to` (world, zone, position, rotation), `reverse`, `quests`, `
 
 | Rule | Evidence | Pairs | Provenance |
 |---|---|---|---|
-| `quest_direction` | A direction of a teleporter quest (or of an Exo-Lab zone) lists a door after the entries of the zone it leads into; that zone's exit marker is the pad inside; each end moves to the captured pad unit within 30 units | 8: Exo-Lab 78, Exo-Lab 79, Exo-Lab A37 (outer door, main augmentation area, information station), Exo-Lab 83 (Galeras), Exo-Lab 71 The Arboretum, the Elder Vault (Levian Bay) | derived |
+| `quest_direction` | A direction of a teleporter quest (or of an Exo-Lab zone) lists a door after the entries of the zone it leads into; that zone's exit marker is the pad inside; each end moves to the captured pad unit within 30 units. A door marker standing on a captured teleporter pad unit is a door whatever the quest names (report 48, below) | 13: Exo-Lab 78, Exo-Lab 79, Exo-Lab A37 (outer door, main augmentation area, information station), Exo-Lab 83 (Galeras), Exo-Lab 71 The Arboretum, the Elder Vault, Engineering Sublevel Theta and Security Hub Sigma (Levian Bay), Sim Core N-12 (Whitevale), the Decontamination and Recontamination Rooms (Grimvault) | derived |
 | `paired_spawns` | Two captured pad units whose descriptions differ in one word (Outside / Inside ...), one spawn each | 3: the two Malgrave Eldan Teleporters (Exile, Dominion), "Teleporter - Outside / Inside" of Ellevar Q6911 | guess |
 | `twin_spawns` | One pad unit captured twice, one above the other | 0 (the Arboretum pair is found by the first rule) | guess |
 
 Quests served (the `quests` of the records): 5693, 5694, 5695 (Exo-Lab 79; 5714's "Enter Exo-Lab 79" is the same door, its
 direction names no lab zone), 5758, 5766 (Exo-Lab 78), 5905, 5907, 5908, 5992, 5993 (A37), 4851 (Exo-Lab 83), 5859, 5959
-(Elder Vault), 6438, 7499, 8804 (The Arboretum).
+(Elder Vault), 5859, 5860 (Security Hub Sigma), 5960 (Engineering Sublevel Theta), 6438, 7499, 8804 (The Arboretum),
+9745 (Sim Core N-12), 8997, 8998, 9006, 9007 (Grimvault).
 
 The records of the first rule also carry `from_marker` / `to_marker`, the WorldLocation2 ids of the door and of the pad
 inside. `Teleporters.beyond/1` uses them for one thing: an EnterArea objective that `Quest.Info` places by its
@@ -129,6 +130,28 @@ a millisecond after the first.
   ignores movement after an in-world teleport until that acknowledgement (5 s at most).
 * Test: `apps/bezgelor_world/test/e2e/elder_vault_teleporter_session_test.exs` (headless client, oracle on), and the
   data tests in `teleporters_test.exs`.
+
+## Owner report 48: a quest arrow to a pad that does nothing (2026-10-21)
+
+"An 'f' quest arrow directed me to this telepad and I'm not teleporting", at (-2826.4, -1321.8, -5953.9) in the Elder
+Vault (world 1387, zone 2602), on Skeech Incursion (5960). The arrow is the client's QuestDirection 11 of "Kill Skeech"
+(objective 9027): in Engineering Sublevel Theta (zone 1346) go to WorldLocation2 20018, in the Elder Vault go to 19932
+(-2826.0, -1321.7, -5954.1), the marker on the captured pad unit 26007 "Levian Bay - ACT I - Eldan Teleporter - Surface"
+(0.3 sideways, 2.5 below it). The same pad is "the Eldan Teleporter to access Engineering Sublevel Theta" of 5959's
+objective 9022.
+
+* **Why it was missing.** The first rule reads a door only from a direction whose objective names a teleporter (9027 is
+  "Kill Skeech") and only into a zone whose exit marker has a radius over 1.0 (Theta's 20475 has 1.0). Security Hub Sigma's
+  pad on the east side of the vault (20560, directions 3, 4, 5, 7 of 5859 and 5860; zone 1310's exit 20474, radius 1.0) was
+  left out the same way.
+* **The rule.** A door marker standing on a captured teleporter pad unit (2 units sideways, 8 up or down) is a door; the
+  zone named before it leads in through its exit marker whatever its radius. A door the strict reading already pairs keeps
+  its pair: Surfskitter Cave's 19336 follows Theta's entries in directions 9 and 10, which list the Elder Vault first (the
+  entries are a lookup by zone, not always innermost first), and stays the Elder Vault's door. A door named after two
+  zones equally often is left out. Five pairs came in: the two Elder Vault pads, Sim Core N-12's entrance (Creature2 47375
+  "Generic Transimulation Core Entrance Teleporter", world 51) and Grimvault's two contamination rooms (54202, world 1061).
+  The arrival is the inner zone's exit marker; nothing is captured there.
+* Test: `teleporters_test.exs` ("the Elder Vault's pads to Engineering Sublevel Theta and Security Hub Sigma").
 
 ## Admin
 

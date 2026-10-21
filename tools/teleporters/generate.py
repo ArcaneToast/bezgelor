@@ -13,7 +13,10 @@ client tables and the retail captures do hold is both ends of each door:
     (an objective text naming a teleporter) or of Exo-Lab / Exo-Site zones count, so a cave you walk
     into is not a door. The outside end is moved to the retail capture's invisible unit "Generic
     Invisible Creature - Simple" (Creature2 21956) when one stands within 30 units: the capture put it
-    at each Exo-Lab door.
+    at each Exo-Lab door. A door marker that stands on a captured teleporter pad unit is a door whatever
+    the quest says, and its zone's exit marker may have the default radius (the Elder Vault's pads to
+    Engineering Sublevel Theta and Security Hub Sigma, report 48); a door already paired by the strict
+    reading keeps that pair, and one named after two zones as often is left out.
   * Rule `paired_spawns` (guess): two captured pad units whose Creature2 descriptions differ only in
     one word of a pair (Outside / Inside, Entrance / Exit, Top / Bottom, Upper / Lower), one spawn each
     in the same world: one is the other's pad. Consoles and panels (units you use) are left out.
@@ -54,6 +57,7 @@ MIN_SEPARATION = 12.0      # the two ends of a pair are at least this far apart,
 TWIN_HORIZONTAL = 60.0     # a shaft: the twin pads of one unit are this close sideways ...
 TWIN_VERTICAL = 40.0       # ... and at least this far apart in height
 ON_PAD = 2.0               # a marker this close sideways to its pad unit stands on the pad
+PAD_RISE = 8.0             # ... and at most this much above or below it (a pad's marker is about 4.7 up)
 
 TELEPORTER_TEXT = re.compile(r'teleporter|teleport pad|teleport platform', re.I)
 LAB_ZONE = re.compile(r'exo-?lab|exo-?site', re.I)
@@ -138,6 +142,7 @@ def main():
     spawns = json.load(open(DATA + 'creature_spawns.json'))['zone_spawns']
     invisible = collections.defaultdict(list)
     pad_units = collections.defaultdict(list)     # the invisible units and the units described as teleporters
+    pad_like_units = collections.defaultdict(list)   # (creature id, position) of the units described as teleporters
     by_creature = collections.defaultdict(list)
     pad_like = {cid for cid, c in c2.items()
                 if re.search(r'teleporter|teleport pad', c['description'] or '', re.I) and not NOT_A_PAD.search(c['description'] or '')}
@@ -148,9 +153,21 @@ def main():
                 invisible[z['world_id']].append(s['position'])
             if s['creature_id'] == INVISIBLE_UNIT or s['creature_id'] in pad_like:
                 pad_units[z['world_id']].append(s['position'])
+            if s['creature_id'] in pad_like:
+                pad_like_units[z['world_id']].append((s['creature_id'], s['position']))
 
     def pad_near(world, pos):
         return any(math.dist(p, pos) <= SNAP_RANGE for p in pad_units[world])
+
+    def pos3(w):
+        return [w['position%d' % i] for i in range(3)]
+
+    def on_pad(world, pos):
+        """The captured teleporter pad unit (Creature2 id) a marker stands on, or None."""
+        for cid, p in pad_like_units[world]:
+            if math.hypot(p[0] - pos[0], p[2] - pos[2]) <= ON_PAD and abs(p[1] - pos[1]) <= PAD_RISE:
+                return cid
+        return None
 
     def snap(world, pos):
         best = min(pad_units[world], key=lambda p: math.dist(p, pos), default=None)
@@ -201,6 +218,44 @@ def main():
             p['quests'] |= direction_quests.get(did, set())
             p['directions'].add(did)
 
+    # ---- rule 1, a door on a pad: the direction's door marker stands on a captured teleporter pad --------
+    # The quest of the direction need not name the teleporter, and the zone's exit marker may have the default
+    # radius (1.0): the pad unit under the door says it is a door. Report 48: "Skeech Incursion" (5960) points
+    # from the Elder Vault at WorldLocation2 19932, on the pad unit "Levian Bay - ACT I - Eldan Teleporter -
+    # Surface", for Engineering Sublevel Theta, whose exit marker 20475 has radius 1.0. A door already paired by
+    # the strict reading keeps that pair (Surfskitter Cave's 19336 also follows Theta's entries in two
+    # directions, which list the Elder Vault first); otherwise a door leads into the zone most directions name
+    # before it, and a tie is left out.
+    strict_doors = {door_id for (_, door_id) in pairs}
+    candidates = collections.defaultdict(lambda: collections.defaultdict(set))   # door -> interior -> directions
+    for did in sorted(qd):
+        es = entries(did)
+        for a, b in zip(es, es[1:]):
+            za, zb = a['worldZoneId'], b['worldZoneId']
+            door_wl = wl.get(b['worldLocation2Id'])
+            if not za or not zb or related(za, zb) or door_wl is None or door_wl['ID'] in strict_doors:
+                continue
+            if door_wl['worldId'] not in open_worlds or on_pad(door_wl['worldId'], pos3(door_wl)) is None:
+                continue
+            interior = next((z for z in ancestors(za) if wz[z]['worldLocation2IdExit'] in wl), None)
+            if interior is None:
+                continue
+            exit_wl = wl[wz[interior]['worldLocation2IdExit']]
+            if exit_wl['worldId'] != door_wl['worldId'] or math.dist(pos3(door_wl), pos3(exit_wl)) < MIN_SEPARATION:
+                continue
+            candidates[door_wl['ID']][interior].add(did)
+    for door_id, by_interior in sorted(candidates.items()):
+        ranked = sorted(by_interior.items(), key=lambda kv: (-len(kv[1]), kv[0]))
+        if len(ranked) > 1 and len(ranked[0][1]) == len(ranked[1][1]):
+            continue
+        interior, dids = ranked[0]
+        door_wl = wl[door_id]
+        exit_wl = wl[wz[interior]['worldLocation2IdExit']]
+        pairs[(exit_wl['ID'], door_id)] = {
+            'rule': 'quest_direction', 'world': door_wl['worldId'], 'door_wl': door_wl, 'exit_wl': exit_wl,
+            'interior': interior, 'quests': set().union(*(direction_quests.get(d, set()) for d in dids)),
+            'directions': set(dids), 'door_pad': on_pad(door_wl['worldId'], pos3(door_wl))}
+
     records = []
     # How a player stands on each end: ('marker', p) an end that is a map marker, ('on_pad', p) a captured pad
     # unit with its marker on top of the pad; any other end is a captured pad unit without a marker on it.
@@ -231,6 +286,9 @@ def main():
                  'WorldLocation2 %d (the pad inside); %s.'
                  % (', '.join(str(d) for d in sorted(p['directions'])), door_id, door_wl['worldZoneId'],
                     zone_name(door_wl['worldZoneId']) or '?', lab, p['interior'], exit_id, snapped))
+        if p.get('door_pad'):
+            basis += (' The door marker stands on the captured pad unit Creature2 %d "%s", which makes it a door though no '
+                      'objective of these directions names a teleporter.' % (p['door_pad'], c2[p['door_pad']]['description']))
         outside = {'world_id': p['world'], 'zone_id': door_wl['worldZoneId'], 'position': [round(v, 3) for v in pad],
                    'rotation': [round(yaw([door_wl['facing%d' % i] for i in range(4)]), 4), 0.0, 0.0]}
         inside = {'world_id': p['world'], 'zone_id': exit_wl['worldZoneId'], 'position': [round(v, 3) for v in inner],

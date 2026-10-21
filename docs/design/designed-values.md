@@ -2305,7 +2305,8 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   `:teleporter_rearm_margin`. Status: designed.
 - **Arrival on top of the destination pad**, facing as its marker or unit (WorldLocation2 facing, or the captured
   unit's rotation). A captured pad unit stands at the foot of its pad: where an end's map marker stands on its pad
-  (within 2 units sideways: 5 ends, the Exo-Lab A37 hall, the Elder Vault, the Arboretum), the marker is 3.9 to 4.7
+  (within 2 units sideways: 10 ends, the Exo-Lab A37 hall, the Elder Vault's three pads, the Arboretum, Sim Core
+  N-12 and Grimvault's two contamination rooms), the marker is 3.9 to 4.7
   units above the unit, and landing on the unit put the player under the Elder Vault's pad (owner report 45). So a
   player lands on that marker; at any other captured pad unit (10 ends: the doors of Exo-Lab 78 and 79 and of A37's
   Information Station, A37's inner pad, the six Malgrave and Ellevar pads) 4.66 units above it, the median height of a marker above its unit (the client drops
