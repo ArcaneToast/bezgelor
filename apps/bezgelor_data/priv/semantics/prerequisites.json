@@ -9074,7 +9074,9 @@
    "tests": []
   },
   "40": {
-   "consumers": [],
+   "consumers": [
+    "BezgelorWorld.Spell.Prerequisite"
+   ],
    "evidence": [
     {
      "kind": "client-table",
@@ -9082,14 +9084,14 @@
      "source": "PrerequisiteType.tbl 40 localizedTextIdError"
     },
     {
-     "address": "0x1404a2100",
-     "kind": "client-decompile",
-     "note": "evaluated inline in the switch",
-     "source": "WildStar64.exe 1.7.8.16042 FUN_1404a2100 (condition switch, 295 cases)"
-    },
-    {
      "kind": "nf",
      "source": "NexusForever PrerequisiteType.Health (named only, no check)"
+    },
+    {
+     "address": "0x1404a4d90",
+     "kind": "client-decompile",
+     "note": "case 0x28 calls it with the comparison and value: health (unit vtable +0x40) times the constant 100.0 (0x140b7a0dc) over maximum health (vtable +0x48), as a float, run through the float compare FUN_1404a2010; objectId not read",
+     "source": "WildStar64.exe 1.7.8.16042 FUN_1404a4d90 (type 40)"
     },
     {
      "kind": "data-correlation",
@@ -9099,20 +9101,23 @@
    ],
    "hypotheses": [
     {
-     "confidence": "low",
+     "confidence": "high",
      "counter_evidence": [],
      "evidence": [
-      "PrerequisiteType.tbl 40"
+      "objectId is 0 in all 406 conditions; value is a percentage (50, 30, 75, 25, 10, 100 ...)",
+      "Prerequisite 24396 (health >= 30) gates the lasting effects of Medic Transfusion - Transfer (Spell4 60902)"
      ],
-     "statement": "The condition tests what the failure text names ('Incorrect health'); which field (objectId or value) it compares, and how, is not known"
+     "statement": "The unit's health as a percentage of its maximum compared with value"
     }
    ],
-   "meaning": "Probably what the client's failure text says: 'Incorrect health'.",
+   "meaning": "The unit's health percentage (health * 100 / maximum health, as a float) compared with `value` by any comparison; `objectId` is not read. A unit with no maximum health holds only for NotEqual (NaN).",
    "name": "Health",
-   "next_experiment": "Read the inline case in FUN_1404a2100 for what it compares.",
+   "next_experiment": "Whether the client's health slot (+0x40) includes shields (it is the health stat in the unit's stat array).",
    "special_cases": [],
-   "status": "hypothesis",
-   "tests": []
+   "status": "probable",
+   "tests": [
+    "apps/bezgelor_world/test/spell/prerequisite_types_test.exs"
+   ]
   },
   "41": {
    "consumers": [],

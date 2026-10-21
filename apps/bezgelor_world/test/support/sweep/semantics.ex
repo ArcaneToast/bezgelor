@@ -169,6 +169,8 @@ defmodule BezgelorWorld.Sweep.Semantics do
       action_set: [],
       auras: [],
       amps: [],
+      health: 5_000,
+      max_health: 10_000,
       vitals: %{},
       tradeskills: %{},
       in_combat?: false,

@@ -135,6 +135,15 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       WorldLocation2 row, so there is no volume table to test; 69 and 160 read fields of the
       client's challenge objects (+0x30 and +0x14, FUN_14048d530 / FUN_14049fbe0) whose meaning
       is not known; 293 reads a player statistic array by `objectId` (15 in the one row).
+    * 40 Health ("Incorrect health") - the unit's health as a percentage of its maximum,
+      compared with `value` by any comparison (`objectId` is 0 in all 406 rows). The client's
+      function (FUN_1404a4d90, case 0x28 of the switch) calls the unit's vtable slots +0x40
+      (health) and +0x48 (maximum health), forms `health * 100.0 / maximum` as a float
+      (the constant at 0x140b7a0dc is 100.0) and runs the float compare FUN_1404a2010
+      (the same comparison meanings as the integer one). A unit with no maximum has no
+      percentage: only NotEqual holds, as a NaN compares. Spell 60902 (Medic Transfusion -
+      Transfer) lasts while 24396 holds: health >= 30%. NexusForever names the type
+      (`Health`) and has no check.
     * 133 Item2Family, 134 Item2Category and 137 item level (the item's power level)
       on a unit that carries an `:item` - the achievements for salvaging items of
       some family, category and level hold such a prerequisite as their objective.
@@ -181,6 +190,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @type_item_family 133
   @type_item_category 134
   @type_item_level 137
+  @type_health 40
   @type_spell_stack 59
 
   # Every type with a rule below (the semantic registry's consumers list,
@@ -209,6 +219,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
                    @type_item_family,
                    @type_item_category,
                    @type_item_level,
+                   @type_health,
                    @type_creature_difficulty,
                    @type_spell_base_id,
                    @type_action_set_spell_base,
@@ -332,6 +343,8 @@ defmodule BezgelorWorld.Spell.Prerequisite do
         :public_event_teams,
         :creature_difficulty,
         :faction,
+        :health,
+        :max_health,
         :items,
         :character_id,
         :random_roll
@@ -478,6 +491,15 @@ defmodule BezgelorWorld.Spell.Prerequisite do
 
   defp condition_met?({@type_item_level, comparison, _object_id, value}, %{item: item}),
     do: compare_value(comparison, item.power_level || 0, value)
+
+  # Health (40): the health percentage (FUN_1404a4d90) against `value`.
+  defp condition_met?({@type_health, comparison, _object_id, value}, %{health: health, max_health: max})
+       when is_number(health) and is_number(max) do
+    # With no maximum the quotient is NaN (or infinite): ordered comparisons fail, "not equal" holds.
+    if max > 0,
+      do: compare_value(comparison, health * 100.0 / max, value),
+      else: comparison == @not_equal
+  end
 
   defp condition_met?({@type_creature_difficulty, comparison, difficulty, _value}, unit) do
     case Map.get(unit, :creature_difficulty) do

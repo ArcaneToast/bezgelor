@@ -9,6 +9,8 @@ defmodule BezgelorWorld.Spell.PrerequisiteTypesTest do
       objective 1 > 3), 11193 / 11194 (quest 6604 objective 5)
     * 26 InSubZone - rows 1960 (WorldZone 35, Equal) and 4324 (WorldZone 19, NotEqual)
     * 37 RandomPercent - rows 514 (roll <= 10) and 650 (roll <= 50)
+    * 40 Health - rows 24396 (health >= 30%, Medic Transfusion - Transfer 60902's lasting effects),
+      315 (< 50%), 623 (<= 5%) and 934 (under spell 5481 AND <= 80%)
     * 68 QuestObjective - rows 8939 (quest 5919 objective 0 complete) and 18511 (quest 4760 objective 0 not)
     * 102 SpellEffect102 - rows 5671 (not effect 45137), 5139 (effect 36886), 23266 (effect 135264, the
       Exile Anti-Air Cannon's activation)
@@ -197,8 +199,40 @@ defmodule BezgelorWorld.Spell.PrerequisiteTypesTest do
     end
   end
 
+  describe "40 Health" do
+    test "24396 (>= 30%) gates the lasting effects of Medic Transfusion - Transfer (60902)" do
+      assert [{40, 4, 0, 30}] = conditions(24396)
+      assert {:ok, %{spellId: 60_902, prerequisiteIdCasterPersistence: 24_396}} = Store.get(:spell4_effects, 147_773)
+      assert Prerequisite.met?(24396, %{health: 3_000, max_health: 10_000})
+      assert Prerequisite.met?(24396, %{health: 10_000, max_health: 10_000})
+      refute Prerequisite.met?(24396, %{health: 2_999, max_health: 10_000})
+      refute Prerequisite.met?(24396, %{health: 0, max_health: 10_000})
+    end
+
+    test "315 is under 50%, 623 at most 5%" do
+      assert [{40, 5, 0, 50}] = conditions(315)
+      assert Prerequisite.met?(315, %{health: 4_999, max_health: 10_000})
+      refute Prerequisite.met?(315, %{health: 5_000, max_health: 10_000})
+      assert [{40, 6, 0, 5}] = conditions(623)
+      assert Prerequisite.met?(623, %{health: 500, max_health: 10_000})
+      refute Prerequisite.met?(623, %{health: 501, max_health: 10_000})
+    end
+
+    test "934 (AND) is spell 5481 on the unit and at most 80%" do
+      assert [{15, 1, 0, 5481}, {40, 6, 0, 80}] = conditions(934)
+      assert Prerequisite.met?(934, %{health: 8_000, max_health: 10_000, auras: [5481]})
+      refute Prerequisite.met?(934, %{health: 8_001, max_health: 10_000, auras: [5481]})
+      refute Prerequisite.met?(934, %{health: 8_000, max_health: 10_000, auras: []})
+    end
+
+    test "a unit with no maximum has no percentage; one without health is unhandled" do
+      refute Prerequisite.met?(24396, %{health: 0, max_health: 0})
+      assert {:ok, 0, [{{40, 4, 0, 30}, :unhandled}]} = Prerequisite.trace(24396, %{level: 1})
+    end
+  end
+
   test "the types that stay unhandled say so instead of passing: 27, 69, 160, 293" do
     for type <- [27, 69, 160, 293], do: refute(type in Prerequisite.handled_types())
-    for type <- [14, 22, 23, 26, 33, 34, 35, 36, 37, 68, 102], do: assert(type in Prerequisite.handled_types())
+    for type <- [14, 22, 23, 26, 33, 34, 35, 36, 37, 40, 68, 102], do: assert(type in Prerequisite.handled_types())
   end
 end
