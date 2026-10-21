@@ -1243,6 +1243,17 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
 
 ## Quests
 
+- **A quest turn-in whose item rewards do not fit the bags is refused with ServerGenericError ItemInventoryFull
+  ("Your inventory is full"); the quest stays Achieved and nothing is given, taken or mailed.** From the client:
+  it does not check the bags before ClientQuestComplete (`WildStar64.exe` 0x140557000, the turn-in sender, only
+  checks a tradeskill reward the character already has), the text exists (GenericError 0x1B, string 0x12020,
+  handler 0x1403cc530) and NexusForever refuses a quest accept for pushed items the same way
+  (`QuestManager.QuestAdd`). Our choice: that the server also refuses the turn-in (NexusForever's `QuestComplete`
+  does not, and no client text says retail mailed a quest reward; its only mailing text is for store items). Fit
+  is counted after the pushed quest items are taken back, stacking onto existing stacks first. Where:
+  `Zone.PlayerQuests` `turn_in/4`, event `quest.turn_in_refused`. Rewards given outside a turn-in (script rewards,
+  gathering starter tools) are still mailed when the bags are full. Status: designed.
+
 - **Quest starter drops: an item that starts a quest drops from the creature the quest names or an archived
   page sees dropping it, once, while the quest is not taken.** 131 quests have a starter item (Quest2
   `preq_item` whose Item2 `quest2IdActivation` is the quest) and no creature gives them; the item is the

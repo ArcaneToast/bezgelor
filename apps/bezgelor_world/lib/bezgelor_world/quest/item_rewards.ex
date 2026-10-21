@@ -40,6 +40,7 @@ defmodule BezgelorWorld.Quest.ItemRewards do
 
   def handle(kind, character_id, item_id, count) do
     model = Inventory.load(character_id)
+    turn_in? = Process.get(:quest_turn_in) == true
 
     result =
       case kind do
@@ -52,6 +53,9 @@ defmodule BezgelorWorld.Quest.ItemRewards do
          {:ok, packets} <- Inventory.commit(model) do
       packets
     else
+      {:error, :item_inventory_full} when kind == :item and turn_in? ->
+        raise "reward item #{item_id} x#{count} does not fit the bags"
+
       {:error, :item_inventory_full} when kind == :item ->
         Logger.info("[Quest] reward item #{item_id} x#{count}: inventory full, mailing it")
         mail_reward(character_id, item_id, count)

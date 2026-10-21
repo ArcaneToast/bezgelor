@@ -117,6 +117,7 @@ in a player's own view and export; "staff" types never do.
 | `quest.completed` | progression | 1 | quest | player | A quest was turned in. `xp`, `credits` (rewards). |
 | `quest.abandoned` | progression | 1 | quest | player | A quest was abandoned. |
 | `quest.turn_in_rolled_back` | progression | 1 | quest | player | A turn-in failed half way and was undone: nothing was granted, the quest stays Achieved. `reason`. |
+| `quest.turn_in_refused` | progression | 1 | quest | player | A turn-in was refused because the bags cannot hold every item reward: nothing was given or taken, the quest stays Achieved. `reason`. |
 | `quest.ability_granted` | progression | 1 | quest | player | A quest ability (SpellSuccess objective spell) was put on the tracker. `spell4_id`, `objective_id`. |
 | `quest.ability_cast` | progression | 1 |  | player | A quest ability was cast with the CastObjectiveAbility key. `spell4_id`, `allowed` (false when it was not on the tracker). |
 | `quest.communicator_call` | progression | 1 |  | player | The server rang a communicator call (ServerCommunicatorMessage). `call_id`, `world_zone_id`. |

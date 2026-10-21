@@ -92,6 +92,16 @@ defmodule BezgelorProtocol.ClientOracle.TravelPacketsTest do
     assert {:error, _} = ClientOracle.accepts?(:server_generic_error, <<>>)
   end
 
+  test "ServerGenericError (0x0106) ItemInventoryFull, the quest turn-in refusal" do
+    payload =
+      ClientOracle.encode(ServerGenericError, %ServerGenericError{
+        error: ServerGenericError.item_inventory_full()
+      })
+
+    assert payload == <<0x1B>>
+    assert :ok = ClientOracle.accepts?(:server_generic_error, payload)
+  end
+
   describe "ServerChat (0x01C8)" do
     test "a System-channel command reply" do
       payload =

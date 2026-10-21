@@ -18,6 +18,7 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     ServerCombatReward,
     ServerCommunicatorMessage,
     ServerEntityStatUpdateInteger,
+    ServerGenericError,
     ServerQuestStateChange
   }
 
@@ -141,7 +142,7 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   def finish(info, quest_id) do
     ctx = info |> check_ctx(%{}) |> Map.put(:scripted, true)
     result = QuestLog.complete(log(info), quest_id, 0, false, ctx)
-    atomically(info, quest_id, fn -> run(info, :finish, quest_id, result) end)
+    turn_in(info, quest_id, :finish, result)
   end
 
   @doc """
@@ -166,7 +167,75 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
           {map(), outbound()}
   def complete(info, quest_id, reward, communicator, ctx) do
     result = QuestLog.complete(log(info), quest_id, reward, communicator, check_ctx(info, ctx))
-    atomically(info, quest_id, fn -> run(info, :complete, quest_id, result) end)
+    turn_in(info, quest_id, :complete, result)
+  end
+
+  # The client never checks the bags before it sends ClientQuestComplete (its only check is a
+  # tradeskill reward the character already has: WildStar64.exe 0x140557000), so the server refuses
+  # a turn-in whose item rewards do not fit: ServerGenericError ItemInventoryFull, which the client
+  # shows as "Your inventory is full". Nothing is given or taken and the quest stays Achieved.
+  defp turn_in(info, quest_id, op, {:ok, _log, events} = result) do
+    if rewards_fit?(info, events) do
+      Process.put(:quest_turn_in, true)
+
+      try do
+        atomically(info, quest_id, fn -> run(info, op, quest_id, result) end)
+      after
+        Process.delete(:quest_turn_in)
+      end
+    else
+      refused_full(info, quest_id, op)
+    end
+  end
+
+  defp turn_in(info, quest_id, op, result),
+    do: atomically(info, quest_id, fn -> run(info, op, quest_id, result) end)
+
+  # Whether the bags hold every item the turn-in gives: what it takes back (the pushed quest items)
+  # leaves first, then each item reward goes in, stacking onto existing stacks before it takes a
+  # free slot, as the real grants will (`Quest.ItemRewards`).
+  defp rewards_fit?(info, events) do
+    id = character_id(info)
+
+    if is_integer(id) and Enum.any?(events, &item_event?/1) do
+      model =
+        Enum.reduce_while(events, Inventory.load(id), fn
+          {:take_item, item_id, count}, model when count > 0 ->
+            {:cont, Inventory.remove_count(model, item_id, count, :quest)}
+
+          {kind, item_id, count}, model when kind in [:item, :push_item] and count > 0 ->
+            case Inventory.create(model, item_id, count, :quest) do
+              {:ok, model} -> {:cont, model}
+              {:error, :item_inventory_full} -> {:halt, :full}
+            end
+
+          _event, model ->
+            {:cont, model}
+        end)
+
+      model != :full
+    else
+      true
+    end
+  rescue
+    error ->
+      Logger.warning("[Quest] bag check for a turn-in failed: #{Exception.message(error)}")
+      true
+  end
+
+  defp item_event?({:item, _item_id, count}), do: count > 0
+  defp item_event?(_event), do: false
+
+  defp refused_full(info, quest_id, op) do
+    Logger.info(
+      "[Quest] Character #{character_id(info)} #{op} #{quest_id} refused: the bags cannot hold the item rewards"
+    )
+
+    :telemetry.execute([:bezgelor, :quest, :turn_in_refused], %{count: 1}, %{quest_id: quest_id})
+    emit(info, :quest_turn_in_refused, %{quest_id: quest_id, reason: "inventory_full"})
+
+    {info,
+     [player(%ServerGenericError{error: ServerGenericError.item_inventory_full()})]}
   end
 
   # A turn-in is one unit: the completion record, the experience, the credits

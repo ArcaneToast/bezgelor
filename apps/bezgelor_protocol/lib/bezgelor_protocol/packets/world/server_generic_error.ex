@@ -6,7 +6,8 @@ defmodule BezgelorProtocol.Packets.World.ServerGenericError do
   Codes (NexusForever `GenericError`) used so far:
   `instance_transfer_pending/0` (0x7F), `instance_invalid_destination/0` (0x80),
   and for taxis `vendor_too_far/0` (0x11), `vendor_not_enough_cash/0` (0x14),
-  `embark_no_spline_for_taxi/0` (0x2E), `embark_cannot_do_while_on_taxi/0` (0x34).
+  `embark_no_spline_for_taxi/0` (0x2E), `embark_cannot_do_while_on_taxi/0` (0x34), and for a quest
+  turn-in the bags cannot hold, `item_inventory_full/0` (0x1B).
   """
   @behaviour BezgelorProtocol.Packet.Writable
 
@@ -38,4 +39,11 @@ defmodule BezgelorProtocol.Packets.World.ServerGenericError do
 
   @doc "GenericError.EmbarkCannotDoWhileOnTaxi."
   def embark_cannot_do_while_on_taxi, do: 0x34
+
+  @doc """
+  GenericError.ItemInventoryFull: the client fires its `GenericError` event with "Your inventory is
+  full" (handler FUN_1403cc530, case 0x1B, string 0x12020), which the FloatText addon shows over the
+  player. Sent when a quest turn-in is refused for lack of bag space.
+  """
+  def item_inventory_full, do: 0x1B
 end
