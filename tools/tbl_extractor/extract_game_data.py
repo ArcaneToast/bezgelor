@@ -740,6 +740,18 @@ TABLE_CONFIG = {
         'transform': lambda records: records,
         'compact': True
     },
+    # The vehicles (Creature2 unitVehicleId): how many pilot, passenger and gunner seats a unit
+    # has. The client offers to board a vehicle unit while one of its seats is free.
+    'UnitVehicle.tbl': {
+        'output': 'UnitVehicle.json',
+        'key': 'unitvehicle',
+        'transform': lambda records: [
+            select_fields(r, ['ID', 'vehicleTypeEnum', 'numberPilots', 'numberPassengers',
+                              'numberGunners', 'flags'])
+            for r in records
+        ],
+        'compact': True
+    },
     # Quests (NexusForever QuestInfo/XpManager/AssetManager): XP per level and
     # the quest reward formula inputs, and target groups for group objectives.
     'XpPerLevel.tbl': {

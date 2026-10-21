@@ -226,6 +226,8 @@ defmodule BezgelorData.Store do
     :spell4_bases,
     # Client-side interaction windows (ClientSideInteraction: type, time limit), by Spell4Base clientSideInteractionId
     :client_side_interactions,
+    # Vehicles (UnitVehicle: pilot, passenger and gunner seats), by Creature2 unitVehicleId
+    :unit_vehicles,
     :spell_cooldowns,
     # Spell effects and telegraphs (client Spell4Effects, Spell4Telegraph, TelegraphDamage)
     :spell4_effects,
@@ -1527,6 +1529,13 @@ defmodule BezgelorData.Store do
   @spec get_client_side_interaction(non_neg_integer()) :: {:ok, map()} | :error
   def get_client_side_interaction(id), do: get(:client_side_interactions, id)
 
+  @doc """
+  Client UnitVehicle row (a vehicle's seats, named by Creature2 `unitVehicleId`): `numberPilots`,
+  `numberPassengers`, `numberGunners`, `vehicleTypeEnum`, `flags`.
+  """
+  @spec get_unit_vehicle(non_neg_integer()) :: {:ok, map()} | :error
+  def get_unit_vehicle(id), do: get(:unit_vehicles, id)
+
   @doc "The Spell4 entry for a Spell4Base id at a tier (TierIndex), if any."
   @spec get_spell4_for_tier(non_neg_integer(), non_neg_integer()) :: {:ok, map()} | :error
   def get_spell4_for_tier(spell4_base_id, tier) do
@@ -2581,6 +2590,7 @@ defmodule BezgelorData.Store do
       fn ->
         load_client_table(:client_side_interactions, "ClientSideInteraction.json", "clientsideinteraction")
       end,
+      fn -> load_client_table(:unit_vehicles, "UnitVehicle.json", "unitvehicle") end,
       fn -> load_client_table(:spell_cooldowns, "SpellCoolDown.json", "spellcooldown") end,
       fn -> load_client_table(:spell4_effects, "Spell4Effects.json", "spell4effects") end,
       fn -> load_client_table(:spell4_telegraphs, "Spell4Telegraph.json", "spell4telegraph") end,
