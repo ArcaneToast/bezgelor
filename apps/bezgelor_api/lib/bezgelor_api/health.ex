@@ -12,6 +12,11 @@ defmodule BezgelorApi.Health do
   - **zones**: running zone instances, players in them, the slowest tick p95
     and the worst tick lag (how long past its 250 ms schedule a zone is; a zone
     that stopped ticking shows as a large lag and is listed under `stalled`).
+  - **write_behind**: saving player progress (`BezgelorDb.WriteBehind.Stats`):
+    jobs queued now, the age of the oldest, the worst and p95 lag of the last
+    5 minutes, retries and dropped writes since start. A lag over the
+    threshold or a recent dropped write is an alert (`:write_behind_lag`,
+    `:write_behind_dropped`), so the report is `"degraded"`.
   - **alerts**: the active alert rules (`BezgelorWorld.Telemetry.Alerts`).
 
   Status: `"down"` when the database or an enabled listener is down (HTTP 503),
@@ -38,6 +43,7 @@ defmodule BezgelorApi.Health do
     listeners = listeners()
     database = database()
     zones = zones()
+    write_behind = write_behind()
     alerts = alerts()
 
     status = status(listeners, database, zones, alerts)
@@ -48,6 +54,7 @@ defmodule BezgelorApi.Health do
       listeners: listeners,
       database: database,
       zones: zones,
+      write_behind: write_behind,
       alerts: alerts
     }
   end
@@ -137,6 +144,23 @@ defmodule BezgelorApi.Health do
       stalled:
         for(z <- stats, z.age_ms > stalled_after, do: "#{z.zone_id}/#{z.instance_id}")
     }
+  end
+
+  @doc "Saving player progress: the queue, the lag of the last 5 minutes, retries and dropped writes."
+  @spec write_behind() :: map()
+  def write_behind do
+    s = BezgelorDb.WriteBehind.Stats.snapshot()
+
+    %{
+      queued: s.queued,
+      oldest_ms: s.oldest_ms,
+      lag_p95_ms: s.lag.p95_ms,
+      lag_max_ms: s.lag.max_ms,
+      retried: s.retried,
+      dropped: s.dropped
+    }
+  catch
+    _, _ -> %{}
   end
 
   defp running_count do

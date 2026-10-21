@@ -101,6 +101,39 @@ defmodule BezgelorApi.HealthTest do
     end
   end
 
+  test "saving player progress: the queue and dropped writes; a dropped write degrades the report" do
+    BezgelorDb.WriteBehind.Stats.reset()
+
+    on_exit(fn ->
+      BezgelorDb.WriteBehind.Stats.reset()
+      BezgelorWorld.Telemetry.Alerts.check_now()
+    end)
+
+    BezgelorWorld.Telemetry.Alerts.check_now()
+    {_conn, body} = get_health()
+
+    assert %{"queued" => 0, "oldest_ms" => 0, "dropped" => 0, "retried" => 0} =
+             body["write_behind"]
+
+    assert is_integer(body["write_behind"]["lag_p95_ms"])
+
+    :telemetry.execute([:bezgelor_db, :write_behind, :dropped], %{count: 1}, %{
+      character_id: 42,
+      what: "inventory (1 changes)",
+      tag: :inventory,
+      reason: :disk_full
+    })
+
+    BezgelorWorld.Telemetry.Alerts.check_now()
+    {conn, body} = get_health()
+
+    assert conn.status == 200
+    assert body["status"] == "degraded"
+    assert body["write_behind"]["dropped"] == 1
+    assert [alert] = Enum.filter(body["alerts"], &(&1["rule"] == "write_behind_dropped"))
+    assert alert["message"] =~ "inventory (1 changes) for character 42: :disk_full"
+  end
+
   test "an unreachable database gives 503" do
     Application.put_env(:bezgelor_api, :db_check, fn -> {:error, %RuntimeError{message: "connection refused"}} end)
     on_exit(fn -> Application.delete_env(:bezgelor_api, :db_check) end)

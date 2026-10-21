@@ -326,8 +326,61 @@ defmodule BezgelorWorld.TelemetryTest do
       assert Alerts.evaluate([], calm, @settings) == []
     end
 
+    defp writes(overrides) do
+      Map.merge(
+        %{queued: 0, oldest_ms: 0, lag: %{samples: 0, p95_ms: 0, max_ms: 0}, recent_drops: []},
+        Map.new(overrides)
+      )
+    end
+
+    @write_settings [write_behind_lag_ms: 5_000, write_behind_drop_window_ms: 600_000]
+
+    test "saving player progress: quiet when the queue keeps up" do
+      quiet = writes(queued: 3, oldest_ms: 400)
+      assert Alerts.write_behind_alerts(quiet, DateTime.utc_now(), @write_settings) == []
+    end
+
+    test "saving player progress lags: the oldest queued write or the p95 lag over the threshold" do
+      now = DateTime.utc_now()
+
+      old = writes(queued: 40, oldest_ms: 6_200)
+
+      assert [%{rule: :write_behind_lag, severity: :warning, value: 6_200} = alert] =
+               Alerts.write_behind_alerts(old, now, @write_settings)
+
+      assert alert.threshold == 5_000
+      assert alert.message =~ "oldest queued write 6200 ms"
+
+      lagging = writes(lag: %{samples: 100, p95_ms: 7_000, max_ms: 9_000})
+
+      assert [%{rule: :write_behind_lag, value: 7_000}] =
+               Alerts.write_behind_alerts(lagging, now, @write_settings)
+    end
+
+    test "a dropped write raises a warning for the window, then clears" do
+      now = DateTime.utc_now()
+
+      drop = %{
+        at: DateTime.add(now, -120, :second),
+        character_id: 42,
+        what: "inventory (2 changes)",
+        tag: :inventory,
+        reason: ":disk_full"
+      }
+
+      assert [%{rule: :write_behind_dropped, severity: :warning, value: 1} = alert] =
+               Alerts.write_behind_alerts(writes(recent_drops: [drop]), now, @write_settings)
+
+      assert alert.message =~ "1 dropped write(s) in the last 10 minutes"
+      assert alert.message =~ "inventory (2 changes) for character 42: :disk_full"
+
+      later = DateTime.add(now, 600, :second)
+      assert [] = Alerts.write_behind_alerts(writes(recent_drops: [drop]), later, @write_settings)
+    end
+
     test "check_now/0 raises once per episode, logs a warning and clears" do
       Store.reset()
+      BezgelorDb.WriteBehind.Stats.reset()
       before = length(Alerts.active())
       assert before == 0
 

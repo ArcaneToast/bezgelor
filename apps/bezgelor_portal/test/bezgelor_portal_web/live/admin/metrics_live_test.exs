@@ -106,6 +106,67 @@ defmodule BezgelorPortalWeb.Admin.MetricsLiveTest do
     end
   end
 
+  describe "saving player progress" do
+    alias BezgelorDb.WriteBehind
+    alias BezgelorDb.WriteBehind.Stats
+
+    setup do
+      Stats.reset()
+      on_exit(fn -> Stats.reset() end)
+      :ok
+    end
+
+    test "shows the queue, the lag, retries and the last dropped writes", %{conn: conn} do
+      {:ok, view, html} = live(conn, ~p"/admin/metrics")
+      assert html =~ "Saving player progress"
+      assert has_element?(view, "#writes-queued", "0")
+      assert has_element?(view, "#writes-dropped", "0")
+      refute has_element?(view, "#write-drops")
+
+      # A character's writer held by a job: its queue shows until the job finishes.
+      cid = -System.unique_integer([:positive])
+      test = self()
+
+      :ok =
+        WriteBehind.enqueue(cid, :inventory, fn ->
+          send(test, :holding)
+          receive do: (:go -> :ok)
+        end)
+
+      :ok = WriteBehind.enqueue(cid, :inventory, fn -> :ok end)
+      assert_receive :holding
+
+      for event <- [:retried, :retried] do
+        :telemetry.execute([:bezgelor_db, :write_behind, event], %{count: 1}, %{
+          character_id: 7,
+          what: "x"
+        })
+      end
+
+      :telemetry.execute([:bezgelor_db, :write_behind, :dropped], %{count: 1}, %{
+        character_id: 4242,
+        what: "inventory (3 changes)",
+        tag: :inventory,
+        reason: :disk_full
+      })
+
+      send(view.pid, :refresh)
+      assert has_element?(view, "#writes-queued", "2")
+      assert has_element?(view, "#write-queue-#{cid}", "2")
+      assert has_element?(view, "#writes-retried", "2")
+      assert has_element?(view, "#writes-dropped", "1")
+      assert has_element?(view, "#write-drops", "inventory (3 changes)")
+      assert has_element?(view, "#write-drops", ":disk_full")
+
+      [{writer, _}] = Registry.lookup(WriteBehind.registry(), cid)
+      send(writer, :go)
+      :ok = WriteBehind.flush(cid)
+      send(view.pid, :refresh)
+      assert has_element?(view, "#writes-queued", "0")
+      refute has_element?(view, "#write-queues")
+    end
+  end
+
   describe "LiveDashboard (/admin/dashboard)" do
     test "an admin with server.view_metrics gets the dashboard", %{conn: conn} do
       conn = get(conn, "/admin/dashboard/home")

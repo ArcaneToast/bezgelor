@@ -3,9 +3,11 @@
 # (installed to /usr/local/sbin by deploy/provision.sh).
 #
 # Checks GET /health on the health API (BezgelorApi.Health: the auth, realm and world
-# listeners, the database, zone ticks and the active alert rules) and the website's front page
-# on the portal. Every result goes to the journal (journalctl -u bezgelor-health); a change of
-# state (ok, degraded, down) is logged as a warning or error and handed to the notifier.
+# listeners, the database, zone ticks, saving player progress and the active alert rules) and
+# the website's front page on the portal. Every result goes to the journal
+# (journalctl -u bezgelor-health); a change of state (ok, degraded, down) is logged as a warning
+# or error and handed to the notifier. A dropped write or a lag in saving player progress is an
+# alert, so it shows as "degraded" (a warning) with the queue and the dropped count.
 #
 # A failure counts as "down" only on the second check in a row, so a deploy's restart does not
 # page anyone. While the release is stopped on purpose (systemctl stop bezgelor) nothing is
@@ -61,7 +63,7 @@ if [ "$code" = 200 ] || [ "$code" = 503 ]; then
     ok) ;;
     degraded)
       status=degraded
-      summary="degraded: $(printf '%s' "$json" | jq -c '{alerts: [.alerts[].rule], stalled: .zones.stalled}' 2>/dev/null)"
+      summary="degraded: $(printf '%s' "$json" | jq -c '{alerts: [.alerts[].rule], stalled: .zones.stalled, queued_writes: .write_behind.queued, dropped_writes: .write_behind.dropped}' 2>/dev/null)"
       ;;
     *)
       status=down

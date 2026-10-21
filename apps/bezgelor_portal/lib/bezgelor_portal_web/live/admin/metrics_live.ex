@@ -7,7 +7,9 @@ defmodule BezgelorPortalWeb.Admin.MetricsLive do
   Shows: active alerts (`BezgelorWorld.Telemetry.Alerts`), players online, the
   per-zone tick time (p95 with the alert threshold), zone population and
   message queues, gameplay counters as rates, connection send queues, packet
-  rate and the VM. The full metric list is in LiveDashboard
+  rate and the VM, and saving player progress (`BezgelorDb.WriteBehind.Stats`:
+  the queue now, the oldest queued write, the lag of the last 5 minutes,
+  retries and dropped writes). The full metric list is in LiveDashboard
   (`/admin/dashboard`).
 
   Needs `server.view_metrics`.
@@ -16,6 +18,7 @@ defmodule BezgelorPortalWeb.Admin.MetricsLive do
 
   on_mount {BezgelorPortalWeb.Live.Hooks, {:require_permission, "server.view_metrics"}}
 
+  alias BezgelorDb.WriteBehind.Stats, as: WriteStats
   alias BezgelorPortalWeb.Admin.MetricsData
   alias BezgelorWorld.Telemetry.{Alerts, Store}
 
@@ -66,6 +69,7 @@ defmodule BezgelorPortalWeb.Admin.MetricsLive do
       alerts: Alerts.active(),
       settings: settings,
       counters: counter_rows(history, latest),
+      writes: WriteStats.snapshot(top: 5),
       charts: charts(history, settings)
     )
   end
@@ -242,6 +246,8 @@ defmodule BezgelorPortalWeb.Admin.MetricsLive do
         </div>
       </div>
 
+      <.write_behind writes={@writes} lag_limit={@settings[:write_behind_lag_ms]} />
+
       <div class="card bg-base-100 shadow">
         <div class="card-body">
           <h2 class="card-title">Counters</h2>
@@ -263,6 +269,119 @@ defmodule BezgelorPortalWeb.Admin.MetricsLive do
               </tbody>
             </table>
           </div>
+        </div>
+      </div>
+    </div>
+    """
+  end
+
+  attr :writes, :map, required: true
+  attr :lag_limit, :integer, required: true
+
+  # Saving player progress (BezgelorDb.WriteBehind): the client is told first, the
+  # database follows; this is how far behind it is.
+  defp write_behind(assigns) do
+    ~H"""
+    <div class="card bg-base-100 shadow" id="write-behind">
+      <div class="card-body">
+        <h2 class="card-title">Saving player progress</h2>
+        <p class="text-sm text-base-content/70">
+          Loot, experience, credits and quest progress reach the player first and are written to the
+          database just after, by one writer per character. A crash of the server loses what is still
+          queued. Lag above {@lag_limit} ms, or a dropped write, raises an alert.
+        </p>
+        <div class="stats stats-vertical sm:stats-horizontal bg-base-100 w-full overflow-x-auto">
+          <div class="stat">
+            <div class="stat-title">Queued now</div>
+            <div class="stat-value" id="writes-queued">{@writes.queued}</div>
+            <div class="stat-desc">{@writes.characters} characters</div>
+          </div>
+          <div class="stat">
+            <div class="stat-title">Oldest queued</div>
+            <div
+              class={["stat-value", @writes.oldest_ms > @lag_limit && "text-error"]}
+              id="writes-oldest"
+            >
+              {@writes.oldest_ms}<span class="text-base"> ms</span>
+            </div>
+          </div>
+          <div class="stat">
+            <div class="stat-title">Lag, last 5 minutes</div>
+            <div
+              class={["stat-value", @writes.lag.p95_ms > @lag_limit && "text-error"]}
+              id="writes-lag"
+            >
+              {@writes.lag.p95_ms}<span class="text-base"> ms p95</span>
+            </div>
+            <div class="stat-desc">worst {@writes.lag.max_ms} ms, {@writes.lag.samples} writes</div>
+          </div>
+          <div class="stat">
+            <div class="stat-title">Retries</div>
+            <div class="stat-value" id="writes-retried">{MetricsData.short(@writes.retried)}</div>
+            <div class="stat-desc">since start, {MetricsData.short(@writes.written)} written</div>
+          </div>
+          <div class="stat">
+            <div class="stat-title">Dropped</div>
+            <div class={["stat-value", @writes.dropped > 0 && "text-error"]} id="writes-dropped">
+              {@writes.dropped}
+            </div>
+            <div class="stat-desc">since start</div>
+          </div>
+        </div>
+
+        <div :if={@writes.top != []} class="overflow-x-auto">
+          <h3 class="font-semibold mt-2">Longest queues</h3>
+          <table class="table table-sm" id="write-queues">
+            <thead>
+              <tr>
+                <th>Character</th>
+                <th class="text-right">Queued</th>
+                <th class="text-right">Oldest</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr :for={q <- @writes.top} id={"write-queue-#{q.character_id}"}>
+                <td>
+                  <.link
+                    :if={q.character_id > 0}
+                    navigate={"/admin/characters/#{q.character_id}"}
+                    class="link"
+                  >
+                    {q.character_id}
+                  </.link>
+                  <span :if={q.character_id <= 0}>{q.character_id}</span>
+                </td>
+                <td class="text-right">{q.jobs}</td>
+                <td class="text-right">{q.oldest_ms} ms</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div :if={@writes.recent_drops != []} class="overflow-x-auto">
+          <h3 class="font-semibold mt-2 text-error">Last dropped writes</h3>
+          <p class="text-xs text-base-content/60">
+            Each failed every retry: the player was told of a change the database never got. The log has
+            the details ([WriteBehind] errors).
+          </p>
+          <table class="table table-sm" id="write-drops">
+            <thead>
+              <tr>
+                <th>When (UTC)</th>
+                <th>Character</th>
+                <th>What</th>
+                <th>Reason</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr :for={d <- @writes.recent_drops}>
+                <td class="whitespace-nowrap">{Calendar.strftime(d.at, "%Y-%m-%d %H:%M:%S")}</td>
+                <td>{d.character_id}</td>
+                <td>{d.what}</td>
+                <td class="font-mono text-xs break-all">{d.reason}</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </div>

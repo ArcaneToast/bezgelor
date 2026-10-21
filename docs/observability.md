@@ -9,6 +9,7 @@ measurements: `docs/research/2026-10-11-observability.md`.
 | What | Where | Needs |
 |---|---|---|
 | Live charts: zone tick times, players, gameplay rates, queues, VM | portal `/admin/metrics` | `server.view_metrics` |
+| Saving player progress: write-behind queue, oldest queued write, lag, retries, dropped writes | portal `/admin/metrics`, card "Saving player progress"; `write_behind` in `/health` | `server.view_metrics` |
 | Everything else (every metric, request logger, processes, ETS, Ecto stats) | portal `/admin/dashboard` (Phoenix LiveDashboard) | `server.view_metrics` |
 | Log level per subsystem | portal `/admin/logging` | view `server.view_metrics`, change `server.set_log_levels` |
 | Alerts | banner on `/admin` and `/admin/metrics`; `[Alert]` warnings in the log | `server.view_metrics` |
@@ -108,6 +109,9 @@ counts are `%{count: n}`; durations are native time units (convert with
 | `[:bezgelor, :vm, :system]` | `process_count`, `port_count`, `schedulers_online`, `ets_tables`, `atom_count` | | poller |
 | `[:vm, :memory]`, `[:vm, :total_run_queue_lengths]` | VM numbers | | `telemetry_poller` defaults |
 | `[:bezgelor_db, :repo, :query]` | `total_time`, `queue_time`, `query_time`, `decode_time` | `source`, `query` | Ecto |
+| `[:bezgelor_db, :write_behind, :written]` | `duration_ms` (the job), `lag_ms` (queued to committed) | `tag`, `character_id`, `what`, `batch_size` | `BezgelorDb.WriteBehind.Writer`, per job, after its batch commits |
+| `[:bezgelor_db, :write_behind, :retried]` / `:dropped` | `count` | `tag`, `character_id`, `what` (`dropped`: `reason`) | the writer: a job failed and is retried; a job failed its last attempt |
+| `[:bezgelor_db, :write_behind, :flush]` | `duration_ms` (time waited) | `character_id` | `BezgelorDb.WriteBehind.flush/3` when something was queued |
 
 ### Gameplay counters
 
@@ -189,6 +193,7 @@ tick durations per zone (p50/p95/max) and a history of 360 samples taken every
  "listeners":{"auth":{"status":"up","port":6600},"realm":{"status":"up","port":23115},"world":{"status":"up","port":24000}},
  "database":{"status":"up","latency_ms":2},
  "zones":{"count":4,"players":2,"tick_p95_ms":3.1,"tick_lag_ms":12,"stalled":[]},
+ "write_behind":{"queued":3,"oldest_ms":180,"lag_p95_ms":240,"lag_max_ms":610,"retried":0,"dropped":0},
  "alerts":[]}
 ```
 
@@ -196,6 +201,12 @@ tick durations per zone (p50/p95/max) and a history of 360 samples taken every
 `degraded` (HTTP 200) when an alert is active or a zone has stopped ticking,
 else `ok`. A server switched off with `start_server: false` shows `disabled`.
 `tick_lag_ms` is how far past its 250 ms schedule the most overdue zone is.
+`write_behind` is saving player progress (`BezgelorDb.WriteBehind.Stats`): jobs
+queued now, the age of the oldest, the p95 and worst lag (queued to committed)
+of the last 5 minutes, and retries and dropped writes since the server started.
+A lag over the threshold or a recent dropped write is an alert, so the report is
+`degraded`; `deploy/bin/bezgelor-health` logs it as a warning with the queue and
+the dropped count.
 `/health/live` returns `OK` with no checks. `scripts/health.sh [--wait SECONDS]`
 prints the report and exits 1 when down.
 
@@ -210,6 +221,8 @@ Rules run every 10 s (`BezgelorWorld.Telemetry.Alerts`):
 | `script_errors` | script hook errors in the last minute exceed | 5 per minute |
 | `events_dropped`, `events_lost` | the event stream dropped events (buffer full) or its sink lost a batch since the last check | any |
 | `abuse_*` | a gross abuse detector is over its threshold (`Telemetry.Abuse`, portal `/admin/abuse`) | see `config :bezgelor_world, :abuse` |
+| `write_behind_lag` | saving player progress lags: the oldest queued write, or the p95 lag of the last 5 minutes, is over the threshold | 5 s (`write_behind_lag_ms`) |
+| `write_behind_dropped` | a queued write failed its last attempt and was dropped (the player was told of a change the database never got); stays up for the window | any, 10 minutes (`write_behind_drop_window_ms`) |
 
 A rule that starts firing logs one `[Alert]` warning, emits
 `[:bezgelor, :alert, :raised]` and shows as a banner on `/admin` and

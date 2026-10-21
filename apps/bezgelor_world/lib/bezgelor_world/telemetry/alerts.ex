@@ -13,6 +13,8 @@ defmodule BezgelorWorld.Telemetry.Alerts do
   | `:events_dropped` | the event stream dropped events (buffer overflow) since the last check | any |
   | `:events_lost` | the event stream's sink failed and lost rows since the last check | any |
   | `:abuse_*` | a gross abuse detector is over its threshold (`BezgelorWorld.Telemetry.Abuse`) | per detector |
+  | `:write_behind_lag` | saving player progress lags: the oldest queued write, or the p95 lag of the last 5 minutes, is over the threshold (`BezgelorDb.WriteBehind.Stats`) | 5 s |
+  | `:write_behind_dropped` | a queued write was dropped after its last attempt, within the window | any, 10 minutes |
 
   A rule that starts firing is *raised*: a `[Alert]` warning in the log, an
   `alert.raised` stream event (`Bezgelor.Events`, which fires
@@ -39,7 +41,9 @@ defmodule BezgelorWorld.Telemetry.Alerts do
     zone_tick_p95_ms: 125,
     zone_tick_min_samples: 20,
     zone_stalled_ms: 5_000,
-    script_errors_per_min: 5
+    script_errors_per_min: 5,
+    write_behind_lag_ms: 5_000,
+    write_behind_drop_window_ms: 600_000
   ]
 
   # -- API --------------------------------------------------------------------------
@@ -182,6 +186,62 @@ defmodule BezgelorWorld.Telemetry.Alerts do
     drop ++ lost
   end
 
+  @doc """
+  The write-behind rules (pure): a `BezgelorDb.WriteBehind.Stats.snapshot/1`,
+  the time now and the settings in, alerts out. Saving player progress lags
+  when the oldest queued write, or the p95 lag of the last 5 minutes, is over
+  `write_behind_lag_ms`; a dropped write (the client was told of a change the
+  database never got) keeps its alert up for `write_behind_drop_window_ms`.
+  """
+  @spec write_behind_alerts(map(), DateTime.t(), keyword()) :: [map()]
+  def write_behind_alerts(snapshot, now, settings) do
+    limit = Keyword.fetch!(settings, :write_behind_lag_ms)
+    window = Keyword.fetch!(settings, :write_behind_drop_window_ms)
+    lag = max(snapshot.oldest_ms, snapshot.lag.p95_ms)
+
+    lagging =
+      if lag > limit,
+        do: [
+          %{
+            id: :write_behind_lag,
+            rule: :write_behind_lag,
+            severity: :warning,
+            message:
+              "saving player progress lags: #{lag} ms exceeds #{limit} ms " <>
+                "(oldest queued write #{snapshot.oldest_ms} ms, p95 over 5 minutes #{snapshot.lag.p95_ms} ms, " <>
+                "#{snapshot.queued} queued)",
+            value: lag,
+            threshold: limit
+          }
+        ],
+        else: []
+
+    recent =
+      Enum.filter(snapshot.recent_drops, &(DateTime.diff(now, &1.at, :millisecond) <= window))
+
+    dropped =
+      case recent do
+        [] ->
+          []
+
+        [last | _] ->
+          [
+            %{
+              id: :write_behind_dropped,
+              rule: :write_behind_dropped,
+              severity: :warning,
+              message:
+                "saving player progress: #{length(recent)} dropped write(s) in the last #{div(window, 60_000)} minutes " <>
+                  "(last: #{last.what} for character #{last.character_id}: #{last.reason})",
+              value: length(recent),
+              threshold: 0
+            }
+          ]
+      end
+
+    lagging ++ dropped
+  end
+
   defp fmt(n) when is_float(n), do: :erlang.float_to_binary(n, decimals: 1)
   defp fmt(n), do: to_string(n)
 
@@ -216,7 +276,7 @@ defmodule BezgelorWorld.Telemetry.Alerts do
 
     firing =
       (evaluate(Enum.filter(Store.zone_stats(), &Store.zone_running?/1), Store.history(14), settings()) ++
-         stream_alerts(state.stream, stream) ++ abuse())
+         stream_alerts(state.stream, stream) ++ abuse() ++ write_behind())
       |> Map.new(&{&1.id, &1})
 
     raised = Map.drop(firing, Map.keys(state.active))
@@ -242,6 +302,12 @@ defmodule BezgelorWorld.Telemetry.Alerts do
 
     :ets.insert(@table, {:active, active |> Map.values() |> Enum.sort_by(&{&1.severity != :critical, &1.since})})
     %{state | active: active, stream: stream}
+  end
+
+  defp write_behind do
+    write_behind_alerts(BezgelorDb.WriteBehind.Stats.snapshot(), DateTime.utc_now(), settings())
+  catch
+    _, _ -> []
   end
 
   defp abuse do
