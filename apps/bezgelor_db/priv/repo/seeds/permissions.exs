@@ -128,6 +128,9 @@ permissions = [
 
   # Administration
   %{key: "admin.manage_roles", category: "administration", description: "Create/edit/delete roles"},
+  %{key: "roles.create", category: "administration", description: "Create roles on the Role Management page"},
+  %{key: "roles.edit", category: "administration", description: "Change the permissions and description of a role"},
+  %{key: "roles.delete", category: "administration", description: "Delete roles that are not protected"},
   %{key: "admin.assign_roles", category: "administration", description: "Assign roles to users"},
   %{key: "admin.view_audit_log", category: "administration", description: "View admin action history"},
   %{key: "admin.export_audit_log", category: "administration", description: "Download audit logs"},
