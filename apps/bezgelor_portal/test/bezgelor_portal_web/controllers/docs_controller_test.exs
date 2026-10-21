@@ -76,7 +76,9 @@ defmodule BezgelorPortalWeb.DocsControllerTest do
     end
 
     html = conn |> get("/community/docs/levelling") |> html_response(200)
-    assert html =~ "Class against class"
+    # The band's heading is "Class against class" until the current bot has a round, then
+    # "Leaderboard" over "The latest round of the current bot, class against class."
+    assert html =~ ~r/class against class/i
     assert html =~ "Fun facts from the latest runs"
     assert html =~ ~s(href="/community/docs/levelling-warrior")
     assert html =~ ~s(href="/community/docs/reports/day-one-)
