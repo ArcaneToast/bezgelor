@@ -55,7 +55,7 @@ defmodule BezgelorWorld.Zone.Instance do
     ServerUnitEnteredCombat
   }
 
-  alias BezgelorWorld.{KillExperience, Progress, WorldManager}
+  alias BezgelorWorld.{KillExperience, Progress, VehicleRoutes, WorldManager}
   alias BezgelorWorld.Zone.Loot
   alias BezgelorWorld.Zone.HealThreat
   alias BezgelorWorld.Group.ZoneHooks, as: GroupHooks
@@ -5471,7 +5471,8 @@ defmodule BezgelorWorld.Zone.Instance do
   # boarding range of a vehicle unit with the seat it asks for free, sits in it (a mount is
   # left first: the client lets a mounted player board). Boarding uses the unit: its quest
   # and path objectives count as an activation's do (SucceedCSI 6972 "Get in the Stinger"),
-  # while the unit stays in the player's view until they get off.
+  # while the unit stays in the player's view until they get off. A Taxi with a route
+  # (BezgelorWorld.VehicleRoutes) flies it instead (`ride_route/5`).
   defp seat_on_vehicle(state, guid, unit_id, seat_type, seat_position) do
     with %{ghost: nil, taxi: nil} = info <- state.player_info[guid],
          nil <- Map.get(info, :vehicle),
@@ -5483,34 +5484,62 @@ defmodule BezgelorWorld.Zone.Instance do
          true <- distance(entity.position, at) <= VehicleSeats.board_range(creature_id) || :out_of_range,
          %{} = vehicle <- VehicleSeats.vehicle(creature_id),
          passengers = Map.get(creature, :passengers) || [],
-         {seat_type, seat_position} = seat <- VehicleSeats.seat(vehicle, passengers, seat_type, seat_position) do
-      state = dismount_player(state, guid)
-      send_mount_outbound(state, guid, VehicleSeats.board(vehicle, unit_id, guid, seat))
-      passenger = %{seat_type: seat_type, seat_position: seat_position, unit_id: guid}
-      seated = %{entity | position: at, rotation: vehicle_entity.rotation || entity.rotation}
+         {_seat_type, _seat_position} = seat <- VehicleSeats.seat(vehicle, passengers, seat_type, seat_position) do
+      flight =
+        VehicleSeats.taxi?(vehicle) &&
+          VehicleRoutes.flight(state.zone_id, creature_id, vehicle.unit_vehicle_id, vehicle_entity)
 
-      state = %{
-        state
-        | zone_creatures:
-            Creatures.update(state.zone_creatures, unit_id, &Map.put(&1, :passengers, passengers ++ [passenger])),
-          entities: Map.put(state.entities, guid, seated)
-      }
-
-      # A Taxi's client has no exit (0x14039e400): the ride ends here (:vehicle_ride_over).
-      ride = if VehicleSeats.taxi?(vehicle), do: make_ref()
-
-      if ride,
-        do: Process.send_after(self(), {:vehicle_ride_over, guid, unit_id, ride}, VehicleSeats.ride_ms())
-
-      seat_info = %{guid: unit_id, seat_type: seat_type, seat_position: seat_position, ride: ride}
-      state = put_in(state.player_info[guid], Map.put(state.player_info[guid], :vehicle, seat_info))
-      Logger.info("Player #{guid} boarded vehicle #{unit_id} (creature #{creature_id}, seat #{seat_type}/#{seat_position})")
-      unit_activated(state, guid, unit_id)
+      if flight,
+        do: ride_route(state, guid, unit_id, creature_id, flight),
+        else: seat_in_vehicle(state, guid, creature, vehicle, seat)
     else
       other ->
         Logger.debug("[Vehicle] #{guid} can't board #{unit_id}: #{inspect(other, limit: 3)}")
         state
     end
+  end
+
+  # A Taxi with a route: the player's connection flies it (BezgelorProtocol.TaxiFlight) in a copy
+  # of the vehicle that `board_taxi_vehicle/4` creates where it stands, and sets the rider down at
+  # the route's end (`land_taxi_vehicle/5`). Boarding uses the unit as a seat does; the vehicle,
+  # a world unit, stays for the others and leaves the rider's view once nothing is left for them
+  # in it (they ride its copy).
+  defp ride_route(state, guid, unit_id, creature_id, flight) do
+    with %{connection: connection} when is_pid(connection) <- state.player_info[guid] do
+      send(connection, {:vehicle_route, flight})
+    end
+
+    Logger.info("Player #{guid} boarded vehicle #{unit_id} (creature #{creature_id}): flying its route")
+    state |> unit_activated(guid, unit_id) |> hide_spent_unit(guid, unit_id)
+  end
+
+  defp seat_in_vehicle(state, guid, creature, vehicle, {seat_type, seat_position} = seat) do
+    %{entity: %{guid: unit_id, creature_id: creature_id, position: at} = vehicle_entity} = creature
+    passengers = Map.get(creature, :passengers) || []
+    entity = state.entities[guid]
+
+    state = dismount_player(state, guid)
+    send_mount_outbound(state, guid, VehicleSeats.board(vehicle, unit_id, guid, seat))
+    passenger = %{seat_type: seat_type, seat_position: seat_position, unit_id: guid}
+    seated = %{entity | position: at, rotation: vehicle_entity.rotation || entity.rotation}
+
+    state = %{
+      state
+      | zone_creatures:
+          Creatures.update(state.zone_creatures, unit_id, &Map.put(&1, :passengers, passengers ++ [passenger])),
+        entities: Map.put(state.entities, guid, seated)
+    }
+
+    # A Taxi's client has no exit (0x14039e400): the ride ends here (:vehicle_ride_over).
+    ride = if VehicleSeats.taxi?(vehicle), do: make_ref()
+
+    if ride,
+      do: Process.send_after(self(), {:vehicle_ride_over, guid, unit_id, ride}, VehicleSeats.ride_ms())
+
+    seat_info = %{guid: unit_id, seat_type: seat_type, seat_position: seat_position, ride: ride}
+    state = put_in(state.player_info[guid], Map.put(state.player_info[guid], :vehicle, seat_info))
+    Logger.info("Player #{guid} boarded vehicle #{unit_id} (creature #{creature_id}, seat #{seat_type}/#{seat_position})")
+    unit_activated(state, guid, unit_id)
   end
 
   # ClientVehicleDisembark in a world vehicle (a Vehicle's exit; a Taxi's client never sends it)

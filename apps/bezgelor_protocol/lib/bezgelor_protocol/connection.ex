@@ -285,6 +285,22 @@ defmodule BezgelorProtocol.Connection do
     {:noreply, state}
   end
 
+  # The player boarded a quest vehicle with a route (BezgelorWorld.VehicleRoutes): the zone
+  # asks for its flight, flown as a taxi's (BezgelorProtocol.TaxiFlight). Already flying: nothing.
+  def handle_info({:vehicle_route, flight}, state) do
+    {packets, state} =
+      if BezgelorProtocol.TaxiFlight.flying?(state.session_data),
+        do: {[], state},
+        else: BezgelorProtocol.TaxiFlight.start(state, flight)
+
+    state =
+      Enum.reduce(packets, state, fn {opcode, payload}, acc ->
+        do_send_encrypted_world_packet(acc, opcode, payload)
+      end)
+
+    {:noreply, state}
+  end
+
   # A taxi flight's timers (hop end, position tick): see BezgelorProtocol.TaxiFlight.
   def handle_info({:taxi_flight, _ref, _event} = msg, state) do
     {packets, state} = BezgelorProtocol.TaxiFlight.handle(msg, state)

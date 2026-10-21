@@ -22,7 +22,10 @@ defmodule BezgelorProtocol.TaxiFlight do
     3. **the hops**: SetPositionSpline along each hop's spline, the same
        command creatures patrol with; between two hops a short straight path
        from one spline's end to the next one's start (a median 3.6 units
-       apart, both above the stop): a multi-stop route flies through;
+       apart, both above the stop): a multi-stop route flies through. A hop
+       that is a designed path instead of a client spline (`%{points, speed}`,
+       a quest vehicle's route with no Spline2: `BezgelorWorld.VehicleRoutes`)
+       is a SetPositionPath through its points;
     4. **the descent**: across from the last spline's end to above the
        destination pad, then straight down onto it, at `taxi_vertical_speed`.
        When it starts the zone lands the taxi (`Zone.Instance.land_taxi/5`:
@@ -95,8 +98,11 @@ defmodule BezgelorProtocol.TaxiFlight do
             }
           | %{kind: :spline, ms: number(), spline: Spline.t()}
 
+  @typedoc "A designed hop: a straight path through `points` at `speed` (no client spline)."
+  @type path_hop :: %{points: [position()], speed: float()}
+
   @type flight :: %{
-          required(:splines) => [Spline.t()],
+          required(:splines) => [Spline.t() | path_hop()],
           required(:destination) => map(),
           optional(:origin) => map() | nil,
           optional(:vehicle) => map() | nil
@@ -147,13 +153,13 @@ defmodule BezgelorProtocol.TaxiFlight do
     legs =
       if taxi.vehicle,
         do: legs(Map.put(flight, :pad, pad.position), takeoff_ms()),
-        else: Enum.map(splines, &spline_leg/1)
+        else: splines |> Enum.map(&hop_leg/1) |> Enum.reject(&is_nil/1)
 
     taxi = Map.put(taxi, :legs, legs)
 
     Logger.info(
       "Taxi flight for unit #{taxi.guid} (#{if taxi.vehicle, do: "in taxi #{taxi.vehicle}", else: "own unit"}): " <>
-        "splines #{inspect(Enum.map(splines, & &1.spline_id))}, legs: #{describe(legs)}; " <>
+        "splines #{inspect(Enum.map(splines, &Map.get(&1, :spline_id, :designed)))}, legs: #{describe(legs)}; " <>
         "#{round(Enum.sum(Enum.map(legs, & &1.ms)) / 1000)} s to #{inspect(destination.position)}"
     )
 
@@ -185,8 +191,8 @@ defmodule BezgelorProtocol.TaxiFlight do
       splines
       |> Enum.chunk_every(2, 1)
       |> Enum.flat_map(fn
-        [a, b] -> [spline_leg(a), connection(List.last(a.points), hd(b.points), b.speed)]
-        [a] -> [spline_leg(a)]
+        [a, b] -> [hop_leg(a), connection(List.last(a.points), hd(b.points), b.speed)]
+        [a] -> [hop_leg(a)]
       end)
 
     ([%{kind: :hold, ms: hold_ms, position: pad}, climb] ++
@@ -454,7 +460,9 @@ defmodule BezgelorProtocol.TaxiFlight do
 
   # -- legs ------------------------------------------------------------------------
 
-  defp spline_leg(spline), do: %{kind: :spline, ms: spline.cycle_ms, spline: spline}
+  # A hop: a client spline, or a designed path (a straight path through its points).
+  defp hop_leg(%Spline{} = spline), do: %{kind: :spline, ms: spline.cycle_ms, spline: spline}
+  defp hop_leg(%{points: points, speed: speed}), do: path(points, speed, nil)
 
   # The pad the taxi appears on, facing along the first spline: the origin's
   # WorldLocation2, else the player's position.

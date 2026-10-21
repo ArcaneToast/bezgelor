@@ -1446,7 +1446,8 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   the client's 3 in the first free one (a Vehicle: the client's own order,
   pilot, passenger, gunner; a Taxi: passenger first), and counts as an
   activation of the unit (SucceedCSI 6972 "Get in the Stinger", the tours' "Hop
-  on ..." ActivateEntity objectives); the unit stays put. In a Taxi the
+  on ..." ActivateEntity objectives); the unit stays put. A Taxi with a route
+  flies it instead (next entry). In a Taxi without one the
   player's movement control is taken before the seat (ServerMovementControlRemove)
   and the server sets them down after **5 s** (`world_vehicle_ride_ms`); a
   Vehicle's exit (ClientVehicleDisembark) does the same at once: down at the
@@ -1461,21 +1462,57 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   Rods 69653-69655, 69795, 69796); seated as the Stinger's pilot with their own
   movement, an owner walked off while the client kept its camera on the
   Stinger (2026-10-21). The passenger-first order for a Taxi and the 5 s ride
-  are ours (retail's ride flew a route the client tables don't hold). Basis: the client's
+  are ours (retail's ride flew a route; bez-2m8 found them for these vehicles). Basis: the client's
   activation table (0x140c48150) entry 27 "Vehicle" is set for a vehicle unit
   with a free seat (0x140479560, 0x14047b5c0) and sends 0x01B0 (0x14039e260:
   unit id, seat type 3, seat position 0; pack 0x140089250); it comes before
   "Datacube", "Interact" and "Spell", so a vehicle unit is boarded even when it
   has an activate spell. Sent as a NonPlayer unit, the Exile Stinger (20169: no
-  activate spell, no prompt) offered nothing. The seat order for 3, the slack,
-  no movement and no route are ours: retail flew some of them (the Stinger to
-  Tempest Refuge, a Hoverbike along Wayfarer's Passage, the city tours), and
-  the client tables hold no route for them. In the 1-15 quests it gives a real
+  activate spell, no prompt) offered nothing. The seat order for 3, the slack
+  and the standing ride of a vehicle without a route are ours. In the 1-15 quests it gives a real
   player a route to 10 objectives that had none (6972; 4668 of 3617; the tours
   9899, 9900, 9903, 9904) and changes the route of 9 more (6673, 6805, 6997,
   7055, 9898) from an activation to boarding. Where: `zone/vehicle_seats.ex`,
   `zone/creatures.ex`, `zone/instance.ex` `seat_on_vehicle/5`, `leave_vehicle/2`,
   `:vehicle_ride_over`. Status: designed, client check pending.
+- **Quest vehicles fly a route** (bez-2m8): boarding a Taxi that has a route in
+  `vehicle_routes.json` (`BezgelorWorld.VehicleRoutes`) credits the unit as
+  boarding does, takes it out of the rider's view (they ride a copy; the world
+  vehicle stays for the others), and the rider's connection flies a taxi flight
+  (`BezgelorProtocol.TaxiFlight`) in a copy of the vehicle created where it
+  stands (its creature and UnitVehicle, the spawn's display and faction, no
+  passenger spell): on the spot for the takeoff (`taxi_takeoff_ms`, 2 s), the
+  climb to the route's start at `taxi_vertical_speed` (5 u/s), the route at the
+  **taxi speed** (`taxi_flight_speed`, 30 u/s; the client spline's own node
+  delays kept), then the taxi's landing and leave order at the route's
+  `destination` (the goodbye packet, StandState 0, off the platform, out of the
+  seat, the copy's death state and removal, movement control back). A logout
+  mid-ride saves the destination, as a taxi flight does. The 10 vehicles of
+  the 1-15 quests all have a client spline (derived, the generator's rule
+  `spline`: an unused Spline2 that starts within 30 m of the vehicle and ends
+  within 30 m of the quest's receiver, an objective marker or a following
+  quest's place): the Stinger 5470 to Tempest Refuge, the Fire Suppressor 9066
+  over Emberwood to the Shrine of the Guardian, the Greenbough Guardian 9447 to
+  Woodhaven, the Hoverbikes 10208 and 10209 to Wayfarer's Passage's
+  destination, the Thayd tours 22053, 22091, 22092 and the Illium tours 22114,
+  22115 (docs/research/2026-10-21-quest-vehicle-routes.md). A vehicle with no
+  spline would get a designed straight line to its quest's receiver, 20 m above
+  the highest terrain within 20 m (`guess` records); none does today. A Taxi
+  with no route (the Greenbough Guardian waiting at Woodhaven, 47728) keeps the
+  5 s standing ride. Ours, not the client's: flying it at all as a taxi flight
+  (the copy, the takeoff and landing animations of Mount_Taxi.m3's StandStates,
+  the copy's exit), the speed (the Spline2 tables have no speed: frameTime is
+  distance), where the rider gets off (the spline's last travelled node,
+  brought down onto the units standing below when it hovers more than 3 m above
+  them: the Fire Suppressor's ends 8.6 m above the shrine), and that the rider
+  rides alone (others see the copy too, and the vehicle stays parked for them).
+  What would settle it: a recording of a retail ride (how fast it went, whether
+  others saw it leave, where the rider got off), or the client's handling of
+  the Spline2Node eventId values these splines carry (5470 has 1, 5-8: the
+  Stinger's bombing run?). Where: `tools/vehicle_routes/generate.py`,
+  `priv/data/vehicle_routes.json`, `vehicle_routes.ex`, `zone/instance.ex`
+  `ride_route/5`, `BezgelorProtocol.Connection` `{:vehicle_route, flight}`,
+  `TaxiFlight` (designed path hops). Status: guess.
 - **A datacube's objectives count when it is pressed** (bez-c57): a unit with a
   `datacubeId` or `datacubeVolumeId` and no activate spell is used with
   ClientActivateUnit like a unit with a prompt (`ObjectiveRules.spell_less?/1`):

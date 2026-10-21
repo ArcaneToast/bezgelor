@@ -12,10 +12,15 @@ defmodule BezgelorWorld.Travel.VehicleBoardTest do
   pilot with its own movement, the owner walked off while the client kept the camera on the
   Stinger. The server now seats a Taxi's rider as its passenger, without movement control,
   and sets them down when the ride is over.
+
+  bez-2m8: a quest vehicle with a route (`BezgelorWorld.VehicleRoutes`, the Stinger's is
+  Spline2 5470 to Tempest Refuge) flies it as a taxi does, in a copy of the vehicle, and sets
+  the rider down at its end; one without (the Greenbough Guardian at Woodhaven, 47728) still
+  seats the rider for 5 s.
   """
   use BezgelorWorld.ScriptCase, async: false
 
-  alias BezgelorProtocol.{PacketReader, PacketWriter}
+  alias BezgelorProtocol.{Connection, PacketReader, PacketWriter, TaxiFlight}
 
   alias BezgelorProtocol.Packets.World.{
     ClientVehicleBoard,
@@ -26,12 +31,19 @@ defmodule BezgelorWorld.Travel.VehicleBoardTest do
   }
 
   alias BezgelorWorld.Quest.{MemoryStore, ObjectiveRules}
+  alias BezgelorWorld.VehicleRoutes
   alias BezgelorWorld.Zone.VehicleSeats
 
   @quest 4767
   @stinger 20_169
   # The Stinger's designed spawn: the objective's marker (WorldLocation2 14423) in Galeras.
   @stinger_at {4619.56, -846.473, -2291.065}
+  # The Greenbough Guardian waiting at Woodhaven (6805's arrival; designed spawn), a Taxi no
+  # objective names: no route.
+  @guardian 47_728
+  @guardian_at {1245.04, -949.091, -2578.234}
+  # Every quest vehicle with a route (tools/vehicle_routes/generate.py).
+  @routed [20_169, 30_875, 31_734, 34_026, 34_027, 69_653, 69_654, 69_655, 69_795, 69_796]
 
   describe "which units are vehicles" do
     test "the Stinger and the other 1-15 vehicle quest units" do
@@ -121,7 +133,85 @@ defmodule BezgelorWorld.Travel.VehicleBoardTest do
     end
   end
 
-  describe "at Kriton's Command Post" do
+  describe "the quest vehicles' routes (bez-2m8)" do
+    test "every route loads into a taxi flight from its vehicle" do
+      routes =
+        for creature_id <- @routed,
+            {:ok, route} = BezgelorData.Store.get_vehicle_route(creature_id),
+            do: route
+
+      assert length(routes) == length(@routed)
+
+      for %{creature_id: creature_id, world_id: world_id, at: [x, y, z]} = route <- routes do
+        %{unit_vehicle_id: vehicle_id} = VehicleSeats.vehicle(creature_id)
+        unit = %{position: {x, y, z}, rotation: {0.0, 0.0, 0.0}, display_info: 1, faction: 219}
+
+        assert %{
+                 splines: [%BezgelorCore.Spline{} = spline],
+                 destination: destination,
+                 origin: origin,
+                 vehicle: vehicle
+               } =
+                 VehicleRoutes.flight(world_id, creature_id, vehicle_id, unit),
+               "#{creature_id}"
+
+        assert route.spline_ids == [spline.spline_id]
+        assert spline.speed == BezgelorWorld.Taxi.flight_speed()
+        assert origin.position == {x, y, z}
+
+        assert %{world_id: ^world_id, position: {_, _, _}, rotation: {_, +0.0, +0.0}} =
+                 destination
+
+        assert %{
+                 creature_id: ^creature_id,
+                 vehicle_id: ^vehicle_id,
+                 display_info: 1,
+                 faction: 219
+               } = vehicle
+      end
+    end
+
+    test "no route: in another world, far from the route's start, or a vehicle without one" do
+      unit = %{position: @stinger_at, rotation: nil}
+      assert VehicleRoutes.flight(51, @stinger, 288, unit)
+      refute VehicleRoutes.flight(22, @stinger, 288, unit)
+      {x, y, z} = @stinger_at
+      refute VehicleRoutes.flight(51, @stinger, 288, %{unit | position: {x + 100.0, y, z}})
+      {gx, gy, gz} = @guardian_at
+      refute VehicleRoutes.flight(51, @guardian, 403, %{position: {gx, gy, gz}})
+    end
+
+    test "a designed route (points, no Spline2) is one straight path at the taxi speed" do
+      legs =
+        TaxiFlight.legs(
+          %{
+            splines: [
+              %{points: [{0.0, 30.0, 0.0}, {50.0, 30.0, 0.0}, {100.0, 30.0, 0.0}], speed: 30.0}
+            ],
+            destination: %{position: {100.0, 0.0, 0.0}},
+            pad: {0.0, 0.0, 0.0}
+          },
+          2_000
+        )
+
+      # Straight up from the pad, the path, straight down onto the destination.
+      assert [
+               %{kind: :hold},
+               %{kind: :path} = climb,
+               %{kind: :path} = route,
+               %{kind: :path} = descent
+             ] = legs
+
+      assert climb.points == [{0.0, 0.0, 0.0}, {0.0, 30.0, 0.0}]
+      assert %{points: [_, _, _], speed: 30.0, landing: false} = route
+      assert descent.points == [{100.0, 30.0, 0.0}, {100.0, 0.0, 0.0}]
+      assert descent.landing
+      assert climb.speed == TaxiFlight.vertical_speed()
+      assert_in_delta route.ms, 100.0 / 30.0 * 1000, 0.01
+    end
+  end
+
+  describe "at Kriton's Command Post: the Stinger flies to Tempest Refuge" do
     setup do
       id = 71_000 + System.unique_integer([:positive])
       MemoryStore.reset(id)
@@ -129,42 +219,14 @@ defmodule BezgelorWorld.Travel.VehicleBoardTest do
       MemoryStore.save_quest(id, %{id: @quest, state: 1, flags: 2, objectives: [0], reset: nil})
       zone = start_zone(world_id: 51, instance_id: 810_000 + System.unique_integer([:positive]))
       [stinger] = creatures_of(zone, @stinger, @stinger_at, 5.0)
+
+      for {key, ms} <- [taxi_landing_ms: 100, taxi_vanish_ms: 100, taxi_takeoff_ms: 100] do
+        Application.put_env(:bezgelor_world, key, ms)
+        on_exit(fn -> Application.delete_env(:bezgelor_world, key) end)
+      end
+
       {:ok, id: id, zone: zone, stinger: stinger}
     end
-
-    defp payload(packets, opcode),
-      do: Enum.find_value(packets, fn {op, data} -> if op == opcode, do: data end)
-
-    defp encode(%module{} = packet) do
-      {:ok, writer} = module.write(packet, PacketWriter.new())
-      PacketWriter.to_binary(writer)
-    end
-
-    defp passengers(zone, stinger),
-      do: %{
-        passengers: Map.get(Instance.get_creature(zone, stinger.entity.guid), :passengers) || []
-      }
-
-    # The seat and control packets, and the player's own entity commands, in the order sent.
-    defp player_sequence(packets, guid) do
-      for {op, data} <- packets,
-          op in [:server_movement_control_remove, :server089b, :server_vehicle_passenger_add] or
-            op in [:server_vehicle_passenger_remove, :server_movement_control] or
-            (op == :server_entity_command and match?(<<^guid::little-32, _::binary>>, data)),
-          do: op
-    end
-
-    defp objectives(id),
-      do: (id |> MemoryStore.dump() |> get_in([:quests, @quest]) || %{})[:objectives]
-
-    defp enter_near(zone, id, {x, y, z}),
-      do:
-        enter(zone, connection(),
-          id: id,
-          position: {x + 2.0, y, z},
-          character: [level: 14],
-          health: 1_000
-        )
 
     test "the Stinger is a vehicle unit: a Taxi with UnitVehicle 288 and no passengers", %{
       stinger: stinger
@@ -193,15 +255,187 @@ defmodule BezgelorWorld.Travel.VehicleBoardTest do
       assert objectives(id) == [0]
     end
 
-    test "boarding it gets in: the passenger seat, no movement control, the objective", %{
-      id: id,
-      zone: zone,
-      stinger: stinger
-    } do
+    test "boarding it: the objective, the flight asked of the connection, the Stinger out of the rider's view",
+         %{id: id, zone: zone, stinger: stinger} do
       guid = enter_near(zone, id, @stinger_at)
       collect_packets(300)
 
       Instance.board_vehicle(zone, guid, stinger.entity.guid, 3, 0)
+      assert_receive {:connection_message, {:vehicle_route, flight}}, 1_000
+      ops = collect_packets(300) |> Enum.map(&elem(&1, 0))
+
+      assert %{
+               splines: [%{spline_id: 5470}],
+               origin: %{position: @stinger_at},
+               destination: %{world_id: 51, position: {dx, _, dz}},
+               vehicle: %{creature_id: @stinger, vehicle_id: 288}
+             } = flight
+
+      # Tempest Refuge: quest 4767's receiver, WorldLocation2 12912.
+      assert :math.sqrt((dx - 5182.5) ** 2 + (dz + 2302.0) ** 2) < 30.0
+
+      assert :server_quest_objective_update in ops
+      assert objectives(id) == [1]
+
+      # Nobody sits in the world Stinger: the rider rides its copy, and the Stinger, which has
+      # nothing more for them, leaves their view.
+      refute :server_vehicle_passenger_add in ops
+      assert %{passengers: []} = passengers(zone, stinger)
+
+      assert_receive {:connection_message, {:hide_creature, unit}}
+                     when unit == stinger.entity.guid
+
+      assert [_] = creatures_of(zone, @stinger, @stinger_at, 5.0)
+    end
+
+    test "the flight: it takes off from the Stinger, follows Spline2 5470, sets the rider down at Tempest Refuge",
+         %{id: id, zone: zone, stinger: stinger} do
+      guid = enter_near(zone, id, @stinger_at)
+      collect_packets(300)
+      Instance.board_vehicle(zone, guid, stinger.entity.guid, 3, 0)
+      assert_receive {:connection_message, {:vehicle_route, flight}}, 1_000
+      collect_packets(200)
+
+      {packets, state} = TaxiFlight.start(connection_state(zone, guid), flight)
+      assert [{:server_movement_control_remove, _}] = packets
+
+      assert %{vehicle: taxi, splines: [%{spline_id: 5470} = spline]} =
+               state.session_data.taxi_flight
+
+      assert is_integer(taxi) and taxi != stinger.entity.guid
+
+      # The copy appears where the Stinger stands, the rider in its passenger seat, and takes off.
+      boarding = collect_packets(300)
+      assert taxi in Enum.map(boarding, &taxi_create/1)
+
+      assert payload(boarding, :server_vehicle_passenger_add) ==
+               encode(%ServerVehiclePassengerAdd{
+                 self: taxi,
+                 seat_type: 1,
+                 seat_position: 0,
+                 unit_id: guid
+               })
+
+      assert :server_entity_stand_state in Enum.map(boarding, &elem(&1, 0))
+      {:ok, on_pad} = Instance.get_entity(zone, guid)
+      assert on_pad.position == @stinger_at
+
+      # On the pad, the short climb to the spline's start, the spline; its end is the destination.
+      assert [:hold, :path, :spline] = Enum.map(state.session_data.taxi_flight.legs, & &1.kind)
+      {ex, ey, ez} = List.last(spline.points)
+      {tx, ty, tz} = flight.destination.position
+      assert abs(ex - tx) < 0.01 and abs(ey - ty) < 0.01 and abs(ez - tz) < 0.01
+
+      {[], state} = leg_end(state)
+      {[], state} = leg_end(state)
+      hop = collect_packets(300)
+
+      assert Enum.any?(hop, &command_is?(&1, taxi, TaxiFlight.hop_commands(spline))),
+             "the copy flies Spline2 5470"
+
+      # The end of the spline: the landing, the rider off at Tempest Refuge, control back, the
+      # copy gone; the world Stinger is still at Kriton's Command Post.
+      {[], state} = leg_end(state)
+      refute Map.has_key?(state.session_data, :taxi_flight)
+      landing = collect_packets(600)
+      ops = Enum.map(landing, &elem(&1, 0))
+
+      assert Enum.filter(
+               ops,
+               &(&1 in [
+                   :server_taxi_landing,
+                   :server_vehicle_passenger_remove,
+                   :server_movement_control
+                 ])
+             ) == [
+               :server_taxi_landing,
+               :server_vehicle_passenger_remove,
+               :server_movement_control
+             ]
+
+      assert payload(landing, :server_vehicle_passenger_remove) ==
+               encode(%ServerVehiclePassengerRemove{self: taxi, passenger: guid})
+
+      assert taxi in for(
+               {:server_entity_destroy, <<unit::little-32, _::bits>>} <- landing,
+               do: unit
+             )
+
+      {:ok, entity} = Instance.get_entity(zone, guid)
+      assert entity.position == flight.destination.position
+      assert state.session_data.entity.position == flight.destination.position
+      assert [_] = creatures_of(zone, @stinger, @stinger_at, 5.0)
+      assert objectives(id) == [1]
+    end
+
+    test "logging out mid-ride lands at the end", %{id: id, zone: zone, stinger: stinger} do
+      guid = enter_near(zone, id, @stinger_at)
+      collect_packets(300)
+      Instance.board_vehicle(zone, guid, stinger.entity.guid, 3, 0)
+      assert_receive {:connection_message, {:vehicle_route, flight}}, 1_000
+
+      {_packets, state} = TaxiFlight.start(connection_state(zone, guid), flight)
+      {[], state} = leg_end(state)
+      {[], state} = leg_end(state)
+      collect_packets(200)
+
+      # As the connection does when the player leaves the world (Connection.leave_world/1).
+      state = TaxiFlight.land(state)
+      refute Map.has_key?(state.session_data, :taxi_flight)
+      assert state.session_data.entity.position == flight.destination.position
+      {:ok, entity} = Instance.get_entity(zone, guid)
+      assert entity.position == flight.destination.position
+
+      # The copy leaves the zone with its passenger.
+      %{taxi: %{guid: taxi}} =
+        GenServer.call(Instance.via_tuple(51, elem(zone, 1)), :get_state).player_info[guid]
+
+      assert {:ok, _} = Instance.leave(zone, guid)
+
+      refute Map.has_key?(
+               GenServer.call(Instance.via_tuple(51, elem(zone, 1)), :get_state).player_info,
+               guid
+             )
+
+      assert is_integer(taxi)
+    end
+
+    test "too far away to board: nothing", %{id: id, zone: zone, stinger: stinger} do
+      {x, y, z} = @stinger_at
+
+      guid =
+        enter(zone, connection(),
+          id: id,
+          position: {x + 30.0, y, z},
+          character: [level: 14],
+          health: 1_000
+        )
+
+      collect_packets(200)
+      Instance.board_vehicle(zone, guid, stinger.entity.guid, 3, 0)
+      refute_packet(:server_vehicle_passenger_add, 400)
+      refute_received {:connection_message, {:vehicle_route, _}}
+      assert objectives(id) == [0]
+    end
+  end
+
+  describe "at Woodhaven: the Greenbough Guardian has no route" do
+    setup do
+      id = 72_000 + System.unique_integer([:positive])
+      zone = start_zone(world_id: 51, instance_id: 820_000 + System.unique_integer([:positive]))
+      [guardian] = creatures_of(zone, @guardian, @guardian_at, 5.0)
+      {:ok, id: id, zone: zone, guardian: guardian}
+    end
+
+    test "boarding it seats the rider: the passenger seat, no movement control, no flight", %{
+      id: id,
+      zone: zone,
+      guardian: guardian
+    } do
+      guid = enter_near(zone, id, @guardian_at)
+      collect_packets(300)
+
+      Instance.board_vehicle(zone, guid, guardian.entity.guid, 3, 0)
       packets = collect_packets(500)
       ops = Enum.map(packets, &elem(&1, 0))
 
@@ -215,36 +449,34 @@ defmodule BezgelorWorld.Travel.VehicleBoardTest do
              ] =
                player_sequence(packets, guid)
 
-      assert :server089b in ops
-
       assert payload(packets, :server_vehicle_passenger_add) ==
                encode(%ServerVehiclePassengerAdd{
-                 self: stinger.entity.guid,
+                 self: guardian.entity.guid,
                  seat_type: 1,
                  seat_position: 0,
                  unit_id: guid
                })
 
-      assert :server_quest_objective_update in ops
-      assert objectives(id) == [1]
+      refute_received {:connection_message, {:vehicle_route, _}}
 
-      # Seated: the Stinger stays in the player's view, and the player stays seated.
+      # Seated: the Guardian stays in the player's view, and the player stays seated.
       refute :server_entity_destroy in ops
       refute :server_vehicle_passenger_remove in ops
     end
 
-    test "the ride is over: off the platform, out of the seat, then movement back, at the Stinger",
+    test "the ride is over after world_vehicle_ride_ms (5 s): off the platform, out of the seat, then movement back",
          %{
            id: id,
            zone: zone,
-           stinger: stinger
+           guardian: guardian
          } do
+      assert VehicleSeats.ride_ms() == 5_000
       Application.put_env(:bezgelor_world, :world_vehicle_ride_ms, 300)
       on_exit(fn -> Application.delete_env(:bezgelor_world, :world_vehicle_ride_ms) end)
 
-      guid = enter_near(zone, id, @stinger_at)
+      guid = enter_near(zone, id, @guardian_at)
       collect_packets(300)
-      Instance.board_vehicle(zone, guid, stinger.entity.guid, 3, 0)
+      Instance.board_vehicle(zone, guid, guardian.entity.guid, 3, 0)
 
       # The client of a Taxi's rider sends no exit: the server sets them down, in the taxi
       # landing's order (Zone.Vehicles: off the platform before anything else).
@@ -265,51 +497,51 @@ defmodule BezgelorWorld.Travel.VehicleBoardTest do
       assert payload(off, :server_movement_control) ==
                encode(%ServerMovementControl{ticket: 1, immediate: true, unit_id: guid})
 
-      # The player's unit is back in the world where the Stinger stands; the Stinger (a world
+      # The player's unit is back in the world where the Guardian stands; the Guardian (a world
       # unit, not the player's) stays in the zone.
       assert {:ok, %{position: position}} = Instance.get_entity(zone, guid)
-      assert position == stinger.entity.position
-      assert [_] = creatures_of(zone, @stinger, @stinger_at, 5.0)
+      assert position == guardian.entity.position
+      assert [_] = creatures_of(zone, @guardian, @guardian_at, 5.0)
 
       # Its seat is free again.
-      assert %{passengers: []} = passengers(zone, stinger)
+      assert %{passengers: []} = passengers(zone, guardian)
     end
 
     test "the client's exit (ClientVehicleDisembark) also sets the rider down", %{
       id: id,
       zone: zone,
-      stinger: stinger
+      guardian: guardian
     } do
-      guid = enter_near(zone, id, @stinger_at)
+      guid = enter_near(zone, id, @guardian_at)
       collect_packets(300)
-      Instance.board_vehicle(zone, guid, stinger.entity.guid, 3, 0)
+      Instance.board_vehicle(zone, guid, guardian.entity.guid, 3, 0)
       await_packet(:server_vehicle_passenger_add)
 
       Instance.dismount(zone, guid)
       off = collect_packets(500)
 
       assert payload(off, :server_vehicle_passenger_remove) ==
-               encode(%ServerVehiclePassengerRemove{self: stinger.entity.guid, passenger: guid})
+               encode(%ServerVehiclePassengerRemove{self: guardian.entity.guid, passenger: guid})
 
       assert :server_movement_control in Enum.map(off, &elem(&1, 0))
     end
 
-    test "logging out seated: the others see the seat emptied, the Stinger stays, the seat is free",
+    test "logging out seated: the others see the seat emptied, the Guardian stays, the seat is free",
          %{
            id: id,
            zone: zone,
-           stinger: stinger
+           guardian: guardian
          } do
-      guid = enter_near(zone, id, @stinger_at)
+      guid = enter_near(zone, id, @guardian_at)
       collect_packets(300)
-      Instance.board_vehicle(zone, guid, stinger.entity.guid, 3, 0)
+      Instance.board_vehicle(zone, guid, guardian.entity.guid, 3, 0)
       await_packet(:server_vehicle_passenger_add)
 
       # Another player watching, then the rider logs out.
       other =
         enter(zone, connection(),
           id: id + 1,
-          position: @stinger_at,
+          position: @guardian_at,
           character: [level: 14],
           health: 1_000
         )
@@ -319,26 +551,86 @@ defmodule BezgelorWorld.Travel.VehicleBoardTest do
       ops = collect_packets(400) |> Enum.map(&elem(&1, 0))
       assert :server_vehicle_passenger_remove in ops
 
-      assert %{passengers: []} = passengers(zone, stinger)
-      assert [_] = creatures_of(zone, @stinger, @stinger_at, 5.0)
+      assert %{passengers: []} = passengers(zone, guardian)
+      assert [_] = creatures_of(zone, @guardian, @guardian_at, 5.0)
       assert {:ok, _} = Instance.get_entity(zone, other)
     end
+  end
 
-    test "too far away to board: nothing", %{id: id, zone: zone, stinger: stinger} do
-      {x, y, z} = @stinger_at
+  defp payload(packets, opcode),
+    do: Enum.find_value(packets, fn {op, data} -> if op == opcode, do: data end)
 
-      guid =
-        enter(zone, connection(),
-          id: id,
-          position: {x + 30.0, y, z},
-          character: [level: 14],
-          health: 1_000
-        )
+  defp encode(%module{} = packet) do
+    {:ok, writer} = module.write(packet, PacketWriter.new())
+    PacketWriter.to_binary(writer)
+  end
 
-      collect_packets(200)
-      Instance.board_vehicle(zone, guid, stinger.entity.guid, 3, 0)
-      refute_packet(:server_vehicle_passenger_add, 400)
-      assert objectives(id) == [0]
+  defp passengers(zone, unit),
+    do: %{passengers: Map.get(Instance.get_creature(zone, unit.entity.guid), :passengers) || []}
+
+  # The seat and control packets, and the player's own entity commands, in the order sent.
+  defp player_sequence(packets, guid) do
+    for {op, data} <- packets,
+        op in [:server_movement_control_remove, :server089b, :server_vehicle_passenger_add] or
+          op in [:server_vehicle_passenger_remove, :server_movement_control] or
+          (op == :server_entity_command and match?(<<^guid::little-32, _::binary>>, data)),
+        do: op
+  end
+
+  defp objectives(id),
+    do: (id |> MemoryStore.dump() |> get_in([:quests, @quest]) || %{})[:objectives]
+
+  defp enter_near(zone, id, {x, y, z}),
+    do:
+      enter(zone, connection(),
+        id: id,
+        position: {x + 2.0, y, z},
+        character: [level: 14],
+        health: 1_000
+      )
+
+  # The rider's connection, as BezgelorProtocol.TaxiFlight sees it (the test process runs it).
+  defp connection_state({world_id, instance_id} = zone, guid) do
+    {:ok, entity} = Instance.get_entity(zone, guid)
+
+    %Connection{
+      connection_type: :world,
+      state: :authenticated,
+      buffer: <<>>,
+      session_data: %{
+        world_id: world_id,
+        instance_id: instance_id,
+        entity_guid: guid,
+        entity: entity
+      }
+    }
+  end
+
+  # The flight's next leg: as when the current one's timer fires.
+  defp leg_end(state) do
+    %{ref: ref} = state.session_data.taxi_flight
+    TaxiFlight.handle({:taxi_flight, ref, :leg_end}, state)
+  end
+
+  # ServerEntityCreate of an EntityType 9 (Taxi) unit: its guid, else nil.
+  defp taxi_create({:server_entity_create, <<guid::little-32, rest::bitstring>>}) do
+    case PacketReader.read_bits(PacketReader.new(rest), 6) do
+      {:ok, 9, _} -> guid
+      _ -> nil
     end
   end
+
+  defp taxi_create(_packet), do: nil
+
+  # A ServerEntityCommand payload is `commands` for `unit` (all but its time).
+  defp command_is?({:server_entity_command, data}, unit, commands) do
+    expected = BezgelorProtocol.CreatureMovement.encode(unit, commands)
+
+    byte_size(data) == byte_size(expected) and
+      binary_part(data, 0, 4) == binary_part(expected, 0, 4) and
+      binary_part(data, 8, byte_size(data) - 8) ==
+        binary_part(expected, 8, byte_size(expected) - 8)
+  end
+
+  defp command_is?(_packet, _unit, _commands), do: false
 end

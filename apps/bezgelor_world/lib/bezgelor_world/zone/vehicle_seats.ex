@@ -49,8 +49,10 @@ defmodule BezgelorWorld.Zone.VehicleSeats do
       at the vehicle and gives its movement back (`leave/4`), as a taxi's landing does; the
       vehicle, a world unit, stays.
 
-  Retail flew some of these (the Stinger to Tempest Refuge, a Hoverbike along Wayfarer's
-  Passage); the client tables hold no route for them, so nothing moves yet.
+  Retail flew these (the Stinger to Tempest Refuge, a Hoverbike along Wayfarer's Passage, the
+  city tours). A Taxi with a route (`BezgelorWorld.VehicleRoutes`: a client spline that starts at
+  it and ends where its quest goes) is flown as a taxi flight instead of seating the rider here
+  (`Zone.Instance.seat_on_vehicle/5`); one without stands still for `ride_ms/0`.
   """
 
   alias BezgelorData.Store
@@ -76,7 +78,7 @@ defmodule BezgelorWorld.Zone.VehicleSeats do
   @board_range 5.0
   @range_slack 2.0
 
-  # How long a Taxi's rider sits before the server sets them down (no route: it doesn't move).
+  # How long a Taxi's rider sits before the server sets them down (one with no route: it doesn't move).
   @ride_ms 5_000
 
   @type vehicle :: %{
@@ -171,7 +173,7 @@ defmodule BezgelorWorld.Zone.VehicleSeats do
 
   @doc """
   How long a Taxi's rider sits before the server sets them down (config
-  `world_vehicle_ride_ms`; designed: these vehicles have no route, so it stands still).
+  `world_vehicle_ride_ms`; designed: a vehicle with no route stands still).
   """
   @spec ride_ms() :: non_neg_integer()
   def ride_ms, do: Application.get_env(:bezgelor_world, :world_vehicle_ride_ms, @ride_ms)
