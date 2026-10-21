@@ -232,6 +232,10 @@ defmodule BezgelorData.Store do
     :spell4_missiles,
     # The missiles spells draw (Spell4ClientMissile: birth, speed), by id
     :spell4_client_missiles,
+    # A spell's AoE target constraints (Spell4 spell4AoeTargetConstraintsId), by Spell4 id
+    :spell4_aoe_targets,
+    # The constraints (Spell4AoeTargetConstraints: angle, targetCount, minRange, maxRange), by id
+    :spell4_aoe_target_constraints,
     # Client-side interaction windows (ClientSideInteraction: type, time limit), by Spell4Base clientSideInteractionId
     :client_side_interactions,
     # Vehicles (UnitVehicle: pilot, passenger and gunner seats), by Creature2 unitVehicleId
@@ -1557,6 +1561,37 @@ defmodule BezgelorData.Store do
   def spell4_target_type(_spell4), do: nil
 
   @doc """
+  The invisible unit a ground-targeted Spell4 is aimed at: its base's (Spell4Base)
+  `creature2IdPositionalAoe`, a Creature2 such as 4064 or 16623 ("Invisible Unit for Field Spell
+  Visuals"). `nil` when the base names none or a table is missing.
+  """
+  @spec spell4_positional_unit(map()) :: pos_integer() | nil
+  def spell4_positional_unit(%{base_spell_id: base}) do
+    case get_spell4_base(base) do
+      {:ok, %{creature2IdPositionalAoe: id}} when is_integer(id) and id > 0 -> id
+      _ -> nil
+    end
+  end
+
+  def spell4_positional_unit(_spell4), do: nil
+
+  @doc """
+  A Spell4's AoE target constraints (Spell4 `spell4AoeTargetConstraintsId`, a
+  Spell4AoeTargetConstraints row): `angle` (degrees), `targetCount`, `minRange`, `maxRange`
+  and `targetSelection`. `nil` when the spell names none or a table is missing.
+  """
+  @spec spell4_aoe_target_constraints(non_neg_integer()) :: map() | nil
+  def spell4_aoe_target_constraints(spell4_id) do
+    with {:ok, %{spell4AoeTargetConstraintsId: id}} when is_integer(id) and id > 0 <-
+           get(:spell4_aoe_targets, spell4_id),
+         {:ok, constraints} <- get(:spell4_aoe_target_constraints, id) do
+      constraints
+    else
+      _ -> nil
+    end
+  end
+
+  @doc """
   The missile the client times a Spell4's hits by: its first client missile (Spell4
   `spell4ClientMissileId00`, a Spell4ClientMissile row: `castStage`, `clientDelay`,
   `birthDuration`, `speedMps`, `modelEventIdDelayedBy`, ...), with the Spell4's
@@ -2646,6 +2681,14 @@ defmodule BezgelorData.Store do
       fn -> load_client_table(:spell4_missiles, "Spell4Missile.json", "spell4missile") end,
       fn ->
         load_client_table(:spell4_client_missiles, "Spell4ClientMissile.json", "spell4clientmissile")
+      end,
+      fn -> load_client_table(:spell4_aoe_targets, "Spell4AoeTarget.json", "spell4aoetarget") end,
+      fn ->
+        load_client_table(
+          :spell4_aoe_target_constraints,
+          "Spell4AoeTargetConstraints.json",
+          "spell4aoetargetconstraints"
+        )
       end,
       fn ->
         load_client_table(:client_side_interactions, "ClientSideInteraction.json", "clientsideinteraction")

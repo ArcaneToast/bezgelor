@@ -751,6 +751,24 @@ TABLE_CONFIG = {
             r for r in (sparse(select_fields(r, SPELL4_MISSILE_FIELDS)) for r in records) if len(r) > 1],
         'compact': True
     },
+    # Which units a spell with no hit-area telegraph takes round its point (Spell4
+    # spell4AoeTargetConstraintsId): an arc, a range and a count. Kept apart from spells.json, only
+    # the rows that name one (Spell.AoeTargets).
+    'Spell4AoeTarget': {
+        'source': 'Spell4.tbl',
+        'output': 'Spell4AoeTarget.json',
+        'key': 'spell4aoetarget',
+        'transform': lambda records: [
+            select_fields(r, ['ID', 'spell4AoeTargetConstraintsId'])
+            for r in records if r.get('spell4AoeTargetConstraintsId')],
+        'compact': True
+    },
+    'Spell4AoeTargetConstraints.tbl': {
+        'output': 'Spell4AoeTargetConstraints.json',
+        'key': 'spell4aoetargetconstraints',
+        'transform': lambda records: records,
+        'compact': True
+    },
     # The missiles a spell draws: when each is born (castStage, clientDelay, birthDuration), how
     # fast it flies (speedMps) and the animation event it waits for (modelEventIdDelayedBy).
     'Spell4ClientMissile.tbl': {
@@ -1341,6 +1359,9 @@ SPELL4BASE_FIELDS = [
     'spell4BaseIdPrerequisiteSpell', 'spell4SpellTypesIdSpellType', 'castMethod', 'school',
     'spellClass', 'weaponSlot', 'castBarType', 'classIdPlayer', 'targetingFlags', 'telegraphFlagsEnum',
     'clientSideInteractionId',
+    # The invisible unit a ground-targeted cast is aimed at (Creature2 "Invisible Unit for Field
+    # Spell Visuals"), spawned at the point as the cast's primary target (Spell.FieldUnit).
+    'creature2IdPositionalAoe',
 ]
 
 
