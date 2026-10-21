@@ -166,8 +166,9 @@ defmodule BezgelorWorld.Housing.DoorTest do
       flush()
 
       [%{guid: door} | _] = zone_state(key).housing.doors
+      # (The cast takes the door unit's Creature2 activateSpellCastTime, 2 s, as the client's cast bar does.)
       :ok = Instance.activate_unit(key, state.session_data.entity_guid, door, :cast)
-      assert_receive {:teleport_to, %{position: inside, world_id: @house}}, 2_000
+      assert_receive {:teleport_to, %{position: inside, world_id: @house}}, 4_000
       assert inside == @inside
     end
 

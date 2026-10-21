@@ -143,10 +143,25 @@ defmodule BezgelorWorld.Housing.ExitTeleporterTest do
     guid = state.session_data.entity_guid
     name = Instance.via_tuple(elem(key, 0), elem(key, 1))
 
-    :sys.replace_state(name, fn s -> %{s | players_in_combat: MapSet.new([guid])} end)
+    # In combat the way the zone counts it: on a creature's threat list. The zone recomputes the
+    # set every tick, and the cast now takes the pad's 2 s, so a set written directly would not last.
+    test = self()
+
+    :sys.replace_state(name, fn s ->
+      spawn_def = Exit.spawn_def() |> Map.delete(:housing) |> Map.put(:creature_id, 2)
+      {{:ok, enemy}, cs} = BezgelorWorld.Zone.Creatures.spawn_dynamic(s.zone_creatures, spawn_def)
+      send(test, {:enemy, enemy})
+      %{s | zone_creatures: cs}
+    end)
+
+    assert_receive {:enemy, enemy}
+    Instance.creature_enter_combat(key, enemy, guid)
+    BezgelorWorld.TestHelpers.wait_until(fn -> MapSet.member?(:sys.get_state(name).players_in_combat, guid) end)
+
+    # (The refusal comes when the cast completes: the pad's activateSpellCastTime, 2 s.)
     :ok = Instance.activate_unit(key, guid, pad_guid(key), :cast)
 
-    assert_receive {:"$gen_cast", {:send_packet, :server_chat, _}}, 2_000
+    assert_receive {:"$gen_cast", {:send_packet, :server_chat, _}}, 4_000
     refute_receive {:run, _, _, _}, 300
   end
 
