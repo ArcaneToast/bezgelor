@@ -12,6 +12,7 @@ defmodule BezgelorWorld.TeleportersTest do
   # Exo-Lab 79 ("Terminite Mound containing Exo-Lab 79"): the door in the hillside and the pad inside.
   @lab_79_door {-5040.0, -1006.0, -2044.0}
   @lab_79_pad {-5026.0, -1197.0, -1998.0}
+  @lab_79_door_top {-5040.0, -1001.0, -2044.0}
 
   describe "the data" do
     test "every teleporter has a reverse that leads back to where it starts" do
@@ -22,8 +23,8 @@ defmodule BezgelorWorld.TeleportersTest do
         back = by_id[t.reverse]
         assert back, "#{t.id} has no reverse #{t.reverse}"
         assert back.reverse == t.id
-        assert back.position == destination_position(t)
-        assert destination_position(back) == t.position
+        assert back.position == t.to_pad
+        assert back.to_pad == t.position
         assert back.world_id == t.to.world_id
         assert t.provenance in ["derived", "guess"]
       end
@@ -53,6 +54,49 @@ defmodule BezgelorWorld.TeleportersTest do
       assert 5758 in lab_78.quests
 
       assert [_ | _] = for(t <- Teleporters.for_world(990), 8804 in t.quests, do: t)
+    end
+
+    # Report 45 (bez-ucl): the Elder Vault's pads (world 1387, Levian Bay) put the player under the other pad. The
+    # trigger of a pad is its captured unit, at the foot of the pad; the marker of the pad (WorldLocation2 19336
+    # outside, 20473 inside) stands on its top, 3.9 and 4.7 units higher.
+    test "the Elder Vault pair lands on the markers on top of its pads, not at the pad units under them" do
+      door = Teleporters.get("wl19336-wl20473:in")
+      back = Teleporters.get("wl19336-wl20473:out")
+      assert door.world_id == 1387 and back.world_id == 1387
+
+      {:ok, inside} = BezgelorProtocol.Teleport.world_location(20473)
+      {:ok, outside} = BezgelorProtocol.Teleport.world_location(19336)
+      assert close?(door.to.position, inside.position, 0.01)
+      assert close?(back.to.position, outside.position, 0.01)
+
+      # the unit the old data landed on is the trigger; the arrival is above it, on the pad
+      {_, pad_y, _} = door.to_pad
+      {_, y, _} = door.to.position
+      assert_in_delta y - pad_y, 4.66, 0.05
+      {_, pad_y, _} = back.to_pad
+      {_, y, _} = back.to.position
+      assert_in_delta y - pad_y, 3.89, 0.05
+
+      # where the owner stood after it (report 45, y -1326.3): under the pad, 3.7 units below its top
+      assert elem(door.to.position, 1) - -1326.3 > 3.0
+    end
+
+    test "every teleporter lands on top of its destination pad: never below the pad, and on it" do
+      for t <- all() do
+        {px, py, pz} = t.to_pad
+        {x, y, z} = t.to.position
+        assert y >= py, "#{t.id} lands #{py - y} below its pad"
+        assert y - py <= 5.0, "#{t.id} lands #{y - py} above its pad"
+
+        assert :math.sqrt((x - px) * (x - px) + (z - pz) * (z - pz)) <= 2.0,
+               "#{t.id} lands off its pad"
+
+        # on the pad, the arrival is inside its trigger: arriving there disarms it (no bounce)
+        back = Teleporters.get(t.reverse)
+
+        assert [_] = Teleporters.inside([back], t.to.position),
+               "#{t.id} lands outside the pad's trigger"
+      end
     end
 
     test "a quest names its doors" do
@@ -120,10 +164,12 @@ defmodule BezgelorWorld.TeleportersTest do
       {nil, state} = Teleporters.step(pads, pad_in.position, nil)
       {nil, state} = Teleporters.step(pads, offset(pad_in.position, 20.0), state)
 
-      assert {%{id: "wl18545-wl20522:out", to: to}, _} =
+      assert {%{id: "wl18545-wl20522:out", to: to, to_pad: door}, _} =
                Teleporters.step(pads, offset(pad_in.position, 1.0), state)
 
-      assert close?(to.position, @lab_79_door, 2.0)
+      # to the door's pad, on its top (the captured unit is at its foot)
+      assert close?(door, @lab_79_door, 2.0)
+      assert close?(to.position, @lab_79_door_top, 2.0)
     end
 
     test "above or below a pad is not on it (the labs lie under the hillside)", %{

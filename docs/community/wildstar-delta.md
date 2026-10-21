@@ -95,7 +95,7 @@ The weakest areas are the ones with the most guesses. The last column counts the
 | [Combat and classes](#combat-and-classes) | 0 | 0 | 0 | - | 40 / 170 |
 | [Quests, paths and progression](#quests-paths-and-progression) | 160 | 171 | 283 | 46.1% | 19 / 138 |
 | [New player experience](#new-player-experience) | 1 | 43 | 93 | 67.9% | 5 / 23 |
-| [Open world and spawns](#open-world-and-spawns) | 8 | 536 | 122 | 18.3% | 17 / 93 |
+| [Open world and spawns](#open-world-and-spawns) | 8 | 536 | 122 | 18.3% | 17 / 95 |
 | [Instances and bosses](#instances-and-bosses) | 568 | 10,180 | 6,701 | 38.4% | 31 / 190 |
 | [PvP](#pvp) | 4 | 23 | 30 | 52.6% | 24 / 63 |
 | [Economy and items](#economy-and-items) | 243 | 3 | 2,585 | 91.3% | 21 / 170 |
@@ -717,15 +717,15 @@ The guesses, from `taxi_vehicles.json`:
 
 ### Open world and spawns: chosen in code
 
-93 entries in the [designed-values register](../design/designed-values.md): 17 guess or to tune, 64 designed with a stated basis, 7 deviations from NexusForever, 5 taken from the client.
+95 entries in the [designed-values register](../design/designed-values.md): 17 guess or to tune, 63 designed with a stated basis, 7 deviations from NexusForever, 8 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
 | Designed spawns (#102) | 18 | 3 | 15 | 0 | 0 |
 | Mounts | 6 | 0 | 4 | 2 | 0 |
 | Public events | 38 | 8 | 23 | 4 | 3 |
-| Travel and taxis | 20 | 3 | 14 | 1 | 2 |
-| Travel: Eldan Teleporters and the Exo-Lab doors (#383) | 11 | 3 | 8 | 0 | 0 |
+| Travel and taxis | 21 | 3 | 14 | 1 | 3 |
+| Travel: Eldan Teleporters and the Exo-Lab doors (#383) | 12 | 3 | 7 | 0 | 2 |
 
 The guesses and the values still to tune:
 

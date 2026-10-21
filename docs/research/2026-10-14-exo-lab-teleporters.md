@@ -106,6 +106,30 @@ consoles and panels, hops between two zones of a lab that no teleporter quest or
         DAY_ONE_START_AT=22:-5100,-950,-1800:12 DAY_ONE_ONLY_QUESTS=5714,5693 DAY_ONE_STOP_AFTER=5714,5693 \
         DAY_ONE_TIME_BUDGET=480 ../../scripts/limited.sh mix test test/e2e/day_one_test.exs --include day_one
 
+## Owner report 45: under the pad, no effect, carried twice (2026-10-20)
+
+The Elder Vault pair in Levian Bay (world 1387, `wl19336-wl20473`): "Using this teleporter puts me under the destination
+teleporter, and there's no teleportation effect." The dev log showed each step logged twice, a second (in place) teleport
+a millisecond after the first.
+
+* **Under the pad.** Both ends of the pair were the captured pad units, and a pad unit stands at the foot of its pad: the
+  markers on the pads (WorldLocation2 19336, 20473) are 3.9 and 4.7 units higher, and the owner stood at y -1326.3, one
+  unit above the unit and 3.7 below the pad's top. Every record's `to` end now has an `arrival` on top of the pad (the
+  marker where it stands on the pad, else the unit plus 4.66, the median height of a marker above its unit); the trigger
+  stays at the unit. Of the 22 records, 15 landed at a unit (the Elder Vault, the Arboretum, A37's hall and inner pad, the
+  doors of Exo-Lab 78 and 79 and of the Information Station, the Malgrave and Ellevar pairs); the other 7 land on
+  markers as before.
+* **No effect.** The pads cast nothing; the client's tables have the Eldan Teleporter's own effects in two fluff spells,
+  29073 (out: the pad's green skin and beam, the player held for 1650 ms) and 29569 (in: the re-entry effect), used by
+  the client's scripted teleports (43116 teleports 500 ms after its proxy of 29073). The pad now casts 29073 on the
+  player, carries it 500 ms later, and 29569 plays on landing, through the zone's spell casts.
+* **Carried twice.** The client keeps sending its position until it has the server's ServerMovementControlRemove; those
+  moves, from the pad it had left, reached the zone after the arrival (which had disarmed only the arrival pad) and fired
+  the pad again. The client acknowledges ServerMovementControl with 0x0635 (its handler 0x14057a630); the connection now
+  ignores movement after an in-world teleport until that acknowledgement (5 s at most).
+* Test: `apps/bezgelor_world/test/e2e/elder_vault_teleporter_session_test.exs` (headless client, oracle on), and the
+  data tests in `teleporters_test.exs`.
+
 ## Admin
 
 `/admin/teleporters` (permission `server.view_logs`; `Portal.list_teleporters/0`): every pad with its world, where it

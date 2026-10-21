@@ -2286,8 +2286,26 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   a door's two ends are each the other's destination, so a player who arrives on the pad must not be sent
   back. Walking off by radius + margin arms it. Where: `Teleporters` `@default_rearm_margin`; config
   `:teleporter_rearm_margin`. Status: designed.
-- **Arrival on the destination pad itself**, facing as its marker or unit (WorldLocation2 facing, or the captured
-  unit's rotation). Retail's arrival offset is unknown. Where: the `to` end of each record. Status: designed.
+- **Arrival on top of the destination pad**, facing as its marker or unit (WorldLocation2 facing, or the captured
+  unit's rotation). A captured pad unit stands at the foot of its pad: where an end's map marker stands on its pad
+  (within 2 units sideways: 5 ends, the Exo-Lab A37 hall, the Elder Vault, the Arboretum), the marker is 3.9 to 4.7
+  units above the unit, and landing on the unit put the player under the Elder Vault's pad (owner report 45). So a
+  player lands on that marker; at any other captured pad unit (10 ends: the doors of Exo-Lab 78 and 79 and of A37's
+  Information Station, A37's inner pad, the six Malgrave and Ellevar pads) 4.66 units above it, the median height of a marker above its unit (the client drops
+  the player onto what is below); at an end that is a marker, on it. The trigger stays at the unit (the band of 8
+  units holds a player on the pad's top). Retail's arrival spot is unknown. Where: the `to` end's `arrival`,
+  `tools/teleporters/generate.py` (`ON_PAD`, the median), `Teleporters` `location/1`. Status: derived (marker) /
+  designed (the median height).
+- **The pad's effects: Spell4 29073 on stepping on, 29569 on landing, the teleport 500 ms after the first.** 29073
+  "Exo-Lab - Teleport Out - Fluff Spell" and 29569 "Exo-Lab - Teleport In - Fluff Spell" are the Eldan Teleporter's
+  visuals (Spell4Visual groups 4185 and 4358: `Art\FX\Model\Props\Teleporter_Eldan\Teleporter_Eldan_SkinFX_GRN`,
+  `..._GeoEmit_GRN`, `..._ReEntry_GRN`, sounds 41025 and 41024; 29073 also sets MoveSpeedMultiplier and
+  MountSpeedMultiplier to 0 for 1650 ms). The client's scripted teleports use the pair: 43116 "Return to Entrance?"
+  (Grimvault) proxies 29073 and teleports 500 ms later; the Datascape's Fire Room teleports (75962, 75963) proxy both
+  around their Teleport effect. That a pad cast them is our reading (the pads have no activate spell). The loading
+  screen of an in-world teleport stays. Where: `Teleporters.depart_spell/0`, `arrive_spell/0`, `carry_delay_ms/0`
+  (config `:teleporter_depart_spell`, `:teleporter_arrive_spell`, `:teleporter_carry_delay_ms`),
+  `Zone.TeleporterHooks`. Status: derived (spells, delay) / designed (their use by the pads).
 - **No combat check.** Retail may have refused a teleporter in combat; nothing says so. Status: designed gap.
 - **Feature switch:** `config :bezgelor_world, :teleporters, false` turns every pad off. Status: designed.
 - **The pairs: three rules, each record says its own provenance** (`docs/design/provenance.md`).

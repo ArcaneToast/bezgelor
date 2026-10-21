@@ -13,7 +13,10 @@ defmodule BezgelorWorld.Teleporters do
   A teleporter is a trigger sphere (`radius/0`) around its `from` end that carries the
   player to its `to` end through the ordinary teleport (`BezgelorProtocol.Teleport`), also
   within one world: the Exo-Labs lie under the hillsides of the same world. Every door is
-  two teleporters, one each way (`reverse`).
+  two teleporters, one each way (`reverse`). The player lands on top of the far pad (the
+  `to` end's `arrival`: the map marker on the pad, or the captured pad unit raised by the
+  height of a pad), not at its trigger (`to_pad`, the reverse's `position`): a captured
+  pad unit stands at the foot of the pad, and landing on it put the player under the pad.
 
   A player who arrives inside the trigger of the pad it left by (the pairs end at each
   other's pad) must not be sent back at once: a teleporter fires on entering its sphere
@@ -34,6 +37,12 @@ defmodule BezgelorWorld.Teleporters do
   @default_radius 4.0
   @default_rearm_margin 2.0
 
+  # The Eldan Teleporter's effects (client tables, see `BezgelorWorld.Zone.TeleporterHooks`).
+  @depart_spell 29_073
+  @arrive_spell 29_569
+  # Spell4 43116 "Return to Entrance?": its Teleport effect follows its Proxy of 29073 by 500 ms.
+  @carry_delay_ms 500
+
   @type position :: {float(), float(), float()}
   @type t :: %{
           id: String.t(),
@@ -43,6 +52,7 @@ defmodule BezgelorWorld.Teleporters do
           world_id: non_neg_integer(),
           position: position(),
           to: BezgelorProtocol.Teleport.location(),
+          to_pad: position(),
           reverse: String.t() | nil,
           quests: [non_neg_integer()]
         }
@@ -57,6 +67,31 @@ defmodule BezgelorWorld.Teleporters do
   @spec rearm_margin() :: float()
   def rearm_margin,
     do: Application.get_env(:bezgelor_world, :teleporter_rearm_margin, @default_rearm_margin) / 1
+
+  @doc """
+  The effect on a player stepping onto a pad: Spell4 29073 "Exo-Lab - Teleport Out - Fluff
+  Spell" (the Eldan Teleporter's skin and beam, Spell4Visual group 4185; holds the player for
+  1650 ms). `config :bezgelor_world, :teleporter_depart_spell`.
+  """
+  @spec depart_spell() :: non_neg_integer()
+  def depart_spell,
+    do: Application.get_env(:bezgelor_world, :teleporter_depart_spell, @depart_spell)
+
+  @doc """
+  The effect on a player landing on the far pad: Spell4 29569 "Exo-Lab - Teleport In - Fluff
+  Spell" (the re-entry effect, Spell4Visual group 4358). `config :bezgelor_world, :teleporter_arrive_spell`.
+  """
+  @spec arrive_spell() :: non_neg_integer()
+  def arrive_spell,
+    do: Application.get_env(:bezgelor_world, :teleporter_arrive_spell, @arrive_spell)
+
+  @doc """
+  How long the departure effect plays before the teleport (ms): the 500 ms between Spell4 43116's
+  Proxy of 29073 and its Teleport effect. `config :bezgelor_world, :teleporter_carry_delay_ms`.
+  """
+  @spec carry_delay_ms() :: non_neg_integer()
+  def carry_delay_ms,
+    do: Application.get_env(:bezgelor_world, :teleporter_carry_delay_ms, @carry_delay_ms)
 
   @doc "Is the whole feature on? `config :bezgelor_world, :teleporters, false` turns it off."
   @spec enabled?() :: boolean()
@@ -176,6 +211,7 @@ defmodule BezgelorWorld.Teleporters do
       world_id: from["world_id"],
       position: to_position(from["position"]),
       to: location(to),
+      to_pad: to_position(to["position"]),
       reverse: e["reverse"],
       quests: e["quests"] || [],
       from_marker: e["from_marker"],
@@ -184,10 +220,12 @@ defmodule BezgelorWorld.Teleporters do
     }
   end
 
+  # The teleport lands on the destination pad's top (`arrival`), not at its trigger: a captured pad unit
+  # stands at the foot of its pad, and landing there put the player under the pad (report 45).
   defp location(l) do
     base = %{
       world_id: l["world_id"],
-      position: to_position(l["position"]),
+      position: to_position(l["arrival"] || l["position"]),
       rotation: to_rotation(l["rotation"])
     }
 

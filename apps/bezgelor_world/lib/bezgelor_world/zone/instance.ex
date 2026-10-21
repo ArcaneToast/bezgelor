@@ -1435,7 +1435,10 @@ defmodule BezgelorWorld.Zone.Instance do
 
   @impl true
   def handle_cast({:player_relocated, guid, position, rotation}, state) do
-    handle_cast({:player_moved, guid, position, rotation}, TeleporterHooks.arrived(state, guid))
+    {:noreply, state} =
+      handle_cast({:player_moved, guid, position, rotation}, TeleporterHooks.arrived(state, guid))
+
+    {:noreply, TeleporterHooks.landed(state, guid, &teleporter_cast(&1, guid, &2))}
   end
 
   def handle_cast({:player_moved, guid, position, rotation}, state) do
@@ -1482,7 +1485,7 @@ defmodule BezgelorWorld.Zone.Instance do
               |> PathHooks.moved(guid, position, &script_effect/2)
               |> LoreHooks.moved(guid, position)
               |> CommandHooks.moved(guid, position)
-              |> TeleporterHooks.moved(guid, position)
+              |> TeleporterHooks.moved(guid, position, &teleporter_cast(&1, guid, &2))
               |> SpeedPads.moved(guid, entity.position, position, fn state, spell4_id ->
                 speed_pad_cast(state, guid, spell4_id)
               end)
@@ -3771,6 +3774,13 @@ defmodule BezgelorWorld.Zone.Instance do
   # cooldown, no dismount (the boost is the point of riding over it).
   defp speed_pad_cast(state, guid, spell4_id) do
     Logger.debug("[SpeedPad] #{guid} boosted by spell #{spell4_id}")
+    cast_for(state, guid, %{spell4_id: spell4_id, target_id: guid, user_initiated: false}, now())
+  end
+
+  # An Eldan Teleporter's effect on the player it carries (Zone.TeleporterHooks), cast as a
+  # speed pad's boost is.
+  defp teleporter_cast(state, guid, spell4_id) do
+    Logger.debug("[Teleporter] #{guid}: effect spell #{spell4_id}")
     cast_for(state, guid, %{spell4_id: spell4_id, target_id: guid, user_initiated: false}, now())
   end
 
