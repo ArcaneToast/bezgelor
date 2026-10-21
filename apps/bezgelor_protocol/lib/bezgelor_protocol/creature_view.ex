@@ -35,7 +35,14 @@ defmodule BezgelorProtocol.CreatureView do
   def enter_world(session_data, world_id, position) do
     clear(session_data)
 
-    creatures = creatures_in_range(zone(session_data, world_id), position, @view_range)
+    # (The units the zone keeps from this player: their quest state does not show them.)
+    hidden = hidden_units(zone(session_data, world_id), session_data[:entity_guid])
+
+    creatures =
+      zone(session_data, world_id)
+      |> creatures_in_range(position, @view_range)
+      |> Enum.reject(&MapSet.member?(hidden, &1.entity.guid))
+
     packets = Enum.flat_map(creatures, &packets_for/1)
     guids = MapSet.new(creatures, & &1.entity.guid)
     Enum.each(guids, &CreatureViewers.add(&1, self()))
@@ -45,7 +52,7 @@ defmodule BezgelorProtocol.CreatureView do
     session_data =
       session_data
       |> Map.put(:visible_creatures, guids)
-      |> Map.delete(:hidden_creatures)
+      |> Map.put(:hidden_creatures, hidden)
       |> Map.put(:last_view_sync, {position, now()})
 
     {packets, session_data}
@@ -172,6 +179,14 @@ defmodule BezgelorProtocol.CreatureView do
   # The zone instance the connection's player is in (instanced worlds have
   # several; BezgelorWorld.Instances).
   defp zone(session_data, world_id), do: {world_id, session_data[:instance_id] || 1}
+
+  defp hidden_units(_zone, nil), do: MapSet.new()
+
+  defp hidden_units(zone, guid) do
+    CreatureManager.hidden_units(zone, guid)
+  catch
+    :exit, _ -> MapSet.new()
+  end
 
   defp creatures_in_range(zone, position, range) do
     # Corpses stay in view (their ServerEntityCreate carries 0 health) until

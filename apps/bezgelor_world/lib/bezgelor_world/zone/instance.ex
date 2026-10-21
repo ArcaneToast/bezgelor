@@ -64,6 +64,7 @@ defmodule BezgelorWorld.Zone.Instance do
   alias BezgelorWorld.Zone.Mobility
   alias BezgelorWorld.Zone.PlayerPaths
   alias BezgelorWorld.Zone.SpeedPads
+  alias BezgelorWorld.Zone.VisibilityGates
   alias BezgelorWorld.Quest.ObjectiveRules
   alias BezgelorWorld.Quest.{QuestLog, Relations}
   alias BezgelorWorld.Zone.PathHooks
@@ -1095,6 +1096,18 @@ defmodule BezgelorWorld.Zone.Instance do
     )
   end
 
+  @doc """
+  The units the player `guid` does not see in this instance: those their quest state does
+  not show (`Zone.VisibilityGates`) and those they used up. Empty when the instance isn't
+  running or the player isn't in it.
+  """
+  @spec hidden_units({non_neg_integer(), instance_id()}, non_neg_integer()) :: MapSet.t()
+  def hidden_units({zone_id, instance_id}, guid) do
+    GenServer.call(via_tuple(zone_id, instance_id), {:hidden_units, guid}, @call_timeout)
+  catch
+    :exit, _ -> MapSet.new()
+  end
+
   @doc "A creature of this instance, or nil (also nil if the instance isn't running)."
   @spec get_creature({non_neg_integer(), instance_id()}, non_neg_integer()) :: map() | nil
   def get_creature({zone_id, instance_id}, guid) do
@@ -1196,6 +1209,8 @@ defmodule BezgelorWorld.Zone.Instance do
 
     # Zone scripts (map, creature, quest, spell, player): BezgelorWorld.Script.
     state = index_inert_units(%{state | zone_creatures: zone_creatures})
+    # Creatures that only some quest states show (Zone.VisibilityGates).
+    state = Map.put(state, :visibility_gates, VisibilityGates.index(zone_creatures))
     state = %{state | speed_pads: SpeedPads.index(zone_creatures)}
     state = ActivityHooks.zone_loaded(state)
     # A residence's instance loads its residence (BezgelorWorld.Zone.HousingHooks).
@@ -2262,6 +2277,13 @@ defmodule BezgelorWorld.Zone.Instance do
 
   def handle_call({:get_creature, guid}, _from, state) do
     {:reply, Creatures.get(state.zone_creatures, guid, now()), state}
+  end
+
+  def handle_call({:hidden_units, guid}, _from, state) do
+    info = Map.get(state.player_info, guid) || %{}
+
+    {:reply, MapSet.union(Map.get(info, :gated_units, MapSet.new()), Map.get(info, :hidden_units, MapSet.new())),
+     state}
   end
 
   def handle_call({:damage_creature, guid, attacker_guid, amount}, _from, state) do
@@ -4479,6 +4501,11 @@ defmodule BezgelorWorld.Zone.Instance do
       state = PathHooks.quests_changed(state, guid, old_quests, info[:quests], &script_effect/2)
       state = refresh_hidden(state, guid)
 
+      state =
+        if info[:quests] != old_quests or not Map.has_key?(info, :gated_units),
+          do: refresh_gates(state, guid),
+          else: state
+
       if level > (entity.level || level), do: leveled_up(state, guid, entity.level), else: state
     else
       _ -> state
@@ -5063,14 +5090,14 @@ defmodule BezgelorWorld.Zone.Instance do
                 false
             end
 
-          unless done?, do: send(connection, {:unhide_creature, unit_id})
+          unless done? or gated?(info, unit_id), do: send(connection, {:unhide_creature, unit_id})
           done?
         end)
 
       still_traps =
         Enum.filter(traps, fn unit_id ->
           done? = held[unit_id] in still
-          unless done?, do: send(connection, {:unhide_creature, unit_id})
+          unless done? or gated?(info, unit_id), do: send(connection, {:unhide_creature, unit_id})
           done?
         end)
 
@@ -5083,6 +5110,53 @@ defmodule BezgelorWorld.Zone.Instance do
       _ -> state
     end
   end
+
+  # Units the player's quest state does not show (`Zone.VisibilityGates`): out of their view
+  # while their quest log does not meet the unit's gate, back in it once it does. The first
+  # time (on entry) the set is only kept: the connection reads it before it is sent the
+  # creatures around it (`hidden_units/2`, `BezgelorProtocol.CreatureView.enter_world/3`).
+  defp refresh_gates(state, guid) do
+    with %{connection: connection} = info <- Map.get(state.player_info, guid) do
+      old = Map.get(info, :gated_units)
+
+      new =
+        VisibilityGates.hidden(
+          state.zone_creatures,
+          Map.get(state, :visibility_gates, %{}),
+          Map.get(info, :quests) || QuestLog.new()
+        )
+
+      if old != nil and new != old, do: show_gate_changes(state, info, connection, old, new)
+
+      %{state | player_info: Map.put(state.player_info, guid, Map.put(info, :gated_units, new))}
+    else
+      _ -> state
+    end
+  end
+
+  defp show_gate_changes(state, info, connection, old, new) do
+    gone = MapSet.difference(new, old)
+    back = MapSet.difference(old, new)
+    spent = Map.get(info, :hidden_units, MapSet.new())
+
+    for unit_id <- gone do
+      if connection in BezgelorWorld.CreatureViewers.viewers(unit_id) do
+        {:ok, writer} = ServerEntityDestroy.write(%ServerEntityDestroy{guid: unit_id}, PacketWriter.new())
+        Connection.send_packet(connection, :server_entity_destroy, PacketWriter.to_binary(writer))
+        BezgelorWorld.CreatureViewers.remove(unit_id, connection)
+      end
+
+      send(connection, {:hide_creature, unit_id})
+    end
+
+    for unit_id <- back, not MapSet.member?(spent, unit_id), do: send(connection, {:unhide_creature, unit_id})
+
+    if MapSet.size(gone) + MapSet.size(back) > 0 do
+      Logger.debug("[Quest] #{info.guid} visibility gates: #{MapSet.size(gone)} units hidden, #{MapSet.size(back)} shown (zone #{state.zone_id})")
+    end
+  end
+
+  defp gated?(info, unit_id), do: MapSet.member?(Map.get(info, :gated_units, MapSet.new()), unit_id)
 
   # How long a unit's used record holds, when it is not killed: a unit that is used up
   # comes back for the player after its respawn time (retail: it is gone for everyone and

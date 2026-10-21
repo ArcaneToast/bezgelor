@@ -45,6 +45,13 @@ defmodule BezgelorWorld.CreatureManager do
     )
   end
 
+  @doc """
+  The units a player does not see in a world (or zone instance): those their quest state does
+  not show (`BezgelorWorld.Zone.VisibilityGates`) and those they used up.
+  """
+  @spec hidden_units(non_neg_integer() | {non_neg_integer(), non_neg_integer()}, non_neg_integer()) :: MapSet.t()
+  def hidden_units(world_id, player_guid), do: Instance.hidden_units(zone(world_id), player_guid)
+
   @doc "A creature by guid, from whichever zone instance has it, or nil."
   @spec get_creature(non_neg_integer()) :: map() | nil
   def get_creature(guid) do
