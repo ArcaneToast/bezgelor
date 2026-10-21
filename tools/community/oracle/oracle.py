@@ -32,6 +32,10 @@ Usage:
     oracle.py <WildStar64.exe> --batch [--table message_table.csv] < lines
         each stdin line: "<msg_id_hex> <payload_hex>"; one JSON object per line on stdout
         (loads the PE once; each message still gets a fresh emulator)
+    oracle.py <WildStar64.exe> <msg_id_hex> --pack <struct_hex> [--table message_table.csv]
+        the client->server direction: run the message's pack function on a struct you lay out
+        from the decompiled pack function, and print the bytes the client would send
+        (JSON: bits, payload) for your reader to decode
 
 Exit status (single mode): 0 accepted, 1 rejected, 2 tool error (unknown id, no unpack function,
 emulation fault).
@@ -69,7 +73,10 @@ RVA_ARENA_ALLOC = 0x3374E0
 # tried to read well past the payload: we stop and report it.
 RVA_READER_SLOW_PATH = 0x336D60
 
-# Both functions live in this RVA window; the code hook only fires inside it (cheap).
+# Bit-writer slow path (pack functions call it when fewer than 64 bits of room remain).
+RVA_WRITER_SLOW_PATH = 0x336470
+
+# These functions live in this RVA window; the code hook only fires inside it (cheap).
 HOOK_WINDOW = (0x336000, 0x338000)
 
 # ---------------------------------------------------------------------------------------------
@@ -192,6 +199,65 @@ class Client:
         }
 
 
+    def pack(self, row, struct_bytes):
+        """Run a client->server message's pack function on `struct_bytes` (the client's message
+        struct, laid out as the decompiled pack function reads it) and return the bytes it wrote.
+
+        Writer object (verified from the pack functions and the float writer 0x14006bd80):
+          +0x08 ptr  buffer object: +0x18 end pointer, +0x20 current byte
+          +0x10 u64  bit offset within the current byte (0..7), LSB-first
+        The fast path writes in place while >= 64 bits of room remain; the slow path
+        (RVA_WRITER_SLOW_PATH) is never needed with the buffer below, so reaching it is an error.
+        """
+        if not row.get('pack_fn'):
+            raise ValueError('message 0x%04x has no pack function (server->client only?)' % int(row['id']))
+        fn = int(row['pack_fn'], 16)
+        B = self.base
+
+        uc = Uc(UC_ARCH_X86, UC_MODE_64)
+        uc.mem_map(B, (len(self.image) + 0xFFF) & ~0xFFF)
+        uc.mem_write(B, self.image)
+        for region in (STACK, HEAP, DATA, RET):
+            uc.mem_map(region, REGION)
+        uc.mem_write(RET, b'\xcc')
+
+        room = 0x1000
+        uc.mem_write(PAYLOAD, b'\0' * room)
+        uc.mem_write(BUFOBJ + 0x18, struct.pack('<QQ', PAYLOAD + room, PAYLOAD))
+        uc.mem_write(READER, struct.pack('<QQQ', 0, BUFOBJ, 0))
+        uc.mem_write(OUT, bytes(struct_bytes) + b'\0' * 64)
+
+        def hook(uc, addr, _size, _user):
+            if addr == B + RVA_WRITER_SLOW_PATH:
+                raise OverflowError('writer slow path hit')
+
+        uc.hook_add(UC_HOOK_CODE, hook, begin=B + HOOK_WINDOW[0], end=B + HOOK_WINDOW[1])
+
+        #   void pack(Writer *rcx, MsgStruct *rdx)
+        rsp = STACK + 0x100000
+        uc.mem_write(rsp, struct.pack('<Q', RET))
+        uc.reg_write(UC_X86_REG_RSP, rsp)
+        uc.reg_write(UC_X86_REG_RCX, READER)
+        uc.reg_write(UC_X86_REG_RDX, OUT)
+        try:
+            uc.emu_start(fn, RET, count=MAX_INSTRUCTIONS)
+        except UcError as e:
+            raise RuntimeError('emulation fault at 0x%x: %s' % (uc.reg_read(UC_X86_REG_RIP), e))
+        if uc.reg_read(UC_X86_REG_RIP) != RET:
+            raise RuntimeError('pack did not return within %d instructions' % MAX_INSTRUCTIONS)
+
+        cur = struct.unpack('<Q', uc.mem_read(BUFOBJ + 0x20, 8))[0]
+        bit = struct.unpack('<Q', uc.mem_read(READER + 0x10, 8))[0]
+        bits = (cur - PAYLOAD) * 8 + bit
+        return {
+            'id': int(row['id']),
+            'name': row.get('nf_name', ''),
+            'pack_fn': row['pack_fn'],
+            'bits': bits,
+            'payload': bytes(uc.mem_read(PAYLOAD, (bits + 7) // 8)).hex(),
+        }
+
+
 def verdict(r):
     """(accepted?, reason) - the oracle's accept rule."""
     c, t = r['consumed_bits'], r['total_bits']
@@ -218,10 +284,24 @@ def main():
         os.path.join(here, 'message_table.csv'))
     ap.add_argument('--table', default=default_table)
     ap.add_argument('--batch', action='store_true')
+    ap.add_argument('--pack', metavar='STRUCT_HEX',
+                    help='client->server: run the pack function on this message struct and print '
+                         'the bytes it writes (JSON: bits, payload)')
     a = ap.parse_args()
 
     client = Client(a.exe)
     table = load_table(a.table)
+
+    if a.pack is not None:
+        try:
+            mid = int(a.msg_id, 16)
+            if mid not in table:
+                raise KeyError('unknown message id 0x%04x' % mid)
+            print(json.dumps(client.pack(table[mid], bytes.fromhex(a.pack))))
+        except Exception as e:
+            print('error: %s: %s' % (type(e).__name__, e))
+            return 2
+        return 0
 
     if a.batch:
         for line in sys.stdin:

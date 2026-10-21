@@ -72,6 +72,26 @@ defmodule BezgelorProtocol.ClientOracle do
     end
   end
 
+  @doc """
+  The client->server direction: run the client's pack function for `opcode` on `struct` (the
+  client's message struct, laid out as the decompiled pack function reads it) and return
+  `{:ok, payload, bits}`, the bytes the client sends, for a reader to decode. One short `oracle.py
+  --pack` process per call (not the pool: few tests need it).
+  """
+  def pack(opcode, struct) when is_atom(opcode) and is_binary(struct) do
+    id = opcode |> Opcode.to_integer() |> Integer.to_string(16)
+    args = ["-I", script(), exe(), id, "--pack", Base.encode16(struct), "--table", table()]
+
+    with {out, 0} <- System.cmd(python(), args, stderr_to_stdout: false),
+         line when is_binary(line) <- out |> String.split("\n", trim: true) |> List.last(),
+         {:ok, %{"payload" => hex, "bits" => bits}} <- Jason.decode(line) do
+      {:ok, Base.decode16!(hex, case: :mixed), bits}
+    else
+      {out, status} when is_integer(status) -> {:error, "oracle exited with #{status}: #{out}"}
+      other -> {:error, inspect(other)}
+    end
+  end
+
   @doc "Serialize a Writable packet struct to payload bytes the way handlers do."
   def encode(module, packet) do
     # Exactly what handlers do (no explicit flush), so encoding bugs show up here.

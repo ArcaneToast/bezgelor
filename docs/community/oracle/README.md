@@ -394,17 +394,20 @@ visible in the struct.
 
 1. **Messages registered in both directions (35).** The client's unpack can check bytes produced
    by your server's *writer* for that message, if you have one. It doesn't check your *reader*.
-2. **Emulate the client's pack function** to generate reference bytes for your reader. *Possible,
-   not implemented.* You would have to:
-   - lay out the client's input struct in memory yourself, from the decompiled pack function;
-   - build a writer object (*inferred* from the pack-side helper `0x1403360d0`: buffer object
-     at `+0x08`, whose `+0x18`/`+0x20` are the end and current pointers, and a bit offset at
-     `+0x10`);
-   - stub its slow path;
-   - collect the bytes written and feed them to your reader.
+2. **Emulate the client's pack function** to generate reference bytes for your reader.
+   `oracle.py <exe> <msg_id> --pack <struct_hex>` does this. It:
+   - takes the client's input struct, which you lay out from the decompiled pack function;
+   - builds a writer object: buffer object at `+0x08`, whose `+0x18`/`+0x20` are the end and
+     current pointers, and a bit offset at `+0x10` (verified from the pack functions and the
+     float writer `0x14006bd80`);
+   - gives it enough room that the slow path (`0x140336470`) is never needed, and stops if it is
+     reached;
+   - prints the bytes written (JSON `bits`, `payload`) for your reader to decode.
 
    The per-message work of describing the input struct is what makes this costlier than the
-   unpack direction, where the input is simply your bytes.
+   unpack direction, where the input is simply your bytes. Bezgelor's
+   `test/client_oracle/client_cast_packets_test.exs` uses it for ClientCastObjectiveAbility and
+   ClientMoveToCast.
 3. **Use the decompiled pack function as documentation** for your reader's layout. This is what
    Bezgelor does today. Then test your reader against bytes written to that layout.
 
@@ -682,6 +685,8 @@ to another build:
 | `0x140336d60` | Reader slow path | verified |
 | `0x1403374e0` | Message arena allocator `(arena, size) -> ptr` | verified |
 | `0x1403360d0` | Pack-side write helper (writer layout) | inferred |
+| `0x140336470` | Writer slow path (fewer than 64 bits of room) | verified (pack functions call it) |
+| `0x14006bd80` | Write-float helper `(writer, xmm1)` | verified |
 | `0x1403ec6a0` | Game-message handler switch (ids `0x61`-`0x972`, jump table `0x1403f1344`) | verified |
 
 Registration entry: struct size at `+0x08`, unpack function at `+0x20` (verified from the
