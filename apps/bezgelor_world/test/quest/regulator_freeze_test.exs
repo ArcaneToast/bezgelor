@@ -6,12 +6,16 @@ defmodule BezgelorWorld.Quest.RegulatorFreezeTest do
   by the ClientActivateUnitCast (dev.log.1: a 13 s hole in all zone output
   right after the cast at 21:15:31.410).
 
-  This measures the wall time the zone spends handling the activation
-  (LoreHooks, PlayerQuests for the type-14 checklist 8229 / the type-5
-  data-0 companion 12870, ScriptHooks.unit_used, hide_spent_unit), by timing
-  the activation cast plus a blocking `:sys.get_state` drain of the zone.
-  Anything near a second is the stall; the generous 1 s bound keeps the
-  test stable on a loaded box while still catching the reported freeze.
+  This measures the longest the zone goes without answering while it handles
+  the activation (LoreHooks, PlayerQuests for the type-14 checklist 8229 / the
+  type-5 data-0 companion 12870, ScriptHooks.unit_used, hide_spent_unit). The
+  activation is handled when the regulator's activate cast executes, its
+  Creature2 activateSpellCastTime (2 s) after the press, so the zone is probed
+  with a blocking `:sys.get_state` every 20 ms from the press until the
+  objective update arrives: the slowest probe is the longest stall, the
+  handling of the activation included. Anything near a second is the stall;
+  the generous 1 s bound keeps the test stable on a loaded box while still
+  catching the reported freeze.
 
   Objective 0 of 5573 (8524) is seeded complete: the checklist 8229 is
   sequential (flags 0x403) and waits for it, as the reporting player's
@@ -21,6 +25,7 @@ defmodule BezgelorWorld.Quest.RegulatorFreezeTest do
 
   alias BezgelorCore.{Entity, EntityId}
   alias BezgelorProtocol.PacketReader
+  alias BezgelorWorld.DayOne.Knowledge
   alias BezgelorWorld.Quest.MemoryStore
   alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
 
@@ -122,6 +127,32 @@ defmodule BezgelorWorld.Quest.RegulatorFreezeTest do
     {quest_id, index, completed}
   end
 
+  # Use `unit` and probe the zone every 20 ms until the activation's objective update is
+  # in the mailbox (left there for `objective_update/0`): the slowest probe, in us.
+  defp activation_stall(zone, guid, unit) do
+    :ok = Instance.activate_unit(zone, guid, unit, :cast)
+    deadline = System.monotonic_time(:millisecond) + Knowledge.activate_cast_time(@regulator) + 3_000
+    probe(zone_pid(zone), deadline, 0)
+  end
+
+  defp probe(pid, deadline, worst) do
+    {us, _} = :timer.tc(fn -> :sys.get_state(pid) end)
+    worst = max(worst, us)
+    {:messages, messages} = Process.info(self(), :messages)
+
+    cond do
+      Enum.any?(messages, &match?({:sent, :server_quest_objective_update, _}, &1)) ->
+        worst
+
+      System.monotonic_time(:millisecond) > deadline ->
+        flunk("no objective update for the regulator's activation")
+
+      true ->
+        Process.sleep(20)
+        probe(pid, deadline, worst)
+    end
+  end
+
   # Enter and let the zone's intro-cinematic packets (Crimson Isle's
   # on_add_to_map plays for a player without quest 5593) drain, so the
   # measured activations below time only the activation handling.
@@ -154,11 +185,9 @@ defmodule BezgelorWorld.Quest.RegulatorFreezeTest do
     regulator = spawn_creature(zone, @regulator, @regulator_pos, %{quest_checklist_idx: 0})
 
     # First disable: the type-14 checklist objective 8229 (TargetGroup 2541
-    # holds 24999) goes to 1/3. Timed: the cast plus the blocking drain of
-    # the zone's mailbox is the whole handle_cast.
-    {micros, :ok} = :timer.tc(fn -> Instance.activate_unit(zone, guid, regulator, :cast) end)
-    {drain_micros, _} = :timer.tc(fn -> :sys.get_state(zone_pid(zone)) end)
-    total = micros + drain_micros
+    # holds 24999) goes to 1/3. Timed: the longest the zone was unanswering
+    # from the press until the activation was handled.
+    total = activation_stall(zone, guid, regulator)
 
     assert total < 1_000_000,
            "activating a Power Regulator blocked the zone for #{total} us (bez-9w4)"
@@ -170,9 +199,7 @@ defmodule BezgelorWorld.Quest.RegulatorFreezeTest do
     # than one; the freeze came after one of them): still quick.
     other = spawn_creature(zone, @regulator, @regulator_pos, %{quest_checklist_idx: 1})
 
-    {micros2, :ok} = :timer.tc(fn -> Instance.activate_unit(zone, guid, other, :cast) end)
-    {drain2, _} = :timer.tc(fn -> :sys.get_state(zone_pid(zone)) end)
-    total2 = micros2 + drain2
+    total2 = activation_stall(zone, guid, other)
 
     assert total2 < 1_000_000,
            "the second regulator blocked the zone for #{total2} us (bez-9w4)"
@@ -185,9 +212,7 @@ defmodule BezgelorWorld.Quest.RegulatorFreezeTest do
     # Third disable: the checklist completes, the hidden companion 12870
     # completes with it (required objectives done) and the quest is Achieved.
     third = spawn_creature(zone, @regulator, @regulator_pos, %{quest_checklist_idx: 2})
-    {micros3, :ok} = :timer.tc(fn -> Instance.activate_unit(zone, guid, third, :cast) end)
-    {drain3, _} = :timer.tc(fn -> :sys.get_state(zone_pid(zone)) end)
-    total3 = micros3 + drain3
+    total3 = activation_stall(zone, guid, third)
 
     assert total3 < 1_000_000,
            "the third regulator blocked the zone for #{total3} us (bez-9w4)"

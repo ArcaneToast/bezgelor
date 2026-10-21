@@ -13,6 +13,7 @@ defmodule BezgelorWorld.Quest.AuditFixesTest do
 
   alias BezgelorCore.{Entity, EntityId}
   alias BezgelorProtocol.{ClientOracle, PacketReader}
+  alias BezgelorWorld.DayOne.Knowledge
   alias BezgelorWorld.Quest.MemoryStore
   alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
 
@@ -96,8 +97,8 @@ defmodule BezgelorWorld.Quest.AuditFixesTest do
         reset: nil
       })
 
-  defp objective_update do
-    assert_receive {:sent, :server_quest_objective_update, data}, 1_000
+  defp objective_update(timeout \\ 1_000) do
+    assert_receive {:sent, :server_quest_objective_update, data}, timeout
     if ClientOracle.available?(), do: assert(:ok = ClientOracle.accepts?(:server_quest_objective_update, data))
     {:ok, quest_id, r} = PacketReader.read_bits(PacketReader.new(data), 15)
     {:ok, index, r} = PacketReader.read_uint32(r)
@@ -127,8 +128,9 @@ defmodule BezgelorWorld.Quest.AuditFixesTest do
     Instance.activate_unit(zone, guid, crate, :plain)
     refute_receive {:sent, :server_quest_objective_update, _}, 300
 
+    # (The cast takes the crate's Creature2 activateSpellCastTime.)
     Instance.activate_unit(zone, guid, crate, :cast)
-    assert {3741, 0, 1} = objective_update()
+    assert {3741, 0, 1} = objective_update(Knowledge.activate_cast_time(12919) + 1_000)
   end
 
   test "pressing F on a unit with no activation prompt (a training dummy) credits nothing", %{zone: zone} do
@@ -157,8 +159,9 @@ defmodule BezgelorWorld.Quest.AuditFixesTest do
 
     for {creature_id, signal, defence} <- [{36175, 0, 1}, {36181, 2, 3}, {36182, 4, 5}] do
       beacon = spawn_creature(zone, creature_id, @beacon_pos, %{entity_type: 10})
+      # (The cast takes the beacon's Creature2 activateSpellCastTime.)
       Instance.activate_unit(zone, guid, beacon, :cast)
-      assert {6995, ^signal, 1} = objective_update()
+      assert {6995, ^signal, 1} = objective_update(Knowledge.activate_cast_time(creature_id) + 1_000)
       assert {6995, ^defence, 1} = objective_update()
     end
 
