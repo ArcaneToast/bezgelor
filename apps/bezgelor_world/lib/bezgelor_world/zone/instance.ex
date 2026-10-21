@@ -1955,7 +1955,8 @@ defmodule BezgelorWorld.Zone.Instance do
       mount: nil,
       # On a taxi flight: the taxi it rides (BezgelorWorld.Zone.TaxiVehicle).
       taxi: nil,
-      # Seated in a world vehicle: %{guid, seat_type, seat_position} (Zone.VehicleSeats).
+      # Seated in a world vehicle: %{guid, seat_type, seat_position, ride} (Zone.VehicleSeats;
+      # ride: the timer ref that ends a Taxi's ride, else nil).
       vehicle: nil,
       # Its vanity pet (BezgelorWorld.Zone.VanityPets), if one is out.
       vanity_pet: nil,
@@ -2600,6 +2601,15 @@ defmodule BezgelorWorld.Zone.Instance do
 
   def handle_info({:taxi_off, guid, taxi_guid}, state),
     do: {:noreply, taxi_off(state, guid, taxi_guid)}
+
+  # A Taxi world vehicle's ride is over (`seat_on_vehicle/5`): its rider gets down, unless they
+  # already left it (logout, another ride).
+  def handle_info({:vehicle_ride_over, guid, unit_id, ride}, state) do
+    case state.player_info[guid] do
+      %{vehicle: %{guid: ^unit_id, ride: ^ride}} -> {:noreply, leave_vehicle(state, guid)}
+      _ -> {:noreply, state}
+    end
+  end
 
   def handle_info({:taxi_vanish, taxi_guid}, state) do
     send_mount_outbound(state, nil, TaxiVehicle.vanish(taxi_guid))
@@ -5338,7 +5348,7 @@ defmodule BezgelorWorld.Zone.Instance do
          passengers = Map.get(creature, :passengers) || [],
          {seat_type, seat_position} = seat <- VehicleSeats.seat(vehicle, passengers, seat_type, seat_position) do
       state = dismount_player(state, guid)
-      send_mount_outbound(state, guid, VehicleSeats.board(unit_id, guid, seat))
+      send_mount_outbound(state, guid, VehicleSeats.board(vehicle, unit_id, guid, seat))
       passenger = %{seat_type: seat_type, seat_position: seat_position, unit_id: guid}
       seated = %{entity | position: at, rotation: vehicle_entity.rotation || entity.rotation}
 
@@ -5349,7 +5359,13 @@ defmodule BezgelorWorld.Zone.Instance do
           entities: Map.put(state.entities, guid, seated)
       }
 
-      seat_info = %{guid: unit_id, seat_type: seat_type, seat_position: seat_position}
+      # A Taxi's client has no exit (0x14039e400): the ride ends here (:vehicle_ride_over).
+      ride = if VehicleSeats.taxi?(vehicle), do: make_ref()
+
+      if ride,
+        do: Process.send_after(self(), {:vehicle_ride_over, guid, unit_id, ride}, VehicleSeats.ride_ms())
+
+      seat_info = %{guid: unit_id, seat_type: seat_type, seat_position: seat_position, ride: ride}
       state = put_in(state.player_info[guid], Map.put(state.player_info[guid], :vehicle, seat_info))
       Logger.info("Player #{guid} boarded vehicle #{unit_id} (creature #{creature_id}, seat #{seat_type}/#{seat_position})")
       unit_activated(state, guid, unit_id)
@@ -5360,7 +5376,8 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
-  # ClientVehicleDisembark in a world vehicle: the player gets down where it stands and has its
+  # ClientVehicleDisembark in a world vehicle (a Vehicle's exit; a Taxi's client never sends it)
+  # or the end of a Taxi ride (:vehicle_ride_over): the player gets down where it stands and has its
   # movement back; the vehicle stays, and a vehicle that has nothing left for them goes from
   # their view as a used unit does.
   defp leave_vehicle(state, guid) do

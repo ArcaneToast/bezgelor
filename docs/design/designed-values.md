@@ -1416,12 +1416,25 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   is created as that EntityType with its UnitVehicle, so the client offers to
   board it; ClientVehicleBoard (0x01B0) within its range (its activate spell's,
   else 5 m, and 2 m of slack) seats the player in the seat asked for, or with
-  the client's 3 in the first free one in the client's own order (pilot,
-  passenger, gunner), and counts as an activation of the unit (SucceedCSI 6972
-  "Get in the Stinger", the tours' "Hop on ..." ActivateEntity objectives);
-  the unit stays put and the player has no movement control; the vehicle's exit
-  (ClientVehicleDisembark) puts them down at the vehicle with control back, and
-  hides it as a used unit when nothing is left for them. Basis: the client's
+  the client's 3 in the first free one (a Vehicle: the client's own order,
+  pilot, passenger, gunner; a Taxi: passenger first), and counts as an
+  activation of the unit (SucceedCSI 6972 "Get in the Stinger", the tours' "Hop
+  on ..." ActivateEntity objectives); the unit stays put. In a Taxi the
+  player's movement control is taken before the seat (ServerMovementControlRemove)
+  and the server sets them down after **5 s** (`world_vehicle_ride_ms`); a
+  Vehicle's exit (ClientVehicleDisembark) does the same at once: down at the
+  vehicle, off the platform, out of the seat, control back, and the vehicle,
+  a world unit, stays; it is hidden as a used unit when nothing is left for
+  them. The client never sends ClientVehicleDisembark from a Taxi: 0x14039e400,
+  which `GameLib.Disembark` (0x1406f73c0) and the actions that leave a vehicle
+  call, returns for a vehicle of EntityType 9 (`cmp [unit+0x80], 9` at
+  0x14039e45e); `CanDisembarkVehicle` (0x140702890) still offers the exit.
+  Every quest vehicle spawned in 1-15 is a Taxi (the Stinger 20169, the Fire
+  Suppressor 30875, the Hoverbikes 34026 and 34027, the tour Grinders and Hot
+  Rods 69653-69655, 69795, 69796); seated as the Stinger's pilot with their own
+  movement, an owner walked off while the client kept its camera on the
+  Stinger (2026-10-21). The passenger-first order for a Taxi and the 5 s ride
+  are ours (retail's ride flew a route the client tables don't hold). Basis: the client's
   activation table (0x140c48150) entry 27 "Vehicle" is set for a vehicle unit
   with a free seat (0x140479560, 0x14047b5c0) and sends 0x01B0 (0x14039e260:
   unit id, seat type 3, seat position 0; pack 0x140089250); it comes before
@@ -1434,8 +1447,8 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   player a route to 10 objectives that had none (6972; 4668 of 3617; the tours
   9899, 9900, 9903, 9904) and changes the route of 9 more (6673, 6805, 6997,
   7055, 9898) from an activation to boarding. Where: `zone/vehicle_seats.ex`,
-  `zone/creatures.ex`, `zone/instance.ex` `seat_on_vehicle/5`, `leave_vehicle/2`.
-  Status: designed, client check pending.
+  `zone/creatures.ex`, `zone/instance.ex` `seat_on_vehicle/5`, `leave_vehicle/2`,
+  `:vehicle_ride_over`. Status: designed, client check pending.
 - **A datacube's objectives count when it is pressed** (bez-c57): a unit with a
   `datacubeId` or `datacubeVolumeId` and no activate spell is used with
   ClientActivateUnit like a unit with a prompt (`ObjectiveRules.spell_less?/1`):

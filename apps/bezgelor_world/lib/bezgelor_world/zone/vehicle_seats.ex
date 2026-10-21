@@ -20,18 +20,34 @@ defmodule BezgelorWorld.Zone.VehicleSeats do
   UnitVehicle (ServerEntityCreate unpack 0x140096750); sent as a plain NonPlayer unit, the
   Stinger (no activate spell, no prompt) offers nothing at all.
 
+  **Getting out.** The client's exit (`GameLib.Disembark`, 0x1406f73c0, and the actions that
+  leave a vehicle first, all through 0x14039e400) sends ClientVehicleDisembark (**0x01AF**, no
+  fields; pack 0x140001ba0) only when the player sits in a vehicle unit that is **not** an
+  EntityType 9 (Taxi) (`cmp [vehicle+0x80], 9`, 0x14039e45e), not of UnitVehicle type 7
+  (0x14039e1a0), at most once in 3 s. `CanDisembarkVehicle` (0x140702890) still says yes for
+  a taxi, so the exit is offered and does nothing. Every quest vehicle spawned in the 1-15
+  zones is a Taxi (the Stinger, the Fire Suppressor, the Hoverbikes, the tour Grinders and Hot
+  Rods): their riders can't get out by themselves, the server sets them down, as a taxi
+  flight's landing does.
+
   **What the server does here** (designed; docs/design/designed-values.md, Quests):
 
     * a spawn whose Creature2 is a Vehicle or Taxi (CreationTypeEnum 3 or 9) with a UnitVehicle
       that has a seat is created as that EntityType with its `unit_vehicle_id` (`mark/2`);
-    * ClientVehicleBoard on it seats the player (`seat/3`: the seat type asked for, or with 3
-      the first free one in the client's own order: pilot, passenger, gunner) by the passenger
-      path the mounts and taxis share (`BezgelorWorld.Zone.Vehicles`), with no movement control:
-      the unit stays where it stands;
+    * ClientVehicleBoard on it seats the player (`seat/4`: the seat type asked for, or with 3
+      the first free one: in a Vehicle in the client's own order, pilot, passenger, gunner; in a
+      Taxi, which the server drives, passenger first, as on a flight-path taxi) by the passenger
+      path the mounts and taxis share (`BezgelorWorld.Zone.Vehicles`); the unit stays where it
+      stands;
+    * in a Taxi the player's movement control is taken first (ServerMovementControlRemove, as a
+      taxi flight does), so its client neither walks the seated unit away nor ignores the
+      server's SetPlatform for it, and after `ride_ms/0` the server sets the player down
+      (`leave/4`);
     * boarding is using the unit: its quest and path objectives count as an activation does
       (SucceedCSI 6972 "Get in the Stinger");
-    * ClientVehicleDisembark (the vehicle's exit) puts the player down beside it and gives its
-      movement back (`leave/4`), as a taxi's landing does.
+    * ClientVehicleDisembark (a Vehicle's exit) or the end of a Taxi ride puts the player down
+      at the vehicle and gives its movement back (`leave/4`), as a taxi's landing does; the
+      vehicle, a world unit, stays.
 
   Retail flew some of these (the Stinger to Tempest Refuge, a Hoverbike along Wayfarer's
   Passage); the client tables hold no route for them, so nothing moves yet.
@@ -39,12 +55,18 @@ defmodule BezgelorWorld.Zone.VehicleSeats do
 
   alias BezgelorData.Store
 
-  alias BezgelorProtocol.Packets.World.{ServerEntityCommand, ServerMovementControl}
+  alias BezgelorProtocol.Packets.World.{
+    ServerEntityCommand,
+    ServerMovementControl,
+    ServerMovementControlRemove
+  }
+
   alias BezgelorProtocol.TaxiFlight
   alias BezgelorWorld.Zone.Vehicles
 
   # Creature2 CreationTypeEnum = EntityType: Vehicle 3, Taxi 9.
   @vehicle_types [3, 9]
+  @taxi 9
   # VehicleSeatType: Pilot 0, Passenger 1, Gunner 2; ClientVehicleBoard's 3 asks for any.
   @any_seat 3
   @seat_counts [{0, :numberPilots}, {1, :numberPassengers}, {2, :numberGunners}]
@@ -53,6 +75,9 @@ defmodule BezgelorWorld.Zone.VehicleSeats do
   # activate spell's maximum, else 5 m (0x140b79ff8). Movement updates lag, so a little more.
   @board_range 5.0
   @range_slack 2.0
+
+  # How long a Taxi's rider sits before the server sets them down (no route: it doesn't move).
+  @ride_ms 5_000
 
   @type vehicle :: %{
           entity_type: 3 | 9,
@@ -112,12 +137,18 @@ defmodule BezgelorWorld.Zone.VehicleSeats do
   The seat a player boarding gets, as `{seat_type, seat_position}`, or nil when it is taken
   (or the vehicle has no seat of that type): `requested_type` 0-2 asks for that type
   (`requested_position` within it when free, else its first free one), 3 for the first free
-  seat of any type, pilot first.
+  seat of any type: pilot first in a Vehicle (the client's own order, 0x14047b5c0), passenger
+  first in a Taxi, which the server drives.
   """
   @spec seat(vehicle(), [passenger()], non_neg_integer(), non_neg_integer()) ::
           {0..2, non_neg_integer()} | nil
-  def seat(%{seats: seats}, passengers, requested_type, requested_position \\ 0) do
-    types = if requested_type == @any_seat, do: [0, 1, 2], else: [requested_type]
+  def seat(%{seats: seats} = vehicle, passengers, requested_type, requested_position \\ 0) do
+    types =
+      cond do
+        requested_type != @any_seat -> [requested_type]
+        taxi?(vehicle) -> [1, 0, 2]
+        true -> [0, 1, 2]
+      end
 
     Enum.find_value(types, fn type ->
       taken = for %{seat_type: ^type, seat_position: p} <- passengers, into: MapSet.new(), do: p
@@ -130,6 +161,20 @@ defmodule BezgelorWorld.Zone.VehicleSeats do
       end
     end)
   end
+
+  @doc """
+  Is the vehicle a Taxi (EntityType 9)? Its client never sends ClientVehicleDisembark
+  (0x14039e400), so the server ends the ride (`ride_ms/0`).
+  """
+  @spec taxi?(vehicle()) :: boolean()
+  def taxi?(%{entity_type: type}), do: type == @taxi
+
+  @doc """
+  How long a Taxi's rider sits before the server sets them down (config
+  `world_vehicle_ride_ms`; designed: these vehicles have no route, so it stands still).
+  """
+  @spec ride_ms() :: non_neg_integer()
+  def ride_ms, do: Application.get_env(:bezgelor_world, :world_vehicle_ride_ms, @ride_ms)
 
   @doc """
   The range within which ClientVehicleBoard is accepted for Creature2 `creature_id`: its
@@ -150,13 +195,16 @@ defmodule BezgelorWorld.Zone.VehicleSeats do
   end
 
   @doc """
-  The packets that seat `player` on the world vehicle `vehicle_guid` (`Zone.Vehicles.board/5`,
-  no movement control).
+  The packets that seat `player` on the world vehicle `vehicle_guid` (`Zone.Vehicles.board/5`).
+  In a Taxi (`taxi?/1`) the player's movement control goes first: the server moves the seated
+  unit until `leave/4` gives it back.
   """
-  @spec board(non_neg_integer(), non_neg_integer(), {0..2, non_neg_integer()}) ::
+  @spec board(vehicle(), non_neg_integer(), non_neg_integer(), {0..2, non_neg_integer()}) ::
           Vehicles.outbound()
-  def board(vehicle_guid, player, {seat_type, seat_position}),
-    do: Vehicles.board(vehicle_guid, player, seat_type, seat_position)
+  def board(vehicle, vehicle_guid, player, {seat_type, seat_position}) do
+    control = if taxi?(vehicle), do: [{:player, %ServerMovementControlRemove{}}], else: []
+    control ++ Vehicles.board(vehicle_guid, player, seat_type, seat_position)
+  end
 
   @doc """
   The packets that take `player` off the world vehicle `vehicle_guid`, which stays: off the
