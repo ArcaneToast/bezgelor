@@ -1541,17 +1541,22 @@ defmodule BezgelorWorld.Spell.Caster do
   end
 
   @doc """
-  The caster moved. A cast still in its cast time is cancelled (NexusForever
-  cancels every cast with CastTime > 0 on movement, with
-  ServerSpellInterrupted1); a channel or multiphase cast only when the spell
-  is interrupted by movement (Spell4 propertyFlags 0x40, the client's
-  Spell:IsMovingInterrupted, "Stationary").
+  The caster moved. Only a cast whose spell is interrupted by movement (Spell4
+  propertyFlags 0x40, the client's Spell:IsMovingInterrupted) is cancelled, with
+  ServerSpellInterrupted1 CasterMovement: a single cast still in its cast time,
+  or a channel or multiphase cast. That is the client's own label: its tooltip
+  calls such a spell "Stationary" and every other spell with a cast time
+  "Mobile" (ToolTips.lua, "Mobility"), so a Mobile cast goes on while the caster
+  moves (bez-i8x, the owner's decision; NexusForever cancels every cast with a
+  cast time). A unit's activate spell follows its own flag (the unit's Creature2
+  overrides carry no movement rule); a ClientSideInteraction window keeps its
+  own rules (the client fails it).
 
-  With `motion` (`{now, from, to}`), either kind is kept through movement in its
-  first `stationary_grace_ms/0` and through drift within `stationary_drift_m/0`
-  (horizontal) of where the caster stood when the grace ended: a press made while
-  running goes off (bez-vzd for the channels, bez-i8x for cast-time casts). Without
-  `motion` any movement cancels.
+  With `motion` (`{now, from, to}`), a Stationary cast is kept through movement
+  in its first `stationary_grace_ms/0` and through drift within
+  `stationary_drift_m/0` (horizontal) of where the caster stood when the grace
+  ended: a press made while running goes off (bez-vzd). Without `motion` any
+  movement cancels it.
   """
   @spec moved(t(), non_neg_integer() | nil, motion() | nil) :: {t(), [action()]}
   def moved(%__MODULE__{} = caster, guid \\ nil, motion \\ nil) do
@@ -1565,14 +1570,8 @@ defmodule BezgelorWorld.Spell.Caster do
     cancelled = for {_, id, cast} <- cancelled, do: {id, cast}
     kept = for {_, id, cast} <- kept, do: {id, cast}
 
-    for {id, cast} <- cancelled do
-      why =
-        if Map.get(cast, :kind, :single) == :single,
-          do: "the caster moved during its cast time",
-          else: "the caster moved and the spell is interrupted by movement (propertyFlags 0x40)"
-
-      log_ended(guid, id, cast, why)
-    end
+    for {id, cast} <- cancelled,
+        do: log_ended(guid, id, cast, "the caster moved and the spell is interrupted by movement (propertyFlags 0x40)")
 
     actions =
       Enum.map(cancelled, fn {id, _cast} -> interrupted(id, @cast_result_caster_movement) end)
@@ -1580,22 +1579,26 @@ defmodule BezgelorWorld.Spell.Caster do
     release_parents(%{caster | pending: Map.new(kept)}, Enum.map(cancelled, &elem(&1, 1)), actions)
   end
 
-  # Which pending casts movement interrupts: a single cast still in its cast time, and a
-  # channel or multiphase cast whose spell has propertyFlags 0x40 ("Stationary").
+  # Which pending casts movement interrupts: those whose spell has propertyFlags 0x40
+  # ("Stationary"), a single cast only while it is still in its cast time (the wait for an
+  # instant's effect delay is not a cast bar). A unit's activate spell (its cast time may be
+  # the unit's) reads the spell's flag: the client's per-unit record (0x140561040) has the
+  # cast time, text, ranges and visual group, no movement rule. A ClientSideInteraction
+  # window still open waits for the client's answer, which fails it when the player strays.
   defp interrupted_by_movement?(cast) do
-    case Map.get(cast, :kind, :single) do
-      :single -> cast.spell4.cast_time > 0
-      _ -> CastMethod.moving_interrupted?(cast.spell4)
+    cond do
+      Map.get(cast, :csi) == :waiting -> false
+      not CastMethod.moving_interrupted?(cast.spell4) -> false
+      Map.get(cast, :kind, :single) == :single -> cast.spell4.cast_time > 0
+      true -> true
     end
   end
 
-  # A cast that movement interrupts, pressed while running, goes off (the owner's call:
-  # bez-vzd for the stationary channels, bez-i8x for cast-time casts, where the movement
-  # packet of the player's own stopping came about 100 ms after the press and cancelled
-  # it). Movement in the first `stationary_grace_ms` of the cast doesn't cancel it (the run
-  # the player was in and its stopping), nor does drift that keeps the caster within
-  # `stationary_drift_m` (horizontally) of where it stood when the grace ended. Without
-  # `motion` (no clock or positions) any movement cancels, as before.
+  # A Stationary cast pressed while running goes off (bez-vzd, the owner's call): movement
+  # in the first `stationary_grace_ms` of the cast doesn't cancel it (the run the player was
+  # in and its stopping), nor does drift that keeps the caster within `stationary_drift_m`
+  # (horizontally) of where it stood when the grace ended. Without `motion` (no clock or
+  # positions) any movement cancels, as before.
   defp grace_moved(id, cast, nil), do: {:cancel, id, cast}
 
   defp grace_moved(id, cast, {now, from, to}) do
@@ -1617,12 +1620,12 @@ defmodule BezgelorWorld.Spell.Caster do
   @stationary_grace_ms 1_000
   @stationary_drift_m 1.0
 
-  @doc "Ms after a cast movement interrupts starts during which movement doesn't cancel it."
+  @doc "Ms after a Stationary (0x40) cast starts during which movement doesn't cancel it."
   @spec stationary_grace_ms() :: non_neg_integer()
   def stationary_grace_ms,
     do: Application.get_env(:bezgelor_world, :stationary_cast_grace_ms, @stationary_grace_ms)
 
-  @doc "Horizontal metres the caster of a cast movement interrupts may drift after the grace."
+  @doc "Horizontal metres a Stationary (0x40) cast's caster may drift after the grace."
   @spec stationary_drift_m() :: number()
   def stationary_drift_m,
     do: Application.get_env(:bezgelor_world, :stationary_cast_drift_m, @stationary_drift_m)

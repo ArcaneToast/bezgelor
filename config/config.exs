@@ -138,8 +138,8 @@ config :bezgelor_world,
   # spell object the client made when it sent the cast (docs/research/2026-10-14-spell-lifecycle.md).
   # false: ServerSpellStart, as NexusForever (the client then keeps its own object unbound).
   confirm_own_casts: true,
-  # A cast that movement interrupts (a cast-time cast, or a channel or multiphase cast with
-  # Spell4 propertyFlags 0x40) pressed while running goes off: movement in its first
+  # Movement cancels only a Stationary cast (Spell4 propertyFlags 0x40; the client's tooltip
+  # calls every other cast "Mobile"). One pressed while running goes off: movement in its first
   # stationary_cast_grace_ms doesn't cancel it, nor does drift within stationary_cast_drift_m
   # (horizontal) of where the caster stood when the grace ended.
   # Designed, to tune (docs/design/designed-values.md, Spells).

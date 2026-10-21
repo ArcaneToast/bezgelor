@@ -3226,7 +3226,7 @@ defmodule BezgelorWorld.DayOne.Bot do
 
       true ->
         target = c.entity.position
-        # Only move when the target got away (moving cancels a cast).
+        # Only move when the target got away (moving cancels a Stationary, 0x40, cast).
         s =
           if Knowledge.distance(s.position, target) > 4.5,
             do: move_to(s, near(target, s.position, 2.5), target),

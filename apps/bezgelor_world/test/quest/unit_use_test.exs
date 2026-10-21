@@ -8,7 +8,7 @@ defmodule BezgelorWorld.Quest.UnitUseTest do
   use BezgelorDb.DataCase
 
   alias BezgelorCore.{Entity, EntityId}
-  alias BezgelorProtocol.{Connection, CreatureView}
+  alias BezgelorProtocol.{Connection, CreatureView, PacketReader}
   alias BezgelorWorld.CreatureManager
   alias BezgelorWorld.Quest.{DbStore, Info, MemoryStore, QuestLog, Relations}
   alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
@@ -135,9 +135,10 @@ defmodule BezgelorWorld.Quest.UnitUseTest do
   end
 
   describe "credit when the activation succeeds" do
-    # Creature 73419, the Hoverboard Projector: its activate spell 86744 is a 1500 ms cast.
-    # Quest 10532's third objective (SucceedCSI, 73419) follows two finished steps.
-    test "the objective credits after the cast completes, and a cast the player's movement cancels credits nothing",
+    # Creature 73419, the Hoverboard Projector: its activate spell 86744 is a 1500 ms cast
+    # without propertyFlags 0x40 ("Mobile"). Quest 10532's third objective (SucceedCSI,
+    # 73419) follows two finished steps.
+    test "the objective credits after the cast completes; moving during a Mobile cast doesn't stop it",
          %{zone: zone, w: w} do
       save(10_532, [1, 1, 0, 0, 0])
       projector = spawn_creature(w, 73_419, @pos)
@@ -147,15 +148,36 @@ defmodule BezgelorWorld.Quest.UnitUseTest do
       Process.sleep(300)
       # Nothing yet: the spell is still casting.
       assert quest(10_532).objectives == [1, 1, 0, 0, 0]
-      # A real move after the cast's first-second grace (bez-i8x), before it ends.
+      # A real move after the first second, before the cast ends (bez-i8x: movement cancels
+      # only a Stationary cast).
       Process.sleep(850)
       Instance.player_moved(zone, guid, at(3), nil)
-      Process.sleep(1_200)
-      assert quest(10_532).objectives == [1, 1, 0, 0, 0]
+      assert eventually(fn -> Enum.at(quest(10_532).objectives, 2) == 1 end, 2_000)
+    end
+
+    # Creature 12537, a Captive Exile of quest 3781 (Northern Wilds, ActivateEntity x3 on
+    # target group 2143): its activate spell 34512 has propertyFlags 0x40 ("Stationary") and
+    # the unit's activateSpellCastTime is 1500 ms. A real move after the grace cancels the
+    # cast (CasterMovement) and nothing counts; standing still, the next use counts.
+    test "a Stationary activate cast that the player's movement cancels credits nothing", %{zone: zone, w: w} do
+      assert 2143 in Relations.target_groups(12_537)
+      assert BezgelorWorld.Spell.CastMethod.moving_interrupted?(%{id: 34_512})
+      save(3781, [0])
+      captive = spawn_creature(w, 12_537, at(1))
+      guid = enter(zone, connection())
+
+      Instance.activate_unit(zone, guid, captive, :cast, 77)
+      Process.sleep(1_150)
+      Instance.player_moved(zone, guid, at(-3), nil)
+      assert_receive {:sent, :server_spell_interrupted1, data}, 1_000
+      {:ok, _cast_id, r} = data |> PacketReader.new() |> PacketReader.read_uint32()
+      assert {:ok, 0x22, _} = PacketReader.read_bits(r, 9)
+      Process.sleep(800)
+      assert quest(3781).objectives == [0]
 
       Instance.player_moved(zone, guid, @pos, nil)
-      Instance.activate_unit(zone, guid, projector, :cast, 78)
-      assert eventually(fn -> Enum.at(quest(10_532).objectives, 2) == 1 end, 4_000)
+      Instance.activate_unit(zone, guid, captive, :cast, 78)
+      assert eventually(fn -> quest(3781).objectives == [1] end, 4_000)
     end
   end
 

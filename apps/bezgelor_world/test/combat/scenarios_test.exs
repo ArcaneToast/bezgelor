@@ -237,7 +237,10 @@ defmodule BezgelorWorld.Combat.ScenariosTest do
 
   # -- casting while moving -----------------------------------------------------------
 
-  test "moving interrupts a cast with a cast time, not an instant", ctx do
+  # bez-i8x (the owner's decision): movement cancels only a Stationary cast (propertyFlags
+  # 0x40). Telekinetic Strike (19102, 1.25 s, the Esper's first ability) has none: the
+  # client's tooltip calls it "Mobile", and it goes on while the Esper moves.
+  test "a Mobile cast-time ability goes on through a 5 m move and fires, as an instant does", ctx do
     yaw = 0.0
     player = enter_player(ctx.zone, 5, class: 3, level: 15, position: @pos, yaw: yaw, health: 1_000_000)
     creature = spawn_creature(ctx.world_id, ahead(@pos, yaw, 10.0), health: 1_000_000)
@@ -245,14 +248,18 @@ defmodule BezgelorWorld.Combat.ScenariosTest do
     flush_sent()
     cast(ctx.zone, player, @telekinetic_strike, creature)
     cast_id = eventually(fn -> first_cast(collect(100, 5)) end, 2_000)
+    pending = zone_state(ctx.zone).player_info[player].caster.pending[cast_id]
+    refute BezgelorWorld.Spell.CastMethod.moving_interrupted?(pending.spell4)
 
-    # A real move after the first second's grace (bez-i8x), before the 1.25 s cast ends.
-    started = zone_state(ctx.zone).player_info[player].caster.pending[cast_id].started_at
-    Process.sleep(max(started + 1_050 - System.monotonic_time(:millisecond), 0))
-    move(ctx.zone, player, ahead(@pos, yaw, 3.0), yaw)
+    # A 5 m move mid-cast, after the first second, before the 1.25 s cast ends.
+    Process.sleep(max(pending.started_at + 1_050 - System.monotonic_time(:millisecond), 0))
+    move(ctx.zone, player, ahead(@pos, yaw, 2.5), yaw)
+    move(ctx.zone, player, ahead(@pos, yaw, 5.0), yaw)
 
-    results = for {:server_spell_interrupted1, d} <- collect(1_500, 5), do: interrupted(d)
-    assert {cast_id, 0x22} in results, "no CasterMovement interrupt: #{inspect(results)}"
+    packets = collect(1_500, 5)
+    refute Enum.any?(packets, &match?({:server_spell_interrupted1, _}, &1))
+    assert Enum.any?(packets, &match?({:server_spell_go, _}, &1))
+    move(ctx.zone, player, @pos, yaw)
 
     # Turning on the spot (rotation only) doesn't interrupt.
     Process.sleep(1_300)

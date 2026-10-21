@@ -218,6 +218,21 @@ defmodule BezgelorWorld.Spell.CasterTest do
       refute Caster.casting?(caster)
     end
 
+    # An open window keeps its own rules: the client fails it when the player strays, so the
+    # caster's movement doesn't cancel it, even for a Stationary (0x40) spell with a cast time.
+    test "movement doesn't cancel an open window, even a Stationary one's" do
+      # Spell4 27522 "Restarting Generator CSI #1" (Q4955): 3 s, propertyFlags 0x40.
+      generator = %{spell4_id: 27_522, target_id: 77, user_initiated: false, activate_unit: 77}
+      assert BezgelorWorld.Spell.CastMethod.moving_interrupted?(%{id: 27_522})
+      {caster, actions} = Caster.cast(Caster.new(), generator, @unit, 0)
+      {:schedule, 120_000, id} = List.last(actions)
+
+      assert {caster, []} = Caster.moved(caster)
+      {caster, [{:schedule, _, ^id}]} = Caster.client_side_interaction(caster, id, :started, @unit, 10)
+      assert {caster, []} = Caster.moved(caster, nil, {2_000, {1.0, 2.0, 3.0}, {6.0, 2.0, 3.0}})
+      assert Map.has_key?(caster.pending, id)
+    end
+
     test "Construct the Moodie Fear Fetish (34608, ClientSideInteraction 345): 20 s after its start" do
       # RapidTappingInverse (interactionType 7) starts as it opens; the client fails it
       # itself once the row's duration (20 000 ms) has passed since the start (0x1407799e0).
@@ -259,12 +274,31 @@ defmodule BezgelorWorld.Spell.CasterTest do
       assert [{:unit_activated, ^guid, 77}] = Enum.filter(actions, &match?({:unit_activated, _, _}, &1))
     end
 
-    test "an activate cast that the caster's movement cancels credits nothing" do
-      # Spell4 86744 (Hoverboard Projector): a 1500 ms cast.
-      {caster, id} = run(86_744)
+    # bez-i8x: movement cancels an activate cast only when its spell is Stationary
+    # (propertyFlags 0x40); the unit's overrides carry no movement rule.
+    test "a Stationary activate cast that the caster's movement cancels credits nothing" do
+      # Creature 12537 (Q3781's Captive Exile, Northern Wilds): spell 34512 (Generic Quest
+      # Spell (1817) + Busy, propertyFlags 0x40268), the unit's activateSpellCastTime 1500 ms.
+      assert BezgelorWorld.Spell.CastMethod.moving_interrupted?(%{id: 34_512})
+      request = Map.put(activation(34_512), :activate_cast_time, 1_500)
+      {caster, actions} = Caster.cast(Caster.new(), request, @player, 0)
+      {_, _, id} = List.last(actions)
+
       {caster, actions} = Caster.moved(caster)
-      assert [{:to_caster, :server_spell_interrupted1, _}] = actions
+      assert [{:to_caster, :server_spell_interrupted1, payload}] = actions
+      assert payload == encode_interrupted(id, 0x22)
       assert {_, []} = Caster.execute(caster, id, @player, 1_500, @act_world)
+    end
+
+    test "a Mobile activate cast goes on through movement and credits" do
+      # Spell4 86744 (Hoverboard Projector): a 1500 ms cast without 0x40.
+      refute BezgelorWorld.Spell.CastMethod.moving_interrupted?(%{id: 86_744})
+      {caster, id} = run(86_744)
+      assert {caster, []} = Caster.moved(caster)
+      assert {caster, []} = Caster.moved(caster, nil, {1_200, {1.0, 2.0, 3.0}, {6.0, 2.0, 3.0}})
+
+      {_, actions} = Caster.execute(caster, id, @player, 1_500, @act_world)
+      assert {:unit_activated, @player.guid, 77} in actions
     end
 
     test "a re-press of the unit replaces the cast in flight, so it credits once" do
@@ -359,22 +393,43 @@ defmodule BezgelorWorld.Spell.CasterTest do
     end
   end
 
-  test "moving cancels a cast with a cast time" do
-    # (A normal cast: ClientSideInteraction spells, castMethod 5, wait for the client instead.)
-    spell =
-      Store.list(:spells)
-      |> Enum.find(&(&1.cast_time > 0 and &1.tier_index == 1 and BezgelorWorld.Spell.CastMethod.of(&1) == 0))
+  # bez-i8x (the owner's decision): movement cancels a cast only when its spell is
+  # Stationary (Spell4Casting propertyFlags 0x40, the client's Spell:IsMovingInterrupted);
+  # the client's tooltip calls every other cast "Mobile". Spell 4450 ("Activate - q2436 and
+  # q2437") is a 2 s Normal cast with 0x40; the Esper's Telekinetic Strike (19102, 1.25 s)
+  # has none.
+  @stationary_cast 4450
+  @telekinetic_strike 19102
+
+  test "moving cancels a Stationary cast with a cast time" do
+    assert BezgelorWorld.Spell.CastMethod.moving_interrupted?(%{id: @stationary_cast})
 
     {caster, [_, {:schedule, delay, id}]} =
-      Caster.cast(Caster.new(), %{spell4_base_id: spell.base_spell_id}, @unit, 0)
+      Caster.cast(Caster.new(), %{spell4_id: @stationary_cast}, @unit, 0)
 
-    assert delay == spell.cast_time
+    assert delay == 2_000
 
     {caster, actions} = Caster.moved(caster)
     assert [{:to_caster, :server_spell_interrupted1, payload}] = actions
     assert payload == encode_interrupted(id, 0x22)
     refute Caster.casting?(caster)
     assert {_, []} = Caster.execute(caster, id, @unit, delay)
+  end
+
+  test "moving doesn't cancel a Mobile cast with a cast time, which goes off" do
+    {caster, [_, {:schedule, delay, id}]} =
+      Caster.cast(Caster.new(), %{spell4_base_id: @telekinetic_strike, tier: 1}, @unit, 0)
+
+    refute BezgelorWorld.Spell.CastMethod.moving_interrupted?(caster.pending[id].spell4)
+    assert delay == 1_250
+
+    assert {caster, []} = Caster.moved(caster)
+    assert {caster, []} = Caster.moved(caster, nil, {1_100, {1.0, 2.0, 3.0}, {6.0, 2.0, 3.0}})
+    assert Caster.casting?(caster)
+
+    {_caster, actions} = Caster.execute(caster, id, @unit, delay)
+    assert List.keyfind(actions, :server_spell_go, 1)
+    refute Enum.any?(actions, &match?({_, :server_spell_interrupted1, _}, &1))
   end
 
   # A player's press of a spell it is still casting (a double-tap of its key) is
@@ -519,14 +574,10 @@ defmodule BezgelorWorld.Spell.CasterTest do
       assert {_caster, [{:to_caster, :server_spell_interrupted1, _}]} = Caster.moved(caster)
     end
 
-    # bez-i8x: a cast-time cast has the same grace and drift.
-    test "a cast-time cast has the same grace, and real movement after it cancels it" do
-      spell =
-        Store.list(:spells)
-        |> Enum.find(&(&1.cast_time > 1_200 and &1.tier_index == 1 and BezgelorWorld.Spell.CastMethod.of(&1) == 0))
-
+    # A Stationary cast-time cast has the same grace and drift.
+    test "a Stationary cast-time cast has the same grace, and real movement after it cancels it" do
       {caster, [_, {:schedule, _, id}]} =
-        Caster.cast(Caster.new(), %{spell4_base_id: spell.base_spell_id}, @unit, 0)
+        Caster.cast(Caster.new(), %{spell4_id: @stationary_cast}, @unit, 0)
 
       assert {caster, []} = Caster.moved(caster, nil, {100, @at, east(0.7)})
       assert {caster, []} = Caster.moved(caster, nil, {1_050, east(0.7), east(1.2)})

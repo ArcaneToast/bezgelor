@@ -219,35 +219,39 @@ Within each area the most gameplay-relevant entries come first.
 
 ## Spells: auras and effects
 
-- **A stationary cast pressed while moving goes off:** a channel or multiphase
-  cast interrupted by movement (Spell4Casting propertyFlags 0x40, the tooltip's
-  "Stationary": Discharge's pulse spell 58832) is not cancelled by movement in
-  its first **1000 ms**, nor afterwards by drift that keeps the caster within
-  **1.0 m** (horizontal) of where it stood when that grace ended; moving further
-  cancels it as before. Cast-time casts (cast bars) have the same grace and
-  drift since bez-i8x (next entry). Basis: the owner's call (2026-10-19, bez-vzd): a press made while
-  running died on the next movement packet with its global cooldown spent; the
-  game leans towards the fight, so no refusal and no stop-start. Where:
-  `stationary_cast_grace_ms` and `stationary_cast_drift_m` (config,
-  `spell/caster.ex` `moved/3`). Status: designed, to tune.
-- **A cast-time cast pressed while moving goes off:** the same grace and drift
-  (**1000 ms** from the press, then **1.0 m** horizontal) apply to a single cast
-  still in its cast time (a cast bar: Call of the Guardian, spell 34493, 2 s);
-  moving further still cancels it (CastResult CasterMovement). Basis: the owner's
-  direction (2026-10-21, bez-i8x: "the game's about fighting so prefer the fight
-  more than the run"): a press made while still running was cancelled about
-  100 ms in by the movement packet of the player's own stopping, so it took two
-  presses. The client neither refuses nor stops such a press: it sends the cast
-  and keeps moving, and only the server cancels for movement (the client's
-  ClientSpellStopCast senders 0x14039cc30 and 0x14039cce0 are called with
-  SpellCancelled, SpellInterrupted or 0, never CasterMovement; the only reader of
-  propertyFlags 0x40 is the Lua getter Spell:IsMovingInterrupted at
-  0x1405ee7b0). Retail's own rule for cast bars is open: the client's tooltip
-  (ToolTips.lua, "Mobility") calls every spell with a cast time "Mobile" unless
-  it has 0x40 ("Stationary"), which would mean cast bars without 0x40 aren't
-  interrupted by movement at all; NexusForever cancels every cast with a cast
-  time. Where: `spell/caster.ex` `moved/3` (the same settings). Status:
-  designed, to tune.
+- **Movement cancels only a Stationary cast:** a cast is cancelled by the
+  caster's movement (CastResult CasterMovement) only when its spell has
+  Spell4Casting propertyFlags 0x40, for every cast method: a single cast still
+  in its cast time, a channel, a multiphase cast. Every other cast (a "Mobile"
+  one) goes on while the caster moves: 8,757 single cast-time spells without
+  0x40 (709 of them class-ability rows, such as the Esper's Telekinetic Strike,
+  19102, 1.25 s) and 5,739 units whose activate cast has a cast bar on a spell
+  without 0x40 (3,652 of them on the 2 s Generic Quest Spell 1817) are no longer
+  cancelled; 519 single cast-time spells and 518 such units (most on spell
+  34512) keep the cancel. A unit's activate spell follows that spell's own flag:
+  the unit's Creature2 overrides (its cast time, text, ranges and visual group,
+  the client's record built at 0x140561040 and applied at 0x14053d1f0) carry no
+  movement rule. A ClientSideInteraction window still open is left to the
+  client, which fails it when the player strays. Basis: the client's own label.
+  Its tooltip (ToolTips.lua, "Mobility") calls every spell with a cast time
+  "Stationary" when Spell:IsMovingInterrupted (0x1405ee7b0, the spell's
+  propertyFlags & 0x40) is true and "Mobile" otherwise; the client never
+  cancels a cast for movement itself (its ClientSpellStopCast senders
+  0x14039cc30 and 0x14039cce0 pass SpellCancelled, SpellInterrupted or 0, never
+  CasterMovement). The owner approved following that label (2026-10-21,
+  bez-i8x: "If it's marked mobile then it shouldn't be cancelled while if
+  stationary, it should"). NexusForever cancels every cast with a cast time.
+  Where: `spell/caster.ex` `moved/3` (`interrupted_by_movement?/1`). Status:
+  derived (the client's Mobile/Stationary label), user decision.
+- **A Stationary cast pressed while moving goes off:** a cast that movement
+  cancels (above; Discharge's pulse spell 58832, a channel) is not cancelled by
+  movement in its first **1000 ms**, nor afterwards by drift that keeps the
+  caster within **1.0 m** (horizontal) of where it stood when that grace ended;
+  moving further cancels it. Basis: the owner's call (2026-10-19, bez-vzd): a
+  press made while running died on the next movement packet with its global
+  cooldown spent; the game leans towards the fight, so no refusal and no
+  stop-start. Where: `stationary_cast_grace_ms` and `stationary_cast_drift_m`
+  (config, `spell/caster.ex` `moved/3`). Status: designed, to tune.
 - **Stack types (Spell4StackGroup.stackTypeEnum):** 0 and 2 count a group's
   applications per caster, 1 and 3 across casters; 4 and 5 (and group 2, the
   default for 26,699 spells) don't group. The same spell again replaces its
