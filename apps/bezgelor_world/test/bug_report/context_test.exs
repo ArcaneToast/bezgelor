@@ -60,6 +60,51 @@ defmodule BezgelorWorld.BugReport.ContextTest do
     assert is_binary(ctx["captured_at"])
   end
 
+  # Reports 45 and 46 (world 1387): "zone_id": 0, "world_name": null. The player had come into Levian Bay by a
+  # teleport that named no zone, so its unit kept zone 0, which won over the zone the client had reported since; and
+  # the world's name was read from the WorldZone with the world's id (none for 1387; for 870 a zone in Murkmire).
+  test "the zone the client reported wins over a unit's unknown 0; the world is named by its map", %{session: session, character: character} do
+    entity = %{player_entity(character) | world_id: 1387, zone_id: 0}
+    session = Map.merge(session, %{entity_guid: 1000, world_id: 1387, zone_id: 2599})
+    ctx = Context.capture(session, entity_lookup: lookup(%{1000 => entity}))
+
+    assert ctx["world"]["world_id"] == 1387
+    assert ctx["world"]["zone_id"] == 2599
+    assert ctx["world"]["zone_name"] == "The Elder Vault"
+    assert ctx["world"]["world_name"] == "Levian Bay"
+
+    # Neither knows the zone: 0, and the world is still named (Levian Bay is world 1387's only map).
+    ctx = Context.capture(%{session | zone_id: 0}, entity_lookup: lookup(%{1000 => entity}))
+    assert ctx["world"]["zone_id"] == 0
+    assert ctx["world"]["zone_name"] == nil
+    assert ctx["world"]["world_name"] == "Levian Bay"
+  end
+
+  # The levelling worlds of the first release and a zone of each: the old lookup named none of them right (nil for
+  # 3460, 1387, 990, 22; "Mobile Containment Facility 1" for 870, "The Magnos" for 426, "Fortune's Loss" for 51,
+  # "Darkspire Wilds" for 1634: WorldZones that share the world's id).
+  test "every levelling world is named by the map its zone lies in" do
+    for {world, zone, name} <- [
+          {3460, 0, "The Nexus Virtuality"},
+          {1634, 0, "Cryo Awakening Protocol"},
+          {870, 1217, "Crimson Isle"},
+          {870, 0, "Crimson Isle"},
+          {426, 647, "Northern Wilds"},
+          {1387, 2599, "Levian Bay"},
+          {1387, 1311, "Levian Bay"},
+          {990, 1414, "Everstar Grove"},
+          {22, 483, "Deradune"},
+          {22, 37, "Ellevar"},
+          {51, 13, "Algoroc"},
+          {51, 248, "Celestion"}
+        ] do
+      assert Context.world_name(world, zone) == name, "world #{world} zone #{zone}"
+    end
+
+    # A world of several maps whose zone is unknown: its asset name, not one of the maps.
+    assert Context.world_name(22, 0) == "Western"
+  end
+
   test "the chosen quest: state and every objective with its progress", %{session: session, character: character} do
     {quest_id, title, info} = accept_quest(character.id, 3)
 

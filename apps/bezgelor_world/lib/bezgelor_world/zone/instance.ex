@@ -4399,6 +4399,17 @@ defmodule BezgelorWorld.Zone.Instance do
     do: update_quests(state, guid, &PlayerQuests.moved(&1, state.zone_id, position))
 
   defp quest_event(state, guid, {:zone_entered, world_zone_id}) do
+    # The player unit's zone is the one the client reports (a unit that entered the world by a
+    # teleport without a zone kept 0 until the next login: report 45's "zone 0").
+    state =
+      case Map.get(state.entities, guid) do
+        %Entity{type: :player} = entity when world_zone_id > 0 ->
+          put_in(state.entities[guid], %{entity | zone_id: world_zone_id})
+
+        _ ->
+          state
+      end
+
     state
     |> DuelHooks.zone_entered(guid, world_zone_id)
     |> ScriptHooks.zone_entered(guid, world_zone_id, &script_effect/2)

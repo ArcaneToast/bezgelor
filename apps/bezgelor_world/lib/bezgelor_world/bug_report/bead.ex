@@ -128,12 +128,15 @@ defmodule BezgelorWorld.BugReport.Bead do
 
     [
       "#{c["class_name"] || "class #{c["class"]}"} level #{c["level"]}",
-      "world #{w["world_name"] || w["world_id"]} (#{w["world_id"]}), zone #{w["zone_id"]}, instance #{w["instance_id"]}",
+      "world #{w["world_name"] || w["world_id"]} (#{w["world_id"]}), zone #{zone(w)}, instance #{w["instance_id"]}",
       if(pos, do: "at #{Enum.join(pos, ", ")}")
     ]
     |> Enum.reject(&is_nil/1)
     |> Enum.join("; ")
   end
+
+  defp zone(%{"zone_name" => name, "zone_id" => id}) when is_binary(name), do: "#{name} (#{id})"
+  defp zone(w), do: w["zone_id"]
 
   defp quest(%{"quest" => %{} = q}) do
     objectives =

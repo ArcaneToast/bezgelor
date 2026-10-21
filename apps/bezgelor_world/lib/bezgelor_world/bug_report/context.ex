@@ -143,22 +143,74 @@ defmodule BezgelorWorld.BugReport.Context do
     }
   end
 
+  # The zone is the one the client last reported (ClientZoneChange, the session's), else the
+  # player unit's; 0 is "not known", never a zone (report 45: a unit that entered world 1387 by a
+  # teleport kept zone 0, and `0 || session` chose it over the zone the client had reported).
   defp world_info(session, player) do
     world_id = session[:world_id]
 
-    name =
-      case world_id && BezgelorData.get_zone_with_name(world_id) do
-        {:ok, %{name: name}} when name != "" -> name
-        _ -> nil
-      end
+    zone_id =
+      Enum.find([session[:zone_id], player && player.zone_id], 0, &(is_integer(&1) and &1 > 0))
 
     %{
       world_id: world_id,
-      world_name: name,
-      zone_id: (player && player.zone_id) || session[:zone_id],
+      world_name: world_id && world_name(world_id, zone_id),
+      zone_id: zone_id,
+      zone_name: zone_name(zone_id),
       instance_id: session[:instance_id]
     }
   end
+
+  @doc """
+  The name of a world for a report: the top map (MapZone) the zone `zone_id` lies in, or the world's
+  only map, or its instance or asset name (`Instances.Admin.world_name/1`). The World table names
+  no world (its localizedTextIdName is 0 for the open worlds); a WorldZone of the same id is
+  another place (WorldZone 870 is "Mobile Containment Facility 1" in Murkmire, world 870 Crimson
+  Isle).
+  """
+  @spec world_name(non_neg_integer(), non_neg_integer() | nil) :: String.t() | nil
+  def world_name(world_id, zone_id) do
+    map_zone =
+      BezgelorData.Lore.map_zone_of_world_zone(zone_id) ||
+        case for(
+               j <- Store.list(:map_zone_world_joins),
+               j.worldId == world_id,
+               match?(%{mapZoneIdParent: 0}, BezgelorData.Lore.map_zone(j.mapZoneId)),
+               uniq: true,
+               do: j.mapZoneId
+             ) do
+          [only] -> only
+          _ -> nil
+        end
+
+    with id when is_integer(id) <- map_zone,
+         %{localizedTextIdName: text_id} <- top_map_zone(id, 0),
+         name when is_binary(name) and name != "" <- BezgelorData.text_or_nil(text_id) do
+      name
+    else
+      _ -> BezgelorWorld.Instances.Admin.world_name(world_id)
+    end
+  end
+
+  # A sub-map (the Elder Vault's own map) stands for its top map (Levian Bay).
+  defp top_map_zone(id, depth) do
+    case BezgelorData.Lore.map_zone(id) do
+      %{mapZoneIdParent: parent} when is_integer(parent) and parent > 0 and depth < 8 ->
+        top_map_zone(parent, depth + 1) || BezgelorData.Lore.map_zone(id)
+
+      row ->
+        row
+    end
+  end
+
+  defp zone_name(zone_id) when is_integer(zone_id) and zone_id > 0 do
+    case BezgelorData.get_zone_with_name(zone_id) do
+      {:ok, %{name: name}} when name != "" -> name
+      _ -> nil
+    end
+  end
+
+  defp zone_name(_), do: nil
 
   defp position(_session, %Entity{position: {x, y, z}}), do: [round1(x), round1(y), round1(z)]
 
