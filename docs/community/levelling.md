@@ -122,7 +122,7 @@ The latest round of the current bot, class against class.
 | 1 | Medic | 15 in 1 h 21 min | 15 in 1 h 28 min | 11 | 374 |
 | 2 | Stalker | 15 in 2 h 5 min | 15 in 2 h 12 min | 19 | 371 |
 | 3 | Esper | 15 in 2 h 52 min | 15 in 3 h 12 min | 42 | 366 |
-| 4 | Warrior | stopped at 14 | 15 in 3 h 14 min | 65 | 357 |
+| 4 | Warrior | stopped at 14 | 15 in 3 h 14 min | 50 | 364 |
 | 5 | Spellslinger | 15 in 3 h 25 min | stopped at 14 | 65 | 367 |
 | 6 | Engineer | stopped at 14 | stopped at 12 | 68 | 290 |
 
@@ -134,17 +134,17 @@ The latest round of the current bot, class against class.
 * **Quest machine:** Stalker (Exile), 189 quests completed. [report](test-reports/day-one-stalker-strict-2026-10-20-exile-human-4h-bot2b.md)
 * **Hardest hitter:** Engineer (Exile), Pulse Blast - Damage, 414037 damage. [report](test-reports/day-one-engineer-strict-2026-10-20-exile-human-4h-bot2b.md)
 * **Healer of the round:** Spellslinger (Dominion), 191024 healing done. [report](test-reports/day-one-spellslinger-strict-2026-10-20-dominion-human-4h-bot2b.md)
-* **Unluckiest:** Warrior (Exile), 46 deaths. [report](test-reports/day-one-warrior-strict-2026-10-20-exile-human-4h-bot2b.md)
+* **Unluckiest:** Engineer (Exile), 36 deaths. [report](test-reports/day-one-engineer-strict-2026-10-20-exile-human-4h-bot2b.md)
 
 ### Fun facts from the latest runs
 
 The ability that hit the most times was Quick Draw - Impact Right, with 9697 hits.
-The ability that did the most damage in total was Whirlwind - Damage Proxy - Norm, with 756334 damage.
-The best critical-hit rate was Warrior, at 9% of 17885 hits.
+The ability that did the most damage in total was Whirlwind - Damage Proxy - Norm, with 731442 damage.
+The best critical-hit rate was Warrior, at 9% of 17228 hits.
 Yihwa won the most fights against the bots, 7 of them.
 The quest that took longest was Weapons of War, at 21 min (Spellslinger, Exile).
 The fastest level-up was Medic (Exile), from level 5 to 6 in 1 min.
-Across these runs: 2125 quests completed, 4304 creatures killed, 35.9 h played.
+Across these runs: 2132 quests completed, 4294 creatures killed, 35.9 h played.
 
 ## Levels 15–30
 
@@ -162,7 +162,7 @@ No runs yet: this band comes after the first release.
 
 | Class | Page | Latest report |
 |---|---|---|
-| Warrior | [Warrior](levelling/warrior.md) | [report](test-reports/day-one-warrior-strict-2026-10-20-exile-human-4h-bot2b.md) |
+| Warrior | [Warrior](levelling/warrior.md) | [report](test-reports/day-one-warrior-strict-2026-10-20-exile-human-4h-bot2c.md) |
 | Engineer | [Engineer](levelling/engineer.md) | [report](test-reports/day-one-engineer-strict-2026-10-20-exile-human-4h-bot2b.md) |
 | Esper | [Esper](levelling/esper.md) | [report](test-reports/day-one-esper-strict-2026-10-20-exile-human-4h-bot2b.md) |
 | Medic | [Medic](levelling/medic.md) | [report](test-reports/day-one-medic-strict-2026-10-20-exile-human-4h-bot2b.md) |
