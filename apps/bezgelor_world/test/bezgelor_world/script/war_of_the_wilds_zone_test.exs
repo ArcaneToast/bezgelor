@@ -237,6 +237,23 @@ defmodule BezgelorWorld.Script.WarOfTheWildsZoneTest do
 
   defp lua_ids(packets), do: for({:server_quest_lua_event, <<b0, b1, _::binary>>} <- packets, do: b0 + ((b1 &&& 0x3F) <<< 8))
 
+  # Every LuaEvent of `ids` among the packets as they come (each through the client's parser), however long the
+  # oracle's queue of the war's opening packets takes; `timeout` only bounds a failure.
+  defp await_lua_events(ids, timeout \\ 10_000), do: await_lua_events(ids, [], System.monotonic_time(:millisecond) + timeout)
+
+  defp await_lua_events([], _seen, _deadline), do: :ok
+
+  defp await_lua_events(missing, seen, deadline) do
+    receive do
+      {:sent, op, data, verdict} ->
+        assert verdict == :ok, "#{op} rejected by the client: #{inspect(verdict)}"
+        got = lua_ids([{op, data}])
+        await_lua_events(missing -- got, got ++ seen, deadline)
+    after
+      max(deadline - System.monotonic_time(:millisecond), 0) -> flunk("LuaEvents #{inspect(missing)} not sent (seen #{inspect(Enum.reverse(seen))})")
+    end
+  end
+
   describe "the opening and the intro" do
     test "the first Exile player: Dominion champions, the intro 170 (the professor, Meet Darven active), the adventure's bars" do
       {zone, _player} = adventure_zone()
@@ -303,8 +320,7 @@ defmodule BezgelorWorld.Script.WarOfTheWildsZoneTest do
     test "the HUD: the client's LuaEvents for the level, the progress, the totem counts, the shrines and the kill / death ratio" do
       {zone, _player} = adventure_zone()
       begin_war(zone)
-      ids = lua_ids(packets_for(600))
-      for id <- [64, 66, 67, 68, 69, 70, 71, 72, 87], do: assert(id in ids, "LuaEvent #{id} in #{inspect(ids)}")
+      await_lua_events([64, 66, 67, 68, 69, 70, 71, 72, 87])
       assert map_state(zone).reported[:skeech] == [1] and map_state(zone).reported[:moodie] == [6]
     end
 
@@ -518,6 +534,18 @@ defmodule BezgelorWorld.Script.WarOfTheWildsZoneTest do
       step_until(zone, fn -> map_state(zone).strategy.current == "survive" end, "survive")
       call(zone, :on_unit_death, [%{type: :player, guid: player, name: "x"}, nil])
       assert_action(zone, {:public_event, :fail, 175, 570}, 3_000)
+    end
+
+    test "'Don't Die' running when the Giant Moodie Totem falls is done, and counted once" do
+      {zone, _player} = adventure_zone()
+      begin_war(zone)
+      signal(zone, "strategy_survive")
+      step_until(zone, fn -> map_state(zone).strategy.current == "survive" end, "survive")
+      signal(zone, "win")
+      # the win's advance finishes event 175; the match is over once the main event is
+      step_until(zone, fn -> map_state(zone).complete and public_events(zone)[175][:status] == :success end, "the win")
+      s = map_state(zone)
+      assert s.optionals == 1 and s.strategy.running == false
     end
   end
 

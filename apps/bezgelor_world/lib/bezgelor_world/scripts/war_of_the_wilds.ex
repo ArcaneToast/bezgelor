@@ -1215,6 +1215,9 @@ defmodule BezgelorWorld.Scripts.WarOfTheWilds do
 
   defp intro_objective(_objective, _status, _s, _ctx), do: :ok
 
+  # (Done already: "Don't Die" counted at the win, whose advance finishes the event.)
+  defp strategy_finished(_result, %{strategy: %{running: false}} = s, _ctx), do: {[], s}
+
   defp strategy_finished(:success, s, ctx) do
     st = s.strategy
     Logger.info("[Dungeon] War of the Wilds: strategy objective #{st.current} done", zone_id: @world)
@@ -1475,14 +1478,16 @@ defmodule BezgelorWorld.Scripts.WarOfTheWilds do
     st = s.strategy
 
     # "Don't die" succeeds when the Totem falls while it is running ([OC], notes of 2014-06-17)
+    # (counted here, once: the advance finishes event 175, and strategy_finished/3 sees it is over)
     survive = if st.running and st.current == "survive", do: [{:public_event, :advance, st.event, st.objective, 1}], else: []
     optionals = if survive == [], do: s.optionals, else: s.optionals + 1
+    st = if survive == [], do: st, else: %{st | running: false, current: nil}
 
     Logger.info("[Dungeon] War of the Wilds: the Giant Moodie Totem fell (#{s.kills} kills, #{s.deaths} deaths, #{held} control points, #{optionals} optionals, medals #{inspect(tiers)})", zone_id: @world)
     mechanic("won", "kills #{s.kills}, deaths #{s.deaths}, held #{held}")
     bars = [{:public_event, :set, adv["main_event"], {adv["objectives"]["moodie_health"], 0}}, {:public_event, :set, adv["main_event"], {adv["objectives"]["destroy"], 100}}]
 
-    {survive ++ fails ++ bars ++ [{:public_event, :complete, adv["main_event"], :success}], %{s | phase: :won, optionals: optionals}}
+    {survive ++ fails ++ bars ++ [{:public_event, :complete, adv["main_event"], :success}], %{s | phase: :won, optionals: optionals, strategy: st}}
   end
 
   # The Giant Skeech Totem is down.
