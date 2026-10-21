@@ -2,15 +2,24 @@ defmodule BezgelorDb.WriteBehindTest do
   @moduledoc """
   The per-character writer (`BezgelorDb.WriteBehind`, bez-7pn): order,
   coalescing, retries, dropped jobs, flush, the overlay, idle hand-over, and
-  writes to the database.
+  writes to the database; batches, asynchronous commit and the statistics
+  (bez-jio).
+
+  Every write runs in a transaction, so every test has the database. The
+  sandbox is one connection shared by the test and the writers: while a gated
+  job holds a batch's transaction open, the test makes no query of its own.
   """
   use ExUnit.Case, async: false
 
   import ExUnit.CaptureLog
 
-  alias BezgelorDb.WriteBehind
+  alias BezgelorDb.{Repo, WriteBehind}
+  alias BezgelorDb.WriteBehind.Stats
+
+  @moduletag :database
 
   setup do
+    BezgelorDb.DataCase.checkout_sandbox(%{async: false})
     previous = Application.get_env(:bezgelor_db, :write_behind)
     Application.put_env(:bezgelor_db, :write_behind, base_backoff_ms: 10, max_backoff_ms: 20)
 
@@ -38,6 +47,17 @@ defmodule BezgelorDb.WriteBehindTest do
       end
 
       :ok
+    end
+  end
+
+  # The same, waiting only the first time it runs (a failed batch runs its jobs again).
+  defp gated_once(test, name) do
+    runs = :counters.new(1, [])
+    gate = gated(test, name)
+
+    fn ->
+      :counters.add(runs, 1, 1)
+      if :counters.get(runs, 1) == 1, do: gate.(), else: :ok
     end
   end
 
@@ -193,12 +213,10 @@ defmodule BezgelorDb.WriteBehindTest do
     assert WriteBehind.pending(cid) == 0
   end
 
-  describe "with the database" do
-    @describetag :database
-    setup :db
+  describe "with a character" do
+    setup :character
 
-    defp db(_ctx) do
-      BezgelorDb.DataCase.checkout_sandbox(%{async: false})
+    defp character(_ctx) do
       {_account, character} = BezgelorDb.DataCase.account_with_character()
       {:ok, character: character}
     end
@@ -210,7 +228,9 @@ defmodule BezgelorDb.WriteBehindTest do
               WriteBehind.enqueue(
                 c.id,
                 :character,
-                fn -> BezgelorDb.Characters.set_experience(c.id, xp, 2) end, key: :experience)
+                fn -> BezgelorDb.Characters.set_experience(c.id, xp, 2) end,
+                key: :experience
+              )
 
       assert {:ok, 25} = BezgelorDb.Inventory.add_currency_behind(c.id, :gold, 25)
       assert {:ok, 35} = BezgelorDb.Inventory.add_currency_behind(c.id, :gold, 10)
@@ -237,6 +257,268 @@ defmodule BezgelorDb.WriteBehindTest do
                ])
 
       assert [%{id: ^id}] = BezgelorDb.Inventory.get_items(c.id)
+    end
+
+    test "a batch is one transaction: a failed job rolls it back and its jobs run again one at a time",
+         %{character: c} do
+      test = self()
+      runs = :counters.new(2, [])
+
+      after_fun = fn name ->
+        fn result -> send(test, {:after, name, result, Repo.in_transaction?()}) end
+      end
+
+      :ok = WriteBehind.enqueue(c.id, :character, gated_once(test, :hold))
+      assert_receive {:started, :hold}
+
+      # +10 credits (not idempotent): written twice if the failed batch kept them.
+      :ok =
+        WriteBehind.enqueue(
+          c.id,
+          :currency,
+          fn ->
+            :counters.add(runs, 1, 1)
+            BezgelorDb.Inventory.modify_currency(c.id, :gold, 10)
+          end,
+          after: after_fun.(:gold)
+        )
+
+      # Fails the first time only.
+      :ok =
+        WriteBehind.enqueue(
+          c.id,
+          :character,
+          fn ->
+            :counters.add(runs, 2, 1)
+            if :counters.get(runs, 2) == 1, do: {:error, :disk_hiccup}, else: :ok
+          end,
+          what: "hiccup",
+          after: after_fun.(:hiccup)
+        )
+
+      log =
+        capture_log(fn ->
+          send(writer(c.id), {:go, :hold})
+          :ok = WriteBehind.flush(c.id)
+        end)
+
+      assert log =~ "a batch of 3 writes for character #{c.id} failed, running them one at a time"
+      # The credits ran in the batch and once more on their own; the batch's run was rolled back.
+      assert :counters.get(runs, 1) == 2
+      assert BezgelorDb.Inventory.get_currency(c.id, :gold) == 10
+      # Each callback once, after its own commit.
+      assert_received {:after, :gold, :ok, false}
+      assert_received {:after, :hiccup, :ok, false}
+      refute_received {:after, _, _, _}
+    end
+
+    test "a job that rolls back its own transaction fails the batch, and only it is dropped",
+         %{character: c} do
+      test = self()
+      Application.put_env(:bezgelor_db, :write_behind, base_backoff_ms: 10, max_attempts: 2)
+
+      :ok = WriteBehind.enqueue(c.id, :character, gated_once(test, :hold))
+      assert_receive {:started, :hold}
+
+      :ok =
+        WriteBehind.enqueue(c.id, :currency, fn ->
+          BezgelorDb.Inventory.modify_currency(c.id, :gold, 7)
+        end)
+
+      # Rolls back its own transaction, then claims success.
+      :ok =
+        WriteBehind.enqueue(
+          c.id,
+          :character,
+          fn ->
+            Repo.transaction(fn -> Repo.rollback(:refused) end)
+            :ok
+          end,
+          what: "sneaky rollback",
+          after: fn result -> send(test, {:after, result}) end
+        )
+
+      :ok =
+        WriteBehind.enqueue(c.id, :currency, fn ->
+          BezgelorDb.Inventory.modify_currency(c.id, :gold, 5)
+        end)
+
+      log =
+        capture_log(fn ->
+          send(writer(c.id), {:go, :hold})
+          :ok = WriteBehind.flush(c.id)
+        end)
+
+      assert log =~ "sneaky rollback for character #{c.id} dropped after 2 attempts"
+      assert_received {:after, {:error, _}}
+      assert BezgelorDb.Inventory.get_currency(c.id, :gold) == 12
+    end
+
+    test "a batch stops at batch_max_jobs", %{character: c} do
+      test = self()
+      Application.put_env(:bezgelor_db, :write_behind, batch_max_jobs: 3)
+      handler = "write-behind-batch-#{c.id}"
+      cid = c.id
+
+      :telemetry.attach(
+        handler,
+        [:bezgelor_db, :write_behind, :written],
+        fn _, _, meta, _ ->
+          if meta.character_id == cid, do: send(test, {:batch, meta.batch_size})
+        end,
+        nil
+      )
+
+      on_exit(fn -> :telemetry.detach(handler) end)
+
+      :ok = WriteBehind.enqueue(cid, :quests, gated(test, :hold))
+      assert_receive {:started, :hold}
+      for n <- 1..6, do: :ok = WriteBehind.enqueue(cid, :quests, record(test, n))
+      send(writer(cid), {:go, :hold})
+      :ok = WriteBehind.flush(cid)
+
+      sizes = for {:batch, n} <- Process.info(self(), :messages) |> elem(1), do: n
+      # The held job and the next two, three more, the last one.
+      assert sizes == [3, 3, 3, 3, 3, 3, 1]
+      assert WriteBehind.pending(cid) == 0
+    end
+
+    test "an overlay cleared from inside a job stays until the commit", %{character: c} do
+      test = self()
+      token = WriteBehind.put_overlay(c.id, :inventory, [:told])
+      runs = :counters.new(1, [])
+
+      :ok =
+        WriteBehind.enqueue(c.id, :inventory, fn ->
+          :ok = WriteBehind.clear_overlay(c.id, :inventory, token)
+          send(test, {:inside, WriteBehind.overlay(c.id, :inventory)})
+          :counters.add(runs, 1, 1)
+          # The first run fails: its clear must not outlive the rollback.
+          if :counters.get(runs, 1) == 1, do: {:error, :again}, else: :ok
+        end)
+
+      capture_log(fn -> :ok = WriteBehind.flush(c.id) end)
+
+      assert :counters.get(runs, 1) >= 2
+      assert_received {:inside, {:ok, [:told]}}
+      assert_received {:inside, {:ok, [:told]}}
+      refute_received {:inside, :error}
+      assert :error = WriteBehind.overlay(c.id, :inventory)
+    end
+  end
+
+  describe "asynchronous commit" do
+    defp synchronous_commit, do: hd(hd(Repo.query!("SHOW synchronous_commit").rows))
+
+    test "write-behind transactions commit asynchronously; other transactions do not", %{cid: cid} do
+      test = self()
+      # Checked first: in the test's sandbox a write-behind transaction is a
+      # savepoint of the test's one transaction, and SET LOCAL lasts to its end.
+      assert synchronous_commit() == "on"
+      assert {:ok, "on"} = Repo.transaction(fn -> synchronous_commit() end)
+
+      Application.put_env(:bezgelor_db, :write_behind, async_commit: false)
+
+      :ok =
+        WriteBehind.enqueue(cid, :character, fn -> send(test, {:sc, synchronous_commit()}) end)
+
+      :ok = WriteBehind.flush(cid)
+      assert_received {:sc, "on"}
+
+      Application.delete_env(:bezgelor_db, :write_behind)
+      other = cid - 1
+
+      :ok =
+        WriteBehind.enqueue(other, :character, fn -> send(test, {:sc, synchronous_commit()}) end)
+
+      :ok = WriteBehind.flush(other)
+      assert_received {:sc, "off"}
+    end
+  end
+
+  describe "statistics" do
+    setup do
+      Stats.reset()
+      :ok
+    end
+
+    test "queue depth, oldest job, lag, retries and drops", %{cid: cid} do
+      test = self()
+      other = cid - 1
+      Application.put_env(:bezgelor_db, :write_behind, base_backoff_ms: 5, max_attempts: 2)
+
+      :ok = WriteBehind.enqueue(cid, :inventory, gated(test, :hold))
+      assert_receive {:started, :hold}
+      for n <- 1..2, do: :ok = WriteBehind.enqueue(cid, :inventory, record(test, n))
+      :ok = WriteBehind.enqueue(other, :quests, record(test, :other))
+      Process.sleep(30)
+
+      s = Stats.snapshot()
+      assert s.queued == 4
+      assert s.characters == 2
+      assert s.oldest_ms >= 30
+      assert [%{character_id: ^cid, jobs: 3}, %{character_id: ^other, jobs: 1}] = s.top
+
+      send(writer(cid), {:go, :hold})
+      :ok = WriteBehind.flush(cid)
+      :ok = WriteBehind.flush(other)
+
+      s = Stats.snapshot()
+      assert %{queued: 0, characters: 0, oldest_ms: 0, top: []} = s
+      assert s.written == 4
+      assert s.lag.samples == 4
+      assert s.lag.max_ms >= 30
+      assert s.lag.p95_ms <= s.lag.max_ms
+
+      flaky = :counters.new(1, [])
+
+      capture_log(fn ->
+        :ok =
+          WriteBehind.enqueue(cid, :currency, fn ->
+            :counters.add(flaky, 1, 1)
+            if :counters.get(flaky, 1) <= 2, do: {:error, :busy}, else: :ok
+          end)
+
+        :ok = WriteBehind.flush(cid)
+
+        :ok =
+          WriteBehind.enqueue(cid, :inventory, fn -> {:error, :disk_on_fire} end,
+            what: "doomed bag"
+          )
+
+        :ok = WriteBehind.flush(cid)
+      end)
+
+      s = Stats.snapshot()
+      # The flaky job: a failed batch, one failed retry, then written. The doomed
+      # one: a failed batch, a failed retry, then dropped after its second attempt.
+      assert s.retried == 2
+      assert s.dropped == 1
+      assert s.written == 5
+
+      assert [%{character_id: ^cid, what: "doomed bag", tag: :inventory, reason: ":disk_on_fire"}] =
+               s.recent_drops
+
+      assert %DateTime{} = hd(s.recent_drops).at
+    end
+
+    test "the lag window leaves out older writes" do
+      Stats.handle_event(
+        [:bezgelor_db, :write_behind, :written],
+        %{lag_ms: 900, duration_ms: 1},
+        %{},
+        nil
+      )
+
+      assert %{samples: 1, max_ms: 900} = Stats.snapshot().lag
+      Process.sleep(5)
+      assert %{samples: 0, max_ms: 0, p95_ms: 0} = Stats.snapshot(window_ms: 1).lag
+    end
+
+    test "percentiles by nearest rank" do
+      assert Stats.percentiles([]) == {0, 0}
+      assert Stats.percentiles(Enum.to_list(1..100)) == {95, 100}
+      assert Stats.percentiles([7]) == {7, 7}
     end
   end
 end

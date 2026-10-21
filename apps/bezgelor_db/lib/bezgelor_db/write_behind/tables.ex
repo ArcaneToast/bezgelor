@@ -48,12 +48,15 @@ defmodule BezgelorDb.WriteBehind.Tables do
   end
 
   @doc "The first queued job of a character: `{seq, job}` or nil."
-  def first_job(character_id) do
-    case :ets.next(@jobs, {character_id, 0}) do
+  def first_job(character_id), do: next_job(character_id, 0)
+
+  @doc "The character's next queued job after `seq`: `{seq, job}` or nil."
+  def next_job(character_id, after_seq) do
+    case :ets.next(@jobs, {character_id, after_seq}) do
       {^character_id, seq} = k ->
         case :ets.lookup(@jobs, k) do
           [{_, _tag, _key, job}] -> {seq, job}
-          [] -> first_job(character_id)
+          [] -> next_job(character_id, after_seq)
         end
 
       _ ->
@@ -112,6 +115,29 @@ defmodule BezgelorDb.WriteBehind.Tables do
 
   def count(character_id),
     do: :ets.select_count(@jobs, [{{{character_id, :_}, :_, :_, :_}, [], [true]}])
+
+  @doc """
+  The queue by character: `[{character_id, jobs, oldest_queued_at}]` (monotonic
+  ms), the longest queue first.
+  """
+  def queues do
+    @jobs
+    |> :ets.select([{{{:"$1", :_}, :_, :_, %{queued_at: :"$2"}}, [], [{{:"$1", :"$2"}}]}])
+    |> Enum.reduce(%{}, fn {cid, at}, acc ->
+      Map.update(acc, cid, {1, at}, fn {n, oldest} -> {n + 1, min(oldest, at)} end)
+    end)
+    |> Enum.map(fn {cid, {n, oldest}} -> {cid, n, oldest} end)
+    |> Enum.sort_by(fn {cid, n, oldest} -> {-n, oldest, cid} end)
+  rescue
+    ArgumentError -> []
+  end
+
+  @doc "Forget a character's queued jobs and overlays (tests: what a crash of the node loses)."
+  def forget(character_id) do
+    :ets.match_delete(@jobs, {{character_id, :_}, :_, :_, :_})
+    :ets.match_delete(@overlay, {{character_id, :_}, :_, :_})
+    :ok
+  end
 
   # -- overlay --------------------------------------------------------------------------
 

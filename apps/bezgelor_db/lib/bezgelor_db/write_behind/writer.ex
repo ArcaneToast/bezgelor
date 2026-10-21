@@ -1,7 +1,19 @@
 defmodule BezgelorDb.WriteBehind.Writer do
   @moduledoc """
   One character's writer (`BezgelorDb.WriteBehind`): runs the character's
-  queued jobs one at a time, in order, retrying a failed one with backoff.
+  queued jobs in order, a batch at a time, retrying a failed one with backoff.
+
+  A **batch** is the queued jobs from the first one on, up to `batch_max_jobs`
+  (50) or `batch_max_ms` (250 ms) of work, run in one `Repo.transaction`, so
+  the disk is flushed once for all of them; the jobs' own transactions join
+  it. When a job in the batch fails (`{:error, _}`, `:error`, a raise, an
+  exit, or a `Repo.rollback` of its own), the batch is rolled back and its
+  jobs run again one at a time, each in a transaction of its own, the failed
+  one with the retries of `BezgelorDb.WriteBehind`: one bad write never holds
+  up or drops the others. A job's `:after` callback, its removal from the
+  queue, the `:written` telemetry and the replies to `flush/3` all come after
+  the commit, never inside the transaction. Every transaction starts with
+  `SET LOCAL synchronous_commit TO OFF` unless `async_commit` is false.
 
   The jobs are in `BezgelorDb.WriteBehind.Tables`, not in this process, so
   nothing is lost when a writer stops or crashes. A writer with nothing to do
@@ -13,10 +25,14 @@ defmodule BezgelorDb.WriteBehind.Writer do
 
   use GenServer, restart: :transient, shutdown: 30_000
 
+  alias BezgelorDb.Repo
   alias BezgelorDb.WriteBehind
   alias BezgelorDb.WriteBehind.Tables
 
   require Logger
+
+  # How far a batch got: `{seq of the last job it reached, jobs reached}`.
+  @reached :bezgelor_write_behind_reached
 
   def start_link(opts) do
     character_id = Keyword.fetch!(opts, :character_id)
@@ -25,6 +41,10 @@ defmodule BezgelorDb.WriteBehind.Writer do
       name: {:via, Registry, {WriteBehind.registry(), character_id}}
     )
   end
+
+  @doc "How long a writer may take, once told to stop, to write what is queued (ms)."
+  @spec shutdown_ms() :: non_neg_integer()
+  def shutdown_ms, do: child_spec(character_id: 0).shutdown
 
   @impl true
   def init(opts) do
@@ -48,6 +68,8 @@ defmodule BezgelorDb.WriteBehind.Writer do
       waiters: [],
       attempts: 0,
       backoff: false,
+      # After a failed batch: one job at a time up to (and with) this seq.
+      single_until: nil,
       blocked: blocked,
       settings: s
     }
@@ -90,7 +112,7 @@ defmodule BezgelorDb.WriteBehind.Writer do
 
   # -- running ----------------------------------------------------------------------
 
-  # Run the next job, then come back through the mailbox (new jobs, flushes) for the rest.
+  # Run the next batch, then come back through the mailbox (new jobs, flushes) for the rest.
   defp run(%{blocked: ref} = state) when ref != nil, do: {:noreply, state}
   defp run(%{backoff: true} = state), do: {:noreply, state}
 
@@ -100,7 +122,7 @@ defmodule BezgelorDb.WriteBehind.Writer do
         state |> reply_waiters() |> idle()
 
       {seq, job} ->
-        state = step(state, seq, job) |> reply_waiters()
+        state = next(state, seq, job) |> reply_waiters()
         unless state.backoff, do: send(self(), :poke)
         {:noreply, state}
     end
@@ -109,7 +131,103 @@ defmodule BezgelorDb.WriteBehind.Writer do
   defp idle(state), do: {:noreply, state, idle_ms(state)}
   defp idle_ms(state), do: state.settings[:idle_ms]
 
-  # One job: skip it if superseded, else attempt it; retry or drop on failure.
+  # One job at a time up to the job a failed batch reached; a batch otherwise.
+  defp next(%{single_until: until} = state, seq, job) when is_integer(until) and seq <= until,
+    do: step(state, seq, job)
+
+  defp next(state, seq, job), do: batch(%{state | single_until: nil}, seq, job)
+
+  # -- batches ----------------------------------------------------------------------
+
+  defp batch(state, seq, job) do
+    started = now()
+    Process.put(@reached, {seq, 1})
+
+    outcome =
+      transaction(state, fn ->
+        state |> collect({seq, job}, [], 1, started) |> Enum.reverse()
+      end)
+
+    {reached, n} = Process.delete(@reached)
+
+    case outcome do
+      {:ok, done} ->
+        finish(state, done)
+
+      {:error, reason} ->
+        Logger.warning(
+          "[WriteBehind] a batch of #{n} writes for character #{state.character_id} failed, " <>
+            "running them one at a time: #{inspect(reason, limit: 8)}"
+        )
+
+        %{state | single_until: reached}
+    end
+  end
+
+  # Inside the batch's transaction: run the jobs from `{seq, job}` on, up to the cap.
+  defp collect(state, {seq, job}, done, n, started) do
+    cid = state.character_id
+    Process.put(@reached, {seq, n})
+
+    entry =
+      if Tables.superseded?(cid, seq, job.key) do
+        {seq, job, :superseded, 0}
+      else
+        t0 = now()
+
+        # Each job in a nested transaction: a job that rolled back one of its own
+        # comes back as an error here, before another query runs on the
+        # connection (DBConnection disconnects on a query in a rolled-back transaction).
+        case Repo.transaction(fn -> ok_or_rollback(attempt(job)) end) do
+          {:ok, :ok} -> {seq, job, :ok, now() - t0}
+          {:error, reason} -> Repo.rollback({job.what, reason})
+        end
+      end
+
+    done = [entry | done]
+
+    if n >= state.settings[:batch_max_jobs] or now() - started >= state.settings[:batch_max_ms] do
+      done
+    else
+      case Tables.next_job(cid, seq) do
+        nil -> done
+        next -> collect(state, next, done, n + 1, started)
+      end
+    end
+  end
+
+  # After the commit: take the jobs off the queue, run their callbacks, report them.
+  defp finish(state, done) do
+    cid = state.character_id
+    committed = now()
+    size = length(done)
+
+    Enum.each(done, fn
+      {seq, job, :superseded, _took} ->
+        Tables.delete_job(cid, seq)
+        call_after(job, :superseded)
+
+      {seq, job, :ok, took} ->
+        Tables.delete_job(cid, seq)
+        call_after(job, :ok)
+        written(job, cid, took, committed, size)
+    end)
+
+    %{state | attempts: 0}
+  end
+
+  defp written(job, cid, took, committed, size) do
+    :telemetry.execute(
+      [:bezgelor_db, :write_behind, :written],
+      %{duration_ms: took, lag_ms: committed - job.queued_at},
+      %{tag: job.tag, character_id: cid, what: job.what, batch_size: size}
+    )
+  end
+
+  # -- one job at a time --------------------------------------------------------------
+
+  # One job: skip it if superseded, else attempt it in a transaction of its own;
+  # retry or drop it on failure.
   defp step(state, seq, job) do
     cid = state.character_id
 
@@ -118,63 +236,98 @@ defmodule BezgelorDb.WriteBehind.Writer do
       call_after(job, :superseded)
       state
     else
-      started = System.monotonic_time(:millisecond)
-      result = attempt(job)
-      took = System.monotonic_time(:millisecond) - started
+      started = now()
+
+      result = transaction(state, fn -> ok_or_rollback(attempt(job)) end)
 
       case result do
-        :ok ->
+        {:ok, :ok} ->
+          took = now() - started
           Tables.delete_job(cid, seq)
           call_after(job, :ok)
-
-          :telemetry.execute(
-            [:bezgelor_db, :write_behind, :written],
-            %{duration_ms: took, lag_ms: System.monotonic_time(:millisecond) - job.queued_at},
-            %{tag: job.tag, character_id: cid}
-          )
-
+          written(job, cid, took, now(), 1)
           %{state | attempts: 0}
 
         {:error, reason} ->
-          attempts = state.attempts + 1
-          max = state.settings[:max_attempts]
-
-          if attempts >= max do
-            Logger.error(
-              "[WriteBehind] #{job.what} for character #{cid} dropped after #{attempts} attempts: #{inspect(reason, limit: 8)}"
-            )
-
-            Tables.delete_job(cid, seq)
-            call_after(job, {:error, reason})
-
-            :telemetry.execute([:bezgelor_db, :write_behind, :dropped], %{count: 1}, %{
-              tag: job.tag,
-              character_id: cid
-            })
-
-            %{state | attempts: 0}
-          else
-            delay =
-              min(
-                state.settings[:base_backoff_ms] * Integer.pow(2, attempts - 1),
-                state.settings[:max_backoff_ms]
-              )
-
-            Logger.warning(
-              "[WriteBehind] #{job.what} for character #{cid} failed (attempt #{attempts}/#{max}), retrying in #{delay} ms: #{inspect(reason, limit: 8)}"
-            )
-
-            :telemetry.execute([:bezgelor_db, :write_behind, :retried], %{count: 1}, %{
-              tag: job.tag,
-              character_id: cid
-            })
-
-            Process.send_after(self(), :retry, delay)
-            %{state | attempts: attempts, backoff: true}
-          end
+          failed(state, seq, job, reason)
       end
     end
   end
+
+  defp failed(state, seq, job, reason) do
+    cid = state.character_id
+    attempts = state.attempts + 1
+    max = state.settings[:max_attempts]
+
+    if attempts >= max do
+      Logger.error(
+        "[WriteBehind] #{job.what} for character #{cid} dropped after #{attempts} attempts: #{inspect(reason, limit: 8)}"
+      )
+
+      Tables.delete_job(cid, seq)
+      call_after(job, {:error, reason})
+
+      :telemetry.execute([:bezgelor_db, :write_behind, :dropped], %{count: 1}, %{
+        tag: job.tag,
+        character_id: cid,
+        what: job.what,
+        reason: reason
+      })
+
+      %{state | attempts: 0}
+    else
+      delay =
+        min(
+          state.settings[:base_backoff_ms] * Integer.pow(2, attempts - 1),
+          state.settings[:max_backoff_ms]
+        )
+
+      Logger.warning(
+        "[WriteBehind] #{job.what} for character #{cid} failed (attempt #{attempts}/#{max}), retrying in #{delay} ms: #{inspect(reason, limit: 8)}"
+      )
+
+      :telemetry.execute([:bezgelor_db, :write_behind, :retried], %{count: 1}, %{
+        tag: job.tag,
+        character_id: cid,
+        what: job.what
+      })
+
+      Process.send_after(self(), :retry, delay)
+      %{state | attempts: attempts, backoff: true}
+    end
+  end
+
+  # -- transactions -------------------------------------------------------------------
+
+  # `Repo.transaction/1` with asynchronous commit (unless `async_commit: false`).
+  # Overlay clears asked for inside it (`WriteBehind.clear_overlay/3` from a job)
+  # wait for the commit, and are forgotten on a rollback (the job runs again).
+  # Never raises: `{:ok, value}` or `{:error, reason}`; `{:error, :rollback}` when
+  # a job rolled back a transaction of its own and returned as if it had not.
+  defp transaction(state, fun) do
+    WriteBehind.defer_overlay_clears()
+
+    result =
+      try do
+        Repo.transaction(fn ->
+          if state.settings[:async_commit],
+            do: Repo.query!("SET LOCAL synchronous_commit TO OFF")
+
+          fun.()
+        end)
+      rescue
+        error -> {:error, Exception.message(error)}
+      catch
+        :exit, reason -> {:error, {:exit, reason}}
+        :throw, value -> {:error, {:throw, value}}
+      end
+
+    WriteBehind.end_deferred_overlay_clears(match?({:ok, _}, result))
+    result
+  end
+
+  defp ok_or_rollback(:ok), do: :ok
+  defp ok_or_rollback({:error, reason}), do: Repo.rollback(reason)
 
   @doc false
   # Run a job's function: `:ok` or `{:error, reason}`.
@@ -218,7 +371,7 @@ defmodule BezgelorDb.WriteBehind.Writer do
         reply_waiters(state)
 
       {seq, job} ->
-        state = step(state, seq, job)
+        state = next(state, seq, job)
 
         if state.backoff do
           Process.sleep(min(state.settings[:base_backoff_ms] * state.attempts, 1_000))
@@ -238,4 +391,6 @@ defmodule BezgelorDb.WriteBehind.Writer do
     state = run_all(state)
     {:stop, :normal, %{state | blocked: :stopped}}
   end
+
+  defp now, do: System.monotonic_time(:millisecond)
 end

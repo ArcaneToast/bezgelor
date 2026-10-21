@@ -32,27 +32,60 @@ defmodule BezgelorDb.WriteBehind do
       job that writes it clears the overlay (`clear_overlay/3`) when it is the
       last one.
 
+  ## Batches and commits
+
+    * The writer takes the queued jobs a batch at a time (up to
+      `batch_max_jobs`, 50, or `batch_max_ms`, 250 ms of work) and runs them in
+      one transaction, so a slow disk flushes once per batch, not once per
+      write. A job's own `Repo.transaction` joins the batch's.
+    * If any job of a batch fails, the batch is rolled back and its jobs run
+      again one at a time (`BezgelorDb.WriteBehind.Writer`): one bad write
+      never blocks or drops the others.
+    * Callbacks (`:after`), the overlay clear, the `:written` telemetry and the
+      replies to `flush/3` come after the commit, never inside the transaction.
+      A `clear_overlay/3` called from inside a job waits for the commit too.
+    * Every write-behind transaction commits asynchronously (`SET LOCAL
+      synchronous_commit TO OFF`, setting `async_commit`): Postgres reports the
+      commit before the WAL reaches the disk. The synchronous paths (trade,
+      mail, auction, vendor, turn-ins, crafting) do not use the writer and keep
+      the full guarantee.
+
   ## Failures and crashes
 
-    * A job that fails (returns `{:error, _}`, `:error` or raises) is logged and
-      retried with backoff (`:max_attempts`, default 5, from 200 ms doubling to
-      5 s). After the last attempt it is dropped and logged as an error
-      (`[:bezgelor_db, :write_behind, :dropped]`): the client was told of a
-      change the database never got. Nothing is lost silently.
+    * A job that fails (returns `{:error, _}`, `:error`, raises or exits) is
+      logged and retried with backoff (`:max_attempts`, default 5, from 200 ms
+      doubling to 5 s). After the last attempt it is dropped and logged as an
+      error (`[:bezgelor_db, :write_behind, :dropped]`, shown on the admin
+      metrics page and in the health check): the client was told of a change
+      the database never got. Nothing is lost silently.
     * Queued jobs live in an ETS table owned by `BezgelorDb.WriteBehind.Tables`,
       not in the writer, so a writer that crashes is restarted and carries on.
-    * At shutdown the writers run what is queued before the Repo stops.
-    * A crash of the whole node loses what was queued and not yet written: in
-      normal operation the last few hundred milliseconds of a character's loot,
-      experience, credits and quest progress; under heavy disk contention, up to
-      the write latency of the moment (seconds). Synchronous paths that must be
-      confirmed before the next action (trades, mail, auction, vendor buy and
-      sell, quest turn-ins, crafting) do not use the writer.
+    * A clean stop (`systemctl stop`, the release's `stop`) writes everything
+      queued before the Repo stops: the world application stops first, then
+      the writers drain (up to `Writer.shutdown_ms/0`, 30 s), then the Repo.
+    * A crash of the game server (the VM killed, out of memory) loses only what
+      was still queued: in normal operation a few hundred milliseconds of a
+      character's loot, experience, credits and quest progress; under heavy
+      disk contention more, but a batch writes a whole queue in one commit, so
+      the queue stays short.
+    * A crash of Postgres or of the host loses at most about three times
+      Postgres's `wal_writer_delay` (200 ms by default, so about 0.6 s) of
+      committed write-behind work. Nothing is corrupted: the database comes
+      back as it was at an earlier commit.
+    * Anything that moves value between characters or out of the game
+      (trades, mail, auctions, vendors, salvage, crafting, plug payments,
+      quest turn-ins) flushes the characters' queues first and writes
+      synchronously, so a crash can roll a player back but never duplicate an
+      item or credits.
 
   Settings (`config :bezgelor_db, :write_behind, ...`): `enabled` (default
   true; false runs every job at once in the caller, as before),
+  `async_commit` (default true), `batch_max_jobs` (50), `batch_max_ms` (250),
   `max_attempts`, `idle_ms` (a writer with nothing to do stops after this long,
   default 30 s), `flush_timeout` (default 15 s).
+
+  The queue, the lag and the dropped writes are on the admin metrics page and
+  in `BezgelorDb.WriteBehind.Stats.snapshot/1`.
   """
 
   alias BezgelorDb.WriteBehind.{Tables, Writer}
@@ -61,6 +94,7 @@ defmodule BezgelorDb.WriteBehind do
 
   @registry BezgelorDb.WriteBehind.Registry
   @supervisor BezgelorDb.WriteBehind.Supervisor
+  @deferred_clears :bezgelor_write_behind_deferred_clears
 
   @type tag :: :inventory | :currency | :character | :quests | :paths | :satchel | atom()
 
@@ -69,6 +103,7 @@ defmodule BezgelorDb.WriteBehind do
   def children do
     [
       Tables,
+      BezgelorDb.WriteBehind.Stats,
       {Registry, keys: :unique, name: @registry},
       {DynamicSupervisor, name: @supervisor, strategy: :one_for_one}
     ]
@@ -80,6 +115,9 @@ defmodule BezgelorDb.WriteBehind do
     Keyword.merge(
       [
         enabled: true,
+        async_commit: true,
+        batch_max_jobs: 50,
+        batch_max_ms: 250,
         max_attempts: 5,
         idle_ms: 30_000,
         flush_timeout: 15_000,
@@ -251,9 +289,38 @@ defmodule BezgelorDb.WriteBehind do
   @spec overlay(integer(), term()) :: {:ok, term()} | :error
   def overlay(character_id, key), do: Tables.overlay(character_id, key)
 
-  @doc "Remove the overlay if it is still the one `token` put (a later change keeps its own)."
+  @doc """
+  Remove the overlay if it is still the one `token` put (a later change keeps
+  its own). Inside a writer's transaction (from a job) it waits for the commit,
+  and does nothing if the transaction rolls back: until the write is committed,
+  a reader must still see the overlay, not the old row.
+  """
   @spec clear_overlay(integer(), term(), integer()) :: :ok
-  def clear_overlay(character_id, key, token), do: Tables.clear_overlay(character_id, key, token)
+  def clear_overlay(character_id, key, token) do
+    case Process.get(@deferred_clears) do
+      clears when is_list(clears) ->
+        Process.put(@deferred_clears, [{character_id, key, token} | clears])
+        :ok
+
+      nil ->
+        Tables.clear_overlay(character_id, key, token)
+    end
+  end
+
+  @doc false
+  # The writer, opening a transaction: hold overlay clears until it ends.
+  def defer_overlay_clears, do: Process.put(@deferred_clears, [])
+
+  @doc false
+  # The writer, after the transaction: apply the held clears if it committed.
+  def end_deferred_overlay_clears(committed?) do
+    clears = Process.delete(@deferred_clears) || []
+
+    if committed?,
+      do: clears |> Enum.reverse() |> Enum.each(fn {c, k, t} -> Tables.clear_overlay(c, k, t) end)
+
+    :ok
+  end
 
   # -- helpers ------------------------------------------------------------------------
 
