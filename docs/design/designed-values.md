@@ -224,12 +224,30 @@ Within each area the most gameplay-relevant entries come first.
   "Stationary": Discharge's pulse spell 58832) is not cancelled by movement in
   its first **1000 ms**, nor afterwards by drift that keeps the caster within
   **1.0 m** (horizontal) of where it stood when that grace ended; moving further
-  cancels it as before. Cast-time casts (cast bars) are still cancelled by any
-  movement. Basis: the owner's call (2026-10-19, bez-vzd): a press made while
+  cancels it as before. Cast-time casts (cast bars) have the same grace and
+  drift since bez-i8x (next entry). Basis: the owner's call (2026-10-19, bez-vzd): a press made while
   running died on the next movement packet with its global cooldown spent; the
   game leans towards the fight, so no refusal and no stop-start. Where:
   `stationary_cast_grace_ms` and `stationary_cast_drift_m` (config,
   `spell/caster.ex` `moved/3`). Status: designed, to tune.
+- **A cast-time cast pressed while moving goes off:** the same grace and drift
+  (**1000 ms** from the press, then **1.0 m** horizontal) apply to a single cast
+  still in its cast time (a cast bar: Call of the Guardian, spell 34493, 2 s);
+  moving further still cancels it (CastResult CasterMovement). Basis: the owner's
+  direction (2026-10-21, bez-i8x: "the game's about fighting so prefer the fight
+  more than the run"): a press made while still running was cancelled about
+  100 ms in by the movement packet of the player's own stopping, so it took two
+  presses. The client neither refuses nor stops such a press: it sends the cast
+  and keeps moving, and only the server cancels for movement (the client's
+  ClientSpellStopCast senders 0x14039cc30 and 0x14039cce0 are called with
+  SpellCancelled, SpellInterrupted or 0, never CasterMovement; the only reader of
+  propertyFlags 0x40 is the Lua getter Spell:IsMovingInterrupted at
+  0x1405ee7b0). Retail's own rule for cast bars is open: the client's tooltip
+  (ToolTips.lua, "Mobility") calls every spell with a cast time "Mobile" unless
+  it has 0x40 ("Stationary"), which would mean cast bars without 0x40 aren't
+  interrupted by movement at all; NexusForever cancels every cast with a cast
+  time. Where: `spell/caster.ex` `moved/3` (the same settings). Status:
+  designed, to tune.
 - **Stack types (Spell4StackGroup.stackTypeEnum):** 0 and 2 count a group's
   applications per caster, 1 and 3 across casters; 4 and 5 (and group 2, the
   default for 26,699 spells) don't group. The same spell again replaces its

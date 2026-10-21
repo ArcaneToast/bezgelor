@@ -1492,22 +1492,18 @@ defmodule BezgelorWorld.Spell.Caster do
   is interrupted by movement (Spell4 propertyFlags 0x40, the client's
   Spell:IsMovingInterrupted, "Stationary").
 
-  With `motion` (`{now, from, to}`), a stationary channel or multiphase cast is
-  kept through movement in its first `stationary_grace_ms/0` and through drift
-  within `stationary_drift_m/0` (horizontal) of where the caster stood when the
-  grace ended: a press made while running goes off (bez-vzd). Cast-time casts
-  are cancelled by any movement either way.
+  With `motion` (`{now, from, to}`), either kind is kept through movement in its
+  first `stationary_grace_ms/0` and through drift within `stationary_drift_m/0`
+  (horizontal) of where the caster stood when the grace ended: a press made while
+  running goes off (bez-vzd for the channels, bez-i8x for cast-time casts). Without
+  `motion` any movement cancels.
   """
   @spec moved(t(), non_neg_integer() | nil, motion() | nil) :: {t(), [action()]}
   def moved(%__MODULE__{} = caster, guid \\ nil, motion \\ nil) do
     {cancelled, kept} =
       caster.pending
       |> Enum.map(fn {id, cast} ->
-        case Map.get(cast, :kind, :single) do
-          :single when cast.spell4.cast_time > 0 -> {:cancel, id, cast}
-          :single -> {:keep, id, cast}
-          _ -> stationary_moved(id, cast, motion)
-        end
+        if interrupted_by_movement?(cast), do: grace_moved(id, cast, motion), else: {:keep, id, cast}
       end)
       |> Enum.split_with(&(elem(&1, 0) == :cancel))
 
@@ -1529,21 +1525,25 @@ defmodule BezgelorWorld.Spell.Caster do
     release_parents(%{caster | pending: Map.new(kept)}, Enum.map(cancelled, &elem(&1, 1)), actions)
   end
 
-  # A channel or multiphase cast interrupted by movement (propertyFlags 0x40, "Stationary")
-  # pressed while running goes off (bez-vzd, the owner's call): movement in the first
-  # `stationary_grace_ms` of the cast doesn't cancel it (the run the player was in and the
-  # client's stopping), nor does drift that keeps the caster within `stationary_drift_m`
-  # (horizontally) of where it stood when the grace ended. Without `motion` (no clock or
-  # positions) any movement cancels, as before.
-  defp stationary_moved(id, cast, motion) do
-    cond do
-      not CastMethod.moving_interrupted?(cast.spell4) -> {:keep, id, cast}
-      motion == nil -> {:cancel, id, cast}
-      true -> stationary_drift(id, cast, motion)
+  # Which pending casts movement interrupts: a single cast still in its cast time, and a
+  # channel or multiphase cast whose spell has propertyFlags 0x40 ("Stationary").
+  defp interrupted_by_movement?(cast) do
+    case Map.get(cast, :kind, :single) do
+      :single -> cast.spell4.cast_time > 0
+      _ -> CastMethod.moving_interrupted?(cast.spell4)
     end
   end
 
-  defp stationary_drift(id, cast, {now, from, to}) do
+  # A cast that movement interrupts, pressed while running, goes off (the owner's call:
+  # bez-vzd for the stationary channels, bez-i8x for cast-time casts, where the movement
+  # packet of the player's own stopping came about 100 ms after the press and cancelled
+  # it). Movement in the first `stationary_grace_ms` of the cast doesn't cancel it (the run
+  # the player was in and its stopping), nor does drift that keeps the caster within
+  # `stationary_drift_m` (horizontally) of where it stood when the grace ended. Without
+  # `motion` (no clock or positions) any movement cancels, as before.
+  defp grace_moved(id, cast, nil), do: {:cancel, id, cast}
+
+  defp grace_moved(id, cast, {now, from, to}) do
     if now - Map.get(cast, :started_at, now) < stationary_grace_ms() do
       {:keep, id, cast}
     else
@@ -1562,12 +1562,12 @@ defmodule BezgelorWorld.Spell.Caster do
   @stationary_grace_ms 1_000
   @stationary_drift_m 1.0
 
-  @doc "Ms after a stationary (0x40) cast starts during which movement doesn't cancel it."
+  @doc "Ms after a cast movement interrupts starts during which movement doesn't cancel it."
   @spec stationary_grace_ms() :: non_neg_integer()
   def stationary_grace_ms,
     do: Application.get_env(:bezgelor_world, :stationary_cast_grace_ms, @stationary_grace_ms)
 
-  @doc "Horizontal metres a stationary (0x40) cast's caster may drift after the grace."
+  @doc "Horizontal metres the caster of a cast movement interrupts may drift after the grace."
   @spec stationary_drift_m() :: number()
   def stationary_drift_m,
     do: Application.get_env(:bezgelor_world, :stationary_cast_drift_m, @stationary_drift_m)

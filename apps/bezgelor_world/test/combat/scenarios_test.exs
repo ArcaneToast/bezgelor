@@ -245,7 +245,11 @@ defmodule BezgelorWorld.Combat.ScenariosTest do
     flush_sent()
     cast(ctx.zone, player, @telekinetic_strike, creature)
     cast_id = eventually(fn -> first_cast(collect(100, 5)) end, 2_000)
-    move(ctx.zone, player, ahead(@pos, yaw, 1.0), yaw)
+
+    # A real move after the first second's grace (bez-i8x), before the 1.25 s cast ends.
+    started = zone_state(ctx.zone).player_info[player].caster.pending[cast_id].started_at
+    Process.sleep(max(started + 1_050 - System.monotonic_time(:millisecond), 0))
+    move(ctx.zone, player, ahead(@pos, yaw, 3.0), yaw)
 
     results = for {:server_spell_interrupted1, d} <- collect(1_500, 5), do: interrupted(d)
     assert {cast_id, 0x22} in results, "no CasterMovement interrupt: #{inspect(results)}"
@@ -255,7 +259,7 @@ defmodule BezgelorWorld.Combat.ScenariosTest do
     flush_sent()
     cast(ctx.zone, player, @telekinetic_strike, creature, 2)
     eventually(fn -> first_cast(collect(100, 5)) end, 2_000)
-    move(ctx.zone, player, ahead(@pos, yaw, 1.0), yaw + 0.5)
+    move(ctx.zone, player, ahead(@pos, yaw, 3.0), yaw + 0.5)
     packets = collect(1_800, 5)
     refute Enum.any?(packets, &match?({:server_spell_interrupted1, _}, &1))
     assert Enum.any?(packets, &match?({:server_spell_go, _}, &1))
@@ -265,7 +269,7 @@ defmodule BezgelorWorld.Combat.ScenariosTest do
     Process.sleep(1_300)
     flush_sent()
     cast(ctx.zone, player, @mind_burst, creature, 3)
-    move(ctx.zone, player, ahead(@pos, yaw, 3.0), yaw)
+    move(ctx.zone, player, ahead(@pos, yaw, 6.0), yaw)
     packets = collect(1_500, 5)
     refute Enum.any?(packets, &match?({:server_spell_interrupted1, _}, &1))
     assert Enum.any?(packets, &match?({:server_spell_go, _}, &1))

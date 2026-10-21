@@ -519,16 +519,22 @@ defmodule BezgelorWorld.Spell.CasterTest do
       assert {_caster, [{:to_caster, :server_spell_interrupted1, _}]} = Caster.moved(caster)
     end
 
-    test "a cast-time cast is still cancelled by any movement, grace or not" do
+    # bez-i8x: a cast-time cast has the same grace and drift.
+    test "a cast-time cast has the same grace, and real movement after it cancels it" do
       spell =
         Store.list(:spells)
-        |> Enum.find(&(&1.cast_time > 0 and &1.tier_index == 1 and BezgelorWorld.Spell.CastMethod.of(&1) == 0))
+        |> Enum.find(&(&1.cast_time > 1_200 and &1.tier_index == 1 and BezgelorWorld.Spell.CastMethod.of(&1) == 0))
 
       {caster, [_, {:schedule, _, id}]} =
         Caster.cast(Caster.new(), %{spell4_base_id: spell.base_spell_id}, @unit, 0)
 
-      {_caster, actions} = Caster.moved(caster, nil, {100, @at, east(0.1)})
+      assert {caster, []} = Caster.moved(caster, nil, {100, @at, east(0.7)})
+      assert {caster, []} = Caster.moved(caster, nil, {1_050, east(0.7), east(1.2)})
+      assert Map.has_key?(caster.pending, id)
+
+      {caster, actions} = Caster.moved(caster, nil, {1_100, east(1.2), east(3.7)})
       assert actions == [{:to_caster, :server_spell_interrupted1, encode_interrupted(id, 0x22)}]
+      refute Map.has_key?(caster.pending, id)
     end
   end
 

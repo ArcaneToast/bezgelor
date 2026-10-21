@@ -147,10 +147,13 @@ defmodule BezgelorWorld.Quest.UnitUseTest do
       Process.sleep(300)
       # Nothing yet: the spell is still casting.
       assert quest(10_532).objectives == [1, 1, 0, 0, 0]
-      Instance.player_moved(zone, guid, at(1), nil)
-      Process.sleep(1_800)
+      # A real move after the cast's first-second grace (bez-i8x), before it ends.
+      Process.sleep(850)
+      Instance.player_moved(zone, guid, at(3), nil)
+      Process.sleep(1_200)
       assert quest(10_532).objectives == [1, 1, 0, 0, 0]
 
+      Instance.player_moved(zone, guid, @pos, nil)
       Instance.activate_unit(zone, guid, projector, :cast, 78)
       assert eventually(fn -> Enum.at(quest(10_532).objectives, 2) == 1 end, 4_000)
     end
