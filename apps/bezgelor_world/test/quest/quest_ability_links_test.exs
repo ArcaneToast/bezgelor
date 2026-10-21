@@ -227,7 +227,13 @@ defmodule BezgelorWorld.Quest.QuestAbilityLinksTest do
       assert_receive {:sent, :server_spell_start, <<cast_id::little-32, _::bits>>}, 3_000
       refute_receive {:sent, :server_quest_objective_update, _}, 500
 
-      Instance.client_side_interaction(zone, guid, cast_id, 2)
+      # The client's first answer, at once: the interaction started (3). The cast lives on.
+      Instance.client_side_interaction(zone, guid, cast_id, 3)
+      refute_receive {:sent, :server_spell_interrupted1, _}, 500
+      refute_received {:sent, :server_quest_objective_update, _}
+
+      # The taps emptied the bar: success (1).
+      Instance.client_side_interaction(zone, guid, cast_id, 1)
       burst = collect()
       ops = Enum.map(burst, &elem(&1, 0))
 
@@ -253,6 +259,65 @@ defmodule BezgelorWorld.Quest.QuestAbilityLinksTest do
       # ... and the store, which the bot reads its quest log from, already says so.
       assert %{objectives: [16, 3, 1, 0]} =
                Enum.find(MemoryStore.load(@character_id), &(&1.id == @moodoo))
+    end
+
+    # The Fetish's window (ClientSideInteraction 345, RapidTappingInverse) starts as it opens:
+    # the client's answers are 3, then 1 (the bar emptied), or 0 (the 20 s ran out, or the
+    # window went away).
+    defp start_fetish(zone) do
+      MemoryStore.save_quest(@character_id, quest(@moodoo, [16, 3, 0, 0]))
+      guid = enter(zone)
+      _ = collect()
+
+      Instance.cast_objective_ability(zone, guid, %{spell4_id: @fetish_creation, target_id: 0, client_cast_id: 5})
+      assert_receive {:sent, :server_spell_start, <<cast_id::little-32, _::bits>>}, 3_000
+      {guid, cast_id}
+    end
+
+    defp assert_interrupted(cast_id, result, timeout) do
+      assert_receive {:sent, :server_spell_interrupted1, data}, timeout
+      assert {:ok, ^cast_id, r} = PacketReader.read_uint32(PacketReader.new(data))
+      assert {:ok, ^result, _} = PacketReader.read_bits(r, 9)
+
+      if ClientOracle.available?(),
+        do: assert(:ok = ClientOracle.accepts?(:server_spell_interrupted1, data))
+    end
+
+    defp assert_not_credited do
+      refute_receive {:sent, :server_quest_objective_update, _}, 500
+      assert %{objectives: [16, 3, 0, 0]} = Enum.find(MemoryStore.load(@character_id), &(&1.id == @moodoo))
+    end
+
+    test "3, then 0: the cast ends (ClientSideInteractionFail) and the step is not credited", %{zone: zone} do
+      {guid, cast_id} = start_fetish(zone)
+      Instance.client_side_interaction(zone, guid, cast_id, 3)
+      refute_receive {:sent, :server_spell_interrupted1, _}, 300
+
+      Instance.client_side_interaction(zone, guid, cast_id, 0)
+      assert_interrupted(cast_id, 0x92, 2_000)
+      assert_not_credited()
+    end
+
+    test "2 (cancelled before it started): the cast ends (SpellCancelled), nothing credited", %{zone: zone} do
+      {guid, cast_id} = start_fetish(zone)
+      Instance.client_side_interaction(zone, guid, cast_id, 2)
+      assert_interrupted(cast_id, 0x06, 2_000)
+      assert_not_credited()
+    end
+
+    @tag timeout: 60_000
+    test "3 and then nothing: the cast ends at the time limit (the row's 20 s and a 2 s grace)",
+         %{zone: zone} do
+      {guid, cast_id} = start_fetish(zone)
+      Instance.client_side_interaction(zone, guid, cast_id, 3)
+
+      refute_receive {:sent, :server_spell_interrupted1, _}, 21_000
+      assert_interrupted(cast_id, 0x92, 3_000)
+      assert_not_credited()
+
+      # The client's own late 0 (its window gone with the cast) changes nothing.
+      Instance.client_side_interaction(zone, guid, cast_id, 0)
+      refute_receive {:sent, :server_spell_interrupted1, _}, 300
     end
   end
 

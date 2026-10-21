@@ -5184,12 +5184,20 @@ Research: `docs/research/2026-10-11-npe.md`. Data: `apps/bezgelor_data/priv/data
 - **ClientSideInteraction activate spells (castMethod 5, 1,011 Creature2
   rows) are cast by the player on ClientActivateUnitCast (ServerSpellStart
   opens the client's window); the activation counts only when the client
-  answers success (response 2); no answer in 120 s fails the cast.** The
-  activation used to count at the right-click. Response 2 = success is NF's
-  reading ("2 or 0"). `config :bezgelor_world, :client_side_interactions,
-  false` restores the old behaviour. Where: `Zone.ClientSideInteractions`,
-  `Caster.client_side_interaction/6`. Status: designed (client flow from the
-  decompile), to verify in the client.
+  answers success; a window not started within 120 s fails the cast, and a
+  started one fails 2 s after its ClientSideInteraction row's `duration` (120 s
+  when the row has none, or is a Memory one).** The activation used to count at
+  the right-click. The answers are the client's (docs/research/2026-10-11-npe.md,
+  section 11): 3 started, 1 success, 0 failure, 2 cancelled before the start;
+  until 2026-10-20 the server took NF's reading (2 = success) and ended the
+  cast on 3. Designed: the 120 s before the start (the client keeps no limit
+  there) and for rows without one; the 2 s grace after the row's limit
+  (latency; the client fails the window itself at the limit); a cancel ends the
+  cast with SpellCancelled, a failure with ClientSideInteractionFail.
+  `config :bezgelor_world, :client_side_interactions, false` restores the old
+  behaviour. Where: `Zone.ClientSideInteractions`,
+  `Caster.client_side_interaction/6`. Status: designed (codes and limits from
+  the decompile), to verify in the client.
 - **Character creation: disabled CharacterCreation rows (every Arkship row)
   are refused (CreateFailed); a row's account currency cost (Level 50: one
   Character Boost Token, type 13) is reserved before the character is written

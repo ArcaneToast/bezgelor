@@ -41,7 +41,8 @@ defmodule BezgelorWorld.Zone.FollowUpCastTest do
     # Answer yes: the window's cast succeeds, then the break spell (56669)
     # starts - the animation the client plays.
     {cast_id, _} = cast_of(start)
-    Instance.client_side_interaction(zone, guid, cast_id, 2)
+    Instance.client_side_interaction(zone, guid, cast_id, 3)
+    Instance.client_side_interaction(zone, guid, cast_id, 1)
 
     assert_receive {:sent, :server_spell_start, follow, _}, 5_000
     assert <<_cast2::little-32, 56_669::little-32, _::binary>> = follow,

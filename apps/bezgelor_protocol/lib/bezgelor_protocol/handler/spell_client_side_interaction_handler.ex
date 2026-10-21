@@ -4,10 +4,13 @@ defmodule BezgelorProtocol.Handler.SpellClientSideInteractionHandler do
   client-side interaction (yes/no, keypad, minigame) that a ServerSpellStart
   of a castMethod 5 spell opened (`BezgelorWorld.Zone.ClientSideInteractions`).
 
-  Layout (client pack 0x1400943c0, the CSI completion callback 0x1405465a0;
-  NexusForever `ClientSpellClientSideInteraction`, no handler there):
-  ServerUniqueId u32 (the server's cast id), CSIResponse 3 bits (2 success,
-  0 failure), u32 (the spell's base spell id + 1, unused).
+  Layout (client pack 0x1400943d0, sent only by the CSI completion callback
+  0x1405465a0; NexusForever `ClientSpellClientSideInteraction`, no handler
+  there): ServerUniqueId u32 (the server's cast id), CSIResponse 3 bits, u32
+  (the spell's base spell id + 1, unused). The response is the code the
+  client's interaction ends with: 3 started (sent once, before the result),
+  1 success, 0 failure, 2 cancelled before it started
+  (`BezgelorWorld.Zone.ClientSideInteractions.answer/1`).
   """
 
   @behaviour BezgelorProtocol.Handler

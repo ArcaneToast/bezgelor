@@ -163,29 +163,71 @@ defmodule BezgelorWorld.Spell.CasterTest do
 
     def lookup(_), do: nil
 
-    test "the cast waits for the client's answer; yes executes it and the activation counts" do
+    test "the cast waits for the client's answer; started then yes executes it and the activation counts" do
       {caster, actions} = Caster.cast(Caster.new(), @csi, @unit, 0)
       assert [{:to_all, :server_spell_start, _}, {:schedule, 120_000, id}] = actions
       assert Caster.casting?(caster)
 
       player = Map.put(@unit, :type, :player)
-      {caster, actions} = Caster.client_side_interaction(caster, id, true, player, 10, @world)
+      # A yes/no window starts as it opens (3): the cast goes on waiting, within the
+      # row's time limit (ClientSideInteraction 356: 60 s) and a 2 s grace.
+      {caster, actions} = Caster.client_side_interaction(caster, id, :started, player, 10, @world)
+      assert actions == [{:schedule, 62_000, id}]
+      assert Caster.casting?(caster)
+
+      {caster, actions} = Caster.client_side_interaction(caster, id, :succeeded, player, 20, @world)
       assert Enum.any?(actions, &match?({:to_all, :server_spell_go, _}, &1))
       assert {:unit_activated, @unit.guid, 77} in actions
       refute Caster.casting?(caster)
-      # The timeout coming later changes nothing.
+      # The timeouts coming later change nothing.
+      assert {_, []} = Caster.execute(caster, id, @unit, 62_010)
       assert {_, []} = Caster.execute(caster, id, @unit, 120_000)
     end
 
     test "no fails it (ClientSideInteractionFail); so does no answer at all" do
       {caster, [_, {:schedule, _, id}]} = Caster.cast(Caster.new(), @csi, @unit, 0)
-      {caster, actions} = Caster.client_side_interaction(caster, id, false, @unit, 10)
+      {caster, [{:schedule, _, ^id}]} = Caster.client_side_interaction(caster, id, :started, @unit, 10)
+      {caster, actions} = Caster.client_side_interaction(caster, id, :failed, @unit, 20)
       assert actions == [{:to_caster, :server_spell_interrupted1, encode_interrupted(id, 0x92)}]
       refute Caster.casting?(caster)
 
       {caster, [_, {:schedule, _, id}]} = Caster.cast(caster, @csi, @unit, 0)
       {caster, actions} = Caster.execute(caster, id, @unit, 120_000)
       assert actions == [{:to_caster, :server_spell_interrupted1, encode_interrupted(id, 0x92)}]
+      refute Caster.casting?(caster)
+    end
+
+    test "a window cancelled before it started ends the cast (SpellCancelled) without its effects" do
+      {caster, [_, {:schedule, _, id}]} = Caster.cast(Caster.new(), @csi, @unit, 0)
+      {caster, actions} = Caster.client_side_interaction(caster, id, :cancelled, @unit, 10, @world)
+      assert actions == [{:to_caster, :server_spell_interrupted1, encode_interrupted(id, 0x06)}]
+      refute Caster.casting?(caster)
+    end
+
+    test "a started interaction ends at its own time limit, not the open window's; a second start changes nothing" do
+      {caster, [_, {:schedule, 120_000, id}]} = Caster.cast(Caster.new(), @csi, @unit, 0)
+      {caster, [{:schedule, 62_000, ^id}]} = Caster.client_side_interaction(caster, id, :started, @unit, 1_000)
+      assert {caster, []} = Caster.client_side_interaction(caster, id, :started, @unit, 5_000)
+
+      # Its timer comes before the limit (a stalled earlier one): still waiting.
+      assert {caster, []} = Caster.execute(caster, id, @unit, 62_999)
+      assert Caster.casting?(caster)
+
+      {caster, actions} = Caster.execute(caster, id, @unit, 63_000)
+      assert actions == [{:to_caster, :server_spell_interrupted1, encode_interrupted(id, 0x92)}]
+      refute Caster.casting?(caster)
+    end
+
+    test "Construct the Moodie Fear Fetish (34608, ClientSideInteraction 345): 20 s after its start" do
+      # RapidTappingInverse (interactionType 7) starts as it opens; the client fails it
+      # itself once the row's duration (20 000 ms) has passed since the start (0x1407799e0).
+      fetish = %{spell4_id: 34_608, target_id: 0, user_initiated: true}
+      {caster, actions} = Caster.cast(Caster.new(), fetish, @unit, 0)
+      {:schedule, 120_000, id} = List.last(actions)
+
+      {caster, [{:schedule, 22_000, ^id}]} = Caster.client_side_interaction(caster, id, :started, @unit, 16)
+      assert {caster, []} = Caster.execute(caster, id, @unit, 22_015)
+      assert {caster, [{:to_caster, :server_spell_interrupted1, _}]} = Caster.execute(caster, id, @unit, 22_016)
       refute Caster.casting?(caster)
     end
   end

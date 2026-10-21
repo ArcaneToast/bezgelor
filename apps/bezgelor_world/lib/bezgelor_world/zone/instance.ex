@@ -719,7 +719,8 @@ defmodule BezgelorWorld.Zone.Instance do
 
   @doc """
   ClientSpellClientSideInteraction: the player answered the client-side
-  interaction of cast `cast_id` (response 2 = success).
+  interaction of cast `cast_id` (the CSIResponse: 3 started, then 1 success,
+  0 failure or 2 cancelled before the start; `ClientSideInteractions.answer/1`).
   """
   @spec client_side_interaction(
           {non_neg_integer(), instance_id()},
@@ -1730,14 +1731,14 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   def handle_cast({:client_side_interaction, guid, cast_id, response}, state) do
-    success? = ClientSideInteractions.success?(response)
+    answer = ClientSideInteractions.answer(response)
     # Read the cast's unit before the update runs it (an instant cast leaves
     # the pending table when it executes).
-    unit_id = if success?, do: pending_activation_unit(state, guid, cast_id)
+    unit_id = if answer == :succeeded, do: pending_activation_unit(state, guid, cast_id)
 
     state =
       update_caster(state, guid, fn caster, unit ->
-        Caster.client_side_interaction(caster, cast_id, success?, unit, now(), spell_world(state))
+        Caster.client_side_interaction(caster, cast_id, answer, unit, now(), spell_world(state))
       end)
 
     # A yes to a unit's window is followed by the unit's OTHER activate spell's

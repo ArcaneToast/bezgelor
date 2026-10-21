@@ -118,6 +118,7 @@ defmodule BezgelorWorld.Spell.Caster do
   alias BezgelorData.Store
   alias BezgelorProtocol.{PacketWriter, Teleport}
   alias BezgelorWorld.Faction
+  alias BezgelorWorld.Zone.ClientSideInteractions
 
   alias BezgelorWorld.Spell.{
     AuraEffects,
@@ -166,9 +167,12 @@ defmodule BezgelorWorld.Spell.Caster do
   # CastResult ClientSideInteractionFail (NexusForever CastResult 0x92)
   @cast_result_csi_fail 0x92
   # Spell4Base castMethod ClientSideInteraction: the cast waits for the
-  # client's ClientSpellClientSideInteraction; no answer by then fails it.
+  # client's ClientSpellClientSideInteraction. Designed: a window that has not
+  # started (no answer 3; the client keeps no time limit before its start) fails
+  # after this long, as does a started one whose row has no time limit
+  # (`ClientSideInteractions.time_limit/1`).
   @client_side_interaction 5
-  @csi_timeout_ms 120_000
+  @csi_open_limit_ms 120_000
 
   # SpellEffectTargetFlags
   @target_caster 0x01
@@ -842,10 +846,15 @@ defmodule BezgelorWorld.Spell.Caster do
       nil ->
         {caster, []}
 
-      # A client-side interaction nobody answered: it fails.
+      # A client-side interaction nobody answered by its time limit: it fails. (The
+      # open window's timer, when the client's start answer moved the limit, changes nothing.)
       %{csi: :waiting} = cast ->
-        log_ended(unit, cast_id, cast, "its client-side interaction got no answer")
-        drop(caster, cast_id, cast, [interrupted(cast_id, @cast_result_csi_fail)])
+        if now >= Map.get(cast, :csi_deadline, 0) do
+          log_ended(unit, cast_id, cast, "its client-side interaction got no answer in time")
+          drop(caster, cast_id, cast, [interrupted(cast_id, @cast_result_csi_fail)])
+        else
+          {caster, []}
+        end
 
       # A creature that died or gave up the fight (evading) while casting:
       # the cast goes with it, rather than landing from a corpse or on a
@@ -921,20 +930,55 @@ defmodule BezgelorWorld.Spell.Caster do
   @doc """
   The client answered a ClientSideInteraction cast (castMethod 5:
   ClientSpellClientSideInteraction after the yes/no or minigame window that
-  ServerSpellStart opened, client 0x14053dd00): on success the cast executes
-  (ServerSpellGo, its effects; for a unit's activate spell its Activate effect
-  makes the activation count, `{:unit_activated, player, unit}`); otherwise it
-  ends with ServerSpellInterrupted1 (ClientSideInteractionFail).
+  ServerSpellStart opened, client 0x14053dd00; `answer` is
+  `BezgelorWorld.Zone.ClientSideInteractions.answer/1`'s):
+
+    * `:started` (3): the interaction is under way and its result follows. The
+      cast keeps waiting, now within the interaction's own time limit
+      (`ClientSideInteractions.time_limit/1`: the row's duration and a grace),
+      or the designed open-window limit when the row has none;
+    * `:succeeded` (1): the cast executes (ServerSpellGo, its effects; for a
+      unit's activate spell its Activate effect makes the activation count,
+      `{:unit_activated, player, unit}`);
+    * `:failed` (0): it ends with ServerSpellInterrupted1 (ClientSideInteractionFail);
+    * `:cancelled` (2, before it started): it ends with ServerSpellInterrupted1
+      (SpellCancelled: our choice of result; the client has closed its window).
   """
-  @spec client_side_interaction(t(), pos_integer(), boolean(), map(), integer(), world()) :: {t(), [action()]}
-  def client_side_interaction(%__MODULE__{} = caster, cast_id, success?, unit, now, world \\ %{}) do
-    case Map.get(caster.pending, cast_id) do
-      %{csi: :waiting} = cast when success? ->
+  @spec client_side_interaction(
+          t(),
+          pos_integer(),
+          ClientSideInteractions.answer(),
+          map(),
+          integer(),
+          world()
+        ) :: {t(), [action()]}
+  def client_side_interaction(%__MODULE__{} = caster, cast_id, answer, unit, now, world \\ %{}) do
+    case {Map.get(caster.pending, cast_id), answer} do
+      # The client starts an interaction once (0x140779a70).
+      {%{csi: :waiting, csi_started_at: _}, :started} ->
+        {caster, []}
+
+      {%{csi: :waiting} = cast, :started} ->
+        limit = ClientSideInteractions.time_limit(cast.spell4) || @csi_open_limit_ms
+        cast = Map.merge(cast, %{csi_started_at: now, csi_deadline: now + limit})
+
+        Logger.debug(
+          "[Cast] #{player_guid(unit)} cast #{cast_id} (spell4 #{cast.spell4.id}): its client-side " <>
+            "interaction started, the result is due within #{limit} ms"
+        )
+
+        {%{caster | pending: Map.put(caster.pending, cast_id, cast)}, [{:schedule, limit, cast_id}]}
+
+      {%{csi: :waiting} = cast, :succeeded} ->
         cast = %{cast | csi: :done}
         caster = %{caster | pending: Map.put(caster.pending, cast_id, cast)}
         execute_step(caster, cast_id, cast, unit, now, world)
 
-      %{csi: :waiting} = cast ->
+      {%{csi: :waiting} = cast, :cancelled} ->
+        log_ended(unit, cast_id, cast, "its client-side interaction was cancelled before it started")
+        drop(caster, cast_id, cast, [interrupted(cast_id, @cast_result_spell_cancelled)])
+
+      {%{csi: :waiting} = cast, :failed} ->
         log_ended(unit, cast_id, cast, "its client-side interaction failed")
         drop(caster, cast_id, cast, [interrupted(cast_id, @cast_result_csi_fail)])
 
@@ -1642,8 +1686,10 @@ defmodule BezgelorWorld.Spell.Caster do
       step: 0,
       costs: Vital.costs(spell4),
       telegraphs: if(start_telegraphs == [], do: nil, else: start_telegraphs),
-      # ClientSideInteraction casts (castMethod 5): waiting for the client's answer.
+      # ClientSideInteraction casts (castMethod 5): waiting for the client's answer
+      # until `csi_deadline` (the client's start answer moves it).
       csi: if(csi?, do: :waiting),
+      csi_deadline: if(csi?, do: now + @csi_open_limit_ms),
       # The unit a ClientActivateUnitCast named: the activation counts when this cast succeeds.
       activate_unit: Map.get(request, :activate_unit),
       # The cast that started the chain of casts this one proxies from (one credit per unit per chain).
@@ -1698,7 +1744,7 @@ defmodule BezgelorWorld.Spell.Caster do
 
     {caster,
      start_packets(request, cast_id, unit, start_telegraphs, start_packet) ++
-       started ++ [{:schedule, if(csi?, do: @csi_timeout_ms, else: hd(schedule.steps).at), cast_id}]}
+       started ++ [{:schedule, if(csi?, do: @csi_open_limit_ms, else: hd(schedule.steps).at), cast_id}]}
   end
 
   # The player's own client made a spell object when it sent the cast (#393): it gets

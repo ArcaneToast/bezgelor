@@ -163,7 +163,8 @@ defmodule BezgelorWorld.Tutorial.ArkshipFlowTest do
     Instance.activate_unit(zone, guid, unit(zone, 33_710, {-852.9, 78.8, 811.4}, 5.0))
     r = BezgelorProtocol.PacketReader.new(await_packet(:server_spell_start))
     {:ok, cast_id, _} = BezgelorProtocol.PacketReader.read_uint32(r)
-    Instance.client_side_interaction(zone, guid, cast_id, 2)
+    Instance.client_side_interaction(zone, guid, cast_id, 3)
+    Instance.client_side_interaction(zone, guid, cast_id, 1)
 
     receive do
       {:teleport_to, %{world_id: 426}} -> :ok

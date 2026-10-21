@@ -96,7 +96,8 @@ defmodule BezgelorWorld.Spell.UnitEffectsZoneTest do
 
     receive do
       {:player, :sent, :server_spell_start, <<cast_id::little-32, _::binary>>} ->
-        Instance.client_side_interaction(zone, guid, cast_id, 2)
+        Instance.client_side_interaction(zone, guid, cast_id, 3)
+        Instance.client_side_interaction(zone, guid, cast_id, 1)
     after
       300 -> :ok
     end

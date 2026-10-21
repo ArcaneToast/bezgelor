@@ -624,7 +624,8 @@ defmodule BezgelorWorld.E2E.NpeSessionTest do
 
     {client, start} = TestClient.expect(client, :server_spell_start)
     {:ok, cast_id, _} = PacketReader.read_uint32(PacketReader.new(start))
-    client = client |> TestClient.clear() |> csi_answer(cast_id, 2)
+    # The yes/no window starts when it opens (3), then the player's yes (1).
+    client = client |> TestClient.clear() |> csi_answer(cast_id, 3) |> csi_answer(cast_id, 1)
     client = follow_teleport(client, 0)
 
     # Northern Wilds: Scout Frostfield takes Bon Voyage.

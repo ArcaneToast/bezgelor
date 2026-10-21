@@ -11,8 +11,10 @@ defmodule BezgelorWorld.Zone.ClientSideInteractions do
     2. the server starts the activate spell as the player's cast: only
        ServerSpellStart opens the CSI window (0x1405a51a0 -> 0x14053dd00, castMethod 5,
        caster = the player);
-    3. the player answers: ClientSpellClientSideInteraction {server cast id,
-       response u3, base spell + 1};
+    3. the client answers, ClientSpellClientSideInteraction {server cast id,
+       response u3, base spell + 1}: first 3 when the interaction starts (the
+       player's first press; at once for a yes/no or an inverse rapid-tap
+       window), then the result;
     4. the server finishes the cast; on success the activation counts (quest
        objectives such as SucceedCSI, scripts' `on_activate`), otherwise the
        cast fails (ClientSideInteractionFail).
@@ -23,8 +25,22 @@ defmodule BezgelorWorld.Zone.ClientSideInteractions do
   unit is then treated as having no castable activate spell and counts when pressed
   (a fallback while the flow awaits client verification).
 
-  Response 2 is success (NexusForever: "value of 2 or 0"; the client's yes/no
-  window calls `CSIsLib.CSIProcessInteraction(true | false)`).
+  The response (`answer/1`) is the code the client's interaction passes to its
+  completion callback (WildStar64.exe 0x1405465a0, the only sender of 0x0805;
+  docs/research/2026-10-11-npe.md, section 11):
+
+    * 3 started: the interaction's Start (0x140779a70), once;
+    * 1 succeeded: every type's success (yes 0x14077b780, the hold or tap bar
+      full 0x140779e40 / 0x14077a120, the right code or sequence 0x14077bc40 /
+      0x14077b860, the precision and metronome hits 0x14077a5c0 / 0x14077adb0);
+    * 0 failed: no, a wrong code, the time limit (the row's `duration` after the
+      start, 0x1407799e0), walking away, or the interaction destroyed before it
+      ended (the spell interrupted, 0x140779580);
+    * 2 cancelled before it started (out of the spell's range, or the window
+      cancelled: 0x140779bc0).
+
+  Before 2026-10-20 the server read 2 as success (NexusForever's "2 or 0") and
+  every 3 as a failure, so a client's window closed at once.
   """
 
   alias BezgelorData.Store
@@ -32,13 +48,78 @@ defmodule BezgelorWorld.Zone.ClientSideInteractions do
   alias BezgelorWorld.Zone.Creatures
 
   @client_side_interaction 5
-  @success 2
+
+  # CSIResponse (see the moduledoc).
+  @failed 0
+  @succeeded 1
+  @cancelled 2
+  @started 3
+
+  # ClientSideInteraction.interactionType Memory: the client's time limit skips it
+  # (0x1407799e0 and 0x140779980 test the type before the row's duration).
+  @memory 5
+
+  # Designed: how long past the row's time limit the server waits for the client's own
+  # failure answer before it ends the cast itself (latency, a stalled frame).
+  @time_limit_grace_ms 2_000
+
+  @type answer :: :started | :succeeded | :failed | :cancelled
 
   @doc "Is the CSI flow on (config, default true)?"
   def enabled?, do: Application.get_env(:bezgelor_world, :client_side_interactions, true)
 
-  @doc "The response code of a successful interaction."
-  def success?(response), do: response == @success
+  @doc """
+  What a CSIResponse says: `:started` (3, the result follows), `:succeeded` (1),
+  `:failed` (0) or `:cancelled` (2, before it started). The 3-bit field's other
+  values are never sent by the client and count as a failure.
+  """
+  @spec answer(non_neg_integer()) :: answer()
+  def answer(@started), do: :started
+  def answer(@succeeded), do: :succeeded
+  def answer(@cancelled), do: :cancelled
+  def answer(@failed), do: :failed
+  def answer(_), do: :failed
+
+  @doc "The CSIResponse code of an answer (the inverse of `answer/1`)."
+  @spec code(answer()) :: non_neg_integer()
+  def code(:started), do: @started
+  def code(:succeeded), do: @succeeded
+  def code(:cancelled), do: @cancelled
+  def code(:failed), do: @failed
+
+  @doc """
+  The ClientSideInteraction row of a castMethod 5 spell (its Spell4Base
+  `clientSideInteractionId`), or nil.
+  """
+  @spec row(map()) :: map() | nil
+  def row(%{base_spell_id: base}) when is_integer(base) do
+    with {:ok, %{clientSideInteractionId: id}} when is_integer(id) and id > 0 <- Store.get_spell4_base(base),
+         {:ok, row} <- Store.get_client_side_interaction(id) do
+      row
+    else
+      _ -> nil
+    end
+  end
+
+  def row(_spell4), do: nil
+
+  @doc """
+  How long after the start (answer 3) the server waits for the result, in ms, or
+  nil when the client keeps no time limit. The client fails a running interaction
+  itself once the row's `duration` has passed since its start (0x1407799e0;
+  ClientSideInteraction 345, the Moodie Fear Fetish: 20 s), except a Memory one
+  or a row without a duration; the server allows that plus a designed grace.
+  """
+  @spec time_limit(map()) :: non_neg_integer() | nil
+  def time_limit(spell4) do
+    case row(spell4) do
+      %{interactionType: type, duration: ms} when type != @memory and is_integer(ms) and ms > 0 ->
+        ms + @time_limit_grace_ms
+
+      _ ->
+        nil
+    end
+  end
 
   @doc "The unit's CSI activate spell (Spell4 id), or nil (not a creature, no CSI spell, flow off)."
   @spec spell(Creatures.t(), non_neg_integer()) :: non_neg_integer() | nil
