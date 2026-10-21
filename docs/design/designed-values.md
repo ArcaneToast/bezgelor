@@ -3156,10 +3156,10 @@ vendor and bind prompts itself; the server supplies the data and the rules.
 ## Chat and GM commands
 
 - **`gm_commands_for_all: true` in `config/dev.exs`**: every account can run
-  every `!` command in development. Without it, **one permission,
-  `characters.teleport`, gates all commands** (teleport, character, item,
-  currency, mount, creature, path), not just teleport as in NF's per-command
-  RBAC. Where: `handler/client_chat_handler.ex` `allowed?/1`; `config/dev.exs`.
+  every `!` command in development. Without it, **each command form needs its
+  own permission** (see "Roles and permissions"), as NF's per-command RBAC
+  does; until 2026-10-21 one permission, `characters.teleport`, gated them all.
+  Where: `handler/client_chat_handler.ex` `access/2`; `config/dev.exs`.
   Status: designed (prod stays closed by default).
 - **Command set beyond NF:** `!character resource`, `!mount unlock|summon|
   dismount`, `!creature attack <spell4Id>` (retargets the targeted creature's
@@ -4913,6 +4913,49 @@ that are the account's reward properties (RewardPropertyPremiumModifier).
   gifts, the guild and tradeskill tabs, and fake analytics counters (CPU now
   shows "n/a"). What each becomes is in
   `docs/research/2026-10-10-portal-audit.md`. Status: dropped (F1).
+
+## Roles and permissions
+
+docs/design/roles-and-permissions.md.
+
+- **Six risk tiers** (`read`, `assist`, `character`, `economy`, `world`,
+  `admin`) **and twelve domains**; every permission declares one of each.
+  Each permission's tier and domain is our judgement of the harm it can do and
+  the part of the game it touches (bans are `admin` in `social`, so moderators
+  have them; mounts and costumes are `economy`; guild management is `world`).
+  NF's RBAC has flat permission lists per role. Where:
+  `BezgelorDb.Authorization.Registry`. Status: designed (owner-approved
+  2026-10-21).
+- **Roles are rules** over tiers and domains, plus include and exclude keys:
+  Player nothing (the Signature entitlement), Moderator `read` everywhere plus
+  the `social` domain, Game Master `read`/`assist`/`character`, Senior GM
+  adds `economy` and `world`, Admin every tier, Super Admin everything. The
+  six built-in roles' rules are fixed in code and reapplied at every boot and
+  seed. Where: `BezgelorDb.Authorization.Rules.builtin/0`. Status: designed
+  (owner-approved 2026-10-21).
+- **Super-admin-only keys**: role management (`admin.manage_roles`,
+  `admin.assign_roles`, `roles.*`), `users.impersonate`,
+  `economy.rollback_transactions`, `mail.send_broadcast`,
+  `server.maintenance_mode`, `server.restart_zones`. Tiers and domains never
+  match them, so an Admin cannot make itself a Super Admin. Where: `Registry`
+  (`restricted: :super_admin`). Status: designed.
+- **Each command form's key**, and a verb's default is its most powerful key
+  (a misspelt or new sub-command never needs less). Read-only forms (`list`,
+  `info`, the bare verb that shows state) need a `read` key. Where:
+  `BezgelorWorld.CommandPermissions`. Status: designed.
+- **Each admin page needs its own key** (the one its sidebar link already
+  named); any staff key opens the panel. Where: `BezgelorPortalWeb.AdminPages`,
+  `Live.Hooks` `:require_admin_page`. Status: designed.
+- **Permissions and rules are written at every boot**, not only by the seeds,
+  so a new permission reaches its roles without a seed run; a role made by hand
+  before rules keeps its list until edited. Where:
+  `BezgelorDb.Authorization.Sync`, `config :bezgelor_db,
+  sync_permissions_at_boot`. Status: designed.
+- **GM command audit:** every privileged command, run or refused, goes to the
+  admin audit log (`gm_command.<verb>`, the command line, the permission, the
+  outcome), readable by `read` holders; commands let through only by the
+  development switch are not audited. Where:
+  `BezgelorDb.Authorization.log_gm_command/2`. Status: designed.
 
 ## Player bug reports (`!bug`, the client windows, the br tracker)
 
