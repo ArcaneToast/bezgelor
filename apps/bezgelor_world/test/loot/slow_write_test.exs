@@ -262,14 +262,65 @@ defmodule BezgelorWorld.Loot.SlowWriteTest do
 
     slow_disk!()
     Instance.loot(ctx.zone, a.guid, :vacuum)
-    for _ <- 1..4, do: sent_at(:server_item_add, 10_000)
+
+    # One packet per item: a new stack (ServerItemAdd), or, when both kills dropped
+    # the same stackable junk, the second tops up the first's stack, which is
+    # still only queued (ServerItemStackCountUpdate).
+    told = for _ <- items, do: item_packet(10_000)
+    stackable = Enum.filter(items, &BezgelorWorld.Inventory.item_info(&1.drop.item_id).stackable?)
+
+    merges =
+      length(stackable) - (stackable |> Enum.map(& &1.drop.item_id) |> Enum.uniq() |> length())
+
+    assert Enum.count(told, &(&1 == :server_item_stack_count_update)) == merges
 
     # Each pickup after the first loaded the bags as the queued one left them
-    # (the overlay), not as the database still had them: four items, four slots.
+    # (the overlay), not as the database still had them: every item is stored,
+    # each stack in its own slot.
     :ok = WriteBehind.flush(cid)
     bag = DbInventory.get_items(cid, :bag)
-    assert length(bag) == 4
-    assert bag |> Enum.map(& &1.slot) |> Enum.uniq() |> length() == 4
+    assert length(bag) == 4 - merges
+    assert bag |> Enum.map(& &1.slot) |> Enum.uniq() |> length() == length(bag)
+
+    counts = fn rows ->
+      Enum.reduce(rows, %{}, fn {id, n}, acc -> Map.update(acc, id, n, &(&1 + n)) end)
+    end
+
+    assert counts.(Enum.map(bag, &{&1.item_id, &1.quantity})) ==
+             counts.(Enum.map(items, &{&1.drop.item_id, &1.drop.count}))
+  end
+
+  test "a top-up of a stack whose insert is still queued lands on that row" do
+    # 7079: stackable junk (both kills of the test above drop it about one run in three).
+    p = player("Topup", level: 10)
+    cid = p.character.id
+    slow_disk!()
+
+    {:ok, model} =
+      BezgelorWorld.Inventory.create(BezgelorWorld.Inventory.load(cid), 7079, 1, :loot)
+
+    {:ok, [%{guid: guid}]} =
+      BezgelorWorld.Inventory.commit(model, write_behind: true, emit: false)
+
+    {:ok, model} =
+      BezgelorWorld.Inventory.create(BezgelorWorld.Inventory.load(cid), 7079, 1, :loot)
+
+    assert {:ok, [%{guid: ^guid, stack_count: 2}]} =
+             BezgelorWorld.Inventory.commit(model, write_behind: true, emit: false)
+
+    :ok = WriteBehind.flush(cid)
+    assert [%{id: ^guid, item_id: 7079, quantity: 2}] = DbInventory.get_items(cid, :bag)
+  end
+
+  # The opcode of the next item packet the client got (a new stack or a top-up).
+  defp item_packet(timeout) do
+    receive do
+      {:sent, :a, opcode, _data, _at}
+      when opcode in [:server_item_add, :server_item_stack_count_update] ->
+        opcode
+    after
+      timeout -> flunk("no item packet within #{timeout} ms")
+    end
   end
 
   defp flush_mailbox_written do
