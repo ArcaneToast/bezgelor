@@ -1,0 +1,129 @@
+defmodule BezgelorWorld.Spell.SummonsTest do
+  @moduledoc """
+  SummonCreature (0x15, `BezgelorWorld.Spell.Summons`, `BezgelorWorld.Zone.Summons`) with the real
+  rows: what each puts where, for how long, and the creatures' life in a zone's state.
+  """
+  use ExUnit.Case, async: true
+
+  alias BezgelorData.Store
+  alias BezgelorWorld.Spell.Summons
+  alias BezgelorWorld.Zone.Creatures
+  alias BezgelorWorld.Zone.Summons, as: ZoneSummons
+
+  # Fear Fetish Mojo (quest 6667) and the Shadow Master's "Summon Minions In Combat".
+  @fear_fetish_mojo 34_610
+  @fetish 31_530
+  @shadow_master 2230
+
+  defp rows(spell4_id),
+    do: for(e <- Store.get_spell4_effects(spell4_id), e.effectType == Summons.type(), do: e)
+
+  test "Fear Fetish Mojo's row puts one Moodie Fear Fetish where the primary target is, for 10 s" do
+    [row] = rows(@fear_fetish_mojo)
+    caster = %{guid: 7, position: {100.0, 0.0, 100.0}, rotation: {1.0, 0.0, 0.0}}
+    field = %{guid: 8, position: {112.0, 0.0, 100.0}}
+
+    targets = [%{unit: caster, flags: 1}, %{unit: field, flags: 2}]
+
+    assert [{:summon_creature, 7, summon}] =
+             Summons.actions(row, targets, caster, %{id: @fear_fetish_mojo})
+
+    assert %{
+             creature_id: @fetish,
+             count: 1,
+             position: {112.0, 0.0, 100.0},
+             yaw: 1.0,
+             min_distance: 0.0,
+             max_distance: 0.0,
+             duration_ms: 10_000,
+             source_spell4_id: @fear_fetish_mojo
+           } = summon
+
+    assert Summons.positions(summon) == [{112.0, 0.0, 100.0}]
+  end
+
+  test "the Shadow Master's minions: 10-12 m round the caster, each row in its own direction" do
+    rows = rows(@shadow_master)
+    assert length(rows) == 5
+
+    assert Enum.map(rows, &(Map.get(&1, :dataBits05) || 0)) |> Enum.sort() == [
+             0,
+             72,
+             144,
+             216,
+             288
+           ]
+
+    caster = %{guid: 7, position: {0.0, 0.0, 0.0}, rotation: {0.0, 0.0, 0.0}}
+
+    for row <- rows do
+      [{:summon_creature, 7, summon}] =
+        Summons.actions(row, [%{unit: caster, flags: 1}], caster, %{id: @shadow_master})
+
+      assert {summon.min_distance, summon.max_distance, summon.duration_ms} ==
+               {10.0, 12.0, 70_000}
+
+      [{x, _, z}] = Summons.positions(summon, fn -> 0.5 end)
+      assert_in_delta :math.sqrt(x * x + z * z), 11.0, 1.0e-9
+
+      # Forward is (-sin yaw, -cos yaw): angle 0 is straight ahead of the caster.
+      if (Map.get(row, :dataBits05) || 0) == 0,
+        do: assert({Float.round(x, 6), Float.round(z, 6)} == {0.0, -11.0})
+    end
+  end
+
+  test "a row with no duration lasts the designed time; count and swapped distances are read" do
+    s =
+      Summons.summon(
+        %{dataBits00: 5, dataBits02: 3, dataBits03: 4, dataBits04: 2},
+        %{position: {0, 0, 0}},
+        %{},
+        %{id: 1}
+      )
+
+    assert {s.count, s.min_distance, s.max_distance, s.duration_ms} ==
+             {3, 2.0, 4.0, Summons.undated_ms()}
+
+    assert length(Summons.positions(s)) == 3
+  end
+
+  test "a row aimed at units it doesn't take, or naming no creature, puts nothing" do
+    caster = %{guid: 7, position: {0.0, 0.0, 0.0}}
+
+    assert Summons.actions(
+             %{targetFlags: 2, dataBits00: 5},
+             [%{unit: caster, flags: 1}],
+             caster,
+             %{id: 1}
+           ) == []
+
+    assert Summons.actions(%{targetFlags: 1}, [%{unit: caster, flags: 1}], caster, %{id: 1}) == []
+  end
+
+  test "in a zone's state: put on the summoner's faction and level, passive, gone at its time and with its summoner" do
+    [row] = rows(@fear_fetish_mojo)
+
+    summon =
+      Summons.summon(row, %{position: {112.0, 0.0, 100.0}}, %{rotation: {0.0, 0.0, 0.0}}, %{
+        id: @fear_fetish_mojo
+      })
+
+    state = %{zone_creatures: Creatures.new(1), summons: %{}}
+
+    {state, [guid]} =
+      ZoneSummons.summon(state, 7, summon, now: 0, faction: 167, level: 8, passive: true)
+
+    c = state.zone_creatures.creatures[guid]
+    assert %{creature_id: @fetish, summon: 7, faction1: 167} = c.spawn_def
+    assert c.entity.position == {112.0, 0.0, 100.0}
+    assert c.script_flags.passive
+
+    assert ZoneSummons.tick(state, 9_999).summons |> Map.has_key?(guid)
+    gone = ZoneSummons.tick(state, 10_000)
+    assert gone.summons == %{}
+    refute Map.has_key?(gone.zone_creatures.creatures, guid)
+
+    assert ZoneSummons.left(state, 7).summons == %{}
+    assert ZoneSummons.left(state, 8).summons |> Map.has_key?(guid)
+  end
+end

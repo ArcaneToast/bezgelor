@@ -420,8 +420,13 @@ defmodule BezgelorWorld.Quest.QuestAbilityLinksTest do
       burst = collect()
       ops = Enum.map(burst, &elem(&1, 0))
 
+      # (The other unit created is the Moodie Fear Fetish its SummonCreature row puts there: the
+      # test below.)
       [{create_bin, %{guid: field, entity_type: 10, creature_id: 4064}}] =
-        for {:server_entity_create, bin} <- burst, do: {bin, Decode.entity_create(bin)}
+        for {:server_entity_create, bin} <- burst,
+            created = Decode.entity_create(bin),
+            created.creature_id == 4064,
+            do: {bin, created}
 
       assert Enum.find_index(ops, &(&1 == :server_entity_create)) <
                Enum.find_index(ops, &(&1 == :server_spell_confirm_cast))
@@ -450,6 +455,59 @@ defmodule BezgelorWorld.Quest.QuestAbilityLinksTest do
       assert Instance.get_creature(zone, field) == nil
       assert %{objectives: [16, 3, 1, 0]} = Enum.find(MemoryStore.load(@character_id), &(&1.id == @moodoo))
     end
+
+    # Spell4Effects 108392, SummonCreature (0x15) aimed at the primary target: Creature2 31530
+    # "Moodie Fear Fetish - Q6667", one, no distance, for 10 s (Spell.Summons).
+    @fetish_prop 31_530
+    @tag timeout: 60_000
+    test "34610 at a point: its SummonCreature puts the Moodie Fear Fetish at the point for 10 s, then it goes",
+         %{zone: zone} do
+      [row] = for e <- Store.get_spell4_effects(@fear_fetish_mojo), e.effectType == 0x15, do: e
+      assert {row.dataBits00, row.targetFlags, row.durationTime} == {@fetish_prop, 2, 10_000}
+
+      MemoryStore.save_quest(@character_id, quest(@moodoo, [16, 3, 1, 0]))
+      guid = enter(zone)
+      _ = collect()
+
+      Instance.cast_objective_ability(zone, guid, %{
+        spell4_id: @fear_fetish_mojo,
+        target_id: 0,
+        client_cast_id: 12,
+        ground_position: @point,
+        confirm_cast: true
+      })
+
+      started = System.monotonic_time(:millisecond)
+      burst = collect()
+
+      [{create_bin, %{guid: fetish}}] =
+        for {:server_entity_create, bin} <- burst,
+            created = Decode.entity_create(bin),
+            created.creature_id == @fetish_prop,
+            do: {bin, created}
+
+      # At the point (the field unit's), the player's, on the player's faction; it starts no fight.
+      assert %{entity: %{position: @point}, spawn_def: %{summon: ^guid, faction1: @exile}} =
+               creature = Instance.get_creature(zone, fetish)
+
+      assert creature.script_flags.passive
+
+      assert %{owner: ^guid, creature_id: @fetish_prop, spell4_id: @fear_fetish_mojo} =
+               :sys.get_state(via(zone)).summons[fetish]
+
+      if ClientOracle.available?(),
+        do: assert(:ok = ClientOracle.accepts?(:server_entity_create, create_bin))
+
+      # Still there before its 10 s are up; gone after.
+      refute_receive {:sent, :server_entity_destroy, <<^fetish::little-32, _::bits>>}, 7_000
+      assert Instance.get_creature(zone, fetish)
+      assert_receive {:sent, :server_entity_destroy, <<^fetish::little-32, _::bits>>}, 6_000
+      assert System.monotonic_time(:millisecond) - started >= 10_000
+      assert Instance.get_creature(zone, fetish) == nil
+      refute Map.has_key?(:sys.get_state(via(zone)).summons, fetish)
+    end
+
+    defp via({zone_id, instance_id}), do: Instance.via_tuple(zone_id, instance_id)
 
     test "34610's start (or the player's own confirm) and its circles carry the point; the client oracle accepts them",
          %{zone: zone} do

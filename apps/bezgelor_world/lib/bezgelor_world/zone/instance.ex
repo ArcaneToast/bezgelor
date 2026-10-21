@@ -64,6 +64,7 @@ defmodule BezgelorWorld.Zone.Instance do
   alias BezgelorWorld.Zone.Mobility
   alias BezgelorWorld.Zone.PlayerPaths
   alias BezgelorWorld.Zone.SpeedPads
+  alias BezgelorWorld.Zone.Summons
   alias BezgelorWorld.Zone.Traps
   alias BezgelorWorld.Zone.VisibilityGates
   alias BezgelorWorld.Quest.ObjectiveRules
@@ -2549,6 +2550,8 @@ defmodule BezgelorWorld.Zone.Instance do
 
     # Players' traps go off (Zone.Traps): their owners cast the traps' spells.
     {state, trap_casts} = Traps.tick(state, now, &trap_foe(state, &1, &2, &3, &4))
+    # Summoned creatures whose time is up go (Zone.Summons).
+    state = Summons.tick(state, now)
 
     state =
       Enum.reduce(trap_casts, state, fn {owner, request}, state ->
@@ -2728,6 +2731,7 @@ defmodule BezgelorWorld.Zone.Instance do
 
     state = Pets.dismiss_all(state, guid)
     state = Traps.left(state, guid)
+    state = Summons.left(state, guid)
     state = ScriptHooks.player_removed(state, guid, &script_effect/2)
     state = ActivityHooks.removed(state, guid, reason, &script_effect/2)
     state = ServiceHooks.left(state, guid)
@@ -2908,6 +2912,7 @@ defmodule BezgelorWorld.Zone.Instance do
   defp state_action?({:quest_advance_by_unit, _, _, _, _, _}), do: true
   defp state_action?({:despawn_field_unit, _}), do: true
   defp state_action?({:summon_trap, _, _}), do: true
+  defp state_action?({:summon_creature, _, _}), do: true
   defp state_action?(action) when is_tuple(action), do: elem(action, 0) in @aura_actions
 
   defp apply_state_action(state, _guid, {:modify_vital, target, vital, delta}),
@@ -3044,6 +3049,33 @@ defmodule BezgelorWorld.Zone.Instance do
         introduce_creature(state, guid)
         state
     end
+  end
+
+  # A SummonCreature effect (Spell.Summons): the creatures appear for every player in view, on
+  # their summoner's faction and level; a creature's join its fight.
+  defp apply_state_action(state, _guid, {:summon_creature, owner, summon}) do
+    now = now()
+
+    opts =
+      case {Map.get(state.player_info, owner), Map.get(state.entities, owner)} do
+        {%{character: character}, %Entity{} = entity} ->
+          [faction: Map.get(character, :faction_id), level: entity.level, passive: true]
+
+        _ ->
+          case Creatures.get(state.zone_creatures, owner, now) do
+            %{entity: entity, ai: ai} = creature ->
+              {faction, _} = ServerEntityCreate.creature_factions(creature)
+              target = if ai.state == :combat, do: ai.target_guid
+              [faction: faction, level: entity.level, target: target]
+
+            _ ->
+              []
+          end
+      end
+
+    {state, guids} = Summons.summon(state, owner, summon, [now: now] ++ opts)
+    Enum.each(guids, &introduce_creature(state, &1))
+    state
   end
 
   defp apply_state_action(state, _guid, {:despawn_unit, unit_id, delay_ms}) do
@@ -3441,6 +3473,9 @@ defmodule BezgelorWorld.Zone.Instance do
         apply_state_action(state, guid, action)
 
       {:despawn_unit, _, _} = action, state ->
+        apply_state_action(state, guid, action)
+
+      {:summon_creature, _, _} = action, state ->
         apply_state_action(state, guid, action)
 
       _other, state ->

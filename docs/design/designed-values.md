@@ -454,6 +454,17 @@ Within each area the most gameplay-relevant entries come first.
   tethered creature's combat, evade and scripted moves end at the circle (measured on the ground),
   so one caught outside it can only move inwards. Basis: `spell/tether.ex`'s evidence. Where:
   `spell/tether.ex`, `zone/creature_combat.ex` `move/5`, `zone/player_auras.ex`. Status: designed.
+- **A SummonCreature's creatures stand where the row puts them, for its duration, on the
+  summoner's side**: SummonCreature (0x15, no NexusForever handler) puts dataBits02 of dataBits00's
+  Creature2 where the row lands (Fear Fetish Mojo: 31530 at the field unit for 10 s). Ours: each
+  **dataBits03-dataBits04 m** away (a random distance between them) in the direction
+  **dataBits05 degrees round from the caster's facing**, facing as the caster, on the summoner's
+  faction and level; a **player's** creatures start no fight (passive), a **creature's** join its
+  fight on its target; a row with no durationTime lasts **300 s**; they go when the duration
+  runs out or the summoner leaves the zone. dataBits01 and dataBits06 to dataBits09 are not read.
+  The row's durationTime still holds the cast's ServerSpellFinish (and with it a ground cast's
+  field unit). Basis: the 1,951 rows (`spell/summons.ex`). Where: `spell/summons.ex`
+  (`@undated_ms`), `zone/summons.ex`. Status: designed.
 - **SpellEffectImmunity (79) does not stop the holder's own effects**: rows
   from other casters of the type in dataBits00 leave it out, a Damage row with
   CombatLogImmune; its own spells still land on it (a boss's "Immune to

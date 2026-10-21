@@ -74,6 +74,8 @@ defmodule BezgelorWorld.Spell.Caster do
       cast ends
     * `{:summon_trap, owner_guid, trap}` - a SummonTrap effect (`BezgelorWorld.Spell.Traps`):
       the zone places the trap unit and casts its spell for the owner when a foe comes near
+    * `{:summon_creature, owner_guid, summon}` - a SummonCreature effect (`BezgelorWorld.Spell.Summons`):
+      the zone puts the creatures for the owner until the row's duration runs out
 
   Threshold (multi-tap) spells, castMethod 6 with a `thresholdTime` and
   Spell4Thresholds rows (e.g. Relentless Strikes 32078 -> 32079 -> 32080): the
@@ -142,6 +144,7 @@ defmodule BezgelorWorld.Spell.Caster do
     FieldUnit,
     Missile,
     Prerequisite,
+    Summons,
     SupportEffects,
     TelegraphRows,
     Tether,
@@ -341,6 +344,7 @@ defmodule BezgelorWorld.Spell.Caster do
           | {:spawn_field_unit, FieldUnit.t()}
           | {:despawn_field_unit, non_neg_integer()}
           | {:summon_trap, non_neg_integer(), map()}
+          | {:summon_creature, non_neg_integer(), map()}
           | {:item_used, map()}
 
   @typedoc """
@@ -2349,6 +2353,11 @@ defmodule BezgelorWorld.Spell.Caster do
         # its field unit) that casts its spell for the caster when a foe comes near (Spell.Traps).
         type == Traps.type() ->
           {targets, actions ++ Traps.actions(effect, targets, caster_unit, spell4), proxies}
+
+        # SummonCreature (NexusForever has no handler): creatures put where the row lands, for the
+        # caster, for the row's duration (Spell.Summons: Fear Fetish Mojo's Moodie Fear Fetish).
+        type == Summons.type() ->
+          {targets, actions ++ Summons.actions(effect, targets, caster_unit, spell4), proxies}
 
         # QuestAdvanceObjective (NexusForever has no handler): dataBits00 the Quest2 id,
         # dataBits01 the 0-based index of the objective in the quest, dataBits02 the amount, for

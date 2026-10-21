@@ -1,0 +1,146 @@
+defmodule BezgelorWorld.Zone.Summons do
+  @moduledoc """
+  The creatures a zone's units summoned (SummonCreature, `BezgelorWorld.Spell.Summons` has the
+  evidence): Fear Fetish Mojo's Moodie Fear Fetish, a boss's adds.
+
+    * **Put** (`summon/4`): `count` of the row's Creature2 at their spots
+      (`Spell.Summons.positions/2`), facing as the summoner, on the summoner's faction and level, as the entity type its
+      Creature2 `CreationTypeEnum` names; they never wander or come back. A player's creatures
+      only fight back (they start no fight); a creature's join its fight, on its target.
+    * **Gone** when the row's duration runs out (`tick/2`), and when their summoner leaves the
+      zone (`left/2`). One killed stays dead.
+
+  Kept in the zone's state under `:summons` (`%{guid => %{owner, creature_id, spell4_id,
+  expires_at}}`). Designed where the data is silent (docs/design/designed-values.md, "Spells:
+  auras and effects").
+  """
+
+  require Logger
+
+  alias BezgelorProtocol.Packets.World.ServerEntityCreate
+  alias BezgelorWorld.Spell.Summons, as: SpellSummons
+  alias BezgelorWorld.Zone.Creatures
+
+  @doc "The zone's summoned creatures (`%{guid => summon}`)."
+  @spec summons(map()) :: %{non_neg_integer() => map()}
+  def summons(state), do: Map.get(state, :summons) || %{}
+
+  @doc """
+  Put `summon` (`Spell.Summons.summon/4`) for `owner`. Options: `now` (required), `faction`,
+  `level`, `target` (the unit a creature summoner fights: its creatures join that fight),
+  `passive` (a player's: they start no fight) and `random` (picks the distances,
+  `Spell.Summons.positions/2`). Returns the state and the new creatures' guids.
+  """
+  @spec summon(map(), non_neg_integer(), SpellSummons.t(), keyword()) ::
+          {map(), [non_neg_integer()]}
+  def summon(state, owner, summon, opts) do
+    now = Keyword.fetch!(opts, :now)
+    random = Keyword.get(opts, :random, &:rand.uniform/0)
+
+    summon
+    |> SpellSummons.positions(random)
+    |> Enum.reduce({state, []}, fn position, {state, guids} ->
+      case put(state, owner, summon, position, opts) do
+        {state, nil} ->
+          {state, guids}
+
+        {state, guid} ->
+          record = %{
+            owner: owner,
+            creature_id: summon.creature_id,
+            spell4_id: summon.source_spell4_id,
+            expires_at: now + summon.duration_ms
+          }
+
+          {Map.put(state, :summons, Map.put(summons(state), guid, record)), guids ++ [guid]}
+      end
+    end)
+  end
+
+  defp put(state, owner, summon, {x, y, z}, opts) do
+    faction = Keyword.get(opts, :faction)
+    target = Keyword.get(opts, :target)
+
+    spawn_def =
+      %{
+        creature_id: summon.creature_id,
+        position: [x, y, z],
+        rotation: {summon.yaw, 0.0, 0.0},
+        entity_type: entity_type(summon.creature_id),
+        stat_overrides: [%{stat_id: 10, value: (Keyword.get(opts, :level) || 1) / 1}],
+        respawn_time_ms: 0,
+        summon: owner
+      }
+      |> then(&if(faction, do: Map.merge(&1, %{faction1: faction, faction2: faction}), else: &1))
+
+    case Creatures.spawn_dynamic(state.zone_creatures, spawn_def) do
+      {{:ok, guid}, zone_creatures} ->
+        zone_creatures =
+          cond do
+            target ->
+              Creatures.enter_combat(zone_creatures, guid, target, Keyword.fetch!(opts, :now))
+
+            # A player's creature starts no fight of its own.
+            Keyword.get(opts, :passive, false) ->
+              Creatures.update(
+                zone_creatures,
+                guid,
+                &Map.update(&1, :script_flags, %{passive: true}, fn f ->
+                  Map.put(f, :passive, true)
+                end)
+              )
+
+            true ->
+              zone_creatures
+          end
+
+        Logger.debug(
+          "[Summons] #{owner} summoned #{guid} (creature #{summon.creature_id}, spell #{summon.source_spell4_id}) " <>
+            "at #{inspect({x, y, z})}"
+        )
+
+        {%{state | zone_creatures: zone_creatures}, guid}
+
+      {{:error, reason}, _} ->
+        Logger.warning(
+          "[Summons] #{owner}: creature #{summon.creature_id} not summoned: #{inspect(reason)}"
+        )
+
+        {state, nil}
+    end
+  end
+
+  @doc "The summoned creatures whose time is up go."
+  @spec tick(map(), integer()) :: map()
+  def tick(state, now) do
+    summons(state)
+    |> Enum.filter(fn {_guid, s} -> s.expires_at <= now end)
+    |> Enum.reduce(state, fn {guid, _s}, state -> remove(state, guid) end)
+  end
+
+  @doc "Remove a summoned creature."
+  @spec remove(map(), non_neg_integer()) :: map()
+  def remove(state, guid) do
+    state = %{state | zone_creatures: Creatures.remove(state.zone_creatures, guid)}
+    Map.put(state, :summons, Map.delete(summons(state), guid))
+  end
+
+  @doc "Its summoner left the zone: its creatures go."
+  @spec left(map(), non_neg_integer()) :: map()
+  def left(state, owner) do
+    summons(state)
+    |> Enum.filter(fn {_guid, s} -> s.owner == owner end)
+    |> Enum.reduce(state, fn {guid, _s}, state -> remove(state, guid) end)
+  end
+
+  # The Creature2 CreationTypeEnum, when the creature pipeline spawns that kind, else NonPlayer.
+  defp entity_type(creature_id) do
+    type =
+      case BezgelorData.get_creature(creature_id) do
+        {:ok, c} -> Map.get(c, :creation_type, 0) || 0
+        _ -> 0
+      end
+
+    if type in ServerEntityCreate.unit_model_types(), do: type, else: 0
+  end
+end
