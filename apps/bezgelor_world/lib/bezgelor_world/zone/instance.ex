@@ -4514,14 +4514,16 @@ defmodule BezgelorWorld.Zone.Instance do
     |> path_unit(guid, unit_id)
   end
 
-  # A player who came within a few units of an inert scenery unit (no
-  # activate spell, no prompt, Faction2 219; `ObjectiveRules.inert_scenery?/1`)
+  # A player who came within a few units of a pass-through unit (inert scenery
+  # that an objective says to move through; `ObjectiveRules.pass_through_unit?/1`)
   # passed through it: "Jump through stasis fields to free the Dominion
   # soldiers" (8855, the soldiers 47687/47688 inside Exile Stasis Fields 47684)
   # is the client's mechanic — the field pops, the objective counts, and no
   # press or cast exists to drive it server-side. Credited like an activation,
   # once per unit per player (bez-6t8; a designed reading,
-  # docs/design/designed-values.md, Quests).
+  # docs/design/designed-values.md, Quests). Other inert units (emote targets,
+  # tour guides, escorts, combatants with no auto attack) are not credited by
+  # coming near them (bez-ie6).
   @inert_unit_radius 5.0
 
   defp inert_units_moved(state, guid, position) do
@@ -4644,13 +4646,13 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
-  # The zone's inert scenery units (spawn position + the unit they belong to),
+  # The zone's pass-through units (spawn position + the unit they belong to),
   # built once at zone load. These units never move (no AI, no auto attack).
   defp index_inert_units(state) do
     inert =
       for {_guid, c} <- state.zone_creatures.creatures,
           %Entity{creature_id: creature_id, guid: unit_id, position: position} = c.entity,
-          ObjectiveRules.inert_scenery?(creature_id),
+          ObjectiveRules.pass_through_unit?(creature_id),
           spawn_position = Map.get(c, :spawn_position) || position,
           do: {spawn_position, {unit_id, creature_id}}
 

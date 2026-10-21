@@ -8,8 +8,9 @@ defmodule BezgelorWorld.Zone.StasisFieldsTest do
   live player could not advance the objective (the day-one bot "freed" them
   by killing them, which a client cannot target). The client's mechanic is
   movement — the field pops when jumped through. `inert_units_moved/3`
-  credits the activation when the player comes within a few units of an
-  inert scenery unit (Faction2 219, inert: `ObjectiveRules.inert_scenery?/1`).
+  credits the activation when the player comes within a few units of a
+  pass-through unit (inert scenery an objective says to move through:
+  `ObjectiveRules.pass_through_unit?/1`; other inert units, `PassThroughTest`).
   """
   use BezgelorWorld.ScriptCase, async: false
 

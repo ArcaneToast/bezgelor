@@ -1364,11 +1364,22 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   is set in the player's progress is not hidden: the client shows it done by
   itself (below). Where: `zone/instance.ex`
   `hide_spent_unit/3`, `protocol/creature_view.ex`. Status: designed.
-- **Passing through an inert unit uses it** (bez-6t8): a player within 5 units of a
-  unit with no activate spell, no activation prompt and no auto attack
-  (`ObjectiveRules.inert_scenery?/1`) is credited as if they had activated it, once per
-  unit. Basis: "Jump through stasis fields to free the Dominion Soldiers" (8855/8856)
-  and the other "Jump through" objectives have no press or cast to drive them. Where:
+- **Passing through a unit an objective says to move through uses it** (bez-6t8,
+  bez-ie6): a player within 5 units of a unit with no activate spell, no activation
+  prompt and no auto attack (`ObjectiveRules.inert_scenery?/1`) is credited as if they
+  had activated it, once per unit, when an objective it would advance says in its text
+  to move through it ("jump", "move", "go", "run", "fly" or "fall" followed by
+  "through": `ObjectiveRules.pass_through_unit?/1`). Basis: "Jump through stasis fields
+  to free the Dominion Soldiers" (8855/8856), "Collect a Loftite Crystal ... by jumping
+  through it" (5076), "Jump through flying Whimfibers" (7517), "Jump through Weave
+  Knot" (16365) and "Jump through Primal Manifestation" (21294/21307) have no press or
+  cast to drive them. The text is the only mark the client tables carry: the objective
+  type (ActivateEntity 5, checklist 14), its flags and the targets' Creature2 rows are
+  shared with units used in other ways, and the trigger volumes are in the map files.
+  Inert units named by other objectives are not credited by proximity: emote targets
+  ("Kneel before the Spectre of Despair", 9689), tours and escorts (9898, 6878),
+  Simple objects used with an item or vehicle (4771, 6594) and combatants whose model
+  has no auto attack. 11 units qualify. Where: `quest/objective_rules.ex`,
   `zone/instance.ex` `inert_units_credit/3`. Status: designed.
 - **A unit used up by passing through it goes; a freed captive cheers first**
   (bez-jcf, player report 44): a scenery object passed through (Simple entity,

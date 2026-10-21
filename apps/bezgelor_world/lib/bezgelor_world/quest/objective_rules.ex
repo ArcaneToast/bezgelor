@@ -255,12 +255,13 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
 
   @doc """
   Is `creature_id` inert activatable scenery: no activate spell, no
-  activation prompt, and no auto attack (a non-combatant object, so a live
-  client can neither press, cast at, nor target it)? The client's only
-  interaction with such a unit is movement — "Jump through stasis fields to
-  free the Dominion soldiers" (8855, the soldiers 47687/47688; their Exile
-  Stasis Fields 47684 are the same shape of unit). See
-  `BezgelorWorld.Zone.Instance` (`inert_units_moved/3`; bez-6t8).
+  activation prompt, and no auto attack (nothing a live client can press or
+  cast at)? Some such units are used by moving through them ("Jump through
+  stasis fields to free the Dominion soldiers", 8855, the soldiers
+  47687/47688; their Exile Stasis Fields 47684 are the same shape of unit),
+  but so are emote targets, tour guides, escorts and many combatants whose
+  model has no auto attack: `pass_through_unit?/1` is the narrower test the
+  zone credits by (bez-6t8, bez-ie6).
   """
   @spec inert_scenery?(non_neg_integer()) :: boolean()
   def inert_scenery?(creature_id) do
@@ -272,6 +273,108 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
       _ ->
         false
     end
+  end
+
+  # -- passing through ------------------------------------------------------------
+
+  # An objective text that has the player move through its target: "Jump through stasis
+  # fields to free ..." (15897), "Free ... by jumping through stasis fields" (15898), "Collect
+  # a Loftite Crystal from the Loftite Cliffs by jumping through it" (5076), "Jump through
+  # Primal Manifestation" (21294, 21307), "Jump through Weave Knot" (16365), "Jump through
+  # flying Whimfibers outside the East Gate to collect them" (7517), "Go through the
+  # holorings" (19019), "falling through Primal Energy Balls" (18558). Other verbs before
+  # "through" are not movement into a unit ("Read through the Datacube", "Dig through
+  # Darkloam Graves", "Sneak through Ivory Hall", "Make your way through the Alpha Sanctum").
+  @through ~r/\b(?:jump|jumping|move|moving|go|going|run|running|fly|flying|fall|falling)\s+through\b/i
+
+  @doc """
+  Does QuestObjective `objective_id` say, in its full or short text, that the player
+  moves through its target ("Jump through ...", "... by jumping through it", "Move
+  through ...", "Go through ...")? The client tables hold nothing else that marks a
+  contact objective: the QuestObjective type is the plain ActivateEntity (5) or a
+  checklist (14), its flags are those of any objective (15897: 4, 5076: 3, 16365: 0),
+  and the targets' Creature2 rows are shared with units used in other ways (the Exile
+  Stasis Field 47684, Simple entity, flags 17, uiFlags 175, is the same shape as the
+  Strange Panel 32742 that an escort's script checks off in 6878). There is no trigger
+  volume in the client tables; the map files would have them.
+  """
+  @spec pass_through_text?(non_neg_integer()) :: boolean()
+  def pass_through_text?(objective_id) do
+    case Store.get_quest_objective(objective_id) do
+      {:ok, row} ->
+        Enum.any?([:localizedTextIdFull, :localizedTextIdShort], fn key ->
+          case BezgelorData.get_text(Map.get(row, key) || 0) do
+            {:ok, text} when is_binary(text) -> Regex.match?(@through, text)
+            _ -> false
+          end
+        end)
+
+      _ ->
+        false
+    end
+  end
+
+  @doc """
+  Is `creature_id` a unit used by passing through it: inert scenery
+  (`inert_scenery?/1`: nothing to press, cast at or fight) whose activation advances an
+  objective that says to move through it (`pass_through_text?/1`)? The Dominion Soldiers
+  47687/47688 of "Stasis, Interrupted" (15897/15898, TargetGroup 6671), the Loftite
+  Crystal 13120 of "By Leaps and Bounds" (5076, TargetGroup 7534), the Primal
+  Manifestation 73500 (21294/21307), the Weave Knot 52989 (16365) and the Whimfibers
+  20791/20870/20875 (7517, TargetGroup 7618). Only these are credited by coming near
+  (`BezgelorWorld.Zone.Instance`, `inert_units_moved/3`): an emote target ("Kneel before
+  the Spectre of Despair", 18563), a tour guide ("Hop on Belle Walker", 18895), an escort
+  ("Escort Calidor as he explores", 12598) or a boss with no auto attack is not.
+  """
+  @spec pass_through_unit?(non_neg_integer()) :: boolean()
+  def pass_through_unit?(creature_id), do: MapSet.member?(pass_through_units(), creature_id)
+
+  @doc "Every `pass_through_unit?/1` creature, built once from the client tables."
+  @spec pass_through_units() :: MapSet.t()
+  def pass_through_units do
+    case :persistent_term.get({__MODULE__, :pass_through_units}, nil) do
+      nil ->
+        objectives = Store.list(:quest_objectives)
+        units = build_pass_through_units(objectives)
+        # Static data not loaded yet (a test without the Store): don't cache.
+        if objectives != [], do: :persistent_term.put({__MODULE__, :pass_through_units}, units)
+        units
+
+      units ->
+        units
+    end
+  end
+
+  defp build_pass_through_units(rows) do
+    objectives =
+      for row <- rows, pass_through_text?(row.id) do
+        %{
+          id: row.id,
+          type: Map.get(row, :type, 0),
+          data: Map.get(row, :data, 0),
+          flags: Map.get(row, :flags, 0),
+          target_group: Map.get(row, :targetGroupIdRewardPane, 0)
+        }
+      end
+
+    named = MapSet.new(Enum.flat_map(objectives, &[&1.data, &1.target_group]))
+
+    for creature <- Store.list(:creatures_full),
+        id = Map.get(creature, :ID) || Map.get(creature, :id),
+        groups = BezgelorWorld.Quest.Relations.target_groups(id),
+        MapSet.member?(named, id) or Enum.any?(groups, &MapSet.member?(named, &1)),
+        inert_scenery?(id),
+        Enum.any?(objectives, &advanced_by_activation?(&1, id, groups)),
+        into: MapSet.new(),
+        do: id
+  end
+
+  # The objective an activation of the creature advances (as `matches?/3`), or the quest item
+  # a CollectItem objective of the same TargetGroup takes from it
+  # (`BezgelorWorld.Zone.PlayerQuests.quest_drops/2`).
+  defp advanced_by_activation?(objective, creature_id, groups) do
+    matches?(objective, {:activate, creature_id}, groups) or
+      (objective.type == 4 and objective.target_group != 0 and objective.target_group in groups)
   end
 
   @doc """

@@ -129,8 +129,12 @@ defmodule BezgelorWorld.Application do
       do: Bezgelor.Events.emit(:server_started, %{server: :world, port: Application.get_env(:bezgelor_world, :port, 24000)})
 
     # Build the quest giver/receiver and target group lookups now rather than on
-    # the first quest packet (scanning Creature2 takes ~0.5 s).
-    Task.start(&BezgelorWorld.Quest.Relations.warm/0)
+    # the first quest packet (scanning Creature2 takes ~0.5 s), and the pass-through
+    # units the zones index at load.
+    Task.start(fn ->
+      BezgelorWorld.Quest.Relations.warm()
+      BezgelorWorld.Quest.ObjectiveRules.pass_through_units()
+    end)
 
     # Initialize zones after supervisor is running
     case result do
