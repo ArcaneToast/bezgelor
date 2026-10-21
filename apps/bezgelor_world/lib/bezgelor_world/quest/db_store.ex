@@ -3,10 +3,20 @@ defmodule BezgelorWorld.Quest.DbStore do
   `BezgelorWorld.Quest.Store` on the database (`BezgelorDb.Quests`,
   `BezgelorDb.Characters`). Database errors are logged, not raised: they
   must not take down the zone instance that owns the player.
+
+  Quest progress and experience are written behind (`BezgelorDb.WriteBehind`,
+  tags `:quests` and `:character`): the zone tells the client at once and the
+  character's writer persists in order, retrying a failed write. A quest
+  state and the experience are "latest value" writes (keys `{:quest, id}` and
+  `:experience`), so a burst of kills writes the last value once. Inside a
+  turn-in's transaction (`Zone.PlayerQuests`, `:quest_tx`) every write is
+  synchronous, after the queued ones, so the transaction can roll it back.
+  `load/1` waits for the queued writes first (a zone change reloads the quest
+  log from here).
   """
   @behaviour BezgelorWorld.Quest.Store
 
-  alias BezgelorDb.{Characters, Quests}
+  alias BezgelorDb.{Characters, Quests, WriteBehind}
   alias BezgelorWorld.Quest.QuestLog
 
   require Logger
@@ -23,6 +33,8 @@ defmodule BezgelorWorld.Quest.DbStore do
 
   @impl true
   def load(character_id) do
+    WriteBehind.flush(character_id, [:quests])
+
     active =
       for row <- Quests.get_active_quests(character_id) ++ inactive(character_id) do
         progress = row.progress || %{}
@@ -114,16 +126,11 @@ defmodule BezgelorWorld.Quest.DbStore do
   def save_quest(character_id, quest) do
     case Map.fetch(@db_states, quest.state) do
       {:ok, state} ->
-        safely("save quest #{quest.id}", fn ->
-          Quests.save_quest_state(
-            character_id,
-            quest.id,
-            state,
-            quest.objectives,
-            quest.flags,
-            quest |> Map.get(:used_units, []) |> Enum.map(&encode_used/1),
-            Map.get(quest, :checklist, %{})
-          )
+        used = quest |> Map.get(:used_units, []) |> Enum.map(&encode_used/1)
+        checklist = Map.get(quest, :checklist, %{})
+
+        write(character_id, :quests, "save quest #{quest.id}", {:quest, quest.id}, fn ->
+          Quests.save_quest_state(character_id, quest.id, state, quest.objectives, quest.flags, used, checklist)
         end)
 
       :error ->
@@ -133,23 +140,36 @@ defmodule BezgelorWorld.Quest.DbStore do
 
   @impl true
   def delete_quest(character_id, quest_id),
-    do: safely("delete quest #{quest_id}", fn -> Quests.delete_quest(character_id, quest_id) end)
+    do: write(character_id, :quests, "delete quest #{quest_id}", nil, fn -> Quests.delete_quest(character_id, quest_id) end)
 
   @impl true
   def complete_quest(character_id, quest),
-    do:
-      safely("complete quest #{quest.id}", fn -> Quests.complete_quest(character_id, quest.id) end)
+    do: write(character_id, :quests, "complete quest #{quest.id}", nil, fn -> Quests.complete_quest(character_id, quest.id) end)
 
   @impl true
   def forget_quests(character_id, quest_ids),
-    do: safely("forget quests #{inspect(quest_ids)}", fn -> Quests.forget_quests(character_id, quest_ids) end)
+    do:
+      write(character_id, :quests, "forget quests #{inspect(quest_ids)}", nil, fn ->
+        Quests.forget_quests(character_id, quest_ids)
+      end)
 
   @impl true
   def save_experience(character_id, total_xp, level, rest_bonus_xp),
     do:
-      safely("save experience", fn ->
+      write(character_id, :character, "save experience", :experience, fn ->
         Characters.set_experience(character_id, total_xp, level, rest_bonus_xp)
       end)
+
+  # Behind (queued on the character's writer) outside a transaction; inside one
+  # (a turn-in), now, after what is queued, so it rolls back with the rest.
+  defp write(character_id, tag, what, key, fun) do
+    if Process.get(:quest_tx) || BezgelorDb.Repo.in_transaction?() || not is_integer(character_id) do
+      if is_integer(character_id), do: WriteBehind.flush(character_id, [tag])
+      safely(what, fun)
+    else
+      WriteBehind.enqueue(character_id, tag, fun, key: key, what: what)
+    end
+  end
 
   @impl true
   def add_currency(character_id, currency_type, amount) do

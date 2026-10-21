@@ -888,6 +888,9 @@ defmodule BezgelorProtocol.Connection do
       if character && character.id, do: BezgelorWorld.Progress.stop(character.id)
 
       if character && character.id do
+        # What the zone queued for the character (loot, experience, quest
+        # progress, BezgelorDb.WriteBehind) is written before it is released.
+        BezgelorDb.WriteBehind.flush(character.id)
         persist_position_on_logout(character, state.session_data)
         # Inside an instance: its place is kept for a relog (BezgelorWorld.Instances).
         BezgelorWorld.Instances.logged_out(state.session_data)

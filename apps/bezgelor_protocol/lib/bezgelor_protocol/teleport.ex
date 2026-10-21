@@ -449,6 +449,10 @@ defmodule BezgelorProtocol.Teleport do
   end
 
   defp reload_character(session) do
+    # The zone left behind may still be writing the character (experience, quest
+    # progress: BezgelorDb.WriteBehind); the next zone starts from what it wrote.
+    BezgelorDb.WriteBehind.flush(session[:character_id])
+
     case session[:account_id] && Characters.get_character(session[:account_id], session[:character_id]) do
       %{} = character -> character
       _ -> session[:character]

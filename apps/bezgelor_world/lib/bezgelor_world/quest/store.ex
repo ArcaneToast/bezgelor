@@ -2,8 +2,10 @@ defmodule BezgelorWorld.Quest.Store do
   @moduledoc """
   Persistence for a player's quests, experience and currency, used by the zone
   instance that owns the player (`BezgelorWorld.Zone.PlayerQuests`). Writes are
-  made as changes happen (NexusForever saves on a timer; writing through keeps
-  a zone change - leave one zone, enter the next - consistent).
+  made as changes happen (NexusForever saves on a timer), behind the client:
+  `BezgelorWorld.Quest.DbStore` queues them on the character's writer
+  (`BezgelorDb.WriteBehind`) and `load/1` waits for them, which keeps a zone
+  change - leave one zone, enter the next - consistent.
 
   The implementation is `Application.get_env(:bezgelor_world, :quest_store)`,
   default `BezgelorWorld.Quest.DbStore`. Tests use `BezgelorWorld.Quest.MemoryStore`.

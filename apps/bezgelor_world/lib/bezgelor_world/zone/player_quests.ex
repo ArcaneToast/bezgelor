@@ -252,7 +252,9 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
       Process.put(:quest_tx, true)
 
       try do
-        case BezgelorDb.Repo.transaction(fun) do
+        # The character's queued writes (quest progress, experience, loot) first:
+        # the turn-in's transaction must not wait on them while holding its locks.
+        case BezgelorDb.WriteBehind.transaction(character_id(info), fun) do
           {:ok, result} ->
             # Reputation commands wait for the commit (Progress writes on its own).
             for {character_id, event} <- Enum.reverse(Process.get(:quest_tx_publish, [])),

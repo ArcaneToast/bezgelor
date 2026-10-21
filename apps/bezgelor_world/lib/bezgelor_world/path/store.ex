@@ -27,15 +27,25 @@ defmodule BezgelorWorld.Path.Store do
 end
 
 defmodule BezgelorWorld.Path.DbStore do
-  @moduledoc "`BezgelorWorld.Path.Store` on the database (`BezgelorDb.Paths`)."
+  @moduledoc """
+  `BezgelorWorld.Path.Store` on the database (`BezgelorDb.Paths`).
+
+  Path experience and missions are written behind, like quest progress
+  (`BezgelorWorld.Quest.DbStore`, `BezgelorDb.WriteBehind`, tag `:paths`): an
+  entry and a mission are "latest value" upserts (keys `{:path, path}`,
+  `{:path_mission, id}`); inside a transaction (a turn-in) they are written at
+  once, after the queued ones. `load/2` waits for the queued writes.
+  """
   @behaviour BezgelorWorld.Path.Store
 
   require Logger
 
-  alias BezgelorDb.Paths
+  alias BezgelorDb.{Paths, WriteBehind}
 
   @impl true
   def load(character_id, active_path) do
+    WriteBehind.flush(character_id, [:paths])
+
     %{
       entries: Paths.entries(character_id, active_path),
       missions: Paths.missions(character_id),
@@ -44,15 +54,25 @@ defmodule BezgelorWorld.Path.DbStore do
   end
 
   @impl true
-  def save_entry(character_id, entry), do: logged(Paths.save_entry(character_id, entry), :entry)
+  def save_entry(character_id, entry),
+    do: write(character_id, :entry, {:path, entry.path}, fn -> Paths.save_entry(character_id, entry) end)
 
   @impl true
   def save_mission(character_id, mission),
-    do: logged(Paths.save_mission(character_id, mission), :mission)
+    do: write(character_id, :mission, {:path_mission, mission.mission_id}, fn -> Paths.save_mission(character_id, mission) end)
 
   @impl true
   def set_active_path(character_id, path, at),
-    do: logged(Paths.set_active_path(character_id, path, at), :active_path)
+    do: write(character_id, :active_path, nil, fn -> Paths.set_active_path(character_id, path, at) end)
+
+  defp write(character_id, what, key, fun) do
+    if BezgelorDb.Repo.in_transaction?() or not is_integer(character_id) do
+      if is_integer(character_id), do: WriteBehind.flush(character_id, [:paths])
+      logged(fun.(), what)
+    else
+      WriteBehind.enqueue(character_id, :paths, fun, key: key, what: "path #{what}")
+    end
+  end
 
   defp logged(:ok, _what), do: :ok
 

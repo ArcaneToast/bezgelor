@@ -50,6 +50,9 @@ defmodule BezgelorProtocol.Handler.CharacterSelectHandler do
   end
 
   defp do_select(account_id, character_id, state) do
+    # A quick relog: the last session's queued writes land first (BezgelorDb.WriteBehind).
+    if is_integer(character_id), do: BezgelorDb.WriteBehind.flush(character_id)
+
     case Characters.get_character(account_id, character_id) do
       nil ->
         Logger.warning(
