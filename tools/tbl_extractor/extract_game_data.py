@@ -740,6 +740,29 @@ TABLE_CONFIG = {
         'transform': lambda records: records,
         'compact': True
     },
+    # A spell's client missiles (Spell4 spell4ClientMissileId00-05) and its missile speeds, kept
+    # apart from spells.json; only rows with a missile or a speed, zero fields omitted. The client
+    # times a missile spell's hits by its first missile (Spell.Missile).
+    'Spell4Missile': {
+        'source': 'Spell4.tbl',
+        'output': 'Spell4Missile.json',
+        'key': 'spell4missile',
+        'transform': lambda records: [
+            r for r in (sparse(select_fields(r, SPELL4_MISSILE_FIELDS)) for r in records) if len(r) > 1],
+        'compact': True
+    },
+    # The missiles a spell draws: when each is born (castStage, clientDelay, birthDuration), how
+    # fast it flies (speedMps) and the animation event it waits for (modelEventIdDelayedBy).
+    'Spell4ClientMissile.tbl': {
+        'output': 'Spell4ClientMissile.json',
+        'key': 'spell4clientmissile',
+        'transform': lambda records: [
+            sparse(select_fields(r, ['ID', 'missileType', 'castStage', 'originUnitEnum', 'targetFlags',
+                                     'clientDelay', 'modelEventIdDelayedBy', 'flags', 'duration',
+                                     'frequency', 'speedMps', 'accMpss', 'birthDuration', 'phaseFlags']))
+            for r in records],
+        'compact': True
+    },
     # The client-side interactions (castMethod 5 windows: yes/no, keypad, tapping and memory
     # minigames): type, threshold, time limit (`duration`, ms), flags. Spell4Base
     # clientSideInteractionId names the row.
@@ -1359,6 +1382,10 @@ SPELL4_AURA_FIELDS = ['spell4StackGroupId', 'stackPriority', 'spellCastStealthCh
                       'spell4IdMechanicAlternateSpell', 'spell4IdPetSwitch', 'spell4GroupListId',
                       'prerequisiteIdCasterPersistence', 'prerequisiteIdTargetPersistence', 'uiFlags',
                       'spellCoolDownId00', 'spellCoolDownId01', 'spellCoolDownId02']
+
+
+SPELL4_MISSILE_FIELDS = ['ID', 'missileSpeed', 'minMissileSpeed'] + [
+    'spell4ClientMissileId%02d' % i for i in range(6)]
 
 
 def spell4_aura(record: dict) -> dict:

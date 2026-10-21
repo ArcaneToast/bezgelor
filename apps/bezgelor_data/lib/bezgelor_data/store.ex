@@ -228,6 +228,10 @@ defmodule BezgelorData.Store do
     :spell4_bases,
     # How a spell is aimed (Spell4TargetMechanics: targetType, flags), by Spell4Base spell4TargetMechanicId
     :spell4_target_mechanics,
+    # A spell's client missiles and missile speeds (Spell4 spell4ClientMissileId00-05), by Spell4 id
+    :spell4_missiles,
+    # The missiles spells draw (Spell4ClientMissile: birth, speed), by id
+    :spell4_client_missiles,
     # Client-side interaction windows (ClientSideInteraction: type, time limit), by Spell4Base clientSideInteractionId
     :client_side_interactions,
     # Vehicles (UnitVehicle: pilot, passenger and gunner seats), by Creature2 unitVehicleId
@@ -1553,6 +1557,23 @@ defmodule BezgelorData.Store do
   def spell4_target_type(_spell4), do: nil
 
   @doc """
+  The missile the client times a Spell4's hits by: its first client missile (Spell4
+  `spell4ClientMissileId00`, a Spell4ClientMissile row: `castStage`, `clientDelay`,
+  `birthDuration`, `speedMps`, `modelEventIdDelayedBy`, ...), with the Spell4's
+  `minMissileSpeed` as `:extra_ms`. `nil` when the spell has none or a table is missing.
+  """
+  @spec spell4_timing_missile(non_neg_integer()) :: map() | nil
+  def spell4_timing_missile(spell4_id) do
+    with {:ok, %{spell4ClientMissileId00: id} = row} when is_integer(id) and id > 0 <-
+           get(:spell4_missiles, spell4_id),
+         {:ok, missile} <- get(:spell4_client_missiles, id) do
+      Map.put(missile, :extra_ms, Map.get(row, :minMissileSpeed, 0) || 0)
+    else
+      _ -> nil
+    end
+  end
+
+  @doc """
   Client ClientSideInteraction row (the window of a castMethod 5 spell, named by its Spell4Base
   `clientSideInteractionId`): `interactionType`, `threshold`, `duration` (ms), `flags`, ...
   """
@@ -2621,6 +2642,10 @@ defmodule BezgelorData.Store do
       fn -> load_client_table(:spell4_bases, "Spell4Base.json", "spell4base") end,
       fn ->
         load_client_table(:spell4_target_mechanics, "Spell4TargetMechanics.json", "spell4targetmechanics")
+      end,
+      fn -> load_client_table(:spell4_missiles, "Spell4Missile.json", "spell4missile") end,
+      fn ->
+        load_client_table(:spell4_client_missiles, "Spell4ClientMissile.json", "spell4clientmissile")
       end,
       fn ->
         load_client_table(:client_side_interactions, "ClientSideInteraction.json", "clientsideinteraction")
