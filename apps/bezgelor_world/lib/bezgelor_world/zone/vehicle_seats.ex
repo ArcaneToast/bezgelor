@@ -1,0 +1,185 @@
+defmodule BezgelorWorld.Zone.VehicleSeats do
+  @moduledoc """
+  Vehicles in the world that a player boards: the Exile Stinger of "Pack Your Bags" (4767,
+  "Jump into the Stinger ... and travel to Tempest Refuge", SucceedCSI on creature 20169), the
+  Fire Suppressor of "Firefighting" (6673), the Hoverbikes of "Wayfarer's Passage" (6997, 7055),
+  the Greenbough Guardian of "Journey to Woodhaven" (6805).
+
+  **What the client does** (WildStar64.exe 1.7.8.16042). A unit's activations are entries of
+  the table at 0x140c48150 (0x48 bytes each, the lowest active one is used: 0x14047a060).
+  Entry 27 is "Vehicle" (handler 0x14039d600 -> 0x14039e260). 0x140479560 sets it for a unit
+  whose class is a vehicle (vtable +0x20) with a free seat (0x14047b5c0: fewer pilots,
+  passengers or gunners in it than its UnitVehicle row has seats), not a mount, while the
+  player is not in a vehicle other than a mount (0x14039e0e0 / 0x14039e0a0). Using it checks
+  the range (the unit's activate spell's range, else 5 m) and sends **0x01B0** (37 bits: the
+  unit id, a seat type of 3 and a seat position of 0; pack 0x140089250), which NexusForever
+  doesn't name: `BezgelorProtocol.Packets.World.ClientVehicleBoard`. Entry 27 comes before
+  "Datacube" (38), "Interact" (39) and "Spell" (50), so a vehicle unit is boarded even when it
+  has an activate spell: that spell gives only the range. A vehicle unit is one the client
+  created with its Vehicle model, EntityType 3 (Vehicle) or 9 (Taxi), which carries the
+  UnitVehicle (ServerEntityCreate unpack 0x140096750); sent as a plain NonPlayer unit, the
+  Stinger (no activate spell, no prompt) offers nothing at all.
+
+  **What the server does here** (designed; docs/design/designed-values.md, Quests):
+
+    * a spawn whose Creature2 is a Vehicle or Taxi (CreationTypeEnum 3 or 9) with a UnitVehicle
+      that has a seat is created as that EntityType with its `unit_vehicle_id` (`mark/2`);
+    * ClientVehicleBoard on it seats the player (`seat/3`: the seat type asked for, or with 3
+      the first free one in the client's own order: pilot, passenger, gunner) by the passenger
+      path the mounts and taxis share (`BezgelorWorld.Zone.Vehicles`), with no movement control:
+      the unit stays where it stands;
+    * boarding is using the unit: its quest and path objectives count as an activation does
+      (SucceedCSI 6972 "Get in the Stinger");
+    * ClientVehicleDisembark (the vehicle's exit) puts the player down beside it and gives its
+      movement back (`leave/4`), as a taxi's landing does.
+
+  Retail flew some of these (the Stinger to Tempest Refuge, a Hoverbike along Wayfarer's
+  Passage); the client tables hold no route for them, so nothing moves yet.
+  """
+
+  alias BezgelorData.Store
+
+  alias BezgelorProtocol.Packets.World.{ServerEntityCommand, ServerMovementControl}
+  alias BezgelorProtocol.TaxiFlight
+  alias BezgelorWorld.Zone.Vehicles
+
+  # Creature2 CreationTypeEnum = EntityType: Vehicle 3, Taxi 9.
+  @vehicle_types [3, 9]
+  # VehicleSeatType: Pilot 0, Passenger 1, Gunner 2; ClientVehicleBoard's 3 asks for any.
+  @any_seat 3
+  @seat_counts [{0, :numberPilots}, {1, :numberPassengers}, {2, :numberGunners}]
+
+  # The range the client checks before it sends ClientVehicleBoard (0x14039e260): the unit's
+  # activate spell's maximum, else 5 m (0x140b79ff8). Movement updates lag, so a little more.
+  @board_range 5.0
+  @range_slack 2.0
+
+  @type vehicle :: %{
+          entity_type: 3 | 9,
+          unit_vehicle_id: pos_integer(),
+          seats: %{(0..2) => non_neg_integer()}
+        }
+  @type passenger :: %{
+          seat_type: 0..2,
+          seat_position: non_neg_integer(),
+          unit_id: non_neg_integer()
+        }
+
+  @doc """
+  The vehicle a spawn of Creature2 `creature_id` is, or nil: a Vehicle or Taxi
+  (CreationTypeEnum 3 or 9) whose UnitVehicle has at least one seat.
+  """
+  @spec vehicle(non_neg_integer()) :: vehicle() | nil
+  def vehicle(creature_id) do
+    with {:ok, creature} <- Store.get_creature_full(creature_id),
+         type when type in @vehicle_types <- Map.get(creature, :CreationTypeEnum),
+         vehicle_id when is_integer(vehicle_id) and vehicle_id > 0 <-
+           Map.get(creature, :unitVehicleId),
+         {:ok, row} <- Store.get_unit_vehicle(vehicle_id),
+         seats = Map.new(@seat_counts, fn {seat, key} -> {seat, Map.get(row, key) || 0} end),
+         true <- Enum.any?(seats, fn {_, n} -> n > 0 end) do
+      %{entity_type: type, unit_vehicle_id: vehicle_id, seats: seats}
+    else
+      _ -> nil
+    end
+  end
+
+  @doc """
+  A spawn definition made a vehicle when its creature is one (`vehicle/1`) and the spawn
+  names no other entity type: `entity_type` and `unit_vehicle_id` set.
+  """
+  @spec mark(map(), non_neg_integer()) :: map()
+  def mark(spawn_def, creature_id) do
+    with type when type in [nil, 0] <- spawn_def[:entity_type],
+         %{} = v <- vehicle(creature_id) do
+      spawn_def
+      |> Map.put(:entity_type, v.entity_type)
+      |> Map.put(:unit_vehicle_id, v.unit_vehicle_id)
+    else
+      _ -> spawn_def
+    end
+  end
+
+  @doc "Is the spawn a vehicle unit (`mark/2`)?"
+  @spec vehicle_spawn?(map() | nil) :: boolean()
+  def vehicle_spawn?(%{entity_type: type, unit_vehicle_id: id})
+      when type in @vehicle_types and is_integer(id) and id > 0,
+      do: true
+
+  def vehicle_spawn?(_), do: false
+
+  @doc """
+  The seat a player boarding gets, as `{seat_type, seat_position}`, or nil when it is taken
+  (or the vehicle has no seat of that type): `requested_type` 0-2 asks for that type
+  (`requested_position` within it when free, else its first free one), 3 for the first free
+  seat of any type, pilot first.
+  """
+  @spec seat(vehicle(), [passenger()], non_neg_integer(), non_neg_integer()) ::
+          {0..2, non_neg_integer()} | nil
+  def seat(%{seats: seats}, passengers, requested_type, requested_position \\ 0) do
+    types = if requested_type == @any_seat, do: [0, 1, 2], else: [requested_type]
+
+    Enum.find_value(types, fn type ->
+      taken = for %{seat_type: ^type, seat_position: p} <- passengers, into: MapSet.new(), do: p
+      free = for p <- 0..(Map.get(seats, type, 0) - 1)//1, not MapSet.member?(taken, p), do: p
+
+      cond do
+        free == [] -> nil
+        requested_position in free -> {type, requested_position}
+        true -> {type, hd(free)}
+      end
+    end)
+  end
+
+  @doc """
+  The range within which ClientVehicleBoard is accepted for Creature2 `creature_id`: its
+  activate spell's range (`activateSpellMaxRange`) or 5 m, and a little slack.
+  """
+  @spec board_range(non_neg_integer()) :: float()
+  def board_range(creature_id) do
+    range =
+      case Store.get_creature_full(creature_id) do
+        {:ok, %{spell4IdActivate00: spell} = c} when is_integer(spell) and spell > 0 ->
+          max((Map.get(c, :activateSpellMaxRange) || 0) * 1.0, @board_range)
+
+        _ ->
+          @board_range
+      end
+
+    range + @range_slack
+  end
+
+  @doc """
+  The packets that seat `player` on the world vehicle `vehicle_guid` (`Zone.Vehicles.board/5`,
+  no movement control).
+  """
+  @spec board(non_neg_integer(), non_neg_integer(), {0..2, non_neg_integer()}) ::
+          Vehicles.outbound()
+  def board(vehicle_guid, player, {seat_type, seat_position}),
+    do: Vehicles.board(vehicle_guid, player, seat_type, seat_position)
+
+  @doc """
+  The packets that take `player` off the world vehicle `vehicle_guid`, which stays: off the
+  platform at `position` (the vehicle's place) facing `rotation`, out of the seat, and its
+  movement control back (as a taxi's landing, `BezgelorWorld.Zone.TaxiVehicle.land/1`).
+  """
+  @spec leave(non_neg_integer(), non_neg_integer(), tuple(), tuple() | nil) :: Vehicles.outbound()
+  def leave(vehicle_guid, player, position, rotation) do
+    off_platform =
+      {:all,
+       %ServerEntityCommand{
+         guid: player,
+         time: BezgelorCore.EntityClock.now(),
+         server_controlled: true,
+         commands: TaxiFlight.off_vehicle_commands(position, rotation)
+       }}
+
+    Vehicles.off_vehicle(vehicle_guid, player, off_platform) ++
+      [{:player, %ServerMovementControl{ticket: 1, immediate: true, unit_id: player}}]
+  end
+
+  @doc "The packets for the others when a seated player leaves the zone: out of the seat."
+  @spec removed(non_neg_integer(), non_neg_integer()) :: Vehicles.outbound()
+  def removed(vehicle_guid, player),
+    do: for({:all, packet} <- Vehicles.off_vehicle(vehicle_guid, player), do: {:others, packet})
+end

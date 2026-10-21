@@ -1381,6 +1381,42 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   Simple objects used with an item or vehicle (4771, 6594) and combatants whose model
   has no auto attack. 11 units qualify. Where: `quest/objective_rules.ex`,
   `zone/instance.ex` `inert_units_credit/3`. Status: designed.
+- **Boarding a world vehicle uses it** (bez-c57): a spawn whose Creature2 is a
+  Vehicle or Taxi (CreationTypeEnum 3 or 9) with a UnitVehicle that has a seat
+  is created as that EntityType with its UnitVehicle, so the client offers to
+  board it; ClientVehicleBoard (0x01B0) within its range (its activate spell's,
+  else 5 m, and 2 m of slack) seats the player in the seat asked for, or with
+  the client's 3 in the first free one in the client's own order (pilot,
+  passenger, gunner), and counts as an activation of the unit (SucceedCSI 6972
+  "Get in the Stinger", the tours' "Hop on ..." ActivateEntity objectives);
+  the unit stays put and the player has no movement control; the vehicle's exit
+  (ClientVehicleDisembark) puts them down at the vehicle with control back, and
+  hides it as a used unit when nothing is left for them. Basis: the client's
+  activation table (0x140c48150) entry 27 "Vehicle" is set for a vehicle unit
+  with a free seat (0x140479560, 0x14047b5c0) and sends 0x01B0 (0x14039e260:
+  unit id, seat type 3, seat position 0; pack 0x140089250); it comes before
+  "Datacube", "Interact" and "Spell", so a vehicle unit is boarded even when it
+  has an activate spell. Sent as a NonPlayer unit, the Exile Stinger (20169: no
+  activate spell, no prompt) offered nothing. The seat order for 3, the slack,
+  no movement and no route are ours: retail flew some of them (the Stinger to
+  Tempest Refuge, a Hoverbike along Wayfarer's Passage, the city tours), and
+  the client tables hold no route for them. In the 1-15 quests it gives a real
+  player a route to 10 objectives that had none (6972; 4668 of 3617; the tours
+  9899, 9900, 9903, 9904) and changes the route of 9 more (6673, 6805, 6997,
+  7055, 9898) from an activation to boarding. Where: `zone/vehicle_seats.ex`,
+  `zone/creatures.ex`, `zone/instance.ex` `seat_on_vehicle/5`, `leave_vehicle/2`.
+  Status: designed, client check pending.
+- **A datacube's objectives count when it is pressed** (bez-c57): a unit with a
+  `datacubeId` or `datacubeVolumeId` and no activate spell is used with
+  ClientActivateUnit like a unit with a prompt (`ObjectiveRules.spell_less?/1`):
+  the lore entry and its quest objectives both count. Basis: the client's
+  "Datacube" activation (entry 38, offered while the character lacks that
+  datacube part: 0x1404a8180) sends ClientActivateUnit for such a unit
+  (0x14039d4a0). "Access the Eldan Datacube" (5907, QuestObjective 8884) names
+  "DATACUBE: Skeletal Catalyst" (40187, Datacube 230), whose own WorldLocation2
+  (48020) is the objective's marker. Where: `quest/objective_rules.ex`,
+  `zone/instance.ex` `plain_activation_credit/3`. Status: derived from the
+  client.
 - **A unit used up by passing through it goes; a freed captive cheers first**
   (bez-jcf, player report 44): a scenery object passed through (Simple entity,
   Faction2 219, nothing to use: `ObjectiveRules.scenery_object?/1`; a Whimfiber, a

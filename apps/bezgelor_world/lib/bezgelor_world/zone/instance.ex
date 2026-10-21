@@ -59,7 +59,7 @@ defmodule BezgelorWorld.Zone.Instance do
   alias BezgelorWorld.Zone.HealThreat
   alias BezgelorWorld.Group.ZoneHooks, as: GroupHooks
   alias BezgelorWorld.Social.ZoneHooks, as: SocialHooks
-  alias BezgelorWorld.Zone.{Mounts, Pets, PlayerAuras, PlayerQuests, PlayerResources, TaxiVehicle}
+  alias BezgelorWorld.Zone.{Mounts, Pets, PlayerAuras, PlayerQuests, PlayerResources, TaxiVehicle, VehicleSeats}
   alias BezgelorWorld.Zone.Mobility
   alias BezgelorWorld.Zone.PlayerPaths
   alias BezgelorWorld.Zone.SpeedPads
@@ -1035,7 +1035,25 @@ defmodule BezgelorWorld.Zone.Instance do
         @call_timeout
       )
 
-  @doc "ClientVehicleDisembark: the player leaves its mount (ignored when not mounted)."
+  @doc """
+  ClientVehicleBoard: the player boards the world vehicle `unit_id` in a seat of `seat_type`
+  (3: any) at `seat_position` (`BezgelorWorld.Zone.VehicleSeats`).
+  """
+  @spec board_vehicle(
+          {non_neg_integer(), instance_id()},
+          non_neg_integer(),
+          non_neg_integer(),
+          non_neg_integer(),
+          non_neg_integer()
+        ) :: :ok
+  def board_vehicle({zone_id, instance_id}, guid, unit_id, seat_type \\ 3, seat_position \\ 0),
+    do:
+      GenServer.cast(
+        via_tuple(zone_id, instance_id),
+        {:board_vehicle, guid, unit_id, seat_type, seat_position}
+      )
+
+  @doc "ClientVehicleDisembark: the player leaves its mount or world vehicle (ignored when in neither)."
   @spec dismount({non_neg_integer(), instance_id()}, non_neg_integer()) :: :ok
   def dismount({zone_id, instance_id}, guid),
     do: GenServer.cast(via_tuple(zone_id, instance_id), {:dismount, guid})
@@ -1351,7 +1369,14 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   @impl true
-  def handle_cast({:dismount, guid}, state), do: {:noreply, dismount_player(state, guid)}
+  def handle_cast({:dismount, guid}, state) do
+    # The vehicle's exit (ClientVehicleDisembark) leaves a world vehicle as well as a mount.
+    state = if get_in(state.player_info, [guid, :vehicle]), do: leave_vehicle(state, guid), else: state
+    {:noreply, dismount_player(state, guid)}
+  end
+
+  def handle_cast({:board_vehicle, guid, unit_id, seat_type, seat_position}, state),
+    do: {:noreply, seat_on_vehicle(state, guid, unit_id, seat_type, seat_position)}
 
   @impl true
   def handle_cast({:unlock_mount, guid, spell4_id}, state),
@@ -1930,6 +1955,8 @@ defmodule BezgelorWorld.Zone.Instance do
       mount: nil,
       # On a taxi flight: the taxi it rides (BezgelorWorld.Zone.TaxiVehicle).
       taxi: nil,
+      # Seated in a world vehicle: %{guid, seat_type, seat_position} (Zone.VehicleSeats).
+      vehicle: nil,
       # Its vanity pet (BezgelorWorld.Zone.VanityPets), if one is out.
       vanity_pet: nil,
       guid: entity.guid,
@@ -2625,6 +2652,16 @@ defmodule BezgelorWorld.Zone.Instance do
         if info[:mount], do: send_mount_outbound(state, guid, Mounts.dismount(info.mount))
         # So does its taxi (a logout mid-flight lands it at the destination).
         if info[:taxi], do: send_mount_outbound(state, guid, TaxiVehicle.removed(info.taxi))
+        # A world vehicle stays, with its seat free again.
+        state =
+          case info[:vehicle] do
+            %{guid: unit_id} ->
+              send_mount_outbound(state, guid, VehicleSeats.removed(unit_id, guid))
+              free_vehicle_seat(state, unit_id, guid)
+
+            _ ->
+              state
+          end
 
         # ... and its vanity pet (DestroyDependents).
         AppearanceHooks.left(state, guid, info)
@@ -4727,6 +4764,8 @@ defmodule BezgelorWorld.Zone.Instance do
   # gives) or when its next life begins (`unit_key/3`).
   defp hide_spent_unit(state, guid, unit_id) do
     with %{connection: connection} = info <- Map.get(state.player_info, guid),
+         # A vehicle the player sits in stays until they get off (`leave_vehicle/2`).
+         false <- match?(%{guid: ^unit_id}, Map.get(info, :vehicle)),
          %Entity{} = entity <- Map.get(state.entities, guid),
          creature_id when is_integer(creature_id) <- visible_creature_id(state, entity, unit_id),
          true <- unit_done?(state, guid, unit_id, creature_id) do
@@ -5218,6 +5257,78 @@ defmodule BezgelorWorld.Zone.Instance do
       _ ->
         state
     end
+  end
+
+  # -- world vehicles (BezgelorWorld.Zone.VehicleSeats) -------------------------------
+
+  # ClientVehicleBoard: a living player not on a taxi or in another vehicle, within the
+  # boarding range of a vehicle unit with the seat it asks for free, sits in it (a mount is
+  # left first: the client lets a mounted player board). Boarding uses the unit: its quest
+  # and path objectives count as an activation's do (SucceedCSI 6972 "Get in the Stinger"),
+  # while the unit stays in the player's view until they get off.
+  defp seat_on_vehicle(state, guid, unit_id, seat_type, seat_position) do
+    with %{ghost: nil, taxi: nil} = info <- state.player_info[guid],
+         nil <- Map.get(info, :vehicle),
+         %Entity{health: health} = entity when health > 0 <- state.entities[guid],
+         false <- MapSet.member?(Map.get(info, :hidden_units, MapSet.new()), unit_id),
+         %{entity: %{creature_id: creature_id, position: at} = vehicle_entity, spawn_def: spawn_def} = creature <-
+           Creatures.get(state.zone_creatures, unit_id, now()),
+         true <- VehicleSeats.vehicle_spawn?(spawn_def) and not AI.dead?(creature.ai),
+         true <- distance(entity.position, at) <= VehicleSeats.board_range(creature_id) || :out_of_range,
+         %{} = vehicle <- VehicleSeats.vehicle(creature_id),
+         passengers = Map.get(creature, :passengers) || [],
+         {seat_type, seat_position} = seat <- VehicleSeats.seat(vehicle, passengers, seat_type, seat_position) do
+      state = dismount_player(state, guid)
+      send_mount_outbound(state, guid, VehicleSeats.board(unit_id, guid, seat))
+      passenger = %{seat_type: seat_type, seat_position: seat_position, unit_id: guid}
+      seated = %{entity | position: at, rotation: vehicle_entity.rotation || entity.rotation}
+
+      state = %{
+        state
+        | zone_creatures:
+            Creatures.update(state.zone_creatures, unit_id, &Map.put(&1, :passengers, passengers ++ [passenger])),
+          entities: Map.put(state.entities, guid, seated)
+      }
+
+      seat_info = %{guid: unit_id, seat_type: seat_type, seat_position: seat_position}
+      state = put_in(state.player_info[guid], Map.put(state.player_info[guid], :vehicle, seat_info))
+      Logger.info("Player #{guid} boarded vehicle #{unit_id} (creature #{creature_id}, seat #{seat_type}/#{seat_position})")
+      unit_activated(state, guid, unit_id)
+    else
+      other ->
+        Logger.debug("[Vehicle] #{guid} can't board #{unit_id}: #{inspect(other, limit: 3)}")
+        state
+    end
+  end
+
+  # ClientVehicleDisembark in a world vehicle: the player gets down where it stands and has its
+  # movement back; the vehicle stays, and a vehicle that has nothing left for them goes from
+  # their view as a used unit does.
+  defp leave_vehicle(state, guid) do
+    with %{vehicle: %{guid: unit_id}} = info <- state.player_info[guid] do
+      {position, rotation} =
+        case {Creatures.get(state.zone_creatures, unit_id, now()), state.entities[guid]} do
+          {%{entity: %Entity{position: p, rotation: r}}, _} -> {p, r}
+          {_, %Entity{position: p, rotation: r}} -> {p, r}
+          _ -> {{0.0, 0.0, 0.0}, nil}
+        end
+
+      send_mount_outbound(state, guid, VehicleSeats.leave(unit_id, guid, position, rotation))
+      state = put_in(state.player_info[guid], %{info | vehicle: nil})
+      state = free_vehicle_seat(state, unit_id, guid)
+      Logger.info("Player #{guid} left vehicle #{unit_id}")
+      hide_spent_unit(state, guid, unit_id)
+    else
+      _ -> state
+    end
+  end
+
+  defp free_vehicle_seat(state, unit_id, guid) do
+    update = fn creature ->
+      Map.put(creature, :passengers, Enum.reject(Map.get(creature, :passengers) || [], &(&1.unit_id == guid)))
+    end
+
+    %{state | zone_creatures: Creatures.update(state.zone_creatures, unit_id, update)}
   end
 
   defp move_taxi(state, guid, position, rotation) do

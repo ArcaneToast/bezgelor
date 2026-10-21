@@ -87,22 +87,38 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
 
   @doc """
   Is the creature used by pressing F with no activate spell (Creature2
-  `spell4IdActivate00-03` all 0) but an activation prompt (`localizedTextIdActivateSpellText`,
-  "Collecting")? Such a unit is used with ClientActivateUnit rather than
-  ClientActivateUnitCast. Units with neither (a quest giver, a training dummy)
-  can't be activated at all.
+  `spell4IdActivate00-03` all 0)? Such a unit is used with ClientActivateUnit rather than
+  ClientActivateUnitCast. The client offers the press for
+
+    * an activation prompt (`localizedTextIdActivateSpellText`, "Collecting");
+    * a datacube or a journal volume (`datacubeId`, `datacubeVolumeId`): the "Datacube"
+      activation, entry 38 of the client's table at 0x140c48150, which 0x140479560 sets while
+      the character doesn't have that datacube (part) yet (0x1404a8180) and whose handler
+      (0x14039d4a0) sends ClientActivateUnit for a unit without an activate spell. "Access the
+      Eldan Datacube" (5907, QuestObjective 8884) names the datacube "Skeletal Catalyst"
+      (40187, Datacube 230, whose WorldLocation2 48020 is the objective's marker 19452).
+
+  Units with none of these (a quest giver, a training dummy) can't be activated at all.
   """
   @spec spell_less?(non_neg_integer()) :: boolean()
   def spell_less?(creature_id) do
     case Store.get_creature_full(creature_id) do
-      {:ok, creature} ->
-        Enum.all?(0..3, &((Map.get(creature, String.to_atom("spell4IdActivate0#{&1}")) || 0) == 0)) and
-          (Map.get(creature, :localizedTextIdActivateSpellText) || 0) != 0
-
-      _ ->
-        false
+      {:ok, creature} -> no_activate_spell?(creature) and (prompt?(creature) or datacube?(creature))
+      _ -> false
     end
   end
+
+  defp no_activate_spell?(creature),
+    do: Enum.all?(0..3, &((Map.get(creature, String.to_atom("spell4IdActivate0#{&1}")) || 0) == 0))
+
+  defp prompt?(creature), do: (Map.get(creature, :localizedTextIdActivateSpellText) || 0) != 0
+
+  defp datacube?(creature),
+    do: (Map.get(creature, :datacubeId) || 0) != 0 or (Map.get(creature, :datacubeVolumeId) || 0) != 0
+
+  # A vehicle the client offers to board (BezgelorWorld.Zone.VehicleSeats): boarding uses it.
+  defp boardable?(creature),
+    do: BezgelorWorld.Zone.VehicleSeats.vehicle(Map.get(creature, :ID) || Map.get(creature, :id) || 0) != nil
 
   defp creature?(id), do: match?({:ok, _}, Store.get_creature_full(id))
 
@@ -247,10 +263,11 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
 
   def trail?(_objective), do: false
 
-  # No activate spell and no activation prompt.
+  # Nothing to press: no activate spell, no activation prompt, not a datacube (`spell_less?/1`)
+  # and not a vehicle to board.
   defp inert?(creature) do
-    Enum.all?(0..3, &((Map.get(creature, String.to_atom("spell4IdActivate0#{&1}")) || 0) == 0)) and
-      (Map.get(creature, :localizedTextIdActivateSpellText) || 0) == 0
+    no_activate_spell?(creature) and not prompt?(creature) and not datacube?(creature) and
+      not boardable?(creature)
   end
 
   @doc """

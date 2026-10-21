@@ -1225,6 +1225,8 @@ defmodule BezgelorWorld.Zone.Creatures do
 
   defp spawn_creature_from_def(spawn_def, world_id) do
     creature_id = spawn_def.creature_id
+    # A vehicle (the Exile Stinger) is created as one, so the client offers to board it.
+    spawn_def = BezgelorWorld.Zone.VehicleSeats.mark(spawn_def, creature_id)
     [x, y, z] = spawn_def.position
     position = {x, y, z}
 
