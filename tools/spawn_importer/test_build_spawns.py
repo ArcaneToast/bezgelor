@@ -5,7 +5,7 @@
 No NexusForever checkout and no committed SQL are needed: small synthetic SQL
 files on a temporary directory exercise the pipeline (the creature merge, the
 legacy object import and its tutorial skip, the placeholder overlay and the
-active-prop patch), plus the serializer and the --check comparison.
+active-prop patch and the duplicate rule), plus the serializer and the --check comparison.
 """
 
 import io
@@ -63,7 +63,22 @@ PROPS = """\
 SET @WORLD = 99;
 SET @GUID = (SELECT IFNULL(MAX(`id`), 0) FROM `entity`);
 INSERT INTO `entity` (`Id`, `Type`, `Creature`, `World`, `Area`, `X`, `Y`, `Z`, `RX`, `RY`, `RZ`, `DisplayInfo`, `OutfitInfo`, `Faction1`, `Faction2`, `ActivePropId`) VALUES
-    (@GUID+1, 32, 300, @WORLD, 5, 4.0, 5.0, 6.0, 0.0, 0.0, 0.0, 222, 0, 7, 7, 5501);
+    (@GUID+1, 32, 300, @WORLD, 5, 4.0, 5.0, 6.0, 0.0, 0.0, 0.0, 222, 0, 7, 7, 5501),
+    (@GUID+2, 8, 301, @WORLD, 5, 7.0, 8.0, 9.0, 0.0, 0.0, 0.0, 223, 0, 7, 7, 5502);
+"""
+
+# The same Simple unit twice in one world (a creature spawn and, from the legacy
+# object import, an object spawn), a second Flingatron, and a CollectableUnit that
+# only the object import writes.
+DUPLICATES = """\
+-- --------------------------------------
+-- Duplicates
+SET @WORLD = 51;
+SET @GUID = (SELECT IFNULL(MAX(`id`), 0) FROM `entity`);
+INSERT INTO `entity` (`Id`, `Type`, `Creature`, `World`, `Area`, `X`, `Y`, `Z`, `RX`, `RY`, `RZ`, `DisplayInfo`, `OutfitInfo`, `Faction1`, `Faction2`) VALUES
+    (@GUID+1, 10, 30840, @WORLD, 1584, 1530.084, -875.4863, -3119.088, 2.290296, 0.0, 0.0, 26772, 0, 219, 219),
+    (@GUID+2, 10, 30840, @WORLD, 1584, 1499.479, -887.2398, -3062.958, 1.809005, 0.0, 0.0, 26772, 0, 219, 219),
+    (@GUID+3, 8, 12919, @WORLD, 1584, 10.0, 20.0, 30.0, 0.0, 0.0, 0.0, 999, 0, 219, 219);
 """
 
 
@@ -76,6 +91,7 @@ class SyntheticPipeline(unittest.TestCase):
         (self.dir / "Zone B.sql").write_text(ZONE_B)
         (self.dir / "Instance" / "Tutorial" / "Tutorial.sql").write_text(TUTORIAL)
         (self.dir / "Props.sql").write_text(PROPS)
+        (self.dir / "Duplicates.sql").write_text(DUPLICATES)
 
     def build(self):
         with contextlib.redirect_stderr(io.StringIO()):
@@ -89,12 +105,39 @@ class SyntheticPipeline(unittest.TestCase):
         self.assertEqual(zone["zone_name"], "Zone A (+1 more)")
 
     def test_legacy_object_import_takes_non_creature_types_only(self):
-        data = self.build()
-        zone = next(z for z in data["zone_spawns"] if z["world_id"] == 22)
+        with contextlib.redirect_stderr(io.StringIO()):
+            objects = build_spawns.legacy_objects(self.dir)
         # Zone A's entity type 10; the merge keeps type-0 rows as creatures.
-        self.assertEqual([s["creature_id"] for s in zone["object_spawns"]], [200])
-        self.assertEqual(zone["object_spawns"][0]["entity_type"], 10)
-        self.assertEqual(zone["object_spawns"][0]["display_info"], 222)
+        self.assertEqual([s["creature_id"] for s in objects[22]["object_spawns"]], [200])
+        self.assertEqual(objects[22]["object_spawns"][0]["entity_type"], 10)
+        self.assertEqual(objects[22]["object_spawns"][0]["display_info"], 222)
+
+    def test_an_object_that_repeats_a_creature_spawn_is_dropped(self):
+        data = self.build()
+        # Zone A's Simple unit 200 is a creature spawn; its object row was the same unit twice.
+        zone = next(z for z in data["zone_spawns"] if z["world_id"] == 22)
+        self.assertEqual([s["creature_id"] for s in zone["creature_spawns"]], [100, 200, 101])
+        self.assertEqual(zone["object_spawns"], [])
+
+    def test_the_duplicate_rule_is_creature_position_and_rotation(self):
+        data = self.build()
+        zone = next(z for z in data["zone_spawns"] if z["world_id"] == 51)
+        # Both Flingatrons stay creature spawns and their object rows go (a unit at the same
+        # spot facing another way is a unit of its own: the next test). The CollectableUnit
+        # is only an object.
+        self.assertEqual([(s["creature_id"], s["rotation"][0]) for s in zone["creature_spawns"]],
+                         [(30840, 2.290296), (30840, 1.809005)])
+        self.assertEqual([s["creature_id"] for s in zone["object_spawns"]], [12919])
+
+    def test_drop_duplicate_objects_counts_per_world(self):
+        spawn = {"creature_id": 1, "position": [0.0, 0.0, 0.0], "rotation": [0.5, 0.0, 0.0]}
+        turned = dict(spawn, rotation=[0.6, 0.0, 0.0])
+        data = {"zone_spawns": [
+            {"world_id": 7, "creature_spawns": [dict(spawn)], "object_spawns": [dict(spawn), turned]},
+            {"world_id": 8, "creature_spawns": [], "object_spawns": [dict(spawn)]}]}
+        self.assertEqual(build_spawns.drop_duplicate_objects(data), {7: 1})
+        self.assertEqual(data["zone_spawns"][0]["object_spawns"], [turned])
+        self.assertEqual(data["zone_spawns"][1]["object_spawns"], [spawn])
 
     def test_resource_spawns_stay_empty(self):
         data = self.build()
@@ -114,14 +157,14 @@ class SyntheticPipeline(unittest.TestCase):
         self.assertEqual(creature["active_prop_id"], 5501)
         self.assertEqual(list(creature)[-1], "active_prop_id")
         object_spawn = next(s for s in zone["object_spawns"] if "active_prop_id" in s)
-        self.assertEqual(object_spawn["active_prop_id"], 5501)
+        self.assertEqual(object_spawn["active_prop_id"], 5502)
         self.assertEqual(list(object_spawn)[-1], "active_prop_id")
 
     def test_overlay_adds_placeholder_worlds(self):
         data = self.build()
         ids = [z["world_id"] for z in data["zone_spawns"]]
         self.assertEqual(ids, sorted(ids))
-        self.assertEqual(ids, [22, 99, 1537, 1634, 3460])
+        self.assertEqual(ids, [22, 51, 99, 1537, 1634, 3460])
         placeholder = next(z for z in data["zone_spawns"] if z["world_id"] == 1537)
         self.assertEqual(placeholder["creature_spawns"], [])
         self.assertEqual(placeholder["sub_zones"], ["Cryo Awakening Protocol"])

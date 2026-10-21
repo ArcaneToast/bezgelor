@@ -19,7 +19,7 @@ python3 -I tools/spawn_importer/build_spawns.py --check  # gate: identical or no
 
 Two runs over the same SQL give byte-identical output. As of this writing the
 build is byte-identical to the committed file: 13 worlds, 67,684 creature
-spawns and 29,504 object spawns.
+spawns and 10,343 object spawns (29,504 before the duplicate rule, step 5).
 
 ## Credit
 
@@ -51,8 +51,10 @@ the order they happened. Every step is a rule here or a committed overlay.
    the world taking the first zone's name and a `(+N more)` count. This is the
    67,684 creature spawns the data map already found reproducible (commit
    cff4c84e uses the patrols it carries).
-2. **Legacy object import.** Every other `entity` row with a creature id becomes
-   an object spawn. This is `extract_spawns.py` (commit 843a6d81, since deleted
+2. **Legacy object import.** Every `entity` row of a type other than NonPlayer
+   (0) with a creature id becomes an object spawn, so the Simple, AiTurret and
+   SimpleCollidable rows the merge already took come out twice (step 5 drops
+   the second copy). This is `extract_spawns.py` (commit 843a6d81, since deleted
    from the tree), restored here as `legacy_objects`. It is what produced the
    29,504 object spawns, and the 5,015 HarvestUnit (type 5) nodes among them: the
    `resource_spawns` block of commit 9055054c was dropped at the next
@@ -72,6 +74,17 @@ the order they happened. Every step is a rule here or a committed overlay.
    other (commit cb54ae62). The patch matches each spawn to its SQL entity by
    world, creature, entity type and position and appends `active_prop_id` after
    the other keys.
+5. **Duplicates** (`drop_duplicate_objects`). An object spawn with the same
+   creature, position and rotation as a creature spawn of its world is the same
+   SQL entity written by both steps 1 and 2, and is dropped: 19,161 rows (every
+   type 10, 13 and 32 object: world 22 6,526, 51 6,731, 426 167, 870 185, 990
+   232, 1061 4,717, 1387 446, 3404 157), among them the seven Firestorm
+   Flingatrons (30840) of "Call a Greenbough Guardian" in Point Firestorm, which
+   were each in the file twice. The zone already spawned only the creature row
+   (`BezgelorWorld.Zone.Creatures` skips an object spawn at a creature spawn's
+   place), so this changes no unit in the world; tools that read both lists
+   (`tools/designed_spawns/generate.py`, the day-one test knowledge) no longer
+   count those units twice.
 
 ## `resource_spawns` is empty on purpose
 

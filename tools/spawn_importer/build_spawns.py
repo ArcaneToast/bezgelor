@@ -18,7 +18,14 @@ byte-for-byte from the committed SQL under tools/spawn_importer/nexusforever_sql
   3. the active-prop patch (`add_active_props.py`): each spawn gets
      `active_prop_id` from the SQL entity with the same world, creature, type and
      position, appended after the other keys;
-  4. the placeholder worlds 1537 and 1634 from `overlay.json`.
+  4. the placeholder worlds 1537 and 1634 from `overlay.json`;
+  5. the duplicate rule (`drop_duplicate_objects`): an object spawn with the
+     same creature, position and rotation as a creature spawn of its world is
+     that unit twice, and goes. The legacy object import took every entity of
+     a type other than NonPlayer (0), so each Simple (10), AiTurret (13) and
+     SimpleCollidable (32) entity, which the creature merge already writes,
+     came out a second time as an object (19,161 rows in 7397e7f, such as the
+     seven Firestorm Flingatrons 30840 of Point Firestorm).
 
 Why `resource_spawns` is empty in the committed file, and stays empty here:
 commit 9055054c imported the 5,015 HarvestUnit (entity type 5) captures into
@@ -223,8 +230,33 @@ def _active_props(sql_dir):
     return props
 
 
-def build(sql_dir):
-    """The whole pipeline: merge, legacy objects, placeholders, active props."""
+def _identity(spawn):
+    """What makes two rows of one world the same unit: creature, position and rotation."""
+    return (spawn.get("creature_id"), tuple(spawn.get("position", ())), tuple(spawn.get("rotation", ())))
+
+
+def drop_duplicate_objects(data):
+    """Drop the object spawns that repeat a creature spawn of their world (step 5).
+
+    Same creature, position and rotation, compared exactly: both rows come from
+    one SQL entity. Returns the number dropped per world, {world_id: count}.
+    """
+    dropped = {}
+    for zone in data["zone_spawns"]:
+        creatures = {_identity(s) for s in zone.get("creature_spawns", [])}
+        objects = zone.get("object_spawns", [])
+        kept = [s for s in objects if _identity(s) not in creatures]
+        if len(kept) != len(objects):
+            dropped[zone["world_id"]] = len(objects) - len(kept)
+            zone["object_spawns"] = kept
+    return dropped
+
+
+def build(sql_dir, dropped=None):
+    """The whole pipeline: merge, legacy objects, placeholders, active props, duplicates.
+
+    `dropped`, a dict, receives the duplicate object spawns dropped per world.
+    """
     creatures = merge_creatures(sql_dir)
     objects = legacy_objects(sql_dir)
     overlay = _overlay()
@@ -259,6 +291,7 @@ def build(sql_dir):
 
     data = {"source": SOURCE, "zone_spawns": zone_spawns}
     add_active_props.patch(data, _active_props(sql_dir))
+    (dropped if dropped is not None else {}).update(drop_duplicate_objects(data))
     return data
 
 
@@ -338,7 +371,8 @@ def main():
     args = parser.parse_args()
 
     sql_dir = sql_directory(args.nf_dir)
-    data = build(sql_dir)
+    dropped = {}
+    data = build(sql_dir, dropped)
 
     if args.check is not None:
         return check(data, args.check)
@@ -350,6 +384,8 @@ def main():
     objects = sum(len(z["object_spawns"]) for z in data["zone_spawns"])
     print("wrote %s (%d worlds, %d creatures, %d objects)"
           % (out, len(data["zone_spawns"]), creatures, objects))
+    print("dropped %d object spawns that repeat a creature spawn (%s)"
+          % (sum(dropped.values()), ", ".join("world %d: %d" % kv for kv in sorted(dropped.items()))))
     return 0
 
 
