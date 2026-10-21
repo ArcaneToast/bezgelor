@@ -87,7 +87,7 @@ GOLDEN_ANGLE = math.pi * (3 - math.sqrt(5))   # a retry turns this far round the
 
 # Creatures of the Combat Training Room (an instanced map, #103): placed by its
 # instance definition, not in the open world.
-TRAINING_ROOM = {70967, 70975, 71386}
+TRAINING_ROOM = {70966, 70967, 70968, 70975, 71382, 71386}
 
 # The entity type a unit is created as: Creature2 CreationTypeEnum, as the retail captures
 # carry it (in all 97,188 captured creature and object spawns each creation type is one
