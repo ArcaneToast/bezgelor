@@ -354,6 +354,22 @@ Within each area the most gameplay-relevant entries come first.
   choice (the data's only non-dungeon MoO) and the Finish packet are ours.
   Where: `zone/combat_hooks.ex`, `zone/creature_combat.ex` `@cc_incapacitate`.
   Status: designed.
+- **A Moment of Opportunity names the creature itself as its target**, so a
+  MoO spell whose rows aim at the primary target lands (the tutorial turrets'
+  85472, targetFlags 2; "MoO - 4s" aims at the caster); and a Proxy row of a
+  creature's self-named cast that aims at the primary target (not the caster)
+  and meets its target prerequisite proxies its spell naming the creature too
+  (85472's delayed Turret Immune). Other proxies keep no target: the Proxy
+  effect doesn't check prerequisiteIdTargetApply (966 rows, many of
+  unhandled types), and passing the target on more widely let the Ultimate
+  Protogames' Elemental Master put on gated buffs. Where:
+  `zone/combat_hooks.ex`, `spell/caster.ex` `self_proxy?/3`. Status: designed.
+- **SpellEffectImmunity (79) does not stop the holder's own effects**: rows
+  from other casters of the type in dataBits00 leave it out, a Damage row with
+  CombatLogImmune; its own spells still land on it (a boss's "Immune to
+  CCStates" would otherwise block its own Moment of Opportunity). The client
+  code that reads the type is not found. Where: `spell/caster.ex` `immune?/3`.
+  Status: designed.
 - **A creature's crowd control on itself lands** (otherwise CC needs a hostile
   target). Players' self-targeted CC rows are still skipped. Where:
   `spell/aura_effects.ex` `self_cc?/2`. Status: designed.

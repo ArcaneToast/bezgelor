@@ -24,6 +24,11 @@ defmodule BezgelorWorld.Spell.AuraEffects do
       chance as a float, 04 the internal cooldown in ms, 05 the charges, 0 =
       unlimited); see `BezgelorWorld.Spell.Procs`.
     * ModifyInterruptArmor (52): `interrupt_armor` dataBits00 points.
+    * SpellEffectImmunity (79): `effect_immunity` dataBits00, the SpellEffectType the
+      holder is immune to (229 rows: 8 Damage in "Boss Immunity - Immune to Damage" and the
+      tutorial's "Turret Immune" 85474, 4 CCStateSet in "Immune to CCStates", 3 ForcedMove
+      in "Immune to Force Move", 2 SpellCounter in "Immune to Spell Counter (Interrupt)").
+      `Spell.Caster` leaves an immune unit out of such rows from other casters.
     * Stealth (83): `stealth: true`.
     * Visual lasting effects listed for the client: DisguiseOutfit (112),
       Scale (18), FacilityModification (71), ChangePlane (133), Disguise (31) and
@@ -59,6 +64,7 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   @effect_cc_state_break 0x1B
   @effect_threat_modification 0x2E
   @effect_modify_interrupt_armor 0x34
+  @effect_spell_effect_immunity 0x4F
   @effect_spell_dispel 0x35
   @effect_facility_modification 0x47
   @effect_spell_force_remove 0x50
@@ -78,6 +84,7 @@ defmodule BezgelorWorld.Spell.AuraEffects do
     @effect_fluff,
     @effect_proc,
     @effect_modify_interrupt_armor,
+    @effect_spell_effect_immunity,
     @effect_stealth,
     @effect_scale,
     @effect_facility_modification,
@@ -265,6 +272,9 @@ defmodule BezgelorWorld.Spell.AuraEffects do
       lasting(effect, effect_id, t, index, spell4, caster, acc, %{
         interrupt_armor: max(Map.get(effect, :dataBits00, 0), 0)
       })
+
+  defp run(@effect_spell_effect_immunity, effect, effect_id, t, index, spell4, caster, acc),
+    do: lasting(effect, effect_id, t, index, spell4, caster, acc, %{effect_immunity: Map.get(effect, :dataBits00, 0)})
 
   defp run(@effect_stealth, effect, effect_id, t, index, spell4, caster, acc),
     do: lasting(effect, effect_id, t, index, spell4, caster, acc, %{stealth: true})

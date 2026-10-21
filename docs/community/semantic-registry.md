@@ -12,7 +12,7 @@ Statuses: **established** (the client's code or several independent sources agre
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Quest objective types | 40 | 8 | 18 | 10 | 4 | 7738 of 10031 (77%) | 1 |
 | Prerequisites | 273 | 28 | 10 | 183 | 52 | 35201 of 49184 (72%) | 0 |
-| Spell effects | 151 | 15 | 33 | 17 | 86 | 116329 of 131010 (89%) | 2 |
+| Spell effects | 151 | 15 | 34 | 17 | 85 | 116553 of 131010 (89%) | 2 |
 | Public event objectives | 33 | 11 | 16 | 6 | 0 | 1248 of 3703 (34%) | 156 |
 | Creature default properties (max health) | 2 | 2 | 0 | 0 | 0 | 8616 of 8734 (99%) | 0 |
 
@@ -433,14 +433,14 @@ Registry: [`apps/bezgelor_data/priv/semantics/spell_effects.json`](../../apps/be
 
 | | established | probable | hypothesis | unknown | total |
 |---|---:|---:|---:|---:|---:|
-| effectType values | 15 | 33 | 17 | 86 | 151 |
+| effectType values | 15 | 34 | 17 | 85 | 151 |
 | fields and flag values | 30 | 9 | 6 | 4 | 49 |
-| per-type data columns | 18 | 22 | 12 | 541 | 593 |
+| per-type data columns | 18 | 23 | 12 | 540 | 593 |
 
 Coverage (data rows our implementation handles generically, from the generalisation test):
 
-* all rows: **116329 of 131010** (89%);
-* rows of established or probable values: **106091 of 111638** (95%);
+* all rows: **116553 of 131010** (89%);
+* rows of established or probable values: **106315 of 111867** (95%);
 * special cases: **2** registered; the lint finds 2 per-id code paths in the implementation (0 unlisted).
 
 Handled means our code has a generic route that could complete the row; whether that route is right is what the status says (a hypothesis can be handled by a reading the evidence contradicts).
@@ -518,7 +518,7 @@ Handled means our code has a generic route that could complete the row; whether 
 | 76 | ItemVisualSwap | hypothesis | 1542 | 0% |  |
 | 77 | AggroImmune | unknown | 67 | 0% |  |
 | 78 | GiveAbilityPointsToPlayer | probable | 1 | 100% | `BezgelorWorld.Zone.SpecHooks` |
-| 79 | SpellEffectImmunity | unknown | 229 | 0% |  |
+| 79 | SpellEffectImmunity | probable | 229 | 98% | `BezgelorWorld.Spell.AuraEffects`, `BezgelorWorld.Spell.Caster` |
 | 80 | SpellForceRemove | probable | 2294 | 100% | `BezgelorWorld.Spell.AuraEffects` |
 | 81 | RavelSignal | hypothesis | 5262 | 100% | `BezgelorWorld.Spell.SupportEffects.apply/9`, `BezgelorWorld.Spell.EffectCoverage.outcome/1` |
 | 82 | ChangeDisplayName | unknown | 268 | 0% |  |
@@ -584,7 +584,7 @@ Handled means our code has a generic route that could complete the row; whether 
 
 Types in the client's SpellEffectType enum that no Spell4Effects row uses (17) are in the registry but not in this table.
 
-`EffectCoverage.outcome/1` (the classification telemetry and the portal use) calls 118389 of the 131010 rows handled or visual; the dispatch handles 116329. Where they differ the row's conditions stop it (self-targeted crowd control, damage to oneself, unmodelled ForcedMove kinds) or the classification is broader than the handler.
+`EffectCoverage.outcome/1` (the classification telemetry and the portal use) calls 118613 of the 131010 rows handled or visual; the dispatch handles 116553. Where they differ the row's conditions stop it (self-targeted crowd control, damage to oneself, unmodelled ForcedMove kinds) or the classification is broader than the handler.
 
 ### Per-type data columns: established or probable
 
@@ -625,6 +625,7 @@ Every type's used columns have an entry in the registry (with the data's statist
 | 42 QuestAdvanceObjective | dataBits01 | The 0-based index of the objective in the quest's objective list (objective0 to objective05 of Quest2). | probable |
 | 42 QuestAdvanceObjective | dataBits02 | The amount the objective advances (1 in 248 rows, 2 in 3). | probable |
 | 65 Teleport | dataBits00 | The WorldLocation2 (381 of 382 values name one). | established |
+| 79 SpellEffectImmunity | dataBits00 | The SpellEffectType the holder is immune to. | probable |
 | 80 SpellForceRemove | dataBits00 | 1 Spell4GroupList, 2 Spell4, 3 Spell4Base (designed reading; only these three values occur). | probable |
 | 80 SpellForceRemove | dataBits01 | The group, Spell4 or Spell4Base removed. | probable |
 | 107 SetBusy | dataBits00 | 1 busy, 0 not busy. | probable |
@@ -659,6 +660,7 @@ Every type's used columns have an entry in the registry (with the data's statist
 | 52 | ModifyInterruptArmor | 5 of 38 | 0 | 125840, 127966, 127967, 127968, 127969 |
 | 65 | Teleport | 1 of 389 | 0 | 15653 |
 | 73 | ModifySpellCooldown | 34 of 522 | 0 | 125955, 125969, 179929, 179932, 192334, 207203, 207204, 207205 |
+| 79 | SpellEffectImmunity | 5 of 229 | 0 | 109176, 109178, 109179, 109181, 109183 |
 | 92 | AchievementAdvance | 48 of 48 | 0 | 125982, 126234, 131694, 133317, 148835, 148840, 148844, 148866 |
 | 94 | ProxyChannelVariableTime | 86 of 86 | 0 | 35137, 48688, 49051, 49052, 49053, 49054, 49055, 49059 |
 | 95 | FullScreenEffect | 2 of 136 | 0 | 176759, 226958 |
@@ -702,7 +704,6 @@ Recorded: 13080 cases over 6540 of the 34083 eligible rows (client 1.7.8.16042, 
 * **23 ActionBarSet** (405 rows): No tooltip names its columns: find the client code that reads the type, or a retail capture of one of its 389 spells.
 * **82 ChangeDisplayName** (268 rows): No tooltip names its columns: find the client code that reads the type, or a retail capture of one of its 251 spells.
 * **55 ModifySpell** (255 rows): No tooltip names its columns: find the client code that reads the type, or a retail capture of one of its 236 spells.
-* **79 SpellEffectImmunity** (229 rows): No tooltip names its columns: find the client code that reads the type, or a retail capture of one of its 133 spells.
 * **2 SpellCounter** (200 rows): No tooltip names its columns: find the client code that reads the type, or a retail capture of one of its 200 spells.
 * **51 SpellForceRemoveChanneled** (175 rows): No tooltip names its columns: find the client code that reads the type, or a retail capture of one of its 104 spells.
 * **34 ChangePhase** (161 rows): No tooltip names its columns: find the client code that reads the type, or a retail capture of one of its 157 spells.
@@ -722,7 +723,8 @@ Recorded: 13080 cases over 6540 of the 34083 eligible rows (client 1.7.8.16042, 
 * **142 VectorSlide** (30 rows): No tooltip names its columns: find the client code that reads the type, or a retail capture of one of its 30 spells.
 * **44 GiveLootTableToPlayer** (29 rows): No tooltip names its columns: find the client code that reads the type, or a retail capture of one of its 29 spells.
 * **58 AddSpellEffect** (25 rows): No tooltip names its columns: find the client code that reads the type, or a retail capture of one of its 14 spells.
-* and 44 more with 373 rows between them: 0 None, 6 SummonVehicle, 16 Resurrect, 25 ProxyChannel, 41 TradeSkillProfession, 45 NpcLootTableModify, 48 WarplotTeleport, 49 CraftItem, 57 AddSpell, 59 SuppressSpellEffect, 62 VacuumLoot, 67 TitleRevoke, 68 VendorPriceModifier, 69 ApplyLASChanges, 75 ChangeIcon, 85 PathActionExplorerDig, 86 HazardEnable, 88 HazardSuspend, 93 PathXpModify, 99 MimicDisplayName, 101 GrantXP, 105 SettlerCampfire, 108 CooldownReset, 109 RestedXpDecorBonus, 113 RewardBuffModifier, 117 NPCForceAIMovement, 119 PathMissionIncrement, 120 GrantLevelScaledXP, 121 DelayDeath, 122 GrantLevelScaledPrestige, 124 WarplotPlugUpgrade, 126 SetMatchingEligibility, 128 GiveAugmentPowerToPlayer, 129 TemporarilyUnflagPvp, 130 SupportStuck, 131 MiniMapIcon, 134 ModifyRestedXP, 135 HousingPlantSeed, 143 ClampVital, 144 HealingAbsorption, 145 UnitPropertyConversion, 146 ActivateSpellCooldown, 148 SharedHealthPool, 149 Kill.
+* **109 RestedXpDecorBonus** (25 rows): No tooltip names its columns: find the client code that reads the type, or a retail capture of one of its 25 spells.
+* and 43 more with 348 rows between them: 0 None, 6 SummonVehicle, 16 Resurrect, 25 ProxyChannel, 41 TradeSkillProfession, 45 NpcLootTableModify, 48 WarplotTeleport, 49 CraftItem, 57 AddSpell, 59 SuppressSpellEffect, 62 VacuumLoot, 67 TitleRevoke, 68 VendorPriceModifier, 69 ApplyLASChanges, 75 ChangeIcon, 85 PathActionExplorerDig, 86 HazardEnable, 88 HazardSuspend, 93 PathXpModify, 99 MimicDisplayName, 101 GrantXP, 105 SettlerCampfire, 108 CooldownReset, 113 RewardBuffModifier, 117 NPCForceAIMovement, 119 PathMissionIncrement, 120 GrantLevelScaledXP, 121 DelayDeath, 122 GrantLevelScaledPrestige, 124 WarplotPlugUpgrade, 126 SetMatchingEligibility, 128 GiveAugmentPowerToPlayer, 129 TemporarilyUnflagPvp, 130 SupportStuck, 131 MiniMapIcon, 134 ModifyRestedXP, 135 HousingPlantSeed, 143 ClampVital, 144 HealingAbsorption, 145 UnitPropertyConversion, 146 ActivateSpellCooldown, 148 SharedHealthPool, 149 Kill.
 
 ## Public event objectives
 

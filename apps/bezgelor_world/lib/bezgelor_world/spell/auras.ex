@@ -341,6 +341,11 @@ defmodule BezgelorWorld.Spell.Auras do
     end
   end
 
+  @doc "SpellEffectTypes the unit is immune to (SpellEffectImmunity auras, `Spell.AuraEffects`)."
+  @spec effect_immunities(t()) :: MapSet.t(non_neg_integer())
+  def effect_immunities(auras),
+    do: for(%{effect_immunity: type} <- Map.values(auras), is_integer(type), into: MapSet.new(), do: type)
+
   @doc "Crowd-control states the unit is under (CCStateSet auras)."
   @spec cc_states(t()) :: [non_neg_integer()]
   def cc_states(auras),

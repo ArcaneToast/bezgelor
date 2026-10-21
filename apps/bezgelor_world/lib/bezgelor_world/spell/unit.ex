@@ -181,6 +181,8 @@ defmodule BezgelorWorld.Spell.Unit do
       delay_proxies: get_in(creature_state, [Access.key(:script_flags, %{}), :delay_proxies]) == true,
       # Crowd-control states it is under (Vulnerability: DamageCalculator).
       cc_states: creature_state |> Map.get(:auras, %{}) |> BezgelorWorld.Spell.Auras.cc_states(),
+      # SpellEffectTypes it is immune to (SpellEffectImmunity auras: Spell.Caster).
+      effect_immunities: creature_state |> Map.get(:auras, %{}) |> BezgelorWorld.Spell.Auras.effect_immunities(),
       # A class pet's owner (Zone.Pets; Zone.Duels counts pets for their owners).
       owner_guid: get_in(spawn_def, [:pet, :owner]),
       # Base interrupt armor (spawn stat 21, see Zone.Creatures) plus auras'.

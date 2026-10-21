@@ -50,8 +50,11 @@ defmodule BezgelorWorld.Zone.CombatHooks do
       [{_id, spell4_id} | _] ->
         Logger.debug("[Combat] creature #{guid} interrupted casting #{spell4_id}: Moment of Opportunity")
         Bezgelor.Events.emit(:combat_moment_of_opportunity, %{spell4_id: spell4_id})
-        # (a boss's script can name its own: `moo_spell` in its encounter)
-        %{spell4_id: moo_spell || @moo_spell, user_initiated: false, ignore_global_cooldown: true}
+        # (a boss's script can name its own: `moo_spell` in its encounter). It names
+        # the creature itself as the target: the rows of an encounter's own Moment of
+        # Opportunity aim at the primary target (the tutorial turrets' 85472, targetFlags 2),
+        # those of "MoO - 4s" at the caster.
+        %{spell4_id: moo_spell || @moo_spell, target_id: guid, user_initiated: false, ignore_global_cooldown: true}
     end
   end
 end

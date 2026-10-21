@@ -2013,6 +2013,10 @@ defmodule BezgelorWorld.Spell.Caster do
     |> Enum.reduce({targets, [], []}, &run_effect(&1, spell4, caster_unit, &2, world, params))
   end
 
+  # Damage, DistanceDependentDamage and Transference: what a damage immunity (SpellEffectImmunity
+  # dataBits00 8, "Immune to Damage") is shown for.
+  @damage_types [@effect_damage, 0x0C, @effect_transference]
+
   @doc """
   Run one Spell4Effects row of `spell4` on the selected `targets` (as
   `execute/5` does for each row): the effect dispatch, without a zone.
@@ -2024,7 +2028,56 @@ defmodule BezgelorWorld.Spell.Caster do
   row through this).
   """
   @spec run_effect(map(), map(), map(), {list(), list(), list()}, world(), map()) :: {list(), list(), list()}
-  def run_effect(effect, spell4, caster_unit, {targets, actions, proxies}, world \\ %{}, params \\ %{}) do
+  def run_effect(effect, spell4, caster_unit, {targets, actions, proxies} = acc, world \\ %{}, params \\ %{}) do
+    flags = Map.get(effect, :targetFlags, 0)
+    type = Map.get(effect, :effectType, 0)
+
+    # SpellEffectImmunity (Spell.AuraEffects): a target immune to the row's effect type is
+    # left out of it (its flags cleared for this row only); a damage row shows it immune.
+    case for({t, i} <- Enum.with_index(targets), Bitwise.band(t.flags, flags) != 0, immune?(t.unit, type, caster_unit), do: i) do
+      [] ->
+        dispatch_effect(effect, spell4, caster_unit, acc, world, params)
+
+      immune ->
+        masked = Enum.reduce(immune, targets, fn i, ts -> List.update_at(ts, i, &%{&1 | flags: 0}) end)
+        logs = if type in @damage_types, do: for(i <- immune, do: immune_log(caster_unit, Enum.at(targets, i).unit, spell4)), else: []
+
+        {after_targets, actions, proxies} =
+          dispatch_effect(effect, spell4, caster_unit, {masked, actions ++ logs, proxies}, world, params)
+
+        restored =
+          Enum.reduce(immune, after_targets, fn i, ts -> List.update_at(ts, i, &%{&1 | flags: Enum.at(targets, i).flags}) end)
+
+        {restored, actions, proxies}
+    end
+  end
+
+  # Immune to the effect type: an aura of SpellEffectImmunity on the unit (`:effect_immunities`,
+  # Spell.Unit), against effects from anyone but the unit itself (designed: a boss's
+  # "Immune to CCStates" does not stop its own Moment of Opportunity).
+  defp immune?(unit, type, caster_unit),
+    do: unit.guid != caster_unit.guid and MapSet.member?(Map.get(unit, :effect_immunities) || MapSet.new(), type)
+
+  # CombatLogImmune: the client shows the hit as immune.
+  defp immune_log(caster_unit, victim, spell4) do
+    log =
+      encode(%ServerCombatLog{
+        entry:
+          {:immune,
+           %{
+             cast_data: %{
+               caster_id: caster_unit.guid,
+               target_id: victim.guid,
+               spell4_id: spell4.id,
+               combat_result: @combat_result_avoid
+             }
+           }}
+      })
+
+    {:to_all, :server_combat_log, log}
+  end
+
+  defp dispatch_effect(effect, spell4, caster_unit, {targets, actions, proxies}, world, params) do
     random = Map.get(world, :random)
     calc_opts = if random, do: [random: random], else: []
     support_effects = SupportEffects.types()
@@ -2342,7 +2395,18 @@ defmodule BezgelorWorld.Spell.Caster do
     proxies =
       if fired < proxy_limit(effect) and
            Prerequisite.met?(Map.get(effect, :dataBits06, 0), caster_unit) do
-        target = if t.unit.guid == caster_unit.guid, do: %{}, else: %{target_id: t.unit.guid}
+        target =
+          cond do
+            t.unit.guid != caster_unit.guid -> %{target_id: t.unit.guid}
+            # A creature's cast that named itself as its target (a script's self cast, its
+            # Moment of Opportunity) whose Proxy row aims at the primary target (not the
+            # caster) and meets its target prerequisite proxies a spell that names itself
+            # too, so the proxied spell's rows aimed at the primary target land on it (the
+            # tutorial turret's Moment of Opportunity 85472 proxies Turret Immune, targetFlags
+            # 2, after 15 s). Other proxies keep no target, as before.
+            self_proxy?(effect, t, caster_unit) -> %{target_id: caster_unit.guid}
+            true -> %{}
+          end
 
         proxies ++
           [
@@ -2477,6 +2541,16 @@ defmodule BezgelorWorld.Spell.Caster do
   # the opt-in because the older encounter scripts sequence such chains themselves (#303).
   defp delays_proxies?(%{type: :player}), do: true
   defp delays_proxies?(unit), do: Map.get(unit, :delay_proxies, false)
+
+  # A Proxy row of a creature's self-named cast that passes the creature on as the target
+  # (apply_effect/9 for the Proxy effect).
+  defp self_proxy?(effect, t, caster_unit) do
+    flags = Map.get(effect, :targetFlags, 0) || 0
+
+    Map.get(caster_unit, :type) == :creature and Map.get(t, :self_named, false) and
+      Bitwise.band(flags, @target_primary) != 0 and Bitwise.band(flags, @target_caster) == 0 and
+      Prerequisite.met?(Map.get(effect, :prerequisiteIdTargetApply, 0), caster_unit)
+  end
 
   defp proxy_limit(effect) do
     case Map.get(effect, :dataBits04, 0) do
