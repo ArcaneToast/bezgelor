@@ -141,6 +141,10 @@ defmodule BezgelorWorld.Quest.DbStore do
       safely("complete quest #{quest.id}", fn -> Quests.complete_quest(character_id, quest.id) end)
 
   @impl true
+  def forget_quests(character_id, quest_ids),
+    do: safely("forget quests #{inspect(quest_ids)}", fn -> Quests.forget_quests(character_id, quest_ids) end)
+
+  @impl true
   def save_experience(character_id, total_xp, level, rest_bonus_xp),
     do:
       safely("save experience", fn ->

@@ -99,6 +99,16 @@ defmodule BezgelorWorld.Why.Prereq do
 
   defp describe({6, cmp, quest_id, value}, _unit, _depth), do: [known(quest_state_text(cmp, quest_id, value))]
 
+  # QuestObjective (68): a step of the quest is done (the client words it "Quest objective requirement not met").
+  defp describe({68, @not_equal, quest_id, _index}, _unit, _depth),
+    do: [known("you must not have done that step of #{quote_title(quest_id)}")]
+
+  defp describe({68, _cmp, quest_id, _index}, _unit, _depth), do: [known("finish #{quote_title(quest_id)} first")]
+
+  # QuestObjective0-5 progress (22, 23, 33-36): some progress on a step of the quest.
+  defp describe({type, _cmp, quest_id, _v}, _unit, _depth) when type in [22, 23, 33, 34, 35, 36],
+    do: [known("needs progress on #{quote_title(quest_id)}")]
+
   defp describe({28, cmp, _obj, _v}, _unit, _depth),
     do: [known(if(cmp == @not_equal, do: "cannot be done in combat", else: "only in combat"))]
 

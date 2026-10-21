@@ -144,6 +144,18 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     atomically(info, quest_id, fn -> run(info, :finish, quest_id, result) end)
   end
 
+  @doc """
+  Carry out a change a tester command made to the log (`BezgelorWorld.Zone.QuestCommands`: the results of
+  `QuestLog.force_accept/2`, `achieve/2`, `mark_completed/3` and `forget/2`) as every change is: the
+  packets, the store, the experience and items, the objectives other quests take from it.
+  """
+  @spec command(map(), atom(), non_neg_integer(), QuestLog.result()) :: {map(), outbound()}
+  def command(info, op, quest_id, result), do: run(info, op, quest_id, result)
+
+  @doc "The player's quest log."
+  @spec quest_log(map()) :: QuestLog.t()
+  def quest_log(info), do: log(info)
+
   @doc "ClientQuestAbandon."
   @spec abandon(map(), non_neg_integer()) :: {map(), outbound()}
   def abandon(info, quest_id),
@@ -986,6 +998,17 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     do: store(info, &Store.impl().delete_quest(&1, quest_id))
 
   defp perform(info, {:complete, quest}), do: store(info, &Store.impl().complete_quest(&1, quest))
+
+  # A tester command took the quest out of the log and the history.
+  defp perform(info, {:forget, quest_id}) do
+    impl = Store.impl()
+
+    store(info, fn character_id ->
+      if Code.ensure_loaded?(impl) and function_exported?(impl, :forget_quests, 2),
+        do: impl.forget_quests(character_id, [quest_id]),
+        else: impl.delete_quest(character_id, quest_id)
+    end)
+  end
 
   defp perform(info, {:xp, amount, reason}), do: grant_xp(info, amount, reason)
 

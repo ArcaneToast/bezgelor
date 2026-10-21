@@ -24,6 +24,10 @@ defmodule BezgelorWorld.Quest.MemoryStore do
   def complete_quest(character_id, quest), do: save_quest(character_id, quest)
 
   @impl true
+  def forget_quests(character_id, quest_ids),
+    do: update(character_id, &update_in(&1, [:quests], fn q -> Map.drop(q, quest_ids) end))
+
+  @impl true
   def save_experience(character_id, total_xp, level, rest_bonus_xp),
     do:
       update(

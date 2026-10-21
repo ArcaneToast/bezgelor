@@ -16,6 +16,11 @@ defmodule BezgelorWorld.Quest.Store do
   @callback save_quest(character_id :: integer(), quest :: map()) :: :ok
   @callback delete_quest(character_id :: integer(), quest_id :: integer()) :: :ok
   @callback complete_quest(character_id :: integer(), quest :: map()) :: :ok
+
+  @doc "Forget quests entirely, active rows and history (the tester command `/c quest reset`); without it `delete_quest/2` is used."
+  @callback forget_quests(character_id :: integer(), quest_ids :: [integer()]) :: :ok
+  @optional_callbacks forget_quests: 2
+
   @callback save_experience(
               character_id :: integer(),
               total_xp :: integer(),

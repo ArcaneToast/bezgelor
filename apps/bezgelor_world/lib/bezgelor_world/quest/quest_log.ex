@@ -1060,6 +1060,118 @@ defmodule BezgelorWorld.Quest.QuestLog do
   end
 
   # ---------------------------------------------------------------------------
+  # Tester commands (`/c quest`, BezgelorWorld.QuestShortcuts)
+  # ---------------------------------------------------------------------------
+
+  @doc """
+  Give a quest whatever its prerequisites, level, faction or giver say (the tester command `/c quest add`):
+  the same `add/2` that ends `accept/3`, so the pushed items, the tracked flag and the state packet are
+  those of a real accept. A quest in progress is refused (`:already_in_progress`); a finished one is first
+  forgotten, history included (a `{:forget, quest_id}` event), so it can be taken again.
+  """
+  @spec force_accept(t(), non_neg_integer()) :: result()
+  def force_accept(log, quest_id) do
+    with {:ok, info} <- info(quest_id) do
+      case Map.get(log.quests, quest_id) do
+        %{state: state} when state in @active_states ->
+          {:error, :already_in_progress}
+
+        %{state: @completed} ->
+          {:ok, log, events} = add(%{log | quests: Map.delete(log.quests, quest_id)}, info)
+          {:ok, log, [{:forget, quest_id} | events]}
+
+        _ ->
+          add(log, info)
+      end
+    end
+  end
+
+  @doc """
+  Fill every objective of an Accepted quest (the tester command `/c quest complete`): the quest becomes
+  Achieved, ready to hand in, with the objective and state packets of real progress. Sequential objectives
+  are filled in order, one round each. `:already_achieved` for a quest that is ready, `:not_found` for one
+  the player does not have in progress.
+  """
+  @spec achieve(t(), non_neg_integer()) :: result()
+  def achieve(log, quest_id) do
+    with {:ok, info} <- info(quest_id) do
+      case Map.get(log.quests, quest_id) do
+        %{state: @accepted} = quest ->
+          {quest, events} = achieve_rounds(quest, info, [], length(info.objectives) + 1)
+          {:ok, put_quest(log, quest), events}
+
+        %{state: @achieved} ->
+          {:error, :already_achieved}
+
+        _ ->
+          {:error, :not_found}
+      end
+    end
+  end
+
+  defp achieve_rounds(quest, _info, events, 0), do: {quest, events}
+
+  defp achieve_rounds(quest, info, events, rounds) do
+    {quest, more} =
+      quest_objective_update(quest, info, fn _o -> true end, fn o, _current -> Info.max_progress(o) end)
+
+    if more == [] or quest.state == @achieved,
+      do: {quest, events ++ more},
+      else: achieve_rounds(quest, info, events ++ more, rounds - 1)
+  end
+
+  @doc """
+  Mark a quest completed with no rewards, items or objectives (the tester command `/c quest prep`, for the
+  quests before the one being tested). The client is told the steps it has not seen (Accepted, Achieved,
+  Completed) so its quest list agrees; the completion is stored as a real turn-in is. A quest already
+  completed changes nothing.
+  """
+  @spec mark_completed(t(), non_neg_integer(), DateTime.t()) :: result()
+  def mark_completed(log, quest_id, now \\ DateTime.utc_now()) do
+    with {:ok, info} <- info(quest_id) do
+      case Map.get(log.quests, quest_id) do
+        %{state: @completed} ->
+          {:ok, log, []}
+
+        existing ->
+          unseen =
+            case existing && existing.state do
+              @accepted -> [@achieved]
+              @achieved -> []
+              _ -> [@accepted, @achieved]
+            end
+
+          quest = %{
+            id: quest_id,
+            state: @completed,
+            flags: 0,
+            objectives: [],
+            reset: next_reset(Info.repeat_period(info), now)
+          }
+
+          steps = for state <- unseen, do: {:send, %ServerQuestStateChange{quest_id: quest_id, state: state}}
+          {:ok, put_quest(log, quest), steps ++ [state_change(quest), {:complete, quest}]}
+      end
+    end
+  end
+
+  @doc """
+  Take a quest out of the log and the history (the tester command `/c quest reset`), so it can be taken
+  again. The client is told the quest was abandoned. `:not_found` when the player has no trace of it.
+  """
+  @spec forget(t(), non_neg_integer()) :: result()
+  def forget(log, quest_id) do
+    case Map.get(log.quests, quest_id) do
+      nil ->
+        {:error, :not_found}
+
+      quest ->
+        {:ok, %{log | quests: Map.delete(log.quests, quest_id)},
+         [state_change(%{quest | state: @abandoned}), {:forget, quest_id}]}
+    end
+  end
+
+  # ---------------------------------------------------------------------------
   # Tracking (QuestManager.QuestTrack)
   # ---------------------------------------------------------------------------
 
