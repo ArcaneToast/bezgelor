@@ -16,6 +16,8 @@ defmodule BezgelorWorld.Why do
     * quests: `BezgelorWorld.Why.Quest` (the checks of `QuestLog.accept/3` and `complete/5`, and the
       Prerequisite.tbl evaluator through `BezgelorWorld.Why.Prereq`);
     * targets: `BezgelorWorld.Why.Target`;
+    * units the player's quest state hides (`BezgelorWorld.Zone.VisibilityGates`): the target, or a
+      quest unit nearby, "is hidden from you until ..." (`BezgelorWorld.Why.Hidden`);
     * abilities: `BezgelorWorld.Why.Ability` (learned, on the action bar, cooldown);
     * items: `BezgelorWorld.Why.Item` (the level, class, race and faction columns the server's
       `Marketplace.Rules.equippable_by?/5` reads).
@@ -32,7 +34,7 @@ defmodule BezgelorWorld.Why do
   alias BezgelorData.Store
   alias BezgelorWorld.BugReport.Context
   alias BezgelorWorld.Quest.{Info, QuestLog, Relations}
-  alias BezgelorWorld.Why.{Ability, Item, Quest, Target}
+  alias BezgelorWorld.Why.{Ability, Hidden, Item, Quest, Target}
 
   @max_list 6
   @max_candidates 5
@@ -72,6 +74,7 @@ defmodule BezgelorWorld.Why do
 
   defp target(snap) do
     result = Target.explain(snap)
+    result = %{result | findings: Hidden.findings(snap) ++ result.findings}
     level = if result.level, do: " (level #{result.level})", else: ""
 
     lines =
@@ -104,25 +107,34 @@ defmodule BezgelorWorld.Why do
     hand_in = cannot_hand_in(snap) |> Enum.take(@max_list)
     offered = Enum.map(take, &%{kind: :take, id: &1.id}) ++ Enum.map(hand_in, &%{kind: :hand_in, id: &1.id})
 
-    if offered == [] do
-      {["I do not see a quest nearby that you cannot take, or one you cannot hand in.",
-        "Target a creature, or type /c why <quest, ability or item name>.", nothing_wrong()], [],
-       %{about: :nothing_found, answer: :nothing_wrong, quest_id: nil, creature_id: nil}}
-    else
-      take_lines =
-        if take == [],
-          do: [],
-          else: ["Quests nearby you cannot take yet:"] ++ numbered(take, 0)
+    hidden = Enum.map(Hidden.findings(snap), & &1.text)
 
-      hand_lines =
-        if hand_in == [],
-          do: [],
-          else: ["Quests you cannot hand in yet:"] ++ numbered(hand_in, length(take))
+    cond do
+      offered == [] and hidden == [] ->
+        {["I do not see a quest nearby that you cannot take, or one you cannot hand in.",
+          "Target a creature, or type /c why <quest, ability or item name>.", nothing_wrong()], [],
+         %{about: :nothing_found, answer: :nothing_wrong, quest_id: nil, creature_id: nil}}
 
-      unknown? = Enum.any?(take ++ hand_in, & &1.unknown?)
+      # Only units the player's quest state hides: what each waits for.
+      offered == [] ->
+        {hidden ++ ["Target a creature, or type /c why <quest, ability or item name>.", nothing_wrong()], [],
+         %{about: :hidden, answer: :blocked, quest_id: nil, creature_id: nil}}
 
-      {take_lines ++ hand_lines ++ ["Type /c why <number> for more detail, or /c why <quest name>."], offered,
-       %{about: :quest, answer: if(unknown?, do: :unknown_condition, else: :blocked), quest_id: List.first(offered).id, creature_id: nil}}
+      true ->
+        take_lines =
+          if take == [],
+            do: [],
+            else: ["Quests nearby you cannot take yet:"] ++ numbered(take, 0)
+
+        hand_lines =
+          if hand_in == [],
+            do: [],
+            else: ["Quests you cannot hand in yet:"] ++ numbered(hand_in, length(take))
+
+        unknown? = Enum.any?(take ++ hand_in, & &1.unknown?)
+
+        {take_lines ++ hand_lines ++ hidden ++ ["Type /c why <number> for more detail, or /c why <quest name>."], offered,
+         %{about: :quest, answer: if(unknown?, do: :unknown_condition, else: :blocked), quest_id: List.first(offered).id, creature_id: nil}}
     end
   end
 
@@ -131,10 +143,13 @@ defmodule BezgelorWorld.Why do
   end
 
   # Quests offered by creatures close to the player that the player cannot take (and could, one day:
-  # not the ones closed to them for good by faction, race or class).
+  # not the ones closed to them for good by faction, race or class). A creature the player's quest
+  # state hides is not offering anything to them (`Why.Hidden` says what it waits for).
   defp cannot_take(snap) do
+    hidden = Map.get(snap, :hidden) || MapSet.new()
+
     snap.nearby
-    |> Enum.filter(&(&1.distance <= @nearby_range))
+    |> Enum.filter(&(&1.distance <= @nearby_range and not MapSet.member?(hidden, &1.guid)))
     |> Enum.flat_map(fn c -> for id <- Target.given_by(c.creature_id), do: {id, c.distance} end)
     |> Enum.uniq_by(&elem(&1, 0))
     |> Enum.flat_map(fn {id, _distance} ->

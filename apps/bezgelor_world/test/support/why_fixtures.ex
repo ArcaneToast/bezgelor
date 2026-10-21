@@ -38,6 +38,7 @@ defmodule BezgelorWorld.WhyFixtures do
         cooldowns: %{},
         visible: [],
         nearby: [],
+        hidden: MapSet.new(),
         target: nil,
         encounter_creature_id: nil
       },

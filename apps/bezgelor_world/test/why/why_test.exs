@@ -12,7 +12,7 @@ defmodule BezgelorWorld.WhyTest do
   alias BezgelorWorld.Quest.{Info, QuestLog}
   alias BezgelorWorld.Spell.Prerequisite
   alias BezgelorWorld.Why
-  alias BezgelorWorld.Why.{Ability, Item, Prereq, Quest, Target}
+  alias BezgelorWorld.Why.{Ability, Hidden, Item, Prereq, Quest, Target}
 
   defp texts(reasons), do: Enum.map(reasons, & &1.text)
 
@@ -330,6 +330,72 @@ defmodule BezgelorWorld.WhyTest do
       giver = hd(BezgelorWorld.Quest.Relations.givers(id))
       assert id in Target.given_by(giver)
       assert Target.given_by(nil) == []
+    end
+  end
+
+  describe "units the quest state hides" do
+    # Report 52: Artemis Zin 50949 ("Post Q8826") is shown once "The Elder Cube" (8826) is achieved,
+    # completed or its objective done (gate 19189); Zala had "Unlocking Knowledge" (5861) to hand in.
+    @artemis_after 50_949
+    @unlocking_knowledge 5861
+    @the_elder_cube 8826
+
+    defp zala, do: log([{@unlocking_knowledge, 2, 0}])
+    # Zala is a Dominion Cassian, so the Exo-Lab's quests are hers to take.
+    defp dominion, do: %{character: %{faction_id: 166, race: 2}, unit: %{faction: 166, race: 2}}
+
+    test "a quest unit nearby that the player's gates hide says what it is waiting for" do
+      nearby = [%{guid: 7, creature_id: @artemis_after, name: "Artemis Zin", distance: 5.0}]
+
+      {lines, [], meta} =
+        Why.run(
+          "",
+          snap(Map.merge(dominion(), %{log: zala(), nearby: nearby, hidden: MapSet.new([7])}))
+        )
+
+      text = Enum.join(lines, "\n")
+
+      assert text =~ "Artemis Zin is hidden from you until you finish"
+      assert text =~ "'The Elder Cube'"
+      assert meta.about == :hidden and meta.answer == :blocked
+
+      # Not hidden from this player: she is a giver like any other (her quests wait for 8826).
+      {lines, _, meta} = Why.run("", snap(Map.merge(dominion(), %{log: zala(), nearby: nearby})))
+      refute Enum.join(lines, "\n") =~ "hidden"
+      assert meta.about == :quest
+    end
+
+    test "of the ways to the same quest the nearest is named" do
+      {:ok, accepted, _} = QuestLog.force_accept(zala(), @the_elder_cube)
+      sentence = Hidden.sentence(@artemis_after, "Artemis Zin", accepted)
+      # Its objective done comes before the quest is finished or handed in.
+      refute sentence =~ "hand in"
+
+      assert sentence =~
+               ~r/^Artemis Zin is hidden from you until you finish ".+" in 'The Elder Cube'\.$/
+
+      {:ok, achieved, _} = QuestLog.achieve(accepted, @the_elder_cube)
+      assert Hidden.sentence(@artemis_after, "Artemis Zin", achieved) == nil
+    end
+
+    test "a unit hidden while a step is open is shown once the step is done" do
+      # Conservationist Caius 26119 (gate 12251: not "Delivering the Bad News" 5914 accepted with
+      # its objective 1 not done) is turned round: done, the step shows him.
+      {:ok, accepted, _} = QuestLog.force_accept(QuestLog.new(), 5914)
+      sentence = Hidden.sentence(26_119, "Conservationist Caius", accepted)
+
+      assert sentence =~
+               ~r/^Conservationist Caius is hidden from you until you finish ".+" in 'Delivering the Bad News'\.$/
+    end
+
+    test "a hidden target is explained" do
+      target = creature(%{guid: 7, creature_id: @artemis_after, name: "Artemis Zin", faction: 0})
+
+      {lines, _, meta} =
+        Why.run("", snap(%{log: zala(), target: target, hidden: MapSet.new([7])}))
+
+      assert Enum.join(lines, "\n") =~ "- Artemis Zin is hidden from you until you finish"
+      assert meta.answer == :blocked
     end
   end
 

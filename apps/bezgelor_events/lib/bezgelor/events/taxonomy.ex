@@ -518,7 +518,7 @@ defmodule Bezgelor.Events.Taxonomy do
     {:player_unstuck, "player.unstuck", :character, :event,
      doc: "`/c stuck` moved a player. `from_world_id`, `from_zone_id`, `from_x`, `from_y`, `from_z`, `to_world_id`, `to_zone_id`, `to_x`, `to_y`, `to_z`, `destination` (resurrection_point, instance_start, bind_point, zone_entry, faction_start), `distance`. Repeated starts at one place are a map bug."},
     {:why_asked, "why.asked", :system, :event,
-     doc: "A player asked `/c why`. `about` (quest, target, ability, item, nothing_found), `answer` (blocked, nothing_wrong, unknown_condition, not_found), `quest_id`, `creature_id`."},
+     doc: "A player asked `/c why`. `about` (quest, target, ability, item, hidden, nothing_found), `answer` (blocked, nothing_wrong, unknown_condition, not_found), `quest_id`, `creature_id`."},
     {:guess_asked, "guess.asked", :system, :event,
      doc: "A player asked `/c progress`. `level` (the fidelity level shown), `scope` (zone, instance), `guesses` (how many were listed)."},
 

@@ -276,6 +276,8 @@ defmodule BezgelorWorld.Zone.CommandHooks do
          cooldowns: BezgelorWorld.Spell.Caster.remaining_cooldowns(info.caster, now),
          visible: ctx.visible_creatures,
          nearby: nearby(state, position, now),
+         # The units the player's quest state hides (`Zone.VisibilityGates`).
+         hidden: Map.get(info, :gated_units) || MapSet.new(),
          target: target_view(state, Keyword.get(opts, :target_guid) || entity.target_guid, guid, position, now),
          encounter_creature_id: engaged_encounter(state, position)
        }}
