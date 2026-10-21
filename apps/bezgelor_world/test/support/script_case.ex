@@ -26,7 +26,8 @@ defmodule BezgelorWorld.ScriptCase do
     verdict is the client oracle's (`:ok` when the oracle isn't available).
   * `enter/3` - a player (Exile Warrior by default) enters the zone.
   * `await_packet/2`, `collect_packets/1`, `refute_packet/2` - packets, each
-    asserted to be accepted by the client's parser.
+    asserted to be accepted by the client's parser; `await_spell_start/2` waits
+    for a spell's ServerSpellStart for as long as its own cast.
   * `actions/1`, `assert_action/3`, `script_list/1`, `script_errors/1`,
     `script_state/2`, `public_events/1` - the zone's script runtime;
     `activity/2` - its public events and challenges (`public_events:` on
@@ -39,7 +40,7 @@ defmodule BezgelorWorld.ScriptCase do
   use ExUnit.CaseTemplate
 
   alias BezgelorCore.{Entity, EntityId}
-  alias BezgelorProtocol.ClientOracle
+  alias BezgelorProtocol.{ClientOracle, PacketReader}
   alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
 
   using do
@@ -159,6 +160,50 @@ defmodule BezgelorWorld.ScriptCase do
     after
       timeout -> ExUnit.Assertions.flunk("no #{opcode} within #{timeout} ms")
     end
+  end
+
+  @doc """
+  Wait for the ServerSpellStart of `spell4_id` (or of any of a list of ids); every packet on
+  the way must be accepted by the client. The start goes out when the cast begins, so it is
+  due before the cast bar ends: the wait is the spell's own cast (`CastMethod.duration/1`:
+  its cast time, channel or phases; the longest of a list) plus `margin_ms`, however loaded
+  the machine. Returns the payload.
+  """
+  def await_spell_start(spell4_ids, margin_ms \\ 1_000) do
+    ids = List.wrap(spell4_ids)
+
+    cast_ms =
+      for id <- ids, reduce: 0 do
+        acc ->
+          {:ok, spell4} = BezgelorData.Store.get(:spells, id)
+          max(acc, BezgelorWorld.Spell.CastMethod.duration(spell4))
+      end
+
+    timeout = cast_ms + margin_ms
+    await_spell_start(ids, System.monotonic_time(:millisecond) + timeout, timeout)
+  end
+
+  defp await_spell_start(ids, deadline, timeout) do
+    left = max(deadline - System.monotonic_time(:millisecond), 0)
+
+    receive do
+      {:sent, op, data, verdict} ->
+        assert verdict == :ok, "#{op} rejected by the client: #{inspect(verdict)}"
+
+        if op == :server_spell_start and spell_start_id(data) in ids,
+          do: data,
+          else: await_spell_start(ids, deadline, timeout)
+    after
+      left ->
+        ExUnit.Assertions.flunk("no ServerSpellStart of #{inspect(ids)} within #{timeout} ms")
+    end
+  end
+
+  # ServerSpellStart: the cast's server unique id (32 bits), then the Spell4 id (18).
+  defp spell_start_id(data) do
+    {:ok, _cast, reader} = PacketReader.read_uint32(PacketReader.new(data))
+    {:ok, spell4_id, _} = PacketReader.read_bits(reader, 18)
+    spell4_id
   end
 
   @doc "Every packet within `ms`, as `[{opcode, payload}]`, each accepted by the client."

@@ -391,24 +391,6 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
     end
   end
 
-  defp packets_for(ms), do: take_until(System.monotonic_time(:millisecond) + ms, [])
-
-  defp take_until(deadline, acc) do
-    left = deadline - System.monotonic_time(:millisecond)
-
-    if left <= 0 do
-      Enum.reverse(acc)
-    else
-      receive do
-        {:sent, op, data, verdict} ->
-          assert verdict == :ok, "#{op} rejected by the client: #{inspect(verdict)}"
-          take_until(deadline, [{op, data} | acc])
-      after
-        left -> Enum.reverse(acc)
-      end
-    end
-  end
-
   defp creature_count(zone, id, at, range \\ 300.0),
     do: zone |> creatures_of(id, at, range) |> Enum.count(&(&1.entity.health > 0))
 
@@ -431,7 +413,7 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       assert armor_of(zone, guid) == 3
       assert eventually(fn -> creature_count(zone, 40_382, @arena) == 5 end, 3_000), "five chimes"
       assert eventually(fn -> 42_027 in casts(zone) end, 6_000), "Echo: #{inspect(casts(zone))}"
-      assert Enum.any?(packets_for(300), fn {op, _} -> op == :server_spell_start end)
+      await_spell_start(42_027)
       assert player_health(zone, player) > 0
     end
 
@@ -586,7 +568,7 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       spec = spec(@skash, abilities: ["Tentacle Wrath", "Corruption Heartseeker"], first: 150, every: 60_000)
       {zone, _player, _guid} = fight(@skash, spec, @arena, {4.0, 0.0, 0.0}) |> pull()
       assert eventually(fn -> 42_070 in casts(zone) end, 6_000), "Tentacle Wrath"
-      assert Enum.any?(packets_for(300), fn {op, _} -> op == :server_spell_start end)
+      await_spell_start(42_070)
       assert eventually(fn -> 45_010 in casts(zone) end, 8_000), "Heartseeker"
 
       swarm = spec(@skash, abilities: ["Summon the Swarm"], first: 150, every: 60_000)
@@ -655,7 +637,7 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       trigger(zone, "Rayna Darkspeaker", :on_signal, [:phase, "w1"])
       assert state_of(zone, guid).phase == "w1"
       assert eventually(fn -> 54_407 in casts(zone) end, 4_000), "the first wall variant: #{inspect(casts(zone))}"
-      assert Enum.any?(packets_for(300), fn {op, _} -> op == :server_spell_start end)
+      await_spell_start(54_407)
     end
 
     test "the second wave is Molten Wave 2 (42236) and the veteran has a third at 30% with the four-sided walls" do
@@ -678,7 +660,7 @@ defmodule BezgelorWorld.Script.SanctuaryTest do
       assert armor_of(zone, guid) == 2
       assert Instance.get_creature(zone, guid).script_flags.moo_spell == 42_494
       assert eventually(fn -> 42_534 in casts(zone) and 42_472 in casts(zone) end, 6_000), "Ripple and Hack and Slash"
-      assert Enum.any?(packets_for(300), fn {op, _} -> op == :server_spell_start end)
+      await_spell_start([42_534, 42_472])
     end
 
     test "80%: Shadow Meld, immune, the room is dark: two lights stand, a player outside them is burned, one inside is not; then the Effigies" do

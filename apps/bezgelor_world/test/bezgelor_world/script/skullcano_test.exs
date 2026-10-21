@@ -389,24 +389,6 @@ defmodule BezgelorWorld.Script.SkullcanoTest do
     on_exit(fn -> :telemetry.detach(id) end)
   end
 
-  defp packets_for(ms), do: take_until(System.monotonic_time(:millisecond) + ms, [])
-
-  defp take_until(deadline, acc) do
-    left = deadline - System.monotonic_time(:millisecond)
-
-    if left <= 0 do
-      Enum.reverse(acc)
-    else
-      receive do
-        {:sent, op, data, verdict} ->
-          assert verdict == :ok, "#{op} rejected by the client: #{inspect(verdict)}"
-          take_until(deadline, [{op, data} | acc])
-      after
-        left -> Enum.reverse(acc)
-      end
-    end
-  end
-
   # -- Stew-Shaman Tugga ---------------------------------------------------------------------------
 
   describe "Stew-Shaman Tugga" do
@@ -418,7 +400,7 @@ defmodule BezgelorWorld.Script.SkullcanoTest do
       assert armor_of(zone, guid) == 1
 
       assert eventually(fn -> 41_016 in casts(zone) and 40_988 in casts(zone) end, 6_000), "Molten Rain and the totems: #{inspect(casts(zone))}"
-      assert Enum.any?(packets_for(300), fn {op, _} -> op == :server_spell_start end)
+      await_spell_start([41_016, 40_988])
       assert eventually(fn -> length(creatures_of(zone, 32_664, {0.0, 0.0, 0.0}, 40.0)) >= 2 end, 3_000), "two totems"
 
       health_pct(zone, guid, player, 74)
@@ -498,7 +480,7 @@ defmodule BezgelorWorld.Script.SkullcanoTest do
       guid = eventually(fn -> with [c | _] <- creatures_of(zone, 32_664, {0.0, 0.0, 0.0}, 5.0), do: c.entity.guid end, 3_000)
       {:ok, :damaged, _} = damage(zone, guid, player, 1)
       assert eventually(fn -> 36_005 in casts(zone) end, 6_000), "Magma Plume"
-      assert Enum.any?(packets_for(300), fn {op, _} -> op == :server_spell_start end)
+      await_spell_start(36_005)
     end
   end
 
@@ -511,7 +493,7 @@ defmodule BezgelorWorld.Script.SkullcanoTest do
       assert armor_of(zone, guid) == -1
       assert Instance.get_creature(zone, guid).script_flags.moo_spell == 31_147
       assert eventually(fn -> 36_341 in casts(zone) and 36_283 in casts(zone) end, 9_000), "Pound and Pulverize: #{inspect(casts(zone))}"
-      assert Enum.any?(packets_for(300), fn {op, _} -> op == :server_spell_start end)
+      await_spell_start([36_341, 36_283])
     end
 
     test "a Thunder Pound that lands on a mushroom destroys it and stuns him into a Moment of Opportunity; a mushroom out of reach stays" do
@@ -570,7 +552,7 @@ defmodule BezgelorWorld.Script.SkullcanoTest do
       assert eventually(fn -> 41_850 in casts(zone) end, 4_000), "Shred"
       assert_action(zone, {:cast, :self, 41_850, ^player})
       assert armor_of(zone, guid) == 1
-      assert Enum.any?(packets_for(300), fn {op, _} -> op == :server_spell_start end)
+      await_spell_start(41_850)
 
       trigger(zone, script_name(zone, guid), :on_interrupted, [[41_850]])
       assert armor_of(zone, guid) == -1
@@ -598,7 +580,7 @@ defmodule BezgelorWorld.Script.SkullcanoTest do
       {zone, _player, _guid} = fight(@octog, spec, {0.0, 0.0, 0.0}, {10.0, 0.0, 0.0}) |> pull()
       assert eventually(fn -> creatures_of(zone, 56_572, {10.0, 0.0, 0.0}, 5.0) != [] end, 3_000), "the pod's unit on the player"
       assert eventually(fn -> creatures_of(zone, 39_419, {10.0, 0.0, 0.0}, 8.0) != [] end, 7_000), "Razooki lands"
-      assert Enum.any?(packets_for(300), fn {op, _} -> op == :server_spell_start end)
+      await_spell_start(41_455)
     end
 
     test "below 70% the Ink Shield: he cannot be hurt until the three Squirgs are dead; breaking it early gives the Moment of Opportunity" do
@@ -653,7 +635,7 @@ defmodule BezgelorWorld.Script.SkullcanoTest do
       {zone, _player, guid} = fight(@gruhar, spec, {0.0, 0.0, 0.0}, {5.0, 0.0, 0.0}) |> pull()
       assert armor_of(zone, guid) == 3
       assert eventually(fn -> 80_251 in casts(zone) and 41_899 in casts(zone) and 63_673 in casts(zone) end, 9_000), "#{inspect(casts(zone))}"
-      assert Enum.any?(packets_for(300), fn {op, _} -> op == :server_spell_start end)
+      await_spell_start([80_251, 41_899, 63_673])
     end
 
     # #293: Fatal Shot (63677) is a Normal cast of 3 s; its channel columns are not read (the client builds channel
@@ -671,7 +653,7 @@ defmodule BezgelorWorld.Script.SkullcanoTest do
       assert Enum.any?(actions(zone), &match?({_, {:hurt, ^player, _, _}}, &1))
       refute :fatal_forget in timers_of(zone, guid)
       # (every packet the player received went through the client's parser)
-      assert Enum.any?(packets_for(300), fn {op, _} -> op == :server_spell_start end)
+      await_spell_start(63_677)
     end
 
     test "Fatal Shot interrupted late in its cast by real Kicks (armor 3, the fourth gets through): nobody dies" do
@@ -692,7 +674,7 @@ defmodule BezgelorWorld.Script.SkullcanoTest do
       refute_receive {:encounter_event, :mechanic, %{name: "Quartermaster Gruh'ar", mechanic: "fatal_shot", outcome: "killed"}}, 3_000
       refute Enum.any?(actions(zone), &match?({_, {:hurt, ^player, _, _}}, &1))
       # (every packet the players received went through the client's parser)
-      assert Enum.any?(packets_for(300), fn {op, _} -> op == :server_spell_start end)
+      await_spell_start(63_677)
     end
   end
 
@@ -709,7 +691,7 @@ defmodule BezgelorWorld.Script.SkullcanoTest do
       assert_action(zone, {:yell, :self, {:text_id, 322_512}})
 
       assert eventually(fn -> Enum.count(casts_at_spawned(zone), &(&1 == 39_391)) >= 2 end, 8_000), "two crosses: #{inspect(casts_at_spawned(zone))}"
-      assert Enum.any?(packets_for(300), fn {op, _} -> op == :server_spell_start end)
+      await_spell_start(39_391)
       yaws = for {_, {:spawn, 56_572, _, opts}} <- actions(zone), is_map(opts) and Map.has_key?(opts, :yaw), do: opts.yaw
       assert length(Enum.uniq(yaws)) >= 2, "each cross turns: #{inspect(yaws)}"
       assert eventually(fn -> Enum.any?(actions(zone), &match?({_, {:cast, {:spawned, _}, 38_567, _}}, &1)) end, 4_000), "Molten Gold"

@@ -374,26 +374,6 @@ defmodule BezgelorWorld.Script.UltimateProtogamesTest do
     on_exit(fn -> :telemetry.detach(id) end)
   end
 
-  defp packets_for(ms), do: take_until(System.monotonic_time(:millisecond) + ms, [])
-
-  defp take_until(deadline, acc) do
-    left = deadline - System.monotonic_time(:millisecond)
-
-    if left <= 0 do
-      Enum.reverse(acc)
-    else
-      receive do
-        {:sent, op, data, verdict} ->
-          assert verdict == :ok, "#{op} rejected by the client: #{inspect(verdict)}"
-          take_until(deadline, [{op, data} | acc])
-      after
-        left -> Enum.reverse(acc)
-      end
-    end
-  end
-
-  defp spell_start?(ms), do: Enum.any?(packets_for(ms), fn {op, _} -> op == :server_spell_start end)
-
   # -- Bev-O-Rage --------------------------------------------------------------------------------------
 
   describe "Bev-O-Rage" do
@@ -406,7 +386,7 @@ defmodule BezgelorWorld.Script.UltimateProtogamesTest do
       assert eventually(fn -> 79_320 in casts(zone) end, 4_000), "Carbonated Destruction: #{inspect(casts(zone))}"
       assert armor_of(zone, guid) == 0
       assert moo_of(zone, guid) == 79_329
-      assert spell_start?(300)
+      await_spell_start(79_320)
 
       trigger(zone, script_name(zone, guid), :on_interrupted, [[79_320]])
       assert armor_of(zone, guid) == -1
@@ -433,7 +413,7 @@ defmodule BezgelorWorld.Script.UltimateProtogamesTest do
       {zone, player, guid} = fight(@bev, spec, {0.0, 0.0, 0.0}, {10.0, 0.0, 0.0}) |> pull()
       assert eventually(fn -> 71_110 in casts_at_spawned(zone) end, 4_000), "Spark from a hazard unit"
       assert 61_469 in spawned_ids(zone)
-      assert spell_start?(300)
+      await_spell_start(71_110)
 
       health_pct(zone, guid, player, 49)
       assert state_of(zone, guid).phase == 3
@@ -523,7 +503,7 @@ defmodule BezgelorWorld.Script.UltimateProtogamesTest do
       assert "purge_quick" in map_events(zone)
       assert eventually(fn -> 74_681 in casts(zone) end, 3_000), "Gastric Rupture"
       assert armor_of(zone, guid) == 0 and moo_of(zone, guid) == 72_392
-      assert spell_start?(300)
+      await_spell_start(74_681)
       assert state_of(zone, guid).streak == 0
 
       trigger(zone, script_name(zone, guid), :on_interrupted, [[74_681]])
@@ -552,7 +532,7 @@ defmodule BezgelorWorld.Script.UltimateProtogamesTest do
       {zone, _player, guid} = hut()
       assert eventually(fn -> 71_261 in casts(zone) end, 4_000)
       assert %{charge: %{left: 84_000}} = state_of(zone, guid)
-      assert spell_start?(300)
+      await_spell_start(71_261)
     end
 
     test "the shield broken in time: a Fumble (Butterfingers, the Touchdown Vulnerability), within 30 s the map script hears fumble_30" do
@@ -596,7 +576,7 @@ defmodule BezgelorWorld.Script.UltimateProtogamesTest do
       assert state_of(zone, guid).phase == 1
       assert_action(zone, {:cast, :self, 72_013, :self})
       assert eventually(fn -> 75_920 in casts(zone) end, 4_000), "Blast Back in the fire form"
-      assert spell_start?(300)
+      await_spell_start(75_920)
 
       trigger(zone, script_name(zone, guid), :on_timer, [{:enter_phase, 2}, nil])
       assert state_of(zone, guid).phase == 2
@@ -628,7 +608,7 @@ defmodule BezgelorWorld.Script.UltimateProtogamesTest do
       for {name, spell} <- [{"Divide and Conquer", 72_538}, {"Lockdown", 72_543}] do
         {zone, _player, _guid} = fight(@gatekeeper, spec(@gatekeeper, abilities: [name]), {0.0, 0.0, 0.0}, {10.0, 0.0, 0.0}) |> pull()
         assert eventually(fn -> spell in casts_any(zone) end, 4_000), name
-        assert spell_start?(300)
+        await_spell_start(spell)
       end
 
       spec = spec(@gatekeeper, abilities: ["Smoke 'em Out", "Shield Matrix"], stagger: 200)
@@ -691,7 +671,7 @@ defmodule BezgelorWorld.Script.UltimateProtogamesTest do
       {zone, _player, guid} = fight(@bubbles, spec, {0.0, 0.0, 0.0}, {10.0, 0.0, 0.0}) |> pull()
       assert eventually(fn -> 72_140 in casts(zone) end, 4_000)
       assert armor_of(zone, guid) == 1 and moo_of(zone, guid) == 76_675
-      assert spell_start?(300)
+      await_spell_start(72_140)
 
       trigger(zone, script_name(zone, guid), :on_interrupted, [[72_140]])
       assert armor_of(zone, guid) == -1
@@ -748,7 +728,7 @@ defmodule BezgelorWorld.Script.UltimateProtogamesTest do
       spec = spec(@incinerator, abilities: ["Incinerate", "Heal"], stagger: 100, every: 800)
       {zone, player, guid} = fight(@incinerator, spec, {0.0, 0.0, 0.0}, {10.0, 0.0, 0.0}) |> pull()
       assert eventually(fn -> 72_616 in casts_any(zone) end, 4_000)
-      assert spell_start?(300)
+      await_spell_start(72_616)
       health_pct(zone, guid, player, 49)
       assert eventually(fn -> 77_333 in casts(zone) end, 4_000), "Heal"
     end
@@ -757,7 +737,7 @@ defmodule BezgelorWorld.Script.UltimateProtogamesTest do
       spec = spec(@ruffles, abilities: ["Pounce", "Chomp", "Rush", "Lay Eggs"], stagger: 100, every: 800)
       {zone, player, guid} = fight(@ruffles, spec, {0.0, 0.0, 0.0}, {10.0, 0.0, 0.0}) |> pull()
       assert eventually(fn -> 77_293 in casts_any(zone) and 77_309 in casts_any(zone) end, 4_000)
-      assert spell_start?(300)
+      await_spell_start([77_293, 77_309])
       health_pct(zone, guid, player, 49)
       assert state_of(zone, guid).phase == 2
       assert eventually(fn -> 77_312 in casts_any(zone) and 77_267 in casts(zone) end, 4_000)

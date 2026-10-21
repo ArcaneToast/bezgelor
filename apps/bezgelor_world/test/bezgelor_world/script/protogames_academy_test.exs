@@ -378,24 +378,6 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
     on_exit(fn -> :telemetry.detach(id) end)
   end
 
-  defp packets_for(ms), do: take_until(System.monotonic_time(:millisecond) + ms, [])
-
-  defp take_until(deadline, acc) do
-    left = deadline - System.monotonic_time(:millisecond)
-
-    if left <= 0 do
-      Enum.reverse(acc)
-    else
-      receive do
-        {:sent, op, data, verdict} ->
-          assert verdict == :ok, "#{op} rejected by the client: #{inspect(verdict)}"
-          take_until(deadline, [{op, data} | acc])
-      after
-        left -> Enum.reverse(acc)
-      end
-    end
-  end
-
   # -- Invulnotron ---------------------------------------------------------------------------------
 
   describe "Invulnotron" do
@@ -410,7 +392,7 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       assert armor_of(zone, guid) == 3
       assert untouchable?(zone, guid)
       assert match?({:error, _}, damage(zone, guid, player, 1)), "untouchable while the shield is up"
-      assert Enum.any?(packets_for(300), fn {op, _} -> op == :server_spell_start end)
+      await_spell_start(76_101)
       assert %{cycle: %{spell: 76_101}} = state_of(zone, guid)
     end
 
@@ -496,7 +478,7 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       assert armor_of(zone, guid) == 3
       assert eventually(fn -> length(creatures_of(zone, 67_609, {0.0, 0.0, 0.0}, 30.0)) == 3 end, 3_000), "three totems"
       assert eventually(fn -> 76_209 in casts_at_spawned(zone) end, 8_000), "the totems aim"
-      assert Enum.any?(packets_for(300), fn {op, _} -> op == :server_spell_start end)
+      await_spell_start(76_209)
     end
 
     test "below 66% she dashes to the other end, the totems go and a new Shield and Destroy begins; below 33% back, with totems aimed less often" do
@@ -550,7 +532,7 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       assert untouchable?(zone, guid), "untouchable during Annihilate"
       assert 67_690 in spawned_ids(zone)
       assert %{donut: %{radius: 10.0}} = state_of(zone, guid)
-      assert Enum.any?(packets_for(300), fn {op, _} -> op == :server_spell_start end)
+      await_spell_start(76_292)
     end
 
     test "when the donut ends everyone outside the 10 m bubble loses all health; whoever stands in it is safe" do
@@ -580,7 +562,7 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       {zone, _player, _guid} = fight(@iruki, spec, {0.0, 0.0, 0.0}, {4.0, 0.0, 0.0}) |> pull()
       assert eventually(fn -> 76_269 in casts_at_spawned(zone) end, 4_000), "Meteor Fire from a unit on the player"
       assert 67_838 in spawned_ids(zone)
-      assert Enum.any?(packets_for(300), fn {op, _} -> op == :server_spell_start end)
+      await_spell_start(76_269)
     end
 
     test "each phase has its donut (19, 16, 13, 10 s) and its own direction" do
@@ -605,7 +587,7 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       assert armor_of(zone, guid) == -1
       assert eventually(fn -> 76_262 in casts(zone) end, 4_000), "Barrage"
       assert armor_of(zone, guid) == 2
-      assert Enum.any?(packets_for(300), fn {op, _} -> op == :server_spell_start end)
+      await_spell_start(76_262)
 
       trigger(zone, script_name(zone, guid), :on_interrupted, [[76_262]])
       assert armor_of(zone, guid) == -1
@@ -714,7 +696,7 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       assert armor_of(zone, guid) == -1
       assert eventually(fn -> 76_742 in casts(zone) end, 4_000), "Ground and Pound"
       assert armor_of(zone, guid) == 2
-      assert Enum.any?(packets_for(300), fn {op, _} -> op == :server_spell_start end)
+      await_spell_start(76_742)
 
       trigger(zone, script_name(zone, guid), :on_interrupted, [[76_742]])
       assert armor_of(zone, guid) == -1

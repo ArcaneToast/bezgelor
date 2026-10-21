@@ -338,24 +338,6 @@ defmodule BezgelorWorld.Script.KelVorethTest do
     end
   end
 
-  defp packets_for(ms), do: take_until(System.monotonic_time(:millisecond) + ms, [])
-
-  defp take_until(deadline, acc) do
-    left = deadline - System.monotonic_time(:millisecond)
-
-    if left <= 0 do
-      Enum.reverse(acc)
-    else
-      receive do
-        {:sent, op, data, verdict} ->
-          assert verdict == :ok, "#{op} rejected by the client: #{inspect(verdict)}"
-          take_until(deadline, [{op, data} | acc])
-      after
-        left -> Enum.reverse(acc)
-      end
-    end
-  end
-
   # -- Grond ---------------------------------------------------------------------------------------
 
   describe "Grond the Corpsemaker" do
@@ -368,7 +350,7 @@ defmodule BezgelorWorld.Script.KelVorethTest do
 
       assert eventually(fn -> 40_118 in casts(zone) and 37_315 in casts(zone) end, 8_000), "Buck and Thrash: #{inspect(casts(zone))}"
       assert 37_223 not in casts(zone), "Mutilate is the second phase"
-      assert Enum.any?(packets_for(300), fn {op, _} -> op == :server_spell_start end)
+      await_spell_start([40_118, 37_315])
 
       health_pct(zone, guid, player, 35)
       assert state_of(zone, guid).phase == 2
@@ -485,7 +467,7 @@ defmodule BezgelorWorld.Script.KelVorethTest do
       assert {:error, :invulnerable} = damage(zone, guid, player, 5)
       assert_action(zone, {:cast, :self, 38_802, _})
       assert_action(zone, {:yell, :self, {:text_id, 470_862}})
-      assert Enum.any?(packets_for(300), fn {op, _} -> op == :server_spell_start end)
+      await_spell_start(38_802)
       # (17.6 s: the cast time of Exanite Weapon)
       assert eventually(fn -> state_of(zone, guid).phase == 2 end, 20_000), "phase 1 after the opening"
       assert {:ok, :damaged, _} = damage(zone, guid, player, 5)
