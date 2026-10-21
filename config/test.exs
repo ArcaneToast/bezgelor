@@ -41,7 +41,14 @@ config :bezgelor_db, BezgelorDb.Repo,
   hostname: System.get_env("POSTGRES_HOST", "localhost"),
   port: String.to_integer(System.get_env("POSTGRES_PORT", "5433")),
   pool: Ecto.Adapters.SQL.Sandbox,
-  pool_size: 10
+  pool_size: 10,
+  # A test's sandbox is one connection shared with every process it starts and the global
+  # ones (Friends, Moderation, Chat). DBConnection's load shedding (queue_target 50 ms per
+  # queue_interval 1 s) dropped the test's own query when they kept that connection busy on a
+  # loaded machine ("connection not available and request was dropped from queue", bez-g7k).
+  # In a test a busy connection is something to wait for, within the test's own timeout.
+  queue_target: 60_000,
+  queue_interval: 60_000
 
 # Don't start servers during tests
 config :bezgelor_auth, start_server: false
