@@ -1,0 +1,240 @@
+defmodule BezgelorWorld.TeleportShortcutsTest do
+  @moduledoc "`/c tp npc`, `/c tp quest` and `/c tp next` over the real spawn and quest data (Laveka 30526 and 'Moodoo Voodoo' 6667 in Celestion, world 51)."
+  use ExUnit.Case, async: true
+
+  alias BezgelorWorld.Quest.{Info, QuestLog, Relations}
+  alias BezgelorWorld.TeleportShortcuts, as: Shortcuts
+
+  @laveka_spawn {1621.34, -958.42, -2060.85}
+  @moodoo_voodoo 6667
+
+  # A player in Celestion, near Laveka.
+  defp session(extra \\ %{}),
+    do: Map.merge(%{world_id: 51, entity: %{position: {1600.0, -958.0, -2000.0}}}, extra)
+
+  defp snapshot(quests, position \\ {1600.0, -958.0, -2000.0}),
+    do: {:ok, %{log: %QuestLog{quests: quests}, position: position, world_id: 51}}
+
+  defp quest_entry(id, state, flags),
+    do: %{id: id, state: state, flags: flags, objectives: [0, 0, 0, 0], reset: nil}
+
+  defp item_started?(id) do
+    case Info.get(id) do
+      {:ok, info} -> Relations.givers(id) == [] and Info.starter_items(info) != []
+      :error -> false
+    end
+  end
+
+  defp horizontal({ax, _, az}, {bx, _, bz}),
+    do: :math.sqrt(:math.pow(ax - bx, 2) + :math.pow(az - bz, 2))
+
+  describe "npc" do
+    test "a unique name goes to the spawn, 2 units in front of it and facing it" do
+      assert {:go, location, text, session} =
+               Shortcuts.run(["npc", "Laveka's", "Campfire"], session())
+
+      assert text == "To Laveka's Campfire (Celestion, Celestial River)"
+      assert location.world_id == 51
+      refute Map.has_key?(session, :tp_offered)
+    end
+
+    test "an exact id; the player stands 2 units in front of the creature and looks at it" do
+      assert {:go, location, text, _} = Shortcuts.run(["npc", "30526"], session())
+      assert text == "To Apprentice Laveka (Celestion, Celestial River)"
+      assert location.world_id == 51
+      assert location.zone_id == 1571
+
+      assert_in_delta horizontal(location.position, @laveka_spawn), 2.0, 0.01
+      # Same height as the spawn.
+      assert elem(location.position, 1) == elem(@laveka_spawn, 1)
+
+      # Forward is (-sin yaw, -cos yaw): from where the player stands, it points at the creature.
+      {yaw, _pitch, _roll} = location.rotation
+      {px, _, pz} = location.position
+      {sx, _, sz} = @laveka_spawn
+      assert_in_delta -:math.sin(yaw) * 2.0, sx - px, 0.01
+      assert_in_delta -:math.cos(yaw) * 2.0, sz - pz, 0.01
+    end
+
+    test "it works from another world too, and matches in any case" do
+      assert {:go, %{world_id: 51}, "To Laveka's Knife" <> _, _} =
+               Shortcuts.run(["npc", "LAVEKA'S KNIFE"], %{world_id: 625})
+    end
+
+    test "several names: a numbered list with the place and the distance, nearest first; a number picks one" do
+      assert {:say, [header | lines], session} = Shortcuts.run(["npc", "laveka"], session())
+      assert header =~ "/c tp npc <number>"
+
+      assert [
+               "1. Apprentice Laveka - Celestion, Celestial River, " <> _,
+               "2. Laveka's Knife - Celestion, Celestial River, " <> _,
+               "3. Laveka's Campfire - Celestion, Celestial River, " <> _
+             ] = lines
+
+      assert hd(lines) =~ ~r/, \d+ m away$/
+
+      assert {:go, %{world_id: 51}, "To Laveka's Knife (Celestion, Celestial River)", session} =
+               Shortcuts.run(["npc", "2"], session)
+
+      # The pick is used up.
+      refute Map.has_key?(session, :tp_offered)
+    end
+
+    test "the list is capped at 8" do
+      assert {:say, [_header | lines], _} = Shortcuts.run(["npc", "chua"], session())
+      numbered = Enum.filter(lines, &Regex.match?(~r/^\d+\. /, &1))
+      assert length(numbered) == 8
+      assert List.last(lines) =~ ~r/^\(\d+ more; be more specific\)$/
+    end
+
+    test "a number is only a pick while a list is fresh and for this form" do
+      {:say, _, with_list} = Shortcuts.run(["npc", "laveka"], session(), now: 1_000)
+
+      # Stale (more than five minutes): 2 is searched for as a creature id, and nothing has it.
+      assert {:say, [text], _} = Shortcuts.run(["npc", "2"], with_list, now: 1_000 + 300_001)
+      assert text =~ "No creature called '2'"
+
+      # Fresh, but the list was for npcs: a quest id is not a pick.
+      assert {:go, _, "To Apprentice Laveka" <> _, _} =
+               Shortcuts.run(["quest", "6667"], with_list, now: 2_000)
+
+      # A number past the list is an id.
+      assert {:say, [text], _} = Shortcuts.run(["npc", "4"], with_list, now: 2_000)
+      assert text =~ "No creature called '4'"
+    end
+
+    test "an unknown name, and nothing at all" do
+      assert {:say, [text], _} = Shortcuts.run(["npc", "zzzqq", "nobody"], session())
+      assert text =~ "No creature called 'zzzqq nobody'"
+
+      assert {:say, [text], _} = Shortcuts.run(["npc"], session())
+      assert text =~ "Usage: /c tp npc"
+    end
+  end
+
+  describe "quest" do
+    test "by id: the giver" do
+      assert [30526] = Relations.givers(@moodoo_voodoo)
+
+      assert {:go, location, text, _} = Shortcuts.run(["quest", "6667"], session())
+
+      assert text ==
+               "To Apprentice Laveka (Celestion, Celestial River), who gives 'Moodoo Voodoo'"
+
+      assert location.world_id == 51
+      assert_in_delta horizontal(location.position, @laveka_spawn), 2.0, 0.01
+    end
+
+    test "by title words" do
+      assert {:go, %{world_id: 51}, text, _} =
+               Shortcuts.run(["quest", "moodoo", "VOODOO"], session())
+
+      assert text =~ "who gives 'Moodoo Voodoo'"
+
+      assert {:go, _, ^text, _} = Shortcuts.run(["quest", "Moodoo"], session())
+    end
+
+    test "several titles: a list, and a number picks one" do
+      assert {:say, [header | lines], session} = Shortcuts.run(["quest", "on the run"], session())
+      assert header =~ "/c tp quest <number>"
+      assert [first, second] = Enum.take(lines, 2)
+      assert first =~ ~r/^1\. On the Run \(quest \d+\)$/
+      assert second =~ ~r/^2\. /
+
+      assert {:go, _, text, _} = Shortcuts.run(["quest", "1"], session)
+      assert text =~ "'On the Run'"
+    end
+
+    test "an unknown id and unknown words" do
+      assert {:say, ["No quest has the id 999999999."], _} =
+               Shortcuts.run(["quest", "999999999"], session())
+
+      assert {:say, [text], _} = Shortcuts.run(["quest", "zzzqq"], session())
+      assert text =~ "No quest title has those words"
+      assert {:say, [text], _} = Shortcuts.run(["quest"], session())
+      assert text =~ "Usage: /c tp quest"
+    end
+
+    test "a quest an item starts says so and goes to the first place it names" do
+      id =
+        BezgelorData.list_quests()
+        |> Enum.map(&(Map.get(&1, :id) || Map.get(&1, :ID)))
+        |> Enum.find(&item_started?/1)
+
+      assert id, "the data has quests started from an item"
+
+      case Shortcuts.run(["quest", Integer.to_string(id)], session()) do
+        {:go, _location, text, _} -> assert text =~ "starts from an item"
+        {:say, [text], _} -> assert text =~ "starts from an item"
+      end
+    end
+  end
+
+  describe "next" do
+    test "the first unfinished objective of the tracked quest, by its map marker" do
+      log = %{@moodoo_voodoo => quest_entry(@moodoo_voodoo, 1, 2)}
+
+      assert {:go, location, text, _} =
+               Shortcuts.run(["next"], session(), snapshot: snapshot(log))
+
+      assert text =~ "To Celestion, Darkloam Hollow for 'Moodoo Voodoo': Collect"
+      refute text =~ "$(" or text =~ "<text"
+
+      # WorldLocation2 23947.
+      assert location.world_id == 51
+      assert location.position == {1678.547485, -958.82666, -2186.120361}
+    end
+
+    test "the tracked quest comes before an earlier one that is not tracked; without a tracked one, the first" do
+      other = 3480
+      assert {:ok, _} = Info.get(other)
+
+      log = %{
+        other => quest_entry(other, 1, 0),
+        @moodoo_voodoo => quest_entry(@moodoo_voodoo, 1, 2)
+      }
+
+      assert {:go, _, text, _} = Shortcuts.run(["next"], session(), snapshot: snapshot(log))
+      assert text =~ "Moodoo Voodoo"
+
+      log = %{@moodoo_voodoo => quest_entry(@moodoo_voodoo, 1, 0)}
+      assert {:go, _, text, _} = Shortcuts.run(["next"], session(), snapshot: snapshot(log))
+      assert text =~ "Moodoo Voodoo"
+    end
+
+    test "a finished quest goes to its receiver" do
+      log = %{@moodoo_voodoo => quest_entry(@moodoo_voodoo, 2, 2)}
+
+      assert {:go, location, text, _} =
+               Shortcuts.run(["next"], session(), snapshot: snapshot(log))
+
+      assert text ==
+               "To Apprentice Laveka (Celestion, Celestial River), to hand in 'Moodoo Voodoo'"
+
+      assert_in_delta horizontal(location.position, @laveka_spawn), 2.0, 0.01
+    end
+
+    test "with no quest it says so; outside the world too" do
+      assert {:say, ["You have no quest to follow."], _} =
+               Shortcuts.run(["next"], session(), snapshot: snapshot(%{}))
+
+      # Quests that are done or only mentioned are not followed.
+      log = %{@moodoo_voodoo => quest_entry(@moodoo_voodoo, 3, 2)}
+
+      assert {:say, ["You have no quest to follow."], _} =
+               Shortcuts.run(["next"], session(), snapshot: snapshot(log))
+
+      assert {:say, [text], _} =
+               Shortcuts.run(["next"], session(), snapshot: {:error, :not_in_world})
+
+      assert text =~ "only use /c tp next in the world"
+    end
+  end
+
+  test "anything else is the usage" do
+    assert {:say, [usage], _} = Shortcuts.run([], session())
+    assert usage == Shortcuts.usage()
+    assert usage =~ "/c tp npc" and usage =~ "/c tp quest" and usage =~ "/c tp next"
+    assert {:say, [^usage], _} = Shortcuts.run(["name", "x"], session())
+  end
+end

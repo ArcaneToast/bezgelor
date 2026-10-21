@@ -1,0 +1,659 @@
+defmodule BezgelorWorld.TeleportShortcuts do
+  @moduledoc """
+  `/c tp npc`, `/c tp quest` and `/c tp next`: short ways to a test spot, so a tester does not have to dig
+  coordinates out of the spawn data (the chat handler runs them behind the same permission as the other
+  teleport commands, `BezgelorWorld.Handler.ClientChatHandler`).
+
+    * `npc <name or creature id>` - the creature's spawn nearest to the player, in the player's world first.
+      The creature spawns are the captured ones (`creature_spawns.json`) and the designed ones
+      (`BezgelorWorld.DesignedSpawns`). A name is a case-insensitive substring of the creature's name; an id
+      is exact. Several different names match: a numbered list (at most 8), and `npc <number>` picks one.
+    * `quest <quest id or title words>` - the quest's giver, from the same Creature2 quest lists the server
+      uses to decide who offers a quest (`BezgelorWorld.Quest.Relations`), the designed spawns included. A
+      quest no creature gives (an item or a communicator call starts it) is said so, and the player goes to
+      the first place its objectives or its receiver name instead.
+    * `next` - the next step of the tracked quest (else the first active one): the map marker of its first
+      unfinished objective (`worldLocationsIdIndicator`, then the QuestDirection places), else the nearest
+      spawn of the objective's target (`BezgelorWorld.Quest.ObjectiveRules.matches?/3`); a finished quest goes to
+      its receiver.
+
+  The player lands 2 units in front of the spawn, facing it. A list is kept per connection in the session
+  (`:tp_offered`) for five minutes.
+
+  `run/3` is pure over the session and the static data: it returns `{:go, location, text, session}` (a
+  location for `BezgelorProtocol.Teleport.teleport_to/2` and the reply) or `{:say, lines, session}`.
+  """
+
+  import Bitwise
+
+  alias BezgelorData.{Names, Store}
+  alias BezgelorProtocol.Teleport
+  alias BezgelorWorld.BugReport.Context
+  alias BezgelorWorld.DesignedSpawns
+  alias BezgelorWorld.PlayerCommands
+  alias BezgelorWorld.Quest.{Communicator, Info, ObjectiveRules, QuestLog, Relations}
+
+  @key :tp_offered
+  @list_max 8
+  @offer_ttl_ms 300_000
+  @front 2.0
+  @tracked 0x02
+
+  @usage "Usage: /c tp npc <name or creature id> | /c tp quest <quest id or title words> | /c tp next"
+
+  @type location :: map()
+  @type result :: {:go, location(), String.t(), map()} | {:say, [String.t()], map()}
+
+  @doc "The usage line."
+  @spec usage() :: String.t()
+  def usage, do: @usage
+
+  @doc """
+  Run the form `args` (the words after `/c tp`) for the player whose connection session is `session`.
+  `opts` (tests): `:snapshot` (replaces the zone call of `next`: `{:ok, snap}` or `{:error, _}`), `:now`
+  (monotonic milliseconds).
+  """
+  @spec run([String.t()], map(), keyword()) :: result()
+  def run(args, session, opts \\ [])
+  def run(["npc" | words], session, opts), do: npc(Enum.join(words, " "), session, opts)
+  def run(["quest" | words], session, opts), do: quest(Enum.join(words, " "), session, opts)
+  def run(["next"], session, opts), do: next(session, opts)
+  def run(_args, session, _opts), do: {:say, [@usage], session}
+
+  # -- npc ---------------------------------------------------------------------------------
+
+  defp npc("", session, _opts), do: {:say, ["Usage: /c tp npc <name or creature id>"], session}
+
+  defp npc(query, session, opts) do
+    case pick(query, :npc, session, opts) do
+      {:ok, {:npc, ids, name}} -> go_npc(ids, name, session)
+      :none -> search_npc(query, session, opts)
+    end
+  end
+
+  defp search_npc(query, session, opts) do
+    me = me(session)
+    needle = String.downcase(query)
+
+    matches =
+      case Integer.parse(query) do
+        {id, ""} ->
+          Enum.filter(creature_index(), &(&1.id == id and &1.name != ""))
+
+        _ when byte_size(needle) >= 2 ->
+          Enum.filter(creature_index(), &(&1.name != "" and String.contains?(&1.lower, needle)))
+
+        _ ->
+          []
+      end
+
+    groups = Enum.group_by(matches, & &1.lower)
+
+    case Map.keys(groups) do
+      [] ->
+        {:say,
+         [
+           "No creature called '#{query}' has a place I know of. Try part of its name, or its creature id."
+         ], session}
+
+      [only] ->
+        entry = hd(groups[only])
+        go_npc(Enum.map(groups[only], & &1.id), entry.name, session)
+
+      names ->
+        exact = String.downcase(query)
+
+        if exact in names do
+          go_npc(Enum.map(groups[exact], & &1.id), hd(groups[exact]).name, session)
+        else
+          list_npcs(groups, me, session, opts)
+        end
+    end
+  end
+
+  defp list_npcs(groups, me, session, opts) do
+    all_ids = for {_name, entries} <- groups, e <- entries, into: MapSet.new(), do: e.id
+    by_creature = all_ids |> spawns_of() |> Enum.group_by(& &1.creature_id)
+
+    rows =
+      for {_lower, entries} <- groups,
+          spawns = Enum.flat_map(entries, &Map.get(by_creature, &1.id, [])),
+          spawns != [] do
+        {spawn, distance} = nearest(spawns, me)
+
+        %{
+          name: hd(entries).name,
+          ids: Enum.map(entries, & &1.id),
+          spawn: spawn,
+          distance: distance
+        }
+      end
+
+    rows =
+      Enum.sort_by(rows, fn r ->
+        {r.distance == nil, r.distance || 0.0, r.spawn.world_id, r.name}
+      end)
+
+    shown = Enum.take(rows, @list_max)
+
+    lines =
+      Enum.with_index(shown, 1)
+      |> Enum.map(fn {r, i} ->
+        "#{i}. #{r.name} - #{place(r.spawn.world_id, r.spawn.area_id)}#{distance_text(r.distance)}"
+      end)
+
+    more = length(rows) - length(shown)
+    header = "Several creatures match. Type /c tp npc <number>:"
+    footer = if more > 0, do: ["(#{more} more; be more specific)"], else: []
+    entries = Enum.map(shown, &{:npc, &1.ids, &1.name})
+
+    {:say, [header | lines] ++ footer, offer(session, :npc, entries, opts)}
+  end
+
+  defp go_npc(ids, name, session) do
+    case spawns_of(MapSet.new(ids)) do
+      [] ->
+        {:say, ["#{name} has no place I know of."], session}
+
+      spawns ->
+        {spawn, _distance} = nearest(spawns, me(session))
+
+        {:go, in_front(spawn), "To #{name} (#{place(spawn.world_id, spawn.area_id)})",
+         forget(session)}
+    end
+  end
+
+  # -- quest -------------------------------------------------------------------------------
+
+  defp quest("", session, _opts),
+    do: {:say, ["Usage: /c tp quest <quest id or title words>"], session}
+
+  defp quest(query, session, opts) do
+    case pick(query, :quest, session, opts) do
+      {:ok, {:quest, id}} -> go_quest(id, session)
+      :none -> search_quest(query, session, opts)
+    end
+  end
+
+  defp search_quest(query, session, opts) do
+    case Integer.parse(query) do
+      {id, ""} ->
+        case Info.get(id) do
+          {:ok, _} -> go_quest(id, session)
+          :error -> {:say, ["No quest has the id #{id}."], session}
+        end
+
+      _ ->
+        words = query |> String.downcase() |> String.split()
+        needle = Enum.join(words, " ")
+
+        matches =
+          quest_titles()
+          |> Enum.filter(fn {_id, lower, _title} ->
+            Enum.all?(words, &String.contains?(lower, &1))
+          end)
+          |> Enum.sort_by(fn {id, lower, _} -> {lower != needle, String.length(lower), id} end)
+
+        case matches do
+          [] ->
+            {:say, ["No quest title has those words in it."], session}
+
+          [{id, _, _}] ->
+            go_quest(id, session)
+
+          _ ->
+            case Enum.filter(matches, fn {_id, lower, _} -> lower == needle end) do
+              [{id, _, _}] -> go_quest(id, session)
+              _ -> list_quests(matches, session, opts)
+            end
+        end
+    end
+  end
+
+  defp list_quests(matches, session, opts) do
+    shown = Enum.take(matches, @list_max)
+
+    lines =
+      shown
+      |> Enum.with_index(1)
+      |> Enum.map(fn {{id, _, title}, i} -> "#{i}. #{title} (quest #{id})" end)
+
+    more = length(matches) - length(shown)
+    footer = if more > 0, do: ["(#{more} more; be more specific)"], else: []
+
+    {:say, ["Several quests match. Type /c tp quest <number>:" | lines] ++ footer,
+     offer(session, :quest, Enum.map(shown, fn {id, _, _} -> {:quest, id} end), opts)}
+  end
+
+  defp go_quest(quest_id, session) do
+    me = me(session)
+    {:ok, info} = Info.get(quest_id)
+    title = quoted(Context.quest_title(quest_id), quest_id)
+    givers = Relations.givers(quest_id)
+    giver_spawns = if givers == [], do: [], else: spawns_of(MapSet.new(givers))
+
+    if giver_spawns != [] do
+      {spawn, _} = nearest(giver_spawns, me)
+      name = creature_name(spawn.creature_id)
+
+      {:go, in_front(spawn),
+       "To #{name} (#{place(spawn.world_id, spawn.area_id)}), who gives #{title}",
+       forget(session)}
+    else
+      how = starts_how(info)
+
+      case first_place(info, me) do
+        {:ok, location, label} ->
+          {:go, location, "#{title} #{how}. To #{label}", forget(session)}
+
+        :none ->
+          {:say, ["#{title} #{how}, and I do not know a place to take you."], session}
+      end
+    end
+  end
+
+  defp starts_how(info) do
+    items = Info.starter_items(info)
+
+    cond do
+      items != [] ->
+        names = Enum.map_join(items, ", ", fn {item, _} -> Names.name(:item, item) end)
+        "starts from an item (#{names})"
+
+      Communicator.delivering(info.id) != [] or Info.communicator_received?(info) ->
+        "starts from a communicator call"
+
+      true ->
+        "has no giver with a known place"
+    end
+  end
+
+  # The first place a quest names: its objectives in order, then its receiver.
+  defp first_place(info, me) do
+    Enum.find_value(info.objectives, fn o ->
+      case objective_place(o, me) do
+        {:ok, location, label} -> {:ok, location, label}
+        :none -> nil
+      end
+    end) || receiver_place(info, me)
+  end
+
+  defp receiver_place(info, me) do
+    receivers = Relations.receivers(info.id)
+    spawns = if receivers == [], do: [], else: spawns_of(MapSet.new(receivers))
+
+    cond do
+      spawns != [] ->
+        {spawn, _} = nearest(spawns, me)
+
+        {:ok, in_front(spawn),
+         "#{creature_name(spawn.creature_id)} (#{place(spawn.world_id, spawn.area_id)})"}
+
+      true ->
+        marker =
+          for key <- [:WorldLocation2IdReceiver, :worldLocation2IdReceiver],
+              id = Info.field(info, key),
+              id != 0,
+              do: id
+
+        case marker_place(marker, me) do
+          {:ok, location} -> {:ok, location, place(location.world_id, location[:zone_id])}
+          :none -> :none
+        end
+    end
+  end
+
+  # -- next --------------------------------------------------------------------------------
+
+  defp next(session, opts) do
+    snapshot = Keyword.get_lazy(opts, :snapshot, fn -> PlayerCommands.snapshot(session) end)
+
+    case snapshot do
+      {:ok, snap} -> next_from(snap, session)
+      {:error, _} -> {:say, ["You can only use /c tp next in the world."], session}
+    end
+  end
+
+  defp next_from(snap, session) do
+    me = %{world_id: snap.world_id, position: snap.position}
+
+    {tracked, rest} =
+      snap.log
+      |> QuestLog.active()
+      |> Enum.sort_by(& &1.id)
+      |> Enum.split_with(&((&1.flags &&& @tracked) != 0))
+
+    candidates = tracked ++ rest
+
+    cond do
+      candidates == [] ->
+        {:say, ["You have no quest to follow."], session}
+
+      found = Enum.find_value(candidates, &next_step(&1, snap, me)) ->
+        {location, text} = found
+        {:go, location, text, forget(session)}
+
+      true ->
+        quest = hd(candidates)
+
+        {:say,
+         [
+           "I do not know a place for the next step of #{quoted(Context.quest_title(quest.id), quest.id)}."
+         ], session}
+    end
+  end
+
+  defp next_step(quest, snap, me) do
+    with {:ok, info} <- Info.get(quest.id) do
+      title = quoted(Context.quest_title(quest.id), quest.id)
+
+      if quest.state == 2 do
+        hand_in(info, title, me)
+      else
+        indexed = Enum.with_index(info.objectives)
+
+        open =
+          Enum.filter(indexed, fn {_o, i} -> QuestLog.objective_active?(snap.log, quest.id, i) end)
+
+        # Required objectives before optional and hidden ones.
+        ordered = Enum.sort_by(open, fn {o, i} -> {Info.optional?(o) or Info.hidden?(o), i} end)
+
+        Enum.find_value(ordered, fn {o, _i} ->
+          case objective_place(o, me) do
+            {:ok, location, label} -> {location, "To #{label} for #{title}: #{objective_text(o)}"}
+            :none -> nil
+          end
+        end) || if(open == [], do: hand_in(info, title, me))
+      end
+    else
+      _ -> nil
+    end
+  end
+
+  defp hand_in(info, title, me) do
+    case receiver_place(info, me) do
+      {:ok, location, label} -> {location, "To #{label}, to hand in #{title}"}
+      :none -> nil
+    end
+  end
+
+  # The objective's text without the client's markup: `<text ...>Place</text>` keeps "Place", and
+  # `$(vitem=144)` becomes the quest item's name.
+  defp objective_text(o) do
+    case Context.objective_text(o.id) do
+      nil ->
+        "the next step"
+
+      text ->
+        text
+        |> then(
+          &Regex.replace(~r/\$\(vitem=(\d+)\)/, &1, fn _, id ->
+            virtual_item_name(String.to_integer(id))
+          end)
+        )
+        |> String.replace(~r/<[^>]*>/, "")
+        |> String.replace(~r/\s+/, " ")
+        |> String.trim()
+    end
+  end
+
+  defp virtual_item_name(id) do
+    with {:ok, row} <- Store.get(:virtual_items, id),
+         name when is_binary(name) <- Names.text(Map.get(row, :localizedTextIdName)) do
+      name
+    else
+      _ -> "items"
+    end
+  end
+
+  # -- places ------------------------------------------------------------------------------
+
+  # {:ok, location, label} for an objective: its map markers, then the QuestDirection places, then the
+  # nearest spawn of its target.
+  defp objective_place(objective, me) do
+    markers = Map.get(objective, :locations, []) ++ Map.get(objective, :direction, [])
+
+    case marker_place(markers, me) do
+      {:ok, location} ->
+        {:ok, location, place(location.world_id, location[:zone_id])}
+
+      :none ->
+        ids = objective_creatures(objective)
+        spawns = if ids == [], do: [], else: spawns_of(MapSet.new(ids))
+
+        if spawns == [] do
+          :none
+        else
+          {spawn, _} = nearest(spawns, me)
+
+          {:ok, in_front(spawn),
+           "#{creature_name(spawn.creature_id)} (#{place(spawn.world_id, spawn.area_id)})"}
+        end
+    end
+  end
+
+  # The marker (WorldLocation2) nearest to the player in the player's world, else the first one.
+  defp marker_place(ids, me) do
+    locations = for id <- ids, {:ok, location} <- [Teleport.world_location(id)], do: location
+
+    here = Enum.filter(locations, &(&1.world_id == me[:world_id]))
+
+    case here do
+      [_ | _] -> {:ok, Enum.min_by(here, &(distance(me[:position], &1.position) || 0.0))}
+      [] -> if locations == [], do: :none, else: {:ok, hd(locations)}
+    end
+  end
+
+  defp objective_creatures(objective) do
+    for %{id: id} <- creature_index(),
+        Enum.any?([:kill, :activate, :interact], fn kind ->
+          ObjectiveRules.matches?(objective, {kind, id}, MapSet.new(Relations.target_groups(id)))
+        end),
+        do: id
+  end
+
+  # Two units in front of the spawn, turned to face it. Forward is (-sin yaw, -cos yaw).
+  defp in_front(spawn) do
+    {x, y, z} = spawn.position
+    yaw = spawn.yaw
+
+    %{
+      world_id: spawn.world_id,
+      zone_id: if(spawn.area_id > 0, do: spawn.area_id),
+      position: {x - :math.sin(yaw) * @front, y, z - :math.cos(yaw) * @front},
+      rotation: {normalise(yaw + :math.pi()), 0.0, 0.0}
+    }
+  end
+
+  defp normalise(angle),
+    do: angle - 2 * :math.pi() * Float.floor((angle + :math.pi()) / (2 * :math.pi()))
+
+  # Where a zone is, for the reply: its top-level zone and the zone itself, "Celestion, Fortune's Loss".
+  defp place(world_id, zone_id) do
+    case zone_chain(zone_id, 0) do
+      [] ->
+        world_label(world_id)
+
+      chain ->
+        Enum.join(Enum.uniq([hd(chain), List.last(chain)]), ", ")
+    end
+  end
+
+  defp zone_chain(id, depth) when is_integer(id) and id > 0 and depth < 8 do
+    with {:ok, zone} <- Store.get(:zones, id),
+         name when is_binary(name) <- Names.text(Map.get(zone, :name_text_id)) do
+      zone_chain(Map.get(zone, :parent_zone_id), depth + 1) ++ [name]
+    else
+      _ -> []
+    end
+  end
+
+  defp zone_chain(_id, _depth), do: []
+
+  defp world_label(world_id) do
+    case BezgelorData.Instances.for_world(world_id) do
+      %{"name" => name} -> name
+      _ -> "world #{world_id}"
+    end
+  end
+
+  defp distance_text(nil), do: ""
+  defp distance_text(distance), do: ", #{round(distance)} m away"
+
+  # -- spawns ------------------------------------------------------------------------------
+
+  # Every creature that has a spawn, captured or designed: [%{id, name, lower}] (name "" when it has none).
+  defp creature_index do
+    case :persistent_term.get({__MODULE__, :creatures}, nil) do
+      nil ->
+        list = build_index()
+        if list != [], do: :persistent_term.put({__MODULE__, :creatures}, list)
+        list
+
+      list ->
+        list
+    end
+  end
+
+  defp build_index do
+    captured =
+      for zone <- Store.get_all_spawn_zones(), s <- zone.creature_spawns, do: s.creature_id
+
+    designed = for {_world, defs} <- DesignedSpawns.all(), d <- defs, do: d.creature_id
+
+    for id <- Enum.uniq(captured ++ designed) do
+      name = creature_name_or_blank(id)
+      %{id: id, name: name, lower: String.downcase(name)}
+    end
+  end
+
+  defp creature_name_or_blank(id) do
+    case BezgelorData.get_creature_with_name(id) do
+      {:ok, %{name: name}} when is_binary(name) -> String.trim(name)
+      _ -> ""
+    end
+  end
+
+  defp creature_name(id) do
+    case creature_name_or_blank(id) do
+      "" -> "creature #{id}"
+      name -> name
+    end
+  end
+
+  # [%{creature_id, world_id, position, yaw, area_id}] of the given creature ids.
+  defp spawns_of(ids) do
+    captured =
+      for zone <- Store.get_all_spawn_zones(),
+          s <- zone.creature_spawns,
+          MapSet.member?(ids, s.creature_id) do
+        spawn(zone.world_id, s)
+      end
+
+    designed =
+      for {world_id, defs} <- DesignedSpawns.all(),
+          d <- defs,
+          MapSet.member?(ids, d.creature_id) do
+        spawn(world_id, d)
+      end
+
+    captured ++ designed
+  end
+
+  defp spawn(world_id, s) do
+    yaw =
+      case s.rotation do
+        [yaw | _] when is_number(yaw) -> yaw * 1.0
+        _ -> 0.0
+      end
+
+    %{
+      creature_id: s.creature_id,
+      world_id: world_id,
+      position: List.to_tuple(Enum.map(s.position, &(&1 * 1.0))),
+      yaw: yaw,
+      area_id: Map.get(s, :area_id) || 0
+    }
+  end
+
+  # The spawn nearest to the player in the player's world, else the first of the other worlds.
+  # {spawn, distance or nil (another world, or the player's place is not known)}.
+  defp nearest(spawns, me) do
+    here = Enum.filter(spawns, &(&1.world_id == me[:world_id]))
+
+    case {here, me[:position]} do
+      {[_ | _], {_, _, _} = position} ->
+        spawn = Enum.min_by(here, &distance(position, &1.position))
+        {spawn, distance(position, spawn.position)}
+
+      {[_ | _], _} ->
+        {Enum.min_by(here, &{&1.creature_id, &1.position}), nil}
+
+      {[], _} ->
+        {Enum.min_by(spawns, &{&1.world_id, &1.creature_id, &1.position}), nil}
+    end
+  end
+
+  defp distance({ax, ay, az}, {bx, by, bz}),
+    do: :math.sqrt(:math.pow(ax - bx, 2) + :math.pow(ay - by, 2) + :math.pow(az - bz, 2))
+
+  defp distance(_a, _b), do: nil
+
+  # -- quest titles ------------------------------------------------------------------------
+
+  # [{quest id, lowercase title, title}], read once.
+  defp quest_titles do
+    case :persistent_term.get({__MODULE__, :titles}, nil) do
+      nil ->
+        list =
+          for q <- Store.list(:quests),
+              id = Map.get(q, :id) || Map.get(q, :ID),
+              title = Context.quest_title(id),
+              is_binary(title),
+              title != "" do
+            {id, String.downcase(title), title}
+          end
+
+        if list != [], do: :persistent_term.put({__MODULE__, :titles}, list)
+        list
+
+      list ->
+        list
+    end
+  end
+
+  defp quoted(nil, quest_id), do: "quest #{quest_id}"
+  defp quoted(title, _quest_id), do: "'#{title}'"
+
+  # -- the list a player picks from --------------------------------------------------------
+
+  defp me(session) do
+    position =
+      case session[:entity] do
+        %{position: {_, _, _} = p} -> p
+        _ -> nil
+      end
+
+    %{world_id: session[:world_id], position: position}
+  end
+
+  defp offer(session, kind, entries, opts),
+    do: Map.put(session, @key, %{kind: kind, at: now(opts), entries: entries})
+
+  defp forget(session), do: Map.delete(session, @key)
+
+  # `query` is the number of an entry of the list this connection was shown last, for this form, if it is
+  # still fresh; otherwise it is searched for as typed.
+  defp pick(query, kind, session, opts) do
+    with %{kind: ^kind, at: at, entries: entries} <- Map.get(session, @key),
+         true <- now(opts) - at <= @offer_ttl_ms,
+         {n, ""} <- Integer.parse(query),
+         true <- n >= 1 and n <= length(entries) do
+      {:ok, Enum.at(entries, n - 1)}
+    else
+      _ -> :none
+    end
+  end
+
+  defp now(opts), do: Keyword.get_lazy(opts, :now, fn -> System.monotonic_time(:millisecond) end)
+end

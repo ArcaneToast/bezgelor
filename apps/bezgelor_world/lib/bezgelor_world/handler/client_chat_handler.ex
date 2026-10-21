@@ -13,7 +13,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
   For a command NexusForever first sends ServerChatAccept (echoing the line's
   ChatMessageId), then runs it; replies are System-channel ServerChat lines.
 
-  Commands (NexusForever `TeleportCommandCategory`, aliases teleport/port/tele):
+  Commands (NexusForever `TeleportCommandCategory`, aliases teleport/port/tele/tp):
 
     * `/c teleport coordinates <x> <y> <z> [worldId]` - to a position, in the
       current world unless a world id is given
@@ -21,6 +21,12 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
       facing as it says
     * `/c teleport transmat <name>` - to a Transmat Terminal's arrival spot,
       matched by name (exact, then prefix, then substring)
+
+  Shortcuts for testers (`BezgelorWorld.TeleportShortcuts`):
+
+    * `/c tp npc <name or creature id>` - to the nearest spawn of a creature, 2 units in front of it
+    * `/c tp quest <quest id or title words>` - to the quest's giver
+    * `/c tp next` - to the next step of the tracked quest
 
   `/c teleport name <zone>` (a localized text search in NexusForever) isn't
   ported. NexusForever gates commands by RBAC permission; here the account
@@ -35,6 +41,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
   alias BezgelorProtocol.Packets.World.ServerCombatReward
   alias BezgelorWorld.BindPoint
   alias BezgelorWorld.Social
+  alias BezgelorWorld.TeleportShortcuts
   alias BezgelorWorld.Social.{Chat, Config, Moderation, Presence, RateLimit, Text}
   alias BezgelorWorld.Zone.Instance
 
@@ -316,7 +323,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
           do: {Enum.flat_map(BezgelorWorld.Death.Commands.run(args, state.session_data), &system/1), state},
           else: denied(state)
 
-      [category | args] when category in ["teleport", "port", "tele"] ->
+      [category | args] when category in ["teleport", "port", "tele", "tp"] ->
         if allowed?(state), do: teleport(args, state), else: denied(state)
 
       ["character" | args] ->
@@ -474,7 +481,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
           state,
           "For everyone (each answers help): /c bug | /c remember | /c stuck | /c why | /c progress. " <>
             "Commands: /c teleport coordinates <x> <y> <z> [world] | /c teleport location <id> | " <>
-            "/c teleport transmat <name> | " <>
+            "/c teleport transmat <name> | /c tp npc <name or id> | /c tp quest <id or title> | /c tp next | " <>
             "/c character xp <amount> | /c character level <level> | " <>
             "/c character resource <vital> <amount> | /c item add <id> [quantity] | " <>
             "/c currency character add credits <amount> | /c path [xp <n> | mission complete|reset <id> | holdout <id> | scanbot | " <>
@@ -867,6 +874,16 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
     end
   end
 
+  defp teleport([form | _] = args, state) when form in ["npc", "quest", "next"] do
+    case TeleportShortcuts.run(args, state.session_data) do
+      {:say, lines, session} ->
+        {Enum.flat_map(lines, &system/1), %{state | session_data: session}}
+
+      {:go, location, text, session} ->
+        start_teleport(%{state | session_data: session}, location, text)
+    end
+  end
+
   defp teleport(["name" | _], state),
     do: reply(state, "/c teleport name isn't supported yet; use /c teleport location <id>.")
 
@@ -874,7 +891,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
     reply(
       state,
       "Usage: /c teleport coordinates <x> <y> <z> [worldId] | /c teleport location <worldLocation2Id> | " <>
-        "/c teleport transmat <name>"
+        "/c teleport transmat <name> | /c tp npc <name or id> | /c tp quest <id or title words> | /c tp next"
     )
   end
 
@@ -896,10 +913,11 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
     end
   end
 
-  defp start_teleport(state, location) do
+  # `arrived`: the reply to add once the teleport has started (the shortcuts say where they took the player).
+  defp start_teleport(state, location, arrived \\ nil) do
     case Teleport.teleport_to(state, Map.put(location, :source, :gm)) do
       {:ok, packets, state} ->
-        {packets, state}
+        {packets ++ if(arrived, do: system(arrived), else: []), state}
 
       {:error, :pending, packets, state} ->
         {packets ++ system("You have a pending teleport! Please wait to use this command."),
