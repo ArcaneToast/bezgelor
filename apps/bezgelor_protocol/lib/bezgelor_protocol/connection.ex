@@ -113,6 +113,11 @@ defmodule BezgelorProtocol.Connection do
   defp start_session(socket, transport, connection_type, client_ip, client_port) do
     client_addr = "#{:inet.ntoa(client_ip)}:#{client_port}"
 
+    # A clean stop of the server shuts the listener's connections down: trapping
+    # the exit runs terminate/2, which logs the player out (position, quests and
+    # the queued writes) while the zones and the database are still up.
+    Process.flag(:trap_exit, true)
+
     # Set connection ID for log tracing across sessions
     conn_id = generate_conn_id(client_port)
     Logger.metadata(conn_id: conn_id)
@@ -338,6 +343,19 @@ defmodule BezgelorProtocol.Connection do
 
     send(from, {ref, reply})
     {:noreply, state}
+  end
+
+  # Exits trapped (start_session/5): a linked process (the socket's port) ending
+  # normally is nothing; one that crashed ends the connection, through the logout.
+  # The listener's shutdown is the parent's exit, which runs terminate/2 directly.
+  def handle_info({:EXIT, _from, :normal}, state), do: {:noreply, state}
+
+  def handle_info({:EXIT, _from, reason}, state) do
+    Logger.warning(
+      "[#{server_name(state.connection_type)}] Linked process exited: #{inspect(reason, limit: 5)}"
+    )
+
+    {:stop, :normal, disconnect_reason(state, :linked_exit)}
   end
 
   # Never let an unexpected message crash the player's connection.

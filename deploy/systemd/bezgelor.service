@@ -20,9 +20,13 @@ WorkingDirectory=/var/lib/bezgelor
 EnvironmentFile=/etc/bezgelor/env
 Environment=LANG=C.UTF-8
 ExecStart=/opt/bezgelor/current/bin/bezgelor start
-# The VM shuts down cleanly on SIGTERM (players are told, listeners close); give it time.
+# The VM shuts down cleanly on SIGTERM: players are told and logged out, listeners close, and
+# every queued write of player progress is written before the database connection closes. A
+# stop usually takes a few seconds; TimeoutStopSec covers the worst case of every step
+# (BezgelorWorld.Application.stop_budget/0, about 150 s; a test checks it). A SIGKILL before the
+# stop finishes loses what was still queued.
 KillSignal=SIGTERM
-TimeoutStopSec=60
+TimeoutStopSec=180
 Restart=on-failure
 RestartSec=5
 LimitNOFILE=65536

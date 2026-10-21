@@ -18,24 +18,38 @@ defmodule BezgelorProtocol.TcpListener do
 
       # Get the actual port (useful when port: 0)
       port = TcpListener.get_port(:auth_listener)
+
+  ## In a supervision tree
+
+  `child_spec/1` embeds the listener in the caller's tree (`:ranch.child_spec/5`),
+  so stopping that tree stops the listener at once and shuts its connections
+  down: each gets a shutdown exit signal and up to `connection_shutdown_ms/0`
+  to finish (a world connection logs its player out,
+  `BezgelorProtocol.Connection.terminate/2`). `start_link/1` starts the
+  listener under Ranch's own supervisor instead (tests, `stop/1`).
   """
 
   require Logger
 
+  # How long a connection may take to finish when its listener stops (Ranch's default).
+  @connection_shutdown_ms 5_000
+
+  @doc "How long each connection may take to finish when its listener stops (ms)."
+  @spec connection_shutdown_ms() :: non_neg_integer()
+  def connection_shutdown_ms, do: @connection_shutdown_ms
+
   @doc """
-  Returns a child specification for supervision.
+  Returns a child specification for supervision: the listener embedded in the
+  supervisor that starts it (see the module doc).
   """
   @spec child_spec(keyword()) :: Supervisor.child_spec()
   def child_spec(opts) do
     name = Keyword.fetch!(opts, :name)
+    {transport_opts, handler, handler_opts} = listener_args(opts)
 
-    %{
-      id: {__MODULE__, name},
-      start: {__MODULE__, :start_link, [opts]},
-      type: :worker,
-      restart: :permanent,
-      shutdown: 5000
-    }
+    name
+    |> :ranch.child_spec(:ranch_tcp, transport_opts, handler, handler_opts)
+    |> Map.put(:id, {__MODULE__, name})
   end
 
   @doc """
@@ -59,29 +73,28 @@ defmodule BezgelorProtocol.TcpListener do
   """
   @spec start_link(keyword()) :: {:ok, pid()} | {:error, term()}
   def start_link(opts) do
+    name = Keyword.fetch!(opts, :name)
+    {transport_opts, handler, handler_opts} = listener_args(opts)
+
+    Logger.info(
+      "Starting TCP listener #{name} on #{Keyword.get(opts, :host, "0.0.0.0")}:#{Keyword.fetch!(opts, :port)}"
+    )
+
+    :ranch.start_listener(name, :ranch_tcp, transport_opts, handler, handler_opts)
+  end
+
+  defp listener_args(opts) do
     port = Keyword.fetch!(opts, :port)
     handler = Keyword.fetch!(opts, :handler)
-    name = Keyword.fetch!(opts, :name)
     host = Keyword.get(opts, :host, "0.0.0.0")
-    num_acceptors = Keyword.get(opts, :num_acceptors, 10)
-    handler_opts = Keyword.get(opts, :handler_opts, [])
-
-    socket_opts = [port: port] ++ parse_host(host)
 
     transport_opts = %{
-      socket_opts: socket_opts,
-      num_acceptors: num_acceptors
+      socket_opts: [port: port] ++ parse_host(host),
+      num_acceptors: Keyword.get(opts, :num_acceptors, 10),
+      shutdown: @connection_shutdown_ms
     }
 
-    Logger.info("Starting TCP listener #{name} on #{host}:#{port}")
-
-    :ranch.start_listener(
-      name,
-      :ranch_tcp,
-      transport_opts,
-      handler,
-      handler_opts
-    )
+    {transport_opts, handler, Keyword.get(opts, :handler_opts, [])}
   end
 
   @doc "Get the port a listener is bound to."

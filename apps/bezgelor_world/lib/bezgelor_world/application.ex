@@ -25,6 +25,11 @@ defmodule BezgelorWorld.Application do
   use Application
   require Logger
 
+  # The zone instances' supervisor: how long its instances may take to stop.
+  @zone_shutdown_ms 5_000
+  # After the group finder's restart notice, a moment for it to reach the players.
+  @restart_notice_grace_ms 500
+
   @impl true
   def start(_type, _args) do
     # A public server must not run with every account an administrator.
@@ -49,7 +54,7 @@ defmodule BezgelorWorld.Application do
       # One supervisor per running world (Zone.WorldSupervisor), by world id
       {Registry, keys: :unique, name: BezgelorWorld.WorldRegistry},
       # Dynamic supervisor for the world supervisors and their zone instances (5s shutdown)
-      Supervisor.child_spec(BezgelorWorld.Zone.InstanceSupervisor, shutdown: 5000),
+      Supervisor.child_spec(BezgelorWorld.Zone.InstanceSupervisor, shutdown: @zone_shutdown_ms),
       # Instanced maps: which instance a player enters, map locks, lockouts, resets (F4)
       BezgelorWorld.Instances.Manager,
       # Groups (parties) across zone instances (NexusForever GroupServer)
@@ -167,6 +172,47 @@ defmodule BezgelorWorld.Application do
     state
   end
 
+  @doc """
+  The longest each step of a clean stop may take, in milliseconds, in the order
+  the steps run. `init:stop/0` (SIGTERM, from `systemctl stop`) stops the
+  applications in the reverse of their start order, and each supervisor its
+  children in the reverse of theirs, one after another, so the worst case is
+  the sum. `deploy/systemd/bezgelor.service`'s `TimeoutStopSec` must cover it
+  (a test checks): past it systemd kills the VM, and whatever is still queued
+  for the database (`BezgelorDb.WriteBehind`) is lost. A stop with nothing slow
+  takes a few seconds.
+
+    * `website`: the portal's endpoint (Bandit) waits for open connections
+      (Thousand Island's `shutdown_timeout`, default 15 s).
+    * `health_api`: the API's Plug.Cowboy drainer and its connections (5 s each).
+    * `goodbye`: this application's `prep_stop/1`, the group finder's restart
+      notice to queued players.
+    * `world_connections`: the world listener's connections end, each logging
+      its player out (`BezgelorProtocol.Connection.terminate/2`), in parallel.
+    * `zones`: the zone instances' supervisor.
+    * `realm_and_auth`: the realm and auth listeners' connections.
+    * `events`: `bezgelor_events` writes its buffered events and rollups
+      (`prep_stop`, two calls of up to 30 s) and its two writers stop (5 s each).
+    * `write_behind`: `bezgelor_db` stops every character's writer, which
+      writes what is queued (in parallel), before the Repo.
+  """
+  @spec stop_budget() :: keyword(non_neg_integer())
+  def stop_budget do
+    connections = BezgelorProtocol.TcpListener.connection_shutdown_ms()
+
+    [
+      website: 15_000,
+      health_api: 10_000,
+      goodbye:
+        BezgelorWorld.Matching.Manager.announce_restart_timeout_ms() + @restart_notice_grace_ms,
+      world_connections: connections,
+      zones: @zone_shutdown_ms,
+      realm_and_auth: 2 * connections,
+      events: 30_000 + 30_000 + 2 * 5_000,
+      write_behind: BezgelorDb.WriteBehind.Writer.shutdown_ms()
+    ]
+  end
+
   # The group finder's queues are in memory and a restart empties them: tell the
   # players waiting in them, while their connections are still up (designed-values.md,
   # "Matching (group finder) and expeditions").
@@ -175,7 +221,7 @@ defmodule BezgelorWorld.Application do
       %{queued: queued, in_matches: in_matches} when queued + in_matches > 0 ->
         Logger.info("[Matching] restart: told #{queued} queued players and #{in_matches} players in matches")
         # The notices are casts to the connections; let them go out before the sockets close.
-        Process.sleep(500)
+        Process.sleep(@restart_notice_grace_ms)
 
       _ ->
         :ok

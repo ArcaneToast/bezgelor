@@ -44,12 +44,14 @@ fails_file="$STATE_DIR/consecutive_failures"
 previous="$(cat "$state_file" 2>/dev/null || echo unknown)"
 fails="$(cat "$fails_file" 2>/dev/null || echo 0)"
 
-if [ "$(systemctl show -p ActiveState --value bezgelor)" = inactive ]; then
-  # Stopped by an operator (or never started): not an outage to report. A crash loop shows as
-  # activating or failed, and is checked.
-  echo "bezgelor is stopped; skipping"
-  exit 0
-fi
+case "$(systemctl show -p ActiveState --value bezgelor)" in
+  inactive | deactivating)
+    # Stopped by an operator (or never started), or stopping (writing what is queued can take a
+    # while): not an outage to report. A crash loop shows as activating or failed, and is checked.
+    echo "bezgelor is stopped or stopping; skipping"
+    exit 0
+    ;;
+esac
 
 summary=""
 status="ok"

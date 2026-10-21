@@ -105,7 +105,10 @@ defmodule BezgelorWorld.Matching.Manager do
   a match) and empty the queues (`Core.restart_notice/2`). Returns the counts.
   Never raises (a missing manager is a restart with nothing queued).
   """
-  def announce_restart, do: call(:announce_restart, 5_000)
+  def announce_restart, do: call(:announce_restart, announce_restart_timeout_ms())
+
+  @doc "How long `announce_restart/0` waits for the manager (part of the server's stop budget)."
+  def announce_restart_timeout_ms, do: 5_000
 
   @doc "Wait until every earlier cast has been handled (tests)."
   def sync, do: call(:sync)
