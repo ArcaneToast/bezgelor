@@ -11,8 +11,8 @@ Statuses: **established** (the client's code or several independent sources agre
 | subsystem | values | established | probable | hypothesis | unknown | handled generically | special cases |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Quest objective types | 40 | 8 | 18 | 10 | 4 | 7738 of 10031 (77%) | 1 |
-| Prerequisites | 273 | 28 | 10 | 183 | 52 | 35201 of 49184 (72%) | 0 |
-| Spell effects | 151 | 15 | 34 | 17 | 85 | 116553 of 131010 (89%) | 2 |
+| Prerequisites | 273 | 28 | 11 | 182 | 52 | 35607 of 49184 (72%) | 0 |
+| Spell effects | 151 | 15 | 34 | 17 | 85 | 116562 of 131010 (89%) | 2 |
 | Public event objectives | 33 | 11 | 16 | 6 | 0 | 1248 of 3703 (34%) | 156 |
 | Creature default properties (max health) | 2 | 2 | 0 | 0 | 0 | 8616 of 8734 (99%) | 0 |
 
@@ -127,13 +127,13 @@ Registry: [`apps/bezgelor_data/priv/semantics/prerequisites.json`](../../apps/be
 
 | | established | probable | hypothesis | unknown | total |
 |---|---:|---:|---:|---:|---:|
-| prerequisiteTypeId values | 28 | 10 | 183 | 52 | 273 |
+| prerequisiteTypeId values | 28 | 11 | 182 | 52 | 273 |
 | fields and flag values | 15 | 0 | 1 | 0 | 16 |
 
 Coverage (data conditions our implementation handles generically, from the generalisation test):
 
-* all conditions: **35201 of 49184** (72%);
-* conditions of established or probable values: **31011 of 31231** (99%);
+* all conditions: **35607 of 49184** (72%);
+* conditions of established or probable values: **31417 of 31637** (99%);
 * special cases: **2** registered; the lint finds 0 per-id code paths in the implementation (0 unlisted).
 
 Handled means our code has a generic route that could complete the condition; whether that route is right is what the status says (a hypothesis can be handled by a reading the evidence contradicts).
@@ -177,7 +177,7 @@ Handled means our code has a generic route that could complete the condition; wh
 | 37 | RandomPercent | established | 117 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 38 | IsCreature | hypothesis | 1182 | 0% |  |
 | 39 | IsPlayer | hypothesis | 200 | 0% |  |
-| 40 | Health | hypothesis | 406 | 0% |  |
+| 40 | Health | probable | 406 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 41 | ZoneExplored | hypothesis | 16 | 0% |  |
 | 42 | IsGroupLeader | unknown | 1 | 0% |  |
 | 43 | IsObjectiveActive | unknown | 3631 | 100% |  |
@@ -439,8 +439,8 @@ Registry: [`apps/bezgelor_data/priv/semantics/spell_effects.json`](../../apps/be
 
 Coverage (data rows our implementation handles generically, from the generalisation test):
 
-* all rows: **116553 of 131010** (89%);
-* rows of established or probable values: **106315 of 111867** (95%);
+* all rows: **116562 of 131010** (89%);
+* rows of established or probable values: **106324 of 111867** (95%);
 * special cases: **2** registered; the lint finds 2 per-id code paths in the implementation (0 unlisted).
 
 Handled means our code has a generic route that could complete the row; whether that route is right is what the status says (a hypothesis can be handled by a reading the evidence contradicts).
@@ -584,7 +584,7 @@ Handled means our code has a generic route that could complete the row; whether 
 
 Types in the client's SpellEffectType enum that no Spell4Effects row uses (17) are in the registry but not in this table.
 
-`EffectCoverage.outcome/1` (the classification telemetry and the portal use) calls 118613 of the 131010 rows handled or visual; the dispatch handles 116553. Where they differ the row's conditions stop it (self-targeted crowd control, damage to oneself, unmodelled ForcedMove kinds) or the classification is broader than the handler.
+`EffectCoverage.outcome/1` (the classification telemetry and the portal use) calls 118613 of the 131010 rows handled or visual; the dispatch handles 116562. Where they differ the row's conditions stop it (self-targeted crowd control, damage to oneself, unmodelled ForcedMove kinds) or the classification is broader than the handler.
 
 ### Per-type data columns: established or probable
 
@@ -638,13 +638,11 @@ Every type's used columns have an entry in the registry (with the data's statist
 
 | effectType | name | unhandled | errors | sample ids |
 |---:|---|---:|---:|---|
-| 1 | VitalModifier | 1 of 2049 | 0 | 147780 |
 | 3 | ForcedMove | 735 of 4645 | 0 | 1536, 1611, 1613, 1615, 1619, 1621, 1623, 1627 |
 | 4 | CCStateSet | 466 of 7185 | 0 | 2087, 2408, 2409, 4199, 4523, 5797, 7533, 7817 |
 | 8 | Damage | 39 of 29445 | 0 | 852, 3138, 6512, 9960, 42958, 48887, 50037, 50097 |
 | 9 | FactionSet | 186 of 186 | 0 | 429, 1323, 1432, 1529, 1766, 2796, 3259, 6741 |
-| 10 | Heal | 1 of 3098 | 0 | 147773 |
-| 11 | UnitPropertyModifier | 163 of 20105 | 0 | 2404, 2405, 2406, 61539, 61540, 61541, 61856, 61858 |
+| 11 | UnitPropertyModifier | 156 of 20105 | 0 | 2404, 2405, 2406, 61539, 61540, 61541, 72478, 81195 |
 | 12 | DistanceDependentDamage | 10 of 10 | 0 | 48592, 53306, 53743, 53746, 55227, 55689, 65180, 81233 |
 | 14 | Proc | 31 of 3498 | 0 | 4435, 35478, 53791, 92542, 106000, 115276, 117192, 117193 |
 | 17 | Fluff | 74 of 10790 | 0 | 2272, 2273, 2279, 3848, 47738, 47739, 55557, 83649 |
