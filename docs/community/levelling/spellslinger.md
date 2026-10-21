@@ -6,12 +6,12 @@ Every run of the spellslinger in the day-one test, and what its latest runs did.
 
 ## Current bot in levels 1–15
 
-Totals across 5 runs of the current bot.
+Totals across 1 run of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
-| Exile | 3 | 2 | 3 h 29 min | 112 | 498 | 914 | 11.0 h |
-| Dominion | 2 | 1 | 3 h 38 min | 51 | 367 | 771 | 7.7 h |
+| Exile | 0 | — | — | — | — | — | — |
+| Dominion | 1 | 1 | 3 h 57 min | 31 | 186 | 379 | 4.0 h |
 
 ## Time to each level
 
@@ -19,23 +19,23 @@ Totals across 5 runs of the current bot.
 |---:|---:|---:|
 | 3 | 4 s | 6 s |
 | 4 | 11 min | 4 min |
-| 5 | 21 min | 24 min |
-| 6 | 28 min | 37 min |
-| 7 | 44 min | 45 min |
-| 8 | 52 min | 54 min |
-| 9 | 1 h 9 min | 1 h 4 min |
-| 10 | 1 h 22 min | 1 h 23 min |
-| 11 | 1 h 37 min | 1 h 45 min |
-| 12 | 1 h 54 min | 2 h 20 min |
-| 13 | 2 h 21 min | 3 h 4 min |
-| 14 | 2 h 49 min | 3 h 28 min |
-| 15 | 3 h 25 min | — |
+| 5 | 21 min | 29 min |
+| 6 | 28 min | 44 min |
+| 7 | 44 min | 52 min |
+| 8 | 52 min | 1 h |
+| 9 | 1 h 9 min | 1 h 11 min |
+| 10 | 1 h 22 min | 1 h 28 min |
+| 11 | 1 h 37 min | 1 h 42 min |
+| 12 | 1 h 54 min | 2 h 8 min |
+| 13 | 2 h 21 min | 2 h 48 min |
+| 14 | 2 h 49 min | 3 h 18 min |
+| 15 | 3 h 25 min | 3 h 57 min |
 
 ## What stopped it
 
 **Exile.** An objective would not count: 18 times (By Leaps and Bounds, Support Training: Healing, Weapons of War). A quest item never arrived: 15 times (quest 4951, quest 3769, quest 4771). A quest ability was missing: 4 times (quest 6667, quest 7023). No live target: 3 times (quest 4987). No spawn: 3 times (quest 10043). A teleport failed: 1 time (quest 10043). A kind of objective the bot can't do yet: 1 time (They're Back!).
 
-**Dominion.** An objective would not count: 8 times (The Face of Justice, Fragments of the Past, Lost in Translation). A path mission would not finish: 3 times. A kind of objective the bot can't do yet: 2 times (quest 3645, Blinding Light).
+**Dominion.** A path mission would not finish: 3 times. An objective would not count: 2 times (The Face of Justice, Wildwood Terraformer). A kind of objective the bot can't do yet: 2 times (quest 3645, Blinding Light).
 
 ## Abilities
 
@@ -60,14 +60,17 @@ Totals across 5 runs of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Quick Draw - Impact Right | damage | 4994 | 5% | 238594 |
-| Vitality Burst - C1 | heal | 1411 | 5% | 191024 |
-| Ignite - Final Tick | damage | 1586 | 5% | 180574 |
-| Quick Draw - Impact Left | damage | 3525 | 5% | 167901 |
-| Flame Burst | damage | 577 | 5% | 166829 |
-| Ignite | damage | 5131 | 4% | 113826 |
-| Charged Shot - C1 | damage | 579 | 5% | 66350 |
-| Charged Shot - C4 | damage | 26 | 0% | 15169 |
+| Quick Draw - Impact Right | damage | 2463 | 9% | 163891 |
+| Flame Burst | damage | 510 | 7% | 155218 |
+| Ignite - Final Tick | damage | 1274 | 6% | 146645 |
+| Vitality Burst - C1 | heal | 921 | 7% | 132818 |
+| Quick Draw - Impact Left | damage | 1660 | 8% | 111666 |
+| Ignite | damage | 4295 | 7% | 99171 |
+| Quick Draw - Impact Right | damage | 2376 | 5% | 75829 |
+| Charged Shot - C1 | damage | 510 | 6% | 60840 |
+| Quick Draw - Impact Left | damage | 1825 | 5% | 57319 |
+| Charged Shot - C4 | damage | 37 | 0% | 21813 |
+| Runic Healing | heal | 109 | 11% | 0 |
 
 ## History
 
@@ -75,6 +78,7 @@ Totals across 5 runs of the current bot.
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
 | 2026-10-20 | bot 2 | c6d8bd51 | Exile | human | strict | 4 h | reached 15 in 3 h 25 min | 15 | 34 | 187 | 29 | [report](../test-reports/day-one-spellslinger-strict-2026-10-20-exile-human-4h-bot2c.md) |
 | 2026-10-20 | bot 2 | 9aae214e | Exile | human | strict | 4 h | reached 15 in 3 h 33 min | 15 | 35 | 185 | 22 | [report](../test-reports/day-one-spellslinger-strict-2026-10-20-exile-human-4h-bot2b.md) |
+| 2026-10-20 | bot 3 | c6d8bd51 | Dominion | human | strict | 4 h | reached 15 in 3 h 57 min | 15 | 31 | 186 | 7 | [report](../test-reports/day-one-spellslinger-strict-2026-10-20-dominion-human-4h-bot2c.md) |
 | 2026-10-20 | bot 2 | 9aae214e | Dominion | human | strict | 4 h | stopped at level 14 | 14 | 31 | 180 | 13 | [report](../test-reports/day-one-spellslinger-strict-2026-10-20-dominion-human-4h-bot2b.md) |
 | 2026-10-19 | bot 1 | cfbf50ec | Exile | human | strict | 4 h | reached 15 in 3 h 31 min | 15 | 35 | 193 | 39 | [report](../test-reports/day-one-spellslinger-strict-2026-10-19-exile-human-4h-main.md) |
 | 2026-10-19 | bot 2 | eb46f339 | Exile | human | strict | 4 h | stopped at level 11 | 11 | 43 | 126 | 15 | [report](../test-reports/day-one-spellslinger-strict-2026-10-19-exile-human-4h-bot2.md) |
@@ -87,36 +91,11 @@ Totals across 5 runs of the current bot.
 
 ## Records
 
-* **Best time to 15:** Spellslinger (Exile) on 2026-10-20, in 3 h 25 min. [report](../test-reports/day-one-spellslinger-strict-2026-10-20-exile-human-4h-bot2c.md)
-* **Best level when it never reached 15:** 14 (Dominion) on 2026-10-20. [report](../test-reports/day-one-spellslinger-strict-2026-10-20-dominion-human-4h-bot2b.md)
+* **Best time to 15:** Spellslinger (Dominion) on 2026-10-20, in 3 h 57 min. [report](../test-reports/day-one-spellslinger-strict-2026-10-20-dominion-human-4h-bot2c.md)
+* **Best level when it never reached 15:** every run of the current bot reached it.
 
 ## What keeps coming back
 
-| Blocker | Quest | Runs |
-|---|---|---:|
-| no spawn | quest 10043 | 3 |
-| an objective would not count | By Leaps and Bounds | 3 |
-| an objective would not count | Moodoo Voodoo | 3 |
-| an objective would not count | Support Training: Healing | 3 |
-| an objective would not count | Up, Up, and Away | 3 |
-| an objective would not count | Weapons of War | 3 |
-| a quest item never arrived | quest 3769 | 3 |
-| a quest item never arrived | quest 4951 | 3 |
-| a quest ability was missing | quest 6667 | 3 |
-| a teleport failed | quest 10043 | 3 |
-| a kind of objective the bot can't do yet | They're Back! | 3 |
-| an objective would not count | Automated Demolition | 2 |
-| an objective would not count | Breakout | 2 |
-| an objective would not count | Fiery Vengeance | 2 |
-| an objective would not count | Following Orders | 2 |
-| an objective would not count | Fragments of the Past | 2 |
-| an objective would not count | Invasive Intelligence | 2 |
-| an objective would not count | Lost in Translation | 2 |
-| an objective would not count | The Face of Justice | 2 |
-| a quest item never arrived | quest 4743 | 2 |
-| a quest item never arrived | quest 4771 | 2 |
-| a quest item never arrived | quest 4982 | 2 |
-| a kind of objective the bot can't do yet | Blinding Light | 2 |
-| a kind of objective the bot can't do yet | quest 3645 | 2 |
+Nothing has come back in two runs of the current bot yet.
 
 [All classes and their leaderboards](../levelling.md)
