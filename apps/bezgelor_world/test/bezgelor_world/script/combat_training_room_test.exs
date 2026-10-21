@@ -21,6 +21,7 @@ defmodule BezgelorWorld.CombatTrainingRoomTest do
   alias BezgelorProtocol.PacketReader
   alias BezgelorWorld.Instances
   alias BezgelorWorld.Instances.Rules
+  alias BezgelorWorld.Quest
   alias BezgelorWorld.Quest.MemoryStore
   alias BezgelorWorld.CombatTrainingRoomTest.Spawner
   alias BezgelorWorld.Scripts.CombatTrainingRoom
@@ -64,6 +65,73 @@ defmodule BezgelorWorld.CombatTrainingRoomTest do
       assert CombatTrainingRoom.objective_ids(70_967) |> Enum.sort() == [19_143, 19_174]
       assert CombatTrainingRoom.objective_ids(70_975) |> Enum.sort() == [19_170, 19_172]
       assert CombatTrainingRoom.objective_ids(71_386) |> Enum.sort() == [19_307, 19_308]
+
+      # The Dominion rooms' creatures (TargetGroups 14055, 14052 and 14082).
+      assert CombatTrainingRoom.objective_ids(70_966) |> Enum.sort() == [19_176, 19_178]
+      assert CombatTrainingRoom.objective_ids(70_968) |> Enum.sort() == [19_138, 19_168]
+      assert CombatTrainingRoom.objective_ids(71_382) |> Enum.sort() == [19_304, 19_306]
+    end
+
+    test "the Support Training quests are those with an objective in the map" do
+      assert CombatTrainingRoom.quests() |> Enum.sort() ==
+               [10_037, 10_043, 10_069, 10_070, 10_071, 10_072, 10_073, 10_074]
+    end
+
+    test "a position is in the room of its nearest WorldLocation2" do
+      assert CombatTrainingRoom.room_zone({199.9, -118.0, -242.8}) == 4821
+      assert CombatTrainingRoom.room_zone({-282.0, -118.0, -242.8}) == 4819
+      assert CombatTrainingRoom.room_zone({200.4, -118.0, 445.8}) == 4822
+      assert CombatTrainingRoom.room_zone({-282.2, -118.0, 445.9}) == 4820
+    end
+  end
+
+  describe "every objective of the map has its units in its room" do
+    # Each ActivateEntity objective of the Support Training quests: the units of its TargetGroup
+    # that the instance places inside the objective's own WorldLocation2, at least its count
+    # (the room's script credits one per heal or taunt, and an audit reads a count as that many units).
+    setup do
+      spawns = Data.for_world(3406)["spawns"]
+
+      objectives =
+        for quest_id <- CombatTrainingRoom.quests(),
+            {:ok, info} <- [Quest.Info.get(quest_id)],
+            o <- info.objectives,
+            o.type == 5 and o.target_group != 0,
+            do: o
+
+      {:ok, spawns: spawns, objectives: objectives}
+    end
+
+    test "the twelve objectives are found", %{objectives: objectives} do
+      assert length(objectives) == 12
+    end
+
+    test "each has as many units of its TargetGroup in its place as its count", %{spawns: spawns, objectives: objectives} do
+      for o <- objectives do
+        places =
+          for id <- o.locations, {:ok, l} <- [BezgelorData.Store.get_world_location(id)], l.worldId == 3406, do: l
+
+        in_place =
+          Enum.count(spawns, fn s ->
+            [x, _y, z] = s["position"]
+
+            o.target_group in Quest.Relations.target_groups(s["creature_id"]) and
+              Enum.any?(places, fn l -> :math.sqrt((l.position0 - x) ** 2 + (l.position2 - z) ** 2) <= l.radius end)
+          end)
+
+        assert in_place >= o.count,
+               "objective #{o.id} (quest #{o.quest_id}) needs #{o.count} units of TargetGroup #{o.target_group}, the room has #{in_place}"
+      end
+    end
+
+    test "the Dominion teleporters lead in, each to its room" do
+      assert {:ok, %{direction: :enter, world_id: 3406, dialog: false}} = Instances.portal(71_122)
+      assert {:ok, %{direction: :enter, world_id: 3406, dialog: false}} = Instances.portal(71_103)
+      doc = Data.for_world(3406)
+      assert Data.validate(doc) == []
+      assert %{position: {_, _, z}, world_location_id: 50_338} = Data.start(doc, 71_122)
+      assert_in_delta z, 445.79, 0.01
+      assert %{world_location_id: 50_335} = Data.start(doc, 71_103)
     end
   end
 
@@ -77,8 +145,8 @@ defmodule BezgelorWorld.CombatTrainingRoomTest do
           scripts: [
             {:map, :all, CombatTrainingRoom, nil},
             {:map, :all, Spawner, nil},
-            {:creature, [70_967], Healing, nil},
-            {:creature, [70_975, 71_386], Tanking, nil}
+            {:creature, [70_966, 70_967], Healing, nil},
+            {:creature, [70_968, 70_975, 71_382, 71_386], Tanking, nil}
           ]
         )
 
@@ -106,6 +174,44 @@ defmodule BezgelorWorld.CombatTrainingRoomTest do
       MemoryStore.save_quest(7701, quest(10_043, [0, 0]))
       enter(zone, connection(), position: {199.9, -118.0, -242.8}, character: %{level: 6})
       assert %{quest_id: 10_043, index: 0, completed: 1} = objective_update()
+    end
+
+    test "arriving in the Dominion rooms enters WorldZones 4822 and 4820", %{zone: zone} do
+      # "Support Training: Healing" (10073): 19175 is EnterZone 4822.
+      MemoryStore.save_quest(7701, quest(10_073, [0, 0]))
+      enter(zone, connection(), position: {199.9, -118.0, 445.8}, character: %{level: 6})
+      assert %{quest_id: 10_073, index: 0, completed: 1} = objective_update()
+    end
+
+    test "M.A.C. of the Dominion Healing room is healed to full four times: the objective is done", %{zone: zone} do
+      MemoryStore.save_quest(7701, quest(10_073, [1, 0]))
+      enter(zone, connection(), position: {195.0, -118.0, 446.0}, character: %{level: 6})
+      :ok = trigger(zone, "Spawner", :on_signal, [:spawn, {70_966, {205.0, -118.0, 446.0}}])
+
+      for n <- 1..4 do
+        assert eventually(
+                 fn ->
+                   case creatures_of(zone, 70_966, {205.0, -118.0, 446.0}, 20.0) do
+                     [mac] -> mac.entity.health < mac.entity.max_health * 0.3
+                     _ -> false
+                   end
+                 end,
+                 3_000
+               )
+
+        :ok = trigger(zone, "Spawner", :on_signal, [:heal_to_full, 70_966])
+        assert %{quest_id: 10_073, index: 1, completed: ^n} = objective_update()
+      end
+    end
+
+    test "a Dominion Holo-Assailant hit credits the taunt objective of the Dominion quests", %{zone: zone} do
+      MemoryStore.save_quest(7701, quest(10_037, [1, 0, 0]))
+      player = enter(zone, connection(), position: {-270.0, -118.0, 446.0}, character: %{level: 6})
+      :ok = trigger(zone, "Spawner", :on_signal, [:spawn, {70_968, {-256.0, -118.0, 446.0}}])
+      [assailant] = creatures_of(zone, 70_968, {-256.0, -118.0, 446.0}, 20.0) |> Enum.map(& &1.entity.guid)
+
+      damage(zone, assailant, player, 5)
+      assert %{quest_id: 10_037, index: 1, completed: 1} = objective_update()
     end
 
     test "a Holo-Assailant hit credits the taunt objective once, then again after it forgot", %{zone: zone} do

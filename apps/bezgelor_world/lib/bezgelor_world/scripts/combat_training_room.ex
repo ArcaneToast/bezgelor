@@ -1,13 +1,16 @@
 defmodule BezgelorWorld.Scripts.CombatTrainingRoom do
   @moduledoc """
   The Combat Training Room (world 3406, `combat-training-room.json`): the
-  instanced map the four "Support Training" quests of Algoroc send the player
-  to (#103). Nothing in the client tables or NexusForever says how the
+  instanced map the "Support Training" quests send the player to (#103): two
+  rooms for the Exile teleporters of Algoroc (WorldZones 4821 Healing, 4819
+  Tanking) and two for the Dominion teleporters of Deradune (4822 Healing,
+  4820 Tanking). Nothing in the client tables or NexusForever says how the
   training targets behave (the retail scripts are server side), so this is a
   designed script (docs/design/designed-values.md, "Combat Training Room"):
 
-    * arriving in a room counts as entering its WorldZone (4821 Healing, 4819
-      Tanking): the EnterZone objectives of the quests;
+    * arriving in a room counts as entering its WorldZone (the one of the
+      nearest WorldLocation2 of the map): the EnterZone objectives of the
+      quests;
     * M.A.C. (`BezgelorWorld.Scripts.CombatTrainingRoom.Healing`) stands hurt;
       when he is healed to full, everybody in the room gets credit for the
       healing objectives and he is hurt again;
@@ -22,20 +25,78 @@ defmodule BezgelorWorld.Scripts.CombatTrainingRoom do
 
   require Logger
 
-  # WorldZones: the Healing room and the Tanking room (positive x is Healing).
-  @healing_zone 4821
-  @tanking_zone 4819
+  alias BezgelorData.Store
+  alias BezgelorWorld.Quest.{Info, Relations}
+
+  @world 3406
   @enter_zone 17
+  @activate_entity 5
+  @objective_keys [
+    :objective0,
+    :objective01,
+    :objective02,
+    :objective03,
+    :objective04,
+    :objective05
+  ]
+  @indicator_keys [
+    :worldLocationsIdIndicator00,
+    :worldLocationsIdIndicator01,
+    :worldLocationsIdIndicator02,
+    :worldLocationsIdIndicator03
+  ]
+
+  # M.A.C. (healing) and the Holo-Assailants (tanking), one creature row per
+  # faction and colour: the Exile rooms' 70967, 70975 and 71386, the Dominion
+  # rooms' 70966, 70968 and 71382.
+  @healers [70_966, 70_967]
+  @tankers [70_968, 70_975, 71_382, 71_386]
 
   @doc """
   The training dummies (M.A.C. of the healing rooms, the Holo-Assailants of the
   tanking rooms). Their objectives are credited by this script alone: talking to
   or pressing F on one doesn't count as healing or taunting it.
   """
-  def dummies, do: [70_966, 70_967, 70_968, 70_975, 71_382, 71_386]
+  def dummies, do: @healers ++ @tankers
 
-  @doc "The Support Training quests."
-  def quests, do: [10043, 10072, 10070, 10071]
+  @doc """
+  The Support Training quests: those with an objective whose map marker lies in
+  the training map.
+  """
+  @spec quests() :: [non_neg_integer()]
+  def quests do
+    key = {__MODULE__, :quests}
+
+    case :persistent_term.get(key, nil) do
+      nil ->
+        quests =
+          for quest <- Store.list(:quests),
+              Enum.any?(@objective_keys, &objective_in_room?(Map.get(quest, &1, 0))),
+              do: quest.id
+
+        # Cached only once the data is loaded.
+        if quests != [], do: :persistent_term.put(key, quests)
+        quests
+
+      quests ->
+        quests
+    end
+  end
+
+  defp objective_in_room?(0), do: false
+
+  defp objective_in_room?(id) do
+    case Store.get_quest_objective(id) do
+      {:ok, o} -> in_room?(Enum.map(@indicator_keys, &Map.get(o, &1, 0)))
+      :error -> false
+    end
+  end
+
+  defp in_room?(locations) do
+    Enum.any?(locations, fn id ->
+      match?({:ok, %{worldId: @world}}, Store.get_world_location(id))
+    end)
+  end
 
   @doc """
   QuestObjective ids of the Support Training quests that are about
@@ -43,13 +104,28 @@ defmodule BezgelorWorld.Scripts.CombatTrainingRoom do
   """
   @spec objective_ids(non_neg_integer()) :: [non_neg_integer()]
   def objective_ids(creature_id) do
-    groups = BezgelorWorld.Quest.Relations.target_groups(creature_id)
+    groups = Relations.target_groups(creature_id)
 
     for quest_id <- quests(),
-        {:ok, info} <- [BezgelorWorld.Quest.Info.get(quest_id)],
+        {:ok, info} <- [Info.get(quest_id)],
         o <- info.objectives,
-        o.type == 5 and o.target_group in groups,
+        o.type == @activate_entity and o.target_group in groups and in_room?(o.locations),
         do: o.id
+  end
+
+  @doc """
+  The WorldZone of the room a position in the training map is in: the one of
+  the map's nearest WorldLocation2 (the rooms are hundreds of units apart).
+  """
+  @spec room_zone({number(), number(), number()}) :: non_neg_integer() | nil
+  def room_zone({x, _y, z}) do
+    case Store.get_world_locations_for_world(@world) do
+      [] ->
+        nil
+
+      locations ->
+        Enum.min_by(locations, &((&1.position0 - x) ** 2 + (&1.position2 - z) ** 2)).worldZoneId
+    end
   end
 
   @doc "Credit actions for `players` (unit ids) on the objectives about `creature_id`."
@@ -65,9 +141,11 @@ defmodule BezgelorWorld.Scripts.CombatTrainingRoom do
   end
 
   @impl true
-  def on_add_to_map(%{type: :player, guid: guid, position: {x, _y, _z}}, _ctx) do
-    zone = if x > 0, do: @healing_zone, else: @tanking_zone
-    [{:quest_objective, guid, @enter_zone, zone, 1}]
+  def on_add_to_map(%{type: :player, guid: guid, position: position}, _ctx) do
+    case room_zone(position) do
+      nil -> :ok
+      zone -> [{:quest_objective, guid, @enter_zone, zone, 1}]
+    end
   end
 
   def on_add_to_map(_entity, _ctx), do: :ok
@@ -75,11 +153,11 @@ end
 
 defmodule BezgelorWorld.Scripts.CombatTrainingRoom.Healing do
   @moduledoc """
-  M.A.C. of the Healing room (Creature2 70967): hurt to #{25}% of his health,
-  checked every second; healed to full, the players within 80 units get the
+  M.A.C. of the Healing rooms (Creature2 70967 Exile, 70966 Dominion): hurt to
+  #{25}% of his health, checked every second; healed to full, the players within 80 units get the
   healing objectives and he is hurt again.
   """
-  use BezgelorWorld.Script, creature: [70_967]
+  use BezgelorWorld.Script, creature: [70_966, 70_967]
 
   alias BezgelorWorld.Script.Context
   alias BezgelorWorld.Scripts.CombatTrainingRoom
@@ -100,10 +178,11 @@ defmodule BezgelorWorld.Scripts.CombatTrainingRoom.Healing do
   @impl true
   def on_timer(:check, _data, ctx) do
     case Context.owner(ctx) do
-      %{alive?: true, health_pct: pct, position: position} when pct >= 99.5 ->
+      %{alive?: true, health_pct: pct, position: position, creature_id: creature_id}
+      when pct >= 99.5 ->
         players = for p <- Context.players_in_range(ctx, position, @room_range), do: p.guid
 
-        CombatTrainingRoom.credit(players, 70_967) ++
+        CombatTrainingRoom.credit(players, creature_id) ++
           [{:set_health, :self, {:pct, @hurt_pct}}, {:timer, :check, @check_ms}]
 
       _ ->
@@ -116,12 +195,13 @@ end
 
 defmodule BezgelorWorld.Scripts.CombatTrainingRoom.Tanking do
   @moduledoc """
-  The Holo-Assailants of the Tanking room (Creature2 70975 blue, 71386 red):
+  The Holo-Assailants of the Tanking rooms (Creature2 70975 blue and 71386 red
+  of the Exile room, 70968 blue and 71382 red of the Dominion room):
   a player's first hit or threat credits the taunt objectives; 2.5 s later the
   assailant forgets its attackers (and is at full health) so that it can be
   taunted again.
   """
-  use BezgelorWorld.Script, creature: [70_975, 71_386]
+  use BezgelorWorld.Script, creature: [70_968, 70_975, 71_382, 71_386]
 
   alias BezgelorWorld.Script.Context
   alias BezgelorWorld.Scripts.CombatTrainingRoom

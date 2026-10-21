@@ -2163,9 +2163,12 @@ and why.
 - **Placed givers offer their quests**, so the tool repeats until nothing new
   is placed (a placed Safety Avatar offers "A Taste of Augmentation", whose
   receiver is placed in turn). Status: designed.
-- **The Combat Training Room's creatures (M.A.C. 70967, Holo-Assailants 70975
-  and 71386) are not placed in the open world**: they belong to the instance
-  (see "Combat Training Room (#103)"). Status: designed.
+- **The Combat Training Room's creatures (M.A.C. 70966 and 70967,
+  Holo-Assailants 70968, 70975, 71382 and 71386) are not placed in the open
+  world**: they belong to the instance (see "Combat Training Room (#103)").
+  The Dominion three had been missing from the list, and the tool put them
+  around Bloodfire Village's quest giver 70963 (three units, for Support
+  Training 10037 and 10073). Status: designed.
 - **Two spawns of one creature at one spot are one too many** (2026-10-14,
   the Field Assignment Terminal report): at load `Zone.Creatures` drops a
   designed spawn that lands within 1 m of a spawn of the same creature the
@@ -2237,6 +2240,23 @@ script.
   Status: designed (the dialog and the group rule are guesses).
 - **Group size 5, no lockout.** Basis: a micro instance's default. Status:
   designed.
+- **Four rooms, two per faction.** WorldZones 4819 Tanking and 4821 Healing are
+  the Exile rooms (teleporters 71124 and 71123, Algoroc); 4820 Tanking and 4822
+  Healing are the Dominion rooms (teleporters 71103, instance portal 232, and
+  71122, instance portal 233, in Deradune beside the givers 70963 and 71110;
+  the objectives' markers 50568/50569 and 50255 and their QuestDirections lie
+  in them). The rooms have the same layout, 688 units apart along z. The
+  Dominion Tanking teleporter 71103 has no object spawn in the world database,
+  so nothing yet stands in Deradune to use it (Support Training 10037 and 10069
+  cannot be started from there). Status: designed; the missing teleporter is a
+  gap in the captured data.
+- **Each room holds as many units of an objective's TargetGroup as the
+  objective's count** (M.A.C. four, each Holo-Assailant colour three), which is
+  what the coverage audit reads an activation count as (one unit per
+  activation). The script credits a heal or taunt of any of them. Basis: none
+  for retail (the retail scripts are server side); the extra units stand a few
+  units from the first, in the objective's WorldLocation2. Status: designed,
+  provenance guess on every unit.
 - **The way out is Creature2 70970 ("Teleporter to Combat Training Room",
   no portal row), standing 4 units from the arrival marker** in each room.
   Basis: it is the only other teleporter creature of the room; the position is
@@ -2260,6 +2280,9 @@ script.
   as well as ClientZoneChange does. Status: designed.
 - **Not driven:** the headless day-one bot has no support actions, so it
   stops at these objectives; the quests are playable by hand.
+- **The Support Training quests are those with an objective whose map marker
+  lies in the map** (no list of quest ids), and arrival credits the WorldZone of
+  the map's WorldLocation2 nearest to the player.
 
 - **The Holo-Assailants never hit back** (`{:auto_attack, :self, false}`): a
   level 50 target killed level 8 players who hit it in the first headless
@@ -2270,8 +2293,9 @@ script.
 - **The headless bot's support actions** (test support only): the Tanking room
   is done by hitting the dummies until the objective moves (a hit is a taunt
   for the script); the Healing room only by classes whose slotted abilities
-  have a Heal effect (Esper, Medic, Spellslinger at level 6). The Celestion
-  rooms (WorldZones 4820, 4822) are left alone (#158).
+  have a Heal effect (Esper, Medic, Spellslinger at level 6). The Dominion
+  rooms (WorldZones 4820, 4822) are built but the bot is not taught them
+  (#158).
 
 
 ## Paths

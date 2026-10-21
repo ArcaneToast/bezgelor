@@ -1,6 +1,6 @@
 {
  "schema": "bezgelor.instance.v2",
- "generated_by": "hand-written for #103 (Support Training quests), from the client tables: World 3406 Map/CombatRolesTraining, WorldZone 4818-4821, WorldLocation2 50254 50336 50337 50571 50572, Creature2 70967 70970 70975 71123 71124 71386, InstancePortal 230 231",
+ "generated_by": "hand-written for #103 (Support Training quests), from the client tables: World 3406 Map/CombatRolesTraining, WorldZone 4818-4822, WorldLocation2 50254 50255 50335 50336 50337 50338 50568 50569 50571 50572, Creature2 70966 70967 70968 70970 70975 71103 71122 71123 71124 71382 71386, InstancePortal 230 231 232 233",
  "slug": "combat-training-room",
  "name": "Combat Training Room",
  "kind": "micro",
@@ -16,7 +16,9 @@
  "zone_ids": [
   4818,
   4819,
-  4821
+  4820,
+  4821,
+  4822
  ],
  "public_event_ids": [],
  "group_size": {
@@ -61,6 +63,31 @@
    "provenance": "derived"
   },
   {
+   "kind": "open_world_portal",
+   "label": "Teleporter to Combat Training Room (Healing), Lightreach Mission and Bloodfire Village",
+   "world_id": 22,
+   "creature_id": 71122,
+   "instance_portal_id": 233,
+   "position": [
+    -5638.169,
+    -981.846,
+    -873.279
+   ],
+   "dialog": false,
+   "basis": "Creature2 71122 'Combat Training Room Teleporter - Dominion Healing' (instancePortalId 233), object spawns at (-5638, -982, -873) and (-2605, -781, -3484) in the NexusForever world database, beside the M.A.C. quest givers 70963 and 71110; no game mode dialog (guess: as the Exile teleporters)",
+   "provenance": "derived"
+  },
+  {
+   "kind": "open_world_portal",
+   "label": "Teleporter to Combat Training Room (Tanking), Lightreach Mission and Bloodfire Village",
+   "world_id": 22,
+   "creature_id": 71103,
+   "instance_portal_id": 232,
+   "dialog": false,
+   "basis": "Creature2 71103 'Combat Training Room Teleporter - Dominion Tanking' (instancePortalId 232); the world database has no object spawn of it, so no position (the Exile pair stands 10 units apart); no game mode dialog (guess)",
+   "provenance": "derived"
+  },
+  {
    "kind": "start",
    "label": "Healing room",
    "for_portal": 71123,
@@ -89,6 +116,34 @@
    "provenance": "derived"
   },
   {
+   "kind": "start",
+   "label": "Dominion Healing room",
+   "for_portal": 71122,
+   "position": [
+    199.897,
+    -118.071,
+    445.791
+   ],
+   "yaw": 0,
+   "world_location_id": 50338,
+   "basis": "WorldZone 4822's exit location WorldLocation2 50338 (the room's teleporter)",
+   "provenance": "derived"
+  },
+  {
+   "kind": "start",
+   "label": "Dominion Tanking room",
+   "for_portal": 71103,
+   "position": [
+    -282.182,
+    -118.071,
+    445.852
+   ],
+   "yaw": 0,
+   "world_location_id": 50335,
+   "basis": "WorldZone 4820's exit location WorldLocation2 50335 (the room's teleporter)",
+   "provenance": "derived"
+  },
+  {
    "kind": "exit_portal",
    "label": "Teleporter out of the Healing room",
    "world_id": 3406,
@@ -113,6 +168,32 @@
    ],
    "basis": "as above, WorldZone 4819's exit location 50336",
    "provenance": "guess"
+  },
+  {
+   "kind": "exit_portal",
+   "label": "Teleporter out of the Dominion Healing room",
+   "world_id": 3406,
+   "creature_id": 70970,
+   "position": [
+    199.897,
+    -118.071,
+    449.791
+   ],
+   "basis": "as above, WorldZone 4822's exit location 50338",
+   "provenance": "guess"
+  },
+  {
+   "kind": "exit_portal",
+   "label": "Teleporter out of the Dominion Tanking room",
+   "world_id": 3406,
+   "creature_id": 70970,
+   "position": [
+    -282.182,
+    -118.071,
+    449.852
+   ],
+   "basis": "as above, WorldZone 4820's exit location 50335",
+   "provenance": "guess"
   }
  ],
  "spawns": [
@@ -128,7 +209,7 @@
    "yaw": 90,
    "role": "helper",
    "display_info": 37571,
-   "basis": "Creature2 70967 'M.A.C. - Healing Training - Exile', the healing quests' TargetGroup 14053; WorldLocation2 50254 (the objective's place, centre 199.7/-242.9, radius 57) is the whole room, so it stands 15 units from the arrival",
+   "basis": "Creature2 70967 'M.A.C. - Healing Training - Exile', the healing quests' TargetGroup 14053; WorldLocation2 50254 (the objective's place, centre 199.7/-242.9, radius 57) is the whole room, so it stands 15 units from the arrival; three more stand a few units from it (mac-healing-2 to -4), so that the objective's count of 4 has four units to heal",
    "faction1": 171,
    "faction2": 171,
    "provenance": "guess"
@@ -206,6 +287,269 @@
    "provenance": "guess"
   },
   {
+   "id": "mac-healing-2",
+   "label": "M.A.C. (healing target)",
+   "creature_id": 70967,
+   "position": [
+    214.9,
+    -118.071,
+    -248.872
+   ],
+   "yaw": 90,
+   "role": "helper",
+   "basis": "Creature2 70967, the healing quests' TargetGroup; the objective says to heal M.A.C. to full health 4 times, and an activation count is read as that many units, so four stand east of the arrival (WorldLocation2 50337, WorldZone 4821), a few units apart; the room's script credits a heal of any of them and hurts each again",
+   "display_info": 37571,
+   "faction1": 171,
+   "faction2": 171,
+   "provenance": "guess"
+  },
+  {
+   "id": "mac-healing-3",
+   "label": "M.A.C. (healing target)",
+   "creature_id": 70967,
+   "position": [
+    214.9,
+    -118.071,
+    -236.872
+   ],
+   "yaw": 90,
+   "role": "helper",
+   "basis": "Creature2 70967, the healing quests' TargetGroup; the objective says to heal M.A.C. to full health 4 times, and an activation count is read as that many units, so four stand east of the arrival (WorldLocation2 50337, WorldZone 4821), a few units apart; the room's script credits a heal of any of them and hurts each again",
+   "display_info": 37571,
+   "faction1": 171,
+   "faction2": 171,
+   "provenance": "guess"
+  },
+  {
+   "id": "mac-healing-4",
+   "label": "M.A.C. (healing target)",
+   "creature_id": 70967,
+   "position": [
+    220.9,
+    -118.071,
+    -242.872
+   ],
+   "yaw": 90,
+   "role": "helper",
+   "basis": "Creature2 70967, the healing quests' TargetGroup; the objective says to heal M.A.C. to full health 4 times, and an activation count is read as that many units, so four stand east of the arrival (WorldLocation2 50337, WorldZone 4821), a few units apart; the room's script credits a heal of any of them and hurts each again",
+   "display_info": 37571,
+   "faction1": 171,
+   "faction2": 171,
+   "provenance": "guess"
+  },
+  {
+   "id": "mac-dominion-1",
+   "label": "M.A.C. (healing target, Dominion)",
+   "creature_id": 70966,
+   "position": [
+    214.907,
+    -118.071,
+    445.791
+   ],
+   "yaw": 90,
+   "role": "helper",
+   "basis": "Creature2 70966, the healing quests' TargetGroup; the objective says to heal M.A.C. to full health 4 times, and an activation count is read as that many units, so four stand east of the arrival (WorldLocation2 50338, WorldZone 4822), a few units apart; the room's script credits a heal of any of them and hurts each again",
+   "display_info": 37571,
+   "faction1": 170,
+   "faction2": 170,
+   "provenance": "guess"
+  },
+  {
+   "id": "mac-dominion-2",
+   "label": "M.A.C. (healing target, Dominion)",
+   "creature_id": 70966,
+   "position": [
+    214.907,
+    -118.071,
+    439.791
+   ],
+   "yaw": 90,
+   "role": "helper",
+   "basis": "Creature2 70966, the healing quests' TargetGroup; the objective says to heal M.A.C. to full health 4 times, and an activation count is read as that many units, so four stand east of the arrival (WorldLocation2 50338, WorldZone 4822), a few units apart; the room's script credits a heal of any of them and hurts each again",
+   "display_info": 37571,
+   "faction1": 170,
+   "faction2": 170,
+   "provenance": "guess"
+  },
+  {
+   "id": "mac-dominion-3",
+   "label": "M.A.C. (healing target, Dominion)",
+   "creature_id": 70966,
+   "position": [
+    214.907,
+    -118.071,
+    451.791
+   ],
+   "yaw": 90,
+   "role": "helper",
+   "basis": "Creature2 70966, the healing quests' TargetGroup; the objective says to heal M.A.C. to full health 4 times, and an activation count is read as that many units, so four stand east of the arrival (WorldLocation2 50338, WorldZone 4822), a few units apart; the room's script credits a heal of any of them and hurts each again",
+   "display_info": 37571,
+   "faction1": 170,
+   "faction2": 170,
+   "provenance": "guess"
+  },
+  {
+   "id": "mac-dominion-4",
+   "label": "M.A.C. (healing target, Dominion)",
+   "creature_id": 70966,
+   "position": [
+    220.907,
+    -118.071,
+    445.791
+   ],
+   "yaw": 90,
+   "role": "helper",
+   "basis": "Creature2 70966, the healing quests' TargetGroup; the objective says to heal M.A.C. to full health 4 times, and an activation count is read as that many units, so four stand east of the arrival (WorldLocation2 50338, WorldZone 4822), a few units apart; the room's script credits a heal of any of them and hurts each again",
+   "display_info": 37571,
+   "faction1": 170,
+   "faction2": 170,
+   "provenance": "guess"
+  },
+  {
+   "id": "holo-blue-3",
+   "label": "Holo-Assailant (blue, taunt)",
+   "creature_id": 70975,
+   "position": [
+    -248.258,
+    -118.78,
+    -243.539
+   ],
+   "yaw": 90,
+   "role": "helper",
+   "level": 50,
+   "basis": "Creature2 70975, the tanking quests' TargetGroup 14054; WorldLocation2 50571 (WorldZone 4819) is the objective's place; two stand 6 units either side of its centre, the third 8 units behind them away from the arrival, so that the objective's count of 3 has 3 units; level 50 so that it outlasts a level 6 player's hits",
+   "display_info": 25687,
+   "faction1": 170,
+   "faction2": 170,
+   "provenance": "guess"
+  },
+  {
+   "id": "holo-red-3",
+   "label": "Tenacious Holo-Assailant (red, draw attention)",
+   "creature_id": 71386,
+   "position": [
+    -316.723,
+    -118.78,
+    -243.031
+   ],
+   "yaw": 270,
+   "role": "helper",
+   "level": 50,
+   "basis": "Creature2 71386, the tanking quests' TargetGroup 14085; WorldLocation2 50572 (WorldZone 4819) is the objective's place; two stand 6 units either side of its centre, the third 8 units behind them away from the arrival, so that the objective's count of 3 has 3 units; level 50 so that it outlasts a level 6 player's hits",
+   "display_info": 30639,
+   "faction1": 170,
+   "faction2": 170,
+   "provenance": "guess"
+  },
+  {
+   "id": "holo-blue-dominion-1",
+   "label": "Holo-Assailant (blue, taunt, Dominion)",
+   "creature_id": 70968,
+   "position": [
+    -255.862,
+    -118.78,
+    439.579
+   ],
+   "yaw": 90,
+   "role": "helper",
+   "level": 50,
+   "basis": "Creature2 70968, the Dominion tanking quests' TargetGroup 14052; WorldLocation2 50568 (WorldZone 4820) is the objective's place; two stand 6 units either side of its centre, the third 8 units behind them away from the arrival, so that the objective's count of 3 has 3 units; level 50 so that it outlasts a level 6 player's hits",
+   "display_info": 27174,
+   "faction1": 171,
+   "faction2": 171,
+   "provenance": "guess"
+  },
+  {
+   "id": "holo-blue-dominion-2",
+   "label": "Holo-Assailant (blue, taunt, Dominion)",
+   "creature_id": 70968,
+   "position": [
+    -255.862,
+    -118.78,
+    451.579
+   ],
+   "yaw": 90,
+   "role": "helper",
+   "level": 50,
+   "basis": "Creature2 70968, the Dominion tanking quests' TargetGroup 14052; WorldLocation2 50568 (WorldZone 4820) is the objective's place; two stand 6 units either side of its centre, the third 8 units behind them away from the arrival, so that the objective's count of 3 has 3 units; level 50 so that it outlasts a level 6 player's hits",
+   "display_info": 27174,
+   "faction1": 171,
+   "faction2": 171,
+   "provenance": "guess"
+  },
+  {
+   "id": "holo-blue-dominion-3",
+   "label": "Holo-Assailant (blue, taunt, Dominion)",
+   "creature_id": 70968,
+   "position": [
+    -247.862,
+    -118.78,
+    445.579
+   ],
+   "yaw": 90,
+   "role": "helper",
+   "level": 50,
+   "basis": "Creature2 70968, the Dominion tanking quests' TargetGroup 14052; WorldLocation2 50568 (WorldZone 4820) is the objective's place; two stand 6 units either side of its centre, the third 8 units behind them away from the arrival, so that the objective's count of 3 has 3 units; level 50 so that it outlasts a level 6 player's hits",
+   "display_info": 27174,
+   "faction1": 171,
+   "faction2": 171,
+   "provenance": "guess"
+  },
+  {
+   "id": "holo-red-dominion-1",
+   "label": "Tenacious Holo-Assailant (red, draw attention, Dominion)",
+   "creature_id": 71382,
+   "position": [
+    -308.458,
+    -118.78,
+    439.346
+   ],
+   "yaw": 270,
+   "role": "helper",
+   "level": 50,
+   "basis": "Creature2 71382, the Dominion tanking quests' TargetGroup 14082; WorldLocation2 50569 (WorldZone 4820) is the objective's place; two stand 6 units either side of its centre, the third 8 units behind them away from the arrival, so that the objective's count of 3 has 3 units; level 50 so that it outlasts a level 6 player's hits",
+   "display_info": 30648,
+   "faction1": 171,
+   "faction2": 171,
+   "provenance": "guess"
+  },
+  {
+   "id": "holo-red-dominion-2",
+   "label": "Tenacious Holo-Assailant (red, draw attention, Dominion)",
+   "creature_id": 71382,
+   "position": [
+    -308.458,
+    -118.78,
+    451.346
+   ],
+   "yaw": 270,
+   "role": "helper",
+   "level": 50,
+   "basis": "Creature2 71382, the Dominion tanking quests' TargetGroup 14082; WorldLocation2 50569 (WorldZone 4820) is the objective's place; two stand 6 units either side of its centre, the third 8 units behind them away from the arrival, so that the objective's count of 3 has 3 units; level 50 so that it outlasts a level 6 player's hits",
+   "display_info": 30648,
+   "faction1": 171,
+   "faction2": 171,
+   "provenance": "guess"
+  },
+  {
+   "id": "holo-red-dominion-3",
+   "label": "Tenacious Holo-Assailant (red, draw attention, Dominion)",
+   "creature_id": 71382,
+   "position": [
+    -316.458,
+    -118.78,
+    445.346
+   ],
+   "yaw": 270,
+   "role": "helper",
+   "level": 50,
+   "basis": "Creature2 71382, the Dominion tanking quests' TargetGroup 14082; WorldLocation2 50569 (WorldZone 4820) is the objective's place; two stand 6 units either side of its centre, the third 8 units behind them away from the arrival, so that the objective's count of 3 has 3 units; level 50 so that it outlasts a level 6 player's hits",
+   "display_info": 30648,
+   "faction1": 171,
+   "faction2": 171,
+   "provenance": "guess"
+  },
+  {
    "id": "exit-healing",
    "label": "Exit teleporter, Healing room",
    "creature_id": 70970,
@@ -230,6 +574,40 @@
     -282.047,
     -118.071,
     -238.814
+   ],
+   "yaw": 0,
+   "role": "portal",
+   "basis": "see the exit_portal entrance",
+   "display_info": 30081,
+   "faction1": 219,
+   "faction2": 219,
+   "provenance": "guess"
+  },
+  {
+   "id": "exit-healing-dominion",
+   "label": "Exit teleporter, Healing room (Dominion)",
+   "creature_id": 70970,
+   "position": [
+    199.897,
+    -118.071,
+    449.791
+   ],
+   "yaw": 0,
+   "role": "portal",
+   "basis": "see the exit_portal entrance",
+   "display_info": 30081,
+   "faction1": 219,
+   "faction2": 219,
+   "provenance": "guess"
+  },
+  {
+   "id": "exit-tanking-dominion",
+   "label": "Exit teleporter, Tanking room (Dominion)",
+   "creature_id": 70970,
+   "position": [
+    -282.182,
+    -118.071,
+    449.852
    ],
    "yaw": 0,
    "role": "portal",
