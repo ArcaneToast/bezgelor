@@ -30,6 +30,13 @@ items, money and levels, switch the death rules for the whole server, close othe
 the store. If you run the development setup for friends, set `gm_commands_for_all: false` in `config/dev.exs`,
 or run a release instead (see [Running your own server](README.md#development-or-a-release)).
 
+**A release refuses to start with the switch on.** Outside the development and test setups the world server
+checks the switch at boot and stops with an error that names `gm_commands_for_all` if it is true, so a public
+server cannot be started with everyone an administrator by mistake. Remove the setting to fix it. For a private
+test server where that is what you want, set the environment variable `BEZGELOR_ALLOW_GM_FOR_ALL=1`: the server
+then starts and logs a warning at every boot. In the development setup it starts and logs one line saying that
+everyone has admin commands.
+
 To give one account the permission, give it a role that carries `characters.teleport`. Of the roles the database
 is seeded with, **Admin** and **Super Admin** carry it; **Moderator** and **Player** do not.
 

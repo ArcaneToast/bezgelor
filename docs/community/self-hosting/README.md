@@ -125,7 +125,8 @@ the browser, and every account can use the admin commands (`gm_commands_for_all:
 That is right for trying Bezgelor yourself and wrong for a server strangers play on.
 
 For a server other people use, build a release (`mix release`, production settings). In a release the admin
-switch is off; it reads its secrets from the environment and refuses to start without the ones it needs: `DATABASE_URL`,
+switch is off, and the world server refuses to start if it is turned on (a private test server can set
+`BEZGELOR_ALLOW_GM_FOR_ALL=1` to allow it; see [admin commands](admin-commands.md)); it reads its secrets from the environment and refuses to start without the ones it needs: `DATABASE_URL`,
 `SECRET_KEY_BASE`, `CLOAK_KEY`, `PHX_HOST`, `WORLD_PUBLIC_ADDRESS` and `RESEND_API_KEY`.
 [deploy/env.example](../../../deploy/env.example) lists every setting. The release carries no client data: copy
 your extracted folder to the server and point `BEZGELOR_DATA_DIR` at it. The

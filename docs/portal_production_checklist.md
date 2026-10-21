@@ -78,6 +78,10 @@ OTEL_SERVICE_NAME=bezgelor_portal
 - [ ] Ensure HTTPS is configured (reverse proxy or direct)
 - [ ] Review CORS settings if API is cross-origin
 
+- [ ] Admin commands: `gm_commands_for_all` must not be set (it makes every account an administrator). The
+      world server refuses to start with it on outside dev and test; `BEZGELOR_ALLOW_GM_FOR_ALL=1`
+      overrides that for a private test server only, so make sure it is not in the env file.
+
 ### Phoenix
 - [ ] Set `PHX_HOST` to production domain
 - [ ] Disable `dev_routes` (automatic in prod)

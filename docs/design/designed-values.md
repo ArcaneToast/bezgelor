@@ -7745,3 +7745,8 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   nothing (the boost's MountSpeedMultiplier would not move it anyway). Where: `SpeedPads.moved/5`. Status:
   designed.
 - **Feature switch:** `config :bezgelor_world, :speed_pads, false` turns every pad off. Status: designed.
+- **A server outside dev and test refuses to start with `gm_commands_for_all` on.** Everyone being an
+  administrator is a development convenience; a public server with it on is a mistake, so the boot stops with an
+  error naming the setting. `BEZGELOR_ALLOW_GM_FOR_ALL=1` allows it for a private test server and logs a warning
+  at every boot; dev logs one info line. Where: `BezgelorWorld.GmGuard`, called from `BezgelorWorld.Application`.
+  Status: designed.
