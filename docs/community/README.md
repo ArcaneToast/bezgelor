@@ -37,3 +37,5 @@ have not opened issues or pull requests anywhere ourselves.
 - [test-reports/](test-reports/README.md): published, reproducible test runs.
 - [how-we-work.md](how-we-work.md): how a change travels from a player's report through a written spec,
   isolated branch, independent review and layered testing to a published result.
+- [self-hosting/](self-hosting/README.md): running a Bezgelor server of your own, and the
+  [admin commands](self-hosting/admin-commands.md) its administrators can type in the game.

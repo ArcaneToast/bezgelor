@@ -13,7 +13,8 @@ defmodule BezgelorPortalWeb.CommunityDocs.Pages do
   @groups [
     {:built, "How Bezgelor works"},
     {:fidelity, "How close to WildStar"},
-    {:testing, "How we test"}
+    {:testing, "How we test"},
+    {:hosting, "Run your own"}
   ]
 
   @pages [
@@ -199,6 +200,24 @@ defmodule BezgelorPortalWeb.CommunityDocs.Pages do
       group: :testing,
       series: :levelling,
       summary: "Every day-one run of the stalker: its latest results, its abilities and what stops it."
+    },
+    %{
+      slug: "self-hosting",
+      file: "self-hosting/README.md",
+      group: :hosting,
+      series: :self_hosting,
+      nav: "Running a server",
+      summary:
+        "How to run a Bezgelor server of your own: what you need, the game data from your own client, configuration, the database, connecting a client and making yourself an administrator."
+    },
+    %{
+      slug: "self-hosting-admin-commands",
+      file: "self-hosting/admin-commands.md",
+      group: :hosting,
+      series: :self_hosting,
+      nav: "Admin commands",
+      summary:
+        "Every in-game admin (GM) command, by area, with who may use them and how to give an account the rights."
     }
   ]
 

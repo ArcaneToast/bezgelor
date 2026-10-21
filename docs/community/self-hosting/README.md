@@ -1,0 +1,144 @@
+# Running your own server
+
+Bezgelor is free software (GNU AGPL v3), and anyone can run a copy: for themselves, for friends on a home
+network, or as a public server. This page is the shortest path from a fresh copy of the code to logging in with
+the game client and making yourself an administrator. [Admin commands](admin-commands.md), the next page, lists
+everything an administrator can type in the game.
+
+Bezgelor is a work in progress. [Where we stand](../status.md) says what works today, zone by zone, before you
+invest an evening in it.
+
+The steps below come from the repository's own [README](../../../README.md), [AGENTS.md](../../../AGENTS.md)
+and the [deployment notes](../../deploy/README.md), which have more detail.
+
+## What you need
+
+* **Your own WildStar client**, the final live build (16042). Bezgelor ships no client files and no game data.
+* **Erlang 28 and Elixir 1.19.** The exact versions are pinned in `mise.toml`; `mise install` sets them up.
+* **PostgreSQL 14 or newer.** `docker compose up -d` starts one on port 5433; any other works through the
+  `POSTGRES_*` settings below.
+* **Python 3.8 or newer**, standard library only, for the extractors.
+* **Memory:** the whole server uses about 1.8 GB idle with the open-world zones started; players and dungeon
+  instances add to that. A public server wants 8 GB or more.
+
+## 1. Get the code
+
+```bash
+git clone https://github.com/jrimmer/bezgelor.git
+cd bezgelor
+mise install
+```
+
+## 2. Extract the game data from your client
+
+The public repository carries the extractors, not the client's data. The creatures, items, spells, zones and
+text the server needs are read out of your own installation with one command (a few minutes):
+
+```bash
+python3 -I tools/extract/extract_all.py --client-dir "/path/to/WildStar/Patch" --out ~/.local/share/bezgelor/data
+```
+
+The server reads that folder by default; set `BEZGELOR_DATA_DIR` to use another. The result is the game's own
+data, so keep it to yourself as you keep the client. Terrain heights are optional and extracted separately
+(`--terrain`, read from `BEZGELOR_TERRAIN_DIR`); without them the server still runs, with no ground heights to
+check positions against. [tools/extract](../../../tools/extract/README.md) explains every option.
+
+## 3. Configure
+
+Settings come from environment variables. The ones that matter for a server of your own:
+
+| Variable | Default | What |
+|---|---|---|
+| `WORLD_PUBLIC_ADDRESS` | 127.0.0.1 | The IPv4 address players' clients reach the world server on (an address, not a name) |
+| `POSTGRES_HOST`, `POSTGRES_PORT` | localhost, 5433 | Where the database is |
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | bezgelor, bezgelor_dev, bezgelor_dev | The database's user, password and name |
+| `BEZGELOR_DATA_DIR` | `~/.local/share/bezgelor/data` | The data you extracted |
+| `BEZGELOR_TERRAIN_DIR` | `~/.local/share/bezgelor/terrain` | The terrain heights, if you made them |
+| `REALM_NAME` | Bezgelor | The realm's name in the client's realm list (used by a release's seeding) |
+| `AUTH_PORT`, `REALM_PORT`, `WORLD_PORT` | 6600, 23115, 24000 | The game servers' ports |
+| `STOREFRONT_MODE` | paid | `free` shows every store price as 0 |
+| `DISCORD_INVITE_URL` | unset | A Discord invite shown on the website; unset hides the Discord links |
+
+**The world's public address.** The client first logs in on port 6600, then the realm server tells it which
+address to find the world server on. That address is `WORLD_PUBLIC_ADDRESS`, and it is written into the realm
+list when the database is seeded. If the client runs on the same machine, the default is right. Otherwise set it
+to the server's address *before* step 4. If you change it later, seed again:
+`cd apps/bezgelor_db && mix run priv/repo/seeds.exs`.
+
+**Ports.**
+
+| Port | What | Open it to |
+|---|---|---|
+| 6600 | Login server | Players (TCP) |
+| 23115 | Realm server | Players (TCP) |
+| 24000 | World server | Players (TCP) |
+| 4000 | The website: accounts, the admin pages | Players, or put a web server in front of it |
+| 5433 | PostgreSQL | Nobody: keep it on the machine |
+
+## 4. Create the database and start the servers
+
+```bash
+./scripts/setup.sh     # PostgreSQL in Docker, then mix deps.get and mix ecto.setup
+./scripts/start.sh     # every server and the website, with an interactive shell
+```
+
+With your own PostgreSQL instead of Docker, set the `POSTGRES_*` variables, then run
+`mix deps.get && mix ecto.setup`, and start with `iex -S mix phx.server`. `mix ecto.setup` creates the database,
+runs the migrations and seeds the permissions, the roles and the realm list. The development seeds add a second
+realm, Mikros, for testing; nothing answers on it, so pick Bezgelor.
+
+`./scripts/stop.sh` stops the servers, and the log is in `logs/dev.log`.
+
+## 5. Make an account
+
+Open `http://<server>:4000/register` and sign up with an email address and a password. In the development
+setup no email is sent; the verification message waits at `http://<server>:4000/dev/mailbox`.
+
+## 6. Point the client at your server
+
+On the machine with the client, from its `Client64` folder, with your server's address in place of `127.0.0.1`
+when it runs elsewhere:
+
+```
+WildStar64.exe /auth 127.0.0.1 /authNc 127.0.0.1 /lang en /patcher 127.0.0.1 /SettingsKey WildStar /realmDataCenterId 9
+```
+
+Log in with the email and password of your account, pick the realm and make a character.
+
+## 7. Make yourself an administrator
+
+In the shell that `./scripts/start.sh` opened, with your account's email:
+
+```elixir
+BezgelorDb.Release.grant_role("you@example.com", "Super Admin")
+```
+
+That gives your account every permission, including `characters.teleport`, which the in-game admin commands
+check. The website's admin pages (`/admin`) also ask you to turn on 2-Step Verification first (Settings).
+[Who can use admin commands](admin-commands.md#who-can-use-admin-commands) explains the check, the development
+switch that makes everyone an admin, and how to give the rights to someone else.
+
+## Development or a release
+
+`./scripts/start.sh` runs the development setup: the code reloads as it changes, errors show their details in
+the browser, and every account can use the admin commands (`gm_commands_for_all: true` in `config/dev.exs`).
+That is right for trying Bezgelor yourself and wrong for a server strangers play on.
+
+For a server other people use, build a release (`mix release`, production settings). In a release the admin
+switch is off; it reads its secrets from the environment and refuses to start without the ones it needs: `DATABASE_URL`,
+`SECRET_KEY_BASE`, `CLOAK_KEY`, `PHX_HOST`, `WORLD_PUBLIC_ADDRESS` and `RESEND_API_KEY`.
+[deploy/env.example](../../../deploy/env.example) lists every setting. The release carries no client data: copy
+your extracted folder to the server and point `BEZGELOR_DATA_DIR` at it. The
+[deployment notes](../../deploy/README.md) describe the scripts we use for our own server (one Ubuntu 24.04
+machine, Caddy in front of the website, nightly database dumps) and, at the end, how to build and run a release
+anywhere else.
+
+Two things are not finished for other hosts yet. A release sends its account emails through Resend only, and
+needs a Resend key even if you would rather use another mail service. The deployment scripts assume Ubuntu
+24.04; elsewhere you build and run the release yourself.
+
+## When something goes wrong
+
+Type `/c bug` in the game, or open an [issue](https://github.com/jrimmer/bezgelor/issues) with what you did and
+what happened. The server's log (`logs/dev.log` in development, `journalctl -u bezgelor` for our deployment
+scripts) usually says why a client was turned away.
