@@ -87,6 +87,9 @@ defmodule BezgelorWorld.Tutorial.NpeFlowTest do
       %{c | entity: %{c.entity | position: front, health: min(c.entity.health, 1)}, ai: BezgelorCore.AI.new(front, wander_enabled: false)}
       |> Map.put(:spawn_position, front)
       |> Map.delete(:leash_position)
+      # and no move under way: a creature's position is its move's (`CreatureCombat.current_position/2`),
+      # so the next tick would put it back at the end of the last one, metres away
+      |> Map.delete(:move)
     end)
   end
 
