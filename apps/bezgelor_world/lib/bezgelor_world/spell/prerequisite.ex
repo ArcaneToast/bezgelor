@@ -26,6 +26,13 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       NexusForever doesn't handle it. Units have no auras yet, so it's never
       Equal and always NotEqual: Relentless Strikes' Kinetic Energy grant is
       gated on "not under 42908".
+    * 44 InTargetGroup - the unit is (Equal) or is not (NotEqual) in TargetGroup `value`: a
+      creature whose Creature2 the group lists (TargetGroup types 1, and 10 and 11 through the
+      groups they list; `BezgelorData.Paths.target_group_creatures/1`). The client's check
+      (0x14049ee40) looks the group up by `value` and tests the unit with 0x3b4a20; Equal is the
+      unit matching. Tether Mine's trap (SummonTrap `dataBits05` 29445) is set off by no unit of
+      the class pets' groups (9019-9024, 10493, 8414). Groups of other types (factions, races)
+      hold no unit here.
     * 129 SpellObj - the unit has an active spell (aura) of Spell4Group
       `objectId` (Equal) or none (NotEqual), as the client's check walks the
       unit's spells. NexusForever names the type but has no check. Sprint's
@@ -175,6 +182,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @type_purchased_title 288
   @type_under_spell 15
   @type_spell_obj 129
+  @type_in_target_group 44
   @type_in_combat 28
   @type_unknown50 50
   @type_unknown64 64
@@ -206,6 +214,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
                    @type_under_spell,
                    @type_spell_obj,
                    @type_tradeskill_profession,
+                   @type_in_target_group,
                    @type_in_combat,
                    @type_unknown50,
                    @type_path,
@@ -342,6 +351,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
         :public_event_objectives,
         :public_event_teams,
         :creature_difficulty,
+        :creature_id,
         :faction,
         :health,
         :max_health,
@@ -355,6 +365,21 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @doc "The prerequisite types this module has a rule for."
   @spec handled_types() :: [pos_integer()]
   def handled_types, do: @handled_types
+
+  # InTargetGroup (44): the unit's Creature2 in TargetGroup `value` (the moduledoc). A player is in
+  # none of the creature groups.
+  defp condition_met?({@type_in_target_group, comparison, _object_id, group}, unit) do
+    creature_id = Map.get(unit, :creature_id)
+
+    in_group? =
+      is_integer(creature_id) and creature_id in BezgelorData.Paths.target_group_creatures(group)
+
+    case comparison do
+      @equal -> in_group?
+      @not_equal -> not in_group?
+      _ -> :unhandled
+    end
+  end
 
   defp condition_met?({@type_spell_base_id, comparison, object_id, _value}, unit),
     do: compare_membership(comparison, object_id, Map.get(unit, :abilities, []))

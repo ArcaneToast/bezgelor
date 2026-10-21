@@ -9225,7 +9225,9 @@
    "tests": []
   },
   "44": {
-   "consumers": [],
+   "consumers": [
+    "BezgelorWorld.Spell.Prerequisite"
+   ],
    "evidence": [
     {
      "kind": "client-table",
@@ -9233,10 +9235,10 @@
      "source": "PrerequisiteType.tbl 44 localizedTextIdError"
     },
     {
-     "address": "0x1404a2100",
+     "address": "0x14049ee40",
      "kind": "client-decompile",
-     "note": "calls the manager's vtable 0x370 -> 0x14049ee40",
-     "source": "WildStar64.exe 1.7.8.16042 FUN_1404a2100 (condition switch, 295 cases)"
+     "note": "the switch's case calls the manager's vtable 0x370 -> 0x14049ee40(unit, comparison, value): it looks the TargetGroup row up by value and tests the unit with 0x3b4a20, which returns 0 on a match; comparison 1 holds on a match, 2 on none",
+     "source": "WildStar64.exe 1.7.8.16042 FUN_1404a2100 (condition switch, 295 cases) -> 0x14049ee40"
     },
     {
      "kind": "nf",
@@ -9246,15 +9248,32 @@
      "kind": "data-correlation",
      "note": "214 conditions; comparisons {1: 178, 2: 36}",
      "source": "Prerequisite.tbl"
+    },
+    {
+     "kind": "data-correlation",
+     "note": "Tether Mine's trap (SummonTrap 84108 dataBits05 29445) = OtherPrerequisite on 29442/29443/29444, each NotEqual InTargetGroup of 9019-9024, 10493, 8414: the groups of the Esper's and the Stalker's class pets (Creature2 23207, 32944, 40202, 35141, ...)",
+     "source": "Prerequisite 29442-29445, TargetGroup 9019-9024, 10493, 8414"
     }
    ],
-   "hypotheses": [],
-   "meaning": "Unknown (generic failure text 'You cannot do that right now').",
+   "hypotheses": [
+    {
+     "confidence": "medium",
+     "counter_evidence": [],
+     "evidence": [
+      "WildStar64.exe 0x14049ee40",
+      "Prerequisite 29445 (Tether Mine)"
+     ],
+     "statement": "value is a TargetGroup; Equal holds when the unit is in it, NotEqual when it is not. Read for creature groups (TargetGroup types 1, 10, 11); what 0x3b4a20 does for the other group types (factions, races) is not read"
+    }
+   ],
+   "meaning": "The unit is (Equal) or is not (NotEqual) in TargetGroup `value`; read for the Creature2 groups (types 1, 10, 11).",
    "name": "InTargetGroup",
-   "next_experiment": "Decompile the client's per-type function named in the evidence to read what it compares.",
+   "next_experiment": "Decompile 0x3b4a20 to read how each TargetGroup type matches a unit (faction and race groups).",
    "special_cases": [],
-   "status": "unknown",
-   "tests": []
+   "status": "probable",
+   "tests": [
+    "apps/bezgelor_world/test/spell/tether_mine_zone_test.exs"
+   ]
   },
   "46": {
    "consumers": [],
