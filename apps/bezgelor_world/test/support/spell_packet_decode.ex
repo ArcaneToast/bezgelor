@@ -53,7 +53,10 @@ defmodule BezgelorWorld.Test.SpellPacketDecode do
     }
   end
 
-  @doc "ServerSpellGo: `%{server_unique_id, primary_destination, target_ids, telegraphs}`."
+  @doc """
+  ServerSpellGo: `%{server_unique_id, primary_destination, target_ids, targets, telegraphs}`
+  (`targets`: `%{unit_id, flags}` in order).
+  """
   def go(bin) do
     r = PacketReader.new(bin)
     {:ok, id, r} = PacketReader.read_uint32(r)
@@ -73,20 +76,33 @@ defmodule BezgelorWorld.Test.SpellPacketDecode do
     %{
       server_unique_id: id,
       primary_destination: destination,
-      target_ids: targets,
+      target_ids: Enum.map(targets, & &1.unit_id),
+      targets: targets,
       telegraphs: telegraphs
     }
+  end
+
+  @doc """
+  ServerEntityCreate of a unit spawned through the creature pipeline (a NonPlayer-model entity
+  type): `%{guid, entity_type, creature_id}`.
+  """
+  def entity_create(bin) do
+    r = PacketReader.new(bin)
+    {:ok, guid, r} = PacketReader.read_uint32(r)
+    {:ok, entity_type, r} = PacketReader.read_bits(r, 6)
+    {:ok, creature_id, _r} = PacketReader.read_bits(r, 18)
+    %{guid: guid, entity_type: entity_type, creature_id: creature_id}
   end
 
   defp target_info(r) do
     {:ok, unit_id, r} = PacketReader.read_uint32(r)
     {:ok, _ndx, r} = PacketReader.read_bits(r, 8)
-    {:ok, _flags, r} = PacketReader.read_bits(r, 8)
+    {:ok, flags, r} = PacketReader.read_bits(r, 8)
     {:ok, _instances, r} = PacketReader.read_bits(r, 16)
     {:ok, _result, r} = PacketReader.read_bits(r, 4)
     {:ok, effects, r} = PacketReader.read_bits(r, 8)
     r = Enum.reduce(List.duplicate(nil, effects), r, fn _, r -> effect_info(r) end)
-    {unit_id, r}
+    {%{unit_id: unit_id, flags: flags}, r}
   end
 
   defp effect_info(r) do

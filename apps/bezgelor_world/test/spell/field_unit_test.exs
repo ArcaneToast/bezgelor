@@ -1,0 +1,328 @@
+defmodule BezgelorWorld.Spell.FieldUnitTest do
+  @moduledoc """
+  A ground-targeted cast's invisible unit at its point (`BezgelorWorld.Spell.FieldUnit`), with the
+  client's tables: Fear Fetish Mojo (34610, Spell4Base 20580 names Creature2 4064 "Hostile
+  Invisible Unit for Fields (1.2 hit radius)"), GOOP Cannon (36528, 16623, a Proxy aimed at the
+  primary target), Tether Mine (38860, 16623, a SummonTrap aimed at the primary target), Voidspring
+  (39134, 12045). The client sends a missile with targetFlags 0x2 (Fear Fetish's water ball 6558)
+  to the cast's primary target (0x140545760), so the unit is that target.
+  """
+  use ExUnit.Case, async: true
+
+  alias BezgelorCore.{AI, Entity}
+  alias BezgelorData.Store
+  alias BezgelorProtocol.ClientOracle
+  alias BezgelorWorld.Spell.{Caster, FieldUnit, Missile, PlayerProperties, Unit}
+  alias BezgelorWorld.Test.SpellPacketDecode, as: Decode
+
+  @fear_fetish_mojo 34_610
+  @fear_fetish 46_291
+  @goop_cannon 36_528
+  @goop_proxy 69_964
+  @tether_mine 38_860
+  @voidspring 39_134
+  @kick 38_017
+
+  @pos {100.0, 0.0, 100.0}
+  @yaw 0.25
+  # 12 m from the caster: within the Fetish's 20 m range.
+  @point {112.0, 0.5, 100.0}
+
+  defp player do
+    %{
+      guid: 0x2000_0001,
+      type: :player,
+      entity_type: 20,
+      position: @pos,
+      rotation: {@yaw, 0.0, 0.0},
+      hit_radius: 1.0,
+      faction: 167,
+      level: 12,
+      health: 300,
+      max_health: 600,
+      shield: 0,
+      max_shield: 0,
+      properties: PlayerProperties.base(5, 12) |> Map.put(36, 100.0) |> Map.put(35, 100.0),
+      alive?: true,
+      class: 5,
+      vitals: %{},
+      abilities: [],
+      action_set: [],
+      auras: []
+    }
+  end
+
+  # A creature as the zone sees it (a Moodie of objective 10488's TargetGroup).
+  defp creature(guid, creature_id, position) do
+    Unit.from_creature(%{
+      entity: %Entity{
+        guid: guid,
+        type: :creature,
+        creature_id: creature_id,
+        position: position,
+        rotation: {0.0, 0.0, 0.0},
+        level: 8,
+        health: 1000,
+        max_health: 1000
+      },
+      spawn_def: %{faction1: 171, faction2: 171, entity_type: 0},
+      ai: AI.new(position)
+    })
+  end
+
+  defp world(units) do
+    %{
+      units_near: fn _position, _radius -> units end,
+      unit: fn guid -> Enum.find(units, &(&1.guid == guid)) end
+    }
+  end
+
+  defp cast(request, unit \\ player()), do: Caster.cast(Caster.new(), request, unit, 1_000)
+
+  defp cast_id(actions), do: hd(for {:schedule, _, id} <- actions, do: id)
+
+  defp packet(actions, op), do: hd(for {_, ^op, bin} <- actions, do: bin)
+
+  defp field(actions), do: hd(for {:spawn_field_unit, field} <- actions, do: field)
+
+  defp check_packets(actions) do
+    if ClientOracle.available?() do
+      for {_, opcode, payload} <- actions,
+          is_atom(opcode) and is_binary(payload),
+          do: assert({^opcode, :ok} = {opcode, ClientOracle.accepts?(opcode, payload)})
+    end
+  end
+
+  test "the data: each spell's base names its positional unit, a Simple invisible unit; Kick none" do
+    for {id, creature_id} <- [
+          {@fear_fetish_mojo, 4064},
+          {@goop_cannon, 16_623},
+          {@tether_mine, 16_623},
+          {@voidspring, 12_045}
+        ] do
+      {:ok, spell4} = Store.get(:spells, id)
+      assert Store.spell4_target_type(spell4) == 4
+      assert Store.spell4_positional_unit(spell4) == creature_id
+
+      {:ok, creature} = BezgelorData.get_creature(creature_id)
+      assert creature.creation_type == 10
+      assert creature.description =~ "Invisible Unit for Field Spell Visuals"
+    end
+
+    {:ok, kick} = Store.get_spell4_for_tier(@kick, 1)
+    assert Store.spell4_positional_unit(kick) == nil
+  end
+
+  describe "Fear Fetish Mojo (34610) placed 12 m away" do
+    test "the field unit is placed first, at the point, facing as the caster; it is the start's primary target" do
+      {_caster, actions} =
+        cast(%{spell4_id: @fear_fetish_mojo, client_cast_id: 7, ground_position: @point})
+
+      assert [{:spawn_field_unit, field} | rest] = actions
+      assert %{creature_id: 4064, position: @point, yaw: @yaw, owner: 0x2000_0001} = field
+
+      start = Decode.start(packet(rest, :server_spell_start))
+      assert start.primary_target_id == field.guid
+      assert start.field_position == @point
+
+      def = FieldUnit.spawn_def(field)
+      assert %{guid: guid, entity_type: 10, respawn_time_ms: 0, field_unit: 0x2000_0001} = def
+      assert guid == field.guid
+
+      check_packets(actions)
+    end
+
+    test "the player's own press: the confirm names the field unit as its primary target" do
+      {_caster, actions} =
+        cast(%{
+          spell4_id: @fear_fetish_mojo,
+          client_cast_id: 7,
+          confirm_cast: true,
+          ground_position: @point
+        })
+
+      field = field(actions)
+      confirm = Decode.confirm(packet(actions, :server_spell_confirm_cast))
+      assert confirm.primary_target_id == field.guid
+      assert confirm.position == @point
+      assert Decode.start(packet(actions, :server_spell_start)).primary_target_id == field.guid
+
+      check_packets(actions)
+    end
+
+    test "its circle takes the Moodies at the point, never the field unit; the field unit is not a unit it hit" do
+      {caster, actions} =
+        cast(%{spell4_id: @fear_fetish_mojo, client_cast_id: 7, ground_position: @point})
+
+      field = field(actions)
+
+      # The zone's world has the field unit at the point, beside two Moodies.
+      moodies = [
+        creature(0x4000_0001, 30_233, {110.0, 0.0, 100.0}),
+        creature(0x4000_0002, 30_233, {114.0, 0.0, 101.0})
+      ]
+
+      units = [FieldUnit.unit(field) | moodies]
+
+      {_caster, actions} = Caster.execute(caster, cast_id(actions), player(), 1_000, world(units))
+
+      # The Proxy (108390, telegraph targets, up to 5) casts 46291 on each Moodie, not on the field unit.
+      children =
+        for {_, :server_spell_start, bin} <- actions,
+            s = Decode.start(bin),
+            s.spell4_id == @fear_fetish,
+            do: s
+
+      assert length(children) == 2
+
+      [success] = for {:spell_success, @fear_fetish_mojo, hit} <- actions, do: hit
+      assert Enum.sort(success) == Enum.sort(Enum.map(moodies, & &1.guid))
+
+      go =
+        Decode.go(
+          hd(
+            for {_, :server_spell_go, bin} <- actions,
+                Decode.go(bin).primary_destination == @point,
+                do: bin
+          )
+        )
+
+      refute field.guid in go.target_ids
+      check_packets(actions)
+    end
+
+    test "with nothing at the point: no proxy, nothing hit, and its Finish takes the field unit away" do
+      {caster, actions} =
+        cast(%{spell4_id: @fear_fetish_mojo, client_cast_id: 7, ground_position: @point})
+
+      field = field(actions)
+      id = cast_id(actions)
+
+      {caster, actions} =
+        Caster.execute(caster, id, player(), 1_000, world([FieldUnit.unit(field)]))
+
+      assert [[]] = for({:spell_success, @fear_fetish_mojo, hit} <- actions, do: hit)
+      refute Enum.any?(actions, &match?({:despawn_field_unit, _}, &1))
+      assert {:schedule_finish, _hold, ^id} = List.keyfind(actions, :schedule_finish, 0)
+
+      {_caster, actions} = Caster.finish_due(caster, id, fn _ -> :none end, 20_000)
+      assert [{:to_all, :server_spell_finish, _}, {:despawn_field_unit, guid}] = actions
+      assert guid == field.guid
+    end
+  end
+
+  describe "a cast that ends early takes its field unit with it" do
+    test "GOOP Cannon (1 s cast) cancelled by the player, or interrupted" do
+      for stop <- [&Caster.stop(&1, &2), fn caster, _id -> Caster.interrupt(caster, 0x24) end] do
+        {caster, actions} =
+          cast(%{spell4_id: @goop_cannon, client_cast_id: 7, ground_position: @point})
+
+        field = field(actions)
+        assert field.creature_id == 16_623
+
+        {_caster, actions} = stop.(caster, cast_id(actions))
+        assert {:despawn_field_unit, field.guid} in actions
+      end
+    end
+  end
+
+  describe "a proxy at the field unit" do
+    test "GOOP Cannon's Proxy (aimed at the primary target) casts 69964 at the field unit, at the point" do
+      {caster, actions} =
+        cast(%{spell4_id: @goop_cannon, client_cast_id: 7, ground_position: @point})
+
+      field = field(actions)
+      id = cast_id(actions)
+      units = [FieldUnit.unit(field)]
+
+      # Multiphase: run its executions until the Proxy's phase has run.
+      proxied =
+        Enum.reduce_while(1..8, caster, fn _, caster ->
+          {caster, actions} = Caster.execute(caster, id, player(), 5_000, world(units))
+
+          delayed =
+            for {:delayed_cast, _, %{spell4_id: @goop_proxy} = r} <- actions, do: {:delayed, r}
+
+          started =
+            for {_, :server_spell_start, bin} <- actions,
+                s = Decode.start(bin),
+                s.spell4_id == @goop_proxy,
+                do: {:started, s, actions}
+
+          case delayed ++ started do
+            [one] -> {:halt, one}
+            [] -> {:cont, caster}
+          end
+        end)
+
+      case proxied do
+        {:delayed, request} ->
+          assert %{target_id: guid, ground_position: @point, field_unit: %{guid: guid}} = request
+          assert guid == field.guid
+
+          # Cast when its delay is up: aimed at the field unit, placed at the point, no unit of its own.
+          {_caster, actions} = Caster.cast(Caster.new(), request, player(), 6_000)
+          refute Enum.any?(actions, &match?({:spawn_field_unit, _}, &1))
+          start = Decode.start(packet(actions, :server_spell_start))
+          assert start.primary_target_id == field.guid
+          assert start.field_position == @point
+
+        {:started, start, actions} ->
+          assert start.primary_target_id == field.guid
+          assert start.field_position == @point
+          assert for({:spawn_field_unit, _} <- actions, do: 1) == []
+      end
+    end
+  end
+
+  describe "missile timing (Spell.Missile, 0x140543460)" do
+    # A Heal row flagged 0x1 aimed at the caster (the shape of Spell4Effects 78168) on Fear Fetish
+    # Mojo, whose first missile is the water ball 6558 (20 m/s, minMissileSpeed 20): the client
+    # times a hit on the caster to the primary target, here the field unit. (No ground spell's own missile-timed rows aim at the caster or
+    # the primary target: all 139 of their timed rows aim at telegraph targets, timed to the unit hit.)
+    test "a hit on the caster times to the field unit" do
+      {:ok, spell4} = Store.get(:spells, @fear_fetish_mojo)
+      missile = Store.spell4_timing_missile(@fear_fetish_mojo)
+      assert %{speedMps: 20} = missile
+
+      field = %{
+        guid: 0x4000_00F0,
+        creature_id: Store.spell4_positional_unit(spell4),
+        position: @point,
+        yaw: 0.0,
+        owner: 1
+      }
+
+      caster = player()
+
+      heal = %{
+        id: 78_168,
+        effectType: 0x0A,
+        targetFlags: 1,
+        flags: 1,
+        dataBits00: 1_065_353_216,
+        parameterType00: 13,
+        parameterType01: 10,
+        parameterValue00: 0.1576,
+        parameterValue01: 8.41
+      }
+
+      assert Missile.timing(heal, spell4) != nil
+
+      targets = [
+        %{flags: 1, unit: caster, effects: []},
+        %{flags: 2, unit: FieldUnit.unit(field), effects: []}
+      ]
+
+      {_targets, actions, _proxies} =
+        Caster.run_effect(heal, spell4, caster, {targets, [], []}, %{})
+
+      assert [{:impact, ms, guid, landed}] = for({:impact, _, _, _} = i <- actions, do: i)
+      assert guid == caster.guid
+      assert landed != []
+      # 12.01 m at 20 m/s, and the spell's 20 ms.
+      assert ms == Missile.impact_ms(missile, @pos, @point)
+      assert ms == 620
+    end
+  end
+end

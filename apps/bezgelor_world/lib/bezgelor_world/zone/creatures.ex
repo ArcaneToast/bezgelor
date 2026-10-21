@@ -1235,7 +1235,8 @@ defmodule BezgelorWorld.Zone.Creatures do
         {:error, reason}
 
       {:ok, template, display_info, outfit_info} ->
-        guid = WorldManager.generate_guid(:creature)
+        # A unit whose guid its spawner already named (a ground cast's field unit, Spell.FieldUnit).
+        guid = spawn_def[:guid] || WorldManager.generate_guid(:creature)
 
         # The level the client is told (the spawn's captured Level stat, else
         # the template's) and the max health it derives from it.

@@ -68,6 +68,10 @@ defmodule BezgelorWorld.Spell.Caster do
       missile (`BezgelorWorld.Spell.Missile`): perform `actions` (the damage or heal, its
       combat log, the threat) after the delay, when the missile reaches `target_guid`, and
       only if that unit is still there and alive
+    * `{:spawn_field_unit, field}` / `{:despawn_field_unit, guid}` - a ground-targeted cast's
+      invisible unit at its point (`BezgelorWorld.Spell.FieldUnit`): create it before the
+      cast's ServerSpellStart goes out (it is the cast's primary target), remove it when the
+      cast ends
 
   Threshold (multi-tap) spells, castMethod 6 with a `thresholdTime` and
   Spell4Thresholds rows (e.g. Relentless Strikes 32078 -> 32079 -> 32080): the
@@ -132,6 +136,7 @@ defmodule BezgelorWorld.Spell.Caster do
     DamageCalculator,
     DesignedLinks,
     EffectCoverage,
+    FieldUnit,
     Missile,
     Prerequisite,
     SupportEffects,
@@ -324,6 +329,8 @@ defmodule BezgelorWorld.Spell.Caster do
           | {:forced_move, non_neg_integer(), tuple()}
           | {:delayed_cast, non_neg_integer(), map()}
           | {:impact, pos_integer(), non_neg_integer(), [tuple()]}
+          | {:spawn_field_unit, FieldUnit.t()}
+          | {:despawn_field_unit, non_neg_integer()}
           | {:item_used, map()}
 
   @typedoc """
@@ -894,8 +901,22 @@ defmodule BezgelorWorld.Spell.Caster do
   # proxied it from its ServerSpellFinish.
   defp drop(caster, cast_id, cast, actions) do
     {caster, release} = release_child(%{caster | pending: Map.delete(caster.pending, cast_id)}, Map.get(cast, :parent_cast_id))
-    {caster, actions ++ release}
+    {caster, actions ++ release ++ field_unit_gone(cast)}
   end
+
+  # A cast that placed its own field unit (Spell.FieldUnit) takes it away when it ends: at its
+  # ServerSpellFinish, or when it ends without running to its end. (`entry` is a cast or its
+  # `finishing` entry.)
+  defp field_unit_gone(%{owns_field_unit: true, field_unit: %{guid: guid}}),
+    do: [{:despawn_field_unit, guid}]
+
+  defp field_unit_gone(%{field_unit: guid}) when is_integer(guid),
+    do: [{:despawn_field_unit, guid}]
+
+  defp field_unit_gone(_entry), do: []
+
+  defp owned_field_unit(%{owns_field_unit: true, field_unit: %{guid: guid}}), do: guid
+  defp owned_field_unit(_cast), do: nil
 
   # A player's press of a spell (Spell4Base) whose cast bar is still running
   # doesn't cast it again, and never cancels the cast under way: a cast can't
@@ -1031,6 +1052,9 @@ defmodule BezgelorWorld.Spell.Caster do
   # even those aimed at the caster (a quest item's QuestAdvanceObjective on the player counted a
   # Dominion Analyst the railgun had already despawned, Q3769). Without a world lookup (pure
   # tests) the target is taken as there.
+  # (A cast's field unit is never gone while the cast runs: Spell.FieldUnit.)
+  defp target_gone?(%{field_unit: %{guid: id}, target_id: id}, _unit, _world), do: false
+
   defp target_gone?(cast, unit, world) do
     with id when is_integer(id) and id != 0 <- Map.get(cast, :target_id),
          false <- id == unit.guid,
@@ -1181,7 +1205,13 @@ defmodule BezgelorWorld.Spell.Caster do
             phase: step.phase
           })
 
-        hit = for t <- targets, t.unit.guid != unit.guid, uniq: true, do: t.unit.guid
+        # (A ground cast's field unit is its point, not a unit it hit: Spell.FieldUnit.)
+        hit =
+          for t <- targets,
+              t.unit.guid != unit.guid,
+              not FieldUnit.field_unit?(t.unit),
+              uniq: true,
+              do: t.unit.guid
 
         {caster, next} =
           cond do
@@ -1190,7 +1220,7 @@ defmodule BezgelorWorld.Spell.Caster do
 
             Map.get(cast, :kind, :single) != :single ->
               {caster, release} = release_child(caster, Map.get(cast, :parent_cast_id))
-              {caster, [finish_packet(cast_id) | release]}
+              {caster, [finish_packet(cast_id) | release] ++ field_unit_gone(cast)}
 
             true ->
               schedule_finish(caster, cast_id, cast, spell4, effect_actions, children)
@@ -1329,7 +1359,13 @@ defmodule BezgelorWorld.Spell.Caster do
     entry =
       caster.finishing
       |> Map.get(cast_id, new_finishing())
-      |> Map.merge(%{due: false, aura_targets: aura_targets, children: children, parent: Map.get(cast, :parent_cast_id)})
+      |> Map.merge(%{
+        due: false,
+        aura_targets: aura_targets,
+        children: children,
+        parent: Map.get(cast, :parent_cast_id),
+        field_unit: owned_field_unit(cast)
+      })
 
     # A missile still in flight (Spell.Missile) holds the cast until it lands.
     hold = Enum.max([finish_hold(spell4) | for({:impact, ms, _, _} <- effect_actions, do: min(ms, @max_finish_hold))])
@@ -1372,7 +1408,7 @@ defmodule BezgelorWorld.Spell.Caster do
   defp finish_if_released(caster, cast_id, %{due: true, held: false, children: 0} = entry) do
     caster = %{caster | finishing: Map.delete(caster.finishing, cast_id)}
     {caster, release} = release_child(caster, Map.get(entry, :parent))
-    {caster, [finish_packet(cast_id) | release]}
+    {caster, [finish_packet(cast_id) | release] ++ field_unit_gone(entry)}
   end
 
   defp finish_if_released(caster, cast_id, entry),
@@ -1576,7 +1612,7 @@ defmodule BezgelorWorld.Spell.Caster do
   defp release_parents(caster, casts, actions) do
     Enum.reduce(casts, {caster, actions}, fn cast, {caster, acc} ->
       {caster, release} = release_child(caster, Map.get(cast, :parent_cast_id))
-      {caster, acc ++ release}
+      {caster, acc ++ release ++ field_unit_gone(cast)}
     end)
   end
 
@@ -1702,6 +1738,7 @@ defmodule BezgelorWorld.Spell.Caster do
       if Map.get(unit, :type) == :creature, do: telegraphs(spell4, unit, Map.get(request, :target_position)), else: []
 
     ground = ground_position(spell4, request, unit)
+    {request, field, own_field?} = field_unit(spell4, request, ground, unit)
 
     cast = %{
       spell4: spell4,
@@ -1709,6 +1746,9 @@ defmodule BezgelorWorld.Spell.Caster do
       target_id: Map.get(request, :target_id, 0),
       # The point a ground-targeted cast is aimed at (`ground_position/3`), or nil.
       ground_position: ground,
+      # Its invisible unit at the point (Spell.FieldUnit), and whether this cast placed it.
+      field_unit: field,
+      owns_field_unit: own_field?,
       root_spell4_id: Map.get(request, :root_spell4_id, 0),
       # SpellParameters.TaxiNode (Rapid Transport), for the RapidTransport effect.
       taxi_node: Map.get(request, :taxi_node),
@@ -1789,10 +1829,31 @@ defmodule BezgelorWorld.Spell.Caster do
 
     start_request = Map.put(request, :field_position, ground || unit.position)
 
+    # The field unit is created first: the client looks the primary target up as the start arrives.
+    spawn = if own_field?, do: [{:spawn_field_unit, field}], else: []
+
     {caster,
-     start_packets(start_request, cast_id, unit, start_telegraphs, start_packet) ++
+     spawn ++
+       start_packets(start_request, cast_id, unit, start_telegraphs, start_packet) ++
        started ++ [{:schedule, if(csi?, do: @csi_open_limit_ms, else: hd(schedule.steps).at), cast_id}]}
   end
+
+  # A ground-targeted cast the player placed (`ground_position/3` took the client's point) whose
+  # spell names a positional unit gets its own field unit at the point, as its primary target
+  # (Spell.FieldUnit). A cast it proxies at that unit carries the unit on (`with_ground_position/3`).
+  defp field_unit(_spell4, %{field_unit: %{guid: _} = field} = request, _ground, _unit),
+    do: {request, field, false}
+
+  defp field_unit(spell4, request, {_, _, _} = ground, unit) do
+    with true <- user_initiated?(request),
+         %{} = field <- FieldUnit.new(spell4, ground, unit) do
+      {Map.merge(request, %{target_id: field.guid, field_unit: field}), field, true}
+    else
+      _ -> {request, nil, false}
+    end
+  end
+
+  defp field_unit(_spell4, request, _ground, _unit), do: {request, nil, false}
 
   # Spell4TargetMechanics targetType 4: the player places the spell on the ground and the client
   # sends that point (ClientMoveToCast for an ability, ClientCastObjectiveAbility for a quest
@@ -1891,6 +1952,10 @@ defmodule BezgelorWorld.Spell.Caster do
     |> Enum.min(fn -> 0 end)
   end
 
+  # A ground cast's field unit (Spell.FieldUnit): the client sends its missiles there (0x140545760)
+  # and takes the target-placed telegraphs' rotation from it.
+  defp primary_target(_unit, %{field_unit: %{guid: guid}, target_id: guid}), do: guid
+
   defp primary_target(%{type: :creature}, %{target_id: target}) when is_integer(target) and target > 0,
     do: target
 
@@ -1951,13 +2016,20 @@ defmodule BezgelorWorld.Spell.Caster do
   # Targets in selection order: %{flags, unit, effects: []}.
   defp select_targets(cast, unit, telegraphs, world) do
     primary =
-      with id when is_integer(id) and id != 0 <- cast.target_id,
-           false <- id == unit.guid,
-           lookup when is_function(lookup, 1) <- Map.get(world, :unit),
-           %{} = target <- lookup.(id) do
-        [target(@target_primary, target)]
-      else
-        _ -> []
+      case cast do
+        # A ground cast's field unit stands where it was placed (Spell.FieldUnit).
+        %{field_unit: %{guid: id} = field, target_id: id} ->
+          [target(@target_primary, FieldUnit.unit(field))]
+
+        _ ->
+          with id when is_integer(id) and id != 0 <- cast.target_id,
+               false <- id == unit.guid,
+               lookup when is_function(lookup, 1) <- Map.get(world, :unit),
+               %{} = target <- lookup.(id) do
+            [target(@target_primary, target)]
+          else
+            _ -> []
+          end
       end
 
     # A spell often has several Spell4Telegraph rows: hit areas and decals for the client to draw.
@@ -1972,6 +2044,7 @@ defmodule BezgelorWorld.Spell.Caster do
       for t <- hit_areas,
           candidate <- units_near(world, t.position, Telegraph.search_radius(t) + @search_margin),
           candidate.guid != unit.guid,
+          not FieldUnit.field_unit?(candidate),
           Telegraph.inside?(t, candidate.position, Map.get(candidate, :hit_radius, 1.0)),
           do: {t, candidate.guid, target(@target_telegraph, candidate)}
 
@@ -3154,6 +3227,12 @@ defmodule BezgelorWorld.Spell.Caster do
 
   # A ground cast's proxy at its caster or at no unit lands at the same point (its own
   # target-placed telegraphs are drawn and hit there); one at a unit is aimed at that unit.
+  # A proxy at the cast's field unit (Spell.FieldUnit) lands at its point too, and names the unit as
+  # its own primary target.
+  defp with_ground_position(request, %{field_unit: %{guid: guid} = field}, _unit)
+       when :erlang.map_get(:target_id, request) == guid,
+       do: Map.merge(request, %{ground_position: field.position, field_unit: field})
+
   defp with_ground_position(request, %{ground_position: {_, _, _} = point}, unit) do
     if Map.get(request, :target_id, 0) in [0, unit.guid],
       do: Map.put(request, :ground_position, point),

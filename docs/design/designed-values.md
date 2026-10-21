@@ -405,12 +405,24 @@ Within each area the most gameplay-relevant entries come first.
   a spell's target-placed shapes at the spell's field position):
   docs/research/2026-10-21-ground-targeted-casts.md. Ours: a point more than the spell's range
   **plus 5 m** from the caster is pulled back onto that circle (the client checks the range
-  itself; the server checks no other cast's range); and a ground cast aimed at no unit runs its
-  Proxy rows aimed at the primary target once, at the point (GOOP Cannon 36528 -> 69964), where
-  retail had an invisible unit there as the primary target (Spell4Base creature2IdPositionalAoe,
-  Creature2 "Invisible Unit for Field Spell Visuals"), which we don't spawn yet. A proxy at the
-  caster or at no unit inherits the point. Where: `spell/caster.ex` `ground_position/3`,
-  `@ground_reach_margin`, `ground_proxies/5`, `with_ground_position/3`. Status: designed.
+  itself; the server checks no other cast's range); and a ground cast whose spell names no
+  positional unit (next entry) and is aimed at no unit runs its Proxy rows aimed at the primary
+  target once, at the point. A proxy at the caster or at no unit inherits the point. Where:
+  `spell/caster.ex` `ground_position/3`, `@ground_reach_margin`, `ground_proxies/5`,
+  `with_ground_position/3`. Status: designed.
+- **A ground cast's field unit lives as long as its cast, at most 60 s, and is no unit's target
+  but its own cast's**: a player's ground-targeted cast whose Spell4Base names a
+  `creature2IdPositionalAoe` (Creature2 4064, 12045, 16623: "Invisible Unit for Field Spell
+  Visuals", a Simple entity drawn as `InvisibleMan.m3`) spawns that unit at the point, facing as
+  the caster, as the cast's primary target (ServerSpellStart's and ServerSpellConfirmCast's
+  PrimaryTargetId; the client sends missiles with targetFlags 0x2 to it, 0x140545760, so Fear
+  Fetish's water ball flies to the point). Ours: it goes when its cast's ServerSpellFinish goes
+  out or the cast ends without running (retail's lifetime is not in the data), and at the latest
+  **60 s** after it appeared (a caster who left); no telegraph or AoE takes it, it is not among
+  the units a spell is said to have hit (quest SpellSuccess), and the casts its cast proxies at it
+  carry it and the point on. Basis: docs/research/2026-10-21-ground-targeted-casts.md, "The
+  field unit". Where: `spell/field_unit.ex` (`@max_lifetime_ms`), `spell/caster.ex`
+  `field_unit/4`, `field_unit_gone/1`, `zone/instance.ex` `spawn_field_unit/2`. Status: designed.
 - **SpellEffectImmunity (79) does not stop the holder's own effects**: rows
   from other casters of the type in dataBits00 leave it out, a Damage row with
   CombatLogImmune; its own spells still land on it (a boss's "Immune to

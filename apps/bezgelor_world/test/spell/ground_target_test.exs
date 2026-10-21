@@ -68,7 +68,9 @@ defmodule BezgelorWorld.Spell.GroundTargetTest do
 
     {_caster, actions} = Caster.cast(Caster.new(), request, @unit, 1_000)
 
+    # (After the field unit it is aimed at: FieldUnitTest.)
     assert [
+             {:spawn_field_unit, _field},
              {:to_caster, :server_spell_confirm_cast, confirm},
              {:to_others, :server_spell_start, start} | _
            ] = actions

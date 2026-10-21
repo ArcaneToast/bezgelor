@@ -369,6 +369,18 @@ defmodule BezgelorWorld.Quest.QuestAbilityLinksTest do
 
       burst = collect()
 
+      # The cast is aimed at its field unit at the point (Spell.FieldUnit), created first.
+      [%{guid: field, creature_id: 4064} | _] =
+        for {:server_entity_create, bin} <- burst, do: Decode.entity_create(bin)
+
+      [start] =
+        for {:server_spell_start, bin} <- burst,
+            s = Decode.start(bin),
+            s.spell4_id == @fear_fetish_mojo,
+            do: s
+
+      assert start.primary_target_id == field
+
       # The parent's Go lists the Moodies its circle took (the Proxy's targets, up to 5) ...
       [go] =
         for {:server_spell_go, bin} <- burst,
@@ -385,6 +397,58 @@ defmodule BezgelorWorld.Quest.QuestAbilityLinksTest do
 
       assert %{objectives: [16, 3, 1, 2]} =
                Enum.find(MemoryStore.load(@character_id), &(&1.id == @moodoo))
+    end
+
+    # The client sends the Fetish's water ball (Spell4ClientMissile 6558, targetFlags 0x2) to the
+    # cast's primary target (0x140545760): the field unit at the point, there whether a Moodie is
+    # hit or not.
+    @tag timeout: 60_000
+    test "34610 at a point with no Moodie: its field unit appears, is the target the missile flies to, and goes; nothing is credited",
+         %{zone: zone} do
+      MemoryStore.save_quest(@character_id, quest(@moodoo, [16, 3, 1, 0]))
+      guid = enter(zone)
+      _ = collect()
+
+      Instance.cast_objective_ability(zone, guid, %{
+        spell4_id: @fear_fetish_mojo,
+        target_id: 0,
+        client_cast_id: 11,
+        ground_position: @point,
+        confirm_cast: true
+      })
+
+      burst = collect()
+      ops = Enum.map(burst, &elem(&1, 0))
+
+      [{create_bin, %{guid: field, entity_type: 10, creature_id: 4064}}] =
+        for {:server_entity_create, bin} <- burst, do: {bin, Decode.entity_create(bin)}
+
+      assert Enum.find_index(ops, &(&1 == :server_entity_create)) <
+               Enum.find_index(ops, &(&1 == :server_spell_confirm_cast))
+
+      [confirm_bin] = for {:server_spell_confirm_cast, bin} <- burst, do: bin
+      confirm = Decode.confirm(confirm_bin)
+      assert {confirm.primary_target_id, confirm.position} == {field, @point}
+
+      assert %{entity: %{position: position}, spawn_def: %{field_unit: ^guid}} = Instance.get_creature(zone, field)
+      assert position == @point
+      assert objective_updates(burst) == []
+
+      if ClientOracle.available?() do
+        assert :ok = ClientOracle.accepts?(:server_entity_create, create_bin)
+        assert :ok = ClientOracle.accepts?(:server_spell_confirm_cast, confirm_bin)
+        # Where the client keeps it: ConfirmCast's struct +0x8, which 0x1405a4e60 stores at the
+        # spell's +0x158, the primary target its missiles fly to.
+        {:ok, %{struct: hex}} = ClientOracle.unpack(:server_spell_confirm_cast, confirm_bin)
+        <<_::binary-size(8), primary::little-32, _::binary>> = Base.decode16!(hex, case: :mixed)
+        assert primary == field
+      end
+
+      # It goes with its cast, after the cast's ServerSpellFinish.
+      assert_receive {:sent, :server_spell_finish, _}, 15_000
+      assert_receive {:sent, :server_entity_destroy, <<^field::little-32, _::bits>>}, 1_000
+      assert Instance.get_creature(zone, field) == nil
+      assert %{objectives: [16, 3, 1, 0]} = Enum.find(MemoryStore.load(@character_id), &(&1.id == @moodoo))
     end
 
     test "34610's start (or the player's own confirm) and its circles carry the point; the client oracle accepts them",

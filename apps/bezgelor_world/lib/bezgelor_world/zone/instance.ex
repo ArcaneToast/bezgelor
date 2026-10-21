@@ -81,7 +81,15 @@ defmodule BezgelorWorld.Zone.Instance do
   alias BezgelorWorld.Zone.LoreHooks
   alias BezgelorWorld.Zone.TeleporterHooks
   alias BezgelorWorld.Zone.ClientSideInteractions
-  alias BezgelorWorld.Spell.{Caster, DefaultAttack, PlayerProperties, Unit, UnitEffects}
+  alias BezgelorWorld.Spell.{
+    Caster,
+    DefaultAttack,
+    FieldUnit,
+    PlayerProperties,
+    Unit,
+    UnitEffects
+  }
+
   alias BezgelorWorld.Zone.Creatures
   alias BezgelorWorld.Telemetry.Observe
 
@@ -2624,6 +2632,10 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
+  # A field unit's longest stay is up (Spell.FieldUnit.max_lifetime_ms/0): its cast's end was missed.
+  def handle_info({:despawn_field_unit, guid}, state),
+    do: {:noreply, despawn_field_unit(state, guid)}
+
   # A corpse's time is up (Zone.Creatures.despawn_corpse/2).
   def handle_info({:despawn_corpse, guid}, state),
     do:
@@ -2831,6 +2843,13 @@ defmodule BezgelorWorld.Zone.Instance do
         end
 
       all_actions = actions
+      # A ground cast's field unit (Spell.FieldUnit) is in the world before its ServerSpellStart.
+      {spawns, actions} = Enum.split_with(actions, &match?({:spawn_field_unit, _}, &1))
+      state =
+        Enum.reduce(spawns, state, fn {:spawn_field_unit, field}, state ->
+          spawn_field_unit(state, field)
+        end)
+
       {state_actions, actions} = Enum.split_with(actions, &state_action?/1)
       Enum.each(actions, &perform_spell_action(state, guid, info, &1))
       state = %{state | player_info: Map.put(state.player_info, guid, %{info | caster: caster})}
@@ -2877,6 +2896,7 @@ defmodule BezgelorWorld.Zone.Instance do
   defp state_action?({:set_busy, _, _, _}), do: true
   defp state_action?({:despawn_unit, _, _}), do: true
   defp state_action?({:quest_advance_by_unit, _, _, _, _, _}), do: true
+  defp state_action?({:despawn_field_unit, _}), do: true
   defp state_action?(action) when is_tuple(action), do: elem(action, 0) in @aura_actions
 
   defp apply_state_action(state, _guid, {:modify_vital, target, vital, delta}),
@@ -2990,6 +3010,10 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   # DespawnUnit: the creature leaves `delay_ms` after the cast (its leaving animation).
+  # The cast that placed a field unit ended (Spell.FieldUnit).
+  defp apply_state_action(state, _guid, {:despawn_field_unit, unit_id}),
+    do: despawn_field_unit(state, unit_id)
+
   defp apply_state_action(state, _guid, {:despawn_unit, unit_id, delay_ms}) do
     case Creatures.get(state.zone_creatures, unit_id, now()) do
       %{} = creature when delay_ms > 0 ->
@@ -3230,6 +3254,33 @@ defmodule BezgelorWorld.Zone.Instance do
     end
 
     :ok
+  end
+
+  # A ground cast's field unit (Spell.FieldUnit): created now (it has the guid the cast named as
+  # its primary target) for every player in view, and taken away at the latest after its longest
+  # stay.
+  defp spawn_field_unit(state, field) do
+    case Creatures.spawn_dynamic(state.zone_creatures, FieldUnit.spawn_def(field)) do
+      {{:ok, guid}, zone_creatures} ->
+        state = %{state | zone_creatures: zone_creatures}
+        introduce_creature(state, guid)
+        Process.send_after(self(), {:despawn_field_unit, guid}, FieldUnit.max_lifetime_ms())
+        state
+
+      {{:error, reason}, _} ->
+        Logger.warning("[Spell] field unit #{field.creature_id} not spawned: #{inspect(reason)}")
+        state
+    end
+  end
+
+  defp despawn_field_unit(state, guid) do
+    case Map.get(state.zone_creatures.creatures, guid) do
+      %{spawn_def: %{field_unit: _}} ->
+        %{state | zone_creatures: Creatures.remove(state.zone_creatures, guid)}
+
+      _ ->
+        state
+    end
   end
 
   # A missile's target is still there to be hit: a player of the zone with health, or a creature

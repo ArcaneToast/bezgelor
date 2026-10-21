@@ -152,6 +152,8 @@ defmodule BezgelorWorld.Spell.Unit do
       vendor?: spawn_def[:vendor] == true,
       # A quest scene's prop (a projection, the dead): never attackable (Zone.SceneProps).
       scene_prop?: spawn_def[:scene_prop] == true,
+      # A ground cast's invisible unit at its point (Spell.FieldUnit): never a telegraph's target.
+      field_unit?: spawn_def[:field_unit] != nil,
       faction: faction,
       level: entity.level || 1,
       health: entity.health || 0,
