@@ -11,6 +11,7 @@ defmodule BezgelorWorld.Spell.PrerequisiteTypesTest do
     * 37 RandomPercent - rows 514 (roll <= 10) and 650 (roll <= 50)
     * 40 Health - rows 24396 (health >= 30%, Medic Transfusion - Transfer 60902's lasting effects),
       315 (< 50%), 623 (<= 5%) and 934 (under spell 5481 AND <= 80%)
+    * 43 IsObjectiveActive - row 36819 (quest 9087 objective 0 not the one the player is on)
     * 68 QuestObjective - rows 8939 (quest 5919 objective 0 complete) and 18511 (quest 4760 objective 0 not)
     * 102 SpellEffect102 - rows 5671 (not effect 45137), 5139 (effect 36886), 23266 (effect 135264, the
       Exile Anti-Air Cannon's activation)
@@ -85,6 +86,22 @@ defmodule BezgelorWorld.Spell.PrerequisiteTypesTest do
     test "drawn at random it holds about value percent of the time" do
       hits = Enum.count(1..2000, fn _ -> Prerequisite.met?(650, %{}) end)
       assert hits in 800..1200
+    end
+  end
+
+  describe "43 IsObjectiveActive" do
+    # Row 36819 (in Rogum 53147's visibility gate): objective 0 of "Touring Woodhaven" (9087) is
+    # not the one the player is on. Its other two columns have type 0 and are skipped.
+    test "NotEqual: the quest is not in the log, or its objective is done" do
+      assert [{43, 2, 9087, 0}] = conditions(36_819)
+      {:ok, info} = Info.get(9087)
+      goals = Enum.map(info.objectives, &Info.max_progress/1)
+      open = List.duplicate(0, length(goals))
+
+      assert Prerequisite.met?(36_819, %{quests: QuestLog.new()})
+      refute Prerequisite.met?(36_819, %{quests: log([{9087, @accepted, open}])})
+      assert Prerequisite.met?(36_819, %{quests: log([{9087, @accepted, List.replace_at(open, 0, hd(goals))}])})
+      assert Prerequisite.met?(36_819, %{quests: log([{9087, 2, goals}])})
     end
   end
 

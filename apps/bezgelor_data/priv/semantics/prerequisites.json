@@ -9193,7 +9193,10 @@
    "tests": []
   },
   "43": {
-   "consumers": [],
+   "consumers": [
+    "BezgelorWorld.Spell.Prerequisite",
+    "BezgelorWorld.Zone.VisibilityGates"
+   ],
    "evidence": [
     {
      "kind": "client-table",
@@ -9214,15 +9217,39 @@
      "kind": "data-correlation",
      "note": "3631 conditions; comparisons {1: 3497, 2: 134}",
      "source": "Prerequisite.tbl"
+    },
+    {
+     "address": "0x14049f3d0",
+     "kind": "client-decompile",
+     "note": "quest = FUN_1405a8a40(objectId); active = the quest is in the manager's active map (FUN_140552f50: Accepted or Achieved) and objective `value` is not complete (FUN_1405510d0 == 0) and can be advanced (FUN_140553790: an index in range; with objective flag 2, every earlier objective without flag 0x20 complete; with flag 1 alone, no earlier incomplete objective that cannot be advanced); Equal returns it, NotEqual its negation, any other comparison false",
+     "source": "WildStar64.exe 1.7.8.16042 FUN_14049f3d0 (type 43, manager vtable +0x3f8), FUN_140552f50, FUN_140553790"
+    },
+    {
+     "kind": "data-correlation",
+     "note": "Creature2 visibility gates: Rogum 53147 is hidden while objective 0 of 9087 is active (36819, NotEqual) and his escort copy 53295 shown (36826); the three QuestAdvanceObjective rows of Spell4 40566 (quest 7635, values 1, 3, 5) are told apart only by it",
+     "source": "Prerequisite.tbl, Creature2.tbl prerequisiteIdVisibility"
     }
    ],
-   "hypotheses": [],
-   "meaning": "Unknown (generic failure text 'You cannot do that right now').",
+   "hypotheses": [
+    {
+     "confidence": "high",
+     "counter_evidence": [],
+     "evidence": [
+      "the client function is quest active AND objective incomplete AND objective can be advanced, with Equal and NotEqual",
+      "Prerequisite.tbl: 3,631 conditions, comparisons 1 (3,497) and 2 (134)"
+     ],
+     "statement": "The condition asks whether objective `value` of quest `objectId` is the one the player is on"
+    }
+   ],
+   "meaning": "Objective `value` (an index) of the quest `objectId` is active (Equal) or is not (NotEqual): the quest is in the log and not completed, the objective is not complete, and it can be advanced now (a sequential objective's earlier non-optional objectives are complete). Any other comparison is false.",
    "name": "IsObjectiveActive",
-   "next_experiment": "Decompile the client's per-type function named in the evidence to read what it compares.",
+   "next_experiment": "The server reads it for an Accepted quest only and treats objective flag 1 without flag 2 as no order; the client also counts an Achieved quest's incomplete optional objective as active and walks back through flag-1 objectives. Find a row where the two differ in 1-15 content.",
    "special_cases": [],
-   "status": "unknown",
-   "tests": []
+   "status": "established",
+   "tests": [
+    "apps/bezgelor_world/test/spell/prerequisite_types_test.exs",
+    "apps/bezgelor_world/test/bezgelor_world/zone/visibility_gates_test.exs"
+   ]
   },
   "44": {
    "consumers": [
