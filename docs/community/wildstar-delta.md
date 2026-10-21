@@ -13,7 +13,7 @@ Of the **22,292** pieces of generated data on this page, **984** (4.4%) come str
 | **derived** | Worked out from client data by a rule we wrote | 11,475 | 51.5% |
 | **guess** | Nothing retail says; extrapolated or designed, with the reasoning given | 9,833 | 44.1% |
 
-Besides the data, 1,663 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 485 of them are guesses or still to be tuned.
+Besides the data, 1,670 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 486 of them are guesses or still to be tuned.
 
 ## Contents
 
@@ -104,8 +104,8 @@ The weakest areas are the ones with the most guesses. The last column counts the
 | [Crafting](#crafting) | 0 | 0 | 0 | - | 12 / 70 |
 | [Housing](#housing) | 0 | 440 | 0 | 0.0% | 3 / 37 |
 | [Social](#social) | 0 | 0 | 0 | - | 12 / 99 |
-| [Server and tooling](#server-and-tooling) | 0 | 1 | 0 | 0.0% | 294 / 578 |
-| **All** | 984 | 11,475 | 9,833 | 44.1% | 485 / 1,663 |
+| [Server and tooling](#server-and-tooling) | 0 | 1 | 0 | 0.0% | 295 / 585 |
+| **All** | 984 | 11,475 | 9,833 | 44.1% | 486 / 1,670 |
 
 ## Combat and classes
 
@@ -7081,7 +7081,7 @@ Generated indexes used by the tools. 1 record in 1 file: reference 0, derived 1,
 
 ### Server and tooling: chosen in code
 
-578 entries in the [designed-values register](../design/designed-values.md): 294 guess or to tune, 246 designed with a stated basis, 1 deviation from NexusForever, 37 taken from the client.
+585 entries in the [designed-values register](../design/designed-values.md): 295 guess or to tune, 251 designed with a stated basis, 2 deviations from NexusForever, 37 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
@@ -7099,6 +7099,7 @@ Generated indexes used by the tools. 1 record in 1 file: reference 0, derived 1,
 | Login notices (character select and in game) | 12 | 2 | 10 | 0 | 0 |
 | Network and session | 8 | 2 | 6 | 0 | 0 |
 | Observability (F9) | 7 | 0 | 7 | 0 | 0 |
+| Persistence: the client first, the database after (bez-7pn) | 7 | 1 | 5 | 1 | 0 |
 | Player bug reports (`!bug`, the client windows, the br tracker) | 17 | 3 | 14 | 0 | 0 |
 | Player commands for everyone (`!remember`, `!stuck`, `!why`, `!progress`) | 14 | 5 | 9 | 0 | 0 |
 | Protogames Academy (dungeon, Level 1 and 2) | 21 | 13 | 7 | 0 | 1 |
@@ -7195,6 +7196,7 @@ The guesses and the values still to tune:
 | Login notices (character select and in game) | In game they arrive 5 s after the login world entry | guess, to tune in the client test |
 | Network and session | Creature visibility: send at 200 units, forget at 220 | designed, to tune (retail's view range isn't known) |
 | Network and session | Speed anti-cheat | basis unknown (checked against no client data) |
+| Persistence: the client first, the database after (bez-7pn) | A failed write is retried 5 times | designed, to tune |
 | Player bug reports (`!bug`, the client windows, the br tracker) | Rate limit per account | designed, to tune |
 | Player bug reports (`!bug`, the client windows, the br tracker) | ClientReportBug field order | guess, check in the client test |
 | Player bug reports (`!bug`, the client windows, the br tracker) | ClientIncidentReport (Report Player) | guess (numbers), designed (no action yet) |
