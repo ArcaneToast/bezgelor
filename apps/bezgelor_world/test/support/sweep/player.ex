@@ -1048,7 +1048,9 @@ defmodule BezgelorWorld.Sweep.Player do
   # honoured - the refusal's cooldown is waited out and the cast retried, within the quest budget.
   defp cast_ability(p, spell, target, attempt \\ 0) do
     since = p.s.pkt_seq
-    s = Bot.sweep_send(p.s, :client_cast_objective_ability, Wire.cast_objective_ability(p.s.seq, spell, target))
+    # (The press is answered with ServerSpellConfirmCast; the bot answers its window by this id.)
+    s = %{p.s | objective_casts: Map.put(p.s.objective_casts, p.s.seq, spell)}
+    s = Bot.sweep_send(s, :client_cast_objective_ability, Wire.cast_objective_ability(s.seq, spell, target, s.position))
     cast_time = spell_field(spell, :cast_time, 0)
     p = pump(%{p | s: %{s | seq: s.seq + 1}}, min(cast_time, 10_000) + 1_500)
     refused = refusal_since(p, since)

@@ -364,6 +364,21 @@ Within each area the most gameplay-relevant entries come first.
   unhandled types), and passing the target on more widely let the Ultimate
   Protogames' Elemental Master put on gated buffs. Where:
   `zone/combat_hooks.ex`, `spell/caster.ex` `self_proxy?/3`. Status: designed.
+- **A ground-targeted cast goes off at the point the player placed**
+  (Spell4TargetMechanics targetType 4: ClientMoveToCast, ClientCastObjectiveAbility and
+  ClientItemUse carry it): its target-placed telegraphs (targetTypeFlags 0x2) are placed and
+  hit there, and ServerSpellStart's FieldPosition, ServerSpellConfirmCast's Position and
+  ServerSpellGo's PrimaryDestination name it. Basis: the client's senders (0x14039ab8c,
+  0x14039b8f4, 0x140399131) and its telegraph placement (0x140541130 -> 0x140543630 draws such
+  a spell's target-placed shapes at the spell's field position):
+  docs/research/2026-10-21-ground-targeted-casts.md. Ours: a point more than the spell's range
+  **plus 5 m** from the caster is pulled back onto that circle (the client checks the range
+  itself; the server checks no other cast's range); and a ground cast aimed at no unit runs its
+  Proxy rows aimed at the primary target once, at the point (GOOP Cannon 36528 -> 69964), where
+  retail had an invisible unit there as the primary target (Spell4Base creature2IdPositionalAoe,
+  Creature2 "Invisible Unit for Field Spell Visuals"), which we don't spawn yet. A proxy at the
+  caster or at no unit inherits the point. Where: `spell/caster.ex` `ground_position/3`,
+  `@ground_reach_margin`, `ground_proxies/5`, `with_ground_position/3`. Status: designed.
 - **SpellEffectImmunity (79) does not stop the holder's own effects**: rows
   from other casters of the type in dataBits00 leave it out, a Damage row with
   CombatLogImmune; its own spells still land on it (a boss's "Immune to

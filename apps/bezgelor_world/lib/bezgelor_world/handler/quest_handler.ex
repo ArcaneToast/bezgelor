@@ -112,9 +112,15 @@ defmodule BezgelorWorld.Handler.QuestHandler do
     ClientCastObjectiveAbility (0x009D): the quest ability key. NexusForever
     has the message and no handler; the zone casts the spell if a quest
     objective of the player calls for it (`BezgelorWorld.Quest.Abilities`).
+
+    The packet's position is the point a ground-targeted spell (Spell4TargetMechanics
+    targetType 4: Fear Fetish Mojo's 5 m circle) was placed at; the cast is aimed there
+    (`ground_position`). The client made its own spell object for the press, as for
+    ClientCastSpell, so the cast is answered with ServerSpellConfirmCast (`confirm_cast`).
     """
     @behaviour BezgelorProtocol.Handler
 
+    alias BezgelorProtocol.Handler.CastSpellHandler
     alias BezgelorProtocol.Packets.World.ClientCastObjectiveAbility
     alias BezgelorWorld.Handler.QuestHandler
 
@@ -124,7 +130,9 @@ defmodule BezgelorWorld.Handler.QuestHandler do
         ZoneInstance.cast_objective_ability(zone, guid, %{
           spell4_id: packet.spell4_id,
           target_id: packet.target_unit_id,
-          client_cast_id: packet.client_cast_id
+          client_cast_id: packet.client_cast_id,
+          ground_position: packet.position,
+          confirm_cast: CastSpellHandler.confirm_cast?(packet)
         })
       end)
     end

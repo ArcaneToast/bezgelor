@@ -78,6 +78,9 @@ defmodule BezgelorWorld.DayOne.Bot do
             # Casts: bag index of each client cast id, and when each bag index may
             # be tried again (after a refusal: cooldown, resource, global cooldown).
             cast_slots: %{},
+            # Quest ability presses (ClientCastObjectiveAbility): the Spell4 of each client cast id,
+            # for the ServerSpellConfirmCast that answers them.
+            objective_casts: %{},
             ready_at: %{},
             busy_until: nil,
             # Loot notifies not yet vacuumed.
@@ -715,8 +718,15 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   # Our own press, confirmed (ServerSpellConfirmCast, #393: client cast id, server cast id):
   # the pressed ability's spell started, as a ServerSpellStart of ours does above.
-  defp handle_packet(s, {:server_spell_confirm_cast, <<client_cast_id::little-32, _::binary>>}) do
+  defp handle_packet(s, {:server_spell_confirm_cast, <<client_cast_id::little-32, server_id::little-32, _::binary>>}) do
     s = %{s | report: Report.count(s.report, :spells_started)}
+
+    # A quest ability's press is confirmed too: its window (castMethod 5) is answered as on a start.
+    s =
+      case Map.pop(s.objective_casts, client_cast_id) do
+        {nil, _} -> s
+        {spell4, rest} -> answer_csi(%{s | objective_casts: rest}, server_id, spell4)
+      end
 
     with slot when is_integer(slot) <- Map.get(s.cast_slots, client_cast_id),
          base when is_integer(base) <- Enum.at(s.abilities, slot),
@@ -2039,13 +2049,17 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   defp cast_objective_spell(s, :quest_ability, spell4_id, target, retries) do
     since = s.pkt_seq
-    s = %{s | report: Report.count(s.report, :quest_ability_casts)}
+    s = %{
+      s
+      | report: Report.count(s.report, :quest_ability_casts),
+        objective_casts: Map.put(s.objective_casts, s.seq, spell4_id)
+    }
 
     s =
       send_msg(
         s,
         :client_cast_objective_ability,
-        Wire.cast_objective_ability(s.seq, spell4_id, target)
+        Wire.cast_objective_ability(s.seq, spell4_id, target, s.position)
       )
 
     {s, _} = pump(s, 2_600)

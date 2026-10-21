@@ -44,9 +44,11 @@ defmodule BezgelorWorld.Spell.SpellLifecycleTest do
             # no client id (ClientCastSpellContinuous), or not from the handler
             %{spell4_base_id: @kick, client_cast_id: 0, confirm_cast: true},
             %{spell4_base_id: @kick, client_cast_id: 5},
-            # a proxy, a named spell (threshold tap, ChargeRelease stage)
+            # a proxy, a named spell the handler did not mark (an item's, a threshold tap's).
+            # (ClientCastObjectiveAbility's press names its spell and is confirmed:
+            # test/spell/ground_target_test.exs.)
             %{spell4_base_id: @kick, client_cast_id: 5, confirm_cast: true, user_initiated: false},
-            %{spell4_id: 58591, client_cast_id: 5, confirm_cast: true}
+            %{spell4_id: 58591, client_cast_id: 5}
           ] do
         {_caster, actions} = Caster.cast(Caster.new(), request, @unit, 1_000)
         assert [{:to_all, :server_spell_start, _} | _] = actions, inspect(request)

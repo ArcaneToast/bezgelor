@@ -28,6 +28,7 @@ defmodule BezgelorWorld.Quest.QuestAbilityLinksTest do
   alias BezgelorWorld.DayOne.Knowledge
   alias BezgelorWorld.Quest.{Abilities, Info, MemoryStore, QuestLog}
   alias BezgelorWorld.Zone.{Instance, InstanceSupervisor, PlayerQuests}
+  alias BezgelorWorld.Test.SpellPacketDecode, as: Decode
 
   @character_id 4353
   @exile 167
@@ -302,7 +303,8 @@ defmodule BezgelorWorld.Quest.QuestAbilityLinksTest do
          %{zone: zone} do
       MemoryStore.save_quest(@character_id, quest(@moodoo, [16, 3, 1, 0]))
       guid = enter(zone)
-      # (Its area is a 5 m circle round the caster: Spell4Telegraph 11182.)
+      # (Its area is a 5 m circle, Spell4Telegraph 11182; with no ground point it is round the
+      # caster. The client always sends one: the tests below.)
       moodies = [spawn_moodie(zone, 2.0), spawn_moodie(zone, 3.0), spawn_moodie(zone, 30.0)]
       _ = collect()
 
@@ -338,6 +340,126 @@ defmodule BezgelorWorld.Quest.QuestAbilityLinksTest do
       burst = collect()
       assert objective_updates(burst) == []
       assert %{objectives: [16, 3, 1, 0]} = Enum.find(MemoryStore.load(@character_id), &(&1.id == @moodoo))
+    end
+
+    # The 2026-10-20 report: the player places the 5 m circle (Spell4TargetMechanics targetType 4),
+    # the client sends the point in ClientCastObjectiveAbility, and the cast went off round the
+    # player instead. The player stands at (100, 0, 100); the point is 12 m east.
+    @point {112.0, 0.0, 100.0}
+
+    test "34610 cast at a point: the two Moodies within 5 m of it count, the one beside the player doesn't",
+         %{zone: zone} do
+      MemoryStore.save_quest(@character_id, quest(@moodoo, [16, 3, 1, 0]))
+      guid = enter(zone)
+
+      [east, far_east, beside] = [
+        spawn_moodie(zone, 10.0),
+        spawn_moodie(zone, 14.5),
+        spawn_moodie(zone, 2.0)
+      ]
+
+      _ = collect()
+
+      Instance.cast_objective_ability(zone, guid, %{
+        spell4_id: @fear_fetish_mojo,
+        target_id: 0,
+        client_cast_id: 7,
+        ground_position: @point
+      })
+
+      burst = collect()
+
+      # The parent's Go lists the Moodies its circle took (the Proxy's targets, up to 5) ...
+      [go] =
+        for {:server_spell_go, bin} <- burst,
+            g = Decode.go(bin),
+            g.primary_destination == @point,
+            do: g
+
+      hit = MapSet.new(go.target_ids)
+      assert MapSet.subset?(MapSet.new([east, far_east]), hit)
+      refute MapSet.member?(hit, beside)
+
+      # ... and each child's SpellSuccess credits one.
+      assert [{@moodoo, 3, 1}, {@moodoo, 3, 2}] = objective_updates(burst)
+
+      assert %{objectives: [16, 3, 1, 2]} =
+               Enum.find(MemoryStore.load(@character_id), &(&1.id == @moodoo))
+    end
+
+    test "34610's start (or the player's own confirm) and its circles carry the point; the client oracle accepts them",
+         %{zone: zone} do
+      MemoryStore.save_quest(@character_id, quest(@moodoo, [16, 3, 1, 0]))
+      guid = enter(zone)
+      _ = collect()
+
+      # As QuestHandler.CastObjectiveAbility sends it: the player's own press is confirmed.
+      Instance.cast_objective_ability(zone, guid, %{
+        spell4_id: @fear_fetish_mojo,
+        target_id: 0,
+        client_cast_id: 9,
+        ground_position: @point,
+        confirm_cast: true
+      })
+
+      burst = collect()
+      [confirm] = for {:server_spell_confirm_cast, bin} <- burst, do: bin
+      assert %{client_cast_id: 9, position: @point} = Decode.confirm(confirm)
+
+      [{go_bin, go}] =
+        for {:server_spell_go, bin} <- burst,
+            g = Decode.go(bin),
+            g.primary_destination == @point,
+            do: {bin, g}
+
+      assert Enum.sort(Enum.map(go.telegraphs, & &1.telegraph_id)) == [4790, 11_182]
+      assert Enum.all?(go.telegraphs, &(&1.position == @point))
+
+      if ClientOracle.available?() do
+        assert :ok = ClientOracle.accepts?(:server_spell_confirm_cast, confirm)
+        assert :ok = ClientOracle.accepts?(:server_spell_go, go_bin)
+        # Where the client keeps it: ConfirmCast's struct +0xC (unpack 0x140094e10; 0x1405a4e60
+        # copies it to the spell's +0x160, the field position).
+        assert_oracle_point(:server_spell_confirm_cast, confirm, 0x0C)
+      end
+    end
+
+    test "a cast of 34610 with no confirm: ServerSpellStart's FieldPosition is the point", %{
+      zone: zone
+    } do
+      MemoryStore.save_quest(@character_id, quest(@moodoo, [16, 3, 1, 0]))
+      guid = enter(zone)
+      _ = collect()
+
+      Instance.cast_objective_ability(zone, guid, %{
+        spell4_id: @fear_fetish_mojo,
+        target_id: 0,
+        client_cast_id: 10,
+        ground_position: @point
+      })
+
+      [{start_bin, start}] =
+        for {:server_spell_start, bin} <- collect(),
+            s = Decode.start(bin),
+            s.spell4_id == @fear_fetish_mojo,
+            do: {bin, s}
+
+      assert start.field_position == @point
+
+      if ClientOracle.available?() do
+        assert :ok = ClientOracle.accepts?(:server_spell_start, start_bin)
+        # ServerSpellStart's struct +0x1C (unpack 0x140095110; 0x1405a51a0 copies it to +0x160).
+        assert_oracle_point(:server_spell_start, start_bin, 0x1C)
+      end
+    end
+
+    defp assert_oracle_point(op, bin, at) do
+      {:ok, %{struct: hex}} = ClientOracle.unpack(op, bin)
+
+      <<_::binary-size(at), x::little-float-32, y::little-float-32, z::little-float-32,
+        _::binary>> = Base.decode16!(hex, case: :mixed)
+
+      assert {x, y, z} == @point, inspect(op)
     end
 
     # The child itself is no longer a quest ability: the client has no button for it.

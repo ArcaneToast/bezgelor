@@ -288,7 +288,8 @@ defmodule BezgelorWorld.Spell.Caster do
           optional(:client_cast_id) => non_neg_integer(),
           optional(:confirm_cast) => boolean(),
           optional(:spell4_id) => non_neg_integer(),
-          optional(:refuse_on_global_cooldown) => boolean()
+          optional(:refuse_on_global_cooldown) => boolean(),
+          optional(:ground_position) => {number(), number(), number()}
         }
 
   @type action ::
@@ -1048,7 +1049,8 @@ defmodule BezgelorWorld.Spell.Caster do
         # Player telegraphs are placed at execution, at the caster's current
         # position and facing (NexusForever SelectTargets -> InitialiseTelegraphs);
         # a creature's were placed when its cast started.
-        telegraphs = Map.get(cast, :telegraphs) || telegraphs(spell4, unit)
+        telegraphs =
+          Map.get(cast, :telegraphs) || telegraphs(spell4, unit, Map.get(cast, :ground_position))
 
         # A multiphase spell's telegraphs, like its effects, belong to phases
         # (TelegraphDamage.phaseFlags: Static Wave's ring closing in a step per
@@ -1060,6 +1062,7 @@ defmodule BezgelorWorld.Spell.Caster do
 
         params = %{taxi_node: Map.get(cast, :taxi_node), phase: step.phase, emm: emm}
         {targets, effect_actions, proxies} = execute_effects(spell4, unit, targets, world, params)
+        proxies = proxies ++ ground_proxies(spell4, cast, targets, unit, params)
 
         effect_actions =
           Enum.map(effect_actions, fn
@@ -1136,6 +1139,7 @@ defmodule BezgelorWorld.Spell.Caster do
               })
               |> Map.merge(parent)
               |> with_target_position(unit, world)
+              |> with_ground_position(cast, unit)
 
             if delay > 0 and delays_proxies?(unit) do
               {caster, acc ++ [{:delayed_cast, delay, request}], children + 1}
@@ -1149,7 +1153,7 @@ defmodule BezgelorWorld.Spell.Caster do
         go =
           encode(%ServerSpellGo{
             server_unique_id: cast_id,
-            primary_destination: unit.position,
+            primary_destination: Map.get(cast, :ground_position) || unit.position,
             target_infos: target_infos(targets, spell4, unit.guid),
             initial_positions: [initial_position(unit)],
             telegraph_positions: Enum.map(telegraphs, &telegraph_position(&1, unit)),
@@ -1672,10 +1676,14 @@ defmodule BezgelorWorld.Spell.Caster do
     start_telegraphs =
       if Map.get(unit, :type) == :creature, do: telegraphs(spell4, unit, Map.get(request, :target_position)), else: []
 
+    ground = ground_position(spell4, request, unit)
+
     cast = %{
       spell4: spell4,
       client_cast_id: Map.get(request, :client_cast_id, 0),
       target_id: Map.get(request, :target_id, 0),
+      # The point a ground-targeted cast is aimed at (`ground_position/3`), or nil.
+      ground_position: ground,
       root_spell4_id: Map.get(request, :root_spell4_id, 0),
       # SpellParameters.TaxiNode (Rapid Transport), for the RapidTransport effect.
       taxi_node: Map.get(request, :taxi_node),
@@ -1728,7 +1736,7 @@ defmodule BezgelorWorld.Spell.Caster do
         # NexusForever sends the caster as primary target for player casts; a
         # creature's attack names its victim (the client animates it at them).
         primary_target_id: primary_target(unit, request),
-        field_position: unit.position,
+        field_position: ground || unit.position,
         yaw: yaw(unit),
         initial_positions: [initial_position(unit)],
         telegraph_positions: Enum.map(start_telegraphs, &telegraph_position(&1, unit)),
@@ -1742,10 +1750,50 @@ defmodule BezgelorWorld.Spell.Caster do
         do: [{:cast_started, unit.guid, spell4.id, user_initiated?(request)}],
         else: []
 
+    start_request = Map.put(request, :field_position, ground || unit.position)
+
     {caster,
-     start_packets(request, cast_id, unit, start_telegraphs, start_packet) ++
+     start_packets(start_request, cast_id, unit, start_telegraphs, start_packet) ++
        started ++ [{:schedule, if(csi?, do: @csi_open_limit_ms, else: hd(schedule.steps).at), cast_id}]}
   end
+
+  # Spell4TargetMechanics targetType 4: the player places the spell on the ground and the client
+  # sends that point (ClientMoveToCast for an ability, ClientCastObjectiveAbility for a quest
+  # ability). The client draws such a spell's target-placed telegraphs (TelegraphDamage
+  # targetTypeFlags 0x2) at the cast's field position, ServerSpellStart's FieldPosition or
+  # ServerSpellConfirmCast's Position (spell +0x160; 0x140541130 -> 0x140543630 in mode 1 keeps
+  # +0x160 as the shape's position for targetType 4). See
+  # docs/research/2026-10-21-ground-targeted-casts.md.
+  @target_type_ground 4
+
+  # A ground point beyond the spell's range by more than this is pulled back onto that circle
+  # (designed: the client checks the range itself; this only bounds a point sent from afar).
+  @ground_reach_margin 5.0
+
+  # The point a cast is aimed at on the ground: a user-initiated cast's client-given point when its
+  # spell is ground-targeted (pulled back within reach), and the point a ground cast passed to the
+  # casts it proxies at its caster. nil for every other cast (the caster's position stands).
+  defp ground_position(spell4, %{ground_position: {_, _, _} = point} = request, unit) do
+    cond do
+      not user_initiated?(request) -> point
+      Store.spell4_target_type(spell4) == @target_type_ground -> within_reach(point, unit, spell4)
+      true -> nil
+    end
+  end
+
+  defp ground_position(_spell4, _request, _unit), do: nil
+
+  defp within_reach({x, y, z} = point, %{position: {cx, _cy, cz}}, spell4) do
+    range = Map.get(spell4, :max_range) || 0.0
+    reach = range + @ground_reach_margin
+    distance = :math.sqrt((x - cx) ** 2 + (z - cz) ** 2)
+
+    if range > 0 and distance > reach,
+      do: {cx + (x - cx) * reach / distance, y / 1, cz + (z - cz) * reach / distance},
+      else: point
+  end
+
+  defp within_reach(point, _unit, _spell4), do: point
 
   # The player's own client made a spell object when it sent the cast (#393): it gets
   # ServerSpellConfirmCast, which binds that object to the cast id and starts it, and
@@ -1758,7 +1806,7 @@ defmodule BezgelorWorld.Spell.Caster do
         client_spell_cast_unique_id: request.client_cast_id,
         server_unique_id: cast_id,
         primary_target_id: primary_target(unit, request),
-        position: unit.position,
+        position: Map.get(request, :field_position, unit.position),
         yaw: yaw(unit),
         initial_positions: [initial_position(unit)],
         telegraph_positions: Enum.map(start_telegraphs, &telegraph_position(&1, unit))
@@ -1775,10 +1823,12 @@ defmodule BezgelorWorld.Spell.Caster do
   # spell pressed or its class mechanic's alternate (a Spell Surge press casts the surged
   # spell, but the client's object is still the one it made for the press). A threshold
   # tap, a ChargeRelease stage or a proxy is another spell than that one: those get
-  # ServerSpellStart, as before.
+  # ServerSpellStart, as before. A ClientCastObjectiveAbility names its spell by id (`spell4_id`)
+  # and its handler sets `confirm_cast` too: the client made the same object for that press
+  # (0x14039b7a5 calls 0x1403988d0).
   defp confirm_cast?(request, pressed, spell4) do
     Map.get(request, :confirm_cast, false) == true and Map.get(request, :client_cast_id, 0) > 0 and
-      user_initiated?(request) and not Map.has_key?(request, :spell4_id) and
+      user_initiated?(request) and
       (pressed.id == spell4.id or spell4.id == mechanic_alternate_id(pressed))
   end
 
@@ -2552,6 +2602,28 @@ defmodule BezgelorWorld.Spell.Caster do
       Prerequisite.met?(Map.get(effect, :prerequisiteIdTargetApply, 0), caster_unit)
   end
 
+  # A ground-targeted cast aimed at no unit: its Proxy rows aimed at the primary target cast their
+  # spell once, at the point (`with_ground_position/3` passes it on): GOOP Cannon 36528's row 176863
+  # casts 69964, whose 5 m circle lands there. Designed: retail put an invisible unit at the point
+  # (Spell4Base creature2IdPositionalAoe, Creature2 "Invisible Unit for Field Spell Visuals") as the
+  # cast's primary target; until that unit exists, the point stands in for it for Proxy rows only.
+  defp ground_proxies(spell4, %{ground_position: {_, _, _}}, targets, unit, params) do
+    if Enum.any?(targets, &(Bitwise.band(&1.flags, @target_primary) != 0)) do
+      []
+    else
+      for effect <- Store.get_spell4_effects(spell4.id),
+          Map.get(effect, :effectType) == @effect_proxy,
+          CastMethod.in_phase?(effect, Map.get(params, :phase, -1)),
+          Vital.emm_applies?(effect, Map.get(params, :emm)),
+          flags = Map.get(effect, :targetFlags, 0) || 0,
+          Bitwise.band(flags, @target_primary) != 0 and Bitwise.band(flags, @target_caster) == 0,
+          Prerequisite.met?(Map.get(effect, :dataBits06, 0), unit),
+          do: effect |> proxied_spell() |> Map.put(:proxy_delay_ms, proxy_delay(effect, spell4))
+    end
+  end
+
+  defp ground_proxies(_spell4, _cast, _targets, _unit, _params), do: []
+
   defp proxy_limit(effect) do
     case Map.get(effect, :dataBits04, 0) do
       n when is_integer(n) and n > 0 and n < 0xFFFF_FFFF -> n
@@ -2950,14 +3022,16 @@ defmodule BezgelorWorld.Spell.Caster do
   # TelegraphDamage.targetTypeFlags 0x2: the shape is placed on the spell's
   # target, not its caster (designed reading of the client table: 1 on cones
   # and rings around a boss, 2 on the circles that land under a player -
-  # Lightning Strike 38751/39596, Torrent 36042, Lightning Rod 39796). Only a
-  # creature's cast with a known target position uses it.
+  # Lightning Strike 38751/39596, Torrent 36042, Lightning Rod 39796). A
+  # creature's cast with a known target position uses it, and a ground-targeted
+  # cast its ground point (`ground_position/3`).
   @telegraph_at_target 0x2
 
   @doc """
   The spell's telegraphs placed for `unit` (position and yaw), as
   `BezgelorCore.Telegraph`s; those whose TelegraphDamage targets the spell's
-  target (targetTypeFlags 0x2) at `target_position` when it is given.
+  target (targetTypeFlags 0x2) at `target_position` when it is given (a
+  creature's target, or the point a ground-targeted cast was placed at).
   """
   @spec telegraphs(map(), map()) :: [BezgelorCore.Telegraph.t()]
   def telegraphs(spell4, unit, target_position \\ nil) do
@@ -2984,6 +3058,16 @@ defmodule BezgelorWorld.Spell.Caster do
   end
 
   defp with_target_position(request, _unit, _world), do: request
+
+  # A ground cast's proxy at its caster or at no unit lands at the same point (its own
+  # target-placed telegraphs are drawn and hit there); one at a unit is aimed at that unit.
+  defp with_ground_position(request, %{ground_position: {_, _, _} = point}, unit) do
+    if Map.get(request, :target_id, 0) in [0, unit.guid],
+      do: Map.put(request, :ground_position, point),
+      else: request
+  end
+
+  defp with_ground_position(request, _cast, _unit), do: request
 
   defp telegraph_position(%BezgelorCore.Telegraph{} = t, unit) do
     %{

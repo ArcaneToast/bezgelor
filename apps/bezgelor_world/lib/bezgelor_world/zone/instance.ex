@@ -4284,9 +4284,19 @@ defmodule BezgelorWorld.Zone.Instance do
         [bin | _] -> "rejected (ServerSpellCastResult #{Base.encode16(bin)})"
       end
 
+    # The client's ground point, when it sent one (the caster uses it only for a ground-targeted spell).
+    ground =
+      case Map.get(request, :ground_position) do
+        {x, y, z} ->
+          ", ground point (#{Float.round(x / 1, 1)}, #{Float.round(y / 1, 1)}, #{Float.round(z / 1, 1)})"
+
+        _ ->
+          ""
+      end
+
     Logger.debug(
       "[Cast] #{entity.guid} #{spell} #{outcome}; global cooldown left #{gcd_left}ms, " <>
-        "target #{Map.get(request, :target_id, 0)}"
+        "target #{Map.get(request, :target_id, 0)}#{ground}"
     )
 
     {new_caster, actions}

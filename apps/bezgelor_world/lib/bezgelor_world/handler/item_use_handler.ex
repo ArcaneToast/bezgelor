@@ -99,7 +99,8 @@ defmodule BezgelorWorld.Handler.ItemUseHandler do
       tier: 1,
       target_id: use.target_unit_id,
       client_cast_id: use.casting_id,
-      position: use.position,
+      # The ground point (+0x6D10, 0x140399131): aims a ground-targeted spell.
+      ground_position: use.position,
       item_use: %{
         guid: item.id,
         character_id: session[:character_id],
