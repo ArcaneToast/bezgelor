@@ -13,7 +13,7 @@ Of the **22,293** pieces of generated data on this page, **984** (4.4%) come str
 | **derived** | Worked out from client data by a rule we wrote | 11,475 | 51.5% |
 | **guess** | Nothing retail says; extrapolated or designed, with the reasoning given | 9,834 | 44.1% |
 
-Besides the data, 1,680 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 487 of them are guesses or still to be tuned.
+Besides the data, 1,680 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 486 of them are guesses or still to be tuned.
 
 ## Contents
 
@@ -95,7 +95,7 @@ The weakest areas are the ones with the most guesses. The last column counts the
 
 | Area | Reference | Derived | Guess | Guessed | Chosen in code (guess / all) |
 |---|---:|---:|---:|---:|---:|
-| [Combat and classes](#combat-and-classes) | 0 | 0 | 0 | - | 41 / 181 |
+| [Combat and classes](#combat-and-classes) | 0 | 0 | 0 | - | 40 / 181 |
 | [Quests, paths and progression](#quests-paths-and-progression) | 160 | 172 | 284 | 46.1% | 23 / 147 |
 | [New player experience](#new-player-experience) | 1 | 63 | 103 | 61.7% | 5 / 23 |
 | [Open world and spawns](#open-world-and-spawns) | 8 | 589 | 112 | 15.8% | 17 / 99 |
@@ -106,7 +106,7 @@ The weakest areas are the ones with the most guesses. The last column counts the
 | [Housing](#housing) | 0 | 440 | 0 | 0.0% | 3 / 37 |
 | [Social](#social) | 0 | 0 | 0 | - | 12 / 99 |
 | [Server and tooling](#server-and-tooling) | 0 | 1 | 0 | 0.0% | 295 / 592 |
-| **All** | 984 | 11,475 | 9,834 | 44.1% | 487 / 1,680 |
+| **All** | 984 | 11,475 | 9,834 | 44.1% | 486 / 1,680 |
 
 ## Combat and classes
 
@@ -114,7 +114,7 @@ How fights, spells, abilities and classes behave. The client gives us the spell,
 
 ### Combat and classes: chosen in code
 
-181 entries in the [designed-values register](../design/designed-values.md): 41 guess or to tune, 107 designed with a stated basis, 17 deviations from NexusForever, 16 taken from the client.
+181 entries in the [designed-values register](../design/designed-values.md): 40 guess or to tune, 107 designed with a stated basis, 17 deviations from NexusForever, 17 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
@@ -125,7 +125,7 @@ How fights, spells, abilities and classes behave. The client gives us the spell,
 | Death, corpses, respawn | 14 | 5 | 5 | 3 | 1 |
 | Death: the dialog, Holo-Crypts and two rule sets (#100, #346) | 15 | 8 | 4 | 2 | 1 |
 | Movement: sprint and dash | 11 | 1 | 10 | 0 | 0 |
-| Spells: auras and effects | 55 | 11 | 39 | 2 | 3 |
+| Spells: auras and effects | 55 | 10 | 39 | 2 | 4 |
 
 The guesses and the values still to tune:
 
@@ -162,8 +162,7 @@ The guesses and the values still to tune:
 | Death: the dialog, Holo-Crypts and two rule sets (#100, #346) | Instance Holo-Crypts: the start; a Holo-Crypt an objective names once it succeeded (Stormtalon's Lair 4867 "Enable the Invoker's Holocrypt"); the place of ev... | derived (named), guess (boss places) |
 | Death: the dialog, Holo-Crypts and two rule sets (#100, #346) | Tutorial Holo-Crypts: in a tutorial instance (the New Player Experience) the arrival of each stage the player's faction uses (the instance data's tutorial.lo... | guess |
 | Movement: sprint and dash | Regeneration rates read as a share of the maximum per second | NF-default (rates), designed (reading), to tune against retail memory (a dash every 5-10 s?) |
-| Spells: auras and effects | A stationary cast pressed while moving goes off | designed, to tune |
-| Spells: auras and effects | A cast-time cast pressed while moving goes off | designed, to tune |
+| Spells: auras and effects | A Stationary cast pressed while moving goes off | designed, to tune |
 | Spells: auras and effects | ServerSpellFinish for a single cast after its effects ran their course, its auras are gone and its threshold window closed | derived (when), guess (cap, margin, re-check, waiting for proxied casts) |
 | Spells: auras and effects | A player's own ability press is answered with ServerSpellConfirmCast, not ServerSpellStart | derived, to tune in the client (#396) |
 | Spells: auras and effects | ServerSpellGo TargetInfo flags: 0x4 on every unit the spell targets; the caster's entry only when it is the target; CombatResult Critical (1) for a critical hit | derived (the 0x4 bit), guess (bits 0x1/0x2 kept, the caster rule) |
