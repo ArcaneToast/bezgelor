@@ -5,8 +5,12 @@ defmodule BezgelorWorld.Progress.ZoneProgressTest do
   turn-in raises reputation and ticks the quest achievements, an active title
   reaches everyone in the zone. Every packet the player is sent is checked
   against the client's parser.
+
+  The zone is real, so it reads the database as it does in play: a kill of a
+  creature that drops a quest's starter item looks in the killer's bags
+  (`PlayerQuests.starter_drops/2`). The tests share a sandbox with the zone.
   """
-  use ExUnit.Case, async: false
+  use BezgelorDb.DataCase, async: false
 
   alias BezgelorCore.{Entity, EntityId}
   alias BezgelorProtocol.{ClientOracle, PacketReader}
