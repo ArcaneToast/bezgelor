@@ -11,6 +11,9 @@ defmodule BezgelorDb.Application do
       BezgelorDb.Vault
     ]
 
+    # Per-character write-behind, after the Repo: it stops first and writes what is queued.
+    children = children ++ BezgelorDb.WriteBehind.children()
+
     opts = [strategy: :one_for_one, name: BezgelorDb.Supervisor]
     Supervisor.start_link(children, opts)
   end

@@ -1,0 +1,286 @@
+defmodule BezgelorDb.WriteBehind do
+  @moduledoc """
+  Per-character write-behind: the client is told first, the database follows.
+
+  A gameplay process (a zone, a connection) that changes a character's state
+  in memory tells the client at once and hands the database write to the
+  character's **writer**, one process per character
+  (`BezgelorDb.WriteBehind.Writer`) that runs that character's writes one at a
+  time, in the order they were queued. A slow disk then delays the database,
+  not the player: on 2026-10-20 single writes took 0.4-2.6 s under host I/O
+  pressure while reads took 1-4 ms, and loot reached the client 7 s after the
+  Vacuum key (bez-7pn).
+
+      WriteBehind.enqueue(character_id, :character, fn -> Characters.set_experience(...) end,
+        key: :experience, what: "experience")
+
+  ## Ordering and reads
+
+    * Jobs of one character run in queue order. A job with a `:key` is a "set
+      this row to its latest value" write: a queued job is skipped when a
+      later job has the same key with no keyless job between them (the later
+      one writes the newer value).
+    * Every job has a **tag** (`:inventory`, `:currency`, `:character`,
+      `:quests`, `:paths`, `:satchel`). `flush/2` waits until no job with those tags is
+      queued or running for the character. Reads that become a character's
+      in-memory state (login, a zone change, the quest log) flush first, and so
+      do the synchronous writers that must see every earlier change (trade,
+      mail credits, spending currency).
+    * While a write is queued, the state the client was told is kept in an
+      **overlay** (`put_overlay/3`, `overlay/2`): `BezgelorWorld.Inventory.load/1`
+      returns the inventory as it will be, not as the database has it yet. The
+      job that writes it clears the overlay (`clear_overlay/3`) when it is the
+      last one.
+
+  ## Failures and crashes
+
+    * A job that fails (returns `{:error, _}`, `:error` or raises) is logged and
+      retried with backoff (`:max_attempts`, default 5, from 200 ms doubling to
+      5 s). After the last attempt it is dropped and logged as an error
+      (`[:bezgelor_db, :write_behind, :dropped]`): the client was told of a
+      change the database never got. Nothing is lost silently.
+    * Queued jobs live in an ETS table owned by `BezgelorDb.WriteBehind.Tables`,
+      not in the writer, so a writer that crashes is restarted and carries on.
+    * At shutdown the writers run what is queued before the Repo stops.
+    * A crash of the whole node loses what was queued and not yet written: in
+      normal operation the last few hundred milliseconds of a character's loot,
+      experience, credits and quest progress; under heavy disk contention, up to
+      the write latency of the moment (seconds). Synchronous paths that must be
+      confirmed before the next action (trades, mail, auction, vendor buy and
+      sell, quest turn-ins, crafting) do not use the writer.
+
+  Settings (`config :bezgelor_db, :write_behind, ...`): `enabled` (default
+  true; false runs every job at once in the caller, as before),
+  `max_attempts`, `idle_ms` (a writer with nothing to do stops after this long,
+  default 30 s), `flush_timeout` (default 15 s).
+  """
+
+  alias BezgelorDb.WriteBehind.{Tables, Writer}
+
+  require Logger
+
+  @registry BezgelorDb.WriteBehind.Registry
+  @supervisor BezgelorDb.WriteBehind.Supervisor
+
+  @type tag :: :inventory | :currency | :character | :quests | :paths | :satchel | atom()
+
+  @doc "The children to start under the database application (after the Repo)."
+  @spec children() :: [Supervisor.child_spec() | module() | {module(), term()}]
+  def children do
+    [
+      Tables,
+      {Registry, keys: :unique, name: @registry},
+      {DynamicSupervisor, name: @supervisor, strategy: :one_for_one}
+    ]
+  end
+
+  @doc "The effective settings."
+  @spec settings() :: keyword()
+  def settings do
+    Keyword.merge(
+      [
+        enabled: true,
+        max_attempts: 5,
+        idle_ms: 30_000,
+        flush_timeout: 15_000,
+        base_backoff_ms: 200,
+        max_backoff_ms: 5_000
+      ],
+      Application.get_env(:bezgelor_db, :write_behind, [])
+    )
+  end
+
+  @doc "Is write-behind on? (When off, `enqueue/4` runs the job in the caller.)"
+  @spec enabled?() :: boolean()
+  def enabled?,
+    do: Keyword.get(settings(), :enabled, true) and Process.whereis(@supervisor) != nil
+
+  @doc """
+  Queue `fun` (a zero-arity function doing the write) for `character_id`.
+  Never waits for the database. Options:
+
+    * `:key` - coalescing key (see the module doc);
+    * `:what` - a short description for the logs;
+    * `:after` - `fn result -> ... end`, run in the writer once the job is
+      written (`:ok`), dropped after its last attempt (`{:error, reason}`), or
+      skipped for a later job with the same key (`:superseded`).
+
+  `fun` succeeds by returning anything but `{:error, _}` or `:error`.
+  """
+  @spec enqueue(integer(), tag(), (-> term()), keyword()) :: :ok
+  def enqueue(character_id, tag, fun, opts \\ [])
+      when is_integer(character_id) and is_function(fun, 0) do
+    job = %{
+      tag: tag,
+      key: Keyword.get(opts, :key),
+      what: Keyword.get(opts, :what, Atom.to_string(tag)),
+      fun: fun,
+      after: Keyword.get(opts, :after),
+      queued_at: System.monotonic_time(:millisecond)
+    }
+
+    if enabled?() and not writer?() do
+      Tables.insert_job(character_id, job)
+      character_id |> ensure_writer() |> send(:poke)
+      :ok
+    else
+      run_inline(character_id, job)
+    end
+  end
+
+  # Write-behind off (or a job queuing another from inside the writer): run it now.
+  defp run_inline(character_id, job) do
+    result = Writer.attempt(job)
+
+    case result do
+      :ok ->
+        :ok
+
+      {:error, reason} ->
+        Logger.error(
+          "[WriteBehind] #{job.what} for character #{character_id} failed: #{inspect(reason, limit: 8)}"
+        )
+    end
+
+    if job.after, do: job.after.(result)
+    :ok
+  end
+
+  @doc """
+  Wait until no job with one of `tags` (`:all` for any) is queued or running for
+  `character_id`. Returns at once when there is none (one ETS lookup). From the
+  writer itself it returns at once.
+
+  Returns `:ok`, or `{:error, :timeout}` after `timeout` (logged). Called inside
+  a database transaction it still waits, but a queued job that needs a row the
+  transaction holds cannot finish: flush before opening the transaction
+  (`transaction/3`).
+  """
+  @spec flush(integer() | nil, :all | [tag()], timeout() | nil) :: :ok | {:error, :timeout}
+  def flush(character_id, tags \\ :all, timeout \\ nil)
+
+  def flush(character_id, tags, timeout) when is_integer(character_id) do
+    cond do
+      writer?() ->
+        :ok
+
+      not Tables.pending?(character_id, tags) ->
+        :ok
+
+      true ->
+        timeout = timeout || settings()[:flush_timeout]
+        started = System.monotonic_time(:millisecond)
+
+        if in_transaction?() do
+          Logger.warning(
+            "[WriteBehind] flush for character #{character_id} (#{inspect(tags)}) inside a transaction; flush before opening it"
+          )
+        end
+
+        result =
+          try do
+            GenServer.call(ensure_writer(character_id), {:flush, tags}, timeout)
+          catch
+            :exit, {:timeout, _} ->
+              {:error, :timeout}
+
+            # The writer stopped (idle or shutdown) after running everything; check again.
+            :exit, _ ->
+              if Tables.pending?(character_id, tags),
+                do: flush(character_id, tags, timeout),
+                else: :ok
+          end
+
+        waited = System.monotonic_time(:millisecond) - started
+
+        :telemetry.execute([:bezgelor_db, :write_behind, :flush], %{duration_ms: waited}, %{
+          character_id: character_id
+        })
+
+        if result == {:error, :timeout} do
+          Logger.error(
+            "[WriteBehind] flush for character #{character_id} (#{inspect(tags)}) timed out after #{waited} ms"
+          )
+        end
+
+        result
+    end
+  end
+
+  def flush(_character_id, _tags, _timeout), do: :ok
+
+  @doc "Flush several characters (a trade, a mail between two characters)."
+  @spec flush_many([integer() | nil], :all | [tag()]) :: :ok
+  def flush_many(character_ids, tags \\ :all) do
+    character_ids |> Enum.uniq() |> Enum.each(&flush(&1, tags))
+    :ok
+  end
+
+  @doc """
+  `BezgelorDb.Repo.transaction/1` for writes that must be confirmed, after
+  flushing the characters it touches (so the transaction sees every earlier
+  write-behind change and never waits on one while holding its locks).
+  """
+  @spec transaction([integer() | nil] | integer(), (-> term()), keyword()) ::
+          {:ok, term()} | {:error, term()}
+  def transaction(character_ids, fun, opts \\ []) do
+    character_ids |> List.wrap() |> flush_many()
+    BezgelorDb.Repo.transaction(fun, opts)
+  end
+
+  @doc "Wait for every character's writer (tests, shutdown)."
+  @spec flush_all(timeout()) :: :ok
+  def flush_all(timeout \\ 30_000) do
+    Tables.characters() |> Enum.each(&flush(&1, :all, timeout))
+  end
+
+  @doc "Jobs queued or running for a character (or for all, with nil)."
+  @spec pending(integer() | nil) :: non_neg_integer()
+  def pending(character_id \\ nil), do: Tables.count(character_id)
+
+  # -- overlay ------------------------------------------------------------------------
+
+  @doc """
+  Record the state the client was told for `{character_id, key}` while its
+  write is queued; returns a token for `clear_overlay/3`.
+  """
+  @spec put_overlay(integer(), term(), term()) :: integer()
+  def put_overlay(character_id, key, value), do: Tables.put_overlay(character_id, key, value)
+
+  @doc "The overlay value, or `:error` when nothing is pending."
+  @spec overlay(integer(), term()) :: {:ok, term()} | :error
+  def overlay(character_id, key), do: Tables.overlay(character_id, key)
+
+  @doc "Remove the overlay if it is still the one `token` put (a later change keeps its own)."
+  @spec clear_overlay(integer(), term(), integer()) :: :ok
+  def clear_overlay(character_id, key, token), do: Tables.clear_overlay(character_id, key, token)
+
+  # -- helpers ------------------------------------------------------------------------
+
+  @doc "Is the calling process a writer?"
+  @spec writer?() :: boolean()
+  def writer?, do: Process.get(:bezgelor_write_behind_writer, false)
+
+  defp in_transaction?, do: BezgelorDb.Repo.in_transaction?()
+
+  defp ensure_writer(character_id) do
+    case Registry.lookup(@registry, character_id) do
+      [{pid, _}] ->
+        pid
+
+      [] ->
+        callers = [self() | Process.get(:"$callers", [])]
+
+        case DynamicSupervisor.start_child(
+               @supervisor,
+               {Writer, character_id: character_id, callers: callers}
+             ) do
+          {:ok, pid} -> pid
+          {:error, {:already_started, pid}} -> pid
+        end
+    end
+  end
+
+  @doc false
+  def registry, do: @registry
+end
