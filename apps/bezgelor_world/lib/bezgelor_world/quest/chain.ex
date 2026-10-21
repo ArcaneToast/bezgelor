@@ -13,6 +13,17 @@ defmodule BezgelorWorld.Quest.Chain do
       needs a quest *not* taken (QuestState "Equal 0", the Exile/Dominion pairs that shut each other
       out) is left alone, and so is everything that is not about a quest (level, race, items...).
 
+  A third place is the units the quest itself needs: its givers (while it can be taken), its receivers
+  (once it is achieved) and the creatures each objective names (while the objective is open). Where
+  every unit of one of those has a quest-state visibility prerequisite
+  (`BezgelorWorld.Zone.VisibilityGates`) that the chain so far does not meet at that moment, the
+  quests one of those prerequisites asks for are followed like the entry's: the first unit whose
+  prerequisite they then meet (Arwick Redleaf, the only giver of "Arwick's Revenge" 6310, is shown
+  once "Everything You Ever Wanted to Know" 8784 is achieved or completed). Givers are left out for
+  a quest a communicator call offers or a task the zone's list shows, and receivers for one the
+  communicator takes in, as the quest needs none. The quests of the chain are marked done by
+  `/c quest prep`, not played, so only the quest's own units are read, not theirs.
+
   Only that chain is returned: the quest itself, quests it excludes (`questIdExclusionPreq0-2`) and
   quests of the other faction are never in it. Where an entry offers alternatives (an "any" list, an
   OR entry) the first one that leads to a quest is used. The order is the order to do them in:
@@ -21,10 +32,17 @@ defmodule BezgelorWorld.Quest.Chain do
 
   import Bitwise
 
-  alias BezgelorWorld.Quest.Info
+  alias BezgelorData.{Paths, Store}
+  alias BezgelorWorld.Quest.{Communicator, Info, QuestLog, Relations}
   alias BezgelorWorld.Spell.Prerequisite
+  alias BezgelorWorld.Zone.VisibilityGates
 
   @limit 400
+  # Quest2 type 11: a task, shown by the zone's own list.
+  @task 11
+  # QuestObjectiveType values whose `data` or TargetGroup names units (kill, talk, activate, collect
+  # from, CSI; `BezgelorWorld.Quest.ObjectiveRules`).
+  @unit_objective_types [2, 3, 5, 8, 9, 10, 12, 14, 15, 16, 18, 21, 23, 28, 32, 46]
   @exclusion_keys ~w(questIdExclusionPreq0 questIdExclusionPreq1 questIdExclusionPreq2)a
 
   @equal 1
@@ -37,6 +55,8 @@ defmodule BezgelorWorld.Quest.Chain do
   @type_quest_objective 68
   @type_quest_objective_progress [22, 23, 33, 34, 35, 36]
 
+  @accepted 1
+  @achieved 2
   @completed 3
 
   @doc """
@@ -58,6 +78,7 @@ defmodule BezgelorWorld.Quest.Chain do
       }
 
       acc = visit_requirements(info, acc)
+      acc = visit_units(info, acc)
       {:ok, Enum.reverse(acc.order), acc.truncated?}
     end
   end
@@ -161,4 +182,97 @@ defmodule BezgelorWorld.Quest.Chain do
     do: from_entry(id, depth + 1)
 
   defp from_condition(_condition, _depth), do: []
+
+  # -- the units the quest needs ---------------------------------------------------------------
+
+  defp visit_units(info, acc) do
+    Enum.reduce(unit_roles(info), acc, fn {ids, moment}, acc ->
+      gates = Enum.map(ids, &VisibilityGates.gate/1)
+
+      cond do
+        ids == [] or not Enum.all?(gates, &is_integer/1) ->
+          acc
+
+        Enum.any?(gates, &shown_at?(&1, moment, info, acc)) ->
+          acc
+
+        true ->
+          # The first unit whose prerequisite the quests it asks for then meet.
+          gates
+          |> Enum.uniq()
+          |> Enum.find_value(acc, fn gate ->
+            case from_entry(gate, 0) do
+              [] ->
+                nil
+
+              quests ->
+                tried = Enum.reduce(quests, acc, &visit/2)
+                if shown_at?(gate, moment, info, tried), do: tried
+            end
+          end)
+      end
+    end)
+  end
+
+  # [{creature ids, moment}]: the givers while the quest can be taken, the receivers once it is
+  # achieved, each objective's creatures while it is open.
+  defp unit_roles(info) do
+    givers = if offered_without_giver?(info), do: [], else: Relations.givers(info.id)
+    receivers = if Info.communicator_received?(info), do: [], else: Relations.receivers(info.id)
+
+    objectives =
+      for {o, i} <- Enum.with_index(info.objectives),
+          do: {objective_creatures(o), {:objective, i}}
+
+    [{givers, :giver}, {receivers, :receiver} | objectives]
+  end
+
+  defp shown_at?(gate, moment, info, acc) do
+    done =
+      for id <- acc.order, do: %{id: id, state: @completed, flags: 0, objectives: [], reset: nil}
+
+    Enum.any?(moment_logs(moment, info, done), &VisibilityGates.shown?(gate, &1))
+  end
+
+  defp moment_logs(:giver, _info, done), do: [QuestLog.new(done)]
+
+  defp moment_logs(:receiver, info, done),
+    do: [QuestLog.new(done ++ [own(info, @achieved, goals(info))])]
+
+  # The objectives before it done in their order, or every other one done (objectives that are not
+  # sequential are done in any order).
+  defp moment_logs({:objective, index}, info, done) do
+    goals = goals(info)
+    in_order = Enum.take(goals, index) ++ List.duplicate(0, length(goals) - index)
+
+    [in_order, List.replace_at(goals, index, 0)]
+    |> Enum.uniq()
+    |> Enum.map(&QuestLog.new(done ++ [own(info, @accepted, &1)]))
+  end
+
+  defp goals(info), do: Enum.map(info.objectives, &Info.max_progress/1)
+
+  defp own(info, state, progress),
+    do: %{id: info.id, state: state, flags: 0, objectives: progress, reset: nil}
+
+  defp offered_without_giver?(info) do
+    Communicator.delivered?(info.id) or
+      (Info.field(info, :type) == @task and Info.starter_items(info) == [])
+  end
+
+  # The creatures an objective of a unit type names: `data` (a creature, or a TargetGroup when it is
+  # not one) and its TargetGroup's members.
+  defp objective_creatures(%{type: type, data: data} = objective)
+       when type in @unit_objective_types do
+    named =
+      cond do
+        data in [0, nil] -> []
+        match?({:ok, _}, Store.get_creature_full(data)) -> [data]
+        true -> Paths.target_group_creatures(data)
+      end
+
+    Enum.uniq(named ++ Paths.target_group_creatures(Map.get(objective, :target_group, 0)))
+  end
+
+  defp objective_creatures(_objective), do: []
 end
