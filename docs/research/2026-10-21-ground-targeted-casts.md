@@ -111,7 +111,9 @@ too (`BezgelorWorld.Spell.FieldUnit`).
   Creature2 (`dataBits00`), `dataBits02` of them, `dataBits03`-`dataBits04` m from where the row
   lands in the direction `dataBits05` degrees round from the caster's facing, on the summoner's
   faction and level, for `durationTime`. Fear Fetish's Moodie Fear Fetish (31530) stands at the
-  field unit for 10 s; the row's 10 s still hold the cast's ServerSpellFinish, as before.
+  field unit for 10 s; the row's 10 s still hold the cast's ServerSpellFinish, as before. A
+  creature with an encounter script places its own adds (Metal Maw's drones, Grendelus's probes
+  and bombs), so its rows are left to the script; a creature's adds go when its fight ends.
 * The Tether (CCState 20, `BezgelorWorld.Spell.Tether`): the client takes the length from the
   CCStateSet row's CCStateAdditionalData (`dataBits07`) `dataFloat00`, else GameFormula 988 (10 m;
   0x45de60), and holds its own player within it of the unit ServerEntityCCTetherUnit (0x0881, one

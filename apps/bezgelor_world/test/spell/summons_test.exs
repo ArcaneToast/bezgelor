@@ -126,4 +126,30 @@ defmodule BezgelorWorld.Spell.SummonsTest do
     assert ZoneSummons.left(state, 7).summons == %{}
     assert ZoneSummons.left(state, 8).summons |> Map.has_key?(guid)
   end
+
+  test "a creature's adds join its fight and go when that fight ends (it evades, resets or dies); others don't" do
+    [row] = rows(@fear_fetish_mojo)
+
+    summon =
+      Summons.summon(row, %{position: {0.0, 0.0, 0.0}}, %{rotation: {0.0, 0.0, 0.0}}, %{id: 1})
+
+    state = %{zone_creatures: Creatures.new(1), summons: %{}}
+
+    {state, [in_fight]} =
+      ZoneSummons.summon(state, 7, summon, now: 0, faction: 281, level: 10, target: 0x2000_0001)
+
+    {state, [out_of_fight]} =
+      ZoneSummons.summon(state, 7, summon, now: 0, faction: 281, level: 10)
+
+    assert state.zone_creatures.creatures[in_fight].ai.state == :combat
+
+    fighting = fn _owner -> true end
+    reset = fn _owner -> false end
+
+    assert map_size(ZoneSummons.tick(state, 1_000, fighting).summons) == 2
+    after_reset = ZoneSummons.tick(state, 1_000, reset)
+    refute Map.has_key?(after_reset.summons, in_fight)
+    refute Map.has_key?(after_reset.zone_creatures.creatures, in_fight)
+    assert Map.has_key?(after_reset.summons, out_of_fight)
+  end
 end

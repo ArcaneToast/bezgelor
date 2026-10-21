@@ -461,7 +461,11 @@ Within each area the most gameplay-relevant entries come first.
   **dataBits05 degrees round from the caster's facing**, facing as the caster, on the summoner's
   faction and level; a **player's** creatures start no fight (passive), a **creature's** join its
   fight on its target; a row with no durationTime lasts **300 s**; they go when the duration
-  runs out or the summoner leaves the zone. dataBits01 and dataBits06 to dataBits09 are not read.
+  runs out, the summoner leaves the zone, or (put into a creature's fight) that fight ends: the
+  summoner evades and resets, dies or is gone. A creature with a **creature script** (an
+  encounter) puts none: its script places its adds on its own timings and spots and clears them
+  on a reset, so its SummonCreature rows are left to it. dataBits01 and dataBits06 to dataBits09
+  are not read.
   The row's durationTime still holds the cast's ServerSpellFinish (and with it a ground cast's
   field unit). Basis: the 1,951 rows (`spell/summons.ex`). Where: `spell/summons.ex`
   (`@undated_ms`), `zone/summons.ex`. Status: designed.

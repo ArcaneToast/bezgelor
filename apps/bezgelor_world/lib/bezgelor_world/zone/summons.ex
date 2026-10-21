@@ -7,8 +7,12 @@ defmodule BezgelorWorld.Zone.Summons do
       (`Spell.Summons.positions/2`), facing as the summoner, on the summoner's faction and level, as the entity type its
       Creature2 `CreationTypeEnum` names; they never wander or come back. A player's creatures
       only fight back (they start no fight); a creature's join its fight, on its target.
-    * **Gone** when the row's duration runs out (`tick/2`), and when their summoner leaves the
-      zone (`left/2`). One killed stays dead.
+    * **Gone** when the row's duration runs out (`tick/3`), when their summoner leaves the
+      zone (`left/2`), and, put into a creature's fight, when that fight ends (it evades and
+      resets, dies or is gone). One killed stays dead.
+    * **A scripted creature's are its script's.** An encounter script places its own adds, on
+      its own timings and spots, and clears them on a reset (`BezgelorWorld.Script.Encounter`); a
+      creature with a creature script puts nothing through this module (`Zone.Instance`).
 
   Kept in the zone's state under `:summons` (`%{guid => %{owner, creature_id, spell4_id,
   expires_at}}`). Designed where the data is silent (docs/design/designed-values.md, "Spells:
@@ -49,7 +53,9 @@ defmodule BezgelorWorld.Zone.Summons do
             owner: owner,
             creature_id: summon.creature_id,
             spell4_id: summon.source_spell4_id,
-            expires_at: now + summon.duration_ms
+            expires_at: now + summon.duration_ms,
+            # Put into its summoner's fight: it goes when that fight ends.
+            fight: Keyword.get(opts, :target) != nil
           }
 
           {Map.put(state, :summons, Map.put(summons(state), guid, record)), guids ++ [guid]}
@@ -110,11 +116,16 @@ defmodule BezgelorWorld.Zone.Summons do
     end
   end
 
-  @doc "The summoned creatures whose time is up go."
-  @spec tick(map(), integer()) :: map()
-  def tick(state, now) do
+  @doc """
+  The summoned creatures whose time is up go, and those put into a fight whose summoner is out of
+  it (`fighting?.(owner)` false: it evaded and reset, died or is gone).
+  """
+  @spec tick(map(), integer(), (non_neg_integer() -> boolean())) :: map()
+  def tick(state, now, fighting? \\ fn _owner -> true end) do
     summons(state)
-    |> Enum.filter(fn {_guid, s} -> s.expires_at <= now end)
+    |> Enum.filter(fn {_guid, s} ->
+      s.expires_at <= now or (Map.get(s, :fight, false) and not fighting?.(s.owner))
+    end)
     |> Enum.reduce(state, fn {guid, _s}, state -> remove(state, guid) end)
   end
 

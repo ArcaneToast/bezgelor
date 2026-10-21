@@ -2550,8 +2550,8 @@ defmodule BezgelorWorld.Zone.Instance do
 
     # Players' traps go off (Zone.Traps): their owners cast the traps' spells.
     {state, trap_casts} = Traps.tick(state, now, &trap_foe(state, &1, &2, &3, &4))
-    # Summoned creatures whose time is up go (Zone.Summons).
-    state = Summons.tick(state, now)
+    # Summoned creatures whose time is up, or whose summoner's fight ended, go (Zone.Summons).
+    state = Summons.tick(state, now, &summoner_fighting?(state, &1, now))
 
     state =
       Enum.reduce(trap_casts, state, fn {owner, request}, state ->
@@ -3052,30 +3052,36 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   # A SummonCreature effect (Spell.Summons): the creatures appear for every player in view, on
-  # their summoner's faction and level; a creature's join its fight.
+  # their summoner's faction and level; a creature's join its fight. A creature with a creature
+  # script (an encounter) places its own adds: its rows are left to the script (Zone.Summons).
   defp apply_state_action(state, _guid, {:summon_creature, owner, summon}) do
-    now = now()
+    if BezgelorWorld.Zone.Scripts.creature_keys(ScriptHooks.scripts(state), owner) != [] do
+      Logger.debug("[Summons] #{owner} is scripted: creature #{summon.creature_id} is left to its script")
+      state
+    else
+      now = now()
 
-    opts =
-      case {Map.get(state.player_info, owner), Map.get(state.entities, owner)} do
-        {%{character: character}, %Entity{} = entity} ->
-          [faction: Map.get(character, :faction_id), level: entity.level, passive: true]
+      opts =
+        case {Map.get(state.player_info, owner), Map.get(state.entities, owner)} do
+          {%{character: character}, %Entity{} = entity} ->
+            [faction: Map.get(character, :faction_id), level: entity.level, passive: true]
 
-        _ ->
-          case Creatures.get(state.zone_creatures, owner, now) do
-            %{entity: entity, ai: ai} = creature ->
-              {faction, _} = ServerEntityCreate.creature_factions(creature)
-              target = if ai.state == :combat, do: ai.target_guid
-              [faction: faction, level: entity.level, target: target]
+          _ ->
+            case Creatures.get(state.zone_creatures, owner, now) do
+              %{entity: entity, ai: ai} = creature ->
+                {faction, _} = ServerEntityCreate.creature_factions(creature)
+                target = if ai.state == :combat, do: ai.target_guid
+                [faction: faction, level: entity.level, target: target]
 
-            _ ->
-              []
-          end
-      end
+              _ ->
+                []
+            end
+        end
 
-    {state, guids} = Summons.summon(state, owner, summon, [now: now] ++ opts)
-    Enum.each(guids, &introduce_creature(state, &1))
-    state
+      {state, guids} = Summons.summon(state, owner, summon, [now: now] ++ opts)
+      Enum.each(guids, &introduce_creature(state, &1))
+      state
+    end
   end
 
   defp apply_state_action(state, _guid, {:despawn_unit, unit_id, delay_ms}) do
@@ -3345,6 +3351,13 @@ defmodule BezgelorWorld.Zone.Instance do
       _ ->
         state
     end
+  end
+
+  # Is a summoner still in its fight (Zone.Summons)? A player always (its creatures go with it,
+  # Summons.left/2); a creature while it is in combat.
+  defp summoner_fighting?(state, owner, now) do
+    is_map_key(state.player_info, owner) or
+      match?(%{ai: %{state: :combat}}, Creatures.get(state.zone_creatures, owner, now))
   end
 
   # The nearest unit within `radius` of a trap at `position` that its owner may hurt and that
