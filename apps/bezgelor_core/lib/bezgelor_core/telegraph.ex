@@ -69,6 +69,25 @@ defmodule BezgelorCore.Telegraph do
     end
   end
 
+  @doc """
+  How far from where it is placed a telegraph reaches (units), whatever the
+  caster's facing: a circle's radius, a ring's, cone's or pie's outer radius, a
+  cross's arm, a rectangle's or square's length. `search_radius/1` follows
+  NexusForever's candidate search and reads a box's height for a rectangle;
+  this is the reach a target must be within to be hit at all.
+  """
+  @spec reach(map()) :: float()
+  def reach(td) do
+    case shape(td) do
+      @circle -> param(td, :param00)
+      @ring -> param(td, :param01)
+      @cross -> param(td, :param02) / 2 + param(td, :param00)
+      s when s in [@cone, @long_cone, @pie] -> param(td, :param01)
+      s when s in [@square, @rectangle] -> param(td, :param02)
+      _ -> 0.0
+    end
+  end
+
   @doc "Is a unit at `position` with `hit_radius` inside the telegraph?"
   @spec inside?(t(), vec3(), number()) :: boolean()
   def inside?(%__MODULE__{telegraph_damage: td} = t, position, hit_radius) do

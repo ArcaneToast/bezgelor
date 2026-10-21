@@ -27,6 +27,22 @@ defmodule BezgelorWorld.Zone.CombatHooks do
   def moo_spell, do: @moo_spell
 
   @doc """
+  Tell everyone (`broadcast.(opcode, payload)`) that each real cast (one with a
+  cast bar) in `pending` stopped, as `{cast id, Spell4 id}`.
+  """
+  @spec casts_stopped(map(), (atom(), binary() -> any())) :: [{non_neg_integer(), non_neg_integer()}]
+  def casts_stopped(pending, broadcast) do
+    casts = for {id, %{spell4: spell4}} <- pending, (Map.get(spell4, :cast_time) || 0) > 0, do: {id, spell4.id}
+
+    for {id, _spell4_id} <- casts do
+      {:ok, writer} = ServerSpellFinish.write(%ServerSpellFinish{server_unique_id: id}, PacketWriter.new())
+      broadcast.(:server_spell_finish, PacketWriter.to_binary(writer))
+    end
+
+    casts
+  end
+
+  @doc """
   A creature's casts were interrupted: `pending` is its caster's pending casts
   before the interrupt. Tells everyone (`broadcast.(opcode, payload)`) each
   real cast stopped and returns the Moment of Opportunity request for the
@@ -35,13 +51,7 @@ defmodule BezgelorWorld.Zone.CombatHooks do
   @spec creature_interrupted(non_neg_integer(), map(), (atom(), binary() -> any()), non_neg_integer() | nil) ::
           map() | nil
   def creature_interrupted(guid, pending, broadcast, moo_spell \\ nil) do
-    casts =
-      for {id, %{spell4: spell4}} <- pending, (Map.get(spell4, :cast_time) || 0) > 0, do: {id, spell4.id}
-
-    for {id, _spell4_id} <- casts do
-      {:ok, writer} = ServerSpellFinish.write(%ServerSpellFinish{server_unique_id: id}, PacketWriter.new())
-      broadcast.(:server_spell_finish, PacketWriter.to_binary(writer))
-    end
+    casts = casts_stopped(pending, broadcast)
 
     case casts do
       [] ->

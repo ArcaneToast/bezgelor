@@ -82,6 +82,10 @@ defmodule BezgelorWorld.Tutorial.NpeTurretTest do
   defp cast(zone, guid, base, target, n),
     do: Instance.cast_spell(zone, guid, %{spell4_base_id: base, target_id: target, client_cast_id: n})
 
+  # The bar's ClientCastSpellContinuous: no client cast id, nothing to confirm (CastSpellHandler).
+  defp cast_from_bar(zone, guid, base, target),
+    do: Instance.cast_spell(zone, guid, %{spell4_base_id: base, tier: 1, target_id: target, client_cast_id: 0, confirm_cast: false})
+
   # The ServerSpellStart casts in a list of packets, as {caster, spell4_id}.
   defp spell_starts(packets) do
     for {:server_spell_start, payload} <- packets do
@@ -184,6 +188,90 @@ defmodule BezgelorWorld.Tutorial.NpeTurretTest do
     # 15 s later (the Proxy's delay) Turret Immune is back, and it charges again.
     assert eventually(fn -> @turret_immune in Unit.from_creature(creature(zone, turret)).auras end, 17_000)
     assert eventually(fn -> (c = creature(zone, turret)) && is_integer(c[:casting_until]) && c.casting_until > now() end, 12_000)
+  end
+
+  test "a level 1 Medic interrupts from the bar (aimed at itself) and then destroys the turret", %{id: id, zone: zone} do
+    guid = enter(zone, connection(), id: id, position: {150.0, -855.0, 470.0}, character: [faction_id: 166, race: 12, class: 4, level: 1], health: 100_000, luck: false)
+    turret = turret_at(zone, @turret_spot)
+    face(zone, guid, @turret_spot, 6.0)
+    assert eventually(fn -> (c = creature(zone, turret)) && is_integer(c[:casting_until]) && c.casting_until > now() end, 10_000)
+
+    # The client's bar sends Paralytic Surge with the player itself as the target; the turret is hit by the telegraph.
+    collect_packets(0)
+    face(zone, guid, @turret_spot, 6.0)
+    cast_from_bar(zone, guid, @paralytic_surge, guid)
+
+    unit = eventually(fn -> (u = Unit.from_creature(creature(zone, turret))) && @moo in u.auras && u end, 3_000)
+    assert unit, "no Moment of Opportunity: #{inspect(Unit.from_creature(creature(zone, turret)).auras)}"
+    assert eventually(fn -> not (@turret_immune in Unit.from_creature(creature(zone, turret)).auras) end, 1_000)
+
+    # Discharge from the bar with the player itself as the target (as the log shows): it still lands.
+    health = creature(zone, turret).entity.health
+    face(zone, guid, @turret_spot, 6.0)
+    cast_from_bar(zone, guid, @discharge, guid)
+    assert eventually(fn -> creature(zone, turret).entity.health < health end, 3_000)
+  end
+
+  @tag timeout: 180_000
+  test "a turret interrupted a second time opens up again", %{id: id, zone: zone} do
+    guid = enter(zone, connection(), id: id, position: {150.0, -855.0, 470.0}, character: [faction_id: 166, race: 12, class: 4, level: 1], health: 100_000, luck: false)
+    turret = turret_at(zone, @turret_spot)
+
+    interrupt = fn n ->
+      assert eventually(
+               fn ->
+                 face(zone, guid, @turret_spot, 6.0)
+                 :ok = Instance.update_entity(zone, guid, &%{&1 | health: 100_000, max_health: 100_000})
+
+                 if (c = creature(zone, turret)) && is_integer(c[:casting_until]) && c.casting_until > now(),
+                   do: cast_from_bar(zone, guid, @paralytic_surge, guid)
+
+                 Process.sleep(300)
+                 @moo in Unit.from_creature(creature(zone, turret)).auras
+               end,
+               40_000
+             ),
+             "interrupt #{n}: no Moment of Opportunity: #{inspect(Unit.from_creature(creature(zone, turret)).auras)}"
+
+      assert eventually(fn -> not (@turret_immune in Unit.from_creature(creature(zone, turret)).auras) end, 1_000)
+      assert 9 in Unit.from_creature(creature(zone, turret)).cc_states
+    end
+
+    interrupt.(1)
+    assert eventually(fn -> @turret_immune in Unit.from_creature(creature(zone, turret)).auras end, 17_000)
+    interrupt.(2)
+
+    # Disabled for the window: no charge starts in the next 13 s.
+    refute eventually(fn -> (c = creature(zone, turret)) && is_integer(c[:casting_until]) && c.casting_until > now() end, 13_000)
+  end
+
+  # A player at `d` units from the turret (along +x), in view, not interacting with it.
+  test "a turret fires at a player within its 30 m line and not at one beyond", %{id: id, zone: zone} do
+    near = {80.83 + 25.0, -864.21, 426.11}
+    guid = enter(zone, connection(), id: id, position: near, character: [faction_id: 166, race: 12, class: 4, level: 1], health: 100_000, luck: false)
+    turret = turret_at(zone, @turret_spot)
+    assert eventually(fn -> creature(zone, turret).ai.state == :combat end, 4_000), "no fire at 25 m"
+
+    # Out to 40 m: it lets go, does not move, and stays immune.
+    Instance.player_moved(zone, guid, {80.83 + 40.0, -864.21, 426.11}, {0.0, 0.0, 0.0})
+    assert eventually(fn -> creature(zone, turret).ai.state == :idle end, 3_000), "still in combat at 40 m"
+    assert creature(zone, turret).entity.position == @turret_spot
+    assert @turret_immune in Unit.from_creature(creature(zone, turret)).auras
+    refute eventually(fn -> creature(zone, turret).ai.state == :combat end, 3_000)
+  end
+
+  test "a player who walks away mid-charge is not hit and the turret leaves combat", %{id: id, zone: zone} do
+    guid = enter(zone, connection(), id: id, position: {80.83 + 20.0, -864.21, 426.11}, character: [faction_id: 166, race: 12, class: 4, level: 1], health: 100_000, luck: false)
+    turret = turret_at(zone, @turret_spot)
+    assert eventually(fn -> (c = creature(zone, turret)) && is_integer(c[:casting_until]) && c.casting_until > now() end, 6_000)
+    collect_packets(0)
+    {:ok, %{health: before}} = Instance.get_entity(zone, guid)
+    Instance.player_moved(zone, guid, {80.83 + 60.0, -864.21, 426.11}, {0.0, 0.0, 0.0})
+    assert eventually(fn -> creature(zone, turret).ai.state == :idle end, 3_000)
+    Process.sleep(9_000)
+    packets = collect_packets(0)
+    assert :server_spell_finish in Enum.map(packets, &elem(&1, 0)), "the cast bar was not stopped"
+    assert {:ok, %{health: ^before}} = Instance.get_entity(zone, guid)
   end
 
   defp now, do: System.monotonic_time(:millisecond)

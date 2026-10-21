@@ -131,6 +131,36 @@ defmodule BezgelorWorld.Script.EncounterSpec do
   @doc "The `random_player` search range (units)."
   def random_player_range, do: @random_player_range
 
+  @doc """
+  The farthest its own abilities reach (units): for each ability the greater of
+  its Spell4's `max_range` and its telegraphs' reach (`Telegraph.reach/1`), the
+  most of those. 0.0 for an encounter whose abilities name neither (melee, or
+  spells on itself). A stationary creature gives up a target beyond this
+  (`Zone.CreatureCombat`; designed, docs/design/designed-values.md).
+  Abilities cast by a hazard creature, not by the encounter's own, don't count.
+  """
+  @spec cast_range(map()) :: float()
+  def cast_range(%{abilities: abilities}) do
+    abilities
+    |> Enum.reject(&(&1.hazard != nil or &1.spell4_id == nil))
+    |> Enum.map(&spell_reach(&1.spell4_id))
+    |> Enum.max(fn -> 0.0 end)
+  end
+
+  defp spell_reach(spell4_id) do
+    max_range =
+      case BezgelorData.Store.get(:spells, spell4_id) do
+        {:ok, %{max_range: range}} when is_number(range) -> range / 1
+        _ -> 0.0
+      end
+
+    spell4_id
+    |> BezgelorData.Store.get_spell4_telegraphs()
+    |> Enum.map(&BezgelorCore.Telegraph.reach/1)
+    |> Enum.max(fn -> 0.0 end)
+    |> max(max_range)
+  end
+
   # -- loading -------------------------------------------------------------------------
 
   @doc """

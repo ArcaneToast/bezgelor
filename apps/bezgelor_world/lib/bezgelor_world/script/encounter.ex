@@ -154,6 +154,7 @@ defmodule BezgelorWorld.Script.Encounter do
     %{stationary: spec.stationary}
     |> then(&if(spec.aggro_range, do: Map.put(&1, :aggro_range, spec.aggro_range), else: &1))
     |> then(&if(Map.get(spec, :aggressive), do: Map.put(&1, :aggressive, true), else: &1))
+    |> then(&if((range = EncounterSpec.cast_range(spec)) > 0, do: Map.put(&1, :cast_range, range), else: &1))
   end
 
   # Its passives: spells it casts on itself (an immunity it is meant to carry).
@@ -290,9 +291,20 @@ defmodule BezgelorWorld.Script.Encounter do
   """
   @impl true
   def on_reset(ctx) do
-    case passive_casts(args(ctx)) do
+    held = held_spells(ctx)
+
+    case Enum.reject(passive_casts(args(ctx)), fn {:cast, _who, id, _target} -> id in held end) do
       [] -> :ok
       casts -> casts
+    end
+  end
+
+  # The Spell4 ids of the auras the owner holds now (a stationary creature that gave up
+  # a far target left combat without evading, so it still has its passives).
+  defp held_spells(ctx) do
+    case ctx.owner && ctx.z.zone_creatures.creatures[ctx.owner] do
+      %{auras: auras} -> for {_id, %{spell4_id: id}} <- auras, do: id
+      _ -> []
     end
   end
 

@@ -2467,8 +2467,12 @@ defmodule BezgelorWorld.Zone.Instance do
     {state, pet_casts} = Pets.tick(state, now)
 
     state =
-      Enum.reduce(casts ++ pet_casts, state, fn {guid, request}, state ->
-        update_creature_caster(state, guid, &Caster.cast(&1, request, &2, now))
+      Enum.reduce(casts ++ pet_casts, state, fn
+        {guid, %{cancel_casts: true}}, state ->
+          cancel_creature_casts(state, guid)
+
+        {guid, request}, state ->
+          update_creature_caster(state, guid, &Caster.cast(&1, request, &2, now))
       end)
 
     state = ScriptHooks.creatures_ticked(state, @creature_tick_ms, now, &script_effect/2)
@@ -3503,6 +3507,27 @@ defmodule BezgelorWorld.Zone.Instance do
         {caster, actions} = Caster.interrupt(caster, @cast_result_caster_dead, guid)
         Enum.each(actions, &perform_spell_action(state, guid, info, &1))
         put_in(state.player_info[guid].caster, %{caster | queued: %{}})
+
+      _ ->
+        state
+    end
+  end
+
+  # A creature left combat (gave up its target, leashed): the casts it had begun
+  # stop, so none lands after it has let go. Its viewers are told (ServerSpellFinish)
+  # and the executes and finishes already scheduled find no cast.
+  @cast_result_spell_cancelled 0x06
+  defp cancel_creature_casts(state, guid) do
+    case Map.get(state.creature_casters, guid) do
+      %{pending: pending} = caster when map_size(pending) > 0 ->
+        {caster, _actions} = Caster.interrupt(caster, @cast_result_spell_cancelled)
+        BezgelorWorld.Zone.CombatHooks.casts_stopped(pending, &send_to_players(state, &1, &2, nil))
+
+        %{
+          state
+          | creature_casters: Map.put(state.creature_casters, guid, caster),
+            zone_creatures: Creatures.update(state.zone_creatures, guid, &Map.put(&1, :casting_until, nil))
+        }
 
       _ ->
         state

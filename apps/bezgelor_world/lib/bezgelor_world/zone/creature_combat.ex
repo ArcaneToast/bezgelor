@@ -275,19 +275,22 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     live =
       for {guid, %{alive?: true} = p} <- players, not Map.get(p, :stealthed?, false), into: MapSet.new(), do: guid
 
-    threat = Map.filter(c.ai.threat_table, fn {guid, _} -> MapSet.member?(live, guid) end)
-    c = put_in(c.ai.threat_table, threat)
-    leash = Map.get(c, :leash_position) || position
     flags = Map.get(c, :script_flags, %{})
     # An AI turret (EntityType 13) is fixed where it stands (designed).
     flags = if get_in(c, [Access.key(:spawn_def, %{}), :entity_type]) == 13, do: Map.put(flags, :stationary, true), else: flags
 
+    threat = Map.filter(c.ai.threat_table, fn {guid, _} -> MapSet.member?(live, guid) end)
+    # A creature that never moves gives up a target beyond what it can cast at.
+    threat = if Map.get(flags, :stationary, false), do: in_cast_range(threat, players, position, c, flags), else: threat
+    c = put_in(c.ai.threat_table, threat)
+    leash = Map.get(c, :leash_position) || position
+
     cond do
       threat == %{} ->
-        {start_evade(c, position, now), []}
+        {start_evade(c, position, now), [cancel_casts(c)]}
 
       distance(position, leash) > (Map.get(c, :leash_range) || @leash_range) ->
-        {start_evade(c, position, now), []}
+        {start_evade(c, position, now), [cancel_casts(c)]}
 
       true ->
         target_guid = taunter(c, live, now) || fixated(c, live, now) || AI.highest_threat_target(c.ai)
@@ -330,6 +333,32 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
         end
     end
   end
+
+  # Disengage beyond max cast range (designed, docs/design/designed-values.md): a
+  # stationary creature (one with no leash path: it never chases) drops the targets
+  # farther than the most its abilities reach (the script's `cast_range` flag, from
+  # the abilities' Spell4 ranges and telegraphs), or than it aggroes at, whichever is
+  # more, measured as the aggro test does (hit radii included). With none left it
+  # leaves combat where it stands. Without a `cast_range` flag nothing changes.
+  defp in_cast_range(threat, players, position, c, flags) do
+    case Map.get(flags, :cast_range) do
+      cast_range when is_number(cast_range) and cast_range > 0 ->
+        reach = max(cast_range, Map.get(flags, :aggro_range) || @aggro_range) + profile(c).hit_radius
+
+        Map.filter(threat, fn {guid, _} ->
+          case Map.get(players, guid) do
+            %{position: at, hit_radius: radius} -> distance(position, at) <= reach + radius
+            _ -> false
+          end
+        end)
+
+      _ ->
+        threat
+    end
+  end
+
+  # Its casts in progress are called off when it leaves combat (`Zone.Instance`).
+  defp cancel_casts(c), do: {guid(c), %{cancel_casts: true}}
 
   # A pet follows its owner to within this distance (m), stopping this far away.
   @pet_follow_distance 5.0
