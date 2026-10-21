@@ -68,6 +68,7 @@ defmodule BezgelorWorld.Pvp.WalatikiZoneTest do
     eventually(fn -> creatures_of(zone, @neutral, @mask_pos, 50.0) != [] end, 3_000) || flunk("no neutral mask")
   end
 
+  # (The masks and totems take their Creature2 activateSpellCastTime, 3 s: what follows waits for it.)
   defp activate(zone, player, creature_id, position) do
     [c | _] = creatures_of(zone, creature_id, position, 50.0)
     Instance.activate_unit(zone, player, c.entity.guid)
@@ -98,10 +99,10 @@ defmodule BezgelorWorld.Pvp.WalatikiZoneTest do
   defp steal_and_place(zone, player, own_totem, own_pos, enemy_totem, enemy_pos) do
     move(zone, player, enemy_pos)
     activate(zone, player, enemy_totem, enemy_pos)
-    assert eventually(fn -> match?({:stolen, _, _}, carried(zone, player)) end, 3_000)
+    assert eventually(fn -> match?({:stolen, _, _}, carried(zone, player)) end, 6_000)
     move(zone, player, own_pos)
     activate(zone, player, own_totem, own_pos)
-    assert eventually(fn -> carried(zone, player) == nil end, 3_000)
+    assert eventually(fn -> carried(zone, player) == nil end, 6_000)
   end
 
   # Opcode and LuaEvent id of every LuaEvent among the packets.
@@ -169,14 +170,14 @@ defmodule BezgelorWorld.Pvp.WalatikiZoneTest do
     test "a neutral mask is picked up, carried to the team's totem and placed: the score moves", %{zone: zone, red: red} do
       begin_match(zone)
       activate(zone, red, @neutral, @mask_pos)
-      assert eventually(fn -> carried(zone, red) end, 3_000)
+      assert eventually(fn -> carried(zone, red) end, 6_000)
       assert creatures_of(zone, @neutral, @mask_pos, 50.0) == []
       # the carrier spell (Sprint and Dash disabled) is on the player
-      assert eventually(fn -> has_aura?(zone, red, 39_857) end, 3_000)
+      assert eventually(fn -> has_aura?(zone, red, 39_857) end, 6_000)
 
       move(zone, red, @red_totem_pos)
       activate(zone, red, @red_totem, @red_totem_pos)
-      assert eventually(fn -> mask_state(zone).score == %{0 => 1, 1 => 0} end, 3_000)
+      assert eventually(fn -> mask_state(zone).score == %{0 => 1, 1 => 0} end, 6_000)
       assert eventually(fn -> objective_count(zone, 775) == 1 end, 3_000)
       assert objective_count(zone, 776) == 0
       assert carried(zone, red) == nil
@@ -203,13 +204,13 @@ defmodule BezgelorWorld.Pvp.WalatikiZoneTest do
       begin_match(zone)
       move(zone, blue, @red_totem_pos)
       activate(zone, blue, @red_totem, @red_totem_pos)
-      assert eventually(fn -> carried(zone, blue) == {:stolen, 0, 1} end, 3_000)
+      assert eventually(fn -> carried(zone, blue) == {:stolen, 0, 1} end, 6_000)
       assert mask_state(zone).owner_state[0] == {:carried, blue, 1}
       assert Instance.pvp_info(zone).stats[@blue_cid].custom_1 == 1
 
       move(zone, blue, @blue_totem_pos)
       activate(zone, blue, @blue_totem, @blue_totem_pos)
-      assert eventually(fn -> mask_state(zone).score[1] == 1 end, 3_000)
+      assert eventually(fn -> mask_state(zone).score[1] == 1 end, 6_000)
       assert mask_state(zone).owner_state[0] == :home
       assert eventually(fn -> objective_count(zone, 776) == 1 end, 3_000)
     end
@@ -217,7 +218,7 @@ defmodule BezgelorWorld.Pvp.WalatikiZoneTest do
     test "a carrier who is killed drops the mask where they fell; the other team can take it", %{zone: zone, red: red, blue: blue} do
       begin_match(zone)
       activate(zone, blue, @neutral, @mask_pos)
-      assert eventually(fn -> carried(zone, blue) end, 3_000)
+      assert eventually(fn -> carried(zone, blue) end, 6_000)
       fell = {600.0, -540.0, 150.0}
       move(zone, blue, fell)
       _ = collect_packets(200)
@@ -230,13 +231,13 @@ defmodule BezgelorWorld.Pvp.WalatikiZoneTest do
 
       move(zone, red, fell)
       activate(zone, red, @neutral, fell)
-      assert eventually(fn -> carried(zone, red) == {:neutral, 0} end, 3_000)
+      assert eventually(fn -> carried(zone, red) == {:neutral, 0} end, 6_000)
     end
 
     test "a carrier who leaves the zone drops the mask too", %{zone: zone, red: red} do
       begin_match(zone)
       activate(zone, red, @neutral, @mask_pos)
-      assert eventually(fn -> carried(zone, red) end, 3_000)
+      assert eventually(fn -> carried(zone, red) end, 6_000)
       Instance.leave(zone, red)
       assert eventually(fn -> match?({:ground, _, _}, mask_state(zone).neutral) end, 3_000)
     end

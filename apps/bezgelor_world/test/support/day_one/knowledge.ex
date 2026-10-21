@@ -218,12 +218,19 @@ defmodule BezgelorWorld.DayOne.Knowledge do
 
   @doc """
   The cast time (ms) of the unit's activate spell: the spell the client casts on
-  ClientActivateUnitCast. A Creature2's `activateSpellCastTime` is usually 0; the
-  unit's activate spell (the first of `spell4IdActivate00..03`) carries the real
-  time (2-8 s for quest objects). The client's own cast replaces an in-flight one of
-  the same base spell, so a harness must wait this long before it acts again.
+  ClientActivateUnitCast. The Creature2's `activateSpellCastTime` when it is set (5,352
+  units, mostly 2000 ms on the instant 1817), else the unit's activate spell's (the first
+  of `spell4IdActivate00..03`; 2-8 s for quest objects), as the client and the server
+  both take it (`Zone.ClientSideInteractions.activate_cast_time/3`). The client's own
+  cast replaces an in-flight one of the same base spell, so a harness must wait this long
+  before it acts again.
   """
-  def activate_cast_time(creature_id), do: activate_spell_field(creature_id, :cast_time)
+  def activate_cast_time(creature_id) do
+    case creature(creature_id) do
+      %{activateSpellCastTime: ms} when is_integer(ms) and ms > 0 -> ms
+      _ -> activate_spell_field(creature_id, :cast_time)
+    end
+  end
 
   @doc """
   The unit's activate spell (Spell4 id, the first of `spell4IdActivate00..03`), or nil.

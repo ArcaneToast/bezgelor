@@ -217,11 +217,12 @@ defmodule BezgelorWorld.Quest.ZoneQuestTest do
     assert %{quest_id: @quest, index: 1, completed: 1000} =
              receive_packet(:server_quest_objective_update, 2_000)
 
-    # Free three Trapped Survivors (ClientActivateUnitCast on each: SucceedCSI).
+    # Free three Trapped Survivors (ClientActivateUnitCast on each: SucceedCSI), each a 2 s cast
+    # (the survivor's Creature2 activateSpellCastTime on the instant 1817).
     for n <- 1..3 do
       survivor = spawn_creature(w, 11070, offset(@yeti_pos, n), 100, %{faction1: 219, faction2: 219})
       Instance.activate_unit(zone, guid, survivor)
-      assert %{index: 0, completed: ^n} = receive_packet(:server_quest_objective_update)
+      assert %{index: 0, completed: ^n} = receive_packet(:server_quest_objective_update, 4_000)
     end
 
     assert %{quest_id: @quest, state: 2} = receive_packet(:server_quest_state_change)
@@ -435,11 +436,12 @@ defmodule BezgelorWorld.Quest.ZoneQuestTest do
     # creature view does for every real connection (CreatureView.enter_world).
     BezgelorWorld.CreatureViewers.add(mine, conn)
 
-    # First disarm (ClientActivateUnitCast on the mine's activate spell 42303).
+    # First disarm (ClientActivateUnitCast on the mine's activate spell 42303, taking the
+    # mine's Creature2 activateSpellCastTime, 2 s).
     Instance.activate_unit(zone, guid, mine)
 
     assert %{quest_id: 5593, index: 0, completed: 1} =
-             receive_packet(:server_quest_objective_update)
+             receive_packet(:server_quest_objective_update, 4_000)
 
     # bez-g3x: the mine is no longer interactive for this player - gone from
     # their view, so its floating interaction prompt goes with it.

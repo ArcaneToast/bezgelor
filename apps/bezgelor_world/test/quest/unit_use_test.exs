@@ -316,8 +316,9 @@ defmodule BezgelorWorld.Quest.UnitUseTest do
       mine = spawn_creature(w, 24_251, @pos)
       BezgelorWorld.CreatureViewers.add(mine, conn)
 
+      # (The Disarm takes the mine's Creature2 activateSpellCastTime, 2 s.)
       press(zone, guid, mine)
-      assert_receive {:conn, {:hide_creature, ^mine}}, 1_000
+      assert_receive {:conn, {:hide_creature, ^mine}}, 3_500
 
       Instance.quest_abandon(zone, guid, 5593)
       assert_receive {:conn, {:unhide_creature, ^mine}}, 1_000
@@ -330,7 +331,7 @@ defmodule BezgelorWorld.Quest.UnitUseTest do
       BezgelorWorld.CreatureViewers.add(mine, conn)
       press(zone, guid, mine)
       assert eventually(fn -> hd(quest(5593).objectives) == 1 end)
-      assert_receive {:conn, {:hide_creature, ^mine}}, 1_000
+      assert_receive {:conn, {:hide_creature, ^mine}}, 3_500
     end
 
     test "a unit that gives a quest the player has not taken is not hidden", %{zone: zone, w: w} do

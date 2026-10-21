@@ -73,7 +73,12 @@ defmodule BezgelorWorld.OpenWorldEventsZoneTest do
     cores = eventually(fn -> match?([_, _, _, _, _, _, _, _, _, _], creatures_of(zone, 31_859, d.anchor, 120.0)) and creatures_of(zone, 31_859, d.anchor, 120.0) end, 4_000)
     assert length(cores) == 10
 
-    for c <- cores, do: Instance.activate_unit(zone, player, c.entity.guid, :cast)
+    # One at a time: a core takes its Creature2 activateSpellCastTime (2 s), and a new
+    # activation replaces the one in flight.
+    for c <- cores do
+      Instance.activate_unit(zone, player, c.entity.guid, :cast)
+      Process.sleep(2_200)
+    end
 
     await_packet(:server_public_event_end, 4_000)
     assert %{201 => %{status: :success}} = public_events(zone)

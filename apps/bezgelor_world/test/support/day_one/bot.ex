@@ -2773,6 +2773,12 @@ defmodule BezgelorWorld.DayOne.Bot do
       op == :server_spell_cast_result and first == cast_id ->
         {:refused, cast_result_code(data)}
 
+      # The client's own object for the activation, confirmed (`Spell.Caster`: every activation
+      # but a ClientSideInteraction's): client cast id, then the server's.
+      op == :server_spell_confirm_cast and server_id == nil and first == cast_id ->
+        <<_::little-32, confirmed::little-32, _::bits>> = data
+        activation_in(rest, guid, cast_id, spell4_id, confirmed)
+
       op == :server_spell_start and server_id == nil ->
         activation_in(rest, guid, cast_id, spell4_id, own_cast_start(data, guid, spell4_id))
 

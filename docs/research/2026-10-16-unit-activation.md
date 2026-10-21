@@ -54,13 +54,55 @@ also credits. NexusForever has no handler for either effect.
 * **Cast id.** Passed through, so a refused cast answers the client's own spell
   object (ServerSpellCastResult).
 
+## The player's animation: the unit's overrides (2026-10-20)
+
+Owner report: arming the New Player Experience's Explosive Sim-Mines showed no
+character animation. The mine's activate spell, Dismantle Explosive Mine (85452,
+2 s), has no visual group of its own; the animation is the unit's: Creature2
+73463/73667/73668 `spell4VisualGroupIdActivateSpell` 25146, whose primary caster
+visual effect 2929 plays Emote_UseKneeling_Start / Loop / End (ModelSequence
+1214/1215/5567). The client takes it only from a cast built with the unit's
+overrides (WildStar64.exe):
+
+* **The right-click** (0x14039c430) builds the activate spell with "use creature
+  overrides" = 1 (+0x54 of the cast parameters), user initiated = 1 and the unit as
+  primary target, casts it through the press path (0x1403988d0, which keeps the
+  object pending with server id 0, as for ClientCastSpell, #393) and sends
+  ClientActivateUnitCast {that object's id, the unit}.
+* **The spell's set-up** (0x14053d1f0): when the primary target is a creature and
+  the overrides bit is set, the cast time is 0x14054e340's - the unit's
+  `activateSpellCastTime` when not 0 and the spell is one of its four activate
+  spells, else the spell's - the cast bar text is the unit's activate text, and the
+  visual group (+0x348, played by 0x140540c10) is the unit's
+  `spell4VisualGroupIdActivateSpell` (the per-creature record of 0x1407a1680, built
+  at 0x140561040 from Creature2: id, the four spells, cast time, text, the ranges,
+  the visual group). Otherwise it is the spell's own (0 for 85452).
+* **ServerSpellStart** carries the same bit last (unpack 0x140095110: +0x48 user
+  initiated, +0x4C use creature overrides); its handler (0x1405a51a0) passes it and
+  the primary target to the same set-up.
+
+The server sent the player ServerSpellStart with the player as primary target and
+the bit clear, so the player's object (its own stayed pending) had no visual. Of
+the 8,463 Creature2 rows with an activate spell, 5,145 set an activate visual group
+and 5,352 an activate cast time other than their spell's (most quest objects:
+the instant 1817 with 2000 ms).
+
+**Fix.** The cast of a unit's activate spell (`activate_unit` in the request):
+ServerSpellConfirmCast to the player (the ClientActivateUnitCast's id, the unit as
+primary target), binding and starting the client's own object; ServerSpellStart to
+everyone else with the unit as primary target and the overrides bit set; the
+server's cast takes the unit's `activateSpellCastTime` when set
+(`Zone.ClientSideInteractions.activate_cast_time/3`). A ClientSideInteraction keeps
+ServerSpellStart to the player (it opens the window; it now carries the bit too).
+Oracle: the Start with the unit and the bit, read back at +0x18 and +0x4C
+(`test/client_oracle/spell_packets_test.exs`); zone:
+`test/bezgelor_world/tutorial/npe_mine_test.exs`.
+
 ## Open questions for the client
 
-* Does the client expect ServerSpellConfirmCast (as for ClientCastSpell) for a
-  successful activation cast, binding its own object to the server cast id? Today
-  the player gets ServerSpellStart. A ClientSideInteraction must keep
-  ServerSpellStart (it opens the window), so the answer may differ by cast method.
-  This is the likely reason the client allows free re-presses.
+* Does a re-press of a unit in mid-cast still replace the cast now that the
+  player's object is confirmed? (The client allowed free re-presses while its
+  object stayed pending.)
 * After a relog the spent units show again until pressed once more.
 
 ## Tests

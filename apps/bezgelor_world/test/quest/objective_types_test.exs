@@ -165,7 +165,8 @@ defmodule BezgelorWorld.Quest.ObjectiveTypesTest do
     for n <- 1..6 do
       crate = spawn_creature(w, 12919, @crate_pos, 100, %{entity_type: 8})
       Instance.activate_unit(zone, guid, crate)
-      assert %{quest_id: 3741, index: 0, completed: ^n} = receive_packet(:server_quest_objective_update)
+      # (The crate's Creature2 activateSpellCastTime, 2 s, on the instant 1817: the count comes when it ends.)
+      assert %{quest_id: 3741, index: 0, completed: ^n} = receive_packet(:server_quest_objective_update, 4_000)
     end
 
     assert %{quest_id: 3741, state: 2} = receive_packet(:server_quest_state_change)
@@ -284,7 +285,8 @@ defmodule BezgelorWorld.Quest.ObjectiveTypesTest do
     for {creature_id, n} <- [{12537, 1}, {21015, 2}, {21016, 3}] do
       captive = spawn_creature(w, creature_id, @icefury, 100, %{faction1: 219, faction2: 219})
       Instance.activate_unit(zone, guid, captive)
-      assert %{quest_id: 3781, index: 0, completed: ^n} = receive_packet(:server_quest_objective_update)
+      # (The captives' Creature2 activateSpellCastTime: 1.5 s.)
+      assert %{quest_id: 3781, index: 0, completed: ^n} = receive_packet(:server_quest_objective_update, 4_000)
     end
 
     assert %{quest_id: 3781, state: 2} = receive_packet(:server_quest_state_change)

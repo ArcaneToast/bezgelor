@@ -1797,7 +1797,7 @@ defmodule BezgelorWorld.Zone.Instance do
           update_caster(state, guid, fn caster, unit ->
             Caster.cast(
               caster,
-              ClientSideInteractions.request(spell4_id, unit_id, 0),
+              ClientSideInteractions.request(spell4_id, unit_id, 0, state.zone_creatures),
               unit,
               now()
             )
@@ -4594,13 +4594,13 @@ defmodule BezgelorWorld.Zone.Instance do
             if harvest_node?(state, unit_id) do
               {:noreply, BezgelorWorld.Zone.Harvest.used(state, guid, unit_id, &unit_activated/3)}
             else
-              request = ClientSideInteractions.request(spell4_id, unit_id, client_cast_id)
+              request = ClientSideInteractions.request(spell4_id, unit_id, client_cast_id, state.zone_creatures)
               {:noreply, update_caster(state, guid, &Caster.cast(&1, request, &2, now()))}
             end
         end
 
       spell4_id ->
-        request = ClientSideInteractions.request(spell4_id, unit_id, client_cast_id)
+        request = ClientSideInteractions.request(spell4_id, unit_id, client_cast_id, state.zone_creatures)
         {:noreply, update_caster(state, guid, &Caster.cast(&1, request, &2, now()))}
     end
   end

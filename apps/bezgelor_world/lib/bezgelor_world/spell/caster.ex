@@ -1673,6 +1673,8 @@ defmodule BezgelorWorld.Spell.Caster do
   defp starting_channel(_spell4), do: @gcd_abilities
 
   defp start(caster, spell4, request, unit, now, cast_id) do
+    spell4 = with_activate_cast_time(spell4, request)
+
     global_cooldown =
       case user_initiated?(request) && not ignores_global_cooldown?(request) &&
              Store.get_spell_cooldown_time(spell4.global_cooldown_id) do
@@ -1755,7 +1757,8 @@ defmodule BezgelorWorld.Spell.Caster do
         yaw: yaw(unit),
         initial_positions: [initial_position(unit)],
         telegraph_positions: Enum.map(start_telegraphs, &telegraph_position(&1, unit)),
-        user_initiated_spell_cast: user_initiated?(request)
+        user_initiated_spell_cast: user_initiated?(request),
+        use_creature_overrides: activation?(request)
       })
 
     # A stealthed caster's cast may break its stealth (the zone checks
@@ -1764,6 +1767,17 @@ defmodule BezgelorWorld.Spell.Caster do
       if Map.get(unit, :stealthed?, false),
         do: [{:cast_started, unit.guid, spell4.id, user_initiated?(request)}],
         else: []
+
+    # A unit's activate spell from ClientActivateUnitCast: the client built its own object for
+    # it as for a pressed ability (0x14039c430 casts through the press path 0x1403988d0, which
+    # keeps the object pending, and sends that object's id), with the unit's overrides and the
+    # unit as its primary target. ServerSpellConfirmCast binds and starts that object, so the
+    # player plays the unit's activate animation. A ClientSideInteraction keeps
+    # ServerSpellStart, which opens its window (`Zone.ClientSideInteractions`).
+    request =
+      if activation?(request) and Map.get(request, :client_cast_id, 0) > 0 and not csi?,
+        do: Map.put(request, :confirm_cast, true),
+        else: request
 
     start_request = Map.put(request, :field_position, ground || unit.position)
 
@@ -1872,6 +1886,11 @@ defmodule BezgelorWorld.Spell.Caster do
   defp primary_target(%{type: :creature}, %{target_id: target}) when is_integer(target) and target > 0,
     do: target
 
+  # A unit's activate spell names the unit: the client looks up the unit's overrides (its
+  # activate cast time, text and visual group) by the primary target (0x14053d1f0).
+  defp primary_target(_unit, %{activate_unit: unit_id}) when is_integer(unit_id) and unit_id > 0,
+    do: unit_id
+
   defp primary_target(unit, _request), do: unit.guid
 
   # The class mechanic's alternate spell (Spell4.spell4IdMechanicAlternateSpell):
@@ -1899,6 +1918,17 @@ defmodule BezgelorWorld.Spell.Caster do
   defp active?(until, now), do: is_integer(until) and until > now
 
   defp user_initiated?(request), do: Map.get(request, :user_initiated, true)
+
+  # The cast of a unit's activate spell (ClientActivateUnitCast, a ClientSideInteraction's
+  # follow-up): ServerSpellStart sets "use creature overrides".
+  defp activation?(request), do: is_integer(Map.get(request, :activate_unit)) and request.activate_unit > 0
+
+  # The unit's Creature2 activateSpellCastTime replaces the spell's cast time, as in the
+  # client (`Zone.ClientSideInteractions.activate_cast_time/3`).
+  defp with_activate_cast_time(spell4, %{activate_cast_time: ms}) when is_integer(ms) and ms > 0,
+    do: %{spell4 | cast_time: ms}
+
+  defp with_activate_cast_time(spell4, _request), do: spell4
 
   # A ChargeRelease stage's cast: its press had the global cooldown.
   defp ignores_global_cooldown?(request), do: Map.get(request, :ignore_global_cooldown, false)

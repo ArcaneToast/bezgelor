@@ -147,8 +147,9 @@ defmodule BezgelorWorld.Lore.ZoneLoreTest do
     me = join(zone, world_id, conn)
     journal = spawn_object(world_id, 37_235, @position, 0)
 
+    # (Its activate spell, the instant 1817, takes the journal's activateSpellCastTime: 2 s.)
     :ok = Instance.activate_unit(zone, me, journal, :cast)
-    data = receive_packet(:server_datacube_volume_update)
+    data = receive_packet(:server_datacube_volume_update, 4_000)
     assert {:ok, 39, reader} = PacketReader.read_bits(PacketReader.new(data), 14)
     assert {:ok, 1, _} = PacketReader.read_bits(reader, 32)
 
@@ -184,14 +185,15 @@ defmodule BezgelorWorld.Lore.ZoneLoreTest do
     first = spawn_object(world_id, 72_077, @position, 1)
     second = spawn_object(world_id, 72_077, @position, 0)
 
+    # (2 s each: the lockbox's activateSpellCastTime.)
     :ok = Instance.activate_unit(zone, me, first, :cast)
-    data = receive_packet(:server_datacube_update)
+    data = receive_packet(:server_datacube_update, 4_000)
     assert {:ok, 828, reader} = PacketReader.read_bits(PacketReader.new(data), 14)
     assert {:ok, 2, _} = PacketReader.read_bits(reader, 32)
     refute Datacubes.complete?(:datacube, 828, 2)
 
     :ok = Instance.activate_unit(zone, me, second, :cast)
-    data = receive_packet(:server_datacube_update)
+    data = receive_packet(:server_datacube_update, 4_000)
     assert {:ok, 828, reader} = PacketReader.read_bits(PacketReader.new(data), 14)
     assert {:ok, 3, _} = PacketReader.read_bits(reader, 32)
 

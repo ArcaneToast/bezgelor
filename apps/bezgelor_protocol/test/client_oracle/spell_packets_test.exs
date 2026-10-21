@@ -55,6 +55,37 @@ defmodule BezgelorProtocol.ClientOracle.SpellPacketsTest do
     end
   end
 
+  # A unit's activate spell (an Explosive Sim-Mine's Dismantle, 85452): the unit is the primary
+  # target and "use creature overrides" is set. The client's struct (unpack 0x140095110): +0 the
+  # cast id, +4 the spell, +0x10 the caster, +0x18 the primary target, +0x48 user initiated,
+  # +0x4C use creature overrides. The handler (0x1405a51a0) passes +0x18 and +0x4C to the spell's
+  # set-up (0x14053d1f0), which takes the unit's activate cast time and visual group with them.
+  test "ServerSpellStart of a unit's activate spell: the unit as primary target, creature overrides on" do
+    mine = 0x2000_0002
+
+    packet = %ServerSpellStart{
+      server_unique_id: 42,
+      spell4_id: 85452,
+      caster_id: @caster,
+      primary_target_id: mine,
+      field_position: @pos,
+      yaw: 1.25,
+      initial_positions: @initial,
+      user_initiated_spell_cast: false,
+      use_creature_overrides: true
+    }
+
+    bin = ClientOracle.encode(ServerSpellStart, packet)
+    assert :ok = ClientOracle.accepts?(:server_spell_start, bin)
+    {:ok, %{struct: struct}} = ClientOracle.unpack(:server_spell_start, bin)
+    struct = Base.decode16!(struct, case: :mixed)
+
+    <<42::little-32, 85452::little-32, _root::little-32, _parent::little-32, @caster::little-32, _unused::little-32,
+      ^mine::little-32, _::binary>> = struct
+
+    assert binary_part(struct, 0x48, 8) == <<0::little-32, 1::little-32>>
+  end
+
   test "ServerSpellGo" do
     packet = %ServerSpellGo{
       server_unique_id: 42,

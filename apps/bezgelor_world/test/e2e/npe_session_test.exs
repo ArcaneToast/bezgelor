@@ -121,9 +121,11 @@ defmodule BezgelorWorld.E2E.NpeSessionTest do
   # Use a unit and stand still until its activate spell is cast, as a player
   # watching the cast bar does: a unit whose activate spell has a cast time
   # (the projectors, the sim-mines) credits when the cast succeeds, and moving
-  # before then cancels it. Waits for this player's ServerSpellStart of the
-  # unit's activate spell (Creature2 spell4IdActivate) and that cast's
-  # ServerSpellGo; the player's other casts and the zone's share the inbox.
+  # before then cancels it. Waits for the start of this player's cast of the
+  # unit's activate spell (Creature2 spell4IdActivate) - ServerSpellConfirmCast
+  # of the client's own spell object (the press's cast id 1), or ServerSpellStart
+  # for a ClientSideInteraction - and that cast's ServerSpellGo; the player's
+  # other casts and the zone's share the inbox.
   defp press(client, player, %{entity: %{guid: unit, creature_id: creature_id}}) do
     {:ok, creature} = BezgelorData.Store.get_creature_full(creature_id)
 
@@ -134,7 +136,7 @@ defmodule BezgelorWorld.E2E.NpeSessionTest do
       client
       | inbox:
           Enum.reject(client.inbox, fn {op, _} ->
-            op in [:server_spell_start, :server_spell_go]
+            op in [:server_spell_start, :server_spell_confirm_cast, :server_spell_go]
           end)
     }
 
@@ -147,23 +149,38 @@ defmodule BezgelorWorld.E2E.NpeSessionTest do
   end
 
   defp own_start(client, player, spell, deadline) do
-    {client, data} =
-      TestClient.expect(
-        client,
-        :server_spell_start,
-        max(deadline - System.monotonic_time(:millisecond), 0)
-      )
+    case Enum.split_while(client.inbox, &(own_cast_id(&1, player, spell) == nil)) do
+      {before, [packet | rest]} ->
+        {%{client | inbox: before ++ rest}, own_cast_id(packet, player, spell)}
 
+      {_, []} ->
+        if System.monotonic_time(:millisecond) > deadline,
+          do: flunk("no start of #{spell}; got #{inspect(Enum.map(client.inbox, &elem(&1, 0)))}")
+
+        {client, _} = TestClient.collect(client, 100)
+        own_start(client, player, spell, deadline)
+    end
+  end
+
+  # The server cast id of the player's activation cast, from its ServerSpellConfirmCast (the
+  # client cast id 1 `activate/2` sends) or its ServerSpellStart; nil for any other packet.
+  defp own_cast_id({:server_spell_confirm_cast, data}, _player, _spell) do
+    r = PacketReader.new(data)
+    {:ok, client_cast_id, r} = PacketReader.read_uint32(r)
+    {:ok, cast_id, _} = PacketReader.read_uint32(r)
+    if client_cast_id == 1, do: cast_id
+  end
+
+  defp own_cast_id({:server_spell_start, data}, player, spell) do
     r = PacketReader.new(data)
     {:ok, cast_id, r} = PacketReader.read_uint32(r)
     {:ok, spell4_id, r} = PacketReader.read_bits(r, 18)
     {:ok, _root_and_parent, r} = PacketReader.read_bits(r, 36)
     {:ok, caster, _} = PacketReader.read_uint32(r)
-
-    if caster == player and spell4_id == spell,
-      do: {client, cast_id},
-      else: own_start(client, player, spell, deadline)
+    if caster == player and spell4_id == spell, do: cast_id
   end
+
+  defp own_cast_id(_packet, _player, _spell), do: nil
 
   defp own_go(client, cast_id, deadline) do
     {client, data} =

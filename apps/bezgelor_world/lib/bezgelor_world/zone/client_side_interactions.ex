@@ -183,14 +183,47 @@ defmodule BezgelorWorld.Zone.ClientSideInteractions do
   three survivors in a row works); a re-press of the same unit replaces the cast
   in flight (`Caster.cast/4`).
   """
-  def request(spell4_id, unit_id, client_cast_id \\ 0),
-    do: %{
+  def request(spell4_id, unit_id, client_cast_id \\ 0, zone_creatures \\ nil) do
+    request = %{
       spell4_id: spell4_id,
       target_id: unit_id,
       user_initiated: false,
       activate_unit: unit_id,
       client_cast_id: client_cast_id
     }
+
+    case zone_creatures && activate_cast_time(zone_creatures, unit_id, spell4_id) do
+      ms when is_integer(ms) and ms > 0 -> Map.put(request, :activate_cast_time, ms)
+      _ -> request
+    end
+  end
+
+  @doc """
+  The cast time of the unit's activate spell `spell4_id` as the unit's Creature2 row sets it
+  (`activateSpellCastTime`, ms), or nil when the row leaves the spell's own.
+
+  The client casts a unit's activate spell with the unit's overrides (WildStar64.exe:
+  0x14039c430, the right-click, builds the spell with "use creature overrides" and the unit as
+  its primary target; ServerSpellStart carries the same bit). With them 0x14053d1f0 takes the
+  cast time from 0x14054e340 - the unit's `activateSpellCastTime` when it is not 0 and the spell
+  is one of its four activate spells (the per-creature record of 0x1407a1680, built at
+  0x140561040 from Creature2), else the spell's - and the visual group from the same record
+  (`spell4VisualGroupIdActivateSpell`, the animation the player plays while using the unit:
+  the Explosive Sim-Mines' 25146, a kneeling "use" emote). 5,352 of the 8,463 units with an
+  activate spell set a cast time other than their spell's (the instant 1817 with 2000 ms on
+  most quest objects); the server's cast takes the same time as the player's cast bar.
+  """
+  @spec activate_cast_time(Creatures.t(), non_neg_integer(), non_neg_integer()) :: non_neg_integer() | nil
+  def activate_cast_time(zone_creatures, unit_id, spell4_id) do
+    with %{entity: %{creature_id: creature_id}} when is_integer(creature_id) <- zone_creatures.creatures[unit_id],
+         {:ok, creature} <- Store.get_creature_full(creature_id),
+         true <- Enum.any?(0..3, &(Map.get(creature, String.to_atom("spell4IdActivate0#{&1}")) == spell4_id)),
+         ms when is_integer(ms) and ms > 0 <- Map.get(creature, :activateSpellCastTime) do
+      ms
+    else
+      _ -> nil
+    end
+  end
 
   @doc """
   The unit's OTHER activate spell - not the ClientSideInteraction window one
