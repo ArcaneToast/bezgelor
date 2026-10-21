@@ -284,7 +284,9 @@ defmodule BezgelorWorld.DeathZoneTest do
 
       Instance.resurrect(zone, dead, Death.flag(:caster))
       await_packet(:server_entity_death_state)
-      assert health(zone, dead) == round(max_health(zone, dead) * 0.25)
+      # A quarter of max health; a regeneration tick may land before the read.
+      quarter = round(max_health(zone, dead) * 0.25)
+      assert health(zone, dead) in quarter..(quarter + div(max_health(zone, dead), 50))
     end
   end
 end
