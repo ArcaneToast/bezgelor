@@ -6,7 +6,8 @@ NPCs, objects and monsters that were never captured (phased NPCs, script-spawned
 objects) have no spawn, and the quests that need them stop. This tool places them
 where the quest says they are, from the client's own tables:
 
-  * receivers: Quest2 WorldLocation2IdReceiver (and the alternate receivers);
+  * receivers: Quest2 WorldLocation2IdReceiver (and the alternate receivers),
+    one receiver per quest, as any of them takes the hand-in;
   * objective targets: the objective's map markers (QuestObjective
     worldLocationsIdIndicator00-03, WorldLocation2), one per marker, a ring of
     them around a marker when it needs several; a kill target that hides in
@@ -81,6 +82,7 @@ RESPAWN_MS = 60_000              # kill targets and objects to use
 NEARBY = 40.0                    # the same creature isn't placed twice this close
 HIDE_OFFSET = 2.0                # a kill target that hides in another unit stands this far beside it
 PLACE_ATTEMPTS = 24              # ring places tried before a unit is dropped for want of a free spot
+STACK_RADIUS = 5.0               # two receivers of one quest this close are one hand-in, one too many
 GOLDEN_ANGLE = math.pi * (3 - math.sqrt(5))   # a retry turns this far round the ring from the place before
 
 # Creatures of the Combat Training Room (an instanced map, #103): placed by its
@@ -271,6 +273,23 @@ def main():
             givers[q].append(cid)
         for q in ids_of(c, 'questIdReceive'):
             receivers[q].append(cid)
+
+    def receiver_for(qid, rec):
+        """The one receiver of quest `qid` that stands at its receiver location.
+
+        A quest's receivers (Creature2 questIdReceive) are alternatives: any of them takes
+        the hand-in. Report 52: the four Artemis Zins of "Unlocking Knowledge" (5861) stood
+        together at its receiver location, three of them the Deradune and Ellevar copies the
+        capture saw on the other continent. One stands there: one with no captured spawn
+        anywhere (the others stand where they were seen), else one whose visibility
+        prerequisite names the quest (the copy the client shows for this hand-in: Scout Furlo
+        23103, shown once 3297 is achieved), else the lowest id.
+        """
+        def names_quest(cid):
+            p = prerequisites.get(creatures[cid].get('prerequisiteIdVisibility') or 0) or {}
+            return any(p.get('prerequisiteTypeId%d' % i) and p.get('objectId%d' % i) == qid for i in range(3))
+
+        return min(rec, key=lambda cid: (cid in any_spawned, not names_quest(cid), cid))
 
     def quest_objectives(q):
         return [objectives[q[k]] for k in ('objective0', 'objective01', 'objective02', 'objective03', 'objective04', 'objective05')
@@ -485,16 +504,15 @@ def main():
                 if rec and not any(r in spawned_ids[world] for r in rec) and not (q.get('flags', 0) & 0x8):
                     locs = [wl.get(q.get('WorldLocation2IdReceiver', 0))] + [wl.get(q.get('worldLocation2IdAltReceiver0%d' % i, 0)) for i in range(3)]
                     locs = [w for w in locs if w and w['worldId'] == world]
-                    for cid in rec:
-                        if locs:
-                            w = locs[0]
-                            place_on(world, cid, [w], 0, 1, qid, 'receiver',
-                                     'quest %d receiver location (WorldLocation2 %d)' % (qid, w['ID']), 0)
-                        elif cid in any_spawned:
-                            continue  # handed in on another continent, where it stands
-                        else:
-                            place_on(world, cid, [point_marker((giver_pos[0] + 4.0, giver_pos[1], giver_pos[2] + 4.0))], 0, 1, qid, 'receiver',
-                                     "beside the quest giver %d (no receiver location in Quest2): guess" % giver_cid, 0)
+                    # One of them (`receiver_for`): the receivers are alternatives.
+                    cid = receiver_for(qid, rec)
+                    if locs:
+                        w = locs[0]
+                        place_on(world, cid, [w], 0, 1, qid, 'receiver',
+                                 'quest %d receiver location (WorldLocation2 %d)' % (qid, w['ID']), 0)
+                    elif cid not in any_spawned:  # (else handed in on another continent, where it stands)
+                        place_on(world, cid, [point_marker((giver_pos[0] + 4.0, giver_pos[1], giver_pos[2] + 4.0))], 0, 1, qid, 'receiver',
+                                 "beside the quest giver %d (no receiver location in Quest2): guess" % giver_cid, 0)
 
                 # objectives: those with a marker first, so that an objective without
                 # one (a checklist of the same creatures) doesn't place them again
@@ -668,14 +686,13 @@ def main():
             # Receivers: the quest's receiver location.
             qrec = [c for c in receivers.get(qid, []) if c in creatures and c not in TRAINING_ROOM]
             if qrec and none_spawned(qrec):
-                for cid in qrec:
-                    if cid in designed_ids:
-                        continue
-                    if recv_locs:
-                        w = recv_locs[0]
-                        place_on(w['worldId'], cid, [w], 0, 1, qid, 'receiver',
-                                 'quest %d receiver location (WorldLocation2 %d)' % (qid, w['ID']), 0)
-                    else:
+                if recv_locs:
+                    # (One of them, `receiver_for`: the receivers are alternatives.)
+                    w = recv_locs[0]
+                    place_on(w['worldId'], receiver_for(qid, qrec), [w], 0, 1, qid, 'receiver',
+                             'quest %d receiver location (WorldLocation2 %d)' % (qid, w['ID']), 0)
+                else:
+                    for cid in qrec:
                         mark_unplaced(cid, 'receiver', qid, 'no receiver location in Quest2, and no other source row')
 
             # Givers: the chain location, the same-creature receiver location, else the first marker.
@@ -966,6 +983,22 @@ def main():
             seen_unplaced.add(key)
             deduped.append(u)
     unplaced = deduped
+
+    # A receiver that only receives, placed at a hand-in where another receiver of the same
+    # quest stands (one a later rule placed as the quest's giver): two copies of one NPC side
+    # by side, either of which takes the hand-in. Scout Furlo 10278 gives and receives 3297
+    # and stands at its receiver location; 23103 only receives it and stood 3 m away.
+    def receiver_only(e):
+        return e['role'] == 'receiver' and not ids_of(creatures[e['creature_id']], 'questIdGiven')
+
+    def redundant_receiver(e):
+        if not receiver_only(e):
+            return False
+        alternatives = set(receivers.get(e['quest_id'], [])) - {e['creature_id']}
+        return any(f['world_id'] == e['world_id'] and f['creature_id'] in alternatives and not receiver_only(f)
+                   and math.dist(f['position'], e['position']) <= STACK_RADIUS for f in out)
+
+    out = [e for e in out if not redundant_receiver(e)]
 
     out.sort(key=lambda e: (e['world_id'], e['quest_id'], e['creature_id'], e['position']))
     unplaced.sort(key=lambda e: (e['creature_id'], e['role'], e['quest_id']))

@@ -69,6 +69,33 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
     :math.sqrt((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2) + (z1 - z2) * (z1 - z2))
   end
 
+  test "a quest's receivers stand once at its hand-in (report 52: five Artemis Zins at the Exo-Lab)" do
+    # Creature2 questIdReceive names four Artemis Zins for "Unlocking Knowledge" (5861): 26072
+    # (Levian Bay) and the Deradune and Ellevar copies 26199, 26200 and 30240, which the
+    # capture saw on the other continent. Only 26072 stands at the receiver location, with 50949,
+    # her copy after "The Elder Cube" (8826; the client shows one of the two, Zone.VisibilityGates).
+    exo_lab = [-2710.4, -1326.3, -5985.6]
+
+    near =
+      for s <- DesignedSpawns.for_world(1387),
+          distance(s.position, exo_lab) <= 10.0,
+          s.creature_id in [26_072, 26_199, 26_200, 30_240, 50_949],
+          do: s.creature_id
+
+    assert Enum.sort(near) == [26_072, 50_949]
+
+    # Any quest: one receiver at its receiver location, in every world.
+    twice =
+      for {world, spawns} <- DesignedSpawns.all(),
+          {quest, [_, _ | _] = ids} <-
+            spawns
+            |> Enum.filter(&(&1.label =~ ~r/^quest \d+ receiver location/))
+            |> Enum.group_by(& &1.quest_id, & &1.creature_id),
+          do: {world, quest, ids}
+
+    assert twice == [], "quests with several receivers at one hand-in: #{inspect(twice)}"
+  end
+
   test "the zone spawns them with the captured creatures" do
     {_count, cs} = Creatures.load_spawns(Creatures.new(426), [])
 
@@ -189,7 +216,7 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
   test "a giver the accept prerequisite's zone has no place for is listed unplaced, not guessed" do
     unplaced = designed_unplaced()
 
-    # 4969 (Algoroc) names WorldZone 1083, and 16622 stands only in worlds 51 and 426;
+    # 4969 (Algoroc) names WorldZone 1083, and 16622 stands only in world 51;
     # neither its receiver location, the quest it follows nor an objective marker lies in 1083.
     assert %{"creature_id" => 16_622, "role" => "giver", "quest_id" => 4969, "reason" => reason} =
              Enum.find(unplaced, &(&1["creature_id"] == 16_622 and &1["quest_id"] == 4969))
