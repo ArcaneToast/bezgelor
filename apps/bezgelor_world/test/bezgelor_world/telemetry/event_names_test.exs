@@ -28,7 +28,9 @@ defmodule BezgelorWorld.Telemetry.EventNamesTest do
     bad =
       for {file, _call, events} <- literal_events(),
           # The event (and any later element) may be a variable: Mail.telemetry/3 and friends.
-          not Regex.match?(~r/^\[:bezgelor, :[a-z_]+(, (:[a-z_]+|[a-z_]+))+\]$/, events),
+          # The database app's own events use its prefix, as Ecto's do ([:bezgelor_db, :repo,
+          # :query]): [:bezgelor_db, :write_behind, ...].
+          not Regex.match?(~r/^\[:bezgelor(_db)?, :[a-z_]+(, (:[a-z_]+|[a-z_]+))+\]$/, events),
           do: {file, events}
 
     assert bad == [], "events outside the [:bezgelor, :feature, :event] convention: #{inspect(bad)}"

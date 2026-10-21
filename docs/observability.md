@@ -89,7 +89,7 @@ The polled performance events (`zone.population`, `world.online`,
 stream too, which keeps their per-minute count, mean, min and max in
 `event_rollups` forever.
 
-Convention: `[:bezgelor, :<feature>, :<event>]`, the feature in the singular;
+Convention: `[:bezgelor, :<feature>, :<event>]` (the database app's own events: `[:bezgelor_db, ...]`, as Ecto's), the feature in the singular;
 counts are `%{count: n}`; durations are native time units (convert with
 `System.convert_time_unit/3`); `zone_id` is the world id. Tested by
 `BezgelorWorld.Telemetry.EventNamesTest`. Spans (`:telemetry.span/3`) emit
