@@ -45,3 +45,17 @@ Commands starting with `!`, such as `!stuck`, still work when you type them in t
 trouble is the first key: `!` is Shift+1, and if the chat box is not open, Shift+1 uses an action
 bar slot instead of starting a message. Press Enter first if you want to use them. `/` does not
 have this problem, because it opens the chat box.
+
+## For testers: getting to a place fast
+
+If your account has permission to teleport, `/c tp` takes you to a character, a quest giver or your next
+quest step without typing coordinates.
+
+| Type | Where it takes you |
+|---|---|
+| `/c tp npc Laveka` | To a character, by part of the name (or the number of the creature). You land two steps in front of them, facing them. If several characters match, you get a short numbered list; type `/c tp npc 2` to pick the second. |
+| `/c tp quest Moodoo Voodoo` | To the character who gives that quest, by the quest's number or words from its title. A quest that starts from an item or a call says so, and takes you to the first place it names. |
+| `/c tp next` | To the next step of the quest you are tracking (or your first quest, if you track none). |
+
+The answer tells you where you went, for example "To Apprentice Laveka (Celestion, Celestial River)".
+If you are in the same area as more than one match, the nearest one is chosen.
