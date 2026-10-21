@@ -42,6 +42,7 @@ defmodule BezgelorWorld.Zone.Instance do
   alias BezgelorProtocol.{AbilityPackets, Connection, PacketWriter}
 
   alias BezgelorProtocol.Packets.World.{
+    ServerEmote,
     ServerEntityCreate,
     ServerEntityDeathState,
     ServerEntityDestroy,
@@ -2332,6 +2333,10 @@ defmodule BezgelorWorld.Zone.Instance do
   @impl true
   def handle_info({:recheck_hidden, guid}, state), do: {:noreply, refresh_hidden(state, guid)}
 
+  # A freed captive's cheer is over (`passed_unit_spent/5`).
+  def handle_info({:captive_freed, guid, captive_id, traps}, state),
+    do: {:noreply, captive_freed(state, guid, captive_id, traps)}
+
   def handle_info({:spell_queued, guid, channel}, state) do
     now = System.monotonic_time(:millisecond)
 
@@ -4525,18 +4530,118 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   defp inert_units_credit(state, guid, position) do
-    state.inert_units
-    |> Enum.filter(fn {unit_position, _} -> AI.distance(unit_position, position) <= @inert_unit_radius end)
-    |> Enum.reduce(state, fn {_unit_position, {unit_id, creature_id}}, state ->
-      Logger.debug("[Quest] #{guid} passed through the inert unit #{unit_id} (creature #{creature_id})")
+    # A unit hidden from the player is spent for them: nothing to credit (bez-g3x).
+    hidden = get_in(state.player_info, [guid, :hidden_units]) || MapSet.new()
 
-      state
-      |> update_quests(
-        guid,
-        &PlayerQuests.activated(&1, creature_id, unit_key(state, unit_id, creature_id), checklist_bit(state, unit_id))
-      )
-      |> update_quests(guid, &PlayerPaths.activated(&1, creature_id, unit_key(state, unit_id, creature_id)))
+    state.inert_units
+    |> Enum.filter(fn {unit_position, {unit_id, _}} ->
+      not MapSet.member?(hidden, unit_id) and
+        AI.distance(unit_position, position) <= @inert_unit_radius
     end)
+    |> Enum.reduce(state, fn {unit_position, {unit_id, creature_id}}, state ->
+      spent_before? = unit_done?(state, guid, unit_id, creature_id)
+
+      state =
+        state
+        |> update_quests(
+          guid,
+          &PlayerQuests.activated(
+            &1,
+            creature_id,
+            unit_key(state, unit_id, creature_id),
+            checklist_bit(state, unit_id)
+          )
+        )
+        |> update_quests(
+          guid,
+          &PlayerPaths.activated(&1, creature_id, unit_key(state, unit_id, creature_id))
+        )
+
+      if not spent_before? and unit_done?(state, guid, unit_id, creature_id) do
+        Logger.debug(
+          "[Quest] #{guid} passed through the inert unit #{unit_id} (creature #{creature_id}): spent"
+        )
+
+        passed_unit_spent(state, guid, unit_position, unit_id, creature_id)
+      else
+        state
+      end
+    end)
+  end
+
+  # bez-jcf (player report 44, "the NPCs don't animate ... they still appear trapped"): a
+  # unit the player has just used up by passing through it goes, as an activated unit
+  # does (`hide_spent_unit/3`). A scenery object (`ObjectiveRules.scenery_object?/1`: a
+  # Whimfiber of "Out on a Whim", the Protective Weaves of 9073) goes at once. A quest
+  # target that is not one but has scenery objects at its own spot is their captive: the
+  # Dominion Soldiers 47687/47688 of "Stasis, Interrupted" (8855/8856) each float 3-6 m
+  # above an Exile Stasis Field projector (47684) inside an Exile Abduction Beam (47714,
+  # Creature2ActionSet 2259 "Exile Stasis Field - Crimson Isle", a blue hologram column,
+  # VisualEffect 15260), captured within 0.6 m of the soldier. The freed captive cheers for
+  # the player (Emotes 28, /cheer) and, a moment later, it and its trap leave the player's
+  # view; the projector, further below, stays. The client tables hold no freeing script:
+  # the soldiers and the beams share the visibility prerequisite 19523 (shown while the
+  # freeing objective is active), so retail took them away together; the cheer and the
+  # delay are designed (docs/design/designed-values.md, Quests).
+  @trap_radius 1.5
+  @freed_emote 28
+  @freed_captive_ms 2_000
+
+  defp passed_unit_spent(state, guid, position, unit_id, creature_id) do
+    cond do
+      ObjectiveRules.scenery_object?(creature_id) ->
+        hide_spent_unit(state, guid, unit_id)
+
+      (traps = trap_units(state, position, unit_id)) != [] ->
+        Logger.debug(
+          "[Quest] #{guid} freed the captive #{unit_id} (creature #{creature_id}) from #{inspect(traps)}"
+        )
+
+        send_packet_to_player(state, guid, %ServerEmote{
+          emotes_id: @freed_emote,
+          source_unit_id: unit_id
+        })
+
+        Process.send_after(self(), {:captive_freed, guid, unit_id, traps}, @freed_captive_ms)
+        state
+
+      true ->
+        state
+    end
+  end
+
+  # The scenery objects at a captive's spot (its spawn position).
+  defp trap_units(state, position, captive_id) do
+    for c <- Creatures.in_range(state.zone_creatures, position, @trap_radius, false, now()),
+        %Entity{guid: unit_id, creature_id: creature_id} = c.entity,
+        unit_id != captive_id,
+        is_integer(creature_id) and ObjectiveRules.scenery_object?(creature_id),
+        do: unit_id
+  end
+
+  # The captive goes from the player's view when it is spent (`hide_spent_unit/3`), and
+  # its trap with it: the trap stays hidden as long as the captive does (`refresh_hidden/2`).
+  defp captive_freed(state, guid, captive_id, traps) do
+    state = hide_spent_unit(state, guid, captive_id)
+
+    with %{connection: connection, hidden_units: hidden} = info <-
+           Map.get(state.player_info, guid),
+         true <- MapSet.member?(hidden, captive_id) do
+      for unit_id <- traps, connection in BezgelorWorld.CreatureViewers.viewers(unit_id) do
+        {:ok, writer} =
+          ServerEntityDestroy.write(%ServerEntityDestroy{guid: unit_id}, PacketWriter.new())
+
+        Connection.send_packet(connection, :server_entity_destroy, PacketWriter.to_binary(writer))
+        BezgelorWorld.CreatureViewers.remove(unit_id, connection)
+      end
+
+      Enum.each(traps, &send(connection, {:hide_creature, &1}))
+      held = Enum.reduce(traps, Map.get(info, :held_units, %{}), &Map.put(&2, &1, captive_id))
+      info = %{info | hidden_units: Enum.into(traps, hidden)} |> Map.put(:held_units, held)
+      %{state | player_info: Map.put(state.player_info, guid, info)}
+    else
+      _ -> state
+    end
   end
 
   # The zone's inert scenery units (spawn position + the unit they belong to),
@@ -4673,10 +4778,15 @@ defmodule BezgelorWorld.Zone.Instance do
   # Show the player's hidden units that are no longer done with: their quest log or
   # path changed (accept, abandon, complete) or the unit's next life began.
   defp refresh_hidden(state, guid) do
-    with %{connection: connection, hidden_units: hidden} = info <- Map.get(state.player_info, guid),
+    with %{connection: connection, hidden_units: hidden} = info <-
+           Map.get(state.player_info, guid),
          true <- MapSet.size(hidden) > 0 do
+      # A captive's trap (`captive_freed/4`) is decided by its captive, after it.
+      held = Map.get(info, :held_units, %{})
+      {traps, units} = Enum.split_with(hidden, &Map.has_key?(held, &1))
+
       still =
-        Enum.filter(hidden, fn unit_id ->
+        Enum.filter(units, fn unit_id ->
           done? =
             case Creatures.get(state.zone_creatures, unit_id, now()) do
               %{} = creature ->
@@ -4691,7 +4801,18 @@ defmodule BezgelorWorld.Zone.Instance do
           done?
         end)
 
-      %{state | player_info: Map.put(state.player_info, guid, %{info | hidden_units: MapSet.new(still)})}
+      still_traps =
+        Enum.filter(traps, fn unit_id ->
+          done? = held[unit_id] in still
+          unless done?, do: send(connection, {:unhide_creature, unit_id})
+          done?
+        end)
+
+      info =
+        %{info | hidden_units: MapSet.new(still ++ still_traps)}
+        |> Map.put(:held_units, Map.take(held, still_traps))
+
+      %{state | player_info: Map.put(state.player_info, guid, info)}
     else
       _ -> state
     end

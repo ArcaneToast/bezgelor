@@ -1364,6 +1364,30 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   is set in the player's progress is not hidden: the client shows it done by
   itself (below). Where: `zone/instance.ex`
   `hide_spent_unit/3`, `protocol/creature_view.ex`. Status: designed.
+- **Passing through an inert unit uses it** (bez-6t8): a player within 5 units of a
+  unit with no activate spell, no activation prompt and no auto attack
+  (`ObjectiveRules.inert_scenery?/1`) is credited as if they had activated it, once per
+  unit. Basis: "Jump through stasis fields to free the Dominion Soldiers" (8855/8856)
+  and the other "Jump through" objectives have no press or cast to drive them. Where:
+  `zone/instance.ex` `inert_units_credit/3`. Status: designed.
+- **A unit used up by passing through it goes; a freed captive cheers first**
+  (bez-jcf, player report 44): a scenery object passed through (Simple entity,
+  Faction2 219, nothing to use: `ObjectiveRules.scenery_object?/1`; a Whimfiber, a
+  Protective Weave) is hidden for the player at once, as an activated unit is. A
+  quest target that is not one but has scenery objects within 1.5 units of its spawn
+  is their captive: it plays /cheer (Emotes 28) for the player and 2 s later it and
+  those objects (its trap) are hidden for that player; the trap stays hidden as long
+  as the captive does. Basis: the Dominion Soldiers 47687/47688 each float 3 to 6 m
+  above an Exile Stasis Field projector (47684) inside an Exile Abduction Beam
+  (47714, Creature2ActionSet 2259, a hologram column, captured within 0.6 m of the
+  soldier), and soldier and beam share the visibility prerequisite 19523 (shown while
+  the freeing objective is active), so retail took them away together; the projector
+  has none and stays. The client tables hold no freeing script (no spell names the
+  soldiers, beams or projectors); "Stasis Field Knockback - Q8855 / 8856" (Spell4
+  47712: a ForcedMove away of 20 m over 0.5 s with a 3 m arc on its caster, an impact
+  visual and three RavelSignals) belongs to the quest but nothing links it, so it is
+  not cast. The cheer, its delay and the 1.5-unit trap radius are our choices. Where:
+  `zone/instance.ex` `passed_unit_spent/5`, `captive_freed/4`. Status: designed.
 - **A checklist objective's progress is a bitmask on the wire** (reports 20
   and 21, "Lighting the Way" 6780): for QuestObjectiveType 10, 13, 14 and 18
   the client keeps the progress as one bit per unit, the unit's

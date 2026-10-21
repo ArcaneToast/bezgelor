@@ -13,7 +13,8 @@ defmodule BezgelorWorld.Zone.StasisFieldsTest do
   """
   use BezgelorWorld.ScriptCase, async: false
 
-  alias BezgelorWorld.Quest.MemoryStore
+  alias BezgelorProtocol.PacketReader
+  alias BezgelorWorld.Quest.{MemoryStore, ObjectiveRules}
   alias BezgelorWorld.Zone.Instance
 
   # A Dominion Soldier spawn and its Exile Stasis Field in Crimson Isle
@@ -61,5 +62,79 @@ defmodule BezgelorWorld.Zone.StasisFieldsTest do
     Instance.player_moved(zone, guid, @near, nil)
     _ = Instance.info(zone)
     assert objectives(id) == [1, 1]
+  end
+
+  # bez-jcf (player report 44): "I can jump through and get credit ... but the NPCs don't
+  # animate ... so they still appear trapped". The soldier floats inside an Exile
+  # Abduction Beam (47714, the blue hologram column, captured at the soldier's spot) above
+  # its Exile Stasis Field projector (47684, 3-6 m below).
+  test "a freed soldier cheers, then it and its beam leave the player's view; the projector stays",
+       %{id: id, zone: zone} do
+    [soldier] = creatures_of(zone, 47687, @soldier_spawn, 1.0)
+    [beam | _] = creatures_of(zone, 47714, @soldier_spawn, 1.5)
+    projectors = creatures_of(zone, 47684, @soldier_spawn, 8.0)
+    assert projectors != [], "no stasis field projector under the soldier"
+
+    guid = enter(zone, connection(), id: id, position: @far, character: [level: 3], health: 1_000)
+    collect_packets(200)
+    flush_connection_messages()
+
+    Instance.player_moved(zone, guid, @near, nil)
+    _ = Instance.info(zone)
+    assert objectives(id) == [1, 1]
+
+    # The cheer (Emotes 28) from the soldier, to the player; the client reads it.
+    reader = PacketReader.new(await_packet(:server_emote))
+    {:ok, 28, reader} = PacketReader.read_bits(reader, 14)
+    {:ok, _seed, reader} = PacketReader.read_bits(reader, 32)
+    {:ok, source, _reader} = PacketReader.read_bits(reader, 32)
+    assert source == soldier.entity.guid
+
+    # A moment later the soldier and its beam are gone for the player; the projector is not.
+    hidden = hidden_creatures(3_000, 2)
+    assert soldier.entity.guid in hidden
+    assert beam.entity.guid in hidden
+    for p <- projectors, do: refute(p.entity.guid in hidden)
+
+    # Moving through the spot again does nothing more: no second cheer.
+    Instance.player_moved(zone, guid, @far, nil)
+    Instance.player_moved(zone, guid, @near, nil)
+    _ = Instance.info(zone)
+    refute_packet(:server_emote, 300)
+  end
+
+  test "the soldiers' trap units are scenery objects, the soldiers are not" do
+    # Exile Stasis Field (the projector), Exile Abduction Beam, a Whimfiber of "Out on a Whim"
+    for creature_id <- [47684, 47714, 20875],
+        do: assert(ObjectiveRules.scenery_object?(creature_id), "#{creature_id}")
+
+    # The Dominion Soldiers (Chua, Draken)
+    for creature_id <- [47687, 47688],
+        do: refute(ObjectiveRules.scenery_object?(creature_id), "#{creature_id}")
+  end
+
+  defp flush_connection_messages do
+    receive do
+      {:connection_message, _} -> flush_connection_messages()
+    after
+      0 -> :ok
+    end
+  end
+
+  # The units the zone hid from the player's view (`{:hide_creature, guid}`), up to `count`.
+  defp hidden_creatures(timeout, count, acc \\ []) do
+    if length(acc) >= count do
+      acc
+    else
+      receive do
+        {:connection_message, {:hide_creature, guid}} ->
+          hidden_creatures(timeout, count, [guid | acc])
+
+        {:connection_message, _} ->
+          hidden_creatures(timeout, count, acc)
+      after
+        timeout -> acc
+      end
+    end
   end
 end

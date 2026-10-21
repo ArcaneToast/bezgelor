@@ -275,6 +275,31 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   end
 
   @doc """
+  Is `creature_id` a scenery object: a Simple entity (Creature2 CreationTypeEnum 10) of
+  Faction2 219, friendly to everyone, with no activate spell and no activation prompt?
+  Such a unit is a thing in the world, not a person: an Exile Stasis Field projector
+  (47684), an Exile Abduction Beam (47714, the hologram column a captive floats in), a
+  Whimfiber of "Out on a Whim" (5183), the Protective Weaves of 9073. (Its model's auto
+  attack, which `inert_scenery?/1` also checks, does not matter here: the beam's
+  Creature2ModelInfo 619 is the humanoid one.) A quest target that is not one but has one
+  at its own spot is its captive: the Dominion Soldiers 47687/47688 of "Stasis,
+  Interrupted" (`Zone.Instance`, freed captives).
+  """
+  @simple_entity 10
+
+  @spec scenery_object?(non_neg_integer()) :: boolean()
+  def scenery_object?(creature_id) do
+    case Store.get_creature_full(creature_id) do
+      {:ok, creature} ->
+        Map.get(creature, :CreationTypeEnum) == @simple_entity and
+          Map.get(creature, :factionId) == @scenery_faction and inert?(creature)
+
+      _ ->
+        false
+    end
+  end
+
+  @doc """
   CompleteEvent (25) objective whose public event the server doesn't run: the
   seven Exile 1-15 quests that name one ("Gallow's Departed" 4023 event 92,
   "Rowsdower at Stake" 316, "Ghost Intel" 314, "Coming in Hot!" 99, "The
