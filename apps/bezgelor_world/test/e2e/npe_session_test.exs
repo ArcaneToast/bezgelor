@@ -15,8 +15,11 @@ defmodule BezgelorWorld.E2E.NpeSessionTest do
   Every creature a quest objective needs dead is killed with the player's own
   cast (ClientCastSpell, the Warrior's builder): the real damage path, with its
   faction and target checks. Each target is first set in front of the player
-  with its health lowered, so a hit or two is enough. A Dominion Novice plays
-  the opening and The Face of the Enemy in the Dominion lane the same way.
+  with its health lowered, so a hit or two is enough. The Sim-Turrets are
+  immune until interrupted: each is kicked mid-charge (the Warrior's Kick, from
+  its own action bar) and struck down in its Moment of Opportunity. A Dominion
+  Novice plays the opening and The Face of the Enemy in the Dominion lane the
+  same way.
   """
   use ExUnit.Case, async: false
 
@@ -32,8 +35,11 @@ defmodule BezgelorWorld.E2E.NpeSessionTest do
   # Cassian (Human) Warrior, Novice.
   @novice_exile_warrior 467
   @novice_dominion_warrior 487
-  # The Warrior's level 1 builder, Relentless Strikes (Spell4Base).
+  # The Warrior's level 1 builder, Relentless Strikes (Spell4Base), and interrupt, Kick.
   @warrior_builder 18_309
+  @warrior_kick 38_017
+  # The Sim-Turrets' Moment of Opportunity (Spell4 85472).
+  @turret_moo 85_472
 
   setup_all do
     {:ok, _} =
@@ -362,12 +368,82 @@ defmodule BezgelorWorld.E2E.NpeSessionTest do
     client
   end
 
-  defp builder_index(guid) do
+  defp builder_index(guid), do: ability_index(guid, @warrior_builder)
+
+  defp ability_index(guid, base) do
     ^guid = BezgelorCore.EntityId.player(Process.get(:npe_character_id))
     character = Characters.get_character(Process.get(:npe_character_id))
-    index = Enum.find_index(AbilityPackets.abilities(character), &(&1 == @warrior_builder))
-    assert index, "the Warrior's builder is not in the ability list"
+    index = Enum.find_index(AbilityPackets.abilities(character), &(&1 == base))
+    assert index, "Spell4Base #{base} is not in the Warrior's ability list"
     index
+  end
+
+  # The Sim-Turrets ("Interrupt the Sim-Turret ... then destroy it"): Turret Immune
+  # until an interrupt lands while it charges. The player stands in front of each (they
+  # don't move: moving one would reset its AI, and a reset gives Turret Immune back),
+  # selects it and presses Kick while it charges (Kick has a 20 s cooldown: pressed until
+  # it is ready), then strikes it down in its Moment of Opportunity.
+  defp interrupt_and_destroy(client, zone, guid, creature_id, near, n) do
+    targets =
+      Instance.creatures_in_range(zone, near, 200.0, true)
+      |> Enum.filter(&(&1.entity.creature_id == creature_id and &1.entity.health > 0))
+      |> Enum.take(n)
+
+    assert length(targets) == n, "#{length(targets)} of #{n} turrets #{creature_id} near #{inspect(near)}"
+    kick = ability_index(guid, @warrior_kick)
+    builder = builder_index(guid)
+
+    Enum.reduce(targets, client, fn c, client ->
+      t = c.entity.guid
+      client = face(client, zone, guid, c.entity.position, 2.5)
+      client = TestClient.send_packet(client, :client_entity_select, <<t::little-32>>)
+
+      {client, opened} =
+        Enum.reduce_while(1..80, {client, false}, fn _, {client, _} ->
+          :ok = Instance.update_entity(zone, guid, &%{&1 | health: 100_000, max_health: 100_000})
+          tc = Instance.get_creature(zone, t)
+
+          client =
+            if is_integer(tc[:casting_until]) and tc.casting_until > System.monotonic_time(:millisecond),
+              do: TestClient.send_packet(client, :client_cast_spell, cast_packet(System.unique_integer([:positive]), kick, t)),
+              else: client
+
+          Process.sleep(500)
+
+          if @turret_moo in BezgelorWorld.Spell.Unit.from_creature(Instance.get_creature(zone, t)).auras,
+            do: {:halt, {client, true}},
+            else: {:cont, {client, false}}
+        end)
+
+      assert opened, "turret #{t} was never interrupted"
+
+      dead? = fn ->
+        case Instance.get_creature(zone, t) do
+          %{entity: %{health: h}} -> h <= 0
+          _ -> true
+        end
+      end
+
+      {client, killed} =
+        Enum.reduce_while(1..10, {client, false}, fn _, {client, _} ->
+          :ok = Instance.update_creature(zone, t, fn tc -> %{tc | entity: %{tc.entity | health: min(tc.entity.health, 1)}} end)
+          client = face(client, zone, guid, c.entity.position, 2.0)
+          client = TestClient.send_packet(client, :client_cast_spell, cast_packet(System.unique_integer([:positive]), builder, t))
+          if eventually(dead?, 30), do: {:halt, {client, true}}, else: {:cont, {client, false}}
+        end)
+
+      assert killed, "turret #{t} was not destroyed in its Moment of Opportunity"
+      client
+    end)
+  end
+
+  # Walk to `d` units from `target` (along +x) and face it.
+  defp face(client, zone, guid, {x, y, z} = target, d) do
+    me = {x + d, y, z}
+    client = move(client, me)
+    Instance.player_moved(zone, guid, me, {BezgelorCore.Telegraph.angle_to(me, target), 0.0, 0.0})
+    _ = Instance.info(zone)
+    client
   end
 
   # ClientCastSpell: client cast id, bag index, target, button pressed.
@@ -476,7 +552,7 @@ defmodule BezgelorWorld.E2E.NpeSessionTest do
         end
       )
 
-    client = kill_near(client, zone, guid, 74_862, {97.5, -864.2, 427.4}, 2)
+    client = interrupt_and_destroy(client, zone, guid, 74_862, {97.5, -864.2, 427.4}, 2)
 
     assert eventually(fn ->
              Instance.creatures_in_range(zone, {147.0, -855.0, 500.0}, 80.0, true)
@@ -517,7 +593,7 @@ defmodule BezgelorWorld.E2E.NpeSessionTest do
         end
       )
 
-    client = kill_near(client, zone, guid, 73_494, {-110.0, -864.7, 485.0}, 2)
+    client = interrupt_and_destroy(client, zone, guid, 73_494, {-110.0, -864.7, 485.0}, 2)
     client = kill_near(client, zone, guid, 73_492, {-130.0, -860.0, 560.0}, 3)
     client = await_quest(client, 10_518, 3)
 

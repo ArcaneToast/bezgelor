@@ -219,11 +219,55 @@ FACTION_ONLY = {
     ],
 }
 
+def kit(spell4_id, basis):
+    """A Spell4 row of a creature's kit, labelled by its basis."""
+    s = {k: v for k, v in spell_obj(row('Spell4', spell4_id)).items() if k != 'label'}
+    return dict(s, source='derived', basis=basis)
+
+
+# The Sim-Turrets of The Face of the Enemy: "Interrupt the Sim-Turret ... then destroy it"
+# (objectives 21288/21316). Each lane's turret has its own Charging row; the two share Turret
+# Immune and the Moment of Opportunity.
+TURRET_IMMUNE = 85474
+TURRET_MOO = 85472
+TURRET_BASIS = (
+    'Spell4 %d "Turret Immune - NPEU - Part 2" (SpellEffectImmunity to Damage, until removed; "This turret is protected '
+    'from damage unless it is interrupted while charging."), the lane\'s "Charging" (an 8 s cast at its primary target, '
+    'a 30 m line telegraph 16212 and a Damage row; "While the turret charges, use an interrupt ability on it!") and '
+    'Spell4 %d "Moment of Opportunity - NPEU - Part 2" (SpellForceRemove of Turret Immune, Vulnerability and Disable for '
+    '15 s, Turret Immune again after 15 s; "The turret is vulnerable! This is your opportunity to attack!"). Charging '
+    'needs its caster not under the Moment of Opportunity (Prerequisite 41722). The guide\'s call (CommunicatorMessages '
+    '7972/8018: "use yer interrupt ability to stop their firin\' sequence. Once ya do, they\'ll be vulnerable") has the '
+    'turrets fire at the player: they are Friendly To All (219), so they are made aggressive. Their aggro range is the '
+    'telegraph\'s 30 m; the cadence (a charge every 10 s, 2 s after the last one ends) is a guess.'
+) % (TURRET_IMMUNE, TURRET_MOO)
+
+
+def turret(eid, name, creature_id, charging, objective):
+    return {
+        'id': eid, 'name': name, 'creature_id': {'normal': creature_id},
+        'abilities': [kit(charging, 'Spell4 %d, the turret\'s Charging (objective %d)' % (charging, objective)),
+                      kit(TURRET_IMMUNE, 'Spell4 %d "Turret Immune - NPEU - Part 2"' % TURRET_IMMUNE),
+                      kit(TURRET_MOO, 'Spell4 %d "Moment of Opportunity - NPEU - Part 2"' % TURRET_MOO)],
+        'script': {
+            'label': 'guess',
+            'basis': TURRET_BASIS,
+            'encounter': {
+                'creature_id': creature_id, 'name': 'Sim-Turret', 'aggressive': True, 'aggro_range': 30.0,
+                'stationary': True, 'auto_attack': False, 'interrupt_armor': 0, 'despawn_on_reset': False,
+                'passives': [TURRET_IMMUNE], 'moo_spell': TURRET_MOO,
+                # The Moment of Opportunity's Turret Immune comes back after its Proxy's 15 s delay.
+                'on_spawn': [{'flags': {'delay_proxies': True}}],
+                'abilities': [ability(charging, 1000, 10000, 'target', jitter_ms=0)],
+            },
+        },
+    }
+
+
 ENCOUNTERS = [
     {
         'id': 'construct', 'name': 'Virtual Eldan Defense Construct', 'creature_id': {'normal': 73499},
-        'abilities': [dict(spell_obj(row('Spell4', i)), source='derived', basis='Spell4 %d "(NPE Boss) Protector Bot"' % i)
-                      for i in (85523, 85535, 85550)],
+        'abilities': [kit(i, 'Spell4 %d "(NPE Boss) Protector Bot"' % i) for i in (85523, 85535, 85550)],
         'script': {
             'label': 'guess',
             'basis': 'The construct\'s kit is the three Spell4 rows tagged "(NPE Boss) Protector Bot" (Vortex Grenades, '
@@ -241,9 +285,10 @@ ENCOUNTERS = [
     {
         'id': 'legionnaire', 'name': 'Virtual Legionnaire / Virtual Elite Exile', 'creature_id': {'normal': 73492},
         'creatures': [73492, 73473],
-        'abilities': [dict(spell_obj(row('Spell4', i)), source='derived', basis='Spell4 %d "Humanoid 2H Sword (NPE ONLY)"' % i)
-                      for i in (85438, 85439)],
+        'abilities': [kit(i, 'Spell4 %d "Humanoid 2H Sword (NPE ONLY)"' % i) for i in (85438, 85439)],
     },
+    turret('turret_exile_lane', 'Sim-Turret (Exile lane)', 73494, 85469, 21288),
+    turret('turret_dominion_lane', 'Sim-Turret (Dominion lane)', 74862, 86978, 21316),
 ]
 
 # Tutorial popups and communicator calls the server must send (the client raises

@@ -3,13 +3,17 @@ defmodule BezgelorWorld.Tutorial.NpeFlowTest do
   The New Player Experience (world 3460) run in a zone instance with the NF
   capture's spawns and the tutorial map script: every step of the Exile chain
   from the cryo start to the departure for Northern Wilds, and the Dominion
-  side's extrapolated spawns, guide and departure. Every packet the player is
+  side's extrapolated spawns, guide and departure. The Sim-Turrets run their
+  encounter data (Turret Immune until an interrupt gives their Moment of
+  Opportunity; `NpeTurretTest` has the details). Every packet the player is
   sent is checked by the client's parser (ScriptCase).
   """
   use BezgelorWorld.ScriptCase, async: false
 
   alias BezgelorWorld.Quest.MemoryStore
+  alias BezgelorWorld.Script.{Encounter, EncounterSpec}
   alias BezgelorWorld.Scripts.TutorialMap
+  alias BezgelorWorld.Spell.Unit
 
   @start {29.13, -853.87, -560.19}
 
@@ -22,10 +26,16 @@ defmodule BezgelorWorld.Tutorial.NpeFlowTest do
       start_zone(
         world_id: 3460,
         instance_id: 700_000 + System.unique_integer([:positive]),
-        scripts: [{:map, :all, TutorialMap, nil}]
+        scripts: [{:map, :all, TutorialMap, nil} | turret_bindings()]
       )
 
     {:ok, id: id, zone: zone}
+  end
+
+  # The Sim-Turrets' encounter scripts (new-player-experience.json), as the registry binds them.
+  defp turret_bindings do
+    for {_source, spec} <- EncounterSpec.load_instance_encounters(), spec.creature_id in [73_494, 74_862],
+        do: {:creature, [spec.creature_id], Encounter, spec}
   end
 
   defp quest(id, quest_id), do: id |> MemoryStore.dump() |> get_in([:quests, quest_id])
@@ -104,6 +114,70 @@ defmodule BezgelorWorld.Tutorial.NpeFlowTest do
     assert killed,
            "ten casts did not kill #{c.entity.creature_id} (health #{c.entity.health}, at #{inspect(c.entity.position)}); " <>
              "the player: health #{me.health} at #{inspect(me.position)}"
+  end
+
+  @kick 38_017
+  @turret_moo 85_472
+
+  # The Sim-Turrets ("Interrupt the Sim-Turret ... then destroy it"): Turret Immune until
+  # an interrupt lands mid-charge. Each is kicked while it charges (Kick has a 20 s
+  # cooldown: tried until it is ready), then struck down in its Moment of Opportunity.
+  # They stand still: the player goes to them (moving one would reset its AI, and the
+  # reset gives it Turret Immune again).
+  defp interrupt_and_kill(zone, guid, creature_id, near, n) do
+    targets = zone |> creatures_of(creature_id, near, 200.0) |> Enum.take(n)
+    assert length(targets) == n, "#{length(targets)} of #{n} turrets #{creature_id} near #{inspect(near)}"
+
+    targets
+    |> Enum.with_index()
+    |> Enum.each(fn {c, i} ->
+      t = c.entity.guid
+      stand_facing(zone, guid, c.entity.position, 2.5)
+
+      opened =
+        eventually(
+          fn ->
+            :ok = Instance.update_entity(zone, guid, &%{&1 | health: 100_000, max_health: 100_000})
+
+            if (tc = Instance.get_creature(zone, t)) && is_integer(tc[:casting_until]) and
+                 tc.casting_until > System.monotonic_time(:millisecond),
+               do: Instance.cast_spell(zone, guid, %{spell4_base_id: @kick, target_id: t, client_cast_id: 500 + i})
+
+            Process.sleep(500)
+            @turret_moo in Unit.from_creature(Instance.get_creature(zone, t)).auras
+          end,
+          35_000
+        )
+
+      assert opened, "turret #{t} was never interrupted"
+
+      killed =
+        Enum.reduce_while(1..10, false, fn n, _ ->
+          :ok = Instance.update_creature(zone, t, fn tc -> %{tc | entity: %{tc.entity | health: min(tc.entity.health, 1)}} end)
+          stand_facing(zone, guid, c.entity.position, 2.0)
+          Instance.cast_spell(zone, guid, %{spell4_base_id: @warrior_builder, target_id: t, client_cast_id: 600 + 10 * i + n})
+
+          dead? = fn ->
+            case Instance.get_creature(zone, t) do
+              %{entity: %{health: h}} -> h <= 0
+              _ -> true
+            end
+          end
+
+          if eventually(dead?, 1_500), do: {:halt, true}, else: {:cont, false}
+        end)
+
+      assert killed, "turret #{t} was not destroyed in its Moment of Opportunity"
+    end)
+
+    _ = Instance.info(zone)
+  end
+
+  # Stand `d` units from `target` (along +x), facing it.
+  defp stand_facing(zone, guid, {x, y, z} = target, d) do
+    me = {x + d, y, z}
+    Instance.player_moved(zone, guid, me, {BezgelorCore.Telegraph.angle_to(me, target), 0.0, 0.0})
+    _ = Instance.info(zone)
   end
 
   # ClientActivateUnitCast on a unit. The activation counts when its activate spell
@@ -204,7 +278,7 @@ defmodule BezgelorWorld.Tutorial.NpeFlowTest do
       use_unit(zone, guid, unit(zone, creature, at, 10.0))
     end
 
-    kill(zone, guid, 73_494, {-110.0, -864.7, 485.0}, 2)
+    interrupt_and_kill(zone, guid, 73_494, {-110.0, -864.7, 485.0}, 2)
     kill(zone, guid, 73_492, {-130.0, -860.0, 560.0}, 3)
     await_state(id, 10_518, 3)
 
@@ -355,7 +429,7 @@ defmodule BezgelorWorld.Tutorial.NpeFlowTest do
       use_unit(zone, guid, unit(zone, creature, at, 10.0))
     end
 
-    kill(zone, guid, 74_862, {97.5, -864.2, 427.4}, 2)
+    interrupt_and_kill(zone, guid, 74_862, {97.5, -864.2, 427.4}, 2)
     assert eventually(fn -> creatures_of(zone, 73_473, {147.0, -855.0, 500.0}, 80.0) != [] end, 2_000)
     kill(zone, guid, 73_473, {147.0, -855.0, 500.0}, 3)
     await_state(id, 10_524, 3)

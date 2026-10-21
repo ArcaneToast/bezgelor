@@ -1220,6 +1220,218 @@
      "provenance": "derived"
     }
    ]
+  },
+  {
+   "id": "turret_exile_lane",
+   "name": "Sim-Turret (Exile lane)",
+   "creature_id": {
+    "normal": 73494
+   },
+   "abilities": [
+    {
+     "spell4_id": 85469,
+     "spell4_base_id": 60616,
+     "name": "Charging",
+     "internal": "Charging - Dominion Turret - NPEU - Part 2 - Wilderrun - JBN",
+     "cast_ms": 8000,
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 16212,
+       "shape": "rect",
+       "params": [
+        3.0,
+        10.0,
+        30.0
+       ]
+      }
+     ],
+     "effects": [
+      "Damage",
+      "Fluff"
+     ],
+     "damage_type": [
+      "physical"
+     ],
+     "basis": "Spell4 85469, the turret's Charging (objective 21288)",
+     "provenance": "derived"
+    },
+    {
+     "spell4_id": 85474,
+     "spell4_base_id": 60621,
+     "name": "Turret Invulnerable",
+     "internal": "Turret Immune - NPEU - Part 2 - Wilderrun - JBN",
+     "effects": [
+      "SpellEffectImmunity"
+     ],
+     "basis": "Spell4 85474 \"Turret Immune - NPEU - Part 2\"",
+     "provenance": "derived"
+    },
+    {
+     "spell4_id": 85472,
+     "spell4_base_id": 60619,
+     "name": "Moment of Opportunity",
+     "internal": "Moment of Opportunity - NPEU - Part 2 - JBN",
+     "effects": [
+      "CCStateSet",
+      "Fluff",
+      "Proxy",
+      "RavelSignal",
+      "SpellForceRemove"
+     ],
+     "cc": [
+      "Disable",
+      "Vulnerability"
+     ],
+     "proxies": [
+      85474
+     ],
+     "basis": "Spell4 85472 \"Moment of Opportunity - NPEU - Part 2\"",
+     "provenance": "derived"
+    }
+   ],
+   "script": {
+    "basis": "Spell4 85474 \"Turret Immune - NPEU - Part 2\" (SpellEffectImmunity to Damage, until removed; \"This turret is protected from damage unless it is interrupted while charging.\"), the lane's \"Charging\" (an 8 s cast at its primary target, a 30 m line telegraph 16212 and a Damage row; \"While the turret charges, use an interrupt ability on it!\") and Spell4 85472 \"Moment of Opportunity - NPEU - Part 2\" (SpellForceRemove of Turret Immune, Vulnerability and Disable for 15 s, Turret Immune again after 15 s; \"The turret is vulnerable! This is your opportunity to attack!\"). Charging needs its caster not under the Moment of Opportunity (Prerequisite 41722). The guide's call (CommunicatorMessages 7972/8018: \"use yer interrupt ability to stop their firin' sequence. Once ya do, they'll be vulnerable\") has the turrets fire at the player: they are Friendly To All (219), so they are made aggressive. Their aggro range is the telegraph's 30 m; the cadence (a charge every 10 s, 2 s after the last one ends) is a guess.",
+    "encounter": {
+     "creature_id": 73494,
+     "name": "Sim-Turret",
+     "aggressive": true,
+     "aggro_range": 30.0,
+     "stationary": true,
+     "auto_attack": false,
+     "interrupt_armor": 0,
+     "despawn_on_reset": false,
+     "passives": [
+      85474
+     ],
+     "moo_spell": 85472,
+     "on_spawn": [
+      {
+       "flags": {
+        "delay_proxies": true
+       }
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Charging",
+       "spell4_id": 85469,
+       "first_ms": 1000,
+       "every_ms": 10000,
+       "jitter_ms": 0,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "no published value, extrapolated (name=Charging, spell4_id=85469, first_ms=1000, every_ms=10000, jitter_ms=0, target=target)"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
+  },
+  {
+   "id": "turret_dominion_lane",
+   "name": "Sim-Turret (Dominion lane)",
+   "creature_id": {
+    "normal": 74862
+   },
+   "abilities": [
+    {
+     "spell4_id": 86978,
+     "spell4_base_id": 62081,
+     "name": "Charging",
+     "internal": "Charging - Exile Turret - NPEU - Part 2 - Wilderrun - JBN",
+     "cast_ms": 8000,
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 16212,
+       "shape": "rect",
+       "params": [
+        3.0,
+        10.0,
+        30.0
+       ]
+      }
+     ],
+     "effects": [
+      "Damage",
+      "Fluff"
+     ],
+     "damage_type": [
+      "physical"
+     ],
+     "basis": "Spell4 86978, the turret's Charging (objective 21316)",
+     "provenance": "derived"
+    },
+    {
+     "spell4_id": 85474,
+     "spell4_base_id": 60621,
+     "name": "Turret Invulnerable",
+     "internal": "Turret Immune - NPEU - Part 2 - Wilderrun - JBN",
+     "effects": [
+      "SpellEffectImmunity"
+     ],
+     "basis": "Spell4 85474 \"Turret Immune - NPEU - Part 2\"",
+     "provenance": "derived"
+    },
+    {
+     "spell4_id": 85472,
+     "spell4_base_id": 60619,
+     "name": "Moment of Opportunity",
+     "internal": "Moment of Opportunity - NPEU - Part 2 - JBN",
+     "effects": [
+      "CCStateSet",
+      "Fluff",
+      "Proxy",
+      "RavelSignal",
+      "SpellForceRemove"
+     ],
+     "cc": [
+      "Disable",
+      "Vulnerability"
+     ],
+     "proxies": [
+      85474
+     ],
+     "basis": "Spell4 85472 \"Moment of Opportunity - NPEU - Part 2\"",
+     "provenance": "derived"
+    }
+   ],
+   "script": {
+    "basis": "Spell4 85474 \"Turret Immune - NPEU - Part 2\" (SpellEffectImmunity to Damage, until removed; \"This turret is protected from damage unless it is interrupted while charging.\"), the lane's \"Charging\" (an 8 s cast at its primary target, a 30 m line telegraph 16212 and a Damage row; \"While the turret charges, use an interrupt ability on it!\") and Spell4 85472 \"Moment of Opportunity - NPEU - Part 2\" (SpellForceRemove of Turret Immune, Vulnerability and Disable for 15 s, Turret Immune again after 15 s; \"The turret is vulnerable! This is your opportunity to attack!\"). Charging needs its caster not under the Moment of Opportunity (Prerequisite 41722). The guide's call (CommunicatorMessages 7972/8018: \"use yer interrupt ability to stop their firin' sequence. Once ya do, they'll be vulnerable\") has the turrets fire at the player: they are Friendly To All (219), so they are made aggressive. Their aggro range is the telegraph's 30 m; the cadence (a charge every 10 s, 2 s after the last one ends) is a guess.",
+    "encounter": {
+     "creature_id": 74862,
+     "name": "Sim-Turret",
+     "aggressive": true,
+     "aggro_range": 30.0,
+     "stationary": true,
+     "auto_attack": false,
+     "interrupt_armor": 0,
+     "despawn_on_reset": false,
+     "passives": [
+      85474
+     ],
+     "moo_spell": 85472,
+     "on_spawn": [
+      {
+       "flags": {
+        "delay_proxies": true
+       }
+      }
+     ],
+     "abilities": [
+      {
+       "name": "Charging",
+       "spell4_id": 86978,
+       "first_ms": 1000,
+       "every_ms": 10000,
+       "jitter_ms": 0,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "no published value, extrapolated (name=Charging, spell4_id=86978, first_ms=1000, every_ms=10000, jitter_ms=0, target=target)"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
   }
  ],
  "tutorial": {
