@@ -205,21 +205,24 @@ Account-wide currencies (Omnibits, NCoins, service tokens and so on) are under
 
 ## Quests and paths
 
-### Quests (not on the server yet)
+### Quests
 
-A `/c quest` command is being written and is not in the server yet. This section names its planned forms and will
-be checked against the code when it lands.
+For testing a quest without playing the ones before it. Each form takes a quest's number or words from its title;
+when several quests match you get a numbered list, and `/c quest <form> <number>` picks one.
 
-| Command | What it will do |
+| Command | What it does |
 |---|---|
-| `/c quest add <id or title>` | Take the quest now, skipping its requirements |
-| `/c quest prep <id or title>` | Mark its earlier chain done, so its giver offers it |
-| `/c quest complete <id>` | Finish its objectives |
-| `/c quest finish <id>` | Hand it in with rewards |
-| `/c quest reset <id>` | Remove it so it can be taken again |
-| `/c quest list` | Your quests with ids |
+| `/c quest add <id or title>` | Gives you the quest now, whatever its requirements, through the normal accept, and says what it skipped |
+| `/c quest prep <id or title>` | Marks every earlier quest in its chain as done, so its giver offers it the normal way, and says who the giver is |
+| `/c quest complete <id or title>` | Finishes all its objectives, ready to hand in |
+| `/c quest finish <id or title>` | Hands it in with its rewards (finishing the objectives first if needed) |
+| `/c quest reset <id or title>` | Takes it out of your quest log and history so it can be taken again |
+| `/c quest list` | Your active quests with their numbers and progress |
 
-Until then, `/c tp quest` and `/c tp next` (above) take you to a quest's giver and its next step.
+`prep` also sends the earlier quests' accepted and completed events, so achievements that count quests count them.
+After `prep` or `reset` the client's quest log may only catch up after you log out and back in.
+With `/c tp quest` and `/c tp next` (above), testing a quest is `/c quest prep <id>`, `/c tp quest <id>`, take it,
+then `/c tp next`.
 
 ### Paths
 
