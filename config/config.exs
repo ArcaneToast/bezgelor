@@ -111,6 +111,8 @@ config :bezgelor_realm,
 
 # World Server configuration
 config :bezgelor_world,
+  # The build environment, for BezgelorWorld.GmGuard (config_env() is not available at run time)
+  config_env: config_env(),
   host: System.get_env("WORLD_HOST", "0.0.0.0"),
   port: String.to_integer(System.get_env("WORLD_PORT", "24000")),
   # Public address clients connect to (defaults to 127.0.0.1; an empty or
