@@ -7,7 +7,7 @@ Writes apps/bezgelor_data/priv/data/instances/new-player-experience.json.
 Every location and spawn carries source (derived | reference | guess) and basis;
 docs/research/2026-10-11-npe.md explains the joins and the guesses.
 """
-import json, math, os, re, sys
+import json, math, os, sys
 import os as _os
 import sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..', 'provenance'))
@@ -264,48 +264,35 @@ def turret(eid, name, creature_id, charging, objective):
     }
 
 
-# The Explosive Sim-Mines of The Face of the Enemy: "Detonate the ... Sim-Mine and avoid the telegraph"
-# (objectives 21287/21340/21318, 21313-21315). The player's Dismantle Explosive Mine (Spell4 85452, a 2 s
-# cast, the mine's spell4IdActivate00) arms it; then the mine casts its own Danger Zone at itself: a
-# telegraph circle, damage and a knockdown on whoever is still inside when the cast ends.
-MINE_DISMANTLE = 85452
-MINES = [(73463, 85430), (73667, 85629), (73668, 85630)]  # (Creature2, Danger Zone) Easy, Medium, Hard
+SWORD_KIT = (85438, 85439)
+SWORD_BASIS = (
+    'Spell4 85438 "Rapid Slash" (a 5.6 s cast, a 7 m cone telegraph that fills over the last 1.9 s, Damage and a Knockback) '
+    'and 85439 "Sonic Blade" (a 5.8 s cast, two 1 x 16 m line telegraphs, a square and a circle, Damage), both tagged '
+    '"Humanoid 2H Sword (NPE ONLY)": the sword kit of the Virtual Legionnaire (73492, the Exile lane\'s enemy) and the '
+    'Virtual Elite Exile (73473, the Dominion lane\'s). Creature2 lists no spells, carries no armor and has no Moment of '
+    'Opportunity of its own. The objective text ("using what you learned about your abilities and interrupts") has the '
+    'player interrupt the long casts, so they have no interrupt armor: an interrupt that lands breaks the cast and gives '
+    'the zone\'s generic Moment of Opportunity. The cadence (Rapid Slash 3 s into the fight and every 12 s, Sonic Blade 9 s '
+    'and every 16 s) is a guess; between casts they swing.'
+)
 
 
-def mine(creature_id, danger_zone):
-    c, s = row('Creature2', creature_id), row('Spell4', danger_zone)
-    effects = EFF_BY_SPELL.get(danger_zone, [])
-    # The mine lingers for its last effect (SetBusy, delayTime 1500) after the explosion: the Danger Zone's
-    # visual group despawns the mine model over 1500 ms at the Go (Spell4Visual stage 2, Invisible_Despawn).
-    linger = max([e['delayTime'] + e['durationTime'] for e in effects if EFF.get(e['effectType']) == 'SetBusy'] or [1500])
-    radius = [telegraph_obj(t)['params'][0] for t in TEL_BY_SPELL.get(danger_zone, [])]
-    basis = ('Creature2 %d "%s" and Spell4 %d "%s" are the same tier of the same "NPEU - Part 2 - Wilderrun - JBN" rows '
-             '(Easy / Medium / Hard); the mine\'s activate spell %d "Dismantle Explosive Mine" and the Danger Zone both '
-             'send RavelSignal 29415 to their primary target. Danger Zone: a %d ms cast, circle telegraph r%s, Damage and '
-             'a %d ms CCStateSet on the telegraph targets; the mine goes %d ms after the explosion (its SetBusy delay). '
-             'It goes off when the player has armed it, as the guide\'s call then says (CommunicatorMessages 7979/8008 '
-             '"Get out of the blast radius").'
-             % (creature_id, c['description'], danger_zone, re.sub(r'\s*-\s*Tier \d+$', '', s['description']),
-                MINE_DISMANTLE, s['castTime'], '/'.join('%g' % r for r in sorted(set(radius))),
-                max(e['durationTime'] for e in effects if EFF.get(e['effectType']) == 'CCStateSet'), linger))
+def swordsman(eid, name, creature_id, quest):
     return {
-        'id': 'sim_mine_%d' % creature_id, 'name': tx(c['localizedTextIdName']), 'role': 'object',
-        'creature_id': {'normal': creature_id}, 'source': 'derived', 'basis': basis,
-        'abilities': [kit(danger_zone, 'Spell4 %d, the mine\'s Danger Zone' % danger_zone)],
+        'id': eid, 'name': name, 'creature_id': {'normal': creature_id},
+        'abilities': [kit(i, 'Spell4 %d "Humanoid 2H Sword (NPE ONLY)" (%s)' % (i, quest)) for i in SWORD_KIT],
         'script': {
-            'label': 'derived',
-            'basis': basis,
-            'module': 'HycrestInsurrection.Mine',
+            'label': 'guess',
+            'basis': SWORD_BASIS,
             'encounter': {
-                'leash_range': 60.0, 'auto_attack': False, 'events': False, 'stationary': True, 'abilities': [],
-                'phases': [{'id': 1, 'health_below': 100, 'label': 'derived', 'basis': 'one phase: a mine has no thresholds'}],
-                'extra': {'mine': {'mode': 'activate', 'spell': danger_zone, 'gone_ms': s['castTime'] + linger}},
+                'creature_id': creature_id, 'name': name, 'auto_attack': True, 'interrupt_armor': 0,
+                'despawn_on_reset': False,
+                'abilities': [ability(85438, 3000, 12000, 'target', jitter_ms=0),
+                              ability(85439, 9000, 16000, 'target', jitter_ms=0)],
             },
         },
     }
 
-
-UNITS = [mine(c, s) for c, s in MINES]
 
 ENCOUNTERS = [
     {
@@ -325,11 +312,9 @@ ENCOUNTERS = [
             },
         },
     },
-    {
-        'id': 'legionnaire', 'name': 'Virtual Legionnaire / Virtual Elite Exile', 'creature_id': {'normal': 73492},
-        'creatures': [73492, 73473],
-        'abilities': [kit(i, 'Spell4 %d "Humanoid 2H Sword (NPE ONLY)"' % i) for i in (85438, 85439)],
-    },
+    swordsman('legionnaire', 'Virtual Legionnaire', 73492, 'the Exile lane\'s objective 21290'),
+    swordsman('elite_exile', 'Virtual Elite Exile', 73473,
+              'The Face of the Enemy\'s objective 21317, "using what you learned about your abilities and interrupts"'),
     turret('turret_exile_lane', 'Sim-Turret (Exile lane)', 73494, 85469, 21288),
     turret('turret_dominion_lane', 'Sim-Turret (Dominion lane)', 74862, 86978, 21316),
 ]
@@ -420,7 +405,6 @@ DOC = {
     'entrances': [dict(LOCATIONS['start'], kind='start')],
     'spawns': SPAWNS,
     'encounters': ENCOUNTERS,
-    'units': UNITS,
     'tutorial': TUTORIAL,
     'sources': [],
 }

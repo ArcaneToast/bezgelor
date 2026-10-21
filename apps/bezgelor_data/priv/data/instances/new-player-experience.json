@@ -1014,14 +1014,10 @@
   },
   {
    "id": "legionnaire",
-   "name": "Virtual Legionnaire / Virtual Elite Exile",
+   "name": "Virtual Legionnaire",
    "creature_id": {
     "normal": 73492
    },
-   "creatures": [
-    73492,
-    73473
-   ],
    "abilities": [
     {
      "spell4_id": 85438,
@@ -1149,7 +1145,7 @@
      "damage_type": [
       "physical"
      ],
-     "basis": "Spell4 85438 \"Humanoid 2H Sword (NPE ONLY)\"",
+     "basis": "Spell4 85438 \"Humanoid 2H Sword (NPE ONLY)\" (the Exile lane's objective 21290)",
      "provenance": "derived"
     },
     {
@@ -1216,10 +1212,281 @@
      "damage_type": [
       "physical"
      ],
-     "basis": "Spell4 85439 \"Humanoid 2H Sword (NPE ONLY)\"",
+     "basis": "Spell4 85439 \"Humanoid 2H Sword (NPE ONLY)\" (the Exile lane's objective 21290)",
      "provenance": "derived"
     }
-   ]
+   ],
+   "script": {
+    "basis": "Spell4 85438 \"Rapid Slash\" (a 5.6 s cast, a 7 m cone telegraph that fills over the last 1.9 s, Damage and a Knockback) and 85439 \"Sonic Blade\" (a 5.8 s cast, two 1 x 16 m line telegraphs, a square and a circle, Damage), both tagged \"Humanoid 2H Sword (NPE ONLY)\": the sword kit of the Virtual Legionnaire (73492, the Exile lane's enemy) and the Virtual Elite Exile (73473, the Dominion lane's). Creature2 lists no spells, carries no armor and has no Moment of Opportunity of its own. The objective text (\"using what you learned about your abilities and interrupts\") has the player interrupt the long casts, so they have no interrupt armor: an interrupt that lands breaks the cast and gives the zone's generic Moment of Opportunity. The cadence (Rapid Slash 3 s into the fight and every 12 s, Sonic Blade 9 s and every 16 s) is a guess; between casts they swing.",
+    "encounter": {
+     "creature_id": 73492,
+     "name": "Virtual Legionnaire",
+     "auto_attack": true,
+     "interrupt_armor": 0,
+     "despawn_on_reset": false,
+     "abilities": [
+      {
+       "name": "Rapid Slash",
+       "spell4_id": 85438,
+       "first_ms": 3000,
+       "every_ms": 12000,
+       "jitter_ms": 0,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "no published value, extrapolated (name=Rapid Slash, spell4_id=85438, first_ms=3000, every_ms=12000, jitter_ms=0, target=target)"
+      },
+      {
+       "name": "Sonic Blade",
+       "spell4_id": 85439,
+       "first_ms": 9000,
+       "every_ms": 16000,
+       "jitter_ms": 0,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "no published value, extrapolated (name=Sonic Blade, spell4_id=85439, first_ms=9000, every_ms=16000, jitter_ms=0, target=target)"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
+  },
+  {
+   "id": "elite_exile",
+   "name": "Virtual Elite Exile",
+   "creature_id": {
+    "normal": 73473
+   },
+   "abilities": [
+    {
+     "spell4_id": 85438,
+     "spell4_base_id": 60588,
+     "name": "Rapid Slash",
+     "internal": "[TELEGRAPH](ct) Humanoid 2H Sword (NPE ONLY) Rapid Slash - Prog",
+     "cast_ms": 5600,
+     "channel_ms": 3300,
+     "channel_pulse_ms": 2633,
+     "range": 7.0,
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 16040,
+       "shape": "cone",
+       "params": [
+        7.0,
+        8.0,
+        7.0
+       ],
+       "time_ms": [
+        3666,
+        5600
+       ],
+       "rotation_deg": -20.0
+      },
+      {
+       "telegraph_damage_id": 16039,
+       "shape": "cone",
+       "params": [
+        7.0,
+        8.0,
+        7.0
+       ],
+       "time_ms": [
+        3666,
+        5600
+       ],
+       "rotation_deg": 20.0
+      },
+      {
+       "telegraph_damage_id": 16038,
+       "shape": "circle",
+       "params": [
+        2.0
+       ],
+       "time_ms": [
+        3666,
+        5600
+       ]
+      },
+      {
+       "telegraph_damage_id": 16042,
+       "shape": "cone",
+       "params": [
+        4.0,
+        5.0,
+        70.0
+       ],
+       "time_ms": [
+        3666,
+        5600
+       ]
+      },
+      {
+       "telegraph_damage_id": 16064,
+       "shape": "circle",
+       "params": [
+        2.0
+       ],
+       "time_ms": [
+        0,
+        3666
+       ]
+      },
+      {
+       "telegraph_damage_id": 16065,
+       "shape": "cone",
+       "params": [
+        7.0,
+        8.0,
+        7.0
+       ],
+       "time_ms": [
+        0,
+        3666
+       ],
+       "rotation_deg": 20.0
+      },
+      {
+       "telegraph_damage_id": 16066,
+       "shape": "cone",
+       "params": [
+        7.0,
+        8.0,
+        7.0
+       ],
+       "time_ms": [
+        0,
+        3666
+       ],
+       "rotation_deg": -20.0
+      },
+      {
+       "telegraph_damage_id": 16067,
+       "shape": "cone",
+       "params": [
+        4.0,
+        5.0,
+        70.0
+       ],
+       "time_ms": [
+        0,
+        3666
+       ]
+      }
+     ],
+     "effects": [
+      "CCStateSet",
+      "Damage",
+      "NpcExecutionDelay"
+     ],
+     "cc": [
+      "Knockback"
+     ],
+     "damage_type": [
+      "physical"
+     ],
+     "basis": "Spell4 85438 \"Humanoid 2H Sword (NPE ONLY)\" (The Face of the Enemy's objective 21317)",
+     "provenance": "derived"
+    },
+    {
+     "spell4_id": 85439,
+     "spell4_base_id": 60589,
+     "name": "Sonic Blade",
+     "internal": "[TELEGRAPH](ct) Humanoid 2H Sword (NPE ONLY) - Sonic Blade - Complex",
+     "cast_ms": 5800,
+     "channel_ms": 5833,
+     "channel_pulse_ms": 5300,
+     "range": 35.0,
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 16044,
+       "shape": "rect",
+       "params": [
+        1.0,
+        10.0,
+        16.0
+       ],
+       "offset": [
+        3.0,
+        1.0
+       ]
+      },
+      {
+       "telegraph_damage_id": 16043,
+       "shape": "rect",
+       "params": [
+        1.0,
+        10.0,
+        16.0
+       ],
+       "offset": [
+        -3.0,
+        1.0
+       ]
+      },
+      {
+       "telegraph_damage_id": 16045,
+       "shape": "square",
+       "params": [
+        6.0,
+        10.0,
+        6.0
+       ],
+       "rotation_deg": 45.0
+      },
+      {
+       "telegraph_damage_id": 16046,
+       "shape": "circle",
+       "params": [
+        2.5,
+        10.0,
+        4.5
+       ],
+       "rotation_deg": 45.0
+      }
+     ],
+     "effects": [
+      "Damage",
+      "NpcExecutionDelay"
+     ],
+     "damage_type": [
+      "physical"
+     ],
+     "basis": "Spell4 85439 \"Humanoid 2H Sword (NPE ONLY)\" (The Face of the Enemy's objective 21317)",
+     "provenance": "derived"
+    }
+   ],
+   "script": {
+    "basis": "Spell4 85438 \"Rapid Slash\" (a 5.6 s cast, a 7 m cone telegraph that fills over the last 1.9 s, Damage and a Knockback) and 85439 \"Sonic Blade\" (a 5.8 s cast, two 1 x 16 m line telegraphs, a square and a circle, Damage), both tagged \"Humanoid 2H Sword (NPE ONLY)\": the sword kit of the Virtual Legionnaire (73492, the Exile lane's enemy) and the Virtual Elite Exile (73473, the Dominion lane's). Creature2 lists no spells, carries no armor and has no Moment of Opportunity of its own. The objective text (\"using what you learned about your abilities and interrupts\") has the player interrupt the long casts, so they have no interrupt armor: an interrupt that lands breaks the cast and gives the zone's generic Moment of Opportunity. The cadence (Rapid Slash 3 s into the fight and every 12 s, Sonic Blade 9 s and every 16 s) is a guess; between casts they swing.",
+    "encounter": {
+     "creature_id": 73473,
+     "name": "Virtual Elite Exile",
+     "auto_attack": true,
+     "interrupt_armor": 0,
+     "despawn_on_reset": false,
+     "abilities": [
+      {
+       "name": "Rapid Slash",
+       "spell4_id": 85438,
+       "first_ms": 3000,
+       "every_ms": 12000,
+       "jitter_ms": 0,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "no published value, extrapolated (name=Rapid Slash, spell4_id=85438, first_ms=3000, every_ms=12000, jitter_ms=0, target=target)"
+      },
+      {
+       "name": "Sonic Blade",
+       "spell4_id": 85439,
+       "first_ms": 9000,
+       "every_ms": 16000,
+       "jitter_ms": 0,
+       "target": "target",
+       "provenance": "guess",
+       "basis": "no published value, extrapolated (name=Sonic Blade, spell4_id=85439, first_ms=9000, every_ms=16000, jitter_ms=0, target=target)"
+      }
+     ]
+    },
+    "provenance": "guess"
+   }
   },
   {
    "id": "turret_exile_lane",
