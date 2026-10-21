@@ -22,18 +22,16 @@ defmodule BezgelorWorld.E2E.AbilitySessionTest do
   @rampage 37968
 
   setup_all do
-    port = 49_000 + rem(System.unique_integer([:positive]), 900)
-
     {:ok, _} =
       TcpListener.start_link(
-        port: port,
+        port: 0,
         handler: BezgelorProtocol.Connection,
         handler_opts: [connection_type: :world],
         name: :e2e_ability_listener
       )
 
     on_exit(fn -> TcpListener.stop(:e2e_ability_listener) end)
-    {:ok, port: port}
+    {:ok, port: TcpListener.get_port(:e2e_ability_listener)}
   end
 
   setup do

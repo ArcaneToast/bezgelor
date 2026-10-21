@@ -26,18 +26,16 @@ defmodule BezgelorWorld.E2E.EventSessionTest do
   @ultrabot 12_526
 
   setup_all do
-    port = 49_000 + rem(System.unique_integer([:positive]), 1_000)
-
     {:ok, _} =
       TcpListener.start_link(
-        port: port,
+        port: 0,
         handler: BezgelorProtocol.Connection,
         handler_opts: [connection_type: :world],
         name: :e2e_event_listener
       )
 
     on_exit(fn -> TcpListener.stop(:e2e_event_listener) end)
-    {:ok, port: port}
+    {:ok, port: TcpListener.get_port(:e2e_event_listener)}
   end
 
   setup do

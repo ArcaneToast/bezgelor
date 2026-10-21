@@ -19,18 +19,16 @@ defmodule BezgelorWorld.E2E.ProgressionSessionTest do
   @position {4150.8, -724.1, -5382.8}
 
   setup_all do
-    port = 48_000 + rem(System.unique_integer([:positive]), 1_000)
-
     {:ok, _} =
       TcpListener.start_link(
-        port: port,
+        port: 0,
         handler: BezgelorProtocol.Connection,
         handler_opts: [connection_type: :world],
         name: :e2e_progress_listener
       )
 
     on_exit(fn -> TcpListener.stop(:e2e_progress_listener) end)
-    {:ok, port: port}
+    {:ok, port: TcpListener.get_port(:e2e_progress_listener)}
   end
 
   setup do

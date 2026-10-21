@@ -41,18 +41,16 @@ defmodule BezgelorWorld.E2E.ServicesSessionTest do
   @unchecked [:server_entity_create, :server_entity_command, :server_item_add]
 
   setup_all do
-    port = 50_000 + rem(System.unique_integer([:positive]), 1_000)
-
     {:ok, _} =
       TcpListener.start_link(
-        port: port,
+        port: 0,
         handler: BezgelorProtocol.Connection,
         handler_opts: [connection_type: :world],
         name: :e2e_services_listener
       )
 
     on_exit(fn -> TcpListener.stop(:e2e_services_listener) end)
-    {:ok, port: port}
+    {:ok, port: TcpListener.get_port(:e2e_services_listener)}
   end
 
   setup do
