@@ -4628,9 +4628,10 @@ defmodule BezgelorWorld.Zone.Instance do
     # Paths: Demolition / Rescue / ActivateChecklist missions. This is the credit for
     # units with an activate spell; spell-less units get it in plain_activation_credit.
     |> update_quests(guid, activated.(&PlayerPaths.activated(&1, &2, unit_key(state, unit_id, &2))))
-    |> hide_spent_unit(guid, unit_id)
     |> ActivityHooks.used(guid, :activate, unit_id, &script_effect/2)
     |> ScriptHooks.unit_used(guid, :activate, unit_id, &script_effect/2)
+    # (After the scripts: a unit its script set casting, such as an armed mine going off, stays.)
+    |> hide_spent_unit(guid, unit_id)
     |> BezgelorWorld.Zone.HousingExit.used(guid, unit_id)
     |> BezgelorWorld.Zone.HousingDoors.used(guid, unit_id)
     |> path_unit(guid, unit_id)
@@ -4889,7 +4890,8 @@ defmodule BezgelorWorld.Zone.Instance do
          false <- match?(%{guid: ^unit_id}, Map.get(info, :vehicle)),
          %Entity{} = entity <- Map.get(state.entities, guid),
          creature_id when is_integer(creature_id) <- visible_creature_id(state, entity, unit_id),
-         true <- unit_done?(state, guid, unit_id, creature_id) do
+         true <- unit_done?(state, guid, unit_id, creature_id),
+         false <- unit_casting?(state, unit_id) do
       if connection in BezgelorWorld.CreatureViewers.viewers(unit_id) do
         {:ok, writer} =
           ServerEntityDestroy.write(%ServerEntityDestroy{guid: unit_id}, PacketWriter.new())
@@ -4908,6 +4910,16 @@ defmodule BezgelorWorld.Zone.Instance do
       %{state | player_info: Map.put(state.player_info, guid, Map.put(info, :hidden_units, hidden))}
     else
       _ -> state
+    end
+  end
+
+  # A unit busy with a cast of its own (`casting_until`, set by a script's cast) is not hidden
+  # when its use is spent: its cast plays out where the player can see it (an Explosive
+  # Sim-Mine of the New Player Experience goes off once armed, then despawns itself).
+  defp unit_casting?(state, unit_id) do
+    case state.zone_creatures.creatures[unit_id] do
+      %{casting_until: until} when is_integer(until) -> until > now()
+      _ -> false
     end
   end
 

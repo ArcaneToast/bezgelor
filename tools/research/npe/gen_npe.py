@@ -7,7 +7,7 @@ Writes apps/bezgelor_data/priv/data/instances/new-player-experience.json.
 Every location and spawn carries source (derived | reference | guess) and basis;
 docs/research/2026-10-11-npe.md explains the joins and the guesses.
 """
-import json, math, os, sys
+import json, math, os, re, sys
 import os as _os
 import sys as _sys
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '../..', 'provenance'))
@@ -264,6 +264,49 @@ def turret(eid, name, creature_id, charging, objective):
     }
 
 
+# The Explosive Sim-Mines of The Face of the Enemy: "Detonate the ... Sim-Mine and avoid the telegraph"
+# (objectives 21287/21340/21318, 21313-21315). The player's Dismantle Explosive Mine (Spell4 85452, a 2 s
+# cast, the mine's spell4IdActivate00) arms it; then the mine casts its own Danger Zone at itself: a
+# telegraph circle, damage and a knockdown on whoever is still inside when the cast ends.
+MINE_DISMANTLE = 85452
+MINES = [(73463, 85430), (73667, 85629), (73668, 85630)]  # (Creature2, Danger Zone) Easy, Medium, Hard
+
+
+def mine(creature_id, danger_zone):
+    c, s = row('Creature2', creature_id), row('Spell4', danger_zone)
+    effects = EFF_BY_SPELL.get(danger_zone, [])
+    # The mine lingers for its last effect (SetBusy, delayTime 1500) after the explosion: the Danger Zone's
+    # visual group despawns the mine model over 1500 ms at the Go (Spell4Visual stage 2, Invisible_Despawn).
+    linger = max([e['delayTime'] + e['durationTime'] for e in effects if EFF.get(e['effectType']) == 'SetBusy'] or [1500])
+    radius = [telegraph_obj(t)['params'][0] for t in TEL_BY_SPELL.get(danger_zone, [])]
+    basis = ('Creature2 %d "%s" and Spell4 %d "%s" are the same tier of the same "NPEU - Part 2 - Wilderrun - JBN" rows '
+             '(Easy / Medium / Hard); the mine\'s activate spell %d "Dismantle Explosive Mine" and the Danger Zone both '
+             'send RavelSignal 29415 to their primary target. Danger Zone: a %d ms cast, circle telegraph r%s, Damage and '
+             'a %d ms CCStateSet on the telegraph targets; the mine goes %d ms after the explosion (its SetBusy delay). '
+             'It goes off when the player has armed it, as the guide\'s call then says (CommunicatorMessages 7979/8008 '
+             '"Get out of the blast radius").'
+             % (creature_id, c['description'], danger_zone, re.sub(r'\s*-\s*Tier \d+$', '', s['description']),
+                MINE_DISMANTLE, s['castTime'], '/'.join('%g' % r for r in sorted(set(radius))),
+                max(e['durationTime'] for e in effects if EFF.get(e['effectType']) == 'CCStateSet'), linger))
+    return {
+        'id': 'sim_mine_%d' % creature_id, 'name': tx(c['localizedTextIdName']), 'role': 'object',
+        'creature_id': {'normal': creature_id}, 'source': 'derived', 'basis': basis,
+        'abilities': [kit(danger_zone, 'Spell4 %d, the mine\'s Danger Zone' % danger_zone)],
+        'script': {
+            'label': 'derived',
+            'basis': basis,
+            'module': 'HycrestInsurrection.Mine',
+            'encounter': {
+                'leash_range': 60.0, 'auto_attack': False, 'events': False, 'stationary': True, 'abilities': [],
+                'phases': [{'id': 1, 'health_below': 100, 'label': 'derived', 'basis': 'one phase: a mine has no thresholds'}],
+                'extra': {'mine': {'mode': 'activate', 'spell': danger_zone, 'gone_ms': s['castTime'] + linger}},
+            },
+        },
+    }
+
+
+UNITS = [mine(c, s) for c, s in MINES]
+
 ENCOUNTERS = [
     {
         'id': 'construct', 'name': 'Virtual Eldan Defense Construct', 'creature_id': {'normal': 73499},
@@ -377,6 +420,7 @@ DOC = {
     'entrances': [dict(LOCATIONS['start'], kind='start')],
     'spawns': SPAWNS,
     'encounters': ENCOUNTERS,
+    'units': UNITS,
     'tutorial': TUTORIAL,
     'sources': [],
 }

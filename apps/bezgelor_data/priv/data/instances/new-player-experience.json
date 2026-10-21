@@ -1434,6 +1434,222 @@
    }
   }
  ],
+ "units": [
+  {
+   "id": "sim_mine_73463",
+   "name": "Explosive Sim-Mine",
+   "role": "object",
+   "creature_id": {
+    "normal": 73463
+   },
+   "basis": "Creature2 73463 \"Explosive Mine - Easy - NPEU - Part 2 - Wilderrun - JBN\" and Spell4 85430 \"Danger Zone - Easy - NPEU - Part 2 - Wilderrun - JBN\" are the same tier of the same \"NPEU - Part 2 - Wilderrun - JBN\" rows (Easy / Medium / Hard); the mine's activate spell 85452 \"Dismantle Explosive Mine\" and the Danger Zone both send RavelSignal 29415 to their primary target. Danger Zone: a 4000 ms cast, circle telegraph r5, Damage and a 1000 ms CCStateSet on the telegraph targets; the mine goes 1500 ms after the explosion (its SetBusy delay). It goes off when the player has armed it, as the guide's call then says (CommunicatorMessages 7979/8008 \"Get out of the blast radius\").",
+   "abilities": [
+    {
+     "spell4_id": 85430,
+     "spell4_base_id": 60580,
+     "name": "Danger Zone",
+     "internal": "Danger Zone - Easy - NPEU - Part 2 - Wilderrun - JBN",
+     "cast_ms": 4000,
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 1991,
+       "shape": "circle",
+       "params": [
+        5.0
+       ]
+      }
+     ],
+     "effects": [
+      "CCStateSet",
+      "Damage",
+      "RavelSignal",
+      "SetBusy"
+     ],
+     "cc": [
+      "Knockdown"
+     ],
+     "damage_type": [
+      "physical"
+     ],
+     "basis": "Spell4 85430, the mine's Danger Zone",
+     "provenance": "derived"
+    }
+   ],
+   "script": {
+    "basis": "Creature2 73463 \"Explosive Mine - Easy - NPEU - Part 2 - Wilderrun - JBN\" and Spell4 85430 \"Danger Zone - Easy - NPEU - Part 2 - Wilderrun - JBN\" are the same tier of the same \"NPEU - Part 2 - Wilderrun - JBN\" rows (Easy / Medium / Hard); the mine's activate spell 85452 \"Dismantle Explosive Mine\" and the Danger Zone both send RavelSignal 29415 to their primary target. Danger Zone: a 4000 ms cast, circle telegraph r5, Damage and a 1000 ms CCStateSet on the telegraph targets; the mine goes 1500 ms after the explosion (its SetBusy delay). It goes off when the player has armed it, as the guide's call then says (CommunicatorMessages 7979/8008 \"Get out of the blast radius\").",
+    "module": "HycrestInsurrection.Mine",
+    "encounter": {
+     "leash_range": 60.0,
+     "auto_attack": false,
+     "events": false,
+     "stationary": true,
+     "abilities": [],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "one phase: a mine has no thresholds",
+       "provenance": "derived"
+      }
+     ],
+     "extra": {
+      "mine": {
+       "mode": "activate",
+       "spell": 85430,
+       "gone_ms": 5500
+      }
+     }
+    },
+    "provenance": "derived"
+   },
+   "provenance": "derived"
+  },
+  {
+   "id": "sim_mine_73667",
+   "name": "Bigger Explosive Sim-Mine",
+   "role": "object",
+   "creature_id": {
+    "normal": 73667
+   },
+   "basis": "Creature2 73667 \"Explosive Mine - Medium - NPEU - Part 2 - Wilderrun - JBN\" and Spell4 85629 \"Danger Zone - Medium - NPEU - Part 2 - Wilderrun - JBN\" are the same tier of the same \"NPEU - Part 2 - Wilderrun - JBN\" rows (Easy / Medium / Hard); the mine's activate spell 85452 \"Dismantle Explosive Mine\" and the Danger Zone both send RavelSignal 29415 to their primary target. Danger Zone: a 3000 ms cast, circle telegraph r7, Damage and a 1000 ms CCStateSet on the telegraph targets; the mine goes 1500 ms after the explosion (its SetBusy delay). It goes off when the player has armed it, as the guide's call then says (CommunicatorMessages 7979/8008 \"Get out of the blast radius\").",
+   "abilities": [
+    {
+     "spell4_id": 85629,
+     "spell4_base_id": 60767,
+     "name": "Danger Zone",
+     "internal": "Danger Zone - Medium - NPEU - Part 2 - Wilderrun - JBN",
+     "cast_ms": 3000,
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2440,
+       "shape": "circle",
+       "params": [
+        7.0
+       ]
+      }
+     ],
+     "effects": [
+      "CCStateSet",
+      "Damage",
+      "RavelSignal",
+      "SetBusy"
+     ],
+     "cc": [
+      "Knockdown"
+     ],
+     "damage_type": [
+      "physical"
+     ],
+     "basis": "Spell4 85629, the mine's Danger Zone",
+     "provenance": "derived"
+    }
+   ],
+   "script": {
+    "basis": "Creature2 73667 \"Explosive Mine - Medium - NPEU - Part 2 - Wilderrun - JBN\" and Spell4 85629 \"Danger Zone - Medium - NPEU - Part 2 - Wilderrun - JBN\" are the same tier of the same \"NPEU - Part 2 - Wilderrun - JBN\" rows (Easy / Medium / Hard); the mine's activate spell 85452 \"Dismantle Explosive Mine\" and the Danger Zone both send RavelSignal 29415 to their primary target. Danger Zone: a 3000 ms cast, circle telegraph r7, Damage and a 1000 ms CCStateSet on the telegraph targets; the mine goes 1500 ms after the explosion (its SetBusy delay). It goes off when the player has armed it, as the guide's call then says (CommunicatorMessages 7979/8008 \"Get out of the blast radius\").",
+    "module": "HycrestInsurrection.Mine",
+    "encounter": {
+     "leash_range": 60.0,
+     "auto_attack": false,
+     "events": false,
+     "stationary": true,
+     "abilities": [],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "one phase: a mine has no thresholds",
+       "provenance": "derived"
+      }
+     ],
+     "extra": {
+      "mine": {
+       "mode": "activate",
+       "spell": 85629,
+       "gone_ms": 4500
+      }
+     }
+    },
+    "provenance": "derived"
+   },
+   "provenance": "derived"
+  },
+  {
+   "id": "sim_mine_73668",
+   "name": "Biggest Explosive Sim-Mine",
+   "role": "object",
+   "creature_id": {
+    "normal": 73668
+   },
+   "basis": "Creature2 73668 \"Explosive Mine - Hard - NPEU - Part 2 - Wilderrun - JBN\" and Spell4 85630 \"Danger Zone - Hard - NPEU - Part 2 - Wilderrun - JBN\" are the same tier of the same \"NPEU - Part 2 - Wilderrun - JBN\" rows (Easy / Medium / Hard); the mine's activate spell 85452 \"Dismantle Explosive Mine\" and the Danger Zone both send RavelSignal 29415 to their primary target. Danger Zone: a 2000 ms cast, circle telegraph r9, Damage and a 1000 ms CCStateSet on the telegraph targets; the mine goes 1500 ms after the explosion (its SetBusy delay). It goes off when the player has armed it, as the guide's call then says (CommunicatorMessages 7979/8008 \"Get out of the blast radius\").",
+   "abilities": [
+    {
+     "spell4_id": 85630,
+     "spell4_base_id": 60768,
+     "name": "Danger Zone",
+     "internal": "Danger Zone - Hard - NPEU - Part 2 - Wilderrun - JBN",
+     "cast_ms": 2000,
+     "telegraphs": [
+      {
+       "telegraph_damage_id": 2495,
+       "shape": "circle",
+       "params": [
+        9.0
+       ]
+      },
+      {
+       "telegraph_damage_id": 2496,
+       "shape": "circle",
+       "params": [
+        9.0
+       ]
+      }
+     ],
+     "effects": [
+      "CCStateSet",
+      "Damage",
+      "RavelSignal",
+      "SetBusy"
+     ],
+     "cc": [
+      "Knockdown"
+     ],
+     "damage_type": [
+      "physical"
+     ],
+     "basis": "Spell4 85630, the mine's Danger Zone",
+     "provenance": "derived"
+    }
+   ],
+   "script": {
+    "basis": "Creature2 73668 \"Explosive Mine - Hard - NPEU - Part 2 - Wilderrun - JBN\" and Spell4 85630 \"Danger Zone - Hard - NPEU - Part 2 - Wilderrun - JBN\" are the same tier of the same \"NPEU - Part 2 - Wilderrun - JBN\" rows (Easy / Medium / Hard); the mine's activate spell 85452 \"Dismantle Explosive Mine\" and the Danger Zone both send RavelSignal 29415 to their primary target. Danger Zone: a 2000 ms cast, circle telegraph r9, Damage and a 1000 ms CCStateSet on the telegraph targets; the mine goes 1500 ms after the explosion (its SetBusy delay). It goes off when the player has armed it, as the guide's call then says (CommunicatorMessages 7979/8008 \"Get out of the blast radius\").",
+    "module": "HycrestInsurrection.Mine",
+    "encounter": {
+     "leash_range": 60.0,
+     "auto_attack": false,
+     "events": false,
+     "stationary": true,
+     "abilities": [],
+     "phases": [
+      {
+       "id": 1,
+       "health_below": 100,
+       "basis": "one phase: a mine has no thresholds",
+       "provenance": "derived"
+      }
+     ],
+     "extra": {
+      "mine": {
+       "mode": "activate",
+       "spell": 85630,
+       "gone_ms": 3500
+      }
+     }
+    },
+    "provenance": "derived"
+   },
+   "provenance": "derived"
+  }
+ ],
  "tutorial": {
   "variant": "npe",
   "prompts": [

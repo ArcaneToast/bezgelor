@@ -1417,7 +1417,9 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   Relog or a
   zone change shows it again until it is pressed. A unit whose checklist bit
   is set in the player's progress is not hidden: the client shows it done by
-  itself (below). Where: `zone/instance.ex`
+  itself (below). Nor is a unit that its own script has set casting by the
+  activation (an armed Explosive Sim-Mine of the New Player Experience going
+  off): its cast plays out in view and the unit despawns itself. Where: `zone/instance.ex`
   `hide_spent_unit/3`, `protocol/creature_view.ex`. Status: designed.
 - **Passing through a unit an objective says to move through uses it** (bez-6t8,
   bez-ie6): a player within 5 units of a unit with no activate spell, no activation
