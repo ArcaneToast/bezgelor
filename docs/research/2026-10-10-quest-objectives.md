@@ -260,7 +260,88 @@ In levels 1-15 (`Sweep.Scope`, 817 quests):
     they wait on is finished, or before it is taken. The client rings those
     itself, on the state changes prep sends or on a zone change.
   - 4 have no call at all: 8944, 7016, 3618, 3664. No client giver can offer
-    them until something else makes them inactive. Open question 5.
+    them until something else makes them inactive. Open question 5, and the
+    next section.
+
+## Flag-0x400 quests that no call delivers (2026-10-21)
+
+Could anything but a call make 8944, 7016, 3618 or 3664 Mentioned? Client
+1.7.8.16042:
+
+- **One function sets the client's quest state.** FUN_1405fbdc0(manager,
+  quest, state) is that function. States 4-7 go into the inactive map at
+  manager +0x28, the map FUN_140552fd0 reads for bit 9 of the giver check.
+  It has five direct callers, and no pointer to it or to FUN_1405fca00 is
+  stored anywhere in the image:
+  - ServerQuestInit (0x1405fb350): 0x1405fb40a for the completed list (state
+    3); 0x1405fb472 and 0x1405fb548 for the other lists, with the state from
+    the packet.
+  - ServerQuestStateChange (0x1405fb670): 0x1405fb6e2, with the state from
+    the packet.
+  - FUN_1405fca00: 0x1405fca87, always state 5, which then sends
+    ClientCommunicatorAction (0x0360). Two places call it. One is the
+    communicator, when it shows a call whose quest the client does not have
+    (0x14043c225, after FUN_1405fbc40 returns 0). The other is the
+    withdrawal FUN_1405fccb0 (0x1405fccfc, Engaged 0).
+- **Nothing else does it on the client.** 114 functions load the quest
+  manager (DAT_140c65b80), and none of them calls another state writer.
+  - ClientQuestSetIgnore (0x035e, FUN_1405fcad0) and ClientQuestSetTracked
+    (0x0364, FUN_1405fcb80) only send a packet.
+  - Using an item, reading a datacube or lore entry, a path mission, turning
+    in another quest, and entering a zone or a trigger volume all reach the
+    client's quest state only through what the server sends:
+    ServerQuestStateChange, or the next ServerQuestInit.
+  - So a quest that no call delivers is Mentioned only if the server says so.
+- **The giver's list keeps bit 9.** It passes 0xffffdfff (0x1405a8e2e,
+  0x1405a8f4f), and so do the other callers of FUN_140552550 that pass a
+  constant, except two kinds:
+  - 0xfffffdff: the withdrawal, which drops the bit for the prerequisite.
+  - 0xffffddfc: three callers (0x140636f84, 0x140764814, 0x1407650a6). Each
+    first compares the quest's level with the player's level plus a
+    constant. They are not the giver's dialog.
+
+What the data and the archives say about each quest:
+
+- **8944 "Ability Training 101"** (Exile, Northern Wilds). The giver is the
+  M.A.C. 54658 at Settler's Reach. A second receiver, 54659, stands at
+  Tremor Ridge in Algoroc.
+  - Its three siblings each have a call:
+    - 9018, Everstar Grove: call 5110, with InSubZone 1414;
+    - 9034, Levian Bay: call 5130;
+    - 9166, Crimson Isle: call 5417 (WorldZone 622, the quest not yet taken,
+      level 4).
+  - Its text says the coach "has contacted you". Jabbithole's page for it
+    says "Started by: Call in Northern Wilds" (web.archive.org snapshot
+    20260207154511 of jabbithole.com/quests/ability-training-101-8944, last
+    seen in "winter beta").
+  - So retail delivered it with a call. Our client's CommunicatorMessages
+    has none. ID 5109 is missing, between 5108 and 5110 (9018's call), which
+    fits a Northern Wilds row that was removed (a guess).
+  - Without the row, neither the client nor a server-started
+    ServerCommunicatorMessage can ring it: the handler (0x14043b7b0) plays
+    only rows the client has.
+- **7016, 3618 and 3664 have no text.** Their titles (293353, 109614,
+  113256) and every other text id they carry have no string in the client's
+  en-US language file. Jabbithole has no page for them.
+  - 7016 is given by Agent Lex 24627 ("comm call Quest Giver") in Eastern
+    Deradune. Its sibling 7015, "Your Service is Required", has text and is
+    delivered by call 3266 (after 5515).
+  - 3618 and 3664 are given by Agent Lex 11921 at Leviathan's Rest. The
+    quests around them have no text either: the chain 3616, 3617, 3618, the
+    prerequisite 3504, and the exclusive alternatives 3665 and 3615.
+  - Most likely cut content that retail never offered (a guess).
+- **No other table delivers any of the four.** We searched every integer
+  field that names a quest in the client's tables: no Item2
+  `quest2IdActivation`, no Quest2 field of another quest, no datacube,
+  challenge, path mission or public event.
+
+So we have no evidence that retail's server Mentioned any of the four. Nothing
+is built for them. They are recorded as guesses in
+[designed-values.md](../design/designed-values.md) ("Flag-0x400 quests that no
+call delivers"). The server still lets a player accept one whose giver is in
+view, as bots do; a real client can't ask for it.
+`test/quest/communicator_calls_test.exs` checks that no row delivers them and
+that `ClientActivation` lists none of them until it is Mentioned.
 
 ## Other changes
 
@@ -320,8 +401,12 @@ In levels 1-15 (`Sweep.Scope`, 817 quests):
 5. **Flag-0x400 quests that no call delivers.** 8944, 7016, 3618 and 3664 have
    a giver and Quest2 flag 0x400, and no CommunicatorMessages row delivers
    them. A real client's giver shows nothing for them (see "Calls that wait on
-   an objective"). Something else must have Mentioned them in retail, perhaps a
-   server script. Check with the client whether their givers offer them.
+   an objective"). Partly answered in "Flag-0x400 quests that no call
+   delivers": only a call, ServerQuestStateChange or ServerQuestInit can
+   Mention a quest. 8944 came from a Northern Wilds call that our client
+   lacks; the other three have no text and look cut. Still to check with the
+   client: the M.A.C. at Settler's Reach (54658) and Agent Lex (11921, 24627)
+   should show nothing for them.
 
 ## CLIENT TEST CHECKLIST
 

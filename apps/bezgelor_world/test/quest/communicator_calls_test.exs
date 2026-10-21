@@ -177,6 +177,41 @@ defmodule BezgelorWorld.Quest.CommunicatorCallsTest do
     end
   end
 
+  describe "flag-0x400 quests that no call delivers (docs/research/2026-10-10-quest-objectives.md)" do
+    # {quest, its Creature2 giver, its prerequisite quests}. 8944 "Ability Training 101" (Northern
+    # Wilds) was delivered by a call our client's CommunicatorMessages lacks; 7016, 3618 and 3664 have
+    # no text in the client and look cut. Nothing in the client but a call, ServerQuestStateChange or
+    # ServerQuestInit makes a quest Mentioned, and the server sends none for these.
+    @undelivered [
+      {8944, 54_658, []},
+      {7016, 24_627, []},
+      {3618, 11_921, [3617]},
+      {3664, 11_921, [3504]}
+    ]
+
+    test "each carries flag 0x400 and has a giver, and no CommunicatorMessages row delivers it" do
+      for {quest, giver, _} <- @undelivered do
+        assert {:ok, info} = BezgelorWorld.Quest.Info.get(quest)
+        assert BezgelorWorld.Quest.Info.needs_mention?(info), "#{quest}"
+        assert quest in BezgelorWorld.Quest.Relations.given_by(giver), "#{quest}"
+        refute Communicator.delivered?(quest), "#{quest}"
+      end
+    end
+
+    test "their giver offers nothing until something makes them inactive (ClientActivation)" do
+      for {quest, giver, before} <- @undelivered do
+        quests = Map.new(before, &{&1, {3, []}})
+        refute {:new, quest} in ClientActivation.dialog(giver, quests), "#{quest}"
+        mentioned = Map.put(quests, quest, {5, []})
+        assert {:new, quest} in ClientActivation.dialog(giver, mentioned), "#{quest}"
+      end
+    end
+
+    test "9018, 9034 and 9166, the other three Ability Training 101 quests, each have a call" do
+      for quest <- [9018, 9034, 9166], do: assert(Communicator.delivered?(quest), "#{quest}")
+    end
+  end
+
   describe "answering a missed call (a Mentioned quest)" do
     test "10457 is delivered by call 7906 and accepted from the call, without a quest giver" do
       assert Communicator.delivered?(10_457)

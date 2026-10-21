@@ -1654,6 +1654,19 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   `quest/communicator.ex` (`in_progress_deliveries/3`), `zone/player_quests.ex`
   (`mention_missed_calls/3`), `zone/quest_commands.ex`. Status: designed
   (a tester command).
+- **Flag-0x400 quests that no call delivers are left undelivered: 8944, 7016,
+  3618 and 3664** (in levels 1-15). The server sends no Mention for them, so a
+  real client's giver offers none of them. Only a call, ServerQuestStateChange
+  or ServerQuestInit sets a quest Mentioned in the client (FUN_1405fbdc0 and
+  its five callers), and no client table delivers these four. 8944 "Ability
+  Training 101" (the M.A.C. at Settler's Reach) came from a Northern Wilds
+  call in retail (Jabbithole: "Started by: Call in Northern Wilds"), and our
+  client has no such row; its three siblings 9018, 9034 and 9166 each have
+  one. 7016, 3618 and 3664 have no text in the client and are taken to be cut
+  content. What retail's final servers did for 8944 is not known. Basis:
+  docs/research/2026-10-10-quest-objectives.md, "Flag-0x400 quests that no
+  call delivers". Where: nothing is built; `quest/client_activation.ex` models
+  the gate. Status: guess (8944's route, and that the other three were cut).
 - **ServerQuestInit goes out with the login map entry, right after
   ServerPlayerCreate** (NexusForever's place in SendPacketsAfterAddToMap), not
   after ClientEnteredWorld: the client rings communicator calls from the quest
