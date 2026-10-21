@@ -107,6 +107,22 @@ too (`BezgelorWorld.Spell.FieldUnit`).
   at that foe, placed at the trap, and the trap is gone (designed).
 * A ground cast whose spell names no positional unit and is aimed at no unit still runs its Proxy rows
   aimed at the primary target once, at the point (the earlier stand-in).
+* SummonCreature (0x15, `BezgelorWorld.Spell.Summons`, `BezgelorWorld.Zone.Summons`): the row's
+  Creature2 (`dataBits00`), `dataBits02` of them, `dataBits03`-`dataBits04` m from where the row
+  lands in the direction `dataBits05` degrees round from the caster's facing, on the summoner's
+  faction and level, for `durationTime`. Fear Fetish's Moodie Fear Fetish (31530) stands at the
+  field unit for 10 s; the row's 10 s still hold the cast's ServerSpellFinish, as before.
+* The Tether (CCState 20, `BezgelorWorld.Spell.Tether`): the client takes the length from the
+  CCStateSet row's CCStateAdditionalData (`dataBits07`) `dataFloat00`, else GameFormula 988 (10 m;
+  0x45de60), and holds its own player within it of the unit ServerEntityCCTetherUnit (0x0881, one
+  uint32, handler 0x1403ed870 -> player `+0x50c`, read by the movement update at 0x3a5583) names.
+  Tether Mine's 38861 names row 193: 3 m. The server anchors the tether on the trap that set the
+  cast off (the cast's `origin_unit`), else the caster; sends ServerEntityCCTetherUnit to a
+  tethered player; and ends a tethered creature's moves at the circle. The spent mine stays while
+  the 7.5 s tether lasts, its anchor.
+* SummonTrap `dataBits05` is a Prerequisite the unit that sets the trap off must meet: Tether Mine's
+  29445 is "in none of the class pets' TargetGroups" (Prerequisite type 44 InTargetGroup, now
+  evaluated for creature groups).
 * Data: `Spell4Base.json` keeps `creature2IdPositionalAoe`; `Spell4AoeTarget.json` (Spell4's
   constraints id) and `Spell4AoeTargetConstraints.json` are new extracts.
 
@@ -114,10 +130,10 @@ too (`BezgelorWorld.Spell.FieldUnit`).
 
 | Spell | Who | Data | State |
 |---|---|---|---|
-| 34610 Fear Fetish Mojo (6667, 10488) | quest ability, field unit 4064 | 5 m circles 11182/4790 at the point; Proxy 108390 (telegraph targets, up to 5) casts 46291 (Fluff + CCStateSet) on each; SummonCreature 108392 (31530) at the field unit; water ball 6558 to the field unit | each Moodie in the circle is credited once; the missile has its field unit to fly to (zone tests); the summoned Fetish is not built (SummonCreature has no handler) |
+| 34610 Fear Fetish Mojo (6667, 10488) | quest ability, field unit 4064 | 5 m circles 11182/4790 at the point; Proxy 108390 (telegraph targets, up to 5) casts 46291 (Fluff + CCStateSet) on each; SummonCreature 108392 (31530) at the field unit; water ball 6558 to the field unit | each Moodie in the circle is credited once; the missile has its field unit to fly to; the Moodie Fear Fetish stands at the point for 10 s (zone tests) |
 | 36528 GOOP Cannon (6975, 12855) | quest ability, multiphase, 1 s, field unit 16623 | Proxy 176863 aimed at the primary target -> 69964, its 5 m circle 2120 at the point (damage, CCStateSet, type 81) | 69964 is cast at the field unit, at the point |
 | 34168 Eldan EMP (6585, 10231) | quest ability, 2 s | Proxy 67199 at the primary target -> 34169, which has no telegraph; its targets come from Spell4AoeTargetConstraints 277 (360 degrees, 5 m, 3 targets, AoE TargetGroup 3353) | 34169 is cast at the field unit and takes the 3 nearest foes within 5 m of the point (AoE TargetGroup 3353 not read) |
-| 38860 Tether Mine (Stalker, level 12) | class ability, field unit 16623 | 5 m circles 1961/10894 at the caster, 1962 at the point; SummonTrap 84108 at the primary target: mine 26850, 30 s, 5.2 m, casts 38861 (Tether, CCState 20, 7.5 s, AoE constraints 108: 1 unit in 5 m) | the mine appears at the point for 30 s; the first foe in reach is Tethered and the mine goes (zone test); the Tether's leash on movement is not enforced |
+| 38860 Tether Mine (Stalker, level 12) | class ability, field unit 16623 | 5 m circles 1961/10894 at the caster, 1962 at the point; SummonTrap 84108 at the primary target: mine 26850, 30 s, 5.2 m, casts 38861 (Tether, CCState 20, 7.5 s, AoE constraints 108: 1 unit in 5 m) | the mine appears at the point for 30 s; the first foe in reach (not a class pet) is Tethered to it, 3 m, and can't move farther from it while the 7.5 s last; then the mine goes (zone test) |
 | 39134 Voidspring (Spellslinger, level 14) | class ability, field unit 12045 | 10 m circle 2112 at the caster; Proxy 85646 at the primary target -> 39261 | 39261 is cast at the field unit, at the point |
 | 33366 Mirage (Esper, level 16) | class ability | | outside levels 1-15 |
 
@@ -125,14 +141,31 @@ The other proxy-parent quests of 30e4f948: 6904 Flamethrower (39991) and 7829/78
 (40940) are targetType 2, a cone from the caster (telegraphs 4704 and 2520, targetTypeFlags 1). They are
 not ground-targeted and are unchanged.
 
+## SummonCreature in reach
+
+Counted from the client tables through the links a cast follows (Proxy `dataBits00`/`dataBits01`,
+SummonTrap and Proc `dataBits01`):
+
+* **Class abilities of levels 1-15** (the 114 SpellLevel rows at `characterLevel` 15 or less, every
+  tier of their bases, 1,026 Spell4): none reaches a SummonCreature row. (The Engineer's and
+  Esper's pets are SummonPet, `Zone.Pets`; the Stalker's mine is SummonTrap.)
+* **Quest spells of quests of con level 1-15** (their SpellSuccess objectives' spells and the Proxy
+  parents of those, the zone quest abilities, and the Spell4 tagged with such a quest, "Q6667 ..."):
+  22 reach one. In the 1-15 zones: 34610 Fear Fetish Mojo (6667, the Moodie Fear Fetish, 10 s),
+  38222, 38223 and 38224 (6918 Unnatural Selection: the Snoglug Meat, the Spotted Splorg and the
+  Veggie Mash at the primary target, no duration: 300 s here), 36553 Release Mapjabbit (6963, 5 s),
+  36599 Planting Sani's Explosives (6654, after 3 s, for 2 s) and 36715 Vind Tracking Sense (7023,
+  three invisible units 2 m off, 20 s). The other 15 are older, event or test content (Q2860,
+  Q3132, Q3185, Q3224, Q3225, Q3626, Q7115, Q9531, Q9592/9593, Q10416/10417).
+
 ## Open
 
-* SummonCreature (0x15, 1,951 rows, no handler): Fear Fetish's Moodie Fear Fetish (31530) at the field
-  unit for 10 s. Its row's durationTime still holds the cast's ServerSpellFinish, and with it the field
-  unit, for 10 s.
-* Tether (CCState 20): the leash on the tethered unit's movement, and ServerEntityCCTetherUnit.
-* Spell4AoeTargetConstraints `targetSelection` and the AoE TargetGroups (Spell4Base
-  `targetGroupIdAoeGroup`).
+* SummonCreature's `dataBits01` (164 values) and `dataBits06` to `dataBits09`: no meaning found.
+* SummonTrap's `dataBits03` and `dataBits06` to `dataBits08` (flags; none set on Tether Mine).
+* Spell4AoeTargetConstraints `targetSelection` (1 to 5; Tether's and Eldan EMP's are 1, read as the
+  nearest) and the AoE TargetGroups (Spell4Base `targetGroupIdAoeGroup`; Tether's base names none,
+  Eldan EMP's 3353 is not read).
+* Prerequisite InTargetGroup for faction and race groups (0x3b4a20 not read).
 * Client testing: whether the water ball now flies to the point, the circle stays there, the Moodies
-  flee, and the Tether Mine's mine shows and tethers the first foe. Bot runs prove the server side
-  only.
+  flee, the Moodie Fear Fetish stands at the point for 10 s, and the Tether Mine's mine shows,
+  tethers the first foe and holds it within 3 m. Bot runs prove the server side only.
