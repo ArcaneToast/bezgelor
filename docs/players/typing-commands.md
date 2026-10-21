@@ -55,7 +55,7 @@ quest step without typing coordinates.
 |---|---|
 | `/c tp npc Laveka` | To a character, by part of the name (or the number of the creature). You land two steps in front of them, facing them. If several characters match, you get a short numbered list; type `/c tp npc 2` to pick the second. |
 | `/c tp quest Moodoo Voodoo` | To the character who gives that quest, by the quest's number or words from its title. A quest that starts from an item or a call says so, and takes you to the first place it names. |
-| `/c tp next` | To the next step of the quest you are tracking (or your first quest, if you track none). |
+| `/c tp next` | To the next step of the quest you are tracking (or your first quest, if you track none). Add a quest's number or words from its title, as in `/c tp next skeech`, to go to that quest's next step instead. |
 
 The answer tells you where you went, for example "To Apprentice Laveka (Celestion, Celestial River)".
 If you are in the same area as more than one match, the nearest one is chosen.

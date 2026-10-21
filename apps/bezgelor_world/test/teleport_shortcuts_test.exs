@@ -202,6 +202,33 @@ defmodule BezgelorWorld.TeleportShortcutsTest do
       assert text =~ "Moodoo Voodoo"
     end
 
+    test "a named quest goes before the tracked one; one the player does not have is said so" do
+      other = 3480
+      assert {:ok, _} = Info.get(other)
+
+      log = %{
+        other => quest_entry(other, 1, 2),
+        @moodoo_voodoo => quest_entry(@moodoo_voodoo, 1, 0)
+      }
+
+      assert {:go, _, text, _} =
+               Shortcuts.run(["next", "#{@moodoo_voodoo}"], session(), snapshot: snapshot(log))
+
+      assert text =~ "Moodoo Voodoo"
+
+      assert {:go, _, text, _} =
+               Shortcuts.run(["next", "moodoo", "voodoo"], session(), snapshot: snapshot(log))
+
+      assert text =~ "Moodoo Voodoo"
+
+      log = %{other => quest_entry(other, 1, 2)}
+
+      assert {:say, [line], _} =
+               Shortcuts.run(["next", "#{@moodoo_voodoo}"], session(), snapshot: snapshot(log))
+
+      assert line =~ "You do not have 'Moodoo Voodoo' in progress. /c quest add #{@moodoo_voodoo}"
+    end
+
     test "a finished quest goes to its receiver" do
       log = %{@moodoo_voodoo => quest_entry(@moodoo_voodoo, 2, 2)}
 

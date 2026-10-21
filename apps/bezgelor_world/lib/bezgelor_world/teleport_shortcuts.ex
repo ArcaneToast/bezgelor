@@ -12,7 +12,8 @@ defmodule BezgelorWorld.TeleportShortcuts do
       uses to decide who offers a quest (`BezgelorWorld.Quest.Relations`), the designed spawns included. A
       quest no creature gives (an item or a communicator call starts it) is said so, and the player goes to
       the first place its objectives or its receiver name instead.
-    * `next` - the next step of the tracked quest (else the first active one): the map marker of its first
+    * `next [quest id or title words]` - the next step of that quest, or with none of the tracked quest (else
+      the first active one): the map marker of its first
       unfinished objective (`worldLocationsIdIndicator`, then the QuestDirection places), else the nearest
       spawn of the objective's target (`BezgelorWorld.Quest.ObjectiveRules.matches?/3`); a finished quest goes to
       its receiver.
@@ -40,8 +41,9 @@ defmodule BezgelorWorld.TeleportShortcuts do
   @tracked 0x02
 
   @quest_command "/c tp quest"
+  @next_command "/c tp next"
 
-  @usage "Usage: /c tp npc <name or creature id> | /c tp quest <quest id or title words> | /c tp next"
+  @usage "Usage: /c tp npc <name or creature id> | /c tp quest <quest id or title words> | /c tp next [quest id or title words]"
 
   @type location :: map()
   @type result :: {:go, location(), String.t(), map()} | {:say, [String.t()], map()}
@@ -59,7 +61,15 @@ defmodule BezgelorWorld.TeleportShortcuts do
   def run(args, session, opts \\ [])
   def run(["npc" | words], session, opts), do: npc(Enum.join(words, " "), session, opts)
   def run(["quest" | words], session, opts), do: quest(Enum.join(words, " "), session, opts)
-  def run(["next"], session, opts), do: next(session, opts)
+  def run(["next"], session, opts), do: next(session, opts, nil)
+
+  def run(["next" | words], session, opts) do
+    case resolve_quest(Enum.join(words, " "), session, Keyword.put(opts, :command, @next_command)) do
+      {:ok, quest_id, session} -> next(session, opts, quest_id)
+      {:say, lines, session} -> {:say, lines, session}
+    end
+  end
+
   def run(_args, session, _opts), do: {:say, [@usage], session}
 
   # -- npc ---------------------------------------------------------------------------------
@@ -326,27 +336,32 @@ defmodule BezgelorWorld.TeleportShortcuts do
 
   # -- next --------------------------------------------------------------------------------
 
-  defp next(session, opts) do
+  defp next(session, opts, only) do
     snapshot = Keyword.get_lazy(opts, :snapshot, fn -> PlayerCommands.snapshot(session) end)
 
     case snapshot do
-      {:ok, snap} -> next_from(snap, session)
+      {:ok, snap} -> next_from(snap, session, only)
       {:error, _} -> {:say, ["You can only use /c tp next in the world."], session}
     end
   end
 
-  defp next_from(snap, session) do
+  defp next_from(snap, session, only) do
     me = %{world_id: snap.world_id, position: snap.position}
 
     {tracked, rest} =
       snap.log
       |> QuestLog.active()
+      |> Enum.filter(&(only == nil or &1.id == only))
       |> Enum.sort_by(& &1.id)
       |> Enum.split_with(&((&1.flags &&& @tracked) != 0))
 
     candidates = tracked ++ rest
 
     cond do
+      candidates == [] and only != nil ->
+        title = quoted(Context.quest_title(only), only)
+        {:say, ["You do not have #{title} in progress. /c quest add #{only} gives it to you."], session}
+
       candidates == [] ->
         {:say, ["You have no quest to follow."], session}
 

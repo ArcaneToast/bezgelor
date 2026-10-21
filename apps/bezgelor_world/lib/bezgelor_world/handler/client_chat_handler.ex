@@ -26,7 +26,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
 
     * `/c tp npc <name or creature id>` - to the nearest spawn of a creature, 2 units in front of it
     * `/c tp quest <quest id or title words>` - to the quest's giver
-    * `/c tp next` - to the next step of the tracked quest
+    * `/c tp next [quest]` - to the next step of that quest, or of the tracked quest
 
   Quests for testers (`BezgelorWorld.QuestShortcuts`):
 
@@ -493,7 +493,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
           state,
           "For everyone (each answers help): /c bug | /c remember | /c stuck | /c why | /c progress. " <>
             "Commands: /c teleport coordinates <x> <y> <z> [world] | /c teleport location <id> | " <>
-            "/c teleport transmat <name> | /c tp npc <name or id> | /c tp quest <id or title> | /c tp next | " <>
+            "/c teleport transmat <name> | /c tp npc <name or id> | /c tp quest <id or title> | /c tp next [id or title] | " <>
             "/c quest add|prep|complete|finish|reset <id or title> | /c quest list | " <>
             "/c character xp <amount> | /c character level <level> | " <>
             "/c character resource <vital> <amount> | /c item add <id> [quantity] | " <>
@@ -909,7 +909,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
     reply(
       state,
       "Usage: /c teleport coordinates <x> <y> <z> [worldId] | /c teleport location <worldLocation2Id> | " <>
-        "/c teleport transmat <name> | /c tp npc <name or id> | /c tp quest <id or title words> | /c tp next"
+        "/c teleport transmat <name> | /c tp npc <name or id> | /c tp quest <id or title words> | /c tp next [id or title words]"
     )
   end
 
