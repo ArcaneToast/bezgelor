@@ -150,7 +150,9 @@ objective 9022.
   entries are a lookup by zone, not always innermost first), and stays the Elder Vault's door. A door named after two
   zones equally often is left out. Five pairs came in: the two Elder Vault pads, Sim Core N-12's entrance (Creature2 47375
   "Generic Transimulation Core Entrance Teleporter", world 51) and Grimvault's two contamination rooms (54202, world 1061).
-  The arrival is the inner zone's exit marker; nothing is captured there.
+  The arrival is the inner zone's exit marker; nothing is captured there. The quests confirm both inner ends: "Use
+  the Eldan Teleporter to return to the Elder Vault" is placed at WorldLocation2 19934 for Theta (5959, objective
+  9025) and 19323 for Sigma (5859, 15842), the same points as the exit markers 20475 and 20474.
 * Test: `teleporters_test.exs` ("the Elder Vault's pads to Engineering Sublevel Theta and Security Hub Sigma").
 
 ## Admin
